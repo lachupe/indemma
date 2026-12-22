@@ -4,16 +4,19 @@ import numpy as np
 
 FLOAT = 0.05
 HERO_BURY = 0.15
+ROUNDED = 0.01
 OVERHANG_MOST = 0.1
 RING = np.arange(8) * (math.pi / 4.0)
 RING_X = np.concatenate([[0.0], np.cos(RING)])
 RING_Y = np.concatenate([[0.0], np.sin(RING)])
 
 
-def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, rounds=5):
+def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, MOST=None, rounds=5, steep=False):
     """T1 placement for columns of pieces: the base z of each, shrinking a piece that cannot stand (its hull spans more ground than it may bury) up to
     `rounds` times by 0.8 in size, then dropping it. On a slope a piece first grows taller (up to GROW times) and sinks deeper, as a rock embedded in
     a hillside does, before it shrinks. In a quad a cut splits it is footed from the quad's lowest corner to its highest. A lifted piece (LIFT > 0, a lintel) stands that far over the highest ground under it.
+    MOST: how high over the ground at its middle each piece may top out: it neither stands nor grows taller than that (side_rise.most_of()).
+    `steep`: a piece also grows by what its own bury share BLO takes off its reach up a slope (a side's last fillers: what else would be dropped).
     Returns (z, R, H, ok); the z of a not-ok piece is meaningless."""
     n = len(X)
     z = np.zeros(n)
@@ -28,6 +31,8 @@ def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, rounds=5):
         G = ground.at(px, py)
         low, high = ground.cut_span(px, py) if hasattr(ground, "cut_span") else (G, G)
         gc, gmin, gmax = G[:, 0], np.fmin(G, low).min(axis=1), np.fmax(G, high).max(axis=1)
+        if MOST is not None:
+            H[todo] = lowered(H[todo], BLO[todo], MOST[todo], gc - gmin - 0.03)
         h = H[todo]
         zz = np.minimum(gc - BLO[todo] * h, gmin + 0.03)
         zz = np.where(LIFT[todo] > 0, gmax + LIFT[todo], zz)
@@ -38,6 +43,10 @@ def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, rounds=5):
             if len(need):
                 t = todo[need]
                 h2 = np.minimum(H[t] * GROW[t], (gmax[need] - (gmin[need] + 0.03)) / BHI[t] + 0.02)
+                if steep:
+                    h2 = np.minimum(H[t] * GROW[t], np.maximum(h2 + ROUNDED / BHI[t], (gmax[need] - gc[need] + 0.01 + ROUNDED) / np.maximum(BHI[t] - BLO[t], 0.01)))
+                if MOST is not None:
+                    h2 = lowered(h2, BLO[t], MOST[t], gc[need] - gmin[need] - 0.03)
                 z2 = np.round(np.minimum(gc[need] - BLO[t] * h2, gmin[need] + 0.03), 2)
                 fit = (z2 >= gmax[need] - BHI[t] * h2 + 0.01) & (h2 >= H[t])
                 H[t[fit]] = h2[fit]
@@ -49,6 +58,11 @@ def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, rounds=5):
         R[todo] *= 0.8
         H[todo] *= 0.9
     return z, R, H, ok
+
+
+def lowered(h, blo, most, sunk):
+    """Heights `h` cut so that a piece sunk by the larger of its share `blo` and `sunk` tops out no higher than `most` over its foot."""
+    return np.minimum(h, np.maximum(most / (1.0 - blo), most + sunk))
 
 
 def check_footing(ground, X, Y, Z, R, H, BHI, HERO, LIFT, YAW=None, ALONG=None):

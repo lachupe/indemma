@@ -1,11 +1,15 @@
+import math
+import copy
 import random
 import unittest
 from collections import Counter
+from unittest import mock
 
 import numpy as np
 
 from bake.coarse_plan import plan_world as pw
 from bake.side_pieces import gap_rule
+from bake.side_pieces import piece_footing
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_rise
@@ -130,11 +134,212 @@ class Cuts(unittest.TestCase):
                         self.assertLessEqual(p.z, low + 0.05)
 
     def test_a_tall_cut_closes_by_itself_and_carries_nothing(self):
-        ground = self.cut_land(3.0)
-        g, ps, _ = laid("boulder_field", ground)
+        for drop in (gap_rule.CLOSE_H + 0.05, 1.9, 3.0):
+            with self.subTest(drop=drop):
+                ground = self.cut_land(drop)
+                g, ps, left = laid("boulder_field", ground)
+                us, vs = np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5)
+                self.assertGreater(gap_rule.widest(gap_rule.land_closed(ground, g.xy, us, vs)), g.L - 0.6)
+                self.assertFalse(any(np.isfinite(ground.cut_span(p.x, p.y)[0]) for p in ps))
+                self.assertLess(left, gap_rule.GAP_MOST)
+
+    def test_what_a_cut_cannot_carry_it_closes_and_what_it_does_not_close_it_carries(self):
+        g = side_geo(16.0)
         us, vs = np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5)
-        self.assertGreater(gap_rule.widest(gap_rule.land_closed(ground, g.xy, us, vs)), g.L - 0.6)
-        self.assertFalse(any(np.isfinite(ground.cut_span(p.x, p.y)[0]) for p in ps))
+        for drop in np.arange(0.3, 3.0, 0.15):
+            ground = self.cut_land(float(drop))
+            shut = gap_rule.widest(gap_rule.land_closed(ground, g.xy, us, vs)) > 0.0
+            piece = sp.make(g, random.Random(1), "bramble", "filler", 8.0, 0.5, 0.0)
+            self.assertTrue(np.isfinite(ground.cut_span(piece.x, piece.y)[0]))
+            piece.h = sp.FILL_H
+            self.assertNotEqual(shut, bool(sp.stand(ground, [piece], steep=True)[0]), drop)
+
+
+OPEN = {"open": True, "shut": True, "named": []}
+
+
+def top_over_foot(ground, p):
+    return p.z + p.h + p.cap - float(ground.at(p.x, p.y))
+
+
+def stands(ground, p):
+    ring_x = p.x + p.r * piece_footing.RING_X
+    ring_y = p.y + p.r * piece_footing.RING_Y
+    return p.z <= float(np.min(ground.at(ring_x, ring_y))) + piece_footing.FLOAT + 1e-6
+
+
+def on_open_land(kind, ground, look, floor=FLOOR, seed=7, length=16.0, ways=()):
+    g, rng = side_geo(length).seen(look), random.Random(seed)
+    ps = sp.lay_course(g, rng, kind, 0.0, length)
+    ps, _ = sp.clear_ways(ps, ways, ground)
+    ps, _ = sp.stand_across(g, ground, ps)
+    ps = side_rise.raised(sp, g, ps, ground, floor)
+    ps, left = sp.close_side(g, rng, kind, ps, ground, list(ways), Counter(), over=floor)
+    return g, ps, left
+
+
+def free_limits():
+    return mock.patch.multiple(side_rise, OPEN_MOST=math.inf, UNNAMED_MOST=math.inf, NAMED_MOST=math.inf, DIP_MOST=side_rise.FALL)
+
+
+class OpenLand(unittest.TestCase):
+    SLOPE = staticmethod(lambda: land(lambda X, Y: FLOOR + 0.55 * Y, per=8))
+
+    def test_no_piece_tops_out_over_the_cap_but_trees_the_forests_edge_and_rock_faces(self):
+        tall = 0
+        for kind in [k for k in COURSES if k not in side_rise.FREE_KINDS]:
+            for seed in range(3):
+                with self.subTest(kind=kind, seed=seed):
+                    ground = self.SLOPE()
+                    _, ps, _ = on_open_land(kind, ground, OPEN, seed=seed)
+                    for p in ps:
+                        if p.mesh != "tree" and p.lift <= 0:
+                            self.assertLessEqual(top_over_foot(ground, p), side_rise.OPEN_MOST + 0.02, p.mesh)
+                    with free_limits():
+                        _, ps, _ = on_open_land(kind, ground, OPEN, seed=seed)
+                    tall += any(top_over_foot(ground, p) > side_rise.OPEN_MOST + 0.02 for p in ps if p.mesh != "tree")
+        self.assertGreater(tall, 0)
+
+    def test_a_free_kind_keeps_its_height(self):
+        for kind in side_rise.FREE_KINDS:
+            self.assertEqual(side_rise.most_of(side_geo(16.0).seen(OPEN), kind, "rock", "core"), math.inf)
+        self.assertEqual(side_rise.most_of(side_geo(16.0), "bramble", "thicket", "core"), math.inf)
+
+    def test_an_unnamed_wall_stays_low_and_growth_behind_it_closes_the_side(self):
+        for kind in side_rise.LOW_WALLS:
+            for ground in (flat_ground(FLOOR), land(lambda X, Y: FLOOR + 0.3 * Y)):
+                with self.subTest(kind=kind):
+                    g, ps, _ = on_open_land(kind, ground, OPEN)
+                    ps = sp.stack_walls(g, ps)
+                    wall = [p for p in ps if p.kind == kind and p.mesh in ("block", "fence")]
+                    screen = [p for p in ps if p.kind == side_rise.SCREEN and sp.closes(p)]
+                    self.assertTrue(wall and screen)
+                    self.assertLessEqual(max(top_over_foot(ground, p) for p in wall), side_rise.UNNAMED_MOST + 0.03)
+                    self.assertLess(widest_over(g, ps), gap_rule.GAP_MOST)
+                    self.assertLess(widest_over(g, screen), gap_rule.GAP_MOST)
+                    self.assertTrue(all(stands(ground, p) for p in screen))
+                    sides = {np.sign(p.v) for p in screen}
+                    self.assertEqual(len(sides), 1)
+
+    def test_a_named_wall_rises_to_close_the_side_alone(self):
+        for kind in side_rise.LOW_WALLS:
+            with self.subTest(kind=kind):
+                ground = flat_ground(FLOOR)
+                g, ps, _ = on_open_land(kind, ground, dict(OPEN, named=[kind]))
+                wall = sp.stack_walls(g, ps)
+                self.assertFalse([p for p in ps if p.kind == side_rise.SCREEN])
+                self.assertLess(widest_over(g, ps), gap_rule.GAP_MOST)
+                self.assertLessEqual(max(top_over_foot(ground, p) for p in wall), side_rise.NAMED_MOST + 0.03)
+
+    def test_a_wall_beside_an_exit_gets_no_growth_behind_it(self):
+        for kind in side_rise.LOW_WALLS:
+            _, ps, _ = on_open_land(kind, flat_ground(FLOOR), dict(OPEN, shut=False))
+            self.assertFalse([p for p in ps if p.kind == side_rise.SCREEN], kind)
+            self.assertLessEqual(max(top_over_foot(flat_ground(FLOOR), p) for p in ps), side_rise.NAMED_MOST + 0.03, kind)
+
+    def test_a_deep_foot_is_raised_by_the_dips_limit_only(self):
+        g = side_geo(16.0).seen(OPEN)
+        for dip in (0.5, 1.2):
+            foot, base = side_rise.bases(g, [Raised.rock(self, g, 1.0)], flat_ground(FLOOR - dip), FLOOR)
+            self.assertAlmostEqual(float((base - foot)[0]), min(dip, side_rise.DIP_MOST), 5)
+
+    def test_with_the_limits_off_open_land_is_laid_as_any_other(self):
+        for kind in ("bramble", "drystone_wall", "field_fence", "boulder_field", "earth_bank"):
+            for ground in (flat_ground(FLOOR - 1.0), self.SLOPE()):
+                with free_limits(), self.subTest(kind=kind):
+                    row = [[(p.kind, p.mesh, p.x, p.y, p.z, p.h, p.cap, p.r) for p in on_open_land(kind, ground, look)[1]] for look in (OPEN, None)]
+                    self.assertEqual(row[0], row[1])
+
+    def test_growth_behind_a_wall_keeps_off_a_way_that_reaches_the_side(self):
+        g = side_geo(16.0)
+        for along in (True, False):
+            x, y = g.xy(8.0, 2.4 if along else 0.0)
+            way = {"key": "n:east|", "cx": x, "cy": y, "ax": g.dx if along else g.nx, "ay": g.dy if along else g.ny, "hw": 0.8, "hl": 4.0, "h": 0.4}
+            for kind in side_rise.LOW_WALLS:
+                _, ps, left = on_open_land(kind, flat_ground(FLOOR), OPEN, ways=[way])
+                self.assertEqual(reaching(way, ps), [], (kind, along))
+                self.assertLess(left, gap_rule.GAP_MOST)
+
+    def test_what_a_side_is_read_as(self):
+        rooms = {"a": room(0, 0, "FIELD"), "b": room(1, 0, "HILLS"), "c": room(0, 1, "ROAD")}
+        world = pw.make_world(rooms)
+        g = side_geo(16.0)
+
+        def look(e, rec, terrains, floor=FLOOR):
+            return side_rise.look_of(world, e, rec, g, flat_ground(floor), terrains)
+        wall = {"blocker": "drystone_wall", "by": "continued"}
+        self.assertEqual(look(closed("a", "north", "c", "south"), wall, ["FIELD", "ROAD"]), OPEN)
+        self.assertFalse(look(closed("a", "east", "b", "west"), wall, ["FIELD", "HILLS"])["open"])
+        self.assertFalse(look(closed("a", "north", "c", "south"), wall, ["FIELD", "ROAD"], FLOOR - 4.0)["open"])
+        for by in side_rise.NAMED_BY:
+            self.assertEqual(look(closed("a", "north", "c", "south"), dict(wall, by=by), ["FIELD", "ROAD"])["named"], ["drystone_wall"])
+        self.assertFalse(look(opening("a", "north", "c", "south"), {"enclosure": wall, "entrance": {}}, ["FIELD", "ROAD"])["shut"])
+
+
+def reaching(way, ps):
+    out = []
+    for p in ps:
+        dx, dy = p.x - way["cx"], p.y - way["cy"]
+        along, across = dx * way["ax"] + dy * way["ay"], -dx * way["ay"] + dy * way["ax"]
+        if abs(along) < way["hl"] + p.wr and abs(across) < way["hw"] + p.wr - 1e-5 and p.h > way["h"] and p.lift <= 0:
+            out.append(p)
+    return out
+
+
+class Doorways(unittest.TestCase):
+    def test_no_course_takes_from_a_doorways_width(self):
+        for kind in ("cliff_face", "hedgerow", "drystone_wall", "forest_edge", "scree", "fence", "bramble"):
+            for text in ("", "A thick hedge."):
+                rooms = {"a": room(0, 0, "FIELD", text), "b": room(1, 0, "FIELD", text)}
+                edges = [opening("a", "east", "b", "west"), closed("a", "north"), closed("a", "south"), closed("b", "north"), closed("b", "south")]
+                with mock.patch.dict(sc.TERRAIN_KINDS, {"FIELD": {kind: 4.0}}), self.subTest(kind=kind, text=text):
+                    _, _, result = pieces_of(rooms, edges, land(lambda X, Y: FLOOR + 0.1 * X))
+                    way = result["ways"]["a:east|b:west"]
+                    laid = [p for ps in result["pieces"].values() for p in ps if p.role not in sp.NONBLOCK_ROLES + ("frame", "lintel")]
+                    self.assertEqual(reaching(way, laid), [])
+                    self.assertEqual(result["failures"]["T8"], [])
+
+    def test_a_piece_made_taller_is_cleared_from_a_way_it_was_low_enough_for(self):
+        rooms = {"a": room(0, 0, "FIELD", "A thick hedge."), "b": room(1, 0, "FIELD", "A thick hedge.")}
+        edges = [opening("a", "east", "b", "west"), closed("a", "north"), closed("a", "south"), closed("b", "north"), closed("b", "south")]
+        real, moved = sp.rise.raised, []
+
+        def into_the_way(P, g, ps, *rest):
+            ps = real(P, g, ps, *rest)
+            if g.key == "a:east|b:west" and ps:
+                p = copy.copy(ps[0])
+                p.u, p.v = g.L / 2.0, g.centre(g.L / 2.0)
+                p.x, p.y = g.xy(p.u, p.v)
+                moved.append(p)
+                return ps + [p]
+            return ps
+
+        with mock.patch.object(sp.rise, "raised", into_the_way):
+            _, _, result = pieces_of(rooms, edges, flat_ground(FLOOR))
+        self.assertTrue(moved)
+        laid = [p for ps in result["pieces"].values() for p in ps if p.role not in sp.NONBLOCK_ROLES + ("frame", "lintel")]
+        self.assertEqual(reaching(result["ways"]["a:east|b:west"], laid), [])
+
+    def test_a_filler_keeps_out_of_a_neighbours_way_its_course_does_not_clear(self):
+        g = side_geo(16.0)
+        x, y = g.xy(8.0, 2.0)
+        way = {"key": "n:east|", "cx": x, "cy": y, "ax": g.dx, "ay": g.dy, "hw": 1.6, "hl": 12.0, "h": 0.4}
+        ground = flat_ground(FLOOR)
+        ps, left = sp.close_side(g, random.Random(3), "ridge", [], ground, [], Counter(), over=FLOOR, beside=[way])
+        self.assertEqual(reaching(way, ps), [])
+        self.assertLess(left, gap_rule.GAP_MOST)
+
+    def test_a_side_a_way_runs_along_is_closed_in_the_strip_beside_it(self):
+        g = side_geo(8.0)
+        g.lo, g.hi = -1.83, 1.83
+        x, y = g.xy(8.0, 0.0)
+        way = {"key": "n:west|", "cx": x, "cy": y, "ax": g.dx, "ay": g.dy, "hw": 1.3, "hl": 4.0, "h": 0.0}
+        ground = flat_ground(FLOOR)
+        for seed in range(6):
+            with self.subTest(seed=seed):
+                ps, left = sp.close_side(g, random.Random(seed), "drystone_wall", [], ground, [way], Counter(), over=FLOOR)
+                self.assertEqual(reaching(way, ps), [])
+                self.assertLess(left, gap_rule.GAP_MOST)
 
 
 class WholeSides(unittest.TestCase):

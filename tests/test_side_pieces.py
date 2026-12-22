@@ -1203,7 +1203,7 @@ class SecondLook(unittest.TestCase):
         for seed in range(6):
             ps = sp.lay_course(g, random.Random(seed), "drystone_wall", 0.0, 64.0)
             self.assertEqual({p.mesh for p in ps}, {"block"})                       # stones, never a boulder or a heap
-            self.assertEqual(gap_rule.widest(gap_rule.gaps(sp.blocking_spans(ps), 0.0, 64.0)), 0.0)    # T0: the base course shuts the line alone
+            self.assertEqual(gap_rule.widest(gap_rule.gaps([(p.u - p.ar, p.u + p.ar) for p in ps], 0.0, 64.0)), 0.0)
             for p in ps:
                 self.assertLessEqual(2 * p.wr, 1.0)                                # never a block
                 self.assertLessEqual(abs(g.uv(p.x, p.y)[1]), 0.1)                   # one line, a stone's face a hair off it

@@ -196,10 +196,10 @@ def hop(g, cols, land, exempt):
     return [(p[0] + (q[0] - p[0]) * (t + 0.5) / steps, p[1] + (q[1] - p[1]) * (t + 0.5) / steps) for t in range(steps)]
 
 
-def gaps_of(sp, g, ps, ground, ways, extra=(), kind=None, bridge_first=False, whole=False):
+def gaps_of(sp, g, ps, ground, ways, extra=(), kind=None, bridge_first=False, whole=False, band=None):
     """(free, bridge, widest) of a side as T0 fills it: the free spans of the pieces' shadow on its line (blocking_spans()); with `kind`, FIX.496b:
     where the shadow closes but the closing pieces make no barrier (a scatter staggered in depth), the course line's gaps of GAP_MOST or more
-    (`kind`'s line: side_pieces.line()), or where there are none the points to bridge the break (bridge()); and the widest gap as the census
+    (`kind`'s line: side_pieces.line(), on `band` where the closing course stands behind the side's own: side_rise.behind()), or where there are none the points to bridge the break (bridge()); and the widest gap as the census
     measures it."""
     us = np.arange(0.25, g.L, 0.5)
     vs = np.arange(g.lo, g.hi + 0.01, 0.5)
@@ -209,7 +209,7 @@ def gaps_of(sp, g, ps, ground, ways, extra=(), kind=None, bridge_first=False, wh
     cols = with_ways(g, closing(sp, ps), ways)
     if kind is None or gap_rule.widest(free) >= gap_rule.GAP_MOST or barrier(g, cols := cols if whole else with_water(g, cols, ground), land, ex)[0]:
         return free, [], gap_rule.widest(free)
-    line = [(a, b) for a, b in gap_rule.gaps(line_spans(g, cols, course_curve(g, kind in sp.STRAIGHT_KINDS)), 0.0, g.L, land, ex) if b - a >= gap_rule.GAP_MOST]
+    line = [(a, b) for a, b in gap_rule.gaps(line_spans(g, cols, course_curve(band or g, kind in sp.STRAIGHT_KINDS)), 0.0, g.L, land, ex) if b - a >= gap_rule.GAP_MOST]
     if line and not bridge_first:
         return line, [], gap_rule.widest(line)
     return line, bridge(g, cols, land, ex), max(gap_rule.GAP_MOST, gap_rule.widest(line))

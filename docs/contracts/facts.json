@@ -11661,6 +11661,26 @@
    "state": "settled"
   },
   {
+   "id": "side.open_land_height",
+   "sees": "how high a side's course may stand on open land (every room of it field, road or brush, no drop): no piece over a set height above its own foot but trees, a forest's edge and rock faces; a drystone wall, field fence or fence nobody named stays low with bramble closing the side behind it, a named one or one beside an exit stands a little higher; a foot far under the floor is raised by a set depth at most",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_rise.py:OPEN_MOST",
+   "record": "data/world/side_pieces.bin (the pieces' height and cap)",
+   "readers": [
+    "bake/side_pieces/side_pieces.py",
+    "bake/side_pieces/side_small.py",
+    "bake/side_pieces/side_stones.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_closed_sides_look.py"
+   ],
+   "drawn_check": "tests/side_draw_smoke.gd (check_closing_unhidden: every piece the bake marks as closing is drawn; the height itself is checked in the bake, not in the picture)",
+   "ticket": "FIX.375",
+   "state": "settled"
+  },
+  {
    "id": "side.wall_top",
    "sees": "how high the bake's wall on a room's side stands over the room's floor: the top of the side's kit pieces whose base stands at or below that floor, each piece's base taken in its frame from its tile's storey (a storey's tile holds its pieces over that storey's level, bake/side_pieces/side_frames.py), the floor the room's own in its frame (FIX.1019: Moria's and Rivendell's storeys read no wall, so a risen ceiling stood over a slot)",
    "stage": "game: side pieces read",

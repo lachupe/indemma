@@ -2,7 +2,15 @@
 (gap_rule.CLOSE_H) over the higher of its own foot and the room's floor. The one place that makes a course as tall as the rule asks, after it stands.
 
 A piece whose foot lies in a dip under the floor rises by the dip as well, at most FALL; where the land along the line mostly falls further than
-that, the side is a drop (FIX.1350) and the course is measured from its own foot. Openings keep their width: nothing here widens or moves a piece."""
+that, the side is a drop (FIX.1350) and the course is measured from its own foot. Openings keep their width: nothing here widens or moves a piece.
+
+On open land (every room of the side OPEN_LAND, no drop) a course stays a field's course, not a tower:
+  OPEN_MOST     no piece tops out higher than that over its own foot, but trees, a forest's edge and rock faces (FREE_KINDS)
+  UNNAMED_MOST  a LOW_WALLS course neither the words, the place nor a hand names (NAMED_BY) stays that low on a side without an exit, and a row of
+                SCREEN stands behind it and closes the side
+  NAMED_MOST    a named one, and one beside an exit's way, rises to that at the most
+  DIP_MOST      a foot that lies deeper under the floor is not raised by more; the rest is the land's (or a drop's)"""
+import math
 import random
 
 import numpy as np
@@ -10,7 +18,20 @@ import numpy as np
 from bake.side_pieces import gap_rule, way_clear
 
 FALL = 1.5
+OPEN_LAND = ("FIELD", "ROAD", "BRUSH")
+OPEN_MOST = 2.6
+UNNAMED_MOST = 1.5
+NAMED_MOST = 2.0
+DIP_MOST = 0.8
+FREE_KINDS = ("forest_edge", "lone_tree", "canopy", "cliff_face", "crag", "lip_crag")
+LOW_WALLS = ("drystone_wall", "field_fence", "fence")
+NAMED_BY = ("words", "place", "hand")
+SWAY = 0.25
+SCREEN = "bramble"
+SCREEN_OFF = 0.45
+SCREEN_DEEP = 0.8
 STOUT = 1.0
+LONG_ENOUGH = ("log", "post", "block")
 OVER = {True: (0.02, 0.07), False: (0.05, 0.45)}
 HERO_SHARE = 0.17
 ROLES = ("core", "hero", "cover", "filler", "enclosure", "join")
@@ -23,9 +44,75 @@ def floor_of(world, e):
     return max((float(f) for f in floors if f is not None), default=None)
 
 
+def line_heights(g, ground):
+    us = np.arange(0.25, g.L, 0.5)
+    at = [g.xy(u, g.centre(u)) for u in us]
+    return np.asarray(ground.at(np.array([a[0] for a in at]), np.array([a[1] for a in at])), float)
+
+
+def falls(g, ground, floor, k=1.0):
+    """Whether the land along side `g`'s line mostly lies more than FALL under `floor` (or the side is too short to tell): a drop, not a dip."""
+    line = line_heights(g, ground)
+    return not len(line) or float(np.median(floor - line)) > FALL * k
+
+
+def look_of(world, e, rec, g, ground, terrains, k=1.0):
+    """What the limits read of a side (Geo.look): whether it runs through open land, whether no exit crosses it, and the kinds of its record named
+    for it. `terrains`: the terrain of each room of the side."""
+    floor = floor_of(world, e)
+    course = rec.get("blocker") or (rec.get("enclosure") or {}).get("kind")
+    by = rec.get("by") or (rec.get("enclosure") or {}).get("by")
+    return {"open": bool(terrains) and all(t in OPEN_LAND for t in terrains) and not (floor is not None and falls(g, ground, floor, k)),
+            "shut": "entrance" not in rec and (e or {}).get("kind") in ("closed", "void"),
+            "named": [course] if course and by in NAMED_BY else []}
+
+
+def seen(g):
+    return getattr(g, "look", None) or {}
+
+
+def named(g, kind):
+    return kind in seen(g).get("named", ())
+
+
+def screened(g, kind):
+    """Whether a `kind` course on side `g` stays under the closing height, so that a row of SCREEN behind it closes the side."""
+    look = seen(g)
+    return bool(look.get("open") and look["shut"]) and kind in LOW_WALLS and not named(g, kind) and UNNAMED_MOST < gap_rule.CLOSE_H
+
+
+def wall_tall(sp, g, kind):
+    """(low, high) of the height a dry-stone wall is laid at on side `g`."""
+    if screened(g, kind):
+        return UNNAMED_MOST - SWAY, UNNAMED_MOST
+    return sp.NAMED_TALL if named(g, kind) else sp.WALL_TALL
+
+
+def most_of(g, kind, mesh, role):
+    """The height over its own foot a piece of `kind` on side `g` may have."""
+    if not seen(g).get("open") or role not in ROLES + ("small",) or mesh == "tree" or kind in FREE_KINDS:
+        return math.inf
+    if kind not in LOW_WALLS:
+        return OPEN_MOST
+    return min(OPEN_MOST, UNNAMED_MOST if screened(g, kind) else NAMED_MOST)
+
+
+def behind(sp, g):
+    """Side `g` with the band behind a wall on its line: the deeper of the two halves the line parts, clear of the wall."""
+    mid = max(g.lo + 0.4, min(g.hi - 0.4, 0.0))
+    if g.hi - mid >= mid - g.lo:
+        return sp.sb.sub(sp, g, max(g.lo, min(mid + SCREEN_OFF, g.hi - SCREEN_DEEP)), g.hi)
+    return sp.sb.sub(sp, g, g.lo, min(g.hi, max(mid - SCREEN_OFF, g.lo + SCREEN_DEEP)))
+
+
+def lay_screened(sp, g, rng, kind, u0, u1, role):
+    """A course of a screened() kind over [u0, u1] and the SCREEN behind it."""
+    return sp.lay_course(g, rng, kind, u0, u1, role, True) + sp.lay_course(behind(sp, g), rng, SCREEN, u0, u1, role)
+
+
 def stout(sp, p, k=1.0):
     """Whether piece `p` is broad enough to stand eye high: a wall's or a fence's length, or a body STOUT across. A pebble is not stretched to a post."""
-    return p.role == "filler" or p.mesh in sp.LONG_MESHES + ("log", "post", "block") or 2.0 * p.wr >= STOUT * k
+    return p.role == "filler" or p.mesh in sp.LONG_MESHES + LONG_ENOUGH or 2.0 * p.wr >= STOUT * k
 
 
 def bases(g, ps, ground, floor):
@@ -33,12 +120,9 @@ def bases(g, ps, ground, floor):
     foot = np.asarray(ground.at(np.array([p.x for p in ps]), np.array([p.y for p in ps])), float)
     if floor is None:
         return foot, foot
-    us = np.arange(0.25, g.L, 0.5)
-    at = [g.xy(u, g.centre(u)) for u in us]
-    line = np.asarray(ground.at(np.array([a[0] for a in at]), np.array([a[1] for a in at])), float)
-    if not len(line) or float(np.median(floor - line)) > FALL:
+    if falls(g, ground, floor):
         return foot, foot
-    return foot, foot + np.clip(floor - foot, 0.0, FALL)
+    return foot, foot + np.clip(floor - foot, 0.0, DIP_MOST if seen(g).get("open") else FALL)
 
 
 def raised(sp, g, ps, ground, floor=None, k=1.0):
@@ -51,6 +135,7 @@ def raised(sp, g, ps, ground, floor=None, k=1.0):
     for p, foot, b in zip(up, feet, base):
         lo, hi = OVER[p.kind in sp.STRAIGHT_KINDS]
         top = float(b) + (gap_rule.CLOSE_H + random.Random("%s:%.2f:%.2f" % (g.key, p.u, p.v)).uniform(lo, hi)) * k
+        top = min(top, float(foot) + p.most)
         if p.z + p.h + p.cap >= top:
             continue
         if p.mesh == "block":

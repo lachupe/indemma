@@ -656,7 +656,7 @@ def virtual(P, g, s):
     lv = g.L / s
     mx, my = g.xy(g.L / 2.0, 0.0)
     p, q = (mx - g.dx * lv / 2.0, my - g.dy * lv / 2.0), (mx + g.dx * lv / 2.0, my + g.dy * lv / 2.0)
-    return P.Geo(g.key, p, q, (g.nx, g.ny), g.lo / s, g.hi / s, g.course, g.lo_t / s, g.lo_t / s + lv, g.forward)
+    return P.Geo(g.key, p, q, (g.nx, g.ny), g.lo / s, g.hi / s, g.course, g.lo_t / s, g.lo_t / s + lv, g.forward).seen(g.look)
 
 
 def in_units(P, g, gv, rec, s):
@@ -843,6 +843,12 @@ def room_units_side(P, world, e, g, rec, ground, near):
     return gv, rv, land, own
 
 
+def ways_beside(world, e, g, gv, near, s):
+    """The ways of other rooms at side `g` of edge `e` that its course does not clear (in_way() False) though they are drawn with it, on its
+    room-unit side `gv`."""
+    return [grown(g, gv, w, s) for w in near if w["key"] != g.key and not in_way(world, e, w, g) and not way_unseen(world, e, w)]
+
+
 def kit_index(P, ways):
     """side_pieces' corridor index (by cell) of `ways`."""
     index = {}
@@ -886,8 +892,11 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
     ps, _ = sw.out_of_water(ps, land)
     floor = P.rise.floor_of(world, e)
     floor = None if floor is None else land.z0 + (floor - land.z0) / s
-    ps = P.rise.raised(P, gv, ps, land, floor)
-    ps, left = P.close_side(gv, rng, main, ps, land, own, counts, sw.wet_spans(gv, land) if main not in sw.HAND_WET_KINDS else [], rec.get("by") == "hand", None, floor)
+    ps, _ = P.clear_ways(P.rise.raised(P, gv, ps, land, floor), own, land)
+    beside = ways_beside(world, e, g, gv, near, s)
+    doorway = P.exempt_spans(gv, [w for w in beside if crosses(gv, w)]) if "entrance" in rec else []
+    ps, left = P.close_side(gv, rng, main, ps, land, own, counts, (sw.wet_spans(gv, land) if main not in sw.HAND_WET_KINDS else []) + doorway,
+                            rec.get("by") == "hand", None, floor, beside)
     ps = P.stack_walls(gv, ps)
     ps, _ = sw.out_of_water(ps, land)
     if gaps is not None:

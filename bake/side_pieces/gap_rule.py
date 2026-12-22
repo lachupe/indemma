@@ -52,9 +52,18 @@ def climbs(D, cut):
     return out
 
 
+def sheer(ground, X, Y, least=CLOSE_H):
+    """Whether a planned cut `least` high or more splits the ground under (X, Y): drawn as one upright face, whatever slope the grid reads between
+    its points. The one test both of what cannot carry a piece (side_pieces.stand()) and of what needs none (land_closed())."""
+    if not hasattr(ground, "cut_span"):
+        return np.zeros(np.shape(X), bool)
+    low, high = ground.cut_span(X, Y)
+    return np.nan_to_num(high - low, nan=0.0) >= least
+
+
 def land_closed(ground, E_points, steps_u, steps_v, least=CLOSE_H):
     """Spans along the side where the land itself reads closed: an unbroken steep face (climbs()) of `least` or more, up or down, across the band, or
-    over the whole band along the side (a cliff's end running into the side). A steep step lower than that is a kerb, not a side (FIX.375).
+    over the whole band along the side (a cliff's end running into the side), or a sheer() cut anywhere across it. A steep step lower than that is a kerb, not a side (FIX.375).
     `E_points(u, v)` maps arrays to world (X, Y). Returns [(a, b)] merged in u."""
     U, V = np.meshgrid(steps_u, steps_v, indexing="ij")
     X, Y = E_points(U, V)
@@ -62,6 +71,7 @@ def land_closed(ground, E_points, steps_u, steps_v, least=CLOSE_H):
     cut = ground.cut_at(X, Y) if hasattr(ground, "cut_at") else np.zeros(H.shape, bool)
     bad = (climbs(np.diff(H, axis=1), cut[:, 1:] | cut[:, :-1]) >= least).any(axis=1) if H.shape[1] > 1 else np.zeros(len(steps_u), bool)
     along = climbs(np.diff(H, axis=0).T, (cut[1:] | cut[:-1]).T).T >= least if H.shape[0] > 1 else np.zeros((0, H.shape[1]), bool)
+    bad |= sheer(ground, X, Y, least).any(axis=1)
     bad |= (np.pad(along, ((0, 1), (0, 0))) | np.pad(along, ((1, 0), (0, 0)))).all(axis=1) if len(along) else False
     half = (steps_u[1] - steps_u[0]) / 2.0 if len(steps_u) > 1 else 0.25
     return merge([(float(u - half), float(u + half)) for u, b in zip(steps_u, bad) if b])
