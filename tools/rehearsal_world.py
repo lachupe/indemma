@@ -24,7 +24,7 @@ HEIGHTS = "made-up-heights"
 CAVE, HOUSE = "space:made-up-hollow", "space:a-cosy-kitchen"
 LANE, FORD, END, RIVER_W, RIVER_M, RIVER_E, FIELD, OAKS, SLOPE, CRAG = ("900001", "900002", "900003", "900004", "900005", "900006", "900007", "900008",
                                                                        "900009", "900010")
-KITCHEN, LOFT, HALL, PASSAGE, PIT = "900011", "900012", "900013", "900014", "900015"
+KITCHEN, LOFT, HALL, PASSAGE, PIT, TOR = "900011", "900012", "900013", "900014", "900015", "900016"
 BACK = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}
 
 ROOMS = {
@@ -37,7 +37,8 @@ ROOMS = {
     FIELD: ("A Grassy Field", VALE, "FIELD", (0, 1, 0), "Tall grass covers the field."),
     OAKS: ("A Stand of Oaks", VALE, "FOREST", (1, 1, 0), "Old oaks stand close together here."),
     SLOPE: ("A Rocky Slope", VALE, "HILLS", (2, 1, 0), "The slope rises steeply to the north. A dark opening gapes in the rock."),
-    CRAG: ("A Bare Crag", VALE, "MOUNTAINS", (2, 1, 1), "Wind blows over the bare rock high above the slope."),
+    CRAG: ("A Bare Crag", VALE, "MOUNTAINS", (3, 1, 0), "Wind blows over the bare rock high above the slope."),
+    TOR: ("A Flat Rock", VALE, "MOUNTAINS", (0, 2, 0), "The top of the rock is flat, and its sides fall away sheer."),
     KITCHEN: ("A Cosy Kitchen", VALE, "INDOORS", (3, 0, 0), "A wooden table and two chairs stand before the hearth. A ladder leads up."),
     LOFT: ("A Small Loft", VALE, "INDOORS", (3, 0, 1), "A narrow bed stands under the roof."),
     HALL: ("A Dark Cave", HOLLOW, "CAVERN", (2, 2, 0), "Stalagmites and pale flowstone fill this cave of grey limestone."),
@@ -48,7 +49,7 @@ WAYS = (
     (LANE, "east", FORD, {}), (FORD, "east", END, {}), (LANE, "north", FIELD, {}), (FIELD, "east", OAKS, {}), (OAKS, "east", SLOPE, {}),
     (END, "north", SLOPE, {}), (FORD, "south", RIVER_M, {}), (RIVER_W, "east", RIVER_M, {}), (RIVER_M, "east", RIVER_E, {}),
     (SLOPE, "up", CRAG, {}), (END, "east", KITCHEN, {"door": "door"}), (KITCHEN, "up", LOFT, {}), (SLOPE, "north", HALL, {}),
-    (HALL, "north", PASSAGE, {}), (PASSAGE, "down", PIT, {}),
+    (HALL, "north", PASSAGE, {}), (PASSAGE, "down", PIT, {}), (FIELD, "north", TOR, {}),
 )
 INSIDE = {KITCHEN: HOUSE, LOFT: HOUSE, HALL: CAVE, PASSAGE: CAVE, PIT: CAVE}
 SPACES = {
@@ -59,6 +60,8 @@ CHAMBERS = (HALL, PIT)
 BOX = {"west": -14, "east": 17, "south": -13, "north": 14, "ground_texels_per_room": 2}
 ARDA_SIDE = 400
 ARDA_METRES = 2001300.0
+CELL_METRES = 1500.0
+ROAD = "Great East Road"
 
 
 class World:
@@ -161,11 +164,12 @@ def recipe():
     """The bake's recipe (data/world/bake.json) for the made-up box: its rules and numbers kept, every row that names a room taken out."""
     doc = read_json(os.path.join(PROJECT, "data/world/bake.json"))
     centre = ARDA_METRES / 2.0
-    corners = ((LANE, 0, 0), (END, 2, 0), (FIELD, 0, 1), (CRAG, 2, 1))
+    corners = ((LANE, 0, 0), (END, 2, 0), (FIELD, 0, 1), (CRAG, 3, 1))
     doc["box"] = dict(BOX)
-    doc["named"] = [{"name": ROOMS[room][0], "mume": {"rooms": [int(room)]}, "arda": {"at": [centre + x * 1500.0, centre + y * 1500.0]}, "kind": "point"}
+    doc["named"] = [{"name": ROOMS[room][0], "mume": {"rooms": [int(room)]}, "arda": {"at": [centre + x * CELL_METRES, centre + y * CELL_METRES]}, "kind": "point"}
                     for room, x, y in corners]
-    doc["rivers"], doc["roads"], doc["coast"] = {}, [], {}
+    doc["rivers"], doc["coast"] = {"Slow": "Slow"}, {}
+    doc["roads"] = [{"arda": ROAD, "areas": [VALE], "name_has": ["Lane"]}]
     heights = doc["heights"]
     for name in ("lifts", "silent", "seats", "storey_zero", "storey_keep"):
         heights[name] = []
@@ -187,15 +191,20 @@ def relief(world):
     name, _area, _terrain, (x, y, _z), _words = world.rooms[FIELD]
     return {"schema": 2, "draft": False, "generated_by": "made up", "area": HEIGHTS, "with": [], "inputs": {}, "rooms": rows,
             "ring": [{"room": key(FIELD), "name": name, "at": [x, y], "height": 20.0}], "climbs": [],
-            "cues": [{"room": key(CRAG), "dir": "n", "kind": "high", "at": [2, 2], "height": 40.0}]}
+            "cues": [{"room": key(CRAG), "dir": "n", "kind": "high", "at": [3, 2], "height": 40.0}]}
+
+
+def massifs():
+    return {"schema": 1, "massifs": [{"id": "MS.1", "name": "The made-up tor", "style": "sheer", "rooms": [TOR], "reason": "made up", "author": "made up",
+                                      "made": "2026-12-22"}]}
 
 
 def write_shapes(folder, name, rows=()):
-    """An ME-GIS layer `name` of `rows` (a list of points each) as polylines: NAME and TYPE empty."""
+    """An ME-GIS layer `name` of `rows` ((NAME, points) each)."""
     import struct
     kind = 5 if name in ("Forests", "Lakes", "Wetlands02") else 3
     records = b""
-    for at, points in enumerate(rows, 1):
+    for at, (_label, points) in enumerate(rows, 1):
         xs, ys = [p[0] for p in points], [p[1] for p in points]
         body = struct.pack("<i4d2i", kind, min(xs), min(ys), max(xs), max(ys), 1, len(points)) + struct.pack("<i", 0)
         body += b"".join(struct.pack("<2d", *p) for p in points)
@@ -208,7 +217,7 @@ def write_shapes(folder, name, rows=()):
     table = struct.pack("<4BiHH20x", 3, 24, 1, 1, len(rows), 32 + 32 * len(fields) + 1, size)
     table += b"".join(label.encode().ljust(11, b"\0") + b"C" + b"\0" * 4 + bytes((width, 0)) + b"\0" * 14 for label, width in fields) + b"\r"
     with open(os.path.join(folder, name + ".dbf"), "wb") as handle:
-        handle.write(table + (b" " * size) * len(rows) + b"\x1a")
+        handle.write(table + b"".join(b" " + label.encode().ljust(size - 1) for label, _points in rows) + b"\x1a")
 
 
 def write_arda(folder):
@@ -222,8 +231,10 @@ def write_arda(folder):
     picture.save(os.path.join(dem, "dem.jpg"), quality=95)
     c = ARDA_METRES / 2.0
     square = lambda x, y, r: [(x - r, y - r), (x - r, y + r), (x + r, y + r), (x + r, y - r), (x - r, y - r)]
-    layers = {"Forests": [square(c - 9000, c + 6000, 3000)], "Lakes": [square(c + 9000, c - 7000, 1500)], "Wetlands02": [], "Rivers": [],
-              "Roads": [[(c - 15000, c - 9000), (c + 15000, c - 9000)]]}
+    across = lambda y: [(c + at * CELL_METRES, y) for at in range(-14, 18)]
+    layers = {"Forests": [("Wood", square(c - 6 * CELL_METRES, c + 4 * CELL_METRES, 2 * CELL_METRES))],
+              "Lakes": [("Mere", square(c + 9 * CELL_METRES, c - 7 * CELL_METRES, CELL_METRES))], "Wetlands02": [],
+              "Rivers": [("Slow", across(c - CELL_METRES))], "Roads": [(ROAD, across(c))]}
     for name, rows in layers.items():
         write_shapes(gis, name, rows)
 
@@ -274,6 +285,8 @@ def make(root):
         write_json(os.path.join(root, "data/world", name), emptied(read_json(os.path.join(PROJECT, "data/world", name))))
     write_json(os.path.join(root, "data/world/bake.json"), recipe())
     write_json(os.path.join(root, "data/world/pandora_areas.json"), areas())
+    write_json(os.path.join(root, "data/overlays/massifs.json"), massifs())
+    write_json(os.path.join(root, "data/world_overlay.json"), emptied(read_json(os.path.join(PROJECT, "data/world_overlay.json"))))
     store = os.path.join(os.path.dirname(root), "store")
     write_arda(os.path.join(store, "arda"))
     return store
