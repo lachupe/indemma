@@ -6,7 +6,11 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_rehearsal.py: the made-up map runs every step without Godot twice, the second run makes nothing and gives the same bytes, one edit equals a cold run, three planted faults stop it naming the step"}
+worker_size: "large"
+topic_plan: "docs/plan/bake-track.md"
+fast_check: "python3 -m unittest tests.test_rehearsal"
+deep_check: "tools/preflight.sh before the next bake package runs the rehearsal and prints its time and memory"
 ---
 
 # FEAT.708 — Rehearsal bake: every step on a made-up map, twice, before a real bake
