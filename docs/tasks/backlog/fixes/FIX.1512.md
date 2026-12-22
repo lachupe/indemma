@@ -10,11 +10,12 @@ verification: {"scenario": "Two helms, one taken away, no new listing: the next 
 topic_plan: "self"
 fast_check: "tests/inventory_actions_smoke.gd"
 deep_check: "tests/char_items_smoke.gd, tests/inventory_model_smoke.gd, tests/shop_window_smoke.gd"
-implementers: ["UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
 stage: "in-progress"
 branch: "fix/carried-doubt-1222"
 worktree: "carried-doubt-1222"
 assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "carried-doubt-1222", "branch": "fix/carried-doubt-1222", "started": "2026-12-22T12:29:49Z"}
+implementers: ["UX & UI track session", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
+review: {"reviewer": "fresh reviewer agents (indemma-reviewer), several rounds", "model": "opus,sonnet", "day": "2026-12-23", "sha": "ae736ceacd5a", "verdict": "land", "check": ["char_items_smoke", "inventory_actions_smoke", "inventory_model_smoke"], "source": "side-session notes 2026-12-22 and 23: review-1512.md, review-deltas-1222.md", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
 ---
 
 # FIX.1512 — Inventory window: Sell and Offer use the places of before a deal until the list is read again
@@ -139,3 +140,14 @@ The user has not yet said whether this may land with the wait of at most 8 secon
 ## The user's yes, 2026-12-22
 
 Asked by the session Wrapping up: "Can the inventory fix land with its short wait, once tests pass (FIX.1512)?" The user, 2026-12-22, as relayed by that session: "Yes, land it". Agreed to: after a get, clicks in the inventory window and the shop wait for the answer of MUME, 8 seconds at most; items that share a word wait until the list is read again, in a fight until it ends; quick buttons, the action bar, keys and typed commands always work; the draw and quaff gaps stay until FIX.1520. This lifts the hold noted at 16:42. Conditions before PLEASE LAND: the first test row shown red on the old code, all named tests green on the tip, the Tests role reads the runs, it lands after FIX.1511, and indemma-libs 3b9f3ba4 is on its main. If a test forces a change in what the player notices, back to Wrapping up first.
+
+## Independent review 2026-12-23 · ae736ceacd5a · fresh reviewer agents (indemma-reviewer), several rounds
+
+- reviewer: fresh reviewer agents (indemma-reviewer), several rounds
+- model: opus,sonnet
+- day: 2026-12-23
+- sha: ae736ceacd5a
+- verdict: land
+- check: char_items_smoke, inventory_actions_smoke, inventory_model_smoke
+- source: side-session notes 2026-12-22 and 23: review-1512.md, review-deltas-1222.md
+- recorded_by: f708b176-5c50-4943-8d0a-8f53ec85d8a5
