@@ -34,6 +34,31 @@ class NorthInTwoParts extends SidePieces:
 	func key_of(_ways: BakedEdges, id: String, side: int) -> String:
 		return WAY if id == "home" and side == 1 else ""
 
+class HouseRow extends SidePieces:
+	const FRONT: String = "home:south|lane:north"
+	const BACK: String = "home:north|yard:south"
+	const LENT_SIDE: String = "home:west|"
+	const PARTY: String = "home:east|inn:west"
+	const INN_FRONT: String = "inn:south|road:north"
+	const INN_EAST: String = "inn:east|croft:west"
+	const INN_BACK: String = "inn:north|garth:south"
+
+	func _init() -> void:
+		loaded = true
+		edges = [FRONT, BACK, LENT_SIDE, PARTY, INN_FRONT, INN_EAST, INN_BACK]
+		for key: String in edges:
+			edge_index[key] = edge_index.size()
+			closed.append(1)
+			_walls.append(-1)
+		closed[edge_index[LENT_SIDE]] = 0
+		held = {LENT_SIDE: LENT}
+
+	func key_of(_ways: BakedEdges, id: String, side: int) -> String:
+		for key: String in edges:
+			if "%s:%s" % [id, Grid.SIDES[side]] in key.split("|"):
+				return key
+		return ""
+
 func run() -> void:
 	class_rule()
 	size_rule(DistanceDial.numbers())
@@ -46,6 +71,7 @@ func run() -> void:
 	house_wall_rule()
 	wall_tile_rule()
 	ground_frame_rule()
+	house_row_rule()
 	glazed_bays()
 	sentry_box()
 	house_skirt_rule()
@@ -377,6 +403,111 @@ func board_rule() -> void:
 		if minf(absf(x - 2.0), minf(absf(x - 6.0), absf(x - 8.0))) > 0.01:
 			supported = false
 	check(boards > 0 and supported, "Ceiling board ends rest on beams or walls")
+
+func house_row_rule() -> void:
+	var town := MapCatalogue.new()
+	var plots := {"home": [1, 1], "inn": [2, 1], "lane": [1, 0], "road": [2, 0], "yard": [1, 2], "garth": [2, 2], "alley": [0, 1], "croft": [3, 1]}
+	var skies := {}
+	var floors := {}
+	for id: String in plots:
+		var house := id in ["home", "inn"]
+		var plot: Array = plots[id]
+		town.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [plot[0], plot[1], 0],
+			"fields": {"terrain": ["INDOORS" if house else "CITY"]}, "exits": {}})
+		skies[id] = {"sky": BakedRooms.ROOFED if house else BakedRooms.OPEN}
+		floors[id] = {"f": 0.0}
+	BakedFixture.room_rows(town, skies)
+	town.layout.take_grounds(floors)
+	var pieces := HouseRow.new()
+	var ways := BakedEdges.new()
+	ways.bake_pieces = pieces
+	town.set_meta(BakedEdges.HELD, ways)
+	town.set_meta(&"way_records", WayRecords.new())
+	var rows := [{"key": "south/sill", "part": "sill_beam", "shape": "box", "role": "plain", "origin": [0.0, 0.15, 7.85], "size": [15.0, 0.3, 0.3], "material": "timber"},
+		{"key": "south/rail", "part": "top_rail", "shape": "box", "role": "plain", "origin": [0.0, 4.04, 8.02], "size": [15.0, 0.22, 0.04], "material": "timber"}]
+	var plan := {"family": "timber_house", "miniature_ground": rows, "frames": {"home": {"south": {"way": [], "out": 0.0, "rows": [0, 1]}}}}
+	var finishes := {"home": {"material": "plaster", "lining": "plaster", "colour": "4e8a4e", "offset": [0.0, 0.0], "plan": plan},
+		"inn": {"material": "plaster", "lining": "plaster", "colour": "8a4e4e", "offset": [0.0, 0.0]}}
+	var courses := {}
+	var groups := {}
+	for key: String in pieces.edges:
+		if pieces.draws(key):
+			courses[key] = {"spans": [{"kind": "wall", "from": -8.0, "to": 8.0}], "way": {}}
+			groups[key] = {}
+	town.derived_set(BuildingIndex.PLANS, &"current", {"owners": {"home": "home", "inn": "inn"},
+		"sockets": {"home": Vector2(0.0, 4.15), "inn": Vector2(0.0, 4.15)}, "finishes": finishes, "courses": courses})
+	var draw := SideKitDraw.new()
+	var tile := Node3D.new()
+	draw.build(pieces, tile, {"groups": groups, "lines": {}, "locals": {}}, town)
+	var walls: Dictionary[String, Node3D] = {}
+	for key: String in groups:
+		walls[key] = tile.get_child(walls.size()) as Node3D
+	corners_closed_once(tile, walls)
+	timbers_stand_proud(walls[HouseRow.FRONT])
+	var fronts: Array[ShaderMaterial] = []
+	for key: String in [HouseRow.FRONT, HouseRow.INN_FRONT]:
+		var room := key.get_slice(":", 0)
+		var own := draw.wall_finish(key, {room: finishes[room]})
+		var drawn := (walls[key].get_node("HousePanels") as MultiMeshInstance3D).material_override as ShaderMaterial
+		check(drawn.get_shader_parameter("exterior") == true and drawn.get_shader_parameter("outer_tint") == own.get_shader_parameter("outer_tint")
+			and drawn.get_shader_parameter("outer_paint") == own.get_shader_parameter("outer_paint"), room + " shows its own finish to the street")
+		fronts.append(drawn)
+	check(fronts[0] != fronts[1], "Two houses of different finish do not share one front")
+	tile.free()
+
+func corners_closed_once(tile: Node3D, walls: Dictionary[String, Node3D]) -> void:
+	var one: Array[AABB] = []
+	var bases: Array[AABB] = []
+	SideKitDraw.corner_blocks(Vector3.ZERO, Vector3.ZERO, 4.15, 0.0, true, bases, one)
+	var post := Node3D.new()
+	HouseKitCrown.add_course(post, "CornerPost", one, HouseKitCrown.material_for("timber"))
+	var whole := points_of(post.get_child(0) as MeshInstance3D).size()
+	post.free()
+	var corners := {"the house beside the borrowed side, at the front": [Vector2(8, -8), 1], "the same house at the back": [Vector2(8, -24), 1],
+		"its neighbour's free end, at the front": [Vector2(40, -8), 1], "and at the back": [Vector2(40, -24), 1],
+		"the shared front": [Vector2(24, -8), 0], "the shared back": [Vector2(24, -24), 0]}
+	for said: String in corners:
+		var corner: Vector2 = corners[said][0]
+		var near := 0
+		for node: Node in tile.find_children("CornerPost*", "MeshInstance3D", true, false):
+			for point: Vector3 in points_of(node as MeshInstance3D):
+				if Vector2(point.x, point.z).distance_to(corner) < 2.0:
+					near += 1
+		check_eq(near, whole * int(corners[said][1]), "Posts of a corner, " + said)
+	check(walls[HouseRow.FRONT].has_node("CornerPost") and walls[HouseRow.BACK].has_node("CornerPost"), "The walls that stand close the corners of the side another edge lays")
+	var ends: Array[float] = []
+	for key: String in [HouseRow.FRONT, HouseRow.INN_FRONT]:
+		var layer := walls[key].get_node("HousePanels") as MultiMeshInstance3D
+		var box := AABB()
+		for pose: Transform3D in BatchPoses.of(layer):
+			var panel := pose * layer.multimesh.mesh.get_aabb()
+			box = panel if not box.has_volume() else box.merge(panel)
+		ends.append(box.end.x if key == HouseRow.FRONT else box.position.x)
+	check(ends[0] >= ends[1] - 0.001, "Two fronts in one line meet without a gap")
+
+func timbers_stand_proud(wall: Node3D) -> void:
+	var frame := wall.get_node("GroundFrame") as MeshInstance3D
+	var layer := wall.get_node("HousePanels") as MultiMeshInstance3D
+	var timbers := outward_faces(frame.mesh.surface_get_arrays(0), Transform3D.IDENTITY)
+	var panels := {}
+	for pose: Transform3D in BatchPoses.of(layer):
+		panels.merge(outward_faces(GpuReadback.arrays(layer.multimesh.mesh, 0), pose))
+	check(timbers.size() >= 2 and panels.size() >= 2, "Both the planned timbers and the wall have faces to the street")
+	for timber: float in timbers:
+		for panel: float in panels:
+			check(absf(timber - panel) > HouseKitCrown.LAP_STEP * 0.5, "A planned timber at %.3f does not lie in the wall's face at %.3f" % [timber, panel])
+
+func outward_faces(arrays: Array, pose: Transform3D) -> Dictionary:
+	var planes := {}
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	for i: int in vertices.size():
+		if (pose.basis * normals[i]).normalized().z > 0.99:
+			planes[snappedf((pose * vertices[i]).z, 0.001)] = true
+	return planes
+
+func points_of(piece: MeshInstance3D) -> PackedVector3Array:
+	return GpuReadback.arrays(piece.mesh, 0)[Mesh.ARRAY_VERTEX]
 
 func house_wall_rule() -> void:
 	board_rule()

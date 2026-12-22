@@ -518,7 +518,7 @@ static func frame_centre(layout: MapLayout, id: String, side: int, tile: Vector4
 	var rect := layout.rect_of(id)
 	var deep := (rect.size.x if side % 2 == 0 else rect.size.y) * Grid.SIZE * 0.5
 	var middle := RectIndex.stretch_middle(rect, side, RectIndex.side_span(rect, side))
-	return middle - Vector3(tile.z * SidePieces.TILE, 0, -tile.w * SidePieces.TILE) - RectIndex.side_normal(side) * (deep - HouseKitCrown.PROUD)
+	return middle - Vector3(tile.z * SidePieces.TILE, 0, -tile.w * SidePieces.TILE) - RectIndex.side_normal(side) * (deep - HouseKitCrown.PROUD - HouseKitCrown.LAP_STEP)
 
 static func panel_runs(spans: Array, seats: Array[Vector3], line: Vector3, bed: float, bases: Array[AABB], tiled := true) -> Array[Transform3D]:
 	var poses: Array[Transform3D] = []
@@ -583,44 +583,64 @@ static func wall_bed(catalogue: MapCatalogue, rooms: PackedStringArray, level: i
 static func join_corner(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue, id: String,
 		seat: Vector3, line: Vector3, half: float, stretch: Vector2, spans: Array, bed: float, level: int, bases: Array[AABB], finish: Dictionary) -> void:
 	var side := int(seat.z)
-	var next := (side + 3) % 4
 	var rect := catalogue.layout.rect_of(id)
-	if not ends_at(stretch, RectIndex.side_line(rect, next)):
-		return
-	var edge := ""
-	for key: String in pieces.keys_along(BakedEdges.of(catalogue), catalogue.layout, id, next):
-		if not key.is_empty() and ends_at(pieces.stretch_of(catalogue.layout, key, id), RectIndex.side_line(rect, side)):
-			edge = key
-			break
-	if edge.is_empty() or not pieces.covered_rooms(catalogue, edge).is_empty():
-		return
-	var sockets := BuildingIndex.resolved(catalogue, "sockets")
-	var neighbours := PackedStringArray()
-	for face: Array in SidePieces.sides_of(edge):
-		var other := str(face[0])
-		if other != id and sockets.has(other):
-			return
-		neighbours.append(other)
-	var adjacent := edge_spans(catalogue, pieces, edge)
-	if adjacent.is_empty():
-		return
-	var end := float(spans[-1]["to"])
-	var start := float(adjacent[0]["from"])
-	if not RoomBuild.wall_run({"walled": true, "stretches": spans}, end - 0.7, end) or \
-			not RoomBuild.wall_run({"walled": true, "stretches": adjacent}, start, start + 0.7):
-		return
-	var corner := line + RectIndex.side_normal(next) * half
-	corner.y = seat.x
-	var sample := corner - RectIndex.side_normal(next) * 0.3
-	var along := sample.x if next % 2 == 0 else -sample.z
-	if along < 0.0 or along >= SidePieces.TILE:
-		return
-	bed = wall_bed(catalogue, neighbours, level, bed)
-	var posts: Array[AABB] = []
 	var timber := TypedRead.text(finish, "material") not in ["stone", "brick", "rubble"]
-	corner_blocks(corner, RectIndex.side_normal(side) + RectIndex.side_normal(next), seat.y, maxf(0.0, seat.x - bed), timber, bases, posts)
+	var posts: Array[AABB] = []
+	for turn: int in [3, 1]:
+		var next := (side + turn) % 4
+		if not ends_at(stretch, RectIndex.side_line(rect, next)):
+			continue
+		var edge := corner_edge(pieces, catalogue, id, side, next)
+		if edge.is_empty() or not pieces.covered_rooms(catalogue, edge).is_empty():
+			continue
+		var rooms := corner_rooms(pieces, catalogue, id, edge, next)
+		if holds_house(catalogue, rooms, id) or not corner_walled(catalogue, pieces, edge, turn, spans):
+			continue
+		var corner := line + RectIndex.side_normal(next) * half
+		corner.y = seat.x
+		var sample := corner - RectIndex.side_normal(next) * 0.3
+		var along := sample.x if next % 2 == 0 else -sample.z
+		if along < 0.0 or along >= SidePieces.TILE:
+			continue
+		var foot := wall_bed(catalogue, rooms, level, bed)
+		corner_blocks(corner, RectIndex.side_normal(side) + RectIndex.side_normal(next), seat.y, maxf(0.0, seat.x - foot), timber, bases, posts)
 	if not posts.is_empty():
 		HouseKitCrown.add_course(holder, "CornerPost", posts, HouseKitCrown.material_for("timber", TypedRead.text(finish, "frame_colour")))
+
+static func corner_edge(pieces: SidePieces, catalogue: MapCatalogue, id: String, side: int, next: int) -> String:
+	var line := RectIndex.side_line(catalogue.layout.rect_of(id), side)
+	for key: String in pieces.keys_along(BakedEdges.of(catalogue), catalogue.layout, id, next):
+		if not key.is_empty() and ends_at(pieces.stretch_of(catalogue.layout, key, id), line):
+			return key
+	return ""
+
+static func corner_rooms(pieces: SidePieces, catalogue: MapCatalogue, id: String, edge: String, next: int) -> PackedStringArray:
+	if pieces.lent(edge):
+		return PackedStringArray(catalogue.layout.beside(id, next))
+	return PackedStringArray(SidePieces.sides_of(edge).map(func(face: Array) -> String: return str(face[0])))
+
+static func holds_house(catalogue: MapCatalogue, rooms: PackedStringArray, own: String) -> bool:
+	var sockets := BuildingIndex.resolved(catalogue, "sockets")
+	for room: String in rooms:
+		if room != own and sockets.has(room):
+			return true
+	return false
+
+static func corner_walled(catalogue: MapCatalogue, pieces: SidePieces, edge: String, turn: int, spans: Array) -> bool:
+	var own := {"walled": true, "stretches": spans}
+	var start := float(spans[0]["from"])
+	var end := float(spans[-1]["to"])
+	if turn == 1:
+		return pieces.lent(edge) and RoomBuild.wall_run(own, start, start + 0.7)
+	if not RoomBuild.wall_run(own, end - 0.7, end):
+		return false
+	if pieces.lent(edge):
+		return true
+	var adjacent := edge_spans(catalogue, pieces, edge)
+	if adjacent.is_empty():
+		return false
+	var first := float(adjacent[0]["from"])
+	return RoomBuild.wall_run({"walled": true, "stretches": adjacent}, first, first + 0.7)
 
 static func ends_at(stretch: Vector2, corner: float) -> bool:
 	return minf(absf(stretch.x - corner), absf(stretch.y - corner)) <= MapLayout.RECT_EPSILON

@@ -7,6 +7,7 @@ const SCHEMA: int = 2
 const CLOSES_BIT: int = 0x80
 const ROLE_MASK: int = 0x7f
 const TILE: float = 64.0
+const LENT: String = "stretch"
 
 var loaded: bool = false
 var meshes: PackedStringArray = []
@@ -620,6 +621,9 @@ func exclude(key: String) -> void:
 func draws(key: String) -> bool:
 	var at: int = edge_index.get(key, -1)
 	return loaded and at >= 0 and closed[at] == 1
+
+func lent(key: String) -> bool:
+	return str(held.get(key, "")) == LENT
 
 func piece(tile: Vector2i, at: int) -> Dictionary:
 	var offset: int = at * RECORD
