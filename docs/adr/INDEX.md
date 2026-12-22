@@ -145,6 +145,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0312 — The far levels ship from the bake as BC3 tiles in parts under 100 MB](0312-the-far-levels-ship-from-the-bake-as-bc3-tiles-in-parts-under-100-mb.md) · accepted · bake, release, shaders, perf, store
 - [0476 — The room you stand in is built whole first, then rooms outward, in small pieces](0476-the-room-you-stand-in-is-built-whole-first-then-rooms-outward-in-small.md) · accepted · perf, streaming, rooms
 - [0459 — Each bake step owns a code folder, and a kept result is keyed by the code that ran for it](0459-each-bake-step-owns-a-code-folder-and-a-kept-result-is-keyed-by-the-co.md) · accepted · bake, store, perf, architecture
+- [0526 — The rules for bake steps and bake code stand on one page, each with its check](0526-the-rules-for-bake-steps-and-bake-code-stand-on-one-page-each-with-its.md) · accepted · bake, architecture, process
+- [0525 — A kept bake result is renewed by the code and data that make it, never by a number or a sample](0525-a-kept-bake-result-is-renewed-by-the-code-and-data-that-make-it-never.md) · accepted · bake, perf
 - [0458 — The bake is a chain of single Python steps, each in its own folder, told by the step before it what changed](0458-the-bake-is-a-chain-of-single-python-steps-each-in-its-own-folder-told.md) · accepted · bake, architecture, store, perf, process
 - [0350 — The far tiles redraw only where the bytes their shader samples changed](0350-the-far-tiles-redraw-only-where-the-bytes-their-shader-samples-changed.md) · accepted · bake, shaders, perf, store
 - [0462 — found.json is authored before the bake, read through one accessor and keyed by the data the bake reads](0462-found-json-is-authored-before-the-bake-read-through-one-accessor-and-k.md) · accepted · bake, architecture
@@ -339,11 +341,11 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **agents**: 0160, 0206, 0253, 0371, 0437, 0455, 0507, 0511
 - **alpha**: 0417
 - **animation**: 0208
-- **architecture**: 0002, 0010, 0017, 0019, 0041, 0060, 0173, 0175, 0183, 0212, 0213, 0255, 0265, 0266, 0272, 0277, 0300, 0302, 0458, 0459, 0460, 0461, 0462, 0463, 0464, 0468, 0470, 0472, 0473, 0474, 0481
+- **architecture**: 0002, 0010, 0017, 0019, 0041, 0060, 0173, 0175, 0183, 0212, 0213, 0255, 0265, 0266, 0272, 0277, 0300, 0302, 0458, 0459, 0460, 0461, 0462, 0463, 0464, 0468, 0470, 0472, 0473, 0474, 0481, 0526
 - **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498
 - **assets**: 0181, 0208, 0254, 0274, 0341, 0457, 0485, 0489
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0041, 0049, 0050, 0051, 0070, 0080, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0421, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524
+- **bake**: 0017, 0033, 0041, 0049, 0050, 0051, 0070, 0080, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0421, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526
 - **blue-mountains**: 0087, 0479, 0490
 - **bridges**: 0332, 0506
 - **bugs**: 0019
@@ -422,12 +424,12 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **overlays**: 0010, 0255, 0471, 0487
 - **palette**: 0301, 0342, 0489
 - **pandora**: 0005, 0471
-- **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503
+- **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525
 - **performance**: 0031, 0484
 - **pictures**: 0070
 - **placement**: 0133, 0151, 0163, 0210, 0425, 0498
 - **privacy**: 0250, 0296, 0438
-- **process**: 0019, 0021, 0022, 0025, 0027, 0029, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0137, 0139, 0140, 0143, 0149, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0285, 0290, 0294, 0306, 0340, 0345, 0353, 0358, 0365, 0366, 0367, 0371, 0374, 0378, 0379, 0386, 0390, 0391, 0392, 0400, 0409, 0411, 0412, 0418, 0421, 0436, 0437, 0441, 0442, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521, 0522, 0524
+- **process**: 0019, 0021, 0022, 0025, 0027, 0029, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0137, 0139, 0140, 0143, 0149, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0285, 0290, 0294, 0306, 0340, 0345, 0353, 0358, 0365, 0366, 0367, 0371, 0374, 0378, 0379, 0386, 0390, 0391, 0392, 0400, 0409, 0411, 0412, 0418, 0421, 0436, 0437, 0441, 0442, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521, 0522, 0524, 0526
 - **profile**: 0319, 0486
 - **project**: 0192
 - **props**: 0055, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395

@@ -12,36 +12,41 @@ verification: {}
 # FEAT.724 — The rules for bake steps and bake code stand on one page, each with what holds it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22: "Add one more critical point to your work - Make sure to state exact rules in the documents for bake code, steps etc."
+Outcome: one page, `docs/contracts/bake-rules.md`, owns the rules for bake steps and bake code. Every rule has a number, exact words, what holds it (the
+runner, a named test, or a reviewer) and the decision it comes from. Every agent that touches the bake is sent there by its first instructions.
+Today the rules stand in about twenty decisions, in test names and in two describing pages that are partly out of date.
+Depends on: none. Related: FEAT.586 (the rebuild of the bake), ADR 0526 (this page), ADR 0525 (kept results).
+Constraints: the page sets no rule against a decision in force; new rules are named as new in ADR 0526. No bake: only `bake/tools/`, tests and documents change.
+Not in scope: cleaning the two describing pages from top to bottom; it follows when the branches that change them have landed.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none decided.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every rule names what holds it and where it comes from; a test fails when a named test is gone, when a step has no line, or when a step starts Godot that the page
+  does not name.
+- Where the code still breaks a rule, the page says so and names the ticket that ends it.
+- One command prints what a step may read and must write, from the recipe itself, so that no copied table can go out of date.
+- AGENTS.md, the workers' card, the reviewer's card and the folder `bake/` point to the page.
+- The test that forbids tools in bake code reads all of `bake/`, not only the files at its top (14 of 656).
+- No step wakes: no file that a step runs changes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `tests.test_bake_rules_page`, `tests.test_bake_layering`, `tests.test_bake_folders`, `tests.test_agent_types`, `tests.test_project_audit`. Each new check was broken on
+purpose once and noticed it. Deeper: a fresh reader holds every rule of the page against the code and the cited decision. No bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- ADR 0526: the page, and which rules are new. ADR 0525: kept results, decided by the Bake session on the user's word "Ok, your decision on this one".
+- `<storage>/bake-review-1221/STUDY.md`: the study behind the list of what is not true yet.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (Europe/Berlin)
+Commit: branch docs/bake-rules-1222
+Implemented: page, command, tests and pointers
+Validation: the tests above
+Next action: a fresh review, then hand over
+Blockers / unverified: none

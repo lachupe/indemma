@@ -155,8 +155,9 @@ Check the ticket and later decisions before reopening an old item.
   target a 40 ms frame (0463).
 - Lighting controls show the active result and its cost (0372). First-run settings follow hardware (0465). Render resolution is
   100% on every adapter and model textures High; explicit settings are respected (0031; [renderer](../renderer-choice.md)).
-- Side tiles (0415) and rooms (0428) are baked chunks; knowledge masks rows, off the main thread. Each bake step reads only its
-  `in/` and writes only its `out/` (0458).
+- Side tiles (0415) and rooms (0428) are baked chunks; knowledge masks rows, off the main thread. The rules for bake steps
+  and bake code stand on one page, `docs/contracts/bake-rules.md`, each with what holds it (0526). A kept bake result is renewed by the code
+  and data that make it, never by a number raised by hand or by a sample (0525).
 
 ## MUME boundary and durable state
 
