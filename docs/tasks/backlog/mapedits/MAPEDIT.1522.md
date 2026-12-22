@@ -1,0 +1,132 @@
+---
+id: "MAPEDIT.1522"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "655764b237d2dd98476f1cf04b74e2d4"
+requested_at: "2026-12-22T19:35:38Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1522 — This does not look like a city gate
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "11543",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "11543"
+  },
+  "created_at": "2026-12-22T19:35:38Z",
+  "description": "This does not look like a city gate",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 242376,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 357.7,
+      "looking_down_degrees": 28.8,
+      "position": [
+        2992.74,
+        10.82,
+        2450.42
+      ]
+    },
+    "format": "webp",
+    "height": 1080,
+    "width": 1920
+  },
+  "request_id": "655764b237d2dd98476f1cf04b74e2d4",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          213,
+          -187
+        ],
+        "frame": "space:tharbad",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:tharbad",
+        "position": [
+          213,
+          -187,
+          0
+        ]
+      },
+      "key": "mume:3443327",
+      "map_id": "11543",
+      "mmapper_cell": [
+        213,
+        -187,
+        0
+      ],
+      "name": "Inside the North Gate of Tharbad"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "10947ad3",
+    "client_version": "0.3.0",
+    "world_key": "",
+    "received_at": "2026-12-22T19:35:46.464Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands south of the room and looks north (heading about 358°, so north is up on the map), tilted down about 29° and raised. The viewed room is 11543, "Inside the North Gate of Tharbad", and the player stands in it, centre-foreground.
+
+**What is drawn:**
+- **Ground:** grey-brown cobblestone paving across the whole room.
+- **Side walls:** tall grey stone walls with crenellations run along the left (west) and right (east) edges, receding toward the far end.
+- **Far (north) side:** a lower stone wall with merlons, with a dark brown wooden door panel set in a gap in its centre. Taller wall sections with crenellations rise behind it.
+- **Left-middle:** a brown wooden table or bench (the label reads "desk").
+- **Behind the north wall:** barrels and a strip of dirt or grass beyond.
+- **Figure:** the player stands centre-foreground inside a cyan selection ring.
+- **Labels:** the info panel lists exits north and south, a north door, and "Missing: gate, city wall and ledge, guard post".
+
+**What looks wrong against the request ("does not look like a city gate"):**
+- The north side has a plain wooden door panel in a low wall gap, where a city gate should show a gatehouse, arch or portcullis. The gate is missing.
+- The city wall and its walkway ledge are missing. The side walls read as a courtyard enclosure, not ramparts.
+- No guard post is drawn. The desk at left may be the only furniture, and it stands in the open rather than in a post.
+
+**Also seen:** the north wall's top edge and the merlons look slightly out of scale with the side walls. Barrels sit behind the wall without a clear base.
+
+**Captured rooms:** only room 11543, "Inside the North Gate of Tharbad" (map id 11543), is in the context. I am highly confident it is the room the request refers to, since it is the viewed and current room and its label matches the missing-piece list.
+
+_Read at intake on 2026-12-22 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1522.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

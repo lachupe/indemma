@@ -1,0 +1,130 @@
+---
+id: "MAPEDIT.1520"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "c3fa147b3b22f5d1633476a6b7e873f5"
+requested_at: "2026-12-22T19:22:10Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1520 — silly spot for the throne, when you enter the room you face right the back of it
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "24",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "24"
+  },
+  "created_at": "2026-12-22T19:22:10Z",
+  "description": "silly spot for the throne, when you enter the room you face right the back of it",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 101082,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 124.2,
+      "looking_down_degrees": 36.3,
+      "position": [
+        107,
+        5.57,
+        66.23
+      ]
+    },
+    "format": "webp",
+    "height": 1080,
+    "width": 1920
+  },
+  "request_id": "c3fa147b3b22f5d1633476a6b7e873f5",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          34,
+          -40.5
+        ],
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "size": [
+          1,
+          2
+        ],
+        "storey": -3
+      },
+      "display": {
+        "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+        "position": [
+          34,
+          -41,
+          -3
+        ]
+      },
+      "key": "mume:15923562",
+      "map_id": "24",
+      "mmapper_cell": [
+        32,
+        -37,
+        0
+      ],
+      "name": "Felak Uzbad Khuzdul"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "10947ad3",
+    "client_version": "0.3.0",
+    "world_key": "",
+    "received_at": "2026-12-22T19:22:18.606Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera is high and tilted down (about 36°), looking south-east (heading 124°, between east and south). The viewed room is Felak Uzbad Khuzdul (map id 24), which is also the current room. Its listed exits are north and east. The player, Agronom, stands near the bottom centre of the view.
+
+**What is drawn:**
+- **Ground:** grey-tan stone floor tiles across the whole room, lit warmly in the middle and darker toward the edges.
+- **Walls:** pale stone walls along the far (north and east) sides, rising to the top of the view. Lit torches or braziers sit on them at right and upper right.
+- **Pillars:** about four tall pale stone pillars: one left of centre, one near the centre-bottom beside the player, and two on the right side.
+- **Throne:** a dark, blocky black-rock throne sits just behind and beside the player at bottom centre, next to a pillar.
+- **Rug:** a dark red-brown carpet lies right of centre.
+- **Props:** many small dark silhouettes stand along the walls and across the floor (likely armour placeholders or generic props).
+- **Other:** a faint smoke or mist band crosses the floor at the lower right. A cyan ring marks the player's tile. The minimap at top right shows the room with a white dot.
+
+**What looks wrong against the request:**
+- The request says that on entering you face the back of the throne. In the picture the throne is at the near side of the room, right beside the player, not against a far wall. It is hard to see from the view whether its back faces the entrance, so this is a guess.
+- The throne is drawn as a plain black generic block, not a carved throne.
+- Also seen: a pillar overlaps the throne and the player's area at bottom centre. Dark silhouettes stand where the context says armour should line the walls.
+
+**Likely target:** the throne in room 24 (Felak Uzbad Khuzdul). I am fairly sure of the room. I am less sure which exact piece is meant, since the throne and the pillar beside it are both close to the player.
+
+_Read at intake on 2026-12-22 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1520.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
