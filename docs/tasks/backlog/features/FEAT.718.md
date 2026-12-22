@@ -72,3 +72,7 @@ Implemented: branch `tools/retire-unused-1222`
 Validation: the Python tests above pass; import and quick gate pending
 Next action: import (writes `tools/lib/probe_route.gd.uid`), gate, independent review, hand over
 Blockers / unverified: Godot slots busy with the v0.3.0 release build
+
+## Independent review 2026-12-22
+
+Fresh reviewer, tools/retire-unused-1222 @ 66f3e8e729: land once the import and quick gate are green. The earlier hold (447cbd1c5b) is resolved in 2b12396126. Not blocking: tools/research/log_rules_seed.py reads stored logs-survey results; remaking those needs the retired log tools from git history. tools/exits_today.gd names tools/readings_dryrun_today.gd, gone before this branch. Limits: read-only; 150 of 237 lines of the bare-name search were read.
