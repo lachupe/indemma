@@ -13,36 +13,31 @@ requests: []
 # FIX.1438 — The closing rule sees a request camera that stands outside the ticket's record
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Orga, 2026-12-22, from the closing sweep: 19 of 52 tickets closed that night had a request camera outside their record, and the tool did not see it. The user's rule (ADR 0521): a ticket whose original request stored a camera needs a passed picture.
+Outcome: request_cameras() reads every place a camera can stand, and every way to close a ticket asks it.
+Excluded: reopening tickets and writing the links of the existing ones.
+Constraints: ADR 0521, ADR 0400.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: no registry fact (process tool); the owner is tools/request_cameras.py.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A camera in the record, in the kept find of a linked request, in the linked ticket or in that ticket's own request holds the ticket until its picture passed.
+- Two cameras need two pictures, and the capture draws each.
+- A request only named in the text is reported as unclear, never decided.
+- A find that cannot be read is unknown and holds the ticket.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_request_cameras.py, test_closing_rule.py, test_verify_tickets.py
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Of 211 tickets closed since 2026-12-18 the rule would hold back FIX.1173 (its picture passed 2026-12-19, only the link is missing) and FIX.1218 (quotes a request of FIX.794). 43 more were closed by the user's own word. List: <storage>/orga-audit-1221/do-closing.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 CET
+Commit: branch fix/closing-cameras-1222, on prep/nobake4-1222
+Next action: an independent review, then the landing. Then link the 19 reopened tickets with set ID --request=ID.
+Blockers / unverified: none known

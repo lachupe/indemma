@@ -40,6 +40,8 @@ at hand-over and again at landing. The user's own word did not count anywhere ou
    - A HOLD stands through pickup, hand-over and landing. Only the reviewer who gave it, or a recorded answer to it, lifts it.
    - The check is a `test_*.py` or `*_smoke` that is on main.
 3. Pictures are taken only when the original request stored a camera. There the passed picture check stands for the named check.
+   The camera counts wherever the request is kept (the record, the ticket it comes from, the kept find), and where the link is only
+   guessed from the text or the find cannot be read, the ticket stays open and says so.
 4. A PERF ticket closes on its measured number in place of a named test.
 5. An open question to the user, a failed check or an answer of the user newer than the review, a hold, and work that goes
    on, has not landed or landed only in part keep a ticket open. A ticket the user was asked to judge waits for his verdict.
