@@ -137,7 +137,7 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 Off the menu by the user's choice (FEAT.386, ADR 0165), each still a command: the rules files (`#rules`, `#import`,
 `#export`, `#reload`; also the Keys and aliases footer), Load map XML (`#loadmap [FILE]`, or `--map=FILE` at launch) and
 Save the mob database (`#savemobs`; the database saves itself, and the mob panel has "Save database"). Settings › Data
-and logs holds Capture, Open session logs, Picture with map requests, Mobs where they belong and the Developer menu.
+and logs holds Capture, Open session logs, Picture with map requests, Mobs where they belong, the Developer menu and Player scripts (off as shipped).
 
 `SettingsWindow` draws a tab from its `Settings/<tab>` entries (a check is a check box, a submenu of choices a
 drop-down, a labelled separator a new column; a lone check of a submenu stands beside its drop-down, and a submenu
@@ -231,20 +231,20 @@ door that way (`MapDoorWord` by the Discovery setting; "Place actions and doors"
 [ADR 0481](../adr/0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md)). A name in braces may hold variables, filled
 first: `${map.door.$1}`. `#var` cannot write either; an unknown one reads empty with a notice and does not stop the line. Its own: `#alias`, `#unalias`,
 `#var`, `#unvar`, `#bind`, `#unbind`, `#button`, `#unbutton`, `#action`, `#unaction`, `#gag`, `#ungag`, `#print`,
-`#help [GROUP]`. Expansion is bounded by `MAX_DEPTH`, `MAX_COMMANDS`, `MAX_TEXT`.
+`#help [GROUP|COMMAND]`. A line that starts with `#` never reaches MUME: an unknown one is a notice, a comment nothing. Expansion is bounded by `MAX_DEPTH`, `MAX_COMMANDS`, `MAX_TEXT`.
 
 **Actions** (FEAT.368, [ADR 0481](../adr/0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md)): `#action [-char] [>label] PATTERN={COMMANDS}`
 in powwow's syntax (the line engine, `LineFates`): `$1`..`$9` one word, `&1`..`&9` the shortest
 text that lets the rest match (at the very end, the rest of the line), `^` first for the line's start (else anywhere),
 `\x` the character itself; case counts. When a line of MUME's matches, COMMANDS run with `$0` the line and `$1`..`$9`
 what the pattern took: `#action >unlocks ^&3 unlocks the $1.=#var tmpdoor=$1`. `>label` is on, `>-label` off;
-`#action +label` / `-label` switch one, `#action` lists them, `#unaction LABEL|PATTERN` takes one away, and an
+`#action +label` / `-label` switch one (`#gag`, `#level`, `#mark`, `#reaction` alike, each its own kind; `>-` alone is an unlabelled rule switched off), `#action` lists them, `#unaction LABEL|PATTERN` takes one away, and an
 unlabelled `#action PATTERN=` with no commands takes that one away (powwow). Every action that is on and matches
 fires, in file order. An action may send to MUME (the player's own; keeping within MUME's rules is the player's call);
 a shipped one would only show. Lines are heard from `MMapper.Terminal.Output` of source `mud` or `simulated-output`
 (`CommandEngine.hear_output()`: whole lines, the prompt at a go-ahead heard by none, a glued prompt taken off by
 `LineFates.clean()`). An action never hears the player's own echoed command, nor a line that arrives while a command
-runs (what that command produced: the loop bound); each run is bounded as an alias's; one firing more than
+runs (what that command produced: the loop bound), nor anything while no character is in the game (`CommandEngine.listening`); each run is bounded as an alias's; one firing more than
 `FIRE_LIMIT` times in `FIRE_WINDOW_S` is switched off for the session and says so.
 
 **Gags, levels and marks** (FEAT.456; `docs/current/session-and-protocol.md`, "Gags and Highlights"): `#gag [-char] [>label] PATTERN` is
@@ -254,6 +254,15 @@ line and the player's own echoed commands are never gagged. The Log's menu ("Edi
 `#mark` lines into the Core's file. The Log & Transcript settings hold the rules table (`LogRulesTable`: All, Gags, Marks, Levels, Reactions; an On switch, Edit, Remove, + New for each). The client-wide `gags.txt`
 (FEAT.34) and `highlights.txt` (FEAT.43) were migrated once (`RulesMigration`, markers `rules-migrated-feat368` and
 `rules-migrated-feat456-marks`); a rule powwow's syntax cannot say (`re:`, a colour condition) is kept as a comment or listed in the report.
+
+**Scripts** (FEAT.580, [ADR 0302](../adr/0302-the-client-language-stays-powwow-form-one-line-engine-in-the-libraries.md) item 10):
+`ClientScripts` (`src/runtime/app/client_scripts.gd`) runs `config/scripts/NAME.gd` for `#script NAME ARGS` and one line for
+`#gd`; `ClientScript` is what a script extends (send, command, show, value, set_value, gmcp, on_line, on_gmcp, after, every,
+wait, tree, stop). Off as shipped; the switch is the setting `player_scripts` (Settings › Profiles & Data › Player scripts) or
+`#script on`, taken only from a line typed by hand (`CommandEngine.by_hand`). A rule of an include file, an `#import` or an
+imported AI reply that holds `#script` or `#gd` is left out (`InputProfile.refuse_scripts()`). Scripts stop when the link drops,
+hear lines and packages only while playing, send lines and commands at most `SENDS_A_SECOND` together, and their errors are shown with file and line
+(`ClientScripts.Faults`, a Logger). The file is compiled afresh at each start; the project's strict warnings do not bind it.
 
 **Output zones** (`OutputZones`): `#show ZONE [TEXT]` shows TEXT (in an action with none, the matched line) in `log`
 (the Log, a line of the client's own), `comms`, `combat`, `group`, `info` (the console's sorted tabs; their strip is
@@ -271,6 +280,7 @@ has no place yet. A zone only shows.
 | Camera | `#view next\|prev\|first\|third\|high`, `#turn left\|right` |
 | Windows | `#mode world\|log`, `#peek NAME`, `#window map\|inventory\|sheet\|skills\|keys\|settings\|grid\|line`, `#comms [CHANNEL\|all\|only CHANNEL]`, `#dismiss`, `#leave`, `#back`, `#menu` |
 | Text | `#print`, `#show ZONE [TEXT]`, `#prompt`, `#send`, `#socials` |
+| Scripts | `#script [NAME [ARGS]\|stop [NAME]\|on\|off]`, `#gd EXPRESSION` |
 | Rules | `#alias`, `#action`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
 | Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N`, `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, `#unquick LABEL` |
 | Project | `#createticket TEXT` |

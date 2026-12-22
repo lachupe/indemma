@@ -204,7 +204,7 @@ Indemma. **Settings** has these pages:
 | Mouse & Controls | Mouse and movement options |
 | Client Settings | Keys, aliases, actions, gags, variables and buttons |
 | Connection & Proxy | The connection to MUME or MMapper |
-| Profiles & Data | Session logs, map requests, the data collection program, run reports, the Developer menu |
+| Profiles & Data | Session logs, map requests, the data collection program, run reports, the Developer menu, Player scripts (off as shipped) |
 | Log & Transcript | What the Log and the transcript show |
 
 Offline, the World menu and the buttons under the minimap set the time, weather and ground.
