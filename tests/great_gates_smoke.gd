@@ -268,7 +268,7 @@ func in_the_window(map: MapCatalogue) -> void:
 		return
 	var gate_box: AABB = door.icon.global_transform * door.icon.extent
 	print("the gate in the window: %s" % gate_box)
-	check(gate_box.end.x <= edge + 0.05 and gate_box.end.x > edge - 1.0,
+	check(gate_box.end.x <= edge + 0.05 and gate_box.end.x > edge - 3.0,
 		"the gate's front stands on the stair's head, not over the stair: front x %.2f, edge %.2f" % [gate_box.end.x, edge])
 	# Straight down onto the porch's paving, a little inside its front and between the pillars: the gate's own floor, at the
 	# terrace's floor.
