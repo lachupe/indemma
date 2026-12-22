@@ -3,8 +3,9 @@ extends "res://tests/test_support.gd"
 
 # A ledge is cut in the rock of the land round it (E25 of the review of 2026-10-18: "The ledges still look greyish and not
 # as rocky as they used to look"): GroundWayBuilder.ledge() on a synthetic course, no map.
-#   - ROCK: a ledge in a natural room is drawn in the face's material at the tone "cliff" (GroundWayBuilder.rock_for()),
-#     and its facets take the land's relief light (land_lit()): a facet turned to the light is lighter than one turned from
+#   - LAND: a way's rock is the land's own at its cell (LandRock, from land_inputs.bin's rock): the colour the land has there,
+#     grey on grey and brown on brown, in a soft face's own tone, and no texture read at a corner; off the land, the dirt's tone;
+#   - ROCK: a way in a natural room is drawn in it (GroundWayBuilder.rock_for()), and its facets take the land's relief light (land_lit()): a facet turned to the light is lighter than one turned from
 #     it, as the land's rock is, and no vertex colour goes over 1;
 #   - STRATA: the facets' shades follow the rock's strata, and only a little warmer or cooler -- no checkerboard of brown
 #     and blue-grey squares (round 4's captures): the hue of every facet within HUE_MOST.
@@ -52,12 +53,10 @@ func run() -> void:
 	for count: int in edges.values():
 		open_edges += int(count % 2)
 	check(open_edges == 0, "SHELF: the rock is closed all round, no hollow seen from below: %d open edges" % open_edges)
-	# Each facet's warmth (red over blue) against the nearer of its two own: the rock's (white) and the worn tread's.
-	var worn: float = RoomWaysBuilder.WORN.r / RoomWaysBuilder.WORN.b
 	var worst_hue: float = 0.0
 	for c: Color in colours:
 		var warmth: float = c.r / maxf(c.b, 0.001)
-		worst_hue = maxf(worst_hue, minf(absf(warmth - 1.0), absf(warmth / worn - 1.0)))
+		worst_hue = maxf(worst_hue, absf(warmth - 1.0))
 	check(worst_hue <= HUE_MOST, "STRATA: every facet within %.2f of the rock's own hue: %.3f" % [HUE_MOST, worst_hue])
 	var before := PackedColorArray(colours)
 	GroundWayBuilder.land_lit(arrays)
@@ -82,8 +81,43 @@ func run() -> void:
 	var away: float = mean(from_light)
 	check(toward > away * 1.15 and away > 0.0, "ROCK: a facet turned to the light is lighter than one turned from it: %.3f, %.3f" % [toward, away])
 	check(over_one == 0, "ROCK: no vertex colour over 1: %d" % over_one)
+	check_land_rock()
 	check_textured(course)
 	end_test(1 if failed else 0)
+
+func check_land_rock() -> void:
+	var inputs := LandInputsFile.new()
+	inputs.west = 10
+	inputs.north = 20
+	inputs.width = 2
+	inputs.height = 2
+	inputs._rock = PackedByteArray([93, 96, 100, 76, 106, 86, 81, 128, 98, 98, 94, 127, 0, 0, 0, 0])
+	LandRock.hold(inputs)
+	var grey: Color = LandRock.held_at(Vector3i(10, 20, 0))
+	var brown: Color = LandRock.held_at(Vector3i(11, 20, 0))
+	var plain: Color = LandRock.held_at(Vector3i(10, 19, 3))
+	check(grey.is_equal_approx(Color8(93, 96, 100)) and brown.is_equal_approx(Color8(106, 86, 81)) and plain.is_equal_approx(Color8(98, 98, 94)),
+		"LAND: a cell's rock is the land's own there: %s %s %s" % [grey, brown, plain])
+	check(LandRock.held_at(Vector3i(12, 20, 0)).a == 0.0 and LandRock.held_at(Vector3i(10, 21, 0)).a == 0.0, "LAND: no rock past the land's box")
+	var cliff: Color = NatureKit.ROCK_TONES["cliff"]
+	for rock: Color in [grey, brown, plain]:
+		var material: Color = LandRock.lit(rock, cliff)
+		var level: Color = RoomCliffs.cliff_colour(RoomCliffs.CLIFF_SHADE_MEAN, Vector3.UP, 1.0, 1.0)
+		var drawn := Color(material.r * level.r, material.g * level.g, material.b * level.b)
+		check(absf(drawn.r - rock.r) < 0.01 and absf(drawn.g - rock.g) < 0.01 and absf(drawn.b - rock.b) < 0.01,
+			"LAND: a level facet of mean shade is drawn the land's colour: %s for %s" % [drawn, rock])
+	LandRock.hold(null)
+	check(LandRock.held_at(Vector3i(10, 20, 0)).a == 0.0, "LAND: a map with no land holds no rock")
+	for family: String in ["", "rock", "ice"]:
+		check(LandRock.family_tone(family) == Color.WHITE, "LAND: '%s' is the rock as it is" % family)
+	var clay: Color = LandRock.family_tone("clay")
+	check(clay.r > clay.b * 1.2 and LandRock.family_tone("bank") == clay and LandRock.family_tone("chalk").b > 1.2, "LAND: earth is warmer, chalk whiter")
+	check(LandRock.side_of(Vector3(1.0, 0.0, -7.0)) == 1 and LandRock.side_of(Vector3(6.0, 9.0, 2.0)) == 2, "LAND: a way climbs the side it crosses")
+	var view := MapRoomView.new()
+	for cliffed: bool in [false, true]:
+		var face: ShaderMaterial = view.face_material(false, cliffed)
+		check(not bool(face.get_shader_parameter("use_texture")), "LAND: a face with no UV of its own reads no picture's corner")
+	view.free()
 
 ## TEXTURED: every way piece GroundWayBuilder draws, and the Mesher's surfaces, on WayMaterial's grain.
 func check_textured(course: PackedVector3Array) -> void:

@@ -25,6 +25,7 @@ down over the ground, and exits drawn as trodden paths. This is the runtime half
 | `bake/layout/settled_land.gd` | `SettledLand`: the layout's classes (forest band, miniatures' footprints, Discovery) over the surface |
 | `tools/found_gd/ground/ground_ways.gd` | `GroundWays`: a way up or down between two rooms side by side, planned on the ground's profile |
 | `src/runtime/rooms/ground_way_builder.gd` | `GroundWayBuilder`: builds a way's piece (stones, treads, ladder, rope, ledge) |
+| `src/runtime/rooms/land_rock.gd` | `LandRock`: the rock a natural way, a face or a sea cliff is drawn in: the land's own at the room's cell (`land_inputs.bin`), in its side's face family's tone; off the land the dirt's tone |
 | `tools/found_gd/ways/room_ways.gd` | `RoomWays`: what a way up or down is (kind from the words, `data/props/ways.json`), where it stands in a room |
 | `src/runtime/rooms/room_ways_builder.gd` | `RoomWaysBuilder`: the meshes of a way through a floor and the climb played on a figure |
 | `tools/found_gd/ways/path_rules.gd`, `src/shared/map/path_record.gd` | `PathRules.find_all()`: exits drawn as trodden paths; `PathRecord` |

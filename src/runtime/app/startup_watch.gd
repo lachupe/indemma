@@ -209,6 +209,8 @@ func finish_load(result: Dictionary) -> void:
 	var ground_held: Object = result.get("ground")
 	var ground_input: GroundInput = ground_held as GroundInput
 	ports.map.window().horizon.take_ground(ground_input)
+	var land_pictures: Dictionary = TypedRead.dict(result, "land_pictures")
+	LandRock.hold(land_pictures.get("inputs") as LandInputsFile)
 	FrameBudget.begin(&"view.configure")
 	ports.map.window().configure(ports.map.catalogue(), ports.map.overlay(), first)
 	FrameBudget.end(&"view.configure")
@@ -219,7 +221,7 @@ func finish_load(result: Dictionary) -> void:
 	var loaded_surface: WorldSurfaceScript = result.get("surface")
 	ports.map.set_world_surface(loaded_surface)
 	var fitting: WorldSurfaceScript = ports.map.world_surface() if ports.map.world_surface() != null and ports.map.world_surface().fits(ports.map.catalogue()) else null
-	ports.map.terrain.take_pictures(TypedRead.dict(result, "land_pictures"))
+	ports.map.terrain.take_pictures(land_pictures)
 	FrameBudget.begin(&"view.terrain")
 	ports.map.terrain.configure(fitting, ports.map.window(), [ports.map.window().horizon.material, ports.map.horizon_view.material])
 	FrameBudget.end(&"view.terrain")
