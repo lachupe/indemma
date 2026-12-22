@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-22 — Bash, backstab, sneak, hide, search and the other delayed skills have their own poses and sounds, begun and ended by the game's lines: a backstab circles behind its victim, corrupt and create focus play in stages. No cast ring for skills.
+
 ## 2026-12-22 — With the developer options on, a session on the same computer can look into the running game and act in it. A sign and a line in the terminal show it; with the options off nothing is recorded and nobody can attach.
 
 ## 2026-12-22 — The key hints also appear at a low frame rate in a fight, while effects count their seconds.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-22 — A test that switches the way rules on can no longer make a later test fail.
 
 ## 2026-12-22 — The status board shows the coordinator's planned packages, whether landings are open and what to send, and the branches nobody handed over; a hand-over counts by branch and SHA, whatever its words.
-
-## 2026-12-22 — The Mobile renderer no longer fails a glow draw every frame of the shader warm-up.

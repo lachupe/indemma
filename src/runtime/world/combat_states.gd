@@ -225,36 +225,33 @@ static func on_bash_recovered(dir: CombatDirector, who: String, _event: Dictiona
 	if view != null and view.target() == "bashed":
 		view.set_pose("standing")
 
-## A backstab: the attacker lunges and thrusts (the sword's dash where the body has it), the one
-## stabbed takes it and turns to face them: one on the player, the player's own, and a killing one
-## told to the room.
 static func on_backstab(dir: CombatDirector, event: Dictionary) -> void:
 	var attacker_name: String = str(event.get("actor", ""))
 	var target_name: String = str(event.get("target", ""))
 	if target_name.is_empty():
 		target_name = "you"
-	# The attacker was sneaking and may only now be in the room at all.
 	var attacker: EntityView = dir.figure(attacker_name, target_name)
-	var victim: EntityView = dir.figure(target_name, attacker_name)
-	CombatBlows.face_off(dir, attacker, victim, true)
-	lunge(dir, attacker, "stab", dir.figure_id_of(attacker_name, target_name))
-	if victim != null:
-		victim.actions.act("hit_body")
-	CombatBlows.say(dir, victim, "Backstab!", CombatDirector.INCOMING if victim == dir.actor else CombatDirector.BYSTANDER)
+	dir.acts.on_stab(attacker, dir.acts.stabbed_by(attacker, target_name, dir.figure(target_name, attacker_name)),
+		dir.figure_id_of(attacker_name, target_name))
 
-## A backstab set up, noticed or refused. A stub until the body has a crouch to play: somebody sneaking
-## behind the player is named by a word over them, the player's own noticed one by one over the
-## player; the player's own start and the refusals show nothing.
 static func on_backstab_setup(dir: CombatDirector, phase: String, attacker: String, target: String, event: Dictionary) -> void:
 	match phase:
 		"attempt":
+			dir.acts.on_stalk(attacker, target)
 			if CombatFeed.is_you(attacker):
 				return
 			var view: EntityView = dir.figure(attacker, target)
 			if view != null and view != dir.actor:
 				CombatBlows.say(dir, view, "Sneaks", CombatDirector.INCOMING if CombatFeed.is_you(target) else CombatDirector.BYSTANDER)
 		"failed":
-			CombatBlows.say(dir, dir.actor, "Caught" if str(event.get("detail", "")) == "caught" else "Noticed", CombatDirector.INCOMING)
+			var detail: String = str(event.get("detail", ""))
+			if detail in SkillActs.UNHURT:
+				var stabber: EntityView = dir.figure(attacker, target)
+				dir.acts.on_stab(stabber, dir.acts.stabbed_by(stabber, target, dir.figure(target, attacker)),
+					dir.figure_id_of(attacker, target), detail)
+				return
+			dir.acts.on_noticed(detail)
+			CombatBlows.say(dir, dir.actor, "Caught" if detail == "caught" else "Noticed", CombatDirector.INCOMING)
 
 ## A missile weapon made ready (CombatFeed.ranged_ready). A labelled stub: no body in the library has a
 ## clip for drawing a bow or loading a crossbow (ACTION_CLIPS; the pistol aims would read as a pistol),
@@ -335,19 +332,23 @@ static func on_death(dir: CombatDirector, event: Dictionary) -> void:
 	if dir.occupants != null and not CombatFeed.is_you(name):
 		departed = dir.occupants.dying_departure(name)
 	var view: EntityView = departed if departed != null else dir.figure(name)
-	if view != null:
+	var falls_at: float = dir.acts.falls_at(view) if view != dir.actor else 0.0
+	var stabbed: bool = falls_at > CombatBlows.now_seconds(dir)
+	if view != null and not stabbed:
 		CombatBlows.flush(dir, [view])
 		dir.fx.slain(view, CombatBlows.now_seconds(dir))
-	dir.slain.emit(event, view)
+	if not stabbed:
+		dir.slain.emit(event, view)
 	if (CombatFeed.is_you(name) or (view != null and view == dir.actor)) and not dir._own_dead:
 		dir.jolt.emit(CombatDirector.JOLT)
 	if CombatFeed.is_you(name):
 		dir.notice.emit("You are dead.", "fight.death.you")
-	elif not name.is_empty():
+	elif not stabbed:
 		dir.notice.emit("%s is dead." % spoken_name(name), "fight.death.other")
 	if view == null:
 		return
-	CombatBlows.say(dir, view, "Dead", CombatDirector.INCOMING if view == dir.actor else CombatDirector.BYSTANDER, FloatingText.LARGE)
+	if not stabbed:
+		CombatBlows.say(dir, view, "Dead", CombatDirector.INCOMING if view == dir.actor else CombatDirector.BYSTANDER, FloatingText.LARGE)
 	if view == dir.actor:
 		dir._own_dead = true
 		dir._own_dead_at = CombatBlows.now_seconds(dir)
@@ -361,9 +362,23 @@ static func on_death(dir: CombatDirector, event: Dictionary) -> void:
 	var id: int = dir.figure_id(name) if departed == null else -1
 	if id >= 0:
 		dir.occupants.mark_dead(id)
+	dir.acts.end(view)
 	dir.end_ring(view, "fading")
 	view.marks.clear_affects()
 	view.set_engaged(false)
+	if stabbed:
+		var falling: WeakRef = weakref(view)
+		CombatBlows.later(dir, falls_at, [view], func() -> void: _fall_stabbed(dir, event, falling.get_ref()))
+		return
+	view.set_pose("dead")
+
+static func _fall_stabbed(dir: CombatDirector, event: Dictionary, view: EntityView) -> void:
+	if view == null:
+		return
+	dir.fx.slain(view, CombatBlows.now_seconds(dir))
+	dir.slain.emit(event, view)
+	dir.notice.emit("%s is dead." % spoken_name(str(event.get("actor", ""))), "fight.death.other")
+	CombatBlows.say(dir, view, "Dead", CombatDirector.BYSTANDER, FloatingText.LARGE)
 	view.set_pose("dead")
 
 ## A harmful state landed on somebody: blind, poisoned, bleeding, entangled. The figure keeps its look
