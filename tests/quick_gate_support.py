@@ -101,7 +101,7 @@ class Scratch(unittest.TestCase):
             PATH=f"{profile}:{self.env['PATH']}", GODOT_BIN=str(engine), ENGINE_LOG=str(self.engine_log),
             MUME_MAP=str(self.tmp / "map.xml"), MUME_MACHINE_CONF=str(self.tmp / "machine.conf"), INDEMMA_TEST_DATA=str(self.tmp / "user"), TMPDIR=str(self.tmp),
             GODOT_SLOT_DIR=str(self.tmp / "slots"), GODOT_SLOT_THERMAL_DIR=str(self.tmp / "none"),
-            GODOT_SLOT_LOAD="100000", GODOT_SLOT_MEM_GB="0", STAGGER="0", GODOT_SLOT_POLL="0.05",
+            GODOT_SLOT_LOAD="100000", GODOT_SLOT_MEM_GB="0", GODOT_SLOT_GB="0", STAGGER="0", GODOT_SLOT_POLL="0.05",
             GODOT_SLOT_WAIT="30", VERIFIER_RECORD_BUDGET="0", VERIFIER_WORKTREE=str(self.tmp / "verifier-wt"), VERIFIER_REF="main",
             GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
         self.git("init", "-q", "-b", "main")

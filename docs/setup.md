@@ -81,7 +81,7 @@ Python tools call `store_paths.machine(KEY)`. An environment variable of the sam
 | `VERIFY_TIMEOUT` | seconds the one Godot of `tools/verify_capture.sh` may run (a slow laptop: 1500) | 600 |
 | `STAGGER` | seconds between two Godot starts (heat guard) | 0 |
 | `NICE` | niceness of tests, probes, builds, bakes (PLAYER_NICE takes over while the user's game runs) | 0 |
-| `PLAYER_RESERVE_GB` | GB kept for the user's game and desktop: the work slice's MemoryHigh is MemTotal less this, and beside a busy slot another Godot starts only while MemAvailable less this holds one (FIX.827) | 8 |
+| `PLAYER_RESERVE_GB` | GB kept free for the user's game, only while it runs: the work slice's MemoryHigh is then MemTotal less this, and a Godot starts only while MemAvailable less this holds its charge; a test already running when the game starts goes on to its end (FIX.827, FIX.1310) | 8 |
 | `PRESSURE_MAX` | no new Godot while `/proc/pressure/memory` `some avg10` is over this percent (0: off) | 10 |
 | `WORK_SLICE` | 1: tests, gates and jobs run in the systemd user slice `indemma-work.slice` (`tools/godot_slot.sh`, `tools/job.sh`) | 1 |
 | `WORK_CPU_WEIGHT`, `WORK_IO_WEIGHT` | the slice's CPUWeight and IOWeight (the desktop's: 100) | 20 |
