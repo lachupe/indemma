@@ -15,6 +15,8 @@ landed: "4d292b79b130 2026-12-19"
 stage: "shots"
 branch: "fix/1255-archway-without-wall-1219@4d292b79b130432c665afb5743760830a4daaa8b"
 stage_note: "Verifier \u00b7 visual \u00b7 Archway at 5621 south stands in a proper side wall rather than floating alone \u00b7 capture --queue"
+requests: []
+dropped_requests: ["FIX.1241"]
 ---
 
 # FIX.1255 — An archway over a way out whose side has no wall pieces stands nowhere: lay the side's wall with the arch in it (5621 south)
@@ -53,3 +55,7 @@ Next: a fixer, after FIX.1241's bake.
 For the verifier: MAPEDIT.1438, 5621 south. The user, 2026-12-11: "It is either an archweay in the WALL to the south as the doorway or it is gone". Later: "Still where it wass". Judge it together with FIX.1241.
 
 Capture lines: `mapedit1438:5621:side:south`
+
+## Request link 2026-12-22
+
+its own request is the user's word of 2026-12-18 in a chat, without a camera; FIX.1241's request asks for another thing (no lone arch) (requests none. dropped FIX.1241, which held camera in room 5621 at 4864:1.69:509:172.3:-4.6)
