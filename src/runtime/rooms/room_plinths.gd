@@ -17,14 +17,14 @@ static func terrace_gap(catalogue: MapCatalogue, id: String, under: Array[String
 	var layout: MapLayout = catalogue.layout
 	if layout == null:
 		return 0.0
+	if BakedRooms.flag(catalogue, id, "encloses"):
+		return storey_slot(catalogue, id, under)
 	var frame: StringName = layout.space_of(id)
 	var cell: Vector3i = layout.cell_of(id)
 	var rect: Rect2 = layout.rect_in(id, frame)
 	var height: float = cell.z * Grid.LEVEL_HEIGHT + layout.ground.room_floor(id)
 	var candidates: Array[String] = layout.taken_by(rect, frame, cell.z - 1)
 	candidates.append_array(layout.taken_by(rect, frame, cell.z, [id]))
-	if BakedRooms.flag(catalogue, id, "encloses"):
-		return storey_slot(catalogue, id, height, candidates, under)
 	var earth: bool = BakedRooms.flag(catalogue, id, "earth_wall_top")
 	if earth:
 		candidates = candidates.filter(func(other: String) -> bool: return not reaches_over(layout, id, other, frame))
@@ -52,15 +52,20 @@ static func terrace_gap(catalogue: MapCatalogue, id: String, under: Array[String
 		return minf(height, Grid.LEVEL_HEIGHT)
 	return 0.0
 
-static func storey_slot(catalogue: MapCatalogue, id: String, height: float, candidates: Array[String], under: Array[String]) -> float:
+static func storey_slot(catalogue: MapCatalogue, id: String, under: Array[String]) -> float:
 	if not walled_storey(catalogue, id):
 		return 0.0
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = layout.frame_of(id)
+	var height: float = SpaceRead.floor_in_frame(layout, id, frame)
+	var candidates: Array[String] = layout.taken_by(layout.rect_of(id), frame, layout.storey_of(id) - 1)
+	candidates.append_array(layout.taken_by(layout.rect_of(id), frame, layout.storey_of(id), [id]))
 	var slot: float = Grid.LEVEL_HEIGHT
 	var below: String = ""
 	for other: String in candidates:
 		if not walled_storey(catalogue, other):
 			continue
-		var top: float = catalogue.layout.cell_of(other).z * Grid.LEVEL_HEIGHT + catalogue.layout.ground.room_floor(other) + storey_walls(catalogue, other)
+		var top: float = SpaceRead.floor_in_frame(layout, other, frame) + storey_walls(catalogue, other)
 		if height - top + TERRACE_TOP > 0.01 and height - top < slot:
 			slot = height - top
 			below = other
