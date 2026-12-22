@@ -14,10 +14,10 @@ worker_size: "medium"
 review: {"reviewer": "a169527f", "model": "Claude Opus 5.5", "day": "2026-12-22", "sha": "218fdf9e26", "verdict": "land", "check": ["test_release_packer.py", "test_shader_materials.py"], "remaining": "ticket-1 and ticket-3 are proven only after the package's export, by the coordinator: the audit's unpack_spirv.py and match.py on the pck, and a first start with --verbose on Forward+ and Mobile with no cache miss of ours; at the merge rerun tools/shader_materials.py (FEAT.723 removed sky_volumetric) and facts.py table --write", "source": "<storage>/topics/shaders-1221/1418-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2"}
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 stage: "handed-over"
-branch: "land/shader-held-1222@a8027fccbe"
+branch: "land/warm-counter-1222@4fc79a2a1e"
 worktree: "mume3d-bake-ours-1418"
-stage_note: "Handed over in one package by the session Shader on the word of the user: gate passed 21:33."
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-bake-ours-1418", "branch": "land/shader-held-1222@a8027fccbe", "started": "2026-12-22T20:37:22Z"}
+stage_note: "One package with PERF.126, 190, FIX.1418 and the counter of PERF.18, merged with 5152721b2c, gate passed 00:25. PERF.18 stays open for its second half."
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-bake-ours-1418", "branch": "land/warm-counter-1222@4fc79a2a1e", "started": "2026-12-22T23:25:41Z"}
 ---
 
 # FIX.1418 — Release 0.3.0 bakes none of our floors, palette or house walls and about 305 copies of the standard material; the release check must fail on a drawn shader missing from the bake
