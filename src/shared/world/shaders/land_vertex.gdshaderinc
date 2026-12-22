@@ -346,6 +346,7 @@ float ring0_height(vec2 xz) {
 }
 
 uniform float ring0_step = 0.5;
+#ifndef LAND_BAKE
 #define RING0_STEP ring0_step
 #define RING0_REACH (ring0_step * 1.4144)
 const float SIDE_READ = 0.005;
@@ -471,6 +472,7 @@ vec2 ring0_snap(vec2 v, out vec2 read, out vec2 cell, out ivec3 bits) {
 	read = distance(v, on) > 1e-5 ? on + normalize(v - on) * 1e-3 : v;
 	return on;
 }
+#endif
 
 float lift_of(vec2 xz, float h) {
 	return world_on > 0.5 ? (h - world_focus_height) * world_ramp(xz) : 0.0;
@@ -536,6 +538,10 @@ float footprint_sunk(vec2 xz) {
 void vertex() {
 	vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec2 made = at.xz;
+#ifdef LAND_BAKE
+	world_xz = at.xz;
+	float h = ring0_height(at.xz);
+#else
 	vec2 read = at.xz;
 	vec2 own_cell = vec2(-1e9);
 	ivec3 own_bits = ivec3(0);
@@ -546,8 +552,6 @@ void vertex() {
 	}
 	world_xz = at.xz;
 	float h = split_on ? ring0_height_known(read, own_cell, own_bits) : ring_height(at.xz, spacing);
-#ifdef LAND_BAKE
-	h = ring0_height(at.xz);
 #endif
 	float lifted = lift_of(at.xz, h);
 	vec2 local = at.xz - ring_centre;
