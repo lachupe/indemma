@@ -35,7 +35,8 @@ Fact and owner: `tools/facts.py who bake_inputs` (none yet: no row names godot_r
 
 ## Validation
 
-Fast: the new test with the bake's Python tests. No bake needed.
+Fast: `tests.test_godot_reach`, `tests.test_landing_kind`: both fail on the old list (the landing test said 'runtime code only', the reach missed 29 shader files)
+and pass on be73a09162. Test-only checks: `tests/test_godot_reach.py`, `tests/test_landing_kind.py`. No bake needed: no step's code key changes.
 
 ## Decisions and evidence
 
@@ -46,7 +47,8 @@ Fast: the new test with the bake's Python tests. No bake needed.
 ## Handoff / resume
 
 Updated: 2026-12-22
-Next action: the Bake session picks it up.
+Commit: be73a09162 on tmp/bake-next-1222 (the candidate of the 13:00 bake)
+Next action: one fresh review, then it lands inside the Bake session's merged branch.
 Blockers / unverified: none
 
 ## Cause (Bake session, 2026-12-22)
