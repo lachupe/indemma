@@ -3,7 +3,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import random
 import sys
 from collections import Counter
 from dataclasses import replace
@@ -27,17 +26,13 @@ WINDOW_GAP = P.q("0.6")
 WINDOW_EVERY = P.q("4.2")
 LEAF_BACK = 0.3
 OVERHANG = ("plinth", "bank", "tuft", "log", "rubble", "chimney")
+RUIN_TONE = "c9c1b0"
 FRAME_CLEAR = 0.02
 PLINTH_DROP = 1.6
 PLINTH_TOP = 0.3
 PLINTH_PROUD = 0.08
 PLINTH_TUCK = 0.3
 JAMB = P.q("0.45")
-BROKEN_STEP = 0.5
-BROKEN_COURSE = 0.28
-BROKEN_LOW, BROKEN_HIGH = 0.5, 4.2
-RUBBLE, BEAMS = 34, 3
-JAMB_KEEP, JAMB_HIGH = 0.9, 3.4
 q = P.q
 
 
@@ -150,54 +145,6 @@ def joined(fixture: plan.Fixture, held: plan.Room, side: str) -> bool:
                for other in fixture.rooms if other.key in partners)
 
 
-def broken(rows: list[dict], doors: list[dict], seed: str) -> list[dict]:
-    rng = random.Random(seed)
-    swells = [(rng.uniform(0.25, 0.6), rng.uniform(0.25, 0.6), rng.uniform(0, math.tau)) for _ in range(3)]
-    walls = [row for row in rows if row["shape"] == "box" and row["layer"] in ("wall", "walls") and row["role"] != "detail"]
-
-    def crest(x: float, z: float) -> float:
-        high = 2.3 + sum(0.75 * math.sin(a * x + b * z + c) for a, b, c in swells)
-        if any(math.dist((x, z), (door["origin"][0], door["origin"][2])) < JAMB_KEEP + door["size"][0] / 2 for door in doors):
-            high = max(high, JAMB_HIGH)
-        return min(BROKEN_HIGH, max(BROKEN_LOW, high))
-
-    out = []
-    for row in walls:
-        turn = math.radians(row["yaw"])
-        ux, uz = math.cos(turn), -math.sin(turn)
-        length, high, deep = row["size"]
-        foot = row["part"] == "plinth"
-        count = 1 if foot else max(1, round(length / BROKEN_STEP))
-        for i in range(count):
-            t = ((i + 0.5) / count - 0.5) * length
-            x, z = row["origin"][0] + ux * t, row["origin"][2] + uz * t
-            low = row["origin"][1] - high / 2
-            ragged = random.Random(f"{seed}/{round(x * 2)}/{round(z * 2)}").uniform(-0.3, 0.25)
-            top = min(row["origin"][1] + high / 2, PLINTH_TOP if foot else round((crest(x, z) + ragged) / BROKEN_COURSE) * BROKEN_COURSE)
-            if top - low < 0.12:
-                continue
-            out.append(dict(row, key=f"{row['key']}/{i}", part="plinth" if foot else "wall", material=row["material"] if foot else "stone",
-                            origin=[round(x, 4), round((low + top) / 2, 4), round(z, 4)], size=[round(length / count, 4), round(top - low, 4), deep]))
-    spots = [row for row in out if row["part"] == "wall" and row["origin"][1] < 1.2]
-    for i in range(RUBBLE):
-        near = rng.choice(spots)
-        edge = [rng.uniform(0.3, 0.9), rng.uniform(0.25, 0.5), rng.uniform(0.3, 0.7)]
-        out_by = rng.choice((rng.uniform(0.7, 0.86), rng.uniform(1.08, 1.16)))
-        x, z = (near["origin"][k] * out_by + rng.uniform(-0.3, 0.3) for k in (0, 2))
-        if any(abs((x - d["origin"][0]) * math.cos(math.radians(d["yaw"])) - (z - d["origin"][2]) * math.sin(math.radians(d["yaw"]))) < 1.5 for d in doors):
-            continue
-        out.append(loose(f"rubble/{i}", (x, edge[1] * 0.3, z), edge, rng.uniform(0, 180), rng.uniform(-20, 20), "stone"))
-    for i in range(BEAMS):
-        x, z, turn = rng.uniform(-2.6, 2.6), rng.uniform(-2.2, 2.2), rng.uniform(0, 180)
-        out.append(loose(f"beam/{i}", (x, 0.35 + 0.3 * i, z), (0.24, 0.24, rng.uniform(3.0, 4.6)), turn, rng.uniform(4, 12), "timber"))
-    return out
-
-
-def loose(key: str, at: tuple, size: tuple | list, yaw: float, pitch: float, material: str) -> dict:
-    return {"key": key, "part": "wall", "shape": "box", "role": "detail", "layer": "wall", "origin": [round(v, 4) for v in at],
-            "size": [round(v, 4) for v in size], "yaw": round(yaw, 1), "pitch": round(pitch, 1), "material": material}
-
-
 def leaf_rows(doc: dict, middle: tuple[float, float]) -> list[dict]:
     out = []
     for door in (d for d in doc["doors"] if d["exterior"]):
@@ -228,6 +175,11 @@ def corners_of(row: dict) -> list[tuple[float, float, float]]:
     return out
 
 
+def leaf_cell(leaf: dict) -> tuple[int, int]:
+    x, z = leaf["key"].rsplit("/", 1)[1]
+    return int(x), int(z)
+
+
 def framed(design: kit_house.Design, doc: dict, fixture: plan.Fixture, middle: tuple[float, float], leaves: list[dict]) -> list[dict]:
     rows = [row for row in bree_crowns.outer_rows(doc, middle) if row["part"] != "plinth" and "/stoop-curb-" not in row["key"]]
     rows += foundation(design, fixture, middle)
@@ -237,18 +189,21 @@ def framed(design: kit_house.Design, doc: dict, fixture: plan.Fixture, middle: t
             row["size"][0] = round(row["size"][0] - 2 * FRAME_CLEAR, 4)
     build = rough_houses.Build(design.name, rough_houses.body_of(fixture, middle, leaves, set()))
     build.ground()
-    if not kit_house.kinds()["types"][design.kind]["roof"]:
-        rows = broken(rows, leaves, design.name)
     return rows + build.site.rows
 
 
-def ramshackle(design: kit_house.Design, kind: dict, fixture: plan.Fixture, middle: tuple[float, float], leaves: list[dict]) -> list[dict]:
+def hand_built(design: kit_house.Design, kind: dict, fixture: plan.Fixture, middle: tuple[float, float], leaves: list[dict]) -> list[dict]:
     dress = kit_house.kinds()["walls"][design.wall]
-    body = rough_houses.body_of(fixture, middle, leaves, set())
+    form = "ramshackle" if design.state == "ramshackle" else kind.get("form", "")
+    if not form:
+        return []
+    body = rough_houses.body_of(fixture, middle, leaves, {f"{face}/{x}{z}" for (x, z), face in design.gaps})
     infill, colour = dress["infill"], P.PAINTS.get(dress["paint"], "")
-    wall = design.wall if design.wall in ("sod", "plank") else "daub"
-    return rough_houses.ramshackle(design.name, body, wall, rough.SOD if wall == "sod" else colour, infill,
-                                   {"sod": "sod", "plank": "boards"}.get(wall, "thatch"), kind["chimney"])
+    if form == "ramshackle":
+        wall = design.wall if design.wall in ("sod", "plank") else "daub"
+        return rough_houses.ramshackle(design.name, body, wall, rough.SOD if wall == "sod" else colour, infill,
+                                       {"sod": "sod", "plank": "boards"}.get(wall, "thatch"), kind["chimney"])
+    return rough_houses.ruin(design.name, body, infill, RUIN_TONE, design.state == "roofed")
 
 
 def built(name: str) -> dict:
@@ -261,7 +216,8 @@ def built(name: str) -> dict:
         raise ValueError(f"{name}: {doc['diagnostics']}")
     doc["placements"] = [dict(p, part=p["part"].replace("_country", "")) for p in doc["placements"]]
     leaves = leaf_rows(doc, middle)
-    rows = ramshackle(design, kind, fixture, middle, leaves) if design.state == "ramshackle" else framed(design, doc, fixture, middle, leaves)
+    rows = hand_built(design, kind, fixture, middle, leaves) or framed(design, doc, fixture, middle, leaves)
+    leaves = [leaf for leaf in leaves if (leaf_cell(leaf), leaf["face"]) not in design.gaps]
     solid = [row for row in rows + leaves if row["shape"] != "anchor"]
     held = [at for row in solid if row["part"] not in OVERHANG for at in corners_of(row)]
     crest = max(at[1] for row in solid for at in corners_of(row))
@@ -270,9 +226,10 @@ def built(name: str) -> dict:
     low = [round(min(at[k] for at in held) - yard[k], 3) if yard[k] else 0.0 for k in range(3)]
     size = [round((max(at[k] for at in held) if yard[k] else crest) + yard[k] - low[k], 3) for k in range(3)]
     openings_by = {}
-    for leaf in leaves:
+    for leaf in leaf_rows(doc, middle):
         found = openings_by.setdefault(leaf["face"], {"leaves": [], "opening": {"width": leaf["size"][0], "height": leaf["size"][1], "depth": leaf["size"][2], "sill": 0.0, "shape": "square"}})
-        found["leaves"].append(leaf["key"])
+        if (leaf_cell(leaf), leaf["face"]) not in design.gaps:
+            found["leaves"].append(leaf["key"])
     return {"schema": "plain-house-1", "key": name, "family": P.COUNTRY_FAMILY, "old": design.old, "leaf_kind": "plank", "low": low, "size": size,
             "doorways": sorted({face for faces in design.cells.values() for face in faces}), "faces": openings_by, "placements": rows}
 

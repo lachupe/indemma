@@ -11,6 +11,7 @@ sys.path[:0] = [ROOT]
 from bake.planes import building_size  # noqa: E402
 from bake.room_rules import model_doors  # noqa: E402
 from bake.room_rules.side_records import door_models, kit_house  # noqa: E402
+from tests.test_edges_doors import way  # noqa: E402
 from tests.test_edges_houses import town  # noqa: E402
 from tools.house_lab import plain_houses  # noqa: E402
 
@@ -54,11 +55,11 @@ class Designs(unittest.TestCase):
             with self.subTest(name=name):
                 rows, design = stored(name)["placements"], kit_house.Design.read(name)
                 wide, deep = design.spread()
-                want = sorted((face, x, z) for (x, z), faces in design.cells.items() for face in faces)
+                want = sorted((face, x, z) for (x, z), faces in design.cells.items() for face in faces if ((x, z), face) not in design.gaps)
                 got = []
                 for leaf in (row for row in rows if row["part"] == "door_leaf"):
                     nx, nz = FACES[leaf["face"]]
-                    rim = max(row["origin"][0] * nx + row["origin"][2] * nz for row in rows if row["part"] == "plinth")
+                    rim = max(row["origin"][0] * nx + row["origin"][2] * nz for row in rows if row["part"] in ("plinth", "wall", "board") and row["origin"][1] < leaf["size"][1])
                     if len(design.cells) == wide * deep:
                         self.assertLess(abs(leaf["origin"][0] * nx + leaf["origin"][2] * nz - rim), 0.6)
                     self.assertAlmostEqual(leaf["origin"][1] - leaf["size"][1] / 2, 0.0, delta=0.1)
@@ -134,8 +135,11 @@ def swung(leaf, turn):
 class Words(unittest.TestCase):
     FRONT: ClassVar[dict] = {"room": "2", "dir": "west", "to": "1", "door": True}
 
-    def design(self, name, said, state="worn", looks=("cabin",)):
+    def design(self, name, said, state="worn", looks=("cabin",), door=False):
         step = town(3, hand={"2": {"materials": {"state": state}}}, said={"2": said}, names={"2": name})
+        if door:
+            for rid, side, to in (("2", "east", "3"), ("3", "west", "2")):
+                step.catalogue.rooms[rid]["exits"][side] = way([to], ("EXIT", "DOOR"))
         with mock.patch.object(step, "resolve", return_value={"materials": {"state": state}}):
             return kit_house.design_of(step, ["2"], list(looks), "", self.FRONT, door_models.exit_ways(step, ["2"]))
 
@@ -146,6 +150,12 @@ class Words(unittest.TestCase):
         self.assertEqual(self.design("A Hunting Cabin", "A clean room. A staff leans in the corner.").state, "old")
         self.assertEqual(self.design("A Small Shack", "A clean room.").state, "ramshackle")
         self.assertEqual(self.design("A Watchtower", "The tower leans.", looks=("tower_mannish",)).state, "old")
+
+    def test_a_ruin_has_a_leaf_only_where_its_way_shuts_and_a_roof_only_where_its_words_keep_one(self):
+        self.assertEqual(self.design("Old Ruins", "Rubble.").name, "ruin-stone-old-0.0.front_open.back_open")
+        self.assertEqual(self.design("Old Ruins", "Rubble.", door=True).name, "ruin-stone-old-0.0.front_open.back")
+        self.assertEqual(self.design("Old Ruins", "Half of the roof lies on the floor.").state, "roofed")
+        self.assertEqual(self.design("A Cabin", "Neat.", state="").gaps, frozenset())
 
 
 if __name__ == "__main__":

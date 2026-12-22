@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import words
@@ -18,7 +18,8 @@ KINDS = os.path.join(PROJECT, "data", "house_kit", "plain_houses.json")
 FACES = ("front", "back", "right", "left")
 STEPS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 RUIN_NAMES = ("ruin", "ruins", "ruined", "roofless")
-STATES = ("kept", "old", "ramshackle")
+STATES = ("kept", "old", "ramshackle", "roofed")
+GAP = "_open"
 
 
 @code_ran.memo()
@@ -33,6 +34,7 @@ class Design:
     wall: str
     state: str
     cells: dict
+    gaps: frozenset = field(default_factory=frozenset)
 
     @property
     def old(self):
@@ -40,18 +42,20 @@ class Design:
 
     @property
     def name(self):
-        held = [".".join(["%d.%d" % cell, *(f for f in FACES if f in faces)])
+        held = [".".join(["%d.%d" % cell, *(f + (GAP if (cell, f) in self.gaps else "") for f in FACES if f in faces)])
                 for cell, faces in sorted(self.cells.items())]
         return "-".join([self.kind, self.wall, self.state, *held])
 
     @classmethod
     def read(cls, name):
         kind, wall, state, *held = name.split("-")
-        cells = {}
+        cells, gaps = {}, set()
         for word in held:
             x, z, *faces = word.split(".")
-            cells[(int(x), int(z))] = tuple(faces)
-        return cls(kind, wall, state, cells)
+            cell = (int(x), int(z))
+            gaps |= {(cell, face.removesuffix(GAP)) for face in faces if face.endswith(GAP)}
+            cells[cell] = tuple(face.removesuffix(GAP) for face in faces)
+        return cls(kind, wall, state, cells, frozenset(gaps))
 
     def spread(self):
         return max(x for x, _ in self.cells) + 1, max(z for _, z in self.cells) + 1
@@ -117,11 +121,16 @@ def falling_down(w, room):
 def state_of(w, rooms, kind):
     table = kinds()
     if kind == "ruin":
-        return "old"
+        return "roofed" if any(says(said_by(w, room), table["part_roofs"]) for room in rooms) else "old"
     old = {(w.resolve(room).get("materials") or {}).get("state") for room in rooms} & set(table["old_states"])
     if not old:
         return "kept"
     return "ramshackle" if table["types"][kind].get("ramshackle") and any(falling_down(w, room) for room in rooms) else "old"
+
+
+def shuts(w, room, side, to):
+    back = model_doors.BACK[side]
+    return any("DOOR" in w.catalogue.exits_of(at).get(way, {}).get("flags", ()) for at, way in ((room, side), (to, back)))
 
 
 def design_of(w, rooms, looks, named, front, ways):
@@ -132,11 +141,14 @@ def design_of(w, rooms, looks, named, front, ways):
     at = {room: turned(cell, front["dir"]) for room, cell in placed.items()}
     west, south = min(x for x, _ in at.values()), min(y for _, y in at.values())
     cell_of = {room: (x - west, y - south) for room, (x, y) in at.items()}
-    out = {cell_of[room]: [] for room in rooms}
-    for room, side, _to in ways:
-        out[cell_of[room]].append(model_doors.model_face(front["dir"], side))
+    out, gaps = {cell_of[room]: [] for room in rooms}, set()
+    for room, side, to in ways:
+        face = model_doors.model_face(front["dir"], side)
+        out[cell_of[room]].append(face)
+        if kinds()["types"][kind].get("broken_ways") and not shuts(w, room, side, to):
+            gaps.add((cell_of[room], face))
     cells = {cell: tuple(f for f in FACES if f in faces) for cell, faces in out.items()}
-    return Design(kind, wall_of(w, rooms, kind), state_of(w, rooms, kind), cells)
+    return Design(kind, wall_of(w, rooms, kind), state_of(w, rooms, kind), cells, frozenset(gaps))
 
 
 class NotBuilt(ValueError):

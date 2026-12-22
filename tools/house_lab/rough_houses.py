@@ -11,6 +11,7 @@ DOOR_POST, LINTEL_UP = 0.16, 0.14
 DEEP = 1.6
 WALL = 0.5
 LEAN = 0.105
+SEAM = 0.015
 
 
 @dataclass(frozen=True)
@@ -415,3 +416,135 @@ def ramshackle(name: str, body: Body, wall: str, colour: str, material: str, cov
     build.props()
     build.ground()
     return site.rows
+
+
+def ruin(name: str, body: Body, material: str, colour: str, roofed: bool) -> list[dict]:
+    build = Build(name, body, high=3.5)
+    site, noise, rng = build.site, build.noise, build.site.rng
+    kept, end = body.along * 0.28 if roofed else -99.0, roofed_end(body)
+    ways = [(side, hole) for side in SIDES for hole in body.holes[side] if hole.door]
+    standing = [way for i, way in enumerate(ways) if way[1].leaf or i == len(ways) - 1]
+
+    def crest(side: str, t: float) -> float:
+        a, _, c = body.on(side, t, 0.0) if not body.turned else body.on(side, t, 0.0)[::-1]
+        corner = eased_corner(abs(a) / body.along, abs(c) / body.across)
+        high = 1.45 + 1.5 * corner + 0.95 * noise.at(a * 0.42 + 60, c * 0.42) + 0.5 * noise.at(a * 1.5, c * 1.5 + 31) + 0.24 * noise.at(a * 4.1, c * 4.1 + 9)
+        for hole in body.holes[side]:
+            near = abs(t - hole.at) - hole.wide / 2
+            if hole.door and (side, hole) not in standing:
+                high = mixed(0.6 + 0.35 * noise.at(t * 2, 55), high, rough.eased(near / 1.3))
+            elif hole.door:
+                high = max(high, 3.35 - 1.6 * max(0.0, near - 0.45) + 0.15 * noise.at(t * 3, 77)) if near < 1.6 else high
+            elif near < 0.25:
+                high = min(high, 1.9)
+        if a * end < kept:
+            high = mixed(build.high, max(high, 2.0), rough.eased((a * end - kept + 0.9) / 0.9))
+        return max(0.35, min(3.9 if not roofed else build.high, high)) + SEAM * SIDES.index(side)
+
+    for side in SIDES:
+        low = lambda t: 0.3
+        build.strip(side, "rubble", "", lambda t: -DEEP, low, 0.05, deep=0.62, proud=0.08, part="plinth")
+        build.strip(side, material, colour, low, lambda t, s=side: crest(s, t), 0.045, deep=0.55, step=0.34)
+        length = body.wall(side)[0]
+        t = -length
+        while t < length:
+            size = rng.uniform(0.32, 0.62)
+            high = crest(side, t)
+            if high < build.high - 0.1 and all(not h.door or abs(h.at - t) > h.wide / 2 + size / 2 for h in body.holes[side]):
+                wide = (size, size * 0.62, 0.52) if body.outward(side)[2] else (0.52, size * 0.62, size)
+                site.stone(f"crest/{side}", body.on(side, t, high + rng.uniform(-0.12, 0.08), -0.26 + rng.uniform(-0.08, 0.08)), wide, "rock")
+                if rng.random() < 0.6:
+                    site.stone(f"moss/{side}", body.on(side, t + rng.uniform(-0.2, 0.2), high + size * 0.12, -0.24), (wide[0] * 1.02, size * 0.5, wide[2] * 1.04), "earth", rough.MOSS)
+            t += size * rng.uniform(0.75, 1.5)
+        for hole in body.holes[side]:
+            if (side, hole) in standing:
+                doorway_of_stone(build, side, hole, material, colour, crest)
+    heaps(build, crest, 8, 17)
+    if roofed:
+        broken_roof(build, kept)
+    for _ in range(3):
+        x, z, turn, reach = rng.uniform(-0.4, 0.7) * body.along, rng.uniform(-0.55, 0.55) * body.across, rng.uniform(0, math.tau), rng.uniform(1.4, 2.4)
+        a, b = body.put(x - math.cos(turn) * reach, 0.12, z - math.sin(turn) * reach), body.put(x + math.cos(turn) * reach, rng.uniform(0.35, 1.0), z + math.sin(turn) * reach)
+        if clear_of(build, a, 0.3) and clear_of(build, b, 0.3) and max(abs(b[0]), abs(a[0])) < abs(body.put(body.along, 0, body.across)[0]) - 0.6 and max(abs(b[2]), abs(a[2])) < abs(body.put(body.along, 0, body.across)[2]) - 0.6:
+            site.pole("beam", a, b, 0.14, 0.12, "6a5846", 5)
+    for _ in range(26):
+        spot = body.put(rng.uniform(-0.93, 0.93) * body.along, 0.0, rng.uniform(-0.93, 0.93) * body.across)
+        if clear_of(build, spot, 0.2):
+            site.tuft(spot, rng.uniform(0.18, 0.42))
+    build.ground(0.9)
+    return site.rows
+
+
+def eased_corner(a: float, c: float) -> float:
+    return rough.eased((min(a, c) - 0.55) / 0.45)
+
+
+def clear_of(build: Build, spot: tuple[float, float, float], slack: float) -> bool:
+    for side, held in build.body.holes.items():
+        out = build.body.outward(side)
+        for hole in held:
+            step = build.body.on(side, hole.at, 0.0)
+            across = abs((spot[0] - step[0]) * out[2]) + abs((spot[2] - step[2]) * out[0])
+            if hole.door and across < hole.wide / 2 + slack:
+                return False
+    return True
+
+
+def doorway_of_stone(build: Build, side: str, hole: Hole, material: str, colour: str, crest) -> None:
+    body, site = build.body, build.site
+    for s in (-1, 1):
+        y = 0.0
+        while y < hole.high - 0.05:
+            tall = min(site.rng.uniform(0.38, 0.62), hole.high - y)
+            reach = site.rng.uniform(0.26, 0.5)
+            ends = [[body.on(side, hole.at + s * (hole.wide / 2 + d), h, o) for h, o in ((y, 0.07), (y + tall - 0.02, 0.07), (y + tall - 0.02, -0.6), (y, -0.6))] for d in (-SEAM, reach)]
+            site.prism(f"jamb/{side}", "wall", *ends, material, colour)
+            y += tall
+    whole = min(crest(side, hole.at - hole.wide / 2 - 0.1), crest(side, hole.at + hole.wide / 2 + 0.1)) > hole.high + 0.2
+    if whole:
+        reach = hole.wide / 2 + 0.42
+        ends = [[body.on(side, hole.at + d, hole.high + h, o) for h, o in ((0.0, 0.09), (0.4 + 0.05 * d, 0.08), (0.4 + 0.05 * d, -0.6), (0.0, -0.6))] for d in (-reach, reach)]
+        site.prism(f"lintel/{side}", "wall", *ends, material, colour)
+
+
+def heaps(build: Build, crest, count: int, stones: int) -> None:
+    body, site, rng = build.body, build.site, build.site.rng
+    made = 0
+    for _ in range(60):
+        if made == count:
+            break
+        side = rng.choice(SIDES)
+        t = rng.uniform(-0.8, 0.8) * body.wall(side)[0]
+        if crest(side, t) > 2.4:
+            continue
+        for within in (True, False) if made % 2 == 0 else (True,):
+            for _ in range(stones if within else stones // 2):
+                apart = abs(rng.gauss(0, 0.8))
+                along, size = rng.gauss(0, 0.8), max(0.16, rng.uniform(0.3, 0.72) - 0.16 * apart)
+                spot = body.on(side, t + along, max(0.0, (0.55 if within else 0.25) - 0.32 * apart - 0.12 * abs(along)) * rng.uniform(0.4, 1.0) + size * 0.16, -0.75 - apart if within else 0.35 + apart * 0.6)
+                if clear_of(build, spot, 0.35):
+                    site.stone("heap", spot, (size, size * rng.uniform(0.5, 0.8), size * rng.uniform(0.7, 1.1)))
+        if clear_of(build, body.on(side, t, 0.0, -1.0), 1.0):
+            site.stone("heap/earth", body.on(side, t, 0.02, -0.95), (2.0, 0.45, 1.5), "earth", rough.BANK)
+        made += 1
+
+
+def roofed_end(body: Body) -> int:
+    return -1 if body.turned else 1
+
+
+def broken_roof(build: Build, kept: float) -> None:
+    body, site, rng = build.body, build.site, build.site.rng
+    roof = Roof(build, 38.0, 0.35, eave=0.5, over=0.35, swell=0.07)
+    end = roofed_end(body)
+    hole = body.along * -0.42 * end
+    roof.rafters(1.0, 0.1, 0.1, 0.08, None)
+    site.rows = [row for row in site.rows if not row["key"].startswith("rafter/") or (row["origin"][2] if body.turned else row["origin"][0]) * end < kept + rng.uniform(-0.2, 1.9)]
+    roof.straw("shingle", 0.12, 0.62, "", 0.03, lambda a, hand: a * end < kept + 0.8 * site.noise.at(a, 5 * hand) and not (abs(a - hole) < 0.75 and hand > 0))
+    line = [a for a in stretch(-roof.reach(), kept + 0.9, 1.4)]
+    for a, b in itertools.pairwise(line):
+        site.pole("ridgepole", roof.at(a * end, 0.0, 1, -0.12), roof.at(b * end, 0.0, 1, -0.12), 0.13, 0.12, "6a5846", layer="roof")
+    for side in SIDES:
+        length, hand, lengthwise = body.wall(side)
+        if not lengthwise and hand * end < 0:
+            roof.gable(side)
