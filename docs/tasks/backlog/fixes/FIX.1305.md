@@ -15,7 +15,7 @@ implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 stage: "handed-over"
 branch: "fix/1305-ledge-rock-1222@e26b138502"
 worktree: "mume3d-f1305"
-stage_note: "Part a done, reviewed, smokes green. Waits: pictures with the new rock colour (job ledges-rock, storage/topics/stabilize-1221/shots/FIX.1305/rock), the user's look, then its bake with BAKE.102 (session Bake)."
+stage_note: "Reviewed, smokes green. The user 2026-12-22: 'probably ok, skip more screenshots for now': may go to its bake with BAKE.102 (session Bake), no look first. Rock colour not yet seen in a picture."
 assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1305", "branch": "fix/1305-ledge-rock-1222@e26b138502", "started": "2026-12-22T08:03:40Z"}
 ---
 
