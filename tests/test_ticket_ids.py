@@ -17,6 +17,7 @@ import accept
 import land_stages
 import records
 import status_board
+import status_page
 import task_index
 import ticket_ids
 import ticket_rename
@@ -25,7 +26,7 @@ import verification_routes as routes
 from tests.test_task_index import Scratch, git, write_record
 
 PLAN = "docs/plan" + "/plan.md"
-KIND_LIST = re.compile(r"(?:(?:MAPEDIT|FIX|FEAT|PERF)\|){2}(?:MAPEDIT|FIX|FEAT|PERF)", re.I)
+KIND_LIST = re.compile(r"(?:(?:MAPEDIT|FIX|FEAT|PERF)\|){2}(?:MAPEDIT|FIX|FEAT|PERF)|(?:[\"'](?:mapedit|fix|feature|perf|bake)[\"'],\s*){2}[\"'](?:mapedit|fix|feature|perf|bake)[\"']", re.I)
 SHELL_TWIN = "tools/lib/machine.sh"
 
 
@@ -48,6 +49,15 @@ class Ids(unittest.TestCase):
                 shell = subprocess.run(["bash", "-c", f'source "{ROOT}/{SHELL_TWIN}"; git() {{ echo "{kind.prefix.lower()}/{kind.first + 7}-slug"; }}; '
                                         "unset INDEMMA_TICKET; scratch_ticket"], capture_output=True, text=True)
                 self.assertEqual(shell.stdout.strip().upper(), ident, shell.stderr)
+
+    def test_the_ticket_summary_and_the_stage_table_have_a_row_for_every_kind(self):
+        board = {"records": [], "landings": []}
+        now = datetime.datetime(2026, 12, 22, tzinfo=datetime.UTC)
+        for name, kind in ticket_ids.KINDS.items():
+            row = f'<th scope="row">{kind.many}</th>'
+            with self.subTest(kind=name):
+                self.assertIn(row, status_page.tickets_widget(board))
+                self.assertIn(row, status_page.tickets(board, now))
 
     def test_a_date_after_bake_in_a_branch_name_is_no_ticket(self):
         self.assertEqual(ticket_ids.of_branch("land/bake1221"), [])

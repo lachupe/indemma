@@ -1,113 +1,113 @@
 ---
 status: current
-checked: 2026-11-12
+checked: 2026-12-21
 ---
-# Live play tests: the user's character in the real game
+# Play tests: the game, its interface and its talk with MUME
 
-**For**: checking a client change, or taking UI pictures, online in MUME with the user's own character (Idwar), through
-an MMapper sandbox and `tools/live_play_driver.gd`. Nothing plays by itself: a session writes one command, reads the
-result, writes the next. Worked through on 2026-11-12 (the UI/UX review captures).
+**For**: seeing a client change work in a whole session, off screen. One tool, `tools/play_server.py`, starts the real
+client (`tools/play_driver.gd`, MMapper's core built in) and puts itself between the client and MUME. It records what both
+sides say and takes commands from the command line or as an MCP server.
 
-Paths: `<storage>` is the `storage/` folder beside the checkouts (scratch); `<host>` is machine.conf `TEST_HOST`
-(`tools/machine.sh --show`), where Godot runs. Run the steps below on `<host>` (over ssh from a laptop) unless said.
+| World | Other end | Needs the player |
+|---|---|---|
+| `stand-in` (the default) | a MUME of our own on this machine, on the rooms of `data/map` | no, never |
+| `mume` | the real mume.org | to look at the greeting: no. To log in or play: yes, at the keyboard the whole time |
 
-## Before: ask, then tell
+## Why nobody logs in alone
 
-1. The user's yes in your own session, for this test: it plays their character and their money (rent). A yes passed on
-   by another session is not enough; ask the user directly.
-2. Tell the user when the character goes online and again when it is rented and offline.
-   Only the user's own test character (Idwar), in the safe parts of Bree first. Never attack men, elves, dwarves,
-   hobbits or other free-folk NPCs; fight only a clearly hostile creature when the test needs it, and say so first.
-   Allowed trades (2026-11-02): buying and selling the cheapest shop items and selling his shield; list every trade made.
-3. The driver runs off-screen (xvfb), so SCREEN `ask` is not touched; it is still a capture (CAPTURES), so asked anyway.
+MUME's rules ([robots](https://mume.org/rules/robots), read 2026-12-21): "You may not log your character on to perform
+actions while you are not directly involved." An [account](https://mume.org/rules/accounts) has one owner and user. A test
+that plays the user's character while they are away risks the account, so the relay sends nothing typed to mume.org unless
+the player attends. Use the stand-in for everything that can be shown there. **An agent never runs `attend`, never
+imitates a terminal to get past it and never writes the attendance file.**
 
-## 1. A play worktree (never the shared checkout)
-
-The client no longer writes what it observes into the checkout (FEAT.417, ADR 0175: it keeps it in
-`user://play/` and sends it as reviewed updates), but the run still builds caches and logs beside it. Use a detached worktree of `origin/main` (or of the branch under test):
+## Without the player
 
 ```
-git -C <indemma> fetch -q origin
-git -C <indemma> worktree add --detach <storage>/play-test/wt-ui origin/main
-cd <storage>/play-test/wt-ui && nice tools/worktree_setup.sh      # store files, .godot cache, native libraries
+tools/play_server.py plans                 # the test plans; `plan NAME` prints the steps of one
+tools/play_server.py check                 # the plan whole-session; `check data-flow` runs another, `--name=play` in a running session
+tools/play_server.py start                 # or a session to drive by hand; add --pictures for shots
+tools/play_server.py do "ready" "login" "enter" "expect Exits:" "send east" "state"
+tools/play_server.py do "world person a grey wolf" "state" "buttons" "press Inventory" "windows"
+tools/play_server.py do "watch from=mume holds=Room.Info limit=5" "stop"
 ```
 
-**See**: `sync_checkout: import not needed` and the two `native: ... is there` lines. At the end, switch back to the
-checkout you are keeping and run `python3 -B tools/worktree_remove.py PATH` with the play worktree's path.
+- `do` runs its commands in order and stops at the first that fails (exit 1). `tools/play_server.py --help` lists them.
+- A session waits for a Godot slot like any other run; `status` shows the wait and `ready` waits it out. It ends by itself
+  after 30 minutes without a command, and its client after 15 minutes of running.
+- `expect PATTERN` hears what MUME sent since the last command that did something; `expect from=core PATTERN` hears the core.
+- `is`, `isnt`, `has` and `above` check a value of the state (`is 5s room.id 3926`) and wait for it as long as told.
+- `connect` opens the link again where it was closed: MUME hangs up on a login that waits, after half a minute to five minutes.
+- `send` is a line as the client sends it; `typed` is one as the player types it, aliases and client commands included.
+- `world ...` makes the stand-in do what a test needs: a line, a GMCP package, a person, another room, raw bytes, a lost
+  link, or MUME's side of an earlier recording (`world replay FILE`).
+- The stand-in knows moving, doors, looking, a few items, positions, rent and quit. It is no proof of what MUME itself says:
+  copy a new line from a recording before teaching it one.
+- `--pictures` draws on the GPU and counts as a capture (CAPTURES).
 
-## 2. The MMapper sandbox
+## A small test: define, plan, run
 
-A separate MMapper with its own settings folder, so the user's own MMapper and its config are never touched. The
-sandbox config is `<storage>/play-test/xdg/MUME/MMapper2.conf`: frontend protocol on, port 4253; MUME at mume.org:4242;
-the sandbox mapper uses an XML export. Indemma reads its own [map seed](../current/map-seed.md). Use the release build of the MMapper `mume3d` branch; rebuild it first when
-`git -C <MMapper> log -1 --format=%ci mume3d` is newer than the binary.
+A test is one file in `tools/play_tests/`. It says what it `asks:`, which `world:` it plays in (`stand-in`, `mume`, `either`) and
+what it `touches:`; then each step is a line of words with its commands indented below. `check NAME` runs it, stops at the
+first step that fails and says why; the steps also go into the log. Try the commands with `do` first, then write them down.
 
-```
-cd <storage>/play-test
-XDG_CONFIG_HOME=$PWD/xdg XDG_DATA_HOME=$PWD/xdg-data setsid nohup xvfb-run -a <MMapper>/build-release/src/mmapper \
-    > mmapper-live.log 2>&1 < /dev/null &
-ss -ltn | grep -E ':4253|:4352'          # both listen: ready
-```
+## The data flow, from MUME to the engine
 
-**Trap**: port 4253 already taken means another sandbox or the user's MMapper is up; do not start a second one, ask.
+Everything is one ordered record. Each line says who it is `from`:
 
-## 3. The driver
+| from | what |
+|---|---|
+| `mume`, `client` | the bytes on the wire, as text, GMCP or telnet options |
+| `core` | one package of MMapper's core as it reaches the client's gate: kept, or dropped and why, and in `changed` the state its readers changed, old and new value. `wire` is the number of MUME's line it came from; `after` the last line before it, where the core made it from text |
+| `engine` | state the client changed without a package (its clock, a finished walk) |
+| `guard`, `server`, `test`, `note`, `reaction` | what the relay refused, the session itself, the plan's steps, remarks, reactions |
 
-```
-cd <storage>/play-test && mkdir -p inbox out          # move an old out/ aside first (out-<date>), never mix sessions
-cd wt-ui
-XDG_DATA_HOME=<storage>/play-test/xdg-godot setsid nohup xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY \
-    INDEMMA_TIMEOUT=0 ./run.sh --script tools/live_play_driver.gd -- --map=<store>/maps/<current map> --mmapper=ws://127.0.0.1:4253 \
-    --no-profile --inbox=<storage>/play-test/inbox --out=<storage>/play-test/out \
-    --login-file=<storage>/play-test/login.env > ../driver-live.log 2>&1 < /dev/null &
-```
+- See it: **Play tests** on the status board (`/play`) or `tools/play_server.py log` in a terminal. Both tell it as a short story
+  (`tools/play_story.py`): MUME's words, what was sent, what changed in the game, what was dropped or blocked, the test's steps.
+  `log --raw`, the page's "Everything" box and `watch` show every line as recorded.
+- Read inside: `state`, `look PATH`, `engine` (frames, nodes, memory, waiting packages). A PATH starts at `MapExplorer`:
+  `look readers.vitals`. `follow PATH` adds any value to the state, so its changes appear in the flow.
+- Change it: `set PATH VALUE`, `call PATH [ARGUMENTS]`, `feed PACKAGE JSON` (read as if the core had made it, marked `by_hand`).
+  These reach the client alone; what the client then sends to MUME still passes the relay.
+- Stop it: `hold` keeps the packages before the readers, `step [N]` lets N frames' worth through, `go` runs on.
+- React: `react NAME from=core /PATTERN/ do COMMAND`, at most once a second and 50 times. On the real MUME a reaction only
+  watches (note, state, look, picture, hold): a character that answers by itself is a robot.
 
-**Trap: the 15-minute limit.** `run.sh` wraps every script run in `timeout` (`INDEMMA_TIMEOUT`, 900 s by default): the
-driver is killed after 15 minutes and the character is left linkless in the game (pulled into the void, then dropped,
-FEAT.195). For live play start it with `INDEMMA_TIMEOUT=0` (no limit) in front of `./run.sh`, inside the `env` above.
+## As an MCP server
 
-**Trap: `--no-profile` plays no profile.** The character's own aliases, bindings, variables and buttons (the Character
-profile's `aliases-<name>.txt` and its twins) are not loaded, so a typed alias reaches MUME raw. To play with them
-(not tried yet, FEAT.264): copy the character's profile (`profiles/`) and its rules files from the user's client data
-into the sandbox's `user://` (under `<storage>/play-test/xdg-godot`), and start with `--profile=<name>` instead of
-`--no-profile`; never point `XDG_DATA_HOME` at the user's own folder.
+The checkout's `.mcp.json` offers it as `indemma-play` to a session started there. From another folder:
+`claude mcp add indemma-play -- python3 -B <indemma>/tools/play_server.py mcp`. Tools: `play_start`, `play_do`, `play_picture`,
+`play_plans`, `play_check`, `play_stop`. None of them attends.
 
-`XDG_DATA_HOME` keeps the client's `user://` (settings, profiles) in the sandbox, not the user's. For 1920x1080 pictures
-start a second run with `-screen 0 1920x1080x24`. **See** in `out/events.log`: `ready: link connected, role driving`.
-`login.env` holds `account=`, `character=`, `password=` lines; never print, copy or commit it. Though started with
-`--no-profile`, the run counts as logged in once MMapper speaks: no world or HUD until the character is in, and the
-start window after MUME closes the connection (FEAT.237), as a player sees it.
+## With the player there
 
-## 4. Commands
+1. The user says yes to this test in this session (ADR 0201), and stays to watch.
+2. The agent: `tools/play_server.py start --world=mume`, then `do "ready" "expect By what name"`.
+3. The player, in their own terminal: `tools/play_server.py attend --character=Idwar --minutes=30`. `--allow=cast,kill` lets
+   further words through; `leave` ends it early. It opens the session `play` alone; `--name=OTHER` names another.
+4. The agent: `check live-first-steps --name=play`, or `do "login" "enter"` and the test. Say when the character goes online.
+5. Walk to an inn, `do "send rent" "expect Account>" "stop"`. Say that it is rented and offline, and list what was done.
 
-From any machine with the checkout: `tools/live_play_cmd.sh "cmd" "cmd" ...` (one argument a command; it waits until
-the driver took each and prints the new events). The command list is the driver's header (`tools/live_play_driver.gd`).
+What the relay holds to, whatever the client or its interface sends:
+- only the attended character enters; the account menu passes `list`, `menu`, `quit`;
+- in the game only looking, moving, handling single items and leaving pass, by whole word, so an abbreviation of anything
+  else is refused. Speech, fighting, trade and `drop all` need `--allow` where they pass at all;
+- `change viewer external` passes: the client sends that one line at every login;
+- one command in one line: a control character or a `;` inside it is refused, so nothing rides behind an allowed word;
+- one answer to each login prompt, at most 20 lines in 10 seconds;
+- when the attendance ends the record says so, and only the way out passes: moving for ten minutes from that moment, then `rent` and
+  `quit` alone;
+- when the client dies in the game the relay keeps the connection: finish with `do "line rent"`. `stop` refuses while the
+  character is in the game.
+- the first request of the system to end it is only recorded while the character is in the game; a second one, or `stop linkless`, leaves
+  the character there without a link. `refused LINE` asks whether the relay would hold a line back and sends nothing;
+- trade opens only by the player's own `--allow=buy` or the like. Allowed trades (2026-11-02): buying and selling the cheapest shop
+  items and selling his shield; list every trade made.
 
-```
-tools/live_play_cmd.sh "login" "wait 8"              # MUME stops at the account menu ("Account>")
-tools/live_play_cmd.sh "send play Idwar" "wait 10" "where"
-tools/live_play_cmd.sh "shot 05-hud" "ui_buttons " "windows"
-tools/live_play_cmd.sh "press Inventory" "wait 3" "shot 11-inventory" "key Escape"
-tools/live_play_cmd.sh "find Armoury" "walkto 3887" "press Trading" "wait 5" "shot 12-shop"
-```
+The login file is `<storage>/play-test/login.env` (`account=`, `password=`); never print, copy or commit it.
 
-- `login` answers the account prompts only; the character is entered with `send play <name>`.
-- `press` matches a button's text or tooltip (`ui_buttons ""` lists them with positions); popup-menu entries are not
-  buttons: `click X Y` on them (find the place on a shot first).
-- Settings tabs, the map key (`key m`) and Escape work; a confirm dialog is closed with `press Cancel`.
-- The account menu lists every character with host names: keep events.log on `<host>`, quote nothing from it.
-- Pictures land in `out/shots/`; copy them where the work needs them (a review: beside the review file).
+## What is kept
 
-**The driver's gaps** (2026-11-12 live checks; FEAT.264 tracks them): `key` sends the keys one after another without
-modifier flags, so a chord such as Ctrl+Shift+Esc never reaches the game as one; there is no right click (Consider,
-the room menu); GMCP packages are not written to events.log (whether Room.Chars came cannot be read); and events.log
-records the lines typed, not the lines the client sent after aliases. Test those by hand or wait for FEAT.264.
-
-## 5. After: rent, stop, tell
-
-1. Walk back to an inn and `send rent` (the Crown of Arnor Inn, #3926, in Fornost is Idwar's), wait for "Rented".
-   A character left linkless is pulled into the void and dropped (FEAT.195).
-2. `tools/live_play_cmd.sh "stop"`; then stop the sandbox: the pid listening on 4253 (`ss -ltnp | grep :4253`), `kill`.
-3. Remove the play worktree; keep `out/` as the session's evidence (scratch: copy what must last into the ticket's or
-   review's folder).
-4. Tell the user the character is rented and offline, and write in the hand-over what was done in game, where.
+`<storage>/play-server/<time>-<name>/`: `wire.jsonl` (both sides, in order; account name and pass phrase replaced),
+`client.log`, `server.log`, `shots/`. A live recording holds other players' names and the hosts in the account list: keep it
+there, quote nothing of that from it.

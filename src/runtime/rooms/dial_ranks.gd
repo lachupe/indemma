@@ -66,13 +66,27 @@ static func on_dial(room: MapRoomView, catalogue: MapCatalogue) -> bool:
 
 static func keep(room: Node3D, batch: MultiMeshInstance3D, custom: PackedColorArray, ranks: PackedFloat32Array, feet: AABB) -> void:
 	batch.set_meta(CUSTOM, custom)
+	var sized: bool = DialLevels.keep(batch, DialLevels.far_of(custom))
+	if ranks.is_empty() and not sized:
+		return
+	batch.set_meta(FEET, feet)
+	if sized:
+		DialLevels.enlist(room, batch)
 	if ranks.is_empty():
 		return
 	batch.set_meta(STARTS, ranks)
-	batch.set_meta(FEET, feet)
 	var kept: Array = room.get_meta(BATCHES, [])
 	kept.append(weakref(batch))
 	room.set_meta(BATCHES, kept)
+
+static func feet_of(batch: MultiMeshInstance3D, poses: Array) -> AABB:
+	var custom: PackedColorArray = batch.get_meta(CUSTOM, PackedColorArray())
+	var feet := AABB()
+	for i: int in range(poses.size()):
+		var pose: Transform3D = poses[i]
+		var foot: Vector3 = pose * DistanceDial.pivot_of(custom[i]) if i < custom.size() else pose.origin
+		feet = AABB(foot, Vector3.ZERO) if i == 0 else feet.expand(foot)
+	return feet
 
 static func custom_at(batch: MultiMeshInstance3D, i: int) -> Color:
 	var held: PackedColorArray = batch.get_meta(CUSTOM, PackedColorArray())
