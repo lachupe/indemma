@@ -13462,7 +13462,8 @@
     "src/runtime/render/map_lighting.gd",
     "src/runtime/world/land_bake.gd",
     "src/runtime/hud/graphics_dialog.gd",
-    "src/runtime/render/feature_groups.gd"
+    "src/runtime/render/feature_groups.gd",
+    "src/runtime/world/world_terrain.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -14176,7 +14177,8 @@
    ],
    "guards": [
     "tests/graphics_settings_smoke.gd",
-    "tests/lighting_smoke.gd"
+    "tests/lighting_smoke.gd",
+    "tests/warm_pick_smoke.gd"
    ],
    "drawn_check": "tools/feature_probe.gd --at=feature_warm (a GPU run: a feature compiled by FeatureWarm, then switched on in the main view, compiles nothing more)",
    "ticket": "PERF.132 (a lighting feature switched on in play compiled 30-90 pipelines in one frame, 8-24 s on the test machine), PERF.190",

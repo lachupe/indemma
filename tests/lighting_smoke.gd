@@ -811,6 +811,7 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 		and is_zero_approx(lighting.environment.fog_density),
 		"switching back to classic restores linear tone mapping and clear open fog")
 	await choice_hold_checks(lighting)
+	await land_hold_checks()
 	warm_lights_checks(lighting, catalogue)
 
 func choice_hold_checks(lighting: MapLighting) -> void:
@@ -862,6 +863,51 @@ func choice_hold_checks(lighting: MapLighting) -> void:
 	GraphicsSettings.set_live_atmosphere("classic")
 	lighting.refresh_lighting()
 	dialog.queue_free()
+
+func set_lit(atmosphere: String, land: Variant) -> void:
+	GraphicsSettings.set_live_atmosphere(atmosphere)
+	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.LAND_LIGHT_KEY], land)
+
+func fresh_lighting(atmosphere: String, land: Variant, unseen: PackedStringArray) -> MapLighting:
+	set_lit(atmosphere, land)
+	var lighting := MapLighting.new()
+	root.add_child(lighting)
+	for feature: String in unseen:
+		lighting.feature_warm.seen.erase(feature)
+	return lighting
+
+func settle(lighting: MapLighting) -> void:
+	var waited: int = 0
+	while (lighting.feature_warm.running() or FeatureGroups.CHOICES.keys().any(GraphicsSettings.is_held)) and waited < 1200:
+		await process_frame
+		waited += 1
+
+func land_hold_checks() -> void:
+	if RenderPath.method() == "gl_compatibility":
+		return
+	var first: MapLighting = fresh_lighting("classic", null, PackedStringArray([FeatureGroups.LAND_NATURAL]))
+	await process_frame
+	GraphicsSettings.set_live_land_light("natural")
+	first.refresh_lighting()
+	check(GraphicsSettings.is_held(GraphicsSettings.LAND_LIGHT_KEY) and not first.land_natural and first.feature_warm.running(),
+		"PERF.190: the first terrain lighting change after a start keeps the old land until FeatureWarm compiled the new one")
+	await settle(first)
+	check(first.land_natural, "PERF.190: once compiled the first change of the terrain lighting draws")
+	first.queue_free()
+	for case: Array in [["enhanced", "map", "classic", FeatureGroups.LAND_NATURAL, false],
+			["classic", "natural", "enhanced", FeatureGroups.LAND_MAP, true]]:
+		var unseen: PackedStringArray = [FeatureGroups.feature_of(GraphicsSettings.ATMOSPHERE_KEY, str(case[2]), RenderPath.method()), str(case[3])]
+		var held: MapLighting = fresh_lighting(str(case[0]), case[1], unseen)
+		await process_frame
+		set_lit(str(case[2]), null)
+		held.refresh_lighting()
+		check(GraphicsSettings.is_held(GraphicsSettings.ATMOSPHERE_KEY) and held.land_natural == bool(case[4])
+			and not held.feature_warm.unseen(PackedStringArray([str(case[3])])).is_empty(),
+			"PERF.190: the terrain lighting cleared while the %s atmosphere is held keeps the land drawn, the other land not compiled" % case[0])
+		await settle(held)
+		held.queue_free()
+	set_lit("classic", null)
+	await process_frame
 
 func warm_lights_checks(lighting: MapLighting, catalogue: MapCatalogue) -> void:
 	for sample: Array in [

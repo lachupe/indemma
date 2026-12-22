@@ -285,12 +285,14 @@ func build_rings() -> void:
 	var vertices: int = 0
 	_ground_maps = ground_surface_maps()
 	_ring0_sub = ring0_sub_of(GraphicsSettings.live_land_mesh())
+	_land_lit = GraphicsSettings.effective_land_light() == "natural"
+	var placer: Shader = LandBakeScript.variant("LAND_SAMPLED", _land_lit)
 	for index: int in range(LandRingsScript.LEVELS):
 		var spacing: float = LandRingsScript.spacing(index)
 		var mesh: ArrayMesh = ring_mesh(index, _ring0_sub)
 		var extent: float = spacing * LandRingsScript.grid(index)
 		var material := ShaderMaterial.new()
-		material.shader = SHADER
+		material.shader = placer
 		material.set_shader_parameter("atlas_amount", atlas_amount)
 		LandBind.ring(material, spacing, LandRingsScript.coarse(index), extent / 2.0,
 			SKIRT_FINE if index == 0 else minf(spacing * 1.5, SKIRT_MOST), index == 0)

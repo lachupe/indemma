@@ -590,8 +590,11 @@ static func live_lighting(through_hold: bool = true) -> Dictionary:
 		var value: Variant = live(key, null) if through_hold else chosen(key, null)
 		if value != null:
 			overrides[key] = value
+	var method: String = RenderingServer.get_current_rendering_method()
+	if through_hold and not overrides.has(LAND_LIGHT_KEY):
+		overrides[LAND_LIGHT_KEY] = lighting_for(str(chosen(ATMOSPHERE_KEY, ATMOSPHERE_DEFAULT)), method)[LAND_LIGHT_KEY]
 	var atmosphere: Variant = live(ATMOSPHERE_KEY, ATMOSPHERE_DEFAULT) if through_hold else chosen(ATMOSPHERE_KEY, ATMOSPHERE_DEFAULT)
-	return lighting_for(str(atmosphere), RenderingServer.get_current_rendering_method(), overrides)
+	return lighting_for(str(atmosphere), method, overrides)
 
 static func write_lighting(row: String, value: Variant, path: String = CFG) -> bool:
 	if not row in LIGHTING_ROWS or typeof(lighting_value(row, value)) != typeof(value) or lighting_value(row, value) != value:
