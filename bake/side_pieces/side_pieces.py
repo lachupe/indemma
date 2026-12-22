@@ -1724,9 +1724,14 @@ def course_kind(rec):
     return sb.MAIN.get(body, body) if body else rec.get("blocker") or (rec.get("enclosure") or {}).get("kind") or DEFAULT_KIND
 
 
-def miniature_face(faces, miniature_rooms):
+def house_face(faces, walls, miniature_rooms):
     owned = [f for f, face in sorted(faces.items()) if str((face or {}).get("room", "")) in miniature_rooms]
-    return owned[0] if len(owned) == 1 else None
+    if len(owned) == 1:
+        return owned[0]
+    kits = [f for f in sorted(faces) if walls[f] == "kit"]
+    models = [f for f in sorted(faces) if walls[f].startswith("model:")]
+    one_frame = len({str((face or {}).get("frame", "")) for face in faces.values()}) == 1
+    return kits[0] if one_frame and len(kits) == 1 and len(models) == 1 else None
 
 
 FLANK_REACH = 2.5
@@ -1868,7 +1873,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         hinge = None
         if leaf_row(row):
             word = ((edges_by_key.get(key) or {}).get("door") or {}).get("face")
-            hinge = stretches.seat(walls, word, miniature_face(faces, miniature_rooms or {}))
+            hinge = stretches.seat(walls, word, house_face(faces, walls, miniature_rooms or {}))
             if walls[hinge] == "none":
                 unseated.append((key, hinge))
                 rec = recs.get(own[hinge] or "") or {}

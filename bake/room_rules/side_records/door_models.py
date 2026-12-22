@@ -325,19 +325,26 @@ def standing(w, rid):
     return standing_for(w, w.layout.house(rid) or [rid], w.layout.house_facing(rid))
 
 
-def standing_for(w, rooms, front):
+def asked_for(w, rooms):
     for room in rooms:
-        model = building_model(w, room)
+        model = building_model(w, room) if room in w.catalogue.rooms else ""
         if model:
-            if bool(w.resolve(room).get(overlay.HOUSE_MODEL_BY_HAND, False)) and str(w.resolve(room).get("house_model", "")) == model:
-                return {"model": model, "front": front, "by": "hand"}
-            choice = fit(model, front, exit_ways(w, rooms), room, family(model), storey_span(w, rooms))
-            if choice["front"] is not front:
-                turned = choice["front"]
-                entry = w.catalogue.exits_of(turned["room"]).get(turned["dir"], {})
-                turned["door"] = "DOOR" in entry.get("flags", ())
-            return choice
-    return {"model": "", "front": {}, "by": ""}
+            return room, model
+    return "", ""
+
+
+def standing_for(w, rooms, front):
+    room, model = asked_for(w, rooms)
+    if not model:
+        return {"model": "", "front": {}, "by": ""}
+    if bool(w.resolve(room).get(overlay.HOUSE_MODEL_BY_HAND, False)) and str(w.resolve(room).get("house_model", "")) == model:
+        return {"model": model, "front": front, "by": "hand"}
+    choice = fit(model, front, exit_ways(w, rooms), room, family(model), storey_span(w, rooms))
+    if choice["front"] is not front:
+        turned = choice["front"]
+        entry = w.catalogue.exits_of(turned["room"]).get(turned["dir"], {})
+        turned["door"] = "DOOR" in entry.get("flags", ())
+    return choice
 
 
 def standing_model(w, rid):
