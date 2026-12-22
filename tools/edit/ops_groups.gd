@@ -60,10 +60,9 @@ static func group_space(ops: GeometryOps, id: StringName, sel: EditSelection) ->
 		else:
 			after.erase("scale")
 		var lift: float = ops.layout.ground.band_lift(room) if frame == MapLayout.WORLD else ops.layout.ground.room_floor(room)
-		lift -= ElevationRead.instance_grade(ops.layout, room, before)
-		if absf(lift) > 0.005:
-			after["elevation"] = snappedf(clampf(lift, -9.2, 9.2), 0.01)
-		else:
+		if not OpsRooms.stand_at(ops, room, after, lift):
+			return OpsRooms.too_high(room, lift, sel)
+		if is_zero_approx(float(after["elevation"])):
 			after.erase("elevation")
 		rooms_changed[room] = [before, ops.tidy(room, after)]
 		written_rooms += 1
