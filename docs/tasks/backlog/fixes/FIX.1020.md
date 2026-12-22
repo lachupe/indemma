@@ -8,6 +8,8 @@ renamed_from: []
 owner: "unassigned"
 landed: "d2d40f61e2 2026-12-17"
 stage: "shots"
+requests: []
+dropped_requests: ["FIX.922"]
 ---
 
 # FIX.1020 — Door 18534 south: its leaf reaches 4.05 into the lid of its building
@@ -120,3 +122,7 @@ Capture set-up: #discovery found
 ## Audit 2026-12-20
 
 Recorded verified ancestor `d2d40f61e2` (on `origin/main` in `bake1218b`) and staged `shots` for picture verification.
+
+## Request link 2026-12-22
+
+found by buildings_smoke after a bake; FIX.922 is named as related only (requests none. dropped FIX.922, which held camera unclear: the text of FIX.922 names MAPEDIT.1358; say whose request it is with task_index.py set FIX.922 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
