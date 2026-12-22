@@ -13,7 +13,7 @@ topic_plan: "docs/plan/shader-track.md"
 # PERF.200 — The sun's shadow switch moves into GraphicsSettings, as a FeatureGroups group that FeatureWarm compiles before it shows
 ## Goal and scope
 
-Request: the user, 2026-12-21 (brief of the Shaders track, <storage>/topics/shaders-1221/BRIEF.md): "warm up missing shaders and how to fix this once and for all. How to make sure this NEVER happens?". Found by PERF.176 (contract row render.global_features): src/runtime/world/map_lighting.gd switches the sun's shadow itself (MapLighting.set_sun_shadows, live_shadows at start), outside the global features' owners; the row lists it as `known` with this ticket as its remover.
+Request: the user, 2026-12-21 (brief of the Shaders track, <storage>/topics/shaders-1221/BRIEF.md): "warm up missing shaders and how to fix this once and for all. How to make sure this NEVER happens?". Found by PERF.176 (contract row render.global_features): src/runtime/render/map_lighting.gd switches the sun's shadow itself (MapLighting.set_sun_shadows, live_shadows at start), outside the global features' owners; the row lists it as `known` with this ticket as its remover.
 Outcome: the sun's shadow switch belongs to GraphicsSettings (the setting) and FeatureGroups (the group FeatureWarm compiles before the switch shows); MapLighting asks the owner instead of writing shadow_enabled itself, and the `known` entry is removed.
 Depends on: PERF.176 (the row), PERF.126 (the held set) landed.
 Constraints: ADR 0478 (a global feature is compiled before it shows), ADR 0212 (one fact, one writer; `known` lists only shrink). No change of looks.
