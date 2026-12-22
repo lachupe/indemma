@@ -100,3 +100,7 @@ The coordinator, 09:47: the user said "skip more screenshots for now", so job ux
 ## Pictures ordered 2026-12-22
 
 The user, 2026-12-22, asked "Take the Developer page pictures with this afternoon's run (FEAT.725)?": "Yes, take them" (relayed by the session "Wrapping up"). Two views, Developer off and on, together with the Client pictures at the go of the coordinator. The page lands only after the yes of the user to the pictures. To say with them: Indoor / outdoor changes nothing visible before the next bake.
+
+## Shared row with FEAT.720 2026-12-22
+
+Agreed with the session "C++ libraries and sync" (FEAT.720, feat/720-inspector @ c2aa76af5a, with the coordinator): the tooltip of "Developer options" must say that a session on this computer can then look into the game and act in it. Whichever branch lands second adds the sentence, most likely this page. TO DO before PLEASE LAND: if FEAT.720 is on main, add it here; if this page lands first, tell that session.
