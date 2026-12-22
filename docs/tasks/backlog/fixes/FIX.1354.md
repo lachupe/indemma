@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A room stacked over another counts its storey from the floor under it"}
+topic_plan: "self"
+fast_check: "The made-up case of the acceptance as a rule test"
+deep_check: "The ticket's rooms after the bake or in play"
 ---
 
 # FIX.1354 — A room stacked over another counts its storey from the ground, not from the floor under it
