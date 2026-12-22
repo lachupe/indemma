@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "step_contract.py --run on a full bake names no file and no kind that a Python step's row holds for nothing, or the step page says why; step 8 sleeps when only edges, sides or the file list changed"}
 topic_plan: "self"
 fast_check: "tests/test_step_folders.py, tests/test_bake_rules_page.py, tests/test_bake_recipe.py"
 deep_check: "the next normal bake: same bytes"
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+stage: "in-progress"
+branch: "perf/196-names-what-it-opens-1222"
+worktree: "mume3d-bakeslow"
+stage_note: "the runner notes what a step uses; the rows are cut after the 13:00 bake"
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/196-names-what-it-opens-1222", "started": "2026-12-22T03:53:54Z"}
 ---
 
 # PERF.196 — Bake steps are woken by files and pieces they never open: step 8 names 63 files and opens 26, so one door costs 84 seconds for nothing
