@@ -65,6 +65,7 @@ from bake.side_pieces import side_miniature
 from bake.side_pieces import side_takers as st
 from bake.side_pieces import side_stretches as stretches
 from bake.side_pieces import side_one_wall as one_wall
+from bake.side_pieces import side_rise as rise
 from bake.inputs.spaces import VACATED_IN, drawn_floors, faces_vacated
 
 PLAN_SHIFT = CELL / 2.0
@@ -72,7 +73,7 @@ OVER_WALL = "over_wall"
 FAILURES = ("T0", "T1", "T3", "T7", "T8", "T9", "T10", "T11")
 TILE = 64.0
 ENCLOSURE_BAND = 3.2
-FILL_H = 1.15
+FILL_H = gap_rule.CLOSE_H + 0.15
 WAY_HALF_LEN, FILL_ROUNDS = 4.0, 5
 MESHES = ["rock", "stone", "log", "wall", "fence", "post", "mound", "reed", "snow", "ice", "tree", "tuft", "lintel", "mouth", "step", "cobble",
           "rubble", "scree", "thicket", "lip_crag", "crown", "limb", "block",
@@ -129,13 +130,13 @@ GROW = {"wall": 1.4, "fence": 1.4, "log": 1.5, "tree": 1.0, "post": 1.4, "block"
 MIN_H = 0.6
 STRAIGHT_KINDS = ("fence", "field_fence", "drystone_wall", "broken_wall", "ruined_wall", "building_back", "town_wall", "palisade", "rapids")
 WALL_BESIDE = 2.0
-WALL_RUBBLE = (1.5, 1.9)
+WALL_RUBBLE = (gap_rule.CLOSE_H + 0.05, gap_rule.CLOSE_H + 0.4)
 WALL_BOX_KINDS = ("drystone_wall", "ruined_wall")
 LONG_MESHES = ("wall", "fence", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")
 DESOLATION: dict = {}
 RUIN_MAKE: dict = {}
 WALL_BOX = 0.6
-WALL_TALL = (1.5, 1.8)
+WALL_TALL = (gap_rule.CLOSE_H + 0.05, gap_rule.CLOSE_H + 0.3)
 RUIN_TALL = (1.8, 2.3)
 RUIN_STUB = (0.25, 0.45)
 RUIN_SECTION = (1.8, 5.0)
@@ -372,9 +373,9 @@ def stack_walls(g, ps):
 
 
 def lay_course(g, rng, kind, u0, u1, role="core", raw=False):
-    """Clusters along [u0, u1] of the side, then a cover row behind every gap. Returns the pieces (core, cover, dressing). A see-through kind is
-    closed by scrub with its growth as dressing (bake/side_pieces/side_sparse.py, FIX.496b) unless `raw` (a marsh's pools behind its closing line)."""
-    if kind in sparse.KINDS and not raw:
+    """Clusters along [u0, u1] of the side, then a cover row behind every gap. Returns the pieces (core, cover, dressing). A see-through or low kind is
+    closed by its closer with its own look as dressing (bake/side_pieces/side_sparse.py, FIX.496b, FIX.375) unless `raw` (a marsh's pools behind its closing line)."""
+    if not raw and (kind in sparse.KINDS or kind in sparse.LOW and role != "small"):
         return sparse.lay(sys.modules[__name__], g, rng, kind, u0, u1, role)
     if kind in WALL_BOX_KINDS:
         return lay_stone_wall(g, rng, kind, u0, u1, role) if u1 - u0 >= 0.3 else []
@@ -428,7 +429,7 @@ def lay_course(g, rng, kind, u0, u1, role="core", raw=False):
                     p.h = rng.uniform(0.25, 0.4)
             out.append(p)
             bigs.append(p)
-            if p.h >= way_clear.WALL_H:
+            if p.h >= way_clear.WALL_H and rise.stout(sys.modules[__name__], p):
                 spans.append((uc - p.ar, uc + p.ar))
             out.extend(dress(g, rng, kind, p))
             u += w * (0.75 if linear else rng.uniform(0.35, 1.0))
@@ -441,7 +442,8 @@ def lay_course(g, rng, kind, u0, u1, role="core", raw=False):
             v = max(g.lo + 0.3, min(g.hi - 0.3, v))
             p = make(g, rng, kind, role, uc, w, v)
             out.append(p)
-            spans.append((uc - p.ar, uc + p.ar))
+            if rise.stout(sys.modules[__name__], p):
+                spans.append((uc - p.ar, uc + p.ar))
         u += rng.random() ** 1.5 * 3.0
     out.extend(cover(g, rng, kind, u0, u1, spans))
     return fallen.fallen_fences(sys.modules[__name__], g, rng, kind, out) if kind in fallen.FENCE_KINDS else out
@@ -460,7 +462,8 @@ def cover(g, rng, kind, u0, u1, spans, role="cover"):
             uc = a + step * (i + 0.5)
             side = 1.0 if rng.random() < 0.5 else -1.0
             v = max(g.lo + 0.3, min(g.hi - 0.3, line(g, kind, uc) + (0.0 if kind in STRAIGHT_KINDS else side * 0.25 * g.span())))
-            p = make(g, rng, kind, role, uc, step + 0.5, v)
+            w = max(step + 0.5, rise.STOUT)
+            p = make(g, rng, kind, role, max(w / 2, min(g.L - w / 2, uc)), w, v)
             out.append(rubble_of(rng, p) if kind == "ruined_wall" else p)
     return out
 
@@ -785,9 +788,9 @@ def inside_gap(g, p, a, b):
     return p
 
 
-def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, support=None):
-    """T0 on one side: fillers into every gap of 0.9 or more, up to FILL_ROUNDS times, stood on `support` (else `ground`). Returns (pieces, widest
-    gap left)."""
+def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, support=None, over=None):
+    """T0 on one side: fillers into every gap of 0.9 or more, up to FILL_ROUNDS times, stood on `support` (else `ground`), eye high over the room's floor `over`
+    (side_rise.raised()). Returns (pieces, widest gap left)."""
     kind = sparse.closer_of(kind)
     for attempt in range(FILL_ROUNDS):
         free, bridge, left = census.gaps_of(sys.modules[__name__], g, ps, ground, ways, extra, kind, attempt >= 2, whole)
@@ -813,6 +816,7 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, su
         add, _ = stand(ground if support is None else support, sw.over_water(add, ground))
         for p in add:
             p.h = max(p.h, FILL_H) if p.mesh != "block" else p.h
+        add = rise.raised(sys.modules[__name__], g, add, ground if support is None else support, over)
         add, _ = clear_ways(add, ways, ground)
         add, _ = sw.out_of_water(add, ground)
         counts["filler_pieces"] += len(add)
@@ -1067,7 +1071,7 @@ def candidates(c, key, given=()):
         rec, g = out["rec"], out["g"]
         small = None if key in trimmed or key in taken else sm.lay(sys.modules[__name__], world, by_key.get(key) or {"key": key, "a": key.split(":")[0]}, g, rec, c.support, corridors_near(index, *box_of(g)), counts, failures, world.get("models") or frozenset(), kit_clear := [], out["small_gaps"], out["over_ways"], yielded)
         if small is not None:
-            laid, how = sm.settle(sys.modules[__name__], g, rec, small[0], small[1], c.support, counts)
+            laid, how = sm.settle(sys.modules[__name__], g, rec, small[0], small[1], c.support, counts, rise.floor_of(world, by_key.get(key)), sm.scale_of(world, by_key[key]) if key in by_key else 1.0)
             laid = off_given(laid, yielded, sk.tiled_roles(rec) if small[1] == sk.KIT else ()); kit_clear += yielded
             out["stones"], out["wall_extra"] = laid, sw.wet_spans(g, ground) + kit_clear; by_kind[small[1]] += len(laid); by_role.update(p.role for p in laid)
             landed.update({key} if how == "land" else ()); held.update({key: how} if how == "water" else {}); why.update({key: how} if how == "small_room" else {})
@@ -1146,6 +1150,8 @@ def candidates(c, key, given=()):
         ps, wet = sw.out_of_water(sm.off_rows(ps, sm.own_rows(world.get("building_laid"), by_key.get(key) or {"key": key}, world.get("course_faces")), ground, counts), ground)
         counts["dropped_in_water"] += wet
         ps, beside = beside_walls(ps, segs)
+        over = rise.floor_of(world, by_key.get(key))
+        ps = ps if rec.get("blocker") == cn.CANOPY else rise.raised(sys.modules[__name__], g, ps, c.support, over)
         counts["beside_walls"] += beside; counts["sides_beside_walls"] += 1 if beside else 0
         extra = wall_spans(g, segs) + (sw.wet_spans(g, ground) if main_kind not in sw.HAND_WET_KINDS else []) + list(trimmed.get(key, ())) + list(taken.get(key, ())) + yielded
         out["wall_extra"] = extra
@@ -1155,7 +1161,7 @@ def candidates(c, key, given=()):
             out["bridge"][key] = by["bridge"]
             if (rec.get("by") or (rec.get("enclosure") or {}).get("by")) in ("words", "closure"):
                 counts["bridge_readings_ignored"] += 1
-        ps, left = close_side(g, rng, main_kind, ps, ground, near, counts, extra, rec.get("by") == "hand" or bool(fine_land and fine and fine == rec.get("fine_open")), c.support) if (not land_closed or land_part) and not fr.free_arch(rec) else (ps, 0.0)
+        ps, left = close_side(g, rng, main_kind, ps, ground, near, counts, extra, rec.get("by") == "hand" or bool(fine_land and fine and fine == rec.get("fine_open")), c.support, over) if (not land_closed or land_part) and not fr.free_arch(rec) else (ps, 0.0)
         ps = stack_walls(g, ps)
         ps, wet = sw.out_of_water(ps, ground)
         counts["dropped_in_water"] += wet

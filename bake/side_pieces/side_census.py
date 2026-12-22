@@ -42,10 +42,9 @@ LINEAR = ("wall", "fence", "log", "block", "post", "wall_broken", "fence_fallen"
 ON_LINE = 0.4
 
 
-def closing(sp, ps, k=1.0):
+def closing(sp, ps, k=1.0, floor=None):
     """The pieces that close (blocking_spans()'s rule) as columns: u, v (from their place), ar, wr, linear."""
-    keep = [p for p in ps if p.h + p.cap >= gap_rule.CLOSE_H * k and (p.lift <= 0 or p.role == "kit_wall") and p.role not in sp.NONBLOCK_ROLES
-            and p.mesh not in sp.sparse.MESHES]
+    keep = [p for p in ps if sp.closes(p, k, floor)]
     return keep, np.array([p.ar for p in keep]), np.array([max(p.wr, 1e-3) for p in keep]), \
         np.array([p.mesh in LINEAR or p.mesh.startswith("kit:") or p.role.startswith("kit_") for p in keep], bool)
 
@@ -244,7 +243,7 @@ def open_gaps(sp, world, by_key, sides, geos, pieces, ground, index, extra, held
             continue
         k = sp.sm.scale_of(world, e)
         us, vs = np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5)
-        land = gap_rule.land_closed(ground, g.xy, us, vs) if len(vs) > 1 else []
+        land = gap_rule.land_closed(ground, g.xy, us, vs, gap_rule.CLOSE_H * k) if len(vs) > 1 else []
         near = sp.corridors_near(index, *sp.box_of(g))
         ex = exempt_spans(g, near) + list(extra.get(key) or ())
         shadow = gap_rule.widest(gap_rule.gaps(sp.blocking_spans(pieces.get(key) or [], k), 0.0, g.L, land, ex))

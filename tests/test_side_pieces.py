@@ -287,9 +287,7 @@ class Closed(unittest.TestCase):
                 ps = result["pieces"][key]
                 self.assertLess(gap_rule.widest(gap_rule.gaps(sp.blocking_spans(ps), 0.0, g.L)), gap_rule.GAP_MOST, (terrain, key))
 
-    def test_a_scree_course_closes_crest_to_crest(self):
-        """A heap of scree closes over its crest only (gap_rule.HEAP_CREST): its pieces overlap so no gap a body could pass lies between
-        their crests, not just between their feet (the user, five times: ridge sides of scree read walkable)."""
+    def test_a_scree_side_is_closed_by_boulders_with_the_scree_at_their_foot(self):
         rooms, edges = border("HILLS", "", 4)
         world = pw.make_world(rooms)
         world["plates"] = {}
@@ -298,12 +296,10 @@ class Closed(unittest.TestCase):
         result = sp.verify(sp.run(world, edges, doc, flat_ground()), world, edges, doc, flat_ground())
         self.assertEqual(result["failures"]["T0"], [])
         for key, g in result["geos"].items():
-            heaps = [p for p in result["pieces"][key] if p.mesh == "scree" and sp.closes(p)]
-            self.assertTrue(heaps, key)
-            crests = [(p.u - p.wr * gap_rule.HEAP_CREST["scree"], p.u + p.wr * gap_rule.HEAP_CREST["scree"]) for p in heaps]
-            others = [(p.u - p.ar, p.u + p.ar) for p in result["pieces"][key] if p.mesh != "scree" and sp.closes(p)]
-            self.assertLess(gap_rule.widest(gap_rule.gaps(crests + others, 0.0, g.L)), gap_rule.GAP_MOST, key)
-            self.assertTrue(all(p.ar <= p.wr * gap_rule.HEAP_CREST["scree"] + 1e-9 for p in heaps), key)
+            closers = [p for p in result["pieces"][key] if sp.closes(p)]
+            self.assertLess(gap_rule.widest(gap_rule.gaps(sp.blocking_spans(closers), 0.0, g.L)), gap_rule.GAP_MOST, key)
+            self.assertFalse([p for p in closers if p.mesh == "scree"], key)
+            self.assertTrue([p for p in result["pieces"][key] if p.kind == "scree"], key)
 
     def test_t0_a_gap_in_the_course_gets_a_filler_cluster(self):
         rooms, edges = border()

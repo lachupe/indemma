@@ -11637,6 +11637,30 @@
    "state": "settled"
   },
   {
+   "id": "side.closed_height",
+   "sees": "how high what closes a side without an exit stands: its top at eye height or more over the higher of its own foot and the room's floor, with no gap a body passes; where the land itself closes the side, an unbroken steep face of that height; a side mostly fallen away is measured from its foot (FIX.1350's drop)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/gap_rule.py:CLOSE_H",
+   "record": "data/world/side_pieces.bin (the pieces' height, cap and CLOSES_BIT)",
+   "readers": [
+    "bake/side_pieces/side_rise.py",
+    "bake/side_pieces/side_pieces.py",
+    "bake/side_pieces/side_sparse.py",
+    "bake/side_pieces/side_census.py",
+    "bake/side_pieces/side_takers.py",
+    "bake/tools/doors_census.py",
+    "bake/tools/place_walls_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_closed_sides_look.py"
+   ],
+   "drawn_check": "tests/side_draw_smoke.gd (check_closing_unhidden: every piece the bake marks as closing is drawn; the height itself is checked in the bake, not in the picture)",
+   "ticket": "FIX.375",
+   "state": "settled"
+  },
+  {
    "id": "side.wall_top",
    "sees": "how high the bake's wall on a room's side stands over the room's floor: the top of the side's kit pieces whose base stands at or below that floor, each piece's base taken in its frame from its tile's storey (a storey's tile holds its pieces over that storey's level, bake/side_pieces/side_frames.py), the floor the room's own in its frame (FIX.1019: Moria's and Rivendell's storeys read no wall, so a risen ceiling stood over a slot)",
    "stage": "game: side pieces read",
