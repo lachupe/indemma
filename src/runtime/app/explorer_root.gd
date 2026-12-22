@@ -21,7 +21,6 @@ static func add_features(explorer: MapExplorer) -> void:
 	sound.notes.bind(explorer.commands.engine.fates)
 	sound.catalogue().reactions = reactions
 	reactions.rang.connect(sound.notice)
-	explorer.contexts.ui.hud.bind_reactions(reactions, explorer.contexts.ui.console, explorer.readers.comms_feed)
 	explorer.add_feature(preload("res://src/runtime/features/fight_hooks.gd").new())
 	explorer.thing_card.containers = preload("res://src/runtime/features/container_view.gd").new()
 	explorer.thing_card.containers.card = explorer.thing_card

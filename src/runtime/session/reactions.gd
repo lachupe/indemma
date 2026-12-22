@@ -12,20 +12,34 @@ const TOAST: String = "toast"
 const CHANGE: String = "change"
 const BANNER: String = "banner"
 const LINE: String = "line"
+const TRANSCRIPT: String = "transcript"
+const COMBAT: String = "combat"
+const GROUP: String = "group"
 const FLOAT: String = "float"
 const CARD: String = "card"
 const NONE: String = "none"
-const ZONES: Array[String] = [LOG, COMMS, INFO, TOAST, CHANGE, BANNER, LINE, FLOAT, CARD, NONE]
+const ZONES: Array[String] = [LOG, COMMS, INFO, TOAST, CHANGE, BANNER, LINE, FLOAT, CARD, TRANSCRIPT, COMBAT, GROUP, NONE]
 const MARK_FIELDS: Array[String] = ["colour", "bold", "attention"]
 const FIELDS: Array[String] = ["level", "zone", "sound", "colour", "bold", "attention"]
 const TELL_FLOATING: String = "comm.tell.floating"
 const SCREEN_LINE: String = "log.screen"
 const ZONE_FOUND: String = "map.zone.found"
+const MAP_UNPLACED: String = "map.unplaced"
 const UNREAD_BOARDS: String = "news.unread"
-const SHOWN_ROOTS: Array[String] = ["call.", "effect.", "fight.", "log.", "map.", "moment.", "news."]
+const FIGHT_LINE: String = "fight.line"
+const ACHIEVEMENT_RECORD: String = "moment.achievement.record"
+const SECRET_RECORD: String = "moment.secret.record"
+const LINK_CONNECTING: String = "link.connecting"
+const LINK_CONNECTED: String = "link.connected"
+const LINK_LOST: String = "link.lost"
+const LINK_OLD: String = "link.old"
+const LINK_AWAY: String = "link.away"
+const SHOWN_ROOTS: Array[String] = ["call.", "creature.", "effect.", "fight.", "group.", "link.", "log.", "map.", "moment.",
+	"news.", "scout."]
 const GROUPS: Dictionary[String, String] = {
 	"comm": "what people say", "log": "lines for the screen", "call": "your group's calls", "fight": "news of a fight",
-	"moment": "your own moments", "effect": "spells, troubles and wounds on you", "map": "the map", "news": "the boards",
+	"moment": "your own moments", "effect": "spells, troubles and wounds on you", "map": "the map", "news": "the boards", "group": "who joins, leaves and changes in your group",
+	"creature": "the creatures this client records", "scout": "scouting a zone", "link": "the link to MMapper and MUME",
 	"blow": "sounds of blows", "you": "your own voice", "mob": "creatures' cries", "skill": "sounds of skills",
 	"cast": "sounds of casting", "spell": "sounds of spells", "step": "steps", "ui": "buttons and windows",
 }
@@ -137,7 +151,8 @@ func answer(id: String) -> Answer:
 		_answers[id] = _answer_of(id)
 	return _answers[id]
 
-func _answer_of(id: String) -> Answer:
+func given(id: String) -> Dictionary:
+	_renew()
 	var ranks: Dictionary[int, Array] = {}
 	var at: String = id
 	while not at.is_empty():
@@ -152,20 +167,26 @@ func _answer_of(id: String) -> Answer:
 		at = at.left(cut) if cut > 0 else ""
 	var order: Array[int] = ranks.keys()
 	order.sort()
-	var out := Answer.new()
-	out.id = id
+	var out: Dictionary = {}
 	for rank: int in order:
 		for row: Dictionary in ranks[rank]:
-			out.off = TypedRead.flag(row, "off")
-			out.zone = TypedRead.text(row, "zone", out.zone)
-			out.sound = TypedRead.text(row, "sound", out.sound)
-			out.colour = TypedRead.text(row, "colour", out.colour)
-			out.level = TypedRead.int_of(row, "level", out.level)
-	out.colour = hex(out.colour)
+			out = merged(out, row)
+	return out
+
+func _answer_of(id: String) -> Answer:
+	var fields: Dictionary = given(id)
+	var out := Answer.new()
+	out.id = id
+	out.off = TypedRead.flag(fields, "off")
+	out.colour = hex(TypedRead.text(fields, "colour"))
 	if out.off:
-		out.zone = NONE
-		out.sound = ""
 		out.level = 0
+	else:
+		out.zone = TypedRead.text(fields, "zone", NONE)
+		out.sound = TypedRead.text(fields, "sound")
+		out.level = TypedRead.int_of(fields, "level", -1)
+	if id == LINK_LOST and out.zone == NONE:
+		out.zone = TRANSCRIPT
 	return out
 
 func sound_of(id: String) -> String:
@@ -179,12 +200,8 @@ func ships(id: String) -> bool:
 	_renew()
 	return _by_id.has(id) and _by_id[id].any(is_system)
 
-func shipped_row(id: String) -> Dictionary:
-	_renew()
-	for row: Dictionary in _by_id.get(id, []):
-		if is_system(row):
-			return row
-	return {}
+static func home_of(kind: String) -> String:
+	return shipped().answer(kind).zone if shipped().ships(kind) else LOG
 
 func ring(on: Answer) -> void:
 	if not on.sound.is_empty():

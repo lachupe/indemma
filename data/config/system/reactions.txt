@@ -4,7 +4,8 @@
 # An id also speaks for every longer id that begins with it (blow.hit for blow.hit.slash), unless a line for the longer
 # id says otherwise in the same file or in a later one.
 # Zones: toast (beside your frame), change (the fading lines at the lower right), banner and line (large and small, over the
-# fight), float (on the left over the world), card (the event's own small card), comms, info, log, none.
+# fight), float (on the left over the world), card (the event's own small card), comms, info, combat, group
+# (the tabs of the reader), transcript (a notice line in it), log, none.
 
 # What people say: the Comms list, the sound of a tell, and the tell that floats over the world.
 #reaction comm.tell zone=comms sound=note.tell
@@ -37,12 +38,35 @@
 #reaction call.ride.leader zone=banner
 #reaction call.ride.member zone=line
 
-# News of a fight.
-#reaction fight.flee.failed zone=log
-#reaction fight.engaged zone=log
-#reaction fight.death.you zone=log
-#reaction fight.death.other zone=log
-#reaction fight.death.cry zone=log
+# News of a fight, and the copy of its lines in the reader's Combat tab.
+#reaction fight.flee.failed zone=transcript colour=#e0876a
+#reaction fight.engaged zone=transcript colour=#e0876a
+#reaction fight.death.you zone=transcript colour=#e0876a
+#reaction fight.death.other zone=transcript colour=#e0876a
+#reaction fight.death.cry zone=transcript colour=#e0876a
+#reaction fight.line zone=combat
+
+# Your group: who joins, leaves, and what changes.
+#reaction group.list zone=group
+#reaction group.joined zone=group
+#reaction group.left zone=group
+#reaction group.changed zone=group
+
+# The creatures this client records, and scouting a zone.
+#reaction creature.seen zone=transcript
+#reaction creature.updated zone=transcript
+#reaction creature.saved zone=transcript
+#reaction creature.examined zone=transcript
+#reaction creature.model zone=transcript
+#reaction scout.done zone=transcript colour=#7f956a
+#reaction scout.left zone=transcript colour=#7f956a
+
+# The link. A lost link always keeps its line in the Transcript, also when it is switched off here.
+#reaction link.connecting zone=transcript
+#reaction link.connected zone=transcript
+#reaction link.lost zone=transcript colour=#ef2929
+#reaction link.old zone=transcript colour=#c4a000
+#reaction link.away zone=transcript colour=#888a85
 
 # Your own moments.
 #reaction moment.death.got zone=change sound=ui.alert
@@ -50,7 +74,9 @@
 #reaction moment.level.lost zone=change sound=ui.alert
 #reaction moment.experience.lost zone=change
 #reaction moment.achievement.got zone=change
+#reaction moment.achievement.record zone=info colour=#c4a000
 #reaction moment.secret.got zone=change
+#reaction moment.secret.record zone=info colour=#a8bc92
 
 # Spells, troubles and wounds on you: effect.CLASS.PHASE, and one effect by its name after it.
 #reaction effect.spell.got zone=change
@@ -89,6 +115,7 @@
 
 # The map and the boards.
 #reaction map.zone.found zone=card
+#reaction map.unplaced zone=transcript colour=#c4a000
 #reaction news.unread zone=card
 
 # Blows (sound only).

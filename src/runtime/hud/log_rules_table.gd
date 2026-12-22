@@ -99,12 +99,14 @@ func save_reaction() -> void:
 		editor_said.text = str(parsed["error"])
 		editor_said.visible = true
 		return
-	var shipped: Dictionary = engine.reactions.shipped_row(kind)
+	var into: InputProfile = engine.home_of(editing)
+	var under: Dictionary = engine.reactions_without(into, InputProfile.action_key(parsed)).given(kind)
+	var under_off: bool = TypedRead.flag(under, "off")
 	for field: String in Reactions.FIELDS:
-		if parsed.has(field) and shipped.has(field) and parsed[field] == shipped[field]:
+		if not under_off and parsed.has(field) and under.has(field) and parsed[field] == under[field]:
 			parsed.erase(field)
-	var layer: String = "-char " if str(editing["layer"]) == engine.character.name and not engine.character.character.is_empty() else ""
-	if TypedRead.flag(parsed, "off") or Reactions.names_field(parsed):
+	var layer: String = "-char " if into == engine.character else ""
+	if under_off or TypedRead.flag(parsed, "off") or Reactions.names_field(parsed):
 		engine.run_client("reaction", layer + InputProfile.action_line(parsed).trim_prefix("#reaction "))
 	elif not Reactions.is_system(editing):
 		engine.remove_rule_of(editing)

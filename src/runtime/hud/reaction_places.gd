@@ -5,17 +5,26 @@ var hud: Hud
 var console: ConsolePanel
 var comms: Callable = Callable()
 
-func show(zone: String, words: String, colour: String = "") -> void:
-	if words.strip_edges().is_empty():
+func tell(words: String, id: String) -> void:
+	var answer: Reactions.Answer = hud.reactions.answer(id)
+	hud.reactions.ring(answer)
+	show(answer.zone, words, answer.colour)
+
+func show(zone: String, text: String, colour: String = "") -> void:
+	var words: String = AnsiText.plain(text).strip_edges()
+	if words.is_empty():
 		return
 	match zone:
 		Reactions.LOG:
 			if console != null:
 				console.write_log_note(words, colour, {"plain": words, "text": words, "local": true, "route": "log",
 					"source": "reaction", "tags": ["client"]})
-		Reactions.INFO:
+		Reactions.INFO, Reactions.COMBAT, Reactions.GROUP:
 			if console != null:
-				console.write_to(Reactions.INFO, words, colour)
+				console.write_to(zone, text, colour)
+		Reactions.TRANSCRIPT:
+			if console != null:
+				console.write_notice(words, colour)
 		Reactions.COMMS:
 			if comms.is_valid():
 				comms.call(words)

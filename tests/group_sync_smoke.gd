@@ -152,7 +152,7 @@ func build() -> void:
 	group.member_left.connect(func(id: int, _member: Dictionary) -> void: heard.append("left %d" % id))
 	group.member_updated.connect(func(id: int, _member: Dictionary, changed: PackedStringArray) -> void: heard.append("updated %d %s" % [id, ",".join(changed)]))
 	group.group_reset.connect(func() -> void: heard.append("reset"))
-	group.event.connect(func(text: String) -> void: heard.append("event " + text))
+	group.event.connect(func(text: String, _kind: String) -> void: heard.append("event " + text))
 	group.departure_changed.connect(func(id: int) -> void: heard.append("departure %d" % id))
 	group.following.changed.connect(func() -> void: heard.append("followers"))
 	frames.follower_picked.connect(func(id: int) -> void: heard.append("picked %d" % id))

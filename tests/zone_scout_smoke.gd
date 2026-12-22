@@ -50,7 +50,7 @@ func run() -> void:
 	scout = ZoneScout.new()
 	scout.directory = dir
 	scout.listen(link)
-	scout.notice.connect(func(text: String) -> void: notices.append(text))
+	scout.notice.connect(func(text: String, _kind: String) -> void: notices.append(text))
 
 	# The slug of a zone name.
 	check(ZoneScout.slug("The Shire") == "shire" and ZoneScout.slug("Bree") == "bree"

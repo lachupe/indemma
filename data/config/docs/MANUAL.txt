@@ -257,7 +257,9 @@ to a command; the shipped ones are in `config/system/keys.txt` and yours win ove
   as shipped. `#reaction ID off` shows and sounds it nowhere, `#reaction ID on` brings it back in your file, and
   `#unreaction ID` takes your line away.
   The zones: `toast` (beside your frame), `change` (the fading lines at the lower right), `banner` and `line` (large and
-  small, over the fight), `float` (over the world), `card` (the event's own small card), `comms`, `info`, `log`, `none`.
+  small, over the fight), `float` (over the world), `card` (the event's own small card), `comms`, `combat`, `group`,
+  `info` (the reader's tabs), `transcript` (a notice line in it), `log`, `none`. A Log line you move leaves the Log; what
+  people say stays there and leaves Comms. A lost link (`link.lost`) keeps its line in the Transcript even switched off.
   An id also speaks for the longer ids that begin with it: `blow.hit` for `blow.hit.slash`, unless the longer one has a
   line of its own in the same file or a later one. MUME's kinds of line (`comm.tell`) are matched as they stand.
   `#reaction` lists the shipped ids by group, `#reaction call` shows one group, line by line.
