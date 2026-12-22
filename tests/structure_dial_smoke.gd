@@ -787,6 +787,12 @@ func front_walks() -> void:
 	check(runs[0].x == -8 and runs[1].y == 8, "Each pavement meets the neighbouring frontage")
 	face["window"] = {"at": [-8, 6], "width": 2.0}
 	check(StreetDressing.front_runs(face, Vector3.BACK).size() == 1, "No detached sliver between corner and jamb")
+	var mouth := StreetDressing.open_edge(Vector4.ZERO, 0)
+	face["window"] = {"at": [-8, 0], "width": mouth * 2.0}
+	check(StreetDressing.front_runs(face, Vector3.BACK).is_empty(), "No kerb crosses the mouth of a street that goes on")
+	var narrow := Vector4(2.4, 4.0, 3.4, 1)
+	check(is_equal_approx(StreetDressing.open_edge(narrow, 0), 1.2) and is_equal_approx(StreetDressing.open_edge(narrow, 2), 1.7),
+		"A lane that joins from the side keeps its own width at that end")
 	check(StreetDressing.reaches(runs, 1) and StreetDressing.reaches(runs, 3), "The two approach walks span both corners")
 	var street := MapRoomView.new()
 	for side: int in range(4):
