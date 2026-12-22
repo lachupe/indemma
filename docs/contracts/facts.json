@@ -4714,7 +4714,7 @@
   },
   {
    "id": "plant.level_files",
-   "sees": "what a plant's authored distance levels draw: every level's file bears the full model's material names and no picture of its own, a far card's picture stands beside the full model's on one sheet, and the two sides of a card stand apart (the game draws all levels of a mesh with the full model's materials, NatureMeshes.with_lod_blocks())",
+   "sees": "what a plant's authored distance levels draw: every level's file bears the full model's material names and no picture of its own, a far card's picture stands beside the full model's on one sheet, the two sides of a card stand apart, and the last level shows the whole plant, since the game adds no level behind the authored ones (it draws all levels of a mesh with the full model's materials, NatureMeshes.with_lod_blocks())",
    "stage": "tools",
    "owner": "tools/plant_levels.py:pack",
    "record": "data/props/imported_pieces.json (a piece's `lod`)",
@@ -4727,7 +4727,7 @@
     "tests/test_plant_levels.py",
     "tests/far_levels_smoke.gd"
    ],
-   "drawn_check": "tests/test_plant_levels.py (each level's UVs, read from the full model's sheet, give the picture the level was made with; no installed level holds a picture or a name of its own) and tests/far_levels_smoke.gd (each piece with authored levels as the game builds it)",
+   "drawn_check": "tests/test_plant_levels.py (each level's UVs, read from the full model's sheet, give the picture the level was made with; no installed level holds a picture or a name of its own, and each covers the full model's outline) and tests/far_levels_smoke.gd (each piece with authored levels as the game builds it: its authored levels and no other)",
    "ticket": "FIX.1395",
    "state": "settled"
   },
