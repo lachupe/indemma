@@ -187,6 +187,13 @@ Inn, shop and smithy have a front (`tools/house_lab/trade_front.py`): a gable to
 A way that is `covered` on either face of its way row is no doorway of the design: a player on that side must not see from the wall that a door is there. A secret
 way that is not covered has its door described openly (`door_look.described_openly`, ADR 0504), and the game draws it from the start.
 
+**A hidden way with Discovery on.** While it is not found, the game draws that side as one without a way: the whole wall with the house's own frame,
+no opening, leaf, cover or label, an unbroken pavement, and no rise of the street to the threshold. `DiscoveryPolicy.side_concealed` is the one question; it asks
+both faces of the way. A way hidden on one side only counts as known once the player was in the room that shows it. Then, and once found, the side
+is drawn as with Discovery off. The street before it (pavement, trodden entry) asks that question alone, so it is whole also before a house nobody
+entered, which has no plan yet. The wall asks `HouseDoor.walled_up`, which also wants a planned house that lays a wall there: without a plan, without a course or under
+a made model, or on the far face of a way into another frame, the hole stays and keeps its cover. Props and lamps keep clear of the door in every state, so that nothing shifts when it is found (FIX.1284).
+
 The front faces the first open way that has a doorway. The sign hangs beside its door. None hangs on an abandoned or ruined house, or where the words of the
 street already name a sign, since that one stands in the street, or call the house inconspicuous. A house of stone or brick carries no jetty.
 

@@ -5,6 +5,7 @@ const COVER: String = "cover"
 const LEAF: String = "leaf"
 const NOTHING: String = "none"
 const MARKER: String = "marker"
+const WALLED: String = "walled"
 const MARKER_NODE: String = "WayMarker"
 const COVER_WHOLE: float = 0.75
 const COVER_NODE: String = "WayCover"
@@ -407,7 +408,7 @@ static func thickness_of(row_in: Dictionary, f: String) -> float:
 	return float(size[2]) if size.size() == 3 and float(size[2]) > 0.0 else LEAF_DEPTH
 
 func draw_state(open: bool, found: bool) -> void:
-	var now: String = MARKER if not over_wall.is_empty() else filling(row, face, open, found)
+	var now: String = WALLED if walled_up() else (MARKER if not over_wall.is_empty() else filling(row, face, open, found))
 	if now == shown:
 		if now == LEAF:
 			swing(open, true)
@@ -420,7 +421,10 @@ func draw_state(open: bool, found: bool) -> void:
 		remove_child(child)
 		child.queue_free()
 	if label != null:
-		label.visible = now != COVER
+		label.visible = not now in [COVER, WALLED]
+	var frame: Node3D = get_node_or_null(FRAME_NODE) as Node3D
+	if frame != null:
+		frame.visible = now != WALLED
 	match now:
 		COVER:
 			fade_with_side(cover_node())
@@ -667,7 +671,14 @@ func is_open() -> bool:
 	return false
 
 func is_found() -> bool:
-	return _discovery != null and _discovery.row_known(row)
+	return _discovery != null and (_discovery.row_known(row) \
+			or (_discovery.row_sighted(row) and HouseDoor.in_house_wall(_catalogue, row, own_room())))
+
+func walled_up() -> bool:
+	return HouseDoor.walled_up(_catalogue, row, own_room())
+
+func own_room() -> String:
+	return TypedRead.text(TypedRead.dict(TypedRead.dict(row, "faces"), face), "room")
 
 func direction() -> String:
 	return str((row["faces"][face] as Dictionary).get("dir", ""))

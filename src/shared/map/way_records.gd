@@ -74,6 +74,9 @@ static func side_row(catalogue: Object, id: String, direction: String) -> Dictio
 			return row
 	return {}
 
+static func side_concealed(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return catalogue != null and catalogue.discovering() and catalogue.side_concealed(side_row(catalogue, id, direction))
+
 static func shuts(row: Dictionary) -> bool:
 	return "closed" in TypedRead.arr(row, "states")
 

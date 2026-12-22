@@ -115,10 +115,10 @@ static func front_runs(face: Dictionary, tangent: Vector3, long: float = 1.0) ->
 	return runs
 
 
-static func _runs(catalogue: MapCatalogue, id: String, side: int) -> Array[Vector2]:
+static func _runs(catalogue: MapCatalogue, id: String, side: int, placing := false) -> Array[Vector2]:
 	var direction := Grid.SIDES[side]
 	var face := {}
-	if not ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
+	if (placing or not WayRecords.side_concealed(catalogue, id, direction)) and not ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
 		face = HouseDoor.entry_face(catalogue, id, direction)
 		var far := TypedRead.text(face, "far")
 		if far.is_empty() or BakedRooms.sky(catalogue, far) != BakedRooms.ROOFED:
@@ -219,8 +219,8 @@ static func open_edge(profile: Vector4, side: int, across: float = 1.0) -> float
 		return HALF * across - SIDEWALK_WIDTH - CURB_WIDTH * 0.5
 	return lane_edge(profile, HALF if side >= 2 else -HALF, across)
 
-static func way_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
-	var face := HouseDoor.entry_face(catalogue, id, Grid.SIDES[side])
+static func way_on(catalogue: MapCatalogue, id: String, side: int, placing := false) -> Dictionary:
+	var face := HouseDoor.entry_face(catalogue, id, Grid.SIDES[side]) if placing else HouseDoor.known_face(catalogue, id, Grid.SIDES[side])
 	var far := TypedRead.text(face, "far")
 	if far.is_empty() or catalogue.layout.frame_of(far) != catalogue.layout.frame_of(id) or not is_street(catalogue, far):
 		return face
@@ -233,16 +233,16 @@ static func way_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary
 	whole["window"] = window
 	return whole
 
-static func pavement_runs(id: String, catalogue: MapCatalogue) -> Array[Array]:
+static func pavement_runs(id: String, catalogue: MapCatalogue, placing := false) -> Array[Array]:
 	var runs: Array[Array] = []
 	var lane := HouseKitCrown.street_widths(id)
 	for side: int in range(4):
 		if lane.y > 0.0 and side % 2 == int(lane.w):
-			var face := way_on(catalogue, id, side)
+			var face := way_on(catalogue, id, side, placing)
 			if not face.is_empty() and not TypedRead.flag(face, "secret"):
 				runs.append(front_runs(face, Vector3.RIGHT if side % 2 else Vector3.BACK, breadth(catalogue, id)[1 - side % 2]))
 				continue
-		runs.append(_runs(catalogue, id, side))
+		runs.append(_runs(catalogue, id, side, placing))
 	return runs
 
 # Reserve the post's whole foot on the flat part of the walk. Avoid
@@ -259,7 +259,7 @@ static func lamp_sites(run: Vector2, radius: float, long: float = 1.0) -> Array[
 	return sites
 
 static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, spec: Dictionary, taken: Array[Vector3], preferred: Dictionary) -> Dictionary:
-	var runs := pavement_runs(id, catalogue)
+	var runs := pavement_runs(id, catalogue, true)
 	var lane := HouseKitCrown.street_widths(id)
 	var plot := breadth(catalogue, id)
 	var radius := TypedRead.num(spec, "footprint")

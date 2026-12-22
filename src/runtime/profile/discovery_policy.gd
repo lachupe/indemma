@@ -185,6 +185,30 @@ func secret_known(map: MapCatalogue, id: String, direction: String) -> bool:
 func row_known(row: Dictionary) -> bool:
 	return not enabled or row_found(row)
 
+func discovering() -> bool:
+	return enabled
+
+static func face_conceals(face: Dictionary) -> bool:
+	return TypedRead.flag(face, "secret") and TypedRead.flag(face, "covered")
+
+static func face_shows(face: Dictionary) -> bool:
+	return TypedRead.flag(face, "exit") and not face_conceals(face)
+
+static func row_conceals(row: Dictionary) -> bool:
+	return TypedRead.dict(row, "faces").values().any(func(face: Variant) -> bool: return face_conceals(TypedRead.dict_of(face)))
+
+func side_concealed(row: Dictionary) -> bool:
+	return enabled and row_conceals(row) and not row_found(row) and not row_sighted(row)
+
+func row_sighted(row: Dictionary) -> bool:
+	if not row_conceals(row):
+		return false
+	for side: Variant in TypedRead.dict(row, "faces").values():
+		var face: Dictionary = TypedRead.dict_of(side)
+		if face_shows(face) and visited.has(TypedRead.text(face, "room")):
+			return true
+	return false
+
 func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 	if not enabled or map == null or not map.rooms.has(id):
 		return false

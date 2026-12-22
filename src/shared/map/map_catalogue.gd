@@ -86,6 +86,12 @@ func mapped(id: String) -> bool:
 func drawn(id: String) -> bool:
 	return rooms.has(id) and (discovery == null or discovery.drawn(id)) and not deathtrap(id)
 
+func discovering() -> bool:
+	return discovery != null and discovery.discovering()
+
+func side_concealed(row: Dictionary) -> bool:
+	return discovery != null and discovery.side_concealed(row)
+
 func deathtrap(id: String) -> bool:
 	return "DEATHTRAP" in ((rooms.get(id, {}) as Dictionary).get("fields", {}) as Dictionary).get("loadflag", [])
 

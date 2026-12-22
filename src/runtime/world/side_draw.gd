@@ -285,6 +285,7 @@ func follow_discovery() -> void:
 		return
 	pieces.forget_lit()
 	if whole:
+		renew_walls(built.keys())
 		remask(built.keys())
 		return
 	var affected: Dictionary[Vector4i, bool] = {}
@@ -292,7 +293,15 @@ func follow_discovery() -> void:
 		for tile: Vector4i in pieces.tiles_of_room(room):
 			if built.has(tile):
 				affected[tile] = true
+	renew_walls(affected.keys())
 	remask(affected.keys())
+
+func renew_walls(tiles: Array) -> void:
+	for tile: Vector4i in tiles:
+		var node: Node3D = built.get(tile)
+		if node != null and SideKitDraw.outdated(node, catalogue):
+			release(tile)
+			_ring_dirty = true
 
 func _renew_tile(tile: Vector4i, id: int) -> void:
 	var node: Node3D = built.get(tile)
