@@ -26,7 +26,7 @@ What is done to a set stands in its `make`:
 | Field | Does |
 | --- | --- |
 | `top`, `blend` | leave out this share at the top (a ridge, a strip of moss) and fade the new seam over this share |
-| `even`, `patch` | take out light and dark wider than `patch` of the picture (0.07 where none is given), so that the tile does not show on a long wall |
+| `even`, `patch` | take out light and dark, and rise and fall of the height, wider than `patch` of the picture (0.07 where none is given), so that the tile does not show on a long wall: a hollow in the height map draws as a dark blotch |
 | `hue` | the same for broad differences of colour |
 | `heal` | spots that would show as a pattern, each `[x, y, reach, from x, from y]` in shares of the picture: covered with straw from elsewhere in it |
 | `contrast`, `saturation`, `mean` | grade the colour; `mean` is what the whole layer averages to, so a tint in the table means what it says |
