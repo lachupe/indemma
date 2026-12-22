@@ -135,3 +135,7 @@ The core half is ready: indemma-libs feat/715-command-list-1222 @ 057e8ef9a7, re
 ## Step 2 joined with the review batch 2026-12-22
 
 indemma-libs fix/1332-new-session-1222 @ 8616a94ea431fc6ea462a616a0384b0c87b37935 holds FIX.1406, FIX.1330, the review batch, step 2 and FIX.1332. MMapper.Command.State is unchanged in shape. The protocol text is section 38 on the client branch docs/command-list-protocol-1222 @ d63f5da32b.
+
+## Note 2026-12-22
+
+UI half: build on indemma-libs fix/1332-new-session-1222 @ 8616a94e and the client branch docs/command-list-protocol-1222 @ d63f5da32b (name list, Session.State frames, commandState in the decoder, protocol text section 38; do not make them again).
