@@ -89,6 +89,13 @@ static func model_space(row_in: Dictionary) -> String:
 	return ""
 
 static func draws_face(row_in: Dictionary, f: String) -> bool:
+	return seats_face(row_in, f) or closes_wall(row_in, f)
+
+static func closes_wall(row_in: Dictionary, f: String) -> bool:
+	var side := TypedRead.dict(TypedRead.dict(row_in, "faces"), f)
+	return covered(row_in, f) and not TypedRead.flag(side, "falls") and TypedRead.text(TypedRead.dict(side, "cover"), "of") != LEAF
+
+static func seats_face(row_in: Dictionary, f: String) -> bool:
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
 	if not faces.has(f) or bool((faces[f] as Dictionary).get("falls", false)):
 		return false
@@ -380,7 +387,7 @@ static func seats(row_in: Dictionary) -> Array[String]:
 		var seated: Array[String] = []
 		for f: String in faces:
 			var frame := TypedRead.text(TypedRead.dict(faces, f), "frame")
-			if draws_face(row_in, f) and not leafless(row_in, f) and not frame in seated:
+			if seats_face(row_in, f) and not leafless(row_in, f) and not frame in seated:
 				seated.append(frame)
 				out.append(f)
 		return out
@@ -433,7 +440,7 @@ static func thickness_of(row_in: Dictionary, f: String) -> float:
 	return float(size[2]) if size.size() == 3 and float(size[2]) > 0.0 else LEAF_DEPTH
 
 func draw_state(open: bool, found: bool) -> void:
-	var now: String = WALLED if walled_up() else (MARKER if not over_wall.is_empty() else filling(row, face, open, found))
+	var now: String = WALLED if HouseDoor.walled_up(_catalogue, row, own_room()) else (MARKER if not over_wall.is_empty() else filling(row, face, open, found))
 	if now == shown:
 		if now != LEAF:
 			return
@@ -857,9 +864,6 @@ func is_open() -> bool:
 func is_found() -> bool:
 	return _discovery != null and (_discovery.row_known(row) \
 			or (_discovery.row_sighted(row) and HouseDoor.in_house_wall(_catalogue, row, own_room())))
-
-func walled_up() -> bool:
-	return HouseDoor.walled_up(_catalogue, row, own_room())
 
 func own_room() -> String:
 	return TypedRead.text(TypedRead.dict(TypedRead.dict(row, "faces"), face), "room")

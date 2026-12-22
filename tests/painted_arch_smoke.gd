@@ -109,17 +109,17 @@ func wall_tile(map: MapCatalogue, edge: String) -> Node3D:
 	var pieces := BakedEdges.of(map).bake_pieces as SidePieces
 	var face := edge.get_slice("|", 0).split(":")
 	var normal := RectIndex.side_normal(Grid.SIDES.find(face[1]))
-	var line := SideKitDraw.wall_line(pieces, edge, {face[0]: true}, map.layout, TILE)
-	var laid := side_as_baked(line.w * 2.0, edge == DOOR).filter(func(piece: Array) -> bool: return piece[0] != POST)
+	var line := SideKitDraw.wall_line(pieces, edge, {face[0]: true}, map.layout, HOME_TILE)
+	var laid := side_as_baked(line.w * 2.0, edge == DOOR_EDGE).filter(func(piece: Array) -> bool: return piece[0] != POST)
 	var tile := Node3D.new()
-	SideKitDraw.new().build(pieces, tile, {"groups": {edge: two_faced(laid, Vector3(line.x, line.y, line.z), normal)}, "lines": {}, "locals": {}, "tile": TILE}, map)
+	SideKitDraw.new().build(pieces, tile, {"groups": {edge: two_faced(laid, Vector3(line.x, line.y, line.z), normal)}, "lines": {}, "locals": {}, "tile": HOME_TILE}, map)
 	return tile
 
 func names_on(map: MapCatalogue, edge: String) -> Array:
 	var tile := wall_tile(map, edge)
 	var names: Array = tile.get_child(0).get_children().map(func(piece: Node) -> String: return str(piece.name))
 	for piece: Node in tile.find_children("*", "", true, false):
-		check(piece.get_groups().is_empty() and not piece is CollisionObject3D, "%s: no piece of the wall is a door to open or stops anybody: %s" % [edge, piece.name])
+		check(opens_nor_stops(piece), "%s: no piece of the wall is a door to open or stops anybody: %s" % [edge, piece.name])
 	for piece: Node in tile.get_child(0).get_children():
 		check(Chamber.opaque_of(piece as GeometryInstance3D) != null, "%s: every piece fades with the wall: %s" % [edge, piece.name])
 	tile.free()
@@ -132,7 +132,7 @@ func painted_while_shut() -> void:
 	for side: String in ["south", "north"]:
 		var map := painted_town(side, way_row("covered", "covered"))
 		var policy := DiscoveryPolicy.of(map)
-		var edge := PLAIN if side == "south" else DOOR
+		var edge := PLAIN_EDGE if side == "south" else DOOR_EDGE
 		var said := "painted on the %s, hidden in the north" % side
 		policy.configure(map, {}, false)
 		var off := names_on(map, edge)
@@ -141,7 +141,7 @@ func painted_while_shut() -> void:
 		check(PaintedArch.shown_on(map, edge) and cut_outside(map, edge), said + ", not found: it stands there")
 		var names := names_on(map, edge)
 		check(not names.has("Side_kit_look_earth_gate") and not names.has("Side_kit_look_earth_wall_half"), said + ": the way itself is not drawn, and inside the wall is whole")
-		check(not PaintedArch.shown_on(map, DOOR if side == "south" else PLAIN), said + ": on no other wall")
+		check(not PaintedArch.shown_on(map, DOOR_EDGE if side == "south" else PLAIN_EDGE), said + ": on no other wall")
 		var tile := wall_tile(map, edge)
 		policy.visit("yard")
 		check(not SideKitDraw.outdated(tile, map), said + ": a visit that finds nothing builds nothing again")
@@ -158,9 +158,9 @@ func gone_once_seen() -> void:
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
 	policy.visit("home")
-	check(PaintedArch.shown_on(map, PLAIN), "a door the street alone names: the house does not show it")
+	check(PaintedArch.shown_on(map, PLAIN_EDGE), "a door the street alone names: the house does not show it")
 	policy.visit("lane")
-	check(not PaintedArch.shown_on(map, PLAIN), "whoever stood in that street knows it")
+	check(not PaintedArch.shown_on(map, PLAIN_EDGE), "whoever stood in that street knows it")
 	forget_roofs()
 
 func found_from_another_room() -> void:
@@ -171,21 +171,21 @@ func found_from_another_room() -> void:
 	var map := painted_town("south", row, ["home", "annex"])
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
-	check(cut_outside(map, PLAIN), "its one way hidden behind the other room, the house has its painted door")
+	check(cut_outside(map, PLAIN_EDGE), "its one way hidden behind the other room, the house has its painted door")
 	var draw := SideDraw.new()
 	draw.catalogue = map
 	draw.pieces = BakedEdges.of(map).bake_pieces as SidePieces
-	var tile := wall_tile(map, PLAIN)
+	var tile := wall_tile(map, PLAIN_EDGE)
 	tile.set_meta(&"side_posed", {"edges": PackedInt32Array()})
 	draw.add_child(tile)
-	draw.built[TILE] = tile
-	draw.masks[TILE] = PackedByteArray()
+	draw.built[HOME_TILE] = tile
+	draw.masks[HOME_TILE] = PackedByteArray()
 	draw.follow_discovery()
-	check(draw.built.has(TILE), "nothing found, its wall stands")
+	check(draw.built.has(HOME_TILE), "nothing found, its wall stands")
 	policy.learn("alley", "south")
 	draw.follow_discovery()
-	check(not draw.built.has(TILE), "found from the other room's side, the painted wall is built again")
-	check(not PaintedArch.shown_on(map, PLAIN), "and has no painted door")
+	check(not draw.built.has(HOME_TILE), "found from the other room's side, the painted wall is built again")
+	check(not PaintedArch.shown_on(map, PLAIN_EDGE), "and has no painted door")
 	draw.free()
 	forget_roofs()
 
@@ -206,17 +206,17 @@ func half_known_house_stands_by_itself() -> void:
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
 	policy.visit("home")
-	check(PaintedArch.shown_on(map, PLAIN), "one room of a joined house known, its own ways hidden: its painted door stands")
+	check(PaintedArch.shown_on(map, PLAIN_EDGE), "one room of a joined house known, its own ways hidden: its painted door stands")
 	policy.learn("alley", "south")
-	check(PaintedArch.shown_on(map, PLAIN), "a door found at the other room, still unknown, does not move it")
+	check(PaintedArch.shown_on(map, PLAIN_EDGE), "a door found at the other room, still unknown, does not move it")
 	policy.visit("annex")
-	check(not PaintedArch.shown_on(map, PLAIN), "known as one house, whose door is found, it has none")
+	check(not PaintedArch.shown_on(map, PLAIN_EDGE), "known as one house, whose door is found, it has none")
 	policy.configure(map, {}, true)
 	policy.visit("home")
 	policy.visit("annex")
-	check(PaintedArch.shown_on(map, PLAIN), "known as one house with every way hidden, it has one")
+	check(PaintedArch.shown_on(map, PLAIN_EDGE), "known as one house with every way hidden, it has one")
 	policy.learn("home", "north")
-	check(not PaintedArch.shown_on(map, PLAIN), "and none once one is found")
+	check(not PaintedArch.shown_on(map, PLAIN_EDGE), "and none once one is found")
 	forget_roofs()
 
 func only_the_wall_has_a_footing() -> void:

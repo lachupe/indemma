@@ -1,22 +1,22 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-const DOOR: String = "home:north|lane:south"
-const PLAIN: String = "home:south|yard:north"
-const TILE := Vector4i(0, 0, 0, 0)
+const DOOR_EDGE: String = "home:north|lane:south"
+const PLAIN_EDGE: String = "home:south|yard:north"
+const HOME_TILE := Vector4i(0, 0, 0, 0)
 
 class PlotSides extends SidePieces:
 	func _init() -> void:
 		loaded = true
-		edges = [DOOR, PLAIN]
-		edge_index = {DOOR: 0, PLAIN: 1}
+		edges = [DOOR_EDGE, PLAIN_EDGE]
+		edge_index = {DOOR_EDGE: 0, PLAIN_EDGE: 1}
 		closed = PackedByteArray([1, 1])
 		_walls = PackedInt32Array([-1, -1])
 		room_a = PackedStringArray(["home", "home"])
 		room_b = PackedStringArray(["lane", "yard"])
 		_lit.resize(2)
 		for room: String in ["home", "lane", "yard"]:
-			add_room_tile(room, TILE)
+			add_room_tile(room, HOME_TILE)
 
 	func key_of(_ways: BakedEdges, id: String, side: int) -> String:
 		for key: String in edges:
@@ -35,7 +35,7 @@ func face(room: String, far: String, north: float, dir: String, hidden: String) 
 		"window": {"at": [0.0, north], "width": 1.4, "height": 2.4, "depth": 0.6}}
 
 func way_row(inside: String, street: String) -> Dictionary:
-	return {"key": DOOR, "kind": "door", "states": ["open", "closed"], "drawer": WayObject.DRAWER, "frame": {"kind": WayObject.FREE_FRAME, "size": [1.4, 2.4]},
+	return {"key": DOOR_EDGE, "kind": "door", "states": ["open", "closed"], "drawer": WayObject.DRAWER, "frame": {"kind": WayObject.FREE_FRAME, "size": [1.4, 2.4]},
 		"leaf": {"kind": "plank", "material": "timber", "file": "", "hinge": "a", "pivot": "left", "size": [1.4, 2.4]},
 		"faces": {"a": face("home", "lane", 8.0, "north", inside), "b": face("lane", "home", -8.0, "south", street)}}
 
@@ -67,7 +67,7 @@ func town(row: Dictionary) -> MapCatalogue:
 	map.set_meta(BakedEdges.HELD, edges)
 	var file := WayRecords.new()
 	file.found = true
-	file.side_rows = {} if row.is_empty() else {DOOR: row}
+	file.side_rows = {} if row.is_empty() else {DOOR_EDGE: row}
 	map.set_meta(&"way_records", file)
 	var sockets: Dictionary = {"home": Vector2(0.0, 4.6)}
 	map.layout.ground.building_sockets = sockets
@@ -80,12 +80,12 @@ func town(row: Dictionary) -> MapCatalogue:
 	var cut := whole if row.is_empty() else {"spans": spans({-2.0: "wall", 2.0: "gate", 8.0: "wall"}), "way": row}
 	map.derived_set(BuildingIndex.PLANS, &"current", {"owners": {"home": "home"}, "sockets": sockets,
 		"finishes": {"home": {"material": "plank", "lining": "plaster", "colour": "4e8a4e", "offset": [0.0, 0.0], "plan": plan}},
-		"courses": {DOOR: cut, PLAIN: whole}})
+		"courses": {DOOR_EDGE: cut, PLAIN_EDGE: whole}})
 	return map
 
 func built(map: MapCatalogue) -> Node3D:
 	var tile := Node3D.new()
-	SideKitDraw.new().build(PlotSides.new(), tile, {"groups": {DOOR: {}, PLAIN: {}}, "lines": {}, "locals": {}}, map)
+	SideKitDraw.new().build(PlotSides.new(), tile, {"groups": {DOOR_EDGE: {}, PLAIN_EDGE: {}}, "lines": {}, "locals": {}}, map)
 	return tile
 
 func drawn(tile: Node3D, at: int) -> Array:
@@ -96,6 +96,11 @@ func drawn(tile: Node3D, at: int) -> Array:
 		var named := piece.get_class() if str(piece.name).begins_with("@") else str(piece.name)
 		out.append([named, BatchPoses.of(layer), layer.multimesh.mesh.get_aabb()] if layer != null else [named, mesh.get_aabb() if mesh != null else AABB()])
 	return out
+
+func opens_nor_stops(piece: Node) -> bool:
+	var of_door := [WayObject.GROUP, WayObject.DOORS_GROUP, InsideOnly.LEAVES, RoomBorders.BARRIER].any(func(group: StringName) -> bool: return piece.is_in_group(group))
+	var hung := [Door.META, HouseDoor.WAY, HouseDoor.LEAF].any(func(meta: StringName) -> bool: return piece.has_meta(meta))
+	return not of_door and not hung and not (piece is WayObject or piece is CollisionObject3D or piece is CollisionShape3D)
 
 func side_of(map: MapCatalogue) -> Array:
 	var tile := built(map)
@@ -115,7 +120,7 @@ func ground_raised(map: MapCatalogue) -> bool:
 func hung(map: MapCatalogue, f: String) -> WayObject:
 	var holder := Node3D.new()
 	root.add_child(holder)
-	var way := WayObject.make(WayRecords.sides(map)[DOOR], f)
+	var way := WayObject.make(WayRecords.sides(map)[DOOR_EDGE], f)
 	holder.add_child(way)
 	way.frame_node(Callable())
 	way.follow(map, null, DiscoveryPolicy.of(map))
@@ -182,18 +187,18 @@ func found_while_there() -> void:
 	var tile := built(map)
 	tile.set_meta(&"side_posed", {"edges": PackedInt32Array()})
 	draw.add_child(tile)
-	draw.built[TILE] = tile
-	draw.masks[TILE] = PackedByteArray()
+	draw.built[HOME_TILE] = tile
+	draw.masks[HOME_TILE] = PackedByteArray()
 	draw.follow_discovery()
 	policy.visit("yard")
 	draw.follow_discovery()
-	check(draw.built.has(TILE), "a visit that tells nothing of the door leaves the wall standing")
+	check(draw.built.has(HOME_TILE), "a visit that tells nothing of the door leaves the wall standing")
 	var way := hung(map, "b")
 	check_eq(way.shown, WayObject.WALLED, "the door is not found yet")
 	policy.learn("home", "north")
 	check(way.shown not in [WayObject.WALLED, WayObject.COVER], "found while standing there, the way shows at once: %s" % way.shown)
 	draw.follow_discovery()
-	check(not draw.built.has(TILE), "and the wall is built again with its door")
+	check(not draw.built.has(HOME_TILE), "and the wall is built again with its door")
 	way.get_parent().free()
 	draw.free()
 
@@ -201,7 +206,7 @@ func other_frame() -> void:
 	var map := town(way_row("covered", "covered"))
 	map.layout.frames.frame_of["lane"] = &"valley"
 	DiscoveryPolicy.of(map).configure(map, {}, true)
-	var row: Dictionary = WayRecords.sides(map)[DOOR]
+	var row: Dictionary = WayRecords.sides(map)[DOOR_EDGE]
 	check(HouseDoor.walled_up(map, row, "home"), "the house's own wall closes")
 	check(not HouseDoor.walled_up(map, row, "lane"), "the wall of a room in another frame is not the house's: its cover stays")
 
@@ -237,18 +242,18 @@ func take_wall(map: MapCatalogue, kind: String) -> void:
 	var courses := BuildingIndex.resolved(map, "courses")
 	match kind:
 		"no course":
-			courses.erase(DOOR)
+			courses.erase(DOOR_EDGE)
 		"no wall in its course":
-			courses[DOOR] = {"spans": spans({8.0: "gap"}), "way": {}}
+			courses[DOOR_EDGE] = {"spans": spans({8.0: "gap"}), "way": {}}
 		_:
-			(BakedEdges.of(map).bake_pieces as SidePieces).inside_only[DOOR] = ["home"]
+			(BakedEdges.of(map).bake_pieces as SidePieces).inside_only[DOOR_EDGE] = ["home"]
 
 func no_wall_laid() -> void:
 	for kind: String in ["no course", "no wall in its course", "a model's wall seen from inside only"]:
 		var map := town(way_row("covered", "covered"))
 		var policy := DiscoveryPolicy.of(map)
 		policy.configure(map, {}, true)
-		check(HouseDoor.walled_up(map, WayRecords.sides(map)[DOOR], "home"), "with its wall laid the side closes")
+		check(HouseDoor.walled_up(map, WayRecords.sides(map)[DOOR_EDGE], "home"), "with its wall laid the side closes")
 		take_wall(map, kind)
 		var way := hung(map, "b")
 		check_eq(way.shown, WayObject.COVER, "%s: the hole keeps its cover" % kind)

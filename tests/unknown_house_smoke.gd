@@ -268,18 +268,18 @@ func told_from_afar() -> void:
 		var tile := built(town_map)
 		tile.set_meta(&"side_posed", {"edges": PackedInt32Array()})
 		draw.add_child(tile)
-		draw.built[TILE] = tile
-		draw.masks[TILE] = PackedByteArray()
+		draw.built[HOME_TILE] = tile
+		draw.masks[HOME_TILE] = PackedByteArray()
 		draw.follow_discovery()
-		var before := SideKitDraw.side_state(town_map, DOOR)
+		var before := SideKitDraw.side_state(town_map, DOOR_EDGE)
 		policy.visit("mill")
-		var changed := SideKitDraw.side_state(town_map, DOOR) != before
+		var changed := SideKitDraw.side_state(town_map, DOOR_EDGE) != before
 		draw.follow_discovery()
 		check_eq(changed, kind == "two faces", "%s: the far end shows the door only where it has a face of the way" % kind)
-		check_eq(draw.built.has(TILE), not changed, "%s: the wall is built again exactly when that visit changes it" % kind)
+		check_eq(draw.built.has(HOME_TILE), not changed, "%s: the wall is built again exactly when that visit changes it" % kind)
 		policy.learn("home", "north")
 		draw.follow_discovery()
-		check(not draw.built.has(TILE), "%s: found, the wall is built again" % kind)
+		check(not draw.built.has(HOME_TILE), "%s: found, the wall is built again" % kind)
 		draw.free()
 
 func ground_under_a_nested_house() -> void:

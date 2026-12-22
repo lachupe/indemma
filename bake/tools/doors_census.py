@@ -187,7 +187,7 @@ def shown_leaf(door: dict) -> str:
     return FOUND_AS.get(str(door.get("found_leaf") or ""), "") or str(door.get("leaf") or "")
 
 
-HAND_OR_TOWN = ("states", "city draws", "town or village", "carries its own doors", "look inlay")
+HAND_OR_TOWN = ("states", "town or village", "carries its own doors", "look inlay")
 
 
 def across(edge: dict | None, targets: list) -> bool:

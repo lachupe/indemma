@@ -15,7 +15,7 @@ class RoofedSides extends PlotSides:
 		_layouts = [[0, [[0, 0, 415]]]]
 		_shapes = [[{"kind": "wall", "from": -8.0, "to": -2.0, "face": 7.5, "top": 4.15}, {"kind": "gate", "from": -2.0, "to": 2.0, "face": 7.5, "top": 4.15},
 			{"kind": "wall", "from": 2.0, "to": 8.0, "face": 7.5, "top": 4.15}]]
-		entrances = {DOOR: [0.0, 4.0, "doorway", GATE, {}]}
+		entrances = {DOOR_EDGE: [0.0, 4.0, "doorway", GATE, {}]}
 
 static func facts() -> Dictionary:
 	var rows: Dictionary = {}
@@ -181,7 +181,7 @@ func short_side_by_the_sky_beyond() -> void:
 			for mesh_name: String in [plain, shown, half_panel]:
 				for finish: String in ["", ":lining"]:
 					pieces.kit_meshes[mesh_name + finish] = {"width": 2.0 if mesh_name == half_panel else 4.0}
-			var bays := ClosedBays.of_side(pieces, map, DOOR, TILE)
+			var bays := ClosedBays.of_side(pieces, map, DOOR_EDGE, HOME_TILE)
 			bays.half = 4.0
 			bays.kits = [kit]
 			var closed := bays.over(half_panels(bays, half_panel, RectIndex.side_normal(Grid.SIDES.find("north"))))
@@ -199,11 +199,11 @@ func names_drawn(map: MapCatalogue) -> Array:
 func tile_of(map: MapCatalogue) -> Node3D:
 	var pieces := BakedEdges.of(map).bake_pieces as SidePieces
 	var north := Grid.SIDES.find("north")
-	var line := SideKitDraw.wall_line(pieces, DOOR, {"home": true}, map.layout, TILE)
+	var line := SideKitDraw.wall_line(pieces, DOOR_EDGE, {"home": true}, map.layout, HOME_TILE)
 	var groups := groups_of(side_as_baked(line.w * 2.0, true).filter(func(piece: Array) -> bool: return piece[0] != POST), Vector3(line.x, line.y, line.z),
 		Vector3.UP.cross(RectIndex.side_normal(north)))
 	var tile := Node3D.new()
-	SideKitDraw.new().build(pieces, tile, {"groups": {DOOR: groups}, "lines": {}, "locals": {}, "tile": TILE}, map)
+	SideKitDraw.new().build(pieces, tile, {"groups": {DOOR_EDGE: groups}, "lines": {}, "locals": {}, "tile": HOME_TILE}, map)
 	return tile
 
 func halved(map: MapCatalogue) -> bool:
@@ -296,13 +296,13 @@ func told_from_another_tile() -> void:
 	var tile := tile_of(map)
 	tile.set_meta(&"side_posed", {"edges": PackedInt32Array()})
 	draw.add_child(tile)
-	draw.built[TILE] = tile
-	draw.masks[TILE] = PackedByteArray()
+	draw.built[HOME_TILE] = tile
+	draw.masks[HOME_TILE] = PackedByteArray()
 	draw.follow_discovery()
-	check(draw.built.has(TILE), "nothing learnt, the wall stands")
+	check(draw.built.has(HOME_TILE), "nothing learnt, the wall stands")
 	policy.visit("lane")
 	draw.follow_discovery()
-	check(not draw.built.has(TILE), "a visit to the room beyond, whose own walls lie in another tile, builds the wall again")
+	check(not draw.built.has(HOME_TILE), "a visit to the room beyond, whose own walls lie in another tile, builds the wall again")
 	draw.free()
 	roofs().erase("home")
 
