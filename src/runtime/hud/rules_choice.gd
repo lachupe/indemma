@@ -109,7 +109,7 @@ func fill(standing: Dictionary) -> void:
 		add_choice("%s starter" % id.capitalize(), id, "")
 	for id: String in standing["characters"]:
 		if id != InputProfile.slug(character):
-			var named: String = str(others.get(id, "")).strip_edges()
+			var named: String = str(_others.get(id, "")).strip_edges()
 			add_choice("Copy of %s" % (named if not named.is_empty() else id.capitalize()), "", id)
 	if state == "bare":
 		_current = _choices.size()

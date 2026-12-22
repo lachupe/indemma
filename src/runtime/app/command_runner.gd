@@ -600,7 +600,7 @@ func wire_alias_row(row: AliasButtons) -> void:
 	row.engine = engine
 	row.run = func(command: String) -> void: run(command)
 	row.ask = ask_button
-	row.moved = save
+	row.moved = func(layer: InputProfile) -> void: engine.tree.save(layer)
 
 ## A button's, a cell's or a prompt's Command (they guard themselves, or are the player's typing).
 func run(command: String, context: Dictionary = {}) -> void:

@@ -360,8 +360,8 @@ func place_rows() -> Dictionary[String, Array]:
 		"gd": [{"line": "#gd 2 + 2", "holds": func() -> bool: return said == ["4"]},
 			{"line": "#gd send(\"look\")", "before": func() -> void: commands.scripts.allowed = false, "bad": true}],
 		"in": [{"line": "#in soon (1000) say hi", "holds": func() -> bool: return after_a_while(2.0) == ["say hi"]}],
-		"at": [{"line": "#at boat (08:00:10) say boat", "before": func() -> void: commands.timers.day_second = func() -> int: return 8 * 3600,
-			"holds": func() -> bool: return after_a_while(11.0) == ["say boat"]}],
+		"at": [{"line": "#at boat (08:00:10) say boat", "before": clock_shows.bind(8 * 3600),
+			"holds": func() -> bool: return at_the_hour(8 * 3600 + 11) == ["say boat"]}],
 		"event": [{"line": "#event >hurt Char.Vitals={say hp $event.hp}", "holds": func() -> bool: return hurt(70) == ["say hp 70"]}],
 		"unevent": [{"line": "#unevent hurt", "holds": func() -> bool: return hurt(60).is_empty() and not engine.wants_event("Char.Vitals")}],
 		"goto": [{"line": "#goto 2", "holds": func() -> bool: return app.body_view.current == "2"},
@@ -415,8 +415,16 @@ func write_a_script() -> void:
 func after_a_while(more: float) -> Array[String]:
 	seconds += more
 	commands.timers.tick()
-	commands.timers.day_second = RuleTimers.second_now
 	return link.sent.duplicate()
+
+func clock_shows(second: int) -> void:
+	commands.timers.local_clock = func() -> int: return second
+
+func at_the_hour(second: int) -> Array[String]:
+	clock_shows(second)
+	var out: Array[String] = after_a_while(0.0)
+	commands.timers.local_clock = RuleTimers.local_now
+	return out
 
 func hurt(hp: int) -> Array[String]:
 	link.sent.clear()
