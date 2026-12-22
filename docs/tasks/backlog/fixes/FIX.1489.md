@@ -12,36 +12,28 @@ verification: {}
 # FIX.1489 — Trunks, walls and props open in front of the figure as a grid of dots
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the review of [FIX.1346, dots in tree crowns](FIX.1346.md), 2026-12-22 (`<storage>/topics/bree-finish/crown-review.md`, section 3). Not asked for by the user.
+Outcome: what stands between a low camera and the figure opens without a grid of dots, as crowns do since FIX.1346.
+Constraints: The share left out and the figure's visibility stay as they are. No new shader compile in play. The change reaches every palette shader, so its GPU time is measured.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At a low camera in Mirkwood (8778) no dot grid shows on trunks, walls or props in front of the figure, at 100 and 75 percent.
+- The figure, routes and occupants stay as visible as now.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+shader_compile_smoke, foliage_clear_rules_smoke, closer_sight_smoke. Pictures of 8778 at a low tilt before and after, once pictures are wanted again.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause, read in code: `sight_cleared()` in `palette.gdshaderinc` still uses the 4x4 screen pattern. Users: `palette_opaque.gdshaderinc`, `palette_both.gdshader`, `palette_cutout.gdshader`. The same pattern stands in `cave_shell_top.gdshader`. Starting point: `leaves_out()` of FIX.1346.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22, Europe/Berlin
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: build it when the Bree plan allows
+Blockers / unverified: none

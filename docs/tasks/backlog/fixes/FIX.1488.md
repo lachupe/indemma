@@ -12,36 +12,27 @@ verification: {}
 # FIX.1488 — Walking between two rooms of one house keeps the first room's sky, haze and fog
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the review of [FEAT.712, daylight](../features/FEAT.712.md), 2026-12-22 (`<storage>/topics/light712/review-half.md`, finding 5). Not asked for by the user.
+Outcome: walking from a roofed room with a door to the open into a roofed room of the same house without one, and back, each room gets its own background, horizon, exposure and fog. Today the first room's stay while the hour and weather hold still.
+Constraints: The cached skies stay: the light is not worked out again every frame.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Both rooms show their own values after the walk, in both directions, at a settled hour.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+lighting_smoke walks between two such rooms and compares with entering each directly.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause, read in code: `target()` in `src/runtime/render/map_lighting.gd` reads `outside_seen` for a roofed room in an instance, and the key of `_skies()` does not hold it. Not seen in the game yet.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22, Europe/Berlin
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: build it when the Bree plan allows
+Blockers / unverified: none

@@ -12,36 +12,28 @@ verification: {}
 # FIX.1485 — From inside a house the world outside is drawn half as bright as standing in it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the review of [FEAT.712, daylight](../features/FEAT.712.md), 2026-12-22 (`<storage>/topics/light712/review-half.md`, finding 4). Not asked for by the user.
+Outcome: seen from a room of a house with an open door, the land outside has the sun it has when you stand in it. Today at a clear noon it gets about half: 1.42 of 2.72, before FEAT.712 0.97 of 1.70.
+Constraints: The change alters a settled view, so the user looks at it before it lands. The view from a cave's mouth is right and stays. No light may jump in one frame on the way in or out.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At a clear noon, the outside seen through a house's open door is as bright as in the open, within 5 percent.
+- Night, dusk and rain keep their relation to the open air. The house's own room does not change.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+lighting_smoke gets a check for a house instance beside the one for a cave's mouth (`day_strength_checks`). One picture through an open door before and after.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause, read in code: `open_sun_light` in `src/runtime/render/map_lighting.gd`, `apply_outside()`, lacks `RenderPath.sun_gain()` (2.3 on Forward+ and Mobile), which the main sun has.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22, Europe/Berlin
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: build it when the Bree plan allows
+Blockers / unverified: none
