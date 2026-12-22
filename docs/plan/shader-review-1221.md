@@ -55,6 +55,18 @@ that read only position and normal. Fix idea: one overlay format. (Warming them 
 data/render/adapter_rules.json: GTX 9xx/10xx and RX 4xx/5xx fall to "otherwise": Forward+ balanced. A 2 GB GTX 960 or 1050
 gets the same as an 8 GB card.
 
+### W7 · Faded pieces draw with pipelines nobody compiled · bug · high · CONFIRMED (read in the engine), size PLAUSIBLE
+
+Found 2026-12-21 by the track's lead, checked by the step 1 adviser. A surface's pipelines are generated once, when its
+cache is made, and hold the alpha-pass colour variants only if the instance fades at that moment: `uses_transparent =
+uses_alpha_pass || uses_fade` (render_forward_clustered.cpp:4818-4831, threshold 0.999 at :49). `set_transparency()` and
+`set_fade_range()` mark nothing dirty (renderer_geometry_instance.cpp:96-111). A piece faded after it stands
+(body_fade.gd:58, rig_pool.gd:216, container_view.gd:66, combat_tethers.gd:106) is drawn in the alpha list with a key never
+queued: its ubershader compiles at the draw, with a wait. A piece given a fade range before its first draw
+(`DrawReach.small`, draw_reach.gd:117-119) queues those variants in play, in the background. The warm-up's stage pieces
+never fade, so no alpha-pass variant is held. Mobile has no fade pass (render_forward_mobile.cpp:2312-2319, 3444).
+Fix: step 1 (PERF.126), the warm-up's stage pieces drawn faded on Forward+, kept if the cold pass costs under a tenth more.
+
 ### Known, not refiled
 PERF.159 125k engine errors in the warm-up (mip 5); FIX.1183 flake; FEAT.422 progress; PERF.143 fresh materials.
 

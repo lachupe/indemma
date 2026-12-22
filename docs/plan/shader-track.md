@@ -29,7 +29,8 @@ One step at a time. Sizes are worker sessions, guesses. No ticket is filed yet f
 
 | # | Step | What the player gets | Findings | Proof | Size | Bake, look | Ticket |
 |---|---|---|---|---|---|---|---|
-| 1 | Hold every drawn shader; each renderer warms only what it can draw | no freeze on first sight of Bree's houses; OpenGL starts without compiling the land bake | W1, W4 | census: 0 unheld files over all of src/; a Bree walk logs 0 "drawn but not held"; the OpenGL start log names no bake, lit land or SSR shader | 1-2 | none | PERF.126, PERF.18, FIX.996 |
+| 1 | Hold every drawn shader; each renderer warms only what it can draw | no freeze on first sight of Bree's houses; OpenGL starts without compiling the land bake | W1, W4, W7 | census: 0 unheld files over all of src/; a Bree walk logs 0 "drawn but not held"; the OpenGL start log names no bake, lit land or SSR shader | 3 | none | PERF.126, PERF.18, PERF.176, FIX.996 |
+| 1+ | Land detail when the view opens | the land shows its ground texture at once, not a flat blur for minutes | FIX.1415 | the land bake's log times before and after; one laptop batch | 1-2 | look | FIX.1415 |
 | 2 | Smooth edges: anti-aliasing row and debanding | calmer roofs, fences, leaves; no bands in the night sky | V1, V2 | pictures and GPU time per choice, on the desktop and the laptop | 1 | look | FEAT.706, under FEAT.624 |
 | 3 | One quiet wait in a pass, not one a batch | first start shorter by most of a minute or more | W2, PERF.159 | cold and unstamped-warm logs: quiet under 5 s in all, 0 pipelines at a draw in the Bree tour, 0 engine errors; five clean cold starts on the integrated laptop | 2-3 | none | new, beside FEAT.422 |
 | 4 | Measure the long frame of a warm start | tells whether 3.4-6.3 s are rooms or shaders | W3 | one warm start with the room timers and the pipeline counters for that frame; hand rooms to the loading track | 1 | none | PERF.18 |
@@ -40,6 +41,14 @@ One step at a time. Sizes are worker sessions, guesses. No ticket is filed yet f
 | 9 | Old cards by name, fewer pipelines | 2 GB cards start on settings that fit | W6, W5; F23, F19 only if step 6 misses its target | adapter table test; pipelines a start before and after | 2 | none | FEAT.573, FIX.575 |
 
 First step: **1**. It is a bug players meet now, small, and it puts later variants under the same check.
+
+Step 1 in three hand-overs (plan: `<storage>/topics/shaders-1221/step1-plan.md`, after a Fable adviser's attack):
+PERF.126, the held set from the tree, a gate that fails, the house owners declared, faded stage pieces (W7), OpenGL warms
+only what it draws; PERF.18, a counter of pipelines asked in play and a guard that keeps an unforeseen piece off the screen
+while it compiles; PERF.176, contracts that go red on a new base material outside MaterialLibrary and on a global pipeline
+feature switched outside its owner. Limit stated plainly: a new shader's own compile waits on the render thread in Godot
+4.7.2 whatever the game does (material_storage.cpp:2423-2440), so only the static rules stop it. FIX.1415 (2026-12-22,
+from the Shader session) follows step 1: it touches the same land bake kinds and shares step 3's quiet rule.
 
 After these, if wanted: F3 (streets of unlike stone meet on a ruled line; count the rooms first), F7 and F25 (the land
 bake's mixed ground and border; both need a bake), F20 (ground round houses uses the water shader), L1 (cave roof).
@@ -68,6 +77,8 @@ is no proof that compiling has ended, only a wait of up to 5 s; an exact proof (
 1. The anti-aliasing default per renderer, by pictures in step 2. Proposal: SMAA on Forward+, FXAA on Mobile, none on
    Minimum and OpenGL.
 2. Whether a cut-away wall or crown should also lose its shadow (P6), by a picture in step 7.
+3. FIX.1415: whether the land's own compile joins the start before the view opens (it reverses ADR 0478 item 6 and
+   lengthens a cold first start), asked with the numbers of the reading.
 
 ## Numbers on 2026-12-20 and 21
 
