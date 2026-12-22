@@ -12,36 +12,39 @@ verification: {}
 # PERF.180 — The bake's shortcut for one moved portal goes: about 900 lines that no release bake used
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21, on the study of every bake step: "Code spaghetti and rewrites, bugs - what do we have to fix?" and "May it be simplified, trimmed down?"
+On 2026-12-22 the user gave the bake to the Bake session: "Take over, decide what you do."
+Outcome: the shortcut that handles one moved portal outside the normal way of a step is gone, and with it `from_run` (the folder layout before 12 December).
+It was built on 2026-12-15 to move one portal room fast. No release bake used it (0 of 49 in the week to 2026-12-21). It is 7 modules with 720 lines, about 200 lines in
+`bake/step_folders.py` and special cases in six more files. Steps 7 and 8 declare piece kinds only for it, which wakes them for nothing.
+Depends on: FIX.1402 (unwatched layers), which changes the same file; this branch stands on it. Before: PERF.177 (second land pass), which would have to carry the shortcut along.
+Constraints: the release's results stay the same, byte for byte. ADR 0019 (one way, the old path deleted).
+Not in scope: a fast look at one edit. That is a preview's job, and lower floors of the normal steps serve it better.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes; the shortcut was a second path to facts the steps own.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No module, record field, case by tag or test of the shortcut is left, and no `from_run`.
+- What a normal bake used of those modules stands with its owner, not in a file of its own for one function.
+- Steps 7 and 8 declare only piece kinds that a normal run reads.
+- No file of the world changes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `tests.test_step_folders`, the tests of the steps whose modules change. Deeper: the next normal bake, whose outputs other branches do not explain must be equal; the runner stops a step
+that reads a kind it does not declare.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Decided by the Bake session on 2026-12-22 under the user's order above.
+- `<storage>/bake-review-1221/steps/X2-orchestration.md`: size, use and the false inputs.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (Europe/Berlin)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: a worker of the Bake session, after FIX.1402's last commit
+Blockers / unverified: none
