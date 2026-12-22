@@ -718,3 +718,7 @@ The user, 2026-12-22, on the Pony's colour: "I mean, wasnt PPI white too?" Outsi
 ## Note 2026-12-22
 
 22 Dec late, the user on Rivendell's court green: 'i prefer mid green' (storage rivendell-pics/court-green/B-medium.png).
+
+## Note 2026-12-23
+
+Broken roofs, decided by the user. 22 December, on the sketch of holed and torn roofs: "YES, looked great". 23 December, asked whether broken roofs should also leave fallen timber on the floor inside, told that it is an exception to placing objects from the room readings only: "Yes, add timber". The exception holds for the timber heap under a broken roof (`roof_timbers`) alone. Branch `feat/broken-roofs-1222`, in review; not baked.
