@@ -1,7 +1,7 @@
 ---
 id: "FIX.1332"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "indemma-libs TestMumeCore"
 deep_check: "indemma-libs ctest, all suites"
-implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
 landed: "indemma-libs:8616a94ea431 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 TestMumeCore: a drop at the password prompt and a reconnect, a rent and another character, and the Log's rules after a change of character, as the acceptance says"
+implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
+review: {"reviewer": "indemma-reviewer, fresh subagent of 2026-12-22", "day": "2026-12-22", "sha": "indemma-libs:8616a94ea431", "verdict": "land", "check": ["indemma-libs:TestMumeCore"], "source": "<storage>/topics/feat-715/review-join.md", "landed": "indemma-libs:8616a94ea431 2026-12-22", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
+closed: "2026-12-22"
 ---
 
 # FIX.1332 — State of the last connection or character carries over: echo stays off, the position sync and the Log keep the old one's room and hit points
@@ -60,3 +60,13 @@ Blockers / unverified: none
 ## Fixed and read in full 2026-12-22
 
 indemma-libs fix/1332-new-session-1222 @ 8616a94ea431fc6ea462a616a0384b0c87b37935: one place forgets a session's end, a new connection gets a fresh line filter, and leaving the game resets the readers. 37 of 37 suites; Address, leak and undefined-behaviour sanitizers report nothing in our code. The topic session read the whole change and found no fault; the independent review (ADR 0521) is still to come.
+
+## Independent review 2026-12-22 · indemma-libs:8616a94ea431 · indemma-reviewer, fresh subagent of 2026-12-22
+
+- reviewer: indemma-reviewer, fresh subagent of 2026-12-22
+- day: 2026-12-22
+- sha: indemma-libs:8616a94ea431
+- verdict: land
+- check: indemma-libs:TestMumeCore
+- source: <storage>/topics/feat-715/review-join.md
+- recorded_by: 930ca363-2328-486c-9f19-35345df82498
