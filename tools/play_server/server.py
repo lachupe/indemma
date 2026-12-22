@@ -47,7 +47,7 @@ class PlayServer:
         self.reactions = Reactions(live=world == "mume")
         self.heard, self.last_heard = {}, 0
         self.record.listener = self.hear
-        self.mark, self.touched = 0, time.monotonic()
+        self.mark, self.touched, self.asked_to_end = 0, time.monotonic(), False
         self.turn = asyncio.Lock()
         self.tasks = set()
 
@@ -134,8 +134,7 @@ class PlayServer:
     async def watch_idle(self):
         while not self.stopped.is_set():
             await asyncio.sleep(5)
-            held = isinstance(self.upstream, Relay) and self.upstream.guard.phase == "playing"
-            if not held and not self.waiting_for_a_slot() and time.monotonic() - self.touched > IDLE_S:
+            if not self.in_the_game() and not self.waiting_for_a_slot() and time.monotonic() - self.touched > IDLE_S:
                 self.record.add("server", {"stopped": "no command for %d minutes" % (IDLE_S // 60)})
                 await self.stop()
 
@@ -192,11 +191,14 @@ class PlayServer:
     async def answer(self, request, by_reaction=False):
         command = str(request.get("command", "")).strip()
         if command.partition(" ")[0] in ("watch", "status"):
-            return {"ok": True, "command": command, **await self.do(command)}
+            try:
+                return {"ok": True, "command": command, **await self.do(command)}
+            except ValueError as error:
+                return {"ok": False, "command": command, "error": str(error)}
         self.touched = time.monotonic()
         try:
             return {"ok": True, "command": command, **await self.do(command, by_reaction)}
-        except PlayError as error:
+        except (PlayError, ValueError) as error:
             return {"ok": False, "command": command, "error": str(error)}
         finally:
             self.touched = time.monotonic()
@@ -234,6 +236,11 @@ class PlayServer:
             action, _, value = rest.partition(" ")
             self.mark = start
             self.complain(self.upstream.play(action, value))
+            return {}
+        if word == "refused":
+            if not isinstance(self.upstream, Relay):
+                raise PlayError("only the way to mume.org refuses lines")
+            self.complain(self.upstream.passes(rest))
             return {}
         if word == "line":
             self.mark = start
@@ -286,8 +293,18 @@ class PlayServer:
         if why:
             raise PlayError(why)
 
+    def in_the_game(self):
+        return isinstance(self.upstream, Relay) and self.upstream.guard.phase == "playing"
+
+    def told_to_end(self):
+        if self.in_the_game() and not self.asked_to_end:
+            self.asked_to_end = True
+            self.record.add("server", {"kept": "asked to end while the character is in the game: rent first; asked again it ends and leaves it there"})
+            return
+        self.spawn(self.stop())
+
     def refuse_leaving_the_character(self, rest):
-        if isinstance(self.upstream, Relay) and self.upstream.guard.phase == "playing" and rest != "linkless":
+        if self.in_the_game() and rest != "linkless":
             raise PlayError("the character is still in the game: rent first (or `stop linkless`, which leaves it there)")
 
     async def drive_client(self, word, rest):
@@ -381,6 +398,8 @@ class PlayServer:
     async def stop(self):
         if self.stopped.is_set():
             return
+        if self.in_the_game():
+            self.record.add("server", {"left": "the character stays in the game without a link"})
         if self.driver is not None:
             self.driver.write(b'{"id":0,"word":"stop","rest":""}\n')
         if self.process is not None and self.process.returncode is None:
@@ -405,6 +424,6 @@ class PlayServer:
 async def serve(server):
     loop = asyncio.get_running_loop()
     for number in (signal.SIGTERM, signal.SIGINT):
-        loop.add_signal_handler(number, lambda: server.spawn(server.stop()))
+        loop.add_signal_handler(number, server.told_to_end)
     await server.open()
     await server.stopped.wait()
