@@ -800,3 +800,5 @@ frame_shore_smoke fast
 house_furniture_smoke fast
 house_roof_detail_smoke fast
 client_scripts_smoke fast
+room_table_parts_smoke fast
+room_table_smoke map
