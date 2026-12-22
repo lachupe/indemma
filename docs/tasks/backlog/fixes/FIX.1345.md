@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Big Stabilization"
 verification: {"scenario": "A package whose gate got no slot says so, keeps its branches and holds the queue"}
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms in play or a real package"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+stage: "in-progress"
+branch: "fix/1345-no-slot-package-1222"
+worktree: "mume3d-f1131"
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1131", "branch": "fix/1345-no-slot-package-1222", "started": "2026-12-22T01:33:46Z"}
 ---
 
 # FIX.1345 — land.sh reports a gate that found no slot (exit 75) as failed tests, so a package can drop good branches for lack of memory
