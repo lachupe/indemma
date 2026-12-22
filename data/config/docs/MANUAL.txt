@@ -286,7 +286,8 @@ the account menu fires one.
 
 - the client's own: `connected`, `disconnected`, `playing` (your character is in the game), `left` (it left the game),
   `room` (`$event.id`, `$event.name`) and `target` (`$event.word`, what `$target` holds at that moment, and `$event.name`):
-  both are empty when the target you chose died or left; with none chosen, the one fighting you is the target;
+  both are empty when the target you chose died or left; with none chosen, the one fighting you is the target.
+  It comes too when only the word changes, as when `2.orc` becomes `orc` or your target gets a label;
 - the packages of MUME and MMapper, written as in `$gmcp` (`Char.Vitals`, `Group.Update`). Their fields are named as in
   `$gmcp` too: `$event.hp`, `$event.0.name`, `${event.next-level-xp}`. Many packages carry only what changed: a field
   that is not in this one reads empty, and `$gmcp.Char.Vitals.hp` always holds the last value;

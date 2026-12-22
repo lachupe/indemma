@@ -1679,6 +1679,9 @@ func wants_event(event: String) -> bool:
 	_actions_built()
 	return _events.has(event)
 
+func in_event() -> bool:
+	return _in_event
+
 func hear_event(event: String, payload: Variant) -> int:
 	if not wants_event(event) or _in_event or not _hears_event(event):
 		return 0

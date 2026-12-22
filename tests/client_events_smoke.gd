@@ -317,6 +317,91 @@ func from_the_link() -> void:
 	vitals.free()
 	link.free()
 
+func target_words() -> void:
+	var made: CommandEngine = engine()
+	var link: OfflineLink = detached_link()
+	var lifecycle := SessionLifecycle.new()
+	lifecycle.link = link
+	var lines := ImportantLog.new()
+	var chars := RoomChars.new()
+	chars.listen(link)
+	var vitals := CharVitals.new()
+	vitals.listen(link)
+	var targets := TargetState.new()
+	targets.chars = chars
+	targets.vitals = vitals
+	chars.occupant_removed.connect(func(id: int, _mob: Dictionary) -> void:
+		if id == targets.selected:
+			targets.drop_pick())
+	vitals.vitals_changed.connect(func() -> void:
+		if targets.selected < 0 and not targets.lost and targets.opponent_id() >= 0:
+			targets.select(targets.opponent_id(), false))
+	var events := ClientEvents.new()
+	events.engine = made
+	events.playing = func() -> bool: return in_play
+	events.targets = targets
+	var heard: Array[String] = []
+	events.raised.connect(func(name: String, payload: Variant) -> void:
+		if name == "target":
+			heard.append(str((payload as Dictionary)["word"]))
+		made.hear_event(name, payload))
+	events.listen(PackageRouter.of(link), lifecycle, lines)
+	var warg: Dictionary = {"id": 16, "name": "a warg", "type": "npc"}
+	link.feed([["Room.Chars.Set", [{"id": 3, "name": "an orc", "type": "npc"}, {"id": 4, "name": "an orc", "type": "npc"}, warg]]])
+	targets.select(4)
+	check(heard.is_empty(), "with no rule for it nothing is raised: %s" % [heard])
+	typed(made, "#event target={#print now $event.word}")
+	link.feed([["Char.Vitals", {"hp": 5}]])
+	check(heard.is_empty(), "a new rule does not hear the target already there: %s" % [heard])
+
+	var before: String = targets.target_word()
+	link.feed([["Room.Chars.Remove", 3]])
+	check(targets.selected == 4 and targets.target_word() != before, "the orc picked is counted anew: %s, was %s" % [targets.target_word(), before])
+	check_eq(heard, [targets.target_word()], "another number is one event")
+	heard.clear()
+	link.feed([["Room.Chars.Update", {"id": 4, "labels": "b"}], ["Char.Vitals", {"hp": 6}]])
+	check_eq(heard, ["b"], "a label is one event")
+	heard.clear()
+	link.feed([["Room.Chars.Update", {"id": 4, "labels": "c"}], ["Room.Chars.Update", {"id": 16, "fighting": "Kili"}]])
+	check_eq(heard, ["c"], "and so is another label")
+
+	heard.clear()
+	targets.select(16)
+	link.feed([["Char.Vitals", {"hp": 7}]])
+	check_eq(heard, [chars.exact_for(16)], "one pick is one event")
+	heard.clear()
+	targets.select(-1)
+	check_eq(heard, [""], "and so is clearing it")
+	heard.clear()
+	link.feed([["Char.Vitals", {"opponent": "a warg"}]])
+	check(heard.is_empty() and targets.selected == -1, "an opponent not yet seen fighting is no target: %s" % [heard])
+	link.feed([["Room.Chars.Update", {"id": 16, "fighting": "you"}]])
+	check(targets.selected == -1 and heard == [chars.exact_for(16)], "a new opponent with nothing picked is one event: %s" % [heard])
+	link.feed([["Char.Vitals", {"hp": 8}]])
+	check(targets.selected == 16 and heard.size() == 1, "taking it as the pick is no second one: %s" % [heard])
+
+	link.feed([["Room.Chars.Update", {"id": 4, "fighting": "you"}]])
+	heard.clear()
+	link.feed([["Room.Chars.Remove", 16], ["Char.Vitals", {"opponent": "an orc"}]])
+	check(targets.selected == 4 and heard == ["", "c"], "it dies, the next one fights: one event each: %s" % [heard])
+
+	made.handlers["target"] = func(args: String, _context: Dictionary) -> void:
+		targeted.append(args)
+		targets.select(args.to_int())
+	link.feed([["Room.Chars.Add", warg]])
+	typed(made, "#event target=#target 4")
+	clear()
+	targets.select(16)
+	for hp: int in range(9, 12):
+		link.feed([["Char.Vitals", {"hp": hp}]])
+	check(targets.selected == 4 and targeted == ["4"], "a rule that targets is not raised by its own pick, nor by the packages after it: %s" % [targeted])
+	made.handlers.clear()
+	events = null
+	lines.free()
+	chars.free()
+	vitals.free()
+	link.free()
+
 func the_session() -> void:
 	var app_root: String = ROOT.path_join("app")
 	var folder: String = ConfigTree.folder(app_root).path_join(ClientScripts.FOLDER)
@@ -386,8 +471,16 @@ func lost_in_a_fight(app: Node3D, link: OfflineLink) -> void:
 	made.run_typed("#event target=kill $target")
 	link.sent.clear()
 	link.feed([["Room.Chars.Remove", 2]])
+	link.feed([["Char.Vitals", {"opponent": "a warg"}]])
 	check_eq(kills(link), ["kill " + targets.target_word()], "a pick that was not the player's own gives way to the opponent")
 	check(not targets.target_word().is_empty(), "who has a word")
+	link.feed([["Room.Chars.Update", {"id": 16, "fighting": "Kili"}]])
+	targets.select(-1)
+	made.run_typed("#print x")
+	link.sent.clear()
+	link.feed([["Room.Chars.Update", {"id": 16, "fighting": "you"}]])
+	check(targets.selected == -1, "nothing is picked: %d" % targets.selected)
+	check_eq(kills(link), ["kill " + targets.target_word()], "a new opponent raises the event, and $target names it")
 	made.run_typed("#unevent target")
 
 func run() -> void:
@@ -405,6 +498,7 @@ func run() -> void:
 	written_and_read()
 	nothing_shipped()
 	from_the_link()
+	target_words()
 	await the_session()
 	if not failed:
 		print("PASS: event rules")
