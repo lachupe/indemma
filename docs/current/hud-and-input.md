@@ -251,6 +251,16 @@ a shipped one would only show. Lines are heard from `MMapper.Terminal.Output` of
 runs (what that command produced: the loop bound), nor anything while no character is in the game (`CommandEngine.listening`); each run is bounded as an alias's; one firing more than
 `FIRE_LIMIT` times in `FIRE_WINDOW_S` is switched off for the session and says so.
 
+**Event rules** (FEAT.541): `#event [-char] [>label] NAME={COMMANDS}` stands in the same rule store as `#action` (layers, labels,
+includes, export). `EventNames` (`src/runtime/hud/event_names.gd`) owns the names and the `#help events` page: the client's own, the
+packages the decoder knows, and any text in the form of a kind id (the client holds no list of the kinds). `ClientEvents`
+(`src/runtime/app/client_events.gd`) hears the owners' signals (`SessionLifecycle.transitioned`, `TargetState.picked`,
+`ImportantLog.incoming`, the router's positions and `on_every`, registered after the readers, so `$gmcp` is current) and raises them
+to `CommandEngine.hear_event()`, which looks the name up in a dictionary built with the effective rules. The payload is flattened to
+`event.FIELD` by `GmcpValues.flat()`. An event heard while a command runs waits for the end of the outermost run; one heard while an
+event rule runs is dropped (the loop bound). `connected`, `disconnected` and `left` run outside play, with everything for MUME refused
+(`CommandEngine.withheld`, read by `CommandSink.refusal()`).
+
 **Gags, levels and marks** (FEAT.456; `docs/current/session-and-protocol.md`, "Gags and Highlights"): `#gag [-char] [>label] PATTERN` is
 Log level 0, `#level PATTERN=N` any level, `#mark PATTERN=COLOUR [bold] [pulse|notice] [{$n}]` a colour; the Transcript keeps every
 line and the player's own echoed commands are never gagged. The Log's menu ("Edit Line Fate…") opens the Edit Line Fate dialog
@@ -285,7 +295,7 @@ has no place yet. A zone only shows.
 | Windows | `#mode world\|log`, `#peek NAME`, `#window map\|inventory\|sheet\|skills\|keys\|settings\|grid\|line`, `#comms [CHANNEL\|all\|only CHANNEL]`, `#dismiss`, `#leave`, `#back`, `#menu` |
 | Text | `#print`, `#show ZONE [TEXT]`, `#prompt`, `#send`, `#socials` |
 | Scripts | `#script [NAME [ARGS]\|stop [NAME]\|on\|off]`, `#gd EXPRESSION` |
-| Rules | `#alias`, `#action`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
+| Rules | `#alias`, `#action`, `#event`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
 | Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N`, `#quick N` (press button N), `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, `#unquick LABEL` |
 | Project | `#createticket TEXT` |
 | Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FILE]`, `#savemobs` |

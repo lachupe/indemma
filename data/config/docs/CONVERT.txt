@@ -74,13 +74,14 @@ Every wildcard of an original pattern becomes `$1`..`$9` (one word) or `&1`..`&9
 | Mudlet alias (regex or plain) | `#alias`; regex with captures only if reducible to fixed words + `$1`/`&1`, else list it |
 | Mudlet trigger | `#action` for plain/wildcard text; colour or complex regex/Lua triggers: list them |
 | Mudlet key | `#bind` |
+| Mudlet event handler (`gmcp.Char.Vitals`, `sysConnectionEvent`) | `#event Char.Vitals=cmd`, `#event connected=cmd` (manual, section 8, Events) where the body is plain commands, else list it |
 | Mudlet script, timer, Lua | cannot be expressed yet: list them |
 | JMC `#alias`, `#action`, `#hotkey`, `#var` | `#alias`, `#action`, `#bind`, `#var`; `%0`..`%9` become `$0`..`$9` |
 | JMC `#highlight`, `#substitute`, `#gag` | `#mark pattern=colour`, `#gag`; substitutions listed |
 | zMUD `#ALIAS`, `#TRIGGER`, `#KEY`, `#VAR` | `#alias`, `#action`, `#bind`, `#var`; `%1`..`%9` become `$1`..`$9` |
 | zMUD `#IF`, `#WHILE`, `#TIMER`, classes, folders | cannot be expressed yet (put class-specific rules into sections or `characters/NAME.txt`) |
 
-Conditions (`#if`, `#else`), arithmetic, timers, loops, event handlers and substitutions are not built in the rule language (manual, section 13). Do not write them. If a condition only chooses between two text outcomes, you may split it into two separate `#action` rules with distinct patterns and note that in your report.
+Conditions (`#if`, `#else`), arithmetic, timers, loops and substitutions are not built in the rule language (manual, section 13). Do not write them. If a condition only chooses between two text outcomes, you may split it into two separate `#action` rules with distinct patterns and note that in your report.
 
 ## Do not convert (the client does this itself)
 
@@ -88,7 +89,7 @@ Skip these and list them under "Left out — Indemma handles this natively": the
 
 ## Check before you answer
 
-1. Every rule line starts with `#alias`, `#bind`, `#var`, `#action`, `#gag`, `#level`, `#mark`, `#reaction`, `#button`, `#list` or `#include`, or is inside a balanced `{ ... }` block that began on such a line.
+1. Every rule line starts with `#alias`, `#bind`, `#var`, `#action`, `#gag`, `#level`, `#mark`, `#reaction`, `#event`, `#button`, `#list` or `#include`, or is inside a balanced `{ ... }` block that began on such a line.
 2. Braces balance in every rule. Names are valid. No `$n` or `&n` appears twice in one pattern.
 3. Each `characters/NAME.txt` starts with `#include core`. No file includes itself.
 4. Nothing from sections 12 and 13 of the manual (`#script`, `#gd`, `#if`, timers) is written inside output files.

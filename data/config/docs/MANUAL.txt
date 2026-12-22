@@ -181,7 +181,8 @@ look in backpack
 file; a plain `#var` is for this session. `$target` is the word your fight commands use: the game sets it from Tab,
 a click on a figure and `#target`. The game's own values are read-only names read as `$gmcp.<Package>.<field>` and
 `$map.*`; a read-only value never takes a name of your own. `$tell` is who told you something last and `$tellers`
-all of them, newest first (`Ellara, Kili`): `#alias te=tell $tell $0`.
+all of them, newest first (`Ellara, Kili`): `#alias te=tell $tell $0`. `$event.FIELD` holds the fields of the event
+a rule runs for (section 8, Events).
 
 An unknown variable in a command you run stops that command with a notice (`$name is not set.`); in a file it stays
 as written until it is run.
@@ -252,6 +253,36 @@ to a command; the shipped ones are in `config/system/keys.txt` and yours win ove
 An action never hears a line your own command produced, and one that fires more than ten times in two seconds is
 switched off for the session (a loop through MUME's reply). Actions run only while you play: nothing at the login or
 the account menu fires one.
+
+### Events
+
+`#event [>label] NAME={COMMANDS}` runs COMMANDS when something happens that is no line of text. Its fields are read as
+`$event.FIELD`, only inside that rule. `#help events` lists every name:
+
+- the client's own: `connected`, `disconnected`, `playing` (your character is in the game), `left` (it left the game),
+  `room` (`$event.id`, `$event.name`) and `target` (`$event.word`, empty when the target is cleared, and `$event.name`);
+- the packages of MUME and MMapper, written as in `$gmcp` (`Char.Vitals`, `Group.Update`). Their fields are named as in
+  `$gmcp` too: `$event.hp`, `$event.0.name`, `${event.next-level-xp}`. Many packages carry only what changed: a field
+  that is not in this one reads empty, and `$gmcp.Char.Vitals.hp` always holds the last value;
+- the kinds of line, by the id `#level` and `#reaction` take (`comm.tell`): `$event.line`, `$event.kind`, `$event.level`,
+  and `$event.who` and `$event.said` where someone speaks.
+
+```client
+#event >enter room=#show status $event.name
+#event >aimed target={#show notice now: $event.word}
+#event >-tells comm.tell=#show banner $event.who: $event.said
+#event >gone disconnected=#show log the link is down
+#event >moon Event.Moon=#print $event.what
+```
+
+A name the client does not know is refused; of a kind of line only the form is checked (`word.word`), so a mistyped
+kind never runs. Labels, `#event +label`, `#event -label`, `#event` alone and `#unevent LABEL|NAME` work as for actions.
+A rule with no label replaces the one before it for the same event: give two rules two labels.
+
+Event rules run only while you play. `connected`, `disconnected` and `left` run then too, but client commands only: a
+line for MUME is refused in them. What an event rule's own commands cause raises no event, so a `target` rule may use
+`#target`. An event that comes while a typed line or a key runs waits until that line is done. A rule that fires more
+than ten times in two seconds is switched off for the session, as an action is: some packages come that fast in a fight.
 
 ## 9. Buttons, lists and slots
 
@@ -378,7 +409,6 @@ These are designed and not part of the client yet; do not rely on them, and do n
 ```text
 #if (EXPR) COMMAND / #else COMMAND     conditions, and (EXPR) as a value: #var n=($n + 1)
 #in LABEL (MS) COMMAND, #at LABEL (HH:MM:SS) COMMAND     timers
-#event >label NAME=COMMANDS            rules for typed events and GMCP packages, fields as $event.FIELD
 ```
 
 When they land, a block (section 4) will hold them; the multi-line reader already takes the braces of any such rule.
@@ -389,8 +419,8 @@ Until then the way to say "only when" is a separate action or alias per case, or
 `#help COMMAND` says how each is written (`#help #rules` where a page has the same name).
 
 - **Rules:** `#alias` `#unalias` `#var` `#unvar` `#bind` `#unbind` `#list` `#button` `#unbutton` `#action` `#unaction`
-  `#gag` `#ungag` `#level` `#unlevel` `#mark` `#unmark` `#reaction` `#unreaction` `#include` `#uninclude` `#import`
-  `#export` `#reload` `#rules` `#help`
+  `#gag` `#ungag` `#level` `#unlevel` `#mark` `#unmark` `#reaction` `#unreaction` `#event` `#unevent` `#include`
+  `#uninclude` `#import` `#export` `#reload` `#rules` `#help`
 - **Text:** `#print` `#show` `#prompt` `#send` `#edit` `#complete` `#socials`
 - **Things:** `#select` `#target` `#card` `#examine` `#take` `#way` `#assist` `#rescue` `#change` `#cycle` `#stat`
 - **Moving:** `#walk` `#ghost` `#aim` `#goto` `#travel`

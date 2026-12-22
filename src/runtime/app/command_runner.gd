@@ -597,10 +597,18 @@ func _begin() -> void:
 		engine.vars["target"] = word
 		_target_synced = true
 
+func hear_event(event: String, payload: Variant) -> void:
+	if engine.wants_event(event):
+		_begin()
+		engine.hear_event(event, payload)
+
+func withheld() -> String:
+	return engine.withheld
+
 ## One line of a Command on its way: run as a typed line is. From a Binding, a bare direction is a step (free travel,
 ## a ghost, offline: Navigator.move_key(), as the keypad always was) and a guarded verb asks the action model.
 func send_line(text: String) -> void:
-	if _bound_run:
+	if _bound_run and engine.rule.is_empty():
 		var word: String = text.strip_edges().to_lower()
 		if word in STEPS:
 			session_controller.navigator.move_key(word, false)
@@ -645,7 +653,8 @@ func read_only_value(name: String) -> Variant:
 	if GmcpValues.is_ours(name):
 		return session_controller.readers.gmcp.value(name) if session_controller.readers != null else null
 	var parts: PackedStringArray = name.split(".")
-	# `${map.door.$1}` with no $1 (`oe` alone) reads as the bare word too.
+	if parts[0] != "map":
+		return null
 	if parts.size() >= 2 and parts[1] == "door" and (parts.size() == 2 or (parts.size() == 3 and parts[2].is_empty())):
 		return session_controller.secret_door_word()
 	if parts.size() == 3 and parts[1] == "door":
