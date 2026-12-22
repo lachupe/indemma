@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "108901 north: closed a mossy, vine-covered boulder fills the gap; opened the gap is free from both rooms"}
+topic_plan: "self"
+fast_check: "rule test: no opened boulder overlaps its gap"
+deep_check: "landing gate and pictures"
 ---
 
 # FIX.1351 — A round-boulder door rolls only a little, stays in its gap, and is a pale plain stone
