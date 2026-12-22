@@ -17,36 +17,38 @@ requests: ["FEAT.692"]
 # FIX.1525 — A known elven house shows by its missing eave that an unknown room stands beside it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: House kit, 2026-12-22, from the proposal in the notes of FEAT.692: "'A known elven house shows by its missing eave that an unknown room stands beside it' and do it (eave and front windows as on an open side until the neighbour is known; same answer for roof and wall, one owner; test red without it)".
+Outcome: With Discovery on, a known elven room is drawn on a side where only unknown rooms stand as if nothing stood there: an eave (or a gable with its boards where the ridge ran on) and the kit's front bays outside. When a neighbour becomes known, that side is as before, in the same refresh. First case: 1762 with 1777 behind a hidden door.
+Not in it: Discovery off, sides whose neighbour is known, sides with a way the player can see, the other kits, the inside of the wall, the walls of a ground room under an upper room's roof.
+Depends on: FEAT.692 (its branch), an export of data/house_kit/elven_roofs.json (House kit runs it).
+Constraints: ADR 0011 (an unknown room leaves no trace; the outside of an unknown house on its own plot may show), ADR 0504, ADR 0530.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: house.untold_side, src/runtime/houses/house_kit_roofs.gd:untold_sides; the plans: house.roof_plan's tool, tools/house_lab/elven_roofs.py.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 1762 known, 1777 not: 1762 has an eave to the south and front bays in the wall below; from outside it looks as a house with an open side.
+- 1777 known, or the hidden door between them found: that side is as it was before this ticket.
+- The same beside every unknown roofed neighbour under an elven roof plan, also where the ridge or a gutter ran on to it.
+- With Discovery off nothing changes. With a file without the new fields nothing changes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/untold_sides_smoke.gd, tests/test_family_parts.py (UntoldSides), tests/joined_walls_smoke.gd, tests/closed_bays_smoke.gd, tests/elven_lids_map_smoke.gd; after the export tests/test_house_drawers_ratchet.py.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Known is: drawn, or the outside stands. Unknown elven houses show nothing outside today.
+- A way the player can see keeps the side as it is: the door already tells of the room. A hidden way counts only once found.
+- The game cannot add an eave to a plan (hips, slopes and ends change with it), so the tool writes a plan for each set of such sides.
+- 42 of 70 planned rooms have such a side (28 Grey Havens, 14 Rivendell), counted on the local map of 2026-12-21.
+- Notes: <storage>/house-kit-1222/missing-eave/notes.md
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: see the stage line
+Implemented: branch fix/elven-eave-tell-1222
+Validation: nothing run, written on the edit machine
+Next action: independent review, then the export and the tests on the test machine
+Blockers / unverified: the look in the game
