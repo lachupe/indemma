@@ -12,36 +12,42 @@ verification: {}
 # FIX.1511 — Shop, Yours tab: one selection for Offer and Sell, and Sell names the item
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the review of the older dialogs, 2026-12-22. The user asked what is wrong in the shop's Yours tab; it was explained, and
+to "Shall I have it built?" the answer was: "i guess so" (2026-12-22, relayed by the session "Wrapping up"). A yes to this small fix, not
+to a redesign.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The fault: Offer asks about the highlighted row, Sell sells the ticked rows and the highlighted one only when none is ticked. With a sword
+still ticked, asking the price of a ring and pressing Sell sells the sword, without a question and without its name on the button.
+
+Outcome, as told to the user: one selection for Offer and Sell; Sell names the item and, once offered, the price ("Sell silver ring · 3s");
+several can still be selected, and Sell asks before it sells more than one; layout, Stock tab, buying and mending stay.
+How a click and a tick work together (decided by the building session): a click on a row makes it the only selection, a click on its box adds
+or removes it, and ticked and highlighted are the same thing. Offer is off while several are selected, as MMapper asks about one item: the
+one visible change beyond what the user was told.
+
+Fact and owner: the ticks of ShopWindow's rows are the selection (ShopWindow.selected()); no second variable. Local to the window, no row.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With one item ticked and another clicked, Offer and Sell both act on the clicked one.
+- The Sell button names a single selected item, and its price once the keeper offered one.
+- More than one piece still asks first; another selection puts that question away.
+- The answer of the keeper leaves the selection. A new listing, another tab or another visit starts with nothing selected.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/shop_window_smoke.gd` one_selection() (red on the old code), `tests/trade_windows_smoke.gd`, `tests/inventory_actions_smoke.gd`,
+`tests/item_artwork_smoke.gd`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- `<storage>/topics/ux-review-1221/dialogs-review.md`, Shop. The redesign of the older dialogs (question 3 of morning-questions.md) is NOT
+  decided and not started.
+- Seen, not changed: the Mend tab's pick also survives a new listing by its word ("helm"), so it can mean another item; its question names it.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (CET)
+Commit: fix/shop-one-selection-1222, on merge/client-1222 (which edits the next line), lands with or after it
+Validation: none yet; review, then tests on arch after the bake has landed
+Next action: independent review
