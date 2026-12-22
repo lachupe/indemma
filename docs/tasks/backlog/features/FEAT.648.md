@@ -1,15 +1,15 @@
 ---
 id: "FEAT.648"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "2c9f1501d66b 2026-12-18"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FEAT.648 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+implementers: ["bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485"]
+review: {"reviewer": "Claude (indemma-reviewer)", "day": "2026-12-18", "sha": "ae157e0a31", "verdict": "land", "check": ["test_records.py", "test_task_index.py"], "source": "<storage>/reviews/claude/feat-648-ledger-r2.md, Re-check @ ae157e0a31: LAND", "landed": "2c9f1501d66b 2026-12-18", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FEAT.648 — Tickets on their own branch: ticket records leave main; commits still name the ticket they close
@@ -159,3 +159,13 @@ shared checkout after cutover, Codex's .agents skill links (they point at the sa
 ## Independent review
 
 Reviewer: Claude (indemma-reviewer), 2026-12-18. Judged SHA: ae157e0a31. It contains the landed commit 2c9f1501d6. Verdict: LAND, the last of several rounds with a HOLD between. Original: <storage>/reviews/claude/feat-648-ledger-r2.md.
+
+## Independent review 2026-12-18 · ae157e0a31 · Claude (indemma-reviewer)
+
+- reviewer: Claude (indemma-reviewer)
+- day: 2026-12-18
+- sha: ae157e0a31
+- verdict: land
+- check: test_records.py, test_task_index.py
+- source: <storage>/reviews/claude/feat-648-ledger-r2.md, Re-check @ ae157e0a31: LAND
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
