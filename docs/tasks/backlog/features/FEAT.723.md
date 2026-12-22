@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "see the ticket's acceptance"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "see the ticket"
+deep_check: "the Shaders track's laptop batch"
 ---
 
 # FEAT.723 — Retire volumetric clouds: the flat sky stays, a stored volumetric choice reads as flat
