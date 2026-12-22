@@ -85,3 +85,7 @@ The UX session checks from code and that evening's recording whether main fixes 
 ## Checked 2026-12-22
 
 Fixed on main by 4ffa659708 (MUME does not echo the own group tell). Gap closed on fix/log-group-1222, f17d8f3e44: a short or repeated group tell was dropped as a copy.
+
+## Left 2026-12-22
+
+The own group tell is shown even when MUME refuses it (no group): no recording holds the refusal line. Needs one recorded 'tell group x' sent without a group; the user's own character only, so not at night.
