@@ -13,36 +13,39 @@ topic_plan: "docs/plan/shader-track.md"
 # FIX.1439 — The CPU copy of ring 0's snapping is not the shader's: the walker's feet and the ground field can miss the drawn ground near cut lines
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-22 by PERF.179's cut 4 worker and confirmed, with one more gap, by its fresh review r3
+(<storage>/topics/shaders-1221/179-cut4-notes.md, 179-review-r3.md finding 8). The user's words for the walker: the figure
+stands on what is drawn.
+Outcome: the CPU's drawn height of ring 0 (GroundHeight.ring0_vertex and its helpers, read through LandHeight.drawn_at) is the
+shader's (land_vertex.gdshaderinc ring0_snap) for every point, cut and land mesh setting.
+Evidence: src/shared/map/height/ground_height.gd: (a) quads visited cell, -y, -x, -xy (:365-379), the shader's order is cell,
+-x, -y, -xy; the order alone changes the result at 42 of 2.9 M synthetic points with random cuts and tied heights; (b) the
+rectangle slack is 1e-6 (:405-410), the shader's 1e-4; (c) doubles in GDScript; (d) a fixed 0.5 step (:308-309): on land_mesh
+"1" and "2" (ring0_step 2.0 and 1.0) `drawn_ring0` triangulates a lattice the mesh does not have. It feeds the walker's feet
+(walker.gd:991) and the ground field (ground_field.gd:116, 165); not the bake. Near cut lines it can miss the drawn ground by
+up to a bank's or cliff's step. float_smoke part B compares the two with a tolerance, so it cannot see this.
+Depends on: PERF.179 (lands the loop form of ring0_snap in the 13:00 bake of 2026-12-22; follow that text).
+Constraints: one rule, two languages: the GDScript copy is a registered mirror of the shader's snapping (facts.json) held to it
+by a parity test at zero tolerance over tied and near-tied cases, at every live ring0_step.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: find the drawn ground height's row with `tools/facts.py who ground_height.gd`; the shader is the drawn truth.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The CPU copy follows the shader's order, slack and the live ring0_step; a parity test with no tolerance passes over random
+  cuts with tied heights at ring0_step 0.5, 1.0 and 2.0.
+- The walker stands on the drawn ground at a cut line in ring 0 (one view at 5939 on land_mesh "1").
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: float_smoke part B at zero tolerance (or a new parity test), land_codecs_smoke. Deep: one walk across a cut line.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead from PERF.179's review r3 (not on PERF.179's branch: one ticket, one problem).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Next action: after PERF.179 lands, align ground_height.gd:308-445 with ring0_snap and make float_smoke part B exact.
+Blockers / unverified: the 42-point count is from synthetic cuts; real maps' rate is not measured.
