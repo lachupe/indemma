@@ -4,7 +4,6 @@ extends "res://tests/test_support.gd"
 const SHIPPED: Array[String] = ["res://data/config/system/keys.txt", "res://data/config/docs/CONVERT.txt", "res://data/config/docs/MANUAL.txt"]
 const TEMPLATES: String = "res://data/config/templates"
 const EARLIER: Array[String] = ["map", "inventory", "sheet", "skills", "news", "reader", "comms", "intel", "keys", "keymap", "settings", "group", "grid", "line"]
-const NEEDS_SESSION: Array[String] = ["logoff", "characters", "profile"]
 
 var failed: bool = false
 var app: MapExplorer = null
@@ -28,7 +27,14 @@ func run() -> void:
 	windows = app.hud.menu.windows
 	app.commands.engine.said.connect(take)
 	lazy_checks()
+	log_off_refused()
+	link.attached = true
+	link.set_state("connected")
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}]])
+	app.profiles = ProfileStore.new("user://window_registry_smoke_nowhere", false)
+	await settle(2)
 	await walk()
+	await key_checks()
 	await switch_checks()
 	word_checks()
 	refusal_checks()
@@ -105,8 +111,7 @@ func walk() -> void:
 		typed("#window %s on" % name)
 		await settle(1)
 		var opened: bool = windows.is_open(name)
-		check(opened == refusals.is_empty(), "%s opens or says why not: %s" % [name, refusals])
-		check(opened or name in NEEDS_SESSION, "%s opens by its name" % name)
+		check(opened and refusals.is_empty(), "%s opens by its name: %s" % [name, refusals])
 		if not opened:
 			continue
 		typed("#window")
@@ -156,9 +161,82 @@ func word_checks() -> void:
 	check(refusals.is_empty() and app.console.input.has_focus(), "line takes the caret to the command line")
 	app.console.input.release_focus()
 
-func refusal_checks() -> void:
+func log_off_refused() -> void:
 	typed("#window logoff")
-	check(refusals.size() == 1 and not windows.is_open("logoff"), "log off is refused with no character in the game: %s" % [refusals])
+	check(refusals == ["#window: Log off needs a character of this client in the game"] and not windows.is_open("logoff"),
+		"log off is refused with no character in the game: %s" % [refusals])
+
+func press(code: Key, unicode: int = 0) -> void:
+	var down := InputEventKey.new()
+	down.keycode = code
+	down.physical_keycode = code
+	down.unicode = unicode
+	down.pressed = true
+	Input.parse_input_event(down)
+	await settle(2)
+	var up: InputEventKey = down.duplicate()
+	up.pressed = false
+	Input.parse_input_event(up)
+	await settle(1)
+
+func close_every() -> void:
+	for name: String in open_names():
+		windows.close(name)
+	await settle(1)
+
+func key_checks() -> void:
+	root.gui_release_focus()
+	await press(KEY_I)
+	check(windows.is_open("inventory"), "I opens the inventory")
+	await press(KEY_P)
+	check(windows.is_open("sheet") and not windows.is_open("inventory"), "P opens the sheet over an open inventory: %s" % [open_names()])
+	await press(KEY_I)
+	check(windows.is_open("inventory") and not windows.is_open("sheet"), "and I the inventory over an open sheet: %s" % [open_names()])
+	await press(KEY_I)
+	check(not windows.is_open("inventory"), "and I again closes it")
+	var own := InputProfile.new()
+	own.bindings["play|J"] = "  #window   skills "
+	own.bindings["play|K"] = "#window group on"
+	own.bindings["play|L"] = "#mode log"
+	var bindings: InputBindings = app.hud.bindings
+	bindings.lay([own])
+	for under: String in ["inventory", "sheet", "skills"]:
+		for pressed: Array in [[KEY_J, "skills"], [KEY_K, "group"], [KEY_M, "map"]]:
+			await close_every()
+			windows.open(under)
+			await settle(1)
+			var code: Key = pressed[0]
+			var name: String = pressed[1]
+			var before: bool = windows.is_open(name)
+			await press(code)
+			check(windows.is_open(name) != before, "%s answers its key with %s open: %s" % [name, under, open_names()])
+	await close_every()
+	app.commands.run_typed("#mode world")
+	await press(KEY_L)
+	check(app.hud.view_mode == "log", "a play key works with no window open")
+	app.commands.run_typed("#mode world")
+	for under: String in ["inventory", "sheet"]:
+		await close_every()
+		windows.open(under)
+		await settle(1)
+		await press(KEY_L)
+		check(app.hud.view_mode == "world" and windows.is_open(under), "%s keeps the letters of the other play keys" % under)
+		var field := LineEdit.new()
+		root.add_child(field)
+		field.grab_focus()
+		field.edit()
+		await settle(1)
+		await press(KEY_J, "j".unicode_at(0))
+		await press(KEY_P)
+		check(field.text == "j" and open_names() == PackedStringArray([under]),
+			"a text field typed in keeps its letters with %s open: '%s' %s" % [under, field.text, open_names()])
+		field.release_focus()
+		field.queue_free()
+		await settle(1)
+	await close_every()
+	bindings.lay([])
+
+func refusal_checks() -> void:
 	typed("#window keympa")
 	check(refusals.size() == 1 and refusals[0].contains("did you mean keymap?"), "a near name is offered: %s" % [refusals])
 	typed("#window zzqqzz")

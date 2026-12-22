@@ -219,7 +219,5 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		back()
 		get_viewport().set_input_as_handled()
 		return
-	if bindings.is_bound_to(key, "#window sheet") or bindings.is_bound_to(key, "#window inventory"):
-		return
-	if DialogStack.swallows_letters(key):
+	if DialogStack.keeps_letter(key, bindings, get_viewport()):
 		get_viewport().set_input_as_handled()

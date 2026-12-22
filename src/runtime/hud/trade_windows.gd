@@ -547,8 +547,6 @@ func process_frame_work(delta: float) -> void:
 		shop.update_receipts()
 		shop.update_purse()
 
-## While a window is open Escape closes the one opened last. The letters keep their play keys (FIX.772 K1: the windows
-## took every A-Z hotkey while open, in a fight too); only while a search field here is typed in do they stay with it.
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or not any_open():
@@ -560,5 +558,5 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				break
 		get_viewport().set_input_as_handled()
 		return
-	if typing() and DialogStack.swallows_letters(key):
+	if typing() and DialogStack.keeps_letter(key, bindings, get_viewport()):
 		get_viewport().set_input_as_handled()

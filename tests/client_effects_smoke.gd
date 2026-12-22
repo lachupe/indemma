@@ -252,7 +252,7 @@ func play_rows() -> Dictionary[String, Array]:
 		"edit": [{"line": "#edit clear", "before": type_in.bind("half a line"), "holds": func() -> bool: return app.console.input.text.is_empty()}],
 		"complete": [{"line": "#complete", "before": half_a_word, "holds": func() -> bool: return app.console.input.text == "wave zanzibar"}],
 		"comms": [{"line": "#comms only tell",
-			"holds": func() -> bool: return Array(app.input_controller.text_dialogs().comms_drawer.feed.shown) == ["tell"]},
+			"holds": func() -> bool: return Array(app.session_controller.readers.comms_feed.shown) == ["tell"]},
 			{"line": "#comms nope", "bad": true}],
 		"mode": [{"line": "#mode log", "holds": func() -> bool: return app.hud.view_mode == "log"},
 			{"line": "#mode world", "holds": func() -> bool: return app.hud.view_mode == "world"}, {"line": "#mode nope", "bad": true}],
