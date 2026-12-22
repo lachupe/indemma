@@ -142,3 +142,7 @@ The user: "the bridge needs some landing into the room it goes in. Right now it 
 A cause outside the map data is filed as FIX.1347 (Rooms whose words say dry land or a dry bed are still laid as water, and a bridge gets no bank there).
 
 One part belongs to FIX.798; see its note of 2026-12-21.
+
+## Bake 2026-12-22, the height
+
+HS.1063 now states 11897's own floor, 1.9: 0.86 over the 1.04 the user saw (asked: 0.5 to 1 m higher). As a height over the river 99327 it came out at 2.92, because the river is let down after such a statement is kept. The bridge deck 11924 stands at 2.40. Stays open: whether the ground is clear of the water, whether the bridge lands, and the fence on the whole south side need pictures after the bake; FIX.1347 works on the same room.
