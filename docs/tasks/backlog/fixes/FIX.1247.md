@@ -15,6 +15,7 @@ landed: "e3f10bb67424 2026-12-19"
 stage: "shots"
 branch: "fix/1247-upper-storey-model-tear-1219@0b703ca62cfeda55a14957e36134c78e28f5d985"
 stage_note: "Verifier \u00b7 visual \u00b7 Upper rooms in stacked towers (115506, 11593) do not have the lower room's model tearing through or storeys disappearing \u00b7 capture --queue"
+requests: ["63b7e970ec0c8add78278086d7593d87", "MAPEDIT.1472"]
 ---
 
 # FIX.1247 — Going up, the model of the room below tears through the upper room, and storeys disappear (115506 Guard Tower; 11593, MAPEDIT.1472)
@@ -63,3 +64,7 @@ Blockers / unverified: the pictures only; nothing measured yet.
 ## Pictures read 2026-12-22
 
 A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabilize-nobake-1219/laptop and its two retake folders; full text in <storage>/topics/stabilize-1221/VERDICTS-1222.md). Reading: retake: at 11593 the stable floor hides the player and at 115506 walls are missing, but main changed both places since. View wanted: 11593:orbit:29:0.79:28 and 115506:orbit:0:0.8:26. Not applied as a verdict: tools/verify_tickets.py takes only its own capture as evidence, and these were custom views, so stage and status stay. Retake ordered 2026-12-22 (board 51ff0b5d986d).
+
+## Request link 2026-12-22
+
+the request the intake held for this ticket, and the disappearing-storeys half of MAPEDIT.1472 it covers (requests 63b7e970ec0c8add78278086d7593d87, MAPEDIT.1472)
