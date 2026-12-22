@@ -3,7 +3,6 @@ extends RefCounted
 
 const FORMAT: String = "room_table"
 const VERSION: int = 1
-const RULES: int = 1
 const NONE: int = -1
 const NO_RECORD: Dictionary = {}
 const NO_VALUES: Array = []
@@ -451,7 +450,7 @@ func take_file(path: String, seed: String) -> Dictionary:
 		push_error("%s is no room table: the next bake's step 8m writes it" % path)
 		return {}
 	var head: Dictionary = held
-	if head.get("version") != VERSION or head.get("rules") != RULES or head.get("seed") != seed:
+	if head.get("version") != VERSION or head.get("seed") != seed:
 		return {}
 	var columns: Variant = file.get_var()
 	if not head.has_all(HEAD_KEYS) or not columns is Dictionary or not _same_kinds(columns, pack()):

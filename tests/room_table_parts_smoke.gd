@@ -82,9 +82,9 @@ func refused_files() -> void:
 	var wrong: Dictionary = read_text(SEEDS[0]).room_table.pack()
 	var right: Dictionary = wrong.duplicate()
 	wrong["targets"] = "no numbers"
-	for change: Dictionary in [{"version": RoomTable.VERSION + 1}, {"rules": RoomTable.RULES + 1}, {}, {"map_version": ""},
+	for change: Dictionary in [{"version": RoomTable.VERSION + 1}, {}, {"map_version": ""},
 			{"map_version": "", "markers": []}]:
-		var head: Dictionary = {"format": RoomTable.FORMAT, "version": RoomTable.VERSION, "rules": RoomTable.RULES, "seed": hash}
+		var head: Dictionary = {"format": RoomTable.FORMAT, "version": RoomTable.VERSION, "seed": hash}
 		head.merge(change, true)
 		var path: String = test_path("room_table_refused.var")
 		var file := FileAccess.open_compressed(path, FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)

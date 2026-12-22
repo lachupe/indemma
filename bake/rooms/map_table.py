@@ -16,7 +16,6 @@ from bake.shared.common import PROJECT
 OUT = "map.var"
 FORMAT = "room_table"
 VERSION = 1
-RULES = 1
 LONG_KEYS = ("description", "contents", "note")
 NONE = -1
 
@@ -109,7 +108,7 @@ def table_of(folder, project):
     catalogue.load_map(folder)
     if seed_hash(folder) != seed:
         raise RuntimeError("%s changed while it was read: run step 8m again" % folder)
-    return {"format": FORMAT, "version": VERSION, "rules": RULES, "seed": seed, "map_version": catalogue.xml_version,
+    return {"format": FORMAT, "version": VERSION, "seed": seed, "map_version": catalogue.xml_version,
             "markers": [marker_of(marker) for marker in catalogue.markers]}, packed(catalogue.rooms)
 
 
