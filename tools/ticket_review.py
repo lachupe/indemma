@@ -73,7 +73,7 @@ def names_of(value) -> list[str]:
 
 
 def record(root: Path, row: dict, *, reviewer: str, day: str, sha: str, verdict: str, source: str, check="",
-           measured: str = "", remaining: str = "", model: str = "", builder: str = "", note: bool = True) -> str:
+           measured: str = "", remaining: str = "", model: str = "", builder: str = "", answers: str = "", note: bool = True) -> str:
     ident = row["id"]
     if row["status"] in task_index.FINAL:
         raise ValueError(f"{ident} is already {row['status']}")
@@ -89,6 +89,8 @@ def record(root: Path, row: dict, *, reviewer: str, day: str, sha: str, verdict:
         raise ValueError(f"{ident}: the verdict is land or hold")
     if not re.fullmatch(r"[0-9a-f]{7,40}", sha):
         raise ValueError(f"{ident}: name the SHA the review judged")
+    if verdict == "land" and (standing := routes.hold_problem(row, reviewer, answers)):
+        raise ValueError(f"{ident}: {standing}")
     if measured and not routes.has_number(measured):
         raise ValueError(f"{ident}: --measured needs the number")
     if git_missing(root, sha):
@@ -97,6 +99,10 @@ def record(root: Path, row: dict, *, reviewer: str, day: str, sha: str, verdict:
               "measured": measured, "remaining": remaining, "source": source}
     if row.get("landed") and task_index.canonical_stage(row.get("stage")) not in routes.WORKING:
         review["landed"] = row["landed"]
+    if verdict == "hold":
+        review["holders"] = list(dict.fromkeys([*routes.holders(row), reviewer]))
+    elif routes.holders(row):
+        review.update(held_by=routes.holders(row), answers=" ".join((answers or "").split()))
     review = {k: v for k, v in review.items() if v}
     review.update(topic={}, recorded_by=status_store.session().get("session") or "unregistered")
     if row["implementers"]:
@@ -164,7 +170,8 @@ def closing(root: Path, rows: dict, ids: list[str], notes: bool) -> list[tuple[s
     return out
 
 
-def apply(root: Path, rows: dict, batch: dict, model: str, reviewer: str | None = None) -> list[str]:
+def apply(root: Path, rows: dict, batch: dict, model: str, reviewer: str | None = None,
+          answers: str = "") -> list[str]:
     identity = status_store.session()
     caller = identity.get("session")
     if reviewer is None:
@@ -195,6 +202,8 @@ def apply(root: Path, rows: dict, batch: dict, model: str, reviewer: str | None 
                 raise ValueError(f"{ident} {key}: unchanged criterion, pass or fail and specific evidence required")
             if check["verdict"] == "fail":
                 failed.append(key)
+        if not failed and (standing := routes.hold_problem(row, reviewer, answers)):
+            raise ValueError(f"{ident}: {standing}")
         planned.append((row, result, failed, names_of(result.get("named_check") or [])))
     messages = []
     for row, result, failed, names in planned:
@@ -209,8 +218,12 @@ def apply(root: Path, rows: dict, batch: dict, model: str, reviewer: str | None 
                 out.write(f"- {key} {verdict} · {evidence}\n")
         if failed:
             task_index.return_to_backlog(root, row)
+            task_index.set_field(root, row, "review", {**review, "verdict": "hold",
+                                                       "holders": list(dict.fromkeys([*routes.holders(row), reviewer]))})
             state = "open · failed " + ", ".join(failed)
         else:
+            if routes.holders(row):
+                review.update(held_by=routes.holders(row), answers=" ".join((answers or "").split()))
             task_index.set_field(root, row, "review", review)
             state = settled(root, row)
         messages.append(f"{row['id']}: {state}")
@@ -235,6 +248,7 @@ def main():
     review.add_argument("file", type=Path)
     review.add_argument("--model", required=True)
     review.add_argument("--reviewer", default=None)
+    review.add_argument("--answers", default="", help="how another reviewer's standing HOLD was met")
     single = commands.add_parser("record", help="the one review before landing, or a review an old ticket already had")
     single.add_argument("id")
     single.add_argument("--reviewer")
@@ -246,6 +260,7 @@ def main():
     single.add_argument("--check", default="", help="the test_*.py or *_smoke that proves the fix, commas between several")
     single.add_argument("--measured", default="", help="PERF: the measured number, before and after")
     single.add_argument("--remaining", default="", help="what of the ticket this work leaves undone")
+    single.add_argument("--answers", default="", help="how another reviewer's standing HOLD was met")
     single.add_argument("--source", help="the review file or board message")
     single.add_argument("--from-note", action="store_true", help="read the `## Independent review` note of 2026-12-22")
     ready = commands.add_parser("closing", help="read only: every landed ticket still open, `closes` or what is missing")
@@ -278,7 +293,7 @@ def act(args, root: Path, parser: argparse.ArgumentParser | None = None) -> None
             print(f"{sum(not gaps for _, gaps in found)} of {len(found)} close")
             return
         if args.action == "record":
-            given = {k: getattr(args, k) or "" for k in ("reviewer", "day", "sha", "verdict", "source", "check", "measured", "remaining", "model", "builder")}
+            given = {k: getattr(args, k) or "" for k in ("reviewer", "day", "sha", "verdict", "source", "check", "measured", "remaining", "model", "builder", "answers")}
             if args.from_note:
                 given = {**{k: v for k, v in given.items() if v}, **noted_review(root, rows[args.id]),
                          **({"check": args.check} if args.check else {})}
@@ -293,7 +308,8 @@ def act(args, root: Path, parser: argparse.ArgumentParser | None = None) -> None
         elif args.action == "observe":
             print(observe(root, rows[args.id], args.method, args.landed, args.evidence, args.failed))
         else:
-            print("\n".join(apply(root, rows, json.loads(args.file.read_text()), args.model, reviewer=args.reviewer)))
+            print("\n".join(apply(root, rows, json.loads(args.file.read_text()), args.model, reviewer=args.reviewer,
+                                  answers=args.answers)))
     except (ValueError, KeyError, OSError) as error:
         if parser is None:
             raise

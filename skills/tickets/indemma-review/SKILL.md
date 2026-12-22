@@ -34,6 +34,7 @@ The review happens once, before the landing (ADR 0521). `tools/ticket_review.py 
      The worker may enter it for the reviewer and names the reviewer and the source.
    - After it, with a plan: set `named_check` in REVIEW.json and run `tools/ticket_review.py apply REVIEW.json --model=MODEL` from your
      own session. A failed criterion returns the ticket to the open backlog.
+   A HOLD stays through pickup and landing. Its own reviewer lifts it, or `--answers="how the HOLD was met"`.
    Do not impersonate a reviewer. The next worker claims a returned ticket via `tools/task_index.py pickup ID`.
 6. **The user's word.** `tools/task_index.py close ID --quote="..." --day=YYYY-MM-DD --source="..."` closes a ticket when the user
    said so about it. Give his exact words, the day and where he said them. Never use it for your own opinion, a reviewer's or another

@@ -234,6 +234,8 @@ class ApplyTest(Records):
 
     def shoot(self, ident):
         index = json.loads((self.out / "index.json").read_text())
+        index["head"] = "abc1234"
+        (self.out / "index.json").write_text(json.dumps(index))
         for name in next(t for t in index["tickets"] if t["id"] == ident)["pictures"]:
             (self.out / name).parent.mkdir(parents=True, exist_ok=True)
             (self.out / name).write_bytes(b"p" * verify_tickets.BLANK_BYTES)
@@ -308,6 +310,8 @@ class ApplyTest(Records):
         write_record(self.root, "MAPEDIT.4", "mapedit", status="needs-verification", stage="shots",
                      body="## Request\n\n```json\n" + json.dumps(request, indent=2) + "\n```\n")
         verify_tickets.plan_capture(["MAPEDIT.4"], None, self.out, self.root)
+        index = json.loads((self.out / "index.json").read_text())
+        (self.out / "index.json").write_text(json.dumps({**index, "head": "abc1234"}))
         brief = verify_tickets.judge(self.out)
         self.assertIn("1. this room should be 1w\n2. the exit down may be a slope", brief)
         path = self.out / "verdicts.json"
@@ -325,6 +329,21 @@ class ApplyTest(Records):
         self.assertNotIn("visual_proof", self.record("MAPEDIT.4"))
         self.shoot("MAPEDIT.4")
         self.assertIn("visual check passed", verify_tickets.apply_verdicts(path, self.root, day="2026-12-04")[0])
+
+    def test_pictures_of_an_older_landing_or_another_request_prove_nothing(self):
+        file = self.verdicts({"MAPEDIT.1": {"verdict": "pass", "reason": "yes"}})
+        row = self.record("MAPEDIT.1")
+        path, index = self.root / row["path"], self.out / "index.json"
+        text, shot = path.read_text(), index.read_text()
+        for change in (lambda: task_index.set_landed(self.root, row, "bbbbbbb 2026-12-20"),
+                       lambda: path.write_text(text + "\n## Request 2\n\nAnd a roof.\n"),
+                       lambda: index.write_text(json.dumps({**json.loads(shot), "head": None}))):
+            change()
+            self.assertIn("stale", verify_tickets.apply_verdicts(file, self.root, day="2026-12-20")[0])
+            self.assertNotIn("visual_proof", self.record("MAPEDIT.1"))
+            path.write_text(text)
+            index.write_text(shot)
+        self.assertIn("visual check passed", verify_tickets.apply_verdicts(file, self.root, day="2026-12-20")[0])
 
     def test_pictures_that_passed_before_the_review_close_the_ticket_with_it(self):
         path = self.root / self.record("MAPEDIT.1")["path"]

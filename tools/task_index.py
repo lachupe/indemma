@@ -716,7 +716,7 @@ def ask_user(root: Path, row: dict, why: str, question: str | None, day: str) ->
 def return_to_backlog(root: Path, row: dict, evidence: str = "") -> None:
     path = root / row["path"]
     head, front, body = path.read_text().split("---", 2)
-    discard = {*STAGE_FIELDS, *routes.EVIDENCE_FIELDS, ASKED_FIELD, CLOSED_FIELD, "prove_by", "verified_before"}
+    discard = {*STAGE_FIELDS, *routes.outdated(fresh(root, row)), ASKED_FIELD, CLOSED_FIELD, "prove_by", "verified_before"}
     lines = [line for line in front.strip("\n").splitlines() if line.split(":", 1)[0] not in discard]
     lines = ['status: "open"' if line.startswith("status:") else line for line in lines]
     prior = row.get("assignment") or {}
@@ -745,7 +745,7 @@ def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note
     discard = STAGE_FIELDS
     if stage in WORK_STAGES:
         waiting = stage == "handed-over" and not routes.review_of(row).get("landed")
-        discard = (*STAGE_FIELDS, *(f for f in routes.EVIDENCE_FIELDS if f != "review" or not waiting))
+        discard = (*STAGE_FIELDS, *routes.outdated(row, ("review",) if waiting else ()))
     lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] not in discard]
     if stage == "none":
         prior = row.get("assignment") or {}

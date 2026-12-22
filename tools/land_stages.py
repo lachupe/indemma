@@ -76,9 +76,8 @@ def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, 
     previous = row.get("landed")
     value = previous if str(previous or "").split(" ")[0] == sha[:12] else f"{sha[:12]} {day}"
     if previous != value:
-        review = routes.review_of(row)
-        for field in routes.EVIDENCE_FIELDS:
-            if field in row and (field != "review" or review.get("landed")):
+        for field in routes.outdated(row, () if routes.review_of(row).get("landed") else ("review",)):
+            if field in row:
                 task_index.unset_field(root, row, field)
     if row.get(PROVE_FIELD):
         task_index.unset_field(root, row, PROVE_FIELD)
@@ -134,6 +133,15 @@ def queue_quietly(ids: list[str], sha: str, day: str) -> None:
         print(f"land_stages: the verify queue was not written ({error})", file=sys.stderr)
 
 
+def branch_tip(root: Path, row: dict, sha: str, head: str, remote: str = "origin") -> str:
+    name, _, handed = str(row.get("branch") or "").partition("@")
+    for rev in (f"refs/remotes/{remote}/{name}" if name else "", handed):
+        tip = _commit(root, rev) if rev else ""
+        if tip and task_index.is_ancestor(root, sha, tip) and task_index.is_ancestor(root, tip, head):
+            return tip
+    return ""
+
+
 def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: bool = False,
          day: str | None = None) -> list[dict]:
     rows = task_index.load(root)
@@ -154,7 +162,7 @@ def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: b
                     task_index.return_to_backlog(root, row, evidence)
                     continue
                 if stage_one(root, row, fixed[row["id"]], day, stage, note, tests,
-                             f"{gate[:12]} {day} {','.join(tests)}" if gate else ""):
+                             f"{gate[:12]} {day} {','.join(tests)}" if gate else "", branch_tip(root, row, fixed[row["id"]], head)):
                     pictured.append(row["id"])
             except task_index.StageRefused as error:
                 task_index.set_landed(root, next(r for r in task_index.load(root) if r["id"] == row["id"]),

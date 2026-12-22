@@ -337,8 +337,8 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
         text = (root / row["path"]).read_text()
         brief = ticket_brief(row, text)
         named = accept.named_rooms(text)
+        brief["scope"] = routes.visual_scope(text)
         if "verification" in row:
-            brief["scope"] = routes.visual_scope(text)
             brief["rooms"] = routes.visual_rooms(text)
             if not brief["rooms"]:
                 raise ValueError(f"{row['id']}: missing capture room")
@@ -613,17 +613,19 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
             continue
         path = root / record["path"]
         kind = kind_of(v)
-        if "verification" in record:
+        planned = "verification" in record
+        if record.get("stage") != "user" and (planned or kind == "pass"):
             brief = next((t for t in index["tickets"] if t.get("id") == ident), {})
             head = index.get("head")
-            if (record.get("stage") != "shots" or not routes.pictured(record, path.read_text())
+            if (planned and (record.get("stage") != "shots" or not routes.pictured(record, path.read_text()))
+                    or not record.get("landed")
                     or (only is None and (not head or brief.get("landed") != record.get("landed")
-                        or not task_index.is_ancestor(root, record["landed"].split()[0], head)))
+                        or task_index.is_ancestor(root, record["landed"].split()[0], head) is False))
                     or brief.get("scope") != routes.visual_scope(path.read_text())
-                    or brief.get("condition") != record["verification"].get("visual")):
+                    or brief.get("condition") != record.get("verification", {}).get("visual")):
                 changes.append(f"{ident}: REFUSED, stale or mismatched visual evidence")
                 continue
-            if kind == "pass" and (not files.get(ident) or not all(shown(f) for f in files[ident])):
+            if planned and kind == "pass" and (not files.get(ident) or not all(shown(f) for f in files[ident])):
                 changes.append(f"{ident}: pass REFUSED, missing or blank pictures")
                 continue
         if kind == "fail" and (task_index.canonical_stage(record.get("stage")) in ("in-progress", "handed-over", "package", "baking") or record.get("blocked_on") or record.get("hold")):

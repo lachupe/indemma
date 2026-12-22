@@ -338,6 +338,51 @@ class Closing(unittest.TestCase):
         task_index.set_field(self.root, self.get(), "review", good)
         task_index.set_status(self.root, self.get(), "done")
 
+    def test_a_hold_stands_until_its_reviewer_or_an_answer_lifts_it(self):
+        self.ticket()
+        self.work()
+        self.review(reviewer="Ann", verdict="hold")
+        self.review(reviewer="Ben", verdict="hold")
+        task_index.set_stage(self.root, self.get(), "in-progress", branch="b", worktree="w")
+        task_index.set_stage(self.root, self.get(), "handed-over", branch="b", worktree="w")
+        self.assertNotEqual(self.move()["status"], "done")
+        for reviewer in ("Ben", "Cid"):
+            with self.subTest(reviewer), self.assertRaises(ValueError):
+                self.review(reviewer=reviewer)
+        self.refused()
+        task_index.return_to_backlog(self.root, self.get())
+        self.assertEqual(routes.holders(self.get()), ["Ann", "Ben"])
+        self.work()
+        self.move()
+        self.review(reviewer="Cid", answers="both findings fixed, see the new smoke")
+        row = self.get()
+        self.assertEqual((row["status"], row["review"]["held_by"]), ("done", ["Ann", "Ben"]))
+        self.assertIn("both findings fixed", (self.root / row["path"]).read_text())
+        self.ticket("FIX.2")
+        self.land("FIX.2")
+        self.review("FIX.2", reviewer="Ann", verdict="hold")
+        self.review("FIX.2", reviewer="ann")
+        self.assertEqual(self.get("FIX.2")["status"], "done")
+
+    def test_code_after_the_fixes_commit_needs_the_review_too(self):
+        for number, late in enumerate(("code", "text"), 1):
+            for where in ("remote", "record"):
+                ident = f"FIX.{number}{'1' if where == 'remote' else '2'}"
+                with self.subTest(late=late, where=where):
+                    self.ticket(ident)
+                    base = git(self.root, "rev-parse", "HEAD")
+                    fixed = self.work(ident)
+                    self.review(ident, sha=fixed)
+                    (self.root / ("src/late.gd" if late == "code" else "docs/late.md")).write_text(ident)
+                    tip = self.commit("one more")
+                    if where == "remote":
+                        git(self.root, "update-ref", f"refs/remotes/origin/fix/{ident}", tip)
+                    task_index.set_stage(self.root, self.get(ident), "handed-over", worktree="w",
+                                         branch=f"fix/{ident}" + (f"@{tip}" if where == "record" else ""))
+                    self.commit("CHANGELOG")
+                    row = self.move(ident, base)
+                    self.assertEqual((row["status"], row["landed_work"]), ("needs-verification" if late == "code" else "done", tip))
+
     def test_a_ticket_that_never_landed_does_not_close_on_a_review(self):
         self.ticket()
         task_index.set_status(self.root, self.get(), "needs-verification")
@@ -350,6 +395,7 @@ class Closing(unittest.TestCase):
                 ({"assignment": {"session": "s1", "name": "Tree Worker"}}, "Tree Worker (opus)"),
                 ({"assignment": {"session": "de1f7735-7aa1-43a8", "name": "Trees"}}, "session de1f7735"),
                 ({"owner": "Tree Worker"}, "tree worker"),
+                ({"implementers": ["agy-ca702afd"]}, "session (ca702afd)"),
                 ({"implementers": ["Tree Worker"]}, "a fresh context of Tree Worker")), 1):
             with self.subTest(reviewer):
                 ident = f"FIX.{number}"

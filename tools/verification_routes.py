@@ -212,8 +212,9 @@ def implemented_by(row: dict, reviewer: str) -> bool:
         return " " + " ".join(re.findall(r"\w+", name.casefold())) + " "
 
     said = words(reviewer)
-    parts = [w for w in reviewer.casefold().split() if re.fullmatch(r"[0-9a-f-]{8,}", w)]
-    return any(words(b).strip() and (words(b) in said or any(b.casefold().startswith(p) for p in parts)) for b in builders(row))
+    parts = re.findall(r"\b[0-9a-f]{8,}\b", reviewer.casefold())
+    return any(words(b).strip() and (words(b) in said or any(w.startswith(p) for p in parts for w in words(b).split()))
+               for b in builders(row))
 
 
 def unreviewed(root, judged: str, work: str) -> int | None:
@@ -230,6 +231,23 @@ def review_of(row: dict) -> dict:
     return row["review"] if isinstance(row.get("review"), dict) else {}
 
 
+def outdated(row: dict, kept: tuple = ()) -> list[str]:
+    held = review_of(row).get("verdict") == "hold"
+    return [f for f in EVIDENCE_FIELDS if f not in kept and not (f == "review" and held)]
+
+
+def holders(row: dict) -> list[str]:
+    review = review_of(row)
+    return list(review.get("holders") or [review["reviewer"]]) if review.get("verdict") == "hold" and review.get("reviewer") else []
+
+
+def hold_problem(row: dict, reviewer: str, answers: str) -> str:
+    others = [h for h in holders(row) if " ".join(h.casefold().split()) != " ".join(reviewer.casefold().split())]
+    if others and not re.search(r"\w", answers or ""):
+        return f"the HOLD of {', '.join(others)} stands: he says land himself, or --answers says how it was met"
+    return ""
+
+
 def review_problem(root, row: dict) -> str:
     import task_index
     review = review_of(row)
@@ -238,7 +256,7 @@ def review_problem(root, row: dict) -> str:
     if implemented_by(row, review["reviewer"]):
         return "a review by someone who did not implement it"
     if review["verdict"] != "land":
-        return f"a closing verdict (the review of {review['day']} says {review['verdict']})"
+        return f"a closing verdict (the review of {review['day']} by {', '.join(holders(row)) or review['reviewer']} says {review['verdict']})"
     if review.get("landed") != row.get("landed"):
         return f"a review of this landing (the last one, of {review['day']}, judged another round)"
     work = str(row.get("landed_work") or row.get("landed") or "").split(" ")[0]
