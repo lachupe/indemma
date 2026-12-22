@@ -1,5 +1,6 @@
 extends "res://tools/lib/tool_base.gd"
 
+const START := "14062611"
 const VISITS := [
 	["117093", "117690", "north"], ["117690", "117690", "south"], ["117093", "117690", "north"],
 	["117078", "117079", "north"], ["117079", "117079", "south"], ["117078", "117079", "north"],
@@ -25,7 +26,7 @@ func run() -> void:
 	app.persist_settings = false
 	root.add_child(app)
 	current_scene = app
-	app.initial_reference = "local:" + str(VISITS[0][0])
+	app.initial_reference = START
 	app.startup_watch.begin_load(path, _World.OVERLAY)
 	if not await await_until(func() -> bool: return not app.loading, 240.0, "map"):
 		return

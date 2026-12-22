@@ -64,7 +64,6 @@ KNOWN_LOCAL_PROFILE = {
     "tools/bake_probe.gd",
     "tools/band_body_probe.gd",
     "tools/batch_probe.gd",
-    "tools/bree_houses_probe.gd",
     "tools/bridge_ends_probe.gd",
     "tools/building_fit_census.gd",
     "tools/crossing_probe.gd",

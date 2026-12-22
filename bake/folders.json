@@ -10,7 +10,7 @@
     "bake.shared.data_sums",
     "bake.shared.common",
     "bake.shared.count_bands",
-  "bake.shared.course_heights",
+    "bake.shared.course_heights",
     "bake.shared.cover_codecs",
     "bake.shared.ctx",
     "bake.shared.dirty",
