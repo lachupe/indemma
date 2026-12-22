@@ -183,7 +183,7 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 7p | paint | Python | 29 s | 7's world files; store `world_meta.world`, surface inputs, constraints | `paint.bin`, `paint_ways.bin`, `corridors.bin` **E**; paint tiles |
 | 7v | ring gates | Python | 1 s | store `surface_doc.world`, way ends, sides | store `way_gate` |
 | 7c | cover and ground field | Python | 55 s | 7's files; store `world_meta.world`, paint entry, cover tiles | `cover.bin`/`.json`, `ground_field.bin`, final `world.json`/`.var` **E** |
-| 7y | verify of the land | Python | 53 s | 7's, 7p's and 7c's files, 3's edges; store ledges | verdict pieces |
+| 7y | verify of the land | Python | 53 s | 7's, 7p's and 7c's files, 3's edges; store ledges; the hand's places and side lines | verdict pieces |
 | 7s | side pieces | Python | 99 s | 7's files; store `world_meta.world`, `world_edges.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin` **E**; side kinds, `way_wall`, the receipt book for 8w |
 | 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | store `world_edges.world`, way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
 | 8s | ways seated | Python (`bake/layout_py`) | ~290 s | the final world files (incl. `cave_shell.bin`); store answered edge kinds, `people`, `layout_stair`, rooms, shell, props, stage kinds | store `seat.baked_*`, `way_ground_seat`, `way_height` |
@@ -434,7 +434,7 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 - **7c cover** (`bake/surface/cover_stage.py`): each open room's ground from its reading, filled from its neighbours and its
   area's vote, spread to cells, voted regionally (FEAT.290); then the ground field per tile (PERF.62), and the final
   `world.json`/`.var`.
-- **7y verify of the land** (`bake/tools/verify.py --stage=land`): every check whose files are finished here (29 of 41), so a bad
+- **7y verify of the land** (`bake/tools/verify.py --stage=land`): every check whose files are finished here, so a bad
   land stops the bake before the side pieces, the cave shell, the far levels and the room tiles. It writes verdicts only.
 - **7s side pieces** (`bake/side_pieces/side_pieces.py`): wall modules, rocks and hedges along every composed side, each
   standing on the final land (about 550,000 pieces), the frames' land, the way walls, the hand receipts. Per side key,

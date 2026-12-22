@@ -394,7 +394,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 7p | the paint on the final plates, the walks' ends on the final land | Python | 7; store (surface's inputs, constraints) | paint.bin, paint_ways.bin, corridors.bin; paint.world kinds | |
 | 7v | the ways through a gem's ring gate | Python | 7 (surface.json); store (way ends, sides) | way_gate | |
 | 7c | the cover map, the ground field and the final world.json (the paint's fields merged) | Python | 7; store (paint.world.entry) | cover.bin/json, ground_field.bin, world.json/var; cover_field.world kinds | |
-| 7y | verify the land: every check whose files are finished here; a fault stops the bake | Python | 3 7 7p 7c; store (ledges) | verdict pieces | 53 s |
+| 7y | verify the land: every check whose files are finished here; a fault stops the bake | Python | 3 7 7p 7c; store (ledges); the hand's places and side lines | verdict pieces | 53 s |
 | 7s | the side pieces, the frames' land, the way walls, the hand lines' sides in the receipt book | Python | 7; store (shell, receipt book) | side_pieces.bin, side_ways.json.gz, frame_land.bin; side kinds, way_wall, receipt book | |
 | 7k | the cave shell and the play zones | Python, parallel | 7 (edges.json.gz); store (way ends, sides, gates, walls) | cave_shell.bin, play_zones(_cave).json, play_zones.var; shell way kinds | |
 | 8s | the ground ways seated on the final land, every way's heights | Python | 2p 3l 3r 6e 7; store 17 | 8 kinds | 201.0 s as Godot |
