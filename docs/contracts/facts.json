@@ -5005,39 +5005,114 @@
   },
   {
    "id": "tree.size",
-   "sees": "how tall a tree is drawn, by where it grows: room, wood, side band, lone (S9)",
-   "stage": "game runtime",
-   "owner": "planned: one table per growth class beside NatureKit's catalogue",
-   "record": "",
+   "sees": "how tall a tree is drawn, by where it grows: room, wood, shaded wood, dark wood, far wood, lone, side band, barrier of growth, face, side piece (S9)",
+   "stage": "shared data",
+   "owner": "data/tree_heights.json",
+   "record": "data/tree_heights.json",
    "readers": [
+    "src/shared/rooms/tree_heights.gd",
     "src/shared/rooms/terrain_placing.gd",
     "src/shared/rooms/canopy_stand.gd",
-    "src/runtime/rooms/band_growth.gd",
     "src/shared/rooms/side_dressing.gd",
     "src/shared/rooms/feature_dressing.gd",
-    "bake/side_pieces/side_pieces.py"
+    "src/runtime/rooms/terrain_dressing.gd",
+    "src/runtime/rooms/band_growth.gd",
+    "src/runtime/rooms/side_kind_bands.gd",
+    "src/runtime/rooms/native_band_config.gd",
+    "src/runtime/rooms/room_hedges.gd",
+    "src/runtime/rooms/growth_barrier.gd",
+    "src/runtime/rooms/face_dressing.gd",
+    "src/runtime/world/forest_band.gd",
+    "native/band_body/src/body.cpp",
+    "bake/side_pieces/tree_heights.py",
+    "bake/side_pieces/side_pieces.py",
+    "bake/side_pieces/side_bodies.py",
+    "tools/feature_catalogue.py"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "const (MAX_TREE_HEIGHT|LONE_TALL|BAND_TREES|BAND_TALLEST)\\b|\\\"(lone_tree|forest_edge)\\\":\\s*\\(",
+     "pattern": "\\b(MAX_TREE_HEIGHT|LONE_TALL|BAND_TREES(_[XY])?|BAND_TALLEST)\\b|\"tree_height\",\\s*\\[\\s*[\\d.]|\"tree_h\":|\"pines\",\\s*Vector2i\\([^)]*\\),\\s*Vector2\\(|spec\\.get\\(\"height\",\\s*\\[|Canopy\\.[A-Z]+:\\s*Vector2\\(\\s*[\\d.]",
      "allow": [],
-     "known": [
-      "bake/side_pieces/canyon_dress.py",
-      "bake/side_pieces/side_compose.py",
-      "bake/side_pieces/side_pieces.py",
+     "known": [],
+     "removed_by": "FIX.810",
+     "sample": [
+      "const MAX_TREE_HEIGHT: float = 7.5",
+      "const LONE_TALL := Vector2(11.0, 14.0)",
+      "const BAND_TREES := Vector2(3.6, 5.4)",
+      "const BAND_TALLEST: float = 3.6",
+      "const TALL := {Canopy.CLOSED: Vector2(9.0, 13.0), Canopy.SHADED: Vector2(8.0, 12.0)}",
+      "\tvar tall: Array = patch.get(\"tree_height\", [9.5, 14.0])",
+      "\tvar tall: Array = spec.get(\"height\", [5.0, 8.0])",
+      "\"trees\": Vector2(3.6, 5.2), \"tree_h\": Vector2(5.0, 7.0),",
+      "[\"pine\", \"pines\", Vector2i(1, 2), Vector2(6.0, 9.0), \"green\"]",
+      "constexpr double BAND_TALLEST = 3.6;",
+      "const double BAND_TREES_X = f32(3.6), BAND_TREES_Y = f32(5.4);"
+     ]
+    },
+    {
+     "pattern": "\\b(?:tall: float|double tall) = .*randf_range\\(\\s*(?:[2-9]|1\\d)(?:\\.\\d+)?,|\\b(?:height: float|double height) = .*randf_range\\(\\s*(?:[3-9]|1\\d)(?:\\.\\d+)?,|draws\\.randf_range\\(\\s*[\\d.]|scale_for\\(kind, .*randf_range\\(\\s*[\\d.]|stand_tall\\(.*randf_range\\(\\s*(?:[2-9]|1\\d)(?:\\.\\d+)?,|Vector3\\.ONE \\* rng\\.randf_range\\(\\s*(?:[2-9]|1\\d)(?:\\.\\d+)?,|\\b(?:minf|gmin)\\(height(?: \\* [\\d.]+)?,\\s*(?:[2-9]|1\\d)(?:\\.\\d+)?\\)|\\b(?:lerpf|glerp)\\(\\s*(?:[3-9]|1\\d)(?:\\.\\d+)?,\\s*(?:[3-9]|1\\d)(?:\\.\\d+)?,|size_of\\(entry, \"h\",.*,\\s*(?:[6-9]|1\\d)(?:\\.\\d+)?\\)",
+     "paths": [
       "src/runtime/rooms/band_growth.gd",
-      "src/shared/rooms/canopy_stand.gd",
+      "src/runtime/rooms/side_kind_bands.gd",
+      "src/runtime/rooms/room_hedges.gd",
+      "src/runtime/rooms/growth_barrier.gd",
+      "src/runtime/rooms/terrain_dressing.gd",
+      "src/runtime/world/forest_band.gd",
       "src/shared/rooms/terrain_placing.gd",
-      "tools/feature_catalogue.py"
+      "src/shared/rooms/side_dressing.gd",
+      "src/shared/rooms/canopy_stand.gd",
+      "src/shared/rooms/feature_dressing.gd",
+      "native/band_body/src/*.cpp"
      ],
-     "removed_by": "FIX.810 (a step of FIX.798: the size half of its tree tables)"
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.810",
+     "sample": [
+      "\t\tvar tall: float = rng.randf_range(2.4, 3.3)",
+      "\t\tvar tall: float = rng.randf_range(BAND_TREES.x, BAND_TREES.y) if rng.randf() < 0.75 else rng.randf_range(2.4, 3.4)",
+      "\t\treturn draws.randf_range(3.0, 4.6) * tree_scale",
+      "NatureKit.scale_for(kind, minf(rng.randf_range(3.0, 4.4), TerrainPlacing.MAX_TREE_HEIGHT)",
+      "Basis.from_scale(Vector3.ONE * rng.randf_range(3.5, 4.0)",
+      "\t\t\tvar height: float = size_of(entry, \"h\", 6.0, 3.0, 7.5)",
+      "\t\t\theight = minf(height * 1.2, 3.6)",
+      "\t\tvar height: float = lerpf(3.6, 5.4, rng.randf()) * tall",
+      "\t\tvar tall: float = minf(height, 7.5) * rng.randf_range(0.85, 1.1)",
+      "\t\tvar height: float = rng.randf_range(9.0, 13.0)",
+      "\t\tif TerrainPlacing.stand_tall(groups, site, kind, place, rng.randf_range(11.0, 14.0), yaw):",
+      "\t\tdouble tall = rng.randf_range(2.4, 3.3);",
+      "\t\tdouble tall = rng.randf() < 0.75 ? rng.randf_range(BAND_TREES_X, BAND_TREES_Y) : rng.randf_range(2.4, 3.4);",
+      "\t\t\theight = gmin(height * 1.2, 3.6);",
+      "\t\tdouble height = glerp(3.6, 5.4, rng.randf()) * tall;"
+     ]
+    },
+    {
+     "pattern": "\"tree\",\\s*[\\d.]+,\\s*[\\d.]+,|\\b(tree|t)\\.h = rng\\.uniform\\(\\s*[\\d.]|\"lone_tree\":\\s*\\(.*\"h\":\\s*[\\d.]",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.810",
+     "sample": [
+      "\"forest_edge\": (\"thicket\", 1.8, 1.4, 0.1, 0.5, False, 0x3f6232, \"tree\", 0.8, 5.5, 0.4),",
+      "\"lone_tree\": (\"tree\", 1.0, 7.0, 0.05, 0.3, False, 0x5a4a30, \"mound\", 1.4, 0.8, 1.2),",
+      "        tree.h = rng.uniform(6.0, 10.0)",
+      "        t.h = rng.uniform(5.5, 9.0)",
+      "\"lone_tree\": (\"dressing\", {\"h\": 8.0}),"
+     ]
     }
    ],
-   "guards": [],
-   "drawn_check": "",
+   "guards": [
+    "tests/test_tree_heights.py",
+    "tests/tree_heights_smoke.gd",
+    "tests/feature_dressing_smoke.gd",
+    "tests/native_bands_smoke.gd"
+   ],
+   "drawn_check": "tests/tree_heights_smoke.gd: the trees the rooms' dressers stand (closed, shaded and lone canopy, forest, dark wood, a wood's spill, barriers, faces) measured by their poses against their class; tests/feature_dressing_smoke.gd the words' lone tree, tests/native_bands_smoke.gd the bands' trees",
    "ticket": "FIX.810; FIX.798",
-   "state": "open"
+   "state": "settled"
   },
   {
    "id": "room.masonry",
@@ -14502,6 +14577,6 @@
    "tools/space_ids.py"
   ]
  },
- "unchecked_ceiling": 26,
+ "unchecked_ceiling": 25,
  "unmatched_ceiling": 209
 }
