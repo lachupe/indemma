@@ -81,6 +81,8 @@ static func stood_on(rooms: Array, design: Dictionary) -> Dictionary:
 	plan["frames"] = frames
 	if design.has(HouseWays.DOORS):
 		plan[HouseWays.DOORS] = HouseWays.on_rooms(design, rooms)
+	if design.has(HouseWays.PAINTED):
+		plan[HouseWays.PAINTED] = HouseWays.part_on_rooms(TypedRead.dict(design, HouseWays.PAINTED), cells, rooms)
 	return plan
 
 

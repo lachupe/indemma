@@ -209,6 +209,24 @@ func row_sighted(row: Dictionary) -> bool:
 			return true
 	return false
 
+func house_shut(map: MapCatalogue, rooms: Array) -> bool:
+	if not enabled or map == null:
+		return false
+	var outer := 0
+	for room: String in rooms:
+		for pair: Array in WayRecords.sides_of(map, room):
+			var row := TypedRead.dict(WayRecords.sides(map), str(pair[0]))
+			var faces := TypedRead.dict(row, "faces")
+			var ends := faces.values()
+			if not Grid.SIDES.has(TypedRead.text(TypedRead.dict(faces, str(pair[1])), "dir")) \
+					or ends.all(func(face: Dictionary) -> bool: return rooms.has(TypedRead.text(face, "room"))) \
+					or not ends.any(func(face: Dictionary) -> bool: return TypedRead.flag(face, "exit")):
+				continue
+			if not side_concealed(row):
+				return false
+			outer += 1
+	return outer > 0
+
 func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 	if not enabled or map == null or not map.rooms.has(id):
 		return false

@@ -95,6 +95,9 @@ func discovering() -> bool:
 func side_concealed(row: Dictionary) -> bool:
 	return discovery != null and discovery.side_concealed(row)
 
+func house_shut(house: Array) -> bool:
+	return discovery != null and discovery.house_shut(self, house)
+
 func deathtrap(id: String) -> bool:
 	return "DEATHTRAP" in ((rooms.get(id, {}) as Dictionary).get("fields", {}) as Dictionary).get("loadflag", [])
 

@@ -14,7 +14,7 @@ if not __package__:
 
 from bake.edges import plots
 from bake.room_rules.side_records import plot_house
-from tools.house_lab import bree, bree_crowns, plan, trade_front
+from tools.house_lab import bree, bree_crowns, plan, shut_door, trade_front
 from tools.house_lab import parts as P
 
 OUT = ROOT / plots.FOLDER
@@ -69,8 +69,8 @@ def fixture_of(plot: plots.Plot) -> tuple[plan.Fixture, tuple[float, float]]:
     cells = [(0, 0)] if plot.parted else list(plot.cells)
     wide, deep = plot.outline if plot.parted else plot.tiles
     axis = plots.RIDGES[ridge] if wide == deep else "x" if wide > deep else "z"
-    if plot.front:
-        axis = "z" if plot.front[1] in ("north", "south") else "x"
+    if plot.gable_side:
+        axis = "z" if plot.gable_side in ("north", "south") else "x"
     face = plan.Face(pattern="" if wall["infill"] in ("stone", "red_brick") else dress["patterns"][pattern], infill=wall["infill"], paint=wall["paints"][paint],
                      windows=kind["windows"] or "plain", accent=dress["accents"][accent])
     fixture, anchor = bree_crowns._multi_room_fixture(plot.name, cells, plot.storeys, axis, covering, pitch, face, ends, kind["chimney"])
@@ -108,27 +108,47 @@ def crown_of(plot: plots.Plot) -> dict:
     return crown
 
 
+FRAME_BARS = ("lintel", "jamb-left", "jamb-right")
+
+
+def wall_bay(crown: dict, home: str) -> list[dict]:
+    return [p for p in crown["miniature_ground"] if p["key"].rpartition("/")[0] == home]
+
+
 def wall_rows(crown: dict, side: str) -> list[dict]:
     framed = {at for sides in crown.get("frames", {}).values() for at in sides.get(side, {}).get("rows", ())}
     return [p for at, p in enumerate(crown["miniature_ground"]) if at in framed or (p["part"] == "blind_glass" and round(p["yaw"]) % 360 == trade_front.YAW[side])]
 
 
-def door_part(plot: plots.Plot, side: str, known: tuple) -> dict:
-    """One wall of the house as it stands once the hidden ways of the rooms `known` are found: its ground frame, its windows, and its trade's counter and sign."""
-    if plot.front and plot.front[1] == side and (plot.front[2] or plot_house.table()["types"][plot.kind].get("front")):
+def opened_wall(plot: plots.Plot, side: str, ways: dict) -> tuple[dict, dict]:
+    if plot.dressed_front == side:
         raise ValueError(f"{plot.name}: a hidden way beside the open front of its own wall moves the windows its counter hangs under")
-    opened = replace(plot.base, cells={cell: {**ways, **({side: plot.hidden[cell][side]} if cell in known else {})} for cell, ways in plot.cells.items()})
-    crown, named = crown_of(opened), {cell: "%d.%d" % cell for cell in plot.cells}
+    crown = crown_of(replace(plot.base, cells={cell: {**open_ways, **({side: ways[cell]} if cell in ways else {})} for cell, open_ways in plot.cells.items()}))
     ground, whole = wall_rows(crown, side), crown["miniature_ground"]
     at = {p["key"]: i for i, p in enumerate(ground)}
     frames = {room: {**sides[side], "rows": [at[whole[row]["key"]] for row in sides[side]["rows"]]} for room, sides in crown.get("frames", {}).items() if side in sides}
+    return crown, {"side": side, "out": float(bree_crowns.WALL_FACE) if plot.around[side]["out"] else 0.0, "ground": ground, "frames": frames}
+
+
+def door_part(plot: plots.Plot, side: str, known: tuple) -> dict:
+    """One wall of the house as it stands once the hidden ways of the rooms `known` are found: its ground frame, its windows, and its trade's counter and sign."""
+    crown, wall = opened_wall(plot, side, {cell: plot.hidden[cell][side] for cell in known})
+    named = {cell: "%d.%d" % cell for cell in plot.cells}
     front, hung = "", []
     if plot.hidden_front and plot.hidden_front[1] == side and plot.hidden_front[0] in known:
         front, before = named[plot.hidden_front[0]], len(crown["placements"])
         trade_front.dress(crown, front, side, plot_house.table()["types"][plot.kind], plot.hidden_front[2], accent_of(plot))
         hung = crown["placements"][before:]
-    return {"side": side, "ways": [named[cell] for cell in known], "out": float(bree_crowns.WALL_FACE) if plot.around[side]["out"] else 0.0,
-            "ground": ground, "frames": frames, "front": front, "hung": hung}
+    return {**wall, "ways": [named[cell] for cell in known], "front": front, "hung": hung}
+
+
+def painted_part(plot: plots.Plot) -> dict:
+    cell, side = plot.painted
+    room = "%d.%d" % cell
+    crown, wall = opened_wall(plot, side, {cell: plot.painted_door})
+    ((home, lintel),) = trade_front.openings_of(crown, room, side, "door")
+    frame = [] if room in wall["frames"] else [p for p in wall_bay(crown, home) if p["key"].rpartition("/")[2] in FRAME_BARS]
+    return {**wall, "frames": {at: {**own, "way": []} for at, own in wall["frames"].items()}, "ways": [], "front": room, "hung": frame + shut_door.rows(lintel)}
 
 
 def door_parts(plot: plots.Plot) -> list[dict]:
@@ -142,7 +162,7 @@ def door_parts(plot: plots.Plot) -> list[dict]:
 def built(name: str) -> dict:
     plot = plots.Plot.read(name)
     made = {"schema": "plot-house-1", **crown_of(plot.base)}
-    return {**made, "doors": door_parts(plot)} if plot.hidden else made
+    return {**made, **({"doors": door_parts(plot)} if plot.hidden else {}), **({"painted": painted_part(plot)} if plot.painted else {})}
 
 
 def accent_of(plot: plots.Plot) -> str:

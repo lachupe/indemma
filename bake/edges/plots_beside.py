@@ -104,6 +104,21 @@ def standing(rows: dict, houses: list[list[str]]) -> dict[str, dict[str, dict]]:
             side["out"] = False
 
 
+def open_walls(rows: dict, members: list[str]) -> list[tuple[str, str]]:
+    found = {True: [], False: []}
+    for room in members:
+        rect, closed = rows[room], closed_sides(rows, room, members)
+        inner = {side for side in SIDES if any(_beside(rect, rows[other], side) == 0.0 for other in members if other != room)}
+        for side in (side for side in SIDES if side not in closed | inner):
+            along = 0 if side in ("north", "south") else 1
+            middle = rect[along] + rect[along + 2] / 2
+            before = [row for other, row in rows.items() if other not in members and row[4] == rect[4] and row[8] == "open" and _beside(rect, row, side) == 0.0
+                      and _along(rect, row, side)[0] <= middle <= _along(rect, row, side)[1]]
+            if before:
+                found[any(row[9] in STREETS for row in before)].append((room, side))
+    return found[True] or found[False]
+
+
 def closed_sides(rows: dict, room: str, members: list[str]) -> set[str]:
     others = [row for other, row in rows.items() if other not in members and row[4] == rows[room][4] and row[8] != "open"]
     return {side for side in SIDES if any(_beside(rows[room], row, side) == 0.0 for row in others)}

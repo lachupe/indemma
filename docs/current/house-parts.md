@@ -199,6 +199,18 @@ with the doorway, its windows, its counter and sign. `HouseWays.part_on` picks t
 Discovery off always; the wall is built again when that changes. A window over the door stays, since the upper storey is the base's. A hidden way in the wall of an
 open trade front stops the builder. `standing_houses` holds each hidden way to its mark.
 
+**The painted door.** A house whose every way out is hidden has a painted shut door (ADR 0504): the mark `pw` in the name, `painted` in the file. `plots.painted_side`
+chooses its wall from the outer walls that meet a street in their middle, else any open room, by a hash of the house's key. It never asks where the hidden way is, so both may
+share a wall; where one wall alone meets an open room they always do. A wall a neighbour or another room of the house touches is out, and so is one with an open counter; without a wall
+left there is no painted door. The door stands in the middle, 2.75 by 3.4, or 1.1 by 2.6 on a wall shorter than a cell. The part is that wall's ground frame round a doorway, its windows,
+and a leaf with straps and a ring (`tools/house_lab/shut_door.py`); a wall whose timbers the game does not draw brings the door's frame along. The gable of an inn, shop or smithy with hidden ways
+alone turns to the painted door, never to a hidden one. Base and painted part are the same bytes wherever the hidden way is.
+
+The game draws it while `DiscoveryPolicy.house_shut` holds: Discovery on, and every way out not known. It is part of the wall, also of a house nobody entered: no leaf that moves, no way,
+label or exit, nothing to click. The pavement before it stays whole, as before every door the player does not know. That shows it is no door to walk through, and nothing about
+where the hidden one is, since that side has a whole pavement too. With the first way known it goes, and the found side takes its door part. `standing_houses` holds the mark to
+the way rows.
+
 **A hidden way with Discovery on.** While it is not found, the game draws that side as one without a way: the whole wall with the house's own frame,
 no opening, leaf, cover or label, an unbroken pavement, and no rise of the street to the threshold. `DiscoveryPolicy.side_concealed` is the one question; it asks
 both faces of the way. A way hidden on one side only counts as known once the player was in the room that shows it. Then, and once found, the side

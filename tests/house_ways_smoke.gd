@@ -8,6 +8,12 @@ func run() -> void:
 	part_of_a_wall()
 	drawn_only_when_known()
 	windows_of_the_part()
+	house_is_shut()
+	painted_while_shut("south", 1)
+	painted_while_shut("north", 0)
+	painted_until_seen_from_inside()
+	painted_before_anyone_enters()
+	walls_built_again()
 	print("house_ways_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -55,7 +61,7 @@ func planned_town() -> MapCatalogue:
 	var map := town(way_row("covered", "covered"))
 	var current: Dictionary = map.derived_get(BuildingIndex.PLANS, &"current")
 	var plan: Dictionary = current["finishes"]["home"]["plan"]
-	plan["doors"] = [door_part(["home"], [0.0, 8.0, 1.4, 2.4])]
+	plan[HouseWays.DOORS] = HouseWays.on_rooms({"rooms": ["home"], "doors": [door_part(["home"], [0.0, 8.0, 1.4, 2.4])]}, ["home"])
 	plan["offsets"] = [[0.0, 0.0]]
 	plan["size"] = [1.0, 1.0]
 	return map
@@ -93,3 +99,131 @@ func windows_of_the_part() -> void:
 	check_eq(TypedRead.arr(TypedRead.dict(opened, "windows"), north).size(), 1, "found, the wall has the windows of its part")
 	check(not TypedRead.dict(finishes, "home").has("part"), "the plan in use is untouched")
 	check(is_same(HouseWays.finishes_on(map, PLAIN, finishes), finishes), "the other walls keep the base")
+
+func painted_part(side: String) -> Dictionary:
+	var out := 8.0 if side == "south" else -8.0
+	return {"side": side, "ways": [], "out": 0.0, "front": "home", "frames": {"home": {"way": [], "out": 0.0, "rows": [0]}},
+		"ground": [box_row("sill_beam", [-4.0, 1.0, out], [5.0, 0.3, 0.3], "timber")], "hung": [box_row("painted_leaf", [0.0, 1.7, out], [2.75, 3.4, 0.2], "oak")]}
+
+func take_rows(map: MapCatalogue, rows: Dictionary) -> void:
+	var file := WayRecords.new()
+	file.found = true
+	file.side_rows = rows
+	map.set_meta(&"way_records", file)
+
+func painted_town(side: String, row := way_row("covered", "covered")) -> MapCatalogue:
+	var map := planned_town()
+	take_rows(map, {DOOR: row})
+	var current: Dictionary = map.derived_get(BuildingIndex.PLANS, &"current")
+	current["finishes"]["home"]["plan"][HouseWays.PAINTED] = HouseWays.part_on_rooms(painted_part(side), ["home"], ["home"])
+	return map
+
+func walls_of(map: MapCatalogue) -> Array[Array]:
+	var tile := built(map)
+	var walls: Array[Array] = [drawn(tile, 0), drawn(tile, 1)]
+	tile.free()
+	return walls
+
+func has_painted(map: MapCatalogue) -> bool:
+	return walls_of(map).any(func(wall: Array) -> bool: return names_of(wall).has("PaintedDoor"))
+
+func house_is_shut() -> void:
+	var home := ["home"]
+	var bare_house := town({})
+	DiscoveryPolicy.of(bare_house).configure(bare_house, {}, true)
+	check(not bare_house.house_shut(home), "a house without a way out is not shut")
+	var inner := town(way_row("covered", "covered"))
+	DiscoveryPolicy.of(inner).configure(inner, {}, true)
+	check(not inner.house_shut(["home", "lane"]), "a hidden way between its own rooms is no way out")
+	var map := town(way_row("covered", "covered"))
+	check(not map.house_shut(home), "nor is any house before a profile speaks")
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, false)
+	check(not map.house_shut(home), "nor with Discovery off")
+	policy.configure(map, {}, true)
+	check(map.house_shut(home), "its one way hidden and not found, it is shut")
+	var second := way_row("covered", "covered")
+	second["key"] = PLAIN
+	second["faces"]["a"].merge({"dir": "south", "far": "yard"}, true)
+	second["faces"]["b"].merge({"room": "yard", "dir": "north"}, true)
+	for hidden: bool in [true, false]:
+		for face_name: String in ["a", "b"]:
+			second["faces"][face_name].merge({"secret": hidden, "covered": hidden}, true)
+		take_rows(map, {DOOR: way_row("covered", "covered"), PLAIN: second})
+		policy.configure(map, {}, true)
+		check_eq(map.house_shut(home), hidden, "with a second way that is %s" % ("hidden too" if hidden else "seen"))
+		policy.learn("yard", "north")
+		check(not map.house_shut(home), "one of them known, it is not shut")
+
+func painted_while_shut(side: String, at: int) -> void:
+	var said := "painted on the %s" % side
+	var plain_map := planned_town()
+	DiscoveryPolicy.of(plain_map).configure(plain_map, {}, true)
+	var plain := walls_of(plain_map)
+	var map := painted_town(side)
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, false)
+	var off := walls_of(map)
+	check(not has_painted(map), said + ": with Discovery off no door is painted")
+	policy.configure(map, {}, true)
+	var shut := walls_of(map)
+	check(names_of(shut[at]).has("PaintedDoor"), said + ": not found, the wall shows a shut door")
+	check(names_of(shut[at]).has("GroundFrame"), said + ": in the house's own frame")
+	check(not names_of(shut[at]).has("HouseTrade"), said + ": without the trade's sign")
+	check_eq(shut[1 - at], plain[1 - at], said + ": the other wall is that of a house without a way")
+	check_eq(pavement(map).size(), 1, said + ": the pavement before the hidden door is whole")
+	check_eq(StreetDressing.pavement_runs("yard", map)[Grid.SIDES.find("north")].size(), 1, said + ": and before the other wall")
+	check(HouseDoor.known_face(map, "lane", "south").is_empty() and HouseDoor.known_face(map, "yard", "north").is_empty(), said + ": no room has a way there")
+	var tile := built(map)
+	for piece: Node in tile.find_children("*", "", true, false):
+		check(piece.get_groups().is_empty() and not piece is CollisionObject3D, said + ": it is no door to open and stops nobody: %s" % piece.name)
+	for piece: Node in tile.get_child(at).get_children():
+		if str(piece.name) == "PaintedDoor":
+			check(Chamber.opaque_of(piece as GeometryInstance3D) != null, said + ": it fades with its wall")
+	tile.free()
+	policy.learn("lane", "south")
+	check_eq(walls_of(map), off, said + ": found, both walls are those of Discovery off")
+	policy.configure(map, {}, true)
+	check_eq(walls_of(map), shut, said + ": another profile, and it is painted again")
+	policy.configure(map, {}, false)
+	check_eq(walls_of(map), off, said + ": Discovery off again, and it is gone")
+
+func painted_until_seen_from_inside() -> void:
+	var map := painted_town("south", way_row("", "covered"))
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	policy.visit("lane")
+	check(has_painted(map), "a door hidden from the street alone: the street does not show it")
+	policy.visit("home")
+	check(not has_painted(map), "whoever stood in the house knows its door")
+	check(names_of(walls_of(map)[0]).has("HouseTrade"), "and the found side has its part in the same step")
+
+func painted_before_anyone_enters() -> void:
+	var map := painted_town("south")
+	var current: Dictionary = map.derived_get(BuildingIndex.PLANS, &"current")
+	current.merge({"crowns": {"home": {"rooms": ["home"]}}, "sights": {"home": ["home", "lane", "yard"]}})
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	policy.visit("yard")
+	check(BuildingIndex.outside_only(map, "home"), "nobody was in the house")
+	check(has_painted(map), "its door is painted all the same")
+
+func wall_alone(map: MapCatalogue, edge: String) -> Node3D:
+	var tile := Node3D.new()
+	SideKitDraw.new().build(PlotSides.new(), tile, {"groups": {edge: {}}, "lines": {}, "locals": {}}, map)
+	return tile
+
+func walls_built_again() -> void:
+	for side: String in ["south", "north"]:
+		var map := painted_town(side)
+		var policy := DiscoveryPolicy.of(map)
+		policy.configure(map, {}, true)
+		var north := wall_alone(map, DOOR)
+		var south := wall_alone(map, PLAIN)
+		policy.visit("yard")
+		check(not SideKitDraw.outdated(north, map) and not SideKitDraw.outdated(south, map), "a visit that finds nothing builds no wall again")
+		policy.learn("home", "north")
+		check(SideKitDraw.outdated(north, map), "the find builds the wall of the door again")
+		check_eq(SideKitDraw.outdated(south, map), side == "south", "and the other wall only where the painted door was")
+		north.free()
+		south.free()

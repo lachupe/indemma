@@ -221,11 +221,20 @@ def standing_house_faults(houses, plates, pads, ways, ends, rows):
     return out
 
 
+def painted_faults(plot, shut, walls):
+    if not plot.painted:
+        return ["every way out of it is hidden and it has no painted door"] if shut and walls else []
+    if not shut:
+        return ["it has a painted door, but not every way out of it is hidden"]
+    return [] if plot.painted in walls else ["its painted door on the %s faces no street or open room" % plot.painted[1]]
+
+
 def plot_faults(plots, frames, sides, houses):
     """[(room, why)] of the houses that stand on their plot (edges.json.gz `plots`): their walls are the walls of their rooms, so the design's size,
     grid and ways are the rooms' own as shipped (`frames` the edge table's rows, `sides` the way rows), all on one floor, and no other house
     (`houses`) is drawn over a room of theirs."""
     from bake.edges import plots as plot_table
+    from bake.edges import plots_beside
     out, owned = [], {room: "a model" for house in houses for room in house["rooms"]}
     for made in plots:
         rooms, plot = made["rooms"], plot_table.Plot.read(made["design"])
@@ -264,6 +273,8 @@ def plot_faults(plots, frames, sides, houses):
                         out.append((room, "its %s side has a %s" % (side, word + ("way its house walls up" if side in seen else "doorway and no way"))))
                     elif seen[side].word != planned[side].word:
                         out.append((room, "its %sway %s is %s, its house's doorway %s" % (word, side, seen[side].word, planned[side].word)))
+        out.extend((rooms[0], why) for why in painted_faults(plot, plot_table.shut(beside, rooms),
+                                                             plot_table.painted_walls(plot, [(cells[room], side) for room, side in plots_beside.open_walls(rows, rooms)])))
     return out
 
 
