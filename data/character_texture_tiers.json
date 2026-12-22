@@ -683,7 +683,7 @@
 		"res://assets/creatures/tripo/Morthan_Blacksoul_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Morthan_Blacksoul_Tripo.glb",
-			"source": "tripo-studio/tc1222e/finished/E07-morthan.glb",
+			"source": "tripo-studio/tc1222e/finished/E07b-morthan.glb",
 			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb": {
