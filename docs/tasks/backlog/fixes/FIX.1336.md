@@ -6,7 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "indemma-libs readers and rules, fed the ticket's lines, give the result the acceptance names"}
+worker_size: "medium"
+topic_plan: "self"
+fast_check: "the ticket's own test in indemma-libs"
+deep_check: "indemma-libs ctest, all suites"
 ---
 
 # FIX.1336 — Small faults from the C++ review of the shared libraries
