@@ -11,7 +11,7 @@ from bake.edges import houses, kit_face  # noqa: E402
 from bake.layout_py import map_buildings
 from bake.layout_py.overlay_check import MODEL_BUILT  # noqa: E402
 from bake.room_rules.model_pool import godot_hash  # noqa: E402
-from bake.room_rules.side_records import door_models, kit_house  # noqa: E402
+from bake.room_rules.side_records import door_models, kit_house, plot_house  # noqa: E402
 from tests.test_edges_doors import piece, way, world  # noqa: E402
 
 HALL = "res://made-up/hall.glb"
@@ -353,6 +353,16 @@ class AModelOffersADoorwayOnEveryExit(Made):
             design = kit_house.Design.read(os.path.basename(found["model"]).removesuffix(".json"))
             self.assertEqual((design.kind, design.cells), ("cabin", {(0, 0): ("front", "back")}))
             self.assertEqual(houses.records(step)[0]["model"], found["model"])
+
+    def test_a_house_no_model_fits_asks_for_its_plot_before_a_kit_house_is_fitted_into_its_room(self):
+        step = self.house(ONE_DOOR, {"room": "2", "dir": "east", "to": "3", "door": True})
+        with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]):
+            for footing, model, by in ((plot_house.PLOT, False, "plot"), (plot_house.FITTED, True, "kit"), ("", True, "kit")):
+                with mock.patch.object(door_models.plot_house, "asked", return_value={"footing": footing} if footing else {}):
+                    found = door_models.standing(step, "2")
+                    self.assertEqual((bool(found["model"]), found["by"]), (model, by), footing)
+        with mock.patch.object(door_models.plot_house, "asked", return_value={"footing": plot_house.PLOT}):
+            self.assertEqual(door_models.standing(self.house(THROUGH, {"room": "2", "dir": "east", "to": "3", "door": True}), "2")["model"], THROUGH)
 
     def test_a_look_with_no_kit_house_is_refused(self):
         step = self.house("res://made-up/mill_a.glb", {"room": "2", "dir": "east", "to": "3", "door": True})

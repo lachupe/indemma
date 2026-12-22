@@ -162,8 +162,8 @@ def falling_down(w, room):
         re.search(parts, said) and says(said, table["words"]) for said in re.split(r"[.;:!?]", said_by(w, room)))
 
 
-def name_says_falling(w, room):
-    return says(words.room_words(w.catalogue, room)["name"].lower(), kinds()["ramshackle"]["words"])
+def name_says_old(w, room):
+    return says(words.room_words(w.catalogue, room)["name"].lower(), kinds()["ramshackle"]["words"] + kinds()["old_names"])
 
 
 def state_of(w, rooms, kind):
@@ -171,7 +171,7 @@ def state_of(w, rooms, kind):
     if kind == "ruin":
         return "roofed" if any(says(said_by(w, room), table["part_roofs"]) for room in rooms) else "old"
     read = {room: (w.resolve(room).get("materials") or {}).get("state") for room in rooms}
-    if not any(state in table["old_states"] or (not state and name_says_falling(w, room)) for room, state in read.items()):
+    if not any(state in table["old_states"] or (not state and name_says_old(w, room)) for room, state in read.items()):
         return "kept"
     return "ramshackle" if table["types"][kind].get("ramshackle") and any(falling_down(w, room) for room in rooms) else "old"
 

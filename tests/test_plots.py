@@ -276,10 +276,10 @@ class Footing(unittest.TestCase):
                 self.assertEqual(plot_house.asked(w, ["1"]), {})
         self.assertTrue(all(row["why"] for row in plot_house.table()["waits"].values()))
 
-    def test_a_name_says_a_house_is_falling_down_where_nothing_was_read(self):
+    def test_a_name_says_a_house_is_old_or_falling_down_where_nothing_was_read(self):
         w = self.world({"1": {}})
         for name, description, read, want in (("Decrepit Hut", "This ramshackle old hut still stands.", "", "ramshackle"), ("A Hut", "A spade is leaning against the wall.", "", "kept"),
-                                              ("Decrepit Hut", "", "well_kept", "kept"), ("Lean-to", "", "", "kept")):
+                                              ("Decrepit Hut", "", "well_kept", "kept"), ("An Overgrown Hut", "", "", "old"), ("Lean-to", "", "", "kept")):
             w.resolve = lambda room, read=read: {"materials": {"state": read}}
             with mock.patch("bake.room_rules.room_facts.words.room_words", return_value={"name": name, "description": description}):
                 self.assertEqual(kit_house.state_of(w, ["1"], "hut"), want, (name, read))

@@ -350,6 +350,8 @@ def standing_for(w, rooms, front):
     ways = [way for way in ways if way[0] in ground]
     choice = fit(model, front, ways, room, family(model), storey_span(w, rooms))
     if not choice["model"]:
+        if plot_house.asked(w, rooms).get("footing") == plot_house.PLOT:
+            return {"model": "", "front": {}, "by": "plot"}
         design = kit_house.design_of(w, ground, sorted(looks_of(model)), front, ways, builders(w, ground))
         if design:
             return {"model": kit_house.file_of(design), "front": front, "by": "kit"}

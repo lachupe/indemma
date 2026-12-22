@@ -151,6 +151,7 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
 - **Plot**: rooms of a whole or half cell at full scale on one floor. The house is as large as its rooms and its walls are their walls, so on entering only
   the roof goes. The edge step names the design (`bake/edges/plots.py`), `python3 -m tools.house_lab.plot_houses NAME` builds its file in `data/house_kit/plots/`,
   and `HouseKitCrown.wall_plans()` stands it on its rooms like a house of Bree. A design nobody built stops the step with that command.
+  A made model that has a doorway on every way out stands before it; where none has, the plot is asked before a kit house is fitted into the room.
 - **Fitted**: squeezed rooms, ruins, and houses on the open land. One whole house at one scale inside the room (`data/house_kit/plain/`).
 
 The rule acts in every place. `data/house_kit/plot_houses.json` holds the looks by people and wall, and `own_plans`: the towns that draw their houses from a plan
