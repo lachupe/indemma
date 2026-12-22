@@ -11,6 +11,7 @@ import numpy as np
 
 from bake.edges import doorway_openings
 from bake.room_rules import wall_kits
+from bake.room_rules.side_records import plot_house
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 from tools.house_lab import block_roof as B
 from tools.house_lab import elven_roofs, part_mesh
@@ -363,6 +364,20 @@ class PaintedDoors(unittest.TestCase):
         self.assertEqual(self.painted(self.around, []), {})
         self.assertEqual(self.painted(self.around, [self.hidden["south"], seen]), {})
 
+    def test_a_hidden_door_its_own_words_name_is_never_painted_shut(self):
+        for names, painted in ((("a",), False), (("a", "b"), False), (("b",), False), ((), True)):
+            door = way("1", "north", "12", "south")
+            for face in names:
+                door["faces"][face]["covered"] = False
+            if names == ("b",):
+                door["faces"]["b"]["room"], door["faces"]["a"]["room"] = "1", "12"
+                door["faces"]["b"]["dir"], door["faces"]["a"]["dir"] = "north", "south"
+            for ways in ([door], [door, self.hidden["south"]]):
+                self.assertEqual(bool(self.painted(self.around, ways)), painted, (names, len(ways)))
+        street = way("1", "north", "12", "south")
+        street["faces"]["b"]["covered"] = False
+        self.assertTrue(self.painted(self.around, [street]), "a door the street's words alone name is not the house's own")
+
     def test_it_faces_a_street_before_any_other_open_room(self):
         rows = {room: row if room in ("1", "14") else [*row[:9], "FIELD", "", ""] for room, row in self.around.items()}
         self.assertEqual({self.painted(rows, [self.hidden["north"]], key)["1"] for key in self.keys}, {"south"})
@@ -458,20 +473,36 @@ class JoinedHouses(unittest.TestCase):
             with self.subTest(group=group), self.assertRaises(elven_roofs.NoJoin):
                 self.shares(self.rows(group), "gentle")
 
+    def house_of_rows(self, said: list[dict], roofs: dict[str, dict], under: dict[str, str], rows: dict[str, list], icon: str = "town") -> list[list[str]]:
+        ids = {f"mume:{room}": room for room in ("1", "2", "5", "6")}
+        return elven_roofs.joined_houses(said, ids, roofs, under, {"space:made-up": {"rooms": rows}}, lambda _frame: icon)
+
     def test_a_row_joins_rooms_a_hidden_door_parts_and_nothing_else_does(self):
         roofs = {room: {"family": "elven", "block": room, "frame": "space:made-up"} for room in ("1", "2")}
-        ids, hidden, said = {"mume:1": "1", "mume:2": "2", "mume:5": "5", "mume:6": "6"}, way("1", "east", "2", "west"), {"rooms": ["mume:1", "mume:2"], "room": "1, 2"}
-        joined = elven_roofs.joined_houses([said, {"rooms": ["mume:5", "mume:6"], "room": "5, 6"}], ids, roofs, {})
+        hidden, said = way("1", "east", "2", "west"), {"rooms": ["mume:1", "mume:2"], "room": "1, 2", "source": "a person", "why": "one house"}
+        rows = {"1": ground(0, 0), "2": ground(1, 0)}
+        joined = self.house_of_rows([said, {"rooms": ["mume:5", "mume:6"], "room": "5, 6"}], roofs, {}, rows)
         self.assertEqual(joined, [["1", "2"]])
         self.assertEqual(elven_roofs.houses_of(roofs, {}, [hidden]), [["1"], ["2"]])
         self.assertEqual(elven_roofs.houses_of(roofs, {}, [hidden], joined), [["1", "2"]])
-        frames = {"space:made-up": {"rooms": {"1": ground(0, 0), "2": ground(1, 0)}}}
+        frames = {"space:made-up": {"rooms": rows}}
         made = elven_roofs.house_table(roofs, {}, frames, [hidden], {"1": "mume:1", "2": "mume:2"}, joined, [])
         self.assertEqual([made[room]["joined"] for room in ("1", "2")], [["1", "2"]] * 2)
         self.assertEqual(elven_roofs.house_table(roofs, {}, frames, [hidden], {"1": "mume:1", "2": "mume:2"}), {})
         with self.assertRaises(elven_roofs.NoJoin):
-            elven_roofs.joined_houses([said], ids, {"1": roofs["1"]}, {})
-        self.assertEqual(elven_roofs.joined_houses([said], ids, {"1": roofs["1"], "3": roofs["2"]}, {"2": "3"}), [["1", "2"]], "a ground room counts under its own upper room")
+            self.house_of_rows([said], {"1": roofs["1"]}, {}, rows)
+        self.assertEqual(self.house_of_rows([said], {"1": roofs["1"], "3": roofs["2"]}, {"2": "3"}, rows), [["1", "2"]], "a ground room counts under its own upper room")
+
+    def test_a_row_for_elven_rooms_keeps_the_rule_of_every_joined_house(self):
+        roofs = {room: {"family": "elven", "block": room, "frame": "space:made-up"} for room in ("1", "2")}
+        said, rows = {"rooms": ["mume:1", "mume:2"], "room": "1, 2", "source": "a person", "why": "one house"}, {"1": ground(0, 0), "2": ground(1, 0)}
+        self.assertEqual(self.house_of_rows([said], roofs, {}, rows), [["1", "2"]])
+        large = {**rows, "2": [0.5, -0.5, 1.5, 1.0, *rows["2"][4:]]}
+        for facts, held, icon, why in (({"source": ""}, rows, "town", "its source"), ({"why": ""}, rows, "town", "its reason"), ({}, rows, "village", "outside a town"),
+                                       ({}, large, "town", "more than 2 cells"), ({}, {**rows, "2": ground(0, 2)}, "town", "one rectangle"),
+                                       ({}, {**rows, "2": ground(1, 0, lift=LEVEL_HEIGHT)}, "town", "one floor")):
+            with self.subTest(why=why), self.assertRaisesRegex(plot_house.BadJoin, why):
+                self.house_of_rows([{**said, **facts}], roofs, {}, held, icon)
 
     def test_the_outer_wall_runs_on_past_a_seam_unless_another_wall_meets_it_there(self):
         rows = {**self.rows(self.groups["a cell and a half"]), "7": ground(1.5, 0.5, "open"), "8": ground(1.5, 0.5, "open", lift=LEVEL_HEIGHT)}

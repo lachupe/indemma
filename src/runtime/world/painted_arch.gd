@@ -25,7 +25,7 @@ static func face_on(catalogue: MapCatalogue, edge: String) -> Array:
 
 static func shown_on(catalogue: MapCatalogue, edge: String) -> bool:
 	var face := face_on(catalogue, edge)
-	return not face.is_empty() and catalogue.house_shut(HouseKitRoofs.house_of(str(face[0])))
+	return not face.is_empty() and catalogue.house_shut(HouseKitRoofs.house_seen(catalogue, str(face[0])))
 
 static func of_side(pieces: SidePieces, catalogue: MapCatalogue, edge: String, tile: Vector4i) -> PaintedArch:
 	var face := face_on(catalogue, edge)
@@ -102,7 +102,6 @@ func door(row: Array, foot: float) -> Dictionary:
 	var plain := row.duplicate()
 	plain[1] = []
 	plain[2] = PLAIN_SHADE
-	plain[7] = false
 	var count := leaf.count_in(Vector2(clear.x * 2.0, clear.y))
 	var across := clear.x * 2.0 / (leaf.size.x * count)
 	var tall := clear.y / leaf.size.y
@@ -115,5 +114,6 @@ func door(row: Array, foot: float) -> Dictionary:
 
 static func drawn(row: Array, mesh_name: String, path: String, pose: Transform3D) -> Array:
 	var made := ClosedBays.laid(row, mesh_name, [pose])
+	made[7] = false
 	made.append({"path": path, "own": OWN, "mirror": mesh_name.ends_with(":m")})
 	return made

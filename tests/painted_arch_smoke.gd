@@ -189,6 +189,49 @@ func found_from_another_room() -> void:
 	draw.free()
 	forget_roofs()
 
+func half_known_house_stands_by_itself() -> void:
+	var map := painted_town("south", way_row("covered", "covered"), ["home", "annex"])
+	var rows := WayRecords.sides(map).duplicate()
+	var other := way_row("covered", "covered")
+	other["key"] = "annex:north|alley:south"
+	other["faces"]["a"].merge({"room": "annex", "far": "alley"}, true)
+	other["faces"]["b"].merge({"room": "alley", "far": "annex"}, true)
+	rows[other["key"]] = other
+	var file := WayRecords.new()
+	file.found = true
+	file.side_rows = rows
+	map.set_meta(&"way_records", file)
+	for room: String in ["home", "annex"]:
+		(houses()[room] as Dictionary)["joined"] = ["home", "annex"]
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	policy.visit("home")
+	check(PaintedArch.shown_on(map, PLAIN), "one room of a joined house known, its own ways hidden: its painted door stands")
+	policy.learn("alley", "south")
+	check(PaintedArch.shown_on(map, PLAIN), "a door found at the other room, still unknown, does not move it")
+	policy.visit("annex")
+	check(not PaintedArch.shown_on(map, PLAIN), "known as one house, whose door is found, it has none")
+	policy.configure(map, {}, true)
+	policy.visit("home")
+	policy.visit("annex")
+	check(PaintedArch.shown_on(map, PLAIN), "known as one house with every way hidden, it has one")
+	policy.learn("home", "north")
+	check(not PaintedArch.shown_on(map, PLAIN), "and none once one is found")
+	forget_roofs()
+
+func only_the_wall_has_a_footing() -> void:
+	for side: int in 4:
+		var normal := RectIndex.side_normal(side)
+		var arch := arch_for(16.0, normal)
+		var groups := two_faced(side_as_baked(16.0, false), arch.middle, normal)
+		for row: Array in groups.values():
+			row[7] = true
+		var painted := arch.over(groups)
+		var made := made_rows(painted)
+		check_eq(made.size(), 3, "a doorway and two leaves in the %s" % Grid.SIDES[side])
+		check(made.all(func(row: Array) -> bool: return row[7] == false), "none of them lays a course at the wall's foot, as no doorway does")
+		check(painted.values().all(func(row: Array) -> bool: return row in made or row[7] == true), "the wall beside it keeps its own")
+
 func lamps_keep_clear() -> void:
 	var map := painted_town("south", way_row("covered", "covered"))
 	var policy := DiscoveryPolicy.of(map)
@@ -213,6 +256,8 @@ func run() -> void:
 	painted_while_shut()
 	gone_once_seen()
 	found_from_another_room()
+	half_known_house_stands_by_itself()
+	only_the_wall_has_a_footing()
 	lamps_keep_clear()
 	JsonFile.forget()
 	print("painted_arch_smoke: %s" % ("FAILED" if failed else "ok"))

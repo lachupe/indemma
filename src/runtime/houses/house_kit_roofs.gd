@@ -66,6 +66,12 @@ static func one_house(catalogue: MapCatalogue, room: String) -> bool:
 			and rooms.all(func(one: String) -> bool: return roofed(catalogue.layout, one)) and catalogue.house_known(rooms)
 
 
+static func house_seen(catalogue: MapCatalogue, room: String) -> Array:
+	var mates := joined_to(room)
+	return house_of(room) if mates.is_empty() or one_house(catalogue, room) \
+			else house_of(room).filter(func(one: String) -> bool: return one == room or not mates.has(one))
+
+
 static func seen_as(catalogue: MapCatalogue, rooms: Array) -> Array:
 	return rooms.map(func(room: String) -> Array: return [one_house(catalogue, room), untold_sides(catalogue, room)])
 

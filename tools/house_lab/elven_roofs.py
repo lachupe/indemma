@@ -260,7 +260,12 @@ def shares_in(world, rows: dict, looks: dict, roofs: dict[str, dict], joined: li
     return out
 
 
-def joined_houses(said: list[dict], ids: dict[str, str], roofs: dict[str, dict], under: dict[str, str]) -> list[list[str]]:
+def joined_houses(said: list[dict], ids: dict[str, str], roofs: dict[str, dict], under: dict[str, str], frames: dict[str, dict], icon_of: Callable[[str], str]) -> list[list[str]]:
+    def ground_at(room: str) -> plot_house.Ground:
+        frame = roofs[under.get(room, room)]["frame"]
+        row = frames[frame]["rooms"][room]
+        return plot_house.Ground(room, frame, tuple(row[:4]), float(row[6]), plots_beside.floor_of(row))
+
     out = []
     for row in said:
         rooms = sorted((ids[key] for key in row["rooms"] if key in ids), key=int)
@@ -268,7 +273,7 @@ def joined_houses(said: list[dict], ids: dict[str, str], roofs: dict[str, dict],
         if ours and (len(ours) != len(row["rooms"]) or len({roofs[under.get(room, room)]["frame"] for room in ours}) != 1):
             raise NoJoin("the rooms %s are joined, and %s of them lie under a planned roof of one place" % (row["room"], ", ".join(ours)))
         if ours:
-            out.append(rooms)
+            out.append(sorted(plot_house.rooms_of_join(row, ids, ground_at, icon_of), key=int))
     return out
 
 
@@ -357,13 +362,17 @@ def painted_on(rows: dict, house: list[str], key: str) -> tuple[str, str] | tupl
     return ()
 
 
+def names_own_door(ways: list[dict], house: list[str]) -> bool:
+    return any(face.get("secret") and not face.get("covered", True) and str(face["room"]) in house for way in ways for face in way["faces"].values())
+
+
 def house_table(roofs: dict[str, dict], under: dict[str, str], frames: dict[str, dict], ways: list[dict], stable: dict[str, str],
                 joined: list[list[str]] = (), edges: list[dict] = ()) -> dict[str, dict]:
     out, by_hand = {}, {room: rooms for rooms in joined for room in rooms}
     for house in houses_of(roofs, under, ways, joined):
         roof = roofs[under.get(house[0], house[0])]
         rows = frames[roof["frame"]]["rooms"]
-        wall = painted_on(rows, house, stable[house[0]]) if plots.shut(ways, house) else ()
+        wall = painted_on(rows, house, stable[house[0]]) if plots.shut(ways, house) and not names_own_door(ways, house) else ()
         for room in house if wall or any(room in by_hand for room in house) else ():
             rooms = by_hand.get(room, [])
             out[room] = {"family": roof["family"], "rooms": house, **({"painted": wall[1]} if wall and room == wall[0] else {}),
@@ -388,7 +397,7 @@ def build(name: str = "", world=None) -> dict:
         roofs.update(roofs_in(world, frame, frames[frame]["rooms"], looks, name, shown))
     under = columns_of([list(map(str, cluster["rooms"])) for cluster in world.clusters.values()], roofs, frames)
     stable = stable_keys()
-    joined = joined_houses(plot_house.table()["joined"]["houses"], {key: room for room, key in stable.items()}, roofs, under)
+    joined = joined_houses(plot_house.table()["joined"]["houses"], {key: room for room, key in stable.items()}, roofs, under, frames, lambda frame: world.spaces[frame].get("icon", ""))
     for frame in looks["places"]:
         tops = [tops for tops in (tops_of(rooms, under) for rooms in joined) if len(tops) > 1 and roofs[tops[0]]["frame"] == frame]
         for room, share in shares_in(world, frames[frame]["rooms"], looks, roofs, tops, name, shown).items() if tops else ():

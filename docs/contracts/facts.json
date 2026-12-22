@@ -8841,29 +8841,47 @@
   },
   {
    "id": "house.painted_side",
-   "sees": "on which wall of a house on its plot, or of an elven house under a roof of the kit, a painted shut door stands, when every way out of the house is hidden: one of its outer walls that meet a street in their middle (none: any open room), by a hash of the house's stable key. The hidden way is never asked, so the two may share a wall by chance, and do where one wall alone meets an open room. Never a wall a neighbour's house or a room of its own touches, nor one with a trade's open counter; no such wall, no painted door. The door has one size for a wall of a cell or more and one for a shorter wall, in the middle of its room's wall. The gable of an inn, shop or smithy whose doors are all hidden turns to it, for good. Street lamps keep clear of it whatever the player knows. An elven house is the rooms under one roof block, those of the same building straight below them those a way in view joins to them and those a hand joined; the wall is on the lowest storey that meets open ground; its walls and its key meet the same rule, only an open room a storey off counts for nothing",
+   "sees": "on which wall of a house on its plot a painted shut door stands, when every way out of the house is hidden: one of its outer walls that meet a street in their middle (none: any open room), by a hash of the house's stable key. The hidden way is never asked, so the two may share a wall by chance, and do where one wall alone meets an open room. Never a wall a neighbour's house or a room of its own touches, nor one with a trade's open counter; no such wall, no painted door. The door has one size for a wall of a cell or more and one for a shorter wall, in the middle of its room's wall. The gable of an inn, shop or smithy whose doors are all hidden turns to it, for good. Street lamps keep clear of it whatever the player knows. An elven house under a roof of the kit has its own row, house.painted_arch_side",
    "stage": "3 bake Python",
    "owner": "bake/edges/plots.py:painted_side",
-   "record": "data/world/edges.json.gz#plots design: the mark p and the side's letter in the room's word, and `key`, the house's stable key; data/house_kit/plots/<design>.json `painted` {side, ways, out, ground, frames, front, hung}, built by tools/house_lab/plot_houses.py:painted_part; data/house_kit/elven_roofs.json `houses`: each room of such a house with `rooms`, the house's, and on the room whose wall it is `painted`, the side; written by tools/house_lab/elven_roofs.py:house_table",
+   "record": "data/world/edges.json.gz#plots design: the mark p and the side's letter in the room's word, and `key`, the house's stable key; data/house_kit/plots/<design>.json `painted` {side, ways, out, ground, frames, front, hung}, built by tools/house_lab/plot_houses.py:painted_part",
    "readers": [
     "tools/house_lab/plot_houses.py",
     "bake/verification/place_checks.py",
     "src/runtime/houses/house_kit_crown.gd",
     "src/runtime/houses/house_ways.gd",
     "src/runtime/houses/street_dressing.gd",
-    "tools/house_lab/elven_roofs.py",
-    "src/runtime/houses/house_kit_roofs.gd"
+    "tools/house_lab/elven_roofs.py"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_plots.py",
-    "tests/house_ways_smoke.gd",
+    "tests/house_ways_smoke.gd"
+   ],
+   "drawn_check": "tests/house_ways_smoke.gd (the painted wall's pieces, the other wall those of a house without a way); tests/test_plots.py PaintedDoors (the same bytes wherever the hidden way is)",
+   "ticket": "FIX.1503 (ADR 0504)",
+   "state": "settled"
+  },
+  {
+   "id": "house.painted_arch_side",
+   "sees": "whether an elven house under a roof of the kit has a painted shut door, and on which wall: when every way out of it is hidden and its own words name none of them. An elven house is the rooms under one roof block, those of the same building straight below them, those a way in view joins to them and those a hand joined. The wall is on the lowest storey that meets open ground, chosen by the rule of the plots (house.painted_side) with the house's stable key, never by the hidden way; only an open room a storey off counts for nothing. The door has one size, the kit's 4 m bay in the middle of its room's wall; a shorter wall has none (house.painted_arch). In the game it stands while every way out is still unfound. A joined house the player does not know as one yet (house.one_house) is asked as the room by itself, with the rooms no hand joined to it, so nothing found at the other room moves it",
+   "stage": "house kit export",
+   "owner": "tools/house_lab/elven_roofs.py:house_table",
+   "record": "data/house_kit/elven_roofs.json `houses`: each room of such a house with `rooms`, the house's, and on the room whose wall it is `painted`, the side",
+   "readers": [
+    "src/runtime/houses/house_kit_roofs.gd",
+    "src/runtime/world/painted_arch.gd",
+    "src/runtime/houses/street_dressing.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
     "tests/test_family_parts.py",
     "tests/painted_arch_smoke.gd"
    ],
-   "drawn_check": "tests/house_ways_smoke.gd (the painted wall's pieces, the other wall those of a house without a way); tests/test_plots.py PaintedDoors (the same bytes wherever the hidden way is)",
-   "ticket": "FIX.1503, FIX.1524 (ADR 0504)",
+   "drawn_check": "tests/painted_arch_smoke.gd (the wall that has it and the others; Discovery off, shut, found, a joined house half known)",
+   "ticket": "FIX.1524 (ADR 0504)",
    "state": "settled"
   },
   {
