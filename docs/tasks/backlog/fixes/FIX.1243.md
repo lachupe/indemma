@@ -14,6 +14,8 @@ landed: "9e386b9f3cf5 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 3c01a9e4 (Antigravity subagent)", "day": "2026-12-19", "sha": "9e386b9f3c", "verdict": "land", "check": ["way_object_rows_smoke", "way_object_smoke"], "source": "reviewer's own transcript, Antigravity session 3c01a9e4 (verdict PASS); it judged the diff of 9e386b9f3c, compared line by line on 2026-12-22", "landed": "9e386b9f3cf5 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["07a002b3eb12eb93254720d296a07abb"]
+stage: "shots"
+stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
 ---
 
 # FIX.1243 — The Guardroom (103155): its door is missing, the arched doorway stands empty

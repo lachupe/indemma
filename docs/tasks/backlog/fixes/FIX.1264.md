@@ -14,6 +14,8 @@ landed: "a4463354da62 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer c9693a93 (Antigravity subagent)", "day": "2026-12-18", "sha": "a4463354da", "verdict": "land", "check": ["examine_popup_smoke"], "source": "reviewer's own transcript, Antigravity session c9693a93 (verdict PASS at a4463354da)", "landed": "a4463354da62 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["128622edb3f87a4529ffeada2b119900"]
+stage: "shots"
+stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
 ---
 
 # FIX.1264 — Clicking a mob opens two examine windows and big window distorts right-side text vertically

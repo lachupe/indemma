@@ -14,6 +14,8 @@ landed: "b699fdec848d 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 4ee6e93f (Antigravity subagent)", "day": "2026-12-19", "sha": "b699fdec84", "verdict": "land", "check": ["thing_card_smoke", "keeper_card_smoke"], "source": "reviewer's own transcript, Antigravity session 4ee6e93f (verdict PASS at b699fdec84)", "landed": "b699fdec848d 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["87b56c54177ea871accdbee7e639eb40"]
+stage: "shots"
+stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
 ---
 
 # FEAT.668 — Add group action to player and mob context menus

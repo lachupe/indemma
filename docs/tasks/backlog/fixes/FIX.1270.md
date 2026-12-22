@@ -14,6 +14,8 @@ landed: "f1bef829a7f0 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 0316dbaf (Antigravity subagent)", "day": "2026-12-19", "sha": "f1bef829a7", "verdict": "land", "check": ["climb_way_animation_smoke"], "source": "reviewer's own transcript, Antigravity session 0316dbaf (verdict PASS); it judged the diff of f1bef829a7, compared line by line on 2026-12-22", "landed": "f1bef829a7f0 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["ac3f7dd036dced66463ed08839c2b2c2"]
+stage: "shots"
+stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
 ---
 
 # FIX.1270 — Severe animation stutter when moving down from Passage through the Trees (614)

@@ -14,6 +14,8 @@ landed: "96a7a92e5fc3 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 51c4855c (Antigravity subagent)", "day": "2026-12-19", "sha": "96a7a92e5f", "verdict": "land", "check": ["curtain_wall_seat_smoke"], "source": "reviewer's own transcript, Antigravity session 51c4855c (verdict PASS); it judged the diff of 96a7a92e5f, compared line by line on 2026-12-22", "landed": "96a7a92e5fc3 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["a9f18ae6f6a125cce9866e965a6e3684"]
+stage: "shots"
+stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
 ---
 
 # FIX.1244 — Curtains hang in thin air inside the room, not on its wall (5616 The Hidden Passage)

@@ -14,6 +14,8 @@ landed: "c6bf362d3b42 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer efd3ca70 (Antigravity subagent)", "day": "2026-12-19", "sha": "c6bf362d3b", "verdict": "land", "check": ["foot_ground_owned_smoke"], "source": "reviewer's own transcript, Antigravity session efd3ca70 (verdict PASS); it judged the diff of c6bf362d3b, compared line by line on 2026-12-22", "landed": "c6bf362d3b42 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["cb052f8805159900282258f4cb780567"]
+stage: "shots"
+stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
 ---
 
 # FIX.1250 — End of the Path (8344): the west side flickers

@@ -14,6 +14,8 @@ landed: "555788ae0b0f 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 79c72b9a (Antigravity subagent)", "day": "2026-12-19", "sha": "555788ae0b", "verdict": "land", "check": ["test_ground_ways.py", "way_records_smoke"], "source": "reviewer's own transcript, Antigravity session 79c72b9a (verdict PASS); it judged the diff of 555788ae0b, compared line by line on 2026-12-22", "landed": "555788ae0b0f 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["680ce309e92b31aedd22e55b0da7dc03", "ab56e06e6b77f9cd6539f116db46e23d"]
+stage: "shots"
+stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
 ---
 
 # FIX.1248 — A Creaking Bridge (8537): its ladder sinks into the rock, and the figure stands in the air when coming up

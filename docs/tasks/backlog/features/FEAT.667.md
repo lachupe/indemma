@@ -14,6 +14,8 @@ landed: "09cdf2d2c954 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer f41356e4 (Antigravity subagent)", "day": "2026-12-18", "sha": "09cdf2d2c9", "verdict": "land", "check": ["wave4_dialogs_smoke"], "source": "reviewer's own transcript, Antigravity session f41356e4 (verdict PASS at 09cdf2d2c9)", "landed": "09cdf2d2c954 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["5ed7e355e9b587c0220cab2af31089e7"]
+stage: "shots"
+stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
 ---
 
 # FEAT.667 — Global reader full vertical height with margins and auto-load default option

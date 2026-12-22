@@ -14,6 +14,8 @@ landed: "36bd3100170c 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 23a9b519 (Antigravity subagent)", "day": "2026-12-19", "sha": "36bd310017", "verdict": "land", "check": ["dome_ceiling_smoke"], "source": "reviewer's own transcript, Antigravity session 23a9b519 (verdict PASS); it judged the diff of 36bd310017, compared line by line on 2026-12-22", "landed": "36bd3100170c 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["d2764da16b56e0e4d6839b1e5f9b3642", "ce6d3cf5e61881332e271c2afd0b6d1b", "7a92a1752df7f8b45328ffac13f9612b"]
+stage: "shots"
+stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
 ---
 
 # FIX.1240 — A bar splits domed and vaulted ceilings down their middle, and a dome's picture is stretched with no dome mapping (119746, 103161, 37253)

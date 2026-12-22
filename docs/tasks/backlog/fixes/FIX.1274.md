@@ -14,6 +14,8 @@ landed: "9e300a2672d2 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 3e661500 (Antigravity subagent)", "day": "2026-12-19", "sha": "9e300a2672", "verdict": "land", "check": ["test_props_bake.py", "test_props_sky_layer.py"], "source": "reviewer's own transcript, Antigravity session 3e661500 (verdict PASS); it judged the diff of 9e300a2672, compared line by line on 2026-12-22", "landed": "9e300a2672d2 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["c53e824b44415fe14dcfbf107497ad16"]
+stage: "shots"
+stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
 ---
 
 # FIX.1274 — Crystal clusters still appear on floor in Felak Barazinkheled (33)

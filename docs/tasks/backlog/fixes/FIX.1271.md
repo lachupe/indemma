@@ -14,6 +14,8 @@ landed: "1f02f842c234 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer d1ee9da6 (Antigravity subagent)", "day": "2026-12-18", "sha": "1f02f842c2", "verdict": "land", "check": ["lighting_smoke"], "source": "reviewer's own transcript, Antigravity session d1ee9da6 (verdict PASS at 1f02f842c2)", "landed": "1f02f842c234 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["b4cbf15e11c68b5846249a9bccc636b4"]
+stage: "shots"
+stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
 ---
 
 # FIX.1271 — Mob and prop shadows render with strange stippled/dithered artifacts
