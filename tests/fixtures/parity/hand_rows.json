@@ -547,6 +547,21 @@
  "ditch_fault": [
   {
    "value": {
+    "width": 2.0,
+    "depth": 1.0
+   },
+   "fault": ""
+  },
+  {
+   "value": {
+    "side": [],
+    "width": 2.0,
+    "depth": 1.0
+   },
+   "fault": "ditch is not {side, width, depth}"
+  },
+  {
+   "value": {
     "side": "north",
     "width": 2.0,
     "depth": 1.0

@@ -1124,7 +1124,7 @@ def candidates(c, key, given=()):
                 at = cn.platform_of(world, faces)
                 rec = dict(rec, platform=round(at[1], 3), tree=cn.tree_of(world, faces)) if at else rec
             ps, land_closed = (cn.lay(sys.modules[__name__], g, rng, rec, ground), True) if rec["blocker"] == cn.CANOPY else \
-                (sb.lay_hedge(sys.modules[__name__], g, rng, by_key[key]), land_closed) if rec.get("by") == "town_edge" and rec["blocker"] == "hedgerow" else \
+                (sb.lay_hedge(sys.modules[__name__], g, rng, by_key[key], not world.get("diked")), land_closed) if rec.get("by") == "town_edge" and rec["blocker"] == "hedgerow" else \
                 (lay_side(g, rng, rec, bool({by_key[key].get("a"), by_key[key].get("b")} & set(world.get("unframed") or ()))), land_closed)
             main_kind = rec["blocker"]
         else:
@@ -1700,6 +1700,7 @@ def report_text(result):
         lines.append("leaf ways whose seat stands no wall (FIX.907, tests/leaf_seat_ratchet.json): %d%s; of them a seat course unlaid: %d%s" % (
             len(result["unseated"]), "  e.g. " + ", ".join("%s %s" % kv for kv in result["unseated"][:6]) if result["unseated"] else "",
             len(result.get("seat_unlaid") or ()), "  " + ", ".join(k for k, _ in result["seat_unlaid"]) if result.get("seat_unlaid") else ""))
+    lines.append("towns' dikes not dug as stated: %d%s" % (len(result.get("dikes") or ()), "".join("\n  " + line for line in result.get("dikes") or ())))
     for t in FAILURES:
         lines.append("%s failures: %d%s" % (t, len(f.get(t, ())), "  e.g. " + ", ".join(str(x) for x in f[t][:6]) if f.get(t) else ""))
     return "\n".join(lines) + "\n"
@@ -2012,7 +2013,7 @@ def plan_of(out_dir):
 def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=None, into=None, given=None):
     """The bake's call (release step 7s, or world_bake.planes_stage after the last land write): stage() over `out_dir`; writes side_pieces.bin
     and the frames' land into `into` (`out_dir` unless given) and returns the report and side_pieces.bin's bytes; the hand lines' sides are noted in `book` (stage()). Stops
-    the bake (SystemExit) on a failure of T0, T1, T3, T7, T8, T9 or T10. `memo`: a bake.side_pieces.side_keys.Memo (stage()); after_planes()
+    the bake (SystemExit) on a town's dike that is not dug as stated (frame_land.dike_faults()) and on a failure of T0, T1, T3, T7, T8, T9 or T10. `memo`: a bake.side_pieces.side_keys.Memo (stage()); after_planes()
     and release() make it under the piece store."""
     from bake.cave_shell import shell_members
     from bake.shared.store import store_path
@@ -2022,6 +2023,9 @@ def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=Non
     store = ways_store or store_path()
     result, framed, text = stage(map_path, out_dir, overlays_dir, shell_members.read(store), frames_to=into, book=book, memo=memo, given=given,
                                  people=people_pieces.stored_ids(store))
+    if result["dikes"]:
+        sys.stderr.write(text)
+        raise SystemExit("side pieces: a town's dike is not dug as stated: " + "; ".join(result["dikes"]))
     if failed(result) or sf.failures(framed):
         sys.stderr.write(text)
         raise SystemExit("side pieces: %d rule failures (%s), %d in frames; see the report above" % (failed(result), "/".join(FAILURES), len(sf.failures(framed))))
@@ -2160,7 +2164,7 @@ def main(argv=None):
         data = sf.write(args.out, result, framed)
         print("wrote %s: %d bytes (and %s beside it)" % (args.out, len(data), sf.WAYS_FILE))
     print("%.0f s" % (time.time() - t0))
-    return 1 if failed(result) or sf.failures(framed) else 0
+    return 1 if result["dikes"] or failed(result) or sf.failures(framed) else 0
 
 
 if __name__ == "__main__":
