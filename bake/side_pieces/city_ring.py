@@ -50,6 +50,7 @@ import zlib
 from collections import Counter
 
 from bake.coarse_plan import plan_world as pw
+from bake.inputs import ditch_spec
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_kits as sk
 
@@ -1014,6 +1015,7 @@ def place_rings(P, R, stones_of, world, city, held, why, counts, extra=None):
 
 GEM_INSET = 0.3
 GEM_GATE = 5.0
+DIG_KINDS = ("ditch",)
 GEM_SIDES = {"north": ((-1, 1), (1, 1), (0, 1)), "south": ((-1, -1), (1, -1), (0, -1)),
              "east": ((1, -1), (1, 1), (1, 0)), "west": ((-1, -1), (-1, 1), (-1, 0))}
 
@@ -1054,7 +1056,8 @@ def lay_gems(P, world, pieces, geos, ground, index, counts):
     """FIX.773: the ring of a drawn gem whose enclosure is a course (Bree's hedge): the side pass's course of that kind (lay_course(), a hedge
     as side_bodies.lay_hedge(), the same body a town's stated hedge is) along each side of the gem's rectangle, `inset` inside its edge, its
     gaps at the gates the bake decided (socket_bed.gates_of()) and at the row's `open` spans, under the pseudo keys ring_key(carrier, n, gem)
-    shown with the room that carries the gem (GemStand.carrier()). The game stands no ring of its own for such a gem: one drawer, the
+    shown with the room that carries the gem (GemStand.carrier()). A side whose land is dug (the row's `ditch`) stands no
+    ditch of its own. The game stands no ring of its own for such a gem: one drawer, the
     town's. Returns {gem id: [keys]}."""
     out = {}
     for row in world.get("gem_rings") or ():
@@ -1073,6 +1076,8 @@ def lay_gems(P, world, pieces, geos, ground, index, counts):
                 key = ring_key(carrier, len(keys), gem)
                 g = P.Geo(key, p, q, n, -P.ENCLOSURE_BAND / 2.0, P.ENCLOSURE_BAND / 2.0, P.sc.run_course(key, 1, P.ENCLOSURE_BAND))
                 ps = clear(lay_course(P, None, g, kind, n, 0.0, ground, line=(p, q)), P.corridors_near(index, *P.box_of(g)), ground)
+                if side in ditch_spec.ditch_sides(row.get("ditch") or {}):
+                    ps = [p for p in ps if p.kind not in DIG_KINDS]
                 if ps:
                     pieces[key], geos[key] = ps, g
                     keys.append(key)

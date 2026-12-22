@@ -478,6 +478,16 @@ class GemRing(unittest.TestCase):
         self.assertEqual(east_gap, [], "the east gate's way stands clear")
         self.assertFalse([p for p in hedge if p.y - cy > 5.0 and 2.5 < p.x - cx < 5.0], "the open span north-east stands no hedge on the north side")
 
+    def test_a_dug_side_stands_no_ditch_of_its_own(self):
+        kinds = {}
+        for dug in ([], ["west", "south"]):
+            keys, pieces, _ = self.lay(dict(self.ROW, ditch={"side": dug, "width": 1.2, "depth": 2.0}) if dug else self.ROW)
+            kinds[len(dug)] = [sorted(p.kind for p in pieces[k]) for k in keys]
+        self.assertTrue(all("ditch" in side for side in kinds[0]))
+        whole = [side for side in kinds[2] if "ditch" in side]
+        self.assertEqual((len(kinds[0]), len(kinds[2]) - len(whole)), (len(kinds[2]), 2))
+        self.assertTrue(all("hedgerow" in side for side in kinds[2]))
+
     def test_a_turned_gem_turns_its_ring(self):
         keys, pieces, _ = self.lay(dict(self.ROW, turn=90.0))
         hedge = [p for k in keys for p in pieces[k] if p.kind == "hedgerow"]

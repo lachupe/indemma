@@ -288,9 +288,10 @@ static func curtain_fault(spec: Variant) -> String:
 static func ditch_fault(ditch: Variant) -> String:
 	if not ditch is Dictionary:
 		return "ditch is not {side, width, depth}"
+	var stated: bool = TypedRead.dict_of(ditch).has("side")
 	var side: Variant = TypedRead.dict_of(ditch).get("side")
 	var sides: Array = side if side is Array else [side]
-	if sides.is_empty() or sides.any(func(s: Variant) -> bool: return not s in CURTAIN_SIDES):
+	if stated and (sides.is_empty() or sides.any(func(s: Variant) -> bool: return not s in CURTAIN_SIDES)):
 		return "ditch is not {side, width, depth}"
 	for key: String in ["width", "depth"]:
 		var v: Variant = TypedRead.dict_of(ditch).get(key)
