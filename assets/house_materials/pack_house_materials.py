@@ -106,6 +106,10 @@ def flattened(plane, share, patch):
     return plane - share * (broad - broad.mean())[:, :, None]
 
 
+def opened(occlusion, face):
+    return np.clip(occlusion, 1e-3, 1.0) ** (np.log(face) / np.log(np.median(occlusion)))
+
+
 def levelled(height, joints):
     low, middle, high = np.percentile(height, (100 * joints * 0.05, 100 * joints, 98))
     if high - low < 1e-3:
@@ -135,6 +139,8 @@ def main():
             healed(windowed(s, make.get("top", 0.0), make.get("blend", 0.0)), make.get("heal", ())) for s in sheets]
         colour = graded(colour, make)
         height, occlusion = (np.clip(flattened(s, make.get("even", 0.0), make.get("patch", PATCH)), 0.0, 1.0) for s in (height, occlusion))
+        if "open" in make:
+            occlusion = opened(occlusion, make["open"])
         low, high = make.get("rough", (0.0, 1.0))
         rough = low + rough * (high - low)
         albedo.append(np.round(np.dstack([colour, levelled(height, make.get("joints", 0.35))]) * 255).astype(np.uint8))

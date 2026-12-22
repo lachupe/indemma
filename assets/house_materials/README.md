@@ -31,4 +31,5 @@ What is done to a set stands in its `make`:
 | `heal` | spots that would show as a pattern, each `[x, y, reach, from x, from y]` in shares of the picture: covered with straw from elsewhere in it |
 | `contrast`, `saturation`, `mean` | grade the colour; `mean` is what the whole layer averages to, so a tint in the table means what it says |
 | `joints` | the share of the picture that counts as joint and darkens |
+| `open` | how lit the middle of the picture is once its own shade is lifted to it (0 to 1), for a scan whose stones stand in deep shade |
 | `rough` | the range the scan's roughness is laid into |
