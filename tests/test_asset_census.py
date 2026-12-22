@@ -129,6 +129,23 @@ class ScratchTree(unittest.TestCase):
         self.assertEqual(statuses["assets/p/Bush_LOD1_leaves.png"], "unreferenced")
         self.assertEqual(statuses["assets/p/Torn_leaves.png"], "used", "a model nobody can read: the stem decides")
 
+    def test_a_file_named_in_a_models_bytes_is_used(self):
+        self.put("src/a.gd", 'const A: String = "res://assets/p/Hut.fbx"\n', True)
+        self.put("assets/p/Hut.fbx", b"\x00Skin.PNG\x00Roof\x00")
+        for name in ("Skin.PNG", "Wall.PNG", "Roof.jpg"):
+            self.put("assets/p/" + name, b"")
+        statuses, _ = self.census()
+        self.assertEqual({name: statuses["assets/p/" + name] for name in ("Skin.PNG", "Wall.PNG", "Roof.jpg")},
+                         {"Skin.PNG": "used", "Wall.PNG": "unreferenced", "Roof.jpg": "unreferenced"})
+
+    def test_every_string_of_nested_and_mixed_json_is_read(self):
+        node = {"key": ["a", 1, ["b", 2.5, {"c": "d"}]], "numbers": [1, 2], "record": "left out", "one": [["e"]]}
+        self.assertEqual(ac.strings_of("x.json", json.dumps(node)), ["key", "a", "b", "c", "d", "numbers", "record", "one", "e"])
+
+    def test_a_path_in_prose_is_a_candidate_and_a_plain_word_is_none(self):
+        self.assertIn(("assets/p/told.glb", False), ac.candidates("See res://assets/p/Told.glb, then go"))
+        self.assertEqual(ac.candidates("Go on. Then rest"), [("go on. then rest", True)])
+
     def test_a_material_the_models_import_names_is_used(self):
         """ADR 0196: a used model ships what its .import names (use_external/path), not only what its glb names."""
         self.put("src/a.gd", 'const MODEL: String = "res://assets/p/Axe.glb"\n', True)

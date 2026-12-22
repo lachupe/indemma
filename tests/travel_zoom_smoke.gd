@@ -351,9 +351,14 @@ func rock_checks(base: float) -> void:
 func place_checks() -> void:
 	var folder: String = test_path("travel_zoom_smoke")
 	DirAccess.make_dir_recursive_absolute(folder)
-	var map_path: String = SeedMaps.write(folder.path_join("map"), LocalSpaces.made_up_map())
+	var adit: Array[String] = [LocalSpaces.made_up_map(),
+		LocalSpaces.room_xml("9", "", "Street", Vector3i(8, 0, 0), "ROAD", {"west": "8", "north": "72"}),
+		LocalSpaces.room_xml("72", "", "Adit", Vector3i(90, 80, 0), "TUNNEL", {"south": "9", "east": "73"}),
+		LocalSpaces.room_xml("73", "", "End of the Adit", Vector3i(91, 80, 0), "TUNNEL", {"west": "72"})]
+	var map_path: String = SeedMaps.write(folder.path_join("map"), SeedMaps.join(adit))
 	var spaces: Dictionary = LocalSpaces.made_up_spaces()
 	(spaces["spaces"] as Dictionary).erase("cave:test")
+	(spaces["spaces"] as Dictionary)["adit:test"] = {"rooms": ["72", "73"], "front": "9 north", "origin": "hand", "display": "portal"}
 	var overlay_path: String = folder.path_join("spaces.json")
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(spaces)) == OK, "the made-up spaces are written")
 	var app: Node3D = (load("res://scenes/world.tscn") as PackedScene).instantiate()
@@ -385,17 +390,20 @@ func places_of(app: Node3D) -> void:
 	var cottage: Dictionary = await paced_in(app, ["40", "41", "40", "41", "40"])
 	var small: float = TravelZoom.ROOM * window.drawn_scale("40")
 	check(window.active_frame == MapLayout.WORLD and small < TravelZoom.ROOM * 0.99, "the cottage is drawn small in the world: %f" % small)
-	check((cottage["bounds"] as Rect2).size.is_equal_approx(Vector2(small * 2.0, small)) and not bool(cottage["rock"]),
-		"a miniature bounds the pace by its own two rooms, at their scale, and is no rock: %s" % cottage)
+	check((cottage["bounds"] as Rect2).size.is_equal_approx(Vector2.ONE * TravelZoom.ROOM) and not bool(cottage["rock"]),
+		"a miniature bounds the pace by its own two rooms, which fill one cell between them, and is no rock: %s" % cottage)
 	check(float(cottage["widest"]) <= maxf(float(cottage["whole"]), float(cottage["rest"])) + 0.05, "pacing in it frames no more than it: %s" % cottage)
 	var tower: Dictionary = await paced_in(app, ["52"])
 	check(window.active_frame == &"tower:test" and (tower["bounds"] as Rect2).size.is_equal_approx(Vector2.ONE * TravelZoom.ROOM) and not bool(tower["rock"]),
 		"an instance bounds the pace by the rooms of the storey walked, a tower is no rock: %s" % tower)
 	var cave: Dictionary = await paced_in(app, ["70", "71", "70", "71", "70"])
-	check(window.active_frame != MapLayout.WORLD and (cave["bounds"] as Rect2).size.is_equal_approx(Vector2(TravelZoom.ROOM * 2.0, TravelZoom.ROOM))
-		and bool(cave["rock"]), "a cave the rules found bounds the pace by its rooms, under rock: %s" % cave)
+	check(window.active_frame == MapLayout.WORLD and (cave["bounds"] as Rect2).size.is_equal_approx(Vector2(TravelZoom.ROOM * 2.0, TravelZoom.ROOM))
+		and bool(cave["rock"]), "a cave the rules found, drawn in place, bounds the pace by its rooms, under rock: %s" % cave)
 	check(float(cave["widest"]) <= maxf(minf(float(cave["whole"]), TravelZoom.ROCK_MAX_SIZE), float(cave["rest"])) + 0.05,
 		"pacing in it frames no more than it, nor past the rock cap: %s" % cave)
+	var adit: Dictionary = await paced_in(app, ["72", "73", "72", "73", "72"])
+	check(window.active_frame == &"adit:test" and (adit["bounds"] as Rect2).size.is_equal_approx(Vector2(TravelZoom.ROOM * 2.0, TravelZoom.ROOM))
+		and bool(adit["rock"]), "a cave drawn as an instance bounds the pace by its rooms, under rock: %s" % adit)
 	var back: Dictionary = await paced_in(app, ["3"])
 	check(not (back["bounds"] as Rect2).has_area() and not bool(back["rock"]), "back in the street nothing bounds the pace: %s" % back)
 
