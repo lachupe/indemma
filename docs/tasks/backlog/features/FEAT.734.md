@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Request
 
 The user, 2026-12-22: 'Yes, add helper, add this check into the skill, may be tabullar. table may be checked once daily over the tool / site. And then, if it is costly, the skill should check back on the caller and propose to use something else first.'
+
+## Validation
+
+test: tests/test_deepseek_price.py (a peak hour exits 3 with the proposal, off-peak and weekends exit 0, --peak-ok exits 0, the page is compared once a day, a changed page is reported).
