@@ -640,10 +640,10 @@ def gate_rooms(world, row, across):
     return n if GATE_NAMED.search(str((every.get(row["room"]) or {}).get("name") or "")) else 1
 
 
-def lay_course(P, e, g, kind, out, off, ground, line=None, mounds=True):
+def lay_course(P, e, g, kind, out, off, ground, line=None, mounds=True, height=None):
     """A hedge, fence or low-wall ring's pieces of one side: the side pass's own course of that kind (side_pieces.lay_course(), a town's
     hedge as side_bodies.lay_hedge()) on the ring's line, standing on the ground, none in the water. `kind`: a ring's (COURSE) or a course kind of
-    the side pass (side_pieces.SPEC). `mounds`: lay_hedge()'s."""
+    the side pass (side_pieces.SPEC). `mounds` and `height`: lay_hedge()'s."""
     import random
     p, q = line or (g.xy(0.0, off), g.xy(g.L, off))
     if math.hypot(q[0] - p[0], q[1] - p[1]) < 0.05:
@@ -652,7 +652,7 @@ def lay_course(P, e, g, kind, out, off, ground, line=None, mounds=True):
     tag = "" if line is None else "%.0f,%.0f" % p
     line = P.Geo(g.key, p, q, out, -half, half, P.sc.run_course(g.key + "#ring" + tag, 1, P.ENCLOSURE_BAND))
     rng = random.Random(zlib.crc32((g.key + "|ring" + tag).encode()))
-    ps = P.sb.lay_hedge(P, line, rng, e, mounds) if kind in ("hedge", "hedgerow") else P.lay_course(line, rng, COURSE.get(kind, kind), 0.0, line.L)
+    ps = P.sb.lay_hedge(P, line, rng, e, mounds, height or P.sb.HEDGE_H) if kind in ("hedge", "hedgerow") else P.lay_course(line, rng, COURSE.get(kind, kind), 0.0, line.L)
     ps, _ = P.stand(ground, ps)
     ps = P.stack_walls(line, ps)
     ps, _ = P.sw.out_of_water(ps, ground)
@@ -1078,7 +1078,7 @@ def lay_gems(P, world, pieces, geos, ground, index, counts):
                 n = turned(*o)
                 key = ring_key(carrier, len(keys), gem)
                 g = P.Geo(key, p, q, n, -P.ENCLOSURE_BAND / 2.0, P.ENCLOSURE_BAND / 2.0, P.sc.run_course(key, 1, P.ENCLOSURE_BAND))
-                ps = clear(lay_course(P, None, g, kind, n, 0.0, ground, line=(p, q), mounds=not row.get("ditch")), P.corridors_near(index, *P.box_of(g)), ground)
+                ps = clear(lay_course(P, None, g, kind, n, 0.0, ground, line=(p, q), mounds=not row.get("ditch"), height=row["enclosure"].get("height")), P.corridors_near(index, *P.box_of(g)), ground)
                 if ps:
                     pieces[key], geos[key] = ps, g
                     keys.append(key)

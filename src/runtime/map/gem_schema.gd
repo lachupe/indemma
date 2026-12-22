@@ -108,6 +108,9 @@ static func gem_fault(value: Variant) -> String:
 		return "enclosure is not {kind, ...}"
 	if row.has("enclosure") and str(row["enclosure"]["kind"]) == "hedge" and not hedge_open_ok(TypedRead.dict_of(row["enclosure"]).get("open", [])):
 		return "hedge open is not a list of [side, from, to]"
+	var ring: Dictionary = TypedRead.dict(row, "enclosure")
+	if ring.has("height") and (not OverlaySchema.finite_number(ring["height"]) or TypedRead.num(ring, "height") <= 0.0):
+		return "enclosure height is not a number over 0"
 	var parts: Variant = row.get("parts", [])
 	if not parts is Array:
 		return "parts is not a list"
@@ -135,15 +138,10 @@ static func settlement_fault(row: Dictionary) -> String:
 		return "settlement is not true or false on an instance_front with a size and an enclosure inset"
 	if not TypedRead.flag(row, "settlement"):
 		return ""
-	var size: Array = TypedRead.arr(row, "size")
 	var parts: Array = TypedRead.arr(row, "parts")
 	for n: int in parts.size():
-		var at: Array = TypedRead.arr(TypedRead.dict_of(parts[n]), "at")
-		if at.size() != 2:
-			return "part %d stands inside the settlement's enclosure" % n
-		var ring := Vector2(TypedRead.num_of(size[0]), TypedRead.num_of(size[1])) * 0.5 - Vector2.ONE * TypedRead.num(enclosure, "inset")
-		if absf(TypedRead.num_of(at[0])) < ring.x - 0.001 and absf(TypedRead.num_of(at[1])) < ring.y - 0.001:
-			return "part %d stands inside the settlement's enclosure" % n
+		if not TypedRead.dict_of(parts[n]).has("at"):
+			return "part %d of the settlement has no at" % n
 	return ""
 
 

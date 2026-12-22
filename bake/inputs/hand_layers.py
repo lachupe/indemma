@@ -152,11 +152,9 @@ def settlement_fault(row):
     size = row.get("size")
     if not isinstance(row["settlement"], bool) or row["gem"] != "instance_front" or not isinstance(size, list) or not _number(inset):
         return "settlement is not true or false on an instance_front with a size and an enclosure inset"
-    if row["settlement"]:
-        for n, part in enumerate(row.get("parts") or []):
-            at = part.get("at")
-            if not at or all(abs(at[i]) < size[i] / 2 - inset - 0.001 for i in (0, 1)):
-                return "part %d stands inside the settlement's enclosure" % n
+    for n, part in enumerate(row.get("parts") or []):
+        if row["settlement"] and "at" not in part:
+            return "part %d of the settlement has no at" % n
     return ""
 
 
@@ -242,6 +240,8 @@ def gem_fault(row):
         return "enclosure is not {kind, ...}"
     if enclosure is not None and enclosure["kind"] == "hedge" and not hedge_open_ok(enclosure.get("open", [])):
         return "hedge open is not a list of [side, from, to]"
+    if enclosure is not None and "height" in enclosure and not (_number(enclosure["height"]) and enclosure["height"] > 0):
+        return "enclosure height is not a number over 0"
     for n, part in enumerate(row.get("parts") or []):
         if not part_ok(part):
             return "part %d is not {piece[, at [east, north], turn, scale, count, corner, near, role]}" % n
