@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-22
+
+Found by reading, 2026-12-22, beside village_lids' hang: a WorkerThreadPool task nobody collects is freed after GDScript has ended and the main thread waits for a lock that is gone. Same leftover on main: CompileWait markers queued at quit (56a24744b5); a SmallTown plan unfinished at quit (e837a2325d). The cure for house plans on feat/house-everywhere-1222: WindowRoofs.end_dropped(). Notes: storage/topics/feat-633/review-43/claude-1221/notes-lids-hang.md.
