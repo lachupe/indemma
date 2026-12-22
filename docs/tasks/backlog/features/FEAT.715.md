@@ -147,3 +147,7 @@ The libraries' tip is now indemma-libs fix/1406-coloured-tell-1222 @ 3b9f3ba4 (r
 ## Input for step 4, 2026-12-22
 
 MUME Testing: the client asked for prac in the same instant as the reply to its read before, and the core refused it as not idle (500 ms after the last sent line). Today the client must ask again. To settle in step 4: a hidden read asked within that half second waits its turn in the queue instead of being refused; a fight or the player's own lines still go first.
+
+## Handover to the laptop, 2026-12-22 09:25
+
+The user moves this session from arch to the laptop. Full handover: ssh arch cat /home/aza/mume/storage/topics/feat-715/HANDOVER.md. Landing with Orga after the bake, in this order: client ffd87fb596, indemma-libs 3b9f3ba4, MMapper d7b464aa. Then record the reviews, close the tickets, and go on with steps 3, 4, 5 and 7. All work is pushed.
