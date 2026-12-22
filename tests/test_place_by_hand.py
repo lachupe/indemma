@@ -259,6 +259,19 @@ class MadeUpLayer(unittest.TestCase):
         self.assertIn("spaces space:s3", out)
         self.assertNotIn("space:s3", layer_of(self.path)["spaces"])
 
+    def test_a_receipt_is_complete_only_when_the_applies_wrote_all_the_spec_states(self):
+        path = os.path.join(self.dir.name, "spec.json")
+
+        def gaps(spec):
+            with open(path, "w") as handle:
+                json.dump(spec, handle)
+            return pbh.receipt_gaps(path)
+        self.assertIsNone(gaps(SPEC))
+        self.apply()
+        self.assertEqual(gaps(SPEC), [])
+        self.assertIn("spaces space:s3", gaps(self.extended()))
+        self.assertEqual(pbh.receipts([path]), 1)
+
     def test_drift_and_a_dry_run_list_nothing_as_written(self):
         pbh.drift(copy.deepcopy(SPEC), "")
         with contextlib.redirect_stdout(io.StringIO()):

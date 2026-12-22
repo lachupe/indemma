@@ -78,8 +78,11 @@ every step and every module it names is the merged tree's (pkg26, 2026-12-11: ma
 beside it only names it. Every check (`--package-status`, `--package-wait`, the slot rules, job.sh's queue, `tools/package_status.py`)
 reads that lock, never a pid, and no reader removes it (a session in its own pid namespace once deleted a live package's record).
 **Specs that are applied already.** `--specs-applied=F` (one file name per line, stated by the specs' owner) leaves these specs out of the
-apply step, because the branch holds their result; the preflight still checks each against the hand layer. An empty file, or a name the
-package does not change, is refused. A resume keeps the list (`<storage>/packages/NAME/specs-stated`).
+apply step, because the branch holds their result. The owner answers for that: the preflight checks where the specs' rooms stand, not
+whether the layer holds the specs' values (`place_by_hand.py check --drift SPEC` does, with Godot). Refused are an empty file, a name the
+package does not change, a spec in another version than the one stated, and a spec without a complete receipt of its apply
+(`place_by_hand.py receipt SPEC...`, no Godot). The version is the spec's git blob on its branch at the start. The start's resumes keep the
+list; after a later change of a spec, apply it on its branch and write its new version behind the name (`NAME VERSION`).
 Records never ride on a branch for main (ADR 0400): a conflict in the hand layers or the fact registry is merged by script; any
 other conflict drops the branch. The tied tickets the package's room prints moved are written on the records branch at once.
 While a package waits for slots, `godot_slot.sh` stops (SIGTERM, `HANG:` line in runs.log and on the board) Light jobs whose command

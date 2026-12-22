@@ -26,8 +26,10 @@
 #   4. the hand specs whose content the package changed (tools/place_by_hand/*.json) are applied with --force (which takes
 #      only older work, FIX.560), those of --spec-order's list first (one file name per line, the owners' order), and the
 #      hand layer committed; those of --specs-applied's list (one file name per line, stated by the specs' owner: already applied
-#      and committed on the branch) are not applied again, but the preflight checks them like the others. A name the package
-#      did not change is refused. The list is kept in <storage>/packages/NAME/specs-stated, so a resume without the option holds it;
+#      and committed on the branch) are not applied again. Refused: a name the package did not change, a spec that is not the version
+#      stated (its git blob, taken from the branch at the start, or written behind the name), one without a complete receipt
+#      (place_by_hand.py receipt). The preflight checks their rooms, not their values. The list and the versions are kept in
+#      <storage>/packages/NAME/specs-stated for this start's resumes;
 #   5. the found layer is refreshed (its one writer is the coordinator): run, accept with flagged entries within
 #      data/count_bands.json's band (FEAT.358: a warn line), bake-input, status;
 #   5a. the preflight (tools/preflight.sh, FEAT.357, about a minute; two to four before a bake, four to seven when the rehearsal bake runs): the Python tests that read committed data and no baked
@@ -267,25 +269,42 @@ room_prints_before() {
 }
 
 refuse_specs() {
-  step "REFUSED: --specs-applied names ${*}, which no branch of the package changes; correct the list and start again"
-  say "coordinator: package $name REFUSED: --specs-applied names a spec the package does not change ($(date +%H:%M))."
+  step "REFUSED: --specs-applied $*; correct the list and start again"
+  say "coordinator: package $name REFUSED: --specs-applied $* ($(date +%H:%M))."
   next_package
   exit 5
 }
+stated_field() { sed -n "s/^start //p" "$log_dir/specs-stated" 2>/dev/null; }
 state_specs() {
-  local f s ref refs=() touched="" strange=()
-  (( resume )) || rm -f "$log_dir/specs-stated"
+  local f s version ref found blob kept_list="" strange=() several=()
+  stated_id="" list_new="$log_dir/specs-stated.new"
+  rm -f "$list_new"
+  if (( resume )) && [[ -n "$(attempt stated)" && "$(attempt stated)" == "$(stated_field)" ]]; then
+    stated_id="$(stated_field)" kept_list="$(sed 1d "$log_dir/specs-stated")"
+  fi
   (( ${#stated[@]} )) || return 0
   for f in "${stated[@]}"; do [[ -n "$(spec_names "$f")" ]] || fail "--specs-applied=$f: the file is missing or names no spec"; done
-  (( ! resume )) || refs+=("land/$name")
   for b in "${branches[@]+"${branches[@]}"}"; do
     git rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null || fail "branch origin/$b does not exist (check the branch name or push it first)"
-    refs+=("origin/$b")
   done
-  for ref in "${refs[@]}"; do touched+="$(git diff --name-only "origin/main...$ref" -- tools/place_by_hand/)"$'\n'; done
-  while IFS= read -r s; do grep -qxF "tools/place_by_hand/$s" <<< "$touched" || strange+=("$s"); done < <(for f in "${stated[@]}"; do spec_names "$f"; done)
-  (( ${#strange[@]} == 0 )) || refuse_specs "${strange[@]}"
-  for f in "${stated[@]}"; do spec_names "$f"; done | awk '!seen[$0]++' > "$log_dir/specs-stated"
+  stated_id="$(date +%s%N)"
+  echo "start $stated_id" > "$list_new"
+  while read -r s version _; do
+    found=""
+    for ref in "${branches[@]+"${branches[@]/#/origin/}"}" $( (( resume )) && echo "land/$name" ); do
+      [[ "$ref" != "land/$name" || -z "$found" ]] || continue
+      git diff --name-only "origin/main...$ref" -- "tools/place_by_hand/$s" | grep -qxF "tools/place_by_hand/$s" || continue
+      blob="$(git rev-parse -q --verify "$ref:tools/place_by_hand/$s")" || continue
+      [[ " $found " == *" $blob "* ]] || found+="${found:+ }$blob"
+    done
+    [[ -n "$found" ]] || { strange+=("$s"); continue; }
+    if [[ -n "$version" ]]; then blob="$(git rev-parse -q --verify "$version^{blob}")" || { strange+=("$s@$version"); continue; }
+    else blob="$(awk -v s="$s" '$1 == s {print $2}' <<< "$kept_list")"; blob="${blob:-$found}"; fi
+    [[ "$blob" != *" "* ]] || { several+=("$s"); continue; }
+    echo "$s $blob" >> "$list_new"
+  done < <(for f in "${stated[@]}"; do spec_names "$f"; done | awk '!seen[$1]++')
+  (( ${#strange[@]} == 0 )) || refuse_specs "names ${strange[*]}, which no branch of the package changes"
+  (( ${#several[@]} == 0 )) || refuse_specs "names ${several[*]}, which several branches hold in different versions"
 }
 
 if (( ! continuing )); then
@@ -330,7 +349,7 @@ if (( ! continuing )); then
     rm -f "$log_dir/failed-phase"
     base="$(git merge-base HEAD origin/main)"
   else
-    rm -f "$log_dir/bake-kept" "$phases_file" "$log_dir/merged" "$log_dir/dropped" "$log_dir/specs-applied"
+    rm -f "$log_dir/bake-kept" "$phases_file" "$log_dir/merged" "$log_dir/dropped" "$log_dir/specs-applied" "$log_dir/specs-stated"
     last=""
     was="$(git rev-parse HEAD)"
     git reset -q --hard
@@ -339,6 +358,7 @@ if (( ! continuing )); then
     base="$(git rev-parse HEAD)"
     room_prints_before "$was"
   fi
+  [[ ! -f "$list_new" ]] || mv "$list_new" "$log_dir/specs-stated"
   premerge="$(git rev-parse HEAD)"
   phase=merge
   for b in "${branches[@]}"; do
@@ -380,7 +400,7 @@ if (( ! continuing )); then
   else
     changed=0
   fi
-  printf 'kind %s\nhome %s\npremerge %s\nbranchbase %s\nbase %s\nlast %s\nchanged %s\n' "$( (( resume )) && echo resume || echo plain)" "$here" "$premerge" "$branchbase" "$base" "${last:--}" "$changed" > "$attempt_file"
+  printf 'kind %s\nhome %s\npremerge %s\nbranchbase %s\nbase %s\nlast %s\nchanged %s\nstated %s\n' "$( (( resume )) && echo resume || echo plain)" "$here" "$premerge" "$branchbase" "$base" "${last:--}" "$changed" "$stated_id" > "$attempt_file"
   carry=()
   for f in "${changelogs[@]+"${changelogs[@]}"}"; do carry+=("--changelog-file=$f"); done
   for f in "${orders[@]+"${orders[@]}"}"; do carry+=("--spec-order=$f"); done
@@ -445,19 +465,35 @@ phase_specs() {
   local really order s kept apply_from
   mapfile -t really < "$log_dir/specs-changed.txt"
   step "specs changed in content: ${#really[@]}"
+  if [[ -s "$log_dir/specs-stated" && ( -z "$(attempt stated)" || "$(attempt stated)" != "$(stated_field)" ) ]]; then
+    step "specs-stated is of another start of $name: not used"
+    rm -f "$log_dir/specs-stated"
+  fi
+  if (( ${#stated[@]} )) && [[ ! -s "$log_dir/specs-stated" ]]; then
+    fail "--specs-applied: the script that started the package kept no versions of the stated specs; start it from a checkout that has this tool"
+  fi
   if [[ -s "$log_dir/specs-stated" ]]; then
-    local package=() left=() strange=() apply=()
+    local package=() left=() strange=() apply=() version now changed_since=()
     mapfile -t package < <(python3 tools/place_by_hand.py changed "$base" HEAD 2>> "$log_dir/apply.log")
-    while IFS= read -r s; do
-      if [[ " ${package[*]} " == *" tools/place_by_hand/$s "* ]]; then left+=("tools/place_by_hand/$s"); else strange+=("$s"); fi
-    done < "$log_dir/specs-stated"
+    while read -r s version; do
+      [[ " ${package[*]} " == *" tools/place_by_hand/$s "* ]] || { strange+=("$s"); continue; }
+      now="$(git rev-parse -q --verify "HEAD:tools/place_by_hand/$s")"
+      if [[ "$now" == "$version" ]]; then left+=("tools/place_by_hand/$s"); else changed_since+=("$s ($now)"); fi
+    done < <(sed 1d "$log_dir/specs-stated")
+    if (( ${#changed_since[@]} )); then
+      fail "stated as applied in another version than the package holds: ${changed_since[*]}; apply it on its branch and state it with its version (\`NAME VERSION\` in the --specs-applied file); nothing was applied"
+    fi
+    if (( ${#left[@]} )); then
+      python3 tools/place_by_hand.py receipt "${left[@]}" > "$log_dir/receipts.log" 2>&1 \
+        || fail "stated as applied without a complete receipt: $(grep -v '^ok' "$log_dir/receipts.log" | paste -sd'; ') (receipts.log); nothing was applied"
+    fi
     if (( ${#strange[@]} && ${#stated[@]} )); then
       fail "--specs-applied names ${strange[*]}, which the merged package does not change (specs-changed.txt); nothing was applied"
     fi
     (( ${#strange[@]} == 0 )) || step "specs stated as applied but no longer in the package: ${strange[*]}"
     for s in "${really[@]+"${really[@]}"}"; do [[ " ${left[*]} " == *" $s "* ]] || apply+=("$s"); done
     really=("${apply[@]+"${apply[@]}"}")
-    step "specs left out of the apply, stated as applied by their owner (${stated[*]:-$log_dir/specs-stated}): ${#left[@]}; the preflight checks them"
+    step "specs left out of the apply, stated as applied by their owner (${stated[*]:-$log_dir/specs-stated}): ${#left[@]}; the preflight checks their rooms"
     printf '%s\n' "${left[@]+"${left[@]}"}" | grep . > "$log_dir/specs-applied"
   else
     : > "$log_dir/specs-applied"

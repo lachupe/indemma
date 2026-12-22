@@ -145,6 +145,28 @@ def written_by(spec):
         return set(json.load(handle))
 
 
+def receipt_gaps(path):
+    """What the spec file states and no apply of it is listed to have written; None where it has no receipt."""
+    with open(path) as handle:
+        spec = json.load(handle)
+    wrote = written_by(spec)
+    return None if wrote is None else sorted(stated(spec) - wrote)
+
+
+def receipts(paths):
+    """`receipt SPEC...`: whether each spec's applies wrote all it states (by the listing, no Godot; the values are not
+    compared, `check --drift` does that). The number of specs without a complete receipt."""
+    bad = 0
+    for path in paths:
+        gaps = receipt_gaps(path)
+        if gaps == []:
+            print("ok %s" % os.path.basename(path))
+            continue
+        bad += 1
+        print("%s: %s" % (os.path.basename(path), "no receipt" if gaps is None else "never written: %s" % ", ".join(gaps[:5])))
+    return bad
+
+
 def note_written(spec, before):
     """Adds what `spec` states to the entries its applies wrote (`before`, None for none listed)."""
     os.makedirs(APPLIED, exist_ok=True)
@@ -1168,6 +1190,8 @@ def main(arguments):
         for path in changed_specs(arguments[1], arguments[2] if len(arguments) > 2 else "HEAD"):
             print(path)
         return
+    if arguments and arguments[0] == "receipt":  # a spec stated as applied (tools/land_package.sh --specs-applied)
+        sys.exit(1 if receipts(arguments[1:]) else 0)
     if arguments and arguments[0] == "move":  # a move carries what is tied to the room (FIX.791 step 8)
         import hand_move  # noqa: PLC0415
         sys.exit(hand_move.main(arguments[1:]))

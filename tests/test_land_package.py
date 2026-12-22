@@ -66,6 +66,10 @@ SPECS = (
     'if a[:1] == ["changed"]:\n'
     '    open(os.environ["CALLS"], "a").write("specs\\n")\n'
     '    print(subprocess.run(["git", "diff", "--name-only", a[1], a[2], "--", "tools/place_by_hand"], capture_output=True, text=True).stdout, end="")\n'
+    'elif a[:1] == ["receipt"]:\n'
+    '    bad = [p for p in a[1:] if "unwritten" in open(p).read()]\n'
+    '    print("\\n".join(p + ": never written: rooms map:1 size" for p in bad))\n'
+    '    sys.exit(1 if bad else 0)\n'
     'elif a[:1] == ["apply"]:\n'
     '    open(os.environ["CALLS"], "a").write("apply:" + a[-1] + "\\n")\n'
 )
@@ -611,6 +615,74 @@ class LandPackage(unittest.TestCase):
                 done, calls = self.run_package("--resume", "pkg", *again)
                 self.assertEqual((done.returncode, self.applied(calls)), (0, ["garden.json"]), done.stdout + done.stderr)
                 self.assertIn("tools/place_by_hand/one.json", (self.tmp / "preflight-args").read_text())
+
+    def steps(self):
+        return (self.storage / "packages/pkg/steps.log").read_text()
+
+    def red_then(self, *args):
+        (self.tmp / "preflight-red").touch()
+        done, _ = self.run_package("pkg", "--alone", *args, "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        (self.tmp / "preflight-red").unlink()
+
+    def test_a_stated_spec_two_branches_hold_in_two_versions_is_refused(self):
+        self.spec_package("one")
+        self.branch("feat/b", **{"tools/place_by_hand/one.json": '{"other": 1}\n'})
+        done, calls = self.run_package("pkg", "--alone", self.stated("one.json\n"), "feat/a", "feat/b")
+        self.assertEqual((done.returncode, calls), (5, []), done.stdout + done.stderr)
+        self.assertIn("one.json, which several branches hold in different versions", self.steps())
+
+    def test_a_stated_spec_changed_after_the_statement_is_refused_until_its_version_is_stated(self):
+        self.spec_package("one", "garden")
+        flag = self.stated("one.json\n")
+        self.red_then(flag)
+        work = self.branch("feat/a", **{"tools/place_by_hand/one.json": '{"fixed": 1}\n'})
+        version = git(work, "rev-parse", "HEAD:tools/place_by_hand/one.json")
+        for again in ((), (flag,)):
+            with self.subTest(again):
+                done, calls = self.run_package("--resume", "pkg", *again, "feat/a")
+                self.assertEqual((done.returncode, self.applied(calls)), (1, []), done.stdout + done.stderr)
+                self.assertIn(f"one.json ({version})", self.steps())
+        done, calls = self.run_package("--resume", "pkg", self.stated(f"one.json {version[:12]}\n"), "feat/a")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertNotIn("one.json", self.applied(calls))
+        self.assertIn("tools/place_by_hand/one.json", (self.tmp / "preflight-args").read_text())
+
+    def test_a_stated_spec_without_a_complete_receipt_is_refused_before_anything_is_applied(self):
+        self.spec_package("one", "garden")
+        self.branch("feat/a", **{"tools/place_by_hand/one.json": '{"unwritten": 1}\n'})
+        done, calls = self.run_package("pkg", "--alone", self.stated("one.json\n"), "feat/a")
+        self.assertEqual((done.returncode, self.applied(calls)), (1, []), done.stdout + done.stderr)
+        self.assertIn("without a complete receipt", self.steps())
+
+    def test_a_refused_start_keeps_the_list_of_the_package_before_it(self):
+        self.spec_package("one", "garden")
+        self.red_then(self.stated("one.json\n"))
+        for wrong, branch in ((self.stated("gone.json\n", "wrong.txt"), "feat/a"), (self.stated("one.json\n"), "feat/none")):
+            with self.subTest(branch):
+                done, calls = self.run_package("pkg", "--alone", wrong, branch)
+                self.assertNotEqual(done.returncode, 0)
+                (self.storage / "packages/pkg/phases").write_text("sync\n")
+                (self.tmp / "preflight-red").touch()
+                done, calls = self.run_package("--resume", "pkg")
+                (self.tmp / "preflight-red").unlink()
+                self.assertEqual(self.applied(calls), ["garden.json"], done.stdout + done.stderr)
+
+    def test_a_list_of_another_start_is_never_used(self):
+        self.spec_package("one")
+        self.red_then(self.stated("one.json\n"))
+        kept = self.storage / "packages/pkg/specs-stated"
+        listed = kept.read_text()
+        tool = self.home / "tools/land_package.sh"
+        new = tool.read_text()
+        old = new.replace(' "$log_dir/specs-stated"\n    last=""', '\n    last=""').replace("\\nstated %s\\n", "\\n").replace(' "$stated_id" > "$attempt_file"', ' > "$attempt_file"')
+        self.assertEqual(new.count("stated %s") - old.count("stated %s"), 1)
+        tool.write_text(old)
+        self.addCleanup(tool.write_text, new)
+        done, calls = self.run_package("pkg", "--alone", "feat/a")
+        self.assertEqual((done.returncode, self.applied(calls)), (0, ["one.json"]), done.stdout + done.stderr)
+        self.assertIn("of another start of pkg: not used", self.steps())
+        self.assertIn("one.json", listed)
 
     def test_a_new_package_of_the_same_name_forgets_the_list(self):
         self.spec_package("one")
