@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "One item ticked, another clicked: Offer and Sell both act on the clicked one, and Sell names it"}
+topic_plan: "self"
+fast_check: "tests/shop_window_smoke.gd"
+deep_check: "tests/trade_windows_smoke.gd, tests/inventory_actions_smoke.gd"
 ---
 
 # FIX.1511 — Shop, Yours tab: one selection for Offer and Sell, and Sell names the item
