@@ -8980,14 +8980,13 @@
   },
   {
    "id": "house.roof_state",
-   "sees": "how much of its own roof a roofed room still has: whole, holed, half or gone, by its own description (data/vocab/room_words.json kit_house.ROOF_HOLED, ROOF_HALF, ROOF_GONE), never a smoke hole or a hatch, a roof that could collapse, a negation, or the roof of another building seen from the room; a hand row `roof_state` stands before the words, and a house takes the worst state of its rooms. Holed and half are cut into the generated roof (the mark after the size in a plot house's design, the rows of the Fornost crowns); half without such a plan, and gone, stand under no lid",
+   "sees": "how much of its own roof a roofed room still has: whole, holed, half or gone, by its own description (data/vocab/room_words.json kit_house.ROOF_HOLED, ROOF_HALF, ROOF_GONE), never a smoke hole or a hatch, a roof that could collapse, a negation, or the roof of another building seen from the room; a hand row `roof_state` stands before the words, and a house takes the worst state of its rooms. Holed and half are cut into the generated roof (the mark after the size in a plot house's design, the rows of the Fornost crowns); half without such a plan keeps its lid, and gone stands under none",
    "stage": "bake (the buildings' roof facts and the plot houses' designs) and the house generator",
    "owner": "bake/room_rules/side_records/kit_house.py:roof_state",
    "record": "data/world/edges.json.gz#houses (the design's roof mark), data/world/layout.var buildings.keys, data/house_kit/fornost_crowns.json",
    "readers": [
     "bake/room_rules/side_records/kit_house.py:roof_over",
     "bake/room_rules/side_records/kit_house.py:named_ruin",
-    "bake/layout_py/map_buildings.py:under_no_lid",
     "bake/room_rules/side_records/plot_house.py:part",
     "bake/edges/plots.py:roof_mark",
     "bake/props/word_rules.py:derive",

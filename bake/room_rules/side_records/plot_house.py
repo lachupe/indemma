@@ -158,7 +158,7 @@ def own_rooms(w, rooms):
 
 def asked(w, rooms):
     rooms = own_rooms(w, rooms)
-    if not rooms or w.layout.frame_of(rooms[0]) == WORLD or has_own_plan(w, rooms):
+    if not rooms or w.layout.frame_of(rooms[0]) == WORLD or (w.layout.frame_of(rooms[0]) in table()["own_plans"] and not (left_out(w, rooms) or joined_row(w, rooms))):
         return {}
     if builders_of(w, rooms) not in table()["peoples"]:
         return {}
@@ -172,14 +172,6 @@ def asked(w, rooms):
     if slivers(w, ground):
         return {}
     return {"footing": footing(w, ground, bool(joined_row(w, rooms))) if said.type in table()["types"] else FITTED, "rooms": ground, "ways": [way for way in ways if way[0] in ground]}
-
-
-def has_own_plan(w, rooms):
-    return w.layout.frame_of(rooms[0]) in table()["own_plans"] and not (left_out(w, rooms) or joined_row(w, rooms))
-
-
-def shows_half_a_roof(w, rooms):
-    return has_own_plan(w, rooms) or asked(w, rooms).get("footing") == PLOT
 
 
 def stacked(w, rooms, ground):

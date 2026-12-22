@@ -12,7 +12,7 @@ from bake.layout_py import map_buildings  # noqa: E402
 from bake.planes import building_size  # noqa: E402
 from bake.props import word_rules  # noqa: E402
 from bake.room_rules import model_doors  # noqa: E402
-from bake.room_rules.side_records import door_models, kit_house, plot_house  # noqa: E402
+from bake.room_rules.side_records import door_models, kit_house  # noqa: E402
 from tests.test_edges_doors import way, world  # noqa: E402
 from tests.test_edges_houses import town  # noqa: E402
 from tools.house_lab import plain_houses  # noqa: E402
@@ -248,10 +248,17 @@ class FallenRoof(unittest.TestCase):
         step = world({"1": {}, "2": {}}, said={"1": "There are many holes in the roof.", "2": "A clean room."}, terrain="INDOORS")
         self.assertEqual([kit_house.roof_over(step, rooms) for rooms in (["2"], ["1", "2"], ["2", "1"])], [kit_house.WHOLE, kit_house.HOLED, kit_house.HOLED])
 
-    def test_a_roof_half_gone_keeps_its_lid_only_where_a_plan_can_show_the_half(self):
-        for text, shown, bare in (("The roof has partly collapsed.", False, True), ("The roof has partly collapsed.", True, False), ("The roof has fallen in.", True, True), ("There are many holes in the roof.", False, False)):
-            with self.subTest(text=text, shown=shown), mock.patch.object(plot_house, "shows_half_a_roof", return_value=shown), mock.patch.object(map_buildings, "asked", return_value=False):
-                self.assertEqual(map_buildings.under_no_lid(self.place("Old House", text, "INDOORS"), ["1"]), bare)
+    def test_only_a_roof_that_is_gone_takes_the_lid_off_a_house_that_asks_for_no_model(self):
+        for state, texts in self.SAID.items():
+            for text in texts:
+                for asked in (False, True):
+                    with self.subTest(text=text, asked=asked), mock.patch.object(map_buildings, "asked", return_value=asked):
+                        self.assertEqual(map_buildings.under_no_lid(self.place("Old House", text, "INDOORS"), ["1"]), state == kit_house.GONE and not asked)
+
+    def test_a_ruin_keeps_the_roof_its_words_still_see(self):
+        for text, state in (("As opposed to the rest of these ruins, this room is intact. The ceiling is white.", "roofed"), ("The roof is still whole.", "roofed"), ("Half of the roof lies on the floor.", "roofed"), ("Rubble.", "old"), ("The roof has fallen in.", "old")):
+            with self.subTest(text=text):
+                self.assertEqual(kit_house.state_of(self.place("Ruined Kitchen", text, "INDOORS"), ["1"], "ruin"), state)
 
     def test_timber_lies_under_a_broken_roof_and_under_no_other(self):
         for state, texts in self.SAID.items():

@@ -11,7 +11,7 @@ from bake.layout_py import rule_settings, space_nesting, space_schema
 from bake.layout_py.godot_values import Rect2, Vector3i
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import look, presentation, words
-from bake.room_rules.side_records import boundary, door_models, kit_house, plot_house
+from bake.room_rules.side_records import boundary, door_models, kit_house
 from bake.shared import exit_rule
 from bake.shared.grid import LEVEL_HEIGHT
 
@@ -55,9 +55,7 @@ def keeps_inside(w, rooms, house):
 
 
 def under_no_lid(w, rooms):
-    if asked(w, rooms):
-        return False
-    return kit_house.named_ruin(w, rooms) or (kit_house.roof_over(w, rooms) == kit_house.HALF and not plot_house.shows_half_a_roof(w, rooms))
+    return kit_house.named_ruin(w, rooms) and not asked(w, rooms)
 
 
 def unwalled(w, layout, rooms, roof):

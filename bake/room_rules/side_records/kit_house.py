@@ -216,7 +216,7 @@ def name_says_old(w, room):
 def state_of(w, rooms, kind):
     table = kinds()
     if kind == "ruin":
-        return "roofed" if roof_over(w, rooms) == HALF else "old"
+        return "roofed" if roof_over(w, rooms) == HALF or any(says(said_by(w, room), table["roof_there"]) for room in rooms) else "old"
     read = {room: (w.resolve(room).get("materials") or {}).get("state") for room in rooms}
     if not any(state in table["old_states"] or (not state and name_says_old(w, room)) for room, state in read.items()):
         return "kept"
