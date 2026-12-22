@@ -12,36 +12,41 @@ verification: {"scenario": "A prop moved and saved in the editor stands moved in
 # FIX.1433 — What the game's prop editor saves reaches no bake, although it says so
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22, on a room moved in the old layout editor: "WHy isn't this move applied where all other moves are?? This should have been the case
+right after! This is the idea!" Found while repairing that case (FIX.1401); the prop editor is the same class of fault.
+Outcome: an edit saved in the game's prop editor has one way into the hand layers and then counts in every step of the next bake, and the editor says truly what
+happens next.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Today `OverlayDocument.save_target()` (`src/runtime/app/overlay_document.gd:46`) turns a save of a project file into `user://overlays/<name>`, because no
+build writes the checkout (ADR 0183). No bake step and no tool reads that folder. But `load_overlay()` (`:33`) says "Edits go to %s; the map shows that layer after the
+next bake", and two more lines (`:133`, `:144`) promise the same. The user keeps the prop editor as a developer tool (2026-11-29).
+
+Depends on: FIX.1401 (one hand file). Related: FEAT.562 (the browser layout editor, whose export becomes a spec for `tools/place_by_hand.py`).
+Constraints: ADR 0183 (no build writes the checkout), ADR 0529 (a place given by hand stands in one file). No second layer and no reader of `user://` in the bake.
+Not in scope: new editor functions.
+
+Fact and owner: none decided.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A prop moved and saved in the editor becomes a spec or an export that the usual tool writes into the hand layers; the next bake shows it, and every step reads the same.
+- The editor's messages name the file and the next step, and none promises what no program does.
+- Nothing in `bake/` or `tools/` reads `user://overlays/` as a layer.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: a headless smoke that saves one moved prop and turns it into a hand-layer line; `tests.test_layout_layers`. Deeper: the line stands in the world of the next bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read 2026-12-22 at main bce1b9c746. No file lies in `user://overlays/` on the test machine, so no edit is lost today. The scripts named above are not in the reach of a
+bake step.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (Europe/Berlin)
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: refine after FIX.1401 has landed
+Blockers / unverified: whether the prop editor's edits should go through the browser editor's export instead
