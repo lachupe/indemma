@@ -76,3 +76,7 @@ Blockers / unverified: see the proof levels under Cause
 ## Correction 2026-12-22
 
 Does not reproduce in the baked data at main bce1b9c746. The inferred cause (the wall's rock leans over the corner) is wrong today: rays through cave_shell.bin from 118893's arrow meet no floor, wall or rock top from any of 24 turns at tilt 0.8 (distances 18, 30, 52), 0.62, or the request picture's 28 degrees; the same point 3.5 further into the corner is hidden from all 24. Both complaints are older than 62a98e8a9e (12-06) and 5d222460cd (12-09); which change cured it is not proved. None of the 86 shell pits that show is hidden at tilt 0.8; 17 of all 325 shell ways down are at some zoom, none of them a pit. No code written. Next: pictures of 118893 at several turns, then the user's look. Not covered: formations, rim stones, side pieces. Plan: <storage>/topics/stabilize-1221/plans3/FIX.1381.md
+
+## State 2026-12-22
+
+Not reproduced on main bce1b9c746: of 24 camera turns at tilt 0.8 none hides 118893's arrow, nor any of the 86 cave pits (rays through the shipped cave_shell.bin). Both complaints are older than the shell rules that keep rock off arrows (62a98e8a9e, 5d222460cd). No code. Left: four pictures (<storage>/topics/stabilize-1221/shots/FIX.1381.views) after the 13:00 bake, then close on them.
