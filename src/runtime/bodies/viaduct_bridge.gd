@@ -66,7 +66,8 @@ static func build_ruined(view: RoomObjectView, marble: Material) -> void:
 				drum.rotation.y = 0.5 + 0.7 * d
 	for z: float in [-WayShape.deck_width() / 2 + 0.15, WayShape.deck_width() / 2 - 0.15]:
 		for k: int in range(5):
-			if ObjectBridges.ruin_pick(k + (0 if z < 0.0 else 50), 3) == 0 or (z < 0.0 and k != 2):
+			if ObjectBridges.ruin_pick(k + (0 if z < 0.0 else 50), 3) == 0 or (z < 0.0 and k != 2) \
+					or ObjectBridges.edge_open(ObjectBridges.arm_edges(view), z, -6.4 + 3.2 * k, 1.2):
 				continue
 			view.box(Vector3(-6.4 + 3.2 * k, 0.25, z), Vector3(2.4 if z > 0.0 else 1.1, 0.5, 0.3), stone)
 	var wood: Material = view.material(Color(0.33, 0.28, 0.21))

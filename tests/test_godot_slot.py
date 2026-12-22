@@ -8,6 +8,7 @@ import fcntl
 import json
 import os
 import re
+import select
 import shutil
 import subprocess
 import sys
@@ -126,6 +127,16 @@ class GodotSlot(unittest.TestCase):
             self.assertLess(time.time(), deadline, "the waiter never queued")
             time.sleep(0.02)
 
+    def until_starved(self, process):
+        said, deadline = "", time.time() + 10
+        while "waiting out of line" not in said:
+            left = deadline - time.time()
+            self.assertGreater(left, 0, f"it never left the line for memory no slot holds: {said}")
+            if select.select([process.stderr], [], [], left)[0]:
+                got = os.read(process.stderr.fileno(), 4096).decode()
+                self.assertTrue(got, f"it ended: {said}")
+                said += got
+
     def test_first_come_first_served(self):
         self.limit(1)
         holder = self.marked("holder", 1.0)
@@ -239,23 +250,23 @@ class GodotSlot(unittest.TestCase):
 
     def test_beside_a_busy_slot_another_starts_only_into_free_memory(self):
         """The second Godot waits while MemAvailable less the player's reserve and less the growth the first still owes (its
-        charge less what it holds now) is under its own charge, and starts once it fits; into empty slots one always starts."""
-        meminfo = self.root / "meminfo"
-        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   12582912 kB\n")   # 12 GB free: 8 kept, 4 left
+        charge less what it holds now) is under its own charge, and starts once it fits."""
         self.limit(3)
-        env = {"GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": "4.5"}
-        first = self.marked("first", 3, **env)
+        env = self.memory(13)
+        body = (f'echo "first start $(date +%s.%N)" >> "{self.log}"; for i in $(seq 200); do grep -q "second start" "{self.log}" && break; '
+                f'sleep 0.1; done; echo "first end $(date +%s.%N)" >> "{self.log}"')
+        first = self.start("sh", "-c", body, **env)
         deadline = time.time() + 10
         while not self.log.exists():
             self.assertLess(time.time(), deadline, "the first never started")
             time.sleep(0.05)
         second = self.marked("second", 0, **env)
         time.sleep(1.0)
-        self.assertNotIn(("second", "start"), self.events(), "the second started into 4 GB beside the player's 8")
-        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   15728640 kB\n")
+        self.assertNotIn(("second", "start"), self.events(), "13 GB less 8 kept less the 4.5 the first still owes is under 4.5")
+        self.memory(15)
         time.sleep(1.0)
         self.assertNotIn(("second", "start"), self.events(), "15 GB less 8 kept less the 4.5 GB the first still owes is under 4.5")
-        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   18874368 kB\n")
+        self.memory(18)
         self.finish(first, second)
         got = self.events()
         self.assertLess(got[("second", "start")], got[("first", "end")], "the second waited for the first instead of the memory")
@@ -284,20 +295,26 @@ class GodotSlot(unittest.TestCase):
         return calls
 
     def test_the_command_runs_in_the_work_slice(self):
-        """FIX.827: the slice is set (MemoryHigh = MemTotal less PLAYER_RESERVE_GB, the weights) and the command runs in it; WORK_SLICE=0
-        runs it as before."""
+        """FIX.827: the slice is set (MemoryHigh = MemTotal, less PLAYER_RESERVE_GB while the user plays, and the weights) and the command
+        runs in it; a start from inside the slice sets it too, and takes no second scope; WORK_SLICE=0 runs it as before."""
         calls = self.fake_systemd()
         meminfo = self.root / "meminfo"
         meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   20000000 kB\n")
         self.limit(1)
         self.setting("WORK_CPU_WEIGHT", 30)
-        run = self.start("sh", "-c", "echo ran", WORK_SLICE="1", GODOT_SLOT_MEMINFO=str(meminfo), PLAYER_RESERVE_GB="6")
-        out, err = run.communicate(timeout=30)
-        self.assertEqual((run.returncode, out.strip()), (0, "ran"), err)
-        lines = calls.read_text().splitlines()
-        self.assertIn(f"systemctl --user set-property --runtime indemma-work.slice MemoryHigh={31457280 - 6 * 1048576}K CPUWeight=30 IOWeight=20", lines)
-        self.assertTrue(any(l.startswith("systemd-run --user --scope --quiet --collect --slice=indemma-work.slice -- ") for l in lines), lines)
-        calls.unlink()
+        inside = self.root / "cgroup-inside"
+        inside.write_text("0::/user.slice/indemma-work.slice/run-1.scope\n")
+        for playing, high in (("1", 31457280 - 6 * 1048576), ("0", 31457280)):
+            for cgroup, scoped in ((self.root / "cgroup", True), (inside, False)):
+                run = self.start("sh", "-c", "echo ran", WORK_SLICE="1", GODOT_SLOT_MEMINFO=str(meminfo), PLAYER_RESERVE_GB="6",
+                                 GODOT_SLOT_PLAYER=playing, GODOT_SLOT_CGROUP=str(cgroup))
+                out, err = run.communicate(timeout=30)
+                self.assertEqual((run.returncode, out.strip()), (0, "ran"), err)
+                lines = calls.read_text().splitlines()
+                self.assertIn(f"systemctl --user set-property --runtime indemma-work.slice MemoryHigh={high}K CPUWeight=30 IOWeight=20", lines)
+                self.assertEqual(any(l.startswith("systemd-run --user --scope --quiet --collect --slice=indemma-work.slice -- ") for l in lines),
+                                 scoped, lines)
+                calls.unlink()
         run = self.start("sh", "-c", "echo ran", WORK_SLICE="0")
         run.communicate(timeout=30)
         self.assertFalse(calls.exists(), "WORK_SLICE=0 still went through systemd")
@@ -631,12 +648,12 @@ class GodotSlot(unittest.TestCase):
         return starts[-1] < first_end
 
     def queue_behind_a_holder(self, **env):
-        """A 10 GB holder runs; a 12 GB command and then a 1 GB one queue behind it, with room for the small one only."""
+        """While the user plays a 10 GB holder runs; a 12 GB command and then a 1 GB one queue behind it, with room for the small one only."""
         meminfo = self.root / "meminfo"
         meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   31457280 kB\n")
         self.limit(6)
         self.peaks(holder=9000, big=11000, small=800)
-        env = {"GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": "10", **env}
+        env = {"GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": "10", "GODOT_SLOT_PLAYER": "1", **env}
 
         def run(name, seconds):
             body = f'echo "{name} start $(date +%s.%N)" >> "{self.log}"; sleep {seconds}; echo "{name} end $(date +%s.%N)" >> "{self.log}"'
@@ -669,6 +686,249 @@ class GodotSlot(unittest.TestCase):
         self.assertTrue(self.run_together("small", "small", 4), "four measured 2 GB commands fit the 24 GB budget at once")
         self.assertFalse(self.run_together("big", "big", 3), "three of 11.5 GB each would pass the 24 GB budget")
         self.assertFalse(self.run_together("new", "never_measured", 4), "a command never measured counts GODOT_SLOT_GB")
+
+    def memory(self, available_gb, **env):
+        meminfo = self.root / "meminfo"
+        fresh = self.root / "meminfo.new"
+        fresh.write_text(f"MemTotal:       31457280 kB\nMemAvailable:   {int(available_gb * 1048576)} kB\n")
+        fresh.rename(meminfo)
+        return {"GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": "4.5", "GODOT_SLOT_PLAYER": "1", **env}
+
+    def keyed(self, name, seconds=0.0, **env):
+        return self.marked(name, seconds, GODOT_SLOT_KEY=f"tests/{name.rstrip('0123456789')}.gd", **env)
+
+    def test_into_an_empty_slot_a_command_waits_for_its_measured_peak(self):
+        self.limit(1)
+        self.peaks(big=8143)
+        env = self.memory(12)
+        run = self.keyed("big", **env)
+        self.until_starved(run)
+        time.sleep(0.8)
+        self.assertFalse(self.log.exists(), "a 9.2 GB charge started into 4 GB beside the player's 8")
+        self.memory(18)
+        self.finish(run)
+        self.assertIn(("big", "end"), self.events(), "a charge over the one slot's 4.5 GB starts once it fits")
+
+    def game(self, runs):
+        """Whether the user's game runs now, as every waiter sees it at its next look."""
+        fresh = self.root / "game.new"
+        fresh.write_text(f"{int(runs)}\n")
+        fresh.rename(self.root / "game")
+        return {"GODOT_SLOT_PLAYER": str(self.root / "game")}
+
+    def test_with_no_game_running_nothing_is_kept_for_it(self):
+        self.limit(1)
+        self.peaks(big=8143)
+        run = self.keyed("big", GODOT_SLOT_WAIT="5", **{**self.memory(9.5), **self.game(False)})
+        _, said = run.communicate(timeout=20)
+        self.assertEqual(run.returncode, 0, said)
+
+    def test_a_game_started_while_a_test_waits_holds_it_and_its_end_lets_it_start(self):
+        self.limit(1)
+        self.peaks(big=8143)
+        run = self.keyed("big", **{**self.memory(5), **self.game(False)})
+        self.until_starved(run)
+        self.game(True)
+        self.memory(12)
+        time.sleep(1.0)
+        self.assertFalse(self.log.exists(), "a 9.2 GB charge started into 4 GB beside the running game's 8")
+        self.game(False)
+        self.finish(run, within=10)
+        self.assertIn(("big", "end"), self.events())
+
+    def test_a_game_started_while_a_test_runs_lets_it_end_and_holds_the_next(self):
+        self.limit(2)
+        self.peaks(big=3000, next=3000)
+        env = {**self.memory(8), **self.game(False)}
+        running = self.keyed("big", 2.0, **env)
+        self.until_logged("big", "start")
+        self.game(True)
+        following = self.keyed("next", **env)
+        self.finish(running)
+        self.assertEqual(running.returncode, 0)
+        time.sleep(0.8)
+        self.assertNotIn(("next", "start"), self.events(), "a 3.4 GB charge started into the running game's 8 GB")
+        self.game(False)
+        self.finish(following, within=10)
+        self.assertEqual(following.returncode, 0)
+
+    def test_a_charge_refused_only_for_the_running_game_waits_for_its_end(self):
+        self.limit(1)
+        self.peaks(big=21000)
+        run = self.keyed("big", **{**self.memory(29), **self.game(True)})
+        self.until_starved(run)
+        time.sleep(0.5)
+        self.assertIsNone(run.poll(), "23.6 GB of 30 fit once the game has ended")
+        self.game(False)
+        self.finish(run, within=10)
+        self.assertEqual(run.returncode, 0)
+
+    def test_the_game_is_found_among_the_processes(self):
+        self.limit(1)
+        self.peaks(big=8143)
+        engine = self.bin / "Godot_v4.7.2-fake"
+        engine.write_text("#!/bin/sh\nsleep 60\n")
+        engine.chmod(0o755)
+        other = subprocess.run(["bash", "-c", f'source "{ROOT}/tools/lib/machine.sh"; player_playing'],
+                               env={**self.env, "GODOT_SLOT_PLAYER": ""}).returncode == 0
+        game = subprocess.Popen([str(engine)], env=self.env)
+        self.started.append(game)
+        run = self.keyed("big", **{**self.memory(12), "GODOT_SLOT_PLAYER": ""})
+        self.until_starved(run)
+        game.kill()
+        if not other:
+            self.finish(run, within=10)
+            self.assertEqual(run.returncode, 0, "the killed game, not yet reaped, still counts")
+
+    def test_a_command_too_big_for_the_machine_stops_at_once_and_names_the_peak(self):
+        self.limit(1)
+        self.peaks(big=8000)
+        (self.slots / "peaks-failed.json").write_text(json.dumps({"tests/big.gd": [27000, 2]}))
+        env = self.memory(30)
+        for left in (1, 0):
+            run = self.keyed("big", **env)
+            _, said = run.communicate(timeout=10)
+            self.assertEqual(run.returncode, 75, said)
+            self.assertIn("can never offer 30.4 GB", said)
+            self.assertIn("27000 MB in a failed run", said)
+            self.assertIn(f"{left} more tries", said)
+        self.assertFalse(self.log.exists())
+        self.assertRegex((self.slots / "runs.log").read_text().splitlines()[-1], r"ran=- code=75 .* cmd=tests/big.gd$")
+        self.finish(self.keyed("big", **env))
+        self.assertIn(("big", "end"), self.events(), "the failed run's charge has fallen to the passed run's")
+
+    def test_a_failed_run_above_its_charge_raises_the_next(self):
+        self.limit(1)
+        self.peaks(leak=50)
+        grow = "b = bytearray(200 * 1024 * 1024); b[::4096] = b'x' * len(b[::4096]); raise SystemExit(1)"
+        self.finish(self.start("python3", "-c", grow, GODOT_SLOT_KEY="tests/leak.gd", **self.memory(30)))
+        peak, tries = json.loads((self.slots / "peaks-failed.json").read_text())["tests/leak.gd"]
+        self.assertGreaterEqual(peak, 200)
+        self.assertEqual(tries, 5)
+        self.assertEqual(json.loads((self.slots / "peaks.json").read_text()), {"tests/leak.gd": [50]})
+
+    def test_a_small_command_passes_while_nothing_runs(self):
+        self.limit(1)
+        self.peaks(big=11000, small=800)
+        env = self.memory(12, GODOT_SLOT_PASS_S="1")
+        big = self.keyed("big", **env)
+        self.until_starved(big)
+        time.sleep(2.5)
+        small = self.keyed("small", **env)
+        self.finish(small, within=10)
+        self.assertNotIn(("big", "start"), self.events())
+        self.memory(30)
+        self.finish(big)
+        self.assertIn(("big", "end"), self.events())
+
+    def starved_big(self, **env):
+        self.peaks(big=11000, small=800, holder=8500)
+        env = {**self.memory(12), **env}
+        big = self.keyed("big", **env)
+        self.until_starved(big)
+        return big
+
+    def test_an_exclusive_command_and_those_behind_it_run_past_one_refused_for_memory_no_slot_holds(self):
+        self.limit(1)
+        big = self.starved_big()
+        importer = self.marked("importer", 0.5, "--exclusive", **self.memory(12))
+        self.until_logged("importer", "start")
+        small = self.keyed("small", **self.memory(12))
+        self.finish(importer, small, within=15)
+        self.assertEqual((importer.returncode, small.returncode), (0, 0))
+        self.assertNotIn(("big", "start"), self.events())
+        self.memory(30)
+        self.finish(big)
+        self.assertEqual(big.returncode, 0)
+
+    def test_a_yielding_command_runs_past_one_refused_for_memory_no_slot_holds(self):
+        self.limit(1)
+        self.starved_big()
+        small = self.keyed("small", GODOT_SLOT_YIELD="1", **self.memory(12))
+        self.finish(small, within=15)
+        self.assertNotIn(("big", "start"), self.events())
+
+    def test_a_packages_job_refused_for_memory_no_slot_holds_stops_nobody(self):
+        self.limit(4)
+        package = self.package_up()
+        inside = {"GODOT_SLOT_PACKAGE": str(package.pid)}
+        big = self.starved_big(**inside)
+        outside = self.keyed("small1", **self.memory(12))
+        self.finish(outside, within=15)
+        own = self.keyed("small2", **self.memory(12), **inside)
+        self.finish(own, within=15)
+        self.assertEqual((outside.returncode, own.returncode), (0, 0))
+        self.assertNotIn(("big", "start"), self.events())
+        self.memory(30)
+        self.finish(big)
+        self.assertEqual(big.returncode, 0)
+        package.kill()
+
+    def test_a_packages_job_goes_first_where_a_slot_holds_the_memory(self):
+        self.limit(4)
+        self.peaks(big=11000, small=800, holder=8500)
+        package = self.package_up()
+        env = self.memory(22, GODOT_SLOT_GB="10")
+        holder = self.keyed("holder", 3, BAKE_LOCK_HELD="1", **env)
+        self.until_logged("holder", "start")
+        big = self.keyed("big", GODOT_SLOT_PACKAGE=str(package.pid), **env)
+        deadline = time.time() + 10
+        while not list((self.slots / "queue").glob("p*")):
+            self.assertLess(time.time(), deadline, "the package's job never queued")
+            time.sleep(0.02)
+        outside = self.keyed("small", **env)
+        self.finish(holder, big, outside)
+        got = self.events()
+        self.assertGreaterEqual(got[("big", "start")], got[("holder", "end")])
+        self.assertGreaterEqual(got[("small", "start")], got[("big", "start")])
+        package.kill()
+
+    def test_a_packages_job_gives_up_soon_on_memory_no_slot_holds_and_says_why(self):
+        self.limit(4)
+        self.peaks(big=11000)
+        package = self.package_up()
+        big = self.keyed("big", GODOT_SLOT_PACKAGE=str(package.pid), GODOT_SLOT_PACKAGE_MEM_WAIT="1", **self.memory(12))
+        _, said = big.communicate(timeout=20)
+        self.assertEqual(big.returncode, 75, said)
+        for part in ("NO MEMORY: package pkg's job was not started", "12.0 GB available less 8 kept for the player", "11000 MB"):
+            self.assertIn(part, said)
+        self.assertIn("NO MEMORY", (self.slots / "runs.log").read_text())
+        self.assertIn("NO MEMORY", self.notices())
+        self.assertFalse(self.log.exists())
+        package.kill()
+
+    def test_a_memory_rule_that_cannot_run_starts_one_command_and_says_so_to_the_next(self):
+        self.limit(2)
+        fake = self.bin / "python3"
+        fake.write_text(f'#!/bin/sh\ncase " $* " in *" admit "*) exit 1 ;; esac\nexec "{sys.executable}" "$@"\n')
+        fake.chmod(0o755)
+        env = self.memory(30)
+        holder = self.keyed("holder", 4, **env)
+        self.until_logged("holder", "start")
+        beside = self.keyed("small", GODOT_SLOT_WAIT="1", **env)
+        _, said = beside.communicate(timeout=20)
+        self.assertEqual(beside.returncode, 75, said)
+        self.assertIn("slot_charge.py gave no answer", said)
+        self.finish(holder)
+
+    def test_small_commands_that_keep_the_slots_busy_do_not_pass_for_ever(self):
+        self.limit(2)
+        self.peaks(big=11000, small=8000)
+        env = self.memory(30, GODOT_SLOT_GB="10", GODOT_SLOT_PASS_S="3")
+        smalls = [self.keyed("small0", 0.8, **env)]
+        self.until_logged("small0", "start")
+        time.sleep(0.4)
+        smalls.append(self.keyed("small1", 0.8, **env))
+        self.until_logged("small1", "start")
+        big = self.keyed("big", 0.1, **env)
+        self.until_queued(big)
+        smalls += [self.keyed(f"small{n}", 0.8, **env) for n in range(2, 30)]
+        self.finish(big, within=20)
+        self.finish(*smalls, within=40)
+        got = self.events()
+        starts = [got[(f"small{n}", "start")] for n in range(30)]
+        self.assertTrue(any(s < got[("big", "start")] for s in starts[2:]), "no small command passed at first")
+        self.assertTrue(any(s > got[("big", "start")] for s in starts), "the big command started only after every small one")
 
     def test_a_passed_run_keeps_its_peak_and_a_failed_one_does_not(self):
         self.limit(2)
@@ -1023,6 +1283,10 @@ SCREEN=bogus
 """
 
 
+AGENT_KEYS = ("INDEMMA_AGENT", "INDEMMA_HARNESS", "INDEMMA_SESSION_NAME", "INDEMMA_SESSION_ID", "INDEMMA_TICKET", "CLAUDECODE",
+              "CODEX_THREAD_ID", "CODEX_SANDBOX", "ANTIGRAVITY_CLI_ALIAS", "ANTIGRAVITY_EDITOR_APP_ROOT")
+
+
 class MachineLib(unittest.TestCase):
     """tools/lib/machine.sh, the helpers the gate scripts share (AGT.7): a fixture machine.conf, made-up processes."""
     KEYS = tuple(re.search(r"for machine_key in (GODOT_SLOTS [A-Z_ ]+); do", (ROOT / "tools/machine.sh").read_text()).group(1).split())
@@ -1032,8 +1296,8 @@ class MachineLib(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.conf = self.tmp / "machine.conf"
         self.conf.write_text(CONF)
-        self.env = {k: v for k, v in os.environ.items() if k not in self.KEYS and k != "TMPDIR"}
-        self.env["MUME_MACHINE_CONF"] = str(self.conf)
+        self.env = {k: v for k, v in os.environ.items() if k not in (*self.KEYS, *AGENT_KEYS, "TMPDIR")}
+        self.env.update(MUME_MACHINE_CONF=str(self.conf), INDEMMA_TICKET="FIX.7")
         self.procs = []
 
     def tearDown(self):
@@ -1089,7 +1353,11 @@ class MachineLib(unittest.TestCase):
         exported = dict(line.split("=", 1) for line in self.sh("machine_export").splitlines())
         self.assertEqual(sorted(exported), sorted(self.KEYS))
         self.assertEqual((exported["GODOT_SLOTS"], exported["NICE"], exported["STAGGER"], exported["GATE_JOBS"]), ("5", "7", "3", "4"))
-        self.assertEqual((exported["PYTHON_JOBS"], exported["BAKE_WORKERS"], exported["SCRATCH"], exported["GODOT_BIN"]), ("6", "", "/x/y", "/opt/godot"))
+        self.assertEqual((exported["PYTHON_JOBS"], exported["BAKE_WORKERS"], exported["SCRATCH"], exported["GODOT_BIN"]),
+                         ("6", "", f"/x/y/manual/{ROOT.name}/FIX.7", "/opt/godot"))
+        agent = dict(line.split("=", 1) for line in self.sh("machine_export", INDEMMA_AGENT="tester",
+                                                            INDEMMA_SESSION_NAME="one").splitlines())
+        self.assertEqual(agent, {**exported, "SCRATCH": "/x/y/tester/one/FIX.7"}, "an agent session changes the scratch folder only")
         # role and screen facts (AGT.3): a valid value is read, an invalid one falls back to the safe default
         self.assertEqual((exported["ROLE"], exported["SCREEN"], exported["CAPTURES"], exported["TEST_HOST"]), ("integrator", "ask", "ask", ""))
         self.conf.write_text("")
@@ -1109,9 +1377,9 @@ class MachineLib(unittest.TestCase):
         exported = dict(line.split("=", 1) for line in self.sh("machine_export").splitlines())
         old = dict(os.environ)
         try:
-            for key in self.KEYS + ("TMPDIR", "MUME_MACHINE_CONF"):
+            for key in (*self.KEYS, *AGENT_KEYS, "TMPDIR", "MUME_MACHINE_CONF"):
                 os.environ.pop(key, None)
-            os.environ["MUME_MACHINE_CONF"] = str(self.conf)
+            os.environ.update(MUME_MACHINE_CONF=str(self.conf), INDEMMA_TICKET="FIX.7")
             for key, value in exported.items():
                 self.assertEqual(store_paths.machine(key) or "", value, key)
             show = subprocess.run([str(ROOT / "tools/machine.sh"), "--show"], env=self.env, capture_output=True, text=True).stdout
