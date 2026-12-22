@@ -78,6 +78,21 @@ class LandBindRules(unittest.TestCase):
         found = [rel for rel in shader_inputs_reach() if re.search(r"\bTIME\b", shader_inputs.strip_comments(text(rel)))]
         self.assertEqual(found, [])
 
+    def test_the_land_clock_is_only_ever_the_far_pin(self):
+        pin = 'LandBind.clock(float(LandTable.FAR_GLOBALS["land_clock"]))'
+        other_writers = re.compile(r'global_shader_parameter_set\(\s*"land_clock"|shader_globals/land_clock'
+                                   r'|global_shader_parameter_set\(\s*\w+\s*,\s*LandTable\.FAR_GLOBALS')
+        found = []
+        for folder in ("src", "tools"):
+            for path in glob.glob(os.path.join(ROOT, folder, "**", "*.gd"), recursive=True):
+                rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+                body = text(rel)
+                if body.count("LandBind.clock(") != body.count(pin):
+                    found.append("%s: LandBind.clock with another clock than the far pin" % rel)
+                if len(other_writers.findall(body)) > (1 if rel == BINDER else 0):
+                    found.append("%s: sets land_clock beside LandBind.clock" % rel)
+        self.assertEqual(found, [])
+
     def test_the_exceptions_still_exist(self):
         for rel in OTHERS:
             self.assertTrue(os.path.exists(os.path.join(ROOT, rel)), rel)
