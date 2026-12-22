@@ -3554,6 +3554,7 @@
     "bake/shared/course_heights.py",
     "src/runtime/rooms/course_heights.gd",
     "bake/side_pieces/side_pieces.py",
+    "bake/side_pieces/side_rise.py",
     "bake/side_pieces/side_bodies.py",
     "bake/sockets/socket_fit.py:hedge_line",
     "src/runtime/rooms/room_borders.gd"
@@ -12190,6 +12191,7 @@
     "bake/side_pieces/side_rise.py",
     "bake/side_pieces/side_pieces.py",
     "bake/side_pieces/side_sparse.py",
+    "bake/side_pieces/side_rim.py",
     "bake/side_pieces/side_census.py",
     "bake/side_pieces/side_takers.py",
     "bake/tools/doors_census.py",
@@ -12206,7 +12208,7 @@
   },
   {
    "id": "side.open_land_height",
-   "sees": "how high a side's course may stand on open land (every room of it field, road or brush, no drop): no piece over a set height above its own foot but trees, a forest's edge and rock faces; a drystone wall, field fence or fence nobody named stays low with bramble closing the side behind it, a named one or one beside an exit stands a little higher; a foot far under the floor is raised by a set depth at most",
+   "sees": "how high a side's course may stand on open land (every room of it field, road or brush, no drop): no piece over a set height above its own foot but trees, a forest's edge and rock faces; a drystone wall nobody named stays low with bramble closing the side behind it, a named one or one beside an exit stands a little higher; a fence keeps its own height (course.height) on every land; a foot far under the floor is raised by a set depth at most",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_rise.py:OPEN_MOST",
    "record": "data/world/side_pieces.bin (the pieces' height and cap)",

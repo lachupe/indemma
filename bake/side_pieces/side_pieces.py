@@ -606,6 +606,8 @@ def stand(ground, ps, on_cut=False, fell=None, steep=False):
             p.z, p.r, p.h = float(z[i]), float(r[i]), float(h[i])
             if p.cap > 0.0 and p.most < math.inf:
                 p.cap = max(0.0, min(p.cap, p.most - p.h))
+            top = rise.fence_top(ground, p)
+            p.h = p.h if top is None else top - p.z
             keep.append(p)
         elif fell is not None:
             fell.append(p)

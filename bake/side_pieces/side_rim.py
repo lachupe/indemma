@@ -251,7 +251,7 @@ def grown(P, g, ps, ground):
         need = 0.0
         for _ in range(2 if p.mesh != "block" else 0):
             here, low = under(ground, p)
-            top = min(max(g.floor, here) + P.FILL_H, max(here + tall, here + (1.0 - p.blo) * p.h), here + p.most)
+            top = here + p.most if p.kind in rise.FENCES else min(max(g.floor, here) + P.FILL_H, max(here + tall, here + (1.0 - p.blo) * p.h))
             need = max((top - here) / (1.0 - p.blo), top - low - SINK)
             p.h = max(p.h, need)
             if round_:

@@ -9,12 +9,15 @@ On open land (every room of the side OPEN_LAND, no drop) a course stays a field'
   UNNAMED_MOST  a LOW_WALLS course neither the words, the place nor a hand names (NAMED_BY) stays that low on a side without an exit, and a row of
                 SCREEN stands behind it and closes the side
   NAMED_MOST    a named one, and one beside an exit's way, rises to that at the most
-  DIP_MOST      a foot that lies deeper under the floor is not raised by more; the rest is the land's (or a drop's)"""
+  DIP_MOST      a foot that lies deeper under the floor is not raised by more; the rest is the land's (or a drop's)
+
+On every land a fence (FENCES), named or not, stands at the one height data/course_heights.json holds, over its own foot (MAPEDIT.901)."""
 import math
 import random
 
 import numpy as np
 
+from bake.shared import course_heights
 from bake.side_pieces import gap_rule, way_clear
 
 FALL = 1.5
@@ -24,7 +27,8 @@ UNNAMED_MOST = 1.5
 NAMED_MOST = 2.0
 DIP_MOST = 0.8
 FREE_KINDS = ("forest_edge", "lone_tree", "canopy", "cliff_face", "crag", "lip_crag")
-LOW_WALLS = ("drystone_wall", "field_fence", "fence")
+LOW_WALLS = ("drystone_wall",)
+FENCES = ("fence", "field_fence")
 NAMED_BY = ("words", "place", "hand")
 SWAY = 0.25
 SCREEN = "bramble"
@@ -101,8 +105,17 @@ def most_of(g, kind, mesh, role):
     return math.inf if role not in ROLES + ("small",) or mesh == "tree" else limit(seen(g), kind)
 
 
+def fence_top(ground, p):
+    """The height a standing piece `p` tops out at where it is a fence's panel, None for any other piece (side_pieces.stand())."""
+    if p.mesh != "fence" or p.kind not in FENCES or p.most == math.inf or p.lift > 0:
+        return None
+    return float(ground.at(np.array([p.x]), np.array([p.y]))[0]) + p.most
+
+
 def limit(look, kind):
     """The height a course of `kind` may have on a side read as `look`."""
+    if kind in FENCES:
+        return course_heights.height_of("fence")
     if not look.get("open") or kind in FREE_KINDS:
         return math.inf
     if kind not in LOW_WALLS:

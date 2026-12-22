@@ -8,6 +8,7 @@ from unittest import mock
 import numpy as np
 
 from bake.coarse_plan import plan_world as pw
+from bake.shared import course_heights
 from bake.side_pieces import gap_rule
 from bake.side_pieces import piece_footing
 from bake.side_pieces import side_compose as sc
@@ -42,7 +43,7 @@ class EveryCourse(unittest.TestCase):
                     self.assertLess(widest_over(g, ps, FLOOR), gap_rule.GAP_MOST)
 
     def test_in_a_dip_it_tops_out_over_the_rooms_floor(self):
-        for kind in ("bramble", "boulder_field", "hedgerow", "drystone_wall", "field_fence", "earth_bank"):
+        for kind in ("bramble", "boulder_field", "hedgerow", "drystone_wall", "earth_bank"):
             with self.subTest(kind=kind):
                 g, ps, _ = laid(kind, flat_ground(FLOOR - 1.0))
                 self.assertLess(widest_over(g, ps, FLOOR), gap_rule.GAP_MOST)
@@ -211,7 +212,7 @@ class OpenLand(unittest.TestCase):
                 with self.subTest(kind=kind):
                     g, ps, _ = on_open_land(kind, ground, OPEN)
                     ps = sp.stack_walls(g, ps)
-                    wall = [p for p in ps if p.kind == kind and p.mesh in ("block", "fence")]
+                    wall = [p for p in ps if p.kind == kind and p.mesh == "block"]
                     screen = [p for p in ps if p.kind == side_rise.SCREEN and sp.closes(p)]
                     self.assertTrue(wall and screen)
                     self.assertLessEqual(max(top_over_foot(ground, p) for p in wall), side_rise.UNNAMED_MOST + 0.03)
@@ -220,6 +221,32 @@ class OpenLand(unittest.TestCase):
                     self.assertTrue(all(stands(ground, p) for p in screen))
                     sides = {np.sign(p.v) for p in screen}
                     self.assertEqual(len(sides), 1)
+
+    def test_an_unnamed_field_fence_stands_at_the_files_height_and_an_unnamed_drystone_wall_at_its_limit_or_lower(self):
+        fence = course_heights.height_of("fence")
+        grounds = (flat_ground(FLOOR), flat_ground(FLOOR - 1.0), land(lambda X, Y: FLOOR + 0.3 * Y), land(lambda X, Y: FLOOR + 0.3 * X))
+        for ground in grounds:
+            for look in (OPEN, dict(OPEN, shut=False), dict(OPEN, named=["field_fence"]), None):
+                with self.subTest(look=look):
+                    _, ps, left = on_open_land("field_fence", ground, look)
+                    panels = [p for p in ps if p.mesh == "fence"]
+                    self.assertTrue(panels)
+                    for p in panels:
+                        self.assertAlmostEqual(top_over_foot(ground, p), fence, delta=0.02)
+                    self.assertFalse([p for p in ps if p.kind == side_rise.SCREEN])
+                    self.assertLess(left, gap_rule.GAP_MOST)
+            for p in on_open_land("drystone_wall", ground, OPEN)[1]:
+                if p.mesh == "block":
+                    self.assertLessEqual(top_over_foot(ground, p), 1.5 + 0.02)
+
+    def test_a_fence_stands_at_the_files_height_wherever_it_is_stood(self):
+        ground, g = land(lambda X, Y: FLOOR + 0.3 * Y), side_geo(16.0)
+        for kind in side_rise.FENCES:
+            for role in ("core", "enclosure", "filler", "join"):
+                ps, _ = sp.stand(ground, sp.lay_course(g, random.Random(5), kind, 0.0, g.L, role))
+                for p in ps:
+                    if p.mesh == "fence":
+                        self.assertAlmostEqual(top_over_foot(ground, p), course_heights.height_of("fence"), delta=0.02)
 
     def test_a_named_wall_rises_to_close_the_side_alone(self):
         for kind in side_rise.LOW_WALLS:
