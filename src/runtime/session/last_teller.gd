@@ -8,6 +8,9 @@ const GROUP: String = "comm.gtell"
 const COPY_WINDOW: float = 2.0
 const MAX_RECENT: int = 64
 const CHANNELS: PackedStringArray = ["tells", "tell"]
+const GROUP_CHANNELS: PackedStringArray = ["group", "gtell"]
+const TELLS_GROUP: String = " tells the group"
+const OWN_GROUP_TELL: String = "You tell the group"
 const ARTICLES: PackedStringArray = ["a", "an", "the", "some"]
 
 class Receipt:
@@ -37,10 +40,22 @@ func first_copy(kind: String, speaker: String, words: String, source: Source, no
 func forget() -> void:
 	_recent.clear()
 
-static func from_speech(element: Dictionary) -> String:
-	if XmlStream.tag(element) != "tell":
-		return ""
+static func is_group_tell(line: String) -> bool:
+	var plain: String = AnsiText.plain(line).strip_edges()
+	var head: String = plain.left(maxi(plain.find(" '"), 0))
+	return head == OWN_GROUP_TELL or head.ends_with(TELLS_GROUP)
+
+static func kind_of(channel: String, line: String) -> String:
+	if channel in GROUP_CHANNELS:
+		return GROUP
+	if channel in CHANNELS:
+		return GROUP if is_group_tell(line) else DIRECT
+	return ""
+
+static func from_speech(element: Dictionary, kind: String = DIRECT) -> String:
 	var line: String = AnsiText.plain(XmlStream.text(element)).strip_edges()
+	if kind_of(XmlStream.tag(element), line) != kind:
+		return ""
 	if line.begins_with("You "):
 		return ""
 	var children: Variant = element.get("children", [])
@@ -52,10 +67,9 @@ static func from_speech(element: Dictionary) -> String:
 			return teller(named) if not named.is_empty() and line.begins_with(named) else ""
 	return ""
 
-static func from_channel(payload: Dictionary) -> String:
-	if not str(payload.get("channel", "")).to_lower() in CHANNELS:
-		return ""
-	if AnsiText.plain(str(payload.get("text", ""))).strip_edges().begins_with("You "):
+static func from_channel(payload: Dictionary, kind: String = DIRECT) -> String:
+	var line: String = AnsiText.plain(str(payload.get("text", ""))).strip_edges()
+	if kind_of(str(payload.get("channel", "")).to_lower(), line) != kind or line.begins_with("You "):
 		return ""
 	return teller(AnsiText.plain(str(payload.get("talker", ""))).strip_edges())
 

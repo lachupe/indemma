@@ -270,7 +270,7 @@ func check_comms_feed() -> void:
 	comms.on_speech({
 		"tag": "tell",
 		"category": "communication",
-		"text": "You tell your group 'ready now'",
+		"text": "You tell the group 'ready now'",
 	})
 	comms.on_group_tell({"speaker": "you", "text": "ready now"})
 	var group_rows: Array[Dictionary] = comms.messages_for("group")
@@ -363,6 +363,9 @@ func check_group_tell_evening() -> void:
 		"every group tell stands once in Communications, a short one after a longer one that holds its words and a repeated one too: %s" % [plains])
 	check(comms.messages_for("tell").is_empty() and str(rows.back()["speaker"]) == "Thorin" and comms.last_tell_speaker.is_empty(),
 		"MUME's coloured, nested markup of a group tell names the speaker and never lands in Tells")
+	comms.on_speech({"tag": "tell", "category": "communication", "text": "Thorin tells you 'Balin tells the group 'east''",
+		"children": [{"tag": "player", "text": "Thorin"}]})
+	check(comms.messages_for("tell").size() == 1 and comms.messages_for("group").size() == rows.size(), "a private tell that quotes a group tell stays in Tells")
 	comms.on_group_tell({"speaker": "you", "text": "ready"}, LastTeller.Source.SENT)
 	comms.on_speech({"tag": "tell", "category": "communication", "text": "You tell the group 'ready'"})
 	comms.on_group_tell({"speaker": "you", "text": "ready"})

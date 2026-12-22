@@ -219,6 +219,8 @@ without `log` >= 1 the Log shows the full stream. Client Line rules apply on top
   A live ranked line uses the native sound decision before Log filtering. A structured tell that arrives
   first uses the same engine's kind decision without counting an extra rule hit. LastTeller pairs matching
   copies from different sources by channel, sender and message for two seconds, up to 64 recent messages.
+  `LastTeller.is_group_tell` alone says which line is a group tell (FIX.1440): it plays the group's sound only,
+  whichever way it arrives, and leaves `$tell`, `$tellers` and the reply key as they were.
   Distinct messages may sound together within the voice limits. Redrawing the Log and evaluating an
   existing entry in the rule editor never trigger playback.
 - **Line start**: a prompt glued to the front of a line (`![ CW HP:Hurt>No way! ...`) is removed before the rules read

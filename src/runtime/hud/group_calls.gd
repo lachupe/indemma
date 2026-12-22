@@ -355,17 +355,16 @@ func call_heard(who: String, said: String) -> Dictionary:
 func names_one(call: Dictionary) -> bool:
 	return bool(call_of(str(call.get("call", ""))).get("names", false))
 
-## Who spoke and what they said, from a line as MUME writes it; empty where it is not such a line.
 static func split_line(text: String) -> Dictionary:
 	var plain: String = text.strip_edges()
 	var open_at: int = plain.find("'")
 	var close_at: int = plain.rfind("'")
 	if open_at > 0 and close_at > open_at:
 		var head: String = plain.substr(0, open_at).strip_edges()
-		for verb: String in [" tells the group", " tells you", " says", " yells", " shouts"]:
+		for verb: String in [LastTeller.TELLS_GROUP, " tells you", " says", " yells", " shouts"]:
 			var at: int = head.rfind(verb)
 			if at > 0 and at + verb.length() == head.length():
-				return {"who": head.substr(0, at), "said": plain.substr(open_at + 1, close_at - open_at - 1), "group": verb == " tells the group"}
+				return {"who": head.substr(0, at), "said": plain.substr(open_at + 1, close_at - open_at - 1), "group": LastTeller.is_group_tell(plain)}
 		return {}
 	# The emote that speaks: "Kazadoe (K) hallucinates:  DISENGAGE", "Adur says :  all out".
 	var colon: int = plain.find(":")

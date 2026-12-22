@@ -6368,7 +6368,7 @@
   },
   {
    "id": "comm.tellers",
-   "sees": "who told the player something, newest first, read as the read-only $tell (the last) and $tellers (all of them, comma separated); a keeper's quote and the player's own tell name nobody",
+   "sees": "who told the player something, newest first, read as the read-only $tell (the last) and $tellers (all of them, comma separated); a keeper's quote, a group tell and the player's own tell name nobody",
    "stage": "6 game",
    "owner": "src/runtime/app/command_runner.gd",
    "record": "",
@@ -6395,6 +6395,40 @@
    "drawn_check": "tests/last_teller_smoke.gd (the reply field's pick box lists $tellers, newest first, and holds $tell)",
    "ticket": "FEAT.670",
    "state": "open"
+  },
+  {
+   "id": "comm.group_tell",
+   "sees": "which line is a group tell and which a private tell: the words before the first quote end in \" tells the group\", or are \"You tell the group\"; Communications' Group tab, the group's sound, the reply key and the group's calls all ask this",
+   "stage": "6 game",
+   "owner": "src/runtime/session/last_teller.gd:is_group_tell",
+   "record": "",
+   "readers": [
+    "src/runtime/session/comms_feed.gd",
+    "src/runtime/hud/group_calls.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"( |You |you )tells? (the|your) group( ')?\"",
+     "allow": [
+      "src/runtime/session/last_teller.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1440: CommsFeed.is_group_tell_line deleted, LastTeller.is_group_tell decides",
+     "sample": [
+      "lower.contains(\" tells the group '\")",
+      "lower.begins_with(\"you tell your group '\")"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/last_teller_smoke.gd",
+    "tests/wave4_text_core_smoke.gd"
+   ],
+   "drawn_check": "tests/log_hookup_smoke.gd (the Communications Group tab shows both own and incoming group tells)",
+   "ticket": "FIX.1440",
+   "state": "settled"
   },
   {
    "id": "hud.peek",

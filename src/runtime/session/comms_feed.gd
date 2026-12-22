@@ -84,7 +84,7 @@ func on_speech(element: Dictionary) -> void:
 		return
 	var channel: String = str(TAG_TO_CHANNEL.get(tag_name, "room"))
 	var self_spoken: bool = _is_self_spoken(plain)
-	if tag_name == "tell" and is_group_tell_line(plain):
+	if tag_name == "tell" and LastTeller.is_group_tell(plain):
 		channel = "group"
 	var speaker: String = "" if channel == "group" and self_spoken else _speaker_from_element(element, plain)
 	if _is_copy(channel, "you" if self_spoken else speaker, spoken_words(plain), LastTeller.Source.MARKUP):
@@ -117,7 +117,7 @@ func on_channel_text(payload: Dictionary) -> void:
 	var text: String = TypedRead.text(payload, "text").replace("\r", "").strip_edges()
 	if text.is_empty():
 		return
-	if channel == "tell" and is_group_tell_line(text):
+	if channel == "tell" and LastTeller.is_group_tell(text):
 		channel = "group"
 	var self_spoken: bool = talker.to_lower() == "you" or _is_self_spoken(text)
 	var who: String = "you" if self_spoken else _first_word_cleaned(talker)
@@ -257,18 +257,11 @@ static func _speaker_from_element(element: Dictionary, plain: String) -> String:
 		if not named.is_empty():
 			return _first_word_cleaned(named)
 	var trimmed: String = plain.strip_edges()
-	for verb: String in [" tells the group", " tells your group", " tells you", " says", " narrates", " sings", " yells", " shouts", " prays", " asks you"]:
+	for verb: String in [LastTeller.TELLS_GROUP, " tells you", " says", " narrates", " sings", " yells", " shouts", " prays", " asks you"]:
 		var at: int = trimmed.to_lower().find(verb)
 		if at > 0:
 			return _first_word_cleaned(trimmed.left(at))
 	return ""
-
-static func is_group_tell_line(plain: String) -> bool:
-	var lower: String = plain.strip_edges().to_lower()
-	return lower.contains(" tells the group '") \
-		or lower.contains(" tells your group '") \
-		or lower.begins_with("you tell the group '") \
-		or lower.begins_with("you tell your group '")
 
 static func spoken_words(line: String) -> String:
 	var trimmed: String = line.strip_edges()
