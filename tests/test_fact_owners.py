@@ -231,6 +231,63 @@ class ShaderCompileRows(FactRegistry, unittest.TestCase):
                     self.put("src/runtime/planted.gd", "# " + sample + "\n\t## " + sample + "\n")
                     self.assertEqual(self.found(ident, rule), [])
 
+    RED = (
+        ("render.base_materials", "src/runtime/planted.gd", 'm.set_deferred("emission_enabled", true)'),
+        ("render.base_materials", "src/runtime/planted.gd", 'm["transparency"] = BaseMaterial3D.TRANSPARENCY_ALPHA'),
+        ("render.base_materials", "src/runtime/planted.gd", "m.set_transparency(BaseMaterial3D.TRANSPARENCY_ALPHA)"),
+        ("render.base_materials", "src/runtime/planted.gd", "class_name GlowMaterial extends StandardMaterial3D"),
+        ("render.base_materials", "src/runtime/planted.gd", '_paint(Color("#ff0000"), StandardMaterial3D.new())'),
+        ("render.base_materials", "src/runtime/planted.gd", 'var s := "a \\" b"; var m := StandardMaterial3D.new()'),
+        ("render.base_materials", "src/runtime/planted.gd", 'var s := """# a"""; var m := StandardMaterial3D.new()'),
+        ("render.base_materials", "src/runtime/planted.gd", "label.no_depth_test = true"),
+        ("render.base_materials", "src/runtime/planted.gd", "sprite.shaded = false"),
+        ("render.base_materials", "src/runtime/planted.tscn", '[sub_resource type="StandardMaterial3D" id="1"]'),
+        ("render.shader_sources", "src/runtime/planted.tscn", '[gd_resource type="VisualShader" load_steps=3 format=3]'),
+        ("render.shader_sources", "src/runtime/planted.gd", 'const WATER := "res://assets/water.gdshader"'),
+        ("render.shader_sources", "src/runtime/planted.gd", "RenderingServer.shader_set_code(rid, text)"),
+        ("render.shader_sources", "src/runtime/planted.gd", "mat.shader.code = text"),
+        ("render.global_features", "src/runtime/planted.gd", 'env.set_deferred("glow_enabled", true)'),
+        ("render.global_features", "src/runtime/planted.gd", 'env.call("set_glow_enabled", true)'),
+        ("render.global_features", "src/runtime/planted.gd", "RenderingServer.directional_shadow_atlas_set_size(4096, true)"),
+        ("render.global_features", "src/runtime/planted.gd", 'var mesh = ClassDB.instantiate("TextMesh")'),
+        ("render.global_features", "src/runtime/planted.gd", "sub.own_world_3d = true"),
+        ("render.global_features", "src/runtime/planted.tscn", '[node name="Probe" type="ReflectionProbe" parent="."]'),
+    )
+    GREEN = (
+        "m.albedo_texture = p",
+        "if env.background_mode == Environment.BG_CANVAS:",
+        'print("m.emission_enabled = true")',
+        'push_warning("use StandardMaterial3D.new() only in MaterialLibrary")',
+        'print("a \\" StandardMaterial3D.new() \\" b")',
+        'var note := """said "StandardMaterial3D.new()" # here"""',
+        "# var m := StandardMaterial3D.new()",
+        "var shaded := true",
+        'size["grow"] = "ne"',
+        "debug_draw = false",
+        "environment.glow_enabled = false",
+        'if material.shader.resource_path.ends_with("way_piece.gdshader"):',
+        'const WATER := preload("res://src/runtime/world/shaders/water_surface.gdshader")',
+    )
+
+    def all_rows(self):
+        rules = {}
+        for ident, rule in self.rules():
+            rules.setdefault(ident, []).append(rule)
+        return self.registry(*[row(id=ident, forbid=found) for ident, found in rules.items()])
+
+    def test_the_lines_the_review_found_are_red_and_the_harmless_ones_green(self):
+        data = self.all_rows()
+        for ident, where, line in self.RED:
+            with self.subTest(red=line):
+                self.put(where, line + "\n")
+                found = facts.problems(self.root, data)
+                self.assertTrue(any(entry.startswith("%s: %s copies it at line 1 " % (ident, where)) for entry in found), found)
+                os.remove(os.path.join(self.root, where))
+        for line in self.GREEN:
+            with self.subTest(green=line):
+                self.put("src/runtime/planted.gd", line + "\n")
+                self.assertEqual(facts.problems(self.root, data), [])
+
 
 class Registry(unittest.TestCase):
     def test_the_registry_is_json_with_rows(self):

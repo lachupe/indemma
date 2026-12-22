@@ -18,7 +18,7 @@ tests that already hold it], "drawn_check" (a check that reads what is drawn, or
 "open")}. Top level: "rows", "mirror_phrases" {"pattern", "known"} (a file that says it copies a rule and is not a
 registered mirror), "unchecked_ceiling" (rows without a drawn_check; only falls), "unmatched_ceiling" (forbid patterns
 that match no line of the tree and have no `sample`: a pattern that can match nothing guards nothing; only falls).
-A forbid may name "files" (globs over every file of the tree, dot folders skipped) instead of "paths", for resources and
+A forbid may name "files" (globs over every file of the tree, dot and .gdignore folders skipped) instead of "paths", for resources and
 shaders; its "allow" may hold globs. A copy is named with its first matching line.
 
 The handover refusals (`handover`): (1) a branch that changes one side of a registered mirror and not the other, unless
@@ -86,10 +86,10 @@ def read(root: str, rel: str) -> str:
 
 
 def tree(root: str, globs: list[str]) -> list[str]:
-    """Every file of the tree (repo-relative) matching one of `globs`, dot folders skipped."""
+    """Every file of the tree (repo-relative) matching one of `globs`, dot folders and folders with a .gdignore skipped."""
     out = []
     for folder, dirs, files in os.walk(root):
-        dirs[:] = [name for name in dirs if not name.startswith(".")]
+        dirs[:] = [name for name in dirs if not name.startswith(".") and not os.path.exists(os.path.join(folder, name, ".gdignore"))]
         for name in files:
             rel = os.path.relpath(os.path.join(folder, name), root).replace(os.sep, "/")
             if rel not in SELF and any(fnmatch.fnmatch(rel, glob) for glob in globs):
