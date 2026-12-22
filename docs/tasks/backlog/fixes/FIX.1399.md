@@ -5,18 +5,19 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Game UX/UI"
+owner: "UX & UI track: finish and land"
 verification: {"scenario": "key_hints_smoke over a full fight band at 1920x1080 and 1280x720: no two hints overlap, every icon button named with its current key"}
 topic_plan: "self"
 fast_check: "tests/key_hints_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "in-progress"
-branch: "fix/alt-hints-1222"
-worktree: "mume3d-althints1222"
-assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-althints1222", "branch": "fix/alt-hints-1222", "started": "2026-12-21T23:46:25Z"}
 worker_size: "medium"
-implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI"]
 review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "70be6af995b7", "verdict": "land", "check": ["key_hints_smoke"], "source": "side-session notes, review-alt-hints-1222.md, 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
+stage: "handed-over"
+branch: "fix/alt-hints-1222@3002a0ed37df5e588ba60528b0ab1848f87175e5"
+worktree: "ux-ui-track-5f190c"
+stage_note: "Main 89cca6448a merged in; ten smokes green on this SHA (scripts_compile, key_hints, fight_keys, action_buttons, architecture, effects_strip, status_line, hud, keymap_overlay, slot_keys). No bake."
+assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "fix/alt-hints-1222@3002a0ed37df5e588ba60528b0ab1848f87175e5", "started": "2026-12-22T19:29:53Z"}
 ---
 
 # FIX.1399 — Key hints on Alt never overlap, and the lower right's icon buttons have names
