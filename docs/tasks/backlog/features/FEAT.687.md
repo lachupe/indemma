@@ -55,3 +55,7 @@ Blockers / unverified: no picture source until the OpenAI credit resets or the u
 ## Repaints, 2026-12-22
 
 pb29 remade with tusks and repainted at 8K from a sharper front (branch claude/pb29-tusks-37d0ab @ 9630b934b5). The user then said "Repaint all 30" and, relayed, "Yes, two first": pb04 and pb34 are on feat/repaint-trial-1222 @ d546d0bf15 with repaired eyes in the pictures' colours ("Match the pictures"); 28 more are painted and held back in <storage>/topics/bodies-1219/repaint-1222/ (eyes/zip and waiting-28). Left for the user: install the 28 or not (pb26 and pb30 have cracked, scaly skin), and new head pictures for pb19 and pb36-pb40. Still open for all: Godot import, lab clips, face capture in game light, store push with data/store.json. Notes: keep/tripo-studio/player-bodies/notes-repaint-2026-12-22.md and notes-eyes-2026-12-22.md.
+
+## Repaints, 2026-12-22
+
+2026-12-23: the user: "I think new player faces should be installed, they were improved". All 30 repainted bodies are installed on feat/repaint-trial-1222 @ cc0e04e69d (texture only, review LAND), pb29 with tusks; it lands with the joint branch feat/tripo-batch-g. Files: keep/tripo-studio/player-bodies/installed-1223/. Still open: Godot import, lab clips, a look at the faces in game light, store push; new head pictures for pb19 and pb36-pb40.
