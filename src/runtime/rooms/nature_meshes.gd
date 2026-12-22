@@ -35,8 +35,12 @@ static func _make_mesh(piece: String, path: String) -> Mesh:
 static func forget_made() -> void:
 	ModelMeshes.forget(MADE_KEY)
 
-static func follow_kit(kit: String) -> void:
-	ModelMeshes.follow(MADE_KEY, kit)
+static func made_for() -> String:
+	var build: Dictionary = GraphicsSettings.room_build()
+	return "%s %s" % [build["trees"], build["level_pixels"]]
+
+static func follow_build() -> void:
+	ModelMeshes.follow(MADE_KEY, made_for())
 
 static func lod_paths_of(entry: Dictionary) -> Array[String]:
 	var paths: Array[String] = []
@@ -69,6 +73,8 @@ static func from_scene(scene: PackedScene, entry: Dictionary, lod_scenes: Dictio
 	var levels: Array[Mesh] = _own_levels(entry, lod_scenes)
 	if not levels.is_empty():
 		return _with_own_levels(full, levels, entry, shift)
+	if starts_reduced(entry) and not lod_paths_of(entry).is_empty():
+		return null
 	var found: Mesh = _stood(full, entry, shift)
 	var replaced: Mesh = field_replacement(found, entry)
 	if replaced != null:
@@ -105,7 +111,7 @@ static func _with_own_levels(full: Mesh, levels: Array[Mesh], entry: Dictionary,
 		drawn[index] = KitDarken.of(drawn[index], entry)
 	var near: Mesh = drawn.pop_front()
 	var height: float = full.get_aabb().size.y * float(entry.get(GROWN, 1.0))
-	return with_lod_surfaces(near, drawn, lod_keys(height, skipped + drawn.size()).slice(skipped))
+	return with_lod_surfaces(near, drawn, lod_keys(height, drawn.size(), PIXELS_FROM_MIDDLE if skipped > 0 else LEVEL_PIXELS))
 
 static func _stood(whole: Mesh, entry: Dictionary, shift: Vector3) -> Mesh:
 	var grown: float = float(entry.get(GROWN, 1.0))
@@ -153,6 +159,7 @@ const BUSH_LOD_ERROR: float = 0.012
 const FAR: StringName = &"far_copy"
 const GROWN: StringName = &"grown"
 const LEVEL_PIXELS: Array[float] = [200.0, 66.0, 25.0]
+const PIXELS_FROM_MIDDLE: Array[float] = [130.0, 25.0]
 const FAR_LOD_TRIANGLES: int = 300
 
 static func _is_field_source(source: String) -> bool:
@@ -165,7 +172,15 @@ static func starts_reduced(entry: Dictionary) -> bool:
 	return bool(entry.get("reduced", false)) or bool(entry.get("light", false))
 
 static func light_from_own_levels(piece: String) -> bool:
-	return not lod_paths_of(entry_of(piece, false)).is_empty() and path_of(piece) != path_of(piece, false)
+	var levels: Array[String] = lod_paths_of(entry_of(piece, false))
+	return not levels.is_empty() and path_of(piece) != path_of(piece, false) \
+		and levels.all(func(path: String) -> bool: return ResourceLoader.exists(path))
+
+static func _grown(piece: String) -> float:
+	return height_of(piece) / height_of(piece, false)
+
+static func drawn_radius_of(piece: String) -> float:
+	return radius_of(piece, false) * _grown(piece) if light_from_own_levels(piece) else radius_of(piece)
 
 static func model_path(piece: String) -> String:
 	return path_of(piece, false) if light_from_own_levels(piece) else path_of(piece)
@@ -174,7 +189,7 @@ static func making_entry(piece: String) -> Dictionary:
 	if light_from_own_levels(piece):
 		var own: Dictionary = entry_of(piece, false).duplicate()
 		own["light"] = true
-		own[GROWN] = height_of(piece) / height_of(piece, false)
+		own[GROWN] = _grown(piece)
 		return own
 	var entry: Dictionary = entry_of(piece)
 	if not _is_field_source(str(entry.get("path", "")).get_file()):
@@ -200,12 +215,12 @@ static func geometry_of(path: String) -> Mesh:
 const LOD_ATTRIBUTES: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2,
 	Mesh.ARRAY_COLOR]
 
-static func lod_keys(height: float, count: int) -> Array[float]:
+static func lod_keys(height: float, count: int, sizes: Array[float] = LEVEL_PIXELS) -> Array[float]:
 	var keys: Array[float] = []
-	var pixels: float = LEVEL_PIXELS[0]
+	var pixels: float = sizes[0]
 	for index: int in range(count):
-		pixels = LEVEL_PIXELS[index] if index < LEVEL_PIXELS.size() else pixels * 0.5
-		keys.append(height / pixels)
+		pixels = sizes[index] if index < sizes.size() else pixels * 0.5
+		keys.append(height * DrawReach.lod_pixels() / pixels)
 	return keys
 
 static func _lod_arrays(source: Array) -> Array:

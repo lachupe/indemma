@@ -252,7 +252,7 @@ static func tree_kit_in(path: String = CFG) -> String:
 static func room_build() -> Dictionary:
 	var asked: String = OS.get_environment(LAND_FEATURES_ENV)
 	var features: bool = asked == "1" if asked == "1" or asked == "0" else live_land_features()
-	return {"trees": GraphicsWords.live_kit(), "features": features}
+	return {"trees": GraphicsWords.live_kit(), "features": features, "level_pixels": DrawReach.lod_pixels()}
 
 static func write_tree_kit(word: String, path: String = CFG) -> bool:
 	return word in TREE_CHOICES and store(TREES_KEY, word, path)

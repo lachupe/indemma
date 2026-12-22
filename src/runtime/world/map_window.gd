@@ -514,7 +514,7 @@ func follow_build() -> void:
 		return
 	var first: bool = _build_seen.is_empty()
 	_build_seen = build
-	NatureMeshes.follow_kit(str(build["trees"]))
+	NatureMeshes.follow_build()
 	if not first and catalogue != null:
 		reload_visuals(true)
 

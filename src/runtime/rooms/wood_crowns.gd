@@ -92,7 +92,7 @@ static func standing(groups: Dictionary[String, Array]) -> Array[Dictionary]:
 			continue
 		for pose: Transform3D in groups[kind]:
 			var size: Vector3 = pose.basis.get_scale()
-			trees.append({"kind": kind, "foot": pose.origin, "reach": NatureKit.radius_of(kind) * size.x,
+			trees.append({"kind": kind, "foot": pose.origin, "reach": NatureMeshes.drawn_radius_of(kind) * size.x,
 				"height": NatureKit.height_of(kind) * size.y})
 	return trees
 

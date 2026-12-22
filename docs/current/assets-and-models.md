@@ -115,10 +115,13 @@ replacing a pack is a change in one place:
   `python3 tools/plant_levels.py FULL.glb LEVEL1.glb LEVEL2.glb --to=assets/props/<kit>/<Name>`, never by copying the files.
   A tree's levels are made with the call in its kit row (`lod_made_with`), which takes `--input FULL.glb --output-stem STEM` besides.
   The game draws all levels with the full model's materials, so the tool puts a far card's picture on the full model's sheet,
-  gives each level the full model's material names and moves the two sides of a card apart (FIX.1395). The sizes on the screen at
-  which the levels change are `NatureMeshes.LEVEL_PIXELS`. With Trees on Light a piece that has a stand-in in `model_set.light_of`
-  and levels of its own is drawn from its middle level on, fitted to the stand-in's height, which the baked places are made for
-  (`NatureMeshes.light_from_own_levels()`, FEAT.728); a piece without levels is its stand-in. Look at them as the game builds them:
+  gives each level the full model's material names and moves the two sides of a card apart (FIX.1395). A level takes over when the
+  plant, at its model's size, is `NatureMeshes.LEVEL_PIXELS` tall on the screen, on every preset: `lod_keys()` counts in the preset's
+  own level-of-detail threshold (`DrawReach.lod_pixels()`, 6 px on Minimum and Laptop, 1 px on the others). An instance scaled down
+  counts at its model's size, so a tree at a third of it changes at a third of that height. With Trees on Light a piece that has a
+  stand-in in `model_set.light_of` and all its level files is drawn from its middle level on (then `PIXELS_FROM_MIDDLE`), fitted to
+  the stand-in's height, which the baked places are made for (`NatureMeshes.light_from_own_levels()`, FEAT.728); a piece without
+  levels, or with a level file missing, is its stand-in. Ask `NatureMeshes.drawn_radius_of()` how wide a piece is drawn. Look at them as the game builds them:
   `tools/bush_lineup.gd --levels=PIECE,...`, never at the raw files.
   `tools/blender/tree_levels.py` makes the levels of a tree whose crown is separate leaf plates (the broad oak, FEAT.321) from
   the tree's own plates, wood and sheet; `tools/blender/tree_reduced_levels.py` those of a tree whose wood is more than a

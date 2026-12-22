@@ -132,14 +132,13 @@ func refresh(window: MapWindow) -> void:
 		if policy.enabled:
 			grown(lit(entered_seeds(policy)))
 	var wanted: String = _detail_word()
-	var kit: String = str(GraphicsSettings.room_build()["trees"])
-	var trees: String = kit + "|" + shadows_now()
+	var trees: String = NatureMeshes.made_for() + "|" + shadows_now()
 	var dial: Dictionary = DistanceDial.numbers(window.catalogue)
 	if wanted != _detail_seen or trees != _trees_seen or not is_same(dial, _dial):
 		_detail_seen = wanted
 		_dial = dial
 		if trees != _trees_seen:
-			NatureMeshes.follow_kit(kit)
+			NatureMeshes.follow_build()
 			_trees_seen = trees
 			_looks = NatureKit.trial_looks()
 			_shadows = shadows_now()
@@ -399,7 +398,7 @@ func learn(names: PackedStringArray) -> void:
 			continue
 		if fact.begins_with(FillerPose.FACT_KIND):
 			var kind: String = fact.trim_prefix(FillerPose.FACT_KIND)
-			_facts[fact] = {"height": NatureKit.height_of(kind), "radius": NatureKit.radius_of(kind) if NatureKit.has(kind) else 0.5}
+			_facts[fact] = {"height": NatureKit.height_of(kind), "radius": NatureMeshes.drawn_radius_of(kind) if NatureKit.has(kind) else 0.5}
 		else:
 			_facts[fact] = {"palette": DialRanks.palette_drawn(mesh_for(fact), null)}
 

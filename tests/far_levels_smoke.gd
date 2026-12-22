@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 
 var failed: bool = false
+var props: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.PROPS_KEY]
 
 func run() -> void:
 	check_levels_rule()
@@ -32,6 +33,7 @@ func run() -> void:
 			checked += check_mesh(piece, mesh, missing)
 	check_authored_levels()
 	check_light_kit()
+	check_level_pixels()
 	if checked == 0:
 		skip("no kit or prop model installed")
 		return
@@ -77,13 +79,42 @@ func check_light_kit() -> void:
 		var own: Dictionary = NatureKit.entry_of(piece, false)
 		var levels: Array[String] = NatureMeshes.lod_paths_of(own)
 		if levels.is_empty():
-			check(NatureMeshes.model_path(piece) == NatureKit.path_of(piece, true), "%s: without own levels the light kit draws its stand-in" % piece)
+			check_stand_in(piece, "without own levels")
 			continue
-		check(NatureMeshes.model_path(piece) == NatureKit.path_of(piece, false), "%s: with own levels the light kit draws its own model" % piece)
-		if not levels.all(func(path: String) -> bool: return ResourceLoader.exists(path)) or not ResourceLoader.exists(str(own["path"])):
-			continue
-		check_light_tree(piece, own, levels)
+		if levels.all(func(path: String) -> bool: return ResourceLoader.exists(path)):
+			check(NatureMeshes.model_path(piece) == NatureKit.path_of(piece, false), "%s: with own levels the light kit draws its own model" % piece)
+			check_light_tree(piece, own, levels)
+			check(NatureMeshes.from_scene(KitLoad.scene(str(own["path"])), NatureMeshes.making_entry(piece), {levels[0]: null}) == null,
+				"%s: a level that cannot be read never brings the full model to the light kit" % piece)
+		own["lod"] = [levels[0], "res://assets/no_such_level.glb"]
+		check_stand_in(piece, "with a level file missing")
+		own["lod"] = levels
 	ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, before)
+
+func check_stand_in(piece: String, why: String) -> void:
+	check(NatureMeshes.model_path(piece) == NatureKit.path_of(piece, true) and NatureMeshes.making_entry(piece).get("path") == NatureKit.entry_of(piece, true).get("path"),
+		"%s: %s the light kit draws its stand-in" % [piece, why])
+	check(is_equal_approx(NatureMeshes.drawn_radius_of(piece), NatureKit.radius_of(piece, true)), "%s: %s it is as wide as its stand-in" % [piece, why])
+
+func triangles_of(mesh: Mesh) -> int:
+	var count: int = 0
+	for surface: int in range(mesh.get_surface_count()):
+		count += (mesh as ArrayMesh).surface_get_array_index_len(surface) / 3
+	return count
+
+func check_level_pixels() -> void:
+	var before: Variant = ProjectSettings.get_setting(props, null)
+	for word: String in GraphicsWords.DETAILS:
+		ProjectSettings.set_setting(props, word)
+		check_sizes(word, NatureMeshes.LEVEL_PIXELS)
+		check_sizes(word, NatureMeshes.PIXELS_FROM_MIDDLE)
+	ProjectSettings.set_setting(props, before)
+
+func check_sizes(word: String, sizes: Array[float]) -> void:
+	var keys: Array[float] = NatureMeshes.lod_keys(12.0, sizes.size(), sizes)
+	for index: int in range(sizes.size()):
+		check(is_equal_approx(DrawReach.lod_pixels() * 12.0 / keys[index], sizes[index]),
+			"small props %s: level %d takes over at %.0f px on the screen" % [word, index + 1, sizes[index]])
 
 func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> void:
 	var scene: PackedScene = KitLoad.scene(str(own["path"]))
@@ -91,9 +122,9 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 	var made: Mesh = NatureMeshes.from_scene(scene, NatureMeshes.making_entry(piece))
 	var near: Array = []
 	for path: String in levels:
-		near.append(NatureMeshes._triangle_count(NatureMeshes.geometry_of(path)))
-	check(NatureMeshes._triangle_count(made) == near[0], "%s: the light kit starts at the middle level (%d triangles, the level has %d)"
-		% [piece, NatureMeshes._triangle_count(made), near[0]])
+		near.append(triangles_of(NatureMeshes.geometry_of(path)))
+	check(triangles_of(made) == near[0], "%s: the light kit starts at the middle level (%d triangles, the level has %d)"
+		% [piece, triangles_of(made), near[0]])
 	var box := AABB()
 	var started: bool = false
 	var coarse: int = 0
@@ -109,6 +140,9 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 	var placed: float = NatureKit.height_of(piece, true)
 	check(absf(box.size.y - placed) < placed * 0.05 and absf(box.position.y) < placed * 0.02,
 		"%s: it stands as tall as the light kit places it (%.2f of %.2f, foot at %.2f)" % [piece, box.size.y, placed, box.position.y])
+	var wide: float = maxf(box.size.x, box.size.z) * 0.5
+	check(absf(wide - NatureMeshes.drawn_radius_of(piece)) < wide * 0.1, "%s: what is kept clear is as wide as what is drawn (%.2f, %.2f)"
+		% [piece, NatureMeshes.drawn_radius_of(piece), wide])
 	check(coarse > 0 and coarse < near[0], "%s: and ends at its far level (%d triangles)" % [piece, coarse])
 
 ## Checks `mesh`'s surfaces; 1 where it is heavy (a surface of TRIANGLES_LEAST or more), its name added to `missing` where such a surface

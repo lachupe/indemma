@@ -74,7 +74,7 @@ static func piece_spec(piece: String, drawn: float, ground: Color = Color.WHITE)
 	var height: float = accent_height(drawn)
 	var scale: float = NatureKit.scale_for(piece, height)
 	var vary: float = clampf(inverse_lerp(ACCENT_DRAWN.x, ACCENT_DRAWN.y, drawn), 0.0, 1.0) * 2.0 - 1.0
-	return {"place": "edge", "footprint": NatureKit.radius_of(piece) * scale,
+	return {"place": "edge", "footprint": NatureMeshes.drawn_radius_of(piece) * scale,
 		"pieces": [{"piece": piece, "height": height, "ground": ground.to_html(false), "vary": vary}]}
 
 ## The colour an accent is toned towards: the room's ground as the room draws it, lifted towards
