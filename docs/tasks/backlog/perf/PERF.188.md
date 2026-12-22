@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Claude fixer PERF.188"
 verification: {"measurement": "Main thread time a step falls and the standing frame is no slower, with pictures that look the same"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "A smoke that walks prepared rooms and counts nodes and meshes made"
 deep_check: "One drawn walk before and after, one matched picture batch"
 worker_size: "large"
+implementers: ["3c6fa3f6-4bf7-4e2c-a039-66aaa50c878f", "Claude fixer PERF.188", "worker-fixer-PERF.188-64f2ed84"]
+stage: "in-progress"
+branch: "perf/188-rooms-without-nodes"
+worktree: "mume3d-roomring"
+assignment: {"session": "worker-fixer-PERF.188-64f2ed84", "name": "Claude fixer PERF.188", "machine": "archalpha", "worktree": "mume3d-roomring", "branch": "perf/188-rooms-without-nodes", "started": "2026-12-22T02:31:18Z"}
 ---
 
 # PERF.188 — Static room parts are drawn from ready data without scene nodes, so a step builds no room (FEAT.664 slice 5)
