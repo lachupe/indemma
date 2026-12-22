@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Reset bindings asks first; after confirming, the earlier rules of Core and the character stand in their backups; a failing backup clears nothing"}
+topic_plan: "self"
+fast_check: "the ticket's new headless test"
+deep_check: "tests/client_settings_smoke.gd"
 ---
 
 # FIX.1420 — Copy / Reset rules: Reset bindings asks first and keeps a backup of every file it clears
