@@ -52,6 +52,13 @@ func built() -> int:
 func stands(id: String) -> bool:
 	return (window.views.has(id) and not window._stale.has(id)) or window.resting_pool.kept_view(id) != null
 
+func near_missing() -> Array[String]:
+	var missing: Array[String] = []
+	for id: String in window.reach_preload.near:
+		if app.catalogue.drawn(id) and not stands(id):
+			missing.append(id)
+	return missing
+
 func settle_reach(what: String) -> bool:
 	return await await_until(func() -> bool: return window.settled() and window.reach_preload.reach_settled() and not window.horizon.building, 300.0, what)
 
@@ -263,15 +270,9 @@ func standing() -> void:
 		reach.rooms.size(), int(facts["built"]), window.resting_pool.resting.size(), window.resting_pool.resting_most(), window.cache.counters()])
 	check(reach.from == ROAD and reach.steps >= 12 and reach.steps <= 40 and window.reach_preload.ahead_count > 0,
 		"standing, the reach is %d steps (12 to 40) and %d rooms were built out of sight" % [reach.steps, window.reach_preload.ahead_count])
-	var missing: Array[String] = []
-	var same: int = 0
-	for id: String in reach.rooms:
-		if layout.frame_of(id) == window.active_frame and layout.storey_of(id) == window.drawn_storey:
-			same += 1
-			if not stands(id):
-				missing.append(id)
-	check(missing.is_empty() and same > 100, "every room within reach of the frame and storey drawn stands, drawn or at rest: %d rooms, missing %s" % [
-		same, missing.slice(0, 8)])
+	var missing: Array[String] = near_missing()
+	check(missing.is_empty() and window.reach_preload.near.size() > window.desired.size(), "every room a near step shows stands, drawn or at rest: %d rooms, missing %s" % [
+		window.reach_preload.near.size(), missing.slice(0, 8)])
 	var hidden: bool = true
 	for id: String in window.resting_pool.resting:
 		hidden = hidden and not window.resting_pool.resting[id].visible and not window.views.has(id)
@@ -607,11 +608,8 @@ func budget() -> void:
 		window.reach_preload.reach.steps, window.reach_preload.reach.rooms.size(), steps, rooms])
 	check(drawn, "and takes nothing that is drawn: %d of %d rooms" % [window.views.size(), window.desired.size()])
 	check(window.resting_pool.resting.size() <= window.resting_pool.resting_most(), "the rooms at rest are within what it gives: %d of %d" % [window.resting_pool.resting.size(), window.resting_pool.resting_most()])
-	var floor_missing: int = 0
-	for id: String in window.reach_preload.reach.rooms:
-		if app.catalogue.layout.frame_of(id) == window.active_frame and app.catalogue.layout.storey_of(id) == window.drawn_storey:
-			floor_missing += int(not stands(id))
-	check(floor_missing == 0, "the least reach is still built (%d rooms missing)" % floor_missing)
+	var missing: Array[String] = near_missing()
+	check(missing.is_empty(), "what a near step shows is still built (%d rooms missing)" % missing.size())
 	window.reach_preload._reach_low = true
 	window.reach_preload.replan_reach()
 	for index: int in range(8):
@@ -709,13 +707,13 @@ func crossing() -> void:
 	print("  at the gate: %s; the cache %s; the town's entry %d rooms" % [window.reach_preload.reach_facts(), window.cache.counters(), town.rooms if town != null else -1])
 	var behind: int = 0
 	var near: int = 0
-	for id: String in window.reach_preload.reach.rooms:
-		if layout.frame_of(id) == host() and layout.storey_of(id) == layout.storey_of(inside) and int(window.reach_preload.reach.depth[id]) <= ReachPreload.CROSS_STEPS:
+	for id: String in window.reach_preload.near:
+		if layout.frame_of(id) == host() and window.key_storey(id) == window.key_storey(inside):
 			near += 1
 			behind += int(window.resting_pool.kept_view(id) != null)
 	check(town != null and window.resting_pool.kept_view(inside) != null and behind == near and near > 5,
-		"at the gate the rooms of Fornost within %d steps stand, hidden, in the cache: %d of %d, the room inside the gate among them" % [
-		ReachPreload.CROSS_STEPS, behind, near])
+		"at the gate the rooms of Fornost the way in shows stand, hidden, in the cache: %d of %d, the room inside the gate among them" % [
+		behind, near])
 	var surround: InstanceSurround = window.surround
 	var town_key: String = InstanceSurround.key_of(catalogue, window, host(), layout.storey_of(inside))
 	await await_until(func() -> bool: return not surround._jobs.busy(InstanceSurround.AHEAD_OWNER), 60.0, "the surround made ahead")
@@ -750,7 +748,7 @@ func crossing() -> void:
 	var doors: int = 0
 	var open: int = 0
 	for id: String in window.reach_preload.reach.rooms:
-		if int(window.reach_preload.reach.depth[id]) >= ReachPreload.CROSS_STEPS:
+		if int(window.reach_preload.reach.depth[id]) >= ReachPreload.CRITICAL_STEPS:
 			break
 		for direction: String in Reach.DIRECTIONS:
 			if "DOOR" in (catalogue.rooms[id]["exits"].get(direction, {}).get("flags", []) as Array):
@@ -758,7 +756,7 @@ func crossing() -> void:
 					if not layout.deathtrap(target) and catalogue.drawn(target):
 						doors += 1
 						open += int(stands(target))
-	check(doors > 0 and open == doors, "every room behind a door within %d steps stands: %d of %d" % [ReachPreload.CROSS_STEPS, open, doors])
+	check(doors > 0 and open == doors, "every room behind a door within %d steps stands: %d of %d" % [ReachPreload.CRITICAL_STEPS, open, doors])
 	var pair: Array[String] = []
 	for space: StringName in [MapLayout.WORLD]:
 		for id: String in (SpaceRead.members_of(layout, space) if space != MapLayout.WORLD else catalogue.rooms.keys()):

@@ -299,8 +299,7 @@ func refresh(id: String) -> void:
 	if warmer.enabled:
 		KitLoad.history().visit(catalogue.field(current, "area", ""))
 	var around: String = id
-	desired = window_rooms(around, reach_for(id) * Grid.SIZE)
-	desired = desired.filter(func(room: String) -> bool: return catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id))
+	desired = shown_from(id).filter(func(room: String) -> bool: return catalogue.drawn(room))
 	_radius_seen = radius
 	pending.clear()
 	var wanted: Dictionary[String, bool] = {}
@@ -1316,6 +1315,9 @@ func place_name(frame: StringName) -> String:
 	return "a place"
 
 var _spaces_at_once: bool = false
+
+func shown_from(id: String) -> Array[String]:
+	return window_rooms(id, reach_for(id) * Grid.SIZE).filter(func(room: String) -> bool: return StoreyRead.drawn_with(catalogue.layout, room, id))
 
 func window_rooms(around: String, reach: float) -> Array[String]:
 	var layout: MapLayout = catalogue.layout

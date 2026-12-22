@@ -4731,6 +4731,27 @@
    "state": "settled"
   },
   {
+   "id": "rooms.built_ahead",
+   "sees": "which rooms stand built out of sight before the body gets there, so that a step shows them at once: every room the window would show from any room within CRITICAL_STEPS and from each room of the moves typed ahead, the rooms beside those moves, and the rooms the nearest other frames show on entering; rooms further off only have their models read (PERF.206)",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/reach_preload.gd:plan_ahead",
+   "record": "",
+   "readers": [
+    "src/runtime/world/room_ladder.gd",
+    "src/runtime/world/resting_pool.gd",
+    "src/runtime/world/map_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/reach_near_smoke.gd",
+    "tests/reach_preload_smoke.gd"
+   ],
+   "drawn_check": "tests/reach_near_smoke.gd (counts per step the rooms shown that were not ready, and the rooms built ahead that no near step shows)",
+   "ticket": "PERF.206",
+   "state": "settled"
+  },
+  {
    "id": "window.reach",
    "sees": "how many cells round the body the window builds rooms in full detail, by the Graphics preset (the small-prop detail row): the laptop preset and Minimum fewer than Balanced and Full; and whether a space's storey is built whole, by the preset: Balanced and Full yes, the laptop preset and Minimum the window's cells as on open land; the distant map draws the rooms past it; applied while running",
    "stage": "game runtime",

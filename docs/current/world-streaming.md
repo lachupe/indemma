@@ -231,20 +231,27 @@ between 12 and 48. With no RAM figure (the web) the budget is `ROOMS_UNKNOWN` = 
 
 ## The reach preload
 
-With `reach_enabled` (on unless `INDEMMA_REACH=off`), the window keeps built every room the body can reach within X
-seconds of spammed moves. It assumes `Reach.STEPS_PER_SECOND` = 4.
+With `reach_enabled` (on unless `INDEMMA_REACH=off`), the window keeps built every room a near step would show, and
+reads the models of the rooms beyond. `Reach` finds the rooms the body can be in within X seconds of spammed moves. It
+assumes `Reach.STEPS_PER_SECOND` = 4.
 
 - `Reach` searches breadth first over the exits the character knows (`MapCatalogue.known_targets()`). Doors count as
   open. A way up, down or into another frame counts as a step. Deathtraps and undiscovered rooms are left out. The
   search runs in the frame's stream slice after a step.
 - X runs between `reach_seconds_least` = 3 and `reach_seconds_most` = 10. It is cut by `reach_allowance()`: half of
   what the cache's low mark leaves beside the rooms drawn and pinned. The floor is `REACH_FLOOR_ROOMS` = 200.
-- Rooms of the frame drawn are built hidden into `resting`. Rooms of another frame or storey within `CROSS_STEPS` = 12
-  are built into that frame's cache entry (`FrameCache.add_room()`, speculative). So are the rooms drawn on arrival
-  in `ENTRY_VIEWS` = 3 nearby frames.
-- Order (`plan_ahead()`): the first `CRITICAL_STEPS` = 4 steps whatever the budget, then the rest graded by
-  distance, all from the frame's one stream slice. Moves typed ahead (`hint_moves()`, from
-  `MoveQueue` through the navigator) raise the rooms along their line.
+- Built whole (`near`, PERF.206): every room the window would show (`MapWindow.shown_from()`) from any room within
+  `CRITICAL_STEPS` = 4 and from each room of the moves typed ahead, the rooms beside those moves, and the rooms drawn on arrival in the
+  `ENTRY_VIEWS` = 3 nearest other frames or storeys within `CROSS_STEPS` = 12. The set moves along with every step. A
+  room in reach but outside it is not built: that work held a standing frame for a minute after each arrival.
+- Rooms of the frame drawn are built hidden into `resting`, those of another frame or storey into that frame's cache
+  entry (`FrameCache.add_room()`, speculative).
+- Order (`plan_ahead()`): the line typed ahead (`hint_moves()`, from `MoveQueue` through the navigator), the rooms
+  within the near steps, then what the line shows, what the near steps in the walk's direction show, what the other near
+  steps show, nearest first, and the entries. What each room shows is looked up
+  in the frame's slice (`look_from_near()`) and kept until the layout or the window's reach changes.
+- Beyond it the nearest `KitWarmer.LOOK_AHEAD` = 32 rooms only have their models read (`model_route()`); the sweep of
+  the whole kit reads the rest.
 - The reach waits while the start's first view is held for the shader warm-up (`reach_waits`).
 
 **The room ladder** (`RoomLadder`, ADR 0313). Every room is built in rungs: the far ring stands in (level 1), then
