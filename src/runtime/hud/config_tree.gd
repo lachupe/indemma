@@ -155,6 +155,7 @@ func _included(file: InputProfile, name: String, core: InputProfile, chain: Arra
 	made.under = file.under if not file.under.is_empty() else file.name
 	made.path = path
 	notices.append_array(made.read_text(text_at(path), path.get_file()))
+	notices.append_array(made.refuse_scripts(path.get_file()))
 	return made
 
 func save(layer: InputProfile) -> PackedStringArray:
@@ -213,7 +214,7 @@ static func start_character_text(user_root: String, character: String, text: Str
 	var into: String = character_path(user_root, character)
 	if has(into):
 		return written
-	IoQueue.replace(into, "#include %s\n" % CORE + text)
+	IoQueue.replace(into, "#include %s\n" % CORE + InputProfile.without_scripts(text))
 	written.append(into)
 	return written
 

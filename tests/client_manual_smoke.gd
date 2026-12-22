@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-const KNOWN_TAGS: PackedStringArray = ["client", "typed", "sent", "text"]
+const KNOWN_TAGS: PackedStringArray = ["client", "typed", "sent", "script", "text"]
 
 var sent: Array[String] = []
 var bad: Array[String] = []

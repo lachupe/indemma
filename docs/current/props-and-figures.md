@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-21
 ---
 # Props and figures
 
@@ -127,7 +127,7 @@ that would otherwise be bare; never across the walking line or an exit. Furnitur
 
 A kind's pieces are `NatureKit` pieces, `RoomObjectView` shapes (`procedural`), or a `TownKit` piece (`town`) with the
 pack piece that stands in where the town pack is not installed. `RoomObjectView` models each shape with its front at
-local +Z. A span's deck is `RoomWays.DECK_WIDTH` (12) across; its words pick planks, stone or marble, rope, logs or iron.
+local +Z. A span's deck is `WayShape.deck_width()` across; its words pick planks, stone or marble, rope, logs or iron.
 A bridge room builds no walls at its sides, and the land runs on under its deck ([ground-and-ways.md](ground-and-ways.md#bridges-and-rivers-under-them)).
 A boat afloat lies on the room's own water or across a side on the water there, never on dry land.
 
@@ -141,7 +141,7 @@ Everything placed on the land goes through `Placement.place(node, spot, footing)
 | `LEVEL` | Buildings, huts, towers | Level on the highest ground under the footprint, `LEVEL_SINK` into it; a foot down to the lowest |
 | `INTO_FACE` | A cave's mouth, a gate or door in a face | The floor of the room it is entered from, back in the face |
 | `SLOPE` | Rocks, scatter, props of the open | On the ground under it, leaning to the slope where asked |
-| `STAND` | Mobs, players, items | Inside the stand area (`RoomGround.clip_slot()`), on the ground |
+| `STAND` | Mobs, players, items | Inside the stand area (`PlateRim.clip_slot()`), on the ground |
 | `EDGE` | Stairwells, doors, signs | At the stand area's edge (`GroundHeight.edge_point()`), facing the target |
 | `HANG` | Ladders, ropes | At the height given (`GroundWays`) |
 | `WALL` | Murals, wall art | At the wall's own seat |
@@ -158,8 +158,8 @@ rock behind goes `INTO_FACE`. A model standing on water is moved off it, up to `
 `OFF_WATER_LARGEST`.
 
 **Detail.** `PropDetail` makes a whole prop no taller than `KNEE` and no wider than `SMALL_ACROSS`, and any piece no
-bigger than `PIECE`, cast no shadow and draw only within the small-prop distance (`thin_end()`, Game > Graphics,
-small-prop detail), faded over `THIN_MARGIN`. `INDEMMA_PROP_DETAIL=off` turns it off.
+bigger than `PIECE`, cast no shadow and fade out at the end of their range. `DrawReach` sets that range by the piece's
+size on screen (Game > Graphics, small-prop detail). `INDEMMA_PROP_DETAIL=off` turns it off.
 
 ## Doors and climbs read from names and flags
 
@@ -194,10 +194,10 @@ orbit view, off the camera's side of the player). A spot must be clear (`clear_f
 `PROP_CLEARANCE` wide: on the active area or its ways, off what stands on the floor (`FigureFloor.taken()`), the doors
 (`FigureFloor.DOOR_CLEARANCE`) and the wells of the ways and a space's footprint (`RoomExits.in_stairwell()`). The mobs
 where they in theory belong (`RoomMobs`) stand by the same rule, and a keeper at his counter stands where
-`RoomLayout.counter_spot()` puts him for both; the live keeper's spot keeps off the doorways too (FIX.364). Where the floor is full, the
+`RoomSpots.counter_spot()` puts him for both; the live keeper's spot keeps off the doorways too (FIX.364). Where the floor is full, the
 overflow takes rows ahead of the player (`ROW_DISTANCE`, `ROW_SLOTS`); past `SLOT_COUNT` (36) no body is made.
 
-A keeper stands on his role's spot (`NotableMobs.default_spots()`, `RoomLayout.keeper_spot()`): in front of his
+A keeper stands on his role's spot (`NotableMobs.default_spots()`, `RoomSpots.keeper_spot()`): in front of his
 counter or at the far side, always where the view shows him (`RoomOccupantsFloor.keeper_seen()`: on the map ahead along
 the camera's look within `KEEPER_MAP_FAR` and `KEEPER_MAP_SIDE`, whichever way the player faces), off the ground's heap
 and herb patch, which keep off the player as the camera looks (`GroundItemsView.marker_places()`, FIX.347); a keeper
@@ -235,7 +235,8 @@ through `Placement` with `STAND` (`EntityView`). Figures in water swim at the wa
 | `tests/arrangement_size_smoke.gd` | Column spacing around synthetic walls, rows and rings | fast |
 | `tests/containers_smoke.gd` | Live containers | map |
 | `tests/crowd_smoke.gd`, `tests/group_figures_smoke.gd`, `tests/figure_pool_smoke.gd` | The crowd's places and groups | fast |
-| `tests/occupant_spots_smoke.gd`, `tests/occupant_bodies_smoke.gd`, `tests/figures_ground_smoke.gd` | One figure to a keeper's spot, bodies, figures on the drawn ground | map |
+| `tests/occupant_spots_smoke.gd`, `tests/occupant_bodies_smoke.gd` | One figure to a keeper's spot, bodies | fast |
+| `tests/figures_ground_smoke.gd` | Figures on the drawn ground | map |
 | `tests/test_props_bake.py`, `tests/test_props_step.py` | The props decisions: precedence, closed outcomes, doorways; the step's pieces, freshness and registration | Python, `python3 -m unittest` |
 
 Tiers are in `tests/tiers.txt` (an unlisted test is map). A worker runs the changed tests through `tools/quick_gate.sh`;
