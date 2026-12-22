@@ -239,7 +239,7 @@ func take_filled() -> void:
 	_ring_dirty = true
 
 func start_fill(near: Vector2, frame: int, keep_drawn: bool = false) -> void:
-	_fill.start(BakeFolder.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, keep_drawn)
+	_fill.start(MapBake.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, keep_drawn)
 
 func fill_now(near: Vector2 = Vector2.ZERO, frame: int = 0) -> void:
 	follow_fill(near, frame)

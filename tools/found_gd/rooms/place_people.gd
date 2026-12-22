@@ -15,7 +15,7 @@ static var _index_of: Array = []
 
 static func path(catalogue: MapCatalogue) -> String:
 	var given: String = BakeLoad.argument("people")
-	return BakeFolder.in_map(catalogue, FILE) if given.is_empty() else given
+	return MapBake.in_map(catalogue, FILE) if given.is_empty() else given
 
 static func use_record(record: Dictionary) -> void:
 	_lock.lock()

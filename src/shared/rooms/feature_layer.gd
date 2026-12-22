@@ -10,7 +10,7 @@ var loaded: bool = false
 
 static func source_path(catalogue: MapCatalogue) -> String:
 	var other: String = OS.get_environment(ENV)
-	return other if not other.is_empty() else BakeFolder.in_map(catalogue, FILE)
+	return other if not other.is_empty() else MapBake.in_map(catalogue, FILE)
 
 const HELD: StringName = &"feature_layer"
 

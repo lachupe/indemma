@@ -9,7 +9,7 @@ extends RefCounted
 const FILE: String = BakeFolder.ROOM_FLOORS
 
 static func rooms(catalogue: MapCatalogue) -> Dictionary:
-	var parsed: Variant = WorldPack.cached(BakeFolder.in_map(catalogue, FILE))
+	var parsed: Variant = WorldPack.cached(MapBake.in_map(catalogue, FILE))
 	return (parsed as Dictionary).get("rooms", {}) if parsed is Dictionary else {}
 
 static func of(catalogue: MapCatalogue, id: String) -> String:

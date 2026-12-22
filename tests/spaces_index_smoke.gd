@@ -82,7 +82,7 @@ func lay_out(path: String) -> Dictionary:
 	surface.load_file()
 	map_data.layout.set_bridges(LayoutLand.bridges_among(map_data, visuals))
 	map_data.layout.set_decks(LayoutLand.find_decks(map_data.layout, map_data, visuals))
-	if surface.loaded and surface.fits(map_data):
+	if surface.loaded and MapBake.fits(surface, map_data):
 		LayoutLand.set_land(map_data.layout, surface.height_at)
 	var rules: SpaceRules = SpaceRulesLoad.derive(map_data, visuals)
 	LayoutSpaces.apply_spaces(map_data.layout, visuals.spaces(), rules, OverlayPositions.room_positions(visuals))

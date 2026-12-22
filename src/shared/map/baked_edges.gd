@@ -27,7 +27,7 @@ static func of(catalogue: MapCatalogue) -> BakedEdges:
 	if not catalogue.has_meta(HELD):
 		var made := BakedEdges.new()
 		made.attach(catalogue)
-		made.read(BakeFolder.in_map(catalogue, NAME))
+		made.read(MapBake.in_map(catalogue, NAME))
 		catalogue.set_meta(HELD, made)
 	var held: Object = catalogue.get_meta(HELD)
 	return held as BakedEdges

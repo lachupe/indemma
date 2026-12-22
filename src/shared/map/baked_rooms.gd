@@ -30,7 +30,7 @@ static func of(catalogue: MapCatalogue) -> BakedRooms:
 		return null
 	if not catalogue.has_meta(HELD):
 		var made := BakedRooms.new()
-		var path: String = BakeFolder.in_map(catalogue, NAME)
+		var path: String = MapBake.in_map(catalogue, NAME)
 		if WorldPack.exists(path):
 			made.read(WorldPack.twin_of(path))
 		hold(catalogue, made)

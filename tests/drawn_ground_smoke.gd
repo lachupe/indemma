@@ -30,7 +30,7 @@ func run() -> void:
 	var catalogue: MapCatalogue = world["catalogue"]
 	layout = catalogue.layout
 	var surface: WorldSurfaceScript = world["surface"]
-	if surface != null and surface.fits(catalogue):
+	if surface != null and MapBake.fits(surface, catalogue):
 		inputs = LandInputsFile.new()
 		var refused: String = inputs.read_in(surface.bake_dir)
 		check(refused.is_empty(), "The world's land inputs open: %s" % refused)

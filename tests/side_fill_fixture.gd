@@ -1,7 +1,7 @@
 extends RefCounted
 
 static func chunks_here(catalogue: MapCatalogue) -> bool:
-	return FileAccess.file_exists(BakeFolder.in_map(catalogue, SideChunks.FILE))
+	return FileAccess.file_exists(MapBake.in_map(catalogue, SideChunks.FILE))
 
 static func map_of_folder() -> MapCatalogue:
 	var map := MapCatalogue.new()

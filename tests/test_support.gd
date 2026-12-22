@@ -49,7 +49,7 @@ class ScriptErrors extends Logger:
 			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
 		if error_type == ERROR_TYPE_SCRIPT:
 			count += 1
-		elif rationale.begins_with(BakeFolder.UNBAKED_READ) or code.begins_with(BakeFolder.UNBAKED_READ):
+		elif rationale.begins_with(MapBake.UNBAKED_READ) or code.begins_with(MapBake.UNBAKED_READ):
 			unbaked_reads += 1
 		elif code.begins_with("Error calling from signal") or rationale.begins_with("Error calling from signal"):
 			signal_errors += 1
@@ -62,7 +62,7 @@ var _unbaked_refused: bool = _refuse_unbaked_reads()
 var _unbaked_forgiven: int = 0
 
 func _refuse_unbaked_reads() -> bool:
-	OS.set_environment(BakeFolder.UNBAKED_ENV, BakedFixture.unbaked_folder())
+	OS.set_environment(MapBake.UNBAKED_ENV, BakedFixture.unbaked_folder())
 	return true
 
 const UNBAKED_RATCHET: String = "res://tests/unbaked_reads_ratchet.json"
@@ -74,7 +74,7 @@ func _unbaked_reasons() -> PackedStringArray:
 	var listed: bool = ratchet is Dictionary and name in ((ratchet as Dictionary).get("tests", []) as Array)
 	var unread: int = _script_errors.unbaked_reads - _unbaked_forgiven
 	if unread > 0 and not listed:
-		return PackedStringArray(["%d map(s) read that never went through the bake (%s)" % [unread, BakeFolder.UNBAKED_READ]])
+		return PackedStringArray(["%d map(s) read that never went through the bake (%s)" % [unread, MapBake.UNBAKED_READ]])
 	if unread == 0 and listed and not _skipped and checks_run > 0:
 		return PackedStringArray(["%s reads no map without its bake now: take it off %s" % [name, UNBAKED_RATCHET]])
 	return PackedStringArray()

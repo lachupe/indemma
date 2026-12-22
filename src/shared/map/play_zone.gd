@@ -6,7 +6,7 @@ const SMALLEST: float = 0.3
 const CHANGE_SECONDS: float = 0.5
 
 static func rooms(catalogue: MapCatalogue) -> Dictionary:
-	var parsed: Variant = WorldPack.cached(BakeFolder.in_map(catalogue, FILE))
+	var parsed: Variant = WorldPack.cached(MapBake.in_map(catalogue, FILE))
 	return TypedRead.dict(TypedRead.dict_of(parsed), "rooms")
 
 static func of(catalogue: MapCatalogue, id: String) -> Dictionary:

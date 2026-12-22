@@ -13,7 +13,7 @@ var failed: bool = false
 func run() -> void:
 	var map := MapCatalogue.new()
 	map.bake_folder = BakeFolder.folder()
-	var shipped: Variant = JsonFile.read(BakeFolder.in_map(map, RoomNotes.FILE))
+	var shipped: Variant = JsonFile.read(MapBake.in_map(map, RoomNotes.FILE))
 	check(shipped is Dictionary and not ((shipped as Dictionary).get("rooms", {}) as Dictionary).is_empty(), "the shipped notes file loads")
 	var key: String = str(((shipped as Dictionary)["rooms"] as Dictionary).keys()[0])
 	check(not RoomNotes.of(map, key).is_empty() and RoomNotes.of(map, "mume:none").is_empty(), "a shipped room has notes, an unknown key none")
