@@ -1117,7 +1117,7 @@ static func plan_parts(plan: Dictionary, panes: Panes) -> Array[Array]:
 		else:
 			rows.append(row)
 	walls["placements"] = rows
-	var pour := Pour.new(true)
+	var pour := Pour.new()
 	_append_plan(walls, Vector3.ZERO, pour, pour, panes)
 	for key: String in pour.materials:
 		var mesh := pour.mesh_of(key)

@@ -13,6 +13,7 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake.room_rules import model_doors  # noqa: E402
+from bake.room_rules.side_records import kit_house  # noqa: E402
 from bake.sockets import curtain_walls, waterway  # noqa: E402
 from bake.verification import place_checks as pc  # noqa: E402
 
@@ -168,11 +169,13 @@ class StandingHouse(unittest.TestCase):
     FILE = "res://src/runtime/houses/hut.tscn"
     TABLE = {FILE: {"size": [8.0, 6.0, 10.0], "faces": {"front": {"leaves": ["leaf"], "opening": {"width": 1.4, "height": 2.6, "depth": 0.1, "shape": "square"}}}}}
 
-    def faults(self, part=(10.0, 8.0), pads=(), opening=(1.4, 2.6), down=(-4.0, 6.5), rows=()):
+    KIT = kit_house.FOLDER + "hut.json"
+
+    def faults(self, part=(10.0, 8.0), pads=(), opening=(1.4, 2.6), down=(-4.0, 6.5), rows=(), file=FILE):
         cut = {"width": opening[0], "height": opening[1]}
-        ways = {"8:east|9:west": {"faces": {"a": {"model": {"file": self.FILE, "face": "front"}, "window": cut}, "b": None}, "opening": cut, "leaf": {"opening": cut}}}
-        with mock.patch.object(model_doors, "table", lambda: self.TABLE):
-            return pc.standing_house_faults({"9": self.FILE}, {"9": {"part": list(part), "middle": [2.0, 2.0]}}, pads, ways,
+        ways = {"8:east|9:west": {"faces": {"a": {"model": {"file": file, "face": "front"}, "window": cut}, "b": None}, "opening": cut, "leaf": {"opening": cut}}}
+        with mock.patch.object(model_doors, "table", lambda: dict(self.TABLE, **{file: self.TABLE[self.FILE]})):
+            return pc.standing_house_faults({"9": file}, {"9": {"part": list(part), "middle": [2.0, 2.0]}}, pads, ways,
                                             {"9": {"down": {"way": "trapdoor", "at": list(down), "size": [2.0, 2.0], "facing": 0.0}}}, rows)
 
     def test_a_house_of_its_models_plan_holds_and_each_rule_broken_is_named(self):
@@ -184,6 +187,11 @@ class StandingHouse(unittest.TestCase):
         pad = {"rooms": ["9"], "laid": True, "centre": [2.0, 2.0], "half": [5.0, 4.0]}
         self.assertEqual(len(self.faults(rows=rows, pads=[pad])), 1)
         self.assertEqual(self.faults(pads=[pad]), [])
+
+    def test_a_kit_house_is_fitted_to_its_room_and_keeps_the_door_and_river_rules(self):
+        self.assertEqual(self.faults(part=(16.0, 16.0), file=self.KIT), [])
+        self.assertEqual(len(self.faults(part=(16.0, 16.0), opening=(1.1, 2.6), file=self.KIT)), 3)
+        self.assertEqual(len(self.faults(rows=[river()], down=(0.0, -4.0), file=self.KIT)), 1)
 
 
 if __name__ == "__main__":
