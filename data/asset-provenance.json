@@ -31714,7 +31714,8 @@
 			"notes": [
 				"data/players/body-plan.json names each body's source zip, pictures, turn and the body it replaces; the raw zips and pictures are in keep/ (keep/README.md).",
 				"2026-12-20 (FIX.1311): 24 bodies remade with the side views in the right Tripo slots; the earlier models had a second face on the back of the head.",
-				"2026-12-22 (FEAT.687): pb29 remade with visible tusks from four views; the front and side pictures were edited with the Codex CLI's image tool. Repainted by Tripo at 8K from a front with the sharper head of the 2026-10 picture. Six faces inside the mouth painted dark by hand. Pictures, Tripo task ids and slot check: keep/tripo-studio/player-bodies/pb29/notes-tusks.md."
+				"2026-12-22 (FEAT.687): pb29 remade with visible tusks from four views; the front and side pictures were edited with the Codex CLI's image tool. Repainted by Tripo at 8K from a front with the sharper head of the 2026-10 picture. Six faces inside the mouth painted dark by hand. Pictures, Tripo task ids and slot check: keep/tripo-studio/player-bodies/pb29/notes-tusks.md.",
+				"2026-12-22 (FEAT.687): pb04 and pb34 repainted by Tripo at 8K on the same mesh and rig, from their December fronts with the face detail of the 2026-10 pictures. Task ids: keep/tripo-studio/player-bodies/notes-repaint-2026-12-22.md."
 			],
 			"files": [
 				{
@@ -32089,13 +32090,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Mage_Female_Tripo.glb",
-					"bytes": 2082576,
-					"sha256": "4f71acc236cbec5892359c14771bf55fb237cd39003e46515e73759dabaceea4"
+					"bytes": 2126772,
+					"sha256": "35a5cbc920044f8dc9183d3e1c6ee068461433ee1712fa23992554ad94d81e50"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Mage_Female_Tripo_Image_0.jpg",
-					"bytes": 288930,
-					"sha256": "59a573a4287eb44699cafecba803183d214a338328f024289905563f857f1325"
+					"bytes": 333126,
+					"sha256": "98b33ca18aed77918c1c179a96b40516fb158159ebd6166ab6488a1e103e90ab"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Rohir_Warrior_Male_Tripo.glb",
@@ -32299,13 +32300,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Warrior_Female_2_Tripo.glb",
-					"bytes": 2366664,
-					"sha256": "5503b0c80eb96cac85f53e2afe58159f64720982f2ee1c590439f37d54526609"
+					"bytes": 2411100,
+					"sha256": "803a1be44804f8bb706657ee557b044f4369eecfb4d50a4195b8bbccec8fe8be"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Warrior_Female_2_Tripo_Image_0.jpg",
-					"bytes": 318503,
-					"sha256": "6f5eb9c8ea8de4056b07bf140532ff1b7fccdfa9dd60f6a4408b30e3c9b0199f"
+					"bytes": 362938,
+					"sha256": "106d0d360a6e077be4edd581f614a0a75e3472b4147f873d7f09990a5fd978e4"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb",
