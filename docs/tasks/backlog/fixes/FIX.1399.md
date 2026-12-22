@@ -1,7 +1,7 @@
 ---
 id: "FIX.1399"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,12 +11,11 @@ topic_plan: "self"
 fast_check: "tests/key_hints_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
 worker_size: "medium"
-implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
 landed: "851e7c077f52 2026-12-22"
 landed_work: "9a821e1bf092"
-review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "70be6af995b7", "verdict": "land", "check": ["key_hints_smoke"], "source": "side-session notes, review-alt-hints-1222.md, 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "landed": "851e7c077f52 2026-12-22"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 70be6af995b7) \u00b7 planned: scenario \u00b7 key_hints_smoke over a full fight band at 1920x1080 and 1280x720: no two hints overlap, every icon button named with its current key"
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "UX & UI track session", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
+review: {"reviewer": "fresh reviewer agent (indemma-reviewer), read the change after the first review", "model": "sonnet", "day": "2026-12-22", "sha": "9a821e1bf092", "verdict": "land", "check": ["key_hints_smoke", "test_hud_style_contract.py"], "source": "side-session notes, review-deltas-1222.md, 2026-12-22", "landed": "851e7c077f52 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
+closed: "2026-12-22"
 ---
 
 # FIX.1399 — Key hints on Alt never overlap, and the lower right's icon buttons have names
@@ -110,3 +109,14 @@ LAND at 70be6af995 (fresh reviewer; key_hints_smoke proves it). Also merged into
 ## Tested in the merge 2026-12-22
 
 merge/client-1222 @ 85f809059e holds this branch; key_hints_smoke, fight_keys_smoke, action_buttons_smoke, architecture_smoke and 13 more are green there. Next: PLEASE LAND of fix/alt-hints-1222 once FIX.1397 is on main.
+
+## Independent review 2026-12-22 · 9a821e1bf092 · fresh reviewer agent (indemma-reviewer), read the change after the first review
+
+- reviewer: fresh reviewer agent (indemma-reviewer), read the change after the first review
+- model: sonnet
+- day: 2026-12-22
+- sha: 9a821e1bf092
+- verdict: land
+- check: key_hints_smoke, test_hud_style_contract.py
+- source: side-session notes, review-deltas-1222.md, 2026-12-22
+- recorded_by: f708b176-5c50-4943-8d0a-8f53ec85d8a5
