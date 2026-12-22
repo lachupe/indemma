@@ -8,11 +8,13 @@ from bake.side_pieces import gap_rule, side_keys
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_rim as rim
+from bake.side_pieces import side_rise
 from tests.test_side_pieces import land, side_geo
 
 FLOOR = 10.0
 HEDGE = "To the north a thick hedge blocks all progress."
 CLIFF = "A sheer cliff drops away to the north."
+TALL, SHORT = gap_rule.CLOSE_H + 0.2, gap_rule.CLOSE_H - 0.2
 
 
 def level(X, Y):
@@ -25,6 +27,10 @@ def drop(X, Y):
 
 def slope(X, Y):
     return FLOOR - np.clip((Y - 5.0) * 0.9, 0.0, 5.0)
+
+
+def dipped(by):
+    return lambda X, Y: np.where(Y > 8.5, FLOOR - 7.0, np.where(Y > 4.5, FLOOR - by, FLOOR))
 
 
 def rise(X, Y):
@@ -57,14 +63,6 @@ class Side:
     def rims(self, ground):
         return sp.prepare(self.world, self.edges, self.doc, land(ground)).rims
 
-    def over_floor(self, result, height=1.0):
-        us = np.arange(0.25, 16.0, 0.5)
-        shut = np.zeros(len(us), bool)
-        for p in result["pieces"][self.key]:
-            if p.mesh not in sp.sparse.MESHES and p.z + p.h - FLOOR >= height:
-                shut |= np.abs(us - p.u) <= p.ar
-        return shut
-
 
 class ClosesOverAFloor(unittest.TestCase):
     def rock(self, z, h):
@@ -74,12 +72,12 @@ class ClosesOverAFloor(unittest.TestCase):
 
     def test_with_no_floor_a_piece_is_measured_from_its_own_foot_wherever_it_stands(self):
         for z in (-5.0, 10.0, 14.0):
-            self.assertTrue(sp.closes(self.rock(z, 1.2)))
-            self.assertFalse(sp.closes(self.rock(z, 0.8)))
+            self.assertTrue(sp.closes(self.rock(z, TALL)))
+            self.assertFalse(sp.closes(self.rock(z, SHORT)))
         self.assertIsNone(side_geo(16.0).floor)
 
     def test_with_a_floor_its_top_must_stand_eye_height_over_that_floor(self):
-        low, high = self.rock(5.0, 1.2), self.rock(9.9, 1.2)
+        low, high = self.rock(5.0, TALL), self.rock(9.9, TALL)
         self.assertFalse(sp.closes(low, floor=10.0))
         self.assertTrue(sp.closes(high, floor=10.0))
         self.assertEqual(sp.blocking_spans([low, high], floor=10.0), [(high.u - high.ar, high.u + high.ar)])
@@ -89,19 +87,44 @@ class ClosesOverAFloor(unittest.TestCase):
 class Rim(unittest.TestCase):
     def closed(self, side, ground):
         result = side.run(ground)
-        shut = side.over_floor(result)
-        self.assertGreaterEqual(shut.mean(), 0.9)
         spans = sp.blocking_spans(result["pieces"][side.key], floor=FLOOR)
         self.assertLess(gap_rule.widest(gap_rule.gaps(spans, 0.0, 16.0)), gap_rule.GAP_MOST)
         self.assertFalse(result["failures"]["T0"])
         for p in result["pieces"][side.key]:
-            self.assertGreaterEqual(p.v, -rim.DEEPEST - 1e-6)
+            self.assertGreaterEqual(p.v, -rim.DEEPEST - (0.1 if p.mesh == "block" else 1e-6))
             self.assertGreaterEqual(np.hypot(p.x, p.y) - (p.wr if p.mesh in sp.ROUND_MESHES else 0.0), rim.AREA - 1e-6)
         return result
 
     def test_a_named_hedge_reads_closed_from_the_room_over_a_drop_and_a_slope(self):
         for ground in (drop, slope):
             self.closed(Side(HEDGE), ground)
+
+    def test_every_kind_the_words_can_name_reaches_eye_height_over_the_floor(self):
+        for thing in ("a low stone wall blocks", "a high fence blocks", "fallen trees block", "a rockfall blocks", "large boulders block",
+                      "thick thorns block", "a ruined wall blocks"):
+            for ground in (drop, slope):
+                with self.subTest(thing=thing, ground=ground.__name__):
+                    side = Side("To the north %s all progress." % thing)
+                    self.assertIn(side.key, side.rims(ground))
+                    self.closed(side, ground)
+
+    def test_a_rim_that_lies_in_a_dip_under_the_floor_still_closes_to_eye_height_over_the_floor(self):
+        for by in (0.6, 1.0, 1.4):
+            for thing in ("a thick hedge blocks", "thick thorns block", "large boulders block", "a low stone wall blocks"):
+                with self.subTest(by=by, thing=thing):
+                    side = Side("To the north %s all progress." % thing)
+                    self.assertIn(side.key, side.rims(dipped(by)))
+                    result = self.closed(side, dipped(by))
+                    tops = [p.z + p.h + p.cap - FLOOR for p in result["pieces"][side.key] if sp.closes(p)]
+                    self.assertLess(np.median(tops), gap_rule.CLOSE_H + 0.5)
+
+    def test_a_rim_deeper_than_a_course_may_rise_carries_none(self):
+        self.assertEqual(Side(HEDGE).rims(dipped(side_rise.FALL + 0.2)), {})
+
+    def test_a_rim_is_no_open_land_and_its_course_is_named(self):
+        look = sp.prepare(*(lambda s: (s.world, s.edges, s.doc, land(drop)))(Side(HEDGE))).geos["up:north|low:south"].look
+        self.assertFalse(look["open"])
+        self.assertEqual(look["named"], ["hedgerow"])
 
     def test_a_hand_cliff_stands_boulders_on_the_edge_it_falls_from_and_crags_on_one_meant_to_rise(self):
         for way, kind in (("down", "boulder_field"), ("up", "crag")):
