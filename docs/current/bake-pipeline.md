@@ -144,7 +144,8 @@ between reaches are `foam`, `cascade` or `fall`. Output: `water.bin` and `water.
 `bake/planes/planes_faces_stage.py` `run(world, inputs_path, map_path, block, readings)` rewrites the world in place after the bake:
 1. holds the hand statements' rooms and those of heights.json's `statements` and `hand_floors` (`pf.HOLD`);
 2. reads side facts (`side_facts.facts_for_map`) and land features (`land_features.build`);
-3. solves every room's plane at once (`room_planes.solve`, with `story_orders()` from the bake's `--readings`);
+3. solves every room's plane at once (`room_planes.solve`, with `story_orders()` from the bake's `--readings`); the orders between two rooms
+   that no planes meet are named in `planes_faces.json` (`planes.worst_unmet`), the worst first;
 4. prepares massifs, up/down steps (`massifs.prepare_steps`) and word cliffs;
 5. solves 35-cell tiles north to south, west to east, each held at the land round it (`planes_region.run`: the steps of
    `bake/planes/planes_region.py`; `write_world`, the world's files kept in memory between the tiles and written once after the last: `keep_world`, `flush_world`); a failing tile keeps its land and is listed in the report.

@@ -181,48 +181,50 @@ class Rows:
 
 
 def _entries(parts):
-    """The rows of `parts` (Rows.arrays() tuples) as one list of entries: (row, column, value), and each row's rhs and weight."""
+    """The rows of `parts` (Rows.arrays() tuples) as one list of entries: (row, column, value), the rows ascending, and each row's rhs and weight."""
     R = np.concatenate([p[0] + off for p, off in zip(parts, np.cumsum([0] + [len(p[3]) for p in parts[:-1]]))])
     return R, np.concatenate([p[1] for p in parts]), np.concatenate([p[2] for p in parts]), np.concatenate([p[3] for p in parts]), \
         np.concatenate([p[4] for p in parts])
 
 
-def _cg(R, Cc, V, b, w, n, x, sel, tol, most):
-    """CG on the normal equations of the rows that touch the columns `sel` (a bool mask over n), those columns free, every other
-    column held at its value in `x` (in place). Stops at a residual under `tol` of the selection's own right side (its own stop).
-    Returns (iterations, relative residual)."""
-    rows = np.zeros(len(b), bool)
-    rows[R[sel[Cc]]] = True
-    e = rows[R]
-    rid = np.cumsum(rows) - 1
-    R2, C2, V2, b2, w2, m2 = rid[R[e]], Cc[e], V[e], b[rows], w[rows], int(rows.sum())
-    if m2 == 0:
-        return 0, 0.0                       # (columns no row reads keep their value)
+def _cg(R, C, V, b, w, x, at, wide, tol, most):
+    """CG on the normal equations of one part of the rooms, from `x`, its columns' values (in place; with no row they stay): `R`, `C`, `V` the
+    entries by the part's own row and column numbers, `b` and `w` of its rows. Stops at a residual under `tol` of the part's own right side (its
+    own stop). A dot product adds in lanes, so the same values at other places end in other last bits: each is taken over the whole
+    solution's length, the part's values at their columns `at` in `wide` (two lines, zero at every other column). Returns (iterations,
+    relative residual)."""
+    if len(b) == 0:
+        return 0, 0.0
+    left, right = wide
+
+    def spread(line, values):
+        line[at] = values
+        return line
 
     def normal(v):
-        return np.bincount(C2, V2 * (w2 * np.bincount(R2, V2 * v[C2], minlength=m2))[R2], minlength=n) + 1e-9 * v
-    rhs = np.bincount(C2, V2 * (w2 * b2)[R2], minlength=n) * sel
-    diag = np.bincount(C2, w2[R2] * V2 * V2, minlength=n) + 1e-9
-    r = (rhs - normal(x)) * sel
-    norm = max(np.linalg.norm(rhs), 1e-30)
-    if np.linalg.norm(r) <= tol * norm:
-        return 0, float(np.linalg.norm(r) / norm)
+        return np.bincount(C, V * (w * np.bincount(R, V * v[C], minlength=len(b)))[R], minlength=len(at)) + 1e-9 * v
+    rhs = np.bincount(C, V * (w * b)[R], minlength=len(at))
+    diag = np.bincount(C, w[R] * V * V, minlength=len(at)) + 1e-9
+    norm = max(np.linalg.norm(spread(left, rhs)), 1e-30)
+    r = rhs - normal(x)
+    if np.linalg.norm(spread(left, r)) <= tol * norm:
+        return 0, float(np.linalg.norm(left) / norm)
     z = r / diag
     p = z.copy()
-    rz = r @ z
+    rz = left @ spread(right, z)
     it = 0
     for it in range(1, most + 1):
-        q = normal(p) * sel
-        a = rz / (p @ q)
+        q = normal(p)
+        a = rz / (spread(left, p) @ spread(right, q))
         x += a * p
         r -= a * q
-        if np.linalg.norm(r) <= tol * norm:
+        if np.linalg.norm(spread(left, r)) <= tol * norm:
             break
         z = r / diag
-        rz2 = r @ z
+        rz2 = left @ spread(right, z)
         p = z + (rz2 / rz) * p
         rz = rz2
-    return it, float(np.linalg.norm(r) / norm)
+    return it, float(np.linalg.norm(left) / norm)
 
 
 def _room_edges(R, Cc, n):
@@ -254,19 +256,36 @@ def _column_limits(n):
     return limit
 
 
-def pcg(parts, n, x0, tol=1e-10, most=20000):
+def pcg(parts, n, x0, tol=1e-10, most=20000, settled=None, changed=()):
     """Solve the normal equations of the rows in `parts` from x0 (ADR 0260): each connected part of the rooms by itself, with its own
-    stop (an edit in one part changes no other). Returns (x, the most iterations of a part, the worst relative residual)."""
+    stop (an edit in one part changes no other). `settled` {part: residual}, the caller's from call to call, holds the parts whose last solve
+    took no step, `changed` the rooms with another row since: a settled part with none of them is not solved, for the same rows from the same
+    start take no step again. A part that took a step is solved again though its rows stay: its residual, read off its planes instead of
+    carried on from step to step, may ask for one more. Returns (x, the most iterations of a part, the worst relative residual)."""
     R, Cc, V, b, w = _entries(parts)
     x = x0.copy()
     if n == 0 or len(b) == 0:
         return x, 0, 0.0
     a, c, rooms = _room_edges(R, Cc, n)
     label = room_parts(a, c, rooms)
+    settled = {} if settled is None else settled
+    for part in label[list(changed)].tolist():
+        settled.pop(part, None)
+    part_of = label[Cc // 3]
+    place, wide = np.zeros(n, np.int64), np.zeros((2, n))
     most_it, worst = 0, 0.0
-    for part in np.unique(label):
-        sel = np.repeat(label == part, 3)
-        it, res = _cg(R, Cc, V, b, w, n, x, sel, tol, most)
+    for part in np.unique(label).tolist():
+        it, res = 0, settled.get(part)
+        if res is None:
+            mine, at = np.flatnonzero(part_of == part), np.flatnonzero(np.repeat(label == part, 3))
+            row = R[mine]
+            first = np.diff(row, prepend=-1) > 0
+            place[at] = np.arange(len(at))
+            own = x[at]
+            it, res = _cg(np.cumsum(first) - 1, place[Cc[mine]], V[mine], b[row[first]], w[row[first]], own, at, wide, tol, most)
+            x[at], wide[:, at] = own, 0.0
+            if it == 0:
+                settled[part] = res
         most_it, worst = max(most_it, it), max(worst, res)
     return x, most_it, worst
 
@@ -721,7 +740,6 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     clock.lap("setup")
     say("room planes: %d rooms (%d free, %d held), %d pairs, %d inequalities, side facts %s (%.0fs to set up)"
         % (len(ids), len(free), len(held), len(pairs), len(ineq), dict(sf), clock.parts["build_constraints"] + clock.parts["setup"]))
-    # the rounds
     base_parts = base.arrays()
     x = np.zeros(n)
     for i in free:
@@ -741,59 +759,89 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         return [e.arrays()]
     iters = []
     rounds = 0
+    settled, last_rows = {}, {}
+
+    def solve_rows(x):
+        """The least squares of every row there is now, going on from the last one's answer `x`: pcg() solves the parts that still move or hold a
+        row the last one had not."""
+        changed = {c // 3 for key, row in extra.items() if last_rows.get(key) != row for c in row[0]}
+        last_rows.update(extra)
+        x, it, res = pcg([base_parts] + extra_parts(), n, x, settled=settled, changed=changed)
+        iters.append((it, res))
+        return x
+
+    def tighten(key, coef, rhs, first, most):
+        """The row of an order that is not met: its weight `first`, then four times as much in each round that finds it unmet again, `most` at most."""
+        old = extra.get(key)
+        extra[key] = (coef, rhs, first if old is None else min(old[2] * 4.0, most))
+
+    seat = {i: k for k, i in enumerate([*free, *held])}
+    held_at = np.array([held[i][0] for i in held], np.float64)
+    over, under = (np.array([seat[q[k]] for q in ineq], np.int64) for k in (0, 1))
+    least = np.array([q[2] for q in ineq], np.float64)
+
+    def gaps(x):
+        """How far the upper room of each order of `ineq` stands over the lower one, middle to middle: value() of the one less the other's."""
+        stands = np.concatenate([x[0::3], held_at])
+        return stands[over] - stands[under]
+
+    face_rows = [diff(hi, mx, my, lo, mx, my) for (hi, lo, _st, mx, my, _what) in side_ineq]
+    face_at = np.array([(list(coef) + [0] * 6)[:6] for coef, _k in face_rows], np.int64).reshape(-1, 6)
+    face_by = np.array([(list(coef.values()) + [0.0] * 6)[:6] for coef, _k in face_rows], np.float64).reshape(-1, 6)
+    face_k = np.array([k for _coef, k in face_rows], np.float64)
+    face_least = np.array([q[2] for q in side_ineq], np.float64)
+
+    def face_gaps(x):
+        """The same for each order of `side_ineq`, at the side's middle, its terms added one after another as diff() lists them."""
+        return face_k + np.cumsum(x[face_at] * face_by, axis=1)[:, -1]
+    doors = [(col[i], i, sorted(normals)) for i, normals in sorted(door_normals.items())]
+
+    def steepest(i):
+        """The most a free room's plane tilts: a ledge not at all, a miniature's room at its scale (FEAT.118), its built floor not at all."""
+        most = 0.0 if words[i][2] == "ledge" else (pf.TILT_CULTIVATED if klass[i] == "cultivated" else pf.TILT_BOUND[rooms[i]["cls"]])
+        if rooms[i].get("land_room"):
+            return 0.0 if klass[i] == "built" else most * rooms[i]["scale"]
+        return most
+    tilts = [steepest(i) for i in free]
+    tilt_near = np.array(tilts, np.float64) + 2e-3 - 1e-9
 
     def refine(x):
-        """The rounds: solve, add the unmet inequalities, door levels and tilt caps as rows, solve again (warm from x)."""
+        """The rounds: solve, add the unmet inequalities, door levels and tilt caps as rows, solve again (warm from x). A door level: a plane
+        never rises toward the side of a portal's door, whose threshold stands at the room's floor (bake/edges/door_sites.py hold()), and falls
+        toward it by DOOR_FALL at most, or the cave mouth's terrace is a fill over the plate's edge (E15's `tilted`)."""
         rounds = 0
-        x, it, res = pcg([base_parts] + extra_parts(), n, x)
-        iters.append((it, res))
+        x = solve_rows(x)
         for rounds in range(1, 26):
             added = False
-            for (hi, lo, st, why, most) in ineq:
-                d = value(x, hi) - value(x, lo)
-                if d < st - 1e-3:
-                    coef, k = diff(hi, rooms[hi]["cx"], rooms[hi]["cy"], lo, rooms[lo]["cx"], rooms[lo]["cy"])
-                    old = extra.get(("ineq", hi, lo))
-                    extra[("ineq", hi, lo)] = (coef, st + 0.05 - k, 40.0 if old is None else min(old[2] * 4.0, most))
-                    added = True
-            for (hi, lo, st, mx, my, _what) in side_ineq:
-                coef, k = diff(hi, mx, my, lo, mx, my)
-                if k + sum(x[c] * v for c, v in coef.items()) < st - 1e-3:
-                    old = extra.get(("face", hi, lo))
-                    extra[("face", hi, lo)] = (coef, st + 0.05 - k, 40.0 if old is None else min(old[2] * 4.0, pf.FACT_INEQ_MOST))
-                    added = True
-            # a room is level toward its portals' doors (round 3): its plane never rises toward a door's side, so the door's threshold,
-            # held at the room's floor (bake/edges/door_sites.py hold()), meets the room's stand ring (8227's plane rose 1.5 to its west door)
-            # ... and never falls toward it more than DOOR_FALL at the side (FEAT.226: the hill faces' rows tilted 110231, 112982 and 112998
-            # 1.6-2.8 down to their cave mouths' sides, the mouth's terrace a fill over the plate's edge, E15's `tilted`)
-            for i, normals in sorted(door_normals.items()):
-                c = col[i]
-                for nx, ny in sorted(normals):
+            for q in np.flatnonzero(gaps(x) < least - 1e-3).tolist():
+                hi, lo, st, _why, most = ineq[q]
+                coef, k = diff(hi, rooms[hi]["cx"], rooms[hi]["cy"], lo, rooms[lo]["cx"], rooms[lo]["cy"])
+                tighten(("ineq", hi, lo), coef, st + 0.05 - k, 40.0, most)
+                added = True
+            for q in np.flatnonzero(face_gaps(x) < face_least - 1e-3).tolist():
+                hi, lo, st = side_ineq[q][:3]
+                coef, k = face_rows[q]
+                tighten(("face", hi, lo), coef, st + 0.05 - k, 40.0, pf.FACT_INEQ_MOST)
+                added = True
+            for c, i, normals in doors:
+                for nx, ny in normals:
                     toward = x[c + 1] * nx + x[c + 2] * ny
                     if toward > 2e-3:
-                        old = extra.get(("door", i, nx, ny))
-                        extra[("door", i, nx, ny)] = ({c + 1: 8.0 * nx, c + 2: 8.0 * ny}, 0.0, 50.0 if old is None else min(old[2] * 4.0, 1e6))
+                        tighten(("door", i, nx, ny), {c + 1: 8.0 * nx, c + 2: 8.0 * ny}, 0.0, 50.0, 1e6)
                         added = True
                     elif 8.0 * toward < -DOOR_FALL - 2e-3:
-                        old = extra.get(("door fall", i, nx, ny))
-                        extra[("door fall", i, nx, ny)] = ({c + 1: 8.0 * nx, c + 2: 8.0 * ny}, -DOOR_FALL + 0.05, 50.0 if old is None else min(old[2] * 4.0, 1e6))
+                        tighten(("door fall", i, nx, ny), {c + 1: 8.0 * nx, c + 2: 8.0 * ny}, -DOOR_FALL + 0.05, 50.0, 1e6)
                         added = True
-            for i in free:
-                c = col[i]
-                gmax = 0.0 if words[i][2] == "ledge" else (pf.TILT_CULTIVATED if klass[i] == "cultivated" else pf.TILT_BOUND[rooms[i]["cls"]])
-                if rooms[i].get("land_room"):
-                    gmax = 0.0 if klass[i] == "built" else gmax * rooms[i]["scale"]       # FEAT.118: the tilt over a miniature's room at its scale; a built floor is flat
-                g = math.hypot(x[c + 1], x[c + 2])
-                if g > gmax + 2e-3:
-                    s_ = gmax / g
-                    for kk, target in ((c + 1, x[c + 1] * s_), (c + 2, x[c + 2] * s_)):
-                        old = extra.get(("tilt", kk))
-                        extra[("tilt", kk)] = ({kk: 8.0}, 8.0 * target, 50.0 if old is None else min(old[2] * 4.0, 1e6))
+            for r in np.flatnonzero(np.hypot(x[1::3], x[2::3]) > tilt_near).tolist():
+                gx, gy = 3 * r + 1, 3 * r + 2
+                tilt = math.hypot(x[gx], x[gy])
+                if tilt > tilts[r] + 2e-3:
+                    for c in (gx, gy):
+                        tighten(("tilt", c), {c: 8.0}, 8.0 * (x[c] * (tilts[r] / tilt)), 50.0, 1e6)
                     added = True
             if not added:
                 break
-            x, it, res = pcg([base_parts] + extra_parts(), n, x)
-            iters.append((it, res))
+            x = solve_rows(x)
         return x, rounds
     if n:
         x, rounds = refine(x)
@@ -851,17 +899,15 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     clock.lap("re-solve (level pins)")
     unmet = collections.Counter()
     worst = []
-    for (hi, lo, st, why, most) in ineq:
-        d = value(x, hi) - value(x, lo)
-        if d < st - 0.06:
-            unmet[why] += 1
-            worst.append((round(st - d, 2), hi, lo, why))
-    for (hi, lo, st, mx, my, what) in side_ineq:
-        coef, k = diff(hi, mx, my, lo, mx, my)
-        d = k + sum(x[c] * v for c, v in coef.items())
-        if d < st - 0.06:
-            unmet[what] += 1
-            worst.append((round(st - d, 2), hi, lo, what))
+    for q in np.flatnonzero(gaps(x) < least - 0.06).tolist():
+        hi, lo, st, why, _most = ineq[q]
+        unmet[why] += 1
+        worst.append((round(st - (value(x, hi) - value(x, lo)), 2), hi, lo, why))
+    for q in np.flatnonzero(face_gaps(x) < face_least - 0.06).tolist():
+        hi, lo, st, _mx, _my, what = side_ineq[q]
+        coef, k = face_rows[q]
+        unmet[what] += 1
+        worst.append((round(st - (k + sum(x[c] * v for c, v in coef.items())), 2), hi, lo, what))
     for i, f in floors.items():
         planes[i] = (f, 0.0, 0.0)
     levels = {room: (space_levels[e["space"]], floors.get(room), stands.get(room)) for room, e in ((inputs.get("levels") or {}).get("rooms") or {}).items()
@@ -869,7 +915,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     rep["miniature_levels"] = {"spaces": len(space_levels), "rooms": len(floors)}
     moved = np.array([planes[i][0] - rooms[i]["f"] for i in free]) if free else np.zeros(0)
     rep.update(rounds=rounds, cg=iters[-1] if iters else None, cg_iterations=sum(i for i, _ in iters), unmet=dict(unmet),
-               worst_unmet=sorted(worst, reverse=True)[:20],
+               worst_unmet=sorted(worst, reverse=True),
                moved={"p50": round(float(np.percentile(np.abs(moved), 50)), 2) if len(moved) else 0,
                       "p99": round(float(np.percentile(np.abs(moved), 99)), 2) if len(moved) else 0,
                       "max": round(float(np.abs(moved).max()), 2) if len(moved) else 0})
