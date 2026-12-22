@@ -131,7 +131,7 @@ func _process(_delta: float) -> void:
 			FrameBudget.begin(&"side_draw.follow")
 			follow_discovery()
 			follow_body(window.current)
-			follow_inside(window.inside_room())
+			follow_inside(window.inside_room(), window.current)
 			FrameBudget.end(&"side_draw.follow")
 			follow_ring(centre, window.budget)
 			if _kits.looks_waiting():
@@ -328,9 +328,9 @@ func follow_body(body: String) -> void:
 				affected[tile] = true
 	remask(affected.keys())
 
-func follow_inside(room: String) -> void:
+func follow_inside(room: String, standing: String = "") -> void:
 	if is_inside_tree():
-		InsideOnly.follow(get_tree(), room)
+		InsideOnly.follow(get_tree(), room, standing)
 	if room == _kits.here:
 		return
 	_kits.here = room

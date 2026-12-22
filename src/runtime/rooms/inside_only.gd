@@ -26,7 +26,8 @@ static func tag(node: Node3D, rooms: PackedStringArray) -> void:
 
 static func untag(node: Node3D) -> void:
 	node.remove_meta(META)
-	node.remove_from_group(LEAVES)
+	if node.is_in_group(LEAVES):
+		node.remove_from_group(LEAVES)
 
 static func roofed(catalogue: MapCatalogue, room: String) -> PackedStringArray:
 	var own: Array[String] = [room]
@@ -34,8 +35,9 @@ static func roofed(catalogue: MapCatalogue, room: String) -> PackedStringArray:
 	rooms.append_array(SidePieces.taken_off_with(catalogue, own))
 	return rooms
 
-static func follow(tree: SceneTree, room: String) -> void:
+static func follow(tree: SceneTree, room: String, standing: String = "") -> void:
+	var here: String = room if standing.is_empty() else standing
 	for leaf: Node in tree.get_nodes_in_group(LEAVES):
-		var shown: bool = shows(leaf, room)
+		var shown: bool = shows(leaf, here if leaf.has_meta(WayObject.LEAF_KIND) else room)
 		if (leaf as Node3D).visible != shown:
 			(leaf as Node3D).visible = shown
