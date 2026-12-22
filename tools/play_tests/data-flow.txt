@@ -1,0 +1,41 @@
+asks: does one package travel whole from MUME to the engine's state, and can the state be followed, changed and stepped?
+world: stand-in
+touches: nothing outside this machine
+
+the character is in the game
+  ready
+  login
+  enter
+  is 20s session.playing true
+MUME's package reaches the engine's state
+  world gmcp Char.Vitals {"hp":17,"maxhp":52}
+  expect 10s from=core Char.Vitals.*17
+  is 10s vitals.hp 17
+a package given by hand is read like MUME's
+  feed Char.Vitals {"hp":33}
+  is 5s vitals.hp 33
+a value set by hand is the engine's own
+  set readers.vitals.vitals.hp 34
+  is 5s vitals.hp 34
+a package of the wrong shape is dropped with its reason
+  feed Room.Chars.Set {"not":"a list"}
+  expect 5s from=core bad-shape
+a held link keeps the package until it is stepped
+  hold
+  world gmcp Char.Vitals {"hp":21}
+  wait 1
+  is vitals.hp 34
+  step
+  is 5s vitals.hp 21
+  go
+the engine's own values can be read and followed
+  follow readers.vitals.character
+  has 5s followed Tester
+  look readers.vitals
+a reaction answers what MUME says
+  react wolf from=mume /grey wolf arrives/ do note a wolf is here
+  world text A grey wolf arrives from the east.
+  expect 10s from=note a wolf is here
+rent leaves the game
+  send rent
+  is 20s session.playing false

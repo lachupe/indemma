@@ -1,0 +1,496 @@
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+
+from bake.shared import map_seed
+from tools.play_server import wire
+
+GREETING = (
+    b"\xff\xfd\x1f\xff\xfd\x18\xff\xfd*\xff\xfbV\xff\xfbF\xff\xfd'\xff\xfb\xc9\r\n"
+    b"                               ***  MUME IX  ***\r\n\r\n"
+    b"                              In progress at FIRE\r\n"
+    b"                      (Free Internet Roleplay Experiences)\r\n"
+    b"                       Hosted at HEIG-VD (www.heig-vd.ch)\r\n\r\n"
+    b"              Adapted from J.R.R. Tolkien's Middle-earth world and\r\n"
+    b"                    maintained by CryHavoc, Manwe, and Nada.\r\n\r\n"
+    b"              Original code DikuMUD I (help credits), created by:\r\n"
+    b"        S. Hammer, T. Madsen, K. Nyboe, M. Seifert, and H.H. Staerfeldt.\r\n\r\n"
+    b"If you have never played MUME before, type NEW to create a new character,\r\n"
+    b"or ? for help.\r\n\r\n"
+)
+NAME_PROMPT = "By what name do you wish to be known? "
+PASSWORD_PROMPT = "Account password: "
+ACCOUNT, PASSWORD, CHARACTER = "standin", "stand-in-only", "Tester"
+MENU = ("Available commands:\r\n"
+        "  list [<sort>]                  - List the characters in this account\r\n"
+        "  play <name>                    - Play character <name>\r\n"
+        "  menu                           - Display this menu\r\n"
+        "  quit                           - Leave the account menu; logs you out\r\n\r\n"
+        "Where <sort> can be one of: side, race, level, alphabetic, and custom.\r\n\r\n")
+DIRECTIONS = ("north", "east", "south", "west", "up", "down")
+START_ROOM = 3926
+PRACTICE = "\r\n".join(("You have <status>-1</status> practice sessions left.",
+                        "<header>Skill             Knowledge  Difficulty  Class</header>", "\u2500" * 48,
+                        "Bandage           Bad        Easy        None", "Climb             Bad        Very easy   None",
+                        "Parry             Fair       Normal      Warrior"))
+VOID = "You have been idle, and are pulled into a void."
+SELF = 1
+
+
+def escape(words):
+    return words.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+class World:
+    def __init__(self, folder):
+        seed = map_seed.read(folder)
+        self.rooms = {room.id: room for room in seed.rooms}
+
+    def room(self, number):
+        return self.rooms[int(number)]
+
+    def exits(self, room):
+        out = {}
+        for way in room.exits:
+            if way.dir in DIRECTIONS and way.to and int(way.to[0]) in self.rooms:
+                out[way.dir] = way
+        return out
+
+
+def direction_of(word):
+    if not word:
+        return ""
+    return next((d for d in DIRECTIONS if d.startswith(word)), "")
+
+
+class Session:
+    def __init__(self, server, writer):
+        self.server, self.writer = server, writer
+        self.world = server.world
+        self.state, self.room, self.position = "name", START_ROOM, "standing"
+        self.gmcp_on = self.xml_on = False
+        self.modules, self.open_doors = set(), set()
+        self.people, self.carried, self.pile = [], ["a torch"], {}
+        self.partial, self.spam, self.word = b"", {}, ""
+        self.hp, self.mana, self.moves = 52, 64, 126
+
+    def write(self, data):
+        if not self.writer.is_closing():
+            self.writer.write(data)
+
+    def say(self, words):
+        self.write(wire.text(words))
+
+    def show(self, words):
+        self.say(escape(words) if self.xml_on else words)
+
+    def package(self, name, payload=None):
+        if self.gmcp_on:
+            self.write(wire.gmcp(name, payload))
+
+    def end_prompt(self, words):
+        if self.xml_on and self.state != "playing":
+            words = "<prompt>%s</prompt>" % escape(words)
+        self.write(wire.text(words) + bytes([wire.IAC, wire.GA]))
+
+    def prompt(self):
+        if self.state == "name":
+            self.end_prompt(NAME_PROMPT)
+        elif self.state == "password":
+            self.write(wire.option(wire.WILL, wire.ECHO))
+            self.end_prompt(PASSWORD_PROMPT)
+        elif self.state == "menu":
+            self.end_prompt("Account> ")
+        elif self.state == "sure":
+            self.end_prompt("Write yes to quit or no to keep playing> ")
+        elif self.state == "playing":
+            self.end_prompt("<prompt>*#&gt;</prompt>")
+
+    def greet(self):
+        self.write(GREETING)
+        self.prompt()
+
+    def take(self, kind, value):
+        if kind == "option" and value == (wire.DO, wire.GMCP):
+            self.gmcp_on = True
+        elif kind == "option" and value[0] == wire.DO and value[1] not in (wire.GMCP, wire.ECHO, wire.MSSP):
+            self.write(wire.option(wire.WONT, value[1]))
+        elif kind == "block" and value[0] == wire.GMCP:
+            self.take_package(*wire.package_of(value[1]))
+        elif kind == "text":
+            self.partial += value
+            while b"\n" in self.partial:
+                line, self.partial = self.partial.split(b"\n", 1)
+                self.take_line(line.decode("utf-8", "replace").strip("\r"))
+
+    def take_package(self, name, payload):
+        if name in ("Core.Supports.Set", "Core.Supports.Add"):
+            self.modules |= {str(m).split(" ")[0] for m in json.loads(payload or "[]")}
+        elif name == "MUME.Client.XML":
+            self.xml_on = bool(json.loads(payload or "{}").get("enable"))
+            self.prompt()
+        elif name == "Char.Login":
+            fields = json.loads(payload)
+            self.log_in(str(fields.get("name", "")), str(fields.get("password", "")))
+
+    def take_line(self, line):
+        getattr(self, "in_" + self.state)(line)
+
+    def in_name(self, line):
+        if line.strip().lower() == ACCOUNT:
+            self.state = "password"
+        else:
+            self.say("\r\nNo character or account by that name.\r\n\r\n")
+        self.prompt()
+
+    def in_password(self, line):
+        self.log_in(ACCOUNT, line)
+
+    def log_in(self, name, password):
+        self.write(wire.option(wire.WONT, wire.ECHO))
+        if name.lower() != ACCOUNT or password != PASSWORD:
+            self.server.refusals += 1
+            self.say("\r\nWrong password.\r\n\r\n")
+            self.prompt()
+            return
+        self.state = "menu"
+        self.show("\r\n\r\n" + MENU)
+        self.prompt()
+
+    def in_menu(self, line):
+        word, _, rest = line.strip().partition(" ")
+        if word in ("list", "li"):
+            self.say('Characters in account "%s"\r\n' % ACCOUNT
+                     + "Name         Rce Sub Lvl   Logon Area     Rent    Delete Host\r\n"
+                     + "%-12s man eri  02  3 days Fornost  8 mths 13 days localhost\r\n\r\n" % CHARACTER)
+        elif word in ("play", "pl"):
+            if rest.strip().lower() == CHARACTER.lower():
+                self.enter()
+                return
+            self.say("You have no character by that name.\r\n")
+        elif word == "menu":
+            self.show(MENU)
+        elif word == "quit":
+            self.hang_up()
+            return
+        elif word:
+            self.say("Unknown account command '%s'\r\n" % word)
+        self.prompt()
+
+    def enter(self):
+        self.state, self.position = "playing", "standing"
+        self.say("\r\nWelcome to the land of Middle-earth. May your visit here be... interesting.\r\n\r\n")
+        self.package("Char.Name", {"name": CHARACTER, "fullname": CHARACTER + " the Man"})
+        self.package("Char.StatusVars", {"name": CHARACTER, "level": 2, "race": "Man", "subrace": "Eriadorian"})
+        self.vitals()
+        self.arrive()
+
+    def vitals(self):
+        self.package("Char.Vitals", {"hp": self.hp, "maxhp": 52, "mana": self.mana, "maxmana": 64, "mp": self.moves,
+                                     "maxmp": 126, "position": self.position, "mood": "normal", "opponent": None})
+
+    def arrive(self, moved=""):
+        room = self.world.room(self.room)
+        if moved:
+            self.package("Event.Moved", {"dir": moved})
+            self.say('<movement dir="%s"/>' % moved)
+        ways = {}
+        for name, way in self.world.exits(room).items():
+            if "HIDDEN" in way.door_flags:
+                continue
+            target = self.world.room(way.to[0])
+            ways[name[0]] = {"id": int(target.server)} if target.server is not None else {}
+            if "DOOR" in way.flags:
+                ways[name[0]].update({"name": way.door_name or "door", "flags": [] if self.is_open(name) else ["closed"]})
+        info = {"name": room.first("name", ""), "area": room.first("area", ""), "desc": room.first("description", ""),
+                "environment": (room.first("terrain", "") or "").lower(), "exits": ways}
+        if room.server is not None:
+            info["id"] = int(room.server)
+        self.package("Room.Info", info)
+        self.package("Room.Chars.Set", self.people)
+        self.look()
+
+    def look(self):
+        room = self.world.room(self.room)
+        contents = "".join("%s lies here.\r\n" % thing.capitalize() for thing in self.pile.get(self.room, []))
+        people = "".join("%s is standing here.\r\n" % escape(p["name"].capitalize()) for p in self.people)
+        names = []
+        for name, way in self.world.exits(room).items():
+            if "HIDDEN" in way.door_flags:
+                continue
+            closed = "DOOR" in way.flags and not self.is_open(name)
+            names.append("[%s]" % name if closed else name)
+        self.say("<room><name>%s\r\n</name><description>%s</description>%s%s</room><exits>Exits: %s.\r\n</exits>\r\n" % (
+            escape(room.first("name", "")), escape(room.first("description", "") or "").replace("\n", "\r\n"), escape(contents), people,
+            ", ".join(names) or "none"))
+        self.prompt()
+
+    def is_open(self, name):
+        return (self.room, name) in self.open_doors
+
+    def interrupt(self, where, word):
+        kept = self.spam.get(where)
+        if kept and kept[0] == word:
+            del self.spam[where]
+            return kept[1]
+        return ""
+
+    def unasked(self, words):
+        self.say("\r\n%s\r\n\r\n" % words)
+        self.prompt()
+
+    def answer(self, words):
+        ahead, behind = self.interrupt("ahead", self.word), self.interrupt("behind", self.word)
+        words = ("\r\n%s\r\n" % ahead if ahead else "") + words + ("\r\n%s" % behind if behind else "")
+        self.say(words + "\r\n\r\n")
+        self.prompt()
+
+    def in_playing(self, line):
+        word, _, rest = line.strip().partition(" ")
+        word = word.lower()
+        rest = rest.strip() if word == "info" else rest.strip().lower()
+        if not word:
+            self.prompt()
+            return
+        if direction_of(word):
+            self.walk(direction_of(word))
+            return
+        self.word = word
+        before = self.interrupt("before", word)
+        if before:
+            self.unasked(before)
+        act = COMMANDS.get(word)
+        if act is None:
+            self.answer("Arglebargle, glop-glyf!?!")
+            return
+        act(self, rest)
+
+    def walk(self, name):
+        way = self.world.exits(self.world.room(self.room)).get(name)
+        if self.position != "standing":
+            self.answer("Nah... You feel too relaxed to do that..")
+        elif way is None or ("HIDDEN" in way.door_flags and not self.is_open(name)):
+            self.answer("Alas, you cannot go that way...")
+        elif "DOOR" in way.flags and not self.is_open(name):
+            self.answer("The %s seems to be closed." % (way.door_name or "door"))
+        else:
+            self.room, self.people = int(way.to[0]), []
+            self.moves = max(0, self.moves - 1)
+            self.vitals()
+            self.arrive(name)
+
+    def turn_door(self, words, opening):
+        parts = words.split()
+        for name, way in self.world.exits(self.world.room(self.room)).items():
+            if "DOOR" in way.flags and parts and parts[0] in ((way.door_name or "door").lower(), "exit") \
+                    and (len(parts) < 2 or direction_of(parts[1]) == name):
+                (self.open_doors.add if opening else self.open_doors.discard)((self.room, name))
+                self.answer("Ok.")
+                return
+        self.answer("I see no %s here." % (parts[0] if parts else "door"))
+
+    def settle(self, position, words):
+        self.position = position
+        self.vitals()
+        self.answer(words)
+
+    def move_thing(self, word, source, target, said):
+        found = next((t for t in source if word and word in t.split()), None)
+        if found is None:
+            self.answer("You don't have that." if source is self.carried else "You don't see that here.")
+            return
+        source.remove(found)
+        target.append(found)
+        self.answer(said % found)
+
+    def rent(self):
+        if "RENT" not in self.world.room(self.room).all("mobflag"):
+            self.answer("You cannot rent here.")
+            return
+        self.say("An old innkeeper stores your stuff in the safe, and helps you into your chamber.\r\n\r\n")
+        self.state = "menu"
+        self.prompt()
+
+    def quit(self):
+        if self.carried:
+            self.say("If you quit while carrying items, your character will remain linkless in the game for a period of time. "
+                     "It is much safer to rent instead.\r\nDo you really want to risk going linkless to quit?\r\n\r\n")
+            self.state = "sure"
+            self.prompt()
+            return
+        self.leave()
+
+    def in_sure(self, line):
+        self.state = "playing"
+        if line.strip().lower() == "yes":
+            self.leave()
+        else:
+            self.prompt()
+
+    def leave(self):
+        self.say("Goodbye, friend. Come back soon!\r\n\r\n")
+        self.hang_up()
+
+    def hang_up(self):
+        self.state = "gone"
+        self.writer.close()
+
+    def in_gone(self, line):
+        pass
+
+    def info(self, form):
+        for sign, value in (("%l", "2"), ("%x", "4,477"), ("%X", "1,523"), ("%t", "11"), ("%T", "109")):
+            form = form.replace(sign, value)
+        self.answer(form or "You are %s the Man." % CHARACTER)
+
+    def inventory(self):
+        self.answer("You are carrying:\r\n" + ("\r\n".join(self.carried) if self.carried else "Nothing."))
+
+
+COMMANDS = {
+    "look": lambda s, rest: s.look(),
+    "l": lambda s, rest: s.look(),
+    "inventory": lambda s, rest: s.inventory(),
+    "i": lambda s, rest: s.inventory(),
+    "equipment": lambda s, rest: s.answer("You are using:\r\nNothing."),
+    "eq": lambda s, rest: s.answer("You are using:\r\nNothing."),
+    "score": lambda s, rest: s.answer("%d/52 hits, %d/64 mana, and %d/126 moves." % (s.hp, s.mana, s.moves)),
+    "stat": lambda s, rest: s.answer("OB: 20%, DB: 26%, PB: 26%, Armour: 19%. Wimpy: 13. Mood: normal.\r\n"
+                                     "Needed: 1,523 xp, 109 tp. Gold: 0. Alert: normal."),
+    "info": lambda s, rest: s.info(rest),
+    "change": lambda s, rest: s.answer("Ok." if rest == "viewer external" else "Arglebargle, glop-glyf!?!"),
+    "prac": lambda s, rest: s.answer(PRACTICE),
+    "practice": lambda s, rest: s.answer(PRACTICE),
+    "open": lambda s, rest: s.turn_door(rest, True),
+    "close": lambda s, rest: s.turn_door(rest, False),
+    "sit": lambda s, rest: s.settle("sitting", "You sit down."),
+    "rest": lambda s, rest: s.settle("resting", "You sit down and rest your tired bones."),
+    "sleep": lambda s, rest: s.settle("sleeping", "You go to sleep."),
+    "stand": lambda s, rest: s.settle("standing", "You stand up."),
+    "wake": lambda s, rest: s.settle("standing", "You wake, and stand up."),
+    "say": lambda s, rest: s.answer("Ok."),
+    "get": lambda s, rest: s.move_thing(rest, s.pile.setdefault(s.room, []), s.carried, "You get %s."),
+    "drop": lambda s, rest: s.move_thing(rest, s.carried, s.pile.setdefault(s.room, []), "You drop %s."),
+    "rent": lambda s, rest: s.rent(),
+    "quit": lambda s, rest: s.quit(),
+}
+
+
+class StandIn:
+    name = "stand-in"
+
+    def __init__(self, folder):
+        self.world = World(folder)
+        self.session = None
+        self.refusals = 0
+
+    async def serve(self, reader, writer, record):
+        session = Session(self, _Recorded(writer, record))
+        self.session = session
+        inbound = wire.Splitter()
+        session.greet()
+        try:
+            while session.state != "gone":
+                data = await reader.read(65536)
+                if not data:
+                    break
+                for kind, value in inbound.feed(data):
+                    fields = wire.describe(kind, value)
+                    if kind == "text" and session.state == "password":
+                        fields = {"text": "<pass phrase>\r\n"}
+                    if fields.get("gmcp") == "Char.Login":
+                        fields["payload"] = "<pass phrase>"
+                    record.add("client", fields)
+                    session.take(kind, value)
+                await writer.drain()
+        finally:
+            if self.session is session:
+                self.session = None
+
+    def status(self):
+        session = self.session
+        if session is None:
+            return {"client": "not connected", "refusals": self.refusals}
+        room = self.world.room(session.room)
+        return {"client": session.state, "room": session.room, "room_name": room.first("name", ""), "position": session.position,
+                "gmcp": session.gmcp_on, "modules": sorted(session.modules), "refusals": self.refusals}
+
+    def play(self, action, value):
+        session = self.session
+        if session is None:
+            return "no client is connected to the stand-in"
+        if action == "text":
+            session.say(value.replace("\r\n", "\n").replace("\n", "\r\n") + "\r\n")
+            session.prompt()
+        elif action == "gmcp":
+            name, payload = wire.package_of(value.encode("utf-8"))
+            session.package(name, json.loads(payload) if payload else None)
+        elif action == "person":
+            person = {"id": 100 + len(session.people), "name": value, "type": "npc", "position": "standing"}
+            session.people.append(person)
+            session.package("Room.Chars.Add", person)
+            session.unasked("%s has arrived from the north." % escape(value.capitalize()))
+        elif action in ("before", "ahead", "behind"):
+            word, _, words = value.partition(" ")
+            if not words:
+                return "world %s COMMAND LINE" % action
+            session.spam[action] = (word, words)
+        elif action == "room":
+            if not value.isdigit() or int(value) not in self.world.rooms:
+                return "no room %s on the map" % value
+            session.room, session.people = int(value), []
+            session.arrive()
+        elif action == "void":
+            session.say(VOID + "\r\n")
+            session.prompt()
+        elif action == "raw":
+            session.write(bytes.fromhex(value))
+        elif action == "drop-link":
+            session.hang_up()
+        elif action == "replay":
+            return self.replay(value)
+        else:
+            return "unknown stand-in action %s (text, gmcp, person, room, void, raw, drop-link, replay)" % action
+        return ""
+
+    def replay(self, path):
+        if not os.path.isfile(path):
+            return "no recording at %s" % path
+        with open(path, encoding="utf-8") as handle:
+            for line in handle:
+                entry = json.loads(line)
+                if entry["from"] != "mume":
+                    continue
+                if "text" in entry:
+                    self.session.write(wire.text(entry["text"]))
+                elif "gmcp" in entry:
+                    body = (entry["gmcp"] + " " + entry["payload"]).strip()
+                    self.session.write(wire.block(wire.GMCP, body.encode("utf-8")))
+                elif entry.get("telnet") == "GA":
+                    self.session.write(bytes([wire.IAC, wire.GA]))
+        return ""
+
+    def line(self, words):
+        return "the stand-in has no player of its own: send the line through the client"
+
+    async def close(self):
+        if self.session is not None:
+            self.session.hang_up()
+
+
+class _Recorded:
+    def __init__(self, writer, record):
+        self.writer, self.record, self.seen = writer, record, wire.Splitter()
+
+    def write(self, data):
+        for kind, value in self.seen.feed(data):
+            self.record.add("mume", wire.describe(kind, value))
+        self.writer.write(data)
+
+    def is_closing(self):
+        return self.writer.is_closing()
+
+    def close(self):
+        self.writer.close()
