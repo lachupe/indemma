@@ -1,5 +1,6 @@
 import math
 import random
+from itertools import pairwise
 
 import numpy as np
 
@@ -40,7 +41,7 @@ class Canvas:
         self.alpha[window] = np.maximum(self.alpha[window], mask)
 
     def line(self, points, thick, colour):
-        for (ax, ay), (bx, by) in zip(points, points[1:], strict=False):
+        for (ax, ay), (bx, by) in pairwise(points):
             long = math.hypot(bx - ax, by - ay)
             half = thick / 2 / long
 

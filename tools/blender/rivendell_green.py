@@ -13,11 +13,14 @@ import bpy
 import numpy as np
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(sys.path[-1], "..", ".."))
 import drawn_leaves as D  # noqa: E402
+
+from bake.shared.grid import LEVEL_HEIGHT as STOREY  # noqa: E402
 
 PICTURE = "leaves.png"
 CAP, TRIES = 500, 24
-STOREY, TIE = 4.6, 0.12
+TIE = 0.12
 SPRAY = {"ivy": "white", "briar": "rose"}
 OPENING, SPRINGING, PITCH, CAPITAL = 1.4, 2.2, 2.0, 0.6
 PIER = ((0.0, 0.31), (0.27, 0.31), (0.34, 0.225), (1.72, 0.225), (1.84, 0.275), (2.1, 0.31), (2.2, 0.31), (2.25, 0.255),
