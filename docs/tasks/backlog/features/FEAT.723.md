@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 verification: {"scenario": "see the ticket's acceptance"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "see the ticket"
 deep_check: "the Shaders track's laptop batch"
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+stage: "in-progress"
+branch: "feat/723-retire-clouds-1222"
+worktree: "mume3d-clouds-723"
+assignment: {"session": "Shaders track", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-clouds-723", "branch": "feat/723-retire-clouds-1222", "started": "2026-12-22T01:38:58Z"}
 ---
 
 # FEAT.723 — Retire volumetric clouds: the flat sky stays, a stored volumetric choice reads as flat
