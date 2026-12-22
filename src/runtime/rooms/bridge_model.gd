@@ -94,9 +94,10 @@ static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := fa
 	drawn.position = Vector3(-road.x, -seat - SINK, -road.z)
 	var width: float = TypedRead.num(walk, "width") * grown
 	if not openings.is_empty():
-		drawn.mesh = clip_openings(mesh, drawn.transform, openings, width)
+		drawn.mesh = clip_openings(mesh, drawn.transform, PropSlots.edge_openings(openings, width), width)
 	deck.name = NODE
 	deck.add_child(drawn)
+	DeckArms.build(deck, str(DeckArms.MODEL_LOOKS.get(piece, "stone")), openings, width)
 	deck.set_meta(OPENINGS, openings)
 	var level: Array = walk.get("level", []) as Array
 	deck.set_meta(ObjectBridges.WIDTH_META, width)

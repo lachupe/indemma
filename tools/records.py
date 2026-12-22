@@ -399,13 +399,14 @@ def author_env(copy: Path) -> dict:
 
 
 def publish(root: Path, paths: list[str], message: str, *, carried: dict | None = None,
-            keep: Path | None = None) -> str | None:
+            keep: Path | None = None, whole: bool = False) -> str | None:
     """Commit what the copy holds at `paths` on top of origin/ledger and push it; on a lost race fetch and build again on
     the new tip. A field both sides changed is settled by merge_ticket's rule and said (and named in the commit). A path
     that cannot merge is kept in .records.kept, put back to the records branch's text in the copy, and raised as Conflict
     after the rest is published. Returns the pushed commit (None when nothing differs). `carried` (path -> (base, text))
     publishes texts from elsewhere (a branch's records, carry()) instead of the copy's, merged from their own base and kept
-    aside under `keep` when they cannot merge; the copy's own edits stay as they are."""
+    aside under `keep` when they cannot merge; the copy's own edits stay as they are. `whole` publishes all of them or
+    none: a path that cannot merge puts the copy back to the records branch and raises Conflict."""
     root = Path(root)
     copy = copy_of(root)
     head = out(copy, "rev-parse", "HEAD")
@@ -416,6 +417,7 @@ def publish(root: Path, paths: list[str], message: str, *, carried: dict | None 
         wanted = {p: text for p, (_, text) in carried.items()}
         bases = {p: base for p, (base, _) in carried.items()}
     refused: dict[str, str] = {}
+    left = "nothing written, " + ("the copy is put back" if whole else "the edits stay in the copy")
     for _ in range(ATTEMPTS):
         tip = out(copy, "rev-parse", REF)
         notes: list[str] = []
@@ -426,6 +428,10 @@ def publish(root: Path, paths: list[str], message: str, *, carried: dict | None 
             try:
                 results[path] = merge3(path, bases[path], data, blob(copy, tip, path), notes)
             except Conflict as error:
+                if whole:
+                    reset_paths(copy, wanted)
+                    fast_forward(root)
+                    raise Conflict(f"{error}; nothing written, run it again") from error
                 refused[path] = f"{error}; your text is kept in {keep_aside(root, path, data, keep)}"
         with tempfile.TemporaryDirectory() as scratch:
             env = {"GIT_INDEX_FILE": str(Path(scratch, "index"))}
@@ -444,8 +450,7 @@ def publish(root: Path, paths: list[str], message: str, *, carried: dict | None 
             commit = out(copy, "commit-tree", tree, "-p", tip, "-m", body, env=author_env(copy))
             if git(copy, "push", "-q", REMOTE, f"{commit}:refs/heads/{BRANCH}", check=False).returncode != 0:
                 if not fetch(copy):
-                    raise RecordsError(f"the push to {REMOTE} {BRANCH} was refused and the fetch failed; nothing "
-                                       "written, the edits stay in the copy")
+                    raise RecordsError(f"the push to {REMOTE} {BRANCH} was refused and the fetch failed; {left}")
                 continue
             git(copy, "update-ref", f"refs/remotes/{REF}", commit)
         if carried is None:
@@ -456,7 +461,7 @@ def publish(root: Path, paths: list[str], message: str, *, carried: dict | None 
         if refused:
             raise Conflict("; ".join(refused.values()))
         return commit
-    raise RecordsError(f"{ATTEMPTS} pushes to {REMOTE} {BRANCH} lost the race; nothing written, the edits stay in the copy")
+    raise RecordsError(f"{ATTEMPTS} pushes to {REMOTE} {BRANCH} lost the race; {left}")
 
 
 def restore(copy: Path, before: dict[str, str | None], after: dict[str, str | None]) -> None:
@@ -472,10 +477,11 @@ def restore(copy: Path, before: dict[str, str | None], after: dict[str, str | No
 
 
 @contextlib.contextmanager
-def write(message: str, root: Path = ROOT):
+def write(message: str, root: Path = ROOT, whole: bool = False):
     """Every record change a tool makes inside this block, published as one commit on the records branch when it ends.
     The copy is synced first and held against other writers of this checkout; an exception publishes nothing and puts
-    the changed records back. Nested blocks (a tool calling another) publish once, at the outer block."""
+    the changed records back. Nested blocks (a tool calling another) publish once, at the outer block. `whole`: all of it or
+    nothing, and the copy as it was after any failure (publish())."""
     root = Path(root)
     copy = ensure(root)
     if os.environ.get(NESTED) == str(copy):
@@ -492,10 +498,16 @@ def write(message: str, root: Path = ROOT):
             except BaseException:
                 restore(copy, before, dirty(copy))
                 raise
-            after = dirty(copy)
-            changed = sorted(p for p in set(before) | set(after) if before.get(p, "-") != after.get(p, "-"))
+            try:
+                after = dirty(copy)
+                changed = sorted(p for p in set(before) | set(after) if before.get(p, "-") != after.get(p, "-"))
+                if changed:
+                    publish(root, changed, message, whole=whole)
+            except BaseException:
+                if whole:
+                    restore(copy, before, dirty(copy))
+                raise
             if changed:
-                publish(root, changed, message)
                 views(root)
         finally:
             os.environ.pop(NESTED, None)

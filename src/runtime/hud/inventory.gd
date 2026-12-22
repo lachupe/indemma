@@ -628,19 +628,28 @@ func sell_item(source: Dictionary) -> bool:
 	_selling = id
 	return true
 
-## The sale this window asked for ended (MMapper.Trade.Operation): its line is said, and the listings are read again.
 func on_trade_operation(op: Dictionary) -> void:
-	if _selling.is_empty() or str(op.get("id", "")) != _selling or str(op.get("status", "")) not in ["done", "refused", "stopped", "failed", "cancelled"]:
+	var status: String = str(op.get("status", ""))
+	if _selling.is_empty() or str(op.get("id", "")) != _selling or status not in TradeState.FINISHED:
 		return
-	_selling = ""
-	var text: String = str(op.get("text", "")) if op.get("text") != null else ""
-	if str(op.get("status", "")) != "done":
-		window.say(text if not text.is_empty() else "Sell: %s." % str(op.get("reason", op.get("status", ""))), HudStyle.ink(null, &"warning"))
-	elif not text.is_empty():
-		window.say(text)
+	if not bool(op.get("given_up", false)):
+		_selling = ""
+	var outcome: String = "Sold."
+	if TradeState.may_have_gone_through(op):
+		outcome = TradeState.unclear_words(op)
+		window.say(outcome, HudStyle.ink(null, &"partial"))
+	elif status != "done":
+		var why: String = TradeState.why(op)
+		var went: String = TradeState.partial_words(op)
+		if not went.is_empty():
+			why = went
+		outcome = "Sell: %s" % (why if not why.is_empty() else status)
+		window.say(outcome, HudStyle.ink(null, &"warning"))
+	else:
+		window.say(outcome)
 	_last_command_ms = Time.get_ticks_msec()
 	_refresh_due_ms = _last_command_ms + REFRESH_DELAY_MS
-	schedule_recovery("Sold.")
+	schedule_recovery(outcome)
 
 func close() -> void:
 	window.visible = false

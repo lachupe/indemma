@@ -21,7 +21,7 @@ Procedures are skills, commands are the manual, and task state lives in task rec
    out of guides. Link the ticket, update the [standing summary](docs/decisions/current-project-decisions.md)
    and archive fully replaced decisions. See [ticket refinement](docs/agents/issue-tracker.md).
 4. For new work use [indemma-refine](skills/tickets/indemma-refine/SKILL.md) before implementation.
-   Every new ticket needs [indemma-review](skills/tickets/indemma-review/SKILL.md) by a fresh agent before completion.
+   Every ticket needs one [indemma-review](skills/tickets/indemma-review/SKILL.md) by a fresh agent before it lands.
    Check `tools/status.py capacity` before assigning a reviewer. Related tickets may share one review run.
 5. Skills are procedures, loaded only when the job needs one (ADR 0507). Find the skill in
    [the skill index](docs/agents/skills.md), then read `skills/<group>/<name>/SKILL.md` (`tools/agent_types.py` writes each
@@ -126,9 +126,11 @@ Procedures are skills, commands are the manual, and task state lives in task rec
 - The coordinator is the one builder: one coherent batch, one package, one bake, resumed on failure, never restarted
   (skill indemma-run-batch; [coordinator rules](docs/manual/landing.md#coordinator-rules-and-lessons); reread
   [the checklist](docs/COORDINATOR.md) after every compaction).
-- No ticket reaches the user unchecked (skill indemma-verify-tickets). Judge room changes on the WHOLE room. New tools-only
-  changes need proof and independent review under ADRs 0222 and 0511. Every ticket in flight has a pipeline stage
-  ([pipeline](docs/tasks/pipeline.md)).
+- **One rule closes a ticket** ([ADR 0521](docs/adr/0521-one-rule-closes-a-ticket-an-independent-review-that-names-its-check-a.md), `missing()` in tools/verification_routes.py):
+  one independent review from before the landing, which names the check that proves the fix (a PERF ticket: its measured
+  number), or the user's own dated words. Pictures only where the request stored a camera. Without them the ticket stays open and
+  says what is missing (skills indemma-review, indemma-verify-tickets). Never record your own opinion as the user's word.
+- No ticket reaches the user unchecked (skill indemma-verify-tickets). Judge room changes on the WHOLE room. Every ticket in flight has a pipeline stage ([pipeline](docs/tasks/pipeline.md)).
 - Records (tickets in docs/tasks, ADRs in docs/adr, docs/plan, docs/decisions, TODO.md) live on the branch `ledger`, apart
   from main ([ADR 0519](docs/adr/0519-records-live-on-the-ledger-branch-tools-write-every-state-and-pickup-n.md)); the checkout's paths
   link to its copy in `.records`. All ticket work goes through the ticket skills
