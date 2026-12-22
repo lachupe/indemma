@@ -4805,6 +4805,40 @@
    "state": "settled"
   },
   {
+   "id": "render.anti_aliasing",
+   "sees": "how the edges of the main view are smoothed (Graphics > Anti-aliasing: Auto, Off, FXAA or SMAA, set by the presets) and that its gradients are debanded",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/anti_aliasing.gd:lay",
+   "record": "",
+   "readers": [
+    "src/runtime/render/graphics_settings.gd",
+    "src/runtime/render/render_snapshot.gd",
+    "src/runtime/render/shader_warmup.gd",
+    "src/runtime/hud/graphics_dialog.gd",
+    "src/runtime/app/map_explorer.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(screen_space_aa|use_debanding)\\s*=[^=]",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/render/anti_aliasing.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.706"
+    }
+   ],
+   "guards": [
+    "tests/graphics_settings_smoke.gd"
+   ],
+   "drawn_check": "tests/graphics_settings_smoke.gd check_anti_aliasing() (a view's smoothing and debanding for each choice and renderer)",
+   "ticket": "FEAT.706",
+   "state": "settled"
+  },
+  {
    "id": "sun.cascades",
    "sees": "how many cascades the sun's shadow map is split into (Graphics > Shadow cascades: 2 or 4, set by the presets; the perf tours always 2)",
    "stage": "game runtime",
