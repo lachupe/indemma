@@ -284,10 +284,13 @@ func on_stab(attacker: EntityView, victim: EntityView, attacker_id: int) -> void
 	CombatBlows.later(dir, _now() + wait, [attacker, victim], _strike.bind(act, weakref(attacker), weakref(victim), attacker_id))
 
 func _keep(act: Act, victim: EntityView) -> void:
+	var id: int = dir.occupants.id_of(victim) if dir.occupants != null else -1
+	if id == act.kept:
+		return
 	_let_go(act)
-	if dir.occupants != null:
-		act.kept = dir.occupants.id_of(victim)
-		dir.occupants.keep_still(act.kept)
+	act.kept = id
+	if id >= 0:
+		dir.occupants.keep_still(id)
 
 func _let_go(act: Act) -> void:
 	if act.kept >= 0 and dir.occupants != null:
@@ -295,7 +298,7 @@ func _let_go(act: Act) -> void:
 	act.kept = -1
 
 func _current(act: Act) -> bool:
-	return act == null or act_of(act.view) == act
+	return act == null or (is_instance_valid(act.view) and act_of(act.view) == act)
 
 func _strike(act: Act, attacker_ref: WeakRef, victim_ref: WeakRef, attacker_id: int) -> void:
 	if not _current(act):
