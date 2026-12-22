@@ -178,7 +178,7 @@ func camera_delay_checks(camera: CombatCamera, vitals: CharVitals, rig: OrbitRig
 func swing_shape_checks() -> void:
 	var view := EntityView.new()
 	root.add_child(view)
-	view.configure_creature({"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb",
+	view.configure_creature({"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb",
 		"height": 1.8, "tint": Color.WHITE}, "Knight")
 	view.set_engaged(true)
 	await create_timer(0.3).timeout

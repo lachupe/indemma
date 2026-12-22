@@ -26,7 +26,7 @@ extends "res://tests/test_support.gd"
 # scenario of every body failed before release_rests(), none after).
 
 const BODIES: PackedStringArray = [
-	"res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb",
+	"res://assets/creatures/meshy/Man_Ranger_Male_Meshy.glb",
 	"res://assets/creatures/quaternius/people/Medieval_Woman.gltf",
 	"res://assets/creatures/meshy/Orc_Warrior_Meshy.glb",
 ]

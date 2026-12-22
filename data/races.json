@@ -6,43 +6,13 @@
 		"'mume' lists the words GMCP Char.StatusVars 'race' is expected to carry for the race, and each subrace's 'mume' the 'subrace' word. Only the troll example ({\"race\":\"Troll\",\"subrace\":\"Cave Troll\"}) is documented; the rest follow MUME's info and whois lines and are unverified until a live session reports them.",
 		"'height' is the matching archetype's in data/creature_catalogue.json, so that the player stands as tall as the mobs of the same race; trolls are the exception, at 2.30, the middle of MUME's 2.0 to 2.6 for player trolls. 'tint' is the archetype's colour, kept for later: the player's own ring keeps the player's colour.",
 		"'parked_bodies' (FEAT.110, 2026-10-24) are a race's earlier bodies, replaced by the Tripo player bodies made from the picked portraits (docs/tasks/player-bodies/README.md): no longer offered to players, the files kept for other uses (NPCs). An earlier body is parked only once a new one takes its place: the trolls' all at once, the Meshy orc warrior for the Tripo body of the same orc (avatar orc--warrior--male--03), the Meshy orc casters for the shamans. Elsewhere by type: a Meshy warrior, caster or scout is parked once a new body of that type (its name's Warrior, Caster or Scout) is in for the race and sex, the Quaternius stand-ins once all three are; Schu stays first among the dwarf women, the Beorning bodies stay until theirs come.",
-		"Each parked body is used by mobs or notables (FEAT.110, 2026-10-25, the user: 'make sure old bodies are still in the pool and reused'; 2026-12-22: 'About the old bodies, use them somewhere, but prefer new tripo models'): bound in data/mobs/made_for.json, a hand's 'model' in data/mobs/mobs.json or a notable's in data/mobs/notables.json; one left unused is listed in 'parked_unused' with the reason and may leave the release. A parked body under /players/ is in no common pool (CreatureCatalogue.scan()); tests/profiles_smoke.gd checks both.",
+		"Each parked body is used by mobs or notables (FEAT.110, 2026-10-25, the user: 'make sure old bodies are still in the pool and reused'; 2026-12-22: 'About the old bodies, use them somewhere, but prefer new tripo models'): bound in data/mobs/made_for.json, a hand's 'model' in data/mobs/mobs.json or a notable's in data/mobs/notables.json; one left unused is listed in 'parked_unused' with the reason. The crude Meshy and Quaternius ones left the release and this list on 2026-12-22 (the user: 'If they are faulty or crude - drop them'); their files stay in the library. A parked body under /players/ is in no common pool (CreatureCatalogue.scan()); tests/profiles_smoke.gd checks both.",
 		"'pray' lists what help/pray lets the race pray to from the Halls of Awaiting, each with the room a prayer lands in where the logs show it ('verified') or where it is only the likeliest room ('likely'). 'homes' are the race's own towns, from help/hometowns and the 'You are welcome in' line of info, or for the Shadow's races where they live and keep a board: a home is not a pray destination unless 'pray' names it too. The Shadow's races have no pray list: help/pray says praying to a city works only in the Halls of Mandos, evil Men may pray only to Tharbad, and an old player FAQ says evil characters pray from the Barad-dur dungeon and land at random."
 	],
 	"parked_unused": {
-		"res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb": "retire: its last mob, the mercenary-guard, took Hired_Sword_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones. Smokes still load it: give them another body before the file goes.",
-		"res://assets/creatures/meshy/players/Man_Caster_Male_Meshy.glb": "retire: its mobs, the sage and the grey-cloaked man, took Man_Caster_Male_Tripo and Silent_Knife_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb": "retire: its mobs, the hunters and the rugged-looking man, took Man_Scout_Male_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones. Smokes still load it: give them another body before the file goes.",
-		"res://assets/creatures/quaternius/people/Farmer.glb": "no fitting mob: its last, the peaceful and muscular farmers, the Mayor of Bree and the elderly herbalists, took the Tripo Straw_Hat_Yeoman_Tripo and the Meshy Dunlending_Farmer and Townsfolk_Old_Man bodies when the mobs-e landing (9113acf2a, 2026-11-21) rebuilt zone_models.json. Low-poly Quaternius. Smokes still load it: give them another body before the file goes.",
-		"res://assets/creatures/quaternius/people/Traveller_Male.glb": "no fitting mob: its last, the humble man, took the Tripo Humble_Keeper_Tripo body (mobs-b picture batch, 2026-11-19). Low-poly Quaternius.",
-		"res://assets/creatures/meshy/players/Man_Warrior_Female_Meshy.glb": "no fitting mob: its last, the tall woman in riding leathers, took the Tripo Riding_Woman_Tripo body (people-2, 158bc857a, 2026-10-28), and no other unnamed woman of Men is a warrior. Crude: was Janice the guide's (FEAT.110 review 2026-10-25); see data/players/replace-soon.json.",
-		"res://assets/creatures/meshy/players/Man_Caster_Female_Meshy.glb": "retire: its mob, the middle-aged woman, took Man_Caster_Female_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Elf_Warrior_Male_Meshy.glb": "retire: its mob, the elven lieutenant, took Elf_Warrior_Male_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb": "retire: its mobs, the elven herbalist and the venerable elven priest, took Elf_Caster_Male_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Elf_Warrior_Female_Meshy.glb": "retire: its mob, the elven lady, took Silvan_Maiden_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Elf_Scout_Female_Meshy.glb": "retire: its mob, the lovely elven maid, took Silvan_Maiden_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb": "retire: its mob, the elven scout, took Golden_Wood_Warden_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/tripo/players/Elf_Scout_Male_Tripo.glb": "retire: no fitting mob (2026-12-22): the elven scouts, rangers and hunters have newer Tripo bodies. A sound body, replaced for short arms.",
-		"res://assets/creatures/meshy/players/Hobbit_Warrior_Male_Meshy.glb": "retire: its mob, the hobbit guard, took Shire_Watchman_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Hobbit_Scout_Female_Meshy.glb": "retire: its mob, the hobbit maiden, took Shire_Goodwife_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/tripo/players/Hobbit_Scout_Female_Tripo.glb": "retire: no fitting mob (2026-12-22): the hobbit women of the mob table wear dresses and have Shire_Goodwife_Tripo. A sound body, replaced for short arms.",
-		"res://assets/creatures/meshy/players/Dwarf_Warrior_Female_Meshy.glb": "retire: its mob, the slender dwarf, took Dwarf_Warrior_Caster_Female_Tripo; a sixth of its head skin follows the shoulders (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Dwarf_Caster_Female_Meshy.glb": "retire: its mob, the female dwarf, took Bearded_Matron_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Dwarf_Scout_Female_Meshy.glb": "crude low-poly: replace. Was Heidi the stable-hand's (FEAT.110 review 2026-10-25, the user: 'remove models like this from prominent positions'); see data/players/replace-soon.json.",
-		"res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb": "retire: its mobs took Orc_Warrior_Defender_Male_Tripo, Orc_Scout_Male_Tripo, Zaugurz_Warrior_Male_Tripo and Uruk_Warrior_Male_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb": "retire: its mobs, the shamans and the old and crippled orcs, took Orc_Warrior_Caster_Male_Tripo, Uruk_Caster_Male_Tripo and Orc_Scout_Male_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Orc_Caster_Female_Meshy.glb": "retire: its mob, the orkish female, took Orc_Caster_Female_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Orc_Warrior_Female_Meshy.glb": "retire: its mobs, the female orc and Lazrria, took Orc_Warrior_Caster_Female_Tripo and Zaugurz_Warrior_Female_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb": "retire: its mobs took Orc_Scout_Male_Tripo, Ork_Hooded_Scout_Tripo and Brownhide_Ork_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/tripo/players/Uruk_Caster_Female_Tripo.glb": "retire: no fitting mob (2026-12-22): no uruk woman or witch in the mob table. A sound body, replaced for short arms.",
-		"res://assets/creatures/meshy/players/Troll_Warrior_Male_Meshy.glb": "retire: no mob is drawn with it: the common trolls have Tripo bodies; a horned helmet and a necklace of ears (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb": "retire: no mob is drawn with it: the common trolls have Tripo bodies (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb": "retire: its mob, the ugly troll mother, took Troll_Warrior_Female_Tripo; a quarter of its head skin follows the shoulders (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Troll_Warrior_Slender_Female_Meshy.glb": "retire: its mob, the nasty troll female, took Troll_Warrior_Female_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Black_Numenorean_Caster_Male_Meshy.glb": "retire: its mobs, the sorcerers, took Black_Numenorean_Caster_Male_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones. Smokes still load it: give them another body before the file goes.",
-		"res://assets/creatures/meshy/players/Black_Numenorean_Scout_Male_Meshy.glb": "retire: its mob, the man dressed in dark clothes, took Black_Numenorean_Caster_Scout_Male_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Black_Numenorean_Caster_Female_Meshy.glb": "retire: its mob, the witch, took Black_Numenorean_Caster_Female_Tripo (2026-12-22). Crude low-poly Meshy, no finger bones.",
-		"res://assets/creatures/meshy/players/Black_Numenorean_Scout_Female_Meshy.glb": "crude low-poly: replace. Was Thena Shadowstalker's (FEAT.110 review 2026-10-25, the user: 'remove models like this from prominent positions'); see data/players/replace-soon.json."
+		"res://assets/creatures/tripo/players/Elf_Scout_Male_Tripo.glb": "spare: no fitting mob (2026-12-22): the elven scouts, rangers and hunters have newer Tripo bodies. A sound body, replaced for short arms.",
+		"res://assets/creatures/tripo/players/Hobbit_Scout_Female_Tripo.glb": "spare: no fitting mob (2026-12-22): the hobbit women of the mob table wear dresses and have Shire_Goodwife_Tripo. A sound body, replaced for short arms.",
+		"res://assets/creatures/tripo/players/Uruk_Caster_Female_Tripo.glb": "spare: no fitting mob (2026-12-22): no uruk woman or witch in the mob table. A sound body, replaced for short arms."
 	},
 	"sides": [
 		{"id": "free", "name": "Free Peoples", "start": {"name": "Halls of Awaiting", "room": "mume:4489332", "map_id": "18052",
@@ -72,7 +42,7 @@
 				{"name": "Tharbad", "room": "mume:4217921"},
 				{"name": "Anduin Vale", "room": "mume:4091363", "subraces": ["beorning"]}
 			],
-			"parked_bodies": ["res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Man_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb", "res://assets/creatures/quaternius/people/Farmer.glb", "res://assets/creatures/quaternius/people/Traveller_Male.glb", "res://assets/creatures/meshy/players/Man_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Man_Caster_Female_Meshy.glb", "res://assets/creatures/tripo/players/Man_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Man_Caster_Female_Tripo.glb", "res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb", "res://assets/creatures/tripo/players/Man_Warrior_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Man_Warrior_Caster_Female_Tripo.glb"]
+			"parked_bodies": ["res://assets/creatures/tripo/players/Man_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Man_Caster_Female_Tripo.glb", "res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb", "res://assets/creatures/tripo/players/Man_Warrior_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Man_Warrior_Caster_Female_Tripo.glb"]
 		},
 		{
 			"id": "elf", "name": "Elf", "side": "free", "mume": ["Elf"], "height": 1.80, "tint": "#7f8f76",
@@ -93,7 +63,7 @@
 				{"name": "Lórien", "room": "mume:12711706"},
 				{"name": "Rivendell", "room": "mume:377071"}
 			],
-			"parked_bodies": ["res://assets/creatures/meshy/players/Elf_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Scout_Female_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb", "res://assets/creatures/quaternius/people/Traveller_Male.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Defender_Female_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Scout_Female_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Scout_Male_Tripo.glb"]
+			"parked_bodies": ["res://assets/creatures/tripo/players/Elf_Warrior_Defender_Female_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Scout_Female_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Scout_Male_Tripo.glb"]
 		},
 		{
 			"id": "half-elf", "name": "Half-Elf", "side": "free", "mume": ["Half-Elf"], "height": 1.75, "tint": "#75857e",
@@ -126,7 +96,7 @@
 			"homes": [
 				{"name": "The Shire", "room": "mume:13574054"}
 			],
-			"parked_bodies": ["res://assets/creatures/meshy/players/Hobbit_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Hobbit_Scout_Female_Meshy.glb", "res://assets/creatures/tripo/players/Hobbit_Scout_Female_Tripo.glb", "res://assets/creatures/tripo/players/Hobbit_Warrior_Male_Tripo.glb"],
+			"parked_bodies": ["res://assets/creatures/tripo/players/Hobbit_Scout_Female_Tripo.glb", "res://assets/creatures/tripo/players/Hobbit_Warrior_Male_Tripo.glb"],
 			"note": "Grown townsfolk at hobbit height stand in, as the creature catalogue's hobbits do, so that a hobbit reads as a small adult; no hobbit model is installed yet. The child is kept last for anyone who wants it."
 		},
 		{
@@ -144,7 +114,7 @@
 			"homes": [
 				{"name": "Blue Mountains", "room": "mume:5583725"}
 			],
-			"parked_bodies": ["res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Dwarf_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Dwarf_Caster_Female_Meshy.glb", "res://assets/creatures/meshy/players/Dwarf_Scout_Female_Meshy.glb", "res://assets/creatures/tripo/players/Dwarf_Warrior_Male_Tripo.glb", "res://assets/creatures/tripo/players/Dwarf_Warrior_Caster_Female_Tripo.glb", "res://assets/creatures/tripo/players/Dwarf_Scout_Female_Tripo.glb"]
+			"parked_bodies": ["res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb", "res://assets/creatures/tripo/players/Dwarf_Warrior_Male_Tripo.glb", "res://assets/creatures/tripo/players/Dwarf_Warrior_Caster_Female_Tripo.glb", "res://assets/creatures/tripo/players/Dwarf_Scout_Female_Tripo.glb"]
 		},
 		{
 			"id": "orc", "name": "Orc", "side": "shadow", "mume": ["Orc"], "height": 1.55, "tint": "#5a6b3f",
@@ -158,7 +128,7 @@
 				{"name": "Goblin Town", "room": "mume:9940890", "subraces": ["tarkhnarb"], "note": "The Great Hall, with the Tarkhnarb board; info says Tarkhnarb orcs are welcome in Goblin Town. Not a known landing room."},
 				{"name": "Zaugurz Outpost", "room": "mume:13086033", "subraces": ["zaugurz"], "note": "The Gathering Hall, with the Zaugurz board; info says Zaugurz orcs are welcome in the Zaugurz Outpost. Not a known landing room."}
 			],
-			"parked_bodies": ["res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Orc_Caster_Female_Meshy.glb", "res://assets/creatures/meshy/players/Orc_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb", "res://assets/creatures/tripo/players/Orc_Scout_Male_Tripo.glb", "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb", "res://assets/creatures/tripo/players/Zaugurz_Warrior_Female_Tripo.glb", "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb", "res://assets/creatures/tripo/players/Uruk_Warrior_Male_Tripo.glb", "res://assets/creatures/tripo/players/Uruk_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Uruk_Caster_Female_Tripo.glb", "res://assets/creatures/tripo/players/Orc_Warrior_Defender_Male_Tripo.glb", "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Orc_Caster_Female_Tripo.glb"]
+			"parked_bodies": ["res://assets/creatures/tripo/players/Orc_Scout_Male_Tripo.glb", "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb", "res://assets/creatures/tripo/players/Zaugurz_Warrior_Female_Tripo.glb", "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb", "res://assets/creatures/tripo/players/Uruk_Warrior_Male_Tripo.glb", "res://assets/creatures/tripo/players/Uruk_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Uruk_Caster_Female_Tripo.glb", "res://assets/creatures/tripo/players/Orc_Warrior_Defender_Male_Tripo.glb", "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Orc_Caster_Female_Tripo.glb"]
 		},
 		{
 			"id": "troll", "name": "Troll", "side": "shadow", "mume": ["Troll"], "height": 2.30, "tint": "#5e6b57",
@@ -171,7 +141,7 @@
 			"homes": [
 				{"name": "Troll Warrens", "room": "mume:14121913", "note": "Trolls have no citizenship; this is the room with their board."}
 			],
-			"parked_bodies": ["res://assets/creatures/meshy/players/Troll_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb", "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Female_Meshy.glb", "res://assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_Tripo.glb", "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb", "res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_Tripo.glb"],
+			"parked_bodies": ["res://assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_Tripo.glb", "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb", "res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_Tripo.glb"],
 			"note": "Troll bodies are three Tripo models (FEAT.661, 2026-12-20): a monstrous warrior man, a warrior woman and a cave warrior man. The parked bodies are the older Meshy and Tripo trolls."
 		},
 		{
@@ -183,7 +153,7 @@
 			"homes": [
 				{"name": "Tharbad", "room": "mume:4217921", "note": "info says Black Númenóreans are welcome in Tharbad, but they have no city to rent in and camp instead."}
 			],
-			"parked_bodies": ["res://assets/creatures/meshy/players/Black_Numenorean_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Black_Numenorean_Scout_Male_Meshy.glb", "res://assets/creatures/meshy/players/Black_Numenorean_Caster_Female_Meshy.glb", "res://assets/creatures/meshy/players/Black_Numenorean_Scout_Female_Meshy.glb", "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Female_Tripo.glb", "res://assets/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb", "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Scout_Male_Tripo.glb"],
+			"parked_bodies": ["res://assets/creatures/tripo/players/Black_Numenorean_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Female_Tripo.glb", "res://assets/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb", "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Scout_Male_Tripo.glb"],
 			"note": "MUME counts Black Númenóreans as a subrace of Men, so GMCP may report their race as Man."
 		}
 	],

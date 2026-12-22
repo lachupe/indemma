@@ -107,7 +107,7 @@ func store_checks() -> void:
 	check(not store.name_problem("Abcdefghijklmnopqrstu").is_empty(), "a name over twenty letters is refused")
 	check(store.name_problem("Broga").is_empty(), "a plain MUME name is accepted")
 	var made: Dictionary = store.create({"name": "broga", "sex": "male", "side": "free", "race": "man",
-		"subrace": "rohir", "class": "warrior", "model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb"})
+		"subrace": "rohir", "class": "warrior", "model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb"})
 	check(str(made.get("slug", "")) == "broga", "create gives the profile its slug")
 	check(str(made.get("name", "")) == "Broga", "create keeps the tidy name")
 	check(str(made.get("mode", "")) == "cartographer", "a new profile plays the full map")
@@ -689,7 +689,7 @@ func app_checks(map_path: String) -> void:
 	await settle(2)
 	check(app.mume_upstream.is_empty(), "a closed link forgets MUME's side of the session")
 	var other: Dictionary = app.profiles.create({"name": "Othera", "side": "free", "race": "man", "class": "warrior",
-		"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb"})
+		"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb"})
 	check(not other.is_empty(), "a second profile can be made: " + app.profiles.error)
 	app.profiles_controller.apply_profile(other)
 	await settle(2)
