@@ -63,7 +63,7 @@ Open:
 ## Handoff / resume
 
 Updated: 2026-12-22 13:35 CET
-Commit: f9903a8f5b (first commit 95046e07b0), branch `feat/dwarven-stair-729-1222`; in `feat/house-everywhere-1222` at 5d35bbb764. Not on main.
+Commit: f9903a8f5b (first commit 95046e07b0), branch `feat/dwarven-stair-729-1222`; merged into `feat/house-everywhere-1222` as 800382f315 (tip now 6b4f9acfe2). Not on main.
 Implemented: the straight stair from step, cheek and newel, and the rule for looks the words ask for.
 Validation: review LAND at f9903a8f5b; Python tests green, reported by House kit; smokes, pictures and frame time are missing.
 Next action: run the smokes and take the four pictures; House kit decides on 37590, then the user sees the straight stair.
