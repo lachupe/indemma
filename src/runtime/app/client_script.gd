@@ -53,6 +53,15 @@ func on_gmcp(package: String, handler: Callable) -> void:
 	if host != null:
 		host.listen_package(self, package, handler)
 
+func on_flow(handler: Callable) -> void:
+	if host != null:
+		host.listen_flow(self, handler)
+
+func inspect(what: String, args: String = "") -> Dictionary:
+	if host == null:
+		return {"ok": false, "error": "the script is stopped"}
+	return await host.inspect_for(self, what, args)
+
 func after(seconds: float, handler: Callable) -> void:
 	if host != null:
 		host.set_timer(self, seconds, handler, false)

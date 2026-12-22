@@ -270,6 +270,10 @@ hear lines and packages only while playing, send lines and commands at most `SEN
 `ClientScripts.evaluate(expression)` is the one evaluator: awaited, it returns `{value, faults}` and tells the Log nothing;
 `#gd` calls it and shows both. While scripts are off it refuses every caller. Whatever stops a script (the link's end, the
 switch, the cap on sends) answers who waits for a value with a fault.
+`#inspect WHAT [ARGS]` (`CommandRunner.inspect()`, rows by `InspectCommand`) and a script's `inspect(what, args)` ask
+`Inspector.ask()`: reading words only. A script's `on_flow(handler)` hears `Inspector.flowed`; the record runs while anyone
+wants it (`Inspector.start_recording(wanted, by)`: the attach, the scripts). `Inspector.unheard(act)` keeps what an answer or
+an `on_flow` handler shows out of the record, or the record would tell of itself without end.
 
 **Output zones** (`OutputZones`): `#show ZONE [TEXT]` shows TEXT (in an action with none, the matched line) in `log`
 (the Log, a line of the client's own), `comms`, `combat`, `group`, `info` (the console's sorted tabs; their strip is
@@ -291,7 +295,7 @@ has no place yet. A zone only shows.
 | Rules | `#alias`, `#action`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
 | Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N`, `#quick N` (press button N), `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, `#unquick LABEL` |
 | Project | `#createticket TEXT` |
-| Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FOLDER]`, `#savemobs` |
+| Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FOLDER]`, `#savemobs`, `#inspect WHAT [ARGS]` |
 
 What a key, a click or a menu entry runs goes through `CommandRunner.run_bound()`: a bare direction is a step
 (`Navigator.move_key()`: free travel, ghost, offline), and the action guard is on the outgoing line (spec rule 7): a

@@ -33,6 +33,7 @@ var words: Dictionary[String, Callable] = {
 	"moment": keep_moment,
 	"save": save,
 }
+var _wanted_by: Dictionary[StringName, bool] = {}
 var _told_to: Dictionary[String, int] = {}
 var _before: Dictionary = {}
 var _open: Dictionary = {}
@@ -53,10 +54,23 @@ func ask(word: String, args: String = "") -> Dictionary:
 	var told: Dictionary = await words[word].call(args)
 	return masked(told)
 
-func start_recording(on: bool) -> void:
+func unheard(act: Callable) -> void:
+	if recording:
+		settle()
+	act.call()
+	if recording:
+		shown()
+
+func start_recording(wanted: bool, by: StringName) -> void:
+	if wanted:
+		_wanted_by[by] = true
+	else:
+		_wanted_by.erase(by)
+	var on: bool = not _wanted_by.is_empty()
 	if recording == on:
 		return
 	recording = on
+	_open = {}
 	set_process(on)
 	for pair: Array in [[app.link.package_judged, judged], [app.link.package_read, read_through], [app.link.package_sent, sent]]:
 		var told: Signal = pair[0]
