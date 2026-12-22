@@ -22,11 +22,7 @@ func _init(voices: ShotVoices) -> void:
 	name = "Skills"
 	shots = voices
 	sounds = voices.sounds
-	var ids: Array[String] = []
-	for event: String in sounds.heard:
-		if ROOTS.any(func(root: String) -> bool: return event.begins_with(root)) and not ids.has(sounds.heard[event]):
-			ids.append(sounds.heard[event])
-	shots.warm(ids)
+	shots.warm(sounds.reactions.sounds_under(ROOTS))
 
 func bind(combat: CombatDirector) -> void:
 	director = combat

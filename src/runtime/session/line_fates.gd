@@ -10,7 +10,10 @@ const PALETTE: Dictionary[String, String] = {
 	"green": "#93b77a", "red": "#d36b52", "yellow": "#dcb862", "blue": "#86a4c8",
 	"magenta": "#bd8fb3", "cyan": "#7fb4ad", "white": "#ece4d0", "orange": "#d88f4f",
 }
+const KIND_FORM: String = "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"
 const ATTENTION: Dictionary[String, int] = {"pulse": 2, "notice": 3}
+
+static var _kind_form: RegEx = null
 
 var engine: RefCounted
 var missing: String = ""
@@ -31,8 +34,9 @@ static func make_engine() -> RefCounted:
 	return ClassDB.instantiate(NATIVE_CLASS) as RefCounted
 
 static func is_kind_id(text: String) -> bool:
-	var scratch: RefCounted = make_engine()
-	return scratch != null and bool(scratch.call(&"is_kind_id", text))
+	if _kind_form == null:
+		_kind_form = RegEx.create_from_string(KIND_FORM)
+	return _kind_form.search(text) != null
 
 static func slots_of(pattern: String) -> Array[int]:
 	var found: Array[int] = []
@@ -105,7 +109,7 @@ func set_rows(specs: Array) -> PackedStringArray:
 			problems.append("%s: %s" % [status["id"], status["error"]])
 	var ids: Array[String] = []
 	for row: Dictionary in specs:
-		var id: String = TypedRead.text(row, "sound")
+		var id: String = TypedRead.text(row, "sound") if TypedRead.int_of(row, "layer", 1) > 0 else ""
 		if not id.is_empty() and id not in ids and TypedRead.flag(row, "enabled", true):
 			ids.append(id)
 	if ids != sound_ids:

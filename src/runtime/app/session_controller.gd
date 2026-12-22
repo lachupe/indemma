@@ -282,7 +282,7 @@ func setup_link() -> void:
 	ports.ui.add_node(combat)
 	combat.bind(combat_feed, vitals, room_chars, occupants, actor)
 	combat.voices.profile = ports.session.profile
-	combat.notice.connect(func(text: String) -> void: console.write_notice(text, "#e0876a"))
+	combat.notice.connect(tell_fight)
 	CombatGroup.bind_group(combat, group)
 	ports.ui.add_node(social_feed)
 	social_feed.listen(ports.session.link_now())
@@ -389,6 +389,7 @@ func setup_gags() -> void:
 	log_menu.open_link = _on_console_link
 	log_menu.quick_gag = _quick_gag_line
 	log_menu.quick_highlight = _quick_mark_line
+	log_menu.set_level = _set_line_level
 	fate_dialog.saved.connect(func(lines: PackedStringArray) -> void:
 		console.write_notice("Saved: %s" % ", ".join(lines)))
 	console.auto_filter_changed.connect(ports.ui.remember_settings)
@@ -420,6 +421,18 @@ func _quick_gag_line(entry: Dictionary) -> void:
 		fate_dialog.open_for(entry)
 	else:
 		console.write_notice("Gagged: " + plain.left(60))
+
+func _set_line_level(entry: Dictionary, level: int) -> void:
+	if commands == null:
+		return
+	var plain: String = commands.engine.fates.clean(AnsiText.strip(TypedRead.text(entry, "plain", TypedRead.text(entry, "text"))))
+	if plain.is_empty():
+		return
+	commands.engine.run_client("level", "^%s=%d" % [LineFates.literal_text(plain).replace("=", "\\="), level])
+	if commands.engine.stopped():
+		fate_dialog.open_for(entry)
+	else:
+		console.write_notice("Level %d: %s" % [level, plain.left(60)])
 
 func _quick_mark_line(entry: Dictionary) -> void:
 	var plain: String = str(entry.get("plain", entry.get("text", ""))).strip_edges()
@@ -708,7 +721,8 @@ func on_entity_seen(_element: Dictionary) -> void:
 
 func on_speech_heard(element: Dictionary) -> void:
 	hud.messages.speech(element)
-	console.write_to("comms", XmlStream.text(element))
+	if hud.reactions.answer(CommsFeed.kind_of_element(element)).zone == Reactions.COMMS:
+		console.write_to("comms", XmlStream.text(element))
 	remember_teller(LastTeller.from_speech(element), XmlStream.text(element), LastTeller.Source.MARKUP)
 	hud.group_calls().speech(element)
 	if readers != null and readers.comms_feed != null:
@@ -748,8 +762,25 @@ func notify_tell(kind: String, speaker: String, words: String, source: LastTelle
 	var choice: Dictionary = commands.engine.rule_fates().for_kind(kind) if verdict.is_empty() else verdict
 	ports.ui.sound.notes.message(kind, choice)
 
+func tell_fight(text: String, kind: String) -> void:
+	var answer: Reactions.Answer = hud.reactions.answer(kind)
+	hud.reactions.ring(answer)
+	if answer.zone == Reactions.LOG:
+		console.write_notice(text, answer.colour if not answer.colour.is_empty() else "#e0876a")
+	else:
+		hud.reaction_places.show(answer.zone, text, answer.colour)
+
+func place_line(kind: String, verdict: Dictionary) -> void:
+	var zone: String = TypedRead.text(verdict, "zone")
+	if zone == Reactions.LOG or (zone == Reactions.COMMS and kind in CommsFeed.KINDS) \
+			or (zone == Reactions.FLOAT and kind == LastTeller.DIRECT):
+		return
+	hud.reaction_places.show(zone, TypedRead.text(verdict, "cleaned"),
+		Reactions.hex(TypedRead.text(TypedRead.dict(verdict, "mark"), "colour")))
+
 func on_reaction(verdict: Dictionary) -> void:
 	var kind: String = TypedRead.text(verdict, "kind_id")
+	place_line(kind, verdict)
 	if kind in [LastTeller.DIRECT, LastTeller.GROUP]:
 		var parts: Dictionary = GroupCalls.split_line(TypedRead.text(verdict, "cleaned"))
 		var speaker: String = LastTeller.teller(TypedRead.text(parts, "who"))
@@ -934,7 +965,12 @@ func on_log_line(entry: Dictionary) -> void:
 	var text: String = str(entry.get("text", entry.get("plain", "")))
 	if text.strip_edges().is_empty():
 		return
-	hud.messages.add_marked(AnsiText.coloured(AnsiText.trim(text.replace("\r", ""))))
+	var answer: Reactions.Answer = hud.reactions.answer(Reactions.SCREEN_LINE)
+	hud.reactions.ring(answer)
+	if answer.zone == Reactions.FLOAT and answer.colour.is_empty():
+		hud.messages.add_marked(AnsiText.coloured(AnsiText.trim(text.replace("\r", ""))))
+	else:
+		hud.reaction_places.show(answer.zone, AnsiText.plain(text).strip_edges(), answer.colour)
 
 func on_link_state(state: String) -> void:
 	console.set_link_state(state if ports.session.link_now().last_error.is_empty() else "%s · %s" % [state, ports.session.link_now().last_error])

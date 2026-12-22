@@ -130,6 +130,12 @@ func line_sent(text: String) -> void:
 		mode_row.expect(change[0])
 var notices := EffectNotices.new()
 var highlight_notice := HighlightNotice.new()
+var reaction_places := ReactionPlaces.new()
+var reactions: Reactions = Reactions.shipped():
+	set(value):
+		reactions = value
+		notices.reactions = value
+		messages.reactions = value
 var game_clock := GameClockLabel.new()
 var grounds := HudCorners.new()
 var room_height_now: float = 0.0
@@ -155,6 +161,7 @@ var windows := WindowPlace.new(self)
 func _init() -> void:
 	HeldNodes.own(self)
 	name = "Hud"
+	reaction_places.hud = self
 	add_child(windows)
 	base.name = "HudLayer"
 	base.layer = 1
@@ -706,6 +713,13 @@ func queue_layout() -> void:
 	if is_inside_tree():
 		_layout_once.request()
 
+func bind_reactions(table: Reactions, console_panel: ConsolePanel, feed: CommsFeed) -> void:
+	reactions = table
+	reaction_places.console = console_panel
+	if feed != null:
+		feed.reactions = table
+		reaction_places.comms = feed.on_placed
+
 func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_modes: CharModes,
 		group_state: GroupState, send: Callable, session_gate: SessionGate, quiet: QuietRead = null) -> void:
 	target.bind(targets, send, session_gate, group_state)
@@ -730,7 +744,7 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 	effects.flags.bind(vitals, sheet, group_state, session_gate)
 	effects.bind(sheet.affects if sheet != null else null, spell_buttons, send, session_gate)
 	notices.bind(sheet.affects if sheet != null else null, icons, sheet.needs if sheet != null else null, session_gate,
-		func(words: String) -> void: highlight_notice.add(words, HudStyle.ink(highlight_notice, &"warning").to_html(false)))
+		reaction_places.warn)
 
 func bind_profiles(store: ProfileStore) -> void:
 	if store == null:

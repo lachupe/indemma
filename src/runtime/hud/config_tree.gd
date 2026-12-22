@@ -11,6 +11,8 @@ const MAX_DEPTH: int = 8
 const MIRROR_HEADER: String = "# A copy of what this release ships, here to read and compare. The game never reads this file and writes it\n" \
 	+ "# again when the release changes: an edit here is lost. Your own lines go in core.txt and characters/NAME.txt.\n"
 
+static var _system: Array[InputProfile] = []
+
 var root: String = ""
 var notices: PackedStringArray = []
 
@@ -65,8 +67,15 @@ static func files_under(base: String, inside: String = "") -> PackedStringArray:
 	return out
 
 static func system() -> Array[InputProfile]:
+	if _system.is_empty():
+		_system = _read_system()
+	var out: Array[InputProfile] = []
+	out.assign(_system)
+	return out
+
+static func _read_system() -> Array[InputProfile]:
 	var layer := InputProfile.new()
-	layer.name = "system"
+	layer.name = Reactions.SYSTEM_LAYER
 	layer.path = SYSTEM
 	var names: PackedStringArray = DirAccess.get_files_at(SYSTEM)
 	names.sort()

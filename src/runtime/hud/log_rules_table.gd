@@ -14,6 +14,11 @@ var filter_buttons: Dictionary[String, Button] = {}
 var grid := GridContainer.new()
 var empty_label := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var new_button := Button.new()
+var editor := HBoxContainer.new()
+var editor_label := HudStyle.label("", HudStyle.SMALL_SIZE, &"text")
+var editor_field := LineEdit.new()
+var editor_said := HudStyle.label("", HudStyle.SMALL_SIZE, &"warning")
+var editing: Dictionary = {}
 
 func _init() -> void:
 	name = "LogRulesTable"
@@ -33,12 +38,78 @@ func _init() -> void:
 	new_button.pressed.connect(func() -> void: new_requested.emit())
 	bar.add_child(new_button)
 	add_child(bar)
-	grid.columns = 7
+	add_child(make_editor())
+	grid.columns = 8
 	grid.add_theme_constant_override("h_separation", HudStyle.GAP_ROW)
 	grid.add_theme_constant_override("v_separation", HudStyle.GAP)
 	add_child(grid)
 	empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(empty_label)
+
+func make_editor() -> Control:
+	var box := VBoxContainer.new()
+	editor.name = "ReactionEditor"
+	editor.visible = false
+	editor.add_theme_constant_override("separation", HudStyle.GAP)
+	editor.add_child(editor_label)
+	editor_field.name = "Fields"
+	editor_field.placeholder_text = "zone=toast sound=off"
+	editor_field.tooltip_text = "zone=%s, sound=ID or off, colour=C, off or on" % "|".join(Reactions.ZONES)
+	editor_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	editor_field.text_submitted.connect(func(_text: String) -> void: save_reaction())
+	editor.add_child(editor_field)
+	var save := Button.new()
+	save.name = "Save"
+	HudStyle.window_button(save, "Save", &"primary")
+	save.pressed.connect(save_reaction)
+	editor.add_child(save)
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	HudStyle.window_button(cancel, "Cancel")
+	cancel.pressed.connect(close_editor)
+	editor.add_child(cancel)
+	box.add_child(editor)
+	editor_said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	editor_said.visible = false
+	box.add_child(editor_said)
+	return box
+
+func edit_reaction(action: Dictionary) -> void:
+	editing = action
+	editor_label.text = str(action["pattern"])
+	editor_field.text = InputProfile.reaction_words(action)
+	editor_said.visible = false
+	editor.visible = true
+	if editor_field.is_inside_tree():
+		editor_field.grab_focus()
+
+func close_editor() -> void:
+	editing = {}
+	editor.visible = false
+	editor_said.visible = false
+
+func save_reaction() -> void:
+	if editing.is_empty():
+		return
+	var label: String = str(editing.get("label", ""))
+	var kind: String = str(editing["pattern"])
+	var head: String = kind if label.is_empty() else ">%s %s" % [label, kind]
+	var parsed: Dictionary = InputProfile.parse_reaction("%s %s" % [head, editor_field.text.strip_edges()])
+	if parsed.has("error"):
+		editor_said.text = str(parsed["error"])
+		editor_said.visible = true
+		return
+	var shipped: Dictionary = engine.reactions.shipped_row(kind)
+	for field: String in Reactions.FIELDS:
+		if parsed.has(field) and shipped.has(field) and parsed[field] == shipped[field]:
+			parsed.erase(field)
+	var layer: String = "-char " if str(editing["layer"]) == engine.character.name and not engine.character.character.is_empty() else ""
+	if TypedRead.flag(parsed, "off") or Reactions.names_field(parsed):
+		engine.run_client("reaction", layer + InputProfile.action_line(parsed).trim_prefix("#reaction "))
+	elif not Reactions.is_system(editing):
+		engine.remove_rule_of(editing)
+	close_editor()
+	refresh()
 
 func show_filter(which: String) -> void:
 	filter = which
@@ -76,10 +147,17 @@ func rows() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if engine == null:
 		return out
+	var shipped: Array[Dictionary] = []
 	for action: Dictionary in engine.effective_actions():
 		var rule: String = InputProfile.rule_of(action)
-		if rule in SHOWN and (filter == "all" or filter == rule):
+		if rule not in SHOWN or (filter != "all" and filter != rule):
+			continue
+		if rule == "reaction" and Reactions.is_system(action):
+			shipped.append(action)
+		else:
 			out.append(action)
+	if filter == "reaction":
+		out.append_array(shipped)
 	return out
 
 func refresh() -> void:
@@ -93,7 +171,7 @@ func refresh() -> void:
 	empty_label.text = "No rules here yet. + New, or the Log menu's Edit Line Fate… on a line, makes one."
 	if shown.is_empty():
 		return
-	for heading: String in ["On", "Pattern or kind", "Level", "Style", "Zone", "Sound", ""]:
+	for heading: String in ["On", "Pattern or kind", "Level", "Style", "Zone", "Sound", "From", ""]:
 		grid.add_child(HudStyle.label(heading, HudStyle.TINY_SIZE, &"text_dim"))
 	for action: Dictionary in shown:
 		add_row(action)
@@ -102,26 +180,33 @@ func add_row(action: Dictionary) -> void:
 	var key: String = str(action["key"])
 	var on := CheckBox.new()
 	on.name = "On_" + key
-	on.button_pressed = bool(action["on"])
+	on.button_pressed = bool(action["on"]) and not TypedRead.flag(action, "off")
 	on.toggled.connect(func(pressed: bool) -> void:
-		engine.set_key_on(key, pressed))
+		engine.set_key_on(key, pressed)
+		if InputProfile.rule_of(action) == "reaction":
+			refresh.call_deferred())
 	grid.add_child(on)
 	var pattern := HudStyle.label(str(action["pattern"]), HudStyle.SMALL_SIZE, &"text")
 	pattern.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pattern.clip_text = true
 	pattern.tooltip_text = "%s (%s)" % [InputProfile.action_line(action), action["layer"]]
 	grid.add_child(pattern)
-	for words: String in [level_words(action), style_words(action), zone_words(action), sound_words(action)]:
+	for words: String in [level_words(action), style_words(action), zone_words(action), sound_words(action),
+			str(action["layer"])]:
 		grid.add_child(HudStyle.label(words, HudStyle.SMALL_SIZE, &"text_dim"))
 	var tools := HBoxContainer.new()
 	var edit := Button.new()
 	edit.name = "Edit_" + key
 	HudStyle.window_button(edit, "Edit")
-	edit.disabled = InputProfile.rule_of(action) == "reaction"
-	edit.pressed.connect(func() -> void: edit_requested.emit(action))
+	edit.pressed.connect(func() -> void:
+		if InputProfile.rule_of(action) == "reaction":
+			edit_reaction(action)
+		else:
+			edit_requested.emit(action))
 	tools.add_child(edit)
 	var remove := Button.new()
 	remove.name = "Remove_" + key
+	remove.visible = not Reactions.is_system(action)
 	HudStyle.window_button(remove, "Remove")
 	remove.pressed.connect(func() -> void:
 		engine.remove_rule_of(action)
