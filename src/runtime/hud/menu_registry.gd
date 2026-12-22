@@ -1,39 +1,24 @@
 class_name MenuRegistry
 extends RefCounted
 
-# Every menu entry and setting of the game, said by whoever owns each entry (docs/current/hud-and-input.md, "Menus and the menu registry"; TODO 9.12,
-# FEAT.59). A feature registers its entries with a path ("Settings/Interface", "Developer/Sky/Weather"), an order
-# inside it and, where it has a key, the command whose key is shown beside it. The top-level path names the
-# place the entry is shown since FEAT.59 removed the menu bar:
-#
-#   Game        the corner game menu (EdgeMenu): Settings…, Keys and mouse…, Log off…, Quit
-#   Settings    the Settings window (SettingsWindow): "Settings/<tab>" are a tab's rows; an entry directly under
-#               "Settings" opens the tab of its name
-#   Minimap     the minimap's right-click menu (RoomMenu), "Minimap/<section>" its sections
-#   Character   the system buttons and their "…" (SystemButtons), the keeper's card
-#   HUD         one control each: the avatar, the link mark, the magnifier, the system button Account
-#   Developer   the Developer submenu of the game menu, shown only while `developer` is on
-#
-# So an entry's place no longer depends on which feature started first, and one test can read the whole tree.
-#
-# Orders: an entry stands by its `order`, and among equals in the order it was registered. The player
-# menus use steps of ten with a separator between sections.
-
 signal changed
 signal developer_changed(on: bool)
 signal offline_changed(on: bool)
 
 enum Kind { ITEM, CHECK, RADIO, SEPARATOR, SUBMENU, PROVIDER }
 
-## The places, in the tree's order. A top-level path not named here follows them.
-const BAR: Array[String] = ["Game", "Settings", "Minimap", "Character", "HUD", "World", "Developer"]
-const DEVELOPER: String = "Developer"
+const SETTINGS: String = "Settings"
 const WORLD: String = "World"
+const BAR: Array[String] = ["Game", SETTINGS, "Minimap", "Character", "HUD", WORLD]
+const DEVELOPER_PAGE: String = "Developer"
+const DEVELOPER: String = SETTINGS + "/" + DEVELOPER_PAGE
+const DEVELOPER_SWITCH: StringName = &"game.developer"
+const DEVELOPER_OPTIONS: String = "Developer options"
+const DEVELOPER_PLACE: String = SETTINGS + " › " + DEVELOPER_PAGE + " › " + DEVELOPER_OPTIONS
 const DEFAULT_ORDER: int = 500
 
 class Entry extends RefCounted:
 	var id: StringName = &""
-	## The menu the entry stands in: "View", "Developer/Sky".
 	var path: String = ""
 	var label: String = ""
 	var kind: Kind = Kind.ITEM
@@ -105,8 +90,6 @@ func add_radio(id: StringName, path: String, label: String, action: Callable, st
 func add_separator(path: String, order: int = DEFAULT_ORDER, label: String = "") -> Entry:
 	return _add(StringName("%s/-%d" % [path, _sequence]), path, label, Kind.SEPARATOR, order, Callable(), Callable(), "")
 
-## A menu inside a menu: add_submenu("Developer", "Sky") makes the path "Developer/Sky". Said again,
-## it is the same one.
 func add_submenu(path: String, label: String, order: int = DEFAULT_ORDER) -> Entry:
 	var id := StringName(path + "/" + label)
 	if _by_id.has(id):
@@ -179,12 +162,6 @@ func set_offline(on: bool) -> void:
 	offline = on
 	offline_changed.emit(on)
 
-func gated(path: String) -> bool:
-	return path == DEVELOPER or path == WORLD
-
-func gate_open(path: String) -> bool:
-	return developer if path == DEVELOPER else offline if path == WORLD else true
-
 # -- Reading ----------------------------------------------------------------------------------------
 
 func find(id: StringName) -> Entry:
@@ -217,11 +194,13 @@ func menus() -> Array[String]:
 			ordered.append(name)
 	return ordered
 
-## A menu's entries as they stand in it.
 func entries(path: String) -> Array[Entry]:
+	return _entries_at(path, developer)
+
+func _entries_at(path: String, with_developer: bool) -> Array[Entry]:
 	var found: Array[Entry] = []
 	for entry: Entry in _entries:
-		if entry.path == path:
+		if entry.path == path and (with_developer or not needs_developer(entry)):
 			found.append(entry)
 	found.sort_custom(func(a: Entry, b: Entry) -> bool:
 		return a.order < b.order or (a.order == b.order and a.sequence < b.sequence))
@@ -230,26 +209,25 @@ func entries(path: String) -> Array[Entry]:
 static func is_developer_path(path: String) -> bool:
 	return path == DEVELOPER or path.begins_with(DEVELOPER + "/")
 
+static func needs_developer(entry: Entry) -> bool:
+	return is_developer_path(entry.path) and entry.id != DEVELOPER_SWITCH
+
 static func is_world_path(path: String) -> bool:
 	return path == WORLD or path.begins_with(WORLD + "/")
 
-## Every entry that does something, as "Place › Submenu › Label" lines in BAR's order: the tree for
-## the tests and the docs. Providers are named without what they hold at the moment.
 func tree(with_developer: bool = true) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	for menu: String in menus():
-		if not with_developer and is_developer_path(menu):
-			continue
-		_walk(menu, lines)
+		_walk(menu, lines, with_developer)
 	return lines
 
-func _walk(path: String, lines: PackedStringArray) -> void:
-	for entry: Entry in entries(path):
+func _walk(path: String, lines: PackedStringArray, with_developer: bool) -> void:
+	for entry: Entry in _entries_at(path, with_developer):
 		match entry.kind:
 			Kind.SEPARATOR:
 				continue
 			Kind.SUBMENU:
-				_walk(entry.child_path(), lines)
+				_walk(entry.child_path(), lines, with_developer)
 			_:
 				lines.append(path.replace("/", " › ") + " › " + entry.label)
 

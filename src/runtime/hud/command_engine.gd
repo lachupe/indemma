@@ -875,7 +875,7 @@ func _bind(args: String) -> void:
 			return
 	if parts[1].strip_edges().begins_with("#") and groups.get(InputBindings.first_word(parts[1]).trim_prefix("#"), "") == "Developer" \
 			and developer.is_valid() and not developer.call():
-		_fail("#bind: %s is a developer command; tick Settings › Profiles & Data › Developer menu first." % InputBindings.first_word(parts[1]))
+		_fail("#bind: %s is a developer command; tick %s first." % [InputBindings.first_word(parts[1]), MenuRegistry.DEVELOPER_PLACE])
 		return
 	var held: String = binding(key.get_slice("|", 0), key.substr(key.find("|") + 1))
 	layer.bindings[key] = parts[1]
@@ -886,7 +886,6 @@ func _bind(args: String) -> void:
 
 ## #unbind takes the layer's own entry away; where something under it would still answer, an unbound entry stands in
 ## its place, so that the input then does nothing.
-## Whether developer commands may be bound now: Callable() -> bool (the Developer menu's switch).
 var developer: Callable = func() -> bool: return true
 
 func _unbind(args: String) -> void:

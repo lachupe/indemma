@@ -93,7 +93,7 @@ func run() -> void:
 
 	registry.set_developer(true)
 	hud.menu.ensure_built()
-	check("Developer" in menu_labels(hud.menu.popup_of("Game")), "the Developer submenu still hangs from the Game menu")
+	check(not "Developer" in menu_labels(hud.menu.popup_of("Game")), "the developer options add nothing to the Game menu")
 
 	if failed:
 		print("offline world smoke FAILED")

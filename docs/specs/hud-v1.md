@@ -287,7 +287,7 @@ These controls replace the previous footer utility/stat text. Keep persistent mo
 
 Developer features are hidden by default behind an explicit menu switch. Convenient component-specific developer details may be reached through an extra click/menu action while the switch is on. Ordinary gameplay controls should not permanently show inspectors, parser traces, IDs beyond the requested room ID, capture/debug controls or editor actions.
 
-The existing Game → Developer menu and `MenuRegistry`/`KeyMap` gating provide the mechanism to reuse. Gating applies to developer shortcuts as well as visible menu entries. Palette/layout state remains shared with developer tools.
+Settings › Developer and `MenuRegistry`/`KeyMap` gating provide the mechanism to reuse. Gating applies to developer shortcuts as well as visible menu entries. Palette/layout state remains shared with developer tools.
 
 Define the top-level menu, window destinations and advanced tools in the [separate navigation specification](hud-navigation.md), currently an initial outline. A top-edge menubar revealed on pointer approach is a candidate, not a settled requirement. If adopted, it must stay open while a menu is active, support an explicit keyboard/button route and avoid activation during normal world interaction. Provide a visible small menu affordance or equivalent access when hidden; hover cannot be the sole route.
 

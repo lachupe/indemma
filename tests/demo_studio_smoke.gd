@@ -45,8 +45,8 @@ func run() -> void:
 	check(app.overlay_path == TEST_OVERLAY, "the overlay being edited is the studio's: " + str(app.overlay_path))
 	check(not app.discovery.discovery_enabled(), "discovery is off: every stage is drawn")
 	check(app.mob_db.path == DemoStudioScript.MOBS, "the mob panel saves to the studio's own file: " + app.mob_db.path)
-	check(app.hud.menu.popup_of("Developer/Studio") != null and app.hud.menu.registry.developer, "the edge menu has Developer > Studio, and the Developer menu is on the bar")
-	check(not menu_has(app, "Developer", "Demo studio…"), "the studio does not offer itself again")
+	check(app.hud.menu.popup_of(DemoStudioScript.MENU) != null and app.hud.menu.registry.developer, "the game menu has the studio's submenu, and the developer options are on")
+	check(not menu_has(app, MenuRegistry.DEVELOPER, "Demo studio…"), "the studio does not offer itself again")
 	for id: String in DemoStage.kind_ids():
 		check(studio.go_to(id), "the studio goes to the %s stage" % id)
 		await await_frames_until(func() -> bool: return app.window.drawn_whole())
@@ -91,16 +91,14 @@ func menu_has(app: Node3D, menu: String, label: String) -> bool:
 			return true
 	return false
 
-## The game's own explorer offers the studio under Game, with no key.
 func entry_checks() -> void:
 	var game: Node3D = load("res://scenes/world.tscn").instantiate()
 	game.auto_load = false
 	game.persist_settings = false
 	root.add_child(game)
 	await process_frame
-	# The Developer submenu is in the game menu only while Developer is on (FEAT.59).
 	game.hud.menu.registry.set_developer(true)
-	check(menu_has(game, "Developer", "Demo studio…"), "the game's Developer menu offers the demo studio")
+	check(menu_has(game, MenuRegistry.DEVELOPER, "Demo studio…"), "the Developer page offers the demo studio")
 	game.queue_free()
 	await process_frame
 

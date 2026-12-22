@@ -52,7 +52,7 @@ const PLAYER_WORDS: Dictionary[String, String] = {
 }
 ## How an imported source is named; the sources under one name ("wiki:charmies") go by the name before the colon.
 const SOURCE_NAMES: Dictionary[String, String] = {"wiki": "MUME wiki", "mobs.yml": "mobs.yml", "mumedb": "MumeDB"}
-## The same in a player's words, with the Developer menu off: no file names (FIX.454, decided by Fable 2026-11-12,
+## The same in a player's words, with the developer options off: no file names (FIX.454, decided by Fable 2026-11-12,
 ## user asleep).
 const PLAYER_SOURCE_NAMES: Dictionary[String, String] = {"wiki": "MUME wiki", "mobs.yml": "a players' mob list", "mumedb": "MumeDB"}
 ## The fields of a written record that are notes: shown one to a line, cut short.
@@ -298,7 +298,7 @@ func text() -> String:
 			lines.append((child as Label).text)
 	return "\n".join(lines)
 
-## Whether the Developer menu of `hud` is on: a source goes by its file name then (FIX.454).
+## Whether the developer options of `hud` are on: a source goes by its file name then (FIX.454).
 static func developer_on(hud: Hud) -> bool:
 	return hud != null and hud.menu != null and hud.menu.registry != null and hud.menu.registry.developer
 

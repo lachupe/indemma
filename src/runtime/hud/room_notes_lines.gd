@@ -3,7 +3,7 @@ extends RefCounted
 
 # The room card's two lines under the doors, "Drawn: ...", "Missing: ..." and "Read, not drawn: ...", and the room details' "Drawn here" section,
 # from RoomNotes (tools/room_record.py notes: what the bake drew of the room's words, and what it left out or drew wrong).
-# Shown only with the Developer menu on or in free travel, each hidden where it has nothing. The client decides nothing here.
+# Shown only with the developer options on or in free travel, each hidden where it has nothing. The client decides nothing here.
 
 ## Items of a line the card shows before "+N more"; the dossier section lists them all.
 const SHOWN: int = 4
@@ -26,7 +26,7 @@ func show(notes: Dictionary, free_travel: bool, developer: bool) -> void:
 	_free_travel = free_travel
 	refresh(developer)
 
-## The Developer menu went on or off, or the room changed: the lines' text and whether each shows.
+## The developer options went on or off, or the room changed: the lines' text and whether each shows.
 func refresh(developer: bool) -> void:
 	for pair: Array in [[drawn, "d", "Drawn: "], [missing, "m", "Missing: "], [read, "r", "Read, not drawn: "]]:
 		var text: String = RoomNotes.line(_notes, str(pair[1]), SHOWN)

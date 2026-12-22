@@ -72,7 +72,7 @@ func run() -> void:
 	var names: Array[String] = []
 	for index: int in window.tabs.get_tab_count():
 		names.append(window.tabs.get_tab_title(index))
-	check(names == Array(SettingsWindow.TABS) and names.size() == 9, "nine categories in the rail's order: %s" % [names])
+	check(names == Array(SettingsWindow.TABS) and names.size() == 10, "ten categories in the rail's order: %s" % [names])
 	for tab: String in SettingsWindow.RAIL_GROUPS:
 		var heading: Node = window.rail.get_child(window.rail_buttons[tab].get_index() - 1)
 		check(heading.name.begins_with("Group"), "the rail group %s is headed right above %s" % [SettingsWindow.RAIL_GROUPS[tab], tab])

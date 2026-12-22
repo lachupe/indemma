@@ -93,7 +93,7 @@ func run() -> void:
 		"Hunts in packs!", "Gnaw", "Good moves, poor defence", "A lean wolf, black from nose to tail.",
 		"Met in 2 rooms, first on 2026-09-24", "Written down in a players' mob list, MUME wiki"]),
 		"everything known of a creature, in order: %s" % all.c_escape())
-	# FIX.454: the file name of a source only while the Developer menu is on.
+	# FIX.454: the file name of a source only while the developer options are on.
 	var developer_lines: String = texts(HoverCard.describe(wolf, entry, {}, "Fighting you", true, true))
 	check(developer_lines.ends_with("Written down in mobs.yml, MUME wiki") and not all.contains("mobs.yml"),
 		"a source's file name with Developer on only: %s" % developer_lines.get_slice("\n", developer_lines.count("\n")))

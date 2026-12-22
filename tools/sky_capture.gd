@@ -8,7 +8,7 @@ extends SceneTree
 #
 # --clouds: Graphics > Sky clouds for this run only (FEAT.378), the running setting and never the player's file.
 #
-# Each picture is one of the Sky menu's previews, held until the light has settled, from up to
+# Each picture is one of the sky previews, held until the light has settled, from up to
 # five places: the room view the explorer opens with, a low view with the horizon in it, the
 # first-person view, the first-person view turned to look at the moon or at a bearing ("sky"),
 # and the survey view. The HUD is hidden so the world fills the frame. Nothing is written to
@@ -17,7 +17,7 @@ extends SceneTree
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
 ## name, hour, moonlight, sky, fog, Darkness, whether a lightning flash is caught, and the views.
-## `moon_preview` is [fullness, waxing] for the Sky menu's moon previews, which pick their own
+## `moon_preview` is [fullness, waxing] for the moon previews, which pick their own
 ## hour; `ground` is GroundCover's cover; `look` is where the "sky" view looks: "moon", or a
 ## compass bearing and a height in degrees.
 const SHOTS: Array[Dictionary] = [

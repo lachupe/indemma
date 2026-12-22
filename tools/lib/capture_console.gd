@@ -578,7 +578,7 @@ func _open(args: PackedStringArray) -> String:
 		"settings":
 			var tab: String = ""
 			for name: String in SettingsWindow.TABS:
-				if rest.is_empty() or name.to_lower().begins_with(rest.to_lower()):
+				if not rest.is_empty() and name.to_lower().begins_with(rest.to_lower()):
 					tab = name
 					break
 			if not rest.is_empty() and tab.is_empty():

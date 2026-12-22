@@ -126,7 +126,7 @@ func run() -> void:
 	profile["slug"] = "seeker-2"
 	await process_frame
 	await process_frame
-	check(capture.enabled and not capture.mark.visible, "a profile that says nothing has the mode on; the small mark is the Developer menu's only (no HUD here)")
+	check(capture.enabled and not capture.mark.visible, "a profile that says nothing has the mode on; the small mark is a developer's only (no HUD here)")
 	# FEAT.463: the mark's tooltip says what capture is and what a click does.
 	check(capture.mark.text == LiveCapture.ON_WORDS and capture.mark.tooltip_text.begins_with("Developer capture:")
 		and capture.mark.tooltip_text.contains("nothing is sent anywhere") and capture.mark.tooltip_text.ends_with("Click to stop."),

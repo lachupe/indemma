@@ -50,7 +50,7 @@ extends Node
 #
 # On by default, and the profile's own choice (Settings › Data and logs › Capture everything MUME sends; "capture" in its
 # preferences: a profile that said false stays off). A small mark at the top of the window shows the state while the
-# Developer menu is on, and a click on it switches capture (round 4; mark_wanted(), look_mark()).
+# developer options are on, and a click on it switches capture (round 4; mark_wanted(), look_mark()).
 # tools/capture_review.py reads what was captured (`--all` for the all-log).
 #
 # Session logs (FEAT.39; the user, 2026-10-15, after Powwow's dated logs: "logging might be interesting, also for
@@ -306,9 +306,9 @@ func follow_profile(profile: Dictionary) -> void:
 	var prefs: Variant = profile.get("prefs", {})
 	set_enabled(not prefs is Dictionary or bool((prefs as Dictionary).get("capture", true)))
 
-## Whether the small "● capture" mark at the top of the window shows: while capture is on and the Developer menu is
-## (the user's screenshot, 2026-10-10: a red mark over the HUD in play; HUD v1 §9: capture and debug controls are the
-## Developer menu's). The console's header says "capturing: all" for a developer too (ConsolePanel.side_status).
+## Whether the small "● capture" mark at the top of the window shows: while capture is on and the developer options are
+## (the user's screenshot, 2026-10-10: a red mark over the HUD in play; HUD v1 §9: capture and debug controls are
+## a developer's). The console's header says "capturing: all" for a developer too (ConsolePanel.side_status).
 func mark_wanted() -> bool:
 	return ctx != null and ctx.ui.hud != null and ctx.ui.hud.menu.registry.developer
 

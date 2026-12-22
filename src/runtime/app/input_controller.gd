@@ -308,10 +308,9 @@ func comms(args: String) -> String:
 		return "no Communications window"
 	return str(dialogs.call("comms_command", args))
 
-## #dev editor|mobs|collector: a developer's window, only while the Developer menu is on.
 func developer_window(args: String) -> String:
 	if not bindings().developer:
-		return "the Developer menu is off (Settings › Profiles & Data › Developer menu)"
+		return "the developer options are off (%s)" % MenuRegistry.DEVELOPER_PLACE
 	match args.strip_edges().to_lower():
 		"editor": document.toggle_editor()
 		"mobs": mob_panel.toggle()

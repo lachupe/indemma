@@ -25,7 +25,7 @@ const VIEWS: Array[Dictionary] = [
 	{"name": "lhun-west", "room": "586", "look": "west"},
 	{"name": "harlindon-north", "room": "383", "look": "north"},
 ]
-## name, hour, moonlight and sky, as the Sky menu's previews take them.
+## name, hour, moonlight and sky, as the sky previews take them.
 const SHOTS: Array[Dictionary] = [
 	{"name": "noon", "hour": 12.5},
 	{"name": "dusk", "hour": 18.5, "moon": 0.3},
