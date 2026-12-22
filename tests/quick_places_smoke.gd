@@ -358,7 +358,6 @@ func the_same_command_next_door() -> void:
 	typed("#unquick Zz")
 	typed("#unquick -room Lever")
 	await enter("1")
-	typed("#unquick -room Lever")
 	quick.advance(QuickButtons.TAKEOVER_REST + 0.1)
 
 func the_numbers() -> void:

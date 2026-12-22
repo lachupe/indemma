@@ -70,7 +70,7 @@ func enter_the_game() -> void:
 	app.commands.root = rules
 	app.commands.load_rules(PLAYED, PLAYED)
 	app.commands.lay_bindings()
-	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}]])
+	link.feed([[Protocol.MMAPPER_SESSION_STATE, {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}]])
 	link.feed([ProtocolFrames.char_name(PLAYED)])
 	link.feed([ProtocolFrames.char_vitals({"hp": 94, "maxhp": 120, "mana": 30, "maxmana": 60, "mp": 44, "maxmp": 44, "position": "standing"})])
 	app.hud.frame.set_profile("man", PLAYED)
@@ -87,7 +87,7 @@ func stand_in(id: String) -> void:
 func be_placed(id: String) -> void:
 	var room: Dictionary = app.catalogue.rooms[id]
 	var server: int = str(room.get("server_id", "")).to_int()
-	link.feed([["MMapper.Map.Position", {"serverId": server, "name": str(room.get("name", ""))}]])
+	link.feed([[Protocol.MMAPPER_MAP_POSITION, {"serverId": server, "name": str(room.get("name", ""))}]])
 
 func typed(line: String) -> void:
 	app.console.submit(line)
