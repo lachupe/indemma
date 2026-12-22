@@ -287,7 +287,8 @@ class Verdicts:
         self.d.put(self.kind, name, dict(entry, reads=reads))
 
     def run(self, name, fn, records, code=""):
-        """The check `name` (fn() appends to `records` and prints): its verdict back where its reads are unchanged, else run and kept."""
+        """The check `name` (fn() appends to `records` and prints): its verdict back where its reads are unchanged, else run and kept. A file
+        read as a view (reads kind "v", the found layer) is held by the view alone, as the runner holds it for the step (reads.fingerprint())."""
         import contextlib
         import io
         import sys
@@ -308,8 +309,9 @@ class Verdicts:
         records[first:] = _plain(records[first:])
         seen = []
         held = reads.machinery()
+        viewed = {path for kind, path in rec.reads if kind == "v"}
         for kind, path in sorted(rec.reads):
-            if reads.ignored(path, kind, held):
+            if reads.ignored(path, kind, held) or (kind in ("f", "s") and path in viewed):
                 continue
             n = self._name(path)
             if n.startswith(("@", "arg:")):
