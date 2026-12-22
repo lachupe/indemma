@@ -6,42 +6,53 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "files the two kept calls name on the real map before and after; both read back in the next bake with a hand edit they do not read"}
+topic_plan: "self"
+fast_check: "tests/test_call_cache.py"
+deep_check: "next normal bake with a hand edit"
 ---
 
 # BAKE.157 — Two kept calls of the land step name every hand layer and run again for any hand edit: about 56 seconds a bake
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "So, can the step take a change detection protected (cheaply) input, only recalculate what is required." and "Code changes -> everyone after just says, OH all changed!"
+Found by the study of the land step (`<storage>/bake-review-1221/steps/5e-houses-sides-outputs.md`) and again by the Bake session on 2026-12-22.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The land step keeps the results of two whole-map calls between bakes: the coarse bodies (`bake/coarse_plan/coarse_bodies.py` `coarse_plan()`, about 36 s) and the
+side plan (`bake/side_pieces/side_compose.py` `side_plan()`, about 20 s). `call_cache.kept()` (`bake/shared/call_cache.py`) notes by itself what such a call opened. But both callers also hand it a
+list of files that must be the same, and that list is every file under `data/overlays/` (`files_under(overlays_dir)`). So any hand edit makes both again, also one that neither of them reads:
+144 commits touched that folder in the two weeks before 21 December, and 13 of its files are drafts that no code reads. After one gem was moved the side plan came out byte for byte the same.
+
+Outcome: a kept call names what its making used and nothing else. The parameter `named` of `call_cache.kept()` goes, and with it the three lists of files its callers hand over (the third is
+`bake/surface/desolation.py` `record()`).
+Not in scope: which parts of a layer the two calls read (BAKE.105, the adapter for tables and hand layers), a kept result per edge.
+
+Depends on: BAKE.154 (one way to record a making, rule 4.9), BAKE.102 (the side plan's second run goes).
+Constraints: ADR 0459 (code that ran), ADR 0525 (kept results), rules 3.2, 4.1 and 4.9 of `docs/contracts/bake-rules.md`. The kept entries of both calls are made once more by the first bake.
+
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `call_cache.kept()` takes no list of files; what a result names is what its making opened, read at an import or got from memory.
+- A changed hand layer that neither call reads gives both results back; one that they read makes them again.
+- The files both calls name on the real data, before and after, stand here.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Named checks: `test_call_cache.py` (a file the call never opened keeps the entry; a file read by a worker process, at an import and from a memo each miss when they change).
+Measured: the names of both entries on the real map, and their two lines in the step 5 log of the next bake with a hand edit.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22, Bake session: the list goes instead of being made shorter by hand, because rule 4.4 forbids lists of inputs kept by hand.
+- To look at first: `_Record` in `call_cache.py` replaces `open()` in the calling process only. What a forked worker, numpy or an import opens comes through `code_ran.span()` (`data_sums()`). The test above must show all three before the list goes.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 08:55 (Europe/Berlin)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: a worker of the Bake session after BAKE.154 and BAKE.102 have landed
+Blockers / unverified: the seconds are from the study of 21 December
