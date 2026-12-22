@@ -5,7 +5,7 @@ status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
+owner: "Shaders track"
 verification: {"test": "capture_console_smoke: after #hide cover no clutter piece of either layer is drawn in the shot's frame, #hide none brings both back, and each shot reply carries the clutter layers' totals and caps"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/capture_console_smoke.gd"
@@ -14,9 +14,10 @@ landed: "debd285f4671 2026-12-22"
 prove_by: "capture_console_smoke"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "Shaders track"]
 stage: "handed-over"
-branch: "fix/1493-capture-cover-1222"
+branch: "land/capture-tools-1222@81210ec176"
 worktree: "mume3d"
-assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1493-capture-cover-1222", "started": "2026-12-22T22:34:31Z"}
+stage_note: "Handed over again by the session Shader after the smoke repair."
+assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d", "branch": "land/capture-tools-1222@81210ec176", "started": "2026-12-22T23:00:24Z"}
 ---
 
 # FIX.1493 — Captures draw the ground clutter, whose chunks fill a shared budget in thread order, and cannot leave it out
