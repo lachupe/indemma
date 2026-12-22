@@ -1,6 +1,6 @@
 """The story passes' floor shifts, kept by what the passes read and the code they run (BAKE.10 step 3).
 
-`world_bake.py --story-passes N` (a release's stage 1: N = 3) first runs N-1 story passes, read..fine_field with the surface off, whose
+`world_bake.py --story-passes N` (release step 5: N = 3) first runs N-1 story passes, read..fine_field with the surface off, whose
 only output is the rooms' floor shifts (a JSON file, --story-shifts-out), then the bake proper allowing for them. A pass stops at the
 rooms' floors (bake/land/fine_stage.py fine_stamp() "floors_only": no mountains, no fine grid; about 55 s, the solve most of it). An edit of
 the surface, the water, the planes, the paint, the manifest or verify cannot change the shifts. This module keeps the shifts file's bytes under store_paths.cache("bake-story") and hands them back when the key

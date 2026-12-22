@@ -1,7 +1,7 @@
 """Rectangles of fine points and the planes tiles they meet (FEAT.163 step 3; since the reshaping's final merge, FEAT.517, only what the
 planes tiles' pieces read: bake/planes/planes_keep.py PieceKeep grows a changed room's core by the tiles' read reach, planes_faces.READ_CELLS,
-and names the tiles it meets). The old touched area (a 1 mm floor compare, a 1e-4 plane compare, the surface tiles a hand height edit touched, the stage 2 notch
-area) is deleted: a tile is solved again where an input piece it reads changed (bake/shared/tile_pieces.py), never by a tolerance.
+and names the tiles it meets). The old touched area (a 1 mm floor compare, a 1e-4 plane compare, the surface tiles a hand height edit touched)
+is deleted: a tile is solved again where an input piece it reads changed (bake/shared/tile_pieces.py), never by a tolerance.
 
 Rectangles are (i0, i1, j0, j1), columns and rows of the fine grid, inclusive, y down.
 """

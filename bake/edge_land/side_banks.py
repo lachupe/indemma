@@ -149,7 +149,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="The river banks of each room as `side_bank` pieces (FEAT.586).")
     parser.add_argument("--map", required=True)
     parser.add_argument("--land", required=True, help="the land folder whose surface.json holds borders.banks")
-    parser.add_argument("--stage", required=True, help="the pieces' stage: land (stage 1) or world (the shipped land)")
+    parser.add_argument("--stage", required=True, help="the name of the pieces: land (the release's, step 5)")
     parser.add_argument("--store", default=None)
     a = parser.parse_args(argv)
     from bake.shared.store import Store, store_path
