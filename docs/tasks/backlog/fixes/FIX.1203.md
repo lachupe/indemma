@@ -59,3 +59,7 @@ Reviewer: a separate reviewer, 2026-12-16. Judged SHA: bca573bbb5. That is the l
 - check: room_windows_smoke
 - source: status board, message de36e42c19a3, from mume-bf: VERDICT LAND on bca573bbb5
 - recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
+
+## Note 2026-12-22
+
+Reopened 2026-12-22: request camera in request dae8fc8d4622eb3b28845310017992e3 (<keep>/finds/remote/records), room 707, camera pose 285.37:34.6:156.85:241.5:14.3, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing bca573bbb597 2026-12-17. The review of 2026-12-22 and its named check stand.
