@@ -7,6 +7,7 @@
 
     python3 -m unittest tests.test_mountain_regions
 """
+import json
 import os
 import re
 import sys
@@ -61,7 +62,8 @@ class Regions(unittest.TestCase):
                 self.assertTrue(low <= value <= high, (key, value))
         # MAPEDIT.126/141: the pass is the Misty Mountains' grey; the red stone is Caradhras' own rooms' (`rooms`, land.rock).
         self.assertEqual(regions.land_of_area("the Redhorn Pass")["rock"], "5d6064", "the pass the Misty Mountains' grey")
-        red = [row for row in data["rooms"].values() if (row.get("land") or {}).get("rock") == "6a5651"]
+        with open(regions.REGIONS, encoding="utf-8") as handle:
+            red = [row for row in json.load(handle)["rooms"].values() if (row.get("land") or {}).get("rock") == "6a5651"]
         self.assertGreaterEqual(len(red), 20, "Caradhras' rooms keep the Redhorn's red stone")
         self.assertTrue(all("Caradhras" in row["note"] and "Undo" in row["note"] for row in red))
 

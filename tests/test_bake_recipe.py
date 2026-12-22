@@ -62,16 +62,14 @@ class ReleaseDryRun(unittest.TestCase):
     def recipe_of(self, tag, tier, out, **more):
         return recipe.command(tier, MAP, out, arda=store_paths.arda(), **more)
 
-    def test_stage_one_and_two_are_the_recipes(self):
-        self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("5", "release-land", out_of("5")))
-        self.assertEqual(self.steps[5][0], "python3", "stage 1 writes its land snapshot to the store")
-        two = self.recipe_of("7", "release-world", out_of("7"))
-        self.assertEqual(after(self.steps[7], "python3"), two)
-        self.assertEqual(self.steps[7][0], "python3", "stage 2 keeps no snapshot run")
+    def test_the_land_step_is_the_recipes_and_no_other_step_runs_the_land_bake(self):
+        self.assertEqual(self.steps[5], self.recipe_of("5", "release-land", out_of("5")))
+        self.assertEqual(self.steps[7], ["python3", "-m", "bake.edge_land.answered_sides", "--map=" + MAP, "--out=" + out_of("7")])
+        self.assertEqual([words for commands in self.every.values() for words in commands if recipe.WORLD_BAKE in words], [self.steps[5]])
 
     def test_the_manifest_the_verify_and_the_place_read_their_in(self):
         self.assertEqual(self.steps[9], ["python3", "-m", "bake.bake_inputs", "release", into("9"), "--out=" + out_of("9")])
-        self.assertEqual(self.steps[10], ["python3", "-m", "bake.tools.verify", into("10"), "--stage=release", "--layout-exported", "--ledges", "--out=" + out_of("10")])
+        self.assertEqual(self.steps[10], ["python3", "-m", "bake.tools.verify", into("10"), "--stage=release", "--layout-exported", "--out=" + out_of("10")])
         self.assertEqual(self.steps[11][:4], ["python3", "-m", "bake.place", into("11")])
 
     def test_no_step_before_the_place_names_data_world(self):
@@ -128,17 +126,14 @@ class ReleaseDryRun(unittest.TestCase):
     def test_every_world_file_is_read_from_the_one_step_that_holds_its_final_version(self):
         from bake import recipe as held, step_folders
         steps = step_folders.order()
-        tail = steps[steps.index("7") + 1:steps.index("8s")]
+        tail = steps[steps.index("7"):steps.index("8s")]
         self.assertLessEqual(set(held.TAIL_FILES), set(tail))
-        written = [name for tag in tail for name in step_folders.file_writes(tag)]
-        self.assertEqual(len(written), len(set(written)), "two tail steps write one file")
-        self.assertEqual(sorted(set(written) & set(step_folders.file_writes("7"))), [], "step 7 and a tail step write one file")
         for tag in tail:
             if step_folders.file_writes(tag):
-                self.assertLessEqual({source for source, _name in held.RELEASE_STEPS[tag].reads} - {"store"}, {"7"}, tag)
+                self.assertLessEqual({source for source, _name in held.RELEASE_STEPS[tag].reads} - {"store"}, {held.LAND_STEP, "7"}, tag)
         for tag in steps[steps.index("8s"):]:
             for name, source in step_folders.links(tag).items():
-                if name in held.WORLD_FILES and source in ["7"] + tail:
+                if name in held.WORLD_FILES and source in [held.LAND_STEP] + tail:
                     self.assertEqual((source, name), held.world_file(name), tag)
 
     def test_each_verify_stands_right_behind_the_last_writer_of_what_it_reads(self):
@@ -158,9 +153,8 @@ class ReleaseDryRun(unittest.TestCase):
             found[stage] = words
             self.assertIn(into(checks.STAGES[stage].tag), words)
         self.assertEqual(set(found), set(checks.STAGES))
-        for flag, name in (("--ledges", "ledges_parity"), ("--layout-exported", "layout_pieces")):
-            for stage in (checks.stage_of(name), checks.RELEASE):
-                self.assertIn(flag, found[stage], "the verdict of %s is kept under the flag" % name)
+        for stage in (checks.stage_of("layout_pieces"), checks.RELEASE):
+            self.assertIn("--layout-exported", found[stage], "the verdict of layout_pieces is kept under the flag")
 
     def test_each_verify_declares_what_its_checks_read_and_the_kinds_it_writes(self):
         from bake import step_folders
@@ -201,7 +195,7 @@ class ReleaseDryRun(unittest.TestCase):
 
 STUB_TAGS = tuple(recipe.RELEASE_STEPS)
 JUDGES = {"3y": "rooms", "7y": "land", "7sy": "sides", "7ky": "caves", "8y": "pieces", "10": "release"}
-STUB_MODULES = {**dict.fromkeys(JUDGES, "bake.tools.verify"), "6e": "bake.edge_land.transform_edge_land", "6w": "bake.ways.land_ways", "6c": "bake.cave_shell.shell_members", "7p": "bake.paint.paint_stage",
+STUB_MODULES = {**dict.fromkeys(JUDGES, "bake.tools.verify"), "7": "bake.edge_land.answered_sides", "6e": "bake.edge_land.transform_edge_land", "6w": "bake.ways.land_ways", "6c": "bake.cave_shell.shell_members", "7p": "bake.paint.paint_stage",
                 "7v": "bake.ways.gate_pieces", "7c": "bake.surface.cover_stage", "7s": "bake.side_pieces.side_pieces", "7k": "bake.cave_shell.step", "8s": "bake.ways.seat_pieces", "8w": "bake.ways.way_export", "8": "bake.layout.transform_layout",
                 "8x": "bake.layout.transform_layout", "8o": "bake.ground_owners.ground_owners", "8i": "bake.land_inputs.land_inputs", "8g": "bake.far.far_rasters", "8f": "bake.far.far_levels", "8t": "bake.room_tiles.produce", "8tp": "bake.room_tiles.packed", "8te": "bake.room_tiles.export", "8c": "bake.side_chunks.produce", "8ce": "bake.side_chunks.export", "9": "bake.bake_inputs", "11": "bake.place"}
 STUB = """import os, sys
@@ -228,7 +222,7 @@ if __name__ == "__main__":
         for tag in ("2", "2p", "3l", "3", "3r"):
             print("%%s\\tinput %%s\\tpython3 -m bake.s_%%s" %% (tag, tag, tag))
     elif what == "command":
-        print("\\n".join(["python3", "-m", "bake.s_5" if sys.argv[2] == "release-land" else "bake.s_7", "--out=" + value("--out")]))
+        print("\\n".join(["python3", "-m", "bake.s_5", "--out=" + value("--out")]))
 """ % (recipe.Code._fields, tuple(recipe.Code()), STUB_MODULES, STUB_TAGS, STUB_TAGS)
 
 
@@ -487,18 +481,6 @@ class Tiers(unittest.TestCase):
     steps = dict(arda="/a")
     paths = dict(steps, workers=8, dump="/d/inputs.pkl")
 
-    def test_release_stage_two_ships_the_ledges_from_the_notch(self):
-        two = recipe.command("release-world", MAP, "/o", **self.steps)
-        self.assertIn("--ledges", two)
-        self.assertIn("--snapshot-store", two)
-        self.assertNotIn("--snapshot-run", two)
-        self.assertIn("--kept-store", two)
-        self.assertFalse(two[two.index("--ledges") + 1].endswith(".json"))
-        self.assertEqual(two[two.index("--from-stage") + 1], "fine_field")
-        one = recipe.command("release-land", MAP, "/o", **self.steps)
-        self.assertNotIn("--ledges", one)
-        self.assertIn("--keep-store", one)
-
     def test_baseline_tiers_keep_their_flags(self):
         fast = recipe.command("baseline-fast", MAP, "/o", **self.paths)
         full = recipe.command("baseline-full", MAP, "/o", **self.paths)
@@ -506,14 +488,14 @@ class Tiers(unittest.TestCase):
         self.assertIn("--surface-dump", fast)
         self.assertEqual(full[full.index("--surface") + 1], "release")
         self.assertIn("--planes-faces=all", full)
-        self.assertNotIn("--ledges", full)
+        self.assertNotIn("--tile-pieces", full)
 
     def test_no_tier_hands_the_bake_a_step_file_it_reads_from_the_store(self):
         for tier in recipe.TIERS:
             argv = recipe.command(tier, MAP, "/o", **self.paths)
             for flag in ("--people", "--front-stairs", "--edges"):
                 self.assertNotIn(flag, argv, (tier, flag))
-        for tag in ("5", "6e", "6w", "7", "8s", "8"):
+        for tag in ("5", "6e", "6w", "8s", "8"):
             reads = recipe.RELEASE_STEPS[tag].reads
             self.assertIn(("store", "people"), reads, tag)
             self.assertIn(("store", "layout_stair"), reads, tag)

@@ -496,6 +496,83 @@
 			"author": "pack-1119 helper B (laptop)",
 			"made": "2026-11-19",
 			"request": "MAPEDIT.574"
+		},
+		{
+			"id": "LH.68",
+			"at": [
+				462.0,
+				-49.2
+			],
+			"height": 66.0,
+			"radius": 1.4,
+			"steep": {
+				"toward": 270.0,
+				"radius": 1.2
+			},
+			"reason": "MAPEDIT.1349 (the user, 2026-12-02, at Trail at a Cave 8437: \"move the entrance into the room to the north. Room to the north must be part of the much bigger cliff, mountain mass, like the rocks to the west are. And this entrance should be an opening on this big wall\"): the wall over the mouth, north of the cell the mouth opens in. The cells (461..464,-50..-48) hold no room and lay at 30 to 50, by the trail's own 34. The rooms' cells stay their own. Undo: delete LH.68, LH.69 and LH.70 and bake again.",
+			"author": "map-edit package 2026-12-21, from the user's words",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1349"
+		},
+		{
+			"id": "LH.69",
+			"at": [
+				463.2,
+				-49.0
+			],
+			"height": 76.0,
+			"radius": 1.6,
+			"steep": {
+				"toward": 270.0,
+				"radius": 1.35
+			},
+			"reason": "MAPEDIT.1349 (the user, 2026-12-02, at Trail at a Cave 8437: \"move the entrance into the room to the north. Room to the north must be part of the much bigger cliff, mountain mass, like the rocks to the west are. And this entrance should be an opening on this big wall\"): joins that wall to the standing mountain north-east (about 95 at 464.5,-48.4). The cells (461..464,-50..-48) hold no room and lay at 30 to 50, by the trail's own 34. The rooms' cells stay their own. Undo: delete LH.68, LH.69 and LH.70 and bake again.",
+			"author": "map-edit package 2026-12-21, from the user's words",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1349"
+		},
+		{
+			"id": "LH.70",
+			"at": [
+				461.1,
+				-49.3
+			],
+			"height": 56.0,
+			"radius": 0.95,
+			"reason": "MAPEDIT.1349 (the user, 2026-12-02, at Trail at a Cave 8437: \"move the entrance into the room to the north. Room to the north must be part of the much bigger cliff, mountain mass, like the rocks to the west are. And this entrance should be an opening on this big wall\"): the wall's west end, down toward Broken Trail 8446. The cells (461..464,-50..-48) hold no room and lay at 30 to 50, by the trail's own 34. The rooms' cells stay their own. Undo: delete LH.68, LH.69 and LH.70 and bake again.",
+			"author": "map-edit package 2026-12-21, from the user's words",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1349"
+		},
+		{
+			"id": "LH.73",
+			"at": [
+				60.0,
+				-45.3
+			],
+			"height": 14.0,
+			"radius": 0.8,
+			"steep": {
+				"toward": 90.0,
+				"radius": 0.5
+			},
+			"reason": "MAPEDIT.1422 (the user, 2026-12-10, at 200: \"the cave to the south may be much more impressive - there is a whole room for that on the map . raise a hill add the entrance\"): a hill on the empty cells south of 200 (60,-45 and 60,-46), steepest toward the room, so the mouth of the Dark Alcove stands in a hillside (\"giant boulders tower over you blocking your passage to the south\"). The rooms round it keep their floors. The height is a first estimate. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit batch lhun-b",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1422"
+		},
+		{
+			"id": "LH.71",
+			"at": [
+				402.25,
+				-79.0
+			],
+			"height": 35.0,
+			"radius": 0.9,
+			"reason": "MAPEDIT.1229 (the user, 2026-11-25, at Rocky Plains 99965: \"a tiny bit more height is needed to the east\"): its words \"to the east, you see a black hole, extending into a hill\": the free cell (402,-79) behind the cave's mouth rises to 35.0, high enough to be seen from the room over the mouth's hump at 32.6 (the land there fell to 29 behind the mouth's top at 31.8). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1229"
 		}
 	],
 	"lakes": [
@@ -1020,6 +1097,38 @@
 			"author": "the user",
 			"made": "2026-11-22",
 			"request": "MAPEDIT.959"
+		},
+		{
+			"id": "NC.3",
+			"room": "120469",
+			"reason": "MAPEDIT.769 (the user, 2026-11-14, at Greenway 120469: \"WTF happened here? The cliffs should be raising up, not this room dropping like 100m down all at once. Also room to the east is 120600 and called Deep ditch. So what is happening here with terrain?\"): the trench body of 120469 and 120504 sank the road by its whole depth under both its ends; the gorge's cliffs stand up beside the road instead (HS.1031). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.769"
+		},
+		{
+			"id": "NC.4",
+			"room": "120504",
+			"reason": "MAPEDIT.769 (the user, 2026-11-14, at Greenway 120469: \"WTF happened here? The cliffs should be raising up, not this room dropping like 100m down all at once. Also room to the east is 120600 and called Deep ditch. So what is happening here with terrain?\"): Greenway 120504, \"The gorge to the north pauses here and opens to the east\": no canyon of its own once 120469 is none. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.769"
+		},
+		{
+			"id": "NC.5",
+			"room": "120760",
+			"reason": "MAPEDIT.955 (the user, 2026-11-17, at Ancient Stone Quarry 120760: \"this is cool, that the quarry os deep. may be shouldn't be that deep. But ok. at least one side though (west) should be a bit more approachable - there got to be some entrance\"): a one-room canyon body sank the quarry 17 under its one way in; its depth is HS.1032 and HS.1033. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.955"
+		},
+		{
+			"id": "NC.6",
+			"room": "112028",
+			"reason": "MAPEDIT.1341 (the user, 2026-12-01, at Bottom of a Chasm 112027: \"the paper thin canyon walls are not good. raise more height in the neighbour rooms use connector space in botrh rooms drop the height of the walls A BIT. but make it look more realistic\"): Crumbling Edge of a Chasm 112028 is the rim, not a room of the canyon's floor. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1341"
 		}
 	],
 	"not_crest": [
@@ -1076,6 +1185,24 @@
 			"author": "the user",
 			"made": "2026-12-01",
 			"request": "MAPEDIT.991"
+		},
+		{
+			"id": "LW.4",
+			"rooms": ["113179", "113112"],
+			"grade": 0.3,
+			"reason": "MAPEDIT.232 (the user, 2026-10-31, at Sloping Ravine 113179: \"the exit north there does not look passable at all\"; acceptance 2026-11-20: \"Still quite steep way up, without any path of ledge suggesting there is a way\"): the way from Sloping Ravine 113179 up to Barren Hills 113112 is walked at 0.3, a path up the slope. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.232"
+		},
+		{
+			"id": "LW.5",
+			"rooms": ["120760", "120758"],
+			"grade": 0.4,
+			"reason": "MAPEDIT.955 (the user, 2026-11-17, at Ancient Stone Quarry 120760: \"this is cool, that the quarry os deep. may be shouldn't be that deep. But ok. at least one side though (west) should be a bit more approachable - there got to be some entrance\"): the way from the settlement 120758 down into the quarry 120760 is walked at 0.4, the entrance. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.955"
 		}
 	]
 }

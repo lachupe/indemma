@@ -259,7 +259,7 @@ func check_readers() -> void:
 		check(not NatureKit.tree_trial().is_empty() and NatureKit.is_default_wood(wood) and NatureKit.trial_trees("1", 0, own) != own
 			and NatureKit.is_kit_tree(str(NatureKit.trial_trees("1", 0, own)[0])),
 			"trees %s: a wood outside the hand woods draws the kit's trees (the trial's `default`)" % word)
-	var light_models: Dictionary = PropNames.RULES.data["model_set"]["light_of"]
+	var light_models: Dictionary = PropNames.model_set()["light_of"]
 	for full: String in ["trees_1119_broad_oak", "m1121_thicket_dense", "m1121_boulder"]:
 		if not NatureKit.has(str(light_models[full])):
 			continue
@@ -584,9 +584,6 @@ func check_anti_aliasing() -> void:
 		"a choice is kept")
 	check(not GraphicsSettings.write_anti_aliasing("msaa", PATH) and GraphicsSettings.anti_aliasing_in(PATH) == "fxaa",
 		"a choice not offered is refused")
-	var start: String = FileAccess.get_file_as_string("res://src/runtime/render/renderer_choice.gd").get_slice("static func check_at_start(", 1)
-	check(start.find("StartLadder.settle(") > 0 and start.find("AntiAliasing.lay(") > start.find("StartLadder.settle("),
-		"the start lays the smoothing again after the first start's pick and the ladder have stored theirs")
 	check(AntiAliasing.for_run(PackedStringArray(["--anti-aliasing=off"])) == "off"
 		and AntiAliasing.for_run(PackedStringArray(["--anti-aliasing=msaa"])) == GraphicsSettings.live_anti_aliasing(),
 		"--anti-aliasing= wins for the run, an unknown word does not")

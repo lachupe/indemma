@@ -37,8 +37,9 @@ last release in `data/world/`. Of the bake before it may read only its own piece
 
 **1.3 One writer.** Exactly one step writes a file or a kind of piece. A wrong result is corrected in the step that writes it, never
 by a later one.
-*Held in part by* `test_step_folders.Declared.test_every_store_kind_has_one_writing_step`,
-`test_piece_store.Store.test_one_owner_a_kind` and the store, all for pieces; for files review. *From* 0472, 0523.
+*Held by* `test_step_folders.Declared.test_every_file_has_one_writing_step` for files,
+`test_step_folders.Declared.test_every_store_kind_has_one_writing_step`, `test_piece_store.Store.test_one_owner_a_kind` and the store for
+pieces. *From* 0472, 0523.
 
 **1.4 Each job once.** No second pass over the same work, no second layout of the same state, no copy of a result under another name.
 If two steps need the same answer, the earlier one writes it and the later one reads it.
@@ -72,11 +73,12 @@ bytes of every committed file it opens are noted, and a change of one wakes the 
 
 **2.2 The map and the per-room layers are declared.** The per-room layers are the files `DEFAULTS` of `bake/shared/overlay_defaults.py`
 lists (`layout_hand.json`, `found.json`, the readings). They are big and change every day, so they do not count as whole files. The step
-reads them as pieces of the bake's begin (`room`, `exit`, `entry`), or its row names the file, or `<file>#<part>` when it uses few fields
-of it. The step that opens the file declares it, not a step that profits from it. Every other file under `data/overlays/`
+reads them as pieces of the bake's begin (`room`, `exit`, `entry`), or its row names the file. A step that uses few fields of one takes them
+through `bake/shared/keyed_table.py`: its record then holds these fields, and its row names nothing. The step that opens the file declares
+it, not a step that profits from it. Every other file under `data/overlays/`
 (`gems_hand.json`, `sides_hand.json`) counts whole by rule 2.1, and a row need not name it.
-*Held in part by* the runner: it stops a step that opened the map or a layer it does not declare, and names the file. That a declared part
-holds every field its readers take, by `test_layer_parts.Readers`; what a script in Godot opens, by review. *From* 0460.
+*Held in part by* the runner: it stops a step that opened the map or a layer it does not declare, and names the file. That a changed field
+wakes the readers that take it, by `test_keyed_table.LayerReaders`; what a script in Godot opens, by review. *From* 0460.
 
 **2.3 It writes three things.** `out/` with exactly the files its row names, `tmp/` for scratch, and the kinds its row names. Nothing under
 `data/`, nothing in another step's folder. Only step 11 writes into `data/world/`.
@@ -94,7 +96,7 @@ map, no sum of an input file, no change number. Only `manifest.json` of step `9`
 *Held in part by* the rehearsal bake, which runs in the preflight of every package that bakes (`python3 tools/rehearsal.py`: a second run with
 nothing changed moves no piece, and two workers give what one gives; a difference is a warning, and its list `KNOWN` lets the pieces of the
 breaches in part 10 through), `test_bake_rules_page.Days`, `test_bake_manifest.RecipeInputOnly.test_world_json_has_no_clock`,
-`test_stored_input_stamps.StoredInputStamps`.
+`test_stored_input_stamps.StoredInputStamps`, `test_land_hand_over.HandOver.test_equal_inputs_are_one_piece_whichever_objects_they_share`.
 *From* 0472.
 
 **2.6 Between steps, results are pieces.** Files are made for the game, in a binary form it can load whole or in parts, and an exporter whose
@@ -150,10 +152,10 @@ the recipe, the versions of Python and numpy, and for a step with Godot the engi
 
 **4.2 Nothing else wakes it.** Not a comment, not a file that was only imported, not a row of a table that the unit does not use. Code counts by
 file: a file counts as soon as one of its functions ran. So a file holds one subject, and a helper for many steps stays small. A step's row
-names no file and no kind that the step does not use: `python3 -m bake.tools.step_contract TAG --run=FOLDER` prints what a finished bake
+names no file and no kind that the step does not use, and no file of `keyed_table.TABLES`, which counts by the parts read: `python3 -m bake.tools.step_contract TAG --run=FOLDER` prints what a finished bake
 did not use. A row is cut only by a run that worked everything out: one that took kept results opens less.
 *Held in part by* `test_step_ran_keys.RanKeys.test_an_edit_of_a_file_the_step_imported_and_never_ran_keeps_it_done`,
-`test_code_ran.Sums`; the size of a file and what a row names, by review. *From* 0459, 0525.
+`test_code_ran.Sums`, for the table files `test_keyed_table`; the size of a file and what else a row names, by review. *From* 0459, 0525.
 
 **4.3 No judgement by hand keeps a result.** No version number that somebody must raise, no sample of a few tiles, no tolerance, no "this cannot
 have changed". The format number of a file is no such number: it names the layout of the bytes, and its reader refuses another one.
@@ -183,6 +185,16 @@ because they use its list of files. A line in these modules that changes a resul
 
 **4.8 A kind that a step no longer writes leaves the store,** by the branch that ends it.
 *Held by* review. *From* 0472.
+
+**4.9 A result kept inside a step names every file its making used.** Not only the files it opened: also one that was read when a module was
+imported, one that came from memory, and those of another kept result it took. What the making is handed as a value is not named as a file:
+the value stands in the key (4.1). A result that is read back hands the same files on, as if it had been made here. A result whose list of
+files is missing is not read back. So a making is recorded with `making()` in `bake/shared/surface_resume.py`, and where `reads.unchanged()`
+said yes `reads.hand_on()` follows (`bake/shared/reads.py`). Two callers do all this by themselves: `TaskStore` and `call_cache.kept()`.
+The runner compares the files of a whole step (`bake/step_folders.py`) and the verdicts those of a check by their own digest
+(`bake/verification/checks.py`); no kept result lies around either, so they hand nothing on.
+*Held by* `test_bake_rules_page.KeptResults`, `test_bake_replay_keeps.KeyHoldsEveryInput`,
+`test_solve_regions.ReadsKeepTheWindows`, `test_story_cache`. *From* 0459, 0525.
 
 ## 5. Bake code
 
@@ -341,18 +353,15 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | Rule | What is wrong today | Ends with |
 |---|---|---|
 | 1.1 | `5` also decides houses and sides, `7p` the last heights of the walks and `7c` the ground field; `7s` also writes the rooms' own land | FEAT.586 |
-| 1.3 1.4 1.5 | Step 7 lays the whole land a second time and writes 44 files of step 5 again, so nobody reads the first ones | BAKE.102 |
-| 1.3 1.5 | `7p`, `7c`, `7k` and `9` write six files of step 5 again, so nobody reads the first ones | FEAT.586 |
 | 1.4 | The layout is laid seven times in one bake: once each in `3l`, `6e`, `6w` and `8s`, three times in `8` | BAKE.119 |
 | 1.4 | Steps from `5` on take the rooms' places from a copy that a Godot tool lays out before the bake (`bake` in `found.json`) | BAKE.133 |
 | 1.4 | Five steps (`5`, `6c`, `6w`, `7`, `8s`) write the whole edge table as text and parse it again; five places parse the whole map only to pair room ids with keys | BAKE.103 |
 | 1.4 | `8f` makes the three small land pictures of `8i` once more | BAKE.104 |
-| 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, and `masses.json` and `unstacked_ups.json` of `7`; `paint_classes.bin` of `7` is opened only to compare its own sum | FEAT.586 |
+| 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, and `masses.json` and `unstacked_ups.json` of `5`; `paint_classes.bin` of `5` is opened only to compare its own sum | FEAT.586 |
 | 1.6 | `8t` builds the rooms in Godot, although no shader draws there | FEAT.586 |
 | 1.7 | `8f` saves its tiles only after all of them are drawn. Whether a cold run still takes longer than five minutes, the next bake tells | PERF.174 |
 | 2.1 4.1 | After a bake that kept its rooms, `8t` watches one of the 91 model parts it uses, so a changed part does not wake it | BAKE.149 |
 | 2.4 | Seven switches are read past the door: `MUME_CUTS`, `MUME_PLANES_IN_PROCESS`, `RING_DEBUG`, `SHAPE_LAND_ONLY`, `SIDE_CLOSURE_LIST`, `BAKE_PIECE_CHECK` and `BAKE_PIECE_WORKERS` | FEAT.586 |
-| 2.5 | Pieces that `7` takes over from `5` (`land_snapshot`, `land_keep.stamp`, `land_keep.surface`) hold a command line with the work folder, lists of what was read, and clocks | BAKE.102 |
 | 2.5 | `world.json` and its piece `world_meta` hold the hash of the map and the sum of `found.json` | FEAT.586 |
 | 2.5 | `mountain_block` of `5` holds two clocks, and three pieces of `5` (`solve_regions.land.*.window`) list files that change with the number of workers; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdict `layout_pieces` of `8y` holds the sum of the piece of `8x`, and every kept verdict holds full paths | FEAT.586 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sums of the scripts that made it | BAKE.104 |
@@ -361,7 +370,6 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 3.3 | `world_edges`, `surface_doc`, `world_meta` and `surface_inputs` are documents about the whole map, each in one piece | FEAT.586 |
 | 3.5 | The passes of step 5 after its tiles run over the whole map, on one core | PERF.77 |
 | 3.7 | `6e`, `6c`, `7p`, `7c`, `7s`, `8i`, `8tp` and `8c` have no test of their own, only the rehearsal bake, whose differences warn; `8t` has neither | FEAT.586 |
-| 4.2 | One number in the prop rules wakes eleven steps, because the file counts as a whole | BAKE.105 |
 | 4.2 | `8t` makes rooms again whose data did not change | BAKE.149 |
 | 4.2 | Shaders and `run.sh` count by their bytes: a comment in a shader wakes `8f`, one in `run.sh` wakes `8g`, `8f` and `8t` | FEAT.586 |
 | 4.2 | One sum over 14 tables, the box and the land's shape stands in every side of `7s`: a change of one makes all sides again | FEAT.586 |
@@ -374,6 +382,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 4.4 | The list by which the gate and the landing know what wakes the bake is kept by hand and misses most tables that only a step's row names | FIX.1461 |
 | 4.6 | The height data, the floor shifts, the bake calls and the surface state have caches with rules of their own | FEAT.586 |
 | 4.8 | Kinds that nobody writes any more stay in the store | BAKE.139 |
+| 4.9 | The kept ground of Arda (`bake/land/arda_cache.py`) records only the code of its making. The one table it takes stands in its key, so nothing old comes back today | BAKE.159 |
 | 5.1 | The library module `story_cache` imports `bake_inputs`, which belongs to the runner | FEAT.586 |
 | 5.3 | Two modules still import a tool; the test names them | FEAT.586 |
 | 5.4 | Five modules still edit the search path; the test names them | FEAT.586 |

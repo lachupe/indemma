@@ -48,7 +48,7 @@ def wave_frames(path=WAVES, table=None):
     return list(dict.fromkeys(out))
 
 
-def in_bake(out, map_path, say=print, ways_store=None):
+def in_bake(out, map_path, say=print):
     if not os.path.exists(os.path.join(out, "edges.json.gz")):
         return
     import subprocess
@@ -56,7 +56,7 @@ def in_bake(out, map_path, say=print, ways_store=None):
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
     done = subprocess.run(step_record.command("bake.cave_shell.step", "--out", out, "--edges", os.path.join(out, "edges.json.gz"), "--zones",
-                                              *(["--map", map_path] if map_path else []), *(["--ways-store", ways_store] if ways_store else [])), cwd=root, env=env, capture_output=True, text=True)
+                                              *(["--map", map_path] if map_path else [])), cwd=root, env=env, capture_output=True, text=True)
     if done.returncode != 0:
         raise RuntimeError("cave shell: the step failed (exit %d): %s" % (done.returncode, (done.stderr or done.stdout)[-2000:]))
     for line in done.stdout.strip().splitlines():

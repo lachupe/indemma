@@ -56,18 +56,11 @@ def stages_line(stage_marks, title="of the bake's stages"):
     return durations_line(title, seconds, cpu=cpu)
 
 
-def after_planes(parts, lean, paint, side_pieces, cover=None, ways=None):
-    """The last parts of the planes stage, each timed in `parts`: paint (None where there is nothing to paint), the cover map (bake/surface/cover_stage.py,
-    FEAT.290; None: none) and side_pieces, whose checks stop
-    the bake. `ways` (None: none): the ring gates put as the way records' pieces and their ways down reported on the final plates (bake/ways/gate_pieces.py, FIX.795), after the paint
-    and before the cover map. `lean` (release stage 1, FEAT.223 J3) runs neither: step 6w reads the land alone, and stage 2 restarts from the land snapshot
-    and does both on its own world. Returns the names of the parts run."""
-    ran = []
-    if lean:
-        return ran
-    for name, call in (("paint_after_planes", paint), ("vertical_ways", ways), ("cover_stage", cover), ("side_pieces.after_planes", side_pieces)):
+def after_planes(parts, paint, cover, sides):
+    """The last parts of a baseline's world bake, each timed in `parts`: the paint (None where there is nothing to paint), the cover map
+    (bake/surface/cover_stage.py, FEAT.290) and the side pieces with the cave shell, whose checks stop the bake. The release runs them as steps
+    of their own."""
+    for name, call in (("paint_after_planes", paint), ("cover_stage", cover), ("side_pieces.after_planes", sides)):
         if call is not None:
             with parts.part(name):
                 call()
-            ran.append(name)
-    return ran

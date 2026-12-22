@@ -3,7 +3,7 @@ step judges which check: the first one behind the last writer of all the check r
 imports it (tests/test_step_code.py). Each check's verdict is a piece of the store
 (Verdicts), reused where the check's calculation code and every file it read are unchanged.
 
-    python3 -m bake.tools.verify DIR [--ledges] [--layout-exported] [--out OUT]
+    python3 -m bake.tools.verify DIR [--layout-exported] [--out OUT]
 
 Exit 0 when every check holds, 1 when one fails. With --out, a pass stamps DIR as verified into OUT/verified.json (tools/store_check.py
 verified, its own process: the stamp's writer is no code of the verify)."""
@@ -20,7 +20,7 @@ from typing import NamedTuple
 import numpy as np
 
 from bake.shared import count_bands
-from bake.shared import reads
+from bake.shared import reads, surface_resume
 from bake.shared.common import PROJECT, is_deck, log
 from bake.land import landform_field
 from bake.shared.world_io import derived_coarse
@@ -54,7 +54,7 @@ class Stage(NamedTuple):
 STAGES = {
     ROOMS: Stage("3y", "verify_rooms_verdict", "verify.rooms", ("door_secrets",)),
     LAND: Stage("7y", "verify_land_verdict", "verify.land", (
-        "fine_file", "doors", "surface_floors", "ledges_parity", "pits", "held", "straight_faces", "open_sides", "mouth_land", "water_verdict",
+        "fine_file", "doors", "surface_floors", "pits", "held", "straight_faces", "open_sides", "mouth_land", "water_verdict",
         "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage",
         "gem_thresholds", "house_faults", "house_pads", "dry_plates_sea", "gem_rims", "landmarks", "edge_table", "side_letters", "footprint_levels",
         "way_in_words", "water_spikes", "places", "storey_seats")),
@@ -78,36 +78,16 @@ def stage_of(name):
     return found[0]
 
 
-def checked(folder, ledges=False, exported=False, stages=tuple(STAGES), judged=()):
+def checked(folder, exported=False, stages=tuple(STAGES), judged=()):
     """(every check holds, [checks reused], [checks run]) of `stages` on `folder`; the verdicts of the stages in `judged` are read back only."""
     rows, reused, ran = [], [], []
     for stage in tuple(judged) + tuple(stages):
         pieces = Judged(stage=stage) if stage in judged else Verdicts(stage=stage)
-        rows += verify_fine(folder, ledges, pieces=pieces, exported=exported)
+        rows += verify_fine(folder, pieces=pieces, exported=exported)
         pieces.done()
         reused += pieces.reused
         ran += pieces.ran
     return all(row["ok"] for row in rows), reused, ran
-
-
-def planned_courses(store=None):
-    from bake.shared import paths
-    from bake.shared.store import Store
-    from bake.ways import ledge_courses, way_pieces
-    if store is not None:
-        return ledge_courses.planned(way_pieces.ledges(store.reader()))
-    held = Store(paths.bake_store(), create=False)
-    try:
-        return ledge_courses.planned(way_pieces.ledges(held.reader()))
-    finally:
-        held.close()
-
-
-def ledges_code(ledges, pieces):
-    if not ledges or pieces is None:
-        return ""
-    from bake.ways import way_pieces
-    return "ledges " + pieces_code(pieces, (way_pieces.LEDGE,))
 
 
 def layouts_code(exported, pieces):
@@ -118,30 +98,6 @@ def layouts_code(exported, pieces):
     kinds = [*transform_layout.KINDS, transform_layout.EXPORT]
     kinds += [baked_layout.kind_of(kind, baked_layout.SEAT) for kind in (baked_layout.FIELD, baked_layout.ROOM, baked_layout.SPACE)]
     return " ".join((code, pieces_code(pieces, kinds)))
-
-
-def ledge_faults(entry, shipped, planned_in_file=None):
-    """The ledges a bake shipped against those planned (the release's two stages, docs/current/bake-pipeline.md): `entry` world.json's
-    `ledges`, `shipped` the courses in its ledges.json, `planned_in_file` the ledge_course pieces release step 6w planned (None: not
-    given). Faults: ledges.json's count not world.json's; planned ledges and none shipped; shipped short of planned with no
-    count left to ladders to say why; planned courses that are not those the bake read, or none planned. [] when all hold."""
-    faults = []
-    if entry is None:
-        return ["world.json has no `ledges` entry"] if planned_in_file is not None else []
-    count, planned = entry.get("count", 0), entry.get("planned")
-    if shipped != count:
-        faults.append("ledges.json holds %d courses, world.json says %d" % (shipped, count))
-    if planned is not None:
-        if planned > 0 and count == 0:
-            faults.append("%d ledges planned and none shipped" % planned)
-        if count + entry.get("left_to_ladders", 0) != planned:
-            faults.append("%d shipped + %d left to ladders is not the %d planned" % (count, entry.get("left_to_ladders", 0), planned))
-    if planned_in_file is not None:
-        if planned_in_file == 0:
-            faults.append("step 6w planned no ledge at all (the planner broken against the layout?)")
-        if planned != planned_in_file:
-            faults.append("the bake read %s planned ledges, the store holds %d ledge courses (a bake without --ledges?)" % (planned, planned_in_file))
-    return faults
 
 
 _QUIET = False
@@ -301,8 +257,8 @@ class Verdicts:
                 and all(self.digest(k, n) == d for k, n, d in entry["reads"]))
 
     def run(self, name, fn, records, code=""):
-        """The check `name` (fn() appends to `records` and prints): its verdict back where its reads are unchanged, else run and kept. A file
-        read as a view (reads kind "v", the found layer) is held by the view alone, as the runner holds it for the step (reads.fingerprint())."""
+        """The check `name` (fn() appends to `records` and prints): its verdict back where the files of its making (surface_resume.making()) are
+        unchanged, else run and kept."""
         import contextlib
         import io
         import sys
@@ -315,18 +271,14 @@ class Verdicts:
             return
         first, buffer = len(records), io.StringIO()
         try:
-            with reads.recording() as rec, contextlib.redirect_stdout(buffer):
+            with surface_resume.making(name) as (made, _record), contextlib.redirect_stdout(buffer):
                 fn()
         finally:
             if not self.quiet:
                 sys.stdout.write(buffer.getvalue())
         records[first:] = _plain(records[first:])
         seen = []
-        held = reads.machinery()
-        viewed = {path for kind, path in rec.reads if kind == "v"}
-        for kind, path in sorted(rec.reads):
-            if reads.ignored(path, kind, held) or (kind in ("f", "s") and path in viewed):
-                continue
+        for kind, path in made.rows():
             n = self._name(path)
             if n.startswith(("@", "arg:")):
                 seen.append([kind, n, self.digest(kind, n)])
@@ -360,11 +312,10 @@ class Judged(Verdicts):
         self.d.close()
 
 
-def verify_fine(folder, ledges=False, quiet=False, pieces=None, exported=False):
+def verify_fine(folder, quiet=False, pieces=None, exported=False):
     """A bake's fine grid in `folder` read back as the client will. The file's sha256 and size; its round trip to the
     box's dimensions; height.bin equal to the mean of the points under each texel; every stamped room's flat core flat
-    to 0 (rooms in `overlaps` apart); the range; the ledges shipped against those planned (ledge_faults(); with `ledges`,
-    the ledge_course pieces of the bake's store, against them too). Prints each check and returns its records, [{"check", "ok", "count", "line"}] in
+    to 0 (rooms in `overlaps` apart); the range. Prints each check and returns its records, [{"check", "ok", "count", "line"}] in
     order (`check` names the land checks: pits, doors, plates, floors, statements, banks; None for the rest;
     `count` its faults; banks, a report, also `share`): the caller reads the records, not the printed words (BAKE.22).
     `pieces` (Verdicts): each check's verdict a piece of the store, reused where every file it read has the bytes it had (FEAT.517);
@@ -372,12 +323,12 @@ def verify_fine(folder, ledges=False, quiet=False, pieces=None, exported=False):
     global _QUIET
     _QUIET = quiet
     try:
-        return _verify_fine(folder, ledges, pieces, exported)
+        return _verify_fine(folder, pieces, exported)
     finally:
         _QUIET = False
 
 
-def _verify_fine(folder, ledges, pieces, exported=False):
+def _verify_fine(folder, pieces, exported=False):
     w = _World(folder)
     records = []
 
@@ -543,19 +494,6 @@ def _verify_fine(folder, ledges, pieces, exported=False):
         expect(wrong == 0, "floors flat to 0: %d of %d rooms' cores differ from their floor (%d overlapping rooms skipped)" % (wrong, checked, len(skip)),
                "floors", wrong)
 
-    def ledges_parity():
-        world = w.world()
-        shipped = 0
-        if os.path.exists(os.path.join(folder, "ledges.json")):
-            with open(os.path.join(folder, "ledges.json")) as handle:
-                shipped = len(json.load(handle).get("ledges", []))
-        in_file = len(planned_courses(pieces.d.store if pieces is not None else None)) if ledges else None
-        bad = ledge_faults(world.get("ledges"), shipped, in_file)
-        entry = world.get("ledges") or {}
-        expect(not bad, "ledges: %d shipped of %s planned (%d left to ladders)%s %s" % (
-            shipped, entry.get("planned"), entry.get("left_to_ladders", 0), "" if in_file is None else ", the store's courses %d" % in_file, bad), "ledges")
-
-
     def statements():
         faults, held = statement_faults(folder)
         expect(not faults, "the hand's statements hold in the baked world (0.05 short at most): %d held, %d not %s" % (len(held), len(faults), faults[:6]),
@@ -569,7 +507,6 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     run("fine_file", fine_file)
     run("doors", doors)
     run("surface_floors", surface_floors)
-    run("ledges_parity", ledges_parity, lambda: ledges_code(ledges, pieces))
     run("pits", lambda: verify_pits(folder, w.fine(), expect))
     from bake.land.land_pieces import StepPieces
     from bake.water.water_verdict import WindowSheets
@@ -1349,59 +1286,82 @@ def verify_held(folder, fine, expect, sheets=None):
         hod.SHEET_FAIL, len(b), hod.SHEET_UNDER, [(r["room"], r["under"]) for r in bad_b[:6]]), "held_sheets")
 
 
+def path_climbs(folder):
+    from bake.layout_py.world_surface import WorldRows
+    from bake.shared import game_file
+    path = os.path.join(folder, "layout.var")
+    if not os.path.exists(path):
+        return []
+
+    def points(flat):
+        return way_records.Packed(tuple(flat[i:i + 3]) for i in range(0, len(flat), 3))
+
+    doc = game_file.read_file(path)
+    rows, found = WorldRows.from_doc(doc, path, ("grounds",)), []
+    for room in sorted(doc["tables"]["grounds"]["index"]):
+        for climb in rows.row("grounds", room).get("pc") or []:
+            way = dict(climb["way"], profile=points(climb["way"]["profile"]))
+            if "course" in way:
+                way["course"] = points(way["course"])
+            if "legs" in way:
+                way["legs"] = [points(leg) for leg in way["legs"]]
+            found.append(("%s|%s at %s" % (climb["from"], climb["to"], room), way))
+    return found
+
+
 def verify_ground_ways(folder, fine, world, expect):
     from bake.shared import land_samples
     from bake.shared.grid import CELL_UNITS
+    from bake.ways import ground_between, ledge_course
     path = way_records.path_in(folder)
     if not os.path.exists(path):
         return
-    from bake.ways.ledge_course import OVER as over
-    courses = set()
-    if os.path.exists(os.path.join(folder, "ledges.json")):
-        with open(os.path.join(folder, "ledges.json"), encoding="utf-8") as handle:
-            courses = {"|".join(sorted(str(r) for r in row["rooms"])) for row in json.load(handle).get("ledges", [])}
     cuts, box = land_samples.load_cuts(folder), world["box"]
 
     def ground(points):
         arr = np.asarray(points, np.float64)
         return land_samples.sample_drawn_many(fine, cuts, box, arr[:, 0] / CELL_UNITS, -arr[:, 2] / CELL_UNITS)
 
-    seen, off, accounted, drawn = set(), [], set(), 0
-    for _room, _direction, end in way_records.ends(way_records.read(path)):
-        way = way_records.ground_way(end)
-        if not way or not way.get("land"):
-            continue
-        key = "|".join(sorted((str(way.get("lo")), str(way.get("hi")))))
-        if key in seen:
+    def at(x, z):
+        return land_samples.sample_drawn(fine, cuts, box, x / CELL_UNITS, -z / CELL_UNITS)
+
+    seen, off, broken, stray, without, drawn = set(), [], [], [], [], 0
+    ways = [way_records.ground_way(end) for _room, _direction, end in way_records.ends(way_records.read(path))]
+    keyed = [("|".join(sorted((str(way.get("lo")), str(way.get("hi"))))), way) for way in ways if way]
+    climbs = path_climbs(folder)
+    for key, way in keyed + climbs:
+        if not way.get("land") or key in seen:
             continue
         seen.add(key)
         stages = way.get("stages") or []
-        points, lifts = [], []
+        points = []
         for i, (a, b) in enumerate(stages):
             if i == 0 or tuple(stages[i - 1][1]) != tuple(a):
                 points.append(a)
-                lifts.append(0.0)
             if i == len(stages) - 1 or tuple(stages[i + 1][0]) != tuple(b):
                 points.append(b)
-                lifts.append(0.0)
         if way.get("piece") == "ledge":
             course = way.get("course") or []
-            points += course
-            lifts += [0.0 if i in (0, len(course) - 1) else over for i in range(len(course))]
-            accounted.add(key)
             drawn += 1
-        elif key in courses and way.get("chosen_by") == "notch lost":
-            accounted.add(key)
+            legs = way.get("legs") or []
+            doors = {tuple(way["profile"][0]), tuple(way["profile"][-1])}
+            if not ledge_course.holds(at, course, legs, 0.01) or {tuple(leg[0]) for leg in legs} != doors:
+                broken.append(key)
+            points += [course[0], course[-1]] if course else []
+        elif way.get("course") or way.get("legs"):
+            stray.append((key, way.get("piece")))
+        elif way.get("chosen_by") == ground_between.NO_COURSE:
+            without.append(key)
         if points:
-            dy = np.asarray([p[1] for p in points], np.float64) - ground(points) - np.asarray(lifts)
-            worst = float(np.max(np.abs(dy)))
+            worst = float(np.max(np.abs(np.asarray([p[1] for p in points], np.float64) - ground(points))))
             if worst > 0.01:
                 off.append((round(worst, 3), key, way.get("piece")))
     off.sort(reverse=True)
-    lost, climbs = sorted((courses & seen) - accounted), sorted(courses - seen)
-    expect(not off and not lost, "ground ways on the shipped land: %d ways, %d ledges drawn of %d courses shipped (%d of steep paths' climbs, no way record: %s); "
-           "%d off the land by more than 0.01 %s; %d courses neither a ledge nor a ladder whose notch was lost %s" % (
-               len(seen), drawn, len(courses), len(climbs), climbs[:8], len(off), off[:8], len(lost), lost[:8]), "ground_ways", len(off) + len(lost))
+    expect(not off and not broken and not stray, "ground ways on the shipped land: %d ways, %d climbs of steep paths among them, %d ledges drawn, %d ladders where the face holds no course %s; "
+           "%d off the land by more than 0.01 %s; %d ledges not whole, not against their face or not walked to from both ends %s; "
+           "%d other pieces that carry a ledge's course or legs %s" % (
+               len(seen), sum(key in seen for key, _way in climbs), drawn, len(without), sorted(without), len(off), off[:8], len(broken), broken[:8], len(stray), stray[:8]),
+           "ground_ways", len(off) + len(broken) + len(stray))
 
 
 def verify_ground(folder, expect):

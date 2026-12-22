@@ -2,7 +2,7 @@
 It calls the bake's readers; no step of the bake imports it (tests/test_step_code.py). Each check's verdict is a piece of the store
 (Verdicts), reused where the recorded calculation and every file it read are unchanged.
 
-    python3 -m bake.tools.verify DIR [--ledges] [--layout-exported] [--stage=STAGE] [--out OUT]
+    python3 -m bake.tools.verify DIR [--layout-exported] [--stage=STAGE] [--out OUT]
 
 The release judges in six steps, each behind the last writer of what its checks read, so that a fault stops the bake there: 3y (rooms) after the
 edges and the rooms, 7y (land), 7sy (sides), 7ky (caves), 8y (pieces: the ways, the hand receipts, the layout) before the first Godot step, and
@@ -18,16 +18,16 @@ import sys
 from bake.shared.common import PROJECT, log
 from bake.verification.checks import (
     MOUTHS_HAND_MOST, RELEASE, STAGES, Verdicts, _plain, checked, count_bands, gem_rim_faults, guarantee_faults,
-    house_pad_faults, ledge_faults, ledges_code, mouth_rims, mouths_excepted, pieces_on_support,
-    planned_courses, reads, refused_statements, statement_faults, under_bed, verify_fine,
+    house_pad_faults, mouth_rims, mouths_excepted, pieces_on_support,
+    reads, refused_statements, statement_faults, under_bed, verify_fine,
     verify_house_pads, verify_mouth_land, verify_planes_tiles, wayin_unrecorded,
 )
 
 
-def verify(folder, ledges=False, exported=False, stage=None):
+def verify(folder, exported=False, stage=None):
     """The checks of `stage` (None: every one) on `folder`, their verdicts kept in the store; True when all hold."""
     judged = tuple(name for name in STAGES if name != RELEASE) if stage == RELEASE else ()
-    passed, reused, ran = checked(folder, ledges, exported, (stage,) if stage else tuple(STAGES), judged)
+    passed, reused, ran = checked(folder, exported, (stage,) if stage else tuple(STAGES), judged)
     log("  verify: %d checks' verdicts reused (every file they read unchanged), %d ran: %s" % (len(reused), len(ran), ran))
     return passed
 
@@ -36,7 +36,6 @@ def main(argv=None):
     import argparse
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("folder", metavar="DIR", help="the bake folder to check")
-    parser.add_argument("--ledges", action="store_true", help="hold the ledges shipped against the ledge_course pieces of the bake's store too (release step 6w's)")
     parser.add_argument("--layout-exported", action="store_true",
                         help="the bake has just exported DIR's layout.var from the store (bake/release.sh): a folder that is not that export fails")
     parser.add_argument("--stage", choices=tuple(STAGES), default=None,
@@ -45,7 +44,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.stage not in (None, RELEASE) and args.out:
         parser.error("--stage=%s stamps nothing: the stamp is of the whole world" % args.stage)
-    if not verify(args.folder, args.ledges, args.layout_exported, args.stage):
+    if not verify(args.folder, args.layout_exported, args.stage):
         return 1
     if args.out:
         import subprocess

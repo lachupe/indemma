@@ -31,7 +31,7 @@ func run() -> void:
 		catalogue = app.catalogue
 		overlay = app.overlay
 	else:
-		var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, "", rules)
+		var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, "", rules)
 		if not laid.error.is_empty():
 			push_error(laid.error)
 			quit(1)

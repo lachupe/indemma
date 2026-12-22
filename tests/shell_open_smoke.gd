@@ -37,7 +37,7 @@ func run() -> void:
 	end_test(0)
 
 func check_mountain_shell_bases() -> void:
-	var rules: Dictionary = PropNames.RULES.data as Dictionary
+	var rules: Dictionary = JsonFile.fixed("res://data/props/rules.json")
 	var statue: Dictionary = (rules.get("kinds", {}) as Dictionary).get("statue", {}) as Dictionary
 	var appearances: Dictionary = statue.get("appearances", {}) as Dictionary
 	var checked: int = 0

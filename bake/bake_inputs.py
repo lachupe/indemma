@@ -23,11 +23,10 @@ import os
 import sys
 
 from bake.inputs import hand_layers
-from bake.shared import code_ran, data_sums, found_layer, hand_layer_files, keyed_table
+from bake.shared import code_ran, data_sums, found_layer, hand_layer_files, keyed_table, overlay_defaults
 from bake.shared.manifest import PROJECT, OUTPUTS, SCHEMA, code_trigger_paths, file_sha, key, knobs, godot_reach, release_commits, stamp_code, step_row, tree_sums
 
-VIEWED = tuple(keyed_table.TABLES)
-PART = data_sums.PART
+VIEWED = tuple(rel for rel in keyed_table.TABLES if rel not in overlay_defaults.DEFAULTS)
 
 INPUTS = {
     "data/world/bake.json": "read",                       # the recipe
@@ -64,6 +63,7 @@ INPUTS = {
     "data/overlays/readings_place.json": "planes",         # its words, the hand's lines and the waterfronts (the layers' hand sides are
                                                            # readings.json, layout_hand.json, sea_sides_hand.json, listed here)
     keyed_table.PIECES: "solve",
+    keyed_table.RULES: "read",
     "data/vocab/road_words.json": "planes",                # bake/surface/road_surfaces.py (the cover stage): a way's words to its road surface
     "data/props/aloft_tree.json": "read",
     "data/props/side_families.json": "planes",             # FIX.963: bake/side_pieces/side_variants.py, a side piece's model by its family (side_pieces.after_planes)
@@ -157,45 +157,14 @@ def _hand_sides_sum(project):
     return "sides:" + key({k: {side: list(v) for side, v in sorted(sides.items())} for k, sides in hand_sides(paths).items()})
 
 
-def picked(doc, fields):
-    """The part of `doc` that `fields` name (FIELD_PARTS): each a dotted path of keys, `*` every key of a level; a row that holds none is left out."""
-    out = {}
-    for field in fields:
-        _pick(out, doc, field.split("."))
-    return out
-
-
-def _pick(out, doc, path):
-    for name in doc if path[0] == "*" else path[:1]:
-        if name in doc and len(path) == 1:
-            out[name] = doc[name]
-        elif isinstance(doc.get(name), dict):
-            part = out.get(name, {})
-            _pick(part, doc[name], path[1:])
-            if part:
-                out[name] = part
-
-
-@code_ran.for_caller
-def _fields_sum(path, fields):
-    """A layer by the fields one step takes from it (FIELD_PARTS)."""
-    try:
-        with open(path, encoding="utf-8") as handle:
-            doc = json.load(handle)
-    except ValueError:
-        return file_sha(path)
-    return "part:" + key(picked(doc, fields))
-
-
 @code_ran.for_caller
 def input_sums(arguments=None, project=PROJECT, *, names=None):
     """{input name: sha256} of INPUTS (a folder by its files' sums; a file PART_SUMS names by the part the bake reads; a keyed table, VIEWED,
-    by its bytes read as the machinery reads, data_sums.file_sha(), so no step that writes this record is keyed by the whole table; a name of
-    FIELD_PARTS, `<file>#<part>`, by the fields one step takes from the file) and of
+    by its bytes read as the machinery reads, data_sums.file_sha(), so no step that writes this record is keyed by the whole table) and of
     ARGUMENT_INPUTS named in `arguments` ({name: path or None}; "arg:<name>" in the result). A missing file is "missing"."""
     sums = {}
     for rel in INPUTS if names is None else names:
-        path = os.path.join(project, rel.partition(PART)[0])
+        path = os.path.join(project, rel)
         if rel in PATTERN_SUMS:
             sums[rel] = PATTERN_SUMS[rel](project)
         elif rel in VIEWED:
@@ -204,8 +173,6 @@ def input_sums(arguments=None, project=PROJECT, *, names=None):
             sums[rel] = "missing"
         elif rel.endswith("/"):
             sums[rel] = key(tree_sums(path))
-        elif PART in rel:
-            sums[rel] = _fields_sum(path, FIELD_PARTS[rel])
         else:
             sums[rel] = PART_SUMS.get(rel, file_sha)(path)
     for name, path in sorted((arguments or {}).items()):
@@ -230,17 +197,13 @@ def write(out, arguments, say=None, project=PROJECT):
 
 @code_ran.for_caller
 def write_release(release, out, say=None, project=PROJECT):
-    """Release step 9: OUT/manifest.json of the release whose files RELEASE holds (the release steps' files, the world bake's manifest.json
-    among them): OUT holds manifest.json alone, the twins are the steps' own. Its inputs
-    are the world bake's manifest's, the bake that read them; its code is every earlier step's record of the code it ran (RELEASE/done/,
-    bake/step_folders.py ran_of()); the knobs and every output's sum are this run's."""
-    path = os.path.join(release, "manifest.json")
-    if not os.path.isfile(path):
-        raise FileNotFoundError("%s: no manifest.json of the world bake (release step 7)" % release)
-    with open(path) as handle:
-        inputs = json.load(handle)["inputs"]
-    from bake import step_folders
-    return _write(out, inputs, step_folders.ran_records(os.path.join(release, step_folders.DONE_LINKS)), [release, out], say, project)
+    """Release step 9: OUT/manifest.json of the release whose files RELEASE holds; OUT holds manifest.json alone, the twins are the steps' own.
+    Its inputs are the land step's, summed when it ended (bake/step_folders.py sources_of()); its code is every earlier step's record of the
+    code it ran (ran_of()), both from RELEASE/done/; the knobs and every output's sum are this run's."""
+    from bake import recipe, step_folders
+    done = os.path.join(release, step_folders.DONE_LINKS)
+    code = step_folders.ran_records(done)
+    return _write(out, step_folders.sources_of(done, recipe.LAND_STEP), code, [release, out], say, project)
 
 
 @code_ran.for_caller
@@ -345,18 +308,6 @@ def main(argv=None):
 
 # input -> its sum where the bake reads only a part of the file (the default: the file's sha256); a pattern's sum takes the project
 PART_SUMS = {found_layer.REL: _found_sum, "data/overlays/readings_water.json": _water_readings_sum}
-FIELD_PARTS = {
-    "data/overlays/readings_materials.json#states_and_floors": (
-        "rooms.*.materials.state", "rooms.*.materials.culture", "rooms.*.materials.floor", "rooms.*.materials.how.floor"),
-    "data/overlays/readings_ceilings.json#cave": ("rooms.*.ceiling_unseen", "rooms.*.ceiling_rise"),
-    "data/overlays/places_envelopes.json#cave": ("rooms.*.ceiling_unseen", "rooms.*.envelope"),
-    "data/overlays/layout_hand.json#below": ("spaces.*.below",),
-    "data/overlays/regions.json#town_edges": ("areas.*.town_edge", "areas.*.region", "regions.*.filler", "regions.*.biome"),
-    "data/overlays/regions.json#land": (
-        "terrain.*.ground_color", "regions.*.land", "areas.*.region", "areas.*.land", "rooms.*.region", "rooms.*.land"),
-    "data/overlays/readings.json#side_kinds": ("rooms.*.side_kinds.*.kind", "rooms.*.side_kinds.*.cliff"),
-    "data/overlays/readings_sides.json#side_kinds": ("rooms.*.side_kinds.*.kind", "rooms.*.side_kinds.*.cliff"),
-}
 PATTERN_SUMS = {"data/overlays/*.json": _hand_sides_sum}
 ARGUMENT_PART_SUMS = {"found": _found_sum}
 

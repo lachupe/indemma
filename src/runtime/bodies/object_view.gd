@@ -66,7 +66,7 @@ func sphere(point: Vector3, radius: float, surface: Material) -> MeshInstance3D:
 
 static func warm_drawn() -> Array[Dictionary]:
 	var kinds: Dictionary[String, bool] = {}
-	named_in(PropNames.RULES.data, kinds)
+	named_in(PropNames.kind_rows(), kinds)
 	return built(kinds)
 
 static func built(kinds: Dictionary[String, bool]) -> Array[Dictionary]:

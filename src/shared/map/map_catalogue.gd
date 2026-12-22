@@ -24,6 +24,7 @@ var markers: Array[Dictionary] = []
 var mob_marks: Dictionary[String, PackedStringArray] = {}
 const MARK_REACH: float = 3.5
 var layout: MapLayout
+var land_inputs: LandInputsFile = null
 var discovery: RefCounted = null
 var discovery_lock := Mutex.new()
 var maze: RefCounted = null

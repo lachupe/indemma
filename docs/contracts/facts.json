@@ -1922,7 +1922,7 @@
   },
   {
    "id": "way.ground",
-   "sees": "a way over the ground between two rooms of the land: whether it is a ledge up the face or a ladder (its notch lost), its lanes and its stages, standing on the land the game loads",
+   "sees": "a way over the ground between two rooms of the land: whether it is a ledge up the face or a ladder (no whole course on the face), its lanes, a rock shelf against the face, the two legs walked to them over the land, and its stages, standing on the land the game loads",
    "stage": "8s ways seated on the final land",
    "owner": "bake/ways/seat_queue.py:seated",
    "record": "data/world/ways.json.gz (the ends over the ground, seated on the final land after the world bake: pieces way_ground_seat and way_height put by bake/ways/seat_pieces.py, release step 8s; exported by bake/ways/way_export.py)",
@@ -1933,7 +1933,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\bGroundLedges\\.(seated_whole|ledge_whole)\\(",
+     "pattern": "\\bGroundLedges\\.(against_face|ledge_whole|leg_walks|planned)\\(",
      "paths": [
       "src/**/*.gd",
       "tools/**/*.gd"
@@ -1950,7 +1950,7 @@
     "tests/test_way_records_contract.py"
    ],
    "drawn_check": "tests/float_smoke.gd",
-   "ticket": "FIX.987, FIX.533",
+   "ticket": "FIX.987, FIX.533, FIX.1305",
    "state": "settled"
   },
   {
@@ -2136,7 +2136,7 @@
    "sees": "how high a way up or down stands and how far it reaches: its foot on its own room's drawn floor at its spot (floor_rise, foot_by), its top the far end's foot (reach, reach_by), one number per pair written on both ends; a side passage's (branch \"side passage\") is its ramp, floor to floor, read from the record's passage",
    "stage": "4 ways (bake)",
    "owner": "bake/ways/way_heights.py:row_of",
-   "record": "way_end pieces, fields floor_rise, reach, foot_by, reach_by (bake/ways/land_ways.py on stage 1's land; the seat on the final land, bake/ways/seat_pieces.py, way_height pieces), exported into ways.json.gz (bake/ways/way_export.py)",
+   "record": "way_end pieces, fields floor_rise, reach, foot_by, reach_by (bake/ways/land_ways.py on step 5's land; the seat on the same land with the cave shells, bake/ways/seat_pieces.py, way_height pieces), exported into ways.json.gz (bake/ways/way_export.py)",
    "readers": [
     "src/shared/map/way_shape.gd:reach_of",
     "src/shared/map/way_records.gd:decode",
@@ -2380,7 +2380,7 @@
   },
   {
    "id": "edge.land_if",
-   "sees": "what a side or way becomes once the land is known: the edge step reads no land, so for each record whose rules asked the land (a river's bank at the side, land beside a water room's free side, the sea at a shore, a raised face) it lists the questions, every set of answers under which the record or its side row is another (`if`: the answers, the record, the row) and every set under which it stays the table's (`base`); after stage 1 the land's own answers pick one, and a set nobody listed stops the bake",
+   "sees": "what a side or way becomes once the land is known: the edge step reads no land, so for each record whose rules asked the land (a river's bank at the side, land beside a water room's free side, the sea at a shore, a raised face) it lists the questions, every set of answers under which the record or its side row is another (`if`: the answers, the record, the row) and every set under which it stays the table's (`base`); after step 5 the land's own answers pick one, and a set nobody listed stops the bake",
    "stage": "4 edges",
    "owner": "bake/edges/land_if.py:entry",
    "record": "the edge step's table `land_if` ({edge key: {questions, if [{answers, record, row}], base [answers]}}; pieces of kind edge_land, bake/edges/edge_pieces.py); answered and dropped by bake/edge_land/transform_edge_land.py before data/world/edges.json.gz ships",
@@ -3048,17 +3048,17 @@
   {
    "id": "ledge.steep",
    "sees": "whether a ledge is steep",
-   "stage": "6w ways on the land",
+   "stage": "8s ways seated on the final land",
    "owner": "bake/ways/ledge_course.py:ledge_whole",
-   "record": "ledge_course pieces, field whole (bake/ways/ledge_courses.py, put by bake/ways/way_pieces.py in release step 6w)",
+   "record": "data/world/ways.json.gz (a way over the ground is a ledge only where its course is whole, else a ladder: way.ground)",
    "readers": [
-    "bake/world_bake.py:ledges_of",
-    "bake/verification/checks.py:planned_courses"
+    "bake/ways/ground_between.py",
+    "bake/verification/checks.py:verify_ground_ways"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\b(def|func) (ledge_whole|seated_whole)\\(",
+     "pattern": "\\b(def|func) ledge_whole\\(",
      "paths": [
       "bake/**/*.py",
       "bake/**/*.gd",
@@ -3077,7 +3077,7 @@
    ],
    "guards": [
     "tests/test_ledge_rule_owner.py",
-    "tests/test_ledge_courses.py"
+    "tests/test_ledge_points.py"
    ],
    "drawn_check": "",
    "ticket": "FEAT.586",
@@ -9537,7 +9537,7 @@
   },
   {
    "id": "way.front_stair",
-   "sees": "where the way into a space entered up or down stands (its front room's way into it, and its entrance's way back): the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step; the front room's other ways are the rules' on the land, like any room's (FIX.960); a spot the rules chose stands with the stair's box the footing margin inside its room's block (FrontStairs.inside_block(), ADR 0287), a hand's spot as the hand set it",
+   "sees": "where the way into a space entered up or down stands (its front room's way into it, and its entrance's way back): the rules' placement on the map with no land, decided once before the land, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step; the front room's other ways are the rules' on the land, like any room's (FIX.960); a spot the rules chose stands with the stair's box the footing margin inside its room's block (FrontStairs.inside_block(), ADR 0287), a hand's spot as the hand set it",
    "stage": "3l",
    "owner": "bake/layout_rooms/front_stairs.py:made",
    "record": "front_stairs.json (the layout step's export, bake/layout_rooms/transform_layout_rooms.py, from its `layout_stair` pieces; shipped as data/world/front_stairs.json)",
@@ -9586,7 +9586,7 @@
   },
   {
    "id": "land.masked_write",
-   "sees": "the land a surface or water pass changes over some of its points (the water's reaches, beds and fall beds, the drain, the borders' relief, the ledges' notches, the rivers' cuts, the gentle banks, the valley cuts, the blades and their water fins, the crags, the tiles' corridor clip): no point left more than a unit over or under all eight round it (a needle, a pit, bake/shared/needles.py) that was not so before",
+   "sees": "the land a surface or water pass changes over some of its points (the water's reaches, beds and fall beds, the drain, the borders' relief, the rivers' cuts, the gentle banks, the valley cuts, the blades and their water fins, the crags, the tiles' corridor clip): no point left more than a unit over or under all eight round it (a needle, a pit, bake/shared/needles.py) that was not so before",
    "stage": "3 bake Python",
    "owner": "bake/shared/land_mask.py:write",
    "record": "the land grid (height_fine.bin) as each pass leaves it",
@@ -9598,7 +9598,6 @@
     "bake/water/water_verdict.py:sheet_beds",
     "bake/water/fall_beds.py:plunge_pools",
     "bake/water/fall_beds.py:lip_beds",
-    "bake/surface/surface_blades.py:notch_ledges",
     "bake/surface/surface_blades.py:crag_all",
     "bake/surface/surface_blades.py:unblade_all",
     "bake/land/valleys.py:cut",
@@ -9609,7 +9608,7 @@
    "guards": [
     "tests/test_land_mask.py"
    ],
-   "drawn_check": "tests/test_land_mask.py (a ragged mask on steep made-up land written through write() leaves no new needle or pit, the held points and bounds hold, a point with no new height keeps its own; the notch and the drain on made-up land under the 1-unit rule; Contract: no raw masked write of the land outside the ratchet tests/land_mask_ratchet.json)",
+   "drawn_check": "tests/test_land_mask.py (a ragged mask on steep made-up land written through write() leaves no new needle or pit, the held points and bounds hold, a point with no new height keeps its own; the drain on made-up land under the 1-unit rule; Contract: no raw masked write of the land outside the ratchet tests/land_mask_ratchet.json)",
    "ticket": "FEAT.517 (needles: the masked writes)",
    "state": "open"
   },
@@ -9655,7 +9654,7 @@
   },
   {
    "id": "world.pack_twins",
-   "sees": "everything the game loads from the bake's JSON outputs (the world surface, heights, ledges, massifs, sea mask, plates, water, edge table, way records, people, play zones, room floors, cave-mouth seats): read from their Godot-binary twins",
+   "sees": "everything the game loads from the bake's JSON outputs (the world surface, heights, massifs, sea mask, plates, water, edge table, way records, people, play zones, room floors, cave-mouth seats): read from their Godot-binary twins",
    "stage": "release world pack",
    "owner": "bake/shared/godot_variant.py:write_twin",
    "record": "data/world/NAME.var beside NAME.json / NAME.json.gz (bake/shared/godot_variant.py TWINNED), world-pack outputs of bake/shared/manifest.py, carried by the store push",
@@ -10989,6 +10988,36 @@
    "state": "settled"
   },
   {
+   "id": "bake.table_parts_read",
+   "sees": "nothing in the game directly: which part of a table file (the pieces, the prop rules, seven hand layers) a step read, by the part's name `<file>#<section>/<key>.<field>`, and so which edit of that file wakes the step. A part a reader takes without telling is a stale piece in the game; a read past the loader counts as the whole file",
+   "stage": "piece store",
+   "owner": "bake/shared/keyed_table.py:load",
+   "record": "the data of a step's done record and of the store's kinds <step>.code; the parts files a Godot step writes",
+   "readers": [
+    "bake/shared/code_ran.py",
+    "bake/shared/reads.py",
+    "bake/step_folders.py",
+    "bake/far/far_levels.py",
+    "bake/far/far_rasters.py",
+    "bake/room_tiles/produce.py"
+   ],
+   "mirrors": [
+    {
+     "file": "src/shared/core/table_parts.gd",
+     "of": "bake/shared/keyed_table.py",
+     "parity": "tests/test_keyed_table.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_keyed_table.py",
+    "tests/test_step_folders.py"
+   ],
+   "drawn_check": "tests/test_keyed_table.py (a changed value moves the parts that hold it and no other, no code opens a table past the loader or its recorder script, no step's row names a table whole, and both sides escape the same marks of a name)",
+   "ticket": "BAKE.105",
+   "state": "settled"
+  },
+  {
    "id": "bake.height_window_key",
    "sees": "nothing in the game directly: whether a bake reads a height window's solve back from the store or solves it again. A window's key holds, per room drawn in it, exactly the values its solve takes (the room's record, its landform row, its floor shift, its hand readings' elevation, waterfall and side_kinds and the waterfalls of the rooms its exits lead to), plus what every window takes whole; no whole file and no provenance (ADR 0291). A height read back under a key that misses a value is a stale floor in the game",
    "stage": "3-4 bake",
@@ -12103,6 +12132,7 @@
    "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin",
    "readers": [
     "src/shared/map/land_inputs_file.gd",
+    "src/runtime/rooms/land_rock.gd",
     "src/runtime/world/world_terrain.gd"
    ],
    "mirrors": [],
@@ -12110,7 +12140,7 @@
    "guards": [
     "tests/test_land_inputs.py"
    ],
-   "drawn_check": "tests/test_land_inputs.py (a region's hill or mountain cell is its rock and eases into the palette's rock; a range is whole over its summits; a spot paints whole near its middle; the rooms start the walk in one order whatever order they come in; the tiles assemble to the whole box)",
+   "drawn_check": "tests/test_land_inputs.py (a region's hill or mountain cell is its rock and eases into the palette's rock; a range is whole over its summits; a spot paints whole near its middle; the rooms start the walk in one order whatever order they come in; the tiles assemble to the whole box); tests/ledge_rock_smoke.gd check_land_rock (a way's rock and a face's are drawn the colour the land has at their cell)",
    "ticket": "PERF.62 (piece A, inputs baked)",
    "state": "open"
   },
@@ -13705,10 +13735,10 @@
   },
   {
    "id": "land.surface_pieces",
-   "sees": "the land surface rasters and binary variant tables stored as piece kinds land_surface.land (stage 1, 17 files) and land_surface.world (stage 2 preview, with ledges.var when present), decoded through godot_variant.whole_numbers so store and folder reads produce identical number types",
+   "sees": "the land surface rasters and binary variant tables stored as pieces of the kind land_surface.land, decoded through godot_variant.whole_numbers so store and folder reads produce identical number types",
    "stage": "5 land",
    "owner": "bake/shared/land_surface_pieces.py:put_folder",
-   "record": "store kinds land_surface.land (written by bake/world_bake.py at step 5) and land_surface.world (written by bake/shared/land_surface_pieces.py CLI in tools/preview_bake.sh)",
+   "record": "store kind land_surface.land (bake/world_bake.py hand_over() at the end of step 5; in tools/preview_bake.sh bake/shared/land_surface_pieces.py's own call, into the preview's store)",
    "readers": [
     "bake/edge_land/transform_edge_land.py",
     "bake/layout/land_layout.py",

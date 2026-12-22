@@ -20,7 +20,7 @@ func run() -> void:
 			checked += check_mesh(path, mesh, missing)
 			checked += check_mesh(path + " mirrored", SideKitDraw.new().mesh_of("kit:far_levels_smoke/%s:m" % path, {"path": path, "mirror": true}), missing)
 	var pieces: Dictionary = {}
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	for kind: String in kinds:
 		for piece: Variant in (kinds[kind] as Dictionary).get("pieces", []):
 			if piece is Dictionary and (piece as Dictionary).has("piece"):

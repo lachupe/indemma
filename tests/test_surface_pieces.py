@@ -39,9 +39,9 @@ RIVERS = [{"id": "T.1", "points": [(5.0, 1.0), (9.0, 1.0), (13.0, 1.0)], "width"
 
 
 def surface(store, folder, rooms_):
-    """before_notch() on a made-up map with its pieces in `store`: (h's bytes, {kind: {key: bytes}} the store holds after it)."""
+    """solved_surface() on a made-up map with its pieces in `store`: (h's bytes, {kind: {key: bytes}} the store holds after it)."""
     keep = {"dir": folder, "from": None, "bake": None, "touched": None, "store": store}
-    state = sb.before_notch(sb.synthetic(BOX, rooms_, land=10.0, rivers=[dict(r) for r in RIVERS]), "release", 1, lambda m: None, None, None, keep)
+    state, _timing, _cpu = sb.solved_surface(sb.synthetic(BOX, rooms_, land=10.0, rivers=[dict(r) for r in RIVERS]), "release", 1, lambda m: None, None, None, keep)
     with store.tx() as tx:
         held = {kind: tx.all_bytes(kind) for kind in (surface_pieces.TILE, surface_pieces.BORDER, surface_pieces.CRAG, surface_pieces.BLADE,
                                                       surface_pieces.RIVER, surface_pieces.DRAIN)}
@@ -84,10 +84,8 @@ class SurfacePieces(unittest.TestCase):
         self.assertLess(moved[surface_pieces.DRAIN], len(p1[surface_pieces.DRAIN]), "the east network keeps its piece")
 
     def test_the_pieces_leave_nothing_on_the_context(self):
-        # the run's pieces (kept bytes, digests, held cores) stay off the fork context: its snapshot (the surface's resume, the constraints
-        # cache) and the next build are the same with a store or without one
         from bake.shared import ctx
-        sb.before_notch(sb.synthetic(BOX, rooms(), land=10.0, rivers=[dict(r) for r in RIVERS]), "release", 1, lambda m: None, None, None, None)
+        sb.solved_surface(sb.synthetic(BOX, rooms(), land=10.0, rivers=[dict(r) for r in RIVERS]), "release", 1, lambda m: None, None, None, None)
         plain = set(vars(ctx.fork_context()))
         surface(self.store("names"), self.dir.name, rooms())
         self.assertEqual(set(vars(ctx.fork_context())), plain)

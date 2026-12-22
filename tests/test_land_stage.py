@@ -60,7 +60,7 @@ def picture(rng, mode, size):
     return image
 
 
-def made_up(seed, relief=True, stage="land"):
+def made_up(seed, relief=True, kept=True):
     inputs, height = test_land_lay.made_up(seed)
     rng = random.Random(seed)
     ids = sorted(i for i in inputs.rooms if i in height and i in inputs.body and i not in inputs.left_out and inputs.rooms[i]["z"] == 0)
@@ -89,7 +89,7 @@ def made_up(seed, relief=True, stage="land"):
                 "coast": {"carve": [{"room": ids[2]}]}},
         areas=[area], height=height, area_reports={"plains": {"rooms": 2}, "hills": {"rooms": 5, "raises": "the solve's"}},
         first={ids[0]: 1.5, ids[4]: 2.25}, owner={i: "hills" for i in ids[:12]}, flows=[[ids[0], ids[1]], [ids[1], ids[2]]], flagged=[[ids[1], ids[2]]],
-        step=world_bake.land_pieces.step_of(argparse.Namespace(tile_pieces=stage)), falls=[],
+        step=world_bake.land_pieces.step_of(argparse.Namespace(tile_pieces=kept)), falls=[],
         hand_courses=[{"id": "course", "points": [(2.0, 3.0), (9.0, 12.5)], "width": 0.5}],
         hand_summits=[{"id": "summit", "at": (15.0, 15.0), "height": 80.0, "radius": 1.5, "steep": None}], hand_horns=[horn])
     return inputs, beside
@@ -108,10 +108,10 @@ SHAPES = ((True, None), (False, None), (False, with_summits_raised), (True, with
 
 
 class Context:
-    def __init__(self, inputs, beside, stage="land", trial=False):
+    def __init__(self, inputs, beside, kept=True, trial=False):
         self.land_inputs, self.arda, self.recipe, self.layer, self.height = inputs, beside.arda, beside.recipe, {"surface": beside.areas}, beside.height
         self.solve = {"areas": beside.area_reports, "first": beside.first, "owner": beside.owner, "flows": beside.flows, "flagged": beside.flagged}
-        self.args = argparse.Namespace(tile_pieces=stage, story_shifts_only=trial, story_shifts=None, settle=None)
+        self.args = argparse.Namespace(tile_pieces=kept, story_shifts_only=trial, story_shifts=None, settle=None)
         self.height_report = {"table": [1, 2], "corridor_cells": "the solve's", "rivers": {"flow_exits": 2}, "steps": {"over": 0}}
         self.fit_report, self.started, self.marks, self.area_reports = beside.arda["fit_report"], time.time(), [], None
         self.hand = {"rivers": beside.hand_courses, "summits": beside.hand_summits, "horns": beside.hand_horns}
@@ -175,11 +175,11 @@ class TheLandStage(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
 
-    def stage(self, seed=1, relief=True, stage="land", trial=False, change=None):
-        inputs, beside = made_up(seed, relief, stage)
+    def stage(self, seed=1, relief=True, kept=True, trial=False, change=None):
+        inputs, beside = made_up(seed, relief, kept)
         if change is not None:
             inputs, beside = change(inputs, beside)
-        self.ctx = Context(inputs, beside, stage, trial)
+        self.ctx = Context(inputs, beside, kept, trial)
         del self.said[:]
         land_stage.land_stage(self.ctx)
         return self.ctx
@@ -191,8 +191,8 @@ class TheLandStage(unittest.TestCase):
         for relief, change in SHAPES:
             for seed in (1, 2):
                 with self.subTest(relief=relief, change=change, seed=seed):
-                    plain = state(self.stage(seed, relief, stage=None, change=change))
-                    self.assertEqual(state(self.stage(seed, relief, stage=None, change=change)), plain)
+                    plain = state(self.stage(seed, relief, kept=False, change=change))
+                    self.assertEqual(state(self.stage(seed, relief, kept=False, change=change)), plain)
                     self.assertEqual(state(self.stage(seed, relief, change=change)), plain)
                     self.assertEqual(state(self.stage(seed, relief, change=change)), plain)
                     self.assertEqual(self.ctx.marks, ["land"])
@@ -215,8 +215,8 @@ class TheLandStage(unittest.TestCase):
     def test_the_stage_leaves_what_it_read_as_it_found_it(self):
         for relief, change in SHAPES:
             with self.subTest(relief=relief, change=change):
-                inputs, beside = (change or (lambda *records: records))(*made_up(3, relief, stage=None))
-                ctx = self.stage(3, relief, stage=None, change=change)
+                inputs, beside = (change or (lambda *records: records))(*made_up(3, relief, kept=False))
+                ctx = self.stage(3, relief, kept=False, change=change)
                 self.assertEqual(shown(ctx.land_inputs), shown(inputs))
                 self.assertEqual(shown(ctx.hand), shown({"rivers": beside.hand_courses, "summits": beside.hand_summits, "horns": beside.hand_horns}))
                 for name in ("masks", "ground_mume", "key", "grid", "small"):
@@ -243,7 +243,7 @@ class TheLandStage(unittest.TestCase):
         self.assertEqual(state(self.stage()), real)
 
     def test_no_store_no_pieces(self):
-        self.stage(stage=None)
+        self.stage(kept=False)
         self.assertFalse(os.path.exists(self.store))
         self.assertFalse([line for line in self.said if "pieces of" in line])
 
@@ -262,7 +262,7 @@ case = T.TheLandStage("test_no_store_no_pieces")
 case.setUp()
 os.environ.pop("MUME_BAKE_STORE", None)
 for relief, change in T.SHAPES[:2]:
-    print(hashlib.sha1(repr(T.state(case.stage(1, relief, stage=None, change=change))).encode()).hexdigest())
+    print(hashlib.sha1(repr(T.state(case.stage(1, relief, kept=False, change=change))).encode()).hexdigest())
 case.doCleanups()
 """
 

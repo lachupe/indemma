@@ -11,7 +11,7 @@ from unittest import mock
 from bake.land import settle_rows, solve_regions as sr
 from bake.land.window_shared import Withheld
 from bake.land import land_pieces
-from bake.shared import code_ran, reads
+from bake.shared import code_ran, reads, surface_resume
 from bake.shared.store import Store
 from bake.land.landform_field import Land
 
@@ -20,8 +20,8 @@ def room(x, y, terrain="FIELD"):
     return {"x": x, "y": y, "z": 0, "terrain": terrain, "exits": []}
 
 
-def pass_args(only=False, shifts=None, stage="land"):
-    return argparse.Namespace(tile_pieces=stage, story_shifts_only=only, story_shifts=shifts)
+def pass_args(only=False, shifts=None, kept=True):
+    return argparse.Namespace(tile_pieces=kept, story_shifts_only=only, story_shifts=shifts)
 
 
 STEP = sr.step_of(pass_args())
@@ -40,10 +40,17 @@ class ReadsKeepTheWindows(unittest.TestCase):
         self.keys = sr.window_keys(sr.blocks(self.rooms, self.body), self.rooms, self.body, Land([], {}), {"code": "c"})
         self.store = Store(os.path.join(self.tmp.name, "store.sqlite"))
         self.addCleanup(self.store.close)
-        self.worker_file, self.parent_file, self.left = (os.path.join(self.tmp.name, n) for n in ("hand.json", "cached.json", "map.txt"))
-        for path in (self.worker_file, self.parent_file, self.left):
+        self.worker_file, self.parent_file, self.left, self.table_file = (
+            os.path.join(self.tmp.name, n) for n in ("hand.json", "cached.json", "map.txt", "table.json"))
+        for path in (self.worker_file, self.parent_file, self.left, self.table_file):
             self.write(path, "1")
         self.cache = {}
+        self.table = code_ran.memo()(self.read_table)
+        self.table()
+
+    def read_table(self):
+        with open(self.table_file) as handle:
+            return handle.read()
 
     def write(self, path, text):
         with open(path, "w") as handle:
@@ -52,7 +59,7 @@ class ReadsKeepTheWindows(unittest.TestCase):
 
     def solve(self, ctx, block):
         with open(self.worker_file) as a, open(self.left) as b:
-            return [block, a.read(), b.read(), self.cache["parent"]]
+            return [block, a.read(), b.read(), self.cache["parent"], self.table()]
 
     def run_once(self):
         ctx = types.SimpleNamespace(rooms=self.rooms, spaces={}, spaces_source={}, recipe={})
@@ -80,6 +87,23 @@ class ReadsKeepTheWindows(unittest.TestCase):
         self.write(self.parent_file, "2")
         regions, _ = self.run_once()
         self.assertEqual(sorted(regions.solving), sorted(regions.blocks))
+
+    def test_a_table_the_solve_takes_from_memory_wakes_the_window(self):
+        self.run_once()
+        self.write(self.table_file, "2")
+        self.table.cache_clear()
+        self.table()
+        regions, results = self.run_once()
+        self.assertEqual(sorted(regions.solving), sorted(regions.blocks))
+        self.assertTrue(all(r[4] == "2" for r in results.values()))
+
+    def test_a_window_read_back_hands_its_files_on(self):
+        self.run_once()
+        with surface_resume.making("story shifts") as (made, _record):
+            regions, _ = self.run_once()
+        self.assertEqual(regions.solving, [])
+        named = {name for kind, name, _ in reads.data_fingerprint(made) if kind == "f"}
+        self.assertLessEqual({self.worker_file, self.table_file}, named)
 
     def test_a_left_file_is_keyed_by_value_only(self):
         self.run_once()
@@ -148,8 +172,7 @@ class PassesKeepTheirOwnWindows(unittest.TestCase):
         steps = [sr.step_of(args) for args, _ in PASSES.values()]
         self.assertEqual(len(set(steps)), len(PASSES))
         self.assertEqual(len({sr.kind_of(step) for step in steps}), len(PASSES))
-        self.assertNotEqual(sr.step_of(pass_args(stage="land")), sr.step_of(pass_args(stage="world")))
-        self.assertIsNone(sr.step_of(pass_args(stage=None)))
+        self.assertIsNone(sr.step_of(pass_args(kept=False)))
 
     def test_a_second_bake_of_the_same_inputs_solves_no_window(self):
         first = self.bake()
