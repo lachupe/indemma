@@ -84,3 +84,7 @@ By reading only: the code at 4d94045b67 and the four logs of the walk of 2026-12
 ## After the review, 2026-12-22 (fixer)
 
 Opus review: GO WITH CHANGES for part 1, all taken: the worker gets plain values and returns values, the encode runs on the worker too, a direct build runs the same code inline and waits for nothing, a second pool's result for the same model is dropped, the smoke counts the ties themselves on the main thread beside the reads. Part 2 needs one measurement first: a prefab made late (PropPrefabs.made_late) fits the same facts as FloorClear.tops.
+
+## Open: a wait for the disk in play, 2026-12-22
+
+The forest frame of branch-warm (354 ms: crowd 226, readback.source 83) is not explained by vertices: its long-frame line says the main thread ran 67 ms and was blocked 287 ms, 263 ms of it in folio_wait_bit_common (the disk). Files read on the main thread while a body is made; which ones is not known. A different fault from the vertex loops. The worker of part 1 takes the model file's read for the ties off the main thread; whether that was this one is not proved.
