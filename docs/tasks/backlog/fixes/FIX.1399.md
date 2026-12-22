@@ -74,3 +74,7 @@ fix/alt-hints-1222 @ 965b6ca351: a layout restarts at most once and then finishe
 ## Note 2026-12-22
 
 Ready for the user's look: fix/alt-hints-1222 @ 851e7c077f5250c52f92382268b8a013cf75c602, pushed, 13 smokes green; waits for four pictures (fight, Alt up and down, 1920x1080 and 1280x720), then for the user, and lands after FIX.1397.
+
+## Note 2026-12-22
+
+Branch tip fix/alt-hints-1222 @ 70be6af995 (one tool commit after the tested 851e7c077f: hud_capture takes --size with --fight). Pictures: job ux-pictures, output in <storage>/topics/ux-review-1221/pictures/alt-1920x1080 and alt-1280x720 (bottom-bars-fight without Alt, bottom-bars-fight-hints with Alt). Lands only after the user's look, and after fix/slot-keys-1221, on which it stands.
