@@ -12,12 +12,13 @@ verification: {"visual": "Room 1940 and room up re-laid out cleanly"}
 topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
-implementers: ["Mapedits", "Mapedits batch processing", "agy-ca702afd", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 stage: "handed-over"
 branch: "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061"
 worktree: "mume3d-me1221pkg"
 stage_note: "map-edit package 2026-12-21, reviewed LAND"
 assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061", "started": "2026-12-22T08:01:38Z"}
+implementers: ["Mapedits", "Mapedits batch processing", "agy-ca702afd", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+review: {"reviewer": "bake1300-two-heights-review", "model": "opus", "day": "2026-12-22", "sha": "b38fc745f364", "verdict": "land", "check": ["test_house_waves.py", "test_mouth_off_line.py"], "remaining": "Pictures after the bake at 1940 and 3233, 3248, 17330 and the rooms named in the layout note", "source": "arch: storage/mapedit-batch/1221/bake1300-fix/REVIEW.md", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f"}
 ---
 
 # MAPEDIT.1451 — the room up is literally 1S of this room. Try to re-layout
@@ -149,3 +150,15 @@ Asked whether to move the whole 231-room Barrow-downs block by (+23,+27), so tha
 ## Layout chosen 2026-12-22 (map-edit session)
 
 The block fits; 3233 comes to (197,-76), one cell south of 1940. Of two layouts the one that keeps the main land whole is taken: 253 rooms, the forest side moves by (+23,+27), the 94 rooms of the downs as one piece by (+22,+29), one cell west and two north of that. No hill is shrunk and The Cave by the Spring keeps its entrance. The plain (+23,+27) for all would shrink three hills and two Greenway rooms and lose that entrance (FEAT.212). 19 loosely connected Old Forest rooms are shifted 1 to 3 cells or grown; 3239 and 3240 share one cell because Old East Road 1944 lies there; the footpath 3256 to 3263 slides 1 to 2 cells east. Checked twice offline: no overlap, no level exit that met is parted, four more meet, the Withywindle keeps every river exit. Not checked: heights and water, which only the bake lays, and whether the landscape around the new place suits the downs, because a hand move does not move the landscape anchors (FIX.303). Look after the bake at 1940 and 3233, 3239 and 3240, 17394 and the cave, 17501, 17330, 3256 to 3263, 118062 and 17375, and the empty old place. It goes into the map-edit package of 2026-12-21 as its own last commit. Undo: drop the lines of its spec; the two entrances get their old place back.
+
+## Independent review 2026-12-22 · b38fc745f364 · bake1300-two-heights-review
+
+- reviewer: bake1300-two-heights-review
+- model: opus
+- day: 2026-12-22
+- sha: b38fc745f364
+- verdict: land
+- check: test_house_waves.py, test_mouth_off_line.py
+- remaining: Pictures after the bake at 1940 and 3233, 3248, 17330 and the rooms named in the layout note
+- source: arch: storage/mapedit-batch/1221/bake1300-fix/REVIEW.md
+- recorded_by: c6c9811a-82aa-45a9-bad3-5069b77dd55f
