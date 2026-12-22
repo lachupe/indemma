@@ -65,7 +65,7 @@ left out.
 `finish_load()` runs on the main thread when the loader returns. It configures Discovery, calls
 `BakedMapLoad.commit()` and makes a new `MapWindow`. Then it hands the ground to `MapHorizon.take_ground()`
 and calls `window.configure()`. It builds the horizon (meshes on a worker) and configures `WorldTerrain` with the
-surface (only where `surface.fits(catalogue)`). Last it calls `navigator.confirm_room(first, true)`. Then the
+surface (only where `MapBake.fits(surface, catalogue)`). Last it calls `navigator.confirm_room(first, true)`. Then the
 settling stages run over frames: `minimap`, `rooms`, `tiles`, `models`, `distant`, `mask`, `graphics`, `horizon` and
 `renderer`. Each start and end is a line in `user://logs/startup.jsonl`, which keeps 200 runs and holds a final
 `settled` line.
@@ -92,7 +92,7 @@ That pack is not in git: `tools/store.sh pull` puts the version named in `data/s
 | `paint.bin`, `paint_classes.bin`, `paint_ways.bin` | `LandPaint.take()` | when the land is configured |
 | `exits.json`, `features.json.gz`, `rule_settings.json` | `ExitDatabase`, `FeatureLayer`, `RuleSettings` | on their first use |
 
-Without the files the surface is not loaded ("no land: …"); for a map it does not fit (`WorldSurface.fits()`) it is
+Without the files the surface is not loaded ("no land: …"); for a map it does not fit (`MapBake.fits()`) it is
 loaded but unused. Either way the rooms stay flat.
 
 ## The window

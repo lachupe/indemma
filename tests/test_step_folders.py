@@ -1293,10 +1293,34 @@ class HandLayers(StepProject, unittest.TestCase):
 
 
 class FarTilesReach(unittest.TestCase):
-    def test_far_tiles_reaches_no_layout_way_ground_room_or_edge_script(self):
-        reach = manifest.gd_files("bake/steps/far_tiles.gd")
-        bad = sorted(path for path in reach if path.startswith(("bake/layout/", "bake/ways/", "bake/ground/", "bake/rooms/", "bake/edges/")))
-        self.assertEqual(bad, [])
+    HARNESS = "bake/steps/far_tiles.gd"
+    DRAW_A_TILE = frozenset({
+        "bake/steps/bake_step.gd",
+        HARNESS,
+        "src/shared/core/grid.gd",
+        "src/shared/map/bake_folder.gd",
+        "src/shared/map/baked_file.gd",
+        "src/shared/map/cover_cells.gd",
+        "src/shared/map/cover_codecs.gd",
+        "src/shared/map/height/surface_rank.gd",
+        "src/shared/map/land_bind.gd",
+        "src/shared/map/land_cell_facts.gd",
+        "src/shared/map/land_codecs.gd",
+        "src/shared/map/land_inputs_file.gd",
+        "src/shared/map/land_table.gd",
+        "src/shared/map/water_sheet.gd",
+        "src/shared/map/world_pack.gd",
+        "src/shared/map/world_rows.gd",
+        "src/shared/map/world_surface.gd",
+    })
+
+    def test_only_the_scripts_that_draw_a_far_tile_are_in_its_reach(self):
+        reach = {path for path in manifest.gd_files(self.HARNESS) if not path.endswith(".gdextension")}
+        self.assertEqual(sorted(reach - self.DRAW_A_TILE), [], "a change of one of these draws every far tile again, and none of them draws one")
+        self.assertEqual(sorted(self.DRAW_A_TILE - reach), [], "the list names a script the drawing no longer reaches")
+
+    def test_no_data_table_is_in_the_reach_of_the_far_tiles(self):
+        self.assertEqual(manifest.gd_data(self.HARNESS), [], "a change of one of these tables draws every far tile again")
 
 
 class RoomTilesSteps(unittest.TestCase):

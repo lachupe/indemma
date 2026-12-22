@@ -486,6 +486,12 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
   stores the shader-ready rasters as pieces.
 - **8f** (`bake/far/far_levels.py`, `bake/steps/far_tiles.gd`): draws the land past the near levels with the game's own land
   shader into BC3 tiles (2, 8 and 32 units a texel), in four parts under 95 MB each (ADR 0312).
+- **8f's parts**: the pool (`bake/shared/piece_runner.py`) works out the cover field of every tile to draw, in blocks of
+  2,048 points (`cover_field.BLOCK`, which 7c uses too); Godot and the card draw the tiles; the pool compresses and packs
+  them. The parent hands out, collects and writes the store. The log gives each part its own seconds and units; only the
+  line of Godot and the card says "drew". A field made to compare a tile is the one the tile is drawn with.
+- **8f's reach**: the 17 scripts that `FarTilesReach` (`tests/test_step_folders.py`) names, and no table; one more is red. What
+  asks a map's catalogue for its bake lives in `MapBake` (`src/shared/map/map_bake.gd`), which the drawing does not reach.
 - **Hard part**: change detection (ADR 0350). A tile is keyed by the exact bytes of every texture it binds, cut to its
   footprint plus the shader's farthest read; the constants at the top of `far_levels.py` follow the shader. A shader edit
   makes every tile cold.

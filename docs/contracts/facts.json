@@ -9490,7 +9490,7 @@
    "id": "map.bake_folder",
    "sees": "everything drawn from a map's own baked records (cave shells, ways, front stairs, mouth seats, room floors, frame lands, people, edges and side pieces, rooms, play zones, features, room notes, layout, compiled overlay): read from the bake of the map that is loaded, never the shipped bake under a made-up or other map",
    "stage": "shared map",
-   "owner": "src/shared/map/bake_folder.gd:in_map",
+   "owner": "src/shared/map/map_bake.gd:in_map",
    "record": "MapCatalogue.bake_folder: BakeFolder.folder() when the map is read from its file (MapCatalogue.load_map), the folder BakedFixture baked a made-up map into, \"\" for a map with no bake (its readers read nothing)",
    "readers": [
     "src/shared/map/tile_store.gd",
