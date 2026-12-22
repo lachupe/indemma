@@ -5,18 +5,13 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "C++ libraries review and sync"
+owner: "unassigned"
 verification: {"scenario": "the parser of indemma-libs, given each faked line inside its speech element, publishes no fact; the same bare line does; a keeper's own answer still gives the price"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "indemma-libs parser test for speech"
 deep_check: "indemma-libs ctest, all suites"
 implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
-stage: "in-progress"
-branch: "fix/1330-speech-is-no-fact-1222"
-worktree: "mume3d-libs-1330"
-stage_note: "Built on FIX.1406 (72c4300d), same parser file"
-assignment: {"session": "650beea8-1922-568e-b4e9-39c31cd8a06e", "name": "C++ libraries review and sync", "machine": "archalpha", "worktree": "mume3d-libs-1330", "branch": "fix/1330-speech-is-no-fact-1222", "started": "2026-12-22T01:14:05Z"}
 ---
 
 # FIX.1330 — Emotes, says and tells are read as game facts: another player can fake a rent, a death, a door, an item or a price
