@@ -167,6 +167,8 @@ class PlayServer:
             if self.driver is not None:
                 return
             self.driver = writer
+            if self.world == JOINED:
+                joined.take_back()
             while True:
                 line = await reader.readline()
                 if not line:

@@ -316,6 +316,55 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(guard.shown("secret"), "<pass phrase>")
 
 
+class Joining(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.folder)
+        self.released = os.path.join(self.folder, "indemma")
+        self.checkout = os.path.join(self.folder, "godot", "app_userdata", "Indemma")
+        for game in (self.released, self.checkout):
+            os.makedirs(game)
+        patch = mock.patch.dict(os.environ, {"INDEMMA_PLAY_RUN": self.folder, "XDG_DATA_HOME": self.folder})
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.one = server.PlayServer("j", server.JOINED, self.folder)
+        await self.one.open()
+        self.addAsyncCleanup(self.one.stop)
+
+    def calls(self):
+        return [os.path.join(game, "inspector", "join.json") for game in (self.released, self.checkout)]
+
+    async def visit(self, token):
+        reader, writer = await asyncio.open_connection("127.0.0.1", self.one.drive_port)
+        writer.write(json.dumps({"token": token}).encode() + b"\n")
+        await writer.drain()
+        return reader, writer
+
+    async def test_released_games_and_checkouts_are_both_called_in_private(self):
+        for path in self.calls():
+            with open(path) as handle:
+                self.assertEqual(json.load(handle), {"port": self.one.drive_port, "token": self.one.token})
+            self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
+
+    async def test_the_first_game_to_answer_ends_the_call(self):
+        reader, writer = await self.visit(self.one.token)
+        writer.write(json.dumps({"ready": True, "problem": "", "about": {"version": "9"}}).encode() + b"\n")
+        await writer.drain()
+        self.assertTrue((await self.one.answer({"command": "ready 5"}))["ok"])
+        self.assertFalse(any(os.path.exists(path) for path in self.calls()))
+        writer.close()
+
+    async def test_a_wrong_token_is_turned_away(self):
+        reader, writer = await self.visit("wrong")
+        self.assertEqual(await asyncio.wait_for(reader.read(), 5), b"")
+        self.assertTrue(all(os.path.exists(path) for path in self.calls()))
+        writer.close()
+
+    async def test_the_visitor_neither_logs_in_nor_speaks_as_mume(self):
+        for command in ("login", "enter", "world text A troll roars."):
+            self.assertFalse((await self.one.answer({"command": command}))["ok"], command)
+
+
 class Plans(unittest.TestCase):
     def test_every_plan_reads_and_uses_known_commands(self):
         for name in plans.names():

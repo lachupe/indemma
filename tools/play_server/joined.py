@@ -6,28 +6,30 @@ import os
 REFUSED = "this session joined a running game: it has no MUME of its own to make say or do anything"
 
 
-def folder():
+def folders():
     data = os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share")
-    return os.path.join(data, "godot", "app_userdata", "Indemma", "inspector")
+    games = (os.path.join(data, "indemma"), os.path.join(data, "godot", "app_userdata", "Indemma"))
+    return [os.path.join(game, "inspector") for game in games if os.path.isdir(game)]
 
 
 def call(port, token):
-    os.makedirs(folder(), mode=0o700, exist_ok=True)
-    path = os.path.join(folder(), "join.json")
-    beside = path + ".new"
-    if os.path.exists(beside):
-        os.remove(beside)
-    with os.fdopen(os.open(beside, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as handle:
-        json.dump({"port": port, "token": token}, handle)
-    os.replace(beside, path)
-    return path
+    for folder in folders():
+        os.makedirs(folder, mode=0o700, exist_ok=True)
+        path = os.path.join(folder, "join.json")
+        beside = path + ".new"
+        if os.path.exists(beside):
+            os.remove(beside)
+        with os.fdopen(os.open(beside, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as handle:
+            json.dump({"port": port, "token": token}, handle)
+        os.replace(beside, path)
 
 
 def take_back():
-    try:
-        os.remove(os.path.join(folder(), "join.json"))
-    except FileNotFoundError:
-        pass
+    for folder in folders():
+        try:
+            os.remove(os.path.join(folder, "join.json"))
+        except FileNotFoundError:
+            pass
 
 
 class Joined:

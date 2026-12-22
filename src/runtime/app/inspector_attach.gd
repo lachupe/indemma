@@ -383,6 +383,7 @@ func press_keys(rest: String) -> Dictionary:
 	if names.is_empty():
 		return failed("key [Ctrl+][Shift+][Alt+]KEY")
 	var event := InputEventKey.new()
+	var code: Key = KEY_NONE
 	for part: String in names:
 		match part.capitalize():
 			"Ctrl": event.ctrl_pressed = true
@@ -390,11 +391,12 @@ func press_keys(rest: String) -> Dictionary:
 			"Alt": event.alt_pressed = true
 			"Meta": event.meta_pressed = true
 			_:
-				event.keycode = OS.find_keycode_from_string(part)
-				event.physical_keycode = event.keycode
-				if event.keycode == KEY_NONE:
+				code = OS.find_keycode_from_string(part)
+				if code == KEY_NONE:
 					return failed("unknown key %s" % part)
-	if event.keycode == KEY_NONE:
+	event.keycode = code
+	event.physical_keycode = code
+	if code == KEY_NONE:
 		return failed("a chord needs a key besides %s" % ", ".join(MODIFIERS))
 	for pressed: bool in [true, false]:
 		var turn: InputEventKey = event.duplicate()

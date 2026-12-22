@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-21
+checked: 2026-12-22
 ---
 # Play tests: the game, its interface and its talk with MUME
 
@@ -41,6 +41,10 @@ tools/play_server.py do "watch from=mume holds=Room.Info limit=5" "stop"
 - `send` is a line as the client sends it; `typed` is one as the player types it, aliases and client commands included.
 - `world ...` makes the stand-in do what a test needs: a line, a GMCP package, a person, another room, raw bytes, a lost
   link, or MUME's side of an earlier recording (`world replay FILE`).
+- Spam, as MUME sends it: `world before|ahead|behind COMMAND LINE` puts a line around the next answer to COMMAND, `before` with a
+  prompt of its own, `ahead` and `behind` inside the answer's block.
+- Where words land: `placed` lists MUME's lines with the tabs they reached, `lands [2s] TAB WORDS` and `lands nowhere WORDS` check it;
+  `read [WINDOW]` gives an open window's words, `reads [5s] WINDOW WORDS` waits for them.
 - The stand-in knows moving, doors, looking, a few items, positions, rent and quit. It is no proof of what MUME itself says:
   copy a new line from a recording before teaching it one.
 - `--pictures` draws on the GPU and counts as a capture (CAPTURES).
@@ -73,11 +77,27 @@ Everything is one ordered record. Each line says who it is `from`:
 - React: `react NAME from=core /PATTERN/ do COMMAND`, at most once a second and 50 times. On the real MUME a reaction only
   watches (note, state, look, picture, hold): a character that answers by itself is a robot.
 
+## Look into the game the player runs
+
+For "something is wrong right now": a session joins the player's own running game, released or started from a checkout (FEAT.720).
+
+1. The player turns on the developer options (off as shipped). From then on the game keeps the last ten minutes and looks once a
+   second for a call from this machine. Turning them off ends the visit and drops the way in.
+2. `tools/play_server.py join`, then `do --name=joined COMMAND ...`. `stop` leaves; the game plays on.
+
+- Look: `about`, `state`, `errors`, `frames`, `dialogs [NAME]`, `story [SECONDS]`, `find WORD`, `look PATH`, `rooms WORDS`, and `watch`
+  from the moment of joining. What happened before is in `story`.
+- Keep: `moment NAME` holds the ten minutes before now, `save NAME` writes them with the state beside the game's own data.
+- Act: `send`, `typed`, `press`, `set`, `call`, `hold` and the like. The player sees a sign while a session is attached and a line in
+  the terminal for every such command. A `hold` ends by itself after ten seconds.
+- This is the player's own character on the real MUME, without the relay's guard. Send only while the player is there and asked for it;
+  never a loop or a reaction that sends. `login`, `enter` and `world` are refused.
+
 ## As an MCP server
 
 The checkout's `.mcp.json` offers it as `indemma-play` to a session started there. From another folder:
-`claude mcp add indemma-play -- python3 -B <indemma>/tools/play_server.py mcp`. Tools: `play_start`, `play_do`, `play_picture`,
-`play_plans`, `play_check`, `play_stop`. None of them attends.
+`claude mcp add indemma-play -- python3 -B <indemma>/tools/play_server.py mcp`. Tools: `play_start`, `play_join`, `play_do`,
+`play_picture`, `play_plans`, `play_check`, `play_stop`. None of them attends.
 
 ## With the player there
 
