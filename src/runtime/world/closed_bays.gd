@@ -64,6 +64,13 @@ func over(groups: Dictionary) -> Dictionary:
 func width_of(mesh_name: String) -> float:
 	return TypedRead.num(TypedRead.dict(meshes, mesh_name), "width", GAP)
 
+func height_of(mesh_name: String) -> float:
+	return TypedRead.num(TypedRead.dict(meshes, mesh_name), "height", 1.0)
+
+func refitted(pose: Transform3D, from: String, to: String) -> Transform3D:
+	var tall := height_of(from) / height_of(to)
+	return Transform3D(Basis(pose.basis.x * width_of(from) / width_of(to), pose.basis.y * tall, pose.basis.z), pose.origin)
+
 func filled(pose: Transform3D, along: float, reach: float, width: float) -> Array:
 	var hand := signf(along)
 	var single := reach < WIDE

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import pairwise
 
 from bake.shared.grid import CELL_UNITS
@@ -171,6 +171,16 @@ def row_covers(row: tuple[str, list[Cell]], stopped: set[tuple[str, str]], house
                          tuple(side for side in SIDES if side not in mates and (cell.key, side) not in stopped), (),
                          tuple(side for side in ridge if house.get(cell.key, "") != house.get(mates[side].key, ""))))
     return out
+
+
+def apart(cover: Cover, freed: tuple[str, ...]) -> Cover:
+    ridge, run = tuple(side for side in cover.ridge if side not in freed), cover.ridge + cover.gables
+    axis = max(ACROSS, key=lambda one: sum(side not in ACROSS[one] for side in run))
+    ends = () if len(ridge) > 1 else tuple(FACING[side] for side in ridge) or tuple(side for side in SIDES if side not in ACROSS[axis])
+    gutters = tuple(side for side in cover.gutters if side not in freed and side not in ends)
+    met = tuple(side for side in cover.met if side not in freed)
+    over = tuple(side for side in SIDES if (side in cover.over or side in freed) and (side not in met or side in ends))
+    return replace(cover, ridge=ridge, gables=ends, over=over, gutters=gutters, party=tuple(side for side in cover.party if side in ridge + gutters), met=met)
 
 
 class Rows:

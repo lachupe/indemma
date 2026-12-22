@@ -43,7 +43,7 @@ func over(groups: Dictionary) -> Dictionary:
 		if not gone.is_empty() and is_pier(mesh_name):
 			kept = poses.filter(stays)
 		if plain != mesh_name:
-			made[group + "|" + plain] = ClosedBays.laid(row, plain, poses.map(func(pose: Transform3D) -> Transform3D: return refitted(pose, mesh_name, plain)))
+			made[group + "|" + plain] = ClosedBays.laid(row, plain, poses.map(func(pose: Transform3D) -> Transform3D: return bays.refitted(pose, mesh_name, plain)))
 		elif kept.size() == poses.size():
 			made[group] = row
 		elif not kept.is_empty():
@@ -52,13 +52,6 @@ func over(groups: Dictionary) -> Dictionary:
 
 func stays(pose: Transform3D) -> bool:
 	return gone.all(func(corner: Vector3) -> bool: return RectIndex.flat(pose.origin - corner, false).length() > PIER_REACH)
-
-func refitted(pose: Transform3D, from: String, to: String) -> Transform3D:
-	var tall := height_of(from) / height_of(to)
-	return Transform3D(Basis(pose.basis.x * bays.width_of(from) / bays.width_of(to), pose.basis.y * tall, pose.basis.z), pose.origin)
-
-func height_of(mesh_name: String) -> float:
-	return TypedRead.num(TypedRead.dict(bays.meshes, mesh_name), "height", 1.0)
 
 func plain_of(mesh_name: String) -> String:
 	var file := mesh_name.trim_prefix(ClosedBays.KIT).get_slice(":", 0)

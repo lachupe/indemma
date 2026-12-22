@@ -8,6 +8,7 @@ import itertools
 import json
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,26 +79,26 @@ def touching(one: list, other: list) -> str:
     return more if gap[i] > 0 else less
 
 
-def stops(rows: dict, stands: dict, held: dict[str, dict], cells: list[B.Cell]) -> set[tuple[str, str]]:
-    out = set()
+def stops(rows: dict, stands: dict, held: dict[str, dict], cells: list[B.Cell]) -> dict[tuple[str, str], list[str]]:
+    out = collections.defaultdict(list)
     for cell in cells:
         for other, row in rows.items():
             side = touching(rows[cell.key], row) if other != cell.key and row[4] == rows[cell.key][4] and float(row[5]) > float(rows[cell.key][5]) - 0.01 else ""
             if side and (other in held or stands.get(other, False)):
-                out.add((cell.key, side))
-    return out
+                out[(cell.key, side)].append(other)
+    return dict(out)
 
 
-def risen(rows: dict, under: dict[str, B.Cover], cells: list[B.Cell], profile: B.Profile) -> set[tuple[str, str]]:
-    out = set()
+def risen(rows: dict, under: dict[str, B.Cover], cells: list[B.Cell], profile: B.Profile) -> dict[tuple[str, str], list[str]]:
+    out = collections.defaultdict(list)
     for cell in cells:
         for other, cover in under.items():
             rise = level_of(rows[cell.key]) - level_of(rows[other])
             top = profile.height(0.0, cover.half)
             side = touching(rows[cell.key], rows[other]) if 0.01 < rise < top - profile.wall_top else ""
             if side and B.FACING[side] in cover.ridge + cover.gables:
-                out.add((cell.key, side))
-    return out
+                out[(cell.key, side)].append(other)
+    return dict(out)
 
 
 def past_floors(cover: B.Cover, side: str, profile: B.Profile, higher: tuple[Higher, ...]) -> set[str]:
@@ -128,6 +129,42 @@ def clear_of_floors(rows: dict, cover: B.Cover, profile: B.Profile) -> B.Cover:
     cut = {(side, half) for side in over for half in met[side]}
     cut |= {(half, side) for side, half in cut if half in over and half not in cover.gables}
     return dataclasses.replace(cover, over=over, short=tuple(sorted(cut)))
+
+
+def under_floors(rows: dict, covers: list[B.Cover], profile: B.Profile) -> dict[tuple[str, str], list[str]]:
+    out = {}
+    for cover, side in itertools.product(covers, B.SIDES):
+        room, one = cover.cell.key, cover if side in cover.over else B.apart(cover, (side,))
+        out[(room, side)] = [other for other, row in rows.items() if row and side in past_floors(one, side, profile, higher_rooms({room: rows[room], other: row}, room, [room], profile.wall_top))]
+    return out
+
+
+def ways_shown(ways: list[dict]) -> set[tuple[str, str]]:
+    out = set()
+    for faces in (list(way["faces"].values()) for way in ways):
+        if any(face.get("exit") for face in faces) and not plots_beside.concealed(faces):
+            out |= {(str(face["room"]), str(face.get("dir", ""))) for face in faces}
+    return out
+
+
+def changed(own: list[dict], other: list[dict]) -> dict:
+    was, now = {row["key"]: row for row in own}, {row["key"]: row for row in other}
+    return {"gone": [key for key, row in was.items() if now.get(key) != row], "placements": [row for key, row in now.items() if was.get(key) != row]}
+
+
+def untold_of(rows: dict, cover: B.Cover, beside: list[dict[tuple[str, str], list[str]]], shown: set[tuple[str, str]],
+              lay: Callable[[dict, B.Cover, tuple[str, ...]], dict], known: tuple[str, ...] = ()) -> dict:
+    room, own, tells = cover.cell.key, lay(rows, cover, ()), {}
+    for side in B.SIDES:
+        rooms = sorted({other for found in beside for other in found.get((room, side), [])}, key=int)
+        if rooms and side not in known and (room, side) not in shown:
+            tells[side] = rooms
+    made = []
+    for sides in (sides for count in range(1, len(tells) + 1) for sides in itertools.combinations(tells, count)):
+        gone = {other for side in sides for other in tells[side]}
+        plan = lay({other: row for other, row in rows.items() if other not in gone}, B.apart(cover, sides), sides)
+        made.append({"sides": list(sides), "beside": plan["beside"], **changed(own["placements"], plan["placements"])})
+    return {"tells": tells, "untold": made}
 
 
 def blocks_of(covers: list[B.Cover]) -> dict[str, str]:
@@ -163,7 +200,7 @@ def stands_in(world, rows: dict) -> dict[str, bool]:
     return {room: bool(world.rooms[room].get("stops_eave")) for room in rows if room in world.rooms}
 
 
-def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "") -> dict[str, dict]:
+def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "", shown: set[tuple[str, str]] = frozenset()) -> dict[str, dict]:
     held = held_in(world, rows)
     levels = collections.defaultdict(list)
     for room in sorted(held, key=int):
@@ -178,34 +215,48 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "") -> dict
         axes = B.lines_of(whole, {cell.key: lines[(cell.x, cell.y)] for cell in whole if (cell.x, cell.y) in lines})
         lines.update({(cell.x, cell.y): axes[cell.key] for cell in whole if cell.key in axes})
         cells = [cell for cell in whole if not held[cell.key]["capped"]]
-        met = risen(rows, under, cells, profile)
-        covers = B.covers(cells, stops(rows, stands, held, cells) | met, axes, houses, met)
-        covers = B.covers(cells, stops(rows, stands, held, cells) | {(c.cell.key, side) for c in covers for side in c.met if side not in c.gables}, axes, houses, met)
-        covers = [clear_of_floors(rows, cover, profile) for cover in covers]
+        met, stopped = risen(rows, under, cells, profile), stops(rows, stands, held, cells)
+        covers = B.covers(cells, {*stopped, *met}, axes, houses, met)
+        whole = B.covers(cells, {*stopped, *((c.cell.key, side) for c in covers for side in c.met if side not in c.gables)}, axes, houses, met)
+        covers = [clear_of_floors(rows, cover, profile) for cover in whole]
         inner, blocks = B.inner_corners(covers), blocks_of(covers)
         finish = finish_of(looks, shape, look)
-        for cover in covers:
+        at, floors = {(c.x, c.y): c.key for c in cells}, under_floors(rows, whole, profile)
+
+        def lay(left: dict, one: B.Cover, freed: tuple[str, ...] = ()) -> dict:
+            turned = {corner for corner in inner[one.cell.key] if not set(corner) & set(freed)}
+            return {"beside": {side: at[B.beside(one.cell, side)] for side in one.ridge + one.gutters}, "placements": B.rows_of(clear_of_floors(left, one, profile), profile, finish, turned)}
+
+        for cover, bare in zip(covers, whole, strict=True):
             cell = cover.cell
             under[cell.key] = cover
-            beside = {side: next(c.key for c in cells if (c.x, c.y) == B.beside(cell, side)) for side in cover.ridge + cover.gutters}
-            out[cell.key] = {"family": "elven", "block": blocks[cell.key], "frame": frame, "size": [cell.wide, cell.deep], "beside": beside, "wall_top": profile.wall_top, "wall_head": finish["gable"],
-                             "placements": B.rows_of(cover, profile, finish, inner[cell.key])}
+            own, untold = lay(rows, bare), untold_of(rows, bare, [stopped, met, floors], shown, lay)
+            out[cell.key] = {"family": "elven", "block": blocks[cell.key], "frame": frame, "size": [cell.wide, cell.deep], "beside": own["beside"],
+                             "wall_top": profile.wall_top, "wall_head": finish["gable"], "placements": own["placements"], **(untold if untold["tells"] else {})}
     return out
 
 
-def shares_in(world, rows: dict, looks: dict, roofs: dict[str, dict], joined: list[list[str]], name: str = "") -> dict[str, dict]:
+def shares_in(world, rows: dict, looks: dict, roofs: dict[str, dict], joined: list[list[str]], name: str = "",
+              shown: set[tuple[str, str]] = frozenset()) -> dict[str, dict]:
     held, stands, shape = held_in(world, rows), stands_in(world, rows), shape_of(looks, name)
     profile, out = B.Profile(**shape["profile"]), {}
     for tops in joined:
         row, finishes = B.row_of([roof_cell(room, rows[room]) for room in tops]), {held[room]["look"] for room in tops}
         if row is None or len(finishes) != 1:
             raise NoJoin("no ridge along the longer side runs through all of the rooms %s under one covering" % ", ".join(tops))
-        covers = B.row_covers(row, stops(rows, stands, held, row[1]), {room: held[room]["house"] for room in tops})
+        stopped = stops(rows, stands, held, row[1])
+        covers = B.row_covers(row, set(stopped), {room: held[room]["house"] for room in tops})
+        floors = under_floors(rows, covers, profile)
         finish, order = finish_of(looks, shape, finishes.pop()), [cell.key for cell in row[1]]
         for at, cover in enumerate(covers):
             mates = {side: order[at + (1 if side in ("east", "north") else -1)] for side in cover.ridge}
-            share = {"block": min(tops, key=int), "beside": mates, "placements": B.rows_of(clear_of_floors(rows, cover, profile), profile, finish)}
-            out[cover.cell.key] = {field: value for field, value in share.items() if roofs[cover.cell.key][field] != value}
+
+            def lay(left: dict, one: B.Cover, _freed: tuple[str, ...] = (), finish: dict = finish, mates: dict = mates) -> dict:
+                return {"beside": mates, "placements": B.rows_of(clear_of_floors(left, one, profile), profile, finish)}
+
+            share = {"block": min(tops, key=int), **lay(rows, cover), **untold_of(rows, cover, [stopped, floors], shown, lay, cover.ridge)}
+            alone = {"tells": {}, "untold": [], **roofs[cover.cell.key]}
+            out[cover.cell.key] = {field: value for field, value in share.items() if alone[field] != value}
     return out
 
 
@@ -332,14 +383,15 @@ def build(name: str = "", world=None) -> dict:
     edges = read(ROOT / "data" / "world" / "edges.json.gz")
     frames, ways = edges["frames"], list(edges["sides"]["rows"].values())
     roofs: dict[str, dict] = {}
+    shown = ways_shown(ways)
     for frame in looks["places"]:
-        roofs.update(roofs_in(world, frame, frames[frame]["rooms"], looks, name))
+        roofs.update(roofs_in(world, frame, frames[frame]["rooms"], looks, name, shown))
     under = columns_of([list(map(str, cluster["rooms"])) for cluster in world.clusters.values()], roofs, frames)
     stable = stable_keys()
     joined = joined_houses(plot_house.table()["joined"]["houses"], {key: room for room, key in stable.items()}, roofs, under)
     for frame in looks["places"]:
         tops = [tops for tops in (tops_of(rooms, under) for rooms in joined) if len(tops) > 1 and roofs[tops[0]]["frame"] == frame]
-        for room, share in shares_in(world, frames[frame]["rooms"], looks, roofs, tops, name).items() if tops else ():
+        for room, share in shares_in(world, frames[frame]["rooms"], looks, roofs, tops, name, shown).items() if tops else ():
             roofs[room].update({"joined": share} if share else {})
     return {"schema": "house-kit-roofs-1", "roofs": roofs, "houses": house_table(roofs, under, frames, ways, stable, joined, edges["edges"])}
 

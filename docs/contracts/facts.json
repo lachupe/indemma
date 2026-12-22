@@ -12063,6 +12063,44 @@
    "state": "settled"
   },
   {
+   "id": "house.untold_side",
+   "sees": "on which sides a known elven room is drawn as if nothing stood beside it, with Discovery on: every room its roof stops, meets or runs on to there is unknown (neither drawn nor standing with its outside), and no way the player can see leads through that side; a hidden way counts once it is found. There the roof has the eave, or the gable with its boards, of an open side (building.elven_roof_plan) and the wall its front bays (house.untold_walls), so the outside never tells of a room the player does not know. Once one of those rooms is known, roof and wall are as with Discovery off",
+   "stage": "6 game",
+   "owner": "src/runtime/houses/house_kit_roofs.gd:untold_sides",
+   "record": "none stored; data/house_kit/elven_roofs.json `roofs` tells, the rooms by side (a file without it tells of none), and the profile's visits, sights and finds over data/world/ways.json.gz#sides",
+   "readers": [
+    "src/runtime/world/untold_walls.gd",
+    "src/runtime/world/window_roofs.gd",
+    "src/runtime/world/side_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/untold_sides_smoke.gd"
+   ],
+   "drawn_check": "tests/untold_sides_smoke.gd (Discovery off, nothing known, the room beyond unknown and known, a way in view, a hidden one unfound and found, none, a house that shows its outside)",
+   "ticket": "FIX.1525 (ADR 0011, 0504)",
+   "state": "settled"
+  },
+  {
+   "id": "house.untold_walls",
+   "sees": "how the kit wall of an elven room looks on a side drawn as if nothing stood beside it (house.untold_side): outside, each whole bay is the kit's `front` bay for its place, counted from both corners inward as the bake lays an open side; inside, the wall stays as it is",
+   "stage": "6 game",
+   "owner": "src/runtime/world/untold_walls.gd:over",
+   "record": "none stored; made from the side's own pieces (after house.closed_bays, house.painted_arch and house.joined_walls) and data/props/wall_kits.json `front`",
+   "readers": [
+    "src/runtime/world/side_kit_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/untold_sides_smoke.gd"
+   ],
+   "drawn_check": "tests/untold_sides_smoke.gd (sides of four lengths and four directions, either face outside; every kit's front)",
+   "ticket": "FIX.1525",
+   "state": "settled"
+  },
+  {
    "id": "house.side_concealed",
    "sees": "how the side of a hidden way looks before the player knows it: with Discovery on, a way some face of which is secret and covered, not found from either face, and not seen (no room was visited whose own face is an exit that shows it), counts as no way. The street follows every such way, at a house or not: an unbroken pavement, no trodden entry, no rise to a threshold. The wall follows it only where a house stands (HouseDoor.house_on(): a planned house, or a room under a roof of the kit that fits it, its own or that of the upper room of its house straight over it: HouseKitRoofs.roofed()) and lays one: whole wall, a planned house's own frame, under a kit roof the bays beside the way (house.closed_bays), no opening, leaf, cover or label (a painted door may stand on it: house.shut); any other wall keeps its cover. Props keep clear of the door in every state (FIX.1284)",
    "stage": "6 game",
@@ -15030,10 +15068,10 @@
   },
   {
    "id": "building.elven_roof_plan",
-   "sees": "the roof over an elven house of the Grey Havens and Rivendell: one roof over all houses that touch, with its ridges, hips, valleys, gables and eaves, its curve, and whether it is grey slate or white tile; for the rooms a hand joined also their shares of one roof over their rectangle, its ridge along the longer side, drawn only while they stand as one house (house.one_house)",
+   "sees": "the roof over an elven house of the Grey Havens and Rivendell: one roof over all houses that touch, with its ridges, hips, valleys, gables and eaves, its curve, and whether it is grey slate or white tile; for the rooms a hand joined also their shares of one roof over their rectangle, its ridge along the longer side, drawn only while they stand as one house (house.one_house); and for a side where only unknown rooms stand the edge of an open side, drawn while house.untold_side says so",
    "stage": "house kit export",
    "owner": "tools/house_lab/elven_roofs.py:build",
-   "record": "data/house_kit/elven_roofs.json `roofs`: each room's own roof, and `joined`, what differs in its share of the joined house's; `houses`: `joined`, the rooms of a hand's row in plot_houses.json, and `runs_on`, the corners where their outer wall passes from room to room and no other wall meets it",
+   "record": "data/house_kit/elven_roofs.json `roofs`: each room's own roof, and `joined`, what differs in its share of the joined house's, `tells`, the rooms each side's edge tells of, and `untold`, what differs in the roof for each set of those sides; `houses`: `joined`, the rooms of a hand's row in plot_houses.json, and `runs_on`, the corners where their outer wall passes from room to room and no other wall meets it",
    "readers": [
     "src/runtime/houses/house_kit_roofs.gd",
     "tools/house_drawers.py"
@@ -15045,7 +15083,7 @@
     "tests/elven_lids_map_smoke.gd"
    ],
    "drawn_check": "tests/test_family_parts.py lays blocks of every shape and asks that each spot lies under one sheet, that sheets meet at the same height over a party line, and that every outer side is closed down to the wall's top",
-   "ticket": "FEAT.633, FEAT.692",
+   "ticket": "FEAT.633, FEAT.692, FIX.1525",
    "state": "settled"
   },
   {

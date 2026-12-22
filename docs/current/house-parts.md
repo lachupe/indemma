@@ -146,6 +146,12 @@ The game asks one question for roof and walls, `HouseKitRoofs.one_house`: a hand
 way between them is unfound. Then the rooms draw their shares, and `JoinedWalls` lays the wall between them in plain bays (its ways stay) and leaves out the pier where their outer wall runs on (`runs_on`). A pier stays where another
 wall, a courtyard's say, meets the house. Until then every piece is that of rooms nobody joined, so nothing outside tells of a room the player has not found. The bake lays all walls and piers as before; it knows nothing of this.
 
+**A side beside a room nobody knows.** With Discovery on, an elven room the player knows is drawn, on a side where only unknown rooms stand and through which no way in view leads, as if nothing stood there
+(ADR 0011). `HouseKitRoofs.untold_sides` is the one question. A room is known when it is drawn or its house shows its outside; a hidden way counts once found. `elven_roofs` names the rooms by side as `tells` on the
+roof row: those the roof stops at, those its ridge or gutter runs on to, and a higher room whose floor cuts it. `untold` holds, for each set of such sides, what differs in the roof: an eave, or a gable with its boards
+where the ridge ran on. Below, `UntoldWalls` turns the bays that look outward into the kit's `front` bays; inside, the wall stays. When one of the rooms becomes known, roof and wall are built again in the same
+refresh. A corner of an eave cut by an unknown higher room round the corner stays cut. A ground room under another room's roof has no such side. A file without the two fields draws as before.
+
 The parts are `assets/house_parts/elven/` (`tools/blender/elven_parts.py`): eave run with a ribbed cove that starts on the wall's top and reaches the lip, so no gap is left between
 wall and roof, its mitred corner, ridge, hip, valley, verge with its curled foot, spire and gable window.
 
