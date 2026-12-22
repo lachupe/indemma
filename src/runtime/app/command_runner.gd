@@ -250,15 +250,20 @@ static func kept_values(context: Dictionary) -> Dictionary:
 	return {}
 
 func quick(args: String, context: Dictionary) -> void:
-	if QuickLine.head_of(args).place.is_empty():
+	var place: String = QuickLine.head_of(args).place
+	if place.is_empty():
 		quick_reply(ports.ui.hud.quick.quick_command(args, kept_values(context)))
 	else:
-		quick_reply(places.save(args))
+		quick_reply(places.save(args) if engine.rule.is_empty() else QuickPlaces.refused_rule("#quick", place))
 	if args.strip_edges().is_empty():
 		engine.said.emit(places.listing(), false)
 
 func unquick(args: String, _context: Dictionary) -> void:
-	quick_reply(ports.ui.hud.quick.unquick_command(args) if QuickLine.head_of(args).place.is_empty() else places.take(args))
+	var place: String = QuickLine.head_of(args).place
+	if place.is_empty():
+		quick_reply(ports.ui.hud.quick.unquick_command(args))
+	else:
+		quick_reply(places.take(args) if engine.rule.is_empty() else QuickPlaces.refused_rule("#unquick", place))
 
 func start_places() -> void:
 	places.playing = func() -> bool: return ports.session.gate.playing()
@@ -1238,6 +1243,10 @@ static func over_gui(viewport: Viewport) -> bool:
 
 func load_rules(character: String, display_name: String = "") -> void:
 	var switched: bool = character != character_name
+	if switched:
+		engine.forget_fired()
+		if not character_name.is_empty():
+			timers.forget()
 	character_name = character
 	character_display_name = display_name.strip_edges()
 	if character_display_name.is_empty() and not character.is_empty():

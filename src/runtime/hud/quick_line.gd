@@ -8,6 +8,7 @@ const PLACES: PackedStringArray = ["-room", "-mob", "-item"]
 const LAYERS: PackedStringArray = ["-char", "-core"]
 const FOR_OPTION: String = "-for"
 const PRIORITY_OPTION: String = "-pri"
+const END_OF_OPTIONS: String = "--"
 const HERE: String = "here"
 const ROOM_PREFIXES: PackedStringArray = [RoomKey.SERVER_PREFIX, RoomKey.LINEAGE_PREFIX, RoomKey.LOCAL_PREFIX]
 
@@ -43,7 +44,48 @@ static func read(args: String) -> QuickLine:
 		out.error = "#quick %s goes with -room, -mob or -item, the saved buttons." % out.layer
 	elif not out.place.is_empty() and not is_inf(out.seconds):
 		out.error = "#quick %s: a saved button stands as long as its place does, so -for does not go with it." % out.place
+	elif not out.place.is_empty() and not numbered_value(out.command).is_empty():
+		out.error = "#quick %s: a saved button cannot hold $%s: it is empty by the time of the click." % [out.place, numbered_value(out.command)]
 	return out
+
+static func is_option(text: String) -> bool:
+	return text in LAYERS or text in PLACES or text in [FOR_OPTION, PRIORITY_OPTION, END_OF_OPTIONS]
+
+static func written_words(head: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var left: String = head.strip_edges()
+	while is_option(left.get_slice(" ", 0)):
+		var option: String = left.get_slice(" ", 0)
+		left = left.substr(option.length()).strip_edges()
+		if option == END_OF_OPTIONS:
+			break
+		out.append(option)
+		var value: String = left.get_slice(" ", 0)
+		if option in LAYERS or value.is_empty() or (option == ROOM and (value == left or not ("$" in value or is_room(value)))):
+			continue
+		out.append(value)
+		left = left.substr(value.length()).strip_edges()
+	out.append(left)
+	return out
+
+static func numbered_value(text: String) -> String:
+	for part: String in CommandEngine.split_commands(text):
+		var client: Array[String] = CommandEngine.split_client(part.strip_edges())
+		if not client.is_empty() and client[0] in CommandEngine.RAW and client[0] not in CommandEngine.TIMERS:
+			continue
+		var at: int = part.find("$")
+		while at >= 0:
+			var found: Array = CommandEngine.variable_at(part, at)
+			var named: String = found[0]
+			var next: int = found[1]
+			if part.substr(at + 1, 1) == "$":
+				next = at + 2
+			elif "$" in named:
+				named = numbered_value(named)
+			if named.length() == 1 and named.is_valid_int():
+				return named
+			at = part.find("$", next)
+	return ""
 
 static func is_room(text: String) -> bool:
 	if "=" in text:
@@ -60,7 +102,10 @@ func take_option() -> bool:
 		layer = option
 		rest = after
 		return true
-	if option not in PLACES and option != FOR_OPTION and option != PRIORITY_OPTION:
+	if option == END_OF_OPTIONS:
+		rest = after
+		return false
+	if not is_option(option):
 		return false
 	var value: String = after.get_slice(" ", 0)
 	if option in PLACES:

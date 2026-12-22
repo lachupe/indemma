@@ -127,6 +127,9 @@ func words_of(line: QuickLine) -> PackedStringArray:
 static func unknown_room(line: QuickLine) -> String:
 	return "the room you stand in is not known" if line.word == QuickLine.HERE else "no room %s" % line.word
 
+static func refused_rule(command: String, place: String) -> QuickButtons.Reply:
+	return QuickButtons.Reply.new("%s %s: an action, a timer or a script changes no saved button; #quick -for 30 LABEL=COMMAND stands for this session." % [command, place], true)
+
 func save(args: String) -> QuickButtons.Reply:
 	var line: QuickLine = QuickLine.read(args)
 	if not line.error.is_empty():
@@ -136,7 +139,7 @@ func save(args: String) -> QuickButtons.Reply:
 	var words: PackedStringArray = words_of(line)
 	if words.is_empty():
 		return QuickButtons.Reply.new("#quick -room: %s." % unknown_room(line), true)
-	var layer: InputProfile = engine.layer_of(line.layer)
+	var layer: InputProfile = written_in(line, words)
 	if layer == null:
 		return QuickButtons.Reply.new()
 	line.word = words[0]
@@ -150,7 +153,7 @@ func save(args: String) -> QuickButtons.Reply:
 	engine.hold(layer, "quick|" + line.key(), line)
 	if before != PackedStringArray([line.line()]):
 		engine.changed.emit("quicks", layer)
-	return QuickButtons.Reply.new("%s (%s)." % [line.line(), layer.name])
+	return QuickButtons.Reply.new("%s (%s).%s" % [line.line(), layer.name, hidden_by(layer, line, words)])
 
 func take(args: String) -> QuickButtons.Reply:
 	var line: QuickLine = QuickLine.head_of(args)
@@ -166,20 +169,21 @@ func take(args: String) -> QuickButtons.Reply:
 		return QuickButtons.Reply.new("#unquick -room: %s." % unknown_room(line), true)
 	if not stands_in_file(line, words):
 		return QuickButtons.Reply.new("No saved quick button %s for %s %s." % [line.label, line.place, words[0]])
-	var layer: InputProfile = engine.layer_of(line.layer) if not line.layer.is_empty() else engine.owner_of(engine.holder(saved_keys(line, words)))
+	var layer: InputProfile = written_in(line, words)
 	if layer == null:
 		return QuickButtons.Reply.new()
 	for key: String in saved_keys(line, words):
 		engine.drop(layer, key)
 	read()
-	var switched_off: bool = stands_in_file(line, words)
+	var hidden: String = hidden_by(layer, line, words)
+	var switched_off: bool = hidden.is_empty() and stands_in_file(line, words)
 	if switched_off:
 		line.word = words[0]
 		line.layer = ""
 		engine.hold(layer, "quick|" + line.key(), line)
 	engine.changed.emit("quicks", layer)
-	return QuickButtons.Reply.new("Quick button %s of %s %s %s (%s)." % [line.label, line.place, words[0],
-		"switched off" if switched_off else "removed", layer.name])
+	return QuickButtons.Reply.new("Quick button %s of %s %s %s (%s).%s" % [line.label, line.place, words[0],
+		"switched off" if switched_off else "removed", layer.name, hidden])
 
 func stands_in_file(line: QuickLine, words: PackedStringArray) -> bool:
 	return lines_at(line.place, words).any(func(one: QuickLine) -> bool: return one.label == line.label)
@@ -189,6 +193,13 @@ static func saved_keys(line: QuickLine, words: PackedStringArray) -> PackedStrin
 	for word: String in words:
 		out.append("quick|%s %s %s" % [line.place, word, line.label])
 	return out
+
+func written_in(line: QuickLine, words: PackedStringArray) -> InputProfile:
+	return engine.layer_of(line.layer) if not line.layer.is_empty() else engine.owner_of(engine.holder(saved_keys(line, words)))
+
+func hidden_by(layer: InputProfile, line: QuickLine, words: PackedStringArray) -> String:
+	var over: InputProfile = engine.above(layer, saved_keys(line, words))
+	return "" if over == null else " The one in %s stands over it." % over.name
 
 func listing() -> String:
 	var said: Dictionary[String, String] = {}

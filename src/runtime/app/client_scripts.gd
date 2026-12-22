@@ -373,13 +373,14 @@ func stop_all(why: String = "") -> void:
 		say("Stopped %s: %s." % [", ".join(stopped), why])
 
 func may_send(script: ClientScript) -> bool:
-	if run_of(script) == null:
+	var one: Run = run_of(script)
+	if one == null:
 		return false
 	var at: float = engine.clock.call()
 	if engine.cap.take(at):
 		return true
-	say("Your rules and scripts sent %d lines or commands within a second: script %s stopped." % [SENDS_A_SECOND, script.script_name], true)
-	stop_script(script)
+	_tell(one, "Your rules and scripts sent %d lines or commands within a second: script %s stopped." % [SENDS_A_SECOND, script.script_name])
+	_end(one)
 	return false
 
 func send_from(script: ClientScript, text: String) -> void:

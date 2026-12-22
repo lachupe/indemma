@@ -31,11 +31,15 @@ func sums() -> void:
 	var made: CommandEngine = engine()
 	made.vars["n"] = "4"
 	made.vars["mob"] = "an orc"
+	made.vars["none"] = ""
+	made.vars["half"] = "3.5"
 	var wanted: Dictionary[String, String] = {
 		"$n + 1": "5", "2 + 3 * 4": "14", "(2 + 3) * 4": "20", "10 - 3 - 2": "5", "7 / 2": "3", "-7 / 2": "-3", "7 / 2.0": "3.5",
 		"7 % 4": "3", "0.1 + 0.2 == 0.3": "1", "-$n": "-4", "2 * -3": "-6", "!0": "1", "!$n": "0", "1 - 1": "0", "0 * -1": "0",
 		"$n > 3 && $n < 5": "1", "$n > 4 || $n == 1": "0", "1 || 0 && 0": "1", "$n >= 4": "1", "$n <= 3": "0", "$n != 4": "0",
 		"$mob == \"an orc\"": "1", "$mob == 'An orc'": "0", "\"$mob!\"": "an orc!", "$gmcp.Char.Vitals.hp + 1": "43", "${n}+1": "5",
+		"6 / 2.0 / 4": "0.75", "$half / 2": "1.75", "9007199254740 * 2": "18014398509480", "$none < 5": "0", "$none >= 5": "0", "$none + 1": "", "-$none": "", "1 / $none": "",
+		"$none == 0": "0", "$none == \"\"": "1", "!($none >= 5)": "1",
 		"0 && $nobody": "0", "1 || $nobody": "1", "$n == 4.0": "1", "$n": "4",
 	}
 	for text: String in wanted:
@@ -107,6 +111,17 @@ func branches() -> void:
 	check(typed(made, "greet") == ["say hello"] and typed(made, "greet Kili") == ["say hello Kili"], "an alias tells whether it was given a word")
 	check(made.variables_of("#if ($a > 1) {say $b};#else say $c") == PackedStringArray(["b", "c"]), "what a line's commands read is found inside its branches")
 
+func by_hand() -> void:
+	var made: CommandEngine = engine()
+	var seen: Array[bool] = []
+	made.handlers["probe"] = func(_args: String, _context: Dictionary) -> void:
+		made.run("#print nested")
+		seen.append(made.by_hand)
+	typed(made, "#probe")
+	made.run("#probe")
+	check(seen == [true, false], "a nested run leaves by_hand as it was: %s" % [seen])
+	made.handlers.clear()
+
 func files() -> void:
 	var body: String = "#if ($1 > 3) {say a;say b};#else say c"
 	var one := InputProfile.new()
@@ -120,5 +135,6 @@ func run() -> void:
 	text_stays()
 	values_are_data()
 	branches()
+	by_hand()
 	files()
 	end_test()
