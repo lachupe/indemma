@@ -85,15 +85,16 @@ vec4 top_two() {
 	return vec4(float(a), float(b), w[a], w[b]);
 }
 
-vec4 stone_read(vec3 q, vec3 w, float layer) {
-	return texture(stone_maps, vec3(q.zy / ROCK_TILE, layer)) * w.x + texture(stone_maps, vec3(q.xz / ROCK_TILE, layer)) * w.y
-		+ texture(stone_maps, vec3(q.xy / ROCK_TILE, layer)) * w.z;
+vec4 stone_read(vec3 q, vec3 qx, vec3 qy, vec3 w, float layer) {
+	return textureGrad(stone_maps, vec3(q.zy / ROCK_TILE, layer), qx.zy / ROCK_TILE, qy.zy / ROCK_TILE) * w.x
+		+ textureGrad(stone_maps, vec3(q.xz / ROCK_TILE, layer), qx.xz / ROCK_TILE, qy.xz / ROCK_TILE) * w.y
+		+ textureGrad(stone_maps, vec3(q.xy / ROCK_TILE, layer), qx.xy / ROCK_TILE, qy.xy / ROCK_TILE) * w.z;
 }
 
-vec3 stone_tilt(vec3 q, vec3 w, float layer) {
-	vec2 nx = texture(stone_normals, vec3(q.zy / ROCK_TILE, layer)).rg * 2.0 - 1.0;
-	vec2 ny = texture(stone_normals, vec3(q.xz / ROCK_TILE, layer)).rg * 2.0 - 1.0;
-	vec2 nz = texture(stone_normals, vec3(q.xy / ROCK_TILE, layer)).rg * 2.0 - 1.0;
+vec3 stone_tilt(vec3 q, vec3 qx, vec3 qy, vec3 w, float layer) {
+	vec2 nx = textureGrad(stone_normals, vec3(q.zy / ROCK_TILE, layer), qx.zy / ROCK_TILE, qy.zy / ROCK_TILE).rg * 2.0 - 1.0;
+	vec2 ny = textureGrad(stone_normals, vec3(q.xz / ROCK_TILE, layer), qx.xz / ROCK_TILE, qy.xz / ROCK_TILE).rg * 2.0 - 1.0;
+	vec2 nz = textureGrad(stone_normals, vec3(q.xy / ROCK_TILE, layer), qx.xy / ROCK_TILE, qy.xy / ROCK_TILE).rg * 2.0 - 1.0;
 	return vec3(0.0, nx.y, nx.x) * w.x + vec3(ny.x, 0.0, ny.y) * w.y + vec3(nz.x, nz.y, 0.0) * w.z;
 }
 
@@ -157,16 +158,18 @@ void fragment() {
 		vec3 rock_world = rock_parallax_layer(world, rock_normal, (eye - world) / max(rock_away, 0.001), stone_maps, two.x, ROCK_TILE, ROCK_RELIEF * stone_relief(two.x), vec2(1.0, 0.0), false,
 			ground_fine ? rock_parallax_share(rock_away) : 0.0, ground_fine ? rock_parallax_steps(rock_away) : 0);
 		vec3 w = triplanar_weights(rock_normal);
-		vec4 read = stone_read(rock_world, w, two.x);
+		vec3 rock_x = dFdx(rock_world);
+		vec3 rock_y = dFdy(rock_world);
+		vec4 read = stone_read(rock_world, rock_x, rock_y, w, two.x);
 		vec3 mean = textureLod(stone_maps, vec3(0.5, 0.5, two.x), 12.0).rgb;
-		vec3 tilt = stone_tilt(rock_world, w, two.x);
+		vec3 tilt = stone_tilt(rock_world, rock_x, rock_y, w, two.x);
 		float own = step(0.001, stone_own(two.x));
 		if (share < 0.995) {
-			vec4 other = stone_read(rock_world, w, two.y);
+			vec4 other = stone_read(rock_world, rock_x, rock_y, w, two.y);
 			float k = smoothstep(-STONE_MEET, STONE_MEET, (other.a + (1.0 - share)) - (read.a + share));
 			read = mix(read, other, k);
 			mean = mix(mean, textureLod(stone_maps, vec3(0.5, 0.5, two.y), 12.0).rgb, k);
-			tilt = mix(tilt, stone_tilt(rock_world, w, two.y), k);
+			tilt = mix(tilt, stone_tilt(rock_world, rock_x, rock_y, w, two.y), k);
 			own = mix(own, step(0.001, stone_own(two.y)), k);
 		}
 		float light = dot(read.rgb, vec3(0.2126, 0.7152, 0.0722)) / max(dot(mean, vec3(0.2126, 0.7152, 0.0722)), 0.05);
