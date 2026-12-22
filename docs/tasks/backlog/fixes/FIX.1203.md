@@ -6,11 +6,14 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 landed: "bca573bbb597 2026-12-17"
 implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
 review: {"reviewer": "separate reviewer (not named)", "day": "2026-12-16", "sha": "bca573bbb5", "verdict": "land", "check": ["room_windows_smoke"], "source": "status board, message de36e42c19a3, from mume-bf: VERDICT LAND on bca573bbb5", "landed": "bca573bbb597 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["dae8fc8d4622eb3b28845310017992e3"]
+verification: {"visual": "707 A Hunting Cabin shows no window outside its walls"}
+topic_plan: "self"
+fast_check: "room_windows_smoke"
+deep_check: "a picture of 707 after landing, from the request's camera"
 ---
 
 # FIX.1203 — A window is a finish of the wall it sits in: RoomWindows places windows on the room's grid side, so they hang in the open beside smaller or squeezed houses
