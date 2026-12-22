@@ -201,11 +201,68 @@ def fronts_of(w, rooms, kind, ways):
             for room, side, to in sorted(out, key=lambda way: way[:2] != (facing.get("room"), facing.get("dir")))]
 
 
+def legend_record(w, frame):
+    from bake.layout_py import space_schema
+    if not frame or frame == WORLD or not hasattr(w.layout, "space"):
+        return {}
+    record = w.layout.space(frame)
+    return record if record and space_schema.legend_house(record) else {}
+
+
+def record_front(record):
+    from bake.layout_py import space_schema
+    if isinstance(record.get("front"), dict):
+        return space_schema.front_into(record), space_schema.front_room(record)
+    return str(record.get("front_to", "")), str(record.get("front", ""))
+
+
+def legend_setup(w, rooms):
+    if len(rooms) != 1:
+        return None
+    room = rooms[0]
+    record = legend_record(w, w.layout.frame_of(room))
+    entrance, front = record_front(record) if record else ("", "")
+    if entrance != room:
+        return None
+    parent = w.layout.frame_of(front) if front else str(record.get("parent", WORLD))
+    town = table()["towns"].get(parent)
+    return (record, town) if town else None
+
+
+def legend_part(w, rooms, setup):
+    record, town = setup
+    ground = [rooms[0]]
+    said = kit_house.told_by(w, rooms)
+    if said.type == house_type.OPEN:
+        return {}
+    kind = "barn" if said.type == "barn" else "house"
+    built_kind = "barn" if kind == "barn" else "farmhouse"
+    people = builders_of(w, rooms)
+    _entrance, front = record_front(record)
+    if people not in table()["peoples"] and front in w.catalogue.rooms:
+        people = builders_of(w, [front])
+    if people not in table()["peoples"]:
+        return {}
+    ways = [way for way in kit_house.exit_ways(w, rooms) if way[2] in w.catalogue.rooms]
+    read = {fact for room in ground for fact, value in (w.resolve(room).get("materials") or {}).items() if value}
+    wall = table()["types"][kind].get("wall") or ("walls" not in read and town.get("wall")) or kit_house.wall_of(w, ground, built_kind)
+    state = ("state" not in read and town.get("state")) or kit_house.state_of(w, ground, built_kind)
+    roof = kit_house.roof_over(w, rooms)
+    frame = w.layout.frame_of(ground[0])
+    return {"rooms": ground, "over_or_under": [], "kind": kind, "wall": table()["dresses"][people].get("walls", {}).get(wall, wall),
+            "state": state, "people": people, "storeys": max(stacked(w, rooms, ground), town.get("storeys", 1)), "key": w.catalogue.keys[ground[0]],
+            "fronts": fronts_of(w, rooms, kind, ways),
+            "windowless": [room for room in ground if kit_house.says(kit_house.said_by(w, room), table()["windowless"])],
+            "legend": {"frame": frame, "inside": [room for room in w.layout.frame_rooms(frame) if room not in ground]},
+            **({"roof": roof} if roof in (kit_house.HOLED, kit_house.HALF) else {})}
+
+
 def part(w, rooms):
     rooms = own_rooms(w, rooms)
     found = asked(w, rooms)
     if found.get("footing") != PLOT:
-        return {}
+        setup = legend_setup(w, rooms)
+        return legend_part(w, rooms, setup) if setup else {}
     ground = sorted(found["rooms"], key=lambda room: (len(room), room))
     kind = kit_house.kind_of(w, rooms, [])
     said = kit_house.told_by(w, rooms)

@@ -210,6 +210,13 @@ def needed() -> Needed:
         plot = {} if found else plot_house.part(world, rooms)
         if plot:
             parts[room] = {"plot": plot}
+    for frame in world.layout.frames():
+        record = plot_house.legend_record(world, frame)
+        entrance = plot_house.record_front(record)[0] if record else ""
+        if entrance in world.catalogue.rooms and entrance not in parts:
+            plot = plot_house.part(world, [entrance])
+            if plot:
+                parts[entrance] = {"plot": plot}
     frames, sides = laid_town.laid_out(tuple(sorted({world.layout.frame_of(room) for room in parts})))
     return Needed({plot["design"] for plot in plots.table(houses.plots(parts), frames, list(sides.values()))}, fitted)
 

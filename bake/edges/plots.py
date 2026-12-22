@@ -326,8 +326,9 @@ def cells_in(rows, members, size=()):
 
 
 def table(houses, frames, sides):
+    legends = [house for house in houses if house.get("legend")]
     by_frame, by_room = {}, {}
-    for house in sorted(houses, key=lambda one: one["key"]):
+    for house in sorted((house for house in houses if not house.get("legend")), key=lambda one: one["key"]):
         by_frame.setdefault(next(name for name, frame in frames.items() if house["rooms"][0] in frame["rooms"]), []).append(house)
     for row in sides:
         for face in row["faces"].values():
@@ -357,6 +358,29 @@ def table(houses, frames, sides):
             if shut(beside, members):
                 plot = replace(plot, painted=painted_side(house["key"], plot, [(cells[room], side) for room, side in plots_beside.open_walls(rows, members)]))
             out.append({"rooms": members, "design": plot.name, **({"key": house["key"]} if plot.painted else {})})
+    for house in sorted(legends, key=lambda one: one["key"]):
+        legend = house["legend"]
+        members = house["rooms"]
+        rows = {room: frames[legend["frame"]]["rooms"][room] for room in members}
+        beside = [row for key, row in sorted({key: row for room in members for key, row in by_room.get(room, {}).items()}.items())
+                  if not any(face["room"] in legend.get("inside", ()) for face in row["faces"].values())]
+        ways, hidden = ways_of(beside, members), ways_of(beside, members, hidden=True)
+        size = tile_of(rows, members)
+        cells, spans = cells_in(rows, members, size), spans_in(rows, members, size)
+        around = surrounded(rows, [members])[members[0]]
+        dark = house.get("windowless") or ()
+        fronts = house.get("fronts") or ()
+        front = next((one for one in fronts if one.get("wall") or one["side"] in ways.get(one["room"], {})), {})
+        behind = next((one for one in fronts if one["side"] in hidden.get(one["room"], {})), {}) if not front else {}
+        plot = Plot(house["kind"], house["wall"], house["state"], house["people"], looks(rows, [house])[house["key"]], house["storeys"], size,
+                    {cells[room]: ways.get(room, {}) for room in members}, around,
+                    {cells[room]: set(SIDES) if room in dark else plots_beside.closed_sides(rows, room, members) for room in members},
+                    (cells[front["room"]], front["side"], front["board"]) if front else (), {cells[room]: span for room, span in spans.items()},
+                    {cells[room]: hidden[room] for room in members if room in hidden}, (cells[behind["room"]], behind["side"], behind["board"]) if behind else (),
+                    higher=plots_beside.higher_sides(rows, members, wall_top, set(house.get("over_or_under", ()))), roof=roof_mark(house.get("roof", ""), house["key"]))
+        if shut(beside, members):
+            plot = replace(plot, painted=painted_side(house["key"], plot, [(cells[room], side) for room, side in plots_beside.open_walls(rows, members)]))
+        out.append({"rooms": members, "design": plot.name, **({"key": house["key"]} if plot.painted else {})})
     return out
 
 

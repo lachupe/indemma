@@ -636,6 +636,66 @@ class ReadAgain(unittest.TestCase):
         self.assertEqual(laid_town.row_again((1, 0, 1, 1), rows["2"], row(1, 0, sky="open", floor=2.0)), rows["2"])
 
 
+class LegendHomes(unittest.TestCase):
+    TOWN: ClassVar[dict] = {"wall": "stone", "storeys": 2, "why": "stone houses"}
+
+    def world(self, name, description="", town_look=None, people="dunedain", materials=None, exits=None, frame_rooms=("1",), skies=None):
+        frame = "space:home"
+        exits = exits or {"south": ["2"]}
+        rooms = {"1": {"name": name, "fields": {"description": [description], "contents": [""]}}, "2": {"name": "A Lane", "fields": {"description": [""], "contents": [""]}}}
+        stays = {}
+        for room in frame_rooms:
+            if room != "1":
+                rooms[room] = {"name": "Open Terrace" if (skies or {}).get(room) == "open" else "Chamber", "fields": {"description": [""], "contents": [""]}}
+                stays[room] = {"south": ["3"]}
+        exits = {"1": exits, **stays}
+        catalogue = SimpleNamespace(rooms=rooms, keys={room: "mume:" + room for room in rooms}, ids={}, field=lambda rid, key: str(rooms[rid]["fields"].get(key, [""])[0]),
+                                    name=lambda rid: str(rooms[rid]["name"]), targets=lambda rid, side: exits.get(rid, {}).get(side, []),
+                                    exits_of=lambda rid: {side: {"flags": ["EXIT"], "outgoing": targets} for side, targets in exits.get(rid, {}).items()})
+        def space(rid):
+            if rid == frame:
+                return {"display": "legendhome", "legend_house": True, "door_look": "garden" if "garden" in name.lower() else "house",
+                        "parent": "space:town", "front": {"room": "2", "to": "1", "dir": "south"}}
+            return {"display": "instance"}
+        layout = SimpleNamespace(frame_of=lambda rid: frame if rid in frame_rooms else "space:town", space=space, frame_rooms=lambda f: list(frame_rooms),
+                                of=lambda rid: {"size": (1.0, 1.0), "centre": (0.5, 0.5)}, scale_of=lambda rid: 1.0, floor=lambda rid: 0.0,
+                                authored_storey=lambda rid: 0, front_way=lambda space: {"room": "2", "to": "1", "dir": "south"}, house_facing=lambda rid: {})
+        people_of = {room: people for room in rooms}
+        return SimpleNamespace(layout=layout, catalogue=catalogue, resolve=lambda rid: {"materials": materials or {}},
+                               sky=SimpleNamespace(look_sky=lambda rid: (skies or {}).get(rid, "roofed")),
+                               people=SimpleNamespace(of=lambda rid: people_of.get(rid, people), kit_culture=lambda rid: people_of.get(rid, people)))
+
+    def part(self, name, town_look=None, **facts):
+        w = self.world(name, **facts)
+        table = {**plot_house.table(), "towns": ({"space:town": town_look} if town_look is not None else {})}
+        with mock.patch.object(plot_house, "table", return_value=table):
+            return plot_house.part(w, ["1"])
+
+    def test_a_roofed_legend_home_in_a_town_with_a_towns_look_takes_a_plot_house_of_that_town(self):
+        made = self.part("Arvegil's Hall", self.TOWN, description="The hall is built from solid rock and well kept.", materials={"roof": "stone"})
+        self.assertEqual((made["rooms"], made["kind"], made["wall"], made["state"], made["people"], made["storeys"]),
+                         (["1"], "house", "stone", "kept", "dunedain", 2))
+
+    def test_a_garden_or_a_home_outside_a_town_with_a_towns_look_takes_no_plot(self):
+        self.assertEqual(self.part("A Quiet Garden", self.TOWN, description="A garden full of flowers."), {})
+        self.assertEqual(self.part("A Quiet Hall", None, description="A hall."), {})
+
+    def test_a_stable_looks_like_a_stable_and_keeps_its_own_design_before_the_town_look(self):
+        barn = self.part("The Old Stable", self.TOWN, description="A stable.", materials={"walls": "timber"})
+        self.assertEqual((barn["kind"], barn["wall"], barn["storeys"]), ("barn", "plank", 2))
+        own = self.part("Miriath's Stable", self.TOWN, description="The stable has a gate to the south.", materials={"walls": "dressed_stone"},
+                        frame_rooms=("1", "3"), skies={"3": "open"})
+        self.assertEqual((own["kind"], own["wall"], own["storeys"]), ("barn", "stone", 1))
+
+    def test_a_legend_homes_house_has_only_its_real_way_and_no_room_of_the_home_beside_it(self):
+        made = self.part("The Foyer", self.TOWN, description="A warm foyer.", exits={"south": ["2"], "east": ["7"]}, frame_rooms=("1", "7"))
+        rows = {"1": row(0, 0), "7": row(1, 0)}
+        sides = [way("1", "south", "2"), way("1", "east", "7")]
+        design = plots.table([made], {"space:home": {"rooms": rows}}, sides)[0]["design"]
+        plot = plots.Plot.read(design)
+        self.assertEqual((plot.cells, plot.closed, plot.around["east"]["out"]), ({(0, 0): {"south": plots.Way(2.75, 3.4)}}, {(0, 0): set()}, True))
+
+
 class Check(unittest.TestCase):
     def test_the_check_ends_on_where_its_doorway_sizes_come_from_whatever_it_found(self):
         for asked, code in (({"made-up"}, 0), ({"made-up", "nobody-built-this"}, 1)):

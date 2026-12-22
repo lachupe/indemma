@@ -1,35 +1,79 @@
 class_name LegendHouse
 extends RefCounted
 
-# A legend's home's house (SpaceSchema.legend_house()): the town's own ordinary roofed house standing in the free cell
-# across the side of the room it is entered from, not an instance's cottage icon. The user, 2026-10-25: "Oh, no. I did not
-# mean the cottage houses. I mean the normal city roofed houses"; and of Rivendell: "In rivendell the houses are also not of
-# elven architecture. They should be just like the rest of elven roofed houses".
-#
-# So it is built as the town's built rooms are: walls of the wall kit its builders' roofed rooms wear (the home's entrance
-# room's `wall_kit` under a roof, WallKits.under_roof(), over its masonry's own pieces; CaveKit.mesh()), in the street's
-# palette (Palette.for_room() of the room it is entered from, the kit's own colours where the kit keeps them), and the
-# lid every building of the town has (MapRoof: the elven slate in the elven lands, the area's covering elsewhere, chosen
-# by the street it stands on, as a building's lid is by its anchor). Closed on three sides; on the side towards the street the
-# street's own doorway arch stands (RoomSides, the legend's home's door), so the house leaves the arch's gap there. It
-# fills the cell as a room of the town does.
-
-## The node's name, which the tests look for.
 const NODE: String = "LegendHouse"
 
-## Builds the house under `root` (its LocalSpaceRoot, whose transform stands at the footprint's middle): the walls in a
-## child laid along the parent frame's axes, the lid beside it, a child of the root so that it reads the window's map and
-## overlay (MapRoof.build()). Returns the walls' node.
 static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary) -> Node3D:
+	var entrance: String = SpaceSchema.front_into(record)
+	var unturn := Transform3D(root.transform.basis.orthonormalized().inverse(), Vector3.ZERO)
+	var design_name: String = plot_design(catalogue, entrance)
+	if not design_name.is_empty():
+		var made := stored_house(root, catalogue, overlay, record, entrance, design_name, unturn)
+		if made != null:
+			return made
+	return wall_kit_house(root, catalogue, overlay, record, entrance, unturn)
+
+static func plot_design(catalogue: MapCatalogue, entrance: String) -> String:
+	for row_variant: Variant in BakedEdges.plots_on(catalogue):
+		var row := TypedRead.dict_of(row_variant)
+		if TypedRead.arr(row, "rooms").has(entrance):
+			return TypedRead.text(row, "design")
+	return ""
+
+static func sealed_plan(design: Dictionary, entrance: String) -> Dictionary:
+	if design.is_empty() or not design.has("placements") or not design.has("miniature_ground"):
+		return {}
+	var plan: Dictionary = design.duplicate()
+	plan["placements"] = TypedRead.arr(design, "miniature_ground") + TypedRead.arr(design, "placements")
+	plan["rooms"] = [entrance]
+	return plan
+
+static func home_rooms(record: Dictionary, entrance: String) -> Array[String]:
+	var found: Array[String] = [entrance]
+	for member_variant: Variant in TypedRead.arr(record, "members"):
+		var member: String = str(member_variant)
+		if not found.has(member):
+			found.append(member)
+	return found
+
+static func stored_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary, entrance: String,
+		design_name: String, unturn: Transform3D) -> MapRoof:
+	var design := TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.PLOT_FOLDER + design_name + ".json"))
+	var plan := sealed_plan(design, entrance)
+	if plan.is_empty():
+		return null
+	var house := MapRoof.new()
+	house.name = NODE
+	house.set_meta("origin", "legend_house")
+	house.set_meta("evidence", "the house of the legend's home %s, its stored plot house %s" % [str(record.get("id", "")), design_name])
+	house.set_meta("design", design_name)
+	house.transform = unturn
+	house.map_catalogue = catalogue
+	house.map_overlay = overlay
+	house.rooms.assign(home_rooms(record, entrance))
+	house.cells.assign([Vector3i.ZERO])
+	house.anchor_id = entrance
+	root.add_child(house)
+	var targets: Array[Dictionary] = [{"crown": plan, "shift": Vector3.ZERO}]
+	if not HouseKitCrown.draw_plans(house, entrance, targets):
+		root.remove_child(house)
+		house.free()
+		return null
+	house.refresh_extent()
+	house.set_meta("lid", house)
+	if root is LocalSpaceRoot:
+		(root as LocalSpaceRoot).roofs[entrance] = house
+	MaterialLibrary.keep_under(house)
+	return house
+
+static func wall_kit_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary, entrance: String,
+		unturn: Transform3D) -> Node3D:
 	var house := Node3D.new()
 	house.name = NODE
 	house.set_meta("origin", "legend_house")
 	house.set_meta("evidence", "the house of the legend's home %s, the town's roofed house" % str(record.get("id", "")))
-	# Along the parent frame's axes, whatever way the footprint faces: the root's turn taken back out.
-	var unturn := Transform3D(root.transform.basis.orthonormalized().inverse(), Vector3.ZERO)
 	house.transform = unturn
 	root.add_child(house)
-	var entrance: String = SpaceSchema.front_into(record)
 	var front: String = SpaceSchema.front_room(record)
 	var street: Dictionary = overlay.resolve(catalogue, front) if catalogue.rooms.has(front) else {}
 	var family: String = BakedRooms.word(catalogue, entrance, "masonry") if catalogue.rooms.has(entrance) else WallKits.DEFAULT_FAMILY
@@ -39,7 +83,6 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 	var colours: Array = Palette.for_room(street)
 	var tint: Color = colours[0]
 	var saturation: float = float(colours[1])
-	# The house's side towards the street, where the street's doorway stands.
 	var door_side: int = (SpaceSchema.front_side(record) + 2) % 4
 	var roof := MapRoof.new()
 	roof.transform = unturn
@@ -47,16 +90,10 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 	roof.map_overlay = overlay
 	root.add_child(roof)
 	var light: Color = tint.lerp(Color.WHITE, 0.35)
-	# Its covering chosen by the street it stands on (MapRoof.choose_covering(): the culture and the area of its anchor), as
-	# the town's own houses' are: the home's rooms are a frame of their own, whose rooms no region's culture reaches. The
-	# builders found above ride along as the cluster's `culture`: Rivendell's streets have no area for the anchor's culture
-	# to be read from, and its houses wear the elven lid.
 	roof.build({"rooms": [entrance], "cells": [Vector3i.ZERO], "anchor": front if not front.is_empty() else entrance, "ridge_x": door_side % 2 == 1,
 		"culture": culture, "roof": baked.get("roof", {}),
 		"capped": [false], "eaves": [[true, true, true, true]]}, {"tint": tint, "saturation": saturation,
 		"roof": Color(0.63, 0.47, 0.33) * light, "gable": Color(0.58, 0.53, 0.45) * light})
-	# A whole house model over the home (MapRoof.build_turf_model(): a hand's `house_model`, a Shire hobbit-house) is the house:
-	# no ring of kit walls round it. The user, 2026-11-16 (MAPEDIT.875, 878): "house 1n sealed with walls, though its a model".
 	var modelled: bool = roof.has_meta("turf_model")
 	for side: int in range(0 if modelled else 4):
 		var offset: Vector3i = Grid.OFFSETS[side]
@@ -80,7 +117,6 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 				WallKits.tint_of(CaveKit.kit_of(mesh)) if own else tint, 1.0 if own else saturation)
 			node.set_meta("opaque_material", node.material_override)
 			house.add_child(node)
-	# Without the pack: the closed building's plain walls, as a vacated cell's (MapWindow.build_mass()).
 	if house.get_child_count() == 0 and not modelled:
 		var walls := MeshInstance3D.new()
 		walls.name = "Walls"
