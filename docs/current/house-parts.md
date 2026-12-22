@@ -102,15 +102,16 @@ Until it is found, the covered side shows the wall. Where the leaf itself is the
 
 ## Rivendell's great house
 
-`tools/blender/rivendell_parts.py` models the wall parts of the Last Homely House (FEAT.407, ADR 0174): white stone outside, pale oak inside. No kit names them yet, so no room wears them.
-`flat_relief.py` beside it lays shallow carving into a flat face as one closed surface, without a picture. Stone, oak and pane are the surfaces `body`, `trim` and `accent`.
+`tools/blender/rivendell_parts.py` models the wall parts of the Last Homely House (FEAT.407, ADR 0174): smooth white stone outside, pale oak inside. No kit names them yet, so no room wears them.
+Each file carries one material and one picture, like the elven gate: the wall drawer gives a mesh one material, so stone, window oak and pane share the picture. The vine, the leaves and the band of the
+arch are laid out of the kit's own `gate-open`, lightened to the white of the stone; stone and wood are drawn by the script. `closed_solids.py` beside it fills faces round holes and turns every solid outward.
 
 | Part | Size | Stands |
 |---|---|---|
-| `bay-plain`, `bay-window` | 4.0 x 4.15 x 0.6 | as the wall kits' bays: carved face at -Z, back on Z = 0. The window is 1.8 x 2.0 clear, sill at 1.10, open through the wall |
+| `bay-plain`, `bay-window` | 4.0 x 4.15 x 0.6 | as the wall kits' bays: finished face at -Z, back on Z = 0. The top 0.30 is flat, for a carved band. The window is 1.8 x 2.0 clear, sill at 1.10, open through the wall |
 | `panel`, `panel-window` | 4.0 x 4.15 x 0.15 | the lining of the room's face, seen from -Z; the second leaves the window free |
-| `pier` | 0.6 x 0.6 x 4.15 | on its own axis, on every joint of the 4 m grid |
-| `arch` | 3.4 x 2.35 x 0.6, from 1.80 to 4.15 high | on its own axis, between two piers. Clear 2.8 at the springing and 3.55 between the shafts below, crown at 3.60 |
+| `pier` | 0.6 x 0.6 x 4.15 | on its own axis, on every joint of the 4 m grid. Above 2.20 a core that the arches cover, seen only at corners and ends |
+| `arch` | 4.0 x 2.32 x 0.6, from 1.83 to 4.15 high | on its own axis, from pier to pier. Clear 2.8, springing at 2.20 on corbels, crown at 3.60 |
 | `balustrade-run`, `balustrade-post` | 2.0 x 1.0 x 0.3; 0.4 x 0.4 x 1.15 | two runs a bay, a post over each joint of the 4 m grid; it covers the last 0.2 of the runs beside it |
 
 ## Dwarven stairs
