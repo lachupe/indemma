@@ -1038,6 +1038,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	for entry: Dictionary in targets:
 		var src: Dictionary = entry["crown"]
 		wall_top = maxf(wall_top, _as_float(src.get("wall_top", 0.0)))
+		roof.wall_head = TypedRead.dict(src, "wall_head")
 		var shift: Vector3 = entry["shift"]
 		if src.get("old", false) == true:
 			is_old = true

@@ -522,6 +522,19 @@ func house_wall_rule() -> void:
 	check_eq(roof.bearing.position.y, 0.0, "The beam foot stays on the wall as new rooms arrive")
 	check_eq(roof.pieces.size(), 2, "One mesh for the entire stepped perimeter")
 	roof.free()
+	var pale := MapRoof.new()
+	pale.anchor_id = "a"
+	pale.rooms.assign(["a"])
+	pale.cells.assign([Vector3i.ZERO])
+	var plan := {"wall_top": 4.0, "wall_head": {"material": "white_plaster", "colour": "f0ede6"}, "placements": []}
+	HouseKitCrown.draw_plans(pale, "a", [{"crown": plan, "shift": Vector3.ZERO}])
+	pale.bearings["a"] = PackedFloat32Array([0.0, 5.0, 3.0, 5.0])
+	pale.seat_on(5.0, 3.0)
+	var wall := HouseKitCrown.material_for("white_plaster", "f0ede6") as ShaderMaterial
+	var head := pale.bearing.material_override as ShaderMaterial
+	for field: String in ["layer", "tint"]:
+		check_eq(head.get_shader_parameter(field), wall.get_shader_parameter(field), "A lower wall is closed in the wall its plan names")
+	pale.free()
 
 func roof_ownership_rule() -> void:
 	var cells: Array[Vector3i] = [Vector3i.ZERO, Vector3i.RIGHT, Vector3i(2, 0, 0)]

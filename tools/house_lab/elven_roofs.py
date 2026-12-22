@@ -143,7 +143,7 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "") -> dict
             cell = cover.cell
             under[cell.key] = cover
             beside = {side: next(c.key for c in cells if (c.x, c.y) == B.beside(cell, side)) for side in cover.ridge + cover.gutters}
-            out[cell.key] = {"family": "elven", "block": blocks[cell.key], "frame": frame, "size": [cell.wide, cell.deep], "beside": beside, "wall_top": profile.wall_top,
+            out[cell.key] = {"family": "elven", "block": blocks[cell.key], "frame": frame, "size": [cell.wide, cell.deep], "beside": beside, "wall_top": profile.wall_top, "wall_head": finish["gable"],
                              "placements": B.rows_of(cover, profile, finish, inner[cell.key])}
     return out
 
