@@ -215,7 +215,7 @@ found_equivalence_smoke nightly
 found_fresh_smoke map
 block_batch_smoke fast
 warmup_default_smoke fast
-land_signatures_smoke map
+land_signatures_smoke fast
 relief_scale_smoke fast own
 quick_strip_smoke fast
 transcript_filter_smoke fast
