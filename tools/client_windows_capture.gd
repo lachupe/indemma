@@ -158,6 +158,8 @@ func overridden_aliases() -> void:
 	app.commands.run("#window keys off")
 
 func starter_choice() -> void:
+	while not app.loading_panel.gone():
+		await process_frame
 	app.hud.gate.set_in_game(false)
 	var screen := ProfileScreen.new()
 	app.hud.add_popup(screen, true)
@@ -169,6 +171,9 @@ func starter_choice() -> void:
 	screen.pick("class", "warrior")
 	screen.name_field.text = "Newcomer"
 	screen.validate()
+	while screen.preview_viewport.waiting():
+		await process_frame
+	need(screen.preview_viewport.shown != null, "the form shows the character's figure")
 	await take("new-profile-starter")
 	need(screen.creation.is_visible_in_tree() and screen.template_class.is_visible_in_tree(), "the new profile's form offers a starter")
 	screen.queue_free()
