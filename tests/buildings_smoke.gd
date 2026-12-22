@@ -168,9 +168,9 @@ func run() -> void:
 	var beneath := covered.duplicate()
 	beneath["over"] = [["4"]]
 	var over_level: int = catalogue.layout.storey_of("4")
-	check(bool(BuildingIndex.on_level(beneath, covered_level, covered_level, catalogue.layout, BuildingIndex.Seen.new(over_level, ""))["capped"][0]),
+	check(bool(BuildingIndex.on_level(beneath, covered_level, covered_level, catalogue.layout, BuildingIndex.Seen.new(over_level, "4"))["capped"][0]),
 		"FIX.1496: a room of another place drawn over the house is its cover while that room's storey is shown")
-	check(not bool(BuildingIndex.on_level(beneath, covered_level, covered_level, catalogue.layout, BuildingIndex.Seen.new(over_level - 1, ""))["capped"][0])
+	check(not bool(BuildingIndex.on_level(beneath, covered_level, covered_level, catalogue.layout, BuildingIndex.Seen.new(over_level - 1, "4"))["capped"][0])
 		and not bool(BuildingIndex.on_level(beneath, covered_level, covered_level + 1, catalogue.layout)["capped"][0]),
 		"FIX.1496: seen from under that room, the house has its lid")
 	var climbing: Dictionary = index.building("23")

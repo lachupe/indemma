@@ -443,7 +443,7 @@ class Seen extends RefCounted:
 		body = room
 
 	func shows(layout: MapLayout, room: String) -> bool:
-		if layout.storey_of(room) > top:
+		if layout.frame_of(room) != layout.frame_of(body) or layout.storey_of(room) > top:
 			return false
 		if not layout.realised(room):
 			return true
@@ -523,8 +523,11 @@ static func footprint_part(cluster: Dictionary, best: Array) -> Dictionary:
 		low = low.min(cell)
 		high = high.max(cell)
 	var span: Vector3i = high - low
-	return {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves,
+	var part := {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves,
 		"house": cluster.get("house", {}), "roof": cluster.get("roof", {})}
+	if cluster.has("over"):
+		part["over"] = best.map(func(i: int) -> Array: return TypedRead.arr_of(TypedRead.arr(cluster, "over")[i]))
+	return part
 
 static func level_part(cluster: Dictionary, level: int, top: int, covered: Array[bool] = []) -> Dictionary:
 	if cluster.is_empty():

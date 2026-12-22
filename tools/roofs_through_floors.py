@@ -12,6 +12,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
 import house_drawers  # noqa: E402
 
+from bake.edges import plots  # noqa: E402
 from bake.shared import game_file, mapxml  # noqa: E402
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT  # noqa: E402
 
@@ -46,7 +47,9 @@ class Drawn:
         self.rects, self.local = objects[ids["rects"]], objects[ids["places"]]["local"]
         self.frames: dict[str, dict[str, list]] = {}
         self.frame_of: dict[str, str] = {}
-        for frame, held in house_drawers.Baked.read(str(world / "edges.json.gz"))["frames"].items():
+        edges = house_drawers.Baked.read(str(world / "edges.json.gz"))
+        self.plots = {str(plot["rooms"][0]): plot["design"] for plot in edges.get("plots", ())}
+        for frame, held in edges["frames"].items():
             for room, row in held["rooms"].items():
                 if row:
                     self.put(frame, room, [*row[:4], row[4] * LEVEL_HEIGHT + row[5], row[6]])
@@ -114,6 +117,8 @@ def census(drawn: Drawn, planned: bool = True) -> list[dict]:
     for name in CROWNS if planned else CROWNS[:-1]:
         held = house_drawers.Baked.read(str(ROOT / "data" / "house_kit" / name))
         plans.update(held.get("roofs") or held["crowns"])
+    for room, design in drawn.plots.items():
+        plans[room] = house_drawers.Baked.read(str(ROOT / plots.FOLDER / f"{design}.json"))
     out = []
     for key, cluster in world.clusters.items():
         roof = cluster["roof"]
