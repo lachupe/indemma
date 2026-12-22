@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "UX & UI track: finish and land"
 verification: {"scenario": "One item ticked, another clicked: Offer and Sell both act on the clicked one, and Sell names it"}
 topic_plan: "self"
 fast_check: "tests/shop_window_smoke.gd"
 deep_check: "tests/trade_windows_smoke.gd, tests/inventory_actions_smoke.gd"
+implementers: ["UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
+stage: "in-progress"
+branch: "fix/shop-one-selection-1222"
+worktree: "ux-ui-track-5f190c"
+assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "fix/shop-one-selection-1222", "started": "2026-12-22T11:55:39Z"}
 ---
 
 # FIX.1511 — Shop, Yours tab: one selection for Offer and Sell, and Sell names the item
