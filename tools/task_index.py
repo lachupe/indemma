@@ -9,6 +9,7 @@
     python3 tools/task_index.py new --kind=mapedit --title="Place and requested change"   # reserves the ID through origin
     python3 tools/task_index.py route ID --verify="scenario=Observed outcome" --topic-plan=self --fast="check" --deep="integration check"
     python3 tools/task_index.py set FIX.12 needs-verification   # status; clears the owner of a finished record
+    python3 tools/task_index.py close FIX.12 [ID...] --quote="the user's exact words" --day=2026-12-21 --source="where he said it"
     python3 tools/task_index.py set FIX.12 --priority=P1   # the priority (tools/status.py priorities --apply writes the page's)
     python3 tools/task_index.py pickup FIX.12 [--branch=fix/x] [--worktree=wt] [--name="Session"] [--note="..."]
     python3 tools/task_index.py handover FIX.12 [--branch=fix/x@abc1234] [--note="ready for coordinator"]
@@ -385,8 +386,10 @@ def problems(rows: list[dict], root: Path = ROOT) -> list[tuple[str, str]]:
             issue = routes.readiness(root, r, (root / r["path"]).read_text())
             if issue:
                 found.append((r["path"], f"{r['id']}: {issue}"))
-        if "verification" in r and (r["status"] == "done" or r.get("stage") == "user") and not routes.reviewed(root, r):
-            found.append((r["path"], f"{r['id']}: missing independent review of these criteria and landing"))
+        if "verification" in r and r["status"] == "done" and not (r.get("review") or routes.user_word(r)):
+            found.append((r["path"], f"{r['id']}: closed without a review or the user's word"))
+        if "verification" in r and r["status"] not in FINAL and r.get("stage") == "user" and routes.review_problem(root, r):
+            found.append((r["path"], f"{r['id']}: at the user without {routes.review_problem(root, r)}"))
         former = list(r.get("renamed_from", [])) + ([r["legacy_id"]] if r["legacy_id"] != r["id"] else [])
         for old in former:
             if old in live and old != r["id"]:
@@ -502,21 +505,67 @@ def find(rows: list[dict], text: str, root: Path = ROOT) -> list[dict]:
     return result
 
 
-def set_status(root: Path, row: dict, status: str) -> None:
+def fresh(root: Path, row: dict) -> dict:
+    return {**{k: row[k] for k in ("path", "title") if k in row}, **front_of((root / row["path"]).read_text())}
+
+
+def settle(root: Path, row: dict, note: str = "") -> list[str]:
+    """Close the record when nothing is missing, else leave it at the stage that waits for the missing part and say so."""
+    row = fresh(root, row)
+    gaps = routes.missing(root, row)
+    if not gaps:
+        set_status(root, row, "done")
+    elif row.get("stage") != "user":
+        text = (root / row["path"]).read_text()
+        pictures = routes.PICTURES in gaps and not ("verification" in row and routes.readiness(root, row, text))
+        said = routes.to_close(row, gaps)
+        set_stage(root, row, "shots" if pictures else "live", note=f"{note} · {said}" if note and pictures else said)
+    return gaps
+
+
+def set_user_word(root: Path, row: dict, quote: str, day: str, source: str) -> dict:
+    quote, source = " ".join((quote or "").split()), " ".join((source or "").split())
+    if not re.search(r"\w", quote) or not re.search(r"\w", source):
+        raise StageRefused(f"{row['id']}: the user's word needs the exact quote and its source")
+    try:
+        said = datetime.date.fromisoformat(day or "")
+    except ValueError:
+        raise StageRefused(f"{row['id']}: the user's word needs its day as YYYY-MM-DD") from None
+    if said > datetime.date.today():
+        raise StageRefused(f"{row['id']}: the user's word cannot be of a day to come ({day})")
+    word = {"quote": quote, "day": said.isoformat(), "source": source,
+            "recorded_by": status_store.session().get("session") or "unregistered"}
+    set_field(root, row, "user_word", word)
+    return word
+
+
+def close_by_user(root: Path, row: dict, quote: str, day: str, source: str) -> None:
+    if row["status"] in FINAL:
+        raise StageRefused(f"{row['id']} is already {row['status']}")
+    if any(str(value or "").strip().startswith("<") for value in (quote, source)):
+        raise StageRefused(f"{row['id']}: replace the placeholder with the user's exact words and their source")
+    word = set_user_word(root, row, quote, day, source)
+    unset_field(root, row, BLOCKED_FIELD)
+    path = root / row["path"]
+    path.write_text(path.read_text().rstrip("\n") + f"\n\n## Closed by the user, {word['day']}\n\n> {word['quote']}\n\n"
+                    f"Source: {word['source']}. Recorded by {word['recorded_by']}.\n")
+    set_status(root, row, "done", word)
+
+
+def set_status(root: Path, row: dict, status: str, word: dict | None = None) -> None:
     """Write the frontmatter status; a finished record (done, superseded, needs-verification) loses its owner, and
-    done/superseded also drop all pipeline stage fields and gain the day they closed (`closed`; a reopened record loses
-    it). StageRefused for `done` while the record waits on the user (`blocked_on: user`, FIX.791 step 7)."""
-    if status == "done" and "verification" in row:
-        if not routes.reviewed(root, row) or (row.get("stage") != "user" and not row.get("proven")):
-            raise StageRefused(f"{row['id']}: needs independent review and acceptance or test-only proof")
-    if status == "done" and row.get(BLOCKED_FIELD) == "user":
-        raise StageRefused(f"{row['id']}: blocked_on: user (it waits for the user's answer under `## Question for the user`);"
-                           " it cannot be done until the answer is in (task_index.py unblock)")
+    done/superseded also drop all pipeline stage fields and gain the day they closed (`closed`; a reopened record
+    loses it). `done` asks routes.missing(), the one closing rule, and is
+    StageRefused with what is missing, unless the caller hands over the user's `word` it was just given."""
+    if status == "done" and not routes.user_word({"user_word": word}):
+        gaps = routes.missing(root, fresh(root, row))
+        if gaps:
+            raise StageRefused(f"{row['id']} may not close, missing: {'; '.join(gaps)}")
     path = root / row["path"]
     head, front, rest = path.read_text().split("---", 2)
     lines = front.split("\n")
-    if status in FINAL:
-        lines = [line for line in lines if line.split(":", 1)[0] not in STAGE_FIELDS]
+    dropped = (*(STAGE_FIELDS if status in FINAL else ()), *(() if status == "done" and word else ("user_word",)))
+    lines = [line for line in lines if line.split(":", 1)[0] not in dropped]
     was_final = front_of(f"---{front}---")["status"] in FINAL
     if status not in FINAL or not was_final:
         lines = [line for line in lines if line.split(":", 1)[0] != CLOSED_FIELD]
@@ -590,10 +639,10 @@ def stage_refusal(root: Path, row: dict, stage: str, note: str | None, pictures:
         if issue:
             return issue
         waiting = routes.pending(row)
-        if stage in ("shots", "user") and any(k in routes.OBSERVED for k in waiting):
+        if stage == "user" and any(k in routes.OBSERVED for k in waiting):
             return "record the outstanding scenario, measurement or live checks first"
-        if stage == "user" and not routes.reviewed(root, row):
-            return "a fresh reviewer must check every criterion first"
+        if stage == "user" and routes.review_problem(root, row):
+            return f"missing {routes.review_problem(root, row)}"
         if stage == "user" and "test" in waiting:
             return "a test-only ticket needs proof, not user acceptance"
         if stage == "user" and "visual" not in waiting and not asked_user(row):
@@ -667,7 +716,7 @@ def ask_user(root: Path, row: dict, why: str, question: str | None, day: str) ->
 def return_to_backlog(root: Path, row: dict, evidence: str = "") -> None:
     path = root / row["path"]
     head, front, body = path.read_text().split("---", 2)
-    discard = {*STAGE_FIELDS, *routes.EVIDENCE_FIELDS, ASKED_FIELD, CLOSED_FIELD, "prove_by", "verified_before"}
+    discard = {*STAGE_FIELDS, *routes.outdated(fresh(root, row)), ASKED_FIELD, CLOSED_FIELD, "prove_by", "verified_before"}
     lines = [line for line in front.strip("\n").splitlines() if line.split(":", 1)[0] not in discard]
     lines = ['status: "open"' if line.startswith("status:") else line for line in lines]
     prior = row.get("assignment") or {}
@@ -694,8 +743,9 @@ def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note
     path = root / row["path"]
     head, front, rest = path.read_text().split("---", 2)
     discard = STAGE_FIELDS
-    if "verification" in row and stage in WORK_STAGES:
-        discard = (*STAGE_FIELDS, *routes.EVIDENCE_FIELDS)
+    if stage in WORK_STAGES:
+        waiting = stage == "handed-over" and not routes.review_of(row).get("landed")
+        discard = (*STAGE_FIELDS, *routes.outdated(row, ("review",) if waiting else ()))
     lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] not in discard]
     if stage == "none":
         prior = row.get("assignment") or {}
@@ -709,16 +759,17 @@ def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note
             keep_branch = branch if branch is not None else row.get("branch")
             keep_worktree = clean_worktree(worktree if worktree is not None else (
                 row.get("worktree") or (row.get("assignment") or {}).get("worktree")))
-        if "verification" in row and stage in WORK_STAGES:
+        if stage in WORK_STAGES:
             session = status_store.session()
             authors = {v for k, v in session.items() if k in ("session", "harness_session") and v}
             if assignment:
                 authors.update(v for k in ("session", "name") if (v := assignment.get(k)))
-            if not authors:
+            if not authors and "verification" in row:
                 raise StageRefused("register the implementing session before moving to in-progress or handed-over")
             authors.update(row.get("implementers", []))
             lines = [line for line in lines if not line.startswith("implementers:")]
-            lines.append("implementers: " + json.dumps(sorted(authors)))
+            if authors:
+                lines.append("implementers: " + json.dumps(sorted(authors)))
         fields = {"stage": stage, "branch": keep_branch or None, "worktree": keep_worktree,
                   "stage_note": " ".join(note.split()) if note else None}
         if stage in (*WORK_STAGES, "package", "baking"):
@@ -804,24 +855,22 @@ def supersede(root: Path, row: dict, by: str, why: str, day: str) -> None:
 
 
 def close_proven(root: Path, row: dict, value: str) -> None:
-    """ADR 0222: a ticket whose change is only tests, tools or records closes on its evidence and never reaches the user's
-    page: `proven: "<sha> <day> <tests>"`, no stage, status done. Written by tools/verify_tickets.py prove (the tests run on
-    main) and tools/land_stages.py (the landing's passed gate held them), nothing else. A map edit never: its room needs
-    pictures."""
+    """Write `proven: "<sha> <day> <tests>"`, the named tests that passed on main (tools/verify_tickets.py prove), then
+    settle the record by the one closing rule. A map edit never: its room is no test's matter."""
     if row.get("kind") == "mapedit":
-        raise StageRefused(f"{row['id']} is a map edit: its room is verified by pictures, not by tests")
+        raise StageRefused(f"{row['id']} is a map edit: tests do not prove its room")
+    set_proven(root, row, value)
+    unset_field(root, row, "prove_by")
+    set_status(root, row, "needs-verification")
+    settle(root, row)
+
+
+def set_proven(root: Path, row: dict, value: str) -> None:
     if not PROVEN_FIELD.match(value):
         raise ValueError(f"proven {value!r} is not `<sha> <day> <tests>`")
     set_field(root, row, "proven", value)
-    row = next(r for r in load(root) if r["id"] == row["id"])
-    unset_field(root, row, "prove_by")
-    if "verification" in row:
+    if row.get("landed"):
         set_field(root, row, "proof_landing", row["landed"])
-        set_status(root, row, "needs-verification")
-        set_stage(root, row, "live", note=routes.await_review(row))
-        return
-    set_stage(root, row, "none")
-    set_status(root, next(r for r in load(root) if r["id"] == row["id"]), "done")
 
 
 def unset_field(root: Path, row: dict, field: str) -> None:
@@ -914,7 +963,7 @@ def apply_stage_cli(root: Path, rows: list[dict], ids: list[str], stage: str, ar
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("list", "show", "find", "new", "route", "set", "stage", "pickup",
-                                             "handover", "release", "supersede", "note", "block", "unblock",
+                                             "handover", "release", "close", "supersede", "note", "block", "unblock",
                                              "rebuild", "check"))
     parser.add_argument("id", nargs="?", help="a task ID (show, set) or the text to find")
     parser.add_argument("value", nargs="?", help="set: the new status; note: the note text")
@@ -929,6 +978,9 @@ def main() -> None:
     parser.add_argument("--question", help="block: the question for the user (written under `## Question for the user`);"
                                            f" {ASK_USER}: the question the page shows (the stage note)")
     parser.add_argument("--why", help=f"stage ... {ASK_USER} | supersede: reason (names user and day for ask-user; ADR 0294)")
+    parser.add_argument("--quote", help="close: the user's exact words, never a session's own opinion")
+    parser.add_argument("--day", help="close: the day the user said them, YYYY-MM-DD")
+    parser.add_argument("--source", help="close: where the user said them (chat, board event, results file)")
     parser.add_argument("--kind", choices=tuple(PREFIXES))
     parser.add_argument("--status", choices=sorted(STATUSES))
     parser.add_argument("--priority", choices=("P0", "P1", "P2", "P3"))
@@ -950,7 +1002,7 @@ def main() -> None:
         run(parser, args, load())
 
 
-WRITERS = ("new", "route", "set", "stage", "pickup", "handover", "release", "supersede", "note", "block", "unblock")
+WRITERS = ("new", "route", "set", "stage", "pickup", "handover", "release", "close", "supersede", "note", "block", "unblock")
 
 
 def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[dict]) -> None:
@@ -1042,6 +1094,22 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
             parser.error(f"{args.command} ID [ID...]: one or more existing IDs")
         target = {"pickup": "in-progress", "handover": "handed-over", "release": "none"}[args.command]
         refused = apply_stage_cli(ROOT, rows, ids, target, args)
+        if refused:
+            parser.exit(1, "refused:\n" + "\n".join(refused) + "\n")
+    elif args.command == "close":
+        ids = [w for w in (args.id, args.value, *args.more) if w]
+        by_id = {r["id"]: r for r in rows}
+        if not ids or any(i not in by_id for i in ids):
+            parser.error("close ID [ID...] --quote=WORDS --day=YYYY-MM-DD --source=WHERE: existing IDs")
+        refused = []
+        for ident in ids:
+            try:
+                close_by_user(ROOT, by_id[ident], args.quote, args.day, args.source)
+            except StageRefused as error:
+                refused.append(str(error))
+                continue
+            status_store.append("status", {**status_store.place(ROOT), "ticket": ident, "status": "done"}, root=ROOT)
+            print(f"{ident}: done by the user's word of {args.day}")
         if refused:
             parser.exit(1, "refused:\n" + "\n".join(refused) + "\n")
     elif args.command == "supersede":
