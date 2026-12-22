@@ -445,13 +445,16 @@ class Places(unittest.TestCase):
 class LandingStopsIt(unittest.TestCase):
     def test_every_script_that_needs_the_machine_ends_it_once_its_turn_has_come(self):
         """The bake it waited for may have gone red and started one: a stop before the wait would miss it."""
-        for script, turn, work in (("bake/release.sh", "flock -n 9", "ready_or_stop \"$SCRATCH"), ("tools/land.sh", 'note "first in the landing queue"', "export LANDING_QUEUE_HELD=1"),
-                                   ("tools/land_package.sh", "\nland_turn_release\n", 'job_record "package-')):
+        call = "bake.look_ahead stop"
+        for script, turn, stop, work in (("bake/release.sh", "flock -n 9", call, "ready_or_stop \"$SCRATCH"),
+                                         ("tools/land.sh", 'note "first in the landing queue"', "\nlook_ahead_stop\n", "export LANDING_QUEUE_HELD=1"),
+                                         ("tools/land.sh", '" (no worktree made yet)"', "\n  look_ahead_stop\n", "disk_floor_ok"),
+                                         ("tools/land_package.sh", "\nland_turn_release\n", call, 'job_record "package-')):
             with open(os.path.join(ROOT, script), encoding="utf-8") as handle:
                 text = handle.read()
-            self.assertEqual(text.count("bake.look_ahead stop"), 1, script)
-            self.assertLess(text.index(turn), text.index("bake.look_ahead stop"), script)
-            self.assertLess(text.index("bake.look_ahead stop"), text.index(work), script)
+            self.assertEqual(text.count(call), 1, script)
+            self.assertLess(text.index(turn), text.index(stop), script)
+            self.assertLess(text.index(stop), text.index(work, text.index(turn)), script)
 
 
 if __name__ == "__main__":
