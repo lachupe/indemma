@@ -112,3 +112,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1350 (A side closed by a drop looks open from above: give its rim a standing course), and this ticket waits for it.
+
+## Moved 2026-12-22
+
+This ticket waits for FIX.375 (sides without an exit look open), not for FIX.1350: 14517 north is no drop. Beyond the line the land stands 0.2 to 7.3 over the room's floor and only 6% of it steps down. The side is 81% closed at 1.0, with two gaps of 3.0.

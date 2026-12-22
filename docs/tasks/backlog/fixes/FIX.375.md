@@ -83,6 +83,7 @@ The user on 11031 (MAPEDIT.893, 2026-11-16): "Its too low, should never be used 
 Acceptance: on every side above, the tops stand at eye height over the higher of the footing and the room's floor, with no gap over 0.9. 106078 west is closed on both sides of its doorway, and the doorway is free. 99326 east may read closed already, so take its picture first.
 A second cause for the same symptom: `compose()` in `side_compose.py` drops a thicket or a ditch named in the words on a ridge or escarpment side (120846 east, MAPEDIT.596; 120827 west, MAPEDIT.595), and `HAND_KINDS` in `side_hand.py:24` has no ditch. Without the two hand lines, 120846 east must lay bramble and 120827 west a ditch or bramble.
 Also add 112982 north (MAPEDIT.952) and 7013 south, whose widest gap is 3.5 (MAPEDIT.111).
-Not this cause: a side closed by a drop (MAPEDIT.979, 1063). That is FIX.1350.
+Not this cause: a side closed by a drop (MAPEDIT.1063). That is FIX.1350.
+Moved here from FIX.1350 on 2026-12-22: 14517 north (MAPEDIT.979, the user, 2026-11-17: "north is not blocked"). It is no drop: beyond the line the land stands 0.2 to 7.3 over the room's floor (9.54) and only 6% of it steps down. It is 81% closed at 1.0, with two gaps of 3.0, on the shipped world of 2026-12-22. Its picture comes first. Capture line: `m979:14517:side:north`
 
 Capture lines: `m406:11425:side:south`, `m407:11426:side:south`, `m410:11435:side:south`, `m411:11432:side:west`, `m700:5443:side:north`, `m745:5444:side:south`, `m751:117141:side:west`, `m893:11031:side:south`, `m1062:106078:side:west`, `m1104:99326:side:east`
