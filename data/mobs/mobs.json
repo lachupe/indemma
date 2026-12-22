@@ -238,9 +238,9 @@
    },
    "model": {
     "archetype": "dwarf",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.95
+    "height": 1.18
    }
   },
   "aloof hobbit": {
@@ -1937,6 +1937,26 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "dog",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 0.5
    }
   },
   "beaver": {
@@ -2280,6 +2300,12 @@
       "pb": "PO"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 6.0
    }
   },
   "black alder": {
@@ -3267,8 +3293,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.0
    }
   },
   "bouncing rabbit": {
@@ -5442,8 +5469,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.15
    }
   },
   "chief thug": {
@@ -8228,8 +8256,9 @@
    },
    "model": {
     "archetype": "dunlending",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "dunlending huntsman": {
@@ -8252,8 +8281,9 @@
    },
    "model": {
     "archetype": "dunlending",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.78
    }
   },
   "dunlending outcast": {
@@ -8302,8 +8332,9 @@
    },
    "model": {
     "archetype": "dunlending",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.72
    }
   },
   "dunlending warrior": {
@@ -8575,9 +8606,9 @@
    },
    "model": {
     "archetype": "dwarf",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.7
+    "height": 0.95
    }
   },
   "dwarven cityguard": {
@@ -11140,9 +11171,9 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.78
+    "height": 1.4
    }
   },
   "elven caretaker": {
@@ -13716,9 +13747,9 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.96
+    "height": 1.7
    }
   },
   "enslaved troll": {
@@ -15887,10 +15918,9 @@
    },
    "model": {
     "archetype": "plant",
-    "at": "2026-10-29",
+    "at": "2026-12-22",
     "by": "hand",
-    "girth": 1.2,
-    "height": 7.5
+    "height": 8.5
    }
   },
   "giant earth beetle": {
@@ -16332,6 +16362,12 @@
       "pb": "PO"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 8.0
    }
   },
   "gildor the blacksmith": {
@@ -16631,8 +16667,23 @@
    },
    "model": {
     "archetype": "dog",
-    "at": "2026-10-29",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 0.85
    }
   },
   "goldberry": {
@@ -19247,9 +19298,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.7
+    "height": 0.75
    }
   },
   "hobbit farmer": {
@@ -22456,9 +22507,10 @@
    },
    "model": {
     "archetype": "man",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "body_tint": "#a39684"
+    "body_tint": "#c9bda8",
+    "height": 1.74
    }
   },
   "line:a beggar begs you for money. you graciously let her peep at your fortune": {
@@ -23632,6 +23684,26 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "dog",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 0.5
    }
   },
   "line:a small, mean earth troll is standing here, thinking of something hideous": {
@@ -23703,8 +23775,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.1
    }
   },
   "line:a stray dog snuffles around as he searches for something of interest": {
@@ -23768,8 +23841,9 @@
    },
    "model": {
     "archetype": "dwarf",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.25
    }
   },
   "line:a suspicious innkeeper watches you carefully as you enter, wondering whether to give you a room": {
@@ -24766,9 +24840,23 @@
    },
    "model": {
     "archetype": "dog",
-    "at": "2026-10-29",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.6
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 0.42
    }
   },
   "little girl": {
@@ -25140,8 +25228,23 @@
    },
    "model": {
     "archetype": "dog",
-    "at": "2026-10-29",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 0.95
    }
   },
   "lurg leader": {
@@ -25558,8 +25661,9 @@
    },
    "model": {
     "archetype": "man",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "man passes by": {
@@ -26278,7 +26382,7 @@
    },
    "model": {
     "archetype": "plant",
-    "at": "2026-10-29",
+    "at": "2026-12-22",
     "by": "hand",
     "height": 6.0
    }
@@ -28129,8 +28233,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.0
    }
   },
   "noble elf": {
@@ -28864,8 +28969,9 @@
    },
    "model": {
     "archetype": "man",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.76
    }
   },
   "one of the strong town gatekeepers": {
@@ -33261,6 +33367,26 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "dog",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 0.95
    }
   },
   "shifting shadow": {
@@ -33793,6 +33919,12 @@
       "pb": "PO"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 5.5
    }
   },
   "sleuthing orc": {
@@ -34109,6 +34241,26 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "dog",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 0.47
    }
   },
   "small fat hedgehog": {
@@ -34310,9 +34462,23 @@
    },
    "model": {
     "archetype": "dog",
-    "at": "2026-10-29",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.6
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 0.45
    }
   },
   "small tangle of roots": {
@@ -34485,9 +34651,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.7
+    "height": 0.75
    }
   },
   "smiling innkeeper": {
@@ -35437,9 +35603,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.7
+    "height": 0.78
    }
   },
   "storyteller": {
@@ -36441,9 +36607,8 @@
    },
    "model": {
     "archetype": "plant",
-    "at": "2026-10-29",
+    "at": "2026-12-22",
     "by": "hand",
-    "body_tint": "#c8c0b0",
     "height": 6.5
    }
   },
@@ -36596,6 +36761,12 @@
       "pb": "PO"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 8.0
    }
   },
   "tall stag": {
@@ -39998,7 +40169,7 @@
    },
    "model": {
     "archetype": "plant",
-    "at": "2026-10-29",
+    "at": "2026-12-22",
     "by": "hand",
     "body_tint": "#9a948a",
     "height": 5.0
@@ -40026,8 +40197,9 @@
    },
    "model": {
     "archetype": "dwarf",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.2
    }
   },
   "wolf cub": {
@@ -40697,9 +40869,9 @@
    },
    "model": {
     "archetype": "dwarf",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.95
+    "height": 1.15
    }
   },
   "young farm-hand": {
@@ -40813,9 +40985,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.92
+    "height": 0.9
    }
   },
   "young ill-tempered stone giant": {

@@ -434,11 +434,23 @@
 			"source": "tripo-studio/orcs-trolls-1/dark-orkish-archer/dark-orkish-archer-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Delver_Youngling_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Delver_Youngling_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C13-young-dwarf.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Dunland_Chieftain_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dunland_Chieftain_Tripo.glb",
 			"source": "tripo-studio/dunland-chieftain/orc1.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Dunland_Stalker_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dunland_Stalker_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C05-dunlending-hunter.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Earth_Delver_Hulk_Tripo.glb": {
 			"class": "big",
@@ -482,6 +494,12 @@
 			"source": "tripo-studio/people-2/warrior-of-goblin-gate/warrior-of-goblin-gate-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Gnarled_Frowner_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Gnarled_Frowner_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C33-gnarled-tree.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Goldberry_Riverdaughter_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Goldberry_Riverdaughter_Tripo.glb",
@@ -499,6 +517,12 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Granite_Hulk_Tripo.glb",
 			"source": "tripo-studio/orcs-trolls-1/huge-stone-troll-looms-overhead/huge-stone-troll-looms-overhead-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Great_Evergreen_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Great_Evergreen_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C32-yew.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Grey_Ranger_Guard_Tripo.glb": {
 			"class": "big",
@@ -547,6 +571,12 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Hired_Sword_Tripo.glb",
 			"source": "tripo-studio/people-1/citizen-mercenary/citizen-mercenary-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Hoary_Delver_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Hoary_Delver_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C25-wizened-dwarf.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Hoary_Withywindle_Willow_Tripo.glb": {
 			"class": "big",
@@ -717,6 +747,12 @@
 			"source": "tripo-studio/orcs-trolls-1/very-strong-orkish-leader/very-strong-orkish-leader-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Pale_Birch_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Pale_Birch_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C30-birch.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Plain_Townsman_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Plain_Townsman_Tripo.glb",
@@ -759,6 +795,12 @@
 			"source": "tripo-studio/supermobs-1119/ice-demon/ice-demon-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Roadworn_Wayfarer_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Roadworn_Wayfarer_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C09-man.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Shackled_Silvan_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Shackled_Silvan_Tripo.glb",
@@ -788,6 +830,12 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Shire_Watchman_Tripo.glb",
 			"source": "tripo-studio/people-2/shirriff/shirriff-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Shire_Youngling_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Shire_Youngling_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C01-young-hobbit.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Silent_Knife_Tripo.glb": {
 			"class": "big",
@@ -819,6 +867,12 @@
 			"source": "tripo-studio/people-2/elf/elf-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Silvan_Youngling_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Silvan_Youngling_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C21-elven-youth.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Small_Wood_Sprite_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Small_Wood_Sprite_Tripo.glb",
@@ -836,6 +890,12 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Stonedelver_Tripo.glb",
 			"source": "tripo-studio/people-2/dwarven-miner/dwarven-miner-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Stoor_Riverfolk_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Stoor_Riverfolk_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C17-stoor.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Straw_Hat_Yeoman_Tripo.glb": {
 			"class": "big",
