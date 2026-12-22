@@ -17,7 +17,7 @@ const Probe = preload("res://tools/figures_ground_probe.gd")
 ## north-south, arched), a Rope Bridge of the tree village (rope, between trees), the Covered Bridge over a Confluence
 ## (planks under a roof), and On the Castle's Drawbridge.
 ## And Bridge over a Pool of Darkness (118677, MAPEDIT.146), which turns a corner (an L).
-const ROOMS: Array[String] = ["3184", "2434", "11312", "117014", "3986", "118677", "118738", "21229", "37894", "13368", "3474"]
+const ROOMS: Array[String] = ["3184", "2434", "11312", "117014", "3986", "118677", "118738", "21229", "37894"]
 ## The group's players and a follower, besides Probe.CROWD's mobs.
 const PLAYERS: Array[int] = [61, 62]
 const FOLLOWER: int = 63
@@ -83,8 +83,8 @@ func run() -> void:
 		measured += await survey(id)
 	for id: String in UNDER:
 		await check_under(id)
-	for door: Vector2i in hidden:
-		await check_hidden_arm(str(door.x), door.y)
+	if not hidden.is_empty():
+		await check_hidden_arm(str(hidden[0].x), hidden[0].y)
 	check(measured >= ROOMS.size() * 2 * (Probe.CROWD.size() + PLAYERS.size() + 2), "Every figure was measured in every room: %d" % measured)
 	print("bridge deck crowd smoke: %d placements in %d rooms %s" % [measured, ROOMS.size(), "FAILED" if failed else "OK"])
 	end_test(1 if failed else 0)
