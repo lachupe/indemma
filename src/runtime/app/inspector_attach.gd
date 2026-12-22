@@ -9,11 +9,10 @@ const WALK_STEP_S: float = 8.0
 const PROMPT_S: float = 25.0
 const PATH_DEPTH: int = 40
 const ACTING: PackedStringArray = ["connect", "send", "typed", "walk", "set", "call", "feed", "hold", "step", "press", "click", "rclick", "key", "type"]
-const NOT_ALLOWED: String = "looking only: the player allows more with Developer › Attached session may act"
 
+var join_file: String = JOIN_FILE
 var app: MapExplorer
 var inspector: Inspector
-var may_act: bool = false
 var own_client: bool = false
 var server: StreamPeerTCP = null
 var received: PackedByteArray = []
@@ -63,10 +62,9 @@ func _init(game: MapExplorer, reader: Inspector) -> void:
 
 func _ready() -> void:
 	var registry: MenuRegistry = app.hud.menu.registry
-	registry.add_check(&"developer.attach.act", "Developer", "Attached session may act", func() -> void: may_act = not may_act,
-		func() -> bool: return may_act, 280)
 	registry.developer_changed.connect(developer_set)
 	sign.name = "AttachedSign"
+	sign.text = "A session is attached and may act"
 	sign.visible = false
 	sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sign.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -76,7 +74,6 @@ func _ready() -> void:
 func developer_set(on: bool) -> void:
 	set_process(on or own_client)
 	if not on and not own_client:
-		may_act = false
 		leave()
 	inspector.start_recording(on or own_client)
 
@@ -94,7 +91,6 @@ func _process(delta: float) -> void:
 		_held_s += delta
 		if _held_s > HOLD_MOST_S and not own_client:
 			go_on("")
-	sign.text = "A session is attached · %s" % ("it may act" if may_act else "it looks")
 	if not _busy and not asks.is_empty():
 		_busy = true
 		var ask: Dictionary = asks.pop_front()
@@ -102,10 +98,10 @@ func _process(delta: float) -> void:
 		_busy = false
 
 func look_for_a_call() -> void:
-	if not FileAccess.file_exists(JOIN_FILE):
+	if not FileAccess.file_exists(join_file):
 		return
-	var call_text: String = FileAccess.get_file_as_string(JOIN_FILE)
-	DirAccess.remove_absolute(JOIN_FILE)
+	var call_text: String = FileAccess.get_file_as_string(join_file)
+	DirAccess.remove_absolute(join_file)
 	var asked: Variant = JSON.parse_string(call_text)
 	if asked is Dictionary:
 		var fields: Dictionary = asked
@@ -169,9 +165,9 @@ func answer(ask: Dictionary) -> void:
 	if word == "stop":
 		leave()
 		return
-	if word in ACTING and not may_act:
-		reply = failed(NOT_ALLOWED)
-	elif words.has(word):
+	if word in ACTING and not own_client:
+		app.console.write_notice("· attached session: %s" % str(inspector.masked({"did": " ".join([word, rest]).left(200)}).get("did", word)))
+	if words.has(word):
 		reply = inspector.masked(await words[word].call(rest))
 	elif inspector.words.has(word):
 		reply = await inspector.ask(word, rest)

@@ -1,0 +1,151 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const SECRET: String = "correct-horse-battery"
+
+var join_file: String = "user://inspector/smoke-%d.json" % OS.get_process_id()
+var failed: bool = false
+var app: MapExplorer
+var link: OfflineLink
+var listener := TCPServer.new()
+var visitor: StreamPeerTCP = null
+var heard: Array[Dictionary] = []
+var received: PackedByteArray = []
+var asked: int = 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func call_the_game() -> void:
+	DirAccess.make_dir_recursive_absolute(join_file.get_base_dir())
+	var file: FileAccess = FileAccess.open(join_file, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"port": listener.get_local_port(), "token": "smoke"}))
+	file.close()
+
+func read_visitor() -> void:
+	if visitor == null:
+		if not listener.is_connection_available():
+			return
+		visitor = listener.take_connection()
+	visitor.poll()
+	var waiting: int = visitor.get_available_bytes()
+	if waiting > 0:
+		var got: Array = visitor.get_data(waiting)
+		var bytes: PackedByteArray = got[1]
+		received.append_array(bytes)
+	var end: int = received.find(10)
+	while end >= 0:
+		var message: Variant = JSON.parse_string(received.slice(0, end).get_string_from_utf8())
+		received = received.slice(end + 1)
+		if message is Dictionary:
+			var fields: Dictionary = message
+			heard.append(fields)
+		end = received.find(10)
+
+func wait_until(met: Callable, seconds: float) -> bool:
+	var deadline: int = Time.get_ticks_msec() + int(seconds * 1000.0)
+	while not met.call():
+		if Time.get_ticks_msec() > deadline:
+			return false
+		await process_frame
+		read_visitor()
+	return true
+
+func ask(word: String, rest: String = "") -> Dictionary:
+	asked += 1
+	visitor.put_data((JSON.stringify({"id": asked, "word": word, "rest": rest}) + "\n").to_utf8_buffer())
+	var found: Array[Dictionary] = []
+	await wait_until(func() -> bool:
+		for message: Dictionary in heard:
+			if int(str(message.get("id", 0)).to_float()) == asked:
+				found.append(message)
+				return true
+		return false, 10.0)
+	return found[0] if not found.is_empty() else {}
+
+func flows(words: String) -> bool:
+	return heard.any(func(message: Dictionary) -> bool: return message.has("flow") and JSON.stringify(message).contains(words))
+
+func run() -> void:
+	root.size = Vector2i(1600, 900)
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	link = OfflineLink.new()
+	app.link.free()
+	app.link = link
+	root.add_child(app)
+	await settle(5)
+	var registry: MenuRegistry = app.hud.menu.registry
+	registry.set_developer(false)
+	app.inspector_attach.join_file = join_file
+	await settle()
+	check(listener.listen(0, "127.0.0.1") == OK, "the visitor listens")
+
+	call_the_game()
+	check(not await wait_until(func() -> bool: return visitor != null, 2.5), "options off: no answer to a call")
+	check(not app.inspector.recording and app.inspector.record.entries.is_empty(), "options off: nothing is recorded")
+
+	call_the_game()
+	registry.set_developer(true)
+	check(await wait_until(func() -> bool: return heard.size() >= 2, 5.0), "options on: the game takes the call: %s" % [heard])
+	if visitor == null:
+		finish()
+		return
+	check(str(heard[0].get("token", "")) == "smoke", "it shows the token first")
+	check(not FileAccess.file_exists(join_file), "the call is taken once")
+	check(app.inspector_attach.sign.visible, "a sign says that a session is attached")
+
+	link.attached = true
+	link.set_state("connected")
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true, "trade": 1}],
+		["Char.Name", {"name": "Tester"}], [Protocol.CHAR_VITALS, {"hp": 41, "maxhp": 100}]])
+	check(await wait_until(func() -> bool: return flows("Char.Vitals") and flows("vitals.hp"), 5.0), "a package and the state it changed are told")
+	link.feed([[Protocol.ROOM_CHARS_SET, {"not": "a list"}]])
+	check(await wait_until(func() -> bool: return flows("bad-shape"), 5.0), "a dropped package is told with its reason")
+
+	for word: String in ["about", "state", "errors", "frames", "dialogs", "story", "engine", "windows"]:
+		var told: Dictionary = await ask(word)
+		check(bool(told.get("ok", false)), "%s answers: %s" % [word, JSON.stringify(told).left(200)])
+	check(str((await ask("look", "readers.vitals")).get("object", "")) == "CharVitals", "look reads an object")
+	var found: Dictionary = await ask("find", "ConsolePanel")
+	check(JSON.stringify(found.get("found", [])).contains("ConsolePanel"), "find finds a node by its kind: %s" % [found])
+
+	check(bool((await ask("send", "look")).get("ok", false)) and link.sent.has("look"), "a line is sent for the visitor: %s" % [link.sent])
+	check(JSON.stringify(Array(app.console.all_lines())).contains("attached session: send look"), "the player sees what the visitor sends")
+	check(bool((await ask("feed", "Char.Vitals {\"hp\":17}")).get("ok", false)) and int(app.readers.vitals.vitals.get("hp", 0)) == 17, "a package is fed")
+	check(bool((await ask("hold")).get("ok", false)) and not app.link.is_processing(), "the link is held")
+
+	app.login_dialog.password_field.text = SECRET
+	app.session_controller.sink.on_private.call("Zanzibar", false)
+	heard.clear()
+	await ask("look", "login_dialog.password_field.text")
+	await ask("dialogs")
+	await ask("look", "inspector")
+	app.console.write_notice("Characters in account Zanzibar, %s" % SECRET)
+	await wait_until(func() -> bool: return flows("Characters in account"), 3.0)
+	var all_heard: String = JSON.stringify(heard)
+	check(not all_heard.contains(SECRET), "the pass phrase is in no answer")
+	check(not all_heard.contains("Zanzibar"), "the account name is in no answer")
+
+	check(not bool((await ask("save", "../out")).get("ok", true)), "save takes a bare name only")
+	check(int((await ask("moment", "smoke")).get("entries", 0)) > 0, "a moment is kept")
+	var saved: Dictionary = await ask("save", "smoke-%d" % OS.get_process_id())
+	var folder: String = str(saved.get("saved", ""))
+	check(FileAccess.file_exists(folder.path_join("wire.jsonl")), "the record is saved: %s" % [saved])
+	for file: String in DirAccess.get_files_at(folder):
+		var kept: String = FileAccess.get_file_as_string(folder.path_join(file))
+		check(not kept.contains(SECRET) and not kept.contains("Zanzibar"), "%s holds no secret" % file)
+		DirAccess.remove_absolute(folder.path_join(file))
+	DirAccess.remove_absolute(folder)
+
+	registry.set_developer(false)
+	await settle()
+	check(app.link.is_processing(), "after the visit nothing is held")
+	check(not app.inspector_attach.sign.visible and not app.inspector.recording, "options off: sign and record are gone")
+	finish()
+
+func finish() -> void:
+	DirAccess.remove_absolute(join_file)
+	listener.stop()
+	end_test(0)

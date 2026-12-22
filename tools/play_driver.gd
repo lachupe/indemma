@@ -24,7 +24,6 @@ func run() -> void:
 	await process_frame
 	attach = app.inspector_attach
 	attach.own_client = true
-	attach.may_act = true
 	attach.words["login"] = log_in
 	attach.developer_set(app.hud.menu.registry.developer)
 	if not await attach.dial(int(argument("play-port")), OS.get_environment(TOKEN_ENV)):

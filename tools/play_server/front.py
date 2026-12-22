@@ -178,8 +178,8 @@ TOOLS = [
          "world=mume connects to the real MUME: it only looks at the greeting until the player attends in their own terminal.",
          {"session": SESSION, "world": {"type": "string", "enum": list(server.WORLDS)}, "pictures": {"type": "boolean"},
           "size": {"type": "string"}}),
-    tool("play_join", "Look into the game the player is running now: needs its developer options on. It looks only; acting (send, press, set, call, "
-         "feed, hold) needs the player to tick Developer > Attached session may act. Then use play_do with session=joined.", {}),
+    tool("play_join", "Look into the game the player is running now: needs its developer options on. Send, press, set, call, feed and hold act in "
+         "the player's game and as their character: do it only while they are there and asked for it. Then use play_do with session=joined.", {}),
     tool("play_do", "Run commands in order, stopping at the first that fails.\n" + HELP,
          {"session": SESSION, "commands": {"type": "array", "items": {"type": "string"}}}, ["commands"]),
     tool("play_picture", "Take a picture of the game window and return it.", {"session": SESSION, "name": {"type": "string"}}, ["name"]),
