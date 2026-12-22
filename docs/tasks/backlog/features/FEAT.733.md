@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-22
+
+2026-12-22, study (storage/topics/feat-633/review-43/claude-1221/design-rivendell-valley.md, read only, not yet checked by a second reader). CAUSE: the depth round of 2026-12-01, 182 height rows, after the user's words of 2026-11-30 'The waterfall and rapids do no seem that big and deadly' and the choice 'Both, raise the rims and sink the Bruinen': rims +8 (119699 22 to 30, 7487 21 to 29), river down; every drop over 2.4 within a cell then becomes a cut face of 78 to 84 degrees. PROPOSAL B: the ring of moor cells round the house becomes green terraces (119699 22.5, 7487 20, outer rim 24 to 26.5), shelf 14 and river 8.5 stay, the falls and their rocky pinch at 7058/7136/7135 stay with their full drop, 30 to 45 rows, hand slope lines instead of word cliffs on the house's side, bridge with both ends on ground, planting. ASKED THE USER 16:25: may the rims round the house go down again while the falls keep their height; and one small trial bake with one picture.
