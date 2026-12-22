@@ -38,7 +38,7 @@ class AskUser(unittest.TestCase):
         self.addCleanup(patch.stop)
         self.root = ledger_checkout(Path(tmp.name))
         (self.root / "tools").mkdir()
-        for name in ("task_index.py", "status_store.py", "verification_routes.py", "request_cameras.py", "records.py"):
+        for name in ("task_index.py", "status_store.py", "verification_routes.py", "request_cameras.py", "indemma_libs.py", "records.py"):
             shutil.copy(ROOT / "tools" / name, self.root / "tools" / name)
         copy_status_tools(self.root / "tools")
         write_record(self.root, "FEAT.1", "feature", status="needs-verification", stage="shots")
