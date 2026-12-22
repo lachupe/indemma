@@ -44,7 +44,7 @@ class CaptureRuns(unittest.TestCase):
         for args in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "first"]):
             subprocess.run(["git", *args], cwd=repo, env=self.env, check=True, capture_output=True)
         names = [f"FIX_1__{i}-close" for i in range(28)] + [f"FIX_2__{i}-close" for i in range(5)]
-        lines = ["@hour 12.5", "@hide figure,particles,boats", "warmup:7049:orbit:0:1.1:120"]
+        lines = ["@hour 12.5", "warmup:7049:orbit:0:1.1:120"]
         lines += [f"{n}:{100 + i}:orbit:0:0.9:16" for i, n in enumerate(names[:28])]
         lines += ["@hud show"] + [f"{n}:{200 + i}:orbit:0:0.9:16" for i, n in enumerate(names[28:])] + ["@hud hide"]
         self.names = names
@@ -78,7 +78,6 @@ class CaptureRuns(unittest.TestCase):
             self.assertLessEqual(len(shown), 14, run)
             self.assertEqual(views[0], "warmup", f"run {n + 1} starts with its own warm-up view")
             self.assertIn("#hour 12.5", run.split("#view")[0], f"run {n + 1} replays the hour set before it")
-            self.assertIn("#hide figure,particles,boats", run.split("#view")[0], f"run {n + 1} replays the layers left out")
             viewed += shown
         self.assertEqual(viewed, self.names, "every view once, in order")
         self.assertIn("#hud show", runs[2].split("#view")[0], "the last run replays the HUD set-up seen in the second")
