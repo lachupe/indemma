@@ -6,6 +6,16 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-22 — Bash, backstab, sneak, hide, search and the other delayed skills have their own poses and sounds, begun and ended by the game's lines: a backstab circles behind its victim, corrupt and create focus play in stages. No cast ring for skills.
+
+## 2026-12-22 — With the developer options on, a session on the same computer can look into the running game and act in it. A sign and a line in the terminal show it; with the options off nothing is recorded and nobody can attach.
+
+## 2026-12-22 — The key hints also appear at a low frame rate in a fight, while effects count their seconds.
+
+## 2026-12-22 — Holding Alt lays the key hints out over a few frames instead of in one, and a slot's hint no longer repeats the key its corner shows.
+
+## 2026-12-22 — Key hints on Alt no longer overlap or cover other text, and the icons at the lower right show their name and current key.
+
 ## 2026-12-22 — The board's ticket summary shows Performance tickets again beside Bake.
 
 ## 2026-12-22 — On clear days the daylight is brighter: a stronger sun and a slightly stronger fill in the Enhanced atmosphere. Night, dusk, rain and snow stay as they were, and the light eases when you step under a roof or into a cave.
@@ -287,13 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-22 — A test that switches the way rules on can no longer make a later test fail.
 
 ## 2026-12-22 — The status board shows the coordinator's planned packages, whether landings are open and what to send, and the branches nobody handed over; a hand-over counts by branch and SHA, whatever its words.
-
-## 2026-12-22 — The Mobile renderer no longer fails a glow draw every frame of the shader warm-up.
-
-## 2026-12-22 — A review's HOLD on a ticket stands until it is answered, and old pictures or later unreviewed code no longer close a ticket.
-
-## 2026-12-22 — Volumetric sky clouds and the Graphics Sky clouds row are retired; the sky always draws its flat cloud layer, and an old Volumetric choice is simply ignored.
-
-## 2026-12-22 — Bridges with an exit across their span now have an arm and an open rail there, tests start only when their memory fits, and memory is kept free for the player only while the game runs.
-
-## 2026-12-22 — Bake work has its own ticket kind, BAKE, and a renamed ticket is still found by its old number.

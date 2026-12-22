@@ -5419,6 +5419,27 @@
    "state": "settled"
   },
   {
+   "id": "client.inspector",
+   "sees": "whether another session may look into and drive the running game: only with the developer options on (off as shipped), only from this machine; the sign on screen while it is attached and a line in the terminal for everything it does; what passed between MUME, the core and the screen in the last ten minutes, pass phrase and account name masked (FEAT.720)",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/inspector_attach.gd:InspectorAttach",
+   "record": "",
+   "readers": [
+    "src/runtime/app/inspector.gd",
+    "src/runtime/app/map_explorer.gd",
+    "tools/play_driver.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/inspector_smoke.gd",
+    "tests/test_play_server.py"
+   ],
+   "drawn_check": "tests/inspector_smoke.gd (the sign, the terminal's lines, nothing while the options are off)",
+   "ticket": "FEAT.720",
+   "state": "settled"
+  },
+  {
    "id": "link.quality",
    "sees": "the link to MUME's quality on the link mark beside capture: ping's average, jitter, min, max and loss over the last minute, or that ping is blocked (FEAT.465)",
    "stage": "game runtime",
@@ -5624,7 +5645,8 @@
       "src/**/*.gd"
      ],
      "allow": [
-      "src/runtime/session/link_thread.gd"
+      "src/runtime/session/link_thread.gd",
+      "src/runtime/app/inspector_attach.gd"
      ],
      "known": [],
      "removed_by": "PERF.90"
@@ -7360,8 +7382,43 @@
    "state": "settled"
   },
   {
+   "id": "skill.act",
+   "sees": "how a delayed skill shows on the figure doing it: the pose held, where it is done (a corpse, a door), how long another's lasts, a rite's stages and their effects, a backstab's way round the victim, its thrust from behind, the victim's hit, turn and fall, and the way back (data/skills/acts.json)",
+   "stage": "6 game",
+   "owner": "src/runtime/world/skill_acts.gd:on_skill",
+   "record": "data/skills/acts.json; SkillActs._acts; EntityView.held",
+   "readers": [
+    "src/runtime/world/combat_states.gd:on_backstab",
+    "src/runtime/world/combat_states.gd:on_backstab_setup",
+    "src/runtime/world/combat_states.gd:on_death",
+    "src/runtime/world/combat_director.gd",
+    "src/runtime/bodies/body_actions.gd:play"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bset_(held_pose|stalking)\\(",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/world/skill_acts.gd",
+      "src/runtime/bodies/entity_view.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.524"
+    }
+   ],
+   "guards": [
+    "tests/skill_acts_smoke.gd"
+   ],
+   "drawn_check": "tests/skill_acts_smoke.gd (events through the feed: the player circles to the victim's back in the crouched walk, stabs before the victim turns, one killed falls after the stab, and is back in place)",
+   "ticket": "FEAT.524",
+   "state": "settled"
+  },
+  {
    "id": "figure.gait",
-   "sees": "a figure's gait while it moves (walk, jog, run clip and its pace) and its pose again once the walk ends, a rider's mount walking for it",
+   "sees": "a figure's gait while it moves (sneak, walk, jog, run clip and its pace) and its pose again once the walk ends, a rider's mount walking for it",
    "stage": "6 game",
    "owner": "src/runtime/bodies/entity_view.gd:move_path",
    "record": "EntityView.motion, _gait, gait_scale; ended only by EntityView.stop_moving()",
