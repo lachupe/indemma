@@ -181,7 +181,6 @@ const STAGE_NAMES: Dictionary[Stage, String] = {Stage.OFF: "", Stage.PUMP: "the 
 	Stage.HOLD: "the first view's rooms being built", Stage.OPEN: "showing the first view",
 	Stage.STEP: "waiting between two steps of the first view", Stage.CLOSE: "the first view shown"}
 
-var materials_provider: Callable = Callable()
 var record_all: bool = false
 ## `--warm-trace`: the pass says what each long frame followed.
 var trace: bool = false
@@ -276,7 +275,6 @@ var _skeleton: Skeleton3D = null
 var _skin: Skin = null
 ## What is still to be made: the materials' ids, then the kinds.
 var _kick: Array[String] = []
-var _kicked: Array[String] = []
 var _queue: Array[Dictionary] = []
 ## The batch on the stage, hidden, whose pipelines are being compiled, and the one before it, being shown; how many
 ## the next step makes, and the next shows; whether the last frame showed any, and until when none are shown.
@@ -1335,10 +1333,7 @@ func _advance(frame_ms: float) -> void:
 			for index: int in range(mini(_step, _kick.size())):
 				var id: String = _kick.pop_front()
 				_make_material(id)
-				_kicked.append(id)
 			if _kick.is_empty():
-				_provided(_kicked)
-				_kicked = []
 				_mark(Stage.ATTACH, 1, true)
 		Stage.MARK:
 			if let_in_pressed and _after_mark == Stage.OPEN:
@@ -1426,7 +1421,6 @@ func _advance(frame_ms: float) -> void:
 			else:
 				var kind: Dictionary = _queue.pop_front()
 				_make_material(str(kind["m"]))
-				_provided([str(kind["m"])])
 				_stage_root.global_transform = _plain_place()
 				_plain_piece = _make_piece(kind)
 				if _plain_piece != null:
@@ -1836,30 +1830,12 @@ func _make_material(id: String) -> void:
 		return
 	report_shader("material", "pass=%s id=%s" % ["tail" if tail else "start", id], id)
 	var made: Material = WarmMaterials.material_of(id)
-	if made is BaseMaterial3D:
+	if made is ShaderMaterial:
+		(made as ShaderMaterial).shader.get_rid()
+	if made != null:
 		_held.append(made)
 		_materials[id] = made
-	elif made is ShaderMaterial:
-		(made as ShaderMaterial).shader.get_rid()
-		_held.append((made as ShaderMaterial).shader)
 	_piece = _short(id)
-
-func _provided(ids: Array[String]) -> void:
-	if not materials_provider.is_valid():
-		return
-	var asked: Array[String] = []
-	for id: String in ids:
-		if not _materials.has(id) and id.begins_with("res://"):
-			asked.append(id)
-	if asked.is_empty():
-		return
-	for entry: Variant in materials_provider.call(asked):
-		var material := entry as ShaderMaterial
-		if material != null:
-			var id: String = id_of(material)
-			if not id.is_empty() and not _materials.has(id):
-				_materials[id] = material
-				_held.append(material)
 
 func _heavy_first(kind: Dictionary) -> bool:
 	var id: String = str(kind["m"])
@@ -1867,7 +1843,6 @@ func _heavy_first(kind: Dictionary) -> bool:
 		return false
 	_heavy_made[id] = true
 	_make_material(id)
-	_provided([id])
 	_step_name = "one heavy shader alone"
 	_mark(Stage.ATTACH, 1, true)
 	return true

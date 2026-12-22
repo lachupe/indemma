@@ -268,7 +268,6 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		made.seal.quiet_ms = 200
 		made.seal.settle_ms = 0
 		made.cache_files = func() -> int: return files[0]
-		made.materials_provider = WarmMaterials.of
 		root.add_child(made)
 		return made
 	await stamp_across_scales(make)
@@ -388,7 +387,6 @@ func pass_spreads() -> void:
 	file.close()
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = list
-	warmup.materials_provider = WarmMaterials.of
 	root.add_child(warmup)
 	check(not warmup.holding_load() and not warmup.progress()["active"], "before it begins nothing is held")
 	var journal := GameLog.made(folder)
@@ -412,7 +410,7 @@ func pass_spreads() -> void:
 		most_in_frame = maxi(most_in_frame, warmup.shown - seen)
 		seen = warmup.shown
 		fade_wrong.append_array(fade_steps(warmup.get_node_or_null("WarmStage"), shown_frames, faded))
-	var twice: int = shown_frames.values().count(2)
+	var twice: int = shown_frames.values().filter(func(count: int) -> bool: return count >= 2).size()
 	check(fade_wrong.is_empty() and twice > 0,
 		"every piece is faded from its binding through its first shown frame and opaque from its second (%d seen twice): %s" % [twice, fade_wrong])
 	OS.remove_logger(journal)
@@ -482,7 +480,6 @@ func pass_spreads() -> void:
 	# A cold pass: the view opens with the root's 3D off, and is shown once its rooms are built.
 	var cold := ShaderWarmup.new()
 	cold.shipped_path = list
-	cold.materials_provider = WarmMaterials.of
 	root.add_child(cold)
 	cold.begin(true)
 	frames = 0
@@ -511,7 +508,6 @@ func pass_spreads() -> void:
 func made(list: String) -> ShaderWarmup:
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = list
-	warmup.materials_provider = WarmMaterials.of
 	root.add_child(warmup)
 	return warmup
 
@@ -694,11 +690,15 @@ func modes(list: String) -> void:
 	var views: int = 0
 	var last_shown: int = 0
 	var near_camera: bool = true
+	var faded: float = WarmMaterials.FADED if RenderPath.method() == "forward_plus" else 0.0
+	var plain_frames: Dictionary[Node, int] = {}
+	var plain_wrong: Array[String] = []
 	frames = 0
 	while plain.holding_load() and frames < 2000:
 		await process_frame
 		frames += 1
 		views += int(plain.get_node_or_null("WarmView") != null)
+		plain_wrong.append_array(fade_steps(plain.get_node_or_null("WarmStage"), plain_frames, faded))
 		most_in_frame = maxi(most_in_frame, plain.shown - last_shown)
 		last_shown = plain.shown
 		var stage_root := plain.get_node_or_null("WarmStage") as Node3D
@@ -714,6 +714,9 @@ func modes(list: String) -> void:
 	check(most_in_frame == 1 and most_visible == 1 and frames >= 2 * (wanted - 1) and near_camera,
 		"a kind a frame, alone, before the camera, and a frame of rest after each (%d frames for %d kinds)" % [frames, wanted - 1])
 	check(plain.get_node_or_null("WarmStage") == null, "its pieces are gone when the set ends")
+	var plain_twice: int = plain_frames.values().filter(func(count: int) -> bool: return count >= 2).size()
+	check(plain_wrong.is_empty() and plain_twice > 0,
+		"a plain kind is faded on its first shown frame and opaque on its second before it hides (%d seen twice): %s" % [plain_twice, plain_wrong])
 	plain.cold = true
 	plain.view_opening(root)
 	check(not plain.holding_view() and not root.disable_3d and other.cull_mask == 0xFFFFF & ~8, "and the view after it is not held")

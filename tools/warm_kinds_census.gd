@@ -26,6 +26,7 @@ var _owned: Dictionary = {}
 var unread: PackedStringArray = []
 var warmed: Dictionary[String, String] = {}
 var _bare: Dictionary[String, bool] = {}
+var _carried: Dictionary[String, bool] = {}
 
 
 static func shipped_of(source: String) -> Array[Dictionary]:
@@ -164,26 +165,28 @@ func drawn_by_owners() -> void:
 	for script: Script in asked:
 		owners.append(script.resource_path)
 		for entry: Dictionary in script.call(ASK):
-			var piece: Node = entry.get("piece")
-			if piece != null:
-				root.add_child(piece)
-				var pieces: Array[Node] = piece.find_children("*", "GeometryInstance3D", true, false)
-				if piece is GeometryInstance3D:
-					pieces.append(piece)
-				for shape: Node in pieces:
-					for kind: Dictionary in warm.kinds_of(shape as GeometryInstance3D):
-						if bool(entry.get("bare", false)) and not found.has(ShaderWarmup.kind_id(kind)):
-							_bare[ShaderWarmup.kind_id(kind)] = true
-						take(kind, CATALOGUE)
-						own_need(script, str(kind["m"]), entry)
-				piece.free()
-			elif entry.has("shader"):
-				warmed_by(script, entry)
-			elif entry.get("material") is Material and not PackedStringArray(entry.get("on", [])).is_empty():
-				_overs.append(entry)
-				own_need(script, ShaderWarmup.id_of(entry["material"]), entry)
-			else:
-				unread.append("%s: %s" % [script.resource_path, entry])
+			read_entry(script, entry)
+
+
+func read_entry(script: Script, entry: Dictionary) -> void:
+	var piece: Node = entry.get("piece")
+	if piece != null:
+		root.add_child(piece)
+		var pieces: Array[Node] = piece.find_children("*", "GeometryInstance3D", true, false)
+		if piece is GeometryInstance3D:
+			pieces.append(piece)
+		for shape: Node in pieces:
+			for kind: Dictionary in warm.kinds_of(shape as GeometryInstance3D):
+				take(kind, CATALOGUE, bool(entry.get("bare", false)))
+				own_need(script, str(kind["m"]), entry)
+		piece.free()
+	elif entry.has("shader"):
+		warmed_by(script, entry)
+	elif entry.get("material") is Material and not PackedStringArray(entry.get("on", [])).is_empty():
+		_overs.append(entry)
+		own_need(script, ShaderWarmup.id_of(entry["material"]), entry)
+	else:
+		unread.append("%s: %s" % [script.resource_path, entry])
 
 
 func warmed_by(script: Script, entry: Dictionary) -> void:
@@ -224,7 +227,7 @@ func put_over() -> void:
 			var id: String = ShaderWarmup.id_of(entry["material"])
 			for key: String in found:
 				var kind: Dictionary = found[key]
-				var under: bool = on.has(str(kind["m"])) or (on.has(str(kind["s"])) and not drawn_over.has(key) and not _bare.has(key))
+				var under: bool = on.has(str(kind["m"])) or (on.has(str(kind["s"])) and not drawn_over.has(key) and not bare(key))
 				if under and not str(kind["m"]).begins_with(ShaderWarmup.NODE):
 					var over: Dictionary = {"m": id, "f": kind["f"], "p": kind["p"], "i": kind["i"]}
 					formats[ShaderWarmup.kind_id(over)] = over
@@ -285,8 +288,16 @@ func read(piece: GeometryInstance3D, source: String) -> void:
 		take(kind, source)
 
 
-func take(kind: Dictionary, source: String) -> void:
+func bare(key: String) -> bool:
+	return _bare.has(key) and not _carried.has(key)
+
+
+func take(kind: Dictionary, source: String, owner_bare: bool = false) -> void:
 	var id: String = ShaderWarmup.kind_id(kind)
+	if owner_bare:
+		_bare[id] = true
+	elif source != WALK:
+		_carried[id] = true
 	if found.has(id):
 		return
 	var why: String = unmakeable(kind)

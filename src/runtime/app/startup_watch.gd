@@ -143,7 +143,6 @@ static func warm_groups(method: String) -> PackedStringArray:
 
 func begin_warmup() -> void:
 	if warmup.get_parent() == null:
-		warmup.materials_provider = WarmMaterials.of
 		ports.ui.add_node(warmup)
 	warmup.adopt_device()
 	warmup.raise_chunk()

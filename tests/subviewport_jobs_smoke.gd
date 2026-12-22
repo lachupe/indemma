@@ -54,7 +54,6 @@ func warm_up_pass() -> void:
 	warmup.shipped_path = list
 	warmup.stamp_path = folder + "/stamp.json"
 	warmup.ladder_path = folder + "/ladder.json"
-	warmup.materials_provider = WarmMaterials.of
 	root.add_child(warmup)
 	warmup.begin(true)
 	var during: bool = false

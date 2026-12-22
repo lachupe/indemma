@@ -33,17 +33,15 @@ static func material_of(id: String) -> Material:
 		if plain != null:
 			MaterialLibrary.keep(plain)
 		return plain
-	if not id.begins_with("res://"):
-		return null
-	var one: Array[Material] = made([id])
-	return one[0] if not one.is_empty() else null
+	return shaded(id) if id.begins_with("res://") else null
 
-static func of(ids: Array[String]) -> Array[Material]:
-	var paths: Array[String] = []
-	for id: String in ids:
-		if id.begins_with("res://"):
-			paths.append(id)
-	return made(paths)
+static func shaded(path: String) -> ShaderMaterial:
+	var shader := load(path) as Shader if ResourceLoader.exists(path) else null
+	if shader == null or shader.get_mode() != Shader.MODE_SPATIAL:
+		return null
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	return material
 
 static func made(paths: Array[String]) -> Array[Material]:
 	var found: Array[Material] = []
@@ -51,13 +49,11 @@ static func made(paths: Array[String]) -> Array[Material]:
 		var first: bool = not ResourceLoader.has_cached(path)
 		if first:
 			ShaderWarmup.report_shader("material_load", "%s load" % path, path)
-		var shader := load(path) as Shader if ResourceLoader.exists(path) else null
-		if shader == null or shader.get_mode() != Shader.MODE_SPATIAL:
+		var material: ShaderMaterial = shaded(path)
+		if material == null:
 			if first:
-				ShaderWarmup.report_shader("material_load", "%s skipped %s" % [path, "missing" if shader == null else "not spatial"], path)
+				ShaderWarmup.report_shader("material_load", "%s skipped %s" % [path, "not spatial" if ResourceLoader.exists(path) else "missing"], path)
 			continue
-		var material := ShaderMaterial.new()
-		material.shader = shader
 		found.append(material)
 		if first:
 			ShaderWarmup.report_shader("material_load", "%s loaded" % path, path)

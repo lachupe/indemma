@@ -71,19 +71,44 @@ func walk_alone_named() -> void:
 
 
 func bare_carries_nothing() -> void:
-	var census := Census.new()
 	var files: Array[String] = ShaderCatalogue.spatial()
-	var bare: Dictionary = {"m": files[0], "f": Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_NORMAL, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false, "s": Census.CATALOGUE}
-	var kit: Dictionary = {"m": files[1], "f": Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_COLOR, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false, "s": Census.CATALOGUE}
-	census.found.assign({ShaderWarmup.kind_id(bare): bare, ShaderWarmup.kind_id(kit): kit})
-	census._bare[ShaderWarmup.kind_id(bare)] = true
-	census._overs.append({"material": MaterialLibrary.shaded(load(files[2]) as Shader), "on": [Census.CATALOGUE]})
-	census.put_over()
-	var formats: Array[int] = []
-	for key: String in census.found:
-		if str(census.found[key]["m"]) == files[2]:
-			formats.append(int(census.found[key]["f"]))
-	check(formats.size() == 1 and formats[0] == int(kit["f"]), "an over on the catalogues rides a catalogue's format, not a piece its owner says nothing is drawn over: %s" % [formats])
+	var plain: int = Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_NORMAL
+	var coloured: int = plain | Mesh.ARRAY_FORMAT_COLOR
+	var shared: int = plain | Mesh.ARRAY_FORMAT_TEX_UV
+	for bare_first: bool in [true, false]:
+		var census := Census.new()
+		census.root = root
+		census.warm = ShaderWarmup.new()
+		var alone: MeshInstance3D = owned_piece(files[0], plain)
+		var drawn: MeshInstance3D = owned_piece(files[1], coloured)
+		var twice: Array[MeshInstance3D] = [owned_piece(files[0], shared), owned_piece(files[0], shared)]
+		var bare_format: int = int(census.warm.kinds_of(alone)[0]["f"])
+		var wanted: Array[int] = [int(census.warm.kinds_of(drawn)[0]["f"]), int(census.warm.kinds_of(twice[0])[0]["f"])]
+		wanted.sort()
+		census.read_entry(get_script(), {"piece": alone, "bare": true})
+		census.read_entry(get_script(), {"piece": drawn})
+		var both: Array[Dictionary] = [{"piece": twice[0], "bare": true}, {"piece": twice[1]}]
+		if not bare_first:
+			both.reverse()
+		for entry: Dictionary in both:
+			census.read_entry(get_script(), entry)
+		census.read_entry(get_script(), {"material": MaterialLibrary.shaded(load(files[2]) as Shader), "on": [Census.CATALOGUE]})
+		census.put_over()
+		var formats: Array[int] = []
+		for key: String in census.found:
+			if str(census.found[key]["m"]) == files[2]:
+				formats.append(int(census.found[key]["f"]))
+		formats.sort()
+		check(formats == wanted and not formats.has(bare_format),
+			"an over on the catalogues rides the formats a piece not marked bare draws, whichever owner came first (bare first: %s): %s" % [bare_first, formats])
+		census.warm.free()
+
+
+func owned_piece(shader: String, format: int) -> MeshInstance3D:
+	var piece := MeshInstance3D.new()
+	piece.mesh = ShaderWarmup.make_mesh(format, Mesh.PRIMITIVE_TRIANGLES)
+	piece.material_override = MaterialLibrary.shaded(load(shader) as Shader)
+	return piece
 
 
 func gate_on_a_tree() -> void:
