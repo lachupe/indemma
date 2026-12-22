@@ -13,7 +13,7 @@ from bake.layout_py import map_layout
 from bake.layout_py import godot_math as gm
 from bake.layout_py import world_surface as ws
 from bake.layout_py.godot_values import Rect2, Vector2, Vector3
-from bake.shared import channel, grid, land_samples, plate_rim as plate_rims, vocab
+from bake.shared import grid, land_samples, plate_rim as plate_rims, vocab
 from bake.shared import vec32 as v32
 
 NONE, SAMPLER, FINE = ws.NO_LAND, ws.SAMPLER, ws.FINE
@@ -252,7 +252,7 @@ def baked_floor(layout, rid):
     if surface is not None and rid in surface.water_decks:
         return float(surface.water_decks[rid])
     plate = surface.plates.get(rid) if surface is not None else None
-    if plate is not None and channel.on_slab(plate):
+    if plate is not None and plate.get("slab"):
         return float(plate["f"])
     storey = map_layout.storey_of(layout, rid)
     if storey == 0:

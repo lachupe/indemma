@@ -16,6 +16,7 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake import recipe  # noqa: E402
+from bake.planes import planes_faces_stage  # noqa: E402
 from bake.room_rules import model_doors  # noqa: E402
 from bake.room_rules.side_records import kit_house  # noqa: E402
 from bake.side_plan import side_record  # noqa: E402
@@ -113,10 +114,28 @@ class SlabOverTheRiver(unittest.TestCase):
     def test_a_slab_whose_middle_is_dry_still_stands_on_the_land(self):
         from bake.water import water_verdict
         plates = self.plates(True, (1.7, 2.1, 0.625, 0.5))
-        self.assertTrue(plates["9"]["slab"])
+        self.assertTrue(plates["9"]["built_floor"])
+        self.assertIs(plates["9"]["slab"], False)
         fine, _water, _mask = land(river())
         self.assertEqual(water_verdict.plate_faults(fine, BOX, plates, {}), [])
         self.assertEqual([f[0] for f in water_verdict.plate_faults(fine - 1.0, BOX, plates, {})], ["9"])
+
+    def test_a_world_without_the_planes_stage_has_its_slabs(self):
+        self.assertIs(self.plates(True)["9"]["slab"], True)
+        self.assertNotIn("slab", self.plates(False)["9"])
+
+    def test_the_planes_stage_decides_again_on_the_centre_it_gave(self):
+        over, beside = [2.0125, 2.0], [2.0125, 2.35]
+        for first, last, slab in ((over, beside, False), (beside, over, True)):
+            for kind in ({}, {"kind": "floor"}, {"kind": "built"}, {"kind": "bridge"}):
+                plates = {"9": {"f": self.FLOOR, "c": list(first), **kind}}
+                waterway.mark([river()], {"9": {"cls": "indoor", "rect": (1.7, 1.75, 0.625, 0.5), "built_floor": True}}, plates)
+                self.assertIs(plates["9"]["slab"], not slab)
+                plates["9"]["c"] = last
+                waterway.slabs(plates)
+                self.assertIs(plates["9"]["slab"], slab, (first, last, kind))
+        contract = inspect.getsource(planes_faces_stage.contract)
+        self.assertLess(contract.index("waterway.slabs(plates)"), contract.index('("bridge", "built")'), "for every plate, before a kind is passed over")
 
     def test_a_house_beside_the_river_and_a_place_not_laid_mark_nothing(self):
         self.assertEqual(set(self.plates(True, (1.7, 2.6, 0.625, 0.5))["9"]), {"f", "c"})

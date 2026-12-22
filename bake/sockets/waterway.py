@@ -192,7 +192,8 @@ def meets(course, rect):
 
 
 def mark(rows, rooms, plates):
-    """Each dry room's plate over a laid gem's channel given that `channel`, and `slab` where its floor is built and not the land."""
+    """The surface step's last word on the plates: each dry room's over a laid gem's channel given that `channel`, and `built_floor` where the
+    hand says so (layout_hand.json); slabs() by them, final for a world without the planes stage."""
     for row in rows:
         if not row.get("laid") or not row.get("waterway"):
             continue
@@ -201,7 +202,16 @@ def mark(rows, rooms, plates):
             if rid in plates and room["cls"] != "water" and meets(course, room["rect"]):
                 plates[rid]["channel"] = course
                 if room.get("built_floor"):
-                    plates[rid]["slab"] = True
+                    plates[rid]["built_floor"] = True
+    slabs(plates)
+
+
+def slabs(plates):
+    """`slab` on each plate with a built floor: whether it lies over the river, so that the land at its centre is the bed and never the floor.
+    Decided here alone, by each step that leaves the plates' centres (mark(), planes_faces_stage.contract()); every reader takes the field."""
+    for plate in plates.values():
+        if plate.get("built_floor"):
+            plate["slab"] = channel.bed_at_centre(plate)
 
 
 class Held:
