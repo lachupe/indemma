@@ -76,7 +76,7 @@ class Drawn:
         return self.frames[self.frame_of[room]][room]
 
     def around(self, room: str) -> dict[str, list]:
-        return {other: row for other, row in self.frames[self.frame_of[room]].items() if other != room}
+        return {other: row for other, row in self.frames[self.frame_of[room]].items() if other != room and not self.world.rooms.get(other, {}).get("deathtrap")}
 
 
 def shared(one: list, other: list) -> float:

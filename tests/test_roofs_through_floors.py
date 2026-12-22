@@ -13,13 +13,13 @@ import roofs_through_floors as census  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 
 
-def drawn(rows: dict[str, list], capped: bool = False, people: str = "mannish") -> census.Drawn:
+def drawn(rows: dict[str, list], capped: bool = False, people: str = "mannish", deadly: bool = False) -> census.Drawn:
     made = census.Drawn.__new__(census.Drawn)
     made.frames, made.frame_of, made.plots = {}, {}, {}
     for room, row in rows.items():
         made.put("space:made-up", room, row)
     roof = {"smial": False, "house": {}, "culture_around": people}
-    made.world = SimpleNamespace(clusters={"own": {"rooms": ["own"], "capped": [capped], "roof": roof}}, words=lambda room: (room, ""))
+    made.world = SimpleNamespace(clusters={"own": {"rooms": ["own"], "capped": [capped], "roof": roof}}, words=lambda room: (room, ""), rooms={"other": {"deathtrap": deadly}})
     return made
 
 
@@ -40,6 +40,9 @@ class RoofsThroughFloors(unittest.TestCase):
         self.assertEqual(self.over(at(0, 0, LEVEL_HEIGHT), capped=True), [])
         self.assertEqual(self.over(at(1, 0, LEVEL_HEIGHT)), [])
         self.assertEqual(self.over(at(0, 0, 3 * LEVEL_HEIGHT)), [])
+
+    def test_a_deathtrap_over_a_house_is_never_drawn_and_not_named(self):
+        self.assertEqual(self.over(at(0, 0, LEVEL_HEIGHT), deadly=True), [])
 
     def test_a_plan_is_measured_only_where_the_other_room_lies(self):
         slope = {"part": "roof_plane", "origin": [0.0, 5.0, 0.0], "points": [[-9.0, 3.0, -8.0], [9.0, -3.0, -8.0], [9.0, -3.0, 8.0], [-9.0, 3.0, 8.0]], "faces": [[0, 1, 2, 3]]}
