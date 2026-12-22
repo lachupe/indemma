@@ -112,6 +112,9 @@ replacing a pack is a change in one place:
   (`PIECES` wins a clash). The rustic bushes, tussocks, large tufts and thickets are drawn in code with three levels
   (`FieldFoliage`); `reduced` entries and Barrier detail Light start at the middle one (FEAT.113). They change at
   `NatureMeshes.BUSH_PIXELS` or `BUSH_PIXELS_FROM_MIDDLE`, by the same `lod_keys()` as authored levels (FIX.1500).
+  That holds where the batch tells Godot how much its plants are enlarged (`DrawReach.levels()`, `far()`): a room's own plants, its
+  barriers and sides, the forest between rooms, and single props. The ground cover, the bands along the ways, the marks and the
+  surround's tufts do not, and change far too early on every preset (FIX.1502).
 - **Plants with authored levels** (a row's `lod`, the levels from near to far): install them with
   `python3 tools/plant_levels.py FULL.glb LEVEL1.glb LEVEL2.glb --to=assets/props/<kit>/<Name>`, never by copying the files.
   A tree's levels are made with the call in its kit row (`lod_made_with`), which takes `--input FULL.glb --output-stem STEM` besides.
