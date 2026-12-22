@@ -90,6 +90,7 @@ def tiles_of(inputs, block, size, reach):
     column X1 and south row Y0 too (FIX.316 PS-2). Their order is the colours' (colours()): every tile of colour 0, then 1, ..., each colour
     in reading order, so a tile is solved on the land of every earlier colour near it and of none of its own (PERF.76). The order is a
     function of the tiles' places alone."""
+    from bake.planes.planes_faces import room_in
     X0, X1, Y0, Y1 = block
     k = colours(size, reach)
     centres = [(s["rect"][0] + s["rect"][2] / 2, s["rect"][1] + s["rect"][3] / 2) for s in inputs["specs"]]
@@ -97,7 +98,7 @@ def tiles_of(inputs, block, size, reach):
     for row, y in enumerate(range(Y1, Y0 - 1, -size)):
         for column, x in enumerate(range(X0, X1 + 1, size)):
             cells = (x, min(x + size - 1, X1), max(y - size + 1, Y0), y)
-            n = sum(1 for cx, cy in centres if cells[0] - 0.5 <= cx < cells[1] + 0.5 and cells[2] - 0.5 <= cy < cells[3] + 0.5)
+            n = sum(1 for cx, cy in centres if room_in(cx, cy, cells))
             if n:
                 out.append((colour_of(cells, block, size, k), row, column, cells, n))
     return [(cells, n) for _colour, _row, _column, cells, n in sorted(out)]

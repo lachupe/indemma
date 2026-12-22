@@ -341,7 +341,8 @@ class LandSeen(unittest.TestCase):
 
     def test_a_room_counts_wherever_the_solve_takes_it_in_also_on_the_edge_of_its_window(self):
         south = (0, 15, 0, 15)
-        for first, tile, x, y, taken in ((FIRST, EAST, 12.5, 24, True), (FIRST, EAST, 12.4, 24, False), (south, FIRST, 8, 12.5, True),
+        for first, tile, x, y, taken in ((FIRST, EAST, 12.5, 24, True), (FIRST, EAST, 12.4, 24, False), (EAST, FIRST, 18.4, 24, True),
+                                         (EAST, FIRST, 18.5, 24, False), (south, FIRST, 8, 12.5, True),
                                          (south, FIRST, 8, 12.4, False), (FIRST, south, 8, 18.4, True), (FIRST, south, 8, 18.5, False)):
             self.assertEqual(pf.room_in(x, y, tile, pf.MARGIN), taken, (tile, x, y))
             river, lake = (self.seen(self.pond(kind, x=x, y=y, first=first), tile, first) for kind in ("river", "lake"))
