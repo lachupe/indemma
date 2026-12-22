@@ -51,3 +51,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Built 2026-12-22
+
+Branch fix/1441-one-way-one-kind-1222 @ cdd9ff4e3de78537bf45255457e7ac5295507971, on fix/1384 @ ddea6e4bff. ends_of() in bake/ways/kinds.py and room_ways.gd gives the ends of one way; order of evidence: hand line (lower room's first), water at both ends, words, door names (of two, the earlier row of doors in ways.json), CLIMB flag, deck over water, terrain; a ROAD flag at either end makes a slope stone. A way whose far room's way back leads elsewhere is its own. Replay over 4833 ends (empty layout): 9 ends change (7 kinds, 2 materials); of 2234 mutual pairs 9 disagreed before, 0 after. Table with each pair's words: <storage>/topics/stabilize-1221/plans3/FIX.1441.md. Doubtful: 109014 down (hole to tree), 37283 up and 37597 up (stone hole to wooden trapdoor, as their far ends already are). 10972 and 11021 were already alike (slope, by a sentence); without that sentence both now give trapdoor. Ran, exit 0: test_way_kinds (32), test_way_placement (34), test_fact_owners (24), facts.py check, gdlint. Not run: Godot, gate, bake, review. NEEDS BAKE (layout step on). Godot: tests/way_kind_rules_smoke.gd. Pictures after the bake: 93651, 109014, 37283, 17926.
