@@ -734,3 +734,7 @@ Obsolete except one item: main already holds the material table (data/house_kit/
 ## Package B on the bake package, 2026-12-23
 
 merge/house-b-on-bake2-1223 @ 19d19a7c0c8ad348d2d047be2c1c3af8f65ee298: pkg/house-b-1222 @ 98ed670111 merged onto prep/bake2-1222 @ 0c5c8ab2d8. 210 Python modules run; the merge's own two reds are mended. Still red: test_bree_crowns (waits for the found refresh) and test_kit_folders_forbid (main's own, PERF.205). Fresh review of the resolutions: LAND. Godot smokes and the found dry run: job houseb-smokes on the test machine, logs <storage>/mapedit-batch/1221/houseb/smokes; result not in at this note. Paused by the user's word; nothing else started.
+
+## Package B on the bake package, 2026-12-23
+
+Smokes ended 00:40: 11 of 12 green; room_windows_smoke red on the same 646 sides as House kit's own run, waits for the bake. Found dry run exit 0, 12 of 12 explained. PLEASE LAND sent for 19d19a7c0c. No landing gate run on this tip.
