@@ -11,40 +11,27 @@ owner: "unassigned"
 # FEAT.599 — One Python layout for 3l, 6w, 8s and 8
 ## Goal and scope
 
-Port the shared Godot layout once for FEAT.586. Keep each mode's inputs and results distinct. Reuse the Python
-way decisions in `bake/ways/land_ways.py` and `seat_pieces.py`. This ticket owns the single Python implementation
-of `MapPresentation.raised_face` for 3l and 6e (FEAT.601). Switch both callers together.
+One Python layout for the steps that lay out the map, and in the end one layout in a bake. The port from Godot is done: `3l`, `6e`, `6w`, `8s` and `8` run on `bake/layout_py` since 2026-12-13 (a58b640626).
+What is left is that one bake still lays the same map out seven times: once each in `3l`, `6e`, `6w` and `8s`, three times in `8`, about 20 seconds each, and stores it four times (472 MB). Rule 1.4 of the bake
+(`docs/contracts/bake-rules.md`) allows one. The study of every step on 2026-12-21 found the results equal but for eleven spaces (repaired by FIX.1401 and its successors) and the fields only the game reads.
+
+In this order, each part landed on its own:
+
+1. `8` lays the map out once. The search and the check before it go with `found_land.json`, which nobody reads. (`<storage>/bake-review-1221/checks/layoutcuts/JOB-2.md`)
+2. `8s` and `8` share one layout: `8` adds only the fields the game reads, room by room. `overlay.var`, which needs neither land nor layout, gets a small step of its own.
+3. `6e` and `6w` share one, after FIX.1305 part b and PERF.177 have taken the second pass of the ways away.
 
 ## Acceptance
 
-- **3l, no land (93.5 s cold)** — match room and space layouts, raised faces and front stairs
-  (`layout_room`, `layout_space`, `layout_stair`). Move front-stair readers to pieces.
-- **6w, stage 1 land (227.6 s)** — match the layout before notching, ledge courses and way ends.
-- **8s, final land (201.0 s)** — match the seated layout, ground ends and way heights after notching.
-- **8, final land with way records (102.1 s)** — preserve the placement search, selection of stored spaces
-  and exact read-back check in `tools/found_gd/steps/found_tool.gd`. Match the answers in `found_land.json`, the full
-  game layout and the decoded merged overlay in `overlay.var`. Reject inconsistent placements.
-- All four steps run without Godot and exchange pieces only. Store placement and overlay results alongside
-  the layout pieces. Migrate downstream readers including 8t. Only final exporters write the game's binaries.
+- A bake lays the map out once without land (`3l`) and once on the land; no step makes a layout only to compare it with itself.
+- `way_end`, `way_ground_seat`, `way_height`, `baked_room`, `baked_space`, `baked_ground` and `baked_layout` keep their bytes in each part. Where one moves, the part says which and why before it lands.
+- No file or piece of the layout is written that nobody reads.
+- After an edit of one room only the rooms near it are laid out and written again (rule 3.1), or part 10 of the rules says why not and which ticket ends it.
 
 ## Validation
 
-Use a prepared scratch run `$work` with its matching store. Before each command bring all preceding steps
-up to date, through 2p, 6c, 7 and 8w respectively, including intervening consumers of the previous result.
-
-```sh
-python3 -m bake.step_folders try 3l --work="$work"
-python3 -m bake.step_folders try 6w --work="$work"
-python3 -m bake.step_folders try 8s --work="$work"
-python3 -m bake.step_folders try 8 --work="$work"
-```
-
-Compare each mode and its outputs above with the corresponding Godot reference on the same map. Test a
-front-stair edit and a placement that fails the read-back check.
-
-Run the Python rule tests and quick gate. For FEAT.586 the coordinator compares a cold release with the same-input
-whole-map reference, replays unchanged inputs with no recomputation, then checks a one-room edit against a clean
-bake of the edit. Record which pieces changed. Timings are advisory.
+Fast: `tests.test_layout_found_land`, `tests.test_layout_layers`, `tests.test_layout_pieces`, `tests.test_baked_layout_pieces`, `tests.test_land_ways`. Deeper: the rehearsal bake (`tools/rehearsal.py`), each part's old and new code on
+a copy of the last landing's store, then the next normal bake.
 
 ## Decisions and evidence
 
