@@ -6,7 +6,10 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "seconds of steps 3 and 6e and the size of the store, before and after"}
+topic_plan: "self"
+fast_check: "tests/test_edges_per_room.py"
+deep_check: "old against new on a store copy, rehearsal bake, next normal bake"
 ---
 
 # BAKE.150 — Step 3 asks the land about sides that cannot touch it, and writes one vote on the wall style into 3,180 edges
