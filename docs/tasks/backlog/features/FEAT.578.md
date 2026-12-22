@@ -5,7 +5,11 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Client"
+stage: "in-progress"
+branch: "feat/578-slot-switch-1222"
+worktree: "mume3d-c578"
+assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-c578", "branch": "feat/578-slot-switch-1222", "started": "2026-12-22T01:32:07Z"}
 ---
 
 # FEAT.578 — Slots hold a command, an alias, a skill or an action switch; a key bound to a slot runs what stands there
