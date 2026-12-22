@@ -28,7 +28,7 @@ def observe(root: Path, row: dict, method: str, sha: str, evidence: str, failed:
     current(root, row)
     plan = row.get("verification") or {}
     waiting = [m for m in routes.pending(row) if m in routes.OBSERVED]
-    unplanned = row["kind"] == "perf" and method == "measurement" and method not in plan
+    unplanned = row["kind"] in routes.MEASURED and method == "measurement" and method not in plan
     if not unplanned and waiting[:1] != [method]:
         raise ValueError(f"{row['id']}: expected {waiting or 'review'}")
     if not evidence.strip() or sha != row["landed"].split()[0]:
@@ -258,7 +258,7 @@ def main():
     single.add_argument("--sha", help="the commit the review judged")
     single.add_argument("--verdict", type=str.lower, choices=("land", "hold"))
     single.add_argument("--check", default="", help="the test_*.py or *_smoke that proves the fix, commas between several")
-    single.add_argument("--measured", default="", help="PERF: the measured number, before and after")
+    single.add_argument("--measured", default="", help="PERF, or BAKE for speed: the measured number, before and after")
     single.add_argument("--remaining", default="", help="what of the ticket this work leaves undone")
     single.add_argument("--answers", default="", help="how another reviewer's standing HOLD was met")
     single.add_argument("--source", help="the review file or board message")
@@ -277,7 +277,7 @@ def main():
 
 
 def act(args, root: Path, parser: argparse.ArgumentParser | None = None) -> None:
-    rows = {r["id"]: r for r in task_index.load(root)}
+    rows = task_index.by_id(task_index.load(root))
     try:
         if args.action == "list":
             for row in routes.waiting(rows.values()):
@@ -287,7 +287,7 @@ def act(args, root: Path, parser: argparse.ArgumentParser | None = None) -> None
             print(json.dumps({i: prepare(root, rows[i]) for i in args.ids}, indent=2, ensure_ascii=False))
             return
         if args.action == "closing":
-            found = closing(root, rows, args.ids, args.notes)
+            found = closing(root, rows, rows.all_current(args.ids), args.notes)
             for ident, gaps in found:
                 print(f"{ident}\t{'missing: ' + '; '.join(gaps) if gaps else 'closes'}")
             print(f"{sum(not gaps for _, gaps in found)} of {len(found)} close")

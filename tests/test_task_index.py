@@ -185,7 +185,7 @@ class Scratch:
     one record; the seed clone holds a records copy."""
 
     TOOLS = ("task_index.py", "status_store.py", "verification_routes.py", "accept.py", "records.py", "adr_index.py",
-             "move_paths.py")
+             "move_paths.py", "ticket_rename.py")
 
     def __init__(self, tmp):
         self.tmp = Path(tmp)

@@ -352,6 +352,7 @@ var _kept_seen: int = -1
 var _kept_looked_ms: int = 0
 var _dirty_since_ms: int = -1
 var _building: bool = false
+static var shown_through: Dictionary[String, bool] = {}
 
 ## Whether this run warms the shaders up here: `--warm-up=on` or `=off` after `--` decides; otherwise the stored
 ## setting of Game > Graphics… where it is on or off (decided()); otherwise default_on()
@@ -1029,6 +1030,13 @@ static func need_of(kind: Dictionary, table: Dictionary) -> Dictionary:
 	var found: Variant = table.get(str(kind["m"]), {})
 	return found if found is Dictionary else {}
 
+static func compiled_ahead(material: String) -> bool:
+	return shown_through.has(material)
+
+func _note_shown(kind: Dictionary) -> void:
+	if pass_mode == Pass.PLAIN or _wait == null or not _wait.timed_out:
+		shown_through[str(kind["m"])] = true
+
 static func is_heavy(need: Dictionary) -> bool:
 	return bool(need.get("heavy", false))
 
@@ -1080,7 +1088,7 @@ func _make_view() -> void:
 	_building = true
 	_view = SubViewport.new()
 	_view.name = "WarmView"
-	_view.size = Vector2i(128, 128)
+	_view.size = GraphicsSettings.glow_fit(Vector2i(128, 128))
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_view)
 	var camera := Camera3D.new()
@@ -1139,6 +1147,7 @@ func holding_load() -> bool:
 ## until they are compiled (see the header), or with Hold.HIDDEN its camera sees nothing of them; with Hold.NONE, and
 ## after the plain pass, it opens as after a warm one. `viewport` is the root's.
 func view_opening(viewport: Viewport) -> void:
+	report_shader("view_open", "stage=%s cold=%s" % [Stage.keys()[stage], cold])
 	_view_opened = true
 	if stage != Stage.AWAIT_VIEW:
 		return
@@ -1221,6 +1230,7 @@ func _released() -> void:
 		return
 	_released_frames = 0
 	_released_ms = Time.get_ticks_msec()
+	report_shader("view_shown", "shown=%d of %d capped=%s warm_start=%s" % [shown, total, capped, warm_start])
 	for counter: String in COUNTERS:
 		_counted[counter] = RenderingServer.get_rendering_info(COUNTERS[counter])
 
@@ -1402,6 +1412,7 @@ func _advance(frame_ms: float) -> void:
 			for index: int in range(mini(_show, _showing.size())):
 				var piece := _showing.pop_front() as Node3D
 				report_kind("show", piece.get_meta(&"warm_kind"), shown + 1)
+				_note_shown(piece.get_meta(&"warm_kind"))
 				piece.visible = true
 				shown += 1
 				_showed = true
@@ -1432,6 +1443,7 @@ func _advance(frame_ms: float) -> void:
 				_plain_piece = _make_piece(kind)
 				if _plain_piece != null:
 					report_kind("show", kind, shown + 1)
+					_note_shown(kind)
 					_plain_piece.position = Vector3.ZERO
 					_plain_piece.visible = true
 					shown += 1

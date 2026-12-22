@@ -36,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import code_map  # noqa: E402
 import records  # noqa: E402
+import ticket_ids  # noqa: E402
 
 
 def git(*args: str) -> bytes:
@@ -287,10 +288,9 @@ NAMED = re.compile(r"^((?:src|tools|tests|data|docs)/[A-Za-z0-9_./-]*[A-Za-z0-9_
 # (`# ticket: FIX.150`) or that it is a standing tool (`# tool`), so a finished one can be moved to indemma-knowledge/.
 PROBE_NAME = re.compile(r"(probe|census|study)[^/]*\.(gd|py|sh)$")
 PROBE_HEADER = re.compile(r"^#\s*(ticket:\s*(?P<ids>\S.*?)|tool)\s*$")
-TICKET_ID = re.compile(r"\b(?:FIX|FEAT|MAPEDIT|PERF)\.[A-Za-z0-9-]+")
 
 
-def probe_tickets(root: Path, files: list[str], finished: set[str] | None = None) -> dict[str, list]:
+def probe_tickets(root: Path, files: list[str], finished: set[str] | dict[str, dict] | None = None) -> dict[str, list]:
     """Top-level tools/ probes with no `# ticket:` / `# tool` line in their first three lines, and those whose ticket is final."""
     missing, done = [], []
     for rel in sorted(files):
@@ -304,18 +304,18 @@ def probe_tickets(root: Path, files: list[str], finished: set[str] | None = None
         if not found:
             missing.append(rel)
         elif finished:
-            ids = TICKET_ID.findall(found[0].group("ids") or "")
+            ids = ticket_ids.TICKET.findall(found[0].group("ids") or "")
             if ids and all(i in finished for i in ids):
                 done.append({"path": rel, "tickets": ids})
     return {"missing": missing, "finished": done}
 
 
-def finished_tickets() -> set[str]:
+def finished_tickets() -> dict[str, dict]:
     try:
         import task_index
-        return {r["id"] for r in task_index.load(ROOT) if r["status"] in task_index.FINAL}
+        return task_index.by_id(r for r in task_index.load(ROOT) if r["status"] in task_index.FINAL)
     except Exception:  # no task records (a bare checkout): nothing is known finished
-        return set()
+        return {}
 
 
 def is_reference(rel: str) -> bool:

@@ -147,6 +147,7 @@ def proof_problem(root, row: dict) -> str:
     return ""
 
 
+MEASURED = ("perf", "bake")
 PICTURES = "the picture check (the request stores a camera)"
 CHECK_NAME = re.compile(r"(?:test_[a-z0-9_]+\.py|[a-z0-9_]+_smoke)")
 WORKING = ("in-progress", "handed-over", "package", "baking")
@@ -321,15 +322,17 @@ def missing(root, row: dict) -> list[str]:
         proof = row.get("visual_proof") or {}
         if not proof.get("pictures") or not row.get("landed") or proof.get("landed") != row["landed"]:
             found.append(PICTURES)
+    elif row["kind"] in MEASURED and measured(row):
+        pass
     elif row["kind"] == "perf":
-        if not measured(row):
-            found.append("the measured number")
+        found.append("the measured number")
     else:
         proven = task_index.PROVEN_FIELD.match(str(row.get("proven", "")))
         names = review.get("check") or (proven[3].split(",") if proven else [])
         gone = [n for n in names if not check_on_main(root, n)]
         if not names:
-            found.append("a named check (a test_*.py or *_smoke that proves it)")
+            found.append("a named check (a test_*.py or *_smoke that proves it)"
+                         + (" or the measured number" if row["kind"] in MEASURED else ""))
         elif gone:
             found.append(f"the named check on main ({', '.join(gone)})")
     return found + newer_findings(row, text)

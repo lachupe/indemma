@@ -317,11 +317,11 @@ def ticket_md(brief: dict, pictures: list[str]) -> str:
 def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT) -> dict:
     """DIR/views.txt (one --view spec a line), DIR/<ID>/ticket.md and DIR/index.json for the chosen tickets."""
     records = task_index.load(root)
-    by_id = {r["id"]: r for r in records}
+    by_id = task_index.by_id(records)
     unknown = [i for i in ids if i not in by_id]
     if unknown:
         raise ValueError("unknown ticket ids: " + ", ".join(unknown))
-    chosen = [by_id[i] for i in dict.fromkeys(ids)]
+    chosen = [by_id[i] for i in by_id.all_current(ids)]
     if stage:
         chosen += [r for r in records if r.get("stage") == stage and r["status"] not in task_index.FINAL and r not in chosen]
     skipped = [r["id"] for r in chosen if r.get(land_stages.PROVE_FIELD)]
@@ -512,7 +512,7 @@ def changed_of(index: dict, ident: str) -> bool | None:
 
 
 def reload_row(root: Path, ident: str) -> dict:
-    return next(r for r in task_index.load(root) if r["id"] == ident)
+    return task_index.by_id(task_index.load(root))[ident]
 
 
 DEBT_LANDINGS = 3
@@ -534,11 +534,13 @@ def waiting_landings(folder: Path | None = None) -> list[Path]:
 
 def next_landing(root: Path = ROOT, folder: Path | None = None) -> tuple[Path, list[str]] | None:
     """(queue file, its ids still at shots) of the oldest waiting landing with any left; an emptied one is marked done."""
-    at_shots = {r["id"] for r in task_index.load(root) if r.get("stage") == "shots" and r["status"] not in task_index.FINAL
+    rows = task_index.load(root)
+    held = task_index.by_id(rows)
+    at_shots = {r["id"] for r in rows if r.get("stage") == "shots" and r["status"] not in task_index.FINAL
                 and not r.get(land_stages.PROVE_FIELD)}
     for path in waiting_landings(folder):
         entry = json.loads(path.read_text())
-        ids = [i for i in entry["ids"] if i in at_shots]
+        ids = [i for i in held.all_current(entry["ids"]) if i in at_shots]
         if ids:
             return path, ids
         entry["captured"] = "nothing left at shots"
@@ -593,7 +595,7 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
     index = json.loads(index_file.read_text()) if index_file.exists() else {"tickets": []}
     files = {t["id"]: [verdicts_file.parent / p for p in t["pictures"]] for t in index["tickets"]}
     pictures = {ident: [storage_path(f) for f in found] for ident, found in files.items()}
-    by_id = {r["id"]: r for r in task_index.load(root)}
+    by_id = task_index.by_id(task_index.load(root))
     unknown = [i for i in verdicts if i not in by_id]
     if unknown:
         raise ValueError("unknown ticket ids, nothing applied: " + ", ".join(unknown))
@@ -699,7 +701,7 @@ def run_test(name: str, root: Path = ROOT) -> bool:
 def provable(root: Path, ident: str, head: str, tests: list[str] | None = None) -> tuple[dict, list[str]]:
     """The active record of `ident` and its tests, when it is a landed test-only ticket at shots whose prove_by names them
     (`tests`, when given, must be those); ValueError otherwise."""
-    record = next((r for r in task_index.load(root) if r["id"] == ident), None)
+    record = task_index.by_id(task_index.load(root)).get(ident)
     if record is None or record["status"] in task_index.FINAL:
         raise ValueError(f"{ident}: no active record")
     if record["kind"] == "mapedit":
