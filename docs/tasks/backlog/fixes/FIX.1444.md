@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 worker_size: "small"
 verification: {"test": "A removed room leaves the room step's pieces and files as in a cold run, with a changed area and with a changed head of the layout"}
 topic_plan: "self"
 fast_check: "tests/test_room_facts.py"
 deep_check: "tools/rehearsal.py (FEAT.708), edited against cold"
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+stage: "in-progress"
+branch: "fix/1444-removed-room-1222"
+worktree: "mume3d-bakeslow"
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "fix/1444-removed-room-1222", "started": "2026-12-22T04:07:28Z"}
 ---
 
 # FIX.1444 — Step 3r keeps a removed room's facts when every room is to be asked
