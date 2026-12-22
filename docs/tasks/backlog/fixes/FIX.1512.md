@@ -135,3 +135,7 @@ The independent reviewer at 129f1892be, by reading; only the wait went from 5 to
 ## Waits for the user's answer, 2026-12-22 16:42
 
 The user has not yet said whether this may land with the wait of at most 8 seconds in the inventory window. Compile and tests may run when arch is free; no PLEASE LAND before the answer comes through the session Wrapping up.
+
+## The user's yes, 2026-12-22
+
+Asked by the session Wrapping up: "Can the inventory fix land with its short wait, once tests pass (FIX.1512)?" The user, 2026-12-22, as relayed by that session: "Yes, land it". Agreed to: after a get, clicks in the inventory window and the shop wait for the answer of MUME, 8 seconds at most; items that share a word wait until the list is read again, in a fight until it ends; quick buttons, the action bar, keys and typed commands always work; the draw and quaff gaps stay until FIX.1520. This lifts the hold noted at 16:42. Conditions before PLEASE LAND: the first test row shown red on the old code, all named tests green on the tip, the Tests role reads the runs, it lands after FIX.1511, and indemma-libs 3b9f3ba4 is on its main. If a test forces a change in what the player notices, back to Wrapping up first.
