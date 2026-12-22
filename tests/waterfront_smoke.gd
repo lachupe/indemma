@@ -41,7 +41,8 @@ func run() -> void:
 	await check_quay(map, overlay)
 	await check_wharves(map, overlay)
 	await check_water_decks(map)
-	await check_vessels(map)
+	await check_vessels(map, overlay)
+	await check_ships(map)
 	await check_inside_landings(map, overlay)
 	end_test(1 if failed else 0)
 
@@ -329,11 +330,13 @@ func vessel_looks(map: MapCatalogue) -> Dictionary[String, Array]:
 			of_look.append(id)
 	return found
 
-func check_vessels(map: MapCatalogue) -> void:
+func check_vessels(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var looks: Dictionary[String, Array] = vessel_looks(map)
 	check(looks.has("ship_deck") and looks.has("ferry_hull"), "The map has ships' decks and a ferry: %s" % looks)
 	for look: String in looks:
 		for id: String in looks[look]:
+			check(SkyRule.on(map, overlay).sky(id) == SkyRule.OPEN and not MapPresentation.is_indoor(map, overlay, id),
+				"The deck of %s lies under the open sky (%s)" % [id, SkyRule.on(map, overlay).sky(id)])
 			await show(id)
 			var view: MapRoomView = app.window.view_of(id)
 			if view == null:
@@ -344,8 +347,62 @@ func check_vessels(map: MapCatalogue) -> void:
 			var water: Array = BakedRooms.record(map, id, "waterfront").get("water_sides", [])
 			for side: int in range(4):
 				var railed: bool = Grid.SIDES[side] in water and ExitRule.of_room(map.rooms, id, Grid.SIDES[side]).is_empty()
-				check((view.get_node_or_null("Bulwark_" + Grid.SIDES[side]) != null) == railed,
+				var rail: Node3D = view.get_node_or_null("Bulwark_" + Grid.SIDES[side]) as Node3D
+				check((rail != null) == railed,
 					"%s has a bulwark on a water side no way leaves by, and nowhere else (%s, want %s)" % [id, Grid.SIDES[side], railed])
+				var end: float = (ObjectBridges.FERRY_LENGTH if look == "ferry_hull" else Grid.SIZE) / 2
+				check(rail == null or is_equal_approx(rail.position.length(), end),
+					"%s's bulwark %s stands at its hull's end, %.2f off the middle (%s)" % [id, Grid.SIDES[side], end, rail.position if rail != null else null])
+				check(Grid.SIDES[side] in view.doors or str(view.boundary_styles[side]) == "none",
+					"%s has no wall on its %s side (%s)" % [id, Grid.SIDES[side], view.boundary_styles[side]])
+
+func ship_spaces(layout: MapLayout) -> Array[StringName]:
+	var found: Array[StringName] = []
+	for id: StringName in SpaceRead.space_ids(layout):
+		var record: Dictionary = layout.space(id)
+		if str(record.get("icon", "")) == "ship" and str(record.get("display", "")) == "portal" and not ShipModel.is_wreck(record):
+			found.append(id)
+	return found
+
+func check_ships(map: MapCatalogue) -> void:
+	var layout: MapLayout = map.layout
+	var ships: Array[StringName] = ship_spaces(layout)
+	check(not ships.is_empty(), "The map has ships at their quays")
+	for id: StringName in ships:
+		var deck_sea: float = SeaRead.sea_level(layout, id, 0)
+		check(not is_nan(deck_sea), "%s has its sea round the decks" % id)
+		for member: String in SpaceRead.members_of(layout, id):
+			var level: float = SeaRead.sea_level(layout, id, RectIndex.authored_cell(layout, member).z)
+			check(is_equal_approx(level, deck_sea), "%s in %s has the deck's sea round it: %.2f, the deck's %.2f" % [member, id, level, deck_sea])
+		await check_hull(map, id)
+
+func check_hull(map: MapCatalogue, id: StringName) -> void:
+	var record: Dictionary = map.layout.space(id)
+	await show(SpaceSchema.front_room(record))
+	await await_frames_until(func() -> bool: return app.window.drawn_whole() and not app.window.surround.building, 60.0)
+	var holder: LocalSpaceRoot = ship_root(id)
+	check(holder != null and holder.icon != null and not holder.icon.pieces.is_empty(), "%s: its model is drawn at its quay" % id)
+	if holder == null or holder.icon == null or holder.icon.pieces.is_empty():
+		return
+	var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ONE * Grid.SIZE)
+	var deep: float = size.x if posmod(roundi(SpaceSchema.fit_facing(record) / 90.0), 2) == 1 else size.y
+	var front: float = INF
+	for piece: MeshInstance3D in holder.icon.pieces:
+		front = minf(front, (piece.transform * piece.mesh.get_aabb()).position.z)
+	var off: float = front + deep * 0.5
+	check(off >= 0.0 and off <= ShipModel.ALONGSIDE + 0.05, "%s: the hull lies alongside its quay, %.2f off the footprint's front" % [id, off])
+	var window: MapWindow = app.window
+	var hull: Vector3 = holder.icon.global_position
+	var sea: Callable = window.surround.waters.sea_at_world if window.surround.visible else Callable()
+	var under: Dictionary = GroundField.new(map, null, window.views, sea, window.shaped).surface(hull.x, hull.z, hull.y)
+	check(str(under.get("kind", "")) == GroundField.OPEN and absf(float(under.get("water_y", INF)) - hull.y) < 0.05,
+		"%s: open water under the hull, its waterline at %.2f: %s" % [id, hull.y, under])
+
+func ship_root(id: StringName) -> LocalSpaceRoot:
+	for node: Node in app.find_children("*", "Node3D", true, false):
+		if node is LocalSpaceRoot and str(node.get_meta("space", "")) == str(id) and not node.has_meta("side_door"):
+			return node as LocalSpaceRoot
+	return null
 
 func deck_pieces(deck: Node3D) -> int:
 	if deck == null:

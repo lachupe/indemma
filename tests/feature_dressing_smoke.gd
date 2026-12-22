@@ -16,6 +16,7 @@ var failed: bool = false
 var notes: Array[String] = []
 var dressed: Array[String] = []
 var bare: Array[String] = []
+var props_own: Array[String] = []
 var bridges: Array[String] = []
 var of_kind: Dictionary[String, Array] = {}
 var of_side: Array[String] = []
@@ -99,6 +100,8 @@ func choose_rooms() -> void:
 		var chosen: Array[Dictionary] = entries_of(id)
 		if chosen.is_empty():
 			bare.append(id)
+		if entries.all(func(entry: Dictionary) -> bool: return drawn_as_prop(entry) and str(entry.get("trust", "")) != "doubted"):
+			props_own.append(id)
 		for entry: Dictionary in chosen:
 			var rooms: Array = of_kind.get_or_add(str(entry["kind"]), [])
 			if not id in rooms:
@@ -109,6 +112,15 @@ func choose_rooms() -> void:
 				and FeatureDressing.bridge_is_the_arch(catalogue, overlay, id):
 			bridges.append(id)
 	check_that(of_kind.size() >= FeatureDressing.KINDS.size() / 2, "The catalogue has rooms of most kinds: %s" % [of_kind.keys()])
+
+static func drawn_as_prop(entry: Dictionary) -> bool:
+	return not entry.get("prop_drawn") in [null, false, "", []]
+
+func entry_named(id: String, record: Dictionary) -> Dictionary:
+	for entry: Dictionary in FeatureLayer.of(catalogue).entries_of(OverlayKeys.stable_key(catalogue, id)):
+		if str(entry.get("kind", "")) == str(record["kind"]) and int(entry.get("seed", 0)) == int(record["seed"]):
+			return entry
+	return {}
 
 func entries_of(id: String) -> Array[Dictionary]:
 	return FeatureDressing.entries_for(catalogue, overlay, id, str(catalogue.field(id, "terrain", "")), false)
@@ -127,10 +139,10 @@ func check_room(id: String) -> Dictionary:
 	var points: Array[Vector3] = placements(view)
 	if not points.is_empty() and not id in dressed:
 		dressed.append(id)
-	var wanted: Array = entries_of(id).map(func(entry: Dictionary) -> Array: return [str(entry["kind"]), int(entry.get("seed", 0))])
 	for record: Dictionary in view.get_meta(FeatureDressing.DRAWN, []):
-		check_that([str(record["kind"]), int(record["seed"])] in wanted and str(record["trust"]) != "doubted",
-			"%s draws only what its trusted words name: %s" % [id, record])
+		var entry: Dictionary = entry_named(id, record)
+		check_that(str(entry.get("layer", "")) == "dressing" and str(entry.get("trust", "doubted")) != "doubted" and not drawn_as_prop(entry),
+			"%s draws only what its trusted words name and no prop already shows: %s from %s" % [id, record, entry])
 	for node: Node in feature_batches(view):
 		var piece: String = str(node.name).trim_prefix(FeatureDressing.BATCH_PREFIX)
 		for pose: Variant in BatchPoses.of(node):
@@ -146,7 +158,8 @@ func check_room(id: String) -> Dictionary:
 
 func check_bare() -> void:
 	check_that(not bare.is_empty(), "some room has only doubted entries or the props'")
-	for id: String in bare.slice(0, ROOMS_EACH):
+	check_that(not props_own.is_empty(), "some room's props already show everything its words name")
+	for id: String in bare.slice(0, ROOMS_EACH) + props_own.slice(0, ROOMS_EACH):
 		var view: MapRoomView = build(id)
 		check_that(not view.has_meta(FeatureDressing.DRAWN) and feature_batches(view).is_empty(),
 			"%s draws nothing: its entries are doubted or the props' (%s)" % [id, str(view.get_meta(FeatureDressing.DRAWN, []))])
