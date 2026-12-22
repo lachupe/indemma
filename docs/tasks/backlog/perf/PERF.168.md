@@ -113,12 +113,12 @@ Taken as well:
 ## Handoff / resume
 
 Updated: 2026-12-22
-Commit: perf/168-room-table-packed @ 6894487de1 (WIP, pushed, not for landing)
-Implemented: part 1, the design and its review. Of part 2 only `src/shared/map/room_table.gd`, the table's functions over today's dictionaries; no reader has moved
-Validation: none. The WIP code was never parsed or run by Godot
-On hold: Performance, 2026-12-22 (board ee328a14786c), quoting the user: "I am more interested in runtime speed, ram usually is ok". The room table waits behind speed work
-Next action: when Performance takes it up again, merge main, bring `room_table.gd` in line with "Review outcome" (filtered targets, no `fields`, sealed state), add its `.uid`, then commit 1 of (e)
-Blockers / unverified: heap, `map` stage, step 8m's time and the packed size are not measured; needs a coordinator bake to land
+Commit: perf/168-room-table-packed (pushed WIP commits; not for landing: it needs a coordinator bake)
+Implemented: RoomTable as packed columns; `rooms`, `cells` and `server_ids` deleted from MapCatalogue and MapLayout; every reader in src, tools, bake and tests moved; `known_outgoing` for Discovery; step 8m (`bake/rooms/map_table.py`) and the loader; the facts row `map.room_table` with its forbidden forms; docs
+Differs from the design: server ids and cells are held in Dictionaries (id or cell to number), not sorted keys, because that is faster to ask; the two packers are compared by every room's content, not number for number, because the door rule leaves unused shapes behind in the text path; an exit to a room not on the map is kept in an `absent` column
+Lesson: `table[id]` on a typed RoomTable compiles and fails only when run (review S1 hoped for a compile error); the facts row's pattern and the smokes find it
+Next action: the smokes named in the branch's last commit, the measures (heap, `map` stage), then one fresh Opus review
+Blockers / unverified: see the last commit; no gate was run (Orga's freeze)
 
 ## Taken up again, and what it gives in speed, 2026-12-22
 

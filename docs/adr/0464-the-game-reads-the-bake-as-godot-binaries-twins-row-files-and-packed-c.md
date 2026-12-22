@@ -42,7 +42,9 @@ Note: Accepted (merges three accepted decisions; no new rule); the packed column
     overlay's looks are asked per room (`MapOverlay.looks` is a callable). The baked layout is decoded field by field, each field's
     source freed as it goes.
 11. `WorldRows` refuses an older file and the map's load fails with its sentence. A map without a row file answers its type's empty value;
-    callers ask a typed reader, never convert a raw value. A test's table goes through the same Python writer. A map with no bake folder
+    callers ask a typed reader, never convert a raw value. A test's table goes through the same Python writer. The room table (`map.var`, PERF.168) is
+    the one exception: an edited seed, a test and the demo stage are packed in the game by `RoomTable`, which writes no file, and
+    `tests/room_table_smoke.gd` holds it to the Python writer over every room. A map with no bake folder
     reads the folder `INDEMMA_UNBAKED` names; the game never sets it.
 12. The writer may add or drop fields without a version change as long as the defaults table carries them. The fact `world.row_tables`
     forbids `WorldPack.read` and `cached` of the two tables and a defaults constant in their readers; `world_pack_twins_smoke` holds every
