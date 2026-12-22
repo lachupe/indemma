@@ -77,3 +77,7 @@ A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabili
 - check: dome_ceiling_smoke
 - source: reviewer's own transcript, Antigravity session 23a9b519 (verdict PASS); it judged the diff of 36bd310017, compared line by line on 2026-12-22
 - recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
+
+## Note 2026-12-22
+
+Reopened 2026-12-22: request camera in request d2764da16b56e0e4d6839b1e5f9b3642 (<keep>/finds/remote/records), room 119746, camera pose 4864:1.69:493:181.8:-52.8, field of view 72; request ce6d3cf5e61881332e271c2afd0b6d1b (<keep>/finds/remote/records), room 103161, camera pose 4853.75:1.69:512:273.1:-58.8, field of view 72; request 7a92a1752df7f8b45328ffac13f9612b (<keep>/finds/remote/records), room 37253, camera pose 1600.86:68.39:2749:359.5:-51.2, field of view 72. Picture missing: no passed picture of the whole room from this camera on or after the landing 36bd3100170c 2026-12-19. The review of 2026-12-22 and its named check stand.
