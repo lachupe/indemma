@@ -167,7 +167,7 @@ def one_face(e, k, doors=None, landing=False):
         out["exit_across"] = True
     disc = e.get("discovery") or {}
     if ("secret_" + k) in disc:
-        out["discovery"] = dict(disc, secret=bool(disc["secret_" + k]))
+        out["discovery"] = dict(disc, secret=bool(disc["secret_" + k]), covered_a=covered_on(e, k), covered_b=False)
     own = (doors or {}).get("%s:%s" % (e[k], out["dir_a"])) if e.get("door") else None
     if own:
         out["door"] = own

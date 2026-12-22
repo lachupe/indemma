@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import step as edges
 from bake.room_rules import wall_kits  # noqa: E402
-from bake.edges import door_look, doors, records, way_sides  # noqa: E402
+from bake.edges import door_look, doors, plots, records, way_sides  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.room_facts.layout import WORLD, Layout  # noqa: E402
@@ -211,6 +211,12 @@ class SecretFaces(unittest.TestCase):
 
     def test_the_leaf_of_a_door_hidden_from_both_has_the_look_of_the_one_room_that_names_it(self):
         self.assertEqual([self.told(named)[0]["door"]["face"] for named in ("1", "2", "12", "")], ["a", "b", "a", "a"])
+
+    def test_a_house_takes_a_door_one_room_alone_names_for_a_hidden_way(self):
+        for named, hidden in (("1", True), ("2", True), ("12", False), ("", True)):
+            with self.subTest(named=named):
+                _edge, faces = self.told(named)
+                self.assertEqual(plots.shut([{"faces": faces}], ["1"]), hidden)
 
     def test_a_plain_door_has_no_cover_fields(self):
         edge, faces = self.told("1", hidden="")

@@ -2940,6 +2940,7 @@
     "bake/edges/plots_beside.py:concealed",
     "bake/side_pieces/side_portals.py:shared",
     "bake/side_pieces/side_portals.py:described",
+    "bake/side_pieces/side_compose.py:plan_openings",
     "bake/side_pieces/side_pieces.py:open_face",
     "bake/side_pieces/side_pieces.py:cover_of",
     "bake/ways/way_records.py:set_walls",
