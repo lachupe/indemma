@@ -29,7 +29,7 @@ def den(inside="1", outside="2", stated="none", frame=DEN, flags=HIDDEN):
 class HandOpenEntrance(unittest.TestCase):
     def decided(self, **made):
         step, spaces = den(**made)
-        held = mock.patch.object(hand_entrances, "spaces", lambda: spaces)
+        held = mock.patch.object(hand_entrances, "spaces", return_value=spaces)
         held.start()
         self.addCleanup(held.stop)
         edge = next(iter(emitted(step).values()))
