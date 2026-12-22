@@ -130,3 +130,7 @@ Blockers / unverified: see below
   11898 beside 11897 (0.1); the Lhun island 104349 up to 0.10 with the trails 214, 216 and 218 beside the sea; the rooms round 6787, 110939, 12595,
   11873 and 7658.
 - Only a bake proves: those levels, the look of the bed, the landing of the deck 11924 on 11897.
+
+## Note 2026-12-23
+
+2026-12-23 00:37, paused at the user's word. The fix is merged onto the bake package 0c5c8ab2d8 as merge/water-1347-on-bake2-1223 @ d880120877 (pushed). load_world() and side_ground.ground_of() now take the stated-dry rooms (landform_field.hill_and_dry()); the water layer is written for the seven rooms. A fresh review of the merge by reading says LAND, nothing blocking; it did not confirm that the ladder at deck 11924 over room 11897 aims at the bank (bake/ways/deck_ends.py:120 reads the raw terrain): look at it after the bake. The preflight with the rehearsal bake and nine smokes runs as job water-gate2 on the test machine; its result goes to the coordinator. A text test-merge with merge/house-b-on-bake2-1223 @ 19d19a7c0c is clean. Needs a bake; the after-bake checks are in REVIEW-15.
