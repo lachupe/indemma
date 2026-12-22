@@ -75,3 +75,7 @@ Blockers / unverified: weapon grips were not captured (they read the hand frame 
 ## Open after landing 2026-12-20
 
 Weapons in hand not captured after the change: weapon_props.gd reads the hand frame from the rest knuckles, so grips should follow the turned hands; check with one animation-lab capture of a Tripo body wielding a sword once the testing hold lifts.
+
+## Left open by the review 2026-12-22
+
+The finger curl is good in the captures and the smoke. Missing: the one capture this record asks for, a Tripo body holding a sword; no weapon smoke uses such a body. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
