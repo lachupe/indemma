@@ -81,3 +81,7 @@ Plan spam-in-replies on the stand-in, both runs read in the raw record. Present 
 - check: indemma-libs:TestCommandRunner, indemma-libs:TestSpeech
 - source: <storage>/topics/feat-715/review-second-look.md, with its section on the later commits
 - recorded_by: 930ca363-2328-486c-9f19-35345df82498
+
+## Note 2026-12-22
+
+Play test spam-in-replies on main b5ce105c27 with libraries 780a841e14, 2026-12-22 23:50, real client against the stand-in: every case of this ticket passes (arrivals and acts before, ahead of and behind the answer, hunger, another read, the first line). The plan's last case, a second read asked while one is out, fails as known: FIX.1477. Record: <storage>/play-server/20261222-235055-check-2689758.
