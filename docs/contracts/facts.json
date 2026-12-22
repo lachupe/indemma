@@ -11010,6 +11010,33 @@
    "state": "settled"
   },
   {
+   "id": "layout.shared_place",
+   "sees": "which two rooms of one frame and storey may stand in one place by design, so that the layout does not warn of it and the editor lists no clash: a bridge or a deck with any room, a river with the bridge over it, and a dry room inside a water room's rectangle, smaller than it, with a way down to it (a pier over half its shallows, FIX.1353). Dry and water are MUME's terrain of the room (map_layout.water()), never the water the land draws: a water room the readings or a hand state dry is still water here. The layout's warning also excuses a room with bridge in its name; that is the warning's own and no part of this rule",
+   "stage": "3l",
+   "owner": "bake/layout_py/land_read.py:shares_by_design",
+   "record": "",
+   "readers": [
+    "bake/layout_py/space_nesting.py:clash",
+    "tools/edit/ops_clashes.gd:find"
+   ],
+   "mirrors": [
+    {
+     "file": "tools/found_gd/layout/space_nesting.gd:shares_by_design",
+     "of": "bake/layout_py/land_read.py:shares_by_design",
+     "parity": "tests/test_layout_spaces.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_layout_spaces.py",
+    "tests/layout_order_smoke.gd",
+    "tests/clashes_smoke.gd"
+   ],
+   "drawn_check": "tests/big_places_smoke.gd (the shipped map laid out gives no layout warning, two rooms in one cell among them)",
+   "ticket": "FIX.1353",
+   "state": "settled"
+  },
+  {
    "id": "room.storey",
    "sees": "which storey of the world's frame a room stands on and whether it shares its cell: a room the layers put off storey 0 keeps its storey only for a reason (stacked over or under the room its way up or down leads to, the upper end of a way up whose words say flet, tower, platform or tree, over rock of its own cell, a decision's keep, a hand statement, a group held by such a member), else it stands on storey 0; one dropped onto a held cell is halved with its occupant, or keeps its storey where no half fits",
    "stage": "1 layout (every lay-out of the map: the room steps' producer, the settle's input, found land's layout pieces, a fixture)",
