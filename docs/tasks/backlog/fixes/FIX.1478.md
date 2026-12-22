@@ -6,7 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "Shaders track"
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 stage: "in-progress"
 branch: "fix/1478-capture-still-1222"
 worktree: "mume3d-capture-still-1478"
@@ -16,6 +15,8 @@ verification: {"measurement": "two captures of one list on one commit with @hide
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "capture_console_smoke (#hide figure: check_hidden)"
 deep_check: "pinA and pinA2: one list twice on one commit, every view max 0 or a scattered 1"
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+review: {"reviewer": "agent a5769dc9 (fresh, second look)", "model": "opus xhigh", "day": "2026-12-22", "sha": "9625fb7040", "verdict": "land", "check": ["test_verify_capture_runs.py"], "remaining": "capture_console_smoke once on the merged package tip; ticket-1 pinA/pinA2 measurement on the GPU", "source": "<storage>/topics/shaders-1221/1478-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2"}
 ---
 
 # FIX.1478 — Captures with the player's figure or particles in view differ between runs: the figure fidgets on the wall clock and its loops start at a load-dependent frame; particles have no fixed seed
@@ -58,3 +59,15 @@ Implemented: layers figure, particles, boats in CaptureLooks; `@hide` set-up lin
 Validation: none
 Next action: one worker (Opus, medium), two reviews, then the pinA/pinA2 proof with FIX.1474 and FIX.1475.
 Blockers / unverified: whether any of the 34 views shows particles or a flickering light (the census answers it).
+
+## Independent review 2026-12-22 · 9625fb7040 · agent a5769dc9 (fresh, second look)
+
+- reviewer: agent a5769dc9 (fresh, second look)
+- model: opus xhigh
+- day: 2026-12-22
+- sha: 9625fb7040
+- verdict: land
+- check: test_verify_capture_runs.py
+- remaining: capture_console_smoke once on the merged package tip; ticket-1 pinA/pinA2 measurement on the GPU
+- source: <storage>/topics/shaders-1221/1478-review-r2.md
+- recorded_by: 6046e22c-8cfd-419c-b4c0-1a2dccc455f2
