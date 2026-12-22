@@ -175,7 +175,7 @@ func roofs_follow(window: MapWindow, said: String) -> void:
 		var roof: MapRoof = window.roofing.roofs.get(key)
 		check(roof != null, SAID % [said, "the roof over %s stands" % room])
 		if roof != null:
-			check_eq(roof.get_meta(WindowRoofs.SEEN_AS, []), window.roofing.seen_as(key), SAID % [said, "the roof over %s is of what the player knows now" % room])
+			check_eq(roof.get_meta(WindowRoofs.SEEN_AS, []), HouseKitRoofs.seen_as(window.catalogue, TypedRead.arr(window.buildings.building(key), "rooms")), SAID % [said, "the roof over %s is of what the player knows now" % room])
 
 func shows(map: MapCatalogue, whole: bool, changed: bool, said: String) -> void:
 	await settle(4)

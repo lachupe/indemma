@@ -433,7 +433,7 @@ static func thickness_of(row_in: Dictionary, f: String) -> float:
 	return float(size[2]) if size.size() == 3 and float(size[2]) > 0.0 else LEAF_DEPTH
 
 func draw_state(open: bool, found: bool) -> void:
-	var now: String = WALLED if walled_up() else (MARKER if not over_wall.is_empty() else filling(row, face, open, found))
+	var now: String = WALLED if HouseDoor.walled_up(_catalogue, row, own_room()) else (MARKER if not over_wall.is_empty() else filling(row, face, open, found))
 	if now == shown:
 		if now != LEAF:
 			return
@@ -857,9 +857,6 @@ func is_open() -> bool:
 func is_found() -> bool:
 	return _discovery != null and (_discovery.row_known(row) \
 			or (_discovery.row_sighted(row) and HouseDoor.in_house_wall(_catalogue, row, own_room())))
-
-func walled_up() -> bool:
-	return HouseDoor.walled_up(_catalogue, row, own_room())
 
 func own_room() -> String:
 	return TypedRead.text(TypedRead.dict(TypedRead.dict(row, "faces"), face), "room")

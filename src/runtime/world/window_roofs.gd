@@ -298,7 +298,7 @@ func add_roof(key: String, made: HouseDraft = null) -> void:
 	roof.set_meta("level", level)
 	roof.set_meta("over_drawn", level + 1 <= top)
 	roof.set_meta("covers", covers_of(key))
-	roof.set_meta(SEEN_AS, seen_as(key))
+	roof.set_meta(SEEN_AS, HouseKitRoofs.seen_as(window.catalogue, TypedRead.arr(window.buildings.building(key), "rooms")))
 	roofs[key] = roof
 	roof_changes += 1
 	follow_turf_walls(window, roof, roof.holds(window.current))
@@ -332,12 +332,9 @@ func lids_seen() -> BuildingIndex.Seen:
 func covers_of(key: String) -> Array[bool]:
 	return BuildingIndex.covers(window.buildings.building(key), window.catalogue.layout, lids_seen())
 
-func seen_as(key: String) -> Array:
-	return HouseKitRoofs.seen_as(window.catalogue, TypedRead.arr(window.buildings.building(key), "rooms"))
-
 func follow_covers() -> void:
 	for key: String in roofs.keys():
-		if roofs[key].get_meta(SEEN_AS, []) != seen_as(key):
+		if roofs[key].get_meta(SEEN_AS, []) != HouseKitRoofs.seen_as(window.catalogue, TypedRead.arr(window.buildings.building(key), "rooms")):
 			roofs_dirty[key] = true
 			continue
 		var was := TypedRead.arr_of(roofs[key].get_meta("covers", []))
@@ -374,7 +371,7 @@ func roof_stale(key: String) -> bool:
 	var level: int = roof_level(key)
 	if stale_roofs.has(key) or int(roofs[key].get_meta("level", window.horizon.level)) != level:
 		return true
-	if roofs[key].get_meta("covers", []) != covers_of(key) or roofs[key].get_meta(SEEN_AS, []) != seen_as(key):
+	if roofs[key].get_meta("covers", []) != covers_of(key) or roofs[key].get_meta(SEEN_AS, []) != HouseKitRoofs.seen_as(window.catalogue, TypedRead.arr(window.buildings.building(key), "rooms")):
 		return true
 	if bool(roofs[key].get_meta("over_drawn", false)) == (level + 1 <= top_storey()):
 		return false
