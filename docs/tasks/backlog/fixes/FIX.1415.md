@@ -10,13 +10,13 @@ verification: {"scenario": "The land shows ground texture when the view opens, o
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "land bake smoke"
 deep_check: "land bake log times and one laptop capture batch"
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "in-progress"
-branch: "fix/1415-land-at-once-1222"
-worktree: "mume3d-land-1415"
-stage_note: "(a)+(c) of the reading: land variants first among the warm-up's heavy kinds; warm_step stops waiting on the global quiet; log lines for one laptop batch"
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-land-1415", "branch": "fix/1415-land-at-once-1222", "started": "2026-12-22T01:02:42Z"}
 worker_size: "medium"
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+stage: "handed-over"
+branch: "fix/1415-land-at-once-1222@a3a0339dc3"
+worktree: "mume3d-land-1415"
+stage_note: "Three fresh reviews (Opus high): r1 decisions, r2 FAIL (parse blocker) fixed in round 3, r3 LAND AFTER FIXES (two test lines) fixed in a3a0339dc3 and read by the lead. Merged origin/main bce1b9c746 (performance.md conflict resolved by hand). Rule recorded in ADR 0478 item 6. Not run (gate freeze): the package gate runs the headless list. After landing, in the one measurement run: land_warm done way= lines on a warm and a cold start (way=capped counted), the second round's cost on a warm start."
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-land-1415", "branch": "fix/1415-land-at-once-1222@a3a0339dc3", "started": "2026-12-22T02:47:18Z"}
 ---
 
 # FIX.1415 — The land stays a flat blur for minutes: its detail waits for every other compile, and the only stand-in is 2 units a texel
