@@ -5,13 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"test": "eave and front windows as on an open side until the neighbour is known; red without the change"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "joined_walls_smoke, untold_sides_smoke, test_family_parts"
 deep_check: "elven_lids_map_smoke; after the export test_house_drawers_ratchet"
 requests: ["FEAT.692"]
+implementers: ["House kit", "f75f28e2-2317-46df-9c3d-43c53271f2f3"]
+stage: "in-progress"
+branch: "fix/elven-eave-tell-1222"
+worktree: "elven-joins"
+assignment: {"session": "f75f28e2-2317-46df-9c3d-43c53271f2f3", "name": "House kit", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "elven-joins", "branch": "fix/elven-eave-tell-1222", "started": "2026-12-22T18:13:19Z"}
 ---
 
 # FIX.1525 — A known elven house shows by its missing eave that an unknown room stands beside it
