@@ -19,6 +19,7 @@ extends RefCounted
 const KEPT: StringName = &"gpu_readback_arrays"
 const BOXES: StringName = &"gpu_readback_boxes"
 const TRIANGLES: StringName = &"gpu_readback_triangles"
+const SINGLES: StringName = &"gpu_readback_singles"
 ## The read backs counted (count()), meshes' surfaces and pictures: static, under a lock, since BarrierPreload reads on a
 ## worker. Never reset: count() is read as a difference (the tests, the long-frame probe). (A RefCounted tally in
 ## Engine's meta crashed Godot on exit.)
@@ -495,6 +496,21 @@ static func _cpu_arrays(mesh: Mesh, surface: int) -> Array:
 			if _fits(mine, mesh, surface):
 				return mine
 	return arrays(mesh, surface)
+
+static func singles(mesh: Mesh) -> Array[Mesh]:
+	var parts: Array[Mesh] = []
+	if mesh.get_surface_count() == 1:
+		parts.append(mesh)
+		return parts
+	if mesh.has_meta(SINGLES):
+		parts.assign(mesh.get_meta(SINGLES) as Array)
+		return parts
+	for surface: int in range(mesh.get_surface_count()):
+		var single := ArrayMesh.new()
+		add_held(single, mesh.surface_get_primitive_type(surface), arrays(mesh, surface))
+		parts.append(single)
+	mesh.set_meta(SINGLES, parts)
+	return parts
 
 static func corners(mesh: Mesh) -> PackedVector3Array:
 	var found := PackedVector3Array()

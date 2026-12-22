@@ -27,7 +27,6 @@ const WAY_UP: float = Grid.LEVEL_HEIGHT
 const LANDING_TOP: float = WAY_UP - 0.025
 const LANDING_THICK: float = 0.35
 const LANDING_MARGIN: float = 1.4
-const SINGLES: StringName = &"single_surfaces"
 const TREE_FOOT := Vector2(0.3, 0.3)
 const TREE_GIRTH: float = 0.55
 const TREE_REACH: float = 0.9
@@ -319,27 +318,12 @@ static func warm_drawn() -> Array[Dictionary]:
 				drawn.append({"piece": view})
 	return drawn
 
-static func singles(mesh: Mesh) -> Array[Mesh]:
-	var parts: Array[Mesh] = []
-	if mesh.get_surface_count() == 1:
-		parts.append(mesh)
-		return parts
-	if mesh.has_meta(SINGLES):
-		parts.assign(TypedRead.arr_of(mesh.get_meta(SINGLES)))
-		return parts
-	for surface: int in range(mesh.get_surface_count()):
-		var single := ArrayMesh.new()
-		GpuReadback.add_held(single, mesh.surface_get_primitive_type(surface), GpuReadback.arrays(mesh, surface))
-		parts.append(single)
-	mesh.set_meta(SINGLES, parts)
-	return parts
-
 static func model_meshes(node: Node, frame: Transform3D, found: Array[Array]) -> void:
 	var here: Transform3D = frame * (node as Node3D).transform if node is Node3D else frame
 	var view := node as MeshInstance3D
 	if view != null and view.mesh != null:
 		var mesh: Mesh = view.mesh
-		var parts: Array[Mesh] = singles(mesh)
+		var parts: Array[Mesh] = GpuReadback.singles(mesh)
 		for surface: int in range(mesh.get_surface_count()):
 			var material: Material = view.material_override
 			if material == null:
