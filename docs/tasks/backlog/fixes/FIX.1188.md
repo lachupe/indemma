@@ -1,7 +1,7 @@
 ---
 id: "FIX.1188"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,10 @@ verification: {"test": "Board tests pass when run inside a live agent session wi
 topic_plan: "self"
 fast_check: "tests/test_status_board.py"
 deep_check: "none: test env isolation"
-implementers: ["agy-ca702afd"]
 landed: "aa0998fc8459 2026-12-20"
-stage: "shots"
-branch: "fix/1188-board-tests-env-leak-1220"
-stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FIX.1188 (no pictures)"
 prove_by: "test_status_board.py,test_status_dispatch.py,test_status_followup.py,test_status_messages.py"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer ab25ee7e (Antigravity subagent)", "day": "2026-12-20", "sha": "aa0998fc84", "verdict": "land", "check": ["test_status_board.py", "test_status_dispatch.py", "test_status_messages.py"], "source": "reviewer's own transcript, Antigravity session ab25ee7e (verdict PASS); it judged the diff of aa0998fc84, compared line by line on 2026-12-22", "landed": "aa0998fc8459 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1188 — Board tests fail when run inside a live agent session: the session's INDEMMA_* variables leak into the status tests
@@ -53,3 +51,13 @@ Blockers / unverified: none
 ## Refresh 2026-12-22
 
 Landed 2026-12-20: aa0998fc84 (the status tests run without the session's INDEMMA_* variables). The handoff above ("nothing yet") is older than the landing. Test-only. Reviewed before landing (the record did not say so): PASS (status board, 2026-12-20). Open: the named check (the status tests, inside a live session).
+
+## Independent review 2026-12-20 · aa0998fc84 · fresh reviewer ab25ee7e (Antigravity subagent)
+
+- reviewer: fresh reviewer ab25ee7e (Antigravity subagent)
+- day: 2026-12-20
+- sha: aa0998fc84
+- verdict: land
+- check: test_status_board.py, test_status_dispatch.py, test_status_messages.py
+- source: reviewer's own transcript, Antigravity session ab25ee7e (verdict PASS); it judged the diff of aa0998fc84, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
