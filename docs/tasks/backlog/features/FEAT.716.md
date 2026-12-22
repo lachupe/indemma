@@ -65,3 +65,7 @@ House fronts moved up to the lanes (MAPEDIT.1490, feat/house-cities-1221): a fro
 For the House Kit: `StreetDressing` still opens its pavement at some ways secret only from the far side; its file, not changed here.
 Next action: judge the pictures, order ready and not sent in `<storage>/topics/bree-finish/ground-order.txt`
 Blockers / unverified: no picture taken, no GPU time measured, Mobile and Forward+ compile not run. Left: a third wall run on one side is dropped; pavement foot may differ between two neighbouring rooms; bridges, rooms aloft and the barrow mound stay unweathered; rects beyond the baked 7.2 m reach; rooms closed to blending end on the cell line, and gravel and cobbles across a side are drawn as sand and flags (both need a bake). 117089 has no door in the map data. The black specks on yards were not investigated.
+
+## Order of landing 2026-12-22
+
+PERF.179, then PERF.191 (hand-over for the 22:00 bake, 76d710a063), then this branch merges main. Conflicts expected in soak, ice and shoulder: keep PERF.191's soak. built_floor and bed_floor keep the same ground in rooms of water. Before landing also: cheaper wall search per room (median 0.35 ms against 0.14, worst 7 ms on a loaded machine).
