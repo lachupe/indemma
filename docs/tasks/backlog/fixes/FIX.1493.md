@@ -10,12 +10,13 @@ verification: {"test": "capture_console_smoke: after #hide cover no clutter piec
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/capture_console_smoke.gd"
 deep_check: "PERF.179's proof runs on the test machine with @hide figure,particles,boats,cover; the first view 5939 with the clutter shown reports its totals"
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 stage: "in-progress"
 branch: "fix/1493-capture-cover-1222"
 worktree: "mume3d-capture-cover-1493"
 stage_note: "worker builds the #hide cover layer and the reply's clutter totals; no Godot until the capture slot"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-capture-cover-1493", "branch": "fix/1493-capture-cover-1222", "started": "2026-12-22T10:18:45Z"}
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+review: {"reviewer": "agent ab52acda (fresh, second look)", "model": "opus xhigh", "day": "2026-12-22", "sha": "debd285f46", "verdict": "land", "check": ["capture_console_smoke"], "remaining": "capture_console_smoke not yet run (no Godot during the bake freeze; its new step: #hide cover hides both clutter layers through shown, #hide none brings them back, the shot reply carries clutter); PERF.179's pinC proof runs on the GPU use it next", "source": "<storage>/topics/shaders-1221/1493-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2"}
 ---
 
 # FIX.1493 — Captures draw the ground clutter, whose chunks fill a shared budget in thread order, and cannot leave it out
@@ -51,3 +52,15 @@ Implemented: nothing yet
 Validation: none
 Next action: a worker builds it on fix/1493-capture-cover-1222 from 9625fb7040 (worktree mume3d-capture-cover-1493); two reviews before the proof runs.
 Blockers / unverified: none
+
+## Independent review 2026-12-22 · debd285f46 · agent ab52acda (fresh, second look)
+
+- reviewer: agent ab52acda (fresh, second look)
+- model: opus xhigh
+- day: 2026-12-22
+- sha: debd285f46
+- verdict: land
+- check: capture_console_smoke
+- remaining: capture_console_smoke not yet run (no Godot during the bake freeze; its new step: #hide cover hides both clutter layers through shown, #hide none brings them back, the shot reply carries clutter); PERF.179's pinC proof runs on the GPU use it next
+- source: <storage>/topics/shaders-1221/1493-review-r2.md
+- recorded_by: 6046e22c-8cfd-419c-b4c0-1a2dccc455f2
