@@ -145,6 +145,7 @@ func run() -> void:
 	check_unstamped(rows)
 	check_behind_falls(rows)
 	check_covers()
+	check_hand_open_face()
 	check_kit_fronts()
 	check_both_secret()
 	check_course_halves()
@@ -512,6 +513,19 @@ func covered_row(cover: Dictionary, flanks: Array = []) -> Dictionary:
 	if not flanks.is_empty():
 		row["faces"]["a"]["flanks"] = flanks
 	return row
+
+func check_hand_open_face() -> void:
+	var row: Dictionary = WayFixture.row_between("21", 1, "22", {"kind": "boulder", "material": "rock", "size": [1.1, 2.6]}, false, 1.1, 2.6)
+	row["faces"]["b"]["frame"] = "space:den"
+	row["leaf"]["hinge"] = "b"
+	check(WayObject.hangs_leaf(row, "a") and WayObject.hangs_leaf(row, "b"), "a way between two frames shows its leaf in both")
+	row["faces"]["a"]["secret"] = true
+	row["faces"]["a"]["leafless"] = true
+	check(not WayObject.hangs_leaf(row, "a") and WayObject.hangs_leaf(row, "b"), "a face a hand states open hangs no leaf, the inner face keeps it")
+	for found: bool in [false, true]:
+		check(WayObject.filling(row, "a", false, found) == WayObject.NOTHING, "a face a hand states open is empty while MUME's door is shut, found %s" % found)
+	row["drawer"] = "model:space:den"
+	check(not WayObject.hangs_leaf(row, "a") and WayObject.hangs_leaf(row, "b"), "the same with the inner space's model as the drawer")
 
 func check_covers() -> void:
 	var holder: Node3D = course_holder()
