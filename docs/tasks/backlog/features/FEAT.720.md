@@ -36,7 +36,7 @@ Fact and owner: new: client.inspector, `src/runtime/app/inspector.gd`; the branc
 - With the developer options off, a running game does not answer a join, records nothing and keeps no file.
 - With them on, `join` gives version, link, renderer and window of the running game, and a sign on the screen says a session is attached.
 - `errors`, `look`, `find`, `frames`, `dialogs`, `story`, `state` answer; `moment` and `save` keep the last ten minutes.
-- Anything that sends to MUME, presses, sets or calls is refused until the player ticks "Attached session may act"; the tick is off at every start.
+- A visitor may send, press, set and call; each is shown to the player in the terminal. Typed code needs Player scripts, which a visit cannot switch on.
 - The pass phrase and the account name appear in no answer, record or saved file.
 - After the visit ends, or the developer options go off, nothing is held and the sign is gone.
 - The record's cost per frame in developer mode is measured and named here.
@@ -50,15 +50,16 @@ Fact and owner: new: client.inspector, `src/runtime/app/inspector.gd`; the branc
 
 - The test tool's own reader and recorder (tools/play_inside.gd, tools/play_flow.gd) moved into the game; no second copy stays.
 - Agreed with the Client session, 2026-12-22: one entry `ask(word, args)` returning copies, one signal `flowed`; reading words only for `#inspect`; one evaluator, theirs.
-- Proposal, open: one tick for everything that acts, code included.
+- No tick of its own for acting: the user, 2026-12-22 (below).
+- The refusals (Player scripts, the inspector itself, pass phrase fields) keep an attached session honest; they are no wall against a program of the same user, which could change the settings file itself. The wall is the developer switch, localhost and the two words in the call file.
 
 ## Handoff / resume
 
 Updated: 2026-12-22
-Commit: branch `feat/720-inspector`, on `feat/707-play-server`
-Implemented: first part written, never compiled or run (the test machine was reserved for the 0.3.0 release)
-Validation: none
-Next action: compile, smoke test, join a second running client
+Commit: branch `feat/720-inspector`, FEAT.707 merged in
+Implemented: inspector, attach, join; the fresh review of 2026-12-22 (<storage>/play-server/review/findings-720.md) answered
+Validation: Python tests pass; the smoke test has not run to its end yet
+Next action: read job play707-inspector, then join a second running client
 Blockers / unverified: all of it
 
 ## The user's decisions, 2026-12-22
@@ -73,6 +74,6 @@ The user, 2026-12-22, relayed by the Game UX/UI session (FEAT.725): "Add develop
 
 Agreed with the Game UX/UI session (FEAT.725): once the Developer page is ready they send its SHA; rebase on it and add to the tooltip of the row "Developer options" that it also lets a session on this computer attach and act. Not before, both branches would change the same row.
 
-## State, 2026-12-22 morning
+## State, 2026-12-22 09:35, handed to the laptop session
 
-Branch feat/720-inspector @ 2ef8af5233, play server fixes merged in. The parse error "Could not resolve external class member console" was a name clash in console_panel.gd (func tabs beside var tabs), now tab_names. Next: import, inspector_smoke, protocol_decoder_smoke, architecture_smoke, then join a second running client and measure the cost of the record per frame; fresh review; rebase on the Developer page (FEAT.725) for the tooltip. Never on the edit machine (user, 2026-12-22: "I guess we should not test on a laptop much. THis might trigger security concerns.").
+The user, 2026-12-22: "Can we join your session with the C++ session for a wrapup and handover it to the laptop?" Handover: <storage>/play-server/HANDOVER.md. FEAT.707 and its spam plan are merged in. Two review looks (<storage>/play-server/review/findings-720.md): the safety points are closed in the code. The game has never run with it; the first run is queued as job play707-inspector on arch. Open: that run, the record's cost per frame, joining a second running client, the tooltip of the Developer options (FEAT.725). Never run it on the edit machine (user, 2026-12-22: "I guess we should not test on a laptop much. THis might trigger security concerns.").
