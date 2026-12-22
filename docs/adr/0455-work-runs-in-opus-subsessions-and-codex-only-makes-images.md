@@ -1,5 +1,5 @@
 # 0455 — Work runs in Opus subsessions and Codex only makes images
-Status: accepted
+Status: accepted, DeepSeek clause superseded by 0533
 Date: 2026-12-22   Decided by: the user   Revises in part: 0160, 0371, 0418
 Tags: process, sessions, agents   Tickets: none
 

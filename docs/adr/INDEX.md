@@ -27,7 +27,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0514 — The knowledge repository holds game and lore studies, stays private and whole](0514-the-knowledge-repository-holds-game-and-lore-studies-stays-private-and.md) · accepted · process, docs, repositories
 - [0139 — Finish order: the five topics' features first, then bugs with their mapedits, mapedits last](0139-finish-order-features-then-bugs-then-mapedits.md) · accepted · process, landing
 - [0417 — The game is alpha-ready when the backlog is at zero](0417-the-game-is-alpha-ready-when-the-backlog-is-at-zero.md) · accepted, revised in part by 0521 · goals, stabilize, verification, alpha
-- [0455 — Work runs in Opus subsessions and Codex only makes images](0455-work-runs-in-opus-subsessions-and-codex-only-makes-images.md) · accepted · process, sessions, agents
+- [0455 — Work runs in Opus subsessions and Codex only makes images](0455-work-runs-in-opus-subsessions-and-codex-only-makes-images.md) · accepted, revised in part by 0533 · process, sessions, agents
+- [0533 — DeepSeek runs check the peak price first](0533-deepseek-runs-check-the-peak-price-first.md) · accepted · process, sessions, agents
 - [0161 — The request list is the one wish list and every model skill moves its row; the "built, not used" list is generated](0161-request-list-in-the-model-skills-usage-list-generated.md) · accepted · process, models, skills
 - [0173 — GDScript is strictly typed: untyped and unsafe warnings are errors, rolled out folder by folder](0173-strict-gdscript-typing-unsafe-warnings-are-errors.md) · accepted · architecture, tooling, tests
 - [0517 — A package is one record and one code, probed before its bake, resumed where it stopped](0517-a-package-is-one-record-and-one-code-probed-before-its-bake-resumed-wh.md) · accepted · landing, bake, process, tooling
@@ -279,7 +280,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 ## By tag
 
 - **acceptance**: 0509, 0511, 0521
-- **agents**: 0206, 0253, 0437, 0455, 0507, 0511
+- **agents**: 0206, 0253, 0437, 0455, 0507, 0511, 0533
 - **alpha**: 0417
 - **animation**: 0208
 - **animations**: 0528
@@ -370,7 +371,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **performance**: 0031, 0484
 - **placement**: 0133, 0151, 0163, 0210, 0425, 0498
 - **privacy**: 0250, 0296, 0438
-- **process**: 0019, 0022, 0051, 0139, 0154, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0365, 0367, 0374, 0386, 0437, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521, 0522, 0524, 0526
+- **process**: 0019, 0022, 0051, 0139, 0154, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0365, 0367, 0374, 0386, 0437, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521, 0522, 0524, 0526, 0533
 - **profile**: 0486
 - **project**: 0192
 - **props**: 0055, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395
@@ -391,7 +392,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **scale**: 0069, 0091, 0479
 - **secrets**: 0504
 - **security**: 0468
-- **sessions**: 0365, 0448, 0455, 0507, 0509, 0510, 0512, 0516, 0519
+- **sessions**: 0365, 0448, 0455, 0507, 0509, 0510, 0512, 0516, 0519, 0533
 - **settings**: 0372, 0393, 0489, 0491
 - **shaders**: 0312, 0350, 0465, 0478, 0527
 - **sheet**: 0246

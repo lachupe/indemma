@@ -28,7 +28,7 @@ Check the ticket and later decisions before reopening an old item.
 - Board messages: 0516. The page: 0509. The coordinator: 0512, 0200. Board workers, off since
   2026-12-16: 0510. Fresh agents, types, skills: 0507, 0206.
 - Main sessions hold the topic, the plan and the checks; work runs in subsessions, which may start quick workers. For now Codex only
-  generates images. DeepSeek is not used for now (0455).
+  generates images (0455). Simpler bounded tasks go to Sonnet or DeepSeek workers, DeepSeek only after its peak price check (0533).
 - Remove a bug class at its source (0019). One writer per fact (0212). The user's words and questions to the user: 0508, 0201.
 - Where files live: [repository and storage guide](../manual/store-and-machine.md#where-a-file-goes), 0514.
 - New commits in the public indemma-libs carry the author name `lachupe`, as in the client; history stays as it is. In a new clone or
