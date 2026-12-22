@@ -29,7 +29,7 @@ Use this small table again after integration. Ordinary details can share a row.
 | Evidence and decision | Consequence on screen | Current owner and gap | Proof |
 |---|---|---|---|
 | Bree 117672 rises east toward 117673. Homes 117696 and 117697 are in the hill. | The walk climbs toward a level play area. A shared ridge surrounds the two entrances. | Compare the ground solver, building plan and separate cutaways. A turf mesh proves only the roof exists. | Climb from 117090, look east, enter and return through each door. Look south for the Pony roof. |
-| Fornost 3947 uses the city wall as its rear wall. | One wall has an inside and an outside. Its empty east doorway remains open. | Compare the room's enclosure with the defensive ring, including who hides each face. | View from the room and outside, then cross the doorway. |
+| Fornost 3947 uses the city wall as its north wall. | One wall has an inside and an outside. Its empty east doorway remains open. | Compare the room's enclosure with the defensive ring, including who hides each face. | View from the room and outside, then cross the doorway. |
 | Tharbad 11530 is above 11595. | The same stone deck reaches the banks above a usable water route. | Compare bridge supports, bank heights and the lower route. | Cross both ways and view the underside from the water. |
 
 A row can be **observed**, **contradicted**, **unverified** or **superseded**. Name the build and
@@ -56,7 +56,7 @@ when a related patch lands.
 
 ## Verify and resume
 
-Use the original viewpoints on the same build before and after the change. For a settlement pass,
+Use the same viewpoints before and after the change, and name both builds. For a settlement pass,
 keep an outside approach, a distant or high view, a street-level route and a reverse view. Include
 the interaction affected by the change. A local repair only needs the views that cover its effect
 and the adjacent feature at risk. Use [screenshot verification](landing.md#screenshot-check) and the

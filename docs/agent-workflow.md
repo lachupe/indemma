@@ -21,7 +21,7 @@ current session. It needs no new daemon, second queue or additional authority ov
 | Discussion lead | Capture the user's exact decision, what it changes, and what to resume. Questions can be answered without changing priorities. |
 | Track check | Compare the agreed outcome with what shipped and what was actually observed. Select the next ready dependency, owner and proof. Keep blocked work visible. |
 | Worker | Take one bounded ticket with original words, dependencies, owned paths, things to preserve and a short acceptance check. Return the change, evidence and gaps. |
-| Fresh reviewer | Compare the result with the original ask and the track outcome. For visible work inspect the relevant approach, interaction and return, including the surrounding scene. |
+| Fresh reviewer | Compare the result with the original ask and the track outcome. For a settlement also check the relationships its study names (ADR 0449). Pictures follow the closing rule (ADR 0521). |
 | Release coordinator | Schedule shared resources, integrate gated work and identify the build available for verification. |
 
 Independent ready work can proceed within existing worker limits. A discussion about a future family

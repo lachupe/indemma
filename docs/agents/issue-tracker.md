@@ -32,7 +32,8 @@ observable acceptance check. For a settlement include a relationship and the vie
 Follow [the session workflow](../agent-workflow.md#keeping-a-track-on-course) when discussion branches.
 
 After each landing or verdict, [check the track](../../skills/session/indemma-track-check/SKILL.md).
-Move the actual ticket through the ledger tools. A landed patch still waits for its required evidence.
+Move the actual ticket through the ledger tools. A landed ticket stays open only while
+[the closing rule](#when-a-ticket-closes) names something missing.
 Close verified work through the existing review and acceptance route. Supersede only when the successor
 carries the full remaining ask and the reason. Keep distinct locations, failed clauses and missing views
 individually traceable. Select the next ready ticket from the plan.

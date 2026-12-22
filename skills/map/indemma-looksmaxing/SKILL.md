@@ -50,9 +50,9 @@ Link the current ledger plan. Check the latest decision before reviving an old s
    area's tickets, store push, gate, PLEASE LAND. Detail: [apply.md](references/apply.md).
 6. **Show it in the game** — replay the route in the actual game. Compare matched exterior, skyline, street and reverse
    views, plus affected entry, exit and return. Mark each relationship observed, contradicted, unverified or superseded,
-   with evidence. Hand visible work to a fresh reviewer against the user's words, and run the
-   [track check](../../session/indemma-track-check/SKILL.md) after each landing and verdict. Asset counts cannot close a
-   place study.
+   with evidence. The one review before landing judges the work against the user's words (ADR 0521); this replay is the
+   study's own check. Run the [track check](../../session/indemma-track-check/SKILL.md) after each landing and verdict.
+   Asset counts cannot close a place study.
 7. **Keep the study** — the pictures and the reading are worth keeping and showing. Keep every picture and
    study in the knowledge folder (`pictures/`, with its prompt beside it). The user,
    2026-12-10: "embed some images in the game, similar to the zone images. Add special places images and texts". A place's
