@@ -25,8 +25,7 @@
     {"id": "clay_roof_tiles_03", "from": "polyhaven", "url": "https://polyhaven.com/a/clay_roof_tiles_03", "fetched": "2026-12-22", "make": {"saturation": 0.65, "rough": [0.6, 1.0]}},
     {"id": "Rock022", "from": "ambientcg", "url": "https://ambientcg.com/view?id=Rock022", "fetched": "2026-12-22", "make": {"rough": [0.6, 1.0]}},
     {"id": "Ground103", "from": "ambientcg", "url": "https://ambientcg.com/view?id=Ground103", "fetched": "2026-12-22"},
-    {"id": "reed_roof_04", "from": "polyhaven", "url": "https://polyhaven.com/a/reed_roof_04", "fetched": "2026-12-22", "make": {"top": 0.09, "blend": 0.14, "joints": 0.05, "even": 0.95, "contrast": 0.4, "saturation": 0.9, "mean": "a08f74", "rough": [0.8, 1.0]}},
-    {"id": "ThatchedRoof001A", "from": "ambientcg", "url": "https://ambientcg.com/view?id=ThatchedRoof001A", "fetched": "2026-12-22", "make": {"contrast": 1.3, "saturation": 0.75, "mean": "87795f", "rough": [0.8, 1.0]}}
+    {"id": "ThatchedRoof002A", "from": "ambientcg", "url": "https://ambientcg.com/view?id=ThatchedRoof002A", "fetched": "2026-12-22", "make": {"joints": 0.04, "heal": [[0.375, 0.24, 0.13, 0.6, 0.83], [0.881, 0.563, 0.07, 0.7, 0.68]], "even": 1.0, "hue": 1.0, "patch": 0.015, "contrast": 2.6, "saturation": 0.8, "mean": "7c6f5a", "rough": [0.8, 1.0]}}
   ],
   "materials": {
     "plaster": {"layer": "worn_mossy_plasterwall", "metres": 3.0, "tint": "e6ddcc", "rough": 0.95, "bump": 0.7, "coat": 0.35},
@@ -40,8 +39,8 @@
     "ridge": {"layer": "rough_wood", "metres": 1.4, "tint": "8a7462", "rough": 0.95, "bump": 1.0, "coat": 0.4, "courses": true},
     "slate": {"layer": "roof_slates_03", "metres": 3.0, "tint": "ffffff", "rough": 0.85, "bump": 1.0, "coat": 0.4, "courses": true},
     "tile": {"layer": "clay_roof_tiles_03", "metres": 2.6, "tint": "e8dcd0", "rough": 0.9, "bump": 1.1, "coat": 0.4, "courses": true},
-    "thatch": {"layer": "reed_roof_04", "metres": 2.5, "tint": "ffffff", "rough": 1.0, "bump": 0.8, "coat": 0.4, "courses": true},
-    "thatch_comb": {"layer": "ThatchedRoof001A", "metres": 1.2, "tint": "d2c8b8", "rough": 1.0, "bump": 1.2, "coat": 0.4, "courses": true},
+    "thatch": {"layer": "ThatchedRoof002A", "metres": 3.4, "tint": "ffffff", "rough": 1.0, "bump": 0.8, "coat": 0.4, "courses": true},
+    "thatch_comb": {"layer": "ThatchedRoof002A", "metres": 2.6, "tint": "f4ecdc", "rough": 1.0, "bump": 0.9, "coat": 0.4, "courses": true},
     "rock": {"layer": "Rock022", "metres": 3.0, "tint": "b8b4ac", "rough": 0.95, "bump": 1.4, "coat": 0.5},
     "earth": {"layer": "Ground103", "metres": 3.0, "tint": "ffffff", "rough": 1.0, "bump": 0.8, "coat": 0.72},
     "clay": {"layer": "worn_mossy_plasterwall", "metres": 2.6, "tint": "d8c298", "rough": 0.96, "bump": 0.9, "coat": 0.35},

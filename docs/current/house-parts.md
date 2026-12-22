@@ -99,7 +99,8 @@ shutters; a wall has it only where the room's words name it. `own` holds what on
 roughness, relief and `coat`: how much of the picture a paint hides (0.35 leaves the boards or the stains to be seen). `courses` lays a covering along its
 roof. `shades` darkens the foot and the head of a wall part by its height in its storey, on the corners the box has already. `variation.house` is how much lighter or darker one house is than the next.
 
-A roof has a cap over its ridge and, in thatch, a roll under its eaves, both of combed straw; the reed between them has no courses.
+A roof has a cap over its ridge. Thatch has cut straw blocks there, scalloped along their lower edge and held by hazel spars, and a cut lip under its eaves, all of
+the straw of its field. A thatched ridge never sags. The city seen small keeps plain rolls (`outer_crowns.json`).
 
 ## The timber frame
 
