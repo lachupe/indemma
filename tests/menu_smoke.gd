@@ -122,6 +122,7 @@ static var player_tree: PackedStringArray = [
 	"Settings › Profiles & Data › Send report about this run…",
 	"Settings › Profiles & Data › How map requests work…",
 	"Settings › Profiles & Data › Developer menu",
+	"Settings › Profiles & Data › Player scripts",
 	"Settings › Log & Transcript › Room descriptions in the transcript",
 	"Settings › Log & Transcript › Boards and viewed texts in the transcript",
 	"Settings › Log & Transcript › Stat in the transcript",
@@ -798,6 +799,11 @@ func developer_checks(menu: EdgeMenu, registry: MenuRegistry, keys: InputBinding
 	await press(KEY_B, true, true)
 	check(not app.mob_panel.visible, "and closes it")
 	registry.run(&"game.developer")
+	check(not registry.find(&"game.player_scripts").is_ticked(), "Player scripts are off as shipped")
+	registry.run(&"game.player_scripts")
+	check(app.commands.scripts.allowed and bool(app.settings.saved().get("player_scripts", false)), "chosen, they are on and kept in the settings")
+	registry.run(&"game.player_scripts")
+	check(not bool(app.settings.saved().get("player_scripts", true)), "and off again")
 	await settle(3)
 	check(not registry.developer and not keys.developer and index_of(menu.popup_of("Game"), "Developer") < 0 and menu.popup_of("Developer") == null,
 		"unticked, the submenu and its keys are gone again")

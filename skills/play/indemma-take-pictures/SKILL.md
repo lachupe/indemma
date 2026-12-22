@@ -48,7 +48,7 @@ This session is a thin dispatcher: it reads the board, acknowledges, briefs, che
 - **A whole capture batch** (run the lists, count, sanity look, sheets, copy): one fresh Sonnet agent, so the pictures and
   logs stay out of this context. The Godot slot serializes the renders: never one agent per view, never two capture
   agents, never an agent beside your own Godot. A short list or a single retake: do it here.
-- **A tool or probe branch, a measurement**: a fresh Sonnet worker in its own worktree; Opus when the cause is unknown.
+- **A tool or probe branch, a measurement**: an Opus subsession in its own worktree.
 - **A red test**: before anyone chases it, an A/B on a clean worktree at origin/main says whether the branch or main is at fault.
 - **A complex fix before "PLEASE LAND"**: a read-only adviser (Opus; Fable when far-reaching), given the diff and the
   ticket, not your verdict.

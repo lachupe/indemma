@@ -172,7 +172,7 @@ fetches that pack alone, and the installed game loads its map headless, natively
 `-f macos_app=true` also exports the whole game as one test `Indemma.app` (ETC2/ASTC, the dylibs in
 Contents/Frameworks) and starts it headless.
 
-Testers open the unsigned app once through System Settings › Privacy & Security › "Open Anyway" (README).
+Testers open the unsigned app once through System Settings › Privacy & Security › "Open Anyway" ([Installing.md](../../Installing.md#macos)).
 
 ## The release notes ("What's new")
 
