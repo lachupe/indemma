@@ -6,13 +6,14 @@ secret's; never a look from the kit's wear record. Rules on made faces and recor
 """
 import json
 import os
+import random
 import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.room_rules import wall_kits  # noqa: E402
-from bake.side_pieces import side_kits, side_pieces  # noqa: E402
+from bake.side_pieces import side_kits, side_pieces, side_variants  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 
 KIT_REC = {"blocker": "kit", "family": "worked", "faces": {"a": {"kit": "mannish"}, "b": {"kit": "dwarven"}}}
@@ -70,6 +71,27 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
 
 KEY = "1:north|2:south"
 AWAY = {"north": "south", "south": "north", "east": "west", "west": "east"}
+
+
+class TheCoverWithoutASpanIsOnlyTheCoursesLaying(unittest.TestCase):
+    """FIX.1519: a cover with no widened span keeps the course's own laying, with no slits filled."""
+
+    def laid(self, kind, width, top=None):
+        g = side_pieces.Geo("%s#cover:a" % KEY, (-width / 2.0, 0.0), (width / 2.0, 0.0), (0.0, 1.0), -side_pieces.ENCLOSURE_BAND / 2.0,
+                            side_pieces.ENCLOSURE_BAND / 2.0, side_pieces.sc.run_course(KEY, 1, side_pieces.ENCLOSURE_BAND))
+        rng = random.Random(side_pieces.seed_of(g.key))
+        tall = top if top and top > 0.0 else None
+        ps = side_pieces.stack_walls(g, side_pieces.lay_stone_wall(g, rng, kind, 0.0, width, tall=tall)) \
+            if kind in side_pieces.WALL_BOX_KINDS else side_pieces.lay_course(g, rng, kind, 0.0, width)
+        ps = [p for p in ps if p.role in side_pieces.COVER_ROLES and p.h > 0.0]
+        return [[p.mesh, int(side_variants.choose(p.mesh, p.kind, KEY, p.x, p.y, False)[0]), round(p.x, 3), round(p.z, 3),
+                 round(p.y, 3), round(2.0 * p.wr, 3), round(p.h, 3), round(p.yaw - g.dir, 4), "%06x" % int(p.tint)] for p in ps]
+
+    def test_every_course_without_a_span_gives_only_its_own_laying(self):
+        for kind in side_pieces.SPEC:
+            with self.subTest(kind=kind):
+                got = side_pieces.cover_of(face(), "a", "course:" + kind, "", {}, set(), KEY)
+                self.assertEqual(got["stones"], self.laid(kind, WIDTH))
 
 
 class TheCoverStandsAsHighAsTheCourseBeside(unittest.TestCase):

@@ -1871,8 +1871,8 @@ def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0
     spec = SPEC.get(kind)
     if spec:
         half = float((face.get("window") or {}).get("width", 0.0)) / 2.0
-        span = span or (-half, half)
-        width = float(span[1]) - float(span[0])
+        lo, hi = span or (-half, half)
+        width = float(hi) - float(lo)
         return {"of": "course", "kind": kind, "mesh": spec[0], "piece": float(spec[1]), "colour": "%06x" % spec[6],
                 "stones": course_stones(kind, width, top, key or str(face.get("room", "")), f, beside, span)}
     return {"of": "leaf"}
@@ -1909,8 +1909,9 @@ def course_stones(kind, width, top, key, f, beside=None, span=None):
     dry-stone wall's lay_stone_wall() and stack_walls() to `top`, the course's height beside the window) on a straight side through the window,
     so the cover is the same stones, sizes and tints as the course it closes. A course of growth or rock whose tallest piece `beside` the window
     (lower_beside(): the lower of the two sides') stands over that laying gets one more piece as wide, as high and as deep in the ground as
-    that one (tall_piece(), FIX.1517). Rows [mesh, variant, x, z, y, w, h, yaw, rgb] in the window's
-    frame: x along the side from its middle, z up from its floor, y across; w the footprint diameter, as the side tiles carry them."""
+    that one (tall_piece(), FIX.1517). Only with `span` (a concealed way's frame gap, covered_span(), FIX.1519) does the cover run across that
+    span and fill the slits its laying leaves. Rows [mesh, variant, x, z, y, w, h, yaw, rgb] in the window's frame: x along the side from its
+    middle, z up from its floor, y across; w the footprint diameter, as the side tiles carry them."""
     from bake.side_pieces import side_variants
     if width <= 0.3:
         return []
@@ -1925,19 +1926,20 @@ def course_stones(kind, width, top, key, f, beside=None, span=None):
     else:
         ps = lay_course(g, rng, kind, 0.0, width)
     ps = [p for p in ps if p.role in COVER_ROLES and p.h > 0.0]
-    spans = [(p.u - p.ar, p.u + p.ar) for p in ps]
-    for a, b in gap_rule.gaps(spans, 0.0, width):
-        if b - a < 0.005:
-            continue
-        wm = SPEC.get(kind, SPEC[DEFAULT_KIND])[1]
-        n = max(1, int(math.ceil((b - a) / max(wm, 0.5))))
-        step = (b - a) / n
-        for i in range(n):
-            uc = a + step * (i + 0.5)
-            q = make(g, rng, kind, "cover", uc, step + 0.06, line(g, kind, uc))
-            if ps:
-                q.h = min(q.h, max(p.h for p in ps))
-            ps.append(rubble_of(rng, q) if kind == "ruined_wall" else q)
+    if span is not None:
+        spans = [(p.u - p.ar, p.u + p.ar) for p in ps]
+        for a, b in gap_rule.gaps(spans, 0.0, width):
+            if b - a < 0.005:
+                continue
+            wm = SPEC.get(kind, SPEC[DEFAULT_KIND])[1]
+            n = max(1, int(math.ceil((b - a) / max(wm, 0.5))))
+            step = (b - a) / n
+            for i in range(n):
+                uc = a + step * (i + 0.5)
+                q = make(g, rng, kind, "cover", uc, step + 0.06, line(g, kind, uc))
+                if ps:
+                    q.h = min(q.h, max(p.h for p in ps))
+                ps.append(rubble_of(rng, q) if kind == "ruined_wall" else q)
     if beside and natural(kind):
         tall = tall_piece(g, width, beside, -left)
         if tall.z + tall.h > max((p.z + p.h for p in ps), default=0.0):
