@@ -176,6 +176,10 @@ func fitted(spec: Dictionary, slot: Dictionary, size: float, turns: bool) -> Dic
 	piece["widest"] = widest * best
 	return result
 
+static func held_by_tree(map: MapCatalogue, id: String) -> bool:
+	return BakedRooms.flag(map, id, "aloft") \
+		or (TypedRead.flag(BakedRooms.record(map, id, "look"), "up_a_tree") and not BakedRooms.flag(map, id, "bridge"))
+
 func headroom(point: Vector3, reach: float) -> float:
 	var layout: MapLayout = catalogue.layout
 	var frame: StringName = layout.frame_of(room.id)
@@ -190,7 +194,7 @@ func headroom(point: Vector3, reach: float) -> float:
 			for up: int in range(1, STOREYS_OVER + 1):
 				for other: Variant in layout.rooms_at(frame, Vector3i(x, y, storey + up)):
 					var over: Rect2 = layout.rect_of(str(other))
-					if at.distance_to(at.clamp(over.position, over.end)) < wide and not BakedRooms.flag(catalogue, str(other), "aloft"):
+					if at.distance_to(at.clamp(over.position, over.end)) < wide and not held_by_tree(catalogue, str(other)):
 						var gap: float = layout.ground.stand_height(str(other)) - floor_here
 						if gap > 0.0:
 							least = minf(least, gap - float(TreeWords.table()["under"]))

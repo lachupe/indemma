@@ -179,6 +179,36 @@ func check_crown(id: String, holder: Node3D) -> void:
 				"%s: a crown opens from above under a wood's roof and on the line of sight elsewhere" % id)
 	check(seen > 0, "%s: its crown opens for the camera" % id)
 
+func rooms_over(id: String) -> Array[String]:
+	var layout: MapLayout = catalogue.layout
+	var over: Array[String] = []
+	for x: int in range(-1, 2):
+		for y: int in range(-1, 2):
+			for up: int in range(1, TreeStand.STOREYS_OVER + 1):
+				for other: Variant in layout.rooms_at(layout.frame_of(id), layout.cell_of(id) + Vector3i(x, y, up)):
+					over.append(str(other))
+	return over
+
+func hollow_over(id: String) -> bool:
+	var over: Array[String] = rooms_over(id)
+	return over.all(func(other: String) -> bool: return TreeStand.held_by_tree(catalogue, other)) \
+		and over.any(func(other: String) -> bool: return not BakedRooms.flag(catalogue, other, "aloft"))
+
+func check_hollows() -> void:
+	var holds := func(id: String, item: Dictionary) -> bool:
+		return words_at(id, item)["size"] == "massive" and words_at(id, item)["state"] == TreeWords.LIVING \
+			and NamedTrees.on_open_ground(catalogue, id) and hollow_over(id)
+	for id: String in matched("a massive tree with a closed room inside it", holds):
+		var stood: Array[Node3D] = trees_of(id)
+		var heights: Array = stood.map(height_of)
+		check(not heights.is_empty() and float(heights.max()) > float(NamedTrees.size_row("large")["height"]),
+			"%s: the room inside a massive tree does not cut its crown: %s" % [id, heights])
+		if not stood.is_empty():
+			stood[0].get_parent().get_parent().queue_free()
+	var bridges: Array = catalogue.rooms.keys().filter(func(id: String) -> bool:
+		return BakedRooms.flag(catalogue, id, "bridge") and not BakedRooms.flag(catalogue, id, "aloft") and TreeStand.held_by_tree(catalogue, id))
+	check(bridges.is_empty(), "A bridge between trees keeps the crowns under it: %s" % [bridges])
+
 func check_drawn() -> void:
 	var great_oak := func(id: String, item: Dictionary) -> bool:
 		return words_at(id, item)["size"] == "massive" and words_at(id, item)["state"] == TreeWords.LIVING and NamedTrees.on_open_ground(catalogue, id) \
@@ -259,4 +289,5 @@ func run() -> void:
 		catalogue = laid.catalogue
 		overlay = laid.overlay
 		check_drawn()
+		check_hollows()
 	end_test(1 if failed else 0)
