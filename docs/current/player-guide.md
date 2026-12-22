@@ -185,7 +185,7 @@ You can reopen the editor from the game menu if you change its shortcut.
 The button in the top-right corner is the game menu: Settings…, Keys and mouse…, Log off…, Exit client. **Settings** has
 the tabs Graphics, Interface (palette, panels, quick actions, group frames, room description, key hints and the
 views), Discovery, Keys and aliases, Comfort (lightning flashes, ground mist, spiders as
-ladybirds) and Profiles & Data (capture, session logs, picture with map requests, mobs where they belong, Developer menu).
+ladybirds) and Profiles & Data (capture, session logs, picture with map requests, mobs where they belong, Developer menu, Player scripts).
 The Developer menu adds the overlay editor (Ctrl+Shift+E), sky previews, the mob panel (Ctrl+Shift+B, with a "Save
 database" button; the mob database also saves itself), the collector and the demo studio to the game menu. Another map
 file is played with `#loadmap` (or `--map=FILE` at launch).
