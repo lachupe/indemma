@@ -138,3 +138,79 @@ The user, 2026-12-17 (verbatim): "Partly done, work left: ... * Five sound-conte
 - Before review: merge main and follow `docs/current/gdscript-style.md` (signals and calls by reference, never by name).
   `thing_sounds.gd` still connects `item_event` and `swung` and calls `local_of` by name; make them typed references.
   The page is built by `<storage>/sounds-1222/page.py`, the extra takes by `candidates.py` beside it.
+
+## The user's verdicts, 2026-12-22 (verbatim, not applied yet)
+
+The user listened to every take on the page. A number is the take's place on the page: for a wired sound the order of `files`
+in the sound catalogue at b389f59400, for the ones without a trigger the order of `<storage>/sounds-1222/rows.json`.
+
+    note.coins: change, Keep only 3, but makeit a bit less loud
+    item.light: keep, 1 and 2 for pick up, 3 for dropping. Keep all?
+    item.metal: keep, 2 for pick, 3 for drop
+    item.cloth: keep, 2, 3 a bit loud though
+    item.wield: keep, 1 wield, 2 sheath
+    item.mail: keep, 1, 3 are good
+    item.dress: keep, 1, 3
+    door.wood.open: keep, 1
+    door.wood.close: keep, 3
+    door.gate.open: change, A bit plastic, has sort of 2 sounds, second is unnecessary
+    door.gate.close: drop, does not sound like iron gate
+    door.portcullis: drop, too plastic
+    door.stone: change, too loud, sounds like wind
+    door.growth: keep, 1
+    door.cloth: keep, 1
+    fight.death_you: drop, Dont like it. Sounds synthetic
+    fight.fall: change, either fall or bashed down - do not mix them. 1 fits for bash event
+    note.level_up: drop, dont like it
+    bed.indoors: change, This is too loud and creepy. Sounds like we are in a stalker 2 zone
+    place.stable: drop, The same sounds of outside, creepy, loud.
+    place.barracks: keep, A bit loud though, should only be used to LIVE barracks in the cities, not just any room of ruined barracks.
+    place.guild: keep, A bit loud
+    place.docks: keep
+    place.graveyard: change, Again a bit creepy, too much noise
+    pt.bats: keep
+    pt.fire: change, very loud
+    pt.hiss: change, Too long, way too long
+    pt.lava: change, also loud
+    pt.marching: change, The sound is a bit irregular, but ok. Loud though
+    pt.rumble: keep, But loud
+    pt.rustling: change, Don't know. Its long, only few sounds siomewhere in the middle. Not sure how you intend to use it
+    pt.scratching: drop, Long, not sure which scratching it suits well
+    pt.screech: change, A bit strange and sounds prolongued
+    pt.squeaks: keep
+    pt.tavern: change, Dont really hear a laughter
+    pt.voices: change, it is more of a loud festive noises then just chatter
+    pt.wind_howl: change, Very loud, but ok
+    weather.snow: change, Is it really snowfall? SOunds... invasive. A lot of sound pressure
+    weather.storm: keep, This is good
+    note.eat: keep, 1
+    note.drink: keep, 2
+    door.lock: keep, 1,2
+    fight.arrow.fly: keep, 2
+    fight.arrow.land: drop, sounds more like sword over leather
+    mob.orc.notice: change, both ok, but too long, like 2 times longer then needed
+    mob.orc.idle: keep, both good, a bit loud and long
+    mob.troll.notice: drop, sounds moire like a cat, esp compared to orc noises
+    mob.troll.idle: drop, same, sounds like a cat
+    mob.undead.notice: change, Too long
+    mob.undead.idle: drop, Both, first is a bit okayish
+    mob.wolf.notice: drop, Not really a wolf
+    mob.wolf.idle: keep
+    mob.beast.notice: keep, 2
+    mob.beast.idle: drop, Both like a cat
+    mob.insect.notice: keep, Too loud tho
+    mob.insect.idle: keep
+    weather.thunder: 2
+    note.level_up, others: keep, 1
+
+How to apply them (the session's reading, not the user's words):
+
+- A number names the takes to keep; the others go. "Drop" goes back to `wanted` with no file; "change" is cut again or
+  turned down, and the user hears it again before landing.
+- item.light and item.metal: picking up and dropping become separate events. "Keep all?" is read as yes for light.
+- fight.fall: two sounds, one for a body falling and one for being bashed down; take 1 is the bash.
+- place.barracks: only living barracks in cities, never ruined ones. Check which rooms the bed reaches.
+- note.level_up: the wired tune goes; take 1 of the "others" row replaces it.
+- Loudness: the page played loops (places, room words, weather) 12 dB louder than the game. Judge "too loud" for loops
+  at the game's level before turning them down; creepy, noisy or wrong stays wrong at any level.
+- Not answered: the balance of the whole mix (FIX.1166), the first item on the same page. It is still open.
