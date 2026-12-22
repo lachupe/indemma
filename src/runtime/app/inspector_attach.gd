@@ -9,7 +9,14 @@ const WALK_STEP_S: float = 8.0
 const PROMPT_S: float = 25.0
 const DIAL_MS: int = 5000
 const PATH_DEPTH: int = 40
-const ACTING: PackedStringArray = ["connect", "send", "typed", "walk", "set", "call", "feed", "hold", "step", "press", "click", "rclick", "key", "type"]
+const ANSWER_LEAST: int = 16
+const COMMAND_S: float = 230.0
+const SHORT_S: Dictionary[String, float] = {"call": 30.0, "shot": 30.0}
+const SHOWN_MOST: int = 200
+const SENT_MOST: int = 1 << 26
+const LINE_MOST: int = 1 << 20
+const TYPING: PackedStringArray = ["send", "typed", "type", "key"]
+const ACTING: PackedStringArray = ["shot", "go", "connect", "send", "typed", "walk", "set", "call", "feed", "hold", "step", "press", "click", "rclick", "key", "type"]
 
 var join_file: String = JOIN_FILE
 var app: MapExplorer
@@ -17,8 +24,10 @@ var inspector: Inspector
 var own_client: bool = false
 var server: StreamPeerTCP = null
 var received: PackedByteArray = []
+var outgoing: PackedByteArray = []
+var visit: int = 0
 var asks: Array[Dictionary] = []
-var notice := Label.new()
+var notice: Label = null
 var words: Dictionary[String, Callable] = {}
 var _looked_s: float = 0.0
 var _held_s: float = 0.0
@@ -66,6 +75,8 @@ func _init(game: MapExplorer, reader: Inspector) -> void:
 func _ready() -> void:
 	var registry: MenuRegistry = app.hud.menu.registry
 	registry.developer_changed.connect(developer_set)
+	app.commands.scripts.visited = func() -> bool: return server != null and not own_client
+	notice = Label.new()
 	notice.name = "AttachedNotice"
 	notice.text = "A session is attached and may act"
 	notice.visible = false
@@ -90,7 +101,7 @@ func _process(delta: float) -> void:
 			_looked_s = 0.0
 			look_for_a_call()
 		return
-	if not listen():
+	if not listen() or not flush():
 		leave()
 		return
 	if _holding:
@@ -100,8 +111,10 @@ func _process(delta: float) -> void:
 	if not _busy and not asks.is_empty():
 		_busy = true
 		var ask: Dictionary = asks.pop_front()
-		await answer(ask)
-		_busy = false
+		var here: int = visit
+		await answer(ask, here)
+		if here == visit:
+			_busy = false
 
 func look_for_a_call() -> void:
 	if not FileAccess.file_exists(join_file):
@@ -110,9 +123,11 @@ func look_for_a_call() -> void:
 	DirAccess.remove_absolute(join_file)
 	if asked is Dictionary:
 		var fields: Dictionary = asked
-		dial(int(str(fields.get("port", "0"))), str(fields.get("token", "")))
+		var expected: String = str(fields.get("answer", ""))
+		if expected.length() >= ANSWER_LEAST:
+			dial(int(str(fields.get("port", "0"))), str(fields.get("token", "")), expected)
 
-func dial(port: int, token: String) -> bool:
+func dial(port: int, token: String, expected: String = "") -> bool:
 	var caller := StreamPeerTCP.new()
 	if caller.connect_to_host("127.0.0.1", port) != OK:
 		return false
@@ -121,23 +136,41 @@ func dial(port: int, token: String) -> bool:
 	while caller.get_status() == StreamPeerTCP.STATUS_CONNECTING and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
 		caller.poll()
-	if caller.get_status() != StreamPeerTCP.STATUS_CONNECTED or server != null or not allowed():
+	var known: bool = caller.get_status() == StreamPeerTCP.STATUS_CONNECTED
+	if known:
+		caller.put_data((JSON.stringify({"token": token}) + "\n").to_utf8_buffer())
+		known = expected.is_empty() or await answered(caller, expected, deadline)
+	if not known or server != null or not allowed():
 		caller.disconnect_from_host()
 		return false
 	server = caller
-	say({"token": token})
 	inspector.flowed.connect(pass_on)
 	notice.visible = not own_client
 	if not own_client:
 		say({"ready": true, "problem": "", "about": inspector.masked(inspector.about())})
 	return true
 
+func answered(caller: StreamPeerTCP, expected: String, deadline: int) -> bool:
+	var wanted: PackedByteArray = (expected + "\n").to_utf8_buffer()
+	while caller.get_status() == StreamPeerTCP.STATUS_CONNECTED and Time.get_ticks_msec() < deadline:
+		if caller.get_available_bytes() >= wanted.size():
+			var got: Array = caller.get_data(wanted.size())
+			var bytes: PackedByteArray = got[1]
+			return bytes == wanted
+		await get_tree().process_frame
+		caller.poll()
+	return false
+
 func leave() -> void:
 	if server == null:
 		return
+	flush()
 	server.disconnect_from_host()
 	server = null
+	visit += 1
+	_busy = false
 	received.clear()
+	outgoing.clear()
 	asks.clear()
 	inspector.flowed.disconnect(pass_on)
 	inspector.followed.clear()
@@ -150,7 +183,14 @@ func pass_on(entry: Dictionary) -> void:
 
 func say(message: Dictionary) -> void:
 	if server != null:
-		server.put_data((JSON.stringify(message) + "\n").to_utf8_buffer())
+		outgoing.append_array((JSON.stringify(message) + "\n").to_utf8_buffer())
+
+func flush() -> bool:
+	if not outgoing.is_empty():
+		var told: Array = server.put_partial_data(outgoing)
+		var went: int = told[1]
+		outgoing = outgoing.slice(went)
+	return outgoing.size() <= SENT_MOST
 
 func listen() -> bool:
 	server.poll()
@@ -169,28 +209,47 @@ func listen() -> bool:
 			var fields: Dictionary = ask
 			asks.append(fields)
 		end = received.find(10)
-	return true
+	return received.size() <= LINE_MOST
 
-func answer(ask: Dictionary) -> void:
-	var word: String = str(ask["word"])
-	var rest: String = str(ask["rest"])
+func answer(ask: Dictionary, here: int) -> void:
+	var word: String = str(ask.get("word", ""))
+	var rest: String = str(ask.get("rest", ""))
 	var reply: Dictionary = {}
 	if word == "stop":
 		leave()
 		return
 	if word in ACTING and not own_client:
-		app.console.write_notice("· attached session: %s" % str(inspector.masked({"did": " ".join([word, rest]).left(200)}).get("did", word)))
-	if words.has(word):
-		var told: Dictionary = await words[word].call(rest)
-		reply = inspector.masked(told)
-	elif inspector.words.has(word):
-		reply = await inspector.ask(word, rest)
+		app.console.write_notice("· attached session: %s" % shown_as(word, rest))
+	if words.has(word) or inspector.words.has(word):
+		var work: Callable = words[word] if words.has(word) else inspector.words[word]
+		reply = inspector.masked(await within(work, rest, SHORT_S.get(word, COMMAND_S)))
 	else:
 		reply = failed("unknown command `%s`; the client knows: %s" % [word, ", ".join(words.keys() + inspector.words.keys())])
+	if here != visit:
+		return
 	if not reply.has("ok"):
 		reply["ok"] = true
-	reply["id"] = ask["id"]
+	reply["id"] = ask.get("id", 0)
 	say(reply)
+
+func shown_as(word: String, rest: String) -> String:
+	if word in TYPING and (app.console.input.secret or app.login_dialog.kind == LoginDialog.KIND_PASSWORD):
+		return word
+	var line: String = str(inspector.masked({"did": " ".join([word, rest])}).get("did", word))
+	return line if line.length() <= SHOWN_MOST else "%s… (%d letters)" % [line.left(SHOWN_MOST), line.length()]
+
+func within(work: Callable, rest: String, seconds: float) -> Dictionary:
+	var answers: Array = []
+	fill(work, rest, answers)
+	if not await until(func() -> bool: return not answers.is_empty(), seconds):
+		return failed("no answer within %d s; it may still be running" % int(seconds))
+	if not answers[0] is Dictionary:
+		return failed("the command failed inside the game: see `errors`")
+	return answers[0]
+
+func fill(work: Callable, rest: String, answers: Array) -> void:
+	var told: Variant = await work.call(rest)
+	answers.append(told)
 
 func until(met: Callable, seconds: float) -> bool:
 	var deadline: int = Time.get_ticks_msec() + int(seconds * 1000.0)
@@ -221,6 +280,8 @@ func type_command(rest: String) -> Dictionary:
 	return {}
 
 func take_picture(rest: String) -> Dictionary:
+	if not own_client and (rest.get_extension() != "png" or FileAccess.file_exists(rest)):
+		return failed("shot PATH: a new .png file")
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var saved: Error = get_tree().root.get_texture().get_image().save_png(rest)
@@ -414,7 +475,7 @@ func type_into(rest: String) -> Dictionary:
 	var text: String = rest.substr(rest.find("|") + 1)
 	var found: Array[Control] = []
 	visible_of(get_tree().root, found, func(node: Node) -> bool:
-		return node is LineEdit and ("%s %s" % [(node as LineEdit).placeholder_text, (node as LineEdit).text]).containsn(hint))
+		return node is LineEdit and ("%s %s" % [(node as LineEdit).placeholder_text, "" if (node as LineEdit).secret else (node as LineEdit).text]).containsn(hint))
 	if found.is_empty() or not "|" in rest:
 		return failed("type HINT|TEXT: no visible field matches '%s'" % hint)
 	var field: LineEdit = found[0]

@@ -90,7 +90,14 @@ For "something is wrong right now": a session joins the player's own running gam
   from the moment of joining. What happened before is in `story`.
 - Keep: `moment NAME` holds the ten minutes before now, `save NAME` writes them with the state beside the game's own data.
 - Act: `send`, `typed`, `press`, `set`, `call`, `hold` and the like. The player sees a sign while a session is attached and a line in
-  the terminal for every such command. A `hold` ends by itself after ten seconds.
+  the terminal for every such command, cut after 200 letters; at a hidden prompt only the command's word. A `hold` ends by itself
+  after ten seconds, a `call` or `shot` that does not return after thirty. `send` keeps to the client's own rule for who may send;
+  `call` and `feed` can go round it.
+- Not from a visit: switching Player scripts on (the player does it before the visit), changing the inspector itself, reading or
+  changing a field for a pass phrase. The account's name and the pass phrase are masked in every answer, but a picture taken at the
+  login prompt shows the name.
+- The call is a file only the player's own user can read, taken back after a minute. The game calls out to this computer alone, and
+  the play server must show the word written in that file before the game says or does anything. Linux only so far.
 - This is the player's own character on the real MUME, without the relay's guard. Send only while the player is there and asked for it;
   never a loop or a reaction that sends. `login`, `enter` and `world` are refused.
 

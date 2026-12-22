@@ -33,10 +33,10 @@ signal protocol_error(code: String, message: String)
 ## Every relayed package, MUME's and MMapper's alike. Its one subscriber, as of every signal here, is the
 ## link's PackageRouter (PackageRouter.of(link)): the session's readers -- CharVitals, RoomChars, GroupState,
 ## WorldClock, WeatherState, XmlStream, CombatFeed and the rest -- register there for the packages they read.
+signal package_received(package: String, payload: Variant)
 signal package_judged(package: String, body: String, why_dropped: String)
 signal package_read(package: String)
 signal package_sent(package: String, payload: Variant)
-signal package_received(package: String, payload: Variant)
 ## Speech as MUME's GMCP gives it, Comm.Channel.Text: the channel, who spoke and what was said.
 signal channel_text(payload: Dictionary)
 ## The rooms this character has seen for themselves: Room.Known.List, .Add or .Updated, by name.

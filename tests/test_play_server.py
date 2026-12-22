@@ -16,7 +16,7 @@ sys.path[:0] = [ROOT]
 from bake.shared import map_seed  # noqa: E402
 from bake.shared.map_seed import Exit, Room, Seed  # noqa: E402
 from tools import play_story  # noqa: E402
-from tools.play_server import attendance, front, plans, reactions, relay, server, stand_in, wire  # noqa: E402
+from tools.play_server import attendance, front, joined, plans, reactions, relay, server, stand_in, wire  # noqa: E402
 
 
 def room(number, name, exits, flags=()):
@@ -412,7 +412,7 @@ class Joining(unittest.IsolatedAsyncioTestCase):
     async def test_released_games_and_checkouts_are_both_called_in_private(self):
         for path in self.calls():
             with open(path) as handle:
-                self.assertEqual(json.load(handle), {"port": self.one.drive_port, "token": self.one.token})
+                self.assertEqual(json.load(handle), {"port": self.one.drive_port, "token": self.one.token, "answer": self.one.answer_token})
             self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
 
     async def test_the_first_game_to_answer_ends_the_call(self):
@@ -422,6 +422,34 @@ class Joining(unittest.IsolatedAsyncioTestCase):
         self.assertTrue((await self.one.answer({"command": "ready 5"}))["ok"])
         self.assertFalse(any(os.path.exists(path) for path in self.calls()))
         writer.close()
+
+    async def test_the_server_shows_the_game_that_it_wrote_the_call(self):
+        reader, writer = await self.visit(self.one.token)
+        self.assertEqual(await asyncio.wait_for(reader.readline(), 5), self.one.answer_token.encode() + b"\n")
+        writer.close()
+
+    async def test_a_call_that_nobody_takes_is_taken_back(self):
+        with mock.patch.object(server, "CALL_S", 0):
+            await self.one.watch_call()
+        self.assertTrue(self.one.stopped.is_set())
+        self.assertFalse(any(os.path.exists(path) for path in self.calls()))
+
+    async def test_another_server_s_call_stays(self):
+        with open(self.calls()[0], "w") as handle:
+            json.dump({"port": 1, "token": "other"}, handle)
+        joined.take_back(self.one.token)
+        self.assertEqual([os.path.exists(path) for path in self.calls()], [True, False])
+
+    async def test_a_call_that_cannot_be_written_everywhere_is_taken_back(self):
+        os.remove(self.calls()[1])
+        os.makedirs(self.calls()[1])
+        two = server.PlayServer("j2", server.JOINED, tempfile.mkdtemp(dir=self.folder))
+        with self.assertRaises(OSError):
+            await two.open()
+        self.assertFalse(os.path.exists(self.calls()[0]))
+        two.record.close()
+        for listening in (two.game, two.drive, two.control):
+            listening.close()
 
     async def test_a_wrong_token_is_turned_away(self):
         reader, writer = await self.visit("wrong")

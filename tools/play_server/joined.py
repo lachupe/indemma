@@ -13,7 +13,7 @@ def folders():
     return [os.path.join(game, "inspector") for game in games if os.path.isdir(game)]
 
 
-def call(port, token):
+def call(port, token, answer):
     for folder in folders():
         os.makedirs(folder, mode=0o700, exist_ok=True)
         path = os.path.join(folder, "join.json")
@@ -21,17 +21,24 @@ def call(port, token):
         if os.path.exists(beside):
             os.remove(beside)
         with os.fdopen(os.open(beside, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as handle:
-            json.dump({"port": port, "token": token}, handle)
+            json.dump({"port": port, "token": token, "answer": answer}, handle)
         os.replace(beside, path)
 
 
-def take_back():
+def take_back(token):
     for folder in folders():
-        with contextlib.suppress(FileNotFoundError):
-            os.remove(os.path.join(folder, "join.json"))
+        path = os.path.join(folder, "join.json")
+        with contextlib.suppress(OSError, ValueError, AttributeError):
+            with open(path, encoding="utf-8") as handle:
+                own = json.load(handle).get("token") == token
+            if own:
+                os.remove(path)
 
 
 class Joined:
+    def __init__(self, token):
+        self.token = token
+
     async def serve(self, reader, writer, record):
         writer.close()
 
@@ -42,7 +49,7 @@ class Joined:
         return REFUSED
 
     async def close(self):
-        take_back()
+        take_back(self.token)
 
     def status(self):
         return {"joined": "the player's running game"}

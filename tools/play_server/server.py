@@ -21,6 +21,7 @@ JOINED = "joined"
 IDLE_S = 1800
 CLIENT_LIMIT_S = 900
 READY_S = 3600
+CALL_S = 60
 COMMAND_S = 240
 LINE_LIMIT = 1 << 26
 READING = ("state", "look", "engine", "log", "read", "reads", "placed", "lands", "is", "isnt", "has", "above", "buttons", "windows", "find", "shot", "wait", "follow", "unfollow", "about", "errors", "frames", "dialogs", "story", "moment", "save", "rooms")
@@ -40,9 +41,9 @@ class PlayServer:
         self.name, self.folder, self.pictures, self.size, self.client = name, folder, pictures, size, client
         self.world = world
         self.login_file = login_file
-        self.token = secrets.token_hex(16)
+        self.token, self.answer_token = secrets.token_hex(16), secrets.token_hex(16)
         self.record = wire.Record(os.path.join(folder, "wire.jsonl"))
-        self.upstream = upstream or (Relay(session=name) if world == "mume" else joined.Joined() if world == JOINED else stand_in.StandIn(os.path.join(ROOT, "data", "map")))
+        self.upstream = upstream or (Relay(session=name) if world == "mume" else joined.Joined(self.token) if world == JOINED else stand_in.StandIn(os.path.join(ROOT, "data", "map")))
         self.process, self.driver, self.waiting, self.number = None, None, {}, 0
         self.ready, self.stopped = asyncio.Event(), asyncio.Event()
         self.problem = ""
@@ -65,10 +66,21 @@ class PlayServer:
         self.game_port = self.game.sockets[0].getsockname()[1]
         self.drive_port = self.drive.sockets[0].getsockname()[1]
         if self.world == JOINED:
-            joined.call(self.drive_port, self.token)
+            try:
+                joined.call(self.drive_port, self.token, self.answer_token)
+            except OSError:
+                joined.take_back(self.token)
+                raise
+            self.spawn(self.watch_call())
         elif self.client:
             await self.launch()
         self.spawn(self.watch_idle())
+
+    async def watch_call(self):
+        await asyncio.sleep(CALL_S)
+        if not self.ready.is_set():
+            self.record.add("server", {"stopped": "no game took the call within %d s" % CALL_S})
+            await self.stop()
 
     def spawn(self, work):
         task = asyncio.create_task(work)
@@ -176,7 +188,9 @@ class PlayServer:
                 return
             self.driver = writer
             if self.world == JOINED:
-                joined.take_back()
+                joined.take_back(self.token)
+                writer.write(self.answer_token.encode("ascii") + b"\n")
+                await writer.drain()
             while True:
                 line = await reader.readline()
                 if not line:

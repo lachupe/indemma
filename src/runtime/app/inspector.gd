@@ -9,12 +9,15 @@ const BRIEF_MOST: int = 160
 const PAYLOAD_MOST: int = 4000
 const FOUND_MOST: int = 60
 const NODES_A_FRAME: int = 2000
-const SECRET_LEAST: int = 4
+const PHRASE_LEAST: int = 4
+const NAME_LEAST: int = 3
 const QUOTED_DEEP: int = 4
 const FOLDER: String = "user://inspector"
 const NAME: String = "^[a-z0-9_-]{1,40}$"
 const PASS_PHRASE: String = "<pass phrase>"
 const ACCOUNT: String = "<account>"
+const REFLECTING: PackedStringArray = ["set", "set_deferred", "set_indexed", "set_script", "call", "callv", "call_deferred", "call_deferred_thread_group",
+	"call_thread_safe", "set_thread_safe", "set_deferred_thread_group", "propagate_call", "rpc", "rpc_id"]
 
 var app: MapExplorer
 var record := InspectorRecord.new()
@@ -25,7 +28,13 @@ var words: Dictionary[String, Callable] = {}
 var _told_to: Dictionary[String, int] = {}
 var _before: Dictionary = {}
 var _open: Dictionary = {}
-var _private: Dictionary[String, String] = {}
+var _phrases: Dictionary[String, bool] = {}
+var _names: Dictionary[String, bool] = {}
+var _letters: int = 0
+var _frame_usec: int = 0
+var _worst_usec: int = 0
+var _all_usec: int = 0
+var _all_frames: int = 0
 var _slow_frame: int = -1
 
 func _init(game: MapExplorer) -> void:
@@ -46,7 +55,13 @@ func _init(game: MapExplorer) -> void:
 	}
 
 func _ready() -> void:
-	app.session_controller.sink.on_private = func(text: String, secret: bool) -> void: _private[text] = PASS_PHRASE if secret else ACCOUNT
+	app.session_controller.sink.on_private = keep_private
+
+func keep_private(text: String, secret: bool) -> void:
+	if not secret:
+		_names[text.strip_edges()] = true
+	elif recording:
+		_phrases[text] = true
 
 func ask(word: String, args: String = "") -> Dictionary:
 	if not words.has(word):
@@ -66,29 +81,61 @@ func start_recording(on: bool) -> void:
 			told.connect(heard)
 		else:
 			told.disconnect(heard)
-	_before = state().duplicate(true)
-	shown()
+	_frame_usec = 0
+	_worst_usec = 0
+	_all_usec = 0
+	_all_frames = 0
+	_open = {}
+	if on:
+		if app.account_screen != null:
+			keep_private(TypedRead.text(app.account_screen.chars, "account"), false)
+		_before = state().duplicate(true)
+		shown()
+	else:
+		_before = {}
+		_phrases.clear()
+		record.clear()
 
 func _process(_delta: float) -> void:
+	var from: int = Time.get_ticks_usec()
 	settle()
 	note_slow_frame()
+	_frame_usec += Time.get_ticks_usec() - from
+	_worst_usec = maxi(_worst_usec, _frame_usec)
+	_all_usec += _frame_usec
+	_all_frames += 1
+	_frame_usec = 0
 
 func judged(package: String, body: String, why_dropped: String) -> void:
+	var from: int = Time.get_ticks_usec()
 	settle()
-	_open = {"package": package, "payload": body.left(PAYLOAD_MOST), "kept": why_dropped.is_empty()}
+	if package == Protocol.MMAPPER_ACCOUNT_CHARS:
+		var chars: Variant = parsed(body)
+		if chars is Dictionary:
+			var fields: Dictionary = chars
+			keep_private(str(fields.get("account", "")), false)
+	_open = {"package": package, "payload": cut(body, PAYLOAD_MOST), "kept": why_dropped.is_empty()}
 	if body.length() > PAYLOAD_MOST:
 		_open["cut_from"] = body.length()
 	if not why_dropped.is_empty():
 		_open["why"] = why_dropped
 	if by_hand:
 		_open["by_hand"] = true
+	_frame_usec += Time.get_ticks_usec() - from
 
 func read_through(_package: String) -> void:
+	var from: int = Time.get_ticks_usec()
 	settle()
+	_frame_usec += Time.get_ticks_usec() - from
 
 func sent(package: String, payload: Variant) -> void:
+	var from: int = Time.get_ticks_usec()
+	if package == Protocol.MMAPPER_INPUT_COMMAND and app.login_dialog != null and app.login_dialog.kind == LoginDialog.KIND_NAME:
+		var command: Dictionary = payload
+		keep_private(str(command.get("text", "")), false)
 	settle()
-	tell("client", {"package": package, "payload": JSON.stringify(payload).left(PAYLOAD_MOST)})
+	tell("client", {"package": package, "payload": cut(JSON.stringify(payload), PAYLOAD_MOST)})
+	_frame_usec += Time.get_ticks_usec() - from
 
 func settle() -> void:
 	var now: Dictionary = state()
@@ -118,18 +165,52 @@ func note_slow_frame() -> void:
 		tell("frame", {"ms": snappedf(usec / 1000.0, 0.1), "frame": plain(budget.last_frame, 3)})
 
 func tell(who: String, what: Dictionary) -> void:
-	flowed.emit(record.add(who, masked(what)))
+	var clean: Dictionary = masked(what)
+	flowed.emit(record.add(who, clean, _letters))
+
+func phrases_kept() -> int:
+	return _phrases.size()
+
+func hidden() -> Array[PackedStringArray]:
+	var phrases: Dictionary[String, bool] = _phrases.duplicate()
+	var names: Dictionary[String, bool] = _names.duplicate()
+	if app.login_dialog != null:
+		phrases[app.login_dialog.password_field.text] = true
+		if app.login_dialog.kind == LoginDialog.KIND_NAME:
+			names[app.login_dialog.name_field.text.strip_edges()] = true
+	if app.console.input.secret:
+		phrases[app.console.input.text] = true
+	var pairs: Array[PackedStringArray] = []
+	for text: String in longest_first(phrases):
+		if text.length() >= PHRASE_LEAST:
+			pairs.append(PackedStringArray([text, PASS_PHRASE]))
+	for text: String in longest_first(names):
+		if text.length() >= NAME_LEAST and not text.is_valid_float():
+			pairs.append(PackedStringArray([text, ACCOUNT]))
+	return pairs
+
+static func longest_first(texts: Dictionary[String, bool]) -> Array[String]:
+	var sorted: Array[String] = []
+	sorted.assign(texts.keys())
+	sorted.sort_custom(func(one: String, other: String) -> bool: return one.length() > other.length())
+	return sorted
+
+func cut(text: String, most: int) -> String:
+	if text.length() <= most:
+		return text
+	var kept: String = text.left(most)
+	for pair: PackedStringArray in hidden():
+		for length: int in range(pair[0].length() - 1, 0, -1):
+			if kept.to_lower().ends_with(pair[0].left(length).to_lower()):
+				kept = kept.left(kept.length() - length)
+				break
+	return kept
 
 func masked(told: Dictionary) -> Dictionary:
-	var hidden: Dictionary[String, String] = _private.duplicate()
-	if app.login_dialog != null:
-		hidden[app.login_dialog.password_field.text] = PASS_PHRASE
 	var text: String = JSON.stringify(told)
 	var found: bool = false
-	for secret: String in hidden:
-		if secret.length() < SECRET_LEAST:
-			continue
-		var written: String = secret
+	for pair: PackedStringArray in hidden():
+		var written: String = pair[0]
 		for depth: int in QUOTED_DEEP:
 			var quoted: String = JSON.stringify(written)
 			quoted = quoted.substr(1, quoted.length() - 2)
@@ -137,8 +218,9 @@ func masked(told: Dictionary) -> Dictionary:
 				break
 			written = quoted
 			if text.containsn(written):
-				text = replaced(text, written, hidden[secret])
+				text = replaced(text, written, pair[1])
 				found = true
+	_letters = text.length()
 	if not found:
 		return told
 	var clean: Variant = parsed(text)
@@ -177,6 +259,9 @@ func frames() -> Dictionary:
 	if budget != null:
 		told["last_frame"] = plain(budget.last_frame, 3)
 		told["long_from_ms"] = budget.long_frame_usec() / 1000.0
+	if _all_frames > 0:
+		told["recording_costs"] = {"ms_a_frame": snappedf(_all_usec / 1000.0 / _all_frames, 0.001), "worst_ms": snappedf(_worst_usec / 1000.0, 0.01),
+			"frames": _all_frames, "entries": record.entries.size(), "letters": record.letters}
 	told["slow"] = record.entries.filter(func(entry: Dictionary) -> bool: return entry["from"] == "frame").slice(-20)
 	return told
 
@@ -187,9 +272,10 @@ func find_named(wanted: String) -> Dictionary:
 	var waiting: Array[Node] = [app]
 	var seen: int = 0
 	while not waiting.is_empty() and found.size() < FOUND_MOST:
-		var node: Node = waiting.pop_back()
-		if not is_instance_valid(node):
+		var next: Variant = waiting.pop_back()
+		if not is_instance_valid(next):
 			continue
+		var node: Node = next
 		seen += 1
 		if str(node.name).containsn(wanted) or kind_of(node).containsn(wanted):
 			found.append("%s (%s)" % [app.get_path_to(node), kind_of(node)])
@@ -257,6 +343,7 @@ func reach(path: String) -> Dictionary:
 	var at: Variant = app
 	var holder: Variant = null
 	var last: String = ""
+	var barred: String = ""
 	for part: String in path.trim_prefix("app.").split(".", false):
 		if part == "app" and holder == null:
 			continue
@@ -266,14 +353,27 @@ func reach(path: String) -> Dictionary:
 		holder = at
 		last = part
 		at = found[0]
-	return {"value": at, "holder": holder, "last": last}
+		if barred.is_empty():
+			barred = barred_by(holder)
+	return {"value": at, "holder": holder, "last": last, "barred": barred}
+
+static func barred_by(at: Variant) -> String:
+	if not is_object(at):
+		return ""
+	if at is Inspector or at is InspectorAttach or at is InspectorRecord:
+		return "the inspector itself cannot be changed from inside"
+	if at is ClientScripts:
+		return "Player scripts are switched by the player alone"
+	if at is LineEdit and (at as LineEdit).secret:
+		return "the field is for a pass phrase"
+	return ""
 
 func shown() -> Dictionary:
 	var fresh: Dictionary = {}
 	for tab: String in app.console.tab_names():
 		var lines: ConsoleLines = app.console.store_of(tab)
 		var end: int = lines.dropped + lines.size()
-		var from: int = maxi(_told_to.get(tab, 0), lines.dropped)
+		var from: int = maxi(TypedRead.int_of(_told_to, tab), lines.dropped)
 		_told_to[tab] = end
 		if end <= from:
 			continue
@@ -324,6 +424,8 @@ static func inside(at: Variant, part: String) -> Array:
 			return [at[int(part)]]
 	elif is_instance_valid(at):
 		var object: Object = at
+		if (part == "text" and object is LineEdit and (object as LineEdit).secret) or (object is Inspector and part.begins_with("_")):
+			return [PASS_PHRASE]
 		if part in object:
 			return [object.get(part)]
 		if object is Node and (object as Node).has_node(NodePath(part)):
@@ -341,7 +443,7 @@ func look(path: String) -> Dictionary:
 	for property: Dictionary in object.get_property_list():
 		var usage: int = property["usage"]
 		if usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
-			values[str(property["name"])] = brief(object.get(str(property["name"])))
+			values[str(property["name"])] = brief(inside(object, str(property["name"]))[0])
 	var told: Dictionary = {"object": kind_of(object), "values": values}
 	var script: Script = object.get_script()
 	if script != null:
@@ -360,6 +462,8 @@ func change(path: String, said: String) -> Dictionary:
 	var found: Dictionary = reach(path)
 	if found.has("error"):
 		return failed(str(found["error"]))
+	if not str(found["barred"]).is_empty():
+		return failed(str(found["barred"]))
 	var value: Variant = read_value(said)
 	if value is String and str(value).begins_with("!"):
 		return failed(str(value).substr(1))
@@ -384,14 +488,19 @@ func change(path: String, said: String) -> Dictionary:
 	return {"was": plain(before, 2), "is": plain(reach(path).get("value"), 2)}
 
 func run_method(path: String, said: String) -> Dictionary:
-	var cut: int = path.rfind(".")
-	var found: Dictionary = reach(path.left(maxi(cut, 0)))
-	var method: String = path.substr(cut + 1)
+	var dot: int = path.rfind(".")
+	var found: Dictionary = reach(path.left(maxi(dot, 0)))
+	var method: String = path.substr(dot + 1)
 	if found.has("error"):
 		return failed(str(found["error"]))
 	var object: Object = found["value"] if is_object(found["value"]) else null
 	if object == null or not object.has_method(method):
-		return failed("%s has no method %s" % [path.left(maxi(cut, 0)), method])
+		return failed("%s has no method %s" % [path.left(maxi(dot, 0)), method])
+	var barred: String = str(found["barred"]) if not str(found["barred"]).is_empty() else barred_by(object)
+	if not barred.is_empty():
+		return failed(barred)
+	if method in REFLECTING:
+		return failed("%s is not called by name: use `set PATH VALUE` or `call PATH`" % method)
 	var read: Variant = [] if said.is_empty() else read_value(said)
 	if not read is Array:
 		return failed("give the arguments as a list: call %s [1, \"two\"]" % path)

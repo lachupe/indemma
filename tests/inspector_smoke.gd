@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const SECRET: String = "correct\"horse\\battery"
+const ANSWER: String = "0123456789abcdef0123456789abcdef"
 
 var join_file: String = "user://inspector/smoke-%d.json" % OS.get_process_id()
 var failed: bool = false
@@ -19,7 +20,7 @@ func _initialize() -> void:
 func call_the_game() -> void:
 	DirAccess.make_dir_recursive_absolute(join_file.get_base_dir())
 	var file: FileAccess = FileAccess.open(join_file, FileAccess.WRITE)
-	file.store_string(JSON.stringify({"port": listener.get_local_port(), "token": "smoke"}))
+	file.store_string(JSON.stringify({"port": listener.get_local_port(), "token": "smoke", "answer": ANSWER}))
 	file.close()
 
 func read_visitor() -> void:
@@ -63,6 +64,19 @@ func ask(word: String, rest: String = "") -> Dictionary:
 		return false, 10.0)
 	return found[0] if not found.is_empty() else {}
 
+func let_in(words: String) -> bool:
+	visitor = null
+	heard.clear()
+	received.clear()
+	call_the_game()
+	if not await wait_until(func() -> bool: return not heard.is_empty(), 5.0):
+		return false
+	visitor.put_data((words + "\n").to_utf8_buffer())
+	return await wait_until(func() -> bool: return heard.size() >= 2, 3.0)
+
+func refused(word: String, rest: String) -> bool:
+	return not bool((await ask(word, rest)).get("ok", true))
+
 func flows(words: String) -> bool:
 	return heard.any(func(message: Dictionary) -> bool: return message.has("flow") and JSON.stringify(message).contains(words))
 
@@ -86,10 +100,10 @@ func run() -> void:
 	check(not await wait_until(func() -> bool: return visitor != null, 2.5), "options off: no answer to a call")
 	check(not app.inspector.recording and app.inspector.record.entries.is_empty(), "options off: nothing is recorded")
 
-	call_the_game()
 	registry.set_developer(true)
-	check(await wait_until(func() -> bool: return heard.size() >= 2, 5.0), "options on: the game takes the call: %s" % [heard])
-	if visitor == null:
+	check(not await let_in("f".repeat(ANSWER.length())) and app.inspector_attach.server == null, "one who did not write the call is not let in")
+	check(await let_in(ANSWER), "options on: the game takes the call: %s" % [heard])
+	if app.inspector_attach.server == null:
 		finish()
 		return
 	check(str(heard[0].get("token", "")) == "smoke", "it shows the token first")
@@ -116,6 +130,25 @@ func run() -> void:
 	check(bool((await ask("feed", "Char.Vitals {\"hp\":17}")).get("ok", false)) and int(app.readers.vitals.vitals.get("hp", 0)) == 17, "a package is fed")
 	check(bool((await ask("hold")).get("ok", false)) and not app.link.is_processing(), "the link is held")
 
+	check(await refused("set", "inspector_attach.own_client true") and not app.inspector_attach.own_client, "a visit cannot be made the game's own client")
+	check(await refused("call", "inspector_attach.set [\"own_client\", true]") and await refused("call", "commands.set_indexed [\"scripts:allowed\", true]"), "nor round it")
+	app.commands.scripts.allowed = false
+	check(await refused("set", "commands.scripts.allowed true") and await refused("call", "commands.scripts.switch [true]"), "Player scripts are the player's")
+	await ask("typed", "#script on")
+	check(not app.commands.scripts.allowed, "typed by a visitor neither")
+	check(await refused("call", "no_such.thing") and bool((await ask("about")).get("ok", false)), "after a refusal it still answers")
+
+	app.console.set_secret(true)
+	app.console.input.text = SECRET
+	await ask("follow", "console.input.text")
+	check(str((await ask("look", "console.input.text")).get("value", "")) == Inspector.PASS_PHRASE, "a phrase being typed is not read")
+	check(await refused("set", "console.input.secret false") and await refused("call", "console.input.get_text"), "nor round it")
+	app.console.input.text = SECRET.left(9)
+	await settle(3)
+	app.console.input.text = ""
+	app.console.set_secret(false)
+	await ask("unfollow", "console.input.text")
+
 	app.login_dialog.password_field.text = SECRET
 	app.session_controller.sink.on_private.call("Zanzibar", false)
 	heard.clear()
@@ -125,10 +158,16 @@ func run() -> void:
 	app.console.write_notice("Characters in account Zanzibar, %s" % SECRET)
 	await wait_until(func() -> bool: return flows("Characters in account"), 3.0)
 	var all_heard: String = JSON.stringify(heard)
-	check(not all_heard.contains("horse"), "the pass phrase is in no answer")
+	check(not all_heard.contains("horse") and not all_heard.contains("correct"), "the pass phrase is in no answer")
 	check(not all_heard.contains("Zanzibar"), "the account name is in no answer")
 	check(not JSON.stringify(app.inspector.masked({"text": "Characters:\nZanzibar\tzanzibar"})).containsn("zanzibar"), "nor after a line break")
 	check(JSON.stringify(app.inspector.masked({"text": "Zanzibars"})).contains("Zanzibars"), "a longer word stays")
+	app.inspector.keep_private("zanzibar-rest", true)
+	check(not JSON.stringify(app.inspector.masked({"text": "zanzibar-rest"})).contains("rest"), "a phrase that holds the account's name is masked whole")
+	link.feed([[Protocol.MMAPPER_ACCOUNT_CHARS, {"account": "Quillon", "characters": []}]])
+	await settle()
+	check(not JSON.stringify(app.inspector.masked({"text": "account Quillon"})).contains("Quillon"), "the name MUME gives for the account is masked")
+	check(app.inspector.cut("x".repeat(20) + "Zanzibar", 25) == "x".repeat(20), "a cut leaves no part of a name")
 
 	check(not bool((await ask("save", "../out")).get("ok", true)), "save takes a bare name only")
 	check(int((await ask("moment", "smoke")).get("entries", 0)) > 0, "a moment is kept")
@@ -141,9 +180,16 @@ func run() -> void:
 		DirAccess.remove_absolute(folder.path_join(file))
 	DirAccess.remove_absolute(folder)
 
+	visitor.put_data((JSON.stringify({"id": 900, "word": "stop", "rest": ""}) + "\n").to_utf8_buffer())
+	check(await wait_until(func() -> bool: return app.inspector_attach.server == null, 5.0), "the visitor leaves")
+	check(await let_in(ANSWER) and bool((await ask("about")).get("ok", false)), "a second visit is answered")
+	var costs: Dictionary = (await ask("frames")).get("recording_costs", {})
+	print("inspector_smoke: recording costs %s" % [costs])
+
 	registry.set_developer(false)
 	await settle()
 	check(app.link.is_processing(), "after the visit nothing is held")
+	check(app.inspector.record.entries.is_empty() and app.inspector.phrases_kept() == 0, "options off: neither record nor phrase is kept")
 	check(not app.inspector_attach.notice.visible and not app.inspector.recording, "options off: sign and record are gone")
 	finish()
 

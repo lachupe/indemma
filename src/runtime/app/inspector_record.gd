@@ -3,28 +3,45 @@ extends RefCounted
 
 const KEEP_S: float = 600.0
 const ENTRIES_MOST: int = 20000
-const MOMENTS_MOST: int = 8
+const LETTERS_MOST: int = 32000000
+const MOMENTS_MOST: int = 3
 const VALUE_MOST: int = 300
 const ROWS_MOST: int = 60
 
 var entries: Array[Dictionary] = []
 var moments: Dictionary[String, Array] = {}
 var count: int = 0
+var letters: int = 0
+var _sizes: PackedInt32Array = []
 
-func add(who: String, what: Dictionary) -> Dictionary:
+func clear() -> void:
+	entries.clear()
+	moments.clear()
+	_sizes.clear()
+	letters = 0
+
+func add(who: String, what: Dictionary, size: int) -> Dictionary:
 	count += 1
 	var entry: Dictionary = {"n": count, "t": snappedf(Time.get_unix_time_from_system(), 0.001), "from": who}
 	entry.merge(what)
 	entries.append(entry)
+	_sizes.append(size)
+	letters += size
 	forget(told_at(entry))
 	return entry
 
 func forget(now: float) -> void:
 	var old: int = maxi(0, entries.size() - ENTRIES_MOST)
-	while old < entries.size() and now - told_at(entries[old]) > KEEP_S:
+	var gone: int = 0
+	for at: int in old:
+		gone += _sizes[at]
+	while old < entries.size() - 1 and (now - told_at(entries[old]) > KEEP_S or letters - gone > LETTERS_MOST):
+		gone += _sizes[old]
 		old += 1
-	if old >= 256 or old == entries.size():
+	if old >= 256 or letters > LETTERS_MOST:
 		entries = entries.slice(old)
+		_sizes = _sizes.slice(old)
+		letters -= gone
 
 func since(seconds: float) -> Array[Dictionary]:
 	var from: float = Time.get_unix_time_from_system() - seconds
