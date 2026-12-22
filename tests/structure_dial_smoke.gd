@@ -552,6 +552,10 @@ func roof_ownership_rule() -> void:
 	check(BuildingIndex.join_planned_rooms(["a", "b"], keys, single).is_empty(), "Existing models keep their own roofs")
 
 	var town := hillside_town()
+	for front: int in range(4):
+		var hill := hillside_home(town, front)
+		hillside_plot(hill, front)
+		hill.free()
 	var turf := hillside_home(town, 0)
 	check_eq(turf.turf_open.size(), 1, "The real gate stays open under the bank")
 	check(turf.turf_front.is_empty(), "A gate in the existing wall needs no second front")
@@ -591,14 +595,32 @@ func hillside_home(town: MapCatalogue, front: int) -> MapRoof:
 	home.build_turf(covered, present, eaves, cell, {}, town)
 	return home
 
+func hillside_plot(home: MapRoof, front: int) -> void:
+	var half := Grid.SIZE * 0.5
+	var out := [0.0, 0.0, 0.0, 0.0]
+	var in_shed := false
+	var layer := home.get_node_or_null("Turf") as MeshInstance3D
+	check(layer != null, "A home fronting side %d has its turf" % front)
+	if layer == null:
+		return
+	for point: Vector3 in GpuReadback.arrays(layer.mesh, 0)[Mesh.ARRAY_VERTEX]:
+		for side: int in range(4):
+			out[side] = maxf(out[side], point.dot(RectIndex.side_normal(side)) - half)
+		in_shed = in_shed or minf(point.x, point.z) > half + 0.001
+	check(out[1] < 0.001, "Turf stops at the wall of a roofed neighbour, front %d" % front)
+	check(not in_shed, "Turf stays out of a roofed room at its corner, front %d" % front)
+	check(maxf(out[0], out[3]) < 0.6, "The walk and its posts stay clear, front %d" % front)
+	check(out[2] > Smial.WALL_OUT, "Turf runs out over open ground, front %d" % front)
+
 func hillside_join(side: int) -> void:
 	var out := RectIndex.side_normal(side)
 	var across := Vector3.UP.cross(out)
-	var banks := [0.8, 0.8, 0.8, 0.8]
+	var free := Vector3.ONE * Smial.TOE_OUT
+	var reach := {"front": free, "back": Vector3.ONE * 1.7, "ends": [1.7, 1.7]}
 	var west_beds := {"front": Vector3(-0.3, -0.3, -0.7), "back": Vector3(0.0, 0.0, -2.0), "ends": [-4.2, -0.4]}
 	var east_beds := {"front": Vector3(-0.3, -0.3, -0.3), "back": Vector3(-1.6, -1.6, -1.6), "ends": [0.0, -1.0]}
-	var west := Smial.ridge(side, [INF, -0.4], west_beds, banks, 0.0, "upper")
-	var east := Smial.ridge(side, [0.4, INF], east_beds, banks, 0.0, "lower")
+	var west := Smial.ridge(side, [INF, -0.4], west_beds, reach, 0.0, "upper")
+	var east := Smial.ridge(side, [0.4, INF], east_beds, reach, 0.0, "lower")
 	for hill: Array in [[west, -1.0, -4.2], [east, 1.0, -1.0]]:
 		var toe := INF
 		for point: Vector3 in GpuReadback.arrays(hill[0][0], 0)[Mesh.ARRAY_VERTEX]:

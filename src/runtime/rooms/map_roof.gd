@@ -233,7 +233,10 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 				banks.append(0.0)
 			else:
 				sides.append("bank")
-				banks.append(BANK if bool((eaves.get(cell, [true, true, true, true]) as Array)[side]) else BANK_TIGHT)
+				var bank := BANK if bool((eaves.get(cell, [true, true, true, true]) as Array)[side]) else BANK_TIGHT
+				if TypedRead.flag(roof_facts, "wall_entrances"):
+					bank = turf_reach(catalogue, catalogue.layout.beside(anchor_id, side), Smial.WALL_OUT + bank) - Smial.WALL_OUT
+				banks.append(bank)
 		specs.append({"rect": SmialModel.named_area(named_model, catalogue, rooms, cells, cell, anchor, Rect2(origin.x - half, origin.z - half, Grid.SIZE, Grid.SIZE)), "sides": sides, "banks": banks})
 	if TypedRead.flag(roof_facts, "wall_entrances") and turf_open.size() == 1 and specs.size() == 1:
 		build_hillside(int(turf_open[0][1]), specs[0], catalogue, level)
@@ -299,14 +302,36 @@ static func hillside_bed(catalogue: MapCatalogue, room: String, side: int) -> fl
 		bed = minf(bed, catalogue.layout.ground.floor_gap(other, room))
 	return bed
 
+static func turf_reach(catalogue: MapCatalogue, beside: Array, most: float) -> float:
+	for other: String in beside:
+		if BakedRooms.sky(catalogue, other) != BakedRooms.OPEN:
+			return 0.0
+		if StreetDressing.is_street(catalogue, other):
+			most = minf(most, Smial.WALL_FACE)
+	return most
+
+static func corner_rooms(layout: MapLayout, room: String, side: int, face: int) -> Array:
+	var found := []
+	var turns := [side, face]
+	if layout.beside(room, side).is_empty():
+		turns.reverse()
+	for other: String in layout.beside(room, turns[0]):
+		found.append_array(layout.beside(other, turns[1]))
+	return found
+
 func build_hillside(front: int, spec: Dictionary, catalogue: MapCatalogue, level: float) -> void:
 	var joins := TypedRead.dict(roof_facts, "hillside_joins")
 	var layout := catalogue.layout
 	var scale_y := layout.scale_of(anchor_id)
 	var unit := scale_y if scale_y > 0.0 and scale_y < 1.0 else 1.0
-	var banks: Array = (spec["banks"] as Array).duplicate()
 	var ends: Array[float] = []
 	var feet: Array[float] = []
+	var sides: Array[float] = []
+	var faces := [front, (front + 2) % 4]
+	var reaches: Array[Vector3] = []
+	for row: int in range(2):
+		var most := Smial.TOE_OUT if row == 0 else Smial.WALL_OUT + BANK_TIGHT
+		reaches.append(Vector3.ONE * turf_reach(catalogue, layout.beside(anchor_id, faces[row]), most))
 	var rows: Array[Vector3] = [Vector3.UP * hillside_bed(catalogue, anchor_id, front), Vector3.UP * hillside_bed(catalogue, anchor_id, (front + 2) % 4)]
 	for index: int in range(2):
 		var side := (front + 1 + 2 * index) % 4
@@ -314,15 +339,16 @@ func build_hillside(front: int, spec: Dictionary, catalogue: MapCatalogue, level
 		var rise := layout.ground.floor_gap(other, anchor_id) if not other.is_empty() else 0.0
 		ends.append(rise / unit if not other.is_empty() else INF)
 		feet.append(hillside_bed(catalogue, anchor_id, side) / unit)
-		if layout.beside(anchor_id, side).any(func(id: String) -> bool: return StreetDressing.is_street(catalogue, id)):
-			banks[side] = minf(float(banks[side]), BANK_TIGHT)
+		sides.append(Smial.WALL_OUT + float(spec["banks"][side]))
 		for row: int in range(2):
+			reaches[row][2 * index] = turf_reach(catalogue, corner_rooms(layout, anchor_id, side, faces[row]), reaches[row].y)
 			var hem := rows[row].y
 			if not other.is_empty():
-				hem = minf(hem, hillside_bed(catalogue, other, (front + 2 * row) % 4) + rise)
+				hem = minf(hem, hillside_bed(catalogue, other, faces[row]) + rise)
 			rows[row][2 * index] = hem
 	var beds := {"front": rows[0] / unit, "back": rows[1] / unit, "ends": feet}
-	var hill := Smial.ridge(front, ends, beds, banks, level, anchor_id)
+	var reach := {"front": reaches[0], "back": reaches[1], "ends": sides}
+	var hill := Smial.ridge(front, ends, beds, reach, level, anchor_id)
 	turf_extent = hill[0].get_aabb()
 	add_mesh(hill[0], Palette.shade(null, Color(0.82, 0.84, 0.73), 1.0, 0.0, Palette.DETAIL_NONE), "Turf")
 	add_mesh(hill[1], HouseKitCrown.material_for("stone"), "Eaves")
