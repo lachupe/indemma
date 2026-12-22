@@ -13,6 +13,7 @@ deep_check: "quick_gate.sh"
 landed: "b699fdec848d 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 4ee6e93f (Antigravity subagent)", "day": "2026-12-19", "sha": "b699fdec84", "verdict": "land", "check": ["thing_card_smoke", "keeper_card_smoke"], "source": "reviewer's own transcript, Antigravity session 4ee6e93f (verdict PASS at b699fdec84)", "landed": "b699fdec848d 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+requests: ["87b56c54177ea871accdbee7e639eb40"]
 ---
 
 # FEAT.668 — Add group action to player and mob context menus
@@ -74,3 +75,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-22
 
 Reopened 2026-12-22: request camera in request 87b56c54177ea871accdbee7e639eb40 (<keep>/finds/remote/records), room 117080, camera pose 3487.87:6.6:1181.92:0.7:28.4, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing b699fdec848d 2026-12-19. The review of 2026-12-22 and its named check stand.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 87b56c54177ea871accdbee7e639eb40)
