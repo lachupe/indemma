@@ -485,7 +485,7 @@ class Rules(unittest.TestCase):
         broken_roof = mesh.roof_field(f, X, Y, F, base, mesh.SEED)
         try:
             Fd.FINISHES["collapsed"] = dataclasses.replace(collapsed, slab=0.0)
-            whole_roof = mesh.roof_field(f, X, Y, F, base, mesh.SEED)
+            whole_roof = mesh.roof_field(StoreyField(place([fallen]), 0), X, Y, F, base, mesh.SEED)
         finally:
             Fd.FINISHES["collapsed"] = collapsed
         out = broken_roof - whole_roof
