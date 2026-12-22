@@ -93,9 +93,11 @@ class Declared(unittest.TestCase):
         self.assertEqual(code_sets.row_name("planes.land.join.banks"), "planes")
 
     def test_the_kernels_native_py_compiles_are_declared_with_it(self):
-        held = code_sets.declared("solve_regions.heights.real")
-        self.assertIn("bake/shared/native.py", held)
-        self.assertTrue({"bake/shared/story_sweeps.c", "bake/shared/mountain_kernels.cpp", "bake/shared/surface_kernels.cpp"} <= held)
+        solved = {"bake/shared/story_sweeps.c", "bake/shared/mountain_kernels.cpp"}
+        for step, kernels in (("solve_regions.heights.real", solved), ("surface", solved | {"bake/shared/surface_kernels.cpp"})):
+            held = code_sets.declared(step)
+            self.assertIn("bake/shared/native.py", held, step)
+            self.assertEqual({name for name in held if name.endswith((".c", ".cpp"))}, kernels, step)
 
     def test_the_callers_and_the_entry_of_a_step_handed_on_are_declared(self):
         self.assertIn("bake/world_bake.py", code_sets.declared("frame_land"))
