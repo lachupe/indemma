@@ -118,3 +118,7 @@ Accepted as limits of the veil, with the user's look: no shadow under a veiled f
 ## State, 2026-12-22 11:30
 
 Both client branches reviewed LAND, by reading only, NOTHING RUN: animations feat/skill-acts-524-1222 @ 534f7033d7 (recorded), fading feat/skill-fade-524-1222 @ 40e23593a3 on top of it (reviewer claude-opus-5-6, feat524-review-fading.md; record it with tools/ticket_review.py only AFTER the animations have landed, so that their record is not replaced). Libraries b5dabeb1fb. Next: Orga says when bake1300 has landed; then on arch the C++ line tests at 2 jobs, the four smokes in one run on the fading tip and skill_acts on the animations tip, test_sound_catalogue, test_fact_owners, and the two pictures (tools/fx_capture.gd, --only=stealth-hidden,stealth-sneaking), run by this session. Land order: libraries, animations, then the fading after the user's yes to the pictures.
+
+## Paused, 2026-12-22 17:30
+
+Paused on the user's word (relayed by the session Wrapping up) until that session wakes this one. Everything is pushed: libraries feat/skill-lines-100-1222 @ b5dabeb1fb, animations feat/skill-acts-524-1222 @ 534f7033d7, fading feat/skill-fade-524-1222 @ 40e23593a3, all reviewed LAND by reading. No build, test, gate or picture has run at these tips. Next, in order: C++ line tests, the four smokes, test_sound_catalogue and test_fact_owners on arch; the two stealth pictures; the libraries onto the FEAT.715 sync once it is on their main; hand over libraries, then animations; the fading only after the user's yes to the pictures.
