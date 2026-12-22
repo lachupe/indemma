@@ -5,17 +5,13 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "C++ libraries review and sync"
+owner: "unassigned"
 verification: {"scenario": "tools/play_server.py check spam-in-replies passes with the real client against the stand-in"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "mume3d-libs TestCommandRunner"
 deep_check: "tools/play_server.py check spam-in-replies"
 implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
-stage: "in-progress"
-branch: "fix/1406-quiet-answers-1222"
-worktree: "mume3d-libs-1406"
-assignment: {"session": "650beea8-1922-568e-b4e9-39c31cd8a06e", "name": "C++ libraries review and sync", "machine": "archalpha", "worktree": "mume3d-libs-1406", "branch": "fix/1406-quiet-answers-1222", "started": "2026-12-21T23:40:11Z"}
 ---
 
 # FIX.1406 — A line MUME sends just before or inside the answer to the client's own command is hidden, or spills the answer into the terminal
