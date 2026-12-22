@@ -42,7 +42,8 @@ keeps its bold form at the far level too. `lantern` is a point of a piece where 
 
 **Inn signs.** `inn_sign` is an iron bracket with a lantern and a board any inn can use. A house asks for it in `bree_looks.json` (`own`, `sign`: room, side,
 picture); the picture is a row of `materials.json` with `picture`. The exporter hangs it beside the one door of that side and refuses a side without room
-for it. The same board hangs from the post of a square that is named after the inn (`SignKit.PAINTED`, chosen by the bake from "sign of the ...").
+for it. The same board hangs from the post where a room's name, description or contents speak of the inn and of its board (`SignKit.PAINTED`, chosen in
+the bake by `bake/props/looks.py`).
 
 A building may own any number of rooms and cells: slots belong to the plan, never to a room.
 
