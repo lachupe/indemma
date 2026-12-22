@@ -15,6 +15,7 @@ if not __package__:
 from bake.edges import plots
 from bake.edges.plots_beside import WALL_FACE
 from bake.room_rules.side_records import plot_house
+from bake.room_rules.side_records.kit_house import HALF
 from tools.house_lab import bree, bree_crowns, plan, shut_door, trade_front
 from tools.house_lab import parts as P
 from tools.house_lab.past_walls import higher_beside
@@ -70,6 +71,8 @@ def fixture_of(plot: plots.Plot) -> tuple[plan.Fixture, tuple[float, float]]:
     covering, pitch, ends = plots.roofs_of(plot.people, plot.kind, bool(plot.front))[roof]
     cells = [(0, 0)] if plot.parted else list(plot.cells)
     wide, deep = plot.outline if plot.parted else plot.tiles
+    if plots.read_roof(plot.roof)[0] == HALF:
+        ends = P.ROOF_ENDS[0]
     axis = plots.RIDGES[ridge] if wide == deep else "x" if wide > deep else "z"
     if plot.gable_side:
         axis = "z" if plot.gable_side in ("north", "south") else "x"
@@ -77,7 +80,7 @@ def fixture_of(plot: plots.Plot) -> tuple[plan.Fixture, tuple[float, float]]:
                      windows=kind["windows"] or "plain", accent=dress["accents"][accent])
     fixture, anchor = bree_crowns._multi_room_fixture(plot.name, cells, plot.storeys, axis, covering, pitch, face, ends, kind["chimney"])
     fixture = replace(fixture, openings=tuple(o for side in wall_sides(cells) for o in panes(plot, fixture, *side, kind["panes"])))
-    return replace(fixture, old=plot.state != "kept", dormers=kind.get("dormers", 0) if ends == "gable" and not windowless(plot) else 0), anchor
+    return replace(fixture, broken=plot.roof, old=plot.state != "kept", dormers=kind.get("dormers", 0) if ends == "gable" and not windowless(plot) else 0), anchor
 
 
 def beside_as_built(plot: plots.Plot) -> dict[str, dict]:
@@ -232,7 +235,8 @@ def main() -> None:
             stale += [name] if path.read_text(encoding="utf-8") != text else []
             continue
         path.write_text(text, encoding="utf-8")
-        print(f"{name}: {len(text) // 1024} KB")
+        whole = plots.Plot.read(name).roof and '"bare_rafter"' not in text
+        print(f"{name}: {len(text) // 1024} KB{', its roof stays whole: no layout of holes fits it' if whole else ''}")
     if given.check:
         today = needed()
         missing, unused = today.plots - stored(OUT), stored(OUT) - today.plots

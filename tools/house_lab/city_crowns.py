@@ -7,7 +7,9 @@ from collections import deque
 from dataclasses import replace
 from pathlib import Path
 
-from tools.house_lab import bree
+from bake.edges import plots
+from bake.room_rules.side_records import kit_house
+from tools.house_lab import bree, broken_roof, laid_town
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.past_walls import higher_rooms
@@ -319,13 +321,13 @@ def _extract_crown(
         if is_g:
             pane["ground"] = True
         kept.append(pane)
-    return {
+    return broken_roof.shut({
         "key": fixture.key,
         "family": fixture.family,
         "old": bool(fixture.old),
         "rooms": member_rooms,
         "placements": kept,
-    }
+    })
 
 
 def _collect_components(ed: dict, rooms: dict, space_id: str) -> tuple[dict, list[list[str]]]:
@@ -355,12 +357,19 @@ def _collect_components(ed: dict, rooms: dict, space_id: str) -> tuple[dict, lis
     return frooms, components
 
 
+RED_BARN = {
+    "3859": ("fornost-gordun-barn", "Gordun's red-painted barn (3859)", "x"),
+    "3858": ("fornost-stables-barn", "The stables in the eastern end of the red-painted barn (3858)", "z"),
+}
+
+
 def _fornost_spec(anchor: str, idx: int, cells: list[tuple[int, int]], door_side: str) -> tuple[plan.Fixture, tuple[float, float], str, str]:
     stone_tone = FORNOST_STONE_TONES[idx % len(FORNOST_STONE_TONES)]
     shutter_tone = FORNOST_SHUTTER_TONES[idx % len(FORNOST_SHUTTER_TONES)]
-    if anchor == "3859":
+    if anchor in RED_BARN:
+        key, about, ridge = RED_BARN[anchor]
         fix, axz = _build_fixture(
-            "fornost-gordun-barn", "Gordun's red-painted barn (3859)", cells, 2, "x", "gable", "shingle", 48.0,
+            key, about, cells, 2, ridge, "gable", "shingle", 48.0,
             door_side=door_side, stone_to=0,
             face=plan.Face(pattern="boards", infill="plank", paint="terracotta", windows="plain"),
             chimney=False, old=True,
@@ -504,6 +513,7 @@ def build_fornost_crowns() -> dict:
     with gzip.open(EDGES_PATH, "rt", encoding="utf-8") as handle:
         ed = json.load(handle)
     rooms = _load_rooms()
+    _made, world = laid_town.laid()
     frooms, components = _collect_components(ed, rooms, "space:fornost-erain")
     crowns = {}
     for idx, comp in enumerate(components):
@@ -513,7 +523,8 @@ def build_fornost_crowns() -> dict:
         cells = _component_cells(comp, rooms)
         door_side = _open_door_side(comp, rooms, frooms)
         fix, axz, stone_tone, shutter_tone = _fornost_spec(anchor, idx, cells, door_side)
-        fix = replace(fix, higher=higher_rooms(frooms, anchor, comp, float(P.STOREY), axz))
+        fix = replace(fix, higher=higher_rooms(frooms, anchor, comp, float(P.STOREY), axz),
+                      broken=plots.roof_mark(kit_house.roof_over(world, comp), world.catalogue.keys[anchor]))
         crowns[anchor] = _extract_crown(fix, axz, comp, stone_colour=stone_tone, shutter_colour=shutter_tone)
     for crown in crowns.values():
         crown["wall_top"] = _wall_top(crown)

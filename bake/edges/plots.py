@@ -7,7 +7,7 @@ from dataclasses import dataclass, field, replace
 from bake.edges import plots_beside
 from bake.edges.plots_beside import SIDES
 from bake.inputs import folk
-from bake.room_rules.side_records import plot_house
+from bake.room_rules.side_records import kit_house, plot_house
 from bake.shared.common import PROJECT
 
 FOLDER = os.path.join("data", "house_kit", "plots")
@@ -19,6 +19,7 @@ CHOICES = ("roofs", "paints", "accents", "patterns", "ridges")
 RIDGES = ("x", "z")
 CLOSED, FRONT, BOARD = "x", "f", "b"
 HIDDEN, HIDDEN_FRONT, PAINTED = "h", "g", "p"
+BROKEN_ROOFS, ROOF_LAYOUTS = (kit_house.HOLED, kit_house.HALF), 4
 ONE_TILE = (1, 1)
 
 
@@ -66,6 +67,7 @@ class Plot:
     hidden_front: tuple = ()
     painted: tuple = ()
     higher: dict = field(default_factory=dict)
+    roof: str = ""
 
     @property
     def base(self):
@@ -131,12 +133,13 @@ class Plot:
             if beside or up:
                 sides.append("%s_%s" % (LETTER[side], ".".join(filter(None, (beside, up)))))
         return "-".join([self.kind, self.wall, self.state, self.people, ".".join(map(str, self.look)), "s%d" % self.storeys, "%dx%d" % tuple(round(v * 100) for v in self.size),
-                         *cells, *sides])
+                         *([self.roof] if self.roof else []), *cells, *sides])
 
     @classmethod
     def read(cls, name):
         kind, wall, state, people, look, storeys, size, *rest = name.split("-")
         cells, around, closed, front, spans, hidden, hidden_front, painted, higher = {}, {side: read_beside("") for side in SIDES}, {}, (), {}, {}, (), (), {}
+        roof = rest.pop(0) if rest and read_roof(rest[0])[0] else ""
         for word in rest:
             if word[0] in SIDE:
                 side, parts = SIDE[word[0]], word[2:].split(".")
@@ -155,7 +158,15 @@ class Plot:
             hidden_front = next(((cell, SIDE[way[1]], way[2:]) for way in ways if way[0] == HIDDEN_FRONT), hidden_front)
             painted = next(((cell, SIDE[way[1]]) for way in ways if way[0] == PAINTED), painted)
         return cls(kind, wall, state, people, tuple(map(int, look.split("."))), int(storeys[1:]), tuple(int(v) / 100 for v in size.split("x")),
-                   cells, around, closed, front, spans, hidden, hidden_front, painted, higher)
+                   cells, around, closed, front, spans, hidden, hidden_front, painted, higher, roof)
+
+
+def roof_mark(state, key):
+    return "%s%d" % (state, drawn(key, "broken roof", 0, ROOF_LAYOUTS)) if state in BROKEN_ROOFS else ""
+
+
+def read_roof(word):
+    return next(((state, int(word[len(state):])) for state in BROKEN_ROOFS if word.startswith(state) and word[len(state):].isdigit()), ("", 0))
 
 
 def beside_word(found, storeys):
@@ -342,7 +353,7 @@ def table(houses, frames, sides):
                         {cells[room]: set(SIDES) if room in dark else plots_beside.closed_sides(rows, room, members) for room in members},
                         (cells[front["room"]], front["side"], front["board"]) if front else (), {cells[room]: span for room, span in spans.items()},
                         {cells[room]: hidden[room] for room in members if room in hidden}, (cells[behind["room"]], behind["side"], behind["board"]) if behind else (),
-                        higher=plots_beside.higher_sides(frames[frame]["rooms"], members, wall_top, set(house.get("over_or_under", ()))))
+                        higher=plots_beside.higher_sides(frames[frame]["rooms"], members, wall_top, set(house.get("over_or_under", ()))), roof=roof_mark(house.get("roof", ""), house["key"]))
             if shut(beside, members):
                 plot = replace(plot, painted=painted_side(house["key"], plot, [(cells[room], side) for room, side in plots_beside.open_walls(rows, members)]))
             out.append({"rooms": members, "design": plot.name, **({"key": house["key"]} if plot.painted else {})})

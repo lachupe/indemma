@@ -122,6 +122,7 @@ class Fixture:
     old: bool = False
     furnished: bool = True
     higher: tuple[Higher, ...] = ()
+    broken: str = ""
 
     @property
     def abut(self) -> tuple[str, ...]:
