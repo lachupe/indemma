@@ -11,6 +11,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from bake.room_rules import wall_kits  # noqa: E402
 from bake.side_pieces import side_kits, side_pieces  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 
@@ -73,7 +74,7 @@ class TheWallAcrossTheWay(unittest.TestCase):
     KEY = "1:north|2:south"
 
     def rec(self, owner, **more):
-        wear = {"look": ["", -1.0, "", [1.0, 1.0, 1.0]], "kit": "", "family": "worked", "pack": "dungeonkit"}
+        wear = {"look": ["", -1.0, "", [1.0, 1.0, 1.0]], "kit": "", "family": "worked", "pack": wall_kits.packs()["worked"]}
         return dict({"blocker": "kit", "faces": {k: dict(wear, cause="building" if k == owner else "stone") for k in "ab"}}, **more)
 
     def side(self):
@@ -81,7 +82,7 @@ class TheWallAcrossTheWay(unittest.TestCase):
 
     def test_each_face_reads_the_wall_from_its_own_side(self):
         for owner, deep, thin in (("a", "north", "south"), ("b", "south", "north")):
-            for way in ({}, {"doorway": {"file": "made_up/gate", "opening": {"width": 2.7, "height": 3.4, "depth": 1.1}}}):
+            for way in ({}, {"doorway": {"file": "dungeonkit/gate", "opening": {"width": 2.7, "height": 3.4, "depth": 1.1}}}):
                 rec = self.rec(owner, **way)
                 span = side_kits.wall_span(rec, self.KEY)
                 own, other = (side_pieces.kit_across(rec, self.KEY, self.side(), d) for d in (deep, thin))
