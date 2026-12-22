@@ -54,3 +54,7 @@ Updated: 2026-12-22 CET
 Commit: branch feat/bake-kind-1222 (it contains feat/closing-rule-1222)
 Next action: an independent review, the landing, then the order for the switch in <storage>/orga-audit-1221/do-bakekind.md.
 Blockers / unverified: none known
+
+## State 2026-12-22
+
+Built and pushed at 54f7476999. The landing gate was stopped by the coordinator's freeze of single gates; the tests of the touched files pass. Next: independent review, landing, then the switch order in <storage>/orga-audit-1221/do-bakekind.md.
