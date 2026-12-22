@@ -1,15 +1,15 @@
 ---
-id: "PERF.175"
-kind: "perf"
+id: "BAKE.101"
+kind: "bake"
 status: "open"
 priority: "P2"
 area: "perf"
-renamed_from: []
+renamed_from: ["PERF.175"]
 owner: "unassigned"
 verification: {}
 ---
 
-# PERF.175 — The world upload sends all 383 MB, even when 32 bytes changed
+# BAKE.101 — The world upload sends all 383 MB, even when 32 bytes changed
 ## Goal and scope
 
 Request: the user, 2026-12-21, on the study of every bake step: "can the step [...] only recalculate what is required. Then check ITSELF what really changed from the
