@@ -36,7 +36,7 @@ def rules(project=PROJECT):
     with open(os.path.join(project, RULES), encoding="utf-8") as handle:
         data = json.load(handle)
     return {"data": data,
-            "kinds": [(str(row["kind"]), words.compile_pattern(str(row["words"])), bool(row.get("sided", False)))
+            "kinds": [(str(row["kind"]), words.compile_pattern("(?:%s)(?!%s)" % (row["words"], data["not_before"])), bool(row.get("sided", False)))
                       for row in data.get("kinds", [])],
             "up": words.compile_pattern(str(data.get("up", r"\bup\b"))),
             "down": words.compile_pattern(str(data.get("down", r"\bdown\b"))),

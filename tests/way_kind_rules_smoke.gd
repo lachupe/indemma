@@ -130,6 +130,11 @@ func run() -> void:
 	check(burrowed_down["kind"] == "hole" and burrowed_down["origin"] == "words", "holes in the ground are a way down: %s" % burrowed_down)
 	check_eq(str(RoomWays.way_of(map, overlay, pair(map, "HILLS", "HILLS", "A narrow hole in the rock is the only way on."), "up")["kind"]), "hole",
 		"a hole said with no side is still a hole up")
+	for row: Array in [["The road is full of pot-holes.", "slope"], ["The road is full of pot-holes. A hole leads down.", "hole"],
+			["A well-worn floor.", "slope"], ["A ladder-like web.", "ladder"], ["A round stone-trapdoor.", "trapdoor"],
+			["The road becomes a sheer drop-off.", "climb"]]:
+		check_eq(str(RoomWays.way_of(map, overlay, upper_of(pair(map, "FIELD", "FIELD", "", row[0])), "down")["kind"]), str(row[1]),
+			"a kind's word inside a compound names the way only where the compound is that thing: %s" % row[0])
 	WayRules.use_rules(false)
 	if failed:
 		end_test(1)
