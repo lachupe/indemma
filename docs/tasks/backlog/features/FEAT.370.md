@@ -118,3 +118,7 @@ Taken over from the session "Client" by the session "UX & UI track: finish and l
 ## Left undone 2026-12-22
 
 The goal line "Replaces the ranked fight offers of SmartPanel/QuickStrip and data/ui/smart_panel.json" is done for the band form only; QuickStrip and the ranking of SmartPanel remain. Found by the review of merge/client-1222. A button of the same command now takes the old number at once (no rest), also for place buttons from one room into the next: an exception to ADR 0483, to be told to the user.
+
+## Note 2026-12-23
+
+The user looked at the seven Client pictures (New profile form, setup page, aliases list, place buttons, event rules, timers, long Sell button) and was asked whether the Client branch may land with this look once its tests are green. Answer, relayed by the session Wrapping up in the night of 2026-12-22 to 23: "Yes, land it". Pictures: <storage>/client-1222/pictures/1222-2325 and 1222-2110.
