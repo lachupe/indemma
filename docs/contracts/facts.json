@@ -8547,6 +8547,24 @@
    "state": "settled"
   },
   {
+   "id": "house.type",
+   "sees": "what kind of building a place is by its rooms' words (inn, shop, smithy, mill, temple, tower, barn, farmhouse, shed, hut, cabin, cottage, house, barracks, ruin), whether the name says a room of it, or that it is no house (a cellar, a road, a cabin under water), or that nothing says it (undecided, never a cottage by default); not yet read by the bake: kit_house.py kind_of() takes it over when the plain houses replace the old roofs (FEAT.692)",
+   "stage": "3 bake Python",
+   "owner": "bake/room_rules/side_records/house_type.py:type_of",
+   "record": "data/house_kit/house_types.json (the words, and the design kind each type builds)",
+   "readers": [
+    "tools/house_types.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_house_type.py"
+   ],
+   "drawn_check": "tools/house_types.py (every place on the old roofs, its type and what it gets)",
+   "ticket": "FEAT.692",
+   "state": "open"
+  },
+  {
    "id": "house.kit_design",
    "sees": "which house of kit parts stands where no made model has a doorway on every side the rooms have a way out: its type (cabin, hut, cottage, farmhouse, barn, tower, shed, ruin, and a Dunlending's roundhouse, hall, byre), walls, state (kept, old, ramshackle by its words, a ruin with part of its roof), rooms, doorways, the part open to the air and a ruin's gaps, all in the design's name (FIX.1396, FEAT.271); a house a room calls a ruin is a ruin, and the people of the place (door_models.py builders()) decide the type before the asked model's look",
    "stage": "3 bake Python",

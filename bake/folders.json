@@ -162,6 +162,7 @@
     "bake.room_rules.side_records.boundary",
     "bake.room_rules.side_records.door_models",
     "bake.room_rules.side_records.geometry",
+    "bake.room_rules.side_records.house_type",
     "bake.room_rules.side_records.kit_house",
     "bake.room_rules.side_records.side_records",
     "bake.room_rules.trunk_outside",

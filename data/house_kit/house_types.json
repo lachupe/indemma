@@ -1,0 +1,31 @@
+{
+ "schema": "house-types-1",
+ "types": {
+  "inn": ["inns?", "taverns?", "pubs?", "alehouses?", "taprooms?", "common room", "bar"],
+  "shop": ["shops?", "store", "bakery", "grocery", "clothery", "market hall", "mail office", "warehouse", "armou?ry"],
+  "smithy": ["smithy", "forge", "blacksmiths?", "metalworks", "workshop"],
+  "mill": ["mills?", "windmills?", "watermills?"],
+  "temple": ["temples?", "chapel", "shrine", "sanctuary"],
+  "tower": ["towers?", "watchtower", "gatehouse", "guard ?post", "lighthouse"],
+  "barn": ["barns?", "stables?", "stalls?", "granary", "byre", "cattle shed", "hay storage", "pigsty", "chicken coop", "corral"],
+  "farmhouse": ["farm ?houses?", "farm", "homestead"],
+  "shed": ["sheds?", "lean-to", "wagon house", "boat ?house", "log preparation site"],
+  "hut": ["huts?", "shacks?", "shanty", "hovels?", "shelters?", "hideaway"],
+  "cabin": ["cabins?", "lodge"],
+  "cottage": ["cottages?"],
+  "house": ["houses?", "homes?", "residence", "dwellings?", "abode", "mansion", "villa", "manor", "lodging", "building"],
+  "barracks": ["barracks"]
+ },
+ "builds": {"inn": "farmhouse", "shop": "farmhouse", "smithy": "farmhouse", "mill": "farmhouse", "temple": "farmhouse", "house": "farmhouse", "barracks": "farmhouse"},
+ "no_house_on": ["UNDERWATER", "TUNNEL", "CAVERN"],
+ "apart": {
+  "below": ["cellars?", "basements?", "crypts?", "graves?", "tombs?", "barrows?", "mortuary", "catacombs?", "caverns?", "caves?", "den", "dungeons?", "cistern", "pit", "under the \\w+", "beneath the \\w+", "bottom of the \\w+", "below the \\w+"],
+  "room": ["rooms?", "\\w*bed-?(?:room|chamber)s?", "chambers?", "quarters", "kitchens?", "halls?", "hallways?", "foyer", "parlour", "lofts?", "attic", "closet", "alcove", "study", "librar(?:y|ies)", "living ?room", "corridors?", "entrance ?way", "entryway", "entrance hall", "guardroom", "storeroom", "bathroom", "pantry", "cells?", "reception", "office", "bookshelves", "corner", "balcony", "stair(?:case|s)?", "landing", "retreat"],
+  "open": ["roads?", "paths?", "passages?", "squares?", "gardens?", "courtyard", "bridge", "pier", "porch", "veranda", "portico", "threshold", "gangway", "intersection", "junction", "tunnels?", "crawlspace", "platforms?", "bend", "nest", "cocoon", "chute", "dead end", "webs?", "trunk", "ending", "breeding area", "market", "gates?", "checkpoint", "archway", "camp", "wrecks?", "ship", "treehouse", "tree house", "flet", "tents?", "hide roof", "wagon", "basket", "covered path"]
+ },
+ "turns": ["behind", "beside", "near", "outside", "before", "above", "over", "around", "among", "by", "with", "from", "on"],
+ "room_turns": ["of", "in", "at", "to", "inside"],
+ "leads": ["inside", "within", "in", "on", "under", "beneath", "below", "among"],
+ "stands_in": ["this", "you (?:have )?enter(?:ed)?(?: into)?", "you are (?:in|inside|standing in)", "you stand (?:in|inside)", "you find yourself (?:in|inside)", "inside", "within"],
+ "between": 4
+}
