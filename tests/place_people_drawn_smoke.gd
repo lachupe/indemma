@@ -1,8 +1,7 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
-const MapSource = preload("res://tests/map_source.gd")
-const MapReportTool = preload("res://tools/map_report.gd")
 const LEVELS: Array[String] = ["hand", "room reading", "spread", "region", "site hand", "site", "area"]
 const WANTED: int = 4
 
@@ -12,7 +11,7 @@ func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	var loaded: Dictionary = MapReportTool.load_map(map_path, MapSource.layers())
+	var loaded: Dictionary = open_baked_parts(map_path)
 	if loaded.has("error"):
 		check(false, "The map loads: %s" % loaded["error"])
 		end_test(1)

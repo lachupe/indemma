@@ -1,4 +1,5 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 
@@ -109,4 +110,5 @@ func run() -> void:
 		looked += 1
 	print("way_object_rows_smoke: %d secret ways looked at of %d" % [looked, secrets.size()])
 	holder.queue_free()
+	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, false)
 	end_test(0)

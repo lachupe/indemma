@@ -1,4 +1,5 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 # Lava reads as lava (the user, 2026-10-09: "Pools of lava are dangerous, but not deathtraps. All deathtrap rooms are

@@ -170,6 +170,8 @@ static func _remove_tree(folder: String) -> void:
 
 
 static func _stamp(path: String) -> String:
+	if path.is_empty():
+		return ""
 	if DirAccess.dir_exists_absolute(path):
 		var files: Array[String] = []
 		_gather(path, "", files)

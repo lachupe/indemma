@@ -60,7 +60,8 @@ static func made() -> Dictionary:
 	var text: String = rooms_text()
 	var hand: String = OverlayIO.layout(layer())
 	var folder: String = HOME.path_join("|".join([BakedFixture.code_key(), BakedFixture.ways_key(), text, hand]).sha256_text())
-	var whole: Dictionary = {"map": folder.path_join("map"), "bake": folder.path_join("bake")}
+	var whole: Dictionary = {"map": folder.path_join("map"), "bake": folder.path_join("bake"),
+		"hand": folder.path_join("hand.json")}
 	if DirAccess.dir_exists_absolute(folder):
 		return whole
 	var making: String = folder + "-%d" % OS.get_process_id()
