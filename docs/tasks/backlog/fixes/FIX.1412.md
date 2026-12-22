@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Every way to close and every refusal of ADR 0521 holds"}
+topic_plan: "self"
+fast_check: "tests/test_closing_rule.py"
+deep_check: "the ticket, landing, feed, verifier, acceptance and records tests, and a read-only dry run over the 250 landed tickets"
 ---
 
 # FIX.1412 — One rule closes a ticket: a review that names its check, a PERF number, or the user's own words
