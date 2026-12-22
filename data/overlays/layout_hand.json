@@ -3173,6 +3173,9 @@
 		"mume:13285196": {
 			"position": {"at": [477.0, -55.0, 0.0], "evidence": "MAPEDIT.1013 (the user, 2026-11-19 list, at Ruined Cottage 9188: \"actually this one room may be outside of the instance and placed on a map\"): the Ruined Cottage stands in the world at its map cell (477,-55), north of the Cottage in the Plains 9117 (its way south), out of the orc outpost's instance; its way down into the escape tunnel stays a way into the instance. Pack-1119, 2026-11-19. Undo: drop this line (the user, 2026-11-19 (pack-1119 list; MAPEDIT.1012, 1013, 1015, 1016)) (tools/place_by_hand.py, hand-20261119-anduin-vales)", "origin": "hand", "was": [477.0, -55.0, 0.0]}
 		},
+		"mume:13286071": {
+			"local": {"at": [178.0, -69.0, 0.0], "evidence": "A Pretty Garden stands on the ground west of the hobbit hole's room, whose words are \"Right to the east lies a small, round door which leads into the hobbit hole.\" Until 2026-12-22 this line stood in data/world_overlay.json, which no step of the bake reads. Undo: drop this line (spec hobbit-garden) (the user, 2026-09-26, in the layout editor) (tools/place_by_hand.py, hobbit-garden)", "origin": "hand", "space": "space:a-hobbit-hole", "was": [176.0, -69.0, -1.0]}
+		},
 		"mume:13287446": {
 			"region": "goblin_caves"
 		},
