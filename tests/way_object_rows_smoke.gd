@@ -98,7 +98,10 @@ func run() -> void:
 			way.follow(catalogue, doors, DiscoveryPolicy.of(catalogue))
 			ways.append(way)
 			var shut: bool = "closed" in (row.get("states", []) as Array)
-			if bool(row["faces"][f]["secret"]) and shut and row["faces"][f].get("cover") is Dictionary:
+			if bool(row["faces"][f]["secret"]) and shut and HouseDoor.walled_up(catalogue, row, str(row["faces"][f]["room"])):
+				check(way.shown == WayObject.WALLED and way.find_child(WayObject.COVER_NODE, true, false) == null,
+						"%s %s: unknown and shut, the house's own wall stands and no cover (%s)" % [key, f, way.shown])
+			elif bool(row["faces"][f]["secret"]) and shut and row["faces"][f].get("cover") is Dictionary:
 				check(way.shown == WayObject.COVER and way.find_child(WayObject.COVER_NODE, true, false) != null,
 						"%s %s: unknown and shut, the cover stands (%s)" % [key, f, way.shown])
 			elif bool(row["faces"][f]["secret"]) and shut:
