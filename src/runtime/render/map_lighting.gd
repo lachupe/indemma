@@ -307,6 +307,7 @@ var land_natural: bool = false
 var atmosphere_enhanced: bool = false
 var day_sun: float = ENHANCED_SUN_BOOST
 var day_fill: float = ENHANCED_AMBIENT_DAY
+var haze_share: float = 1.0
 const NATURAL_SKY_SHARE: float = 0.25
 const ENHANCED_SKY_SHARE_DAY: float = 0.45
 const ENHANCED_SKY_SHARE_NIGHT: float = 0.22
@@ -1164,7 +1165,7 @@ func apply_fog() -> void:
 			environment.fog_depth_begin = eye_distance + ENHANCED_INSTANCE_HAZE_BEGIN
 			environment.fog_depth_end = eye_distance + ENHANCED_INSTANCE_HAZE_END
 			environment.fog_depth_curve = 1.35
-			environment.fog_density = clampf(lerpf(0.45, 0.65, 1.0 - _daylight) * closeness(), 0.0, 1.0)
+			environment.fog_density = clampf(lerpf(0.45, 0.65, 1.0 - _daylight) * closeness() * haze_share, 0.0, 1.0)
 			environment.fog_sky_affect = 0.0
 			return
 		environment.fog_depth_begin = eye_distance + Grid.SIZE * (LOOKOUT_FOG_BEGIN if looking_out else (VOID_FOG_BEGIN if deep else INSTANCE_FOG_BEGIN))
@@ -1184,7 +1185,7 @@ func apply_fog() -> void:
 		environment.fog_density = murk.z
 		return
 	if atmosphere_enhanced and sky == BakedRooms.OPEN and density <= 0.0005:
-		var haze: float = lerpf(0.32, 0.55, 1.0 - _daylight) * closeness()
+		var haze: float = lerpf(0.32, 0.55, 1.0 - _daylight) * closeness() * haze_share
 		if haze > 0.001:
 			environment.fog_mode = Environment.FOG_MODE_DEPTH
 			environment.fog_light_color = shown["horizon"]
