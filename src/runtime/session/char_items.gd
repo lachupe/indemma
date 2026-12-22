@@ -112,6 +112,8 @@ func on_equipment(payload: Dictionary) -> void:
 		others_equipment.emit(owner, items)
 		show_others_equipment(owner, items)
 		return
+	if Protocol.cut_short(payload):
+		return
 	equipment = items
 	equipment_known = true
 	equipment_received += 1
@@ -121,6 +123,8 @@ func on_inventory(payload: Dictionary) -> void:
 	var items: Array[Dictionary] = _items(payload.get("items"), false)
 	if bool(payload.get("peek", false)):
 		show_peek(_text(payload.get("owner")), items)
+		return
+	if Protocol.cut_short(payload):
 		return
 	inventory = items
 	inventory_known = true
@@ -140,6 +144,8 @@ func on_container(payload: Dictionary) -> void:
 		if payload.has(field):
 			listing[field] = payload[field]
 	var key: String = str(payload.target) if payload.has("target") else container_key(keyword, where)
+	if Protocol.cut_short(payload) and containers.has(key):
+		return
 	_keep(containers, key, listing, CONTAINERS_KEPT)
 	containers_received += 1
 	container_changed.emit(key, listing)

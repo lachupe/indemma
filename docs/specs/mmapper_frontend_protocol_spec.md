@@ -2068,6 +2068,7 @@ A listing may come cut short (FIX.1333): `MMapper.Room.Container`, `MMapper.Char
 `.Stat`, `.Score` and `.Languages` then carry `"complete": false`. The key is there only then, never as `true`. It says that
 the reply ended at MUME's pager, or that a page was shown twice, so that rows may be missing or counted twice. A frontend
 may add and update from such a listing. It must not conclude from it that something is gone or that the list is now known.
+Indemma keeps the whole list it has; without one it goes on asking (equipment, inventory) or shows what came (containers).
 
 `MMapper.Room.Container` is one reply to a container command, paired with the command:
 
