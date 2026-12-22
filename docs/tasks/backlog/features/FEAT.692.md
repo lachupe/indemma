@@ -30,6 +30,7 @@ Fact and owner: side.stretch_owner in bake/side_pieces/side_stretches.py.
 ## Acceptance
 
 - Each migrated house uses a single complete renderer. Retire old house dispatch only at zero uncovered house spans, retaining unrelated cave, fortification and bespoke uses.
+- A kit house in a street view at 60 m and at 120 m draws clearly fewer triangles than close by and looks the same: its poured walls, roofs, towers and parts carry their own middle and far levels.
 - Preserve other cities and the Fornost entrance. No rollout or release from this work.
 
 ## Validation
