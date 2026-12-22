@@ -155,6 +155,7 @@ class Precedence(unittest.TestCase):
         self.assertEqual(names(bake(words=[word('crate')], room={'sky': 'roofed'})[0]), [])
         self.assertEqual(names(bake(words=[fallen], room={'sky': 'roofed'}, read=False)[0]), [])
         self.assertEqual(RULES['kinds']['roof_timbers']['max'], 1)
+        self.assertEqual(RULES['kinds']['roof_timbers']['place'], 'corner')
 
     def test_no_timber_falls_where_the_reading_has_its_own_debris(self):
         fallen = dict(word('roof_timbers', rule='roof-timbers', evidence='its own roof is half'), source='roof')

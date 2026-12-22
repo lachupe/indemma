@@ -5421,8 +5421,8 @@
 			]
 		},
 		"roof_timbers": {
-			"_comment": "What came down through a broken roof: rafters and rotten thatch in one heap (the Meshy kit desolation-models-1119's timber debris heap, 2026-12-22), one a room, at the wall side, clear of the ways and at its own size. A roof of stone leaves `rubble`.",
-			"place": "edge",
+			"_comment": "What came down through a broken roof: rafters and rotten thatch in one heap (the Meshy kit desolation-models-1119's timber debris heap, 2026-12-22), one a room, in a corner, clear of the ways and at its own size. A roof of stone leaves `rubble`.",
+			"place": "corner",
 			"footprint": 2.2,
 			"max": 1,
 			"pieces": [

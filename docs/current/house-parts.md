@@ -236,7 +236,7 @@ built is of the people of its place. The release check `standing_houses` holds e
 **Broken roofs.** A house whose words say holes in its roof, or half of it gone, wears that roof (bake rule 5.13): the mark `holed0` to `holed3` or `half0` to `half3` after the size in the design's name, the number drawn from the house's own key. `tools/house_lab/broken_roof.py` cuts
 the holes out of the planes of the longest range in steps, one course high, a metre clear of walls and other holes and off the chimney, and lays rafters and broken battens under them; thatch thins out to a lip and shows rafters only. A roof half gone keeps one gable, its ridge beam sticks out.
 Where no hole fits, the roof stays whole and the tool says so. The `board` of the crown is a dark board under the holes: `HouseKitCrown.shut_plan()` lays it while a room under the roof is unknown, and the lid is built again without it once all are known.
-The holes and missing planks of walls are not drawn. Inside lies one heap of fallen timber (prop kind `roof_timbers`, the one kind the word rules may add to a read room), except in a ruin, under a roof that never closed or that was of stone, and where the reading places
+The holes and missing planks of walls are not drawn. In a corner inside lies one heap of fallen timber (prop kind `roof_timbers`, the one kind the word rules may add to a read room), except in a ruin, under a roof that never closed or that was of stone, and where the reading places
 its own rubble or timber.
 
 The house stands on the storey of its way out. A loft, bedroom or cellar drawn at the same cell is another storey (`authored_storey`), never a neighbour; a bedroom
