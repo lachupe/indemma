@@ -14,8 +14,7 @@ topic_plan: "docs/plan/shader-track.md"
 ## Goal and scope
 
 Request: found 2026-12-22 by PERF.179's cut 4 worker and confirmed, with one more gap, by its fresh review r3
-(<storage>/topics/shaders-1221/179-cut4-notes.md, 179-review-r3.md finding 8). The user's words for the walker: the figure
-stands on what is drawn.
+(<storage>/topics/shaders-1221/179-cut4-notes.md, 179-review-r3.md finding 8).
 Outcome: the CPU's drawn height of ring 0 (GroundHeight.ring0_vertex and its helpers, read through LandHeight.drawn_at) is the
 shader's (land_vertex.gdshaderinc ring0_snap) for every point, cut and land mesh setting.
 Evidence: src/shared/map/height/ground_height.gd: (a) quads visited cell, -y, -x, -xy (:365-379), the shader's order is cell,
