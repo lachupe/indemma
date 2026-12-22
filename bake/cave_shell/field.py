@@ -274,7 +274,7 @@ def stub_lines(room, direction):
     """The walking line of a way out of `room` as its straight pieces [(x0, y0, x1, y1)]: from its middle to where the way crosses its
     side (rooms.way_leg())."""
     points = R.way_leg(room, direction)
-    return [(*p, *q) for p, q in zip(points[:-1], points[1:])]
+    return [(*p, *q) for p, q in zip(points[:-1], points[1:], strict=True)]
 
 
 def through(room, direction, past):
@@ -859,11 +859,11 @@ class StoreyField:
         """blends() of a block of points."""
         weights = 1.0 / (self.apart(x, y) ** 4 + 1.0)
         total = running(weights)
-        out = [running(weights * self.kept(("finish", name), lambda: columns([getattr(FINISHES[r.form], name) for r in self.members], 1)[0])) / total
+        out = [running(weights * self.kept(("finish", name), lambda name=name: columns([getattr(FINISHES[r.form], name) for r in self.members], 1)[0])) / total
                for name in names]
         if self.prepared:
             share = np.exp(-(nearest(segment_rows, self.shapes.prepared, x, y) / PREPARED_REACH) ** 2)
-            out = [value * (1.0 - share) + share * getattr(FINISHES["finished"], name) for value, name in zip(out, names)]
+            out = [value * (1.0 - share) + share * getattr(FINISHES["finished"], name) for value, name in zip(out, names, strict=True)]
         return np.stack(out)
 
     def bent(self, px, py):

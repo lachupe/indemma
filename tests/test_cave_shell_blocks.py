@@ -4,6 +4,8 @@ place, and a task's record names the files the sizes of its hollows come from.
 
     python3 -m unittest tests.test_cave_shell_blocks
 """
+import functools
+import itertools
 import os
 import pickle
 import sys
@@ -15,7 +17,8 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.cave_shell import field, mesh, rooms as R, secrets, step, ways  # noqa: E402
+from bake.cave_shell import field, mesh, secrets, step, ways  # noqa: E402
+from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.shared import call_cache  # noqa: E402
 from tests import cave_shell_table  # noqa: E402
@@ -117,13 +120,13 @@ class Blocks(unittest.TestCase):
         x, y = X.ravel(), Y.ravel()
         lines = [(150.0, 160.3, 190.0, 160.3), (170.0, 170.0, 170.0, 170.0), (201.7, 150.0, 160.1, 214.9)]
         boxes = [(160.0, 170.0, 8.0, 5.3, 2.0), (181.1, 175.0, 3.0, 9.0, 4.5), (170.0, 190.0, 6.0, 6.0, 0.01)]
-        for row, line in zip(field.segment_rows(field.segments(lines), x, y), lines):
+        for row, line in zip(field.segment_rows(field.segments(lines), x, y), lines, strict=True):
             self.assertEqual(row.tobytes(), field.segment(x, y, *line).tobytes())
-        for row, box in zip(field.rect_rows(field.rects(boxes), x, y), boxes):
+        for row, box in zip(field.rect_rows(field.rects(boxes), x, y), boxes, strict=True):
             self.assertEqual(row.tobytes(), field.rounded_rect(x, y, *box).tobytes())
         bend, end = [(160.0, 160.0), (176.0, 160.0), (180.0, 171.0)], (176.0, 160.0, 1, 0)
         tube, square, none = field.Hollows([(bend, 2.6, False, end), (bend, 3.0, True, None), (bend[:1], 2.6, False, None)])(x, y)
-        first, second = (field.segment(x, y, *a, *b) for a, b in zip(bend, bend[1:]))
+        first, second = (field.segment(x, y, *a, *b) for a, b in itertools.pairwise(bend))
         self.assertEqual(tube.tobytes(), np.maximum(np.minimum(first - 2.6, second - 2.6), (x - 176.0) * 1 + (y - 160.0) * 0 - field.STUB_PAST).tobytes())
         self.assertEqual(square.tobytes(), np.minimum(field.rounded_rect(x, y, 168.0, 160.0, 11.0, 3.0, 3.0 * 0.3), second - 3.0).tobytes())
         self.assertTrue((none == field.FAR).all())
@@ -173,7 +176,7 @@ class Recorded(unittest.TestCase):
                  (step.openings_task, (prep["place"], spots, at, aprons)), (step.rooms_part, (prep["place"], spots, at, plans, aprons, 0, 1)),
                  (step.secret_task, (prep["place"], spots, at, prep["secrets"][at][0], aprons))]
         for fn, args in tasks:
-            _value, files, code = call_cache.recorded(lambda: fn(*args))
+            _value, files, code = call_cache.recorded(functools.partial(fn, *args))
             self.assertLessEqual({"bake/cave_shell/rooms.py", "bake/cave_shell/field.py", "bake/inputs/folk.py"}, set(code), fn.__name__)
             self.assertIn("data/folk_sizes.json", {call_cache.in_checkout(path) for path, _sha in files}, fn.__name__)
 
