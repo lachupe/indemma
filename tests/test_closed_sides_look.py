@@ -129,5 +129,23 @@ class WholeSides(unittest.TestCase):
                 self.assertIn("a:east|b:west", result["ways"])
 
 
+class WordsOnALandBody(unittest.TestCase):
+    def fine(self, text, body):
+        rooms = {"a": room(0, 0, "HILLS", text), "b": room(1, 0, "HILLS", "")}
+        e = closed("a", "east", "b", "west")
+        e["coarse"] = body
+        world = pw.make_world(rooms)
+        world["plates"] = {}
+        return sc.compose(world, [e])["sides"][e["key"]]["fine"]
+
+    def test_a_thicket_the_sides_words_name_stands_on_it(self):
+        for body in ("ridge:x", "escarpment:z"):
+            self.assertEqual(self.fine(GROWTH_WORDS, body), "bramble", body)
+
+    def test_without_such_words_it_has_rocks_at_its_foot(self):
+        for body in sc.LAND_BODIES:
+            self.assertIn(self.fine("Bare hills.", body + ":x"), sc.FOOT_KINDS[body])
+
+
 if __name__ == "__main__":
     unittest.main()
