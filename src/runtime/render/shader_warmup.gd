@@ -195,6 +195,7 @@ var warm_start: bool = false
 var let_in_pressed: bool = false
 var feature_groups: PackedStringArray = []
 var features_compiled: Callable
+var materials_compiled: Callable
 ## How the shader cache's files are counted, and where the pipeline cache is looked for (the tests give their own).
 var cache_files: Callable = ShaderWarmup.shader_cache_files
 var pipeline_cache_folder: String = PIPELINE_CACHE
@@ -352,7 +353,6 @@ var _kept_seen: int = -1
 var _kept_looked_ms: int = 0
 var _dirty_since_ms: int = -1
 var _building: bool = false
-static var shown_through: Dictionary[String, bool] = {}
 
 ## Whether this run warms the shaders up here: `--warm-up=on` or `=off` after `--` decides; otherwise the stored
 ## setting of Game > Graphics… where it is on or off (decided()); otherwise default_on()
@@ -1030,12 +1030,12 @@ static func need_of(kind: Dictionary, table: Dictionary) -> Dictionary:
 	var found: Variant = table.get(str(kind["m"]), {})
 	return found if found is Dictionary else {}
 
-static func compiled_ahead(material: String) -> bool:
-	return shown_through.has(material)
+static func shown_compiled(plain: bool, wait: CompileWait) -> bool:
+	return plain or wait == null or not wait.timed_out
 
 func _note_shown(kind: Dictionary) -> void:
-	if pass_mode == Pass.PLAIN or _wait == null or not _wait.timed_out:
-		shown_through[str(kind["m"])] = true
+	if materials_compiled.is_valid() and shown_compiled(pass_mode == Pass.PLAIN, _wait):
+		materials_compiled.call(PackedStringArray([str(kind["m"])]))
 
 static func is_heavy(need: Dictionary) -> bool:
 	return bool(need.get("heavy", false))

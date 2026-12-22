@@ -19,6 +19,9 @@ to the land before the decks are cleared (tools/planes_faces_stage.py join_tiles
 
 Exempt, each with a reason in the report (the user's Q3: water-to-water joins are swum, left to the cascades work): `swum`, `city` (the city draws its
 own ways), `bridge` (T12: a bridge's rooms are not touched), `plate` (a room of no land plate: indoors, under, a local space).
+A way out of a house whose pad is laid on the land (surface.json `house_pads`, FIX.1396) is a walked way, whatever its room, its street or its
+door's secret: the pad stays level (pads_mask()) and the slope begins past
+its rim, at the gentlest of DOOR_GRADES the ground before the door has the length for.
 
 Nothing here reads or writes a file but `apply()`, which takes the stage's folder; the rest are pure functions over numpy arrays (tests/test_side_land.py).
 """
@@ -41,6 +44,7 @@ STEP = 0.5
 WALK = walk_step.WALK_STEP
 GRADE = 0.5
 GRADE_LONG = 0.57
+DOOR_GRADES = (0.4, 0.55, 0.7, 0.85)
 MOST = 4.0
 HALF_LEN = 4.0
 LONG_LEN = 6.0
@@ -72,15 +76,28 @@ def classes_of(edge):
     return a, b
 
 
-def class_reason(edge):
+def pads_of(surface):
+    """{room: its house's place in surface.json's `house_pads` list} of the houses whose pad is laid on the land."""
+    rows = (surface.get("house_pads") or {}).get("list") or ()
+    return {str(room): at for at, row in enumerate(rows) if row.get("laid") for room in row["rooms"]}
+
+
+def leaves_a_house(edge, pads):
+    return pads.get(str(edge.get("a"))) != pads.get(str(edge.get("b")))
+
+
+def class_reason(edge, pads=None):
     """Why an edge is no walked way on the land by its rooms' classes alone (None: it may be one): plate (indoors, under, a local space), city, swum
-    (water to water, the user's Q3). bake/side_pieces/side_pieces.py's T3 counts the land only where this is None."""
+    (water to water, the user's Q3). bake/side_pieces/side_pieces.py's T3 counts the land only where this is None. On a way out of a house of `pads`
+    (pads_of()) the house and a street before it are land."""
     ca, cb = classes_of(edge)
+    if pads and leaves_a_house(edge, pads):
+        ca, cb = ("land" if str(edge.get(end)) in pads or kind == "city" else kind for end, kind in (("a", ca), ("b", cb)))
     reason = SKIP_CLASSES.get(ca) or SKIP_CLASSES.get(cb)
     return reason or ("swum" if ca == "water" and cb == "water" else None)
 
 
-def walked_ways(edges, sides, plates, names=None, stairs=(), walks=None):
+def walked_ways(edges, sides, plates, names=None, stairs=(), walks=None, pads=None):
     """The walked ways and the exempt ones: ([way], Counter of exempt reasons). A way is {key, a, b, cx, cy, ax, ay, water, made}: its centre on
     the side (world units, room centres at cell * CELL), the unit axis from a to b, whether one end is water, whether it is a made way (a ROAD room or
     words that name a road, trail, path, stair...). `plates`: surface.json's plates (`c` in cells); `sides`: sides.json's sides (an entrance's `at`
@@ -88,24 +105,26 @@ def walked_ways(edges, sides, plates, names=None, stairs=(), walks=None):
     `climb` (the climb word, "" for none) and `built`; a way the words call sheer or blocked is exempt ("blocked by words"). `stairs`: the
     pairs (a, b) a socket's fit check laid a stair on (surface.json `sockets`, bake/sockets/socket_fit.py stairs(); the user, 2026-11-15, Weathertop's
     north path: "a stair cut into the hill"): a made way whose climb is that stair, its steps built (hewn), whatever its words say. `walks`: the
-    hand's walks (bake/inputs/hand_readers.py walk_grades(): {frozenset({a, b}): grade}): such a way's `grade`, which grade_way() lays it at (rise over run)."""
+    hand's walks (bake/inputs/hand_readers.py walk_grades(): {frozenset({a, b}): grade}): such a way's `grade`, which grade_way() lays it at (rise over run). `pads`: pads_of(); a
+    house's way out has the DOOR_GRADES grade_way() tries (`grades`, rise over run)."""
     names = names or {}
     walks = walks or {}
+    pads = pads or {}
     stairs = {frozenset((str(a), str(b))) for a, b in stairs}
     out, exempt = [], Counter()
     for e in edges:
         if e.get("kind") not in ("open", "opening", "drawn") or not e.get("b"):
             continue
         ca, cb = classes_of(e)
-        reason = class_reason(e)
+        reason, housed = class_reason(e, pads), leaves_a_house(e, pads)
         pa, pb = plates.get(str(e["a"])), plates.get(str(e["b"]))
-        if reason is None and (pa is None or pb is None or pa.get("class") == "city" or pb.get("class") == "city"):
+        if reason is None and (pa is None or pb is None or (not housed and "city" in (pa.get("class"), pb.get("class")))):
             reason = "plate" if pa is None or pb is None else "city"
         if reason is None and (pa.get("kind") == "bridge" or pb.get("kind") == "bridge" or is_deck(pa) or is_deck(pb)):
             reason = "bridge"
         rec = sides.get(e["key"]) or {}
         ent = rec.get("entrance")
-        if reason is None and ent and (rec.get("secret") or ent.get("state") == "secret" or rec.get("frame") == "plate"):
+        if reason is None and ent and not housed and (rec.get("secret") or ent.get("state") == "secret" or rec.get("frame") == "plate"):
             reason = "closed until found" if rec.get("frame") != "plate" else "plate"
         if reason:
             exempt[reason] += 1
@@ -135,6 +154,8 @@ def walked_ways(edges, sides, plates, names=None, stairs=(), walks=None):
         grade = walks.get(frozenset((str(e["a"]), str(e["b"]))))
         if grade is not None:
             out[-1]["grade"] = float(grade)
+        elif housed:
+            out[-1]["grades"] = DOOR_GRADES
     return out, exempt
 
 
@@ -155,6 +176,12 @@ def way_limits(way):
         return WALK, GRADE
     s = min(GRADE, float(way["grade"]) * STEP)
     return s, s
+
+
+def first_limit(way):
+    """The step grade_way() tests a way by at its turn: a house's way (`grades`) by its gentlest grade."""
+    grades = way.get("grades")
+    return way_limits(dict(way, grade=grades[0]) if grades else way)[0]
 
 
 def graded(h, s=GRADE, fixed=None):
@@ -322,11 +349,11 @@ def profile(land, way, half):
 
 
 def table_of(ways):
-    """Many ways as one: line() and profile() read it like a single way and answer with a row for each; `limit`: each one's step (way_limits())."""
+    """Many ways as one: line() and profile() read it like a single way and answer with a row for each; `limit`: each one's step (first_limit())."""
     def column(values, kind):
         return np.array(values, kind).reshape(-1, 1)
     return {**{name: column([w[name] for w in ways], float) for name in ("cx", "cy", "ax", "ay")},
-            "water": column([bool(w.get("water")) for w in ways], bool), "limit": column([way_limits(w)[0] for w in ways], float)}
+            "water": column([bool(w.get("water")) for w in ways], bool), "limit": column([first_limit(w) for w in ways], float)}
 
 
 def read_boxes(land, table):
@@ -427,7 +454,14 @@ def grade_way(land, way, seed=0):
     """One way: (outcome, points set). Outcomes: ok (the land already met the rule), graded, lengthened, steps; notched (graded only with the
     stands' and cores' points of its strip let go, land.loose); and the ways left steep, with the reason: steep:held (the steps lie on held or wet
     points: a plate's middle, a door, the water), steep:face (a point would move more than MOST: a face, for a cleft or steps), steep:far (the ends
-    too far apart in height even at LONG_LEN). A way left steep keeps the land it came with."""
+    too far apart in height even at LONG_LEN). A way left steep keeps the land it came with. A way of several `grades` is laid at the first that
+    fits, and by the walk rule where none does."""
+    for grade in way.get("grades") or ():
+        trial = {**{k: v for k, v in way.items() if k != "grades"}, "grade": grade}
+        found = grade_way(land, trial, seed)
+        if not found[0].startswith("steep"):
+            way.update(trial)
+            return found
     if not steep(profile(land, way, HALF_LEN)[1], way_limits(way)[0]):
         return "ok", 0
     outcome, n = _grade(land, way, seed)
@@ -626,13 +660,27 @@ def ways_of_folder(world, map_path=None):
         names = {m.id: (m.name, m.terrain, m.desc) for m in mapxml.rooms_of(map_path)}
     stairs = [p for row in (surface.get("sockets") or {}).get("list") or [] for p in row.get("stairs") or ()]
     from bake.inputs.hand_readers import read_land_extras, walk_grades
-    return walked_ways(edges, sides, surface["plates"], names, stairs, walk_grades(read_land_extras()["walks"]))
+    return walked_ways(edges, sides, surface["plates"], names, stairs, walk_grades(read_land_extras()["walks"]), pads_of(surface))
 
 
 def middles_mask(shape, box, plates):
     """Bool: every plate's middle, MIDDLE units about its centre (pits.held_mask()'s disc): where a room's floor is read, never notched."""
     from bake.land import pits
     return pits.held_mask(shape, box, {k: {"c": p["c"], "rim": [MIDDLE]} for k, p in plates.items()}, (), None, PER)
+
+
+def pads_mask(shape, box, surface):
+    """Bool: the points of every laid house pad (surface.json `house_pads`: `centre` cells, `half` units): the level ground under a house."""
+    out = np.zeros(shape, bool)
+    for row in (surface.get("house_pads") or {}).get("list") or ():
+        if not row.get("laid"):
+            continue
+        (x, y), (hx, hy) = row["centre"], (half / CELL for half in row["half"])
+        west, east = ((side - (box["west"] - 0.5)) * PER - 0.5 for side in (x - hx, x + hx))
+        north, south = (((box["north"] + 0.5) - side) * PER - 0.5 for side in (y + hy, y - hy))
+        rows, columns = (slice(max(math.ceil(a - 1e-6), 0), max(math.floor(b + 1e-6) + 1, 0)) for a, b in ((north, south), (west, east)))
+        out[rows, columns] = True
+    return out
 
 
 def cores_mask(shape, rooms):
@@ -678,7 +726,9 @@ def apply(world, fine, box, held, wet, sheet, map_path=None, firm=None, water=No
     masks on the fine grid; `sheet`: the water's level per point (NaN dry); `firm`: the held points no notch lets go (doors, decks, open sides;
     None: all held are firm); `water`: the stage's water doc with its `closed_sides` (the disk's water.json has none yet in a bake).
     Returns the report (planes_faces.json `joined.side_land`)."""
-    loose = None if firm is None else held & ~firm & ~middles_mask(fine.shape, box, world.load("surface.json")["plates"]) \
+    house_pads = pads_mask(fine.shape, box, world.load("surface.json"))
+    held = held | house_pads
+    loose = None if firm is None else held & ~firm & ~house_pads & ~middles_mask(fine.shape, box, world.load("surface.json")["plates"]) \
         & ~cores_mask(fine.shape, world.load("heights.json").get("rooms") or {})
     water = water if water is not None else world.load("water.json") if world.exists("water.json") else None
     bank = None if water is None else bank_strips(fine.shape, box, world.load("surface.json")["plates"], water)

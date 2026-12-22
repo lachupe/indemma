@@ -14,7 +14,7 @@ sys.path.insert(0, ROOT)
 from bake.shared import count_bands as cb  # noqa: E402
 from bake.verification import checks  # noqa: E402
 
-VERIFY = os.path.join(ROOT, "bake", "verification", "checks.py")
+VERIFY = [os.path.join(ROOT, "bake", "verification", name) for name in ("checks.py", "place_checks.py")]
 USERS = ("tools/land_package.sh", "bake/props/decide.py", "tests/test_props_registry.py", "bake/tools/cave_shell_census.py", "bake/tools/vertical_ways_census.py",
     "bake/tools/place_walls_census.py", "tools/side_closers_census.py", "bake/tools/materials_census.py", "bake/tools/two_surfaces_census.py")
 
@@ -93,8 +93,11 @@ class Declared(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.table = checks.verify_bands()
-        with open(VERIFY, encoding="utf-8") as handle:
-            cls.found = verify_checks(handle.read())
+        text = ""
+        for path in VERIFY:
+            with open(path, encoding="utf-8") as handle:
+                text += handle.read().replace("from __future__ import annotations\n", "")
+        cls.found = verify_checks(text)
 
     def test_every_verify_check_is_rule_or_counting(self):
         rules, counting, prefixes, problems = self.found

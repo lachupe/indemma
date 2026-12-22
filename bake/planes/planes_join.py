@@ -129,6 +129,9 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
         return got
     world = as_folder(world)
     fine = np.array(load_fine(world)).astype(np.float32)
+    from bake.sockets import waterway
+    channels = waterway.Held((world.load("surface.json").get("sockets") or {}).get("list") or [], fine.shape,
+                             world.load("world.json")["box"]["west"], world.load("world.json")["box"]["north"], pf.FINE)
     guard = None                    # the cave mouths' land (mouth_land.Held), from when it is laid (below): every pass after it leaves it
     flat = [np.ravel_multi_index((h["rows"], h["columns"]), fine.shape) for h in held_faces if len(h["rows"])]
     faces = abrupt_face.Guard(fine.shape, np.concatenate(flat) if flat else (),
@@ -143,6 +146,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
             faces.hold(fine, name)
         if guard is not None:
             guard.hold(fine, name)
+        channels.hold(fine)
         clock.lap(name)
     doc = world.load("water.json")
     runs = read_runs(world)
@@ -193,7 +197,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
         cores = [r["core"] for rid, r in world.load("heights.json")["rooms"].items()
                  if r.get("core") and rid not in doc["rooms"]]
         before = final.copy()
-        banks = wbk.closed_side_banks(fine, final, doc, inputs, meta_box, plates_doc, cores, say=lambda m: print(m, flush=True))
+        banks = wbk.closed_side_banks(fine, final, doc, inputs, meta_box, plates_doc, cores, say=lambda m: print(m, flush=True), held=channels.mask)
         doc["checks"]["closed_sides"] = banks["sides"]
         doc["checks"]["closed_sides_banked"] = len(banks["banked"])
         doc.update(closed_sides=[list(b) for b in banks["closed"]], open_corners=banks["open_corners"])
@@ -347,7 +351,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     open_strips = open_sides.checked_mask(fine.shape, meta["box"], surface_doc["plates"], (surface_doc.get("features") or {}).get("open_water") or [],
                                           pf.FINE, vacated=world.load("heights.json").get("vacated") or ())
     firm = firm | socket_fit.bed_mask((surface_doc.get("sockets") or {}).get("list") or [], fine.shape, meta["box"]["west"], meta["box"]["north"], pf.FINE,
-                                      open_strips)
+                                      open_strips) | channels.mask
     held = bank_rule.stand_hold(fine.shape, meta["box"], land_plates, plate_cores, final > 0, pf.FINE) | pits_.held_mask(fine.shape, meta["box"], middles, (), None, pf.FINE) | firm
     faces.release(canyon_beds_to_raise(faces, final))       # (a canyon's bed dry beside water is a bank: raised to the water's edge, FEAT.227; walls and lips stay held)
     held = held | faces.mask                    # (the sharp faces' points: no bank, side land or tread moves them)
@@ -426,6 +430,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     socket_doc = world.load("surface.json")
     socket_rows = (socket_doc.get("sockets") or {}).get("list") or []
     held_beds = socket_fit.hold_beds(socket_rows, fine, meta["box"]["west"], meta["box"]["north"], pf.FINE, mouth_wet, open_strips)
+    channels.hold(fine)
     if held_beds:
         print("planes and faces: the AWAY gems' beds held at their levels: %s" % ", ".join("%s %d" % kv for kv in sorted(held_beds.items())), flush=True)
     socket_fails = socket_fit.post(socket_rows, side_land.Fine(fine, meta["box"]["west"], meta["box"]["north"]).at,

@@ -162,8 +162,8 @@ between reaches are `foam`, `cascade` or `fall`. Output: `water.bin` and `water.
    through `piece_runner.in_order()` (PERF.77). Each object names the boxes it reads and writes. An object starts once every earlier
    object whose box meets its own is committed, and commits go in today's order in the stage's process, so the bytes are the serial
    pass's. With `BAKE_PIECE_CHECK=1` a worker sees poison outside its boxes, so a read past a box shows in a test. The edge table is
-   parsed once per stage (`WorldFolder.parsed()`). The walked ways are all tested at once in the stage's process, and only those steeper than the
-   walk rule are graded, in key order (`side_land.grade_all()`): no way is a piece of the store.
+   parsed once per stage (`WorldFolder.parsed()`). The walked ways are all tested at once in the stage's process, and only those steeper than their
+   rule (the walk rule, a hand's walk, the gentlest grade of a house's door) are graded, in key order (`side_land.grade_all()`): no way is a piece of the store.
 Every natural face the stage makes stands on one wandering line, `bake/land/face_line.py` (the user: nothing natural on a cell line):
 a face band's top off the bisector of the two stand areas (within the gap the band leaves, `bounded()`), a side strip's, a word
 cliff's and a land feature's foot, an up/down step's cut, the massifs' plateau parting (each rect read at the warped point). One

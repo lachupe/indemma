@@ -231,7 +231,7 @@ from the shipped far levels alone.
   the level by the pixel's size.
 - The variants are compiled before anything is baked (`warm_step()`, FIX.573). They are the warm-up's
   heavy kinds, the same materials it compiles (`WarmMaterials.of()`): where this start's warm-up showed both after a
-  wait that went through (`ShaderWarmup.compiled_ahead()`, read again each frame it waits), the bake starts at once;
+  wait that went through (MapLighting's `FeatureWarm.seen`, read again each frame it waits), the bake starts at once;
   otherwise `warm_step()` shows hidden pieces of them and waits `CompileWait.begin_rounds()`: a high marker, then every
   worker thread broken off since, twice on every start (a pipeline's task waits inside its worker for its shader's
   compile, and the stamp does not see an edited shader), never the pool's quiet (FIX.1415: the quiet rule waited

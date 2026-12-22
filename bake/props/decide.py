@@ -727,7 +727,7 @@ class Baker:
             if near_at < 0 or not norm(quote):
                 decide('unquoted')
                 return
-        kind, look, unwritten = y13_look(kind, p, room.get('terrain'), ctx['key'])
+        kind, look, unwritten = y13_look(kind, p, room.get('terrain'), ctx['key'], norm(room.get('name', '')) + ' ' + words)
         if unwritten:
             decide('placement')
             return

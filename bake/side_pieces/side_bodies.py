@@ -19,7 +19,7 @@ import math
 import random
 import re
 
-from bake.land import course_heights
+from bake.shared import course_heights
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.inputs import sky as room_sky
@@ -48,7 +48,7 @@ WALL_WORDS = {
 BARE_STONE = re.compile(r"\b(stone)\b")
 GARDEN = re.compile(r"\b(low|little|small|crumbl\w*|broken|borken|ruined|lawns?|gardens?|yards?|houses?|cottages?|courtyards?|fields?|pastures?)\b")
 PALISADE_H = course_heights.height_of("palisade")
-HEDGE_H = 2.2
+HEDGE_H = course_heights.height_of("hedge")
 
 
 def body_of(rec):
@@ -330,12 +330,18 @@ def lay_palisade(sp, g, rng, e, u0=0.0, u1=None, role="core"):
     return out
 
 
-def lay_hedge(sp, g, rng, e):
-    """A dense straight hedge band with a bank and a ditch on the outside (the positive side, away from the city rooms)."""
+def lay_hedge(sp, g, rng, e, mounds=True, height=HEDGE_H):
+    """A dense straight hedge band, `height` tall; with `mounds` a small bank and ditch on the outside (the positive side, away from the city rooms), the stand-in
+    for a dike no hand has stated. A town that states its dike has it in its land (bake/inputs/earthworks_spec.py), and its hedges stand alone."""
     out = []
-    n = max(1, int(math.ceil(g.L / 1.2)))
+    width = course_heights.hedge_width(height)
+    _mesh, wide, tall, *_ = sp.SPEC["hedgerow"]
+    grown = tall * (width / wide) ** 0.6
+    n = max(1, int(math.ceil(g.L / (width / 1.5))))
     for i in range(n):
-        out.append(sp.make(g, rng, "hedgerow", "core", (i + 0.5) * g.L / n, 1.8, 0.0, HEDGE_H / 1.5))
+        out.append(sp.make(g, rng, "hedgerow", "core", (i + 0.5) * g.L / n, width, 0.0, height / grown))
+    if not mounds:
+        return out
     m = max(1, int(math.ceil(g.L / 1.4)))
     for i in range(m):
         u = (i + 0.5) * g.L / m

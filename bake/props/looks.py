@@ -99,11 +99,15 @@ def fungus_look(what):
     return 'glowing' if look in ('luminous', 'luminescent', 'bioluminescent', 'phosphorescent') else look
 
 
-def y13_look(kind, p, terrain, key=''):
+INN_NAMED = re.compile(r'\b(prancing pony)\b')
+INN_BOARD = re.compile(r'\bsign ?boards?\b|\bsign of the\b')
+
+
+def y13_look(kind, p, terrain, key='', place=''):
     """(kind, appearance, reason) for a reading prop of Y.13's kinds: a corpse the words hang is the hanged one, any other
     by its words (corpse_look(): skeleton, body or carcass); a rope
     hung or dangling is `hanging`; a pool `frozen` or `murky` by its words; a table of stone, marble, granite or rock by
-    its `what` (FIX.48). reason (a census line) when it is not written:
+    its `what` (FIX.48); a sign in a place whose name, description or contents (`place`) speak of an inn and of its board carries that inn's own. reason (a census line) when it is not written:
     a nest aloft (props stand on the ground), a pool in a room the map types water (the room is the water)."""
     text = ('%s; %s' % (p.get('what', ''), p.get('where', ''))).lower()
     if kind == 'mushrooms' and terrain in CAVE_TERRAIN:
@@ -121,6 +125,9 @@ def y13_look(kind, p, terrain, key=''):
     if kind == 'table':
         stone = TABLE_STONE.search(str(p.get('what', '')).lower())
         return kind, stone.group(1) if stone else '', ''
+    if kind == 'sign_trade':
+        inn = INN_NAMED.search(place)
+        return kind, inn.group(1).replace(' ', '_') if inn and INN_BOARD.search(place) else '', ''
     if kind == 'nest' and ALOFT.search(text):
         return kind, '', 'a nest in a tree or out of reach: props stand on the ground (Y.13)'
     if kind == 'pool':

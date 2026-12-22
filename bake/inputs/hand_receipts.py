@@ -36,7 +36,7 @@ WAY_RECEIPTS = "bake/ways/way_receipts.py"
 HOUSES, DOORS, SPACES, LOOKS, LAND, PROPS = "FIX.1295", "FIX.1296", "FIX.1301", "FIX.1298", "FIX.1299", "FIX.1300"
 ROOM_FIELD_ANSWERS = {
     "elevation": ("receipt", "bake/land/story.py"),
-    **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "boundaries", "side_kinds", "suppress", "hand")},
+    **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "instance_grade", "boundaries", "side_kinds", "suppress", "hand")},
     "note": ("words", "a note for people: applies nothing"),
     "server_id": ("words", "names the room: applies nothing"),
     "fingerprints": ("words", "names the room: applies nothing"),

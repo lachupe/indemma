@@ -117,7 +117,7 @@ class Ways:
 
     def plate_fitted(self, rid, placed):
         finish = room_finish.finish_of_room(self.w, rid) if rid in self.rooms() else ws.FINISHED
-        return plate_fit.fit_on_plate(self.laid, rid, placed, finish)
+        return plate_fit.fit_on_plate(self.laid, rid, placed, finish, None if self.laid.land_holds(rid) else self.depths(rid))
 
     def leads_back(self, far, direction, rid):
         return rid in self.w.catalogue.targets(far, direction)
@@ -233,6 +233,8 @@ class Ways:
                 spot = stand.inside_stand(self, who, direction, placed, lean_side)
                 placed = spot if stand.feature_way(w, who) else stand.shorter_walk([spot, placed], stand.walk_ends(doorways, result))
                 fit_pending = direction == "down" and not handed and not death_open
+            if direction == "down" and not (handed or modelled or death_open) and by in ("described", "toward", "default"):
+                fit_pending = fit_pending or bool(plate_fit.channel_of(laid, rid))
             anchor.update(placed)
             if not death_open and by != "shell" and not over and not modelled and ground_reach.applies(laid, rid, far) and not handed:
                 anchor["way"] = kind
@@ -268,6 +270,9 @@ class Ways:
                 well_ways.arrange(result, depths_of, doorways, (KEEP, KEEP) if laid.land_holds(rid) else None)
         room_clear.clear_of_rooms(laid, rid, result, depths_of, doorways, fars)
         way_lean.lean(self, rid, result, depths_of, doorways)
+        down = result.get("down")
+        if down and not ws.arrow_only(down) and plate_fit.over_channel(laid, rid, down):
+            down.update(fit_plate=True, plate_fit=plate_fit.NOWHERE)
         return result
 
     def drawer_rank(self, rid, direction, anchor):

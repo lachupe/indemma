@@ -434,7 +434,7 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 	var plan: Dictionary = PropArrangement.read(text) if set_of.is_empty() \
 		else PropArrangement.read(text, str(set_of["words"]), str(set_of["plural"]))
 	if not told.strip_edges().is_empty():
-		var placed_by: Dictionary = PropArrangement.read("things " + told, "\\b(things)\\b", "^things$")
+		var placed_by: Dictionary = PropArrangement.place_of(told)
 		if not str(placed_by["kind"]).is_empty():
 			plan["kind"] = placed_by["kind"]
 			plan["toward"] = placed_by["toward"]
@@ -872,6 +872,7 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			continue
 		var offset := Vector3(float(piece.get("dx", 0.0)), float(piece.get("dy", 0.0)), float(piece.get("dz", 0.0)))
 		var node: Node3D = null
+		var board: MeshInstance3D = null
 		var turn: float = 0.0
 		var smial: Node3D = SmialModel.prop_piece(piece) if piece.has("smial") else null
 		if smial != null:
@@ -889,6 +890,8 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 				view.model = NatureMeshes.mesh(str(piece["model"]))
 			view.variety = PropPrefabs.variety_of(("%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index]).hash())
 			PropPrefabs.build(view, str(piece["procedural"]), appearance)
+			if str(piece["procedural"]) == "trade_sign" and appearance in SignKit.PAINTED:
+				board = HouseKitParts.hang_sign(view, appearance)
 			view.scale = Vector3.ONE * float(piece.get("scale", 1.0))
 			node = view
 		else:
@@ -919,10 +922,11 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 		plant = plant and not piece.has("procedural") and not piece.has("town") \
 			and (NatureKit.is_plant(str(piece.get("piece", ""))) or NatureKit.is_plant(str((entry as Dictionary).get("piece", ""))))
 		parent.add_child(node)
-		if watch and room != null and room.queue_prop.is_valid() and node is MeshInstance3D:
-			var missing: PackedStringArray = KitLoad.paths_of((node as MeshInstance3D).mesh)
+		var drawn: MeshInstance3D = board if board != null else node as MeshInstance3D
+		if watch and room != null and room.queue_prop.is_valid() and drawn != null:
+			var missing: PackedStringArray = KitLoad.paths_of(drawn.mesh)
 			if not missing.is_empty():
-				node.set_meta(ModelMeshes.LOCAL_RENEWAL, true)
+				drawn.set_meta(ModelMeshes.LOCAL_RENEWAL, true)
 				paths.append_array(missing)
 	var extent: AABB = extent_of(holder, true)
 	holder.set_meta("extent", extent)
