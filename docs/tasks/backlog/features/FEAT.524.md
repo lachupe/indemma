@@ -106,3 +106,7 @@ The user, 2026-12-22, asked by the session Wrapping up whether to build the fadi
 ## Fading review, 2026-12-22
 
 HOLD at 258c9ead32: a mesh's transparency shows on Forward+ only, so Mobile drew nothing. Rebuilt on see-through materials, which all renderers draw. Left as known limits: a sneaking line that comes before Room.Chars Add or Remove may veil a look-alike for 2 s; a sneaking rider's mount is veiled, not the rider. The door fade uses the same property and so never shows on Mobile: older than this work, worth its own ticket. No pictures: the user said "skip more screenshots for now" and has not asked for these.
+
+## Pictures, 2026-12-22
+
+The user, 2026-12-22, asked by the session Wrapping up "Take two pictures of the stealth fading this afternoon?": "Yes, take them". Two only, after the fading's review and tests, each with a solid figure beside the faded one. The fading lands only after the user's yes to them.
