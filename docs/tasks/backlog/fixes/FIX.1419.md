@@ -6,8 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
-topic_plan: "docs/plan/bake-track.md"
+verification: {"test": "test_godot_reach.py, test_landing_kind.py"}
+topic_plan: "self"
+fast_check: "tests.test_godot_reach, tests.test_landing_kind"
+deep_check: "none: no step wakes"
 ---
 
 # FIX.1419 — The landing kind calls a shader change runtime code only, but the bake's far step wakes on it: the Godot reach never follows shaders or their includes
