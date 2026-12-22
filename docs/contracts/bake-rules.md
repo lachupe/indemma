@@ -231,7 +231,8 @@ layer.
 *Held by* review until FIX.1401 lands with its test. *From* 0526, 0529.
 
 **6.2 An edit that cannot be applied is reported,** with its room and the reason. It never disappears without a word.
-*Held by* `test_hand_receipts_baked.HandReceiptsBaked`, after the bake. *From* 0526, FIX.832.
+*Held in part by* the check `hand_receipts` of step `10`, which stops the bake; `test_hand_receipts_baked.HandReceiptsBaked` tries its rule. *From* 0526,
+FIX.832.
 
 **6.3 A small edit has no way of its own.** One moved room or portal goes through the same code as every other change. It is fast because of part 3.
 *Held by* review. *From* 0526.
@@ -328,7 +329,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 1.3 1.5 | `7p`, `7c`, `7k` and `9` write six files of step 5 again, so nobody reads the first ones | FEAT.586 |
 | 1.4 | The layout is laid seven times in one bake: once each in `3l`, `6e`, `6w` and `8s`, three times in `8` | FEAT.599 |
 | 1.4 | Steps from `5` on take the rooms' places from a copy that a Godot tool lays out before the bake (`bake` in `found.json`) | FEAT.615 |
-| 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, and `masses.json`, `unstacked_ups.json` and `paint_classes.bin` of `7` | FEAT.586 |
+| 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, and `masses.json` and `unstacked_ups.json` of `7`; `paint_classes.bin` of `7` is opened only to compare its own sum | FEAT.586 |
 | 1.6 | `8t` builds the rooms in Godot, although no shader draws there | FEAT.586 |
 | 1.7 | `8f` saves no tile before the plant cover of all tiles is worked out, 352 seconds of a cold run | PERF.174 |
 | 2.1 4.1 | After a bake that kept its rooms, `8t` watches one of the 91 model parts it uses, so a changed part does not wake it | FIX.1404 |
@@ -360,8 +361,8 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 6.1 | Only the last layout run reads the file of the retired editor, where one move and two tree sizes still stand alone; the release check leaves nested spaces out | FIX.1401 |
 | 6.1 | Three readers of floors and ground kinds pass over the hand layer | FIX.1348 |
 | 6.3 | A single moved portal has a way of its own through the runner and seven modules | PERF.180 |
-| 7.2 | `7y` judges the land; the checks of rooms, sides, caves, ways and pictures still run at the end, in step `10` | FEAT.709 |
-| 7.5 | 18 counts still stop `10` when they pass a number, and one stops `props` | FIX.737 |
+| 7.2 | `7y` judges the land; the checks of rooms, sides, caves, ways and pictures still run at the end, in step `10`, and so does `water_spikes`, which reads only files of `7` and `7c` | FEAT.709 |
+| 7.5 | 18 counts still stop `7y` when they pass a number, `water_spikes` stops `10`, and one stops `props` | FIX.737 |
 
 ## Decisions behind the rules
 
