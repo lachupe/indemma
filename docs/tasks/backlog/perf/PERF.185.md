@@ -53,3 +53,7 @@ Fast: shader_compile_smoke; the audit's samepic.py on its water scenes. Deep: th
 Updated: 2026-12-22
 Next action: a worker of the Shaders track.
 Blockers / unverified: none
+
+## Note 2026-12-22
+
+Fresh review r1 (Opus, high effort; storage topics/shaders-1221/185-review-r1.md): LAND AFTER FIXES. F1 (high): in water_surface_body the branch put chop's 1.6 multiply inside the if and slope's 0.07 multiply after it, a constant chain a GPU compiler may fold on main; ordinary room water (open_sea 0) could change in the last bit. Fix: chop and slope in one block as on main. The reach is safe (swell scale 0.25 is a power of two, chop's next multiply varies). F2/F4/F5 (kit): sign-of-zero count fixed, a second verdict line for sign-only NORMAL differences at skipped pixels, 8 control pairs, dumps in batches (peak disk under 1 GB). F3: a signed zero in NORMAL cannot change a game pixel (every reader traced). F6: trailers at hand-over. F7: the surface skip pays only on a see-through sea room's WaterSeen sheet; the audit's 'room water 4.42 -> 0.70' is not this change's gain; the worker looks for one such room or 'none'. F8: view 33 (103969 from above, orbit 0/0.8/21) appended to the capture list A before any run. Fix round sent to the worker 04:40; no Godot, no GPU by the worker.
