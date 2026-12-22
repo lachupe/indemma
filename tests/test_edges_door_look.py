@@ -1,11 +1,15 @@
+import gzip
+import json
 import os
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.edges import door_look  # noqa: E402
+from tools import readings_exits  # noqa: E402
 
 KIT = {"cause": "building", "family": "worked", "kit": "mannish"}
 CAVE = {"cause": "cave", "family": "natural", "kit": ""}
@@ -178,6 +182,51 @@ class WhatASecretShows(unittest.TestCase):
     def test_the_hidden_flag_is_read_from_the_doors_flags(self):
         self.assertTrue(door_look.of(facts({"flags": ["HIDDEN"]}))["hidden"])
         self.assertFalse(door_look.of(facts())["hidden"])
+
+
+def told(kind, look="", said="stated", far=None, **door):
+    own = {"kind": kind, "look": look, "material": "", "said": said}
+    return door_look.of(facts(dict({"secret": True}, **door), words=[own, far or {}]))
+
+
+class AnOpeningTheRoomsOwnWordsName(unittest.TestCase):
+    def shown(self, look):
+        return look["described"], look["leaf"], look["found_leaf"], look["secret"]
+
+    def test_a_doorway_shows_open_with_no_leaf(self):
+        self.assertEqual(self.shown(told("doorway")), (True, "none", "", True))
+
+    def test_a_curtain_shows_as_a_hanging(self):
+        self.assertEqual(self.shown(told("curtain")), (True, "cloth", "", True))
+
+    def test_a_flap_shows_as_a_hanging(self):
+        self.assertEqual(self.shown(told("doorway", "large hide flap")), (True, "cloth", "", True))
+
+    def test_a_drapery_shows_as_a_hanging(self):
+        self.assertEqual(self.shown(told("doorway", "rough drapery of hides")), (True, "cloth", "", True))
+
+    def test_a_doorway_barely_made_out_stays_covered_where_a_stated_one_shows(self):
+        self.assertEqual([told("doorway", said=said)["described"] for said in ("stated", "context")], [True, False])
+        self.assertEqual(told("doorway", said="context")["leaf"], "plank")
+
+    def test_a_door_stated_from_the_other_room_keeps_its_leaf(self):
+        far = {"kind": "door", "said": "stated"}
+        self.assertEqual(self.shown(told("doorway", far=far))[:2], (True, "plank"))
+
+    def test_a_named_door_is_not_opened_by_a_doorway(self):
+        look = told("doorway", named="panel", called="panel")
+        self.assertEqual((look["described"], look["leaf"]), (False, "plank"))
+
+    def test_a_way_that_is_no_secret_keeps_its_leaf(self):
+        self.assertEqual(leaf(facts(words=[{"kind": "doorway", "said": "stated"}, {}])), "plank")
+
+
+class TheTableOfRead(unittest.TestCase):
+    def test_a_doorway_the_reading_states_reaches_the_table(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with gzip.open(os.path.join(folder, "made.jsonl.gz"), "wt", encoding="utf-8") as handle:
+                handle.write(json.dumps({"key": "k", "exits": {"south": {"kind": ["doorway", "stated", "an open doorway"]}}}) + "\n")
+            self.assertEqual(readings_exits.rows(folder)[0], {"k": {"south": ["doorway", "", "", "stated"]}})
 
 
 class Lids(unittest.TestCase):

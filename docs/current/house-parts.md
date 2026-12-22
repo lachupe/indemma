@@ -216,7 +216,7 @@ Inn, shop and smithy have a front (`tools/house_lab/trade_front.py`): a gable to
 
 A way that is `covered` on either face of its way row is no doorway of the design: a player on that side must not see from the wall that a door is there. A secret
 way that is not covered has its door described openly (`door_look.described_openly`, ADR 0504), and the game draws it from the start. Each face is covered or not by its own
-room's words (`Doors.covers`, FIX.1508). A house front is one piece, so a way that one room names and the other does not is a hidden way of the design.
+room's words (`Doors.covers`, FIX.1508); a doorway, curtain, flap or drapery they state counts and shows as that opening, not as a door (FIX.1532). A house front is one piece, so a way that one room names and the other does not is a hidden way of the design.
 
 **Door parts.** The name carries a hidden way with a mark of its own: `hw275x340` a hidden way in the west wall, `gwloaf` the front a trade has behind it (counter and,
 with a word, a sign), only where no open way has the front. The file is then two things. Its base is the house without its hidden ways, the same bytes wherever they are;
