@@ -208,6 +208,8 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
   where it stands, a removed one goes, a new one is appended to a last section `# Added in the editor` (a new
   `#include` with the file's other includes). Only `core.txt` and a character's file are written; an include file and
   the shipped files are read only, and a change to one of their lines goes into the file above.
+- **Included files stay in memory** (`ConfigTree`): a changed rule lays the files again without reading them. They are
+  read again at a reload, and a file whose `#include` is new is read then.
 - **Templates** are copied once (ADR 0359). A fresh `core.txt` teaches group chat with `gt`. Mage and warrior
   templates supply example buttons without overriding any keys. Other classes start with just `#include core`.
   Existing files stay as the player left them. Personal files use the ordinary `#import` and `#import -char` paths.

@@ -52,7 +52,11 @@ const QUIET_SAID: Dictionary = {
 ## _ready(). Null for a sheet standing on its own, which then shows nothing and sends nothing.
 var ctx: Contexts = null
 ## The key table: the HUD's, or the defaults where there is no HUD (a test's bare explorer).
-var bindings: InputBindings = InputBindings.as_shipped()
+var bindings: InputBindings:
+	get:
+		if bindings == null:
+			bindings = InputBindings.as_shipped()
+		return bindings
 var window := WindowScript.new()
 var sheet: CharSheet = null
 var vitals: CharVitals = null

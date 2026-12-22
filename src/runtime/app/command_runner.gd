@@ -1287,7 +1287,8 @@ func mark_cells() -> void:
 func lay_bindings() -> PackedStringArray:
 	var resolver: InputBindings = bindings()
 	resolver.group_of = engine.group_of
-	engine.shipped = ConfigTree.system()
+	engine.shipped = engine.tree.system()
+	resolver.shipped = engine.tree.system()
 	places.read()
 	engine.check_bind = resolver.refusal
 	engine.developer = func() -> bool: return resolver.developer
@@ -1330,6 +1331,9 @@ func rules_stamps() -> Dictionary[String, String]:
 	for layer: InputProfile in engine.own_layers():
 		if layer.path.begins_with(root) and layer.path not in paths:
 			paths.append(layer.path)
+	for path: String in engine.tree.missing_paths():
+		if ConfigTree.has(path):
+			paths.append(path)
 	for path: String in paths:
 		stamps[path] = ConfigTree.stamp_of(path)
 	return stamps
@@ -1605,7 +1609,7 @@ func clear_bindings(why: String, kept: PackedStringArray, then: Callable) -> voi
 			if engine.tree.own_path(layer) in kept:
 				layer.bindings.clear()
 				engine.tree.save(layer)
-		engine.rules_edited()
+		engine.restack()
 		main_menu.lay_keys(main_menu.key_profile())
 	engine.said.emit(words, not why.is_empty())
 	if then.is_valid():

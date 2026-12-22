@@ -937,8 +937,9 @@ func save_raw() -> void:
 		return
 	if renames(into, key):
 		into.moves.append({"from": picked_key, "key": key, "line": line})
-		into.held(picked_key).erase(RuleRows.id_of(picked_key))
-	into.held(key)[RuleRows.id_of(key)] = trial.held(key)[RuleRows.id_of(key)]
+		into.drop_line(picked_key)
+	into.copy_line(trial, key)
+	engine.hold(into, key, trial.held(key)[RuleRows.id_of(key)])
 	engine.changed.emit(InputProfile.kind_of_key(key), into)
 	refresh()
 	pick(shown.find_custom(func(row: Array) -> bool: return str(row[RuleRows.INFO]["key"]) == key and str(row[3]) == into.name))
@@ -1035,7 +1036,7 @@ func moved_from() -> String:
 func remove_entry() -> void:
 	if raw_line and own(picked_from):
 		var from: InputProfile = engine.core if picked_from == "core" else engine.character
-		from.held(picked_key).erase(RuleRows.id_of(picked_key))
+		engine.drop(from, picked_key)
 		engine.changed.emit(InputProfile.kind_of_key(picked_key), from)
 		refresh()
 		new_entry()

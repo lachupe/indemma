@@ -64,7 +64,7 @@ var _answers: Dictionary[String, Answer] = {}
 static func shipped() -> Reactions:
 	if _shipped == null:
 		_shipped = Reactions.new()
-		_shipped.lay(rows_of(ConfigTree.system()))
+		_shipped.lay(rows_of(ConfigTree.read_system()))
 	return _shipped
 
 static func of_text(text: String) -> Reactions:

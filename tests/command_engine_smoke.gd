@@ -290,7 +290,7 @@ func run() -> void:
 	check(made.binding("play", "F5") == "bash $target" and made.core.bindings["play|F5"] == "kill $target", "#bind into Core and Character, Character wins")
 	typed(made, "#bind text:Ctrl+Enter=#leave")
 	check(made.binding("text", "Ctrl+Enter") == "#leave", "a binding in the text context")
-	made.shipped = ConfigTree.system()
+	made.shipped = made.tree.system()
 	check(not made.binding("dialog", "Escape").is_empty() and not made.binding("text", "Escape").is_empty(), "the shipped layers give Escape a command in dialog and text")
 	typed(made, "#unbind dialog:Escape")
 	check(made.binding("dialog", "Escape").is_empty() and made.core.bindings.has("dialog|Escape"), "#unbind over a default leaves an unbound entry")

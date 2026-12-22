@@ -117,7 +117,7 @@ var character := InputProfile.new(""):
 		_own = []
 		rules_edited()
 var tree := ConfigTree.new(ScriptRun.players(InputProfile.ROOT))
-var shipped: Array[InputProfile] = ConfigTree.system():
+var shipped: Array[InputProfile] = tree.system():
 	set(value):
 		shipped = value
 		rules_edited()
@@ -408,13 +408,17 @@ func hold(layer: InputProfile, key: String, row: Variant) -> void:
 	var over: InputProfile = holder(PackedStringArray([key]))
 	if over == layer or over == null or not layer.lines.has(key):
 		return
-	if layer == character or over.under == layer.name:
+	if over.under == layer.name or (layer == character and not key.begins_with("button|")):
 		layer.move_last(key)
 		restack()
 
 func drop(layer: InputProfile, key: String) -> void:
-	layer.held(key).erase(key.substr(key.find("|") + 1))
+	layer.drop_line(key)
 	restack()
+
+func _elsewhere(key: String, words: String) -> String:
+	var other: InputProfile = holder(PackedStringArray([key]))
+	return "" if other == null else words % other.name
 
 func files_text() -> PackedStringArray:
 	var lines: PackedStringArray = []
@@ -969,7 +973,7 @@ func _list(args: String) -> void:
 	if not valid_name(named) or parts.size() < 2 or InputBindings.list_options(parts[1]).size() < 2:
 		_fail("#list wants name=option, option ... (two options or more).")
 		return
-	layer.lists[named] = ", ".join(InputBindings.list_options(parts[1]))
+	hold(layer, "list|" + named, ", ".join(InputBindings.list_options(parts[1])))
 	said.emit("#list %s=%s (%s)." % [named, layer.lists[named], layer.name], false)
 	changed.emit("bindings", layer)
 
@@ -1008,7 +1012,7 @@ func _alias(args: String) -> void:
 	if parts.size() < 2:
 		said.emit("%s=%s" % [parts[0], alias_of(parts[0])] if has_alias(parts[0]) else "No alias %s." % parts[0], false)
 		return
-	layer.aliases[parts[0]] = parts[1]
+	hold(layer, "alias|" + parts[0], parts[1])
 	said.emit("Alias %s=%s (%s)." % [parts[0], parts[1], layer.name], false)
 	changed.emit("aliases", layer)
 
@@ -1017,12 +1021,13 @@ func _unalias(args: String) -> void:
 	if _stopped:
 		return
 	var name: String = str(picked[1])
-	var layer: InputProfile = picked[0] if picked[0] != null else (character if character.aliases.has(name) else core)
+	var key: String = "alias|" + name
+	var layer: InputProfile = picked[0] if picked[0] != null else owner_of(holder(PackedStringArray([key])))
 	if not layer.aliases.has(name):
-		_fail("#unalias: no alias %s in %s." % [name, layer.name])
+		_fail("#unalias: no alias %s in %s%s." % [name, layer.name, _elsewhere(key, " (it stands in %s)")])
 		return
-	layer.aliases.erase(name)
-	said.emit("Alias %s removed (%s)." % [name, layer.name], false)
+	drop(layer, key)
+	said.emit("Alias %s removed (%s)%s." % [name, layer.name, _elsewhere(key, ", still one in %s")], false)
 	changed.emit("aliases", layer)
 
 func _var(args: String, context: Dictionary = {}, worked: PackedStringArray = []) -> void:
@@ -1054,8 +1059,9 @@ func _var(args: String, context: Dictionary = {}, worked: PackedStringArray = []
 		return
 	set_var(parts[0], parts[1], context)
 	if picked[0] != null:
-		(picked[0] as InputProfile).vars[parts[0]] = parts[1]
-		changed.emit("vars", picked[0])
+		var layer: InputProfile = picked[0]
+		hold(layer, "var|" + parts[0], parts[1])
+		changed.emit("vars", layer)
 
 ## Hook: the runner listens for variables the game reads back (target): Callable(name, value, context), the
 ## context of the invocation that set it (what a click was on).
@@ -1078,7 +1084,8 @@ func _unvar(args: String) -> void:
 		_fail("#unvar: $%s is not set." % name)
 		return
 	vars.erase(name)
-	if layer != null and layer.vars.erase(name):
+	if layer != null and layer.vars.has(name):
+		drop(layer, "var|" + name)
 		changed.emit("vars", layer)
 
 func _bind(args: String) -> void:
@@ -1114,7 +1121,7 @@ func _bind(args: String) -> void:
 		_fail("#bind: %s is a developer command; tick Settings › Profiles & Data › Developer menu first." % InputBindings.first_word(parts[1]))
 		return
 	var held: String = binding(key.get_slice("|", 0), key.substr(key.find("|") + 1))
-	layer.bindings[key] = parts[1]
+	hold(layer, "bind|" + key, parts[1])
 	var took: String = " (it was %s)" % held if not held.is_empty() and held != parts[1] and not parts[1].is_empty() else ""
 	said.emit(("%s=%s (%s)%s." % [InputBindings.shown_key(key), parts[1], layer.name, took]) if not parts[1].is_empty()
 		else "%s unbound (%s)." % [InputBindings.shown_key(key), layer.name], false)
@@ -1133,28 +1140,21 @@ func _unbind(args: String) -> void:
 	if key.is_empty():
 		_fail("#unbind: %s is not a key, a mouse button or a click." % picked[1])
 		return
-	var layer: InputProfile = picked[0] if picked[0] != null else _binding_owner(key)
-	layer.bindings.erase(key)
+	var layer: InputProfile = picked[0] if picked[0] != null else owner_of(holder(PackedStringArray(["bind|" + key])))
+	drop(layer, "bind|" + key)
 	var context: String = key.get_slice("|", 0)
 	var input: String = key.substr(key.find("|") + 1)
 	if not binding(context, input).is_empty():
-		layer.bindings[key] = ""
+		hold(layer, "bind|" + key, "")
 	var left: String = binding(context, input)
 	said.emit("%s unbound (%s)%s." % [InputBindings.shown_key(key), layer.name,
 		"" if left.is_empty() else ", still %s in a later file" % left], false)
 	changed.emit("bindings", layer)
 
-func _binding_owner(key: String) -> InputProfile:
-	if character.character.is_empty():
-		return core
-	for layer: InputProfile in own_layers():
-		if (layer == character or layer.under == character.name) and layer.bindings.has(key):
-			return character
-	return core
-
 func reset_binding(key: String) -> void:
 	for layer: InputProfile in [core, character]:
-		if layer.bindings.erase(key):
+		if layer.bindings.has(key):
+			drop(layer, "bind|" + key)
 			said.emit("%s back to %s (%s)." % [InputBindings.shown_key(key), "shipped", layer.name], false)
 			changed.emit("bindings", layer)
 
@@ -1189,11 +1189,11 @@ func _button(args: String) -> void:
 	elif parts.size() < 2 or parts[1].strip_edges().is_empty():
 		_fail("#button wants label=command, or |name for a section (#unbutton takes one away).")
 		return
-	layer.buttons[parts[0]] = parts[1]
 	if icon == InputProfile.NO_ICON or InputProfile.is_section(parts[0]):
 		layer.button_icons.erase(parts[0])
 	elif not icon.is_empty():
 		layer.button_icons[parts[0]] = icon
+	hold(layer, "button|" + parts[0], parts[1])
 	said.emit("Button %s=%s (%s%s)." % [parts[0], parts[1], layer.name,
 		", icon " + layer.button_icons[parts[0]] if layer.button_icons.has(parts[0]) else ""], false)
 	changed.emit("buttons", layer)
@@ -1203,13 +1203,15 @@ func _unbutton(args: String) -> void:
 	if _stopped:
 		return
 	var label: String = str(picked[1])
-	var layer: InputProfile = picked[0] if picked[0] != null else (character if character.buttons.has(label) else core)
+	var key: String = "button|" + label
+	var layer: InputProfile = picked[0]
+	if layer == null:
+		layer = character if character.buttons.has(label) else owner_of(holder(PackedStringArray([key])))
 	if not layer.buttons.has(label):
-		_fail("#unbutton: no button %s in %s." % [label, layer.name])
+		_fail("#unbutton: no button %s in %s%s." % [label, layer.name, _elsewhere(key, " (it stands in %s)")])
 		return
-	layer.buttons.erase(label)
-	layer.button_icons.erase(label)
-	said.emit("Button %s removed (%s)." % [label, layer.name], false)
+	drop(layer, key)
+	said.emit("Button %s removed (%s)%s." % [label, layer.name, _elsewhere(key, ", still one in %s")], false)
 	changed.emit("buttons", layer)
 
 func _include(args: String, adding: bool) -> void:
