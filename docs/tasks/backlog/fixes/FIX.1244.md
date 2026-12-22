@@ -1,7 +1,7 @@
 ---
 id: "FIX.1244"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "96a7a92e5fc3 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 51c4855c (Antigravity subagent)", "day": "2026-12-19", "sha": "96a7a92e5f", "verdict": "land", "check": ["curtain_wall_seat_smoke"], "source": "reviewer's own transcript, Antigravity session 51c4855c (verdict PASS); it judged the diff of 96a7a92e5f, compared line by line on 2026-12-22", "landed": "96a7a92e5fc3 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["a9f18ae6f6a125cce9866e965a6e3684"]
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+visual_proof: {"landed": "96a7a92e5fc3 2026-12-19", "scope": "4a73e4833161b96470e8e63172d4c945a92be7f70690e0bdeb7819c6ff72fed7", "cameras": ["5616|4852.68:30.61:497.74:336.6:57.1"], "pictures": ["<keep>/finds/after-pictures/FIX.1244/9cd9242b428199720cab54b7992904565a9955cbf18acc578ffb9a01050715ef-2026-12-22-5616-player.png", "<keep>/finds/after-pictures/FIX.1244/072455703f5fca714369b523227e07be8f6560cced2a8ab3811d2b231c9e12ba-2026-12-22-5616-overview.png"], "condition": "Curtains hang flush on their wall/doorway face in 5616 instead of floating in room air", "head": "f8f05de054525a51b6ecc9060fa08fe56ebda73f", "reason": "yes: in The Hidden Passage 5616 both curtains hang at the wall's two faces across the east doorway and none stands out in the room (fix1244.png from the player's camera, fix1244-curtains.png from orbit 20 0.9 24, release v0.3.0, independent verifier). 5616-overview.png (round 3) agrees: nothing hangs free in the middle of the room."}
+closed: "2026-12-22"
 ---
 
 # FIX.1244 — Curtains hang in thin air inside the room, not on its wall (5616 The Hidden Passage)
@@ -79,3 +79,9 @@ Reopened 2026-12-22: request camera in request a9f18ae6f6a125cce9866e965a6e3684 
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests a9f18ae6f6a125cce9866e965a6e3684)
+
+## Verification 2026-12-22: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1244/9cd9242b428199720cab54b7992904565a9955cbf18acc578ffb9a01050715ef-2026-12-22-5616-player.png
+- <keep>/finds/after-pictures/FIX.1244/072455703f5fca714369b523227e07be8f6560cced2a8ab3811d2b231c9e12ba-2026-12-22-5616-overview.png
