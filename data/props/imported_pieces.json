@@ -8440,6 +8440,10 @@
 		},
 		"trees_1119_beech": {
 			"path": "res://assets/props/meshy-trees-1119/Tree_Beech.glb",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Beech_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Beech_LOD2.glb"
+			],
 			"width": 8.9385,
 			"depth": 8.5615,
 			"height": 15,
@@ -8451,6 +8455,10 @@
 		},
 		"trees_1119_birch": {
 			"path": "res://assets/props/meshy-trees-1119/Tree_Birch.glb",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Birch_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Birch_LOD2.glb"
+			],
 			"width": 4.8171,
 			"depth": 3.7094,
 			"height": 10,
@@ -8477,6 +8485,10 @@
 		},
 		"trees_1119_elm": {
 			"path": "res://assets/props/meshy-trees-1119/Tree_Elm.glb",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Elm_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Elm_LOD2.glb"
+			],
 			"width": 14.0299,
 			"depth": 11.6806,
 			"height": 16,
@@ -8488,6 +8500,10 @@
 		},
 		"trees_1119_fir": {
 			"path": "res://assets/props/meshy-trees-1119/Tree_Fir.glb",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Fir_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Fir_LOD2.glb"
+			],
 			"width": 4.6043,
 			"depth": 4.3453,
 			"height": 14,
@@ -8499,6 +8515,10 @@
 		},
 		"trees_1119_holly": {
 			"path": "res://assets/props/meshy-trees-1119/Tree_Holly.glb",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Holly_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Holly_LOD2.glb"
+			],
 			"width": 5.0748,
 			"depth": 3.7469,
 			"height": 6,
@@ -8510,6 +8530,10 @@
 		},
 		"trees_1119_mallorn": {
 			"path": "res://assets/props/meshy-trees-1119/Tree_Mallorn.glb",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Mallorn_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Mallorn_LOD2.glb"
+			],
 			"width": 19.841,
 			"depth": 15.0539,
 			"height": 30,
@@ -8521,6 +8545,10 @@
 		},
 		"trees_1119_pine": {
 			"path": "res://assets/props/meshy-trees-1119/Tree_Pine.glb",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Pine_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Pine_LOD2.glb"
+			],
 			"width": 10.308,
 			"depth": 6.4805,
 			"height": 16,
@@ -8532,6 +8560,10 @@
 		},
 		"trees_1119_willow": {
 			"path": "res://assets/props/meshy-trees-1119/Tree_Willow.glb",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Willow_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Willow_LOD2.glb"
+			],
 			"width": 11.0321,
 			"depth": 9.0252,
 			"height": 10,
@@ -8543,6 +8575,10 @@
 		},
 		"m1121_ash": {
 			"path": "res://assets/props/meshy-models-1121/Tree_Ash.glb",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Ash_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Ash_LOD2.glb"
+			],
 			"width": 9.3093,
 			"depth": 5.0719,
 			"height": 14,
@@ -8624,6 +8660,10 @@
 		},
 		"m1121_dead_leaning": {
 			"path": "res://assets/props/meshy-models-1121/Tree_Dead_Leaning.glb",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Dead_Leaning_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Dead_Leaning_LOD2.glb"
+			],
 			"width": 11.3875,
 			"depth": 5.1788,
 			"height": 7.8,
@@ -8635,6 +8675,10 @@
 		},
 		"m1121_dead_snag": {
 			"path": "res://assets/props/meshy-models-1121/Tree_Dead_Snag.glb",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Dead_Snag_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Dead_Snag_LOD2.glb"
+			],
 			"width": 2.0795,
 			"depth": 2.0641,
 			"height": 5,
@@ -8646,6 +8690,10 @@
 		},
 		"m1121_dead_spreading": {
 			"path": "res://assets/props/meshy-models-1121/Tree_Dead_Spreading.glb",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Dead_Spreading_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Dead_Spreading_LOD2.glb"
+			],
 			"width": 11.0,
 			"depth": 5.7788,
 			"height": 11,
@@ -8657,6 +8705,10 @@
 		},
 		"m1121_dead_tall": {
 			"path": "res://assets/props/meshy-models-1121/Tree_Dead_Tall_Bare.glb",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_LOD2.glb"
+			],
 			"width": 6.7938,
 			"depth": 3.7385,
 			"height": 15,
@@ -8758,6 +8810,10 @@
 		},
 		"m1121_mirkwood_oak": {
 			"path": "res://assets/props/meshy-models-1121/Tree_Mirkwood_Oak.glb",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Mirkwood_Oak_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Mirkwood_Oak_LOD2.glb"
+			],
 			"width": 15.2424,
 			"depth": 11.298,
 			"height": 16,
@@ -8779,6 +8835,10 @@
 		},
 		"m1121_poplar": {
 			"path": "res://assets/props/meshy-models-1121/Tree_Slender_Poplar.glb",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Slender_Poplar_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Slender_Poplar_LOD2.glb"
+			],
 			"width": 4.1581,
 			"depth": 3.6653,
 			"height": 15,
@@ -8910,6 +8970,10 @@
 		},
 		"m1121_yew": {
 			"path": "res://assets/props/meshy-models-1121/Tree_Yew.glb",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Yew_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Yew_LOD2.glb"
+			],
 			"width": 8.9062,
 			"depth": 6.5126,
 			"height": 8.0,
@@ -8921,6 +8985,10 @@
 		},
 		"m1121_young_broadleaf": {
 			"path": "res://assets/props/meshy-models-1121/Tree_Young_Broadleaf.glb",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Young_Broadleaf_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Young_Broadleaf_LOD2.glb"
+			],
 			"width": 2.4296,
 			"depth": 1.591,
 			"height": 4,
@@ -8932,6 +9000,10 @@
 		},
 		"m1121_young_fir": {
 			"path": "res://assets/props/meshy-models-1121/Tree_Young_Fir.glb",
+			"lod": [
+				"res://assets/props/meshy-models-1121/Tree_Young_Fir_LOD1.glb",
+				"res://assets/props/meshy-models-1121/Tree_Young_Fir_LOD2.glb"
+			],
 			"width": 1.5192,
 			"depth": 1.4977,
 			"height": 3,

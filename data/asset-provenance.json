@@ -28219,7 +28219,9 @@
 			"notes": [
 				"150 credits (10 x 15), jobs trees1119-001..010, raw models kept in keep/meshy/trees-1119/; never decimated, smoothing angle 35.",
 				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/trees-1119.json.",
-				"Tree_Broad_Oak_LOD1.glb and _LOD2.glb: made from Tree_Broad_Oak.glb with tools/blender/tree_levels.py (FEAT.321, 2026-12-22) and installed with tools/plant_levels.py; they draw patches of its own sheet."
+				"Tree_Broad_Oak_LOD1.glb and _LOD2.glb: made from Tree_Broad_Oak.glb with tools/blender/tree_levels.py (FEAT.321, 2026-12-22) and installed with tools/plant_levels.py; they draw patches of its own sheet.",
+				"The distance levels (_LOD1.glb, _LOD2.glb) of Tree_Beech, Tree_Birch, Tree_Elm, Tree_Holly, Tree_Mallorn: made from the full models with tools/blender/tree_levels.py (FEAT.321, 2026-12-22) and installed with tools/plant_levels.py; they draw patches of their own sheets.",
+				"The distance levels (_LOD1.glb, _LOD2.glb) of Tree_Fir, Tree_Pine, Tree_Willow: made from the full models with tools/blender/tree_reduced_levels.py (FEAT.321, 2026-12-22) and installed with tools/plant_levels.py; they draw patches of their own sheets."
 			],
 			"imported": "assets/props/meshy-trees-1119",
 			"files": [
@@ -28239,6 +28241,16 @@
 					"sha256": "90d9174bf73deb33bd3b49e80a6eec9fe3af0a50442b78f5cf40dcbc5f71a5ac"
 				},
 				{
+					"path": "assets/props/meshy-trees-1119/Tree_Beech_LOD1.glb",
+					"bytes": 140300,
+					"sha256": "5d6812e2a47e454bca9c57f99719ad5e76e677947b265baffc3886462f20032e"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Beech_LOD2.glb",
+					"bytes": 22112,
+					"sha256": "5837926d0f8aff40458799e0b2ae74a08e74ddcc56a9f39fdc4165b0844ca8ac"
+				},
+				{
 					"path": "assets/props/meshy-trees-1119/Tree_Beech_Image_0.jpg",
 					"bytes": 112370,
 					"sha256": "683f6e7369b574f48580afc372e0056753ace5de80c79a54caafc9152def0045"
@@ -28247,6 +28259,16 @@
 					"path": "assets/props/meshy-trees-1119/Tree_Birch.glb",
 					"bytes": 904960,
 					"sha256": "0197ca041ece4dac81997d828ee636ad5fd9c255dfc3aa7b87d529e8622c7c73"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Birch_LOD1.glb",
+					"bytes": 144296,
+					"sha256": "3eba7598c01a0168aef6f2433e6d8f17901fa5a1f8d6da4310743cb5b98ad515"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Birch_LOD2.glb",
+					"bytes": 22144,
+					"sha256": "dd2a20077b104f25890b72828b9d0cbf1bd9a6cb464162effba4c005549d6ca1"
 				},
 				{
 					"path": "assets/props/meshy-trees-1119/Tree_Birch_Image_0.jpg",
@@ -28279,6 +28301,16 @@
 					"sha256": "a2517cabcbbd9d2297fb8bd4413886f759c7c2fefdd478926889895d713d099f"
 				},
 				{
+					"path": "assets/props/meshy-trees-1119/Tree_Elm_LOD1.glb",
+					"bytes": 142200,
+					"sha256": "4546c7e2f06ad1cc604bc612923c5c7184e45c2669e1078028826b445b87c4f1"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Elm_LOD2.glb",
+					"bytes": 22648,
+					"sha256": "05adc67f16bc33028707c7adf67b0346cc403756a2e661970644abf2825ea2e9"
+				},
+				{
 					"path": "assets/props/meshy-trees-1119/Tree_Elm_Image_0.jpg",
 					"bytes": 104948,
 					"sha256": "bc558734dad42ec26b4f3c1bc90d6de427c9b61fd9d05d192e5988a76447dfd4"
@@ -28287,6 +28319,16 @@
 					"path": "assets/props/meshy-trees-1119/Tree_Fir.glb",
 					"bytes": 496404,
 					"sha256": "7c53b5a3348c409c4ad0c29a9cc3bbe6b8a067594222456f779c5522574d01f9"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Fir_LOD1.glb",
+					"bytes": 199028,
+					"sha256": "ff9ba255b6efb85afe1667b7f32ee7292adba73a71071daa94e1653cf00e70d8"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Fir_LOD2.glb",
+					"bytes": 22476,
+					"sha256": "532afff198cfa268d935e6c335ec6052308aeea34f3c6642a86ed9d05c6fd618"
 				},
 				{
 					"path": "assets/props/meshy-trees-1119/Tree_Fir_Image_0.jpg",
@@ -28299,6 +28341,16 @@
 					"sha256": "6e291816a397a78e13fa0d3b8248c8c28d892f5f1890c7d842d15f7fdb30add8"
 				},
 				{
+					"path": "assets/props/meshy-trees-1119/Tree_Holly_LOD1.glb",
+					"bytes": 139392,
+					"sha256": "296a8e193bf9e442072f0081d4e55ed7b4b0bd42bbcdf328f35cb2fa09d58b59"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Holly_LOD2.glb",
+					"bytes": 21836,
+					"sha256": "1e1ed9f2f468b353fbb9251a8f370a603e01399c7954dca781c0898337acea03"
+				},
+				{
 					"path": "assets/props/meshy-trees-1119/Tree_Holly_Image_0.jpg",
 					"bytes": 138340,
 					"sha256": "849fd699d763b8bd56927e335622bb7c7e468276360faabd9d70629ee869fd65"
@@ -28307,6 +28359,16 @@
 					"path": "assets/props/meshy-trees-1119/Tree_Mallorn.glb",
 					"bytes": 736856,
 					"sha256": "8a6bca1d104f314fd351644086dff7e6d94dde609216651d1f195c9731959b1d"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Mallorn_LOD1.glb",
+					"bytes": 135108,
+					"sha256": "ae3d97605f1d8041134db12fe3eb4984b4d6b03c1e73f4fedf10870157fcb56c"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Mallorn_LOD2.glb",
+					"bytes": 21924,
+					"sha256": "bc81e5bd3d396e1c526b3768b3a7d675b44f04287049965e161698fe971eadd0"
 				},
 				{
 					"path": "assets/props/meshy-trees-1119/Tree_Mallorn_Image_0.jpg",
@@ -28319,6 +28381,16 @@
 					"sha256": "f9e72d1c2cce2e6aebb5151ac26882e96cc37549cc8bd0e88df0ea571f8a8b63"
 				},
 				{
+					"path": "assets/props/meshy-trees-1119/Tree_Pine_LOD1.glb",
+					"bytes": 153644,
+					"sha256": "7abe233d315da39589194bea5b88334359c7d32fe6730b042cfe06f0a9c34e38"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Pine_LOD2.glb",
+					"bytes": 23652,
+					"sha256": "c03836f5c3184a9ff4f438a1722b001eabb9dd485c4eb80bc75a3eb8d7fb8e36"
+				},
+				{
 					"path": "assets/props/meshy-trees-1119/Tree_Pine_Image_0.jpg",
 					"bytes": 96913,
 					"sha256": "601e1a7d1c2a4e2041ec015f43934e288b7ee401f94261789f9700b3212e977b"
@@ -28327,6 +28399,16 @@
 					"path": "assets/props/meshy-trees-1119/Tree_Willow.glb",
 					"bytes": 830076,
 					"sha256": "77555da0b957f444e2cb639ed8dbe432259ab75387f982fc09e442be2ecd65b1"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Willow_LOD1.glb",
+					"bytes": 154680,
+					"sha256": "a27c477e2b19d8cfdcb76e8852eff50c281d8082581a837d53059934be33a765"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Willow_LOD2.glb",
+					"bytes": 31536,
+					"sha256": "efcf82704db507200b5af307d0b30c21f934464dc509621dbb9d2bb28595f9b7"
 				},
 				{
 					"path": "assets/props/meshy-trees-1119/Tree_Willow_Image_0.jpg",
@@ -28604,7 +28686,9 @@
 			"added": "2026-11-21",
 			"notes": [
 				"About 1,245 credits of the user's Meshy balance on 2026-11-21 for the whole set (full, light, redos); jobs keep/meshy/models1121-<NNN-slug>; rejected takes kept there, not installed (PERF.35).",
-				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/models-1121.json."
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/models-1121.json.",
+				"The distance levels (_LOD1.glb, _LOD2.glb) of Tree_Ash, Tree_Mirkwood_Oak, Tree_Slender_Poplar, Tree_Young_Broadleaf: made from the full models with tools/blender/tree_levels.py (FEAT.321, 2026-12-22) and installed with tools/plant_levels.py; they draw patches of their own sheets.",
+				"The distance levels (_LOD1.glb, _LOD2.glb) of Tree_Dead_Leaning, Tree_Dead_Snag, Tree_Dead_Spreading, Tree_Dead_Tall_Bare, Tree_Yew, Tree_Young_Fir: made from the full models with tools/blender/tree_reduced_levels.py (FEAT.321, 2026-12-22) and installed with tools/plant_levels.py; they draw patches of their own sheets."
 			],
 			"imported": "assets/props/meshy-models-1121",
 			"files": [
@@ -28874,6 +28958,16 @@
 					"sha256": "dbcd903a3f3a48705dd40d68670d2d2bb3bb2ec02cb1c8a5758087a995655540"
 				},
 				{
+					"path": "assets/props/meshy-models-1121/Tree_Ash_LOD1.glb",
+					"bytes": 122156,
+					"sha256": "f5889c2717947d552aca9d8201ce6c7cd3e30c1eae9870635d0ee8c32ac44082"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Ash_LOD2.glb",
+					"bytes": 21700,
+					"sha256": "529c1896438e18ba818ea28e4944b448dc32b366daee8d07150766821bc724a1"
+				},
+				{
 					"path": "assets/props/meshy-models-1121/Tree_Ash_Image_0.jpg",
 					"bytes": 108592,
 					"sha256": "8b98fa1bca373fab8d8a05acc94d87bc48c699659bb3150d33716621f8021380"
@@ -28882,6 +28976,16 @@
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Leaning.glb",
 					"bytes": 506868,
 					"sha256": "fbf5c6a5b4b44938681419dfa399df5b075c8427c6ce44c3134383226f3e1345"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Dead_Leaning_LOD1.glb",
+					"bytes": 123560,
+					"sha256": "2680d7c0fab7ee358623796dee234cc56a71125e1bb7f07db61c5b817d1af6b2"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Dead_Leaning_LOD2.glb",
+					"bytes": 31352,
+					"sha256": "289b9094527421c19866367b606db3dd20a0de2ace12338ca116eb809aa5a23e"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Leaning_Image_0.jpg",
@@ -28894,6 +28998,16 @@
 					"sha256": "3f346862f7eb857f3085181b42bdcfadf33e6512ce10194cf8dd46d900f41667"
 				},
 				{
+					"path": "assets/props/meshy-models-1121/Tree_Dead_Snag_LOD1.glb",
+					"bytes": 92844,
+					"sha256": "fc7a3df04bb0328ff2aad3a083a893bc3bad7dddd26f7d8c76115fbbda4e17b7"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Dead_Snag_LOD2.glb",
+					"bytes": 31356,
+					"sha256": "b088c4c53de16f502d880070126c699e506e8de58570e44e2f95e8d842b59f5b"
+				},
+				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Snag_Image_0.jpg",
 					"bytes": 190826,
 					"sha256": "b137f2266a93925bdcb22e2eb80e30365fd827005eada4b7a1b16571d38e6135"
@@ -28902,6 +29016,16 @@
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Spreading.glb",
 					"bytes": 546760,
 					"sha256": "e98320f4bf0ce5d4dcb30f676c1191313eb2763fa4c3ab537f33d2add6e51129"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Dead_Spreading_LOD1.glb",
+					"bytes": 117856,
+					"sha256": "fda5cf3c9b3c385da589ad7b88c18e6f8b942fc78082c3bfef7005c0041772cb"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Dead_Spreading_LOD2.glb",
+					"bytes": 27988,
+					"sha256": "1f7424df55302f60dbe9befa9c3956b5b7969de2b140b6c1c9800cb004d78995"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Spreading_Image_0.jpg",
@@ -28914,6 +29038,16 @@
 					"sha256": "9035b568e4f9ab887449dd00e561ae8d31d5cc5cf138dc1aa6fa00f21e0f2585"
 				},
 				{
+					"path": "assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_LOD1.glb",
+					"bytes": 110280,
+					"sha256": "354fed64601ed002a337d31a56b9fe2f10a747cd56322e9ba96fc12d307e5714"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_LOD2.glb",
+					"bytes": 27296,
+					"sha256": "7933d707514c29ee342077ad54da10a00499b217dea8a7f5c9b9743aa491903d"
+				},
+				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_Image_0.jpg",
 					"bytes": 171197,
 					"sha256": "28f14860cfeb6690d8a6b665e6f742ba02067bd180413c38ab9313910e77ee90"
@@ -28922,6 +29056,16 @@
 					"path": "assets/props/meshy-models-1121/Tree_Mirkwood_Oak.glb",
 					"bytes": 639536,
 					"sha256": "61f16aaaf8f876f49a99b24f762589d5544f72c5f883c08b4b0200e84a9338ce"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Mirkwood_Oak_LOD1.glb",
+					"bytes": 120484,
+					"sha256": "897ebeba04358c596a92c34bebc5f4917c0d407e066cb6945aa7316a19e78542"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Mirkwood_Oak_LOD2.glb",
+					"bytes": 21988,
+					"sha256": "52dea53a8333079e666dfa270bd599a5dd141d4fe290046fef39ce149e809f68"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Mirkwood_Oak_Image_0.jpg",
@@ -28934,6 +29078,16 @@
 					"sha256": "c635ad6c4f1eaf9348747001ae44d78593b5f6fd5dbaebb6944552a1e090c623"
 				},
 				{
+					"path": "assets/props/meshy-models-1121/Tree_Slender_Poplar_LOD1.glb",
+					"bytes": 138872,
+					"sha256": "e819bef1b7acbe053ebe88755559a4f751ac6ca6e8bcab82db470c7730717d00"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Slender_Poplar_LOD2.glb",
+					"bytes": 22120,
+					"sha256": "6a63859979a37e423239a740a54b96a0e3fed935dc27fc450d205eb8ca7c813b"
+				},
+				{
 					"path": "assets/props/meshy-models-1121/Tree_Slender_Poplar_Image_0.jpg",
 					"bytes": 83521,
 					"sha256": "36ae699f261a82ca333feeaf76e1d21cb442507911048b4c0a2992fbcc5d8d75"
@@ -28942,6 +29096,16 @@
 					"path": "assets/props/meshy-models-1121/Tree_Yew.glb",
 					"bytes": 620620,
 					"sha256": "e92738ebef92f9afe1f62aeb6725dffb418f9c3b5f6764047ee3147213709c11"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Yew_LOD1.glb",
+					"bytes": 200064,
+					"sha256": "d2093c9b971e7b2d29d8eaa4b354cbd079772e798133bcae5f32520a1ba902c7"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Yew_LOD2.glb",
+					"bytes": 24728,
+					"sha256": "660db4055655c1343e4372e9716896e357a520f50ee395d49172da0e72da88c7"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Yew_Image_0.jpg",
@@ -28954,6 +29118,16 @@
 					"sha256": "bb0236eacdf116bf3cf388cb5926dfd6d9faefc866c3aa60d3bae289ec545988"
 				},
 				{
+					"path": "assets/props/meshy-models-1121/Tree_Young_Broadleaf_LOD1.glb",
+					"bytes": 94348,
+					"sha256": "eb50e4ef30db19c57ae6f00deec0075ba002cc9a35ab9deb16403758ef19adb3"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Young_Broadleaf_LOD2.glb",
+					"bytes": 21992,
+					"sha256": "027f03b1bff4b5e134e89ca78f9140ab9aecef77566e9100c3a00fda37d93279"
+				},
+				{
 					"path": "assets/props/meshy-models-1121/Tree_Young_Broadleaf_Image_0.jpg",
 					"bytes": 79576,
 					"sha256": "271cba9e93000e230cae8345ddfe4abe070f2b87ad2c97b4e2dc5e5fd18fc742"
@@ -28962,6 +29136,16 @@
 					"path": "assets/props/meshy-models-1121/Tree_Young_Fir.glb",
 					"bytes": 385416,
 					"sha256": "9654ef8fb5b506b4486f6901a26437bd21c742eef4dce89b025f2e880ae1d94d"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Young_Fir_LOD1.glb",
+					"bytes": 133556,
+					"sha256": "fc1b32e496c9c8fdc35cd1c0d49ff615bcf77996f64d1b8fe1e8498ffba2ed67"
+				},
+				{
+					"path": "assets/props/meshy-models-1121/Tree_Young_Fir_LOD2.glb",
+					"bytes": 23416,
+					"sha256": "6db5df8dd0a0541686c34b77f7ebcb3ab06eebb0377e41a906adccb387a26bbe"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Young_Fir_Image_0.jpg",

@@ -77,6 +77,10 @@
 			"name": "Tree_Pine",
 			"piece": "pine",
 			"what": "tall old Scots pine, 16 m: reddish flaking trunk bare below, flat layered clumps of blue-green needles",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Pine_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Pine_LOD2.glb"
+			],
 			"tree": true,
 			"source_file": {
 				"path": "trees-1119/trees1119-003-tree-pine-scots/model.glb",
@@ -97,6 +101,10 @@
 			"name": "Tree_Fir",
 			"piece": "fir",
 			"what": "narrow mountain fir, 14 m: a slim cone of drooping dark tiers to a sharp tip",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Fir_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Fir_LOD2.glb"
+			],
 			"tree": true,
 			"source_file": {
 				"path": "trees-1119/trees1119-004-tree-fir-mountain/model.glb",
@@ -117,6 +125,10 @@
 			"name": "Tree_Birch",
 			"piece": "birch",
 			"what": "slender silver birch, 10 m: white trunk with black marks, an airy oval crown of yellow-green clumps",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Birch_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Birch_LOD2.glb"
+			],
 			"tree": true,
 			"source_file": {
 				"path": "trees-1119/trees1119-005-tree-birch-silver/model.glb",
@@ -137,6 +149,10 @@
 			"name": "Tree_Beech",
 			"piece": "beech",
 			"what": "tall beech, 15 m: smooth pale grey columnar trunk, a high domed crown of layered fresh green masses",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Beech_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Beech_LOD2.glb"
+			],
 			"tree": true,
 			"source_file": {
 				"path": "trees-1119/trees1119-006-tree-beech-tall/model.glb",
@@ -157,6 +173,10 @@
 			"name": "Tree_Willow",
 			"piece": "willow",
 			"what": "old grey river willow, 10 m: short gnarled leaning trunk, long drooping curtains of grey-green leaves",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Willow_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Willow_LOD2.glb"
+			],
 			"tree": true,
 			"source_file": {
 				"path": "trees-1119/trees1119-007-tree-willow-river/model.glb",
@@ -177,6 +197,10 @@
 			"name": "Tree_Mallorn",
 			"piece": "mallorn",
 			"what": "mallorn of Lothlorien, 30 m: huge smooth silver-grey column, a tall crown of pale gold-green masses",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Mallorn_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Mallorn_LOD2.glb"
+			],
 			"tree": true,
 			"source_file": {
 				"path": "trees-1119/trees1119-008-tree-mallorn/model.glb",
@@ -197,6 +221,10 @@
 			"name": "Tree_Elm",
 			"piece": "elm",
 			"what": "field elm, 16 m: rough dark trunk, limbs fanning like a vase, a tall billowing deep green crown",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Elm_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Elm_LOD2.glb"
+			],
 			"tree": true,
 			"source_file": {
 				"path": "trees-1119/trees1119-009-tree-elm-field/model.glb",
@@ -217,6 +245,10 @@
 			"name": "Tree_Holly",
 			"piece": "holly",
 			"what": "small holly tree, 6 m: short grey trunk, a dense rounded dark green crown with a few red berries",
+			"lod": [
+				"res://assets/props/meshy-trees-1119/Tree_Holly_LOD1.glb",
+				"res://assets/props/meshy-trees-1119/Tree_Holly_LOD2.glb"
+			],
 			"tree": true,
 			"source_file": {
 				"path": "trees-1119/trees1119-010-tree-holly-small/model.glb",
