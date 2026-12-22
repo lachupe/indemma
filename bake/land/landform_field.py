@@ -44,9 +44,9 @@ The canyons (FEAT.227 round R1; storage-notes canyons/canyon-design-2026-11-12.m
     under the deck (where the solve stands it, else under its banks, where the settle stands it); the deck never moves for it;
   - a crossing (the member row's `crossing`, land_trench.crossings(): a walked path comes in and leaves again) of a body with a wall goes
     down some, not by the canyon's depth (the user, ADR 0451: "drop the height by some, but not awfully much"; "It shouldn't be the
-    deepest room of the canyon for sure"): CROSSING_DIP under its lowest way, never so far that a walk out of it passes its limit,
+    deepest room of the canyon for sure"): CROSSING_DIP under its lowest way, never so far that a walk of it within its limit passes it,
     never under the lowest other member nor the water beside it; no wall, join or slope word sinks it further, a deck over it does.
-    It ramps to its ways, and the canyon's other members ramp down from it. The body's other rooms stay as deep as their words;
+    The canyon's other members ramp down from it. The body's other rooms stay as deep as their words;
   - no walk within its limit before the sink stands over it after, but a walk out of a walled member that is no crossing
     (walks_broken(), the bake's check canyon_walks).
     lf.canyon_rooms(land)                # {room id: (body index, member row)} of every canyon member (fall cells included)
@@ -91,6 +91,7 @@ TOP_ROLES = ("summit",)
 CANYON_SINK_MOST = 2.0      # a member sinks at most twice its depth under the solve (the words and the terrain map disagree: counted)
 CANYON_TOLERANCE = 0.05     # a wall within this of its depth stands
 CROSSING_DIP = 1.0
+WALK_TOLERANCE = 0.01
 SLOPE_LEAST = 0.5           # units a canyon member its words say stands lower than the next along the line sinks under it at least
 
 
@@ -435,13 +436,18 @@ def _canyon_rules(land, known, skip):
     return out
 
 
-def _ways_out(land, limits):
+def _kept_walks(land, limits, ways, solved):
     inside, falls = canyon_rooms(land), fall_cells(land)
     out = {}
     for a, b, limit in limits:
-        if (a in inside) != (b in inside) and a not in falls and b not in falls:
-            member, outside = (a, b) if a in inside else (b, a)
-            out.setdefault(member, []).append((outside, limit))
+        if a in falls or b in falls or a not in solved or b not in solved:
+            continue
+        gap = abs(solved[a] - solved[b])
+        if gap > limit + WALK_TOLERANCE:
+            continue
+        for i, j in ((a, b), (b, a)):
+            if i in ways and (j in ways or j not in inside):
+                out.setdefault(i, []).append((j, max(limit, gap)))
     return out
 
 
@@ -467,14 +473,14 @@ def canyon_sinks(height, land, members=None, skip=(), step_max=STEP_MAX, sink_mo
     rises = [(lo, hi) for lo, hi in rises if (hi, lo) not in set(rises)]
     ways = {i: [j for j in js if j in height] for i, js in crossings(land).items() if i in known and i not in skip}
     rises = [(lo, hi) for lo, hi in rises if lo not in ways or hi in ways]
-    walks = _ways_out(land, limits) if ways else {}
+    walks = _kept_walks(land, limits, ways, solved) if ways else {}
     others = {i: [m for m in t["members"] if m in known and m not in ways] for t in land.canyons for i in t["members"] if i in ways}
 
     def lowest(i):
         low = least.get(i, -1e9)
         if i not in ways:
             return low
-        return max([low, min((h[m] for m in others[i]), default=-1e9)] + [height[j] - limit for j, limit in walks.get(i, ()) if j in height])
+        return max([low, min((h[m] for m in others[i]), default=-1e9)] + [h.get(j, height[j]) - limit for j, limit in walks.get(i, ())])
 
     for _ in range(ROUNDS):
         moved = False
@@ -548,10 +554,10 @@ def walled_members(land):
 def canyon_clamps(limits, land, held):
     """The solve's clamps [(a, b, limit, held_a, held_b)] for the canyons: a step between a canyon member and a room outside holds the room
     outside (the plain stays); where the member is walled it holds the member too (the canyon wins, the user 2026-11-12: a canyon is as
-    deep as its words, the exit becomes a notch or steps cut in the wall: canyon_steps() counts them), a member with no wall, and a crossing,
-    ramps up to it; a step into a fall cell (a deathtrap) is no walk and has no clamp; a step between two members keeps `held(a, b)`'s (held_a,
-    held_b), and a crossing is held against a member that is none, which ramps down from it. A step with no member at either end is no
-    canyon's: never clamped again here (the sink moves only its members; a re-clamp of
+    deep as its words, the exit becomes a notch or steps cut in the wall: canyon_steps() counts them), a member with no wall ramps up to
+    it; a step into a fall cell (a deathtrap) is no walk and has no clamp; a step between two members keeps `held(a, b)`'s (held_a,
+    held_b). A crossing is held in every step: its sink already keeps its walks, and the other members ramp down from it. A step with
+    no member at either end is no canyon's: never clamped again here (the sink moves only its members; a re-clamp of
     every walk of the map with the canyon's holds let the hills' lifts go: the Dangerous Climb massif 8250-8257 fell 20 to 24, HS.2)."""
     inside, falls, walled, crossed = canyon_rooms(land), fall_cells(land), walled_members(land), crossings(land)
     out = []
@@ -562,10 +568,10 @@ def canyon_clamps(limits, land, held):
         if not (ia or ib):
             continue
         if ia != ib:
-            out.append((a, b, limit, not ia or a in walled, not ib or b in walled))
+            out.append((a, b, limit, not ia or a in walled or a in crossed, not ib or b in walled or b in crossed))
         else:
             held_a, held_b = held(a, b)
-            out.append((a, b, limit, held_a or (a in crossed and b not in crossed), held_b or (b in crossed and a not in crossed)))
+            out.append((a, b, limit, held_a or a in crossed, held_b or b in crossed))
     return out
 
 
@@ -592,7 +598,7 @@ def walks_broken(before, height, land, limits):
         if a not in before or b not in before or not (a in inside or b in inside) or (a in falls) != (b in falls) or frozenset((a, b)) in kept_deep:
             continue
         was, now = abs(before[a] - before[b]), abs(height[a] - height[b])
-        if was <= limit + 0.01 < now:
+        if was <= limit + WALK_TOLERANCE < now:
             out.append((a, b, round(was, 2), round(now, 2), limit, any(i in inside and inside[i][0] in bodies for i in (a, b))))
     return out
 
