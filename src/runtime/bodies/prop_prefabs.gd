@@ -29,6 +29,8 @@ var _reads: Dictionary[String, int] = {}
 var preparing: bool = false
 var made: int = 0
 var made_late: int = 0
+var tops_made: int = 0
+var tops_late: int = 0
 var laid: int = 0
 var folded: int = 0
 var pieces_folded: int = 0
@@ -81,6 +83,11 @@ func shape(view: RoomObjectView, base: String, make: Callable) -> void:
 	else:
 		swap(view, prefab)
 	folded += 1
+
+func note_tops() -> void:
+	tops_made += 1
+	if not preparing:
+		tops_late += 1
 
 func size() -> int:
 	return _prefabs.size()
@@ -304,7 +311,7 @@ static func _piece(node: Node) -> bool:
 	return shape.get_surface_count() > 0
 
 func counts() -> Dictionary:
-	return {"prefabs": size(), "made": made, "made_late": made_late, "laid": laid, "folded": folded, "pieces_folded": pieces_folded,
+	return {"prefabs": size(), "made": made, "made_late": made_late, "tops_made": tops_made, "tops_late": tops_late, "laid": laid, "folded": folded, "pieces_folded": pieces_folded,
 		"parts": parts_made, "mb": snappedf(bytes / 1048576.0, 0.01), "whole": _wholes()}
 
 func reads_variety(base: String) -> bool:

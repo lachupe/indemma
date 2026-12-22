@@ -8,6 +8,8 @@ var instances: int = 0
 var _kinds_seen: Dictionary[String, bool] = {}
 var _models: Dictionary[String, bool] = {}
 var _to_model: PackedStringArray = []
+var _towns: Dictionary[String, bool] = {}
+var _to_town: PackedStringArray = []
 var models_made: int = 0
 var _catalogue: WeakRef = null
 var _overlay: MapOverlay = null
@@ -19,7 +21,7 @@ func plan(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	_overlay = overlay
 
 func planning() -> bool:
-	return not _rooms.is_empty() or not _to_make.is_empty() or not _to_model.is_empty()
+	return not _rooms.is_empty() or not _to_make.is_empty() or not _to_model.is_empty() or not _to_town.is_empty()
 
 func prepare_some(until: int) -> bool:
 	var held: Object = _catalogue.get_ref() if _catalogue != null else null
@@ -28,10 +30,7 @@ func prepare_some(until: int) -> bool:
 		_want_room(catalogue, _rooms[_rooms.size() - 1])
 		_rooms.resize(_rooms.size() - 1)
 		if _rooms.is_empty():
-			for key: String in _wanted:
-				_to_make.append(_wanted[key])
-			_to_make.reverse()
-			_to_model = PackedStringArray(_models.keys())
+			gather()
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			return false
 	_rooms.clear()
@@ -44,6 +43,7 @@ func prepare_some(until: int) -> bool:
 		view.variety = variety
 		var base: String = "%s|%s" % [wanted[0], wanted[1]]
 		prefabs.shape(view, base, view.build.bind(str(wanted[0]), str(wanted[1])))
+		FloorClear.make_ready(view)
 		view.free()
 		if variety == 0 and prefabs.reads_variety(base):
 			for other: int in range(PropPrefabs.VARIETIES - 1, 0, -1):
@@ -51,19 +51,50 @@ func prepare_some(until: int) -> bool:
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			prefabs.preparing = false
 			return false
-	prefabs.preparing = false
 	while not _to_model.is_empty():
 		var model: String = _to_model[_to_model.size() - 1]
 		_to_model.resize(_to_model.size() - 1)
-		if NatureMeshes.mesh(model) != null:
+		var mesh: Mesh = NatureMeshes.mesh(model)
+		if mesh != null:
 			models_made += 1
+			FloorClear.tops(mesh)
 		if until >= 0 and Time.get_ticks_usec() >= until:
+			prefabs.preparing = false
 			return false
+	while not _to_town.is_empty():
+		var town: String = _to_town[_to_town.size() - 1]
+		_to_town.resize(_to_town.size() - 1)
+		FloorClear.tops(TownKit.mesh(town))
+		if until >= 0 and Time.get_ticks_usec() >= until:
+			prefabs.preparing = false
+			return false
+	prefabs.preparing = false
 	_overlay = null
 	return true
 
 func wanted() -> int:
 	return _wanted.size()
+
+func gather() -> void:
+	for key: String in _wanted:
+		_to_make.append(_wanted[key])
+	_to_make.reverse()
+	_to_model = PackedStringArray(_models.keys())
+	_to_town = PackedStringArray(_towns.keys())
+
+func want(kind: String, spec: Dictionary, looks: Array[String]) -> void:
+	if not _kinds_seen.has(kind):
+		_kinds_seen[kind] = true
+		_name_models(spec)
+	for look: String in TypedRead.dict_of(spec.get("appearances", {})):
+		if not look in looks:
+			looks.append(look)
+	for look: String in looks:
+		for made: String in procedural_of(spec, look):
+			instances += int(look == looks[0])
+			var key: String = "%s|%s" % [made, look]
+			if not _wanted.has(key):
+				_wanted[key] = [made, look, 0]
 
 func _want_room(catalogue: MapCatalogue, id: String) -> void:
 	for item: Dictionary in _overlay.room_items(catalogue, id, false):
@@ -71,21 +102,10 @@ func _want_room(catalogue: MapCatalogue, id: String) -> void:
 		var spec: Dictionary = TypedRead.dict_of(PropNames.kinds().get(PropNames.kind_of(name), {}))
 		if spec.is_empty():
 			continue
-		if not _kinds_seen.has(PropNames.kind_of(name)):
-			_kinds_seen[PropNames.kind_of(name)] = true
-			_name_models(spec)
 		var looks: Array[String] = [PropNames.appearance_of(name)]
 		if PropNames.kind_of(name) in PropLooks.BRIDGE_KINDS:
 			looks[0] = _bridge_look(catalogue, id, PropNames.kind_of(name), looks[0])
-		for look: String in TypedRead.dict_of(spec.get("appearances", {})):
-			if not look in looks:
-				looks.append(look)
-		for look: String in looks:
-			for kind: String in procedural_of(spec, look):
-				instances += int(look == looks[0])
-				var key: String = "%s|%s" % [kind, look]
-				if not _wanted.has(key):
-					_wanted[key] = [kind, look, 0]
+		want(PropNames.kind_of(name), spec, looks)
 
 func _bridge_look(catalogue: MapCatalogue, id: String, kind: String, said: String) -> String:
 	var look: String = PropLooks.bridge_look(catalogue, id, OverlayKeys.stable_key(catalogue, id), kind, said, {})
@@ -102,6 +122,8 @@ func _name_models(value: Variant) -> void:
 		for key: Variant in found:
 			if str(key) == "piece" and found[key] is String and NatureKit.has(str(found[key])):
 				_models[str(found[key])] = true
+			elif str(key) == "town" and found[key] is String:
+				_towns[str(found[key])] = true
 			elif str(key) == "any" and found[key] is Array:
 				for model: Variant in TypedRead.arr_of(found[key]):
 					var named: String = PropLooks.model_name(model)
@@ -140,8 +162,8 @@ func said() -> String:
 	if not PropPrefabs.on():
 		return ""
 	var prefabs: PropPrefabs = PropPrefabs.held()
-	return "; %d prop prefabs, %d parts, %.1f MB (%d made late), %d prop models" % [prefabs.size(), prefabs.parts_made,
-		prefabs.bytes / 1048576.0, prefabs.made_late, models_made]
+	return "; %d prop prefabs, %d parts, %.1f MB (%d made late), %d prop models, %d prop tops (%d made late)" % [prefabs.size(), prefabs.parts_made,
+		prefabs.bytes / 1048576.0, prefabs.made_late, models_made, prefabs.tops_made, prefabs.tops_late]
 
 func counts() -> Dictionary:
 	var found: Dictionary = PropPrefabs.held().counts()

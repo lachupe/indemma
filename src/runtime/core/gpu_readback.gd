@@ -496,6 +496,25 @@ static func _cpu_arrays(mesh: Mesh, surface: int) -> Array:
 				return mine
 	return arrays(mesh, surface)
 
+static func corners(mesh: Mesh) -> PackedVector3Array:
+	var found := PackedVector3Array()
+	for surface: int in range(mesh.get_surface_count()):
+		if _primitive(mesh, surface) != Mesh.PRIMITIVE_TRIANGLES:
+			continue
+		var read: Array = _held_at(mesh, surface)
+		if read.is_empty() or not _fits(read, mesh, surface):
+			read = _cpu_arrays(mesh, surface)
+		var points: PackedVector3Array = read[Mesh.ARRAY_VERTEX]
+		if not read[Mesh.ARRAY_INDEX] is PackedInt32Array:
+			found.append_array(points)
+			continue
+		var order: PackedInt32Array = read[Mesh.ARRAY_INDEX]
+		var at: int = found.size()
+		found.resize(at + order.size())
+		for i: int in order.size():
+			found[at + i] = points[order[i]]
+	return found
+
 static func _timed(kind: int, usec: int) -> void:
 	_lock.lock()
 	_tally[kind] += 1
