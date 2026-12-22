@@ -12,36 +12,33 @@ verification: {}
 # FIX.1516 — A failed verify step shows only its last lines in the package log, so a second red is missed
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "Review all tests in the project ... Since bake does so much - does it make sense to test more in a prebake?". Found by the Tests session in the red of bake1300, 2026-12-22.
+Outcome: when a judging step (3y, 7y, 7sy, 7ky, 8y, 10) fails, the bake's output and the package's land.log name every check that failed, not the end of the step's log.
+Depends on: none.
+Constraints: ADR 0149 (a rule check stops the bake); no check changes.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A step with failed checks at its first and at its last line: the runner's message and land.log hold both FAIL lines and their number.
+- A step that dies without a FAIL line shows the end of its log, as today.
+- The package's end message says how many checks failed.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/test_step_folders.py`: a made-up step whose log has a FAIL line followed by more lines than the tail shows.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- bake1300, 2026-12-22 12:52: 7y failed on four checks (log lines 1, 49, 136 and 160 of 176). land.log printed the last 40 lines or so, with one of them. The coordinator read "only red of 31", mended that one and started the package again at 13:13. Tests read the whole log at 13:31; the run was held at 13:34, before its bake. Unseen, it would have cost a second full run, about an hour.
+- The place: the runner that prints "FAILED (exit ...); the end of its log" (`bake/step_folders.py`, `bake/release.sh`).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: any bake or tests worker; small
+Blockers / unverified: none
