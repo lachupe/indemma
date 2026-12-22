@@ -793,6 +793,7 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 		"switching back to classic restores linear tone mapping and clear open fog")
 	await choice_hold_checks(lighting)
 	warm_lights_checks(lighting, catalogue)
+	day_strength_checks(lighting, catalogue, overlay)
 
 func choice_hold_checks(lighting: MapLighting) -> void:
 	var dialog := GraphicsDialog.new()
@@ -890,3 +891,54 @@ func warm_lights_checks(lighting: MapLighting, catalogue: MapCatalogue) -> void:
 	lighting.bind(null, null)
 	clock.free()
 	prop_holder.free()
+
+
+func settle_light(lighting: MapLighting) -> void:
+	for step: int in range(20):
+		lighting.advance(0.5)
+
+
+func day_strength_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var plain: float = float(MapLighting.SKIES[BakedRooms.OPEN]["sun"]) * RenderPath.sun_gain()
+	GraphicsSettings.set_live_atmosphere("enhanced")
+	lighting.refresh_lighting()
+	var clock := WorldClock.new()
+	lighting.bind(clock, null)
+	clock.set_preview(0.0, 0.0)
+	lighting.enter(catalogue, overlay, "31", true)
+	settle_light(lighting)
+	var night: float = lighting.sun.light_energy
+	var night_hours: Dictionary = lighting.hours.duplicate()
+	clock.set_preview(12.5, 0.0)
+	settle_light(lighting)
+	var day: float = lighting.sun.light_energy
+	var fill: float = lighting.environment.ambient_light_energy
+	check(day > plain * 1.2, "day: the enhanced sun at noon is stronger than the plain one: %.2f of %.2f" % [day, plain])
+	check(night < day * 0.5, "day: and midnight stays far below it: %.2f" % night)
+	lighting.hours = night_hours
+	lighting.enter(catalogue, overlay, "31", true)
+	check(absf(lighting.sun.light_energy - night) < 0.01,
+		"day: a relocation shows the hour's own strength in its first frame: %.3f of %.3f" % [lighting.sun.light_energy, night])
+	settle_light(lighting)
+	lighting.enter(catalogue, overlay, "30", true)
+	check(absf(lighting.sun.light_energy - day) < 0.01,
+		"day: from a cave's mouth the world outside is as bright as standing in it: %.2f of %.2f" % [lighting.sun.light_energy, day])
+	for way: Array in [["31", "33"], ["33", "31"], ["31", "3"], ["3", "31"]]:
+		lighting.enter(catalogue, overlay, str(way[0]), true)
+		lighting.enter(catalogue, overlay, str(way[1]))
+		var sun: float = lighting.sun.light_energy
+		var ambient: float = lighting.environment.ambient_light_energy
+		var sun_step: float = 0.0
+		var fill_step: float = 0.0
+		for frame: int in range(120):
+			lighting.advance(1.0 / 60.0)
+			sun_step = maxf(sun_step, absf(lighting.sun.light_energy - sun))
+			fill_step = maxf(fill_step, absf(lighting.environment.ambient_light_energy - ambient))
+			sun = lighting.sun.light_energy
+			ambient = lighting.environment.ambient_light_energy
+		check(sun_step < day * 0.1 and fill_step < fill * 0.1,
+			"day: walking from %s to %s the light eases and never jumps: %.3f of %.2f, %.3f of %.2f" % [way[0], way[1], sun_step, day, fill_step, fill])
+	lighting.bind(null, null)
+	clock.free()
+	GraphicsSettings.set_live_atmosphere("classic")
+	lighting.refresh_lighting()
