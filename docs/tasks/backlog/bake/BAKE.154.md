@@ -10,11 +10,12 @@ verification: {"measurement": "files a height window names in its kept piece, be
 topic_plan: "self"
 fast_check: "tests/test_story_cache.py"
 deep_check: "rehearsal bake, comparison of the files opened with the files named, next normal bake"
-implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 stage: "in-progress"
 branch: "perf/bake-154-handed-sums-1222"
 worktree: "mume3d-farview"
 assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-farview", "branch": "perf/bake-154-handed-sums-1222", "started": "2026-12-22T05:55:34Z"}
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+review: {"reviewer": "Fresh reviewer of the kept heights", "day": "2026-12-22", "sha": "48d1431557", "verdict": "land", "check": ["test_bake_replay_keeps.py", "test_solve_regions.py", "test_story_cache.py", "test_bake_rules_page.py"], "measured": "made-up map: a window names 298 entries before, 187 after; one byte more in murals.json: all windows solved again before, all read back after", "remaining": "windows read back in step 5 of a normal bake; exact words of rule 4.9; Arda cache recorded by making(); a shift entry without its reads file", "source": "<storage>/bake-review-1221/checks/review/REVIEW-154b.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
 # BAKE.154 — Every kept height hangs on 1,087 files it does not use: the story cache sums all inputs of the bake to keep the sums of its arguments
@@ -88,3 +89,15 @@ Implemented: the one line in `bake/shared/story_cache.py`; one way to record a m
 Validation: the tests of the touched modules green (21 modules, one at a time); the rehearsal bake passed; the names and the one-byte runs above
 Next action: a second look by a fresh reviewer; the 22:00 bake
 Blockers / unverified: how many bakes it spares by itself is not measured yet
+
+## Independent review 2026-12-22 · 48d1431557 · Fresh reviewer of the kept heights
+
+- reviewer: Fresh reviewer of the kept heights
+- day: 2026-12-22
+- sha: 48d1431557
+- verdict: land
+- check: test_bake_replay_keeps.py, test_solve_regions.py, test_story_cache.py, test_bake_rules_page.py
+- measured: made-up map: a window names 298 entries before, 187 after; one byte more in murals.json: all windows solved again before, all read back after
+- remaining: windows read back in step 5 of a normal bake; exact words of rule 4.9; Arda cache recorded by making(); a shift entry without its reads file
+- source: <storage>/bake-review-1221/checks/review/REVIEW-154b.md
+- recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
