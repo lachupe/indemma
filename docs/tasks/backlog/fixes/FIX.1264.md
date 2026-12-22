@@ -1,7 +1,7 @@
 ---
 id: "FIX.1264"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"test": "Clicking a mob opens one examine window with properly wr
 topic_plan: "self"
 fast_check: "Focused GDScript examine window smoke test"
 deep_check: "quick_gate.sh + visual check"
-implementers: ["agy-ca702afd"]
 landed: "a4463354da62 2026-12-19"
-stage: "live"
-branch: "fix/1264-examine-windows-1219@a4463354da6236dcd034a5c0ec289becc7e284ae"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer c9693a93 (Antigravity subagent)", "day": "2026-12-18", "sha": "a4463354da", "verdict": "land", "check": ["examine_popup_smoke"], "source": "reviewer's own transcript, Antigravity session c9693a93 (verdict PASS at a4463354da)", "landed": "a4463354da62 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1264 — Clicking a mob opens two examine windows and big window distorts right-side text vertically
@@ -62,3 +60,13 @@ Blockers / unverified: <explicit, or none>
 ## Request picture
 
 - `<keep>/finds/request-pictures/128622edb3f87a4529ffeada2b119900.webp` (The Prancing Pony Lounge (117610))
+
+## Independent review 2026-12-18 · a4463354da · fresh reviewer c9693a93 (Antigravity subagent)
+
+- reviewer: fresh reviewer c9693a93 (Antigravity subagent)
+- day: 2026-12-18
+- sha: a4463354da
+- verdict: land
+- check: examine_popup_smoke
+- source: reviewer's own transcript, Antigravity session c9693a93 (verdict PASS at a4463354da)
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
