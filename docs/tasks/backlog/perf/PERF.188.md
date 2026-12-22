@@ -10,6 +10,7 @@ verification: {"measurement": "Main thread time a step falls and the standing fr
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "A smoke that walks prepared rooms and counts nodes and meshes made"
 deep_check: "One drawn walk before and after, one matched picture batch"
+worker_size: "large"
 ---
 
 # PERF.188 — Static room parts are drawn from ready data without scene nodes, so a step builds no room (FEAT.664 slice 5)
