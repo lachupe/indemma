@@ -59,3 +59,7 @@ Blockers / unverified: FEAT.457 slice 3 (step 1 of the plan: one argument reader
 ### 2026-12-09 (ADR 0302: powwow form stays)
 
 Reworded by ADR 0302 item 4 to powwow's forms: `#if (EXPR) COMMAND` with `#else`, `(EXPR)` as a value in `#var`, `#in LABEL (MILLISECONDS) COMMAND` and `#at`. Not built: `#math`, `#ticker`, `#delay`, `#class` (labels switch). The bounds of the review's item 7 stand. Blocker FEAT.457 slice 3 is gone; nothing blocks it.
+
+## New lead 2026-12-22
+
+Taken over from the session "Client" by the session "UX & UI track: finish and land" (edit machine), at the word of the user. The work is on merge/client-1222 @ cd504c9ae9, not final; 407759b05b is not to be landed. Fresh reviews per ticket run now; the full Godot run follows about 16:00.
