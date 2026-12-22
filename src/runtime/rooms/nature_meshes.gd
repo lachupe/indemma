@@ -15,6 +15,12 @@ static func mesh(piece: String) -> Mesh:
 		return null
 	return ModelMeshes.of(MESH_KEY + piece, _make_mesh.bind(piece, path))
 
+static func installed(piece: String) -> Mesh:
+	var found: Mesh = mesh(piece)
+	if found == null:
+		KitLoad.missing(piece)
+	return found
+
 static func _make_mesh(piece: String, path: String) -> Mesh:
 	var barrier: bool = barrier_piece(piece)
 	var load_label: StringName = &"kit.load.barrier" if barrier else &"kit.load"

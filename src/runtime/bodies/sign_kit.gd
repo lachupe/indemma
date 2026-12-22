@@ -38,7 +38,8 @@ const TRADE_SIZE: Vector2 = Vector2(1.199, 0.716)
 const TRADE_PLANKS: Rect2 = Rect2(-0.23, 0.015, 0.735, 0.33)
 const TRADE_FACE: float = 0.048
 const TRADE_BACK: float = 0.034
-const KIT: StringName = &"kit"
+const PLAIN_RIM: float = 0.05
+const HANGER_WIDTH: float = 0.03
 const PAINT_THICK: float = 0.004
 const PAINT_EDGE: float = 0.02
 const PAINT_MARGIN: float = 0.015
@@ -97,41 +98,7 @@ static func end_points(half_l: float, half_h: float, shape: String, rng: RandomN
 		_:
 			return [Vector2(half_l + skew, -half_h), Vector2(half_l - skew, half_h)]
 
-## A board standing up instead (a tall board with a pointed top, a hanging board): its outline turned a quarter, its
-## `top` "gable" or "cut", its foot "cut", its corners clipped where `clipped`.
-static func upright_outline(width: float, height: float, top: String, seed: int, clipped: bool = false) -> PackedVector2Array:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
-	var half_w: float = width * 0.5
-	var half_h: float = height * 0.5
-	var wobble: float = width * 0.025
-	var clip: float = width * 0.12 if clipped else 0.0
-	var points := PackedVector2Array()
-	points.append(Vector2(-half_w + clip, -half_h + rng.randf_range(-0.01, 0.01)))
-	points.append(Vector2(half_w - clip, -half_h + rng.randf_range(-0.01, 0.01)))
-	if clipped:
-		points.append(Vector2(half_w, -half_h + clip))
-	for i: int in range(1, 4):
-		points.append(Vector2(half_w + rng.randf_range(-wobble, wobble), lerpf(-half_h, half_h, i / 4.0)))
-	if top == "gable":
-		var rise: float = width * 0.42
-		points.append(Vector2(half_w, half_h - rise))
-		points.append(Vector2(rng.randf_range(-0.01, 0.01), half_h))
-		points.append(Vector2(-half_w, half_h - rise))
-	else:
-		if clipped:
-			points.append(Vector2(half_w, half_h - clip))
-		points.append(Vector2(half_w - clip, half_h + rng.randf_range(-0.01, 0.01)))
-		points.append(Vector2(-half_w + clip, half_h + rng.randf_range(-0.01, 0.01)))
-		if clipped:
-			points.append(Vector2(-half_w, half_h - clip))
-	for i: int in range(3, 0, -1):
-		points.append(Vector2(-half_w + rng.randf_range(-wobble, wobble), lerpf(-half_h, half_h, i / 4.0)))
-	if clipped:
-		points.append(Vector2(-half_w, -half_h + clip))
-	return points
-
-## A board of `points` (outline(), upright_outline(): counter-clockwise in X and Y), `thick` deep about Z: its two
+## A board of `points` (outline(): counter-clockwise in X and Y), `thick` deep about Z: its two
 ## faces and its sawn edges, flat-shaded, the face a little darker towards its foot where the rain runs off it.
 static func board_mesh(points: PackedVector2Array, thick: float) -> ArrayMesh:
 	var triangles: PackedInt32Array = Geometry2D.triangulate_polygon(points)
@@ -243,17 +210,18 @@ static func face(plank: Node3D, front: bool) -> Node3D:
 	plank.add_child(frame)
 	return frame
 
-static func kit(view: RoomObjectView, model: String, width: float, at: Vector3) -> void:
-	var shape: Mesh = NatureMeshes.mesh(model)
-	if shape == null:
-		return
-	var size: float = width / shape.get_aabb().size.x
+static func stand_model(view: RoomObjectView, size: float, at: Vector3) -> void:
 	var part := MeshInstance3D.new()
 	part.name = "Board"
-	part.mesh = shape
+	part.mesh = view.model
 	part.transform = Transform3D(Basis.from_scale(Vector3.ONE * size), at)
-	part.set_meta(KIT, model)
+	part.set_meta(RoomObjectView.HANDED_MODEL, true)
 	view.add_child(part)
+
+static func stand_plain(view: RoomObjectView, panel: Rect2, back: float, front: float) -> void:
+	var size: Vector2 = panel.size + Vector2.ONE * PLAIN_RIM * 2.0
+	piece(view, board(view, "plain|%s" % size, outline(size.x, size.y, "cut", "cut", 9), front - back),
+		Vector3(panel.get_center().x, panel.get_center().y, (front + back) * 0.5), wood(view, GREY_BOARD), Basis.IDENTITY, "Board")
 
 static func painted(view: RoomObjectView, side: Node3D, room: Vector2, edge: Color, depth: float) -> Node3D:
 	var ground: Vector2 = room - Vector2.ONE * PAINT_EDGE * 2.0
@@ -268,13 +236,11 @@ static func painted(view: RoomObjectView, side: Node3D, room: Vector2, edge: Col
 
 static func fill(field: Node3D, room: Vector2) -> void:
 	var drawn := AABB()
-	var first: bool = true
-	for found: Node in field.find_children("*", "MeshInstance3D", true, false):
-		var part := found as MeshInstance3D
-		var bounds: AABB = NatureMeshes.relative_transform(part, field) * part.mesh.get_aabb()
-		drawn = bounds if first else drawn.merge(bounds)
-		first = false
-	if first:
+	for child: Node in field.get_children():
+		var part := child as MeshInstance3D
+		var bounds: AABB = part.transform * part.mesh.get_aabb()
+		drawn = bounds if part.get_index() == 0 else drawn.merge(bounds)
+	if field.get_child_count() == 0:
 		return
 	var clear: Vector2 = room - Vector2.ONE * (PAINT_EDGE + PAINT_MARGIN) * 2.0
 	var size: float = minf(clear.x / drawn.size.x, clear.y / drawn.size.y)
@@ -283,23 +249,34 @@ static func fill(field: Node3D, room: Vector2) -> void:
 	field.position -= Vector3(middle.x, middle.y, 0.0) * size
 
 const SKULL_TURN_STEP: float = 0.1
+const SKULL_TURNS: int = 2
 
-static func warning_sign(kind: String, seed: int = 0) -> Node3D:
+static func warning_looks() -> Array[String]:
+	var looks: Array[String] = []
+	for kind: String in WARNINGS:
+		if kind == DEATH:
+			for turn: int in range(-SKULL_TURNS, SKULL_TURNS + 1):
+				looks.append("%s|%d" % [kind, turn])
+		else:
+			looks.append("%s|0" % kind)
+	return looks
+
+static func warning_sign(kind: String, seed: int, model: Mesh) -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
 	var sign := RoomObjectView.new()
-	var deadly: bool = kind == DEATH
-	var skull_turn: float = snappedf(rng.randf_range(-0.2, 0.2), SKULL_TURN_STEP) if deadly else 0.0
-	if PropPrefabs.on():
-		PropPrefabs.held().shape(sign, "warning|%s|%.1f" % [kind, skull_turn], warning_board.bind(sign, kind, skull_turn))
-	else:
-		warning_board(sign, kind, skull_turn)
+	sign.model = model
+	var most: float = SKULL_TURN_STEP * SKULL_TURNS
+	var turn: int = roundi(rng.randf_range(-most, most) / SKULL_TURN_STEP) if kind == DEATH else 0
+	PropPrefabs.build(sign, "warning", "%s|%d" % [kind, turn])
 	sign.rotation = Vector3(rng.randf_range(-0.03, 0.03), rng.randf_range(-0.1, 0.1), rng.randf_range(-0.03, 0.03))
 	var holder := Node3D.new()
 	holder.add_child(sign)
 	return holder
 
-static func warning_board(sign: RoomObjectView, kind: String, skull_turn: float) -> void:
+static func warning_board(sign: RoomObjectView, look: String) -> void:
+	var kind: String = look.get_slice("|", 0)
+	var skull_turn: float = look.get_slice("|", 1).to_int() * SKULL_TURN_STEP
 	sign.shape_kind = "warning_" + kind
 	var deadly: bool = kind == DEATH
 	var height: float = DEATH_HEIGHT if deadly else WARNING_HEIGHT
@@ -310,11 +287,14 @@ static func warning_board(sign: RoomObjectView, kind: String, skull_turn: float)
 	piece(sign, sign.shapes.box(Vector3(width + 0.04, 0.04, width + 0.04)), Vector3(0, height + 0.02, 0), dark, Basis.IDENTITY, "Cap")
 	var size: float = BOARD_WIDTH / WARNING_SIZE.x
 	var front_z: float = width * 0.5 + WARNING_SIZE.z * 0.5 * size
-	kit(sign, WARNING_MODEL, BOARD_WIDTH, Vector3(0, centre - WARNING_PLANKS.get_center().y * size, front_z))
 	var plank := Node3D.new()
 	plank.position = Vector3(0, centre, front_z)
 	sign.add_child(plank)
 	var room: Vector2 = WARNING_PLANKS.size * size
+	if sign.model != null:
+		stand_model(sign, size, Vector3(0, centre - WARNING_PLANKS.get_center().y * size, front_z))
+	else:
+		stand_plain(sign, Rect2(Vector2(0, centre) - room * 0.5, room), width * 0.5, front_z + WARNING_FACE * size)
 	var field: Node3D = painted(sign, face(plank, true), room, MADDER if kind in HARMS else OCHRE, WARNING_FACE * size)
 	field.name = "Symbol"
 	symbol(sign, field, kind, 0.0)
@@ -498,18 +478,32 @@ static func trade_sign(view: RoomObjectView, emblem_name: String) -> void:
 	post(view, TRADE_POST_HEIGHT)
 	var size: float = BRACKET_WIDTH / TRADE_SIZE.x
 	var foot := Vector3((POST_WIDTH + BRACKET_WIDTH) * 0.5, BRACKET_HEIGHT - TRADE_SIZE.y * size, 0)
-	kit(view, TRADE_MODEL, BRACKET_WIDTH, foot)
 	var plank := Node3D.new()
 	var middle: Vector2 = TRADE_PLANKS.get_center() * size
 	plank.position = foot + Vector3(middle.x, middle.y, 0)
 	view.add_child(plank)
 	var room: Vector2 = TRADE_PLANKS.size * size
+	if view.model != null:
+		stand_model(view, size, foot)
+	else:
+		var panel := Rect2(Vector2(plank.position.x, plank.position.y) - room * 0.5, room)
+		stand_plain(view, panel, -TRADE_BACK * size, TRADE_FACE * size)
+		stand_bracket(view, panel)
 	for front: bool in [true, false]:
 		var field: Node3D = painted(view, face(plank, front), room, OCHRE, (TRADE_FACE if front else TRADE_BACK) * size)
 		field.name = "Emblem"
 		emblem(view, field, emblem_name, 0.0)
 		fill(field, room)
 	view.set_meta("emblem", emblem_name if emblem_name in EMBLEMS else "")
+
+static func stand_bracket(view: RoomObjectView, panel: Rect2) -> void:
+	var iron: StandardMaterial3D = view.material(IRON, 0.7, 0, 0.3)
+	var reach: float = panel.end.x
+	piece(view, view.shapes.box(Vector3(reach, HANGER_WIDTH, HANGER_WIDTH)), Vector3(reach * 0.5, BRACKET_HEIGHT, 0), iron, Basis.IDENTITY, "Bracket")
+	for share: float in [0.2, 0.8]:
+		var x: float = lerpf(panel.position.x, panel.end.x, share)
+		var drop: float = BRACKET_HEIGHT - panel.end.y
+		piece(view, view.shapes.box(Vector3(HANGER_WIDTH, drop, HANGER_WIDTH)), Vector3(x, panel.end.y + drop * 0.5, 0), iron, Basis.IDENTITY, "Hanger")
 
 ## Points round an ellipse of radii `r` about `c`, from angle `from` to `to` (radians), `steps` strokes.
 static func arc(c: Vector2, r: Vector2, from: float, to: float, steps: int) -> Array[Vector2]:

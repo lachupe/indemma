@@ -1,6 +1,9 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const WARNING_BOARD: String = "ks2_sign_board_wall"
+const TRADE_BOARD: String = "ks2_sign_hanging_bracket"
+
 # The signs as normal middle-ages signs (the user, 2026-10-29: "the 'road signs' look way too modern ... normal middle
 # ages signs, with may be some hand drawn stuff on them"), one owner of their look (SignKit), no map:
 #   - every warning (SignKit.warning_sign(), SignKit.WARNINGS; the user, 2026-10-29: special and recognisable at once,
@@ -11,7 +14,7 @@ extends "res://tests/test_support.gd"
 #   - which way has which warning (RoomExits.sign_kinds()) comes from MMapper's flags: a climb across a side, FALL,
 #     DAMAGE, NO_FLEE at their exit; no riding, the sun's death (a troll's only), no portal (the option) at the way into
 #     that room from one without it; none for a way with no way back; the option is off as shipped;
-#   - a board's outline is no rectangle: a pointed, notched or gabled end, edges that wander;
+#   - a board's outline is no rectangle: a pointed or notched end, edges that wander;
 #   - the prop kind `signpost` is SignKit's fingerpost of two or three arms, the same arms for the same slot, other
 #     arms elsewhere; no kind names the old models (the survival kit's `signpost`, the Meshy kit's rustic signposts)
 #     any more;
@@ -28,6 +31,7 @@ func run() -> void:
 	check_warning_rules()
 	check_outlines()
 	check_signposts()
+	check_plain_boards()
 	PropPrefabs.choose(prefabs_on)
 	end_test(0)
 
@@ -52,7 +56,7 @@ func muted(node: Node) -> String:
 	if not node.find_children("*", "Label3D", true, false).is_empty() or not node.find_children("*", "Light3D", true, false).is_empty():
 		return "a label or a light"
 	for part: MeshInstance3D in meshes(node):
-		if of_skull(part) or part.has_meta(SignKit.KIT):
+		if of_skull(part) or part.material_override == null and part.mesh in [NatureMeshes.mesh(WARNING_BOARD), NatureMeshes.mesh(TRADE_BOARD)]:
 			continue
 		var look := part.material_override as StandardMaterial3D
 		if look == null:
@@ -67,14 +71,13 @@ func muted(node: Node) -> String:
 func check_warnings() -> void:
 	var forbidding: Array[String] = [SignKit.NO_RIDE, SignKit.NO_FLEE, SignKit.NO_PORTAL]
 	for kind: String in SignKit.WARNINGS:
-		var holder: Node3D = SignKit.warning_sign(kind, kind.hash())
-		root.add_child(holder)
+		var holder: Node3D = stood(kind)
 		var sign := holder.get_child(0) as RoomObjectView
 		check(sign != null and sign.shape_kind == "warning_" + kind and str(sign.get_meta("warning", "")) == kind, "%s: a warning built as one" % kind)
 		var stake := holder.find_child("Post", true, false) as MeshInstance3D
 		var band := holder.find_child("Band", true, false) as MeshInstance3D
 		var board := holder.find_child("Board", true, false) as MeshInstance3D
-		check(stake != null and band != null and stands_on(board, SignKit.WARNING_MODEL),
+		check(stake != null and band != null and stands_on(board, WARNING_BOARD),
 			"%s: a post and a painted band on the installed medieval board" % kind)
 		check(holder.find_child("Finial", true, false) == null and holder.find_child("Bracket", true, false) == null
 			and holder.find_child("*Arm*", true, false) == null, "%s: none of a signpost's or a trade board's pieces" % kind)
@@ -109,8 +112,49 @@ func check_warnings() -> void:
 		check((holder.find_child("Strike", true, false) != null) == (kind in forbidding), "%s: struck through only where a thing is forbidden" % kind)
 		holder.free()
 
+func stood(kind: String) -> Node3D:
+	if kind == SignKit.DEATH:
+		var post: Node3D = RoomExits.death_post(kind.hash())
+		root.add_child(post)
+		return post
+	var view := MapRoomView.new()
+	view.id = "1"
+	root.add_child(view)
+	var marks := Node3D.new()
+	view.add_child(marks)
+	RoomExits.stand_signs(view, marks, "north", Vector3(0.0, 0.0, -Grid.SIZE * 0.5), PackedStringArray([kind]))
+	var sign := marks.get_child(0) as Node3D
+	marks.remove_child(sign)
+	root.add_child(sign)
+	view.free()
+	return sign
+
+func touching(view: Node3D, a: MeshInstance3D, b: MeshInstance3D) -> bool:
+	return a != null and b != null and (NatureMeshes.relative_transform(a, view) * a.mesh.get_aabb()).grow(0.01).intersects(
+		NatureMeshes.relative_transform(b, view) * b.mesh.get_aabb())
+
+func check_plain_boards() -> void:
+	for made: Array in [["warning", SignKit.FALL + "|0", 1], ["trade_sign", "anvil", 2]]:
+		var view := RoomObjectView.new()
+		root.add_child(view)
+		view.build(str(made[0]), str(made[1]))
+		var board := view.find_child("Board", true, false) as MeshInstance3D
+		var post := view.find_child("Post", true, false) as MeshInstance3D
+		check(board != null and board.mesh != null, "%s with no model: a plain board stands in its place" % made[0])
+		if board != null and board.mesh != null:
+			check_painted(view, "Symbol" if made[0] == "warning" else "Emblem", int(made[2]), str(made[0]) + " with no model")
+			var arm := view.find_child("Bracket", true, false) as MeshInstance3D
+			var hanger := view.find_child("Hanger", true, false) as MeshInstance3D
+			check(touching(view, board, post) or touching(view, board, hanger) and touching(view, hanger, arm) and touching(view, arm, post),
+				"%s with no model: the board is held by its post" % made[0])
+			for part: MeshInstance3D in meshes(view):
+				if str(part.name).begins_with("Band"):
+					check(touching(view, part, board), "%s with no model: the paint lies on the board" % made[0])
+			check(muted(view).is_empty(), "%s with no model: muted (%s)" % [made[0], muted(view)])
+		view.free()
+
 func stands_on(board: MeshInstance3D, model: String) -> bool:
-	return board != null and str(board.get_meta(SignKit.KIT, "")) == model and board.mesh == NatureMeshes.mesh(model)
+	return board != null and board.mesh != null and board.mesh == NatureMeshes.mesh(model)
 
 func check_painted(sign: Node3D, field_name: String, sides: int, label: String) -> void:
 	var grounds: Array[AABB] = []
@@ -186,14 +230,6 @@ func check_outlines() -> void:
 		for point: Vector2 in points:
 			ys[snappedf(point.y, 0.001)] = true
 		check(ys.size() > 4, "and no rectangle: its edges wander (%d heights)" % ys.size())
-	var gable: PackedVector2Array = SignKit.upright_outline(0.34, 0.86, "gable", 3)
-	var top: float = -INF
-	var top_x: float = 0.0
-	for point: Vector2 in gable:
-		if point.y > top:
-			top = point.y
-			top_x = point.x
-	check(absf(top_x) < 0.05, "A gabled board comes to a point at its top's middle: %.2f" % top_x)
 
 func check_signposts() -> void:
 	var kinds: Dictionary = PropNames.kinds()
@@ -208,7 +244,12 @@ func check_signposts() -> void:
 	check(old.is_empty(), "No kind names the old signpost models or the old trade emblems any more: %s" % [old])
 	check(JSON.stringify(kinds.get("sign_trade", {}).get("pieces", [])) == "[{\"procedural\":\"trade_sign\"}]",
 		"A trade sign is SignKit's hung board on its post alone, no kit emblem model: %s" % [kinds.get("sign_trade", {}).get("pieces")])
-	check(RoomExits.SIGN_SPACING > SignKit.BOARD_WIDTH, "Two warnings side by side do not overlap")
+	var warning: Node3D = stood(SignKit.CLIMB)
+	var wide: float = 0.0
+	for part: MeshInstance3D in meshes(warning):
+		wide = maxf(wide, (NatureMeshes.relative_transform(part, warning) * part.mesh.get_aabb()).size.x)
+	check(RoomExits.SIGN_SPACING > wide, "Two warnings side by side do not overlap: %.2f apart, %.2f wide" % [RoomExits.SIGN_SPACING, wide])
+	warning.free()
 	check_trade_signs()
 	var arms: Array[int] = []
 	var looks: Dictionary = {}
@@ -252,12 +293,14 @@ func check_trade_signs() -> void:
 	root.add_child(plain)
 	plain.build("trade_sign", "no such trade")
 	var border: int = strokes_of.call(plain)
+	var trade: Dictionary = PropNames.kinds()["sign_trade"]
 	for emblem: String in SignKit.EMBLEMS:
-		var view := RoomObjectView.new()
-		root.add_child(view)
-		view.build("trade_sign", emblem)
+		var group := Node3D.new()
+		root.add_child(group)
+		var holder: Node3D = MapProps.place(group, trade, emblem, {"position": Vector3.ZERO, "yaw": 0.0}, null)
+		var view := holder.find_children("*", "RoomObjectView", true, false)[0] as RoomObjectView
 		var board := view.find_child("Board", true, false) as MeshInstance3D
-		check(stands_on(board, SignKit.TRADE_MODEL) and view.find_child("Post", true, false) != null, "%s: the installed hanging board on a post" % emblem)
+		check(stands_on(board, TRADE_BOARD) and view.find_child("Post", true, false) != null, "%s: the installed hanging board on a post" % emblem)
 		check_painted(view, "Emblem", 2, emblem)
 		check(board != null and board.position.y < SignKit.BRACKET_HEIGHT and board.position.x > SignKit.POST_WIDTH,
 			"%s: the board hangs under the bracket, out from the post" % emblem)
@@ -265,6 +308,6 @@ func check_trade_signs() -> void:
 		check(str(view.get_meta("emblem", "")) == emblem, "%s: named on the sign" % emblem)
 		var reason: String = muted(view)
 		check(reason.is_empty(), "%s: muted, shaded (%s)" % [emblem, reason])
-		view.free()
+		group.free()
 	check(str(plain.get_meta("emblem", "x")) == "", "A trade SignKit does not know paints no emblem")
 	plain.free()

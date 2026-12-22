@@ -28,6 +28,8 @@ func prepare_some(until: int) -> bool:
 		_want_room(catalogue, _rooms[_rooms.size() - 1])
 		_rooms.resize(_rooms.size() - 1)
 		if _rooms.is_empty():
+			for look: String in SignKit.warning_looks():
+				_wanted["warning|" + look] = ["warning", look, 0]
 			for key: String in _wanted:
 				_to_make.append(_wanted[key])
 			_to_make.reverse()
@@ -42,6 +44,7 @@ func prepare_some(until: int) -> bool:
 		var view := RoomObjectView.new()
 		var variety: int = wanted[2]
 		view.variety = variety
+		MapProps.hand_model(view, str(wanted[0]))
 		var base: String = "%s|%s" % [wanted[0], wanted[1]]
 		prefabs.shape(view, base, view.build.bind(str(wanted[0]), str(wanted[1])))
 		view.free()

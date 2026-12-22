@@ -885,8 +885,7 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			var view := RoomObjectView.new()
 			view.openings.assign(slot.get("openings", []))
 			view.turn = int(slot.get("turn", 0))
-			if piece.has("model"):
-				view.model = NatureMeshes.mesh(str(piece["model"]))
+			hand_model(view, str(piece["procedural"]), str(piece.get("model", "")))
 			view.variety = PropPrefabs.variety_of(("%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index]).hash())
 			PropPrefabs.build(view, str(piece["procedural"]), appearance)
 			view.scale = Vector3.ONE * float(piece.get("scale", 1.0))
@@ -936,6 +935,11 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			children.append(child.get_instance_id())
 		var redraw: Callable = redress.bind(holder.get_instance_id(), children, spec, appearance, slot, extent.size.y)
 		KitLoad.when_in(paths, room.queue_prop.bind(redraw))
+
+static func hand_model(view: RoomObjectView, kind: String, named: String = "") -> void:
+	var piece: String = named if not named.is_empty() else RoomObjectView.KIND_MODELS.get(kind, "")
+	if not piece.is_empty():
+		view.model = NatureMeshes.installed(piece)
 
 static func redress(room: MapRoomView, id: int, children: Array[int], spec: Dictionary, appearance: String,
 		slot: Dictionary, height: float) -> bool:
