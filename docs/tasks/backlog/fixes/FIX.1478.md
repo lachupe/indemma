@@ -36,7 +36,7 @@ Fact and owner: the layers a capture leaves out: tools/lib/capture_looks.gd (Cap
 ## Acceptance
 
 - Two captures of one list on one commit with `@hide figure,particles,boats` and FIX.1474 and FIX.1475 applied, close orbit views included: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0).
-- `#hide figure` leaves the player's figure, its shadow and its lights out of each later shot and puts them back after it; `#hide none` brings every layer back.
+- `#hide figure` leaves the player's figure (with its mount and what it carries) and so its shadow out of each later shot and puts them back after it; `#hide none` brings every layer back. The carried lantern's light stays: it belongs to MapLighting, not to the figure.
 - The census names each per-frame visual source on the wall clock or unseeded random that a capture can show, with file:line and whether the same-picture lists show it.
 
 ## Validation
@@ -48,12 +48,13 @@ Fast: tests/capture_console_smoke.gd drives `#hide figure` and checks the figure
 - 2026-12-22: filed by the Shaders track lead after FIX.1474's review r2 (R1). Leave out, not hold: the same-picture lists test world shaders, not bodies; holding a pose would reach into EntityView's actions and blends. A body-shader proof would need a hold; not now (Fable's call, recorded here).
 
 - 2026-12-22: the worker's census (<storage>/topics/shaders-1221/1478-notes.md) added boats afloat (afloat_bob.gd on the wall clock): a third layer `boats`.
+- 2026-12-22: the carried lantern's light is kept in a shot with `#hide figure` (Shaders track lead, after review r2 R2-3): it is MapLighting's, set by the scene and not by a clock, and it lights the cave views the lists test; leaving it out would change the light the shaders are judged in. Reviews: r1 (Opus high) LAND and r2 (Opus xhigh, fresh) LAND @ 9625fb7040; <storage>/topics/shaders-1221/1478-review-r1.md, 1478-review-r2.md. r2's R2-1 (the settled gate misses the map's hooks and two fades) is FIX.1484.
 
 ## Handoff / resume
 
 Updated: 2026-12-22
-Commit: none
-Implemented: none
+Commit: 9625fb7040
+Implemented: layers figure, particles, boats in CaptureLooks; `@hide` set-up lines in verify_capture.sh; smoke check_hidden
 Validation: none
 Next action: one worker (Opus, medium), two reviews, then the pinA/pinA2 proof with FIX.1474 and FIX.1475.
 Blockers / unverified: whether any of the 34 views shows particles or a flickering light (the census answers it).
