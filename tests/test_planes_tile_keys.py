@@ -22,6 +22,7 @@ from tests import plane_tiles_sample as sample
 R = pf.READ_CELLS
 FIRST, EAST, FAR_EAST = (0, 15, 16, 31), (16, 31, 16, 31), (48, 63, 16, 31)
 CORNER, BY_THE_LINE = "103", "111"
+CHAIN_FROM = 40.0
 
 
 def within(rid):
@@ -107,6 +108,42 @@ class Runs(unittest.TestCase):
             bakes.run(sample.rooms())
             got = bakes.run(sample.edited(CORNER, wide=15.0))
         self.assertNotEqual(got.files["height_fine.bin"], self.bakes(kept=False).run(sample.edited(CORNER, wide=15.0)).files["height_fine.bin"])
+
+    def chained(self, land, _label, _res, win, core, _shape):
+        """A made-up chain of needles: where the point by CORNER stands high, each point of its row is let down after the one west of it, to the end of
+        the tile's own cells."""
+        row, column = point_of(2, 29)
+        if not (core[0] <= row < core[1] and core[2] <= column < core[3]):
+            return land
+        out = land.copy()
+        for i in range(column - win[2] + 1, core[3] - win[2]):
+            west = out[row - win[0], i - 1]
+            if west <= CHAIN_FROM and i == column - win[2] + 1:
+                break
+            out[row - win[0], i] = CHAIN_FROM + 1.0
+        return out
+
+    def test_a_chain_of_needles_from_beyond_the_reach_wakes_the_tile_that_sees_its_end(self):
+        row, column = point_of(2, 29)
+        reach, seen = (window(EAST, sample.BOX, sample.SHAPE) for window in (planes_keep.window_of, planes_keep.seen_window))
+        self.assertLess(column, reach[2])
+        self.assertLess(seen[2], point_of(FIRST[1], 29)[1])
+        of = sample.edited(CORNER, f=60.0)
+        with mock.patch.object(tile_laying, "beds", self.chained):
+            bakes = self.bakes(kept=False)
+            base = bakes.run(sample.rooms())
+            got = bakes.run(of)
+            cold = self.bakes(kept=False).run(of)
+            with mock.patch.object(tile_laying.Land, "seen", lambda land, k: "the chain is not asked for"):
+                blind = self.bakes(kept=False)
+                blind.run(sample.rooms())
+                stale = blind.run(of)
+        self.assertTrue((self.land(got) != self.land(base))[row, seen[2]])
+        self.assertEqual(got.dirty, {FIRST})
+        self.assertIn(EAST, got.solved)
+        self.same(got, cold)
+        self.assertNotIn(EAST, stale.solved)
+        self.assertNotEqual(stale.files["height_fine.bin"], cold.files["height_fine.bin"])
 
     def test_a_grid_no_solve_reads_lays_the_tile_again_without_solving_it(self):
         row, column = (v // 4 for v in point_of(8, 24))

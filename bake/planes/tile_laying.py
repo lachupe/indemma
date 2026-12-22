@@ -240,7 +240,7 @@ class Land:
 
     def seen(self, k):
         """The digest of the land and water tile k's solve may read, as they stand now that its earlier neighbours are laid: the heights and the water at
-        the points of planes_keep.seen_window(), and the rooms there that these neighbours gave to a river or took from one."""
+        the points of planes_keep.seen_window(), and the rooms of its window that these neighbours gave to a river or took from one."""
         win = seen_window(self.cells[k], self.box, self.shape)
         water, levels = self.water_at(k)
 
@@ -248,7 +248,7 @@ class Land:
             number = document["rooms"].get(rid)
             return number is not None and document["reaches"][number - 1].get("kind") == "river"
         rooms = {rid for j in self._earlier(k) for row in self.laid[j]["record"]["reaches"] for rid, east, north, _sea in row["rooms"]
-                 if water_model.paints_room({"cx": east, "cy": north}, self.box, win, FINE)}
+                 if water_model.paints_room({"cx": east, "cy": north}, self.box, self.wins[k], FINE)}
         return digest_of([self.fine[part(win)], runs_digest(self.runs_at(k, win), levels, win), sorted(rid for rid in rooms if river(water, rid) != river(self.water, rid))])
 
     def _wet(self, k):

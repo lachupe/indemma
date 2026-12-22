@@ -406,7 +406,7 @@ pastes kept blocks and takes records (`TilesRun` in `planes_faces_stage.py`).
 | key part | what it names |
 |---|---|
 | the tile's own inputs (`planes.land.tile_in`, `.room`, `.ctx`) | every row of `TILE_READS`: by room, cell, window or whole; the surface's heights and water within 10 cells (`READ_CELLS`). Known before any tile runs, so the windows are made ahead |
-| `seen` | the heights and the water a solve may read (`seen_window()`), as the earlier neighbours left them, and the rooms there that they gave to a river or took from one |
+| `seen` | the heights and the water a solve may read (`seen_window()`), as the earlier neighbours left them, and the rooms of its window that they gave to a river or took from one |
 | the block's key | the result; the window's heights, water, sea, open sides and paint, and its own cells' water class and far rivers, as they stand before it is laid; the grids' frame |
 
 Both pieces belong to the step `planes.land`: a changed code file or table that ran in a solve or a laying makes all of them new.
@@ -418,6 +418,9 @@ Both pieces belong to the step `planes.land`: a changed code file or table that 
 | a grid moved that no solve reads (paint, water class) | the tile is laid again, not solved |
 | a neighbour failed | the tile sees the land that stood there, and is solved again if that is another one |
 | a tile vanished, a new one, another colour order | the list of the tiles is an input of every tile: all are solved |
+
+A bed that would stand as a needle settles against the ring round it (`bake/shared/land_mask.py`), and such a change could run from point to point. No distance has to be
+trusted for that: `seen` holds the points themselves.
 
 **The documents are folded once** (`bake/planes/tile_documents.py`), after the last tile, from the surface's `water.json`, `heights.json` and `surface.json`, record by record in the
 tiles' order: ids, the order of lists and keys, and a room that two tiles write come out of that order alone. Then the files are written. A record is made of
