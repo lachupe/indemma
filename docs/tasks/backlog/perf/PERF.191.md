@@ -46,3 +46,7 @@ Fast: shader_compile_smoke on the three renderers, count_ref.py --compare. Deep:
 Updated: 2026-12-22
 Next action: after PERF.179 lands: settle the order with FEAT.716's owner, then one worker for (a)-(e).
 Blockers / unverified: the audit's numbers come from its own test versions, not from a branch.
+
+## Note 2026-12-22
+
+2026-12-22 05:00, review r1 (fresh Opus high, <storage>/topics/shaders-1221/191-review-r1.md): LAND AFTER FIXES, no code wrong: (a)-(d) exact on every path, bound checked from the code (wobble at most 0.375; street edge 0 from 0.565 + 1.5 px, track from 0.595 + px; nearest last set before the test), no derivative in a new branch, no bake. (e) left out: mix(shallow, deep, 1) is not exactly deep in every GPU lowering, and the gravel bank reads the bed too. Fix round asked: the GPU kit gets controls and a whole-shader comparison; the skips' bounds come from the code's own constants. For FEAT.716's merge after this lands (Graphics): its soak, ice and shoulder lines conflict; keep PERF.191's soak; either ice form is exact; 716's narrower shoulder test is exact too.
