@@ -13,7 +13,7 @@ sys.path[:0] = [ROOT]
 from bake.edges import plots, way_sides  # noqa: E402
 from bake.room_rules.side_records import house_type, kit_house, plot_house  # noqa: E402
 from bake.verification import place_checks  # noqa: E402
-from tools.house_lab import plot_houses, trade_front  # noqa: E402
+from tools.house_lab import bree_crowns, plot_houses, trade_front  # noqa: E402
 
 STORED = sorted(name.removesuffix(".json") for name in os.listdir(os.path.join(ROOT, plots.FOLDER)))
 FRAME = "space:made-up"
@@ -163,6 +163,7 @@ class Table(unittest.TestCase):
                 one = way("1", "south", "3")
                 one["faces"][hides].update(secret=True, covered=covered)
                 self.assertEqual(list(self.design([house("1")], [one])["1"].cells[(0, 0)]), doorways, (hides, covered))
+                self.assertEqual(list(bree_crowns.ways_in({one["key"]: {**one, "drawer": "way_object"}}, ["1"]).get("1", {})), doorways, (hides, covered))
 
     def test_a_trade_front_faces_its_street_and_never_a_secret_way(self):
         fronts = [{"room": "1", "side": side, "board": True} for side in ("south", "west")]
