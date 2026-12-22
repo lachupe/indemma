@@ -521,16 +521,11 @@
   {
    "model": "res://assets/creatures/tripo/Cutpurse_Sly_Tripo.glb",
    "mobs": [
-    "experienced smuggler",
     "master thief",
-    "robber",
-    "ruffian",
-    "smuggler",
     "thief",
     "thief [is here]",
     "thief [lurks here]",
-    "tipsy thief",
-    "young ruffian"
+    "tipsy thief"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-1-2026-10-28"
@@ -1153,7 +1148,8 @@
    "model": "res://assets/creatures/tripo/Highway_Robber_Tripo.glb",
    "mobs": [
     "mean brigand",
-    "raider"
+    "raider",
+    "robber"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-1-2026-10-28"
@@ -1649,6 +1645,22 @@
    "request": "mob:necromancer"
   },
   {
+   "model": "res://assets/creatures/tripo/Night_Ferryman_Moss_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "notables": [
+    "wiry-smuggler"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Night_Ferryman_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "mobs": [
+    "smuggler"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Noldo_Warden_Tripo.glb",
    "mobs": [
     "elven knight"
@@ -1667,6 +1679,22 @@
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Old_Boatman_Russet_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "notables": [
+    "husky-smuggler"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Old_Boatman_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "mobs": [
+    "experienced smuggler"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Old_Treefolk_Tripo.glb",
@@ -1827,6 +1855,15 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Ragged_Idler_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "mobs": [
+    "ruffian",
+    "young ruffian"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Ranger_Tripo.glb",
    "mobs": [
     "dúnadan ranger",
@@ -1851,6 +1888,15 @@
    ],
    "settled": [
     "notable ebon-wraith: its old body Wraith_Ghost_Hooded_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Red_Fist_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "mobs": [
+    "big john, the chief brigand",
+    "chief thug"
    ]
   },
   {
@@ -1911,6 +1957,40 @@
    ],
    "on": "2026-10-29",
    "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/River_Master_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "mobs": [
+    "chief of smugglers"
+   ],
+   "notables": [
+    "osbert"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Road_Captain_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "mobs": [
+    "bandit leader"
+   ],
+   "notables": [
+    "powerful-bandit"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Road_Stray_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "mobs": [
+    "bandit",
+    "swarthy bandit"
+   ],
+   "notables": [
+    "dirty-bandit"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Roadworn_Wayfarer_Tripo.glb",
@@ -2291,6 +2371,15 @@
    "pack": "tripo-studio-beasts-1-2026-10-27"
   },
   {
+   "model": "res://assets/creatures/tripo/Tavern_Bruiser_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "mobs": [
+    "malicious thug",
+    "thug"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Tentacledbeast_Tripo.glb",
    "on": "2026-12-21",
    "pack": "tripo-creatures-2026-12-21",
@@ -2447,6 +2536,14 @@
    "pack": "tripo-studio-people-2-2026-10-28",
    "record": [
     "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Watchful_Guard_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-outlaws-2026-12-22",
+   "mobs": [
+    "bandit bodyguard"
    ]
   },
   {

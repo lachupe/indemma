@@ -1462,9 +1462,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Brigand_Chief_Male_Meshy.glb"
+    "height": 1.62
    }
   },
   "bandit bodyguard": {
@@ -1559,9 +1559,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Brigand_Chief_Male_Meshy.glb"
+    "height": 1.85
    }
   },
   "bandit leader": {
@@ -1613,9 +1613,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Brigand_Chief_Male_Meshy.glb"
+    "height": 1.88
    }
   },
   "barliman": {
@@ -2261,6 +2261,12 @@
       "trophy": "Big John, the chief brigand"
      }
     ]
+   },
+   "model": {
+    "archetype": "brigand",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.98
    }
   },
   "big, brown, angry-looking bear": {
@@ -5484,6 +5490,12 @@
       "trophy": "A chief of smugglers"
      }
     ]
+   },
+   "model": {
+    "archetype": "brigand",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.83
    }
   },
   "chief of tharbad": {
@@ -5569,10 +5581,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Brigand_Cutthroat_Male_Meshy.glb",
-    "girth": 1.1
+    "height": 1.95
    }
   },
   "cinard the master thief": {
@@ -14215,8 +14226,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "falcon": {
@@ -25952,9 +25964,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Brigand_Cutthroat_Male_Meshy.glb"
+    "height": 1.8
    }
   },
   "malindon the elven mage": {
@@ -32877,8 +32889,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "rugged-looking man": {
@@ -35267,8 +35280,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.78
    }
   },
   "snaga orc": {
@@ -36945,9 +36959,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Brigand_Chief_Male_Meshy.glb"
+    "height": 1.6
    }
   },
   "swarthy dunlending warrior": {
@@ -38115,9 +38129,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Brigand_Cutthroat_Male_Meshy.glb"
+    "height": 1.83
    }
   },
   "tiny barn mouse": {
@@ -41991,9 +42005,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.95
+    "height": 1.7
    }
   },
   "young stable hand": {

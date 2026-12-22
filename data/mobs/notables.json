@@ -2187,6 +2187,46 @@
 			"height": 1.78,
 			"verified": true,
 			"evidence": "Map contents: 'A suspicious innkeeper watches you carefully as you enter, wondering whether to give you a room.' in 117057 Forsaken Inn (mume:11188162), the Old East Road east of Bree. The same line stands in 2017 Inn of the Seven Stars (a hobbit inn), which is not this keeper, so the body is bound to the room, not pinned on the name. Body: Forsaken_Host_Tripo.glb, the supermobs batch of 2026-11-19 (docs/image-batches/2026-11-19-supermobs.md)."
+		},
+		"dirty-bandit": {
+			"names": [
+				"dirty bandit"
+			],
+			"archetype": "brigand",
+			"height": 1.64,
+			"evidence": "Map contents: 'A dirty bandit waits here looking for an easy mark.' No mob key holds this name. Tripo body of the outlaws, 2026-12-22 (FEAT.662), shared with the mob of his trade and level."
+		},
+		"wiry-smuggler": {
+			"names": [
+				"wiry smuggler"
+			],
+			"archetype": "brigand",
+			"height": 1.75,
+			"evidence": "Map contents: 'A wiry smuggler is here, attempting to avoid being seen.' No mob key holds this name. Tripo body of the outlaws, 2026-12-22 (FEAT.662), shared with the mob of his trade and level."
+		},
+		"husky-smuggler": {
+			"names": [
+				"experienced husky smuggler"
+			],
+			"archetype": "brigand",
+			"height": 1.83,
+			"evidence": "Map contents: 'An experienced husky smuggler is here, conspiring with his cohorts.' No mob key holds this name. Tripo body of the outlaws, 2026-12-22 (FEAT.662), shared with the mob of his trade and level."
+		},
+		"osbert": {
+			"names": [
+				"osbert the chief smuggler"
+			],
+			"archetype": "brigand",
+			"height": 1.85,
+			"evidence": "Map contents: 'Osbert the chief smuggler stands here lusting for violence.' No mob key holds this name. Tripo body of the outlaws, 2026-12-22 (FEAT.662), shared with the mob of his trade and level."
+		},
+		"powerful-bandit": {
+			"names": [
+				"powerful looking bandit"
+			],
+			"archetype": "brigand",
+			"height": 1.9,
+			"evidence": "Map contents: 'A powerful looking bandit, commanding and menacing, stands here.' No mob key holds this name. Tripo body of the outlaws, 2026-12-22 (FEAT.662), shared with the mob of his trade and level."
 		}
 	}
 }
