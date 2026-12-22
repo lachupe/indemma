@@ -49,3 +49,7 @@ Implemented: nothing
 Validation: none
 Next action: build
 Blockers / unverified: none
+
+## Built 2026-12-22
+
+fix/settings-rules-1222 @ 2f8b07d4ad (FIX.1420 at 0a10d3ca01, FIX.1421 at 2f8b07d4ad), base main bce1b9c746, never compiled or run. Next: fresh review, then tests.
