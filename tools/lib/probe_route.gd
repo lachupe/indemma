@@ -2,7 +2,7 @@ extends RefCounted
 
 const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 
-static func way_to(catalogue: MapCatalogue, from: String, to: String) -> Array[String]:
+static func way_to(catalogue: MapCatalogue, from: String, to: String, mapped_only: bool = false) -> Array[String]:
 	var came: Dictionary[String, String] = {from: ""}
 	var queue: Array[String] = [from]
 	var head: int = 0
@@ -11,6 +11,8 @@ static func way_to(catalogue: MapCatalogue, from: String, to: String) -> Array[S
 		head += 1
 		for direction: String in DIRECTIONS:
 			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
+				if mapped_only and not catalogue.mapped(target):
+					continue
 				if not came.has(target) and not MapPresentation.is_deathtrap(catalogue, target):
 					came[target] = here
 					queue.append(target)

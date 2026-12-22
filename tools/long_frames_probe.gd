@@ -313,8 +313,6 @@ static func rounded_transform(t: Transform3D) -> String:
 static func rounded_aabb(box: AABB) -> String:
 	return "%.3f,%.3f,%.3f+%.3f,%.3f,%.3f" % [box.position.x, box.position.y, box.position.z, box.size.x, box.size.y, box.size.z]
 
-## The pipelines the renderer has been asked to compile so far, of every kind (it counts what it starts, not what
-## it finishes; 0 headless and on the Compatibility renderer).
 func cache_words() -> String:
 	var counters: Dictionary = app.window.cache.counters()
 	return "%d/%d+%d of %d" % [int(counters["entries"]), int(counters["rooms_held"]), int(counters["reserved"]), int(counters["rooms_most"])]
