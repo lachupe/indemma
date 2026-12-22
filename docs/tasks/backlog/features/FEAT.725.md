@@ -80,3 +80,7 @@ Blockers / unverified: whether each overlay entry still works
 ## Agreed with MUME Testing 2026-12-22
 
 FEAT.720 adds no rows today; it listens to the switch. MenuRegistry.developer, developer_changed and set_developer keep their names. FEAT.720 adds the tooltip sentence that a session on this computer can attach and act. A later row 'Allowed address' goes in a group 'Inspector' on this page.
+
+## Built 2026-12-22
+
+feat/developer-page-1222 @ f86e62e781, nothing run yet (machine frozen). Correction: FEAT.286 is done, not open: the props editor stays, so the group 'Map overlay' stays. Demo studio's own menu now hangs at Game › Studio, inside the studio only. Fog has its own list beside Weather. A list with nothing chosen shows blank on every Settings page. Weak entry by reading: Indoor / outdoor changes nothing visible before the next bake (overlay_document.gd cycle_environment). Next: fresh review, then the tests the worker named, then pictures for the user.
