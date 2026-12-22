@@ -124,6 +124,13 @@ static func flag(catalogue: MapCatalogue, id: String, key: String) -> bool:
 static func word(catalogue: MapCatalogue, id: String, key: String) -> String:
 	return TypedRead.text_of(value(catalogue, id, key))
 
+static func water_terrain(catalogue: MapCatalogue, id: String, fallback: String = "") -> String:
+	var own: String = catalogue.field(id, "terrain", fallback)
+	if not own in Vocab.terrain("water"):
+		return own
+	var natural: String = word(catalogue, id, "natural_terrain")
+	return own if natural.is_empty() else natural
+
 static func number(catalogue: MapCatalogue, id: String, key: String) -> float:
 	return TypedRead.num_of(value(catalogue, id, key))
 

@@ -41,7 +41,7 @@ static func applies(map: MapCatalogue, record: Dictionary, entry: Dictionary) ->
 	if map == null or str(entry.get("dir", "")) != "up" or str(record.get("icon", "")) != "cave" or str(record.get("icon_by", "")) == "hand":
 		return false
 	var room: String = str(entry.get("room", ""))
-	return map.rooms.has(room) and map.layout.terrain_of(room) in Vocab.terrain("water")
+	return map.rooms.has(room) and BakedRooms.water_terrain(map, room) in Vocab.terrain("water")
 
 ## {"side": Grid.OFFSETS' index, "sill": units} of the mouth of the way `entry` (applies()): the bake's row; {} where the bake gave none
 ## (every side has an exit: never a mouth on a side with one, the stairwell's drawing stays) or where the world has no `banks` table at all
@@ -82,7 +82,7 @@ static func way_of(map: MapCatalogue, id: StringName, record: Dictionary, entry:
 ## Whether the way up out of `room` is a cave's mouth on its bank (way_of() of the space it leads into, entered by that way): the room's
 ## own way up (WayBuilder) then draws nothing in the stream, no climb, stair or shaft foot (Fable's point 5).
 static func from_room(map: MapCatalogue, room: String) -> bool:
-	if map == null or not map.rooms.has(room) or not map.layout.terrain_of(room) in Vocab.terrain("water"):
+	if map == null or not map.rooms.has(room) or not BakedRooms.water_terrain(map, room) in Vocab.terrain("water"):
 		return false
 	for target: String in ExitRule.of_room(map.layout.rooms, room, "up"):
 		var space: StringName = map.layout.space_of(target)

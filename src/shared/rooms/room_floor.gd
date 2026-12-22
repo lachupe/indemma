@@ -374,9 +374,9 @@ func quay_corners() -> Vector4:
 			result[k] = 1.0
 			continue
 		for other: Variant in holders:
-			if catalogue.field(str(other), "terrain") in Vocab.terrain("water_and_under"):
+			if BakedRooms.water_terrain(catalogue, str(other)) in Vocab.terrain("water_and_under"):
 				continue
-			var blends: bool = int(GroundKinds.TYPES.get(catalogue.field(str(other), "terrain", "FIELD"), 0)) in GroundKinds.BLENDED_TYPES
+			var blends: bool = int(GroundKinds.TYPES.get(BakedRooms.water_terrain(catalogue, str(other), "FIELD"), 0)) in GroundKinds.BLENDED_TYPES
 			if ground_across.size() == 9:
 				blends = ground_across[[0, 2, 8, 6][k]].a >= 0.5
 			if not blends:
@@ -418,7 +418,7 @@ static func water_beside(catalogue: MapCatalogue, id: String) -> float:
 	var count: int = 0
 	for side: int in range(4):
 		for other: String in layout.beside(id, side):
-			if catalogue.field(other, "terrain", "") in Vocab.terrain("water"):
+			if BakedRooms.water_terrain(catalogue, other) in Vocab.terrain("water"):
 				total += layout.ground.room_floor(other)
 				count += 1
 				break
@@ -434,7 +434,7 @@ static func land_cells(catalogue: MapCatalogue, id: String) -> int:
 			if east == 0 and south == 0:
 				continue
 			var other: String = layout.ground.cell_room(id, east, south)
-			var natural: bool = not other.is_empty() and catalogue.field(other, "terrain", "FIELD") in NATURAL_LAND \
+			var natural: bool = not other.is_empty() and BakedRooms.water_terrain(catalogue, other, "FIELD") in NATURAL_LAND \
 				and not layout.built_or_dug(other)
 			if other.is_empty():
 				natural = layout.frame_of(id) != MapLayout.WORLD or LandClasses.is_land(LandRead.land_kind(layout, layout.around_cell(id, east, -south)))
@@ -562,7 +562,7 @@ static func course_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 static func sea_code(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> float:
 	if id.is_empty():
 		return -1.0
-	var kind: int = GroundKinds.TYPES.get(str(catalogue.field(id, "terrain", "")), 0)
+	var kind: int = GroundKinds.TYPES.get(BakedRooms.water_terrain(catalogue, id), 0)
 	if kind == GroundKinds.TYPES["SHALLOW"]:
 		return 2.0
 	if not kind in GroundKinds.WATER_TYPES:
@@ -570,7 +570,7 @@ static func sea_code(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -
 	return 1.0 if sea_look(catalogue, id, overlay) else 0.0
 
 static func sea_look(catalogue: MapCatalogue, id: String, overlay: MapOverlay, sky: String = "") -> bool:
-	if catalogue.field(id, "terrain", "") != "WATER" or not catalogue.rooms.has(id):
+	if BakedRooms.water_terrain(catalogue, id) != "WATER" or not catalogue.rooms.has(id):
 		return false
 	var layout: MapLayout = catalogue.layout
 	if layout.frame_of(id) != MapLayout.WORLD:
