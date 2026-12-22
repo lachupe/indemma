@@ -11,6 +11,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	check_frontage()
 	check_floor_maps()
+	check_floor_noise()
 	check_vocabulary()
 	check_rules()
 	await check_streets()
@@ -73,6 +74,19 @@ func check_floor_maps() -> void:
 	RoomAttach.bind_floor_maps(catalogue, maps)
 	plain = RoomAttach.ground_material(catalogue, GroundProducer.LAND, params) as ShaderMaterial
 	check(plain.get_shader_parameter("floor_grain_on") != true, "resetting the pack clears the floor treatment")
+
+func check_floor_noise() -> void:
+	for shader: Shader in [MapTerrain.GROUND_SHADER, MapTerrain.LAND_SHADER]:
+		var params: Dictionary = {"floor_kind": 7}
+		var made := MapTerrain.ground_material(shader, params)
+		var file := shader.resource_path.get_file()
+		check(made.shader == shader, "the floor maker draws in %s" % file)
+		check(made.get_shader_parameter(MapTerrain.FLOOR_NOISE_PARAM) == MapTerrain.FLOOR_NOISE, "a %s floor reads the prepared noise tile" % file)
+		check(made.get_shader_parameter("floor_kind") == 7 and params == {"floor_kind": 7}, "the floor maker keeps the %s floor's facts" % file)
+	var catalogue := MapCatalogue.new()
+	for key: String in RoomAttach.KEYED_SHADERS:
+		var room_floor := RoomAttach.ground_material(catalogue, key, {"floor_kind": 7}) as ShaderMaterial
+		check(room_floor.get_shader_parameter(MapTerrain.FLOOR_NOISE_PARAM) == MapTerrain.FLOOR_NOISE, "a %s room floor reads the prepared noise tile" % key)
 
 func check_vocabulary() -> void:
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(OverlaySchema.READINGS_MATERIALS_LAYER))

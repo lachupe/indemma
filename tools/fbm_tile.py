@@ -12,8 +12,8 @@ whole-number matrix TURN, so every octave repeats with the tile and never inside
     a  a second noise, its corners moved by SECOND
 
 The include declares the material uniform `fbm_tile` (MapTerrain.ground_material, the one maker of floor materials, binds the picture)
-and fbm_tile_at(at, scale, pixel), which reads the tile at a point in tile units at the mip level of a pixel `pixel` wide at
-`scale` units a unit, BIAS levels coarser.
+fbm_tile_level(pixel), the mip level of a pixel `pixel` units wide, BIAS levels coarser, worked out once a pixel, and
+fbm_tile_at(at, scale, level), which reads the tile at a point in tile units at that level plus log2(scale), a constant.
 
     python3 tools/fbm_tile.py            write both files
     python3 tools/fbm_tile.py --check    compare, write nothing; exit 1 when either differs
@@ -70,9 +70,7 @@ def octave(yx, yy, turn, corner_shift):
     return value, dsx * ((h[1, 0] - h[0, 0]) + cross * sy), dsy * ((h[0, 1] - h[0, 0]) + cross * sx)
 
 
-def fbm(corner_shift):
-    middles = (np.arange(SPAN * TEXELS) + 0.5) / TEXELS
-    x, y = np.meshgrid(middles, middles)
+def fbm_at(x, y, corner_shift):
     total = sum(0.5 ** (k + 1) for k in range(SUMMED))
     value, gx, gy = np.zeros_like(x), np.zeros_like(x), np.zeros_like(x)
     turn = np.eye(2, dtype=np.int64)
@@ -90,6 +88,12 @@ def fbm(corner_shift):
             turn = TURN @ turn
         weight *= 0.5
     return value / total, gx / total, gy / total
+
+
+def fbm(corner_shift):
+    middles = (np.arange(SPAN * TEXELS) + 0.5) / TEXELS
+    x, y = np.meshgrid(middles, middles)
+    return fbm_at(x, y, corner_shift)
 
 
 def tile() -> np.ndarray:
@@ -110,8 +114,11 @@ def include() -> str:
         "const float FBM_TILE_TEXELS = %.1f;" % TEXELS,
         "const float FBM_TILE_GRADIENT = %.2f;" % GRADIENT,
         "const float FBM_TILE_BIAS = %.2f;" % BIAS,
-        "vec4 fbm_tile_at(vec2 at, float scale, float pixel) {",
-        "\treturn textureLod(fbm_tile, at / FBM_TILE_UNITS, max(log2(pixel * scale * FBM_TILE_TEXELS) + FBM_TILE_BIAS, 0.0));",
+        "float fbm_tile_level(float pixel) {",
+        "\treturn log2(pixel * FBM_TILE_TEXELS) + FBM_TILE_BIAS;",
+        "}",
+        "vec4 fbm_tile_at(vec2 at, float scale, float level) {",
+        "\treturn textureLod(fbm_tile, at / FBM_TILE_UNITS, max(level + log2(scale), 0.0));",
         "}",
         "vec2 fbm_tile_slope(vec4 read, mat2 turn, float scale) {",
         "\treturn ((read.gb - 0.5) * FBM_TILE_GRADIENT) * turn * scale;",

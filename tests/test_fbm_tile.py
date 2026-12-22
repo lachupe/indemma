@@ -1,5 +1,5 @@
 # tier: fast
-# guards: tools/fbm_tile.py assets/noise/fbm_tile.png assets/noise/fbm_tile.png.import src/runtime/world/shaders/fbm_tile.gdshaderinc src/*.gd tests/*.gd
+# guards: tools/fbm_tile.py assets/noise/fbm_tile.png assets/noise/fbm_tile.png.import src/runtime/world/shaders/fbm_tile.gdshaderinc src/*.gd tests/*.gd tools/*.gd
 """The floors' prepared noise tile (PERF.181, tools/fbm_tile.py): the committed picture and include are what the tool builds,
 the tile repeats with no seam, its slope channels are the slope of its noise, its noise stands on the shared cell_hash, and the
 game reads it lossless with mipmaps. No script but MapTerrain makes a floor material, so none is made without the tile
@@ -78,13 +78,22 @@ class TheTile(unittest.TestCase):
             self.assertLessEqual(np.isin(TILE[..., channel], (0, 255)).mean(), 0.001, channel)
         self.assertAlmostEqual(TILE[..., 0].mean() / 255.0, 0.5, delta=0.05)
 
-    def test_g_and_b_are_the_slope_of_r_along_columns_and_rows(self):
-        r, g, b = (TILE[..., channel].astype(np.float64) / 255.0 for channel in range(3))
-        for axis, stored in ((1, g), (0, b)):
-            step = (np.roll(r, -1, axis=axis) - np.roll(r, 1, axis=axis)) * fbm_tile.TEXELS / 2.0
-            slope = (stored - 0.5) * fbm_tile.GRADIENT
-            self.assertGreater(np.corrcoef(step.ravel(), slope.ravel())[0, 1], 0.98, axis)
-            self.assertTrue(0.9 <= (step * slope).sum() / (slope * slope).sum() <= 1.1, axis)
+    def test_g_and_b_hold_the_slope_of_the_noise_the_tool_draws(self):
+        rng = np.random.default_rng(181)
+        row, col = rng.integers(0, fbm_tile.SPAN * fbm_tile.TEXELS, (2, 400))
+        x, y = (col + 0.5) / fbm_tile.TEXELS, (row + 0.5) / fbm_tile.TEXELS
+        h = 1e-4
+        half_step = 0.5 / 255.0 * fbm_tile.GRADIENT
+        for channel, (dx, dy) in ((1, (h, 0.0)), (2, (0.0, h))):
+            exact = (fbm_tile.fbm_at(x + dx, y + dy, (0, 0))[0] - fbm_tile.fbm_at(x - dx, y - dy, (0, 0))[0]) / (2.0 * h)
+            stored_bytes = TILE[row, col, channel]
+            kept = (stored_bytes > 0) & (stored_bytes < 255)
+            stored = (stored_bytes[kept] / 255.0 - 0.5) * fbm_tile.GRADIENT
+            exact = exact[kept]
+            self.assertGreater(kept.sum(), 390, channel)
+            self.assertLessEqual(np.abs(stored - exact).max(), half_step + 1e-3, channel)
+            self.assertGreater(np.corrcoef(exact, stored)[0, 1], 0.99, channel)
+            self.assertTrue(0.97 <= (exact * stored).sum() / (exact * exact).sum() <= 1.03, channel)
 
 
 class Parity(unittest.TestCase):
@@ -95,14 +104,13 @@ class Parity(unittest.TestCase):
         np.testing.assert_allclose(value, noise.cell_hash(ix.astype(np.int64), iy.astype(np.int64)), atol=1e-12)
 
 
-
 class FloorMaterials(unittest.TestCase):
     def test_no_script_but_the_factory_makes_a_floor_material(self):
         names = [re.escape("res://" + path) for path in FLOOR_SHADERS]
         names += [re.escape(read(path + ".uid").strip()) for path in FLOOR_SHADERS]
         loads = re.compile(r'load\(\s*"(%s)"' % "|".join(names))
-        made = re.compile(r"(\.shader\s*=(?!=)|of_shader\()\s*(MapTerrain\.(GROUND|LAND)_SHADER|(RoomAttach\.)?KEYED_SHADERS)")
-        listed = subprocess.run(["git", "ls-files", "-z", "--", "src/*.gd", "tests/*.gd"], cwd=ROOT, capture_output=True,
+        made = re.compile(r"(\.shader\s*=(?!=)|set_shader\(|of_shader\(|shaded(_with)?\()\s*(MapTerrain\.(GROUND|LAND)_SHADER|(RoomAttach\.)?KEYED_SHADERS)")
+        listed = subprocess.run(["git", "ls-files", "-z", "--", "src/*.gd", "tests/*.gd", "tools/*.gd"], cwd=ROOT, capture_output=True,
                                 check=True).stdout.decode().split("\0")
         found = []
         for rel in filter(None, listed):

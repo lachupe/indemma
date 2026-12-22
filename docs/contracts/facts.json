@@ -13063,7 +13063,7 @@
    "sees": "how a rock floor looks (terrain_type 2, floor_kind 7): its plates and seams, broad tone, strata, grit and the slope of its relief, read from the prepared noise tile",
    "stage": "runtime: ground",
    "owner": "src/runtime/world/shaders/terrain_body.gdshaderinc:rock_floor",
-   "record": "assets/noise/fbm_tile.png (built by tools/fbm_tile.py from the shared cell_hash), bound as the material uniform fbm_tile by src/runtime/rooms/map_terrain.gd:ground_material, the one maker of floor materials",
+   "record": "assets/noise/fbm_tile.png (built by tools/fbm_tile.py from the shared cell_hash), bound as the material uniform fbm_tile by src/runtime/rooms/map_terrain.gd:ground_material, the one maker of floor materials; tests/test_fbm_tile.py forbids any other script naming a floor shader to a maker, and a floor shader held in a variable before it reaches a maker stays a review item",
    "readers": [
     "src/runtime/world/shaders/terrain_land.gdshader",
     "src/runtime/world/shaders/terrain.gdshader",
@@ -13076,9 +13076,10 @@
    "forbid": [],
    "guards": [
     "tests/rock_floor_detail_smoke.gd",
+    "tests/room_materials_smoke.gd",
     "tests/test_fbm_tile.py"
    ],
-   "drawn_check": "tests/rock_floor_detail_smoke.gd (the rock floor shows crisp local detail and tonal relief with ground_fine off)",
+   "drawn_check": "tests/rock_floor_detail_smoke.gd (the rock floor shows crisp local detail and tonal relief with ground_fine off, and differs from the same floor with a white tile)",
    "ticket": "PERF.181",
    "state": "settled"
   },

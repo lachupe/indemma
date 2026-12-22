@@ -552,23 +552,28 @@ float rock_plates(vec2 q, out float tone) {
 }
 vec3 rock_floor(vec2 p, vec3 ground, float pixel, out vec3 stones_out) {
 	float detail_fade = 1.0 - smoothstep(0.08, 0.28, pixel);
-	vec2 warp = fbm_tile_at(ROCK_TURN_WARP * (p * 1.1) + vec2(2.1, 7.3), 1.1, pixel).ra - 0.5;
+	float level = fbm_tile_level(pixel);
+	vec2 warp = fbm_tile_at(ROCK_TURN_WARP * (p * 1.1) + vec2(2.1, 7.3), 1.1, level).ra - 0.5;
 	vec2 q = p * 0.62 + warp * 0.32;
 	float plate_tone = 0.5;
 	float edge = rock_plates(q, plate_tone);
 	float seam = (1.0 - smoothstep(0.015, 0.055 + pixel * 0.9, edge)) * detail_fade;
 	float bevel = smoothstep(0.03, 0.14, edge);
-	float broad = fbm_tile_at(ROCK_TURN_BROAD * (p * 0.45) + vec2(4.1, 9.3), 0.45, pixel).r;
-	float strata = fbm_tile_at(vec2(p.x * 1.3 + warp.x * 0.5, p.y * 2.4 + warp.y * 0.5) + vec2(3.7, 11.2), 1.8, pixel).a;
-	vec4 medium = fbm_tile_at(ROCK_TURN_MEDIUM * (p * 3.6) + vec2(11.7, 2.9), 3.6, pixel);
-	vec4 fine = fbm_tile_at(ROCK_TURN_FINE * (p * 10.5) + vec2(1.3, 6.4), 10.5, pixel);
+	float broad = fbm_tile_at(ROCK_TURN_BROAD * (p * 0.45) + vec2(4.1, 9.3), 0.45, level).r;
+	float strata = fbm_tile_at(vec2(p.x * 1.3 + warp.x * 0.5, p.y * 2.4 + warp.y * 0.5) + vec2(3.7, 11.2), 1.8, level).a;
+	vec4 medium = fbm_tile_at(ROCK_TURN_MEDIUM * (p * 3.6) + vec2(11.7, 2.9), 3.6, level);
+	vec4 fine = fbm_tile_at(ROCK_TURN_FINE * (p * 10.5) + vec2(1.3, 6.4), 10.5, level);
 	float micro = medium.r * 0.65 + fine.r * 0.35;
-	float grit = fbm_tile_at(ROCK_TURN_GRIT * (p * 22.0) + vec2(6.2, 4.7), 22.0, pixel).a;
+	float grit = 0.5;
+	vec2 rock_slope = vec2(0.0);
+	if (detail_fade > 0.0) {
+		grit = fbm_tile_at(ROCK_TURN_GRIT * (p * 22.0) + vec2(6.2, 4.7), 22.0, level).a;
+		rock_slope = -(fbm_tile_slope(medium, ROCK_TURN_MEDIUM, 3.6 * 0.65) + fbm_tile_slope(fine, ROCK_TURN_FINE, 10.5 * 0.35)) * (0.22 * detail_fade);
+	}
 	float shade = 0.80 + broad * 0.18 + (plate_tone - 0.5) * 0.18 + (strata - 0.5) * 0.22 + (micro - 0.5) * 0.30 * detail_fade + (grit - 0.5) * 0.16 * detail_fade;
 	vec3 tint = mix(vec3(0.95, 0.96, 0.99), vec3(1.06, 1.03, 0.98), plate_tone * 0.6 + strata * 0.4);
 	vec3 rock = ground * tint * shade;
 	rock = mix(rock, rock * 0.52, seam * 0.68);
-	vec2 rock_slope = -(fbm_tile_slope(medium, ROCK_TURN_MEDIUM, 3.6 * 0.65) + fbm_tile_slope(fine, ROCK_TURN_FINE, 10.5 * 0.35)) * (0.22 * detail_fade);
 	stones_out = vec3(rock_slope, clamp(0.45 + bevel * 0.28 + (micro - 0.5) * 0.25 - seam * 0.32, 0.12, 0.92));
 	return rock;
 }
