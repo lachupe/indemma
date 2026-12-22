@@ -100,6 +100,7 @@ class SlabOverTheRiver(unittest.TestCase):
     def plates(self, built, rect=(1.7, 1.75, 0.625, 0.5)):
         plates = {"9": {"f": self.FLOOR, "c": [rect[0] + rect[2] / 2, rect[1] + rect[3] / 2]}}
         waterway.mark([river()], {"9": {"cls": "indoor", "rect": rect, "built_floor": built}}, plates)
+        waterway.slabs(plates)
         return plates
 
     def test_a_slab_over_a_sound_channel_agrees_with_the_land_and_a_land_floor_does_not(self):
@@ -113,10 +114,22 @@ class SlabOverTheRiver(unittest.TestCase):
     def test_a_slab_whose_middle_is_dry_still_stands_on_the_land(self):
         from bake.water import water_verdict
         plates = self.plates(True, (1.7, 2.1, 0.625, 0.5))
-        self.assertTrue(plates["9"]["slab"])
+        self.assertTrue(plates["9"]["built_floor"])
+        self.assertNotIn("slab", plates["9"])
         fine, _water, _mask = land(river())
         self.assertEqual(water_verdict.plate_faults(fine, BOX, plates, {}), [])
         self.assertEqual([f[0] for f in water_verdict.plate_faults(fine - 1.0, BOX, plates, {})], ["9"])
+
+    def test_the_slab_is_decided_on_the_centre_the_planes_stage_gave(self):
+        over, beside = [2.0125, 2.0], [2.0125, 2.35]
+        for first, last, slab in ((over, beside, False), (beside, over, True)):
+            for kind in ({}, {"kind": "floor"}, {"kind": "built"}, {"kind": "bridge"}):
+                plates = {"9": {"f": self.FLOOR, "c": list(first), **kind}}
+                waterway.mark([river()], {"9": {"cls": "indoor", "rect": (1.7, 1.75, 0.625, 0.5), "built_floor": True}}, plates)
+                self.assertNotIn("slab", plates["9"], "mark() runs before the centres are final")
+                plates["9"]["c"] = last
+                waterway.slabs(plates)
+                self.assertEqual(plates["9"].get("slab", False), slab, (first, last, kind))
 
     def test_a_house_beside_the_river_and_a_place_not_laid_mark_nothing(self):
         self.assertEqual(set(self.plates(True, (1.7, 2.6, 0.625, 0.5))["9"]), {"f", "c"})
