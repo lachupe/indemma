@@ -92,7 +92,8 @@ def text(tag):
         out += lines_of("committed files that its row or its scripts name", committed(tag))
     if tag in step_folders.OUTSIDE:
         return "\n".join(out[:-1 if out[-1] == "It may read" else None] + ["", "It stands outside the rules for what a step writes, and it always runs: it " + code.always])
-    out += ["  any other committed file: noted when its Python opens it, and a change wakes the step; for the map and the hand layers only the log names it"]
+    out += lines_of("any other committed file under data/ or assets/", ["noted when its Python opens it, and a change wakes the step"])
+    out += lines_of("the map and the hand layers", ["they count only through the pieces and files named above; one opened besides them is watched by nothing (FIX.1402)"])
     if step_folders.kind_writes(tag):
         out += ["  the pieces it wrote in the bake before, of every kind it writes"]
     out += ["", "It must write"]

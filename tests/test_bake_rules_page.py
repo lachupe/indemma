@@ -22,6 +22,7 @@ FILES_FROM_OTHER_STEPS = {"7p": 3, "7c": 2, "7s": 14, "8s": 25, "8": 64, "8o": 4
 HAND_KEPT = {
     ("bake/inputs/layout_members.py", "tokens.index_version"),
     ("bake/land/arda_cache.py", "VERSION"),
+    ("bake/shared/bc3.py", "VERSION"),
     ("bake/shared/call_cache.py", "VERSION"),
     ("bake/shared/manifest.py", "VERSION"),
     ("bake/shared/surface_resume.py", "VERSION"),
@@ -34,7 +35,6 @@ FILE_FORMATS = {
     ("bake/land_inputs/land_inputs.py", "VERSION"): "land_inputs.bin",
     ("bake/layout_py/overlay_bake.py", "VERSION"): "overlay.var",
     ("bake/layout_py/world_surface.py", "ROWS_VERSION"): "the row files",
-    ("bake/shared/bc3.py", "VERSION"): "BC3 blocks in the picture files",
     ("bake/shared/game_file.py", "ROWS_VERSION"): "the row files",
     ("bake/shared/glb.py", "VERSION"): "GLB models",
     ("bake/side_chunks/export.py", "VERSION"): "side_chunks.bin",
