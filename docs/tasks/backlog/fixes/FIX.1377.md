@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Developer switch off: neither the window nor Copy all has 'Drawn here'; on: both have it"}
+topic_plan: "self"
+fast_check: "rule test on made-up room details"
+deep_check: "not needed: one HUD section"
 ---
 
 # FIX.1377 — "Drawn here" in the room details is shown to every player
