@@ -57,6 +57,49 @@ def put(store, ends, sides):
     return [(kind, key) for kind, key in store.db.execute("SELECT kind, key FROM journal ORDER BY seq, kind, key")]
 
 
+PROPS_STEP, PEOPLE_STEP, ROOMS_STEP, SHELL_STEP, EDGES_STEP = "props", "people", "layout_rooms", "cave_shell_members", "edges"
+
+
+def before_the_layout(store, *, answered=True):
+    """What the steps before a land layout leave in the store, one piece a kind; `answered` whether step 6e ran."""
+    from bake.layout_rooms import kinds as layout_kinds
+    from bake.people import people_pieces
+    with store.tx() as tx:
+        for kind, key, value, by in (("props_room", "mm:1", {"baked_props": []}, PROPS_STEP), (people_pieces.KIND, "mm:1", {"id": 1, "people": "dwarf", "by": "words"}, PEOPLE_STEP),
+                                     (layout_kinds.STAIR, "mm:1", {"up": end()}, ROOMS_STEP), ("shell_room", "mm:1", {"frame": "cave"}, SHELL_STEP),
+                                     ("shell_frame", "cave", {"order": 0}, SHELL_STEP), ("edge", "mm:1:east|", {"key": "1:east|"}, EDGES_STEP),
+                                     ("side_row", "mm:1:east|", {"key": "1:east|"}, EDGES_STEP)):
+            tx.put(kind, key, value, by)
+        tx.set_step(people_pieces.NAME, "ran")
+        tx.set_step(layout_kinds.NAME, "ran")
+        if answered:
+            tx.set_step(way_side_pieces.BY, "ran")
+
+
+def laid(store, folder, stage, mode):
+    """land_ways.laid_out() with the layout itself left out: what it asks the store, and what it hands the layout."""
+    from unittest import mock
+    from bake.layout_rooms import solve
+    counts = {"pieces": 0, "changed": 0, "same": 0, "removed": 0}
+    with mock.patch("bake.inputs.room_reading.load", return_value={1: {}}), mock.patch.object(solve, "land_step", return_value="made") as step, \
+            mock.patch.object(land_ways, "baked_ways", return_value={}), mock.patch.object(land_ways, "put", return_value=counts):
+        land_ways.laid_out(store, folder, folder, say=lambda _m: None, stage=stage, mode=mode)
+    return step.call_args
+
+
+class LaidOut(unittest.TestCase):
+    def test_a_layout_before_the_land_answered_the_edges_stops(self):
+        from bake.layout import baked_layout
+        store, folder = store_of(self)
+        before_the_layout(store, answered=False)
+        for stage, mode in ((baked_layout.LAND, "6w"), (baked_layout.SEAT, "8s")):
+            with self.subTest(mode=mode), self.assertRaisesRegex(LookupError, "6e"):
+                laid(store, folder, stage, mode)
+        with store.tx() as tx:
+            tx.set_step(way_side_pieces.BY, "ran")
+        self.assertEqual(laid(store, folder, baked_layout.SEAT, "8s").args[0], "8s")
+
+
 class LandWays(unittest.TestCase):
     def test_an_end_where_the_room_has_no_exit_refuses_the_step(self):
         ways = Ways({"1": {"up": "2"}})
@@ -117,7 +160,7 @@ class LandWays(unittest.TestCase):
         with open(os.path.join(land_dir, "world.json"), "w", encoding="utf-8") as handle:
             json.dump({"box": {}}, handle)
         laid_calls = []
-        def fake_laid_out(st, map_folder, land, edges=None, say=print, stage=baked_layout.LAND, mode=land_ways.STEP):
+        def fake_laid_out(st, map_folder, land, say=print, stage=baked_layout.LAND, mode=land_ways.STEP):
             laid_calls.append(land)
             land_ways.put(st, stage_of(given), stage)
             return "made"
@@ -154,7 +197,7 @@ class LandWays(unittest.TestCase):
         os.makedirs(land_dir)
         with open(os.path.join(land_dir, "world.json"), "w", encoding="utf-8") as handle:
             json.dump({"box": {}}, handle)
-        def fake_laid_out(st, map_folder, land, edges=None, say=print, stage=baked_layout.LAND, mode=land_ways.STEP):
+        def fake_laid_out(st, map_folder, land, say=print, stage=baked_layout.LAND, mode=land_ways.STEP):
             land_ways.put(st, stage_of(current[0]), stage)
             return "made"
         def fake_ways_of(tx, made, stage=baked_layout.LAND):

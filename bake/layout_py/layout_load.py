@@ -22,10 +22,10 @@ class State:
 
 
 def load(map_path, project, people, props=None, props_path="", bake_folder="", land=None, layers=None, found=None, found_land=None,
-         search=False, edge_table=None, found_stamps=None):
+         search=False, found_stamps=None):
     """Layers 1-3 over the map seed `map_path`: `people` the people step's record, `props` the props pieces ({overlay key: entry}, None
     for no props layer) and `props_path` the name the props layer is known by (MapOverlay.sources). `land` a land step's inputs
-    (land_input.of_step): its edge table installed, its land taken where it fits the map (LayoutLand.set_land), the cave shell's rooms and its story held, as
+    (land_input.of_step): its land taken where it fits the map (LayoutLand.set_land), the cave shell's rooms and its story held, as
     LayoutPipeline.load lays the map out for 6e, 6w, 8s and 8; None for 3l, which reads no land. `layers` the overlay's layers
     (MapOverlay.shipped() where None); `found` a found layer's view laid in place of the stack's (the found tool's, parsed, bound here)
     with its `found_stamps` (found_layer.stamps());
@@ -33,8 +33,7 @@ def load(map_path, project, people, props=None, props_path="", bake_folder="", l
     never read (the found tool's search)."""
     catalogue = map_catalogue.Catalogue(project)
     catalogue.load_map(map_path)
-    edges = edge_table if edge_table is not None else (land.edge_table if land is not None else None)
-    made = catalogue.godot(people, edges)
+    made = catalogue.godot(people)
     made.props["bake_folder"] = bake_folder or (land.folder if land is not None else "")
     made.meta["cave_shells"] = land.shell if land is not None else {}
     layout = made.props["layout"]

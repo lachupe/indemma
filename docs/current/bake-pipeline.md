@@ -339,7 +339,7 @@ push); `--no-found` and `--no-push` leave steps out.
    `bake/edge_land/transform_edge_land.py` (release step 6e) answers them: the bank, land and sea questions from the `side_bank` and `land_cells` pieces of
    step 5 (the planes stage's end puts both, `bake/edge_land/land_cells_step.py` and `bake/edge_land/side_banks.py`; `tools/preview_bake.sh`,
    which runs no planes stage, runs `bake.edge_land.side_banks` as its own step), the rock face from the layout on that land (`bake/edge_land/answers.py` `faces()`);
-   puts `land_answer` pieces in the store, which 6c, 6w, 7 and 8s read (`answered_edges.load_answered()`). Before, the step read the last release's land.
+   puts `land_answer` pieces in the store: 6c and 7 read them with the edge table (`answered_edges.load_answered()`), 6w and 8s alone, for a layout asks no door. Before, the step read the last release's land.
 4. The land is laid once (BAKE.102, ADR 0523). Step 5 is the only writer of the land's files and of the pieces later steps take from it
    (`world_bake.hand_over()`: the surface's inputs for 7p, `world.json` and `surface.json` for the paint, the cover and the sides, the story's receipt book). No later step solves or changes the land.
    Step 7 (`bake/edge_land/answered_sides.py`) opens no land grid: it writes the edge table with the land's answers (`edges.json.gz`, its twin `edges.var` and a piece for 7s and 7k)

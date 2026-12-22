@@ -1,15 +1,15 @@
 """What a land step's Godot load read, for the land layout port: the step's own in/ folder (MUME_WORLD_FINE) and its declared files, as
 BakeLoad.load takes them for each mode. One reader: the steps 6e, 6w, 8s and 8 hand their folder here and the chain gets the land
-(world_surface.WorldSurface), the story (HeightStory: heights.json as WorldPack.cached shares it with the surface), the edge table
-(BakeLoad.edge_table, 6w and 8s), the way records' ends where the step gives them (bake/ways/way_records.game_ends, step 8; None where
-the way rules place the ways: WayRules.use_rules, records_apply), the layout step's front stairs (FrontStairsRead.held), the people
-record and, on the final land (8s and 8), the rooms the cave shell draws (step 6c's pieces, `shell` {room: True}; none in the others).
+(world_surface.WorldSurface), the story (HeightStory: heights.json as WorldPack.cached shares it with the surface), the way records'
+ends where the step gives them (bake/ways/way_records.game_ends, step 8; None where the way rules place the ways: WayRules.use_rules,
+records_apply), the layout step's front stairs (FrontStairsRead.held), the people record and, on the final land (8s and 8), the rooms
+the cave shell draws (step 6c's pieces, `shell` {room: True}; none in the others). No mode reads the edge table: the layout asks no door.
 
-    mode   story  rules                 edges                      found_land
-    6e     off    no way records there  none                       none
-    6w     on     on                    store (answered_edges)     none
-    8s     on     on                    store (answered_edges)     none
-    8      on     no way records there  none                       the land verb's answers (found_land.json)"""
+    mode   story  rules                 found_land
+    6e     off    no way records there  none
+    6w     on     on                    none
+    8s     on     on                    none
+    8      on     no way records there  the land verb's answers (found_land.json)"""
 from __future__ import annotations
 
 import os
@@ -19,18 +19,17 @@ from bake.layout_py import godot_values as gv
 from bake.layout_py import world_surface as ws
 from bake.shared import land_surface_pieces
 
-Mode = namedtuple("Mode", "story rules edges shell")
-MODES = {"6e": Mode(False, False, False, False), "6w": Mode(True, True, True, False),
-         "8s": Mode(True, True, True, True), "8": Mode(True, False, False, True)}
+Mode = namedtuple("Mode", "story rules shell")
+MODES = {"6e": Mode(False, False, False), "6w": Mode(True, True, False), "8s": Mode(True, True, True), "8": Mode(True, False, True)}
 SCHEMA = 1
-Inputs = namedtuple("Inputs", "mode folder source surface story edge_table ends front people shell")
+Inputs = namedtuple("Inputs", "mode folder source surface story ends front people shell")
 
 
 class NotALandStep(ValueError):
     pass
 
 
-def of_step(mode, source, edges=None, heights_on=True, ends=None, people=None, front=None, shell=None):
+def of_step(mode, source, heights_on=True, ends=None, people=None, front=None, shell=None):
     if mode not in MODES:
         raise NotALandStep("%r is not a land mode of the layout (%s)" % (mode, ", ".join(MODES)))
     held = MODES[mode]
@@ -49,8 +48,7 @@ def of_step(mode, source, edges=None, heights_on=True, ends=None, people=None, f
         story = story_of_store(source, heights_on) if is_store else story_of(folder, heights_on)
     else:
         story = None
-    return Inputs(mode, folder, source, surface, story, edge_table(edges) if held.edges else {},
-                  None if held.rules else ends, gv.as_godot_json(front), people, dict.fromkeys(shell, True) if held.shell else {})
+    return Inputs(mode, folder, source, surface, story, None if held.rules else ends, gv.as_godot_json(front), people, dict.fromkeys(shell, True) if held.shell else {})
 
 
 def height_story(data, path, loaded):
@@ -78,9 +76,3 @@ def story_of(folder, on):
     if not isinstance(parsed, dict) or not isinstance(parsed.get("rooms"), dict):
         raise ws.NoLand("%s has no rooms section" % path)
     return height_story(parsed, path, True)
-
-
-def edge_table(table):
-    if not isinstance(table, dict) or not isinstance(table.get("sides"), dict) or not isinstance(table.get("doors"), dict):
-        raise ws.NoLand("edge table has no sides or doors section (run step 6e first)")
-    return gv.as_godot_json(table)

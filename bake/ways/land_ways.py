@@ -66,9 +66,10 @@ def checked(ways, ends, say=print, project=None):
     return ends
 
 
-def answered_table(store, map_folder):
-    from bake.edge_land import answered_edges
-    return answered_edges.load_answered(map_folder, store_file=store.path)
+def require_land_answers(tx):
+    from bake.edge_land import way_side_pieces
+    if tx.step(way_side_pieces.BY)["code"] is None:
+        raise LookupError("step 6e (%s) has not run: no land has answered the edges" % way_side_pieces.BY)
 
 
 def folder_stamp(folder, names):
@@ -157,7 +158,7 @@ def baked_ways(made):
     return baked_layout.way_state_of(state.catalogue, state.layout)
 
 
-def laid_out(store, map_folder, land, edges=None, say=print, stage=baked_layout.LAND, mode=STEP):
+def laid_out(store, map_folder, land, say=print, stage=baked_layout.LAND, mode=STEP):
     """The layout of land step `mode` on its in/ folder `land` (solve.land_step, filled and encoded by baked_ways()), put as
     the `stage` layout pieces. Returns the layout (solve.Laid), whose context the step's way decisions keep."""
     from bake.cave_shell import shell_members
@@ -166,14 +167,13 @@ def laid_out(store, map_folder, land, edges=None, say=print, stage=baked_layout.
     from bake.people import people_pieces
     from bake.props import pieces
     from bake.shared import keys as keys_mod
-    if edges is None:
-        edges = answered_table(store, map_folder)
     with store.tx() as tx:
         props = pieces.rooms_of(tx)
         people = people_pieces.doc_of(tx)
         front = stair_pieces.ids_of(tx, {k: str(i) for i, k in keys_mod.overlay_keys(room_reading.load(map_folder)).items()})
         shell = shell_members.rooms_of(tx)
-    made = solve.land_step(mode, map_folder, land, props, people, front, edges=edges, shell=shell)
+        require_land_answers(tx)
+    made = solve.land_step(mode, map_folder, land, props, people, front, shell=shell)
     state = baked_ways(made)
     counts = put(store, state, stage)
     say("ways on the %s: its layout, %d pieces of %d rooms; %d changed, %d the same, %d removed" % (

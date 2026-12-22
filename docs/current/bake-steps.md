@@ -379,7 +379,8 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
   banks, land and sea from the `side_bank` and `land_cells` pieces; rock faces by the Python layout on `land_surface.land`
   (`bake/layout_py`, `MapPresentation.raised_face`), asked when the code, face questions or land moved
   (`faces_key()`, `:70`, guarded by `Dirty`).
-- **Writes**: `land_answer`, `land_asked` (read by 6c, 6w, 7 and 8s via `answered_edges.load_answered()`; no `edges_land.json.gz`);
+- **Writes**: `land_answer`, `land_asked` (read by 6c and 7 with the edge table, `answered_edges.load_answered()`; 6w and 8s read the answers
+  alone; no `edges_land.json.gz`);
   `way_side`, every way through a side: the edge's side row, or the row of the alternative the answers pick, without its prose
   (`way_side_pieces.py`; read by 7v, 7k and 8w).
 - **Redo**: a changed edge, side row or alternative that asks the land nothing new is checked alone, without the map, the land or the

@@ -503,11 +503,11 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
         layer_stack = overlay_load.shipped()
     positions = {rid: tuple(rooms.rooms[rid]["coord"]) for rid in rooms.keys}
 
-    def run_pass(land_in, edge_table_gv, ends):
+    def run_pass(land_in, ends):
         pass_people = land_in.people if land_in is not None else {}
         pass_front = land_in.front if land_in is not None else {}
         state = layout_load.load(map_path, project, pass_people, bake_folder=land_in.folder if land_in is not None else "",
-                                 land=land_in, layers=layer_stack, edge_table=edge_table_gv)
+                                 land=land_in, layers=layer_stack)
         solve.place(state, land_in.surface if land_in is not None else None)
         readers = layout_emit.Readers(state.catalogue, state.overlay, state.layout)
         emit = layout_emit.Emit(state.catalogue, state.overlay, readers)
@@ -521,7 +521,7 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
                                                    ground_placed.Ground(), pass_front, ends))
         return made, transform_layout.baked(made)
 
-    made1, baked1 = run_pass(land_in1, None, ends_pass1)
+    made1, baked1 = run_pass(land_in1, ends_pass1)
     os.makedirs(folder, exist_ok=True)
     transform_layout.pack_state(baked1, os.path.join(folder, transform_layout.OUT))
     overlay_bake.write(made1.state.overlay, made1.state.catalogue, folder)
@@ -542,13 +542,9 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
     edge_out = per_room.run(step)
     transform_edges.checked(step, edge_out.pieces)
     edges_table = per_room.table_of(step, edge_out.pieces)
-    edges_text = edge_pieces.text(edges_table)
-    fixture_edges.write(edges_text, os.path.join(folder, transform_edges.FILE))
-    if on_land:
-        land_in2 = land_input.of_step("8s", selected_land, edges=edges_table, heights_on=story_on, people=people, front=front, shell=shell)
-        made2, baked2 = run_pass(land_in2, None, None)
-    else:
-        made2, baked2 = run_pass(None, gv.parse_json(edges_text), None)
+    fixture_edges.write(edge_pieces.text(edges_table), os.path.join(folder, transform_edges.FILE))
+    land_in2 = land_input.of_step("8s", selected_land, heights_on=story_on, people=people, front=front, shell=shell) if on_land else None
+    made2, baked2 = run_pass(land_in2, None)
     world2 = made2.stage_world()
     made2.readers.attach(world2)
     _write_ways_state(baked2, world2, ground, folder)
