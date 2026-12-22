@@ -20,6 +20,9 @@ from bake.ways import ledge_shelf  # noqa: E402
 PARTS = ("foot leg", "step on", "shelf", "step off", "top leg")
 EVERY = 0.1
 RINGS = 8
+RAYS_OUT = (-0.45, -0.15, 0.2, 0.55, 0.9, 1.2)
+SHEET = 0.005
+RAYS_UP = (-1.0, -0.6, -0.25, 0.15)
 
 
 def source(*parts):
@@ -98,36 +101,107 @@ def cuts(course, legs):
     return found
 
 
+def ears(ring):
+    """GroundWayBuilder.ledge_end(): the facets that close a section, each three of its corners."""
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    left, found = list(range(len(ring))), []
+    while len(left) > 2:
+        best, least = 0, math.inf
+        for j in range(len(left)):
+            a, b, c = (ring[left[n % len(left)]] for n in (j - 1, j, j + 1))
+            wide = cross(a, b, c)
+            free = not any(cross(a, b, ring[n]) > 0.0 and cross(b, c, ring[n]) > 0.0 and cross(c, a, ring[n]) > 0.0 for n in left)
+            rank = -1.0 if abs(wide) < 0.0001 else math.inf if wide < 0.0 else 0.0 if free else wide
+            if rank < least:
+                best, least = j, rank
+        found.append((left[best - 1], left[best], left[(best + 1) % len(left)]))
+        del left[best]
+    return found
+
+
 def facets(course, legs):
-    """The facets between the sections as GroundWayBuilder.ledge() winds them, clockwise seen from the front: (tread, [(ring, corner of the section)],
+    """The facets of the sections and of the ends that close them as GroundWayBuilder.ledge() winds them, clockwise seen from the front: (tread, [(ring, corner of the section)],
     [the three points]), from the course's foot."""
     foot, treads = np.array(course[0]), [np.array(p) for p in course[1:-1]]
     out = np.array([foot[0] - course[-1][0], 0.0, foot[2] - course[-1][2]])
     out, up = out / np.linalg.norm(out), np.array([0.0, 1.0, 0.0])
-    rings = [[p - foot + out * x + up * y for x, y in points] for p, (_along, _room, points) in zip(treads, cuts(course, legs))]
+    sections = [points for _along, _room, points in cuts(course, legs)]
+    rings = [[p - foot + out * x + up * y for x, y in points] for p, points in zip(treads, sections)]
     found = []
+
+    def lay(i, half, turned):
+        corners = [half[0], half[2], half[1]] if turned else list(half)
+        points = [rings[n][m] for n, m in corners]
+        if np.linalg.norm(np.cross(points[1] - points[0], points[2] - points[0])) >= 0.000001:
+            found.append((i, corners, points))
+
+    def close(i, turned):
+        for ear in ears(sections[i]):
+            lay(i, [(i, k) for k in ear], turned)
+
+    before = False
     for i, ring in enumerate(rings[:-1]):
         turned = (treads[i + 1] - treads[i]).dot(np.cross(out, up)) > 0.0
+        if i == 0 or turned != before:
+            close(i, before if i else not turned)
+        before = turned
         for k in range(len(ring)):
             a, a_next, b, b_next = (i, k), (i, (k + 1) % len(ring)), (i + 1, k), (i + 1, (k + 1) % len(ring))
             halves = ((a, a_next, b_next), (a, b_next, b)) if hashed(i * len(ring) + k, 43.0) < 0.5 else ((a, a_next, b), (a_next, b_next, b))
             for half in halves:
-                corners = [half[0], half[2], half[1]] if turned else list(half)
-                points = [rings[n][m] for n, m in corners]
-                if np.linalg.norm(np.cross(points[1] - points[0], points[2] - points[0])) >= 0.000001:
-                    found.append((i, corners, points))
+                lay(i, half, turned)
+    close(len(rings) - 1, before)
     return out, found
 
 
 def wrong_way(out, found, sides=13):
-    """The facets whose front is not the side the section turns away from its rock: every one stands on an edge of one section."""
+    """The facets between sections whose front is not the side the section turns away from its rock: every one stands on an edge of one section."""
     wrong = []
     for i, corners, points in found:
+        if len({ring for ring, _corner in corners}) == 1:
+            continue
         first, last = next((p, q) for p in range(3) for q in range(3) if corners[p][0] == corners[q][0] and (corners[p][1] + 1) % sides == corners[q][1])
         away = np.cross(points[last] - points[first], np.cross(out, (0.0, 1.0, 0.0)))
         if -np.cross(points[1] - points[0], points[2] - points[0]).dot(away) <= 0.0:
             wrong.append((i, corners))
     return wrong
+
+
+def hollow(course, found):
+    """(rays, those that meet the back of a facet first (no front within SHEET of it), those that meet no front at all): along the lanes at every section from both sides, and
+    straight up and slanting up along the lanes from below, all begun outside the rock."""
+    foot, top = course[0], course[-1]
+    out = np.array([foot[0] - top[0], 0.0, foot[2] - top[2]])
+    out, up = out / np.linalg.norm(out), np.array([0.0, 1.0, 0.0])
+    lanes = np.cross(out, up)
+    corners = np.array([points for _i, _corners, points in found])
+    one, two = corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]
+    fronts = -np.cross(one, two)
+    rays = back = none = 0
+    for toward in (lanes, -lanes, up, up + lanes, up - lanes):
+        side = np.cross(toward, two)
+        flat = (one * side).sum(1)
+        met = np.abs(flat) > 1e-12
+        a, e, f, s, d, n = corners[met, 0], one[met], two[met], side[met], flat[met], fronts[met]
+        for p in course[1:-1]:
+            for x in RAYS_OUT:
+                for y in RAYS_UP if toward[1] == 0.0 else (0.0,):
+                    start = np.array(p) - foot + out * x + up * y - toward * 100.0 + lanes * 0.0137
+                    gone = start - a
+                    u = (gone * s).sum(1) / d
+                    q = np.cross(gone, e)
+                    v = (q @ toward) / d
+                    hit = (u >= 0.0) & (v >= 0.0) & (u + v <= 1.0)
+                    if not hit.any():
+                        continue
+                    far = (f * q).sum(1)[hit] / d[hit]
+                    faces = n[hit] @ toward < 0.0
+                    rays += 1
+                    back += not faces[far <= far.min() + SHEET].any()
+                    none += not faces.any()
+    return rays, back, none
 
 
 class Rock:

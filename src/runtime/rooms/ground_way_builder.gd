@@ -362,12 +362,16 @@ static func ledge(st: SurfaceTool, course: PackedVector3Array, legs: Array = [])
 		cuts.append(ledge_cut(section[1], section[3], float(section[2]), section[4], int(section[5])))
 	var out: Vector3 = sections[0][3]
 	var lanes: Vector3 = out.cross(Vector3.UP)
+	var before: bool = false
 	for i: int in range(cuts.size() - 1):
 		var a: Array[Vector3] = cuts[i]
 		var b: Array[Vector3] = cuts[i + 1]
 		var along: float = float(sections[i][2])
 		var turn: int = i * a.size()
 		var turned: bool = ((sections[i + 1][1] as Vector3) - (sections[i][1] as Vector3)).dot(lanes) > 0.0
+		if i == 0 or turned != before:
+			ledge_end(st, a, lanes, before if i > 0 else not turned)
+		before = turned
 		for k: int in range(a.size()):
 			var next: int = (k + 1) % a.size()
 			var walked: bool = k >= 3 and k <= 6
@@ -385,19 +389,30 @@ static func ledge(st: SurfaceTool, course: PackedVector3Array, legs: Array = [])
 			else:
 				wound(st, a[k], a[next], b[k], turned, colour)
 				wound(st, a[next], b[next], b[k], turned, colour)
-	# The two ends closed, so that no edge of the rock shows hollow.
-	for end: int in [0, cuts.size() - 1]:
-		var cap: Array[Vector3] = cuts[end]
-		var inward: Vector3 = (sections[1][1] as Vector3) - (sections[0][1] as Vector3) if end == 0 \
-			else (sections[end - 1][1] as Vector3) - (sections[end][1] as Vector3)
-		var centre := Vector3.ZERO
-		for point: Vector3 in cap:
-			centre += point / cap.size()
-		for k: int in range(cap.size()):
-			facet(st, centre, cap[k], cap[(k + 1) % cap.size()], -inward, Color.WHITE * 0.9)
+	ledge_end(st, cuts[cuts.size() - 1], lanes, before)
 	# Blocks of rock on the lip, here and there, none like the next.
 	for block: Dictionary in ledge_blocks(sections, cuts):
 		lump(st, block["at"], block["size"], block["yaw"], Color.WHITE * float(block["shade"]))
+
+static func ledge_end(st: SurfaceTool, cut: Array[Vector3], lanes: Vector3, turned: bool) -> void:
+	var left: Array[Vector3] = cut.duplicate()
+	while left.size() > 2:
+		var best: int = 0
+		var least: float = INF
+		for j: int in range(left.size()):
+			var a: Vector3 = left[j - 1]
+			var b: Vector3 = left[j]
+			var c: Vector3 = left[(j + 1) % left.size()]
+			var wide: float = (b - a).cross(c - a).dot(lanes)
+			var free: bool = true
+			for p: Vector3 in left:
+				free = free and not ((b - a).cross(p - a).dot(lanes) > 0.0 and (c - b).cross(p - b).dot(lanes) > 0.0 and (a - c).cross(p - c).dot(lanes) > 0.0)
+			var rank: float = -1.0 if absf(wide) < 0.0001 else (INF if wide < 0.0 else (0.0 if free else wide))
+			if rank < least:
+				least = rank
+				best = j
+		wound(st, left[best - 1], left[best], left[(best + 1) % left.size()], turned, Color.WHITE * 0.9)
+		left.remove_at(best)
 
 ## The blocks on a ledge's lip (ledge()), each {"at", "size", "yaw", "shade"}: none where the rock is cut back for the walk, and none so wide that,
 ## however its corners are pulled (LUMP_PULL), it reaches the body of whoever walks its own lane.

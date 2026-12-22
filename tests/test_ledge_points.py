@@ -217,8 +217,35 @@ class LedgePoints(unittest.TestCase):
             out, found = ledge_walk.facets(course, case["legs"])
             self.assertGreater(len(found), 24 * (len(course) - 3), case["name"])
             self.assertEqual(ledge_walk.wrong_way(out, found), [], case["name"])
-            turned = [(i, [corners[0], corners[2], corners[1]], [points[0], points[2], points[1]]) for i, corners, points in found[:1]]
+            turned = [(i, [corners[0], corners[2], corners[1]], [points[0], points[2], points[1]]) for i, corners, points in found
+                      if len({ring for ring, _corner in corners}) > 1][:1]
             self.assertEqual(len(ledge_walk.wrong_way(out, turned)), 1, case["name"])
+
+    def test_the_rock_is_closed_from_every_side(self):
+        for case in self.cases:
+            if not case["course"]:
+                continue
+            course = [tuple(p) for p in case["course"]]
+            _out, found = ledge_walk.facets(course, case["legs"])
+            rays, back, none = ledge_walk.hollow(course, found)
+            self.assertGreater(rays, 1000, case["name"])
+            self.assertEqual((back, none), (0, 0), case["name"])
+            ends = {i for i, corners, _points in found if len({ring for ring, _corner in corners}) == 1}
+            self.assertGreaterEqual(len(ends), 3, case["name"])
+            turn = sorted(ends)[1]
+            holed = [row for row in found if row[0] != turn or len({ring for ring, _corner in row[1]}) > 1]
+            self.assertGreater(ledge_walk.hollow(course, holed)[1], 0, case["name"])
+
+    def test_an_end_covers_its_section_and_no_more(self):
+        for case in self.cases:
+            course = [tuple(p) for p in case["course"]]
+            ends = {i for i, corners, _points in ledge_walk.facets(course, case["legs"])[1] if len({ring for ring, _corner in corners}) == 1} if course else ()
+            for points in (ledge_walk.cuts(course, case["legs"])[i][2] for i in ends):
+                area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1]))
+                laid = 0.0
+                for a, b, c in (tuple(points[k] for k in ear) for ear in ledge_walk.ears(points)):
+                    laid += abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))
+                self.assertAlmostEqual(laid, area, 3, case["name"])
 
     def test_a_lane_that_jumps_out_of_the_face_is_refused(self):
         case = next(case for case in self.cases if case["name"] == "a sheer face")
