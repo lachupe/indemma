@@ -1,4 +1,4 @@
-# tier: fast
+# tier: fast own
 # own: late_parts() needs the house parts out of memory, and another test in the same process may have loaded them
 extends "res://tests/test_support.gd"
 
