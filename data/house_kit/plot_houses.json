@@ -1,7 +1,9 @@
 {
  "schema": "plot-houses-1",
  "own_plans": {
-  "space:bree": {"why": "bree_crowns.json draws its houses"},
+  "space:bree": {"why": "bree_crowns.json draws its houses", "leaves": {
+   "mume:11668488": {"room": "117687", "gable": "north", "why": "Its plan leaves the lodging out. 'Both northern and southern walls are triangular'; from Mason Road 'a triangular wall dominates the view'."}
+  }},
   "space:bree-taphouse": {"why": "bree_crowns.json draws its houses"},
   "space:fornost-erain": {"why": "fornost_crowns.json draws the houses of whole cells", "leaves": {
    "mume:14703791": {"room": "102539", "why": "Half a cell: its plan takes whole cells only."},
