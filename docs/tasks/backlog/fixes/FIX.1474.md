@@ -73,3 +73,7 @@ Blockers / unverified: whether set_preview() also pins the moon and season as th
 ## Request link 2026-12-22
 
 PERF.179 is only quoted: its pictures need this fix; no camera of its own (requests none. dropped PERF.179, which held camera unclear: the text of PERF.179 names FIX.1415; say whose request it is with task_index.py set PERF.179 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
+
+## Note 2026-12-22
+
+2026-12-22 23:45 coordinator: NOT on main. Merged into package h, then reverted out before it landed as efd2add370: capture_console_smoke '#discovery keeps the view and every character setting' red alone; first-parent bisect: first bad = merge of FIX.1474 (e95d44c037); 1478/1484/1493 build on it. The 'landed' line comes from old trailers and is wrong. Needs a new PLEASE LAND with new commits (Shader told).
