@@ -59,3 +59,7 @@ Updated: 2026-12-22 (CET)
 Commit: fix/shop-one-selection-1222, on merge/client-1222 (which edits the next line), lands with or after it
 Validation: none yet; review, then tests on arch after the bake has landed
 Next action: independent review
+
+## Reviewed 2026-12-22
+
+HOLD at 80672033e4 by a fresh reviewer: after a sale the sold row stayed selected and named, and a second press sold its namesake unasked; the reread of the inventory was refused while the trade ran and never tried again. Older than this ticket. Repaired in the next commit: from a deal, or a sale that may have gone through, until the next listing nothing is offered ("Asking what you carry…"), and the listing is asked for until it goes. The Mend tab follows the same rule, as a mended thing stays with the keeper. Second look asked for. The longer Sell button wants one picture at the smallest window size.
