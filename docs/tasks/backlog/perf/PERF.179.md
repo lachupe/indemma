@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "instructions and compile time of each land pipeline before and after; identical land pictures"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "land bake smoke; offline compile counts"
+deep_check: "the laptop batch of FIX.1415 on this branch"
 ---
 
 # PERF.179 — Land shaders write ring 0's snapping out 48 times in every pipeline; in the bake it is dead code
