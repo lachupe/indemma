@@ -5,17 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "UX review"
+owner: "Game UX/UI"
 verification: {"test": "No shipped #slot or F11 binding; a rebinding shows in the open keymap window"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/test_default_bindings.py, tests/slot_keys_smoke.gd, tests/slot_bindings_smoke.gd, tests/keymap_overlay_smoke.gd, tests/input_routing_smoke.gd, tests/fight_keys_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "UX review"]
-stage: "in-progress"
-branch: "fix/slot-keys-1221"
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "UX review"]
+stage: "handed-over"
+branch: "fix/slot-keys-1221@feff8d1d32b19e4e6518bb8d5ff31a695447f04b"
 worktree: "mume3d-keys1221"
-assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "UX review", "machine": "archalpha", "worktree": "mume3d-keys1221", "branch": "fix/slot-keys-1221", "started": "2026-12-21T22:23:30Z"}
+stage_note: "Second, fresh review: LAND, nothing blocking (<storage>/topics/ux-review-1221/review-keys2.md). 14 smokes green on this SHA: scripts_compile, quick_buttons, rescue_call, slot_keys, slot_bindings, keymap_overlay, hud_round3, status_line, input_routing, fight_keys, client_manual, guide, client_verbs, transcript_mode; tests/test_default_bindings.py 7 passed. No landing gate was run (night order). No bake."
+assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-keys1221", "branch": "fix/slot-keys-1221@feff8d1d32b19e4e6518bb8d5ff31a695447f04b", "started": "2026-12-22T03:27:13Z"}
 ---
 
 # FIX.1397 — Default keys: action bar slots ship unbound, F11 bug report leaves the shipped keys, the guide says slots are bindable, the keymap window stays current
