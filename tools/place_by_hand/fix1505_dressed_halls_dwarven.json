@@ -1,0 +1,355 @@
+{
+ "name": "fix1505-dressed-halls-dwarven",
+ "who": "House kit, 2026-12-22 (FIX.1505)",
+ "rooms": [
+  {
+   "room": "map:733",
+   "frame": "space:a-steep-staircase",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The white stone walls are smooth to the touch\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The white stone walls are smooth to the touch\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:736",
+   "frame": "space:a-steep-staircase",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The white wall is smooth and polished, made by master craftsmen\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The white wall is smooth and polished, made by master craftsmen\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:799",
+   "frame": "space:end-of-a-corridor-halls",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls and ceiling in this corridor are painted all in black\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls and ceiling in this corridor are painted all in black\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:805",
+   "frame": "space:end-of-a-corridor-halls",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"Beautiful paintings covers the stonewall to the west\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"Beautiful paintings covers the stonewall to the west\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:8138",
+   "frame": "space:sloping-corridor",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"the walls here were once decorated, and dim remnants of frescoes are still visible\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"the walls here were once decorated, and dim remnants of frescoes are still visible\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:8139",
+   "frame": "space:sloping-corridor",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"On the walls are carved broad scenes\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"On the walls are carved broad scenes\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13165",
+   "frame": "space:a-dark-hall",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"Looking at the walls one can see that they have been painted and sculpted\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"Looking at the walls one can see that they have been painted and sculpted\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13166",
+   "frame": "space:a-dark-hall",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"This room was carved out of the rock with the great skill of the Dwarves from past ages\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"This room was carved out of the rock with the great skill of the Dwarves from past ages\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13167",
+   "frame": "space:a-dark-hall",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls are covered with cracked murals of events long ago\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls are covered with cracked murals of events long ago\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13168",
+   "frame": "space:a-dark-hall",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls are covered with cracked murals of events long ago\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls are covered with cracked murals of events long ago\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13169",
+   "frame": "space:a-dark-hall",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"you can still make out vague paintings on the walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"you can still make out vague paintings on the walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13170",
+   "frame": "space:a-dark-hall",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: part of the hall of A Dark Hallway 13166, whose words are \"This room was carved out of the rock with the great skill of the Dwarves from past ages\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: part of the hall of A Dark Hallway 13166, whose words are \"This room was carved out of the rock with the great skill of the Dwarves from past ages\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13171",
+   "frame": "space:a-dark-hall",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"All over the walls are paintings depicting battles\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"All over the walls are paintings depicting battles\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:13172",
+   "frame": "space:a-dark-hall",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The murals continue depicting battles and other occasions from the distant past\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The murals continue depicting battles and other occasions from the distant past\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:17699",
+   "frame": "space:foyer",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The floor is expensive marble polished to a mirror-like finish\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The floor is expensive marble polished to a mirror-like finish\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:18096",
+   "frame": "space:escape-route",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"A smooth ceiling curving gently up towards the centre of the cavern makes an impressive display of the astonishing skill of tunneling and carving\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"A smooth ceiling curving gently up towards the centre of the cavern makes an impressive display of the astonishing skill of tunneling and carving\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:102620",
+   "frame": "space:a-dwarven-hall-2",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: part of the hall of A Dwarven Hall 102618, whose words are \"polished by the wise and skillful hands of master Dwarven craftsmen\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: part of the hall of A Dwarven Hall 102618, whose words are \"polished by the wise and skillful hands of master Dwarven craftsmen\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:102623",
+   "frame": "space:a-dwarven-hall-2",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls and the floor of this large hall are made of black stone streaked with gold\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls and the floor of this large hall are made of black stone streaked with gold\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:103343",
+   "frame": "space:entrance-to-the-old-tomb",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"Fine white stonework lines either wall of the tunnel\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"Fine white stonework lines either wall of the tunnel\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:113372",
+   "frame": "space:corridor-by-massive-metal-doors",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: part of the hall of Western End of a Tomb 113373, whose words are \"the walls are so smooth that they look polished\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: part of the hall of Western End of a Tomb 113373, whose words are \"the walls are so smooth that they look polished\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:113380",
+   "frame": "space:corridor-by-massive-metal-doors",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"it is well built with walls of smooth tiles\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"it is well built with walls of smooth tiles\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:119139",
+   "frame": "space:the-troll-caves",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"set into the wall of smooth polished white rock\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"set into the wall of smooth polished white rock\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:119143",
+   "frame": "space:the-troll-caves",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"a great degree of care and art is evident in its construction, from intricate bas reliefs of dwarf feasts and battles along the walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"a great degree of care and art is evident in its construction, from intricate bas reliefs of dwarf feasts and battles along the walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:119146",
+   "frame": "space:the-troll-caves",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"An arched hall of magnificently carved obsidian\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"An arched hall of magnificently carved obsidian\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:119180",
+   "frame": "space:the-troll-caves",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The floor and walls of this chamber are made of polished stone\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The floor and walls of this chamber are made of polished stone\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:119185",
+   "frame": "space:the-troll-caves",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"the masterfully crafted hallway\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"the masterfully crafted hallway\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:119186",
+   "frame": "space:the-troll-caves",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"This astonishing stone hall features marble floors and stunning ornamentation\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note. The hand entry of 2026-10-08 in readings.json (the colossus) stands."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"This astonishing stone hall features marble floors and stunning ornamentation\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note. The hand entry of 2026-10-08 in readings.json (the colossus) stands."
+  },
+  {
+   "room": "map:119187",
+   "frame": "space:the-troll-caves",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The gangway is made of simple yet beautiful black stone\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note. The hand entry of 2026-10-08 in readings.json (the colossus) stands."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The gangway is made of simple yet beautiful black stone\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note. The hand entry of 2026-10-08 in readings.json (the colossus) stands."
+  },
+  {
+   "room": "map:119188",
+   "frame": "space:the-troll-caves",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The floor is laid out with ornate stone tiles, and the walls are made of smooth polished rock\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The floor is laid out with ornate stone tiles, and the walls are made of smooth polished rock\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:119193",
+   "frame": "space:the-troll-caves",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls are mosaicked with small polished stones creating a beautiful pattern\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls are mosaicked with small polished stones creating a beautiful pattern\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:119194",
+   "frame": "space:the-troll-caves",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The white walls of this antechamber give it a simple yet beautiful look\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The white walls of this antechamber give it a simple yet beautiful look\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:119196",
+   "frame": "space:the-troll-caves",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The stone walls are decorated with small mosaics made of different metals\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The stone walls are decorated with small mosaics made of different metals\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:119199",
+   "frame": "space:the-troll-caves",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"A small alcove has been skilfully carved into the stone\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"A small alcove has been skilfully carved into the stone\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:119202",
+   "frame": "space:the-troll-caves",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls behind the statue are covered with thin golden ornaments\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls behind the statue are covered with thin golden ornaments\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:17814",
+   "frame": "space:hall-of-heroes",
+   "fields": {
+    "masonry": "hewn",
+    "note": "FIX.1505 (House kit, 2026-12-22): stays cut rock in the dressed Hall of Heroes, its own words: \"this crude chamber lacks the fancy statues and masonry that are prevalent in this area\", \"unadorned, rough walls\". Undo: drop `masonry` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): stays cut rock in the dressed Hall of Heroes, its own words: \"this crude chamber lacks the fancy statues and masonry that are prevalent in this area\", \"unadorned, rough walls\". Undo: drop `masonry` and this note."
+  }
+ ]
+}

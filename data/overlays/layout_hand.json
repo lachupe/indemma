@@ -295,6 +295,46 @@
 			"local": {"at": [31.0, -38.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Toymakers' Workshop 13 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [29.0, -40.0, -2.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
+		"mm:13165": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"Looking at the walls one can see that they have been painted and sculpted\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mm:13166": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"This room was carved out of the rock with the great skill of the Dwarves from past ages\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mm:13167": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls are covered with cracked murals of events long ago\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mm:13168": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls are covered with cracked murals of events long ago\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mm:13169": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"you can still make out vague paintings on the walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mm:13170": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: part of the hall of A Dark Hallway 13166, whose words are \"This room was carved out of the rock with the great skill of the Dwarves from past ages\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mm:13171": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"All over the walls are paintings depicting battles\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mm:13172": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The murals continue depicting battles and other occasions from the distant past\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
 		"mm:15008": {
 			"position": {"at": [347.0, -152.0, 1.0], "evidence": "MAPEDIT.556 (the user, 2026-11-09: \"... and then west of it\"): Path Along a Ridge 15008 west of 15009 on the ridge's storey, a storey over the hills. Undo: drop this line (spec hand-20261110-rocks-b4) (the user, 2026-11-09 (mapedit requests 553, 555, 556; batch B4 of 2026-11-10)) (tools/place_by_hand.py, hand-20261110-rocks-b4)", "origin": "hand", "was": [347.0, -151.0, 0.0]}
 		},
@@ -348,6 +388,10 @@
 		"mm:1776": {
 			"local": {"at": [21, -77.25, 0.0], "evidence": "FIX.59: A Luxurious Pipeweed Lounge, north of A Grand Foyer (1763), keeps the south half of its cell; Armazac's Home takes the north half (the user, 2026-10-03) (tools/place_by_hand.py, grey-havens)", "origin": "hand", "space": "space:the-grey-havens", "was": [21.0, -77.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "FIX.59; the size its position's evidence gives (tools/place_by_hand.py, grey-havens)", "in": "local", "origin": "hand"}
+		},
+		"mm:17814": {
+			"masonry": "hewn",
+			"note": "FIX.1505 (House kit, 2026-12-22): stays cut rock in the dressed Hall of Heroes, its own words: \"this crude chamber lacks the fancy statues and masonry that are prevalent in this area\", \"unadorned, rough walls\". Undo: drop `masonry` and this note."
 		},
 		"mm:17840": {
 			"local": {"at": [189.0, -140.0, -3.0], "evidence": "MAPEDIT.340 (the user, 2026-11-07, \"at least up to this room, everything is an instance\"): a room of the one instance (the Pillar Room, the Noble Rooms, the Sacrificial Hall, the Wightlord's Chamber, the Treasure Chambers and the Underground Beach stand on the deepest storey, beyond the Catacombs' pillar halls, in their world order). Undo: drop this line (spec hand-20261107-barrows) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.335-344)) (tools/place_by_hand.py, hand-20261107-barrows)", "origin": "hand", "space": "space:the-catacombs", "was": [190.0, -140.0, -3.0]}
@@ -905,6 +949,11 @@
 			"elevation": 1.5333,
 			"local": {"at": [347.0, -193.0, -1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Icy Chamber (MMapper 60811): west of the south cavern", "origin": "hand", "space": "space:dunland"}
 		},
+		"mume:10166125": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"it is well built with walls of smooth tiles\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
 		"mume:10166862": {
 			"elevation": 2.3,
 			"local": {"at": [93.0, -192.5, -1.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (93, -192.5) at -13.8 to (93, -192.5) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:22182]", "origin": "reading", "space": "space:moria", "was": [93.0, -192.5, -3.0]},
@@ -1222,7 +1271,10 @@
 			"local": {"at": [352.0, -36.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [359.0, -25.0, -4.0]}
 		},
 		"mume:10653840": {
-			"local": {"at": [383.0, -133.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -133.0, 0.0]}
+			"dressed": true,
+			"local": {"at": [383.0, -133.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -133.0, 0.0]},
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"This astonishing stone hall features marble floors and stunning ornamentation\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note. The hand entry of 2026-10-08 in readings.json (the colossus) stands."
 		},
 		"mume:10662735": {
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
@@ -1349,7 +1401,10 @@
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
 		"mume:1088257": {
-			"local": {"at": [383.0, -136.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -136.0, 0.0]}
+			"dressed": true,
+			"local": {"at": [383.0, -136.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -136.0, 0.0]},
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"A small alcove has been skilfully carved into the stone\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:10885553": {
 			"ceiling_rise": 6.0,
@@ -1925,6 +1980,11 @@
 		},
 		"mume:11617171": {
 			"local": {"at": [393.0, -25.0, -1.0], "evidence": "8061 The Council Chamber 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [397.0, -25.0, -1.0]}
+		},
+		"mume:11622118": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"Fine white stonework lines either wall of the tunnel\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:11629300": {
 			"elevation": -9.2,
@@ -2967,6 +3027,11 @@
 			"local": {"at": [108.0, -192.5, -2.0], "evidence": "from ways reading R030 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R030 (flat today): \"finally plunging downward and into the south.\" (stated: down steep, mume:231491 south mume:12945331) [from (108, -192.5) at -9.2 to (108, -192.5) at -11.2, units over the main floor; Pandora's line: pandora:mume2015:13268]", "origin": "reading", "space": "space:moria", "was": [108.0, -192.5, -2.0]},
 			"note": "from ways reading R030 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:12954557": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: part of the hall of Western End of a Tomb 113373, whose words are \"the walls are so smooth that they look polished\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
 		"mume:12955105": {
 			"local": {"at": [388.0, -113.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [386.0, -116.0, -1.0]}
 		},
@@ -3460,7 +3525,10 @@
 			"position": {"at": [403.0, -57.0, 0.0], "evidence": "Branch of the Bruinen (7600) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [404.0, -57.0, 0.0]}
 		},
 		"mume:13698748": {
-			"local": {"at": [383.0, -132.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -132.0, -2.0]}
+			"dressed": true,
+			"local": {"at": [383.0, -132.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -132.0, -2.0]},
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The stone walls are decorated with small mosaics made of different metals\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:13699748": {
 			"region": "goblin_caves"
@@ -4247,7 +4315,10 @@
 			"region": "goblin_caves"
 		},
 		"mume:14774662": {
-			"local": {"at": [383.0, -135.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -135.0, -2.0]}
+			"dressed": true,
+			"local": {"at": [383.0, -135.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -135.0, -2.0]},
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The floor and walls of this chamber are made of polished stone\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:14775058": {
 			"position": {"at": [510.0, -154.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Carved Boulders 115145 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [508.0, -159.0, 0.0]}
@@ -4379,6 +4450,11 @@
 			"elevation": 2.3,
 			"local": {"at": [98.0, -192.5, 1.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (98, -192.5) at -4.6 to (98, -192.5) at +6.9, units over the main floor; Pandora's line: pandora:mume2015:16263]", "origin": "reading", "space": "space:moria", "was": [98.0, -192.5, -1.0]},
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:14955150": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls and the floor of this large hall are made of black stone streaked with gold\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:14958367": {
 			"elevation": 0.0
@@ -4938,7 +5014,10 @@
 			"local": {"at": [453.0, -60.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Behind the Boulder (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75: the gully under the High Pass one cell south with it; at 1 north the High Pass island's 8273 and 8338 stood in the cells of 8764 and 8762)", "origin": "hand", "space": "space:inside-the-mountain", "was": [452.0, -62.0, 0.0]}
 		},
 		"mume:15697953": {
-			"local": {"at": [383.0, -131.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -131.0, -2.0]}
+			"dressed": true,
+			"local": {"at": [383.0, -131.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -131.0, -2.0]},
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The white walls of this antechamber give it a simple yet beautiful look\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:15710865": {
 			"elevation": 3.8,
@@ -5899,7 +5978,10 @@
 			"position": {"at": [578.0, -87.0, 0.0], "evidence": "MAPEDIT.1084 (as above): 111782 two cells north (578,-87). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [578.0, -89.0, 0.0]}
 		},
 		"mume:2063899": {
-			"local": {"at": [382.0, -132.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [381.0, -132.0, 0.0]}
+			"dressed": true,
+			"local": {"at": [382.0, -132.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [381.0, -132.0, 0.0]},
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The floor is laid out with ornate stone tiles, and the walls are made of smooth polished rock\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:2064013": {
 			"local": {"at": [394.0, -28.25, -2.0], "evidence": "114396 Deeds, Writs and Maps 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [398.0, -29.0, -2.0]},
@@ -5963,6 +6045,11 @@
 		},
 		"mume:2181386": {
 			"position": {"at": [279.0, -170.0, 0.0], "evidence": "MAPEDIT.105 (the user, 2026-10-25 (MAPEDIT.105: \"a hut right before the bridge\")): Under the Causeway 95760 (\"a dark, moist corridor of columns under the old Smiths' Road which curves overhead\") stands in the cell of On the Great Causeway 12133 (279,-170), where the road curves from west to south, under its deck at the river's level: Reeds 12118 east, Forglanduin River 12130 north, the next stretch under the causeway 99350 south and the Debris Pile 95761 west each one step (MMapper drew it two cells west at storey -1). Undo: drop this line and the rejection of space:under-the-causeway (tools/place_by_hand/mapedit105_causeway.json) (the user, 2026-10-25 (MAPEDIT.105: \"a hut right before the bridge\")) (tools/place_by_hand.py, mapedit105-causeway)", "origin": "hand", "was": [277.0, -170.0, -1.0]}
+		},
+		"mume:2181686": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"A smooth ceiling curving gently up towards the centre of the cavern makes an impressive display of the astonishing skill of tunneling and carving\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:2185431": {
 			"local": {"at": [292.0, -195.0, 1.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the plaza moved +5,0, west of 13328 (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [287.0, -195.0, 1.0]}
@@ -6217,6 +6304,11 @@
 		"mume:2593819": {
 			"position": {"at": [384.0, -81.25, 0.0], "evidence": "arrow census A063 (2026-10-10): 6964 squashed into the north half of 6961's cell [384, -81, 0] (as 7515/7516 share (398,-62)) [arrow:A063, squash; removes 2 arrows (6962 south->6964, 6964 north->6962); undo: take the lines tagged arrow:A063 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [384.0, -81.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "arrow census A063 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
+		},
+		"mume:2596294": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"Beautiful paintings covers the stonewall to the west\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:2602442": {
 			"local": {"at": [320.0, -68.5, 0.0], "evidence": "laptop map-edit batch, 2026-11-29: MAPEDIT.1171 (the user, 2026-11-25: \"Make it normal sized\", of the Ruined Tower 5588): the Old Courtyard 5581 (\"Before you stands the last remaining guard tower ... a bronze door\") two cells deep, down to the tower made one cell, as its neighbour Old Courtyard 5584 already reaches the Tower Stairwell (MAPEDIT.16); its ways north (5582) and east (5584) keep meeting. Undo: drop this line (laptop map-edit batch, 2026-11-29 (the user, 2026-11-25: MAPEDIT.1171 and 1183 at the Last Bridge Fortress)) (tools/place_by_hand.py, hand-20261129-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -68.0, 0.0]},
@@ -6607,7 +6699,10 @@
 			"note": "from ways reading S08 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:3225902": {
-			"local": {"at": [384.0, -132.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [383.0, -132.0, -2.0]}
+			"dressed": true,
+			"local": {"at": [384.0, -132.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [383.0, -132.0, -2.0]},
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls behind the statue are covered with thin golden ornaments\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:3229714": {
 			"position": {"at": [190.0, -95.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [167.0, -122.0, 0.0]},
@@ -6890,7 +6985,10 @@
 			"note": "MAPEDIT.127 (the user, 2026-10-26: \"we could place this western branch, where the exit into the goblin cave is, just a layer below the upper branch and use cliff drops\"; \"The steep slope is actually even 3-4 levels piece [...] reuse the peak for the highest rooms\"; the plan taken the same day): elevation -4.6: L0, the west branch and the east foot, a storey at the miniature's scale under L1; was None (MAPEDIT.124) (MAPEDIT.127, mapedit127-steep-slope)"
 		},
 		"mume:3588163": {
-			"materials": {"culture": "dwarven", "evidence": "MAPEDIT.201 (the user, 2026-10-31, at Cramped Cubicle 736: \"i don't this this room description suggests redeye style orc-defiled dressing for the room.\"): the reading's own materials (walls hewn_rock, white, smooth, polished: \"The white wall is smooth\"; \"made by master craftsmen\") without its state defiled, which it took from \"small streaks of red\"; direct hand row, batch mapedit-20261221-lhun-a. Undo: drop this field", "family": "worked", "floor_look": "common", "how": {"culture": "implied", "roof": "building", "walls": "stated"}, "roof": "stone", "tone": "pale", "walls": "hewn_rock"}
+			"dressed": true,
+			"masonry": "worked",
+			"materials": {"culture": "dwarven", "evidence": "MAPEDIT.201 (the user, 2026-10-31, at Cramped Cubicle 736: \"i don't this this room description suggests redeye style orc-defiled dressing for the room.\"): the reading's own materials (walls hewn_rock, white, smooth, polished: \"The white wall is smooth\"; \"made by master craftsmen\") without its state defiled, which it took from \"small streaks of red\"; direct hand row, batch mapedit-20261221-lhun-a. Undo: drop this field", "family": "worked", "floor_look": "common", "how": {"culture": "implied", "roof": "building", "walls": "stated"}, "roof": "stone", "tone": "pale", "walls": "hewn_rock"},
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The white wall is smooth and polished, made by master craftsmen\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:3595490": {
 			"position": {"at": [513.0, -154.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Pernicious Slope 115151 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [511.0, -159.0, 0.0]}
@@ -7391,8 +7489,11 @@
 			"position": {"at": [449.0, -55.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Misty Mountains (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [449.0, -56.0, 0.0]}
 		},
 		"mume:4293754": {
+			"dressed": true,
 			"elevation": 4.6,
 			"local": {"at": [450.0, -67.0, -1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Grand Entranceway (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "space": "space:sloping-corridor", "was": [451.0, -67.0, -1.0]},
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"On the walls are carved broad scenes\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note.",
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
 		},
 		"mume:4294321": {
@@ -8491,8 +8592,11 @@
 			"local": {"at": [392.0, -27.0, -2.0], "evidence": "114372 The Courtyard 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [396.0, -27.0, -2.0]}
 		},
 		"mume:5905677": {
+			"dressed": true,
 			"elevation": 4.6,
 			"local": {"at": [448.0, -67.0, -1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Large Corridor (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "space": "space:sloping-corridor", "was": [449.0, -67.0, -1.0]},
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"the walls here were once decorated, and dim remnants of frescoes are still visible\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note.",
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
 		},
 		"mume:590984": {
@@ -8735,7 +8839,10 @@
 			"local": {"at": [354.0, -192.0, -2.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Dark Cavern (MMapper 60821): the Dark Cavern, a cell east of straight under the hole in 60819 and 7.67 under it: \"Some five yards up, through a hole in the ceiling, the chasm trail can be seen\". Not straight under: that cell is the shaft's east wall, and a room there would show through the void", "origin": "hand", "space": "space:dunland"}
 		},
 		"mume:6314924": {
-			"local": {"at": [377.0, -133.0, -3.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1295 (the user, 2026-11-28, at Collapsed Arcade 119146: \"move this room east, next to the actual eastern room\"): from (375,-134), a cell apart from its one neighbour, to (377,-133), right west of Shattered Forge 119144 (its way east; \"A vast arcade extends westward from this chamber\"), which moved with MAPEDIT.1293. Undo: drop this line (spec hand-20261129-troll-caves) (the user, 2026-11-28 (MAPEDIT.1259, 1263, 1266, 1268, 1293, 1295; the Troll Caves; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-troll-caves)", "origin": "hand", "space": "space:the-troll-caves", "was": [376.0, -134.0, -3.0]}
+			"dressed": true,
+			"local": {"at": [377.0, -133.0, -3.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1295 (the user, 2026-11-28, at Collapsed Arcade 119146: \"move this room east, next to the actual eastern room\"): from (375,-134), a cell apart from its one neighbour, to (377,-133), right west of Shattered Forge 119144 (its way east; \"A vast arcade extends westward from this chamber\"), which moved with MAPEDIT.1293. Undo: drop this line (spec hand-20261129-troll-caves) (the user, 2026-11-28 (MAPEDIT.1259, 1263, 1266, 1268, 1293, 1295; the Troll Caves; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-troll-caves)", "origin": "hand", "space": "space:the-troll-caves", "was": [376.0, -134.0, -3.0]},
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"An arched hall of magnificently carved obsidian\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:6316589": {
 			"local": {"at": [365.0, -130.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [366.0, -130.0, -1.0]}
@@ -8900,7 +9007,10 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.64; the size its position's evidence gives (tools/place_by_hand.py, mapedit64-windswept-hills)", "origin": "hand"}
 		},
 		"mume:6578299": {
-			"local": {"at": [382.0, -136.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [381.0, -136.0, 0.0]}
+			"dressed": true,
+			"local": {"at": [382.0, -136.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [381.0, -136.0, 0.0]},
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"set into the wall of smooth polished white rock\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:6594203": {
 			"elevation": -4.501,
@@ -9230,7 +9340,10 @@
 			"position": {"at": [382.5, -74.0, 0.0], "evidence": "MAPEDIT.153: North Branch by a Gravelly Riverbank 6763 (1 south of 6762) half a cell east with it. Undo: drop this line (tools/place_by_hand/mapedit150_158.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit150-158)", "origin": "hand", "was": [382.0, -74.0, 0.0]}
 		},
 		"mume:706440": {
-			"local": {"at": [381.0, -134.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [380.0, -134.0, -2.0]}
+			"dressed": true,
+			"local": {"at": [381.0, -134.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [380.0, -134.0, -2.0]},
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"a great degree of care and art is evident in its construction, from intricate bas reliefs of dwarf feasts and battles along the walls\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:7066839": {
 			"elevation": 3.4,
@@ -9498,7 +9611,10 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.63 item 7 (the user, 2026-10-18; the size its position's evidence gives (tools/place_by_hand.py, mapedit63-mirkwood)", "origin": "hand"}
 		},
 		"mume:7518890": {
-			"local": {"at": [382.0, -133.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [381.0, -133.0, 0.0]}
+			"dressed": true,
+			"local": {"at": [382.0, -133.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [381.0, -133.0, 0.0]},
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"the masterfully crafted hallway\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:7521141": {
 			"region": "goblin_caves"
@@ -9867,7 +9983,10 @@
 			"position": {"at": [492.0, -86.0, 0.0], "evidence": "MAPEDIT.1039 (the user, 2026-11-19, at An Untouched Garden 104829: \"this room may probably be drawn south of 104535, or E S of it. Make this room part of the world and room D, and DE an instance\"): An Untouched Garden in the world one south of A High Hill 104535 (its MMapper cell, which the caves left), over the caves' instance it leads down into. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "was": [492.0, -87.0, 0.0]}
 		},
 		"mume:7987331": {
-			"local": {"at": [383.0, -131.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -131.0, -1.0]}
+			"dressed": true,
+			"local": {"at": [383.0, -131.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -131.0, -1.0]},
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls are mosaicked with small polished stones creating a beautiful pattern\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:7990841": {
 			"elevation": -1.5,
@@ -10386,6 +10505,11 @@
 		"mume:8743749": {
 			"position": {"afloat": true, "at": [454.0, -173.0, 0.0], "evidence": "FIX.113: Ferry in the Anduin (111275) stood in the cell of Anduin River (98125), between its banks, Light Forest on the Riverbank (98121) west and Forest of Oaks (98049) east, the ways it has, and afloat (`afloat`): the river stays in its cell under the ferry as a river under a hand's bridge over its own cell (LayoutLand.rivers_under(), between Deep Bend in the River Anduin 98025 north and Anduin River Bend 98123 south), but at its own level, and the ferry's deck lies on its water (LayoutLand.afloat_by_hand(), MapLayout.AFLOAT_DECK), the banks at theirs: a vessel, not a bridge. MMapper drew it three cells south (454,-176), on land (a patch of reeds), and both its ways jumped. Undo: drop this line (tools/place_by_hand/anduin_ferry.json) (mume-da/night-waters, 2026-10-15 (FIX.113: decided without asking, the user's word of 2026-10-15)) (tools/place_by_hand.py, anduin-ferry)", "origin": "hand", "was": [454.0, -176.0, 0.0]}
 		},
+		"mume:8746858": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: part of the hall of A Dwarven Hall 102618, whose words are \"polished by the wise and skillful hands of master Dwarven craftsmen\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
 		"mume:8764279": {
 			"position": {"at": [200.0, -83.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) A loosely connected Old Forest room that makes way for the bank and the hills of the block, or keeps its neighbour in reach. Every pair of rooms whose exit met on the map still meets. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [200.0, -81.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -10661,7 +10785,10 @@
 			"note": "from ways reading S21 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:9156384": {
-			"local": {"at": [384.0, -133.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [383.0, -133.0, 0.0]}
+			"dressed": true,
+			"local": {"at": [384.0, -133.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [383.0, -133.0, 0.0]},
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The gangway is made of simple yet beautiful black stone\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note. The hand entry of 2026-10-08 in readings.json (the colossus) stands."
 		},
 		"mume:9161489": {
 			"elevation": 0.3,
@@ -10889,6 +11016,11 @@
 		"mume:9450519": {
 			"position": {"at": [513.0, -155.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Terrace of Treacherous Rock 115152 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [511.0, -160.0, 0.0]}
 		},
+		"mume:945647": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The floor is expensive marble polished to a mirror-like finish\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
 		"mume:946555": {
 			"local": {"at": [222.0, -2.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arnor Lane (108502), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894) (+0, -8 from MMapper's cell) (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [222.0, 6.0, 0.0]}
 		},
@@ -10912,6 +11044,11 @@
 		"mume:9506489": {
 			"local": {"at": [165.5, -66.5, 0.0], "space": "space:the-green-dragon", "was": [164.0, -77.0, 0.0]},
 			"size": {"cells": [2.0, 2.0], "in": "local"}
+		},
+		"mume:9508175": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The white stone walls are smooth to the touch\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:9512230": {
 			"elevation": 0.7
@@ -11258,6 +11395,11 @@
 		},
 		"mume:9994385": {
 			"position": {"at": [590.0, -67.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Blighted Slope 111482 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [608.0, -71.0, 0.0]}
+		},
+		"mume:9994800": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls and ceiling in this corridor are painted all in black\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		}
 	},
 	"schema": 4,
