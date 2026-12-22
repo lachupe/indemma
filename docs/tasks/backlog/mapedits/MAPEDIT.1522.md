@@ -130,3 +130,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1522.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Related
+
+MAPEDIT.485 (open) asks for the gateway model at this room (11543).
