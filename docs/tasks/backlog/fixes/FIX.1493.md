@@ -64,3 +64,7 @@ Blockers / unverified: none
 - remaining: capture_console_smoke not yet run (no Godot during the bake freeze; its new step: #hide cover hides both clutter layers through shown, #hide none brings them back, the shot reply carries clutter); PERF.179's pinC proof runs on the GPU use it next
 - source: <storage>/topics/shaders-1221/1493-review-r2.md
 - recorded_by: 6046e22c-8cfd-419c-b4c0-1a2dccc455f2
+
+## Note 2026-12-22
+
+2026-12-22 23:45 coordinator: NOT on main. Merged into package h, then reverted out before it landed as efd2add370: capture_console_smoke '#discovery keeps the view and every character setting' red alone; first-parent bisect: first bad = merge of FIX.1474 (e95d44c037); 1478/1484/1493 build on it. The 'landed' line comes from old trailers and is wrong. Needs a new PLEASE LAND with new commits (Shader told).
