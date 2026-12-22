@@ -31,7 +31,7 @@ Fact and owner: figure.spot, src/runtime/world/figure_floor.gd (unchanged)
 ## Acceptance
 
 - Made-up case: fighters round a target in a room with a stairwell never stand in the well, at 1, 3 and 10 fighters, on the map and from the eyes.
-- A clear wanted place stays as it was; else the fighter keeps the place it has; else the nearest clear point round its foe, in view first.
+- A fighter that had to be moved keeps its place while that is clear, its foe has not moved away from it and the pair is not formed anew; else a clear wanted place is taken as before; else the nearest clear point round its foe, in view first.
 - A floor with no place 0.6 off every well: 0.2 (the feet) will do; a floor that is all wells: the fighter stands on the player's own place, the one overlap allowed.
 - Two figures never get the same place through the search.
 - A crowd at rest and party places stay as they are.
