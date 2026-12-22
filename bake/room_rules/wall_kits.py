@@ -154,6 +154,27 @@ def inside_kit(kit):
     return str(row(kit).get("inside", ""))
 
 
+def is_inside(kit):
+    if not kit:
+        return False
+    held = kits()
+    for name in held:
+        reads.touch(kit_token(name))
+    return any(str(entry.get("inside", "")) == kit for entry in held.values())
+
+
+def paired_face(faces):
+    for key in ("a", "b"):
+        face = faces.get(key) or {}
+        if face and not face.get("inner") and inside_kit(str(face.get("kit", ""))):
+            return key
+    for key in ("a", "b"):
+        face = faces.get(key) or {}
+        if face and not face.get("inner") and is_inside(str(face.get("kit", ""))):
+            return key
+    return ""
+
+
 def under_roof(kit):
     return str(part("roofed").get(kit, kit))
 

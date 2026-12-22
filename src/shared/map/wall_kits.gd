@@ -207,3 +207,22 @@ static func outside_kit(kit: String) -> String:
 
 static func inside_kit(kit: String) -> String:
 	return str(row(kit).get("inside", ""))
+
+static func is_inside(kit: String) -> bool:
+	if kit.is_empty():
+		return false
+	for held: Variant in kits().values():
+		if held is Dictionary and str((held as Dictionary).get("inside", "")) == kit:
+			return true
+	return false
+
+static func paired_face(faces: Dictionary) -> String:
+	for key: String in ["a", "b"]:
+		var face: Dictionary = TypedRead.dict(faces, key)
+		if not face.is_empty() and not bool(face.get("inner", false)) and not inside_kit(str(face.get("kit", ""))).is_empty():
+			return key
+	for key: String in ["a", "b"]:
+		var face: Dictionary = TypedRead.dict(faces, key)
+		if not face.is_empty() and not bool(face.get("inner", false)) and is_inside(str(face.get("kit", ""))):
+			return key
+	return ""

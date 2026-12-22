@@ -211,6 +211,8 @@ roof. `shades` darkens the foot and the head of a wall part by its height in its
 A roof has a cap over its ridge. Thatch has cut straw blocks there, scalloped along their lower edge and held by hazel spars, and a cut lip under its eaves, all of
 the straw of its field. A thatched ridge never sags. The city seen small keeps plain rolls (`outer_crowns.json`).
 
+A wall kit's mesh whose surfaces are named `stone`, `oak` or `pane` (or the house parts' `body`, `trim`, `accent`) is drawn with one house material per surface, set on the mesh itself with no override; `pane` is the pale grey-green matte pane of `data/house_kit/materials.json`. A mesh without those names draws as before. `SideKitDraw.flattened()` and `mirrored()` keep the surface names, and fading and storey cutting swap each surface's material alike.
+
 ## The town from outside
 
 A hand row of `gems_hand.json` with `settlement: true` draws its space from outside as the town itself (`SmallTown`, stood by

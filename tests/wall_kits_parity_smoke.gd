@@ -64,6 +64,10 @@ func answer(ask: String, of: Array) -> Variant:
 			return WallKits.outside_kit(of[0])
 		"inside_kit":
 			return WallKits.inside_kit(of[0])
+		"is_inside":
+			return WallKits.is_inside(of[0])
+		"paired_face":
+			return WallKits.paired_face(of[0])
 		"under_roof":
 			return WallKits.under_roof(of[0])
 		"face_kit":

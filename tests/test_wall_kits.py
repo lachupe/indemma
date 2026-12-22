@@ -59,6 +59,12 @@ class TheKitTable(unittest.TestCase):
                 if field in row:
                     self.assertTrue(wall_kits.has(row[field]), "%s.%s" % (kit, field))
 
+    def test_a_kit_and_its_inside_partner_are_of_one_base(self):
+        for kit in wall_kits.kits():
+            partner = wall_kits.inside_kit(kit)
+            if partner:
+                self.assertEqual(wall_kits.base(kit), wall_kits.base(partner), "%s.inside" % kit)
+
     def test_a_side_between_two_kits_takes_one_of_them_whichever_face_asks(self):
         names = list(wall_kits.kits())
         for a in names[:4]:

@@ -233,11 +233,14 @@ comments, and delete the ones in the code you change.
 *Held by* review. *From* 0019, and `AGENTS.md` for the comments.
 
 **5.12 A wall kit's inside partner is the edge step's choice of face; the side step lays the pair.** A kit in `data/props/wall_kits.json`
-may name an inside partner (`inside`). Against the open air, a court or street, or a room of another building the edge step writes the kit
-on the outer face and the partner on the room's own face; between two roofed rooms of the same building both faces show the partner; a room
-whose own words or hand state another wall keeps it on its inner face. The side step lays the outer face as the standing wall and the
-partner as its `kit_lining` veneer, and treats the pair as one wall.
-*Held by* `tests/test_wall_inside_partner.py`, `tests/test_edges_kits.py`, `tests/test_side_kits.py`, `tests/test_one_wall_a_side.py`.
+may name an inside partner (`inside`) of its own base. A face without a roof is always an outer face and keeps no partner; a face of rock
+keeps its rock. Against the open air, a court or street, or a room of another building the edge step writes the kit on the outer face and
+the partner on the room's own face; between two roofed rooms each face shows its own partner, whatever the house; a room whose own words or
+hand state another wall keeps it on its inner face, a face that is not walled keeps none, and own words naming marble, dressed stone, hewn
+rock or brick keep the outer kit. The side step lays the outer face as the standing wall and the partner as its `kit_lining` veneer from
+the wall's own module in each bay, a blind face closing both, and treats a kit and its inside partner as one wall only as that pair.
+*Held by* `tests/test_wall_inside_partner.py`, `tests/test_edges_kits.py`, `tests/test_side_kits.py`, `tests/test_one_wall_a_side.py`,
+`tests/test_wall_kits.py`.
 *From* 0174.
 
 ## 6. Edits made by hand

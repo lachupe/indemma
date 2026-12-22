@@ -1,7 +1,8 @@
 """One wall a side (T11; the user, 2026-12-09: "broken walls (mixed type)"): the kit pieces laid on one side's line are one wear's.
 
 A side's wall has one owner (the edge step's `owned_by`, bake/edges/kit_face.py one_wall()) and both faces read its wear. A kit's line is the
-kit with the variants the kit table gives it (under a roof, beside a roof, its outside, its inside partner, its ruin); a pack's module stands
+kit with the variants the kit table gives it (under a roof, beside a roof, its outside, its ruin); a kit and the inside partner its row names
+are one wall too; a pack's module stands
 in for a kit of the pack's family; a look's modelled gate is the look's. What may differ across one line is named here and nowhere else: a
 wear that states a kit and a look (the look its panels, the kit its arch and posts), a building's look inside with its kit outside
 (`inside_out`), and the inner surface a walled room that states its own wear keeps on a wall another room owns (the face's `inner`,
@@ -38,7 +39,6 @@ def lines():
     for kit, row in kits.items():
         join(kit, str(row.get("beside_roof", "")))
         join(kit, str(row.get("outside", "")))
-        join(kit, str(row.get("inside", "")))
     for whole, ruined in RUINED_KITS.items():
         join(whole, ruined)
     return {kit: find(kit) for kit in kits}
@@ -129,10 +129,17 @@ def arches_across(faces):
     return {"%s/%s" % (packs[face["across"]], file) for face in faces if isinstance(face, dict) and face.get("across") for file in files}
 
 
+def paired(faces):
+    kits = {str(face.get("kit", "")) for face in faces if isinstance(face, dict) and face.get("kit")}
+    return len(kits) == 2 and any(wall_kits.inside_kit(kit) in kits for kit in kits)
+
+
 def failing(meshes, faces):
     across = arches_across(faces)
     found = mixed([mesh for mesh in meshes if file_of(mesh) not in across])
     if found == KIT_AND_LOOK and inside_out(faces):
+        return ""
+    if found and paired(faces):
         return ""
     if found and two_insides(faces):
         return ""

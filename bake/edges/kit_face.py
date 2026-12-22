@@ -238,8 +238,12 @@ def note_own(face, step, rid, patch, family, wears):
     if not wall_kits.inside_kit(str(wears["kit"])):
         return
     own = room_wear.own(step, rid, patch, family)
+    materials = patch.get("materials")
+    how = materials.get("how") if isinstance(materials, dict) else {}
+    named = isinstance(how, dict) and str(how.get("walls", "")) in look.OWN_WORDS
+    walls = str(materials.get("walls", "")) if isinstance(materials, dict) and named else ""
     face[STANDS].update({"own_kit": own["kit"], "own_look": own["look"],
-                         "own_stated": bool(own["hand"] or (not own["default"] and (own["kit"] or own["look"])))})
+                         "own_stated": bool(own["hand"] or named), "own_walls": walls})
 
 
 def paired_kit(face):
@@ -248,26 +252,28 @@ def paired_kit(face):
     return (kit, partner) if partner else None
 
 
-def inside_kit_of(kit):
-    return bool(kit) and any(str(held.get("inside", "")) == kit for held in wall_kits.kits().values())
-
-
 def own_wall(face, kit, partner):
     stands = face.get(STANDS, {})
+    if not stands.get("walled", False):
+        return None
     if "own_kit" in stands:
+        if not stands.get("own_stated", False):
+            return None
+        if stands.get("own_walls") in look.KIT_WALLS:
+            return kit, ""
         own_kit, own_look = str(stands["own_kit"]), str(stands["own_look"])
-        if not stands.get("own_stated", False) or (not own_kit and not own_look):
+        if not own_kit and not own_look:
             return None
         if own_kit in (kit, partner) and not own_look:
             return None
         return own_kit, own_look
     if not (stands.get("says") or stands.get("hand")):
         return None
-    look = str(face.get("look", ""))
+    wall = str(face.get("look", ""))
     own_kit = str(face.get("kit", ""))
-    if not look and own_kit in ("", kit, partner):
+    if not wall and own_kit in ("", kit, partner):
         return None
-    return own_kit, look
+    return own_kit, wall
 
 
 def set_finish(face, kit, wall):
@@ -281,6 +287,8 @@ def keep_wall_inside(face, finish):
 
 
 def read_outer(face, source, kit):
+    if face.get(STANDS, {}).get("rock"):
+        return
     for name in LOWERED:
         face.pop(name, None)
     face.pop("inner", None)
@@ -296,22 +304,29 @@ def read_outer(face, source, kit):
     face["plain"] = not kit and tuple(face.get("tint", look.WHITE)) == tuple(look.WHITE)
 
 
-def house_of(face, rid):
-    return face.get(STANDS, {}).get("first", room_wear.by_id(rid))
-
-
 def pair_inside_faces(a, b, pair_a, pair_b):
     pair = pair_a or pair_b
     for face, own_pair in ((a, pair_a), (b, pair_b)):
-        kit, partner = own_pair if own_pair else (pair[0], pair[1])
-        finish = own_wall(face, kit, partner)
+        if face.get(STANDS, {}).get("rock"):
+            continue
+        if own_pair:
+            kit, partner = own_pair
+            finish = own_wall(face, kit, partner)
+            if finish:
+                keep_wall_inside(face, finish)
+            else:
+                set_finish(face, partner, "")
+            continue
+        finish = own_wall(face, pair[0], pair[1]) if pair else None
         if finish:
             keep_wall_inside(face, finish)
-        else:
-            set_finish(face, partner, "")
 
 
 def pair_sides_of(a_id, a, b_id, b, pair_a, pair_b, side):
+    if a.get("roofed") != b.get("roofed"):
+        roofed = (a_id, a, pair_a, b) if a.get("roofed") else (b_id, b, pair_b, a)
+        if roofed[2]:
+            return roofed
     if side == "a" and pair_a:
         return a_id, a, pair_a, b
     if side == "b" and pair_b:
@@ -323,26 +338,47 @@ def pair_sides_of(a_id, a, b_id, b, pair_a, pair_b, side):
 
 def pair_outside_faces(a_id, a, b_id, b, pair_a, pair_b, side):
     source_id, source, (kit, partner), other = pair_sides_of(a_id, a, b_id, b, pair_a, pair_b, side)
-    finish = own_wall(source, kit, partner)
-    if finish:
-        keep_wall_inside(source, finish)
+    if source.get("roofed"):
+        finish = own_wall(source, kit, partner)
+        if finish:
+            keep_wall_inside(source, finish)
+        else:
+            set_finish(source, partner, "")
     else:
-        set_finish(source, partner, "")
+        set_finish(source, kit, "")
+    record_outside = {"outside_kit": kit, "outside_bare": wall_kits.bare_outside(kit)}
+    if not other:
+        return record_outside
+    if other.get(STANDS, {}).get("rock"):
+        return record_outside
+    if not other.get("roofed"):
+        other_pair = pair_a if source_id == b_id else pair_b
+        if other_pair:
+            set_finish(other, other_pair[0], "")
+        else:
+            read_outer(other, source, kit)
+            other["of"] = source_id
+        return record_outside
     finish = own_wall(other, kit, partner)
     if finish:
         keep_wall_inside(other, finish)
     else:
         read_outer(other, source, kit)
         other["of"] = source_id
+    return record_outside
 
 
 def pair_lone_face(record, rid, face, pair):
     kit, partner = pair
-    finish = own_wall(face, kit, partner)
-    if finish:
-        keep_wall_inside(face, finish)
-    else:
-        set_finish(face, partner, "")
+    if not face.get(STANDS, {}).get("rock"):
+        if face.get("roofed"):
+            finish = own_wall(face, kit, partner)
+            if finish:
+                keep_wall_inside(face, finish)
+            else:
+                set_finish(face, partner, "")
+        else:
+            set_finish(face, kit, "")
     record["outside_kit"] = kit
     record["outside_bare"] = wall_kits.bare_outside(kit)
     across = face.get(STANDS, {}).get("across")
@@ -353,10 +389,10 @@ def pair_lone_face(record, rid, face, pair):
 def pair_one_wall(record, a_id, a, b_id, b, pair_a, pair_b):
     if a and b:
         side, by = owner_of(a_id, a, b_id, b)
-        if a.get("roofed") and b.get("roofed") and house_of(a, a_id) == house_of(b, b_id):
+        if a.get("roofed") and b.get("roofed"):
             pair_inside_faces(a, b, pair_a, pair_b)
         else:
-            pair_outside_faces(a_id, a, b_id, b, pair_a, pair_b, side)
+            record.update(pair_outside_faces(a_id, a, b_id, b, pair_a, pair_b, side))
         return side, by
     rid, face, pair = (a_id, a, pair_a) if a else (b_id, b, pair_b)
     pair_lone_face(record, rid, face, pair)
@@ -364,13 +400,8 @@ def pair_one_wall(record, a_id, a, b_id, b, pair_a, pair_b):
 
 
 def pair_standing(a, b):
-    for face in (a, b):
-        if face and not face.get("inner") and wall_kits.inside_kit(str(face.get("kit", ""))):
-            return str(face["kit"])
-    for face in (a, b):
-        if face and not face.get("inner") and inside_kit_of(str(face.get("kit", ""))):
-            return str(face["kit"])
-    return ""
+    key = wall_kits.paired_face({"a": a, "b": b})
+    return str((a if key == "a" else b or {}).get("kit", "")) if key else ""
 
 
 def owner_of(a_id, a, b_id, b):
@@ -659,7 +690,7 @@ def wear(step, record, narrowing):
     for face, other in ((a, b), (b, a)):
         if face:
             kit = str(face["kit"])
-            paired = wall_kits.inside_kit(kit) or inside_kit_of(kit)
+            paired = wall_kits.inside_kit(kit) or wall_kits.is_inside(kit)
             face["face_kit"] = kit if paired else wall_kits.face_kit(kit, bool(other.get("roofed", False)))
             face["pack"] = face_pack(face)
     for face, rid, side in ((a, a_id, str(record.get("dir_a", ""))), (b, b_id, str(record.get("dir_b", "")))):
@@ -669,13 +700,13 @@ def wear(step, record, narrowing):
         record["outside_kit"] = wall_kits.outside_kit(str(a["kit"]))
         record["outside_bare"] = wall_kits.bare_outside(str(a["kit"]))
     owner, other = owner_first(record)
-    outside = str(record.get("outside_kit", "")) if not b_id and wall_kits.inside_kit(str(record.get("outside_kit", ""))) else ""
+    outside = str(record.get("outside_kit", "")) if wall_kits.inside_kit(str(record.get("outside_kit", ""))) else ""
     standing = outside or pair_standing(a, b)
     if standing:
         record["side_kit"] = standing
     else:
         kit = str(owner.get("kit", ""))
-        record["side_kit"] = kit if (wall_kits.inside_kit(kit) or inside_kit_of(kit)) else wall_kits.face_kit(kit, bool(other.get("roofed", False)))
+        record["side_kit"] = kit if (wall_kits.inside_kit(kit) or wall_kits.is_inside(kit)) else wall_kits.face_kit(kit, bool(other.get("roofed", False)))
     return True
 
 
