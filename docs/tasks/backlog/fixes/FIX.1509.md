@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-22
+
+2026-12-22: a vote by connected part changes 410 other rooms (fix1509-census.txt), refused. Next: the hand's dressed row counts for its own room only and does not vote.
