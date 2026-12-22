@@ -638,34 +638,7 @@ func owns(cell: Vector2i) -> bool:
 
 ## The fine grid and heights.json, where world.json names a "height_fine" and the files are there and fit the box; else
 ## `fine` stays null (and `fine_error` says why a named grid was left), so the game reads height.bin as before.
-## The ledges the bake planned on its own land and notched into the grid (data/world/ledges.json, tools/world_bake.py): "a|b" (the two
-## rooms in order) -> the course, world units. No way is drawn from these: a ledge's course is its way record's, planned on
-## the final land (bake/ways/ground_between.py, FIX.1305). `ledges_shipped` says the file was read.
-var ledges: Dictionary = {}
-var ledges_shipped: bool = false
-
-func load_ledges(folder: String) -> void:
-	ledges = {}
-	ledges_shipped = false
-	var path: String = folder.path_join(BakeFolder.LEDGES)
-	if not WorldPack.exists(path):
-		return
-	var parsed: Variant = WorldPack.read(path)
-	if not parsed is Dictionary or not (parsed as Dictionary).get("ledges") is Array:
-		return
-	for entry: Variant in (parsed as Dictionary)["ledges"]:
-		if not entry is Dictionary:
-			continue
-		var rooms: Array = ((entry as Dictionary).get("rooms", []) as Array).duplicate()
-		rooms.sort()
-		var course := PackedVector3Array()
-		for p: Variant in (entry as Dictionary).get("course", []):
-			course.append(Vector3(float(p[0]), float(p[1]), float(p[2])))
-		ledges["|".join(PackedStringArray(rooms))] = course
-	ledges_shipped = true
-
 func load_fine(folder: String) -> bool:
-	load_ledges(folder)
 	fine = null
 	fine_info = {}
 	room_heights = {}
