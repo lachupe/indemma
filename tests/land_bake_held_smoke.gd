@@ -15,6 +15,13 @@ class ThroughClock extends WorkerClock:
 	func through() -> bool:
 		return true
 
+class UnreadClock extends WorkerClock:
+	func readable() -> bool:
+		return false
+
+	func through() -> bool:
+		return true
+
 func run() -> void:
 	var bake: Node = LandBakeScript.new()
 	var level: LandBakeScript.Level = LandBakeScript.Level.new()
@@ -103,14 +110,45 @@ func check_warm_ways() -> void:
 func marker_ran(wait: CompileWait) -> bool:
 	return await await_until(wait.marker_ran, 10.0, "the round's marker")
 
+func pieces_drawn(bake: Node, frame: Array[int], what: String) -> void:
+	frame[0] += LandBakeScript.PIECES_FRAMES - 1
+	bake.warm_step()
+	check_eq(int(bake.wait.rounds_done), 0, "%s: one frame short of the pieces' frames no round has ended" % what)
+	check(not bake.wait.begun() and int(bake.pieces_out()) > 0, "%s: nor has the wait begun, the pieces still out" % what)
+	frame[0] += 1
+	bake.warm_step()
+
+func check_round_floor() -> void:
+	var record := FeatureWarm.new()
+	var frame: Array[int] = [0]
+	var now: Array[int] = [1000]
+	var bake: Node = warm_bake(record, frame)
+	bake.clock_ms = func() -> int: return now[0]
+	bake.wait = CompileWait.new(UnreadClock.new())
+	bake.warm_step()
+	pieces_drawn(bake, frame, "unread clocks")
+	check(bake.wait.begun(), "unread clocks: the wait begins once the pieces have been drawn")
+	check(await marker_ran(bake.wait), "unread clocks: round 1's marker runs")
+	var marked: int = now[0]
+	bake.warm_step()
+	now[0] = marked + LandBakeScript.WARM_LEAST_MS - 1
+	bake.warm_step()
+	check_eq(int(bake.wait.rounds_done), 0, "where the threads' clocks cannot be read a round lasts its least: not ended 1 ms before")
+	now[0] = marked + LandBakeScript.WARM_LEAST_MS
+	bake.warm_step()
+	check_eq(int(bake.wait.rounds_done), 1, "and ended at it")
+	check_eq(int(bake.warm_stage), 1, "the land still waits for its second round")
+	bake.wait.finish()
+	bake.free()
+	record.free()
+
 func check_rounds(bake_path: String, sampled_path: String) -> void:
 	var record := FeatureWarm.new()
 	var frame: Array[int] = [0]
 	var bake: Node = warm_bake(record, frame)
 	bake.wait = CompileWait.new(ThroughClock.new())
 	bake.warm_step()
-	frame[0] += LandBakeScript.PIECES_FRAMES
-	bake.warm_step()
+	pieces_drawn(bake, frame, "readable clocks")
 	check(bake.wait.begun(), "the wait begins once the pieces have been drawn")
 	for done: int in range(LandBakeScript.WARM_ROUNDS):
 		check(await marker_ran(bake.wait), "round %d's marker runs" % (done + 1))
@@ -128,8 +166,7 @@ func check_rounds(bake_path: String, sampled_path: String) -> void:
 	var ahead: Node = warm_bake(record, frame)
 	ahead.wait = CompileWait.new(ThroughClock.new())
 	ahead.warm_step()
-	frame[0] += LandBakeScript.PIECES_FRAMES
-	ahead.warm_step()
+	pieces_drawn(ahead, frame, "the warm-up's way")
 	record.see(PackedStringArray([bake_path, sampled_path]))
 	ahead.warm_step()
 	check_eq(int(ahead.warm_stage), 2, "variants the warm-up shows while the land waits end its wait")
@@ -137,6 +174,7 @@ func check_rounds(bake_path: String, sampled_path: String) -> void:
 	check_eq(int(ahead.pieces_out()), 0, "and free its pieces")
 	ahead.free()
 	record.free()
+	await check_round_floor()
 	await await_until(func() -> bool:
 		Workers.collect_let_go()
 		return Workers.let_go_out() == 0, 10.0, "the markers let go before")
