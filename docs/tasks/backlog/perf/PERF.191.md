@@ -6,8 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 topic_plan: "docs/plan/shader-track.md"
+verification: {"measurement": "pixel difference 0 against PERF.179's tip at grass, border, road near and far, street, ice, marsh, river room and still lake views; ns per pixel before and after on the weak stand-in (glbench); count_ref.py counts"}
+fast_check: "shader_compile_smoke on the three renderers; count_ref.py --compare"
+deep_check: "the pixel-difference views and glbench"
 ---
 
 # PERF.191 — Room land works out road, ice, soak and still-water noise where its weight is 0
