@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Tests"
+owner: "Tests role: wrap up and land"
 verification: {"test": "tests/test_verify_pieces.py and tests/test_bake_recipe.py: a planted red in each stage stops the bake at that step, and step 10 fails on a missing or stale earlier verdict"}
 worker_size: "large"
 topic_plan: "docs/plan/bake-track.md"
 fast_check: "python3 -m unittest tests.test_verify_pieces tests.test_bake_recipe"
 deep_check: "the next bake package's log: every stage ran, seconds per stage"
-implementers: ["Tests", "fea6116c-d17f-5648-b5c1-8cdff82eab75"]
+implementers: ["819225f0-1274-4b78-b599-2859edf6bafd", "Tests", "Tests role: wrap up and land", "fea6116c-d17f-5648-b5c1-8cdff82eab75"]
 stage: "handed-over"
-branch: "feat/709-earlier-checks-1222"
-worktree: "mume3d-testreview"
-assignment: {"session": "fea6116c-d17f-5648-b5c1-8cdff82eab75", "name": "Tests", "machine": "archalpha", "worktree": "mume3d-testreview", "branch": "feat/709-earlier-checks-1222", "started": "2026-12-22T04:39:43Z"}
+branch: "feat/709-after-cuts-1222@bfa1af6bb8c8cbbfdcad99166067116abebc5a87"
+worktree: "tests-role-0992ac"
+stage_note: "Gate 36 of 37, the one red is FIX.1527 (needs this bake). Rehearsal passed on 683a23f736. After the bake: seconds of 3y, 7y, 7sy, 7ky, 8y. Small gap: no test covers asked_present returning None when no check ran (bake/verification/checks.py)."
+assignment: {"session": "819225f0-1274-4b78-b599-2859edf6bafd", "name": "Tests role: wrap up and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "tests-role-0992ac", "branch": "feat/709-after-cuts-1222@bfa1af6bb8c8cbbfdcad99166067116abebc5a87", "started": "2026-12-22T23:16:12Z"}
 ---
 
 # FEAT.709 — Bake checks for rooms before the land (3y) and for pieces before the far levels (8y), and the game reads a release before it is placed (10g)
