@@ -45,6 +45,8 @@ func run() -> void:
 	for text: String in [ConfigTree.text_at(ConfigTree.TEMPLATES.path_join("core.txt")), ConfigTree.text_at(ConfigTree.template_path("warrior"))]:
 		for heading: String in ConfigText.headings(text):
 			check(words.contains(heading), "the page has the template's own heading '%s'" % heading)
+	check(words.contains("gt ready to go") and not words.contains("`") and words.contains("\n#bind L=look"),
+		"what to type reads plainly, and each example stands on its own line: %s" % words)
 	screen.escape()
 	check(screen.creation.visible and not page.visible and screen.name_field.text == "Idwar", "Escape goes back to the form as it was")
 	screen.create_profile()

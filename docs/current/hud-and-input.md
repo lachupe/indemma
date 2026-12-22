@@ -80,7 +80,8 @@ and starts its time anew. At most six stand (`QuickButtons.MOST`), the higher pr
 none), the newer first among equals; one more pushes out the lowest priority, the oldest among equals, and a newcomer lower
 than all six is not shown. Each button has a number, 1 to 6, that it keeps while it stands and gets
 back when the same label returns; `#quick N` presses it (Alt+1 to Alt+6 as shipped) and the button shows the key bound
-now. A new button takes a number that has been free for a second (`TAKEOVER_REST`) where there is one. Else it takes one
+now. A new button of a command that stood before takes that one's number, so "Pull lever" keeps its key from one
+lever's room into the next. Any other takes a number that has been free for a second (`TAKEOVER_REST`) where there is one. Else it takes one
 just freed, which rests until that second is over, so a key pressed for the old button sends nothing. A button with the
 same command as the old one ("Rescue Sam · hurt", then "Rescue Bob · hurt", both `#rescue worst`) does not rest. The fight line keeps its place. A band too narrow leaves the last in
 that order undrawn (`QuickButtons.fit()`, asked by `Hud.fit_fight_row()`); nothing wraps. The session buttons are kept in no file and

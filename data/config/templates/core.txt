@@ -1,7 +1,7 @@
 # Shared by all your characters. Edit this copy in Settings or in core.txt.
 
 # --- Group chat
-# Type "gt ready to go" to tell your group. $0 stands for everything after the alias.
+# Type `gt ready to go` to tell your group. $0 stands for everything after the alias.
 # Change the name on the left or remove this line to leave that word to MUME.
 #alias gt=tell group $0
 

@@ -90,7 +90,7 @@ func run() -> void:
 	engine = app.commands.engine
 	engine.said.connect(func(text: String, _bad: bool) -> void: said.append(text))
 	app.commands.places.names_of = names_of
-	for stage: Callable in [the_room, the_mob, the_item, from_a_rule, a_shipped_one, one_of_an_include, one_before_its_include, the_limits, the_numbers, the_import, the_end]:
+	for stage: Callable in [the_room, the_mob, the_item, from_a_rule, a_shipped_one, one_of_an_include, one_before_its_include, the_limits, the_same_command_next_door, the_numbers, the_import, the_end]:
 		await stage.call()
 		if failed:
 			break
@@ -342,6 +342,23 @@ func the_limits() -> void:
 	await enter("1")
 	check(quick.present[0].number == number, "back in the room it has its number again")
 	typed("#unquick Zz")
+
+func the_same_command_next_door() -> void:
+	await enter("1")
+	typed("#quick -room Lever=pull lever")
+	await enter("2")
+	typed("#quick -room Lever=pull lever")
+	typed("#quick Zz=look zz")
+	await enter("1")
+	var number: int = quick.present[0].number
+	await enter("2")
+	check(quick.present[0].number == number and typed("#quick %d" % number) == ["pull lever"],
+		"the next room's button of the same command keeps the number, and answers at once: %d, %d" % [number, quick.present[0].number])
+	typed("#unquick Zz")
+	typed("#unquick -room Lever")
+	await enter("1")
+	typed("#unquick -room Lever")
+	quick.advance(QuickButtons.TAKEOVER_REST + 0.1)
 
 func the_numbers() -> void:
 	await enter("1")

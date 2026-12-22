@@ -161,7 +161,8 @@ func overridden_aliases() -> void:
 
 func starter_choice() -> void:
 	var screen := ProfileScreen.new()
-	root.add_child(screen)
+	app.hud.add_popup(screen, true)
+	WindowPlace.lift(screen, MapGate.CHARACTER_LIFT)
 	screen.bind(Store.new(rules.path_join("profiles"), true), Races.new())
 	screen.rules_root = rules
 	screen.visible = true

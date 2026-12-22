@@ -152,6 +152,7 @@ func run() -> void:
 	typed("#unquick Gg")
 	typed("#quick Hh=look gg")
 	check(typed("#quick 1") == ["look gg"], "another name for the same command answers at once")
+	check_eq(quick.entry_of("Hh").number, 1, "and has the number the command had")
 	quick.put("Ii", "look ii", QuickButtons.PRIORITY_USUAL, INF, {}, "Hh")
 	check(quick.entry_of("Hh") == null and quick.entry_of("Ii").number == 1 and typed("#quick 1").is_empty(),
 		"a button put instead of another has its number, and rests when its command is another")

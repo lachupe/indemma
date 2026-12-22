@@ -106,14 +106,17 @@ func key_of(entry: Entry) -> String:
 	var own: String = bindings.hint(shown(entry))
 	return own if not own.is_empty() else bindings.hint(number_command(entry.number))
 
-func number_for(key: String) -> int:
+func number_for(entry: Entry) -> int:
 	var free: Array[int] = []
 	for number: int in range(1, MOST + 1):
-		if not entries.any(func(entry: Entry) -> bool: return entry.number == number):
+		if not entries.any(func(other: Entry) -> bool: return other.number == number):
 			free.append(number)
-	var before: int = _last_number.get(key, 0)
+	var before: int = _last_number.get(entry.key, 0)
 	if before in free:
 		return before
+	for number: int in free:
+		if _freed_by.has(number) and shown(_freed_by[number]) == shown(entry):
+			return number
 	for number: int in free:
 		if _clock - float(_freed_at.get(number, -INF)) >= TAKEOVER_REST:
 			return number
@@ -166,7 +169,7 @@ func admit(entry: Entry, old: Entry = null) -> bool:
 		if stands_before(last, entry):
 			return false
 		drop(last)
-	var number: int = old.number if old != null else number_for(entry.key)
+	var number: int = old.number if old != null else number_for(entry)
 	entries.append(entry)
 	seat(entry, number)
 	return true

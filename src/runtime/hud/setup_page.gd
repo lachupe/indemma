@@ -104,6 +104,6 @@ func explain_file(words: String, path: String) -> void:
 		var title: Label = HudStyle.text(str(section["title"]), HudStyle.SMALL_SIZE, &"text")
 		HudStyle.embolden(title)
 		well.add_child(title)
-		var says: Label = HudStyle.text(str(section["words"]), HudStyle.SMALL_SIZE, &"text_dim")
+		var says: Label = HudStyle.text(str(section["words"]).replace("`", ""), HudStyle.SMALL_SIZE, &"text_dim")
 		says.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		well.add_child(says)
