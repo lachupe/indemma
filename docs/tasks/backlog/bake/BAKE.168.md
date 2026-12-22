@@ -90,3 +90,7 @@ The user left the question of kept pictures to the Bake session ('Ok, your decis
 - remaining: 8f's log of the next bake that draws all 678 tiles, against 405 and 498 s before
 - source: <storage>/bake-review-1221/checks/review/REVIEW-FOUR.md; its condition, eleven Godot tests, green at 08:05
 - recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
+
+## Red in the 13:00 bake, repaired
+
+2026-12-22 16:47: step 8f stopped because its worker pool keeps its measured memory in a folder the box around Godot steps held read-only. Repaired in 1eb3c98599 (fix/bake1300-peaks-box-1222, taken into bake1300 at 16:53) with a test in the real box. Independent review: LAND; it followed 8f, 8g and 8t to their ends and found no other blocked write (<storage>/bake-review-1221/checks/review/REVIEW-peaks.md). Not yet run: 8f itself with the repair.
