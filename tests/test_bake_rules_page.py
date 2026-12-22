@@ -6,15 +6,15 @@ import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 from bake import recipe, step_folders  # noqa: E402
 from bake.tools import step_contract  # noqa: E402
+import ticket_ids  # noqa: E402
 
 PAGE = os.path.join(ROOT, "docs", "contracts", "bake-rules.md")
 RULE = re.compile(r"^\*\*(\d+)\.(\d+) ")
 NAMED = re.compile(r"`(test_\w+)((?:\.\w+)*)`")
-TICKET = re.compile(r"^(FIX|FEAT|PERF|BAKE|ARCH)\.\d+$")
 
 WORKS_ON_FINISHED_FILES = ("bake.bake_inputs", "bake.tools.verify")
 FILES_FROM_OTHER_STEPS = {"7p": 3, "7c": 2, "7s": 14, "8s": 25, "8": 64, "8o": 4, "8i": 4, "8g": 27, "8f": 28, "8t": 29}
@@ -128,7 +128,7 @@ class Page(unittest.TestCase):
         known = {"%d.%d" % key for key in rules(page())}
         for numbers, _, ticket in table(page(), 10):
             self.assertLessEqual(set(numbers.split()), known, numbers)
-            self.assertRegex(ticket, TICKET)
+            self.assertTrue(ticket_ids.TICKET.fullmatch(ticket), ticket)
 
 
 class Steps(unittest.TestCase):
