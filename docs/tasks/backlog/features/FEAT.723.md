@@ -15,6 +15,7 @@ stage: "in-progress"
 branch: "feat/723-retire-clouds-1222"
 worktree: "mume3d-clouds-723"
 assignment: {"session": "Shaders track", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-clouds-723", "branch": "feat/723-retire-clouds-1222", "started": "2026-12-22T01:38:58Z"}
+worker_size: "medium"
 ---
 
 # FEAT.723 — Retire volumetric clouds: the flat sky stays, a stored volumetric choice reads as flat
