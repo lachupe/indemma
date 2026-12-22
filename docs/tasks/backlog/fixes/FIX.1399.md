@@ -14,10 +14,10 @@ worker_size: "medium"
 review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "70be6af995b7", "verdict": "land", "check": ["key_hints_smoke"], "source": "side-session notes, review-alt-hints-1222.md, 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
 stage: "handed-over"
-branch: "fix/alt-hints-1222@3002a0ed37df5e588ba60528b0ab1848f87175e5"
+branch: "fix/alt-hints-1222@9a821e1bf09277ad5504cf07541be79e6859cf3f"
 worktree: "ux-ui-track-5f190c"
-stage_note: "Main 89cca6448a merged in; ten smokes green on this SHA (scripts_compile, key_hints, fight_keys, action_buttons, architecture, effects_strip, status_line, hud, keymap_overlay, slot_keys). No bake."
-assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "fix/alt-hints-1222@3002a0ed37df5e588ba60528b0ab1848f87175e5", "started": "2026-12-22T19:29:53Z"}
+stage_note: "One line more after the hand-over of 3002a0ed37: the hints forget their sizes through HudStyle.on_theme (test_hud_style_contract). Also in fix/package-h-text-reds-1222. Godot run waits behind package afterbake2."
+assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "fix/alt-hints-1222@9a821e1bf09277ad5504cf07541be79e6859cf3f", "started": "2026-12-22T20:05:04Z"}
 ---
 
 # FIX.1399 — Key hints on Alt never overlap, and the lower right's icon buttons have names
