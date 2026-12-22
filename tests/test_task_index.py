@@ -184,8 +184,8 @@ class Scratch:
     """A bare origin whose main carries the tools and whose records branch (tools/records.py) carries
     one record; the seed clone holds a records copy."""
 
-    TOOLS = ("task_index.py", "status_store.py", "verification_routes.py", "accept.py", "records.py", "adr_index.py",
-             "move_paths.py")
+    TOOLS = ("task_index.py", "status_store.py", "verification_routes.py", "request_cameras.py", "accept.py", "records.py", "adr_index.py",
+             "move_paths.py", "ticket_rename.py")
 
     def __init__(self, tmp):
         self.tmp = Path(tmp)
@@ -538,7 +538,10 @@ class PipelineStageTest(unittest.TestCase):
 
     def test_set_done_and_superseded_strip_stage_fields_and_check_catches_bad_records(self):
         self.tool("pickup", "FIX.1", "--session=s1", "--name=Worker", "--branch=fix/1", "--worktree=wt-1")
-        self.tool("set", "FIX.1", "done")
+        self.assertEqual(self.tool("set", "FIX.1", "done", check=False).returncode, 1)
+        self.assertEqual(self.tool("close", "FIX.1", "--quote=close it", check=False).returncode, 1)
+        self.assertEqual(task_index.load(self.root)[0]["status"], "open")
+        self.tool("close", "FIX.1", "--quote=close it", "--day=2026-12-21", "--source=chat")
         row = task_index.load(self.root)[0]
         self.assertEqual((row["status"], row["owner"]), ("done", "unassigned"))
         self.assertFalse(set(task_index.STAGE_FIELDS) & set(row))
@@ -622,7 +625,8 @@ class ClosedTicketsTest(unittest.TestCase):
 
     def test_closing_writes_the_day_once_and_reopening_drops_it(self):
         def move(ident, status):
-            task_index.set_status(self.root, next(r for r in task_index.load(self.root) if r["id"] == ident), status)
+            word = {"quote": "close it", "day": "2026-12-21", "source": "chat"} if status == "done" else None
+            task_index.set_status(self.root, next(r for r in task_index.load(self.root) if r["id"] == ident), status, word)
         move("FIX.1", "done")
         self.assertEqual(self.field("FIX.1"), datetime.date.today().isoformat())
         move("FIX.2", "superseded")

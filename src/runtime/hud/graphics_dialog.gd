@@ -52,8 +52,6 @@ const NOTE_WATER_COMPATIBILITY: String = "Foam and light on shallow beds; this r
 const NOTE_FINE_COMPATIBILITY: String = "This renderer draws the ground without pictures"
 const NOTE_LAND: String = "Off draws the land from the shipped levels alone, without the near detail"
 const NOTE_LAND_COMPATIBILITY: String = "This renderer draws the land from the shipped levels alone"
-const NOTE_CLOUDS: String = "Volumetric clouds have depth and light; slower on weak graphics"
-const NOTE_CLOUDS_COMPATIBILITY: String = "This renderer always draws flat clouds"
 const DEV_TEXTURES: String = "Meshy models; preview always High"
 const DEV_TREES: String = "kit trees everywhere, conifers and firs too (tuned: %s)"
 const DEV_TREES_ENV: String = "INDEMMA_TREE_TRIAL holds for this run"
@@ -127,7 +125,6 @@ func _init() -> void:
 	add_heading("Scenery")
 	add_row("props", "Small-prop detail")
 	add_row("trees", "Trees")
-	add_row("clouds", "Sky clouds")
 	add_heading("Terrain & water")
 	add_row("water", "Water")
 	add_row("features", "Land features")
@@ -299,7 +296,6 @@ func refresh() -> void:
 	fill("fine", [true, false], ["On", "Off"], GraphicsSettings.ground_fine_in(path))
 	notes["fine"].text = NOTE_FINE if LandBakeScript.available() else NOTE_FINE_COMPATIBILITY
 	notes["land"].text = NOTE_LAND if LandBakeScript.available() else NOTE_LAND_COMPATIBILITY
-	fill("clouds", GraphicsSettings.SKY_CLOUDS_CHOICES, ["Flat", "Volumetric"], GraphicsSettings.sky_clouds_in(path))
 	fill("water", GraphicsSettings.WATER_CHOICES, ["Plain", "Low", "High"], GraphicsSettings.water_in(path))
 	fill_lighting()
 	for key: String in notes:
@@ -315,7 +311,6 @@ func fill_lighting(method: String = RenderPath.method()) -> void:
 	fill("land_light", GraphicsSettings.LAND_LIGHT_CHOICES, ["Map", "Natural"], lighting["land_light"])
 	notes["atmosphere"].text = NOTE_ATMOSPHERE_COMPATIBILITY if compatible else NOTE_ATMOSPHERE
 	notes["land_light"].text = NOTE_LAND_LIGHT_COMPATIBILITY if compatible else NOTE_LAND_LIGHT
-	notes["clouds"].text = NOTE_CLOUDS_COMPATIBILITY if compatible else NOTE_CLOUDS
 	notes["water"].text = NOTE_WATER_COMPATIBILITY if compatible else NOTE_WATER
 	for key: String in ["atmosphere", "land_light"]:
 		pickers[key].disabled = compatible
@@ -476,11 +471,6 @@ func picked(key: String, index: int) -> void:
 		"atmosphere":
 			GraphicsSettings.write_atmosphere(str(value), path)
 			said.emit("Atmosphere: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
-			lighting_chosen.emit()
-			show_feature_notes()
-		"clouds":
-			GraphicsSettings.write_sky_clouds(str(value), path)
-			said.emit("Sky clouds: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
 			lighting_chosen.emit()
 			show_feature_notes()
 		"land_light":

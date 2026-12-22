@@ -11,6 +11,13 @@ extends RefCounted
 # closed in the next.
 
 const ESCAPE: String = ""
+const BELL: int = 7
+const TYPOGRAPHY: Dictionary[String, String] = {
+	"\u2013": "-", "\u2014": "-",
+	"\u2018": "'", "\u2019": "'", "\u201a": "'", "\u201b": "'",
+	"\u201c": "\"", "\u201d": "\"", "\u201e": "\"", "\u201f": "\"",
+	"\u2022": "*", "\u202f": "\u00a0", "\u2039": "<", "\u203a": ">",
+}
 
 const NORMAL: PackedStringArray = [
 	"#2e3436", "#cc0000", "#4e9a06", "#c4a000",
@@ -34,7 +41,6 @@ func reset() -> void:
 static func escape(text: String) -> String:
 	return text.replace("[", "[lb]")
 
-## The text with every escape sequence taken out, for keeping rather than for showing.
 static func strip(text: String) -> String:
 	var out: String = ""
 	var index: int = 0
@@ -43,15 +49,7 @@ static func strip(text: String) -> String:
 			out += text[index]
 			index += 1
 			continue
-		if index + 1 >= text.length() or text[index + 1] != "[":
-			index += 2
-			continue
-		index += 2
-		while index < text.length():
-			var code_point: int = text.unicode_at(index)
-			index += 1
-			if code_point >= 0x40 and code_point <= 0x7E:
-				break
+		index = escape_end(text, index)
 	return out
 
 ## The text as a label outside the terminal shows it: every escape sequence taken out (CSI, OSC, a lone ESC), and
@@ -99,16 +97,7 @@ static func scrub(text: String, keep_sgr: bool) -> String:
 					out += text.substr(index, end - index)
 				index = end
 			elif next == "]":
-				# OSC: to the bell, or to ESC \.
-				index += 2
-				while index < size:
-					if text.unicode_at(index) == 7:
-						index += 1
-						break
-					if text[index] == ESCAPE and index + 1 < size and text[index + 1] == "\\":
-						index += 2
-						break
-					index += 1
+				index = escape_end(text, index)
 			elif next == "(" or next == ")":
 				# A character set: ESC ( B.
 				index = mini(index + 3, size)
@@ -163,9 +152,9 @@ static func trim(text: String) -> String:
 			index = end
 	return out
 
-## Where the escape sequence beginning at `start` ends: past a CSI sequence's final byte, or past
-## the one character after an escape of any other kind.
 static func escape_end(text: String, start: int) -> int:
+	if start + 1 < text.length() and text[start + 1] == "]":
+		return osc_end(text, start + 2)
 	if start + 1 >= text.length() or text[start + 1] != "[":
 		return mini(start + 2, text.length())
 	var index: int = start + 2
@@ -174,6 +163,24 @@ static func escape_end(text: String, start: int) -> int:
 		index += 1
 		if code_point >= 0x40 and code_point <= 0x7E:
 			break
+	return index
+
+static func folded(text: String) -> String:
+	if text.to_utf8_buffer().size() == text.length():
+		return text
+	var out: String = text
+	for mark: String in TYPOGRAPHY:
+		out = out.replace(mark, TYPOGRAPHY[mark])
+	return out
+
+static func osc_end(text: String, start: int) -> int:
+	var index: int = start
+	while index < text.length():
+		if text.unicode_at(index) == BELL:
+			return index + 1
+		if text[index] == ESCAPE and index + 1 < text.length() and text[index + 1] == "\\":
+			return index + 2
+		index += 1
 	return index
 
 ## Converts one chunk, continuing from the colour state left by the previous chunk.
@@ -194,17 +201,14 @@ func to_bbcode(text: String) -> String:
 		index = consume_escape(text, next)
 	return out
 
-## Returns the index just past the escape sequence beginning at `start`.
 func consume_escape(text: String, start: int) -> int:
-	# Only CSI sequences carry SGR. Anything else is skipped without being displayed.
 	if start + 1 >= text.length() or text[start + 1] != "[":
-		return start + 2
+		return escape_end(text, start)
 	var index: int = start + 2
 	var parameters: String = ""
 	while index < text.length():
 		var character: String = text[index]
 		index += 1
-		# A CSI sequence ends at the first byte in the range @ to ~.
 		var code_point: int = character.unicode_at(0)
 		if code_point >= 0x40 and code_point <= 0x7E:
 			if character == "m":
