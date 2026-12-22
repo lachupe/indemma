@@ -563,7 +563,7 @@ def check(work, tag, record=None, ran=None):
     selected_map = _selected_map(before["argv"], work)
     layers = opened_layers(record, selected_map) if record is not None else []
     problems += ["opened %s, which nothing it declares watches: a change of it would leave the step asleep (bake/recipe.py: `entry` or map pieces, "
-                 "Code.sources or Code.data)" % ("the map" if layer == MAP else layer) for layer in layers if not watches(tag, layer)]
+                 "Code.sources or Code.data, or <file>#<part> with its fields in bake_inputs.FIELD_PARTS)" % ("the map" if layer == MAP else layer) for layer in layers if not watches(tag, layer)]
     if record is not None:
         problems += _record_problems(tag, record)
         problems += ["read piece kind %s, which it does not declare" % kind for kind in sorted(set(record.get("kinds", {})) - set(written) - read_kinds)]
