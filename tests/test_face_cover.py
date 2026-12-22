@@ -81,7 +81,7 @@ class TheWallAcrossTheWay(unittest.TestCase):
 
     def test_each_face_reads_the_wall_from_its_own_side(self):
         for owner, deep, thin in (("a", "north", "south"), ("b", "south", "north")):
-            for way in ({}, {"doorway": {"file": "dungeonkit/gate", "opening": {"width": 2.7, "height": 3.4, "depth": 1.1}}}):
+            for way in ({}, {"doorway": {"file": "made_up/gate", "opening": {"width": 2.7, "height": 3.4, "depth": 1.1}}}):
                 rec = self.rec(owner, **way)
                 span = side_kits.wall_span(rec, self.KEY)
                 own, other = (side_pieces.kit_across(rec, self.KEY, self.side(), d) for d in (deep, thin))
