@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Laptop trees"
 verification: {"scenario": "On the light tree kit every tree with own levels is drawn from its own middle level at its placed height, and a piece without levels keeps its stand-in"}
 topic_plan: "self"
 fast_check: "far_levels_smoke"
 deep_check: "tree_kit_switch_smoke"
+implementers: ["Laptop trees"]
+stage: "in-progress"
+branch: "feat/728-laptop-trees-1222"
+worktree: "mume3d-laptoptrees"
+stage_note: "Trial: light kit starts at the own middle level"
+assignment: {"session": "Laptop trees", "name": "Laptop trees", "machine": "archalpha", "worktree": "mume3d-laptoptrees", "branch": "feat/728-laptop-trees-1222", "started": "2026-12-22T10:20:05Z"}
 ---
 
 # FEAT.728 — Laptop setting: trees start at their own middle level instead of the simple stand-in trees
