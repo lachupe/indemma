@@ -10,6 +10,7 @@ var skills: ActionButtons
 var fight: FightKeys
 var sent: Array[String] = []
 var notes: Array[String] = []
+var seconds: float = 100.0
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -24,6 +25,7 @@ func press(chord: String) -> void:
 	await settle(1)
 
 func typed(line: String) -> void:
+	seconds += 2.0
 	notes.clear()
 	app.console.submit(line)
 
@@ -47,6 +49,7 @@ func run() -> void:
 	app.main_menu.load_key_layers()
 	engine = app.commands.engine
 	engine.listening = func() -> bool: return true
+	engine.clock = func() -> float: return seconds
 	engine.send = func(text: String) -> void: sent.append(text)
 	engine.said.connect(func(text: String, _bad: bool) -> void: notes.append(text))
 	var playing: Callable = func() -> bool: return true
