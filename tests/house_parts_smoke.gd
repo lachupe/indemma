@@ -25,7 +25,7 @@ func run() -> void:
 	stack()
 	bars()
 	unknown()
-	broken_bay()
+	bays_round_ways()
 	end_test()
 
 
@@ -178,10 +178,41 @@ func unknown() -> void:
 	check(filled.taken.is_empty() and filled.laid.is_empty(), "A bay with a row the table does not know keeps its boxes")
 
 
-func broken_bay() -> void:
-	var rows := window(1.8)
+func fitted(rows: Array, gaps: Array[AABB], blind := PackedStringArray()) -> Dictionary[String, Dictionary]:
+	var left: Dictionary[String, Dictionary] = {}
 	for each: Dictionary in rows:
 		each["ground"] = true
-	var gaps: Array[AABB] = [AABB(Vector3(-1.1, Grid.LEVEL_HEIGHT, -1), Vector3(0.3, 3, 2))]
-	var left := TypedRead.arr(TypedRead.dict(HouseKitCrown.storey_plan({"placements": rows}, Vector3.ZERO, gaps), "crown"), "placements")
-	check(left.size() < rows.size() and not left.any(func(each: Dictionary) -> bool: return each["shape"] == "anchor"), "A cut bay loses its socket with its boxes")
+	var plan := TypedRead.dict(HouseKitCrown.storey_plan({"placements": rows}, Vector3.DOWN * Grid.LEVEL_HEIGHT, gaps, blind), "crown")
+	for each: Dictionary in TypedRead.arr(plan, "placements"):
+		left[TypedRead.text(each, "key").trim_prefix("w/0-4/")] = each
+	return left
+
+
+func way_through(wide: float, high: float) -> Array[AABB]:
+	return [AABB(Vector3(-wide * 0.5, Grid.LEVEL_HEIGHT, -1), Vector3(wide, high, 2))]
+
+
+func whole_bay() -> Array:
+	return window(1.8) + [
+		row("w/0-4/field-right", "plain_end", Vector3(1.55, 2, -0.15), Vector3(0.9, 4, 0.3), {"material": "plaster"}),
+		row("w/0-4/field-head", "plain_end", Vector3(0, 3.65, -0.15), Vector3(2.2, 0.7, 0.3), {"material": "plaster"})]
+
+
+func bays_round_ways() -> void:
+	check(fitted(whole_bay(), []).has("glass"), "A window that sees the sky stays")
+	var shut := fitted(whole_bay(), [], PackedStringArray(["south"]))
+	check_eq(shut.keys(), ["field-left"], "Where a house stands across, the bay is one plain wall")
+	check(is_equal_approx(HouseKitParts.point(shut["field-left"], "size").x, 4.0), "The plain wall closes the whole bay")
+	check(fitted(whole_bay(), [], PackedStringArray(["north"])).has("glass"), "Only the side that looks at the house is closed")
+	for wide: float in [1.1, 2.6]:
+		var cut := fitted(whole_bay(), way_through(wide, 2.6), PackedStringArray(["south"]))
+		check(not cut.has("glass") and not cut.has("sill") and TypedRead.text(cut["anchor"], "part") == "door", "A way turns a window into a doorway")
+		check(cut.has("lintel") and cut.has("field-head"), "A doorway keeps its lintel and the wall over it")
+		var clear := AABB(Vector3(-wide * 0.5, 0, -1), Vector3(wide, 2.6, 2)).grow(-HouseKitParts.LEAST)
+		for tail: String in cut:
+			var size := HouseKitParts.point(cut[tail], "size")
+			check(not clear.intersects(AABB(HouseKitParts.point(cut[tail], "origin") - size * 0.5, size)), "%s stands clear of the way" % tail)
+	var door := whole_bay().filter(func(each: Dictionary) -> bool: return not each["key"] in ["w/0-4/glass", "w/0-4/sill"])
+	door[0]["part"] = "door"
+	check_eq(fitted(door, way_through(1.1, 2.6)).size(), door.size(), "A doorway the way fits through stays as planned")
+	check(is_equal_approx(HouseKitParts.point(fitted(door, way_through(2.6, 3.4))["lintel"], "size").x, 2.6), "A wider way widens its doorway")
