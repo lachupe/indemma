@@ -10,11 +10,12 @@ verification: {"visual": "108901 north: closed a mossy, vine-covered boulder fil
 topic_plan: "self"
 fast_check: "rule test: no opened boulder overlaps its gap"
 deep_check: "landing gate and pictures"
-implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 stage: "in-progress"
 branch: "fix/client-bundle-mapedits-1222"
 worktree: "mume3d-fixmeclient"
 assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-fixmeclient", "branch": "fix/client-bundle-mapedits-1222", "started": "2026-12-22T02:29:09Z"}
+implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+review: {"reviewer": "client-bundle-review-4", "model": "opus", "day": "2026-12-22", "sha": "d893412e0ced", "verdict": "land", "check": ["door_leaf_fit_smoke"], "remaining": "Mossy, vine-covered look and the kept floor (both need a bake), pictures of 108901, open stones past the room edge at 8605/8606 and 2147/2148", "source": "arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f"}
 ---
 
 # FIX.1351 — A round-boulder door rolls only a little, stays in its gap, and is a pale plain stone
@@ -84,3 +85,15 @@ On fix/client-bundle-mapedits-1222: an opened boulder stands clear of its gap (b
 ## Note 2026-12-22
 
 2026-12-22: fix/client-bundle-mapedits-1222 @ d893412e0c carries the part that needs no bake. The room tiles keeping the floor free where an opened boulder rests (active_area.gd reserve_swing, doorway_openings.gd reach_beside) changes step 8t, so it waits on fix/boulder-rest-floor-1222 @ dfa105ee38 for a later bake. That commit still has the two faults fixed in d893412e0c: take only its two src/shared files, tests/active_area_smoke.gd and check_rolled_kept from it.
+
+## Independent review 2026-12-22 · d893412e0ced · client-bundle-review-4
+
+- reviewer: client-bundle-review-4
+- model: opus
+- day: 2026-12-22
+- sha: d893412e0ced
+- verdict: land
+- check: door_leaf_fit_smoke
+- remaining: Mossy, vine-covered look and the kept floor (both need a bake), pictures of 108901, open stones past the room edge at 8605/8606 and 2147/2148
+- source: arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md
+- recorded_by: c6c9811a-82aa-45a9-bad3-5069b77dd55f
