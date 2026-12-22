@@ -6,6 +6,8 @@ enum Kind { NUMBER, TEXT, NAME, SIGN }
 const MOST_PIECES: int = 200
 const LARGEST: float = 1.0e15
 const LONGEST_NUMBER: int = 32
+const WHOLE_DIGITS: int = 16
+const ORDERS: Array[String] = ["<", "<=", ">", ">="]
 const FINEST: float = 0.000001
 const DECIMALS: int = 6
 const SHOWN: int = 40
@@ -93,16 +95,25 @@ static func written(value: Variant) -> String:
 
 static func truth(value: Variant) -> bool:
 	var number: Variant = number_of(value)
-	if number is float:
-		return number != 0.0
+	if is_number(number):
+		var held: float = number
+		return held != 0.0
 	return not str(value).is_empty()
 
+static func is_number(value: Variant) -> bool:
+	return value is int or value is float
+
+static func is_blank(value: Variant) -> bool:
+	return value is String and str(value).strip_edges().is_empty()
+
 static func number_of(value: Variant) -> Variant:
-	if value is float:
+	if is_number(value):
 		return value
 	var text: String = str(value).strip_edges()
 	if text.length() > LONGEST_NUMBER or not text.is_valid_float():
 		return null
+	if text.is_valid_int() and text.length() <= WHOLE_DIGITS:
+		return text.to_int()
 	var number: float = text.to_float()
 	if not is_finite(number):
 		return null
@@ -111,7 +122,7 @@ static func number_of(value: Variant) -> Variant:
 static func same(first: Variant, second: Variant) -> bool:
 	var one: Variant = number_of(first)
 	var other: Variant = number_of(second)
-	if one is float and other is float:
+	if is_number(one) and is_number(other):
 		var a: float = one
 		var b: float = other
 		return absf(a - b) < FINEST * FINEST or a == b
@@ -214,7 +225,7 @@ func _single() -> Piece:
 func _work(piece: Piece, value_of: Callable) -> Variant:
 	match piece.kind:
 		Kind.NUMBER:
-			return piece.text.to_float()
+			return number_of(piece.text)
 		Kind.TEXT:
 			return _filled(piece.text, value_of)
 		Kind.NAME:
@@ -226,16 +237,16 @@ func _work(piece: Piece, value_of: Callable) -> Variant:
 		return null
 	if piece.left == null:
 		if piece.text == "!":
-			return 0.0 if truth(second) else 1.0
-		return _reckon(piece.text, 0.0, second)
+			return 0 if truth(second) else 1
+		return _reckon(piece.text, 0, second)
 	var first: Variant = _work(piece.left, value_of)
 	if not error.is_empty():
 		return null
 	match piece.text:
 		"==":
-			return 1.0 if same(first, second) else 0.0
+			return 1 if same(first, second) else 0
 		"!=":
-			return 0.0 if same(first, second) else 1.0
+			return 0 if same(first, second) else 1
 	return _reckon(piece.text, first, second)
 
 func _both(piece: Piece, value_of: Callable) -> Variant:
@@ -243,25 +254,28 @@ func _both(piece: Piece, value_of: Callable) -> Variant:
 	if not error.is_empty():
 		return null
 	if truth(first) == (piece.text == "||"):
-		return 1.0 if piece.text == "||" else 0.0
+		return 1 if piece.text == "||" else 0
 	var second: Variant = _work(piece.right, value_of)
 	if not error.is_empty():
 		return null
-	return 1.0 if truth(second) else 0.0
+	return 1 if truth(second) else 0
 
 func _reckon(sign_text: String, first: Variant, second: Variant) -> Variant:
+	if is_blank(first) or is_blank(second):
+		return 0 if sign_text in ORDERS else ""
 	for value: Variant in [first, second]:
-		if not number_of(value) is float:
+		if not is_number(number_of(value)):
 			error = "%s needs numbers, and \"%s\" is none" % [sign_text, str(value).left(SHOWN)]
 			return null
+	var whole: bool = number_of(first) is int and number_of(second) is int
 	var a: float = number_of(first)
 	var b: float = number_of(second)
 	var out: float = 0.0
 	match sign_text:
-		"<": return 1.0 if a < b else 0.0
-		"<=": return 1.0 if a <= b else 0.0
-		">": return 1.0 if a > b else 0.0
-		">=": return 1.0 if a >= b else 0.0
+		"<": return 1 if a < b else 0
+		"<=": return 1 if a <= b else 0
+		">": return 1 if a > b else 0
+		">=": return 1 if a >= b else 0
 		"+": out = a + b
 		"-": out = a - b
 		"*": out = a * b
@@ -271,13 +285,13 @@ func _reckon(sign_text: String, first: Variant, second: Variant) -> Variant:
 				return null
 			if sign_text == "%":
 				out = fmod(a, b)
-			elif _whole(a) and _whole(b):
-				out = (a - fmod(a, b)) / b
 			else:
-				out = a / b
+				out = (a - fmod(a, b)) / b if whole else a / b
 	if not is_finite(out) or absf(out) > LARGEST:
 		error = "the number grows too large"
 		return null
+	if whole:
+		return int(out)
 	return out
 
 func _named(named: String, value_of: Callable) -> Variant:

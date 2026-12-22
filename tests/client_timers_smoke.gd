@@ -29,7 +29,7 @@ func fresh() -> void:
 	made.listening = func() -> bool: return playing
 	timers = RuleTimers.new()
 	timers.engine = made
-	timers.day_second = func() -> int: return today
+	timers.local_clock = func() -> int: return today
 	timers.said.connect(made.said.emit)
 	made.handlers["in"] = timers.run_in
 	made.handlers["at"] = timers.run_at
@@ -48,6 +48,7 @@ func typed(line: String) -> void:
 
 func wait(seconds: float) -> void:
 	now += seconds
+	today += int(seconds)
 	timers.tick()
 
 func once() -> void:
@@ -87,6 +88,19 @@ func at_a_time() -> void:
 	check(sent == ["say boat"], "at its time, and one past today waits for tomorrow: %s" % [sent])
 	wait(float(RuleTimers.DAY_S))
 	check(sent == ["say boat", "say past"], "tomorrow: %s" % [sent])
+	typed("#at boat (12:00:00) say noon")
+	today += RuleTimers.DAY_S
+	timers.tick()
+	check(sent == ["say noon"], "after the computer slept through it, at once: %s" % [sent])
+	today = 100 * RuleTimers.DAY_S + 9 * 3600
+	typed("#at boat (10:00:00) say ten")
+	today -= 1800
+	now += 3600.0
+	timers.tick()
+	check(sent.is_empty(), "a clock set back is waited for")
+	today += 5400
+	timers.tick()
+	check(sent == ["say ten"], "until it says so: %s" % [sent])
 	typed("#in boat (1000) say in")
 	made.run_typed("#at boat=")
 	check(timers.timers.size() == 1, "#at takes no #in timer away")
@@ -128,6 +142,15 @@ func values() -> void:
 	check(sent.is_empty(), "the wait may be a sum")
 	wait(0.2)
 	check(sent == ["say sum"], "and is worked out: %s" % [sent])
+	typed("#in one (1000) say x\\;y")
+	wait(1.1)
+	check(sent == ["say x;y"] and bad.is_empty(), "a written semicolon stays one command: %s %s" % [sent, bad])
+	made.handlers["slot"] = func(args: String, context: Dictionary) -> void: sent.append("%s [%s]" % [args, context.get("event.word", "")])
+	clear()
+	made.run_rule("event aimed", "#in t (1000) #in u (1000) #slot 1 K=kill $event.word $later", {"event.word": "orc"})
+	wait(1.1)
+	wait(1.1)
+	check(sent == ["1 K=kill $event.word $later [orc]"] and bad.is_empty(), "what a command keeps for later keeps its values through timers: %s %s" % [sent, bad])
 
 func repeats() -> void:
 	fresh()
@@ -141,6 +164,15 @@ func repeats() -> void:
 	wait(1.0)
 	wait(1.0)
 	check(sent == ["say fast", "say fast"] and bad.size() == 1, "but not faster than a second: %s %s" % [sent, bad])
+	fresh()
+	made.handlers["target"] = func(_args: String, _context: Dictionary) -> void: made.hear_event("target", {"word": "orc"})
+	made.run_typed("#event target={#in again (100) #target orc}")
+	typed("#in go (100) #target orc")
+	wait(0.2)
+	check(bad.size() == 1 and timers.timers.is_empty(), "nor through the events a timer causes: %s" % [bad])
+	typed("#target orc")
+	check(bad.is_empty() and timers.timers.size() == 1, "an event of the player's own may be quick: %s" % [bad])
+	made.handlers.clear()
 
 func cleared() -> void:
 	fresh()

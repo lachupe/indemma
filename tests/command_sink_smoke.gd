@@ -83,6 +83,8 @@ func run() -> void:
 
 func check_rule_source() -> void:
 	fresh()
+	check(sink.send("examine a\nb\r\nc\rd") and link.sent == ["examine a b c d"] and events[0] == "echo:> examine a b c d", "one line, whatever it holds: %s %s" % [link.sent, events])
+	fresh()
 	var running: Array[String] = [""]
 	var stirred: Array[String] = []
 	sink.player_sent = func(text: String) -> void: stirred.append(text)
