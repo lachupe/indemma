@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Game UX/UI"
 verification: {"scenario": "Two imports in a row keep the first rules in a backup; a failing backup changes nothing"}
 topic_plan: "self"
 fast_check: "the ticket's new headless test"
 deep_check: "tests/client_settings_smoke.gd"
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI"]
+stage: "in-progress"
+branch: "fix/settings-rules-1222"
+worktree: "mume3d-rules1222"
+assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-rules1222", "branch": "fix/settings-rules-1222", "started": "2026-12-22T02:49:10Z"}
 ---
 
 # FIX.1434 — The import of an assistant's rules overwrites whole files without checking the backup, and a second import destroys the good one
