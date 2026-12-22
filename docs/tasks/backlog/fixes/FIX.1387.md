@@ -71,3 +71,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Refined 2026-12-22 (plan only)
+
+Corrections. The count: 47 deciding sentences name a level side with an exit and no up or down (101 with any level side); 112 was not reproduced. The pit in the picture fits WayBuilder.throat(), the painted opening deleted by 91a2d3c278 (FIX.879), drawn for every kind, so the kind did not make it; that the player's client still lacked that commit is inferred, and a new picture of 5926 is needed. The ticket's rule (drop the sentence) changes 32 pairs and makes 12 worse; a gentler rule (count it only when nothing else speaks, keep built devices) changes 22 and makes 5 worse. No code changed; the adviser must choose. Plan and all sentences: <storage>/topics/stabilize-1221/plans3/FIX.1387.md and FIX.1387-sentences.md.
