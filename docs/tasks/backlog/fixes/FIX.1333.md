@@ -67,3 +67,7 @@ Fresh review: FIX FIRST. Paging back or redisplaying (b, r) publishes page 1 as 
 ## Ready to land 2026-12-22
 
 indemma-libs fix/review-batch-1222 @ 56b0a5aad199a52d72dcfd38a3392589dca5b502: review findings repaired and read again by the lead session, 35 of 35 suites (worker's run). Lands after FIX.1406 and FIX.1330, on which it is built.
+
+## Client half 2026-12-22
+
+Client docs/command-list-protocol-1222 @ d63f5da32b: a listing marked complete false takes nothing away from what is known (equipment, inventory, containers, stat, score, languages). Tests written in char_items_smoke, char_sheet_smoke and room_contents_smoke, not run yet: the quiet hour ends 07:15.
