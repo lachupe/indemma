@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Two helms, one taken away, no new listing: the next command takes the helm the player clicked, or nothing is sent and the window says why"}
+topic_plan: "self"
+fast_check: "tests/inventory_actions_smoke.gd"
+deep_check: "tests/char_items_smoke.gd, tests/inventory_model_smoke.gd, tests/shop_window_smoke.gd"
 ---
 
 # FIX.1512 — Inventory window: Sell and Offer use the places of before a deal until the list is read again
