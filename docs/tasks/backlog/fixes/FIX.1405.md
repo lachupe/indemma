@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1405-card-same-side-1222@b2e86dc681"
 worktree: "mume3d-f1405"
-stage_note: "LAND. After the 13:00 bake: make room_notes again from the fresh records, then land without a bake."
+stage_note: "package nb4"
 assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1405", "branch": "fix/1405-card-same-side-1222@b2e86dc681", "started": "2026-12-22T08:03:55Z"}
 ---
 

@@ -12,10 +12,10 @@ fast_check: "warm_pick_smoke, lighting_smoke"
 deep_check: "one start per land light on the test machine with the warm-up's kinds counted (one land variant each)"
 review: {"reviewer": "agent ad16e598 (fresh, second look)", "model": "opus xhigh", "day": "2026-12-22", "sha": "adcb004d3e", "verdict": "land", "check": ["warm_pick_smoke", "lighting_smoke", "variance_smoke"], "remaining": "none of the smokes run yet (bake freeze); the census (tools/warm_kinds.sh write and --check, warm_kinds_smoke) in the same branch after PERF.126's census; the measured number: one first start per land light on the test machine, pipeline compiles counted", "source": "<storage>/topics/shaders-1221/190-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2"}
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "handed-over"
+stage: "baking"
 branch: "land/warm-counter-1222@4fc79a2a1e"
 worktree: "mume3d-landlight-190"
-stage_note: "One package with PERF.126, 190, FIX.1418 and the counter of PERF.18, merged with 5152721b2c, gate passed 00:25. PERF.18 stays open for its second half."
+stage_note: "package nb4"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-landlight-190", "branch": "land/warm-counter-1222@4fc79a2a1e", "started": "2026-12-22T23:25:37Z"}
 ---
 

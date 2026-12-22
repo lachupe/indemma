@@ -13,10 +13,10 @@ deep_check: "the coordinator's warm-cache Bree tour against PERF.112's run"
 landed: "1a7423ac75cc 2026-12-18"
 worker_size: "large"
 implementers: ["2eb98d2d-f630-56c4-9051-db246642b678", "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "handed-over"
+stage: "baking"
 branch: "land/warm-counter-1222@4fc79a2a1e"
 worktree: "mume3d-shaders-1221"
-stage_note: "One package with PERF.126, 190, FIX.1418 and the counter of PERF.18, merged with 5152721b2c, gate passed 00:25. PERF.18 stays open for its second half."
+stage_note: "package nb4"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-shaders-1221", "branch": "land/warm-counter-1222@4fc79a2a1e", "started": "2026-12-22T23:25:34Z"}
 ---
 
