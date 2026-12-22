@@ -60,6 +60,122 @@ class MadeUpLayer(unittest.TestCase):
             pbh.apply(copy.deepcopy(spec), "", False, force)
         return out.getvalue()
 
+    def room_spec(self, name, room_id):
+        return {"name": name, "who": "the user", "rooms": [{
+            "room": "map:%d" % room_id, "frame": "space:s", "at": [2.5, room_id, 0],
+            "size": [0.5, 1], "evidence": "R%d: a line" % room_id}]}
+
+    def write_specs(self, *specs):
+        paths = []
+        for spec in specs:
+            path = os.path.join(self.dir.name, spec["name"] + ".json")
+            with open(path, "w") as handle:
+                json.dump(spec, handle)
+            paths.append(path)
+        return paths
+
+    def held_probe(self, changed=None, lost=None):
+        calls = []
+        changed = changed or {}
+        lost = lost or {}
+
+        def layout(ids):
+            calls.append(set(ids))
+            rooms = {}
+            for id in ids:
+                rooms[id] = {"key": "mume:" + id, "base": changed.get(id, [int(id) + 1, 3, 0]),
+                             "base_frame": "space:s", "at": [0.0, 0.0, 0.0], "lost": lost.get(id, []), "clashes": [], "dead": []}
+            return {"rooms": rooms}
+
+        pbh.probe = layout
+        return calls
+
+    def test_all_held_specs_use_one_probe_and_leave_the_layer_bytes(self):
+        specs = [self.room_spec("one", 1), self.room_spec("two", 2)]
+        paths = self.write_specs(*specs)
+        for spec in specs:
+            self.apply_spec(spec, force=True)
+        with open(self.path, "rb") as handle:
+            before = handle.read()
+        calls = self.held_probe()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            pbh.apply_files(paths, "", False, True)
+        self.assertEqual(calls, [{"1", "2"}])
+        with open(self.path, "rb") as handle:
+            self.assertEqual(handle.read(), before)
+        for path in paths:
+            self.assertIn("%s: held already" % path, out.getvalue())
+        self.assertNotIn(": applied", out.getvalue())
+
+    def test_a_moved_base_makes_exactly_that_spec_apply(self):
+        specs = [self.room_spec("one", 1), self.room_spec("two", 2)]
+        paths = self.write_specs(*specs)
+        for spec in specs:
+            self.apply_spec(spec, force=True)
+        before = layer_of(self.path)
+        calls = self.held_probe(changed={"1": [9, 3, 0]}, lost={"1": ["the base of the room moved"]})
+        pbh.bases = lambda ids: {id: {"base": [9, 3, 0] if id == "1" else [int(id) + 1, 3, 0], "frame": "space:s"} for id in ids}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            pbh.apply_files(paths, "", False, True)
+        self.assertEqual(calls, [{"1", "2"}])
+        self.assertIn("%s: applied" % paths[0], out.getvalue())
+        self.assertIn("%s: held already" % paths[1], out.getvalue())
+        after = layer_of(self.path)
+        self.assertEqual(after["rooms"]["mume:1"]["local"]["was"], [9.0, 3.0, 0.0])
+        self.assertEqual(after["rooms"]["mume:2"], before["rooms"]["mume:2"])
+
+    def test_the_order_stays_and_the_layer_bytes_equal_the_old_loop(self):
+        specs = [self.room_spec("one", 1), self.room_spec("two", 2), self.room_spec("three", 3), self.room_spec("four", 4)]
+        paths = self.write_specs(*specs)
+        for spec in specs[:1] + specs[2:3]:
+            self.apply_spec(spec, force=True)
+        with open(self.path, "rb") as handle:
+            initial = handle.read()
+        order = [paths[1], paths[0], paths[3], paths[2]]
+        self.held_probe()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            pbh.apply_files(order, "", False, True)
+        lines = [line for line in out.getvalue().splitlines() if line.endswith(": applied") or line.endswith(": held already")]
+        self.assertEqual(lines, [order[0] + ": applied", order[1] + ": held already", order[2] + ": applied", order[3] + ": held already"])
+        with open(self.path, "rb") as handle:
+            batch = handle.read()
+        with open(self.path, "wb") as handle:
+            handle.write(initial)
+        with contextlib.redirect_stdout(io.StringIO()):
+            for path in order:
+                with open(path) as handle:
+                    pbh.apply(json.load(handle), "", False, True)
+        with open(self.path, "rb") as handle:
+            self.assertEqual(handle.read(), batch)
+
+    def test_a_failure_in_the_middle_leaves_the_layer_before_that_spec(self):
+        specs = [self.room_spec("first", 1), self.room_spec("middle", 2), self.room_spec("last", 3)]
+        paths = self.write_specs(*specs)
+        with open(self.path, "rb") as handle:
+            initial = handle.read()
+        self.held_probe()
+        pbh.apply(copy.deepcopy(specs[0]), "", False, True)
+        with open(self.path, "rb") as handle:
+            after_first = handle.read()
+        with open(self.path, "wb") as handle:
+            handle.write(initial)
+        normal = pbh.bases
+
+        def failing(ids):
+            if "2" in ids:
+                raise SystemExit("the base probe failed")
+            return normal(ids)
+
+        pbh.bases = failing
+        with self.assertRaises(SystemExit):
+            pbh.apply_files(paths, "", False, True)
+        with open(self.path, "rb") as handle:
+            self.assertEqual(handle.read(), after_first)
+        self.assertFalse(os.path.exists(pbh.backup_path()))
+
     def test_first_apply_and_a_plain_re_apply_refuse_nothing(self):
         self.assertNotIn("refused", self.apply())
         first = layer_of(self.path)

@@ -68,7 +68,7 @@ the merge result: fresh lands with the gate alone; otherwise it needs `--bake` (
 layer, one commit of their outputs, then the gate), and without it land.sh stops with exit 5. No full tests at a landing:
 they are the verifier's, run when the user asks.
 
-**Packages.** `tools/land_package.sh NAME [--changelog-file=F] [--spec-order=F] [--specs-applied=F] BRANCH...` lands several handed-over branches in
+**Packages.** `tools/land_package.sh NAME [--changelog-file=F] [--spec-order=F] BRANCH...` lands several handed-over branches in
 one run, under `tools/godot_slot.sh --package` (packages first: bakes and imports from outside wait, `bake/release.sh` refuses trials, so does `tools/preview_bake.sh`; plain tests and gates run beside it in the free slots, `GODOT_SLOT_PACKAGE_RESERVE` (2) kept for the package): one
 reused landing worktree, the branches merged (a conflicting one dropped and named), the specs applied, the found layer
 refreshed, the preflight, then `land.sh --gate --bake`. **One code runs it** (ADR 0323): the copy started fetches and merges; from
@@ -77,9 +77,9 @@ every step and every module it names is the merged tree's (pkg26, 2026-12-11: ma
 **What a package is**: the lock on `godot-slots/package.live`, held by `godot_slot.sh --package` for the whole run; `godot-slots/package`
 beside it only names it. Every check (`--package-status`, `--package-wait`, the slot rules, job.sh's queue, `tools/package_status.py`)
 reads that lock, never a pid, and no reader removes it (a session in its own pid namespace once deleted a live package's record).
-**Specs that are applied already.** `--specs-applied=F` (one file name per line, stated by the specs' owner) leaves these specs out of the
-apply step, because the branch holds their result; the preflight still checks each against the hand layer. An empty file, or a name the
-package does not change, is refused. A resume keeps the list (`<storage>/packages/NAME/specs-stated`).
+**Specs held already.** The changed specs are applied with `place_by_hand.py apply --force` in one call, in package order. A spec whose
+statements the hand layer holds already is not written again; all such specs are checked together in one probe (base, lost lines, clashes),
+and one that fails is applied in its place. The preflight still checks every changed spec in order.
 Records never ride on a branch for main (ADR 0400): a conflict in the hand layers or the fact registry is merged by script; any
 other conflict drops the branch. The tied tickets the package's room prints moved are written on the records branch at once.
 While a package waits for slots, `godot_slot.sh` stops (SIGTERM, `HANG:` line in runs.log and on the board) Light jobs whose command
