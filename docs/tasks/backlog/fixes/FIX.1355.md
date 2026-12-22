@@ -13,8 +13,8 @@ deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 stage: "in-progress"
 branch: "fix/1355-cave-floor-step-1222"
-worktree: "mume3d-f1131"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1131", "branch": "fix/1355-cave-floor-step-1222", "started": "2026-12-22T01:32:52Z"}
+worktree: "mume3d-f1355"
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1355", "branch": "fix/1355-cave-floor-step-1222", "started": "2026-12-22T01:32:52Z"}
 ---
 
 # FIX.1355 — Cave rooms on one storey with a floor step between them get a rock rib instead of an open passage
