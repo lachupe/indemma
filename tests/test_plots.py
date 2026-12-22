@@ -659,7 +659,7 @@ class Footing(unittest.TestCase):
                                  house_facing=lambda room: {})
         exits = {room: view.get("exits", {}) for room, view in views.items()}
         catalogue = SimpleNamespace(rooms=views, keys={}, targets=lambda room, side: exits[room].get(side, []), field=lambda room, name: "INDOORS")
-        return SimpleNamespace(layout=layout, catalogue=catalogue, sky=SimpleNamespace(look_sky=lambda room: (skies or {}).get(room, "roofed")),
+        return SimpleNamespace(layout=layout, catalogue=catalogue, resolve=lambda room: {}, sky=SimpleNamespace(look_sky=lambda room: (skies or {}).get(room, "roofed")),
                                people=SimpleNamespace(of=lambda room: people, kit_culture=lambda room: people))
 
     def asked(self, name, own_plans=(), views=None, **facts):

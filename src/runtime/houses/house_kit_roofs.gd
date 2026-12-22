@@ -81,7 +81,7 @@ static func house_seen(catalogue: MapCatalogue, room: String) -> Array:
 
 
 static func seen_as(catalogue: MapCatalogue, rooms: Array) -> Array:
-	return rooms.map(func(room: String) -> Array: return [one_house(catalogue, room), untold_sides(catalogue, room)])
+	return rooms.map(func(room: String) -> Array: return [one_house(catalogue, room), untold_sides(catalogue, room)]) + [HouseKitCrown.boarded(catalogue, rooms)]
 
 
 static func tells(room: String) -> Dictionary:

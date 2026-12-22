@@ -24,6 +24,8 @@ STEPS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 RUIN_NAMES = ("ruin", "ruins", "ruined", "roofless")
 STATES = ("kept", "old", "ramshackle", "roofed")
 GAP, AIRY = "_open", "airy"
+WHOLE, HOLED, HALF, GONE = ROOF_STATES = ("whole", "holed", "half", "gone")
+BROKEN = {HOLED: "kit_house.ROOF_HOLED", HALF: "kit_house.ROOF_HALF", GONE: "kit_house.ROOF_GONE"}
 
 
 @code_ran.memo()
@@ -67,33 +69,51 @@ class Design:
         return max(x for x, _ in self.cells) + 1, max(z for _, z in self.cells) + 1
 
 
-def own_roof_fall(sentence, earlier, found):
+def of_this_roof(sentence, earlier, found):
     before = sentence[:found.start()]
-    if words.rx("kit_house.ROOF_NEGATED").search(re.split(r"[,;:]", before)[-1]):
+    if words.rx("kit_house.ROOF_NEGATED").search(re.split(r"[,;:]|\b(?:as|because|since)\b", before)[-1]):
         return False
-    if words.rx("kit_house.ROOF_UNDER").search(before):
+    if words.rx("kit_house.ROOF_UNDER").search(before) or words.rx("kit_house.ROOF_ELSEWHERE").search(before):
         return False
-    if words.rx("kit_house.ROOF_ELSEWHERE").search(before):
-        return False
-    return not earlier or words.rx("kit_house.ROOF_ELSEWHERE").search(earlier) is None
+    return words.rx("kit_house.ROOF_ELSEWHERE").search(earlier) is None or words.rx("kit_house.ROOF_HERE").search(sentence) is not None
 
 
-def roof_fallen(w, room):
+def roof_in(sentence, earlier):
+    for state, pattern in BROKEN.items():
+        if state == HOLED and words.rx("kit_house.ROOF_VENT").search(sentence):
+            continue
+        if any(of_this_roof(sentence, earlier, found) for found in words.rx(pattern).finditer(sentence)):
+            return state
+    return WHOLE
+
+
+def roof_told(name, description):
+    if words.rx("kit_house.ROOF_OUTSIDE").search(name.lower()):
+        return WHOLE
+    sentences = house_type.SENTENCE.split(" ".join(description.lower().split()))
+    return worst(roof_in(sentence, earlier) for earlier, sentence in zip(["", *sentences], sentences, strict=False))
+
+
+def worst(states):
+    return max(states, key=ROOF_STATES.index, default=WHOLE)
+
+
+def roof_state(w, room):
+    by_hand = w.resolve(room).get("roof_state")
+    if by_hand:
+        return by_hand
     if w.sky.look_sky(room) != room_sky.ROOFED:
-        return False
-    name = words.room_words(w.catalogue, room)["name"]
-    if words.rx("kit_house.ROOF_OUTSIDE").search(name):
-        return False
-    sentences = house_type.SENTENCE.split(said_by(w, room))
-    for at, sentence in enumerate(sentences):
-        earlier = sentences[at - 1] if at else ""
-        if any(own_roof_fall(sentence, earlier, found) for found in words.rx("kit_house.ROOF_FALLEN").finditer(sentence)):
-            return True
-    return False
+        return WHOLE
+    said = words.room_words(w.catalogue, room)
+    return roof_told(said["name"], said["description"])
+
+
+def roof_over(w, rooms):
+    return worst(roof_state(w, room) for room in rooms if room in w.catalogue.rooms)
 
 
 def named_ruin(w, rooms):
-    return any(words.names_word(words.room_words(w.catalogue, room)["name"].lower(), RUIN_NAMES) or roof_fallen(w, room)
+    return any(words.names_word(words.room_words(w.catalogue, room)["name"].lower(), RUIN_NAMES) or roof_state(w, room) == GONE
                for room in rooms if room in w.catalogue.rooms)
 
 
@@ -196,7 +216,7 @@ def name_says_old(w, room):
 def state_of(w, rooms, kind):
     table = kinds()
     if kind == "ruin":
-        return "roofed" if any(says(said_by(w, room), table["part_roofs"]) for room in rooms) else "old"
+        return "roofed" if roof_over(w, rooms) == HALF or any(says(said_by(w, room), table["roof_there"]) for room in rooms) else "old"
     read = {room: (w.resolve(room).get("materials") or {}).get("state") for room in rooms}
     if not any(state in table["old_states"] or (not state and name_says_old(w, room)) for room, state in read.items()):
         return "kept"

@@ -241,9 +241,11 @@ the wall's own module in each bay with the owner's face and index, a blind or ba
 `tests/test_wall_kits.py`.
 *From* 0174.
 
-**5.13 A roofed house whose own words say its roof has fallen in stands under no lid.** A roofed room whose own description says its roof has fallen in (data/vocab/room_words.json kit_house.ROOF_FALLEN, never slightly, never another building seen from the room or a negation) is a named ruin (fact house.ruin): its building cluster and lid are dropped and its walls stay, as for a name that says ruin; the room's sky, indoors, rain, light and sound facts keep their owners.
-*Held by* `tests/test_kit_house.py`.
-*From* FIX.1526.
+**5.13 A roofed house wears as much of its roof as its own words leave.** The state is one of whole, holed, half and gone (fact house.roof_state; data/vocab/room_words.json kit_house.ROOF_HOLED, ROOF_HALF, ROOF_GONE), read from the room's own description: never a smoke hole, a roof that could
+collapse, a negation, or another building seen from the room. A hand row `roof_state` stands first, and a house takes the worst state of its rooms. Holed and half are cut into the roof of its plot house or its town's crown. A house whose roof is gone is a named ruin (fact house.ruin):
+its building cluster and lid are dropped and its walls stay, as for a name that says ruin. A house half open that no plan can show yet keeps its lid, and a ruin whose words still see its roof or ceiling keeps the roofed design. The room's sky, indoors, rain, light and sound facts keep their owners.
+*Held by* `tests/test_kit_house.py`, `tests/test_broken_roofs.py`.
+*From* FIX.1526, FEAT.633.
 
 ## 6. Edits made by hand
 

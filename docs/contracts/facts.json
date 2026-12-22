@@ -9122,12 +9122,12 @@
   },
   {
    "id": "house.ruin",
-   "sees": "whether a house is a named ruin: a room's name says ruin, ruins, ruined or roofless, or a roofed room's own description says its own roof has fallen in (has, have or had fallen or fell in, down or through, or caved in; data/vocab/room_words.json kit_house.ROOF_FALLEN), never one fallen in slightly, a roof of another building seen from the room or a negation. A named ruin's building cluster and lid are dropped and its walls stay, and a house model keeps its inside; the room's sky, indoors, rain, light and sound facts keep their own owners (roofed, indoor true, roofed light and weather, room acoustics)",
+   "sees": "whether a house is a named ruin: a room's name says ruin, ruins, ruined or roofless, or the state of its roof (fact house.roof_state) is gone. A named ruin's building cluster and lid are dropped and its walls stay, and a house model keeps its inside; the room's sky, indoors, rain, light and sound facts keep their own owners (roofed, indoor true, roofed light and weather, room acoustics)",
    "stage": "bake (the buildings' roof facts and kit house design)",
    "owner": "bake/room_rules/side_records/kit_house.py:named_ruin",
    "record": "data/world/layout.var buildings.keys (a ruin has no cluster key) and data/world/edges.json.gz#houses (a ruin's kit design)",
    "readers": [
-    "bake/layout_py/map_buildings.py:key_of",
+    "bake/layout_py/map_buildings.py:under_no_lid",
     "bake/layout_py/map_buildings.py:keeps_inside",
     "bake/layout_py/map_buildings.py:housed",
     "bake/room_rules/side_records/kit_house.py:told_by",
@@ -9138,8 +9138,54 @@
    "guards": [
     "tests/test_kit_house.py"
    ],
-   "drawn_check": "tests/test_kit_house.py (18841's roofed text is a ruin while 7229's seen hut, 6903's tunnel, a past ruin and a negation are not)",
+   "drawn_check": "tests/test_kit_house.py (a roof told to be gone is a ruin while a seen hut, a tunnel, a past ruin and a negation are not)",
    "ticket": "FIX.1526",
+   "state": "open"
+  },
+  {
+   "id": "house.roof_state",
+   "sees": "how much of its own roof a roofed room still has: whole, holed, half or gone, by its own description (data/vocab/room_words.json kit_house.ROOF_HOLED, ROOF_HALF, ROOF_GONE), never a smoke hole or a hatch, a roof that could collapse, a negation, or the roof of another building seen from the room; a hand row `roof_state` stands before the words, and a house takes the worst state of its rooms. Holed and half are cut into the generated roof (the mark after the size in a plot house's design, the rows of the Fornost crowns); half without such a plan keeps its lid, and gone stands under none",
+   "stage": "bake (the buildings' roof facts and the plot houses' designs) and the house generator",
+   "owner": "bake/room_rules/side_records/kit_house.py:roof_state",
+   "record": "data/world/edges.json.gz#houses (the design's roof mark), data/world/layout.var buildings.keys, data/house_kit/fornost_crowns.json",
+   "readers": [
+    "bake/room_rules/side_records/kit_house.py:roof_over",
+    "bake/room_rules/side_records/kit_house.py:named_ruin",
+    "bake/room_rules/side_records/plot_house.py:part",
+    "bake/edges/plots.py:roof_mark",
+    "bake/props/word_rules.py:derive",
+    "tools/house_lab/city_crowns.py:build_fornost_crowns",
+    "tools/house_lab/broken_roof.py:BrokenRoof"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_kit_house.py",
+    "tests/test_broken_roofs.py"
+   ],
+   "drawn_check": "tests/test_broken_roofs.py (a hole over the room with rafters through it, one gable left of a half roof, no two faces in one plane)",
+   "ticket": "FEAT.633",
+   "state": "open"
+  },
+  {
+   "id": "house.roof_board",
+   "sees": "whether the dark board shuts the holes of a broken roof: while Discovery is on and any room of the house under that roof is not drawn yet; known, the roof is built again without it",
+   "stage": "client",
+   "owner": "src/runtime/houses/house_kit_crown.gd:shut_plan",
+   "record": "the crown's own `board` rows beside its `placements` (tools/house_lab/broken_roof.py shut())",
+   "readers": [
+    "src/runtime/houses/house_kit_crown.gd:crowns_on",
+    "src/runtime/houses/house_kit_roofs.gd:seen_as",
+    "src/runtime/world/local_space_root.gd:covers_changed"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/broken_roof_board_smoke.gd",
+    "tests/test_broken_roofs.py"
+   ],
+   "drawn_check": "tests/broken_roof_board_smoke.gd",
+   "ticket": "FEAT.633",
    "state": "open"
   },
   {

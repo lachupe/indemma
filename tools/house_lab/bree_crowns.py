@@ -16,7 +16,7 @@ if not __package__:
 
 from bake.edges import plots_beside
 from bake.edges.plots_beside import SIDES, standing, surroundings
-from tools.house_lab import bree, framing, laid_town
+from tools.house_lab import bree, broken_roof, framing, laid_town
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.past_walls import Higher, higher_rooms
@@ -684,7 +684,7 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
                if p["role"] == "interior" and p["storey"] == 0 and p["part"] in ("wall", "wall_half")}
     if len(linings) != 1:
         raise ValueError(f"{fixture.key} needs per-room ground linings: {sorted(linings)}")
-    return {
+    return broken_roof.shut({
         "lining": linings.pop(),
         "key": fixture.key,
         "family": fixture.family,
@@ -694,7 +694,7 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
         "placements": kept,
         "frames": ground_frames(foot_doc, foot.anchor_xz if foot else anchor_xz, rooms, member_rooms, ways,
                                 (foot.fixture if foot else fixture).party) if ways is not None else {},
-    }
+    })
 
 
 def _auto_single_fixture(room: str) -> plan.Fixture:

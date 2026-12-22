@@ -1005,7 +1005,35 @@ static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 				targets.append(storey_target(roof.map_catalogue, crown, rid, shift))
 		elif outside.has(anchor_id):
 			targets.append(storey_target(roof.map_catalogue, TypedRead.dict(outside, anchor_id), anchor_id, Vector3.ZERO))
+	for target: Dictionary in targets:
+		target["crown"] = shut_plan(roof.map_catalogue, TypedRead.dict(target, "crown"), house_under(roof, anchor_id))
 	return targets
+
+
+static func house_under(roof: MapRoof, anchor_id: String) -> Array:
+	if roof.rooms.is_empty():
+		return [anchor_id]
+	return roof.rooms
+
+
+static func shut_plan(catalogue: MapCatalogue, crown: Dictionary, rooms: Array) -> Dictionary:
+	var board := TypedRead.arr(crown, "board")
+	if board.is_empty() or not unknown_under(catalogue, rooms):
+		return crown
+	return crown.merged({"placements": TypedRead.arr(crown, "placements") + board}, true)
+
+
+static func unknown_under(catalogue: MapCatalogue, rooms: Array) -> bool:
+	return catalogue != null and rooms.any(func(room: String) -> bool: return HouseWays.inside_unknown(catalogue, room))
+
+
+static func boarded(catalogue: MapCatalogue, rooms: Array) -> bool:
+	if not unknown_under(catalogue, rooms):
+		return false
+	var planned := BuildingIndex.resolved(catalogue, "crowns")
+	var fornost := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(FORNOST_PATH)), "crowns")
+	return rooms.any(func(room: String) -> bool:
+		return not TypedRead.arr(TypedRead.dict(planned if planned.has(room) else fornost, room), "board").is_empty())
 
 
 static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: String,

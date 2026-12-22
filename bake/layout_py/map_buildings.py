@@ -54,6 +54,10 @@ def keeps_inside(w, rooms, house):
     return bool(house) and (house_inside(w, rooms) or kit_house.named_ruin(w, rooms))
 
 
+def under_no_lid(w, rooms):
+    return kit_house.named_ruin(w, rooms) and not asked(w, rooms)
+
+
 def unwalled(w, layout, rooms, roof):
     return ml.space_of(layout, rooms[0]) == ml.WORLD and not roof["model_over"] and asked(w, rooms)
 
@@ -236,11 +240,11 @@ class MapBuildings:
             for room in found:
                 self.keys[room] = ""
             for building in self.off_streets(found):
-                if kit_house.named_ruin(w, building) and not asked(w, building):
+                if under_no_lid(w, building):
                     continue
                 self.register(building)
             return self.keys[rid]
-        if not self.sunk(found) and not self.under_rock(found) and not self.streets(found) and (not kit_house.named_ruin(w, found) or asked(w, found)):
+        if not self.sunk(found) and not self.under_rock(found) and not self.streets(found) and not under_no_lid(w, found):
             self.register(found)
         else:
             for room in found:

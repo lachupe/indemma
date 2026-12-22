@@ -4,6 +4,7 @@ import math
 from dataclasses import dataclass, field
 from fractions import Fraction
 
+from tools.house_lab import broken_roof
 from tools.house_lab import framing as F
 from tools.house_lab import hull as H
 from tools.house_lab import parts as P
@@ -173,6 +174,7 @@ class RoofBuilder:
         for r in self.ranges:
             self.lay_fields(r)
         self.find_valleys()
+        self.broken = broken_roof.BrokenRoof(self, fixture.broken) if fixture.broken else None
         if self.step and not any(self.gable_step(r, idx) for r in self.ranges for idx in (0, 1)):
             self.wrong.append(Diagnostic("gable_jetty_no_end", fixture.key, P.q(0), P.q(0), "jetty",
                                          "no gable ends on a side the house may step out on"))
@@ -307,10 +309,12 @@ class RoofBuilder:
             self.plate(key, poly, plane, storey, source)
         for r in self.ranges:
             self.range_roof(r)
-        if self.fixture.dormers > 0 and self.form == "gable":
+        if self.fixture.dormers > 0 and self.form == "gable" and (self.broken is None or self.broken.stays_whole):
             self.place_dormers()
         if self.chimney is not None:
             self.place_chimney()
+        if self.broken is not None:
+            self.broken.lay()
 
     def plane(self, k: float, gu: float, gv: float) -> tuple[float, float, float]:
         return (k, gu, gv) if self.frame.axis == "x" else (k, gv, -gu)
@@ -336,7 +340,10 @@ class RoofBuilder:
             low = plane[0] + plane[1] * x + plane[2] * z
             return low, low + up
 
-        for i, part in enumerate(past_walls.kept_parts(poly, self.fixture.higher, heights, float(P.STOREY))):
+        parts = past_walls.kept_parts(poly, self.fixture.higher, heights, float(P.STOREY))
+        if self.broken is not None:
+            parts = [left for part in parts for left in self.broken.cut(source["range"], part)]
+        for i, part in enumerate(parts):
             self.b.add_hull(f"{key}/{i}" if i else key, "roof_plane", "cutaway", "roof", source,
                             H.column(part, plane, [(plane[0] + up, plane[1], plane[2])]), storey=storey, group="lid",
                             material=self.cover.material)
@@ -409,6 +416,8 @@ class RoofBuilder:
         if r.kind == "gable":
             ua = float(r.u0) + (hr - r.top - self.knee(r, 0, hr)) / tan if ("end", 0) in planes else lo
             ub = float(r.u1) - (hr - r.top - self.knee(r, 1, hr)) / tan if ("end", 1) in planes else hi
+            if self.broken is not None:
+                ua, ub = self.broken.kept(r, 0, ua, ub)
             if ub - ua > 1e-6:
                 if self.cover.key == "thatch":
                     self.straw_ridge(r, ua, ub, vr, hr, tan, storey)
@@ -440,6 +449,8 @@ class RoofBuilder:
         span = float(r.v1 - r.v0)
         rise = (hr - r.top)
         for idx, u in ((0, float(r.u0)), (1, float(r.u1))):
+            if self.broken is not None and self.broken.torn(r, idx):
+                continue
             if r.ends[idx] in ("free", "lower") and self.form != "flat" and self.end(r, idx) != "hip":
                 inward = 1 if idx == 0 else -1
                 key = f"roof/{r.key}/gable-{'lo' if idx == 0 else 'hi'}"
@@ -489,6 +500,8 @@ class RoofBuilder:
                 edge = float(r.v1 if side > 0 else r.v0) + side * eaves[side]
                 low = hr - abs(edge - vr) * tan
                 for a, c, kind in self.pieces(r, side):
+                    if self.broken is not None:
+                        a, c = self.broken.kept(r, side, a, c)
                     aa, cc = self.clear_lip(a + 0.02, c - 0.02, edge, side, low)
                     if kind == "eave" and cc - aa > 0.6:
                         near, far = ([self.point(u, edge + side * out, low + up) for out, up in P.STRAW_LIP] for u in (aa, cc))
