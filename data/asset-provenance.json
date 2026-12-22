@@ -32676,8 +32676,8 @@
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub.glb",
-					"bytes": 2643280,
-					"sha256": "c1bfba68e8d1c52b2d581e6aa783f16adba7132384f970c209303469b451f6e0"
+					"bytes": 2640064,
+					"sha256": "5677f1c4aa0e50cb4d16a4245bf3a678e7c63d7f518a4ba12fb26e7c5bfb2b90"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD1.glb",
@@ -32691,8 +32691,8 @@
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD3.glb",
-					"bytes": 18392,
-					"sha256": "795a1562f13d8fe47b7014af8d1717ee8cf67c5a4d4b3c916882960cca354b59"
+					"bytes": 18396,
+					"sha256": "8ce4624bc2cb73869a6176b87e75b8181aff0b705175766ce71303c42c1af9f7"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_juniper_bark_color_64.png",
@@ -32711,8 +32711,8 @@
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_juniper_needles_levels_normal.png",
-					"bytes": 340997,
-					"sha256": "babd9ee9cf4ea887e5a25504b1c855a3e343bb56b91ab6f45c228a521d3fadbe"
+					"bytes": 337783,
+					"sha256": "294d104dfc3fb2c31f8cea746e3b68ea27e8d0c30033ce3e1d4a6e029b386527"
 				}
 			]
 		},
@@ -32783,8 +32783,8 @@
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump.glb",
-					"bytes": 1868220,
-					"sha256": "1bd748c0402d7aa7830830e8bd6aec79574245537b07784d5711053eca1245d9"
+					"bytes": 1760860,
+					"sha256": "38123c0ab9980c048e94f5a091b6b1138fd8ec64392e276662e4c320f5921d14"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD1.glb",
@@ -32794,17 +32794,17 @@
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD2.glb",
 					"bytes": 18384,
-					"sha256": "93ec9d02ea69f99ea037e5e650d4d07b1bf8e0ad9b98526c88102d8559b1ae21"
+					"sha256": "531f5d2bc234ac3d57b2ace0fa6bf5bad80744552b39213be1ef402f30f47bf3"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_levels_color.png",
-					"bytes": 567424,
-					"sha256": "3339672ee1bdcc0c74d8e600f70890a97715a9801ab1f52ddcfa686282e9aa8c"
+					"bytes": 484110,
+					"sha256": "25f54d70a9defbeeb2182942756f317b805449b7445dcf4589913e055ae9f5c2"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_levels_normal.png",
-					"bytes": 441749,
-					"sha256": "321f075ea1d6b97732b6064935eff71ac0aa72672be4b9bd901a0d29521cb12e"
+					"bytes": 417703,
+					"sha256": "9e35b9de70cad38cf1a6d89b9d48926776cdd9d3ea8144b54b2834d5337a8e9b"
 				}
 			]
 		},
