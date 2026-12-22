@@ -119,3 +119,7 @@ Branch fix/1305-ledge-notch-1221 at f8721ac8ce, pushed, not gated, not handed ov
 ## The user's answer 2026-12-22
 
 Asked: do you like the look of the rock shelves, pictures ready in the morning? The user: "1 yes". Given before the before/after pictures existed (they are being taken from f8721ac8ce), so it settles the question whether ledges may be rock shelves out of the face; the pictures are still shown to the user before the bake, and anything that differs from what was described is named.
+
+## Part b answered 2026-12-22
+
+The user on step 7's second land pass: "And I guess I agree - get rid of it." (ADR 0523). Part b (the notch, step 6w's ledge_course pieces, ledges.json) moves to PERF.177 (second land pass) of the Bake session and goes in one branch with the pass, after part a has landed. This ticket ends with part a.
