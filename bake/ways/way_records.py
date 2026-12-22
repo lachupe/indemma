@@ -748,7 +748,8 @@ PASSAGE = "side passage"
 
 def shell_passages(doc, rooms, hidden):
     """[(room, far room, foot, head)] of the side passages (FIX.795 step 3: the branch bake/steps/bake_ways.gd gave a way between two shell
-    rooms side by side on two storeys) of `rooms`, each as its own room's record gives it: `foot` and `head` (east, north, up) in units from
+    rooms side by side on two storeys, or on one with a step between their floors) of `rooms`, each as its own room's record gives it (on two
+    storeys either room's, on one storey the record of the room that draws the piece alone): `foot` and `head` (east, north, up) in units from
     that room's middle and floor, the foot the lower room's end, the head the upper's. The shell opens the rock of the room's storey along it
     (bake/cave_shell/field.py: its hollow; mesh.py: its ramped ground and roof). A hidden way's (`hidden`) is left rock."""
     out = []

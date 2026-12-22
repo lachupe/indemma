@@ -74,7 +74,6 @@ INPUTS = {
     "data/props/murals.json": "planes",                    # FEAT.212: the sides wall art is on, where the shell dresses a flat face
     "data/world/features.json.gz": "planes",               # land_features.py
     "data/floor_kinds.json": "planes",                     # bake/rooms/room_floors.py: the table of the floors the game has a texture for
-    "data/world_overlay.json": "planes",
     "data/overlays/readings_water.json": "planes",
     "data/overlays/rock_hand.json": "planes",
     "data/vocab/cover_areas.json": "planes",
@@ -132,18 +131,6 @@ def _found_sum(path):
     """found.json by what the bake reads of it (bake/shared/found_layer.py): a rewrite that changes no part of its view leaves the bake fresh."""
     from bake.shared.found_layer import digest, exact, load
     return digest(load(path, parse=exact))
-
-
-@code_ran.for_caller
-def _waterfall_sum(path):
-    """An overlay by the rooms' `waterfall` alone (bake/water/mouth_water.py waterfalls()): the one part the bake reads of it."""
-    from bake.water.mouth_water import waterfalls
-    try:
-        with open(path) as handle:
-            doc = json.load(handle)
-    except ValueError:
-        return file_sha(path)
-    return "falls:" + key(waterfalls(doc))
 
 
 @code_ran.for_caller
@@ -359,8 +346,7 @@ def main(argv=None):
 
 
 # input -> its sum where the bake reads only a part of the file (the default: the file's sha256); a pattern's sum takes the project
-PART_SUMS = {found_layer.REL: _found_sum, "data/world_overlay.json": _waterfall_sum,
-             "data/overlays/readings_water.json": _water_readings_sum}
+PART_SUMS = {found_layer.REL: _found_sum, "data/overlays/readings_water.json": _water_readings_sum}
 FIELD_PARTS = {
     "data/overlays/readings_materials.json#states_and_floors": (
         "rooms.*.materials.state", "rooms.*.materials.culture", "rooms.*.materials.floor", "rooms.*.materials.how.floor"),

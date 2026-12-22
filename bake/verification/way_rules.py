@@ -255,8 +255,9 @@ def lean_faults(ends):
 
 
 def ladder_faults(ends, land_at):
-    """A bridge's ladder that hangs on the deck, climbs nothing, or runs into the drawn land; `land_at` over [(east, 0, south)]."""
-    out, points, feet = [], [], []
+    """A bridge's ladder that hangs on the deck, climbs nothing, or runs into the drawn land; `land_at` over [(east, 0, south)]. One over
+    water may be shorter than LADDER_LEAST only where it stands on the bed."""
+    out, points, feet, short = [], [], [], {}
     for room, direction, end in rows(ends):
         support = end.get("support") or {}
         if support.get("kind") != "deck" or not support.get("line"):
@@ -267,16 +268,20 @@ def ladder_faults(ends, land_at):
         if (hx - dx) * ox + (hy - dy) * oy < way_shape.number("deck_width") / 2.0 - SNAP:
             out.append("%s: its ladder stands on the deck" % name)
         if hz - fz < LADDER_LEAST - SNAP:
-            out.append("%s: its ladder climbs %.2f" % (name, hz - fz))
+            short[name] = "%s: its ladder climbs %.2f" % (name, hz - fz)
+            if not support.get("pier"):
+                out.append(short.pop(name))
         for t in (0.0, 0.5, 1.0):
             for s in (-LADDER_HALF, LADDER_HALF):
                 points.append((hx + (fx - hx) * t - oy * s, 0.0, -(hy + (fy - hy) * t + ox * s)))
                 feet.append((name, fz))
     if points:
         for (name, foot), land in zip(feet, land_at(np.asarray(points, np.float64)), strict=True):
+            if land >= foot - LAND_SLACK:
+                short.pop(name, None)
             if land > foot + LAND_SLACK:
                 out.append("%s: the land stands %.2f over its ladder's foot" % (name, land - foot))
-    return out
+    return out + list(short.values())
 
 
 def gem_drawn(decided, carried):

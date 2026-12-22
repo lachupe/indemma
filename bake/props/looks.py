@@ -15,6 +15,20 @@ MURKY = re.compile(r'\b(?:stagnant|murky|algae\w*|brown|foul|slim\w*|scum\w*|mud
                    r'putrid|fetid|stinking|oily)\b')
 WATER_TERRAIN = {'WATER', 'SHALLOW', 'UNDERWATER', 'RAPIDS'}
 TABLE_STONE = re.compile(r'\b(stone|marble|granite|rock)\b')
+TIMBER_POSTS = re.compile(
+    r'\b(?:wood|wooden|timber|log)\b,?(?: [\w-]+){0,2} (?:pillars?|columns?|props?|posts?|supports?|shores|shoring)\b|'
+    r'\btimbers\b|\b(?:pillars?|columns?|props?|posts?|supports?) (?:made )?of (?:[\w-]+ ){0,3}(?:wood|timber|logs)\b')
+TIMBER_BEAMS = re.compile(r'\b(?:wood|wooden|timber|log)\b,?(?: [\w-]+){0,2} beams?\b')
+LIKENESS = re.compile(r'\b(?:like|as if|resembl\w+|imitat\w+)\b')
+BEAMS = re.compile(r'\bbeams?\b')
+
+
+def timber_frame(what, under_rock, beams_over):
+    what = what.lower()
+    if LIKENESS.search(what):
+        return False
+    posts = TIMBER_POSTS.search(what) is not None
+    return (posts and (under_rock or beams_over)) or (under_rock and TIMBER_BEAMS.search(what) is not None)
 
 
 CORPSE_SKELETON = re.compile(r'\b(?:skeletons?|bones?|skulls?|remains)\b')
@@ -103,9 +117,10 @@ INN_NAMED = re.compile(r'\b(prancing pony)\b')
 INN_BOARD = re.compile(r'\bsign ?boards?\b|\bsign of the\b')
 
 
-def y13_look(kind, p, terrain, key='', place=''):
+def y13_look(kind, p, terrain, key='', place='', under_rock=False, beams_over=False):
     """(kind, appearance, reason) for a reading prop of Y.13's kinds: a corpse the words hang is the hanged one, any other
-    by its words (corpse_look(): skeleton, body or carcass); a rope
+    by its words (corpse_look(): skeleton, body or carcass); columns its `what` calls wooden are `timber_supports` where
+    the room lies `under_rock` or its words name beams (`beams_over`), and wooden beams themselves only `under_rock`; a rope
     hung or dangling is `hanging`; a pool `frozen` or `murky` by its words; a table of stone, marble, granite or rock by
     its `what` (FIX.48); a sign in a place whose name, description or contents (`place`) speak of an inn and of its board carries that inn's own. reason (a census line) when it is not written:
     a nest aloft (props stand on the ground), a pool in a room the map types water (the room is the water)."""
@@ -120,6 +135,8 @@ def y13_look(kind, p, terrain, key='', place=''):
     if kind in ('wagon', 'cart'):
         kind, look = wagon_look(kind, p)
         return kind, look, ''
+    if kind == 'column' and timber_frame(str(p.get('what', '')), under_rock, beams_over):
+        return 'timber_supports', '', ''
     if kind == 'rope':
         return kind, 'hanging' if HANGING.search(text) else '', ''
     if kind == 'table':

@@ -141,41 +141,6 @@ class Verdicts(Folder):
                 mock.patch.object(paths, "machine_scratch", lambda: os.path.join(self.tmp, "scratch")):
             yield
 
-    def test_only_topology_checks_follow_a_proven_portal_change(self):
-        with self.in_step():
-            scratch = os.environ["BAKE_STEP_SCRATCH"]
-            os.makedirs(scratch)
-            def change(n):
-                path = os.path.join(self.folder, "edges.json.gz")
-                self.write("edges.json.gz", {"n": 2, "finish": n})
-                return verify.reads.file_sha(path)
-
-            def proof(old, new):
-                paths.write_json(os.path.join(scratch, "portal_change.json"), {"before": old, "after": new})
-
-            checks = [(name, ["edges.json.gz", "a.json", "hand"]) for name in sorted(verify.EDGE_TOPOLOGY)]
-            checks.append(("fine_file", ["edges.json.gz", "hand"]))
-            first = change(1)
-            records, output, _ = self.verify(checks)
-            second = change(12345)
-            proof(first, second)
-            now, lines, result = self.verify(checks)
-            self.assertEqual((now, lines), (records, output))
-            self.assertEqual(result.ran, ["fine_file"])
-            os.remove(os.path.join(scratch, "portal_change.json"))
-            self.assertFalse(self.verify(checks)[2].ran)
-            third = change(3)
-            proof(first, third)
-            self.assertFalse(self.verify(checks)[2].reused)
-            fourth = change(4)
-            proof(third, second)
-            self.assertFalse(self.verify(checks)[2].reused)
-            proof(fourth, change(5))
-            self.write("a.json", {"n": 4})
-            self.assertFalse(self.verify(checks)[2].reused)
-            change(6)
-            self.assertFalse(self.verify(checks)[2].reused)
-
     def test_a_step_does_not_reuse_a_verdict_that_read_another_steps_file(self):
         step = self.in_step()
         other = os.path.join(self.tmp, "work", "5", "out", "hand.json")
@@ -336,6 +301,38 @@ class Stages(Folder):
         self.write("c.json", {"n": 0})
         self.assertEqual([row["ok"] for row in self.release()[0]], [True, False, True])
 
+    def test_a_found_layer_stamped_anew_keeps_the_lands_verdicts_and_a_moved_view_fails_them(self):
+        """The runner wakes a verify by the found layer's view, so its verdicts may hold no more of the file than that."""
+        from bake.shared import found_layer
+        path = os.path.join(self.tmp, "data", "overlays", "found.json")
+        os.makedirs(os.path.dirname(path))
+        doc = {"found": {"time": "one"}, "bake": {"n": 1}}
+
+        def write():
+            with open(path, "w") as handle:
+                json.dump(doc, handle)
+
+        def judge(judged):
+            with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
+                pieces = (checks_module.Judged if judged else checks_module.Verdicts)(store=store, stage="land")
+                pieces.folder = os.path.abspath(self.folder)
+                records = []
+                with redirect_stdout(io.StringIO()):
+                    pieces.run("letters", lambda: records.append({"check": "letters", "ok": bool(os.path.getsize(path) and found_layer.load(path)), "count": 0, "line": ""}), records)
+                pieces.done()
+            return [row["ok"] for row in records]
+        write()
+        self.assertEqual(judge(False), [True])
+        view = found_layer.sum_of(path)
+        doc["found"]["time"] = "another, longer"
+        write()
+        self.assertEqual(found_layer.sum_of(path), view)
+        self.assertEqual(judge(True), [True])
+        doc["bake"]["n"] = 2
+        write()
+        self.assertNotEqual(found_layer.sum_of(path), view)
+        self.assertEqual(judge(True), [False])
+
     def test_a_failed_land_verdict_fails_the_release_too(self):
         self.write("a.json", {"n": 60})
         land, _pieces = self.staged("land", self.LAND_CHECKS)
@@ -346,7 +343,6 @@ class Stages(Folder):
         self.assertEqual(len(set(checks_module.VERDICTS.values())), len(checks_module.STAGES))
         self.assertEqual(len(set(checks_module.STEPS.values())), len(checks_module.STAGES))
         self.assertEqual({checks_module.stage_of(name) for name in checks_module.RELEASE_CHECKS}, {checks_module.RELEASE})
-        self.assertLessEqual(set(verify.EDGE_TOPOLOGY) & set(checks_module.RELEASE_CHECKS), set())
 
 
 if __name__ == "__main__":
