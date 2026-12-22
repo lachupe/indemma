@@ -1,7 +1,7 @@
 ---
 id: "FIX.1187"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"scenario": "At 1280x800 and 1920x1080 a drag past 0.45 widens Ro
 topic_plan: "self"
 fast_check: "hud_corners_smoke"
 deep_check: "room_card_smoke, hud_resize_smoke"
-implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
 landed: "27431337fdf7 2026-12-20"
-stage: "live"
-branch: "fix/1187-1219"
-stage_note: "Coordinator \u00b7 scenario \u00b7 At 1280x800 and 1920x1080 a drag past 0.45 widens Room Info up to the free space beside the minimap and no further; a saved width wider than the free space shows at the free space and reads back"
+implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
+review: {"reviewer": "Orga reviewer subsession 2026-12-22 (Claude)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "27431337fd", "verdict": "land", "check": ["hud_corners_smoke"], "source": "<storage>/orga-audit-1221/review-30.md", "landed": "27431337fdf7 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1187 — Room Info drags as wide as the free space beside it; no fixed screen share
@@ -56,3 +54,14 @@ Implemented: none
 Validation: none
 Next action: replace the 0.45 cap for Room Info's drag and saved width with the free space beside the panels on its right.
 Blockers / unverified: none
+
+## Independent review 2026-12-22 · 27431337fd · Orga reviewer subsession 2026-12-22 (Claude)
+
+- reviewer: Orga reviewer subsession 2026-12-22 (Claude)
+- model: claude-opus-5-6
+- day: 2026-12-22
+- sha: 27431337fd
+- verdict: land
+- check: hud_corners_smoke
+- source: <storage>/orga-audit-1221/review-30.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
