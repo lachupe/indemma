@@ -106,6 +106,7 @@ func serve(map_path: String, plan: Dictionary, out: String, fixed: bool, booted:
 	console = CaptureConsole.new(app, self, out)
 	console.watchdog_seconds = float(HeadlessWorld.argument("watchdog", "120"))
 	console.fixed_step = fixed
+	app.render_scale.set_dynamic(RenderScale.dynamic_from(OS.get_cmdline_user_args()) == "on")
 	print("Capture console: ready in %d ms" % (Time.get_ticks_msec() - booted))
 	for line: String in ["#hud hide", "#hour 12.5", "#weather clear"]:
 		await console.run(line)

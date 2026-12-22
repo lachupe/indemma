@@ -78,9 +78,6 @@ var fixed_step: bool = false
 var looks: CaptureLooks
 ## #ground's objects ({"name": ...} rows), laid in every room the body is set down in; empty for none.
 var _ground_rows: Array = []
-var hour_pinned: bool = false
-var pinned_hour: float = 12.0
-var pinned_moon: float = 0.0
 
 func _init(explorer: MapExplorer, scene_tree: SceneTree, folder: String) -> void:
 	app = explorer
@@ -325,10 +322,8 @@ func _hour(args: PackedStringArray) -> String:
 		return "#hour needs an hour"
 	if args.size() > 1 and not args[1].is_valid_float():
 		return "#hour's moon is a number from 0 to 1"
-	pinned_hour = float(args[0])
-	pinned_moon = float(args[1]) if args.size() > 1 else 0.0
-	hour_pinned = true
-	app.world_clock.set_preview(pinned_hour, pinned_moon)
+	app.world_clock.set_preview(float(args[0]), float(args[1]) if args.size() > 1 else 0.0)
+	app.world_clock.set_process(false)
 	for step: int in range(3):
 		app.lighting.advance(30.0)
 	events.mark()
@@ -484,13 +479,9 @@ func _shot(args: PackedStringArray, reply: Dictionary) -> String:
 		while Engine.get_process_frames() % SHOT_ALIGN_FRAMES != 0:
 			await tree.process_frame
 		reply["shot_frame"] = Engine.get_process_frames()
-		if hour_pinned and app.world_clock.previewing():
-			app.world_clock.set_preview(pinned_hour, pinned_moon)
 		for step: int in range(3):
 			app.lighting.advance(30.0)
 		app.lighting.snap(app.lighting.sky)
-		if app.world_clock.known():
-			reply["hour"] = app.world_clock.hour
 	for frame: int in range(3 if not looks.hidden.is_empty() or not looks.pieces.is_empty() else 0):
 		await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
@@ -505,6 +496,8 @@ func _shot(args: PackedStringArray, reply: Dictionary) -> String:
 			await RenderingServer.frame_post_draw
 		picture = tree.root.get_texture().get_image()
 	looks.show_all()
+	if app.world_clock.known():
+		reply["hour"] = app.world_clock.hour
 	if tries > 0:
 		reply["black_retries"] = tries
 	if crop.has_area():
