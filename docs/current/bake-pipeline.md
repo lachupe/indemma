@@ -144,7 +144,8 @@ between reaches are `foam`, `cascade` or `fall`. Output: `water.bin` and `water.
 `bake/planes/planes_faces_stage.py` `run(world, inputs_path, map_path, block, readings)` rewrites the world in place after the bake:
 1. holds the hand statements' rooms and those of heights.json's `statements` and `hand_floors` (`pf.HOLD`);
 2. reads side facts (`side_facts.facts_for_map`) and land features (`land_features.build`);
-3. solves every room's plane at once (`room_planes.solve`, with `story_orders()` from the bake's `--readings`);
+3. solves every room's plane at once (`room_planes.solve`, with `story_orders()` from the bake's `--readings`); the orders between two rooms
+   that no planes meet are named in `planes_faces.json` (`planes.worst_unmet`), the worst first;
 4. prepares massifs, up/down steps (`massifs.prepare_steps`) and word cliffs;
 5. solves 35-cell tiles north to south, west to east, each held at the land round it (`planes_region.run`: the steps of
    `bake/planes/planes_region.py`; `write_world`, the world's files kept in memory between the tiles and written once after the last: `keep_world`, `flush_world`); a failing tile keeps its land and is listed in the report.
@@ -157,11 +158,14 @@ between reaches are `foam`, `cascade` or `fall`. Output: `water.bin` and `water.
    `TileInputs`, which raises on a `not_read` name or a name the table lacks;
 6. joins neighbouring tiles' reaches (`planes_join.join_tiles`), lays steps, massifs and word cliffs, rewrites `sea_mask.bin`.
    Before step 1's side facts the stage makes the sea mask of this bake's classes and the side-kinds table on this bake's land (`side_kinds.stage()`), written to the folder as `side_kinds.json`: nothing a bake wrote earlier is read.
-   The passes whose objects change the land one after another (the word cliffs, the ways' grading, the cave mouths) run on the pool
+   The passes whose objects change the land one after another (the word cliffs, the cave mouths) run on the pool
    through `piece_runner.in_order()` (PERF.77). Each object names the boxes it reads and writes. An object starts once every earlier
    object whose box meets its own is committed, and commits go in today's order in the stage's process, so the bytes are the serial
    pass's. With `BAKE_PIECE_CHECK=1` a worker sees poison outside its boxes, so a read past a box shows in a test. The edge table is
-   parsed once per stage (`WorldFolder.parsed()`).
+   parsed once per stage (`WorldFolder.parsed()`). The passes after the tiles share one held folder, `bake/planes/stage_folder.py`: a document's text
+   is parsed once until it is written again and every reader gets a copy of its own, and the massifs and the word cliffs hand the land on as the grid, so
+   the join is the only one of them that packs it. The walked ways are all tested at once in the stage's process, and only those steeper than their
+   rule (the walk rule, a hand's walk, the gentlest grade of a house's door) are graded, in key order (`side_land.grade_all()`): no way is a piece of the store.
 7. seats the rooms off storey 0 again on the final floors (`story.reseat_storeys()`, over heights.json's `storey_seats`): the story
    seated them on its own floors, and the passes above have moved the land's rooms since. The tiles were keyed before this from
    the rows the write stage lays afresh each bake, so the second seating wakes no tile (`tests/test_storey_seats.py`).

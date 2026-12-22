@@ -1,9 +1,9 @@
 """The planes join's objects as pieces (FEAT.517 round 2, worker A; storage FABLE-ROUND2.md section 2 "planes join"): objects in, patches out.
 
 The join (tools/planes_join.py join_tiles()) runs its passes over one fine grid, one after the other. Inside a pass each object (a cave mouth,
-a band of rows of the bank rule, a deck, a walked way, a hollow) reads the land and the masks in its own window and writes only there. Such
-an object is a piece keyed by its identity; its value is the digest of everything it read (its record and the bytes of its windows, as they
-stand at its turn) and the patch it wrote. On a later run an object whose digest is equal lays the stored patch, else it is computed and
+a band of rows of the bank rule, a deck, a hollow) reads the land and the masks in its own window and writes only there. Such an object is a
+piece keyed by its identity; its value is the digest of everything it read (its record and the bytes of its windows, as they stand at its
+turn) and the patch it wrote. On a later run an object whose digest is equal lays the stored patch, else it is computed and
 put. Objects run in today's order, so a changed patch wakes only the later objects whose windows it touches (their digest moves).
 
     pieces = Patches("planes.land.join", "mouth", base="planes.world.join"...)   # step None: no store, every object computed (cold)
@@ -45,10 +45,6 @@ class Patches:
             self.memory = {self.kind: {} if self.d.all else self.d.all_bytes(self.kind),
                            self.base: self.d.all_bytes(self.base) if self.base_ok else {}}
         return self
-
-    def warm(self):
-        """Whether preload() found pieces of this pass to read back: its own under the same code, or the base's."""
-        return self.memory is not None and bool(self.memory.get(self.kind) or self.memory.get(self.base))
 
     def find(self, key, dig):
         """(source, payload) of `key` under the digest `dig`, the source "own" or "base", or (None, None); nothing noted (took() notes it,

@@ -131,7 +131,7 @@ BAKE_KINDS = ("land_block", "land_block_stamp", "mountain.code", "mountain_block
               "water_window")
 PLANES_KINDS = ("code", "ctx", "order", "plane", "room", "room_planes.solve", "room_planes.solve.code", "tile", "tile_in", "join_sheet.code",
                 "join_sheet.sheet", "join_window.code", "join_window.window") + tuple(
-    "join.%s%s" % (part, end) for part in ("banks", "decks_banks", "mouths", "ways") for end in ("", ".code"))
+    "join.%s%s" % (part, end) for part in ("banks", "decks_banks", "mouths") for end in ("", ".code"))
 STORY_PASSES_NAMED = ("trial-a", "trial-b", "real")
 
 

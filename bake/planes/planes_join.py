@@ -369,7 +369,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
             row[0] += n
             row[1] = max(row[1], most)
     bank_report["rooms"] = {k: [v[0], round(v[1], 2)] for k, v in sorted(by_room.items(), key=lambda kv: -kv[1][1])}
-    snapshots.probe("planes.banks", fine, "the banks raised to the sheet, before the decks are cleared"); land_report = side_land.apply(world, fine, meta["box"], held, final > 0, sheet, map_path, firm=firm, water=doc, say=lambda m: print("planes and faces: " + m, flush=True), pieces=pieces("ways"))
+    snapshots.probe("planes.banks", fine, "the banks raised to the sheet, before the decks are cleared"); land_report = side_land.apply(world, fine, meta["box"], held, final > 0, sheet, map_path, firm=firm, water=doc, say=lambda m: print("planes and faces: " + m, flush=True))
     lap("side_land.apply")
     # the cave mouths' land (FEAT.224, bake/planes/mouth_land.py): the rock face, outcrop or knoll a mouth is set into, laid once the terrain and
     # the water are done (the rooms of water at their reach's level, the closed sides' banks, the beds, the doors, the banks and the side

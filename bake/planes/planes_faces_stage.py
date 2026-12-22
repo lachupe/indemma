@@ -33,6 +33,7 @@ import zlib
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 from bake.planes import abrupt_face, footprint_levels
+from bake.planes.stage_folder import StageFolder
 from bake.surface import surface_plates
 from bake.surface import surface_bake as sb
 from bake.water import marsh as marsh_rule
@@ -43,7 +44,7 @@ from bake.side_plan import closed_sides, side_hand, side_record  # noqa: E402
 from bake import shape_checks  # noqa: E402
 from bake.shared import code_ran, paths as store_paths  # noqa: E402
 from bake.shared.land_samples import load_fine  # noqa: E402
-from bake.shared.world_io import WorldFolder, as_folder  # noqa: E402
+from bake.shared.world_io import as_folder  # noqa: E402
 from bake.shared.common import durations_line, env, is_deck  # noqa: E402
 
 MISTY_BLOCK = (400, 505, -180, -20)   # the block the user looked at (2026-10-19/20): R1, R2, the High and Lower Pass
@@ -459,7 +460,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     pc.canyons[:] = land.canyons
     pc.crests[:], pc.saddles[:] = land.crests, land.saddles       # FEAT.227 Ridges B: the crests before the canyons (crest_planes.py)
     # (the rooms of water held at today's water level, as the tiles hold them: RegionContext.wl_today)
-    wdoc_today = pf.load_today(pc.keep)[1]
+    wdoc_today = pf.world_json(pc.keep, "water.json")
     water_today = {str(rid): float(wdoc_today["reaches"][k - 1]["level"]) for rid, k in wdoc_today["rooms"].items()}
     from bake.planes import join_pieces
     solved = {}
@@ -510,7 +511,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     report = {"block": list(block), "tile": size, "tiles": [], "planes": planes_rep, "faced": faced(pc.side_facts)}
     rooms_seen = {}
     abrupt_sides = {}                               # the abrupt faces' side records (bake/planes/abrupt_face.py census())
-    reaches_before = len(pf.load_today(pc.keep)[1]["reaches"])
+    reaches_before = len(wdoc_today["reaches"])
     # the tiles hand the world's files each other in memory, written once after the last (pc.keep, B7)
     pc.start_keep()
     for k, (cells, _n) in enumerate(tiles):
@@ -603,7 +604,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         if failed is None:
             try:
                 _kind, rep, res, today, timing = outcome
-                today = today or pf.load_today(pc.keep, live=True)     # (kept: the live world write_world() patches, nothing copied)
+                today = today or pf.load_today(pc.keep)
                 g = res["game"]
                 rooms_seen.update(g["rooms"])
                 abrupt_face.census(g["side_kinds"], g["reg_ids"], pc.abrupt_faces, abrupt_sides)
@@ -640,6 +641,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         say("planes and faces: the tiles in up to %d processes (BAKE_JOBS and memory), their windows made ahead in %d" % (jobs, max(jobs - 1, 1)))
         import gc
         parse_ahead()
+        pf.load_today(pc.keep)
         gc.freeze()
         ahead = WindowsAhead(tile_inputs, tiles, max(jobs - 1, 1), scratch, whole, skip=kept.reuse)
         from bake.shared.tile_order import CommitOrder
@@ -694,9 +696,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     say("planes and faces:" + durations_line(
         "planes tiles, steps summed over %d tiles (seconds in the tiles' processes)" % len(tile_clocks), steps, solve_total))
     pf.flush_world(pc.keep)
-    # the passes after the tiles read and write the world through one held folder (bake/shared/world_io.py, BAKE.3): each pass reads what the
-    # pass before it wrote, and every file is written to the disk once, at the end (folder.flush())
-    folder = WorldFolder(world, held=True)
+    folder = StageFolder(world)
     lap("tiles")
     from bake.shared import snapshots
     snapshots.probe_world("planes.tiles", folder, "the tiles solved, before the massifs")
