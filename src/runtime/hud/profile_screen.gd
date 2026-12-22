@@ -293,7 +293,7 @@ func build_creation() -> void:
 	add_field(grid, "Start from", start_from)
 	_start_controls.append_array([grid.get_child(grid.get_child_count() - 2), start_from])
 	other_profile.item_selected.connect(func(_index: int) -> void: update_start(true))
-	other_profile.tooltip_text = "Its actions, gags, levels, marks, events and quick buttons of places come too, whatever is ticked"
+	other_profile.tooltip_text = "All its rules come along, whatever is ticked"
 	add_field(grid, "Profile", other_profile)
 	_other_controls.append_array([grid.get_child(grid.get_child_count() - 2), other_profile])
 	template_class.name = "TemplateClass"

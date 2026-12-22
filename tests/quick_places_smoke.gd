@@ -18,8 +18,8 @@ signal never
 func _initialize() -> void:
 	call_deferred("run")
 
-func settle(frames: int = 3) -> void:
-	await super.settle(frames)
+func waited(frames: int = 2) -> void:
+	await settle(frames)
 	if _ended_by_script_error:
 		await never
 
@@ -45,20 +45,20 @@ func names_of(word: String) -> PackedStringArray:
 func enter(room: String) -> void:
 	here = room
 	app.commands.places.inputs.touch()
-	await settle(2)
+	await waited()
 
 func mobs(names: Array[String]) -> void:
 	var list: Array = []
 	for index: int in range(names.size()):
 		list.append({"id": 100 + index, "name": names[index], "type": "npc"})
 	link.feed([["Room.Chars.Set", list]])
-	await settle(2)
+	await waited()
 
 func lying(items: PackedStringArray) -> void:
 	app.contexts.session.room_objects.from_contents = false
 	app.contexts.session.room_objects.items = items
 	app.contexts.session.room_objects.objects_changed.emit(items)
-	await settle(2)
+	await waited()
 
 func file_text() -> String:
 	return FileAccess.get_file_as_string(ConfigTree.core_path(ROOT))
@@ -81,11 +81,11 @@ func run() -> void:
 	app.commands.root = ROOT
 	DirAccess.make_dir_recursive_absolute(ROOT)
 	root.add_child(app)
-	await settle(4)
+	await waited(4)
 	app.profiles = Store.new(ROOT.path_join("profiles"), true)
 	app.main_menu.load_key_layers()
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}], VITALS])
-	await settle()
+	await waited(3)
 	quick = app.hud.quick
 	engine = app.commands.engine
 	engine.said.connect(func(text: String, _bad: bool) -> void: said.append(text))
@@ -97,7 +97,7 @@ func run() -> void:
 	quick = null
 	engine = null
 	app.queue_free()
-	await settle(2)
+	await waited()
 	if not failed:
 		print("PASS: saved quick buttons stand in their room, beside their mob and over their item, and nowhere else")
 	end_test(1 if failed else 0)
@@ -133,7 +133,7 @@ func the_shipped_file() -> void:
 func the_room() -> void:
 	await enter("1")
 	typed("#quick -room Pull it=pull lever")
-	await settle(2)
+	await waited()
 	check(quick.labels() == ["Pull it"] and "#quick -room mume:1 Pull it=pull lever" in file_text(),
 		"-room alone is the room stood in, saved by its key: %s %s" % [quick.labels(), file_text()])
 	check_eq(clicked("Pull it"), ["pull lever"], "a click sends the command")
@@ -146,7 +146,7 @@ func the_room() -> void:
 	typed("#quick -room 1 Empty=")
 	typed("#quick -char -room 1 Mine=look")
 	check(not "Late" in file_text() and not "Empty" in file_text() and not "Mine" in file_text(), "-for, no command and -char with no character are refused")
-	await settle(2)
+	await waited()
 	check(quick.labels().is_empty(), "a button of another room does not show here")
 	typed("#quick")
 	check("-room mume:1 Ring" in "\n".join(said), "#quick lists the saved ones wherever they are: %s" % [said])
@@ -154,14 +154,14 @@ func the_room() -> void:
 	check(quick.labels() == ["Ring", "Pull it"], "back in the room both stand, the higher priority first: %s" % [quick.labels()])
 	typed("#unquick -room Ring")
 	typed("#unquick -room mume:1 Pull it")
-	await settle(2)
+	await waited()
 	check(quick.labels().is_empty() and not "Pull it" in file_text() and not "Ring" in file_text(), "#unquick with the same options removes them from bar and file")
 	typed("#unquick -room Ring")
 	check("No saved" in "\n".join(said), "one that is not there is said to be not there: %s" % [said])
 
 func the_mob() -> void:
 	typed("#quick -mob Guard Pass={say citizen;bow}")
-	await settle(2)
+	await waited()
 	check(quick.labels().is_empty(), "no guard here, no button")
 	await mobs(["a guard;flee=#quit"])
 	check(quick.labels() == ["Pass"], "a mob that answers to the word brings it: %s" % [quick.labels()])
@@ -247,13 +247,13 @@ func one_of_an_include() -> void:
 	await enter("3")
 	check(quick.labels() == ["Chest"], "a character's include brings its button: %s" % [quick.labels()])
 	typed("#unquick -room Chest")
-	await settle(2)
+	await waited()
 	check(quick.labels().is_empty() and "#quick -room mume:3 Chest=\n" in IoQueue.read_text(own) and not "Chest" in file_text(),
 		"#unquick switches it off in the character's file, which wins over the include: %s" % IoQueue.read_text(own))
 	engine.character.quicks.clear()
 	engine.changed.emit("quicks", engine.character)
 	typed("#quick -room Chest=close chest")
-	await settle(2)
+	await waited()
 	check(quick.labels() == ["Chest"] and clicked("Chest") == ["close chest"] and "Chest=close chest" in IoQueue.read_text(own),
 		"a new one of that place and name is written where it takes effect: %s" % [quick.labels()])
 	said.clear()
@@ -263,7 +263,7 @@ func one_of_an_include() -> void:
 	check(not "Chest" in file_text(), "-core takes away the core file's alone, and leaves no line that does nothing")
 	app.commands.load_rules("")
 	app.commands.places.read()
-	await settle(2)
+	await waited()
 
 func one_before_its_include() -> void:
 	var included: String = ConfigTree.own_include_path(ROOT, "late")
@@ -275,20 +275,20 @@ func one_before_its_include() -> void:
 	await enter("3")
 	check(clicked("Chest") == ["open chest"], "an include named after the file's own line wins over it: %s" % [quick.labels()])
 	typed("#quick -room Chest=close chest")
-	await settle(2)
+	await waited()
 	check(clicked("Chest") == ["close chest"] and not "stands over it" in "\n".join(said), "a new one ends where it takes effect: %s" % [said])
 	var text: String = IoQueue.read_text(own)
 	check(text.count("#quick") == 1 and text.find("Chest=close chest") > text.find("#include late"), "after the include in the file: %s" % text)
 	app.commands.load_rules("latecomer")
 	app.commands.places.read()
-	await settle(2)
+	await waited()
 	check(clicked("Chest") == ["close chest"], "and the file read again says the same: %s" % [quick.labels()])
 	typed("#unquick -room Chest")
-	await settle(2)
+	await waited()
 	check(quick.labels().is_empty(), "#unquick switches it off over the include: %s" % IoQueue.read_text(own))
 	app.commands.load_rules("")
 	app.commands.places.read()
-	await settle(2)
+	await waited()
 
 func a_shipped_one() -> void:
 	var shipped: InputProfile = profile_of("#quick -room mume:2 Handle=pull handle\n")
@@ -298,21 +298,21 @@ func a_shipped_one() -> void:
 	await enter("2")
 	check(quick.labels() == ["Handle"], "a shipped place shows in its room: %s" % [quick.labels()])
 	typed("#quick -room 2 Handle=push handle")
-	await settle(2)
+	await waited()
 	check(quick.labels() == ["Handle"] and clicked("Handle") == ["push handle"], "the player's own of that label stands instead of it")
 	typed("#unquick -room Handle")
-	await settle(2)
+	await waited()
 	check(quick.labels().is_empty() and "#quick -room mume:2 Handle=\n" in file_text(), "#unquick switches a shipped one off in the player's file: %s" % file_text())
 	engine.core.quicks.clear()
 	engine.core.define("#quick -room 2 Handle=")
 	app.commands.places.read()
-	await settle(2)
+	await waited()
 	check(quick.labels().is_empty(), "an off written by hand with the room's number counts too")
 	engine.core.quicks.clear()
 	engine.changed.emit("quicks", engine.core)
 	engine.shipped = []
 	app.commands.places.read()
-	await settle(2)
+	await waited()
 
 func the_limits() -> void:
 	await enter("1")
@@ -375,8 +375,8 @@ func the_end() -> void:
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "menu", "echo": true}]])
 	app.session_controller.forget_features()
 	app.commands.places.playing = func() -> bool: return false
-	await settle(2)
+	await waited()
 	check(quick.labels().is_empty() and "Bell" in file_text(), "out of the game none stands, and the file keeps them")
 	app.commands.places.playing = func() -> bool: return true
-	await settle(2)
+	await waited()
 	check(quick.labels() == ["Bell"], "in the game again it is back: %s" % [quick.labels()])
