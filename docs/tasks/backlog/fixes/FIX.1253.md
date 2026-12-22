@@ -1,7 +1,7 @@
 ---
 id: "FIX.1253"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,8 @@ deep_check: "none: only the panel's refresh shows the button, and the smoke driv
 landed: "53df4db8efe3 2026-12-19"
 proven: "082ce14ec161 2026-12-19 loading_panel_let_in_hidden_smoke"
 proof_landing: "53df4db8efe3 2026-12-19"
-stage: "live"
-branch: "claude/fix-1258-1253-tools-d83c68@a29da9856d373d4a3db95d2089ff308e3ae7a00b"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1253"
+implementers: ["FIX.1258 + FIX.1253 session (f6825cd3-3c7c-4aa3-ba50-8462e24335d5)"]
+review: {"reviewer": "Orga reviewer subsession 2026-12-22 (Claude)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "a29da9856d", "verdict": "land", "check": ["loading_panel_let_in_hidden_smoke"], "source": "<storage>/orga-audit-1221/review-30.md", "landed": "53df4db8efe3 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1253 — A test keeps the hidden LET ME IN button hidden (ADR 0429)
@@ -54,3 +53,14 @@ Blockers / unverified: none
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-19. Handed over at a29da9856d; the message names no separate SHA for the review. It contains the landed commit 53df4db8ef. Verdict: PASS WITH NITS, nits done in the tip. Original: status board, message 5bf9f9533a45, from FIX.1258 + FIX.1253.
+
+## Independent review 2026-12-22 · a29da9856d · Orga reviewer subsession 2026-12-22 (Claude)
+
+- reviewer: Orga reviewer subsession 2026-12-22 (Claude)
+- model: claude-opus-5-6
+- day: 2026-12-22
+- sha: a29da9856d
+- verdict: land
+- check: loading_panel_let_in_hidden_smoke
+- source: <storage>/orga-audit-1221/review-30.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
