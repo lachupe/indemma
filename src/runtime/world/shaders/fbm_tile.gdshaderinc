@@ -1,6 +1,6 @@
 #ifndef FBM_TILE_INCLUDED
 #define FBM_TILE_INCLUDED
-global uniform sampler2D fbm_tile : filter_linear_mipmap, repeat_enable;
+uniform sampler2D fbm_tile : filter_linear_mipmap, repeat_enable;
 const float FBM_TILE_UNITS = 16.0;
 const float FBM_TILE_TEXELS = 32.0;
 const float FBM_TILE_GRADIENT = 3.25;

@@ -964,6 +964,7 @@ func build_barrow(across: float, deep: float, look: Dictionary, record: Dictiona
 	var cut: float = shape["cut"]
 	var material := ShaderMaterial.new()
 	material.shader = MapTerrain.GROUND_SHADER
+	MapTerrain.bind_floor_noise(material)
 	material.set_shader_parameter("ground_color", ground["tint"])
 	material.set_shader_parameter("terrain_type", int(ground["type"]))
 	material.set_shader_parameter("map_origin", ground["origin"])

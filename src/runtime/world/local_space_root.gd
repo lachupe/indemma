@@ -1171,6 +1171,7 @@ static func ground_piece(cell: Vector3i, tint: Color, terrain_type: int, widths:
 		grounds: PackedColorArray = PackedColorArray()) -> MeshInstance3D:
 	var material := ShaderMaterial.new()
 	material.shader = MapTerrain.GROUND_SHADER
+	MapTerrain.bind_floor_noise(material)
 	material.set_shader_parameter("ground_color", tint)
 	material.set_shader_parameter("map_origin", Vector2(cell.x, -cell.y) * Grid.SIZE)
 	material.set_shader_parameter("terrain_type", terrain_type)

@@ -2,6 +2,11 @@ class_name MapTerrain
 extends RefCounted
 
 const GROUND_SHADER: Shader = preload("res://src/runtime/world/shaders/terrain.gdshader")
+const FLOOR_NOISE: Texture2D = preload("res://assets/noise/fbm_tile.png")
+const FLOOR_NOISE_PARAM: StringName = &"fbm_tile"
+
+static func bind_floor_noise(material: ShaderMaterial) -> void:
+	material.set_shader_parameter(FLOOR_NOISE_PARAM, FLOOR_NOISE)
 
 static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary, overlay: MapOverlay = null) -> void:
 	var knowledge: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)

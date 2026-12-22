@@ -88,7 +88,9 @@ static func ground_material(catalogue: MapCatalogue, key: String, params: Dictio
 			params = params.merged(maps)
 			if yard and RenderPath.method() != "gl_compatibility":
 				params["yard_sample"] = floor_sample(CoverCodecs.LAYER_WORN_GROUND)
-	return MaterialLibrary.of_shader(KEYED_SHADERS[key], params)
+	var made := MaterialLibrary.of_shader(KEYED_SHADERS[key], params) as ShaderMaterial
+	MapTerrain.bind_floor_noise(made)
+	return made
 
 static func warm_drawn() -> Array[Dictionary]:
 	var lifted := PackedFloat32Array()

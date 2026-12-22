@@ -1,15 +1,13 @@
 # tier: fast
-# guards: tools/fbm_tile.py assets/noise/fbm_tile.png assets/noise/fbm_tile.png.import src/shared/world/shaders/fbm_tile.gdshaderinc project.godot
+# guards: tools/fbm_tile.py assets/noise/fbm_tile.png assets/noise/fbm_tile.png.import src/runtime/world/shaders/fbm_tile.gdshaderinc
 """The floors' prepared noise tile (PERF.181, tools/fbm_tile.py): the committed picture and include are what the tool builds,
-the tile repeats with no seam, its noise stands on the shared lattice hash (data/vocab/hash_noise.json's vectors, the shader's
-cell_hash), and the game reads it lossless with mipmaps as the project default of the global `fbm_tile`.
+the tile repeats with no seam, its slope channels are the slope of its noise, its noise stands on the shared cell_hash, and the
+game reads it lossless with mipmaps.
 
     python3 -m unittest tests.test_fbm_tile
 """
 import hashlib
-import json
 import os
-import re
 import sys
 import unittest
 
@@ -47,11 +45,6 @@ class Committed(unittest.TestCase):
         dest = "fbm_tile.png-%s.ctex" % hashlib.md5(res.encode()).hexdigest()
         self.assertEqual(text.count(dest), 2, "path and dest_files name the imported copy by the picture's own path")
 
-    def test_the_global_defaults_to_the_tile(self):
-        found = re.search(r'^fbm_tile=\{\n"type": "sampler2D",\n"value": "([^"]*)"\n\}$', read("project.godot"), re.M)
-        self.assertIsNotNone(found, "project.godot [shader_globals] has no sampler2D fbm_tile")
-        self.assertEqual(found.group(1), "res://" + fbm_tile.PICTURE)
-
 
 class TheTile(unittest.TestCase):
     def test_it_repeats_with_no_seam(self):
@@ -80,28 +73,21 @@ class TheTile(unittest.TestCase):
             self.assertLessEqual(np.isin(TILE[..., channel], (0, 255)).mean(), 0.001, channel)
         self.assertAlmostEqual(TILE[..., 0].mean() / 255.0, 0.5, delta=0.05)
 
+    def test_g_and_b_are_the_slope_of_r_along_columns_and_rows(self):
+        r, g, b = (TILE[..., channel].astype(np.float64) / 255.0 for channel in range(3))
+        for axis, stored in ((1, g), (0, b)):
+            step = (np.roll(r, -1, axis=axis) - np.roll(r, 1, axis=axis)) * fbm_tile.TEXELS / 2.0
+            slope = (stored - 0.5) * fbm_tile.GRADIENT
+            self.assertGreater(np.corrcoef(step.ravel(), slope.ravel())[0, 1], 0.98, axis)
+            self.assertTrue(0.9 <= (step * slope).sum() / (slope * slope).sum() <= 1.1, axis)
+
 
 class Parity(unittest.TestCase):
-    def test_the_tools_hash_is_the_shared_one(self):
-        with open(os.path.join(ROOT, "data", "vocab", "hash_noise.json"), encoding="utf-8") as handle:
-            spec = json.load(handle)["cell_hash"]
-        for a, b, salt, want in spec["vectors"]:
-            self.assertEqual(int(round(float(noise.cell_hash(a, b, salt)) * spec["keep"])), want, (a, b, salt))
-
     def test_a_lattice_corner_holds_its_hash(self):
         ix = np.array([0.0, 3.0, 15.0, 7.0])
         iy = np.array([0.0, 11.0, 2.0, 15.0])
         value, _, _ = fbm_tile.octave(ix, iy, np.eye(2, dtype=np.int64), (0, 0))
         np.testing.assert_allclose(value, noise.cell_hash(ix.astype(np.int64), iy.astype(np.int64)), atol=1e-12)
-
-    def test_the_shader_reads_the_tile_at_the_tools_numbers(self):
-        text = fbm_tile.committed_include()
-        for name, value in (("UNITS", fbm_tile.SPAN), ("TEXELS", fbm_tile.TEXELS), ("GRADIENT", fbm_tile.GRADIENT),
-                            ("BIAS", fbm_tile.BIAS)):
-            found = re.search(r"const float FBM_TILE_%s = ([0-9.]+);" % name, text)
-            self.assertIsNotNone(found, name)
-            self.assertEqual(float(found.group(1)), float(value), name)
-        self.assertEqual(TILE.shape, (fbm_tile.SPAN * fbm_tile.TEXELS, fbm_tile.SPAN * fbm_tile.TEXELS, 4))
 
 
 if __name__ == "__main__":

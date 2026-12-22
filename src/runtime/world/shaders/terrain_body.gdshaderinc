@@ -12,7 +12,7 @@
 // Moving water (and the global sea_noise, which the streets' stones read too): included here, before the floors' patterns.
 #include "res://src/shared/world/shaders/water.gdshaderinc"
 #include "res://src/runtime/world/shaders/sea_noise.gdshaderinc"
-#include "res://src/shared/world/shaders/fbm_tile.gdshaderinc"
+#include "res://src/runtime/world/shaders/fbm_tile.gdshaderinc"
 // A street's stones (FEAT.248 roads step 2): the land's own height field (road_stones.gdshaderinc), by the world's noise texture.
 vec4 stones_noise(vec2 uv) {
 	return textureLod(sea_noise, fract(uv), 0.0);

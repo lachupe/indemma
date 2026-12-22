@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The prepared noise tile the floors read instead of a noise worked out per pixel (PERF.181): assets/noise/fbm_tile.png and its
-shader include src/shared/world/shaders/fbm_tile.gdshaderinc, both written here.
+shader include src/runtime/world/shaders/fbm_tile.gdshaderinc, both written here.
 
 The tile is SPAN x SPAN units at TEXELS texels a unit and repeats seamlessly. Its value noise is the floors' own: smoothstep cells
-over the shared lattice hash (bake/shared/noise.py cell_hash, the shader's lattice_hash), octaves at half the weight each, summed
+over the shared lattice hash (bake/shared/noise.py cell_hash, the shader's cell_hash), octaves at half the weight each, summed
 over five as road_fbm() sums them; the fifth, finer than the tile holds, stands at its mean. Each octave is turned and grown by the
 whole-number matrix TURN, so every octave repeats with the tile and never inside it (its corners wrapped on its own lattice).
 
@@ -11,9 +11,9 @@ whole-number matrix TURN, so every octave repeats with the tile and never inside
     g  its gradient along x, b along y, in noise per unit, stored as 0.5 + gradient / GRADIENT
     a  a second noise, its corners moved by SECOND
 
-The include declares the global `fbm_tile` (project.godot names the picture as its default, so every material reads it with no
-code) and fbm_tile_at(at, scale, pixel), which reads the tile at a point in tile units at the mip level of a pixel `pixel` wide
-at `scale` units a unit, BIAS levels coarser.
+The include declares the material uniform `fbm_tile` (MapTerrain.bind_floor_noise binds the picture on every floor material)
+and fbm_tile_at(at, scale, pixel), which reads the tile at a point in tile units at the mip level of a pixel `pixel` wide at
+`scale` units a unit, BIAS levels coarser.
 
     python3 tools/fbm_tile.py            write both files
     python3 tools/fbm_tile.py --check    compare, write nothing; exit 1 when either differs
@@ -33,7 +33,7 @@ sys.path.insert(0, ROOT)
 from bake.shared import noise  # noqa: E402
 
 PICTURE = "assets/noise/fbm_tile.png"
-INCLUDE = "src/shared/world/shaders/fbm_tile.gdshaderinc"
+INCLUDE = "src/runtime/world/shaders/fbm_tile.gdshaderinc"
 SPAN = 16
 TEXELS = 32
 OCTAVES = 4
@@ -105,7 +105,7 @@ def include() -> str:
     return "\n".join([
         "#ifndef FBM_TILE_INCLUDED",
         "#define FBM_TILE_INCLUDED",
-        "global uniform sampler2D fbm_tile : filter_linear_mipmap, repeat_enable;",
+        "uniform sampler2D fbm_tile : filter_linear_mipmap, repeat_enable;",
         "const float FBM_TILE_UNITS = %.1f;" % SPAN,
         "const float FBM_TILE_TEXELS = %.1f;" % TEXELS,
         "const float FBM_TILE_GRADIENT = %.2f;" % GRADIENT,

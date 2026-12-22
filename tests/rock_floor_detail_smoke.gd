@@ -57,6 +57,7 @@ func measure_floor(terrain_type: int, floor_kind: int, tag: String) -> Dictionar
 	viewport.add_child(camera)
 	var material := ShaderMaterial.new()
 	material.shader = TERRAIN_LAND_SHADER
+	MapTerrain.bind_floor_noise(material)
 	material.set_shader_parameter("terrain_type", terrain_type)
 	material.set_shader_parameter("floor_kind", floor_kind)
 	material.set_shader_parameter("ground_color", ROCK_COLOUR)
