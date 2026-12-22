@@ -77,3 +77,7 @@ Agreed with Client: gaps 1, 2, 3 and 12 of rules-overlap.md (Line fate dialog) a
 ## Note 2026-12-22
 
 Can start now: Client handed over feat/client-language-1222 @ 407759b05b7c8f802bcffddab2fb63cdfb513307 (lands after the 13:00 bake; replaces merge/client-1222 as the base). Build this ticket and FIX.1435 (Line fate loses label, {$1} and off state) as one small branch on it: gaps 1, 2, 3 and 12 of rules-overlap.md. Gaps 4, 5, 6, 10 and 11 are fixed in Client's branch.
+
+## Reviewed 2026-12-22
+
+Two looks by one fresh reviewer: LAND at 35805080df, once line_fates_smoke, log_hookup_smoke, rule_save_smoke, config_include_smoke, client_settings_smoke and scripts_compile_smoke pass. Merged into merge/client-1222 (cd504c9ae9) and lands inside it. Tests run on that merged commit.
