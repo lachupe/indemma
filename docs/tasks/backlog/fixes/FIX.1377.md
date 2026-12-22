@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "rule test on made-up room details"
 deep_check: "not needed: one HUD section"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
-stage: "in-progress"
-branch: "fix/client-bundle-mapedits-1222"
+stage: "handed-over"
+branch: "fix/client-bundle-mapedits-1222@00fee9da0fae6590f8947c085d702ee01d2f932a"
 worktree: "mume3d-fixmeclient"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-fixmeclient", "branch": "fix/client-bundle-mapedits-1222", "started": "2026-12-22T02:29:11Z"}
+stage_note: "reviewed LAND 2026-12-22; no bake"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-fixmeclient", "branch": "fix/client-bundle-mapedits-1222@00fee9da0fae6590f8947c085d702ee01d2f932a", "started": "2026-12-22T06:29:53Z"}
 ---
 
 # FIX.1377 — "Drawn here" in the room details is shown to every player
