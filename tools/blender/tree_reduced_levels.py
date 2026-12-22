@@ -63,7 +63,7 @@ def arguments():
     p.add_argument("--twigs", type=int, nargs="+", help="segments of thin limbs, drawn as tubes")
     p.add_argument("--thin", type=float, default=0.0, help="radius under which a limb is a twig, metres")
     p.add_argument("--thick", type=float, nargs="+", help="width of a twig against the model's")
-    p.add_argument("--band", type=float, default=0.9, help="length of a twig's segment, metres")
+    p.add_argument("--band", type=float, nargs="+", help="length of a twig's segment, metres: long ones reach further for the same triangles")
     p.add_argument("--limb-parts", type=int, default=0, help="how many loose parts, by triangles, are wood as well")
     p.add_argument("--steep", type=float, nargs="+", help="height of a plate against its own")
     p.add_argument("--fit", type=float, nargs="+", help="how far a point may move at a time, a share of its edges' length")
@@ -74,7 +74,7 @@ def arguments():
     p.add_argument("--hang", type=float, nargs="+", help="how much height counts in grouping plates: under 1 the groups hang as curtains")
     given = write_guard.parse(p, argv)
     levels = len(given.wood)
-    for name, usual in (("voxel", 0.0), ("fill", 0.0), ("twigs", 0), ("thick", 1.0), ("steep", 1.0), ("fit", 0.2), ("times", 1), ("shade", 1.0), ("corners", 4), ("hang", 1.0)):
+    for name, usual in (("voxel", 0.0), ("fill", 0.0), ("twigs", 0), ("thick", 1.0), ("band", 0.9), ("steep", 1.0), ("fit", 0.2), ("times", 1), ("shade", 1.0), ("corners", 4), ("hang", 1.0)):
         if getattr(given, name) is None:
             setattr(given, name, [usual] * levels)
     if any(isinstance(row, list) and len(row) != levels for row in vars(given).values()):
@@ -166,6 +166,13 @@ def thin_limbs(nodes, thin):
         if parent is not None:
             stout[parent] = max(stout[parent], stout[i])
     return {i for i in range(len(nodes)) if stout[i] < thin and nodes[i]["parent"] is not None}
+
+
+def parted(tree, least, band):
+    nodes = rooted(tree_levels.skeleton(tree, band / tree.height)) if least else []
+    thin = thin_limbs(nodes, least)
+    lost = np.concatenate([nodes[i]["faces"] for i in thin]) if thin else np.array([], int)
+    return nodes, thin, np.setdiff1d(np.flatnonzero(tree.woody), lost)
 
 
 def solid(triangles, cell):
@@ -408,15 +415,12 @@ def main():
     height = tree.height
     outline = tree_levels.Outline(tree, CELL)
     outline.foot, outline.floor = tree.at[..., 2].min(), height * 0.02
-    nodes = rooted(tree_levels.skeleton(tree, given.band / height)) if given.thin else []
-    thin = thin_limbs(nodes, given.thin)
-    lost = np.concatenate([nodes[i]["faces"] for i in thin]) if thin else np.array([], int)
-    wood = np.setdiff1d(np.flatnonzero(tree.woody), lost)
     plates = tree.plates()
     patches = Patches(tree, PATCH)
-    bark = Bark(tree, wood) if given.true_bark else None
     for number, kind in enumerate(given.leaves):
         build = patches.empty()
+        nodes, thin, wood = parted(tree, given.thin, given.band[number])
+        bark = Bark(tree, wood) if given.true_bark else None
         points, faces = reduced(tree, wood, given.wood[number], given.voxel[number], given.fill[number])
         points[:, 2] = np.maximum(points[:, 2], tree.at[wood][..., 2].min())
         twigs = kept_twigs(nodes, thin, given.twigs[number])

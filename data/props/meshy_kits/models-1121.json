@@ -440,7 +440,7 @@
 				"res://assets/props/meshy-models-1121/Tree_Dead_Spreading_LOD1.glb",
 				"res://assets/props/meshy-models-1121/Tree_Dead_Spreading_LOD2.glb"
 			],
-			"lod_made_with": "tools/blender/tree_reduced_levels.py --leaves none none --count 0 0 --voxel 0.05 0.09 --fill 0 0.3 --wood 1300 140 --thin 0.12 --twigs 200 18 --thick 1.35 2.1 --band 0.5 --fit 0.15 0.2 --true-bark",
+			"lod_made_with": "tools/blender/tree_reduced_levels.py --leaves none none --count 0 0 --voxel 0.05 0.09 --fill 0 0.3 --wood 1300 140 --thin 0.12 --twigs 200 18 --thick 1.35 2.1 --band 0.5 0.5 --fit 0.15 0.2 --true-bark",
 			"source_file": {"path": "models1121-024-dead-tree-spreading/model.glb", "name": "model.glb", "md5": "d85949eead99844c3208f6006b9a7840", "time": "2026-11-21T10:31:25Z", "bytes": 3909784},
 			"height": 11,
 			"metallic": 0,
@@ -462,7 +462,7 @@
 				"res://assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_LOD1.glb",
 				"res://assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_LOD2.glb"
 			],
-			"lod_made_with": "tools/blender/tree_reduced_levels.py --leaves none none --count 0 0 --voxel 0.05 0.09 --fill 0 0.2 --wood 1000 170 --thin 0.15 --twigs 190 28 --thick 1.1 1.4 --band 0.4 --fit 0.15 0.2 --true-bark",
+			"lod_made_with": "tools/blender/tree_reduced_levels.py --leaves none none --count 0 0 --voxel 0.05 0.09 --fill 0 0.2 --wood 1000 170 --thin 0.15 --twigs 190 28 --thick 1.1 1.4 --band 0.4 0.4 --fit 0.15 0.2 --true-bark",
 			"source_file": {"path": "models1121-025-dead-tree-tall-bare/model.glb", "name": "model.glb", "md5": "c0eb3ad5a46d65c001cba8aaee7d1e1b", "time": "2026-11-21T11:09:50Z", "bytes": 3643628},
 			"height": 15,
 			"metallic": 0,
