@@ -51,3 +51,7 @@ Fast: house tests (find them), warm_kinds_smoke, shader_compile_smoke. Deep: the
 ## Decisions and evidence
 
 - 2026-12-22: agreed by the House kit and the session "Shader" (above). Filed by the Shaders track.
+
+## Window pane edges glow (House kit, 2026-12-22)
+
+house_relief.gdshaderinc, the pane branch (UV2.x < -1.5): outside = step(0.5, dot(n, outer_normal)), so the four thin edges of every pane box count as inside and take the daylight glow. In a solid wall the bars hide them; with the wall faded they are the brightest thing in the room: the pale blue see-through 'shelf' of MAPEDIT.1480 (room 117690, facing south; 84 windows share it). Fix in this ticket, lean and full: only the inner face glows by day, only the outer face by night, the edges never. Proof: the same camera at noon and at midnight with the south wall faded, before and after.
