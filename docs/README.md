@@ -61,4 +61,5 @@ proof) are last in commit `f8f05de054`: `git show f8f05de054:PATH`.
 
 The root `.ignore` hides `docs/history/`, finished task workspaces and `*.html` from plain `rg`.
 Use `rg -uu PATTERN` to include them, and `git grep PATTERN docs-archive-2026-10-21 -- docs` for the archived files.
+Tickets closed more than 14 days ago are hidden too ([closed tickets](agents/issue-tracker.md#searching-tickets)).
 `tools/project_audit.py` lists broken local Markdown links.
