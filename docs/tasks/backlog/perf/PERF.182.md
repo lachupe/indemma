@@ -6,7 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "see the ticket's acceptance"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "see the ticket"
+deep_check: "the Shaders track's laptop batch"
 ---
 
 # PERF.182 — Lean and full versions of a shader where the numbers earn them: one source, a define, chosen by the preset, only the chosen one warmed
