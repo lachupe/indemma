@@ -78,3 +78,7 @@ Laptop, Mobile, integrated graphics, d8f41ebc0a: 24 of 32 pictures, night missin
 ## Review 2026-12-22
 
 Independent review found that a failed start could store Minimum after the smoothing was laid; cured in RendererChoice.check_at_start. Stays open after landing for: a night sky with and without debanding, a quiet GPU measurement, and whether the first FXAA or SMAA on Mobile re-queues all surfaces when the game started on Off with the classic atmosphere at 100 % (no preset is in that state).
+
+## Handover 2026-12-22
+
+e48b0ee9c6 and the launcher export fix f46811118e are merged into prep/bake1300-1222 for the 13:00 bake. Stays open for the night sky with and without debanding, a quiet GPU measurement and the first-effect pause on Mobile.
