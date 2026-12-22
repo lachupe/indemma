@@ -2,6 +2,7 @@ class_name RoomProps
 extends RefCounted
 
 
+const RULES_FILE: String = "res://data/props/rules.json"
 const SOURCES: Array[String] = ["name", "contents", "description", "note"]
 const CONTEXT: int = 40
 
@@ -36,14 +37,14 @@ static func _read_rules() -> bool:
 		"through": WordLists.rx("room_props.THROUGH_PATTERN"),
 		"placed": WordLists.rx("room_props.PLACED_PATTERN"),
 	}
-	var parsed: Variant = JsonFile.read_quiet(PropNames.RULES_PATH) if FileAccess.file_exists(PropNames.RULES_PATH) else null
+	var parsed: Variant = JsonFile.read_quiet(RULES_FILE) if FileAccess.file_exists(RULES_FILE) else null
 	if not parsed is Dictionary:
-		error = "Invalid prop rules: " + PropNames.RULES_PATH
+		error = "Invalid prop rules: " + RULES_FILE
 		push_error(error)
 		return false
 	var data: Dictionary = parsed
 	if int(data.get("schema", 0)) != 1:
-		error = "Expected prop rules schema 1 in " + PropNames.RULES_PATH
+		error = "Expected prop rules schema 1 in " + RULES_FILE
 		push_error(error)
 		return false
 	var policy: Dictionary = data["frozen_contents"]
@@ -94,7 +95,7 @@ static func compile_rule(raw: Variant) -> Dictionary:
 		"patterns": {},
 	}
 	for name: Variant in rule["props"]:
-		if not PropNames.kinds().has(PropNames.kind_of(str(name))):
+		if not PropNames.has_kind(PropNames.kind_of(str(name))):
 			push_error("Prop rule %s names unknown kind %s" % [id, name])
 			return {}
 	if source.has("appearance"):
@@ -218,7 +219,7 @@ static func derive(catalogue: MapCatalogue, id: String, tally: Dictionary = {}) 
 					var seen: RegExMatch = (rule["appearance"] as RegEx).search(evidence)
 					if seen != null:
 						appearance = seen.get_string(1)
-				var spec: Dictionary = PropNames.kinds()[kind]
+				var spec: Dictionary = PropNames.kind_row(kind)
 				var sided: bool = bool(spec.get("sided", false))
 				var where: Dictionary = firing[3] if firing.size() > 3 else {}
 				var sides: Array[String] = []
@@ -248,7 +249,7 @@ static func derive(catalogue: MapCatalogue, id: String, tally: Dictionary = {}) 
 				if sides.is_empty():
 					sides.append("")
 				for side: String in sides:
-					var allowed: int = int(PropNames.kinds()[kind].get("max", PropNames.limits()["max_same"]))
+					var allowed: int = int(PropNames.kind_row(kind).get("max", PropNames.limits()["max_same"]))
 					if counts.get(kind, 0) >= allowed:
 						break
 					counts[kind] = counts.get(kind, 0) + 1

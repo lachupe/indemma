@@ -34,7 +34,7 @@ func run() -> void:
 	check(PropWallArt.art_over_art(laid, Vector3.LEFT, {"centre": 0.0, "width": 2.0, "face": 7.48})
 		and not PropWallArt.art_over_art(laid, Vector3.LEFT, {"centre": 5.0, "width": 2.0, "face": 7.48})
 		and not PropWallArt.art_over_art(laid, Vector3.RIGHT, {"centre": 0.0, "width": 2.0, "face": 7.48}), "Art over art on one wall is left out")
-	var spec: Dictionary = PropNames.kinds()["mural"]
+	var spec: Dictionary = PropNames.kind_row("mural")
 	var looks: Dictionary = spec["appearances"]
 	for look: String in looks:
 		var entry: Dictionary = looks[look]

@@ -38,6 +38,7 @@ from collections import Counter, defaultdict
 import numpy as np
 
 from bake.inputs.spaces import off_storeys
+from bake.land import landform_field
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
 from bake.shared import grid
@@ -587,7 +588,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     if not frames:
         return []
     ids = {rid for f in frames.values() for rid in f["rooms"]}
-    base = pw.load_world(map_path, {rid: 0.0 for rid in ids}, overlays_dir, None, land_dir)
+    base = pw.load_world(map_path, {rid: 0.0 for rid in ids}, overlays_dir, None, landform_field.hill_of(land_dir))
     base["town_edge"] = side_city.town_edges(map_path, overlays_dir) if town is None else town
     base["over"] = side_small.table_over(table)
     base["buildings"] = side_small.table_buildings(table)
@@ -884,7 +885,8 @@ def held_rows(result, framed, edges, dropped=None, ringed=frozenset()):
     the ring's (`ringed`), the ground easing across (`eased`), an exit to a room the map lacks (`no_destination`), the land pass's own
     (`why`: small_room ...), the composed record's, its twin's row (`twin`), and for a way
     with no composed record, nothing to stand in it or nothing left standing once laid (its course cleared for the way, its frame a way-in
-    model's), `open` (open ground: the yard before a hut's door, a fall's edge, a through-way over water). A closed side with none of these gets no row: tests/test_side_rows.py names it.
+    model's), `open` (open ground: the yard before a hut's door, a fall's edge, a through-way over water). A closed side with none of these gets no row:
+    the check `side_rows` of release step 7sy names it.
     FIX.799 E4: `kit_client` (a face "the room's kit builders keep") is no reason: a way's face no pass lays is `open`, a closed side no pass
     lays fails T0 (result["failures"]), never a hold the client stands down for."""
     rs = [result] + [f["result"] for f in framed]

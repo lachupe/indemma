@@ -603,7 +603,7 @@ func check_map_bake_read() -> void:
 
 func check_bake_read() -> void:
 	var rx := RegEx.create_from_string(bake_read_pattern())
-	for line: String in ['var doc: String = folder.path_join("water.json")', 'trial.path_join("ledges.json")', 'path_join("heights.json")',
+	for line: String in ['var doc: String = folder.path_join("water.json")', 'trial.path_join("massifs.json")', 'path_join("heights.json")',
 			'folder.path_join("surface_mask.bin")', 'const DIR := "res://data/world"', '"res://data/world/world.json"',
 			'OS.get_environment("MUME_WATER")', 'OS.get_environment("MUME_WORLD_FINE")', 'OS.get_environment("MUME_SOMETHING_NEW")', 'OS.get_environment("INDEMMA_HEIGHTS")']:
 		check(rx.search(line) != null, "bake_read counts %s" % line)

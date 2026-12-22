@@ -86,7 +86,7 @@ def area_cultures(path):
 
 
 def model_pieces(path):
-    return sorted(keyed_table.load(path))
+    return sorted(keyed_table.load(path)["pieces"])
 
 
 def models_for(kind, pieces):

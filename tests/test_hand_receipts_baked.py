@@ -1,4 +1,4 @@
-"""The rule of the verify's check `hand_receipts` (step 10): every hand line a receipt answers has exactly its receipt (FIX.832, Fable H2 contract
+"""The rule of the verify's check `hand_receipts` (step 8y): every hand line a receipt answers has exactly its receipt (FIX.832, Fable H2 contract
 test 2). The bake's hand_receipts.json is kept out of data/world, so only the bake's own folder holds it."""
 import os
 import sys

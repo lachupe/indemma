@@ -152,7 +152,7 @@ class Banks(unittest.TestCase):
 
     def test_the_tiers_with_no_tile_pieces_have_a_stage_of_their_own(self):
         self.assertEqual(tile_keep.stage_name(None), tile_keep.PLAIN)
-        self.assertEqual(tile_keep.stage_name({"store": "planes.world", "base": "planes.land"}), "world")
+        self.assertEqual(tile_keep.stage_name({"store": "planes.land"}), tile_keep.STAGE)
 
 
 class BankStep(unittest.TestCase):

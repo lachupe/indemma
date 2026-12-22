@@ -456,7 +456,7 @@ func check_slots(plan: Dictionary, id: String) -> void:
 	for side: int in range(4):
 		sides.append(KnownExits.closure_on(catalogue, id, side))
 	var view: MapRoomView = begin_view(id)
-	var spec: Dictionary = PropNames.kinds()["lamp"]
+	var spec: Dictionary = PropNames.kind_row("lamp")
 	var before: PackedByteArray = var_to_bytes(plan)
 	var taken: Array[Vector3] = []
 	for mode: String in ["baked", "edited", "discovery"]:

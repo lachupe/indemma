@@ -11,7 +11,5 @@ def reads_before_windows(ctx):
     if ctx.reads is None:
         return None
     if not _BEFORE_WINDOWS or _BEFORE_WINDOWS[0][0] is not ctx.reads:
-        frozen = reads.Recording()
-        frozen.merge(ctx.reads.reads)
-        _BEFORE_WINDOWS[:] = [(ctx.reads, frozen)]
+        _BEFORE_WINDOWS[:] = [(ctx.reads, reads.merged(ctx.reads))]
     return _BEFORE_WINDOWS[0][1]

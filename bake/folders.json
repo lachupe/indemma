@@ -6,6 +6,7 @@
     "bake.shared",
     "bake.shared.bc3",
     "bake.shared.call_cache",
+    "bake.shared.channel",
     "bake.shared.code_ran",
     "bake.shared.data_sums",
     "bake.shared.common",
@@ -16,6 +17,7 @@
     "bake.shared.dirty",
     "bake.shared.gzip_io",
     "bake.shared.exit_rule",
+    "bake.shared.fault",
     "bake.shared.fineio",
     "bake.shared.game_defaults",
     "bake.shared.game_file",
@@ -387,7 +389,6 @@
      "code": "props",
      "data": [
       "data/props/registry.json",
-      "data/props/rules.json",
       "data/props/amount_words.json",
       "data/props/readings_rr7.jsonl.gz",
       "data/props/contents_kinds.json",
@@ -428,7 +429,6 @@
      "data": [
       "data/vocab/room_words.json",
       "data/world/rule_settings.json",
-      "data/props/rules.json",
       "data/world/map_lineage.json",
       "data/props/ways.json",
       "data/props/wall_kits.json",
@@ -498,7 +498,6 @@
       "data/door_reads.json",
       "data/doorway_openings.json",
       "data/props/ways.json",
-      "data/props/rules.json",
       "data/vocab/room_words.json",
       "data/world/rule_settings.json",
       "data/folk_sizes.json",
@@ -572,8 +571,6 @@
       "assets/town/meshy-mannish/Stonewatch_Tower.glb",
       "data/overlays/heights_hand.json",
       "data/overlays/space_ids.json",
-      "data/props/imported_pieces.json",
-      "data/props/rules.json",
       "data/props/wall_kits.json",
       "data/props/way_shapes.json",
       "data/props/ways.json",
@@ -646,6 +643,7 @@
     "bake.land.set_in",
     "bake.land.settle",
     "bake.land.settle_rows",
+    "bake.land.side_ground",
     "bake.land.solve_regions",
     "bake.land.solve_stage",
     "bake.land.story",
@@ -713,7 +711,7 @@
     "bake.coarse_plan.ridge_raise"
    ],
    "imports": {
-    "bake.land.landform_field": "the land step's interface: the hill rooms of its compiled objects (hill_rooms, load) and the land files the plan's kept key holds (land_files)",
+    "bake.land.landform_field": "the land step's interface: the hill rooms of its compiled objects (hill_of) and the land files the plan's kept key holds (land_files)",
     "bake.rooms.drawn_sides": "the rooms' one drawn-side rule (across): a one-faced side a drawn room touches is joined to it",
     "bake.surface.desolation": "the coarse bodies read the desolate rooms by the surface step's one desolation rule",
     "bake.water.marsh": "the one marsh rule (marsh_rooms): reeds and pools close their sides, not rock"
@@ -888,6 +886,7 @@
     "bake.planes.side_angle",
     "bake.planes.side_kinds",
     "bake.planes.sites",
+    "bake.planes.stage_folder",
     "bake.planes.walked_surface",
     "bake.planes.word_cliffs"
    ],
@@ -981,7 +980,7 @@
     "bake.ways.ground_placed",
     "bake.ways.ground_plan",
     "bake.ways.ledge_course",
-    "bake.ways.ledge_courses",
+    "bake.ways.ledge_shelf",
     "bake.ways.way_pieces",
     "bake.ways.way_trace"
    ],
@@ -990,7 +989,7 @@
     "bake.layout.land_layout": "the land stage's layout the ways are placed on: frames, rects, the ground records, the plates (LandLayout)",
     "bake.edges.kit_face": "whether a wall kit of a family exists, the edges' one answer, for a side's depth",
     "bake.edges.land_ask": "the edge step's land answers (land_answer pieces) the rooms' boundary reads when the ways are placed",
-    "bake.edge_land.answered_edges": "load_answered: the edge table answered by stage 1's land, read from the store instead of edges_land.json.gz",
+    "bake.edge_land.answered_edges": "load_answered: the edge table answered by the land, read from the store",
     "bake.side_pieces.leaf_frame": "the heights a leaf is framed at and the leaves left unframed: the way records' frames",
     "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one",
     "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of): the shell's rooms are placed by their rock's rule",
@@ -1013,7 +1012,6 @@
       "bake.ways.ground_placed",
       "bake.ways.way_heights",
       "bake.ways.way_refusals",
-      "bake.ways.ledge_courses",
       "bake.ways.way_pieces",
       "bake.ways.way_records",
       "bake.ways.way_trace"
@@ -1062,7 +1060,6 @@
       "data/vocab/room_words.json",
       "data/vocab/terrain_kinds.json",
       "data/world/rule_settings.json",
-      "data/props/rules.json",
       "data/world/map_lineage.json",
       "data/props/ways.json",
       "data/props/wall_kits.json",
@@ -1084,7 +1081,6 @@
       "data/vocab/room_words.json",
       "data/vocab/terrain_kinds.json",
       "data/world/rule_settings.json",
-      "data/props/rules.json",
       "data/world/map_lineage.json",
       "data/props/ways.json",
       "data/props/wall_kits.json",
@@ -1229,7 +1225,8 @@
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, used to find a frame's ways out",
     "bake.edges.edge_pieces": "the edges' interface (SCHEMA): the side pieces' small rooms read the edge table's pieces",
     "bake.land.face_line": "the face line's rule (toward, bounded, WANDER): a frame's land lays its faces by the land's one face-line rule",
-    "bake.land.landform_field": "the land files its side plan reads are part of the plan's kept key (land_files)",
+    "bake.land.landform_field": "the hill rooms of the land step's compiled objects (hill_of)",
+    "bake.land.side_ground": "the rooms' ground the side plan stands on (ground_of): the floors, the landforms and the hill rooms as the land step hands them over",
     "bake.land.pits": "the pits' held mask (held_mask): the side land keeps the notches off the plates' middles by the land's pit rule",
     "bake.people.people_pieces": "the people of each room (ids_of, stored_ids; place.people): the fence variants are chosen by the people the room's people step decided",
     "bake.planes.building_fronts": "the building front's rule (beyond, size_of): what lies past a house's front and how big its model stands, as the planes lay the front",
@@ -1528,12 +1525,16 @@
     "bake.edge_land",
     "bake.edge_land.answers",
     "bake.edge_land.answered_edges",
+    "bake.edge_land.answered_sides",
     "bake.edge_land.land_cells",
     "bake.edge_land.land_cells_step",
     "bake.edge_land.side_banks",
     "bake.edge_land.transform_edge_land"
    ],
    "imports": {
+    "bake.coarse_plan.coarse_bodies": "the coarse marks the land was laid by, laid on the answered edge table (lay_marks, write_marked)",
+    "bake.land.side_ground": "the land step's interface: the rooms' ground and the coarse marks it hands over (read)",
+    "bake.side_pieces.side_compose": "the one side plan (extras), composed on the answered edge table",
     "bake.edges.edge_pieces": "the edges step's interface: the edge table's pieces the land's faces are answered from",
     "bake.edges.land_ask": "the edges' own ask of the land (its rows and keys) is the format the land answers",
     "bake.props.kinds": "the props piece kind the face answers are keyed by",
@@ -1551,8 +1552,6 @@
      "data": [
       "data/overlays/heights_hand.json",
       "data/overlays/space_ids.json",
-      "data/props/imported_pieces.json",
-      "data/props/rules.json",
       "data/props/wall_kits.json",
       "data/props/way_shapes.json",
       "data/props/ways.json",
@@ -1600,7 +1599,8 @@
     "bake.props.pieces": "rooms_of: the props pieces this step reads from the store as the props layer (the props step's one reader of its pieces)",
     "bake.ways.way_records": "game_ends: the way records' ends the game's load places the ways by (the ways' one reader of the records file)",
     "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
-    "bake.people.people_pieces": "doc_of: the people pieces read from the store instead of people.json"
+    "bake.people.people_pieces": "doc_of: the people pieces read from the store instead of people.json",
+    "bake.cave_shell.shell_members": "rooms_of: the rooms the cave shell draws, read from step 6c's pieces instead of cave_shell.bin"
    },
    "code": {
     "layout": {
@@ -1615,8 +1615,6 @@
      "data": [
       "data/overlays/heights_hand.json",
       "data/overlays/space_ids.json",
-      "data/props/imported_pieces.json",
-      "data/props/rules.json",
       "data/props/wall_kits.json",
       "data/props/way_shapes.json",
       "data/props/ways.json",
@@ -1740,6 +1738,7 @@
   "bake.bake_store_driver",
   "bake.held_over_drops",
   "bake.land_fixture",
+  "bake.look_ahead",
   "bake.needs",
   "bake.place",
   "bake.planes.planes_faces_stage",
@@ -1776,7 +1775,6 @@
   "bake.tools.room_facts_fixture",
   "bake.tools.seat_census",
   "bake.tools.separator_audit",
-  "bake.tools.stage_twice",
   "bake.tools.stair_bounds_census",
   "bake.tools.step_contract",
   "bake.tools.two_surfaces_census",

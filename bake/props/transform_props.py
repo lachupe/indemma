@@ -15,14 +15,13 @@ revisits its room and the rooms seeing a landmark through it, and replaces their
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 
 from bake.inputs import sky as room_sky
 from bake.inputs.transform import Step, PER_CALL
 from bake.props import amounts, contents, decide, registry, word_rules, prop_queue
 from bake.props.kinds import REPORT, REPORT_KEY, ROOM, WHY
-from bake.shared import found_layer
+from bake.shared import found_layer, keyed_table
 
 INDEXES = {prop_queue.CONTEXT: prop_queue.memberships}
 NAME = "props"
@@ -140,9 +139,7 @@ def compute(calls, tx, got):
     entries = {area: tx.get("entry", REGIONS + area) for area in areas}
     regions = {context["id"]: str(entries[context["area"]].get("region", "")) for key, context in contexts.items()
                if key in readings and isinstance(entries[context["area"]], dict)}
-    with open(decide.RULES, encoding="utf-8") as handle:
-        rules = json.load(handle)
-    baker = decide.Baker(mm, keys, readings, registry.load(), rules, hand, regions, registry.flag_sets(),
+    baker = decide.Baker(mm, keys, readings, registry.load(), keyed_table.load(decide.RULES), hand, regions, registry.flag_sets(),
                          amounts.load_rr7(), contents.load_contents(), {key: str(v.get("people", "")) for key, v in people.items()})
     if not full:
         baker.cells = prop_queue.Cells(tx)
