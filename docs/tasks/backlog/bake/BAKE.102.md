@@ -30,7 +30,7 @@ land grid keeps what the pass gave besides the land:
 The readers of step 7's files (7s, 7k, 8o, 8i, 8f, 8 and the game) read step 5's.
 Depends on: FIX.1305 part a (rock ledges that stand out of the face). This ticket takes over part b of FIX.1305 (the notch and its pieces go).
 Constraints: ADR 0523 (the land is laid once). One owner per fact, the old path deleted in the same branch (ADR 0019).
-Not in scope: `world.json` cut into parts, and the land's passes only where a room moved (BAKE.108, PERF.77).
+Not in scope: `world.json` cut into parts, and the land's passes only where a room moved (BAKE.108, BAKE.164).
 
 Fact and owner: the land's heights, `tools/facts.py who`; step 5's owner stays, step 7 stops being a writer.
 

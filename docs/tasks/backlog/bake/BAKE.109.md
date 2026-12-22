@@ -82,7 +82,7 @@ ends and swept at the next start). What is kept, and where:
 - the caches `<storage>/cache/` (bake/paths.py cache()): `bake-story` (the story passes' shifts), `bake-calls/side_compose` and
   `bake-calls/coarse_bodies`, `bake-tasks/cave-shell`, the Arda entry, the mountains' field, the native kernels.
 What runs again in a resume: the Godot steps (bake input, ways, seat, found land: FEAT.586) and the whole-map passes above the tiles
-(planes join, after-planes: BAKE.108/PERF.77). A step that failed half way kept nothing it had not committed: the store writes a step's
+(planes join, after-planes: BAKE.108/BAKE.164). A step that failed half way kept nothing it had not committed: the store writes a step's
 pieces in one transaction, a kept state is written whole and renamed (a killed one's `.part` is swept at the next save).
 
 ## Handoff / resume
@@ -92,7 +92,7 @@ Commit: branch perf/79-replay
 Implemented: keeps beside the store; story cache sees forked workers and read-back windows; window reads and call-cache files named by role; edge-land answers keyed on the land's content
 Validation: tests/test_bake_replay_keeps.py, test_call_cache.py, test_warm_read_back.py (Replay), test_story_cache.py, test_transform_edge_land.py, test_bake_manifest.py
 Resume: a failed warm bake runs `bake/release.sh --run` again (a package: `tools/land_package.sh --resume NAME`); what it reads back and from where: "Resume of a failed bake" above.
-Next action: the landing's cold + warm release bake shows the table's expected replay; planes and after-planes go to BAKE.108/PERF.77
+Next action: the landing's cold + warm release bake shows the table's expected replay; planes and after-planes go to BAKE.108/BAKE.164
 Blockers / unverified: disk (the store folder outlives its worktree: FIX.1049): the kept states take about 1.45 GB a release-baking checkout (surface 777 MB, stamp 228 MB, constraints 2 x ~220 MB, measured on pkg17bake's stage 1); no bake run (workers do not bake); the edge-land key leaves out only manifest.json and planes_faces.json's clocks
 
 ## One-room experiment, 2026-12-14

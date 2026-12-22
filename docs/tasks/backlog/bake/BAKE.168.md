@@ -1,10 +1,10 @@
 ---
-id: "PERF.174"
-kind: "perf"
+id: "BAKE.168"
+kind: "bake"
 status: "open"
 priority: "P1"
 area: "perf"
-renamed_from: []
+renamed_from: ["PERF.174"]
 owner: "Bake"
 verification: {"measurement": "step 8f's log of the next bake that draws all 678 far tiles: its seconds against 405 and 498 before, with cover fields, drawing and packing on lines of their own"}
 topic_plan: "self"
@@ -18,7 +18,7 @@ implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 review: {"reviewer": "Fresh reviewer of four tickets", "day": "2026-12-22", "sha": "49b6781bc8", "verdict": "land", "check": ["test_far_levels.py", "test_step_folders.py", "test_cover_field.py"], "measured": "plant cover of 678 far tiles 352 s on one core before, 149.9 s on two workers after; compression 33.3 s, packing 61.6 s; 678 of 678 tiles byte-equal", "remaining": "8f's log of the next bake that draws all 678 tiles, against 405 and 498 s before", "source": "<storage>/bake-review-1221/checks/review/REVIEW-FOUR.md; its condition, eleven Godot tests, green at 08:05", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
-# PERF.174 — The far view works out its plant cover on one core: 352 of 405 seconds, logged as drawing
+# BAKE.168 — The far view works out its plant cover on one core: 352 of 405 seconds, logged as drawing
 ## Goal and scope
 
 Request: the user, 2026-12-21, on the study of every bake step: "Is it workin in parallel?" and "Where are the bottlenecks and how to speed them up, resolve radically?"
@@ -33,7 +33,7 @@ Cause, three parts:
 3. *A code key that is too wide.* Seven words in `src/shared/map/world_surface.gd` and `bake_folder.gd` pull the whole map model into the key: 61 scripts, 17 needed.
    So a door or prop rule redraws the far mountains. The guard in `tests/test_step_folders.py` looks in other folders and stays green.
 
-Depends on: none. Related: BAKE.127, BAKE.105 (the prop rules), PERF.165 (what a pool worker costs in memory).
+Depends on: none. Related: BAKE.127, BAKE.105 (the prop rules), BAKE.165 (what a pool worker costs in memory).
 Constraints: the same bytes in every tile; ADR 0312 (the far view is shipped, not drawn in play), ADR 0140 (workers do not bake). `bake/surface/cover_field.py` is in
 step 7c's key too: a change there runs 7c once. The three parts land together, since each makes all tiles cold once.
 

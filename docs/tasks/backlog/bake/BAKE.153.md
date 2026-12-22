@@ -41,9 +41,9 @@ Outcome: four rows in `RELEASE_STEPS`, each its own process with its own `in/`, 
 
 The cuts exist already as tools: the snapshot after the stage `land`, `planes_faces_stage.in_a_process()`, and the join case (`write_join_case()`). What they hand over is a pickle of everything. The new hand-over is values by name.
 
-Order: BAKE.102 first (the land is laid once). Then `5h`, because most bakes pay for it. Then `5p` and `5j`, with BAKE.108 and PERF.77 inside them.
+Order: BAKE.102 first (the land is laid once). Then `5h`, because most bakes pay for it. Then `5p` and `5j`, with BAKE.108 and BAKE.164 inside them.
 
-Not in scope: another way to solve the heights (one solve of the whole map without windows moves 182 rooms by 1/1024 and needs a word), fewer passes (needs a look), BAKE.108's laying of the tiles, PERF.77's passes by tile.
+Not in scope: another way to solve the heights (one solve of the whole map without windows moves 182 rooms by 1/1024 and needs a word), fewer passes (needs a look), BAKE.108's laying of the tiles, BAKE.164's passes by tile.
 
 Fact and owner: none changes. A file of the world keeps one writer (rule 1.3); where two rows change one grid today, the first hands it on as pieces and the last writes the file.
 

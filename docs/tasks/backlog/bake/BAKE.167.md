@@ -1,10 +1,10 @@
 ---
-id: "PERF.170"
-kind: "perf"
+id: "BAKE.167"
+kind: "bake"
 status: "open"
 priority: "P1"
 area: "perf"
-renamed_from: []
+renamed_from: ["PERF.170"]
 owner: "Bake"
 verification: {"measurement": "The next bake runs its steps with numpy's wish for huge pages off, and the system seconds of steps 5 and 7 stand in their records"}
 topic_plan: "self"
@@ -19,7 +19,7 @@ implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 review: {"reviewer": "a fresh review agent (REVIEW-170)", "day": "2026-12-22", "sha": "ab09a0b144", "verdict": "land", "check": ["test_step_folders.py"], "measured": "one pass over the land: 77.7 s before, 28.6 s after", "remaining": "the gain of a whole step 5 and 7, read from the step seconds of the next bake", "source": "<storage>/bake-review-1221/checks/review/REVIEW-170.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
-# PERF.170 — The bake's large arrays fight for huge pages: a pass over the land spends 67 of its 77 seconds getting memory
+# BAKE.167 — The bake's large arrays fight for huge pages: a pass over the land spends 67 of its 77 seconds getting memory
 ## Goal and scope
 
 Request: the user, 2026-12-21, on the study of every bake step: "Where are the bottlenecks and how to speed them up, resolve radically?"
@@ -34,7 +34,7 @@ make a new array for every expression. Without the wish the kernel still gives a
 
 Scope: `bake/shared/step_record.py`, for the setting and for the seconds. Not in scope: the machine's own settings (they need root and
 change every program), and the C library's allocator, see the evidence.
-Depends on: none. Related: PERF.166 (the pass that was measured), BAKE.108, PERF.77 (the land's whole-map passes), BAKE.118.
+Depends on: none. Related: BAKE.166 (the pass that was measured), BAKE.108, BAKE.164 (the land's whole-map passes), BAKE.118.
 Constraints: ADR 0140 (workers do not bake); the same bytes for every file. The setting stays out of `manifest.KNOBS`: it decides no output, so it wakes no step.
 
 Fact and owner: none decided.
@@ -58,7 +58,7 @@ same bytes in every row.
 | Work | as it is: seconds (in the system) | with the setting |
 |---|---|---|
 | the borders' write of step 5 as it stands on main (`land_mask.write`, 179,690 points) | 77.7 (67.0) | 28.6 (17.5) |
-| the same write after PERF.166, whole program | 2.4 (1.6) | 1.0 (0.4) |
+| the same write after BAKE.166, whole program | 2.4 (1.6) | 1.0 (0.4) |
 | six whole-grid expressions, repeated | 15.4 (10.6); 8.2 and 6.0 in calmer minutes | 2.7 (1.7) |
 | bands of 512 rows copied and compared | 9.8 (7.3); 4.1 and 4.7 | 1.9 (1.5) |
 

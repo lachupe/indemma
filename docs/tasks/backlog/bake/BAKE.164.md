@@ -1,10 +1,10 @@
 ---
-id: "PERF.77"
-kind: "perf"
+id: "BAKE.164"
+kind: "bake"
 status: "open"
 priority: "P1"
 area: "perf"
-renamed_from: []
+renamed_from: ["PERF.77"]
 owner: "Bake"
 verification: {"measurement": "the clocks of the land step's log (room planes, side_land, join, windows) in the next cold bake against 24, 42 and 118 seconds before, with the same bytes of every land file in a replay of the join"}
 topic_plan: "self"
@@ -18,7 +18,7 @@ implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 review: {"reviewer": "Fresh reviewer of the land cuts", "day": "2026-12-22", "sha": "b147d29763", "verdict": "land", "check": ["test_side_land.py", "test_height_grid.py", "test_planes_tiles.py", "test_bake_speedups.py", "test_stage_folder.py"], "measured": "old to new at load 7 to 9: A 11.9 to 0.75 s (real land, no store), B 21.3 to 6.6 s (real rooms), C 0.08 to 0.007 s and 119 to 3 MB a tile, D 15.0 to 7.6 s and 19.6 to 11.9 s (C, D made-up land of the real size)", "remaining": "wall time in a real bake; the join replay on the 13:00 bake's real case before the next bake; part 2 (joins on a window)", "source": "<storage>/bake-review-1221/checks/review/REVIEW-77.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
-# PERF.77 — Planes and faces: the whole-map passes after the tiles run per piece on the pool, not on one core
+# BAKE.164 — Planes and faces: the whole-map passes after the tiles run per piece on the pool, not on one core
 ## Goal and scope
 
 In release stage 1 the planes and faces stage took 331.9 s at 1.5 cores of 12. The tile solve is parallel (109 s); the passes

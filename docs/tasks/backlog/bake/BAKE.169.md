@@ -1,10 +1,10 @@
 ---
-id: "PERF.180"
-kind: "perf"
+id: "BAKE.169"
+kind: "bake"
 status: "open"
 priority: "P1"
 area: "perf"
-renamed_from: []
+renamed_from: ["PERF.180"]
 owner: "Bake"
 verification: {"measurement": "lines of the bake's code and declared kinds of steps 7, 7k, 8 and 8t before and after; the files of the next bake equal but for what other branches explain"}
 topic_plan: "self"
@@ -18,7 +18,7 @@ implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 review: {"reviewer": "Fresh reviewer of the portal shortcut", "day": "2026-12-22", "sha": "c9964c4033", "verdict": "land", "check": ["test_step_folders.py"], "measured": "declared piece kinds of steps 7, 7k, 8 and 8t: 97 before, 66 after; 44 files, 145 lines added, 1,877 removed; ways and gates of the whole map 24 of 24 sums equal, 3,012 rooms' tiles equal byte for byte", "remaining": "the files of the next bake equal but for what other branches explain", "source": "<storage>/bake-review-1221/checks/review/REVIEW-180.md; its two small deletions stand in 2f22570835 and 66f449c682", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
-# PERF.180 — The bake's shortcut for one moved portal goes: about 900 lines that no release bake used
+# BAKE.169 — The bake's shortcut for one moved portal goes: about 900 lines that no release bake used
 ## Goal and scope
 
 Request: the user, 2026-12-21, on the study of every bake step: "Code spaghetti and rewrites, bugs - what do we have to fix?" and "May it be simplified, trimmed down?"

@@ -48,5 +48,5 @@ Updated: 2026-12-22 (Europe/Berlin)
 Commit: none
 Implemented: nothing yet
 Validation: none
-Next action: a worker of the Bake session after BAKE.102; points 2 and 3 fit to BAKE.149 and PERF.196
+Next action: a worker of the Bake session after BAKE.102; points 2 and 3 fit to BAKE.149 and BAKE.170
 Blockers / unverified: none

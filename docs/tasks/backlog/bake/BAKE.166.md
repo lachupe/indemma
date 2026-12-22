@@ -1,10 +1,10 @@
 ---
-id: "PERF.166"
-kind: "perf"
+id: "BAKE.166"
+kind: "bake"
 status: "open"
 priority: "P1"
 area: "perf"
-renamed_from: []
+renamed_from: ["PERF.166"]
 owner: "Bake"
 verification: {"measurement": "The blades: line of a cold step 5 is under 60 s where it was 299 to 341 s on 2026-12-21, and the land files are the same"}
 topic_plan: "self"
@@ -19,7 +19,7 @@ implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake", "mume-18"]
 review: {"reviewer": "a fresh review agent (REVIEW-165-166, REVIEW-1401)", "day": "2026-12-22", "sha": "8a419f706a", "verdict": "land", "check": ["test_land_mask.py"], "measured": "one blade band of the land: 64.5 s before, 2.4 s after, the same land byte for byte", "remaining": "the seconds of the blade pass in the next cold land bake (299 to 341 s before)", "source": "<storage>/bake-review-1221/checks/review/REVIEW-165-166.md, and REVIEW-1401.md for the last commit", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
-# PERF.166 — Land written through a mask scans the whole band for a handful of points: 5 minutes of every land bake
+# BAKE.166 — Land written through a mask scans the whole band for a handful of points: 5 minutes of every land bake
 ## Goal and scope
 
 Request: the user, 2026-12-21, on the bake review (`<storage>/bake-review-1221/REVIEW.md`, bug B): "Yes, please, fix two bugs."

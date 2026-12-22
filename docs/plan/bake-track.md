@@ -66,7 +66,7 @@ itself needs no extra bake.
 |---|---|---|---|---|
 | Store ownership, journal and parity | Bake reshaping | BAKE.123 | — | Guard and per-kind reporting in place. The file wrapper plan is superseded. |
 | Step folders, code sets and unchanged-input replay | Bake reshaping | BAKE.110, BAKE.109, ADR 0314/0324/0346 | feat/step-folders-int | Folder checks for the 26 measured steps. Prove replay as each step moves. |
-| Planes and faces speed | Bake reshaping | BAKE.108, PERF.77 | — | Tile replay exists. Global passes have separate performance work. |
+| Planes and faces speed | Bake reshaping | BAKE.108, BAKE.164 | — | Tile replay exists. Global passes have separate performance work. |
 | Direct piece reads and writes, cache removal and final binary exports | Bake reshaping | FEAT.586 | — | Open across both land stages and their consumers |
 | Area masks, terrain facts and story-off inputs | Bake reshaping | BAKE.132, BAKE.124, BAKE.125 | — | Remove the Pandora map dependency and the remaining Godot calculations |
 | Layout, ways, edges and raised faces | Bake reshaping | BAKE.119, BAKE.126, PERF.110 | feat/ways-store | Ways landed. BAKE.119 owns the shared face rule and BAKE.126 its use on land. PERF.110 covers the cold edge run. |
@@ -386,7 +386,7 @@ Inventory from 2026-12-10, extended with FEAT.598–607 and PERF.110 on 2026-12-
 - [BAKE.128](../tasks/backlog/bake/BAKE.128.md) (P1, open) — One ground and tree producer for room tiles (8t)
 - [PERF.110](../tasks/backlog/perf/PERF.110.md) (P1, done) — Cold edge calculation in 98 s with matching output in the controlled comparison
 - BAKE.108 (P1, open): Planes and faces follow the 8-cell tile decision (ADR 0261): stage 2 redoes what the ledges touch, not 59 of 62 tiles
-- PERF.77 (P1, open): Planes and faces: the whole-map passes after the tiles run per piece on the pool, not on one core
+- BAKE.164 (P1, open): Planes and faces: the whole-map passes after the tiles run per piece on the pool, not on one core
 - PERF.78 (P1, done) — Cave shell replay verified with matching bytes. Large storey meshes remain whole.
 - BAKE.109 (P1, open): A bake with unchanged inputs replays in seconds: stage 1 and stage 2 still take 15 minutes
 - PERF.80 (P1, open): A package resume re-runs only what its fix touched, not preflight and the whole gate

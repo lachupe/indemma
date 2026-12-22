@@ -33,7 +33,7 @@ Cause: every reader follows the file as one piece.
 - A whole-file name in a row wins over the parts a run recorded. Three rows still name `imported_pieces.json` whole (layout_rooms, edge_land, layout), so there
   BAKE.117 has no effect yet. Same repair, same change.
 
-Depends on: none. Related: BAKE.117 (the adapter), PERF.174 (takes the file out of 8f's key altogether).
+Depends on: none. Related: BAKE.117 (the adapter), BAKE.168 (takes the file out of 8f's key altogether).
 Constraints: ADR 0324 (what a step read is recorded by the runner), ADR 0355 (step records), ADR 0140 (workers do not bake); the same bytes in every file.
 
 Fact and owner: the prop rules `data/props/rules.json`; no owner changes.

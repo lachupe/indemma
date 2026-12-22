@@ -1,10 +1,10 @@
 ---
-id: "PERF.165"
-kind: "perf"
+id: "BAKE.165"
+kind: "bake"
 status: "open"
 priority: "P1"
 area: "perf"
-renamed_from: []
+renamed_from: ["PERF.165"]
 owner: "Bake"
 verification: {"measurement": "side_land.apply in the 'clock join' line of step 5's log is under 100 s in the next bake that grades all ways (965, 980 and 1,023 s on 2026-12-21, 32 s where they were read back)"}
 topic_plan: "self"
@@ -19,7 +19,7 @@ implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake", "mume-18"]
 review: {"reviewer": "a fresh review agent (REVIEW-165-166)", "day": "2026-12-22", "sha": "99e80a7f6d", "verdict": "land", "check": ["test_piece_runner.py", "test_runner_reads.py"], "measured": "the count of a worker's pages: 11.57 ms an item before, 0.35 ms after", "remaining": "side_land's seconds in a real bake; a pool of one worker still notes its parent's pages (PERF.171)", "source": "<storage>/bake-review-1221/checks/review/REVIEW-165-166.md: land with the repair and two small conditions, both met in 99e80a7f6d and the ticket", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
-# PERF.165 — Bake pools: every task paid for a walk over its worker's whole memory, and every worker copied its parent's heap
+# BAKE.165 — Bake pools: every task paid for a walk over its worker's whole memory, and every worker copied its parent's heap
 ## Goal and scope
 
 Request: the user, 2026-12-21, on the bake review (`<storage>/bake-review-1221/REVIEW.md`, bug A): "Yes, please, fix two bugs."
@@ -34,7 +34,7 @@ Outcome: a bake pool costs its work and nothing else. Two faults with one place 
 
 Scope: `bake/shared/pool_size.py`, `bake/shared/dirty.py as_worker()`, their tests. Not in scope: `piece_runner.py` (in the key of most steps),
 the pools' worker counts, the recorded peaks.
-Depends on: none. Related: PERF.2 (one memory rule for the pools), PERF.77, PERF.110, BAKE.118 (the study of the single-core steps).
+Depends on: none. Related: PERF.2 (one memory rule for the pools), BAKE.164, PERF.110, BAKE.118 (the study of the single-core steps).
 Constraints: ADR 0324 (the runner decides no output), ADR 0140 (workers do not bake).
 
 Fact and owner: none decided; the memory rule stays `pool_size.workers_for()`.

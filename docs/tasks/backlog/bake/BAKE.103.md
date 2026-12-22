@@ -29,7 +29,7 @@ Today both load the whole edge table (283 MB of pieces, through JSON text and ba
 Three more steps (5, 6c, 7) read the table through the same text; five places parse the whole map only to pair room ids with room keys; both layouts store 361 land heights around rooms that cannot ask for them.
 Constraints: every way, side row and ledge keeps its bytes. ADR 0019 (one way, the old path deleted), rule 1.3 (one writer): `way_side` moves from `6w` to `6e`, which decides it.
 Not in scope: one layout for `8s` and `8` (BAKE.119), the second pass of the ways (FIX.1305 part b, BAKE.102).
-Depends on: PERF.180 (the shortcut for one moved portal goes).
+Depends on: BAKE.169 (the shortcut for one moved portal goes).
 
 Fact and owner: `way_side`, the row of a side with the land's answers. Owner today `6w`, afterwards `6e`.
 
@@ -57,7 +57,7 @@ Updated: 2026-12-22 (Europe/Berlin)
 Commit: none
 Implemented: nothing yet
 Validation: none
-Next action: a worker of the Bake session, as soon as PERF.180 stands on the branch
+Next action: a worker of the Bake session, as soon as BAKE.169 stands on the branch
 Blockers / unverified: none
 
 ## Note 2026-12-22

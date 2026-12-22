@@ -60,7 +60,7 @@ it, so the world pack carries the data twice (`rooms.json.gz` 13 MB and `rooms.v
 pattern. Wanted: one export at the end of the bake writes the files the game reads, binary only; the bake's checks and tools
 read the store; a person who wants JSON asks an export command for it.
 
-Not in this ticket: the land stages' own time (BAKE.108, PERF.77, BAKE.109), the cave shell (PERF.78), the landing tools'
+Not in this ticket: the land stages' own time (BAKE.108, BAKE.164, BAKE.109), the cave shell (PERF.78), the landing tools'
 resume (PERF.80).
 
 Owned paths: `bake/steps/`, `bake/layout/`, `tools/found.gd` and its tool, `bake/release.sh`, `bake/godot_variant.py`,

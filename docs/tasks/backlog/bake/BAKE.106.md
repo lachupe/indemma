@@ -16,7 +16,7 @@ deep_check: "The pools' lines in the logs of the next bake that computes the lan
 ## Goal and scope
 
 Request: the user, 2026-12-21, on the study of every bake step: "Where are the bottlenecks and how to speed them up, resolve radically?" and "Code spaghetti
-and rewrites, bugs - what do we have to fix?" Found by the review of PERF.165 (pool memory) and by the reading of step 3.
+and rewrites, bugs - what do we have to fix?" Found by the review of BAKE.165 (pool memory) and by the reading of step 3.
 Outcome: the number that sizes a bake pool is what one worker really needs, and it falls again when the code needs less. Today `bake-pools/worker-peaks.json`
 keeps the largest number ever noted, and `pool_size.workers_for()` divides the free memory by it (times 1.15). Three faults:
 
@@ -31,7 +31,7 @@ Nothing prints a pool's number but step 3 (edges), so nobody sees any of this in
 
 Scope: `bake/shared/pool_size.py` and its tests. Not in scope: `bake/shared/piece_runner.py` (in the code key of most steps: a change wakes them all); the vote on
 the wall style that makes a worker of edges large (`<storage>/bake-review-1221/steps/3.md`).
-Depends on: PERF.165. Related: PERF.2 (the slot ledger holds the pools' promises).
+Depends on: BAKE.165. Related: PERF.2 (the slot ledger holds the pools' promises).
 Constraints: ADR 0324 (the runner decides no output), ADR 0140 (workers do not bake). Too small a number is the dangerous side: this machine ran out of memory on
 2026-11-07 and 2026-12-01. No entry is deleted by hand; edges, frame_storeys and rooms stand three to five times over their floors.
 
@@ -52,7 +52,7 @@ Fact and owner: none decided; the memory rule stays `pool_size.workers_for()`.
 
 - Measured by the reviewer on 2026-12-21 and 22, scripts and numbers in `<storage>/bake-review-1221/checks/review/REVIEW-165-166.md` (R1, R2) and `steps/3.md`.
 - Proposal, not decided: an entry keeps the numbers of its last full runs with their item counts, and the largest of them counts; a one-worker pool notes nothing.
-- Gain, an estimate: about 30 s of the 40 s the grading of all ways still takes after PERF.165, and 36 s in step 3 once its vote is repaired too.
+- Gain, an estimate: about 30 s of the 40 s the grading of all ways still takes after BAKE.165, and 36 s in step 3 once its vote is repaired too.
 
 ## Handoff / resume
 
@@ -60,5 +60,5 @@ Updated: 2026-12-22 (Europe/Berlin)
 Commit: none
 Implemented: nothing yet
 Validation: none
-Next action: refine, a fresh reviewer checks the record (ADR 0371), then fix after PERF.165 has landed
+Next action: refine, a fresh reviewer checks the record (ADR 0371), then fix after BAKE.165 has landed
 Blockers / unverified: whether the 5,737 MB hold swap as well is a guess
