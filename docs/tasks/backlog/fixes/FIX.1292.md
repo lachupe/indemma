@@ -16,6 +16,7 @@ branch: "fix/house-release-1221"
 worktree: "mume3d-fornost-tharbad"
 stage_note: "Main a6577f6e0f includes measured footings, threshold alignment, shared partition visibility, sealed plot slabs and validated roof grouping. Verify against post-bake data and original room views. Full coverage and legacy fallback checks remain open."
 assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "House Kit", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "fix/house-release-1221", "started": "2026-12-21T01:26:06Z"}
+requests: ["a249447102492a7185a51ae917251fe1"]
 ---
 
 # FIX.1292 — Resolve house footprints, openings and roofs from one plan including partial plots
