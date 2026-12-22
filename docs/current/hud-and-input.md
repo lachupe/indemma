@@ -365,11 +365,12 @@ With the Developer menu off no file name, id or internal word shows in the room 
 
 ### Key hints
 
-No HUD control carries a key in its words and play has no tooltips beyond the stat cards and zone hover. Each
-control's owner sets a hint (`KeyHints.set_hint()`); `hud.hints` draws them as bubbles only while Alt alone is held for
+Play has no tooltips beyond the stat cards and zone hover. Each control's owner sets a hint (`KeyHints.set_hint()`): the
+key bound now, what a click does, or both. Slot cells show their key in the corner and quick action buttons before their
+words, so their hints give only the command. `hud.hints` draws the hints as bubbles only while Alt alone is held for
 `hold_seconds` (Settings › Interface › Key hints: 1, 3, 5 s, always, never; saved as `hint_hold`).
 
-One layout places every bubble of the HUD (`KeyHints.look_up()`, `place()`), and runs only while the hints show. It
+One layout places every bubble of the HUD (`KeyHints.look_up()`, `KeyHints.Layout`), and runs only while the hints show. It
 first collects the rectangles that must stay readable: hinted controls, labels, texts, buttons, tabs, fields, bars and
 controls that draw themselves. A bubble that has a place keeps it while its control has not moved and the place is still
 free, so what comes and goes in a fight moves only the bubbles it touches; those that keep their place are taken space
@@ -383,6 +384,14 @@ the transcript keep their newest three written lines clear, with their times (`P
 cover older lines. The large map and the opponent's marker over its figure (`TargetMarker`, which moves every frame)
 give way to the hints. `hold_seconds` 0 (always) walks the HUD's controls five times a second, as no signal tells that
 some control moved or changed its words; the layout itself runs again only when one did.
+
+The layout is spread over frames: `lay_out()` does at most `TESTS_A_FRAME` rectangle tests a frame, and a frame that
+walks the controls lays nothing out. The time is charged to `FrameBudget`, so scenery yields; the hints do not ask it for
+a share, as a fight online can leave none. The bubbles show together when every one has its place, so none moves after
+it is seen; until then the finished layout before it stays. Letting Alt go drops the layout under way, another window
+size also hides the old bubbles at once, and a panel that opens is seen at the next walk, which starts again and keeps
+the places still free. The finished layout is kept with what it was made from (window, rectangles, hints), and the next
+hold shows it at once if a walk finds the same.
 
 The icons at the lower right (`SystemButtons`) have their name and the key bound now as their hint, or the name alone
 where nothing is bound. (`tests/key_hints_smoke.gd`.)

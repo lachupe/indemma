@@ -26,6 +26,23 @@ func step(hints: KeyHints, delta: float) -> void:
 	peeks.tick(delta)
 	hints._process(delta)
 
+func finish(hints: KeyHints) -> void:
+	while hints.busy():
+		hints.lay_out()
+
+func look(hints: KeyHints) -> void:
+	hints.look_up()
+	finish(hints)
+
+func slices(hints: KeyHints, about: String) -> int:
+	var count: int = 0
+	while hints.busy():
+		check(hints.texts().is_empty(), "%s: no bubble is seen before all have their place" % about)
+		hints.process_frame_work(0.0)
+		check(hints.tests <= KeyHints.TESTS_A_FRAME, "%s: a frame's work has its limit: %d of %d" % [about, hints.tests, KeyHints.TESTS_A_FRAME])
+		count += 1
+	return count
+
 func alt_up() -> void:
 	for hold: HeldKeys.Hold in held.up(key_event(KEY_ALT, false)):
 		hold.finish(false)
@@ -34,10 +51,11 @@ func run() -> void:
 	await holding()
 	await corner()
 	await crowded()
+	await in_slices()
 	await in_the_hud()
 	await in_a_fight()
 	if not failed:
-		print("PASS: hints are hidden until Alt alone has been held for the hold time and gone when it is let go, another key with Alt asks for nothing, the setting makes them always or never; only visible controls with a hint get a bubble, over the control and inside the window; the stats corner is three bare lines whose words keep their clicks and say what a click does only as hints; in a fight, at every size and scale, every hint has its place, none covers another, a control's words or the log's newest lines, what comes and goes moves no hint that is clear of it, and every icon at the lower right shows its name and its key of now")
+		print("PASS: hints are hidden until Alt alone has been held for the hold time and gone when it is let go, another key with Alt asks for nothing, the setting makes them always or never; only visible controls with a hint get a bubble, over the control and inside the window; a crowded screen is laid out in bounded pieces over several frames and shown whole, letting go, another window size or a panel ends a layout midway, and a second hold shows the finished one again unless something changed; the stats corner is three bare lines whose words keep their clicks and say what a click does only as hints; in a fight, at every size and scale, every hint has its place, none covers another, a control's words or the log's newest lines, what comes and goes moves no hint that is clear of it, and every icon at the lower right shows its name and its key of now, while a button that shows its key has no hint that says it again")
 	peeks.free()
 	end_test(1 if failed else 0)
 
@@ -72,6 +90,7 @@ func holding() -> void:
 	step(hints, 1.9)
 	check(not hints.shown, "nor just under three")
 	step(hints, 0.2)
+	finish(hints)
 	check(hints.shown and hints.texts() == PackedStringArray(["F1", "F4 · assist"]), "after three the hints of the visible controls show, and no other: %s" % [hints.texts()])
 	var over: Rect2 = hints.rects()[0]
 	check(over.end.y <= hit.get_global_rect().position.y and absf(over.get_center().x - hit.get_global_rect().get_center().x) < 1.0
@@ -86,7 +105,7 @@ func holding() -> void:
 		letters.add_child(letter)
 	await process_frame
 	hints.scope = root
-	hints.look_up()
+	look(hints)
 	var stood: Array[Rect2] = hints.rects()
 	var clear: bool = stood.size() == 6
 	for i: int in range(stood.size()):
@@ -96,16 +115,17 @@ func holding() -> void:
 	letters.queue_free()
 	await process_frame
 	hints.scope = box
-	hints.look_up()
+	look(hints)
 	box.position = Vector2(-10.0, 0.0)
 	await process_frame
-	hints.look_up()
+	look(hints)
 	var kept: Rect2 = hints.rects()[0]
 	check(kept.position.x >= 0.0 and kept.position.y >= hit.get_global_rect().end.y, "at the window's edge it stays inside, and goes under a control at the top: %s" % kept)
 	box.position = Vector2(300.0, 400.0)
 	KeyHints.set_hint(assist, "")
 	hidden.visible = true
 	step(hints, KeyHints.LOOKUP_SECONDS + 0.01)
+	finish(hints)
 	check(hints.texts() == PackedStringArray(["F1", "Shift+F9"]), "the bubbles follow what is on screen: %s" % [hints.texts()])
 	alt_up()
 	step(hints, 0.01)
@@ -159,6 +179,7 @@ func crowded() -> void:
 	root.add_child(hints)
 	await process_frame
 	hints.set_shown(true)
+	finish(hints)
 	var stood: Array[Rect2] = hints.rects()
 	check(stood.size() == 1 and hints.get_viewport_rect().encloses(stood[0]) and not (walls + [of]).any(func(wall: Rect2) -> bool: return wall.intersects(stood[0])),
 		"a control with no room over, beside or under it still has its bubble, in the nearest free place: %s" % [stood])
@@ -175,6 +196,100 @@ func crowded() -> void:
 	for control: Control in [tabs, pages, MenuBar.new(), scrolled]:
 		page.add_child(control)
 		check(not KeyHints.words_at(control).is_empty(), "a %s has words to keep clear" % control.get_class())
+	page.queue_free()
+	await process_frame
+
+func hint_crowd(page: Control) -> Array[Button]:
+	var hinted: Array[Button] = []
+	for index: int in range(60):
+		var button := Button.new()
+		page.add_child(button)
+		button.position = Vector2(100.0 + 40.0 * (index % 20), 300.0 + 20.0 * floorf(index / 20.0))
+		button.size = Vector2(40.0, 20.0)
+		KeyHints.set_hint(button, "Shift+F%d" % index)
+		hinted.append(button)
+	for index: int in range(120):
+		var label := Label.new()
+		label.text = "x"
+		page.add_child(label)
+		label.position = Vector2(600.0 + 40.0 * (index % 12), 4.0 + 24.0 * floorf(index / 12.0))
+	return hinted
+
+func crowd_is_clear(hints: KeyHints, page: Control, about: String) -> void:
+	var stood: Array[Rect2] = hints.rects()
+	var texts: PackedStringArray = hints.texts()
+	var view: Rect2 = hints.get_viewport_rect()
+	var wrong: PackedStringArray = []
+	for index: int in range(stood.size()):
+		if not view.encloses(stood[index]):
+			wrong.append("%s leaves the screen" % texts[index])
+		for other: int in range(index + 1, stood.size()):
+			if stood[index].intersects(stood[other]):
+				wrong.append("%s over %s" % [texts[index], texts[other]])
+		for child: Node in page.get_children():
+			if (child as Control).get_global_rect().intersects(stood[index]):
+				wrong.append("%s over %s" % [texts[index], child.name])
+	check(stood.size() == 60 and wrong.is_empty(), "%s: all 60 bubbles stand, clear of all: %d, %s" % [about, stood.size(), wrong])
+
+func in_slices() -> void:
+	var page := Control.new()
+	root.add_child(page)
+	var hinted: Array[Button] = hint_crowd(page)
+	var hints := KeyHints.new()
+	hints.scope = page
+	root.add_child(hints)
+	await process_frame
+	hints.peek_shown(true)
+	hints.process_frame_work(0.0)
+	check(hints.busy() and hints.tests == 0, "the frame that looks at the screen lays nothing out")
+	var frames: int = slices(hints, "the first hold")
+	check(frames > 1, "a crowded screen is laid out over several frames: %d" % frames)
+	crowd_is_clear(hints, page, "the first hold")
+	var texts: PackedStringArray = hints.texts()
+	var stood: Array[Rect2] = hints.rects()
+	hints.peek_shown(false)
+	check(hints.texts().is_empty(), "letting go takes the bubbles away")
+	hints.peek_shown(true)
+	check(not hints.busy() and hints.texts() == texts and hints.rects() == stood, "a second hold with nothing changed shows the same layout at once")
+	hints.peek_shown(false)
+	KeyHints.set_hint(hinted[0], "Ctrl+Q")
+	hints.peek_shown(true)
+	check(hints.busy() and hints.texts().is_empty(), "a changed key is laid out anew")
+	slices(hints, "after a changed key")
+	check("Ctrl+Q" in hints.texts() and not "Shift+F0" in hints.texts(), "and shows the key of now: %s" % [hints.texts()])
+	crowd_is_clear(hints, page, "after a changed key")
+	hints.peek_shown(false)
+	KeyHints.set_hint(hinted[0], "Ctrl+E")
+	hints.peek_shown(true)
+	hints.process_frame_work(0.0)
+	hints.process_frame_work(0.0)
+	check(hints.busy() and hints.tests > 0, "the layout is under way")
+	hints.peek_shown(false)
+	hints.process_frame_work(0.0)
+	check(not hints.busy() and hints.tests == 0 and hints.texts().is_empty(), "letting go midway ends the work, and nothing shows")
+	hints.peek_shown(true)
+	hints.process_frame_work(0.0)
+	hints.process_frame_work(0.0)
+	var panel := Button.new()
+	page.add_child(panel)
+	panel.position = Vector2(100.0, 200.0)
+	panel.size = Vector2(400.0, 98.0)
+	hints.process_frame_work(KeyHints.LOOKUP_SECONDS)
+	check(hints.busy() and hints.tests == 0 and hints.texts().is_empty(), "a panel that opens midway is seen before anything shows")
+	slices(hints, "with a panel opened midway")
+	crowd_is_clear(hints, page, "with a panel opened midway")
+	var before: Rect2 = hints.get_viewport_rect()
+	var pixels: Vector2i = root.size
+	root.size = Vector2i(1500, 700)
+	check(hints.get_viewport_rect() != before, "the window has another size: %s" % hints.get_viewport_rect())
+	hints.process_frame_work(0.0)
+	check(hints.busy() and hints.texts().is_empty(), "a window of another size takes the old places away at once")
+	hints.process_frame_work(0.0)
+	root.size = pixels
+	hints.process_frame_work(0.0)
+	check(not hints.busy() and hints.get_viewport_rect() == before and hints.texts().size() == 60,
+		"and back at its first size midway, the finished layout stands again: %d" % hints.texts().size())
+	hints.queue_free()
 	page.queue_free()
 	await process_frame
 
@@ -359,7 +474,7 @@ func all_words(hud: Hud) -> Dictionary[String, Rect2]:
 	return words
 
 func hints_are_clear(hud: Hud, about: String) -> void:
-	hud.hints.look_up()
+	look(hud.hints)
 	var texts: PackedStringArray = hud.hints.texts()
 	var stood: Array[Rect2] = hud.hints.rects()
 	var screen: Rect2 = hud.hints.get_viewport_rect()
@@ -391,13 +506,35 @@ func hints_are_clear(hud: Hud, about: String) -> void:
 		var key: String = hud.bindings.hint(entry.key) if entry != null and not entry.key.is_empty() else ""
 		if button.is_visible_in_tree() and not KeyHints.worded(key, called) in texts:
 			unnamed.append(called)
+	no_key_twice(hud, about)
 	check(unnamed.is_empty(), "%s: every icon at the lower right shows its name and its key: missing %s in %s" % [about, unnamed, texts])
+
+func no_key_twice(hud: Hud, about: String) -> void:
+	var twice: PackedStringArray = []
+	var keyed: int = 0
+	for row: ActionButtons in [hud.skill_buttons, hud.spell_buttons, hud.extra_buttons]:
+		for entry_name: String in row.buttons:
+			var face: ActionButtons.Face = row.faces[entry_name]
+			var cell: Button = row.buttons[entry_name]
+			var hint: String = KeyHints.hint_of(cell)
+			if face.corner and not face.hint.is_empty():
+				keyed += 1
+				if hint.begins_with(face.hint + " · "):
+					twice.append(hint)
+	for index: int in range(hud.quick.buttons.size()):
+		var key: String = hud.quick.key_of(hud.quick.standing()[index])
+		var button: Button = hud.quick.buttons[index]
+		if not key.is_empty():
+			keyed += 1
+			if not button.text.begins_with(key) or KeyHints.hint_of(button).begins_with(key):
+				twice.append("%s on %s" % [KeyHints.hint_of(button), button.text])
+	check(keyed > 0 and twice.is_empty(), "%s: no hint says a key again that its button shows, of %d: %s" % [about, keyed, twice])
 
 func steady(hud: Hud, what: String, change: Callable) -> void:
 	var texts: PackedStringArray = hud.hints.texts()
 	var before: Array[Rect2] = hud.hints.rects()
 	change.call()
-	hud.hints.look_up()
+	look(hud.hints)
 	var after: Array[Rect2] = hud.hints.rects()
 	check(hud.hints.texts() == texts, "%s: the same hints stand: %s, before %s" % [what, hud.hints.texts(), texts])
 	var words: Dictionary[String, Rect2] = all_words(hud)
@@ -411,7 +548,7 @@ func steady(hud: Hud, what: String, change: Callable) -> void:
 func hints_stay(hud: Hud) -> void:
 	var notices: EffectNotices = hud.status_corner.notices
 	notices.clear_notices()
-	hud.hints.look_up()
+	look(hud.hints)
 	steady(hud, "an effect notice comes", func() -> void: notices.add("armour", "lost"))
 	steady(hud, "a second one drifts in", func() -> void: notices.add("bless", "gained"))
 	steady(hud, "it has drifted", func() -> void: notices.advance(EffectNotices.DRIFT_SECONDS))
@@ -465,12 +602,20 @@ func in_a_fight() -> void:
 	for key: String in hud.bindings.hints("#window inventory"):
 		own.bindings["play|" + key] = ""
 	own.bindings["play|Alt+Y"] = "#window inventory"
+	own.bindings["play|Alt+T"] = "#slot 1"
+	hud.quick.put("Wake Sam", "wake sam")
+	own.bindings["play|Alt+Q"] = QuickButtons.number_command(hud.quick.entry_of("Wake Sam").number)
 	hud.bindings.lay([own])
+	await settle(3)
 	hud.system.refresh()
-	hud.hints.look_up()
+	look(hud.hints)
 	var after: PackedStringArray = hud.hints.texts()
 	check(before != "Inventory" and "Alt+Y · Inventory" in after and not before in after,
 		"after a rebind the icon shows the new key and not '%s': %s" % [before, after])
+	var waking: Button = hud.quick.buttons[hud.quick.labels().find("Wake Sam")]
+	check(waking.text == "Alt+Q · Wake Sam" and KeyHints.hint_of(waking) == "wake sam",
+		"a quick action button shows its key of now, and its hint only the command: %s, %s" % [waking.text, KeyHints.hint_of(waking)])
+	no_key_twice(hud, "after a rebind")
 	UiScale.apply(root, UiScale.DEFAULT)
 	app.queue_free()
 	await settle(3)
