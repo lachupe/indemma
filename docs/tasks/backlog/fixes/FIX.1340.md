@@ -1,7 +1,7 @@
 ---
 id: "FIX.1340"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,11 +11,11 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "room_tiles_smoke"
 deep_check: "tools/play_server.py check"
-implementers: ["MUME Testing", "Play server", "f7d77709-2335-5778-a06a-3cdd0d7d5def"]
 landed: "e2b7f269a862 2026-12-22"
 landed_work: "5f11c2decacd"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 a headless client that reads models on demand finishes its start and logs in (tools/play_server.py check)"
+implementers: ["MUME Testing", "Play server", "f7d77709-2335-5778-a06a-3cdd0d7d5def"]
+review: {"reviewer": "indemma-reviewer, fresh subagent of 2026-12-22", "model": "claude-sonnet-5-6", "day": "2026-12-22", "sha": "5f11c2deca", "verdict": "land", "check": ["room_tiles_smoke", "kit_load_smoke"], "source": "report to session 930ca363 of 2026-12-22 on 5f11c2deca; earlier looks in <storage>/play-server/review/findings.md", "landed": "e2b7f269a862 2026-12-22", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
+closed: "2026-12-22"
 ---
 
 # FIX.1340 — A start whose models are read on demand never ends: the room fill waits for a models step that was skipped, and Log in stays refused
@@ -60,3 +60,14 @@ room_tiles_smoke and kit_load_smoke passed on feat/707-play-server @ 2d2a797896 
 ## Hand-over, 2026-12-22
 
 feat/707-play-server @ 5456c30309, main 4d94045b67 merged in, no bake. room_tiles_smoke and kit_load_smoke pass; tests.test_play_server and tests.test_status_play 40 pass; the plans whole-session (12 steps) and data-flow (10 steps) pass with the real client against the stand-in MUME, nobody present; fresh review: LAND after two looks. No single gate, by the coordinator's rule of the night. Open: the attended login and the look-only session on mume.org need the player.
+
+## Independent review 2026-12-22 · 5f11c2deca · indemma-reviewer, fresh subagent of 2026-12-22
+
+- reviewer: indemma-reviewer, fresh subagent of 2026-12-22
+- model: claude-sonnet-5-6
+- day: 2026-12-22
+- sha: 5f11c2deca
+- verdict: land
+- check: room_tiles_smoke, kit_load_smoke
+- source: report to session 930ca363 of 2026-12-22 on 5f11c2deca; earlier looks in <storage>/play-server/review/findings.md
+- recorded_by: 930ca363-2328-486c-9f19-35345df82498
