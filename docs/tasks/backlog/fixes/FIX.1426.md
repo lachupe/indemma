@@ -49,3 +49,6 @@ Capture rooms: 110713
 
 ## Handoff / resume
 
+## Handoff 2026-12-22
+
+Implemented on fix/1353-pier-over-water-1222 @ 5be167571e, second commit. Shipped world: 23 deck pairs, none changes; the one other deck under 1.0 is Wooden Landing 13452 (0.5 over 13448), whose words name a hatch, so no ladder is asked. With the pier edit and its deck at 0.5: ladder at the west end, way 0.5 to 0.0, base -0.5, bed -0.92 on the shipped land. Heights: <storage>/topics/stabilize-1221/runs/fix1353impl/decks-base.txt. Not run: way_builder_smoke, way_records_smoke; no picture, no bake.
