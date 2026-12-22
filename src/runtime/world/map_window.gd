@@ -1107,7 +1107,7 @@ func hide_frame() -> FrameState:
 	for space: StringName in local_spaces.resting_spaces:
 		local_spaces.space_roots[space] = local_spaces.resting_spaces[space]
 	local_spaces.resting_spaces.clear()
-	local_spaces.spaces_ahead.clear()
+	local_spaces.forget_ahead()
 	var kept := FrameState.new(active_frame)
 	stash(kept)
 	for id: String in [_labelled, _welcomed, current]:

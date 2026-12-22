@@ -88,11 +88,12 @@ class Stock:
 
 	func fetch(file: String) -> void:
 		KitLoad.open_scope()
-		var found := HouseKitParts.shapes(file)
+		var kept := HouseKitParts.shapes(file)
 		waits.append_array(KitLoad.close_scope())
-		if not live:
-			found.assign(found.map(func(shape: Dictionary) -> Dictionary: return shape.duplicate()))
-		parts[file] = found
+		var own: Array[Dictionary] = []
+		for shape: Dictionary in kept:
+			own.append(shape if live else shape.duplicate())
+		parts[file] = own
 
 	func complete() -> bool:
 		return parts_short.is_empty() and solids_short.is_empty()

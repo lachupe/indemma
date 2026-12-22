@@ -18,6 +18,7 @@ func run() -> void:
 	one_lid_a_turn(catalogue, overlay)
 	leave_and_return(catalogue, overlay)
 	house_in_steps(catalogue, overlay)
+	frame_put_away(catalogue, overlay)
 	await over_the_frames(catalogue, overlay)
 	end_test(1 if failed else 0)
 
@@ -117,6 +118,7 @@ func house_in_steps(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(turns_until_drawn(window, key, null) > 1, "a planned house takes more than one turn")
 	var first: MapRoof = window.roofing.roofs.get(key)
 	check(first != null and first.labels.has("HouseKitCrown") and window.roofing.draft == null, "then it stands as planned")
+	print("a planned house stands up in %.1f ms, its lid, footing and far shape with it" % (window.roofing.longest_lid_usec / 1000.0))
 	if first != null:
 		window.roofing.renew_roof(first)
 		turns_until_drawn(window, key, first)
@@ -125,6 +127,27 @@ func house_in_steps(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		window.roofing.sync_dirty_roofs(0)
 		window.settle_now()
 		check(window.roofing.draft == null and not window.roofing.lids_waiting() and window.roofing.roofs.has(key), "settling leaves no house in work")
+	crowns.erase(anchor)
+	root.remove_child(window)
+	window.free()
+
+func frame_put_away(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var window := window_at(catalogue, overlay, Vector2i(0, 0))
+	window.set_process(false)
+	window.ladder.settle()
+	window.follow_far()
+	var key: String = window.roofing.waiting_lids()[0].key
+	var crowns: Dictionary = BuildingIndex.resolved(catalogue, "crowns")
+	var anchor: String = str(window.buildings.building(key)["anchor"])
+	crowns[anchor] = TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.PLOT_FOLDER + DirAccess.get_files_at(HouseKitCrown.PLOT_FOLDER)[0]))
+	window.roofing.sync_dirty_roofs(0)
+	check(window.roofing.draft != null, "a planned house is in work")
+	var none: Dictionary[String, bool] = {}
+	window.switch_frame(&"elsewhere", 0, none)
+	check(window.roofing.draft == null and window.roofing.drafted == null, "a frame put away takes no house in work with it")
+	window.refresh(at(Vector2i(0, 0)))
+	window.settle_now()
+	check(window.roofing.roofs.has(key) and window.settled(), "back in the frame the house stands")
 	crowns.erase(anchor)
 	root.remove_child(window)
 	window.free()

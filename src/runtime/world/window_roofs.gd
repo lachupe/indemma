@@ -185,18 +185,18 @@ func stand_lid(key: String) -> void:
 	roofs_dirty.erase(key)
 	var one: Dictionary[String, bool] = {key: true}
 	sync_roofs_near(one, take_draft(key))
-	note_lid(key, Time.get_ticks_usec() - began)
 	var rooms: Array[String] = []
 	rooms.assign(TypedRead.arr(window.buildings.building(key), "rooms"))
 	window.horizon.sync_rooms(window.shown_near(), rooms)
+	note_lid(key, Time.get_ticks_usec() - began)
 
 func stand_space_lid(root: LocalSpaceRoot, key: String) -> void:
 	var began: int = Time.get_ticks_usec()
 	root.stand_lid(key, take_draft(key, root))
 	roof_changes += 1
-	note_lid(key, Time.get_ticks_usec() - began)
 	if not root.lacks_lid():
 		window.horizon.sync_spaces(window.shown_spaces())
+	note_lid(key, Time.get_ticks_usec() - began)
 
 var lidless: Dictionary[String, bool] = {}
 
@@ -630,6 +630,7 @@ func walls_faded(roof: MapRoof) -> bool:
 
 ## The frame is being put away (MapWindow.hide_frame()): its lids, and those still to be looked at, go into `state`.
 func stash(state: FrameState) -> void:
+	let_go_draft()
 	state.roofs = roofs
 	state.stale_roofs = stale_roofs
 	state.roofs_dirty = roofs_dirty
