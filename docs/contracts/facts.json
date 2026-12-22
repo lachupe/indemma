@@ -8427,7 +8427,6 @@
    "readers": [
     "bake/layout_py/layout_load.py",
     "bake/layout_rooms/solve.py",
-    "bake/layout_rooms/portal_move.py",
     "bake/layout_py/found_tool.py"
    ],
    "mirrors": [],

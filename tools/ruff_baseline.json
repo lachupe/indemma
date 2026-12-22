@@ -437,9 +437,6 @@
   "bake/land/window_shared.py": {
    "I001": 1
   },
-  "bake/land_exports.py": {
-   "B905": 1
-  },
   "bake/land_inputs/land_inputs.py": {
    "B905": 2,
    "I001": 2,
@@ -455,16 +452,6 @@
   },
   "bake/layout/layout_rows.py": {
    "B905": 2
-  },
-  "bake/layout/portal_export.py": {
-   "I001": 1
-  },
-  "bake/layout/portal_frame.py": {
-   "I001": 1,
-   "RUF021": 1
-  },
-  "bake/layout/portal_rows.py": {
-   "I001": 1
   },
   "bake/layout/transform_layout.py": {
    "I001": 1
@@ -638,9 +625,6 @@
   },
   "bake/layout_rooms/layout_emit.py": {
    "F401": 2,
-   "I001": 1
-  },
-  "bake/layout_rooms/portal_move.py": {
    "I001": 1
   },
   "bake/layout_rooms/stair_pieces.py": {
@@ -929,7 +913,6 @@
   },
   "bake/room_tiles/produce.py": {
    "B904": 1,
-   "I001": 1,
    "SIM115": 1
   },
   "bake/rooms/drawn_sides.py": {
@@ -1689,9 +1672,6 @@
    "I001": 1,
    "SIM401": 1
   },
-  "bake/ways/portal.py": {
-   "I001": 1
-  },
   "bake/ways/room_clear.py": {
    "I001": 1,
    "SIM109": 1
@@ -1721,9 +1701,6 @@
   "bake/ways/way_records.py": {
    "E501": 2,
    "I001": 1
-  },
-  "bake/ways/way_trace.py": {
-   "SIM108": 1
   },
   "bake/world_bake.py": {
    "E501": 20,
@@ -1884,7 +1861,7 @@
    "SIM115": 8
   },
   "tests/test_baked_layout_pieces.py": {
-   "I001": 2,
+   "I001": 1,
    "SIM117": 1
   },
   "tests/test_banks.py": {
@@ -2584,10 +2561,6 @@
   "tests/test_ledge_trail.py": {
    "I001": 1,
    "SIM115": 1
-  },
-  "tests/test_local_edges.py": {
-   "B905": 1,
-   "I001": 3
   },
   "tests/test_long_climb_ramp.py": {
    "B905": 3,
@@ -3444,9 +3417,6 @@
   "tests/test_way_plate_fit.py": {
    "B023": 2
   },
-  "tests/test_way_portal.py": {
-   "I001": 1
-  },
   "tests/test_way_records_contract.py": {
    "E501": 1
   },
@@ -3454,7 +3424,7 @@
    "SIM117": 1
   },
   "tests/test_way_trace.py": {
-   "I001": 2
+   "I001": 1
   },
   "tests/test_way_width.py": {
    "I001": 1

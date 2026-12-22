@@ -349,16 +349,13 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 4.2 | `8` is woken by 63 files and opens 26 of them | FEAT.586 |
 | 4.2 4.4 | 61 scripts count for the far view where 17 draw it, and the test does not see them | PERF.174 |
 | 4.3 | Six older keys still hold a number raised by hand beside the check of their code. It decides nothing; the test names them | FEAT.586 |
-| 4.3 | One index of the store, of what a way read, is made again after a change of its code only when somebody raises its `index_version`; the test names it | FEAT.586 |
 | 4.4 | The tools that sort a branch for the gate and the landing do not see a changed shader, although it wakes `8f` | FIX.1419 |
 | 4.6 | The height data, the floor shifts, the bake calls and the surface state have caches with rules of their own | FEAT.586 |
 | 4.8 | Kinds that nobody writes any more stay in the store | FIX.1096 |
 | 5.1 | The library module `story_cache` imports `bake_inputs`, which belongs to the runner | FEAT.586 |
 | 5.3 | Two modules still import a tool; the test names them | FEAT.586 |
 | 5.4 | Five modules still edit the search path; the test names them | FEAT.586 |
-| 5.11 | The runner still reads a kept bake in the form it had before the step folders (`_old_file()`) | PERF.180 |
 | 6.1 | Three readers of floors and ground kinds pass over the hand layer | FIX.1348 |
-| 6.3 | A single moved portal has a way of its own through the runner and seven modules | PERF.180 |
 | 7.2 | `7y` judges the land; the checks of rooms, sides, caves, ways and pictures still run at the end, in step `10` | FEAT.709 |
 | 7.5 | 18 counts still stop `10` when they pass a number, and one stops `props` | FIX.737 |
 

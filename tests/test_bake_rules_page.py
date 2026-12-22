@@ -26,7 +26,6 @@ HAND_KEPT = {
     ("bake/shared/call_cache.py", "VERSION"),
     ("bake/shared/manifest.py", "VERSION"),
     ("bake/shared/surface_resume.py", "VERSION"),
-    ("bake/ways/way_trace.py", "dependencies.index_version"),
 }
 FILE_FORMATS = {
     ("bake/far/far_levels_file.py", "VERSION"): "far_levels.N.bin",

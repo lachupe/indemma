@@ -358,10 +358,7 @@ class Memo:
             self.report["dirty_by"][d.step] = "all (global piece changed)"
             return set(keys)
         land, wt, own = set(moved[K_LAND]), set(moved[K_WORLD]), set(moved[K_KEY])
-        if not land and not wt:
-            out = own.intersection(keys)
-        else:
-            out = {k for k in keys if k in own or self.deps[k][0] & land or self.deps[k][1] & wt}
+        out = {k for k in keys if k in own or self.deps[k][0] & land or self.deps[k][1] & wt}
         self.report["dirty_by"][d.step] = {"keys": len(own), "land_tiles": len(land), "world_tiles": len(wt), "dirty": len(out)}
         return out
 
