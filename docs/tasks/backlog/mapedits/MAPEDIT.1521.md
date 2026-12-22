@@ -129,3 +129,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1521.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Second report 2026-12-22
+
+Same shrub, sent a second time (request 0f652eeac1139eb33322ebde56c7d1cf, room 106), verbatim: "This shrub is way too privimite"
