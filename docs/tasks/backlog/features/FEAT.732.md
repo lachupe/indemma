@@ -12,36 +12,36 @@ verification: {}
 # FEAT.732 — Play server: the stand-in MUME has a keeper who buys and sells, numbered things and a pager
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the session "UX & UI track: finish and land", 2026-12-22, for FIX.1512, after the user's "Align with C++ and testing sessions". To be filed, not built now.
+Outcome: a play-server plan can replay a sale with the real client: which thing a second Sell names, and what a long list does.
+Depends on: FEAT.707 on main. The first point may be built with FIX.1512; then it falls away here.
+Constraints: stand-in only, nothing sent to the real MUME; the keeper's words come from recorded logs, never invented; no live recording is quoted (`docs/manual/live-play.md`).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+What is missing in `tools/play_server/stand_in.py` today: carried things are a plain list, a new one is added at the end, a word matches whole words only; there is no keeper, no `sell`, `value`, `list` or `buy`, and no pager.
+
+Fact and owner: none new.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A gained thing stands first in the list, as MUME lists it (109 of 120 cases, carried-numbers-1222.md of FIX.1512); `2.helm` names the second; a number too high gets MUME's refusal.
+- A keeper answers `list`, `value`, `sell` and `buy` in MUME's recorded words, and the carried list and its numbers follow at once.
+- A list longer than the page stops at MUME's pager; return goes on, `q` ends it.
+- A plan under `tools/play_tests/` sells one of two helms from the inventory window and presses Sell again before the new listing: nothing is sent for the other helm.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/test_play_server.py` for the stand-in's answers
+- `tools/play_server.py check NAME` for the plan, by hand; plans are not part of the quick lists
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Size, by reading: numbers and the order about 20 lines, a keeper about as much again, the pager on top.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 Europe/Berlin
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: after FEAT.707 and FIX.1512
+Blockers / unverified: whether the logs hold the keeper's words for every case
