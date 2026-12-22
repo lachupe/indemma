@@ -73,3 +73,7 @@ Taken over from the session "Client" by the session "UX & UI track: finish and l
 ## Exception 2026-12-22
 
 #reaction link.lost off keeps the Transcript line "Disconnected.": a lost link is always said. Told in reactions.txt and the manual, tested in reactions_smoke and log_hookup_smoke. It is the one exception to "a reaction switched off shows and sounds nowhere".
+
+## Tested 2026-12-22
+
+On merge/client-1222 @ a5b0c00eb3 the touched smokes are green (line_fates, log_hookup, rule_save, fight_sounds, reactions, first_setup, client_settings, architecture, scripts_compile and 21 more; logs in <storage>/client-1222/touched). Open: the full Godot run at the word of the coordinator, a last look at the final commit, PLEASE LAND.
