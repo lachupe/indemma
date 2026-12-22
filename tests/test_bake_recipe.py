@@ -289,15 +289,15 @@ class ReleaseLookAhead(StubRelease):
     """BAKE.173: a red step ends the bake as ever; then, and only then, a look-ahead starts on the kept run, and the next bake stops it first."""
 
     def test_a_red_step_starts_one_and_every_bake_stops_the_last_first(self):
-        done = self.release(fail="7y")
+        done = self.release(fail="7s")
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
-        self.assertEqual(self.looked(), ["stop", "start --kept=%s --tag=7y --map=data/map" % self.kept()[0]])
-        self.assertNotIn("7s", self.traced(), "the bake itself went on past the red step")
+        self.assertEqual(self.looked(), ["stop", "start --kept=%s --tag=7s --map=data/map" % self.kept()[0]])
+        self.assertNotIn("7k", self.traced(), "the bake itself went on past the red step")
 
     def test_a_good_bake_and_a_trial_start_none(self):
         self.assertEqual(self.release().returncode, 0)
         self.assertEqual(self.looked(), ["stop"])
-        self.assertEqual(self.release("--out=" + os.path.join(self.tmp, "trial"), fail="7y").returncode, 1)
+        self.assertEqual(self.release("--out=" + os.path.join(self.tmp, "trial"), fail="7s").returncode, 1)
         self.assertEqual(self.looked(), ["stop", "stop"])
 
     def test_the_look_aheads_own_switch_is_refused(self):

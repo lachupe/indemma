@@ -6,7 +6,6 @@ import contextlib
 import fcntl
 import hashlib
 import io
-import json
 import os
 import shutil
 import subprocess
@@ -19,7 +18,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import look_ahead, recipe, step_folders  # noqa: E402
-from bake.shared import fault, manifest, paths, store as piece_store  # noqa: E402
+from bake.shared import fault, manifest, paths  # noqa: E402
+from bake.shared import store as piece_store  # noqa: E402
 from tests.test_step_folders import StepProject  # noqa: E402
 
 CHILD = [sys.executable, "-c", "import sys; sys.path.insert(0, %r); from tests import test_look_ahead; test_look_ahead.child(*sys.argv[1:])" % ROOT]
@@ -141,7 +141,7 @@ class Red(StepProject):
 
     def found(self):
         try:
-            with open(os.path.join(self.run_folder(), look_ahead.FOUND)) as handle:
+            with open(os.path.join(self.run_folder(), look_ahead.LIST)) as handle:
                 return handle.read()
         except (FileNotFoundError, IndexError):
             return ""
@@ -176,7 +176,7 @@ class InItsSandbox(Red, unittest.TestCase):
         with open(os.path.join(self.run_folder(), look_ahead.LOGS, "stepz.log")) as handle:
             self.assertIn("--absent four.txt", handle.read())
         self.assertEqual(self.real(), before)
-        self.assertEqual(sorted(os.listdir(self.run_folder())), sorted((look_ahead.FOUND, look_ahead.LOGS, look_ahead.PLAN, look_ahead.OWN)))
+        self.assertEqual(sorted(os.listdir(self.run_folder())), sorted((look_ahead.LIST, look_ahead.LOGS, look_ahead.PLAN, look_ahead.OWN)))
         with open(os.path.join(self.tmp, "coordinator")) as handle:
             self.assertEqual(handle.read(), self.run_folder())
         self.assertNotEqual(step_folders.why_not(self.work, "b", commands(self.work, self.tmp)["b"]), "", "the resume starts at the red step")
@@ -211,7 +211,7 @@ class InItsSandbox(Red, unittest.TestCase):
 class NotStarted(Red, unittest.TestCase):
     def none(self, said):
         self.assertIn("not started: ", said)
-        self.assertEqual(look_ahead.runs() if os.path.isdir(look_ahead.root()) else [], [])
+        self.assertEqual(look_ahead.runs() if os.path.isdir(look_ahead.home()) else [], [])
 
     def test_too_little_disk_or_memory(self):
         with mock.patch.object(look_ahead, "FREE_GB", 1 << 30):
@@ -230,7 +230,7 @@ class NotStarted(Red, unittest.TestCase):
         self.none(self.start(tag="b", stopped=True))
 
     def test_what_a_dead_one_left_is_removed(self):
-        left = os.path.join(look_ahead.root(), "old")
+        left = os.path.join(look_ahead.home(), "old")
         os.makedirs(os.path.join(left, look_ahead.COPY, "work", "a", "out"))
         os.chmod(os.path.join(left, look_ahead.COPY, "work", "a", "out"), 0o555)
         self.assertEqual(look_ahead.stop(), 0)
@@ -242,7 +242,7 @@ class InTheCopy(Red, unittest.TestCase):
 
     def setUp(self):
         super().setUp()
-        self.one = os.path.join(look_ahead.root(), "one")
+        self.one = os.path.join(look_ahead.home(), "one")
         self.scripts = {"f": "echo six > %s/f/out/six.txt" % look_ahead.work_of(self.one)}
 
     def inside(self, first="b", **steps):
@@ -268,8 +268,10 @@ class InTheCopy(Red, unittest.TestCase):
 
     def test_a_held_step_hands_the_mark_of_the_first_fault_on(self):
         """c reads b's file and holds, z reads c's pieces and is red: z may follow from b."""
-        with mock.patch.dict(self.scripts, {"c": "%s && echo three > %s/c/out/three.txt" % (puts(), look_ahead.work_of(self.one))}):
-            found = self.inside(z=made_up()["z"]._replace(reads=(("a", "one.txt"), ("store", KIND))))
+        work = look_ahead.work_of(self.one)
+        with mock.patch.dict(self.scripts, {"c": "%s && echo three > %s/c/out/three.txt" % (puts(), work),
+                                            "z": "%s && echo {} > %s/z/out/verified.json" % (tells("a door is shut"), work)}):
+            found = self.inside(z=recipe.Code(reads=(("a", "one.txt"), ("store", KIND)), writes=("verified.json",)))
         self.assertIn("[c] held", found)
         self.assertRegex(found, r"\[z\] RED.*\(may follow from the first\)")
 

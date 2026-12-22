@@ -8,11 +8,14 @@ Exit 0 when every check holds, 1 when one fails. With --out, a pass stamps DIR a
 verified, its own process: the stamp's writer is no code of the verify)."""
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
 import json
 import math
 import os
 import sys
+import traceback
 import zlib
 
 import numpy as np
@@ -232,8 +235,6 @@ class Verdicts:
     def run(self, name, fn, records, code=""):
         """The check `name` (fn() appends to `records` and prints): its verdict back where the files of its making (surface_resume.making()) are
         unchanged, else run and kept."""
-        import contextlib
-        import io
         import sys
         entry = self.kept.get(name)
         if self._fresh(entry, code):
@@ -294,9 +295,6 @@ class Present(Judged):
         self.absent, self.unwritten = set(absent), set(unwritten)
 
     def run(self, name, fn, records, code=""):
-        import contextlib
-        import io
-        import traceback
         from bake.shared import store
         first, said, broke = len(records), io.StringIO(), ""
         with store.recording() as kinds:

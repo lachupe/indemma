@@ -487,7 +487,7 @@ each tag with the code its command runs and what it reads and writes.
 - **Looked ahead.** After a red step `release.sh` starts `bake/look_ahead.py` on the kept run and ends (BAKE.173). It copies the piece store
   and the run folder into `<storage>/look-ahead/<run>/copy/` under the bake lock, lets the lock go, and runs the red step and every later one
   up to the verify there, in one `bwrap` that can write only that folder and the Godot slots; `.godot` and the shared caches lie under an
-  overlay. What it saw grows in `<storage>/look-ahead/<run>/found.txt`: `RED` (the step's own judgement, told and passed), `CRASHED`, `left
+  overlay. What it saw grows in `<storage>/look-ahead/<run>/faults.txt`: `RED` (the step's own judgement, told and passed), `CRASHED`, `left
   out` (it reads what a crashed step never made) or `held`, and which of them read the first red one. The last verify then judges only the
   checks whose files are there (`verify --absent`). The copy is deleted at the end; the list goes to the coordinator on the board. It never
   starts when nothing judged lies behind the fault (up to step 5, or 10), after a stop, for a trial, with less than 20 GB of disk left after

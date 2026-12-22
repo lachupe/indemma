@@ -9,7 +9,7 @@ folder, and brings back nothing but a list of what it saw.
     python3 -m bake.look_ahead inside RUN                                         what it runs in the sandbox
 
     <storage>/look-ahead/lock          held by the look-ahead that runs, its pid inside
-    <storage>/look-ahead/<run>/found.txt   the list, written anew after every step; logs/ the steps' logs, own.log its own words
+    <storage>/look-ahead/<run>/faults.txt   the list, written anew after every step; logs/ the steps' logs, own.log its own words
     <storage>/look-ahead/<run>/copy/   the store, the run folder and what the steps write over the caches; removed at the end, however it ends
 
 The copy is made under the bake lock (inherited from release.sh), which is let go at once after it. Everything later runs in one bwrap: the
@@ -23,7 +23,6 @@ from __future__ import annotations
 import argparse
 import contextlib
 import fcntl
-import json
 import os
 import shutil
 import signal
@@ -40,12 +39,12 @@ MEMORY_MB = 8000
 STOP_S = 10
 KEEP_LISTS = 5
 TAIL = 15
-COPY, FOUND, LOGS, PLAN, OWN = "copy", "found.txt", "logs", "plan.json", "own.log"
+COPY, LIST, LOGS, PLAN, OWN = "copy", "faults.txt", "logs", "plan.json", "own.log"
 OF_THE_LANDING = ("GODOT_SLOT_PACKAGE", "BAKE_LOCK_HELD", "LANDING_QUEUE_HELD", "LAND_QUEUE_HELD", "LAND_TURN_TICKET")
 SANDBOX = ("bwrap", "--die-with-parent", "--ro-bind", "/", "/")
 
 
-class Stopped(SystemExit):
+class Stopped(BaseException):
     pass
 
 
@@ -53,12 +52,12 @@ def say(text):
     print("look-ahead: " + text, flush=True)
 
 
-def root():
+def home():
     return os.path.join(paths.storage(), "look-ahead")
 
 
 def lock_file():
-    return os.path.join(root(), "lock")
+    return os.path.join(home(), "lock")
 
 
 def copy_of(run, *names):
@@ -75,7 +74,7 @@ def notes_of(run):
 
 def runs():
     """The look-aheads' folders, the newest first."""
-    found = [entry.path for entry in os.scandir(root()) if entry.is_dir(follow_symlinks=False)]
+    found = [entry.path for entry in os.scandir(home()) if entry.is_dir(follow_symlinks=False)]
     return sorted(found, key=os.path.getmtime, reverse=True)
 
 
@@ -117,7 +116,7 @@ def _size(folder):
 def no_room(kept):
     """Why the machine cannot hold a look-ahead of the run `kept` now, "" when it can."""
     need = sum(os.path.getsize(path) for path in _store_files()) + _size(kept)
-    left = shutil.disk_usage(root()).free - need
+    left = shutil.disk_usage(home()).free - need
     if left < FREE_GB << 30:
         return "its copy of %.1f GB would leave %.1f GB of the disk free, less than %d GB" % (need / 2 ** 30, left / 2 ** 30, FREE_GB)
     memory = pool_size.mem_available_mb()
@@ -196,7 +195,7 @@ def start(kept, tag, map_path, stopped=False, argv=None):
     if why:
         say("not started: %s" % why)
         return 0
-    os.makedirs(root(), exist_ok=True)
+    os.makedirs(home(), exist_ok=True)
     with open(lock_file(), "a+") as lock:
         if not _take(lock):
             say("not started: another one runs (pid %d)" % _owner(lock))
@@ -208,10 +207,10 @@ def start(kept, tag, map_path, stopped=False, argv=None):
             say("not started: %s" % why)
             return 0
         name, count = os.path.basename(os.path.normpath(kept)), 1
-        run = os.path.join(root(), name)
+        run = os.path.join(home(), name)
         while os.path.exists(run):
             count += 1
-            run = os.path.join(root(), "%s-%d" % (name, count))
+            run = os.path.join(home(), "%s-%d" % (name, count))
         os.makedirs(copy_of(run))
         os.makedirs(os.path.join(run, LOGS))
         paths.write_json(os.path.join(run, PLAN), {"kept": os.path.realpath(kept), "tag": tag, "map": map_path})
@@ -223,13 +222,13 @@ def start(kept, tag, map_path, stopped=False, argv=None):
         lock.write("%d\n" % child.pid)
         lock.flush()
     say("the steps after %s are looked at in a throwaway copy (pid %d); the next landing or release.sh --run stops it. Its list: %s"
-        % (tag, child.pid, os.path.join(run, FOUND)))
+        % (tag, child.pid, os.path.join(run, LIST)))
     return 0
 
 
 def stop():
     """End the look-ahead that runs, if any, and remove every copy. The exit code: 1 when one could not be ended."""
-    if not os.path.isdir(root()):
+    if not os.path.isdir(home()):
         return 0
     with open(lock_file(), "a+") as lock:
         if not _take(lock):
@@ -245,7 +244,7 @@ def stop():
                 if not _take(lock, STOP_S):
                     say("the one that runs (pid %d) could not be ended" % pid)
                     return 1
-            say("stopped (pid %d); what it saw is in %s" % (pid, os.path.join(root(), "*", FOUND)))
+            say("stopped (pid %d); what it saw is in %s" % (pid, os.path.join(home(), "*", LIST)))
         clear()
     return 0
 
@@ -291,19 +290,19 @@ def sandbox(run, command):
 
 
 def _on_stop(_signum, _frame):
-    raise Stopped(143)
+    raise Stopped
 
 
 def _add(run, line):
-    with open(os.path.join(run, FOUND), "a", encoding="utf-8") as handle:
+    with open(os.path.join(run, LIST), "a", encoding="utf-8") as handle:
         handle.write(line + "\n")
 
 
 def _tell_coordinator(run):
-    with open(os.path.join(run, FOUND), encoding="utf-8") as handle:
+    with open(os.path.join(run, LIST), encoding="utf-8") as handle:
         last = next(line for line in reversed(handle.read().splitlines()) if line.startswith(("ended: ", "the look-ahead ")))
     subprocess.run([os.path.join(manifest.PROJECT, "tools", "status.py"), "say", "--to=coordinator",
-                    "Look-ahead after the red bake %s: %s. Its list: %s" % (os.path.basename(run), last, os.path.join(run, FOUND))],
+                    "Look-ahead after the red bake %s: %s. Its list: %s" % (os.path.basename(run), last, os.path.join(run, LIST))],
                    cwd=manifest.PROJECT, check=False)
 
 
@@ -349,7 +348,7 @@ def look(run, inside=None, commands=None, tell=_tell_coordinator):
         _hear_no_stop()
         end_members(run)
         _add(run, "stopped: a landing or a bake started; the steps after the last one above were not looked at")
-        raise
+        return 128 + signal.SIGTERM
     except Exception as error:
         _hear_no_stop()
         end_members(run)
@@ -365,7 +364,7 @@ class List:
     """The list as it grows: one entry a step, the whole file written anew after each."""
 
     def __init__(self, run, plan):
-        self.path = os.path.join(run, FOUND)
+        self.path = os.path.join(run, LIST)
         failed = paths.read_json(os.path.join(work_of(run), step_folders.FAILED), missing_ok=True, default={})
         self.lines = ["The look-ahead of the bake that stopped at step %s (%s), %s." % (plan["tag"], failed.get("title", ""), failed.get("commit", "")),
                       "It ran in a throwaway copy: the store and %s are as the bake left them, and the resume starts at step %s." % (plan["kept"], plan["tag"]), ""]

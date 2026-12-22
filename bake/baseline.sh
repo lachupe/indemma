@@ -31,7 +31,7 @@ base="${MUME_BAKE_BASELINE:-$(python3 tools/store_paths.py storage)/bake-baselin
 workers="${MUME_BAKE_WORKERS:-8}"
 # A PF_* name in the shell is a hidden input of the planes stage (a tuning number, an off switch, a path): a bake that obeys it is no
 # reference (BAKE.9). Refused, not unset, so that the bake the manifest records is the bake that ran.
-pf_set="$(env | sed -n 's/^\(PF_[A-Za-z0-9_]*\)=.*/\1/p' | tr '\n' ' ')"
+pf_set="$(env | sed -n 's/^\(PF_[A-Za-z0-9_]*\|BAKE_LOOK_AHEAD\)=.*/\1/p' | tr '\n' ' ')"
 [[ -z "$pf_set" ]] || { echo "baseline.sh: refusing to run with $pf_set set in the environment (unset it; the bake's tuning lives in code)" >&2; exit 5; }
 export PYTHONHASHSEED=0
 
