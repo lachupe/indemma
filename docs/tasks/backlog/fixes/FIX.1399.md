@@ -78,3 +78,7 @@ Ready for the user's look: fix/alt-hints-1222 @ 851e7c077f5250c52f92382268b8a013
 ## Note 2026-12-22
 
 Branch tip fix/alt-hints-1222 @ 70be6af995 (one tool commit after the tested 851e7c077f: hud_capture takes --size with --fight). Pictures: job ux-pictures, output in <storage>/topics/ux-review-1221/pictures/alt-1920x1080 and alt-1280x720 (bottom-bars-fight without Alt, bottom-bars-fight-hints with Alt). Lands only after the user's look, and after fix/slot-keys-1221, on which it stands.
+
+## Pictures paused 2026-12-22
+
+The coordinator, 09:47: the user said "skip more screenshots for now", so job ux-pictures is taken out of the queue until the user asks. FIX.1399: the 1920x1080 pair exists and was sent to the user (pictures/alt-1920x1080), judged clean by this session: no overlap, all 12 icons named; 1280x720 is missing. FEAT.725: no picture yet. Both still wait for the user before landing.
