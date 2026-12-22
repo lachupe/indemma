@@ -23,7 +23,7 @@ CROWN_PARTS = frozenset((
     "roof_parapet", "roof_plane", "ridge",
 ))
 EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway", "anchor"))
-STONE_PARTS = frozenset(("base_course", "quoin", "gable", "roof_parapet", "window_hood", "window_sill"))
+STONE_PARTS = frozenset(("base_course", "storey_course", "quoin", "gable", "roof_parapet", "window_hood", "window_sill"))
 DIR_DELTA = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 
 q = P.q
