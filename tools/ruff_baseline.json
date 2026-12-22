@@ -4176,9 +4176,6 @@
   "tools/model_doors.py": {
    "E501": 1
   },
-  "tools/model_usage_merge.py": {
-   "SIM115": 1
-  },
   "tools/model_writeup.py": {
    "I001": 1,
    "RUF001": 1,
