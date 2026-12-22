@@ -4,6 +4,7 @@ code on. The windows here prepare and solve small made-up problems in the bake's
 import dataclasses
 import os
 import pickle
+import shutil
 import tempfile
 import types
 import unittest
@@ -13,10 +14,10 @@ from unittest import mock
 import numpy as np
 
 from bake.land import solve_regions as sr
-from bake.land import window_solve
+from bake.land import window_pieces, window_solve
 from bake.land.held import Asked, Held
 from bake.land.window_pieces import value_bytes
-from bake.shared import code_ran, native, piece_runner, surface_resume
+from bake.shared import code_ran, common, native, native_cache, piece_runner, surface_resume
 from bake.shared.store import Store
 
 STEP, OTHER_STEP = "solve_regions.land.real", "solve_regions.land.trial-a"
@@ -68,6 +69,10 @@ class Small:
 
 def solve(problem):
     return {"names": [room["name"] for room in problem.rooms.values()], "shifts": problem.shifts}
+
+
+def water():
+    return common.WATERY
 
 
 def completed(solved, beside):
@@ -248,6 +253,44 @@ class FilesAndCode(Fixture):
         self.assert_solved_all(regions, "file " + path)
         self.assertEqual({payload["read"] for payload in results.values()}, {"22"})
 
+    def test_a_file_a_module_read_at_its_import_wakes_the_windows(self):
+        self.solve = lambda problem: dict(solve(problem), wet=[terrain for terrain in ("FIELD", "WATER") if terrain in water()])
+        regions, _ = self.run_pass()
+        word_list = "checkout/data/vocab/terrain_kinds.json"
+        named = self.named(regions.blocks[0])
+        self.assertIn(word_list, named)
+        other = os.path.join(self.folder, "checkout")
+        for name in named:
+            path = os.path.join(other, os.path.relpath(name, "checkout"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            shutil.copy(os.path.join(common.PROJECT, os.path.relpath(name, "checkout")), path)
+        with mock.patch.dict(window_pieces.PATHS, {"checkout": other}):
+            self.assertEqual(self.run_pass()[0].solving, [])
+            with open(os.path.join(other, os.path.relpath(word_list, "checkout")), "a", encoding="utf-8") as handle:
+                handle.write(" ")
+            self.assert_solved_all(self.run_pass()[0], "file " + word_list)
+
+    @unittest.skipUnless(native_cache.compiler_for("c"), "no C compiler")
+    def test_another_compiler_solves_every_window(self):
+        with mock.patch.dict(os.environ, {"MUME_CACHE": os.path.join(self.folder, "cache")}), mock.patch.dict(native._LOADED, clear=True):
+            self.run_pass()
+            self.assertEqual(self.run_pass()[0].solving, [])
+            with mock.patch.object(native_cache, "compiler_version", return_value="another compiler"):
+                self.assert_solved_all(self.run_pass()[0], "kernel")
+
+    @unittest.skipUnless(native_cache.compiler_for("c"), "no C compiler")
+    def test_the_kernel_that_counts_is_the_one_that_runs(self):
+        with mock.patch.dict(os.environ, {"MUME_CACHE": os.path.join(self.folder, "cache")}), mock.patch.dict(native._LOADED, clear=True):
+            with mock.patch.dict(os.environ, {"MUME_BAKE_NATIVE": "off"}):
+                loop = window_pieces.kernel_running()
+            built = window_pieces.kernel_running()
+            with mock.patch.object(native_cache, "compiler_version", return_value="another compiler"):
+                self.assertEqual(window_pieces.kernel_running(), built)
+            with mock.patch.dict(native._LOADED, {"story_sweeps": None}):
+                failed = window_pieces.kernel_running()
+        self.assertEqual((loop["kernel"], loop["library"], failed["kernel"], failed["library"]), ("python", None, "python", None))
+        self.assertEqual((built["kernel"], built["library"].startswith("story_sweeps-")), ("c", True))
+
     def test_a_file_only_the_preparing_opens_wakes_nothing(self):
         self.prepared_from = self.file("map.txt")
         regions, _ = self.run_pass()
@@ -280,7 +323,8 @@ class FilesAndCode(Fixture):
             code = code_ran.load(tx, STEP, pickle.loads(self.piece(block))["code_set"])
             self.assertIn("tests/test_window_pieces.py", code)
             self.assertIn("bake/shared/native.py", code)
-            self.assertEqual("bake/shared/story_sweeps.c" in code, native.kernel_status("story_sweeps")["kernel"] == "c")
+            self.assertIn("bake/shared/native_cache.py", code)
+            self.assertEqual("bake/shared/story_sweeps.c" in code, native.library("story_sweeps") is not None)
             self.assertTrue({"bake/land/solve_regions.py", "bake/land/window_pieces.py"}.isdisjoint(code))
 
     def test_other_code_solves_the_windows_that_ran_it(self):

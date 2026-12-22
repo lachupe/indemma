@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+import os
 import pickle
 import struct
 import time
@@ -69,18 +70,24 @@ def problem_sums(problem):
         if field.name not in BY_PART or value is None:
             sums[field.name] = _sum(value)
             continue
-        parts = value._asdict() if isinstance(value, tuple) else value
+        parts = value._asdict() if isinstance(value, tuple) else dict(value.items())
         sums[field.name] = _sum(list(parts))
         sums.update(("%s.%s" % (field.name, name), _sum(part)) for name, part in parts.items())
     return sums
 
 
+def kernel_running():
+    """What sweeps the story in this process now: the C kernel by the file name of the library that is loaded, which native_cache makes of its
+    source, its flags and the compiler's version, or the Python loop and why."""
+    library = native.library("story_sweeps")
+    return dict(native.kernel_status("story_sweeps"), library=os.path.basename(library._name) if library is not None else None)
+
+
 def window_sums(problem):
     """All a window's solve hangs on but its code and its files: problem_sums(), and beside them the versions of Python and numpy, the switches
-    that change what a bake makes, and whether the story's C kernel runs or its Python loop (the report says which)."""
-    native.story_sweeps()
+    that change what a bake makes, and what sweeps the story (kernel_running())."""
     return dict(problem_sums(problem), **{"python and numpy": _sum(code_ran.interpreter()), "switches": _sum(manifest.knobs()),
-                                          "kernel": _sum(native.kernel_status("story_sweeps"))})
+                                          "kernel": _sum(kernel_running())})
 
 
 def recorded_solve(problem):
