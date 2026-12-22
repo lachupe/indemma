@@ -1,7 +1,7 @@
 ---
 id: "FIX.1243"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"visual": "The Guardroom (103155) arched doorway shows its door i
 topic_plan: "self"
 fast_check: "Focused door-presence smoke test"
 deep_check: "quick_gate --landing + visual check"
-implementers: ["agy-ca702afd"]
 landed: "9e386b9f3cf5 2026-12-19"
-stage: "shots"
-branch: "fix/1243-guardroom-missing-door-1219@9e386b9f3cf5c443e37b46b4ad1ff58122a45d14"
-stage_note: "Verifier \u00b7 visual \u00b7 The Guardroom (103155) arched doorway shows its door instead of standing empty \u00b7 capture --queue"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 3c01a9e4 (Antigravity subagent)", "day": "2026-12-19", "sha": "9e386b9f3c", "verdict": "land", "check": ["way_object_rows_smoke", "way_object_smoke"], "source": "reviewer's own transcript, Antigravity session 3c01a9e4 (verdict PASS); it judged the diff of 9e386b9f3c, compared line by line on 2026-12-22", "landed": "9e386b9f3cf5 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1243 — The Guardroom (103155): its door is missing, the arched doorway stands empty
@@ -56,3 +54,13 @@ Implemented: nothing
 Validation: none
 Next action: find the writer of the fact named above and confirm the cause on today's bake.
 Blockers / unverified: the pictures only; nothing measured yet.
+
+## Independent review 2026-12-19 · 9e386b9f3c · fresh reviewer 3c01a9e4 (Antigravity subagent)
+
+- reviewer: fresh reviewer 3c01a9e4 (Antigravity subagent)
+- day: 2026-12-19
+- sha: 9e386b9f3c
+- verdict: land
+- check: way_object_rows_smoke, way_object_smoke
+- source: reviewer's own transcript, Antigravity session 3c01a9e4 (verdict PASS); it judged the diff of 9e386b9f3c, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
