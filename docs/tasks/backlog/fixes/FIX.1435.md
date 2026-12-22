@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Editing a labelled, an off and a {$1} rule in Line fate keeps what was not edited"}
+topic_plan: "self"
+fast_check: "tests/line_fates_smoke.gd"
+deep_check: "tests/client_settings_smoke.gd"
 ---
 
 # FIX.1435 — Line fate: an edit loses the rule's label and a mark's {$1} part and switches an off rule on
