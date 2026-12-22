@@ -57,3 +57,7 @@ The user asked (2026-12-12): "Landmark ticket present? Model request present?" S
 
 - Landmark ticket: yes, in part. FEAT.137 (landmarks plan; D3 Isengard is one room, T9 Isengard: ring wall, Orthanc, the dike, the Crack, the east arm) and FEAT.152 (lore study, Isengard and Orthanc entry) carry Isengard as a landmark; no landmark ticket is specific to the gates and the guard tower beyond this one.
 - Model request: the ticket is FEAT.72 (Isengard tower models: Orthanc north of the gates, and the guard tower at the gates), open. docs/model-requests.md has no row for an Isengard gate, guard tower or Orthanc model (searched Isengard, Orthanc, tower); a row should be added by FEAT.72 through indemma-request-model.
+
+## Note 2026-12-22
+
+2026-12-22: the stand-in gate arch at 18516 is taken out again (89250b8e59): it stood loose on open ground, against the user's rule of 2026-12-17 'Never put a single archway anywhere. Never' (ADR 0427). Open: the gates of Isengard in a ring wall and Orthanc behind them, both waiting for the models of FEAT.72. The guard tower's entrance stays in the package. Visual acceptance: pending.
