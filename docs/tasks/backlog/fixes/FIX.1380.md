@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/command_engine_smoke.gd and tests/client_verbs_smoke.gd"
 deep_check: "quick_gate; a live session typing the listed lines"
 implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client", "mume-19"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/client-script-1221"
 worktree: "mume3d-client-1221"
-stage_note: "reviewed twice, tests green; gate follows"
+stage_note: "package nobake1222a"
 assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-client-1221", "branch": "feat/client-script-1221", "started": "2026-12-21T21:56:01Z"}
 ---
 

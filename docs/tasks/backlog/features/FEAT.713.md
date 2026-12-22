@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_status_page.py"
 deep_check: "tests/test_status_priority.py, test_status_topic.py, test_status_board.py, test_status_accept.py, test_status_messages.py"
 implementers: ["Orga", "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/status-page-calm-1221@071d3a5337"
 worktree: "mume3d-boardcalm"
-stage_note: "tools only, no bake; restart the board service after landing"
+stage_note: "package nobake1222a"
 assignment: {"session": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17", "name": "Orga", "machine": "archalpha", "worktree": "mume3d-boardcalm", "branch": "feat/status-page-calm-1221@071d3a5337", "started": "2026-12-21T22:50:41Z"}
 ---
 

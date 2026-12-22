@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/client_scripts_smoke.gd"
 deep_check: "quick_gate; #script on and the manual's two scripts in a live session"
 implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/client-script-1221"
 worktree: "mume3d-client-1221"
-stage_note: "reviewed twice, tests green; gate follows"
+stage_note: "package nobake1222a"
 assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-client-1221", "branch": "feat/client-script-1221", "started": "2026-12-21T21:55:20Z"}
 ---
 
