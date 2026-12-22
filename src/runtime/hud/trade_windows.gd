@@ -436,16 +436,17 @@ func show_item(number: int, on_text: Callable) -> bool:
 		AutoCommands.SOURCE_SHOP, text, true, shop)
 	return way != QuietRead.Way.NONE
 
-## An item's question that ended without the keeper's words (refused, stopped, failed, cancelled): its asker hears why.
 func on_answer_ended(op: Dictionary) -> void:
 	var id: String = str(op.get("id", ""))
 	var how: String = str(op.get("status", ""))
 	if not _answers.has(id) or how in ["sent", "running", "done"]:
 		return
-	var reason: String = str(op.get("reason", "")) if op.get("reason") != null else ""
+	var reason: String = TradeState.reason_words(op).trim_suffix(".")
 	var what: String = TradeState.label_of(str(op.get("action", "")))
-	(_answers[id] as Callable).call("%s: %s." % [what.left(1).to_upper() + what.substr(1), reason if not reason.is_empty() else how])
-	_answers.erase(id)
+	var words: String = "%s: %s." % [what.left(1).to_upper() + what.substr(1), reason if not reason.is_empty() else how]
+	(_answers[id] as Callable).call(TradeState.unclear_words(op) if TradeState.may_have_gone_through(op) else words)
+	if not bool(op.get("given_up", false)):
+		_answers.erase(id)
 
 ## Sell (FEAT.32) asked from the inventory: one shop.sell with `selectors`, the last carried first, as the shop window's
 ## Sell asks it. The request's id, or "" where it was refused here (state.last_refusal says why).

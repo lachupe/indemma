@@ -287,7 +287,7 @@ def main(argv=None):
     ap.add_argument('--map', default=store_paths.map_path())
     ap.add_argument('--match', default=os.path.join(ROOT, 'data/world/pandora_match.json'))
     ap.add_argument('--areas', default=os.path.join(ROOT, 'data/world/pandora_areas.json'))
-    ap.add_argument('--spaces', required=True, help="the client's own list (tools/spaces.gd rooms)")
+    ap.add_argument('--spaces', required=True, help="the client's own list (tools/found.gd bake-input --out=FILE)")
     ap.add_argument('--sheet', required=True, help='the sheets to draw, a JSON list')
     ap.add_argument('--out', required=True)
     ap.add_argument('--found', default=found_layer.PATH,

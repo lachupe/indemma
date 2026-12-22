@@ -785,12 +785,6 @@
   "tools/room_mobs.gd": {
    "max-line-length": 2
   },
-  "tools/spaces.gd": {
-   "max-line-length": 1
-  },
-  "tools/surface_index_probe.gd": {
-   "max-line-length": 1
-  },
   "tools/surface_owns_probe.gd": {
    "max-line-length": 1
   },

@@ -76,8 +76,8 @@ var receipts_label := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var receipts_scroll: ScrollContainer = HudStyle.scroll_body(receipts_label)
 var buy_receipt: ActionReceipt = add_receipt(["shop.buy", "shop.show"])
 var sell_receipt: ActionReceipt = add_receipt(["shop.sell", "shop.value"])
-var _asked_pieces: Dictionary[String, int] = {}
 var _deal_at_ask: Dictionary = {}
+var _showing: bool = false
 var yours_controls: Dictionary = {}
 var yours_picked: String = ""
 var mend_picked: String = ""
@@ -207,6 +207,9 @@ func _init() -> void:
 	visibility_changed.connect(func() -> void:
 		if not visible:
 			clear_show_info())
+	buy_receipt.settled.connect(func() -> void:
+		_showing = false
+		update_buttons())
 	buy_button.name = "BuyButton"
 	buy_button.pressed.connect(buy_chosen)
 	count.name = "BuyCount"
@@ -364,12 +367,15 @@ func open_for(who: String, shop_trade: String = "", shop_mends: bool = false) ->
 	expanded.clear()
 	chosen = {}
 	visit += 1
+	_showing = false
 	show_texts.clear()
 	show_box.visible = false
 	narrow.text = ""
 	confirm.visible = false
 	_pending_sale = []
 	reset_footer()
+	if state != null and not state.unclear_buy.is_empty():
+		buy_receipt.unclear(TradeState.unclear_words({"action": "shop.buy"}))
 	title.text = who if not who.is_empty() else "Shop"
 	tabs.set_tab_hidden(TAB_IDS.find("mend"), not mends)
 	visible = true
@@ -492,7 +498,7 @@ func rebuild_stock() -> void:
 
 func empty_words(answer: Dictionary) -> String:
 	if answer.is_empty():
-		if state != null and state.supported and (state.lists.is_empty() or pending()):
+		if state != null and state.supported and (state.lists.is_empty() or pending("shop.list")):
 			return "Asking the keeper…"
 		return "Nothing listed yet · type what you want and press Enter to ask the keeper"
 	var typed: String = narrow.text.strip_edges()
@@ -630,9 +636,7 @@ func choose(number: int, piece: int = -1) -> void:
 		item.select(0)
 		on_stock_selected()
 
-func buy_chosen() -> String:
-	if chosen.is_empty():
-		return ""
+func chosen_piece() -> Dictionary:
 	var number: int = int(chosen["number"])
 	var args: Dictionary = {"number": number}
 	var piece: int = int(chosen.get("piece", -1))
@@ -642,9 +646,14 @@ func buy_chosen() -> String:
 			args["number"] = int(known[piece]["number"])
 		else:
 			args["piece"] = piece + 1
-	elif int(count.value) > 1:
+	return args
+
+func buy_chosen() -> String:
+	if chosen.is_empty():
+		return ""
+	var args: Dictionary = chosen_piece()
+	if int(chosen.get("piece", -1)) < 0 and int(count.value) > 1:
 		args["count"] = int(count.value)
-	_asked_pieces["shop.buy"] = int(args.get("count", 1))
 	_deal_at_ask = state.last_deal if state != null else {}
 	return ask("shop.buy", args)
 
@@ -661,18 +670,28 @@ func show_number() -> int:
 
 func show_chosen() -> String:
 	var number: int = show_number()
-	if number < 0 or pending():
+	if number < 0 or _showing or pending("shop.show"):
 		return ""
-	if feature != null and feature.can_show_quietly() and feature.show_item(number, show_reply.bind(number, visit)):
-		buy_receipt.pending("Show: asked the keeper…")
-		return "quiet"
+	if feature != null and feature.can_show_quietly():
+		_showing = true
+		if feature.show_item(number, show_reply.bind(number, visit)):
+			if _showing and not pending("shop.buy"):
+				buy_receipt.pending("Show: asked the keeper…")
+			update_buttons()
+			return "quiet"
+		_showing = false
 	return ask("shop.show", {"number": number})
 
 func show_reply(text: String, number: int, requested_visit: int) -> void:
-	if not visible or visit != requested_visit:
+	if visit != requested_visit:
+		return
+	_showing = false
+	if not visible:
 		return
 	shown_for(number, text)
-	buy_receipt.done("Show: done.")
+	if buy_receipt.is_pending() and not pending("shop.buy"):
+		buy_receipt.done("Show: done.")
+	update_buttons()
 
 func shown_for(number: int, text: String) -> void:
 	if number >= 0:
@@ -729,7 +748,8 @@ func report_done(op: Dictionary, receipt: ActionReceipt, what: String) -> void:
 	var paid: String = str(deal.get("amount_text", ""))
 	var verb: String = "Bought" if kind == "buy" else "Sold"
 	var price: String = (" (%s)" % paid) if not paid.is_empty() else ""
-	var asked: int = int(_asked_pieces.get(action, 1))
+	var args: Dictionary = op["args"]
+	var asked: int = int(args.get("count", 1)) if kind == "buy" else (args["items"] as Array).size()
 	if not items.is_empty() and items.size() < asked:
 		receipt.partial("%s %d of %d: %s%s" % [verb, items.size(), asked, went, price])
 	else:
@@ -859,7 +879,6 @@ func sell(items: Array, confirmed: bool = false) -> String:
 	for item: Dictionary in ordered:
 		for i: int in range(maxi(1, int(item.get("count", 1)))):
 			selectors.append(str(item["target"]))
-	_asked_pieces["shop.sell"] = selectors.size()
 	_deal_at_ask = state.last_deal if state != null else {}
 	return ask("shop.sell", {"items": selectors})
 
@@ -1041,12 +1060,16 @@ func purse_copper() -> int:
 
 func update_buttons() -> void:
 	var open_shop: bool = state == null or not state.closed
-	show_button.disabled = chosen.is_empty() or state == null or not (state.offers("shop.show") or feature != null) or pending()
+	show_button.disabled = chosen.is_empty() or state == null or not (state.offers("shop.show") or feature != null) or _showing or pending("shop.show")
 	enable(buy_button, "shop.buy", not chosen.is_empty() and open_shop)
 	var many: int = int(count.value) if int(chosen.get("piece", -1)) < 0 else 1
 	var price: Array = prices.get(Vector2i(int(chosen.get("number", -99)), int(chosen.get("piece", -1))), [-1, false])
 	var each: int = int(price[0])
-	buy_button.text = "Buy %d" % many if not chosen.is_empty() else "Buy"
+	if chosen.is_empty():
+		buy_button.text = "Buy"
+	else:
+		var again: bool = state != null and state.unclear_buy == TradeState.piece_asked(chosen_piece())
+		buy_button.text = "Buy again" if again else "Buy %d" % many
 	buy_total.text = ("= %s" if bool(price[1]) else "≈ %s") % TradeState.money(each * many) if each >= 0 else "= —"
 	var past_purse: bool = each >= 0 and purse_copper() >= 0 and each * many > purse_copper()
 	HudStyle.tint(buy_total, &"warning" if past_purse else &"text_dim")

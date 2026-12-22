@@ -32,7 +32,6 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import compress  # noqa: E402
 import packer  # noqa: E402
 import sign  # noqa: E402
 
@@ -98,10 +97,6 @@ def plan(base, new, expect_base=None):
     return made
 
 
-def sha256_file(path):
-    return compress.sha256_file(path)
-
-
 def make(base_path, new_path, chunks_dir, out, key=None, pem=None, share=SHARE, budget_gb=BUDGET_GB,
          over_budget=False, expect_base=None, sign_it=True, say=print):
     """Writes DELTA_DIR; returns the delta manifest."""
@@ -122,7 +117,7 @@ def make(base_path, new_path, chunks_dir, out, key=None, pem=None, share=SHARE, 
     missing = []
     for chunk in chunks:
         path = os.path.join(chunks_dir, chunk["file"])
-        if not os.path.isfile(path) or os.path.getsize(path) != chunk["bytes"] or sha256_file(path) != chunk["sha256"]:
+        if not os.path.isfile(path) or os.path.getsize(path) != chunk["bytes"] or packer.sha256_of(path) != chunk["sha256"]:
             missing.append(chunk["file"])
     if missing:
         raise Refused(f"delta.py: refused: {len(missing)} chunks missing or not matching in {chunks_dir}, e.g. "

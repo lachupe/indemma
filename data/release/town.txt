@@ -29,24 +29,20 @@ meshy-mannish/Bree_Village.glb
 meshy-mannish/Bree_Village_Image_0.jpg
 meshy-mannish/Cozy_Cottage.glb
 meshy-mannish/Cozy_Cottage_Image_0.jpg
-meshy-mannish/Cozy_Cottage_Image_2.jpg
 meshy-mannish/Gabled_Timber_House.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-mannish/Gabled_Timber_House_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-mannish/Medieval_Cottage.glb
 meshy-mannish/Medieval_Cottage_Image_0.jpg
 meshy-mannish/Moss_Cottage.glb
 meshy-mannish/Moss_Cottage_Image_0.jpg
-meshy-mannish/Moss_Cottage_Image_3.jpg
 meshy-mannish/Overgrown_Watchtower.glb
 meshy-mannish/Overgrown_Watchtower_Image_0.jpg
-meshy-mannish/Overgrown_Watchtower_Image_2.jpg
 meshy-mannish/Prancing_Pony_Inn.glb
 meshy-mannish/Prancing_Pony_Inn_Image_0.jpg
 meshy-mannish/Residential_House.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-mannish/Residential_House_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-mannish/Stone_Watchtower.glb
 meshy-mannish/Stone_Watchtower_Image_0.jpg
-meshy-mannish/Stone_Watchtower_Image_2.jpg
 meshy-mannish/Stonewatch_Tower.glb
 meshy-mannish/Stonewatch_Tower_Image_0.jpg
 meshy-mannish/Timber_Gatehouse.glb
@@ -54,7 +50,6 @@ meshy-mannish/Timber_Gatehouse_Image_0.jpg
 meshy-mannish/Timber_Gatehouse_Image_2.jpg
 meshy-mannish/Timbered_House.glb
 meshy-mannish/Timbered_House_Image_0.jpg
-meshy-mannish/Timbered_House_Image_2.jpg
 meshy-mannish/Tudor_Cottage.glb
 meshy-mannish/Tudor_Cottage_Image_0.jpg
 meshy-shire/Hobbit_Dome_Hole.glb

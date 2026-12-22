@@ -17,6 +17,7 @@ import status_reconcile
 import status_service
 import status_store
 import status_work
+import task_index
 
 DEFAULT = {"limit": 1, "reserve": 20, "budget": 0, "claude": False}
 ACTIVE = ("starting", "running")
@@ -116,7 +117,7 @@ def eligible(ticket, records, events):
 
 
 def ticket_checks(board, jobs):
-    records = {row["id"]: row for row in board["records"]}
+    records = task_index.by_id(board["records"])
     listed = status_board.tracks(board.get("goals", ""), board["records"])
     ids = {t["id"] for r in listed for t in r["tickets"] if t["column"] != "closed"}
     events = {ticket: [] for ticket in ids}
@@ -166,6 +167,7 @@ def control(action, board=None):
             ticket, topic = action.get("ticket"), action.get("topic")
             if not isinstance(ticket, str) or not status_board.TICKET.fullmatch(ticket) or not isinstance(topic, str):
                 return 400, "Choose a ticket and topic"
+            ticket = task_index.by_id(board["records"]).current(ticket)
             tracks = status_board.tracks(board["goals"], board["records"])
             if not any(t["name"] == topic and ticket in {item["id"] for item in t["tickets"]} for t in tracks):
                 return 409, "Ticket is no longer listed on this topic"
@@ -227,7 +229,8 @@ def board_at(root):
     if not ref:
         raise ValueError("No main revision available")
     board = dict(main=ref, goals=status_store.git(root, "show", f"{status_board.records.REF}:{status_board.GOALS}").stdout,
-                 records=status_board.records_at(root), events=status_store.read_events())
+                 records=status_board.records_at(root))
+    board["events"] = task_index.by_id(board["records"]).events(status_store.read_events())
     return status_reconcile.project(board)
 
 
