@@ -32,8 +32,7 @@ reported. The client invents detail inside a state, never a state.
 | `src/runtime/map/horizon_landmarks.gd` | `HorizonLandmarks`: `data/landmarks.json` resolved to cells; which parts a room sees |
 | `src/runtime/world/map_horizon.gd` | `MapHorizon`: the distant map batch, darkened with `set_darkness()` and `set_tint()` (residency is in the world-streaming doc) |
 | `src/runtime/world/shaders/water_reach.gdshader`, `waterfall.gdshader`, `water_surface.gdshader`, `water.gdshaderinc`, `water_level.gdshaderinc` | reach water, falls, the sheet over a room under water, shared ripples, the reaches' levels for the land shader |
-| `src/runtime/world/shaders/sky.gdshader` | the dome; colours authored in sRGB, converted once on Forward+ and Mobile |
-| `src/runtime/world/shaders/sky_volumetric.gdshader`, `sky_dome.gdshaderinc` | the dome with volumetric clouds (half-resolution pass); the body both share |
+| `src/runtime/world/shaders/sky.gdshader`, `sky_dome.gdshaderinc` | the dome and its body; colours authored in sRGB, converted once on Forward+ and Mobile |
 | `src/runtime/world/shaders/horizon_relief.gdshader`, `horizon.gdshader` | the horizon's relief and landmarks; the distant map's tiles (`sky_tint`) |
 | `data/landmarks.json` | the horizon's landmarks (`ered_luin`, `fornost`) |
 | `data/overlays/readings_water.json` | per-room `water_pace` and `waterfall`, written by `tools/readings_water.py` |
@@ -188,11 +187,8 @@ does.
   - It takes the hour's zenith and horizon colours, with the sun and the moon at true height.
   - The moon is a sphere lit from the sun's side, which is its phase. Stars turn about the pole.
   - Clouds cover as much as the weather says. The Darkness is a brown shroud.
-  - Game > Graphics > Sky clouds (FEAT.378): Flat, the one noise layer (as shipped, and always on Compatibility), or
-    Volumetric, the same pattern ray-marched through a slab in the half-resolution pass (`sky_volumetric.gdshader`).
-    The volume gives way to the flat layer under a roof and once the map is read, and is never in the radiance
-    cubemap. Measured at the full map on the RTX 3060 Ti: about +1 to +3 ms GPU in first person under cloud, within
-    noise in the play and survey views ([study](../references/volumetric-clouds-2026-11-27.md)).
+  - The clouds are one flat noise layer on every renderer; there is no clouds setting. The ray-marched look of
+    FEAT.378 was retired by the user (ADR 0527); a stored `sky_clouds` word is ignored.
   - Under a roof or rock the flat backdrop takes over.
   - The shader keeps no clock of its own: every value comes from the game, so a capture shows the game's frame.
 - `SkyPreview` (the Sky menu) takes over the clock, weather or ground until "Follow the game". Whatever MUME says

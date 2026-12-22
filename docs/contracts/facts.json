@@ -13630,7 +13630,7 @@
   },
   {
    "id": "render.warm_features",
-   "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it; a Graphics row's choice (water, clouds, atmosphere) is a feature too: the chosen one compiles at start on every scope, another is held at the old word until FeatureWarm has compiled its kinds (ADR 0420)",
+   "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it; a Graphics row's choice (water, atmosphere) is a feature too: the chosen one compiles at start on every scope, another is held at the old word until FeatureWarm has compiled its kinds (ADR 0420)",
    "stage": "game runtime",
    "owner": "src/runtime/render/feature_groups.gd:FeatureGroups",
    "record": "user graphics settings: warm_scope",

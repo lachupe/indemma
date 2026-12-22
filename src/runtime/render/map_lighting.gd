@@ -1101,7 +1101,6 @@ func apply_sky(burst: float) -> void:
 		"shown": shown, "flash": burst,
 		"daylight": hours["daylight"], "warmth": hours["warmth"], "moon_light": hours["moon"],
 		"cloud": mix["cloud"], "storm": mix["storm"], "snow": mix["snow"], "darkness": mix["darkness"],
-		"reading": 1.0 - closeness(),
 	}
 	if clock != null and clock.known():
 		var fullness: float = clock.moon_fullness()

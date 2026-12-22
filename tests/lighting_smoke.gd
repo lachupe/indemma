@@ -806,7 +806,7 @@ func choice_hold_checks(lighting: MapLighting) -> void:
 	lighting.refresh_lighting()
 	var shown: Dictionary = FeatureGroups.live_words(false)
 	var switched: Dictionary = {}
-	for key: String in [GraphicsSettings.WATER_KEY, GraphicsSettings.SKY_CLOUDS_KEY]:
+	for key: String in [GraphicsSettings.WATER_KEY]:
 		for word: String in FeatureGroups.CHOICES[key]:
 			var feature: String = FeatureGroups.feature_of(key, word, method)
 			if not switched.has(key) and feature != FeatureGroups.feature_of(key, str(shown[key]), method):

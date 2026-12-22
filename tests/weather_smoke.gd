@@ -597,28 +597,10 @@ func sky_dome() -> void:
 	lighting.on_weather_event({"kind": "lightning", "level": "none", "text": "The lightning has stopped."})
 	check(seen.size() == 1, "but its stopping is not")
 	check(SkyDome.noise() != null and SkyDome.noise() == SkyDome.noise(), "The clouds' texture is made once")
-	# Graphics > Sky clouds (FEAT.378): the volumetric look swaps the shader and keeps every value; the volume gives way to the
-	# flat layer under rock and when the map is read.
-	check(lighting.dome.clouds == "flat" and lighting.dome.material.shader == SkyDome.SHADER, "Flat clouds as shipped")
-	lighting.dome.clouds_wanted = "volumetric"
-	run_for(lighting, clock, 3.0)
-	check(lighting.dome.material.shader == SkyDome.VOLUME_SHADER and lighting.dome.material.get_shader_parameter("cloud_detail") != null,
-		"Volumetric clouds draw with the volume's shader and its detail")
-	check(float(lighting.dome.values["volume"]) > 0.99, "and show in the open")
-	check(is_equal_approx(float(lighting.dome.material.get_shader_parameter("cloud_cover")), float(lighting.dome.values["cloud_cover"])),
-		"with the same cover as the flat layer")
-	lighting.frame(MapLighting.FAR_ZOOM * 2.0)
-	run_for(lighting, clock, 2.0)
-	check(float(lighting.dome.values["volume"]) < 0.01, "Reading the map, the flat layer stands in for the volume")
-	lighting.frame(21.0)
-	lighting.sky = SkyRule.UNDERGROUND
-	run_for(lighting, clock, 3.0)
-	check(float(lighting.dome.values["volume"]) < 0.01, "and under rock there is none")
-	lighting.sky = SkyRule.OPEN
-	lighting.dome.clouds_wanted = "flat"
+	ProjectSettings.set_setting("%s/sky_clouds" % GraphicsSettings.SECTION, "volumetric")
 	run_for(lighting, clock, 1.0)
-	check(lighting.dome.material.shader == SkyDome.SHADER and float(lighting.dome.values["volume"]) == 0.0, "Back to flat")
-	check(lighting.dome.detail() != null and lighting.dome.detail() == lighting.dome.detail(), "The volume's detail is made once")
+	check(lighting.dome.material.shader == SkyDome.SHADER, "FEAT.723: a stored retired sky clouds word draws the one sky")
+	ProjectSettings.set_setting("%s/sky_clouds" % GraphicsSettings.SECTION, null)
 	for node: Node in made: node.queue_free()
 	await process_frame
 
