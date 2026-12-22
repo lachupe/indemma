@@ -14,6 +14,8 @@ verification: {"visual": "The sides in the measured table look closed at eye hei
 topic_plan: "self"
 fast_check: "tests/test_closed_sides_look.py"
 deep_check: "bake, whole-map count of closed sides, pictures"
+implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+review: {"reviewer": "fix375-review-5", "model": "opus", "day": "2026-12-22", "sha": "a16eab64f86f", "verdict": "land", "check": ["test_closed_sides_look.py"], "remaining": "11435 south and 117141 west are not cured; 5443 north and 5444 south were not looked at; stouter fence posts need a model; pictures after the bake", "source": "arch: storage/mapedit-batch/1221/wave3/fix375/REVIEW-5.md; it said FIX FIRST for one test limit only, no new review needed; that limit was changed in d303cbfbbc by the user's word", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f"}
 ---
 
 # FIX.375 — Sides without an exit look open and walkable (Greenway hills, the Greyflood fields; MAPEDIT.345, 349, 369, 382, 403, 406, 407, 410, 411)
@@ -115,3 +117,15 @@ Branch fix/375-closed-sides-main-1222 @ 44d0599d3a, one commit on main 89cca6448
 ## The user's answer, 2026-12-22
 
 Asked whether the lower limit of low closed sides (d_soft_closed in tests/doors_census_ratchet.json) may go from 3,000 to 2,000, the user said: "Yes, 2,000". Done on fix/375-closed-sides-main-1222.
+
+## Independent review 2026-12-22 · a16eab64f86f · fix375-review-5
+
+- reviewer: fix375-review-5
+- model: opus
+- day: 2026-12-22
+- sha: a16eab64f86f
+- verdict: land
+- check: test_closed_sides_look.py
+- remaining: 11435 south and 117141 west are not cured; 5443 north and 5444 south were not looked at; stouter fence posts need a model; pictures after the bake
+- source: arch: storage/mapedit-batch/1221/wave3/fix375/REVIEW-5.md; it said FIX FIRST for one test limit only, no new review needed; that limit was changed in d303cbfbbc by the user's word
+- recorded_by: c6c9811a-82aa-45a9-bad3-5069b77dd55f
