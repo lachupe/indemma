@@ -90,3 +90,10 @@ Pictures:
 - <storage>/ticket-shots/1116-m1115at/MAPEDIT.485/11543-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/town-gates gone (2026-12-01); back to the open pool.
+
+## Decision of the user, 2026-12-22
+
+Asked "Tharbad's north gate: the big gate tower as the whole room?", with a sketch of the choices (the tower at full size, the
+tower at two thirds, the south gate's gatehouse), the user answered: "Yes, big tower". So `Tharbad_Gate_Tower` stands as room
+11543 at its own size, unscaled, centred on the gate line, see-through while the character stands in it, with a timber gate in
+its passage. It was missing because the ring's rule named 11215, the room outside, and the gate's row is 11543.
