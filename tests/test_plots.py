@@ -1,23 +1,28 @@
+import contextlib
+import copy
+import io
 import itertools
 import json
 import os
 import sys
+import tempfile
 import unittest
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 from typing import ClassVar
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake.edges import plots, way_sides  # noqa: E402
+from bake.edges import doors, plots, records, way_sides  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.side_records import house_type, kit_house, plot_house  # noqa: E402
 from bake.shared import paths  # noqa: E402
 from bake.verification import place_checks  # noqa: E402
 from tests.test_edges_doors import way as real_way  # noqa: E402
 from tests.test_edges_doors import world as real_world  # noqa: E402
-from tools.house_lab import bree_crowns, plot_houses, trade_front  # noqa: E402
+from tools.house_lab import bree_crowns, laid_town, plot_houses, trade_front  # noqa: E402
 
 STORED = sorted(name.removesuffix(".json") for name in os.listdir(os.path.join(ROOT, plots.FOLDER)))
 FRAME = "space:made-up"
@@ -229,6 +234,72 @@ class Table(unittest.TestCase):
     def test_a_design_nobody_built_stops_the_step(self):
         with self.assertRaises(plots.NoPlot):
             plots.built([{"rooms": ["1"], "design": "nobody-built-this"}])
+
+
+class ReadAgain(unittest.TestCase):
+    ROWS: ClassVar[dict] = {"1": row(0, 0), "3": row(0, -1, sky="open")}
+    STATED: ClassVar[dict] = {"kind": "door", "said": "stated"}
+    UNSAID: ClassVar[dict] = {"kind": "door", "said": "context"}
+
+    def doorways(self, sides):
+        made = plots.table([house("1")], {FRAME: {"rooms": self.ROWS}}, list(sides.values()))
+        return sorted(plots.Plot.read(made[0]["design"]).cells[(0, 0)])
+
+    def read_again(self, baked, reading, door_flags=("HIDDEN",)):
+        flags = ("EXIT", "DOOR")
+        step = real_world({"1": {"south": real_way(["3"], flags, door_flags)}, "3": {"north": real_way(["1"], flags, door_flags)}}, [("1", "south", "3")])
+        sides = {baked["key"]: copy.deepcopy(baked)}
+        with mock.patch.object(doors, "door_read", return_value=reading):
+            laid_town.read_again(sides, records.Records(step))
+        return sides
+
+    def test_a_way_the_last_bake_read_as_it_is_read_now_keeps_its_row(self):
+        for baked, reading, door_flags in ((way("1", "south", "3", secret=True), self.UNSAID, ("HIDDEN",)), (way("1", "south", "3", secret=True, covered=False), self.STATED, ("HIDDEN",)),
+                                           (way("1", "south", "3"), self.UNSAID, ())):
+            self.assertEqual(self.read_again(baked, reading, door_flags), {baked["key"]: baked})
+
+    def test_a_reading_changed_since_the_last_bake_changes_the_design(self):
+        for was_covered, reading, before, after in ((True, self.STATED, [], ["south"]), (False, self.UNSAID, ["south"], [])):
+            baked = way("1", "south", "3", secret=True, covered=was_covered)
+            self.assertEqual(self.doorways({baked["key"]: baked}), before)
+            self.assertEqual(self.doorways(self.read_again(baked, reading)), after)
+
+    def test_a_door_hidden_since_the_last_bake_is_no_doorway(self):
+        baked = way("1", "south", "3")
+        self.assertEqual(self.doorways({baked["key"]: baked}), ["south"])
+        self.assertEqual(self.doorways(self.read_again(baked, self.UNSAID)), [])
+
+    def test_a_way_gone_since_the_last_bake_is_no_doorway(self):
+        step = real_world({"1": {}, "3": {}}, [("1", "south", "3")])
+        sides = {baked["key"]: baked for baked in (way("1", "south", "3"), way("1", "west", "9"))}
+        self.assertEqual(self.doorways(sides), ["south", "west"])
+        laid_town.read_again(sides, records.Records(step))
+        self.assertEqual(sides, {})
+        self.assertEqual(self.doorways(sides), [])
+
+    def test_a_neighbour_roofed_over_since_the_last_bake_holds_the_wall(self):
+        rows = {**self.ROWS, "2": row(1, 0, sky="open")}
+        for now, held in ((row(1, 0, sky="open", floor=2.0), []), (row(1, 0), [(0.0, 16.0)])):
+            again = {**rows, "2": laid_town.row_again((1, 0, 1, 1), rows["2"], now)}
+            made = plots.table([house("1")], {FRAME: {"rooms": again}}, [])[0]["design"]
+            self.assertEqual(plots.Plot.read(made).around["east"]["held"], held)
+        self.assertEqual(laid_town.row_again((1, 0, 1, 1), rows["2"], row(1, 0, sky="open", floor=2.0)), rows["2"])
+
+
+class Check(unittest.TestCase):
+    def test_the_check_ends_on_where_its_doorway_sizes_come_from_whatever_it_found(self):
+        for asked, code in (({"made-up"}, 0), ({"made-up", "nobody-built-this"}, 1)):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as folder:
+                out, said, left = Path(folder) / "plots", io.StringIO(), 0
+                out.mkdir()
+                (out / "made-up.json").write_text("{}", encoding="utf-8")
+                with mock.patch.object(plot_houses, "OUT", out), mock.patch.object(plot_houses, "text_of", return_value="{}"), mock.patch.object(sys, "argv", ["plot_houses", "--check"]), \
+                        mock.patch.object(plot_houses, "needed", return_value=plot_houses.Needed(asked, set())), contextlib.redirect_stdout(said):
+                    try:
+                        plot_houses.main()
+                    except SystemExit as stopped:
+                        left = stopped.code
+                self.assertEqual((left, said.getvalue().splitlines()[-1]), (code, "doorway sizes come from the last bake; the edge step names the final list"))
 
 
 class Footing(unittest.TestCase):

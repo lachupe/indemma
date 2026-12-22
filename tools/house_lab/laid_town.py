@@ -1,7 +1,9 @@
 """A town's rooms and ways as the next bake lays them. The rooms' rectangles come from the layout solved now over the hand's rows
 (data/overlays/layout_hand.json), and every way stands on the stretch its two rooms share by the edge step's own rule
-(bake/edges/way_sides.py centre_windows()). What the layout does not move is read from the last bake: a room's sky, floor and terrain, a
-way's door. So the houses are planned, audited and tested before the bake that draws them."""
+(bake/edges/way_sides.py centre_windows()). A room's storey, sky and terrain (bake/edges/frames.py row_of()) and whether a face is walked,
+secret or covered (bake/edges/step.py row_of()) are asked of the edge step again, over the rooms, readings and hand's rows as they are now.
+A way without a row there is left out. The rest is read from the last bake: which rooms and ways can be there, a room's floor, a way's door
+and the size of its opening. So the houses are planned, audited and tested before the bake that draws them."""
 from __future__ import annotations
 
 import copy
@@ -11,13 +13,17 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from bake.edges import way_sides
+from bake.edges import frames as edge_frames, records, step as edge_step, way_sides
 from bake.layout_py import map_layout
+from bake.layout_rooms import solve
 from bake.room_rules.room_facts.layout import Layout
+from bake.shared import paths
 from bake.ways import way_records
 from tools import street_fronts
 
 WORLD = Path(__file__).resolve().parents[2] / "data" / "world"
+READ_NOW = ("exit", "secret", "covered")
+STOREY, SKY, TERRAIN = 4, 8, 9
 
 
 def baked(name: str) -> dict:
@@ -31,11 +37,41 @@ def view_of(layout, room: str) -> dict:
 
 
 @functools.lru_cache(maxsize=1)
+def laid():
+    people = json.loads((WORLD / "people.json").read_text(encoding="utf-8"))
+    made = solve.seated(street_fronts.dry_layout(), paths.map_path(), people, {})
+    world = made.stage_world()
+    made.readers.attach(world)
+    return made, world
+
+
+def records_over(world) -> records.Records:
+    step = edge_step.Step(world.catalogue, world.overlay, world.people, world.layout)
+    step.prepare()
+    return records.Records(step)
+
+
+def row_again(rect: tuple, row: list, now: list) -> list:
+    return [*map(float, rect), *(now[at] if at in (STOREY, SKY, TERRAIN) else row[at] for at in range(len(rect), len(row)))]
+
+
+def read_again(sides: dict, held: records.Records) -> None:
+    today = {made["key"]: edge_step.row_of(held, made) for made in held.paired() if made["key"] in sides}
+    for key in [key for key in sides if not today.get(key)]:
+        del sides[key]
+    for key, row in sides.items():
+        now = today[key]["faces"]
+        for name, face in row["faces"].items():
+            face.update({fact: now[name][fact] for fact in READ_NOW if name in now})
+
+
+@functools.lru_cache(maxsize=1)
 def laid_out(frames: tuple[str, ...]) -> tuple[dict, dict]:
     """({frame: {"rooms": {room: edge table row}}}, {way: side row}) of `frames`."""
-    layout = street_fronts.dry_layout().layout
+    made, world = laid()
+    layout, held = made.state.layout, records_over(world)
     table = baked("edges.json.gz")
-    towns = {frame: {"rooms": {room: [*map(float, map_layout.rect_of(layout, room)), *row[4:]]
+    towns = {frame: {"rooms": {room: row_again(map_layout.rect_of(layout, room), row, edge_frames.row_of(held.step, room))
                                for room, row in table["frames"][frame]["rooms"].items()}} for frame in frames}
     rooms = {room for town in towns.values() for room in town["rooms"]}
     edges = {edge["key"]: edge for edge in table["edges"]}
@@ -46,4 +82,5 @@ def laid_out(frames: tuple[str, ...]) -> tuple[dict, dict]:
     for key, row in sides.items():
         placed = way_sides.hand_placed(edges[key], row["faces"], "closed" in row["states"])
         way_sides.centre_windows(step, edges[key], row["faces"], placed)
+    read_again(sides, held)
     return towns, sides

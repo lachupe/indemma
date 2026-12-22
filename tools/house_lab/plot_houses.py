@@ -17,6 +17,7 @@ from tools.house_lab import bree, bree_crowns, plan, trade_front
 from tools.house_lab import parts as P
 
 OUT = ROOT / plots.FOLDER
+LAST_WORD = "doorway sizes come from the last bake; the edge step names the final list"
 
 
 STEP = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
@@ -97,15 +98,9 @@ def needed() -> Needed:
     """The designs the next bake asks for: every house of the layout solved now over the hand's rows, plot houses by name and fitted houses by file."""
     from bake.edges import houses
     from bake.layout_py import map_buildings
-    from bake.layout_rooms import solve
     from bake.room_rules.side_records import door_models, kit_house
-    from bake.shared import paths
-    from tools import street_fronts
     from tools.house_lab import laid_town
-    people = json.loads((ROOT / "data/world/people.json").read_text(encoding="utf-8"))
-    laid = solve.seated(street_fronts.dry_layout(), paths.map_path(), people, {})
-    world = laid.stage_world()
-    laid.readers.attach(world)
+    laid, world = laid_town.laid()
     parts, fitted = {}, set()
     for room in world.catalogue.rooms:
         house = laid.readers.plan_of(room)
@@ -157,6 +152,7 @@ def main() -> None:
                 print(f"{told}: {name}")
         if missing:
             print("python3 -m tools.house_lab.plot_houses " + " ".join(sorted(missing)))
+        print(LAST_WORD)
         if stale or missing or unused or unfit:
             sys.exit(1)
 
