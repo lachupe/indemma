@@ -40,7 +40,14 @@ class Plot:
 	var kind: int
 	var floor: float
 	var rect: Rect2
+	var frame: StringName
 	var out := Vector2.ZERO
+
+	func clashes(other: Plot) -> bool:
+		return other.rect.grow(-0.1).intersects(rect) and not in_street(other) and not other.in_street(self)
+
+	func in_street(other: Plot) -> bool:
+		return kind == HOUSE and other.kind == OPEN and frame != other.frame and other.rect.grow(0.1).encloses(rect)
 
 	func along(at: Vector2) -> Vector2:
 		var side := Vector2(out.y, out.x)
@@ -251,9 +258,11 @@ func read_plots() -> void:
 		if ways.is_empty() and not owned.has(id) and sky != BakedRooms.OPEN:
 			continue
 		var pose := RectIndex.room_transform(layout, id, space)
-		var size := layout.dims_of(id) * Grid.SIZE
+		var shrunk := 1.0 if frame == space else RectIndex.frame_in(layout, frame, space).basis.get_scale().x
+		var size := layout.dims_of(id) * Grid.SIZE * shrunk
 		var plot := Plot.new()
 		plot.id = id
+		plot.frame = frame
 		plot.floor = pose.origin.y
 		plot.rect = Rect2(Vector2(pose.origin.x, pose.origin.z) - size * 0.5, size)
 		plot.kind = HOME if not ways.is_empty() else HOUSE if owned.has(id) else OPEN
@@ -264,7 +273,7 @@ func read_plots() -> void:
 		found.append(plot)
 	found.sort_custom(func(a: Plot, b: Plot) -> bool: return a.floor < b.floor if a.floor != b.floor else int(a.id) < int(b.id))
 	for plot: Plot in found:
-		if not plots.any(func(other: Plot) -> bool: return other.rect.grow(-0.1).intersects(plot.rect)):
+		if not plots.any(plot.clashes):
 			plots.append(plot)
 			held[plot.id] = plot
 
