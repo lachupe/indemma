@@ -40,6 +40,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import write_guard  # noqa: E402
 
 BAND = 0.075
+FACING = 0.075
 FOOT = 0.025
 REACH = 0.0125
 
@@ -58,7 +59,6 @@ def arguments():
     p.add_argument("--patch", type=int, nargs="+", required=True, help="pixels of the sheet across one leaf patch")
     p.add_argument("--fit", type=float, nargs="+", required=True,
                    help="how far a plate corner may move at a time towards the model's outline, a share of the plate's half width")
-    p.add_argument("--facing", type=float, default=0.075, help="how much the way plates face counts in grouping them, a share of the height")
     p.add_argument("--own-leaves", action="store_true", help="tell leaves from bark by the colours of this tree's plates, not by their green")
     p.add_argument("--leafy-wood", action="store_true", help="make plates of the leaves that are one piece with the wood as well")
     p.add_argument("--closer", type=int, nargs="+",
@@ -237,16 +237,36 @@ def clustered(place, weight, count):
     return owner
 
 
-def grouped(plates, count, facing, hang=1.0):
+def grouped(plates, count, height, hang=1.0):
     if count <= 0 or count >= len(plates):
         return [(plate["upper"], plate["lower"]) for plate in plates]
     middle = np.array([p["middle"] for p in plates])
     normal = np.array([p["normal"] for p in plates])
     area = np.array([p["area"] for p in plates])
-    place = np.concatenate([middle * [1.0, 1.0, hang], normal * facing], axis=1)
+    place = np.concatenate([middle * [1.0, 1.0, hang], normal * (FACING * height)], axis=1)
     owner = clustered(place, area, count)
     return [tuple(np.concatenate([plates[i][side] for i in np.flatnonzero(owner == k)]) for side in ("upper", "lower"))
             for k in range(count) if (owner == k).any()]
+
+
+def covered(flat, centre, least, both_ways=False, wide=None):
+    low = np.ceil(flat.min(1) - centre).astype(int)
+    high = np.floor(flat.max(1) - centre).astype(int)
+    if wide is not None:
+        low, high = np.maximum(low, 0), np.minimum(high, wide - 1)
+    size = np.maximum(high - low + 1, 0)
+    many = size[:, 0] * size[:, 1]
+    owner = np.repeat(np.arange(len(flat)), many)
+    place = np.arange(len(owner)) - np.repeat(np.cumsum(many) - many, many)
+    across = np.maximum(size[owner, 0], 1)
+    x, y = low[owner, 0] + place % across, low[owner, 1] + place // across
+    a, b, c = (flat[owner, corner] for corner in range(3))
+    turn = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
+    turn = np.where((abs(turn) if both_ways else turn) < least, np.inf, turn)
+    third = ((b[:, 0] - a[:, 0]) * (y + centre - a[:, 1]) - (b[:, 1] - a[:, 1]) * (x + centre - a[:, 0])) / turn
+    first = ((c[:, 0] - b[:, 0]) * (y + centre - b[:, 1]) - (c[:, 1] - b[:, 1]) * (x + centre - b[:, 0])) / turn
+    inside = (third >= 0) & (first >= 0) & (third + first <= 1) & np.isfinite(turn)
+    return owner[inside], x[inside], y[inside], first[inside], third[inside], turn[inside]
 
 
 def shoelace(ring):
@@ -333,20 +353,8 @@ class Outline:
         flat = np.einsum("tcx,vxk->vtck", triangles - self.middle, np.array(self.views)) / self.cell + self.wide / 2
         view = np.repeat(np.arange(len(self.views)), len(triangles))
         flat = flat.reshape(-1, 3, 2)
-        low = np.maximum(np.ceil(flat.min(1) - 0.5).astype(int), 0)
-        size = np.maximum(np.minimum(np.floor(flat.max(1) - 0.5).astype(int), self.wide - 1) - low + 1, 0)
-        many = size[:, 0] * size[:, 1]
-        owner = np.repeat(np.arange(len(flat)), many)
-        place = np.arange(len(owner)) - np.repeat(np.cumsum(many) - many, many)
-        wide = np.maximum(size[owner, 0], 1)
-        x, y = low[owner, 0] + place % wide, low[owner, 1] + place // wide
-        a, b, c = (flat[owner, corner] for corner in range(3))
-        turn = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
-        turn = np.where(turn < 1e-9, np.inf, turn)
-        first = ((b[:, 0] - a[:, 0]) * (y + 0.5 - a[:, 1]) - (b[:, 1] - a[:, 1]) * (x + 0.5 - a[:, 0])) / turn
-        second = ((c[:, 0] - b[:, 0]) * (y + 0.5 - b[:, 1]) - (c[:, 1] - b[:, 1]) * (x + 0.5 - b[:, 0])) / turn
-        inside = (first >= 0) & (second >= 0) & (first + second <= 1) & np.isfinite(turn)
-        return ((view[owner] * self.wide + y) * self.wide + x)[inside]
+        owner, x, y, _, _, _ = covered(flat, 0.5, 1e-9, wide=self.wide)
+        return (view[owner] * self.wide + y) * self.wide + x
 
     def count(self, triangles):
         found = np.zeros(len(self.views) * self.wide * self.wide, int)
@@ -413,11 +421,14 @@ class Outline:
                             corners[:] = moved
         for number in range(closer):
             self.fit_closer(plates, far / 2 ** (number / 2))
+        return self.agreed()
+
+    def agreed(self):
         same = (self.drawn > 0) & self.goal
         return (same.sum((1, 2)) / ((self.drawn > 0) | self.goal).sum((1, 2))).min()
 
 
-def skeleton(tree):
+def skeleton(tree, share=BAND):
     mine = np.flatnonzero(tree.woody)
     faces = tree.faces[mine]
     links = {}
@@ -442,7 +453,7 @@ def skeleton(tree):
                 heapq.heappush(queue, (d + length, int(other)))
     reached = np.isfinite(away[faces]).all(1)
     mine, faces = mine[reached], faces[reached]
-    band = (away[faces].mean(1) / (tree.height * BAND)).astype(int)
+    band = (away[faces].mean(1) / (tree.height * share)).astype(int)
     nodes, of_face = [], np.empty(len(faces), int)
     for b in np.unique(band):
         inside = np.flatnonzero(band == b)
@@ -492,7 +503,9 @@ class Build:
         found, colours, rough, side = self.kinds[leaf]
         spot = found[(np.linalg.norm(colours - colour, axis=1) + abs(rough - contrast)).argmin()]
         square = np.array([[0, 0], [1, 0], [1, 1], [0, 1]], float)[:len(corners)]
-        uv = (spot + square * side) / self.sheet.size
+        self.place(corners, normals, (spot + square * side) / self.sheet.size)
+
+    def place(self, corners, normals, uv):
         start = len(self.points)
         self.points += list(corners)
         self.normals += list(normals)
@@ -654,7 +667,7 @@ def main():
                 build.tube(low, build.ring(end, along, node["radius"] * width, given.limb_sides[number]), node["colour"], node["faces"])
             else:
                 build.close(low[0], end, low[1], node["colour"], node["faces"])
-        groups = grouped(plates, given.plates[number], given.facing * tree.height)
+        groups = grouped(plates, given.plates[number], tree.height)
         made = [found for found in (plate_body(tree, *group, given.steep[number]) for group in groups) if found]
         points = np.array(build.points)
         agreed = outline.fit(made, [points[list(face)] for face in build.faces], given.fit[number], given.closer[number])

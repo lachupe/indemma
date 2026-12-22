@@ -12,14 +12,16 @@ its limbs thinner than --thin metres go first, and --twigs segments of them come
 leaves are, by --leaves, `plates` (tools/blender/tree_levels.py: one closed body for each of --count groups of leaf
 parts, 0 for one per part), `shells` (the leaves' own faces, edges collapsed to --count triangles) or `none` (a bare tree:
 every loose part is left out). Each face takes its colour from a patch of the model's own sheet and its normals from the
-model's faces that look the same way. Last, points move where that brings the outline, seen from all round and from above
-with back faces left out, nearer the model's. The origin, scale and foot are the model's.
+model's faces that look the same way. With --true-bark a face of the wood shows the very bark that is there on the model,
+streaks and all. Last, points move where that brings the outline, seen from all round and from above
+with back faces left out, nearer the model's, and the twigs are hung on the wood as it then is. The origin, scale and foot are the model's.
 
 Prints one line per level starting "TREE " with a JSON object: output, triangles, of wood, twigs and leaves, least outline
 overlap, lowest and highest corner.
 """
 
 import argparse
+import copy
 import json
 import os
 import sys
@@ -36,9 +38,14 @@ import write_guard  # noqa: E402
 from tree_levels import unit  # noqa: E402
 
 ROUGH = 0.5
+PATCH = 20
+ALIKE = 0.08
+CELL = 0.0075
+GRID = np.array([(a, b, 1 - a - b) for a in np.linspace(0.04, 0.92, 7) for b in np.linspace(0.04, 0.92, 7) if a + b < 0.97])
 CRUMB = 0.02
 TURN = 0.4
 GAP = 0.0003
+SLENDER = 2.5
 
 
 def arguments():
@@ -62,16 +69,12 @@ def arguments():
     p.add_argument("--fit", type=float, nargs="+", help="how far a point may move at a time, a share of its edges' length")
     p.add_argument("--times", type=int, nargs="+", help="how often the points move, each time a little less far")
     p.add_argument("--shade", type=float, nargs="+", help="brightness of the leaves against the model's")
-    p.add_argument("--bark", type=float, nargs="+", help="brightness of the wood against the model's")
-    p.add_argument("--patch", type=int, nargs="+", help="pixels of the sheet across one patch")
-    p.add_argument("--facing", type=float, default=0.075, help="how much the way plates face counts in grouping them, a share of the height")
+    p.add_argument("--true-bark", action="store_true", help="each face of the wood shows the bark that is there on the model")
     p.add_argument("--corners", type=int, choices=(3, 4), nargs="+", help="of a plate; one with 3 is a tapering strip of two triangles")
     p.add_argument("--hang", type=float, nargs="+", help="how much height counts in grouping plates: under 1 the groups hang as curtains")
-    p.add_argument("--cell", type=float, default=0.0075, help="how finely the outline is compared, a share of the height")
     given = write_guard.parse(p, argv)
     levels = len(given.wood)
-    for name, usual in (("voxel", 0.0), ("fill", 0.0), ("twigs", 0), ("thick", 1.0), ("steep", 1.0), ("fit", 0.2), ("times", 1), ("shade", 1.0), ("bark", 1.0), ("patch", 20), ("corners", 4),
-                        ("hang", 1.0)):
+    for name, usual in (("voxel", 0.0), ("fill", 0.0), ("twigs", 0), ("thick", 1.0), ("steep", 1.0), ("fit", 0.2), ("times", 1), ("shade", 1.0), ("corners", 4), ("hang", 1.0)):
         if getattr(given, name) is None:
             setattr(given, name, [usual] * levels)
     if any(isinstance(row, list) and len(row) != levels for row in vars(given).values()):
@@ -90,6 +93,52 @@ class Patches(tree_levels.Build):
         spots = np.stack(np.meshgrid(np.arange(columns), np.arange(rows)), 2).reshape(-1, 2) * step + 1.0
         kind = spots, blocks.mean((3, 4)).reshape(-1, 3), blocks.std((3, 4)).mean(2).ravel() * ROUGH, side - 2
         self.kinds = {True: kind, False: kind}
+
+    def empty(self):
+        build = copy.copy(self)
+        build.points, build.normals, build.uvs, build.faces = [], [], [], []
+        return build
+
+
+class Bark:
+    def __init__(self, tree, faces):
+        self.sheet, self.at, self.uv = tree.sheet, tree.at[faces], corner_uvs(tree)[faces]
+        self.whole = BVHTree.FromPolygons(self.at.reshape(-1, 3).tolist(), np.arange(len(faces) * 3).reshape(-1, 3).tolist())
+        edges, sides = (np.stack([part[:, 1] - part[:, 0], part[:, 2] - part[:, 0]], 1) for part in (self.at, self.uv))
+        self.way = np.einsum("fkx,fku->fxu", np.linalg.pinv(edges).transpose(0, 2, 1), sides)
+
+    def on(self, face, points):
+        return self.uv[face][0] + (points - self.at[face][0]) @ self.way[face]
+
+    def nearest(self, spot, across):
+        near = self.whole.find_nearest(spot)
+        for far in (0.02 + near[3] * 1.5, 0.1 + near[3] * 4):
+            alike = [found for found in self.whole.find_nearest_range(spot, far) if np.array(found[1]) @ across > TURN]
+            if alike:
+                return min(alike, key=lambda found: found[3])
+        return near
+
+    def under(self, corners, across):
+        near = [self.nearest(spot, across) for spot in (GRID @ corners).tolist()]
+        faces = np.array([found[2] for found in near])
+        real = self.sheet.at(np.array([self.on(face, np.array(found[0])) for face, found in zip(faces, near, strict=True)]))
+        best, least = None, ALIKE
+        for face in np.unique(faces):
+            uv = self.on(face, corners)
+            if uv.min() < 0.001 or uv.max() > 0.999:
+                continue
+            seen = self.sheet.at(GRID @ uv)
+            miss = np.linalg.norm(seen.mean(0) - real.mean(0)) + abs(seen.std(0) - real.std(0)).mean()
+            if miss < least:
+                best, least = uv, miss
+        return best, real.mean(0), real.std(0).mean()
+
+
+def corner_uvs(tree):
+    mesh = tree.object.data
+    uv = np.empty(len(mesh.loops) * 2)
+    mesh.uv_layers.active.data.foreach_get("uv", uv)
+    return uv.reshape(-1, 2)[np.array([t.loops for t in mesh.loop_triangles])]
 
 
 def choose_wood(tree, loose):
@@ -127,23 +176,12 @@ def solid(triangles, cell):
         across, over = (axis + 1) % 3, (axis + 2) % 3
         at = (triangles - low) / cell - 0.5
         flat = at[:, :, [across, over]] + (1.7e-4, 2.3e-4)
-        start = np.ceil(flat.min(1)).astype(int)
-        many = np.maximum(np.floor(flat.max(1)).astype(int) - start + 1, 0)
-        cells = many[:, 0] * many[:, 1]
-        owner = np.repeat(np.arange(len(at)), cells)
-        place = np.arange(len(owner)) - np.repeat(np.cumsum(cells) - cells, cells)
-        u, v = start[owner, 0] + place % many[owner, 0], start[owner, 1] + place // many[owner, 0]
-        p, q, r = (flat[owner, corner] for corner in range(3))
-        turn = (q[:, 0] - p[:, 0]) * (r[:, 1] - p[:, 1]) - (q[:, 1] - p[:, 1]) * (r[:, 0] - p[:, 0])
-        turn = np.where(abs(turn) < 1e-12, np.inf, turn)
-        third = ((q[:, 0] - p[:, 0]) * (v - p[:, 1]) - (q[:, 1] - p[:, 1]) * (u - p[:, 0])) / turn
-        first = ((r[:, 0] - q[:, 0]) * (v - q[:, 1]) - (r[:, 1] - q[:, 1]) * (u - q[:, 0])) / turn
-        hit = (third >= 0) & (first >= 0) & (third + first <= 1) & np.isfinite(turn)
+        owner, u, v, first, third, turn = tree_levels.covered(flat, 0.0, 1e-12, both_ways=True)
         height = first * at[owner, 0, axis] + (1 - first - third) * at[owner, 1, axis] + third * at[owner, 2, axis]
         spot = [None] * 3
-        spot[across], spot[over], spot[axis] = u[hit], v[hit], np.ceil(height[hit]).astype(int) - 1
+        spot[across], spot[over], spot[axis] = u, v, np.ceil(height).astype(int) - 1
         crossed = np.zeros(size, np.int16)
-        np.add.at(crossed, tuple(spot), np.sign(turn[hit]).astype(np.int16))
+        np.add.at(crossed, tuple(spot), np.sign(turn).astype(np.int16))
         votes += np.flip(np.cumsum(np.flip(crossed, axis), axis), axis) > 0
     return votes >= 2, low
 
@@ -272,27 +310,19 @@ def fitted(outline, points, faces, out, far):
                 if points[v][2] < outline.floor and abs(move[2]) > 0.3:
                     continue
                 before, whole = points[v].copy(), points[corners].copy()
-                moved = before + move * size
-                moved[2] = max(moved[2], outline.foot)
-                points[v] = moved
-                if turned(whole, points[corners]):
+                points[v] = before + move * size
+                points[v][2] = max(points[v][2], outline.foot)
+                if turned(whole, points[corners]) or not outline.swap(whole, points[corners]):
                     points[v] = before
-                    continue
-                points[v] = before
-                gain = outline.change(points[corners], -1)
-                points[v] = moved
-                gain += outline.change(points[corners], 1)
-                if gain <= 1:
-                    outline.change(points[corners], -1)
-                    points[v] = before
-                    outline.change(points[corners], 1)
 
 
-def draw(tree, build, points, faces, source, shade):
+def draw(tree, build, points, faces, source, shade, bark=None):
     centres, normals, areas, colours = tree.at[source].mean(1), tree.normal[source], tree.area[source], tree.colour[source]
     for face in faces:
         corners = points[face]
         cross = np.cross(corners[1] - corners[0], corners[2] - corners[0])
+        if np.linalg.norm(cross) < 1e-6:
+            continue
         across, reach = unit(cross), np.sqrt(np.linalg.norm(cross)) * 0.7 + 1e-6
         along = np.maximum(normals @ across, 0.0) ** 2 * areas + 1e-12
         near = along * np.exp(-(np.linalg.norm(centres - corners.mean(0), axis=1) / reach) ** 2)
@@ -301,34 +331,74 @@ def draw(tree, build, points, faces, source, shade):
         for corner in corners:
             near = along * np.exp(-(np.linalg.norm(centres - corner, axis=1) / reach) ** 2)
             bent.append(unit(near @ normals + across * near.sum() * 0.25 + across * 1e-9))
-        build.add(corners, np.array(bent), colour * shade, True)
+        if bark is None:
+            build.add(corners, np.array(bent), colour * shade, True)
+            continue
+        uv, colour, contrast = bark.under(corners, across)
+        if uv is None:
+            build.add(corners, np.array(bent), colour, True, contrast * ROUGH)
+        else:
+            build.place(corners, np.array(bent), uv)
 
 
-def twig_tubes(build, nodes, thin, count, thick, shade, points, faces):
-    wood = BVHTree.FromPolygons(points.tolist(), faces.tolist())
-    for node in nodes:
-        node["reach"] = node["radius"] * thick
+def kept_twigs(nodes, thin, count):
     kept = set(thin)
     while len(kept) > count:
         parents = {nodes[i]["parent"] for i in kept}
         kept.discard(min((i for i in kept if i not in parents), key=lambda i: nodes[i]["radius"] * np.linalg.norm(
             nodes[i]["middle"] - nodes[nodes[i]["parent"]]["middle"])))
+    return sorted(kept)
+
+
+def in_wood(wood, node, wide):
+    near, out, _, far = wood.find_nearest(node["middle"].tolist())
+    near, out = np.array(near), np.array(out)
+    across = wood.ray_cast((near - out * 1e-4).tolist(), (-out).tolist())[3] or 0.0
+    inside = far <= node["radius"] and (node["middle"] - near) @ out <= -wide / 2
+    return node["middle"] if inside else near - out * wide / 2, far <= node["radius"] * 2 and across >= node["radius"] / 2
+
+
+def hang_twigs(build, nodes, thin, slender, kept, thick, points, faces):
+    wood = BVHTree.FromPolygons(points.tolist(), faces.tolist())
     parents = {nodes[i]["parent"] for i in kept}
-    for i in sorted(kept):
+    least = np.median([nodes[i]["radius"] for i in thin]) / 2 if thin else 0.0
+    ends = {}
+
+    def limb(number, start, wide, end, closed=False):
+        node = nodes[number]
+        along = unit(node["middle"] - start)
+        low = build.ring(start, along, wide, 3)
+        if node["parent"] in ends:
+            way, ring = ends[node["parent"]]
+            low = ring if way @ along > 0 else tuple(side[::-1] for side in ring)
+        if closed:
+            build.close(low[0], node["middle"], low[1], node["colour"])
+            return
+        high = build.ring(node["middle"], along, end, 3)
+        turn = max(range(3), key=lambda turn: (np.roll(high[1], turn, axis=0) * low[1]).sum())
+        high = tuple(np.roll(side, turn, axis=0) for side in high)
+        build.tube(low, high, node["colour"])
+        ends[number] = along, high
+
+    for i in sorted(kept, key=lambda i: nodes[i]["band"]):
         node, parent = nodes[i], nodes[nodes[i]["parent"]]
-        along = unit(node["middle"] - parent["middle"])
-        start = parent["middle"]
-        if nodes[i]["parent"] not in thin:
-            near, _, _, far = wood.find_nearest(start.tolist())
-            if far > parent["radius"]:
-                start = np.array(near)
-                along = unit(node["middle"] - start)
-        low = build.ring(start, along, min(parent["reach"], node["reach"] * 1.6), 3)
-        if i in parents:
-            build.tube(low, build.ring(node["middle"], along, node["reach"], 3), node["colour"] * shade)
-            continue
-        build.close(low[0], node["middle"], low[1], node["colour"] * shade)
-    return len(kept)
+        girth = max(node["radius"], least)
+        start, wide = parent["middle"], thick * min(max(parent["radius"], least), girth * 1.6)
+        if node["parent"] not in thin and node["parent"] not in ends:
+            lost, at = [], node["parent"]
+            start, whole = in_wood(wood, nodes[at], wide)
+            while not whole and nodes[at]["radius"] < slender and nodes[at]["parent"] is not None and nodes[at]["parent"] not in ends:
+                lost.append(at)
+                at = nodes[at]["parent"]
+                start, whole = in_wood(wood, nodes[at], nodes[lost[-1]]["radius"])
+            for number in reversed(lost):
+                limb(number, start, nodes[number]["radius"], nodes[number]["radius"])
+                start = nodes[number]["middle"]
+        limb(i, start, wide, girth * thick, i not in parents)
+
+
+def drawn(build):
+    return np.array(build.points)[np.array(build.faces)] if build.faces else np.empty((0, 3, 3))
 
 
 def main():
@@ -336,21 +406,23 @@ def main():
     tree = tree_levels.Tree(given.input)
     choose_wood(tree, given.limb_parts)
     height = tree.height
-    tree_levels.BAND = given.band / height
-    outline = tree_levels.Outline(tree, given.cell)
+    outline = tree_levels.Outline(tree, CELL)
     outline.foot, outline.floor = tree.at[..., 2].min(), height * 0.02
-    nodes = rooted(tree_levels.skeleton(tree)) if given.thin else []
+    nodes = rooted(tree_levels.skeleton(tree, given.band / height)) if given.thin else []
     thin = thin_limbs(nodes, given.thin)
     lost = np.concatenate([nodes[i]["faces"] for i in thin]) if thin else np.array([], int)
     wood = np.setdiff1d(np.flatnonzero(tree.woody), lost)
     plates = tree.plates()
+    patches = Patches(tree, PATCH)
+    bark = Bark(tree, wood) if given.true_bark else None
     for number, kind in enumerate(given.leaves):
-        build = Patches(tree, given.patch[number])
+        build = patches.empty()
         points, faces = reduced(tree, wood, given.wood[number], given.voxel[number], given.fill[number])
         points[:, 2] = np.maximum(points[:, 2], tree.at[wood][..., 2].min())
-        twigs = twig_tubes(build, nodes, thin, given.twigs[number], given.thick[number], given.bark[number], points, faces)
-        tubes = np.array(build.points)[np.array(build.faces)] if twigs else np.empty((0, 3, 3))
-        meshes = [[points, faces, outward(points, faces), wood, given.bark[number]]]
+        twigs = kept_twigs(nodes, thin, given.twigs[number])
+        hang_twigs(build, nodes, thin, given.thin * SLENDER, twigs, given.thick[number], points, faces)
+        tubes = drawn(build)
+        meshes = [[points, faces, outward(points, faces), wood, 1.0]]
         quads = []
         if kind == "shells":
             leaves = np.flatnonzero(~tree.woody)
@@ -359,7 +431,7 @@ def main():
                 faces = np.concatenate([faces, faces[:, ::-1]])
             meshes.append([points, faces, from_middle(points, faces), leaves, given.shade[number]])
         elif kind == "plates":
-            groups = tree_levels.grouped(plates, given.count[number], given.facing * height, given.hang[number])
+            groups = tree_levels.grouped(plates, given.count[number], height, given.hang[number])
             quads = [q for q in (tree_levels.plate_body(tree, *g, given.steep[number], given.corners[number]) for g in groups) if q]
         outline.drawn = outline.count(np.concatenate([tubes] + [m[0][m[1]] for m in meshes]))
         for turn in range(given.times[number]):
@@ -368,20 +440,21 @@ def main():
                 outline.fit(quads, np.concatenate([tubes] + [m[0][m[1]] for m in meshes]), far, 0)
             for points, faces, out, _, _ in meshes:
                 fitted(outline, points, faces, out, far)
-        same = (outline.drawn > 0) & outline.goal
-        agreed = (same.sum((1, 2)) / ((outline.drawn > 0) | outline.goal).sum((1, 2))).min()
+        agreed = outline.agreed()
+        build = patches.empty()
+        hang_twigs(build, nodes, thin, given.thin * SLENDER, twigs, given.thick[number], *meshes[0][:2])
         for points, faces, _, source, shade in meshes:
             if source is not wood and given.backs:
                 front = faces[:len(faces) // 2]
                 points = np.concatenate([points, points - outward(points, front) * GAP * height])
                 faces = np.concatenate([front, front[:, ::-1] + len(points) // 2])
-            draw(tree, build, points, faces, source, shade)
+            draw(tree, build, points, faces, source, shade, bark if source is wood else None)
         for corners, looks in quads:
             build.add_plate(corners, [(normals, colour * given.shade[number]) for normals, colour in looks])
         path = "%s_LOD%d.glb" % (given.output_stem, number + 1)
         triangles = build.emit(tree, path)
         points = np.array(build.points)
-        print("TREE " + json.dumps({"output": os.path.basename(path), "triangles": triangles, "wood": len(meshes[0][1]), "twigs": twigs,
+        print("TREE " + json.dumps({"output": os.path.basename(path), "triangles": triangles, "wood": len(meshes[0][1]), "twigs": len(twigs),
                                     "leaves": triangles - len(meshes[0][1]) - len(tubes), "least_outline_overlap": round(float(agreed), 3),
                                     "low": points.min(0).round(3).tolist(), "high": points.max(0).round(3).tolist()}))
 
