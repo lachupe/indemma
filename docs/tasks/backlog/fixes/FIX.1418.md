@@ -56,3 +56,7 @@ Fast: the completeness test of the generated materials; a packer test on a fixtu
 ## Note 2026-12-22
 
 Round 1 @ 487a3a090b: (a) data/render/shader_materials + tools/shader_materials.py, (c) packer.unbaked; (b) not buildable in Python (cache name = sha1 of compiled code), options in <storage>/topics/shaders-1221/1418-notes.md
+
+## Note 2026-12-22
+
+2026-12-22 06:30 (the lead, the user asleep): round 1 @ 487a3a090b builds (a) one generated saved ShaderMaterial per shader file (data/render/shader_materials/, tools/shader_materials.py, tests/test_shader_materials.py; land_materials/ folded in) and (c) packer.unbaked(): the build stops when a shader file of ours has no exported saved material or a renderer's caches are missing (fixture test). Part (b), dropping the unused standard-material bakes, is split to PERF.189: a cache file is named by the sha1 of compiled code, so the packer cannot map it to a material without guessing, and arch created 49 standard shader versions against 36 held keys (unexplained). Shipping every standard bake as today risks nothing; a wrong trim would make a player compile on first sight. So this ticket's acceptance line 'the pack about 196 MB smaller' moves to PERF.189; the pack grows by our ~58 shaders instead. Lands after PERF.126 (based on its tip).
