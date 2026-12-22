@@ -6,7 +6,7 @@ from tools.street_fronts import OFFSETS, UNIT, Town
 def town(rows, houses, exits, profiles, fixed=None):
     cells = {room: (x, y) for y, row in enumerate(reversed(rows)) for x, room in enumerate(row) if room}
     taken = {cell: [room] for room, cell in cells.items()}
-    return Town(cells, taken, set(cells) - houses, houses, set(), houses, {room: exits.get(room, []) for room in cells},
+    return Town(cells, taken, set(cells) - houses, houses, set(), {room: exits.get(room, []) for room in cells},
                 {room: (fixed or {}).get(room, {}) for room in cells}, profiles)
 
 
@@ -27,9 +27,10 @@ class Fronts(unittest.TestCase):
         kinds = {fault[0] for fault in crossing.faults({("1", "east"): 2, ("4", "north"): 2})}
         self.assertEqual(kinds, {"over"})
 
-    def test_a_door_off_the_middle_of_either_room_is_a_fault(self):
-        row = town([["5", "6"], ["1", "2"]], {"1", "5"}, {"1": ["east"], "2": ["west"]}, {})
-        self.assertEqual({fault[0] for fault in row.faults({("2", "north"): 2})}, {"door"})
+    def test_a_way_needs_the_two_rooms_to_share_a_doorway(self):
+        row = town([["5", "6"], ["1", "2"], ["7", "8"]], {"5", "6", "7", "8"}, {"1": ["east"], "2": ["west"]}, {})
+        self.assertEqual(row.faults({("2", "north"): 4}), [])
+        self.assertEqual(row.faults({("2", "north"): 4, ("1", "south"): 4}), [("side", "1", "east"), ("side", "2", "west")])
 
     def test_a_way_to_a_room_that_does_not_move_keeps_its_doorway(self):
         held = town([["1", "2", "3"]], {"1", "3"}, {}, {}, {"2": {"north": (8, 10)}})

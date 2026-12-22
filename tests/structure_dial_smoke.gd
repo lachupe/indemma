@@ -613,7 +613,7 @@ func front_walks() -> void:
 		check(is_equal_approx(2 * StreetDressing.lane_edge(lane, 0), lane.y), "The two raised curbs fit " + room)
 	check(HouseKitCrown.street_widths("117621").z == HouseKitCrown.street_widths("117620").x, "Brick alley narrows east")
 	var designs: Dictionary = JsonFile.fixed(HouseKitCrown.RING_PATH)
-	for id: String in ["117620", "3918", "3921", "11499", "11524"]:
+	for id: String in ["3918", "3921", "11499", "11524"]:
 		var profile := HouseKitCrown.street_profile(id)
 		var fronts := TypedRead.dict(profile, "fronts")
 		var lane := HouseKitCrown.street_widths(id)

@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -18,6 +19,7 @@ DOORWAY = 2
 REPAIRS = 5
 CHOICES = 6
 TRIES = 90
+BROAD = re.compile(r"\b(wide|square|plaza|gate|yard|range|sign|entrance|front)\b", re.IGNORECASE)
 OFFSETS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north"}
 SPEC_DIR = ROOT / "tools" / "place_by_hand"
@@ -27,10 +29,10 @@ WORDS = "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, lik
 
 
 class Town:
-    def __init__(self, cells: dict, taken: dict, streets: set, houses: set, open_rooms: set, roofed: set, exits: dict, fixed: dict, profiles: dict):
+    def __init__(self, cells: dict, taken: dict, streets: set, houses: set, open_rooms: set, exits: dict, fixed: dict, profiles: dict):
         self.cells, self.taken = cells, taken
         self.streets, self.houses, self.open_rooms = streets, houses, open_rooms
-        self.roofed, self.exits, self.fixed, self.profiles = roofed, exits, fixed, profiles
+        self.exits, self.fixed, self.profiles = exits, fixed, profiles
         at = {cell: room for room, cell in cells.items()}
         self.at = at
         self.beside = {room: {side: at.get((x + dx, y + dy)) for side, (dx, dy) in OFFSETS.items()} for room, (x, y) in cells.items()}
@@ -88,8 +90,6 @@ class Town:
                 axis = 1 if side in ("west", "east") else 0
                 if min(box[axis + 2], far[axis + 2]) - max(box[axis], far[axis]) < DOORWAY:
                     faults.append(("side", room, side))
-                elif {room, other} & self.roofed and box[axis] + box[axis + 2] != far[axis] + far[axis + 2]:
-                    faults.append(("door", *self.cells[room]))
             for side, (low, high) in self.fixed[room].items():
                 axis = 1 if side in ("west", "east") else 0
                 if min(box[axis + 2], high) - max(box[axis], low) < min(DOORWAY, high - low, UNIT):
@@ -107,9 +107,8 @@ class Town:
         if not depth or any(fault[0] == "side" for fault in faults):
             return None
         near = set()
-        for kind, x, y in (faults[0], faults[-1]):
-            cell = (x, y) if kind == "door" else (x // UNIT, y // UNIT)
-            near.update(self.at.get((cell[0] + dx, cell[1] + dy)) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+        for _, x, y in (faults[0], faults[-1]):
+            near.update(self.at.get((x // UNIT + dx, y // UNIT + dy)) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
         options = []
         for room in sorted((near - {None}) & self.streets):
             for side, other in self.beside[room].items():
@@ -132,7 +131,7 @@ class Town:
     def wanted(self) -> list:
         fronts = [(room, side) for room in sorted(self.streets) for side, other in self.beside[room].items() if other in self.houses]
         yards = [(room, side) for room in sorted(self.streets & set(self.profiles)) for side in self.axis(room)
-                 if self.beside[room][side] in self.open_rooms]
+                 if self.beside[room][side] in self.open_rooms | self.streets]
         return fronts + yards
 
     def worth(self, trims: dict) -> float:
@@ -172,7 +171,7 @@ def own_rooms(name: str) -> set:
     return {row["room"].removeprefix("map:") for row in json.loads(path.read_text(encoding="utf-8"))["rooms"]} if path.exists() else set()
 
 
-def town_of(state, facts: dict, frame: str, own: set) -> Town:
+def town_of(state, facts: dict, frame: str, own: set, keep: set) -> Town:
     from bake.layout_py import map_layout as ml
     layout = state.layout
     plans = json.loads(CROWNS.read_text(encoding="utf-8"))["crowns"].values()
@@ -184,13 +183,13 @@ def town_of(state, facts: dict, frame: str, own: set) -> Town:
         cell = ml.cell_of(layout, room)
         taken.setdefault((cell[0], cell[1]), []).append(room)
         whole = room in own or ml.rect_of(layout, room) == (cell[0] - 0.5, cell[1] - 0.5, 1.0, 1.0)
-        if whole and not ml.realised(layout, room):
+        if whole and room not in keep and not ml.realised(layout, room):
             cells[room] = (cell[0], cell[1])
     cells = {room: cell for room, cell in cells.items() if len(taken[cell]) == 1}
     open_sky = {room for room in cells if facts[room]["sky"] == "open" and not facts[room]["bridge"]}
-    streets = {room for room in open_sky if facts[room]["floor_terrain"] == "CITY" and not facts[room]["natural_city"]}
+    streets = {room for room in open_sky if facts[room]["floor_terrain"] == "CITY" and not facts[room]["natural_city"]
+               and not BROAD.search(state.catalogue.rooms[room]["name"])}
     houses = {room for room in cells if facts[room]["sky"] == "roofed" and room in single and not facts[room]["home"]}
-    roofed = {room for room in cells if facts[room]["sky"] == "roofed"}
     exits = {room: [side for side in OFFSETS if set(facts[room]["exits"].get(side, {}).get("targets", ())) & set(cells)] for room in cells}
     profiles = {room: row for room, row in json.loads(WIDTHS.read_text(encoding="utf-8")).items() if room in streets}
     fixed = {room: {} for room in cells}
@@ -202,7 +201,7 @@ def town_of(state, facts: dict, frame: str, own: set) -> Town:
                     low, high = ((edge + 0.5) * UNIT for edge in (rect[axis], rect[axis] + rect[axis + 2]))
                     if min(high, (cells[room][axis] + 1) * UNIT) > max(low, cells[room][axis] * UNIT):
                         fixed[room][side] = (low, high)
-    return Town(cells, taken, streets, houses, open_sky - streets, roofed, exits, fixed, profiles)
+    return Town(cells, taken, streets, houses, open_sky - streets, exits, fixed, profiles)
 
 
 def described(town: Town, trims: dict, room: str) -> str:
@@ -232,10 +231,11 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("frame")
     parser.add_argument("name")
+    parser.add_argument("--keep", nargs="*", default=[], help="rooms whose rectangle stays as it is")
     taken = parser.parse_args()
     from bake.shared import godot_variant
     facts = godot_variant.json_value(str(ROOT / "data/world/rooms.json.gz"))["rooms"]
-    town = town_of(dry_layout(), facts, taken.frame, own_rooms(taken.name))
+    town = town_of(dry_layout(), facts, taken.frame, own_rooms(taken.name), set(taken.keep))
     trims = town.solved()
     spec = spec_of(town, trims, taken.frame, taken.name)
     path = SPEC_DIR / (taken.name + ".json")
