@@ -191,6 +191,20 @@ class BlockRoofs(unittest.TestCase):
                     low, high = takes[row["part"]]["size"]
                     self.assertTrue(all(a - 1e-3 <= v <= b + 1e-3 for a, v, b in zip(low, row["size"], high, strict=True)), row)
 
+    def test_the_lip_of_every_shape_lies_in_the_eave_that_is_laid_under_it(self):
+        for shape, (profile, look) in SHAPES.items():
+            for half in (CELL_UNITS / 4, CELL_UNITS / 2):
+                lip = profile.height(half + profile.eave, half) - profile.wall_top
+                self.assertGreater(lip, profile.thick, (shape, half))
+                self.assertLess(lip, look["sizes"]["eave_run"][1], (shape, half))
+
+    def test_every_gable_window_stands_under_the_tiles(self):
+        for shape, (profile, look) in SHAPES.items():
+            wide = look["sizes"]["gable_light"][0]
+            for along, up, high in look["lights"]:
+                roof = profile.height(math.fabs(along) + wide / 2, CELL_UNITS / 2) - profile.thick
+                self.assertLess(profile.wall_top + up + high / 2, roof, (shape, along))
+
     def test_a_curve_never_strays_from_its_chords(self):
         half = CELL_UNITS / 2
         stops = [s * half for s in B.STEPS] + [half + 1.3]

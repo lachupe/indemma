@@ -100,9 +100,10 @@ is longer than the room, never a steeper stair. No room draws them yet: the way'
 
 One roof lies over all elven houses that touch, not one lid over each 16 m cell. `data/house_kit/elven_looks.json` names the places, the
 shapes and the covering and paint of each look: grey slate, and white tile where the place reads `white_tile`. A shape is a profile (rise per metre of half width, sag, lift at
-the eave, overhangs), its parts, sizes and gable windows. `shape` names the one in use: `curved` (low and swept, with knobs on the ridge and curled verge
-feet; ADR 0174 keeps this form). `slender` stands ready beside it (steep and straight, plain verge boards, a triple window in the gable, a tall spire). To change, put its name
-in `shape` and run `python3 -m tools.house_lab.elven_roofs`; to compare first, add `--shape slender --out FILE`.
+the eave, overhangs), its parts, sizes and gable windows. `shape` names the one in use: `gentle`, steep with a slight
+sweep that eases towards the eave (ADR 0530), with plain verge boards, a triple window in the gable and a tall spire. Beside it stand `slender` (as steep, but straight) and `curved` (low and
+swept, with knobs on the ridge and curled verge feet). Foot and lift together are 0.4 m in every shape: the lip then lies in the trough of the eave part. To change, put a name in
+`shape` and run `python3 -m tools.house_lab.elven_roofs`; to compare first, add `--shape slender --out FILE`.
 `tools/house_lab/block_roof.py` plans a block of any outline: the longest runs of cells carry the ridges, a run that ends on another joins it, runs side by side share a
 gutter. Every quarter of a cell is a slope, a hip or a valley, so a corner never gets a pyramid. The curve is laid as strips, 5 cm from it at most.
 Where the next room belongs to another house, each house closes its own half with a wall under the tiles: whoever enters one house never sees the attic of the next.
