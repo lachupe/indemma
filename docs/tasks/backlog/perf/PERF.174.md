@@ -10,11 +10,12 @@ verification: {"measurement": "step 8f's log of the next bake that draws all 678
 topic_plan: "self"
 fast_check: "tests.test_far_levels, tests.test_cover_field, tests.test_step_folders"
 deep_check: "the next bake that draws all far tiles; compare the tiles"
-implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 stage: "in-progress"
 branch: "perf/174-far-view-cores-1222"
 worktree: "mume3d-bakeslow"
 assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/174-far-view-cores-1222", "started": "2026-12-22T04:28:34Z"}
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+review: {"reviewer": "Fresh reviewer of four tickets", "day": "2026-12-22", "sha": "49b6781bc8", "verdict": "land", "check": ["test_far_levels.py", "test_step_folders.py", "test_cover_field.py"], "measured": "plant cover of 678 far tiles 352 s on one core before, 149.9 s on two workers after; compression 33.3 s, packing 61.6 s; 678 of 678 tiles byte-equal", "remaining": "8f's log of the next bake that draws all 678 tiles, against 405 and 498 s before", "source": "<storage>/bake-review-1221/checks/review/REVIEW-FOUR.md; its condition, eleven Godot tests, green at 08:05", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
 # PERF.174 — The far view works out its plant cover on one core: 352 of 405 seconds, logged as drawing
@@ -77,3 +78,15 @@ Blockers / unverified: the gain is an estimate until a bake draws all tiles
 ## Decision on kept tiles (ADR 0525, 2026-12-22)
 
 The user left the question of kept pictures to the Bake session ('Ok, your decision on this one'). Decided: a tile is drawn again only when its data or the code that really draws it changed. No version number raised by hand, no sample of a few tiles, no tolerance. So part 3 of this ticket (17 scripts in the key instead of 61, no table) is the whole mechanism, and the guard that names the 17 scripts holds it. PERF.179 (Shaders track) changes the far view's shader include: all 678 tiles are drawn again once; land both in one package if they are ready together.
+
+## Independent review 2026-12-22 · 49b6781bc8 · Fresh reviewer of four tickets
+
+- reviewer: Fresh reviewer of four tickets
+- day: 2026-12-22
+- sha: 49b6781bc8
+- verdict: land
+- check: test_far_levels.py, test_step_folders.py, test_cover_field.py
+- measured: plant cover of 678 far tiles 352 s on one core before, 149.9 s on two workers after; compression 33.3 s, packing 61.6 s; 678 of 678 tiles byte-equal
+- remaining: 8f's log of the next bake that draws all 678 tiles, against 405 and 498 s before
+- source: <storage>/bake-review-1221/checks/review/REVIEW-FOUR.md; its condition, eleven Godot tests, green at 08:05
+- recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
