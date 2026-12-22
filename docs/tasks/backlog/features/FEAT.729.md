@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "18058 up and 36309 up show dwarven steps, cheeks and newels inside the way; 37590 up is judged by House kit", "scenario": "A figure walks the stair as before, and a stair whose look the room's words ask for stays"}
+topic_plan: "self"
+fast_check: "kit_stair_smoke"
+deep_check: "stairs_smoke and way_kit_smoke, then the pictures of 18058, 36309, 37590 and a two-storey climb"
 ---
 
 # FEAT.729 — Dwarven halls draw the dwarven stair
