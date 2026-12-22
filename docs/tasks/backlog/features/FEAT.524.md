@@ -73,3 +73,7 @@ Library indemma-libs feat/skill-lines-100-1222 @ 30e8f763ca (pushed): 63 line ch
 ## Where the rest runs, 2026-12-22
 
 From the coordinator (Orga): on the laptop only read and edit; it does pictures only, in slow mode. The four smokes (skill_acts, architecture, combat, scripts_compile), imports and builds run on the test machine, after the 13:00 bake of 2026-12-22, from the worktree mume3d-skills. The C++ line tests too, from mume3d-libs-skills (build/, at most 2 jobs). Push edits from the laptop and pull them there first. Nothing lands until PLEASE LAND is on the board.
+
+## Absorbed backstab and aiming, 2026-12-22
+
+Built on both branches: "X fails to backstab you/Y." and "You fail to backstab Y." are read as backstab failed, detail absorbed; the thrust lands, the victim is held a moment and turns, no wound and no blood. THE WORDING COMES FROM THE USER'S MEMORY (2026-12-22: "says something like 'X fails to backstab you.' i think"); no log confirms it. No conflict: the known failure lines (sensed a danger, caught you by surprise, easily avoids your backstab, tried to sneak up and backstab you) share no wording with it, and an ordinary absorbed blow never has backstab as its verb (searched all of keep/mume-logs and keep/info/logs: one hit, player prose). Review P3 (aiming or loading shows as busy) was real by the code, unmeasured in the logs (no timed shot or load): MUME prints nothing at the start of a shoot or load, so after 2 s an unengaged player looked about. The player's own shoot or load command now keeps busy off until its prompt.
