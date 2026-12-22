@@ -342,7 +342,7 @@ func put_slot(args: String, context: Dictionary) -> void:
 	if digits > 0 and rest.is_empty():
 		var fight: FightKeys = ports.ui.hud.fight_keys()
 		if fight != null and fight.playing() and not fight.press_slot(number):
-			engine.said.emit("#slot %d: the cells are 1 to %d." % [number, FightKeys.SLOTS], true)
+			engine.said.emit("#slot %d: the cells are 1 to %d." % [number, FightKeys.last_slot(cell_rows())], true)
 		return
 	if rest == EMPTY_SLOT:
 		rest = ""
@@ -374,7 +374,7 @@ func put_slot(args: String, context: Dictionary) -> void:
 			row.put(place, skill)
 			engine.said.emit("Slot %d: %s." % [number, skill if not skill.is_empty() else "empty"], false)
 			return
-	engine.said.emit("#slot wants a slot number, 1 to %d, while the skill cells stand." % (FightKeys.SLOTS + ActionButtons.EXTRAS_PLACES), true)
+	engine.said.emit("#slot wants a slot number, 1 to %d, while the skill cells stand." % FightKeys.last_slot(cell_rows()), true)
 
 func exchange_slot(row: ActionButtons, place: int, rest: String, ask_label: String, context: Dictionary) -> void:
 	var number: int = row.first_slot + place
@@ -638,13 +638,8 @@ const GUARDED: Dictionary[String, String] = {"flee": "flee", "escape": "escape",
 ## The directions a bound line steps by.
 const STEPS: Array[String] = ["north", "west", "south", "east", "up", "down"]
 
-## An action bar cell's click (FEAT.60 decision 6; the user, 2026-10-17: "it should be possible to set that alias or
-## commands needs input or variable"). The variables the line reads ($target, $mob, the player's own #var; those of the
-## Aliases it calls too, CommandEngine.variables_of()) are filled now, at the click, and kept for the run; one that is
-## unset or empty opens the Prompted field under its name ("mob:") instead of sending a broken line, and the text typed
-## stands for it in this run only. Then a cell with `ask` opens the Prompted field under that label, and Enter runs the
-## line with the text as $0, $1 ...; Escape, at any of the fields, sends nothing. `filled` holds what was given so far.
 func run_cell(command: String, ask_label: String, filled: Dictionary = {}) -> void:
+	_begin()
 	var context: Dictionary = filled.duplicate()
 	for name: String in engine.variables_of(command):
 		if context.has(name):

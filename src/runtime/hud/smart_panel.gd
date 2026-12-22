@@ -277,7 +277,7 @@ func use_slot() -> bool:
 	var buttons: ActionButtons = slot[0]
 	if not buttons in _rows:
 		_rows.append(buttons)
-		buttons.used.connect(func(_entry: String) -> void: _used = true)
+		buttons.used.connect(func(_place: int) -> void: _used = true)
 	_used = false
 	buttons.use(slot[1])
 	return _used

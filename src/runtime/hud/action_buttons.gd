@@ -1,7 +1,7 @@
 class_name ActionButtons
 extends Container
 
-signal used(entry_name: String)
+signal used(place: int)
 signal entries_changed
 
 const DUMMY_PATH: String = "res://data/ui/dummy_skills.json"
@@ -95,8 +95,8 @@ var held_back: bool = false:
 	set(value):
 		held_back = value
 		touched()
-var buttons: Dictionary = {}
-var faces: Dictionary = {}
+var buttons: Dictionary[int, Button] = {}
+var faces: Dictionary[int, Face] = {}
 var run: Callable = Callable()
 var run_cell: Callable = Callable()
 var bindings: InputBindings:
@@ -107,17 +107,17 @@ var engine: CommandEngine:
 	set(value):
 		engine = value
 		touched()
-var slots: Dictionary = {}
+var slots: Dictionary[int, int] = {}
 var casting_slot: bool = false:
 	set(value):
 		casting_slot = value
 		touched()
 var dimmed: bool = false
 var model: ActionModel
-var answers: Dictionary = {}
+var answers: Dictionary[int, Dictionary] = {}
 var _asked: String = ""
 var ring: Dictionary = {}
-var _lit: Dictionary = {}
+var _lit: Dictionary[int, float] = {}
 var known: KnownSkills
 var table: Dictionary = {}
 var defaults: Array = []
@@ -365,7 +365,7 @@ func order_cells() -> void:
 		return
 	var placed: Array = []
 	for entry: Dictionary in entries:
-		placed.append([place_of(entry), buttons[str(entry["name"])]])
+		placed.append([place_of(entry), buttons[place_of(entry)]])
 	for empty: Button in empties:
 		placed.append([int(empty.get_meta(&"place", 0)), empty])
 	placed.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]))
@@ -469,8 +469,8 @@ func load_entries(list: Array) -> void:
 		var face := Face.new()
 		button.add_child(face)
 		add_child(button)
-		buttons[str(entry["name"])] = button
-		faces[str(entry["name"])] = face
+		buttons[place] = button
+		faces[place] = face
 	place_add()
 	place_empties()
 	order_cells()
@@ -523,8 +523,8 @@ func animate_step(delta: float) -> bool:
 	refresh()
 	return not ring.is_empty() or not _lit.is_empty()
 
-func light(entry_name: String) -> void:
-	_lit[entry_name] = PRESS_SECONDS
+func light(place: int) -> void:
+	_lit[place] = PRESS_SECONDS
 	inputs.animate(animate_step)
 
 func playing() -> bool:
@@ -532,16 +532,16 @@ func playing() -> bool:
 
 func set_slots(numbers: Dictionary) -> void:
 	slots = {}
-	for key: Variant in numbers:
-		if buttons.has(str(key)):
-			slots[str(key)] = int(numbers[key])
+	for place: int in numbers:
+		if buttons.has(place):
+			slots[place] = int(numbers[place])
 	refresh()
 
 func slot_of(entry_name: String) -> int:
 	var wanted: String = entry_name.to_lower()
 	for entry: Dictionary in entries:
 		if str(entry["name"]).to_lower() == wanted and not is_command(entry):
-			return int(slots.get(str(entry["name"]), 0))
+			return slots.get(place_of(entry), 0)
 	return 0
 
 func name_in_slot(number: int) -> String:
@@ -549,12 +549,12 @@ func name_in_slot(number: int) -> String:
 
 func entry_in_slot(number: int) -> Dictionary:
 	for entry: Dictionary in entries:
-		if int(slots.get(str(entry["name"]), 0)) == number:
+		if slots.get(place_of(entry), 0) == number:
 			return entry
 	return {}
 
-func hint_of(entry_name: String) -> String:
-	return key_in(bindings, entry_named(entry_name), int(slots.get(entry_name, 0)))
+func hint_of(place: int) -> String:
+	return key_in(bindings, entry_at(place), slots.get(place, 0))
 
 static func key_in(keys: InputBindings, entry: Dictionary, number: int) -> String:
 	if keys == null:
@@ -611,8 +611,8 @@ func about(entry: Dictionary) -> Dictionary:
 func lacking(entry: Dictionary) -> bool:
 	return known != null and not entry.is_empty() and not is_command(entry) and known.knows(str(entry["name"])) == ActionFacts.NO
 
-func answer_of(entry_name: String) -> Dictionary:
-	return answers.get(entry_name, {})
+func answer_of(place: int) -> Dictionary:
+	return answers.get(place, {})
 
 func ask() -> void:
 	if model == null:
@@ -627,19 +627,19 @@ func ask() -> void:
 	for entry: Dictionary in entries:
 		if is_command(entry):
 			continue
-		answers[str(entry["name"])] = model.state_of(action_of(entry), null, about(entry))
+		answers[place_of(entry)] = model.state_of(action_of(entry), null, about(entry))
 
 func on_noticed(action: StringName, answer: Dictionary) -> void:
 	if bool(answer.get("sent", false)):
 		return
 	for entry: Dictionary in entries:
 		if not is_command(entry) and action_of(entry) == action:
-			ActionNotice.flash(buttons[str(entry["name"])] as Button)
+			ActionNotice.flash(buttons[place_of(entry)])
 
-func start_ring(entry_name: String) -> void:
-	if not buttons.has(entry_name):
+func start_ring(place: int) -> void:
+	if not buttons.has(place):
 		return
-	ring = {"name": entry_name, "state": "holding", "steps": 0, "stepped": 0.0, "age": 0.0, "ending": 0.0, "quiet": 0.0}
+	ring = {"place": place, "state": "holding", "steps": 0, "stepped": 0.0, "age": 0.0, "ending": 0.0, "quiet": 0.0}
 	inputs.animate(animate_step)
 	refresh()
 
@@ -663,8 +663,8 @@ func end_ring(how: String) -> void:
 func ring_holding() -> bool:
 	return str(ring.get("state", "")) == "holding"
 
-func ring_state(entry_name: String) -> String:
-	return str(ring.get("state", "")) if str(ring.get("name", "")) == entry_name else ""
+func ring_state(place: int) -> String:
+	return str(ring.get("state", "")) if int(ring.get("place", -1)) == place else ""
 
 func ring_progress() -> float:
 	if ring.is_empty():
@@ -681,10 +681,10 @@ static func ending_seconds(state: String) -> float:
 	return CastRing.FADE_SECONDS
 
 func advance(delta: float) -> void:
-	for key: String in _lit.keys():
-		_lit[key] = float(_lit[key]) - delta
-		if float(_lit[key]) <= 0.0:
-			_lit.erase(key)
+	for place: int in _lit.keys():
+		_lit[place] -= delta
+		if _lit[place] <= 0.0:
+			_lit.erase(place)
 	if ring.is_empty():
 		return
 	if ring_holding():
@@ -700,29 +700,30 @@ func refresh() -> void:
 	var held: bool = not busy().is_empty()
 	dimmed = held or (not answers.is_empty() and answers.values().all(func(found: Dictionary) -> bool:
 		return str(found["status"]) != ActionModel.AVAILABLE))
-	for entry_name: String in buttons:
-		var button: Button = buttons[entry_name]
-		var face: Face = faces[entry_name]
-		var state: String = ring_state(entry_name)
-		var command_cell: bool = is_command(entry_named(entry_name))
+	for entry: Dictionary in entries:
+		var place: int = place_of(entry)
+		var button: Button = buttons[place]
+		var face: Face = faces[place]
+		var state: String = ring_state(place)
+		var command_cell: bool = is_command(entry)
 		var held_here: bool = held and not command_cell
 		if button.disabled != held_here:
 			button.disabled = held_here
 		var alpha: float = 1.0
 		if state.is_empty():
-			alpha = DIM_ALPHA if held_here else ActionNotice.alpha_of(answer_of(entry_name))
-			if not held_here and lacking(entry_named(entry_name)):
+			alpha = DIM_ALPHA if held_here else ActionNotice.alpha_of(answer_of(place))
+			if not held_here and lacking(entry):
 				alpha = minf(alpha, MISSING_ALPHA)
 		if not is_equal_approx(button.modulate.a, alpha):
 			button.modulate.a = alpha
-		var hint: String = hint_of(entry_name)
-		var mark: String = mark_of(entry_named(entry_name))
-		var lit: float = clampf(float(_lit.get(entry_name, 0.0)) / PRESS_SECONDS, 0.0, 1.0)
+		var hint: String = hint_of(place)
+		var mark: String = mark_of(entry)
+		var lit: float = clampf(_lit.get(place, 0.0) / PRESS_SECONDS, 0.0, 1.0)
 		var progress: float = ring_progress() if not state.is_empty() else 0.0
 		var finish: float = 0.0
 		if not state.is_empty() and state != "holding":
 			finish = clampf(float(ring["ending"]) / ending_seconds(state), 0.0, 1.0)
-		KeyHints.set_hint(button, describe(entry_named(entry_name)))
+		KeyHints.set_hint(button, describe(entry))
 		face.corner = cells
 		if face.hint != hint or face.mark != mark or face.lit != lit or face.state != state or face.progress != progress or face.finish != finish:
 			face.hint = hint
@@ -746,17 +747,23 @@ func refresh() -> void:
 		if not is_equal_approx(empty.modulate.a, alpha):
 			empty.modulate.a = alpha
 
-func entry_named(entry_name: String) -> Dictionary:
+func place_named(entry_name: String) -> int:
 	for entry: Dictionary in entries:
 		if str(entry["name"]) == entry_name:
-			return entry
-	return {}
+			return place_of(entry)
+	return -1
+
+func cell_names() -> Array[String]:
+	var found: Array[String] = []
+	for entry: Dictionary in entries:
+		found.append(str(entry["name"]))
+	return found
 
 func describe(entry: Dictionary) -> String:
 	if entry.is_empty():
 		return ""
 	var parts: PackedStringArray = []
-	var key: String = hint_of(str(entry["name"]))
+	var key: String = hint_of(place_of(entry))
 	if not key.is_empty():
 		parts.append(key)
 	parts.append(command_for(entry, aim_of(entry)))
@@ -814,8 +821,8 @@ func use(entry: Dictionary) -> void:
 		var hud: Hud = hud_of()
 		if hud != null:
 			hud.notice().say("%s is passive: nothing to use" % str(entry["name"]).capitalize())
-		if buttons.has(str(entry["name"])):
-			ActionNotice.flash(buttons[str(entry["name"])])
+		if buttons.has(place_of(entry)):
+			ActionNotice.flash(buttons[place_of(entry)])
 		return
 	if targets != null and bool(entry.get("target", false)) and targets.aim_held():
 		return
@@ -825,8 +832,8 @@ func use(entry: Dictionary) -> void:
 	if went == null or bool(went):
 		if known != null:
 			known.note_used(str(entry["name"]))
-		light(str(entry["name"]))
-		used.emit(str(entry["name"]))
+		light(place_of(entry))
+		used.emit(place_of(entry))
 		refresh()
 
 static func is_command(entry: Dictionary) -> bool:
@@ -844,7 +851,7 @@ func use_command(entry: Dictionary) -> void:
 		send.call(line)
 	else:
 		return
-	light(str(entry["name"]))
+	light(place_of(entry))
 	refresh()
 
 func bind_skills(source: KnownSkills) -> void:
@@ -1037,9 +1044,6 @@ func unique_label(label: String, place: int) -> String:
 	for at: int in range(names.size()):
 		if at != place:
 			taken.append(str(entry_of_item(names[at]).get("name", "")))
-	return free_label(label, taken)
-
-static func free_label(label: String, taken: PackedStringArray) -> String:
 	var found: String = label
 	var number: int = 2
 	while found in taken:
@@ -1101,13 +1105,29 @@ func lay_exchanged(names: Array) -> Dictionary:
 
 func load_kept(list: Array) -> void:
 	var ringing: Dictionary = ring
-	var lights: Dictionary = _lit.duplicate()
+	var ringed: Dictionary = entry_at(int(ring.get("place", -1)))
+	var lights: Array = []
+	for place: int in _lit:
+		lights.append([entry_at(place), _lit[place]])
 	load_entries(list)
-	if buttons.has(str(ringing.get("name", ""))):
+	var rung: int = place_again(ringed)
+	if rung >= 0:
 		ring = ringing
-	for entry_name: String in lights:
-		if buttons.has(entry_name):
-			_lit[entry_name] = lights[entry_name]
+		ring["place"] = rung
+	for pair: Array in lights:
+		var shining: int = place_again(pair[0])
+		if shining >= 0:
+			_lit[shining] = pair[1]
+
+func place_again(was: Dictionary) -> int:
+	if was.is_empty():
+		return -1
+	var at: int = place_of(was)
+	var found: int = -1
+	for entry: Dictionary in entries:
+		if str(entry["name"]) == str(was["name"]) and is_command(entry) == is_command(was) and (found < 0 or place_of(entry) == at):
+			found = place_of(entry)
+	return found
 
 func rebuild() -> void:
 	if known == null and not cells:
@@ -1134,14 +1154,6 @@ func rebuild() -> void:
 			if under.has(index):
 				entry["session"] = true
 			list.append(entry)
-	for entry: Dictionary in list:
-		if is_command(entry) and entry.has("session"):
-			var taken: PackedStringArray = []
-			for other: Dictionary in list:
-				if int(other["place"]) != int(entry["place"]):
-					taken.append(str(other["name"]))
-			entry["name"] = free_label(str(entry["name"]), taken)
-			entry["short"] = entry["name"]
 	if JSON.stringify(list) != JSON.stringify(entries):
 		load_kept(list)
 	else:
@@ -1151,8 +1163,12 @@ func rebuild() -> void:
 
 func offered() -> PackedStringArray:
 	var found: PackedStringArray = []
+	var held: PackedStringArray = []
+	for entry: Dictionary in entries:
+		if not is_command(entry):
+			held.append(str(entry["name"]))
 	for skill: String in usable_known():
-		if not buttons.has(skill):
+		if not skill in held:
 			found.append(skill)
 	return found
 
@@ -1193,7 +1209,7 @@ func open_menu(place: int) -> void:
 	menu.set_item_disabled(menu.get_item_index(REFRESH_ID), known.outstanding())
 	if not is_inside_tree():
 		return
-	var over: Control = buttons[str(entries[place]["name"])] if place < entries.size() else (empties[0] if cells and not empties.is_empty() else add)
+	var over: Control = buttons[place_of(entries[place])] if place < entries.size() else (empties[0] if cells and not empties.is_empty() else add)
 	var top: Vector2 = over.get_global_rect().position
 	var scale: float = 1.0
 	if not menu.is_embedded():

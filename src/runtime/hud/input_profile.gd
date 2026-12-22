@@ -24,6 +24,7 @@ var actions: Dictionary[String, Dictionary] = {}
 var includes: Dictionary[String, int] = {}
 var lines: Dictionary[String, int] = {}
 var spans: Dictionary[String, Vector2i] = {}
+var late: Dictionary[String, bool] = {}
 var under: String = ""
 var path: String = ""
 var taken_key: String = ""
@@ -59,6 +60,7 @@ func clear() -> void:
 	includes.clear()
 	lines.clear()
 	spans.clear()
+	late.clear()
 
 func take(other: InputProfile) -> void:
 	aliases = other.aliases
@@ -75,6 +77,7 @@ func take(other: InputProfile) -> void:
 	seen = other.seen
 	behind = other.behind
 	moves = other.moves
+	late = other.late
 
 static func parsed(text: String) -> InputProfile:
 	var made := InputProfile.new()
@@ -94,6 +97,7 @@ func copied() -> InputProfile:
 	made.quicks = quicks.duplicate()
 	made.actions = actions.duplicate(true)
 	made.includes = includes.duplicate()
+	made.late = late.duplicate()
 	return made
 
 func text_now() -> String:
@@ -431,6 +435,11 @@ func take_saved(text: String, state: InputProfile, read: InputProfile, taken: Pa
 	moves.clear()
 	return laid != includes
 
+func move_last(key: String) -> void:
+	lines.erase(key)
+	spans.erase(key)
+	late[key] = true
+
 func only(wanted: PackedStringArray) -> InputProfile:
 	var made := InputProfile.new()
 	made.name = name
@@ -463,7 +472,7 @@ func written_over(text: String) -> String:
 	var out_keys: Array[String] = []
 	for n: int in range(found.size()):
 		var key: String = row_keys[n]
-		if not key.is_empty() and not has_line(key):
+		if not key.is_empty() and (not has_line(key) or late.has(key)):
 			continue
 		var live: bool = not key.is_empty() and last[key] == n
 		out.append(line_of(key) if live and not same[n] else str(found[n]["text"]))
@@ -472,24 +481,37 @@ func written_over(text: String) -> String:
 	var fresh: PackedStringArray = []
 	var named: PackedStringArray = []
 	for key: String in keys():
-		if not last.has(key):
+		if not last.has(key) or late.has(key):
 			(named if key.begins_with("include|") else fresh).append(line_of(key))
 	var at: int = _include_place(out, out_keys)
 	for n: int in range(named.size()):
 		out.insert(at + n, named[n])
+		out_keys.insert(at + n, "include|")
 	if not fresh.is_empty():
-		var heading: int = out.find(ADDED_HEADING)
-		if heading < 0:
+		var end: int = _added_end(out)
+		if end <= _last_include(out_keys):
 			if not out.is_empty() and not out[out.size() - 1].strip_edges().is_empty():
 				out.append("")
 			out.append(ADDED_HEADING)
-			heading = out.size() - 1
-		var end: int = heading + 1
-		while end < out.size() and not is_comment(out[end].strip_edges()):
-			end += 1
+			end = out.size()
 		for n: int in range(fresh.size()):
 			out.insert(end + n, fresh[n])
 	return "\n".join(out) + ("\n" if not out.is_empty() else "")
+
+static func _added_end(out: PackedStringArray) -> int:
+	var heading: int = out.rfind(ADDED_HEADING)
+	if heading < 0:
+		return -1
+	var end: int = heading + 1
+	while end < out.size() and not is_comment(out[end].strip_edges()):
+		end += 1
+	return end
+
+static func _last_include(out_keys: Array[String]) -> int:
+	for n: int in range(out_keys.size() - 1, -1, -1):
+		if out_keys[n].begins_with("include|"):
+			return n
+	return -1
 
 func _order_buttons(out: PackedStringArray, out_keys: Array[String]) -> void:
 	var slots: Array[int] = []
@@ -522,6 +544,7 @@ static func _include_place(out: PackedStringArray, out_keys: Array[String]) -> i
 func note_lines(read: InputProfile) -> void:
 	lines = read.lines
 	spans = read.spans
+	late.clear()
 	for named: String in includes:
 		includes[named] = int(read.includes.get(named, -1))
 

@@ -720,7 +720,7 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 	skill_buttons.bind(targets, send, session_gate)
 	spell_buttons.bind(targets, send, session_gate)
 	extra_buttons.bind(targets, send, session_gate)
-	fight_keys().bind(bindings, target, stats.badges, skill_buttons, spell_buttons, targets, session_gate)
+	fight_keys().bind(bindings, target, stats.badges, skill_buttons, spell_buttons, targets, session_gate, extra_buttons)
 	orders.bind(targets, send, session_gate, group_state, group)
 	orders.bind_keys(bindings)
 	doors.bind(send, session_gate)

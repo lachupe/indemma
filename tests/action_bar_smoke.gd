@@ -8,7 +8,7 @@ extends "res://tests/test_support.gd"
 #   - a cell holds a command: `#slot N =command` and `#slot N LABEL=command` put one (alias, client command or any line),
 #     a click sends it as a Binding does (alias bodies run, `;` splits), it keeps its place in the profile, and it is
 #     neither dimmed by the action model nor held by a cast under way;
-#   - a cell with no key works by mouse: the commands row (13-24) has no keys, a cell of the twelve shows its key;
+#   - no cell has a key as shipped and each works by mouse; one the player bound shows its key;
 #   - Settings › Client Settings › Slots & Quick (the retired SkillPicker's place) puts a skill, a command or an alias in a
 #     cell: a click on an empty cell opens it on that cell's slot;
 #   - buttons.txt moves into free cells once, label by label: first the free places of the twelve, then the commands row,
@@ -57,7 +57,7 @@ func names(row: ActionButtons) -> Array:
 
 func clicked(row: ActionButtons, entry_name: String) -> Array[String]:
 	link.sent.clear()
-	(row.buttons[entry_name] as Button).pressed.emit()
+	(row.buttons[row.place_named(entry_name)] as Button).pressed.emit()
 	return link.sent.duplicate()
 
 ## What the profile keeps for the character under "slots".
@@ -102,7 +102,7 @@ func clicked_cell_case(skills: ActionButtons, spells: ActionButtons, extras: Act
 	check((kept(skills)["skills"] as Array).size() == 6 and str((kept(skills)["skills"] as Array)[4]) == "",
 		"the empty F5 is kept in the profile as an empty cell: %s" % [kept(skills)["skills"]])
 	var cells: Array[Node] = skills.get_children().filter(func(child: Node) -> bool: return child is Button and child != skills.add)
-	check(cells.size() >= 6 and cells[4] == empty_at(skills, 4) and cells[5] == skills.buttons["kick"], "the cells stand in their places' order")
+	check(cells.size() >= 6 and cells[4] == empty_at(skills, 4) and cells[5] == skills.buttons[skills.place_named("kick")], "the cells stand in their places' order")
 	var keys: FightKeys = app.hud.fight_keys()
 	check(keys != null, "the bar's keys are found")
 	if keys != null:
@@ -179,13 +179,13 @@ func prompted_cell_case(extras: ActionButtons) -> void:
 	await settle()
 	typed("#slot 19 -ask tell: Tell=tell Kili $0")
 	await settle()
-	var tell: Dictionary = extras.entry_named("Tell")
+	var tell: Dictionary = extras.entry_at(extras.place_named("Tell"))
 	check(str(tell.get("ask", "")) == "tell:" and str(tell.get("command", "")) == "tell Kili $0",
 		"#slot N -ask tell: LABEL=COMMAND marks the cell as asking: %s" % [tell])
 	var kept_cell: Variant = (kept(extras)["extras"] as Array)[6]
 	check(kept_cell is Dictionary and str((kept_cell as Dictionary).get("ask", "")) == "tell:", "the mark is kept in the profile's slots: %s" % [kept_cell])
-	check("asks tell:" in extras.describe(tell) and (extras.buttons["Tell"] as Button).text.ends_with("…"),
-		"the cell says it asks: '%s' / '%s'" % [extras.describe(tell), (extras.buttons["Tell"] as Button).text])
+	check("asks tell:" in extras.describe(tell) and (extras.buttons[extras.place_named("Tell")] as Button).text.ends_with("…"),
+		"the cell says it asks: '%s' / '%s'" % [extras.describe(tell), (extras.buttons[extras.place_named("Tell")] as Button).text])
 	check(clicked(extras, "Tell").is_empty() and prompt.visible and prompt.caption.text == "tell:",
 		"a click sends nothing and opens the Prompted field under its label: '%s'" % prompt.caption.text)
 	link.sent.clear()
@@ -198,7 +198,7 @@ func prompted_cell_case(extras: ActionButtons) -> void:
 	check(link.sent.is_empty() and not prompt.visible and not prompt.handler.is_valid(), "Escape cancels: nothing sent")
 	typed("#slot 20 -ask Greet=say hi $1")
 	await settle()
-	check(str(extras.entry_named("Greet").get("ask", "")) == "greet:", "-ask with no label asks under the cell's name: %s" % [extras.entry_named("Greet")])
+	check(str(extras.entry_at(extras.place_named("Greet")).get("ask", "")) == "greet:", "-ask with no label asks under the cell's name: %s" % [extras.entry_at(extras.place_named("Greet"))])
 	clicked(extras, "Greet")
 	link.sent.clear()
 	prompt.submit("Kili Fili")
@@ -313,24 +313,27 @@ func run() -> void:
 	var saved: Array = kept(skills)["skills"]
 	check(saved[1] is Dictionary and saved[1]["command"] == "rest" and saved[2] is Dictionary and saved[2]["label"] == "Run",
 		"command cells are kept in the profile beside the names: %s" % [saved])
-	check(skills.faces["Rest"].hint != "", "a cell of the twelve shows its key: '%s'" % skills.faces["Rest"].hint)
+	check(skills.faces[skills.place_named("Rest")].hint.is_empty(), "a cell nobody bound shows no key: '%s'" % skills.faces[skills.place_named("Rest")].hint)
+	typed("#bind F2=#slot 2")
+	await settle()
+	check(skills.faces[skills.place_named("Rest")].hint == "F2", "and a bound one shows its key: '%s'" % skills.faces[skills.place_named("Rest")].hint)
 	skills.casting_slot = true
 	skills.refresh()
-	check(not (skills.buttons["Rest"] as Button).disabled and (skills.buttons["Rest"] as Button).modulate.a == 1.0
-		and (skills.buttons[str(skills.entries[0]["name"])] as Button).disabled, "a cast under way holds the skills, not a command cell")
+	check(not (skills.buttons[skills.place_named("Rest")] as Button).disabled and (skills.buttons[skills.place_named("Rest")] as Button).modulate.a == 1.0
+		and (skills.buttons[skills.place_named(str(skills.entries[0]["name"]))] as Button).disabled, "a cast under way holds the skills, not a command cell")
 	skills.casting_slot = false
 	skills.refresh()
 	typed("#slot 2 =")
 	check(skills.entries.size() >= 3 and ActionButtons.is_command(skills.entries[1]), "#slot N = with no command changes nothing")
 	typed("#unslot 2")
 	await settle()
-	check(skills.entries.size() == saved.size() - 1 and not skills.buttons.has("Rest"), "#unslot 2 empties the cell")
+	check(skills.entries.size() == saved.size() - 1 and not skills.cell_names().has("Rest"), "#unslot 2 empties the cell")
 
 	typed("#slot 13 Look=look")
 	await settle()
 	check(extras.entries.size() == 1 and extras.visible and names(extras) == ["Look"], "slot 13 is the commands row's first cell, which then stands")
-	check(extras.faces["Look"].hint == hud.bindings.hint("look") and clicked(extras, "Look") == ["look"], "a cell of the commands row shows its command's own key and sends by mouse: '%s'" % extras.faces["Look"].hint)
-	check(not extras.slots.has("Look"), "the commands row has no slots")
+	check(extras.faces[extras.place_named("Look")].hint == hud.bindings.hint("look") and clicked(extras, "Look") == ["look"], "a cell of the commands row shows its command's own key and sends by mouse: '%s'" % extras.faces[extras.place_named("Look")].hint)
+	check(extras.slots.get(extras.place_named("Look")) == 13, "its cell is slot 13: %s" % [extras.slots])
 	typed("#slot 13 Look=look")
 	check(extras.entries.size() == 1, "a cell put again takes its own place")
 	typed("#slot 25 =x")
@@ -354,7 +357,7 @@ func run() -> void:
 	slots().set_slot()
 	await settle()
 	check("f" in names(skills) and clicked(skills, "f") == ["wimpy 999", "flee"], "an alias chosen there puts that alias in the cell")
-	var full: int = skills.first_slot + skills.place_of(skills.entry_named("f"))
+	var full: int = skills.first_slot + skills.place_named("f")
 	skills.open_slot(full - skills.first_slot)
 	await settle()
 	slots().clear_slot()
@@ -383,8 +386,8 @@ func run() -> void:
 	check(str(flee_entry.get("icon", "")) == "flee", "a button's icon stays: %s" % [flee_entry])
 	check(bar.migrate() == 0, "nothing is moved twice")
 	for row: ActionButtons in [skills, spells, extras]:
-		if row.buttons.has("Early"):
-			row.put(row.place_of(row.entry_named("Early")), "")
+		if row.cell_names().has("Early"):
+			row.put(row.place_named("Early"), "")
 	await settle()
 	bar.migrate()
 	check(not "Early" in names(skills) + names(spells) + names(extras), "a cell taken off stays off")

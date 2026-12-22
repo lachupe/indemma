@@ -112,6 +112,43 @@ func read_only_gags(engine: CommandEngine) -> void:
 	check(not engine.core.actions.has(">noise") and listed.call("include:piece", true),
 		"#ungag of that copy removes it: the include file's Gag applies again")
 
+func switched(engine: CommandEngine, verb: String, label: String, what: String) -> void:
+	for wanted: String in ["off", "on"]:
+		check(engine.set_action_on(label, wanted == "on", verb) and engine.switch_state(verb, label) == wanted, "%s: the switch turns it %s" % [what, wanted])
+	var rows: Array = engine.effective_actions().filter(func(a: Dictionary) -> bool: return a["label"] == label)
+	check(rows.size() == 1 and engine.set_key_on(str(rows[0]["key"]), false) and engine.switch_state(verb, label) == "off",
+		"%s: and so does the settings editor" % what)
+
+func where_a_change_goes() -> void:
+	write("winner", "#action >hi Hello=say winner\n#gag >noise You hear a noise\n#level >low You see dust=3\n#mark >red You see blood=red\n")
+	var core_first: String = "#action >hi Hello=say core\n#gag >noise A core noise\n#level >low Core dust=2\n#mark >red Core blood=green\n#include winner\n"
+	for pair: Array in [["action", "hi"], ["gag", "noise"], ["level", "low"], ["mark", "red"]]:
+		var verb: String = pair[0]
+		var label: String = pair[1]
+		switched(engine_of(core_first), verb, label, "core's own %s stands before the include" % verb)
+		var bob: CommandEngine = engine_of(core_first.replace("#include winner\n", ""), "#include core\n#include winner\n")
+		switched(bob, verb, label, "a character's include wins over core's %s" % verb)
+		check(bob.character.actions.size() == 1 and bool(bob.core.actions[">" + label]["on"]), "and core's own is left alone")
+		var late: CommandEngine = engine_of(core_first.replace("#include winner\n", ""), core_first.replace("winner", "core"))
+		switched(late, verb, label, "core named after the character's %s" % verb)
+	var root: String = ROOT.path_join("change")
+	put(root, "config/core.txt", core_first)
+	put(root, "config/include/winner.txt", "#action >hi Hello=say winner\n#gag >noise You hear a noise\n")
+	var engine: CommandEngine = engine_at(root)
+	var writer: ConfigTree = engine.tree
+	engine.changed.connect(func(_kind: String, layer: InputProfile) -> void: writer.save(layer))
+	engine.run_typed("#action !hi")
+	var again: CommandEngine = engine_at(root)
+	check(engine.switch_state("action", "hi") == "off" and again.switch_state("action", "hi") == "off",
+		"the switched line is saved where it takes effect: %s" % read(root, "config/core.txt"))
+	check(read(root, "config/core.txt").count("#action ") == 1 and read(root, "config/core.txt").contains("#action >-hi ") and read(root, "config/include/winner.txt").contains("say winner"),
+		"in place of the file's own line, the include file left as it is")
+	engine.run_typed("#ungag noise")
+	check(engine.switch_state("gag", "noise") == "off" and engine_at(root).switch_state("gag", "noise") == "off", "#ungag of a label an include wins switches it off")
+	engine.run_typed("#action >hi Hello=say mine")
+	var rows: Array = engine_at(root).effective_actions().filter(func(a: Dictionary) -> bool: return a["label"] == "hi")
+	check(rows.size() == 1 and rows[0]["commands"] == "say mine", "an action written anew takes effect over the include: %s" % [rows])
+
 func faults() -> void:
 	write("ring1", "#include ring2\n#alias r1=one\n")
 	write("ring2", "#include ring1\n#alias r2=two\n")
@@ -353,6 +390,7 @@ func template_shape() -> void:
 func run() -> void:
 	levels()
 	where_it_stands()
+	where_a_change_goes()
 	faults()
 	writing_back()
 	mirror()
