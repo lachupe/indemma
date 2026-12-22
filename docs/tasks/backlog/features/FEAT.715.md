@@ -163,3 +163,7 @@ On the live test with their character: "later". No date, still open; do not run 
 ## Step 5 and the client's stale list (FIX.1512), 2026-12-22
 
 Border, so that the refresh has one owner: step 5 checks only costly commands whose answer was unclear, by reading `info` and `inventory` in the core; the result reaches the client as an ordinary MMapper.Char.Inventory. That the rows of a window are out of date after a deal is the client`s fact, and after a clear deal the client asks for the listing. When step 5 is built, the client`s own ask for the unclear case goes. The read should be a quiet one: the core turns the pages of a long list itself, while a visible `inventory` leaves the pager open and every trade is refused meanwhile. Sent to the UX session, which leads FIX.1512.
+
+## Late client after a deal, 2026-12-22
+
+By reading: FrontendPublishers clears the held item listings (ReplayScopeEnum::ITEMS) at an item event and at an item command, not at a deal, so a client that attaches after a sale can get the listing from before it. To do with step 5, with a case in TestPager`s replay test. TestPager has a hidden read over a pager for `equipment` only; add one for `inventory`.
