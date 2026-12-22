@@ -6,42 +6,52 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "a changed table read at an import makes the entry again"}
+topic_plan: "self"
+fast_check: "tests/test_bake_rules_page.py"
+deep_check: "next normal bake"
 ---
 
 # BAKE.159 — The kept pictures of the far land record their making in a way of their own, without the files read at an import
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "Make sure to state exact rules in the documents for bake code, steps etc." and "Change detection - does it work?"
+Found by the second review of BAKE.154 (`<storage>/bake-review-1221/checks/review/REVIEW-154b.md`, point 1).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The land step keeps the ground of Arda around the mapped land (two entries, `bake/land/arda_cache.py`, `_fetch()`). It records what made an entry with `code_ran.span()`, not with `making()`
+(`bake/shared/surface_resume.py`), the one way of rule 4.9 in `docs/contracts/bake-rules.md`. So an entry names the code it ran and no data file, and one that is read back hands on its code only.
+
+No old picture comes of it today: the only table its making takes is `data/vocab/terrain_kinds.json`, through `WATERY` in `bake/land/warp.py`, and its value stands in the entry's key (`fit_reads()`). The next table somebody
+reads there would be missed, and no test would say so: `test_bake_rules_page.KeptResults` looks for data records only.
+
+Outcome: the entry is made and read back as every other kept result: `making()`, `reads.unchanged()`, `reads.hand_on()`. The test also finds a kept result that records its code alone.
+Not in scope: moving these entries from their folder into the piece store (FEAT.586).
+
+Depends on: BAKE.154 (landed first). Constraints: ADR 0459, ADR 0525, rules 4.1 and 4.9.
+
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- An entry names every data file its making used, also one read at an import; a changed one makes it again.
+- A bake that reads the entry back names the same files as the bake that made it.
+- `test_bake_rules_page.KeptResults` fails for a kept result that is recorded another way.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Named checks: `test_bake_rules_page.py` (`KeptResults`), a test of `arda_cache` with a made-up table read at an import.
+The first bake makes both entries once more.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22, Bake session: a ticket of its own and not part of BAKE.154, because nothing is stale today.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 10:25 (Europe/Berlin)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: together with the move of these entries into the piece store, or before it as a small branch
+Blockers / unverified: none
