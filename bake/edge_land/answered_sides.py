@@ -23,7 +23,7 @@ def run(map_path, out, say=print):
     store = Store(paths.bake_store())
     try:
         ground, marks = side_ground.read(store.reader())
-        table = answered_edges.load_answered()
+        table = answered_edges.load_answered(map_path)
         gem_fronts.apply(table["edges"], gem_fronts.hand_fronts(map_path))
         marked = coarse_bodies.lay_marks(table["edges"], marks)
         path = os.path.join(out, world_io.EDGES)

@@ -104,10 +104,11 @@ def main(argv=None):
     ap.add_argument("--map", default=None)
     ap.add_argument("--store", default=None)
     args = ap.parse_args(argv)
+    from bake.cave_shell import rooms as room_data
     from bake.edge_land import answered_edges
     from bake.shared.store import Store, store_path
     resolved_store = args.store or store_path()
-    table = answered_edges.load_answered(store_file=resolved_store)
+    table = answered_edges.load_answered(args.map or room_data.default_map(), store_file=resolved_store)
     store = Store(resolved_store)
     try:
         rooms, frames, moved = put_step(store, table, args.map)

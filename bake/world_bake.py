@@ -343,7 +343,7 @@ def write_twins(out):
 
 def edges_table_of(ctx):
     if getattr(ctx, "_edges_table", None) is None:
-        ctx._edges_table = edge_pieces.load_table()
+        ctx._edges_table = edge_pieces.load_table(ctx.args.map)
     return ctx._edges_table
 
 

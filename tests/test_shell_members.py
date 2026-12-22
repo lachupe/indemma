@@ -144,7 +144,7 @@ class Readers(unittest.TestCase):
             with mock.patch("bake.edge_land.answered_edges.load_answered", return_value=table) as loader, \
                     mock.patch.object(shell_members, "members", return_value=(ROOMS, FRAMES)) as made:
                 self.assertEqual(shell_members.main(["--map=map", "--store=" + store_path]), 0)
-            loader.assert_called_once_with(store_file=store_path)
+            loader.assert_called_once_with("map", store_file=store_path)
             made.assert_called_once_with(table, "map")
             self.assertEqual(shell_members.read(store_path), shell_members.record(ROOMS, FRAMES))
 

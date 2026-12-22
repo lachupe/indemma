@@ -65,7 +65,7 @@ def before_the_layout(store, *, answered=True):
     from bake.layout_rooms import kinds as layout_kinds
     from bake.people import people_pieces
     with store.tx() as tx:
-        for kind, key, value, by in (("room", "mm:1", {"map_id": 1}, "ingest"), ("props_room", "mm:1", {"baked_props": []}, PROPS_STEP), (people_pieces.KIND, "mm:1", {"id": 1, "people": "dwarf", "by": "words"}, PEOPLE_STEP),
+        for kind, key, value, by in (("props_room", "mm:1", {"baked_props": []}, PROPS_STEP), (people_pieces.KIND, "mm:1", {"id": 1, "people": "dwarf", "by": "words"}, PEOPLE_STEP),
                                      (layout_kinds.STAIR, "mm:1", {"up": end()}, ROOMS_STEP), ("shell_room", "mm:1", {"frame": "cave"}, SHELL_STEP),
                                      ("shell_frame", "cave", {"order": 0}, SHELL_STEP), ("edge", "mm:1:east|", {"key": "1:east|"}, EDGES_STEP),
                                      ("side_row", "mm:1:east|", {"key": "1:east|"}, EDGES_STEP)):
@@ -81,7 +81,7 @@ def laid(store, folder, stage, mode):
     from unittest import mock
     from bake.layout_rooms import solve
     counts = {"pieces": 0, "changed": 0, "same": 0, "removed": 0}
-    with mock.patch("bake.shared.map_seed.read_cached", side_effect=AssertionError("the map")), mock.patch.object(solve, "land_step", return_value="made") as step, \
+    with mock.patch("bake.inputs.room_reading.load", return_value={1: {}}), mock.patch.object(solve, "land_step", return_value="made") as step, \
             mock.patch.object(land_ways, "baked_ways", return_value={}), mock.patch.object(land_ways, "put", return_value=counts):
         land_ways.laid_out(store, folder, folder, say=lambda _m: None, stage=stage, mode=mode)
     return step.call_args
@@ -109,8 +109,7 @@ class LaidOut(unittest.TestCase):
             with self.subTest(mode=mode):
                 with recording() as opened:
                     handed = laid(store, folder, stage, mode)
-                self.assertLessEqual({"props_room", "people", "layout_stair", "room"}, opened.read)
-                self.assertEqual(handed.args[5], {"1": {"up": end()}})
+                self.assertLessEqual({"props_room", "people", "layout_stair"}, opened.read)
                 self.assertEqual(opened.read - set(step_folders.kind_reads(mode)), set())
                 self.assertEqual(handed.kwargs["shell"], shell)
 

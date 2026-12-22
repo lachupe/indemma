@@ -79,9 +79,9 @@ def steps(store_path, map_path, work_dir, label):
         store.close()
 
 
-def compare(name, store_a, store_b, what):
-    da = edge_pieces.text(edge_pieces.load_table(store_file=store_a))
-    db = edge_pieces.text(edge_pieces.load_table(store_file=store_b))
+def compare(name, map_path, store_a, store_b, what):
+    da = edge_pieces.text(edge_pieces.load_table(map_path, store_file=store_a))
+    db = edge_pieces.text(edge_pieces.load_table(map_path, store_file=store_b))
     proof(name, da == db, "%s, %d bytes" % (what, len(da)))
 
 
@@ -170,7 +170,7 @@ def edit_proof(work, base_store, name, map_path, what):
     steps(cold_store, map_path, folder, "cold " + name)
     copy_store(base_store, inc_store)
     moved = steps(inc_store, map_path, folder, "incremental " + name)
-    compare("%s: incremental == cold" % name, inc_store, cold_store, what)
+    compare("%s: incremental == cold" % name, map_path, inc_store, cold_store, what)
     report(moved)
 
 
@@ -190,7 +190,7 @@ def main(argv=None):
     if "2" in wanted:
         edit_proof(work, base_store, "2 moved", edited_map(base_map, os.path.join(work, "moved"), move_north), "room %s 1N" % MOVED)
     if "3" in wanted:
-        found = next(word_doors(edge_pieces.load_table(store_file=base_store)), None)
+        found = next(word_doors(edge_pieces.load_table(base_map, store_file=base_store)), None)
         if found is None:
             proof("3 words: a door read from words", False, "none found")
         else:

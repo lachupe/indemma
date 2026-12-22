@@ -16,7 +16,6 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import edge_pieces as ep  # noqa: E402
-from bake.shared import room_ids  # noqa: E402
 from bake.shared.store import Store, canon, load  # noqa: E402
 
 # MMapper id -> room key: rooms 1-4 have a server id, room 5 has none (`mm:`)
@@ -217,18 +216,10 @@ class FromTheStore(unittest.TestCase):
         with self.store.tx() as tx:
             for (kind, key), value in ep.split(crossed_table(), CROSSED).items():
                 tx.put(kind, key, value, "edges")
-            for room, key in CROSSED.items():
-                tx.put(room_ids.KIND, key, {"map_id": room}, "ingest")
 
     def table(self):
-        return ep.load_table(store_file=self.store.path)
-
-    def test_a_store_without_the_maps_rooms_stops(self):
-        with self.store.tx() as tx:
-            for key in CROSSED.values():
-                tx.remove(room_ids.KIND, key, "ingest")
-        with self.assertRaises(room_ids.NoRooms):
-            self.table()
+        tx = self.store.reader()
+        return ep.table_of({(kind, key): value for kind in ep.KINDS for key, value in tx.all(kind).items()}, CROSSED)
 
     def test_the_table_is_the_one_its_text_gives_in_the_same_order(self):
         table = self.table()

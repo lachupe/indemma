@@ -218,8 +218,7 @@ traps; tickets.
 ### Before the steps: the bake's begin
 
 `python3 -m bake.bake_store_driver begin` (`bake/bake_store_driver.py`) runs the one ingest of the map, the overlays and the
-readings into the store (kinds `room`, `room.pm`, `room.rr`, `exit`, `cell`, `entry`, `reading`) and notes the start seq. A step that
-needs of the map only which id a room key names (5, 6e, 6c, 6w, 7, 8s, 8) asks the `room` pieces (`bake/shared/room_ids.py`), not the map.
+readings into the store (kinds `room`, `room.pm`, `room.rr`, `exit`, `cell`, `entry`, `reading`) and notes the start seq.
 That is why `release.sh` passes `--no-ingest` to steps 2, 2p, props, 3l, 3 and 3r: they read the ingested pieces and put
 none. A transformer run by hand without `--no-ingest` ingests again: correct, but it moves seqs.
 

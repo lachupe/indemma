@@ -76,13 +76,16 @@ def put(store, state, stage=baked_layout.WORLD):
 def run_step(store, map_path, input_dir, out, say=print, state=None):
     if state is None:
         from bake.cave_shell import shell_members
+        from bake.inputs import room_reading
         from bake.layout_rooms import stair_pieces
         from bake.people import people_pieces
         from bake.props import pieces
+        from bake.shared import keys as keys_mod
+        ids = {k: str(i) for i, k in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
         with store.tx() as tx:
             props = pieces.rooms_of(tx)
             people = people_pieces.doc_of(tx)
-            front = stair_pieces.ids_of(tx)
+            front = stair_pieces.ids_of(tx, ids)
             shell = shell_members.rooms_of(tx)
         state = produce(map_path, input_dir, out, props, people, front, shell)
     counts = put(store, state)

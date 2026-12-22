@@ -344,10 +344,9 @@ class Record(Fixture):
         reader = unittest.mock.Mock()
         reader.step.return_value = {"code": "current"}
         reader.all.return_value = {}
-        reader.field.return_value = {"mm:1": 1}
         with code_ran.step("consumer"):
             people_pieces.rows_of(reader)
-            stair_pieces.ids_of(reader)
+            stair_pieces.ids_of(reader, {})
             used = code_ran.code()
         self.assertIn("bake/people/people_pieces.py", used)
         self.assertIn("bake/layout_rooms/kinds.py", used)

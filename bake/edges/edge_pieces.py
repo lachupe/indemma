@@ -4,7 +4,7 @@
     split(table, keys) -> {(kind, key): value}     the table (parsed JSON) into pieces
     table_of(pieces, keys) -> table                 the pieces into the table; every dict it makes is in the order of its keys, as a piece's own are
     text(table) -> bytes                            the table's JSON text, byte-equal to Godot's EdgeTable.encode() text
-    load_table() -> table                           table_of() the store's pieces: fresh objects at every call
+    load_table(map_path) -> table                   table_of() the store's pieces: fresh objects at every call
 
 split(), table_of() and text() are pure: no store, no Godot, no file. `keys` is {MMapper id: room key} (bake.shared.keys.overlay_keys(), the one maker; D5): piece keys are room keys,
 never a bare map id; the VALUES keep the map ids the file holds (a, b, key, far, rooms), so the export is byte-equal to today's file.
@@ -170,14 +170,15 @@ def text(table):
     return json.dumps(table, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
-def load_table(store_file=None):
-    from bake.shared import room_ids, step_pieces
+def load_table(map_path, store_file=None):
+    from bake.inputs import room_reading
+    from bake.shared import keys as room_keys, step_pieces
     with step_pieces.reader(store_file) as tx:
         pieces = {(kind, key): value for kind in KINDS for key, value in tx.all(kind).items()}
-        if (TABLE, "meta") not in pieces:
-            raise LookupError("step 3 (edges) has not run")
-        ids = room_ids.ids_of(tx)
-    return table_of(pieces, {room: key for key, room in ids.items()})
+    if (TABLE, "meta") not in pieces:
+        raise LookupError("step 3 (edges) has not run")
+    keys = {str(i): k for i, k in room_keys.overlay_keys(room_reading.load(map_path)).items()}
+    return table_of(pieces, keys)
 
 
 def load_houses(store_file=None):
