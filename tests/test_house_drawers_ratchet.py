@@ -35,7 +35,7 @@ class HouseDrawersRatchet(unittest.TestCase):
         fresh = made["roofs"]
         older = sorted(room for room in fresh.keys() | self.world.lids.keys() if json.loads(json.dumps(fresh.get(room))) != self.world.lids.get(room))
         self.assertEqual(older, [], "elven_roofs.json is older than the map or its looks, run python3 -m tools.house_lab.elven_roofs")
-        self.assertEqual(self.world.shut_houses, json.loads(json.dumps(made["houses"])), "the houses with a painted door are older than the ways, run python3 -m tools.house_lab.elven_roofs")
+        self.assertEqual(self.world.houses, json.loads(json.dumps(made["houses"])), "the elven houses are older than the ways or the joined rows, run python3 -m tools.house_lab.elven_roofs")
 
     def test_every_drawn_room_has_one_roof(self):
         covered = [room for row in house_drawers.roofs(self.world) for room in row["rooms"]]

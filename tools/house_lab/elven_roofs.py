@@ -4,6 +4,7 @@ import argparse
 import collections
 import dataclasses
 import gzip
+import itertools
 import json
 import re
 import sys
@@ -13,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
 from bake.edges import plots, plots_beside  # noqa: E402
+from bake.room_rules.side_records import plot_house  # noqa: E402
 from bake.shared import keys, map_seed, paths  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from tools.house_lab import block_roof as B  # noqa: E402
@@ -22,6 +24,10 @@ LOOKS_PATH = ROOT / "data" / "house_kit" / "elven_looks.json"
 OUT_PATH = ROOT / "data" / "house_kit" / "elven_roofs.json"
 WORDS_PATH = ROOT / "data" / "vocab" / "room_words.json"
 PEOPLE = ("elven", "silvan")
+
+
+class NoJoin(ValueError):
+    pass
 
 
 def read(path: Path):
@@ -87,7 +93,7 @@ def risen(rows: dict, under: dict[str, B.Cover], cells: list[B.Cell], profile: B
     for cell in cells:
         for other, cover in under.items():
             rise = level_of(rows[cell.key]) - level_of(rows[other])
-            top = profile.height(0.0, min(cover.cell.reach("east"), cover.cell.reach("north")))
+            top = profile.height(0.0, cover.half)
             side = touching(rows[cell.key], rows[other]) if 0.01 < rise < top - profile.wall_top else ""
             if side and B.FACING[side] in cover.ridge + cover.gables:
                 out.add((cell.key, side))
@@ -96,7 +102,7 @@ def risen(rows: dict, under: dict[str, B.Cover], cells: list[B.Cell], profile: B
 
 def past_floors(cover: B.Cover, side: str, profile: B.Profile, higher: tuple[Higher, ...]) -> set[str]:
     cell, gable = cover.cell, side in cover.gables
-    span = min(cell.reach("east"), cell.reach("north"))
+    span = cover.half
     lip = profile.height(span + profile.eave, span) - profile.thick
     out: set[str] = set()
     for room in higher:
@@ -149,12 +155,20 @@ def roof_cell(room: str, row: list) -> B.Cell:
     return B.Cell(room, *middle(row), row[2], row[3])
 
 
+def held_in(world, rows: dict) -> dict[str, dict]:
+    return {room: said for room, said in roofed_rooms(world, rows).items() if rows.get(room) and rows[room][8] == "roofed" and float(rows[room][6]) == 1.0}
+
+
+def stands_in(world, rows: dict) -> dict[str, bool]:
+    return {room: bool(world.rooms[room].get("stops_eave")) for room in rows if room in world.rooms}
+
+
 def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "") -> dict[str, dict]:
-    held = {room: said for room, said in roofed_rooms(world, rows).items() if rows.get(room) and rows[room][8] == "roofed" and float(rows[room][6]) == 1.0}
+    held = held_in(world, rows)
     levels = collections.defaultdict(list)
     for room in sorted(held, key=int):
         levels[(level_of(rows[room]), held[room]["look"])].append(roof_cell(room, rows[room]))
-    stands = {room: bool(world.rooms[room].get("stops_eave")) for room in rows if room in world.rooms}
+    stands = stands_in(world, rows)
     shape, houses = shape_of(looks, name), {room: said["house"] for room, said in held.items()}
     profile = B.Profile(**shape["profile"])
     out: dict[str, dict] = {}
@@ -179,6 +193,75 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "") -> dict
     return out
 
 
+def shares_in(world, rows: dict, looks: dict, roofs: dict[str, dict], joined: list[list[str]], name: str = "") -> dict[str, dict]:
+    held, stands, shape = held_in(world, rows), stands_in(world, rows), shape_of(looks, name)
+    profile, out = B.Profile(**shape["profile"]), {}
+    for tops in joined:
+        row, finishes = B.row_of([roof_cell(room, rows[room]) for room in tops]), {held[room]["look"] for room in tops}
+        if row is None or len(finishes) != 1:
+            raise NoJoin("no ridge along the longer side runs through all of the rooms %s under one covering" % ", ".join(tops))
+        covers = B.row_covers(row, stops(rows, stands, held, row[1]), {room: held[room]["house"] for room in tops})
+        finish, order = finish_of(looks, shape, finishes.pop()), [cell.key for cell in row[1]]
+        for at, cover in enumerate(covers):
+            mates = {side: order[at + (1 if side in ("east", "north") else -1)] for side in cover.ridge}
+            share = {"block": min(tops, key=int), "beside": mates, "placements": B.rows_of(clear_of_floors(rows, cover, profile), profile, finish)}
+            out[cover.cell.key] = {field: value for field, value in share.items() if roofs[cover.cell.key][field] != value}
+    return out
+
+
+def joined_houses(said: list[dict], ids: dict[str, str], roofs: dict[str, dict], under: dict[str, str]) -> list[list[str]]:
+    out = []
+    for row in said:
+        rooms = sorted((ids[key] for key in row["rooms"] if key in ids), key=int)
+        ours = [room for room in rooms if under.get(room, room) in roofs]
+        if ours and (len(ours) != len(row["rooms"]) or len({roofs[under.get(room, room)]["frame"] for room in ours}) != 1):
+            raise NoJoin("the rooms %s are joined, and %s of them lie under a planned roof of one place" % (row["room"], ", ".join(ours)))
+        if ours:
+            out.append(rooms)
+    return out
+
+
+def tops_of(rooms: list[str], under: dict[str, str]) -> list[str]:
+    return list(dict.fromkeys(under.get(room, room) for room in rooms))
+
+
+def ends_of(rect: list, side: str) -> list[tuple[float, float]]:
+    (west, south), (east, north) = rect[:2], (rect[0] + rect[2], rect[1] + rect[3])
+    return {"north": [(west, north), (east, north)], "south": [(west, south), (east, south)], "east": [(east, south), (east, north)], "west": [(west, south), (west, north)]}[side]
+
+
+def near(one: tuple[float, float], other: tuple[float, float]) -> bool:
+    return all(abs(a - b) < plots_beside.SEAM for a, b in zip(one, other, strict=True))
+
+
+def level_with(one: list, other: list) -> bool:
+    return abs(plots_beside.floor_of(one) - plots_beside.floor_of(other)) < LEVEL_HEIGHT / 2
+
+
+def walls_at(rows: dict, edges: list[dict], point: tuple[float, float], house: list[str]) -> bool:
+    for edge in edges:
+        faces = [(edge.get(face), edge.get("dir_" + face), edge.get("kit_" + face)) for face in ("a", "b") if edge.get(face)]
+        if not any(kit for _room, _side, kit in faces) or any(room in house for room, _side, _kit in faces):
+            continue
+        spans = [ends_of(rows[room], side) for room, side, _kit in faces if rows.get(room) and side in plots_beside.SIDES and level_with(rows[room], rows[house[0]])]
+        if spans and any(near(point, end) for end in (max(span[0] for span in spans), min(span[1] for span in spans))):
+            return True
+    return False
+
+
+def runs_on(rows: dict, edges: list[dict], house: list[str]) -> list[list[str]]:
+    out = []
+    for one, other in itertools.combinations(house, 2):
+        for side in plots_beside.SIDES:
+            if not level_with(rows[one], rows[other]) or touching(rows[one], rows[other]) != side:
+                continue
+            for wall in B.ACROSS["x" if side in ("east", "west") else "z"]:
+                corner = ends_of(rows[one], wall)[1 if side in ("east", "north") else 0]
+                if any(near(corner, end) for end in ends_of(rows[other], wall)) and not walls_at(rows, edges, corner, [one, *house]):
+                    out.append([one, wall, side])
+    return out
+
+
 def lies_under(low: list, top: list) -> bool:
     inside = all(top[i] - plots_beside.SEAM <= low[i] and low[i] + low[i + 2] <= top[i] + top[i + 2] + plots_beside.SEAM for i in (0, 1))
     return inside and float(low[6]) == 1.0 and plots_beside.floor_of(top) - plots_beside.floor_of(low) > LEVEL_HEIGHT / 2
@@ -193,10 +276,10 @@ def columns_of(clusters: list[list[str]], roofs: dict[str, dict], frames: dict[s
     return under
 
 
-def houses_of(roofs: dict[str, dict], under: dict[str, str], ways: list[dict]) -> list[list[str]]:
+def houses_of(roofs: dict[str, dict], under: dict[str, str], ways: list[dict], by_hand: list[list[str]] = ()) -> list[list[str]]:
     held = {room: {room} for room in [*roofs, *under]}
     frame = {room: roofs[under.get(room, room)]["frame"] for room in held}
-    joined = [*((room, roof["block"]) for room, roof in roofs.items()), *under.items()]
+    joined = [*((room, roof["block"]) for room, roof in roofs.items()), *under.items(), *((rooms[0], room) for rooms in by_hand for room in rooms[1:])]
     for faces in (list(way["faces"].values()) for way in ways):
         rooms = [str(face["room"]) for face in faces]
         if len(rooms) == 2 and all(room in held for room in rooms) and frame[rooms[0]] == frame[rooms[1]] \
@@ -223,13 +306,17 @@ def painted_on(rows: dict, house: list[str], key: str) -> tuple[str, str] | tupl
     return ()
 
 
-def shut_houses(roofs: dict[str, dict], under: dict[str, str], frames: dict[str, dict], ways: list[dict], stable: dict[str, str]) -> dict[str, dict]:
-    out = {}
-    for house in houses_of(roofs, under, ways):
+def house_table(roofs: dict[str, dict], under: dict[str, str], frames: dict[str, dict], ways: list[dict], stable: dict[str, str],
+                joined: list[list[str]] = (), edges: list[dict] = ()) -> dict[str, dict]:
+    out, by_hand = {}, {room: rooms for rooms in joined for room in rooms}
+    for house in houses_of(roofs, under, ways, joined):
         roof = roofs[under.get(house[0], house[0])]
-        wall = painted_on(frames[roof["frame"]]["rooms"], house, stable[house[0]]) if plots.shut(ways, house) else ()
-        if wall:
-            out.update({room: {"family": roof["family"], "rooms": house, **({"painted": wall[1]} if room == wall[0] else {})} for room in house})
+        rows = frames[roof["frame"]]["rooms"]
+        wall = painted_on(rows, house, stable[house[0]]) if plots.shut(ways, house) else ()
+        for room in house if wall or any(room in by_hand for room in house) else ():
+            rooms = by_hand.get(room, [])
+            out[room] = {"family": roof["family"], "rooms": house, **({"painted": wall[1]} if wall and room == wall[0] else {}),
+                         **({"joined": rooms, "runs_on": runs_on(rows, edges, rooms)} if rooms else {})}
     return out
 
 
@@ -248,7 +335,13 @@ def build(name: str = "", world=None) -> dict:
     for frame in looks["places"]:
         roofs.update(roofs_in(world, frame, frames[frame]["rooms"], looks, name))
     under = columns_of([list(map(str, cluster["rooms"])) for cluster in world.clusters.values()], roofs, frames)
-    return {"schema": "house-kit-roofs-1", "roofs": roofs, "houses": shut_houses(roofs, under, frames, ways, stable_keys())}
+    stable = stable_keys()
+    joined = joined_houses(plot_house.table()["joined"]["houses"], {key: room for room, key in stable.items()}, roofs, under)
+    for frame in looks["places"]:
+        tops = [tops for tops in (tops_of(rooms, under) for rooms in joined) if len(tops) > 1 and roofs[tops[0]]["frame"] == frame]
+        for room, share in shares_in(world, frames[frame]["rooms"], looks, roofs, tops, name).items() if tops else ():
+            roofs[room].update({"joined": share} if share else {})
+    return {"schema": "house-kit-roofs-1", "roofs": roofs, "houses": house_table(roofs, under, frames, ways, stable, joined, edges["edges"])}
 
 
 def main() -> None:

@@ -21,7 +21,8 @@ static func fits(layout: MapLayout, room: String, plan: Dictionary) -> bool:
 	for side: String in beside:
 		var step := Grid.OFFSETS[Grid.SIDES.find(side)]
 		var other := TypedRead.text(beside, side)
-		if layout.frame_of(other) != frame or not same(layout.centre_of(other) - layout.centre_of(room), Vector2(step.x, step.y)):
+		var apart := Vector2(step.x, step.y) * (layout.dims_of(room) + layout.dims_of(other)) * 0.5
+		if layout.frame_of(other) != frame or not same(layout.centre_of(other) - layout.centre_of(room), apart):
 			return false
 	return true
 
@@ -47,20 +48,48 @@ static func roofed(layout: MapLayout, room: String) -> bool:
 	return TypedRead.arr(own, "rooms").any(func(top: Variant) -> bool: return lies_under(layout, room, str(top)))
 
 
-static func shut_house(room: String) -> Dictionary:
+static func house_row(room: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PATH)), "houses"), room)
 
 
 static func house_of(room: String) -> Array:
-	return TypedRead.arr(shut_house(room), "rooms")
+	return TypedRead.arr(house_row(room), "rooms")
+
+
+static func joined_to(room: String) -> Array:
+	return TypedRead.arr(house_row(room), "joined")
+
+
+static func one_house(catalogue: MapCatalogue, room: String) -> bool:
+	var rooms := joined_to(room)
+	return not rooms.is_empty() and catalogue != null and catalogue.layout != null \
+			and rooms.all(func(one: String) -> bool: return roofed(catalogue.layout, one)) and catalogue.house_known(rooms)
+
+
+static func whole_among(catalogue: MapCatalogue, rooms: Array) -> Array:
+	return rooms.filter(func(room: String) -> bool: return one_house(catalogue, room))
+
+
+static func seams_of(layout: MapLayout, room: String) -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	for seam: Array in TypedRead.arr(house_row(room), "runs_on"):
+		var rect := layout.rect_of(str(seam[0]))
+		found.append(RectIndex.stretch_middle(rect, Grid.SIDES.find(str(seam[1])), Vector2.ONE * RectIndex.side_line(rect, Grid.SIDES.find(str(seam[2])))))
+	return found
+
+
+static func plan_in(catalogue: MapCatalogue, room: String) -> Dictionary:
+	var plan := plan_of(room)
+	var joined := plan.merged(TypedRead.dict(plan, "joined"), true) if plan.has("joined") and one_house(catalogue, room) else plan
+	return joined if fits(catalogue.layout, room, joined) else plan
 
 
 static func kit_of(room: String) -> String:
-	return TypedRead.text(shut_house(room), "family")
+	return TypedRead.text(house_row(room), "family")
 
 
 static func painted_side(layout: MapLayout, room: String) -> int:
-	var side := Grid.SIDES.find(TypedRead.text(shut_house(room), "painted"))
+	var side := Grid.SIDES.find(TypedRead.text(house_row(room), "painted"))
 	return side if side >= 0 and house_of(room).all(func(one: String) -> bool: return roofed(layout, one)) else -1
 
 
@@ -91,7 +120,7 @@ static func over(roof: MapRoof) -> Array[Dictionary]:
 	var anchor := roof.cells[roof.rooms.find(roof.anchor_id)]
 	for cell: Vector3i in roof.covered_cells:
 		var room := roof.rooms[roof.cells.find(cell)]
-		var plan := plan_of(room)
+		var plan := plan_in(roof.map_catalogue, room)
 		if not fits(layout, room, plan) or (span_of(plan) != Vector2.ONE and roof.cells.size() > 1):
 			return []
 		var step := cell - anchor

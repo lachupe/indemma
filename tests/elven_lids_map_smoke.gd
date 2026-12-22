@@ -27,6 +27,7 @@ func run() -> void:
 	var plans: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitRoofs.PATH)), "roofs")
 	var drawn: Dictionary[String, bool] = {}
 	var wrong: Array[String] = []
+	var parted: Array[String] = []
 	for id: String in laid.catalogue.rooms:
 		var key: String = index.key_of(id)
 		if key.is_empty() or seen.has(key):
@@ -50,9 +51,14 @@ func run() -> void:
 		if roof.covering != "elven" and roof.covering != "turf":
 			wrong.append("%s (anchor %s %s, area %s): %s" % [key, building["anchor"],
 				laid.catalogue.rooms[str(building["anchor"])].get("name", ""), laid.catalogue.field(str(building["anchor"]), "area", ""), roof.covering])
-		if not HouseKitRoofs.over(roof).is_empty():
-			for cell: Vector3i in roof.covered_cells:
-				drawn[roof.rooms[roof.cells.find(cell)]] = true
+		var over := HouseKitRoofs.over(roof)
+		for at: int in over.size():
+			var room := roof.rooms[roof.cells.find(roof.covered_cells[at])]
+			drawn[room] = true
+			var share := TypedRead.dict(TypedRead.dict(plans, room), "joined")
+			var crown := TypedRead.dict(over[at], "crown")
+			if share.keys().any(func(field: String) -> bool: return crown[field] != share[field]):
+				parted.append(room)
 		roof.queue_free()
 	print("elven buildings: %d; not elven: %d" % [elven_buildings, wrong.size()])
 	for line: String in wrong:
@@ -61,5 +67,6 @@ func run() -> void:
 	check(wrong.is_empty(), "every lid over a building in an elven place is elven: %d are not" % wrong.size())
 	var missed: Array = plans.keys().filter(func(room: String) -> bool: return not drawn.has(room))
 	check(not plans.is_empty() and missed.is_empty(), "every room with a planned roof draws it: %d of %d do not: %s" % [missed.size(), plans.size(), missed])
+	check(parted.is_empty(), "with everything known, every room of a joined house draws its share of the one roof: %s" % [parted])
 	holder.queue_free()
 	end_test(1 if failed else 0)

@@ -139,11 +139,18 @@ those houses: `test_house_drawers_ratchet` plans them anew and names every room 
 `HouseKitRoofs.over()` draws a lid from it when every open room of the building stands in the plan's `frame`, with the plan's size and neighbours, and leaves the older lid otherwise. Each building draws its own
 share of the block, so entering one house opens only its part.
 
+**Rooms of one elven house.** A row of `joined` in `plot_houses.json` joins rooms of an elven town too, by the same rules (a town, two cells, one rectangle, one floor, a source and a reason). They stand under one roof: the
+rectangle as one range, its ridge along the longer side and, in a square, from room to room; curve, eave and height are those of a whole cell. `elven_roofs` writes each room's share of it as `joined` on its roof row, beside
+the roof it has alone, and `joined` and `runs_on` on its row of `houses`. Each room keeps its own lid, with a wall under the tiles, so entering one room opens its share alone. Where no ridge runs through all of the rooms the tool stops.
+The game asks one question for roof and walls, `HouseKitRoofs.one_house`: a hand joined the rooms, each is under a fitting roof, and the player knows the house (`DiscoveryPolicy.house_parted`): every room is drawn, and no hidden
+way between them is unfound. Then the rooms draw their shares, and `JoinedWalls` lays the wall between them in plain bays (its ways stay) and leaves out the pier where their outer wall runs on (`runs_on`). A pier stays where another
+wall, a courtyard's say, meets the house. Until then every piece is that of rooms nobody joined, so nothing outside tells of a room the player has not found. The bake lays all walls and piers as before; it knows nothing of this.
+
 The parts are `assets/house_parts/elven/` (`tools/blender/elven_parts.py`): eave run with a ribbed cove that starts on the wall's top and reaches the lip, so no gap is left between
 wall and roof, its mitred corner, ridge, hip, valley, verge with its curled foot, spire and gable window.
 
 The walls below are the kit `elven_house` of `data/props/wall_kits.json`. `front` names the piece of each 4 m bay of a side that looks at the open, counted from
-both corners inward and begun again when the list ends; a wall between two roofed rooms keeps the kit's ordinary mix. `corner` is the carved pier where two sides meet.
+both corners inward and begun again when the list ends; a wall between two roofed rooms keeps the kit's ordinary mix (plain bays in a joined house). `corner` is the carved pier where two sides meet.
 A windowed bay left beside a way stays a half panel, and a room under the rock keeps its solid wall. A wall the room's words
 fill whole with art (`solid_for_art`) is solid inside and shows blind windows outside; any smaller picture hangs between two windows (`windows`). Any kit can state both. They need a bake.
 
@@ -191,7 +198,7 @@ house's `leaves` row names its own `rooms`; the others keep their lid. A room wh
 Rooms of a town that are one house by their words stand under one roof only by a row of `joined`: its rooms, its source and its reason. They cover at most two cells and
 fill one rectangle, else the step stops. The house is built as one room of that rectangle. Its design holds each room's own tiles (`1.0.1x2` covers one by two), and
 each doorway, window and ground frame belongs to the room behind it. Such a house takes its look after all others, so it changes none of them. The rooms stay
-separate buildings in the layout; the common house takes its plan whichever of them the player knows.
+separate buildings in the layout; the common house takes its plan whichever of them the player knows. An elven house of such a row takes no plot; its roof and walls follow "Elven roofs".
 
 Inn, shop and smithy have a front (`tools/house_lab/trade_front.py`): a gable to the street, and
 

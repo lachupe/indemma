@@ -345,7 +345,7 @@ class PaintedDoors(unittest.TestCase):
     def painted(self, rows: dict, ways: list[dict], key: str = "mume:1", blocks: dict[str, str] | None = None, clusters: tuple = ()) -> dict[str, str]:
         frames = {"space:made-up": {"rooms": rows}}
         roofs = {room: {"family": "elven", "block": block, "frame": "space:made-up"} for room, block in (blocks or {"1": "1"}).items()}
-        made = elven_roofs.shut_houses(roofs, elven_roofs.columns_of(list(clusters), roofs, frames), frames, ways, dict.fromkeys(rows, key))
+        made = elven_roofs.house_table(roofs, elven_roofs.columns_of(list(clusters), roofs, frames), frames, ways, dict.fromkeys(rows, key))
         for house in made.values():
             self.assertEqual(sum("painted" in made[room] for room in house["rooms"]), 1)
         return {room: house["painted"] for room, house in made.items() if "painted" in house}
@@ -389,6 +389,98 @@ class PaintedDoors(unittest.TestCase):
             self.assertEqual(self.painted(rows, [self.hidden["north"], out, *ways], blocks=blocks), {}, "the other room's door is the house's")
         self.assertEqual(set(self.painted(rows, [self.hidden["north"], out], blocks=apart)), {"1"}, "two houses that only touch")
         self.assertEqual(set(self.painted(rows, [self.hidden["north"], out, way("1", "east", "2", "west")], blocks=apart)), {"1"}, "a hidden way joins no houses")
+
+
+class JoinedHouses(unittest.TestCase):
+    groups: ClassVar[dict[str, dict[str, tuple]]] = {
+        "two halves in a row": {"1": (0.0, 0.0, 0.5, 1.0), "2": (0.5, 0.0, 0.5, 1.0)}, "two halves behind each other": {"1": (0.0, 0.0, 1.0, 0.5), "2": (0.0, 0.5, 1.0, 0.5)},
+        "a cell and a half": {"1": (0.0, 0.0, 1.0, 1.0), "2": (0.0, 1.0, 1.0, 0.5)}, "a half and a cell": {"1": (0.0, 0.0, 0.5, 1.0), "2": (0.5, 0.0, 1.0, 1.0)},
+        "two cells": {"1": (0.0, 0.0, 1.0, 1.0), "2": (1.0, 0.0, 1.0, 1.0)}, "a half between two halves": {"1": (0.0, 0.0, 1.0, 0.5), "2": (0.0, 0.5, 1.0, 0.5), "3": (0.0, 1.0, 1.0, 0.5)},
+    }
+
+    def rows(self, group: dict[str, tuple]) -> dict[str, list]:
+        return {room: [*rect, 0, 0.0, 1.0, "kkkk", "roofed", "CITY", "", ""] for room, rect in group.items()}
+
+    def shares(self, rows: dict[str, list], shape: str) -> tuple[dict[str, dict], dict[str, dict]]:
+        world = Mapped(rows, ())
+        roofs = elven_roofs.roofs_in(world, "space:made-up", rows, LOOKS, shape)
+        made = elven_roofs.shares_in(world, rows, LOOKS, roofs, [sorted(room for room in rows if room != "9")], shape)
+        return roofs, {room: {**roofs[room], **share} for room, share in made.items()}
+
+    def outline(self, rows: dict[str, list]) -> tuple[float, float, float, float]:
+        return min(r[0] for r in rows.values()), min(r[1] for r in rows.values()), max(r[0] + r[2] for r in rows.values()), max(r[1] + r[3] for r in rows.values())
+
+    def solids(self, rows: dict[str, list], roofs: dict[str, dict]) -> list:
+        out = []
+        for room, roof in roofs.items():
+            x, y = elven_roofs.middle(rows[room])
+            for r in (r for r in roof["placements"] if r["part"] == "roof_plane"):
+                out.append(([[p[0] + r["origin"][0] + x * CELL_UNITS, p[1] + r["origin"][1], p[2] + r["origin"][2] - y * CELL_UNITS] for p in r["points"]], r["faces"]))
+        return out
+
+    def test_the_rooms_lie_under_one_roof_whose_ridge_follows_the_longer_side(self):
+        for shape, (name, group) in itertools.product(SHAPES, self.groups.items()):
+            rows, profile = self.rows(group), SHAPES[shape][0]
+            solids = self.solids(rows, self.shares(rows, shape)[1])
+            west, south, east, north = self.outline(rows)
+            for i, j in itertools.product(range(12), repeat=2):
+                x, y = west + (east - west) * (i + 0.47) / 12, south + (north - south) * (j + 0.43) / 12
+                found = tops(solids, x * CELL_UNITS, -y * CELL_UNITS)
+                self.assertEqual(len(found), 1, (shape, name, x, y))
+                across = [abs(y - (south + north) / 2), abs(x - (west + east) / 2)]
+                wanted = [profile.height(gap * CELL_UNITS, CELL_UNITS / 2) for gap in across]
+                along = [0] if east - west > north - south else [1] if north - south > east - west else [0 if "row" in name else 1]
+                self.assertAlmostEqual(found[0], wanted[along[0]], delta=0.05, msg=(shape, name, x, y))
+
+    def test_each_room_ends_under_the_tiles_in_a_wall_of_its_own_and_only_the_houses_ends_have_gable_boards(self):
+        for shape, (name, group) in itertools.product(SHAPES, self.groups.items()):
+            rows = self.rows(group)
+            made = self.shares(rows, shape)[1]
+            ends = []
+            for room, roof in made.items():
+                for side, mate in roof["beside"].items():
+                    self.assertEqual(made[mate]["beside"][B.FACING[side]], room, (shape, name))
+                    wall = standing(roof["placements"], side)
+                    self.assertAlmostEqual(sum(r["size"][0 if B.SIDES[side][1] else 2] for r in wall), CELL_UNITS, places=2, msg=(shape, name, room))
+                    self.assertFalse([r for r in roof["placements"] if r["key"].split("/")[0] in ("verge", "eave", "spire", "light") and r["key"].split("/")[1].startswith(side)], (shape, name, room))
+                ends += [r["key"] for r in roof["placements"] if r["part"] == "spire"]
+            self.assertEqual(len(ends), 2, (shape, name))
+            self.assertEqual(len({roof["block"] for roof in made.values()}), 1, (shape, name))
+
+    def test_a_joined_house_leaves_the_roofs_of_all_rooms_as_they_are_until_it_is_known(self):
+        for shape in SHAPES:
+            rows = self.rows(self.groups["a cell and a half"])
+            alone = elven_roofs.roofs_in(Mapped(rows, ()), "space:made-up", rows, LOOKS, shape)
+            self.assertEqual(self.shares(rows, shape)[0], alone, shape)
+
+    def test_rooms_no_ridge_runs_through_are_no_house(self):
+        for group in ({"1": (0.0, 0.0, 0.5, 1.0), "2": (1.0, 0.0, 0.5, 1.0)}, {"1": (0.0, 0.0, 0.5, 1.0), "2": (0.5, 0.0, 0.5, 0.5)}, {"1": (0.0, 0.0, 1.0, 1.0), "2": (0.0, 1.0, 0.5, 1.0)}):
+            with self.subTest(group=group), self.assertRaises(elven_roofs.NoJoin):
+                self.shares(self.rows(group), "gentle")
+
+    def test_a_row_joins_rooms_a_hidden_door_parts_and_nothing_else_does(self):
+        roofs = {room: {"family": "elven", "block": room, "frame": "space:made-up"} for room in ("1", "2")}
+        ids, hidden, said = {"mume:1": "1", "mume:2": "2", "mume:5": "5", "mume:6": "6"}, way("1", "east", "2", "west"), {"rooms": ["mume:1", "mume:2"], "room": "1, 2"}
+        joined = elven_roofs.joined_houses([said, {"rooms": ["mume:5", "mume:6"], "room": "5, 6"}], ids, roofs, {})
+        self.assertEqual(joined, [["1", "2"]])
+        self.assertEqual(elven_roofs.houses_of(roofs, {}, [hidden]), [["1"], ["2"]])
+        self.assertEqual(elven_roofs.houses_of(roofs, {}, [hidden], joined), [["1", "2"]])
+        frames = {"space:made-up": {"rooms": {"1": ground(0, 0), "2": ground(1, 0)}}}
+        made = elven_roofs.house_table(roofs, {}, frames, [hidden], {"1": "mume:1", "2": "mume:2"}, joined, [])
+        self.assertEqual([made[room]["joined"] for room in ("1", "2")], [["1", "2"]] * 2)
+        self.assertEqual(elven_roofs.house_table(roofs, {}, frames, [hidden], {"1": "mume:1", "2": "mume:2"}), {})
+        with self.assertRaises(elven_roofs.NoJoin):
+            elven_roofs.joined_houses([said], ids, {"1": roofs["1"]}, {})
+        self.assertEqual(elven_roofs.joined_houses([said], ids, {"1": roofs["1"], "3": roofs["2"]}, {"2": "3"}), [["1", "2"]], "a ground room counts under its own upper room")
+
+    def test_the_outer_wall_runs_on_past_a_seam_unless_another_wall_meets_it_there(self):
+        rows = {**self.rows(self.groups["a cell and a half"]), "7": ground(1.5, 0.5, "open"), "8": ground(1.5, 0.5, "open", lift=LEVEL_HEIGHT)}
+        yard = {"a": "7", "b": "", "dir_a": "north", "kit_a": {"kit": "elven"}}
+        both = [["1", "east", "north"], ["1", "west", "north"]]
+        own = {"a": "1", "b": "7", "dir_a": "east", "dir_b": "west", "kit_a": {"kit": "elven_house"}}
+        for edges, wanted in (([], both), ([own], both), ([{**yard, "kit_a": {}}], both), ([{**yard, "dir_a": "south"}], both), ([{**yard, "a": "8"}], both), ([yard], both[1:])):
+            with self.subTest(edges=edges):
+                self.assertEqual(sorted(elven_roofs.runs_on(rows, edges, ["1", "2"])), wanted)
 
 
 class DwarvenStairs(unittest.TestCase):

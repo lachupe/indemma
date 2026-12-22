@@ -91,7 +91,7 @@ class Baked:
         return self.read(os.path.join(self.kit, "elven_roofs.json"))["roofs"]
 
     @functools.cached_property
-    def shut_houses(self):
+    def houses(self):
         return self.read(os.path.join(self.kit, "elven_roofs.json"))["houses"]
 
     @staticmethod

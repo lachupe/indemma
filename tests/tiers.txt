@@ -33,6 +33,7 @@ unknown_house_smoke fast
 house_ways_smoke fast
 closed_bays_smoke fast
 painted_arch_smoke fast
+joined_walls_smoke fast
 outdoor_doors_smoke fast
 exit_marks_smoke fast
 death_post_smoke fast
