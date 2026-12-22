@@ -70,3 +70,7 @@ Checked at f2ebdd82b3: fixed in code and baked data, nothing seen in the game ye
 ## Note 2026-12-22
 
 2026-12-22, House kit: 15104 south (outside, backyard) is a hidden, covered face of the way into 15120, yet the building's kit front hangs its plank door there (outer_crowns.py portal_plan() asks for no secrecy). To check in the game with discovery on: does the front show a door nobody has found? ADR 0504 wants the cover unless the words name the door openly.
+
+## Covers, player report 2026-12-22
+
+The user in play, 2026-12-22, version 0.3.0, at Hummock Lane (117710), verbatim: "this ugly cover of this type of houses got to be fixed. Both the color, the simplistic structure and the fact that it has this tearing on the left side" | Request | Room | Words | Picture | | --- | --- | --- | --- | | a249447102492a7185a51ae917251fe1 | 117710 | this ugly cover of this type of houses got to be fixed. Both the color, the simplistic structure and the fact that it has this tearing on the left side | <keep>/finds/request-pictures/a249447102492a7185a51ae917251fe1.webp |
