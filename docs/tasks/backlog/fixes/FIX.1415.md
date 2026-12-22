@@ -16,6 +16,7 @@ branch: "fix/1415-land-at-once-1222"
 worktree: "mume3d-land-1415"
 stage_note: "(a)+(c) of the reading: land variants first among the warm-up's heavy kinds; warm_step stops waiting on the global quiet; log lines for one laptop batch"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-land-1415", "branch": "fix/1415-land-at-once-1222", "started": "2026-12-22T01:02:42Z"}
+worker_size: "medium"
 ---
 
 # FIX.1415 — The land stays a flat blur for minutes: its detail waits for every other compile, and the only stand-in is 2 units a texel
