@@ -12,36 +12,36 @@ verification: {}
 # FIX.1430 — The status board shows where every unlanded branch is: planned, handed over or not handed over
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22: "sessions dont know that landing is possible? Or does the board not show all branches?"
+Outcome: Landings shows the coordinator's plan, every hand-over that names a commit, and the branches nobody handed over;
+its first line says whether landings are open, why and what to send. No change to how packages run.
+Constraints: ADR 0366 (the board is the channel), ADR 0421 (bake windows), FEAT.713 (a light page, folded lists).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: landing.place, tools/status_landings.py:where
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `tools/status.py plan` writes the planned packages; the terminal and the page show them with owner, tickets and "tip moved since"; a branch leaves the plan once its commit is on main.
+- A request to the coordinator that names a branch and one of its commits is a hand-over whatever its words; a newer commit replaces an older one; no commit, no hand-over.
+- Branches with commits in the last 48 hours in no plan, package or hand-over are listed folded; one inside a taken branch is named there.
+- `tools/status.py landings` sets and shows open or closed, why and what to send.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_status_landings.py, test_status_board.py, test_status_page.py, test_landing_kind.py.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause: the Waiting list came only from messages with the request flag and the exact words "PLEASE LAND branch @ SHA" where
+the SHA was the pushed tip. The `handover` event of handover_check.sh never fed it. Nothing held the coordinator's plan.
+`WITHDRAW BRANCH @ SHA` takes a hand-over back (a session wrote that on 2026-12-22 and the old rule could not read it).
+PLEASE LAND without the request flag counts too: several of the day's hand-overs came that way.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 CET
+Commit: branch fix/board-shows-queue-1222 @ ad2f16e5e7
+Implemented: tools/status_landings.py, the commands plan and landings, terminal, page, manual, skills
+Validation: the Python tests above, test_status_topic, test_status_followup, test_fact_owners and test_handover_check pass; live data read-only
+Next action: independent review, then the landing; restart the board service and enter the plan afterwards
+Blockers / unverified: no landing gate (frozen), no browser look at the page
