@@ -45,7 +45,7 @@ const ON_ROAD: float = 0.2
 const SIDE_NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 
 static func of_room(play_zone: Dictionary, anchors: Dictionary, road_lines: Dictionary, sides_known: Array[Dictionary],
-		interior: bool, catalogue: MapCatalogue = null, room: String = "") -> ActiveArea:
+		interior: bool, catalogue: MapCatalogue, room: String) -> ActiveArea:
 	var doors: Array[Vector3] = doors_of(sides_known)
 	var area: ActiveArea
 	if not play_zone.is_empty():
@@ -63,25 +63,31 @@ static func of_room(play_zone: Dictionary, anchors: Dictionary, road_lines: Dict
 			area.reserve_swing(row, room, side)
 	return area
 
-func reserve_swing(row: Dictionary, room: String, side: int) -> void:
+static func leaf_on(row: Dictionary, f: String) -> Dictionary:
 	var leaf := TypedRead.dict(row, "leaf")
-	var kind := TypedRead.text(leaf, "kind")
-	var size := TypedRead.arr(leaf, "size")
-	if kind != "plank" or not WayRecords.shuts(row) or size.size() != 2:
+	return leaf.merged(TypedRead.dict(TypedRead.dict(leaf, "per_face"), f), true)
+
+func reserve_swing(row: Dictionary, room: String, side: int) -> void:
+	if not WayRecords.shuts(row):
 		return
-	for face: Dictionary in TypedRead.dict(row, "faces").values():
+	var faces := TypedRead.dict(row, "faces")
+	for f: String in faces:
+		var face := TypedRead.dict(faces, f)
 		if face.get("room") != room or face.get("dir") != Grid.SIDES[side]:
 			continue
 		var at := TypedRead.arr(TypedRead.dict(face, "window"), "at")
 		if at.size() != 2:
 			continue
-		var width: float = size[0]
+		var leaf := leaf_on(row, f)
+		var reach := DoorwayOpenings.reach_in(leaf)
+		if reach <= 0.0:
+			continue
+		var width := TypedRead.num_of(TypedRead.arr(leaf, "size")[0])
 		var east: float = at[0]
 		var north: float = at[1]
 		var centre := Vector2(east, -north)
 		var normal := Vector2(SIDE_NORMALS[side].x, SIDE_NORMALS[side].z)
 		var tangent := normal.orthogonal()
-		var reach := width / DoorwayOpenings.leaves(kind, width)
 		var first := centre - tangent * width * 0.5
 		var last := centre + tangent * width * 0.5 - normal * reach
 		swings.append(Rect2(first, last - first).abs())

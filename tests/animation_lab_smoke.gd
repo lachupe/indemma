@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # The animation lab (tools/animation_lab.gd, ./animlab.sh; docs/current/animation-lab.md), headless:
@@ -165,7 +165,7 @@ func check_animal(lab: Lab) -> void:
 
 func check_battle(lab: Lab) -> void:
 	var humanoid: Dictionary = {}
-	for stem: String in ["Man_Warrior_Male_Meshy", "Orc_Warrior_Meshy"]:
+	for stem: String in ["Man_Warrior_Male_Fists_Meshy", "Orc_Warrior_Meshy"]:
 		if humanoid.is_empty():
 			humanoid = lab.model_named(stem)
 	if humanoid.is_empty():

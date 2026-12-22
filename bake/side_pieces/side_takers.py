@@ -85,17 +85,16 @@ def part_corners(part, record):
     return turned(rect_points(-w, -d, w, d), part.get("turn"), (float(part["at"][0]), float(part["at"][1])))
 
 
-def ring_runs(half, inset, opened):
-    """The runs [(x0, y0, x1, y1)] of a ring round a gem's footprint of half extents `half`, in the gem's frame: each side's line `inset`
-    in from the edge, less its `opened` stretches ([side, from, to], units along the side from its middle: a hedge ring's `open`). Pure."""
+def ring_runs(lines, opened):
+    """The runs [(x0, y0, x1, y1)] of a ring round a gem, in the gem's frame: each side's line at its distance from the middle
+    (socket_fit.ring_lines()), less its `opened` stretches ([side, from, to], units along the side from its middle: a hedge ring's `open`). Pure."""
     from bake.sockets import curtain_walls as cw
-    hx, hy = half[0] - inset, half[1] - inset
     out = []
     for side in cw.SIDES:
-        along, across = (hx, hy) if side in ("north", "south") else (hy, hx)
-        across = across if side in ("north", "east") else -across
+        first, last = ("west", "east") if side in ("north", "south") else ("south", "north")
+        across = lines[side] if side in ("north", "east") else -lines[side]
         gaps = [(float(lo), float(hi)) for s, lo, hi in opened or () if s == side]
-        for lo, hi in cw._free(-along, along, gaps):
+        for lo, hi in cw._free(-lines[first], lines[last], gaps):
             out.append((lo, across, hi, across) if side in ("north", "south") else (across, lo, across, hi))
     return out
 
@@ -118,7 +117,9 @@ def gem_boxes(row, records):
         shapes.append(rect_points(-half[0], -half[1], half[0], half[1]))
     ring = row.get("enclosure")
     if isinstance(ring, dict):
-        shapes.extend(rect_points(*run) for run in ring_runs(half, float(ring.get("inset", 0.0)), ring.get("open")))
+        from bake.sockets import socket_fit
+        lines = socket_fit.ring_lines(row, float(ring.get("inset", 0.0)))
+        shapes.extend(rect_points(*run) for run in ring_runs(lines, ring.get("open")))
     for part in list(row.get("parts") or ()) + list(row.get("plug") or ()):
         record = records.get(part.get("piece")) if isinstance(part, dict) else None
         if not record or not part.get("at"):

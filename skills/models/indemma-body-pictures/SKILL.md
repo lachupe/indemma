@@ -88,6 +88,11 @@ arms keep their length"; plus the HANDS and PROPORTIONS blocks again.
    a front with a 179 px head more than doubled the detail in the model's face over the first texture). When the head is
    smaller, draw it apart, large and from the front, and lay it over the front's head, lined up on eyes, mouth and chin.
    Small features that must survive (tusks, teeth) need about 8 px of width, and must agree in the front and both sides.
+6. Side views: a figure alike on both sides needs one profile, mirrored for the other (a picture saved, and the pair
+   agrees). Anything on one side only (a pouch, a badge, a hanging belt end) needs its own second profile that says it is
+   not visible, or the model gets it twice. When the picture service refuses a harmless profile, ask for the other one.
+7. No face of a film or of a living person: look at the head of every known character for it (the first Saruman of
+   2026-12-22 came out as the actor, though the prompt named nobody), and describe other features until it is gone.
 
 ## What went wrong (keep it from happening again)
 

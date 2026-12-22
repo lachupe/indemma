@@ -1,49 +1,45 @@
-"""Checks bake/tools/water_spikes.py, the counts of spikes in the client's water sheet and of banks it stands over (FIX at 8197 River, the
-flume, 2026-10-21: "the water spikes are still there"), on the shipped bake (data/world):
-
-  - the sheet (the bake's own, bake/water/water_verdict.py) has no spike in the flume round 8197's stand and none to speak of over the map;
-  - with the fine grid there: the census of banks overflowed and beds over runs and reports only rows over its thresholds.
-
-    python3 -m unittest tests.test_water_spikes
-"""
-# reads: world
+"""The rule of the verify's check `water_spikes` (step 10): the shipped water sheet (water_sheet.bin) has no step inside one water (FIX at 8197 River,
+the flume, 2026-10-21: "the water spikes are still there"), on a made-up sheet."""
 import os
 import sys
 import unittest
 
-import numpy as np
-
-ROOT = os.path.join(os.path.dirname(__file__), "..")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.water import water_spikes as ws  # noqa: E402
 
-WORLD = os.path.join(ROOT, "data", "world")
-## The flume of 8194-8198 and 8210 (fine points).
-FLUME = (6394, 1871, 6453, 1880)
+import numpy as np  # noqa: E402
+
+from bake.verification import world_rules  # noqa: E402
+from bake.water import water_spikes  # noqa: E402
+from bake.water.water_verdict import SheetModel  # noqa: E402
+
+REACHES = [{"id": 1, "level": 10.0}, {"id": 2, "level": 10.0}, {"id": 3, "level": 4.0}]
+OVER = water_spikes.SPIKE_LEAST + 0.5
 
 
-def inside(found):
-    return [s for s in found if FLUME[0] <= s[0] <= FLUME[2] and FLUME[1] <= s[1] <= FLUME[3]]
+class ShippedSheet(unittest.TestCase):
+    def spikes(self, sheet, reach, steps=()):
+        rows = [[y, 0, len(line)] for y, line in enumerate(reach)]
+        runs = [[y, x, 1, reach[y][x]] for y, _x, wide in rows for x in range(wide) if reach[y][x]]
+        heights = np.array([sheet[y][x] for y, x, _wide, _reach in runs], np.float16)
+        return world_rules.sheet_spikes(np.array(runs, np.int32), heights, SheetModel({"reaches": REACHES, "steps": list(steps)}), 8)
 
+    def test_a_level_sheet_has_none(self):
+        self.assertEqual(self.spikes([[10, 10, 10], [10, 10, 10]], [[1, 1, 1], [1, 1, 1]]), [])
 
-@unittest.skipUnless(os.path.exists(os.path.join(WORLD, "water.bin")) and os.path.exists(os.path.join(WORLD, "surface.json")),
-                     "no shipped water bake")
-class ShippedBake(unittest.TestCase):
-    def test_flume(self):
-        after, _ = ws.spikes(WORLD, FLUME)
-        self.assertEqual(inside(after), [], "spikes in the flume: %s" % inside(after)[:5])
+    def test_a_point_over_the_water_beside_it_each_way(self):
+        for y, x in ((0, 1), (1, 1), (1, 2), (0, 0)):
+            sheet = [[10.0] * 3 for _ in range(2)]
+            sheet[y][x] += OVER
+            self.assertEqual(self.spikes(sheet, [[1] * 3] * 2), [(x, y, OVER)])
 
-    def test_map(self):
-        after, _ = ws.spikes(WORLD)
-        self.assertLessEqual(len(after), 5, "spikes over the map: %s" % [s[:3] for s in after[:10]])
+    def test_a_dry_point_and_a_fall_part_the_water(self):
+        fall = {"upper": 1, "lower": 3, "drop": 6.0, "fall": True, "upper_level": 10.0, "lower_level": 4.0}
+        self.assertEqual(self.spikes([[10, 0, 10 + OVER]], [[1, 0, 1]]), [])
+        self.assertEqual(self.spikes([[10, 10 + OVER]], [[1, -1]]), [], "the shore ring is no water")
+        self.assertEqual(self.spikes([[10, 4]], [[1, 3]]), [], "two waters that never run together")
+        self.assertEqual(self.spikes([[10, 4]], [[1, 3]], [fall]), [])
 
-    def test_banks(self):
-        # A flat fine grid as a fixture (the shipped height_fine.bin comes from the store and is not always there), round the
-        # flume: a census, not a threshold (the water rules of bake/water/water_verdict.py hold the banks): every row is what it says it is
-        land = np.zeros((FLUME[3] + ws.MARGIN + 1, FLUME[2] + ws.MARGIN + 1), np.float32)
-        _, after = ws.spikes(WORLD, FLUME, land=land)
-        self.assertTrue(all(row[2] >= ws.BED_OVER for row in after["_beds_over"]))
-        self.assertTrue(all(row[2] >= ws.OVER_LEAST for row in after["_overflow"]))
 
 if __name__ == "__main__":
     unittest.main()

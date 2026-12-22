@@ -66,6 +66,9 @@ class World:
     def resolve(self, rid):
         return self.patches[rid]
 
+    def up_a_tree(self, rid):
+        return bool(self.patches[rid].get("up_a_tree", False))
+
 
 def timber():
     return {"materials": {"walls": "timber"}}
@@ -106,6 +109,12 @@ class OneBuildingOneWear(unittest.TestCase):
                   skies={"1": "roofed", "2": "roofed", "3": "roofed"})
         got = worn(w)
         self.assertEqual({(kit, wall_look) for kit, wall_look, _ in got.values()}, {("", "timber")})
+
+    def test_a_tunnel_up_a_tree_wears_no_building(self):
+        w = World({"1": timber(), "2": {"up_a_tree": True}}, houses=[("1", "2")],
+                  terrains={"1": "INDOORS", "2": "TUNNEL"}, skies={"1": "roofed", "2": "roofed"})
+        self.assertEqual(wear.family_of(w, "2", w.resolve("2")), "natural")
+        self.assertEqual(worn(w)["2"], ("", "", "2"))
 
 
 class OneSpaceOneWear(unittest.TestCase):

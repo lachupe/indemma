@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # Riders in a fight (TODO 8.12, 2026-10-01): a fighting rider's mount goes to the fight and stands quartering,
@@ -57,7 +57,7 @@ func stage(player_at: Vector3) -> void:
 	occupants.bind(chars)
 	actor = EntityView.new()
 	root.add_child(actor)
-	actor.configure_creature({"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb", "height": 1.7}, "")
+	actor.configure_creature({"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb", "height": 1.7}, "")
 	actor.snap(player_at)
 	director = CombatDirector.new()
 	root.add_child(director)

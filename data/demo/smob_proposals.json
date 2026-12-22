@@ -14,24 +14,8 @@
 			"role": "notable",
 			"title": "Broghha",
 			"archetype": "dunlending",
-			"models": [
-				"res://assets/creatures/meshy/Dunlending_Soldier_Male_Meshy.glb"
-			],
 			"height": 1.95,
-			"body_tint": "#6b5240",
-			"accessories": [
-				{
-					"kind": "circlet",
-					"tint": "#b08d57"
-				},
-				{
-					"kind": "cloak",
-					"tint": "#5a4a3a"
-				}
-			],
-			"girth": 1.4,
-			"stand_in": "Thug is a stopgap; wanted: a builder Universal male, chest 1.15, height 1.9, fur-and-leather outfit, earth-red palette.",
-			"evidence": "'Broghha the enormously fat Dunlending chieftain is here.' (the map's saved contents). docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "'Broghha the enormously fat Dunlending chieftain is here.' (the map's saved contents). docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-21 (FEAT.662)."
 		},
 		"chief-of-tharbad": {
 			"names": [
@@ -40,18 +24,8 @@
 			"role": "notable",
 			"title": "Chief of Tharbad",
 			"archetype": "brigand",
-			"models": [
-				"res://assets/creatures/meshy/Brigand_Chief_Male_Meshy.glb"
-			],
 			"height": 1.8,
-			"body_tint": "#4a4038",
-			"accessories": [
-				{
-					"kind": "cloak",
-					"tint": "#2e2a26"
-				}
-			],
-			"evidence": "chief of the thieves of Tharbad. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "chief of the thieves of Tharbad. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"dead-knight": {
 			"names": [
@@ -60,23 +34,8 @@
 			"role": "notable",
 			"title": "The Dead Knight",
 			"archetype": "wraith",
-			"models": [
-				"res://assets/creatures/meshy/Barrow_Wight_Wraith_Male_Meshy.glb"
-			],
 			"height": 2.0,
-			"body_tint": "#b9c0c8",
-			"accessories": [
-				{
-					"kind": "circlet",
-					"tint": "#c0c4c8"
-				},
-				{
-					"kind": "cloak",
-					"tint": "#2a2c30"
-				}
-			],
-			"note": "Unsure.",
-			"evidence": "'The Dead Knight stands before you wielding a great sword.', in Celepharn's hall with skeletal warriors; 'dead knight' is a wraith word today. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "'The Dead Knight stands before you wielding a great sword.', in Celepharn's hall with skeletal warriors; 'dead knight' is a wraith word today. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"orkish-chieftain": {
 			"names": [
@@ -85,17 +44,7 @@
 			"role": "notable",
 			"title": "Orkish chieftain",
 			"archetype": "orc",
-			"models": [
-				"res://assets/creatures/meshy/Uruk_Captain_Meshy.glb"
-			],
 			"height": 1.8,
-			"body_tint": "#48533a",
-			"accessories": [
-				{
-					"kind": "crown",
-					"tint": "#4a4a4a"
-				}
-			],
 			"evidence": "zone page dunland orc caves; the name already resolves to an orc; the hand entry only fixes the heaviest orc body. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
 		},
 		"dunland-vellum-spirit": {
@@ -118,13 +67,8 @@
 			"role": "notable",
 			"title": "Dwarven statue",
 			"archetype": "construct",
-			"models": [
-				"res://assets/creatures/meshy/Dwarven_Statue_Visored_Helm_Meshy.glb"
-			],
 			"height": 2.0,
-			"body_tint": "#8c8a84",
-			"note": "Unsure.",
-			"evidence": "a statue of a dwarf that comes to life; the stone tint needs notables.json, not mobs.json. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "a statue of a dwarf that comes to life; the stone tint needs notables.json, not mobs.json. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-22 (FEAT.662). The wiki page of the visored helmet zone means this statue too; its own row, never found by that name, went on 2026-12-22."
 		},
 		"east-evil-priest": {
 			"names": [
@@ -133,18 +77,8 @@
 			"role": "notable",
 			"title": "Evil priest",
 			"archetype": "wizard",
-			"models": [
-				"res://assets/creatures/meshy/Necromancer_Sorcerer_Male_Meshy.glb"
-			],
 			"height": 1.85,
-			"body_tint": "#3a3440",
-			"accessories": [
-				{
-					"kind": "staff",
-					"tint": "#1e1c1a"
-				}
-			],
-			"evidence": "a perma-sanced, blinding priest behind orc guards. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "a perma-sanced, blinding priest behind orc guards. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"eblees": {
 			"names": [
@@ -153,15 +87,8 @@
 			"role": "notable",
 			"title": "Eblees",
 			"archetype": "plant",
-			"models": [
-				"res://assets/creatures/meshy/Ent_Bark_Meshy.glb"
-			],
 			"height": 3.0,
-			"body_tint": "#3a3a30",
-			"emission": "#5a2410",
-			"note": "Unsure.",
-			"stand_in": "Treant Tree02, darkened; wanted: a dark forest spirit.",
-			"evidence": "master of Mirkwood's tree-horrors; what he is, is a guess. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "master of Mirkwood's tree-horrors; what he is, is a guess. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-21 (FEAT.662)."
 		},
 		"ebon-wraith": {
 			"names": [
@@ -216,7 +143,7 @@
 			"title": "Kraken",
 			"archetype": "beast",
 			"height": 1.2,
-			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb, 2026-10-06), rigged, with a walk and a slam; the static Meshy model stays as the fallback.",
+			"stand_in": "Its body is Tripo's (Fornost_Cephalopod_Tripo.glb, made anew 2026-12-21, FEAT.662), with eight arms, a walk and a slam; the static Meshy model stays as the fallback.",
 			"evidence": "a mound silhouette today. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. The model: Meshy image-to-3D of a generated picture, 2026-10-04.",
 			"clips": {
 				"attack_bash": "Slam",
@@ -284,8 +211,8 @@
 			"role": "notable",
 			"title": "Mithnaur",
 			"archetype": "dragon",
-			"height": 5.0,
-			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Mithnaur_Tripo.glb, 2026-10-06), with its own clips (sleep, rising, fire breath, tail sweep, wing buffet); the dragon silhouette stays as the fallback.",
+			"height": 6.0,
+			"stand_in": "Its body is Tripo's (Mithnaur_Tripo.glb, made anew 2026-12-21, FEAT.662), with its own clips (sleep, rising, fire breath, tail sweep, wing buffet); the dragon silhouette stays as the fallback. Its raised wings are the top of its height.",
 			"evidence": "a notable (mithnaur) on the dragon silhouette. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30.",
 			"clips": {
 				"sleep": "Sleep",
@@ -320,18 +247,8 @@
 			"role": "notable",
 			"title": "Morthan Blacksoul",
 			"archetype": "brigand",
-			"models": [
-				"res://assets/creatures/meshy/Brigand_Cutthroat_Male_Meshy.glb"
-			],
 			"height": 1.8,
-			"body_tint": "#2a2826",
-			"accessories": [
-				{
-					"kind": "cloak",
-					"tint": "#161414"
-				}
-			],
-			"evidence": "the highwaymen's leader on the Greenway. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "the highwaymen's leader on the Greenway. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"nagash-the-dark": {
 			"names": [
@@ -341,18 +258,14 @@
 			"role": "notable",
 			"title": "Nagash",
 			"archetype": "wizard",
-			"models": [
-				"res://assets/creatures/meshy/Necromancer_Sorcerer_Male_Meshy.glb"
-			],
 			"height": 1.9,
-			"body_tint": "#242028",
+			"evidence": "a sorcerer with a black metal staff and a sacrificial knife. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-22 (FEAT.662).",
 			"accessories": [
 				{
 					"kind": "staff",
 					"tint": "#1a1a1c"
 				}
-			],
-			"evidence": "a sorcerer with a black metal staff and a sacrificial knife. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			]
 		},
 		"nagrorh": {
 			"names": [
@@ -432,9 +345,9 @@
 			"role": "notable",
 			"title": "The scaly beast",
 			"archetype": "beast",
-			"height": 2.5,
+			"height": 1.8,
 			"note": "Unsure.",
-			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Scaly_Tripo.glb, 2026-10-06), with its own clips (tail slap, claw rake, hiss); the silhouettes stay as the fallback.",
+			"stand_in": "Its body is Tripo's (Scaly_Tripo.glb, made anew 2026-12-21, FEAT.662), with its own clips (tail slap, claw rake, hiss); the silhouettes stay as the fallback.",
 			"evidence": "'A scaly, lizard-like beast is here, raking the ground...', slept by 'drake-slumber' lore; 'beast' draws the mound today. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30.",
 			"clips": {
 				"attack_bash": "TailSlap",
@@ -463,7 +376,7 @@
 			"title": "Tall orc",
 			"archetype": "uruk",
 			"height": 1.9,
-			"evidence": "'A tall orc of the White Hand glares through squinted eyes.': an uruk of Isengard. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "'A tall orc of the White Hand glares through squinted eyes.': an uruk of Isengard. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, the White Hand on breastplate and helm, 2026-12-21 (FEAT.662)."
 		},
 		"theddins-mines-spider": {
 			"names": [
@@ -472,12 +385,15 @@
 			"role": "notable",
 			"title": "Great dark spider",
 			"archetype": "spider",
-			"models": [
-				"res://assets/creatures/quaternius/enemies/Spider.glb"
-			],
-			"height": 1.0,
-			"body_tint": "#201c1e",
-			"evidence": "a zone page (theddin's mines); resolves to spider by name. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"height": 2.0,
+			"evidence": "a zone page (theddin's mines); resolves to spider by name. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30.",
+			"stand_in": "Its body is Tripo's (Great_Dark_Weaver_Tripo.glb, 2026-12-21, FEAT.662), with the spider clips of tools/blender/tripo_spider_clips.py; as tall as Mormaeg by MUME's words (\"a descendant of none other than the mighty Ungoliant\").",
+			"clips": {
+				"attack_heavy": "PoisonBite",
+				"cast_start": "RearUp",
+				"cast_release": "WebCast",
+				"fidget": "RearUp"
+			}
 		},
 		"unqalome": {
 			"names": [
@@ -487,28 +403,8 @@
 			"role": "notable",
 			"title": "Unqalome",
 			"archetype": "wraith",
-			"models": [
-				"res://assets/creatures/meshy/Shadow_Spirit_Shapeless_Meshy.glb"
-			],
 			"height": 2.8,
-			"body_tint": "#101014",
-			"note": "Unsure.",
-			"evidence": "the wiki calls it a spirit; fire hurts it. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
-		},
-		"visored-helmet-statue": {
-			"names": [
-				"dwarven statue"
-			],
-			"role": "notable",
-			"title": "Dwarven statue",
-			"archetype": "construct",
-			"models": [
-				"res://assets/creatures/meshy/Dwarven_Statue_Visored_Helm_Meshy.glb"
-			],
-			"height": 2.0,
-			"body_tint": "#8c8a84",
-			"note": "Unsure.",
-			"evidence": "a zone page (visored helmet zone) for the dwarven statue; its name is the dwarven-statue row's, which matches first. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "the wiki calls it a spirit; fire hurts it. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"wight-captain": {
 			"names": [
@@ -517,22 +413,8 @@
 			"role": "notable",
 			"title": "Wight captain",
 			"archetype": "undead",
-			"models": [
-				"res://assets/creatures/meshy/Barrow_Wight_Wraith_Male_Meshy.glb"
-			],
 			"height": 1.85,
-			"body_tint": "#c8c4b4",
-			"accessories": [
-				{
-					"kind": "circlet",
-					"tint": "#d4af37"
-				},
-				{
-					"kind": "cloak",
-					"tint": "#2a2a2e"
-				}
-			],
-			"evidence": "a barrow-wight; A.1 gives the Skeleton Army to the barrow undead. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "a barrow-wight; A.1 gives the Skeleton Army to the barrow undead. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"wight-lord": {
 			"names": [
@@ -563,14 +445,8 @@
 			"role": "notable",
 			"title": "The Willow's Soul",
 			"archetype": "wraith",
-			"models": [
-				"res://assets/creatures/meshy/Wraith_Ghost_Hooded_Meshy.glb"
-			],
 			"height": 1.9,
-			"body_tint": "#7a8468",
-			"emission": "#2a3a22",
-			"note": "Unsure.",
-			"evidence": "the spirit fought inside Old Man Willow. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "the spirit fought inside Old Man Willow. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"wuda": {
 			"names": [
@@ -579,19 +455,9 @@
 			"role": "notable",
 			"title": "Wuda",
 			"archetype": "dunlending",
-			"models": [
-				"res://assets/creatures/meshy/Dunlending_Soldier_Male_Meshy.glb"
-			],
 			"height": 1.85,
-			"accessories": [
-				{
-					"kind": "circlet",
-					"tint": "#b08d57"
-				}
-			],
-			"note": "Unsure. An axe is wanted; body_props has no axe.",
-			"stand_in": "Thug is a stopgap; wanted: a builder Universal male, height 1.85, leather outfit, earth palette.",
-			"evidence": "'Wuda, wielding a woodsman's axe, is standing here.', in a yard of warriors near Hollin; his people are a guess. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"note": "An axe is wanted; body_props has no axe.",
+			"evidence": "'Wuda, wielding a woodsman's axe, is standing here.', in a yard of warriors near Hollin; his people are a guess. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-21 (FEAT.662)."
 		},
 		"wyrdda": {
 			"names": [
@@ -600,18 +466,8 @@
 			"role": "notable",
 			"title": "Wyrdda",
 			"archetype": "dunlending",
-			"models": [
-				"res://assets/creatures/meshy/Dunlending_Sage_Male_Meshy.glb"
-			],
 			"height": 1.85,
-			"accessories": [
-				{
-					"kind": "cloak",
-					"tint": "#5a4a3a"
-				}
-			],
-			"stand_in": "Scavenger is a stopgap; wanted: a builder Universal male, height 1.85, fur outfit, earth palette.",
-			"evidence": "his village calls Dunlending trappers and hunters. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "his village calls Dunlending trappers and hunters. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-21 (FEAT.662)."
 		},
 		"balrog": {
 			"names": [

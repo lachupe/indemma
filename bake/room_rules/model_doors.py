@@ -19,6 +19,7 @@ from bake.shared import vocab
 from bake.shared import code_ran
 
 TABLE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "model_doors.json")
+STANDING = (("res://src/runtime/houses/", ".tscn"), ("res://data/house_kit/plain/", ".json"))
 SIDES = ("west", "north", "east", "south")          # MapPresentation.SIDES
 BACK = vocab.opposite(4)                         # directions.json's (bake/shared/vocab.py)
 @code_ran.memo()
@@ -35,7 +36,7 @@ def key_of(file):
 
 
 def standing_house(file):
-    if not str(file).startswith("res://src/runtime/houses/") or not str(file).endswith(".tscn"):
+    if not any(str(file).startswith(folder) and str(file).endswith(end) for folder, end in STANDING):
         return {}
     return table().get(key_of(file)) or {}
 
@@ -45,6 +46,14 @@ def doorways(file):
     return (table().get(key_of(file)) or {}).get("doorways") or []
 
 
+def standing_opening(model):
+    """The doorway a registered standing house was built round on face `model` ({file, face}), {} for any other model."""
+    if not standing_house(model["file"]):
+        return {}
+    cut = opening(model["file"], model.get("face", ""))
+    return {k: cut[k] for k in ("width", "height", "depth", "shape")} if cut else {}
+
+
 def model_face(front_side, side):
     """The model's face (tools/model_doors.FACES) a way out of its room on `side` meets, the model's front toward `front_side`."""
     if side == front_side:
@@ -52,7 +61,7 @@ def model_face(front_side, side):
     if side == BACK.get(front_side):
         return "back"
     turn = SIDES.index(side) - SIDES.index(front_side)
-    return "right" if turn % 4 == 1 else "left"      # +X of a model facing north is east, the side after it in SIDES
+    return "left" if turn % 4 == 1 else "right"
 
 
 class Faces:

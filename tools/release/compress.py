@@ -40,6 +40,9 @@ import shutil
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import packer  # noqa: E402
+
 CHUNK = 128 << 20  # RAW bytes of input a chunk (see above)
 LEVEL = 19
 WINDOW_LOG = 27  # 2^27 = CHUNK: the window never needs more than the chunk; Godot's decoder takes up to 2^27
@@ -80,14 +83,6 @@ def _compress_one(source, offset, size, target, level):
     return len(result.stdout), hashlib.sha256(result.stdout).hexdigest()
 
 
-def sha256_file(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
 def compress(out_dir, manifest_path=None, previous=None, level=LEVEL, jobs=None, chunk=CHUNK, say=print):
     """Writes the chunks of every file the manifest names and the manifest with their `chunks`; returns the manifest."""
     manifest_path = manifest_path or os.path.join(out_dir, "packs", "manifest.json")
@@ -119,7 +114,7 @@ def compress(out_dir, manifest_path=None, previous=None, level=LEVEL, jobs=None,
             reuse = os.path.join(old_folder, name) if old_folder else ""
             if reuse and os.path.isfile(reuse):
                 shutil.copyfile(reuse, target)
-                record["bytes"], record["sha256"] = os.path.getsize(target), sha256_file(target)
+                record["bytes"], record["sha256"] = os.path.getsize(target), packer.sha256_of(target)
                 continue
             work.append((record, source, offset, piece, target))
         item["chunks"] = records

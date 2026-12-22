@@ -48,10 +48,3 @@ def space_types(rows):
         if all(isinstance(site, dict) and (site.get("type") or fallback) == kind for site in sites):
             out[space] = kind
     return out
-
-
-def frame_types(tx, frame):
-    row = tx.get("entry", INSTANCE_ROWS + "#rows#" + frame)
-    if not row or reading_refused(row) or tx.get("entry", INSTANCE_HAND + "#spaces#" + frame) is not None:
-        return {}
-    return space_types({frame: row})

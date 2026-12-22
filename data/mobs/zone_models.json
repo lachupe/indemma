@@ -11,7 +11,7 @@
   "mobs": 1004,
   "mobs_file": "data/mobs/mobs.json",
   "mobs_placed": 605,
-  "models": 210,
+  "models": 202,
   "on": "2026-11-21",
   "rooms": 29991,
   "rooms_with_area": 25643,
@@ -68,18 +68,6 @@
       "an elderly herbalist"
      ]
     },
-    "res://assets/creatures/meshy/players/Black_Numenorean_Caster_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a sorcerer"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "a mercenary-guard"
-     ]
-    },
     "res://assets/creatures/tripo/Barliman_Butterbur_Tripo.glb": {
      "count": 1,
      "mobs": [
@@ -118,10 +106,11 @@
      ]
     },
     "res://assets/creatures/tripo/Hired_Sword_Tripo.glb": {
-     "count": 3,
+     "count": 5,
      "mobs": [
       "a citizen mercenary",
-      "mercenary"
+      "mercenary",
+      "a mercenary-guard"
      ]
     },
     "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb": {
@@ -207,6 +196,12 @@
       "a Guard of Bree",
       "an elite Bree guard",
       "Harry the Bree Gatekeeper"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Male_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a sorcerer"
      ]
     }
    }
@@ -336,24 +331,6 @@
      "count": 1,
      "mobs": [
       "a giant slug"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb": {
-     "count": 3,
-     "mobs": [
-      "a bloodthirsty orc"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a nasty troll female crouches here"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb": {
-     "count": 3,
-     "mobs": [
-      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/quaternius/animals-vol2/Eagle.fbx": {
@@ -627,9 +604,10 @@
      ]
     },
     "res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb": {
-     "count": 2,
+     "count": 5,
      "mobs": [
-      "an ugly forest troll"
+      "an ugly forest troll",
+      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/tripo/Mountain_Mule_Tripo.glb": {
@@ -815,6 +793,18 @@
      "mobs": [
       "an infant troll"
      ]
+    },
+    "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a nasty troll female crouches here"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Uruk_Warrior_Male_Tripo.glb": {
+     "count": 3,
+     "mobs": [
+      "a bloodthirsty orc"
+     ]
     }
    }
   },
@@ -825,24 +815,6 @@
      "mobs": [
       "a black fungus",
       "a giant fungus"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a scrawny Durbuk-hai orc"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb": {
-     "count": 15,
-     "mobs": [
-      "a Durbuk-hai warrior"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/tripo/Bat_Great_Tripo.glb": {
@@ -932,9 +904,10 @@
      ]
     },
     "res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb": {
-     "count": 2,
+     "count": 4,
      "mobs": [
-      "an ugly forest troll"
+      "an ugly forest troll",
+      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/tripo/Ork_Cave_Guard_Tripo.glb": {
@@ -992,6 +965,18 @@
       "a tiny spider",
       "a newborn spider"
      ]
+    },
+    "res://assets/creatures/tripo/players/Orc_Scout_Male_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a scrawny Durbuk-hai orc"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb": {
+     "count": 15,
+     "mobs": [
+      "a Durbuk-hai warrior"
+     ]
     }
    }
   },
@@ -1031,12 +1016,6 @@
      "count": 1,
      "mobs": [
       "a guardian stone beast"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a tall and strong hunter"
      ]
     },
     "res://assets/creatures/tripo/Amanrandil_Daedeltir_Tripo.glb": {
@@ -1544,6 +1523,12 @@
      "mobs": [
       "a boar"
      ]
+    },
+    "res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a tall and strong hunter"
+     ]
     }
    }
   },
@@ -1999,18 +1984,6 @@
       "a follower"
      ]
     },
-    "res://assets/creatures/meshy/players/Black_Numenorean_Caster_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a sorcerer"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb": {
-     "count": 14,
-     "mobs": [
-      "a rugged-looking man"
-     ]
-    },
     "res://assets/creatures/tripo/Bat_Tripo.glb": {
      "count": 1,
      "mobs": [
@@ -2228,6 +2201,18 @@
      "mobs": [
       "a boar"
      ]
+    },
+    "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Male_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a sorcerer"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb": {
+     "count": 14,
+     "mobs": [
+      "a rugged-looking man"
+     ]
     }
    }
   },
@@ -2256,45 +2241,6 @@
      "mobs": [
       "Guthblug the Foreman",
       "the dark presence of the Monitor"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb": {
-     "count": 7,
-     "mobs": [
-      "a gnarled and crouching old orc",
-      "a crippled orc",
-      "the orkish loremaster"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb": {
-     "count": 5,
-     "mobs": [
-      "a snaga orc",
-      "an orc apprentice"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Warrior_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a female orc"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "an orc soldier"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "the ugly troll mother"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a nasty troll female crouches here"
      ]
     },
     "res://assets/creatures/tripo/Bat_Great_Tripo.glb": {
@@ -2441,6 +2387,40 @@
      "mobs": [
       "a young troll",
       "an infant troll"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Orc_Scout_Male_Tripo.glb": {
+     "count": 11,
+     "mobs": [
+      "a gnarled and crouching old orc",
+      "a crippled orc",
+      "a snaga orc",
+      "an orc apprentice"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a female orc"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Orc_Warrior_Defender_Male_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "an orc soldier"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {
+     "count": 2,
+     "mobs": [
+      "the ugly troll mother",
+      "a nasty troll female crouches here"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Uruk_Caster_Male_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "the orkish loremaster"
      ]
     }
    }
@@ -2618,24 +2598,6 @@
       "a small wood sprite"
      ]
     },
-    "res://assets/creatures/meshy/players/Elf_Scout_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a lovely elven maid"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "an elven scout"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Elf_Warrior_Female_Meshy.glb": {
-     "count": 11,
-     "mobs": [
-      "an elven lady"
-     ]
-    },
     "res://assets/creatures/tripo/Bat_Tripo.glb": {
      "count": 1,
      "mobs": [
@@ -2725,9 +2687,10 @@
      ]
     },
     "res://assets/creatures/tripo/Golden_Wood_Warden_Tripo.glb": {
-     "count": 14,
+     "count": 15,
      "mobs": [
-      "an elf of the Galadhrim"
+      "an elf of the Galadhrim",
+      "an elven scout"
      ]
     },
     "res://assets/creatures/tripo/Grey_Ardea_Tripo.glb": {
@@ -2784,9 +2747,11 @@
      ]
     },
     "res://assets/creatures/tripo/Silvan_Maiden_Tripo.glb": {
-     "count": 3,
+     "count": 15,
      "mobs": [
-      "a pretty elven girl"
+      "a pretty elven girl",
+      "a lovely elven maid",
+      "an elven lady"
      ]
     },
     "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb": {
@@ -2864,38 +2829,6 @@
       "Umuk"
      ]
     },
-    "res://assets/creatures/meshy/players/Orc_Caster_Female_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "an orkish female"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb": {
-     "count": 45,
-     "mobs": [
-      "an orkish warrior of the Durghash",
-      "an orc"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "the ugly troll mother"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Male_Meshy.glb": {
-     "count": 10,
-     "mobs": [
-      "a huge troll",
-      "a large mean-looking troll"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Female_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "a nasty troll female crouches here"
-     ]
-    },
     "res://assets/creatures/tripo/Armoured_Stonehide_Tripo.glb": {
      "count": 1,
      "mobs": [
@@ -2967,10 +2900,12 @@
      ]
     },
     "res://assets/creatures/tripo/Granite_Hulk_Tripo.glb": {
-     "count": 16,
+     "count": 26,
      "mobs": [
       "a stone-grey troll advances toward you",
-      "a huge stone troll looms overhead"
+      "a huge stone troll looms overhead",
+      "a huge troll",
+      "a large mean-looking troll"
      ]
     },
     "res://assets/creatures/tripo/Great_Rattus_Tripo.glb": {
@@ -3045,6 +2980,31 @@
      "mobs": [
       "a young troll",
       "an infant troll"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Orc_Caster_Female_Tripo.glb": {
+     "count": 2,
+     "mobs": [
+      "an orkish female"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Orc_Scout_Male_Tripo.glb": {
+     "count": 30,
+     "mobs": [
+      "an orc"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Orc_Warrior_Defender_Male_Tripo.glb": {
+     "count": 15,
+     "mobs": [
+      "an orkish warrior of the Durghash"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {
+     "count": 3,
+     "mobs": [
+      "the ugly troll mother",
+      "a nasty troll female crouches here"
      ]
     }
    }
@@ -3191,19 +3151,6 @@
       "a retired Captain"
      ]
     },
-    "res://assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "a venerable elven priest",
-      "an elven herbalist"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Elf_Scout_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a lovely elven maid"
-     ]
-    },
     "res://assets/creatures/tripo/Eldar_Lord_Tripo.glb": {
      "count": 2,
      "mobs": [
@@ -3235,6 +3182,12 @@
       "an elven hunter"
      ]
     },
+    "res://assets/creatures/tripo/Silvan_Maiden_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a lovely elven maid"
+     ]
+    },
     "res://assets/creatures/tripo/Silvan_Warden_Tripo.glb": {
      "count": 10,
      "mobs": [
@@ -3262,6 +3215,13 @@
      "count": 1,
      "mobs": [
       "a secretary"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Elf_Caster_Male_Tripo.glb": {
+     "count": 2,
+     "mobs": [
+      "a venerable elven priest",
+      "an elven herbalist"
      ]
     }
    }
@@ -3503,30 +3463,6 @@
       "a giant slug"
      ]
     },
-    "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "an elven scout"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "the ugly troll mother"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Male_Meshy.glb": {
-     "count": 3,
-     "mobs": [
-      "a large mean-looking troll"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb": {
-     "count": 5,
-     "mobs": [
-      "a brutish forest troll"
-     ]
-    },
     "res://assets/creatures/tripo/Bat_Tripo.glb": {
      "count": 15,
      "mobs": [
@@ -3667,11 +3603,18 @@
       "a red grouse"
      ]
     },
+    "res://assets/creatures/tripo/Golden_Wood_Warden_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "an elven scout"
+     ]
+    },
     "res://assets/creatures/tripo/Granite_Hulk_Tripo.glb": {
-     "count": 6,
+     "count": 9,
      "mobs": [
       "a huge stone troll looms overhead",
-      "an enslaved troll"
+      "an enslaved troll",
+      "a large mean-looking troll"
      ]
     },
     "res://assets/creatures/tripo/Grey_Ardea_Tripo.glb": {
@@ -3749,9 +3692,10 @@
      ]
     },
     "res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb": {
-     "count": 8,
+     "count": 13,
      "mobs": [
-      "an ugly forest troll"
+      "an ugly forest troll",
+      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/tripo/Mountain_Mule_Tripo.glb": {
@@ -3882,6 +3826,12 @@
      "mobs": [
       "an infant troll"
      ]
+    },
+    "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "the ugly troll mother"
+     ]
     }
    }
   },
@@ -3941,12 +3891,6 @@
      "count": 1,
      "mobs": [
       "the baker"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Man_Caster_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a middle-aged woman"
      ]
     },
     "res://assets/creatures/tripo/Bison_Sire_Tripo.glb": {
@@ -4065,6 +4009,12 @@
      "count": 8,
      "mobs": [
       "a guard"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Man_Caster_Female_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a middle-aged woman"
      ]
     }
    }
@@ -4220,48 +4170,6 @@
      "mobs": [
       "a guardian stone beast",
       "a stone statue"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "an elven scout"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "Mrak the orkish shaman"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb": {
-     "count": 4,
-     "mobs": [
-      "an orkish soldier"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "the ugly troll mother"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Male_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "a large mean-looking troll"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Female_Meshy.glb": {
-     "count": 3,
-     "mobs": [
-      "a nasty troll female crouches here"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/quaternius/animals-vol2/Eagle.fbx": {
@@ -4468,10 +4376,17 @@
       "a quail"
      ]
     },
-    "res://assets/creatures/tripo/Granite_Hulk_Tripo.glb": {
-     "count": 4,
+    "res://assets/creatures/tripo/Golden_Wood_Warden_Tripo.glb": {
+     "count": 1,
      "mobs": [
-      "a huge stone troll looms overhead"
+      "an elven scout"
+     ]
+    },
+    "res://assets/creatures/tripo/Granite_Hulk_Tripo.glb": {
+     "count": 6,
+     "mobs": [
+      "a huge stone troll looms overhead",
+      "a large mean-looking troll"
      ]
     },
     "res://assets/creatures/tripo/Great_Rattus_Tripo.glb": {
@@ -4588,9 +4503,10 @@
      ]
     },
     "res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb": {
-     "count": 1,
+     "count": 3,
      "mobs": [
-      "an ugly forest troll"
+      "an ugly forest troll",
+      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/tripo/Mountain_Mule_Tripo.glb": {
@@ -4815,6 +4731,25 @@
       "a young troll",
       "an infant troll"
      ]
+    },
+    "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Male_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "Mrak the orkish shaman"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Orc_Warrior_Defender_Male_Tripo.glb": {
+     "count": 4,
+     "mobs": [
+      "an orkish soldier"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {
+     "count": 5,
+     "mobs": [
+      "the ugly troll mother",
+      "a nasty troll female crouches here"
+     ]
     }
    }
   },
@@ -4932,24 +4867,6 @@
      "count": 1,
      "mobs": [
       "a ghost"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "an elven scout"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a sleuthing orc"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "the ugly troll mother"
      ]
     },
     "res://assets/creatures/tripo/Bison_Sire_Tripo.glb": {
@@ -5079,6 +4996,12 @@
       "a pheasant"
      ]
     },
+    "res://assets/creatures/tripo/Golden_Wood_Warden_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "an elven scout"
+     ]
+    },
     "res://assets/creatures/tripo/Granite_Hulk_Tripo.glb": {
      "count": 1,
      "mobs": [
@@ -5145,6 +5068,12 @@
      "count": 7,
      "mobs": [
       "a mountain mule"
+     ]
+    },
+    "res://assets/creatures/tripo/Ork_Hooded_Scout_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a sleuthing orc"
      ]
     },
     "res://assets/creatures/tripo/Ork_Sentry_Tripo.glb": {
@@ -5284,6 +5213,12 @@
      "mobs": [
       "a tusky boar"
      ]
+    },
+    "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "the ugly troll mother"
+     ]
     }
    }
   },
@@ -5317,48 +5252,6 @@
      "count": 1,
      "mobs": [
       "a guardian stone beast"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a tall and strong hunter"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Warrior_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a female orc"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "an orc soldier"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "the ugly troll mother"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Male_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "a large mean-looking troll"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Female_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "a nasty troll female crouches here"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb": {
-     "count": 7,
-     "mobs": [
-      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/tripo/Barded_Destrier_Tripo.glb": {
@@ -5471,9 +5364,10 @@
      ]
     },
     "res://assets/creatures/tripo/Granite_Hulk_Tripo.glb": {
-     "count": 1,
+     "count": 3,
      "mobs": [
-      "a huge stone troll looms overhead"
+      "a huge stone troll looms overhead",
+      "a large mean-looking troll"
      ]
     },
     "res://assets/creatures/tripo/Great_Rattus_Tripo.glb": {
@@ -5525,9 +5419,10 @@
      ]
     },
     "res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb": {
-     "count": 17,
+     "count": 24,
      "mobs": [
-      "an ugly forest troll"
+      "an ugly forest troll",
+      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/tripo/Mountain_Mule_Tripo.glb": {
@@ -5671,29 +5566,36 @@
       "a young troll",
       "an infant troll"
      ]
-    }
-   }
-  },
-  "the Gladden Fields": {
-   "models": {
-    "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "an elven scout"
-     ]
     },
-    "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb": {
+    "res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb": {
      "count": 1,
      "mobs": [
       "a tall and strong hunter"
      ]
     },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb": {
+    "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb": {
      "count": 1,
      "mobs": [
-      "a brutish forest troll"
+      "a female orc"
      ]
     },
+    "res://assets/creatures/tripo/players/Orc_Warrior_Defender_Male_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "an orc soldier"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {
+     "count": 3,
+     "mobs": [
+      "the ugly troll mother",
+      "a nasty troll female crouches here"
+     ]
+    }
+   }
+  },
+  "the Gladden Fields": {
+   "models": {
     "res://assets/creatures/tripo/Black_Ursus_Tripo.glb": {
      "count": 1,
      "mobs": [
@@ -5800,6 +5702,12 @@
       "a forest spider"
      ]
     },
+    "res://assets/creatures/tripo/Golden_Wood_Warden_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "an elven scout"
+     ]
+    },
     "res://assets/creatures/tripo/Grey_Ardea_Tripo.glb": {
      "count": 6,
      "mobs": [
@@ -5860,9 +5768,10 @@
      ]
     },
     "res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb": {
-     "count": 1,
+     "count": 2,
      "mobs": [
-      "an ugly forest troll"
+      "an ugly forest troll",
+      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/tripo/Mountain_Mule_Tripo.glb": {
@@ -5970,6 +5879,12 @@
       "a tusky boar",
       "a boar"
      ]
+    },
+    "res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a tall and strong hunter"
+     ]
     }
    }
   },
@@ -6014,19 +5929,6 @@
      "count": 1,
      "mobs": [
       "a stone statue"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "a venerable elven priest",
-      "an elven herbalist"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Elf_Warrior_Male_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "the elven lieutenant"
      ]
     },
     "res://assets/creatures/tripo/Bat_Tripo.glb": {
@@ -6295,6 +6197,19 @@
      "mobs": [
       "a boar"
      ]
+    },
+    "res://assets/creatures/tripo/players/Elf_Caster_Male_Tripo.glb": {
+     "count": 2,
+     "mobs": [
+      "a venerable elven priest",
+      "an elven herbalist"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb": {
+     "count": 2,
+     "mobs": [
+      "the elven lieutenant"
+     ]
     }
    }
   },
@@ -6349,12 +6264,6 @@
      "count": 1,
      "mobs": [
       "the carpenter"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a tall and strong hunter"
      ]
     },
     "res://assets/creatures/tripo/Bat_Tripo.glb": {
@@ -6725,6 +6634,12 @@
       "a boar",
       "a tusky boar"
      ]
+    },
+    "res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a tall and strong hunter"
+     ]
     }
    }
   },
@@ -6749,30 +6664,6 @@
      "count": 2,
      "mobs": [
       "a giant slug"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "an elven scout"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Elf_Warrior_Female_Meshy.glb": {
-     "count": 5,
-     "mobs": [
-      "an elven lady"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a tall and strong hunter"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Warrior_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "Lazrria the Orkish Commander"
      ]
     },
     "res://assets/creatures/tripo/Barded_Destrier_Tripo.glb": {
@@ -6952,9 +6843,10 @@
      ]
     },
     "res://assets/creatures/tripo/Golden_Wood_Warden_Tripo.glb": {
-     "count": 2,
+     "count": 3,
      "mobs": [
-      "an elf of the Galadhrim"
+      "an elf of the Galadhrim",
+      "an elven scout"
      ]
     },
     "res://assets/creatures/tripo/Great_Rattus_Tripo.glb": {
@@ -7129,6 +7021,12 @@
       "an elven hunter"
      ]
     },
+    "res://assets/creatures/tripo/Silvan_Maiden_Tripo.glb": {
+     "count": 5,
+     "mobs": [
+      "an elven lady"
+     ]
+    },
     "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb": {
      "count": 2,
      "mobs": [
@@ -7207,6 +7105,18 @@
      "mobs": [
       "a boar",
       "a tusky boar"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a tall and strong hunter"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Zaugurz_Warrior_Female_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "Lazrria the Orkish Commander"
      ]
     }
    }
@@ -7384,36 +7294,6 @@
       "a skeletal warrior"
      ]
     },
-    "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a tall and strong hunter"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb": {
-     "count": 6,
-     "mobs": [
-      "an orc soldier"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "the ugly troll mother"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Male_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "a large mean-looking troll"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb": {
-     "count": 7,
-     "mobs": [
-      "a brutish forest troll"
-     ]
-    },
     "res://assets/creatures/tripo/Armoured_Stonehide_Tripo.glb": {
      "count": 3,
      "mobs": [
@@ -7498,9 +7378,10 @@
      ]
     },
     "res://assets/creatures/tripo/Granite_Hulk_Tripo.glb": {
-     "count": 2,
+     "count": 4,
      "mobs": [
-      "a huge stone troll looms overhead"
+      "a huge stone troll looms overhead",
+      "a large mean-looking troll"
      ]
     },
     "res://assets/creatures/tripo/Grey_Lupus_Tripo.glb": {
@@ -7570,9 +7451,10 @@
      ]
     },
     "res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb": {
-     "count": 5,
+     "count": 12,
      "mobs": [
-      "an ugly forest troll"
+      "an ugly forest troll",
+      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/tripo/Mountain_Mule_Tripo.glb": {
@@ -7704,11 +7586,35 @@
       "a young troll",
       "an infant troll"
      ]
+    },
+    "res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a tall and strong hunter"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Orc_Warrior_Defender_Male_Tripo.glb": {
+     "count": 6,
+     "mobs": [
+      "an orc soldier"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {
+     "count": 2,
+     "mobs": [
+      "the ugly troll mother"
+     ]
     }
    }
   },
   "the Northern Anduin Vale": {
    "models": {
+    "res://assets/creatures/meshy/Ent_Bark_Meshy.glb": {
+     "count": 1,
+     "mobs": [
+      "Eblees"
+     ]
+    },
     "res://assets/creatures/meshy/Fungus_Meshy.glb": {
      "count": 9,
      "mobs": [
@@ -7739,42 +7645,6 @@
      "mobs": [
       "Murog",
       "Ushurg"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a tall and strong hunter"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Warrior_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a female orc"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "an orc soldier"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a large mean-looking troll"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a nasty troll female crouches here"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/tripo/Bat_Great_Tripo.glb": {
@@ -7981,6 +7851,12 @@
       "a red grouse"
      ]
     },
+    "res://assets/creatures/tripo/Granite_Hulk_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a large mean-looking troll"
+     ]
+    },
     "res://assets/creatures/tripo/Great_Rattus_Tripo.glb": {
      "count": 2,
      "mobs": [
@@ -8075,6 +7951,12 @@
       "a worm",
       "a small leech",
       "a large leech"
+     ]
+    },
+    "res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/tripo/Mountain_Mule_Tripo.glb": {
@@ -8278,10 +8160,28 @@
       "an infant troll"
      ]
     },
-    "res://assets/creatures/meshy/Ent_Bark_Meshy.glb": {
+    "res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb": {
      "count": 1,
      "mobs": [
-      "Eblees"
+      "a tall and strong hunter"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a female orc"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Orc_Warrior_Defender_Male_Tripo.glb": {
+     "count": 2,
+     "mobs": [
+      "an orc soldier"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a nasty troll female crouches here"
      ]
     }
    }
@@ -8351,18 +8251,6 @@
      "count": 1,
      "mobs": [
       "the ghost of Galerel"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "the ugly troll mother"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb": {
-     "count": 10,
-     "mobs": [
-      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/quaternius/animals-vol2/Eagle.fbx": {
@@ -8664,9 +8552,10 @@
      ]
     },
     "res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb": {
-     "count": 14,
+     "count": 24,
      "mobs": [
-      "an ugly forest troll"
+      "an ugly forest troll",
+      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/tripo/Mountain_Mule_Tripo.glb": {
@@ -8890,6 +8779,12 @@
      "mobs": [
       "a young troll"
      ]
+    },
+    "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "the ugly troll mother"
+     ]
     }
    }
   },
@@ -8989,18 +8884,6 @@
      "count": 7,
      "mobs": [
       "some dark"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb": {
-     "count": 5,
-     "mobs": [
-      "a Durbuk-hai warrior"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "the ugly troll mother"
      ]
     },
     "res://assets/creatures/tripo/Bat_Tripo.glb": {
@@ -9300,17 +9183,23 @@
      "mobs": [
       "a young troll"
      ]
+    },
+    "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {
+     "count": 2,
+     "mobs": [
+      "the ugly troll mother"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb": {
+     "count": 5,
+     "mobs": [
+      "a Durbuk-hai warrior"
+     ]
     }
    }
   },
   "the Redhorn Pass": {
    "models": {
-    "res://assets/creatures/meshy/players/Man_Caster_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "Sage"
-     ]
-    },
     "res://assets/creatures/tripo/Barded_Destrier_Tripo.glb": {
      "count": 2,
      "mobs": [
@@ -9474,6 +9363,12 @@
      "mobs": [
       "a young troll"
      ]
+    },
+    "res://assets/creatures/tripo/players/Man_Caster_Male_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "Sage"
+     ]
     }
    }
   },
@@ -9504,18 +9399,6 @@
      "count": 1,
      "mobs": [
       "Scarred"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Black_Numenorean_Caster_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "the witch"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a tall and strong hunter"
      ]
     },
     "res://assets/creatures/tripo/Bat_Tripo.glb": {
@@ -9881,6 +9764,18 @@
       "a boar",
       "a tusky boar"
      ]
+    },
+    "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Female_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "the witch"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a tall and strong hunter"
+     ]
     }
    }
   },
@@ -9935,18 +9830,6 @@
      "count": 1,
      "mobs": [
       "a ghost"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Elf_Scout_Female_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "a lovely elven maid"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a tall and strong hunter"
      ]
     },
     "res://assets/creatures/tripo/Bear_Tripo.glb": {
@@ -10191,9 +10074,10 @@
      ]
     },
     "res://assets/creatures/tripo/Silvan_Maiden_Tripo.glb": {
-     "count": 4,
+     "count": 6,
      "mobs": [
-      "an elven woman"
+      "an elven woman",
+      "a lovely elven maid"
      ]
     },
     "res://assets/creatures/tripo/Silvan_Warden_Tripo.glb": {
@@ -10281,6 +10165,12 @@
      "count": 13,
      "mobs": [
       "a boar"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a tall and strong hunter"
      ]
     }
    }
@@ -10898,12 +10788,6 @@
       "the baker"
      ]
     },
-    "res://assets/creatures/meshy/players/Hobbit_Warrior_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a hobbit guard"
-     ]
-    },
     "res://assets/creatures/tripo/Bear_Tripo.glb": {
      "count": 2,
      "mobs": [
@@ -11105,9 +10989,10 @@
      ]
     },
     "res://assets/creatures/tripo/Shire_Watchman_Tripo.glb": {
-     "count": 8,
+     "count": 9,
      "mobs": [
-      "a Shirriff"
+      "a Shirriff",
+      "a hobbit guard"
      ]
     },
     "res://assets/creatures/tripo/Snake_Tripo.glb": {
@@ -11762,18 +11647,6 @@
       "a prisoner"
      ]
     },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb": {
-     "count": 2,
-     "mobs": [
-      "the ugly troll mother"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Female_Meshy.glb": {
-     "count": 5,
-     "mobs": [
-      "a nasty troll female crouches here"
-     ]
-    },
     "res://assets/creatures/tripo/Armoured_Stonehide_Tripo.glb": {
      "count": 5,
      "mobs": [
@@ -11829,6 +11702,13 @@
       "a young troll",
       "an infant troll"
      ]
+    },
+    "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {
+     "count": 7,
+     "mobs": [
+      "the ugly troll mother",
+      "a nasty troll female crouches here"
+     ]
     }
    }
   },
@@ -11845,24 +11725,6 @@
      "count": 2,
      "mobs": [
       "a ghost"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "the ugly troll mother"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Male_Meshy.glb": {
-     "count": 1,
-     "mobs": [
-      "a large mean-looking troll"
-     ]
-    },
-    "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb": {
-     "count": 23,
-     "mobs": [
-      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/tripo/Armoured_Stonehide_Tripo.glb": {
@@ -11976,6 +11838,12 @@
       "a red grouse"
      ]
     },
+    "res://assets/creatures/tripo/Granite_Hulk_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "a large mean-looking troll"
+     ]
+    },
     "res://assets/creatures/tripo/Great_Rattus_Tripo.glb": {
      "count": 10,
      "mobs": [
@@ -12018,9 +11886,10 @@
      ]
     },
     "res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb": {
-     "count": 17,
+     "count": 40,
      "mobs": [
-      "an ugly forest troll"
+      "an ugly forest troll",
+      "a brutish forest troll"
      ]
     },
     "res://assets/creatures/tripo/Mountain_Mule_Tripo.glb": {
@@ -12116,6 +11985,12 @@
      "count": 1,
      "mobs": [
       "a hungry warg"
+     ]
+    },
+    "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {
+     "count": 1,
+     "mobs": [
+      "the ugly troll mother"
      ]
     }
    }

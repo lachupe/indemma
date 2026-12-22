@@ -321,7 +321,10 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 			for k: int in range(9):
 				least = minf(least, relief[ReliefMaths.LIFT_AT + k])
 			floor += least
-		out.append({"rect": hole["rect"], "floor": floor})
+		var plot := {"rect": hole["rect"], "floor": floor}
+		if bool(hole.get("over_dike", false)):
+			plot["over_dike"] = true
+		out.append(plot)
 	return out
 
 static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector3i, shown: int, floors: Array = [], plots := PackedByteArray(),
@@ -363,10 +366,12 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 	var west: float = window_x(e, per, origin, 0)
 	var north: float = window_z(e, per, origin, 0)
 	var grades: Dictionary[int, Vector2] = {}
+	var dug: Dictionary[int, bool] = {}
 	for found: Variant in floors:
 		var rect: Rect2 = (found as Dictionary)["rect"]
 		var top: float = float((found as Dictionary)["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
 		var socket := bool(found.get("socket", false))
+		var over_dike := bool(found.get("over_dike", false))
 		var storey := int(found.get("storey", 0))
 		var limit := rect.grow(1.5 + minf(step, 2.0)) if socket else rect
 		var i0: int = maxi(ceili((limit.position.x - west) / step - 0.5), 0)
@@ -394,10 +399,12 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 						sockets[k] = 1
 				else:
 					heights[k] = minf(heights[k], top)
-				if not plots.is_empty() and plots[k] == OPEN:
+				if over_dike:
+					dug[k] = true
+				elif not plots.is_empty() and plots[k] == OPEN:
 					plots[k] = ROOM
 	for k: int in grades:
-		if plots[k] == OPEN:
+		if plots[k] == OPEN and not dug.has(k):
 			heights[k] = lerpf(grades[k].y, heights[k], smoothstep(1.5, 1.5 + minf(step, 2.0), grades[k].x))
 
 ## The taper's band in points: EDGE_CELLS cells at `per` points a cell, at most a quarter of the land's narrower side (`wide` by `deep`

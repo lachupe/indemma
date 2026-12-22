@@ -10982,16 +10982,6 @@
 					"sha256": "806e45a5f8be05173e214e1802fd6e4660d04ecf48864462a59a5c10b4d1c7e9"
 				},
 				{
-					"path": "assets/creatures/tripo/Brood_Mother_Tripo.glb",
-					"bytes": 851628,
-					"sha256": "2eca3d7fc531d533604d5e7dd33a371667964abef6a51a43e0d3b3b123feb04d"
-				},
-				{
-					"path": "assets/creatures/tripo/Brood_Mother_Tripo_Image_0.jpg",
-					"bytes": 34247,
-					"sha256": "e09ff072271ac4106a68ae9f107e3d8bf6f8b5a76d9a7635cc37fd067c51a221"
-				},
-				{
 					"path": "assets/creatures/tripo/Crow_Tripo.glb",
 					"bytes": 160836,
 					"sha256": "9dee183f619c88a7fd55115dc7ed2777e96c8f566ea44929991b4cf1e12020e4"
@@ -11037,26 +11027,6 @@
 					"sha256": "2e8db514c053c792bd66ec8c1f6ed883e7a67d1d05c55b2fc31b9701ef8b4fa9"
 				},
 				{
-					"path": "assets/creatures/tripo/Fell_Beast_Tripo.glb",
-					"bytes": 954032,
-					"sha256": "61855d6003a306e236f0821de59516fe79d32b5794895ceff135799cc24e47b3"
-				},
-				{
-					"path": "assets/creatures/tripo/Fell_Beast_Tripo_Color_d41fa871-9bea-4ac3-b863-958e898ba9a8.jpg",
-					"bytes": 69525,
-					"sha256": "ef8154d1d7c565cc08477edb775d8c186e8f24f6866f4ac0fe15a40c3d148469"
-				},
-				{
-					"path": "assets/creatures/tripo/Fell_Drake_Tripo.glb",
-					"bytes": 1025156,
-					"sha256": "6bae4723b9ccb0195c5f901b785edef7ed4e36467ebafef7e16fb3948e077c6c"
-				},
-				{
-					"path": "assets/creatures/tripo/Fell_Drake_Tripo_Color_5385d804-bfac-4e46-a4e4-c1b625ada982.jpg",
-					"bytes": 87398,
-					"sha256": "2def0673ffc304b18d5ebfbaaabf9882c3e1ac872a31e37e1b654dedebff936c"
-				},
-				{
 					"path": "assets/creatures/tripo/Fish_Tripo.glb",
 					"bytes": 111376,
 					"sha256": "dd11eb5a6b916bf6d58a7457cdc3644f6dd99892aa95f2f1cc2b0d50fff42bd1"
@@ -11065,26 +11035,6 @@
 					"path": "assets/creatures/tripo/Fish_Tripo_Color_a5e6872d-d045-45f9-90dc-b3376cc642a5.jpg",
 					"bytes": 35619,
 					"sha256": "4410e2ddc32f5ffc893327db13651ef5f6b4756d4b903ab8fea5c4806333e4bb"
-				},
-				{
-					"path": "assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb",
-					"bytes": 640544,
-					"sha256": "914e09871f6cb90e8fd971d60b614b0ca309b25a17560fcfcc18b6454e7da2c8"
-				},
-				{
-					"path": "assets/creatures/tripo/Fornost_Cephalopod_Tripo_Image_0.jpg",
-					"bytes": 24700,
-					"sha256": "5995f99b131ed28b339814423bdb4e9a707ffd81e436a2d3d9857e1adb7ed5e0"
-				},
-				{
-					"path": "assets/creatures/tripo/Frychra_Tripo.glb",
-					"bytes": 901268,
-					"sha256": "c63add8d880e84db904a7e1874fa4ffe8fa61453535baf5deef414e94396d118"
-				},
-				{
-					"path": "assets/creatures/tripo/Frychra_Tripo_Image_0.jpg",
-					"bytes": 48354,
-					"sha256": "a4d75286fb2e426affeb2038e05af0c7c368754201b3b6532973a113f1750d74"
 				},
 				{
 					"path": "assets/creatures/tripo/Great_Warg_Tripo.glb",
@@ -11147,16 +11097,6 @@
 					"sha256": "1e428b5be209c77a37a5d3c24a5e94f10425c9277be36ec2c1caab8da266800a"
 				},
 				{
-					"path": "assets/creatures/tripo/Mithnaur_Tripo.glb",
-					"bytes": 877556,
-					"sha256": "6d27666a844791cede1d858d491bca93265e449165c9ce89fe9597a18e24276c"
-				},
-				{
-					"path": "assets/creatures/tripo/Mithnaur_Tripo_Image_0.jpg",
-					"bytes": 30212,
-					"sha256": "39946d30956cf4dd4e921d5ef8d7f9e575c8de5be151f17cba03b16caebb2886"
-				},
-				{
 					"path": "assets/creatures/tripo/Mormaeg_Tripo.glb",
 					"bytes": 630560,
 					"sha256": "6fddc015d29ebfcfc67254cca411637b01a92d7e166d8c16f9d0ddef59f7dba8"
@@ -11205,16 +11145,6 @@
 					"path": "assets/creatures/tripo/Ranger_Tripo_Image_0.jpg",
 					"bytes": 88073,
 					"sha256": "755017de9417f9299760376a8edae5cff9ce62641b5eb25475782663282d4982"
-				},
-				{
-					"path": "assets/creatures/tripo/Scaly_Tripo.glb",
-					"bytes": 1500924,
-					"sha256": "8605662c1c9d67a97149708e2d5d0aead8840489cb868b124f17c95642e07b03"
-				},
-				{
-					"path": "assets/creatures/tripo/Scaly_Tripo_Image_0.jpg",
-					"bytes": 33638,
-					"sha256": "bd9cd1a27e4cce445c6461213a1585d34a89a726789ac3ae21a7b784ee01aa98"
 				},
 				{
 					"path": "assets/creatures/tripo/Sheep_Tripo.glb",
@@ -11351,7 +11281,8 @@
 				"Super mobs (2026-10-06): pictures by Meshy nano-banana-2 from the prompts in docs/tripo-generation-list.md (the Balrog's from Tolkien's text in paraphrase, not the film's design), Tripo P1 (Mithnaur 7,974 tris, the Balrog 6,210, the scaly beast 5,571, Mormaeg 4,042), Tripo rigs; Durins_Bane_Tripo.glb on its Mixamo biped rig through meshy_finish.py --turn -90; Mithnaur_Tripo.glb by tools/blender/smob_mithnaur_clips.py (wings and jaw rigged there, the Bull's and Wolf's clips retargeted, Sleep, GetUp, FireBreath, TailSweep, WingBuffet keyed), Scaly_Tripo.glb by tools/blender/smob_scaly_beast_clips.py (every clip keyed), Mormaeg_Tripo.glb by tools/blender/tripo_spider_clips.py (a fresh 37-bone skeleton found from the mesh, every clip keyed).",
 				"Warg and kraken: Tripo's quadruped and octopod rigs (rig model v2.5-20260210); their clips made in Blender by tools/blender/tripo_quadruped_retarget.py (the Quaternius wolf's clips) and tools/blender/tripo_tentacle_clips.py.",
 				"Ladybird_Tripo.glb (FEAT.10, 2026-10-17; the user's decision: spiders may be drawn as ladybirds made by repainting the beetle we have): Beetle_Tripo.glb's mesh, rig and clips byte for byte, its one texture repainted by tools/ladybird_variant.py (a muted red shell with seven black spots and a black pronotum with two pale patches, the beetle's own shading kept); no new generation, no credits. Ladybird_Tripo_Color_ladybird.jpg is that texture as Godot extracts it on import.",
-				"2026-10-22 re-finish (branch assets/refinish-1024): every flat or under-1024 px creature body here that meshy_finish.py alone made was finished again from its original download in keep/ with family.json's creature finish (--smooth --texture 1024) plus the flags its recipe recorded; image names kept, the extracted sidecars and the 256 px Low copy rebuilt from the new model; no credits."
+				"2026-10-22 re-finish (branch assets/refinish-1024): every flat or under-1024 px creature body here that meshy_finish.py alone made was finished again from its original download in keep/ with family.json's creature finish (--smooth --texture 1024) plus the flags its recipe recorded; image names kept, the extracted sidecars and the 256 px Low copy rebuilt from the new model; no credits.",
+				"2026-12-21 (FEAT.662): the first bodies of Mithnaur, the kraken, the scaly beast, the fell drake, the fell beast, Frychra and the great brood mother, where they were listed here, were made anew under the same names: pack tripo-creatures-2026-12-21."
 			]
 		},
 		{
@@ -32483,64 +32414,25 @@
 			],
 			"added": "2026-12-21",
 			"notes": [
-				"Tevy models.json entry 'hazel-shrub' version 1 (2026-10-26), CC0-1.0: /models/hazel-shrub/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures."
+				"Tevy models.json entry 'hazel-shrub' version 1 (2026-10-26), CC0-1.0: /models/hazel-shrub/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures.",
+				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21."
 			],
 			"imported": "assets/props/tevy-shrubs",
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
-					"bytes": 1663032,
-					"sha256": "ddc126d43b1ece4bb3711f730965e09bcb948823f6aefcaa6f3e099ccddce9d3"
+					"bytes": 1663024,
+					"sha256": "394502c195302615edc65ee4cacb309b900c1d5b028318a616553cda0fb2313c"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD1.glb",
-					"bytes": 436548,
-					"sha256": "e4ca11a0e4faebb83f1ca23db29d56be2788a1af26d3f30235e54ab0256424c6"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD1_hazel_bark_color_32.png",
-					"bytes": 6235,
-					"sha256": "32e027245a848b40e64ccfae136c03868eea7ff44e9d64704c6441f7ed283ec1"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD1_hazel_bark_normal_32.png",
-					"bytes": 5121,
-					"sha256": "92ac4f1113413da515a92e0608b472fa8561f9d241d9cc801b13102cc2fc51e6"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD1_hazel_leaves_color_512.png",
-					"bytes": 147636,
-					"sha256": "58cd0ce15a813e10fe5cd77763f5ffab57b8145b8d12f8a94782b14b31fc79d0"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD1_hazel_leaves_normal_256.png",
-					"bytes": 49906,
-					"sha256": "48a2fba171e0725e4353db6ef6e4831a1641475bbbfb5dfb00c83d503072f8d1"
+					"bytes": 226756,
+					"sha256": "6cd61e112c43958c11d7bec0d817420c6392070aa4fa08111dd2e9e00eed5c9c"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD2.glb",
-					"bytes": 164756,
-					"sha256": "cbdedd7001964c34b3ebb7d813aa008310497fe010dae9dff70e8f3ed4c19d03"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD2_hazel_bark_color_16.png",
-					"bytes": 1825,
-					"sha256": "d0c3a4d91e1fce766c1cfc929c525901b663ef77bb6a2752517b7f489593fbf5"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD2_hazel_bark_normal_16.png",
-					"bytes": 1171,
-					"sha256": "71b4eeab94e8f620dc8576ed6b0606c2f9ce5639b94963202000946181729502"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD2_hazel_leaves_color_256.png",
-					"bytes": 42470,
-					"sha256": "9ebd0233bf17e05f6fcbb4d69a5a12c904e0cee07eb2c76cad6f6a71e343f471"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD2_hazel_leaves_normal_128.png",
-					"bytes": 14803,
-					"sha256": "cad548a4ed4ddc3b251e1f375ec59dcc0753efd13b61f4b3af64794a16ce8951"
+					"bytes": 103664,
+					"sha256": "1157dee27dcf55b57d092fdeea9abd1d37cc804e227c764d2b906a6bbe0157b1"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_hazel_bark_color_64.png",
@@ -32577,64 +32469,25 @@
 			],
 			"added": "2026-12-21",
 			"notes": [
-				"Tevy models.json entry 'juniper-shrub' version 1 (2026-10-26), CC0-1.0: /models/juniper-shrub/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures."
+				"Tevy models.json entry 'juniper-shrub' version 1 (2026-10-26), CC0-1.0: /models/juniper-shrub/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures.",
+				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21."
 			],
 			"imported": "assets/props/tevy-shrubs",
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub.glb",
-					"bytes": 2386136,
-					"sha256": "d1fdcd629bd88d668100f65e3176978beb48da5413dcbd942ba46428a3da1f32"
+					"bytes": 2386128,
+					"sha256": "51ecd2d8e306226030de502725812c4fdb0a0f81083a5c3ef1380c87cb8d2332"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD1.glb",
-					"bytes": 644028,
-					"sha256": "305e48831cc817a5c7b20417e049cd585ee2343f78e393d16083b9e22475ad5d"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD1_juniper_bark_color_32.png",
-					"bytes": 4847,
-					"sha256": "71762102e13742ba735a4453ff0cc7c700883a1938c8c0ef694f9f65674fcaa4"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD1_juniper_bark_normal_32.png",
-					"bytes": 4740,
-					"sha256": "710a64e5d43caedc6c7c48da2bcbaf3bed993ddf0f3fd65f554343419b03f7aa"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD1_juniper_needles_color_512.png",
-					"bytes": 235057,
-					"sha256": "b698e08eac2253d327dc97965ff45fdd5c153f035ed92108a6e55f0ee663ce81"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD1_juniper_needles_normal_256.png",
-					"bytes": 71251,
-					"sha256": "0c5e5883bb6ead7e1aada0858f9726a52d70e2bf99afc9f71bddc05a32d822aa"
+					"bytes": 327296,
+					"sha256": "e271ff5b813208d91e50a3226c9ae239aca8b28f3ab169611d218e4f238adfee"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD2.glb",
-					"bytes": 233524,
-					"sha256": "0bd5cb3dbb6621b866b87e95b06b408bc2701a478f7d7daf8f12227161f346ff"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD2_juniper_bark_color_16.png",
-					"bytes": 1587,
-					"sha256": "f6100b0d351993f701683d3c4a707dd546292de019a84f3b81e7aae55308b8a4"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD2_juniper_bark_normal_16.png",
-					"bytes": 1388,
-					"sha256": "c9aed1adfdb2655542915e1b0536068cffbd27a9bdb732f9236f1b03e1d211f5"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD2_juniper_needles_color_256.png",
-					"bytes": 65725,
-					"sha256": "34a1ae20854656520264914b9cc8f3ebb2d2084e9a21b78dfb8140d0349bc039"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD2_juniper_needles_normal_128.png",
-					"bytes": 19543,
-					"sha256": "4c80311858f9b9b9e0d91c3e5f8623c8168d2598bee72dd371711db83c88203f"
+					"bytes": 144452,
+					"sha256": "cf197811737f39afbeedf94e53b370ae8eb760c16b4b0786460199082232c0cc"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_juniper_bark_color_64.png",
@@ -32671,54 +32524,35 @@
 			],
 			"added": "2026-12-21",
 			"notes": [
-				"Tevy models.json entry 'bilberry-bush' version 1 (2026-10-26), CC0-1.0: /models/bilberry-bush/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures."
+				"Tevy models.json entry 'bilberry-bush' version 1 (2026-10-26), CC0-1.0: /models/bilberry-bush/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures.",
+				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21."
 			],
 			"imported": "assets/props/tevy-shrubs",
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush.glb",
-					"bytes": 1268912,
-					"sha256": "540ac979fda2ca05eb1a254bfebcd2b4886bb9fea03ce3116593c5072ae65583"
+					"bytes": 1504448,
+					"sha256": "b5933d690bf669e80e42dcdaaf6c32a193a417a19b7672f96fd9606beca99d04"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_LOD1.glb",
-					"bytes": 407472,
-					"sha256": "e91ebeee00e9a5c33984ec9fb3c5e7aab2774bad580e139e758667d652b3d9f6"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_LOD1_bilberry_color_512.png",
-					"bytes": 69615,
-					"sha256": "95cad26fb5d493b31979040b336ffd5b52e9f63dfdfb0803423489eed29ba9f9"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_LOD1_bilberry_normal_256.png",
-					"bytes": 45530,
-					"sha256": "cc4bf2bfb3e98c854fc8dadc1d4d3a2bd0a1703f59cf321f3ad486304f480054"
+					"bytes": 291868,
+					"sha256": "99d20e11714d899c8f6c662d9fdd9f28b98bca59aeb84b14966027692271bb3f"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_LOD2.glb",
-					"bytes": 287364,
-					"sha256": "88585f5edcc5fc59150d1dae0ba47193e2027709494a2162dd106ab7bd56bf0d"
+					"bytes": 8416,
+					"sha256": "efa16bfdb9b3b56761869de6ae99107866c50c62d4f7331491b9c273b352901b"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_LOD2_bilberry_impostor_color.png",
-					"bytes": 170271,
-					"sha256": "d9d45548cf0562181e70ea871daaf82d0bd6d74a367c8b254fec3e1f57f65435"
+					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_bilberry_levels_color.png",
+					"bytes": 359333,
+					"sha256": "a0183163d37b167ec63bd9e14d51794d36da10942332bbb4684cd7d5462a7e3f"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_LOD2_bilberry_impostor_normal.png",
-					"bytes": 108211,
-					"sha256": "fe6e9f800aaf7ce77c14e16cb34b8c9a77dfe74dc3551ef20121d7c348214fc3"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_bilberry_color.png",
-					"bytes": 214929,
-					"sha256": "e24d07cb912035b4c8f2c4938077b3cac6c2505f6b14b3b85a07f18d84735cd1"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_bilberry_normal.png",
-					"bytes": 151101,
-					"sha256": "fd9f5d614dd72aefc61f7c207ce1422895c332c668f0d8b4dc0526ac2dcf2488"
+					"path": "assets/props/tevy-shrubs/Tevy_Bilberry_Bush_bilberry_levels_normal.png",
+					"bytes": 242225,
+					"sha256": "4b6fe2a4ab5633c24be247498ca830297330a5ad08b73e1af48718d9f6f2ff09"
 				}
 			]
 		},
@@ -32735,55 +32569,880 @@
 			],
 			"added": "2026-12-21",
 			"notes": [
-				"Tevy models.json entry 'heather-clump' version 1 (2026-10-26), CC0-1.0: /models/heather-clump/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures."
+				"Tevy models.json entry 'heather-clump' version 1 (2026-10-26), CC0-1.0: /models/heather-clump/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures.",
+				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21."
 			],
 			"imported": "assets/props/tevy-shrubs",
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump.glb",
-					"bytes": 1318548,
-					"sha256": "d7e3475e3ec186e694d7dee058de5e221158d5ad28a1a9590b2721ecb05bedd3"
+					"bytes": 1800280,
+					"sha256": "fadf64051ee893eb1d8ed02f8405a79fec91aaa48f57bef202ac66c0a061068b"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD1.glb",
-					"bytes": 448740,
-					"sha256": "7d57f59c9d2036dc92fa44662c641a9dcd4114565ef954a44df02a9476e83b7d"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD1_heather_color_512.png",
-					"bytes": 133831,
-					"sha256": "47439649af0d7ae73d07a4d9e6840a3208aceca6e306dc0c44e4f5b349c79d98"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD1_heather_normal.png",
-					"bytes": 86898,
-					"sha256": "a9e2524f7f2eb1b4daba9174e0999e5fac6d5cd92e6f2aaff8a5ad4d9ca0b6fa"
+					"bytes": 227552,
+					"sha256": "043186f3b71aa5fc1bcce08e46d2309ba2397dd948a812594d4e9b83714e472d"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD2.glb",
-					"bytes": 257160,
-					"sha256": "cd232c119a7b0695d56236606b6e3f48c56ad4f26cc84c0f9142b112bc8cbc1e"
+					"bytes": 8408,
+					"sha256": "4b6e40b012a0c151567181379dbcb9f7d0ec6dfa308a4f43a8b1cfe901271f11"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD2_heather_impostor_color.png",
-					"bytes": 153059,
-					"sha256": "b7df259a1c6eddb51d3d2f0b31c3aecaac77ff44aef827aeb8e7f034b91a296b"
+					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_levels_color.png",
+					"bytes": 474307,
+					"sha256": "ad7bcb62e098e2b8f07eac87c5b5cba5ec395b6b1328cd6358c5f43a09ffa07c"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD2_heather_impostor_normal.png",
-					"bytes": 95227,
-					"sha256": "af3be11aee74749b6b9206703d55a37a25e2a451a3bf50b433d1d328e9ae3963"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_color.png",
-					"bytes": 372615,
-					"sha256": "8bd2d4886062e70f8f40ba7e4676ddcd1ace1a10b1e53b476f90566e7f2397bd"
-				},
-				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_normal.png",
-					"bytes": 86898,
-					"sha256": "a9e2524f7f2eb1b4daba9174e0999e5fac6d5cd92e6f2aaff8a5ad4d9ca0b6fa"
+					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_levels_normal.png",
+					"bytes": 466928,
+					"sha256": "0cbaf0ba528c548c8ed54267df5dfa7a3b77f9bac3a81a158d77e326d2218ad9"
 				}
+			]
+		},
+		{
+			"id": "tripo-creatures-2026-12-21",
+			"name": "Tripo: 25 creature bodies of their own (FEAT.662): birds, beasts, wood folk, Arwen and Galadriel, Mithnaur, the kraken, three spiders, the tall orc, the huorn",
+			"author": "generated with Tripo (tripo3d.ai) on the user's Studio subscription through the Tripo Studio MCP (picture or four pictures to model, smart_mesh Nexus-v2.0, Tripo's rigs, FBX export) from pictures drawn by the Codex CLI from Indemma's prompts",
+			"url": "https://www.tripo3d.ai",
+			"license": "Tripo terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication); clips from the Quaternius animals (CC0) and keyed by our own scripts",
+			"attribution_required": false,
+			"imported": "assets/creatures/tripo, assets/texture_variants/characters/medium/creatures/tripo",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-21",
+			"notes": [
+				"Sources in keep/tripo-studio/tc1221/ (the zips in _inbox, the mended bodies in finished/, the one-off Blender scripts in scripts/); prompts, task ids and what was mended per body in the knowledge repo, generations/image-batches/2026-12-21-tripo-creatures.md and its inbox's tripo-notes.md.",
+				"Beasts: tools/blender/tripo_quadruped_retarget.py, tripo_body_clips.py, tripo_spider_clips.py, tripo_tentacle_clips.py and beast_moves.py; figures: Tripo's Mixamo rig with the game's own clips. Installed by tools/images/tripo_install.py, never decimated."
+			],
+			"files": [
+				{
+					"path": "assets/creatures/tripo/Arwen_Tripo.glb",
+					"bytes": 1837140,
+					"sha256": "a5a06f9d572ee3a32bbd84d419f1786b3715d4dc333c36ee1e0c424789e1e743"
+				},
+				{
+					"path": "assets/creatures/tripo/Arwen_Tripo_Image_0.jpg",
+					"bytes": 270465,
+					"sha256": "e5f6af809e32c9285b199ea58f34a6a2168ba7b7f42ccfe1a4b6e554da6d4302"
+				},
+				{
+					"path": "assets/creatures/tripo/Ashen_Aberration_Tripo.glb",
+					"bytes": 2036160,
+					"sha256": "7f5b3082c9fc576660e79e455f767a1210397ab760773b3b7ba35b0ef5ca2bc1"
+				},
+				{
+					"path": "assets/creatures/tripo/Ashen_Aberration_Tripo_Color.jpg",
+					"bytes": 186520,
+					"sha256": "6e047cdd13a258cd626c96cc5652d7b79e18c42d139a1e8a7bc42d26a9cdadd1"
+				},
+				{
+					"path": "assets/creatures/tripo/Broghha_Tripo.glb",
+					"bytes": 2000408,
+					"sha256": "29f724933b2efb8744246df1faa9980f60b01eaad34557a5a35265ce1d40d2ae"
+				},
+				{
+					"path": "assets/creatures/tripo/Broghha_Tripo_Image_0.jpg",
+					"bytes": 256431,
+					"sha256": "30a184241dabd68b46d9e7e3c20230f24150363734e046bedd037528f4b70c5d"
+				},
+				{
+					"path": "assets/creatures/tripo/Brood_Mother_Tripo.glb",
+					"bytes": 1899608,
+					"sha256": "1bbf4b00b6b6b65552518f50b2862432105033484d723bc483ba3e5ae6027a75"
+				},
+				{
+					"path": "assets/creatures/tripo/Brood_Mother_Tripo_Image_0.jpg",
+					"bytes": 181994,
+					"sha256": "be9f088b2b3eeb867e8b37e236df72c9e48818153340370a87d7cbcbde408df8"
+				},
+				{
+					"path": "assets/creatures/tripo/Brushman_Tripo.glb",
+					"bytes": 2039908,
+					"sha256": "6a8e4ba66f29f5674e2efb93bd9ae0e71113f58e7a795c3a75b8ca0ce9f68dc7"
+				},
+				{
+					"path": "assets/creatures/tripo/Brushman_Tripo_Image_0.jpg",
+					"bytes": 298430,
+					"sha256": "42f1bc902491143040171e334ea78d0a59ba98b9cbc4687e54e7ceb96972b05c"
+				},
+				{
+					"path": "assets/creatures/tripo/Eblees_Tripo.glb",
+					"bytes": 1842652,
+					"sha256": "d4c8f029eb4fff01dae9ee6c1cdbe2bd301cdd169e14e18e9c870f76b623fdec"
+				},
+				{
+					"path": "assets/creatures/tripo/Eblees_Tripo_Image_0.jpg",
+					"bytes": 333047,
+					"sha256": "b65f3ca81cc7ceb7ef312b78522f38a6ef16990afad494aae8ad6b168281e8f8"
+				},
+				{
+					"path": "assets/creatures/tripo/Fell_Beast_Tripo.glb",
+					"bytes": 4048708,
+					"sha256": "251c9c748a7c22bf8d88dce30e3d2d5a436d4ae3cb1bf152ff102e2a285184cd"
+				},
+				{
+					"path": "assets/creatures/tripo/Fell_Beast_Tripo_Color.jpg",
+					"bytes": 163796,
+					"sha256": "b58118bff03fa4657ab162da796453f107b8fcb2cbb271e9cf85dab4055cb349"
+				},
+				{
+					"path": "assets/creatures/tripo/Fell_Drake_Tripo.glb",
+					"bytes": 3665240,
+					"sha256": "9ec3a909d4bebc033644d3d8267f855f7d0da33b6a43f8c5449cc1cedfe4cfe9"
+				},
+				{
+					"path": "assets/creatures/tripo/Fell_Drake_Tripo_Color.jpg",
+					"bytes": 186951,
+					"sha256": "abab6f9d71b12d6ae66e16c75ad32a37b62188a93585b0a38a2472e6f83327ea"
+				},
+				{
+					"path": "assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb",
+					"bytes": 2664432,
+					"sha256": "9c6bb142a309638bf70bc4f030a37dd0c31fc070264b2c700f60415bdd2b80f3"
+				},
+				{
+					"path": "assets/creatures/tripo/Fornost_Cephalopod_Tripo_Color.jpg",
+					"bytes": 180380,
+					"sha256": "80774ad9f5c8803d421c81a10c82b25c64ca9d10efee7bc7f900ccfd92d3b400"
+				},
+				{
+					"path": "assets/creatures/tripo/Frychra_Tripo.glb",
+					"bytes": 2185268,
+					"sha256": "3c94e2ad1ed5a1da97f459e28d24b056baeaf2517dfc04ec6644f4fda6a801da"
+				},
+				{
+					"path": "assets/creatures/tripo/Frychra_Tripo_Image_0.jpg",
+					"bytes": 166550,
+					"sha256": "7269da3bb7bb90ed401cd57db82e2e2cbdb31dd063b57adb27f8672222da4c39"
+				},
+				{
+					"path": "assets/creatures/tripo/Galadriel_Tripo.glb",
+					"bytes": 1695580,
+					"sha256": "f28a729884709d37ec377d5946aec8028d36118085e1f2262100d70f93418381"
+				},
+				{
+					"path": "assets/creatures/tripo/Galadriel_Tripo_Image_0.jpg",
+					"bytes": 254266,
+					"sha256": "25094436862c59eb65ec79ab3207649bd4d7a221f6f5de19699588a59a4bcabe"
+				},
+				{
+					"path": "assets/creatures/tripo/Great_Bustard_Tripo.glb",
+					"bytes": 1611220,
+					"sha256": "cb326d17fc28bc0ae5a7e3180261694666b4369a8830178c4ad9e005b3243c4b"
+				},
+				{
+					"path": "assets/creatures/tripo/Great_Bustard_Tripo_Color.jpg",
+					"bytes": 191715,
+					"sha256": "2b70d103fabd1e07983f5435ad179f3679bf7eb9ecbe45e41b923d6e4d888f29"
+				},
+				{
+					"path": "assets/creatures/tripo/Great_Dark_Weaver_Tripo.glb",
+					"bytes": 2130636,
+					"sha256": "e9b900ac744a1c94a98d324d60e319cd6d97a20244aeed6caa691823a3e6d5e4"
+				},
+				{
+					"path": "assets/creatures/tripo/Great_Dark_Weaver_Tripo_Image_0.jpg",
+					"bytes": 144583,
+					"sha256": "3541978c2c86ef9d5218145148ecdd81a04264efc5062553889e666918b3c2c9"
+				},
+				{
+					"path": "assets/creatures/tripo/Hobwill_Tripo.glb",
+					"bytes": 2249232,
+					"sha256": "770aff46c2fbcd1d58bf466fb0811554a3ea27522cd87300258c3ad07e39b454"
+				},
+				{
+					"path": "assets/creatures/tripo/Hobwill_Tripo_Image_0.jpg",
+					"bytes": 300800,
+					"sha256": "5656e520780eec774d097d7e656eae6e531f01a60a1c6e90e6bcbabc40cbaf41"
+				},
+				{
+					"path": "assets/creatures/tripo/Linden_Spirit_Tripo.glb",
+					"bytes": 1932644,
+					"sha256": "198cf18c396f77c3d13083c05094cf048c61498752f0f422cc0b1d6311c3b816"
+				},
+				{
+					"path": "assets/creatures/tripo/Linden_Spirit_Tripo_Image_0.jpg",
+					"bytes": 321932,
+					"sha256": "faf17d8329c8348d79369b91be4a07b46518a8ae1a4ea0dccca0f6e654408717"
+				},
+				{
+					"path": "assets/creatures/tripo/Mithnaur_Tripo.glb",
+					"bytes": 5981840,
+					"sha256": "58a95229bd9c5effd55a84779cda79848ab57a5e07178b1d31137b6279be5d11"
+				},
+				{
+					"path": "assets/creatures/tripo/Mithnaur_Tripo_Color.jpg",
+					"bytes": 621732,
+					"sha256": "802f300b870b5835a666b230daed4f9004b9ff7947f6863582c65745c8406e7c"
+				},
+				{
+					"path": "assets/creatures/tripo/Old_Treefolk_Tripo.glb",
+					"bytes": 1850804,
+					"sha256": "ba5b09eddb0d3960a7db324c85eb13574bf64dfa698ee1c93ae1bb06857051a1"
+				},
+				{
+					"path": "assets/creatures/tripo/Old_Treefolk_Tripo_Image_0.jpg",
+					"bytes": 300469,
+					"sha256": "9d6b13396e49f80c9c5de08d6c41c9e3a0723719d357e3e91f03ec55fb240f4a"
+				},
+				{
+					"path": "assets/creatures/tripo/Scaly_Tripo.glb",
+					"bytes": 3611304,
+					"sha256": "8927591463b42bf44b48abb24ab93b893077e86a65fd223574a0423a7095771f"
+				},
+				{
+					"path": "assets/creatures/tripo/Scaly_Tripo_Color.jpg",
+					"bytes": 187780,
+					"sha256": "c16fad7ecdc9867def56488725b027b45221d53b58b3d7dfa4d45af504fa4303"
+				},
+				{
+					"path": "assets/creatures/tripo/Seagull_Tripo.glb",
+					"bytes": 1301772,
+					"sha256": "c4b9dbb93a007e8b18cadf0ba9a58a8e0dbbd56dd87941cf2db73277c1615eb8"
+				},
+				{
+					"path": "assets/creatures/tripo/Seagull_Tripo_Color.jpg",
+					"bytes": 108483,
+					"sha256": "d15763adfd5bdc1bd92f920bbb20b503ad00adc3a1629590af34ea4dd6950665"
+				},
+				{
+					"path": "assets/creatures/tripo/Small_Wood_Sprite_Tripo.glb",
+					"bytes": 2289084,
+					"sha256": "d94287b240d21b274671e5efc2610ede9c697abb1451730149f7a592f8d31e37"
+				},
+				{
+					"path": "assets/creatures/tripo/Small_Wood_Sprite_Tripo_Image_0.jpg",
+					"bytes": 325026,
+					"sha256": "1c69f74182712a17d7c95c98cb234b9028d13490907e2e79e99523d72aa2ec5d"
+				},
+				{
+					"path": "assets/creatures/tripo/Tentacledbeast_Tripo.glb",
+					"bytes": 2328032,
+					"sha256": "c1b44d15b5e3be250888fb7229476de21a57c68b3a78f40152386cef22b23e63"
+				},
+				{
+					"path": "assets/creatures/tripo/Tentacledbeast_Tripo_Color.jpg",
+					"bytes": 151525,
+					"sha256": "08be48930d6e100d57d326159a2a7be4df7ac4543e45dd9e677c1a1d1b88021d"
+				},
+				{
+					"path": "assets/creatures/tripo/Whimbrel_Tripo.glb",
+					"bytes": 1572856,
+					"sha256": "8df32e1a8574e3fe280e60c0b4db9601a8afaa69609e4b52427b69fb5b41086a"
+				},
+				{
+					"path": "assets/creatures/tripo/Whimbrel_Tripo_Color.jpg",
+					"bytes": 174876,
+					"sha256": "2b99cc5a945e3474d6e1f24dc47d73df7784c5ba03598d1b68143274aacdc7a3"
+				},
+				{
+					"path": "assets/creatures/tripo/White_Hand_Captain_Tripo.glb",
+					"bytes": 2022428,
+					"sha256": "35effe3f66f4f94bc240ad45b19027ee9a9204dee0ce8915cc0b982357d7ebf1"
+				},
+				{
+					"path": "assets/creatures/tripo/White_Hand_Captain_Tripo_Image_0.jpg",
+					"bytes": 282492,
+					"sha256": "8193f9a60133c72f1aa467351905a48edbbbd1f81c66cd5f0adc9e5ae43835a5"
+				},
+				{
+					"path": "assets/creatures/tripo/Wuda_Tripo.glb",
+					"bytes": 2222908,
+					"sha256": "af551d34f6c6adeb49e67392dd96bbaac765883bdc60f05bdd9f6a63bc9c7b9d"
+				},
+				{
+					"path": "assets/creatures/tripo/Wuda_Tripo_Image_0.jpg",
+					"bytes": 311372,
+					"sha256": "caa7f63afb05c3670fc4f4e29546e717586094bb6490f16d0463274e4deba4f2"
+				},
+				{
+					"path": "assets/creatures/tripo/Wyrdda_Tripo.glb",
+					"bytes": 1764472,
+					"sha256": "bb4532d2b67b0d9fcc0f6e4bcf4d42a7ae93031c91b9256a4778588c1e56942e"
+				},
+				{
+					"path": "assets/creatures/tripo/Wyrdda_Tripo_Image_0.jpg",
+					"bytes": 284459,
+					"sha256": "5b10c383d9af962988aa253a8f85478c5f8d55756135f8b967d0ded52faacae1"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Arwen_Tripo.glb",
+					"bytes": 2350248,
+					"sha256": "7536de911cf77c3a1db24abc5393b4a62443f8d4e14d954c72aec2d30f9a5f31"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Arwen_Tripo_Image_0.jpg",
+					"bytes": 783576,
+					"sha256": "17c0938cce1d1f208c9db5e4e4df517a96cbf064f1a73ab4c6c0ecaf63cda318"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Broghha_Tripo.glb",
+					"bytes": 2598612,
+					"sha256": "58aaadd089cf4a8aa59e678db7e54285b4b8cb5f3be5f66071ad9c83c26472a6"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Broghha_Tripo_Image_0.jpg",
+					"bytes": 854633,
+					"sha256": "f6a0236bc724b86ec5277534f41c6c02e3e72e1f28f76f7a08c24ce88340baeb"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Brushman_Tripo.glb",
+					"bytes": 2573376,
+					"sha256": "ce9038f729000a1f38a5895c0ad25c2414c351e7e259d295c0e484bba083fc16"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Brushman_Tripo_Image_0.jpg",
+					"bytes": 831900,
+					"sha256": "56a5b0b1717d2a10756120029c33641143c7f565b01f7451f654cf6fba28e4e0"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Eblees_Tripo.glb",
+					"bytes": 2466592,
+					"sha256": "6d07da34fdd57fca7481963359124fd19bde1af74939c8579f100f8969417b49"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Eblees_Tripo_Image_0.jpg",
+					"bytes": 956987,
+					"sha256": "7ddeec77cc308fe6c7a888357078e0240109054c17ef23709f80d18b1a596293"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Galadriel_Tripo.glb",
+					"bytes": 2201356,
+					"sha256": "6e3dc5927169c5faf31638080b689a76b842d52e5dc25cee382b6014735b9d20"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Galadriel_Tripo_Image_0.jpg",
+					"bytes": 760042,
+					"sha256": "85b138ff13f18ea1d0f20da1ea72b12a0c56cbe0ab53831cbe3b274761372a65"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Hobwill_Tripo.glb",
+					"bytes": 2836900,
+					"sha256": "2ec6dd4182436905d30423b6d0b2c6303845099d06e15a7b24024b930bb549f9"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Hobwill_Tripo_Image_0.jpg",
+					"bytes": 888465,
+					"sha256": "53f6c8e20a26c604cc5584c07c836bb8d658e43df306cc46949b792ae85aeb8f"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Linden_Spirit_Tripo.glb",
+					"bytes": 2589652,
+					"sha256": "cd3a06557c6df7be83c1a02b1cd23beb3d046ff4771eed7597187020fb19ad3c"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Linden_Spirit_Tripo_Image_0.jpg",
+					"bytes": 978937,
+					"sha256": "42939410dc6a4958b4be3538bff9802de2d975db69eed3438fc1e5af8363aeef"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Old_Treefolk_Tripo.glb",
+					"bytes": 2400216,
+					"sha256": "14d6903343d3c5d74c72fab7c0ee17e85c11159cc94dd8de1951abeaa892c3e8"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Old_Treefolk_Tripo_Image_0.jpg",
+					"bytes": 849883,
+					"sha256": "80bd8643ddd69ab6137cb8d54480247fd7467634a45a3b939307d1d71ec7ad1d"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Small_Wood_Sprite_Tripo.glb",
+					"bytes": 2885692,
+					"sha256": "ef49704f587b35c2f06070c6fc8169bc31c6535372226cd49d457d3658dae3a5"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Small_Wood_Sprite_Tripo_Image_0.jpg",
+					"bytes": 921635,
+					"sha256": "bbca41e75daa9db2fef170e854abd2e06b9a21ce69c64cb0909fa89a8bfc9118"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/White_Hand_Captain_Tripo.glb",
+					"bytes": 2575896,
+					"sha256": "9a943cf5876bbc4d68313da5c69ea9da6262a0ccb06252bb557a5b8cf52881a3"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/White_Hand_Captain_Tripo_Image_0.jpg",
+					"bytes": 835960,
+					"sha256": "06e5215715e51d14c1cc7753f6e59cba57976c0ccc7e5469973131b91cff88e1"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Wuda_Tripo.glb",
+					"bytes": 2887484,
+					"sha256": "9b716ab9083deb7f405e4d2519317482ff3df226812080e9eabcd402158dc4bd"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Wuda_Tripo_Image_0.jpg",
+					"bytes": 975946,
+					"sha256": "429583e627046522f15ae54f54afcbba8bbf3ebd49ea688bd4733a51ed41808d"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Wyrdda_Tripo.glb",
+					"bytes": 2376484,
+					"sha256": "2f823b626683b534762e18c480f03339b1bbebe258c7817f40e4bcd600575296"
+				},
+				{
+					"path": "assets/texture_variants/characters/medium/creatures/tripo/Wyrdda_Tripo_Image_0.jpg",
+					"bytes": 896470,
+					"sha256": "6986dc718c8e25be62e56f30533291b960325f76cebcde002a78ac091e53ee4d"
+				}
+			]
+		},
+		{
+			"id": "house-parts",
+			"name": "House kit parts",
+			"author": "modelled by the project with tools/blender/house_parts.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-21",
+			"notes": [
+				"Geometry, coordinates and vertex shade only, no picture. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/house_parts.py -- --out assets/house_parts",
+				"The user, 2026-12-21, on parts modelled in Blender: \"YES, please. At least as standins, this for sure works better then procedural parts.\""
+			]
+		},
+		{
+			"id": "house-materials-2026-12-22",
+			"name": "House materials: 14 CC0 surface sets of Poly Haven and ambientCG",
+			"author": "Poly Haven (polyhaven.com) and ambientCG (Lennart Demes)",
+			"url": "https://polyhaven.com/license ; https://docs.ambientcg.com/license/",
+			"license": "CC0 1.0 Universal",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_materials",
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-22",
+			"sources": [
+				{
+					"id": "worn_mossy_plasterwall",
+					"url": "https://polyhaven.com/a/worn_mossy_plasterwall",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "worn_mossy_plasterwall_ao_1k.jpg",
+							"sha256": "30f327c8c3885567c816d20ee88a6476baed0e62eed03afce6d85e751df42a57"
+						},
+						{
+							"name": "worn_mossy_plasterwall_diff_1k.jpg",
+							"sha256": "415cbcbe8f70269569aa4f2f1efc13ca1bd5f2fabc791dff428ef0fa243e1e9e"
+						},
+						{
+							"name": "worn_mossy_plasterwall_disp_1k.jpg",
+							"sha256": "2c5be543964bc8a9b09c16b9ef4ba8de709f4f51db2c7028688cc88a0d924f41"
+						},
+						{
+							"name": "worn_mossy_plasterwall_nor_gl_1k.jpg",
+							"sha256": "0fdf1e22066c4f6fc2c820ae9b11aa5f9ea6ea131ccf3abb65f37251ab9f6a5d"
+						},
+						{
+							"name": "worn_mossy_plasterwall_rough_1k.jpg",
+							"sha256": "b33938d0ac7889b7b8580b8e3920958c0aa13a1154d6ad783676a540afd628e9"
+						}
+					]
+				},
+				{
+					"id": "rough_wood",
+					"url": "https://polyhaven.com/a/rough_wood",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "rough_wood_ao_1k.jpg",
+							"sha256": "52c7b7fc1f9024f740598f4368520b933e674bee4187d1b37e67248935b9bb28"
+						},
+						{
+							"name": "rough_wood_diff_1k.jpg",
+							"sha256": "abc46d8e3163d911220f4ec3a4043b68d2b0c6d750513f80871211acfefb2a98"
+						},
+						{
+							"name": "rough_wood_disp_1k.jpg",
+							"sha256": "054517a8996fc361cbc390250af27d3b45941213738b18462db16ae23c7649f7"
+						},
+						{
+							"name": "rough_wood_nor_gl_1k.jpg",
+							"sha256": "3d1c6f098b66d93e52071b41834dd14a424d8cd2f7c4130c62dc062acfa65011"
+						},
+						{
+							"name": "rough_wood_rough_1k.jpg",
+							"sha256": "4e9ea9962a7e8b69057937e6723c4b0134b949c1ee5cdb5f3687a54113027b09"
+						}
+					]
+				},
+				{
+					"id": "old_planks_02",
+					"url": "https://polyhaven.com/a/old_planks_02",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "old_planks_02_ao_1k.jpg",
+							"sha256": "dc118fb024a1c3361a408ee5fbce8de9ee307bca388e5ec46a6ae2b4768e3c20"
+						},
+						{
+							"name": "old_planks_02_diff_1k.jpg",
+							"sha256": "fda6019406a61ce5eb0ccb1cb92fd8f196eca6421cb2e118791ffa51ea005d45"
+						},
+						{
+							"name": "old_planks_02_disp_1k.jpg",
+							"sha256": "b327ed31d18d0b57bf51cca07ada54d074a6354410e444963284c63575f85866"
+						},
+						{
+							"name": "old_planks_02_nor_gl_1k.jpg",
+							"sha256": "751ead379865a80c03df8e893afe6dfd918acdaaaa5c3a486b006716bbddbe74"
+						},
+						{
+							"name": "old_planks_02_rough_1k.jpg",
+							"sha256": "2f1d087fe0b48d6723273ac1857dad45f6edecc04513c48852a7da4643246061"
+						}
+					]
+				},
+				{
+					"id": "weathered_brown_planks",
+					"url": "https://polyhaven.com/a/weathered_brown_planks",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "weathered_brown_planks_ao_1k.jpg",
+							"sha256": "c7bb635f609726d19f180cfb2c9bc149b490847ac2823ffa59718cbdfc4779b7"
+						},
+						{
+							"name": "weathered_brown_planks_diff_1k.jpg",
+							"sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29"
+						},
+						{
+							"name": "weathered_brown_planks_disp_1k.jpg",
+							"sha256": "14b0732dad5b62843649ed3960b0471fedf553f7670bc1040584f36a5973f20d"
+						},
+						{
+							"name": "weathered_brown_planks_nor_gl_1k.jpg",
+							"sha256": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393"
+						},
+						{
+							"name": "weathered_brown_planks_rough_1k.jpg",
+							"sha256": "b80c45969d8299ca5f21de969f0269138a5e3e78e51fc911af809683d99c5bc9"
+						}
+					]
+				},
+				{
+					"id": "Planks037A",
+					"url": "https://ambientcg.com/view?id=Planks037A",
+					"licence": "https://docs.ambientcg.com/license/",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "Planks037A_1K-JPG_AmbientOcclusion.jpg",
+							"sha256": "76cfcee8f80cc834af9ca7da7d9da2949e3e7ca2c18123132d9b2e9f598d26a3"
+						},
+						{
+							"name": "Planks037A_1K-JPG_Color.jpg",
+							"sha256": "e584e1db148c27a4185b5e2397b1bc708beaab2ee88fc46f938ba65fd56d33bc"
+						},
+						{
+							"name": "Planks037A_1K-JPG_Displacement.jpg",
+							"sha256": "b58ddcfbd49486732e6831577004a4a054e3ad1abc43cf7c7677b02402c57f51"
+						},
+						{
+							"name": "Planks037A_1K-JPG_NormalGL.jpg",
+							"sha256": "eff680947108272c090927344cca34e5e92140ee2274d48bc843e8262731aaa4"
+						},
+						{
+							"name": "Planks037A_1K-JPG_Roughness.jpg",
+							"sha256": "b90f02676f75f1b82dd00d7568c436095846b9006117aac14be80d2449a50df3"
+						}
+					]
+				},
+				{
+					"id": "roof_slates_02",
+					"url": "https://polyhaven.com/a/roof_slates_02",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "roof_slates_02_ao_1k.jpg",
+							"sha256": "ad482f2bd892d5605921010bfdfb62bfeb34058c5844fb7a29b46bcef50aa96e"
+						},
+						{
+							"name": "roof_slates_02_diff_1k.jpg",
+							"sha256": "de3d2729ab385c5f7dd7106d3b435c737f6d2c3ea8883cea37de53cec2a34867"
+						},
+						{
+							"name": "roof_slates_02_disp_1k.jpg",
+							"sha256": "7a75aab66664bc54dc16506cad0fb135216a3139d700637decca01426d6a203e"
+						},
+						{
+							"name": "roof_slates_02_nor_gl_1k.jpg",
+							"sha256": "32be0c0ba1565856156a315dc98a773d72f1a03415930657b8a8ad62bf60c1bf"
+						},
+						{
+							"name": "roof_slates_02_rough_1k.jpg",
+							"sha256": "737f95fdbb09e49670cbce09a78fe75c18bbaed597524db832f0227df0dce2cd"
+						}
+					]
+				},
+				{
+					"id": "roof_slates_03",
+					"url": "https://polyhaven.com/a/roof_slates_03",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "roof_slates_03_ao_1k.jpg",
+							"sha256": "176906e9cba1b09f9de51ee18bd8737ecdcd297e2236de0fb53ce7f06258048b"
+						},
+						{
+							"name": "roof_slates_03_diff_1k.jpg",
+							"sha256": "ad7caff0fae22a67c2429021129840d3d9247ec4370bafadc2c031e1693fe8a9"
+						},
+						{
+							"name": "roof_slates_03_disp_1k.jpg",
+							"sha256": "40eb5ec649255d28fbcb4e76f65b48fbe359c63bb6a4852d356bbf89dc3a1316"
+						},
+						{
+							"name": "roof_slates_03_nor_gl_1k.jpg",
+							"sha256": "0eb010215ea6e2de800adf6cf86fd5fb9e9a24b0d12d1297bb4b8d56b205c87d"
+						},
+						{
+							"name": "roof_slates_03_rough_1k.jpg",
+							"sha256": "7c0ba13dd4695647e2ac6fd0dbceb457497ce853d879a1d1d860a6301832bf8f"
+						}
+					]
+				},
+				{
+					"id": "medieval_blocks_03",
+					"url": "https://polyhaven.com/a/medieval_blocks_03",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "medieval_blocks_03_ao_1k.jpg",
+							"sha256": "2d1ca5693fcc8a9ce51aa1325cd6f3de90c48dd59cd19dd5d33b619799cab8f1"
+						},
+						{
+							"name": "medieval_blocks_03_diff_1k.jpg",
+							"sha256": "3852b4a60e0f62d2914c895f884df8d58d8d12d788851d814859dae05b7620cf"
+						},
+						{
+							"name": "medieval_blocks_03_disp_1k.jpg",
+							"sha256": "7c0ba13dd4695647e2ac6fd0dbceb457497ce853d879a1d1d860a6301832bf8f"
+						},
+						{
+							"name": "medieval_blocks_03_nor_gl_1k.jpg",
+							"sha256": "52350ed4b577c9fd6b03effda069181ca0ed39ee99d88b912685266f6270c943"
+						},
+						{
+							"name": "medieval_blocks_03_rough_1k.jpg",
+							"sha256": "9eba5fed68b8a705c5280a274a9d8238be89bf82fa783154b25325211d67373b"
+						}
+					]
+				},
+				{
+					"id": "castle_wall_slates",
+					"url": "https://polyhaven.com/a/castle_wall_slates",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "castle_wall_slates_ao_1k.jpg",
+							"sha256": "68cfd2fb711f26def6e6c0ca4c3f2622c7f396acf8e8fe148c088ebf14c42aa8"
+						},
+						{
+							"name": "castle_wall_slates_diff_1k.jpg",
+							"sha256": "1c42fe616560553caf8f61f298750e6a2cee06bf2a4af9156a930057d02da003"
+						},
+						{
+							"name": "castle_wall_slates_disp_1k.jpg",
+							"sha256": "d0987f0ba04e5a4be165b2f3f4f84250cb440a623991a96b85bb37f2ebde5c15"
+						},
+						{
+							"name": "castle_wall_slates_nor_gl_1k.jpg",
+							"sha256": "9be1475eb6dde811e8cea0f950f2700ed75bc23c7b3fd66b6d7731c639b7faba"
+						},
+						{
+							"name": "castle_wall_slates_rough_1k.jpg",
+							"sha256": "57f07432fea65e2282b31fc730978d5ae98a3cb432c3f7e48f5b9892c3104d6d"
+						}
+					]
+				},
+				{
+					"id": "medieval_red_brick",
+					"url": "https://polyhaven.com/a/medieval_red_brick",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "medieval_red_brick_ao_1k.jpg",
+							"sha256": "d08ae5a5aca6082693c7294a1ab36c859d036388ddd5e9de130757953105d77f"
+						},
+						{
+							"name": "medieval_red_brick_diff_1k.jpg",
+							"sha256": "72f9d1c0479ca5872b04e2c52cfb2074fa53f0e524c1a49afa7a033fee571d1d"
+						},
+						{
+							"name": "medieval_red_brick_disp_1k.jpg",
+							"sha256": "4c88a2a37cfdc98b36b5676f14dc0ae39bf245af3565871124a5f9da793be567"
+						},
+						{
+							"name": "medieval_red_brick_nor_gl_1k.jpg",
+							"sha256": "52e91425bd3fca954e492dc3b0993848df83286e1fcecfc031cba41e0a83fb1a"
+						},
+						{
+							"name": "medieval_red_brick_rough_1k.jpg",
+							"sha256": "f281a14cf275aa4e8a56c794ef997d1b6b246a14a4c6b39dbfe8cf7320eb9a52"
+						}
+					]
+				},
+				{
+					"id": "clay_roof_tiles_03",
+					"url": "https://polyhaven.com/a/clay_roof_tiles_03",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "clay_roof_tiles_03_ao_1k.jpg",
+							"sha256": "5fdf2175249dae45e9d16f66074b19c1a3d44b16c56ff52ee9b10f26e0fad3ac"
+						},
+						{
+							"name": "clay_roof_tiles_03_diff_1k.jpg",
+							"sha256": "6719293429932a27c8ed3526b22cd65d1cd1d43194ce30fa5f4590bb3c513844"
+						},
+						{
+							"name": "clay_roof_tiles_03_disp_1k.jpg",
+							"sha256": "56b33a8b1f99deda783c239f6ddc830b1d549391cecbda3710b2fcdbc738ebe3"
+						},
+						{
+							"name": "clay_roof_tiles_03_nor_gl_1k.jpg",
+							"sha256": "7db087939613b6b0ef1d0c21a3956eafcf7e9d0f146267290e409448f1adc17b"
+						},
+						{
+							"name": "clay_roof_tiles_03_rough_1k.jpg",
+							"sha256": "7fff6d8344688df8aa3abddeb7d099700ebba291f05a516d4d9dcaeb47f2da8b"
+						}
+					]
+				},
+				{
+					"id": "Rock022",
+					"url": "https://ambientcg.com/view?id=Rock022",
+					"licence": "https://docs.ambientcg.com/license/",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "Rock022_1K-JPG_AmbientOcclusion.jpg",
+							"sha256": "b6ba99805fc24b19e5ccf341611b840bf89fa33b0f162a6a3ed43171a2306a38"
+						},
+						{
+							"name": "Rock022_1K-JPG_Color.jpg",
+							"sha256": "8a163e37353e4d4acf56dca4eed42d77b52186b007d7ff6690f8d398f362ffe7"
+						},
+						{
+							"name": "Rock022_1K-JPG_Displacement.jpg",
+							"sha256": "be56c27d6f3833b248becc8ba0e935484ff94c0474fe6bbf6bd1ba0d57d53424"
+						},
+						{
+							"name": "Rock022_1K-JPG_NormalGL.jpg",
+							"sha256": "202871d180a013600218b84e15bc16e81338ceffeb06f60273499e9a44e983b0"
+						},
+						{
+							"name": "Rock022_1K-JPG_Roughness.jpg",
+							"sha256": "73dd8904bc65ff1fa940a847d780fd89cec453a2794dc931dfe50df8657d821b"
+						}
+					]
+				},
+				{
+					"id": "Ground103",
+					"url": "https://ambientcg.com/view?id=Ground103",
+					"licence": "https://docs.ambientcg.com/license/",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "Ground103_1K-JPG_AmbientOcclusion.jpg",
+							"sha256": "65d0133735424d6fa95c75ab609220c61a24c7e98181eaf11a2681b8fa6f1407"
+						},
+						{
+							"name": "Ground103_1K-JPG_Color.jpg",
+							"sha256": "22650b378d43e7f62bf32c23aebf39a735c5e978ac27fac39827e142e6bd9ddf"
+						},
+						{
+							"name": "Ground103_1K-JPG_Displacement.jpg",
+							"sha256": "fa8f9304f901311dfb2c31f79408d32a3f9162cd7f3c4c03ae832ebb832f5877"
+						},
+						{
+							"name": "Ground103_1K-JPG_NormalGL.jpg",
+							"sha256": "bacada95d04b753497e2ce3d76513f6276ae65ab9e71c49cdd18c1bb2328009f"
+						},
+						{
+							"name": "Ground103_1K-JPG_Roughness.jpg",
+							"sha256": "09ba24fddb8241670d053a22e62ae6f304c2d0b9c21f6d75e06cf3a26b0795fb"
+						}
+					]
+				},
+				{
+					"id": "ThatchedRoof002A",
+					"url": "https://ambientcg.com/view?id=ThatchedRoof002A",
+					"licence": "https://docs.ambientcg.com/license/",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "ThatchedRoof002A_1K-JPG_AmbientOcclusion.jpg",
+							"sha256": "c8bf16698aeacdc01232ce454c6893ecab1828d359509ac931f8dd7991b22e01"
+						},
+						{
+							"name": "ThatchedRoof002A_1K-JPG_Color.jpg",
+							"sha256": "b8ffdbe8a2372dc9b26d81d524ef4c5fa99132f8843a2998a27b9656bf66fe2c"
+						},
+						{
+							"name": "ThatchedRoof002A_1K-JPG_Displacement.jpg",
+							"sha256": "33f7c529e123499753e7dad1facd832ec199ebf27862780be33fbd74ae4743d9"
+						},
+						{
+							"name": "ThatchedRoof002A_1K-JPG_NormalGL.jpg",
+							"sha256": "0e6ce1573988a44e1e50cc057db4388878477f9943e9dce381a399fe3f2e179e"
+						},
+						{
+							"name": "ThatchedRoof002A_1K-JPG_Roughness.jpg",
+							"sha256": "377e9c06c7d850cdacb73e20ca58d3f5aa70038531509c5b825bdbb10f917772"
+						}
+					]
+				}
+			],
+			"notes": [
+				"Packed and graded by assets/house_materials/pack_house_materials.py from the 1K JPG sets. Replaces the pack of 2026-12-17.",
+				"The user, 2026-12-21: \"feel free to get and CC0 materials you need. Consider performance, but otherwise get the job done first.\""
+			]
+		},
+		{
+			"id": "house-signs-2026-12-22",
+			"name": "The painted board of the Prancing Pony",
+			"author": "picture rendered with the local Codex CLI's image tool from Indemma's prompt",
+			"url": "",
+			"license": "Indemma: the user's own work (generated image; licence: the user checks before publication)",
+			"attribution_required": false,
+			"imported": "assets/house_parts/sign-prancing-pony.webp",
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-22",
+			"files": [
+				{
+					"path": "assets/house_parts/sign-prancing-pony.webp",
+					"bytes": 68038,
+					"sha256": "a56c52807e574b072a8a0748e16c778765423e2a4da96906993b11793c1e29a7"
+				}
+			],
+			"notes": [
+				"Prompt: a hand-painted folk inn sign, a fat white pony rearing on its hind legs on a small green hill, deep blue-green field, narrow dull gold border, aged paint on oak boards, no letters. Scaled to 384 x 512.",
+				"The user, 2026-12-22: \"And the PPI had this famous prancing pony sign hanging at the door.\""
 			]
 		}
 	],

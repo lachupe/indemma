@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-15
+checked: 2026-12-21
 ---
 # Testing and tools
 
@@ -12,10 +12,10 @@ measuring tools: captures, probes, the map report and the audits. Code structure
 
 | Goal | Entry point | What a pass establishes |
 |---|---|---|
-| Check an edit | `tools/quick_gate.sh` | File checks, direct Python tests and focused Godot checks for handover. Use `--add-test=NAME` to extend it. |
+| Check an edit | `tools/quick_gate.sh` | File checks, direct Python tests and focused Godot checks while working. Before handover run it once with `--landing`. Use `--add-test=NAME` to extend it. |
 | Exercise one behaviour | `tests/run_all.sh NAME_smoke test_example.py` | Just the named scripts or modules. A named Python run cannot supply a cached pass or a duration for the aggregate suite. |
 | Catch bad inputs before a package bake | `tools/preflight.sh` after sync, applied specs and found refresh | Committed inputs, map binding, input guards, applied specs and the side probe where available. Inspect the probe log for a skip. |
-| Check a merged package | Coordinator's `tools/land.sh --gate --bake` | With a required bake, selected fast Godot tests and Python without `# reads: world` run before it. Step 10 (`bake/tools/verify.py`) checks the actual release, including file hashes, grid sizes, door and floor alignment, water and props. The after phase runs selected non-fast Godot tests and declared Python world readers. Without a bake the gate runs once. |
+| Check a merged package | Coordinator's `tools/land.sh --gate --bake` | With a required bake, selected fast Godot tests and Python without `# reads: world` run before it. Step 7y checks the finished land and stops the bake there, step 10 the rest (both `bake/tools/verify.py`) on the actual release, including file hashes, grid sizes, door and floor alignment, water and props. The after phase runs selected non-fast Godot tests and declared Python world readers. Without a bake the gate runs once. |
 | Exercise the broad suites | `tests/run_all.sh --tier=fast` or `--tier=map` | Fast includes the regular Python suite, which can read the world. Map exercises real loading, traversal, geometry and drawing. The full verifier is a separate overnight or requested run. |
 | Measure performance | `tools/perf_quick.sh`, `tools/perf_tour.sh` | Compare the same route, build and machine. A smoke should fail for wrong work, lost state or leaked resources. Use idle timing warnings for noisy wall time. |
 | Check expensive or special cases | Explicit nightly, capture or live tier | Extended sampling and stress, a real renderer, or a connected session. Check machine and user permissions first. |
@@ -51,7 +51,7 @@ Measured during the 2026-12-15 cleanup on arch:
   come from different runs. The smaller sample can miss isolated defects. The local-spaces check used to have two identical nightly invocations. One run recorded 164 s.
 - A count can show that a test exercised its input. Prefer a complete key comparison, explicit examples,
   or an invariant over a moving map total. Justified pits and natural face counts warn under
-  [ADR 0149](../adr/0149-detector-counts-are-report-only.md). Unexplained pits fail. Other limits in
+  [ADR 0518](../adr/0518-tests-guard-rules-counts-only-report-and-a-ratchet-rises-only-by-the-u.md). Unexplained pits fail. Other limits in
   `data/count_bands.json` still have hard bands, including defect ceilings, large water loss and missing props.
 
 ### Diagnosing a slow gate
@@ -66,7 +66,7 @@ On 2026-12-15 the 90-file test cleanup at `0aa2571f50` selected 259 Python modul
 modules. Python took 290 s over two batches and Godot 264 s within a 307 s gate. A diagnostic subset of
 187 Python modules and nine Godot checks gave feedback in 60 s. It omitted 17 edited Python modules,
 architecture and the map checks that exposed the mine cart clearance failure. It cannot certify a handover.
-Under [ADR 0378](../adr/0378-a-one-minute-worker-gate-with-broader-checks-at-landing-and-in-the-ver.md)
+Under [ADR 0513](../adr/0513-three-fixed-test-lists-quick-while-working-land-before-hand-over-full.md)
 a replay of the same paths took 52 s without pass reuse. The worker ran 42 Python modules and nine Godot
 checks. A repeat under contention took 217 s including 93 s waiting to start the compiler. A cart rotation
 now gets a map-free geometry check. See PERF.119 for the individual timings.
@@ -84,6 +84,9 @@ For Python, maintain the explicit fixed lists `tests/quick_tests.txt` and `tests
 Use `# reads: world` for baked outputs, `# runs: godot` for slot-taking modules and `# preflight: change-only`
 for tool tests that mention data in a fixture or perform an expensive audit. That last directive only removes
 the unconditional preflight run. The full Python suite (`python_unittests`) runs in the verifier.
+When a bake follows, the preflight runs every module that needs no baked world (`tools/preflight.py modules --bake`).
+The scopes `slot`, `landing`, `gates` and `hand` name the scripts whose change picks a tool's own test
+(`SCOPE_FILES` in `tools/gate_lists.py`).
 
 ## File map
 
@@ -96,11 +99,11 @@ the unconditional preflight run. The full Python suite (`python_unittests`) runs
 | `tests/map_source.gd` | The map and the overlay a map test uses: shipped layers or a `tests/fixtures/` overlay |
 | `tests/run_all.sh` | Runs tests through the slots and the result cache; writes logs and `results.txt` |
 | `tests/shared_runner.gd`, `tests/shared_split.py` | Many fast tests in one Godot, and their logs split back |
-| `tests/test_*.py` | Python unittests (`python_unittests`); `tests/python_on_demand.txt` excludes modules from the aggregate, still available by name or change selection |
+| `tests/test_*.py` | Python unittests (`python_unittests`): every module, none left out |
 | `run.sh` | Starts Godot for the game, a test or a tool; `--quiet` |
 | `map.conf` | The default map is the tracked seed in `data/map/`. `MUME_MAP` can select another seed folder |
 | `tools/godot_slot.sh` | The machine's Godot slots: one limit for every session |
-| `tools/quick_gate.sh` | What a session runs before handing a branch over (reads `tests/quick_tests.txt` / `tests/land_tests.txt`) |
+| `tools/quick_gate.sh` | Feedback while working; with `--landing`, once, the hand-over gate (reads `tests/quick_tests.txt` / `tests/land_tests.txt`) |
 | `tools/gate_lists.py` | Selects scoped tests from `tests/quick_tests.txt` and `tests/land_tests.txt` (`--check` validates them) |
 | `tools/pick_tests.py` | Godot test coverage/index, strace dep recording, and sparse-checkout import closure |
 | `tools/pick_tests.py --covers=src/x.gd` / `--index` | The smokes that exercise a file (recorded opens, else static graph); `--index [--out=PATH]` prints the tests index (generated on demand, not committed; `--index --durations` prints tier and last seconds). `tools/test_cache.py --slowest=N` lists the slowest tests |
@@ -225,11 +228,11 @@ the rest go after `# left to the nightly run: `. `--always` prints the fixed pai
 
 ## The quick gate
 
-`tools/quick_gate.sh [--base=REV] [--no-cache] [--map=PATH] [--add-test=NAME]` is all a session runs before handing
-over. It checks the files changed against the merge base with `origin/main`, committed or not, untracked included.
+`tools/quick_gate.sh [--base=REV] [--no-cache] [--map=PATH] [--add-test=NAME]` gives feedback while
+working; `--landing` once on the tip is the hand-over gate (ADR 0409). It checks the files changed against the merge base with `origin/main`, committed or not, untracked included.
 Positional smoke names produce a **partial gate**. They replace normal Python and Godot selection,
 including compilation. File checks still run. `--auto --dry-run` previews an optional
-broader plan. Worker handover uses the plain gate.
+broader plan.
 
 1. **Worktree readiness.** `tools/worktree_setup.sh --check`. If the worktree is not ready it runs the setup once;
    still not ready, it exits 75 with `NOT READY (not a test failure)`.
@@ -337,12 +340,12 @@ A landing that claims "no change of behaviour" cites a before/after check.
 
 `./run.sh --headless --script tools/map_report.gd -- --map=PATH [--overlay=PATH ...] [--area=NAME ...] [--json]
 [--summary] [--out=PATH]` measures what the laid-out geometry still gets wrong, per area and in total, without
-drawing. It loads through `LayoutPipeline.load()` and `commit()`, land included. With no `--overlay` it uses the
+drawing. It loads through `HeadlessWorld.load()`, land included. With no `--overlay` it uses the
 shipped layers alone; `--area` matches area tags ignoring case and a leading "the". It exits 0 whatever it counts, and
 1 only when it cannot read its input. `tools/edit/map_measures.gd` (`MapMeasures.measure(catalogue, layout, overlay,
 areas)`) changes nothing; `tools/geo.gd verify` runs the same measures.
 
-The counts (`MapReport.COUNTS`, in `totals` and `by_area`):
+The counts (`MapMeasures.COUNTS`, in `totals` and `by_area`):
 - `jumps`: exits to a room in the same frame but not where a step could reach (one-way and special counted apart);
 - `unstackable_*`: storeys a space kept where MMapper drew them, with the layout's reason;
 - `far_rooms`: rooms joined to rooms of their frame, none of which stands beside them;

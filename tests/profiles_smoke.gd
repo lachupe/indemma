@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # Player profiles: where they are kept, what they know of the map, the screen that picks or makes
@@ -19,11 +19,11 @@ extends "res://tests/test_support.gd"
 # name is not the character's names the character in its own field; the default bodies are the
 # catalogue's townsfolk, and the Medieval Woman's sword is hidden wherever she is built.
 #
-#   ./run.sh --headless --script tests/profiles_smoke.gd -- --map=/path/to/arda.xml
+#   ./run.sh --headless --script tests/profiles_smoke.gd
 #
 # Everything is written under throwaway roots in user://, removed again at the end.
 
-const MapSource = preload("res://tests/map_source.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 const Store = preload("res://src/runtime/profile/profile_store.gd")
 const Knowledge = preload("res://src/runtime/profile/profile_knowledge.gd")
 const Races = preload("res://src/runtime/profile/profile_races.gd")
@@ -76,11 +76,7 @@ func run() -> void:
 	await knowledge_checks()
 	races_checks()
 	await arm_checks()
-	var map_path: String = MapSource.require()
-	if map_path.is_empty():
-		finish()
-		return
-	await app_checks(map_path)
+	await app_checks()
 	finish()
 
 func finish() -> void:
@@ -107,7 +103,7 @@ func store_checks() -> void:
 	check(not store.name_problem("Abcdefghijklmnopqrstu").is_empty(), "a name over twenty letters is refused")
 	check(store.name_problem("Broga").is_empty(), "a plain MUME name is accepted")
 	var made: Dictionary = store.create({"name": "broga", "sex": "male", "side": "free", "race": "man",
-		"subrace": "rohir", "class": "warrior", "model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb"})
+		"subrace": "rohir", "class": "warrior", "model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb"})
 	check(str(made.get("slug", "")) == "broga", "create gives the profile its slug")
 	check(str(made.get("name", "")) == "Broga", "create keeps the tidy name")
 	check(str(made.get("mode", "")) == "cartographer", "a new profile plays the full map")
@@ -307,8 +303,12 @@ func parked_use_checks(races: Races) -> void:
 	var unused: Dictionary = table.get("parked_unused", {})
 	var notables: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://data/mobs/notables.json")) as Dictionary).get("notables", {})
 	var mobs: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://data/mobs/mobs.json")) as Dictionary).get("mobs", {})
-	var zones: String = FileAccess.get_file_as_string("res://data/mobs/zone_models.json")
 	var pinned: Dictionary = {}
+	var made_for := MadeFor.load_default()
+	for key: String in made_for.by_notable:
+		pinned[str(made_for.by_notable[key])] = "made for notable " + key
+	for key: String in made_for.by_mob:
+		pinned[str(made_for.by_mob[key])] = "made for mob " + key
 	for key: String in notables:
 		for model: Variant in (notables[key] as Dictionary).get("models", []):
 			pinned[str(model)] = "notable " + key
@@ -321,10 +321,10 @@ func parked_use_checks(races: Races) -> void:
 		for relative: Variant in entry.get("parked_bodies", []):
 			parked[str(relative)] = true
 	for path: String in parked:
-		var used: bool = pinned.has(path) or ('"%s"' % path) in zones
+		var used: bool = pinned.has(path)
 		var reason: String = str(unused.get(path, ""))
-		check(used != not reason.is_empty(), "parked %s is a named NPC's or listed unused with a reason, not both (pinned: %s)"
-			% [path.get_file(), str(pinned.get(path, "zone" if used else "no"))])
+		check(used != not reason.is_empty(), "parked %s is a mob's or listed unused with a reason, not both (pinned: %s)"
+			% [path.get_file(), str(pinned.get(path, "no"))])
 		check(not "townsfolk" in CreatureCatalogue.tokens_of(path), "parked %s is none of the townsfolk" % path.get_file())
 	for path: Variant in unused:
 		check(parked.has(str(path)), "parked_unused names a parked body: %s" % str(path).get_file())
@@ -374,7 +374,7 @@ func default_body_checks() -> void:
 
 # -- The app --------------------------------------------------------------------------------
 
-func app_checks(map_path: String) -> void:
+func app_checks() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -387,11 +387,7 @@ func app_checks(map_path: String) -> void:
 	check(app.profile.is_empty(), "a test run plays no profile")
 	check(app.profile_screen == null, "a test run shows no profile screen")
 	check(not app.profiles.persist and not app.knowledge.persist, "a test run keeps no profile state")
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
-		return
-	if app.catalogue == null:
-		check(false, "the map loads")
+	if not await SmallWorld.load_into(self, app):
 		return
 	app.navigator.confirm_room("1", true)
 	await settle(5)
@@ -495,6 +491,9 @@ func app_checks(map_path: String) -> void:
 
 	# The overlay editor, which hears its keys before the screen does, is put away when it opens:
 	# Delete removes nothing behind it, and Escape closes the screen, not the editor's selection.
+	var outside: String = app.body_view.current
+	app.navigator.confirm_room(SmallWorld.HALL, true)
+	check(await await_frames_until(func() -> bool: return app.window.drawn_whole()), "the hall is drawn whole")
 	app.document.toggle_editor()
 	await settle(3)
 	var edit_room: String = ""
@@ -522,6 +521,8 @@ func app_checks(map_path: String) -> void:
 		"Delete removes no prop behind the screen")
 	await send(KEY_ESCAPE)
 	check(not screen.visible, "Escape closes the screen")
+	app.navigator.confirm_room(outside, true)
+	await settle(3)
 
 	# What a run starts with, by its command line.
 	app.profiles_controller.choose_profile_at_start(PackedStringArray(["--no-profile"]))
@@ -578,22 +579,22 @@ func app_checks(map_path: String) -> void:
 	var offline_key: String = Knowledge.key_of(app.catalogue, offline_target)
 	check(app.knowledge.room(offline_key).get("src") == "offline", "an explorer's step is an offline visit")
 	# A relocation -- search, Go to this room, the room menu -- is no visit at all.
-	var far: String = str(app.catalogue.server_ids.get("377071", ""))
-	check(not far.is_empty() and app.navigator.request_room(far, true), "the explorer can be relocated to Rivendell")
+	var far: String = str(app.catalogue.server_ids.get("4200000011", ""))
+	check(not far.is_empty() and app.navigator.request_room(far, true), "the explorer can be relocated to a room far off")
 	await settle(2)
-	check(app.knowledge.room("mume:377071").is_empty(), "a relocation records no visit")
+	check(app.knowledge.room("mume:4200000011").is_empty(), "a relocation records no visit")
 	# Attached to MUME, a position on its own -- what _map goto sends -- is not a visit either.
 	app.vitals.character = "Testa" # Visit evidence must belong to the profile's character.
 	link.session_state_changed.emit({"upstream": "connected", "role": "driving", "echo": true})
-	link.position_changed.emit({"serverId": 4489332, "name": "Halls of Awaiting"})
+	link.position_changed.emit({"serverId": 4200000005, "name": "A Lane of Lanterns"})
 	await settle(3)
-	var halls: String = str(app.catalogue.server_ids.get("4489332", ""))
+	var halls: String = str(app.catalogue.server_ids.get("4200000005", ""))
 	check(app.body_view.body_room == halls, "MMapper's position moves the body")
-	check(app.knowledge.room("mume:4489332").is_empty(), "a position without MUME's Room.Info records nothing")
+	check(app.knowledge.room("mume:4200000005").is_empty(), "a position without MUME's Room.Info records nothing")
 	# MUME's Room.Info for the room the body already stands in pairs with the position before it.
-	link.package_received.emit("Room.Info", {"id": 4489332, "name": "Halls of Awaiting"})
+	link.package_received.emit("Room.Info", {"id": 4200000005, "name": "A Lane of Lanterns"})
 	await settle(2)
-	check(app.knowledge.room("mume:4489332").get("src") == "live", "MUME's Room.Info for the confirmed room makes it a live visit")
+	check(app.knowledge.room("mume:4200000005").get("src") == "live", "MUME's Room.Info for the confirmed room makes it a live visit")
 	var unmapped: int = 1
 	while app.catalogue.server_ids.has(str(unmapped)):
 		unmapped += 1
@@ -624,7 +625,7 @@ func app_checks(map_path: String) -> void:
 				break
 		if not next_room.is_empty():
 			break
-	check(not next_room.is_empty(), "the Halls of Awaiting lead to a room with a MUME id")
+	check(not next_room.is_empty(), "the room leads to a room with a MUME id")
 	if not next_room.is_empty():
 		var next_id: int = int(str(app.catalogue.rooms[next_room]["server_id"]))
 		var next_key: String = "mume:%d" % next_id
@@ -636,20 +637,20 @@ func app_checks(map_path: String) -> void:
 		check(int(app.knowledge.room(next_key).get("visits", 0)) == 1, "a repeated Room.Info for the same room is not another visit: %d" % int(app.knowledge.room(next_key).get("visits", 0)))
 	# Confirmed in the room the explorer had already put the body in: no step, but MUME's arrival
 	# there makes it a live visit.
-	var bree: String = str(app.catalogue.server_ids.get("15496063", ""))
-	check(not bree.is_empty() and app.navigator.request_room(bree, true), "the explorer can be relocated to Bree")
+	var bree: String = str(app.catalogue.server_ids.get("4200000008", ""))
+	check(not bree.is_empty() and app.navigator.request_room(bree, true), "the explorer can be relocated to another room")
 	await settle(2)
-	check(app.knowledge.room("mume:15496063").is_empty(), "the relocation itself records nothing")
-	link.package_received.emit("Room.Info", {"id": 15496063})
-	link.position_changed.emit({"serverId": 15496063})
+	check(app.knowledge.room("mume:4200000008").is_empty(), "the relocation itself records nothing")
+	link.package_received.emit("Room.Info", {"id": 4200000008})
+	link.position_changed.emit({"serverId": 4200000008})
 	await settle(2)
-	check(app.body_view.body_room == bree and app.knowledge.room("mume:15496063").get("src") == "live",
-		"the room the body already stood in becomes live once MUME puts the character there: %s" % str(app.knowledge.room("mume:15496063")))
+	check(app.body_view.body_room == bree and app.knowledge.room("mume:4200000008").get("src") == "live",
+		"the room the body already stood in becomes live once MUME puts the character there: %s" % str(app.knowledge.room("mume:4200000008")))
 	link.session_state_changed.emit({"upstream": "disconnected", "role": "driving", "echo": true})
-	link.package_received.emit("Room.Info", {"id": 13527665})
-	link.position_changed.emit({"serverId": 13527665, "name": "In a Dungeon beneath Barad-dur"})
+	link.package_received.emit("Room.Info", {"id": 4200000010})
+	link.position_changed.emit({"serverId": 4200000010, "name": "A Lane into the Fields"})
 	await settle(3)
-	check(app.knowledge.room("mume:13527665").is_empty(),
+	check(app.knowledge.room("mume:4200000010").is_empty(),
 		"a position MMapper gives while not connected to MUME records nothing, whatever came before it")
 	app.knowledge.flush()
 	check(not FileAccess.file_exists(root_path.path_join("testa/knowledge.json")), "a test run writes no knowledge")
@@ -685,7 +686,7 @@ func app_checks(map_path: String) -> void:
 	await settle(2)
 	check(app.mume_upstream.is_empty(), "a closed link forgets MUME's side of the session")
 	var other: Dictionary = app.profiles.create({"name": "Othera", "side": "free", "race": "man", "class": "warrior",
-		"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb"})
+		"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb"})
 	check(not other.is_empty(), "a second profile can be made: " + app.profiles.error)
 	app.profiles_controller.apply_profile(other)
 	await settle(2)

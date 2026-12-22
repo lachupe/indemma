@@ -8,17 +8,16 @@ extends "res://tests/test_support.gd"
 # The Quaternius animals and Easy Enemy creatures are taken from the project where they are
 # installed, and otherwise read straight from the downloads folder.
 
-const KNIGHT: String = "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb"
+const SideBySide = preload("res://tests/side_by_side.gd")
+const KNIGHT: String = "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb"
 const GOBLIN: String = "res://assets/creatures/meshy/Goblin_Scout_Meshy.glb"
 const WIZARD: String = "res://assets/creatures/meshy/Man_Wizard_Male_Meshy.glb"
 const DWARF: String = "res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
 const NECROMANCER: String = "res://assets/creatures/meshy/Necromancer_Sorcerer_Male_Meshy.glb"
 const CHILD: String = "res://assets/creatures/meshy/Man_Child_Meshy.glb"
-## The library's own people, on the rig the clips were made for: the floor checks' bodies (the Modular Men Farmer has the
-## King's rig and clips; the King was deleted by FEAT.399).
-const FARMER: String = "res://assets/creatures/quaternius/people/Farmer.glb"
+const TRAVELLER: String = "res://assets/creatures/quaternius/people/Traveller_Female.glb"
 const WOMAN: String = "res://assets/creatures/quaternius/people/Medieval_Woman.gltf"
-const HUNTER: String = "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb"
+const HUNTER: String = "res://assets/creatures/meshy/Man_Ranger_Male_Meshy.glb"
 const HEIGHT: float = 1.7
 ## The bones of the trunk, which a body lying or sitting on the floor rests on.
 const TORSO: PackedStringArray = ["Hips", "Spine", "Chest", "UpperChest", "pelvis.L", "pelvis.R", "Pelvis"]
@@ -26,7 +25,7 @@ const TORSO: PackedStringArray = ["Hips", "Spine", "Chest", "UpperChest", "pelvi
 const SETTLE: float = 1.8
 ## The bodies the weapon hand is checked on: a Meshy scout, a Modular person, a Meshy orc.
 const HAND_BODIES: Array[String] = [
-	"res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb",
+	"res://assets/creatures/meshy/Man_Ranger_Male_Meshy.glb",
 	"res://assets/creatures/quaternius/people/Medieval_Woman.gltf",
 	"res://assets/creatures/meshy/Orc_Warrior_Meshy.glb",
 ]
@@ -38,7 +37,6 @@ const WRIST_LEAD: float = 1.15
 const GRIP_NEAR: float = 0.12
 const GRIP_APART: float = 0.2
 
-## What the watched body's skeleton looked like when it was last posed, read as it is posed.
 var seen: Dictionary = {}
 var watched: EntityView
 var failures: int = 0
@@ -69,29 +67,35 @@ func build(appearance: Dictionary) -> EntityView:
 	view.configure_creature(appearance, "")
 	return view
 
-## Reads the body's skeleton every time it is posed, which is the only time a modifier's work --
-## the retarget, the hip motion -- can be seen.
-func watch(view: EntityView) -> void:
+func watch(view: EntityView) -> Dictionary:
 	watched = view
-	seen.clear()
-	var skeleton: Skeleton3D = view.skeleton
-	if skeleton != null and not skeleton.skeleton_updated.is_connected(on_updated):
-		skeleton.skeleton_updated.connect(on_updated.bind(skeleton))
+	seen = {}
+	if view.skeleton != null:
+		view.skeleton.skeleton_updated.connect(on_updated.bind(view.skeleton, view, seen))
+	return seen
 
-func on_updated(skeleton: Skeleton3D) -> void:
-	if watched == null or not is_instance_valid(watched) or not skeleton.is_inside_tree() \
-			or skeleton != watched.skeleton:
+func on_updated(skeleton: Skeleton3D, view: EntityView, into: Dictionary) -> void:
+	if not is_instance_valid(view) or not skeleton.is_inside_tree() or skeleton != view.skeleton:
 		return
-	var height: float = watched._height
+	var height: float = view._height
 	if skeleton.find_bone("Hips") >= 0:
-		seen["hips"] = (bone_at(skeleton, "Hips").y - watched.global_position.y) / height
-		seen["hips_at"] = bone_at(skeleton, "Hips")
+		into["hips"] = (bone_at(skeleton, "Hips").y - view.global_position.y) / height
+		into["hips_at"] = bone_at(skeleton, "Hips")
 	if skeleton.find_bone("Head") >= 0:
-		seen["head"] = (bone_at(skeleton, "Head").y - watched.global_position.y) / height
-	if seen.get("skin", false):
-		var lows: Dictionary = lowest_skin(watched)
-		seen["low"] = (float(lows["all"]) - watched.global_position.y) / height
-		seen["torso"] = (float(lows["torso"]) - watched.global_position.y) / height
+		into["head"] = (bone_at(skeleton, "Head").y - view.global_position.y) / height
+	if into.get("skin", false):
+		into.erase("skin")
+		var lows: Dictionary = lowest_skin(view)
+		into["low"] = (float(lows["all"]) - view.global_position.y) / height
+		into["torso"] = (float(lows["torso"]) - view.global_position.y) / height
+
+func skin_read(into: Dictionary) -> void:
+	into["skin"] = true
+	while into.has("skin"):
+		await process_frame
+
+func side_by_side(works: Array[Callable]) -> void:
+	await SideBySide.play(self, works)
 
 func bone_at(skeleton: Skeleton3D, bone: String) -> Vector3:
 	return (skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone))).origin
@@ -153,7 +157,6 @@ func skin_arrays(mesh: Mesh) -> Array:
 ## Waits until the figure has finished what it was doing -- a one-shot, a transition, a move --
 ## and a moment more for the pose it settles into.
 func idle_out(view: EntityView, most: float = 4.0) -> void:
-	# Looked at every frame (it was every 0.1 s, and so up to 0.1 s late each time, some 300 times a run).
 	var until: int = Time.get_ticks_msec() + int(most * 1000.0)
 	while (not view.actions.acting.is_empty() or view.moving()) and Time.get_ticks_msec() < until:
 		await process_frame
@@ -183,45 +186,44 @@ static func _beside_checkout() -> String:
 
 # -- On the floor ----------------------------------------------------------------------
 
-## Each of `bodies` lies, sits and gets up again on the floor (animation_floor_smoke.gd: the Meshy bodies;
-## animation_people_smoke.gd: Quaternius's Modular people).
 func floor_checks(bodies: Array[String]) -> void:
-	for path: String in bodies:
-		var view: EntityView = build({"model": path})
-		watch(view)
-		seen["skin"] = true
-		await create_timer(0.3).timeout
-		var standing: float = float(seen.get("head", 0.0))
-		check(standing > 0.4, "%s stands (head %.3f)" % [path.get_file(), standing])
-		for word: String in ["sleeping", "standing", "bashed", "standing", "incapacitated", "standing", "sitting", "resting"]:
-			view.set_pose(word)
-			await idle_out(view)
-			var hips: float = float(seen.get("hips", 1.0))
-			var low: float = float(seen.get("low", 1.0))
-			var torso: float = float(seen.get("torso", 1.0))
-			var head: float = float(seen.get("head", 1.0))
-			var label: String = "%s %s (hips %.3f, head %.3f, lowest %+.3f, trunk %+.3f)" % [
-				path.get_file(), word, hips, head, low, torso]
-			match word:
-				"sleeping", "bashed", "incapacitated":
-					check(hips < 0.26 and head < standing * 0.5, "lies down: " + label)
-					check(torso > -0.03 and torso < 0.03, "the trunk rests on the floor: " + label)
-					# The Medieval Woman's skirt is weighted to her shins, and its hem, wider than the
-					# leg, reached into the floor lying (0.061 of her height): the legs are left out of
-					# the lift, so that a body lies on its back rather than on its heels, and are turned
-					# up at the hip instead until the hem rests on it (HipMotion.raise_leg()).
-					check(low > -0.04, "nothing sinks into the floor: " + label)
-				"standing":
-					check(head > standing * 0.9, "gets up standing: " + label)
-					check(absf(low) < 0.03, "on its feet on the floor: " + label)
-				"sitting":
-					check(hips < 0.1 and head > 0.28 and head < standing * 0.75, "sits on the ground: " + label)
-					check(low < 0.03, "not hovering: " + label)
-					check(torso > -0.065, "not sunk into the floor: " + label)
-				"resting":
-					check(hips < 0.2 and head < standing * 0.7, "reclines: " + label)
-					# The Necromancer's robe hangs from its hips to the floor and holds it up a little.
-					check(low < (0.06 if path == NECROMANCER else 0.04) and low > -0.04, "on the floor: " + label)
-		watched = null
-		view.free()
-		await process_frame
+	await side_by_side(floor_works(bodies))
+
+func floor_works(bodies: Array[String]) -> Array[Callable]:
+	var works: Array[Callable] = []
+	works.assign(bodies.map(func(path: String) -> Callable: return floor_check.bind(path)))
+	return works
+
+func floor_check(path: String) -> void:
+	var view: EntityView = build({"model": path})
+	var body: Dictionary = watch(view)
+	await create_timer(0.3).timeout
+	var standing: float = float(body.get("head", 0.0))
+	check(standing > 0.4, "%s stands (head %.3f)" % [path.get_file(), standing])
+	for word: String in ["sleeping", "standing", "bashed", "standing", "incapacitated", "standing", "sitting", "resting"]:
+		view.set_pose(word)
+		await idle_out(view)
+		await skin_read(body)
+		var hips: float = float(body.get("hips", 1.0))
+		var low: float = float(body.get("low", 1.0))
+		var torso: float = float(body.get("torso", 1.0))
+		var head: float = float(body.get("head", 1.0))
+		var label: String = "%s %s (hips %.3f, head %.3f, lowest %+.3f, trunk %+.3f)" % [
+			path.get_file(), word, hips, head, low, torso]
+		match word:
+			"sleeping", "bashed", "incapacitated":
+				check(hips < 0.26 and head < standing * 0.5, "lies down: " + label)
+				check(torso > -0.03 and torso < 0.03, "the trunk rests on the floor: " + label)
+				check(low > -0.04, "nothing sinks into the floor: " + label)
+			"standing":
+				check(head > standing * 0.9, "gets up standing: " + label)
+				check(absf(low) < 0.03, "on its feet on the floor: " + label)
+			"sitting":
+				check(hips < 0.1 and head > 0.28 and head < standing * 0.75, "sits on the ground: " + label)
+				check(low < 0.03, "not hovering: " + label)
+				check(torso > -0.065, "not sunk into the floor: " + label)
+			"resting":
+				check(hips < 0.2 and head < standing * 0.7, "reclines: " + label)
+				check(low < (0.06 if path == NECROMANCER else 0.04) and low > -0.04, "on the floor: " + label)
+	view.free()
+	await process_frame

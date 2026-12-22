@@ -26,6 +26,10 @@ const QUIT_AGAIN: String = "Really quit? Everything you carry and wear stays beh
 const ELSEWHERE: String = ("No inn here: only renting at an inn keeps your equipment. Disconnect from MUME closes MMapper's connection,"
 	+ " but the character stays in the game where it stands, and can still be attacked; Quit and drop equipment leaves the game"
 	+ " without your things.")
+const STILL_IN_GAME: String = "Your character is still in the game."
+const NOT_RENTED_WAYS: String = ("Disconnect from MUME leaves it there, where it can be attacked."
+	+ " Quit and drop equipment leaves the game without your things.")
+const MAYBE_RENTED_WAYS: String = "If your character is still in the game: " + NOT_RENTED_WAYS
 
 ## "asking" (the innkeeper's offer on its way), "offer", "renting", "elsewhere", "quit1", "quit2".
 var step: String = ""
@@ -87,11 +91,13 @@ func show_renting() -> void:
 	show_buttons([cancel_button])
 	visible = true
 
-## No inn here (or the innkeeper would not answer, `why`): disconnect from MUME, or quit and drop equipment.
-func show_elsewhere(why: String = "") -> void:
+func show_not_rented(why: String, surely_in_game: bool) -> void:
+	show_elsewhere(why, "%s %s" % [STILL_IN_GAME, NOT_RENTED_WAYS] if surely_in_game else MAYBE_RENTED_WAYS)
+
+func show_elsewhere(why: String = "", ways: String = ELSEWHERE) -> void:
 	step = "elsewhere"
 	text.text = why if not why.is_empty() else ELSEWHERE
-	detail.text = ELSEWHERE if not why.is_empty() else ""
+	detail.text = ways if not why.is_empty() else ""
 	quit_button.text = QUIT_FIRST
 	show_buttons([drop_button, quit_button, cancel_button])
 	visible = true

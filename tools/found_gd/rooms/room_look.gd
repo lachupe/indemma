@@ -79,7 +79,8 @@ static func compose(overlay: MapOverlay, catalogue: MapCatalogue, id: String, te
 	var said: Variant = result.get("materials")
 	var kit: String = WallKitRule.kit_for(str(result.get("culture", "")),
 		str((said as Dictionary).get("state", "")) if said is Dictionary else "",
-		str(result.get("masonry", CaveRule.default_family(terrain, str(result.get("look_sky", result.get("sky", "")))))),
+		str(result.get("masonry", CaveRule.default_family(terrain, str(result.get("look_sky", result.get("sky", ""))),
+			CaveRule.applies_to(terrain) and RoomFacts.up_a_tree(catalogue, overlay, id)))),
 		WallKitRule.roofed(terrain, result),
 		MaterialRule.wall_look(said), str((said as Dictionary).get("walls", "")) if said is Dictionary else "")
 	if not cut_kit.is_empty():

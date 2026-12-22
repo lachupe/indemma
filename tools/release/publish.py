@@ -36,7 +36,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
-import compress  # noqa: E402
+import packer  # noqa: E402
 import delta as delta_tool  # noqa: E402
 import sign  # noqa: E402
 from bake.shared import paths  # noqa: E402
@@ -109,7 +109,7 @@ def check_local(folder, pem=None):
     for chunk in delta_tool.chunks_of(manifest["packs"]):
         path = os.path.join(folder, chunk["file"])
         if not os.path.isfile(path) or os.path.getsize(path) != chunk["bytes"] or \
-                compress.sha256_file(path) != chunk["sha256"]:
+                packer.sha256_of(path) != chunk["sha256"]:
             bad.append(chunk["file"])
         elif chunk["bytes"] > UPLOAD_LIMIT:
             big.append(chunk["file"])

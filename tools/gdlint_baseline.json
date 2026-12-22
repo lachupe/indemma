@@ -359,16 +359,13 @@
    "max-line-length": 1
   },
   "tests/architecture_smoke.gd": {
-   "max-line-length": 14
+   "max-line-length": 11
   },
   "tests/armed_actions_smoke.gd": {
    "max-line-length": 1
   },
   "tests/avatar_profiles_smoke.gd": {
    "max-line-length": 2
-  },
-  "tests/big_places_smoke.gd": {
-   "max-line-length": 4
   },
   "tests/body_scale_smoke.gd": {
    "duplicated-load": 1
@@ -416,9 +413,6 @@
   },
   "tests/edge_ways_smoke.gd": {
    "max-line-length": 1
-  },
-  "tests/editor_smoke.gd": {
-   "unused-argument": 1
   },
   "tests/effects_strip_smoke.gd": {
    "max-line-length": 2
@@ -564,9 +558,6 @@
    "max-line-length": 1,
    "unused-argument": 1
   },
-  "tests/place_fronts_smoke.gd": {
-   "max-line-length": 1
-  },
   "tests/place_labels_smoke.gd": {
    "max-line-length": 1
   },
@@ -615,9 +606,6 @@
   "tests/room_card_smoke.gd": {
    "max-line-length": 2
   },
-  "tests/room_facts_smoke.gd": {
-   "comparison-with-itself": 3
-  },
   "tests/room_materials_smoke.gd": {
    "comparison-with-itself": 1
   },
@@ -649,10 +637,6 @@
   },
   "tests/shader_compile_smoke.gd": {
    "duplicated-load": 3
-  },
-  "tests/ship_moorings_smoke.gd": {
-   "constant-name": 1,
-   "max-line-length": 1
   },
   "tests/side_draw_smoke.gd": {
    "max-line-length": 2
@@ -788,12 +772,6 @@
   },
   "tools/room_mobs.gd": {
    "max-line-length": 2
-  },
-  "tools/spaces.gd": {
-   "max-line-length": 1
-  },
-  "tools/surface_index_probe.gd": {
-   "max-line-length": 1
   },
   "tools/surface_owns_probe.gd": {
    "max-line-length": 1
