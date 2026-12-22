@@ -526,10 +526,13 @@ static func glow_least_side(environment: Environment) -> int:
 	return 1 << (highest + GLOW_MIPS_PAST_LEVEL)
 
 static func glow_fit(wanted: Vector2i) -> Vector2i:
-	var enhanced := Environment.new()
-	apply_atmosphere(enhanced, true)
+	var least: int = 1
+	for enhanced: bool in [false, true]:
+		var environment := Environment.new()
+		apply_atmosphere(environment, enhanced)
+		least = maxi(least, glow_least_side(environment))
 	var long_side: int = maxi(maxi(wanted.x, wanted.y), 1)
-	return wanted * ceili(float(glow_least_side(enhanced)) / float(long_side))
+	return wanted * ceili(float(least) / float(long_side))
 
 static func live_barrier_detail() -> String:
 	var forced: String = OS.get_environment(BARRIER_DETAIL_ENV)
