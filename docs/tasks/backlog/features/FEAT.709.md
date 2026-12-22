@@ -49,6 +49,10 @@ Adviser's proposal, storage/test-review-1221/ADVICE.md sections 2 and 7. It woul
 
 Order of work, Tests, 2026-12-22: first the rooms' checks before step 5 and the sides' checks after 7s, the caves' after 7k, the rest after 8x. The pool that opens the release in Godot before step 11 (10g) comes apart and waits for the user: it would start Godot in the bake once more. New rules for doors, lids and supports only report until the user has seen what they find.
 
+Built 2026-12-22 on feat/709-earlier-checks-1222: steps 3y (doors' secrets), 7sy (sides), 7ky (caves), 8y (ways, hand receipts, layout), beside 7y and 10; one table `STAGES` in `bake/verification/checks.py`. Rehearsal: the first run stopped at 7ky (read found.json undeclared), the second passed (34 steps, 4 runs, 537 s). Fresh review: LAND AFTER FIXES. Its blocker is older than this ticket (step 7y, FIX.1403): a found.json refreshed without a change of its view failed every land verdict at step 10; repaired on fix/1403-verdict-readback-1222 @ 1f5cc5d714, with `release.sh --no-verify` stopping at step 9. Both are merged here.
+Tests' decision, 2026-12-22: the limits per reason of unlisted sides (report only since 2026-11-15) become one reported number, `side_left`, at their sum of 75. The shipped world stands over the old limits (aloft_unlaid 46, indoor_body 3, emptied 1), so it warns.
+Not in this branch: 10g (the user decides); arches, curtains, windows and markers on a support, which needs a row per laid piece naming its carrier, written by 7s and 8w; checks of 3l and 3r, for which no rule was found that step 3 does not refuse itself. `python3 -m bake.tools.verify DIR` without a stage judges the doors' secrets of the checkout's store, not of DIR.
+
 ## Handoff / resume
 
 Updated: 2026-12-21
