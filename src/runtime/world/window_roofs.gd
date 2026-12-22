@@ -13,6 +13,9 @@ func _init(owner_window: MapWindow) -> void:
 
 ## Lets go of the links so the subsystems do not hold each other alive.
 func unlink() -> void:
+	if draft != null and draft.task >= 0:
+		draft.finish_task()
+	let_go_draft()
 	local_spaces = null
 
 var roofs: Dictionary[String, MapRoof] = {}
@@ -50,11 +53,20 @@ class LidJob:
 
 	var key: String = ""
 	var root: LocalSpaceRoot = null
+	var spaced: bool = false
 	var ring: float = INF
 	var order: int = 0
 
 	func before(other: LidJob) -> bool:
 		return ring < other.ring if ring != other.ring else order < other.order
+
+	func waits(dirty: Dictionary[String, bool]) -> bool:
+		if spaced:
+			return is_instance_valid(root) and root.lids_waiting.has(key)
+		return dirty.has(key)
+
+var draft: HouseDraft = null
+var drafted: LidJob = null
 
 var longest_lid_usec: int = 0
 var longest_lid: String = ""
@@ -81,6 +93,7 @@ func lid_job(key: String, root: LocalSpaceRoot, order: int) -> LidJob:
 	var job := LidJob.new()
 	job.key = key
 	job.root = root
+	job.spaced = root != null
 	job.order = order
 	if window.catalogue.rooms.has(window.current):
 		var body: Vector2 = window.catalogue.layout.centre_of(window.current)
@@ -92,23 +105,86 @@ func lid_job(key: String, root: LocalSpaceRoot, order: int) -> LidJob:
 
 func sync_dirty_roofs(until: int) -> int:
 	var done: int = 0
-	if not lids_waiting():
-		return done
+	if until >= 0:
+		if drafting(until):
+			return done
+		done += stand_draft()
 	for job: LidJob in waiting_lids():
 		if until >= 0 and done > 0 and Time.get_ticks_usec() >= until:
 			return done
-		if job.root == null:
-			stand_lid(job.key)
-		else:
-			stand_space_lid(job.root, job.key)
+		if until >= 0 and begin_draft(job):
+			return done
+		stand(job)
 		done += 1
 	return done
+
+func stand_space_ahead(root: LocalSpaceRoot, at_once: bool) -> bool:
+	if not at_once:
+		if drafting(0):
+			return false
+		if stand_draft() > 0:
+			return true
+	var job: LidJob = lid_job(root.lids_waiting.keys()[0], root, 0)
+	if not at_once and begin_draft(job):
+		return false
+	stand(job)
+	return true
+
+func stand(job: LidJob) -> void:
+	if job.spaced:
+		stand_space_lid(job.root, job.key)
+	else:
+		stand_lid(job.key)
+
+func drafting(until: int) -> bool:
+	if draft != null and not drafted.waits(roofs_dirty):
+		let_go_draft()
+	return draft != null and not draft.step(until)
+
+func stand_draft() -> int:
+	if draft == null:
+		return 0
+	stand(drafted)
+	return 1
+
+func begin_draft(job: LidJob) -> bool:
+	var cluster: Dictionary = {}
+	if job.spaced:
+		cluster = job.root.lid_cluster(job.key)
+	elif resident(job.key) and (not roofs.has(job.key) or roof_stale(job.key)):
+		cluster = lid_cluster(job.key)
+	if cluster.is_empty():
+		return false
+	var asked := MapRoof.new()
+	asked.map_catalogue = window.catalogue
+	asked.map_overlay = window.overlay
+	asked.read(cluster)
+	draft = HouseDraft.wanted(asked)
+	asked.free()
+	if draft == null:
+		return false
+	drafted = job
+	draft.step(0)
+	return true
+
+func let_go_draft() -> void:
+	if draft != null:
+		draft.drop()
+	draft = null
+	drafted = null
+
+func take_draft(key: String, root: LocalSpaceRoot = null) -> HouseDraft:
+	if draft == null or drafted.key != key or drafted.spaced != (root != null) or (root != null and drafted.root != root):
+		return null
+	var taken: HouseDraft = draft if draft.ready() else null
+	let_go_draft()
+	return taken
 
 func stand_lid(key: String) -> void:
 	var began: int = Time.get_ticks_usec()
 	roofs_dirty.erase(key)
 	var one: Dictionary[String, bool] = {key: true}
-	sync_roofs_near(one)
+	sync_roofs_near(one, take_draft(key))
 	note_lid(key, Time.get_ticks_usec() - began)
 	var rooms: Array[String] = []
 	rooms.assign(TypedRead.arr(window.buildings.building(key), "rooms"))
@@ -116,7 +192,7 @@ func stand_lid(key: String) -> void:
 
 func stand_space_lid(root: LocalSpaceRoot, key: String) -> void:
 	var began: int = Time.get_ticks_usec()
-	root.stand_lid(key)
+	root.stand_lid(key, take_draft(key, root))
 	roof_changes += 1
 	note_lid(key, Time.get_ticks_usec() - began)
 	if not root.lacks_lid():
@@ -196,13 +272,14 @@ func lay_lid(roof: MapRoof, cluster: Dictionary) -> void:
 ## Builds the lid of one building, unless the building is unknown: over its rooms on the level the
 ## window draws (BuildingIndex.on_level), so that a building whose storeys stand one over another
 ## is roofed on the storey drawn.
-func add_roof(key: String) -> void:
+func add_roof(key: String, made: HouseDraft = null) -> void:
 	var level: int = roof_level(key)
 	var top: int = top_storey()
-	var cluster: Dictionary = BuildingIndex.on_level(window.buildings.building(key), level, top, window.catalogue.layout)
-	if cluster.is_empty() or BuildingIndex.unwalled(window.catalogue, TypedRead.text(cluster, "anchor")) or walked_over(key, cluster, level):
+	var cluster: Dictionary = lid_cluster(key)
+	if cluster.is_empty():
 		return
 	var roof := MapRoof.new()
+	roof.draft = made
 	roof.map_catalogue = window.catalogue
 	roof.map_overlay = window.overlay
 	window.add_child(roof)
@@ -216,6 +293,13 @@ func add_roof(key: String) -> void:
 	roofs[key] = roof
 	roof_changes += 1
 	follow_turf_walls(window, roof, roof.holds(window.current))
+
+func lid_cluster(key: String) -> Dictionary:
+	var level: int = roof_level(key)
+	var cluster: Dictionary = BuildingIndex.on_level(window.buildings.building(key), level, top_storey(), window.catalogue.layout)
+	if cluster.is_empty() or BuildingIndex.unwalled(window.catalogue, TypedRead.text(cluster, "anchor")) or walked_over(key, cluster, level):
+		return {}
+	return cluster
 
 ## Whether a building roofed on a level under the body's (roof_level(): the town under a wall walk) has rooms of the
 ## next storey of its frame standing on it, other than its own: its roof is walked, and those rooms are its top, with no
@@ -270,30 +354,32 @@ func roof_stale(key: String) -> bool:
 		return false
 	return (window.buildings.building(key).get("capped", []) as Array).has(true)
 
-func sync_roofs_near(keys: Dictionary[String, bool]) -> void:
+func resident(key: String) -> bool:
+	for room: Variant in window.buildings.building(key).get("rooms", []):
+		if window.views.has(str(room)) or window.far_rooms.has(str(room)):
+			return true
+	return false
+
+func sync_roofs_near(keys: Dictionary[String, bool], made: HouseDraft = null) -> void:
 	roof_changes += 1
 	for key: String in keys:
-		var resident: bool = false
-		for room: Variant in window.buildings.building(key).get("rooms", []):
-			if window.views.has(str(room)) or window.far_rooms.has(str(room)):
-				resident = true
-				break
+		var held: bool = resident(key)
 		if roof_stale(key):
 			var stale: MapRoof = roofs[key]
 			window.remove_child(stale)
 			stale.queue_free()
 			roofs.erase(key)
 			stale_roofs.erase(key)
-		if resident and not roofs.has(key):
-			add_roof(key)
-		elif not resident and roofs.has(key):
+		if held and not roofs.has(key):
+			add_roof(key, made)
+		elif not held and roofs.has(key):
 			var old: MapRoof = roofs[key]
 			window.remove_child(old)
 			old.queue_free()
 			roofs.erase(key)
 		if roofs.has(key):
 			roofs[key].fit(window.views, window.catalogue)
-		if resident and not roofs.has(key):
+		if held and not roofs.has(key):
 			lidless[key] = true
 		else:
 			lidless.erase(key)

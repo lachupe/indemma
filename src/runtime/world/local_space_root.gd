@@ -866,12 +866,12 @@ func drop_lid(key: String) -> void:
 	old.queue_free()
 	roofs.erase(key)
 
-func stand_lid(key: String) -> void:
+func stand_lid(key: String, made: HouseDraft = null) -> void:
 	var id: String = lids_waiting[key]
 	lids_waiting.erase(key)
 	if roofs.has(key):
 		drop_lid(key)
-	add_lid_for(id)
+	add_lid_for(id, made)
 
 func take_over(old: LocalSpaceRoot) -> void:
 	for key: String in old.roofs.keys():
@@ -892,15 +892,19 @@ func stand_over_body() -> void:
 		if TypedRead.arr(buildings.building(key), "rooms").has(body_room):
 			stand_lid(key)
 
-func add_lid_for(id: String) -> void:
+func lid_cluster(key: String) -> Dictionary:
+	return BuildingIndex.on_level(buildings.building(key), levels.y, levels.y, catalogue.layout)
+
+func add_lid_for(id: String, made: HouseDraft = null) -> void:
 	var key: String = lid_key(id)
 	if key.is_empty():
 		return
 	if not roofs.has(key):
-		var cluster: Dictionary = BuildingIndex.on_level(buildings.building(key), levels.y, levels.y, catalogue.layout)
+		var cluster: Dictionary = lid_cluster(key)
 		if cluster.is_empty():
 			return
 		var roof := MapRoof.new()
+		roof.draft = made
 		roof.framed = true
 		roof.map_catalogue = catalogue
 		roof.map_overlay = overlay

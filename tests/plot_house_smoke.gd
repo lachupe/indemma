@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 var failed: bool = false
 var longest: int = 0
 var slowest: String = ""
+var at_once: int = 0
 
 func _initialize() -> void: call_deferred("run")
 
@@ -12,8 +13,16 @@ func run() -> void:
 	check(folder != null, "the plot houses are shipped")
 	for file: String in folder.get_files() if folder != null else PackedStringArray():
 		if file.get_extension() == "json":
-			check_design(HouseKitCrown.PLOT_FOLDER + file)
-	print("the longest build of one plot house: %.1f ms, %s" % [longest / 1000.0, slowest])
+			await check_design(HouseKitCrown.PLOT_FOLDER + file)
+	var crowns := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.PATH)), "crowns")
+	check(not crowns.is_empty(), "Bree's houses are shipped")
+	for anchor: String in crowns:
+		await drawn_in_steps(anchor, TypedRead.dict(crowns, anchor))
+	for file: String in DirAccess.get_files_at(HouseKitCrown.PLAIN_FOLDER):
+		if file.get_extension() == "json":
+			await laid_in_steps(HouseDraft.new(file, HouseKitCrown.plan_walls(TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.PLAIN_FOLDER + file))), false))
+	print("the longest main-thread step of one house: %.1f ms, %s; the longest house built at once: %.1f ms" % [longest / 1000.0, slowest, at_once / 1000.0])
+	check(longest < FrameBudget.SLICE_CAP_USEC, "no step of a house holds the main thread longer than a frame's slice: %.1f ms, %s" % [longest / 1000.0, slowest])
 	end_test(1 if failed else 0)
 
 func check_design(path: String) -> void:
@@ -28,14 +37,48 @@ func check_design(path: String) -> void:
 		check(frames.get(rooms[i], {}) == TypedRead.dict(design, "frames").get(cells[i], {}), path + " frames each side of its own room")
 	for finish: String in ["lining", "material"]:
 		check(HouseKitCrown.material_for(TypedRead.text(TypedRead.dict(plan, "finish"), finish)) != null, "%s: its %s is a material" % [path, finish])
-	var roof := MapRoof.new()
-	root.add_child(roof)
-	var began := Time.get_ticks_usec()
-	var drawn := HouseKitCrown.draw_plans(roof, path, [{"crown": plan, "shift": Vector3.ZERO}])
+	await drawn_in_steps(path, plan)
+
+func note_step(began: int, what: String) -> void:
 	var took := Time.get_ticks_usec() - began
-	check(drawn and not roof.pieces.is_empty(), path + " is drawn")
 	if took > longest:
 		longest = took
-		slowest = path.get_file()
+		slowest = what
+
+func laid_in_steps(draft: HouseDraft) -> void:
+	var pressed: Dictionary[String, HouseKitCrown.Sheet] = {}
+	var whole := false
+	while not whole:
+		if draft.task >= 0:
+			while not Workers.is_done(draft.task):
+				await process_frame
+			pressed = draft.pour.pressed.duplicate()
+		var step_began := Time.get_ticks_usec()
+		whole = draft.step(0)
+		note_step(step_began, draft.anchor)
+	var same := HouseDraft.new(draft.anchor, draft.targets, draft.only_shown, true)
+	var began := Time.get_ticks_usec()
+	same.lay()
+	at_once = maxi(at_once, Time.get_ticks_usec() - began)
+	check(same.pour.kinds == draft.pour.kinds and pressed.keys() == same.pour.pressed.keys(), draft.anchor + " has the same materials in steps as at once")
+	for key: String in same.pour.pressed:
+		var one: HouseKitCrown.Sheet = pressed.get(key)
+		check(one != null and one.arrays == same.pour.pressed[key].arrays and one.levels == same.pour.pressed[key].levels,
+			"%s: %s has the same arrays in steps as at once" % [draft.anchor, key])
+	check(same.panes.poses == draft.panes.poses and same.panes.data == draft.panes.data and same.pour.lanterns == draft.pour.lanterns,
+		draft.anchor + " has the same panes and lanterns in steps as at once")
+
+func drawn_in_steps(path: String, plan: Dictionary) -> void:
+	var targets: Array[Dictionary] = [{"crown": plan, "shift": Vector3.ZERO}]
+	var roof := MapRoof.new()
+	root.add_child(roof)
+	roof.draft = HouseDraft.new(path, targets, true)
+	await laid_in_steps(roof.draft)
+	var meshes: Array = roof.draft.pour.meshes.values()
+	var began := Time.get_ticks_usec()
+	var drawn := HouseKitCrown.draw_plans(roof, path, targets)
+	note_step(began, path + " stood up")
+	check(drawn and not roof.pieces.is_empty(), path + " is drawn")
+	check(roof.pieces.all(func(piece: MeshInstance3D) -> bool: return meshes.has(piece.mesh)), path + " stands with the meshes made in steps")
 	root.remove_child(roof)
 	roof.free()

@@ -387,7 +387,7 @@ func settle_reach_now() -> void:
 	while build_next_ahead():
 		pass
 	window.plans.finish_all()
-	while local_spaces.build_space_ahead():
+	while local_spaces.build_space_ahead(true):
 		pass
 	while window.surround.preparing() or not _surround_ahead.is_empty():
 		if not window.surround.preparing():

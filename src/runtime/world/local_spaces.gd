@@ -4,11 +4,13 @@ extends RefCounted
 var window: MapWindow
 
 var resting_pool: RestingPool
+var roofing: WindowRoofs
 
 func _init(owner_window: MapWindow) -> void:
 	window = owner_window
 
 func unlink() -> void:
+	roofing = null
 	resting_pool = null
 
 var space_roots: Dictionary[StringName, LocalSpaceRoot] = {}
@@ -274,10 +276,9 @@ func lids_ahead() -> bool:
 	return is_instance_valid(_ahead) and not _ahead.is_queued_for_deletion() and not _ahead.lids_waiting.is_empty() \
 		and not space_roots.values().has(_ahead)
 
-func build_space_ahead() -> bool:
+func build_space_ahead(at_once: bool = false) -> bool:
 	if lids_ahead():
-		_ahead.stand_lid(_ahead.lids_waiting.keys()[0])
-		return true
+		return roofing.stand_space_ahead(_ahead, at_once)
 	while not spaces_ahead.is_empty():
 		var next: Array = spaces_ahead.pop_front()
 		var key: StringName = next[0]

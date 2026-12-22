@@ -17,6 +17,7 @@ func run() -> void:
 	check_eq(BakedFixture.layout(catalogue, overlay), "", "the made-up village's layout is baked")
 	one_lid_a_turn(catalogue, overlay)
 	leave_and_return(catalogue, overlay)
+	house_in_steps(catalogue, overlay)
 	await over_the_frames(catalogue, overlay)
 	end_test(1 if failed else 0)
 
@@ -67,8 +68,12 @@ func one_lid_a_turn(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	window.set_process(false)
 	window.refresh(at(HOUSES[0]))
 	var own: String = window.buildings.key_of(at(HOUSES[0]))
-	check(window.roofing.roofs.keys() == [own], "on arriving only the house the body stands in is built: %s" % [window.roofing.roofs.keys()])
 	window.ladder.settle()
+	var built: Array[String] = []
+	built.assign(window.views.keys())
+	window.update_boundaries_near(built)
+	window.follow_far()
+	check(window.roofing.roofs.keys() == [own], "once the rooms are built only the house the body stands in is up: %s" % [window.roofing.roofs.keys()])
 	var turns: int = 0
 	var ring: float = -1.0
 	while window.roofing.lids_waiting() and turns < HOUSES.size() * 4:
@@ -84,6 +89,43 @@ func one_lid_a_turn(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(not window.roofing.lids_waiting() and window.roofing.roofs.size() == HOUSES.size() and village_keys(window).size() == HOUSES.size(), "all %d houses stand after %d turns: %d" % [
 		HOUSES.size(), turns, window.roofing.roofs.size()])
 	check(window.shown_near().size() == window.views.size(), "every room built near is shown once its house stands")
+	root.remove_child(window)
+	window.free()
+
+func turns_until_drawn(window: MapWindow, key: String, old: MapRoof) -> int:
+	var turns: int = 0
+	while window.roofing.roofs_dirty.has(key) and turns < FRAMES_MOST:
+		var others: int = window.roofing.roofs.size()
+		window.roofing.sync_dirty_roofs(0)
+		if window.roofing.roofs_dirty.has(key):
+			check(window.roofing.draft != null and window.roofing.drafted.key == key and window.roofing.roofs.size() == others, "only the house being made is in work")
+			check(window.roofing.roofs.get(key) == old, "the old house stands until the new one is made")
+		turns += 1
+		OS.delay_msec(1)
+	return turns
+
+func house_in_steps(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var window := window_at(catalogue, overlay, Vector2i(0, 0))
+	window.set_process(false)
+	window.ladder.settle()
+	window.follow_far()
+	var key: String = window.roofing.waiting_lids()[0].key
+	var file: String = DirAccess.get_files_at(HouseKitCrown.PLOT_FOLDER)[0]
+	var crowns: Dictionary = BuildingIndex.resolved(catalogue, "crowns")
+	var anchor: String = str(window.buildings.building(key)["anchor"])
+	crowns[anchor] = TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.PLOT_FOLDER + file))
+	check(turns_until_drawn(window, key, null) > 1, "a planned house takes more than one turn")
+	var first: MapRoof = window.roofing.roofs.get(key)
+	check(first != null and first.labels.has("HouseKitCrown") and window.roofing.draft == null, "then it stands as planned")
+	if first != null:
+		window.roofing.renew_roof(first)
+		turns_until_drawn(window, key, first)
+		check(window.roofing.roofs.get(key) != null and window.roofing.roofs.get(key) != first, "a house made again takes the old one's place")
+		window.roofing.renew_roof(window.roofing.roofs[key])
+		window.roofing.sync_dirty_roofs(0)
+		window.settle_now()
+		check(window.roofing.draft == null and not window.roofing.lids_waiting() and window.roofing.roofs.has(key), "settling leaves no house in work")
+	crowns.erase(anchor)
 	root.remove_child(window)
 	window.free()
 
