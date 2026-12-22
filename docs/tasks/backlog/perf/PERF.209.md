@@ -12,17 +12,13 @@ verification: {}
 # PERF.209 — Ring houses, ground frames, portals and door leaves are still built whole on the main thread
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: House kit, 2026-12-22, left over from building planned houses off the main thread (FEAT.692, src/runtime/houses/house_draft.gd; one house took 41.4 ms).
+Outcome: the same steps for what is still made whole in one frame. Sizes in rows, a Bree house has a median of 356: ring houses 126 to 255, ground frames median 48 and at most 119, one portal of 414, door leaves 2 to 4 a plain house. Measure first: only what passes the frame's slice needs work.
+Depends on: FEAT.692 on feat/house-everywhere-1222
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No single build step of these passes FrameBudget.SLICE_CAP_USEC on the test machine, or the ticket names the one that does and why it stays.
 
 ## Validation
 
