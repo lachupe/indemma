@@ -16,6 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import texture_imports as rule  # noqa: E402
 
+FLOOR_CODE = 'const F := "res://assets/murals/floor.jpg"\n'
 ROOMS_CODE = ('const A := "res://assets/floors/stone.jpg"\nconst B := "res://assets/murals/%s.jpg"\n'
               'const C := "res://assets/ui/button.png"\nconst D := "res://assets/rock/rock_normals.png"\n')
 HUD_CODE = 'const L := "res://assets/brand/logo.png"\n'
@@ -164,7 +165,7 @@ class Rule(unittest.TestCase):
         self.make("murals/floor.jpg", 11, 1)
         code = self.root.parent / "src/runtime/rooms/floors.gd"
         code.parent.mkdir(parents=True)
-        code.write_text('const F := "res://assets/murals/floor.jpg"\n')
+        code.write_text(FLOOR_CODE)
         with unittest.mock.patch.object(sys, "argv", ["texture_imports.py", "fix", "--root=%s" % self.root]):
             rule.main()
         self.assertEqual(rule.setting(self.text("murals/floor.jpg"), "compress/mode"), "2")
