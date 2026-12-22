@@ -13142,7 +13142,7 @@
   },
   {
    "id": "camera.moving_size",
-   "sees": "how far out the high view's camera goes while the character is on the move: the ground the last steps covered up to the place's cap, or the size the player's wheel gave it on the move, kept for the session; the resting zoom is the base and never changes by it",
+   "sees": "how far out the high view's camera goes while the character is on the move: the ground the last steps covered up to the place's cap, or the one height the player's wheel gave it on the move (nearer than the resting zoom too), kept for the session until the high view is reset; the resting zoom is the base and never changes by it",
    "stage": "runtime: camera",
    "owner": "src/runtime/world/travel_zoom.gd:paced_size",
    "record": "",

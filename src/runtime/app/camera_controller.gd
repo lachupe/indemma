@@ -404,6 +404,8 @@ func first_person_view() -> void:
 func set_view_mode(which: StringName, as_made: bool = false) -> void:
 	if not which in ORDER:
 		return
+	if as_made and which == HIGH_VIEW:
+		ports.body.travel_zoom.forget_choice()
 	var from: StringName = mode()
 	if from != which and from != FIRST_PERSON and _pose_shown and not (_covered and from == THIRD_PERSON):
 		_poses[from] = shown_pose()
@@ -694,7 +696,7 @@ func take_wheel(shown: float) -> void:
 	if mode() != THIRD_PERSON and zoom.turned(shown, _zoom_shown, ports.body.zoom_base() * view_scale(), Time.get_ticks_msec()):
 		return
 	set_resting_zoom(shown / zoom.scale)
-	zoom.scale = maxf(1.0, shown / maxf(ports.body.zoom_base() * view_scale(), 0.001))
+	zoom.scale = shown / maxf(ports.body.zoom_base() * view_scale(), 0.001)
 
 func pace_zoom(delta: float) -> void:
 	keep_view(delta)
@@ -783,7 +785,7 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 	# chose, and steps taken looking out of the character's eyes do not zoom the map afterwards. That
 	# zoom as the room shows it (view_scale()): the base itself stood the camera at the full-size zoom in
 	# a miniature, which it jumped in from on the first frame back on the map.
-	if on and ports.body.rig.follow_enabled and ports.body.travel_zoom.scale > 1.0:
+	if on and ports.body.rig.follow_enabled and not is_equal_approx(ports.body.travel_zoom.scale, 1.0):
 		ports.body.rig.camera.size = ports.body.zoom_base() * view_scale()
 	ports.body.travel_zoom.reset()
 	ports.body.rig.pace_weight = 0.0

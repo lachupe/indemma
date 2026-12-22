@@ -352,16 +352,36 @@ func moving_wheel_checks() -> void:
 	check(is_equal_approx(app.zoom_base, resting * 0.9), "At rest a notch in is the resting zoom's: %f" % app.zoom_base)
 
 	app.zoom_base = OrbitRig.CLOSEST
+	app.travel_zoom.forget_choice()
 	for id: String in ["5", "1", "5", "1"]:
 		app.navigator.confirm_room(id)
-	await create_timer(0.4).timeout
-	check(app.travel_zoom.scale > 1.2, "Quick steps take the camera out from the closest zoom: %f" % app.travel_zoom.scale)
-	app.navigator.calm_pace()
+	await create_timer(TravelZoom.HOLD_MS / 1000.0 + 0.1).timeout
+	check(app.travel_zoom.scale > 1.05, "The camera is on its way back in to the closest zoom: %f" % app.travel_zoom.scale)
 	app.rig.wheel(false)
 	await process_frame
 	await process_frame
 	check(app.zoom_base >= OrbitRig.CLOSEST - 0.001, "A notch in while the camera comes back leaves the resting zoom at the wheel's limit: %f" % app.zoom_base)
-	app.travel_zoom.chosen = INF
+
+	app.camera_controller.focus_room()
+	app.zoom_base = 40.0
+	app.travel_zoom.choose(18.0, INF)
+	for id: String in ["5", "1", "5", "1"]:
+		app.navigator.confirm_room(id)
+	await create_timer(0.8).timeout
+	check(absf(app.rig.camera.size - 18.0) < 1.5, "With the resting zoom further out, a run goes in to its own size: %f" % app.rig.camera.size)
+	app.rig.wheel(false)
+	await process_frame
+	await process_frame
+	check(app.travel_zoom.chosen < 17.5 and is_equal_approx(app.zoom_base, 40.0), "a notch in there is the run's too: %f, %f" % [app.travel_zoom.chosen, app.zoom_base])
+	await create_timer(TravelZoom.HOLD_MS / 1000.0 + 1.5).timeout
+	check(absf(app.rig.camera.size - 40.0) < 0.5, "and the camera goes back out after the stop: %f" % app.rig.camera.size)
+	app.navigator.confirm_room("5", true)
+	await process_frame
+	check(is_finite(app.travel_zoom.chosen), "A relocation keeps the size on the move")
+	app.camera_controller.reset_view()
+	check(is_inf(app.travel_zoom.chosen) and is_equal_approx(app.travel_zoom.past_limit, 1.0) and is_equal_approx(app.zoom_base, resting),
+		"Reset view puts both sizes back: %f, %f" % [app.travel_zoom.chosen, app.zoom_base])
+	app.navigator.confirm_room("1", true)
 	app.camera_controller.focus_room()
 	await process_frame
 
