@@ -30,9 +30,15 @@ void vertex() {
 void fragment() {
 	vec2 p = map_origin + local_point * room_scale;
 	vec2 flow_direction = water_flow_at(local_point, flow_north, flow_south);
-	vec3 swell = flowing(p, flow_direction, 0.5, 2.8, TIME);
-	vec3 chop = flowing(p + vec2(5.3, 1.9), flow_direction * 1.2, 1.6, 1.6, TIME + 0.4);
-	vec2 slope = (swell.yz * 0.16 + chop.yz * 0.07) * (1.0 - open_sea);
+	vec3 swell = vec3(0.5, 0.0, 0.0);
+	if (open_sea != 1.0 || !FRONT_FACING) {
+		swell = flowing(p, flow_direction, 0.5, 2.8, TIME);
+	}
+	vec2 slope = vec2(0.0);
+	if (open_sea != 1.0) {
+		vec3 chop = flowing(p + vec2(5.3, 1.9), flow_direction * 1.2, 1.6, 1.6, TIME + 0.4);
+		slope = (swell.yz * 0.16 + chop.yz * 0.07) * (1.0 - open_sea);
+	}
 	vec3 lifted = normalize(vec3(-slope.x, 1.0, -slope.y));
 	NORMAL = normalize((VIEW_MATRIX * (MODEL_MATRIX * vec4(lifted, 0.0))).xyz);
 	if (!FRONT_FACING) {
