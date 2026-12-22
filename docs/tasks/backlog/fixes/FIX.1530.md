@@ -1,12 +1,14 @@
 ---
 id: "FIX.1530"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+closed: "2026-12-22"
+superseded_by: "FIX.1527"
 ---
 
 # FIX.1530 — Tharbad's sentry house 93651 stands on the river bed instead of its slab floor
@@ -45,3 +47,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Superseded 2026-12-22 by FIX.1527
+
+The Bake session repaired the same slab floor with the shared rule on_slab()
