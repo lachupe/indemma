@@ -6,8 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "warm_pick_smoke over both land light words: a first start holds and compiles exactly one outdoor land variant, and a change of the land light in play keeps the old variant until FeatureWarm has compiled the new one"}
 topic_plan: "docs/plan/shader-track.md"
+fast_check: "warm_pick_smoke, lighting_smoke"
+deep_check: "one start per land light on the test machine with the warm-up's kinds counted (one land variant each)"
 ---
 
 # PERF.190 — Every first start compiles both outdoor lands and draws one: each land gets a feature from the effective land light
