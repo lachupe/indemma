@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: ["PERF.173"]
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "steps woken by a changed footprint, comment and look in data/props/imported_pieces.json in a normal bake, against all readers of the file before"}
+topic_plan: "self"
+fast_check: "tests/test_keyed_table.py"
+deep_check: "Godot batch of the changed readers, next normal bake with an edited table"
 ---
 
 # BAKE.105 — One number in the prop rules wakes eleven bake steps: every reader is keyed by the whole file
