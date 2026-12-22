@@ -11,11 +11,12 @@ topic_plan: "docs/plan/shader-track.md"
 fast_check: "see the ticket"
 deep_check: "the Shaders track's laptop batch"
 worker_size: "medium"
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 stage: "in-progress"
 branch: "fix/1418-release-bakes-ours-1222"
 worktree: "mume3d-bake-ours-1418"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-bake-ours-1418", "branch": "fix/1418-release-bakes-ours-1222", "started": "2026-12-22T02:51:44Z"}
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+review: {"reviewer": "a169527f", "model": "Claude Opus 5.5", "day": "2026-12-22", "sha": "218fdf9e26", "verdict": "land", "check": ["test_release_packer.py", "test_shader_materials.py"], "remaining": "ticket-1 and ticket-3 are proven only after the package's export, by the coordinator: the audit's unpack_spirv.py and match.py on the pck, and a first start with --verbose on Forward+ and Mobile with no cache miss of ours; at the merge rerun tools/shader_materials.py (FEAT.723 removed sky_volumetric) and facts.py table --write", "source": "<storage>/topics/shaders-1221/1418-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2"}
 ---
 
 # FIX.1418 — Release 0.3.0 bakes none of our floors, palette or house walls and about 305 copies of the standard material; the release check must fail on a drawn shader missing from the bake
@@ -64,3 +65,15 @@ Round 1 @ 487a3a090b: (a) data/render/shader_materials + tools/shader_materials.
 ## Note 2026-12-22
 
 2026-12-22 04:20 (the lead): review r1 (fresh Opus high) LAND AFTER FIXES; all four findings fixed in 218fdf9e26 (facts rows, baker failure lines stop the build, one Python shader-file rule, a stale regex). Stage set back from handed-over to in-progress: the branch sits on PERF.126's unlanded tip c959eaa689 and must not land before PERF.126. PLEASE LAND follows PERF.126's landing, after a rebase and tools/shader_materials.py rerun (FEAT.723 removed a shader; the tree test names any left-over material).
+
+## Independent review 2026-12-22 · 218fdf9e26 · a169527f
+
+- reviewer: a169527f
+- model: Claude Opus 5.5
+- day: 2026-12-22
+- sha: 218fdf9e26
+- verdict: land
+- check: test_release_packer.py, test_shader_materials.py
+- remaining: ticket-1 and ticket-3 are proven only after the package's export, by the coordinator: the audit's unpack_spirv.py and match.py on the pck, and a first start with --verbose on Forward+ and Mobile with no cache miss of ours; at the merge rerun tools/shader_materials.py (FEAT.723 removed sky_volumetric) and facts.py table --write
+- source: <storage>/topics/shaders-1221/1418-review-r2.md
+- recorded_by: 6046e22c-8cfd-419c-b4c0-1a2dccc455f2
