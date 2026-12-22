@@ -27,6 +27,7 @@ import pickle
 import numpy as np
 
 from bake.shared.surface_pieces import unwrap, wrap
+from bake.shared.surface_resume import unshared, value_bytes
 
 PLATE = "surface_plate"
 CUTS = "surface_room_cuts"
@@ -45,12 +46,6 @@ def _sha(*chunks):
         h.update(b"%d\0" % len(c))
         h.update(c)
     return h.hexdigest()
-
-
-def _value(v):
-    """A value's bytes for a stamp: its pickle (the same object built the same way is the same bytes; two pickles that differ only cost a
-    build again, never a wrong read back)."""
-    return pickle.dumps(v, protocol=4)
 
 
 class Reach:
@@ -74,7 +69,7 @@ class Reach:
         if i not in self._rec:
             for table in self.tables:
                 if i in table:
-                    self._rec[i] = _sha(_value(table[i]))
+                    self._rec[i] = _sha(value_bytes(table[i]))
                     break
             else:
                 self._rec[i] = "none"
@@ -89,7 +84,7 @@ class Reach:
         """The hash of plate `i` as it stands now, "none" for none (kept until begin())."""
         if i not in self._plate:
             p = plates.get(i)
-            self._plate[i] = "none" if p is None else _sha(_value(p))
+            self._plate[i] = "none" if p is None else _sha(value_bytes(p))
         return self._plate[i]
 
     def ids_in(self, rect, margin):
@@ -156,7 +151,7 @@ class Reach:
                     [(t, self.record(t), self.plate(plates, t)) for t in targets], sides, self.land(r["rect"], CUT_REACH))
 
     def corridor_stamp(self, key, info, plates):
-        return _sha(self.head, "corridor", key, _value(info), self.plate(plates, key[0]), self.plate(plates, key[1]))
+        return _sha(self.head, "corridor", key, value_bytes(info), self.plate(plates, key[0]), self.plate(plates, key[1]))
 
     def lip_rect(self, ln):
         """The cells (west, south, width, height) of a lip line's strip: its room's middle out to `far` units along `dir`, its sideways spread."""
@@ -168,7 +163,7 @@ class Reach:
     def lip_stamp(self, ln, plates):
         rect = self.lip_rect(ln)
         near = self.ids_in(rect, LIP_REACH)
-        return _sha(self.head, "lip", _value(ln), [(k, self.plate(plates, k)) for k in near], self.land(rect, LIP_REACH))
+        return _sha(self.head, "lip", value_bytes(ln), [(k, self.plate(plates, k)) for k in near], self.land(rect, LIP_REACH))
 
 
 ENV = "MUME_CONSTRAINT_PIECES"
@@ -181,11 +176,13 @@ def inputs_kind(stage):
     return "%s.%s" % (INPUTS, stage)
 
 
-def put_inputs(store, pickled, stage):
-    """The surface's inputs as the bake pickled them (surface_io.surface_inputs()), one piece of stage `stage`: what the paint step reads."""
+def put_inputs(store, inputs, stage):
+    """The surface's inputs (surface_io.surface_inputs()), one piece of stage `stage`: what the paint step reads. The piece holds their values
+    alone (surface_resume.unshared()): a run that read parts of the land back puts the bytes of the run that made them."""
+    data = unshared(inputs)
     with store.tx() as tx:
-        tx.put_bytes(inputs_kind(stage), INPUTS_KEY, pickled, "%s.%s" % (OWNER, stage))
-        return dict(tx.puts)
+        tx.put_bytes(inputs_kind(stage), INPUTS_KEY, data, "%s.%s" % (OWNER, stage))
+        return dict(tx.puts, bytes=len(data))
 
 
 def inputs_of(reader, stage):

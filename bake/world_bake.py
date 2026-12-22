@@ -47,6 +47,7 @@ import copy
 import dataclasses
 import json
 import os
+import pickle
 import shutil
 import struct
 import sys
@@ -732,14 +733,14 @@ def hand_over(ctx):
     count, changed = land_surface_pieces.put_folder(store_file, "land", out)
     log("  land surface pieces: %d files (%d changed) -> store %s" % (count, changed, land_surface_pieces.kind("land")))
     with open(ctx.planes_dump, "rb") as handle:
-        pickled = handle.read()
+        inputs = pickle.load(handle)
     files, book = {}, (ctx.finished or {}).get("receipts") or hand_receipts.new_book()
     for name in (world_io.META, world_io.SURFACE):
         with open(os.path.join(out, name), "rb") as handle:
             files[name] = handle.read()
     store = Store(store_file)
     try:
-        moved = constraint_pieces.put_inputs(store, pickled, stage)
+        moved = constraint_pieces.put_inputs(store, inputs, stage)
         hand_receipts.put_book(store, book, stage)
         world_io.put_files(store, files, stage)
         ground = side_ground.put(store, ctx.side_ground, marks)
@@ -748,7 +749,7 @@ def hand_over(ctx):
     for name in (world_io.META, godot_variant.twin_name(world_io.META)):
         os.remove(os.path.join(out, name))
     log("  handed over: the surface's inputs (%d MB, %s), the receipt book (%d receipts), the side plan's ground (%d rooms, %d coarse marks; %d pieces changed)" % (
-        len(pickled) >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(marks), ground["changed"]))
+        moved["bytes"] >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(marks), ground["changed"]))
     return 0
 
 

@@ -386,7 +386,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 6e | edges on the land: the edge table answered by step 5's land | Python | store 2p props 3l 3 5 | 4 kinds (no file) | 92.8 s as Godot |
 | 6c | the cave shell's rooms and frames | Python | store 3 6e | 2 kinds | 7.7 s |
 | 6w | the land's layout, then every way end on it | Python | store 2p props 3l 3 5 6e 6c | 8 kinds | 227.6 s as Godot |
-| 7 | the edge table with the land's answers, and the side plan on it; opens no land grid (BAKE.102) | Python | store 3 5 6e | edges.json.gz/var, sides.json, `world_edges` | |
+| 7 | the edge table with the land's answers, and the side plan on it; opens no land grid (BAKE.102) | Python | store 3 5 6e | edges.json.gz/var, sides.json, `world_edges` | 68 s |
 | 7p | the paint on the final plates, the walks' ends on the final land | Python | 5; store 5 (surface's inputs, constraints) | paint.bin, paint_ways.bin, corridors.bin; paint.world kinds | |
 | 7v | the ways through a gem's ring gate | Python | store 5 (surface.json) 6w (sides) | way_gate | |
 | 7c | the cover map, the ground field and the final world.json (the paint's fields merged) | Python | 5; store 5 7p (paint.world.entry) | cover.bin/json, ground_field.bin, world.json/var; cover_field.world kinds | |

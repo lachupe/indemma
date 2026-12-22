@@ -87,6 +87,18 @@ class HandOver(unittest.TestCase):
             handed = {kind for (kind,) in store.db.execute("SELECT DISTINCT kind FROM piece")}
             self.assertEqual(handed, set(recipe.HANDED_KINDS))
 
+    def test_equal_inputs_are_one_piece_whichever_objects_they_share(self):
+        def inputs(name, water):
+            return {"info": {name: 1.5}, "map": [{"id": name, "water_body": water, "rect": (1, 2)}, {"id": "2", "water_body": water}]}
+        room = "900004"
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(os.path.join(tmp, "pieces.sqlite"))
+            self.addCleanup(store.close)
+            made = constraint_pieces.put_inputs(store, inputs(room, room), "world")
+            read_back = constraint_pieces.put_inputs(store, inputs(room, "".join(list(room))), "world")
+            self.assertEqual((made["changed"], read_back["changed"]), (1, 0))
+            self.assertEqual(constraint_pieces.inputs_of(store.reader(), "world"), inputs(room, room))
+
 
 if __name__ == "__main__":
     unittest.main()

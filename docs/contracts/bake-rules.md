@@ -92,7 +92,7 @@ map, no sum of an input file, no change number. Only `manifest.json` of step `9`
 `verified.json` of step `10` says when it was checked.
 *Held in part by* the rehearsal bake, which runs before every bake (`python3 tools/rehearsal.py`: a second run with nothing changed moves no
 piece, and two workers give what one gives), `test_bake_rules_page.Days`, `test_bake_manifest.RecipeInputOnly.test_world_json_has_no_clock`,
-`test_stored_input_stamps.StoredInputStamps`.
+`test_stored_input_stamps.StoredInputStamps`, `test_land_hand_over.HandOver.test_equal_inputs_are_one_piece_whichever_objects_they_share`.
 *From* 0472.
 
 **2.6 Between steps, results are pieces.** Files are made for the game, in a binary form it can load whole or in parts, and an exporter whose

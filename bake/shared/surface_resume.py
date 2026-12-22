@@ -145,13 +145,18 @@ def canonical(value):
     return value
 
 
-def value_bytes(value):
+def unshared(value):
     """`value` as a pickle without its memo (Pickler.fast): the values alone, whichever objects they share."""
     buffer = io.BytesIO()
     pickler = pickle.Pickler(buffer, protocol=4)
     pickler.fast = True
-    pickler.dump(canonical(value))
+    pickler.dump(value)
     return buffer.getvalue()
+
+
+def value_bytes(value):
+    """What a key or a stamp reads of `value`: canonical(), unshared()."""
+    return unshared(canonical(value))
 
 
 def key_parts(label, values, files=()):
