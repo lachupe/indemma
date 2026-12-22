@@ -557,6 +557,17 @@
    ],
    "origin": "hand",
    "evidence": "MAPEDIT.1338 (the user, 2026-12-01, at Before a Wooden Bridge 11897: \"the fence south should cover the WHOLE side. The room must be like 0.5 - 1 m HIGHER and not covered by the water\"): the closed south side is one fence from corner to corner. Undo: drop this line"
+  },
+  "mapedit728-old-castle-ruin-walls": {
+   "kind": "ruin",
+   "sides": [
+    "5047 west",
+    "5047 north",
+    "5048 east",
+    "5048 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"); MAPEDIT.728 (the user, 2026-11-14, at Old Castle Gate 5048: \"There is an archway - a great one! But there is no wall, the archway should have walls next to it.\"); request REQ-40 of FIX.793 (the user, 2026-12-01, at Castle Yard 5047: \"walls loom from all sides. Replace this bushes and strange side-wall with proper numenorean ruin walls at least. Also north should be without opening around the gate\"): the ruin's wall on the closed sides of the yard and the gate and beside the gate. Undo: drop this line"
   }
  }
 }
