@@ -11,12 +11,13 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/test_default_bindings.py, tests/slot_keys_smoke.gd, tests/slot_bindings_smoke.gd, tests/keymap_overlay_smoke.gd, tests/input_routing_smoke.gd, tests/fight_keys_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "UX review"]
 stage: "handed-over"
 branch: "fix/slot-keys-1221@25df2073112b4c5559914baccb60fb81c8e4f8a8"
 worktree: "mume3d-keys1221"
 stage_note: "Watcher moved to HudInputs after the coordinator's text checks; scripts_compile and keymap_overlay green on this commit, 12 more smokes on feff8d1d32."
 assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-keys1221", "branch": "fix/slot-keys-1221@25df2073112b4c5559914baccb60fb81c8e4f8a8", "started": "2026-12-22T04:46:46Z"}
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "UX review"]
+review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "25df2073112b", "verdict": "land", "check": ["test_default_bindings.py", "keymap_overlay_smoke"], "source": "side-session notes, review-six-tips-1222.md, 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
 ---
 
 # FIX.1397 — Default keys: action bar slots ship unbound, F11 bug report leaves the shipped keys, the guide says slots are bindable, the keymap window stays current
@@ -61,3 +62,14 @@ Fresh review: hold, five points; fixed in f5fc2b3806 on fix/slot-keys-1221: the 
 ## Merged with main 2026-12-22
 
 fix/slot-keys-1221 @ feff8d1d32: main merged (client language, new player guide). put() of the quick buttons takes values, then instead_of; the rescue offer's call and the test follow. Before the merge status_line, fight_keys and input_layer passed; input_routing only lacked its map argument. The merged tree is being tested, logs in <storage>/topics/ux-review-1221/tests-4/.
+
+## Independent review 2026-12-22 · 25df2073112b · fresh reviewer agent (indemma-reviewer)
+
+- reviewer: fresh reviewer agent (indemma-reviewer)
+- model: opus
+- day: 2026-12-22
+- sha: 25df2073112b
+- verdict: land
+- check: test_default_bindings.py, keymap_overlay_smoke
+- source: side-session notes, review-six-tips-1222.md, 2026-12-22
+- recorded_by: f708b176-5c50-4943-8d0a-8f53ec85d8a5
