@@ -66,3 +66,7 @@ Keep open for visual verification, independent review and the user’s prototype
 ## Check 2026-12-22 (House kit)
 
 Checked at f2ebdd82b3: fixed in code and baked data, nothing seen in the game yet. Closes after one look on the landed build (view in the House kit capture list).
+
+## Note 2026-12-22
+
+2026-12-22, House kit: 15104 south (outside, backyard) is a hidden, covered face of the way into 15120, yet the building's kit front hangs its plank door there (outer_crowns.py portal_plan() asks for no secrecy). To check in the game with discovery on: does the front show a door nobody has found? ADR 0504 wants the cover unless the words name the door openly.
