@@ -7,6 +7,7 @@ from fractions import Fraction
 from tools.house_lab import framing as F
 from tools.house_lab import hull as H
 from tools.house_lab import parts as P
+from tools.house_lab import past_walls
 from tools.house_lab.footprint import EPS, Room
 from tools.house_lab.wall_fit import Diagnostic
 
@@ -330,9 +331,15 @@ class RoofBuilder:
 
     def plate(self, key: str, poly: list, plane: tuple, storey: int, source: dict) -> None:
         up = self.thick * math.sqrt(1 + plane[1] ** 2 + plane[2] ** 2)
-        self.b.add_hull(key, "roof_plane", "cutaway", "roof", source,
-                        H.column(poly, plane, [(plane[0] + up, plane[1], plane[2])]), storey=storey, group="lid",
-                        material=self.cover.material)
+
+        def heights(x: float, z: float) -> tuple[float, float]:
+            low = plane[0] + plane[1] * x + plane[2] * z
+            return low, low + up
+
+        for i, part in enumerate(past_walls.kept_parts(poly, self.fixture.higher, heights, float(P.STOREY))):
+            self.b.add_hull(f"{key}/{i}" if i else key, "roof_plane", "cutaway", "roof", source,
+                            H.column(part, plane, [(plane[0] + up, plane[1], plane[2])]), storey=storey, group="lid",
+                            material=self.cover.material)
 
     def within_parapet(self, r: Range, poly: list) -> list:
         if self.form != "flat":
@@ -481,7 +488,7 @@ class RoofBuilder:
                 edge = float(r.v1 if side > 0 else r.v0) + side * eaves[side]
                 low = hr - abs(edge - vr) * tan
                 for a, c, kind in self.pieces(r, side):
-                    aa, cc = a + 0.02, c - 0.02
+                    aa, cc = self.clear_lip(a + 0.02, c - 0.02, edge, side, low)
                     if kind == "eave" and cc - aa > 0.6:
                         near, far = ([self.point(u, edge + side * out, low + up) for out, up in P.STRAW_LIP] for u in (aa, cc))
                         self.b.add_hull(f"roof/{r.key}/thatch-eave-{'s' if side > 0 else 'n'}-{aa:g}", "thatch_eave",
@@ -495,6 +502,15 @@ class RoofBuilder:
             self.place(f"roof/{r.key}/flashing-high", "flashing", "box", {"rule": "flashing along the taller wall",
                        "range": r.key}, (lo + hi) / 2, hr + self.thick + 0.1, vr - r.high * 0.1, (hi - lo, 0.2, 0.2),
                        storey=storey)
+
+    def clear_lip(self, a: float, c: float, edge: float, side: int, low: float) -> tuple[float, float]:
+        if not self.fixture.higher or c <= a:
+            return a, c
+        outs, ups = zip(*P.STRAW_LIP, strict=True)
+        strip = self.poly(a, c, *sorted((edge + side * min(outs), edge + side * max(outs))))
+        parts = past_walls.kept_parts(strip, self.fixture.higher, lambda x, z: (low + min(ups), low + max(ups)), float(P.STOREY))
+        longest = max(([self.frame.uv(x, z)[0] for x, z in part] for part in parts), key=lambda us: max(us) - min(us), default=[a, a])
+        return min(longest), max(longest)
 
     def point(self, u: float, v: float, y: float) -> tuple[float, float, float]:
         x, z = self.frame.xz(u, v)

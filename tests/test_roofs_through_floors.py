@@ -43,8 +43,8 @@ class RoofsThroughFloors(unittest.TestCase):
 
     def test_a_plan_is_measured_only_where_the_other_room_lies(self):
         slope = {"part": "roof_plane", "origin": [0.0, 5.0, 0.0], "points": [[-9.0, 3.0, -8.0], [9.0, -3.0, -8.0], [9.0, -3.0, 8.0], [-9.0, 3.0, 8.0]], "faces": [[0, 1, 2, 3]]}
-        self.assertAlmostEqual(census.reach_of([slope], at(0, 0, 0.0), at(0, 0, 0.0)), 5.0 + 3.0 * (8.0 - census.NEAR) / 9.0, places=3)
-        self.assertLess(census.reach_of([slope], at(0, 0, 0.0), at(1, 0, 0.0)), 3.0)
+        self.assertAlmostEqual(census.reach_of([slope], at(0, 0, 0.0), at(0, 0, 0.0))[1], 5.0 + 3.0 * (8.0 - census.NEAR) / 9.0, places=3)
+        self.assertLess(census.reach_of([slope], at(0, 0, 0.0), at(1, 0, 0.0))[1], 3.0)
         self.assertIsNone(census.reach_of([slope], at(0, 0, 0.0), at(2, 0, 0.0)))
 
 

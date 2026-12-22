@@ -4,11 +4,13 @@ import gzip
 import json
 import math
 from collections import deque
+from dataclasses import replace
 from pathlib import Path
 
 from tools.house_lab import bree
 from tools.house_lab import parts as P
 from tools.house_lab import plan
+from tools.house_lab.past_walls import higher_rooms
 
 ROOT = Path(__file__).resolve().parents[2]
 EDGES_PATH = ROOT / "data" / "world" / "edges.json.gz"
@@ -511,6 +513,7 @@ def build_fornost_crowns() -> dict:
         cells = _component_cells(comp, rooms)
         door_side = _open_door_side(comp, rooms, frooms)
         fix, axz, stone_tone, shutter_tone = _fornost_spec(anchor, idx, cells, door_side)
+        fix = replace(fix, higher=higher_rooms(frooms, anchor, comp, float(P.STOREY), axz))
         crowns[anchor] = _extract_crown(fix, axz, comp, stone_colour=stone_tone, shutter_colour=shutter_tone)
     for crown in crowns.values():
         crown["wall_top"] = _wall_top(crown)
@@ -535,6 +538,7 @@ def build_tharbad_crowns() -> dict:
         cells = _component_cells(comp, rooms)
         door_side = _open_door_side(comp, rooms, frooms)
         fix, axz, stone_tone, roof_tone, shutter_tone = _tharbad_spec(anchor, idx, cells, door_side)
+        fix = replace(fix, higher=higher_rooms(frooms, anchor, comp, float(P.STOREY), axz))
         crowns[anchor] = _extract_crown(
             fix, axz, comp, stone_colour=stone_tone, roof_colour=roof_tone, shutter_colour=shutter_tone,
         )
