@@ -710,3 +710,7 @@ The user, 2026-12-22, on the Pony's new framing (goal-4/round-2/bree-pony.png): 
 ## Note 2026-12-22
 
 The user, 2026-12-22, on the Pony's colour: "I mean, wasnt PPI white too?" Outside white between dark timbers; the pale blue planks of 117079's words are its inside walls. Supersedes the colour in the note before.
+
+## Note 2026-12-22
+
+22 Dec, the user: Tharbad north gate 'Yes, tower'; broken roofs 'YES, looked great'; after Fornost finish both Grey Havens (terrain and layout too). Claude's on his say: park house one room wide (smaller if needed), Havens carving waves; court green from Tripo pictures.
