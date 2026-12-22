@@ -18,6 +18,7 @@ sys.path.insert(0, ROOT)
 from bake import recipe  # noqa: E402
 from bake.room_rules import model_doors  # noqa: E402
 from bake.room_rules.side_records import kit_house  # noqa: E402
+from bake.side_plan import side_record  # noqa: E402
 from bake.sockets import curtain_walls, waterway  # noqa: E402
 from bake.verification import checks  # noqa: E402
 from bake.verification import place_checks as pc  # noqa: E402
@@ -154,7 +155,7 @@ class Ring(unittest.TestCase):
 
 class Slope(unittest.TestCase):
     def setUp(self):
-        self.rooms = {"1": {"floor": 3.0, "core": [2, 6, 2, 6]}, "2": {"floor": 7.0, "core": [2, 6, 10, 14]}}
+        self.rooms = {"1": {"floor": 3.0, "core": [2, 6, 2, 6], "sides": "FFSS"}, "2": {"floor": 7.0, "core": [2, 6, 10, 14], "sides": "SFFF"}}
         self.plates = {"1": {"middle": [0, 4], "part": [16, 16]}, "2": {"middle": [0, 3], "part": [16, 16]}}
         self.fine = np.full((40, 40), 3.0)
 
@@ -165,6 +166,38 @@ class Slope(unittest.TestCase):
             pit[8, 4] = 0.3
             self.assertEqual([name for name, _why in pc.slope_faults(lines, self.rooms, self.plates, pit)], ["line"])
         self.assertEqual(pc.slope_faults({"1": {"e": "line"}}, self.rooms, self.plates, pit), [])
+
+    def dip(self, *points):
+        fine = self.fine.copy()
+        for row, column in points:
+            fine[row, column] = 0.3
+        return pc.slope_faults({"1": {"s": "line"}}, self.rooms, self.plates, fine)
+
+    def test_a_face_at_an_end_of_the_strip_takes_its_last_line_of_points_and_no_more(self):
+        for room, letter in (("1", "T"), ("1", "C"), ("2", "T"), ("2", "C")):
+            with self.subTest(room=room, letter=letter):
+                self.setUp()
+                self.assertEqual(len(self.dip((6, 2))), 1)
+                side_record.set_letter(self.rooms[room], "w", letter)
+                self.assertEqual(self.dip((6, 2)), [])
+                self.assertEqual(len(self.dip((6, 3))), 1)
+                self.assertEqual(len(self.dip((6, 5))), 1)
+                self.assertEqual(len(self.dip(*((8, column) for column in range(2, 6)))), 1)
+
+    def test_a_face_along_the_slope_leaves_nothing_out(self):
+        side_record.set_letter(self.rooms["1"], "s", "C")
+        side_record.set_letter(self.rooms["1"], "n", "T")
+        side_record.set_letter(self.rooms["2"], "n", "C")
+        for column in (2, 5):
+            self.assertEqual(len(self.dip((6, column))), 1)
+
+    def test_the_ends_of_a_slope_east_or_west_are_its_north_and_south(self):
+        self.rooms["2"]["core"], self.plates["2"]["middle"] = [10, 14, 2, 6], [1, 4]
+        side_record.set_letter(self.rooms["1"], "n", "C")
+        for row, faults in ((2, 0), (3, 1), (5, 1)):
+            fine = self.fine.copy()
+            fine[row, 8] = 0.3
+            self.assertEqual(len(pc.slope_faults({"1": {"e": "line"}}, self.rooms, self.plates, fine)), faults)
 
     def test_a_slope_to_water_is_not_judged(self):
         self.plates["2"]["water"] = 0.0
