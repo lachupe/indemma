@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "the clocks of the land step's log (room planes, side_land, join, windows) in the next cold bake against 24, 42 and 118 seconds before, with the same bytes of every land file in a replay of the join"}
 topic_plan: "self"
 fast_check: "the Python tests of the touched modules"
 deep_check: "a replay of the join on a real case, then the next normal bake"
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+stage: "in-progress"
+branch: "perf/77-land-step-cuts-1222"
+worktree: "mume3d-bakeslow"
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/77-land-step-cuts-1222", "started": "2026-12-22T04:29:23Z"}
 ---
 
 # PERF.77 — Planes and faces: the whole-map passes after the tiles run per piece on the pool, not on one core
