@@ -37,7 +37,10 @@ func run() -> void:
 		root.add_child(view)
 		view.visible = true
 	check_eq(field.handed, once, "a room hidden, put away and shown again uploads nothing")
-	await parts_follow_the_room(held[1])
+	var holder := Node3D.new()
+	hidden_with_its_holder(held[1], holder)
+	await process_frame
+	moved_with_its_holder(held[1], holder)
 	a_prop_clears_the_drawn_rows(held[1])
 	for view: MapRoomView in held:
 		view.free()
@@ -65,8 +68,7 @@ func mesh_again(map: MapCatalogue, overlay: MapOverlay, id: String, label: Strin
 	view.free()
 	return mesh
 
-func parts_follow_the_room(view: MapRoomView) -> void:
-	var holder := Node3D.new()
+func hidden_with_its_holder(view: MapRoomView, holder: Node3D) -> void:
 	root.add_child(holder)
 	root.remove_child(view)
 	holder.visible = false
@@ -75,7 +77,8 @@ func parts_follow_the_room(view: MapRoomView) -> void:
 		check(not batch.visible, "%s: put under something hidden, it is hidden" % batch.label)
 	holder.visible = true
 	holder.position = Vector3(40.0, 2.0, -8.0)
-	await process_frame
+
+func moved_with_its_holder(view: MapRoomView, holder: Node3D) -> void:
 	for batch: DrawnBatch in view.dressing.batches:
 		check(batch.visible, "%s: shown with what holds the room" % batch.label)
 		check_eq(batch.placed, view.global_transform, "%s: moved with what holds the room" % batch.label)
