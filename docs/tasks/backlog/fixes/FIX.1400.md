@@ -164,3 +164,7 @@ Blockers / unverified: the heights in a real solve, the banks' look from inside 
 - 5648's window touches FIX.1349's box: never in one bake.
 - Look at after the solve: 8415, 15246, 8183 and 116968 (their two ways stand further apart than two walks today) and 111448.
 - Question for the user with the first pictures (120469, 120504, 6246, 6247 and the seven rooms above): "the path dips 1.0 and the cliffs stand a storey; lower, or taller?"
+
+## Note 2026-12-23
+
+2026-12-23: not in the bake2 package. Mapedits confirms it prejudges the canyon question the user answers with pictures after that bake (the dip of 1.0); it also needs Mapedits' lines in the same bake (NC.3, NC.4 and HS.1030 out, 5869 and 111461 held deep), and test_count_bands has not run. Branch fix/1400-canyon-crossing-1222 @ 2f491d586b stands on FIX.1347 and needs a merge onto the main of that day.
