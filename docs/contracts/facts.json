@@ -4866,6 +4866,48 @@
    "state": "settled"
   },
   {
+   "id": "level.bias",
+   "sees": "how fine a mesh level a drawn thing gets for the size it is really drawn at: its own scale x the largest size the distance dial can draw one of its pieces at before the next count x the far ring's factor; with the dial off, through the eyes and beside the figure the dial takes no part and it is its own scale x the far ring's factor",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/draw_reach.gd:settle",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/dial_levels.gd",
+    "src/runtime/world/chunk_levels.gd",
+    "src/runtime/world/dial_follow.gd",
+    "src/runtime/world/map_filler.gd",
+    "src/runtime/world/cover_clutter.gd",
+    "src/runtime/rooms/dial_ranks.gd",
+    "src/runtime/rooms/dressing_job.gd",
+    "src/runtime/rooms/wood_crowns.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "level_(dial|ring)_share",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/render/draw_reach.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.178",
+     "sample": [
+      "node.set_meta(&\"level_dial_share\", 0.5)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/distance_dial_smoke.gd",
+    "tests/filler_dial_smoke.gd",
+    "tests/graphics_settings_smoke.gd"
+   ],
+   "drawn_check": "tests/filler_dial_smoke.gd levels_follow_size() (every layer of the forest band carries its own scale x the dial's share x the ring's, the share never under the size its trees are drawn at) and tests/distance_dial_smoke.gd levels_of_room() (the same for the rooms' batches, no level back and forth over one border of the zoom or of the figure), classes_and_walks() (line and unclassed pieces at 1) and cover_levels() (the ground cover)",
+   "ticket": "PERF.178",
+   "state": "settled"
+  },
+  {
    "id": "window.reach",
    "sees": "how many cells round the body the window builds rooms in full detail, by the Graphics preset (the small-prop detail row): the laptop preset and Minimum fewer than Balanced and Full; and whether a space's storey is built whole, by the preset: Balanced and Full yes, the laptop preset and Minimum the window's cells as on open land; the distant map draws the rooms past it; applied while running",
    "stage": "game runtime",
