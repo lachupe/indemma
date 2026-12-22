@@ -12,9 +12,10 @@ topic_plan: "docs/plan/bake-track.md"
 fast_check: "python3 -m unittest tests.test_rehearsal"
 deep_check: "tools/preflight.sh before the next bake package runs the rehearsal and prints its time and memory"
 implementers: ["Tests", "fea6116c-d17f-5648-b5c1-8cdff82eab75"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/708-rehearsal-bake-1222"
 worktree: "mume3d-testreview-rev"
+stage_note: "@ ef7c192829ea2eef9d39611703655266e24f6335; review-708.md LAND AFTER FIXES, all three blockers mended; open: time target, two code trees on real tiles"
 assignment: {"session": "fea6116c-d17f-5648-b5c1-8cdff82eab75", "name": "Tests", "machine": "archalpha", "worktree": "mume3d-testreview-rev", "branch": "feat/708-rehearsal-bake-1222", "started": "2026-12-22T02:30:03Z"}
 ---
 
