@@ -1,17 +1,22 @@
 """The middle and far detail levels of a tree whose crown is made of separate leaf plates.
 
-Run headless, at the machine's NICE, then pack the levels (tools/plant_levels.py takes their picture out):
+Run headless, at the machine's NICE, then pack the levels into a scratch folder and copy only the two level files beside
+the tree: tools/plant_levels.py writes the full model again as well, so packing onto assets/ would change it.
 
     $BLENDER_BIN -b --factory-startup -P tools/blender/tree_levels.py -- \
-        --input assets/props/meshy-trees-1119/Tree_Broad_Oak.glb --output-stem <scratch>/Tree_Broad_Oak \
-        --plates 0 115 --limbs 34 8 --sides 14 5 --limb-sides 4 3 --grow 1.0 1.0 --steep 1.4 1.3 --fit 0.1 0.3 --patch 40 20
+        --input assets/props/meshy-trees-1119/Tree_Broad_Oak.glb --output-stem <scratch>/raw/Tree_Broad_Oak \
+        --plates 400 59 --limbs 34 8 --sides 14 5 --limb-sides 4 3 --steep 1.2 1.2 --fit 0.1 0.3 --patch 40 20
+    python3 tools/plant_levels.py assets/props/meshy-trees-1119/Tree_Broad_Oak.glb <scratch>/raw/Tree_Broad_Oak_LOD1.glb \
+        <scratch>/raw/Tree_Broad_Oak_LOD2.glb --to=<scratch>/final/Tree_Broad_Oak
 
-Every number is given once per level, near to far. --plates is the number of leaf plates (0: every plate of the model,
-each drawn as one folded quad); fewer plates each stand for a group of neighbours that face alike. The trunk is a tube
-around the model's own trunk up to its first fork, its foot spread in roots when it has more than 6 sides, and the limbs are tubes along the model's own limbs. Each part takes
-its colour from a patch of the model's own sheet, the one nearest in colour to the faces it stands for. Last,
-plate corners move where that brings the outline, seen from all round and from above, nearer the model's. The origin,
-scale and foot are the model's.
+Every number is given once per level, near to far. --plates is the number of leaf plates (0: every plate of the model);
+fewer plates each stand for a group of neighbours that face alike. The game draws no back faces, so a plate is a closed
+body of four triangles on four corners: its front folds along one diagonal and has the normals and colour of the model's
+upper leaf faces, its back folds along the other and has those of the lower ones. The trunk is a closed tube around the
+model's own trunk up to its first fork, its foot spread in roots when it has more than 6 sides, and the limbs are tubes
+along the model's own limbs, closed to a point where they end. Each part takes its colour from a patch of the model's own
+sheet, the one nearest in colour to the faces it stands for. Last, plate corners move where that brings the outline, seen
+from all round and from above with back faces left out, nearer the model's. The origin, scale and foot are the model's.
 
 Prints one line per level starting "TREE " with a JSON object: output, triangles, plates, limbs, least outline overlap, height
 of the fork, lowest and highest corner.
@@ -31,7 +36,10 @@ from mathutils import geometry
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import write_guard  # noqa: E402
 
-BAND = 0.9
+BAND = 0.075
+CELL = 0.0075
+FOOT = 0.025
+REACH = 0.0125
 
 
 def arguments():
@@ -43,16 +51,15 @@ def arguments():
     p.add_argument("--limbs", type=int, nargs="+", required=True, help="limb segments")
     p.add_argument("--sides", type=int, nargs="+", required=True, help="sides of the trunk")
     p.add_argument("--limb-sides", type=int, nargs="+", required=True)
-    p.add_argument("--grow", type=float, nargs="+", required=True, help="size of a plate against the outline it stands for")
     p.add_argument("--steep", type=float, nargs="+", required=True,
-                   help="height of a plate against its own: a flat quad has no thickness or bent rim to show from the side")
+                   help="height of a plate against that of its corners on the model")
     p.add_argument("--patch", type=int, nargs="+", required=True, help="pixels of the sheet across one leaf patch")
     p.add_argument("--fit", type=float, nargs="+", required=True,
                    help="how far a plate corner may move at a time towards the model's outline, a share of the plate's half width")
-    p.add_argument("--facing", type=float, default=0.9, help="how much the way plates face counts in grouping them, metres")
+    p.add_argument("--facing", type=float, default=0.075, help="how much the way plates face counts in grouping them, a share of the height")
     given = write_guard.parse(p, argv)
     wanted = len(given.plates)
-    if any(len(row) != wanted for row in (given.limbs, given.sides, given.limb_sides, given.grow, given.steep, given.fit, given.patch)):
+    if any(len(row) != wanted for row in (given.limbs, given.sides, given.limb_sides, given.steep, given.fit, given.patch)):
         p.error("every number is given once per level")
     return given
 
@@ -133,6 +140,7 @@ class Tree:
         self.faces = back.ravel()[faces]
         self.part = joined(self.faces, len(self.welded))[self.faces[:, 0]]
         self.wood = np.bincount(self.part).argmax()
+        self.height = points[:, 2].max() - points[:, 2].min()
 
     def plates(self):
         made = []
@@ -147,12 +155,14 @@ class Tree:
                 facing = facing * np.sign(facing[2])
             elif facing[:2] @ middle[:2] < 0:
                 facing = -facing
-            upper = mine[self.normal[mine] @ facing > 0.1]
+            above = self.normal[mine] @ facing > 0.1
+            upper, lower = mine[above], mine[~above]
             if len(upper) == 0:
                 continue
             weight = self.area[upper]
             made.append({
-                "faces": upper,
+                "upper": upper,
+                "lower": lower,
                 "middle": np.average(self.at[upper].mean(1), axis=0, weights=weight),
                 "normal": unit((self.normal[upper] * weight[:, None]).sum(0)),
                 "area": weight.sum(),
@@ -162,7 +172,7 @@ class Tree:
 
 def grouped(plates, count, facing):
     if count <= 0 or count >= len(plates):
-        return [plate["faces"] for plate in plates]
+        return [(plate["upper"], plate["lower"]) for plate in plates]
     middle = np.array([p["middle"] for p in plates])
     normal = np.array([p["normal"] for p in plates])
     area = np.array([p["area"] for p in plates])
@@ -178,7 +188,7 @@ def grouped(plates, count, facing):
         for k in range(count):
             if (owner == k).any():
                 centre[k] = np.average(place[owner == k], axis=0, weights=area[owner == k])
-    return [np.concatenate([plates[i]["faces"] for i in np.flatnonzero(owner == k)])
+    return [tuple(np.concatenate([plates[i][side] for i in np.flatnonzero(owner == k)]) for side in ("upper", "lower"))
             for k in range(count) if (owner == k).any()]
 
 
@@ -187,7 +197,20 @@ def shoelace(ring):
     return abs(x @ np.roll(y, -1) - y @ np.roll(x, -1)) / 2
 
 
-def quad(tree, faces, grow, steep):
+def sides_of(corners):
+    if len(corners) == 3:
+        return [[0, 1, 2]], [[0, 2, 1]]
+    if np.linalg.det(corners[1:] - corners[0]) < 0:
+        return [[0, 1, 2], [0, 2, 3]], [[0, 3, 1], [1, 3, 2]]
+    return [[0, 1, 3], [1, 2, 3]], [[0, 2, 1], [0, 3, 2]]
+
+
+def body(corners):
+    front, back = sides_of(corners)
+    return [corners[face] for face in front + back]
+
+
+def plate_body(tree, faces, under, steep):
     weight = tree.area[faces]
     points = np.unique(tree.at[faces].reshape(-1, 3), axis=0)
     normal = unit((tree.normal[faces] * weight[:, None]).sum(0))
@@ -211,26 +234,22 @@ def quad(tree, faces, grow, steep):
         return None
     if (np.cross(corners[1] - corners[0], corners[2] - corners[0]) @ normal) < 0:
         corners = corners[::-1]
-    scale = np.sqrt(whole / max(shoelace(ring[picked]), 1e-6)) * grow
+    scale = np.sqrt(whole / max(shoelace(ring[picked]), 1e-6))
     heart = corners.mean(0)
     corners = heart + (corners - heart) * scale
     corners[:, 2] = heart[2] + (corners[:, 2] - heart[2]) * steep
-    centres = tree.at[faces].mean(1)
-    if len(corners) == 4:
-        top = centres[np.linalg.norm(centres - middle, axis=1).argmin()]
-        folds = [(corners[0] + corners[2]) / 2, (corners[1] + corners[3]) / 2]
-        if abs((folds[1] - top) @ normal) < abs((folds[0] - top) @ normal):
-            corners = np.roll(corners, -1, axis=0)
-    normals = []
-    for corner in corners:
-        near = weight * np.exp(-(np.linalg.norm(centres - corner, axis=1) / (scale * 0.35 * np.sqrt(whole))) ** 2) + 1e-9
-        normals.append(unit((tree.normal[faces] * near[:, None]).sum(0)))
-    return corners, np.array(normals), np.average(tree.colour[faces], axis=0, weights=weight)
+    looks = []
+    for own, turn in ((faces, 1), (under, 1) if len(under) else (faces, -1)):
+        weight, centres = tree.area[own], tree.at[own].mean(1)
+        normals = []
+        for corner in corners:
+            near = weight * np.exp(-(np.linalg.norm(centres - corner, axis=1) / (scale * 0.35 * np.sqrt(whole))) ** 2) + 1e-9
+            normals.append(unit((tree.normal[own] * near[:, None]).sum(0)) * turn)
+        looks.append((np.array(normals), np.average(tree.colour[own], axis=0, weights=weight)))
+    return corners, looks
 
 
 class Outline:
-    CELL = 0.09
-
     def __init__(self, tree):
         self.views = []
         for lift, turns in ((4, 8), (40, 8), (80, 1)):
@@ -240,20 +259,21 @@ class Outline:
                 up = np.array([-np.sin(a) * np.sin(e), np.cos(a) * np.sin(e), np.cos(e)])
                 self.views.append(np.stack([right, up], 1))
         reach = np.abs(tree.at).max() * 1.5
-        self.wide = int(2 * reach / self.CELL)
+        self.cell = tree.height * CELL
+        self.wide = int(2 * reach / self.cell)
         self.middle = np.array([0.0, 0.0, tree.at[..., 2].max() / 2])
         self.goal = self.count(tree.at) > 0
         self.drawn = np.zeros_like(self.goal, dtype=int)
 
     def cells(self, triangle, view):
-        flat = (triangle - self.middle) @ self.views[view] / self.CELL + self.wide / 2
+        flat = (triangle - self.middle) @ self.views[view] / self.cell + self.wide / 2
+        (ax, ay), (bx, by), (cx, cy) = flat.tolist()
+        turn = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+        if turn < 1e-9:
+            return None
         low = np.maximum(np.ceil(flat.min(0) - 0.5).astype(int), 0)
         high = np.minimum(np.floor(flat.max(0) - 0.5).astype(int), self.wide - 1)
         if (high < low).any():
-            return None
-        (ax, ay), (bx, by), (cx, cy) = flat.tolist()
-        turn = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
-        if abs(turn) < 1e-9:
             return None
         x = np.arange(low[0], high[0] + 1) + 0.5
         y = (np.arange(low[1], high[1] + 1) + 0.5)[:, None]
@@ -285,11 +305,10 @@ class Outline:
 
     def fit(self, plates, fixed, far):
         self.drawn = self.count(fixed)
-        halves = lambda c: [c[[0, 1, 2]], c[[0, 2, 3]]] if len(c) == 4 else [c]
-        for corners, _, _ in plates:
-            self.change(halves(corners), 1)
+        for corners, _ in plates:
+            self.change(body(corners), 1)
         for step in (far, far / 2) if far else ():
-            for corners, _, _ in plates:
+            for corners, _ in plates:
                 for corner in range(len(corners)):
                     heart = corners.mean(0)
                     out = unit(corners[corner] - heart)
@@ -297,17 +316,17 @@ class Outline:
                         size = step * np.linalg.norm(corners[corner] - heart)
                         moved = corners.copy()
                         moved[corner] += move * size
-                        gain = self.change(halves(corners), -1) + self.change(halves(moved), 1)
+                        gain = self.change(body(corners), -1) + self.change(body(moved), 1)
                         if gain > 1:
                             corners[:] = moved
                         else:
-                            self.change(halves(moved), -1)
-                            self.change(halves(corners), 1)
+                            self.change(body(moved), -1)
+                            self.change(body(corners), 1)
         same = (self.drawn > 0) & self.goal
         return (same.sum((1, 2)) / ((self.drawn > 0) | self.goal).sum((1, 2))).min()
 
 
-def skeleton(tree, foot):
+def skeleton(tree):
     mine = np.flatnonzero(tree.part == tree.wood)
     faces = tree.faces[mine]
     links = {}
@@ -318,7 +337,7 @@ def skeleton(tree, foot):
     away = np.full(len(tree.welded), np.inf)
     queue = []
     for v in links:
-        if tree.welded[v][2] <= foot:
+        if tree.welded[v][2] <= tree.height * FOOT:
             away[v] = 0.0
             queue.append((0.0, int(v)))
     heapq.heapify(queue)
@@ -330,7 +349,7 @@ def skeleton(tree, foot):
             if d + length < away[other]:
                 away[other] = d + length
                 heapq.heappush(queue, (d + length, int(other)))
-    band = (away[faces].mean(1) / BAND).astype(int)
+    band = (away[faces].mean(1) / (tree.height * BAND)).astype(int)
     nodes, of_face = [], np.empty(len(faces), int)
     for b in np.unique(band):
         inside = np.flatnonzero(band == b)
@@ -385,6 +404,18 @@ class Build:
         self.normals += list(normals)
         self.uvs += list(uv)
         self.faces += [(start, start + 1, start + 2)] + ([(start, start + 2, start + 3)] if len(corners) == 4 else [])
+
+    def add_plate(self, corners, looks):
+        for (normals, colour), faces in zip(looks, sides_of(corners), strict=True):
+            start = len(self.points)
+            self.add(corners, normals, colour, True)
+            self.faces[-len(faces):] = [tuple(start + corner for corner in face) for face in faces]
+
+    def close(self, low, tip, normals, colour):
+        for i in range(len(normals)):
+            j = (i + 1) % len(normals)
+            self.add(np.array([low[i], low[j], tip]), np.array([normals[i], normals[j], unit(normals[i] + normals[j])]),
+                     colour, bool(is_leaf(np.asarray(colour))))
 
     def ring(self, middle, along, radius, sides):
         side = unit(np.cross(along, [0.0, 1.0, 0.0] if abs(along[1]) < 0.9 else [1.0, 0.0, 0.0]))
@@ -453,38 +484,43 @@ def trunk(tree, build, nodes, sides):
         rings.append((middle + out * np.array(radius)[:, None], out, z))
     for low, high in zip(rings, rings[1:]):
         inside = (centres[:, 2] >= low[2]) & (centres[:, 2] <= high[2])
-        build.tube(low, high, np.average(colours[inside], axis=0, weights=areas[inside]))
-    return fork, rings[-1]
+        colour = np.average(colours[inside], axis=0, weights=areas[inside])
+        build.tube(low, high, colour)
+    build.close(rings[-1][0], rings[-1][0].mean(0), np.repeat([[0.0, 0.0, 1.0]], sides, axis=0), colour)
+    return fork
 
 
 def main():
     given = arguments()
     tree = Tree(given.input)
     plates = tree.plates()
-    nodes = skeleton(tree, 0.3)
+    nodes = skeleton(tree)
     outline = Outline(tree)
     for number in range(len(given.plates)):
         build = Build(tree, given.patch[number])
-        fork, top = trunk(tree, build, nodes, given.sides[number])
+        fork = trunk(tree, build, nodes, given.sides[number])
         above = [dict(node) for node in nodes]
         for node in above:
             if node["parent"] is not None and node["middle"][2] < fork - 0.2 and nodes[node["parent"]]["middle"][2] < fork:
                 node["parent"] = None
         limbs = pruned(above, given.limbs[number])
+        carrying = {above[i]["parent"] for i in limbs}
         for i in limbs:
             node, parent = above[i], above[above[i]["parent"]]
             along = unit(node["middle"] - parent["middle"])
             thick = min(parent["radius"], node["radius"] * 1.6)
             low = build.ring(parent["middle"], along, thick, given.limb_sides[number])
-            high = build.ring(node["middle"] + along * 0.15, along, node["radius"], given.limb_sides[number])
-            build.tube(low, high, node["colour"])
-        groups = grouped(plates, given.plates[number], given.facing)
-        made = [quad(tree, faces, given.grow[number], given.steep[number]) for faces in groups]
-        made = [plate for plate in made if plate]
+            end = node["middle"] + along * tree.height * REACH
+            if i in carrying:
+                build.tube(low, build.ring(end, along, node["radius"], given.limb_sides[number]), node["colour"])
+            else:
+                build.close(low[0], end, low[1], node["colour"])
+        groups = grouped(plates, given.plates[number], given.facing * tree.height)
+        made = [found for found in (plate_body(tree, *group, given.steep[number]) for group in groups) if found]
         points = np.array(build.points)
         agreed = outline.fit(made, [points[list(face)] for face in build.faces], given.fit[number])
-        for plate in made:
-            build.add(*plate, True)
+        for corners, looks in made:
+            build.add_plate(corners, looks)
         path = "%s_LOD%d.glb" % (given.output_stem, number + 1)
         triangles = build.emit(tree, path)
         points = np.array(build.points)
@@ -492,4 +528,5 @@ def main():
                                     "least_outline_overlap": round(float(agreed), 3), "fork": round(float(fork), 2), "low": points.min(0).round(3).tolist(), "high": points.max(0).round(3).tolist()}))
 
 
-main()
+if __name__ == "__main__":
+    main()
