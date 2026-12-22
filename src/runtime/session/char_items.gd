@@ -20,12 +20,9 @@ extends Node
 # - MMapper.Char.Burden: how heavy the player's burden is. CharSheet keeps it (its "burden" section), one copy.
 #
 # This reads those packages and nothing else, so this client never matches MUME's prose itself.
-# The listings are the truth: an Item event is passed on as it is, and the next listing corrects
-# whatever a reader guessed from it.
-#
-# It can stand on its own -- listen(link) -- or join the explorer through add_feature(), which
-# gives it the typed contexts (bind_contexts()); it then listens to the explorer's link itself, and
-# forgets on disconnect.
+# The listings are the truth. MUME counts namesakes by their place in its own list ("2.helm"), so
+# between listings the carried list is in doubt: carried_word() is the one way to name a carried
+# thing, and ask_carried() the one way the list is read again (docs/current/session-and-protocol.md).
 #
 # The inventory window is built on this elsewhere; the functions marked Stub below are the places
 # that still have nothing behind them.
@@ -38,6 +35,7 @@ signal equipment_changed(items: Array)
 ## without slot and label.
 signal inventory_changed(items: Array)
 signal inventory_cut
+signal carried_doubt_changed
 ## MMapper.Char.Container arrived: `key` is "keyword|where" (see container_key()), and
 ## `listing` has keyword, where (empty when unknown), closed and items.
 signal container_changed(key: String, listing: Dictionary)
@@ -55,6 +53,19 @@ signal peeked(owner: String, items: Array)
 const CONTAINERS_KEPT: int = 8
 ## How many other people's equipment is kept.
 const OTHERS_KEPT: int = 16
+const DOUBT_WAIT_S: float = 3.0
+const ASK_RETRY_S: float = 1.0
+const REFUSED_WAIT_S: float = 3.0
+const LISTING_WAIT_S: float = 10.0
+const CUTS_ALLOWED: int = 2
+const GAINS: PackedStringArray = ["get", "remove", "receive"]
+const LOSSES: PackedStringArray = ["wear", "wield", "hold", "put", "drop", "give"]
+const USES_UP: PackedStringArray = ["eat"]
+const BRINGS_UNNAMED: PackedStringArray = ["butcher", "scalp", "cook", "empty"]
+const UNCLEAR: PackedStringArray = ["unknown", "ambiguous"]
+const READING: String = "Reading your inventory again…"
+const ASKING: String = "Asking what you carry…"
+const PARTLY: String = "Only part of what you carry was listed. Type inventory to list it all."
 
 ## The player's equipment, in MUME's order. Repeated slots (two fingers, several things on the
 ## belt) keep that order.
@@ -84,6 +95,23 @@ var classifier: ItemClassifier = null
 var _link: MumeLink = null
 var _doubted: Dictionary = {}
 
+var quiet: QuietRead = null
+var sink: CommandSink = null
+var carried_doubted: bool = false
+var carried_unclear: bool = false
+var carried_gains: int = 0
+var _wanted: bool = false
+var _asking: bool = false
+var _ask_in: float = 0.0
+var _cuts: int = 0
+var _doubts: int = 0
+var _asked_at: int = -1
+var _commands: Dictionary = {}
+
+func ask_through(reader: QuietRead, commands: CommandSink) -> void:
+	quiet = reader
+	sink = commands
+
 func listen(link: MumeLink) -> void:
 	if _link == link:
 		return
@@ -106,6 +134,7 @@ func receive(package: String, payload: Variant) -> void:
 		Protocol.MMAPPER_CHAR_ITEM:
 			on_item(payload)
 		Protocol.MMAPPER_CHAR_COMMAND:
+			on_command(payload)
 			command_observed.emit(payload)
 
 func on_equipment(payload: Dictionary) -> void:
@@ -129,12 +158,31 @@ func on_inventory(payload: Dictionary) -> void:
 		show_peek(_text(payload.get("owner")), items)
 		return
 	if Protocol.cut_short(payload):
-		inventory_cut.emit()
+		on_carried_cut()
 		return
+	var behind: bool = _asked_at >= 0 and _asked_at != _doubts
 	inventory = items
 	inventory_known = true
 	inventory_received += 1
+	carried_doubted = behind
+	carried_unclear = behind
+	_wanted = false
+	_asking = false
+	_asked_at = -1
+	_cuts = 0
+	_ask_in = ASK_RETRY_S
 	inventory_changed.emit(inventory)
+
+func on_carried_cut() -> void:
+	_asking = false
+	_asked_at = -1
+	if _wanted or carried_doubted:
+		_cuts += 1
+		_ask_in = ASK_RETRY_S
+	inventory_cut.emit()
+	if carried_given_up():
+		_wanted = false
+		carried_doubt_changed.emit()
 
 func on_container(payload: Dictionary) -> void:
 	var keyword: String = _text(payload.get("keyword"))
@@ -159,9 +207,146 @@ func on_container(payload: Dictionary) -> void:
 func on_item(event: Dictionary) -> void:
 	last_event = event
 	events_received += 1
-	if str(event.get("action", "")) != "refused":
-		doubt_containers(_text(event.get("item")), _text(event.get("container")))
+	var action: String = _text(event.get("action"))
+	var item: String = _text(event.get("item"))
+	if action != "refused":
+		doubt_containers(item, _text(event.get("container")))
+	if action in GAINS:
+		carried_gained(item)
+	elif action in LOSSES:
+		carried_lost(item)
+	elif action == "light":
+		doubt_carried()
 	item_event.emit(event)
+
+func on_command(event: Dictionary) -> void:
+	var id: String = _text(event.get("id"))
+	var status: String = _text(event.get("status"))
+	var action: String = _text(event.get("action"))
+	if action.is_empty():
+		action = _text(event.get("command")).strip_edges().get_slice(" ", 0).to_lower()
+	if action.is_empty():
+		action = _text(_commands.get(id))
+	if status == "pending":
+		if not id.is_empty():
+			_commands[id] = action
+		return
+	_commands.erase(id)
+	if status == "refused":
+		return
+	if action in BRINGS_UNNAMED or (status in UNCLEAR and (action in GAINS or action in LOSSES)):
+		carried_unknown()
+	elif action in USES_UP:
+		doubt_carried()
+
+func carried_gained(item: String) -> void:
+	carried_gains += 1
+	if item.is_empty():
+		carried_unknown()
+		return
+	if inventory_known:
+		inventory.push_front({"name": item, "count": 1, "condition": null, "flags": PackedStringArray(), "text": item})
+	doubt_carried()
+
+func carried_lost(item: String) -> void:
+	var name_lost: String = item.strip_edges().to_lower()
+	for i: int in range(inventory.size()):
+		if str(inventory[i]["name"]).to_lower() == name_lost:
+			var left: int = int(inventory[i]["count"]) - 1
+			if left > 0:
+				inventory[i]["count"] = left
+			else:
+				inventory.remove_at(i)
+			break
+	doubt_carried()
+
+func carried_unknown() -> void:
+	carried_unclear = inventory_known
+	doubt_carried()
+
+func doubt_carried() -> void:
+	_doubts += 1
+	if not inventory_known:
+		return
+	_cuts = 0
+	if not carried_doubted:
+		carried_doubted = true
+		if not _asking:
+			_ask_in = DOUBT_WAIT_S
+	carried_doubt_changed.emit()
+
+func carried_word(items: Array, index: int, moving: bool = false) -> String:
+	if classifier == null or not inventory_known or index < 0 or index >= items.size():
+		return ""
+	if not carried_doubted and not moving:
+		return classifier.target_in(items, index)
+	if carried_unclear:
+		return ""
+	var item: Dictionary = items[index]
+	var word: String = classifier.keyword(_text(item.get("name")), TypedRead.int_of(item, "count", 1))
+	return word if answering(items, word) == 1 and answering(inventory, word) <= 1 else ""
+
+func answering(items: Array, word: String) -> int:
+	return classifier.nth_in(items, items.size(), word) - 1
+
+func carried_note() -> String:
+	if carried_given_up():
+		return PARTLY
+	if not inventory_known:
+		return ASKING
+	return READING if carried_doubted else ""
+
+func carried_wanted() -> bool:
+	return (_wanted or carried_doubted) and not carried_given_up()
+
+func want_carried(after: float = 0.0) -> void:
+	_wanted = true
+	_cuts = 0
+	if _asking:
+		return
+	_ask_in = after
+	if after <= 0.0 and not ask_carried():
+		_ask_in = ASK_RETRY_S
+
+func carried_asked() -> bool:
+	return _asking
+
+func carried_given_up() -> bool:
+	return _cuts >= CUTS_ALLOWED
+
+func ask_carried() -> bool:
+	if _asking:
+		return false
+	if quiet != null and quiet.quiet >= 1:
+		_asking = quiet.ask("inventory", on_carried_reply, AutoCommands.SOURCE_INVENTORY) != QuietRead.Way.NONE
+		_asked_at = _doubts if _asking else -1
+	elif sink != null and _commands.is_empty():
+		_asking = sink.send_auto("inventory", AutoCommands.SOURCE_INVENTORY)
+	if _asking:
+		_ask_in = LISTING_WAIT_S
+	return _asking
+
+func on_carried_reply(reply: Dictionary) -> void:
+	if _asking and _text(reply.get("status")) != "done":
+		_asking = false
+		_asked_at = -1
+		_ask_in = REFUSED_WAIT_S
+
+func _process(delta: float) -> void:
+	FrameBudget.begin(&"session.char_items")
+	process_frame_work(delta)
+	FrameBudget.end(&"session.char_items")
+
+func process_frame_work(delta: float) -> void:
+	if not _asking and not carried_wanted():
+		return
+	_ask_in -= delta
+	if _ask_in > 0.0:
+		return
+	_asking = false
+	_asked_at = -1
+	if carried_wanted() and not ask_carried():
+		_ask_in = ASK_RETRY_S
 
 func doubt_containers(item: String, container_name: String) -> void:
 	var moved: bool = classifier == null or bool(classifier.classify(item).container)
@@ -175,6 +360,13 @@ func forget() -> void:
 	inventory.clear()
 	equipment_known = false
 	inventory_known = false
+	carried_doubted = false
+	carried_unclear = false
+	_wanted = false
+	_asking = false
+	_asked_at = -1
+	_cuts = 0
+	_commands.clear()
 	containers.clear()
 	_doubted.clear()
 	others.clear()

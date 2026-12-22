@@ -65,6 +65,9 @@ func run() -> void:
 	cut_checks()
 	others_checks()
 	accessor_checks()
+	doubt_checks()
+	word_checks()
+	asking_checks()
 	await feature_checks()
 	if failed:
 		print("char items smoke FAILED")
@@ -124,8 +127,7 @@ func protocol_checks() -> void:
 	check(str(events[0]["action"]) == "wear" and str(events[0]["slot"]) == "belt", "a pouch onto the belt")
 	check(str(events[1]["reason"]) == "slot-taken", "a refusal with its reason")
 	check(items.last_event == events[1], "the last event is kept")
-	# The listings are the truth: an event does not change them.
-	check(items.equipment.size() == 3 and items.inventory.size() == 2, "events leave the listings alone")
+	check(items.equipment.size() == 3 and items.inventory.size() == 2, "a line about a thing no listing named takes nothing out of the listings")
 
 	# Somebody else's packages, and nonsense, change nothing.
 	link.receive('MMapper.Room.Container {"action":"open","result":"opened","target":"chest","text":"Ok."}')
@@ -235,6 +237,132 @@ func accessor_checks() -> void:
 	check(items.equipment.is_empty() and items.containers.is_empty() and not items.equipment_known,
 		"forget() leaves nothing behind")
 	items.free()
+
+func listed(names: Array[String]) -> Dictionary:
+	return {"owner": "you", "peek": false, "items": names.map(
+		func(given: String) -> Dictionary: return {"name": given, "count": 1, "condition": null, "flags": []})}
+
+func carrying(names: Array[String]) -> CharItems:
+	var items: CharItems = CharItems.new()
+	items.classifier = ItemClassifier.new()
+	items.on_inventory(listed(names))
+	return items
+
+func names_of(items: CharItems) -> Array[String]:
+	var names: Array[String] = []
+	for item: Dictionary in items.inventory:
+		names.append(str(item["name"]))
+	return names
+
+func words_of(items: CharItems) -> Array[String]:
+	var words: Array[String] = []
+	for i: int in range(items.inventory.size()):
+		words.append(items.carried_word(items.inventory, i))
+	return words
+
+func doubt_checks() -> void:
+	var names: Array[String] = ["a great helm", "a long sword"]
+	for action: String in ["get", "remove", "receive", "wear", "wield", "hold", "put", "drop", "give", "light"]:
+		var each: CharItems = carrying(names)
+		each.on_item({"action": action, "item": "a great helm", "text": "Ok."})
+		check(each.carried_doubted and not each.carried_unclear, "%s puts the carried list in doubt" % action)
+		each.free()
+	for action: String in ["refused", "examine"]:
+		var each: CharItems = carrying(names)
+		each.on_item({"action": action, "item": "a great helm", "text": "No."})
+		check(not each.carried_doubted, "%s does not" % action)
+		each.free()
+	for case: Array in [["eat", "done", true, false], ["butcher", "done", true, true], ["scalp", "done", true, true], ["cook", "done", true, true],
+			["empty", "done", true, true], ["get", "unknown", true, true], ["put", "ambiguous", true, true], ["get", "refused", false, false],
+			["butcher", "refused", false, false], ["examine", "unknown", false, false], ["look", "done", false, false]]:
+		var each: CharItems = carrying(names)
+		each.on_command({"id": "c1", "command": "%s it" % case[0], "action": case[0], "status": "pending"})
+		check(not each.carried_doubted, "%s sent changes nothing yet" % case[0])
+		each.on_command({"id": "c1", "status": case[1]})
+		check(each.carried_doubted == case[2] and each.carried_unclear == case[3], "%s, %s: in doubt %s, nothing sure %s" % case)
+		each.free()
+
+	var items: CharItems = carrying(names)
+	items.on_item({"action": "get", "item": "a pot helm", "text": "You get a pot helm."})
+	check(names_of(items) == ["a pot helm", "a great helm", "a long sword"], "a thing gained goes first, as MUME lists it: %s" % [names_of(items)])
+	items.on_item({"action": "drop", "item": "A Great Helm", "text": "You drop a great helm."})
+	check(names_of(items) == ["a pot helm", "a long sword"], "a thing lost goes: %s" % [names_of(items)])
+	items.on_inventory(listed(names).merged({"complete": false}, true))
+	check(items.carried_doubted and names_of(items).size() == 2, "a list cut at the pager settles nothing")
+	items.on_inventory(listed(names).merged({"owner": "Bill", "peek": true}, true))
+	check(items.carried_doubted, "nor a peek at another's")
+	items.on_container({"keyword": "pack", "where": "carried", "closed": false, "items": []})
+	items.on_equipment({"owner": "you", "items": []})
+	check(items.carried_doubted, "nor a container's list or the worn one")
+	items.on_inventory(listed(names))
+	check(not items.carried_doubted and items.carried_note().is_empty() and names_of(items) == names, "the whole carried list does")
+	items.carried_unknown()
+	items.forget()
+	check(not items.carried_doubted and not items.carried_unclear and not items.carried_wanted(), "forget() leaves no doubt behind")
+	items.free()
+
+func word_checks() -> void:
+	var names: Array[String] = ["a great helm", "a long sword", "a pot helm"]
+	var items: CharItems = carrying(names)
+	check(words_of(items) == ["helm", "sword", "2.helm"], "right after a listing each is named by its place: %s" % [words_of(items)])
+	items.on_item({"action": "get", "item": "a steel helm", "text": "You get a steel helm."})
+	check(words_of(items) == ["", "", "sword", ""], "a third helm gained: no helm has a sure name, the sword does: %s" % [words_of(items)])
+	items.on_item({"action": "drop", "item": "a steel helm", "text": "You drop a steel helm."})
+	items.on_item({"action": "drop", "item": "a pot helm", "text": "You drop a pot helm."})
+	check(words_of(items) == ["helm", "sword"], "the last helm has the word for itself: %s" % [words_of(items)])
+	check(items.carried_note() == CharItems.READING, "and the list is still being read again")
+	items.carried_unknown()
+	check(words_of(items) == ["", ""], "where nobody knows what changed, nothing has a sure name: %s" % [words_of(items)])
+	items.on_inventory(listed(names))
+	check(words_of(items) == ["helm", "sword", "2.helm"], "until the listing: %s" % [words_of(items)])
+	items.free()
+
+func asking_checks() -> void:
+	var items: CharItems = CharItems.new()
+	items.classifier = ItemClassifier.new()
+	var reader := QuietRead.new()
+	reader.playing = true
+	reader.quiet = 1
+	var asked: Array[Dictionary] = []
+	reader.send_package = func(_package: String, payload: Dictionary) -> bool:
+		asked.append(payload)
+		return true
+	items.ask_through(reader, null)
+	items.process_frame_work(60.0)
+	check(asked.is_empty(), "nothing is asked while nobody wants the list")
+	var names: Array[String] = ["a great helm", "a long sword"]
+	items.on_inventory(listed(names))
+	items.on_item({"action": "drop", "item": "a great helm", "text": "You drop a great helm."})
+	items.process_frame_work(CharItems.DOUBT_WAIT_S / 2.0)
+	items.on_item({"action": "get", "item": "a great helm", "text": "You get a great helm."})
+	check(asked.is_empty(), "a change waits a moment for the next one")
+	items.process_frame_work(CharItems.DOUBT_WAIT_S / 2.0)
+	check(asked.size() == 1 and asked[0]["text"] == "inventory", "then the list is asked for, once for both: %s" % [asked])
+	items.want_carried()
+	items.process_frame_work(1.0)
+	check(asked.size() == 1, "and not again while it is out")
+	reader.receive("MMapper.Input.Reply", {"id": asked[0]["id"], "text": "inventory", "status": "refused", "reason": QuietRead.NOT_IDLE})
+	items.process_frame_work(CharItems.REFUSED_WAIT_S)
+	check(asked.size() == 2, "refused, it is asked for again: %d" % asked.size())
+	items.on_item({"action": "get", "item": "a pot helm", "text": "You get a pot helm."})
+	items.on_inventory(listed(names))
+	check(items.carried_doubted, "a list asked for before the last change may be older than it, so it settles nothing")
+	reader.receive("MMapper.Input.Reply", {"id": asked[1]["id"], "text": "inventory", "status": "done"})
+	items.process_frame_work(CharItems.ASK_RETRY_S)
+	check(asked.size() == 3, "and another is asked for: %d" % asked.size())
+	for _cut: int in range(CharItems.CUTS_ALLOWED):
+		items.on_inventory(listed(names).merged({"complete": false}, true))
+		reader.receive("MMapper.Input.Reply", {"id": asked[-1]["id"], "text": "inventory", "status": "done"})
+		items.process_frame_work(CharItems.ASK_RETRY_S)
+	check(asked.size() == 4 and items.carried_note() == CharItems.PARTLY and items.carried_doubted,
+		"cut twice, the asking stops, the window says so and the doubt stays: %d" % asked.size())
+	items.process_frame_work(60.0)
+	check(asked.size() == 4, "and stays stopped")
+	items.on_item({"action": "drop", "item": "a long sword", "text": "You drop a long sword."})
+	items.process_frame_work(CharItems.DOUBT_WAIT_S)
+	check(asked.size() == 5, "until something changes again: %d" % asked.size())
+	items.free()
+	reader.free()
 
 func feature_checks() -> void:
 	var app := FakeApp.new()
