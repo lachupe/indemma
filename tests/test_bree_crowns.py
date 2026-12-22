@@ -6,7 +6,7 @@ import json
 import os
 import unittest
 
-from tools.house_lab import bree, bree_crowns, plan
+from tools.house_lab import bree, bree_crowns, part_mesh, plan
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CROWNS_PATH = os.path.join(ROOT, "data", "house_kit", "bree_crowns.json")
@@ -68,6 +68,25 @@ class BreeCrownsTest(unittest.TestCase):
                     doors = [p for p in rows if p["part"] == "door" and p["key"].endswith("/lintel")]
                     self.assertEqual([p["size"][0] for p in doors], frame["way"][2:3], (anchor, side))
         self.assertGreater(framed, 100)
+
+    def test_an_inn_sign_hangs_clear_of_the_door_and_the_walk(self):
+        low, high = part_mesh.bounds(part_mesh.read(bree_crowns.ROOT / "assets" / "house_parts" / "inn-sign.glb"))
+        with open(CROWNS_PATH, encoding="utf-8") as handle:
+            crowns = json.load(handle)["crowns"]
+        with open(bree_crowns.OUT_PATH.parent / "materials.json", encoding="utf-8") as handle:
+            materials = json.load(handle)["materials"]
+        signs = 0
+        for crown in crowns.values():
+            for sign in [p for p in crown["placements"] if p["part"] == "inn_sign"]:
+                signs += 1
+                self.assertEqual(sign["yaw"], 0.0, "south front")
+                self.assertGreater(sign["origin"][1] + low[1], 2.4)
+                self.assertTrue(os.path.exists(bree_crowns.ROOT / materials[sign["material"]]["picture"].removeprefix("res://")))
+                for p in crown["placements"] + crown["miniature_ground"]:
+                    if p["key"].rpartition("/")[2].startswith(("jamb", "lintel", "sill", "shutter")) and p["yaw"] == 0.0 and p["shape"] == "box" and abs(p["origin"][2] - sign["origin"][2]) < 1:
+                        apart = [abs(p["origin"][i] - sign["origin"][i] - (low[i] + high[i]) / 2) - (p["size"][i] + high[i] - low[i]) / 2 for i in (0, 1)]
+                        self.assertGreater(max(apart), 0.0, p["key"])
+        self.assertGreater(signs, 0)
 
     def test_exterior_boards_do_not_replace_the_indoor_finish(self) -> None:
         fixture = bree._westhill_house("sample", "Sample", 1, "plank", "warm_cream", "kopfband", "shuttered")

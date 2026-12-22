@@ -1,11 +1,13 @@
 # tier: unit
 from __future__ import annotations
 
+import json
 import random
 import unittest
 from dataclasses import replace
 
 from tools.house_lab import bree, bree_crowns, checks, framing, plan
+from tools.house_lab import parts as P
 
 
 def faults(fixture: plan.Fixture) -> list[str]:
@@ -51,6 +53,58 @@ class Framing(unittest.TestCase):
                 for member in framing.wall(low, high, 0.3, 3.93, 4.15, gaps, pattern):
                     if member.kind != "brace":
                         self.assertFalse([g for g in gaps if _crosses(member, g)], f"{pattern} {member}")
+
+
+def exported(crown: dict) -> dict:
+    rows = crown["miniature_ground"] + crown["placements"]
+    return {"placements": [dict(p, roll=p.get("roll", 0.0), local={"origin": p["origin"], "yaw": p["yaw"]}) for p in rows]}
+
+
+class ExportedFraming(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.crowns = json.loads(bree_crowns.OUT_PATH.read_text(encoding="utf-8"))["crowns"]
+
+    def test_the_exported_timbers_meet(self) -> None:
+        for anchor, crown in self.crowns.items():
+            self.assertEqual(checks.timber_faults(exported(crown)), [], anchor)
+
+    def test_the_frame_lies_on_the_wall_it_is_laid_on(self) -> None:
+        half = float(P.CELL) / 2
+        for anchor, crown in self.crowns.items():
+            for room, sides in crown.get("frames", {}).items():
+                x, y = crown["offsets"][crown["rooms"].index(room)]
+                for side, frame in sides.items():
+                    axis, hand, middle = {"north": (2, -1, -y), "south": (2, 1, -y), "east": (0, 1, x), "west": (0, -1, x)}[side]
+                    for at in frame["rows"]:
+                        p = crown["miniature_ground"][at]
+                        if p["part"] in framing.TIMBERS:
+                            back = hand * (p["origin"][axis] - 2 * half * middle) - half - p["size"][2] / 2
+                            self.assertAlmostEqual(back, frame["out"], delta=0.011, msg=f"{anchor} {side} {p['key']}")
+
+    def test_a_ground_row_belongs_to_one_side(self) -> None:
+        for anchor, crown in self.crowns.items():
+            rows = [at for sides in crown.get("frames", {}).values() for frame in sides.values() for at in frame["rows"]]
+            self.assertEqual(len(rows), len(set(rows)), anchor)
+
+    def test_no_storey_stands_behind_a_free_ground_wall(self) -> None:
+        for size in ((1.0, 1.0), (1.25, 1.0)):
+            rows = {"1": [0.0, 0.0, *size, 0, 0.0, 1, "", "roofed", "INDOORS"], "2": [size[0] / 2 + 0.5, 0.0, 1.0, 1.0, 0, 0.0, 1, "", "roofed", "INDOORS"],
+                    "3": [0.0, -1.0, 1.0, 1.0, 0, 0.0, 1, "", "open", "CITY"]}
+            crown = bree_crowns._extract_crown(bree._westhill_house("house", "", 2, "plaster", "cream", "posts", "shuttered"), (8.0, 8.0), ["1"], [(0, 0)], {}, rows)
+            face, edge = float(bree_crowns.WALL_FACE), size[0] * float(P.CELL) / 2
+            walls = [p for p in crown["placements"] if p["part"] in ("wall", "plain_end")]
+            spans = [(p["size"][0], p["size"][2]) if p["yaw"] % 180 == 0 else (p["size"][2], p["size"][0]) for p in walls]
+            reach = {"east": max(p["origin"][0] + wide / 2 for p, (wide, _) in zip(walls, spans)), "west": min(p["origin"][0] - wide / 2 for p, (wide, _) in zip(walls, spans)),
+                     "south": max(p["origin"][2] + deep / 2 for p, (_, deep) in zip(walls, spans)), "north": min(p["origin"][2] - deep / 2 for p, (_, deep) in zip(walls, spans))}
+            self.assertAlmostEqual(reach["east"], edge, places=2)
+            self.assertAlmostEqual(reach["west"], -edge - face, places=2)
+            self.assertAlmostEqual(reach["south"], 8 + face + float(P.TIMBER_HOUSE.jetty[0]), places=2)
+            self.assertAlmostEqual(reach["north"], -8 - face, places=2)
+
+    def test_the_plan_knows_the_live_wall(self) -> None:
+        text = (bree_crowns.ROOT / "src" / "runtime" / "world" / "side_kit_draw.gd").read_text(encoding="utf-8")
+        self.assertIn(f"const PROUD: float = {float(bree_crowns.WALL_FACE)}", text)
 
 
 def _crosses(member: framing.Member, gap: framing.Gap) -> bool:
