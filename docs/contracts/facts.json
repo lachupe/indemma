@@ -15053,7 +15053,7 @@
    "sees": "a house whose floor is a slab over a place's river: its floor is not the land under it, and its way down opens on dry ground",
    "stage": "3 bake Python",
    "owner": "bake/sockets/waterway.py:slabs",
-   "record": "data/world/surface.json plates[].slab (its floor is a slab, the land at its centre the river's bed), decided once on the plates' final centres (planes_faces_stage.contract()) from plates[].channel and plates[].built_floor (waterway.mark(): the river under the room, and layout_hand.json built_floor of a room over it)",
+   "record": "data/world/surface.json plates[].slab (its floor is a slab, the land at its centre the river's bed), true or false on every plate with plates[].built_floor, decided on the plates' centres as the surface step leaves them (waterway.mark()) and again as the planes stage does (planes_faces_stage.contract()), from plates[].channel and plates[].built_floor (waterway.mark(): the river under the room, and layout_hand.json built_floor of a room over it)",
    "readers": [
     "bake/planes/planes_faces_stage.py",
     "bake/water/water_verdict.py",

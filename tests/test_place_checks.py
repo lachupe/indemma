@@ -16,6 +16,7 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake import recipe  # noqa: E402
+from bake.planes import planes_faces_stage  # noqa: E402
 from bake.room_rules import model_doors  # noqa: E402
 from bake.room_rules.side_records import kit_house  # noqa: E402
 from bake.side_plan import side_record  # noqa: E402
@@ -100,7 +101,6 @@ class SlabOverTheRiver(unittest.TestCase):
     def plates(self, built, rect=(1.7, 1.75, 0.625, 0.5)):
         plates = {"9": {"f": self.FLOOR, "c": [rect[0] + rect[2] / 2, rect[1] + rect[3] / 2]}}
         waterway.mark([river()], {"9": {"cls": "indoor", "rect": rect, "built_floor": built}}, plates)
-        waterway.slabs(plates)
         return plates
 
     def test_a_slab_over_a_sound_channel_agrees_with_the_land_and_a_land_floor_does_not(self):
@@ -115,21 +115,27 @@ class SlabOverTheRiver(unittest.TestCase):
         from bake.water import water_verdict
         plates = self.plates(True, (1.7, 2.1, 0.625, 0.5))
         self.assertTrue(plates["9"]["built_floor"])
-        self.assertNotIn("slab", plates["9"])
+        self.assertIs(plates["9"]["slab"], False)
         fine, _water, _mask = land(river())
         self.assertEqual(water_verdict.plate_faults(fine, BOX, plates, {}), [])
         self.assertEqual([f[0] for f in water_verdict.plate_faults(fine - 1.0, BOX, plates, {})], ["9"])
 
-    def test_the_slab_is_decided_on_the_centre_the_planes_stage_gave(self):
+    def test_a_world_without_the_planes_stage_has_its_slabs(self):
+        self.assertIs(self.plates(True)["9"]["slab"], True)
+        self.assertNotIn("slab", self.plates(False)["9"])
+
+    def test_the_planes_stage_decides_again_on_the_centre_it_gave(self):
         over, beside = [2.0125, 2.0], [2.0125, 2.35]
         for first, last, slab in ((over, beside, False), (beside, over, True)):
             for kind in ({}, {"kind": "floor"}, {"kind": "built"}, {"kind": "bridge"}):
                 plates = {"9": {"f": self.FLOOR, "c": list(first), **kind}}
                 waterway.mark([river()], {"9": {"cls": "indoor", "rect": (1.7, 1.75, 0.625, 0.5), "built_floor": True}}, plates)
-                self.assertNotIn("slab", plates["9"], "mark() runs before the centres are final")
+                self.assertIs(plates["9"]["slab"], not slab)
                 plates["9"]["c"] = last
                 waterway.slabs(plates)
-                self.assertEqual(plates["9"].get("slab", False), slab, (first, last, kind))
+                self.assertIs(plates["9"]["slab"], slab, (first, last, kind))
+        contract = inspect.getsource(planes_faces_stage.contract)
+        self.assertLess(contract.index("waterway.slabs(plates)"), contract.index('("bridge", "built")'), "for every plate, before a kind is passed over")
 
     def test_a_house_beside_the_river_and_a_place_not_laid_mark_nothing(self):
         self.assertEqual(set(self.plates(True, (1.7, 2.6, 0.625, 0.5))["9"]), {"f", "c"})
