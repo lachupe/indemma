@@ -84,3 +84,7 @@ The user: "What is wrong with the inventory? Align with C++ and testing sessions
 ## Split confirmed by the C++ side, 2026-12-22
 
 Answers to carried-numbers-1222.md, by reading on libraries 3b9f3ba4. The client (CharItems) alone knows that the carried list is out of date and asks after every clear change; FEAT.715 step 5 reads only after an unclear costly command. No new item event for eat, drink or butcher: MMapper.Char.Command already tells them (CharItems.command_observed), doubt on any status but refused. Ask by QuietRead: the core answers the pager and publishes the list once, whole (TestPager quietItemsTest, for equipment; needs 3b9f3ba4 on main). A gain is first in 109 of 120 cases, so it sets the doubt for namesakes as well. Theft, burning out and crumbling have no signal: the poll stays. Play server: things first, `N.word` and the refusal are about 20 lines in stand_in.py, to be built with the fix after FEAT.707 is on main. This replaces point 4 of the note above for get, remove and receive.
+
+## Play server follow-up, 2026-12-22
+
+Filed as FEAT.732: keeper with sell, numbered things and a pager in the stand-in. Its first point (order and numbers) may be built with this ticket.
