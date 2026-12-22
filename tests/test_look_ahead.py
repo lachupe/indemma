@@ -447,8 +447,7 @@ class LandingStopsIt(unittest.TestCase):
         """The bake it waited for may have gone red and started one: a stop before the wait would miss it."""
         call = "bake.look_ahead stop"
         for script, turn, stop, work in (("bake/release.sh", "flock -n 9", call, "ready_or_stop \"$SCRATCH"),
-                                         ("tools/land.sh", 'note "first in the landing queue"', "\nlook_ahead_stop\n", "export LANDING_QUEUE_HELD=1"),
-                                         ("tools/land.sh", '" (no worktree made yet)"', "\n  look_ahead_stop\n", "disk_floor_ok"),
+                                         ("tools/land.sh", 'note "first in the landing queue"', "|| look_ahead_stop\n", "export LANDING_QUEUE_HELD=1"),
                                          ("tools/land_package.sh", "\nland_turn_release\n", call, 'job_record "package-')):
             with open(os.path.join(ROOT, script), encoding="utf-8") as handle:
                 text = handle.read()

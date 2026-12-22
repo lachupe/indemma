@@ -819,6 +819,24 @@ class LandFromSha(LandBase):
         self.assertIn("DISK FLOOR", done.stderr)
         self.assertFalse(self.made("x2").exists())
 
+    def test_a_look_aheads_copy_never_keeps_a_landing_under_the_disk_floor(self):
+        """Its copy may leave less than the floor free: whatever the options, it is stopped and the floor asked again (BAKE.173)."""
+        sha = self.branch_sha()
+        stubs, copy_kept = Path(self.tmp.name, "stubs"), Path(self.tmp.name, "look-ahead-copy")
+        stubs.mkdir()
+        (stubs / "df").write_text('#!/usr/bin/env bash\nfree=500; [[ ! -e "$STUB_COPY" ]] || free=5\necho head\n'
+                                  'echo "disk 0 0 $(( free * 1048576 )) 0% /stub"\n')
+        (stubs / "df").chmod(0o755)
+        (self.main / "bake/look_ahead.py").write_text("import os, sys\nassert sys.argv[1:] == ['stop']\nos.remove(os.environ['STUB_COPY'])\n")
+        env = {"PATH": "%s:%s" % (stubs, self.env.get("PATH", os.environ["PATH"])), "STUB_COPY": str(copy_kept), "DISK_FLOOR_GB": "40"}
+        for number, options in enumerate((["--no-tests"], ["--gate", "--dry-run"], ["--gate"])):
+            with self.subTest(options):
+                copy_kept.write_text("")
+                done = self.land(self.main, f"--sha={sha}", f"--name=y{number}", *options, **env)
+                self.assertNotEqual(done.returncode, 6, done.stdout + done.stderr)
+                self.assertNotIn("DISK FLOOR", done.stderr)
+                self.assertFalse(copy_kept.exists())
+
     def test_no_worktree_while_it_waits_in_the_queue(self):
         sha = self.branch_sha()
         lock = self.main / ".git/landing-queue.lock"
