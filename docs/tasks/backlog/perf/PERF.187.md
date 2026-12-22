@@ -13,36 +13,30 @@ topic_plan: "docs/plan/shader-track.md"
 # PERF.187 — The sky works out the stars by day and its air twice a pixel for values the whole sky shares
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The user, 2026-12-22, verbatim, relayed by the session "Shader": "make sure you eradicate silly, stupid, unnecessary and slow things out of our shaders. Make sure to analyse them from two perspectives - slow, minimal settings laptops and normal big desktops." Found by the session "Shader code audit" (<storage>/topics/shader-audit-1222/findings.md, item 12).
+Outcome: the sky shader skips the stars where their weight is 0 (by day, sky_dome.gdshaderinc:356 multiplies them by 0), and the
+values of `air()` that are the same for the whole sky are worked out once (per frame, or as uniforms), not twice per pixel. The same
+pictures.
+Depends on: FEAT.723 (retires the volumetric clouds in the same include; start from main after it lands).
+Constraints: no look change; a value moved to the CPU must give the same result within a pixel step (prove by pixel difference).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: SkyDome (src/runtime/render/sky_dome.gd) and its shader include.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Pixel difference 0 (or stated per channel if a CPU value rounds differently) of a day sky, a night sky with stars, and a dusk sky.
+- Weak-chip and RTX ns per pixel of the sky before and after.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: shader_compile_smoke, weather_smoke. Deep: three sky pictures in the track's picture batch.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed from the audit by the Shaders track.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Next action: a worker of the Shaders track.
+Blockers / unverified: none

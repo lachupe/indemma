@@ -13,36 +13,34 @@ topic_plan: "docs/plan/shader-track.md"
 # PERF.186 — Props and rocks pay for noise they do not need: gloss noise at any distance, and the old rock noise laid over the scanned rock
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The user, 2026-12-22, verbatim, relayed by the session "Shader": "make sure you eradicate silly, stupid, unnecessary and slow things out of our shaders. Make sure to analyse them from two perspectives - slow, minimal settings laptops and normal big desktops." Found by the session "Shader code audit" (<storage>/topics/shader-audit-1222/findings.md, items 3 and 4; P1 of docs/plan/shader-review-1221.md); plan step 7.
+Outcome: (a) the props' gloss noise (palette.gdshaderinc:423: two 3D noises per pixel at any distance, moving roughness by at most
++-0.06 on plain props, +-0.10 on others) fades out by pixel size as surface_detail() does and is skipped at 0; a constant on the
+Minimum and Laptop presets. (b) rock_mass.gd rock_material() no longer gives every rock DETAIL_ROCK when the scanned rock pictures are
+there, so surface_detail()'s seven 3D noises (palette.gdshaderinc:268-284) stop lying over the scanned rock (cave_shell_draw.gd
+shell_rock() inherits it).
+Evidence (audit, weak = arch's small AMD chip, ns per pixel): props 1.54 -> 0.60 without the gloss noise, 0.68 with a fade by pixel
+size (palette, palette_both, palette_cut, tuft, frame_soil have it). Rock mass 3.77 -> 0.71, cave wall 6.29 -> 1.94 weak; RTX rock
+mass 0.15 -> 0.06, cave 0.89 -> 0.88 (the parallax is the RTX cost). A part of the cave change (6.3 -> 5.0) is proven the same picture.
+Constraints: (a) hardly visible, (b) the rock gets a shade calmer and lighter near the camera: both need the user's look before landing.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: palette.gdshaderinc and the rock owners (`tools/facts.py who palette`, rock_mass.gd, cave_shell_draw.gd).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Weak-chip and RTX ns per pixel before and after for props, a rock mass and a cave wall.
+- Before/after pictures: a prop close and at play distance; one cave and one cliff near; the user's look.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: shader_compile_smoke; warm_pick_smoke if a material changes. Deep: the pictures above in the track's picture batch.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed from the audit by the Shaders track.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Next action: a worker of the Shaders track.
+Blockers / unverified: none
