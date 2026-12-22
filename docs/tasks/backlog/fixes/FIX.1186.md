@@ -58,3 +58,7 @@ Implemented: none
 Validation: none
 Next action: write the release in the worker run's end (or in the reviewed/cancel control) and its test.
 Blockers / unverified: none
+
+## Left open by the review 2026-12-22
+
+A second reviewer found nothing against b3419188bf, but the HOLD 4b47dbc47894 has no recorded answer from the reviewer's side. Missing: that answer. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
