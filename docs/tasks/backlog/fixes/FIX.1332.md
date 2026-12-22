@@ -6,7 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "TestMumeCore: a drop at the password prompt and a reconnect, a rent and another character, and the Log's rules after a change of character, as the acceptance says"}
+worker_size: "medium"
+topic_plan: "self"
+fast_check: "indemma-libs TestMumeCore"
+deep_check: "indemma-libs ctest, all suites"
 ---
 
 # FIX.1332 — State of the last connection or character carries over: echo stays off, the position sync and the Log keep the old one's room and hit points
