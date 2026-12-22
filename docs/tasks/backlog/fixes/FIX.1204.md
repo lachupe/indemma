@@ -14,6 +14,7 @@ implementers: ["60a59fa4", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "9ede0b25-032
 landed: "29f0ce902b17 2026-12-20"
 stage: "live"
 stage_note: "Coordinator \u00b7 scenario \u00b7 the dressing field variety rule check passes: no dense field repeats one model past the stated share unless the words name it"
+requests: ["de023230bdde834165d6e9763aeff632"]
 ---
 
 # FIX.1204 — Dressing props repeat one identical model in dense fields (the grey cones at Greenway): find their source and give the field the variety and count the room's words ask
@@ -57,3 +58,7 @@ Blockers / unverified: the look in game needs the bake (the game reads the bake'
 
 Capture rooms: 120512
 Look from the south at the field of grey cones.
+
+## Request link 2026-12-22
+
+the cones half of the request is this ticket; the horse half was filed as MAPEDIT.1458 (requests de023230bdde834165d6e9763aeff632)
