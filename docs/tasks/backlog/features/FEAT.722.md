@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Client"
 verification: {"scenario": "#inspect shows what the attach shows, link up or down"}
 topic_plan: "self"
 fast_check: "tests/client_verbs_smoke.gd"
 deep_check: "quick_gate with the inspector's stand-in test"
+implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client"]
+stage: "in-progress"
+branch: "feat/722-inspect-tests-1222"
+worktree: "mume3d-c722"
+assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-c722", "branch": "feat/722-inspect-tests-1222", "started": "2026-12-22T01:32:16Z"}
 ---
 
 # FEAT.722 — #inspect: read the game's inspector from the built-in client, and #gd's value for the attach
