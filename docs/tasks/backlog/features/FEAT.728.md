@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "On the light tree kit every tree with own levels is drawn from its own middle level at its placed height, and a piece without levels keeps its stand-in"}
+topic_plan: "self"
+fast_check: "far_levels_smoke"
+deep_check: "tree_kit_switch_smoke"
 ---
 
 # FEAT.728 — Laptop setting: trees start at their own middle level instead of the simple stand-in trees
