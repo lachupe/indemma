@@ -50,3 +50,7 @@ Blockers / unverified: none
 ## Refresh 2026-12-22
 
 Landed 2026-12-19: 1b5d9eee90, 16 named scopes. "none (record only)" is older. Open: one laptop frame log without a nameless owner, the named check (tests/frame_budget_smoke.gd). Reviewed before landing (the record did not say so): PASS (status board, 2026-12-19).
+
+## Audit 2026-12-22
+
+The text is out of date: the work it asks for has landed. Evidence in <storage>/topics/ux-review-1221/hud-perf-study.md, the ticket table. What is still open is said there.
