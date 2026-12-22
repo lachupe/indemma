@@ -73,3 +73,7 @@ fix/settings-rules-1222 does not land. Client's merge/client-1222 does not cover
 ## Note 2026-12-22
 
 Agreed with Client: gaps 1, 2, 3 and 12 of rules-overlap.md (Line fate dialog) are ours, on top of Client's branch; Client sends the SHA with its hand-over and mends gaps 4, 5, 6, 10, 11 itself.
+
+## Note 2026-12-22
+
+Can start now: Client handed over feat/client-language-1222 @ 407759b05b7c8f802bcffddab2fb63cdfb513307 (lands after the 13:00 bake; replaces merge/client-1222 as the base). Build this ticket and FIX.1435 (Line fate loses label, {$1} and off state) as one small branch on it: gaps 1, 2, 3 and 12 of rules-overlap.md. Gaps 4, 5, 6, 10 and 11 are fixed in Client's branch.
