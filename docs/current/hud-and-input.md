@@ -268,6 +268,14 @@ imported AI reply that holds `#script` or `#gd` is left out (`InputProfile.refus
 hear lines and packages only while playing, send lines and commands at most `SENDS_A_SECOND` together, and their errors are shown with file and line
 (`ClientScripts.Faults`, a Logger). The file is compiled afresh at each start; the project's strict warnings do not bind it.
 
+**Conditions, sums and timers** (FEAT.545): `#if (EXPR) COMMAND`, `#else COMMAND` as the next command, and `#var n=(EXPR)`.
+`RuleExpression` (`src/runtime/hud/rule_expression.gd`) is the one evaluator: it reads names as tokens through
+`CommandEngine.value_of()`, so a value is never parsed, and it uses no engine `Expression`. A `#var` value in brackets that holds a bare
+word stays text. `RuleTimers` (`src/runtime/app/rule_timers.gd`) owns `#in` and `#at`: once each, the values kept at setting,
+bounds in its constants, run through `run_rule("timer LABEL", …)`, cleared by `SessionController.forget_features()` at link down and when
+the character leaves. `SendCap` holds the one cap on what actions, timers and scripts send in a second. While a rule or script runs,
+`CommandEngine.rule` names it: `CommandSink` echoes the line with it and does not count it as the player's input for the automatic commands' quiet.
+
 **Output zones** (`OutputZones`): `#show ZONE [TEXT]` shows TEXT (in an action with none, the matched line) in `log`
 (the Log, a line of the client's own), `comms`, `combat`, `group`, `info` (the console's sorted tabs; their strip is
 hidden, the full reader shows them), `notice` (beside the player frame, `HighlightNotice`), `banner` (over the fight

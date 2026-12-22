@@ -220,12 +220,17 @@ func _init(explorer_ports: Contexts) -> void:
 	scripts.remember = func() -> void: ports.ui.remember_settings()
 	scripts.said.connect(engine.said.emit)
 	engine.line_heard.connect(scripts.hear_line)
+	timers.engine = engine
+	timers.said.connect(engine.said.emit)
+	add(RuleTimers.IN, RuleTimers.ABOUT_IN, timers.run_in, "Rules", "Timer")
+	add(RuleTimers.AT, RuleTimers.ABOUT_AT, timers.run_at, "Rules", "Timer at a time")
 	add("script", ClientScripts.ABOUT, func(args: String, _c: Dictionary) -> void: scripts.run_command(args), "Scripts", "Script")
 	add("gd", ClientScripts.ABOUT_EXPRESSION, func(args: String, _c: Dictionary) -> void: scripts.run_expression(args), "Scripts", "Run GDScript")
 
 const EDITS: PackedStringArray = ["earlier", "later", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down"]
 var audio: AudioCommand
 var scripts := ClientScripts.new()
+var timers := RuleTimers.new()
 var land_zones: ZoneController
 
 func toggle_calls() -> void:
@@ -384,6 +389,7 @@ func setup() -> void:
 	ports.ui.hud.mount(_poll, Hud.Mount.ROOT)
 	_poll.start()
 	ports.ui.hud.mount(scripts, Hud.Mount.ROOT)
+	ports.ui.hud.mount(timers, Hud.Mount.ROOT)
 
 ## Lets go of everything that holds this runner, as the game is freed (MapExplorer, NOTIFICATION_PREDELETE). The
 ## engine keeps the runner's lambdas and methods (its Client commands, sinks and signal connections), and a lambda
@@ -436,6 +442,9 @@ func release() -> void:
 	scripts.remember = Callable()
 	if not scripts.is_inside_tree():
 		scripts.free()
+	timers.release()
+	if not timers.is_inside_tree():
+		timers.free()
 
 ## Escape in the dialog and text contexts, as the command line asks for it (ConsolePanel.dismiss_foreground). FIX.240
 ## (the user, 2026-10-17, over FEAT.57's decision 8: "escape does not stop scroll back, it first closes the dialogs. Even

@@ -355,7 +355,9 @@ func setup_link() -> void:
 				commands.engine.hear_output(text, go_ahead)
 	)
 	if commands != null:
-		commands.engine.listening = gate.playing
+		commands.engine.listening = func() -> bool: return gate.playing() and gate.driving()
+		var engine: CommandEngine = commands.engine
+		sink.rule_source = func() -> String: return engine.rule
 	PackageRouter.of(ports.session.link_now()).on_every(func(package: String, payload: Variant) -> void:
 		if commands != null and not commands.scripts.runs.is_empty() and gate.playing():
 			commands.scripts.hear_package(package, payload))
@@ -969,6 +971,8 @@ func on_link_state(state: String) -> void:
 
 func forget_features() -> void:
 	tell_receipts.forget()
+	if commands != null:
+		commands.timers.forget()
 	hud.group_calls().forget()
 	hud.quick.clear()
 	ground_cover.forget()
