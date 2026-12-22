@@ -1,15 +1,15 @@
 ---
 id: "FEAT.647"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "8bb0aaf7d347 2026-12-17"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FEAT.647 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+implementers: ["mume-e3 (b8c7cd3d-0cb1-5d05-b372-bd0ffed6b200)"]
+review: {"reviewer": "Orga reviewer subsession 2026-12-22 (Claude)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "ea2439f486", "verdict": "land", "check": ["test_status_page.py"], "source": "<storage>/orga-audit-1221/review-30.md", "landed": "8bb0aaf7d347 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FEAT.647 — Board job lines say what runs, for which ticket, by whom and how long
@@ -52,3 +52,14 @@ Blockers / unverified: <explicit, or none>
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-16. Judged SHA: 8bb0aaf7d3. That is the landed commit. Verdict: LAND, after a HOLD at 40b205c1d6. Original: <storage>/reviews/feat-647-review.md.
+
+## Independent review 2026-12-22 · ea2439f486 · Orga reviewer subsession 2026-12-22 (Claude)
+
+- reviewer: Orga reviewer subsession 2026-12-22 (Claude)
+- model: claude-opus-5-6
+- day: 2026-12-22
+- sha: ea2439f486
+- verdict: land
+- check: test_status_page.py
+- source: <storage>/orga-audit-1221/review-30.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
