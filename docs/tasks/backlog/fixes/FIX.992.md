@@ -1,7 +1,7 @@
 ---
 id: "FIX.992"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -11,7 +11,8 @@ topic_plan: "self"
 fast_check: "the recorded probe or named smoke"
 deep_check: "the recorded tour or picture check"
 landed: "d74f55ee1f 2026-12-07"
-stage: "live"
+implementers: ["Claude session of 2026-12-07, commit 9d39246a4f (session not recorded)"]
+review: {"reviewer": "Orga reviewer subsession 2026-12-22 (Claude)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "d74f55ee1f", "verdict": "land", "check": ["frame_budget_smoke"], "source": "<storage>/orga-audit-1221/review-30.md", "landed": "d74f55ee1f 2026-12-07", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.992 — Normal streaming omits named scope work from the shared frame budget
@@ -75,3 +76,14 @@ Notes from branch docs/render-proof-1207 copied 2026-12-16; branch deleted. This
 ## Audit 2026-12-20
 
 Recorded verified ancestor `d74f55ee1f` (`9d39246a4f`, frame budget accounting) and staged `live` for test proof/review.
+
+## Independent review 2026-12-22 · d74f55ee1f · Orga reviewer subsession 2026-12-22 (Claude)
+
+- reviewer: Orga reviewer subsession 2026-12-22 (Claude)
+- model: claude-opus-5-6
+- day: 2026-12-22
+- sha: d74f55ee1f
+- verdict: land
+- check: frame_budget_smoke
+- source: <storage>/orga-audit-1221/review-30.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
