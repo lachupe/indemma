@@ -250,8 +250,7 @@ func save(layer: InputProfile, then: Callable = Callable()) -> void:
 	elif layer.name.begins_with("include:") or layer.name == "system":
 		refused.fail("%s is read only: its lines are changed in core.txt or a character's file" % layer.name)
 	if not refused.error.is_empty():
-		refused.awaited = then.is_valid()
-		if refused.awaited:
+		if then.is_valid():
 			then.call(refused)
 		else:
 			refused.said.append(refused.error)
@@ -280,7 +279,7 @@ func finish_one(path: String) -> void:
 	if not _saves.has(path):
 		return
 	var held: RuleSave = _saves[path]
-	if held.saving():
+	while held.saving():
 		IoQueue.settle(path)
 		held.deliver()
 	_saves.erase(path)

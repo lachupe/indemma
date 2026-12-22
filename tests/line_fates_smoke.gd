@@ -50,6 +50,7 @@ func run() -> void:
 	await edits_in_one_write()
 	await while_saving(queue)
 	await fails_with_a_newer_save_waiting(queue)
+	await switched_with_a_newer_save_waiting(queue)
 	await switched_while_saving()
 	queue.flush_and_wait()
 	queue.close()
@@ -432,6 +433,12 @@ func edits_keep_the_rest() -> void:
 		var text: String = on_disk(ConfigTree.core_path(folder))
 		for line: String in one[3]:
 			check(text.contains(line + "\n"), "%s keeps what was not edited, %s: %s" % [key, line, text])
+	dialog.open_rule(made.rule_now(">part"))
+	dialog.pattern_field.text = "^Gandalf tells you"
+	dialog.save()
+	await until_saved(made)
+	check(not dialog.visible and on_disk(ConfigTree.core_path(folder)).contains("#mark >-part ^Gandalf tells you=%s bold notice\n" % colour),
+		"a part goes with the $1 it names: %s" % dialog.error_label.text)
 	check(made.core.actions.size() == 9, "every old rule gave way to its own lines: %s" % [made.core.actions.keys()])
 	check(level_of(made, entry("Rain falls")) == 2 and level_of(made, entry("Quux barks.")) == 3, "an off rule stays off, one that was on works")
 	dialog.free()
@@ -551,6 +558,25 @@ func fails_with_a_newer_save_waiting(queue: IoQueue) -> void:
 	var expected: Array[String] = ["gag ^Later", "gag ^Quux"]
 	check_eq(sorted_keys(made.core), expected, "the old rule stands in the client")
 	check_eq(sorted_keys(InputProfile.parsed(on_disk(core))), expected, "and the file follows it")
+
+func switched_with_a_newer_save_waiting(queue: IoQueue) -> void:
+	var folder: String = test_path("line-fate-newer-switch")
+	var core: String = ConfigTree.core_path(folder)
+	var made: CommandEngine = saved_engine(folder, "#gag ^Quux\n")
+	var level: Array[Array] = [["level", "^Quux=3"]]
+	block(core, true)
+	made.change_rules(level, made.rule_now("gag ^Quux"), func(_error: String) -> void: pass)
+	queue.flush_and_wait()
+	block(core, false)
+	typed(made, "#gag ^Later")
+	queue.flush_and_wait()
+	var asked: Array[bool] = []
+	made.tree.saved.connect(func(answer: RuleSave.Answer) -> void: asked.append(answer.written))
+	made.tree.finish()
+	check(asked == [false, true, true] and not made.tree.saving(), "the save that takes the edit back is waited for too: %s" % [asked])
+	var expected: Array[String] = ["gag ^Later", "gag ^Quux"]
+	check_eq(sorted_keys(InputProfile.parsed(on_disk(core))), expected, "and the file holds the old rule")
+	await settle()
 
 func switched_while_saving() -> void:
 	var folder: String = test_path("line-fate-switch")

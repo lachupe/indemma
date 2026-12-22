@@ -180,9 +180,9 @@ func rule_lines() -> Array[Array]:
 	if marks():
 		var rule: Dictionary = {"rule": "mark", "colour": colour_choice(), "bold": bold_box.button_pressed,
 			"attention": attention_button.selected + 1}
-		for part: String in ["part_slot", "part_text"]:
-			if editing.has(part):
-				rule[part] = editing[part]
+		var slot: int = TypedRead.int_of(editing, "part_slot")
+		rule["part_slot"] = slot if slot in LineFates.slots_of(pattern) else 0
+		rule["part_text"] = TypedRead.text(editing, "part_text")
 		lines.append(["mark", "%s=%s" % [pattern.replace("=", "\\="), InputProfile.mark_words(rule)]])
 	return lines if editing.is_empty() else headed(lines)
 

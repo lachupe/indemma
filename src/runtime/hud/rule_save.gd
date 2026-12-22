@@ -16,7 +16,6 @@ class Answer extends RefCounted:
 	var said: PackedStringArray = []
 	var error: String = ""
 	var unsaved: String = ""
-	var awaited: bool = false
 	var written: bool = false
 	var applied: bool = false
 	var relaid: bool = false
@@ -156,8 +155,7 @@ func deliver() -> void:
 		var told: Array[Wait] = []
 		while not _waits.is_empty() and _waits[0].number <= answer.number:
 			told.append(_waits.pop_front())
-		answer.awaited = told.size() == covered
-		if not answer.error.is_empty() and not answer.awaited:
+		if not answer.error.is_empty() and told.size() < covered:
 			answer.said.append(answer.error + answer.unsaved)
 		for wait: Wait in told:
 			wait.then.call(answer)
