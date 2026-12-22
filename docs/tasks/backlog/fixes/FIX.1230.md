@@ -1,7 +1,7 @@
 ---
 id: "FIX.1230"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"test": "test_asset_list.py and stairs_smoke read one way-picker 
 topic_plan: "self"
 fast_check: "test_asset_list.py"
 deep_check: "stairs_smoke"
-implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
 landed: "a8c16f84f8fa 2026-12-20"
-stage: "live"
-branch: "claude/fix-1225-1237-1230-models-a21b41@09e3a9bf71"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
+review: {"reviewer": "fresh reviewer 4e7bce15 (Antigravity subagent)", "day": "2026-12-19", "sha": "09e3a9bf71", "verdict": "land", "check": ["test_asset_list.py", "stairs_smoke"], "source": "reviewer's own transcript, Antigravity session 4e7bce15 (verdict PASS (LAND) at 09e3a9bf71, FIX.1230's two criteria checked)", "landed": "a8c16f84f8fa 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1230 — The asset list's picker rule has no parity test with the game's way and entrance pickers
@@ -66,3 +64,13 @@ Validation: quick_gate plain PASSED on arch; stairs_smoke run separately (see ha
 ## Independent review
 
 Reviewer: Coordinator 7263952b01b1, 2026-12-19. Judged SHA: 09e3a9bf71. It contains the landed commit a8c16f84f8. Verdict: PASSED, for the ownership rule of ADR 0212 only. Original: status board, message b3028610daa0, from Coordinator 7263952b01b1.
+
+## Independent review 2026-12-19 · 09e3a9bf71 · fresh reviewer 4e7bce15 (Antigravity subagent)
+
+- reviewer: fresh reviewer 4e7bce15 (Antigravity subagent)
+- day: 2026-12-19
+- sha: 09e3a9bf71
+- verdict: land
+- check: test_asset_list.py, stairs_smoke
+- source: reviewer's own transcript, Antigravity session 4e7bce15 (verdict PASS (LAND) at 09e3a9bf71, FIX.1230's two criteria checked)
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
