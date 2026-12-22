@@ -152,3 +152,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. The wall seat and opening regression in 2aed82b559 covers changes of grade. Check for lateral movement too. Keep individual visual acceptance pending.
+
+## Note 2026-12-22
+
+Cause found 2026-12-22, storage topics/feat-633/review-43/claude-1221/partial-reports.md. The pale see-through shelf is the front window: its pane edges glow (house shader, with PERF.183). Being fixed on fix/partial-reports-1222.
