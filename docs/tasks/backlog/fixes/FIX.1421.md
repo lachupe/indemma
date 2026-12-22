@@ -5,16 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Game UX/UI"
+owner: "UX & UI track: finish and land"
 verification: {"scenario": "A failed save in Line fate leaves the earlier rule standing and working; a good edit leaves one rule"}
 topic_plan: "self"
 fast_check: "the ticket's new headless test"
 deep_check: "tests/client_settings_smoke.gd"
-implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI"]
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
 stage: "in-progress"
-branch: "fix/settings-rules-1222"
-worktree: "mume3d-rules1222"
-assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-rules1222", "branch": "fix/settings-rules-1222", "started": "2026-12-22T02:34:09Z"}
+branch: "fix/line-fate-rules-1222"
+worktree: "ux-ui-track-5f190c"
+assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "fix/line-fate-rules-1222", "started": "2026-12-22T08:35:18Z"}
 ---
 
 # FIX.1421 — Line fate: an edit writes the new rule before the old one goes
