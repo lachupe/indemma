@@ -31,8 +31,8 @@ Fact and owner: none (the bake's code structure, no map fact).
 
 ## Validation
 
-Python suite plus the new contract test; tools/quick_gate.sh plain; handover_check. Lands alone with one cold bake (the move changes
-every code key once) and one warm bake.
+The tests of the touched modules plus the new contract test; the proof on the files of a kept bake, byte for byte where nothing shall change; the reviewed branch rides in the next normal bake (ADR 0524).
+The move changes every code key once, so the bake that carries it is a cold one.
 
 ## Decisions and evidence
 

@@ -78,12 +78,12 @@ same branch as its Python one lands (rip out, never two writers side by side).
 - The world pack holds no JSON the game does not read, and no file with a twin; the game reads binary only.
 - A bake with unchanged inputs runs no step's computation; a one-room edit re-runs what that room reaches, stated per step.
 - Every step of the bake can be run alone and resumed alone, by name.
-- The baked world is the same within the verify's tolerances before and after each port (one cold bake compared per slice).
+- The baked world is the same within the verify's tolerances before and after each port (compared on the files of a kept bake).
 
 ## Validation
 
-Per slice: the Python tests of the ported step, an equality proof against the Godot step's output on the whole map, then one
-cold and one warm release bake (COORDINATOR.md R3: bake-pipeline branches land alone). Timings warn, never fail.
+Per slice: the Python tests of the ported step and an equality proof against the Godot step's output on the whole map, made on the files
+of a kept bake; the reviewed branch rides in the next normal bake (ADR 0524). Timings warn, never fail.
 
 ## Decisions and evidence
 
@@ -244,4 +244,22 @@ Asked by Orga whether the Bake session should take this ticket over in the order
 
 ## Rules this rebuild must make true 2026-12-22
 
-Breaches of the bake rules that end with this ticket (docs/contracts/bake-rules.md part 10, 2026-12-22). The branch that repairs one deletes its row there. - 1.1: step 5 also decides houses and sides, 7p the last heights of the walks, 7c the ground field, 7s the rooms' own land. One job a step. - 1.3, 1.5: 7p, 7c, 7s, 7k and 9 write seven files of step 5 again: corridors.bin, world.json and .var, hand_receipts.json, play_zones.json and .var, manifest.json. - 1.5: only a test or a tool started by hand reads 8o's file, corridors.bin, cover.json, masses.json, unstacked_ups.json and paint_classes.bin. 8o goes whole; 8i keeps its four functions. - 1.6: 8t builds the rooms in Godot although no shader draws there. It becomes Python. - 2.4: seven switches are read past `env()`: MUME_CUTS (bake/layout_py/world_surface.py:720), SHAPE_LAND_ONLY (bake/planes/walked_surface.py:14, :30), MUME_PLANES_IN_PROCESS (bake/world_bake.py:745), RING_DEBUG (bake/side_pieces/city_ring.py:988, :999), SIDE_CLOSURE_LIST (bake/side_plan/closed_sides.py:539), BAKE_PIECE_CHECK (bake/shared/piece_runner.py:324), BAKE_PIECE_WORKERS (bake/shared/pool_size.py:73, :150). Then the test tests/test_bake_knobs.py follows a name through a constant. - 2.6: ten steps from 7p to 8t read files of other steps; the numbers in tests/test_bake_rules_page.py only fall. - 3.3: world_edges, surface_doc, world_meta and surface_inputs are whole documents in one piece (3 to 284 MB); world_edges changed in 25 of 47 bakes and woke 26 runs. - 4.2: shaders and run.sh count by their bytes, so a comment wakes 8f, 8g and 8t (bake/shared/manifest.py `file_sha()`, `code_sha()` knows .py and .gd only). - 4.2: `side_view:global` (bake/side_pieces/side_keys.py:325) is one sum over 14 tables, the box and the land's shape: 7s makes all sides again when one of them changes. - 4.2: step 8 is woken by 64 files and opens 26 of them. - 4.3: six keys still hold a number raised by hand (HAND_KEPT in the page's test) and two store indexes an `index_version`. - 4.6: the height data, the floor shifts, the bake calls and the surface state have caches with rules of their own. - 5.1, 5.3, 5.4: bake/shared/story_cache.py imports the runner's bake_inputs; two modules import a tool; five modules edit the search path. Rule changes this ticket has to follow: a step that can run longer than five minutes saves finished units on the way (1.7); every step that calculates by unit has the test that an edit equals a cold run (3.7, FEAT.708). "Validation" above still asks for one cold and one warm bake and "bake-pipeline branches land alone". ADR 0524 replaces that: a reviewed bake branch rides in the next normal bake, proved beforehand on the files of a kept bake. tools/land.sh:24 and :173-174 still say the old rule in a comment and a refusal text; they change with the next branch that touches the landing tools.
+Breaches of the bake rules that end with this ticket (docs/contracts/bake-rules.md part 10, 2026-12-22). The branch that repairs one deletes its row there.
+
+- 1.1: step 5 also decides houses and sides, 7p the last heights of the walks, 7c the ground field, 7s the rooms' own land. One job a step.
+- 1.3, 1.5: 7p, 7c, 7s, 7k and 9 write seven files of step 5 again: corridors.bin, world.json and .var, hand_receipts.json, play_zones.json and .var, manifest.json.
+- 1.5: only a test or a tool started by hand reads 8o's file, corridors.bin, cover.json, masses.json, unstacked_ups.json and paint_classes.bin. 8o goes whole; 8i keeps its four functions.
+- 1.6: 8t builds the rooms in Godot although no shader draws there. It becomes Python.
+- 2.4: seven switches are read past `env()`: MUME_CUTS (bake/layout_py/world_surface.py:720), SHAPE_LAND_ONLY (bake/planes/walked_surface.py:14, :30), MUME_PLANES_IN_PROCESS
+  (bake/world_bake.py:745), RING_DEBUG (bake/side_pieces/city_ring.py:988, :999), SIDE_CLOSURE_LIST (bake/side_plan/closed_sides.py:539), BAKE_PIECE_CHECK
+  (bake/shared/piece_runner.py:324), BAKE_PIECE_WORKERS (bake/shared/pool_size.py:73, :150). Then the test tests/test_bake_knobs.py follows a name through a constant.
+- 2.6: ten steps from 7p to 8t read files of other steps; the numbers in tests/test_bake_rules_page.py only fall.
+- 3.3: world_edges, surface_doc, world_meta and surface_inputs are whole documents in one piece (3 to 284 MB); world_edges changed in 25 of 47 bakes and woke 26 runs.
+- 4.2: shaders and run.sh count by their bytes, so a comment wakes 8f, 8g and 8t (bake/shared/manifest.py `file_sha()`, `code_sha()` knows .py and .gd only).
+- 4.2: `side_view:global` (bake/side_pieces/side_keys.py:325) is one sum over 14 tables, the box and the land's shape: 7s makes all sides again when one of them changes.
+- 4.2: step 8 is woken by 64 files and opens 26 of them.
+- 4.3: six keys still hold a number raised by hand (HAND_KEPT in the page's test) and two store indexes an `index_version`.
+- 4.6: the height data, the floor shifts, the bake calls and the surface state have caches with rules of their own.
+- 5.1, 5.3, 5.4: bake/shared/story_cache.py imports the runner's bake_inputs; two modules import a tool; five modules edit the search path.
+
+Rule changes this ticket has to follow: a step that can run longer than five minutes saves finished units on the way (1.7); every step that calculates by unit has the test that an edit equals a cold run (3.7, FEAT.708).

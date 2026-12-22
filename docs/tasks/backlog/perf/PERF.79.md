@@ -31,7 +31,7 @@ Fact and owner: none new.
 
 ## Validation
 
-`tests/test_bake_stale.py` and the call cache's tests; one cold and one warm release bake (COORDINATOR.md R3: lands alone); timings warn, never fail.
+`tests/test_bake_stale.py` and the call cache's tests; the proof on the files of a kept bake, byte for byte where nothing shall change; the reviewed branch rides in the next normal bake (ADR 0524); timings warn, never fail.
 
 ## Decisions and evidence
 

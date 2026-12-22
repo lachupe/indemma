@@ -32,7 +32,7 @@ Fact and owner: none new.
 
 ## Validation
 
-The Python tests of the touched modules; one cold and one warm release bake compared with the bake before; timings warn, never fail.
+The Python tests of the touched modules; the proof on the files of a kept bake, byte for byte where nothing shall change; the reviewed branch rides in the next normal bake (ADR 0524); timings warn, never fail.
 
 ## The profile (2026-12-11)
 

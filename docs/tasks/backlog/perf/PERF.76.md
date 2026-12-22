@@ -36,7 +36,7 @@ Fact and owner: none new; the planes stage stays the one owner of its records.
 
 ## Validation
 
-The Python tests of the touched modules; one cold and one warm release bake as the proof (COORDINATOR.md R3: lands alone); timings warn, never fail.
+The Python tests of the touched modules; the proof on the files of a kept bake, byte for byte where nothing shall change; the reviewed branch rides in the next normal bake (ADR 0524); timings warn, never fail.
 
 ## Decisions and evidence
 
