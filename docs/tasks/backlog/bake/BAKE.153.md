@@ -6,42 +6,69 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "seconds of each row of step 5 with nothing changed, one room moved, all code moved, against 470 s before, and every file of the land with the same bytes"}
+topic_plan: "self"
+fast_check: "tests of the touched modules, one at a time"
+deep_check: "replay on a kept bake's inputs, rehearsal bake, next normal bake"
 ---
 
 # BAKE.153 — The land step (5) is four makers in one run: the heights, the land between the rooms, the rooms' planes and the joins each become a step of their own
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "May be I need to setup separate blocks? Separate outputs?" and "So, can the step take a change detection protected (cheaply) input, only recalculate what is required."
+The user, 2026-12-09 (FEAT.586): "Every step is SINGLE, every step is RESUMABLE (...) This is a MUST". On 2026-12-22 the user gave the bake to the Bake session: "Take over, decide what you do."
+No new decision: ADR 0458 (one step, one folder, hand-over through the store) applied to the one step that still holds four.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Step 5 is one process that runs seven stages over one object of 53 fields. A kept result inside it can only say "every file this process has read so far, and all code it ran", so it falls when any of them moves:
+
+| Part of step 5 | Seconds when all is read back | What throws it away today |
+|---|---|---|
+| Heights: read, fit, solve, coarse land, with two trial passes before the real one | 24 | one byte in any of 958 files, among them the murals and 556 reading files, or in one of 115 code files, among them six of the sockets. 25 of the last 37 runs solved everything anew, 105 to 190 s, and the heights came out equal in at least 9 |
+| The land between the rooms: stamp, surface, water, files | 72 | 102 code files as one set, socket and house code among them |
+| The rooms' planes and their tiles | 149 | 108 code files as one set |
+| The joins after the tiles | about 110 | six sets of 102 to 164 code files |
+
+A side kit turned (bake1217n): step 5 ran 364 s, step 7 328 s, for one new piece, whose only news was a folder's name.
+
+Outcome: four rows in `RELEASE_STEPS`, each its own process with its own `in/`, `out/`, log and record, so the runner's own rule (rule 2.1: what a step really opened and ran) decides what wakes. A row whose inputs did not move costs nothing.
+
+| Row | Makes | Hands on, through the store |
+|---|---|---|
+| `5h` | the height of every room, and the coarse land (three passes inside) | a room's height with its landform and story rows, one piece a room; the coarse grids by block |
+| `5` | the land between the rooms: stamp, surface, water | the land in blocks, plates and corridors by room and way, the water by reach |
+| `5p` | what a side is, the rooms' planes, the tiles | the laid tiles by block (BAKE.108), planes and side kinds by room |
+| `5j` | the passes after the tiles, and the finished files of the land | the files of the world that step 5 writes today, each written here once |
+
+The cuts exist already as tools: the snapshot after the stage `land`, `planes_faces_stage.in_a_process()`, and the join case (`write_join_case()`). What they hand over is a pickle of everything. The new hand-over is values by name.
+
+Order: BAKE.102 first (the land is laid once). Then `5h`, because most bakes pay for it. Then `5p` and `5j`, with BAKE.108 and PERF.77 inside them.
+
+Not in scope: another way to solve the heights (one solve of the whole map without windows moves 182 rooms by 1/1024 and needs a word), fewer passes (needs a look), BAKE.108's laying of the tiles, PERF.77's passes by tile.
+
+Fact and owner: none changes. A file of the world keeps one writer (rule 1.3); where two rows change one grid today, the first hands it on as pieces and the last writes the file.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each row runs alone and goes on alone after a stop (`python3 -m bake.step_folders try TAG`), and names only kinds and files it opens (`python3 -m bake.tools.step_contract TAG --run=FOLDER`).
+- Every file of the land keeps its bytes, shown on the inputs of a kept bake.
+- A changed byte in a file that no height uses (`data/props/murals.json`) runs no height window, and a changed socket script that the heights do not call runs no `5h`. A test on a made-up map holds both.
+- No hand-over holds a command line, a folder, a clock or a list of files (rule 2.5).
+- The seconds of each row with nothing changed, with one room moved and with all code moved stand here.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: the tests of `bake/land`, `bake/surface`, `bake/planes`, `tests/test_bake_recipe.py`, `tests/test_step_folders.py`, `tests/test_bake_rules_page.py`, one module at a time. Deeper: a replay on the inputs of a kept bake, byte for byte; the rehearsal bake; the next normal bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- `<storage>/bake-review-1221/steps/5a-story-solve.md`, `5b-surface.md`, `5c-planes.md`, `5d-joins.md`, `5e-houses-sides-outputs.md`: what each part reads, writes and costs, with the lines.
+- ADR 0458 (steps), ADR 0459 (code that ran), ADR 0523 (the land is laid once), ADR 0525 (kept results), `docs/contracts/bake-rules.md` parts 1 to 4.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (Europe/Berlin)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: the order for `5h` stands in `<storage>/bake-review-1221/checks/bake153/JOB-5h.md`; a worker starts it when BAKE.102 has its review
+Blockers / unverified: BAKE.102
