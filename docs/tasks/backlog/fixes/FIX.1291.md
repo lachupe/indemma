@@ -68,3 +68,7 @@ Prototype 801140e38c. All 49 plans specified plaster inside. Exterior material h
 At 117690 north, the neighbour ground is 3.4 m higher. The existing face reaches from −0.25 to 3.4 m above the room floor. Four 4 m wall spans close the side. The loaded frame now shows one bank with the planned plaster layer. It keeps its original geometry. A possible recess where it meets the upper wall still requires a matched visual comparison.
 
 Focused checks passed in tests/test_bree_crowns.py (4), structure_dial_smoke (94), side_kit_lining_smoke (24), doorway_openings_smoke (174), and the loaded Small House probe (3). See storage/house-face.log and storage/house-pos.log. No bake or broad test run. Keep open. Check the original camera, return visit, partial walls, the Pony and stable before visual acceptance.
+
+## Check 2026-12-22 (House kit)
+
+Checked at f2ebdd82b3: fixed in code and baked data, nothing seen in the game yet. Closes after one look on the landed build (view in the House kit capture list).
