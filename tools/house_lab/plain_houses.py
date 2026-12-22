@@ -15,9 +15,8 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 from bake.room_rules.side_records import kit_house
-from tools.house_lab import bree_crowns
+from tools.house_lab import bree_crowns, plan, rough_houses
 from tools.house_lab import parts as P
-from tools.house_lab import plan
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
 
 OUT = ROOT / "data" / "house_kit" / "plain"
@@ -27,6 +26,7 @@ GRID = Fraction(1, 5)
 WINDOW_GAP = P.q("0.6")
 WINDOW_EVERY = P.q("4.2")
 LEAF_BACK = 0.3
+OVERHANG = ("plinth", "bank", "tuft", "log", "rubble", "chimney")
 FRAME_CLEAR = 0.02
 PLINTH_DROP = 1.6
 PLINTH_TOP = 0.3
@@ -46,12 +46,12 @@ def snapped(value: Fraction) -> Fraction:
 
 
 def body_rooms(design: kit_house.Design, body: tuple[Fraction, Fraction]) -> dict[tuple[int, int], plan.Room]:
-    wide, deep = design.spread()
+    _, deep = design.spread()
     inset = [(P.CELL - side) / 2 for side in body]
     out = {}
     for cx, cz in design.cells:
         lines = []
-        for at, count, held, step in ((cx, wide, inset[0], (1, 0)), (deep - 1 - cz, deep, inset[1], (0, -1))):
+        for at, held, step in ((cx, inset[0], (1, 0)), (deep - 1 - cz, inset[1], (0, -1))):
             before = (cx - step[0], cz - step[1]) in design.cells
             after = (cx + step[0], cz + step[1]) in design.cells
             lines.append((at * P.CELL + (0 if before else held), (at + 1) * P.CELL - (0 if after else held)))
@@ -205,22 +205,22 @@ def leaf_rows(doc: dict, middle: tuple[float, float]) -> list[dict]:
         nx, nz = OUTWARD[WALL_OF[face]]
         panel = next(p for p in doc["placements"] if p["part"] == "door_leaf" and p["source"]["door"] == door["key"])
         ahead = float(P.COUNTRY_HOUSE.wall_depth) - LEAF_BACK
-        put = lambda at: [round(at[0] - middle[0] + nx * ahead, 4), round(at[1], 4), round(at[2] - middle[1] + nz * ahead, 4)]
+        put = lambda at, out=ahead, x=nx, z=nz: [round(at[0] - middle[0] + x * out, 4), round(at[1], 4), round(at[2] - middle[1] + z * out, 4)]
         out.append(bree_crowns._compact_placement(panel, 0.0, 0.0, False)
-                   | {"key": f"leaf/{face}/{door['source'].split(':')[2]}", "face": face, "origin": put(panel["origin"]), "pivot": put(door["pivot"]),
+                   | {"key": f"leaf/{face}/{door['source'].split(':')[2]}", "face": face, "origin": put(panel["origin"]), "pivot": put(door["pivot"], ahead - panel["size"][2]),
                       "axis": door["axis"], "material": "oak", "colour": "6b5138"})
     return out
 
 
 def corners_of(row: dict) -> list[tuple[float, float, float]]:
     if row["shape"] == "hull":
-        return [tuple(a + b for a, b in zip(row["origin"], p)) for p in row["points"]]
+        return [tuple(a + b for a, b in zip(row["origin"], p, strict=False)) for p in row["points"]]
     p, y, r = (math.radians(row.get(k, 0.0)) for k in ("pitch", "yaw", "roll"))
     out = []
     for sx in (-0.5, 0.5):
         for sy in (-0.5, 0.5):
             for sz in (-0.5, 0.5):
-                a, b, c = (s * v for s, v in zip((sx, sy, sz), row["size"]))
+                a, b, c = (s * v for s, v in zip((sx, sy, sz), row["size"], strict=False))
                 a, b = a * math.cos(r) - b * math.sin(r), a * math.sin(r) + b * math.cos(r)
                 b, c = b * math.cos(p) - c * math.sin(p), b * math.sin(p) + c * math.cos(p)
                 a, c = a * math.cos(y) + c * math.sin(y), -a * math.sin(y) + c * math.cos(y)
@@ -228,29 +228,37 @@ def corners_of(row: dict) -> list[tuple[float, float, float]]:
     return out
 
 
+def framed(design: kit_house.Design, doc: dict, fixture: plan.Fixture, middle: tuple[float, float], leaves: list[dict]) -> list[dict]:
+    rows = [row for row in bree_crowns.outer_rows(doc, middle) if row["part"] != "plinth" and "/stoop-curb-" not in row["key"]]
+    rows += foundation(design, fixture, middle)
+    for row in rows:
+        row.pop("ground", None)
+        if row["part"] == "base_course" and row["key"].split("/")[-2].startswith(("jamb-", "reveal-")):
+            row["size"][0] = round(row["size"][0] - 2 * FRAME_CLEAR, 4)
+    build = rough_houses.Build(design.name, rough_houses.body_of(fixture, middle, leaves, set()))
+    build.ground()
+    if not kit_house.kinds()["types"][design.kind]["roof"]:
+        rows = broken(rows, leaves, design.name)
+    return rows + build.site.rows
+
+
 def built(name: str) -> dict:
     design = kit_house.Design.read(name)
-    kind = kit_house.kinds()["types"][design.kind]
     fixture = fixture_of(design)
     middle = tuple(float(v) / 2 for v in fixture.size)
     doc = plan.build(fixture, 0)
     if doc["diagnostics"]:
         raise ValueError(f"{name}: {doc['diagnostics']}")
     doc["placements"] = [dict(p, part=p["part"].replace("_country", "")) for p in doc["placements"]]
-    rows = [row for row in bree_crowns.outer_rows(doc, middle) if row["part"] != "plinth" and "/stoop-curb-" not in row["key"]]
-    rows += foundation(design, fixture, middle)
     leaves = leaf_rows(doc, middle)
-    for row in rows:
-        row.pop("ground", None)
-        if row["part"] == "base_course" and row["key"].split("/")[-2].startswith(("jamb-", "reveal-")):
-            row["size"][0] = round(row["size"][0] - 2 * FRAME_CLEAR, 4)
-    if not kind["roof"]:
-        rows = broken(rows, leaves, name)
+    rows = framed(design, doc, fixture, middle, leaves)
+    solid = [row for row in rows + leaves if row["shape"] != "anchor"]
+    held = [at for row in solid if row["part"] not in OVERHANG for at in corners_of(row)]
+    crest = max(at[1] for row in solid for at in corners_of(row))
     rows += leaves
-    held = [at for row in rows if row["shape"] != "anchor" and row["part"] != "plinth" for at in corners_of(row)]
     yard = (kit_house.kinds()["yard"], 0.0, kit_house.kinds()["yard"])
     low = [round(min(at[k] for at in held) - yard[k], 3) if yard[k] else 0.0 for k in range(3)]
-    size = [round(max(at[k] for at in held) + yard[k] - low[k], 3) for k in range(3)]
+    size = [round((max(at[k] for at in held) if yard[k] else crest) + yard[k] - low[k], 3) for k in range(3)]
     openings_by = {}
     for leaf in leaves:
         found = openings_by.setdefault(leaf["face"], {"leaves": [], "opening": {"width": leaf["size"][0], "height": leaf["size"][1], "depth": leaf["size"][2], "sill": 0.0, "shape": "square"}})
