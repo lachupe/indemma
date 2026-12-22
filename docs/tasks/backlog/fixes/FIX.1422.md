@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "On a steady run a wheel notch stays on screen and the resting zoom is unchanged after stopping; one step every 2 s does not move the camera in and out"}
+topic_plan: "self"
+fast_check: "tests/travel_zoom_smoke.gd"
+deep_check: "tests/third_person_camera_smoke.gd"
 ---
 
 # FIX.1422 — Camera on the move: the wheel is undone while you run and spoils your resting zoom; a slow walk pumps in and out
