@@ -6,11 +6,13 @@ layers that name rooms are the shipped ones with every row taken out, and the ma
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
+import time
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT)
@@ -18,6 +20,8 @@ sys.path.insert(0, PROJECT)
 from bake.shared import paths  # noqa: E402
 
 OWN = ("bake", "data", "tools")
+UNREAD = ("docs", "tests")
+SHELL = ("PATH", "HOME", "USER", "LOGNAME", "LANG", "LANGUAGE", "TZ")
 LAID = ("data/map", "data/world", "data/overlays")
 WORLD_KEPT = ("rule_settings.json",)
 WORLD_EMPTIED = ("features.json.gz", "features_hand.json", "massifs.json", "mouths_hand.json", "terrain_facts_hand.json", "map_lineage.json")
@@ -242,6 +246,13 @@ def shell_hand():
     return doc
 
 
+def readings():
+    """One room's reading: the slope says that its way up climbs."""
+    return [{"key": key(SLOPE), "text_hash": "made up", "reader": {"model": "made up", "prompt": "rr-6", "date": "2026-12-22"}, "name": ROOMS[SLOPE][0],
+             "summary": "A slope below a crag.", "verdicts": {"stance": ["ground", "stated", "winds up the slope"]},
+             "rises": [["up", "+", "stated", "winds up the slope"], ["south", "=", "stated", "A narrow trail"]], "features": []}]
+
+
 def massifs():
     return {"schema": 1, "massifs": [{"id": "MS.1", "name": "The made-up tor", "style": "sheer", "rooms": [TOR], "reason": "made up", "author": "made up",
                                       "made": "2026-12-22"}]}
@@ -291,10 +302,16 @@ def write_arda(folder):
         write_shapes(gis, name, rows)
 
 
-def stamp(root):
+def clean():
+    """The caller's environment without its switches: the words that name the machine and its user, nothing a step or git reads as an order."""
+    return {name: value for name, value in os.environ.items() if name in SHELL or name.startswith("LC_")}
+
+
+def stamp(root, env=None):
     """The found layer's stamps set to the made-up layers' own fingerprints, by the check the release starts with (found_fresh.py)."""
     code = ("import json, sys\nfrom bake.layout_py import found_fresh as f\nprint(json.dumps(f.current_stamps(sys.argv[1])))")
-    said = subprocess.run([sys.executable, "-c", code, os.path.join(root, "data", "map")], cwd=root, check=True, stdout=subprocess.PIPE, text=True).stdout
+    said = subprocess.run([sys.executable, "-c", code, os.path.join(root, "data", "map")], cwd=root, env=env, check=True, stdout=subprocess.PIPE,
+                          text=True).stdout
     now, path = json.loads(said), os.path.join(root, "data/overlays/found.json")
     doc = paths.read_json(path)
     doc["found"].update(rules=now["rules"], layers={"rule_inputs": now["rule_inputs"], "layout_inputs": now["layout_inputs"]})
@@ -302,7 +319,7 @@ def stamp(root):
     write_json(path, doc)
 
 
-def lay_map(root, world):
+def lay_map(root, world, env=None):
     """The map and what is made from it (the found layer, the relief reading) of `world` laid into the checkout at `root`."""
     from bake.shared import map_seed
     folder = os.path.join(root, "data", "map")
@@ -310,40 +327,70 @@ def lay_map(root, world):
     map_seed.write(folder, seed(world))
     write_json(os.path.join(root, "data/overlays/found.json"), found(world))
     write_json(os.path.join(root, "data/world/relief.json"), relief(world))
-    stamp(root)
+    stamp(root, env)
 
 
 def remove(folder):
-    """A rehearsal's folder gone, the read-only ones of its steps too."""
-    for here, folders, _files in os.walk(folder):
-        for name in folders:
-            path = os.path.join(here, name)
-            if not os.path.islink(path):
-                os.chmod(path, 0o700)
-    shutil.rmtree(folder, ignore_errors=True)
+    """A rehearsal's folder gone, the read-only ones of its steps too, and what a step that was just killed still wrote."""
+    for _again in range(10):
+        for here, folders, _files in os.walk(folder):
+            for name in folders:
+                path = os.path.join(here, name)
+                if not os.path.islink(path):
+                    os.chmod(path, 0o700)
+        shutil.rmtree(folder, ignore_errors=True)
+        if not os.path.lexists(folder):
+            return
+        time.sleep(0.2)
+
+
+def listed(*argv):
+    """The names `git ARGV` prints in the checkout this module lies in."""
+    return [name for name in subprocess.run(["git", *argv], cwd=PROJECT, env=clean(), check=True, stdout=subprocess.PIPE, text=True).stdout.split("\0") if name]
+
+
+def linked():
+    """The entries of the checkout a made-up one links to."""
+    return [name for name in listed("ls-tree", "-z", "--name-only", "HEAD") if name not in OWN and not name.startswith(".")]
+
+
+def file_sum(path):
+    with open(path, "rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
+def summed(side):
+    """[(name, sum)] of every file in `side` and of every entry it links to, as git has it and as it was changed since; no compiled Python, no UNREAD."""
+    out = []
+    for here, folders, names in os.walk(side):
+        folders[:] = sorted(name for name in folders if name != "__pycache__")
+        out += [(os.path.relpath(path, side), file_sum(path)) for path in (os.path.join(here, name) for name in sorted(names)) if not os.path.islink(path)]
+    read = [name for name in linked() if name not in UNREAD and not name.endswith(".md")]
+    changed = listed("diff", "--name-only", "-z", "HEAD", "--", *read) + listed("ls-files", "-z", "--others", "--exclude-standard", "--", *read)
+    paths_of = [(rel, os.path.join(PROJECT, rel)) for rel in sorted(set(changed))]
+    return out + listed("ls-tree", "-z", "HEAD", "--", *read) + [(rel, file_sum(path) if os.path.isfile(path) else "") for rel, path in paths_of]
 
 
 def make(root, store):
     """The made-up checkout at `root`, a folder that is not there yet, and its Arda in the store checkout `store`."""
-    tracked = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", *OWN], cwd=PROJECT, check=True, stdout=subprocess.PIPE, text=True).stdout.split("\0")
-    for rel in tracked:
+    for rel in listed("ls-files", "-z", "--cached", "--others", "--exclude-standard", *OWN):
         source = os.path.join(PROJECT, rel)
-        if rel and os.path.isfile(source) and not any(rel.startswith(laid + "/") for laid in LAID):
+        if os.path.isfile(source) and not any(rel.startswith(laid + "/") for laid in LAID):
             target = os.path.join(root, rel)
             os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.copy2(source, target)
     for here, folders, _files in os.walk(os.path.join(PROJECT, "bake")):
         if "__pycache__" in folders:
             shutil.copytree(os.path.join(here, "__pycache__"), os.path.join(root, os.path.relpath(here, PROJECT), "__pycache__"))
-    top = subprocess.run(["git", "ls-tree", "--name-only", "HEAD"], cwd=PROJECT, check=True, stdout=subprocess.PIPE, text=True).stdout.split("\n")
-    for name in top:
-        if name and name not in OWN and not name.startswith("."):
-            os.symlink(os.path.join(PROJECT, name), os.path.join(root, name))
+    for name in linked():
+        os.symlink(os.path.join(PROJECT, name), os.path.join(root, name))
     overlays = os.path.join(PROJECT, "data", "overlays")
     for name in sorted(os.listdir(overlays)):
         if name.endswith((".json", ".json.gz")) and name != "found.json":
             write_json(os.path.join(root, "data/overlays", name), emptied(paths.read_json(os.path.join(overlays, name))))
     os.makedirs(os.path.join(root, "data/world/readings"))
+    with open(os.path.join(root, "data/world/readings/made-up.jsonl.gz"), "wb") as handle:
+        handle.write(gzip.compress("".join(json.dumps(row, sort_keys=True) + "\n" for row in readings()).encode(), mtime=0))
     for name in WORLD_KEPT:
         shutil.copy2(os.path.join(PROJECT, "data/world", name), os.path.join(root, "data/world", name))
     for name in WORLD_EMPTIED:
