@@ -68,3 +68,7 @@ Reopened 2026-12-22: request camera in request dae8fc8d4622eb3b28845310017992e3 
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests dae8fc8d4622eb3b28845310017992e3)
+
+## Picture check
+
+Capture rooms: 707
