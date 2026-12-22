@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"judgement": "The user says yes to one picture at 101448: floor and walls within about three body lengths read clearly, the backdrop stays darker"}
+topic_plan: "self"
+fast_check: "rule test on the light values"
+deep_check: "one picture for the user"
 ---
 
 # FIX.1379 — The light the player carries is too weak under rock
