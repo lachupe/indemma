@@ -115,6 +115,13 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 _Read at intake on 2026-12-22 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
 
+## Decision of the user, 2026-12-22
+
+Asked "Tharbad's north gate: the big gate tower as the whole room?", with a sketch of the choices (the tower at full size, the
+tower at two thirds, the south gate's gatehouse), the user answered: "Yes, big tower". So `Tharbad_Gate_Tower` stands as room
+11543 at its own size, unscaled, centred on the gate line, see-through while the character stands in it, with a timber gate in
+its passage. It was missing because the ring's rule named 11215, the room outside, and the gate's row is 11543.
+
 ## Acceptance
 
 - <Refine the request into observable outcomes before work.>
