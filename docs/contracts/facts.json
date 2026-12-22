@@ -5967,7 +5967,7 @@
     "tests/test_side_frame.py",
     "tests/arches_smoke.gd"
    ],
-   "drawn_check": "tests/test_lone_arches_baked.py and tests/test_never_a_lone_arch.py (the made world's baked_props and the hand layers: no arch kind without a side; side_pieces.bin: no arch frame or kit doorway piece without wall course on both sides)",
+   "drawn_check": "tests/test_lone_arches_baked.py and tests/test_never_a_lone_arch.py (the made world's baked_props and the hand layers: no arch kind without a side; side_pieces.bin: no arch frame or kit doorway piece without wall course on both sides; the front row of a town drawn as its model names no gate of its own)",
    "ticket": "FIX.1241",
    "state": "settled"
   },

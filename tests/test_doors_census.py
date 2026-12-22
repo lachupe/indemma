@@ -37,7 +37,7 @@ class Rule(unittest.TestCase):
             self.assertEqual(dc.classify("1:west", exit_(hidden=True), EDGE, {"read": read, "leaf": leaf, "by": {}})[0], "", (read, leaf))
 
     def test_a_town_draws_its_own_gate(self):
-        door = {"read": "gate", "leaf": "none", "by": {"leaf": "a way into a town or village drawn as its model: the city draws its own gate"}}
+        door = {"read": "gate", "leaf": "none", "by": {"leaf": "a way into a town or village drawn as its model: the model has a gate in its own wall, no leaf of the side's"}}
         self.assertEqual(dc.classify("1:west", exit_(), EDGE, door)[0], "")
 
     def test_a_door_to_the_room_across_that_is_no_way(self):

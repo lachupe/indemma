@@ -18,7 +18,6 @@ extends RefCounted
 const BUILT: String = OverlaySchema.MODEL_BUILT
 ## The looks of a tower, which stands as tall as the kit's tower would (PortalIcon.tower_size()).
 const TOWER_LOOKS: Array[String] = ["tower", "ruined_tower", "white_tower"]
-const CITY_PIECES: Array[String] = ["town", "village"]
 ## How tall a model of a look stands at the most where its piece names nothing (its `entrance.tallest`), in units.
 const TALLEST: float = 8.0
 
