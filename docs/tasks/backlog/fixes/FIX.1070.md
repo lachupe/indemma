@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "1d1876007290 2026-12-18"
+requests: []
+dropped_requests: ["FIX.998"]
 ---
 
 # FIX.1070 — Frame land under a house model: InstanceSurround cuts a modelled room's rect by layout membership while the window hides its Ground (the body outside), so the frame's land shows a hole
@@ -71,3 +73,7 @@ Landed 2026-12-18: 1d18760072, 254501893a, 487f159f15 (a frame's land under a ho
 ## Check 2026-12-22 (House kit)
 
 Checked at f2ebdd82b3: fixed in code and baked data, nothing seen in the game yet. Closes after one look on the landed build (view in the House kit capture list).
+
+## Request link 2026-12-22
+
+found by a code review of FIX.998; no player reported it (requests none. dropped FIX.998, which held camera unclear: the text of FIX.998 names request c4a630448ffc72babc4c5b0b47c6e246, request 63fa2b3d0611567a8ebb38ea1e6986c7; say whose request it is with task_index.py set FIX.998 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
