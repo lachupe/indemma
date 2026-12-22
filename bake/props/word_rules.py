@@ -299,8 +299,8 @@ def derive(catalogue, rid, book=None, tally=None):
             if flag in rule["mobflags"]:
                 matches.append(("mobflag", str(flag)))
         roof = kit_house.roof_told(texts["name"], texts["description"]) if rule["roof"] else ""
-        if roof and roof in rule["roof"]:
-            matches.append(("roof", roof, [], {}))
+        if roof in rule["roof"] and not word_lists.names_word(texts["name"], kit_house.RUIN_NAMES):
+            matches.append(("roof", "its own roof is " + roof, [], {}))
         for source, pattern in rule["patterns"].items():
             if source == "contents":
                 for line in texts["contents"]:

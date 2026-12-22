@@ -141,11 +141,28 @@ class Precedence(unittest.TestCase):
         self.assertEqual(report['outcomes, reading props'], {'drawn:props': 1, 'decided:merged': 1})
 
     def test_a_read_room_takes_no_word_items_since_q1(self):
-        self.assertFalse(any(r.get('words_fill') for r in REG.values()))
+        self.assertEqual([kind for kind, r in REG.items() if r.get('words_fill')], ['roof_timbers'])
         entry, report, _ = bake(words=[word('flowers', evidence='Pale flowers'), word('crate'), word('chair')])
         self.assertEqual(names(entry), [])
         self.assertEqual(report['words: items kept in read rooms (words_fill), by kind'], {})
         self.assertEqual(sum(report['words: records dropped, by kind and reason'].values()), 3)
+
+    def test_a_broken_roof_leaves_one_heap_in_a_read_room_and_nothing_else_does(self):
+        fallen = dict(word('roof_timbers', rule='roof-timbers', evidence='its own roof is holed'), source='roof')
+        for sky, want in (('roofed', ['roof_timbers']), ('underground', []), ('open', [])):
+            entry, report, _ = bake(words=[fallen, word('crate')], room={'sky': sky})
+            self.assertEqual(names(entry), want, sky)
+        self.assertEqual(names(bake(words=[word('crate')], room={'sky': 'roofed'})[0]), [])
+        self.assertEqual(names(bake(words=[fallen], room={'sky': 'roofed'}, read=False)[0]), [])
+        self.assertEqual(RULES['kinds']['roof_timbers']['max'], 1)
+
+    def test_no_timber_falls_where_the_reading_has_its_own_debris(self):
+        fallen = dict(word('roof_timbers', rule='roof-timbers', evidence='its own roof is half'), source='roof')
+        self.assertIn('rubble', REG['roof_timbers']['words_fill_unless'])
+        for kind in REG['roof_timbers']['words_fill_unless']:
+            self.assertEqual(REG[kind]['decision'], 'draw', kind)
+        entry, _, _ = bake(props=[prop('rubble', 'a heap of rubble')], words=[fallen], desc='A heap of rubble lies here.', room={'sky': 'roofed'})
+        self.assertEqual(names(entry), ['rubble'])
 
     def test_words_fill_is_still_the_registrys_switch(self):
         entry, report, _ = bake(words=[word('flowers', evidence='Pale flowers')], reg=ON)

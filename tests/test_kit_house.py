@@ -259,6 +259,12 @@ class FallenRoof(unittest.TestCase):
                 with self.subTest(text=text):
                     self.assertEqual("roof_timbers" in [made["kind"] for made in word_rules.derive(self.place("Old House", text, "INDOORS").catalogue, "1")], state in (kit_house.HOLED, kit_house.HALF))
 
+    def test_no_timber_lies_in_a_ruin_nor_where_nothing_wooden_came_down(self):
+        broken = "The roof has partly collapsed."
+        for name, text in (("A Ruined House", broken), ("Old House", "The roof is composed of branches and gaping holes."), ("Old House", broken + " Many stones of the roof lie about."), ("Old House", "There is a poor patching of holes in the roof.")):
+            with self.subTest(name=name, text=text):
+                self.assertNotIn("roof_timbers", [made["kind"] for made in word_rules.derive(self.place(name, text, "INDOORS").catalogue, "1")])
+
     def test_a_house_told_to_have_lost_half_its_roof_is_no_ruin_without_one(self):
         step = self.place("Abandoned Building", self.TEXTS["18841"], "INDOORS")
         self.assertEqual(kit_house.roof_state(step, "1"), kit_house.HALF)

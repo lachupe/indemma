@@ -5421,14 +5421,13 @@
 			]
 		},
 		"roof_timbers": {
-			"_comment": "What came down through a broken roof: rafters and rotten thatch in one heap (the Meshy kit desolation-models-1119's timber debris heap, 2026-12-22), one a room, at the wall side and clear of the ways. A roof of stone leaves `rubble`.",
+			"_comment": "What came down through a broken roof: rafters and rotten thatch in one heap (the Meshy kit desolation-models-1119's timber debris heap, 2026-12-22), one a room, at the wall side, clear of the ways and at its own size. A roof of stone leaves `rubble`.",
 			"place": "edge",
-			"footprint": 3.1,
+			"footprint": 2.2,
 			"max": 1,
 			"pieces": [
 				{
-					"piece": "desolation_models_timber_debris_heap",
-					"height": 1.17
+					"piece": "desolation_models_timber_debris_heap"
 				}
 			]
 		},
@@ -5835,6 +5834,19 @@
 		}
 	},
 	"rules": [
+		{
+			"id": "roof-timbers",
+			"_comment": "What came down through the room's own roof, by the state the house rule reads (`roof`: bake/room_rules/side_records/kit_house.py roof_told()), never by words of its own. Not in a ruin (its model stands whole round the player), nor where the roof was built with gaps, is patched or only threatens to come down, nor where what fell is stone. First of the rules, so that max_props never cuts it. The user, 2026-12-23: \"Yes, add timber\".",
+			"indoor": true,
+			"props": [
+				"roof_timbers"
+			],
+			"roof": [
+				"holed",
+				"half"
+			],
+			"not": "\\broof\\b[^.;:!?]*\\bcomposed of\\b|\\bpatching of holes\\b|\\bcollapsing roof\\b|\\b(?:stones?|blocks|rubble)\\b[^.;:!?]*\\b(?:roof|ceiling)\\b|\\b(?:roof|ceiling)\\b[^.;:!?]*\\b(?:stones?|blocks|rubble)\\b"
+		},
 		{
 			"id": "well-name",
 			"props": [
@@ -8335,18 +8347,6 @@
 			],
 			"description": "\\bscarecrows?\\b",
 			"indoor": false
-		},
-		{
-			"id": "roof-timbers",
-			"_comment": "What came down through the room's own roof, by the state the house rule reads (`roof`: bake/room_rules/side_records/kit_house.py roof_told()), never by words of its own. The registry's words_fill decides whether a read room takes it.",
-			"indoor": true,
-			"props": [
-				"roof_timbers"
-			],
-			"roof": [
-				"holed",
-				"half"
-			]
 		},
 		{
 			"id": "rubble-desc",
