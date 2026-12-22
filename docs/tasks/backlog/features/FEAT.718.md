@@ -121,3 +121,7 @@ Second review round (same reviewer): LAND for fix/718-usage-merge-1222 @ 9c78b58
 - held_by: fresh indemma-reviewer agent a7e034ce28f1ebe59
 - answers: Same reviewer, round 3: the second copy is deleted, the release, door fit, census and audit tests are green; long_frames_smoke is red before FEAT.718 too and no longer blocks (FIX.1498). Condition: the package holding this SHA has a green landing gate.
 - recorded_by: 72ac41ca-b99c-4a1e-ab1d-e227e0e85303
+
+## Note 2026-12-22
+
+Paused 2026-12-22 about 17:25 on the user's word, relayed by the session Wrapping up, which watches the board and wakes this session for a fault. State: fix/718-usage-merge-1222@9c78b588ca is with the coordinator for package h (no bake, after bake1300; message 06b5f52bdf2f), review LAND recorded, on condition of a green package gate. After the pause: check that the ticket closes, remove the worktrees mume3d-fix718 and mume3d-fix718-base on the test machine, delete tools/retire-unused-1222 (all its commits are on main).
