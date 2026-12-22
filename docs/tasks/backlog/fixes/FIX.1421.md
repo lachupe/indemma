@@ -69,3 +69,7 @@ Repaired after the second review: held edits are carried over every replaced fil
 ## Note 2026-12-22
 
 fix/settings-rules-1222 does not land. Client's merge/client-1222 does not cover this ticket (line_fate_dialog.gd unchanged there). To do: a small branch on top of merge/client-1222 once it is handed over, one save per edit on its tree.save, keeping label, {$1}, off state and the rule's own file (an edit now moves a character's rule to Core). Source to carry over: rule_now, change_rules, take_back in fix/settings-rules-1222 @ 6030f60d08. Comparison: <storage>/topics/ux-review-1221/rules-overlap.md.
+
+## Note 2026-12-22
+
+Agreed with Client: gaps 1, 2, 3 and 12 of rules-overlap.md (Line fate dialog) are ours, on top of Client's branch; Client sends the SHA with its hand-over and mends gaps 4, 5, 6, 10, 11 itself.
