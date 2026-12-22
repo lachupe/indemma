@@ -61,7 +61,8 @@ from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
 from bake.shared import reads  # noqa: E402
-PROCESS_READS = reads.start_process() if __name__ == "__main__" else None
+if __name__ == "__main__":
+    reads.start_process()
 from bake.land import house_solve
 from bake.shared import keys, map_seed, paths as store_paths, surface_resume  # noqa: E402
 from bake.shared.common import (COMPASS, env, ENCLOSED, ENCLOSED_TERRAIN, OUTDOOR, PROJECT, WATERY, f16_at_least, f16_at_most,  # noqa: E402,F401
@@ -93,7 +94,7 @@ from bake.shared import manifest, story_cache, tile_keep  # noqa: E402
 from bake import bake_inputs  # noqa: E402
 from bake.inputs.rect_points import rect_of  # noqa: E402
 from bake.inputs.spaces import (FOUND_PATH, land_cells, apply_positions, apply_rects, mmapper_cells, bake_paths, client_spaces, found_bake, placed_cell,  # noqa: E402,F401
-                         spaces_of, drawn_floors, off_land, land_kept, story_rows, vacated_cells, lay_vacated, land_spaces, way_in_of)
+                         spaces_of, drawn_floors, off_land, land_kept, story_rows, vacated_cells, lay_vacated, land_spaces)
 from bake.shared import game_rows, godot_variant, stage_clocks, step_pieces  # noqa: E402
 from bake.shared.common import flow_order  # noqa: E402,F401
 from bake.shared.ctx import configured_workers  # noqa: E402
@@ -133,7 +134,6 @@ from bake.side_plan import side_hand
 from bake.inputs import hand_layers, hand_receipts
 from bake.shared import hand_layer_files
 from bake.shared import snapshots, solver  # noqa: E402
-from bake.land import solve_regions
 from bake.land import sea_cliffs  # noqa: E402
 from bake.side_plan.open_sides import hand_open_sides  # noqa: E402
 from bake.land.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, BUILT_OR_DUG,  # noqa: E402,F401
@@ -154,7 +154,6 @@ class BakeContext:
     story_shifts: Optional[dict] = None
     planes_dump: Optional[str] = None
     started: float = dataclasses.field(default_factory=time.time)
-    reads: Any = None
     stage_marks: list = dataclasses.field(default_factory=lambda: [("start", stage_clocks.note_mark("start") or time.monotonic())])
     recipe: Any = None
     dem_path: Any = None
@@ -317,7 +316,6 @@ def bake(argv, made):
         planes_dump = args.surface_dump
     ctx = BakeContext(args, story_shifts, planes_dump)
     ctx.settle = settle
-    ctx.reads = PROCESS_READS
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label,
                             inputs=bake_inputs.input_sums(manifest_arguments(args))) if args.snapshots else None
     return run_stages(ctx, STAGES, run)
@@ -343,7 +341,7 @@ def write_twins(out):
 
 def edges_table_of(ctx):
     if getattr(ctx, "_edges_table", None) is None:
-        ctx._edges_table = edge_pieces.load_table(ctx.args.map)
+        ctx._edges_table = edge_pieces.load_table()
     return ctx._edges_table
 
 
@@ -406,7 +404,6 @@ def bake_from(args, argv, made):
             log("  land objects: %s" % land_compile.compile_into(args.map, args.out, ctx.settle, args.spaces, args.found, args.allow_stale_bake))
         if getattr(args, "people", None):
             hold_people(args)
-    ctx.reads = PROCESS_READS
     ctx.planes_dump = None
     if args.planes_faces != "off" or args.surface != "off":
         if not args.surface_dump:

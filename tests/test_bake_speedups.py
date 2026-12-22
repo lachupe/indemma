@@ -1,5 +1,4 @@
-"""The bake's B7 speedups give the same bytes as the code they replaced (docs/tasks/optimize/B7.md): the planes stage's world files kept
-in memory between tiles and flushed once (planes_faces.keep_world/flush_world), box_radii kept per size, and the Arda cache's key and
+"""The bake's B7 speedups give the same bytes as the code they replaced (docs/tasks/optimize/B7.md): box_radii kept per size, and the Arda cache's key and
 copies (bake/land/arda_cache.py); the planes tiles side by side (FEAT.107, planes_faces_stage.tiles_side_by_side). The whole bake's proof is bake/baseline.sh check fast|full; these are the small cases."""
 # reads: world
 import inspect
@@ -10,7 +9,6 @@ import shutil
 import sys
 import tempfile
 import unittest
-import zlib
 from unittest import mock
 
 import numpy as np
@@ -27,78 +25,8 @@ from bake.land import arda
 from bake.shared import shapefile  # noqa: E402
 
 
-def a_world(folder):
-    """A tiny world folder with the files write_world() reads and writes."""
-    from compression import zstd
-    fine = np.arange(12, dtype="<f2").reshape(3, 4)
-    paint = np.zeros((2, 2, 4), np.uint8)
-    meta = {"height_fine": {"file": "height_fine.bin", "width": 4, "height": 3, "codec": "zstd", "bytes": 1},
-            "surface": {"paint": {"classes": {"file": "paint_classes.bin", "bytes": 1}}}}
-    open(os.path.join(folder, "height_fine.bin"), "wb").write(zstd.compress(fine.tobytes()))
-    open(os.path.join(folder, "paint_classes.bin"), "wb").write(zlib.compress(paint.tobytes(), 6))
-    open(os.path.join(folder, "water.json"), "w").write(json.dumps({"reaches": [], "rooms": {}}))
-    open(os.path.join(folder, "water.bin"), "wb").write(zlib.compress(np.zeros((0, 4), "<i4").tobytes(), 6))
-    open(os.path.join(folder, "world.json"), "w").write(json.dumps(meta, indent=1))
-
-
-def a_context(folder):
-    """The planes stage's context over a world folder, nothing kept yet."""
-    from bake.planes.planes_context import PlanesContext, WorldKeep
-    return PlanesContext(folder, folder, folder, "", WorldKeep(folder))
-
-
-def write_like_a_tile(pc, step):
-    """What write_world() does with the files, in small: read today's, change them, put them back."""
-    keep, folder = pc.keep, pc.world
-    meta = pf.world_json(keep, "world.json")
-    fine = np.frombuffer(pf.world_raw(keep, "height_fine.bin", "zstd"), "<f2").reshape(3, 4).copy()
-    paint = np.frombuffer(pf.world_raw(keep, "paint_classes.bin", "zlib"), np.uint8).reshape(2, 2, 4).copy()
-    fine += np.float16(step)
-    paint[0, 0, 0] = step
-    pf._put_raw(keep, folder, "paint_classes.bin", paint.tobytes(), "zlib")
-    meta["surface"]["paint"]["classes"]["bytes"] = (meta["surface"]["paint"]["classes"].get("bytes") if keep.data is not None
-                                                    else os.path.getsize(os.path.join(folder, "paint_classes.bin")))
-    pf._put_raw(keep, folder, "height_fine.bin", fine.tobytes(), "zstd")
-    meta["height_fine"]["bytes"] = (meta["height_fine"].get("bytes") if keep.data is not None
-                                    else os.path.getsize(os.path.join(folder, "height_fine.bin")))
-    pf._put_json(keep, folder, "water.json", {"reaches": [{"id": 1, "level": 0.1 * step}], "rooms": {}})
-    pf._put_json(keep, folder, "world.json", meta, indent=1)
-
-
-class KeptWorld(unittest.TestCase):
-    def run_tiles(self, kept):
-        folder = tempfile.mkdtemp()
-        self.addCleanup(lambda: __import__("shutil").rmtree(folder, ignore_errors=True))
-        a_world(folder)
-        pc = a_context(folder)
-        if kept:
-            pc.start_keep()
-        for step in (1, 2, 3):
-            write_like_a_tile(pc, step)
-        if kept:
-            pf.flush_world(pc.keep)
-        self.assertIsNone(pc.keep.data)
-        return {name: open(os.path.join(folder, name), "rb").read() for name in sorted(os.listdir(folder))}
-
-    def test_kept_tiles_leave_the_same_bytes_as_tiles_written_each_time(self):
-        self.assertEqual(self.run_tiles(True), self.run_tiles(False))
-
-    def test_load_today_reads_the_kept_files(self):
-        folder = tempfile.mkdtemp()
-        a_world(folder)
-        pc = a_context(folder)
-        pc.start_keep()
-        write_like_a_tile(pc, 5)
-        fine, doc, levels, runs = pf.load_today(pc.keep)
-        self.assertEqual(float(fine[0, 0]), 5.0)
-        self.assertEqual(doc["reaches"][0]["level"], 0.5)
-        pc.keep.stop()
-        self.assertEqual(float(pf.load_today(pc.keep)[0][0, 0]), 0.0)    # nothing flushed: the disk as it was
-
-
-class WindowCommit(unittest.TestCase):
-    """BAKE.10: a tile's commit patches only its window. water_verdict.sheet_beds() over a part of the grid that begins on its blocks
-    lowers the same points as over the whole grid; a kept write_world() that fails puts the live world back (planes_faces._Undo)."""
+class SheetBedsInParts(unittest.TestCase):
+    """BAKE.10: water_verdict.sheet_beds() over a part of the grid that begins on its blocks lowers the same points as over the whole grid."""
 
     def test_sheet_beds_on_a_part_of_the_grid(self):
         from bake.water import water_verdict as wv
@@ -122,73 +50,6 @@ class WindowCommit(unittest.TestCase):
         self.assertGreater(n_whole, 0)
         self.assertEqual(n_part, n_whole)
         self.assertEqual(part.tobytes(), whole.tobytes())
-
-    def test_live_files_flush_as_files_written_whole(self):
-        """A live array patched in place and a live document read but never written (kept, BAKE.10) leave the same bytes as the land
-        read, changed and put back whole: flush_world() hashes and sizes the live land; water.json, read only, stays as it was."""
-        import hashlib
-        import shutil
-        def run(kept):
-            folder = tempfile.mkdtemp()
-            self.addCleanup(lambda: shutil.rmtree(folder, ignore_errors=True))
-            a_world(folder)
-            os.utime(os.path.join(folder, "water.json"), (1, 1))
-            pc = a_context(folder)
-            keep = pc.keep
-            if kept:
-                pc.start_keep()
-                meta = pf._live_json(keep, "world.json")
-                spec = meta["height_fine"]
-                fine = pf._live_array(keep, spec["file"], spec["codec"], "<f2", (spec["height"], spec["width"]))
-                today = pf.load_today(keep)
-                self.assertTrue(np.shares_memory(today[0], fine))
-                self.assertIs(today[1], pf._live_json(keep, "water.json"))
-                for array in (today[0], today[3]):
-                    self.assertFalse(array.flags.writeable)
-                fine[1, 1:3] = np.float16(7.5)
-                keep.codec[spec["file"]] = "zstd"
-                keep.written.update((spec["file"], "world.json"))
-                pf.flush_world(keep)
-            else:
-                meta = pf.world_json(keep, "world.json")
-                fine = pf.load_today(keep)[0].copy()
-                fine[1, 1:3] = np.float16(7.5)
-                raw = fine.tobytes()
-                pf._put_raw(keep, folder, "height_fine.bin", raw, "zstd")
-                meta["height_fine"]["sha256"] = hashlib.sha256(raw).hexdigest()
-                meta["height_fine"]["bytes"] = os.path.getsize(os.path.join(folder, "height_fine.bin"))
-                pf._put_json(keep, folder, "world.json", meta, indent=1)
-            self.assertIsNone(keep.data)
-            self.assertEqual(os.stat(os.path.join(folder, "water.json")).st_mtime, 1)
-            return {name: open(os.path.join(folder, name), "rb").read() for name in sorted(os.listdir(folder))}
-        self.assertEqual(run(True), run(False))
-
-    def test_a_failed_patch_puts_the_live_world_back(self):
-        fine = np.arange(64, dtype="<f2").reshape(8, 8)
-        classes = np.zeros((2, 2, 4), np.uint8)
-        meta = {"height_fine": {"codec": "zstd", "bytes": 3}}
-        heights = {"rooms": {"1": {"floor": 1.0, "sides": "FFFF"}}, "fixed": {}}
-        doc = {"reaches": [{"id": 1}], "rooms": {"1": 1}, "steps": [{"upper": 1}]}
-        before = [fine.tobytes(), classes.tobytes(), json.dumps([meta, heights, doc])]
-        undo = pf._Undo({"T000": {"win": (2, 6, 1, 5)}}, fine)
-        undo.whole(classes)
-        undo.entry(doc, "steps", list)
-        undo.entry(doc, "rooms", dict)
-        undo.length(doc["reaches"])
-        for rid in ("1", "2"):
-            undo.entry(heights["rooms"], rid)
-            undo.entry(heights["fixed"], rid)
-        undo.entry(meta["height_fine"], "codec")
-        fine[2:6, 1:5] = 0
-        classes[1, 1, 2] = 200
-        doc["steps"] = [st for st in doc["steps"] if False] + [{"upper": 2}]
-        doc["rooms"]["2"] = 2
-        doc["reaches"].append({"id": 2})
-        heights["rooms"]["1"]["floor"] = 3.5
-        heights["fixed"].setdefault("2", {"kind": "bridge"})["floor"] = 2.0
-        meta["height_fine"]["codec"] = "zlib"
-        undo.restore()
-        self.assertEqual([fine.tobytes(), classes.tobytes(), json.dumps([meta, heights, doc])], before)
 
 
 class BoxRadii(unittest.TestCase):
@@ -447,7 +308,7 @@ class PlanesTilesCoverTheBlock(unittest.TestCase):
 
 
 class TilesSideBySide(unittest.TestCase):
-    """The tiles in several processes commit the same world as the loop: each tile solved on what the tiles before it within reach left."""
+    """The tiles in several processes make the same world as the loop: each tile made on what the tiles before it within reach left."""
 
     def run_tiles(self, jobs):
         from bake.planes import planes_faces_stage as pfs
@@ -461,20 +322,28 @@ class TilesSideBySide(unittest.TestCase):
             return sorted((j, v) for j, v in world.items() if tiles[j][0][0] < x1 + 20 and tiles[j][0][1] > x0 - 20
                           and tiles[j][0][2] < y1 + 20 and tiles[j][0][3] > y0 - 20)
 
-        def solve(k):
-            return ("failed", "tile %d failed" % k, "", None) if k == 5 else ("solved", None, {"made": hash(str(seen(k)))}, None)
-
-        def commit(k, outcome, _t, solved=None):
-            # the tile's own seconds, from its process, apart from its wait for the tiles before it (BAKE.10)
-            assert jobs == 1 or isinstance(solved, float), solved
+        def ready(k):
+            if k % 4:
+                return False
             order.append(k)
-            if outcome[0] == "solved":
-                world[k] = outcome[2]["made"]
+            world[k] = "read back %s" % hash(str(seen(k)))
+            return True
+
+        def work(k):
+            return None if k == 5 else hash(str(seen(k)))
+
+        def take(k, outcome, _started, seconds):
+            self.assertGreaterEqual(seconds, 0.0)
+            order.append(k)
+            if outcome is not None:
+                world[k] = outcome
         if jobs == 1:
             for k in range(len(tiles)):
-                commit(k, solve(k), 0)
+                if not ready(k):
+                    take(k, work(k), 0, 0.0)
         else:
-            pfs.tiles_side_by_side(tiles, jobs, solve, commit, 10)
+            clock = pfs.tiles_side_by_side(tiles, jobs, ready, work, take, 10)
+            self.assertLessEqual(clock["most"], jobs)
         return tiles, order, world
 
     def test_same_world_as_the_loop(self):
@@ -485,7 +354,6 @@ class TilesSideBySide(unittest.TestCase):
             _tiles, order_n, world_n = self.run_tiles(jobs)
             self.assertEqual(sorted(order_n), list(range(len(tiles))))
             self.assertEqual(world_n, world)
-            # every tile committed after the tiles near it that come before it (BAKE.10b: the others in any order)
             at = {k: n for n, k in enumerate(order_n)}
             for k in range(len(tiles)):
                 for j in range(k):
@@ -498,96 +366,13 @@ class TilesSideBySide(unittest.TestCase):
         from bake.planes import planes_faces_stage as pfs
         tiles = [((x, x + 34, -34, 0), 1) for x in range(0, 140, 35)]
         with self.assertRaises(RuntimeError):
-            pfs.tiles_side_by_side(tiles, 2, lambda k: os._exit(3) if k == 2 else ("solved", None, {}, None), lambda *a: None, 10)
+            pfs.tiles_side_by_side(tiles, 2, lambda k: False, lambda k: os._exit(3) if k == 2 else None, lambda *a: None, 10)
 
-
-class OutOfOrderCommit(unittest.TestCase):
-    """BAKE.10b's rule: tiles that commit out of tile order (once the tiles near them before them are committed), the reaches' ids,
-    the steps and the dicts' keys put back by bake/tile_order.CommitOrder, leave the world the commits in tile order leave."""
-
-    COLS = 6
-
-    def tiles(self):
-        # two rows of tiles 35 cells wide: a tile's neighbours (within 2 * reach = 20 cells) are the tiles beside it only
-        return [((c * 35, c * 35 + 34, -35 * r - 34, -35 * r), 1) for r in range(2) for c in range(self.COLS)]
-
-    def world(self):
-        return {"water": {"reaches": [{"id": 1, "level": 0.5}], "steps": [{"upper": 1, "lower": 1, "lip": [], "foot": []}],
-                          "rooms": {"r0": 1}},
-                "fixed": {"old": {"kind": "bridge"}}, "seen": {}, "land": [0.0] * 2 * self.COLS, "runs": [[0, 0, 1, 1]]}
-
-    def solve(self, w, k, tiles):
-        """A fake region solve: it reads only the tiles near it (their land and their rooms' water levels, by reach id)."""
-        import time
-        if k % self.COLS in (2, 3) and k < self.COLS:
-            time.sleep(0.4)                     # slow tiles in the first row: the second row's west tiles commit before them
-        x0 = tiles[k][0][0]
-        near = [(j, v) for j, v in enumerate(w["land"]) if abs(tiles[j][0][0] - x0) <= 35 and abs(tiles[j][0][2] - tiles[k][0][2]) <= 35]
-        levels = {q: w["water"]["reaches"][i - 1]["level"] for q, i in w["water"]["rooms"].items()}
-        read = round(sum(v for _k, v in near) + sum(levels.get("t%d_%d" % (j, 0), 0.0) for j in range(len(tiles))
-                                                    if abs(tiles[j][0][0] - x0) <= 35 and tiles[j][0][2] == tiles[k][0][2]), 6)
-        return ("solved", None, {"read": read, "reaches": 1 + k % 3}, None)
-
-    def commit(self, w, k, res, tiles):
-        """What write_world() does that the order of the commits moves: reaches appended (ids len + 1, ...), their steps, the
-        water rooms, the runs; new keys into dicts; and the land in the tile's own window."""
-        doc = w["water"]
-        base = len(doc["reaches"])
-        for n in range(res["reaches"]):
-            doc["reaches"].append({"id": base + n + 1, "level": round(res["read"] + n + k, 6), "rooms": ["t%d_%d" % (k, n)]})
-            doc["rooms"]["t%d_%d" % (k, n)] = base + n + 1
-            w["runs"].append([10 + k, n, 1, base + n + 1])
-        if res["reaches"] > 1:
-            doc["steps"].append({"upper": base + 1, "lower": base + 2, "lip": [[k, 0]], "foot": [[k, 1]]})
-        if k % 2:
-            w["fixed"].setdefault("b%d" % k, {"kind": "bridge"})["floor"] = res["read"]
-        # (a key two tiles write is a room of both windows: the tiles are neighbours, here the next one in the row)
-        w["seen"].update({"s%d" % k: k, "s%d" % (k + 1): k} if (k + 1) % self.COLS else {"s%d" % k: k})
-        w["land"][k] = res["read"] + 1          # (the land: a raster, its points the tile's own window)
-        w["runs"].sort()
-
-    def run_world(self, jobs):
-        import numpy as np
+    def test_a_tile_done_in_the_stage_starts_no_process(self):
         from bake.planes import planes_faces_stage as pfs
-        from bake.shared.tile_order import CommitOrder
-        tiles = self.tiles()
-        w = self.world()
-        seq = []
-        order = CommitOrder(lambda: w["water"], {"rooms": lambda: w["water"]["rooms"], "fixed": lambda: w["fixed"],
-                                                 "seen": lambda: w["seen"]})
-
-        def commit(k, outcome, _t, _solved=None):
-            seq.append(k)
-            order.before(k)
-            self.commit(w, k, outcome[2], tiles)
-            order.after(k)
-        if jobs == 1:
-            for k in range(len(tiles)):
-                commit(k, self.solve(w, k, tiles), 0)
-        else:
-            pfs.tiles_side_by_side(tiles, jobs, lambda k: self.solve(w, k, tiles), commit, 10)
-        runs, _moved = order.finish(np.array(w["runs"], np.int64))
-        w["runs"] = sorted(runs.tolist())
-        return seq, w
-
-    def test_out_of_order_commits_renumbered_are_the_loops(self):
-        import json
-        seq1, w1 = self.run_world(1)
-        seqn, wn = self.run_world(6)
-        self.assertEqual(seq1, list(range(len(seq1))))
-        self.assertNotEqual(seqn, sorted(seqn), "the slow tiles should have let others commit first")
-        # the same documents, to the order of the lists and of the dicts' keys (json.dumps without sort_keys)
-        self.assertEqual(json.dumps(wn), json.dumps(w1))
-
-    def test_in_order_leaves_nothing_to_do(self):
-        from bake.shared.tile_order import CommitOrder
-        doc = {"reaches": [], "steps": [], "rooms": {}}
-        order = CommitOrder(lambda: doc, {})
-        for k in range(3):
-            order.before(k)
-            doc["reaches"].append({"id": len(doc["reaches"]) + 1})
-            order.after(k)
-        self.assertEqual(order.finish(None), (None, False))
+        tiles = [((x, x + 34, -34, 0), 1) for x in range(0, 140, 35)]
+        clock = pfs.tiles_side_by_side(tiles, 2, lambda k: True, lambda k: os._exit(3), lambda *a: self.fail("nothing to take"), 10)
+        self.assertEqual(clock["most"], 0)
 
 
 class Noise(unittest.TestCase):

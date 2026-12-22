@@ -53,6 +53,7 @@
     "bake.shared.slot_charge",
     "bake.shared.reads",
     "bake.shared.rect_index",
+    "bake.shared.room_ids",
     "bake.shared.sea_cells",
     "bake.shared.shapefile",
     "bake.shared.slope_words",
@@ -73,7 +74,6 @@
     "bake.shared.surface_recipe",
     "bake.shared.surface_resume",
     "bake.shared.tile_keep",
-    "bake.shared.tile_order",
     "bake.shared.tile_pieces",
     "bake.shared.touched",
     "bake.shared.vocab",
@@ -128,7 +128,8 @@
     "bake.inputs.spaces",
     "bake.inputs.transform",
     "bake.inputs.tree_flag",
-    "bake.inputs.waterway_spec"
+    "bake.inputs.waterway_spec",
+    "bake.inputs.way_in"
    ]
   },
   {
@@ -167,7 +168,8 @@
     "bake.room_rules.side_records.side_records",
     "bake.room_rules.trunk_outside",
     "bake.room_rules.trunks",
-    "bake.room_rules.wall_kits"
+    "bake.room_rules.wall_kits",
+    "bake.room_rules.wall_packs"
    ]
   },
   {
@@ -175,7 +177,6 @@
    "modules": [
     "bake.layout_py",
     "bake.layout_py.boundary_dump",
-    "bake.layout_py.edge_doors",
     "bake.layout_py.elevation_read",
     "bake.layout_py.exact_compare",
     "bake.layout_py.face_depth",
@@ -617,7 +618,7 @@
     "bake.land.fine_stage",
     "bake.land.fit_stage",
     "bake.land.hand",
-    "bake.land.handed_paths",
+    "bake.land.held",
     "bake.land.horn_rule",
     "bake.land.horns",
     "bake.land.house_solve",
@@ -631,7 +632,6 @@
     "bake.land.pits",
     "bake.land.read_stage",
     "bake.land.readings",
-    "bake.land.reads_before_windows",
     "bake.land.relief",
     "bake.land.relief_land",
     "bake.land.room_heights",
@@ -644,6 +644,7 @@
     "bake.land.settle",
     "bake.land.settle_rows",
     "bake.land.side_ground",
+    "bake.land.solve_prepare",
     "bake.land.solve_regions",
     "bake.land.solve_stage",
     "bake.land.story",
@@ -653,9 +654,8 @@
     "bake.land.water_levels",
     "bake.land.water_links",
     "bake.land.water_rules",
-    "bake.land.window_leave",
-    "bake.land.window_regions",
-    "bake.land.window_shared"
+    "bake.land.window_pieces",
+    "bake.land.window_solve"
    ],
    "imports": {
     "bake.edges.door_sites": "the one place a door stands: the fine stage keeps the mountain's field clear of each portal's door",
@@ -887,6 +887,8 @@
     "bake.planes.side_kinds",
     "bake.planes.sites",
     "bake.planes.stage_folder",
+    "bake.planes.tile_documents",
+    "bake.planes.tile_laying",
     "bake.planes.walked_surface",
     "bake.planes.word_cliffs"
    ],
@@ -987,9 +989,8 @@
    "imports": {
     "bake.layout.baked_layout": "the layout step's interface: the land stage's layout, put as its pieces by the step that lays it out",
     "bake.layout.land_layout": "the land stage's layout the ways are placed on: frames, rects, the ground records, the plates (LandLayout)",
-    "bake.edges.kit_face": "whether a wall kit of a family exists, the edges' one answer, for a side's depth",
     "bake.edges.land_ask": "the edge step's land answers (land_answer pieces) the rooms' boundary reads when the ways are placed",
-    "bake.edge_land.answered_edges": "load_answered: the edge table answered by the land, read from the store",
+    "bake.edge_land.side_way_pieces": "the piece kind of the ways through a side, which the way records are read from, and its writer, whose run the layout waits for",
     "bake.side_pieces.leaf_frame": "the heights a leaf is framed at and the leaves left unframed: the way records' frames",
     "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one",
     "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of): the shell's rooms are placed by their rock's rule",
@@ -1529,7 +1530,8 @@
     "bake.edge_land.land_cells",
     "bake.edge_land.land_cells_step",
     "bake.edge_land.side_banks",
-    "bake.edge_land.transform_edge_land"
+    "bake.edge_land.transform_edge_land",
+    "bake.edge_land.side_way_pieces"
    ],
    "imports": {
     "bake.coarse_plan.coarse_bodies": "the coarse marks the land was laid by, laid on the answered edge table (lay_marks, write_marked)",

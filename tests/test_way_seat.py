@@ -166,7 +166,7 @@ class FarEnds(unittest.TestCase):
         with open(os.path.join(world_dir, "world.json"), "w", encoding="utf-8") as handle:
             json.dump({"box": {}}, handle)
         laid_calls = []
-        def fake_laid_out(st, map_folder, world, edges=None, say=print, stage=baked_layout.SEAT, mode=seat_pieces.STEP):
+        def fake_laid_out(st, map_folder, world, say=print, stage=baked_layout.SEAT, mode=seat_pieces.STEP):
             laid_calls.append(world)
             land_ways.put(st, stage_of(given), stage)
             return "made"

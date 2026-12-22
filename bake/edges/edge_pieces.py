@@ -2,9 +2,11 @@
 (bake/steps/bake_edges.gd: EdgeTable.build() + KitFace + FrameGeometry + WaySides) in the piece store and of the file made from them.
 
     split(table, keys) -> {(kind, key): value}     the table (parsed JSON) into pieces
-    join(pieces, keys) -> bytes                     the pieces into the file's JSON text, byte-equal to Godot's EdgeTable.encode() text
+    table_of(pieces, keys) -> table                 the pieces into the table; every dict it makes is in the order of its keys, as a piece's own are
+    text(table) -> bytes                            the table's JSON text, byte-equal to Godot's EdgeTable.encode() text
+    load_table() -> table                           table_of() the store's pieces: fresh objects at every call
 
-Pure: no store, no Godot, no file. `keys` is {MMapper id: room key} (bake.shared.keys.overlay_keys(), the one maker; D5): piece keys are room keys,
+split(), table_of() and text() are pure: no store, no Godot, no file. `keys` is {MMapper id: room key} (bake.shared.keys.overlay_keys(), the one maker; D5): piece keys are room keys,
 never a bare map id; the VALUES keep the map ids the file holds (a, b, key, far, rooms), so the export is byte-equal to today's file.
 
 | kind        | key                                                  | value                                         |
@@ -16,7 +18,7 @@ never a bare map id; the VALUES keep the map ids the file holds (a, b, key, far,
 | model       | `K(room)`                                            | `models[room]`                                |
 | edge_land   | the edge's piece key                                 | `land_if[edge key]`: the record under each land answer (FEAT.517) |
 | edge_table  | order / kit_table / models_inside / houses / shells / unplaced / meta | edge piece keys in the table's order (D7) / ... / {schema, rooms, sides_schema} |
-`counts` is no piece: join() counts the edges by kind. The file's text is json.dumps(sort_keys, no spaces, UTF-8): every dict of the
+`counts` is no piece: table_of() counts the edges by kind. The file's text is json.dumps(sort_keys, no spaces, UTF-8): every dict of the
 table is sorted by Godot's encoder too, and the one list whose order is the table's own (`edges`) is the `order` piece.
 """
 from __future__ import annotations
@@ -138,21 +140,29 @@ def table_of(pieces, keys):
     counts = {}
     for record in edges:
         counts[record["kind"]] = counts.get(record["kind"], 0) + 1
-    doors = {}
-    for key, door in by["door"].items():
-        room, direction = key.rsplit(":", 1)
-        doors["%s:%s" % (room_of(room), direction)] = door
-    exit_doors = {}
-    for key, facts in by["exit_door"].items():
-        room, direction = key.rsplit(":", 1)
-        exit_doors["%s:%s" % (room_of(room), direction)] = facts
-    rows = {by["edge"][key]["key"]: row for key, row in by["side_row"].items()}
-    land_if = {by["edge"][key]["key"]: value for key, value in by[LAND].items()}
-    return {"schema": meta["schema"], "rooms": meta["rooms"], "counts": counts, "edges": edges, "doors": doors,
-            "exit_doors": exit_doors, "unplaced": table["unplaced"], "kit_table": table["kit_table"], "frames": dict(by["frame"]),
-            "world": {room_of(k): v for k, v in by["world_moved"].items()},
-            "models": {room_of(k): v for k, v in by["model"].items()}, "models_inside": table["models_inside"],
-            "houses": table["houses"], "shells": table["shells"], "sides": {"schema": meta["sides_schema"], "rows": rows}, "land_if": land_if}
+
+    def of_faces(kind):
+        out = {}
+        for key, value in by[kind].items():
+            room, direction = key.rsplit(":", 1)
+            out["%s:%s" % (room_of(room), direction)] = value
+        return in_order(out)
+
+    def of_rooms(kind):
+        return in_order({room_of(key): value for key, value in by[kind].items()})
+
+    def of_edges(kind):
+        return in_order({by["edge"][key]["key"]: value for key, value in by[kind].items()})
+
+    return in_order({"schema": meta["schema"], "rooms": meta["rooms"], "counts": in_order(counts), "edges": edges, "doors": of_faces("door"),
+                     "exit_doors": of_faces("exit_door"), "unplaced": table["unplaced"], "kit_table": table["kit_table"], "frames": in_order(by["frame"]),
+                     "world": of_rooms("world_moved"), "models": of_rooms("model"), "models_inside": table["models_inside"],
+                     "houses": table["houses"], "shells": table["shells"], "sides": {"rows": of_edges("side_row"), "schema": meta["sides_schema"]},
+                     "land_if": of_edges(LAND)})
+
+
+def in_order(rows):
+    return dict(sorted(rows.items()))
 
 
 def text(table):
@@ -160,20 +170,14 @@ def text(table):
     return json.dumps(table, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
-def join(pieces, keys):
-    """The file's JSON text (bytes) from the pieces."""
-    return text(table_of(pieces, keys))
-
-
-def load_table(map_path, store_file=None):
-    from bake.inputs import room_reading
-    from bake.shared import keys as room_keys, step_pieces
+def load_table(store_file=None):
+    from bake.shared import room_ids, step_pieces
     with step_pieces.reader(store_file) as tx:
         pieces = {(kind, key): value for kind in KINDS for key, value in tx.all(kind).items()}
-    if (TABLE, "meta") not in pieces:
-        raise LookupError("step 3 (edges) has not run")
-    keys = {str(i): k for i, k in room_keys.overlay_keys(room_reading.load(map_path)).items()}
-    return json.loads(join(pieces, keys))
+        if (TABLE, "meta") not in pieces:
+            raise LookupError("step 3 (edges) has not run")
+        ids = room_ids.ids_of(tx)
+    return table_of(pieces, {room: key for key, room in ids.items()})
 
 
 def load_houses(store_file=None):

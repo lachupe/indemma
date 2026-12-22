@@ -62,7 +62,7 @@ HOUSE_FIELDS = ("house_model", "house_apart", "house_under", "house_join", "room
 
 def lines(layout=None):
     """{space id: its line's HOUSE_FIELDS} of the hand layer's spaces whose line says `house_model` or `house_join` (`layout`: the hand layer,
-    default the shipped one): all held() takes of the layer, and what every height window's key holds of its spaces (window_regions())."""
+    default the shipped one): all held() takes of the layer."""
     said = (hand_layers.read("layout") if layout is None else layout).get("spaces") or {}
     return {id: {field: entry[field] for field in HOUSE_FIELDS if field in entry} for id, entry in sorted(said.items())
             if isinstance(entry, dict) and (entry.get("house_model") or entry.get("house_join"))}

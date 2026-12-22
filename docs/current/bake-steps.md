@@ -94,7 +94,7 @@ Its own `key` is the hash of its `out/` sums and written seqs; later steps compa
   - `Dirty` (`bake/shared/dirty.py`): the keys of a kind changed since the step's cursor, or `ALL` when its recorded code
     changed; puts buffered and committed in one transaction, checkpointed every `HOLD_S` (5 s) so a stop keeps what finished;
   - content-keyed tiles inside the land stages (`bake/shared/tile_keep.py`, `surface_pieces.py`, `bake/planes/planes_keep.py`):
-    a tile is read back where the hash of what it reads is unchanged.
+    a tile is read back where the hash of what it reads is unchanged; a planes tile's key also names what its neighbours laid in its reach.
 
 Every global solve still starts from clean inputs; a read-back under an exact key is the result the step would compute, not a
 warm start (the user, 2026-12-05). So a warm release is byte-equal to a cold one.
@@ -176,9 +176,9 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 3 | edges | Python | 813 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | 14 store kinds |
 | 3r | rooms | Python, forked | 45-53 s | store room, exit, cell, entry, people, `layout_room`, props | `rooms.json.gz`/`.var` **E**; store `room_fact`, `room_fact_reads` |
 | 5 | the land | Python, forked tiles | 745 s | store masks, facts, relief, settle, census, `layout_room`, `people`, `layout_stair`, edge kinds | the 40 land files **E** (`recipe.LAND_FILES`); store `land_surface.land`, `side_ground`, `coarse_mark`, `world_meta.world`, `surface_doc.world`, `surface_inputs.world`, `hand_receipts.world`, land kinds, resume |
-| 6e | edges on the land | Python (`bake/layout_py`) | ~150 s | store `land_surface.land`, edge kinds, the land's cells and banks, props, `people`, `layout_stair` | store `land_answer`, `land_asked` |
+| 6e | edges on the land | Python (`bake/layout_py`) | ~150 s | store `land_surface.land`, edge kinds, the land's cells and banks, props, `people`, `layout_stair` | store `land_answer`, `land_asked`, `side_way` |
 | 6c | cave shell members | Python | 8 s | store answered edge kinds | store `shell_room`, `shell_frame` |
-| 6w | ways on the land | Python (`bake/layout_py`) | ~430 s | store `land_surface.land`, answered edge kinds, rooms, shell, props, `people`, `layout_stair` | store `land.baked_*`, `way_end`, `way_side` |
+| 6w | ways on the land | Python (`bake/layout_py`) | ~430 s | store `land_surface.land`, `land_answer`, rooms, `shell_room`, props, `people`, `layout_stair` | store `land.baked_*`, `way_end` |
 | 7 | answered edges, side plan | Python | 68 s | store edge kinds, `land_answer`, `side_ground`, `coarse_mark` | `edges.json.gz`/`.var`, `sides.json` **E**; store `world_edges.world` |
 | 7p | paint | Python | 29 s | 5's files; store `world_meta.world`, surface inputs, constraints | `paint.bin`, `paint_ways.bin`, `corridors.bin` **E**; paint tiles |
 | 7v | ring gates | Python | 1 s | store `surface_doc.world`, sides | store `way_gate` |
@@ -186,7 +186,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 7y | verify of the land | Python | 53 s | 5's, 7's, 7p's and 7c's files; the hand's places and side lines | verdict pieces |
 | 7s | side pieces | Python | 99 s | 5's files, 7's `sides.json`; store `world_meta.world`, `world_edges.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin` **E**; side kinds, `way_wall`, the receipt book for 8w |
 | 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | store `world_edges.world`, way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
-| 8s | ways seated | Python (`bake/layout_py`) | ~290 s | the final world files; store answered edge kinds, `people`, `layout_stair`, rooms, shell, props, stage kinds | store `seat.baked_*`, `way_ground_seat`, `way_height` |
+| 8s | ways seated | Python (`bake/layout_py`) | ~290 s | the final world files; store `land_answer`, `people`, `layout_stair`, rooms, shell, props, `way_end`, `way_shell_seat` | store `seat.baked_*`, `way_ground_seat`, `way_height` |
 | 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, 7s's receipt book | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
 | 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file but 7k's, 8w, 2p/3l files; props, `shell_room` | `found_land.json`, `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
 | 8o | ground owners | Python | 5 s | world files; store `world_edges.world`, baked layout | `ground_owners.json.gz` **E** |
@@ -218,7 +218,8 @@ traps; tickets.
 ### Before the steps: the bake's begin
 
 `python3 -m bake.bake_store_driver begin` (`bake/bake_store_driver.py`) runs the one ingest of the map, the overlays and the
-readings into the store (kinds `room`, `room.pm`, `room.rr`, `exit`, `cell`, `entry`, `reading`) and notes the start seq.
+readings into the store (kinds `room`, `room.pm`, `room.rr`, `exit`, `cell`, `entry`, `reading`) and notes the start seq. A step that
+needs of the map only which id a room key names (5, 6e, 6c, 6w, 7, 8s, 8) asks the `room` pieces (`bake/shared/room_ids.py`), not the map.
 That is why `release.sh` passes `--no-ingest` to steps 2, 2p, props, 3l, 3 and 3r: they read the ingested pieces and put
 none. A transformer run by hand without `--no-ingest` ingests again: correct, but it moves seqs.
 
@@ -369,9 +370,64 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
   floors after the solve; the planes tiles depend on their neighbours, so they run nearly as a chain; the whole must be
   byte-reproducible for any worker count (fixed tile order, solved in float64 and rounded to float16 once, `PYTHONHASHSEED=0`).
 - **Redo**: every stage runs; inside, surface, mountain, planes and paint tiles are read back where their input hash is
-  unchanged; the story passes are read back from the story cache (`bake/shared/story_cache.py`). Global solves always run.
+  unchanged; the story passes are read back from the story cache (`bake/shared/story_cache.py`). The rooms' heights are solved in windows
+  (`bake/land/solve_regions.py`), three passes: every window prepares its problem from this bake's inputs, and is solved again only where a
+  value of the problem, the code that ran inside its solve, or a file that solve used (word lists and `bake.json`) moved
+  (`bake/land/window_pieces.py`). The log says per pass how many windows were prepared, solved and read back, and for each solved one the
+  field that moved or the file of code. The other global solves always run.
+- **The tiles of the planes stage**: what one reads, what its kept result holds and when it is read back: [below](#the-tiles-of-the-planes-stage).
 - **Traps**: it lays the land by the edge table before the land's answers and by its own side plan. Both leave its folder at the end:
   the release's are 7's, with the answers. `world.json` leaves too (7c writes the final pair), and `corridors.bin` (7p writes it).
+
+#### The tiles of the planes stage
+
+The land is solved again in tiles of 16 cells (`TILE_CELLS`), in nine colours. A fine point is an eighth of a cell.
+
+**The land is a fold.** For every point: the surface's land, then the results of the tiles whose window (3 cells round the tile) holds the point, in the
+order of their colours. Nothing else goes in. Two tiles whose results meet are always `near()`, so their order is fixed.
+
+**What a solve reads of it.** Heights and water in its window and 13 points round it (`planes_keep.seen_window()`; another point raises, `SeenLand`),
+and for each room of water in its window whether the reach that names it is a river. All else it reads is an input with a row in `TILE_READS`.
+
+**Laid where it is solved** (`bake/planes/tile_laying.py`). Heights, cuts, classes, rock and paint lie in memory that all tile processes share (about 180 MB,
+once). A tile's process solves it, works out its window on copies, tries its record on the documents, writes its window into the shared grids last
+and hands its pieces back. So a failed tile leaves no trace; a process that dies before the stage has its pieces stops the stage. The memory has no name: it goes
+with the last process, and the tile processes die with the stage. All that a laying reads or writes lies in the tile's window, 24 points round it. A solve reads
+37. Tiles that are not `near()` stand 160 points apart, so no two of them ever meet. A tile starts when its earlier neighbours are laid. The stage's own process hands out work,
+pastes kept blocks and takes records (`TilesRun` in `planes_faces_stage.py`).
+
+**Two pieces a tile.** The keys are asked when its earlier neighbours are laid or pasted, so they name the land itself and no list of effects:
+
+| piece | what it holds | read back while |
+|---|---|---|
+| `planes.land.tile`, the result | what the laying, the massifs and cliffs, the side census and the join read of the solve; no clock and no set | the tile's own inputs stand, and `seen` stands |
+| `planes.land.block`, the laid land | its window of every grid as it leaves it, its water runs, its record for the documents, its key | its key stands (`Land.key()`) |
+
+| key part | what it names |
+|---|---|
+| the tile's own inputs (`planes.land.tile_in`, `.room`, `.ctx`) | every row of `TILE_READS`: by room, cell, window or whole; the surface's heights and water within 10 cells (`READ_CELLS`). Known before any tile runs, so the windows are made ahead |
+| `seen` | the heights and the water a solve may read (`seen_window()`), as the earlier neighbours left them, and the rooms of its window that they gave to a river or took from one |
+| the block's key | the result; the window's heights, water, sea, open sides and paint, and its own cells' water class and far rivers, as they stand before it is laid; the grids' frame |
+
+Both pieces belong to the step `planes.land`: a changed code file or table that ran in a solve or a laying makes all of them new.
+
+| what happened | answer |
+|---|---|
+| nothing changed | nothing is solved and nothing is laid: every block is pasted, no tile process starts |
+| a neighbour changed where the tile does not look | its result stands, its block is pasted |
+| a grid moved that no solve reads (paint, water class) | the tile is laid again, not solved |
+| a neighbour failed | the tile sees the land that stood there, and is solved again if that is another one |
+| a tile vanished, a new one, another colour order | the list of the tiles is an input of every tile: all are solved |
+
+A bed that would stand as a needle settles against the ring round it (`bake/shared/land_mask.py`), and such a change could run from point to point. No distance has to be
+trusted for that: `seen` holds the points themselves.
+
+**The documents are folded once** (`bake/planes/tile_documents.py`), after the last tile, from the surface's `water.json`, `heights.json` and `surface.json`, record by record in the
+tiles' order: ids, the order of lists and keys, and a room that two tiles write come out of that order alone. Then the files are written. A record is made of
+the result alone; what hangs on the documents (the letter a side has, whether a room has a plate) is decided in the fold.
+
+**The stage's own work** for all tiles: reading the grids, the keys, pasting, the fold, writing the files, and unpacking every result for the massifs, the cliffs and the census. It is
+for the whole map each run; the log has a line for each part. To see what a tile did step by step: `tools/planes_tile_replay.py`.
 
 ### 6e: the edges on the land
 
@@ -379,8 +435,12 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
   banks, land and sea from the `side_bank` and `land_cells` pieces; rock faces by the Python layout on `land_surface.land`
   (`bake/layout_py`, `MapPresentation.raised_face`), asked when the code, face questions or land moved
   (`faces_key()`, `:70`, guarded by `Dirty`).
-- **Writes**: `land_answer`, `land_asked` (read by 6c, 6w, 7 and 8s via `answered_edges.load_answered()`; no `edges_land.json.gz`).
-- **Redo**: the questions whose answer moved pick the records that change (`pick()`, `:77`).
+- **Writes**: `land_answer`, `land_asked` (read by 6c and 7 with the edge table, `answered_edges.load_answered()`; 6w and 8s read the answers
+  alone; no `edges_land.json.gz`);
+  `side_way`, every way through a side: the edge's side row, or the row of the alternative the answers pick, without its prose
+  (`side_way_pieces.py`; read by 7v, 7k and 8w).
+- **Redo**: a changed edge, side row or alternative that asks the land nothing new is checked alone, without the map, the land or the
+  other edges (`reuse()`); everything else runs the whole step. Only a row that differs moves its piece.
 - **Trap**: the land was laid before the answers: 5's own coarse bodies and side plan do not see the banks and shores 7's do.
 - **Tickets**: FEAT.601 (faces from the Python land-mode layout).
 
@@ -395,9 +455,12 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
 ### 6w: the ways on the land
 
 - **Does**: Python (`bake/layout_py` via `bake/layout_rooms/transform_layout_rooms.py`) lays the map out on step 5's land,
-  puts it as `land.baked_*` pieces and decides every room's way ends and the side ways (`bake/ways/land_ways.py`).
-- **Writes**: `way_end`, `way_side`, `way_reads`, read by 7v, 7k, 8s and 8w.
-- **Redo**: per room from `way_reads`; the layout runs whole in Python each time.
+  puts it as `land.baked_*` pieces and decides every room's way ends (`bake/ways/land_ways.py`).
+  A room whose drawn floor is the land itself has no land heights (`ed`) in its ground piece here and in 8s: the way rules ask the land
+  (`Grounds.way_record()`), and `LandLayout.edge()` stops the step if one asks for them. The game's copy, step 8's, keeps them.
+- **Writes**: `way_end`, `way_reads`, read by 7k, 8s and 8w.
+- **Redo**: per room from `way_reads`; the layout runs whole in Python each time. A changed edge, door or side row does not wake it: of
+  the edges it reads the land's answers alone (`BASE_INPUTS`).
 - **Tickets**: FEAT.599 (the land-mode layout port), FEAT.586.
 
 ### 7: the answered edges and the side plan
@@ -410,8 +473,8 @@ time, for the notches under the ledges' lanes (ADR 0523).
   and storey read from 5's `side_ground`.
 - **Writes**: `edges.json.gz` with its twin and as `world_edges.world` (7s, 7k, 8o, 8i and 8f read the piece), `sides.json`.
 - **Redo**: the whole map each time it runs.
-- **Traps**: the side plan needs the ridges 5 laid the land by (both read the same desolation record). The kinds of the second
-  pass that no step writes any more (`answered_sides.RETIRED`) are read and removed by each run.
+- **Traps**: the side plan needs the ridges 5 laid the land by (both read the same desolation record). The kinds that no step writes
+  any more, the second pass's and `way_side` (now 6e's `side_way`), are read and removed by each run (`answered_sides.RETIRED`).
 
 ### 7p, 7v, 7c, 7y, 7s, 7k: what stands on the land
 
@@ -439,6 +502,8 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **Does**: the same Python land layout as 6w, now on the final land, the rooms of the cave shells from 6c's pieces
   (`bake/ways/seat_pieces.py`); Python plans the ledges' courses there, seats the ground ways and decides every way's heights.
 - **Writes**: `seat.baked_*`, `way_ground_seat`, `way_height`, read by 8w.
+- **Redo**: as 6w. Of the ways' layers it reads the ends and the shell's seats alone (`shell_pieces.ends_through()`), so no gate, wall,
+  window or side row wakes it.
 - **Trap**: `put()` refuses when the ways over the ground differ between the two lands (`bake/ways/seat_pieces.py:23`).
 
 ### 8w: the way records

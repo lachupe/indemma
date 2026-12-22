@@ -3,7 +3,8 @@ reproducible"): the edge step's table, whose records asked the land (`land_if`),
 are all "no land" stays, one whose answers match an alternative takes it and its side row, the answered table has no `land_if` and its
 counts follow; the answers are pieces of the step's own kind and the change log names only those that moved. The bank and sea answers
 are read from a land folder; the face answers are given (faces_of() lays the 6e layout out on the land in a bake) and asked again
-only when the face questions or the land moved.
+only when the face questions or the land moved. The ways through a side (side_way) are the answered table's side rows without their prose,
+after a whole run and after one that rechecks only the changed edges.
 
     python3 -m unittest tests.test_transform_edge_land
 """
@@ -18,15 +19,17 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 import test_edge_pieces as made  # noqa: E402
 from bake.props import kinds, pieces  # noqa: E402
-from test_transform_rules import write_inputs  # noqa: E402
+from test_transform_rules import put_map, write_inputs  # noqa: E402
 from bake.land_fixture import write_land  # noqa: E402
 from bake.edge_land import answered_edges as ae
+from bake.edge_land import answered_sides
 from bake.edge_land import transform_edge_land as tel
+from bake.edge_land import side_way_pieces
 from bake.edges import edge_pieces
 from bake.inputs import room_reading
 from bake.shared import keys as keys_mod  # noqa: E402
 from bake.edge_land.land_cells import NoLand  # noqa: E402
-from bake.shared.store import Store  # noqa: E402
+from bake.shared.store import Store, canon  # noqa: E402
 
 SEA = "sea|2|2|3,0"
 BANK = "bank|3|2"
@@ -59,11 +62,12 @@ def full_table():
 
 
 def put_table(path, map_path, table):
-    """The edge step's pieces of `table`, put as that step puts them."""
+    """The map's pieces and the edge step's of `table`, put as those steps put them."""
     keys = {str(i): k for i, k in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
     store = Store(path)
     try:
         with store.tx() as tx:
+            put_map(tx, map_path)
             for (kind, key), value in edge_pieces.split(table, keys).items():
                 tx.put(kind, key, value, "edges")
     finally:
@@ -196,25 +200,48 @@ class Step(unittest.TestCase):
         os.remove(os.path.join(self.land, "side_banks.json"))
         self.assertEqual(self.run_step()["answered"], 1)
 
-    def test_a_wrong_map_land_is_refused_without_face_questions(self):
-        from bake.layout_py import world_surface
+    def anchor(self, **anchor):
         from bake.shared import godot_variant, land_surface_pieces
-        self.put(asked_table())
         path = os.path.join(self.land, "world.json")
-        meta = json.load(open(path))
-        meta["anchors"] = [{"room": "999", "name": "Other Map", "x": 99, "y": 99}]
-        json.dump(meta, open(path, "w"))
+        with open(path, encoding="utf-8") as handle:
+            meta = json.load(handle)
+        meta["anchors"] = [anchor]
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(meta, handle)
         godot_variant.twin_all(self.land, skip=("side_banks.json",))
         files = [name for name in sorted(os.listdir(self.land)) if name.endswith((".bin", ".var"))]
         land_surface_pieces.put_folder(self.path, STAGE, self.land, files=files)
-        with self.assertRaises(world_surface.NoLand):
-            self.run_step()
+
+    def test_a_wrong_map_land_is_refused_without_face_questions(self):
+        from bake.layout_py import world_surface
+        self.put(asked_table())
+        for anchor in ({"room": "999", "name": "Other Map", "x": 99, "y": 99}, {"room": "2", "name": "Room 2", "x": 3, "y": 0},
+                       {"room": "2", "name": "Other Map", "x": 2, "y": 0}):
+            with self.subTest(anchor=anchor):
+                self.anchor(**anchor)
+                with self.assertRaises(world_surface.NoLand):
+                    self.run_step()
+
+    def test_a_land_whose_named_room_stands_in_its_cell_fits_whatever_its_id(self):
+        self.put(asked_table())
+        for room in ("2", "999"):
+            with self.subTest(room=room):
+                self.anchor(room=room, name="Room 2", x=2, y=0)
+                self.assertEqual(self.run_step()["questions"], 2)
+
+    def test_a_whole_run_parses_no_map(self):
+        from unittest import mock
+        from bake.shared import map_seed
+        self.put(faced_table())
+        with mock.patch.object(map_seed, "read_cached", side_effect=AssertionError("the map")):
+            self.assertFalse(self.run_step(given({FACE: True}))["read_back"])
+            self.assertEqual(len(ae.load_answered(store_file=self.path)["edges"]), len(faced_table()["edges"]))
 
     def test_answers_are_read_from_the_land_and_only_moved_ones_change(self):
         self.put(asked_table())
         first = self.run_step()
         self.assertEqual((first["questions"], first["moved"], first["answered"]), (2, 2, 1))
-        loaded = ae.load_answered(self.inputs[0], store_file=self.path)
+        loaded = ae.load_answered(store_file=self.path)
         expected, _ = ae.answered(asked_table(), {SEA: True, BANK: ""})
         self.assertEqual(json.loads(edge_pieces.text(loaded)), json.loads(edge_pieces.text(expected)))
         self.write_land(banks={"3": {"e": "cut"}})
@@ -234,17 +261,17 @@ class Step(unittest.TestCase):
         self.put(faced_table())
         asked = []
         first = self.run_step(given({FACE: True}, asked))
-        before = edge_pieces.text(ae.load_answered(self.inputs[0], store_file=self.path))
+        before = edge_pieces.text(ae.load_answered(store_file=self.path))
         again = self.run_step(given({FACE: False}, asked))
         self.assertEqual(asked, [[FACE]])
         self.assertEqual((first["read_back"], again["read_back"], again["moved"], again["answered"]), (False, True, 0, 2))
-        self.assertEqual(edge_pieces.text(ae.load_answered(self.inputs[0], store_file=self.path)), before)
+        self.assertEqual(edge_pieces.text(ae.load_answered(store_file=self.path)), before)
 
     def test_land_uses_the_questions_without_joining_or_reloading_all_the_edges(self):
         from unittest import mock
         from bake.shared.store import Tx
         self.put(faced_table())
-        with mock.patch.object(edge_pieces, "join", side_effect=AssertionError("full table")):
+        with mock.patch.object(edge_pieces, "table_of", side_effect=AssertionError("full table")):
             self.run_step(given({FACE: True}))
             with mock.patch.object(Tx, "all", autospec=True, side_effect=Tx.all) as calls:
                 self.assertTrue(self.run_step()["read_back"])
@@ -340,11 +367,11 @@ class Step(unittest.TestCase):
         import gzip
         self.put(faced_table())
         with self.assertRaises(LookupError):
-            ae.load_answered(self.inputs[0], store_file=self.path)
+            ae.load_answered(store_file=self.path)
         self.run_step(given({FACE: True}))
-        loaded = ae.load_answered(self.inputs[0], store_file=self.path)
+        loaded = ae.load_answered(store_file=self.path)
         out = os.path.join(self.tmp.name, "exported.json.gz")
-        ae.export(self.inputs[0], out, store_file=self.path)
+        ae.export(out, store_file=self.path)
         with gzip.open(out, "rb") as handle:
             written = handle.read()
         self.assertEqual(edge_pieces.text(loaded), written)
@@ -388,6 +415,189 @@ class Step(unittest.TestCase):
             self.assertIn("bake/layout_py/map_presentation.py", code_ran.load(store.reader(), tel.NAME, new_code))
         finally:
             store.close()
+
+
+OPENED = "1:east|2:west"
+ASKED = "2:east|3:west"
+OPENED_PIECE = "mume:101:east|mume:102:west"
+ASKED_PIECE = "mume:102:east|mume:103:west"
+OLD_KIND, OLD_WRITER = "way_side", "way_land"
+
+
+def said_table():
+    """asked_table() whose side rows say why they are so, with whole and broken numbers."""
+    t = asked_table()
+    t["sides"]["rows"] = {OPENED: made.row(next(record for record in t["edges"] if record["key"] == OPENED))}
+    t["sides"]["rows"][OPENED].update(by={"kind": "its words"}, disagree=[{"field": "leaf"}], opening={"width": 2, "height": 2.5})
+    t["land_if"][ASKED]["if"][0]["row"].update(by={"kind": "the sea"}, opening={"width": 3, "height": 3.0})
+    return t
+
+
+class WaySides(unittest.TestCase):
+    setUp, write_land, put, put_props, run_step = Step.setUp, Step.write_land, Step.put, Step.put_props, Step.run_step
+
+    def sides(self):
+        return self.store.reader().all_bytes(side_way_pieces.KIND)
+
+    def of_the_table(self):
+        rows = ae.load_answered(store_file=self.path)["sides"]["rows"]
+        return {key: canon({name: value for name, value in row.items() if name not in ("by", "disagree")}) for key, row in rows.items()}
+
+    def edit(self, *puts, gone=()):
+        with self.store.tx() as tx:
+            for kind, key, value in puts:
+                tx.put(kind, key, value, "edges")
+            for kind, key in gone:
+                tx.remove(kind, key, "edges")
+
+    def run_short(self):
+        from unittest import mock
+        from bake.shared.store import Tx
+        with mock.patch.object(Tx, "all", side_effect=AssertionError("a whole kind")), \
+                mock.patch.object(Tx, "all_bytes", side_effect=AssertionError("the whole land")), \
+                mock.patch.object(room_reading, "load", side_effect=AssertionError("the whole map")):
+            return self.run_step()
+
+    def moved_since(self, seq):
+        return [key for _kind, key in self.store.reader().changed([side_way_pieces.KIND], seq)]
+
+    def test_the_ways_are_the_answered_tables_rows_without_their_prose(self):
+        self.put(said_table())
+        self.run_step()
+        held = self.sides()
+        self.assertEqual(sorted(held), [OPENED, ASKED])
+        self.assertEqual(held, self.of_the_table())
+        self.assertIn(b'"opening":{"height":2.5,"width":2}', held[OPENED])
+        self.assertIn(b'"opening":{"height":3.0,"width":3}', held[ASKED])
+        self.assertNotIn(b'"by"', b"".join(held.values()))
+        self.assertEqual(self.store.reader().writers()[side_way_pieces.KIND], tel.NAME)
+
+    def test_a_moved_answer_takes_the_row_of_its_alternative_away_and_brings_it_back(self):
+        self.put(said_table())
+        self.run_step()
+        first = self.sides()
+        self.write_land(banks={"3": {"e": "cut"}})
+        self.run_step()
+        self.assertEqual(sorted(self.sides()), [OPENED])
+        self.assertEqual(self.sides(), self.of_the_table())
+        self.write_land()
+        self.run_step()
+        self.assertEqual(self.sides(), first)
+
+    def test_a_door_edit_puts_its_one_way_and_loads_no_table(self):
+        self.put(said_table())
+        self.run_step()
+        reader = self.store.reader()
+        before = reader.seq_now()
+        edge, row = reader.get("edge", OPENED_PIECE), reader.get("side_row", OPENED_PIECE)
+        self.edit(("edge", OPENED_PIECE, dict(edge, kind_by="the door swings the other way")), ("door", "mume:101:east", {"leaf": "plank", "face": "b"}),
+                  ("side_row", OPENED_PIECE, dict(row, leaf={"kind": "plank", "face": "b"})))
+        again = self.run_short()
+        self.assertEqual((again["visited"], again["read_back"], again["moved"]), (1, True, 0))
+        self.assertEqual(self.moved_since(before), [OPENED])
+        self.assertIn(b'"face":"b"', self.sides()[OPENED])
+        self.assertEqual(self.sides(), self.of_the_table())
+
+    def test_the_short_way_takes_a_row_away_and_brings_it_back(self):
+        self.put(said_table())
+        self.run_step()
+        row = self.store.reader().get("side_row", OPENED_PIECE)
+        self.edit(gone=[("side_row", OPENED_PIECE)])
+        self.run_short()
+        self.assertEqual(sorted(self.sides()), [ASKED])
+        self.assertEqual(self.sides(), self.of_the_table())
+        self.edit(("side_row", OPENED_PIECE, row))
+        self.run_short()
+        self.assertEqual(sorted(self.sides()), [OPENED, ASKED])
+        self.assertEqual(self.sides(), self.of_the_table())
+
+    def test_the_short_way_follows_a_changed_alternative(self):
+        self.put(said_table())
+        self.run_step()
+        entry = self.store.reader().get(edge_pieces.LAND, ASKED_PIECE)
+        taken, *others = entry["if"]
+        for row in (dict(taken["row"], kind="ford"), {}):
+            with self.subTest(row=row):
+                self.edit((edge_pieces.LAND, ASKED_PIECE, dict(entry, **{"if": [dict(taken, row=row)] + others})))
+                self.run_short()
+                self.assertEqual(ASKED in self.sides(), bool(row))
+                self.assertEqual(self.sides(), self.of_the_table())
+
+    def test_the_way_of_an_edge_that_is_gone_leaves(self):
+        self.put(said_table())
+        self.run_step()
+        order = self.store.reader().get(edge_pieces.TABLE, "order")
+        self.edit((edge_pieces.TABLE, "order", [key for key in order if key != OPENED_PIECE]), gone=[("edge", OPENED_PIECE), ("side_row", OPENED_PIECE)])
+        self.run_step()
+        self.assertEqual(sorted(self.sides()), [ASKED])
+        self.assertEqual(self.sides(), self.of_the_table())
+
+    def baked_by_the_code_before(self):
+        """The store as the code before left it: step 6w's rows under the old name, one of them of an edge that is gone, and none under the new."""
+        from bake.shared import code_ran, manifest
+        self.put(said_table())
+        self.run_step()
+        with self.store.tx() as tx:
+            tx.db.execute("DELETE FROM piece WHERE kind=?", (side_way_pieces.KIND,))
+            tx.put(OLD_KIND, OPENED, {"kind": "open"}, OLD_WRITER)
+            tx.put(OLD_KIND, "9:east|", {"kind": "open"}, OLD_WRITER)
+            code = code_ran.keep(tx, tel.NAME, {"bake/edge_land/transform_edge_land.py": "the code before"})
+            tx.set_step(tel.NAME, code + "|" + manifest.static_code(tel.NAME))
+
+    def retire(self):
+        with self.store.tx() as tx:
+            return tx.retire(answered_sides.RETIRED)
+
+    def old_rows(self):
+        return self.store.reader().keys(OLD_KIND)
+
+    def test_a_store_of_the_code_before_gets_the_new_rows_and_loses_the_old(self):
+        self.baked_by_the_code_before()
+        self.assertFalse(self.run_step()["read_back"])
+        self.assertEqual(self.sides(), self.of_the_table())
+        self.assertEqual(self.old_rows(), [OPENED, "9:east|"], "only the retiring step takes them away")
+        self.assertEqual(self.retire(), 2)
+        self.assertEqual(self.old_rows(), [])
+        self.assertEqual(sorted(self.sides()), [OPENED, ASKED])
+        self.assertEqual({by for by, in self.store.db.execute("SELECT by FROM piece WHERE kind=?", (OLD_KIND,))}, {OLD_WRITER})
+
+    def test_a_branch_of_the_code_before_may_bake_on_the_same_store_again(self):
+        self.baked_by_the_code_before()
+        self.run_step()
+        self.retire()
+        with self.store.tx() as tx:
+            self.assertTrue(tx.put(OLD_KIND, OPENED, {"kind": "shut"}, OLD_WRITER))
+        before = self.store.reader().seq_now()
+        self.assertTrue(self.run_step()["read_back"])
+        self.assertEqual(self.moved_since(before), [])
+        self.assertEqual((self.old_rows(), self.sides()), ([OPENED], self.of_the_table()))
+        self.assertEqual(self.retire(), 1)
+        self.assertEqual(self.old_rows(), [])
+
+    def test_a_first_run_that_stops_leaves_the_store_as_it_was_and_the_next_puts_the_rows(self):
+        from unittest import mock
+        from bake.shared import code_ran
+        self.baked_by_the_code_before()
+        with mock.patch.object(code_ran.Kept, "settle", side_effect=InterruptedError), self.assertRaises(InterruptedError):
+            self.run_step()
+        self.assertEqual((self.old_rows(), self.sides()), ([OPENED, "9:east|"], {}))
+        self.run_step()
+        self.assertEqual(self.sides(), self.of_the_table())
+
+    def test_the_old_name_is_retired_by_one_step_after_the_new_rows_are_put(self):
+        from bake import recipe, step_folders
+        order = list(recipe.RELEASE_STEPS)
+        self.assertEqual([tag for tag in order if OLD_KIND in step_folders.kind_writes(tag)], ["7"])
+        self.assertEqual([tag for tag in order if OLD_KIND in step_folders.kind_reads(tag)], ["7"])
+        self.assertGreater(order.index("7"), order.index("6e"))
+
+    def test_every_step_that_reads_the_ways_runs_after_it(self):
+        from bake import recipe, step_folders
+        order = list(recipe.RELEASE_STEPS)
+        self.assertEqual([tag for tag in order if side_way_pieces.KIND in step_folders.kind_writes(tag)], ["6e"])
+        readers = [tag for tag in order if side_way_pieces.KIND in step_folders.kind_reads(tag)]
+        self.assertTrue({"7v", "7k", "8w"} <= set(readers))
+        self.assertTrue(all(order.index(tag) > order.index("6e") for tag in readers), readers)
 
 
 if __name__ == "__main__":

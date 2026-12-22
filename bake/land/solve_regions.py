@@ -1,15 +1,11 @@
-"""The room heights solved by fixed regions: each block of REGION_CELLS cells takes its rooms' heights from one solve of the whole solve
-stage over the rooms of its window (the block grown by HALO_CELLS), so an edit moves only the blocks whose windows hold the edited room.
-
-A window's stored solve is reused when its key (the values it is handed, per room for the rooms and landform objects in the window) is
-equal and every file the solve read (bake/shared/reads.py: the parent's reads before the fork and the worker's own) holds what it held.
+"""The room heights solved by fixed regions: each block of REGION_CELLS cells takes its rooms' heights from one solve over the rooms of its
+window (the block grown by HALO_CELLS), so an edit moves only the blocks whose windows hold the edited room.
 
 A bake solves the windows once a pass (the story's trial passes, then the real one), each pass on other values, so each pass keeps its
 windows as pieces of its own step (step_of(): `solve_regions.land.<pass>`, the pass named by land_pieces.pass_of(), kind
-`<step>.window`, key the block): a pass reads back what the same pass of the bake before left, never another pass's piece. A window
-read back ran no solve: its piece names the code set of the run that made it (`code_set`, kind `<step>.code`, bake/shared/code_ran.py keep()), checked
-on the read back (code_ran.unchanged()) and handed to the records running (code_ran.saw_set()) so that a pass that read one back is kept like one
-that solved it. A piece without a set is solved again.
+`<step>.window`, key the block): a pass reads back what the same pass of the bake before left, never another pass's piece. What a kept window
+hangs on, and what is read back, is bake/land/window_pieces.py's. Each window names the code set of its own solve (kind `<step>.code`,
+bake/shared/code_ran.py keep()); one read back hands that code and its files to the records running.
 """
 from __future__ import annotations
 
@@ -17,16 +13,14 @@ import collections
 import contextlib
 import copy
 import hashlib
-import json
 import math
 import os
-import pickle
 import weakref
 
-from bake.land import land_pieces, settle_rows
-from bake.land.window_shared import WITHHELD, Withheld
-from bake.shared import code_ran, reads, surface_resume, tile_keep
 from bake.inputs.rect_points import drawn_cell
+from bake.land import land_pieces, window_pieces
+from bake.land.window_solve import STORY_PER_ROOM
+from bake.shared import code_ran, tile_keep
 
 REGION_CELLS = 128
 HALO_CELLS = 64
@@ -69,182 +63,84 @@ def kind_of(step):
     return step + ".window"
 
 
-def _plain(o):
-    if isinstance(o, (set, frozenset)):
-        return sorted(o, key=repr)
-    raise TypeError("a window key cannot hold a %s" % type(o).__name__)
-
-
-def _sha(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), default=_plain).encode()).hexdigest()
-
-
-def _ids_of(item):
-    """Every string and number a landform object holds, at any depth: the room ids it names among them."""
-    out, todo = set(), [item]
-    while todo:
-        value = todo.pop()
-        if isinstance(value, dict):
-            out.update(str(k) for k in value)
-            todo.extend(value.values())
-        elif isinstance(value, (list, tuple, set, frozenset)):
-            todo.extend(value)
-        elif isinstance(value, (str, int)) and not isinstance(value, bool):
-            out.add(str(value))
-    return out
-
-
-def hand_of(i, room, hand):
-    """What the solve takes from the hand's layers for room `i` (`hand`: {room id: {layer: hand_layers.solve_rows() row}},
-    hand_layers.solve_rooms()): its own rows and the `waterfall` of each room its exits lead to (a hand waterfall's top takes its foot among
-    them, water_falls.hand_falls())."""
-    near = sorted({str(j) for _, targets, _ in room.get("exits") or () for j in targets if str(j) != i and _falls(hand.get(str(j)))})
-    return [hand.get(i), [[j, _falls(hand[j])] for j in near]]
-
-
-def _falls(rows):
-    return {layer: row["waterfall"] for layer, row in sorted((rows or {}).items()) if "waterfall" in row}
-
-
-def window_keys(blocks_, rooms, body, land, shared, hand=None, part=None, spaces=None, statements=(), linked=()):
-    """{block: the sha256 of the values its window's solve is handed}: `shared` (what every window takes whole) and, per room drawn in the
-    window, its record, whether the main body holds it, its landform row, the earlier pass's floor shift (`shared["story_shifts"]`;
-    whether the pass was handed shifts at all is shared) and what it takes from the hand's layers (hand_of(); `hand`: {room id:
-    {layer: hand_layers.solve_rows() row}}), the libraries' versions (land_pieces.libraries()), plus the landform objects and the settle's
-    chasms (settle_rows.fall_rows()) naming one of those rooms. The settle (`part`: settle_rows.solve_part()) by room (room_rows()): of the
-    window's rooms and of every room tied to one of them (joined(): the story judges a hand statement by every room it names, joins the unions
-    of statements sharing a room, and a gem's bed stands for its spaces' rooms). The spaces (`spaces`: {id: space}) naming one of those rooms or a
-    room their exits lead to (a way into a space is heard through its front room: spaces.cut_off_ways()), each with every space a gem links
-    to it (`linked`: [[space id, ...]], a gem's space and its `also` spaces, gem_nodes.merged_space()), present or not. `statements`: the
-    hand's statements as story_hand() hands them. The files the solve reads are not here: Regions keeps them (bake/shared/reads.py)."""
-    shifts, hand, part, spaces = shared.get("story_shifts") or {}, hand or {}, part or {}, spaces or {}
-    common = _sha(dict(shared, story_shifts=shared.get("story_shifts") is not None, libraries=land_pieces.libraries()))
-    body, settled = set(body), settle_rows.room_rows(part)
-    room_sha = {i: _sha([r, i in body, land.rows.get(i), shifts.get(i), hand_of(i, r, hand)]) for i, r in rooms.items()}
-    objects = [(_ids_of(item), _sha(item)) for name in ("hills", "canyons", "crests", "saddles") for item in (getattr(land, name, None) or [])]
-    falls = [(ids, _sha(group)) for ids, group in settle_rows.fall_rows(part, rooms)]
-    space_groups = joined([[sid] for sid in spaces] + [list(ids) for ids in linked])
-    held = [(set().union(*[_ids_of(spaces.get(sid)) | {str(sid)} for sid in group]), _sha([[sid, spaces.get(sid)] for sid in sorted(group)]))
-            for group in space_groups]
-    tied = joined([set(e["rooms"]) for e in statements] + [set().union(*[(spaces.get(sid) or {}).get("rooms") or () for sid in group])
-                                                          for group in space_groups])
-    keys, cells = {}, {i: drawn_cell(r) for i, r in rooms.items()}
-    for block in blocks_:
-        (bx, by), lo, hi = block, -HALO_CELLS, REGION_CELLS + HALO_CELLS
-        inside = {i for i, (x, y) in cells.items() if lo <= x - bx * REGION_CELLS < hi and lo <= y - by * REGION_CELLS < hi}
-        reach = inside | {str(j) for i in inside for _, targets, _ in rooms[i].get("exits") or () for j in targets}
-        named = inside.union(*[group for group in tied if group & inside])
-        keys[block] = _sha({"shared": common, "block": list(block), "rooms": [[i, room_sha[i]] for i in sorted(inside)],
-                            "settle": [[i, settled[i]] for i in sorted(named) if i in settled],
-                            "land_objects": [sha for ids, sha in objects if ids & inside],
-                            "falls": [sha for ids, sha in falls if ids & inside],
-                            "spaces": [sha for ids, sha in held if ids & reach]})
-    return keys
-
-
-def joined(groups):
-    """`groups` (iterables) with every two sharing a member joined: [set], each member in one."""
-    parent = {}
-
-    def root(x):
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
-    for group in groups:
-        members = [str(m) for m in group]
-        for m in members:
-            parent.setdefault(m, m)
-        for m in members[1:]:
-            parent[root(m)] = root(members[0])
-    out = {}
-    for m in parent:
-        out.setdefault(root(m), set()).add(m)
-    return [out[k] for k in sorted(out)]
-
-
-def _solve_block(solve_one, ctx, block):
-    with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet), surface_resume.making("height window") as (made, _record):
-        mine = copy.copy(ctx)
-        for name in WITHHELD:
-            setattr(mine, name, Withheld(name))
-        for name in ("rooms", "spaces", "recipe"):
-            setattr(mine, name, copy.deepcopy(getattr(ctx, name)))
-        result = solve_one(mine, block)
-    return result, reads.merged(made)
-
-
 class Regions:
-    """The windows' solves, started in forked workers before the stage changes anything, collected with take(). With `step` (step_of():
-    this pass's), `keys` ({block: key}) and `store`, a window whose piece of that step has the same key and whose recorded reads are
-    unchanged is read back, not solved; without a step nothing is kept. `before` (a bake/shared/reads.py Recording running since the process
-    began): the reads the forked solve inherits. `leave`: the paths whose content reaches the solve as keyed values only (the map, the
-    landform rows). `names` ({path: name}): the files the run was handed by path."""
+    """The windows' solves of one pass, started in forked workers before the stage changes anything, collected with take(). Every window prepares its
+    problem; one whose piece of `step` in `store` still counts (bake/land/window_pieces.py) is read back, any other solved. Without a step every
+    window is solved and none kept. `prepare(ctx, block)` gives (the window's problem, what lies beside it), `completed(solved, beside)` its
+    payload. After take(): `solving` and `reused`, the blocks solved and read back, and `why` {block: what moved} of the solved."""
 
-    def __init__(self, solve_one, ctx, rooms, body, step=None, keys=None, store=None, before=None, leave=(), names=None):
+    def __init__(self, prepare, completed, ctx, rooms, body, step=None, store=None):
         from bake.shared import piece_runner
         self.blocks = blocks(rooms, body)
-        self.step, self.keys, self.store, self.reused = step, keys, store, {}
-        self.before = reads.merged(before)
-        self.leave, self.names = tuple(leave), dict(names or {})
-        paths = {n: p for p, n in self.names.items()}
-        self.run, self.sets = None, {}
-        self.used, self.code_redone, self.code_files = set(), 0, set()
-        if step is not None:
-            self.run = code_ran.step(step)
-            self.run.__enter__()
-            self.ended = weakref.finalize(self, self.run.__exit__, None, None, None)
-            with store.tx() as tx:
-                for block in self.blocks:
-                    data = tx.get_bytes(kind_of(step), _name(block))
-                    piece = pickle.loads(data) if data is not None else None
-                    seen = (piece or {}).get("reads") or [["f", "", "?"]]
-                    if piece is not None and piece.get("inputs") == keys[block] and reads.unchanged(seen, paths):
-                        if self._code_holds(tx, piece.get("code_set")):
-                            reads.hand_on(seen, paths)
-                            self.reused[block] = piece["result"]
-                            self.used.add(piece["code_set"])
-                        else:
-                            self.code_redone += 1
-        self.solving = [b for b in self.blocks if b not in self.reused]
-        self.pending = piece_runner.start(RUNNER, self.solving, lambda block: _solve_block(solve_one, ctx, block), isolate=True)
+        self.step, self.store = step, store
+        self.solving, self.reused, self.why = [], [], {}
+        self.kept = self._kept()
+        self.run = code_ran.step(RUNNER)
+        self.run.__enter__()
+        self.ended = weakref.finalize(self, self.run.__exit__, None, None, None)
+        kept = self.kept
 
-    def _code_holds(self, tx, name):
-        if name not in self.sets:
-            recorded = code_ran.load(tx, self.step, name)
-            self.sets[name] = recorded if recorded and code_ran.unchanged(recorded) else None
-            if self.sets[name]:
-                code_ran.saw_set(self.sets[name])
-            elif recorded:
-                self.code_files.update(code_ran.changed_files(recorded))
-        return self.sets[name] is not None
+        def work(block):
+            with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet):
+                mine = copy.copy(ctx)
+                mine.rooms = {i: dict(room) for i, room in ctx.rooms.items()}
+                return window_pieces.window(prepare, completed, mine, block, kept[block])
+        self.pending = piece_runner.start(RUNNER, self.blocks, work, isolate=True)
+
+    def _kept(self):
+        if self.step is None:
+            return dict.fromkeys(self.blocks, window_pieces.kept(None, None))
+        tx, sets = self.store.reader(), {}
+
+        def code_of(name):
+            if name not in sets:
+                sets[name] = code_ran.load(tx, self.step, name)
+            return sets[name]
+        return {block: window_pieces.kept(tx.get_bytes(kind_of(self.step), _name(block)), code_of) for block in self.blocks}
 
     def take(self):
-        """{block: the window's result}, in block order; the solved ones put in the store with their reads."""
-        results = dict(self.reused)
+        """{block: the window's payload}, in block order; the solved windows put in the store, the files and the code of those read back handed on."""
         made = self.pending.take()
-        results.update((block, result) for block, (result, _) in made.items())
+        self.ended()
+        self.solving = [block for block in self.blocks if made[block].piece is not None]
+        self.reused = [block for block in self.blocks if made[block].piece is None]
+        self.why = {block: made[block].why for block in self.solving}
+        for block in self.reused:
+            self.kept[block].hand_on()
         if self.step is not None:
-            self.ended()
-            kind = kind_of(self.step)
-            with self.store.tx() as tx:
-                name = None
-                if self.solving:
-                    name = code_ran.keep(tx, self.step, self.run.code())
-                    self.used.add(name)
-                for block in self.solving:
-                    seen = reads.merged(self.before, made[block][1]).fingerprint(self.names, self.leave)
-                    piece = {"inputs": self.keys[block], "reads": seen, "result": results[block], "code_set": name}
-                    tx.put_bytes(kind, _name(block), pickle.dumps(piece, protocol=5), self.step)
-                for gone in set(tx.keys(kind)) - {_name(b) for b in self.blocks}:
-                    tx.remove(kind, gone, self.step)
-                for held in set(tx.keys(code_ran.kind_of(self.step))) - self.used:
-                    code_ran.drop(tx, self.step, held)
-        if self.step is not None:
-            from bake.shared.common import log
-            log("  height windows: code: %d pieces read back, %d redone for code%s" % (
-                len(self.reused), self.code_redone, " (files: %s)" % ", ".join(sorted(self.code_files)[:4]) if self.code_files else ""))
-        return {block: results[block] for block in self.blocks}
+            self._put(made)
+        self._say(made)
+        return {block: made[block].payload for block in self.blocks}
+
+    def _put(self, made):
+        kind, used = kind_of(self.step), {self.kept[block].code_set for block in self.reused}
+        with self.store.tx() as tx:
+            for block in self.solving:
+                name = code_ran.keep(tx, self.step, made[block].code)
+                used.add(name)
+                tx.put_bytes(kind, _name(block), window_pieces.piece_bytes(made[block].piece, name), self.step)
+            for gone in set(tx.keys(kind)) - {_name(b) for b in self.blocks}:
+                tx.remove(kind, gone, self.step)
+            for held in set(tx.keys(code_ran.kind_of(self.step))) - used:
+                code_ran.drop(tx, self.step, held)
+
+    def _say(self, made):
+        from bake.shared.common import log
+        spent = {name: sum(window.seconds[name] for window in made.values()) for name in ("prepared", "compared", "solved")}
+        log("  height windows (blocks of %d cells, %d cells wider each side): %d prepared, %d solved, %d read back; seconds in the workers: "
+            "prepared %.1f, compared %.1f, solved %.1f" % (REGION_CELLS, HALO_CELLS, len(made), len(self.solving), len(self.reused),
+                                                         spent["prepared"], spent["compared"], spent["solved"]))
+        for block, why in self.why.items():
+            log("    window %s solved: %s" % (_name(block), why))
+
+
+def begun(ctx, rooms, body, prepare, completed):
+    """This pass's Regions; with --tile-pieces its windows are pieces of the bake store."""
+    step = step_of(ctx.args)
+    if step is None:
+        return Regions(prepare, completed, ctx, rooms, body)
+    from bake.shared.store import Store, store_path
+    return Regions(prepare, completed, ctx, rooms, body, step=step, store=Store(store_path()))
 
 
 def _name(block):
@@ -254,7 +150,6 @@ def _name(block):
 PER_ROOM = ("first", "first_solve", "landform", "owner", "silent")
 ROWS = ("limits", "faces", "canyon_faces", "drops_across", "faces_across", "sea_cliff_rows")
 SORTED_ROWS = ("flows", "flagged")
-STORY_PER_ROOM = ("held_why", "solved", "cluster_of")
 
 
 def _owner(rooms, results):
@@ -289,18 +184,9 @@ def _rows(results, name, owner, pick, at=0):
     return merged
 
 
-def window_payload(height, rh_height, neighbours, report, solve, story, story_solved):
-    """What a window's solve hands the merge: its state after the story's solve, before the gems' nodes are taken out, and `rh_height`,
-    the heights room_heights() left (its report's table and steps are counted on them)."""
-    return {"height": dict(height), "rh_height": dict(rh_height), "neighbours": {i: list(v) for i, v in neighbours.items()}, "report": report,
-            "solve": {k: v for k, v in solve.items() if k not in ("house_rooms", "house_spaces", "sea_cliffs")},
-            "story": {k: story[k] for k in STORY_PER_ROOM + ("guarantees",) if k in story} if story is not None else None,
-            "story_solved": story_solved}
-
-
 def merged(rooms, results, story, land_hills):
-    """The stage's (height, neighbours, report, solve, story report) from the windows' payloads (window_payload()), `story` (the stage's
-    own story_begin(), its solve's keys put in place). Reports the windows cannot add up (the rivers', the readings', the story's
+    """The stage's (height, neighbours, report, solve, story report) from the windows' payloads (bake/land/window_solve.py window_payload()),
+    `story` (the stage's own story_begin(), its solve's keys put in place). Reports the windows cannot add up (the rivers', the readings', the story's
     numbers, an area's) are kept per window under "by_window"; the counts that can be recounted are."""
     owner = _owner(rooms, results)
     height = _per_room(results, "height", owner)

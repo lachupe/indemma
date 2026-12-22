@@ -5,7 +5,8 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake.edges import frames, kit_face  # noqa: E402
+from bake.edges import frames  # noqa: E402
+from bake.room_rules import wall_packs  # noqa: E402
 from bake.room_rules.room_facts import presentation, water  # noqa: E402
 from bake.room_rules.side_records import boundary, door_models  # noqa: E402
 from tests.test_edges_doors import piece, way, world  # noqa: E402
@@ -84,7 +85,7 @@ class TheWallOfASide(unittest.TestCase):
                 mock.patch.object(presentation, "cave_masonry", lambda w, rid, side: cave), \
                 mock.patch.object(presentation, "stands_aloft", lambda w, rid: aloft), \
                 mock.patch.object(boundary, "palisade_ring", lambda w, rid, side: ring and side == 1), \
-                mock.patch.object(kit_face, "available", lambda family: family in kits):
+                mock.patch.object(wall_packs, "available", lambda family: family in kits):
             return row(step)[7]
 
     def test_an_open_side_is_the_lands_course(self):

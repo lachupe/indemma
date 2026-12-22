@@ -189,8 +189,14 @@ def level_pairs(land, members):
                    if relation == "level" and b in members})
 
 
+def level_summits(land, tops):
+    said = lambda i: [b for b, relation in (land.rows.get(i) or {}).get("summit_sides", {}).items() if relation == "level"]
+    level = {i for i in tops if i in land.rows and any(b in land.rows for b in said(i))}
+    return level | {b for a in land.rows for b in said(a) if b in tops and b in land.rows}
+
+
 def standing_summits(land, rims, results, before, skip):
-    joined = {i for pair in level_pairs(land, land.rows) for i in pair}
+    joined = level_summits(land, rims)
     lower = {j for rim in rims.values() for j in rim}
     return {i: (sorted(rim), before[i] + FACE_LIFT_MOST) for i, rim in rims.items()
             if rim and i not in skip and i not in lower and i not in joined and results[i]["met"]}

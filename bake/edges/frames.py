@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from bake.shared import vocab
 from bake.edges import kit_face
+from bake.room_rules import wall_packs
 from bake.room_rules.room_facts import look, presentation as p, water, words
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.side_records import boundary, door_models, geometry
@@ -37,11 +38,11 @@ def cause_of(step, rid, side):
         return ""
     family = p.cave_masonry(step, rid, side)
     if family:
-        return "cave" if kit_face.available(family) else ""
+        return "cave" if wall_packs.available(family) else ""
     indoors = p.is_indoor(step, rid)
     if kind == "stone" or kind == "rock" and indoors:
         masonry = str(step.resolve(rid).get("masonry", look.default_family(step.catalogue.field(rid, "terrain", ""))))
-        if kit_face.available(masonry):
+        if wall_packs.available(masonry):
             return "building" if indoors else "stone"
     return ""
 

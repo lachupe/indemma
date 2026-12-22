@@ -117,11 +117,12 @@ def prepare(entries, inputs, box):
 
 def stash(states, res):
     """After a tile (planes_region.run()'s result): its own cells' stand areas, walks and water inside each massif's window,
-    and the planes and rooms it solved."""
+    and the planes and rooms it solved. `kept` holds the walks, the water and the portals' door openings (planes_faces.door_openings():
+    "Doors beat side facts"), left as solved."""
     j0, j1, i0, i1 = res["win"]
     ca, cb, cc, cd = res["core"]
     J0, J1, I0, I1 = j0 + ca, j0 + cb, i0 + cc, i0 + cd
-    dbg, g = res["debug"], res["game"]
+    g = res["game"]
     for st in states:
         mj0, mj1, mi0, mi1 = st.win
         a, b, c, d = max(J0, mj0), min(J1, mj1), max(I0, mi0), min(I1, mi1)
@@ -129,19 +130,18 @@ def stash(states, res):
             continue
         loc = (slice(a - j0, b - j0), slice(c - i0, d - i0))
         glo = (slice(a - mj0, b - mj0), slice(c - mi0, d - mi0))
-        own = dbg["owner"][loc]
+        own = g["owner"][loc]
         names = np.full(own.shape, "", object)
         for k in np.unique(own).tolist():
             rid = g["oid"].get(int(k))
             if rid is not None:
                 names[own == k] = rid
         st.owner[glo] = names
-        # walks, water and the portals' door openings (planes_faces.door_openings(): "Doors beat side facts") are kept as solved
-        st.keep[glo] = dbg["walk_tube"][loc] | dbg["cor"][loc] | res["newstyle"][1][loc] | dbg["door"][loc]
+        st.keep[glo] = res["kept"][loc]
         if hasattr(st, "door"):
-            st.door[glo] = dbg["door"][loc]
+            st.door[glo] = res["door"][loc]
         if hasattr(st, "wet"):
-            st.wet[glo] = res["newstyle"][1][loc]
+            st.wet[glo] = res["wet"][loc]
         st.seen[glo] = True
         for rid, r in g["rooms"].items():
             if getattr(st, "fixed_planes", False):
@@ -767,7 +767,7 @@ def side_letters(st, label, bits):
 
 
 def rock_texels(fine, rock, win):
-    """rock.bin over a window (the share of steep points and the largest step, four points a texel), as planes_faces.write_world()
+    """rock.bin over a window (the share of steep points and the largest step, four points a texel), as tile_laying.rock_of()
     makes them."""
     j0, j1, i0, i1 = win
     a = fine[j0:j1, i0:i1]

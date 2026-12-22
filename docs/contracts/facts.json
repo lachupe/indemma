@@ -2459,7 +2459,7 @@
    "record": "Reduced on lookup from sea_mask.bin, produced by bake/land/sea.py, at the resolution of the world's classes raster",
    "readers": [
     "bake/planes/side_kinds.py:read_water",
-    "bake/planes/planes_faces.py:_map_reach_rooms",
+    "bake/planes/tile_documents.py:_reaches",
     "bake/side_pieces/frame_land.py:sea_fronts",
     "bake/side_pieces/frame_land.py:world_kinds"
    ],
@@ -2470,6 +2470,7 @@
      "paths": [
       "bake/planes/side_kinds.py",
       "bake/planes/planes_faces.py",
+      "bake/planes/tile_documents.py",
       "bake/side_pieces/frame_land.py"
      ],
      "allow": [],
@@ -2479,7 +2480,8 @@
     {
      "pattern": "\\bdef sea_at\\(",
      "paths": [
-      "bake/planes/planes_faces.py"
+      "bake/planes/planes_faces.py",
+      "bake/planes/tile_documents.py"
      ],
      "allow": [],
      "known": [],
@@ -2593,11 +2595,11 @@
    "sees": "a way through a side: its window, leaf and state, and a face behind its room's waterfall opening (`falls`: the falling water and its opening are the way in, nothing of the way drawn there, mouth_water.opening_behind(), FIX.1095); the writer refuses a row with no face of its own room, a face with no room, side or window, a key that is not its faces, no kind or no drawer (way_sides.refuse(), the room named)",
    "stage": "4 edges",
    "owner": "bake/edges/way_sides.py:row",
-   "record": "data/world/edges.json.gz#sides (decided once in bake/edges/way_sides.py:row; written by bake/edges/transform_edges.py export from the piece store, ADR 0257; carried unchanged as way_side pieces by bake/ways/land_ways.py:sides_of and exported into data/world/ways.json.gz#sides for the game)",
+   "record": "data/world/edges.json.gz#sides (decided once in bake/edges/way_sides.py:row; written by bake/edges/transform_edges.py export from the piece store, ADR 0257; put as side_way pieces by step 6e, bake/edge_land/transform_edge_land.py, with the row of the alternative the land answers pick, and exported into data/world/ways.json.gz#sides for the game)",
    "readers": [
     "src/shared/map/way_records.gd:sides",
     "bake/ways/way_records.py:sides",
-    "bake/ways/land_ways.py:sides_of"
+    "bake/edge_land/side_way_pieces.py:row_of"
    ],
    "mirrors": [],
    "forbid": [
@@ -3196,7 +3198,7 @@
    "readers": [
     "bake/land/fine.py",
     "bake/planes/planes_region.py",
-    "bake/planes/planes_faces.py"
+    "bake/planes/tile_documents.py"
    ],
    "mirrors": [],
    "forbid": [],
@@ -11019,24 +11021,21 @@
   },
   {
    "id": "bake.height_window_key",
-   "sees": "nothing in the game directly: whether a bake reads a height window's solve back from the store or solves it again. A window's key holds, per room drawn in it, exactly the values its solve takes (the room's record, its landform row, its floor shift, its hand readings' elevation, waterfall and side_kinds and the waterfalls of the rooms its exits lead to), plus what every window takes whole; no whole file and no provenance (ADR 0291). A height read back under a key that misses a value is a stale floor in the game",
+   "sees": "nothing in the game directly: whether a bake reads a height window's solve back from the store or solves it again. Every window prepares its problem; its sums hold every value its solve can read, field by field (a room, a field of a room, a prior, a shift or a named part that the problem leaves out stops the solve; a row of a list that does not touch the window, a fact, a hill, a statement, is simply not in it, and tests/test_window_problem.py holds the cut lists to what the whole map gives), and beside them the versions, the switches and the kernel; the code that ran inside the solve and the files it used stand in the piece. A height read back under sums that miss a value is a stale floor in the game",
    "stage": "3-4 bake",
-   "owner": "bake/land/solve_regions.py:window_keys",
+   "owner": "bake/land/window_pieces.py:window_sums",
    "record": "the bake store's pieces of kind solve_regions.<stage>.<pass>.window; no shipped file",
    "readers": [
-    "bake/world_bake.py",
-    "bake/inputs/hand_layers.py",
-    "bake/land/story.py",
-    "bake/land/water_falls.py",
-    "bake/side_plan/side_hand.py"
+    "bake/land/solve_regions.py"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_warm_read_back.py",
-    "tests/test_solve_regions.py"
+    "tests/test_window_pieces.py",
+    "tests/test_window_problem.py"
    ],
-   "drawn_check": "tests/test_warm_read_back.py KeyedByValue (on a made-up map baked warm: a readings.json `materials` entry and a found.json header change read every window back; an `elevation`, a hand `waterfall`, a sea cliff's `side_kinds` and a room moved in found.json's `bake` solve the windows holding that room and no other)",
+   "drawn_check": "tests/test_warm_read_back.py KeyedByValue, MovedBed (on a made-up map baked warm: a readings.json `materials` entry and a found.json header change read every window back; a statement, a sea cliff's `side_kinds`, a room moved in found.json's `bake` and a gem's moved bed solve the windows holding that room and no other, and leave the pieces of a cold bake)",
    "ticket": "FIX.995",
    "state": "open"
   },
