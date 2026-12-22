@@ -12,12 +12,13 @@ fast_check: "Focused GDScript comms/group-tell routing smoke test"
 deep_check: "quick_gate.sh"
 landed: "4ffa6597089f 2026-12-19"
 requests: ["369f64885e955f6e9b420192bdb87190", "851f8fdb845ef97698936dbf56345700"]
-implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "agy-ca702afd"]
 stage: "handed-over"
 branch: "fix/log-group-1222@7c984eceeaa71cf2b331872861912635c1ae1305"
 worktree: "mume3d-loggroup1222"
 stage_note: "Merged with main 4d94045b67, one owner LastTeller.first_copy(); merge reviewed LAND by a fresh reviewer (<storage>/topics/ux-review-1221/review-1440c.md); 15 smokes green on this commit, architecture_smoke among them; facts.py, layers.py, test_frame_scopes, test_fact_owners green. No landing gate (night order). No bake."
 assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-loggroup1222", "branch": "fix/log-group-1222@7c984eceeaa71cf2b331872861912635c1ae1305", "started": "2026-12-22T06:39:26Z"}
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "agy-ca702afd"]
+review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "7c984eceeaa7", "verdict": "land", "check": ["log_hookup_smoke", "wave4_text_core_smoke"], "source": "side-session notes, review-six-tips-1222.md, 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
 ---
 
 # FIX.1268 — Group tells do not appear in log or communications group tab
@@ -98,3 +99,14 @@ The own group tell is shown even when MUME refuses it (no group): no recording h
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 369f64885e955f6e9b420192bdb87190, 851f8fdb845ef97698936dbf56345700)
+
+## Independent review 2026-12-22 · 7c984eceeaa7 · fresh reviewer agent (indemma-reviewer)
+
+- reviewer: fresh reviewer agent (indemma-reviewer)
+- model: opus
+- day: 2026-12-22
+- sha: 7c984eceeaa7
+- verdict: land
+- check: log_hookup_smoke, wave4_text_core_smoke
+- source: side-session notes, review-six-tips-1222.md, 2026-12-22
+- recorded_by: f708b176-5c50-4943-8d0a-8f53ec85d8a5
