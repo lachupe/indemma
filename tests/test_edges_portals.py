@@ -478,6 +478,7 @@ class TheDoorOfAHobbitsHouse(unittest.TestCase):
         for name in ("A Snug Hobbit Hole", "A Stone Hall", "A Small Smial"):
             for region in ("shire", "bree"):
                 way_in = row(icon="house")
+                way_in["into"].update(icon="house")
                 step = entered_world({"1": {"east": door(["2"])}, "2": {"west": door(["1"])}}, {"1": [way_in]})
                 step.catalogue.rooms["2"]["name"] = name
                 with mock.patch.object(presentation, "region_around", return_value=region), \

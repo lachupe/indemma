@@ -40,9 +40,13 @@ func run() -> void:
 		var row: Dictionary = records.side_rows[key]
 		for f: String in TypedRead.dict(row, "faces"):
 			var face := TypedRead.dict(TypedRead.dict(row, "faces"), f)
-			if WayObject.covered(row, f) and not TypedRead.flag(face, "falls") and TypedRead.text(TypedRead.dict(face, "cover"), "of") != "leaf" \
-					and not WayObject.draws_face(row, f):
+			if not WayObject.covered(row, f) or TypedRead.flag(face, "falls") or TypedRead.text(TypedRead.dict(face, "cover"), "of") == "leaf":
+				continue
+			var drawn := WayObject.make(row, f)
+			if drawn == null:
 				gaps.append("%s %s" % [key, f])
+			else:
+				drawn.free()
 	check(gaps.is_empty(), "each hidden face whose wall goes on over it is drawn, a model's way too: %d leave a gap, e.g. %s" % [gaps.size(), gaps.slice(0, 8)])
 	var bare: Array[String] = []
 	var doubled: Array[String] = []
