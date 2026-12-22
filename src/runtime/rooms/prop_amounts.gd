@@ -26,7 +26,7 @@ static func expand(items: Array[Dictionary], key: String, cells: float) -> Array
 		result.append(item)
 		if item["origin"] == "seeded" or item.has("at"):
 			continue
-		var spec: Dictionary = PropNames.kinds().get(PropNames.kind_of(str(item["prop"])), {})
+		var spec: Dictionary = PropNames.kind_row(PropNames.kind_of(str(item["prop"])))
 		if spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"])):
 			continue
 		var how: Dictionary = of(item)

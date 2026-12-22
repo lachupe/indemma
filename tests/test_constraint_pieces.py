@@ -246,6 +246,19 @@ class Pieces(unittest.TestCase):
             self.assertLessEqual(built[cp.CUTS], len(ring), "... and only the cuts whose reach holds one of those plates")
             self.assertLess(len(ring), len(C.rooms) * 3 // 4)
 
+    def test_the_inputs_of_the_store_stamp_every_object_as_the_inputs_the_land_was_made_of(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(os.path.join(tmp, "a.sqlite"))
+            self.addCleanup(store.close)
+
+            def two_ways_to_one_target(rooms):
+                return [dict(r, exits=r["exits"] + [("up", r["exits"][0][1], [])]) if r["exits"] else r for r in rooms]
+            inputs = made_up(two_ways_to_one_target)
+            cold, _ = self.build(store, inputs)
+            cp.put_inputs(store, inputs, "world")
+            again, built = self.build(store, cp.inputs_of(store.reader(), "world"))
+            self.assertEqual(again, cold)
+            self.assertEqual(sum(built.values()), 0)
 
     def test_a_step_that_does_not_own_them_reads_them_back_and_puts_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:

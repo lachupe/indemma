@@ -233,7 +233,7 @@ def valid_house_model(value):
 
 
 def imported_pieces(project=PROJECT):
-    return keyed_table.load(os.path.join(project, IMPORTED_PIECES))
+    return keyed_table.load(os.path.join(project, IMPORTED_PIECES))["pieces"]
 
 
 def known_prop(name):

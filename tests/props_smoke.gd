@@ -89,7 +89,7 @@ func run() -> void:
 	check(quadrants.size() == 4, "A quadrant piece gets the four quadrants from PropMiddle.slots(), got %d" % quadrants.size())
 	var middles: Array[Dictionary] = PropMiddle.slots(null, no_sides, 1.0, "middle", RandomNumberGenerator.new())
 	check(middles.size() == 5, "A centre piece gets its middle point and the four quadrants, got %d" % middles.size())
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	check(kinds.has("barrel") and kinds.has("table"), "The rules provide the kinds used by the fixtures")
 	var places: Dictionary = (PropLooks.KIT_STYLES.data as Dictionary).get("places", {})
 	var unread: Array[String] = []
@@ -540,7 +540,7 @@ func check_stone_tables() -> void:
 	add_room(map, str(index), Vector3i(index, 0, 0), "INDOORS", {"contents": ["A great stone table has been set here."]})
 	var seen: Array[Dictionary] = RoomProps.derive(map, str(index))
 	check(seen.size() == 1 and PropNames.name_of(seen[0]) == "table:stone", "What the map lists of stone is the stone table: " + str(seen))
-	var spec: Dictionary = PropNames.kinds()["table"]
+	var spec: Dictionary = PropNames.kind_row("table")
 	for look: String in ["stone", "marble", "granite", "rock"]:
 		check(str(spec["appearances"][look]["piece"]) == "stone_feast_table" and NatureMeshes.mesh("stone_feast_table") != null,
 			"The %s table is the stone feast table, a piece with a mesh" % look)
@@ -730,12 +730,12 @@ func check_package_one() -> void:
 		check(names.size() <= int(PropNames.limits()["max_props"]), "%s is within the cap" % label)
 	var heap: Array[String] = PropNames.names(RoomProps.derive(map, str(200 + 18)))
 	check(heap.count("bones") == 1 and not "bones:skull" in heap, "Scattered bones with a skull are one heap of bones: " + str(heap))
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	for kind: String in kinds:
 		for piece: Dictionary in kinds[kind].get("pieces", []):
 			if str(piece.get("procedural", "")) == "campfire" or str(piece.get("piece", "")) == "campfire":
 				check(kind == "campfire", "Only the campfire kind is a campfire; %s holds one" % kind)
-	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PropNames.RULES_PATH))
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/props/rules.json"))
 	for rule: Dictionary in raw["rules"]:
 		var props: Array = rule.get("props", [])
 		if props.any(func(name: Variant) -> bool: return PropNames.kind_of(str(name)) == "campfire"):
@@ -919,7 +919,7 @@ func check_placement() -> void:
 	for record: Dictionary in records:
 		placed[str(record["kind"])] = record
 		var point: Vector3 = record["position"]
-		var radius: float = float(PropNames.kinds()[record["kind"]].get("footprint", 0.5))
+		var radius: float = float(PropNames.kind_row(record["kind"]).get("footprint", 0.5))
 		var margin: float = 0.0 if record["place"] == "wall" else radius
 		check(absf(point.x) + margin <= Grid.SIZE / 2 and absf(point.z) + margin <= Grid.SIZE / 2,
 			"%s stands inside the room" % record["kind"])
@@ -930,8 +930,8 @@ func check_placement() -> void:
 		for j: int in range(i + 1, records.size()):
 			var a: Dictionary = records[i]
 			var b: Dictionary = records[j]
-			var ra: float = float(PropNames.kinds()[a["kind"]].get("footprint", 0.5))
-			var rb: float = float(PropNames.kinds()[b["kind"]].get("footprint", 0.5))
+			var ra: float = float(PropNames.kind_row(a["kind"]).get("footprint", 0.5))
+			var rb: float = float(PropNames.kind_row(b["kind"]).get("footprint", 0.5))
 			if ra == 0.0 or rb == 0.0:
 				continue
 			var gap: float = Vector2(a["position"].x, a["position"].z).distance_to(Vector2(b["position"].x, b["position"].z))
@@ -969,7 +969,7 @@ func check_placement() -> void:
 			var fence: Vector3 = record["position"]
 			check(maxf(absf(fence.x), absf(fence.z)) > Grid.SIZE / 2 - PropSlots.ROUGH_INSET - 0.05
 				and minf(absf(fence.x), absf(fence.z)) < 0.01, "The fence runs along the middle of a wall, at %s" % str(fence))
-			var circles: Array[Vector3] = PropSlots.footprints(PropNames.kinds()["fence_run"], record)
+			var circles: Array[Vector3] = PropSlots.footprints(PropNames.kind_row("fence_run"), record)
 			check(circles.size() >= 5 and is_equal_approx(circles[0].z, PropSlots.WALL_DEPTH), "A fence run is a row of thin footprints")
 	if placed.has("lamp"):
 		var point: Vector3 = placed["lamp"]["position"]
@@ -978,16 +978,16 @@ func check_placement() -> void:
 		var point: Vector3 = placed["fountain"]["position"]
 		check(is_equal_approx(absf(point.x), PropSlots.QUADRANT) and is_equal_approx(absf(point.z), PropSlots.QUADRANT), "The fountain takes a quarter of the floor")
 	var portal: Dictionary = PropSlots.find_slot(room, [{"kind": "hedge", "opening": false}, {"kind": "hedge", "opening": false},
-		{"kind": "none", "opening": true}, {"kind": "none", "opening": true}], PropNames.kinds()["archway"], [], RandomNumberGenerator.new(), 3)
+		{"kind": "none", "opening": true}, {"kind": "none", "opening": true}], PropNames.kind_row("archway"), [], RandomNumberGenerator.new(), 3)
 	check(not portal.is_empty() and portal["position"].is_equal_approx(Vector3(0, 0, Grid.SIZE / 2)) and int(portal["side"]) == 3,
 		"An archway @south stands in the south opening: " + str(portal))
 	var closed_portal: Dictionary = PropSlots.find_slot(room, [{"kind": "hedge", "opening": false}, {"kind": "hedge", "opening": false},
-		{"kind": "none", "opening": true}, {"kind": "none", "opening": true}], PropNames.kinds()["archway"], [], RandomNumberGenerator.new(), 1)
+		{"kind": "none", "opening": true}, {"kind": "none", "opening": true}], PropNames.kind_row("archway"), [], RandomNumberGenerator.new(), 1)
 	check(not closed_portal.is_empty() and absf(closed_portal["position"].z) < Grid.SIZE / 2 - 1.0,
 		"An archway named on a closed side falls back to standing in the room: " + str(closed_portal))
-	var span: Dictionary = PropSlots.find_slot(room, [], PropNames.kinds()["bridge"], [], RandomNumberGenerator.new(), 1)
+	var span: Dictionary = PropSlots.find_slot(room, [], PropNames.kind_row("bridge"), [], RandomNumberGenerator.new(), 1)
 	check(is_equal_approx(float(span["yaw"]), PI / 2), "A bridge @north runs north-south")
-	span = PropSlots.find_slot(room, [], PropNames.kinds()["bridge"], [], RandomNumberGenerator.new(), 2)
+	span = PropSlots.find_slot(room, [], PropNames.kind_row("bridge"), [], RandomNumberGenerator.new(), 2)
 	check(is_equal_approx(float(span["yaw"]), 0.0), "A bridge @east runs west-east")
 	var deck := RoomObjectView.new()
 	deck.build("bridge", "stone")
@@ -1046,7 +1046,7 @@ func check_placement() -> void:
 	check(not slot.is_empty() and RoomArea.of(room).keeps_clear(slot["position"], 2.3), "A camp-sized landmark still finds a quarter off the active area")
 	for taken: Vector3 in PropSlots.occupied(room):
 		for record: Dictionary in records:
-			var radius: float = float(PropNames.kinds()[record["kind"]].get("footprint", 0.5))
+			var radius: float = float(PropNames.kind_row(record["kind"]).get("footprint", 0.5))
 			if radius == 0.0:
 				continue
 			var gap: float = Vector2(record["position"].x, record["position"].z).distance_to(Vector2(taken.x, taken.y))
@@ -1117,7 +1117,7 @@ func check_package_one_placement() -> void:
 		for record: Dictionary in records:
 			var point: Vector3 = record["position"]
 			var kind: String = str(record["kind"])
-			var radius: float = float(PropNames.kinds()[kind].get("footprint", 0.5))
+			var radius: float = float(PropNames.kind_row(kind).get("footprint", 0.5))
 			var margin: float = 0.0 if record["place"] == "wall" else radius
 			check(absf(point.x) + margin <= Grid.SIZE / 2 and absf(point.z) + margin <= Grid.SIZE / 2,
 				"%s in room %s stands inside the room" % [kind, id])
@@ -1135,8 +1135,8 @@ func check_package_one_placement() -> void:
 				var b: Dictionary = records[j]
 				if a["place"] == "wall" or b["place"] == "wall":
 					continue
-				var ra: float = float(PropNames.kinds()[a["kind"]].get("footprint", 0.5))
-				var rb: float = float(PropNames.kinds()[b["kind"]].get("footprint", 0.5))
+				var ra: float = float(PropNames.kind_row(a["kind"]).get("footprint", 0.5))
+				var rb: float = float(PropNames.kind_row(b["kind"]).get("footprint", 0.5))
 				var gap: float = Vector2(a["position"].x, a["position"].z).distance_to(Vector2(b["position"].x, b["position"].z))
 				check(ra == 0.0 or rb == 0.0 or gap >= ra + rb, "%s and %s in room %s do not overlap" % [a["kind"], b["kind"], id])
 	check_wagon_placement()
@@ -1170,7 +1170,7 @@ func check_package_one_placement() -> void:
 		var sides: Array[Dictionary] = []
 		for side: int in range(4):
 			sides.append({"kind": "hedge", "opening": true})
-		check(PropSlots.find_slot(open_room, sides, PropNames.kinds()["hedge"], [], RandomNumberGenerator.new()).is_empty(),
+		check(PropSlots.find_slot(open_room, sides, PropNames.kind_row("hedge"), [], RandomNumberGenerator.new()).is_empty(),
 			"The slot finder gives a closed_only kind no slot on open sides")
 		var closed: Array[Dictionary] = []
 		for side: int in range(4):
@@ -1183,7 +1183,7 @@ func check_package_one_placement() -> void:
 			for attempt: int in range(4):
 				var rng := RandomNumberGenerator.new()
 				rng.seed = attempt
-				var slot: Dictionary = PropSlots.find_slot(open_room, closed, PropNames.kinds()[str(row[0])], [], rng, -1, str(row[1]))
+				var slot: Dictionary = PropSlots.find_slot(open_room, closed, PropNames.kind_row(str(row[0])), [], rng, -1, str(row[1]))
 				var at: Vector3 = slot.get("position", Vector3.ZERO)
 				var way: Vector2 = row[2]
 				var fits: bool = not slot.is_empty() and (way.x == 0.0 or at.x * way.x > 2.5) and (way.y == 0.0 or at.z * way.y > 2.5)
@@ -1193,7 +1193,7 @@ func check_wagon_placement() -> void:
 	if not app.window.views.has("66") or not app.window.views["66"].has_node("Props"):
 		return
 	var view: MapRoomView = app.window.views["66"]
-	var spec: Dictionary = PropNames.kinds()["wagon"]
+	var spec: Dictionary = PropNames.kind_row("wagon")
 	var holder: Node3D = null
 	for child: Node in view.get_node("Props").get_children():
 		if str(child.get_meta("kind", "")) == "wagon":
@@ -1224,7 +1224,7 @@ func check_long_prop(id: String, kind: String) -> void:
 	if holder == null:
 		return
 	var view: MapRoomView = app.window.views[id]
-	var spec: Dictionary = PropNames.kinds()[kind]
+	var spec: Dictionary = PropNames.kind_row(kind)
 	var slot: Dictionary = {"position": Vector3(holder.position.x, 0.0, holder.position.z), "yaw": holder.rotation.y}
 	var circles: Array[Vector3] = PropSlots.footprints(spec, slot)
 	check(circles.size() >= 3, "The %s's footprint is a row along its length: %d circles" % [kind, circles.size()])
@@ -1246,7 +1246,7 @@ func check_cauldron_placement() -> void:
 	check(holder != null, "The camp builds its cauldron")
 	if holder == null:
 		return
-	var spec: Dictionary = PropNames.kinds()["cauldron"]
+	var spec: Dictionary = PropNames.kind_row("cauldron")
 	var radius: float = float(spec["footprint"])
 	var point := Vector3(holder.position.x, 0.0, holder.position.z)
 	check(RoomArea.of(app.window.views.get("78")).keeps_clear(point, radius), "The cauldron keeps off the active area and its ways at %s" % str(point))
@@ -1306,7 +1306,7 @@ func check_cocoon_placement() -> void:
 	check(holder != null, "The spider's tunnel hangs its cocoons")
 	if holder == null:
 		return
-	var spec: Dictionary = PropNames.kinds()["cocoon"]
+	var spec: Dictionary = PropNames.kind_row("cocoon")
 	var point := Vector3(holder.position.x, 0.0, holder.position.z)
 	check(absf(point.x) > 3.0 and absf(point.z) > 3.0, "The cocoons hang in a corner: %s" % str(point))
 	check(RoomArea.of(app.window.views.get("87")).keeps_clear(point, float(spec["footprint"])), "The cocoons keep off the active area and its ways at %s" % str(point))
@@ -1640,7 +1640,7 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				sky = BakedRooms.sky(catalogue, id)
 				culture = BakedRooms.word(catalogue, id, "culture")
 			var said: String = PropNames.appearance_of(name)
-			var spec: Dictionary = PropNames.kinds()[kind]
+			var spec: Dictionary = PropNames.kind_row(kind)
 			spec = PropSlots.under_roof(spec, sky, PropLooks.culture_appearance(spec, said, culture))
 			var look: String = PropLooks.culture_appearance(spec, said, culture)
 			var label: String = ""
@@ -1720,7 +1720,7 @@ const MOUNTED_STRIDE: int = 8
 const MOUNTED_ALWAYS: Array[String] = ["86", "6021", "12847"]
 
 func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	var built: int = 0
 	var mounted: int = 0
 	var nth: int = -1
@@ -1906,7 +1906,7 @@ func check_columns(catalogue: MapCatalogue, overlay: MapOverlay, cases: Dictiona
 		view.free()
 
 func check_sets(catalogue: MapCatalogue, overlay: MapOverlay, cases: Dictionary[String, String]) -> void:
-	var torches: Dictionary = PropNames.kinds()["torch"]["arranged"]
+	var torches: Dictionary = PropNames.kind_row("torch")["arranged"]
 	var read: Dictionary = PropArrangement.read("torches line the walls in iron sconces.", str(torches["words"]), str(torches["plural"]))
 	check(bool(read["plural"]) and str(read["kind"]) == "walls", "\"torches line the walls\" reads as several along the walls: %s" % read)
 	check(not bool(PropArrangement.read("a torch burns here.", str(torches["words"]), str(torches["plural"]))["plural"]), "one torch is one")
@@ -1991,7 +1991,7 @@ func check_hung_placement() -> void:
 		check(brazier.find_children("Fire", "FireView", true, false).size() == 1, "A brazier or a fire basket holds one fire")
 		if bool(brazier.get_meta("hung", false)):
 			check(check_hung(cellar, brazier, "The cellar's fire basket", 2.8, true) == 1, "one basket")
-	var look: Dictionary = PropNames.kinds()["torch"]["appearances"]["brazier"]
+	var look: Dictionary = PropNames.kind_row("torch")["appearances"]["brazier"]
 	for model: Variant in look["any"]:
 		var piece: Dictionary = look.duplicate()
 		piece["piece"] = str(model)
@@ -2102,7 +2102,7 @@ func afloat_in(id: String) -> Node3D:
 	return null
 
 func check_boat_placement() -> void:
-	var spec: Dictionary = PropNames.kinds()["boat_afloat"]
+	var spec: Dictionary = PropNames.kind_row("boat_afloat")
 	var half: float = Grid.SIZE / 2
 	var moored: Node3D = afloat_in("70")
 	check(moored != null, "The landing lays a boat afloat")
@@ -2166,7 +2166,7 @@ func check_real_map(map_path: String) -> void:
 		await capture(catalogue, map_path, found)
 
 func check_world_prop_items(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	var kinds: Dictionary = PropNames.kinds()
+	var kinds: Dictionary = PropNames.kind_rows()
 	var cap: int = int(PropNames.limits()["max_props"])
 	var by_kind: Dictionary[String, int] = {}
 	var with_props: int = 0

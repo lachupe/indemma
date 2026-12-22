@@ -19,9 +19,9 @@ from bake.layout_py import godot_values as gv
 from bake.layout_py import world_surface as ws
 from bake.shared import land_surface_pieces
 
-Mode = namedtuple("Mode", "story rules edges shell ledges")
-MODES = {"6e": Mode(False, False, False, False, False), "6w": Mode(True, True, True, False, False),
-         "8s": Mode(True, True, True, True, True), "8": Mode(True, False, False, True, True)}
+Mode = namedtuple("Mode", "story rules edges shell")
+MODES = {"6e": Mode(False, False, False, False), "6w": Mode(True, True, True, False),
+         "8s": Mode(True, True, True, True), "8": Mode(True, False, False, True)}
 CAVE_SHELL = "cave_shell.bin"
 SCHEMA = 1
 Inputs = namedtuple("Inputs", "mode folder source surface story edge_table ends front people shell")
@@ -37,10 +37,7 @@ def of_step(mode, source, edges=None, heights_on=True, ends=None, people=None, f
     held = MODES[mode]
     is_store = isinstance(source, land_surface_pieces.StoreSurface)
     folder = "" if is_store else source
-    if is_store:
-        surface = ws.WorldSurface.of_store(source, require_heights=heights_on, require_ledges=held.ledges)
-    else:
-        surface = ws.WorldSurface.of_folder(source, require_heights=heights_on, require_ledges=held.ledges)
+    surface = (ws.WorldSurface.of_store if is_store else ws.WorldSurface.of_folder)(source, require_heights=heights_on)
     if not surface.loaded:
         raise ws.NoLand(surface.error or ("%s: land did not load" % source))
     if held.shell and (is_store or not os.path.exists(os.path.join(folder, CAVE_SHELL))):

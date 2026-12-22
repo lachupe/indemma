@@ -15,7 +15,7 @@
 #
 # Tiers. fast (about 3 min): --surface quick --story-passes 1 --planes-faces off, with --surface-dump OUT/inputs.pkl
 # (`python3 tools/surface_bake.py --inputs OUT/inputs.pkl` reruns the surface alone). full (about 10 min): the release
-# bake's settings in ONE stage (--story-passes 3 --surface release --planes-faces=all, no --ledges; the shipped two-stage recipe is
+# bake's settings in ONE run (--story-passes 3 --surface release --planes-faces=all; the release's steps are
 # bake/release.sh's, and the arguments of both tiers are bake/recipe.py's). Both with a fixed --surface-workers (MUME_BAKE_WORKERS,
 # 8 by default: the tiles' order of work must not depend on the machine) and PYTHONHASHSEED=0 (world_bake.py re-execs
 # with it anyway). Everything at NICE (machine.conf); the Godot runs of freeze go through ./run.sh --headless (tools/godot_slot.sh).
@@ -80,7 +80,7 @@ Made $(date -Is) by \`bake/baseline.sh freeze\` in $root at commit $(git rev-par
 - $(basename "$map"): a copy of $map (map.conf's map).
 - 2/out/reading_facts.json: replaced by store pieces from bake.step_folders try 2, 2p, props, 3l, 3, 3r; the land stages make the settle input from the 3l and 3r pieces (bake/room_rules/settle_input.py).
 - arda.path: the Arda inputs (arda-dem/, me-gis/) read in place, not copied: $arda.
-- No --ledges; found.json's \`bake\` section is read from the checkout
+- found.json's \`bake\` section is read from the checkout
   (data/overlays/found.json, tracked), so a check on a branch whose found.json changed is not comparable.
 - SHA256SUMS: the files above. Logs: try-logs/step*.try.log and the step.log in each step folder.
 EOF

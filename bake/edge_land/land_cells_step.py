@@ -1,6 +1,6 @@
 """The cell facts as pieces (FEAT.586): the land stage's land folder read by bake/edge_land/land_cells.py, one piece of kind `land_cells.<stage>` (kind())
-a world tile keyed `tx,ty` (stage `land` or `world`, the release stage of --tile-pieces, or `bake` for the tiers with no tile pieces,
-bake/shared/tile_keep.py stage_name(): each stage writes its own kind), and land_cells.bin exported from the stage's pieces. The land is the folder's own
+a world tile keyed `tx,ty` (stage `land`, the release's step 5, or `bake` for the tiers with no tile pieces, bake/shared/tile_keep.py
+stage_name()), and land_cells.bin exported from the stage's pieces. The land is the folder's own
 rasters (the planes stage's files, read in place); the steps after read the pieces (read_tiles()).
 
     run(folder, stage, store=None) -> world.json's `land_cells` spec

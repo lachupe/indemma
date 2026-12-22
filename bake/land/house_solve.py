@@ -40,6 +40,18 @@ def stand_under(rooms, held_rooms):
             row.update(x=rooms[over]["x"], y=rooms[over]["y"], z=rooms[over]["z"] - 1)
 
 
+def follow_front(rooms, held_rooms, space):
+    front = rooms.get(space.get("front") or "") or {}
+    was = front.get("mmapper")
+    inside = [rooms[room] for room in sorted(held_rooms) if room in rooms]
+    ground = {tuple(cell) for cell in space.get("footprint") or ()}
+    if was is None or any("mmapper" in row or (row["x"], row["y"]) in ground for row in inside):
+        return
+    for row in inside:
+        row["mmapper"] = (row["x"], row["y"], row["z"])
+        row.update({axis: row[axis] + front[axis] - was[n] for n, axis in enumerate(("x", "y", "z"))})
+
+
 def named(line, ids, field="rooms"):
     """The map ids of the rooms a hand line names in `field` (`map:<id>` as a spec writes it, or an overlay key, `ids` {key: map id})."""
     return {key[4:] if key.startswith("map:") else (ids or {}).get(key) for key in line.get(field) or ()} - {None}
@@ -71,6 +83,8 @@ def held(spaces, left_out, absent, layout=None, rooms=None, ids=None):
             own[id] = own.get(id, set()) | (named(entry, ids, "house_join") & set(spaces[id]["rooms"]))
     kept = (set().union(*own.values()) & set(left_out)) - set(absent) if own else set()
     if rooms is not None:
+        for id in sorted(marked):
+            follow_front(rooms, kept & own[id], spaces[id])
         stand_over(rooms, kept)
         for id in sorted(marked):
             if said[id].get("house_under"):

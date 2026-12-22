@@ -22,7 +22,7 @@ from bake.shared.paths import ROOT
 from bake.side_pieces.ruined_kits import RUINED_KITS
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
-from bake.shared import call_cache, code_ran, world_io
+from bake.shared import call_cache, code_ran, hand_layer_files, keyed_table, world_io
 
 
 @dataclass(frozen=True)
@@ -560,9 +560,8 @@ def open_shafts():
     """The spaces that show what lies below (the layout's space entry `below: shown`, Storeys.below_shown(): the chasm of Unqalome).
     Only there is a fall an open shaft one looks down; in any other cave the shell keeps a fall's cells rock, as nothing draws a wall
     round the hole (a platform over a pit stood in the air with loose slabs about it)."""
-    from bake.inputs import hand_layers
-    spaces = hand_layers.read("layout").get("spaces") or {}
-    return {k for k, v in spaces.items() if isinstance(v, dict) and str(v.get("below", "")) == "shown"}
+    spaces = keyed_table.load(hand_layer_files.path_of("layout"))["spaces"]
+    return {name for name, below in keyed_table.column(spaces, "below").items() if str(below) == "shown"}
 
 
 def side_leaf(table, edge, room, side) -> str:
@@ -775,7 +774,7 @@ def run_sources(edges_path, map_path, pilot_path, ways):
     with open(pilot_path) as handle:
         pilot = json.load(handle)
     return {"table": table, "names": names, "pilot": pilot, "art": wall_art(), "forms": masonry.forms(), "chambers": masonry.chambers(),
-            "shafts": open_shafts(), "ceilings": space.read_rooms(space.CEILING_LAYER), "envelopes": space.read_rooms(space.ENVELOPE_LAYER),
+            "shafts": open_shafts(), "ceilings": space.read_ceilings(), "envelopes": space.read_envelopes(),
             "floor_rows": floor_rows(names), "records": way_records(edges_path, ways), "index": side_index(edges_path, ways),
             "files": {name: call_cache.file_sha(os.path.join(ROOT, name)) for name in LOAD_FILES}}
 

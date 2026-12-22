@@ -72,7 +72,7 @@ func check_states() -> void:
 			"row:vegetation.trees mature trees, an ash among the felled \"an ash tree stands tall among\"", "tree \"a knotty tree grows here\" (a knotty tree in rotten shrubbery; here)",
 			"tree \"a huge, flourishing tree stands tall\"", "row:vegetation.trees oak, some dead trees \"tall oaks\""]:
 		check(told_as(words)["state"] == TreeWords.LIVING, "What fell or died beside a tree is not the tree: %s" % words)
-	var base: Dictionary = PropNames.kinds()[TreeWords.KIND]
+	var base: Dictionary = PropNames.kind_row(TreeWords.KIND)
 	var lies: Dictionary = NamedTrees.spec_of(base, told_as("tree \"monstrous tree has been uprooted\""), [] as Array[Dictionary], 1.0, true)
 	check(float(lies["length"]) > float(NamedTrees.size_row("large")["height"]) and not (lies["pieces"][0] as Dictionary).has("height") and not lies.has(TreeStand.TRUNK), "A massive tree that lies is long, not tall")
 	var bare: Dictionary = NamedTrees.spec_of(base, told_as("tree \"a dead tree stands toward\""), [] as Array[Dictionary], 1.0, true)
@@ -115,7 +115,7 @@ func check_places() -> void:
 
 func check_lying(size: String, sides: Array[Dictionary], area: ActiveArea) -> void:
 	var words: Dictionary = told_as("contents: a fallen tree lies on the ground").merged({"size": size}, true)
-	var whole: Dictionary = NamedTrees.spec_of(PropNames.kinds()[TreeWords.KIND], words, sides, 1.0, true)
+	var whole: Dictionary = NamedTrees.spec_of(PropNames.kind_row(TreeWords.KIND), words, sides, 1.0, true)
 	for share: float in (TreeWords.table()["lying"] as Dictionary)["shares"]:
 		var spec: Dictionary = NamedTrees.shorter(whole, share)
 		var pose: Dictionary = PropPlan.placement(spec, sides, area, [] as Array[Vector3], RandomNumberGenerator.new())
@@ -253,7 +253,7 @@ func check_drawn() -> void:
 
 	var with_guest := func(id: String, _item: Dictionary) -> bool:
 		return ((overlay.data["rooms"][id] as Dictionary)["baked_props"] as Array).any(func(item: Dictionary) -> bool:
-			return TreeWords.stands_between(item) and str((PropNames.kinds()[PropNames.kind_of(str(item["prop"]))] as Dictionary).get("place", "edge")) in PropAmounts.STREWN_PLACES)
+			return TreeWords.stands_between(item) and str(PropNames.kind_value(PropNames.kind_of(str(item["prop"])), "place", "edge")) in PropAmounts.STREWN_PLACES)
 	for id: String in matched("a thing between two trees", with_guest):
 		var stood: Array[Node3D] = trees_of(id)
 		check(stood.size() >= 2, "%s: what stands between two trees has two trees: %d" % [id, stood.size()])

@@ -18,9 +18,7 @@ pieces the tile reads, each by its hash (digest_of(): exact bytes, never a toler
 The step's own kinds in the piece store (one owner each, bake/shared/store.py's guard): `<step>.room`, `<step>.ctx`,
 `<step>.tile_in`, `<step>.tile` (the tile's outcome bytes) and `<step>.order` (whatever the tiles' order decides, one piece: never an
 ordinal inside a tile's piece). A tile not dirty whose outcome piece exists is replayed from it; every other tile is solved. Cold (an
-empty store or a changed recorded code set, bake/shared/dirty.py ALL): every tile is solved. `base`: another step's kinds read as "last time" where
-this step has none of its own with unchanged code (release stage 2 against stage 1: the ledges' notches reach a planes tile as its land,
-a live part).
+empty store or a changed recorded code set, bake/shared/dirty.py ALL): every tile is solved.
 """
 from __future__ import annotations
 
@@ -106,30 +104,24 @@ class TileRecords:
     the kept outcome of a clean tile (in any process); keep() puts a solved tile's pieces as it is done, so a stopped run keeps it;
     finish() puts the step's other pieces and moves its cursor (Dirty.done())."""
 
-    def __init__(self, step, base=None, store=None):
-        self.step, self.base = step, base
+    def __init__(self, step, store=None):
+        self.step = step
         self.d = Dirty(step, [], store=store, own_line=True)
         self.path = self.d.store.path
-        db = self.d.store.db
-        self.source = None
-        if not self.d.all or self.d.resuming:
-            self.source = step
-        elif base and self.d.base_current(base):
-            self.source = base
+        self.warm = not self.d.all or self.d.resuming
         self.prev = {"room": {}, "ctx": {}, "tile_in": {}}
-        if self.source:
+        self.has_tile = set()
+        if self.warm:
             for name in self.prev:
-                self.prev[name] = self.d.store.reader().all("%s.%s" % (self.source, name))
-            self.has_tile = set(self.d.store.reader().keys("%s.tile" % self.source))
-        else:
-            self.has_tile = set()
+                self.prev[name] = self.d.store.reader().all(self.kind(name))
+            self.has_tile = set(self.d.store.reader().keys(self.kind("tile")))
         self.new = {"room": {}, "ctx": {}, "tile_in": {}}
         self.why = {}
         self.dirty = None
         self.kept = set()
 
-    def kind(self, name, step=None):
-        return "%s.%s" % (step or self.step, name)
+    def kind(self, name):
+        return "%s.%s" % (self.step, name)
 
     def plan(self, tiles, rooms=None, ctx=None, tile_in=None, room_rect=None, meets=None, rooms_decide=True, notes=()):
         """The dirty tiles ({tile key}) and self.why {tile: [reasons]}. `tiles` [tile key] in order; `rooms`, `ctx`, `tile_in` the records as
@@ -140,7 +132,7 @@ class TileRecords:
         self.new = {"room": dict(rooms or {}), "ctx": dict(ctx or {}), "tile_in": dict(tile_in or {})}
         self.tiles = list(tiles)
         why = {t: [] for t in self.tiles}
-        if self.source is None:
+        if not self.warm:
             self.dirty = set(self.tiles)
             for t in self.tiles:
                 why[t].append("cold (%s)" % self.d.code.why)
@@ -191,16 +183,16 @@ class TileRecords:
 
     def replay_bytes(self, tile):
         """The kept outcome's bytes of a clean tile (read on a fresh connection: any process), or None."""
-        if self.dirty is None or tile in self.dirty or self.source is None:
+        if self.dirty is None or tile in self.dirty or not self.warm:
             return None
-        return read_piece(self.path, self.kind("tile", self.source), tile)
+        return read_piece(self.path, self.kind("tile"), tile)
 
     def kept_bytes(self, tiles):
         """{tile: kept outcome bytes} of the clean `tiles` that have one, read in one query (this process's own connection)."""
-        if self.source is None or not tiles:
+        if not self.warm or not tiles:
             return {}
         want = set(t for t in tiles if t not in (self.dirty or ()))
-        return {k: v for k, v in self.d.store.reader().all_bytes(self.kind("tile", self.source)).items() if k in want}
+        return {k: v for k, v in self.d.store.reader().all_bytes(self.kind("tile")).items() if k in want}
 
     def _records(self):
         d = self.d
@@ -283,9 +275,9 @@ def summary(rec, solved, replayed):
     """One line: why the dirty tiles are dirty (tiles per reason part, reason_counts()) and what was replayed."""
     reasons = reason_counts(rec)
     moved = getattr(rec, "moved", {"ctx": [], "rooms": []})
-    return (rec.d.line(len(replayed), len(solved)) + "; %d of %d tiles dirty (%s), %d replayed from %s; changed pieces: %d rooms, ctx %s"
+    return (rec.d.line(len(replayed), len(solved)) + "; %d of %d tiles dirty (%s), %d replayed; changed pieces: %d rooms, ctx %s"
             % (len(solved), len(rec.tiles), ", ".join("%s %d" % kv for kv in sorted(reasons.items())) or "none", len(replayed),
-               rec.source or "-", len(moved["rooms"]), ",".join(moved["ctx"]) or "same")
+               len(moved["rooms"]), ",".join(moved["ctx"]) or "same")
             + ("; room fields moved: %s" % ", ".join("%s %d" % kv for kv in getattr(rec, "moved_fields", {}).most_common(8))
                if getattr(rec, "moved_fields", None) else ""))
 

@@ -5,7 +5,7 @@ a pure function of its key and the state at the fork. A worker that dies (killed
 N: the bake's one memory rule (bake/shared/pool_size.py workers_for()), for a count the caller asks too; one worker, fewer than MIN_KEYS
 keys or a call inside a worker run in this process. Each pool notes its workers' peak for the rule (pool_size.note_peak()).
 
-in_order() is the same pool for a pass whose objects change a shared grid one after another (the planes join's mouths, ways, decks): each
+in_order() is the same pool for a pass whose objects change a shared grid one after another (the word cliffs, the cave mouths): each
 object names the box of every grid it reads and writes, and starts once each earlier object whose box meets its own is committed.
 """
 from __future__ import annotations

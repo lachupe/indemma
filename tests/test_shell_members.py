@@ -115,7 +115,7 @@ class Readers(unittest.TestCase):
     def test_a_world_bake_off_the_release_puts_the_record_in_its_scratch_store(self):
         from bake import world_bake
         table = {"edges": [], "frames": {}}
-        ctx = types.SimpleNamespace(args=types.SimpleNamespace(tile_pieces=None, edge_land=None, map="map"), _edges_table=table)
+        ctx = types.SimpleNamespace(args=types.SimpleNamespace(map="map"), _edges_table=table)
         with mock.patch.object(shell_members, "members", return_value=(ROOMS, FRAMES)) as made:
             path, scratch = world_bake.ways_store(ctx)
         try:
@@ -124,13 +124,6 @@ class Readers(unittest.TestCase):
         finally:
             import shutil
             shutil.rmtree(scratch, ignore_errors=True)
-
-    def test_a_release_world_bake_reads_the_steps_record_and_puts_none(self):
-        from bake import world_bake
-        ctx = types.SimpleNamespace(args=types.SimpleNamespace(tile_pieces="world", ledges=True, map="map"))
-        with mock.patch.object(shell_members, "members") as made:
-            world_bake.ways_store(ctx)
-        made.assert_not_called()
 
     def test_shell_members_main_reads_store_and_refuses_before_6e(self):
         import tempfile

@@ -72,7 +72,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if not hosts.has(str(item["prop"])):
 			hosts[str(item["prop"])] = laid
 		var laid_kind: String = PropNames.kind_of(str(item["prop"]))
-		var footprint: Array[Vector3] = PropSlots.footprints(PropNames.kinds().get(laid_kind, {}), {"position": laid.position, "yaw": laid.rotation.y})
+		var footprint: Array[Vector3] = PropSlots.footprints(PropNames.kind_row(laid_kind), {"position": laid.position, "yaw": laid.rotation.y})
 		taken.append_array(footprint)
 		firm.append_array(footprint)
 		records.append({"name": item["prop"], "kind": laid_kind, "position": laid.position, "yaw": laid.rotation.y,
@@ -152,7 +152,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			fates[str(item["id"])] = "drawn as a part of what carries it"
 			continue
 		var size: float = float(item.get("scale", 1.0))
-		var spec: Dictionary = PropLooks.piece_spec(name, float(item.get("height", 1.0)), ground) if seeded else PropNames.kinds().get(kind, {})
+		var spec: Dictionary = PropLooks.piece_spec(name, float(item.get("height", 1.0)), ground) if seeded else PropNames.kind_row(kind)
 		if spec.is_empty():
 			fates[str(item["id"])] = "no kind spec for %s" % name
 			continue
@@ -167,7 +167,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			spec = spec.duplicate()
 			var with: Array = (spec.get("pieces", []) as Array).duplicate()
 			for carried_kind: Variant in carries:
-				with.append_array(((PropNames.kinds()[kind] as Dictionary)["carries"] as Dictionary)[carried_kind].get("pieces", []))
+				with.append_array((PropNames.kind_row(kind)["carries"] as Dictionary)[carried_kind].get("pieces", []))
 			spec["pieces"] = with
 		var on_host: Dictionary = {}
 		if not seeded and item.has("on") and not item.has("at") and spec.get("on_top") is Dictionary:
@@ -293,7 +293,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			again.seed = PropPlan.slot_seed(key, item)
 			slot = PropSlots.find_slot(room, sides, spec, taken, again, side, toward, true)
 			if slot.is_empty():
-				var alone: Dictionary = standing(PropNames.kinds().get(kind, {}), spec)
+				var alone: Dictionary = standing(PropNames.kind_row(kind), spec)
 				if alone.is_empty():
 					fates.erase(str(item["id"]))
 					PropAmounts.unplaced(item, name, unplaced, fates, "mounted on a wall and the room has none")
@@ -390,7 +390,7 @@ static func on_top_spec(spec: Dictionary) -> Dictionary:
 static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, item: Dictionary, fates: Dictionary = {}) -> Node3D:
 	var name: String = str(item["prop"])
 	var kind: String = PropNames.kind_of(name)
-	var kind_spec: Dictionary = PropNames.kinds().get(kind, {})
+	var kind_spec: Dictionary = PropNames.kind_row(kind)
 	var own: Array = kind_spec.get("pieces", [])
 	var pieces: Array = []
 	for index: int in range((item["pieces"] as Array).size()):
@@ -444,7 +444,7 @@ static func carried(items: Array[Dictionary]) -> Dictionary:
 	for index: int in range(items.size()):
 		if items[index]["origin"] == "seeded" or taken.has(index):
 			continue
-		var spec: Dictionary = PropNames.kinds().get(PropNames.kind_of(str(items[index]["prop"])), {})
+		var spec: Dictionary = PropNames.kind_row(PropNames.kind_of(str(items[index]["prop"])))
 		if not spec.get("carries") is Dictionary:
 			continue
 		for carried_kind: Variant in spec["carries"]:

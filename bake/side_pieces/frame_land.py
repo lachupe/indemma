@@ -1261,6 +1261,7 @@ def census(lands):
 def main(argv=None):
     import argparse
     from bake.coarse_plan import plan_world as pw
+    from bake.land import landform_field
     here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     wd = os.path.join(here, "data", "world")
     parser = argparse.ArgumentParser(description="each local frame's land and water: a census (and with --out, frame_land.bin)")
@@ -1276,7 +1277,7 @@ def main(argv=None):
     side_kits.use(table)
     ids = {rid for f in (table.get("frames") or {}).values() for rid in f["rooms"]}
     wanted = wanted_rooms(table)
-    base = pw.load_world(args.map, {rid: 0.0 for rid in ids | wanted}, args.overlays, None, args.world)
+    base = pw.load_world(args.map, {rid: 0.0 for rid in ids | wanted}, args.overlays, None, landform_field.hill_of(args.world))
     print(census(run(table, base["rooms"], args.world, base["rooms"], args.out, args.overlays, works=earthworks_spec.on_map(args.map, args.overlays))))
     return 0
 

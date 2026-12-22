@@ -2,16 +2,14 @@ from __future__ import annotations
 
 END = "way_end"
 SIDE = "way_side"
-LEDGE = "ledge_course"
 READS = "way_reads"
-KINDS = (END, SIDE, LEDGE)
+KINDS = (END, SIDE)
 BY = "way_land"
 
 
-def put(tx, ends, sides, ledges):
+def put(tx, ends, sides):
     from bake.ways import way_records
     way_records.put_kind(tx, END, ends, BY)
-    way_records.put_kind(tx, LEDGE, ledges, BY)
     return way_records.put_kind(tx, SIDE, sides, BY)
 
 
@@ -20,7 +18,7 @@ def put_reads(tx, held):
     return way_records.put_kind(tx, READS, held, BY)
 
 
-def put_delta(tx, ends, sides, ledges, held, done, gone, update_sides=True, update_ledges=True):
+def put_delta(tx, ends, sides, held, done, gone, update_sides=True):
     from bake.ways import way_records
     for rid in sorted(done):
         if rid in ends:
@@ -31,15 +29,9 @@ def put_delta(tx, ends, sides, ledges, held, done, gone, update_sides=True, upda
     for rid in sorted(gone):
         tx.remove(END, rid, BY)
         tx.remove(READS, rid, BY)
-    if update_ledges and ledges is not None:
-        way_records.put_kind(tx, LEDGE, ledges, BY)
     if update_sides:
         way_records.put_kind(tx, SIDE, sides, BY)
     return dict(tx.puts)
-
-
-def ledges(tx):
-    return tx.all(LEDGE)
 
 
 def doc(tx, schema):

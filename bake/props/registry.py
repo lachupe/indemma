@@ -14,9 +14,10 @@ import os
 import re
 
 from bake.inputs import room_reading as rr  # noqa: E402
+from bake.shared import keyed_table
 
 REGISTRY = os.path.join(rr.ROOT, 'data', 'props', 'registry.json')
-RULES = os.path.join(rr.ROOT, 'data', 'props', 'rules.json')
+RULES = keyed_table.path_of(keyed_table.RULES)
 DECISIONS = ('draw', 'alias', 'system', 'crowd', 'loose', 'skip', 'reread', 'none', 'undecided')
 BUILDERS = ('props', 'opening', 'frontage', 'rug', 'dressing', 'ceiling')
 ROW_CATEGORIES = ('vegetation', 'forage', 'built')
@@ -60,8 +61,7 @@ def set_problems(sets, reg, client):
 
 
 def client_kinds(path=RULES):
-    with open(path, encoding='utf-8') as f:
-        return set(json.load(f)['kinds'])
+    return set(keyed_table.load(path)['kinds'])
 
 
 def reading_kinds(readings):

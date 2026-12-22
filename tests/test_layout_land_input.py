@@ -24,7 +24,7 @@ from bake.shared import godot_variant  # noqa: E402
 BOX = (0, 69, -1, 1)
 
 
-def made_land(folder, owned=(), water=None, steps=(), heights=None, land=None, front=None, shell=False, massifs=True, ledges=False, sea_mask=True):
+def made_land(folder, owned=(), water=None, steps=(), heights=None, land=None, front=None, shell=False, massifs=True, sea_mask=True):
     import hashlib
     west, east, south, north = BOX
     wide, deep = east - west + 1, north - south + 1
@@ -76,9 +76,6 @@ def made_land(folder, owned=(), water=None, steps=(), heights=None, land=None, f
         json.dump({"rooms": {}, "fixed": {}, "spaces": {}} if heights is None else heights, open(os.path.join(folder, "heights.json"), "w"))
     if massifs:
         json.dump({"rooms": {}}, open(os.path.join(folder, "massifs.json"), "w"))
-    if ledges:
-        json.dump({"ledges": []}, open(os.path.join(folder, "ledges.json"), "w"))
-        meta["ledges"] = {"file": "ledges.json", "count": 0}
     if shell:
         open(os.path.join(folder, land_input.CAVE_SHELL), "wb").close()
     json.dump(meta, open(os.path.join(folder, "world.json"), "w"))
@@ -130,7 +127,7 @@ class Reader(unittest.TestCase):
 
     def test_the_story_is_the_surfaces_heights_document_shared(self):
         heights = {"rooms": {"5": {"floor": 3, "land": True}}, "fixed": {}, "spaces": {"space:a": {"level": 1.5}}}
-        folder = made_land(os.path.join(self.tmp.name, "land"), owned=[(0, 0)], heights=heights, shell=True, ledges=True)
+        folder = made_land(os.path.join(self.tmp.name, "land"), owned=[(0, 0)], heights=heights, shell=True)
         inputs = land_input.of_step("8", folder, people={}, front={})
         self.assertIs(inputs.story.data["rooms"], inputs.surface.room_heights)
         self.assertEqual(inputs.surface.room_heights["5"]["floor"], 3.0)
@@ -146,7 +143,7 @@ class Reader(unittest.TestCase):
         from types import SimpleNamespace
         from bake.layout_py import layout_load
         heights = {"rooms": {"5": {"floor": 3, "land": True}}, "fixed": {}, "spaces": {}}
-        no_heights = made_land(os.path.join(self.tmp.name, "no_heights"), owned=[(0, 0)], heights=False, shell=True, ledges=True)
+        no_heights = made_land(os.path.join(self.tmp.name, "no_heights"), owned=[(0, 0)], heights=False, shell=True)
         with self.assertRaises(ws.NoLand):
             land_input.of_step("8", no_heights, people={}, front={})
         ok_land = made_land(os.path.join(self.tmp.name, "ok_land"), owned=[(0, 0)], heights=heights, shell=True)
@@ -154,7 +151,7 @@ class Reader(unittest.TestCase):
             land_input.of_step("6e", ok_land, people={})
         with self.assertRaises(ws.NoLand):
             land_input.of_step("6e", ok_land, front={})
-        no_shell = made_land(os.path.join(self.tmp.name, "no_shell"), owned=[(0, 0)], heights=heights, shell=False, ledges=True)
+        no_shell = made_land(os.path.join(self.tmp.name, "no_shell"), owned=[(0, 0)], heights=heights, shell=False)
         with self.assertRaises(ws.NoLand):
             land_input.of_step("8s", no_shell, people={}, front={})
         self.assertFalse(land_input.of_step("6e", no_shell, people={}, front={}).shell)
@@ -285,11 +282,6 @@ class Reader(unittest.TestCase):
         ws.pack_cached.cache_clear()
         with self.assertRaises(ws.NoLand):
             land_input.of_step("6e", no_massifs, people={}, front={})
-        no_ledges = made_land(os.path.join(self.tmp.name, "no_ledges"), owned=[(0, 0)], heights=heights, shell=True, ledges=False)
-        ws.pack_cached.cache_clear()
-        self.assertFalse(land_input.of_step("6e", no_ledges, people={}, front={}).surface.ledges_shipped)
-        with self.assertRaises(ws.NoLand):
-            land_input.of_step("8", no_ledges, people={}, front={})
         for missing_key in ("mask", "document", "water", "cuts", "faces"):
             folder = made_land(os.path.join(self.tmp.name, "omit_" + missing_key), owned=[(0, 0)], heights=heights)
             meta = json.load(open(os.path.join(folder, "world.json")))
@@ -343,15 +335,10 @@ class Reader(unittest.TestCase):
                                    {"check_records", "ours", "__init__", "room_ways", "front_of", "recorded"}), [])
         tree = ast.parse(open(ws_path, encoding="utf-8").read(), filename=ws_path)
         guards = []
-        used_optional = False
         for node in ast.walk(tree):
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "section_optional":
-                used_optional = True
             if isinstance(node, ast.Compare) and any(isinstance(op, (ast.In, ast.NotIn)) for op in node.ops):
                 if isinstance(node.left, ast.Constant) and node.left.value in ws.REQUIRED_SECTIONS:
                     guards.append("%s:%d(%s)" % (os.path.relpath(ws_path, root), node.lineno, node.left.value))
-        self.assertEqual(ws.OPTIONAL_BEFORE_STAGE, frozenset(("ledges",)))
-        self.assertTrue(used_optional)
         self.assertEqual(guards, [])
 
 

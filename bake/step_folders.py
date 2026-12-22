@@ -46,14 +46,14 @@ import sys
 import time
 
 from bake import recipe
-from bake.shared import common, found_layer, manifest, overlay_defaults, paths, reads
+from bake.shared import common, found_layer, manifest, overlay_defaults, paths, pool_size, reads
 
 STORE = "store"
 DATA = "data"
 MAP = "map"
 DONE_SOURCE = "done"
 DONE_LINKS = "done"
-FORMAT = 3
+FORMAT = 4
 RAN = ("code", "static", "data", "reads")
 OUTSIDE = ("11", "12")
 VERIFY = "bake.tools.verify"
@@ -485,7 +485,7 @@ def watches(tag, layer):
     if not code.sources or code.entry in recipe.TRANSFORMERS:
         return False
     named = code.sources if isinstance(code.sources, tuple) else bake_inputs.INPUTS
-    return layer == MAP or layer in {name.partition(bake_inputs.PART)[0] for name in named}
+    return layer == MAP or layer in named
 
 
 def _record_problems(tag, record):
@@ -547,7 +547,7 @@ def check(work, tag, record=None, ran=None):
     selected_map = _selected_map(before["argv"], work)
     layers = opened_layers(record, selected_map) if record is not None else []
     problems += ["opened %s, which nothing it declares watches: a change of it would leave the step asleep (bake/recipe.py: `entry` or map pieces, "
-                 "Code.sources or Code.data, or <file>#<part> with its fields in bake_inputs.FIELD_PARTS)" % ("the map" if layer == MAP else layer) for layer in layers if not watches(tag, layer)]
+                 "Code.sources or Code.data, or take its parts through bake/shared/keyed_table.py)" % ("the map" if layer == MAP else layer) for layer in layers if not watches(tag, layer)]
     if record is not None:
         problems += _record_problems(tag, record)
         problems += ["read piece kind %s, which it does not declare" % kind for kind in sorted(set(record.get("kinds", {})) - set(written) - read_kinds)]
@@ -631,7 +631,7 @@ def _selected_map(argv, work):
 
 
 def _sources(tag, argv, work):
-    """One sum of what a step with `Code.sources` reads outside the store and its in/ (_command_arguments() and bake_inputs.INPUTS but the
+    """{name: sum} of what a step with `Code.sources` reads outside the store and its in/ (_command_arguments() and bake_inputs.INPUTS but the
     keyed tables its record holds by the parts it read, bake_inputs.VIEWED) and of its Code.data (None for a step with neither)."""
     code = _code(tag)
     if not (code.sources or code.data):
@@ -648,7 +648,7 @@ def _sources(tag, argv, work):
             sums["data:" + rel] = hashlib.sha256(json.dumps(_tree_sums(path), sort_keys=True).encode()).hexdigest()
         else:
             sums["data:" + rel] = file_sha(path) if os.path.isfile(path) else "missing"
-    return hashlib.sha256(json.dumps(sums, sort_keys=True).encode()).hexdigest()
+    return sums
 
 
 def _done_record(work, tag):
@@ -668,6 +668,13 @@ def ran_of(done):
     """{part: value} of a done.json's record of what its step ran (RAN): what the release's manifest holds of the step (step 9,
     bake/bake_inputs.py write_release()) and ran_moved() checks."""
     return {part: done.get(part) for part in RAN}
+
+
+def sources_of(folder, tag):
+    """{name: sum} of what step `tag` read outside the store and its in/ (_sources()), from its done.json a step's in/ links (DONE_LINKS/<tag>.json in
+    `folder`): the inputs the release's manifest holds are the land step's."""
+    with open(os.path.join(folder, tag + ".json")) as handle:
+        return json.load(handle)["sources"]
 
 
 def ran_records(folder):
@@ -791,8 +798,9 @@ def why_not(work, tag, argv=None, *, consume=False):
         return "its arguments changed"
     if held["knobs"] != manifest.knobs():
         return "a knob changed"
-    if held.get("sources") != _sources(tag, _normalized(argv, work) if argv is not None else held["argv"], work):
-        return "its sources changed (the map, data/ inputs or found.json)"
+    before, now = held.get("sources"), _sources(tag, _normalized(argv, work) if argv is not None else held["argv"], work)
+    if before != now:
+        return "its sources changed: %s" % ", ".join(sorted(name for name in set(before or {}) | set(now or {}) if (before or {}).get(name) != (now or {}).get(name))[:4])
     advance = {} if consume else None
     problem = _reuse_problem(work, tag, held, advance=advance)
     if not problem and advance:
@@ -1001,6 +1009,9 @@ def _writable_binds(work_real, world_real, project_real, parent_real, code, env)
         add(slot_dir, allow_project=allow_slot)
     if common_slots:
         add(common_slots, allow_project=True)
+    peaks = env.get(pool_size.RECORD_ENV)
+    if peaks:
+        add(os.path.dirname(os.path.abspath(peaks)), allow_project=bool(common) and _under(os.path.dirname(peaks), common))
     if code is not None:
         reads_store = any(source == STORE for source, _name in code.reads)
         writes_store = any(not isinstance(entry, str) and entry[0] == STORE for entry in code.writes)

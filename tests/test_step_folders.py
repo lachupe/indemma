@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import place, recipe, step_folders  # noqa: E402
-from bake.shared import manifest, paths as store_paths, store as piece_store  # noqa: E402
+from bake.shared import manifest, paths as store_paths, pool_size, store as piece_store  # noqa: E402
 from bake.tools import step_contract  # noqa: E402
 
 UNCHECKED = ("1", "1s", "12")
@@ -77,6 +77,14 @@ class Declared(unittest.TestCase):
                 writers.setdefault(kind, []).append(tag)
         shared = {kind: tags for kind, tags in writers.items() if len(tags) > 1}
         self.assertEqual(shared, {}, "a later step writes a kind an earlier step owns: its readers run again whenever it runs")
+
+    def test_every_file_has_one_writing_step(self):
+        writers = {}
+        for tag in step_folders.order():
+            for name in step_folders.file_writes(tag):
+                writers.setdefault(name, []).append(tag)
+        shared = {name: tags for name, tags in writers.items() if len(tags) > 1}
+        self.assertEqual(shared, {}, "rule 1.3: the step that decides a file writes it, no later step writes it again")
 
     def test_every_kind_and_file_a_step_reads_from_a_step_is_written_by_an_earlier_one(self):
         steps = step_folders.order()
@@ -250,20 +258,18 @@ class MapStamps(unittest.TestCase):
     def setUpClass(cls):
         cls.commands = dry_run()
 
-    def test_the_area_masks_are_pieces_of_step_1m_read_by_1t_1r_5_and_7(self):
+    def test_the_area_masks_are_pieces_of_step_1m_read_by_1t_1r_and_5(self):
         steps = step_folders.order()
         self.assertEqual(recipe.RELEASE_STEPS["1m"].writes, (("store", "area_mask"),))
-        for reader in ("1t", "1r", "5", "7"):
+        for reader in ("1t", "1r", "5"):
             self.assertIn(("store", "area_mask"), recipe.RELEASE_STEPS[reader].reads, reader)
             self.assertLess(steps.index("1m"), steps.index(reader))
 
     def test_the_world_bake_and_the_later_stamps_read_them_from_their_own_in(self):
-        for reader in ("5", "7"):
-            words = self.commands[reader][0]
-            self.assertNotIn("--facts", words)
-            for kind in ("terrain_fact", "terrain_fact_area", "relief", "fact", "layout_room", "layout_storey", "layout_land", "room_fact"):
-                self.assertIn(("store", kind), recipe.RELEASE_STEPS[reader].reads, (reader, kind))
-        for reader in ("1m", "1t", "1r", "5", "7"):
+        self.assertNotIn("--facts", self.commands["5"][0])
+        for kind in ("terrain_fact", "terrain_fact_area", "relief", "fact", "layout_room", "layout_storey", "layout_land", "room_fact"):
+            self.assertIn(("store", kind), recipe.RELEASE_STEPS["5"].reads, kind)
+        for reader in ("1m", "1t", "1r", "5"):
             self.assertFalse([word for word in self.commands[reader][0] if "pandora_match" in word or word.startswith("--match")], reader)
 
     def test_a_change_of_their_code_is_a_bake_change_and_the_pandora_map_is_none(self):
@@ -1159,19 +1165,19 @@ class NineWritesTheManifestOnly(unittest.TestCase):
             release, out, project = (os.path.join(tmp, name) for name in ("release", "out", "project"))
             for folder in (release, out, project):
                 os.makedirs(folder)
-            with open(os.path.join(release, "manifest.json"), "w") as handle:
-                json.dump({"inputs": {}}, handle)
             with open(os.path.join(release, "people.json"), "w") as handle:
                 json.dump({"people": {}}, handle)
-            with mock.patch.object(step_folders, "recorded_steps", return_value=["a"]):
+            with mock.patch.object(step_folders, "recorded_steps", return_value=[recipe.LAND_STEP]):
                 with self.assertRaises(step_folders.Broke):
                     bake_inputs.write_release(release, out, project=project)
                 os.makedirs(os.path.join(release, step_folders.DONE_LINKS))
-                with open(os.path.join(release, step_folders.DONE_LINKS, "a.json"), "w") as handle:
-                    json.dump({"format": step_folders.FORMAT, "code": {"x.py": "1"}, "static": {}, "data": {"data/t.json": "2"}, "reads": []}, handle)
+                with open(os.path.join(release, step_folders.DONE_LINKS, recipe.LAND_STEP + ".json"), "w") as handle:
+                    json.dump({"format": step_folders.FORMAT, "code": {"x.py": "1"}, "static": {}, "data": {"data/t.json": "2"}, "reads": [],
+                               "sources": {"data/s.json": "3"}}, handle)
                 record = bake_inputs.write_release(release, out, project=project)
             self.assertEqual(os.listdir(out), ["manifest.json"])
-            self.assertEqual(record["code"], {"a": {"code": {"x.py": "1"}, "static": {}, "data": {"data/t.json": "2"}, "reads": []}})
+            self.assertEqual(record["inputs"], {"data/s.json": "3"})
+            self.assertEqual(record["code"], {recipe.LAND_STEP: {"code": {"x.py": "1"}, "static": {}, "data": {"data/t.json": "2"}, "reads": []}})
 
 
 class VerifyDataFiles(unittest.TestCase):
@@ -1200,7 +1206,6 @@ class HandLayers(StepProject, unittest.TestCase):
     """A step that opens the map or a hand layer declares it, or the step's check stops it with the file's name (FIX.1402)."""
 
     LAYER = "data/overlays/regions.json"
-    PART = LAYER + "#land"
 
     def setUp(self):
         super().setUp()
@@ -1251,7 +1256,7 @@ class HandLayers(StepProject, unittest.TestCase):
             self.assertFalse(step_folders.watches("a", "map"))
 
     def test_each_way_of_declaring_a_layer_is_taken(self):
-        for declared in ({"sources": True}, {"sources": (self.LAYER,)}, {"sources": (self.PART,)}, {"data": (self.LAYER,)}, {"reads": (("store", "entry"),)},
+        for declared in ({"sources": True}, {"sources": (self.LAYER,)}, {"data": (self.LAYER,)}, {"reads": (("store", "entry"),)},
                          {"reads": (("data", self.LAYER),)}):
             with self.subTest(declared):
                 self.steps["a"] = recipe.Code(**declared)
@@ -1264,14 +1269,11 @@ class HandLayers(StepProject, unittest.TestCase):
         self.steps["a"] = recipe.Code(reads=(("store", "entry"),))
         self.assertFalse(step_folders.watches("a", "map"))
 
-    def test_a_declared_part_wakes_the_step_when_it_changes_and_only_then(self):
-        done = self.checked([self.LAYER], sources=(self.PART,))
-        self.assertEqual(done["layers"], [self.LAYER])
-        self.assertTrue(step_folders.done(self.work, "a"))
-        self.write({"regions": {"shire": {"land": {"hills": 1}, "note": "second"}}})
-        self.assertTrue(step_folders.done(self.work, "a"))
-        self.write({"regions": {"shire": {"land": {"hills": 2}, "note": "second"}}})
-        self.assertIn("sources changed", step_folders.why_not(self.work, "a"))
+    def test_a_part_read_through_the_table_adapter_is_the_record_s_and_needs_no_declaration(self):
+        part = self.LAYER + "#regions/*.land"
+        self.assertEqual(step_folders.opened_layers({"reads": [["v", part, None]], "layers": []}), [])
+        self.assertEqual(self.checked([part])["layers"], [])
+        self.assertIn("opened " + self.LAYER, self.refused([part, self.LAYER]))
 
 
 class FarTilesReach(unittest.TestCase):
@@ -1308,7 +1310,6 @@ class FarTilesReach(unittest.TestCase):
 class RoomTilesSteps(unittest.TestCase):
     def test_8t_links_the_files_its_producer_reads_and_the_committed_features(self):
         linked = step_folders.links("8t")
-        self.assertEqual(len(linked), 30)
         self.assertEqual(linked["features.json.gz"], step_folders.DATA)
         self.assertEqual((linked["layout.var"], linked["overlay.var"], linked["ways.var"], linked["rooms.var"]), ("8x", "8", "8w", "3r"))
         self.assertNotIn("room_tiles.bin", linked)
@@ -1603,6 +1604,21 @@ class GodotReads(unittest.TestCase):
         code = step_folders.run("b", self.work, [self.run_sh, script])
         self.assertEqual(code, 0, self.log("b"))
         self.assertFalse(os.path.exists(marker))
+
+    def test_a_godot_steps_pool_keeps_its_measured_peak_in_the_named_record(self):
+        common = os.path.join(self.root, "main", ".git")
+        record = os.path.join(common, "bake-pools", "worker-peaks.json")
+        os.makedirs(os.path.dirname(record))
+        script = "PYTHONPATH=%s python3 -B -c 'from bake.shared import pool_size; pool_size.note_peak(\"far\", 700)' && cat %s/b/in/one.txt > %s/b/out/two.txt" % (
+            ROOT, self.work, self.work)
+        with mock.patch.dict(os.environ, {pool_size.RECORD_ENV: record}), mock.patch.object(step_folders.paths, "common_dir", return_value=common):
+            code = step_folders.run("b", self.work, [self.run_sh, script])
+            self.assertEqual(code, 0, self.log("b"))
+            with open(record) as handle:
+                self.assertEqual(json.load(handle), {"far": 700})
+            code = step_folders.run("b", self.work, [self.run_sh, "echo x > %s" % os.path.join(common, "stray.txt")])
+        self.assertNotEqual(code, 0)
+        self.assertFalse(os.path.exists(os.path.join(common, "stray.txt")))
 
     def test_a_godot_step_cannot_write_into_its_in_or_another_steps_folder(self):
         code = step_folders.run("b", self.work, [self.run_sh, "echo x > %s/b/in/new.txt" % self.work])

@@ -16,20 +16,12 @@ from bake.shared import touched  # noqa: E402
 BOX = {"west": 0, "north": 100}
 
 
-def ledge(x, z, rooms=("1", "2")):
-    return {"rooms": list(rooms), "course": [[x, 0.0, z], [x + 4.0, 1.0, z + 4.0]]}
-
-
 class Rects(unittest.TestCase):
     def test_planes_tiles_by_cells(self):
         tiles = [(0, 15, 85, 100), (16, 31, 85, 100), (0, 15, 69, 84)]
         rect = (16 * 8 + 1, 16 * 8 + 3, 2, 4)           # cell x 16, y 100
         self.assertEqual(touched.planes_tiles([rect], tiles, BOX), [1])
         self.assertEqual(touched.planes_tiles([touched.grow(rect, 1)], tiles, BOX), [0, 1])
-
-    def test_ledge_rect_in_fine_points(self):
-        i0, i1, j0, j1 = touched.ledge_rect(ledge(800.0, -800.0), BOX)
-        self.assertTrue(i0 <= 403 <= i1 and j0 <= 403 <= j1 and i1 - i0 < 10)
 
     def test_cells_as_points_round_trip(self):
         rect = touched.points_of([50, 49, 51, 50], BOX)

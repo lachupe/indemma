@@ -61,8 +61,7 @@ func awaited(items: Array[Dictionary], guest: Dictionary) -> Dictionary:
 	return {}
 
 func between(slot: Dictionary, spec: Dictionary, toward: String, tree: Dictionary, taken: Array[Vector3], firm: Array[Vector3]) -> Dictionary:
-	var kinds: Dictionary = PropNames.kinds()
-	var flank: Dictionary = NamedTrees.standing_at(spec_of(kinds[TreeWords.KIND], tree), PAIR)
+	var flank: Dictionary = NamedTrees.standing_at(spec_of(PropNames.kind_row(TreeWords.KIND), tree), PAIR)
 	var tried: Array[Dictionary] = []
 	if not slot.is_empty():
 		tried.append(slot)
