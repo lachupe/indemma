@@ -3,7 +3,8 @@ extends RefCounted
 
 const SideNodes = preload("res://tools/lib/side_nodes.gd")
 const AfloatBob = preload("res://src/runtime/bodies/afloat_bob.gd")
-const LAYERS: Array[String] = ["land", "distant", "horizon", "spaces", "rooms", "bake", "edges", "surround", "water", "figure", "particles", "boats"]
+const CoverClutter = preload("res://src/runtime/world/cover_clutter.gd")
+const LAYERS: Array[String] = ["land", "distant", "horizon", "spaces", "rooms", "bake", "edges", "surround", "water", "figure", "particles", "boats", "cover"]
 
 var app: MapExplorer
 var hidden: PackedStringArray = []
@@ -47,6 +48,11 @@ func apply() -> void:
 		if child is SideDraw and "bake" in hidden and (child as SideDraw).shown:
 			(child as SideDraw).shown = false
 			_unshown.append(child)
+	if "cover" in hidden:
+		for hook: CoverClutter in clutter_layers():
+			if hook.shown:
+				hook.shown = false
+				_unshown.append(hook)
 	if not pieces.is_empty():
 		for found: Node in app.window.find_children("*", "MultiMeshInstance3D", true, false):
 			var batch := found as MultiMeshInstance3D
@@ -79,12 +85,30 @@ func show_all() -> void:
 		if is_instance_valid(node):
 			(node as Node3D).visible = true
 	for node: Node in _unshown:
-		if is_instance_valid(node):
+		if not is_instance_valid(node):
+			continue
+		if node is SideDraw:
 			(node as SideDraw).shown = true
+		elif node is CoverClutter:
+			(node as CoverClutter).shown = true
 	_off.clear()
 	_unshown.clear()
 	if _land_off:
 		land(false)
+
+func clutter_layers() -> Array[CoverClutter]:
+	var found: Array[CoverClutter] = []
+	for child: Node in app.window.get_children():
+		if child is CoverClutter:
+			found.append(child as CoverClutter)
+	return found
+
+func clutter() -> Dictionary:
+	var out: Dictionary = {}
+	for hook: CoverClutter in clutter_layers():
+		out[hook.layer] = {"shown": hook.shown, "building": hook.building(), "chunks": hook.chunks.size(), "tier": hook.tier(),
+			"totals": hook.totals(), "caps": CoverClutter.budgets(hook.dial_of(app.window), hook.tier())}
+	return out
 
 func figure_parts() -> Array[Node]:
 	var parts: Array[Node] = app.actor.find_children("*", "VisualInstance3D", true, false)

@@ -11,21 +11,21 @@ const SKIES: Dictionary = {
 		"sun": 0.74, "sun_color": Color(0.99, 0.95, 0.85),
 		"ambient": 0.62, "ambient_color": Color(0.60, 0.64, 0.70),
 		"background": Color(0.19, 0.23, 0.25), "fog": 0.0, "fog_color": Color(0.22, 0.26, 0.28),
-		"lantern": 0.0, "darkness": 0.0, "mist": 0.0, "murk": 0.0, "tint": Color(1.0, 1.0, 1.0), "exposure": 1.0,
+		"lantern": 0.0, "rock": 0.0, "darkness": 0.0, "mist": 0.0, "murk": 0.0, "tint": Color(1.0, 1.0, 1.0), "exposure": 1.0,
 		"zenith": SkyModel.DAY_ZENITH, "horizon": SkyModel.DAY_HORIZON,
 	},
 	BakedRooms.ROOFED: {
 		"sun": 0.18, "sun_color": Color(0.99, 0.95, 0.85),
 		"ambient": 0.38, "ambient_color": Color(0.54, 0.51, 0.46),
 		"background": CaveLight.BACKDROP, "fog": 0.005, "fog_color": CaveLight.BACKDROP,
-		"lantern": 1.6, "darkness": 0.55, "mist": 0.0, "murk": 0.0, "tint": Color(1.0, 1.0, 1.0), "exposure": 0.25,
+		"lantern": 1.6, "rock": 0.0, "darkness": 0.55, "mist": 0.0, "murk": 0.0, "tint": Color(1.0, 1.0, 1.0), "exposure": 0.25,
 		"zenith": CaveLight.BACKDROP, "horizon": CaveLight.BACKDROP,
 	},
 	BakedRooms.UNDERGROUND: {
 		"sun": 0.0, "sun_color": Color(0.99, 0.95, 0.85),
 		"ambient": CaveLight.FILL, "ambient_color": CaveLight.FILL_COLOR,
 		"background": CaveLight.BACKDROP, "fog": 0.006, "fog_color": CaveLight.BACKDROP,
-		"lantern": CaveLight.LANTERN, "darkness": 1.0, "mist": 0.0, "murk": 0.0, "tint": Color(1.0, 1.0, 1.0), "exposure": 0.0,
+		"lantern": CaveLight.LANTERN, "rock": 1.0, "darkness": 1.0, "mist": 0.0, "murk": 0.0, "tint": Color(1.0, 1.0, 1.0), "exposure": 0.0,
 		"zenith": CaveLight.BACKDROP, "horizon": CaveLight.BACKDROP,
 	},
 }
@@ -56,6 +56,7 @@ const FOG_EYE: float = 21.0 * 1.37
 
 const LANTERN_RANGE: float = 26.0
 const LANTERN_FALLOFF_OPEN: float = 1.4
+const LANTERN_FALLOFF_DARK: float = 0.55
 const LANTERN_FALLOFF_ROCK: float = CaveLight.LANTERN_FALLOFF
 
 const LAMP_NEAR: float = 24.0
@@ -937,7 +938,7 @@ func shadow_for_height() -> void:
 		sun.shadow_opacity = opacity
 
 func carry(point: Vector3) -> void:
-	lantern.position = point + Vector3.UP * 2.0
+	lantern.position = point + Vector3.UP * CaveLight.LANTERN_HANG
 	lantern_spot.position = lantern.position
 	_bearer = point
 
@@ -1078,7 +1079,8 @@ func apply() -> void:
 	apply_fog()
 	var carried: float = float(shown["lantern"]) * (lerpf(ENHANCED_LANTERN_BOOST, 1.0, _under) if atmosphere_enhanced else 1.0)
 	lantern.light_energy = carried if carried > 0.01 else IDLE_ENERGY
-	lantern.omni_attenuation = lerpf(LANTERN_FALLOFF_OPEN, LANTERN_FALLOFF_ROCK, clampf(darkness(), 0.0, 1.0))
+	var dark_falloff: float = lerpf(LANTERN_FALLOFF_DARK, LANTERN_FALLOFF_ROCK, float(shown["rock"]))
+	lantern.omni_attenuation = lerpf(LANTERN_FALLOFF_OPEN, dark_falloff, clampf(darkness(), 0.0, 1.0))
 	apply_lamps(_lamp_weight)
 	var night_now: float = snappedf(night_glow_of(_daylight), 0.01)
 	if not is_equal_approx(night_now, _night_glow):
