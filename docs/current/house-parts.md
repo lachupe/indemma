@@ -69,6 +69,12 @@ A building may own any number of rooms and cells: slots belong to the plan, neve
 
 `tests/test_house_parts.py` measures each file against this table.
 
+## Dwarven doorways
+
+`assets/house_parts/dwarven/gate-wide.glb` and `gate-wide-ruined.glb` are the doorway of the kits `dwarven` and `dwarven_ruined` (`data/props/wall_kits.json`).
+They leave 2.8 x 3.4 m clear, no less than the rock arch of a cave, so a hall keeps the width of its ways when it gets carved walls. Their joints stand at the
+heights of the wall's courses, their top at the wall's 4.15. `tools/blender/dwarven_gates.py` models them and cuts their stone out of the pictures of the kit's own walls.
+
 ## Ceilings
 
 A roofed room of worked stone gets boards on joists only where something says house. `RoomCeiling.timber_frame` asks in this order, with the

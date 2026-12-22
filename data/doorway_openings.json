@@ -75,6 +75,18 @@
    "shape": "arch",
    "width": 2.7
   },
+  "house_parts/dwarven/gate-wide": {
+   "depth": 1.1,
+   "height": 3.45,
+   "shape": "arch",
+   "width": 2.8
+  },
+  "house_parts/dwarven/gate-wide-ruined": {
+   "depth": 1.1,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.8
+  },
   "props/meshy-desolation-models/Ruin_Doorway_Mannish": {
    "depth": 0.8,
    "height": 3.55,

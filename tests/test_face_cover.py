@@ -74,7 +74,7 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
         held = laying()
         held.start()
         self.addCleanup(held.stop)
-        for file in ("wallkits/dwarven/gate", "wallkits/dwarven/gate-ruined", "wallkits/troll/gate", "wallkits/mannish/gate-leaf-iron"):
+        for file in ("wallkits/dwarven/gate", "house_parts/dwarven/gate-wide-ruined", "wallkits/troll/gate", "wallkits/mannish/gate-leaf-iron"):
             name = side_kits.mesh_name(file)
             scale = float(side_kits.table([name])["meshes"][name]["depth"])
             shift = side_kits.doorway_fit(file)[1]
@@ -92,7 +92,7 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
         held = laying()
         held.start()
         self.addCleanup(held.stop)
-        for file in ("wallkits/troll/gate", "wallkits/dwarven/gate-ruined"):
+        for file in ("wallkits/troll/gate", "house_parts/dwarven/gate-wide-ruined"):
             half = side_kits.FACE_DEPTH * side_kits.depth_of(side_kits.doorway_walls()[file])
             rec = dict(KIT_REC, doorway={"file": file})
             for f in ("a", "b"):
