@@ -96,8 +96,8 @@ func run() -> void:
 		for way: WayObject in ways:
 			var said: String = "%s %s found" % [key, way.face]
 			check(way.shown != WayObject.COVER and way.find_child(WayObject.COVER_NODE, true, false) == null, "%s: no cover left" % said)
-			var leaf: String = str((row.get("leaf", {}) as Dictionary).get("kind", "none")) if row.get("leaf") is Dictionary else "none"
-			var leafed: bool = "closed" in (row.get("states", []) as Array) and not leaf in ["none", ""] and WayObject.seats(row).has(way.face)
+			var leaf := TypedRead.text(TypedRead.dict(way.row, "leaf"), "kind", "none")
+			var leafed: bool = "closed" in (row.get("states", []) as Array) and not leaf in ["none", ""] and WayObject.seats(way.row).has(way.face)
 			check(way.shown == (WayObject.LEAF if leafed else WayObject.NOTHING), "%s: %s (%s)" % [said, "the leaf" if leafed else "nothing", way.shown])
 			way.queue_free()
 		looked += 1

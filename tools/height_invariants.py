@@ -36,9 +36,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 from bake import shape_checks  # noqa: E402
 from bake.planes.walked_surface import water_surface  # noqa: E402
-from bake.shared import land_samples  # noqa: E402
+from bake.shared import channel, land_samples  # noqa: E402
 from bake.shared.common import is_deck  # noqa: E402
-from bake.sockets import waterway  # noqa: E402
 from bake.sockets.socket_bed import lift_of  # noqa: E402
 
 FLOOR_TOL = 0.06
@@ -73,7 +72,7 @@ def contract(census, world):
         if p.get("kind") == "bridge" or i in losers:
             continue
         water = "water" in p
-        if not water and not is_deck(p) and not p.get("afloat") and not waterway.on_slab(p):
+        if not water and not is_deck(p) and not p.get("afloat") and not channel.on_slab(p):
             # (a room of water's plate is its water's level, the land under it the bed: not a plate of the land; a dock's is its deck over
             # the water, the land under it the shore: verify.verify_fine() skips both alike)
             plates += 1
@@ -86,7 +85,7 @@ def contract(census, world):
             x, y, z = room["at"]
             # (a room of water at its plate's middle: two halves of one cell may be two reaches, met at the cell's middle)
             # (the land as drawn, GroundHeight.at(): the triangles and a cut's side, not the bilinear patch across a cut)
-            if waterway.on_slab(p):
+            if channel.on_slab(p):
                 v = p["f"]
             elif i in decks:
                 v = decks[i]
@@ -96,7 +95,7 @@ def contract(census, world):
                 v = land_samples.sample_drawn(fine, cuts, box, x / 16.0, -z / 16.0) + lifted.get(i, 0.0)
             if abs(v - y) > FLOOR_TOL:
                 floors_off.append([round(abs(v - y), 2), i, room["name"][:24]])
-        if i in squeezed or water or is_deck(p) or p.get("afloat") or waterway.on_slab(p):
+        if i in squeezed or water or is_deck(p) or p.get("afloat") or channel.on_slab(p):
             continue
         ring += 1
         worst = 0.0
