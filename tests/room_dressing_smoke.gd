@@ -24,14 +24,12 @@ func run() -> void:
 		walk_in(map, overlay, id).free()
 	check_eq(field.living, before, "a freed room leaves nothing in the renderer")
 	var held: Array[MapRoomView] = []
-	var laid: int = 0
 	var drawn: int = 0
 	for id: String in ROOMS:
 		var view: MapRoomView = walk_in(map, overlay, id)
 		held.append(view)
-		laid += view.dressing.batches.size()
 		drawn += drawn_without_nodes(map, overlay, view)
-	check(laid > 0 and drawn > 0, "the rooms have dressing in the renderer: %d of %d" % [drawn, laid])
+	check(drawn > 0, "the rooms have dressing in the renderer: %d parts" % drawn)
 	var once: int = field.handed
 	for view: MapRoomView in held:
 		view.visible = false

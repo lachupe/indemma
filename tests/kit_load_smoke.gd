@@ -445,6 +445,12 @@ func drawn_in(material: Material) -> String:
 		return "plain:%s" % (plain.albedo_texture.resource_path.get_file() if plain.albedo_texture != null else "-")
 	return "own"
 
+func stand_ins_in(window: MapWindow) -> PackedStringArray:
+	var paths: PackedStringArray = ModelMeshes.under(window)
+	for view: MapRoomView in window.views.values():
+		paths.append_array(view.dressing.stand_ins())
+	return paths
+
 func rooms_late_equal_early(reader: HeldReader) -> void:
 	var map: MapCatalogue = room_map()
 	ModelMeshes.forget("")
@@ -459,16 +465,16 @@ func rooms_late_equal_early(reader: HeldReader) -> void:
 	var before: Dictionary = KitLoad.counts()
 	var window: MapWindow = built_window(map)
 	check_eq(reader.waited, 0, "rooms: the reader was never waited on while the window was built")
-	check(not ModelMeshes.under(window).is_empty() or int(KitLoad.counts()["stand_ins"]) == int(before["stand_ins"]),
+	check(not stand_ins_in(window).is_empty() or int(KitLoad.counts()["stand_ins"]) == int(before["stand_ins"]),
 		"rooms: a room built while its files are read holds stand-ins")
 	reader.done = true
 	for _round: int in range(RENEW_ROUNDS):
 		KitLoad.settle()
 		window.settle_now()
-		if ModelMeshes.under(window).is_empty() and KitLoad.pending() == 0:
+		if stand_ins_in(window).is_empty() and KitLoad.pending() == 0:
 			break
 	check_eq(KitLoad.pending(), 0, "rooms: every replacement delivered")
-	check_eq(Array(ModelMeshes.under(window)), [], "rooms: nothing in the window is a stand-in once its files are in")
+	check_eq(Array(stand_ins_in(window)), [], "rooms: nothing in the window is a stand-in once its files are in")
 	var late: Dictionary[String, Array] = signature(window)
 	var late_rooms: Array = late.keys()
 	var early_rooms: Array = early.keys()
