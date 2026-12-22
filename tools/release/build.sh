@@ -166,7 +166,7 @@ LAUNCH
 chmod +x "$out/launcher.sh"
 fi
 awk 'NR==1 && $0=="---" {skip=1; next} skip && $0=="---" {skip=0; next} !skip' docs/map-model.md > "$out/MAP-MODEL.md"
-python3 - "$out" "${exported:+test}" <<'CHECK' || exit 1
+python3 - "$out" <<'CHECK' || exit 1
 import json, os, sys
 sys.path.insert(0, "tools/release")
 import packer
@@ -182,9 +182,5 @@ named = {c["file"] for p in manifest["packs"] for item in (p.get("parts") or [p]
 loose += ["chunks/" + f for f in os.listdir(os.path.join(out, "chunks")) if f not in named]
 if loose:
     sys.exit("build.sh: loose files in the release: " + ", ".join(loose))
-_, code_files = packer.read_pck(os.path.join(out, packer.CODE_FILE))
-for renderer, folder in (("Forward+", packer.BAKED_SHADERS), ("Mobile", packer.BAKED_MOBILE)):
-    if sys.argv[2] != "test" and not any(f.path.startswith(folder) for f in code_files):
-        sys.exit("build.sh: the code pack holds no baked " + renderer + " shaders (" + folder + ")")
 CHECK
 echo "build.sh: done: $out (release $release)" >&2

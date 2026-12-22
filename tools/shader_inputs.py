@@ -14,7 +14,7 @@ its size); "used" is those whose name is read in code reachable from `vertex`, `
 textures (shadow atlases, lightmaps) come on top of both and are not counted.
 
 Variants made in code by defines in front of a shader are listed in tests/shader_inputs_ratchet.json ("variants"):
-one place to name a new one; the land's variants are shader files of their own (src/runtime/world/land_materials). The base variant (no defines) is always counted.
+one place to name a new one; the land's variants are shader files of their own (each with its saved material, tools/shader_materials.py). The base variant (no defines) is always counted.
 """
 import argparse
 import json
