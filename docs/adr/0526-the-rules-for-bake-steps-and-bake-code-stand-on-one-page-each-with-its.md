@@ -28,6 +28,7 @@ merges, about 400 of them repairs. The test that was to forbid tools in bake cod
    - one unit is one piece, and no piece holds a document about the whole map (3.3);
    - the parent of a pool only hands out and collects (3.5);
    - the log gives every part longer than five seconds its own line and true name (3.6);
+   - a tool that says what a change wakes asks the code keys and has no list of its own (4.4, FIX.1419);
    - no pass repairs an earlier pass (5.10);
    - a hand edit counts in every step, every check and the game right after it is made (6.1, the user's word), and a small edit has no way of its own (6.3);
    - a check stands right behind the last step that writes what it reads (7.2), and leaves out no whole kind of room, space or side (7.4).
@@ -46,4 +47,4 @@ tells the reviewer where to look. A copied table of steps was out of date within
 - A branch that adds or removes a step changes part 9 of the page.
 
 ## Sources
-ADRs 0055, 0140, 0212, 0350, 0458 to 0467, 0472, 0518, 0523, 0525; `<storage>/bake-review-1221/STUDY.md`; FEAT.586.
+ADRs 0019, 0055, 0140, 0212, 0350, 0458 to 0467, 0472, 0518, 0523, 0525; `<storage>/bake-review-1221/STUDY.md`; FEAT.586.
