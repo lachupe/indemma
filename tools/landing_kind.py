@@ -100,7 +100,7 @@ def decide(rows: list[tuple[str, bool]], needs_bake: str = "", branch: str = "",
         pipeline.append(f"{branch} (a perf branch of the bake)")
     baked = [path for path in code if bake_kind(path) in ("bake", "godot") or path.startswith("bake/")]
     if pipeline:
-        kind, why = FULL, f"bake pipeline or found's rules: {', '.join(pipeline[:3])}"
+        kind, why = FULL, f"bake pipeline or found's rules (rides once reviewed, ADR 0524): {', '.join(pipeline[:3])}"
     elif needs_bake or baked:
         kind, why = BAKE, f"NEEDS BAKE ({needs_bake})" if needs_bake else f"bake input: {', '.join(baked[:3])}"
     elif code:

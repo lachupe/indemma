@@ -119,6 +119,10 @@ class Board(unittest.TestCase):
         self.assertIn('class="landing-kind needs-bake"', page)
         self.assertIn("<strong>4</strong> waiting to land", status_overview.pulse(data, NOW, 0))
 
+    def test_a_landing_tool_branch_is_marked_alone_on_the_board(self):
+        one, = status_board.queue(self.board({"fix/e": "tools/land.sh"}), NOW)["waiting"]
+        self.assertEqual(status_board.landing_mark(one["landing"]), "runtime code only · lands alone (R3)")
+
     def test_a_branch_of_unknown_kind_waits_unmarked(self):
         data = self.board({"fix/b": "x.gd"})
         data["landing_kinds"] = {}
