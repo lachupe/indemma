@@ -234,11 +234,11 @@ class MapBuildings:
             for room in found:
                 self.keys[room] = ""
             for building in self.off_streets(found):
-                if ruined(w, building) and not asked(w, building):
+                if kit_house.named_ruin(w, building) and not asked(w, building):
                     continue
                 self.register(building)
             return self.keys[rid]
-        if not self.sunk(found) and not self.under_rock(found) and not self.streets(found) and (not ruined(w, found) or asked(w, found)):
+        if not self.sunk(found) and not self.under_rock(found) and not self.streets(found) and (not kit_house.named_ruin(w, found) or asked(w, found)):
             self.register(found)
         else:
             for room in found:
@@ -269,7 +269,7 @@ class MapBuildings:
     def housed(self, rid):
         if self.encloses(rid):
             return True
-        return ruined(self.w, [rid]) and asked(self.w, [rid])
+        return kit_house.named_ruin(self.w, [rid]) and asked(self.w, [rid])
 
     def by_height(self, group):
         layout = self.layout

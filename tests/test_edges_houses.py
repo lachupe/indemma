@@ -1,6 +1,7 @@
 import os
 import sys
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -242,6 +243,42 @@ class AModelThatDoesNotStand(Made):
     def test_a_standing_model_and_a_building_that_asks_for_none_are_not_unwalled(self):
         self.assertFalse(self.roof(THROUGH)["unwalled"])
         self.assertFalse(self.roof("")["unwalled"])
+
+
+class WhichRoomsStandAsOneBuilding(Made):
+    def index(self, step):
+        rooms = {rid: {**room, "map_position_enu": [at * 5, 0, 0]} for at, (rid, room) in enumerate(step.catalogue.rooms.items())}
+        frames = SimpleNamespace(frame_of={}, group_of={}, spaces={})
+        rects = SimpleNamespace(sizes={}, centres={}, scales={}, realised={}, authored={})
+        layout = SimpleNamespace(rooms=rooms, frames=frames, rects=rects, places=SimpleNamespace(local={}), cells={}, _world_cells={}, props={})
+        index = map_buildings.MapBuildings(step, layout)
+        settings = mock.patch.object(map_buildings.rule_settings, "of", lambda *given: SimpleNamespace(house_max_rooms=6))
+        settings.start()
+        self.addCleanup(settings.stop)
+        return index
+
+    def under(self, step, *indoors):
+        for rid in indoors:
+            step.catalogue.rooms[rid]["fields"]["terrain"] = ["INDOORS"]
+        return self.index(step)
+
+    def test_a_ruin_under_the_sky_is_housed_when_a_model_is_asked_for_it_and_not_by_its_name_alone(self):
+        for hand, name, key in (({"1": {"house_model": HALL}}, "Old Ruins", "1"), ({}, "Old Ruins", ""), ({"1": {"house_model": HALL}}, "A Field", "")):
+            with self.subTest(name=name, asked=bool(hand)):
+                index = self.under(town(2, hand=hand, names={"1": name}))
+                self.assertEqual((index.housed("1"), index.key_of("1")), (bool(key), key))
+                self.assertEqual((index.housed("2"), index.key_of("2")), (False, ""))
+
+    def test_a_roofed_ruin_is_a_building_when_a_model_is_asked_for_it(self):
+        for hand, key in (({"2": {"house_model": HALL}}, "1"), ({}, "")):
+            with self.subTest(asked=bool(hand)):
+                index = self.under(town(3, hand=hand, names={"1": "A Ruined Kitchen"}), "1", "2")
+                self.assertTrue(index.housed("1") and index.housed("2"))
+                self.assertEqual([index.key_of(rid) for rid in ("1", "2", "3")], [key, key, ""])
+
+    def test_a_roofed_house_that_is_no_ruin_is_a_building_whoever_asks(self):
+        index = self.under(town(3, names={"1": "A Kitchen"}), "1", "2")
+        self.assertEqual([index.key_of(rid) for rid in ("1", "2", "3")], ["1", "1", ""])
 
 
 class TheRoomsUnderAModel(Made):
