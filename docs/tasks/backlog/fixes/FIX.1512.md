@@ -131,3 +131,7 @@ Asked for by the session Wrapping up, because "a word of its own keeps working, 
 ## Review: LAND once the Godot runs are green, 2026-12-22
 
 The independent reviewer at 129f1892be, by reading; only the wait went from 5 to 8 s after it, as asked. It is not recorded as the closing review yet: that comes with the green runs. Corrected numbers: things that came by another line than MMapper reads are about a dozen in the 364 logs, not 3 (gems detached from a recess 10 times, a crank once, perhaps picked flowers once); after one of these only a namesake could be mixed up until the listing. My filter in silent2.py was too loose; the reviewer checked the claim in two other ways, over 7,811 typed commands and 4,129 pairs of listings, and found no silent get. Timed: of 2,059 answers after a prompt two real ones took 5.24 and 5.52 s. Still to do: the first row red on the old code, then the runs.
+
+## Waits for the user's answer, 2026-12-22 16:42
+
+The user has not yet said whether this may land with the wait of at most 8 seconds in the inventory window. Compile and tests may run when arch is free; no PLEASE LAND before the answer comes through the session Wrapping up.
