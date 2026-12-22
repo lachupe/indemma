@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On a steady run in the high view a wheel notch stays on the screen; after the stop the resting zoom is what it was before the run.
+- No path sets a resting zoom nearer than the wheel's own limit of the view.
+- Steps at an even pace, from 4 a second to one every 2.5 s, never send the camera in and out, in the high view or third person.
+- After a fast run the camera comes back no later than today.
 
 ## Validation
 
