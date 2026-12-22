@@ -1198,7 +1198,7 @@ def street_faults(town: Town, cache: dict[str, list[dict]]) -> list[str]:
 
 
 def _solid(p: dict) -> bool:
-    return p["role"] not in checks.OPEN_ROLES
+    return (p["role"] not in checks.OPEN_ROLES) and not (p["role"] == "detail" and p["size"][2] <= P.FACE_RELIEF)
 
 
 def hull(house: House, pieces: list[dict]) -> tuple[float, float, float, float]:

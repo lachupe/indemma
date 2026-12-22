@@ -22,7 +22,7 @@ CROWN_PARTS = frozenset((
     "bargeboard", "dormer_wall", "dormer_roof", "thatch_eave", "thatch_ridge",
     "roof_parapet", "roof_plane", "ridge",
 ))
-EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway"))
+EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway", "anchor"))
 STONE_PARTS = frozenset(("base_course", "quoin", "gable", "roof_parapet", "window_hood", "window_sill"))
 GROUND_EXPAND = 0.06
 DIR_DELTA = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
@@ -167,8 +167,6 @@ def _compact_placement(
     gx, gz = _nudge_ground_outward(o, w, d) if is_ground else (o[0], o[2])
     mat = p.get("material", "")
     part = p["part"]
-    if part == "mid_rail" and mat == "plaster":
-        mat = "timber"
     yaw_deg = round(float(p["yaw"]), 2)
     if part == "blind_glass" and not is_ground:
         rad = math.radians(yaw_deg)
@@ -238,7 +236,7 @@ def _extract_crown(
     win_ledges: dict[str, dict] = {}
     has_built_glass: set[str] = set()
     for p in doc["placements"]:
-        if p["role"] in ("reserve", "clear", "interior", "furnishing", "anchor"):
+        if p["role"] in ("reserve", "clear", "interior", "furnishing"):
             continue
         is_roof = p["layer"] == "roof" or p["part"] in CROWN_PARTS
         st = int(p.get("storey", 0))
@@ -257,7 +255,7 @@ def _extract_crown(
             cp = _compact_placement(p, ox, oy, oz, True, w, d, stone_colour, roof_colour, shutter_colour)
             kept.append(cp)
             key = str(p.get("key", ""))
-            if p["part"] == "window":
+            if p["part"] == "window" and p["role"] != "anchor":
                 if key.endswith("/lintel"):
                     win_lintels[key[:-7]] = cp
                 elif key.endswith("/sill"):
@@ -266,7 +264,7 @@ def _extract_crown(
                 win_hoods[key[:-5]] = (cp, True)
             elif p["part"] == "window_sill" and key.endswith("/sill-ledge"):
                 win_ledges[key[:-11]] = cp
-            if p["part"] in ("wall", "wall_half", "base_course"):
+            if p["part"] in ("wall", "wall_half", "base_course") and p["role"] != "anchor":
                 kept.append({
                     "key": cp["key"] + "/plinth",
                     "part": "plinth",
