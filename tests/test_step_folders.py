@@ -78,6 +78,14 @@ class Declared(unittest.TestCase):
         shared = {kind: tags for kind, tags in writers.items() if len(tags) > 1}
         self.assertEqual(shared, {}, "a later step writes a kind an earlier step owns: its readers run again whenever it runs")
 
+    def test_every_file_has_one_writing_step(self):
+        writers = {}
+        for tag in step_folders.order():
+            for name in step_folders.file_writes(tag):
+                writers.setdefault(name, []).append(tag)
+        shared = {name: tags for name, tags in writers.items() if len(tags) > 1}
+        self.assertEqual(shared, {}, "rule 1.3: the step that decides a file writes it, no later step writes it again")
+
     def test_every_kind_and_file_a_step_reads_from_a_step_is_written_by_an_earlier_one(self):
         steps = step_folders.order()
         first_writer = {}
