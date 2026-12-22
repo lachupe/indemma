@@ -31,7 +31,7 @@ References (one rule for the roots and every reached text file):
   - a format string of a script (`"res://assets/nature/%s/%s.glb"`) with a fixed word of its own: a file matching it whose
     every %s part is a whole string of a reached file;
   - a derived sibling: a script's suffix string (`"_rock.png"`, `".jpg"`) put on a used file's path without its extension
-    (CaveWallArt.on_rock(), PropWallArt);
+    (CaveWallArt.project(), PropWallArt);
   - a reached model (.glb .gltf .fbx .obj): the files of its folder whose name begins with its stem and `_` (the import's
     extracted textures, which Graphics > Full-quality textures reads from the disk: FullTextures) and those whose name its
     bytes carry; a reached binary resource (.res .scn): the res:// paths it carries;

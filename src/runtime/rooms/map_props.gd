@@ -109,7 +109,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	hosts_first.append_array(guests)
 	hosts_first.append_array(spares)
 	order = hosts_first
-	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, unplaced, catalogue, overlay)
+	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, unplaced, catalogue, overlay, key)
 	var cleared_for_art: Array[String] = []
 	var carrying: Dictionary = carried(items)
 	var carried_names: Array[String] = []
@@ -957,6 +957,8 @@ static func redress(room: MapRoomView, id: int, children: Array[int], spec: Dict
 	dress(holder, spec, appearance, slot, room, false)
 	if slot.has("fresco"):
 		PropWallArt.lay_fresco(holder, float(slot["fresco"]))
+	elif slot.has("wall_art"):
+		PropWallArt.hang(holder, slot["wall_art"])
 	if holder.has_meta("exact"):
 		var extent: AABB = extent_of(holder)
 		if extent.size.y > 0.0:
