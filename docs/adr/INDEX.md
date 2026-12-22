@@ -266,6 +266,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## Proposals
 
+- [0531 — A door owns the stretch it hangs in, and a room's own wall goes before an open place's](0531-a-door-owns-the-stretch-it-hangs-in-and-a-room-s-own-wall-goes-before.md) · proposed · sides, walls, bake, kits, houses
 - [0415 — Side tiles become baked chunks: a Python step decides model-free rows per tile, the game fills ready buffers](0415-side-tiles-become-baked-chunks-a-python-step-decides-model-free-rows-p.md) · accepted · bake, perf, walls
 - [0253 — Every session hands self-contained work to fresh sub-sessions, by a full brief and checked on return](0253-every-session-hands-self-contained-work-to-fresh-sub-sessions.md) · proposed · process, agents, skills
 - [0296 — Release notes ride in the signed manifest, and a reporter is thanked by name only if they opted in](0296-release-notes-ride-in-the-signed-manifest-and-a-reporter-is-thanked-by.md) · proposed · release, launcher, privacy, tickets
@@ -285,7 +286,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498
 - **assets**: 0208, 0254, 0274, 0457, 0485, 0489
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529
+- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531
 - **blue-mountains**: 0087, 0479, 0490
 - **bridges**: 0332, 0506
 - **bugs**: 0019
@@ -331,13 +332,13 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **hand**: 0210, 0332, 0487
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471
 - **hills**: 0443, 0499
-- **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530
+- **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531
 - **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520
 - **icons**: 0158, 0167, 0171
 - **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520
 - **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502
 - **keys**: 0255
-- **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505, 0530
+- **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505, 0530, 0531
 - **ladders**: 0506
 - **lamps**: 0395
 - **land**: 0003, 0005, 0017, 0018, 0033, 0062, 0144, 0151, 0167, 0168, 0171, 0180, 0187, 0281, 0414, 0443, 0451, 0467, 0492, 0494, 0495, 0496, 0499, 0523
@@ -393,7 +394,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **settings**: 0372, 0393, 0489, 0491
 - **shaders**: 0312, 0350, 0465, 0478, 0527
 - **sheet**: 0246
-- **sides**: 0003, 0041, 0050, 0135, 0311, 0331, 0499, 0505
+- **sides**: 0003, 0041, 0050, 0135, 0311, 0331, 0499, 0505, 0531
 - **sight**: 0311
 - **skills**: 0161, 0253, 0507, 0528
 - **sky**: 0527
@@ -422,7 +423,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **verification**: 0417
 - **verifier**: 0513
 - **verify**: 0216, 0220, 0222, 0332, 0511, 0521
-- **walls**: 0134, 0135, 0136, 0382, 0415, 0439, 0482, 0490, 0496, 0505
+- **walls**: 0134, 0135, 0136, 0382, 0415, 0439, 0482, 0490, 0496, 0505, 0531
 - **water**: 0033, 0050, 0108, 0171, 0414, 0494
 - **ways**: 0330, 0497, 0504, 0506, 0523
 - **windows**: 0433, 0491
