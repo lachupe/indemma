@@ -185,6 +185,8 @@ func register_windows(windows: WindowRegistry) -> void:
 		func() -> bool: return commands.docs_dialog != null and commands.docs_dialog.visible)
 	windows.add("copyreset", "Copy or reset a character's rules", commands.open_copy_reset, func() -> void: commands.copy_reset.close(),
 		func() -> bool: return commands.copy_reset != null and commands.copy_reset.visible)
+	windows.add("setup", "Set up keys, aliases and actions", commands.open_setup, func() -> void: commands.setup_dialog.close(),
+		func() -> bool: return commands.setup_dialog != null and commands.setup_dialog.visible)
 	windows.add_word("line", "takes the caret to the command line", ports.ui.console.focus_input)
 	windows.add_word("grid", "the room grid's next mode", toggle_grid)
 

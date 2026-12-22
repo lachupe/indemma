@@ -1528,7 +1528,7 @@ func on_dialog_asked(what: String) -> void:
 	match what:
 		"ai_docs": open_client_docs()
 		"copy_reset": open_copy_reset()
-		"setup": open_setup()
+		"setup": ports.ui.hud.menu.windows.open("setup")
 		"export": export_file("")
 		"reload": reload(true)
 

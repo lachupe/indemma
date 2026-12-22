@@ -7,7 +7,7 @@
 # fight), float (on the left over the world), card (the event's own small card), comms, info, combat, group
 # (the tabs of the reader), transcript (a notice line in it), log, none.
 
-# What people say: the Comms list, the sound of a tell, and the tell that floats over the world.
+# What people say: the Comms list, the sound of a tell, and the tell, private or of the group, that floats over the world.
 #reaction comm.tell zone=comms sound=note.tell
 #reaction comm.gtell zone=comms sound=note.group_tell
 #reaction comm.say zone=comms
@@ -20,6 +20,7 @@
 #reaction comm.social zone=comms
 #reaction comm.watched zone=comms
 #reaction comm.tell.floating zone=float
+#reaction comm.gtell.floating zone=float
 
 # Lines MMapper sends to the screen instead of the Log.
 #reaction log.screen zone=float

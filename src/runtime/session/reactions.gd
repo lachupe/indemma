@@ -22,6 +22,7 @@ const ZONES: Array[String] = [LOG, COMMS, INFO, TOAST, CHANGE, BANNER, LINE, FLO
 const MARK_FIELDS: Array[String] = ["colour", "bold", "attention"]
 const FIELDS: Array[String] = ["level", "zone", "sound", "colour", "bold", "attention"]
 const TELL_FLOATING: String = "comm.tell.floating"
+const GROUP_TELL_FLOATING: String = "comm.gtell.floating"
 const SCREEN_LINE: String = "log.screen"
 const ZONE_FOUND: String = "map.zone.found"
 const MAP_UNPLACED: String = "map.unplaced"

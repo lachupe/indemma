@@ -12075,7 +12075,10 @@
     "src/runtime/hud/hud.gd",
     "src/runtime/app/command_runner.gd",
     "src/runtime/app/quick_places.gd",
-    "src/runtime/app/session_controller.gd"
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/app/camera_controller.gd",
+    "src/runtime/hud/rescue_offers.gd",
+    "src/runtime/hud/slots_page.gd"
    ],
    "mirrors": [],
    "forbid": [],

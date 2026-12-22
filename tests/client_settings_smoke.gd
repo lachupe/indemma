@@ -223,6 +223,16 @@ func run() -> void:
 	told.clear()
 	app.commands.reset_bindings(func(words: String) -> void: told.append(words))
 	check(told.size() == 1 and told[0].contains("there was no file to keep") and not told[0].contains(".bak"), "with no file there, none is said to be kept: %s" % [told])
+	typed("#window setup on")
+	var setup: SetupDialog = app.commands.setup_dialog
+	check(setup != null and setup.visible, "#window setup opens the setup page")
+	setup.page.starter.select(ConfigTree.template_classes().find("warrior") + 1)
+	setup.page.use_button.pressed.emit()
+	if setup.question.visible:
+		setup.replace_button.pressed.emit()
+	await settle()
+	check_eq(app.commands.engine.binding("play", "F2"), "bash", "the starter's keys work at once: %s" % setup.page.status.text)
+	setup.close()
 	settings.close()
 	app.queue_free()
 	await settle(2)

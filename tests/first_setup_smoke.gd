@@ -106,8 +106,14 @@ func run() -> void:
 	again.keep_button.pressed.emit()
 	check(not again.question.visible and ConfigTree.text_at(ConfigTree.core_path(own)).contains("mine"), "Keep them changes nothing")
 	again.page.use_button.pressed.emit()
+	var mage: int = ConfigTree.template_classes().find("mage") + 1
+	again.page.starter.select(mage)
+	again.page.starter.item_selected.emit(mage)
+	check(not again.question.visible and done.is_empty(), "another starter chosen takes the question about the first away")
+	again.page.use_button.pressed.emit()
 	again.replace_button.pressed.emit()
 	await settle()
+	check(ConfigTree.text_at(ConfigTree.character_path(own, "Idwar")).ends_with(ConfigTree.text_at(ConfigTree.template_path("mage"))), "the starter written is the one shown")
 	check(done.size() == 1 and ConfigTree.text_at(CharConfigCopy.backup_path(ConfigTree.core_path(own))) == "#alias mine=say mine\n"
 		and ConfigTree.text_at(CharConfigCopy.backup_path(ConfigTree.character_path(own, "Idwar"))).contains("#alias his"),
 		"Replace them keeps both files as .bak")

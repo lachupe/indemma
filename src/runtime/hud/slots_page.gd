@@ -342,7 +342,7 @@ func fill_quick() -> void:
 		var label: Label = HudStyle.text(entry.label, HudStyle.SMALL_SIZE, &"text")
 		label.custom_minimum_size.x = 110.0
 		line.add_child(label)
-		var command: Label = HudStyle.text(entry.command, HudStyle.SMALL_SIZE, &"accent")
+		var command: Label = HudStyle.text(QuickButtons.shown(entry), HudStyle.SMALL_SIZE, &"accent")
 		command.add_theme_font_override(&"font", HudStyle.monospace())
 		command.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		command.clip_text = true

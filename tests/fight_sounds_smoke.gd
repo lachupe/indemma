@@ -251,6 +251,15 @@ func voice_checks() -> void:
 	fights.on_contact({"outcome": "hit", "actor": "you", "target": "a burly orc", "verb": "slash"}, room["actor"], orc, false)
 	check(not Array(ids_of(sounding(engine))).any(func(id: String) -> bool: return id.begins_with("voice.")), "your own blows make no cry")
 	engine.shots.stop_all()
+	var shipped: Reactions = fights.sounds.reactions
+	fights.sounds.reactions = ReactionRules.of_text(FileAccess.get_file_as_string("res://data/config/system/reactions.txt") + "\n#reaction blow.hit off\n")
+	fights.cried = -INF
+	fights.on_contact(blow, orc, room["actor"], false)
+	var hushed: PackedStringArray = ids_of(sounding(engine))
+	check(hushed.has("voice.woman.cry") and not Array(hushed).any(func(id: String) -> bool: return id.begins_with("fight.hit")),
+		"the hit's own sound switched off, you still cry out: %s" % [hushed])
+	fights.sounds.reactions = shipped
+	engine.shots.stop_all()
 	fights.cried = -INF
 	fights.play_hurt(FightSounds.Hurt.HEAVY)
 	check(ids_of(sounding(engine)).has("voice.woman.scream"), "a heavy fall with no blow is a scream: %s" % [ids_of(sounding(engine))])

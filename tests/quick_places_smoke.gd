@@ -44,7 +44,8 @@ func names_of(word: String) -> PackedStringArray:
 
 func enter(room: String) -> void:
 	here = room
-	app.commands.places.inputs.touch()
+	app.body_view.stand(room)
+	app.body_view.confirm_body(true)
 	await waited()
 
 func mobs(names: Array[String]) -> void:
@@ -90,7 +91,7 @@ func run() -> void:
 	engine = app.commands.engine
 	engine.said.connect(func(text: String, _bad: bool) -> void: said.append(text))
 	app.commands.places.names_of = names_of
-	for stage: Callable in [the_room, the_mob, the_item, from_a_rule, a_shipped_one, one_of_an_include, one_before_its_include, the_limits, the_same_command_next_door, the_numbers, the_import, the_end]:
+	for stage: Callable in [the_room, the_mob, the_item, from_a_rule, a_shipped_one, one_of_an_include, one_before_its_include, the_limits, the_same_command_next_door, the_numbers, the_import, the_map_names_it, the_end]:
 		await stage.call()
 		if failed:
 			break
@@ -387,6 +388,18 @@ func the_import() -> void:
 	typed("#import")
 	await enter("3")
 	check(quick.labels() == ["Bell"], "an import brings its places, never one that runs a script: %s" % [quick.labels()])
+
+func the_map_names_it() -> void:
+	var map := MapCatalogue.new()
+	map.index_room({"room_id": "7", "server_id": "107", "name": "Lever Hall", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["CITY"]}, "exits": {}})
+	app.catalogue = map
+	app.body_view.stand("7")
+	app.body_view.confirm_body(true)
+	check(RoomKey.server("107") in app.commands.room_names(QuickLine.HERE), "the room stood in answers to its key: %s" % [app.commands.room_names(QuickLine.HERE)])
+	app.body_view.confirm_body(false)
+	check(app.commands.room_names(QuickLine.HERE).is_empty(), "and while the game has not said where you are, to none")
+	app.catalogue = null
+	await enter("3")
 
 func the_end() -> void:
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "menu", "echo": true}]])

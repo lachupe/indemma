@@ -102,15 +102,24 @@ func moved_lines() -> void:
 			wanted.append(zone)
 		only_in(wanted, "tale %d" % seq)
 	rules.run_client("unreaction", "comm.narrate")
-	for zone: String in ["banner", "float"]:
+	for zone: String in ["comms", "log", "toast", "banner", "float", "none", "off"]:
 		seq += 1
-		rules.run_client("reaction", "comm.gtell zone=" + zone)
+		rules.run_client("reaction", "comm.gtell " + ("off" if zone == "off" else "zone=" + zone))
 		var told: String = "Woden tells the group 'plan %d'" % seq
-		if zone == "float":
-			link.feed([["MMapper.Xml.Element", {"tag": "tell", "category": "communication", "text": told}]])
+		link.feed([["MMapper.Xml.Element", {"tag": "tell", "category": "communication", "text": told}]])
 		log_line(seq, told, "d.tag.comm.gtell", "screen")
-		only_in(["log", zone], "plan %d" % seq)
+		var wanted: Array[String] = []
+		if zone != "off":
+			wanted.append("log")
+		if zone not in ["log", "none", "off"]:
+			wanted.append(zone)
+		only_in(wanted, "plan %d" % seq)
 	rules.run_client("unreaction", "comm.gtell")
+	rules.run_client("reaction", "comm.tell off")
+	link.feed([["MMapper.Xml.Element", {"tag": "tell", "category": "communication", "text": "Woden tells the group 'still here'"}]])
+	link.feed([["MMapper.Xml.Element", {"tag": "tell", "category": "communication", "text": "Woden tells you 'not here'"}]])
+	check(seen_in("float", "still here") == 1 and seen_in("float", "not here") == 0, "private tells switched off, a group tell still floats")
+	rules.run_client("unreaction", "comm.tell")
 
 func told_events() -> void:
 	var rules: CommandEngine = app.commands.engine

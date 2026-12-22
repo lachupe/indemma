@@ -79,6 +79,9 @@ func touchpad_and_middle_checks(app: MapExplorer) -> void:
 	await settle(2)
 	check(page.ticks[&"touchpad_gestures"].button_pressed and not page.ticks[&"alt_left_orbit"].button_pressed,
 		"InputSettingsPage displays touchpad settings")
+	check(page.find_children("*", "Control", true, false).any(func(part: Node) -> bool:
+		return "forward looks down" in ((part as Label).text if part is Label else "") + (part as Control).tooltip_text),
+		"the inverted look says what it does when ticked")
 	page.ticks[&"alt_left_orbit"].toggled.emit(true)
 	check(written.get(&"alt_left_orbit", false) == true, "toggling alt_left_orbit writes back cleanly")
 	page.queue_free()

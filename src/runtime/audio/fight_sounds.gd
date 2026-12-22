@@ -128,10 +128,9 @@ func on_contact(event: Dictionary, attacker: EntityView, defender: EntityView, c
 	if on_you(event, defender):
 		blow_on_you = now()
 	var made: Array[ShotVoices.Shot] = contact_shots(event, attacker, defender)
-	if made.is_empty():
-		return
 	if catching_up:
-		burst.append(made)
+		if not made.is_empty():
+			burst.append(made)
 		return
 	for shot: ShotVoices.Shot in made:
 		shots.play(shot)
@@ -203,10 +202,9 @@ func contact_shots(event: Dictionary, attacker: EntityView, defender: EntityView
 			first = shot_on(PARRY if detail.is_empty() else PARRY + SoundCatalogue.PART + detail, involved)
 		"dodge":
 			first = shot_on(DODGE if detail.is_empty() else DODGE + SoundCatalogue.PART + detail, involved)
-	if first == null:
-		return out
-	first.place = place
-	out.append(first)
+	if first != null:
+		first.place = place
+		out.append(first)
 	var hard_hit: bool = outcome == "hit" and CombatBlows.hard_blow(event)
 	if hard_hit:
 		var effect: String = TypedRead.text(event, "effect")

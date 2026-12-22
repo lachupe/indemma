@@ -119,6 +119,7 @@ func another_character() -> void:
 func leaving() -> void:
 	typed("#in probe (1000) look")
 	check(commands.timers.timers.size() == 1, "a timer is set: %s" % [bad])
+	check(commands.timers.is_inside_tree() and commands.timers.is_processing(), "and the game's own frames tick it")
 	state("rented")
 	check(commands.timers.timers.is_empty(), "leaving the game clears it")
 	state("playing")

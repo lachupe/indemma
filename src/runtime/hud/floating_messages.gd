@@ -65,7 +65,7 @@ func speech(element: Dictionary) -> void:
 	var text: String = AnsiText.plain(XmlStream.text(element)).strip_edges()
 	if text.is_empty() or text.begins_with("You "):
 		return
-	var answer: Reactions.Answer = reactions.answer(Reactions.TELL_FLOATING)
+	var answer: Reactions.Answer = reactions.answer(Reactions.GROUP_TELL_FLOATING if LastTeller.is_group_tell(text) else Reactions.TELL_FLOATING)
 	if answer.zone != Reactions.FLOAT:
 		return
 	if answer.colour.is_empty():

@@ -5,7 +5,7 @@ const CENSUS: String = "res://tests/fixtures/reactions_census.json"
 const SHOWN: Dictionary[String, String] = {
 	"comm.tell": "comms", "comm.gtell": "comms", "comm.say": "comms", "comm.yell": "comms", "comm.shout": "comms",
 	"comm.narrate": "comms", "comm.song": "comms", "comm.pray": "comms", "comm.emote": "comms", "comm.social": "comms",
-	"comm.watched": "comms", "comm.tell.floating": "float", "log.screen": "float", "map.zone.found": "card", "news.unread": "card",
+	"comm.watched": "comms", "comm.tell.floating": "float", "comm.gtell.floating": "float", "log.screen": "float", "map.zone.found": "card", "news.unread": "card",
 	"call.flee.leader": "banner", "call.flee.member": "line", "call.rescue.leader": "banner", "call.rescue.member": "line",
 	"call.disengage.leader": "banner", "call.disengage.member": "line", "call.go.leader": "banner", "call.go.member": "line",
 	"call.wait.leader": "banner", "call.wait.member": "line", "call.ride.leader": "banner", "call.ride.member": "line",

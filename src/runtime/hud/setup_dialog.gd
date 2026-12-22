@@ -41,6 +41,7 @@ func _init() -> void:
 	column.add_child(question)
 	column.add_child(page)
 	page.back_button.visible = false
+	page.starter.item_selected.connect(func(_index: int) -> void: question.visible = false)
 	page.use_asked.connect(func(class_id: String) -> void: ask(class_id, false))
 	page.empty_asked.connect(func() -> void: ask("", true))
 	page.own_asked.connect(func() -> void: own_asked.emit())
