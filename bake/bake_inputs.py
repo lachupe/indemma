@@ -83,6 +83,7 @@ INPUTS = {
     "data/model_doors.json": "planes",
     "data/vocab/room_words.json": "fine_field",
     "data/course_heights.json": "read",
+    "data/tree_heights.json": "read",
     "data/overlays/readings_materials.json": "read",       # bake/inputs/folk.py's people step (a room's own reading of its people), before Godot; bake/rooms/room_floors.py
     "data/overlays/pandora_seed.json": "read",
     "data/overlays/relief_climbs.json": "read",

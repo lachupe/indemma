@@ -76,6 +76,17 @@ class Fixture(FactRegistry, unittest.TestCase):
         self.assertIn("tools/census.py copies it", found[0])
         self.assertIn("src/grid.gd:LEVEL", found[0])
 
+    def test_a_copy_in_the_native_sources_is_red_and_a_fetched_library_is_not_read(self):
+        rule = dict(self.storey, pattern=r"\bLEVEL\w* = 4\.6\b", allow=[], known=[])
+        registry = self.registry(row(forbid=[rule]))
+        for fetched in ("native/godot-cpp/src/a.cpp", "native/build-core/a.h", "native/tracy/tracy-src/a.cpp"):
+            self.put(fetched, "constexpr double LEVEL = 4.6;\n")
+        self.assertEqual(facts.problems(self.root, registry), [])
+        self.put("native/band_body/src/body.cpp", "constexpr double LEVEL = 4.6;\n")
+        found = facts.problems(self.root, registry)
+        self.assertEqual(len(found), 1)
+        self.assertIn("native/band_body/src/body.cpp copies it", found[0])
+
     def test_a_known_copy_deleted_must_leave_the_list(self):
         self.put("bake/frame.py", "from bake.shared.grid import LEVEL_HEIGHT\n")
         found = facts.problems(self.root, self.registry(row(forbid=[self.storey])))
