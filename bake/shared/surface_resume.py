@@ -97,6 +97,7 @@ class StoreKeep(NamedTuple):
                             self.slot, key[:12], ", ".join(code_ran.changed_files(recorded)[:4]) if recorded else "no code recorded"))
                     state = None
                 else:
+                    reads.hand_on(seen or ())
                     n = int(meta["chunks"])
                     chunks = []
                     for i in range(n):
@@ -253,7 +254,7 @@ def load(folder, key, parts=None, say=None):
     them reads the same (bake/shared/reads.py unchanged()). On a miss with `parts` (key_parts()) and `say`, says which parts differ from the
     newest entry's kept beside it (save() with parts), or which files read otherwise."""
     from bake.shared import reads
-    path = os.path.join(folder, key + ".pkl")
+    path, seen = os.path.join(folder, key + ".pkl"), ()
     name = os.path.basename(folder.rstrip(os.sep)) or folder
     if not os.path.exists(path):
         if parts is not None and say is not None:
@@ -270,6 +271,7 @@ def load(folder, key, parts=None, say=None):
             return None
     if not held_code(folder, key, say, name):
         return None
+    reads.hand_on(seen)
     with open(path, "rb") as handle:
         return pickle.load(handle)
 
@@ -325,11 +327,13 @@ def sweep_parts(folder):
 
 @contextlib.contextmanager
 def making(label):
-    """The one record of a kept state's making: (its data reads, its code record). The code record is a span, so the code of every step record
-    run inside it joins it: the state is keyed by its inputs, never by what the inner steps made, so all of their code made it."""
+    """The one record of a kept result's making: (its data reads, its code record). The code record is a span, so the code of every step record
+    run inside it joins it: the state is keyed by its inputs, never by what the inner steps made, so all of their code made it. At the end the
+    reads also hold the files the code record knows and the making did not open (reads.Recording.hold())."""
     from bake.shared import code_ran, reads
     with reads.recording() as made, code_ran.span(label) as record:
         yield made, record
+    made.hold(record.handed_data())
 
 
 def _write(path, data):

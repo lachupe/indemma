@@ -25,7 +25,7 @@ import weakref
 
 from bake.land import land_pieces, settle_rows
 from bake.land.window_shared import WITHHELD, Withheld
-from bake.shared import code_ran, reads
+from bake.shared import code_ran, reads, surface_resume
 from bake.inputs.rect_points import drawn_cell
 
 REGION_CELLS = 128
@@ -165,14 +165,14 @@ def joined(groups):
 
 
 def _solve_block(solve_one, ctx, block):
-    with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet), reads.recording() as rec:
+    with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet), surface_resume.making("height window") as (made, _record):
         mine = copy.copy(ctx)
         for name in WITHHELD:
             setattr(mine, name, Withheld(name))
         for name in ("rooms", "spaces", "recipe"):
             setattr(mine, name, copy.deepcopy(getattr(ctx, name)))
         result = solve_one(mine, block)
-    return result, rec.reads
+    return result, reads.merged(made)
 
 
 class Regions:
@@ -186,7 +186,7 @@ class Regions:
         from bake.shared import piece_runner
         self.blocks = blocks(rooms, body)
         self.step, self.keys, self.store, self.reused = step, keys, store, {}
-        self.before = dict(before.reads) if before is not None else {}
+        self.before = reads.merged(before)
         self.leave, self.names = tuple(leave), dict(names or {})
         paths = {n: p for p, n in self.names.items()}
         self.run, self.sets = None, {}
@@ -199,8 +199,10 @@ class Regions:
                 for block in self.blocks:
                     data = tx.get_bytes(kind_of(step), _name(block))
                     piece = pickle.loads(data) if data is not None else None
-                    if piece is not None and piece.get("inputs") == keys[block] and reads.unchanged(piece.get("reads") or [["f", "", "?"]], paths):
+                    seen = (piece or {}).get("reads") or [["f", "", "?"]]
+                    if piece is not None and piece.get("inputs") == keys[block] and reads.unchanged(seen, paths):
                         if self._code_holds(tx, piece.get("code_set")):
+                            reads.hand_on(seen, paths)
                             self.reused[block] = piece["result"]
                             self.used.add(piece["code_set"])
                         else:
@@ -232,10 +234,8 @@ class Regions:
                     name = code_ran.keep(tx, self.step, self.run.code())
                     self.used.add(name)
                 for block in self.solving:
-                    rec = reads.Recording()
-                    rec.merge(self.before)
-                    rec.merge(made[block][1])
-                    piece = {"inputs": self.keys[block], "reads": rec.fingerprint(self.names, self.leave), "result": results[block], "code_set": name}
+                    seen = reads.merged(self.before, made[block][1]).fingerprint(self.names, self.leave)
+                    piece = {"inputs": self.keys[block], "reads": seen, "result": results[block], "code_set": name}
                     tx.put_bytes(kind, _name(block), pickle.dumps(piece, protocol=5), self.step)
                 for gone in set(tx.keys(kind)) - {_name(b) for b in self.blocks}:
                     tx.remove(kind, gone, self.step)

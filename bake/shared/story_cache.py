@@ -130,30 +130,30 @@ def _entries(folder):
     return out
 
 
-def _reads_hold(folder, key):
-    """Whether every file the passes of entry `key` read (save()'s reads) reads the same now."""
-    from bake.shared import reads
+def _made_reads(folder, key):
+    """The files the passes of entry `key` read, as save() kept them."""
     path = os.path.join(folder, key + ".reads.json")
     if not os.path.exists(path):
-        return True
+        return []
     with open(path) as handle:
-        return reads.unchanged(json.load(handle))
+        return json.load(handle)
 
 
 def lookup(folder, base, root=ROOTS):
-    """(key, shifts bytes) of the entry whose key the tree has now (each entry's code files hashed as they are now; on a hit they join the records
-    running, code_ran.saw()), or (None, parts)
+    """(key, shifts bytes) of the entry whose key the tree has now (each entry's code files hashed as they are now; on a hit they and the files the
+    passes read join the records running, code_ran.saw() and reads.hand_on()), or (None, parts)
     with the parts as the newest entry's code list makes them (for the miss's log)."""
-    from bake.shared import surface_resume
+    from bake.shared import reads, surface_resume
     newest = None
     for key, kept in _entries(folder):
         files = [code_ran.path_of(name[len("code "):], root) for name in kept if name.startswith("code ")]
         parts = dict(base, **code_parts(files, root))
         newest = newest or parts
-        if surface_resume.key_of_parts(parts) == key and _reads_hold(folder, key):
+        if surface_resume.key_of_parts(parts) == key and reads.unchanged(made := _made_reads(folder, key)):
             with open(os.path.join(folder, key + ".pkl"), "rb") as handle:
                 shifts = pickle.load(handle)["shifts"]
             code_ran.saw([os.path.realpath(path) for path in files])
+            reads.hand_on(made)
             return key, shifts
     return None, newest if newest is not None else dict(base)
 
@@ -191,7 +191,7 @@ def run_passes(args, kept, made, main, arguments, log, settle=None):
         log("  story cache: no shifts kept under this key; %s" % surface_resume.changed(folder, found))
     from bake.shared import reads
     shifts_file = args.story_shifts
-    with code_ran.span("story") as record, reads.recording() as passes_read:
+    with surface_resume.making("story") as (passes_read, record):
         for number in range(args.story_passes - 1):
             made.append(store_paths.scratch_dir("bake-shifts-"))
             trial = os.path.join(made[-1], "shifts.json")

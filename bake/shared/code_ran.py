@@ -492,6 +492,12 @@ class Run:
         self.hand_up()
         return {path: sha if holds(path, sha) else CHANGED for path, sha in sorted(self.data.items())}
 
+    def handed_data(self):
+        """{path: sum at the reading} of every data file the record holds: opened while it ran, read when a module it ran was imported, or handed on
+        by a memo or a kept result. A kept result names them beside its recording (bake/shared/surface_resume.py making())."""
+        self.hand_up()
+        return dict(self.data)
+
     def tables(self):
         """The project data a step keys beside code, excluding per-room inputs."""
         from bake.shared import manifest

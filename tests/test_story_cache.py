@@ -134,6 +134,17 @@ class Record(Fixture):
                 self.assertIsNotNone(story_cache.lookup(folder, self.base(), self.root)[0])
             self.assertLessEqual({"steps.py", "story.py"}, {os.path.basename(p) for p in running.files})
 
+    def test_a_hit_hands_the_files_the_passes_read_to_the_makings_running(self):
+        from bake.shared import surface_resume
+        data = os.path.join(self.root, "words.json")
+        write(data, "{}")
+        with tempfile.TemporaryDirectory() as folder:
+            record = self.record()
+            story_cache.store(folder, self.base(), record.files, b"{}", self.root, made_reads=[["f", data, reads.file_sha(data)]])
+            with surface_resume.making("outer") as (made, _record):
+                self.assertIsNotNone(story_cache.lookup(folder, self.base(), self.root)[0])
+            self.assertIn(["f", data, reads.file_sha(data)], reads.data_fingerprint(made))
+
     def test_a_data_file_the_passes_read_misses_when_it_changes(self):
         from bake.shared import reads
         data = os.path.join(self.root, "words.json")
