@@ -93,7 +93,8 @@ func save_reaction() -> void:
 		return
 	var label: String = str(editing.get("label", ""))
 	var kind: String = str(editing["pattern"])
-	var head: String = kind if label.is_empty() else ">%s %s" % [label, kind]
+	var on: bool = TypedRead.flag(editing, "on", true)
+	var head: String = kind if label.is_empty() and on else ">%s%s %s" % ["" if on else "-", label, kind]
 	var parsed: Dictionary = InputProfile.parse_reaction("%s %s" % [head, editor_field.text.strip_edges()])
 	if parsed.has("error"):
 		editor_said.text = str(parsed["error"])
@@ -103,10 +104,10 @@ func save_reaction() -> void:
 	var under: Dictionary = engine.reactions_without(into, InputProfile.action_key(parsed)).given(kind)
 	var under_off: bool = TypedRead.flag(under, "off")
 	for field: String in Reactions.FIELDS:
-		if not under_off and parsed.has(field) and under.has(field) and parsed[field] == under[field]:
+		if on and not under_off and parsed.has(field) and under.has(field) and parsed[field] == under[field]:
 			parsed.erase(field)
 	var layer: String = "-char " if into == engine.character else ""
-	if under_off or TypedRead.flag(parsed, "off") or Reactions.names_field(parsed):
+	if not on or under_off or TypedRead.flag(parsed, "off") or Reactions.names_field(parsed):
 		engine.run_client("reaction", layer + InputProfile.action_line(parsed).trim_prefix("#reaction "))
 	elif not Reactions.is_system(editing):
 		engine.remove_rule_of(editing)

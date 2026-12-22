@@ -745,7 +745,7 @@ func finish_setup(class_id: String, empty: bool) -> void:
 func emptied(made: CharConfigCopy.Outcome) -> void:
 	setup_page.wait(false)
 	if not made.why.is_empty():
-		setup_page.say("Nothing changed: %s." % made.why)
+		setup_page.say(made.refused("Nothing changed"))
 	elif setup_page.visible:
 		make_set_up("")
 
