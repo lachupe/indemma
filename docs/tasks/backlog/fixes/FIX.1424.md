@@ -24,8 +24,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Bake and game place a prop by one rule that knows the wall's inner face.
+- The reader of the wall faces moves from `src/runtime` to `src/shared`, so that the bake may use it, and the bake declares what it reads.
+- The game moves no baked prop at load, or says which and why.
+
+For the player MAPEDIT.1482 is met: the bed stands inside, because the game corrects it. Cause: `<storage>/topics/feat-633/review-43/claude-1221/partial-reports.md`, cause 7.
 
 ## Validation
 
