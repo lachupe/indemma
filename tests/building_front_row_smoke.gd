@@ -24,4 +24,6 @@ func run() -> void:
 	var shown: Dictionary = BuildingFront.shown_of({}, {"width": 10.5, "depth": 8.2, "tall": 8.1})
 	check(is_equal_approx(float(shown.get(PortalIcon.ENTRANCE_TALL, 0.0)), 8.1), "the row's tall reaches the way's piece: %s" % [shown])
 	check(not BuildingFront.shown_of({}, {"width": 10.5, "depth": 8.2}).has(PortalIcon.ENTRANCE_TALL), "no tall, the piece's own")
+	check(is_equal_approx(BuildingFront.rise_of({"rise": 2.6377}), 2.6377), "the row's rise reaches the model")
+	check(is_zero_approx(BuildingFront.rise_of({"width": 10.5})), "no rise, the floor of the room it is entered from")
 	end_test(1 if failed else 0)

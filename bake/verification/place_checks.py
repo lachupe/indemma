@@ -1,7 +1,7 @@
 """The release's checks of the places built from parts, read from the baked world and never from the plan that made it: every gem of the hand's
 layer is laid and drawn (no old drawing in its stead), a river led through a place is wet and cut from its first water to its last at its own
 levels, a ring of wall is whole and leaves its openings clear, a hand slope lies between its two floors, and a standing house has its model's
-plan, one door size, its stated floor and a dry way down.
+plan, one door size, its stated floor and a dry way down, and a way under a roof takes the floor that is laid.
 
 Each *_faults() is pure and names what is wrong; verify_places() (the land) and verify_standing_houses() (the release) read the files and report (data/count_bands.json, rules at 0)."""
 from __future__ import annotations
@@ -14,6 +14,8 @@ import numpy as np
 
 from bake.inputs.curtain_spec import WALL_KITS
 from bake.layout_py import map_layout
+from bake.room_rules.room_facts.presentation import LAID_STONE
+from bake.room_rules.room_facts.sky import OPEN
 from bake.shared.grid import CELL_UNITS, FINE
 from bake.sockets import curtain_walls, waterway
 from bake.ways import room_clear, way_records
@@ -206,6 +208,18 @@ def standing_house_faults(houses, plates, pads, ways, ends, rows):
     return out
 
 
+def way_floor_faults(rooms, floors):
+    left = {rid for ids in floors["left"].values() for rid in ids}
+    out = []
+    for rid, room in sorted(rooms.items()):
+        if rid in left or room["look_sky"] == OPEN or not any(entry.get("road") for entry in (room.get("exits") or {}).values()):
+            continue
+        said, laid = str((room["look"].get("materials") or {}).get("floor", "")), floors["rooms"].get(rid, "")
+        if said != laid and (said in LAID_STONE or laid in LAID_STONE):
+            out.append((rid, "its way stands on %s, its floor is laid as %s" % (said or "no said floor", laid or "nothing")))
+    return out
+
+
 def water_levels(folder, shape):
     """The water's level on every fine point of the baked world, NaN where it is dry (water.bin, water.json)."""
     from bake.shared.world_io import read_runs, runs_labels
@@ -256,3 +270,5 @@ def verify_standing_houses(folder, expect):
     ways = way_records.read(way_records.path_in(folder))
     faults = standing_house_faults(houses, surface["plates"], (surface.get("house_pads") or {}).get("list") or (), ways["sides"]["rows"], ways["ends"], rows)
     expect(not faults, "a standing house has its model's plan, door, floor and a dry way down: %d faults %s" % (len(faults), faults[:4]), "standing_houses", len(faults))
+    faults = way_floor_faults(rooms, _read(folder, "room_floors.json"))
+    expect(not faults, "a way under a roof takes the floor that is laid: %d faults %s" % (len(faults), faults[:4]), "way_floors", len(faults))

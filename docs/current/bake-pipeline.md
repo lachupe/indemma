@@ -162,6 +162,9 @@ between reaches are `foam`, `cascade` or `fall`. Output: `water.bin` and `water.
    object whose box meets its own is committed, and commits go in today's order in the stage's process, so the bytes are the serial
    pass's. With `BAKE_PIECE_CHECK=1` a worker sees poison outside its boxes, so a read past a box shows in a test. The edge table is
    parsed once per stage (`WorldFolder.parsed()`).
+7. seats the rooms off storey 0 again on the final floors (`story.reseat_storeys()`, over heights.json's `storey_seats`): the story
+   seated them on its own floors, and the passes above have moved the land's rooms since. The tiles were keyed before this from
+   the rows the write stage lays afresh each bake, so the second seating wakes no tile (`tests/test_storey_seats.py`).
 Every natural face the stage makes stands on one wandering line, `bake/land/face_line.py` (the user: nothing natural on a cell line):
 a face band's top off the bisector of the two stand areas (within the gap the band leaves, `bounded()`), a side strip's, a word
 cliff's and a land feature's foot, an up/down step's cut, the massifs' plateau parting (each rect read at the warped point). One
@@ -238,7 +241,7 @@ unless `--allow-stale-bake`. Run the found refresh first ([map-knowledge.md](map
 | `height_fine.bin` | Fine grid, 8 points a cell (2 units apart), compressed (codec in `world.json`) | `WorldSurface.load_fine()`, `GroundHeight` |
 | `height.bin` | Coarse heights, 2 texels a cell, float16 LE, deflated: the mean of the fine points | `WorldSurface` |
 | `ground.bin`, `classes.bin` | Ground colour RGB8; land classes RGBA8 (forest, marsh, water 255/rivers 200, roads) | `WorldSurface`, `LandPaint` |
-| `heights.json` | Per room `floor`, `core`, `inset`, `sides`; `fixed`, `water`, `hand_floors`, `statements`, `storeys_dropped`, `squeezed`, `occupied`, `unmet`, `parity` | `HeightStory`, `WorldSurface`, `RoomDossier`, `MapExplorer` (`src/runtime/app/map_explorer.gd`) |
+| `heights.json` | Per room `floor`, `core`, `inset`, `sides`; `fixed`, `water`, `hand_floors`, `statements`, `storeys_dropped`, `storey_seats` (the rooms each stacked room stands on, and the ways off storey 0), `squeezed`, `occupied`, `unmet`, `parity` | `HeightStory`, `WorldSurface`, `RoomDossier`, `MapExplorer` (`src/runtime/app/map_explorer.gd`) |
 | `surface.json`, `surface_mask.bin`, `cuts.bin` | Plates, borders, terraces, steep walks; the cells the surface owns; cut bits between fine points | `WorldSurface` (plates → `RoomGround`; `owns()`) |
 | `faces.bin` | The faces' families, RG8 two texels a cell: soft share and family + variant (rock, clay, sandstone, ice, cut bank, chalk; `bake/planes/face_kinds.py`, the planes stage's last pass, which also writes each room's face sides as heights.json `faces`) | `WorldSurface.faces_texture`, the land shader (`face_kind_at()`, four texels a vertex); `FaceDressing` and `SeaCliffs` read heights.json `faces` |
 | `water_sheet.bin` | The water's sheet, decided once in the bake (`bake/water/water_verdict.py`, last in `join_tiles()`): deflated int32 runs `[row, first column, length, reach]` over every water point (reach > 0) and every dry point beside the water (reach < 0), then a float16 sheet height per point in run order; water.json steps carry `fall`, `falls` lists the curtains | `WorldSurface.sheet_height_at()` / `water_sheet_at()`, `WaterReaches`; the layout is `land_codecs.water_sheet_spec()` |
