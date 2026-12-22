@@ -60,3 +60,7 @@ Fresh review r1 (Opus, high effort; storage topics/shaders-1221/192-review-r1.md
 ## Note 2026-12-22
 
 2026-12-22 05:31, lead: glbench at 1280x720, 20 draws, caches off. Main bce1b9c746 (inputs remade and checked identical) against d16e58bda9. Weak chip, ns per pixel: bare wall 6.78 -> 5.60 (-17 %), lean 6.29 -> 5.12 (-19 %), cave floor 6.78 -> 5.86 (-14 %), two stones 6.93 -> 5.75 (-17 %). With all overlays on, 6.80 -> 6.85: the gates' overhead is within noise. RTX: 0.88-0.91 in every scene, within noise (the cave's RTX cost is the parallax). Compile proxy within noise. Files: <storage>/topics/shaders-1221/192/bench_weak.jsonl and bench_nv.jsonl. The same picture: the weak kit's skip-class verdict was PASS (64 targets, 0 differing pixels). Where the shader still computes, the largest difference is 4.6e-6. The 13 views in 192/views.txt come after the bake.
+
+## Note 2026-12-22
+
+2026-12-22 05:43, lead: count_ref, main bce1b9c746 -> d16e58bda9. cave_shell_top fragment, left after spirv-opt: 6,012 -> 6,059 (+0.8 %, the gates); texture reads 18 -> 18; the other 59 shaders are unchanged. FIX.1436 on top of that: 6,059 -> 6,073. Files: <storage>/topics/shaders-1221/192/counts-perf.md and counts-fix.md.
