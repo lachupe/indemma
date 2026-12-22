@@ -18,7 +18,8 @@ KITS = {
         "hall": {"base": "worked", "files": {"wall": "hall/wall", "gate": "hall/gate"},
                  "own_leaf": {"file": "hall/leaf", "size": [1.1, 2.0, 0.25], "pair": False},
                  "named_leaves": [{"has": ["oak"], "file": "hall/leaf-oak", "size": [1.25, 2.5, 0.125], "pair": True}],
-                 "gate_leaves": {"gate_hewn": {"file": "hall/leaf-wide", "size": [2.0, 2.5, 0.125], "pair": True}}},
+                 "gate_leaves": {"gate_hewn": {"file": "hall/leaf-wide", "size": [2.0, 2.5, 0.125], "pair": True,
+                                               "finishes": {"tin": [0.5, 0.6, 0.7], "lead": [0.2, 0.3, 0.4]}}}},
         "bower": {"base": "worked", "leaf": "none", "files": {"wall": "bower/wall", "gate": "bower/gate"}},
         "bare": {"base": "worked", "files": {"wall": "bare/wall"}},
     },
@@ -338,6 +339,36 @@ class TheLeaf(MadeUpSides):
         self.assertEqual(self.row(way_kind="door", door=door(size=1.5))["leaf"]["scale"], 1.5)
         self.assertEqual(self.row(way_kind="door", door={"leaf": "plank"})["leaf"]["scale"], 1.0)
         self.assertNotIn("scale", self.row()["leaf"])
+
+
+class TheFinishTheWordsName(MadeUpSides):
+    def models(self, a="", b="", stands="gate_hewn", secret=False):
+        said = {("1", "east"): a, ("2", "west"): b}
+        found = lambda step, rid, direction: {"kind": "door", "look": "", "material": said.get((rid, direction), ""), "said": "stated"}
+        with mock.patch.object(way_sides.doors, "door_read", found):
+            row = self.row(way_kind="door", doorway={"piece": "gate", "of": stands, "kit": "hall", "opening": dict(ARCH, width=4.0 if stands == "gate_hewn" else 2.5)},
+                           kit_a=WEAR, kit_b=WEAR, door=door(leaf="pair", named="oakdoor", secret=secret), discovery={"secret": secret, "secret_a": secret, "secret_b": False})
+        return [row["leaf"]["per_face"][face]["model"] for face in ("a", "b")]
+
+    def test_a_metal_the_leaf_lists_finishes_it_on_both_faces_whichever_side_says_it(self):
+        for said in ({"a": "tin"}, {"b": "tin"}):
+            self.assertEqual([model["finish"] for model in self.models(**said)], [[0.5, 0.6, 0.7]] * 2, said)
+
+    def test_the_first_side_that_names_a_listed_metal_wins(self):
+        self.assertEqual(self.models(a="lead", b="tin")[0]["finish"], [0.2, 0.3, 0.4])
+        self.assertEqual(self.models(a="gold", b="tin")[0]["finish"], [0.5, 0.6, 0.7])
+
+    def test_a_metal_the_leaf_does_not_list_or_none_gives_no_finish(self):
+        for said in ({}, {"a": "gold"}, {"a": "stone", "b": "wood"}, {"b": "tin and lead"}):
+            for model in self.models(**said):
+                self.assertNotIn("finish", model, said)
+
+    def test_a_leaf_that_lists_no_finishes_takes_none(self):
+        for model in self.models(a="tin", b="tin", stands="gate"):
+            self.assertNotIn("finish", model)
+
+    def test_a_secret_door_records_the_same_model_as_an_open_one(self):
+        self.assertEqual(self.models(a="tin", secret=True), self.models(a="tin"))
 
 
 class TheLeafFittedToTheOpening(MadeUpSides):

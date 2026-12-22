@@ -182,6 +182,11 @@ def gate_of(e):
     return str(part(e, "doorway").get("of", ""))
 
 
+def finish_of(step, e, leaf):
+    said = [str(doors.door_read(step, str(e.get(f, "")), str(e.get("dir_" + f, ""))).get("material", "")) for f in FACES]
+    return next((leaf["finishes"][metal] for metal in said if metal in leaf.get("finishes", {})), None)
+
+
 def fitted(leaf, opening, door, e, by):
     if str(leaf.get("kind", "none")) == "none":
         return leaf
@@ -216,6 +221,9 @@ def seat_details(step, kind, named, door, e, f, by):
                             "pair": bool(own.get("pair", False))}
             if gate in wall_kits.row(kit).get("gate_leaves", {}):
                 got["model"]["gate"] = gate
+            finish = finish_of(step, e, own)
+            if finish:
+                got["model"]["finish"] = finish
             by["leaf_model"] = "WallKits.leaf_of() of the kit and the door's name, per face"
     elif kind == "slab":
         got["slab"] = {"kit": str(wear.get("kit", "")), "family": str(wear.get("family", ""))}
