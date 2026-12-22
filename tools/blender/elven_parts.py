@@ -2,15 +2,17 @@ import argparse
 import math
 import os
 import sys
+from itertools import pairwise
 
 import bmesh
-import bpy
 from mathutils import Vector
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")]
 import house_parts as H  # noqa: E402
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.shared import paths as store_paths  # noqa: E402
+
+ROOT = store_paths.ROOT
 OUT, UP = 0.58, 0.25
 COVE = [(0.36, 0.1), (0.385, 0.16), (0.45, 0.205), (0.57, 0.24), (0.76, 0.265), (1.0, 0.28), (1.15, 0.285)]
 EAVE = [(-0.2, 0.0), (0.3, 0.0), (0.345, 0.025), (0.345, 0.07)] + COVE + [(1.16, 0.25), (1.23, 0.235), (1.3, 0.265), (1.352, 0.335), (1.36, 0.405),
@@ -25,7 +27,7 @@ def swept(loops):
     bm = bmesh.new()
     rings = [[bm.verts.new(Vector(p)) for p in loop] for loop in loops]
     count = len(loops[0])
-    for a, b in zip(rings, rings[1:]):
+    for a, b in pairwise(rings):
         for i in range(count):
             j = (i + 1) % count
             bm.faces.new((a[i], a[j], b[j], b[i]))
@@ -176,7 +178,7 @@ def gable_light():
     part.add(H.block((-0.028, -0.9, -0.05), (0.028, 0.35, 0.03)), "body", "y", fine=True)
     for side in (-1, 1):
         line = [(0.0, 0.3), (side * 0.12, 0.45), (side * 0.27, 0.56), (side * 0.36, 0.6)]
-        for (x0, y0), (x1, y1) in zip(line, line[1:]):
+        for (x0, y0), (x1, y1) in pairwise(line):
             dx, dy = x1 - x0, y1 - y0
             n = Vector((-dy, dx)).normalized() * 0.024
             quad = [(x0 + n.x, y0 + n.y), (x1 + n.x, y1 + n.y), (x1 - n.x, y1 - n.y), (x0 - n.x, y0 - n.y)]

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import math
 import re
+from itertools import pairwise
 from pathlib import Path
 
 from tools.house_lab import hull as H
@@ -32,7 +33,7 @@ def bonded(length: float, unit: float, course: int) -> list[tuple[float, float]]
         return whole
     size = whole[0][1]
     edges = [-length / 2] + [at for at, _ in whole] + [length / 2]
-    return [((a + b) / 2, b - a) for a, b in zip(edges, edges[1:]) if b - a > size / 4]
+    return [((a + b) / 2, b - a) for a, b in pairwise(edges) if b - a > size / 4]
 
 
 def flights(rise: float, run: float, spec: dict) -> tuple[int, list[int]]:

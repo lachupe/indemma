@@ -4,13 +4,17 @@ import os
 import random
 import sys
 import tempfile
+from itertools import pairwise
 
 import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from bake.shared import paths as store_paths  # noqa: E402
+
+ROOT = store_paths.ROOT
 KIT = os.path.join(ROOT, "assets", "wallkits", "dwarven")
 SPAN, PIXELS, SIDE, FINE = 4.6, 2048, 1024, 256.0
 COURSES = (0.49, 0.99, 1.635, 2.27, 2.885, 3.525, 3.92, 4.15)
@@ -189,8 +193,8 @@ class Gate:
         mesh = bpy.data.meshes.new(self.name)
         mesh.from_pydata([(v.x, -v.z, v.y) for v in self.verts], [], self.faces)
         layer = mesh.uv_layers.new(name="UVMap")
-        for face, uvs in zip(mesh.polygons, self.uvs):
-            for loop, uv in zip(face.loop_indices, uvs):
+        for face, uvs in zip(mesh.polygons, self.uvs, strict=True):
+            for loop, uv in zip(face.loop_indices, uvs, strict=True):
                 layer.data[loop].uv = uv
         made = bpy.data.materials.new("stone")
         made.use_nodes = True
@@ -234,10 +238,10 @@ def gate(name, sheet, ruined):
         knot_run(made, x0, x1, 0.38, 0.64, 0.63)
     made.both(frame - 0.02, END, 0.33, 0.39, 0.67, "light", chamfer=0.01)
     made.both(frame - 0.02, END, 0.63, 0.8, 0.67, "light", chips=1)
-    for low, high in zip((0.8,) + COURSES[2:5], COURSES[2:6]):
+    for low, high in zip((0.8,) + COURSES[2:5], COURSES[2:6], strict=True):
         made.both(frame - 0.02, END, low + 0.003, high - 0.003, 0.64, "dark", chips=1)
     made.both(inner - 0.02, frame, 0.0, CROWN + 0.24, 0.675, "light", chamfer=0.02, sway=0.3, chips=2)
-    for low, high in zip((0.7,) + COURSES[2:4], COURSES[2:5]):
+    for low, high in zip((0.7,) + COURSES[2:4], COURSES[2:5], strict=True):
         made.both(CLEAR + 0.005, inner - 0.06, low + 0.002, high - 0.002, 0.565, "light", chamfer=0.016, sway=0.0, chips=1)
     made.both(inner - 0.09, inner + 0.01, 0.0, CROWN + 0.02, 0.5, "dark", chamfer=0.0, sway=0.0)
     made.both(CLEAR, inner - 0.05, 0.0, 0.7, 0.61, "light", chamfer=0.022, sway=0.0, chips=1)
@@ -257,7 +261,7 @@ def gate(name, sheet, ruined):
         x0, x1 = sorted((side * (frame - 0.02), side * END))
         made.block((x0, COURSES[5], -0.655), (x1, CROWN + 0.24, 0.655), "light", 0.012)
     edges = (-END, -1.3, -0.42, 0.5, 1.42, END)
-    for i, (x0, x1) in enumerate(zip(edges, edges[1:])):
+    for i, (x0, x1) in enumerate(pairwise(edges)):
         low, high = COURSES[6] - 0.02, COURSES[7]
         made.block((x0 + 0.003, low, -0.66), (x1 - 0.003, high, 0.66), "dark", 0.018, chips=3 if i == 1 else 1, sway=2.0 if i == 1 else 0.0)
     drop, lean = (0.045, 0.05) if ruined else (0.0, 0.0)
