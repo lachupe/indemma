@@ -328,3 +328,7 @@ Split since FEAT.664 (the world prepared at start, ADR 0428): this ticket keeps 
 ## Prepared props branch: what is kept, 2026-12-22
 
 The native half of 5b48425bb5 is revived, the rest of that branch is dropped. Read on main today: FarLevels still clusters in script on the main thread at the first use of each model (ModelMeshes.leveled), GpuReadback included. The branch measured 123.0 ms script and 8.9 ms native over 20 models (longest 21.2 and 1.3 ms), equal level hashes, and the first MapProps.build over 24 Bree rooms 277 and 102 ms (longest 42 and 14 ms): single pairs, headless. That is the first-visit half of jerky walking, beside PERF.188. Dropped: the KitWarmer part, main has its own order of reads since. Order: first the root, keep the importer's own levels where NatureMeshes.centred_by rebuilds a mesh (FEAT.321, Vegetation holds nature_meshes.gd) and count which models still need levels made in play; then the native clustering for those, or their levels made on the prop kit's import (PERF.172). Starts when PERF.168 has left the bench. Not measured on today's main.
+
+## Smaller than thought in play, 2026-12-22
+
+PERF.205's reading of the drawn walk's four logs corrects the note above: making distance levels is at worst 2 to 3 ms a frame in Bree and 8 to 13 ms in the forest; its 1 to 2.7 s fall in Loading. So the native clustering shortens Loading rather than the first visit, and it stands behind PERF.205 and PERF.206.
