@@ -302,6 +302,8 @@ than ten times in two seconds is switched off for the session, as an action is: 
   you want (`#bind 1=#slot 1`), and the key stays with the cell whatever you put in it.
 - `#quick LABEL=COMMAND` puts a button on the quick action bar over the slots. It stays until the session ends, or for
   SECONDS with `-for SECONDS`. Each shows its key; Alt+1 to Alt+6 press them (`#bind Alt+1=#quick 1` as shipped).
+- `#send TEXT` sends its text exactly as written, `$1` and `$target` too, inside a button's or an action's commands as
+  well. To have them filled, leave `#send` out: `#quick Tell={tell $1 hello}`.
 
 ```client
 #button Flee=flee

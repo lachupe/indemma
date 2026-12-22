@@ -198,7 +198,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("scouting", "#scouting [here|ZONE|status|missing|stop]: the zone scouting", func(args: String, _c: Dictionary) -> void:
 		session_controller.scouting(args), "Developer", "Scouting")
 	add("rules", "#rules: open the rules folder", func(_a: String, _c: Dictionary) -> void: open_folder(), "Rules", "Rules folder")
-	add("loadmap", "#loadmap [FILE]: play on another MMapper XML map (no FILE: pick one); at launch, --map=FILE", func(args: String, _c: Dictionary) -> void:
+	add("loadmap", "#loadmap [FOLDER]: play on another map folder (no FOLDER: pick one); at launch, --map=FOLDER", func(args: String, _c: Dictionary) -> void:
 		load_map(args), "Developer", "Load map XML")
 	add("savemobs", "#savemobs: write the mob database now (it saves itself a minute after a change and at the session's end)",
 		func(_a: String, _c: Dictionary) -> void: session_controller.save_mobs(), "Developer", "Save the mob database")
@@ -1303,21 +1303,22 @@ func export_file(args: String) -> void:
 		return
 	engine.said.emit("Rules written to %s." % ProjectSettings.globalize_path(path), false)
 
-## #loadmap: the map file `path` played (as the picker's choice is, the overlay editor asked first), or the picker.
 func load_map(path: String) -> void:
 	var map_picker: FileDialog = ports.ui.map_picker
 	if map_picker == null:
 		return
 	if path.strip_edges().is_empty():
 		map_picker.popup_centered_ratio(0.7)
-	elif not FileAccess.file_exists(path.strip_edges()):
-		engine.said.emit("#loadmap: no file %s." % path.strip_edges(), true)
+	elif not MapSeed.is_seed(path.strip_edges()):
+		engine.said.emit("#loadmap: no map in %s (a map is a folder with %s in it)." % [path.strip_edges(), MapSeed.MAP_FILE], true)
 	else:
-		map_picker.file_selected.emit(path.strip_edges())
+		map_picker.dir_selected.emit(path.strip_edges())
+
+var show_folder: Callable = func(folder: String) -> void: OS.shell_open(ProjectSettings.globalize_path(folder))
 
 func open_folder() -> void:
 	DirAccess.make_dir_recursive_absolute(ConfigTree.folder(root))
-	OS.shell_open(ProjectSettings.globalize_path(ConfigTree.folder(root)))
+	show_folder.call(ConfigTree.folder(root))
 
 func open_dialog() -> void:
 	if open_keys.is_valid():

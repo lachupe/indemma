@@ -139,7 +139,7 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 | `Developer` | overlay editor and overlay files, sky previews, mob panel, collector, offline doors stop steps (FIX.421), demo studio |
 
 Off the menu by the user's choice (FEAT.386, ADR 0165), each still a command: the rules files (`#rules`, `#import`,
-`#export`, `#reload`; also the Keys and aliases footer), Load map XML (`#loadmap [FILE]`, or `--map=FILE` at launch) and
+`#export`, `#reload`; also the Keys and aliases footer), Load map XML (`#loadmap [FOLDER]`, or `--map=FOLDER` at launch) and
 Save the mob database (`#savemobs`; the database saves itself, and the mob panel has "Save database"). Settings › Data
 and logs holds Capture, Open session logs, Picture with map requests, Mobs where they belong, the Developer menu and Player scripts (off as shipped).
 
@@ -277,6 +277,9 @@ wait, tree, stop). Off as shipped; the switch is the setting `player_scripts` (S
 imported AI reply that holds `#script` or `#gd` is left out (`InputProfile.refuse_scripts()`). Scripts stop when the link drops,
 hear lines and packages only while playing, send lines and commands at most `SENDS_A_SECOND` together, and their errors are shown with file and line
 (`ClientScripts.Faults`, a Logger). The file is compiled afresh at each start; the project's strict warnings do not bind it.
+`ClientScripts.evaluate(expression)` is the one evaluator: awaited, it returns `{value, faults}` and tells the Log nothing;
+`#gd` calls it and shows both. While scripts are off it refuses every caller. Whatever stops a script (the link's end, the
+switch, the cap on sends) answers who waits for a value with a fault.
 
 **Output zones** (`OutputZones`): `#show ZONE [TEXT]` shows TEXT (in an action with none, the matched line) in `log`
 (the Log, a line of the client's own), `comms`, `combat`, `group`, `info` (the console's sorted tabs; their strip is
@@ -298,7 +301,7 @@ has no place yet. A zone only shows.
 | Rules | `#alias`, `#action`, `#event`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
 | Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N`, `#quick N` (press button N), `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, `#unquick LABEL` |
 | Project | `#createticket TEXT` |
-| Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FILE]`, `#savemobs` |
+| Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FOLDER]`, `#savemobs` |
 
 What a key, a click or a menu entry runs goes through `CommandRunner.run_bound()`: a bare direction is a step
 (`Navigator.move_key()`: free travel, ghost, offline), and the action guard is on the outgoing line (spec rule 7): a

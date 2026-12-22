@@ -11,10 +11,11 @@ const WORDS: Array[String] = ["on", "off", "stop", "list"]
 const SENDS_A_SECOND: int = 20
 const SHORTEST_EVERY_S: float = 0.1
 const WARNINGS: String = "debug/gdscript/warnings/"
-const STATEMENTS: Array[String] = ["var", "const", "if", "for", "while", "match", "return", "pass", "await"]
+const STATEMENTS: Array[String] = ["var", "const", "if", "for", "while", "match", "return", "pass"]
 const ABOUT: String = "#script: your scripts and which run · #script NAME [ARGS]: run config/scripts/NAME.gd · #script stop [NAME]" \
 	+ " · #script on|off (typed by hand; also Settings › Profiles & Data › Player scripts)"
 const ABOUT_EXPRESSION: String = "#gd EXPRESSION or #gd {STATEMENTS}: GDScript run at once, its value shown (#gd 2 + 2)"
+const STOPPED: String = "#script stop"
 const OFF: String = "scripts are off. A script can do anything your account can on this computer: type #script on, or tick" \
 	+ " Settings › Profiles & Data › Player scripts, if you trust what is in the scripts folder"
 
@@ -47,7 +48,12 @@ class Wait:
 	var every: float = 0.0
 
 class Run:
+	signal answered
+
 	var body: ClientScript
+	var asked: bool = false
+	var value: Variant = null
+	var faults: PackedStringArray = []
 	var lines: Array[Callable] = []
 	var packages: Dictionary[String, Array] = {}
 	var waits: Array[Wait] = []
@@ -56,6 +62,11 @@ class Run:
 
 	func idle() -> bool:
 		return not busy and lines.is_empty() and packages.is_empty() and waits.is_empty()
+
+	func answer() -> void:
+		if asked:
+			asked = false
+			answered.emit()
 
 	func close() -> void:
 		body.host = null
@@ -169,7 +180,7 @@ func run_file(script_name: String, args: PackedStringArray) -> void:
 		return
 	var made: GDScript = compiled(FileAccess.get_file_as_string(path), path)
 	if made == null:
-		_say_faults("#script %s: it does not compile." % script_name)
+		say("\n".join(_compile_faults("#script %s: it does not compile." % script_name)), true)
 		return
 	var before: Run = running(script_name)
 	if before != null:
@@ -177,23 +188,42 @@ func run_file(script_name: String, args: PackedStringArray) -> void:
 	start(made, script_name, args)
 
 func run_expression(args: String) -> void:
-	var code: String = CommandEngine.unbrace(args.strip_edges()).strip_edges()
-	if code.is_empty():
+	if CommandEngine.unbrace(args.strip_edges()).strip_edges().is_empty():
 		say(ABOUT_EXPRESSION)
 		return
+	var found: Dictionary = await evaluate(args)
+	if found["value"] != null:
+		say(str(found["value"]))
+	for fault: String in found["faults"]:
+		say(fault, true)
+
+func evaluate(expression: String) -> Dictionary:
 	if not allowed:
-		say("#gd: %s." % OFF, true)
-		return
+		return _found(null, PackedStringArray(["#gd: %s." % OFF]))
+	var code: String = CommandEngine.unbrace(expression.strip_edges()).strip_edges()
+	if code.is_empty():
+		return _found(null, PackedStringArray(["#gd: there is no expression."]))
+	var made: GDScript = _expression_compiled(code)
+	if made == null:
+		return _found(null, _compile_faults("#gd: it does not compile."))
+	var one: Run = start(made, RUN_NAME, PackedStringArray(), true)
+	if one == null:
+		return _found(null, PackedStringArray(["#gd: it cannot be started."]))
+	if one.asked:
+		await one.answered
+	return _found(one.value, one.faults)
+
+static func _found(value: Variant, faults: PackedStringArray) -> Dictionary:
+	return {"value": value, "faults": faults}
+
+func _expression_compiled(code: String) -> GDScript:
 	var path: String = folder().path_join(RUN_NAME)
-	var made: GDScript = null
 	if not "\n" in code and not ";" in code and InputBindings.first_word(code) not in STATEMENTS:
-		made = quietly_compiled("func run():\n\treturn (%s)\n" % code, path)
-	if made == null:
-		made = compiled("func run():\n\t%s\n" % code.replace("\n", "\n\t"), path)
-	if made == null:
-		_say_faults("#gd: it does not compile.")
-		return
-	start(made, RUN_NAME, PackedStringArray())
+		for form: String in ["return (%s)", "return await (%s)"]:
+			var made: GDScript = quietly_compiled("func run():\n\t%s\n" % (form % code), path)
+			if made != null:
+				return made
+	return compiled("func run():\n\t%s\n" % code.replace("\n", "\n\t"), path)
 
 static func source_of(text: String) -> String:
 	var strict: PackedStringArray = []
@@ -227,23 +257,24 @@ func compiled(text: String, path: String) -> GDScript:
 	made.take_over_path(path)
 	return made if made.reload() == OK else null
 
-func start(made: GDScript, script_name: String, args: PackedStringArray) -> void:
+func start(made: GDScript, script_name: String, args: PackedStringArray, asked: bool = false) -> Run:
 	var instance: Variant = made.new() if made.can_instantiate() else null
 	if not instance is ClientScript:
 		if instance is Node:
 			var stray: Node = instance
 			stray.free()
 		say("%s: a script extends ClientScript, or names nothing to extend." % script_name, true)
-		return
+		return null
 	var script: ClientScript = instance
 	if not script.has_method(&"run"):
 		say("%s: there is no func run(args) to start." % script_name, true)
-		return
+		return null
 	script.script_name = script_name
 	script.host = self
 	var one := Run.new()
 	one.body = script
 	one.busy = true
+	one.asked = asked
 	runs.append(one)
 	var entry := Callable(script, &"run")
 	var given: Array = [args] if entry.get_argument_count() > 0 else []
@@ -259,39 +290,52 @@ func start(made: GDScript, script_name: String, args: PackedStringArray) -> void
 			script.drop_waits()
 	else:
 		_finished(answer, script.get_instance_id())
+	return one
 
 func _finished(answer: Variant, script_id: int) -> void:
 	for one: Run in runs.duplicate():
 		if one.body.get_instance_id() == script_id:
 			one.busy = false
-			if answer != null:
+			if one.asked:
+				one.value = answer
+			elif answer != null:
 				say(str(answer))
 			_report(one)
+			one.answer()
 	_sweep()
 
 func _report(one: Run = null) -> void:
 	var found: PackedStringArray = _faults.take() if _faults != null else PackedStringArray()
 	for fault: String in found:
-		say(fault, true)
+		_tell(one, fault)
 	if one == null or found.is_empty() or one not in runs:
 		return
-	var waits: bool = not one.idle()
+	var waits: bool = not one.idle() and not one.asked
 	_end(one)
 	if waits:
 		say("Script %s stopped: it failed." % one.body.script_name)
 
-func _say_faults(otherwise: String) -> void:
+func _tell(one: Run, fault: String) -> void:
+	if one != null and one.asked:
+		one.faults.append(fault)
+	else:
+		say(fault, true)
+
+func _compile_faults(otherwise: String) -> PackedStringArray:
 	var found: PackedStringArray = _faults.take()
-	say("\n".join(found) if not found.is_empty() else otherwise, true)
+	return found if not found.is_empty() else PackedStringArray([otherwise])
 
 func _sweep() -> void:
 	for one: Run in runs.duplicate():
 		if one.idle():
 			_end(one)
 
-func _end(one: Run) -> void:
+func _end(one: Run, why: String = "") -> void:
 	runs.erase(one)
 	one.close()
+	if one.asked and not why.is_empty():
+		one.faults.append("%s: stopped before it had a value: %s." % [RUN_NAME, why])
+	one.answer()
 
 func run_of(script: ClientScript) -> Run:
 	for one: Run in runs:
@@ -313,7 +357,7 @@ func stop_named(script_name: String) -> void:
 	if one == null:
 		say("#script stop: %s is not running." % script_name, true)
 		return
-	_end(one)
+	_end(one, STOPPED)
 	say("Script %s stopped." % script_name)
 
 func stop_all(why: String = "") -> void:
@@ -321,9 +365,10 @@ func stop_all(why: String = "") -> void:
 		return
 	var stopped: PackedStringArray = []
 	for one: Run in runs.duplicate():
-		stopped.append(one.body.script_name)
-		_end(one)
-	if not why.is_empty():
+		if not one.asked:
+			stopped.append(one.body.script_name)
+		_end(one, why if not why.is_empty() else STOPPED)
+	if not why.is_empty() and not stopped.is_empty():
 		say("Stopped %s: %s." % [", ".join(stopped), why])
 
 func may_send(script: ClientScript) -> bool:
@@ -335,7 +380,7 @@ func may_send(script: ClientScript) -> bool:
 			kept.append(at)
 	_sent_at = kept
 	if _sent_at.size() >= SENDS_A_SECOND:
-		say("Script %s sent more than %d lines or commands in a second: stopped." % [script.script_name, SENDS_A_SECOND], true)
+		_tell(run_of(script), "Script %s sent more than %d lines or commands in a second: stopped." % [script.script_name, SENDS_A_SECOND])
 		stop_script(script)
 		return false
 	_sent_at.append(_now)
