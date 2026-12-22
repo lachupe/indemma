@@ -104,3 +104,7 @@ Asked: "should Alt+1 to Alt+6 press the quick action buttons above the slots, wi
 ## Slice 2 (2026-12-21, default keys)
 
 Built on fix/slot-keys-1221 (ADR 0452): numbers 1 to 6 kept by each button, shown as its current key, Alt+1 to Alt+6 shipped. Guard: tests/quick_buttons_smoke.gd. Flee keeps its own keys and has no number. The saved place actions remain open.
+
+## Note 2026-12-22
+
+The Alt+1 to Alt+6 slice (fix/slot-keys-1221 @ feff8d1d32) was reviewed LAND; it does not close this ticket. Exception to ADR 0483's one second rest, kept on purpose by the UX review session and still to be told to the user: when the rescue button changes from one hurt member to another, its number passes on at once with no rest, because the command is the same (#rescue worst). Buttons with no number: doors, #button, Flee, Save. Low, open: put() with a label and an instead_of that both stand leaves the old button (quick_buttons.gd:134).
