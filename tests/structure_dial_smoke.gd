@@ -577,10 +577,10 @@ func house_wall_rule() -> void:
 	HouseKitCrown.draw_plans(pale, "a", [{"crown": plan, "shift": Vector3.ZERO}])
 	pale.bearings["a"] = PackedFloat32Array([0.0, 5.0, 3.0, 5.0])
 	pale.seat_on(5.0, 3.0)
-	var wall := HouseKitCrown.material_for("white_plaster", "f0ede6") as ShaderMaterial
+	var gable := HouseKitCrown.material_for("white_plaster", "f0ede6") as ShaderMaterial
 	var head := pale.bearing.material_override as ShaderMaterial
 	for field: String in ["layer", "tint"]:
-		check_eq(head.get_shader_parameter(field), wall.get_shader_parameter(field), "A lower wall is closed in the wall its plan names")
+		check_eq(head.get_shader_parameter(field), gable.get_shader_parameter(field), "A lower wall is closed in the wall its plan names")
 	pale.free()
 
 func roof_ownership_rule() -> void:

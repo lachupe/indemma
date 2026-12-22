@@ -58,7 +58,7 @@ static func of(ways: BakedEdges, on_layout: MapLayout = null) -> SidePieces:
 	if ways == null or ways.bake_pieces != null:
 		return ways.bake_pieces as SidePieces if ways != null else null
 	var made := SidePieces.new()
-	if not made.read(BakeFolder.in_map(ways.catalogue_of(), FILE)):
+	if not made.read(MapBake.in_map(ways.catalogue_of(), FILE)):
 		return null
 	var catalogue: MapCatalogue = ways.catalogue_of()
 	var laid: MapLayout = on_layout if on_layout != null else (catalogue.layout if catalogue != null else null)

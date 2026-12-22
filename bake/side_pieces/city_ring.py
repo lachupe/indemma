@@ -42,7 +42,6 @@ room whatever its roof does with the room's own walls: the building keeps its ki
 """
 from __future__ import annotations
 
-import functools
 import math
 import os
 import re
@@ -871,7 +870,7 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
         given = (g, ends[key], ground, ways, model[1] if row["gate"] and model[0] == row["side"] else None,
                  gate_rooms(world, row, across) if row["gate"] else 1, chain, roofs)
         ps = lay_side(P, world, e, row, *given)
-        R["lay"][key] = functools.partial(lay_side, P, world, e, dict(row), *given)
+        R["lay"][key] = (world, e, dict(row), *given)
         tw = []
         for (cx, cy), o, eaves in towers.get(key, ()):
             k = P.sm.scale_of(world, e)
@@ -921,11 +920,11 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
     return R
 
 
-def laid_round(R, key, ceded):
+def laid_round(P, R, key, ceded):
     """The ring's pieces of side `key` (plan_ring()'s R) round the stretches `ceded` [(u0, u1)] of it another key owns: the modules laid again up to
     them (lay_side()), none in a gate tower; a corner's tower stands unless its middle lies in one."""
     _, stood, _ = R["stones"][key]
-    laid = [p for p in R["lay"][key](ceded=ceded) if not any(in_tower(p, t[0], key in t[2]) for t in R["towers"])]
+    laid = [p for p in lay_side(P, *R["lay"][key], ceded=ceded) if not any(in_tower(p, t[0], key in t[2]) for t in R["towers"])]
     return laid + [p for p in stood if p.role == "kit_post" and not any(a - 1e-6 <= p.u <= b + 1e-6 for a, b in ceded)]
 
 

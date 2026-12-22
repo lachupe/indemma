@@ -1,0 +1,32 @@
+{
+	"name": "mapedit-20261221-lhun-a",
+	"who": "the user, 2026-12-21 (map-edit batch lhun-a, the user's open MAPEDIT tickets)",
+	"rooms": [
+		{
+			"room": "map:110541",
+			"frame": "space:whitewashed-kitchen",
+			"at": [
+				63,
+				-89,
+				0
+			],
+			"size": [
+				1,
+				1
+			],
+			"evidence": "MAPEDIT.255 (the user, 2026-11-20: \"It is done, but there is a strange yellow arrow accross the screen? Are the two room in the same miniature? Do they even have to be in one?\"): the Large Garden 110541 on the kitchen's own storey, no longer one up (floor 9.23 beside the kitchen's 6.94), as its one way is level, west into Whitewashed Kitchen 110540; its words: \"A small cottage abuts the western side\". Both stay in one miniature, for only the cell 63,-89 is free. Undo: storey 1 again, as in tools/place_by_hand/hand_20261115_trivial.json"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		110704,
+		110563,
+		110637,
+		110714,
+		110562,
+		110564,
+		110699,
+		110540,
+		110539
+	]
+}

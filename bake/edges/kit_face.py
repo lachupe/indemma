@@ -176,7 +176,6 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
     if kind == "none" and not narrowed and not walled_arch:
         return model_face(step, rid) if bordered_model(step, rid, side, narrowed) else {}
     patch = step.resolve(rid)
-    terrain = c.field(rid, "terrain", "FIELD")
     town_wall = kind == "stone" and bool(said.get("town_side", False))
     roofed_here = roofed_side(step, rid, beside)
     built = roofed_here or town_wall
@@ -185,7 +184,7 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
     if family and builds_its_own(step, rid):
         family = room_wear.family_of(step, rid, patch)
     if not family or not available(family):
-        family = str(patch.get("masonry", look.default_family(terrain, step.sky.look_sky(rid))))
+        family = room_wear.family_of(step, rid, patch)
         if not (kind == "stone" or (kind == "rock" and p.is_indoor(step, rid)) or (walled_arch and (built or p.is_indoor(step, rid)))) or not available(family):
             return model_face(step, rid) if taken_off(step, rid) else {}
         cause = "building" if built else "stone"

@@ -9,8 +9,8 @@ extends SceneTree
 #   ./run.sh --headless --script tools/find_spaces.gd -- --map=$(tools/store_paths.py map) --rules
 #   ./run.sh --headless --script tools/find_spaces.gd -- --map=$(tools/store_paths.py map) --fresh --census
 #
-# By default it prints what the explorer lays out: the rules' spaces with the shipped layer and the
-# overlay the explorer last used (or --overlay=<path>) laid over them. --rules prints what the rules
+# By default it prints the rules' spaces with the shipped layers laid over them, and --overlay=<path>
+# over those. --rules prints what the rules
 # find alone, with no hand's entry over them. --fresh runs the rules even where a cached result
 # exists. --census adds what the rules counted on the way. The lines are tab-separated and sorted by
 # id:
@@ -21,7 +21,6 @@ extends SceneTree
 # and which rules' spaces a hand's own space stands in for or a hand turned down.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const GeoTool = preload("res://tools/geo_tool.gd")
 
 func _initialize() -> void:
 	var map_path: String = ""
@@ -40,7 +39,7 @@ func _initialize() -> void:
 		return
 	# Laid out as the game lays it out (LayoutPipeline): --fresh is the rules run without their cache, --rules the
 	# rules' spaces with no hand's spaces or positions over them.
-	var edited: String = overlay_path if not overlay_path.is_empty() else GeoTool.user_overlay()
+	var edited: String = overlay_path
 	var opts := LayoutPipeline.Options.new()
 	opts.edited_path = edited if FileAccess.file_exists(edited) else ""
 	opts.check_edits = false

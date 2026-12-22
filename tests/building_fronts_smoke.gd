@@ -49,5 +49,8 @@ func run() -> void:
 	for row: Dictionary in census["rows"]:
 		if bool(row.get("moved", false)):
 			check(not bool(row.get("buried", false)), "%s %s (%s, moved): land %s over its base, inside the land" % [row["room"], row["dir"], row["space"], row.get("land_over_base", "-")])
+		if not is_zero_approx(float(row.get("rise", 0.0))):
+			check(absf(float(row["base_over_floor"])) <= 0.3 and float(row["land_over_base"]) <= 0.5, "%s %s (%s): its base stands on the ground the bake laid at its row's rise %s: %s over it, land %s over the base" % [
+				row["room"], row["dir"], row["space"], row["rise"], row["base_over_floor"], row["land_over_base"]])
 	print("building_fronts_smoke: %s" % JSON.stringify(counts, "", true))
 	end_test(1 if failed else 0)

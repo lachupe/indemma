@@ -33,6 +33,8 @@ FLOOR_MB = {
     "people": 200,
     "pmap": 1000,
     "rooms": 200,
+    "far_levels": 200,
+    "far_packed": 200,
     "edges": 1700,
     "cave_shell": 1024,
     "planes_tiles": 1700,
