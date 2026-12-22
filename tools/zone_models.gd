@@ -29,6 +29,7 @@ extends SceneTree
 # commonest of those mobs. `generated` says what it was made from.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+const RoomMobsTool = preload("res://tools/room_mobs.gd")
 const MOBS_PATH: String = "res://data/mobs/mobs.json"
 const OUT_PATH: String = "res://data/mobs/zone_models.json"
 const NotableMobsScript = preload("res://src/runtime/features/notable_mobs.gd")
@@ -101,16 +102,6 @@ func notable_look(mob: Dictionary, _identity: String) -> Dictionary:
 	var key: String = str(_notables.call("match_key", mob, _room_key))
 	return _notables.call("look_of", key) if not key.is_empty() else {}
 
-## The name Room.Chars would give a mob the database files with `names`: the first, its article in lower case.
-static func chars_name(names: Array) -> String:
-	if names.is_empty():
-		return ""
-	var name: String = str(names[0]).strip_edges()
-	for article: String in MobDatabase.ARTICLES:
-		if name.to_lower().begins_with(article):
-			return name.substr(0, article.length()).to_lower() + name.substr(article.length())
-	return name
-
 ## The seed from a map and the mobs of mobs.json: {about, schema, generated, zones}. `resolve` is
 ## func(name, line, room_key) -> the model's path; `notable` func(name, room_key) -> whether the notables' table
 ## knows the name (for MOB infomarks the database does not), or left out.
@@ -133,7 +124,7 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, resolve: Callable, 
 			by_name[filed] = filed
 			if shown.is_empty():
 				shown = [filed]
-		names[filed] = chars_name(shown)
+		names[filed] = RoomMobsTool.chars_name(shown)
 		for name: Variant in shown:
 			var reduced: String = MobDatabase.key_of(str(name))
 			if not reduced.is_empty() and not by_name.has(reduced):
