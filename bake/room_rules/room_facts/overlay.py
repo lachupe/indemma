@@ -9,7 +9,7 @@ import os
 from bake.shared import keys
 from bake.shared import found_layer, paths
 from bake.shared.common import PROJECT
-from bake.shared.overlay_defaults import DEFAULTS, EDITOR, FOUND, GROUPS, HAND, PROPS_AFTER
+from bake.shared.overlay_defaults import DEFAULTS, FOUND, GROUPS, HAND, PROPS_AFTER
 from bake.inputs.spaces import found_read
 
 HOUSE_MODEL_BY_HAND = "house_model_by_hand"
@@ -244,19 +244,19 @@ class Overlay:
 
     @classmethod
     def load(cls, catalogue, project=PROJECT, layers=DEFAULTS, props=None):
-        """The layers laid over each other, lowest first (a layout run gives overlay_defaults.LAYOUT, the editor's file last). `props`:
-        {overlay key: entry} of the props pieces (bake/props/kinds.py ROOM), laid in as the layer after PROPS_AFTER; None for none."""
+        """The layers laid over each other, lowest first. `props`: {overlay key: entry} of the props pieces (bake/props/kinds.py ROOM), laid in
+        as the layer after PROPS_AFTER; None for none."""
         data, found = empty(), {}
         for rel in layers:
             candidate = read_layer(os.path.join(project, rel))
             if "found" in candidate:
                 found = candidate["found"]
                 continue
-            bind_rooms(candidate, catalogue, own=rel == EDITOR)
+            bind_rooms(candidate, catalogue)
             layer(data, candidate)
             for rid, line in candidate["rooms"].items():
                 if isinstance(line, dict) and "house_model" in line:
-                    data["rooms"][rid][HOUSE_MODEL_BY_HAND] = rel in (HAND, EDITOR)
+                    data["rooms"][rid][HOUSE_MODEL_BY_HAND] = rel == HAND
             if rel == PROPS_AFTER and props is not None:
                 held = props_layer(props)
                 bind_rooms(held, catalogue)

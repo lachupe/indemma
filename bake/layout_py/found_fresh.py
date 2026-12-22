@@ -20,7 +20,7 @@ import sys
 
 from bake.inputs import readings_sides, spaces
 from bake.layout_py import map_catalogue, overlay_load, room_positions, rule_settings, space_rules_load
-from bake.shared import found_layer, overlay_defaults, paths
+from bake.shared import found_layer, paths
 from bake.shared.common import PROJECT
 
 FOUND_PATH = found_layer.PATH
@@ -44,16 +44,11 @@ class StaleAuthoring(RuntimeError):
     pass
 
 
-def found_layers():
-    """The layers found.json is made from: the shipped ones (tools/found_gd/steps/found_tool.gd _init), without the editor's file."""
-    return [overlay_load.RES + path for path in overlay_defaults.DEFAULTS]
-
-
 def current_stamps(map_path, project=PROJECT, layer_paths=None):
-    """{"rules", "rule_inputs", "layout_inputs"}: the code's rules hash and the found layers' fingerprints now, as found.gd stamps them."""
+    """{"rules", "rule_inputs", "layout_inputs"}: the code's rules hash and the shipped layers' fingerprints now, as found.gd stamps them."""
     catalogue = map_catalogue.Catalogue(project)
     catalogue.load_map(map_path)
-    data = overlay_load.load_files(catalogue, project, layers=layer_paths or found_layers()).props["data"]
+    data = overlay_load.load_files(catalogue, project, layers=layer_paths).props["data"]
     return {"rules": rule_settings.stamp(rule_settings.load_file(project), project),
             "rule_inputs": space_rules_load.fingerprint_of(data),
             "layout_inputs": room_positions.inputs_fingerprint(data)}

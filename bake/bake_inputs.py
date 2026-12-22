@@ -73,7 +73,6 @@ INPUTS = {
     "data/props/murals.json": "planes",                    # FEAT.212: the sides wall art is on, where the shell dresses a flat face
     "data/world/features.json.gz": "planes",               # land_features.py
     "data/floor_kinds.json": "planes",                     # bake/rooms/room_floors.py: the table of the floors the game has a texture for
-    "data/world_overlay.json": "read",
     "data/overlays/readings_water.json": "planes",
     "data/overlays/rock_hand.json": "planes",
     "data/vocab/cover_areas.json": "planes",

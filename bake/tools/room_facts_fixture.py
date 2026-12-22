@@ -452,7 +452,7 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
                                 overlay_bake, overlay_load, world_surface as ws)
     from bake.layout_rooms import layout_emit, seat_vertical, solve
     from bake.room_rules.room_facts import catalogue as cat_mod
-    from bake.shared import exit_rule, keys as keys_mod, map_seed, overlay_defaults
+    from bake.shared import exit_rule, keys as keys_mod, map_seed
     from bake.shared.common import PROJECT
     from bake.ways import ground_placed, placed_ways
     project = project or PROJECT
@@ -479,14 +479,13 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
         ground = land_layout.Land.of_surface(land_in1.surface, selected_land)
     else:
         ground = land_layout.SampledLand(solve.no_land())
-    shipped = [overlay_load.RES + path for path in overlay_defaults.DEFAULTS]
     if layers:
         layer_stack = [tuple(entry) if isinstance(entry, (list, tuple)) else entry for entry in layers]
     elif edited:
         display, source = edited
-        layer_stack = [path for path in shipped if path != display] + [(display, source)]
+        layer_stack = [p for p in overlay_load.shipped() if p != display] + [(display, source)]
     else:
-        layer_stack = shipped
+        layer_stack = overlay_load.shipped()
     positions = {rid: tuple(rooms.rooms[rid]["coord"]) for rid in rooms.keys}
 
     def run_pass(land_in, edge_table_gv, ends):

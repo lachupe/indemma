@@ -1,4 +1,4 @@
-"""Layers 1-3 of the layout (LayoutPipeline.load up to the B3 boundary, tools/found_gd/layout/layout_pipeline.gd): the map parsed, the
+"""Layers 1-3 of the layout (LayoutPipeline.load up to the B3 boundary, tools/found_gd/layout/layout_pipeline.gd): the map parsed, the shipped
 overlay layers merged with the props layer and found.json bound, the space rules of found.json's stored branch, the stored moves and
 placements and the decks. The state equals the B3 boundary dump (FEAT.599, made by the Godot layout before 3l left it) field by field; `compare` proves it."""
 from __future__ import annotations
@@ -26,8 +26,8 @@ def load(map_path, project, people, props=None, props_path="", bake_folder="", l
     """Layers 1-3 over the map seed `map_path`: `people` the people step's record, `props` the props pieces ({overlay key: entry}, None
     for no props layer) and `props_path` the name the props layer is known by (MapOverlay.sources). `land` a land step's inputs
     (land_input.of_step): its edge table installed, its land taken where it fits the map (LayoutLand.set_land) and its story held, as
-    LayoutPipeline.load lays the map out for 6e, 6w, 8s and 8; None for 3l, which reads no land. `layers` a fixture's own
-    layers (the bake's are overlay_load.layout_layers()); `found` a found layer's view laid in place of the stack's (the found tool's, parsed, bound here)
+    LayoutPipeline.load lays the map out for 6e, 6w, 8s and 8; None for 3l, which reads no land. `layers` the overlay's layers
+    (MapOverlay.shipped() where None); `found` a found layer's view laid in place of the stack's (the found tool's, parsed, bound here)
     with its `found_stamps` (found_layer.stamps());
     `found_land` placement answers in place of the bake folder's (unbound, as a found_land file); `search` the placements searched,
     never read (the found tool's search)."""

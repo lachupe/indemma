@@ -1,5 +1,5 @@
-"""One list of layers for every layout run of the bake (fact layout.layers: overlay_load.layout_layers(), the editor's file last), and one
-place for a nested space whichever way the run knows its ways: placed by the rules (3l, 6e, 6w, 8s) or read from the way records (8).
+"""One list of layers for every layout run of the bake (fact layout.layers: overlay_load.shipped()), and one place for
+a nested space whichever way the run knows its ways: placed by the rules (3l, 6e, 6w, 8s) or read from the way records (8).
 
     python3 -m unittest tests.test_layout_layers
 """
@@ -15,8 +15,9 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.layout import baked_layout  # noqa: E402
-from bake.layout_py import found_fresh, layout_load, map_layout, overlay_load, space_rules_load  # noqa: E402
-from bake.layout_rooms import portal_move, solve  # noqa: E402
+from bake.layout_py import layout_load, map_layout, overlay_load, space_rules_load  # noqa: E402
+from bake.layout_rooms import solve  # noqa: E402
+from bake.room_rules.room_facts.overlay import Overlay  # noqa: E402
 from bake.shared import overlay_defaults  # noqa: E402
 from bake.tools import layout_pieces  # noqa: E402
 from bake.ways import land_ways, placed_ways  # noqa: E402
@@ -27,7 +28,6 @@ OWN_LAYERS = {
     "bake/tools/room_facts_fixture.py": "a Godot test's made-up overlay over a made-up map",
     "bake/layout_py/layout_load.py": "hands a fixture's own layers on",
     "bake/layout_py/found_fresh.py": "the stamps of found.json, made by the Godot found tool from the shipped layers: no layout",
-    "bake/layout_py/overlay_load.py": "the editor's file alone, asked before a one-room step: no layout",
 }
 CAVE = "space:the-hollow"
 
@@ -48,18 +48,18 @@ FOUND_SPACE = {
 
 
 class Small:
-    def __init__(self, folder, stairs_down=True, hand=None, edited=None):
+    def __init__(self, folder, stairs_down=True, hand=None):
         self.project, self.map = os.path.join(folder, "project"), os.path.join(folder, "map")
         data = os.path.join(self.project, "data")
         os.makedirs(os.path.join(data, "overlays"))
         for name in os.listdir(os.path.join(ROOT, "data")):
-            if name not in ("overlays", "map", os.path.basename(overlay_defaults.EDITOR)):
+            if name not in ("overlays", "map"):
                 os.symlink(os.path.join(ROOT, "data", name), os.path.join(data, name))
-        for rel in overlay_defaults.LAYOUT:
+        for rel in overlay_defaults.DEFAULTS:
             doc = {"schema": 4, "world": "mume"}
             if rel == overlay_defaults.FOUND:
                 doc.update(found={"layers": {"rule_inputs": space_rules_load.fingerprint_of({})}}, spaces={CAVE: FOUND_SPACE}, rooms={}, facts={})
-            doc.update({overlay_defaults.HAND: hand or {}, overlay_defaults.EDITOR: edited or {}}.get(rel, {}))
+            doc.update(hand or {} if rel == overlay_defaults.HAND else {})
             self.write(rel, doc)
         self.write(overlay_load.SPACE_IDS, {})
         write_map(self.map, rooms(stairs_down))
@@ -95,13 +95,6 @@ def place_of(layout, room):
 
 
 class OneList(unittest.TestCase):
-    def test_the_editors_file_is_the_last_layer_and_stands_once(self):
-        editor = overlay_load.GAME_OVERLAY
-        for props_path in ("", solve.PROPS_LAYER):
-            layers = overlay_load.layout_layers(props_path)
-            self.assertEqual((layers[-1], layers.count(editor)), (editor, 1))
-            self.assertEqual([path for path in layers if path not in (editor, props_path)], found_fresh.found_layers())
-
     def test_a_layout_run_names_no_layers_of_its_own(self):
         named = set()
         for folder, _folders, files in os.walk(os.path.join(ROOT, "bake")):
@@ -128,38 +121,19 @@ class OneList(unittest.TestCase):
                          and ast.unparse(call.func) == "Overlay.load"]
             self.assertTrue(calls, path)
             for call in calls:
-                self.assertIn("LAYOUT", [ast.unparse(part) for part in call.args], path)
+                given = inspect.signature(Overlay.load).bind(*[ast.unparse(part) for part in call.args], **{word.arg: "" for word in call.keywords})
+                self.assertNotIn("layers", given.arguments, path)
 
 
-class AMoveInTheEditor(unittest.TestCase):
-    def setUp(self):
-        folder = tempfile.TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        self.folder = folder.name
-
-    def small(self, name, **given):
-        return Small(os.path.join(self.folder, name), **given)
-
-    def test_a_move_saved_in_the_editor_counts_as_one_in_the_hand_layer(self):
+class AMoveInTheHandLayer(unittest.TestCase):
+    def test_a_line_in_the_hand_layer_moves_a_nested_room_whichever_way_the_ways_are_known(self):
         moved = {"rooms": {"mume:105": {"local": {"space": CAVE, "at": [22, 0, -1]}}}}
-        still, by_hand, edited = (self.small(*made[:1], **made[1]).placed_by_the_rules() for made in (
-            ("still", {}), ("hand", {"hand": moved}), ("edited", {"edited": moved})))
-        self.assertEqual(place_of(edited.state.layout, "5"), (22, 0, -1))
-        self.assertNotEqual(place_of(still.state.layout, "5"), place_of(edited.state.layout, "5"))
-        self.assertEqual(drawn(edited).chain, drawn(by_hand).chain)
-        self.assertEqual(place_of(by_hand.state.layout, "5"), place_of(edited.state.layout, "5"))
-
-    def test_the_editors_file_wins_over_the_hand_layer(self):
-        said = lambda at: {"rooms": {"mume:105": {"local": {"space": CAVE, "at": at}}}}
-        made = self.small("both", hand=said([23, 0, -1]), edited=said([22, 0, -1])).placed_by_the_rules()
-        self.assertEqual(place_of(made.state.layout, "5"), (22, 0, -1))
-
-    def test_a_one_room_step_leaves_a_frame_the_editors_file_speaks_of(self):
-        moved = {"rooms": {"mume:105": {"local": {"space": CAVE, "at": [22, 0, -1]}}}}
-        for name, edited, spoken in (("quiet", {}, False), ("room", moved, True), ("space", {"spaces": {CAVE: {"display": "miniature"}}}, True)):
-            small = self.small(name, edited=edited)
-            catalogue = layout_load.load(small.map, small.project, {}, {}, solve.PROPS_LAYER).catalogue
-            self.assertEqual(portal_move.by_editor(catalogue, small.project, CAVE, {"4"}), spoken, name)
+        with tempfile.TemporaryDirectory() as folder:
+            still, hand = (Small(os.path.join(folder, name), hand=said).by_both_paths() for name, said in (("still", None), ("hand", moved)))
+        for before, after in zip(still, hand):
+            self.assertEqual(place_of(after.state.layout, "5"), (22, 0, -1))
+            self.assertNotEqual(place_of(before.state.layout, "5"), place_of(after.state.layout, "5"))
+            self.assertEqual(place_of(before.state.layout, "4"), place_of(after.state.layout, "4"))
 
 
 class OnePlace(unittest.TestCase):

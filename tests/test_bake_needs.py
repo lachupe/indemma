@@ -12,7 +12,7 @@ sys.path.insert(0, ROOT)
 
 from bake import needs, recipe
 from bake.inputs import folk
-from bake.shared import code_ran, overlay_defaults
+from bake.shared import code_ran
 from bake.shared import manifest  # noqa: E402
 from bake import bake_inputs  # noqa: E402
 
@@ -63,12 +63,6 @@ class NeedsBake(unittest.TestCase):
                 write(path, '{"moved": 1}\n')
                 self.assertTrue(self.inputs(tmp, out, seed), rel)
                 write(path, was)
-
-    def test_a_move_saved_in_the_editor_is_a_need(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            seed, out = self.project(tmp)
-            write(os.path.join(tmp, overlay_defaults.EDITOR), '{"rooms": {"mume:1": {"position": {"at": [1, 2, 0]}}}}\n')
-            self.assertEqual(self.inputs(tmp, out, seed), [("world", "input " + overlay_defaults.EDITOR)])
 
     def test_a_step_without_a_record_is_new_and_another_interpreter_alone_is_no_need(self):
         steps = {"a": recipe.Code(entry="x"), "m": recipe.Code(reads=(("done", "*"),))}

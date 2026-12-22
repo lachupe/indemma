@@ -141,7 +141,7 @@ func check_group_refusals() -> void:
 		print("sdraw group's refusals: skipped, no --map")
 		return
 	var tool: Object = load("res://tools/geo_tool.gd").new()
-	var stack: Dictionary = tool.call("stack_for", PackedStringArray(["--shipped"]))
+	var stack: Dictionary = tool.call("stack_for", PackedStringArray())
 	var trouble: String = tool.call("load_world", map_path, stack["layers"], stack["edited"])
 	check(trouble.is_empty(), "The real map loads with the shipped layers: %s" % trouble)
 	if not trouble.is_empty():

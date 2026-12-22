@@ -12,6 +12,4 @@ DEFAULTS = (FOUND, "data/overlays/regions.json", "data/overlays/pandora_seed.jso
             "data/overlays/place_culture.json", "data/overlays/readings_materials.json", "data/overlays/readings_ceilings.json",
             "data/overlays/places_envelopes.json", "data/overlays/readings_climbs.json", "data/overlays/readings.json",
             "data/overlays/house_census.json", "data/overlays/layout_hand.json", "data/overlays/readings_places_over.json")
-EDITOR = "data/world_overlay.json"
-LAYOUT = DEFAULTS + (EDITOR,)
 GROUPS = ("terrain", "regions", "areas", "rooms")

@@ -45,7 +45,8 @@ baseline/exemption, not proof that every listed defect is acceptable forever.
   conversion and its `grow` compatibility marker. Overlay loaders validate typed
   values. A successful JSON parse alone does not validate an overlay's semantics.
 - **Layer order:** inspect `MapOverlay.DEFAULTS` for the complete shipped list.
-  `OverlayIO.stack()` appends the edited file; `load_files()` merges authored
+  The bake reads those and no other file (`overlay_load.shipped()`); in the editor
+  `OverlayIO.stack()` appends the edited file. `load_files()` merges authored
   entries field by field and keeps `found` apart. Saving writes the edited delta,
   not a frozen copy of all shipped data.
 - **Identity:** `mume:`, `map:`, `fp:` and retained `local:` keys have different

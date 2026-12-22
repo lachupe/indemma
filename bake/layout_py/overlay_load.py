@@ -1,4 +1,4 @@
-"""Layer 2 of the layout: the shipped overlay layers and the editor's file over them read, their keys bound to this map's ids and merged as OverlayMerge.load_files()
+"""Layer 2 of the layout: the shipped overlay layers read, their keys bound to this map's ids and merged as OverlayMerge.load_files()
 merges them (tools/found_gd/layout/overlay_merge.gd, src/shared/map/overlay_io.gd, overlay_keys.gd, space_schema.gd, map_overlay.gd), found.json
 kept apart and bound (OverlayKeys.bind_found), each layer's entries noted (OverlayProvenance.note); then what LayoutPipeline.load
 reads of it into the catalogue (RoomLook.open_skies, rock_floors, laid_floors; MapOverlay.house_models)."""
@@ -15,13 +15,12 @@ from bake.layout_py import overlay_check, overlay_schema, space_ids, space_schem
 from bake.layout_py.overlay_schema import GROUPS, SCHEMA, SCHEMA_V3, empty, is_found
 from bake.layout_py.space_ids import bound_key, bound_space_id, stored_key, way_key, way_of
 from bake.room_rules.room_facts import overlay as room_overlay
-from bake.shared import found_layer, overlay_defaults
+from bake.shared import found_layer
 
 RES = "res://"
 FOUND_LAYER = RES + found_layer.REL
 READINGS_SIDES_LAYER = "res://data/overlays/readings_sides.json"
 SPACE_IDS = "data/overlays/space_ids.json"
-GAME_OVERLAY = RES + overlay_defaults.EDITOR
 SKY_OPEN = "open"
 NATURAL = "natural"
 IN_PLACE = "in_place"
@@ -32,17 +31,13 @@ class OverlayError(ValueError):
 
 MAIN_THREAD = 1
 
-def layout_layers(props_path=""):
-    """The one list of layers every layout run of the bake reads, lowest first: the shipped layers, the props layer (its path, where
-    given) right after the sides' readings, and the editor's file last."""
-    layers = [RES + path for path in overlay_defaults.LAYOUT]
+def shipped(props_path=""):
+    """MapOverlay.shipped(): the shipped layers, the props layer (its path, where given) right after the sides' readings."""
+    from bake.shared.overlay_defaults import DEFAULTS as LAYERS
+    layers = [RES + path for path in LAYERS]
     if props_path:
         layers.insert(layers.index(READINGS_SIDES_LAYER) + 1, props_path)
     return layers
-
-
-
-
 
 
 def space_keys(entry, translate):
@@ -241,14 +236,14 @@ def lay_found(overlay, found, stamps, catalogue):
 
 
 def load_files(catalogue, project, props=None, props_path="", found_land=None, layers=None):
-    """OverlayMerge.load_files() over the layout's layers (layout_layers(); `layers` a fixture's own), every layer under the edited one (a
-    bake's load names none edited, the editor's file included): the MapOverlay object. `found_land` the bound found_land.json (layout_found.read_found_land), kept where found.json is."""
+    """OverlayMerge.load_files() over `layers` (MapOverlay.shipped() where None), every layer under the edited one (a bake's load names
+    none edited, the game's overlay included): the MapOverlay object. `found_land` the bound found_land.json (layout_found.read_found_land), kept where found.json is."""
     table_doc = load_json(os.path.join(project, SPACE_IDS))
     table = table_doc["ids"] if isinstance(table_doc, dict) and isinstance(table_doc.get("ids"), dict) else {}
     merged, loaded, found, stamps, unplaced, warnings = empty(), [], {}, {}, {}, []
     index_of, paths = {}, []
-    paths_read = layout_layers(props_path if props is not None else "") if layers is None else layers
-    shipped_defaults = frozenset(RES + path for path in overlay_defaults.DEFAULTS)
+    paths_read = shipped(props_path if props is not None else "") if layers is None else layers
+    shipped_defaults = frozenset(shipped())
     for index, entry in enumerate(paths_read):
         path, source = entry if isinstance(entry, tuple) else (entry, entry)
         props_layer = props is not None and path == props_path
@@ -279,11 +274,6 @@ def load_files(catalogue, project, props=None, props_path="", found_land=None, l
     return make_overlay(merged, base=copy.deepcopy(merged), warnings=warnings, unplaced=unplaced, sources=loaded,
                         found=found, found_land=(found_land or {}) if found else {},
                         provenance_index=index_of, provenance_paths=paths, found_stamps=stamps)
-
-
-def editor_layer(catalogue, project):
-    """The editor's file alone, its keys bound to `catalogue`: what the one-room steps ask before they place a room by the hand layer."""
-    return load_files(catalogue, project, layers=[GAME_OVERLAY]).props["data"]
 
 
 def make_overlay(data, base=None, warnings=None, unplaced=None, sources=None, found=None, found_land=None,

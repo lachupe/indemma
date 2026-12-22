@@ -40,7 +40,7 @@ def rebuild(tx, got, frame, room, moving_key, previous):
         for targets in view["steps"].values():
             selected.update(targets)
     cat = portal_move.catalogue_of(got, selected)
-    if cat is None or portal_move.by_editor(cat, got.project, frame, members):
+    if cat is None:
         return None
     direction = ml.side_of(space["front_way"]["dir"])
     if direction < 0:

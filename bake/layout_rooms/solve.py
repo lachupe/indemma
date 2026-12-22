@@ -105,13 +105,12 @@ def seated(state, map_path, people, props, project=PROJECT, land=None):
     from bake.room_rules.room_facts.overlay import Overlay
     from bake.room_rules.room_facts.people import People
     from bake.room_rules.room_facts.world import World
-    from bake.shared.overlay_defaults import LAYOUT
     from bake.ways import ground_placed, placed_ways
     catalogue, overlay, layout = state.catalogue, state.overlay, state.layout
     rooms = rule_catalogue(catalogue)
     readers = layout_emit.Readers(catalogue, overlay, layout)
     emit = layout_emit.Emit(catalogue, overlay, readers)
-    world = World(rooms, Overlay.load(rooms, project, LAYOUT, props), People.of_doc(rooms, people), layout_emit.LiveLayout(emit))
+    world = World(rooms, Overlay.load(rooms, project, props=props), People.of_doc(rooms, people), layout_emit.LiveLayout(emit))
     world.prepare()
     positions = {rid: tuple(rooms.rooms[rid]["coord"]) for rid in rooms.keys}
     ground = land_layout.Land.of_surface(land.surface, land.source) if land is not None else land_layout.SampledLand(no_land())

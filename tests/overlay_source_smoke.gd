@@ -4,14 +4,13 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 
-const NAMES: Array[String] = ["world_overlay.json", "GAME_OVERLAY", "DEFAULT_OVERLAY", "user_overlay("]
+const NAMES: Array[String] = ["world_overlay.json", "GAME_OVERLAY"]
 
 const ALLOWED: Dictionary[String, int] = {
 	"res://tests/map_source.gd": 1,
 	"res://tests/test_support.gd": 1,
 	"res://tests/overlay_source_smoke.gd": 4,
 	"res://tests/demo_studio_smoke.gd": 3,
-	"res://tools/geo_tool.gd": 5,
 	"res://tools/terrain_faults_probe.gd": 1,
 }
 

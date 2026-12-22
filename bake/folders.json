@@ -580,7 +580,6 @@
       "data/world/bake.json",
       "data/world/map_lineage.json",
       "data/world/rule_settings.json",
-      "data/world_overlay.json",
       "src/runtime/houses/sentry_box.tscn"
      ]
     }
@@ -1073,8 +1072,7 @@
       "data/vocab/directions.json",
       "data/vocab/space_kinds.json",
       "data/vocab/step_words.json",
-      "data/world/bake.json",
-      "data/world_overlay.json"
+      "data/world/bake.json"
      ]
     },
     "way_seat": {
@@ -1095,8 +1093,7 @@
       "data/vocab/directions.json",
       "data/vocab/space_kinds.json",
       "data/vocab/step_words.json",
-      "data/world/bake.json",
-      "data/world_overlay.json"
+      "data/world/bake.json"
      ]
     },
     "way_gates": {
@@ -1560,8 +1557,7 @@
       "data/vocab/terrain_kinds.json",
       "data/world/bake.json",
       "data/world/map_lineage.json",
-      "data/world/rule_settings.json",
-      "data/world_overlay.json"
+      "data/world/rule_settings.json"
      ]
     },
     "land_cells": {
@@ -1629,8 +1625,7 @@
       "data/vocab/terrain_kinds.json",
       "data/world/bake.json",
       "data/world/map_lineage.json",
-      "data/world/rule_settings.json",
-      "data/world_overlay.json"
+      "data/world/rule_settings.json"
      ]
     }
    }

@@ -33,8 +33,8 @@ What the overlay's sections mean is in `docs/current/map-layout.md`.
 | `tools/place_by_hand.py`, `tools/place_by_hand/*.json` | Writes a spec of hand placements into `data/overlays/layout_hand.json` |
 | `tools/rooms_where.gd`, `tools/rooms_where_diff.py` | Where rooms stand, before and after a placement |
 | `tools/geometry_check.py` | Compares two `tools/arrow_census.gd` census files |
-| `data/world_overlay.json` | The user's overlay, the default file the editor opens and saves (never written from a worktree). Every layout run of the bake reads it last (`overlay_load.layout_layers()`), so a saved move counts in the next bake |
-| `data/overlays/layout_hand.json` | The shipped hand layer (`geo --shipped`, `place_by_hand.py`) |
+| `data/world_overlay.json` | The file the game's prop editor opens and saves by default. It is no layer of the world: no bake step reads it (never written from a worktree) |
+| `data/overlays/layout_hand.json` | The shipped hand layer, the one file for a move a person gives (`place_by_hand.py`, `geo` without `--overlay`) |
 | `user://share/outbox/` | Requests and play updates waiting to upload to the Worker |
 | `user://share/sent.txt` | The ids the Worker took from this machine, `<kind>:<id>` a line: an update with the same content id is not queued again (`FindsShare.was_sent()`) |
 | `user://overlay-recovery.json`, `user://geo-journal/` | Unsaved changes after a crash; geo's apply journal |
@@ -131,7 +131,7 @@ session places the body by MUME's `serverId` alone and does not compare MMapper'
 
 ## The overlay file
 
-- **Default.** `data/world_overlay.json` (`OverlaySchema.GAME_OVERLAY`), unless another was loaded (`map-loader.json`
+- **Default.** The game's prop editor opens `data/world_overlay.json` (`OverlaySchema.GAME_OVERLAY`), which the bake does not read, unless another was loaded (`map-loader.json`
   in `user://` remembers it). It is read from `res://` only: no build writes the checkout (ADR 0183). A save of a
   project file goes to `user://overlays/<name>` (`OverlayDocument.save_target()`), which is then the open overlay;
   Save overlay as… writes any other path as given. Default overlay goes back to the shipped file.
@@ -358,10 +358,10 @@ room is raised by `mraise` as before; both commands refuse a room of a space (`n
 
 ## From the shell: tools/geo.gd
 
-`./run.sh --headless --no-header --script tools/geo.gd -- --map=PATH [--overlay=PATH ...] [--shipped] [--json]
+`./run.sh --headless --no-header --script tools/geo.gd -- --map=PATH [--overlay=PATH ...] [--json]
 COMMAND`. It loads the map and the overlay stack as the game does (`GeoTool.load_world()`), so it refuses what the
-game refuses. `--overlay` is repeatable, the last one written; with none, the overlay the explorer last opened, else
-`data/world_overlay.json`; `--shipped` writes `data/overlays/layout_hand.json`. The running explorer takes a write up
+game refuses. `--overlay` is repeatable, the last one written; with none, it writes the hand layer,
+`data/overlays/layout_hand.json`. The running explorer takes a write up
 through its file watch.
 
 | Command | What |

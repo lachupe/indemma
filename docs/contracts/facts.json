@@ -8355,9 +8355,9 @@
   },
   {
    "id": "layout.layers",
-   "sees": "which layer files a layout run of the bake reads and in what order: the shipped layers, the props layer after the sides' readings, and the editor's file (data/world_overlay.json) last, so a move saved in the editor counts from the first layout step to the one the game draws. found.json is made without the editor's file (found_fresh.py found_layers(), found_tool.gd): its stamps are of the shipped layers",
+   "sees": "which layer files a layout run of the bake reads and in what order: the shipped layers, and the props layer after the sides' readings. A move a person gives stands in one of them, the hand layer (data/overlays/layout_hand.json). data/world_overlay.json, which the game's prop editor opens, is no layer and no step of the bake names it",
    "stage": "3 bake Python",
-   "owner": "bake/layout_py/overlay_load.py:layout_layers",
+   "owner": "bake/layout_py/overlay_load.py:shipped",
    "record": "",
    "readers": [
     "bake/layout_py/layout_load.py",
@@ -8368,16 +8368,16 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\b(?:game_layers|tool_layers)\\(|\\boverlay_load\\.(?:shipped|stack)\\(",
+     "pattern": "\\bworld_overlay\\b|\\b(?:game_layers|tool_layers)\\(",
      "paths": [
-      "bake/**/*.py"
+      "bake/**/*"
      ],
      "allow": [],
      "known": [],
      "removed_by": "FIX.1401",
      "sample": [
-      "layers=game_layers(props_path if props is not None else \"\")",
-      "layers = overlay_load.shipped(props_path)"
+      "GAME_OVERLAY = \"data/world_overlay.json\"",
+      "layers=game_layers(props_path if props is not None else \"\")"
      ]
     }
    ],

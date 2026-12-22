@@ -41,15 +41,6 @@ def catalogue_of(got, selected):
     return catalogue
 
 
-def by_editor(catalogue, project, frame, members):
-    """Whether the editor's file, which lies over the hand layer, says anything of `frame` or of a room in it."""
-    from bake.layout_py import overlay_load
-    from bake.layout_rooms import solve
-    said = overlay_load.editor_layer(solve.rule_catalogue(catalogue), project)
-    placed = (entry["local"].get("space") for entry in said["rooms"].values() if isinstance(entry.get("local"), dict))
-    return frame in said["spaces"] or not members.isdisjoint(said["rooms"]) or frame in placed
-
-
 HOUSE = ("stands", "house", "house_front", "house_key", "keeps_inside")
 
 
@@ -58,7 +49,6 @@ def buildings(tx, got, catalogue):
     from bake.room_rules.room_facts.overlay import Overlay
     from bake.room_rules.room_facts.people import People
     from bake.room_rules.room_facts.world import World
-    from bake.shared.overlay_defaults import LAYOUT
     rooms = solve.rule_catalogue(catalogue)
     people = {}
     for key, rid in rooms.ids.items():
@@ -68,7 +58,7 @@ def buildings(tx, got, catalogue):
     props = {key: row for key in rooms.ids if (row := tx.get("props_room", key))}
     readers = layout_emit.Readers(catalogue, None, catalogue.layout)
     emit = layout_emit.Emit(catalogue, None, readers)
-    world = World(rooms, Overlay.load(rooms, got.project, LAYOUT, props), People(people), layout_emit.LiveLayout(emit))
+    world = World(rooms, Overlay.load(rooms, got.project, props=props), People(people), layout_emit.LiveLayout(emit))
     world.prepare()
     readers.attach(world)
     return emit
@@ -136,7 +126,7 @@ def move(tx, got, key, frame, space):
     if not isolated(moving, before, space):
         return None
     catalogue = catalogue_of(got, selected)
-    if catalogue is None or by_editor(catalogue, got.project, frame, keys.keys()):
+    if catalogue is None:
         return None
     hand = {rid: tx.get("entry", input_view.LAYOUT_ROOM + k) or {} for rid, k in keys.items()}
     positions = layout_found.room_positions({"rooms": hand})

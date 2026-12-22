@@ -186,11 +186,10 @@ class FoundStatusTests(unittest.TestCase):
     def test_shipped_layer_list_matches_default_current_stamps(self):
         from bake.layout_py import overlay_load
         from bake.shared import map_seed
-        from bake.shared.overlay_defaults import DEFAULTS
         seed = os.path.join(self.tmp.name, "seed")
         map_seed.write(seed, map_seed.Seed([("version", "1")], [map_seed.Room("mm:1", [("id", "1"), ("name", "A room"), ("coord", "0 0 0"), ("terrain", "INDOORS")])], []))
         default_stamps = found_fresh.current_stamps(seed)
-        explicit_stamps = found_fresh.current_stamps(seed, layer_paths=[overlay_load.RES + path for path in DEFAULTS])
+        explicit_stamps = found_fresh.current_stamps(seed, layer_paths=list(overlay_load.shipped()))
         self.assertEqual(default_stamps, explicit_stamps)
 
 
