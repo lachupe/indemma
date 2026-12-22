@@ -5,7 +5,11 @@ status: "open"
 priority: "P2"
 area: "hud"
 renamed_from: []
-owner: "unassigned"
+owner: "Client"
+stage: "in-progress"
+branch: "feat/370-place-actions-1222"
+worktree: "mume3d-c370"
+assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-c370", "branch": "feat/370-place-actions-1222", "started": "2026-12-22T01:32:10Z"}
 ---
 
 # FEAT.370 — Client language 5: place actions (room, mob, item) in the quick panel
