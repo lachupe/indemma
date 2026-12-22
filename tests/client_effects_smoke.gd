@@ -303,7 +303,9 @@ func thing_rows() -> Dictionary[String, Array]:
 				return sent == ["kill sam"]},
 			{"line": "#target clear", "holds": func() -> bool: return app.combat.targets.selected == -1 and not engine.vars.has("target")}],
 		"card": [{"line": "#card orc", "before": func() -> void: app.thing_card.close(),
-			"holds": func() -> bool: return app.thing_card.up() and app.thing_card.key == ORC}, {"line": "#card unicorn", "bad": true}],
+			"holds": func() -> bool:
+				print("CARD up=%s key=%s seen=%s placed=%s away=%s view=%s taken=%s fight=%s large=%s" % [app.thing_card.up(), app.thing_card.key, app.thing_card.occupants.visible, app.body_view.body_room, app.session_controller.ports.session.game_away(), app.camera_controller.mode(), app.thing_card.pointer_taken(), app.session_controller.ports.session.gate.in_fight_self(), app.hud.map_large])
+				return app.thing_card.up() and app.thing_card.key == ORC}, {"line": "#card unicorn", "bad": true}],
 		"assist": [{"line": "#assist", "before": func() -> void: app.combat.targets.select(SAM), "sends": ["assist sam"]}],
 		"rescue": [{"line": "#rescue sam", "sends": ["rescue sam"]}],
 		"change": [{"line": "#change mood brave", "sends": ["change mood brave"]}, {"line": "#change nope 1", "bad": true}],
@@ -498,7 +500,7 @@ func by_button(text: String) -> void:
 func by_event(text: String) -> void:
 	if not engine.wants_event("room"):
 		commands.run_typed("#event >probe room={tell Kili $event.name}")
-	commands.hear_event("room", {"name": text})
+	engine.hear_event("room", {"name": text})
 
 func by_timer(text: String) -> void:
 	engine.run_rule("action probe", "#in probe (1000) tell Kili $1", {"1": text})
