@@ -97,3 +97,7 @@ On merge/client-1222 @ a5b0c00eb3 the touched smokes are green (line_fates, log_
 ## Asked by the user 2026-12-22
 
 The user asked whether the profile creation form was reworked, as a screenshot looked like the older one. Checked: main still has the form of 2026-12-13; merge/client-1222 adds only the first setup page and the choice of rules, and takes nothing out. new-profile-starter.png of 09:40 looked old because the capture tool drew the form without its window, spread over the screen and under the HUD; the tool is repaired (f5cc2bb702). Retaken with the full run.
+
+## Confirmed by the user 2026-12-22
+
+The user confirmed that the profile form of 2026-12-13 is the good one: "Yes, the screenshot on the left looked ok." What surprised was the place of the form (the map around it), its position and its stretch, all from the capture tool. The retaken picture must show the form in its own window, centred, with nothing of the HUD over it. This is not a verdict on the new setup page.
