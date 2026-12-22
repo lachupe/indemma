@@ -65,3 +65,7 @@ Capture rooms: 117063
 ## Note 2026-12-22
 
 2026-12-22: fresh review on 5455abf53b: FIX FIRST. Thicket sides (side_draw.gd leaves()) are drawn at saturation 1.0, so the brown twigs would turn green there (<storage>/topics/vegetation-1221/review-fix1414.md). Gate stopped, correction under way.
+
+## Note 2026-12-22
+
+2026-12-22: corrected at 0fd216aff3: side thickets take the side trees' muting (side_draw.gd leaves()); gate lime-gate-1414 queued behind the oak's, second review running.
