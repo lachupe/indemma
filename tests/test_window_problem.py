@@ -1,0 +1,331 @@
+"""A height window's problem (bake/land/solve_prepare.py) is all its solve (bake/land/window_solve.py) takes: solved from the cut problem a window
+gives what it gives from the whole map, the solve opens no file, asks no store and runs nothing that prepares, it leaves the problem as it was, and
+a room the problem does not hold stops it."""
+import copy
+import dataclasses
+import json
+import os
+import pickle
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+from PIL import Image
+
+TESTS = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(TESTS)
+sys.path.insert(0, TESTS)
+sys.path.insert(0, ROOT)
+
+import test_warm_read_back as warm  # noqa: E402
+
+from bake.inputs.spaces import way_in_of  # noqa: E402
+from bake.land import arda_cache, landform_field, solve_prepare, solve_regions, story, window_solve  # noqa: E402
+from bake.land.held import Held, NotHeld  # noqa: E402
+from bake.land.knowledge import LAYER_DEFAULTS  # noqa: E402
+from bake.land.land_lay import SMALL_METRES, prior_at  # noqa: E402
+from bake.land.readings import readings_settings  # noqa: E402
+from bake.land.room_heights import main_body, occupied_cells  # noqa: E402
+from bake.land.warp import DEM_LEFT, DEM_TOP  # noqa: E402
+from bake.shared import code_ran, native, reads, snapshots, solver, stage_clocks  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
+from bake.side_plan import side_hand  # noqa: E402
+from bake.sockets import gem_nodes  # noqa: E402
+
+WIDE, DEEP, EDGE = 16, 5, 8
+PREPARING = ("bake/sockets/", "bake/side_plan/", "bake/world_bake.py", "bake/land/solve_prepare.py", "bake/land/solve_stage.py")
+
+
+def said(value):
+    if isinstance(value, dict):
+        return ["dict", [[said(k), said(v)] for k, v in value.items()]]
+    if isinstance(value, (set, frozenset)):
+        return ["set", sorted(repr(said(v)) for v in value)]
+    if isinstance(value, (list, tuple)):
+        return ["list", [said(v) for v in value]]
+    if dataclasses.is_dataclass(value):
+        return [[field.name, said(getattr(value, field.name))] for field in dataclasses.fields(value)]
+    return value.hex() if isinstance(value, float) else repr(value)
+
+
+class Everywhere:
+    def __init__(self, prior_of):
+        self.prior_of = prior_of
+
+    def __getitem__(self, place):
+        return self.prior_of(*place)
+
+
+def uncut(rooms, begun, heights, prior_of, shifts, face_lines, cliffs):
+    stood = frozenset(begun.solve_body - begun.solve_out)
+    ids = [i for i, room in rooms.items() if i in stood and room["z"] == 0]
+    return window_solve.Problem(
+        rooms=rooms, stood=stood, body=stood.difference(begun.beds), heights=heights, prior=Everywhere(prior_of),
+        occupied=occupied_cells(rooms, begun.layer["absent"]), seen=gem_nodes.seen_table(rooms, ids, begun.stand_in), way_in=begun.way_in,
+        layer=begun.layer, readings=begun.readings, land=begun.land, faces_across=side_hand.faces_across(face_lines, rooms, set(ids)),
+        story=begun.story, spaces=begun.spaces, shifts=shifts, sea_cliffs=frozenset(cliffs), sea_level=float(heights["height_curve"][0][1]))
+
+
+def with_the_map_beside(payload, beside):
+    payload["rh_height"].update(beside.prior)
+    payload["height"].update(solver.on_grid(dict(beside.prior)))
+    return payload
+
+
+def comparable(payload):
+    payload = copy.deepcopy(payload)
+    forms = payload["solve"].pop("landform")
+    payload["solve"]["hills"].pop("rooms")
+    solved = payload["neighbours"].keys()
+    return said([payload, {i: form for i, form in forms.items() if i in solved}])
+
+
+def asks_no_store(*_args, **_kwargs):
+    raise AssertionError("a window's solve asked the store")
+
+
+def solved_and_watched(problem):
+    native.story_sweeps()
+    with (reads.recording() as made, code_ran.step("window solve") as ran, mock.patch.object(Store, "__init__", asks_no_store)):
+        payload = window_solve.solve(problem)
+    return payload, made.rows(), sorted(os.path.relpath(path, os.path.realpath(ROOT)) for path in ran.files)
+
+
+def at(x, y):
+    return str(100 * (y + 1) + x + 1)
+
+
+def made_up_map():
+    """A grid of WIDE x DEEP rooms: a river east along the middle row, a tunnel over the window's edge, and room 950 of a space north of the top row."""
+    ways = (("east", (1, 0)), ("west", (-1, 0)), ("north", (0, 1)), ("south", (0, -1)))
+    rooms = {}
+    for y in range(DEEP):
+        for x in range(WIDE):
+            terrain = "WATER" if y == 2 else "TUNNEL" if y == 3 and x in (EDGE - 1, EDGE) else "HILLS" if y == 4 else "FIELD"
+            exits = [(way, [at(x + dx, y + dy)], ["EXIT", "FLOW"] if y == 2 and way == "east" else ["EXIT"])
+                     for way, (dx, dy) in ways if 0 <= x + dx < WIDE and 0 <= y + dy < DEEP]
+            rooms[at(x, y)] = {"name": "River" if y == 2 else "Ground", "server": "", "terrain": terrain, "x": x, "y": y, "z": 0, "area": "",
+                               "exits": exits, "desc": "The path climbs steeply to the east." if (x + y) % 5 == 0 else ""}
+    rooms["950"] = {"name": "Cave", "server": "", "terrain": "TUNNEL", "x": 3, "y": DEEP, "z": 0, "area": "", "desc": "",
+                    "exits": [("south", [at(3, 4)], ["EXIT"])]}
+    rooms[at(3, 4)]["exits"].append(("north", ["950"], ["EXIT"]))
+    rooms[at(1, 0)]["exits"].append(("up", [at(4, 0)], ["EXIT"]))
+    return rooms
+
+
+def fact(name, kind, a, b, value, **more):
+    return dict({"id": name, "kind": kind, "a": a, "b": b, "value": value, "sigma": 0.8}, **more)
+
+
+def made_up_layer(rooms):
+    peak = fact("rd:1", "peak", at(5, 1), None, 0.0, source="room_desc", rank=6)
+    rises = [fact("xd:1", "rise", at(6, 1), at(7, 1), 1.5, source="exit_desc", rank=3), fact("xd:2", "rise", at(9, 1), at(10, 1), 1.0, source="exit_desc", rank=3)]
+    near = {"name": "near", "kind": "surface", "draft": False, "mask": {at(x, y) for x in range(5, 11) for y in (0, 1)}, "facts": [peak, *rises],
+            "pins": {}, "veto": set(), "settings": dict(LAYER_DEFAULTS, climbs=[{"rooms": [at(14, 1), at(15, 1)], "limit": 5.0}],
+                                                       drops=[{"room": at(13, 1), "side": "south", "depth": 4.0}])}
+    far = {"name": "far", "kind": "surface", "draft": True, "mask": {at(x, 4) for x in range(12, WIDE)}, "facts": [], "pins": {}, "veto": {"xd:9"},
+           "settings": dict(LAYER_DEFAULTS, drops=[{"room": at(EDGE, 1), "side": "west", "depth": 6.0}])}
+    return {"areas": [near, far], "surface": [near, far], "absent": set(), "key_of": {i: "mume:" + i for i in rooms}, "report": {}}
+
+
+def made_up_readings():
+    said_so = {"basis": "stated", "rise": None, "from": ""}
+    facts = [fact("a", "rise", at(2, 1), at(3, 1), 2.0, **said_so), fact("b", "rise", at(12, 1), at(13, 1), 2.0, **said_so),
+             fact("c", "rise", at(4, 1), at(4, 0), 1.0, **said_so), fact("d", "rise", at(9, 0), at(11, 0), 1.0, **said_so),
+             fact("e", "rise", at(EDGE - 1, 0), at(EDGE, 0), 1.0, **said_so)]
+    return {"settings": readings_settings({"readings": {"mode": "soft"}}), "facts": facts, "veto": {"c"}, "report": {"file": "made up", "facts": 5}}
+
+
+def made_up_land():
+    def side(across):
+        return {"edge": "face", "nb": across}
+    rows = {at(x, 4): {"edges": {"s": side(at(x, 3))}} for x in (1, 2, 12, 13)}
+    rows[at(2, 4)]["summit_sides"] = {at(2, 3): "below", at(1, 4): "below"}
+    rows[at(EDGE - 1, 4)] = {"edges": {}, "summit_sides": {at(EDGE - 1, 3): "below"}}
+    rows[at(EDGE, 4)] = {"edges": {}, "summit_sides": {at(EDGE - 1, 4): "level", at(EDGE + 1, 4): "level"}}
+    rows[at(EDGE + 1, 4)] = {"edges": {}}
+    hills = [{"members": [at(1, 4), at(2, 4)], "summits": [at(2, 4)]}, {"members": [at(EDGE - 1, 4), at(EDGE, 4)], "summits": [at(EDGE - 1, 4)]},
+             {"members": [at(12, 4), at(13, 4)], "summits": [at(12, 4)]}]
+    canyons = [{"members": [at(14, 0)], "rooms": {at(14, 0): {"depth": 3.0, "walls": {"n": "wall"}}}},
+               {"members": [at(2, 0)], "rooms": {at(2, 0): {"depth": 2.0, "walls": {"s": "wall"}}}}]
+    return landform_field.from_docs({"hill": hills, "trench": canyons}, {"rooms": rows})
+
+
+def statement(name, kind, *rooms, **more):
+    return dict({"id": name, "kind": kind, "rooms": list(rooms), "reason": "test", "author": "test", "made": "2026-12-22"}, **more)
+
+
+SILENT = {"id": "HQ.1", "rooms": [at(5, 4)], "reason": "test", "author": "test", "made": "2026-12-22", "undo": "drop it"}
+
+
+class MadeUp:
+    """The window of the rooms west of EDGE on made_up_map(), begun as solve_prepare.begin() begins one."""
+
+    def __init__(self, change=None):
+        self.rooms = made_up_map()
+        if change is not None:
+            change(self.rooms)
+        with open(os.path.join(ROOT, "tests", "fixtures", "bake_recipe.json"), encoding="utf-8") as handle:
+            self.heights = dict(json.load(handle)["heights"], silent=[SILENT])
+        spaces = {"space:cave": {"front": at(3, 4), "rooms": {"950"}, "stands_front": True}, "space:far": {"front": at(15, 4), "rooms": set()}}
+        body, way_in, stand_in = {i for i, room in self.rooms.items() if room["x"] < EDGE}, way_in_of(spaces), gem_nodes.StandIn({})
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "heights_hand.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump({"statements": [statement("HS.1", "above", at(5, 3), at(5, 4), by_at_least=2.0, by_at_most=3.0),
+                                          statement("HS.2", "level", at(6, 0), at(6, 1), anchor=at(6, 0)),
+                                          statement("HS.3", "above", at(0, 0), at(15, 0), by_at_least=2.0),
+                                          statement("HS.4", "above", at(12, 0), at(13, 0), by_at_least=2.0)]}, handle)
+            begun = story.story_begin(self.rooms, body, {"950"}, path, stand_in=stand_in, way_in=way_in)
+        begun["settle_floors"] = {at(4, 3), at(14, 3)}
+        self.begun = solve_prepare.Begun(
+            layer=made_up_layer(self.rooms), in_spaces={"950"}, house_rooms=set(), spaces=spaces, solve_out={"950"}, way_in=way_in, beds={},
+            stand_in=stand_in, solve_body=body, id_of_key={}, story=begun, readings=made_up_readings(), land=made_up_land())
+        self.rest = ({at(1, 1): 0.5, at(14, 1): 2.0}, [(at(6, 4), "north", "down", 3.0, "FL.1")], {(at(0, 1), "west"), (at(15, 0), "north")})
+
+    @staticmethod
+    def prior_of(x, y):
+        return 12.0 + 1.3 * ((3 * x + 5 * y) % 7) + 0.4 * x
+
+    def cut(self):
+        return solve_prepare.cut(self.rooms, self.begun, self.heights, self.prior_of, *self.rest)
+
+    def whole(self):
+        return uncut(self.rooms, self.begun, self.heights, self.prior_of, *self.rest)
+
+
+class CutFromTheWhole(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.made = MadeUp()
+        cls.problem, cls.beside = cls.made.cut()
+
+    def test_the_cut_problem_gives_what_the_whole_map_gives(self):
+        whole = with_the_map_beside(window_solve.solve(self.made.whole()), self.beside)
+        payload = solve_prepare.completed(window_solve.solve(self.problem), self.beside)
+        self.assertEqual(comparable(payload), comparable(whole))
+
+    def test_the_payload_names_the_landform_of_rooms_beyond_the_window(self):
+        forms = solve_prepare.completed(window_solve.solve(self.problem), self.beside)["solve"]["landform"]
+        self.assertEqual(list(forms), list(landform_field.side_forms(self.made.begun.land)))
+        self.assertEqual(forms[at(13, 4)], {"landform": "flank", "hill_lift": 0.0})
+
+    def test_the_problem_holds_its_rooms_and_those_they_lead_to_in_the_maps_order(self):
+        rooms, stood = self.problem.rooms, self.problem.stood
+        self.assertEqual(list(rooms), [i for i in self.made.rooms if i in rooms.keys()])
+        reached = {t for i in stood for _way, targets, _flags in self.made.rooms[i]["exits"] for t in targets}
+        self.assertLessEqual(stood | reached, rooms.keys())
+        self.assertNotIn(at(13, 3), rooms.keys())
+
+    def test_the_solve_reads_nothing_and_runs_nothing_that_prepares(self):
+        _payload, read, ran = solved_and_watched(self.problem)
+        self.assertEqual(read, [])
+        self.assertIn("bake/land/window_solve.py", ran)
+        self.assertEqual([path for path in ran if path.startswith(PREPARING)], [])
+
+    def test_a_second_solve_of_the_problem_is_the_first_and_leaves_it_as_it_was(self):
+        before = said(self.problem)
+        first = said(window_solve.solve(self.problem))
+        self.assertEqual(said(window_solve.solve(self.problem)), first)
+        self.assertEqual(said(self.problem), before)
+
+    def test_a_problem_sent_to_another_process_is_the_same_problem(self):
+        again = pickle.loads(pickle.dumps(self.problem))
+        self.assertEqual(said(again), said(self.problem))
+        with self.assertRaises(NotHeld):
+            again.rooms.get(at(13, 3))
+
+    def test_a_room_left_out_stops_the_solve(self):
+        short = Held("rooms", self.made.rooms, self.problem.stood)
+        with self.assertRaises(NotHeld):
+            window_solve.solve(dataclasses.replace(self.problem, rooms=short))
+
+    def test_a_place_without_a_prior_stops_the_solve(self):
+        with self.assertRaises(NotHeld):
+            window_solve.solve(dataclasses.replace(self.problem, prior=Held("prior", {}, ())))
+
+    def test_a_room_out_of_reach_changes_nothing_of_the_problem(self):
+        def far_away(rooms):
+            rooms[at(13, 3)].update(terrain="MOUNTAINS", name="Peak")
+            rooms["999"] = dict(rooms[at(13, 3)], x=40, y=40, exits=[])
+        problem, beside = MadeUp(far_away).cut()
+        self.assertEqual(said(problem), said(self.problem))
+        self.assertIn("999", beside.prior)
+
+
+class HeldKeys(unittest.TestCase):
+    def setUp(self):
+        self.held = Held("rooms", {"1": "a", "2": "b", "3": "c"}, {"3", "1", "9"})
+
+    def test_it_holds_what_is_in_reach_in_the_sources_order(self):
+        self.assertEqual((list(self.held), len(self.held), self.held["1"], self.held.get("3")), (["1", "3"], 2, "a", "c"))
+
+    def test_a_key_in_reach_the_source_lacks_is_absent(self):
+        self.assertNotIn("9", self.held)
+        self.assertEqual(self.held.get("9", "none"), "none")
+        with self.assertRaises(KeyError):
+            self.held["9"]
+
+    def test_a_key_left_out_stops_every_question(self):
+        for held in (self.held, self.held.copy(), copy.copy(self.held), copy.deepcopy(self.held), pickle.loads(pickle.dumps(self.held))):
+            for ask in (lambda h: h["2"], lambda h: h.get("2"), lambda h: h.get("2", 0), lambda h: "2" in h):
+                with self.assertRaises(NotHeld):
+                    ask(held)
+
+    def test_it_is_not_to_be_changed(self):
+        for change in (lambda h: h.update({"2": 1}), lambda h: h.setdefault("2", 1), lambda h: h.pop("1"), lambda h: h.__setitem__("1", 2)):
+            with self.assertRaises(TypeError):
+                change(self.held)
+
+
+class Slope(warm.FlatGrid):
+    def __call__(self, x, y):
+        return (DEM_LEFT + (1000 + x) * SMALL_METRES) / 1000.0, (DEM_TOP - (1000 + y) * SMALL_METRES) / 1000.0
+
+
+def make_slope(rooms, recipe, dem_path, gis_root, margin, pictures):
+    small = Image.linear_gradient("L").resize((2000, 2000)).transpose(Image.Transpose.ROTATE_90)
+    return {"fit_report": {"named": [], "curve_points": 0}, "grid": Slope(), "small": small}
+
+
+def solve_and_compare(ctx, block):
+    heights, small = ctx.recipe["heights"], snapshots.Pixels(ctx.arda["small"])
+    body, _groups = main_body(ctx.rooms, heights["displaced_cut"])
+    problem, beside = solve_prepare.prepare(ctx, body, block)
+    payload, read, ran = solved_and_watched(problem)
+    begun = solve_prepare.begin(ctx, solve_regions.window_body(ctx.rooms, body, block), stage_clocks.Laps())
+    whole = uncut(ctx.rooms, begun, heights, lambda x, y: prior_at(ctx.grid, small, heights["sea_value"], heights["height_curve"], x, y),
+                  ctx.story_shifts, [], set())
+    return {"read": read, "ran": ran, "solved": len(problem.stood), "cut": comparable(solve_prepare.completed(payload, beside)),
+            "whole": comparable(with_the_map_beside(window_solve.solve(whole), beside))}
+
+
+class ThroughTheBake(warm.Fixture, unittest.TestCase):
+    """The windows of the made-up map of test_warm_read_back.py, prepared by the bake's own prepare() in the bake's own workers."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.start()
+        cls.write_map({2: "HILLS", 3: "HILLS", 10: "WATER", 11: "WATER", 30: "TUNNEL", 31: "TUNNEL", 45: "MOUNTAINS"})
+        with (mock.patch.object(arda_cache, "make", make_slope), mock.patch.object(warm, "solve_window", solve_and_compare),
+              mock.patch.object(solve_prepare, "log", lambda *a: None)):
+            cls.baked = cls.bake(extra=("--areas", "none"))
+
+    def windows(self):
+        return [(name, block, row) for name in warm.PASSES for block, row in self.baked[name][1].items()]
+
+    def test_every_window_from_its_cut_problem_is_the_one_from_the_whole_map(self):
+        self.assertGreater(len(self.windows()), len(warm.PASSES))
+        for name, block, row in self.windows():
+            self.assertGreater(row["solved"], 0, (name, block))
+            self.assertEqual(row["cut"], row["whole"], (name, block))
+
+    def test_no_windows_solve_reads_a_file(self):
+        for name, block, row in self.windows():
+            self.assertEqual(row["read"], [], (name, block))
+            self.assertEqual([path for path in row["ran"] if path.startswith(PREPARING)], [], (name, block))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -171,7 +171,7 @@ class Fixture:
             return 0
 
     @classmethod
-    def bake(cls, story_cache="off", passes=PASSES):
+    def bake(cls, story_cache="off", passes=PASSES, extra=()):
         """One bake as a process of its own would run it: a new scratch folder, nothing held in memory, the reads from the start."""
         work = tempfile.mkdtemp(prefix="release-bake.", dir=cls.scratch)
         found = os.path.join(work, "found.json")
@@ -192,7 +192,7 @@ class Fixture:
         write_json(found, cls.found)
         argv = ["--map", cls.map, "--arda", cls.arda, "--found", found, "--story-passes", str(len(PASSES)),
                 "--tile-pieces",
-                "--readings", "off", "--story-cache", story_cache, "--out", os.path.join(work, "land")]
+                "--readings", "off", "--story-cache", story_cache, "--out", os.path.join(work, "land"), *extra]
         arda_cache._MEMORY.clear()
         cls.seen = []
         cls.recording_after_windows = []
