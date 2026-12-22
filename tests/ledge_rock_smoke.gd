@@ -86,19 +86,21 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_land_rock() -> void:
+	var folder: String = test_path("ledge_rock_land")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var file := FileAccess.open_compressed(folder.path_join(LandInputsFile.FILE), FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
+	file.store_var({"format": LandInputsFile.FORMAT, "version": LandInputsFile.VERSION, "box": Rect2(10, 20, 2, 2), "palette": {}, "plate_cuts": [],
+		"held_rooms": {}, "country": PackedByteArray([0, 0, 0, 0]), "owned": PackedByteArray([0, 0, 0, 0]),
+		"rock": PackedByteArray([93, 96, 100, 76, 106, 86, 81, 128, 98, 98, 94, 127, 0, 0, 0, 0])})
+	file.close()
 	var inputs := LandInputsFile.new()
-	inputs.west = 10
-	inputs.north = 20
-	inputs.width = 2
-	inputs.height = 2
-	inputs._rock = PackedByteArray([93, 96, 100, 76, 106, 86, 81, 128, 98, 98, 94, 127, 0, 0, 0, 0])
-	LandRock.hold(inputs)
-	var grey: Color = LandRock.held_at(Vector3i(10, 20, 0))
-	var brown: Color = LandRock.held_at(Vector3i(11, 20, 0))
-	var plain: Color = LandRock.held_at(Vector3i(10, 19, 3))
+	check(inputs.read_in(folder).is_empty(), "LAND: the made-up land is read")
+	var grey: Color = inputs.rock_at(Vector3i(10, 20, 0))
+	var brown: Color = inputs.rock_at(Vector3i(11, 20, 0))
+	var plain: Color = inputs.rock_at(Vector3i(10, 19, 3))
 	check(grey.is_equal_approx(Color8(93, 96, 100)) and brown.is_equal_approx(Color8(106, 86, 81)) and plain.is_equal_approx(Color8(98, 98, 94)),
 		"LAND: a cell's rock is the land's own there: %s %s %s" % [grey, brown, plain])
-	check(LandRock.held_at(Vector3i(12, 20, 0)).a == 0.0 and LandRock.held_at(Vector3i(10, 21, 0)).a == 0.0, "LAND: no rock past the land's box")
+	check(inputs.rock_at(Vector3i(12, 20, 0)).a == 0.0 and inputs.rock_at(Vector3i(10, 21, 0)).a == 0.0, "LAND: no rock past the land's box")
 	var cliff: Color = NatureKit.ROCK_TONES["cliff"]
 	for rock: Color in [grey, brown, plain]:
 		var material: Color = LandRock.lit(rock, cliff)
@@ -106,8 +108,7 @@ func check_land_rock() -> void:
 		var drawn := Color(material.r * level.r, material.g * level.g, material.b * level.b)
 		check(absf(drawn.r - rock.r) < 0.01 and absf(drawn.g - rock.g) < 0.01 and absf(drawn.b - rock.b) < 0.01,
 			"LAND: a level facet of mean shade is drawn the land's colour: %s for %s" % [drawn, rock])
-	LandRock.hold(null)
-	check(LandRock.held_at(Vector3i(10, 20, 0)).a == 0.0, "LAND: a map with no land holds no rock")
+	check(LandInputsFile.new().rock_at(Vector3i(10, 20, 0)).a == 0.0, "LAND: a map with no land holds no rock")
 	for family: String in ["", "rock", "ice"]:
 		check(LandRock.family_tone(family) == Color.WHITE, "LAND: '%s' is the rock as it is" % family)
 	var clay: Color = LandRock.family_tone("clay")

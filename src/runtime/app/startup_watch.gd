@@ -210,7 +210,7 @@ func finish_load(result: Dictionary) -> void:
 	var ground_input: GroundInput = ground_held as GroundInput
 	ports.map.window().horizon.take_ground(ground_input)
 	var land_pictures: Dictionary = TypedRead.dict(result, "land_pictures")
-	LandRock.hold(land_pictures.get("inputs") as LandInputsFile)
+	ports.map.catalogue().land_inputs = land_pictures.get("inputs") as LandInputsFile
 	FrameBudget.begin(&"view.configure")
 	ports.map.window().configure(ports.map.catalogue(), ports.map.overlay(), first)
 	FrameBudget.end(&"view.configure")

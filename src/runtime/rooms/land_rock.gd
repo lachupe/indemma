@@ -1,24 +1,11 @@
 class_name LandRock
 extends RefCounted
 
-static var _rock: Image = null
-static var _corner := Vector2i.ZERO
-
-static func hold(inputs: LandInputsFile) -> void:
-	_rock = inputs.region_rock() if inputs != null else null
-	_corner = Vector2i(inputs.west, inputs.north) if inputs != null else Vector2i.ZERO
-
-static func held_at(cell: Vector3i) -> Color:
-	var at := Vector2i(cell.x - _corner.x, _corner.y - cell.y)
-	if _rock == null or not Rect2i(Vector2i.ZERO, _rock.get_size()).has_point(at):
-		return Color.TRANSPARENT
-	return Color(_rock.get_pixelv(at), 1.0)
-
 static func under(view: MapRoomView) -> Color:
-	var catalogue: MapCatalogue = view._catalogue
-	if catalogue == null or catalogue.layout == null or view.in_rock() or catalogue.layout.space_of(view.id) != MapLayout.WORLD:
+	var catalogue: MapCatalogue = view.catalogue_of()
+	if catalogue == null or catalogue.land_inputs == null or catalogue.layout == null or view.in_rock() or catalogue.layout.space_of(view.id) != MapLayout.WORLD:
 		return Color.TRANSPARENT
-	return held_at(view.cell())
+	return catalogue.land_inputs.rock_at(view.cell())
 
 static func lit(rock: Color, tone: Color) -> Color:
 	var cliff: Color = NatureKit.ROCK_TONES["cliff"]
@@ -45,7 +32,7 @@ static func family_tone(family: String) -> Color:
 	return Color.WHITE
 
 static func family_of(view: MapRoomView, points: PackedVector3Array) -> String:
-	var catalogue: MapCatalogue = view._catalogue
+	var catalogue: MapCatalogue = view.catalogue_of()
 	if catalogue == null or catalogue.layout == null or points.is_empty():
 		return ""
 	var side: int = side_of((points[0] + points[points.size() - 1]) * 0.5)
