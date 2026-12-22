@@ -53,11 +53,14 @@ Built 2026-12-22 on feat/709-earlier-checks-1222: steps 3y (doors' secrets), 7sy
 Tests' decision, 2026-12-22: the limits per reason of unlisted sides (report only since 2026-11-15) become one reported number, `side_left`, at their sum of 75. The shipped world stands over the old limits (aloft_unlaid 46, indoor_body 3, emptied 1), so it warns.
 Not in this branch: 10g (the user decides); arches, curtains, windows and markers on a support, which needs a row per laid piece naming its carrier, written by 7s and 8w; checks of 3l and 3r, for which no rule was found that step 3 does not refuse itself. `python3 -m bake.tools.verify DIR` without a stage judges the doors' secrets of the checkout's store, not of DIR.
 
+Final state, 2026-12-22 08:15: rebuilt on the Bake session's stack (tmp/bake-next6-1222 @ 26d2e7e124). Second fresh review: LAND, no blocker; its two points are repaired (a cold start at step 10 keeps the earlier verdicts; the rows of 8y and 10 are both held to what the layout check reads). The kept verdicts on ledges and layout are keyed by the pieces' contents, no longer by their place in the journal. `standing_houses` stands at 8y, `places` and `storey_seats` at 7y. Rehearsal on the tip: passed, 34 steps, 4 runs, 452 s beside other work. 32 test modules green.
+Not proven before the bake: step 10 on the real runner with real far levels, the seconds of the new steps on the whole map, and the checks of the House kit on a real new land.
+
 ## Handoff / resume
 
-Updated: 2026-12-21
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: the user or the coordinator orders it; no worker is started from the review
+Updated: 2026-12-22
+Commit: feat/709-earlier-checks-1222 @ 8b32abaac5
+Implemented: 3y, 7sy, 7ky, 8y beside 7y and 10; see above
+Validation: tests/test_verify_pieces.py, tests/test_bake_recipe.py, rehearsal
+Next action: ride in the bake of 2026-12-22 22:00; then read the seconds per stage from its log. 10g waits for the user
 Blockers / unverified: none
