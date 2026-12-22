@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 worker_size: "small"
+verification: {"test": "A removed room leaves the room step's pieces and files as in a cold run, with a changed area and with a changed head of the layout"}
+topic_plan: "self"
+fast_check: "tests/test_room_facts.py"
+deep_check: "tools/rehearsal.py (FEAT.708), edited against cold"
 ---
 
 # FIX.1444 — Step 3r keeps a removed room's facts when every room is to be asked
