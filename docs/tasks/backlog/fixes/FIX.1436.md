@@ -37,7 +37,7 @@ Fact and owner: the shader's own file.
 
 Fast: shader_compile_smoke. Deep: one cave wall picture pair.
 
-Capture rooms: 34296
+Capture rooms: 109506 109641 773
 
 ## Decisions and evidence
 
@@ -52,3 +52,7 @@ Blockers / unverified: the audit's numbers come from its own test versions, not 
 ## Note 2026-12-22
 
 Worker's tip 8f929fcfd4 on fix/1436-cave-second-stone-1222, on top of PERF.192 27be70fe88. Both stones are now read with textureGrad, with dFdx/dFdy of rock_world taken once outside share < 0.995. The first stone moved to textureGrad too, so there is one API and both stones read the same mip at a seam; the cost is a possible 1-LSB change by gradient rounding. Look pair for the user: room 34296 (A Marble Tunnel), where its marble meets the basalt of 34297 (Western Gathering Hall), PERF.192 tip against FIX.1436 tip, first person and orbit. Fresh review running. Capture rooms: 34296
+
+## Note 2026-12-22
+
+Fresh review r1 (storage topics/shaders-1221/192-review-r1.md): LAND AFTER FIXES. F3: rooms 34296, 34297 and 34285 are not cave-shell rooms (no shell_room piece in either bake store), so they would show nothing of this fix. The look rooms are now 109506 Marble Wall against 109507 Rubble-strewn Grotto (space:the-troll-warrens), 109641 Rocky Shelter against 109642 Limestone Corridor (space:the-trollshaws), and the one-stone wall 773 for the first stone's change (F5). F4: the kit's textures are magnified, so its FIX-against-PERF report cannot see texture() against textureGrad until the pixel spacing grows. F5: the gradients are right for every projection, and textureGrad for both stones is the right choice (one API). The first stone may move by more than rounding (fine against coarse derivatives), so the look includes a one-stone wall and the bench times the cost on the weak chip. The second stone's branch covers broad areas near a room of another stone, not only a seam line.
