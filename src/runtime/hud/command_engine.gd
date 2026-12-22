@@ -1511,6 +1511,27 @@ func _switch(found: Array, on: bool) -> void:
 		if reactions.answer(str(row["pattern"])).off:
 			layer.actions[key] = row
 
+func home_of(action: Dictionary) -> InputProfile:
+	var label: String = str(action.get("label", ""))
+	var found: Array = _locate(label if not label.is_empty() else str(action["pattern"]), InputProfile.rule_of(action))
+	return core if found.is_empty() else found[0]
+
+func reactions_without(layer: InputProfile, key: String) -> Reactions:
+	var laid: Array[InputProfile] = []
+	for each: InputProfile in layers():
+		if each != layer:
+			laid.append(each)
+			continue
+		var rest := InputProfile.new(each.character)
+		rest.name = each.name
+		rest.actions = each.actions.duplicate()
+		rest.actions.erase(key)
+		laid.append(rest)
+		break
+	var made := Reactions.new()
+	made.lay(Reactions.rows_of(laid))
+	return made
+
 func remove_rule_of(action: Dictionary) -> void:
 	var label: String = str(action.get("label", ""))
 	_unaction(label if not label.is_empty() else str(action["pattern"]), InputProfile.rule_of(action))

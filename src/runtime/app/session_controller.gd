@@ -120,6 +120,7 @@ var _minimum_said: bool = false
 var _login_ended: bool = false
 
 func setup_link() -> void:
+	hud.bind_reactions(commands.engine.reactions if commands != null else Reactions.shipped(), console, readers.comms_feed)
 	install_sink()
 	setup_verbs()
 	ports.ui.add_node(ports.session.link_now())
@@ -129,7 +130,7 @@ func setup_link() -> void:
 	room_chars.listen(ports.session.link_now())
 	occupants.bind(room_chars)
 	mob_db.listen(room_chars)
-	mob_db.noted.connect(func(text: String) -> void: console.write_notice(text))
+	mob_db.noted.connect(hud.reaction_places.tell)
 	collector.bind_contexts(ports)
 	if not ports.persist():
 		collector.restore(false)
@@ -142,7 +143,7 @@ func setup_link() -> void:
 	ports.ui.add_node(scout)
 	scout.bind(func() -> MapCatalogue: return ports.map.catalogue())
 	scout.listen(ports.session.link_now())
-	scout.notice.connect(func(text: String) -> void: console.write_notice(text, "#7f956a"))
+	scout.notice.connect(hud.reaction_places.tell)
 	ports.ui.add_node(vitals)
 	vitals.listen(ports.session.link_now())
 	readers.gmcp.listen(ports.session.link_now())
@@ -150,7 +151,7 @@ func setup_link() -> void:
 	char_sheet.listen(ports.session.link_now())
 	ports.ui.add_node(group)
 	group.listen(ports.session.link_now())
-	group.event.connect(func(text: String) -> void: console.write_to("group", text))
+	group.event.connect(hud.reaction_places.tell)
 	group.member_joined.connect(func(_id: int, _member: Dictionary) -> void: on_group_changed())
 	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: on_group_changed())
 	group.group_reset.connect(on_group_changed)
@@ -273,7 +274,7 @@ func setup_link() -> void:
 	PackageRouter.of(ports.session.link_now()).on_rooms_known(on_rooms_known)
 	xml_stream.movement_seen.connect(func(element: Dictionary) -> void: RoomOccupantsHints.movement_seen(occupants, element))
 	xml_stream.achievement_earned.connect(func(element: Dictionary) -> void:
-		console.write_to("info", XmlStream.text(element), "#c4a000")
+		hud.reaction_places.tell(XmlStream.text(element), Reactions.ACHIEVEMENT_RECORD)
 		readers.char_moments.say(CharMoments.ACHIEVEMENT, MessagePlaces.GOT, XmlStream.text(element)))
 	ports.ui.add_node(combat_feed)
 	combat_feed.listen(ports.session.link_now())
@@ -284,7 +285,7 @@ func setup_link() -> void:
 	ports.ui.add_node(combat)
 	combat.bind(combat_feed, vitals, room_chars, occupants, actor)
 	combat.voices.profile = ports.session.profile
-	combat.notice.connect(tell_fight)
+	combat.notice.connect(hud.reaction_places.tell)
 	CombatGroup.bind_group(combat, group)
 	ports.ui.add_node(social_feed)
 	social_feed.listen(ports.session.link_now())
@@ -382,6 +383,8 @@ func setup_gags() -> void:
 		return commands.engine.fate_of_entry(entry) if commands != null else {}
 	important_log.noticed = func(line: String, style: Dictionary) -> void:
 		hud.highlight_notice.add(line, str(style.get("colour", "")))
+	important_log.moved = func(verdict: Dictionary) -> bool:
+		return is_moved(verdict) and Reactions.home_of(TypedRead.text(verdict, "kind_id")) == Reactions.LOG
 	fate_dialog.fates_source = func() -> LineFates: return commands.engine.rule_fates() if commands != null else null
 	fate_dialog.save_rule = func(verb: String, args: String) -> String:
 		if commands == null:
@@ -697,7 +700,7 @@ func on_order_reply(answer: Dictionary) -> void:
 		actions.refused(&"order", line)
 
 func on_combat_event(element: Dictionary) -> void:
-	console.write_to("combat", XmlStream.text(element))
+	hud.reaction_places.tell(XmlStream.text(element), Reactions.FIGHT_LINE)
 
 func on_group_changed() -> void:
 	RoomOccupantsParty.party_changed(occupants)
@@ -777,17 +780,16 @@ func notify_tell(kind: String, speaker: String, words: String, source: LastTelle
 	var choice: Dictionary = commands.engine.rule_fates().for_kind(kind) if verdict.is_empty() else verdict
 	ports.ui.sound.notes.message(kind, choice)
 
-func tell_fight(text: String, kind: String) -> void:
-	var answer: Reactions.Answer = hud.reactions.answer(kind)
-	hud.reactions.ring(answer)
-	if answer.zone == Reactions.LOG:
-		console.write_notice(text, answer.colour if not answer.colour.is_empty() else "#e0876a")
-	else:
-		hud.reaction_places.show(answer.zone, text, answer.colour)
+static func is_moved(verdict: Dictionary) -> bool:
+	var zone: String = TypedRead.text(verdict, "zone")
+	return not zone.is_empty() and zone != Reactions.home_of(TypedRead.text(verdict, "kind_id"))
 
 func place_line(kind: String, verdict: Dictionary) -> void:
 	var zone: String = TypedRead.text(verdict, "zone")
-	if zone == Reactions.LOG or (zone == Reactions.COMMS and kind in CommsFeed.KINDS) \
+	var attention: int = TypedRead.int_of(TypedRead.dict(verdict, "style"), "level")
+	if zone in [Reactions.TOAST, Reactions.CARD] and attention >= 3 and TypedRead.int_of(verdict, "level") > 0:
+		return
+	if zone in [Reactions.LOG, Reactions.TRANSCRIPT] or (zone == Reactions.COMMS and kind in CommsFeed.KINDS) \
 			or (zone == Reactions.FLOAT and kind == LastTeller.DIRECT):
 		return
 	hud.reaction_places.show(zone, TypedRead.text(verdict, "cleaned"),
@@ -813,7 +815,7 @@ func note_unread(what: String) -> void:
 func open_link() -> void:
 	var link: MumeLink = ports.session.link_now()
 	link.url = ports.session.mmapper_url()
-	console.write_notice("Connecting to " + link.target() + "…")
+	hud.reaction_places.tell("Connecting to " + link.target() + "…", Reactions.LINK_CONNECTING)
 	link.open(link.url)
 
 func toggle_link() -> void:
@@ -971,7 +973,7 @@ func note_group_tell_sent(text: String) -> void:
 			"source": "group_tell", "tags": ["comm", "comm.gtell"]})
 
 func on_log_line(entry: Dictionary) -> void:
-	if str(entry.get("route", "log")) != "screen":
+	if str(entry.get("route", "log")) != "screen" or is_moved(TypedRead.dict(entry, "fate")):
 		return
 	var tags: Variant = entry.get("tags", [])
 	var tag_list: Array = TypedRead.arr_of(tags)
@@ -993,11 +995,12 @@ func on_link_state(state: String) -> void:
 	hud.link.show_state(state, "", "", "", ports.session.link_now().last_error)
 	if state == "connected":
 		_minimum_said = false
-		console.write_notice("Connected to " + ports.session.link_now().target() + ".")
+		hud.reaction_places.tell("Connected to " + ports.session.link_now().target() + ".", Reactions.LINK_CONNECTED)
 		ports.body_view.confirm_body(false)
 		update_body_look()
 	elif state == "disconnected":
-		console.write_notice(ports.session.link_now().last_error if not ports.session.link_now().last_error.is_empty() else "Disconnected.", "#ef2929")
+		var lost: String = ports.session.link_now().last_error
+		hud.reaction_places.tell(lost if not lost.is_empty() else "Disconnected.", Reactions.LINK_LOST)
 		set_remote_echo(true)
 		ports.ui.login_dialog().end()
 		hud.gate.set_terminal_login(false)
@@ -1042,7 +1045,7 @@ func on_session_state(payload: Dictionary) -> void:
 	var short: PackedStringArray = state.missing()
 	if not short.is_empty() and not _minimum_said:
 		_minimum_said = true
-		console.write_notice("This MMapper is older than this client needs (%s): update it, or some features will not work." % ", ".join(short), "#c4a000")
+		hud.reaction_places.tell("This MMapper is older than this client needs (%s): update it, or some features will not work." % ", ".join(short), Reactions.LINK_OLD)
 	var was: String = _session_upstream
 	_session_upstream = upstream
 	if upstream == "disconnected":
@@ -1073,7 +1076,7 @@ func leave_game(why: String) -> void:
 		hud.messages.clear()
 	ports.ui.show_away()
 	var words: Array = AwayWords.of(why)
-	console.write_notice("%s. %s" % [words[0], words[1]], "#888a85")
+	hud.reaction_places.tell("%s. %s" % [words[0], words[1]], Reactions.LINK_AWAY)
 	ports.ui.tell(str(words[0]) + ".")
 
 func return_to_game() -> void:
@@ -1172,8 +1175,8 @@ func apply_remote_position() -> bool:
 		return false
 	if id.is_empty():
 		var described: String = str(ports.session.last_position().get("name", "an unknown room"))
-		console.write_notice(("MUME gave no room id for \"%s\": the body is not placed." if MumeLink.server_id(ports.session.last_position()) < 0
-			else "MUME's room \"%s\" is not in the loaded map.") % described, "#c4a000")
+		hud.reaction_places.tell(("MUME gave no room id for \"%s\": the body is not placed." if MumeLink.server_id(ports.session.last_position()) < 0
+			else "MUME's room \"%s\" is not in the loaded map.") % described, Reactions.MAP_UNPLACED)
 		ports.body_view.confirm_body(false)
 		update_body_look()
 		ports.ui.update_room_details()

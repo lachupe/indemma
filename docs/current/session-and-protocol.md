@@ -215,7 +215,9 @@ without `log` >= 1 the Log shows the full stream. Client Line rules apply on top
   `data/config/system/reactions.txt`: an id, its zone and its sound. `Reactions` (`src/runtime/session/reactions.gd`)
   lays the player's lines of the same id over it, field by field (a later file wins, then the longer id), and answers
   `answer(id)` once per change of the rules. An owner of an event asks it and hands the words to `ReactionPlaces.show()`
-  when they belong elsewhere than in its own place. Kinds of line keep the line engine's exact match.
+  when they belong elsewhere than in its own place, or calls `ReactionPlaces.tell(words, id)`, which does both. Kinds of
+  line keep the line engine's exact match; one with no shipped line has its place in the Log and leaves it when moved
+  (`ImportantLog.moved`). `link.lost` is never without a place: `off` leaves its Transcript line.
 - **Reaction sounds** (FIX.1160). Use `#reaction comm.tell sound=ui.alert` to replace the direct tell ping,
   `#reaction comm.gtell sound=off` to silence group tells, or `#unreaction comm.tell` to restore the default.
   Other kinds such as `comm.narrate` have no default reaction sound. Use a one-shot catalogue ID. These

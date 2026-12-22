@@ -9,7 +9,15 @@ const SHOWN: Dictionary[String, String] = {
 	"call.flee.leader": "banner", "call.flee.member": "line", "call.rescue.leader": "banner", "call.rescue.member": "line",
 	"call.disengage.leader": "banner", "call.disengage.member": "line", "call.go.leader": "banner", "call.go.member": "line",
 	"call.wait.leader": "banner", "call.wait.member": "line", "call.ride.leader": "banner", "call.ride.member": "line",
-	"fight.flee.failed": "log", "fight.engaged": "log", "fight.death.you": "log", "fight.death.other": "log", "fight.death.cry": "log",
+}
+const TOLD: Dictionary[String, Array] = {
+	"fight.flee.failed": ["", "#e0876a"], "fight.engaged": ["", "#e0876a"], "fight.death.you": ["", "#e0876a"],
+	"fight.death.other": ["", "#e0876a"], "fight.death.cry": ["", "#e0876a"], "fight.line": ["combat", ""],
+	"group.list": ["group", ""], "group.joined": ["group", ""], "group.left": ["group", ""], "group.changed": ["group", ""],
+	"creature.seen": ["", ""], "creature.updated": ["", ""], "creature.saved": ["", ""], "creature.examined": ["", ""], "creature.model": ["", ""],
+	"scout.done": ["", "#7f956a"], "scout.left": ["", "#7f956a"], "moment.achievement.record": ["info", "#c4a000"],
+	"moment.secret.record": ["info", "#a8bc92"], "link.connecting": ["", ""], "link.connected": ["", ""], "link.lost": ["", "#ef2929"],
+	"map.unplaced": ["", "#c4a000"], "link.old": ["", "#c4a000"], "link.away": ["", "#888a85"],
 }
 const ALERTED: Array[String] = ["moment.death.got", "moment.level.lost"]
 
@@ -41,6 +49,7 @@ func run() -> void:
 	built_once()
 	pages()
 	shown_places()
+	told_by_id()
 	calls()
 	speech()
 	notices()
@@ -73,8 +82,8 @@ func shipped_values() -> void:
 		check(id not in seen, "one line an id: " + id)
 		seen.append(id)
 		var answer: Reactions.Answer = made.answer(id)
-		check(answer.zone in Reactions.ZONES and not answer.off and answer.level == -1 and answer.colour.is_empty(), "a plain answer: " + id)
-		check(sounds.has(id) or SHOWN.has(id) or id.begins_with("effect.") or id.begins_with("moment."), "in the census: " + id)
+		check(answer.zone in Reactions.ZONES and not answer.off and answer.level == -1 and (answer.colour.is_empty() or TOLD.has(id)), "a plain answer: " + id)
+		check(sounds.has(id) or SHOWN.has(id) or TOLD.has(id) or id.begins_with("effect.") or id.begins_with("moment."), "in the census: " + id)
 		check(Reactions.GROUPS.has(id.get_slice(".", 0)), "in a named group: " + id)
 	var catalogue: SoundCatalogue = SoundCatalogue.shipped()
 	for id: String in seen:
@@ -194,6 +203,38 @@ func shown_places() -> void:
 		"change, float and comms: %s %s" % [hud.messages.lines(), said_in_comms])
 	hud.queue_free()
 
+func told_by_id() -> void:
+	var made: CommandEngine = engine()
+	var hud: Hud = hud_with(made)
+	var console := ConsolePanel.new()
+	hud.attach(console, [])
+	hud.reaction_places.console = console
+	var before := ConsolePanel.new()
+	root.add_child(before)
+	for id: String in TOLD:
+		var place: String = str(TOLD[id][0])
+		var colour: String = str(TOLD[id][1])
+		var words: String = "News of " + id if place.is_empty() else "\u001b[33mNews\u001b[0m of " + id
+		if place.is_empty():
+			before.write_notice(words, colour)
+		else:
+			before.write_to(place, words, colour)
+		hud.reaction_places.tell(words, id)
+		for tab: String in ["main", "info", "combat", "group", "comms", "log"]:
+			check(console.lines_of(tab) == before.lines_of(tab), "%s is written in %s as it was: %s" % [id, tab, console.lines_of(tab)])
+	check(hud.highlight_notice.lines.is_empty(), "and nowhere else")
+	for id: String in TOLD:
+		typed(made, "#reaction %s off" % id)
+		hud.reaction_places.tell("Hidden " + id, id)
+		for tab: String in ["main", "info", "combat", "group"]:
+			check("\n".join(console.lines_of(tab)).contains("Hidden " + id) == (id == "link.lost" and tab in ["main", "info"]),
+				"off hides all but the lost link: %s in %s" % [id, tab])
+	typed(made, "#reaction link.lost zone=toast")
+	hud.reaction_places.tell("Gone now", "link.lost")
+	check(hud.highlight_notice.lines.size() == 1 and not "\n".join(console.lines_of("main")).contains("Gone now"), "a lost link may be moved")
+	hud.queue_free()
+	before.queue_free()
+
 func calls() -> void:
 	var made: CommandEngine = engine()
 	var hud: Hud = hud_with(made)
@@ -298,7 +339,33 @@ func table() -> void:
 	check(made.core.actions.is_empty() and made.reactions.answer("moment.death.got").zone == "change", "set back as shipped, the line is gone: %s" % [made.core.actions])
 	check(made.set_key_on("reaction map.zone.found", false) and made.reactions.answer("map.zone.found").off, "its On box switches a shipped one off")
 	check(made.set_key_on("reaction map.zone.found", true) and made.reactions.answer("map.zone.found").zone == "card", "and on")
+	set_back_over_core(made, rules)
 	rules.free()
+
+func set_back_over_core(made: CommandEngine, rules: LogRulesTable) -> void:
+	typed(made, "#reaction moment.death.got zone=toast")
+	made.character = InputProfile.new("Bn")
+	typed(made, "#reaction -char moment.death.got zone=banner")
+	save_as(rules, "moment.death.got", "zone=change sound=ui.alert")
+	check_eq(made.reactions.answer("moment.death.got").zone, "change", "the shipped place is written where core names another")
+	var row: Dictionary = made.character.actions.get("reaction moment.death.got", {})
+	check(row.get("zone") == "change" and not row.has("sound"), "and only that: %s" % [row])
+	save_as(rules, "moment.death.got", "zone=toast sound=ui.alert")
+	check(made.character.actions.is_empty() and made.reactions.answer("moment.death.got").zone == "toast", "set to core's, the character's line is gone")
+	typed(made, "#reaction moment.death.got off")
+	typed(made, "#reaction -char moment.death.got zone=banner")
+	save_as(rules, "moment.death.got", "zone=change sound=ui.alert")
+	check(made.reactions.answer("moment.death.got").zone == "change", "and it is on again over a core line that switches it off")
+	typed(made, "#unreaction -char moment.death.got")
+	typed(made, "#unreaction moment.death.got")
+	typed(made, "#reaction call.flee zone=toast")
+	save_as(rules, "call.flee.leader", "zone=banner")
+	check_eq(made.reactions.answer("call.flee.leader").zone, "banner", "over a line for a shorter id in the same file too")
+
+func save_as(rules: LogRulesTable, id: String, fields: String) -> void:
+	rules.edit_reaction(row_of(rules, id))
+	rules.editor_field.text = fields
+	rules.save_reaction()
 
 func row_of(rules: LogRulesTable, id: String) -> Dictionary:
 	for row: Dictionary in rules.rows():

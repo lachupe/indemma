@@ -18,7 +18,7 @@ sys.path.insert(0, ROOT)
 from tools import reactions  # noqa: E402
 
 PHASES = {"got", "continuing", "refreshed", "partly_cured", "lost"}
-ZONES = {"log", "comms", "info", "toast", "change", "banner", "line", "float", "card", "none"}
+ZONES = {"log", "comms", "info", "toast", "change", "banner", "line", "float", "card", "none", "transcript", "combat", "group"}
 WOUND_WORDS = {"light", "deep", "serious", "critical", "grievous"}
 
 
@@ -56,7 +56,7 @@ class MessagePlaces(unittest.TestCase):
                     self.assertIn(".".join(parts[:3]), self.reactions, "one effect's line stands beside its class's")
             elif parts[0] == "moment":
                 self.assertEqual(names.get(parts[1]), "event", name)
-                self.assertIn(parts[2], PHASES, name)
+                self.assertIn(parts[2], PHASES | {"record"}, name)
                 seen.add("event")
         self.assertEqual(set(classes) - seen, {"reply"}, "every class but the replies has a reaction")
 
