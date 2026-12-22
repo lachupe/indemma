@@ -2,9 +2,9 @@ extends Node
 
 const LandBakePlan = preload("res://src/runtime/world/land_bake_plan.gd")
 const VARIANT_MATERIALS: Dictionary[String, ShaderMaterial] = {
-	"LAND_BAKE": preload("res://src/runtime/world/land_materials/world_terrain_bake.tres"),
-	"LAND_SAMPLED": preload("res://src/runtime/world/land_materials/world_terrain_sampled.tres"),
-	"LAND_SAMPLED LAND_LIT": preload("res://src/runtime/world/land_materials/world_terrain_sampled_lit.tres"),
+	"LAND_BAKE": preload("res://data/render/shader_materials/shared/world/shaders/world_terrain_bake.tres"),
+	"LAND_SAMPLED": preload("res://data/render/shader_materials/runtime/world/shaders/world_terrain_sampled.tres"),
+	"LAND_SAMPLED LAND_LIT": preload("res://data/render/shader_materials/runtime/world/shaders/world_terrain_sampled_lit.tres"),
 }
 const LandRingsScript = preload("res://src/runtime/world/land_rings.gd")
 const LEVEL_UNITS: Array[float] = [64.0, 192.0, 512.0]
