@@ -243,8 +243,14 @@ var _fight_at: Dictionary[int, Vector3] = {}
 ## Where the fighter of each place in _fight_at is: the place itself for one on its feet, the saddle for a mount
 ## carrying a rider that fights (stance_place()).
 var _fight_point: Dictionary[int, Vector3] = {}
-var _fight_held: Dictionary[int, Vector3] = {}
-var _fight_held_foe: Dictionary[int, int] = {}
+class FightPlace extends RefCounted:
+	var foe: int = -1
+	var point := Vector3.ZERO
+	var reach: float = 0.0
+	var moved: bool = false
+
+const FIGHT_REACH_SLACK: float = 0.1
+var _fight_held: Dictionary[int, FightPlace] = {}
 var _overflow: Dictionary[int, Vector3] = {}
 ## Where each keyword's group gathers, kept while any of it is in the room.
 var _kind_centre: Dictionary[String, Vector3] = {}
@@ -602,27 +608,36 @@ func clear_fight() -> void:
 func fight_points() -> Dictionary[int, Vector3]:
 	return _fight_point
 
-func stand_fighter(id: int, foe: int, point: Vector3, place_at: Vector3) -> void:
+func stand_fighter(id: int, foe: int, base: Vector3, point: Vector3, place_at: Vector3, moved: bool) -> void:
 	_fight_point[id] = point
 	_fight_at[id] = place_at
-	_fight_held[id] = point
-	_fight_held_foe[id] = foe
+	var held := FightPlace.new()
+	held.foe = foe
+	held.point = point
+	held.reach = flat_distance(point, base)
+	held.moved = moved
+	_fight_held[id] = held
 
-func held_fight_point(id: int, foe: int) -> Vector3:
-	return _fight_held[id] if _fight_held.has(id) and _fight_held_foe[id] == foe else Vector3(NAN, NAN, NAN)
+func held_fight_point(id: int, foe: int, base: Vector3, moved_only: bool) -> Vector3:
+	var held: FightPlace = _fight_held.get(id)
+	if held == null or held.foe != foe or (moved_only and not held.moved) \
+			or flat_distance(held.point, base) > held.reach + FIGHT_REACH_SLACK * room_scale:
+		return Vector3(NAN, NAN, NAN)
+	return held.point
+
+func forget_held_fight(id: int) -> void:
+	_fight_held.erase(id)
 
 func forget_ended_fights() -> void:
 	for id: int in _fight_held.keys():
 		if not _fight_point.has(id):
 			_fight_held.erase(id)
-			_fight_held_foe.erase(id)
 
 func forget_places() -> void:
 	_pitch_for = -1
 	_spot_of.clear()
 	clear_fight()
 	_fight_held.clear()
-	_fight_held_foe.clear()
 	_overflow.clear()
 	_kind_centre.clear()
 	_pair_centre.clear()
@@ -1584,7 +1599,6 @@ func forget(id: int) -> void:
 	_spot_of.erase(id)
 	_fight_at.erase(id)
 	_fight_held.erase(id)
-	_fight_held_foe.erase(id)
 	_party_at.erase(id)
 	_party_as.erase(id)
 	_overflow.erase(id)

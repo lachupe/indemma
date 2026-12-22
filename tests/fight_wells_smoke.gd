@@ -39,6 +39,9 @@ func run() -> void:
 		pair_and_joiner()
 		await rider()
 		join_and_leave()
+		moved_one_stays_when_its_wanted_place_clears()
+		target_moves_away()
+		pair_formed_anew()
 		strip_of_floor()
 		feet_only_floor()
 		all_well()
@@ -218,6 +221,64 @@ func join_and_leave() -> void:
 			if before.has(id):
 				check(found[id].is_equal_approx(before[id]), "%s: %d keeps the place it has: %s, was %s" % [where, id, found[id], before[id]])
 		before = found
+
+func fighter(id: int, name: String, foe: Variant) -> Dictionary:
+	return {"id": id, "name": name, "type": "npc", "position": "standing", "fighting": foe}
+
+func moved_one_stays_when_its_wanted_place_clears() -> void:
+	set_wells([well_at(viewer + facing * RoomOccupants.MELEE_ROWS[0].x, PINPOINT)])
+	fighters(1)
+	check(in_well(lay(false)[FIRST]), says("alone, the fighter would stand in the well"))
+	var moved: Vector3 = lay(true)[FIRST]
+	var where: String = says("a fighter moved off a well")
+	for change: int in range(4):
+		if change < 2:
+			chars.apply_add(fighter(FIRST + 1 + change, "an orc", "you"))
+		else:
+			chars.apply_remove(FIRST + change - 1)
+		var found: Dictionary[int, Vector3] = places()
+		check(found[FIRST].is_equal_approx(moved), "%s: it keeps its place at change %d: %s, was %s" % [where, change, found[FIRST], moved])
+		nobody_in_a_well(found, where)
+		nobody_on_another(found, where)
+	fighters(3)
+	var plain: Dictionary[int, Vector3] = lay(false)
+	check(not in_well(plain[FIRST]) and not in_well(plain[FIRST + 2]), where + ": with three, the places at either end are clear")
+
+func target_moves_away() -> void:
+	var spot: Vector3 = viewer + facing * 4.0
+	var away: Vector3 = spot + Vector3(-3.0, 0.0, 0.0)
+	set_wells([])
+	chars.apply_set([fighter(20, "a shopkeeper", null), fighter(12, "a warg", 20)])
+	occupants.set_spots({"shopkeeper": spot}, Vector3.ZERO)
+	var plain: Dictionary[int, Vector3] = lay(false)
+	var where: String = says("one fighting a keeper")
+	check(flat(plain[20], spot) < 0.01, "%s: the keeper is at its spot: %s" % [where, plain[20]])
+	set_wells([well_at(plain[12], PINPOINT)])
+	var moved: Vector3 = lay(true)[12]
+	check(not in_well(moved), "%s: it is moved off the well: %s" % [where, moved])
+	occupants.set_spots({"shopkeeper": spot}, Vector3.ZERO)
+	check(places()[12].is_equal_approx(moved), "%s: it keeps its place while the keeper stands: %s" % [where, places()[12]])
+	check(flat(moved, away) > flat(moved, spot) + 0.5, where + ": the keeper's new spot is farther from it")
+	occupants.set_spots({"shopkeeper": away}, Vector3.ZERO)
+	var found: Vector3 = places()[12]
+	check(absf(flat(found, away) - RoomOccupants.PAIR_GAP) < 0.01, "%s: the keeper gone from it, it follows: %.2f off" % [where, flat(found, away)])
+	check(not in_well(found), "%s: and stands in no well: %s" % [where, found])
+	occupants.set_spots({}, Vector3.ZERO)
+
+func pair_formed_anew() -> void:
+	chars.apply_set([fighter(10, "an orc", 11), fighter(11, "a dwarf", 10), fighter(12, "a warg", 10)])
+	set_wells([])
+	var plain: Dictionary[int, Vector3] = lay(true)
+	set_wells([well_at(plain[12], PINPOINT)])
+	var where: String = says("a joiner moved off a well, then fought by its foe")
+	check(not in_well(lay(true)[12]), where + ": it is moved")
+	chars.apply_update({"id": 10, "fighting": 12})
+	var found: Dictionary[int, Vector3] = places()
+	var between: Vector3 = found[12] - found[10]
+	check(absf(flat(found[10], found[12]) - RoomOccupants.PAIR_GAP) < 0.01 and absf(between.dot(facing)) < 0.01,
+		"%s: the new pair stands side on at its reach: %s" % [where, between])
+	nobody_in_a_well(found, where)
+	nobody_on_another(found, where)
 
 func strip_of_floor() -> void:
 	set_wells([Rect2(-9.0, -9.0, 18.0, 14.0)])
