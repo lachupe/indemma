@@ -410,6 +410,12 @@ static func normal(value: Variant) -> String:
 	var choice: String = str(value)
 	return choice if choice in CHOICES else "auto"
 
+static func settle_start(choice: String, target: Viewport, machine: Dictionary, seen: Dictionary, arguments: PackedStringArray,
+		cfg: String = CFG, record: String = StartLadder.RECORD) -> Dictionary:
+	var safe: Dictionary = StartLadder.settle(StartPick.settle(choice, machine, cfg, {}, record), seen, cfg, record)
+	AntiAliasing.lay(target, AntiAliasing.for_run(arguments, cfg), str(seen["method"]))
+	return safe
+
 static func check_at_start(host: Node, settings: Variant) -> bool:
 	var choice: String = normal((settings as Dictionary).get("renderer", "auto") if settings is Dictionary else "auto")
 	host.set("renderer_choice", choice)
@@ -419,9 +425,8 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 	if not bool(host.get("persist_settings")) or DisplayServer.get_name() == "headless" or OS.has_feature("web"):
 		return false
 	var saved: String = choice
-	choice = StartPick.settle(choice, StartPick.this_machine())
 	var seen: Dictionary = StartLadder.here()
-	var safe: Dictionary = StartLadder.settle(choice, seen)
+	var safe: Dictionary = settle_start(choice, host.get_viewport(), StartPick.this_machine(), seen, OS.get_cmdline_user_args())
 	choice = str(safe["choice"])
 	var safe_words: String = str(safe["note"])
 	if not safe_words.is_empty():
@@ -431,7 +436,6 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 		Engine.max_fps = settle_fps(RenderingServer.get_video_adapter_type())
 	if flagged <= 0.0:
 		RenderScale.choose(host.get_viewport(), settle_scale(RenderingServer.get_video_adapter_type()))
-	AntiAliasing.lay(host.get_viewport(), AntiAliasing.for_run(OS.get_cmdline_user_args()))
 	var method: String = decide(choice, CFG, HELD if saved == "auto" and choice in METHODS else "")
 	if method.is_empty():
 		StartLadder.watch(seen)

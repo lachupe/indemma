@@ -71,9 +71,11 @@ a guess in its place.
 bytes of every committed file it opens are noted, and a change of one wakes the step.
 *Held by* the runner, `test_step_folders.Runner`, `test_step_ran_keys.RanKeys`. *From* 0458, 0460.
 
-**2.2 The map and the hand layers are declared.** They are big and change every day, so they do not count as whole files. The step reads
-them as pieces of the bake's begin (`room`, `exit`, `entry`), or its row names the file, or `<file>#<part>` when it uses few fields
-of it. The step that opens the file declares it, not a step that profits from it.
+**2.2 The map and the per-room layers are declared.** The per-room layers are the files `DEFAULTS` of `bake/shared/overlay_defaults.py`
+lists (`layout_hand.json`, `found.json`, the readings). They are big and change every day, so they do not count as whole files. The step
+reads them as pieces of the bake's begin (`room`, `exit`, `entry`), or its row names the file, or `<file>#<part>` when it uses few fields
+of it. The step that opens the file declares it, not a step that profits from it. Every other file under `data/overlays/`
+(`gems_hand.json`, `sides_hand.json`) counts whole by rule 2.1, and a row need not name it.
 *Held in part by* the runner: it stops a step that opened the map or a layer it does not declare, and names the file. That a declared part
 holds every field its readers take, by `test_layer_parts.Readers`; what a script in Godot opens, by review. *From* 0460.
 
@@ -90,8 +92,9 @@ limit of the machine is no switch: it comes from `bake/shared/paths.py` or `mach
 **2.5 A result holds no trace of its run and no stamp of its inputs.** No time, folder, machine, process or number of workers. No hash of the
 map, no sum of an input file, no change number. Only `manifest.json` of step `9` says what the release was made from, and only
 `verified.json` of step `10` says when it was checked.
-*Held in part by* the rehearsal bake, which runs before every bake (`python3 tools/rehearsal.py`: a second run with nothing changed moves no
-piece, and two workers give what one gives), `test_bake_rules_page.Days`, `test_bake_manifest.RecipeInputOnly.test_world_json_has_no_clock`,
+*Held in part by* the rehearsal bake, which runs in the preflight of every package that bakes (`python3 tools/rehearsal.py`: a second run with
+nothing changed moves no piece, and two workers give what one gives; a difference is a warning, and its list `KNOWN` lets the pieces of the
+breaches in part 10 through), `test_bake_rules_page.Days`, `test_bake_manifest.RecipeInputOnly.test_world_json_has_no_clock`,
 `test_stored_input_stamps.StoredInputStamps`, `test_land_hand_over.HandOver.test_equal_inputs_are_one_piece_whichever_objects_they_share`.
 *From* 0472.
 
@@ -135,9 +138,10 @@ units it calculated and kept. Time of one part never stands under the name of an
 **3.7 An edit gives what a cold run gives.** Every step that calculates by unit has a test on a small made-up map: one edit on a kept store
 leaves the same pieces, byte for byte, as a run of the edited map from nothing. Only solved heights have a margin, allowed by the user:
 the same rooms, and no height off by more than `solver.DEVIATION_MARGIN` (0466). To count what was made again is not enough.
-*Held in part by* the rehearsal bake (`python3 tools/rehearsal.py`: an edited map on the kept store against the edited map from nothing, all
-steps but those that start Godot; a difference is a warning) and the step's own test, for instance `test_way_seat.OnlyEqualsWhole`,
-`test_room_facts.Step.test_an_edit_on_the_base_store_is_the_cold_run`; that a new step has one, by review. *From* 0466, 0472, 0526.
+*Held in part by* the rehearsal bake (`python3 tools/rehearsal.py`: an edited map on the kept store against the edited map from nothing, for
+every step before `9` that starts no Godot; it names the steps its edit does not reach, and a difference is a warning) and the step's own
+test, for instance `test_way_seat.OnlyEqualsWhole`, `test_room_facts.Step.test_an_edit_on_the_base_store_is_the_cold_run`; that a new step
+has one, by review. *From* 0466, 0472, 0526.
 
 ## 4. When a kept result counts
 
@@ -335,7 +339,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 1.1 | `5` also decides houses and sides, `7p` the last heights of the walks and `7c` the ground field; `7s` also writes the rooms' own land | FEAT.586 |
 | 1.4 | The layout is laid seven times in one bake: once each in `3l`, `6e`, `6w` and `8s`, three times in `8` | BAKE.119 |
 | 1.4 | Steps from `5` on take the rooms' places from a copy that a Godot tool lays out before the bake (`bake` in `found.json`) | BAKE.133 |
-| 1.4 | Six steps write the whole edge table as text and parse it again; five places parse the whole map only to pair room ids with keys | BAKE.103 |
+| 1.4 | Five steps (`5`, `6c`, `6w`, `7`, `8s`) write the whole edge table as text and parse it again; five places parse the whole map only to pair room ids with keys | BAKE.103 |
 | 1.4 | `8f` makes the three small land pictures of `8i` once more | BAKE.104 |
 | 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, and `masses.json` and `unstacked_ups.json` of `5`; `paint_classes.bin` of `5` is opened only to compare its own sum | FEAT.586 |
 | 1.6 | `8t` builds the rooms in Godot, although no shader draws there | FEAT.586 |
@@ -357,7 +361,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 4.2 | One sum over 14 tables, the box and the land's shape stands in every side of `7s`: a change of one makes all sides again | FEAT.586 |
 | 4.2 | `8` is woken by 63 files and opens 26 of them; for the other steps the next bake tells | PERF.196 |
 | 4.2 | `6w` and `8s` are woken by ten kinds of edge pieces; `6w` only copies side rows from them, `8s` uses none | BAKE.103 |
-| 4.2 | `8g` is woken by 67 scripts and 45 tables, though it draws with a few of them | BAKE.104 |
+| 4.2 | `8g` is woken by 67 scripts and 23 tables, though it draws with a few of them | BAKE.104 |
 | 4.2 | `8g` and `8t` are woken by `data/world_overlay.json`, the retired editor's file, which no step reads | PERF.196 |
 | 4.3 | Five older keys still hold a number raised by hand beside the check of their code. It decides nothing; the test names them | FEAT.586 |
 | 4.3 | One index of the store, of the rooms in a space and in a frame, is made again after a change of its code only when somebody raises its `index_version`; the test names it | FEAT.586 |

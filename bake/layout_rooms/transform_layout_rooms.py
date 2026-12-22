@@ -54,10 +54,8 @@ def produce(map_path, tx, project=PROJECT, say=print, made=None):
                                plate_rim.HOLE_MARGIN)
     made.readers.attach(made.world)
     views, spaces = made.emit.rooms()
-    settle = layout_emit.settle_of(catalogue, layout)
-    settle["land"]["river_cells"] = sorted(list(cell) for cell in layout.land.river_cells)
     return layout_emit.godot_json({"schema": SCHEMA, "paths_drawn": layout.paths_drawn, "has_elevation": ml.has_elevation(layout), "spaces": spaces,
-                                   "rooms": views, "front_stairs": stairs, "settle": settle,
+                                   "rooms": views, "front_stairs": stairs, "settle": layout_emit.settle_of(catalogue, layout),
                                    "elevation": layout_emit.elevation_of(layout)})
 
 

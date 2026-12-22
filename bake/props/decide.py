@@ -30,6 +30,7 @@ its kind and verdict (bake/props/amounts.py reread_decision), its closed fields 
 did not answer keeps Y.4b's guard (`decided:unverified`) and the catch-alls' `decided:reread`.
 """
 import collections
+import math
 import re
 import sys
 
@@ -40,13 +41,13 @@ from bake.inputs import room_reading as rr
 from bake.inputs import sky as room_sky
 from bake.props import flag_sets as pfs
 from bake.props.amounts import AMOUNT_RANK, amount_word, load_rr7, merge_count, with_amount  # noqa: F401
-from bake.props.amounts import REREAD_TALLIES, reread_decision, with_reread
+from bake.props.amounts import REREAD_TALLIES, plant_of, reread_decision, with_reread
 from bake.props.fields import MAKES, MATERIALS, SIZES, STATES, closed_fields, item_fields  # noqa: F401
 from bake.props import registry as pr
 from bake.props.drawn import drawn_building
 from bake.props import contents as pc
 from bake.props.where import CORNER, SIDE, SIDES4, UNSAID, WAY_ONLY_KINDS, hang, norm, where_of  # noqa: F401
-from bake.props.looks import corpse_look, wagon_look, y13_look  # noqa: F401
+from bake.props.looks import BEAMS, corpse_look, wagon_look, y13_look  # noqa: F401
 from bake.props.water import BANKED_TERRAIN, ON_WATER, UNDER_WATER_TERRAIN, WATER_GUARD
 from bake.side_pieces import town_houses
 from bake.shared import count_bands
@@ -107,6 +108,7 @@ NAMES = {
     'shelf': r'shel(?:f|ves)|bookcase|bookshel|racks?\b|cupboard|cabinet|ledges?\b|niches?\b',
     'stone_blocks': r'blocks?\b|slabs?\b|hewn|masonry|ashlar|stonework|dressed stone|cut stone',
     'column': r'columns?\b|pillars?\b|pilaster|colonnade',
+    'timber_supports': r'columns?\b|pillars?\b|props?\b|posts?\b|supports?\b|timbers?\b|beams?\b|shor(?:es?|ing|ed)\b',
     'fence_run': r'fenc|rails?\b|railing|paling|picket', 'lamp': r'lamps?\b|lantern',
     'wall_painting': r'painting|painted|tapestr|mural|fresco|pictures?\b|portrait|hangings?\b',
     'campfire': r'fires?\b|campfire|embers|ashes|fire ?pit|coals?\b|smoulder|smolder',
@@ -615,11 +617,21 @@ class Baker:
             raise BakeError('registry row %r is an alias that ends in no row' % key)
         return end
 
-    def pick_kind(self, key, end, text):
-        """The client kind a drawable row stands for: its `kind`, or of its `kinds` the one the words name (a rack by
-        what it holds, undergrowth by its value); '' when none is named."""
+    def grown(self, ctx, end, said):
+        """Whether the reread's answer `said` is the fruit, berries or roots of the plant the registry row `end` stands for, in a room that
+        neither stores them under a roof nor sells them."""
+        goods = pr.norm(said['kind'])
+        return (pr.harvested(end, self.reg.get(goods)) and said.get('verdict') != 'mismap' and said.get('place') != 'far'
+                and not ctx['roofed'] and not pfs.deals_in(self.sets, ctx['room'], goods))
+
+    def pick_kind(self, key, end, text, quote=''):
+        """The client kind a drawable row stands for: the one its `by_word` gives the words (strawberries are no tree), its `kind`, or of
+        its `kinds` the one the words name (a rack by what it holds, undergrowth by its value); '' when none is named."""
         kinds = pr.drawn_kinds(end)
-        if len(kinds) == 1:
+        worded = pr.worded_kind(end, norm('%s %s' % (text, quote)))
+        if worded:
+            kind = worded
+        elif len(kinds) == 1:
             kind = kinds[0]
         else:
             text = norm(text)
@@ -686,6 +698,9 @@ class Baker:
         said = p.get('_reread')
         pick = regkey.split(':', 1)[-1] if category == 'prop' else regkey
         moved = False
+        if said and self.grown(ctx, end, said):
+            self.reread[REREAD_TALLIES[5]][regkey] += 1
+            p, said = plant_of(p), None
         if said:
             why, said_end, rekind = reread_decision(said, self.row_of, self.reread, category, regkey, end)
             if why:
@@ -710,7 +725,7 @@ class Baker:
             return
         if d != 'draw':
             return
-        kind = self.pick_kind(pick, end, p.get('what', ''))
+        kind = self.pick_kind(pick, end, p.get('what', ''), p.get('e', ''))
         r.kinds[at] = kind
         if not kind:
             decide('skip')
@@ -727,10 +742,15 @@ class Baker:
             if near_at < 0 or not norm(quote):
                 decide('unquoted')
                 return
-        kind, look, unwritten = y13_look(kind, p, room.get('terrain'), ctx['key'], norm(room.get('name', '')) + ' ' + words)
+        kind, look, unwritten = y13_look(kind, p, room.get('terrain'), ctx['key'], norm(room.get('name', '')) + ' ' + words,
+                                         room_sky.of_room(room) == room_sky.UNDERGROUND, BEAMS.search(words) is not None)
         if unwritten:
             decide('placement')
             return
+        r.kinds[at] = kind
+        spec = self.kinds[kind]
+        if spec.get('posts_each') and isinstance(p.get('n'), (int, float)) and p['n'] > 1:
+            p = dict(p, n=math.ceil(p['n'] / spec['posts_each']))
         if category == 'prop' and not said and \
                 not named(kind, words[max(0, near_at - NEAR):near_at + len(norm(quote)) + NEAR], self.aliases):
             self.skipped_guard[kind] += 1

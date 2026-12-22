@@ -243,7 +243,7 @@ class TransformEdges(unittest.TestCase):
         self.assertEqual(table_text(path, given), table_text(cold_store, given))
 
     def test_an_instances_hand_mouth_edit_wakes_its_portal_and_equals_the_cold_run(self):
-        from bake.edges import portal_look
+        from bake.edges import hand_entrances
         folder = os.path.join(self.tmp, "hand_mouth")
         os.makedirs(folder)
         given = inputs(os.path.join(folder, "inputs"))
@@ -274,7 +274,7 @@ class TransformEdges(unittest.TestCase):
         path = os.path.join(folder, "s.sqlite")
         put_portals(path)
         write_inst([{"room": 7, "side": "e", "mouth": "outcrop"}])
-        with mock.patch.object(portal_look, "hand_sites", read_sites):
+        with mock.patch.object(hand_entrances, "spaces", read_sites):
             store = Store(path)
             try:
                 transform.run(transform_edges, store, map_path, os.path.join(project, "data/world/readings"), project, say=QUIET)

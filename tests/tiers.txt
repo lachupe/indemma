@@ -363,6 +363,7 @@ slot_bindings_smoke fast
 water_sheet_smoke fast
 sea_beyond_smoke fast
 place_floor_smoke fast
+way_style_smoke fast
 arrangement_size_smoke fast
 big_places_smoke map
 building_fronts_smoke map

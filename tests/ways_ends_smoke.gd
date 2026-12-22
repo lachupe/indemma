@@ -405,8 +405,7 @@ func run() -> void:
 				if not back.is_empty() and str(back.get("to", "")) == id:
 					var drawn: int = int(bool(anchor.get("drawn_here", false))) + int(bool(back.get("drawn_here", false)))
 					var same: bool = back.has("ground_way") and str((back["ground_way"] as Dictionary)["piece"]) == str(way["piece"])
-					# A side passage (FIX.795 step 3): drawn by its lower end and, as its landing, by its upper end (a cave draws one storey).
-					var drawers: int = 2 if str(way.get("branch", "")) == "side passage" else 1
+					var drawers: int = 2 if str(way.get("branch", "")) == "side passage" and layout.storey_of(id) != layout.storey_of(target) else 1
 					if not same or (drawn != drawers and str(way["piece"]) != "arrow"):
 						once_bad.append({"id": id, "target": target, "in": held_here, "up_by": "ground", "down_by": str(back.get("placed_by", "")),
 							"kind": str(way["piece"]), "drawn": drawn})

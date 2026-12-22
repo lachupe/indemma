@@ -1,4 +1,4 @@
-"""The plan of a ground way between two rooms (GroundWays.plan, drawer, leads; SideWays.mark, side_joined, mapped_door): its two
+"""The plan of a ground way between two rooms (GroundWays.plan, drawer, leads; SideWays.mark, side_joined, mapped_door, floor_step): its two
 ends (a laid model's, a deck's beside flight or ladder, or the rooms' edges moved aside), the way between them, the arrow a side
 exit or a shared reach of water leaves instead, its look and which room draws it."""
 from __future__ import annotations
@@ -7,7 +7,7 @@ import math
 
 from bake.ways import deck_ends, ground_between, ground_ends, ground_look
 from bake.shared import vec32 as v
-from bake.ways.ground_faces import SAMPLE
+from bake.ways.ground_faces import FLAT, SAMPLE
 from bake.shared.ground_reach import applies, side_toward
 
 SIDES = ("west", "north", "east", "south")
@@ -25,13 +25,29 @@ def side_joined(w, laid, a, b):
     return any(there in w.catalogue.targets(here, SIDES[side_toward(laid, here, there)]) for here, there in ((a, b), (b, a)))
 
 
-def mapped_door(w, a, b):
+def mapped_ways(w, a, b):
+    entries = []
     for here, there in ((a, b), (b, a)):
         for direction in ("up", "down"):
             entry = (w.catalogue.rooms[here].get("exits") or {}).get(direction) or {}
-            if there in (entry.get("outgoing") or ()) and ("DOOR" in (entry.get("flags") or ()) or str(entry.get("door_name", ""))):
-                return True
-    return False
+            if there in (entry.get("outgoing") or ()):
+                entries.append(entry)
+    return entries
+
+
+def mapped_door(w, a, b):
+    return any("DOOR" in (entry.get("flags") or ()) or str(entry.get("door_name", "")) for entry in mapped_ways(w, a, b))
+
+
+def mapped_climb(w, a, b):
+    return any("CLIMB" in (entry.get("flags") or ()) for entry in mapped_ways(w, a, b))
+
+
+def floor_step(w, laid, way):
+    lo, hi = str(way["lo"]), str(way["hi"])
+    if str(way["piece"]) not in ("steps", "path") or "beside" in way or abs(laid.stand_height(hi) - laid.stand_height(lo)) <= FLAT:
+        return False
+    return leads(w, lo, hi) and leads(w, hi, lo) and not mapped_door(w, lo, hi) and not mapped_climb(w, lo, hi)
 
 
 def mark(way, w, laid, lo, hi, hand):

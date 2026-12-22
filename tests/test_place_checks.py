@@ -18,6 +18,7 @@ sys.path.insert(0, ROOT)
 from bake import recipe  # noqa: E402
 from bake.room_rules import model_doors  # noqa: E402
 from bake.room_rules.side_records import kit_house  # noqa: E402
+from bake.side_plan import side_record  # noqa: E402
 from bake.sockets import curtain_walls, waterway  # noqa: E402
 from bake.verification import checks  # noqa: E402
 from bake.verification import place_checks as pc  # noqa: E402
@@ -154,7 +155,7 @@ class Ring(unittest.TestCase):
 
 class Slope(unittest.TestCase):
     def setUp(self):
-        self.rooms = {"1": {"floor": 3.0, "core": [2, 6, 2, 6]}, "2": {"floor": 7.0, "core": [2, 6, 10, 14]}}
+        self.rooms = {"1": {"floor": 3.0, "core": [2, 6, 2, 6], "sides": "FFSS"}, "2": {"floor": 7.0, "core": [2, 6, 10, 14], "sides": "SFFF"}}
         self.plates = {"1": {"middle": [0, 4], "part": [16, 16]}, "2": {"middle": [0, 3], "part": [16, 16]}}
         self.fine = np.full((40, 40), 3.0)
 
@@ -166,9 +167,64 @@ class Slope(unittest.TestCase):
             self.assertEqual([name for name, _why in pc.slope_faults(lines, self.rooms, self.plates, pit)], ["line"])
         self.assertEqual(pc.slope_faults({"1": {"e": "line"}}, self.rooms, self.plates, pit), [])
 
+    def dip(self, *points):
+        fine = self.fine.copy()
+        for row, column in points:
+            fine[row, column] = 0.3
+        return pc.slope_faults({"1": {"s": "line"}}, self.rooms, self.plates, fine)
+
+    def test_a_face_at_an_end_of_the_strip_takes_its_last_line_of_points_and_no_more(self):
+        for room, letter in (("1", "T"), ("1", "C"), ("2", "T"), ("2", "C")):
+            with self.subTest(room=room, letter=letter):
+                self.setUp()
+                self.assertEqual(len(self.dip((6, 2))), 1)
+                side_record.set_letter(self.rooms[room], "w", letter)
+                self.assertEqual(self.dip((6, 2)), [])
+                self.assertEqual(len(self.dip((6, 3))), 1)
+                self.assertEqual(len(self.dip((6, 5))), 1)
+                self.assertEqual(len(self.dip(*((8, column) for column in range(2, 6)))), 1)
+
+    def test_a_face_along_the_slope_leaves_nothing_out(self):
+        side_record.set_letter(self.rooms["1"], "s", "C")
+        side_record.set_letter(self.rooms["1"], "n", "T")
+        side_record.set_letter(self.rooms["2"], "n", "C")
+        for column in (2, 5):
+            self.assertEqual(len(self.dip((6, column))), 1)
+
+    def test_the_ends_of_a_slope_east_or_west_are_its_north_and_south(self):
+        self.rooms["2"]["core"], self.plates["2"]["middle"] = [10, 14, 2, 6], [1, 4]
+        side_record.set_letter(self.rooms["1"], "n", "C")
+        for row, faults in ((2, 0), (3, 1), (5, 1)):
+            fine = self.fine.copy()
+            fine[row, 8] = 0.3
+            self.assertEqual(len(pc.slope_faults({"1": {"e": "line"}}, self.rooms, self.plates, fine)), faults)
+
+    def test_a_strip_with_faces_at_both_ends_is_never_cut_to_nothing(self):
+        rows = [{"sides": "FFFF"}]
+        for end in "we":
+            side_record.set_letter(rows[0], end, "C")
+        self.assertEqual([pc.past_faces(span, "we", rows) for span in ((2, 6), (2, 5), (2, 4), (2, 3))], [(3, 5), (3, 4), (2, 4), (2, 3)])
+
     def test_a_slope_to_water_is_not_judged(self):
         self.plates["2"]["water"] = 0.0
         self.assertEqual(pc.slope_faults({"1": {"s": "line"}}, self.rooms, self.plates, self.fine - 5.0), [])
+
+
+class WayFloors(unittest.TestCase):
+    def faults(self, said="marble", laid="marble", left="", sky="underground", road="paved"):
+        room = {"look_sky": sky, "look": {"materials": {"floor": said}} if said else {}, "exits": {"east": {"road": {"style": road} if road else {}}}}
+        return pc.way_floor_faults({"1": room}, {"rooms": {"1": laid} if laid else {}, "left": {left: ["1"]} if left else {}})
+
+    def test_the_floor_a_way_reads_is_the_floor_that_is_laid(self):
+        self.assertEqual(self.faults(), [])
+        for given in ({"laid": ""}, {"said": ""}, {"laid": "earth"}, {"said": "earth"}, {"laid": "flagstones"}):
+            with self.subTest(given):
+                self.assertEqual([rid for rid, _why in self.faults(**given)], ["1"])
+
+    def test_a_floor_the_style_does_not_read_is_not_judged(self):
+        for given in ({"laid": "", "left": "shell"}, {"laid": "", "sky": "open"}, {"laid": "", "road": ""}, {"said": "", "laid": "rock"}):
+            with self.subTest(given):
+                self.assertEqual(self.faults(**given), [])
 
 
 class StandingHouse(unittest.TestCase):
@@ -207,13 +263,16 @@ class StandingHouse(unittest.TestCase):
 
 
 class Stage(unittest.TestCase):
-    def test_the_places_are_judged_where_every_file_they_read_is_shipped(self):
-        source = inspect.getsource(pc.verify_places) + inspect.getsource(pc.water_levels)
-        read = set(re.findall(r'_read\(folder, "([^"]+)"\)', source)) | {os.path.basename(way_records.path_in("."))}
-        self.assertIn("rooms.json.gz", read)
-        land = checks.stage_of("places") == checks.LAND
-        held = set(recipe.LAND_VERIFY_FILES) if land else {names[-1] for names in recipe.RELEASE_STEPS["10"].reads}
-        self.assertEqual(sorted(read - held), [])
+    def test_each_check_is_judged_where_every_file_it_reads_is_shipped(self):
+        shipped = {checks.LAND: set(recipe.LAND_VERIFY_FILES), checks.RELEASE: {names[-1] for names in recipe.RELEASE_STEPS["10"].reads}}
+        for name, makers in (("places", (pc.verify_places, pc.water_levels)), ("standing_houses", (pc.verify_standing_houses,))):
+            source = "".join(map(inspect.getsource, makers))
+            read = set(re.findall(r'_read\(folder, "([^"]+)"\)', source))
+            if "way_records.path_in" in source:
+                read.add(os.path.basename(way_records.path_in(".")))
+            self.assertIn("surface.json", read)
+            self.assertEqual(sorted(read - shipped[checks.stage_of(name)]), [], name)
+        self.assertEqual(checks.stage_of("places"), checks.LAND)
 
 
 if __name__ == "__main__":

@@ -799,7 +799,10 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     say("planes and faces:" + durations_line("planes_faces_stage (parts, seconds each; the tiles' lap holds the replay and the solve)", parts, cpu=cpu.cpu))
     # BAKE.5's verdicts on the final land, the last change to heights.json before the folder is written: each bridge's arch
     from bake.land.settle import arch_verdicts
+    from bake.land.story import reseat_storeys
     hdoc = folder.load("heights.json")
+    report["storeys_reseated"] = reseat_storeys(hdoc)
+    say("planes and faces: %d rooms off storey 0 seated again on the final floors" % len(report["storeys_reseated"]))
     was_closed = {rid: r.get("sides") for rid, r in hdoc["rooms"].items()}
 
     def settle_sides(rooms):
