@@ -141,7 +141,8 @@ class ReleaseDryRun(unittest.TestCase):
                     self.assertEqual((source, name), held.world_file(name), tag)
 
     def test_the_hand_receipts_are_placed_once_from_8w_and_the_layout_does_not_read_them(self):
-        from bake import recipe as held, step_folders
+        from bake import recipe as held
+        from bake import step_folders
         from bake.inputs import hand_receipts
         name = hand_receipts.FILE
         self.assertEqual([row for row in held.RELEASE_FILES if row[1] == name], [("8w", name)])
