@@ -68,3 +68,7 @@ Prototype f81a50c76d extends measured ground support to registered standing scen
 ## Map-edit audit 2026-12-22
 
 MAPEDIT.919, 2026-11-17, 11509 north, Tharbad. The user: "north if flickering, like a lot". It is the same mansion as MAPEDIT.1511 (2026-12-19: "This mansion to the north also flies in the air"), which this ticket already has as a case. MAPEDIT.919 waits on FIX.796, which is done but was not checked by picture on this room. The surfaces changed after the complaint: the House Kit now builds the mansion, and the room's own archway at the north line is dropped in favour of the portal's (`bake/edges/doors.py:212-217`). The old pair of surfaces was never named. The offline census of coplanar surfaces finds nothing at 11509 and 11567, but it does not read a miniature's runtime model or props flush with a floor, so it does not clear this side. Whether it still flickers is open. Please add to the acceptance: when the seat of the mansion is checked, move the camera slowly across the north side of 11509; no surface shimmers at the threshold, the steps or the foot of the walls. If one does, name the two surfaces and their heights before changing anything. Capture lines: `north:11509:side:north`
+
+## Check 2026-12-22 (House kit)
+
+Checked at f2ebdd82b3: open for ordinary houses: model_footing.gd:1012 refuses houses of several rooms (10 on the world's land), and the bake half is only on feat/kit-fornost-wear-1221 (a56e64954f, 79fc7947d2, 225c8312a3, f81a50c76d). Next after FIX.1349, same land cells.
