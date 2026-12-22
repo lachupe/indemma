@@ -243,7 +243,7 @@ def eave(sheet, name, kind):
     growth = Growth(name, sheet, (-0.85, -2.3, -0.6), (0.85, 0.0, 0.0))
     rng = growth.rng
     roots = [(-0.6 + 1.2 * i / 14 + rng.uniform(-0.03, 0.03), -0.05, -0.05) for i in range(15)]
-    hang(growth, lambda y: 0.095 if -0.32 < y else 0.01, kind, roots, swell((-0.6, 0.9), (-0.25, 2.3), (0.05, 1.6), (0.3, 2.1), (0.6, 0.8)), 12)
+    hang(growth, lambda y: 0.095 if y > -0.32 else 0.01, kind, roots, swell((-0.6, 0.9), (-0.25, 2.3), (0.05, 1.6), (0.3, 2.1), (0.6, 0.8)), 12)
     return growth
 
 
