@@ -241,6 +241,10 @@ the wall's own module in each bay with the owner's face and index, a blind or ba
 `tests/test_wall_kits.py`.
 *From* 0174.
 
+**5.13 A roofed house whose own words say its roof has fallen in stands under no lid.** A roofed room whose own description says its roof has fallen in (data/vocab/room_words.json kit_house.ROOF_FALLEN, never slightly, never another building seen from the room or a negation) is a named ruin (fact house.ruin): its building cluster and lid are dropped and its walls stay, as for a name that says ruin; the room's sky, indoors, rain, light and sound facts keep their owners.
+*Held by* `tests/test_kit_house.py`.
+*From* FIX.1526.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,

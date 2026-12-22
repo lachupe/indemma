@@ -10,8 +10,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.planes import building_size  # noqa: E402
 from bake.room_rules import model_doors  # noqa: E402
-from bake.room_rules.side_records import door_models, kit_house  # noqa: E402
-from tests.test_edges_doors import way  # noqa: E402
+from bake.room_rules.side_records import door_models, house_type, kit_house  # noqa: E402
+from tests.test_edges_doors import way, world  # noqa: E402
 from tests.test_edges_houses import town  # noqa: E402
 from tools.house_lab import plain_houses  # noqa: E402
 
@@ -167,6 +167,70 @@ class Words(unittest.TestCase):
         for looks, kind in ((("cottage",), "roundhouse"), (("cabin",), "hall"), (("barn",), "byre")):
             self.assertEqual(self.design("A Dark Spot", "Dark.", looks=looks, people=door_models.DUNLAND_CULTURE).kind, kind)
             self.assertEqual(self.design("A Dark Spot", "Dark.", looks=looks).kind, looks[0])
+
+
+class FallenRoof(unittest.TestCase):
+    TEXTS: ClassVar[dict] = {
+        "18841": (
+            "This is one of the most ruined and desolate places you have seen in Fornost. It\n"
+            "looks as if it has once been a large house of entertainment, but the roof has\n"
+            "fallen in at many places, and the stairs are steep, rugged and broken. There is\n"
+            "a huge fireplace in the room and the chimney is blackened with smoke; but no\n"
+            "warm blaze lights it up now. The white feathery dust of burnt wood is still\n"
+            "strewn over the hearth, but the stove is cold, and all is dark and gloomy.\n"
+        ),
+        "7229": (
+            "The light forest changes into grassy plains further to the south. North of here\n"
+            "however you see a deserted hut that seem to have been empty for a long time. The\n"
+            "roof has fallen in at one place and all windows on this side are broken and so\n"
+            "is the door. Perhaps it was once the home of a local farmer.\n"
+        ),
+        "6903": (
+            "A twisting natural tunnel winds through the rock here. To the east you see a\n"
+            "great pile of rubble where the roof has fallen in. A small crawlway leads\n"
+            "downward and to the south.\n"
+        ),
+        "3917": (
+            "You have entered the legendary Great Library of Fornost, which before its ruin\n"
+            "nine hundred years ago held the largest collection of books and scrolls in\n"
+            "this part of the world. Nowadays, it is not nearly as impressive, although once\n"
+            "again the library has managed to gain a good reputation among human scholars. A\n"
+            "massive staircase leads up to the collection itself.\n"
+        ),
+    }
+
+    def place(self, name, text, terrain):
+        step = world({"1": {}}, said={"1": text}, terrain=terrain)
+        step.catalogue.rooms["1"]["name"] = name
+        step.catalogue.rooms["1"]["fields"]["name"] = [name]
+        return step
+
+    def test_a_roofed_house_whose_own_roof_has_fallen_in_is_a_ruin(self):
+        step = self.place("Abandoned Building", self.TEXTS["18841"], "INDOORS")
+        self.assertTrue(kit_house.named_ruin(step, ["1"]))
+        self.assertEqual(kit_house.told_by(step, ["1"]).type, house_type.RUIN)
+
+    def test_an_open_place_seen_from_here_and_a_tunnel_keep_their_own_roof(self):
+        for name, room, terrain in (("Outside a Deserted Hut", "7229", "FIELD"), ("A Dark Tunnel", "6903", "TUNNEL")):
+            with self.subTest(room=room):
+                step = self.place(name, self.TEXTS[room], terrain)
+                self.assertFalse(kit_house.named_ruin(step, ["1"]))
+        self.assertFalse(kit_house.named_ruin(self.place("Outside a Deserted Hut", self.TEXTS["7229"], "INDOORS"), ["1"]))
+        self.assertFalse(kit_house.named_ruin(self.place("A Dark Tunnel", self.TEXTS["6903"], "INDOORS"), ["1"]))
+
+    def test_another_building_a_past_ruin_and_a_negation_are_no_fallen_roof(self):
+        other = "North of here you see a deserted hut that has been empty for some time. The roof has fallen in at one place."
+        cases = (
+            ("In the Field", other),
+            ("The Entrance of the Library", self.TEXTS["3917"]),
+            ("Old House", "The roof has not fallen in."),
+            ("Derelict Shed", "The shed appears aged and unsafe, with the roof caved in slightly in several places."),
+            ("Derelict Shed", "The roof has slightly fallen in."),
+            ("Old House", "No part of the roof has fallen in."),
+        )
+        for name, text in cases:
+            with self.subTest(text=text):
+                self.assertFalse(kit_house.named_ruin(self.place(name, text, "INDOORS"), ["1"]))
 
 
 if __name__ == "__main__":
