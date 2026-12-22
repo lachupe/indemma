@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-22
 
 2026-12-22: a vote by connected part changes 410 other rooms (fix1509-census.txt), refused. Next: the hand's dressed row counts for its own room only and does not vote.
+
+## Note 2026-12-22
+
+2026-12-22, two rules tried by census and refused, nothing built: a vote by connected part changes 410 other rooms; 'a dressed room does not vote' changes 33 dressed rooms and 4 others (ds-d5b-answer.md), because many owe their whole walls to the vote. Next idea, for later: a hand's row that names the 16 workshop rooms as one group of their own, so that only this group votes for itself. Not for the next package.
