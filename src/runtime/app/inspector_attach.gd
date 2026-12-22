@@ -19,39 +19,7 @@ var server: StreamPeerTCP = null
 var received: PackedByteArray = []
 var asks: Array[Dictionary] = []
 var notice := Label.new()
-var words: Dictionary[String, Callable] = {
-	"connect": connect_again,
-	"send": send_line,
-	"typed": type_command,
-	"wait": wait_for,
-	"shot": take_picture,
-	"set": func(rest: String) -> Dictionary: return inspector.change(rest.get_slice(" ", 0), after_space(rest)),
-	"call": func(rest: String) -> Dictionary: return await inspector.run_method(rest.get_slice(" ", 0), after_space(rest)),
-	"state": func(_rest: String) -> Dictionary: return inspector.state(),
-	"read": func(rest: String) -> Dictionary: return {"windows": inspector.open_windows(rest)},
-	"reads": reads,
-	"engine": func(_rest: String) -> Dictionary: return inspector.engine(),
-	"follow": follow,
-	"unfollow": unfollow,
-	"feed": feed,
-	"hold": hold,
-	"step": step_link,
-	"go": go_on,
-	"is": func(rest: String) -> Dictionary: return await holds(rest, "is", same),
-	"isnt": func(rest: String) -> Dictionary: return await holds(rest, "is not", func(value: Variant, wanted: String) -> bool: return not same(value, wanted)),
-	"has": func(rest: String) -> Dictionary: return await holds(rest, "has", func(value: Variant, wanted: String) -> bool: return words_of(value).containsn(wanted)),
-	"above": func(rest: String) -> Dictionary: return await holds(rest, "is above", more),
-	"log": transcript,
-	"buttons": list_buttons,
-	"press": press_button,
-	"click": func(rest: String) -> Dictionary: return await click_words(rest, MOUSE_BUTTON_LEFT),
-	"rclick": func(rest: String) -> Dictionary: return await click_words(rest, MOUSE_BUTTON_RIGHT),
-	"key": press_keys,
-	"type": type_into,
-	"windows": func(_rest: String) -> Dictionary: return windows(),
-	"rooms": find_rooms,
-	"walk": walk_to,
-}
+var words: Dictionary[String, Callable] = {}
 var _looked_s: float = 0.0
 var _held_s: float = 0.0
 var _holding: bool = false
@@ -61,6 +29,39 @@ func _init(game: MapExplorer, reader: Inspector) -> void:
 	app = game
 	inspector = reader
 	name = "InspectorAttach"
+	words = {
+		"connect": connect_again,
+		"send": send_line,
+		"typed": type_command,
+		"wait": wait_for,
+		"shot": take_picture,
+		"set": func(rest: String) -> Dictionary: return inspector.change(rest.get_slice(" ", 0), after_space(rest)),
+		"call": func(rest: String) -> Dictionary: return await inspector.run_method(rest.get_slice(" ", 0), after_space(rest)),
+		"state": func(_rest: String) -> Dictionary: return inspector.state(),
+		"read": func(rest: String) -> Dictionary: return {"windows": inspector.open_windows(rest)},
+		"reads": reads,
+		"engine": func(_rest: String) -> Dictionary: return inspector.engine(),
+		"follow": follow,
+		"unfollow": unfollow,
+		"feed": feed,
+		"hold": hold,
+		"step": step_link,
+		"go": go_on,
+		"is": func(rest: String) -> Dictionary: return await holds(rest, "is", same),
+		"isnt": func(rest: String) -> Dictionary: return await holds(rest, "is not", func(value: Variant, wanted: String) -> bool: return not same(value, wanted)),
+		"has": func(rest: String) -> Dictionary: return await holds(rest, "has", func(value: Variant, wanted: String) -> bool: return words_of(value).containsn(wanted)),
+		"above": func(rest: String) -> Dictionary: return await holds(rest, "is above", more),
+		"log": transcript,
+		"buttons": list_buttons,
+		"press": press_button,
+		"click": func(rest: String) -> Dictionary: return await click_words(rest, MOUSE_BUTTON_LEFT),
+		"rclick": func(rest: String) -> Dictionary: return await click_words(rest, MOUSE_BUTTON_RIGHT),
+		"key": press_keys,
+		"type": type_into,
+		"windows": func(_rest: String) -> Dictionary: return windows(),
+		"rooms": find_rooms,
+		"walk": walk_to,
+	}
 
 func _ready() -> void:
 	var registry: MenuRegistry = app.hud.menu.registry

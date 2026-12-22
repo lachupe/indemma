@@ -21,18 +21,7 @@ var record := InspectorRecord.new()
 var followed: PackedStringArray = []
 var by_hand: bool = false
 var recording: bool = false
-var words: Dictionary[String, Callable] = {
-	"about": func(_args: String) -> Dictionary: return about(),
-	"state": func(_args: String) -> Dictionary: return {"state": plain(state(), DEPTH_MOST)},
-	"look": look,
-	"find": find_named,
-	"errors": func(_args: String) -> Dictionary: return {"errors": Array(app.error_ring.entries()), "older_dropped": app.error_ring.dropped()},
-	"frames": func(_args: String) -> Dictionary: return frames(),
-	"dialogs": func(args: String) -> Dictionary: return {"dialogs": open_windows(args)},
-	"story": func(args: String) -> Dictionary: return {"story": record.since(args.to_float() if args.is_valid_float() else 60.0), "recording": recording},
-	"moment": keep_moment,
-	"save": save,
-}
+var words: Dictionary[String, Callable] = {}
 var _told_to: Dictionary[String, int] = {}
 var _before: Dictionary = {}
 var _open: Dictionary = {}
@@ -43,6 +32,18 @@ func _init(game: MapExplorer) -> void:
 	app = game
 	name = "Inspector"
 	set_process(false)
+	words = {
+		"about": func(_args: String) -> Dictionary: return about(),
+		"state": func(_args: String) -> Dictionary: return {"state": plain(state(), DEPTH_MOST)},
+		"look": look,
+		"find": find_named,
+		"errors": func(_args: String) -> Dictionary: return {"errors": Array(app.error_ring.entries()), "older_dropped": app.error_ring.dropped()},
+		"frames": func(_args: String) -> Dictionary: return frames(),
+		"dialogs": func(args: String) -> Dictionary: return {"dialogs": open_windows(args)},
+		"story": func(args: String) -> Dictionary: return {"story": record.since(args.to_float() if args.is_valid_float() else 60.0), "recording": recording},
+		"moment": keep_moment,
+		"save": save,
+	}
 
 func _ready() -> void:
 	app.session_controller.sink.on_private = func(text: String, secret: bool) -> void: _private[text] = PASS_PHRASE if secret else ACCOUNT
