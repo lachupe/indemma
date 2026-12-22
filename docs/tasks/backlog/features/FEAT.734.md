@@ -12,44 +12,23 @@ verification: {}
 # FEAT.734 — DeepSeek runs check the peak price first and propose something else
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request (the user, 2026-12-22): "Yes, add helper, add this check into the skill, may be tabullar. table may be checked once
+daily over the tool / site. And then, if it is costly, the skill should check back on the caller and propose to use
+something else first."
+Outcome: skill indemma-deepseek with the price tables and tools/deepseek_price.py, run before every dsh run.
+Constraints: ADR 0533.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In a weekday peak hour the check exits 3 and proposes a Sonnet worker, waiting, or `--peak-ok`; otherwise it exits 0.
+- Once a day the tables are compared with the official page; a difference exits 4.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+test_deepseek_price.py
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
-
-## Request
-
-The user, 2026-12-22: 'Yes, add helper, add this check into the skill, may be tabullar. table may be checked once daily over the tool / site. And then, if it is costly, the skill should check back on the caller and propose to use something else first.'
-
-## Validation
-
-test: tests/test_deepseek_price.py (a peak hour exits 3 with the proposal, off-peak and weekends exit 0, --peak-ok exits 0, the page is compared once a day, a changed page is reported).
+Updated: 2026-12-22
+Implemented: skill, tool, test, ADR 0533.
+Blockers / unverified: billing of a request crossing a peak boundary is not stated by DeepSeek.
