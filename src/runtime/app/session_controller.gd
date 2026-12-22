@@ -387,14 +387,15 @@ func setup_gags() -> void:
 	important_log.moved = func(verdict: Dictionary) -> bool:
 		return is_moved(verdict) and hud.reactions.home_of(TypedRead.text(verdict, "kind_id")) == Reactions.LOG
 	fate_dialog.fates_source = func() -> LineFates: return commands.engine.rule_fates() if commands != null else null
-	fate_dialog.save_rule = func(verb: String, args: String) -> String:
+	fate_dialog.rule_source = func(key: String) -> Dictionary: return commands.engine.rule_now(key) if commands != null else {}
+	fate_dialog.save_rules = func(lines: Array[Array], old: Dictionary, answer: Callable) -> void:
 		if commands == null:
-			return "no rules are loaded"
-		commands.engine.run_client(verb, args)
-		return "it is not a rule" if commands.engine.stopped() else ""
-	fate_dialog.drop_rule = func(action: Dictionary) -> void:
+			answer.call("no rules are loaded")
+			return
+		commands.engine.change_rules(lines, old, answer)
+	fate_dialog.failed.connect(func(text: String) -> void:
 		if commands != null:
-			commands.engine.remove_rule_of(action)
+			commands.engine.said.emit("Edit Line Fate: " + text, true))
 	hud.add_popup(fate_dialog)
 	log_menu.edit_fate = func(entry: Variant) -> void: fate_dialog.open_for(entry)
 	log_menu.copy_line = func(text: String) -> void:
@@ -406,7 +407,8 @@ func setup_gags() -> void:
 	log_menu.quick_highlight = _quick_mark_line
 	log_menu.set_level = _set_line_level
 	fate_dialog.saved.connect(func(lines: PackedStringArray) -> void:
-		console.write_notice("Saved: %s" % ", ".join(lines)))
+		console.write_notice("Saved: %s" % ", ".join(lines))
+		log_settings.refresh_rules())
 	console.auto_filter_changed.connect(ports.ui.remember_settings)
 	console.settings_changed.connect(ports.ui.remember_settings)
 	console.link_clicked.connect(_on_console_link)

@@ -135,6 +135,10 @@ func fill_rules(rules: CommandEngine) -> void:
 	table.refresh()
 	controls["rules_table"] = table
 
+func refresh_rules() -> void:
+	if controls.has("rules_table"):
+		(controls["rules_table"] as LogRulesTable).refresh()
+
 func reload() -> void:
 	if reload_rules.is_valid():
 		reload_rules.call()

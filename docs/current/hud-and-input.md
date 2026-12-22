@@ -223,6 +223,7 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
 - **A change of a rule is written off the main thread** (`RuleSave`, one a file): `ConfigTree.save()` hands a copy of the
   layer to the writer, saves in a row become one write, and the job reads the file again, joins what changed outside the
   game (`InputProfile.take_outside()`), keeps a `.bak` on a clash or where lines went, and writes. `ConfigTree.saved` brings the answer back.
+  A caller that must know hands `save()` a `then`: it gets the answer of the write that holds its change.
   A file that is there and cannot be read (`ConfigTree.whole_text()` gives null) is not saved over or replaced, and the
   player is told; the poll keeps the rules it has. One read again with no rule left has what stood before kept as `.bak`.
   `ConfigTree.finish()` settles what waits before a profile's rules are read; the queue's close does at exit.
@@ -308,7 +309,9 @@ writes `#reaction ID off` or takes it back. "Set level" in the Log's right-click
 Log level 0, `#level PATTERN=N` any level, `#mark PATTERN=COLOUR [bold] [pulse|notice] [{$n}]` a colour; the Transcript keeps every
 line and the player's own echoed commands are never gagged. The Log's menu ("Edit Line Fate…") opens the Edit Line Fate dialog
 (`LineFateDialog`): the line's pattern, its level, its mark, and which rule the line has now; saving writes `#gag`, `#level` and
-`#mark` lines into the Core's file. The Log & Transcript settings hold the rules table (`LogRulesTable`: All, Gags, Marks, Levels, Reactions; an On switch, Edit, Remove, + New for each). The client-wide `gags.txt`
+`#mark` lines, a new rule into the Core's file, an edited one where it stands (`CommandEngine.change_rules()`): all lines are read before
+anything changes, the new rule and the old one's end are one save, and where the file is not written the old rule is put back and the
+window says so. An edit keeps the rule's label, its on or off state and a mark's part. The Log & Transcript settings hold the rules table (`LogRulesTable`: All, Gags, Marks, Levels, Reactions; an On switch, Edit, Remove, + New for each). The client-wide `gags.txt`
 (FEAT.34) and `highlights.txt` (FEAT.43) were migrated once (`RulesMigration`, markers `rules-migrated-feat368` and
 `rules-migrated-feat456-marks`); a rule powwow's syntax cannot say (`re:`, a colour condition) is kept as a comment or listed in the report.
 

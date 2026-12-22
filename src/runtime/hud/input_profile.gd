@@ -392,6 +392,33 @@ func drop_line(key: String) -> void:
 	if key.begins_with("button|"):
 		button_icons.erase(id)
 
+class Line extends RefCounted:
+	var row: Variant = null
+	var number: int = -1
+	var span := Vector2i(-1, -1)
+	var late: bool = false
+
+func line_held(key: String) -> Line:
+	var line := Line.new()
+	line.row = held(key).get(key.substr(key.find("|") + 1))
+	line.number = lines.get(key, -1)
+	line.span = spans.get(key, line.span)
+	line.late = late.has(key)
+	return line
+
+func put_line(key: String, line: Line) -> void:
+	drop_line(key)
+	lines.erase(key)
+	spans.erase(key)
+	late.erase(key)
+	if line.row != null:
+		held(key)[key.substr(key.find("|") + 1)] = line.row
+	if line.number >= 0:
+		lines[key] = line.number
+		spans[key] = line.span
+	if line.late:
+		late[key] = true
+
 func take_outside(before: InputProfile, now: InputProfile) -> PackedStringArray:
 	var asked: PackedStringArray = now.keys()
 	for key: String in before.keys():

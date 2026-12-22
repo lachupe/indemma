@@ -202,10 +202,13 @@ func add_row(action: Dictionary) -> void:
 	edit.name = "Edit_" + key
 	HudStyle.window_button(edit, "Edit")
 	edit.pressed.connect(func() -> void:
-		if InputProfile.rule_of(action) == "reaction":
-			edit_reaction(action)
+		var now: Dictionary = engine.rule_now(key)
+		if now.is_empty():
+			refresh()
+		elif InputProfile.rule_of(now) == "reaction":
+			edit_reaction(now)
 		else:
-			edit_requested.emit(action))
+			edit_requested.emit(now))
 	tools.add_child(edit)
 	var remove := Button.new()
 	remove.name = "Remove_" + key
