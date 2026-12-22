@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Big Stabilization"
 verification: {"scenario": "A hand entrance without a door is an open mouth though the map hides its door"}
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+stage: "in-progress"
+branch: "fix/1363-hand-open-mouth-1222"
+worktree: "mume3d-f1363"
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1363", "branch": "fix/1363-hand-open-mouth-1222", "started": "2026-12-22T02:43:15Z"}
 ---
 
 # FIX.1363 — A hand's open cave mouth stays covered with boulders when the map hides its door
