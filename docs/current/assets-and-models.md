@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-11-28
+checked: 2026-12-21
 ---
 # Assets and models
 
@@ -54,7 +54,7 @@ Project skills for working with them (`skills/models/`, linked at `.claude/skill
 | One thing's history: brief, prompt, pictures, Meshy jobs, installed model | `data/things/<family>/<slug>.json` (`tools/things.py`) | the model maker |
 | Installed pieces: piece key -> glb, size, kit | `data/props/imported_pieces.json`, `data/props/meshy_kits/<kit>.json` | `tools/meshy_kit/install.py` |
 | Which model stands in a room (hand) | `data/overlays/layout_hand.json` (`model`), `data/overlays/gems_hand.json` (special objects), `tools/place_by_hand/house_waves.json` (house pads) | hand, through specs |
-| Which model a rule picks | `data/props/rules.json`, `data/props/registry.json`; code tables (`bake/planes/building_fronts.py` `HOUSE_PICKS`, `bake/planes/mouth_choice.py`, `NatureKit.PIECES`) | hand |
+| Which model a rule picks | `data/props/rules.json`, `data/props/registry.json`; code tables (`bake/planes/building_fronts.py`, `bake/planes/mouth_choice.py`, `NatureKit.PIECES`) | hand |
 | Entrance and door models | `data/props/mouth_frames.json`, `free_mouths.json`, `hobbit_holes.json`, `data/door_models.json` | hand |
 | Model looks and families for prompts | `tools/meshy/family.json` | hand |
 | Pictures | `data/images/library.json` (`tools/images/img.py`) | the tool |
@@ -124,7 +124,7 @@ replacing a pack is a change in one place:
   elven, elven_house, hewn, low_walls, mannish, numenorean, orcish, timber), each standing in for one `CaveRule` family and
   falling back to it piece by piece; `kit_for()` picks from the room's culture and state. Kit pieces are Meshy or
   Tripo models fitted onto the dungeon kit's boxes (`tools/blender/fit_box.py`, per axis); a kit may hang its own
-  door leaf (`own_leaf`, `WallKitRule.leaf_of()`).
+  door leaf (`own_leaf`, `bake/room_rules/wall_kits.py` `leaf_of()`).
 
 ## Model sizes
 

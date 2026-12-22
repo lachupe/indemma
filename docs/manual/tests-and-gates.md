@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-21
 ---
 # Tests and gates: commands and examples
 
@@ -116,7 +116,7 @@ write data/world (steps unlink their own files before writing); a capture is off
 **For**: which smokes exercise a file, nearest first.
 
 ```
-tools/pick_tests.py --covers=src/runtime/features/edit/geometry_ops.gd
+tools/pick_tests.py --covers=tools/edit/geometry_ops.gd
 tools/pick_tests.py --explain          # broader smoke suggestions for the branch
 tools/pick_tests.py --always           # fixed landing pair for scripts, project or JSON
 tools/gate_lists.py --mode=quick --kind=python --files=data/props/rules.json
@@ -124,7 +124,7 @@ tools/gate_lists.py --mode=land --kind=python --files=data/props/rules.json
 tools/gate_lists.py --check            # validate tests/quick_tests.txt and tests/land_tests.txt
 ```
 
-**See**: `# src/runtime/features/edit/geometry_ops.gd: 244 smokes; method: static`, then `name  static|recorded  N steps`, the
+**See**: `# tools/edit/geometry_ops.gd: 244 smokes; method: static`, then `name  static|recorded  N steps`, the
 nearest first. Add relevant ones with one `--add-test=NAME` each.
 
 A change to rule code (a script in `RulesHash.SOURCES`, or `rules_hash.gd`) makes `found_fresh_smoke` and

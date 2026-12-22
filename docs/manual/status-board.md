@@ -5,9 +5,9 @@ checked: 2026-12-15
 # The status board
 
 Run `tools/status.py board` to see where things stand. FEAT.583 follows
-[ADR 0306](../adr/0306-live-ticket-state-is-events-in-a-state-repository-written-by-the-tools.md) and
-[ADR 0340](../adr/0340-status-questions-reports-and-replies-share-the-message-log.md); the page's acceptance and
-messages follow [ADR 0345](../adr/0345-the-status-page-takes-the-user-s-acceptance-and-messages.md).
+[ADR 0519](../adr/0519-records-live-on-the-ledger-branch-tools-write-every-state-and-pickup-n.md) and
+[ADR 0516](../adr/0516-every-project-message-goes-on-the-board-to-one-session-and-wakes-its-r.md); the page's acceptance and
+messages follow [ADR 0509](../adr/0509-the-board-page-the-user-s-clicks-are-events-and-each-list-means-one-th.md).
 
 ## Token usage
 
@@ -27,7 +27,7 @@ UTC resets and sample age. Codex uses recent project usage events by reported wi
 Claude status line passes its quota fields to `tools/status_capacity.py`. Only percentages, window names, reset and
 sample times, and CLI presence enter machine snapshots. Sessions share provider budgets. Do not sum them.
 Missing or reset windows are unknown. Readings older than 30 minutes are stale. A CLI can be installed but signed out.
-Use a fresh session on an available model. When capacity is exhausted keep the review pending.
+Use a fresh session on an available model, never Codex. When capacity is exhausted keep the review pending.
 
 ## Persistent service and coordinator
 
@@ -94,9 +94,14 @@ For an actionable message, use `say --request --to=coordinator "PLEASE LAND …"
 request handled on the page. Only the sender, recipient, designated coordinator or user can resolve it. Older messages
 retain their meaning and history; the tool does not guess whether their text promises completion.
 
-The overview puts sessions, topics, decisions and issues first. Topics includes active tickets and Done / Archive;
-Messages shows recent conversations sorted by latest reply, with prior reports and history folded. Machines and
-full ticket tables are secondary. Board synchronization and coordinator dispatch are shown as separate health facts.
+The overview starts with what waits on you, then sessions and topics in short cards, then blockers and machines. Open a
+session card for its topic, output, tickets and a message field. **Blockers** lists five new ones; the rest and those
+marked seen are folded, and one returns to the top when its follow-up is blocked. Topics includes active tickets and
+Done / Archive; hover over a ticket in work for its worktree, branch and note.
+
+**Messages** holds the 15 latest conversations with their last two replies, and every conversation with an unread
+message. **Search and older messages** fetches the rest 30 at a time (`GET /messages?q=TEXT&show=N`); the page itself
+never carries the whole history. **For you** collects the tickets to look at and the questions to decide.
 
 ## Focus on a topic
 
@@ -121,8 +126,7 @@ priorities appear first. Use P0–P3 on open tickets to request a priority chang
 selects one ticket across the board. It takes precedence over topic preferences. These are one-time
 requests. P0–P3 remain the controls for a lasting change to a ticket’s priority.
 
-**Overview → Your priorities** shows open requests, blockers and the three most recent outcomes on
-distinct targets. Select a request to return to its topic. **Withdraw** removes the preference and
+**Overview → Your priorities** shows open requests and their blockers. Select a request to return to its topic. **Withdraw** removes the preference and
 leaves jobs already running intact. Withdraw the existing next ticket before selecting a different one.
 The coordinator reports pickup or a blocker and verifies pickup before marking the request handled.
 Handling a request leaves ticket completion and landing checks to the usual workflow.
@@ -234,11 +238,11 @@ on their topics.
 
 ## Respond to an alert
 
-Under **Overview → Issues and blockers**, **Acknowledge** records that you saw this alert.
-It stays visible until the cause clears. This leaves the recipient’s inbox and the ticket state alone.
-A changed blocker can be acknowledged again.
+Under **Overview → Blockers**, open a line and choose **Mark seen** to record that you saw it.
+It stays listed, folded, until the cause clears. This leaves the recipient’s inbox and the ticket state alone.
+A changed blocker comes back as new.
 
-Choose a current session or **Coordinator**, then **Clarify & close**. The board sends a tracked request with the
+Choose a current session or **Coordinator**, then **Send**. The board sends a tracked request with the
 alert and source reference. The coordinator service checks its queue automatically. Other sessions receive the
 request when they check in. The card shows the investigation status and update. The full conversation stays in
 **Messages**. The assigned session should reply with evidence, clear the source if authorised and resolve the
@@ -278,7 +282,7 @@ sent reads **you**.
 
 | Tab | Shows |
 |---|---|
-| Tickets and machines (default) | what waits on you (questions from sessions with an Answer button, and a link to the Acceptance tab), the ticket counts by kind and phase, and a card per machine: load, memory, disk, slots and what occupies it |
+| Tickets and machines (default) | what waits on you (questions from sessions with an Answer button, and a link to the For you tab), the ticket counts by kind and phase, and a card per machine: load, memory, disk, slots and what occupies it |
 | Acceptance | each ticket at stage `user` with its pictures (click to enlarge; arrow keys, Esc), its hand-over note and Accept / Not yet; each ticket question or decision with its recommended option and You decide / Submit / Do not understand, let's talk |
 | Communication | every message, note, question and response of the board, newest first, as threads (from → to, topic, about, ID, time; long ones open with "more"); your unread ones marked "new", with "Mark N read"; the form that sends as the user |
 | Landings | branches landed per day and the last landings with their changelog lines, beside the queue (waiting, in progress, landed) |
@@ -307,7 +311,7 @@ Sending: the form takes To (a session's name, a role, a machine or `all`; the li
 topic and about, and the text. Every entry on the served page carries its own reply field; a question waiting on you also has one button per option, **You decide** and **Already decided** (you answered it elsewhere; the asker looks up your answer), each sending the answer at once (the Answer button still opens the long form). Reply on an entry answers in its thread (the receiver is its author); Answer on a
 question addressed to you closes it. The page writes these through `tools/status_messages.py` (post, respond, ack), the
 functions `say`, `answer`, `reply` and `ack` use, with you as the author (`actor: user`), and the receiver reads them
-with `tools/status.py inbox`. A click on the Acceptance tab is an event (`answered`, `delegated`, `talk`, `verdict`)
+with `tools/status.py inbox`. A click on the For you tab is an event (`answered`, `delegated`, `talk`, `verdict`)
 addressed to the ticket's owner (the coordinator when it has none), read with `tools/status.py answers`; Accept and Not
 yet also write a results file for `tools/accept.py apply`, the one path that changes a record.
 
@@ -385,7 +389,7 @@ The page's Communication tab sends and reads the same entries (see "The page"). 
 Answered questions and addressed messages with responses keep their conversation history. `comms` can filter
 entries by topic or sender, including the responses to every matching entry. Use `--no-fetch` for the local store.
 
-All project messages go through the board on either machine ([ADR 0366](../adr/0366-use-the-status-board-for-all-project-messages.md)).
+All project messages go through the board on either machine ([ADR 0516](../adr/0516-every-project-message-goes-on-the-board-to-one-session-and-wakes-its-r.md)).
 The package tool records its steps and sends warnings and results to the coordinator. The gate reports
 new failures on main, slots report stopped jobs and standalone acceptance reports saved verdicts to that role.
 Capture start and finish are reports in Communication. Tools identify themselves even if launched by the recipient.
@@ -394,7 +398,7 @@ A missing board store produces a diagnostic. Check job logs or saved results for
 
 ## Waking a session
 
-FEAT.608 ([ADR 0353](../adr/0353-a-session-keeps-a-board-waiter-and-cannot-stop-with-a-message-unread.md)). The hooks
+FEAT.608 ([ADR 0516](../adr/0516-every-project-message-goes-on-the-board-to-one-session-and-wakes-its-r.md)). The hooks
 show the board only when a session takes a turn, and a session at its prompt takes none. So each session keeps a waiter:
 
     tools/status.py wait [--minutes=110]
@@ -509,7 +513,7 @@ Use the Arch service for all changes. The queue and usage ledger stay private to
 Every 30 seconds the service checks synchronization, coordinator availability, free disk (20 GB minimum)
 and capacity. Default one worker, maximum two including observed external workers. On **Workers**, rank
 Codex, Claude, prclaude and Antigravity independently for workers and coordinator. Choose Off to exclude
-a profile. Change the order and save to route future starts to the first eligible profile. This leaves active jobs,
+a profile. Keep Codex Off for both: it only makes images (ADR 0455). Change the order and save to route future starts to the first eligible profile. This leaves active jobs,
 the designated coordinator and custom coordinator commands alone. An exhausted list waits for capacity.
 
 Expand **Worker limits and nickname** on a card to rename the account or override limits. Profile IDs,
@@ -576,7 +580,7 @@ it failed. A machine writes only its own files, so a rebase on another machine's
 | `landed` | `tools/land.sh` | the commit on main and the branch |
 | `message` | `say`, `ask`, `answer`, `reply`, tool notices and the page's Communication tab (as the user) | receiver, text and ID, plus a question's options or a response's parent ID |
 | `ack` | `tools/status.py ack ID...`, the page's "Mark read" | the messages its session (or the user) has read |
-| `answered`, `delegated`, `talk`, `verdict` | the page's Acceptance tab, on the user's click | the ticket, the question, the user's words, the owner it is addressed to |
+| `answered`, `delegated`, `talk`, `verdict` | the page's For you tab, on the user's click | the ticket, the question, the user's words, the owner it is addressed to |
 | `priority` | the page's P0-P3 control, on the user's click | the ticket, the asked priority, the record's priority at the click (`from`), the owner it is addressed to |
 | `note` | `handoff`, `note` or a tool report | current topic handover, progress or job report |
 | `hello` | a session, once: `tools/status.py hello --role=ROLE --topics=A,B` | its role and the topics it leads |

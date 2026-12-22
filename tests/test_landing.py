@@ -200,9 +200,9 @@ class SyncCheckoutTest(unittest.TestCase):
 class LandBase(unittest.TestCase):
     """tools/land.sh in a worktree of a scratch repository against a bare origin; the gate is a stub."""
 
-    FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/lib/land_turns.sh", "tools/sync_checkout.sh", "tools/gate_results.py",
+    FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/sync_checkout.sh", "tools/gate_results.py",
              "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py",
-             "tools/facts.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/paths.py", "bake/shared/code_ran.py")
+             "tools/facts.py", "tools/tiers.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/paths.py", "bake/shared/code_ran.py")
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -546,6 +546,79 @@ class LandShTest(LandBase):
         self.assertIn("`way`", text)
         self.assertIn("`wall`", text)
 
+    def lists_seed(self):
+        base = self.worktree("lists-base")
+        for name in ("a", "b", "c", "d"):
+            (base / f"src/{name}.gd").parent.mkdir(parents=True, exist_ok=True)
+            (base / f"src/{name}.gd").write_text(f"var x = COPY_{name.upper()}\n")
+        self.write_registry(base, ["src/a.gd", "src/b.gd"], ["src/c.gd", "src/d.gd"])
+        (base / "tests/architecture_smoke.gd").write_text("# tier: fast\n# head\n# tail\n")
+        (base / "tests/tiers.txt").write_text("architecture_smoke fast\nbase_smoke fast\n")
+        (base / "tests/base_smoke.gd").write_text("# tier: fast\nextends Node\n")
+        git(base, "add", "-A"); git(base, "commit", "-qm", "registry and tiers")
+        done = self.land(base, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+    def write_registry(self, wt, first, second):
+        import facts
+        row = {"id": "grid.copies", "sees": "a copied thing", "stage": "shared", "owner": "tools/facts.py", "state": "open",
+               "ticket": "FIX.1", "forbid": [{"pattern": "COPY_[AB]", "known": first}, {"pattern": "COPY_[CD]", "known": second}]}
+        data = {"rows": [row], "mirror_phrases": {"pattern": "no such phrase", "known": []}}
+        (wt / facts.REGISTRY).parent.mkdir(parents=True, exist_ok=True)
+        (wt / facts.MAP_PAGE).parent.mkdir(parents=True, exist_ok=True)
+        (wt / facts.REGISTRY).write_text(json.dumps(data, indent=1) + "\n")
+        old = (wt / facts.MAP_PAGE).read_text() if (wt / facts.MAP_PAGE).exists() else "# W\n\n" + facts.TABLE_BEGIN + "\n" + facts.TABLE_END + "\n"
+        (wt / facts.MAP_PAGE).write_text(facts.page_with_table(old, data))
+
+    def test_a_clean_merge_of_main_that_leaves_the_facts_table_stale_lands_regenerated(self):
+        import facts
+        self.lists_seed()
+        one, two = self.worktree("one"), self.worktree("two")
+        self.write_registry(one, ["src/b.gd"], ["src/c.gd", "src/d.gd"]); (one / "src/a.gd").write_text("var x = 1\n")
+        git(one, "add", "-A"); git(one, "commit", "-qm", "one drops a copy")
+        self.write_registry(two, ["src/a.gd", "src/b.gd"], ["src/d.gd"]); (two / "src/c.gd").write_text("var x = 1\n")
+        git(two, "add", "-A"); git(two, "commit", "-qm", "two drops a copy")
+        self.assertEqual(self.land(one, "--gate").returncode, 0)
+        done = self.land(two, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertNotIn("resolved by script", done.stdout + done.stderr)
+        registry = json.loads(git(self.scratch.origin, "show", "main:" + facts.REGISTRY).stdout)
+        page = git(self.scratch.origin, "show", "main:" + facts.MAP_PAGE).stdout
+        self.assertIn(facts.table(registry), page)
+        self.assertIn("Regenerate the shared lists", git(self.scratch.origin, "log", "--format=%s", "main").stdout)
+
+    def test_a_landing_with_the_lists_in_step_makes_no_regenerate_commit_with_or_without_tests(self):
+        self.lists_seed()
+        for name, args in (("with-gate", ("--gate",)), ("text-only", ("--no-tests",))):
+            wt = self.worktree(name)
+            self.commit(wt, "notes", **{f"docs__{name}_dot_md": "n\n"})
+            done = self.land(wt, *args)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertNotIn("Regenerate", git(self.scratch.origin, "log", "--format=%s", "main").stdout)
+
+    def test_an_untracked_smoke_in_the_worktree_is_not_listed_on_main_and_stays_where_it_is(self):
+        self.lists_seed()
+        wt = self.worktree("untracked")
+        self.commit(wt, "notes", docs__n_dot_md="n\n")
+        (wt / "tests/scratch_try_smoke.gd").write_text("# tier: fast\nextends Node\n")
+        stat = os.stat(wt / "tests/scratch_try_smoke.gd")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertNotIn("scratch_try", git(self.scratch.origin, "show", "main:tests/tiers.txt").stdout)
+        self.assertTrue((wt / "tests/scratch_try_smoke.gd").exists())
+        self.assertEqual((stat.st_ino, stat.st_mtime_ns), (os.stat(wt / "tests/scratch_try_smoke.gd").st_ino, os.stat(wt / "tests/scratch_try_smoke.gd").st_mtime_ns))
+
+    def test_a_generator_failure_stops_the_landing_before_the_push(self):
+        self.lists_seed()
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        wt = self.worktree("bad")
+        self.commit(wt, "a smoke without its header", tests__bad_smoke_dot_gd="extends Node\n")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("regenerating the shared lists failed: tools/tiers.py --write --tracked failed on the merged tree", done.stderr)
+        self.assertIn("nothing pushed", done.stderr)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
+
     def test_the_same_fact_row_changed_differently_still_stops(self):
         import facts
         def write(wt, owner):
@@ -884,9 +957,9 @@ class MainMovedByABakeInput(LandBase):
         self.commit(other, "a baked world", data__input_dot_txt="a", data__world__stamp_dot_txt="a")
         git(other, "push", "-q", "origin", "HEAD:main")
 
-    def land_while_main_moves(self, **moved):
+    def land_while_main_moves(self, own=None, **moved):
         wt = self.worktree("feat")
-        self.commit(wt, "one\n\nChangelog: One (T.5)", one_dot_txt="1")
+        self.commit(wt, "one\n\nChangelog: One (T.5)", one_dot_txt="1", **(own or {}))
         mark = Path(self.tmp.name, "gate-started")
         first = subprocess.Popen(["bash", "tools/land.sh", "--session=one", "--gate"], cwd=wt,
                                  env={**self.env, "STUB_GATE_SLEEP": "3", "STUB_GATE_MARK": str(mark)},
@@ -904,6 +977,29 @@ class MainMovedByABakeInput(LandBase):
         code, out = self.land_while_main_moves(data__input_dot_txt="b")
         self.assertEqual(code, 5, out)
         self.assertIn("main moved by a bake input", out)
+        self.assertIn("needs a bake", out)
+        self.assertNotIn("one.txt", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
+
+    def test_a_bake_input_that_moves_while_the_merged_lists_are_stale_is_still_planned_again(self):
+        other = self.worktree("seed-lists")
+        self.commit(other, "a smoke header and its list", tests__architecture_smoke_dot_gd="# tier: fast\n# head\n# tail\n",
+                    tests__tiers_dot_txt="architecture_smoke fast\n")
+        git(other, "push", "-q", "origin", "HEAD:main")
+        code, out = self.land_while_main_moves(data__input_dot_txt="b", tests__newer_smoke_dot_gd="# tier: fast\nextends Node\n")
+        self.assertEqual(code, 5, out)
+        self.assertIn("the lists were stale after the moved main merged", out)
+        self.assertIn("main moved by a bake input", out)
+        self.assertIn("needs a bake", out)
+        self.assertNotIn("one.txt", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
+
+    def test_a_bake_input_that_moves_together_with_a_file_the_branch_touches_is_planned_again(self):
+        other = self.worktree("seed-shared")
+        self.commit(other, "a shared file", shared_dot_txt="a\n" + "x\n" * 5 + "z\n")
+        git(other, "push", "-q", "origin", "HEAD:main")
+        code, out = self.land_while_main_moves(own={"shared_dot_txt": "A\n" + "x\n" * 5 + "z\n"},
+                                               data__input_dot_txt="b", shared_dot_txt="a\n" + "x\n" * 5 + "Z\n")
+        self.assertEqual(code, 5, out)
+        self.assertIn("main moved while the tests ran; merging again", out)
         self.assertIn("needs a bake", out)
         self.assertNotIn("one.txt", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
 
