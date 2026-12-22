@@ -92,6 +92,14 @@ func run() -> void:
 		and menu.get_item_index(LogMenu.QUICK_HIGHLIGHT) >= 0,
 		"a right click opens the Log's menu on that line with Copy, Fate, Gag and Highlight")
 	menu.hide()
+	check(menu.get_item_index(LogMenu.SET_LEVEL) >= 0 and menu.level_menu.is_item_checked(10), "and Set level, with the line's level marked")
+	var rules: CommandEngine = app.commands.engine
+	menu.choose_level(3)
+	var levelled: Array = rules.core.actions.values().filter(func(rule: Dictionary) -> bool: return InputProfile.rule_of(rule) == "level")
+	check(levelled.size() == 1 and int(levelled[0]["level"]) == 3 and int(rules.fate_of_entry(menu.entry)["level"]) == 3,
+		"Set level writes a #level line that rules the line: %s" % [levelled])
+	for rule: Dictionary in levelled:
+		rules.remove_rule_of(rule)
 	menu.choose(LogMenu.EDIT_FATE)
 	await settle(1)
 	var dialog: LineFateDialog = app.session_controller.fate_dialog

@@ -65,11 +65,7 @@ func bind(combat: CombatDirector, char_vitals: CharVitals) -> void:
 	if char_vitals != null and char_vitals != vitals:
 		vitals = char_vitals
 		vitals.vitals_changed.connect(on_vitals)
-	var ids: Array[String] = []
-	for event: String in sounds.heard:
-		if EVENTS.any(func(root: String) -> bool: return event.begins_with(root)) and not ids.has(sounds.heard[event]):
-			ids.append(sounds.heard[event])
-	shots.warm(ids)
+	shots.warm(sounds.reactions.sounds_under(EVENTS))
 
 func ear() -> Vector3:
 	var listener: AudioListener3D = shots.engine.listener

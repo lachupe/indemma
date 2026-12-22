@@ -7,7 +7,6 @@ const KIND_OF_VERB: Dictionary[String, String] = {"alias": "aliases", "bind": "b
 const KIND_TITLES: Dictionary[String, String] = {"aliases": "Aliases", "bindings": "Keys and clicks", "vars": "Variables",
 	"buttons": "Buttons", "quicks": "Quick buttons of places", "actions": "Actions, gags, levels and marks"}
 const RULE_VERBS: Array[String] = ["action", "gag", "level", "mark", "reaction", "event"]
-const ZONES: Array[String] = ["log", "comms", "toast"]
 const LABEL_LETTERS: int = 16
 const ROOT: String = "user://"
 const ADDED_HEADING: String = "# Added in the editor"
@@ -536,7 +535,8 @@ static func parse_gag(args: String) -> Dictionary:
 static func fate_spec(action: Dictionary) -> Dictionary:
 	var rule: String = rule_of(action)
 	var pattern: String = str(action.get("pattern", ""))
-	var spec: Dictionary = {"id": str(action["key"]), "source": action_line(action), "layer": 1,
+	var shipped: bool = rule == "reaction" and Reactions.is_system(action)
+	var spec: Dictionary = {"id": str(action["key"]), "source": action_line(action), "layer": 0 if shipped else 1,
 		"enabled": bool(action.get("on", true))}
 	match rule:
 		"action":
@@ -564,7 +564,9 @@ static func fate_spec(action: Dictionary) -> Dictionary:
 		"reaction":
 			spec["kind"] = "reaction"
 			spec["kind_id"] = pattern
-			spec["off"] = bool(action.get("off", false))
+			if bool(action.get("off", false)):
+				spec.merge({"level": 0, "zone": Reactions.NONE, "sound": ""})
+				return spec
 			for field: String in ["level", "zone", "colour", "sound"]:
 				if action.has(field):
 					spec[field] = action[field]
@@ -646,7 +648,7 @@ static func parse_reaction(args: String) -> Dictionary:
 	if head.size() > 2:
 		return {"error": str(head[2])}
 	var words: PackedStringArray = str(head[1]).split(" ", false)
-	var usage: String = "#reaction wants [>label] KIND [level=N] [zone=log|comms|toast] [colour=C] [bold] [pulse|notice] [sound=ID|off], or KIND off"
+	var usage: String = "#reaction wants [>label] ID [level=N] [zone=ZONE] [colour=C] [bold] [pulse|notice] [sound=ID|off], or ID off, or ID on"
 	if words.is_empty():
 		return {"error": usage}
 	var kind: String = words[0]
@@ -655,9 +657,6 @@ static func parse_reaction(args: String) -> Dictionary:
 	var label: Dictionary = head[0]
 	var out: Dictionary = {"label": label["label"], "pattern": kind, "commands": "", "on": label["on"], "gag": false,
 		"rule": "reaction", "off": false}
-	if words.size() == 2 and words[1] == "off":
-		out["off"] = true
-		return out
 	if words.size() == 1:
 		return {"error": usage}
 	for index: int in range(1, words.size()):
@@ -665,12 +664,14 @@ static func parse_reaction(args: String) -> Dictionary:
 		var equals: int = word.find("=")
 		if equals < 0:
 			var plain: String = word.to_lower()
-			if plain == "bold":
+			if plain in ["on", "off"]:
+				out["off"] = plain == "off"
+			elif plain == "bold":
 				out["bold"] = true
 			elif LineFates.ATTENTION.has(plain):
 				out["attention"] = maxi(int(out.get("attention", 1)), int(LineFates.ATTENTION[plain]))
 			else:
-				return {"error": "#reaction: %s is not a field (level=, zone=, colour=, sound=, bold, pulse, notice)" % word}
+				return {"error": "#reaction: %s is not a field (level=, zone=, colour=, sound=, bold, pulse, notice, off, on)" % word}
 			continue
 		var field: String = word.substr(0, equals).to_lower()
 		var value: String = word.substr(equals + 1)
@@ -680,8 +681,8 @@ static func parse_reaction(args: String) -> Dictionary:
 					return {"error": "#reaction: the level is a whole number from 0 to 10"}
 				out["level"] = int(value)
 			"zone":
-				if not value in ZONES:
-					return {"error": "#reaction: the zone is log, comms or toast"}
+				if not value in Reactions.ZONES:
+					return {"error": "#reaction: the zone is one of " + ", ".join(Reactions.ZONES)}
 				out["zone"] = value
 			"colour", "color":
 				value = value.to_lower()
@@ -756,9 +757,9 @@ static func mark_words(action: Dictionary) -> String:
 	return out
 
 static func reaction_words(action: Dictionary) -> String:
-	if bool(action.get("off", false)):
-		return "off"
 	var words: PackedStringArray = []
+	if bool(action.get("off", false)):
+		words.append("off")
 	if action.has("level"):
 		words.append("level=%d" % int(action["level"]))
 	if action.has("zone"):
@@ -774,7 +775,7 @@ static func reaction_words(action: Dictionary) -> String:
 		words.append("pulse")
 	if action.has("sound"):
 		words.append("sound=%s" % ("off" if str(action["sound"]).is_empty() else action["sound"]))
-	return " ".join(words)
+	return " ".join(words) if not words.is_empty() else "on"
 
 static func valid_label(text: String) -> bool:
 	var label: String = text.strip_edges()

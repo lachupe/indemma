@@ -282,6 +282,10 @@ to `CommandEngine.hear_event()`, which looks the name up in a dictionary built w
 event rule runs is dropped (the loop bound). `connected`, `disconnected` and `left` run outside play, with everything for MUME refused
 (`CommandEngine.withheld`, read by `CommandSink.refusal()`).
 
+**Shipped reactions** (FEAT.547; `docs/current/session-and-protocol.md`): under the rules table's Reactions filter stand the shipped
+ones too, From `system`. Edit opens their fields in the table and Save writes a `#reaction` line with only what changed; the On box
+writes `#reaction ID off` or takes it back. "Set level" in the Log's right-click menu writes a `#level` line for that line's words.
+
 **Gags, levels and marks** (FEAT.456; `docs/current/session-and-protocol.md`, "Gags and Highlights"): `#gag [-char] [>label] PATTERN` is
 Log level 0, `#level PATTERN=N` any level, `#mark PATTERN=COLOUR [bold] [pulse|notice] [{$n}]` a colour; the Transcript keeps every
 line and the player's own echoed commands are never gagged. The Log's menu ("Edit Line Fate…") opens the Edit Line Fate dialog

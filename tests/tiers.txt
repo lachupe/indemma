@@ -230,6 +230,7 @@ client_actions_smoke fast
 client_events_smoke fast
 client_effects_smoke fast
 line_fates_smoke fast
+reactions_smoke fast
 room_card_smoke fast
 thing_card_smoke fast
 fixture_verbs_smoke fast

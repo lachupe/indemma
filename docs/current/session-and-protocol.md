@@ -207,12 +207,17 @@ without `log` >= 1 the Log shows the full stream. Client Line rules apply on top
   The Transcript keeps every line. The player's own echoed commands and the client's own lines are never gagged.
 - **Rules** (the Core's or the character's config file; powwow's pattern syntax, `$n` a word, `&n` a span, `^` the line's start,
   `\x` a literal): `#gag [>label] PATTERN` (level 0), `#level [>label] PATTERN=N` or `KIND=N`, `#mark [>label]
-  PATTERN=COLOUR [bold] [pulse|notice] [{$n}]`, `#reaction KIND [level=N] [zone=log|comms|toast] [colour=C] [sound=ID|off]`
-  (`#reaction KIND off` cuts the earlier reaction rows of a kind), `#action`. The later row wins a field, a later layer
+  PATTERN=COLOUR [bold] [pulse|notice] [{$n}]`, `#reaction ID [level=N] [zone=ZONE] [colour=C] [sound=ID|off]`
+  (`#reaction ID off` shows and sounds it nowhere), `#action`. The later row wins a field, a later layer
   beats an earlier one; every matching `#action` fires. `#gag`, `#level`, `#mark`, `#reaction` list them with their hits and
   `#unlevel`, `#unmark`, `#unreaction`, `#ungag` take one away; a `>label` is a switch.
+- **Shipped reactions** (FEAT.547, fact `client.reactions`). What the client does by itself on an event is a line of
+  `data/config/system/reactions.txt`: an id, its zone and its sound. `Reactions` (`src/runtime/session/reactions.gd`)
+  lays the player's lines of the same id over it, field by field (a later file wins, then the longer id), and answers
+  `answer(id)` once per change of the rules. An owner of an event asks it and hands the words to `ReactionPlaces.show()`
+  when they belong elsewhere than in its own place. Kinds of line keep the line engine's exact match.
 - **Reaction sounds** (FIX.1160). Use `#reaction comm.tell sound=ui.alert` to replace the direct tell ping,
-  `#reaction comm.gtell sound=off` to silence group tells, or `#reaction comm.tell off` to restore the default.
+  `#reaction comm.gtell sound=off` to silence group tells, or `#unreaction comm.tell` to restore the default.
   Other kinds such as `comm.narrate` have no default reaction sound. Use a one-shot catalogue ID. These
   alerts play on Notifications, including when the recording normally belongs to Effects. The tell setting
   still applies to direct and group tells. Explicit `#audio` actions keep their own routing.
@@ -357,8 +362,8 @@ emitted at the blow's times and never for a spell: `blow_swung(event, attacker, 
 swing starts (`lands` seconds before the impact) and `blow_contact(event, attacker, defender, catching_up)` at the
 impact for a hit or a dodge and at the clang for a parry; a miss has no contact. `catching_up` is true while
 `CombatBlows.flush()` plays stale blows in one frame. Only `FightSounds` (`src/runtime/audio/fight_sounds.gd`, fact
-`sound.world_source`) listens; each sound's event is its `on` list in `data/audio/sound_catalogue.json`
-(`blow.swing`, `blow.hit.<class>`, `blow.hard[.shatter]`, `blow.parry[.block]`, `blow.dodge`, `you.hurt`, `tell`, `tell.group`), found by
+`sound.world_source`) listens; each event's sound is its line in `data/config/system/reactions.txt`
+(`blow.swing`, `blow.hit.<class>`, `blow.hard[.shatter]`, `blow.parry[.block]`, `blow.dodge`, `you.hurt`, `comm.tell`, `comm.gtell`), found by
 `SoundCatalogue.heard_on()`, the nearest named prefix. To hear a fight without the character:
 `./run.sh --script tools/sound_replay.gd -- --map=data/map --sound [--rounds=N] [--room=ID] [--tell]`.
 

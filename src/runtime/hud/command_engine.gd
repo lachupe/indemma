@@ -67,7 +67,7 @@ const RULE_NAMES: Dictionary[String, String] = {"action": "Action", "gag": "Gag"
 	"event": "Event rule"}
 const RULE_HINTS: Dictionary[String, String] = {
 	"action": "#action [>label] PATTERN={COMMANDS} adds one.", "gag": "#gag PATTERN adds one.",
-	"level": "#level PATTERN=N adds one.", "mark": "#mark PATTERN=COLOUR adds one.", "reaction": "#reaction KIND level=N adds one.",
+	"level": "#level PATTERN=N adds one.", "mark": "#mark PATTERN=COLOUR adds one.", "reaction": "#reaction ID zone=ZONE changes one.",
 	"event": "#event [>label] NAME={COMMANDS} adds one.",
 }
 const BUILT_INS: Dictionary[String, String] = {
@@ -92,8 +92,9 @@ const BUILT_INS: Dictionary[String, String] = {
 	"unlevel": "#unlevel [-char] label|PATTERN",
 	"mark": "#mark [-char] [>label] PATTERN=COLOUR [bold] [pulse|notice] [{$1}]: lines that match are drawn in COLOUR in the Log, the part {$1} only · #mark lists them",
 	"unmark": "#unmark [-char] label|PATTERN",
-	"reaction": "#reaction [-char] KIND [level=N] [zone=log|comms|toast] [colour=C] [bold] [pulse|notice] [sound=ID|off]"
-		+ " · #reaction KIND off: the shipped reaction of a kind of line, changed · #reaction lists them",
+	"reaction": "#reaction [-char] ID [level=N] [zone=ZONE] [colour=C] [bold] [pulse|notice] [sound=ID|off]: what the client"
+		+ " does by itself on a kind of event, changed in the fields named · #reaction ID off|on: shown and sounded nowhere, or again"
+		+ " · zones: log, comms, info, toast, change, banner, line, float, card, none · #reaction lists them, #reaction GROUP one group, #unreaction ID takes yours away",
 	"unreaction": "#unreaction [-char] label|KIND",
 	"event": "#event [-char] [>label] NAME={COMMANDS}: run COMMANDS when NAME happens, its fields read as $event.FIELD"
 		+ " · #help events: the names and fields · #event +label / -label: on, off · #event lists them",
@@ -160,6 +161,7 @@ var _sent_recent: PackedStringArray = []
 ## A line of MUME's in progress (hear_output(): text after its last newline).
 var _partial: String = ""
 var fates := LineFates.new()
+var reactions := Reactions.new()
 var _by_key: Dictionary[String, Dictionary] = {}
 ## The effective actions, built once per change of the rules (PERF.49; _actions_built(), the one builder): every line
 ## heard (hear()) and every Log entry (gag_of()) reads them, so a line never walks the layers nor copies an action.
@@ -174,6 +176,7 @@ var actions_builds: int = 0
 
 func _init() -> void:
 	changed.connect(rules_edited.unbind(2))
+	reactions.refresh = effective_actions
 
 # -- Parsing -------------------------------------------------------------------------------------------------------
 
@@ -1167,7 +1170,7 @@ func _help(args: String = "") -> void:
 	var pages: Array[String] = help_groups()
 	var is_page: bool = not args.strip_edges().begins_with("#") and pages.any(func(page: String) -> bool: return page.to_lower() == wanted)
 	if not is_page and (BUILT_INS.has(wanted) or help.has(wanted)):
-		said.emit(str(BUILT_INS.get(wanted, help.get(wanted, ""))), false)
+		said.emit(str(BUILT_INS.get(wanted, help.get(wanted, ""))) + ("\n" + reactions.overview() if wanted == "reaction" else ""), false)
 		return
 	var lines: PackedStringArray = []
 	if wanted.is_empty() or wanted == "rules":
@@ -1231,35 +1234,67 @@ func rules_edited() -> void:
 func _actions_built() -> Array[Dictionary]:
 	if _fresh:
 		return _built
+	var laid: Array[InputProfile] = layers()
+	var rows: Array[Dictionary] = Reactions.rows_of(laid)
+	var kept: Dictionary[String, Dictionary] = {}
+	for row: Dictionary in rows:
+		kept["%d %s" % [row["rank"], row["key"]]] = row
 	var out: Array[Dictionary] = []
 	var at: Dictionary[String, int] = {}
-	for layer: InputProfile in layers():
-		for key: String in layer.actions:
+	var ruled: Array[Dictionary] = []
+	var ruled_at: Dictionary[String, int] = {}
+	for rank: int in range(laid.size()):
+		for key: String in laid[rank].actions:
+			var shown: Dictionary = _shown_action(laid[rank], key)
+			var of_line: Dictionary = shown
+			if InputProfile.rule_of(shown) == "reaction":
+				var place: String = "%d %s" % [rank, key]
+				if not kept.has(place):
+					continue
+				of_line = kept[place].duplicate()
+				if at.has(key):
+					shown = Reactions.merged(out[at[key]], shown)
+					if Reactions.MARK_FIELDS.any(func(field: String) -> bool: return of_line.has(field)):
+						for field: String in Reactions.MARK_FIELDS:
+							if shown.has(field):
+								of_line[field] = shown[field]
+				if ruled_at.has(key):
+					var under: Dictionary = ruled[ruled_at[key]]
+					under["key"] = "%s (%s)" % [key, under["layer"]]
+				ruled_at[key] = ruled.size()
+				ruled.append(of_line)
+			elif ruled_at.has(key):
+				ruled[ruled_at[key]] = of_line
+			else:
+				ruled_at[key] = ruled.size()
+				ruled.append(of_line)
 			if at.has(key):
-				out[at[key]] = _shown_action(layer, key)
+				out[at[key]] = shown
 			else:
 				at[key] = out.size()
-				out.append(_shown_action(layer, key))
+				out.append(shown)
 	_by_key.clear()
 	for action: Dictionary in out:
 		_by_key[str(action["key"])] = action
 	var specs: Array = []
-	var events: Dictionary[String, Array] = {}
-	for action: Dictionary in out:
+	for action: Dictionary in ruled:
 		if InputProfile.rule_of(action) != "event":
 			specs.append(InputProfile.fate_spec(action))
-		elif bool(action["on"]):
+	var events: Dictionary[String, Array] = {}
+	for action: Dictionary in out:
+		if InputProfile.rule_of(action) == "event" and bool(action["on"]):
 			var event: String = str(action["pattern"])
 			if not events.has(event):
 				events[event] = []
 			events[event].append(action)
 	_events = events
-	var problems: PackedStringArray = fates.set_rows(specs)
-	if not problems.is_empty():
-		push_warning("line rules: %s" % "; ".join(problems))
 	_built = out
 	_fresh = true
 	actions_builds += 1
+	reactions.lay(rows)
+	var problems: PackedStringArray = fates.set_rows(specs)
+	if not problems.is_empty():
+		push_warning("line rules: %s" % "; ".join(problems))
 	return _built
 
 func _shown_action(layer: InputProfile, key: String) -> Dictionary:
@@ -1348,6 +1383,11 @@ func _rule(verb: String, args: String) -> void:
 		if not set_action_on(text.substr(1), text.begins_with("+"), verb):
 			_fail("#%s: no %s labelled %s." % [verb, verb, text.substr(1)])
 		return
+	if verb == "reaction" and not text.contains(" "):
+		var page: String = reactions.page(text)
+		if not page.is_empty():
+			said.emit(page, false)
+			return
 	var rule: Dictionary = InputProfile.parse_rule(verb, text)
 	if rule.has("error"):
 		_fail(str(rule["error"]) + ".")
@@ -1382,7 +1422,10 @@ func _unaction(args: String, rule: String) -> void:
 	var key: String = found[1]
 	if found[2] != layer:
 		layer.actions[key] = (found[2] as InputProfile).actions[key].duplicate()
-		layer.actions[key]["on"] = false
+		if _is_shipped_reaction(layer.actions[key]):
+			layer.actions[key] = Reactions.bare(str(layer.actions[key]["pattern"]), true)
+		else:
+			layer.actions[key]["on"] = false
 		_tripped.erase(key)
 		said.emit("%s %s is in %s, which is read only: switched off in %s (#%s +%s switches it on again)." % [
 			what, word, (found[2] as InputProfile).name, layer.name, rule, word], false)
@@ -1403,10 +1446,7 @@ func set_action_on(label: String, on: bool, only_rule: String = "") -> bool:
 		if found.is_empty():
 			continue
 		var layer: InputProfile = found[0]
-		if found[2] != layer:       # read only where it stands: copied into the profile above it, switched there
-			layer.actions[found[1]] = (found[2] as InputProfile).actions[found[1]].duplicate()
-		layer.actions[found[1]]["on"] = on
-		_tripped.erase(str(found[1]))
+		_switch(found, on)
 		said.emit("%s %s %s (%s)." % [RULE_NAMES[rule], label, "on" if on else "off", layer.name], false)
 		changed.emit("actions", layer)
 		return true
@@ -1421,13 +1461,34 @@ func set_key_on(key: String, on: bool) -> bool:
 	var found: Array = _locate(label if not label.is_empty() else str(action["pattern"]), InputProfile.rule_of(action))
 	if found.is_empty():
 		return false
-	var layer: InputProfile = found[0]
-	if found[2] != layer:
-		layer.actions[found[1]] = (found[2] as InputProfile).actions[found[1]].duplicate()
-	layer.actions[found[1]]["on"] = on
-	_tripped.erase(str(found[1]))
-	changed.emit("actions", layer)
+	_switch(found, on)
+	changed.emit("actions", found[0])
 	return true
+
+func _is_shipped_reaction(action: Dictionary) -> bool:
+	return InputProfile.rule_of(action) == "reaction" and str(action.get("label", "")).is_empty() \
+		and reactions.ships(str(action["pattern"]))
+
+func _switch(found: Array, on: bool) -> void:
+	var layer: InputProfile = found[0]
+	var key: String = found[1]
+	var from: InputProfile = found[2]
+	var row: Dictionary = from.actions[key].duplicate()
+	_tripped.erase(key)
+	if not _is_shipped_reaction(row):
+		row["on"] = on
+		layer.actions[key] = row
+		return
+	if from != layer:
+		row = Reactions.bare(str(row["pattern"]), not on)
+	row["on"] = true
+	row["off"] = not on
+	layer.actions[key] = row
+	if on and not Reactions.names_field(row):
+		layer.actions.erase(key)
+		rules_edited()
+		if reactions.answer(str(row["pattern"])).off:
+			layer.actions[key] = row
 
 func remove_rule_of(action: Dictionary) -> void:
 	var label: String = str(action.get("label", ""))
@@ -1453,7 +1514,7 @@ func _listing(rule: String) -> String:
 	var number: int = 0
 	var verb: String = "#" + rule
 	for action: Dictionary in effective_actions():
-		if InputProfile.rule_of(action) != rule:
+		if InputProfile.rule_of(action) != rule or (rule == "reaction" and Reactions.is_system(action)):
 			continue
 		number += 1
 		var state: String = "" if bool(action["on"]) else ", off"
@@ -1462,9 +1523,10 @@ func _listing(rule: String) -> String:
 		var line: String = InputProfile.action_line(action).trim_prefix(verb + " ")
 		var count: int = fates.hits(str(action["key"])) if rule != "action" else 0
 		lines.append("%d. %s (%s%s%s)" % [number, line, action["layer"], state, ", %d hits" % count if count > 0 else ""])
+	var after: String = "\n" + reactions.overview() if rule == "reaction" else ""
 	if lines.is_empty():
-		return "No %ss yet. %s" % [RULE_NAMES[rule], RULE_HINTS[rule]]
-	return "%ss:\n" % RULE_NAMES[rule] + "\n".join(lines)
+		return "No %ss yet. %s" % [RULE_NAMES[rule], RULE_HINTS[rule]] + after
+	return "%ss:\n" % RULE_NAMES[rule] + "\n".join(lines) + after
 
 ## Terminal output of MUME's as it arrives (a chunk; `go_ahead` where it ends at a prompt): each whole line heard
 ## (hear()). What follows the last newline waits for the next chunk; at a go-ahead it is the prompt, which no action

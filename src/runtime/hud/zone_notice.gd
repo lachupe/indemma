@@ -30,9 +30,12 @@ func _init() -> void:
 	add_child(label)
 	set_process(false)
 
+static func words_of(title: String) -> String:
+	return "New zone found: %s" % title
+
 ## Says that Zone `key`, named `name`, was found: now, or after the notice up now.
 func announce(key: String, title: String) -> void:
-	var words: String = "New zone found: %s" % title
+	var words: String = words_of(title)
 	if visible:
 		waiting.append([key, words])
 		return

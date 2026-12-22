@@ -46,8 +46,13 @@ func _ready() -> void:
 
 	if text_reader != null:
 		text_reader.login_unread_noticed.connect(func(summary: String, _counts: Dictionary, primary_board: String) -> void:
-			unread_banner.show_unread(summary, primary_board)
-			hud.queue_layout())
+			var answer: Reactions.Answer = hud.reactions.answer(Reactions.UNREAD_BOARDS)
+			hud.reactions.ring(answer)
+			if answer.zone == Reactions.CARD:
+				unread_banner.show_unread(summary, primary_board)
+				hud.queue_layout()
+			elif answer.zone != Reactions.NONE:
+				hud.reaction_places.show(answer.zone, summary, answer.colour))
 		text_reader.global_unread_changed.connect(func(_counts: Dictionary) -> void:
 			hud.system.set_badge("News", text_reader.total_global_unread()))
 		text_reader.document_opened.connect(func(scope: String, doc: Dictionary) -> void:

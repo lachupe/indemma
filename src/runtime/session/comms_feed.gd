@@ -39,6 +39,11 @@ const TAG_TO_CHANNEL: Dictionary = {
 	"pray": "pray",
 }
 
+const KINDS: PackedStringArray = ["comm.tell", "comm.gtell", "comm.say", "comm.yell", "comm.shout", "comm.narrate",
+	"comm.song", "comm.pray", "comm.emote", "comm.social", "comm.watched"]
+const ROOM_KINDS: PackedStringArray = ["emote", "social"]
+
+var reactions: Reactions = Reactions.shipped()
 var feed := TextFeed.new()
 var default_clock := SessionClock.new()
 var clock: Callable = default_clock.wall:
@@ -80,10 +85,8 @@ func on_speech(element: Dictionary) -> void:
 	var plain: String = AnsiText.strip(raw_text).replace("\r", "").strip_edges()
 	if plain.is_empty():
 		return
-	var channel: String = str(TAG_TO_CHANNEL.get(tag_name, "room"))
+	var channel: String = channel_of(tag_name, plain)
 	var self_spoken: bool = _is_self_spoken(plain)
-	if tag_name == "tell" and is_group_tell_line(plain):
-		channel = "group"
 	var speaker: String = "" if channel == "group" and self_spoken else _speaker_from_element(element, plain)
 	if channel == "group" and _is_recent_duplicate("group", "you" if self_spoken else speaker, group_tell_body(plain)):
 		return
@@ -133,6 +136,28 @@ func on_watch_line(watch: String, entry: Dictionary) -> void:
 	var speaker: String = watch.strip_edges()
 	var bbcode: String = AnsiText.coloured(AnsiText.trim(raw_text.replace("\r", "")))
 	_record_entry("watched", "watch", speaker, plain, bbcode, false, false, false)
+
+func on_placed(words: String) -> void:
+	_push("watched", "reaction", "", words, AnsiText.escape(words), false, false, false)
+
+static func kind_of(channel: String, tag_name: String) -> String:
+	match channel:
+		"group":
+			return "comm.gtell"
+		"yell":
+			return "comm.shout" if tag_name == "shout" else "comm.yell"
+		"room":
+			return "comm." + tag_name if tag_name in ROOM_KINDS else "comm.say"
+	return "comm." + channel
+
+static func channel_of(tag_name: String, plain: String) -> String:
+	if tag_name == "tell" and is_group_tell_line(plain):
+		return "group"
+	return str(TAG_TO_CHANNEL.get(tag_name, "room"))
+
+static func kind_of_element(element: Dictionary) -> String:
+	var tag_name: String = XmlStream.tag(element).to_lower()
+	return kind_of(channel_of(tag_name, AnsiText.strip(XmlStream.text(element))), tag_name)
 
 static func channel_named(word: String) -> String:
 	var clean: String = word.strip_edges().to_lower()
@@ -216,16 +241,21 @@ func _messages(channel_ok: Callable, include_emotes: bool, speaker_filter: Strin
 
 func _record_entry(channel: String, tag_name: String, speaker: String, plain: String, bbcode: String,
 		enemy: bool, emote: bool, self_spoken: bool, destination: String = "") -> void:
-	var stamp: float = float(clock.call()) if clock.is_valid() else 0.0
-	var to: String = ""
-	if self_spoken:
-		to = destination if not destination.is_empty() else addressee_of(plain)
-	var count_unread: bool = not drawer_open and not self_spoken
 	if not self_spoken and not speaker.is_empty():
 		if channel == "watched":
 			last_watched_speaker = speaker
 		elif channel == "tell":
 			last_tell_speaker = speaker
+	if reactions.answer(kind_of(channel, tag_name)).zone == Reactions.COMMS:
+		_push(channel, tag_name, speaker, plain, bbcode, enemy, emote, self_spoken, destination)
+
+func _push(channel: String, tag_name: String, speaker: String, plain: String, bbcode: String,
+		enemy: bool, emote: bool, self_spoken: bool, destination: String = "") -> void:
+	var stamp: float = float(clock.call()) if clock.is_valid() else 0.0
+	var to: String = ""
+	if self_spoken:
+		to = destination if not destination.is_empty() else addressee_of(plain)
+	var count_unread: bool = not drawer_open and not self_spoken
 	var entry: Dictionary = feed.push({
 		"channel": channel,
 		"tag": tag_name,

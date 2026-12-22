@@ -18,6 +18,9 @@ func _initialize() -> void:
 static func inspect_pack(sounds: SoundCatalogue, usable: Callable, issues: PackedStringArray) -> Dictionary:
 	var installed: Dictionary[String, bool] = {}
 	var resolved := {}
+	var heard: Dictionary[String, bool] = {}
+	for event: String in sounds.reactions.shipped_ids():
+		heard[sounds.reactions.sound_of(event)] = true
 	for id: String in sounds.sounds:
 		for path: String in sounds.paths_of(id):
 			if not installed.has(path):
@@ -39,7 +42,7 @@ static func inspect_pack(sounds: SoundCatalogue, usable: Callable, issues: Packe
 					"silent", "superseded": kind = TypedRead.text(row, "status")
 					"wanted": kind = "planned"
 		resolved[id] = {"kind": kind, "plays": take.id}
-		if kind == "missing" or (take.id.is_empty() and row.has("on")):
+		if kind == "missing" or (take.id.is_empty() and heard.has(id)):
 			issues.append(id + " has no usable recording")
 		if not SoundMix.BUS_OF.has(TypedRead.text(row, "bus")):
 			issues.append(id + " unknown bus")
