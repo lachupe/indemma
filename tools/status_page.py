@@ -609,8 +609,8 @@ def tickets_widget(board: dict) -> str:
            '<th scope="col" class="number">Open</th><th scope="col" class="number">In progress</th>'
            '<th scope="col" class="number">Handed over</th><th scope="col" class="number">Landing</th>'
            '<th scope="col" class="number">Verify</th><th scope="col" class="number">Closed</th></tr></thead><tbody>']
-    for kind in ("fix", "mapedit", "feature", "bake"):
-        out.append(ticket_split_row(kind, counted[kind], len(starts[kind])))
+    for kind, row in counted.items():
+        out.append(ticket_split_row(kind, row, len(starts[kind])))
     out.append("</tbody></table></div></section>")
     return "".join(out)
 
