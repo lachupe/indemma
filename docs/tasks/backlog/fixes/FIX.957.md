@@ -8,6 +8,8 @@ renamed_from: []
 owner: "unassigned"
 landed: "f14cde95f6 2026-12-18"
 stage: "shots"
+requests: []
+dropped_requests: ["FIX.951"]
 ---
 
 # FIX.957 — Open sides of model-building rooms whose kit pieces stand on another floor (storeys, cellars, towers)
@@ -106,3 +108,7 @@ Capture rooms: 6169, 14411, 17768
 ## Audit 2026-12-20
 
 Recorded verified ancestor `f14cde95f6` (on `origin/main` in `bake1218b`) and staged `shots` for picture verification.
+
+## Request link 2026-12-22
+
+found by a census while building FIX.951; no player reported it (requests none. dropped FIX.951, which held camera unclear: the text of FIX.951 names FIX.922; say whose request it is with task_index.py set FIX.951 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
