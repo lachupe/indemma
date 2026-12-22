@@ -10,13 +10,12 @@ verification: {"measurement": "instructions and compile time of each land pipeli
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "land bake smoke; offline compile counts"
 deep_check: "the laptop batch of FIX.1415 on this branch"
+worker_size: "medium"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 stage: "in-progress"
 branch: "perf/179-ground-dead-code-1222"
 worktree: "mume3d-ground-179"
-stage_note: "three dead-code cuts the audit proved: land bake snapping, terrain_land branches, terrain stone copies; no picture change"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-ground-179", "branch": "perf/179-ground-dead-code-1222", "started": "2026-12-22T01:21:25Z"}
-worker_size: "medium"
 ---
 
 # PERF.179 — Ground shaders compile code they can never run: ring 0's snapping in the land bake, river, gravel and sea-bottom code in terrain_land, 67 stone copies in terrain
