@@ -5,7 +5,12 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.76"]
-owner: "unassigned"
+owner: "Bake workers"
+implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "Bake workers"]
+stage: "in-progress"
+branch: "perf/bake-108-tiles-laid-once-1222"
+worktree: "mume3d-bake108"
+assignment: {"session": "1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "name": "Bake workers", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bake108", "branch": "perf/bake-108-tiles-laid-once-1222", "started": "2026-12-22T12:15:26Z"}
 ---
 
 # BAKE.108 — Planes and faces follow the 8-cell tile decision (ADR 0261): stage 2 redoes what the ledges touch, not 59 of 62 tiles
