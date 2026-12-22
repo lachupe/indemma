@@ -46,3 +46,7 @@ Implemented: nothing
 Validation: none
 Next action: build on fix/log-group-1222
 Blockers / unverified: none
+
+## Built 2026-12-22
+
+fix/log-group-1222 @ 34041dcde5: LastTeller.is_group_tell() is the one rule, for the reply key, the sounds, Communications and the group calls. Never compiled or run. Next: fresh review, then tests.
