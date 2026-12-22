@@ -5756,9 +5756,9 @@
 			"id": "HS.1032",
 			"kind": "above",
 			"rooms": ["120760", "120758"],
-			"by_at_least": -6.0,
-			"by_at_most": -5.0,
-			"reason": "MAPEDIT.955 (the user, 2026-11-17, at Ancient Stone Quarry 120760: \"this is cool, that the quarry os deep. may be shouldn't be that deep. But ok. at least one side though (west) should be a bit more approachable - there got to be some entrance\"): the quarry's floor lies 5 to 6 under Remains of an Old Settlement 120758, its one way in (it lay 17 under it), with the walk LW.5 down to it. Undo: delete this row and bake again.",
+			"by_at_least": -4.4,
+			"by_at_most": -4.0,
+			"reason": "MAPEDIT.955 (the user, 2026-11-17, at Ancient Stone Quarry 120760: \"this is cool, that the quarry os deep. may be shouldn't be that deep. But ok. at least one side though (west) should be a bit more approachable - there got to be some entrance\"): the quarry's floor lies 4 to 4.4 under Remains of an Old Settlement 120758, its one way in (it lay 17 under it), with the walk LW.5 down to it; a step over 4.6 is not walked. Undo: delete this row and bake again.",
 			"author": "map-edit wave 1221, hills batch",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.955"
