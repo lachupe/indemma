@@ -24,7 +24,7 @@ def patch_status_env(overrides=None, /, **more):
 
 def copy_status_tools(target: Path) -> None:
     target.mkdir(parents=True, exist_ok=True)
-    for source in [*(ROOT / "tools").glob("status*.py"), ROOT / "tools/records.py"]:
+    for source in [*(ROOT / "tools").glob("status*.py"), ROOT / "tools/records.py", ROOT / "tools/ticket_ids.py"]:
         shutil.copy(source, target / source.name)
 
 

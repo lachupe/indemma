@@ -181,6 +181,7 @@ def pulse(board: dict, now, decisions: int) -> str:
     working = sum(s["status"] == "working" for s in sessions)
     found = status_board.queue(board, now)
     waiting = sum(len(found[part]) for part in status_board.WAITING_PARTS)
+    waiting += sum(len(package["rows"]) for package in status_board.where(board, now)["plan"])
     issues = [i for i in status_board.attention(board, now) if not i.get("team")]
     service = board.get("service", {})
     state = service.get("state", "unmanaged")
