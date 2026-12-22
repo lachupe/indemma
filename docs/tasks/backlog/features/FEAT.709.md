@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Tests"
 verification: {"test": "tests/test_verify_pieces.py and tests/test_bake_recipe.py: a planted red in each stage stops the bake at that step, and step 10 fails on a missing or stale earlier verdict"}
 worker_size: "large"
 topic_plan: "docs/plan/bake-track.md"
 fast_check: "python3 -m unittest tests.test_verify_pieces tests.test_bake_recipe"
 deep_check: "the next bake package's log: every stage ran, seconds per stage"
+implementers: ["Tests", "fea6116c-d17f-5648-b5c1-8cdff82eab75"]
+stage: "in-progress"
+branch: "feat/709-earlier-checks-1222"
+worktree: "mume3d-testreview"
+assignment: {"session": "fea6116c-d17f-5648-b5c1-8cdff82eab75", "name": "Tests", "machine": "archalpha", "worktree": "mume3d-testreview", "branch": "feat/709-earlier-checks-1222", "started": "2026-12-22T04:39:43Z"}
 ---
 
 # FEAT.709 — Bake checks for rooms before the land (3y) and for pieces before the far levels (8y), and the game reads a release before it is placed (10g)
