@@ -77,8 +77,12 @@ same bytes in every row.
 ## Handoff / resume
 
 Updated: 2026-12-22 (Europe/Berlin)
-Commit: none
-Implemented: the setting and the seconds line in `bake/shared/step_record.py`, on the ticket's branch; not landed
-Validation: `tests/test_step_folders.py` (the step, its forked worker and its child answer that the wish is off; the log's seconds hold the workers'); no bake run
-Next action: review and land; after the next bake that runs steps 5 and 7, read the last line of their logs
-Blockers / unverified: the gain in a whole step
+Commit: `perf/bake-memory-setting-1222` @ ab09a0b144
+Implemented: the setting and the seconds line in `bake/shared/step_record.py`; not landed
+Validation: landing gate passed on that commit (170 s, no bake needed); `tests/test_step_folders.py` (the step, its forked worker and its child answer that the
+wish is off; the log's seconds hold the workers'). A fresh reviewer: land, four small remarks, none needed before (`<storage>/bake-review-1221/checks/review/REVIEW-170.md`).
+No bake run.
+Next action: land; after the next bake that runs steps 5 and 7, read the seconds in their logs. A step taken over from an earlier run has none.
+Blockers / unverified: the gain in a whole step. On a freshly started machine, where huge pages are free, steps 5 and 7 could lose a little by it: compare their user seconds
+Left for the next change of these files: the sentence in `docs/current/bake-pipeline.md` says "every step" where it means a Python step that ran, and the second
+new test would not notice one of two workers missing from the seconds.
