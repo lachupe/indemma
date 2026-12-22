@@ -271,7 +271,8 @@ func ahead_waiting() -> bool:
 	return not spaces_ahead.is_empty() or lids_ahead()
 
 func lids_ahead() -> bool:
-	return is_instance_valid(_ahead) and not _ahead.is_queued_for_deletion() and not _ahead.lids_waiting.is_empty()
+	return is_instance_valid(_ahead) and not _ahead.is_queued_for_deletion() and not _ahead.lids_waiting.is_empty() \
+		and not space_roots.values().has(_ahead)
 
 func build_space_ahead() -> bool:
 	if lids_ahead():
