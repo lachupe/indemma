@@ -80,3 +80,7 @@ By reading only: the code at 4d94045b67 and the four logs of the walk of 2026-12
 2. Props: tops() from positions only, and made in Loading with the shape (PropsAhead), models too. Expected: the 77 to 122 ms Bree frame loses nearly all of it; the 0.2 to 0.3 s of triangle reads of the Bree leg move to Loading. Smoke: no tops made after Loading.
 3. Walls under the body: kit meshes and materials made in Loading; the tiles of the storeys next to the body uploaded hidden, ahead, in the slice. Expected: the second spike goes; the arrival's falls by the share of first-use making, unknown until split. Measure first.
 4. Levels made in play (8 to 13 ms, forest): stays with PERF.36.
+
+## After the review, 2026-12-22 (fixer)
+
+Opus review: GO WITH CHANGES for part 1, all taken: the worker gets plain values and returns values, the encode runs on the worker too, a direct build runs the same code inline and waits for nothing, a second pool's result for the same model is dropped, the smoke counts the ties themselves on the main thread beside the reads. Part 2 needs one measurement first: a prefab made late (PropPrefabs.made_late) fits the same facts as FloorClear.tops.
