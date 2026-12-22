@@ -83,19 +83,30 @@ func _write(request: Request) -> Answer:
 	answer.path = path
 	var ahead: bool = request.applied < _written
 	var known: String = _written_text if ahead else request.seen
-	var text: String = FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else known
+	var held: Variant = ConfigTree.whole_text(path) if FileAccess.file_exists(path) else known
+	if held == null:
+		answer.said.append("%s, so it is not saved over: this change is written with your next one, once it can be read" % ConfigTree.unread(path))
+		return answer
+	var text: String = str(held)
 	var state: InputProfile = request.mine
 	if ahead or text != known:
 		state = request.mine.copied()
-		var before: InputProfile = _written_state if ahead else InputProfile.parsed(request.seen)
-		var clashes: PackedStringArray = state.take_outside(before, InputProfile.parsed(text))
+		var stood: InputProfile = InputProfile.parsed(known)
+		var now: InputProfile = InputProfile.parsed(text)
+		var clashes: PackedStringArray = state.take_outside(_written_state if ahead else stood, now)
+		var lost: bool = Array(stood.keys()).any(func(key: String) -> bool: return not now.has_line(key))
+		var why: String = CharConfigCopy.keep_text(path, known) if lost else ""
+		if why.is_empty() and not clashes.is_empty():
+			why = CharConfigCopy.keep(path)
+		if not why.is_empty():
+			answer.said.append("%s was changed outside too and is not saved: %s" % [path.get_file(), why])
+			return answer
+		if lost:
+			answer.said.append("%s lost lines outside the game: the file as it stood before is kept as %s" % [path.get_file(),
+				CharConfigCopy.kept_as(path, known)])
 		if not clashes.is_empty():
-			var why: String = CharConfigCopy.keep(path)
-			if not why.is_empty():
-				answer.said.append("%s was changed outside too and is not saved: %s" % [path.get_file(), why])
-				return answer
 			answer.said.append("%s was changed outside too: your change here stands, the file as it was is kept as %s (%s)" % [
-				path.get_file(), CharConfigCopy.backup_path(path.get_file()), " · ".join(clashes)])
+				path.get_file(), CharConfigCopy.kept_as(path, text), " · ".join(clashes)])
 		answer.taken = state.other_keys(request.mine)
 	var out: String = state.written_over(ConfigText.moved(text, request.moves))
 	IoQueue.write_replace(path, out)

@@ -65,14 +65,17 @@ func joined_with_outside() -> void:
 	var layer: InputProfile = tree.read_core()
 	write(core, "# Mine\n# by hand\n#alias aa=say outside\n#alias cc=say cc\n#alias dd=say dd\n")
 	layer.aliases["cc"] = "say client"
-	check(said_by(tree, layer).is_empty() and layer.seen == ConfigTree.text_at(core), "a file changed outside is read before it is saved")
+	var lost: PackedStringArray = said_by(tree, layer)
+	check(lost.size() == 1 and lost[0].contains("core.txt.bak") and layer.seen == ConfigTree.text_at(core),
+		"a file changed outside is read before it is saved, and the line it lost is told: %s" % [lost])
+	check(ConfigTree.text_at(CharConfigCopy.backup_path(core)).contains("#alias bb=say bb"), "with the file before kept")
 	check_eq(ConfigTree.text_at(core), "# Mine\n# by hand\n#alias aa=say outside\n#alias cc=say client\n#alias dd=say dd\n",
 		"both the outside changes and the client's stand")
 	check(layer.aliases["aa"] == "say outside" and layer.aliases.has("dd") and not layer.aliases.has("bb"), "and the client holds them: %s" % [layer.aliases])
 	write(core, "#alias aa=say outside again\n")
 	layer.aliases["aa"] = "say client again"
 	var said: PackedStringArray = said_by(tree, layer)
-	check(said.size() == 1 and said[0].contains("core.txt.bak"), "the same line changed on both sides is said: %s" % [said])
+	check(said.size() == 2 and said[1].contains("core.txt.bak ("), "the same line changed on both sides is said: %s" % [said])
 	check(ConfigTree.text_at(core).contains("#alias aa=say client again")
 		and ConfigTree.text_at(CharConfigCopy.backup_path(core)) == "#alias aa=say outside again\n", "and the outside file is kept")
 	DirAccess.remove_absolute(CharConfigCopy.backup_path(core))

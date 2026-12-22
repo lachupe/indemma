@@ -57,6 +57,9 @@ func run() -> void:
 	await outside_twice()
 	await clash()
 	await refused()
+	await unreadable()
+	await emptied()
+	kept_whole()
 	await by_hand()
 	finished()
 	closed()
@@ -83,13 +86,16 @@ func outside() -> void:
 	engine.run_typed("#alias -core cc=say cc")
 	write(core(), "# Mine\n# by hand\n#alias aa=say outside\n#alias dd=say dd\n")
 	check(not engine.core.aliases.has("dd"), "the change outside is not known yet")
+	var stood: String = engine.core.seen
 	await written()
 	var text: String = on_disk(core())
 	check(text.begins_with("# Mine\n# by hand\n#alias aa=say outside\n#alias dd=say dd\n") and text.contains("#alias cc=say cc\n")
 		and not text.contains("#alias bb="), "a change made between asking and writing stands beside the client's: %s" % text)
 	check(engine.core.aliases.get("aa", "") == "say outside" and engine.core.aliases.has("dd") and engine.core.aliases.has("cc")
 		and not engine.core.aliases.has("bb") and engine.core.seen == text, "and the client holds it: %s" % [engine.core.aliases])
-	check(said.is_empty(), "with no clash told: %s" % [said])
+	check(said.size() == 1 and said[0].contains("core.txt.bak") and on_disk(CharConfigCopy.backup_path(core())) == stood,
+		"a line taken away outside is told, and the file before is kept: %s" % [said])
+	said.clear()
 
 func outside_twice() -> void:
 	engine.run_typed("#alias -core ee=say 1")
@@ -105,7 +111,8 @@ func clash() -> void:
 	engine.run_typed("#alias -core aa=say client")
 	write(core(), "#alias aa=say other\n")
 	await written()
-	check(said.size() == 1 and said[0].contains("core.txt.bak"), "the same line changed on both sides is told: %s" % [said])
+	check(said.size() == 2 and said[0].contains("core.txt.bak-") and said[1].contains("core.txt.bak ("),
+		"the same line changed on both sides is told, and the lines gone: %s" % [said])
 	check(on_disk(core()).contains("#alias aa=say client\n") and on_disk(CharConfigCopy.backup_path(core())) == "#alias aa=say other\n",
 		"the client's stands and the other file is kept")
 	said.clear()
@@ -122,6 +129,56 @@ func refused() -> void:
 	engine.run_typed("#alias -core hh=say hh")
 	await written()
 	check(on_disk(core()).contains("#alias gg=say gg\n") and on_disk(core()).contains("#alias hh=say hh\n"), "and the next one writes both")
+
+static func lock(path: String, shut: bool) -> void:
+	FileAccess.set_unix_permissions(path, 0 if shut else FileAccess.UNIX_READ_OWNER | FileAccess.UNIX_WRITE_OWNER)
+
+func unreadable() -> void:
+	var before: String = on_disk(core())
+	var held: Dictionary = engine.core.aliases.duplicate()
+	lock(core(), true)
+	check(FileAccess.file_exists(core()) and ConfigTree.whole_text(core()) == null, "the file is there and cannot be read")
+	engine.run_typed("#alias -core shut=say shut")
+	await written()
+	lock(core(), false)
+	check(on_disk(core()) == before and said.size() == 1 and said[0].contains("cannot be read"), "it is not saved over, and that is told: %s" % [said])
+	check(engine.core.aliases.size() == held.size() + 1 and engine.core.aliases.has("shut"), "and the client keeps every rule")
+	said.clear()
+	engine.run_typed("#alias -core open=say open")
+	await written()
+	check(on_disk(core()).contains("#alias shut=say shut\n") and on_disk(core()).contains("#alias open=say open\n") and said.is_empty(),
+		"the next save writes both: %s" % [said])
+
+func emptied() -> void:
+	var before: String = on_disk(core())
+	write(core(), "")
+	engine.run_typed("#alias -core late=say late")
+	await written()
+	check(on_disk(CharConfigCopy.backup_path(core())) == before and said.size() == 1 and said[0].contains("core.txt.bak"),
+		"a file emptied outside loses nothing, what stood before is kept: %s" % [said])
+	check(on_disk(core()).contains("#alias late=say late\n"), "and the change is written")
+	said.clear()
+
+func kept_whole() -> void:
+	var file: String = engine.tree.root.path_join("kept.txt")
+	var kept: String = CharConfigCopy.backup_path(file)
+	write(file, "#alias a=say a\n")
+	lock(file, true)
+	check(CharConfigCopy.keep(file).contains("cannot be read") and not FileAccess.file_exists(kept), "a file that cannot be read has no backup, and why is said")
+	var texts: Dictionary[String, String] = {file: "#alias new=say new\n"}
+	check(CharConfigCopy.replace_all(texts).why.contains("cannot be read"), "so it is not replaced")
+	lock(file, false)
+	check(on_disk(file) == "#alias a=say a\n", "and stands whole")
+	write(kept, "#alias older=say older\n")
+	lock(kept, true)
+	check(CharConfigCopy.keep(file).contains("kept.txt.bak cannot be read"), "a backup that cannot be read is not written over")
+	lock(kept, false)
+	check(on_disk(kept) == "#alias older=say older\n" and CharConfigCopy.keep(file).is_empty()
+		and on_disk(kept) == "#alias a=say a\n" and on_disk(kept + "-1") == "#alias older=say older\n", "and moves on once it can be")
+	check(CharConfigCopy.keep_lost(file, "#alias a=say a\n").is_empty(), "a file that holds rules has lost none")
+	write(file, "")
+	check(CharConfigCopy.keep_lost(file, "#alias b=say b\n").contains("kept.txt.bak") and on_disk(kept) == "#alias b=say b\n",
+		"one read again without a rule leaves what stood before beside it")
 
 func by_hand() -> void:
 	var let_go := Semaphore.new()

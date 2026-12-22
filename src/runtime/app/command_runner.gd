@@ -60,6 +60,7 @@ var _target_synced: bool = false
 var _editing_button: String = ""
 var _stamps: Dictionary[String, String] = {}
 var _reload_waits: bool = false
+var _reload_says: bool = false
 var _mirrored: bool = false
 var _poll := Timer.new()
 const POLL_S: float = 1.0
@@ -1343,6 +1344,10 @@ func poll_rules() -> bool:
 		_stamps = now
 		FrameBudget.end(&"session.rules")
 		return false
+	for path: String in now:
+		if now[path].ends_with(ConfigTree.UNREADABLE):
+			if _stamps.has(path):
+				now[path] = _stamps[path]
 	if now == _stamps:
 		FrameBudget.end(&"session.rules")
 		return false
@@ -1350,6 +1355,10 @@ func poll_rules() -> bool:
 	for path: String in now:
 		if now[path] != _stamps.get(path, ""):
 			changed.append(path.get_file())
+	for layer: InputProfile in owned_layers():
+		var path: String = engine.tree.own_path(layer)
+		if path.get_file() in changed:
+			IoQueue.ask(CharConfigCopy.keep_lost.bind(path, layer.seen), "", tell_lost)
 	main_menu.load_key_layers()
 	_stamps = rules_stamps()
 	ports.ui.console.write_to("info", "Rules: %s read again%s." % [", ".join(changed),
@@ -1357,19 +1366,26 @@ func poll_rules() -> bool:
 	FrameBudget.end(&"session.rules")
 	return true
 
+func tell_lost(words: String) -> void:
+	if not words.is_empty():
+		engine.said.emit("Rules: " + words, true)
+
 func reload(say: bool = false) -> void:
 	if engine.tree.saving():
+		_reload_says = _reload_says or say
 		if not _reload_waits:
 			_reload_waits = true
-			engine.tree.settled.connect(reload_settled.bind(say), CONNECT_ONE_SHOT)
+			engine.tree.settled.connect(reload_settled, CONNECT_ONE_SHOT)
 			IoQueue.hurry_shared()
 		return
 	main_menu.load_key_layers()
 	if say:
 		engine.said.emit("Rules read again%s." % (": " + "; ".join(problems) if not problems.is_empty() else ""), not problems.is_empty())
 
-func reload_settled(say: bool) -> void:
+func reload_settled() -> void:
+	var say: bool = _reload_says
 	_reload_waits = false
+	_reload_says = false
 	reload(say)
 	if dialog != null:
 		dialog.refresh()

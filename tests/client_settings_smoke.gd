@@ -192,6 +192,19 @@ func run() -> void:
 	app.commands.reset_bindings(func(words: String) -> void: told.append(words))
 	check(told.size() == 1 and told[0].contains("Nothing was reset") and app.commands.engine.core.bindings.has("play|F9")
 		and ConfigTree.text_at(core_path).contains("#bind F9=look"), "and resets nothing where it cannot")
+	var queue: IoQueue = IoQueue.install(root)
+	var read_again: Array[String] = []
+	app.commands.engine.said.connect(func(words: String, _bad: bool) -> void:
+		if words.begins_with("Rules read again"):
+			read_again.append(words))
+	app.commands.run_typed("#alias -core waits=look")
+	app.commands.reload()
+	app.commands.reload(true)
+	check(app.commands.engine.tree.saving() and read_again.is_empty(), "a reload waits for the save before it")
+	queue.flush_and_wait()
+	await settle()
+	check(read_again.size() == 1 and app.commands.engine.core.aliases.has("waits"), "and still says so when a silent one waited first: %s" % [read_again])
+	queue.close()
 	settings.close()
 	app.queue_free()
 	await settle(2)
