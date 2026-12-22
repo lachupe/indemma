@@ -27,7 +27,7 @@ UTC resets and sample age. Codex uses recent project usage events by reported wi
 Claude status line passes its quota fields to `tools/status_capacity.py`. Only percentages, window names, reset and
 sample times, and CLI presence enter machine snapshots. Sessions share provider budgets. Do not sum them.
 Missing or reset windows are unknown. Readings older than 30 minutes are stale. A CLI can be installed but signed out.
-Use a fresh session on an available model. When capacity is exhausted keep the review pending.
+Use a fresh session on an available model, never Codex. When capacity is exhausted keep the review pending.
 
 ## Persistent service and coordinator
 
@@ -509,7 +509,7 @@ Use the Arch service for all changes. The queue and usage ledger stay private to
 Every 30 seconds the service checks synchronization, coordinator availability, free disk (20 GB minimum)
 and capacity. Default one worker, maximum two including observed external workers. On **Workers**, rank
 Codex, Claude, prclaude and Antigravity independently for workers and coordinator. Choose Off to exclude
-a profile. Change the order and save to route future starts to the first eligible profile. This leaves active jobs,
+a profile. Keep Codex Off for both: it only makes images (ADR 0455). Change the order and save to route future starts to the first eligible profile. This leaves active jobs,
 the designated coordinator and custom coordinator commands alone. An exhausted list waits for capacity.
 
 Expand **Worker limits and nickname** on a card to rename the account or override limits. Profile IDs,

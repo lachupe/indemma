@@ -12,7 +12,7 @@ measuring tools: captures, probes, the map report and the audits. Code structure
 
 | Goal | Entry point | What a pass establishes |
 |---|---|---|
-| Check an edit | `tools/quick_gate.sh` | File checks, direct Python tests and focused Godot checks for handover. Use `--add-test=NAME` to extend it. |
+| Check an edit | `tools/quick_gate.sh` | File checks, direct Python tests and focused Godot checks while working. Before handover run it once with `--landing`. Use `--add-test=NAME` to extend it. |
 | Exercise one behaviour | `tests/run_all.sh NAME_smoke test_example.py` | Just the named scripts or modules. A named Python run cannot supply a cached pass or a duration for the aggregate suite. |
 | Catch bad inputs before a package bake | `tools/preflight.sh` after sync, applied specs and found refresh | Committed inputs, map binding, input guards, applied specs and the side probe where available. Inspect the probe log for a skip. |
 | Check a merged package | Coordinator's `tools/land.sh --gate --bake` | With a required bake, selected fast Godot tests and Python without `# reads: world` run before it. Step 10 (`bake/tools/verify.py`) checks the actual release, including file hashes, grid sizes, door and floor alignment, water and props. The after phase runs selected non-fast Godot tests and declared Python world readers. Without a bake the gate runs once. |
@@ -100,7 +100,7 @@ the unconditional preflight run. The full Python suite (`python_unittests`) runs
 | `run.sh` | Starts Godot for the game, a test or a tool; `--quiet` |
 | `map.conf` | The default map is the tracked seed in `data/map/`. `MUME_MAP` can select another seed folder |
 | `tools/godot_slot.sh` | The machine's Godot slots: one limit for every session |
-| `tools/quick_gate.sh` | What a session runs before handing a branch over (reads `tests/quick_tests.txt` / `tests/land_tests.txt`) |
+| `tools/quick_gate.sh` | Feedback while working; with `--landing`, once, the hand-over gate (reads `tests/quick_tests.txt` / `tests/land_tests.txt`) |
 | `tools/gate_lists.py` | Selects scoped tests from `tests/quick_tests.txt` and `tests/land_tests.txt` (`--check` validates them) |
 | `tools/pick_tests.py` | Godot test coverage/index, strace dep recording, and sparse-checkout import closure |
 | `tools/pick_tests.py --covers=src/x.gd` / `--index` | The smokes that exercise a file (recorded opens, else static graph); `--index [--out=PATH]` prints the tests index (generated on demand, not committed; `--index --durations` prints tier and last seconds). `tools/test_cache.py --slowest=N` lists the slowest tests |
@@ -225,11 +225,11 @@ the rest go after `# left to the nightly run: `. `--always` prints the fixed pai
 
 ## The quick gate
 
-`tools/quick_gate.sh [--base=REV] [--no-cache] [--map=PATH] [--add-test=NAME]` is all a session runs before handing
-over. It checks the files changed against the merge base with `origin/main`, committed or not, untracked included.
+`tools/quick_gate.sh [--base=REV] [--no-cache] [--map=PATH] [--add-test=NAME]` gives feedback while
+working; `--landing` once on the tip is the hand-over gate (ADR 0409). It checks the files changed against the merge base with `origin/main`, committed or not, untracked included.
 Positional smoke names produce a **partial gate**. They replace normal Python and Godot selection,
 including compilation. File checks still run. `--auto --dry-run` previews an optional
-broader plan. Worker handover uses the plain gate.
+broader plan.
 
 1. **Worktree readiness.** `tools/worktree_setup.sh --check`. If the worktree is not ready it runs the setup once;
    still not ready, it exits 75 with `NOT READY (not a test failure)`.

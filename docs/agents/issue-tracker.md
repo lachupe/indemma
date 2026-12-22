@@ -109,5 +109,5 @@ or record the landed root cause and grounds for confident closure. File a fresh 
 Never remove a new ticket’s verification field.
 
 Use [the board](../manual/status-board.md) for questions and acceptance. A message acknowledgment records
-reading. Applying the answer on a branch and landing the record updates shared state. Done and superseded
+reading. Applying the answer writes the record on `ledger` at once. Done and superseded
 records stay in place. A replacement ticket needs a link and reason for supersession.

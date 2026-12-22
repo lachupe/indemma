@@ -46,8 +46,9 @@ Procedures are skills, commands are the manual, and task state lives in task rec
    a timing or load check warns. No test that a source file, script or shader contains some text (a check that FORBIDS an
    old way across the tree stays).
 3. **One track at a time, priced first.** Finish and hand over the assigned track before starting another. State workers,
-   model and rough time before starting. The work runs in bounded subsessions (ADR 0455); the user sets
-   how many run at once; for now Codex only makes images; which job runs where and on which model:
+   model and rough time before starting. A main session holds topic, plan and checks; the work runs in bounded subsessions
+   on Opus at medium effort, which may start quick Sonnet workers (ADR 0455); the user sets how many run at once; for now
+   Codex only makes images. Which job runs where and on which model:
    [fresh agents and models](docs/agent-workflow.md#fresh-agents-and-models) (ADR 0507). New findings become tickets; fix
    at once only what breaks main.
 4. **Keep a job one problem long.** A worker whose job outgrows its brief commits WIP plus a short state note and a fresh

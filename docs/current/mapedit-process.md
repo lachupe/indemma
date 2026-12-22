@@ -1,12 +1,12 @@
 ---
 status: current
-checked: 2026-12-21
+checked: 2026-12-22
 ---
 # Map edits: from request to landing
 
 The one process for the user's map-edit requests (`#createticket` in the client, or a chat request), from the inbox to the
 package the integrator lands. The topic lead for map edits (**map-edit coordinator** below) owns the MAPEDIT queue.
-Workers make the edits, a fresh reviewer checks each ticket against the user's words
+Opus subsessions make the edits, a fresh Opus reviewer checks each ticket against the user's words
 ([ADR 0511](../adr/0511-a-ticket-names-its-proof-first-is-judged-on-the-whole-room-reviewed-by.md)), and the integrator bakes the result
 together with the other tracks. Sessions talk through the [status board](../manual/status-board.md) only. Commands: [manual: map edits](../manual/map-edits.md); batch steps and
 proofs: [agent workflow](../agent-workflow.md#small-map-edits-in-batches); the user's taste:
@@ -17,8 +17,8 @@ proofs: [agent workflow](../agent-workflow.md#small-map-edits-in-batches); the u
 | Role | Who | Does | Never |
 |---|---|---|---|
 | Map-edit coordinator | the topic's lead session | intake, triage, batches, briefs, verification, hand-over branch | lands main, writes `found.json`, bakes |
-| Worker | one agent per batch | edits one batch on its own branch, smokes, Outcome lines | edits shared files (below), touches another batch's rooms |
-| Verifier | one fresh agent per finished batch | checks every ticket against the user's words, diff and its own captures | edits; it sends findings back |
+| Worker | one Opus subsession per batch | edits one batch on its own branch, smokes, Outcome lines | edits shared files (below), touches another batch's rooms |
+| Verifier | one fresh Opus agent per finished batch | checks every ticket against the user's words, diff and its own captures | edits; it sends findings back |
 | Integrator | the coordinator, run by the board service (ADR 0368) | applies the specs, one release bake + gate per package, lands | — |
 
 At most two or three agents run at once (workers and verifiers together).

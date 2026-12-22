@@ -240,7 +240,7 @@ capture shows the word to the verifier and apply refuses a pass on an unchanged 
 ```
 python3 tools/verify_tickets.py capture --queue          # or IDS...; --plan-only; --local (this machine's Godot)
 python3 tools/verify_tickets.py judge DIR                      # the independent verifier's brief
-python3 tools/verify_tickets.py apply DIR/verdicts.json        # on a branch: pass -> review (legacy user), fail -> open backlog
+python3 tools/verify_tickets.py apply DIR/verdicts.json        # on ledger at once: pass -> review (legacy user), fail -> open backlog
 ```
 
 For legacy tickets `capture` plans up to three rooms (the request's viewed and current room, numbers in the title, a FIX's named
@@ -297,7 +297,7 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
 **For**: report branch, SHA and gate evidence so the integrator can land without asking.
 
 ```
-tools/quick_gate.sh --add-test=editor_smoke  # worker gate plus the editor check
+tools/quick_gate.sh --landing --add-test=editor_smoke  # hand-over gate plus the editor check
 tools/handover_check.sh --what="FEAT.80 mput in worlds" --left="a look in the live editor"
 git push -u origin feat/my-edits
 ```
