@@ -56,7 +56,7 @@ once it holds it; `--after-package=MIN` waits outside the queue for the package'
 (leaving the queue to a live package or a package queued ahead of it and taking its place again), and only the end of its own wait
 time stops it (exit 2; FIX.1074). A package never starts while gate landings queued before it are waiting (`tools/lib/land_turns.sh`,
 FIX.1226); packages still go before gate landings queued after them. Client and other tool branches
-ride the batch; landing-tool and bake-pipeline branches land alone between packages (R3). Every value option takes `=` (`"--session=Release train"`);
+ride the batch, and so do reviewed bake-pipeline branches (ADR 0524); landing-tool branches land alone between packages (R3). Every value option takes `=` (`"--session=Release train"`);
 `--session X` is refused with exit 5 and says so.
 
 **The shared checkout follows** (AGENTS.md principle 6). After the push, land.sh fast-forwards the shared checkout and syncs it.

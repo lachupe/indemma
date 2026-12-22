@@ -107,9 +107,9 @@ def decide(rows: list[tuple[str, bool]], needs_bake: str = "", branch: str = "",
         kind, why = RUNTIME, f"code, no bake input: {', '.join(code[:3])}"
     else:
         kind, why = DOCS, "text only"
-    if alone and kind != FULL:
+    if alone:
         why += f"; landing tool, lands alone (R3): {', '.join(alone[:3])}"
-    return {"kind": kind, "label": LABELS[kind], "why": why, "alone": kind == FULL or bool(alone), "bake": kind in BAKING}
+    return {"kind": kind, "label": LABELS[kind], "why": why, "alone": bool(alone), "bake": kind in BAKING}
 
 
 def gate_needs(root: Path, sha: str) -> str:
