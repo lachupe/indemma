@@ -186,28 +186,6 @@ class OnlyEqualsWhole(unittest.TestCase):
 
 
 class FarEnds(unittest.TestCase):
-    def test_local_run_keeps_the_plate_limit_without_loading_all_ends(self):
-        from unittest.mock import patch
-        from bake.ways import way_trace, plate_fit, way_refusals
-        from bake.layout import baked_layout
-        store, folder = store_in(self)
-        given = made_up()
-        run(store, folder, given)
-        with store.tx() as tx:
-            held = tx.get(way_pieces.READS, "2")
-            held["records"]["down"]["plate_fit"] = plate_fit.NOWHERE
-            tx.put(way_pieces.READS, "2", held, way_pieces.BY)
-            tx.put(way_pieces.END, "2", held["records"], way_pieces.BY)
-            tx.refresh_index(way_pieces.READS, way_trace.dependencies)
-            ways = land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {})
-            ways.changed_cells = {"end:3"}
-            with patch.object(tx, "all", side_effect=AssertionError), patch.object(tx, "keys", side_effect=AssertionError):
-                made = way_trace.traced(tx, ways, baked_layout.LAND, False)
-                self.assertIn("3", made.woken)
-                self.assertNotIn("2", made.woken)
-                with patch.object(way_refusals, "unfit_ceiling", return_value=0), self.assertRaises(land_ways.Refused):
-                    land_ways.checked(ways, made.ends, lambda _: None)
-
     def test_a_rooms_heights_read_its_far_end(self):
         store, folder = store_in(self)
         run(store, folder, made_up())

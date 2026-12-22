@@ -79,7 +79,7 @@ def keyed(rel):
 
 def selectors():
     """{file: the names of the functions its part sum reads it through}: each PART_SUMS sum's own imports (bake_inputs._found_sum's found_read,
-    _waterfall_sum's waterfalls)."""
+    _water_readings_sum's waterfalls)."""
     out = {}
     for rel, summed in bake_inputs.PART_SUMS.items():
         tree = ast.parse(inspect.getsource(summed))

@@ -61,7 +61,7 @@ static func require_land(app: MapExplorer, tool: String) -> bool:
 		why = "no land was read"
 	elif not surface.loaded:
 		why = surface.error
-	elif not surface.fits(app.catalogue):
+	elif not MapBake.fits(surface, app.catalogue):
 		why = "the land was baked for another map"
 	if why.is_empty():
 		return true

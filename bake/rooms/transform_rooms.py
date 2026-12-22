@@ -67,12 +67,12 @@ def wakes(changed, tx, got):
         if kind == "entry":
             entry_rooms, _space = input_view.entry_targets(tx, key, catalogue)
             if entry_rooms is None:
-                return set(keys)
+                return None
             rooms.update(entry_rooms)
             tokens.update(entry_rooms)
             continue
         if kind == LAYOUT and key == "meta":
-            return set(keys)
+            return None
         rooms.add(key)
         tokens.add(key)
     by_key = catalogue.ids

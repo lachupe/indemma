@@ -248,7 +248,7 @@ func clear_of(window: MapWindow, chunk: Vector2i, size: int) -> Array:
 	var seen: Dictionary = {}
 	var catalogue: MapCatalogue = window.catalogue
 	var has_ways: bool = catalogue != null and (catalogue.has_meta(&"way_records")
-		or WorldPack.exists(BakeFolder.in_map(catalogue, WayRecords.NAME)))
+		or WorldPack.exists(MapBake.in_map(catalogue, WayRecords.NAME)))
 	var swings: bool = has_ways and WayRecords.ours(catalogue)
 	for i: int in range(-CLEAR_RING, size + CLEAR_RING):
 		for j: int in range(-CLEAR_RING, size + CLEAR_RING):

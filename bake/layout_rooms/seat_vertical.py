@@ -1,7 +1,7 @@
 """The vertical seat of the layout (LayoutPipeline.commit up to LayoutSeat.seat_vertical, layer 9 of 3l): the spaces whose front way
 goes up or down (Storeys.vertical_seating), the spots of their ways where the way rules place them (resolve_vertical, vertical_ways
 over RoomLayout.resolve: the way up or down of the front room, outside, and the way back of the entrance, inside, as
-bake/ways/placed_ways.py Ways.room_ways gives them: the way rules over the layout state read through LandLayout.of_state with the land
+bake/ways/placed_ways.py Ways.room_ways gives them, none where the front room has no such exit, as the way records hold none: the way rules over the layout state read through LandLayout.of_state with the land
 step's front stairs laid over them, or the way records of a step that reads them), then each space
 seated over its front room (Storeys.place_vertical, LayoutPlacement.stand), the frames chained again, its portals listed and the
 miniatures drawn again (LayoutSeat.realise)."""
@@ -35,7 +35,9 @@ def vertical_ways(ways, sid):
     rooms = ways.rooms()
     if way not in VERTICAL or front_room not in rooms:
         return {}
-    result = {"outside": ways.room_ways(front_room, (way,)).get(way, {})}
+    result = {}
+    if way in ways.exits_of(front_room):
+        result["outside"] = ways.room_ways(front_room, (way,)).get(way, {})
     back = opposite(way)
     if entrance in rooms and ways.leads_back(entrance, back, front_room):
         result["inside"] = ways.room_ways(entrance, (back,)).get(back, {})

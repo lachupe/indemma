@@ -597,7 +597,7 @@ func check_map_bake_read() -> void:
 	for line: String in ['const NAME: String = "cave_shell.bin"', 'WorldPack.cached(BakeFolder.folder().path_join("mouth_seats.json"))',
 			'"res://data/world/people.json"', 'JsonFile.read_quiet("res://data/world/room_notes.json.gz")', 'folder.path_join("edges.json.gz")']:
 		check(rx.search(line) != null, "map_bake_read counts %s" % line)
-	for line: String in ['const NAME: String = BakeFolder.CAVE_SHELL', 'BakeFolder.in_map(catalogue, BakeFolder.PEOPLE)', '"res://data/world/exits.json"',
+	for line: String in ['const NAME: String = BakeFolder.CAVE_SHELL', 'MapBake.in_map(catalogue, BakeFolder.PEOPLE)', '"res://data/world/exits.json"',
 			'"res://data/world/world.json"', '"my_people.json"']:
 		check(rx.search(line) == null, "map_bake_read leaves %s alone" % line)
 
