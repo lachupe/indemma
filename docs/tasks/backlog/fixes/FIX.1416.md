@@ -15,6 +15,8 @@ landed: "81d1786c0336 2026-12-22"
 landed_work: "81d1786c0336"
 stage: "live"
 stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1416 names FIX.1415; say whose request it is with task_index.py set FIX.1416 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 A Mobile start's log has no mip, framebuffer or pipeline error"
+requests: []
+dropped_requests: ["FIX.1415"]
 ---
 
 # FIX.1416 — Mobile: from frame 11 on, every frame asks mip 6 of a 6-mip buffer, and a framebuffer, a pipeline and a draw fail
@@ -52,3 +54,7 @@ sizes). Deep: one Mobile start's log on the laptop, with the next laptop batch o
 ## Cause (Shaders track fixer, 2026-12-22)
 
 The viewport is ShaderWarmup's WarmView (src/runtime/render/shader_warmup.gd _make_view), 128x128, UPDATE_ALWAYS, drawing the main World3D whose environment has Enhanced glow (levels 1..5, GraphicsSettings.apply_atmosphere). 128 px gives the blur chain 7 mips (BLUR_0) and 6 (BLUR_1); Godot 4.7.2's Mobile raster glow (servers/rendering/renderer_rd/renderer_scene_render_rd.cpp:598 clamps max_glow_index to BLUR_1 mips - 1, but the downsample at :641-644 writes BLUR_1 mip i+1 and the upsample at :661-663 reads BLUR_0 mip i+3) asks mip 6 of 6 and 7 of 7 every frame the view lives (frame 11 to the pass end at frame 11125, capped). An engine off-by-one on the raster path only; no setting avoids it, and glow off in the warm view would compile the subpass post pipelines the main view never uses. Needs internal long side >= 2^(highest glow level + 3) = 256. FeatureWarm's 64x64 view has the same fault. Fix: GraphicsSettings.glow_least_side/glow_fit size both views; guard in tests/subviewport_jobs_smoke.gd. Notes: <storage>/topics/shaders-1221/1416-notes.md.
+
+## Request link 2026-12-22
+
+found by a session in a log; FIX.1415 names only what the reader was working on (requests none. dropped FIX.1415, which held camera unclear: the text of FIX.1415 names FIX.1242; say whose request it is with task_index.py set FIX.1415 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
