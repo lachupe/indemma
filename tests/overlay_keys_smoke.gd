@@ -19,7 +19,7 @@ const SeedMaps = preload("res://tests/seed_maps.gd")
 # MapOverlay.dead_positions() names each of its four reasons, a position made in a rules' space a hand's
 # own stands in for is applied there instead, and repoint_frame() moves lines to another space. A user's
 # "auto" for a space's display, icon and scale unsays the shipped layer's, through a save and a reload.
-# tools/rekey_overlay.gd rewrites the old keys as the game's save does and leaves a file with nothing to
+# geo's rekey rewrites the old keys as the game's save does and leaves a file with nothing to
 # rekey byte for byte. A position is placed by MUME's id alone (ADR 0169): its other keys name no room.
 #
 #   ./run.sh --headless --script tests/overlay_keys_smoke.gd
@@ -27,7 +27,7 @@ const SeedMaps = preload("res://tests/seed_maps.gd")
 #
 # With the map it also reports how the fingerprints of its rooms without a MUME id came out, which hand
 # positions over the shipped layers and the committed fixture data/fixtures/hobbiton_hand.json (a hand's Hobbiton;
-# the user's live data/world_overlay.json is never read by a test, tools/rekey_overlay.gd and tools/map_report.gd
+# the user's live data/world_overlay.json is never read by a test, geo's rekey and tools/map_report.gd
 # --overlay= report on that) no longer match and why, before and after the rules' spaces a hand's stand in for are
 # re-pointed, and what the rekey tool would still change in the shipped layers and the fixture.
 
