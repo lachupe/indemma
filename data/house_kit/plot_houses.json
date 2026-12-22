@@ -1,11 +1,20 @@
 {
  "schema": "plot-houses-1",
  "own_plans": {
-  "space:bree": "bree_crowns.json draws its houses", "space:bree-taphouse": "bree_crowns.json draws its houses",
-  "space:fornost-erain": "fornost_crowns.json draws its houses", "space:tharbad": "its own town plan is to come",
-  "space:the-grey-havens": "an elven town: its one mannish guard post waits for the town's own parts"
+  "space:bree": {"why": "bree_crowns.json draws its houses"},
+  "space:bree-taphouse": {"why": "bree_crowns.json draws its houses"},
+  "space:fornost-erain": {"why": "fornost_crowns.json draws the houses of whole cells"},
+  "space:the-grey-havens": {"why": "an elven town: its one mannish guard post waits for the town's own parts"}
+ },
+ "towns": {
+  "space:tharbad": {"wall": "stone", "state": "old", "storeys": 2, "why": "Main Street 11539: 'either side lined with dark and dreary stone houses'. The inns 11532 and 11561 have rooms upstairs."}
  },
  "waits": {
+  "mume:6157068": {"room": "11534", "why": "The user, 2026-12-20: 'The way you placed stable is ok, btw. There was a ticket to pull it in into the southern room - keep it as you did it'."},
+  "mume:4289277": {"room": "11532", "why": "The Thirsty Ranger, one house with 11533: it waits for the walkable roofs over it and for the joining of side rooms."},
+  "mume:93037": {"room": "11533", "why": "The entrance of the Thirsty Ranger, one house with 11532."},
+  "mume:13947197": {"room": "11558", "why": "The Golden Knife, four rooms on two storeys: it waits for House kit's limit on joined houses."},
+  "mume:12896399": {"room": "18841", "why": "'The roof has fallen in at many places'. A plot house has no broken roof yet."},
   "mume:7709665": {"room": "9169", "why": "The roof is gone: 'many blocks of the former roof can be seen scattered'. A plot house has no broken roof yet."},
   "mume:10743087": {"room": "120784", "why": "The upper storey is gone and its floor boards cover 'most of the first floor as a roof'. A plot house has no such roof yet."},
   "mume:4554618": {"room": "120786", "why": "One building with 121511, where the ceiling to the east is 'completely missing'. A plot house has no broken roof yet."},
@@ -16,9 +25,12 @@
  },
  "peoples": {"": "mannish", "mannish": "mannish", "beorning": "beorning", "dunedain": "dunedain", "dunland": "dunland"},
  "forts": ["castle", "fort"],
- "windowless": ["windowless", "(?:no|without) windows"],
+ "windowless": ["windowless", "(?:no|without) windows", "no natural light"],
  "signed": ["sign(?:post|board)s?", "an? (?:[\\w-]+,? ){0,3}sign(?! of)"],
  "shut": ["abandoned", "ruined"],
+ "unmarked": ["inconspicuous"],
+ "masonry": ["stone", "brick"],
+ "trades": {"loaf": ["bakery", "bakers?"], "sword": ["weapon shop", "weapons"], "shield": ["armou?ry"], "letter": ["mail office", "post office"], "leaf": ["herb shop", "herbalist"]},
  "roof_rooms": ["loft", "attic", "hay ?loft"],
  "dresses": {
   "mannish": {
@@ -33,6 +45,7 @@
   },
   "dunedain": {
    "roofs": [["slate", 44.0, "gable"], ["slate", 42.0, "hip"], ["shingle", 42.0, "gable"], ["slate", 44.0, "half"]],
+   "trade_roofs": {"shop": [["slate", 44.0, "gable"], ["shingle", 42.0, "gable"], ["tile", 46.0, "gable"]]},
    "accents": ["slate_blue", "walnut", "leaf_green", "ox_red"],
    "patterns": ["square_grid", "posts", "double_rail"]
   },
@@ -57,6 +70,11 @@
   "tankard": [["paint", "b8863a", -0.05, -0.04, 0.32, 0.42], ["plaster", "efe6d2", -0.05, 0.2, 0.36, 0.09], ["iron", "", -0.05, 0.08, 0.35, 0.04], ["iron", "", -0.05, -0.17, 0.35, 0.04],
    ["iron", "", 0.17, 0.08, 0.12, 0.045], ["iron", "", 0.17, -0.12, 0.12, 0.045], ["iron", "", 0.215, -0.02, 0.045, 0.245]],
   "sack": [["paint", "c6b083", 0.0, -0.09, 0.42, 0.4], ["paint", "c6b083", 0.0, 0.15, 0.16, 0.12], ["paint", "c6b083", 0.0, 0.24, 0.26, 0.08], ["iron", "", 0.0, 0.13, 0.19, 0.04]],
+  "loaf": [["paint", "b07a3c", 0.0, -0.06, 0.52, 0.24], ["paint", "c08c4c", 0.0, 0.08, 0.4, 0.12], ["paint", "ead9b0", -0.13, 0.05, 0.04, 0.2], ["paint", "ead9b0", 0.0, 0.05, 0.04, 0.22], ["paint", "ead9b0", 0.13, 0.05, 0.04, 0.2]],
+  "sword": [["paint", "b9bcc0", 0.0, 0.1, 0.07, 0.62], ["iron", "", 0.0, -0.22, 0.34, 0.05], ["timber", "", 0.0, -0.33, 0.06, 0.18], ["iron", "", 0.0, -0.43, 0.1, 0.06]],
+  "shield": [["iron", "", 0.0, 0.1, 0.5, 0.4], ["iron", "", 0.0, -0.16, 0.36, 0.18], ["iron", "", 0.0, -0.3, 0.18, 0.14], ["paint", "7a2f28", 0.0, 0.1, 0.42, 0.32], ["paint", "7a2f28", 0.0, -0.14, 0.28, 0.18], ["paint", "d2c6a6", 0.0, 0.0, 0.07, 0.52]],
+  "letter": [["paint", "ece2c8", 0.0, 0.0, 0.54, 0.36], ["paint", "b8a987", 0.0, 0.1, 0.5, 0.03], ["paint", "8c2f26", 0.0, -0.01, 0.11, 0.11]],
+  "leaf": [["paint", "4f7a3c", 0.0, 0.06, 0.18, 0.5], ["paint", "4f7a3c", -0.14, -0.04, 0.14, 0.28], ["paint", "4f7a3c", 0.14, -0.04, 0.14, 0.28], ["timber", "", 0.0, -0.3, 0.04, 0.26]],
   "anvil": [["iron", "", 0.04, 0.13, 0.5, 0.12], ["iron", "", -0.28, 0.15, 0.18, 0.06], ["iron", "", 0.03, 0.0, 0.2, 0.18], ["iron", "", 0.03, -0.15, 0.42, 0.13]]
  },
  "types": {

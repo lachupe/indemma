@@ -103,8 +103,8 @@ def sign(crown: dict, room: str, side: str, emblem: str) -> list[dict]:
     return rows
 
 
-def dress(crown: dict, room: str, side: str, kind: dict, board: bool, colour: str) -> None:
+def dress(crown: dict, room: str, side: str, kind: dict, board: str, colour: str) -> None:
     if kind.get("front"):
         crown["placements"] += shutters(crown, room, side, kind["front"] == "stall", colour)
     if board:
-        crown["placements"] += sign(crown, room, side, kind["sign"])
+        crown["placements"] += sign(crown, room, side, board)
