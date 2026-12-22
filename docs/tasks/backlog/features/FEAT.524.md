@@ -6,13 +6,13 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Skills and animations"
-stage: "in-progress"
+review: {"reviewer": "indemma-reviewer-medium (fresh subagent)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "534f7033d7cb", "verdict": "land", "check": ["skill_acts_smoke"], "remaining": "others' sneaking faded and the hidden player's own translucency are not built; the user's look is outstanding", "source": "feat524-review-2.md in the side-session notes; libraries judged at b5dabeb1fb, checks TestCombatLines", "topic": {}, "recorded_by": "02a725fe-e164-4782-b5b4-03d9faa32d39"}
+implementers: ["02a725fe-e164-4782-b5b4-03d9faa32d39", "Skills and animations"]
+stage: "handed-over"
 branch: "feat/skill-acts-524-1222"
 worktree: "skill-acts-524-7f3b3c"
-stage_note: "Taken over on the laptop 2026-12-22; edits here, tests on arch from mume3d-skills and mume3d-libs-skills."
+stage_note: "PLEASE LAND sent 2026-12-22 23:0x, board a0dcdf75eb50: ce28384045, gate --landing 7 of 7, no bake, with indemma-libs 780a841e14. Fading (feat/skill-fade-524-1222 f1db403c06) stays back for the user's look at two pictures."
 assignment: {"session": "02a725fe-e164-4782-b5b4-03d9faa32d39", "name": "Skills and animations", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "skill-acts-524-7f3b3c", "branch": "feat/skill-acts-524-1222", "started": "2026-12-22T08:32:20Z"}
-implementers: ["02a725fe-e164-4782-b5b4-03d9faa32d39", "Skills and animations"]
-review: {"reviewer": "indemma-reviewer-medium (fresh subagent)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "534f7033d7cb", "verdict": "land", "check": ["skill_acts_smoke"], "remaining": "others' sneaking faded and the hidden player's own translucency are not built; the user's look is outstanding", "source": "feat524-review-2.md in the side-session notes; libraries judged at b5dabeb1fb, checks TestCombatLines", "topic": {}, "recorded_by": "02a725fe-e164-4782-b5b4-03d9faa32d39"}
 ---
 
 # FEAT.524 — Skills through animation-library clips, and stealth
