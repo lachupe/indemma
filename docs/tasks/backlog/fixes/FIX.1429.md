@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tools sweep laptop"
 verification: {"test": "no script that names a User-Agent holds an email address"}
 topic_plan: "self"
 fast_check: "tests/test_tools_conventions.py"
 deep_check: "none: one string changed, no other code reads it"
+implementers: ["72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "Tools sweep laptop"]
+stage: "in-progress"
+branch: "fix/1429-client-name-1222"
+worktree: "fix-1429-client-name"
+assignment: {"session": "72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "name": "Tools sweep laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1429-client-name", "branch": "fix/1429-client-name-1222", "started": "2026-12-22T08:31:54Z"}
 ---
 
 # FIX.1429 — Check whether a wiki or MumeDB importer sends a personal email address as its client name
