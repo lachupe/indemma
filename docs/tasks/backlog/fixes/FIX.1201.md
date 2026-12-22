@@ -1,7 +1,7 @@
 ---
 id: "FIX.1201"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"scenario": "After switching Trees light to full mid-game the roo
 topic_plan: "self"
 fast_check: "Headless smoke: build a fixture room with Trees light, switch to full, step the window: the room's dressing names the full models and MapWindow.stamp() differs; a cached frame of the other kit is discarded"
 deep_check: "Off-screen capture of 6321 on the Full preset after a light start, request camera, beside the request picture"
-implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
 landed: "63679cd25803 2026-12-17"
-stage: "live"
-branch: "fix/1201-tree-kit-1216"
-stage_note: "Coordinator \u00b7 scenario \u00b7 After switching Trees light to full mid-game the room in view and rooms from the cache draw the full models without restart"
+implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
+review: {"reviewer": "independent re-reviewer (not named in the file)", "day": "2026-12-17", "sha": "63679cd258", "verdict": "land", "check": ["tree_kit_switch_smoke"], "source": "<storage>/reviews/fix1201-rereview.md", "landed": "63679cd25803 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1201 — Full trees chosen mid-game: the rooms already drawn (and cached) keep the light low-poly trees
@@ -143,3 +141,13 @@ Blockers / unverified: none.
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: 63679cd258. That is the landed commit. Verdict: LAND, no blockers, four notes. Original: <storage>/reviews/fix1201-rereview.md.
+
+## Independent review 2026-12-17 · 63679cd258 · independent re-reviewer (not named in the file)
+
+- reviewer: independent re-reviewer (not named in the file)
+- day: 2026-12-17
+- sha: 63679cd258
+- verdict: land
+- check: tree_kit_switch_smoke
+- source: <storage>/reviews/fix1201-rereview.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
