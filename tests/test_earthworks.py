@@ -13,6 +13,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from bake.edges import edge_pieces  # noqa: E402
 from bake.inputs import earthworks_spec, hand_layers  # noqa: E402
 from bake.side_pieces import frame_earthworks as fe, frame_land as fl, side_frames, side_water  # noqa: E402
 from bake.sockets import socket_bed  # noqa: E402
@@ -125,10 +126,107 @@ class Dug(unittest.TestCase):
             ground = side_frames.flat_ground({"r": {"rect": rect, "floor": floor}}, 0, land, storey)
             px, py = fl.point_axes(ground.west, ground.north, ground.wide, ground.deep)
             held = np.ix_((py >= rect[1]) & (py <= rect[3]), (px >= rect[0]) & (px <= rect[2]))
+            self.assertTrue(np.allclose(ground.fine[held], floor, atol=1e-6), "the bridge's own floor stays its deck: a wall beside it stands level")
             return ground.closed[held] == side_water.PIT
 
         self.assertTrue(pits(0, 0.6).any())
         self.assertFalse(pits(-1, 0.0).any())
+
+
+    def test_the_ground_past_a_bridge_lies_at_its_approaches(self):
+        rows = town()
+        land = fl.make(rows, works=works())
+        before = land.height + land.dug
+        for r in rows.values():
+            before[inside(land, r)] = 0.0
+        self.assertLess(float(before.max()), 0.3, "the deck stands 0.6 over the open land, which does not climb to it")
+
+    def test_the_dug_ground_is_bare_soil(self):
+        rows = town()
+        for r in rows.values():
+            r[9] = "ROAD"
+        land = fl.make(rows, works=works())
+        self.assertEqual(set(land.cover[land.dug > 0.0].tolist()), {fl.ground_layer("")})
+
+
+class Store:
+    """A piece store as side_keys.Memo.by_view() is asked: a frame is made again only where its view changed."""
+    portal = None
+
+    def __init__(self):
+        self.held = {}
+
+    def by_view(self, _step, keys, compute, view=None, **_more):
+        for key in keys:
+            if self.held.get(key, (None,))[0] != view(key):
+                self.held[key] = (view(key), compute([key])[key])
+        return {key: self.held[key][1] for key in keys}
+
+
+class Made(unittest.TestCase):
+    """The stated works reach the land of their town, through the store too, and the release stops where they do not."""
+
+    def table(self, **more):
+        return {"frames": {"space:t": {"rooms": town(**more)}, "space:u": {"rooms": town()}}, "edges": [], "schema": edge_pieces.SCHEMA}
+
+    def test_every_town_gets_its_own_works(self):
+        lands = fl.make_all(self.table(), works={"space:t": works()})
+        self.assertTrue((lands["space:t"].dug > 0.0).any())
+        self.assertIsNone(lands["space:u"].dug)
+        self.assertEqual(fl.dike_faults({"space:t": works()}, lands, self.table(), {}), [])
+
+    def test_a_kept_land_is_made_again_when_its_works_change(self):
+        store, table = Store(), self.table()
+        deeper = works()
+        deeper["fosse"]["depth"] = DEPTH + 1.0
+        depths = []
+        for stated in ({}, {"space:t": works()}, {"space:t": deeper}):
+            dug = fl.make_all(table, memo=store, works=stated)["space:t"].dug
+            depths.append(0.0 if dug is None else round(float(dug.max()), 3))
+        self.assertEqual(depths, [0.0, DEPTH, DEPTH + 1.0])
+
+    def faults(self, table, stated, laid=None, facts=None):
+        return fl.dike_faults({"space:t": stated}, fl.make_all(table, works={"space:t": stated if laid is None else laid}), table, facts or {})
+
+    def test_a_dike_never_dug_is_told_with_its_town(self):
+        table = self.table()
+        self.assertEqual(len(fl.dike_faults({"space:t": works()}, fl.make_all(table), table, {})), 1)
+        self.assertIn("space:t", fl.dike_faults({"space:t": works()}, fl.make_all(table), table, {})[0])
+        self.assertEqual(len(fl.dike_faults({"space:gone": works()}, {}, table, {})), 1)
+
+    def test_a_stopped_dike_is_told_with_the_room_that_stops_it(self):
+        told = self.faults(self.table(house=row(0, -2, sky="roofed")), works(), facts={"house": {"name": "A House"}})
+        self.assertTrue(told)
+        self.assertTrue(all("space:t" in line for line in told))
+        self.assertIn("house A House", " ".join(told))
+
+    def test_a_bridges_middle_is_asked_for_at_the_lines_end_too(self):
+        beyond = works(((4, -1), (3, -2), (0, -2), (-2, -2), (-2, 2)))
+        told = self.faults(self.table(), beyond)
+        self.assertEqual(len(told), 1)
+        self.assertIn("by bridge", told[0])
+
+    def test_a_bridge_of_another_town_is_told(self):
+        self.assertIn("elsewhere", self.faults(self.table(), works(spans=("elsewhere",)))[0])
+
+    def test_the_side_stage_hands_the_works_to_the_land_and_keeps_what_is_wrong(self):
+        table, stated, told, given = self.table(), {"space:t": works()}, [], []
+        blank = fl.make_all(table)
+        hand = dict.fromkeys(("hand_sides", "sea_cliffs"), mock.DEFAULT)
+        with mock.patch.object(side_frames.pw, "load_world", return_value={"rooms": {}}), mock.patch.multiple(side_frames.side_hand, **hand), \
+                mock.patch.object(side_frames.way_records, "sides", return_value={}), mock.patch.object(side_frames, "lay_frames", return_value=[]), \
+                mock.patch.object(earthworks_spec, "on_map", return_value=stated), \
+                mock.patch.object(fl, "run", side_effect=lambda *args: given.append(args[-1]) or blank):
+            side_frames.lay("", table, "", "", town={}, land=("", None, {}), dikes=told)
+        self.assertEqual(given, [stated])
+        self.assertEqual(len(told), 1)
+
+    def test_the_release_stops_and_names_the_place(self):
+        from bake.side_pieces import side_pieces
+        made = ({"dikes": ["space:t: its dike is whole ground by 7 A House"], "failures": {}}, [], "")
+        with mock.patch.object(side_pieces, "stage", return_value=made), mock.patch("bake.cave_shell.shell_members.read"), \
+                mock.patch("bake.people.people_pieces.stored_ids"), self.assertRaisesRegex(SystemExit, "space:t.*A House"):
+            side_pieces.extras("", "", "", ways_store="none")
 
 
 class Stated(unittest.TestCase):

@@ -104,7 +104,7 @@ def box_apart(a, b):
 
 def breaks(works, drop, rects, ways, px, py):
     """The stretches [(x, y), units] of a fosse's line that are not dug to CUT_SHARE of its depth, but at its two ends and where a way out
-    crosses it: every one is a dike that stops in the open."""
+    crosses it: every one is a dike that stops in the open. A bridge whose middle is not dug so is one too, at the line's end or not."""
     fosse = works["fosse"]
     line, depth = lattice(fosse["line"]), float(fosse["depth"])
     ends = FOSSE_HALF + BUILDING_CLEAR + depth / STEEP
@@ -115,9 +115,12 @@ def breaks(works, drop, rects, ways, px, py):
         steps = max(1, int(math.ceil(math.hypot(bx - ax, by - ay) * CELL)))
         points += [(ax + (bx - ax) * k / steps, ay + (by - ay) * k / steps) for k in range(steps)]
     points.append(line[-1])
+
+    def dug(x, y):
+        return drop[int(np.abs(py - y).argmin()), int(np.abs(px - x).argmin())] >= CUT_SHARE * depth
     out, run = [], []
     for n, (x, y) in enumerate(points):
-        whole = drop[int(np.abs(py - y).argmin()), int(np.abs(px - x).argmin())] >= CUT_SHARE * depth
+        whole = dug(x, y)
         crossed = any(box_distance(box, x, y) <= ramp for box in boxes)
         if whole or crossed or min(n, len(points) - 1 - n) < ends:
             if run:
@@ -125,4 +128,5 @@ def breaks(works, drop, rects, ways, px, py):
             run = []
         else:
             run.append((round(x - 0.5, 2), round(y - 0.5, 2)))
-    return out + ([(run[0], len(run))] if run else [])
+    middles = [((box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0) for box in (rects[rid] for rid in works.get("spans", ()))]
+    return out + ([(run[0], len(run))] if run else []) + [((round(x - 0.5, 2), round(y - 0.5, 2)), 1) for x, y in middles if not dug(x, y)]
