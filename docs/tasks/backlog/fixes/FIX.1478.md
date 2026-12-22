@@ -6,17 +6,17 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "Shaders track"
-stage: "in-progress"
-branch: "fix/1478-capture-still-1222"
-worktree: "mume3d-capture-still-1478"
-stage_note: "worker: captures leave out the figure and particles"
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-capture-still-1478", "branch": "fix/1478-capture-still-1222", "started": "2026-12-22T08:06:49Z"}
 verification: {"measurement": "two captures of one list on one commit with @hide figure,particles,boats (FIX.1474 and FIX.1475 applied): every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "capture_console_smoke (#hide figure: check_hidden)"
 deep_check: "pinA and pinA2: one list twice on one commit, every view max 0 or a scattered 1"
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 review: {"reviewer": "agent a5769dc9 (fresh, second look)", "model": "opus xhigh", "day": "2026-12-22", "sha": "9625fb7040", "verdict": "land", "check": ["test_verify_capture_runs.py"], "remaining": "capture_console_smoke once on the merged package tip; ticket-1 pinA/pinA2 measurement on the GPU", "source": "<storage>/topics/shaders-1221/1478-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2"}
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+stage: "handed-over"
+branch: "fix/1478-capture-still-1222@9625fb7040"
+worktree: "mume3d-capture-still-1478"
+stage_note: "two reviews LAND (r1 high, r2 xhigh fresh); quick.sh clean; tools and tests only, no bake; package gate: capture_console_smoke on the merged tip + test_verify_capture_runs"
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-capture-still-1478", "branch": "fix/1478-capture-still-1222@9625fb7040", "started": "2026-12-22T08:59:49Z"}
 ---
 
 # FIX.1478 — Captures with the player's figure or particles in view differ between runs: the figure fidgets on the wall clock and its loops start at a load-dependent frame; particles have no fixed seed
