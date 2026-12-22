@@ -59,3 +59,7 @@ Fix first (<storage>/topics/ux-review-1221/review-1440.md): MMapper.Comm.Group c
 ## Repaired 2026-12-22
 
 fix/log-group-1222 @ 88440b5391: ProtocolDecoder takes colour codes out of Comm.Group and Comm.Channel.Text as they arrive; a group tell floats over the world once. Read by the UX session. The library session repairs the source in its fix/review-batch-1222. Tests queued, logs in <storage>/topics/ux-review-1221/tests-1440/.
+
+## Note 2026-12-22
+
+Merge with main @ 329682fa9c reviewed LAND (<storage>/topics/ux-review-1221/review-1440c.md); after it only documents changed. Suspected, never recorded, not done: a channel text whose destination is the group and whose text is the bare words, said by another player, would count as a private tell (LastTeller.from_channel does not read the destination; the same on main); a wall clock stepping back could hide a repeated line in Communications.
