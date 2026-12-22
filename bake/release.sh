@@ -197,6 +197,9 @@ while IFS=$'\t' read -r tag title line; do
   case "$tag" in 2|2p|props|3l|3|3r) words+=(--no-ingest) ;; esac
   step "$tag" "$title" "${words[@]}"
 done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$work")
+if (( verify )); then
+  step 3y "verify of the edges and the rooms: every check whose pieces are finished" python3 -m bake.tools.verify "$(in_of 3y)" --stage=rooms
+else skip 3y "verify of the edges and the rooms" "--no-verify"; fi
 bake_command 5 release-land "--out=$(out_of 5)"
 step 5 "land bake (stage 1, no ledges)" "${command[@]}"
 step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=land --ingested
@@ -212,7 +215,13 @@ if (( verify )); then
   step 7y "verify of the land: every check whose files are finished" python3 -m bake.tools.verify "$(in_of 7y)" --stage=land --ledges
 else skip 7y "verify of the land" "--no-verify"; fi
 step 7s "the side pieces, the frames' land, the way walls and the hand receipts" python3 -m bake.side_pieces.side_pieces "--map=$map" "--in=$(in_of 7s)" "--out=$(out_of 7s)"
+if (( verify )); then
+  step 7sy "verify of the sides: the side pieces and the frames" python3 -m bake.tools.verify "$(in_of 7sy)" --stage=sides
+else skip 7sy "verify of the sides" "--no-verify"; fi
 step 7k "the cave shell and the play zones" env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -m bake.cave_shell.step "--out=$(out_of 7k)" "--edges-piece=world" "--map=$map" --zones
+if (( verify )); then
+  step 7ky "verify of the caves: the shell's masonry" python3 -m bake.tools.verify "$(in_of 7ky)" --stage=caves
+else skip 7ky "verify of the caves" "--no-verify"; fi
 step 8s "the ground ways seated on the final land (its layout, the ends decided on it) and every way's heights, as pieces" python3 -m bake.ways.seat_pieces \
   "--map=$map" "--world=$(in_of 8s)"
 step 8w "the game's way records from the pieces, and the way lines' hand receipts" python3 -m bake.ways.way_export export "--out=$(out_of 8w)"
@@ -220,6 +229,9 @@ step 8 "found land (the placement answers searched on the land, the game's layou
 step 8o "who draws the ground at every point" python3 -m bake.ground_owners.ground_owners "--in=$(in_of 8o)" "--out=$(out_of 8o)"
 step 8i "the land's inputs: country, regions' rock, owned cells, palette" python3 -m bake.land_inputs.land_inputs "--in=$(in_of 8i)" "--map=$map" "--out=$(out_of 8i)"
 step 8x "the game's layout binary from the store" python3 -m bake.layout.transform_layout export "--out=$(out_of 8x)"
+if (( verify )); then
+  step 8y "verify of the pieces: the ways, the hand receipts and the layout" python3 -m bake.tools.verify "$(in_of 8y)" --stage=pieces --layout-exported
+else skip 8y "verify of the pieces" "--no-verify"; fi
 step 8g "the far land's ground rasters as the far draw binds them (one Godot run)" python3 -m bake.far.far_rasters "--in=$(in_of 8g)"
 step 8f "the far levels drawn and packed (one Godot run where a tile changed; machine.conf FAR_TILES)" python3 -m bake.far.far_levels "--in=$(in_of 8f)" "--map=$map" "--out=$(out_of 8f)"
 step 8t "the rooms' ground and trees produced into the store where their input changed (Godot shards)" python3 -m bake.room_tiles.produce "$(in_of 8t)" "--map=$map"
@@ -229,7 +241,7 @@ step 8c "the side tiles' model-free rows where a side tile piece moved" python3 
 step 8ce "side_chunks.bin from the store" python3 -m bake.side_chunks.export "$(out_of 8ce)"
 step 9 "the release's manifest and the game's files of its JSON files" python3 -m bake.bake_inputs release "$(in_of 9)" "--out=$(out_of 9)"
 if (( verify )); then
-  step 10 "verify, and its stamp" python3 -m bake.tools.verify "$(in_of 10)" --stage=release --layout-exported --ledges "--out=$(out_of 10)"
+  step 10 "verify of the far levels and the manifest, every earlier verdict read back, and its stamp" python3 -m bake.tools.verify "$(in_of 10)" --stage=release --layout-exported --ledges "--out=$(out_of 10)"
 else skip 10 "verify" "--no-verify: tools/preview_bake.sh --verify runs it later"; fi
 step 11 "place the release into $target" python3 -m bake.place "$(in_of 11)" "$target"
 if (( run && verify && ! trial )); then python3 tools/preflight.py sides-save "$target" || echo "release: warning: the side probe's copy was not kept"; fi
