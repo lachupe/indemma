@@ -73,3 +73,7 @@ batch of FIX.1415 run on this branch as well.
 ## Bake's answer 2026-12-22
 
 Bake session: go ahead; no decision by hand (ADR 0525, being written: a kept picture is made again when the code or data drawing it changes). land_vertex.gdshaderinc wakes bake step 8f once: all 678 far tiles redrawn, about 8-10 minutes, accepted. Hand over for the same package as PERF.174 (which wakes all tiles anyway), or ride the next normal bake if ready first. Bake asks for: seconds per tile before and after if measured anyway, and after that bake whether the tiles came out equal byte for byte (expected: equal, the cut code is dead in the bake).
+
+## Corrected compile times (audit, 2026-12-22 02:26)
+
+The audit's first driver times were wall times on an overloaded machine, the bake about 7 times too high. Same release file, RTX 3060 Ti, processor time: land bake colour pipeline 15.2 s CPU (20.8 s wall), not 110 s; sampled colour 6.0 s CPU (8.5 s wall), not 14.5-22.8 s. Instruction counts stand (bake vertex 91,024, snap_quad 87 %); the lands are still the dearest compiles by far, the other 52 shaders 0.07-1.2 s. Before/after tool: <storage>/topics/shader-audit-1222/scripts/pipestat2, field cpu_ms (not pipestat).
