@@ -126,3 +126,7 @@ Paused on the user's word (relayed by the session Wrapping up) until that sessio
 ## State, 2026-12-22 20:12
 
 The pause is over. Libraries: feat/skill-lines-100-1222 @ 780a841e14 = b5dabeb1fb plus the sync 3b9f3ba4, merged without a conflict; suites not run yet. Agreed with C++ libraries and sync: their batch lands first, this one second, and they make the one MMapper pin commit once our suites are green. The client does not pin the libraries. Client tips are unchanged and merge clean with prep/afterbake-1222; animations 534f7033d7 go in round 2 with the libraries. No bake needed. Waiting for LANDED of bake1300 and the coordinator's word for the C++ build, four smokes and two pictures. The fading waits for the user's yes to the pictures.
+
+## Library notes, 2026-12-22 20:50
+
+Libraries 780a841e14: 16 of 16 and 37 of 37 suites green on arch, handed over; MMapper's pin f1516c542e by C++ libraries and sync, with the same casting() condition removed in MMapper's parser. Two small notes from that review, not blocking and not checked against MUME: OwnCastTracker does not look at the game state, so eight spinner turns at a menu would tell busy; entering the game does not reset the turn count. The client's gate runs with INDEMMA_LIBS_DIR on a checkout of 780a841e14.
