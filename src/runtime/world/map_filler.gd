@@ -54,6 +54,7 @@ var _jobs := JobQueue.new()
 var _asked: Dictionary[Vector2i, bool] = {}
 var _renewing: Dictionary[Vector2i, bool] = {}
 var _shadows_stale: bool = true
+var _levels := ChunkLevels.new()
 
 func _init() -> void:
 	name = "MapFiller"
@@ -79,6 +80,8 @@ func process_frame_work() -> void:
 		visible = false
 		return
 	visible = shown and window.details_shown and window.active_frame == MapLayout.WORLD
+	if visible:
+		_levels.follow(window, DistanceDial.numbers(_catalogue))
 	if visible and not window.budget.yield_scenery():
 		take_posed()
 		if window.budget.yield_scenery():
@@ -298,6 +301,7 @@ func build_all(window: MapWindow) -> void:
 		return
 	build_near(window, 1 << 20, true)
 	cover_beyond(window)
+	_levels.follow(window, DistanceDial.numbers(_catalogue))
 
 func ask_chunk(chunk: Vector2i, wanted: Dictionary) -> void:
 	FrameBudget.begin(&"map_filler.ask")
@@ -416,6 +420,7 @@ func free_chunk(chunk: Vector2i) -> void:
 			_totals[key] = maxi(0, int(_totals.get(key, 0)) - own)
 			_extras[key] = maxi(0, int(_extras.get(key, 0)) - (layer.multimesh.instance_count - own))
 	chunks.erase(chunk)
+	_levels.drop(node)
 	capped.erase(chunk)
 	remove_child(node)
 	node.queue_free()
@@ -467,6 +472,7 @@ func take_chunk(chunk: Vector2i, posed: Dictionary, wanted: Dictionary) -> void:
 		_extras[key] = int(_extras.get(key, 0)) + extras
 	add_child(node)
 	chunks[chunk] = node
+	_levels.take(node)
 	if left_out > 0:
 		capped[chunk] = left_out
 	chunk_builds += 1
@@ -490,7 +496,10 @@ func add_layer(node: Node3D, key: String, made: Array, on: bool) -> void:
 	layer.multimesh.buffer = made[0]
 	layer.set_meta(DialRanks.BASE, int(made[2]))
 	var poses: Array = made[4]
-	DrawReach.far(layer, float(made[3]), FarLevels.plan_of(poses))
+	var plan: Rect2 = FarLevels.plan_of(poses)
+	DrawReach.far(layer, float(made[3]), plan)
+	if DialLevels.keep(layer, float(made[6])):
+		layer.set_meta(DialRanks.FEET, AABB(Vector3(plan.position.x, 0.0, plan.position.y), Vector3(plan.size.x, 0.0, plan.size.y)))
 	BatchPoses.keep(layer, poses)
 	if bool(made[5]):
 		layer.name = "Beyond_" + key.get_slice("|", 1)

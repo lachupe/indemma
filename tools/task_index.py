@@ -42,6 +42,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import indemma_libs
 import records
 import status_store
 import ticket_ids
@@ -604,12 +605,15 @@ LANDED_STAGES = ("shots", "live", "user")
 BLOCKED_FIELD = "blocked_on"
 QUESTION_HEADING = "## Question for the user"
 SWEEP_NOTE = re.compile(r"^\s*(triage|likely[- ]?fixed)|names it|already on main", re.I)
-LANDED_FIELD = re.compile(r"^([0-9a-f]{7,40}) (\d{4}-\d\d-\d\d)$")
+LANDED_FIELD = re.compile(rf"^({indemma_libs.COMMIT}) (\d{{4}}-\d\d-\d\d)$")
 PROVEN_FIELD = re.compile(r"^([0-9a-f]{7,40}) (\d{4}-\d\d-\d\d) (\S+)$")
 
 
 def is_ancestor(root: Path, sha: str, ref: str = "HEAD") -> bool | None:
-    """Whether `sha` is an ancestor of `ref`; None outside a git checkout (a test's scratch folder: only the form counts)."""
+    """Whether `sha` is an ancestor of `ref`; None outside a git checkout (a test's scratch folder: only the form counts).
+    A commit of the shared libraries is asked in their repository, against their main."""
+    if indemma_libs.named(sha) or indemma_libs.named(ref):
+        return indemma_libs.is_ancestor(sha, ref)
     inside = subprocess.run(["git", "-C", str(root), "rev-parse", "--is-inside-work-tree"], capture_output=True, text=True)
     if inside.returncode != 0:
         return None
@@ -637,6 +641,8 @@ def landed_problem(root: Path, row: dict, ref: str = "HEAD") -> str | None:
     match = LANDED_FIELD.match(str(value))
     if not match:
         return f"`landed: {value}` is not `<sha> <day>`"
+    if indemma_libs.named(match[1]) and indemma_libs.repo() is None:
+        return f"`landed: {value}` is unknown here: no indemma-libs checkout on this machine"
     return None if is_ancestor(root, match[1], ref) is not False else f"`landed: {value}` names no ancestor of {ref}"
 
 
@@ -673,7 +679,7 @@ def stage_refusal(root: Path, row: dict, stage: str, note: str | None, pictures:
 
 
 ASKED_FIELD = "asked_user"
-ASKED_VALUE = re.compile(r"^(\d{4}-\d\d-\d\d) ([0-9a-f]{7,40}) ([0-9a-f]{16}) (.+)$")
+ASKED_VALUE = re.compile(rf"^(\d{{4}}-\d\d-\d\d) ({indemma_libs.COMMIT}) ([0-9a-f]{{16}}) (.+)$")
 ASK_WHY = re.compile(r"(?=.*\buser\b)(?=.*\b\d{4}-\d\d-\d\d\b)", re.I | re.S)
 ASK_FROM = ("shots", "live")
 ASK_USER = "ask-user"
@@ -1051,7 +1057,8 @@ def link_requests(root: Path, row: dict, given: list[str], drop: list[str], note
     said = [f"requests {', '.join(links) or 'none'}"]
     for name in dropped:
         held = request_cameras.of_name(root, name, set())
-        what = [f"camera in room {c.room or 'unknown'} at {c.pose or 'an unknown pose'}" for c in held.cameras] + held.unclear
+        what = [f"camera in room {c.room or 'unknown'} at {c.pose or 'an unknown pose'}" for c in held.cameras]
+        what += ["requests of its own that are not settled there"] if held.unclear else []
         said.append(f"dropped {name}, which held {'; '.join(what) or 'no camera'}")
     if note.strip():
         append_note(root, row, f"{note} ({'. '.join(said)})", f"Request link {time.strftime('%Y-%m-%d')}")
