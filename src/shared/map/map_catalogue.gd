@@ -5,6 +5,7 @@ var room_table := RoomTable.new()
 var source_path: String = ""
 var bake_folder: String = ""
 var source_hash: String = ""
+var loaded_from: String = ""
 var xml_version: String = ""
 var error: String = ""
 var warnings: Array[String] = []
@@ -152,7 +153,7 @@ var rule_settings: RefCounted = null
 func _init() -> void:
 	layout = MapLayout.new(self)
 
-const SHARED_WITH_SIBLING: Array[String] = ["room_table", "source_path", "source_hash", "xml_version",
+const SHARED_WITH_SIBLING: Array[String] = ["room_table", "source_path", "source_hash", "loaded_from", "xml_version",
 	"warnings", "load_ms", "markers", "mob_marks", "fingerprints_carried", "fingerprint_census", "_fingerprints", "_keys",
 	"_keys_for", "_by_fingerprint", "_by_fingerprint_for", "_fingerprint_lock", "rule_settings", "lineage_state",
 	"lineage_why", "unresolved_keys"]
@@ -166,6 +167,9 @@ func sibling() -> MapCatalogue:
 	return other
 
 const COUNT_EVERY: int = 500
+const FILES_AT_ONCE: int = 16
+const PACKED: String = BakeFolder.MAP_TABLE
+const TEXT: String = "the seed's text"
 
 func load_map(path: String, counter: Callable = Callable(), parallel: bool = true) -> bool:
 	var started: int = Time.get_ticks_msec()
@@ -173,64 +177,90 @@ func load_map(path: String, counter: Callable = Callable(), parallel: bool = tru
 	bake_folder = BakeFolder.folder()
 	if not MapSeed.is_seed(path):
 		return fail("Cannot open map: " + path)
-	var head: MapSeed.Parsed = MapSeed.parse_items(FileAccess.get_file_as_string(path.path_join(MapSeed.MAP_FILE)), MapSeed.MAP_FILE)
-	if not head.error.is_empty():
-		return fail(head.error)
-	for item: Array in head.items:
-		if item[0] == "version":
-			xml_version = item[1]
-	var hashing := HashingContext.new()
-	hashing.start(HashingContext.HASH_SHA256)
-	var map_bytes: PackedByteArray = FileAccess.get_file_as_bytes(path.path_join(MapSeed.MAP_FILE))
-	_hash_file(hashing, MapSeed.MAP_FILE, map_bytes)
-	var markers_path: String = path.path_join(MapSeed.MARKERS_FILE)
-	if FileAccess.file_exists(markers_path):
-		var marker_bytes: PackedByteArray = FileAccess.get_file_as_bytes(markers_path)
-		_hash_file(hashing, MapSeed.MARKERS_FILE, marker_bytes)
-		var marks: MapSeed.Parsed = MapSeed.parse_markers(marker_bytes.get_string_from_utf8(), MapSeed.MARKERS_FILE)
-		if not marks.error.is_empty():
-			return fail(marks.error)
-		for marker: Dictionary in marks.items:
-			markers.append(marker)
-	var files: PackedStringArray = MapSeed.room_files(path)
-	var texts: Array[PackedByteArray] = []
-	for file: String in files:
-		texts.append(FileAccess.get_file_as_bytes(file))
-		_hash_file(hashing, MapSeed.ROOMS_FOLDER + "/" + file.get_file(), texts[-1])
-	var parsed: Array[MapSeed.Parsed] = []
-	parsed.resize(files.size())
-	if parallel and FanOut.may_fan_out() and files.size() > 1:
-		FanOut.run(MapCatalogue._parse_file.bind(files, texts, parsed), files.size(), "MapCatalogue seed files")
-	else:
-		for k: int in range(files.size()):
-			_parse_file(k, files, texts, parsed)
-	for k: int in range(files.size()):
-		if parsed[k] == null:
-			return fail("Cannot read " + files[k])
-		if not parsed[k].error.is_empty():
-			return fail(parsed[k].error)
-		var block: String = files[k].get_file().get_basename()
-		for room: Dictionary in parsed[k].rooms:
-			var id: String = room["room_id"]
-			if not block.is_valid_int() or int(id) / MapSeed.BLOCK != int(block) or room_table.has(id):
-				return fail("Missing, invalid or duplicate local room ID: %s (%s)" % [id, files[k].get_file()])
-			if not index_room(room):
-				return false
-			if counter.is_valid() and room_table.size() % COUNT_EVERY == 0:
-				counter.call(room_table.size())
-	if room_table.is_empty():
-		return fail("The map seed holds no room: " + path)
-	source_hash = hashing.finish().hex_encode()
-	room_table.settle()
-	ExitRule.finish_doors(room_table)
+	source_hash = seed_hash(path)
+	loaded_from = PACKED if _take_packed(bake_folder.path_join(BakeFolder.MAP_TABLE)) else TEXT
+	if loaded_from == TEXT and not _read_text(path, counter, parallel):
+		return false
+	if counter.is_valid():
+		counter.call(room_table.size())
 	place_mob_marks()
 	index_fingerprints()
 	check_lineage()
 	load_ms = Time.get_ticks_msec() - started
 	return true
 
-static func _parse_file(index: int, files: PackedStringArray, texts: Array[PackedByteArray], parsed: Array[MapSeed.Parsed]) -> void:
-	parsed[index] = MapSeed.parse_rooms(texts[index].get_string_from_utf8(), MapSeed.ROOMS_FOLDER + "/" + files[index].get_file())
+static func seed_hash(path: String) -> String:
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	_hash_file(hashing, MapSeed.MAP_FILE, FileAccess.get_file_as_bytes(path.path_join(MapSeed.MAP_FILE)))
+	var markers_path: String = path.path_join(MapSeed.MARKERS_FILE)
+	if FileAccess.file_exists(markers_path):
+		_hash_file(hashing, MapSeed.MARKERS_FILE, FileAccess.get_file_as_bytes(markers_path))
+	for file: String in MapSeed.room_files(path):
+		_hash_file(hashing, MapSeed.ROOMS_FOLDER + "/" + file.get_file(), FileAccess.get_file_as_bytes(file))
+	return hashing.finish().hex_encode()
+
+func _take_packed(path: String) -> bool:
+	var held: Dictionary = RoomTable.read_file(path, source_hash)
+	if held.is_empty():
+		return false
+	room_table = RoomTable.unpack(held["table"])
+	xml_version = held["map_version"]
+	markers.assign(held["markers"])
+	for number: int in room_table.size():
+		_note_room(number)
+	return true
+
+func _read_text(path: String, counter: Callable, parallel: bool) -> bool:
+	var head: MapSeed.Parsed = MapSeed.parse_items(FileAccess.get_file_as_string(path.path_join(MapSeed.MAP_FILE)), MapSeed.MAP_FILE)
+	if not head.error.is_empty():
+		return fail(head.error)
+	for item: Array in head.items:
+		if item[0] == "version":
+			xml_version = item[1]
+	var markers_path: String = path.path_join(MapSeed.MARKERS_FILE)
+	if FileAccess.file_exists(markers_path):
+		var marks: MapSeed.Parsed = MapSeed.parse_markers(FileAccess.get_file_as_string(markers_path), MapSeed.MARKERS_FILE)
+		if not marks.error.is_empty():
+			return fail(marks.error)
+		markers.assign(marks.items)
+	var files: PackedStringArray = MapSeed.room_files(path)
+	for start: int in range(0, files.size(), FILES_AT_ONCE):
+		var batch: PackedStringArray = files.slice(start, start + FILES_AT_ONCE)
+		var parsed: Array[MapSeed.Parsed] = []
+		parsed.resize(batch.size())
+		if parallel:
+			FanOut.run(MapCatalogue._parse_file.bind(batch, parsed), batch.size(), "MapCatalogue seed files")
+		else:
+			for k: int in batch.size():
+				_parse_file(k, batch, parsed)
+		for k: int in batch.size():
+			if not _index_file(batch[k], parsed[k], counter):
+				return false
+	if room_table.is_empty():
+		return fail("The map seed holds no room: " + path)
+	room_table.settle()
+	ExitRule.finish_doors(room_table)
+	return true
+
+func _index_file(file: String, parsed: MapSeed.Parsed, counter: Callable) -> bool:
+	if parsed == null:
+		return fail("Cannot read " + file)
+	if not parsed.error.is_empty():
+		return fail(parsed.error)
+	var block: String = file.get_file().get_basename()
+	for room: Dictionary in parsed.rooms:
+		var id: String = room["room_id"]
+		if not block.is_valid_int() or int(id) / MapSeed.BLOCK != int(block) or room_table.has(id):
+			return fail("Missing, invalid or duplicate local room ID: %s (%s)" % [id, file.get_file()])
+		if not index_room(room):
+			return false
+		if counter.is_valid() and room_table.size() % COUNT_EVERY == 0:
+			counter.call(room_table.size())
+	return true
+
+static func _parse_file(index: int, files: PackedStringArray, parsed: Array[MapSeed.Parsed]) -> void:
+	parsed[index] = MapSeed.parse_rooms(FileAccess.get_file_as_string(files[index]), MapSeed.ROOMS_FOLDER + "/" + files[index].get_file())
 
 static func _hash_file(hashing: HashingContext, name: String, bytes: PackedByteArray) -> void:
 	hashing.update((name + "\n" + str(bytes.size()) + "\n").to_utf8_buffer())
@@ -240,19 +270,20 @@ static func _hash_file(hashing: HashingContext, name: String, bytes: PackedByteA
 func index_room(room: Dictionary) -> bool:
 	if not room.has("map_position_enu"):
 		return fail("Room has no coordinates: " + str(room["room_id"]))
-	var id: String = room["room_id"]
 	var server: String = room["server_id"]
 	if not server.is_empty():
 		if not server.is_valid_int() or int(server) < 1 or int(server) >= 4294967295 or str(int(server)) != server or room_table.has_server(server):
 			return fail("Invalid or duplicate server ID: " + server)
-	var pos: Array = room["map_position_enu"]
-	var cell := Vector3i(pos[0], pos[1], pos[2])
-	if room_table.has_cell(cell):
-		warnings.append("Multiple rooms at " + str(cell))
 	room_table.add(room)
-	if not carried_fingerprint(id).is_empty():
-		fingerprints_carried += 1
+	_note_room(room_table.size() - 1)
 	return true
+
+func _note_room(number: int) -> void:
+	var cell: Vector3i = room_table.coordinate_at(number)
+	if room_table.number_at_cell(cell) != number:
+		warnings.append("Multiple rooms at " + str(cell))
+	if not carried_fingerprint(room_table.id_at(number)).is_empty():
+		fingerprints_carried += 1
 
 func fail(message: String) -> bool:
 	error = message

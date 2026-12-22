@@ -44,6 +44,7 @@ begin (the map, overlays, readings into the store)
   6e 6c 6w                                planned on stage 1's land: edge answers, cave shell members, ways and ledges
   7 7p 7v 7c 7s 7k                        world, stage 2 (ledges notched), then its tail
   8s 8w 8 8o 8i 8x 8g 8f 8t 8tp 8te       on the final world: ways, layout, ground, far levels, room tiles
+  8c 8ce 8m                               the side tiles' rows, the packed room table
   9 10 11 12                              manifest, verify, place into data/world, store push
 ```
 
@@ -190,6 +191,7 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 8t | room tiles produced | Godot shards (`bake/room_tiles/produce.gd`) | 177 s | world files, 8's `overlay.var` (the props in it), 8x, 3r, 8w, features | store `room_tiles.in`, `.ground`, `.trees`, `.file` |
 | 8tp | room tiles packed | Python | 38 s | store room tile kinds | store `room_tiles.tile`, `.tile_of` |
 | 8te | room tiles export | Python | 1 s | store room tile kinds | `room_tiles.bin` **E** |
+| 8m | room table | Python | MEASURE | the map seed | `map.var` **E** |
 | 9 | manifest | Python | 7 s | every release file | `manifest.json` **E** |
 | 10 | verify | Python | 48 s | every release file, 9; store layout, ledges, far tiles | `verified.json` **E**; verdict pieces |
 | 11 | place | Python | small | every release file, 9, 10 | `data/world/` |
@@ -482,6 +484,14 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 - **Traps**: 8t reads the props only inside 8's `overlay.var` (no bridge). Godot by decision; moving it off
   Godot is a C++ core, its own ticket. The file format: appendix.
 - **Tickets**: PERF.36, FEAT.603.
+
+### 8m: the room table
+
+- **8m** (`bake/rooms/map_table.py`): `map.var`, the seed as the columns the game's `RoomTable` holds
+  (`src/shared/map/room_table.gd`), read through `bake/layout_py/map_catalogue.py`. It reads the seed and nothing else, and no other step
+  reads it or a room's number in it, so it wakes nothing. The head holds the seed's hash and the rules' version: the game takes the
+  file only where both match, else it reads the seed's text (an edited checkout, the bake's own Godot steps).
+- **Tickets**: PERF.168.
 
 ### 9, 10, 11, 12: manifest, verify, place, push
 

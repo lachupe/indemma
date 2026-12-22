@@ -45,7 +45,7 @@ from bake.room_rules import settle_input
 from bake.room_tiles import kinds as room_tiles_kinds, produce as room_tiles_producer
 from bake.side_chunks import kinds as side_chunks_kinds
 from bake.side_pieces import tile_pieces
-from bake.rooms import transform_rooms
+from bake.rooms import map_table, transform_rooms
 from bake.shared import code_ran, found_layer, hand_layer_files, land_surface_pieces, snapshots, surface_resume, way_shape, world_io
 from bake.shared.common import PROJECT
 from bake.shared.manifest import WAYS_RECORDS
@@ -159,7 +159,7 @@ SIDE_READS = ("height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water
               "mouth_seats.json", "planes_faces.json", "side_land.json", "water.json", "sea_mask.bin", landform_field.GROUPS, landform_field.ROOMS)
 RELEASE_FILES = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
                  ("3l", "front_stairs.var")) + world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("8", "*"), ("8o", "*"),
-                 ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8te", "room_tiles.bin"), ("8ce", side_chunks_kinds.OUT))
+                 ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8te", "room_tiles.bin"), ("8ce", side_chunks_kinds.OUT), ("8m", map_table.OUT))
 ROOM_TILE_PIECES = tuple(("store", kind) for kind in (room_tiles_kinds.IN, *room_tiles_kinds.PAYLOADS))
 ROOM_TILES_READS = world_files((
     "classes.bin", "cover.bin", "cuts.bin", "edges.var", "faces.bin", "frame_land.bin", "ground_field.bin", "height.bin",
@@ -296,6 +296,7 @@ RELEASE_STEPS = {
     "8ce": Code(rows=("side_chunks_export",), entry="bake.side_chunks.export",
                 reads=(("store", side_chunks_kinds.ROWS),),
                 writes=(side_chunks_kinds.OUT, ("store", side_chunks_kinds.EXPORT))),
+    "8m": Code(sources=MAP, rows=("map_table",), entry="bake.rooms.map_table", writes=(map_table.OUT,)),
     "9": Code(files=("bake/shared/manifest.py",), entry="bake.bake_inputs",
               reads=RELEASE_FILES + (("done", "*"),), writes=("manifest.json",)),
     "10": Code(data=("data/count_bands.json", "data/world/mouths_hand.json"), files=("tools/store_check.py", "bake/shared/manifest.py"), entry="bake.tools.verify",

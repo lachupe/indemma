@@ -256,7 +256,8 @@ func finish_load(result: Dictionary) -> void:
 		ports.body_view.confirm_body(false)
 		session_controller.update_body_look()
 		ports.ui.show_away()
-	print("Loaded %d map rooms in %d ms; neighborhood radius %d" % [ports.map.catalogue().room_table.size(), ports.map.catalogue().load_ms, ports.map.window().radius])
+	print("Loaded %d map rooms from %s in %d ms; neighborhood radius %d" % [ports.map.catalogue().room_table.size(),
+		ports.map.catalogue().loaded_from, ports.map.catalogue().load_ms, ports.map.window().radius])
 	ports.ui.tell("Loaded %s in %d ms. Offline exploration." % [ports.map.map_path().get_file(), ports.map.catalogue().load_ms])
 	if not ports.start.initial_reference().is_empty() and navigator.resolve_reference(ports.start.initial_reference()).is_empty():
 		ports.ui.tell(ports.ui.notice() + (" Requested room was not found."))

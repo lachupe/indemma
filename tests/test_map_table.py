@@ -1,0 +1,74 @@
+from __future__ import annotations
+
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT]
+from bake.layout_py import map_catalogue  # noqa: E402
+from bake.rooms import map_table  # noqa: E402
+from bake.shared import exit_rule, game_file  # noqa: E402
+
+FIXTURES = [os.path.join(ROOT, "tests", "fixtures", "parity", name) for name in ("map_seed", "exit_rule")]
+
+
+def text(table, number):
+    return bytes(table["text_bytes"][table["text_starts"][number]:table["text_starts"][number + 1]]).decode("utf-8")
+
+
+def room_of(table, number):
+    fields = {key: list(held) for key, held in table["records"][table["record_of"][number]].items()}
+    texts = table["text_of"][number * 4:number * 4 + 4]
+    for key, at in zip(map_table.LONG_KEYS, texts):
+        if at >= 0:
+            fields[key] = [text(table, at)]
+    exits, slot, held = {}, table["first_target"][number], table["set_of"][number]
+    for way, shape, count in zip(table["set_ways"][held], table["set_shapes"][held], table["set_counts"][held]):
+        to = table["targets"][slot:slot + count]
+        slot += count
+        exits[way] = dict(table["shapes"][shape], outgoing=[table["ids"][t] if t >= 0 else table["absent"][-t - 1] for t in to])
+    return {"room_id": table["ids"][number], "server_id": table["servers"][number], "name": table["names"][table["name_of"][number]],
+            "map_position_enu": [int(axis) for axis in table["places"][number * 3:number * 3 + 3]], "fields": fields, "exits": exits,
+            "fingerprint": text(table, texts[3]) if texts[3] >= 0 else ""}
+
+
+def plain(room):
+    return {"room_id": room["room_id"], "server_id": room["server_id"], "name": room["name"], "map_position_enu": room["map_position_enu"],
+            "fields": room["fields"], "fingerprint": room["attributes"].get("fingerprint", ""),
+            "exits": {way: {key: entry[key] for key in ("door_name", "flags", "door_flags", "fields", "outgoing", exit_rule.MAP_DOOR)
+                            if key in entry} for way, entry in room["exits"].items()}}
+
+
+class MapTable(unittest.TestCase):
+    def setUp(self):
+        self.out = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.out)
+
+    def test_every_room_of_a_seed_reads_back(self):
+        for folder in FIXTURES:
+            catalogue = map_catalogue.Catalogue(ROOT)
+            catalogue.load_map(folder)
+            map_table.export(folder, self.out, ROOT, say=lambda _line: None)
+            held = game_file.read_file(os.path.join(self.out, map_table.OUT))
+            table = held["table"]
+            self.assertEqual(list(table["ids"]), list(catalogue.rooms))
+            for number, room in enumerate(catalogue.rooms.values()):
+                self.assertEqual(room_of(table, number), plain(room))
+            self.assertEqual(len(held["markers"]), len(catalogue.markers))
+
+    def test_an_edit_of_the_seed_moves_the_hash_and_an_unchanged_seed_writes_nothing(self):
+        seed = os.path.join(self.out, "seed")
+        shutil.copytree(FIXTURES[0], seed)
+        self.assertTrue(map_table.export(seed, self.out, ROOT, say=lambda _line: None))
+        self.assertFalse(map_table.export(seed, self.out, ROOT, say=lambda _line: None))
+        before = map_table.seed_hash(seed)
+        with open(os.path.join(seed, map_catalogue.MAP_FILE), "a", encoding="utf-8") as handle:
+            handle.write("note x\n")
+        self.assertNotEqual(map_table.seed_hash(seed), before)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -402,6 +402,7 @@
    "modules": [
     "bake.planes.floor_cuts",
     "bake.rooms.drawn_sides",
+    "bake.rooms.map_table",
     "bake.rooms.room_floors",
     "bake.rooms.room_graph",
     "bake.rooms.trail_rooms",
@@ -417,9 +418,17 @@
       "bake.room_rules.room_facts",
       "bake.room_rules.side_records"
      ]
+    },
+    "map_table": {
+     "python": [
+      "bake.rooms.map_table"
+     ]
     }
    },
    "rows": {
+    "map_table": {
+     "code": "map_table"
+    },
     "rooms": {
      "code": "rooms",
      "data": [

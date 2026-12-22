@@ -441,11 +441,23 @@ func is_sealed() -> bool:
 
 
 func pack() -> Dictionary:
-	assert(_absent.is_empty(), "every exit of a packed table leads to a room")
 	return {"ids": _ids, "servers": _servers, "places": _places, "names": _names, "name_of": _name_of, "records": _records,
 		"record_of": _record_of, "shapes": _shapes, "set_ways": _set_ways, "set_shapes": _set_shapes, "set_counts": _set_counts,
-		"set_of": _set_of, "first_target": _first_target, "targets": _targets, "text_bytes": _text_bytes, "text_starts": _text_starts,
+		"set_of": _set_of, "first_target": _first_target, "targets": _targets, "absent": _absent, "text_bytes": _text_bytes, "text_starts": _text_starts,
 		"text_of": _text_of}
+
+
+static func read_file(path: String, seed: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)
+	var held: Variant = file.get_var() if file != null else null
+	if not held is Dictionary or (held as Dictionary).get("format") != FORMAT:
+		push_error("%s is no room table: the next bake's step 8m writes it" % path)
+		return {}
+	if held["version"] != VERSION or held["rules"] != RULES or held["seed"] != seed:
+		return {}
+	return held
 
 
 static func unpack(held: Dictionary) -> RoomTable:
@@ -461,6 +473,9 @@ static func unpack(held: Dictionary) -> RoomTable:
 	made._set_of = held["set_of"]
 	made._first_target = held["first_target"]
 	made._targets = held["targets"]
+	made._absent = held["absent"]
+	for at: int in made._absent.size():
+		made._absent_number[made._absent[at]] = -at - 1
 	made._text_bytes = held["text_bytes"]
 	made._text_starts = held["text_starts"]
 	made._text_of = held["text_of"]
