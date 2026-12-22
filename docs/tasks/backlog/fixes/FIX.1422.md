@@ -63,3 +63,7 @@ The user, 2026-12-22: 'I keep zooming out a bit, when it's queiet And i keep zoo
 ## Built 2026-12-22
 
 fix/camera-move-1222 @ 23fe0665eb (FIX.1422 at 99fede119f, FIX.1423 on top), never compiled or run. A wheel turn during a run sets the pace's own size for the session (TravelZoom.chosen), the resting zoom stays; one time, HOLD_MS 1.2 s, for both the steady gap and the hold, so steps slower than one per 1.2 s no longer open the view. Modelled: 12, 9 and 7 swings in 24 s at a step every 1.5, 2, 2.5 s before, none after; the return after a fast run as today. Open: no way back to the automatic size but the wheel. Next: fresh review, then tests.
+
+## Reviewed and repaired 2026-12-22
+
+First review: fix first (<storage>/topics/ux-review-1221/review-1422.md). Repaired: fix/camera-move-1222 @ 6af4ee5f41 on main bce1b9c746. On a run in the high view the wheel always sets the size on the move, which may be nearer than the resting zoom; it is one fixed height for every run, for the session, until the high view is reset (Escape, Reset view). The view opens at steps up to 1.2 s apart and then holds 1.5 times the longest of the last three gaps, 1.2 to 2.6 s. Model: even steps never pump; one step 1.25 s late barely moves it, 1.3 s dips as before the branch. Next: a second look by a fresh reviewer, then tests. FEAT.726 is left with saving the height and the other choices.
