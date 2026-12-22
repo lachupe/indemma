@@ -250,7 +250,7 @@ def hold_text(queue: Path, package: str = "") -> str:
 
 
 def notify(queue: Path, line: str) -> None:
-    print(f"landing_queue: {line}")
+    print(f"landing_queue: {line}", file=sys.stderr)
     if queue == default_queue():
         subprocess.run([sys.executable, "-B", str(ROOT / "tools/status.py"), "notify", "package", line], cwd=ROOT, capture_output=True)
 
