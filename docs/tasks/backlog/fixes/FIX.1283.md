@@ -52,3 +52,7 @@ Implemented: `tools/land_stages.py mark` (`package`/`baking` on `ledger`, never 
 Validation: `tests.test_records`, `tests.test_land_package`, `tests.test_agent_types`, `tests.test_agent_skills` (51/51 OK); `quick_gate.sh --landing` PASSED (199 Python modules, 0 failed); independent review Verdict LAND.
 Next action: coordinator landing (landing-tool branch, no bake needed).
 Blockers / unverified: none
+
+## Branch fix/land-mark-landed-1219 (7f6d4d36cf), checked 2026-12-23: not to be landed
+
+Held 2026-12-19 by review (board 62a7c35f5860). Since then main replaced the code it patches: land_stages.stage_one settles by the closing rule (ADR 0521), which decides when a re-landed ticket goes back to shots. Its other half marks Root: tickets as landed, against the current rule that only Fixes: lands a ticket and a root stays open (FIX.791; gate-and-hand-over skill); main's mark never moves Root tickets into package or baking, so the tool leaves none stuck.
