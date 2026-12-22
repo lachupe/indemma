@@ -79,3 +79,7 @@ Look at: a forest room at play height and from the landscape view with the tree 
 Pictures:
 
 Pipeline 2026-12-01 (ticket cleanup): branch feat/trees-321b gone (2026-12-01); back to the open pool.
+
+## Note 2026-12-22
+
+2026-12-22 (the user: 'The call - yes, lets try this way'): keep our Meshy trees up close, hand-made middle and far levels. Oak first on feat/321-oak-levels-1222 @ 1ef8f5f3cc (11,459 / 1,382 / 298 triangles), measured offline (<storage>/topics/vegetation-1221/blender-trees/oak-levels.md); import job oak-install-321 queued; store push, pictures and forest FPS before and after still open. Cause found on the way: every tree row is centred, centred_by() rebuilds the mesh and drops Godot's import levels, FarLevels then switches a 12 m oak at about 633 m.
