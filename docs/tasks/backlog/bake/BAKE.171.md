@@ -53,3 +53,7 @@ Implemented: nothing
 Validation: none
 Next action: after BAKE.158 has landed, read the seconds of the first resumed package
 Blockers / unverified: the 80 seconds of BAKE.158 on the real map
+
+## The user's words
+
+2026-12-22, relayed by the coordinator (927ad807) about 18:20: 'WHAT DO YOU MEAN IN PREFLIGHT' and 'Restart from the same test'.
