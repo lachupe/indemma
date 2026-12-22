@@ -1,7 +1,7 @@
 ---
 id: "FEAT.667"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"visual": "Global reader spans viewport height with sane top/bott
 topic_plan: "self"
 fast_check: "Focused GDScript HUD/news reader smoke test"
 deep_check: "quick_gate.sh + visual check"
-implementers: ["agy-ca702afd"]
 landed: "09cdf2d2c954 2026-12-19"
-stage: "shots"
-branch: "feat/667-global-reader-1219@09cdf2d2c9540d90f1d3322389ec4c23b75a5c57"
-stage_note: "Verifier \u00b7 visual \u00b7 Global reader spans viewport height with sane top/bottom margins and auto-loads default entry on open \u00b7 capture --queue"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer f41356e4 (Antigravity subagent)", "day": "2026-12-18", "sha": "09cdf2d2c9", "verdict": "land", "check": ["wave4_dialogs_smoke"], "source": "reviewer's own transcript, Antigravity session f41356e4 (verdict PASS at 09cdf2d2c9)", "landed": "09cdf2d2c954 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FEAT.667 — Global reader full vertical height with margins and auto-load default option
@@ -62,3 +60,13 @@ Blockers / unverified: <explicit, or none>
 ## Request picture
 
 - `<keep>/finds/request-pictures/5ed7e355e9b587c0220cab2af31089e7.webp` (Old East Road (117088))
+
+## Independent review 2026-12-18 · 09cdf2d2c9 · fresh reviewer f41356e4 (Antigravity subagent)
+
+- reviewer: fresh reviewer f41356e4 (Antigravity subagent)
+- day: 2026-12-18
+- sha: 09cdf2d2c9
+- verdict: land
+- check: wave4_dialogs_smoke
+- source: reviewer's own transcript, Antigravity session f41356e4 (verdict PASS at 09cdf2d2c9)
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
