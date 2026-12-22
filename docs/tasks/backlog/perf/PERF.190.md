@@ -10,12 +10,13 @@ verification: {"test": "warm_pick_smoke over both land light words: a first star
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "warm_pick_smoke, lighting_smoke"
 deep_check: "one start per land light on the test machine with the warm-up's kinds counted (one land variant each)"
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 stage: "in-progress"
 branch: "perf/190-land-feature-1222"
 worktree: "mume3d-landlight-190"
 stage_note: "code stacked on PERF.126's tip 46e03efc1f during the bake freeze; no Godot until after bake1300 lands"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-landlight-190", "branch": "perf/190-land-feature-1222", "started": "2026-12-22T10:51:54Z"}
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+review: {"reviewer": "agent ad16e598 (fresh, second look)", "model": "opus xhigh", "day": "2026-12-22", "sha": "adcb004d3e", "verdict": "land", "check": ["warm_pick_smoke", "lighting_smoke", "variance_smoke"], "remaining": "none of the smokes run yet (bake freeze); the census (tools/warm_kinds.sh write and --check, warm_kinds_smoke) in the same branch after PERF.126's census; the measured number: one first start per land light on the test machine, pipeline compiles counted", "source": "<storage>/topics/shaders-1221/190-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2"}
 ---
 
 # PERF.190 — Every first start compiles both outdoor lands and draws one: each land gets a feature from the effective land light
@@ -52,3 +53,15 @@ Blockers / unverified: the audit's numbers come from its own test versions, not 
 ## Reading 2026-12-22 (Shaders track lead)
 
 Who writes warm_kinds.json's needs: the census, from each owner's warm_drawn() entry 'needs' (tools/warm_kinds_census.gd own_need, lines 203-215 at PERF.126's tip 46e03efc1f: one table per shader id, two owners must agree). The two lands' entries are WorldTerrain.warm_drawn() (src/runtime/world/world_terrain.gd:208-218 on PERF.126: {heavy} for SHADER, {heavy, device} for LAND_SAMPLED LAND_LIT); the bake shader's is land_bake.gd:248; water's features come from water_shaders.gd:53-54. So the change is a feature word in WorldTerrain.warm_drawn's two needs and a FeatureGroups.CHOICES row (feature_groups.gd:14) keyed by the land light, then a census write; warm_kinds.json is never edited by hand. PERF.126 rewrites those same lines, so PERF.190 starts on PERF.126's landed main (or on its tip). GraphicsSettings.effective_land_light() (graphics_settings.gd:487) returns live_land_light(): the row must follow that effective value, not the stored setting.
+
+## Independent review 2026-12-22 · adcb004d3e · agent ad16e598 (fresh, second look)
+
+- reviewer: agent ad16e598 (fresh, second look)
+- model: opus xhigh
+- day: 2026-12-22
+- sha: adcb004d3e
+- verdict: land
+- check: warm_pick_smoke, lighting_smoke, variance_smoke
+- remaining: none of the smokes run yet (bake freeze); the census (tools/warm_kinds.sh write and --check, warm_kinds_smoke) in the same branch after PERF.126's census; the measured number: one first start per land light on the test machine, pipeline compiles counted
+- source: <storage>/topics/shaders-1221/190-review-r2.md
+- recorded_by: 6046e22c-8cfd-419c-b4c0-1a2dccc455f2
