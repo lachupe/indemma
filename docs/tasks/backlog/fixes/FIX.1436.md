@@ -39,3 +39,7 @@ Fast: shader_compile_smoke. Deep: one cave wall picture pair.
 Updated: 2026-12-22
 Next action: one worker with the cave overlays ticket.
 Blockers / unverified: the audit's numbers come from its own test versions, not from a branch.
+
+## Note 2026-12-22
+
+Worker's tip 8f929fcfd4 on fix/1436-cave-second-stone-1222, on top of PERF.192 27be70fe88. Both stones are now read with textureGrad, with dFdx/dFdy of rock_world taken once outside share < 0.995. The first stone moved to textureGrad too, so there is one API and both stones read the same mip at a seam; the cost is a possible 1-LSB change by gradient rounding. Look pair for the user: room 34296 (A Marble Tunnel), where its marble meets the basalt of 34297 (Western Gathering Hall), PERF.192 tip against FIX.1436 tip, first person and orbit. Fresh review running. Capture rooms: 34296
