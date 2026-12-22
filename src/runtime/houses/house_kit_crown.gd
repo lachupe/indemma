@@ -563,11 +563,12 @@ class Sheet:
 				var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 				var facing: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 				var courses: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+				var painted: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 				vertices.append_array(points)
 				normals.append_array(facing)
 				marks.append_array(courses)
 				coords.resize(vertices.size())
-				tones.append_array(arrays[Mesh.ARRAY_COLOR])
+				tones.append_array(painted)
 		return PackedInt32Array(range(from, vertices.size()))
 
 	static func drawable(index: PackedInt32Array) -> PackedInt32Array:
