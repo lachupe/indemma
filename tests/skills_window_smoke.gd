@@ -163,8 +163,8 @@ func run() -> void:
 	check(str(shown.get("summary").text).contains("kept from"), "and says it is kept: %s" % shown.get("summary").text)
 	check(not fresh.known and fresh.knows("bash") == ActionFacts.UNSAID, "nothing is known from the file")
 	check(int(fresh.pct.get("bash", -1)) == 68, "the kept figures join KnownSkills'")
-	later.call("toggle")
-	check(not shown.visible, "toggle closes it")
+	later.call("close")
+	check(not shown.visible, "close closes it")
 
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(dir)

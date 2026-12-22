@@ -3,7 +3,7 @@ extends RefCounted
 
 # Where the keys and the mouse go in the explorer (src/runtime/app/map_explorer.gd): the keys read ahead of the GUI (the
 # contexts over play, the global keys, the movement pad), every other key's bound command run (InputBindings, CommandRunner.run_bound(); FEAT.365),
-# the built-ins that need the camera and the windows (#walk, #ghost, #view, #turn, #window, #target ...), Escape's order, the
+# the built-ins that need the camera and the windows (#walk, #ghost, #view, #turn, #target ...), Escape's order, the
 # clicks on the world -- a target picked, an escape that way --, the keys on an open menu, and the help text that
 # lists them. Moved out of the explorer as it was (docs/current/architecture.md, "Split files"), with the state only it keeps,
 # so that the routing of a keystroke is read in one place; the explorer's _input(), _unhandled_input() and
@@ -266,47 +266,6 @@ func turn(args: String) -> String:
 		"right": camera_controller.third_keys.turn(1)
 		_: return "left or right"
 	return ""
-
-## #window WHICH: opens or closes a window; `line` takes the caret to the command line.
-func window(args: String) -> String:
-	var which: String = args.strip_edges().to_lower()
-	match which:
-		"line": ports.ui.console.focus_input()
-		"map": camera_controller.toggle_large_map()
-		"keys": commands.open_dialog()
-		"keymap": commands.main_menu.open_keymap()
-		"settings": commands.main_menu.open_settings("")
-		"group": commands.main_menu.session_controller.group_window.toggle()
-		"grid":
-			ports.map.window().toggle_grid()
-			ports.ui.remember_settings()
-		"inventory", "sheet", "skills":
-			# The windows toggle themselves (inventory.gd, character_sheet.gd, skills_list.gd).
-			var file: String = {"inventory": "inventory.gd", "sheet": "character_sheet.gd"}.get(which, "skills_list.gd")
-			for feature: Node in ports.ui.features:
-				var script: Script = feature.get_script()
-				if script != null and script.resource_path.get_file() == file and feature.has_method("toggle"):
-					feature.call("toggle")
-		"news", "reader", "comms", "intel":
-			var method_name: String = {"news": "toggle_news", "reader": "toggle_reader", "comms": "toggle_comms", "intel": "toggle_intel"}.get(which, "")
-			var dialogs: Node = text_dialogs()
-			if dialogs != null and dialogs.has_method(method_name):
-				dialogs.call(method_name)
-		_: return "map, inventory, sheet, skills, news, reader, comms, intel, keys, keymap, settings, group, grid or line"
-	return ""
-
-func text_dialogs() -> Node:
-	for feature: Node in ports.ui.features:
-		var script: Script = feature.get_script()
-		if script != null and script.resource_path.get_file() == "text_dialogs.gd":
-			return feature
-	return null
-
-func comms(args: String) -> String:
-	var dialogs: Node = text_dialogs()
-	if dialogs == null or not dialogs.has_method("comms_command"):
-		return "no Communications window"
-	return str(dialogs.call("comms_command", args))
 
 ## #dev editor|mobs|collector: a developer's window, only while the Developer menu is on.
 func developer_window(args: String) -> String:

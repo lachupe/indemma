@@ -82,14 +82,11 @@ func _init(explorer_ports: Contexts) -> void:
 	add("dismiss", "#dismiss: Close dialog, the top-most one open", func(_a: String, _c: Dictionary) -> void: close_dialog(), "Windows", "Close dialog")
 	add("leave", "#leave: Leave field, the text field typed into (the command line keeps its text)", func(_a: String, _c: Dictionary) -> void: leave_field(), "Windows", "Leave field")
 	add("back", "#back: Play escape: the large map, then the first-person look, then the camera", func(_a: String, _c: Dictionary) -> void: input_controller.escape(), "Windows", "Play escape")
-	add("window", "#window map|inventory|sheet|skills|keys|keymap|settings|group|grid|line: open or close a window (line: type a command)", func(args: String, _c: Dictionary) -> void:
-		var why: String = input_controller.window(args)
-		if not why.is_empty():
-			engine.said.emit("#window: " + why, true), "Windows", "Window")
+	add("window", "#window NAME [on|off]: opens or closes a window", window, "Windows", "Window")
 	add("comms", "#comms [CHANNEL|all|only CHANNEL]: bare, open or close Communications; CHANNEL (tell, group, room, tales, songs,"
 		+ " yells, prayers, watched) shows or hides its lines, all shows every channel, only CHANNEL that one alone",
 		func(args: String, _c: Dictionary) -> void:
-			var why: String = input_controller.comms(args)
+			var why: String = comms(args)
 			if not why.is_empty():
 				engine.said.emit("#comms: " + why, true), "Windows", "Communications")
 	add("walk", "#walk forward|back|left|right|up|down: a step the way the camera faces in first and third person (north, west ... by the compass)", func(args: String, _c: Dictionary) -> void:
@@ -365,6 +362,8 @@ func add(name: String, about: String, handler: Callable, group: String = "Rules"
 ## to the front each time it asks (PromptField.ask(), ask_search()).
 func setup() -> void:
 	ports.ui.hud.mount(prompt, Hud.Mount.OVERLAY, prompt.cancel)
+	ports.ui.hud.menu.windows.changed.connect(refresh_window_help)
+	refresh_window_help()
 	ports.ui.hud.bindings.group_of = engine.group_of
 	camera_pointer.bindings = bindings()
 	ports.body.rig.map_pointer = camera_pointer.mapped
@@ -1309,6 +1308,24 @@ func load_map(path: String) -> void:
 func open_folder() -> void:
 	DirAccess.make_dir_recursive_absolute(ConfigTree.folder(root))
 	OS.shell_open(ProjectSettings.globalize_path(ConfigTree.folder(root)))
+
+func window(args: String, _values: Dictionary) -> void:
+	var windows: WindowRegistry = ports.ui.hud.menu.windows
+	if args.strip_edges().is_empty():
+		engine.said.emit(windows.listing(), false)
+		return
+	var why: String = windows.run(args)
+	if not why.is_empty():
+		engine.said.emit("#window: " + why, true)
+
+func refresh_window_help() -> void:
+	engine.help["window"] = ports.ui.hud.menu.windows.help_text()
+
+func comms(args: String) -> String:
+	if args.strip_edges().is_empty():
+		return ports.ui.hud.menu.windows.toggle("comms")
+	var feed: CommsFeed = ports.session.readers.comms_feed
+	return feed.show_command(args) if feed != null else "no Communications feed"
 
 func open_dialog() -> void:
 	if open_keys.is_valid():
