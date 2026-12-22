@@ -3975,7 +3975,7 @@
   },
   {
    "id": "room.hollow",
-   "sees": "what is over or around a tree-nest room: rock, earth, trunk or web",
+   "sees": "what is over or around a tree-nest room: rock, earth, trunk or web; and whether a cave or tunnel room is a hollow at all or a building: a hollow unless its sky is roofed, and always a hollow up a tree",
    "stage": "2 found layer",
    "owner": "",
    "record": "",
@@ -3985,13 +3985,48 @@
     "data/cave_shell_waves.json",
     "bake/cave_shell/tone.py",
     "src/runtime/rooms/room_ways_builder.gd",
-    "tools/found_gd/ways/room_ways.gd"
+    "tools/found_gd/ways/room_ways.gd",
+    "bake/room_rules/room_facts/facts.py",
+    "bake/room_rules/room_facts/wear.py",
+    "bake/room_rules/room_facts/presentation.py",
+    "bake/edges/kit_face.py",
+    "tools/found_gd/rooms/masonry_rule.gd",
+    "tools/found_gd/rooms/map_presentation.gd",
+    "tools/found_gd/rooms/room_look.gd",
+    "tools/found_gd/edges/kit_face.gd",
+    "tools/found_gd/layout/space_facts.gd",
+    "tools/found_gd/steps/found_tool.gd"
    ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [],
+   "mirrors": [
+    {
+     "file": "bake/room_rules/room_facts/look.py:hollow",
+     "of": "tools/found_gd/rooms/cave_rule.gd:hollow",
+     "parity": "tests/test_room_facts.py"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "!=\\s*(\"roofed\"|SkyRule\\.ROOFED|sky_mod\\.ROOFED)",
+     "paths": [
+      "bake/*/*.py",
+      "bake/*/*/*.py",
+      "tools/found_gd/*/*.gd"
+     ],
+     "allow": [
+      "bake/room_rules/room_facts/look.py",
+      "tools/found_gd/rooms/cave_rule.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1366 (2026-12-22: MAPEDIT.1469's test of the roofed sky, written out at each asker, moved into CaveRule.hollow() and its twin; it took the web tunnels up in the trees for houses)"
+    }
+   ],
+   "guards": [
+    "tests/masonry_rule_smoke.gd",
+    "tests/test_room_facts.py",
+    "tests/test_wall_wear.py"
+   ],
    "drawn_check": "",
-   "ticket": "FEAT.453 step 7b (owner to be decided there: one hollow.kind per room, decided once in the bake; six deciders as known copies, removed_by FEAT.453 step 7b: readings_skies sky/up_a_tree (RoomFacts.up_a_tree); readings_places look_sky; cave_shell_waves.json plus terrain TUNNEL; tone.py tree_of_text; room_ways_builder.gd lining_of terrain tuple; room_ways.gd material_for terrain tuple)",
+   "ticket": "FEAT.453 step 7b (owner to be decided there: one hollow.kind per room, decided once in the bake; seven deciders as known copies, removed_by FEAT.453 step 7b: readings_skies sky/up_a_tree (RoomFacts.up_a_tree); readings_places look_sky; cave_shell_waves.json plus terrain TUNNEL; tone.py tree_of_text; room_ways_builder.gd lining_of terrain tuple; room_ways.gd material_for terrain tuple; CaveRule.hollow() and its twin look.py hollow(), hollow or built, one owner since FIX.1366)",
    "state": "open"
   },
   {
@@ -5017,7 +5052,7 @@
   },
   {
    "id": "room.masonry",
-   "sees": "what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), the cut kit that dresses it, and who draws it: the cave shell (natural, rough or finished) or its builder's kit; whether a tunnel or cavern of a place that states its walls is a hall (keeps the kit) or a passage or mine (cut rock), and whether the shell hollows it as a chamber or a passage",
+   "sees": "what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), the cut kit that dresses it, and who draws it: the cave shell (natural, rough or finished) or its builder's kit; a cave or tunnel room up a tree is always the shell's (room.hollow); whether a tunnel or cavern of a place that states its walls is a hall (keeps the kit) or a passage or mine (cut rock), and whether the shell hollows it as a chamber or a passage",
    "stage": "overlay resolve",
    "owner": "tools/found_gd/rooms/masonry_rule.gd:of",
    "record": "data/overlays/found.json facts.masonry (tools/found_gd/steps/found_tool.gd masonries(): MasonryRule.of() as the room resolves, MasonryRule.drawer()); data/overlays/found.json facts.chamber (tools/found_gd/steps/found_tool.gd chambers(): MasonryRule.chamber())",

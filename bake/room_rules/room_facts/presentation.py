@@ -325,7 +325,7 @@ def walled_building(w, rid):
 def stated_kind(w, rid):
     t = terrain(w, rid, "FIELD")
     if is_indoor(w, rid):
-        return "rock" if t in ("TUNNEL", "CAVERN") and w.sky.look_sky(rid) != "roofed" else "stone"
+        return "rock" if look.hollow_room(w, rid) else "stone"
     return "stone" if t in ("CITY", "INDOORS") else "rock" if t in ROCK_LOOK else "hedge"
 
 
@@ -353,7 +353,7 @@ def climb_side(w, rid, side):
 
 
 def in_rock(w, rid):
-    if look.cave(terrain(w, rid)) and w.sky.look_sky(rid) != "roofed":
+    if look.hollow_room(w, rid):
         return True
     entry = w.overlay.rooms().get(rid)
     return isinstance(entry, dict) and (str(entry.get("masonry", "")) in ("natural", "hewn") or terrain(w, rid) == "INDOORS"
