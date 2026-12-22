@@ -10,6 +10,7 @@ stage: "shots"
 branch: "main"
 stage_note: "checked 2026-12-19: main has no door at 6919 west; the picture showed 116313 west's true door; shoot from 116313"
 landed: "926ecf006f8a 2026-12-19"
+requests: ["MAPEDIT.1362"]
 ---
 
 # FIX.928 — A door needs both faces (or a one-way's one face): a door flagged on one face of a two-way passage is no door (6919 west; 56 sides)
@@ -105,3 +106,7 @@ Capture rooms: 116313
 ## Independent review
 
 Reviewer: a fresh Claude Opus 5.5 subagent, round 4, 2026-12-16. Judged SHA: f37f704791. That is older than what landed: the landed commit 926ecf006f was made on top of it. Verdict: LAND-WITH-NOTES. The hand-over of round 5 says that the notes were fixed. Original: <storage>/branch-review-1216/review-928c.md.
+
+## Request link 2026-12-22
+
+the user's report this ticket answers (west of 6919 has no door) (requests MAPEDIT.1362)
