@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"scenario": "Standing in 707 and inside it, the house round the player keeps its walls and floor when it fades"}
 topic_plan: "self"
 fast_check: "house roof smoke"
 deep_check: "picture of 707 after landing"
+implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
+stage: "in-progress"
+branch: "fix/house-fade-turf-1222"
+worktree: "mume3d-1327"
+assignment: {"session": "91013d92-6920-40ba-89b2-c14c56704d00", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-1327", "branch": "fix/house-fade-turf-1222", "started": "2026-12-22T02:25:31Z"}
 ---
 
 # FIX.1360 — A house drawn round the player fades out whole, so its inside looks like an open floor
