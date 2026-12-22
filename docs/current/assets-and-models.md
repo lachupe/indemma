@@ -110,7 +110,8 @@ replacing a pack is a change in one place:
   and native width and height; `ROOT` is `res://assets/nature/<pack>/<file>.glb`. Each pack keeps its own folder
   because each ships its own colour map. `entry_of()` reads `data/props/imported_pieces.json` beside `PIECES`
   (`PIECES` wins a clash). The rustic bushes, tussocks, large tufts and thickets are drawn in code with three levels
-  (`FieldFoliage`); `reduced` entries and Barrier detail Light start at the middle one (FEAT.113).
+  (`FieldFoliage`); `reduced` entries and Barrier detail Light start at the middle one (FEAT.113). They change at
+  `NatureMeshes.BUSH_PIXELS` or `BUSH_PIXELS_FROM_MIDDLE`, by the same `lod_keys()` as authored levels (FIX.1500).
 - **Plants with authored levels** (a row's `lod`, the levels from near to far): install them with
   `python3 tools/plant_levels.py FULL.glb LEVEL1.glb LEVEL2.glb --to=assets/props/<kit>/<Name>`, never by copying the files.
   A tree's levels are made with the call in its kit row (`lod_made_with`), which takes `--input FULL.glb --output-stem STEM` besides.

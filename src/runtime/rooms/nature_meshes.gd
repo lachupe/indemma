@@ -140,19 +140,20 @@ static func field_replacement(full: Mesh, entry: Dictionary) -> Mesh:
 	var height: float = float(made["height"])
 	var base: Array = near
 	var levels: Array = [mid, far]
-	var step: int = 1
+	var sizes: Array[float] = BUSH_PIXELS
 	if starts_reduced(entry):
 		base = mid
 		levels = [far]
-		step = 2
-	var result: ArrayMesh = with_lod_arrays(base, levels, material, step, height)
+		sizes = BUSH_PIXELS_FROM_MIDDLE
+	var result: ArrayMesh = with_lod_arrays(base, levels, material, sizes, height)
 	var alone := ArrayMesh.new()
 	GpuReadback.add_surface(alone, Mesh.PRIMITIVE_TRIANGLES, far)
 	alone.surface_set_material(0, material)
 	result.set_meta(FAR, alone)
 	return result
 
-const BUSH_LOD_ERROR: float = 0.012
+const BUSH_PIXELS: Array[float] = [1.0 / 0.012, 1.0 / 0.036]
+const BUSH_PIXELS_FROM_MIDDLE: Array[float] = [1.0 / 0.024]
 const FAR: StringName = &"far_copy"
 const GROWN: StringName = &"grown"
 const LEVEL_PIXELS: Array[float] = [200.0, 66.0, 25.0]
@@ -319,14 +320,14 @@ static func with_lod_surfaces(full: Mesh, levels: Array[Mesh], keys: Array[float
 		level_surfaces.append(_matched_surfaces(full, level))
 	return with_lod_blocks(full_surfaces, level_surfaces, materials, primitives, keys, names)
 
-static func with_lod(full: Mesh, levels: Array[Mesh], material: Material, step: int = 1) -> ArrayMesh:
+static func with_lod(full: Mesh, levels: Array[Mesh], material: Material, sizes: Array[float] = BUSH_PIXELS) -> ArrayMesh:
 	var whole: Array = GpuReadback.arrays(full, 0)
 	var parts: Array = []
 	for level: Mesh in levels:
 		parts.append(GpuReadback.arrays(level, 0))
-	return with_lod_arrays(whole, parts, material, step, full.get_aabb().size.y)
+	return with_lod_arrays(whole, parts, material, sizes, full.get_aabb().size.y)
 
-static func with_lod_arrays(full: Array, levels: Array, material: Material, step: int = 1, height: float = 0.0) -> ArrayMesh:
+static func with_lod_arrays(full: Array, levels: Array, material: Material, sizes: Array[float] = BUSH_PIXELS, height: float = 0.0) -> ArrayMesh:
 	var whole: Array = _lod_arrays(full)
 	var points: PackedVector3Array = whole[Mesh.ARRAY_VERTEX]
 	if height <= 0.0:
@@ -335,11 +336,7 @@ static func with_lod_arrays(full: Array, levels: Array, material: Material, step
 			for point: Vector3 in points:
 				box = box.expand(point)
 			height = box.size.y
-	var keys: Array[float] = []
-	var key: float = height * BUSH_LOD_ERROR * step
-	for _part: Variant in levels:
-		keys.append(key)
-		key *= 3.0
+	var keys: Array[float] = lod_keys(height, levels.size(), sizes)
 	var surface_levels: Array = []
 	for part: Variant in levels:
 		surface_levels.append([part])
@@ -605,7 +602,7 @@ static func clump_of(name: String, leaves_of: Dictionary) -> Mesh:
 		arrays[Mesh.ARRAY_TEX_UV] = built["uvs"]
 		arrays[Mesh.ARRAY_TANGENT] = built["tangents"]
 	var result := ArrayMesh.new()
-	GpuReadback.add_surface(result, Mesh.PRIMITIVE_TRIANGLES, arrays, [], {bounds.size.y * BUSH_LOD_ERROR * 2.0: coarse} if far else {})
+	GpuReadback.add_surface(result, Mesh.PRIMITIVE_TRIANGLES, arrays, [], {lod_keys(bounds.size.y, 1, BUSH_PIXELS_FROM_MIDDLE)[0]: coarse} if far else {})
 	result.surface_set_material(0, base)
 	return result
 

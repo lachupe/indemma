@@ -112,7 +112,28 @@ func check_level_pixels() -> void:
 		ProjectSettings.set_setting(props, word)
 		check_sizes(word, NatureMeshes.LEVEL_PIXELS)
 		check_sizes(word, NatureMeshes.PIXELS_FROM_MIDDLE)
+		check_sizes(word, NatureMeshes.BUSH_PIXELS)
+		check_sizes(word, NatureMeshes.BUSH_PIXELS_FROM_MIDDLE)
+		NatureMeshes.forget_made()
+		for piece: String in ["bush", "bush_dry", "grass", "m1121_thicket_dense"]:
+			check_bush(word, piece)
 	ProjectSettings.set_setting(props, before)
+
+func check_bush(word: String, piece: String) -> void:
+	var mesh: Mesh = NatureMeshes.mesh(piece)
+	check(mesh != null and mesh.has_meta(GpuReadback.WHOLE), "small props %s: the drawn %s has levels" % [word, piece])
+	if mesh == null or not mesh.has_meta(GpuReadback.WHOLE):
+		return
+	var tall: float = NatureKit.height_of(piece)
+	var reduced: bool = NatureMeshes.starts_reduced(NatureMeshes.making_entry(piece))
+	var sizes: Array[float] = NatureMeshes.BUSH_PIXELS_FROM_MIDDLE if reduced else NatureMeshes.BUSH_PIXELS
+	var keys: Array = ((mesh.get_meta(GpuReadback.WHOLE) as Array)[0] as Dictionary).keys()
+	keys.sort()
+	check(keys.size() == sizes.size(), "small props %s: the drawn %s has %d levels behind its first" % [word, piece, sizes.size()])
+	for index: int in range(mini(keys.size(), sizes.size())):
+		var pixels: float = DrawReach.lod_pixels() * tall / float(keys[index])
+		check(absf(pixels - sizes[index]) < sizes[index] * 0.02, "small props %s: the drawn %s changes at %.1f px on the screen, not %.1f"
+			% [word, piece, sizes[index], pixels])
 
 func check_sizes(word: String, sizes: Array[float]) -> void:
 	var keys: Array[float] = NatureMeshes.lod_keys(12.0, sizes.size(), sizes)
