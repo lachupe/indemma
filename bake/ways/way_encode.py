@@ -4,7 +4,7 @@ import math
 
 from bake.shared import way_shape as ws
 from bake.shared.way_shape import F, snapped
-from bake.ways.way_records import SEATED_BY, Packed, Strings, native
+from bake.ways.way_records import Packed, Strings, native
 
 ARRIVE_OFF = "arrive_off"
 ARRIVE_STEP = 3.5
@@ -115,20 +115,6 @@ def arrive_spot(direction, place, kept):
         if best is not None:
             return best
     return None
-
-
-def arrive_at_seats(doc):
-    for _room, room_ends in sorted(doc["ends"].items()):
-        lost = [d for d, end in sorted(room_ends.items())
-                if end.get(SEATED_BY) == "shell" and end.get("arrow_off") is not None and end.get(ARRIVE_OFF) is None]
-        if not lost:
-            continue
-        places = {d: decode(end, d) for d, end in sorted(room_ends.items())}
-        for direction in lost:
-            end = room_ends[direction]
-            arrive = arrive_spot(direction, places[direction], kept_of(places))
-            if arrive is not None:
-                end[ARRIVE_OFF] = [snapped(float(arrive[0]) - float(end["at"][0]), 0.01), snapped(-float(arrive[1]) - float(end["at"][1]), 0.01)]
 
 
 def encode(direction, place, kept=()):

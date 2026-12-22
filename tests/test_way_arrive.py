@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake.verification import way_rules  # noqa: E402
-from bake.ways import way_encode  # noqa: E402
+from bake.ways import shell_pieces, way_encode  # noqa: E402
 
 WAY = {"at": [-4.0, 4.0], "size": [2.0, 2.0], "facing": 0.0, "footprint_off": [-1.0, -1.0, 1.0, 1.0], "opening_off": [-1.3, -1.3, 1.3, 1.3],
        "arrow_off": [0.0, -1.5], "arrive_off": [0.0, -3.5]}
@@ -53,13 +53,13 @@ class AWayTheShellSeatsIsLookedAtAgain(unittest.TestCase):
     def test_a_way_first_placed_off_its_room_has_no_spot_until_the_shell_seats_it(self):
         ends = {"1": {"down": self.end((-16.9, 0.0), seated_by="shell")}}
         self.assertEqual(way_rules.arrive_faults(ends), ["1 down: no arriving spot"])
-        way_encode.arrive_at_seats({"ends": ends})
+        shell_pieces.arrive_at_seats({"ends": ends})
         self.assertEqual(way_rules.arrive_faults(ends), [])
 
     def test_a_found_spot_and_a_way_the_shell_left_alone_stay_as_they_are(self):
         ends = {"1": {"down": self.end((-4.45, 0.0), seated_by="shell")}, "2": {"down": self.end((-16.9, 0.0))}}
         kept = copy.deepcopy(ends)
-        way_encode.arrive_at_seats({"ends": ends})
+        shell_pieces.arrive_at_seats({"ends": ends})
         self.assertEqual(ends, kept)
 
 

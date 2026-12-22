@@ -30,9 +30,23 @@ def pairs(tx, kind):
     return {(first, second): value for first, inner in tx.all(kind).items() for second, value in inner.items()}
 
 
+def arrive_at_seats(doc):
+    for _room, room_ends in sorted(doc["ends"].items()):
+        lost = [d for d, end in sorted(room_ends.items())
+                if end.get(way_records.SEATED_BY) == "shell" and end.get("arrow_off") is not None and end.get(way_records.ARRIVE_OFF) is None]
+        if not lost:
+            continue
+        places = {d: way_encode.decode(end, d) for d, end in sorted(room_ends.items())}
+        for direction in lost:
+            end = room_ends[direction]
+            arrive = way_encode.arrive_spot(direction, places[direction], way_encode.kept_of(places))
+            if arrive is not None:
+                end[way_records.ARRIVE_OFF] = [way_encode.snapped(float(arrive[0]) - float(end["at"][0]), 0.01), way_encode.snapped(-float(arrive[1]) - float(end["at"][1]), 0.01)]
+
+
 def lay(doc, tx):
     way_records.set_shell(doc, pairs(tx, SEAT))
-    way_encode.arrive_at_seats(doc)
+    arrive_at_seats(doc)
     way_records.set_shell_windows(doc, pairs(tx, WINDOW))
     way_records.set_shell_crossings(doc, pairs(tx, CROSSING))
 
