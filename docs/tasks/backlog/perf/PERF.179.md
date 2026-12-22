@@ -16,6 +16,7 @@ branch: "perf/179-ground-dead-code-1222"
 worktree: "mume3d-ground-179"
 stage_note: "three dead-code cuts the audit proved: land bake snapping, terrain_land branches, terrain stone copies; no picture change"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-ground-179", "branch": "perf/179-ground-dead-code-1222", "started": "2026-12-22T01:21:25Z"}
+worker_size: "medium"
 ---
 
 # PERF.179 — Ground shaders compile code they can never run: ring 0's snapping in the land bake, river, gravel and sea-bottom code in terrain_land, 67 stone copies in terrain
