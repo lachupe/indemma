@@ -636,51 +636,107 @@ func arch_stands(ways: BakedEdges, id: String, side: int) -> bool:
 	var key: String = key_of(ways, id, side)
 	return not key.is_empty() and arches.has(key)
 
+func span_of_tile(tile_key: Vector4i) -> Vector2i:
+	if tile_key.x != 0 or tile_key.y != 0:
+		return frame_tiles.get(tile_key, Vector2i.ZERO)
+	return tiles.get(Vector2i(tile_key.z, tile_key.w), Vector2i.ZERO)
+
+func side_rows(id: String, edge: int) -> PackedInt32Array:
+	var rows := PackedInt32Array()
+	for tile_key: Vector4i in tiles_of_room(id):
+		var span: Vector2i = span_of_tile(tile_key)
+		for row: int in range(span.x, span.x + span.y):
+			if data.decode_u32(row * RECORD + 17) == edge:
+				rows.append(row)
+	return rows
+
+func place_of_row(id: String, row: int) -> Vector3:
+	for tile_key: Vector4i in tiles_of_room(id):
+		var span: Vector2i = span_of_tile(tile_key)
+		if row >= span.x and row < span.x + span.y:
+			return Vector3(tile_key.z * TILE + data.decode_u16(row * RECORD + 2) / 65535.0 * TILE, 0.0,
+				-tile_key.w * TILE - data.decode_u16(row * RECORD + 4) / 65535.0 * TILE)
+	return Vector3.INF
+
+func reaches(row: int, normal: Vector3) -> Vector2:
+	var offset: int = row * RECORD
+	if not roles[data[offset + 1] & ROLE_MASK] in ["kit_wall", "kit_lining", "kit_plain"]:
+		return Vector2(-1.0, -1.0)
+	var mesh_name: String = meshes[data[offset]]
+	var facts: Variant = kit_meshes.get(mesh_name)
+	var base: Mesh = _kit_base_mesh(mesh_name, facts as Dictionary) if facts is Dictionary else null
+	if base == null:
+		return Vector2(-1.0, -1.0)
+	var box: AABB = base.get_aabb()
+	var scale_z: float = float((facts as Dictionary)["flat"]) if (facts as Dictionary).has("flat") else float((facts as Dictionary).get("depth", 1.0))
+	if scale_z <= 0.0:
+		scale_z = 1.0
+	var front: float = maxf(0.0, -box.position.z * scale_z)
+	var back: float = maxf(0.0, box.end.z * scale_z)
+	return Vector2(front, back) if aligned(row, normal) else Vector2(back, front)
+
+func aligned(row: int, normal: Vector3) -> bool:
+	var yaw: float = data.decode_u16(row * RECORD + 8) / 65535.0 * TAU
+	return Vector3(sin(yaw), 0.0, cos(yaw)).dot(normal) >= 0.0
+
 func wall_face_depths(ways: BakedEdges, id: String, side: int, normal: Vector3) -> Vector2:
 	var key: String = key_of(ways, id, side)
 	if key.is_empty() or not draws(key):
 		return Vector2(-1.0, -1.0)
-	var at: int = edge_index[key]
 	var jamb := Vector2(-1.0, -1.0)
 	var wall := Vector2(-1.0, -1.0)
-	for tile_key: Vector4i in tiles_of_room(id):
-		var span: Vector2i = frame_tiles.get(tile_key, Vector2i.ZERO) if tile_key.x != 0 or tile_key.y != 0 else tiles.get(Vector2i(tile_key.z, tile_key.w), Vector2i.ZERO)
-		for row: int in range(span.x, span.x + span.y):
-			var offset: int = row * RECORD
-			if data.decode_u32(offset + 17) != at:
-				continue
-			var role: String = roles[data[offset + 1] & ROLE_MASK]
-			if not role in ["kit_wall", "kit_lining", "kit_plain"]:
-				continue
-			var mesh_name: String = meshes[data[offset]]
-			var facts: Variant = kit_meshes.get(mesh_name)
-			if not facts is Dictionary:
-				continue
-			var base: Mesh = _kit_base_mesh(mesh_name, facts as Dictionary)
-			if base == null:
-				continue
-			var box: AABB = base.get_aabb()
-			var scale_z: float = float((facts as Dictionary)["flat"]) if (facts as Dictionary).has("flat") else float((facts as Dictionary).get("depth", 1.0))
-			if scale_z <= 0.0:
-				scale_z = 1.0
-			var front: float = maxf(0.0, -box.position.z * scale_z)
-			var back: float = maxf(0.0, box.end.z * scale_z)
-			var yaw: float = data.decode_u16(offset + 8) / 65535.0 * TAU
-			var align: float = Vector3(sin(yaw), 0.0, cos(yaw)).dot(normal)
-			var pair := Vector2(front, back) if align >= 0.0 else Vector2(back, front)
-			if "wall-half" in mesh_name or "wall_half" in mesh_name:
-				if align >= 0.0 or pair.x > 0.0:
-					jamb.x = maxf(jamb.x, pair.x)
-				if align < 0.0 or pair.y > 0.0:
-					jamb.y = maxf(jamb.y, pair.y)
-			else:
-				if align >= 0.0 or pair.x > 0.0:
-					wall.x = maxf(wall.x, pair.x)
-				if align < 0.0 or pair.y > 0.0:
-					wall.y = maxf(wall.y, pair.y)
+	for row: int in side_rows(id, edge_index[key]):
+		var pair: Vector2 = reaches(row, normal)
+		if pair.x < 0.0:
+			continue
+		var facing: bool = aligned(row, normal)
+		var mesh_name: String = meshes[data[row * RECORD]]
+		if "wall-half" in mesh_name or "wall_half" in mesh_name:
+			if facing or pair.x > 0.0:
+				jamb.x = maxf(jamb.x, pair.x)
+			if not facing or pair.y > 0.0:
+				jamb.y = maxf(jamb.y, pair.y)
+		else:
+			if facing or pair.x > 0.0:
+				wall.x = maxf(wall.x, pair.x)
+			if not facing or pair.y > 0.0:
+				wall.y = maxf(wall.y, pair.y)
 	if jamb.x >= 0.0 or jamb.y >= 0.0 or wall.x >= 0.0 or wall.y >= 0.0:
 		return Vector2(jamb.x if jamb.x >= 0.0 else maxf(wall.x, 0.0), jamb.y if jamb.y >= 0.0 else maxf(wall.y, 0.0))
 	return Vector2(-1.0, -1.0)
+
+func wall_parts(ways: BakedEdges, layout: MapLayout, id: String, side: int, windowed: PackedStringArray) -> Array[Dictionary]:
+	var parts: Array[Dictionary] = []
+	var rect: Rect2 = layout.rect_of(id)
+	var cells: Vector2 = Vector2(rect.size.y, rect.size.x) if side % 2 == 0 else rect.size
+	var normal: Vector3 = RectIndex.side_normal(side)
+	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	var centre := Vector3(rect.get_center().x, 0.0, -rect.get_center().y) * Grid.SIZE
+	var deep: float = MapLayout.room_scale(layout, id) / cells.y
+	for key: String in keys_along(ways, layout, id, side):
+		if key.is_empty() or not draws(key):
+			continue
+		var found: Array[Dictionary] = []
+		var plain: float = INF
+		for row: int in side_rows(id, edge_index[key]):
+			var reach: float = reaches(row, normal).x
+			if reach <= PIER_REACH:
+				continue
+			var offset: int = row * RECORD
+			var along: float = (place_of_row(id, row) - centre).dot(tangent)
+			var half: float = data.decode_u16(offset + 10) / 200.0
+			var file: String = meshes[data[offset]].trim_suffix(":m").trim_suffix(":lining").trim_prefix("kit:wallkits/")
+			plain = minf(plain, reach)
+			found.append({"from": (along - half) / cells.x, "to": (along + half) / cells.x,
+				"face": Grid.SIZE * 0.5 - reach * deep, "kind": "window" if file in windowed else "wall", "reach": reach,
+				"rough": file.begins_with("kit:cavekit/")})
+		for part: Dictionary in found:
+			if part["kind"] == "wall" and float(part["reach"]) > plain + PIER_REACH:
+				part["kind"] = "pier"
+		parts.append_array(found)
+	return parts
+
+const PIER_REACH: float = 0.1
 
 static func _kit_base_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 	if facts.has("look"):
