@@ -1613,15 +1613,14 @@ void fragment() {
 		blend_here = rect_count > 0 ? rects_reach(real, soft) : cells_reach(grid_point, soft);
 	}
 	vec2 warp = blend_here ? ground_warp(p) : vec2(0.0);
-	// The shore bends with the grounds' lines, less near the cells' own line between land and water (SHORE_EASE):
-	// the same function of the point in every room round, so the bank and the marsh's soak run on across every side.
 	float into_water = -100.0;
 	float straight = 100.0;
+	float soak = 0.0;
 	if (blend_here && water_near) {
 		straight = water_field(grid_point);
 		into_water = water_field(grid_point + warp * SHORE_WARP * smoothstep(0.0, SHORE_EASE, abs(straight)));
+		soak = smoothstep(-2.0, 1.8, into_water + (road_noise(p * 0.16 + 7.0) - 0.5) * 2.4);
 	}
-	float soak = smoothstep(-2.0, 1.8, into_water + (road_noise(p * 0.16 + 7.0) - 0.5) * 2.4);
 	vec2 flow = water_flow_at(local_point, flow_north, flow_south);
 	float pace = length(flow);
 	vec2 along = pace > 0.001 ? flow / pace : vec2(0.0, 1.0);
@@ -2011,9 +2010,7 @@ void fragment() {
 	float water_cover = terrain_type == 7 ? 0.0 : pooled;
 	vec2 water_slope = vec2(0.0);
 	float foam = 0.0;
-	// Ice stills the water: a film of it is a pale sheen, thick ice is white-blue and cracked (ground_cover.gdshaderinc).
 	float icing = cover_icing(cover.z);
-	vec3 ice = cover_ice(p, cover.z);
 	// How much of the water here is the world's sea (open_sea, sea_share()): none off the sea.
 	float sea = 0.0;
 #ifndef LAND_FLOOR
@@ -2052,11 +2049,11 @@ void fragment() {
 		// The swell lifts and drops the light a little: the troughs darker, the crests lighter. The sea's own mottle
 		// does that for it.
 		water *= mix(0.94 + (swell.x - 0.5) * 0.14 + (chop.x - 0.5) * 0.05, 1.0, sea);
-		// Seams of the current along the way it runs; none on still water, nor on the sea.
-		lines = streaks(p, flow, along, TIME);
-		foam = smoothstep(0.58 - 0.05 * swift, 0.7 - 0.03 * swift, lines) * (mix(0.15, 0.0, still) + 0.2 * swift);
-		// Swift water breaks into flecks of white along its seams; rapids have their own white water below.
-		foam = max(foam, smoothstep(0.6, 0.72, lines + (chop.x - 0.5) * 0.3) * 0.4 * swift * (1.0 - rapids));
+		if (still < 1.0 || swift > 0.0 || rapids > 0.0) {
+			lines = streaks(p, flow, along, TIME);
+			foam = smoothstep(0.58 - 0.05 * swift, 0.7 - 0.03 * swift, lines) * (mix(0.15, 0.0, still) + 0.2 * swift);
+			foam = max(foam, smoothstep(0.6, 0.72, lines + (chop.x - 0.5) * 0.3) * 0.4 * swift * (1.0 - rapids));
+		}
 		foam *= 1.0 - sea;
 		if (rapids > 0.001) {
 			// White water, torn into streaks along the current where it breaks over the stones, and
@@ -2097,7 +2094,9 @@ void fragment() {
 		// A marsh's pools where the line gives a field the marsh's ground.
 		water_slope = flowing(p, flow, 1.3, 1.8, TIME).yz * 0.05 * pooled * (1.0 - icing);
 	}
-	ground = mix(ground, ice, icing * water_cover);
+	if (cover.z > 0.0) {
+		ground = mix(ground, cover_ice(p, cover.z), icing * water_cover);
+	}
 	// The room's roads (road_line.gdshaderinc): how far the point lies outside their edge, and of the nearest how far
 	// from its middle line, how wide, of what style, and how strongly its ruts show -- fully along a road, fading out
 	// where it ends or meets another, so that the ruts of two roads do not cross in a grid. Each leaves its side where
@@ -2147,8 +2146,12 @@ void fragment() {
 			partner_share = 0.5 * (1.0 - smoothstep(0.0, ROAD_STYLE_BLEND, in_from));
 		}
 	}
-	float shoulder = road_fbm(p * 1.6, pixel) - 0.5;
-	float edge_wobble = shoulder * 0.56 + (noise(p * 4.2) - 0.5) * 0.19;
+	float shoulder = 0.0;
+	float edge_wobble = 0.0;
+	if (terrain_type == 3 || nearest < 0.9 + 1.5 * pixel) {
+		shoulder = road_fbm(p * 1.6, pixel) - 0.5;
+		edge_wobble = shoulder * 0.56 + (noise(p * 4.2) - 0.5) * 0.19;
+	}
 	float street_edge = 1.0 - smoothstep(-0.2, 0.19 + pixel * 1.5, nearest + edge_wobble);
 	float fringe = 0.36 + shoulder * 0.28;
 	float track_edge = 1.0 - smoothstep(-fringe, fringe + pixel, nearest + edge_wobble);
