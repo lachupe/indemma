@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-19"
 ---
 
 # FIX.1103 — Camera line through the land at 8223 Mountain Peak (2 of 144 poses) after pkg29

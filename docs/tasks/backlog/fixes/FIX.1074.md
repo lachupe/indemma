@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FIX.1074 — Landing tools: the merged tree's own tools after the merge, a package record no reader deletes, a layout rule for the side probe, --after-package keeps waiting, resume at the failed phase

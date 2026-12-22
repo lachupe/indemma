@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.87"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FEAT.87 — Mountain shape: one mountain field in the bake (POC integrated, release bake)

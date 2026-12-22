@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "34d1afa5d9c6 2026-12-13"
 proven: "48b1c5f81864 2026-12-13 startup_in_game_smoke"
+closed: "2026-12-14"
 ---
 
 # FIX.1128 — startup_in_game_smoke red on main: start window at the corner, 640x934, and the in-game checks after it

@@ -10,6 +10,7 @@ verification: {"visual": "The Prancing Pony's five inn rooms show one plank floo
 landed: "f4d2e4e3c240 2026-12-17"
 implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 review: {"reviewer": "fresh reviewer (not named)", "day": "2026-12-16", "sha": "4c097828b8", "verdict": "land", "check": ["test_readings_materials.py"], "source": "<storage>/reviews/claude/fix-1197-building-floors.md, Recheck 4c097828b8: VERDICT LAND", "landed": "f4d2e4e3c240 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+closed: "2026-12-22"
 ---
 
 # FIX.1197 — A building's rooms take the floor its words state when their own words name none

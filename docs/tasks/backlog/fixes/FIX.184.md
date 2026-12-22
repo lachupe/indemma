@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.184"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.184 — Street lamps of neighbouring rooms stand side by side across the shared border (Fornost Market Square)

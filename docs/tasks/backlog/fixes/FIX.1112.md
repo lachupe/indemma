@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "e14b7eb3093d 2026-12-12"
 asked_user: "2026-12-16 e14b7eb3093d 1f5542dca0d1bf3a the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-17"
 ---
 
 # FIX.1112 — Character creation: the body is chosen by the avatar picture only; drop the separate body arrows (old low-poly kit and other races' bodies show)

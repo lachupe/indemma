@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.154"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.154 — readings_places_smoke red on main: 11 rooms the layer gives a masonry are roofed, not under the ground

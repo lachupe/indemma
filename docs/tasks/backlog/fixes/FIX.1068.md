@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "e794013a0ab9 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1068 — The cave shell reads the way records it rewrote: a rerun of the step alone drifts

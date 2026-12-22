@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.177"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.177 — stairs_smoke red on main: 100835 Small Cavern slope down: no way built; SCRIPT ERROR wall_gap

@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.211"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.211 — Standing on the Treetop Enclave the window draws it alone (world storeys over the ground)

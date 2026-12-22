@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.165"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.165 — first_person_smoke red on main: leaks over its allowance (2313 > 1730 ObjectDB instances)

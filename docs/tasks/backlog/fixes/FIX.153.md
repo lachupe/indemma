@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.153"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.153 — ceilings_smoke red on main: one cave, 109236, has a built ceiling

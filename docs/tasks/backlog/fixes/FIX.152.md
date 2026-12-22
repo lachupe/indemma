@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.152"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.152 — rectangles_smoke red on main: 18 near/beside failures of 127k around 6942 and 13801

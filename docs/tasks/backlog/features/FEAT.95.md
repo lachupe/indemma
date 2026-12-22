@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.95"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FEAT.95 — Spikier mountains by the trails (mountains bake round 4)

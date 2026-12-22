@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "3067ef0c5bc4 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1085 — instance_cache_smoke red: node count not level (side tiles still building at the baseline) and a stale keep_in lambda

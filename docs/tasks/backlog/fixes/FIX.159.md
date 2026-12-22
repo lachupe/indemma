@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.159"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.159 — bridges_ground_smoke red on main: two more bridges (104816, 118836) stand with an end off their ground

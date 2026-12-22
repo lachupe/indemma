@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "5ed6f9560e 2026-12-13"
+closed: "2026-12-14"
 ---
 
 # FIX.1134 — One ground palette: ground_edges.py copies GroundKinds.COLOURS and RoomFloor.COLORS; move it to one shared data file

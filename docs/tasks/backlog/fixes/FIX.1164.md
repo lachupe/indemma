@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "c671946c8cf0 2026-12-15"
 asked_user: "2026-12-16 c671946c8cf0 6312ae3634d4f0f7 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # FIX.1164 — Sound: Cancel delayed voices and expire them on schedule

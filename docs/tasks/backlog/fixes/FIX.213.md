@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.213"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.213 — The collector's own looks: one (auto) line in the Log, their replies out of the Log and popups

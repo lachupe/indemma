@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.164"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.164 — falls_hand_smoke red on main: 116235's Descent reaches 0.00..0.00 from 14975's floor

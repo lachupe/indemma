@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "2fb60fbda6e6 2026-12-11"
 proven: "79f089b83bb6 2026-12-11 props_smoke"
+closed: "2026-12-11"
 ---
 
 # FIX.1029 — The prop rules are unguarded: their test's made-up maps are never baked and are edited between checks (17 checks)

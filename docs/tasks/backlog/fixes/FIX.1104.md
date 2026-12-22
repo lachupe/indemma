@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "fc5dee4fbdce 2026-12-12"
 asked_user: "2026-12-16 fc5dee4fbdce 240e5755ca45b4a9 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-17"
 ---
 
 # FIX.1104 — First person: Escape no longer frees the pointer (red from pkg29)

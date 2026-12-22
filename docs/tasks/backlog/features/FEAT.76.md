@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 legacy_id: "FEAT.76"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FEAT.76 — Map-edit sessions: long-running, batched, Opus-coordinated

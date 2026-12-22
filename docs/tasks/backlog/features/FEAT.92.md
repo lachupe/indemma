@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 legacy_id: "FEAT.92"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # FEAT.92 — Display rule: a Miniature where 2-3 rooms fit one cell, else an Instance (FEAT.83 step 9)

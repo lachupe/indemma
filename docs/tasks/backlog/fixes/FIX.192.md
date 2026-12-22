@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.192"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.192 — bottom_bars_smoke red on main: the mode row's defaults and colours

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "6f2c56d3c990 2026-12-11"
 asked_user: "2026-12-16 6f2c56d3c990 bc89e90a38664f88 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # FIX.1083 — Death and a lost level never reach the notifications: 'You are dead' goes only to the log console

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "019b4bb1f88d 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1073 — Arrow ways up have no reach, but the ceiling and the hatch read it for every way up

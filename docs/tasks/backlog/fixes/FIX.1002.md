@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "2d505ce0c5a1 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.1002 — The land bake stays off after two ceiling trips, across starts

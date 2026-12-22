@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.163"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.163 — exit_lines_smoke red on main: lines at Bree-land and three more at Fornost (3898, 3906, 3926)

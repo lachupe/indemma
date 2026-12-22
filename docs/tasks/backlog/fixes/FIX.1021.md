@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "2f0ed3a24d4b 2026-12-11"
 proven: "e47fd2d8ae26 2026-12-11 containers_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.1021 — A hand prop written into the live overlay never reaches the drawn room once baked looks are held

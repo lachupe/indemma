@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 proven: "64a36eda8ecb 2026-12-12 collector_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.1082 — Auto-examine repeats mobs just examined: a mob looked at in the last 7 days is not looked at again

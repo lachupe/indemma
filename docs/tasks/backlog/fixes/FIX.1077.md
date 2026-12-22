@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "d290aa14d95e 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1077 — Giving an item to a mob does nothing visible (maybe the mob gives it straight back)

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.185"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.185 — A ridden mount that arrives under its rider is drawn as a man (trained horse, dales-pony, pack horse)

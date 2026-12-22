@@ -7,6 +7,7 @@ area: "fix"
 legacy_id: "FIX.145"
 owner: "unassigned"
 verified_before: "2026-12-02"
+closed: "2026-12-12"
 ---
 
 # FIX.145 — Character select does not come up after a rent

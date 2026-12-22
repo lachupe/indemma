@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "43d1df46fa6b 2026-12-10"
 proven: "26e6b84f4c7c 2026-12-10 input_routing_smoke"
+closed: "2026-12-10"
 ---
 
 # FIX.1055 — input_routing_smoke red on main: calls InputBindings.lay([], "classic") after FEAT.575 dropped the preset; four focus checks fail before it

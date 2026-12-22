@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.193"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.193 — quick_strip_smoke red on main: the game time's room under the minimap

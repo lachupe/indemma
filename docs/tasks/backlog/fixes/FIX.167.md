@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.167"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.167 — ground_field_smoke red on main: the shader still reads the old mouth/reach/cut lines it should not

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "aedfa8c5b353 2026-12-15"
 asked_user: "2026-12-16 aedfa8c5b353 869ef8ed7d503971 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # FIX.1160 — Sound: Route reaction sounds once per incoming message

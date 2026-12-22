@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.147"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.147 — unit_frame_smoke red on main: the player's frame not clear of the minimap and the log

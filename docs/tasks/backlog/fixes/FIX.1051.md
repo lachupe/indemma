@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "95f015a0ef8b 2026-12-10"
 proven: "26e6b84f4c7c 2026-12-10 local_spaces_smoke"
+closed: "2026-12-10"
 ---
 
 # FIX.1051 — Main red: local_spaces_smoke: the game loads the live world_overlay.json, not the test's layers

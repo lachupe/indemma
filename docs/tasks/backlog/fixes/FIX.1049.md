@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "d393cfbd1499 2026-12-10"
 prove_by: "test_store_paths.py,test_worktree_remove.py"
+closed: "2026-12-12"
 ---
 
 # FIX.1049 — Removing a worktree leaves its bake store and kept states behind (<storage>/bake-store/<checkout>/, GBs)

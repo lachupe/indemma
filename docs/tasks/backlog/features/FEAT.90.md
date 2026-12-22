@@ -6,6 +6,7 @@ priority: "P2"
 area: "assets"
 legacy_id: "FEAT.90"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FEAT.90 — Animation lab: any model, any pack's clips, weapon, demo battle

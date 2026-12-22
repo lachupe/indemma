@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.144"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.144 — elevation_smoke red on main: raised_rooms golden stale, canopy deck check obsolete

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.186"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.186 — Two room occupants on one spot: an inn's keeper spot is given to every 'merchant' too (Crown of Arnor Inn)

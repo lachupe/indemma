@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "0eaa78a4dbc0 2026-12-10"
 prove_by: "door_ways_down_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.1037 — The slot queue stalls on a command that wraps a slot-taking run in a slot; charges of ended processes stay in the slot folder

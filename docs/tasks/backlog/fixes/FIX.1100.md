@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "8ff250082123 2026-12-12"
+closed: "2026-12-16"
 ---
 
 # FIX.1100 — Hand-placed rooms moved off their hand spots in pkg29's layout (11636 by 0.06, 37921 by 0.25)

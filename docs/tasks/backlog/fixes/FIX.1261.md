@@ -15,6 +15,7 @@ landed: "bcd475529c3f 2026-12-18"
 proven: "851e7994f0ad 2026-12-18 test_godot_slot.py"
 proof_landing: "bcd475529c3f 2026-12-18"
 review: {"reviewer": "coordinator-14e05a7e4465", "model": "Gemini Helium (Medium)", "day": "2026-12-19", "scope": "2ca51341eba2bb589b78fe36a9c8aaec7610a957fc79097a5152478ba0626c34", "topic": {}, "checks": {"ticket-1": ["pass", "Diff adds until_logged, PID-matched until_queued, and a release barrier in tests/test_godot_slot.py so whole's ticket strictly precedes later's. Commit bcd475529c records 73/180 red -> 0/120 under 24 busy loops / 30 parallel copies."], "ticket-2": ["pass", "Ordering assertions (whole.start >= first.end, later.start >= whole.end, exclusive=1) remain intact and fail if --exclusive lets later in."], "fast_check": ["pass", "Fresh read-only review ran tests.test_godot_slot (OK as part of 85 tests in 122.304s; light run while bake1219night runs)."], "deep_check": ["pass", "Verified by author's stress result in bcd475529c (0/120 red vs 73/180 before) and code inspection of the barrier ordering; no busy loops spawned during bake1219night."], "test": ["pass", "Passed in tests.test_godot_slot; barrier eliminates setup race while preserving exclusive-hold assertions."], "regression": ["pass", "Test-only change (tests/test_godot_slot.py); no production code altered. No blocking or should-fix findings."]}}
+closed: "2026-12-19"
 ---
 
 # FIX.1261 — godot_slot.sh grants a slot while an --exclusive run holds the machine (test_exclusive_waits_for_all_and_keeps_others_out red under load)

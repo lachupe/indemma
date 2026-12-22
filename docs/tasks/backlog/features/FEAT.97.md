@@ -7,6 +7,7 @@ area: "feature"
 legacy_id: "FEAT.97"
 owner: "unassigned"
 superseded_by: "FIX.1241"
+closed: "2026-12-21"
 ---
 
 # FEAT.97 — Review every archway: an exit's doorway in a wall, a place's door, or a special archway of its own

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-15"
 ---
 
 # FIX.1154 — The mine cart model exceeds its reserved width and fails props_smoke

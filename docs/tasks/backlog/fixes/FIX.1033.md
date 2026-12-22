@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.1033 — Field gates in a yard's low course: a square gate left in an arched opening (74), field gates never cut to the posts (17), timber gates squashed (7)

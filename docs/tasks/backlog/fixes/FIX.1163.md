@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "b34305bf7466 2026-12-15"
 asked_user: "2026-12-16 b34305bf7466 378b1c9b8fc05f6a the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # FIX.1163 — Sound: Keep authored bearings and use consistent room audibility

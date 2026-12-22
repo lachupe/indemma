@@ -13,6 +13,7 @@ deep_check: "quick_gate.sh --landing beside another gate"
 landed: "4636baf6eae1 2026-12-20"
 implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-19", "sha": "4636baf6ea", "verdict": "land", "check": ["test_bake_recipe.py", "test_bake_import_contracts.py"], "source": "status board, message 96897a4245d4, from Coordinator 3ac391c7f578", "landed": "4636baf6eae1 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+closed: "2026-12-22"
 ---
 
 # FIX.1257 — test_bake_recipe and test_bake_import_contracts pass 300 s when the gate runs Python tests in parallel under load

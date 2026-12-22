@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "c671946c8cf0 2026-12-15"
 asked_user: "2026-12-16 c671946c8cf0 6e9e9d1102455a28 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # FIX.1159 — Sound: Protect tells and alerts from inaudible or lower priority effects

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.206"
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.206 — A town wall along Cobble Street's east side (117082) facing the Tidy Hobbit Hole's vacated cell: check what is drawn and whether it should stand

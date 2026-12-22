@@ -15,6 +15,7 @@ landed: "9aed622f6b9f 2026-12-16"
 proven: "15b8efc51a0a 2026-12-16 test_status_board.py,test_status_page.py"
 proof_landing: "9aed622f6b9f 2026-12-16"
 review: {"reviewer": "coordinator-14e05a7e4465", "model": "Gemini Helium (Medium)", "day": "2026-12-19", "scope": "a3fc483a1d44d4a065b0590ff19f81a4c017b592898ce720a3f8b038f1c8878c", "topic": {}, "checks": {"ticket-1": ["pass", "LAND_REQUEST/landing_requests accept PLEASE LAND and LAND PLEASE (case-insensitive, finditer), dedupe by branch tip SHA, and retain queued handovers in waiting until package/landed event (test_queued_package_preserves_handover_until_pickup)."], "ticket-2": ["pass", "Excludes unsubmitted, non-pending/working, and picked-up/landed work; separates slot-queued jobs and queued packages into 'job queue'; status_page.py:branch_activity displays 'tracked edits checked <age>' from worktrees_at."], "fast_check": ["pass", "Fresh read-only review ran tests.test_status_board, tests.test_status_providers, tests.test_status_page: 96 ran, 95 passed (1 ambient INDEMMA_SESSION_ID failure passed in 0.189s with env -u INDEMMA_SESSION_ID)."], "deep_check": ["pass", "tests.test_status_page passed in fresh read-only review."], "test": ["pass", "Passed in fresh read-only review."], "regression": ["pass", "Callers clean; no blocking or should-fix findings (notes in scratch/review-fix1177-fix1178.md)."]}}
+closed: "2026-12-19"
 ---
 
 # FIX.1178 — Only explicit finished handovers belong in Waiting

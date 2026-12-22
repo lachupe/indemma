@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "7d4601d88117 2026-12-15"
+closed: "2026-12-16"
 ---
 
 # FIX.1148 — Include creature models used by room props in the loading stand-in catalogue

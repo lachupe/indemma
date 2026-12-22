@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "9beee78e40d1 2026-12-12"
+closed: "2026-12-16"
 ---
 
 # FIX.1115 — World smokes leak the session (SessionController and its peers) at exit when a test ends soon after play

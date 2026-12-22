@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.88"
 owner: "unassigned"
+closed: "2026-11-28"
 ---
 
 # FEAT.88 — Runtime leftovers after R9: MapLayout forwarders, GroundEdges forwarders, EntityView privates

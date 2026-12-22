@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.200"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.200 — eye_height_smoke red on main: the test's bodies were Standout 7 paths that load nothing

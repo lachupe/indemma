@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.187"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.187 — A killed mob's corpse vanishes about 2.4 s after death until the room is re-entered (badger, Road to Fornost 116640)

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "91dc85a6e71e 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.1015 — A MUME login always plays the character's profile, made from MUME's data where none exists

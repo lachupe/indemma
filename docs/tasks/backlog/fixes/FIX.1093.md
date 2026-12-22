@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 asked_user: "2026-12-16 8ea165195dbc c3b76e05f89bd073 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
 landed: "d4307cc19c4f 2026-12-16"
+closed: "2026-12-18"
 ---
 
 # FIX.1093 — A cave mouth the bake calls water_rock for water before a land room's side floats at the room's floor with no foot (space:a-deep-valley, 8466 north)

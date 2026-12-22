@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.204"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.204 — follow_protect_smoke red on main: the group stands across the top as cards since HUD v1 slice 2

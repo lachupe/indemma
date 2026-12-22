@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "78a04e820bde 2026-12-15"
+closed: "2026-12-16"
 ---
 
 # FIX.1165 — Sound: Tear down audio fixtures before their map contexts

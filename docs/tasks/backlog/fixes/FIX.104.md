@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1361-1374"
+closed: "2026-11-02"
 ---
 
 # FIX.104 A wall's foot drawn out to lower ground: 618 sides in the towns, 557 of them reaching for a land their frame does not have

@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 legacy_id: "FEAT.83"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # FEAT.83 — Space model: a space is a local frame with members and Portals, not an anchored room (ADR 0002)

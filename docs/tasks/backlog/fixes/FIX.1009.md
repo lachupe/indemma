@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "6b1a84a80d8d 2026-12-09"
+closed: "2026-12-12"
 ---
 
 # FIX.1009 — Fresh install: the game lets the player log in while the first shader compile is unfinished, and nothing is drawn

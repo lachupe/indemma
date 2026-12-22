@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "7bce7eeeb8d4 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1063 — The player's light does not follow them in the dark

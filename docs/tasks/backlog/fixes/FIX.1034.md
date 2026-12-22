@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.1034 — Map-tier tests lay the map with the bake's pipeline and draw it with the game's readers: elven lids (4 false reds), lava and roads (errors)

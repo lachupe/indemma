@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "b1609173e19c 2026-12-11"
 proven: "cfab189290bd 2026-12-11 test_store_check.py"
+closed: "2026-12-11"
 ---
 
 # FIX.1071 — A failed package leaves its branch's store files in the landing worktree

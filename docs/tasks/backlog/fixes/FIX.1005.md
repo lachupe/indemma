@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0118e3c27ad8 2026-12-08"
+closed: "2026-12-11"
 ---
 
 # FIX.1005 — Regression: in the Blue Mountains halls (Kizdin Crafts) far walls are lit bright white while the near floor is dark; dungeon objects to remove

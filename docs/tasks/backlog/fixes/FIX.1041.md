@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "1115f6b1cfec 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.1041 — A found hidden way out of a cave frame still ends in rock: its patch stops 1.8 units past the side

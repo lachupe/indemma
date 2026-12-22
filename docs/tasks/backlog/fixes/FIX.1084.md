@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "463cb4df7c04 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1084 — ceilings_smoke reads a hand ceiling rise from readings.json only: the east temple's hand 8.0 in layout_hand.json (119746) reads as a reading drawn too high

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "2650d8a95bad 2026-12-10"
 proven: "470966baa114 2026-12-11 elven_lids_map_smoke,smial_roofs_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.1053 — Main red: smial_roofs_smoke: turf lids come out thatch, shingles or slate after rip-out cut 14

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0fc5d52c029f 2026-12-15"
+closed: "2026-12-16"
 ---
 
 # FIX.1149 — Exercise the current layout loading steps in the Start-up monitor smoke test

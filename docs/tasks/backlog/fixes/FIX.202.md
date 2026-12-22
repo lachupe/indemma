@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.202"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.202 — friends_fight_smoke red on main: F9 is the ninth cell's since HUD round 3

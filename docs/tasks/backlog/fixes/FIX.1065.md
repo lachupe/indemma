@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.1065 — Warrior's Relaxation Room: broken ground on the far land and building storeys too high at miniature scale

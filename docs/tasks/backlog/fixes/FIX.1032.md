@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "ad9f0d80e3ef 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1032 — A way down linked to the way up under it stands outside its own room where the two rooms' rectangles differ (17493, 104840, 38943, 95897)

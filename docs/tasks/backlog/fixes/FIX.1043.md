@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "211c67cc1a82 2026-12-10"
 proven: "470966baa114 2026-12-11 discovery_smoke,door_ways_down_smoke,door_words_smoke,doors_smoke,ground_build_smoke,outdoor_doors_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.1043 — Discovery on: the ground worker hides a secret road found from the way's other face (ground_build_smoke red on main)

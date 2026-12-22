@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.179"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.179 — town_sides_smoke red on main: two town lids float (93651, 110069), one side with no way out left open

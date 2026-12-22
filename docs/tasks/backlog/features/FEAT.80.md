@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 legacy_id: "FEAT.80"
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FEAT.80 — Map editor: mlift/mput move a selection across frames keeping its arrangement

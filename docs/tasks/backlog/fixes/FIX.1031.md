@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "507480c1040f 2026-12-11"
 prove_by: "layout_pipeline_smoke,place_people_smoke,test_statement_intent.py"
+closed: "2026-12-12"
 ---
 
 # FIX.1031 — The layout loader's reference copy in its test is out of step: no place_people meta, and no room reads as a bridge deck

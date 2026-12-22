@@ -15,6 +15,7 @@ landed: "1d9dd13f1b90 2026-12-20"
 proven: "5d272b7b70d3 2026-12-20 test_gate_lists.py,test_project_audit.py"
 proof_landing: "1d9dd13f1b90 2026-12-20"
 review: {"reviewer": "01a292eb-c562-76a2-b361-5d0643a296a7", "model": "GPT-6", "day": "2026-12-20", "scope": "c463d22b6f90cbc19b909da28e4698925b3d135776ea4a115f0dbc319821b1d7", "topic": {}, "checks": {"ticket-1": ["pass", "tests/test_gate_lists.py uses tracked docs/agents/skills.md and asserts empty Python and Godot selections for both quick and land."], "ticket-2": ["pass", "tools/project_audit.py removes only the unused quick gate cache exemption. tests/test_project_audit.py checks zero stale references and zero unused exemptions including the changed fixture."], "fast_check": ["pass", "5d272b7b70d3 proof records passing test_gate_lists.py and test_project_audit.py."], "deep_check": ["pass", "Landing 5d272b7b70d3 also records the rerun of FEAT.688 wrapper proof including project audit."], "test": ["pass", "All four selection checks and both real repository citation checks are covered by the matching proof."], "regression": ["pass", "Compared the two-file change with ADR 0436. No gate lists, dispatch order or selector changes. Removing the obsolete exemption leaves new citations subject to the same audit."]}}
+closed: "2026-12-20"
 ---
 
 # FIX.1309 — Repair stale gate fixture citations that block the project audit on main

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.189"
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.189 — Examining someone logs only 'is in an excellent condition': the 'is using' block never reaches the log

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "96fe53bab999 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.1038 — A red that main shares does not block a branch's gate; quick_gate with named tests runs only them

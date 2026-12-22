@@ -15,6 +15,7 @@ landed: "524c4e12bc8b 2026-12-20"
 proven: "524c4e12bc8b 2026-12-20 test_status_board.py"
 proof_landing: "524c4e12bc8b 2026-12-20"
 review: {"reviewer": "01a292eb-c562-76a2-b361-5d0643a296a7", "model": "GPT-6", "day": "2026-12-20", "scope": "fb935c854a85268ab6e79fa8d943a720326124bc847a5fcbddd5a6118a7021e8", "topic": {}, "checks": {"ticket-1": ["pass", "CLI FEAT.682 shows P2 landing. Replayed synthetic adrift rows via status_board.lost_lines and observed P1 landing and P1 handed-over. The real adrift selector excludes package stages."], "ticket-2": ["pass", "tools/status.py board shows bree-fit-1220 Baking \u00b7 step 5 land bake while FEAT.682 says landing."], "fast_check": ["pass", "FIX.1307 proof at 524c4e12bc8b records passing test_status_board.py."], "deep_check": ["pass", "Landed 4193dfe228. CLI and freshly rendered Topics via tools/status.py page both show FEAT.682 landing. The older service started at 10:08 UTC still serves baking in Topics. Reported that deployment gap separately to the parent for refresh outside this CLI-only ticket."], "test": ["pass", "tests/test_status_board.py:188 exercises landing and handed-over together, preserves adrift exclusion, and the preview row test asserts Baking for step 8c."], "regression": ["pass", "Only session_lines and lost_lines output at tools/status_board.py:762,1184 changed. Both use stage_label without mutating stages, job classification or ADR 0441 workflow."]}}
+closed: "2026-12-20"
 ---
 
 # FIX.1307 — Use the landing label in the board CLI session backlogs and adrift tickets

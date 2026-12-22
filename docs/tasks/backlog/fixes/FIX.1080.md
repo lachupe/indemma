@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "5c2978069940 2026-12-11"
 asked_user: "2026-12-16 5c2978069940 44b6cf93e63ca767 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # FIX.1080 — After death the character stands in the Halls of Mandos, a room the client does not recognise (not in data/map)

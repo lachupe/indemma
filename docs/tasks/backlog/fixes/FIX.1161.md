@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "e86149bcaa37 2026-12-15"
 asked_user: "2026-12-16 e86149bcaa37 3c4bf7c3bdfc8dfc the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # FIX.1161 — Sound: Trigger spell touches from confirmed outcomes and reset the mix

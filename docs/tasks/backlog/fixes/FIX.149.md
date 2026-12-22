@@ -6,6 +6,7 @@ priority: "P1"
 area: "hud/window-interaction"
 legacy_id: "FIX.149"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.149 — Room, details and transcript windows: contextual resize grips, foreground details and Escape

@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.158"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.158 — cliff_face_smoke red on main: the floor over a face is drawn with the plain floor shader, not its cliff variant

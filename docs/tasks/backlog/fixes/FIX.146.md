@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.146"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.146 — Every editor step takes ~1 s to take up, whatever the map's size

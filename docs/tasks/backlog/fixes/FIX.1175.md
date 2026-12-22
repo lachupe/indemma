@@ -15,6 +15,7 @@ landed: "1a3ca5f7b02f 2026-12-16"
 proven: "6543024677e1 2026-12-16 test_status_board.py,test_status_page.py"
 proof_landing: "1a3ca5f7b02f 2026-12-16"
 review: {"reviewer": "01a27c44-7c4f-7d33-bce9-6315c878f92b", "model": "GPT-6", "day": "2026-12-16", "scope": "f90ed8130e1d254273ab70cb388b96b32cba12f043de9c30c9613d7cfe17df33", "topic": {}, "checks": {"ticket-1": ["pass", "landing_requests matches explicit remote tip requests, keeps acknowledgements, filters resolved or taken tips and feeds ready_not_taken too. Board lifecycle tests passed."], "ticket-2": ["pass", "status.slots_here samples held lock inodes and recent runs separately from jobs. Local refresh updates slots without attributing a slot to Python bake work."], "fast_check": ["pass", "test_status_board and test_status_page passed on b6427c749a."], "deep_check": ["pass", "Live Landings showed zero waiting while topic639a was taken. Live slots_here found zero of six held and five recent runs. Lock fixtures cover active slots and reservations."], "test": ["pass", "Request and lock fixtures pass including documentation requests and inactive jobs."], "regression": ["pass", "Reviewed 1a3ca5f7b0 with branch_activity. Queue uses origin tips independently of local activity. Stale tips and taken requests cannot enter Waiting through the activity list."]}}
+closed: "2026-12-16"
 ---
 
 # FIX.1175 — Show actionable landing requests and current Godot slot use on the board

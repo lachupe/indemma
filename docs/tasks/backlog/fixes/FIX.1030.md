@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "337b14e5b5e6 2026-12-11"
 proven: "337b14e5b5e6 2026-12-11 side_one_drawer_smoke"
+closed: "2026-12-11"
 ---
 
 # FIX.1030 — The one-drawer-per-side test stops at a script error: it asks the removed Godot edge producer for its table's stamp

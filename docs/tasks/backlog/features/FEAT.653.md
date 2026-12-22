@@ -10,6 +10,7 @@ verification: {}
 landed: "b58de988e0b8 2026-12-17"
 implementers: ["bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485"]
 review: {"reviewer": "fresh Sonnet reviewer", "day": "2026-12-17", "sha": "b58de988e0", "verdict": "land", "check": ["test_status_messages.py", "test_status_wake.py"], "source": "<storage>/reviews/claude/feat-board-routing-1217.md, Re-review @ b58de988e0: VERDICT LAND", "landed": "b58de988e0b8 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+closed: "2026-12-22"
 ---
 
 # FEAT.653 — Board messages reach one session: unique addressing, owner-only ack, broadcasts shown once

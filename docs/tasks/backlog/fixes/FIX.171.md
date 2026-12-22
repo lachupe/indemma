@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.171"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.171 — native_bands_smoke red on main: the C++ band body differs from GDScript's on 5 bodies (piece counts)

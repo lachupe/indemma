@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.176"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.176 — shader_warmup_smoke red on main: a shipped kind cannot be made again; 16 kinds the shipped list lacks (at most 12)

@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.168"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.168 — hooks_smoke red on main: the hooks do not reach the flags line

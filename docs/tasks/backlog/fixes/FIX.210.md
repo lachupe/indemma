@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.210"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.210 — plans_late_smoke red on main: the Treetop Enclave a storey over the grove since FIX.111

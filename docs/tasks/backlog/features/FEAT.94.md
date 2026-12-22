@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 legacy_id: "FEAT.94"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # FEAT.94 — Agent efficiency C, D, E: bake stage snapshots, bake-worker agent, agent_cost.py

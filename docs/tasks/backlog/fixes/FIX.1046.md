@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "19d0f0467a8c 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.1046 — get_meta(name, null) logs an error when the meta is missing (settle errors on every carried-light change)

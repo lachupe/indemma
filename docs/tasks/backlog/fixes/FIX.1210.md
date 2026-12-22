@@ -13,6 +13,7 @@ deep_check: "coordinator resume of bake1217i reruns step 7s clean"
 landed: "2d07a3fd5890 2026-12-17"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
 review: {"reviewer": "fresh reviewer (not named)", "day": "2026-12-17", "sha": "2d07a3fd58", "verdict": "land", "check": ["test_code_ran.py"], "source": "status board, message 98db0a36c99a, from Coordinator 219439df2a09", "landed": "2d07a3fd5890 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+closed: "2026-12-22"
 ---
 
 # FIX.1210 — The code-ran spool is read while forked workers still write it: a half-written line fails the step

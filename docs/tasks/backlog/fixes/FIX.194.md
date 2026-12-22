@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.194"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.194 — group_frames_smoke red on main: the group's place at the top

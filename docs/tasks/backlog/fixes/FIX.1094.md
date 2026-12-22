@@ -6,6 +6,7 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FIX.1094 — borders_smoke checks 0 room views: a built view no longer holds room_build, so border_place reads {}

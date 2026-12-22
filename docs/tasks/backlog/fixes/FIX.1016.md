@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "e3372ef0ff70 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.1016 — Room card: no row for a mount another character rides

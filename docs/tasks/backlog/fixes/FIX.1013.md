@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "daf96326e3e9 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.1013 — Start-up details draw above the start windows and stand beside the one in the middle

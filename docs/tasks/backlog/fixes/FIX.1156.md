@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "f57870684d67 2026-12-15"
+closed: "2026-12-15"
 ---
 
 # FIX.1156 — Mine cart extends beyond its reserved placement width

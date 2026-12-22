@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "ada968cb022f 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1075 — A failed gate record names its failed checks

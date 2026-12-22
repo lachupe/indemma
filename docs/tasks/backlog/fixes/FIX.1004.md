@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "09135b5cd035 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.1004 — The land bake is never told when the detail mask changes

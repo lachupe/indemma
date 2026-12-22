@@ -6,6 +6,7 @@ priority: "P1"
 area: "hud/presentation"
 legacy_id: "FIX.214"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.214 — Stats corner: OB/DB/PB column, colours, rule; wimpy dragged on the hero's bar

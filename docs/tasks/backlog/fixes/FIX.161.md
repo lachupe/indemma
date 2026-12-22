@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.161"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.161 — discovery_city_edges_smoke red on main: Guild Street's south cell and the Guild of Warriors have no space (<null>)

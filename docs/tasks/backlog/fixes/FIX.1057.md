@@ -6,6 +6,7 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-10"
 ---
 
 # FIX.1057 — Mouth frames' rock tone is a copy of the land palette's rock colour (MouthFrame.ROCK_TONE)

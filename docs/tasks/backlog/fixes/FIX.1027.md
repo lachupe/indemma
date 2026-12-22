@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "83d353951a3b 2026-12-11"
 proven: "00d039ae717a 2026-12-11 place_fronts_smoke,test_edges_portals.py"
+closed: "2026-12-11"
 ---
 
 # FIX.1027 — A place's words (a hollow in a tree, a small hut) give it no front

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-19"
 ---
 
 # FIX.1125 — camera_keep_out_smoke red at 8223 (Mountain Peak): the camera line to the body passes the land in 2 of 144 poses (allowed in 0.2.1)

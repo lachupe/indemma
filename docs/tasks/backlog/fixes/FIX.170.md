@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.170"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.170 — inventory_smoke red on main: a lembas wafer without the bread glyph

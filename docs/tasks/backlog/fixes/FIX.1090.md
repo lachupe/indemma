@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "622ea7723c0f 2026-12-12"
+closed: "2026-12-16"
 ---
 
 # FIX.1090 — place_people_drawn_smoke recomputed a face's kit with the GDScript mirror KitFace, which lacks wear.py's one-wear vote (5594)

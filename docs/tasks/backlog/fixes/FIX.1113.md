@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "0f4007869be1 2026-12-12"
 asked_user: "2026-12-16 0f4007869be1 55bcc1a5776b7d59 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # FIX.1113 — Character setup page: name the profile import, keys layout and discovery choices so a player understands them

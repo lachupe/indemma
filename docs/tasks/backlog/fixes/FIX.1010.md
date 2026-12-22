@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0aa777e74a0a 2026-12-09"
+closed: "2026-12-12"
 ---
 
 # FIX.1010 — Music stutters while shaders compile, and still after loading

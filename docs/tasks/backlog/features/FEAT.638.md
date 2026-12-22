@@ -15,6 +15,7 @@ landed: "b515ae2a79cf 2026-12-16"
 proven: "a0acd8349e22 2026-12-16 test_status_workers.py"
 proof_landing: "b515ae2a79cf 2026-12-16"
 review: {"reviewer": "01a27c44-7c4f-7d33-bce9-6315c878f92b", "model": "GPT-6", "day": "2026-12-16", "scope": "0044288bd0ab6542f16e0af6050ab24a71cea5118482f88e1639a248ae9d987e", "topic": {}, "checks": {"ticket-1": ["pass", "DEFAULT budget is zero. Runner stop_reason checks a nonzero allowance. Live Workers shows No limit separately from Pause new work."], "ticket-2": ["pass", "consumed retains measured usage and admission checks a restored finite budget. Worker budget tests passed."], "fast_check": ["pass", "test_status_workers passed unlimited metering, timeout and finite admission cases."], "deep_check": ["pass", "Live workers status returned budget 0 and parallel 1. Rendered controls showed No limit and finite options."], "test": ["pass", "Worker tests passed validation of invalid limits and uncached input plus output accounting."], "regression": ["pass", "Reviewed b515ae2a79. Unlimited token settings leave timeouts, provider reserves and parallel admission intact. No paid launch required."]}}
+closed: "2026-12-16"
 ---
 
 # FEAT.638 — Make managed worker token caps opt-in

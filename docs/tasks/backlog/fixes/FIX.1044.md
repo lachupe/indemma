@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "211c67cc1a82 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.1044 — ground_model_smoke and ground_jobs_stress_smoke reach SecretWays' private caches (stale _sensitive, red on main)

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "729712f23253 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.1035 — Kit walls stand on open land at the tent camp (14415, 14417): the town wall the bake now lays

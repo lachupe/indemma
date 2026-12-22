@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.197"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.197 — thing_card_smoke red on main: the card under the room card, the chest under the HUD

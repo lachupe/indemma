@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "677e43bdc576 2026-12-15"
 proven: "19827fe5294c 2026-12-15 test_gate_syntax.py,test_py_tests.py,test_status_board.py,test_status_messages.py,test_status_store.py"
+closed: "2026-12-15"
 ---
 
 # FIX.1167 — Keep simulated main failures in gate tests off the live coordinator board

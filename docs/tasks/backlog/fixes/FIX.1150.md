@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "412091a45d5c 2026-12-15"
+closed: "2026-12-16"
 ---
 
 # FIX.1150 — Refresh framed buttons with the active palette and keep reopened dialogs in front

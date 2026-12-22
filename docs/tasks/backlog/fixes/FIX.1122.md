@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "aba1ac604d4f 2026-12-12"
+closed: "2026-12-16"
 ---
 
 # FIX.1122 — Settings: the keys section kept nothing after FIX.1113; settings_sections_smoke red on land/v021

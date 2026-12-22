@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "1107ec1eb9eb 2026-12-11"
 prove_by: "room_dossier_smoke,test_tiers_declared.py"
+closed: "2026-12-12"
 ---
 
 # FIX.1026 — The room dossier shows no Props in its Developer section

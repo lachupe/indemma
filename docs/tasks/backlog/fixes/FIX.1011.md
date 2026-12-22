@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0aa777e74a0a 2026-12-09"
+closed: "2026-12-12"
 ---
 
 # FIX.1011 — Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, between the Gates) with four guards: main thread loops in font fallback

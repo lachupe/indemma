@@ -9,6 +9,7 @@ source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "804-879"
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.121 Tall falls outdoors: a flat-topped table with sheer straight faces

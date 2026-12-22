@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.1022 — Ways over the ground: the plan is empty on a map the game loaded, so the way up climbs nothing (14975 up to 116235, 108025/109181)

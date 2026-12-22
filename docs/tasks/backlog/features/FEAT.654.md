@@ -10,6 +10,7 @@ verification: {}
 landed: "52609e699e5a 2026-12-17"
 implementers: ["bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485"]
 review: {"reviewer": "independent reviewer (not named)", "day": "2026-12-17", "sha": "52609e699e", "verdict": "land", "check": ["test_agent_skills.py", "test_context_pack.py"], "source": "<storage>/reviews/claude/feat-worker-context-1217.md, Re-review @ 52609e699e: VERDICT LAND", "landed": "52609e699e5a 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+closed: "2026-12-22"
 ---
 
 # FEAT.654 — Worker profiles and context packs: typed workers start small

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "e74d33b608f9 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1064 — Examining a mob from the dialog options writes its full equipment output into the log transcript

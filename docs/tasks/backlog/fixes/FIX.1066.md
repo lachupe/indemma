@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "a68996f6e0ce 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1066 — Treading water, the default body's head dips under the water's clearance; the water smoke measured swimmers against the bed

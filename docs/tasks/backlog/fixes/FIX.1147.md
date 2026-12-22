@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0fc5d52c029f 2026-12-15"
+closed: "2026-12-16"
 ---
 
 # FIX.1147 — Inset the pre-game controls and dismiss Start-up details when opening Settings

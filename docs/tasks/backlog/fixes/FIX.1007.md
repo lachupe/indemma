@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "8709a3f2dd55 2026-12-09"
 proven: "a987c55e3097 2026-12-09 test_edges_no_land.py"
+closed: "2026-12-09"
 ---
 
 # FIX.1007 — Gates fail when the test machine is busy: a Python test that runs Godot spends its 300 s limit waiting for a slot

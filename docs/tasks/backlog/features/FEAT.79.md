@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 legacy_id: "FEAT.79"
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FEAT.79 — Map editor: lost hand places shown (in-game marker, panel counter running mstale, ledger line); pack close blocks

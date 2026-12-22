@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.157"
 owner: "unassigned"
+closed: "2026-10-14"
 ---
 
 # FIX.157 — lighting_smoke red on main: a goblin_caves room not under rock

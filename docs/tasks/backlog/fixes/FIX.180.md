@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.180"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.180 — vertical_ways_smoke red on main: golden: 1 added, General (113256) up to Garden of the Ainur (112516) far

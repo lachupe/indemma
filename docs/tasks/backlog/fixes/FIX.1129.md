@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "4912b33eea58 2026-12-13"
 asked_user: "2026-12-16 4912b33eea58 c34d2df77d1acec8 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # FIX.1129 — Looting does not work (ground loot / click / dialog)

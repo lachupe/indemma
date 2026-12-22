@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "f8a22a00e044 2026-12-12"
+closed: "2026-12-16"
 ---
 
 # FIX.1099 — Land cuts over the shader's 16: 32 cuts on a play walk, nearest dropped 3 km away (FIX.879 back)

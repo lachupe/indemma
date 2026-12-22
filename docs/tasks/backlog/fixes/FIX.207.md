@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.207"
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.207 — Archet: the cottage row north of the Wishing Well seen without roofs (235..237,-90)

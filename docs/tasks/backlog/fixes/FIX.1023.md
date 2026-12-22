@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "ada391a4e665 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.1023 — A river's bank does not take the slope and shade of the floor across its side: both read 0 at 8556

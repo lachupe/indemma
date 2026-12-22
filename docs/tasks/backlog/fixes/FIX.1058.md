@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-10"
 ---
 
 # FIX.1058 — River bank at 8556: bank_profile gives no slope where terrain_smoke measures the land across

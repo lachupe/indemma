@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.172"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.172 — notables_smoke red on main: the notables' words (⌂ ☼) do not reach the room panel

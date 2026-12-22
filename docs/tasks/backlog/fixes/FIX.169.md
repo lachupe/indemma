@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.169"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.169 — instance_cache_smoke red on main: the node count does not come back every round (43881 -> 43894)

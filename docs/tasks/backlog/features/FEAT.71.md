@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/terrain"
 legacy_id: "FEAT.71"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # FEAT.71 — Real mountain cliffs: cut walls and table tops (Preikestolen, the Grey Mountains), first the Misty mountain top round 8237

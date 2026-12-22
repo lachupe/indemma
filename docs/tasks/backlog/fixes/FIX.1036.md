@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "304d37a64a5a 2026-12-10"
 proven: "470966baa114 2026-12-11 door_ways_down_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.1036 — door_ways_down_smoke: 12926's hidden way down is checked with discovery off, where the game knows every secret

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "a9205338bbbd 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.1056 — ground_jobs_stress_smoke: no room of level 0 in the box round 4657 has a road width in the baked ground table (after pkg16's layout through the store?)

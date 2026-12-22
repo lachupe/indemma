@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "fc5dee4fbdce 2026-12-12"
+closed: "2026-12-16"
 ---
 
 # FIX.1107 — town_sides red on main ca67ec5aba (release map tier)

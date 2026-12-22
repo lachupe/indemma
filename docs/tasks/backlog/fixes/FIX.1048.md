@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "43c31b45dd75 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.1048 — A player's own '#bind Middle on mob' no longer works on a people row (examine_popup_smoke red on main since FEAT.575's config tree)

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "a216bab89837 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1072 — under_bridge_smoke red on main since pkg25: bridge 5012's linked way end has no reach and no beside_deck

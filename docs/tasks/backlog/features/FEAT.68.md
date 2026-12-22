@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.63 (height/step4 before renumbering to FEAT.68)"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # FEAT.68 — Performance: keep the dressing (borders, filler forests), make it cheap: batching, LOD, building off the main thread

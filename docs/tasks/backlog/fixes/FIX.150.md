@@ -5,6 +5,7 @@ status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.150"
+closed: "2026-11-02"
 ---
 
 # FIX.150 — Dungeon draw distance shows false openings past the next room

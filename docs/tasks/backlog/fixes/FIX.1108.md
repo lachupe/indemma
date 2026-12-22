@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "6fd5a91f2586 2026-12-12"
+closed: "2026-12-16"
 ---
 
 # FIX.1108 — Release CI: native_store.py imports bake.shared.gzip_io but the store-libraries job checks out only tools/release (ModuleNotFoundError since c40ec2979d)

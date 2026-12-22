@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.162"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.162 — exit_directions_smoke red on main: golden: 6 added, 2 removed, the Bear Market (113272) and General (113256) in special:mume:874222

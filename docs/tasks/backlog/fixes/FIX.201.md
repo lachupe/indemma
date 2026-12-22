@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.201"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.201 — mapedit_request_smoke red on main: the fixture app has no window for GeometryEditor._exit_tree()

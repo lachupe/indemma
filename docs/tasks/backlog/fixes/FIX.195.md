@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.195"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.195 — effects_strip_smoke red on main: the group's place beside the frame

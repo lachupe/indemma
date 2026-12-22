@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "1ada065ba34e 2026-12-10"
 proven: "26e6b84f4c7c 2026-12-10 test_status_messages.py"
+closed: "2026-12-10"
 ---
 
 # FIX.1045 — test_status_messages: teardown rmtree races a git process in the temp store (Directory not empty on .git)

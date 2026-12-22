@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 legacy_id: "FEAT.77"
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FEAT.77 — Editor commands (m*, s*) only in developer mode: on by default on the user's machines (machine.conf), off in release

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "30003d975ba5 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.1017 — Shipped keys: R replies, F flees; the reply field picks the name with Up and Down

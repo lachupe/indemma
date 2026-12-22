@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.196"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.196 — room_card_smoke red on main: Description in the room shows no words

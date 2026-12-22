@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.148"
 owner: "unassigned"
+closed: "2026-10-14"
 ---
 
 # FIX.148 — Seven map-tier tests red on main since before 2026-10-13

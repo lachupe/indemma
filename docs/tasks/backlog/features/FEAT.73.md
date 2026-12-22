@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/height-field"
 legacy_id: "FEAT.73"
 owner: "unassigned"
+closed: "2026-10-26"
 ---
 
 # FEAT.73 — Miniatures: one seat per miniature, held by the stage, a wandering edge, the client reading it

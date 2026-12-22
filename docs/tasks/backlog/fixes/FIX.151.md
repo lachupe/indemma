@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.151"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.151 — sloping_runs_smoke red on main: a wall piece of 119969 stands 0.18 over its ground

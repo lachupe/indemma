@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "622ea7723c0f 2026-12-12"
 asked_user: "2026-12-16 622ea7723c0f 30ed83660e24a632 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # FIX.1091 — A way's head model sank by the way's floor_rise: the well and head_model() read two different way frames (5640, 5808, 13189)

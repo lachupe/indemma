@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-11"
 ---
 
 # FIX.1062 — A reading's water and ground cover inside a room are never drawn (Damp Tunnel 5593: the puddle, the green moss)

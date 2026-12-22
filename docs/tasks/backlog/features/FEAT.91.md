@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.91"
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FEAT.91 — Natural separators: clear, natural, varied barriers on closed sides

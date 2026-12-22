@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "93154f2ac247 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1078 — The hover card never comes: the room details window's host stays visible on the overlay layer

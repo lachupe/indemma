@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.174"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.174 — props_golden_smoke red on main: golden: 4 added, 10 changed (huts and houses gained by readings)

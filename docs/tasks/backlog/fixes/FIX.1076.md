@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "d290aa14d95e 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1076 — Inventory and equipment lag about 5 s and miss moves: a torch dragged to the hand never shows until the window reopens

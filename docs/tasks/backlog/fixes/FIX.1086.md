@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "fb1d27c6634d 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1086 — tooltips_smoke red on main: icon-only controls without a tooltip 50, ceiling 49

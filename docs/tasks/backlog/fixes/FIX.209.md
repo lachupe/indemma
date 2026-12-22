@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.209"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.209 — props_golden_smoke red on main: A Small Bridged Stream (1764)'s bridge evidence after FIX.50

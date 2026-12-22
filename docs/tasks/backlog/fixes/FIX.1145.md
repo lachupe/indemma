@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0fc5d52c029f 2026-12-15"
+closed: "2026-12-16"
 ---
 
 # FIX.1145 — Keep reader content and communication replies tied to the visible selection and session

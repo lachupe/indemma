@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.181"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.181 — exit_teardown_smoke red when tests run in parallel: startup.jsonl read while another Godot appends to it

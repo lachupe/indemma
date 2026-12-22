@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.166"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.166 — ground_edges_smoke red on main: six room|room seams between open grounds; cliff 875 east not said alike

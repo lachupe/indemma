@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 legacy_id: "FEAT.78"
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FEAT.78 — Map editor: rough moves with clashes (red grid, Squeeze button, mclashes), resolved before a pack closes

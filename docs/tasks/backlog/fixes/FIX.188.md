@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.188"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.188 — Hungry and thirsty no longer show in the lower-right effects strip

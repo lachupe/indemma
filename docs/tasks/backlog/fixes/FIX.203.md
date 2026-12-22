@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.203"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.203 — menu_smoke red on main: F5-F10 are skill cells now, not moved keys

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "a1c6f4414b4b 2026-12-12"
+closed: "2026-12-16"
 ---
 
 # FIX.1042 — way_placement_smoke red on main: a stale stacked-pair check and default ways in the south half

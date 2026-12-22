@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "933a35e5768d 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1067 — Holes' lids lost their place's stated roof (cut 14): Rivendell's white tile on the Bruinen path

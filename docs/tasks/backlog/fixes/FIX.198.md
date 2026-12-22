@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.198"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.198 — python_unittests red on main: stale Pandora layer and fixture (sunk counts, fixed); two place readings behind the FIX.131 found refresh (fixed, the looks kept)

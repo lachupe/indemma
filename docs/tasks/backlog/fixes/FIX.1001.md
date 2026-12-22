@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "6b36b691cf23 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.1001 — GPU readbacks left after FIX.994: meshes made without a kept CPU copy, and MultiMesh buffer reads

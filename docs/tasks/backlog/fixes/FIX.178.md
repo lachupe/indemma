@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.178"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.178 — terrain_smoke red on main: connected outdoor rooms not open, per-side overrides, R2c mask 1 wrong

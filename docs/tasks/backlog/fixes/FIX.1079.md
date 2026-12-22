@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "5e1b1ffa359a 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1079 — First-person riding: the horse runs ahead of the rider; rider and mount do not move as one

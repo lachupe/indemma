@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-19"
 ---
 
 # FIX.1102 — Ring 0 land off its height in 3.1% of cut quads after pkg29 (worst 2.44 at 3762,1191)

@@ -6,6 +6,7 @@ priority: "P3"
 area: "fix"
 legacy_id: "FIX.182"
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FIX.182 — Every release build warns found.json: rules changed; the rules' hash reads the .gd sources an export does not ship

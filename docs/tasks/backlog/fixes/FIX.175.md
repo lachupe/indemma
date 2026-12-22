@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.175"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.175 — room_sky_smoke red on main: Town roofs: 113272 Bear Market (roofed) is not indoors

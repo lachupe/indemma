@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.183"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FIX.183 — Idwar's profile portrait not drawn when connected

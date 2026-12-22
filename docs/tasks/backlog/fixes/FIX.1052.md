@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0d1619fcee07 2026-12-10"
+closed: "2026-12-12"
 ---
 
 # FIX.1052 — Main red: local_spaces_smoke: pick on high-in-a-tree at 117063 lands on room 118054

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "ad0a4f8f5752 2026-12-12"
+closed: "2026-12-16"
 ---
 
 # FIX.1110 — Compatibility colour space: cover_clutter, cave_formation and road_surface through colour_space.gdshaderinc

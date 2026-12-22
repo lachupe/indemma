@@ -7,6 +7,7 @@ area: "animation"
 legacy_id: "FEAT.30 (dressing branch, 2026-10-14; renumbered 64 on landing)"
 owner: "unassigned"
 source: "User request in conversation, 2026-10-14"
+closed: "2026-10-25"
 ---
 
 # FEAT.64 — Full Universal Animation Library: install the paid tier and wire its weapon clips

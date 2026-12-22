@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.160"
 owner: "unassigned"
+closed: "2026-10-25"
 ---
 
 # FIX.160 — catacomb_entrance_smoke red on main: the catacomb (13328, 13332) is not the way down; 3965's prop out of bounds

@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 legacy_id: "FEAT.82"
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FEAT.82 — Map editor: a formatted help page for every editor command and pointer action

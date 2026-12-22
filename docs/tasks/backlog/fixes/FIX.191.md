@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.191"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.191 — ground_model_smoke red on main: the geometry editor's step (--only=editor) is never taken up within 1200 frames

@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 legacy_id: "FEAT.81"
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FEAT.81 — Map editor: mstorey N and mheight above/level/at: two height commands, marked needs bake

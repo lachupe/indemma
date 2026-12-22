@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.155"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.155 — big_places_smoke red on main: Fornost is an instance of 171 rooms, not 152, and five King's Road / wall ruin rooms left the world

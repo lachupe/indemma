@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.199"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.199 — log_off_smoke red on main: the character select's `list` after a rent counted as typed

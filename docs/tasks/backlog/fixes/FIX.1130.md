@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "386573bf0a47 2026-12-13"
 asked_user: "2026-12-16 386573bf0a47 dc1ba0b02265e78f the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # FIX.1130 — Client Settings UI: overlapping lines, stray footer help wall, offline-1 label, and class preset reset

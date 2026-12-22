@@ -6,6 +6,7 @@ priority: "P1"
 area: "feature"
 legacy_id: "FEAT.84"
 owner: "unassigned"
+closed: "2026-11-03"
 ---
 
 # FEAT.84 — Map editor: Portals you see and drag; smerge and ssplit

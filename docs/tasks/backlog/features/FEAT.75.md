@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.75"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # FEAT.75 — Graphics: Trees by model set, a Tree shadows row, kit trees in every tree

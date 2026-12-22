@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "a4e9eec18c4f 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1006 — Profile selector: the Role column says only "plays Idwar", repeating the profile's name

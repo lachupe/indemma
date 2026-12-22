@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.156"
 owner: "unassigned"
+closed: "2026-10-14"
 ---
 
 # FIX.156 — readings_rule_fixes_smoke red on main: A Lonely Flet (mume:2401953) is no longer the survey's tree climb

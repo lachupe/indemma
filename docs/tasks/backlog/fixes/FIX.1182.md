@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 superseded_by: "FIX.974"
+closed: "2026-12-21"
 ---
 
 # FIX.1182 — Cave room 37221: surround rock lies under its floor (sloping_runs_smoke, parked tier)

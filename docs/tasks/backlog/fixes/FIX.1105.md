@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FIX.1126"
+closed: "2026-12-21"
 ---
 
 # FIX.1105 — A goblin in 7829 stands in the stairwell at rest (red since 9e6194950)

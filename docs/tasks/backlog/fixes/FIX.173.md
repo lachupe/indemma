@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.173"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.173 — presentation_smoke@capture red on main: a river's bank by a field is not a hedge (capture tier)

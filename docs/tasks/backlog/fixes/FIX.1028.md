@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "a8ce4f41ef7b 2026-12-11"
 proven: "5d1811bed312 2026-12-11 lighting_smoke"
+closed: "2026-12-11"
 ---
 
 # FIX.1028 — The light, sky and lamp rules are unguarded: their test's made-up maps are never baked (56 checks)

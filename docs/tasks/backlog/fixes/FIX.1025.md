@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "a3b3b3b4be16 2026-12-18"
 proven: "db257bb212d9 2026-12-18 plans_late_smoke"
+closed: "2026-12-18"
 ---
 
 # FIX.1025 — The Treetop Enclave, a storey over the grove, is not built ahead among the grove's rooms

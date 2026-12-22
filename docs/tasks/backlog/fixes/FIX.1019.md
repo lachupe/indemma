@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "103cc03a870b 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1019 — Ceilings on the new bake: a read rise is not drawn under the room above's cap, and ceilings hang over openings onto nothing (34285, 37246)

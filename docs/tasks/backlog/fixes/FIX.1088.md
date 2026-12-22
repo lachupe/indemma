@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "737224877801 2026-12-11"
 proven: "029e8c91f8ff 2026-12-11 variance_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.1088 — variance_smoke measures an unbaked map: it loads the map and layers by hand, so no baked looks or grounds; opened as the game opens it, 9 checks go red

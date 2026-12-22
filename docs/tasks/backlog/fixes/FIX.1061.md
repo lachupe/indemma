@@ -7,6 +7,7 @@ area: "bake/edges"
 renamed_from: []
 owner: "unassigned"
 landed: "40b442b0fe87 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.1061 — A hand-placed cave mouth's door leaf and cover stand at the side's middle, not in the mouth (5706 west mossydoor flying)

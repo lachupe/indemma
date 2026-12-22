@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 legacy_id: "FIX.208"
 owner: "unassigned"
+closed: "2026-10-15"
 ---
 
 # FIX.208 — python_unittests red on main: the Rivendell place reading lacks Crazy Wizard's Hut after FIX.89's found refresh

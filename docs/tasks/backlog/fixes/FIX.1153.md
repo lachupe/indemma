@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "412091a45d5c 2026-12-15"
+closed: "2026-12-16"
 ---
 
 # FIX.1153 — Keep tall profile forms inside the available window on compact displays

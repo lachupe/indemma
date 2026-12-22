@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "412091a45d5c 2026-12-15"
+closed: "2026-12-16"
 ---
 
 # FIX.1151 — Keep combat notices readable and correctly targeted during bursts
