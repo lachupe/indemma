@@ -56,3 +56,7 @@ Blockers / unverified: the smokes have not run on the change yet
 ## Proof, 2026-12-22
 
 room_tiles_smoke and kit_load_smoke passed on feat/707-play-server @ 2d2a797896 (main merged in). Fresh review: LAND. The third check, tools/play_server.py check with the real client, is queued.
+
+## Hand-over, 2026-12-22
+
+feat/707-play-server @ 5456c30309, main 4d94045b67 merged in, no bake. room_tiles_smoke and kit_load_smoke pass; tests.test_play_server and tests.test_status_play 40 pass; the plans whole-session (12 steps) and data-flow (10 steps) pass with the real client against the stand-in MUME, nobody present; fresh review: LAND after two looks. No single gate, by the coordinator's rule of the night. Open: the attended login and the look-only session on mume.org need the player.
