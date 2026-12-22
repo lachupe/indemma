@@ -1,0 +1,279 @@
+"""The made-up world of the rehearsal bake (tools/rehearsal.py): a small map, its hand layers and its own Arda, laid out as a checkout of its own.
+
+The folder holds copies of bake/, tools/ and the data tables, and links to the rest of the checkout it was made from, so every path a step
+takes from its own place in the tree (the map, the overlays, data/world, the store beside the checkout) lies inside the folder. The hand
+layers that name rooms are the shipped ones with every row taken out, and the made-up rows laid in."""
+from __future__ import annotations
+
+import gzip
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, PROJECT)
+
+OWN = ("bake", "data", "tools")
+LAID = ("data/map", "data/world", "data/overlays")
+WORLD_KEPT = ("rule_settings.json",)
+WORLD_EMPTIED = ("features.json.gz", "features_hand.json", "massifs.json", "mouths_hand.json", "terrain_facts_hand.json", "map_lineage.json")
+VALE, HOLLOW = "the Made-up Vale", "the Made-up Hollow"
+HEIGHTS = "made-up-heights"
+CAVE, HOUSE = "space:made-up-hollow", "space:a-cosy-kitchen"
+LANE, FORD, END, RIVER_W, RIVER_M, RIVER_E, FIELD, OAKS, SLOPE, CRAG = ("900001", "900002", "900003", "900004", "900005", "900006", "900007", "900008",
+                                                                       "900009", "900010")
+KITCHEN, LOFT, HALL, PASSAGE, PIT = "900011", "900012", "900013", "900014", "900015"
+BACK = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}
+
+ROOMS = {
+    LANE: ("A Quiet Lane", VALE, "ROAD", (0, 0, 0), "A narrow lane of packed earth runs east between low hedges."),
+    FORD: ("A Lane above the River", VALE, "ROAD", (1, 0, 0), "The lane follows the river, which runs just south of it."),
+    END: ("The Lane's End", VALE, "ROAD", (2, 0, 0), "The lane ends before the door of a small cottage."),
+    RIVER_W: ("A Slow River", VALE, "WATER", (0, -1, 0), "The river flows slowly east."),
+    RIVER_M: ("A Slow River", VALE, "WATER", (1, -1, 0), "The river flows slowly east."),
+    RIVER_E: ("A Slow River", VALE, "WATER", (2, -1, 0), "The river flows slowly east."),
+    FIELD: ("A Grassy Field", VALE, "FIELD", (0, 1, 0), "Tall grass covers the field."),
+    OAKS: ("A Stand of Oaks", VALE, "FOREST", (1, 1, 0), "Old oaks stand close together here."),
+    SLOPE: ("A Rocky Slope", VALE, "HILLS", (2, 1, 0), "The slope rises steeply to the north. A dark opening gapes in the rock."),
+    CRAG: ("A Bare Crag", VALE, "MOUNTAINS", (2, 1, 1), "Wind blows over the bare rock high above the slope."),
+    KITCHEN: ("A Cosy Kitchen", VALE, "INDOORS", (3, 0, 0), "A wooden table and two chairs stand before the hearth. A ladder leads up."),
+    LOFT: ("A Small Loft", VALE, "INDOORS", (3, 0, 1), "A narrow bed stands under the roof."),
+    HALL: ("A Dark Cave", HOLLOW, "CAVERN", (2, 2, 0), "Stalagmites and pale flowstone fill this cave of grey limestone."),
+    PASSAGE: ("A Sloping Passage", HOLLOW, "TUNNEL", (2, 3, 0), "The tunnel slopes over broken slabs. Dirt and mud cover the floor."),
+    PIT: ("A Black Pit", HOLLOW, "CAVERN", (2, 3, -1), "Cold water drips on the smooth stone."),
+}
+WAYS = (
+    (LANE, "east", FORD, {}), (FORD, "east", END, {}), (LANE, "north", FIELD, {}), (FIELD, "east", OAKS, {}), (OAKS, "east", SLOPE, {}),
+    (END, "north", SLOPE, {}), (FORD, "south", RIVER_M, {}), (RIVER_W, "east", RIVER_M, {}), (RIVER_M, "east", RIVER_E, {}),
+    (SLOPE, "up", CRAG, {}), (END, "east", KITCHEN, {"door": "door"}), (KITCHEN, "up", LOFT, {}), (SLOPE, "north", HALL, {}),
+    (HALL, "north", PASSAGE, {}), (PASSAGE, "down", PIT, {}),
+)
+INSIDE = {KITCHEN: HOUSE, LOFT: HOUSE, HALL: CAVE, PASSAGE: CAVE, PIT: CAVE}
+SPACES = {
+    HOUSE: {"family": "house", "kind": "house", "icon": "house", "front": (END, "east"), "display": "miniature", "name": "A Cosy Kitchen", "number": 1},
+    CAVE: {"family": "cave", "kind": "cave", "icon": "cave", "front": (SLOPE, "north"), "display": "instance", "name": "A Dark Cave", "number": 2},
+}
+CHAMBERS = (HALL, PIT)
+BOX = {"west": -14, "east": 17, "south": -13, "north": 14, "ground_texels_per_room": 2}
+ARDA_SIDE = 400
+ARDA_METRES = 2001300.0
+
+
+class World:
+    """The made-up map as rows: `rooms` {id: (name, area, terrain, cell, words)} and `ways` [(room, direction, far room, {door})]."""
+
+    def __init__(self, rooms=None, ways=None):
+        self.rooms = dict(ROOMS if rooms is None else rooms)
+        self.ways = [tuple(way) for way in (WAYS if ways is None else ways)]
+
+    def edited(self):
+        """The map after one edit: a room moved, an exit given a door, a room gone."""
+        rooms = dict(self.rooms)
+        name, area, terrain, (x, y, z), words = rooms[OAKS]
+        rooms[OAKS] = (name, area, terrain, (x, y + 1, z), words)
+        del rooms[PIT]
+        ways = [(a, d, b, {"door": "gate"} if (a, b) == (LANE, FIELD) else more) for a, d, b, more in self.ways if PIT not in (a, b)]
+        return World(rooms, ways)
+
+
+def server(room):
+    return str(int(room) + 1000000)
+
+
+def key(room):
+    from bake.shared import keys
+    return keys.room_key(room, server(room))
+
+
+def seed(world):
+    from bake.shared import map_seed
+    made = []
+    for room, (name, area, terrain, cell, words) in world.rooms.items():
+        items = [("id", room), ("name", name), ("area", area), ("terrain", terrain), ("coord", "%d %d %d" % cell)]
+        for a, side, b, more in world.ways:
+            for own, d, far in ((a, side, b), (b, BACK[side], a)):
+                if own == room:
+                    door = [("exitflag", "DOOR"), ("doorname", more["door"])] if "door" in more else []
+                    items.append(("exit", map_seed.Exit(d, [("to", far)] + door)))
+        made.append(map_seed.Room(key(room), items + [("description", words)]))
+    return map_seed.Seed([("type", "mmapper2xml"), ("version", "1.0.0"), ("position", "0 0 0")], made, [])
+
+
+def bases(world):
+    """{space: the least cell of its rooms}, its frame's origin."""
+    out = {}
+    for space in SPACES:
+        cells = [world.rooms[room][3] for room, held in INSIDE.items() if held == space and room in world.rooms]
+        out[space] = [min(c[i] for c in cells) for i in range(3)]
+    return out
+
+
+def found(world):
+    """The found layer of the made-up map: its two local spaces, the bake's section and the rooms' sky and masonry; the stamps are set by stamp()."""
+    spaces, baked, base = {}, {}, bases(world)
+    for space, row in SPACES.items():
+        rooms = [room for room, held in INSIDE.items() if held == space and room in world.rooms]
+        a, side = row["front"]
+        x, y, _z = world.rooms[a][3]
+        dx, dy = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}[side]
+        dug = row["family"] == "cave"
+        spaces[space] = {"dark": False, "depth": 1, "evidence": "made up", "family": row["family"], "flags": [], "frame": {"base": base[space]},
+                         "front": "%s %s" % (key(a), side), "icon": row["icon"], "kind": row["kind"], "name": row["name"], "name_by": "its entrance",
+                         "notes": [], "number": row["number"], "open": False, "origin": "rule", "parent": "", "rooms": [key(room) for room in rooms],
+                         "rule": row["family"], "rule_id": "S-8" if dug else "S-7", "rules": [row["family"]],
+                         "skies": {"open": 0, "roofed": 0 if dug else len(rooms), "underground": len(rooms) if dug else 0}}
+        far = next(b for r, d, b, _more in world.ways if (r, d) == (a, side))
+        baked[space] = {"display": row["display"], "family": row["family"], "floor_by": "room", "footprint": [], "front": "%s %s" % (a, side), "front_room": a,
+                        "origin": "rule", "rooms": rooms, "rule": row["family"], "portals": [
+                            {"at": [x + dx * 0.281, y + dy * 0.281], "by": "front", "cells": [], "dir": side, "display": row["display"], "facing": 270 if dx else 180,
+                             "front": True, "icon": row["icon"], "key": "%s %s" % (a, side), "look": "model" if dug else "window", "room": a,
+                             "size": [0.438, 0.438], "storey": 0, "to": far}]}
+    dug = [room for room, space in INSIDE.items() if space == CAVE and room in world.rooms]
+    return {"schema": 4, "world": "mume", "found": {"format": 1, "steps": "1-5", "tool": 1}, "held": {}, "retired": [], "rooms": {}, "spaces": spaces,
+            "bake": {"schema": 1, "aloft": [], "held": len(INSIDE), "land_rooms": {}, "levels": {}, "map": "map", "paths": {}, "positions": {},
+                     "realised": {}, "rects": {}, "rooms": len(world.rooms), "spaces": baked, "streets": {}},
+            "facts": {"aloft": [], "chamber": [key(room) for room in CHAMBERS if room in world.rooms], "maze": [],
+                      "masonry": {key(room): {"cut_kit": "", "drawer": "shell", "finish": "natural", "hewn": False, "masonry": "natural"} for room in dug},
+                      "sky": {key(room): "underground" for room in dug}}}
+
+
+def emptied(doc):
+    """A hand layer with every row taken out: its tables and lists empty, its words, numbers and the terrain's rows kept."""
+    keep = ("_comment", "about", "what", "terrain", "regions", "anchors")
+    return {name: value if name in keep or not isinstance(value, (dict, list)) else type(value)() for name, value in doc.items()}
+
+
+def read_json(path):
+    with (gzip.open if path.endswith(".gz") else open)(path, "rt", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def write_json(path, doc):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    data = json.dumps(doc, ensure_ascii=False, indent=1, sort_keys=True).encode()
+    with open(path, "wb") as handle:
+        handle.write(gzip.compress(data, mtime=0) if path.endswith(".gz") else data)
+
+
+def recipe():
+    """The bake's recipe (data/world/bake.json) for the made-up box: its rules and numbers kept, every row that names a room taken out."""
+    doc = read_json(os.path.join(PROJECT, "data/world/bake.json"))
+    centre = ARDA_METRES / 2.0
+    corners = ((LANE, 0, 0), (END, 2, 0), (FIELD, 0, 1), (CRAG, 2, 1))
+    doc["box"] = dict(BOX)
+    doc["named"] = [{"name": ROOMS[room][0], "mume": {"rooms": [int(room)]}, "arda": {"at": [centre + x * 1500.0, centre + y * 1500.0]}, "kind": "point"}
+                    for room, x, y in corners]
+    doc["rivers"], doc["roads"], doc["coast"] = {}, [], {}
+    heights = doc["heights"]
+    for name in ("lifts", "silent", "seats", "storey_zero", "storey_keep"):
+        heights[name] = []
+    doc["facts"]["areas"] = {HEIGHTS: {"prior": "relief"}}
+    return doc
+
+
+def areas():
+    return {"schema": 1, "about": "made up", "areas": [
+        {"name": HEIGHTS, "title": "The heights over the made-up vale", "kind": "surface", "step": 2.3, "draft": False, "rooms": [key(SLOPE), key(CRAG)]}]}
+
+
+def relief(world):
+    """The relief reading of the made-up heights: how high each of its rooms stands, and the field below as its ring."""
+    rows = {}
+    for room, height in ((SLOPE, 24.0), (CRAG, 34.0)):
+        name, _area, terrain, (x, y, _z), _words = world.rooms[room]
+        rows[key(room)] = {"name": name, "at": [x, y], "terrain": terrain, "height": height, "zone": {"floor": 18.0, "summit": 40.0}}
+    name, _area, _terrain, (x, y, _z), _words = world.rooms[FIELD]
+    return {"schema": 2, "draft": False, "generated_by": "made up", "area": HEIGHTS, "with": [], "inputs": {}, "rooms": rows,
+            "ring": [{"room": key(FIELD), "name": name, "at": [x, y], "height": 20.0}], "climbs": [],
+            "cues": [{"room": key(CRAG), "dir": "n", "kind": "high", "at": [2, 2], "height": 40.0}]}
+
+
+def write_shapes(folder, name, rows=()):
+    """An ME-GIS layer `name` of `rows` (a list of points each) as polylines: NAME and TYPE empty."""
+    import struct
+    kind = 5 if name in ("Forests", "Lakes", "Wetlands02") else 3
+    records = b""
+    for at, points in enumerate(rows, 1):
+        xs, ys = [p[0] for p in points], [p[1] for p in points]
+        body = struct.pack("<i4d2i", kind, min(xs), min(ys), max(xs), max(ys), 1, len(points)) + struct.pack("<i", 0)
+        body += b"".join(struct.pack("<2d", *p) for p in points)
+        records += struct.pack(">2i", at, len(body) // 2) + body
+    head = struct.pack(">7i", 9994, 0, 0, 0, 0, 0, (100 + len(records)) // 2) + struct.pack("<2i", 1000, kind) + struct.pack("<8d", *([0.0] * 8))
+    with open(os.path.join(folder, name + ".shp"), "wb") as handle:
+        handle.write(head + records)
+    fields = (("NAME", 24), ("TYPE", 12))
+    size = 1 + sum(width for _name, width in fields)
+    table = struct.pack("<4BiHH20x", 3, 24, 1, 1, len(rows), 32 + 32 * len(fields) + 1, size)
+    table += b"".join(label.encode().ljust(11, b"\0") + b"C" + b"\0" * 4 + bytes((width, 0)) + b"\0" * 14 for label, width in fields) + b"\r"
+    with open(os.path.join(folder, name + ".dbf"), "wb") as handle:
+        handle.write(table + (b" " * size) * len(rows) + b"\x1a")
+
+
+def write_arda(folder):
+    """A small Arda: land everywhere, higher in the north, and one far wood, lake and road."""
+    from PIL import Image
+    dem, gis = os.path.join(folder, "arda-dem"), os.path.join(folder, "me-gis")
+    os.makedirs(dem)
+    os.makedirs(gis)
+    picture = Image.new("L", (ARDA_SIDE, ARDA_SIDE))
+    picture.putdata([60 - 20 * row // ARDA_SIDE for row in range(ARDA_SIDE) for _column in range(ARDA_SIDE)])
+    picture.save(os.path.join(dem, "dem.jpg"), quality=95)
+    c = ARDA_METRES / 2.0
+    square = lambda x, y, r: [(x - r, y - r), (x - r, y + r), (x + r, y + r), (x + r, y - r), (x - r, y - r)]
+    layers = {"Forests": [square(c - 9000, c + 6000, 3000)], "Lakes": [square(c + 9000, c - 7000, 1500)], "Wetlands02": [], "Rivers": [],
+              "Roads": [[(c - 15000, c - 9000), (c + 15000, c - 9000)]]}
+    for name, rows in layers.items():
+        write_shapes(gis, name, rows)
+
+
+def stamp(root):
+    """The found layer's stamps set to the made-up layers' own fingerprints, by the check the release starts with (found_fresh.py)."""
+    code = ("import json, sys\nfrom bake.layout_py import found_fresh as f\nprint(json.dumps(f.current_stamps(sys.argv[1])))")
+    said = subprocess.run([sys.executable, "-c", code, os.path.join(root, "data", "map")], cwd=root, check=True, stdout=subprocess.PIPE, text=True).stdout
+    now, path = json.loads(said), os.path.join(root, "data/overlays/found.json")
+    doc = read_json(path)
+    doc["found"].update(rules=now["rules"], layers={"rule_inputs": now["rule_inputs"], "layout_inputs": now["layout_inputs"]})
+    doc["bake"]["layers"] = now["layout_inputs"]
+    write_json(path, doc)
+
+
+def lay_map(root, world):
+    """The map and what is made from it (the found layer, the relief reading) of `world` laid into the checkout at `root`."""
+    from bake.shared import map_seed
+    folder = os.path.join(root, "data", "map")
+    shutil.rmtree(folder, ignore_errors=True)
+    map_seed.write(folder, seed(world))
+    write_json(os.path.join(root, "data/overlays/found.json"), found(world))
+    write_json(os.path.join(root, "data/world/relief.json"), relief(world))
+    stamp(root)
+
+
+def make(root):
+    """The made-up checkout at `root`, a folder that is not there yet, with its Arda beside it; the environment its bake runs in."""
+    tracked = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", *OWN], cwd=PROJECT, check=True, stdout=subprocess.PIPE, text=True).stdout.split("\0")
+    for rel in tracked:
+        source = os.path.join(PROJECT, rel)
+        if rel and os.path.isfile(source) and not any(rel.startswith(laid + "/") for laid in LAID):
+            target = os.path.join(root, rel)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copy2(source, target)
+    top = subprocess.run(["git", "ls-tree", "--name-only", "HEAD"], cwd=PROJECT, check=True, stdout=subprocess.PIPE, text=True).stdout.split("\n")
+    for name in top:
+        if name and name not in OWN and not name.startswith("."):
+            os.symlink(os.path.join(PROJECT, name), os.path.join(root, name))
+    overlays = os.path.join(PROJECT, "data", "overlays")
+    for name in sorted(os.listdir(overlays)):
+        if name.endswith((".json", ".json.gz")) and name != "found.json":
+            write_json(os.path.join(root, "data/overlays", name), emptied(read_json(os.path.join(overlays, name))))
+    os.makedirs(os.path.join(root, "data/world/readings"))
+    for name in WORLD_KEPT:
+        shutil.copy2(os.path.join(PROJECT, "data/world", name), os.path.join(root, "data/world", name))
+    for name in WORLD_EMPTIED:
+        write_json(os.path.join(root, "data/world", name), emptied(read_json(os.path.join(PROJECT, "data/world", name))))
+    write_json(os.path.join(root, "data/world/bake.json"), recipe())
+    write_json(os.path.join(root, "data/world/pandora_areas.json"), areas())
+    store = os.path.join(os.path.dirname(root), "store")
+    write_arda(os.path.join(store, "arda"))
+    return store
