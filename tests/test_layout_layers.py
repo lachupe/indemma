@@ -4,6 +4,7 @@ a nested space whichever way the run knows its ways: placed by the rules (3l, 6e
     python3 -m unittest tests.test_layout_layers
 """
 import ast
+import gzip
 import inspect
 import json
 import os
@@ -14,12 +15,15 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.layout import baked_layout  # noqa: E402
+from bake import step_folders  # noqa: E402
+from bake.layout import baked_layout, room_rows, transform_layout  # noqa: E402
 from bake.layout_py import layout_load, map_layout, overlay_load, space_rules_load  # noqa: E402
 from bake.layout_rooms import solve  # noqa: E402
 from bake.room_rules.room_facts.overlay import Overlay  # noqa: E402
-from bake.shared import overlay_defaults  # noqa: E402
+from bake.shared import overlay_defaults, paths  # noqa: E402
+from bake.shared import store as piece_store  # noqa: E402
 from bake.tools import layout_pieces  # noqa: E402
+from bake.verification import checks  # noqa: E402
 from bake.ways import land_ways, placed_ways  # noqa: E402
 from tests.test_room_facts import write_map  # noqa: E402
 
@@ -130,7 +134,7 @@ class AMoveInTheHandLayer(unittest.TestCase):
         moved = {"rooms": {"mume:105": {"local": {"space": CAVE, "at": [22, 0, -1]}}}}
         with tempfile.TemporaryDirectory() as folder:
             still, hand = (Small(os.path.join(folder, name), hand=said).by_both_paths() for name, said in (("still", None), ("hand", moved)))
-        for before, after in zip(still, hand):
+        for before, after in zip(still, hand, strict=True):
             self.assertEqual(place_of(after.state.layout, "5"), (22, 0, -1))
             self.assertNotEqual(place_of(before.state.layout, "5"), place_of(after.state.layout, "5"))
             self.assertEqual(place_of(before.state.layout, "4"), place_of(after.state.layout, "4"))
@@ -144,6 +148,65 @@ class OnePlace(unittest.TestCase):
                 coords = {str(room): entry[4] for room, entry in rooms().items()}
                 self.assertEqual({placed.frame_of(room) for room in ("4", "5")}, {CAVE})
                 self.assertEqual(layout_pieces.differences({}, placed, read, coords), [])
+
+
+class OnlyTheLayout(checks.Verdicts):
+    def run(self, name, fn, records, code=""):
+        if name == "layout_pieces":
+            super().run(name, fn, records, code)
+
+
+class TheReleaseCheck(unittest.TestCase):
+    """The release check layout_pieces on a store that holds step 8s's layout and step 8's, and a folder with the files made of step 8's."""
+
+    def setUp(self):
+        held = tempfile.TemporaryDirectory()
+        self.addCleanup(held.cleanup)
+        self.tmp, self.folder = held.name, os.path.join(held.name, "world")
+        for name in ("still", "moved", "world"):
+            os.makedirs(os.path.join(self.tmp, name))
+        still = Small(os.path.join(self.tmp, "still"))
+        env = mock.patch.dict(os.environ, {"MUME_BAKE_STORE": os.path.join(self.tmp, "store", "pieces.sqlite"),
+                                           "MUME_CACHE": os.path.join(self.tmp, "cache"), "MUME_MAP": still.map})
+        env.start()
+        self.addCleanup(env.stop)
+        seated, laid = still.by_both_paths()
+        self.lay(seated, baked_layout.SEAT)
+        self.lay(laid, baked_layout.WORLD)
+        files = {transform_layout.OUT: b"layout", room_rows.OUT: b"rows", "world.json": b"{}", "edges.json.gz": gzip.compress(b'{"world": {}}')}
+        for name, data in files.items():
+            with open(os.path.join(self.folder, name), "wb") as handle:
+                handle.write(data)
+        store = piece_store.Store(paths.bake_store())
+        with store.tx() as tx:
+            transform_layout.record_files(tx, files[transform_layout.OUT], files[room_rows.OUT])
+        store.close()
+
+    @staticmethod
+    def lay(made, stage):
+        store = piece_store.Store(paths.bake_store())
+        transform_layout.put(store, land_ways.baked_ways(made), stage)
+        store.close()
+
+    def verdict(self):
+        pieces = OnlyTheLayout(quiet=True)
+        records = checks.verify_fine(self.folder, quiet=True, pieces=pieces, exported=True)
+        pieces.done()
+        row, = [record for record in records if record["check"] == "layout_pieces"]
+        return pieces.ran, row["ok"]
+
+    def test_the_verify_steps_row_names_every_piece_kind_the_check_reads(self):
+        with piece_store.recording() as record:
+            self.assertEqual(layout_pieces.of_folder(self.folder), [])
+        self.assertIn(baked_layout.kind_of(baked_layout.ROOM, baked_layout.SEAT), record.read)
+        self.assertEqual(record.read - set(step_folders.kind_reads("10")), set())
+
+    def test_a_kept_verdict_ends_when_only_the_layout_of_the_ways_changed(self):
+        self.assertEqual(self.verdict(), (["layout_pieces"], True))
+        self.assertEqual(self.verdict(), ([], True))
+        moved = Small(os.path.join(self.tmp, "moved"), hand={"rooms": {"mume:105": {"local": {"space": CAVE, "at": [22, 0, -1]}}}})
+        self.lay(moved.placed_by_the_rules(), baked_layout.SEAT)
+        self.assertEqual(self.verdict(), (["layout_pieces"], False))
 
 
 if __name__ == "__main__":

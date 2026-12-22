@@ -15,7 +15,7 @@ sys.path[:0] = [os.path.dirname(TESTS), TESTS]
 
 from bake.layout_py import found_tool  # noqa: E402
 from bake.layout_py import map_layout as ml  # noqa: E402
-from bake.layout_py import found_match, layout_found, layout_placement, overlay_bake, overlay_load  # noqa: E402
+from bake.layout_py import found_match, layout_found, layout_placement, overlay_bake  # noqa: E402
 from bake.layout_py import godot_values as gv  # noqa: E402
 from bake.layout_py.godot_values import GodotObject, Vector3i  # noqa: E402
 from bake.shared import game_file, godot_bytes  # noqa: E402

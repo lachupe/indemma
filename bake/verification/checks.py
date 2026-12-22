@@ -86,6 +86,16 @@ def ledges_code(ledges, pieces):
     return "ledges:%d" % seq
 
 
+def layouts_code(exported, pieces):
+    from bake.layout import baked_layout
+    code = "exported" if exported else ""
+    if pieces is None:
+        return code
+    kinds = [baked_layout.kind_of(kind, baked_layout.SEAT) for kind in (baked_layout.FIELD, baked_layout.ROOM, baked_layout.SPACE)]
+    seqs = pieces.d.store.reader().seqs(kinds)
+    return " ".join([code] + ["%s:%d" % (kind, seqs[kind]) for kind in kinds])
+
+
 def ledge_faults(entry, shipped, planned_in_file=None):
     """The ledges a bake shipped against those planned (the release's two stages, docs/current/bake-pipeline.md): `entry` world.json's
     `ledges`, `shipped` the courses in its ledges.json, `planned_in_file` the ledge_course pieces release step 6w planned (None: not
@@ -553,7 +563,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     run("ground", lambda: verify_ground(folder, expect))
     run("ground_ways", lambda: verify_ground_ways(folder, w.fine(), w.world(), expect))
     run("seats", lambda: verify_seats(folder, expect))
-    run("layout_pieces", lambda: verify_layout_pieces(folder, expect, exported), "exported" if exported else "")
+    run("layout_pieces", lambda: verify_layout_pieces(folder, expect, exported), layouts_code(exported, pieces))
     run("land_faces", lambda: verify_land_faces(folder, w.world(), expect))
     run("statements", statements)
     run("guarantees", lambda: verify_guarantees(folder, expect))
