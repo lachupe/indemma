@@ -23,65 +23,23 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 - [0508 — Pass on the user's words, ask in game terms, decide small unseen things yourself](0508-pass-on-the-user-s-words-ask-in-game-terms-decide-small-unseen-things.md) · accepted · process, communication, map-edits, rooms
 - [0019 — Remove a class of bug at its source; never fix one case at a time](0019-remove-bug-class-at-source.md) · accepted · process, architecture, bugs
-- [0021 — Tests guard rules, not map state](0021-tests-guard-rules.md) · accepted · tests, process
 - [0022 — No absolute paths in committed files; machine facts live in machine.conf](0022-no-absolute-paths.md) · accepted · tooling, process
-- [0025 — The full verifier runs at night or when the user asks](0025-verifier-at-night-or-asked.md) · accepted · tests, verifier, process
-- [0027 — After a landing, the user's own checkout is brought current](0027-users-checkout-current.md) · accepted · process, landing
-- [0029 — Follow-up improvements to an accepted feature land without waiting for the user's look](0029-improvements-land-without-look.md) · accepted · process, acceptance
-- [0032 — A ratchet rises only by the user's word, never to land a package](0032-ratchets-rise-only-by-users-word.md) · accepted · tests, ratchets, process
-- [0037 — Outdated, duplicate or drifted tests are removed, not repaired](0037-remove-outdated-tests.md) · accepted · tests, process
-- [0049 — Write the code and delete the old paths first, then one check round](0049-code-first-one-check-round.md) · accepted · process, bake, tests
-- [0057 — Docs and ticket-record branches land without tests](0057-docs-land-without-tests.md) · accepted · landing, docs, process
-- [0063 — No ticket reaches the user's acceptance unchecked: a verifier judges its pictures](0063-verify-tickets-on-pictures.md) · accepted, revised in part by 0370 · acceptance, tests, process
-- [0064 — A ticket is judged on the whole room, never only the side or line it names](0064-judge-the-whole-room.md) · accepted, revised in part by 0370 · acceptance, map-edits, process
-- [0070 — Iterate a bake change on pictures; run the tests once the look is right](0070-pictures-then-tests.md) · accepted · process, bake, tests, pictures
-- [0080 — One gate, one bake: test the code before the bake, bake once, land that bake](0080-one-gate-one-bake.md) · accepted · process, bake, landing, tests
 - [0514 — The knowledge repository holds game and lore studies, stays private and whole](0514-the-knowledge-repository-holds-game-and-lore-studies-stays-private-and.md) · accepted · process, docs, repositories
-- [0137 — Counting checks warn in a band and fail past it; rule checks stay hard](0137-counting-checks-warn-in-a-band.md) · accepted, revised in part by 0149 · tests, landing, bake, process
-- [0149 — Detector counts are report-only: a rise is analysed and filed as a ticket, never a landing failure](0149-detector-counts-are-report-only.md) · accepted · tests, landing, bake, process
 - [0139 — Finish order: the five topics' features first, then bugs with their mapedits, mapedits last](0139-finish-order-features-then-bugs-then-mapedits.md) · accepted · process, landing
 - [0417 — The game is alpha-ready when the backlog is at zero](0417-the-game-is-alpha-ready-when-the-backlog-is-at-zero.md) · accepted, revised in part by 0521 · goals, stabilize, verification, alpha
-- [0418 — Worker types are defined once and written for every agent harness](0418-worker-types-are-defined-once-and-written-for-every-agent-harness.md) · accepted, revised in part by 0455 · process, sessions, tooling
-- [0421 — Bakes run in two daily windows, 13:00 and 22:00](0421-bakes-run-in-two-daily-windows-13-00-and-22-00.md) · accepted · bake, landing, process
-- [0140 — One builder: sessions only code and hand over; the coordinator merges and bakes, in batches](0140-one-builder-batched-bakes.md) · accepted · process, bake, landing
-- [0143 — The laptop thinks, the desktop calculates; the desktop coordinator carries the queue when the laptop is off](0143-laptop-thinks-desktop-calculates.md) · accepted, revised in part by 0200 · process, tooling
-- [0160 — Fresh agents and models by job: own session for short context-bound jobs, Sonnet workers for briefed work, Opus or Fable for an outside view](0160-fresh-agents-and-models-by-job.md) · accepted, revised in part by 0371, 0397, 0455 · process, agents, skills
 - [0455 — Work runs in Opus subsessions and Codex only makes images](0455-work-runs-in-opus-subsessions-and-codex-only-makes-images.md) · accepted · process, sessions, agents
 - [0161 — The request list is the one wish list and every model skill moves its row; the "built, not used" list is generated](0161-request-list-in-the-model-skills-usage-list-generated.md) · accepted · process, models, skills
 - [0173 — GDScript is strictly typed: untyped and unsafe warnings are errors, rolled out folder by folder](0173-strict-gdscript-typing-unsafe-warnings-are-errors.md) · accepted · architecture, tooling, tests
 - [0517 — A package is one record and one code, probed before its bake, resumed where it stopped](0517-a-package-is-one-record-and-one-code-probed-before-its-bake-resumed-wh.md) · accepted · landing, bake, process, tooling
-- [0285 — A gate whose only reds are main's own passes a landing, and the landing names each one](0285-a-gate-whose-only-reds-are-main-s-own-passes-and-names-them.md) · accepted · landing, tests, process
 - [0289 — The land stage is computed in every pass and keeps no result in the store](0289-the-land-stage-is-computed-in-every-pass-and-keeps-no-result-in-the-st.md) · accepted · bake, store, caches
-- [0290 — A shared red is the same failing checks, not only the same test](0290-a-shared-red-is-the-same-failing-checks-not-only-the-same-test.md) · accepted · landing, tests, process
-- [0294 — A landed ticket goes to the acceptance page without pictures only by the user's word, through `stage ID ask-user`](0294-a-ticket-no-picture-can-judge-goes-to-the-acceptance-page-by-the-user.md) · accepted · acceptance, verify, tickets, process
-- [0306 — Live ticket state is events in a state repository written by the tools; topics are records](0306-live-ticket-state-is-events-in-a-state-repository-written-by-the-tools.md) · accepted, revised in part by 0366 and 0379 · process, tickets, landing, sessions
 - [0311 — A piece that closes a side fades like a wall, never removed](0311-a-piece-that-closes-a-side-fades-like-a-wall-never-removed.md) · accepted · sides, camera, sight
-- [0340 — Status questions, reports and replies share the message log](0340-status-questions-reports-and-replies-share-the-message-log.md) · accepted · process, sessions
-- [0353 — A session keeps a board waiter and cannot stop with a message unread](0353-a-session-keeps-a-board-waiter-and-cannot-stop-with-a-message-unread.md) · accepted · process, sessions
-- [0345 — The status page takes the user's acceptance and messages: clicks are events, records change only by accept apply](0345-the-status-page-takes-the-user-s-acceptance-and-messages.md) · accepted · process, tickets, acceptance, sessions
-- [0358 — Finished track tickets live in a Done archive](0358-finished-track-tickets-live-in-a-done-archive.md) · accepted · process, tickets
 - [0365 — Start from the assigned ticket and trace decisions through verification](0365-trace-decisions-from-ticket-to-verification.md) · accepted · process, sessions, tickets
-- [0366 — Use the status board for all project messages](0366-use-the-status-board-for-all-project-messages.md) · accepted · process, sessions, tooling
 - [0367 — Keep project guides factual and archive fully superseded decisions](0367-keep-project-guides-factual-and-archive-fully-superseded-decisions.md) · accepted · process, documentation
 - [0512 — The coordinator is a durable role run by the board service in short runs, woken only by direct work](0512-the-coordinator-is-a-durable-role-run-by-the-board-service-in-short-ru.md) · accepted · process, sessions, tooling, landing
 - [0510 — Workers started by the board are off; how they run when the user turns them on](0510-workers-started-by-the-board-are-off-how-they-run-when-the-user-turns.md) · accepted · process, sessions, tooling
-- [0390 — Topic cards separate current work from report history](0390-topic-cards-separate-current-work-from-report-history.md) · accepted · process, sessions, tooling
-- [0391 — Track readiness follows independent ticket dependencies](0391-track-readiness-follows-independent-ticket-dependencies.md) · accepted · process, sessions, tooling
 - [0448 — Track the player outcome from discussion through review](0448-track-the-player-outcome-from-discussion-through-review.md) · accepted · process, sessions, tickets
-- [0392 — Waiting only lists finished landing handovers](0392-waiting-only-lists-finished-landing-handovers.md) · accepted · process, sessions, tooling
-- [0370 — Route new bugs and map edits by the evidence needed](0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md) · accepted, revised in part by 0521 · tickets, verify, acceptance
-- [0371 — Refine and independently review every new ticket against topic and regression criteria](0371-refine-and-independently-review-every-new-ticket-against-topic-and-reg.md) · accepted, revised in part by 0455, 0521 · process, tickets, tests, agents
-- [0378 — A one-minute worker gate with broader checks at landing and in the verifier](0378-a-one-minute-worker-gate-with-broader-checks-at-landing-and-in-the-ver.md) · accepted, revised in part by 0409, 0436 · process, tests, landing
-- [0379 — Reconcile active assignments separately from topic ownership](0379-reconcile-active-assignments-separately-from-topic-ownership.md) · accepted, revised in part by 0441 · process, tickets, sessions
-- [0441 — Explicit in-progress and handed-over ticket stages, pickup assignment, and script-only ticket workflow](0441-explicit-in-progress-and-handed-over-ticket-stages-pickup-assignment-a.md) · accepted · process, tickets, sessions, tooling
-- [0400 — Ticket records live on their own branch, apart from main](0400-ticket-records-live-on-their-own-branch-apart-from-main.md) · accepted · process, tickets, tooling
-- [0409 — Before PLEASE LAND a branch runs the landing selection once](0409-before-please-land-a-branch-runs-the-landing-selection-once.md) · accepted, revised in part by 0436 · process, tests, landing
-- [0436 — Fixed test lists for quick, land and full map gates](0436-fixed-test-lists-for-quick-land-and-full-map-gates.md) · accepted · process, tests, landing
 - [0450 — A test declares what it needs, the phase follows, and the fixed lists schedule it](0450-a-test-declares-what-it-needs-the-phase-follows-and-the-fixed-lists-sc.md) · proposed · process, tests, bake
 - [0437 — Third-party reviews use a paste-and-download bundle and always ask the user first](0437-third-party-reviews-use-a-paste-and-download-bundle-and-always-ask-the.md) · accepted · process, review, agents, tooling
-- [0411 — Board messages go to one session; no broadcasts](0411-board-messages-go-to-one-session-no-broadcasts.md) · accepted · process, sessions, tooling
-- [0412 — Skills and context load on demand; typed workers start small](0412-skills-and-context-load-on-demand-typed-workers-start-small.md) · accepted, revised in part by 0418, 0442 · process, sessions, tooling
-- [0442 — Codex discovers one skill index and reads individual skills on demand](0442-codex-discovers-one-skill-index-and-reads-individual-skills-on-demand.md) · accepted · process, sessions, tooling
 - [0518 — Tests guard rules, counts only report, and a ratchet rises only by the user's word](0518-tests-guard-rules-counts-only-report-and-a-ratchet-rises-only-by-the-u.md) · accepted · tests, ratchets, bake, landing, process
 - [0513 — Three fixed test lists: quick while working, land before hand-over, full at night](0513-three-fixed-test-lists-quick-while-working-land-before-hand-over-full.md) · accepted · tests, landing, verifier, process
 - [0515 — Sessions code, one coordinator bakes and lands in batches, bakes run at 13:00 and 22:00](0515-sessions-code-one-coordinator-bakes-and-lands-in-batches-bakes-run-at.md) · accepted, revised in part by 0524 · process, landing, bake
@@ -110,15 +68,10 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0175 — The client never writes tracked data; play knowledge arrives as reviewed updates](0175-the-client-never-writes-tracked-data-play-knowledge-arrives-as-reviewed-updates.md) · accepted · data, architecture, protocol
 - [0474 — A release is one build of versioned packs in one manifest; only the engine is per platform](0474-a-release-is-one-build-of-versioned-packs-in-one-manifest-only-the-eng.md) · accepted · release, architecture, native, tooling
 - [0468 — The launcher owns the install folder, takes only signed releases and never goes backwards by accident](0468-the-launcher-owns-the-install-folder-takes-only-signed-releases-and-ne.md) · accepted · release, launcher, architecture, security
-- [0181 — The EmacEArt town pack lives in the private store and ships only inside the game](0181-emaceart-lives-in-the-private-store-shipped-inside-the-game-only.md) · accepted · release, assets, store
 - [0183 — No build writes the checkout; every file a run makes lives in the user folder](0183-no-build-writes-the-checkout-every-file-a-run-makes-lives-in-the-user-folder.md) · accepted · release, architecture
 - [0186 — Dwarven halls take their floor, pillars and ceiling by the kind of hall, from their words](0186-dwarven-halls-take-floors-pillars-and-ceilings-by-hall-kind.md) · accepted · rooms, floors, ceilings, dwarven
 - [0190 — One hall has one floor and one ceiling; a painted ceiling is a smooth vault between stone ribs](0190-one-hall-has-one-floor-and-one-ceiling-a-painted-ceiling-is-a-smooth-v.md) · accepted · rooms, floors, ceilings, dwarven
 - [0192 — The project is named Indemma](0192-the-project-is-named-indemma.md) · accepted · project, naming
-- [0193 — The store splits into a library and a release store, flagged by code paths; releases are one base plus one delta](0193-the-store-splits-into-a-library-and-a-release-store-flagged-by-code-pa.md) · accepted · store, release, tooling
-- [0196 — Play and test checkouts hold only the release set, a list in git; a used file missing from it fails the gate](0196-play-and-test-checkouts-hold-only-the-release-set-a-list-in-git-a-used.md) · accepted, revised in part by 0198 · store, release, tooling
-- [0197 — One asset lifecycle command over the existing records: find, request, install, add, reserve, retire, release](0197-one-asset-lifecycle-command-over-the-existing-records-find-request-ins.md) · accepted · store, release, tooling, models
-- [0198 — The open release assets go to a public repository, closed packs to a private one, the library stays private](0198-the-open-release-assets-go-to-a-public-repository-closed-packs-to-a-pr.md) · accepted · store, release, tooling
 - [0475 — A release is a checked main commit on a v tag: one base, at most one delta, under MUME's wing](0475-a-release-is-a-checked-main-commit-on-a-v-tag-one-base-at-most-one-del.md) · accepted · release, distribution, tooling
 - [0200 — One coordinator session leads and lands; either machine can host it](0200-one-coordinator-session-leads-and-lands-either-machine-can-host-it.md) · accepted · process, landing
 - [0201 — A yes the user gave, passed on by another session of theirs, counts](0201-a-yes-the-user-gave-passed-on-by-another-session-of-theirs-counts.md) · accepted, revised in part by 0366 · process, channel
@@ -258,16 +211,9 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 ## Look, view and interface
 
 - [0381 — Left drag pans the main view and artwork sits under the minimap](0381-left-drag-pans-the-main-view-and-room-controls-move-under-the-minimap.md) · accepted · ui, camera, hud
-- [0341 — Ship three OFL fonts for the interface: Spectral, Fira Sans and JetBrains Mono](0341-shipped-three-font-stack-spectral-fira-sans-jetbrains-mono.md) · accepted · hud, ui, theme, fonts, assets
-- [0342 — Subtle procedural window ornaments follow character side (White Side vs Dark Side) and palettes use a lifted 3-tier surface ramp](0342-character-aware-procedural-window-ornaments-white-vs-dark-side.md) · accepted · hud, palette, theme, settings, ui
-- [0344 — The HUD keeps room awareness visible while dialogs are open](0344-core-hud-keeps-room-awareness-visible.md) · accepted · hud, ui, settings
 - [0347 — Heard rescue calls and Save's pick are quick action buttons](0347-heard-rescue-calls-and-save-s-pick-are-quick-action-buttons.md) · accepted · hud, input, ui
-- [0301 — The interface offers three palettes, Westmarch the default; no ornaments and no frame levels](0301-three-palettes-westmarch-the-default-no-ornaments-and-no-frame-levels.md) · accepted, revised in part by 0342 · hud, palette, theme, settings, guide
 - [0250 — Bug tickets carry engine errors and system information; change requests do not](0250-bug-tickets-carry-engine-errors-and-system-information-change-requests.md) · accepted · privacy, ui
 - [0438 — Request pictures show the whole screen, HUD and text included](0438-request-pictures-show-the-whole-screen-hud-and-text-included.md) · accepted · privacy, ui, requests
-- [0224 — Windows' type is one step over the HUD's, and list rows are at the controls' size](0224-windows-type-one-step-over-the-hud.md) · accepted · ui, hud
-- [0225 — One UI scale setting; Auto grows half as fast as the window](0225-one-ui-scale-setting-auto-grows-half-as-fast.md) · accepted · ui, hud
-- [0226 — Tooltips in play name things; they never explain](0226-tooltips-name-never-explain.md) · accepted; amended 2026-12-03 (game-information hovers explain) · ui, hud
 - [0227 — One highlight for everything pressable; the character list's columns; the loading bar is one line](0227-one-highlight-character-list-columns-one-loading-line.md) · accepted · ui, hud
 - [0003 — Nature has no straight lines; the land itself is the cliff](0003-no-straight-lines-in-nature.md) · accepted · art, land, sides
 - [0011 — Discovery hides everything not yet discovered](0011-discovery-hides-undiscovered.md) · accepted · discovery, ui
@@ -284,20 +230,14 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0107 — Wall art takes its walls, size, medium and culture from the room's words; no size cap](0107-wall-art-follows-the-room-words.md) · accepted · props, readings, art
 - [0113 — Everyone in the room stands in front of the player; nothing is placed or told relative to the player's back](0113-everyone-in-the-room-in-front-of-the-player.md) · accepted · figures, camera, ui
 - [0114 — Atmosphere eases off as the camera pulls back; it never costs the user the map](0114-atmosphere-eases-off-as-the-camera-pulls-back.md) · accepted · rendering, camera, art
-- [0115 — No extra tooltips in play mode; explanations belong in the editor](0115-no-extra-tooltips-in-play-mode.md) · accepted; superseded in part by 0226 · ui, hud
 - [0116 — Text in the 3D scene stays small, constant on screen and short, and fades when far](0116-screen-text-small-constant-short.md) · accepted · ui, hud, rendering
 - [0483 — Every key is a rebindable binding; a plain letter acts, Ctrl sets, Alt is the alternative](0483-every-key-is-a-rebindable-binding-a-plain-letter-acts-ctrl-sets-alt-is.md) · accepted · ui, input, hud, client
 - [0124 — Lore texts stop before The Hobbit (T.A. 2941)](0124-lore-texts-stop-before-the-hobbit.md) · accepted · references, lore
 - [0125 — Sunrise and sunset messages matter by the player's race](0125-sun-messages-rank-by-race.md) · accepted · log, hud
-- [0148 — Every input is a binding to a command; there is no key table](0148-every-input-is-a-binding-to-a-command.md) · accepted, revised in part by 0359 · ui, input
-- [0156 — An #action may send to MUME; the Gags are #gag actions](0156-an-action-may-send-to-mume.md) · accepted · ui, input, log
 - [0480 — Config has three levels, system, core and character, joined by includes; starters are copied once and hold nobody's habits](0480-config-has-three-levels-system-core-and-character-joined-by-includes-s.md) · accepted · input, ui, client
-- [0162 — Read-only game data lives under `$gmcp.` (what the game sends) and `$map.` (the local map); a door's word follows a Discovery setting](0162-read-only-game-data-gmcp-and-map-roots-door-word-by-discovery.md) · accepted, revised in part by 0164 · input, ui, doors, discovery, protocol
-- [0164 — Door lines are plain lines over `$map.door` and `$door`; no `#door` command, and a door line is never refused](0164-doors-by-variable-no-door-command-never-refused.md) · accepted · input, doors, discovery
 - [0165 — Menu cleanup: the rules files live in the Keys and aliases footer; Load map XML and Save the mob database leave the menu as commands](0165-menu-cleanup-rules-in-keys-window-map-and-mob-save-off-the-menu.md) · accepted · ui, input, menus
 - [0184 — Game messages: one place table decides where each is shown; the community timer tables may be copied as they are](0184-game-messages-one-place-table-and-community-effect-timings.md) · accepted, revised in part by 0213 · hud, ui, protocol
 - [0191 — Effects split: troubles in a right-edge column that grows upward, good effects in the row under the portrait](0191-effects-split-troubles-in-a-right-edge-column-that-grows-upward-good-e.md) · accepted · hud, ui
-- [0195 — Windows use a larger type scale than the in-play HUD](0195-windows-use-a-larger-type-scale-than-the-in-play-hud.md) · accepted, revised in part by 0224 · ui, hud
 - [0264 — Spell effects are muted and short, grow with the spell's level, and one fx player draws them](0264-spell-effects-are-muted-and-short-grow-with-the-spell-s-level-and-one.md) · accepted · combat, rendering, effects
 - [0268 — A spell's impact is drawn on the one struck at its answer; harm and dispel evil centre there](0268-a-spell-s-impact-is-drawn-on-the-one-struck-at-its-answer-harm-and-dis.md) · accepted · combat, rendering, effects
 - [0270 — The render scale follows the main view's GPU time, in the menu's steps, floor 50 %](0270-the-render-scale-follows-the-main-view-s-gpu-time.md) · accepted · perf, rendering
@@ -306,10 +246,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0274 — The zone music ships under CC BY-SA 4.0 in the base release, while alpha testing only](0274-the-zone-music-ships-under-cc-by-sa-4-0-in-the-base-release-while-alph.md) · accepted · assets, audio, release
 - [0275 — A spell's sound is its group and its caster's voice, each with one owner](0275-a-spell-s-sound-is-its-group-and-its-caster-s-voice-each-with-one-owne.md) · accepted · combat, effects, sound
 - [0276 — The sound strip is mute plus one panel with a tick and a slider per channel](0276-the-sound-strip-is-mute-plus-one-panel-with-a-tick-and-a-slider-per-ch.md) · accepted · ui, hud, audio
-- [0277 — One store and one pass for the player's line rules now; the matcher stays in the client until FEAT.456](0277-one-store-and-one-pass-for-the-player-s-line-rules-now-the-matcher-sta.md) · accepted · log, ui, input, architecture
-- [0302 — The client language stays powwow form; one line engine in the libraries; config in four layers on disk](0302-the-client-language-stays-powwow-form-one-line-engine-in-the-libraries.md) · accepted · input, ui, log, architecture, client
 - [0486 — Every MUME character has one profile under its MUME name; offline characters are a kind of their own](0486-every-mume-character-has-one-profile-under-its-mume-name-offline-chara.md) · accepted · ui, profile, start-up, client
-- [0319 — Start and service window sections fit their window](0319-start-and-service-window-sections-fit-their-window.md) · accepted · ui, profile, start-up
 - [0372 — Graphics shows the active lighting and shadow choices and explains their cost](0372-graphics-shows-the-active-lighting-and-shadow-choices-and-explains-the.md) · accepted · rendering, settings, perf
 - [0373 — A living hand-painted atlas changes artistic treatment with viewing distance](0373-a-living-hand-painted-atlas-changes-artistic-treatment-with-viewing-di.md) · accepted · art, camera, rendering
 - [0374 — Zones and places get proofread art briefs and repeated looksmaxing rounds](0374-zones-and-places-get-proofread-art-briefs-and-repeated-looksmaxing-rou.md) · accepted · art, rooms, process
@@ -317,9 +254,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0377 — The atlas keeps the height of the 3D world](0377-the-atlas-keeps-the-height-of-the-3d-world.md) · accepted · art, camera, rendering, heights
 - [0380 — Local sound and reverb follow the listener through known open exits](0380-local-sound-and-reverb-follow-the-listener-through-known-open-exits.md) · accepted · audio, sound, doors
 - [0393 — The group view: one owner of how each group member is shown](0393-the-group-view-one-owner-of-how-each-group-member-is-shown.md) · accepted · hud, ui, settings
-- [0394 — Room Info's default width is the log column; the user drags it freely](0394-room-info-s-default-width-is-the-log-column-the-user-drags-it-freely.md) · accepted · hud, room-info, layout
 - [0433 — The information window is the track, locate and scout window: a background window fed by a table of commands](0433-the-information-window-is-the-track-locate-and-scout-window-a-backgrou.md) · accepted · hud, log, transcript, windows
-- [0435 — Game windows move and resize, and keep their place between starts](0435-game-windows-move-and-resize-and-keep-their-place-between-starts.md) · accepted · hud, ui, windows, layout, settings
 - [0489 — Three palettes with Westmarch the default, thin side-aware window ornaments, and three shipped fonts](0489-three-palettes-with-westmarch-the-default-thin-side-aware-window-ornam.md) · accepted · hud, ui, palette, theme, fonts, settings, guide, assets
 - [0488 — Plain controls' tooltips only name, game-information hovers explain, and provenance stays out of play](0488-plain-controls-tooltips-only-name-game-information-hovers-explain-and.md) · accepted · ui, hud
 - [0481 — Every input runs a command line in powwow's form, and one line engine decides what a MUME line does](0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md) · accepted · input, ui, log, client, architecture, doors, discovery
@@ -338,15 +273,15 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## By tag
 
-- **acceptance**: 0029, 0063, 0064, 0294, 0345, 0370, 0509, 0511, 0521
-- **agents**: 0160, 0206, 0253, 0371, 0437, 0455, 0507, 0511
+- **acceptance**: 0509, 0511, 0521
+- **agents**: 0206, 0253, 0437, 0455, 0507, 0511
 - **alpha**: 0417
 - **animation**: 0208
-- **architecture**: 0002, 0010, 0017, 0019, 0041, 0060, 0173, 0175, 0183, 0212, 0213, 0255, 0265, 0266, 0272, 0277, 0300, 0302, 0458, 0459, 0460, 0461, 0462, 0463, 0464, 0468, 0470, 0472, 0473, 0474, 0481, 0526
+- **architecture**: 0002, 0010, 0017, 0019, 0041, 0060, 0173, 0175, 0183, 0212, 0213, 0255, 0265, 0266, 0272, 0300, 0458, 0459, 0460, 0461, 0462, 0463, 0464, 0468, 0470, 0472, 0473, 0474, 0481, 0526
 - **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498
-- **assets**: 0181, 0208, 0254, 0274, 0341, 0457, 0485, 0489
+- **assets**: 0208, 0254, 0274, 0457, 0485, 0489
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0041, 0049, 0050, 0051, 0070, 0080, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0421, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526
+- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526
 - **blue-mountains**: 0087, 0479, 0490
 - **bridges**: 0332, 0506
 - **bugs**: 0019
@@ -357,7 +292,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505
-- **client**: 0223, 0272, 0302, 0480, 0481, 0483, 0486
+- **client**: 0223, 0272, 0480, 0481, 0483, 0486
 - **combat**: 0264, 0268, 0275, 0463
 - **communication**: 0508
 - **culture**: 0074, 0150, 0174, 0231, 0456, 0482, 0490, 0496
@@ -365,12 +300,12 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **deathtraps**: 0492
 - **dial**: 0069, 0503
 - **directions**: 0500
-- **discovery**: 0011, 0162, 0164, 0481, 0504
+- **discovery**: 0011, 0481, 0504
 - **distance**: 0215
 - **distribution**: 0475
-- **docs**: 0057, 0514
+- **docs**: 0514
 - **documentation**: 0367
-- **doors**: 0083, 0129, 0162, 0164, 0380, 0396, 0439, 0481, 0493, 0504
+- **doors**: 0083, 0129, 0380, 0396, 0439, 0481, 0493, 0504
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150, 0456
 - **edges**: 0461, 0493
@@ -382,20 +317,20 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **figures**: 0090, 0113, 0484
 - **floors**: 0074, 0186, 0190
 - **folk**: 0215
-- **fonts**: 0341, 0489
+- **fonts**: 0489
 - **gems**: 0318
 - **goals**: 0417
 - **graphics**: 0478, 0527
 - **ground**: 0498
 - **growth**: 0498
-- **guide**: 0301, 0489
+- **guide**: 0489
 - **hand**: 0210, 0332, 0487
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471
 - **hills**: 0443, 0499
 - **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505
-- **hud**: 0115, 0116, 0125, 0184, 0191, 0195, 0224, 0225, 0226, 0227, 0246, 0276, 0301, 0341, 0342, 0344, 0347, 0381, 0393, 0394, 0433, 0435, 0469, 0470, 0483, 0488, 0489, 0491, 0520
+- **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520
 - **icons**: 0158, 0167, 0171
-- **input**: 0148, 0156, 0162, 0164, 0165, 0213, 0272, 0277, 0302, 0347, 0463, 0480, 0481, 0483, 0520
+- **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520
 - **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502
 - **keys**: 0255
 - **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505
@@ -403,42 +338,41 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **lamps**: 0395
 - **land**: 0003, 0005, 0017, 0018, 0033, 0062, 0144, 0151, 0167, 0168, 0171, 0180, 0187, 0281, 0414, 0443, 0451, 0467, 0492, 0494, 0495, 0496, 0499, 0523
 - **land-cover**: 0076, 0498, 0503
-- **landing**: 0027, 0051, 0057, 0080, 0137, 0139, 0140, 0149, 0200, 0285, 0290, 0306, 0378, 0409, 0421, 0436, 0485, 0512, 0513, 0515, 0517, 0518, 0519, 0524
+- **landing**: 0051, 0139, 0200, 0485, 0512, 0513, 0515, 0517, 0518, 0519, 0524
 - **launcher**: 0209, 0221, 0296, 0465, 0468
-- **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0394, 0435, 0471, 0479, 0491, 0500, 0501, 0502, 0506
+- **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0471, 0479, 0491, 0500, 0501, 0502, 0506
 - **link**: 0463
-- **log**: 0125, 0156, 0213, 0277, 0302, 0433, 0481
+- **log**: 0125, 0213, 0433, 0481
 - **lore**: 0124
 - **map**: 0265, 0396
-- **map-edits**: 0010, 0064, 0187, 0281, 0500, 0502, 0508
+- **map-edits**: 0010, 0187, 0281, 0500, 0502, 0508
 - **memory**: 0464, 0469
 - **menus**: 0165
 - **meshy**: 0484, 0485
 - **miniatures**: 0180, 0187, 0440, 0500, 0502, 0505
 - **mmapper**: 0120, 0255, 0265, 0470, 0473, 0520
-- **models**: 0062, 0085, 0090, 0092, 0093, 0128, 0129, 0133, 0134, 0146, 0151, 0161, 0197, 0208, 0215, 0216, 0231, 0254, 0259, 0330, 0332, 0425, 0432, 0440, 0457, 0484, 0485, 0487, 0496
+- **models**: 0062, 0085, 0090, 0092, 0093, 0128, 0129, 0133, 0134, 0146, 0151, 0161, 0208, 0215, 0216, 0231, 0254, 0259, 0330, 0332, 0425, 0432, 0440, 0457, 0484, 0485, 0487, 0496
 - **mountains**: 0499
 - **naming**: 0192
 - **native**: 0361, 0470, 0474
 - **network**: 0223
 - **openings**: 0493
 - **overlays**: 0010, 0255, 0471, 0487
-- **palette**: 0301, 0342, 0489
+- **palette**: 0489
 - **pandora**: 0005, 0471
 - **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527
 - **performance**: 0031, 0484
-- **pictures**: 0070
 - **placement**: 0133, 0151, 0163, 0210, 0425, 0498
 - **privacy**: 0250, 0296, 0438
-- **process**: 0019, 0021, 0022, 0025, 0027, 0029, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0137, 0139, 0140, 0143, 0149, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0285, 0290, 0294, 0306, 0340, 0345, 0353, 0358, 0365, 0366, 0367, 0371, 0374, 0378, 0379, 0386, 0390, 0391, 0392, 0400, 0409, 0411, 0412, 0418, 0421, 0436, 0437, 0441, 0442, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521, 0522, 0524, 0526
-- **profile**: 0319, 0486
+- **process**: 0019, 0022, 0051, 0139, 0154, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0365, 0367, 0374, 0386, 0437, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521, 0522, 0524, 0526
+- **profile**: 0486
 - **project**: 0192
 - **props**: 0055, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395
-- **protocol**: 0162, 0175, 0184, 0223, 0470, 0473, 0520
-- **ratchets**: 0032, 0518
+- **protocol**: 0175, 0184, 0223, 0470, 0473, 0520
+- **ratchets**: 0518
 - **readings**: 0047, 0055, 0060, 0103, 0107, 0120, 0456, 0471, 0498, 0499
 - **references**: 0075, 0124
-- **release**: 0181, 0183, 0193, 0196, 0197, 0198, 0209, 0220, 0221, 0254, 0274, 0296, 0312, 0457, 0464, 0465, 0468, 0472, 0474, 0475, 0477
+- **release**: 0183, 0209, 0220, 0221, 0254, 0274, 0296, 0312, 0457, 0464, 0465, 0468, 0472, 0474, 0475, 0477
 - **render**: 0271, 0465, 0477, 0478, 0527
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377
 - **repositories**: 0470, 0514
@@ -446,18 +380,18 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **review**: 0437
 - **roads**: 0076, 0385
 - **roofs**: 0174, 0259, 0384, 0501
-- **room-info**: 0394, 0491
+- **room-info**: 0491
 - **rooms**: 0108, 0144, 0186, 0190, 0360, 0374, 0375, 0428, 0449, 0476, 0492, 0501, 0508
 - **scale**: 0069, 0091, 0479
 - **secrets**: 0504
 - **security**: 0468
-- **sessions**: 0306, 0340, 0345, 0353, 0365, 0366, 0379, 0390, 0391, 0392, 0411, 0412, 0418, 0441, 0442, 0448, 0455, 0507, 0509, 0510, 0512, 0516, 0519
-- **settings**: 0301, 0342, 0344, 0372, 0393, 0435, 0489, 0491
+- **sessions**: 0365, 0448, 0455, 0507, 0509, 0510, 0512, 0516, 0519
+- **settings**: 0372, 0393, 0489, 0491
 - **shaders**: 0312, 0350, 0465, 0478, 0527
 - **sheet**: 0246
 - **sides**: 0003, 0041, 0050, 0135, 0311, 0331, 0499, 0505
 - **sight**: 0311
-- **skills**: 0160, 0161, 0253, 0507
+- **skills**: 0161, 0253, 0507
 - **sky**: 0527
 - **solver**: 0466
 - **sound**: 0275, 0380
@@ -465,26 +399,26 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **special-places**: 0083, 0093, 0103, 0129, 0171, 0484, 0496, 0505
 - **spending**: 0484, 0485
 - **stabilize**: 0417
-- **start-up**: 0209, 0271, 0319, 0465, 0469, 0477, 0478, 0486
-- **store**: 0181, 0193, 0196, 0197, 0198, 0254, 0265, 0289, 0291, 0312, 0350, 0457, 0458, 0459, 0461, 0464, 0466, 0467, 0472, 0485
+- **start-up**: 0209, 0271, 0465, 0469, 0477, 0478, 0486
+- **store**: 0254, 0265, 0289, 0291, 0312, 0350, 0457, 0458, 0459, 0461, 0464, 0466, 0467, 0472, 0485
 - **streaming**: 0428, 0463, 0469, 0476
 - **studies**: 0204
 - **surface**: 0467
 - **terrain**: 0439
-- **tests**: 0021, 0025, 0032, 0037, 0049, 0063, 0070, 0080, 0137, 0149, 0173, 0212, 0223, 0285, 0290, 0371, 0378, 0409, 0436, 0450, 0471, 0490, 0513, 0518
-- **theme**: 0301, 0341, 0342, 0489
-- **tickets**: 0222, 0294, 0296, 0306, 0345, 0358, 0365, 0370, 0371, 0379, 0400, 0441, 0448, 0509, 0511, 0519, 0521, 0522
-- **tooling**: 0022, 0143, 0173, 0193, 0196, 0197, 0198, 0366, 0390, 0391, 0392, 0400, 0411, 0412, 0418, 0437, 0441, 0442, 0457, 0474, 0475, 0477, 0507, 0509, 0510, 0512, 0516, 0517, 0519, 0521, 0522
+- **tests**: 0173, 0212, 0223, 0450, 0471, 0490, 0513, 0518
+- **theme**: 0489
+- **tickets**: 0222, 0296, 0365, 0448, 0509, 0511, 0519, 0521, 0522
+- **tooling**: 0022, 0173, 0437, 0457, 0474, 0475, 0477, 0507, 0509, 0510, 0512, 0516, 0517, 0519, 0521, 0522
 - **tools**: 0220
 - **transcript**: 0433
 - **trees**: 0432, 0440, 0503
 - **tripo**: 0484
-- **ui**: 0011, 0113, 0115, 0116, 0148, 0156, 0162, 0165, 0184, 0191, 0195, 0209, 0213, 0224, 0225, 0226, 0227, 0246, 0250, 0276, 0277, 0302, 0319, 0341, 0342, 0344, 0347, 0381, 0393, 0435, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491
+- **ui**: 0011, 0113, 0116, 0165, 0184, 0191, 0209, 0213, 0227, 0246, 0250, 0276, 0347, 0381, 0393, 0438, 0480, 0481, 0483, 0486, 0488, 0489, 0491
 - **variety**: 0331
 - **verification**: 0417
-- **verifier**: 0025, 0513
-- **verify**: 0216, 0220, 0222, 0294, 0332, 0370, 0511, 0521
+- **verifier**: 0513
+- **verify**: 0216, 0220, 0222, 0332, 0511, 0521
 - **walls**: 0134, 0135, 0136, 0382, 0415, 0439, 0482, 0490, 0496, 0505
 - **water**: 0033, 0050, 0108, 0171, 0414, 0494
 - **ways**: 0330, 0497, 0504, 0506, 0523
-- **windows**: 0433, 0435, 0491
+- **windows**: 0433, 0491

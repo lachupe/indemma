@@ -22,7 +22,7 @@ study question about synthesized heights was relayed although it had been solved
 An approval given without understanding is not an approval.
 
 ## Consequences
-Applies to ratchet rises ([0032](../0032-ratchets-rise-only-by-users-word.md)).
+Applies to ratchet rises ([0032](0032-ratchets-rise-only-by-users-word.md)).
 
 ## Sources
 The coordinator's notes, 2026-10-29, 2026-11-02, 2026-11-08.

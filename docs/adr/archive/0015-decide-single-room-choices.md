@@ -19,7 +19,7 @@ Questions about unseen rooms cost the user's attention and get no useful answer;
 red whenever its readings change.
 
 ## Consequences
-Supports [0021](../0021-tests-guard-rules.md).
+Supports [0021](0021-tests-guard-rules.md).
 
 ## Sources
 The coordinator's notes, 2026-10-14.

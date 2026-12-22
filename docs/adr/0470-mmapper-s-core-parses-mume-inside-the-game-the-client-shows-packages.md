@@ -20,7 +20,7 @@ Note: Accepted (merges seven accepted decisions; no new rule).
 1. A fact MUME does not publish as a GMCP package is parsed in the core (`GameObserver`) and relayed as an `MMapper.*`
    package. The client does not parse game text. (from 0121) The player's line rules follow
    [0213](0213-one-line-engine-recognise-the-player-s-rules-destinations.md) and
-   [0302](0302-the-client-language-stays-powwow-form-one-line-engine-in-the-libraries.md).
+   [0302](archive/0302-the-client-language-stays-powwow-form-one-line-engine-in-the-libraries.md).
 2. The core owns conversations with MUME: command sequences that each wait for a reply, continuing or quitting the pager
    for a reply it asked for, and the MUME options the client relies on (`change viewer external` and similar). The client
    asks for an action and shows the outcome. When the player changes such a setting back, the core notices and falls

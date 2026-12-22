@@ -16,7 +16,7 @@ placed by a hand row that names where they stand ([0151](../0151-a-hand-model-ro
 
 ## Decision
 - An installed model that stands in no room is reported, not a landing block; where it stands is usually specified by
-  hand, so the report is a prompt to look, in line with [0149](../0149-detector-counts-are-report-only.md).
+  hand, so the report is a prompt to look, in line with [0149](0149-detector-counts-are-report-only.md).
 - No credits are kept per model. The price of kits and sets is of some interest, but the project does not lead the
   bookkeeping.
 

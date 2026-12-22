@@ -1,6 +1,6 @@
 # Gags run in a small client-side C++ engine; MMapper's Log ranking stays for now
 
-Status: superseded by [0156](../0156-an-action-may-send-to-mume.md) and [0213](../0213-one-line-engine-recognise-the-player-s-rules-destinations.md)
+Status: superseded by [0156](0156-an-action-may-send-to-mume.md) and [0213](../0213-one-line-engine-recognise-the-player-s-rules-destinations.md)
 
 The user wants Gags (Line rules that keep lines out of the Log) to apply instantly, be fully
 configurable per user, and take load off MMapper, which may later run as a shared backend service.

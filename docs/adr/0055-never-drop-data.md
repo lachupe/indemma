@@ -23,7 +23,7 @@ map edits.
 
 ## Consequences
 For example a Numenorean builder picks its wall kit ([0056](archive/0056-strong-origin-proper-kit.md)). Tests are another matter
-([0037](0037-remove-outdated-tests.md)).
+([0037](archive/0037-remove-outdated-tests.md)).
 
 ## Sources
 The coordinator's notes, 2026-11-12.

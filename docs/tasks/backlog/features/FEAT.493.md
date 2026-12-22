@@ -146,7 +146,7 @@ so the first gate's hud_palette_smoke names any part still stale. Ratchets: fixe
 literals; tokens to add); ink(null) at build in one-shot builders only follows a rebuild.
 
 Slice 4 (2026-12-09, branch feat/theme-493-s4): the three palettes and their selection, the user's answer of
-2026-12-04 ([ADR 0301](../../../adr/0301-three-palettes-westmarch-the-default-no-ornaments-and-no-frame-levels.md)).
+2026-12-04 ([ADR 0301](../../../adr/archive/0301-three-palettes-westmarch-the-default-no-ornaments-and-no-frame-levels.md)).
 `data/ui/themes/westmarch.json` (the default, every token), `imladris.json` and `gondor.json` (each `extends`
 westmarch with its own 46 values), from Fable's `<storage>/fable-1203-review/palettes.json`; the 25 minimap tokens
 added since that file (exit kinds, marks, room tints) keep their values in all three; `ornament` and `rubric` are not

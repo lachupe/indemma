@@ -31,7 +31,7 @@ Rule tests on the guard and the page's data (no browser needed); one look at the
 ## Decisions and evidence
 
 - Related: FIX.791 (the guard), ADR 0222 (prove_by), the stage notes of the seven tickets. The user's sound answers so far: distance curve logarithmic by distance (indoors, outdoors and miniatures make "distance" tricky), keep the -9 dB dulling at reach for now.
-- Decided by the user, 2026-12-08: "ok, skip screenshots for all this tickets, we think we are done with into the category "user acceptance". I will take a look later." His word covers every kind for the tickets he named, map edits included, so the verb does not refuse a map edit; it refuses a why that does not quote a user's decision (the user and the day). Recorded in [ADR 0294](../../../adr/0294-a-ticket-no-picture-can-judge-goes-to-the-acceptance-page-by-the-user.md).
+- Decided by the user, 2026-12-08: "ok, skip screenshots for all this tickets, we think we are done with into the category "user acceptance". I will take a look later." His word covers every kind for the tickets he named, map edits included, so the verb does not refuse a map edit; it refuses a why that does not quote a user's decision (the user and the day). Recorded in [ADR 0294](../../../adr/archive/0294-a-ticket-no-picture-can-judge-goes-to-the-acceptance-page-by-the-user.md).
 
 ## Built 2026-12-08 (branch claude/ask-user-route-557)
 

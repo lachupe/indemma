@@ -126,7 +126,7 @@ and the status script are removed.
 Updated 2026-12-12. The communications and status-page changes were committed as `56599500bf` on `feat/codex-status-board`.
 
 The user asked to “fix the status tool - improve the UI a bit, add our communication board with questions, status
-reports and responses!” [ADR 0340](../../../adr/0340-status-questions-reports-and-replies-share-the-message-log.md)
+reports and responses!” [ADR 0340](../../../adr/archive/0340-status-questions-reports-and-replies-share-the-message-log.md)
 records how the existing message events carry questions, answers and replies. The page and `comms` show open questions,
 status reports and threaded responses. The inbox shows questions addressed to the session until answered and replies
 until acknowledged or aged out.

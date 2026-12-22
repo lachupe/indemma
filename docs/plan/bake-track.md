@@ -45,7 +45,7 @@ The topic stays open while any step still depends on a migration exception.
    its declarations and any parallel cache. An exporter skips unchanged pieces.
 4. A step still in Godot hands over only inside `paths.handover(step)` (made at its start, gone at its end). Godot writes no store.
 5. No second key scheme: no file cache with its own freshness rule, no input-file hash beside the step's record.
-6. Workers never bake ([ADR 0140](../adr/0140-one-builder-batched-bakes.md)). One branch per piece of work, finished whole, checked
+6. Workers never bake ([ADR 0140](../adr/archive/0140-one-builder-batched-bakes.md)). One branch per piece of work, finished whole, checked
    inside (rule tests, fixture and scratch proofs); one gate and one bake at its end (the user, 2026-12-11: "Confirm internally, do
    not split it into 20 bake and 15 test runs").
 7. Before a ported rule lands, its old copy is deleted in the same branch; a contract test or facts row forbids it coming back.

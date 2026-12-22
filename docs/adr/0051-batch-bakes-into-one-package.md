@@ -24,7 +24,7 @@ land alone without a bake. A red package drops the culprit and goes again with t
 The per-landing overhead, not the work, set the pace; one combined bake beat several.
 
 ## Consequences
-Supersedes [0028](archive/0028-release-bakes-only-for-big-changes.md). Docs: [0057](0057-docs-land-without-tests.md). AGENTS.md "Integrate".
+Supersedes [0028](archive/0028-release-bakes-only-for-big-changes.md). Docs: [0057](archive/0057-docs-land-without-tests.md). AGENTS.md "Integrate".
 
 ## Sources
 The coordinator's notes, 2026-10-22, 2026-11-04, 2026-11-08, 2026-11-12, 2026-11-14.

@@ -16,7 +16,7 @@ Work is finished in this order:
    flicker work counts as bugs, not as a topic).
 2. Then bugs, each together with the map edits connected to it.
 3. Map edits last (the MAPEDIT queue of the user's requests).
-One topic at a time, per [0140](0140-one-builder-batched-bakes.md).
+One topic at a time, per [0140](archive/0140-one-builder-batched-bakes.md).
 
 ## Why
 Not recorded. The ordering follows from the aim: a map edit or bug fix on a place that a topic still redraws is wasted.

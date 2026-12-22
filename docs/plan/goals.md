@@ -9,7 +9,7 @@ their order. The indemma-goals skill updates State and Next from measurements. W
 finish open features first, then fixes with their related map edits, then the remaining map edits.
 
 After bake reshaping, finish the required textures and reduce active fixes and map
-edits to zero by shared root cause. Use the existing backlog rules in [ADR 0370](../adr/0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md).
+edits to zero by shared root cause. Use the existing backlog rules in [ADR 0370](../adr/archive/0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md).
 Keep an individual outcome for every affected ticket.
 
 [Track check](../adr/0448-track-the-player-outcome-from-discussion-through-review.md) — a topic lead keeps one
