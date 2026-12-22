@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Game UX/UI"
 verification: {"scenario": "On a steady run a wheel notch stays on screen and the resting zoom is unchanged after stopping; one step every 2 s does not move the camera in and out"}
 topic_plan: "self"
 fast_check: "tests/travel_zoom_smoke.gd"
 deep_check: "tests/third_person_camera_smoke.gd"
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI"]
+stage: "in-progress"
+branch: "fix/camera-move-1222"
+worktree: "mume3d-camera1222"
+assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-camera1222", "branch": "fix/camera-move-1222", "started": "2026-12-22T01:56:22Z"}
 ---
 
 # FIX.1422 — Camera on the move: the wheel is undone while you run and spoils your resting zoom; a slow walk pumps in and out
