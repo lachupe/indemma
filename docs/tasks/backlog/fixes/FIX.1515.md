@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "In play during loading the strip stands under the status strip and covers no button or log line"}
+topic_plan: "self"
+fast_check: "tests/startup_in_game_smoke.gd"
+deep_check: "tests/start_service_window_fit_smoke.gd"
 ---
 
 # FIX.1515 — In play the loading strip stands at the top centre, a slim line under the status strip
