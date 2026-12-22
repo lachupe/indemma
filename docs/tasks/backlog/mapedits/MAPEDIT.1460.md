@@ -157,3 +157,7 @@ The cause is not a placement on the map. It is filed as FIX.1353 (A dry room ove
 ## Written, not proved, 2026-12-22
 
 Branch mapedit/1222-pier-cavern-1222 @ b6b6333509 (Refs, one commit): 110713 at [51,-87.25,0], size [1,0.5], and HS.1065 (deck 0.5, author the map-edit package). Rehearsal, exits guard and Python hand-data tests pass. NOT done: the land solve (steps 3, 3r, 5; the trial takes the bake lock, so run it when no bake is near), verify --stage=land, tools/found_refresh.sh (found.json is stale with it and the bake refuses), a review, a gate. Not fully what the user asked: 110704 keeps its whole cell and runs on under the pier, it is not squeezed into the north half; that needs the user's look or another layout. Not in the next bake. Files: <storage>/mapedit-batch/1221/pier/ (trial2.sh, check.sh, cmp.py, cavern-1335/).
+
+## Written, not proved, 2026-12-22
+
+Correction: the branch now stands on main 89cca6448a, mapedit/1222-pier-cavern-1222 @ 1bf6154dddf74501ab8858059d3994aa77a6c176 (it replaces b6b6333509; the four files are unchanged).
