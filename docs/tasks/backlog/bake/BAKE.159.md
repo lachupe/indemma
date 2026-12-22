@@ -49,7 +49,7 @@ The first bake makes both entries once more.
 
 ## Handoff / resume
 
-Updated: 2026-12-22 10:25 (Europe/Berlin)
+Updated: 2026-12-22 10:17 (Europe/Berlin)
 Commit: none
 Implemented: nothing yet
 Validation: none
