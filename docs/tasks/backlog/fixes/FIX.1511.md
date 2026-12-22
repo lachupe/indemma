@@ -67,3 +67,7 @@ HOLD at 80672033e4 by a fresh reviewer: after a sale the sold row stayed selecte
 ## Second look 2026-12-22
 
 HOLD at 04ba0fc4c9 for one line only (a closed shop still asked for the inventory); fixed as the reviewer wrote it in the next commit, which lifts the HOLD once shop_window_smoke, shop_mend_smoke, trade_windows_smoke, inventory_actions_smoke and scripts_compile_smoke are green. All four acceptance lines pass by reading. Open: one picture of the long Sell button at the smallest size; a live look whether a carried list longer than a MUME page leaves the pager open and gets the next Buy refused.
+
+## Quiet listing 2026-12-22
+
+With the C++ session: the listing after a deal goes as a quiet read, so a list longer than a page no longer leaves the pager open and the next Buy refused (the open question of the review). Needs a third look at that one change, and the smokes after LANDED.
