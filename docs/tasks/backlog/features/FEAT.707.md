@@ -5,17 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Play server"
+owner: "MUME Testing"
 worker_size: "medium"
-implementers: ["Play server", "f7d77709-2335-5778-a06a-3cdd0d7d5def"]
-stage: "in-progress"
-branch: "feat/707-play-server"
-worktree: "mume3d-play707"
-assignment: {"session": "f7d77709-2335-5778-a06a-3cdd0d7d5def", "name": "Play server", "machine": "archalpha", "worktree": "mume3d-play707", "branch": "feat/707-play-server", "started": "2026-12-21T21:25:08Z"}
 verification: {"scenario": "tools/play_server.py check passes with the real client against the stand-in and nobody present, and a look-only session on mume.org refuses name, login and commands", "live": "one login with the player attending in their own terminal is recorded; when they leave the record says so and only the way out passes"}
 topic_plan: "self"
 fast_check: "tests/test_play_server.py"
 deep_check: "tools/play_server.py check"
+implementers: ["MUME Testing", "Play server", "f7d77709-2335-5778-a06a-3cdd0d7d5def"]
+stage: "handed-over"
+branch: "feat/707-play-server"
+worktree: "mume3d-play707"
+assignment: {"session": "f7d77709-2335-5778-a06a-3cdd0d7d5def", "name": "MUME Testing", "machine": "archalpha", "worktree": "mume3d-play707", "branch": "feat/707-play-server", "started": "2026-12-21T21:25:08Z"}
 ---
 
 # FEAT.707 — Play test server: test the game, the interface and the talk with MUME without the user
