@@ -137,6 +137,7 @@ var _daylight: float = 1.0
 var _daylight_color := Color(0.95, 0.93, 0.86)
 var _under: float = 0.0
 var _outside_sun: float = 0.74
+var _outside_open: float = 1.0
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -310,8 +311,10 @@ const ENHANCED_SKY_SHARE_DAY: float = 0.45
 const ENHANCED_SKY_SHARE_NIGHT: float = 0.22
 const CLASSIC_LANTERN_COLOR := Color(1.0, 0.83, 0.60)
 const ENHANCED_LANTERN_COLOR := Color(1.0, 0.74, 0.42)
-const ENHANCED_SUN_BOOST: float = 1.00
+const ENHANCED_SUN_CLEAR: float = 1.60
 const ENHANCED_AMBIENT_DAY: float = 0.80
+const ENHANCED_AMBIENT_CLEAR: float = 0.90
+const CLEAR_DAY_FROM: float = 0.65
 const ENHANCED_AMBIENT_DUSK: float = 1.00
 const ENHANCED_LANTERN_BOOST: float = 1.55
 const ENHANCED_HAZE_AERIAL: float = 0.72
@@ -388,11 +391,19 @@ func stepped() -> void:
 func snap(wanted: String) -> void:
 	sky = wanted
 	_under = 0.0 if sky == BakedRooms.OPEN else 1.0
-	current = target(sky, outdoor()).duplicate()
-	_outside_sun = outside_sun(outdoor(), current)
+	var open_now: Dictionary = outdoor()
+	follow_daylight(open_now)
+	current = target(sky, open_now).duplicate()
+	_outside_sun = outside_sun(open_now, current)
+	_outside_open = 1.0 if open_sun_outside() else 0.0
 	_outside_share = 1.0 if outside_seen else 0.0
 	_lamp_weight = 1.0
 	apply()
+
+func follow_daylight(open_now: Dictionary) -> void:
+	_daylight = clampf((float(open_now["sun"]) + float(open_now["ambient"]) * 0.5)
+		/ (float(SKIES[BakedRooms.OPEN]["sun"]) + float(SKIES[BakedRooms.OPEN]["ambient"]) * 0.5), 0.0, 1.0)
+	_daylight_color = (open_now["sun_color"] as Color).lerp(open_now["ambient_color"] as Color, 0.35)
 
 func informed() -> bool:
 	return (clock != null and clock.known()) or (weather != null and weather.known)
@@ -474,6 +485,9 @@ static func through_mouth(open_now: Dictionary, share: float) -> Dictionary:
 	lit["mist"] = lerpf(float(rock["mist"]), float(open_now["mist"]), share)
 	return lit
 
+func open_sun_outside() -> bool:
+	return sky == BakedRooms.OPEN or (sky == BakedRooms.UNDERGROUND and mouth > 0.0)
+
 func outside_sun(open_now: Dictionary, wanted: Dictionary) -> float:
 	if sky == BakedRooms.UNDERGROUND and mouth > 0.0:
 		return float(open_now["sun"])
@@ -501,11 +515,10 @@ func advance(delta: float) -> void:
 	var open_now: Dictionary = skies[0]
 	var wanted: Dictionary = skies[1]
 	var weight: float = clampf(1.0 - exp(-RESPONSE * delta), 0.0, 1.0)
-	_daylight = clampf((float(open_now["sun"]) + float(open_now["ambient"]) * 0.5)
-		/ (float(SKIES[BakedRooms.OPEN]["sun"]) + float(SKIES[BakedRooms.OPEN]["ambient"]) * 0.5), 0.0, 1.0)
-	_daylight_color = (open_now["sun_color"] as Color).lerp(open_now["ambient_color"] as Color, 0.35)
+	follow_daylight(open_now)
 	_under = lerpf(_under, 0.0 if sky == BakedRooms.OPEN else 1.0, weight)
 	_outside_sun = lerpf(_outside_sun, outside_sun(open_now, wanted), weight)
+	_outside_open = lerpf(_outside_open, 1.0 if open_sun_outside() else 0.0, weight)
 	_outside_share = lerpf(_outside_share, 1.0 if outside_seen else 0.0, weight)
 	for key: String in wanted:
 		if not current.has(key):
@@ -1034,8 +1047,11 @@ func apply() -> void:
 	var outside: float = _outside_sun
 	var rock: float = float(shown["sun"])
 	var split: bool = absf(outside - rock) > 0.02
-	var open_boost: float = ENHANCED_SUN_BOOST if atmosphere_enhanced and sky == BakedRooms.OPEN else 1.0
-	sun.light_energy = ((outside if split else rock) * open_boost + FLASH_SUN * burst) * RenderPath.sun_gain()
+	var clear_day: float = smoothstep(CLEAR_DAY_FROM, 1.0, _daylight)
+	var open_gain: float = lerpf(1.0, ENHANCED_SUN_CLEAR, clear_day) if atmosphere_enhanced else 1.0
+	outside *= lerpf(1.0, open_gain, _outside_open)
+	rock *= lerpf(open_gain, 1.0, _under)
+	sun.light_energy = ((outside if split else rock) + FLASH_SUN * burst) * RenderPath.sun_gain()
 	sun.light_color = (shown.get("sun_color", SKIES[BakedRooms.OPEN]["sun_color"]) as Color).lerp(SkyModel.FLASH_COLOR, clampf(burst, 0.0, 1.0))
 	var apart: bool = split or _warm_view != null
 	if sun.light_cull_mask != (RenderLayers.EVERY_LAYER & ~RenderLayers.ROCK_LAYER if apart else RenderLayers.EVERY_LAYER):
@@ -1049,17 +1065,18 @@ func apply() -> void:
 	var up: Vector3 = Vector3.UP if absf(direction.y) < 0.98 else Vector3.FORWARD
 	sun.basis = Basis.looking_at(-direction, up)
 	shadow_for_height()
-	rock_sun.light_energy = rock if split and rock > 0.01 else 0.0
+	rock_sun.light_energy = rock * RenderPath.sun_gain() if split and rock > 0.01 else 0.0
 	rock_sun.light_color = sun.light_color
 	rock_sun.basis = sun.basis
-	apply_outside(split, outside, rock)
+	apply_outside(outside if split else rock, open_gain)
 	environment.ambient_light_color = shown["ambient_color"]
-	var ambient_factor: float = lerpf(ENHANCED_AMBIENT_DUSK, ENHANCED_AMBIENT_DAY, _daylight) if atmosphere_enhanced and sky == BakedRooms.OPEN else 1.0
+	var open_fill: float = lerpf(lerpf(ENHANCED_AMBIENT_DUSK, ENHANCED_AMBIENT_DAY, _daylight), ENHANCED_AMBIENT_CLEAR, clear_day)
+	var ambient_factor: float = lerpf(open_fill, 1.0, _under) if atmosphere_enhanced else 1.0
 	environment.ambient_light_energy = float(shown["ambient"]) * _ambient_scale * ambient_factor + FLASH_AMBIENT * burst
 	environment.background_color = (shown["background"] as Color).lerp(SkyModel.FLASH_BACKGROUND, 0.5 * burst)
 	apply_land_light()
 	apply_fog()
-	var carried: float = float(shown["lantern"]) * (ENHANCED_LANTERN_BOOST if atmosphere_enhanced and sky == BakedRooms.OPEN else 1.0)
+	var carried: float = float(shown["lantern"]) * (lerpf(ENHANCED_LANTERN_BOOST, 1.0, _under) if atmosphere_enhanced else 1.0)
 	lantern.light_energy = carried if carried > 0.01 else IDLE_ENERGY
 	lantern.omni_attenuation = lerpf(LANTERN_FALLOFF_OPEN, LANTERN_FALLOFF_ROCK, clampf(darkness(), 0.0, 1.0))
 	apply_lamps(_lamp_weight)
@@ -1112,13 +1129,13 @@ func apply_sky(burst: float) -> void:
 		state["sun"] = default_vector
 	dome.update(_last_delta, state)
 
-func apply_outside(split: bool, outside: float, rock: float) -> void:
+func apply_outside(shining: float, open_gain: float) -> void:
 	var extra_sun: float = 0.0
 	var extra_fill: float = 0.0
 	var open_now: Dictionary = {}
 	if in_instance:
 		open_now = outdoor()
-		extra_sun = maxf(float(open_now["sun"]) - (outside if split else rock), 0.0)
+		extra_sun = maxf(float(open_now["sun"]) * open_gain - shining, 0.0)
 		extra_fill = (float(open_now["ambient"]) - float(shown["ambient"])) * OUTSIDE_FILL
 		extra_sun *= _outside_share
 		extra_fill *= _outside_share
