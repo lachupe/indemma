@@ -714,3 +714,7 @@ The user, 2026-12-22, on the Pony's colour: "I mean, wasnt PPI white too?" Outsi
 ## Note 2026-12-22
 
 22 Dec, the user: Tharbad north gate 'Yes, tower'; broken roofs 'YES, looked great'; after Fornost finish both Grey Havens (terrain and layout too). Claude's on his say: park house one room wide (smaller if needed), Havens carving waves; court green from Tripo pictures.
+
+## Note 2026-12-22
+
+22 Dec late, the user on Rivendell's court green: 'i prefer mid green' (storage rivendell-pics/court-green/B-medium.png).
