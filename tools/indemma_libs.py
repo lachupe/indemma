@@ -6,6 +6,8 @@ import re
 import subprocess
 from pathlib import Path
 
+import ticket_ids
+
 NAME = "indemma-libs"
 PREFIX = NAME + ":"
 COMMIT = rf"(?:{PREFIX})?[0-9a-f]{{7,40}}"
@@ -46,9 +48,46 @@ def is_ancestor(commit: str, ref: str) -> bool:
     return git(folder, "merge-base", "--is-ancestor", bare(commit), bare(ref)).returncode == 0
 
 
+def fetch() -> bool:
+    folder = repo()
+    return folder is not None and git(folder, "fetch", "-q", "origin").returncode == 0
+
+
+def newest_naming(ids: list[str]) -> str:
+    """The newest commit of their main whose subject or `Fixes:` trailer names one of these ticket ids; '' for none."""
+    import trailers
+    folder = repo()
+    if folder is None:
+        return ""
+    fixing = {sha for sha, values in trailers.log(folder, MAIN, "Fixes") if set(ticket_ids.TICKET.findall(" ".join(values))) & set(ids)}
+    for line in git(folder, "log", "--format=%H %s", MAIN).stdout.splitlines():
+        sha, _, subject = line.partition(" ")
+        if sha in fixing or set(ticket_ids.TICKET.findall(ticket_ids.spelled(subject))) & set(ids):
+            return sha
+    return ""
+
+
+STEP = re.compile(r"\b(?:(?P<off>if)\s*\(\s*(?:FALSE|OFF|NO|0)\s*\)|(?P<on>if)\s*\(|(?P<other>else(?:if)?)\s*\(|(?P<end>endif)\s*\(|"
+                  r"(?:add_test\s*\(\s*NAME\s+|\w+_test\s*\(\s*)(?P<suite>Test\w+))", re.I)
+
+
+def registered(cmake: str) -> set[str]:
+    found, dead = set(), []
+    for step in STEP.finditer(re.sub(r"#[^\n]*", "", cmake)):
+        if step["off"] or step["on"]:
+            dead.append(bool(step["off"]))
+        elif step["other"] and dead:
+            dead[-1] = False
+        elif step["end"] and dead:
+            dead.pop()
+        elif step["suite"] and not any(dead):
+            found.add(step["suite"])
+    return found
+
+
 def has_suite(name: str) -> bool | None:
     folder = repo()
     if folder is None:
         return None
-    wanted = rf"(add_test\(NAME +|[a-z]+_test\(){re.escape(bare(name))}( |\)|$)"
-    return git(folder, "grep", "-qE", wanted, MAIN, "--", "*CMakeLists.txt").returncode == 0
+    files = git(folder, "grep", "-lw", "-e", bare(name), MAIN, "--", "*CMakeLists.txt").stdout.split()
+    return any(bare(name) in registered(git(folder, "show", file).stdout) for file in files)

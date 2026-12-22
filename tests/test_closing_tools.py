@@ -77,16 +77,19 @@ class Libraries(Ground):
     def setUp(self):
         super().setUp()
         self.libs = self.root.parent / "libs"
-        self.libs.mkdir()
-        git(self.libs, "init", "-q", "-b", "main")
-        (self.libs / "CMakeLists.txt").write_text("add_test(NAME TestDoors COMMAND TestDoors)\nmumetext_test(TestLines)\n# TestOld\n")
-        git(self.libs, "add", "-A")
-        self.landed = self.libs_commit("the fix")
-        git(self.libs, "update-ref", "refs/remotes/origin/main", "HEAD")
+        git(self.root.parent, "init", "-q", "--bare", "-b", "main", "libs.git")
+        git(self.root.parent, "clone", "-q", "libs.git", "libs")
+        self.landed = self.libs_commit("The lines (Indemma FIX.1)", "CMakeLists.txt",
+                                       "add_test(NAME TestDoors COMMAND TestDoors)\nmumetext_test(\n    TestLines)\n")
         self.enterContext(mock.patch.dict(os.environ, {"INDEMMA_LIBS_DIR": str(self.libs)}))
 
-    def libs_commit(self, message):
-        git(self.libs, "commit", "-q", "--allow-empty", "-m", message)
+    def libs_commit(self, message, name="src.cpp", text="x\n", push=True):
+        path = self.libs / name
+        path.write_text((path.read_text() if path.exists() else "") + text)
+        git(self.libs, "add", "-A")
+        git(self.libs, "commit", "-q", "-m", message)
+        if push:
+            git(self.libs, "push", "-q", "origin", "HEAD:main")
         return git(self.libs, "rev-parse", "HEAD")
 
     def land_there(self, ident="FIX.1", commit=None):
@@ -103,13 +106,13 @@ class Libraries(Ground):
         self.assertEqual((row["status"], row["landed"]), ("done", f"indemma-libs:{self.landed[:12]} 2026-12-22"))
 
     def test_only_a_registered_suite_and_a_commit_on_their_main_count(self):
-        side = self.libs_commit("not landed")
+        side = self.libs_commit("not landed (Indemma FIX.1)", push=False)
         self.ticket()
         for wrong in (side, "0" * 12, "looks fine"):
             with self.subTest(wrong), self.assertRaises(ValueError):
                 self.land_there(commit=wrong)
         self.land_there()
-        for check in ("indemma-libs:TestOld", "indemma-libs:TestLine", "indemma-libs:TestGone"):
+        for check in ("indemma-libs:TestLine", "indemma-libs:TestGone"):
             with self.subTest(check):
                 self.judged(check=check)
                 self.refused()
@@ -120,23 +123,89 @@ class Libraries(Ground):
         self.judged(check="indemma-libs:TestDoors")
         self.assertEqual(self.get()["status"], "done")
 
+    def test_a_suite_that_is_commented_out_or_switched_off_is_not_registered(self):
+        cmake = """# add_test(NAME TestDead COMMAND TestDead)
+#mumetext_test(TestGoneToo)
+if(FALSE)
+    if(WIN32)
+        mumetext_test(TestDeeper)
+    endif()
+    mumetext_test(TestOff)
+else()
+    mumetext_test(TestOn)
+endif()
+if(INDEMMA_LIBS_TESTS)
+    add_test(NAME
+             TestNextLine COMMAND x)  # TestWords
+endif()
+"""
+        self.assertEqual(indemma_libs.registered(cmake), {"TestOn", "TestNextLine"})
+
     def test_their_code_after_the_judged_commit_needs_a_new_review(self):
         for name, status in (("NOTES.md", "done"), ("Lines.cpp", "needs-verification")):
             with self.subTest(name):
                 before = git(self.libs, "rev-parse", "HEAD")
-                (self.libs / name).write_text("x")
-                git(self.libs, "add", "-A")
-                self.landed = self.libs_commit("one more")
-                git(self.libs, "update-ref", "refs/remotes/origin/main", "HEAD")
                 ident = f"FIX.{len(name)}"
+                self.landed = self.libs_commit(f"One more\n\nFixes: {ident}\n\nCo-Authored-By: x <x@example.invalid>", name)
                 self.ticket(ident)
                 self.judged(ident, sha=f"indemma-libs:{before}")
                 self.assertEqual(self.land_there(ident)["status"], status)
 
-    def test_a_landing_here_may_be_proven_by_their_suite(self):
+    def test_only_the_newest_work_named_for_the_ticket_lands_it(self):
+        other = self.libs_commit("Another thing, beside FIX.12 (Indemma FIX.10)\n\nFIX.7 is Indemma's side.")
+        self.ticket("FIX.7")
+        self.judged("FIX.7", sha=f"indemma-libs:{other}")
+        with self.assertRaisesRegex(ValueError, "none names it"):
+            self.land_there("FIX.7", other)
+        later = self.libs_commit("The lines again (Indemma FIX.1)")
+        self.ticket()
+        self.judged()
+        for commit in (self.landed, other):
+            with self.assertRaises(ValueError):
+                self.land_there(commit=commit)
+        self.judged(sha=f"indemma-libs:{later}")
+        after = self.libs_commit("Unrelated")
+        self.assertEqual(self.land_there(commit=after)["status"], "needs-verification", "the code after it is unreviewed")
+        self.judged(sha=f"indemma-libs:{later}")
+        self.assertEqual(self.land_there(commit=later)["status"], "needs-verification", "another landing, another review")
+        self.judged(sha=f"indemma-libs:{later}")
+        self.assertEqual(self.get()["status"], "done")
+
+    def test_a_ticket_with_work_here_never_lands_by_the_libraries(self):
+        for number, stage in enumerate(("in-progress", "handed-over", "package", "baking"), 1):
+            ident = f"FIX.{number}"
+            self.libs_commit(f"Its library half (Indemma {ident})")
+            self.landed = git(self.libs, "rev-parse", "HEAD")
+            self.ticket(ident)
+            task_index.set_stage(self.root, self.get(ident), stage, branch="fix/x", worktree="w")
+            self.judged(ident)
+            with self.subTest(stage), self.assertRaisesRegex(ValueError, "its branch here"):
+                self.land_there(ident)
+            self.assertEqual(self.get(ident)["stage"], stage)
+        task_index.set_stage(self.root, self.get("FIX.4"), "none")
+        self.assertEqual(self.land_there("FIX.4")["status"], "done")
+        self.landed = self.libs_commit("Its library half (Indemma FIX.9)")
+        self.ticket("FIX.9")
+        here = self.land("FIX.9")["landed"]
+        with self.assertRaisesRegex(ValueError, "landed in this repository"):
+            self.land_there("FIX.9")
+        self.assertEqual(self.get("FIX.9")["landed"], here)
+
+    def test_a_failed_fetch_stops_the_landing(self):
+        self.ticket()
+        self.judged()
+        git(self.libs, "remote", "set-url", "origin", str(self.root.parent / "gone.git"))
+        with self.assertRaisesRegex(ValueError, "fetched"):
+            self.land_there()
+        self.assertNotIn("landed", self.get())
+
+    def test_a_landing_here_needs_a_check_of_this_repository_beside_their_suite(self):
         self.ticket()
         self.land()
         self.review(check="indemma-libs:TestDoors")
+        self.assertEqual(len(self.gaps()), 1)
+        self.refused()
+        self.review(check="door_smoke,indemma-libs:TestDoors")
         self.assertEqual(self.get()["status"], "done")
 
     def test_without_their_repository_the_answer_is_unknown_and_the_ticket_stays_open(self):

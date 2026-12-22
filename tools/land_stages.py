@@ -587,8 +587,22 @@ def libs_landing(root: Path, ids: list[str], commit: str, day: str) -> None:
         raise ValueError(f"{commit} is no commit id")
     if indemma_libs.repo() is None:
         raise ValueError("no indemma-libs checkout on this machine (INDEMMA_LIBS_DIR), so its main is unknown")
+    if not indemma_libs.fetch():
+        raise ValueError("indemma-libs could not be fetched, so its main is unknown")
     if not indemma_libs.is_ancestor(sha, indemma_libs.MAIN):
         raise ValueError(f"{commit} is not on indemma-libs' main")
+    for ident in ids:
+        row, stage = rows[ident], task_index.canonical_stage(rows[ident].get("stage"))
+        if row.get("landed") and not indemma_libs.named(row["landed"]):
+            raise ValueError(f"{row['id']} landed in this repository ({row['landed']}): it closes on the review of that landing, which "
+                             "names the library suite as a second check")
+        if stage in routes.WORKING:
+            raise ValueError(f"{row['id']} is at stage {stage}: a ticket with work in this repository lands by its branch here and names "
+                             f"the library suite as a second check; one done in the libraries alone is released first (task_index.py release {row['id']})")
+        newest = indemma_libs.newest_naming([row["id"], *ticket_ids.former(row)])
+        if not newest or not indemma_libs.is_ancestor(indemma_libs.PREFIX + newest, sha):
+            raise ValueError(f"{commit} does not hold the newest commit on indemma-libs' main that names {row['id']} "
+                             f"({newest[:12] or 'none names it'})")
     for ident in ids:
         stage_one(root, rows[ident], sha, day, "shots", "")
 
@@ -601,8 +615,6 @@ def main_libs(argv: list[str]) -> int:
     parser.add_argument("--root", default=str(task_index.ROOT), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     root = Path(args.root)
-    if indemma_libs.repo():
-        indemma_libs.git(indemma_libs.repo(), "fetch", "-q", "origin")
     try:
         with records.write(f"Pipeline: {', '.join(args.ids)} landed in indemma-libs {args.commit[:20]}"[:200], root):
             libs_landing(root, args.ids, args.commit, datetime.date.today().isoformat())

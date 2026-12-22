@@ -338,6 +338,8 @@ def missing(root, row: dict) -> list[str]:
         if not names:
             found.append("a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
                          + (" or the measured number" if row["kind"] in MEASURED else ""))
+        elif row.get("landed") and not indemma_libs.named(row["landed"]) and all(indemma_libs.named(n) for n in names):
+            found.append(f"a named check of this repository beside {', '.join(names)}")
         elif gone:
             found.append(f"the named check on main ({', '.join(gone)})")
     return found + newer_findings(row, text)
