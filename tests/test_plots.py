@@ -204,13 +204,17 @@ class Looks(unittest.TestCase):
         rows = {"1": row(0, 0), "2": row(9, 9)}
         self.assertEqual(plots.looks(rows, [house("1"), house("2")])["mume:1"], plots.looks(rows, [house("1")])["mume:1"])
 
-
     def test_a_joined_house_takes_its_look_last_so_no_other_house_changes(self):
         rows = {str(x): row(x, 0) for x in range(6)}
         plain = [house(room) for room in ("1", "3", "5")]
         before = plots.looks(rows, plain)
         after = plots.looks(rows, [*plain, house("0", joined=True), house("2", joined=True), house("4", joined=True)])
         self.assertEqual({key: after[key] for key in before}, before)
+        for first, second in (("10", "1010"), ("104", "1104"), ("108", "1108")):
+            rows = {first: row(0, 0), second: row(1, 0)}
+            alone = plots.looks(rows, [house(second)])["mume:" + second]
+            self.assertNotEqual(plots.looks(rows, [house(first), house(second)])["mume:" + second], alone, "a plain neighbour before it does change its look")
+            self.assertEqual(plots.looks(rows, [house(first, joined=True), house(second)])["mume:" + second], alone)
 
 
 class Table(unittest.TestCase):
