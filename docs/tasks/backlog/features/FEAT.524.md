@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Skills and animations"
+stage: "in-progress"
+branch: "feat/skill-acts-524-1222"
+worktree: "mume3d-skills"
+stage_note: "User 2026-12-22: study, propose, implement skills, delayed actions and their sounds. Takes the skill lines of FEAT.100 along."
+assignment: {"session": "ae0e3d25-ef31-54c6-bf2b-b4aa34197f10", "name": "Skills and animations", "machine": "archalpha", "worktree": "mume3d-skills", "branch": "feat/skill-acts-524-1222", "started": "2026-12-22T01:53:40Z"}
 ---
 
 # FEAT.524 — Skills through animation-library clips, and stealth
