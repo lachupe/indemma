@@ -777,6 +777,17 @@ class Shipped(unittest.TestCase):
         built_up = {**self.ROWS, "3": row(0, -1)}
         self.assertEqual(len(self.faults(rows=built_up, ways=secret, design=made)), 1, "a neighbour's wall stands before the painted door")
 
+    def test_a_painted_door_stands_on_the_wall_its_houses_key_chooses(self):
+        rows, secret = {**self.ROWS, "4": row(1, -1, sky="open"), "5": row(-1, 0, sky="open")}, (way("1", "south", "3", secret=True),)
+        (made,) = plots.table([house("1", "2")], {FRAME: {"rooms": rows}}, secret)
+        plot = plots.Plot.read(made["design"])
+        walls = [((0, 0), "south"), ((1, 0), "south"), ((0, 0), "west")]
+        self.assertIn(plot.painted, walls)
+        for wall in walls:
+            moved = [{**made, "design": replace(plot, painted=wall).name}]
+            self.assertEqual(len(self.faults(rows=rows, ways=secret, design=moved)), int(wall != plot.painted), wall)
+        self.assertNotIn("key", plots.table([house("1", "2")], {FRAME: {"rooms": rows}}, [way("1", "south", "3")])[0], "only a painted door asks the key")
+
     def test_the_rooms_of_a_joined_house_are_held_each_to_its_own_rectangle(self):
         rows = {"1": row(0, 0.5, wide=0.5, deep=0.5), "2": row(0, 0, wide=0.5, deep=0.5), "3": row(0.5, 0, wide=0.5), "4": row(0.5, -1, sky="open")}
         ways = (way("3", "south", "4", width=1.1, height=2.6),)

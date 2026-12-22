@@ -47,6 +47,35 @@ static func part_on(catalogue: MapCatalogue, plan: Dictionary, side: String) -> 
 			return part
 	return {}
 
+static func opened_by(plan: Dictionary, part: Dictionary) -> Dictionary:
+	return plan.merged({"miniature_ground": TypedRead.arr(part, "ground"), "frames": TypedRead.dict(part, "frames")}, true)
+
+static func glass_of(plan: Dictionary, room: String, side: int) -> Array:
+	var at := TypedRead.arr(plan, "rooms").find(room)
+	var offsets := TypedRead.arr(plan, "offsets")
+	var offset := TypedRead.arr_of(offsets[at]) if at >= 0 and at < offsets.size() else []
+	return TypedRead.arr(BuildingIndex.ground_windows(plan, offset, BuildingIndex.span_in(TypedRead.arr(plan, "spans"), at)), side)
+
+static func windows_ever(finish: Dictionary, room: String, side: int) -> Array:
+	var windows := TypedRead.arr(TypedRead.dict(finish, "windows"), side).duplicate()
+	var plan := TypedRead.dict(finish, "plan")
+	for part: Dictionary in TypedRead.arr(plan, DOORS) + [TypedRead.dict(plan, PAINTED)]:
+		if TypedRead.text(part, "side") != Grid.SIDES[side]:
+			continue
+		for glass: Rect2 in glass_of(opened_by(plan, part), room, side):
+			if not windows.has(glass):
+				windows.append(glass)
+	return windows
+
+static func painted_leaf(plan: Dictionary, room: String, side: int) -> float:
+	var part := TypedRead.dict(plan, PAINTED)
+	if TypedRead.text(part, "side") != Grid.SIDES[side] or TypedRead.text(part, "front") != room:
+		return 0.0
+	for piece: Dictionary in TypedRead.arr(part, "hung"):
+		if TypedRead.text(piece, "part") == "painted_leaf":
+			return TypedRead.num_of(TypedRead.arr(piece, "size")[0])
+	return 0.0
+
 static func finish_on(catalogue: MapCatalogue, finish: Dictionary, room: String, side: int) -> Dictionary:
 	var plan := TypedRead.dict(finish, "plan")
 	if side < 0 or not (plan.has(DOORS) or plan.has(PAINTED)):
@@ -54,14 +83,10 @@ static func finish_on(catalogue: MapCatalogue, finish: Dictionary, room: String,
 	var part := part_on(catalogue, plan, Grid.SIDES[side])
 	if part.is_empty():
 		return finish
-	var opened := plan.merged({"miniature_ground": TypedRead.arr(part, "ground"), "frames": TypedRead.dict(part, "frames")}, true)
-	var at := TypedRead.arr(plan, "rooms").find(room)
-	var offsets := TypedRead.arr(plan, "offsets")
-	var offset := TypedRead.arr_of(offsets[at]) if at >= 0 and at < offsets.size() else []
-	var glass := BuildingIndex.ground_windows(opened, offset, BuildingIndex.span_in(TypedRead.arr(plan, "spans"), at))
+	var opened := opened_by(plan, part)
 	var windows := {}
 	windows.merge(TypedRead.dict(finish, "windows"))
-	windows[side] = TypedRead.arr(glass, side)
+	windows[side] = glass_of(opened, room, side)
 	return finish.merged({"plan": opened, "windows": windows, "part": part}, true)
 
 static func inside_unknown(catalogue: MapCatalogue, room: String) -> bool:

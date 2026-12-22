@@ -8779,20 +8779,22 @@
   },
   {
    "id": "house.painted_side",
-   "sees": "on which wall of a plot house a painted shut door stands, when every way out of the house is hidden: one of its outer walls that meet a street in their middle (none: any open room), by a hash of the house's stable key. The hidden way is never asked, so the two may share a wall by chance, and do where one wall alone meets an open room. Never a wall a neighbour's house or a room of its own touches, nor one with a trade's open counter; no such wall, no painted door. The door has one size for a wall of a cell or more and one for a shorter wall, in the middle of its room's wall. The gable of an inn, shop or smithy whose doors are all hidden turns to it",
+   "sees": "on which wall of a plot house a painted shut door stands, when every way out of the house is hidden: one of its outer walls that meet a street in their middle (none: any open room), by a hash of the house's stable key. The hidden way is never asked, so the two may share a wall by chance, and do where one wall alone meets an open room. Never a wall a neighbour's house or a room of its own touches, nor one with a trade's open counter; no such wall, no painted door. The door has one size for a wall of a cell or more and one for a shorter wall, in the middle of its room's wall. The gable of an inn, shop or smithy whose doors are all hidden turns to it, for good. Street lamps keep clear of it whatever the player knows",
    "stage": "3 bake Python",
    "owner": "bake/edges/plots.py:painted_side",
-   "record": "data/world/edges.json.gz#plots design: the mark p and the side's letter in the room's word; data/house_kit/plots/<design>.json `painted` {side, ways, out, ground, frames, front, hung}, built by tools/house_lab/plot_houses.py:painted_part",
+   "record": "data/world/edges.json.gz#plots design: the mark p and the side's letter in the room's word, and `key`, the house's stable key; data/house_kit/plots/<design>.json `painted` {side, ways, out, ground, frames, front, hung}, built by tools/house_lab/plot_houses.py:painted_part",
    "readers": [
     "tools/house_lab/plot_houses.py",
     "bake/verification/place_checks.py",
     "src/runtime/houses/house_kit_crown.gd",
-    "src/runtime/houses/house_ways.gd"
+    "src/runtime/houses/house_ways.gd",
+    "src/runtime/houses/street_dressing.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_plots.py"
+    "tests/test_plots.py",
+    "tests/house_ways_smoke.gd"
    ],
    "drawn_check": "tests/house_ways_smoke.gd (the painted wall's pieces, the other wall those of a house without a way); tests/test_plots.py PaintedDoors (the same bytes wherever the hidden way is)",
    "ticket": "FIX.1503 (ADR 0504)",

@@ -129,7 +129,8 @@ static func wall_parts(room: MapRoomView, side: int) -> Array[Dictionary]:
 		outer = outer or not Array(SidePieces.rooms_of(key)).any(func(other: String) -> bool: return other != room.id and finishes.has(other))
 	var rect: Rect2 = catalogue.layout.rect_of(room.id)
 	var cells: Vector2 = Vector2(rect.size.y, rect.size.x) if side % 2 == 0 else rect.size
-	return house_parts(TypedRead.dict(finishes, room.id), side, outer, cells)
+	var finish := TypedRead.dict(finishes, room.id)
+	return house_parts(finish.merged({"windows": {side: HouseWays.windows_ever(finish, room.id, side)}}, true), side, outer, cells)
 
 static func house_parts(finish: Dictionary, side: int, outer: bool, cells: Vector2) -> Array[Dictionary]:
 	var half: float = Grid.SIZE / 2.0
