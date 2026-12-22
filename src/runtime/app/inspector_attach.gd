@@ -40,7 +40,7 @@ var words: Dictionary[String, Callable] = {
 	"is": func(rest: String) -> Dictionary: return await holds(rest, "is", same),
 	"isnt": func(rest: String) -> Dictionary: return await holds(rest, "is not", func(value: Variant, wanted: String) -> bool: return not same(value, wanted)),
 	"has": func(rest: String) -> Dictionary: return await holds(rest, "has", func(value: Variant, wanted: String) -> bool: return words_of(value).containsn(wanted)),
-	"above": func(rest: String) -> Dictionary: return await holds(rest, "is above", func(value: Variant, wanted: String) -> bool: return Inspector.is_number(value) and str(value).to_float() > wanted.to_float()),
+	"above": func(rest: String) -> Dictionary: return await holds(rest, "is above", more),
 	"log": transcript,
 	"buttons": list_buttons,
 	"press": press_button,
@@ -275,6 +275,9 @@ static func same(value: Variant, wanted: String) -> bool:
 	if Inspector.is_number(value) and wanted.is_valid_float():
 		return is_equal_approx(str(value).to_float(), wanted.to_float())
 	return words_of(value) == wanted
+
+static func more(value: Variant, than: String) -> bool:
+	return Inspector.is_number(value) and str(value).to_float() > than.to_float()
 
 func value_at(path: String) -> Dictionary:
 	var at: Variant = inspector.state()
