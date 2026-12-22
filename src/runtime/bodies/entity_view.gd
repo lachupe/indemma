@@ -810,6 +810,11 @@ func set_engaged(on: bool) -> void:
 func moving() -> bool:
 	return motion != null and motion.is_running()
 
+func bound_for() -> Vector3:
+	var walker: EntityView = saddle.mount if saddle.mount != null and is_instance_valid(saddle.mount) else self
+	var above: Node3D = walker.get_parent_node_3d()
+	return above.to_global(walker.target_position) if walker.moving() and above != null else global_position
+
 ## True while the figure is down on the floor full length -- dead, lying hurt, knocked down or
 ## asleep -- which is when it is not walked anywhere: see move_path().
 func is_down() -> bool:
@@ -921,7 +926,8 @@ func process_frame_work(_delta: float) -> void:
 		saddle.turn_in_saddle(_delta)
 	if affects.has("bleeding"):
 		marks.bleed()
-	if animator == null or dead or engaged or not actions.acting.is_empty() or moving() or target() != "idle" or swims():
+	if animator == null or dead or engaged or not actions.acting.is_empty() or moving() or target() != "idle" or swims() \
+			or not held.is_empty() or hiding:
 		return
 	var now: float = Time.get_ticks_msec() / 1000.0
 	if now < fidget_at:
@@ -1081,7 +1087,7 @@ func set_hiding(on: bool) -> void:
 		hiding = on
 		_show_stance()
 
-func set_held(pose: String) -> void:
+func set_held_pose(pose: String) -> void:
 	if held != pose:
 		held = pose
 		_show_stance()

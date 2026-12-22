@@ -273,6 +273,7 @@ var ground_view: MapRoomView = null
 ## Who fights whom by the text before Room.Chars says so (hint_engaged()): id to the room's id of
 ## the other, or RoomChars.PLAYER. Room.Chars' `fighting` wins as soon as it names anyone.
 var _hint_foe: Dictionary[int, int] = {}
+var _kept: Dictionary[int, bool] = {}
 ## Until when (msec) changes to the keepers' spots are walked rather than put (set_spots()): just
 ## after the room was laid out again for the other view (relay_view()).
 var _walk_until: int = 0
@@ -817,7 +818,7 @@ func relayout(animate: bool, except: int = -1) -> void:
 func walk_changed(ids: Array, before: Dictionary, except: int = -1) -> void:
 	for value: Variant in ids:
 		var id: int = int(value)
-		if id == except or not views.has(id) or not before.has(id) or _dead.has(id) or views[id].is_down():
+		if id == except or not views.has(id) or not before.has(id) or _dead.has(id) or _kept.has(id) or views[id].is_down():
 			continue
 		var view: EntityView = views[id]
 		if view.saddle.mount != null or view == own_mount_view():
@@ -1318,6 +1319,7 @@ func rebuild() -> void:
 			carried.retire()
 	forget_places()
 	_hint_foe.clear()
+	_kept.clear()
 	_dead.clear()
 	# A corpse still lying is in the room left behind (or, after a `look`, is drawn from the listing that follows,
 	# ContainerView), and keeps nobody off a place here: the rooms above and below share its x and z. It fades where
@@ -1506,7 +1508,7 @@ func rest_facing(figure: EntityView, from: Vector3) -> Vector3:
 	var foe: int = foe_of(id_of(figure))
 	if foe == RoomChars.PLAYER and player != null and is_instance_valid(player) and player.is_inside_tree() \
 			and is_inside_tree():
-		return to_local(player.global_position) - from
+		return to_local(player.bound_for()) - from
 	if foe >= 0:
 		# Where the other is going, if it is still on its way there: the two walk to their places at once.
 		var other: EntityView = mover(views[foe])
@@ -1548,7 +1550,7 @@ func turn_to_rest(figure: EntityView, seconds: float = EntityView.TURN_SECONDS) 
 ## fights nobody else; the player's own figure is left to the player. A fight ended turns it back to the player.
 func face_foe(id: int) -> void:
 	var view: EntityView = views.get(id)
-	if view == null or _dead.has(id) or view == own_mount_view():
+	if view == null or _dead.has(id) or _kept.has(id) or view == own_mount_view():
 		return
 	var mount: EntityView = mover(view)
 	if mount.moving():
@@ -1556,7 +1558,7 @@ func face_foe(id: int) -> void:
 		return
 	turn_to_rest(view)
 	var foe: int = foe_of(id)
-	if foe < 0 or not views.has(foe) or _dead.has(foe) or mover(views[foe]).moving():
+	if foe < 0 or not views.has(foe) or _dead.has(foe) or _kept.has(foe) or mover(views[foe]).moving():
 		return
 	var back: int = foe_of(foe)
 	if back == -1 or back == id:
@@ -1567,6 +1569,22 @@ func face_foe(id: int) -> void:
 			other.face_towards((view.position if view.saddle.mount != null else mount.position) - other.position)
 
 
+func keep_still(id: int) -> void:
+	if views.has(id):
+		_kept[id] = true
+
+func let_go(id: int) -> void:
+	if not _kept.erase(id) or not views.has(id) or _dead.has(id) or views[id].is_down():
+		return
+	var view: EntityView = views[id]
+	if view.saddle.mount != null or view == own_mount_view():
+		return
+	var spot: Vector3 = stand_point(id, mob_of(id))
+	if flat_distance(view.position, spot) < 0.05:
+		turn_to_rest(view)
+	else:
+		walk_to(view, spot)
+
 ## `id` is no longer in the room: its place, and what the text said it fought, go with it.
 func forget(id: int) -> void:
 	slots.erase(id)
@@ -1576,6 +1594,7 @@ func forget(id: int) -> void:
 	_party_as.erase(id)
 	_overflow.erase(id)
 	_hint_foe.erase(id)
+	_kept.erase(id)
 	_entering.erase(id)
 
 

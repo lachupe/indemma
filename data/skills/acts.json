@@ -5,6 +5,7 @@
 		"Timings: indemma-knowledge readings/skill-acts-2026-12-22."
 	],
 	"acts": {
+		"bash": {"pose": "combat_shield", "seconds": 2.0},
 		"backstab": {"pose": "crouch", "seconds": 3.5},
 		"hide": {"pose": "crouch", "seconds": 1.5},
 		"bandage": {"pose": "bind", "seconds": 11.5},

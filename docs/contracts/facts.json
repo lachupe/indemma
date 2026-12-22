@@ -6925,7 +6925,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "set_(held|stalking)\\(",
+     "pattern": "\\bset_(held_pose|stalking)\\(",
      "paths": [
       "src/runtime/**/*.gd"
      ],

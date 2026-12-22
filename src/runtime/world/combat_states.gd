@@ -230,7 +230,7 @@ static func on_backstab(dir: CombatDirector, event: Dictionary) -> void:
 	var target_name: String = str(event.get("target", ""))
 	if target_name.is_empty():
 		target_name = "you"
-	dir.acts.on_stab(event, dir.figure(attacker_name, target_name), dir.figure(target_name, attacker_name),
+	dir.acts.on_stab(dir.figure(attacker_name, target_name), dir.figure(target_name, attacker_name),
 		dir.figure_id_of(attacker_name, target_name))
 
 static func on_backstab_setup(dir: CombatDirector, phase: String, attacker: String, target: String, event: Dictionary) -> void:
@@ -337,7 +337,7 @@ static func on_death(dir: CombatDirector, event: Dictionary) -> void:
 		dir.jolt.emit(CombatDirector.JOLT)
 	if CombatFeed.is_you(name):
 		dir.notice.emit("You are dead.")
-	elif not name.is_empty():
+	elif not stabbed:
 		dir.notice.emit("%s is dead." % spoken_name(name))
 	if view == null:
 		return
@@ -356,6 +356,7 @@ static func on_death(dir: CombatDirector, event: Dictionary) -> void:
 	var id: int = dir.figure_id(name) if departed == null else -1
 	if id >= 0:
 		dir.occupants.mark_dead(id)
+	dir.acts.end(view)
 	dir.end_ring(view, "fading")
 	view.marks.clear_affects()
 	view.set_engaged(false)
@@ -368,7 +369,9 @@ static func on_death(dir: CombatDirector, event: Dictionary) -> void:
 static func _fall_stabbed(dir: CombatDirector, event: Dictionary, view: EntityView) -> void:
 	if view == null:
 		return
+	dir.fx.slain(view, CombatBlows.now_seconds(dir))
 	dir.slain.emit(event, view)
+	dir.notice.emit("%s is dead." % spoken_name(str(event.get("actor", ""))))
 	CombatBlows.say(dir, view, "Dead", CombatDirector.BYSTANDER, FloatingText.LARGE)
 	view.set_pose("dead")
 

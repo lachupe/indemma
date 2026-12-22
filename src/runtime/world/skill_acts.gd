@@ -28,6 +28,7 @@ class Act:
 	var facing: Vector3 = Vector3.ZERO
 	var away: bool = false
 	var victim: EntityView = null
+	var kept: int = -1
 	var beat: Dictionary = {}
 	var next_fx: float = INF
 	var drawn: int = 0
@@ -40,6 +41,7 @@ var door_way: Callable = Callable()
 var _acts: Dictionary[int, Act] = {}
 var _falls: Dictionary[int, float] = {}
 var _sneaks: Dictionary[int, float] = {}
+var _returning: Act = null
 
 func _init(director: CombatDirector) -> void:
 	dir = director
@@ -90,6 +92,7 @@ func on_skill(phase: String, who: String, skill: String, event: Dictionary) -> v
 			if act == null and phase == "done" and view != dir.actor:
 				act = _begin(view, skill)
 				_go_to_work(act, str(event.get("effect", "")))
+				_play_beat(act, phase)
 				act.until = _now() + BRIEF_SECONDS
 				return
 			if act == null or act.skill != skill:
@@ -104,8 +107,11 @@ func _begin(view: EntityView, skill: String) -> Act:
 	var act := Act.new()
 	act.view = view
 	act.skill = skill
-	act.home = view.global_position
+	act.home = view.bound_for()
 	act.facing = FxShow.forward_of(view)
+	if _returning != null and _returning.view == view and view.moving():
+		act.home = _returning.home
+		act.facing = _returning.facing
 	if before != null:
 		if before.away:
 			act.home = before.home
@@ -113,7 +119,7 @@ func _begin(view: EntityView, skill: String) -> Act:
 			act.away = true
 		_drop(before)
 	_acts[view.get_instance_id()] = act
-	view.set_held(str(row_of(skill).get("pose", "")))
+	view.set_held_pose(str(row_of(skill).get("pose", "")))
 	_set_end(act)
 	return act
 
@@ -132,7 +138,7 @@ func _play_beat(act: Act, stage: String) -> void:
 	act.drawn = 0
 	act.next_fx = INF
 	if beat.has("pose"):
-		act.view.set_held(str(beat["pose"]))
+		act.view.set_held_pose(str(beat["pose"]))
 	if beat.has("action"):
 		act.view.actions.act(str(beat["action"]))
 	if beat.has("fx"):
@@ -231,8 +237,13 @@ func on_stalk(attacker_name: String, target_name: String) -> void:
 	travel(attacker, behind(attacker, victim), TypedRead.num(row_of(BACKSTAB), "seconds") * STALK_SHARE, _towards(attacker, victim))
 
 static func _towards(from: EntityView, to: EntityView) -> Callable:
+	var from_ref: WeakRef = weakref(from)
+	var to_ref: WeakRef = weakref(to)
 	return func() -> Vector3:
-		return to.global_position - from.global_position if is_instance_valid(to) and to.is_inside_tree() and from.is_inside_tree() else Vector3.ZERO
+		var here: EntityView = from_ref.get_ref()
+		var there: EntityView = to_ref.get_ref()
+		return there.global_position - here.global_position if here != null and there != null and here.is_inside_tree() and there.is_inside_tree() \
+			else Vector3.ZERO
 
 static func behind(attacker: EntityView, victim: EntityView) -> PackedVector3Array:
 	return arc_behind(attacker.global_position, victim.global_position, FxShow.forward_of(victim), EntityView.REACH * scale_of(victim))
@@ -250,7 +261,7 @@ static func arc_behind(from: Vector3, victim: Vector3, ahead: Vector3, reach: fl
 		points.append(victim + Vector3(sin(start + turn * share), 0.0, cos(start + turn * share)) * out)
 	return points
 
-func on_stab(event: Dictionary, attacker: EntityView, victim: EntityView, attacker_id: int) -> void:
+func on_stab(attacker: EntityView, victim: EntityView, attacker_id: int) -> void:
 	var wait: float = 0.0
 	var act: Act = null
 	if attacker != null and victim != null and attacker != victim:
@@ -266,18 +277,35 @@ func on_stab(event: Dictionary, attacker: EntityView, victim: EntityView, attack
 				travel(attacker, path, RUSH_SECONDS, _towards(attacker, victim))
 				wait = RUSH_SECONDS
 		act.until = _now() + wait + LATE_SECONDS + STAY_SECONDS
+		_keep(act, victim)
 	if victim != null:
 		var lead: float = attacker.actions.impact_seconds("stab") if attacker != null else 0.0
 		_falls[victim.get_instance_id()] = _now() + wait + lead + FALL_DELAY
-	CombatBlows.later(dir, _now() + wait, [attacker, victim], _strike.bind(event, weakref(attacker), weakref(victim), attacker_id))
+	CombatBlows.later(dir, _now() + wait, [attacker, victim], _strike.bind(act, weakref(attacker), weakref(victim), attacker_id))
 
-func _strike(_event: Dictionary, attacker_ref: WeakRef, victim_ref: WeakRef, attacker_id: int) -> void:
+func _keep(act: Act, victim: EntityView) -> void:
+	_let_go(act)
+	if dir.occupants != null:
+		act.kept = dir.occupants.id_of(victim)
+		dir.occupants.keep_still(act.kept)
+
+func _let_go(act: Act) -> void:
+	if act.kept >= 0 and dir.occupants != null:
+		dir.occupants.let_go(act.kept)
+	act.kept = -1
+
+func _current(act: Act) -> bool:
+	return act == null or act_of(act.view) == act
+
+func _strike(act: Act, attacker_ref: WeakRef, victim_ref: WeakRef, attacker_id: int) -> void:
+	if not _current(act):
+		return
 	var attacker: EntityView = attacker_ref.get_ref() if attacker_ref != null else null
 	var victim: EntityView = victim_ref.get_ref() if victim_ref != null else null
 	var lands: float = 0.0
 	if attacker != null and attacker.is_inside_tree():
 		attacker.set_stalking(false)
-		attacker.set_held("")
+		attacker.set_held_pose("")
 		if attacker.moving():
 			attacker.stop_moving(false)
 		if victim != null and victim != attacker:
@@ -285,12 +313,13 @@ func _strike(_event: Dictionary, attacker_ref: WeakRef, victim_ref: WeakRef, att
 		attacker.actions.brace(STAB_WEIGHT, "hit")
 		CombatStates.lunge(dir, attacker, "stab", attacker_id)
 		lands = attacker.actions.impact_in()
-	CombatBlows.later(dir, _now() + lands, [attacker, victim], _pierced.bind(attacker_ref, victim_ref))
+	CombatBlows.later(dir, _now() + lands, [attacker, victim], _pierced.bind(act, attacker_ref, victim_ref))
 
-func _pierced(attacker_ref: WeakRef, victim_ref: WeakRef) -> void:
+func _pierced(act: Act, attacker_ref: WeakRef, victim_ref: WeakRef) -> void:
+	if not _current(act):
+		return
 	var attacker: EntityView = attacker_ref.get_ref() if attacker_ref != null else null
 	var victim: EntityView = victim_ref.get_ref() if victim_ref != null else null
-	var act: Act = act_of(attacker)
 	if act != null:
 		act.until = _now() + TURN_DELAY + STAY_SECONDS
 	if victim == null or not victim.is_inside_tree():
@@ -304,9 +333,11 @@ func _pierced(attacker_ref: WeakRef, victim_ref: WeakRef) -> void:
 	if victim == dir.actor or attacker == dir.actor:
 		dir.jolt.emit(CombatDirector.JOLT)
 	CombatBlows.say(dir, victim, "Backstab!", CombatDirector.INCOMING if victim == dir.actor else CombatDirector.BYSTANDER)
-	CombatBlows.later(dir, _now() + TURN_DELAY, [attacker, victim], _turn_on.bind(attacker_ref, victim_ref))
+	CombatBlows.later(dir, _now() + TURN_DELAY, [attacker, victim], _turn_on.bind(act, attacker_ref, victim_ref))
 
-func _turn_on(attacker_ref: WeakRef, victim_ref: WeakRef) -> void:
+func _turn_on(act: Act, attacker_ref: WeakRef, victim_ref: WeakRef) -> void:
+	if not _current(act):
+		return
 	var attacker: EntityView = attacker_ref.get_ref() if attacker_ref != null else null
 	var victim: EntityView = victim_ref.get_ref() if victim_ref != null else null
 	if attacker == null or victim == null or attacker == victim or not attacker.is_inside_tree() or not victim.is_inside_tree() \
@@ -320,10 +351,11 @@ func on_noticed(detail: String) -> void:
 		return
 	var victim: EntityView = act.victim_here()
 	act.view.set_stalking(false)
-	act.view.set_held("")
+	act.view.set_held_pose("")
 	if act.view.moving():
 		act.view.stop_moving()
 	if victim != null:
+		_keep(act, victim)
 		victim.saddle.face_foe(act.view.global_position, act.view)
 		act.view.saddle.face_foe(victim.global_position, victim)
 	act.view.actions.act("flinch" if detail == "caught" else "shake")
@@ -336,13 +368,14 @@ func on_stealth(phase: String, who: String, _detail: String) -> void:
 	if view == null or view == dir.actor:
 		return
 	view.set_sneaking(phase != "hide-leave")
-	if phase == "sneak-arrive":
+	if phase != "hide-leave":
 		_sneaks[view.get_instance_id()] = _now() + SNEAK_OFF_SECONDS
 
 func step(now: float) -> void:
 	for key: int in _acts.keys():
 		var act: Act = _acts[key]
 		if not is_instance_valid(act.view):
+			_let_go(act)
 			_acts.erase(key)
 			continue
 		if now >= act.next_fx:
@@ -361,32 +394,49 @@ func step(now: float) -> void:
 
 func _release(act: Act) -> void:
 	var view: EntityView = act.view
-	_drop(act)
-	if not act.away or not can_travel(view):
+	if act.away and view.is_inside_tree() and view.is_down() and not view.dead:
+		act.next_fx = INF
+		_let_go(act)
+		view.set_stalking(false)
+		view.set_held_pose("")
 		return
-	if view == dir.actor:
-		var facing: Vector3 = act.facing
-		travel(view, PackedVector3Array([act.home]), APPROACH_SECONDS, func() -> Vector3: return facing, false)
-		return
-	var id: int = dir.occupants.id_of(view)
-	if id >= 0:
-		dir.occupants.walk_to(view, dir.occupants.stand_point(id, dir.occupants.mob_of(id)))
+	_erase(act)
+	if act.away and view.is_inside_tree() and not view.dead and dir.occupants != null and dir.occupants.is_inside_tree():
+		if view == dir.actor:
+			_returning = act
+			var facing: Vector3 = act.facing
+			travel(view, PackedVector3Array([act.home]), APPROACH_SECONDS, func() -> Vector3: return facing, false)
+		else:
+			var id: int = dir.occupants.id_of(view)
+			if id >= 0:
+				dir.occupants.walk_to(view, dir.occupants.stand_point(id, dir.occupants.mob_of(id)))
+	_let_go(act)
 
-func _drop(act: Act) -> void:
+func _erase(act: Act) -> void:
 	_acts.erase(act.view.get_instance_id())
 	act.view.set_stalking(false)
-	act.view.set_held("")
+	act.view.set_held_pose("")
 
-func left_room() -> void:
-	var act: Act = act_of(dir.actor)
+func _drop(act: Act) -> void:
+	_erase(act)
+	_let_go(act)
+
+func end(view: EntityView) -> void:
+	var act: Act = act_of(view)
 	if act != null:
 		_drop(act)
 
+func left_room() -> void:
+	_returning = null
+	end(dir.actor)
+
 func forget() -> void:
 	for act: Act in _acts.values():
+		_let_go(act)
 		if is_instance_valid(act.view):
 			act.view.set_stalking(false)
-			act.view.set_held("")
+			act.view.set_held_pose("")
+	_returning = null
 	_acts.clear()
 	_falls.clear()
 	_sneaks.clear()
