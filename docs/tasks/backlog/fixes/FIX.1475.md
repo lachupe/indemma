@@ -6,16 +6,16 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "Shaders track"
-topic_plan: "docs/plan/shader-track.md"
-fast_check: "a capture of one far-sea view twice in one list, 240 frames apart: the two pictures are equal"
-deep_check: "two captures of one list on one commit (A, A'), far land and sea in view: every view max 0 or a scattered 1 step"
-verification: {"measurement": "two captures of one list on one commit with far land and sea in view: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)", "scenario": "in play the far sea's waves and surf move at the same speed as before"}
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 stage: "in-progress"
 branch: "fix/1475-land-clock-1222"
 worktree: "mume3d-land-clock-1475"
 stage_note: "worker on the far land's clock"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-land-clock-1475", "branch": "fix/1475-land-clock-1222", "started": "2026-12-22T07:33:18Z"}
+verification: {"measurement": "two captures of one list on one commit with far land and sea in view after a camera move: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "tests/test_land_bind.py (only the far pin writes land_clock)"
+deep_check: "pinA and pinA2 with far land and sea after a camera move: every view max 0 or a scattered 1"
 ---
 
 # FIX.1475 — The far land's shader clock runs on real time: captures of far land and sea differ between runs
@@ -27,7 +27,7 @@ What happens: LandBake.frame() (src/runtime/world/land_bake.gd, `LandBind.clock(
 
 Why it matters: every before/after capture with far land or sea in view differs between runs, so a "same picture" judgment (the Shader session's 1-step threshold, 2026-12-22) cannot be made on those views; PERF.185 (water) and PERF.179 (ground) depend on such views.
 
-Outcome: the far land animates on the same clock as the shader's TIME (the engine's frame steps), so a fixed-step capture draws it the same in every run; in play its waves and surf move as before. Whether the shader reads TIME directly (and `land_clock` goes) or `land_clock` follows the frame steps is the implementer's call, with the reason in the commit.
+Outcome (corrected 2026-12-22 after review r2, <storage>/topics/shaders-1221/1475-review-r2.md): only the producer (world_terrain_bake.gdshader, through world_terrain_body.gdshaderinc) reads `land_clock`, and LandBake draws each tile's passes once (SubViewport.UPDATE_ONCE); the rings draw world_terrain_sampled.gdshader. So in play a far tile's sea, surf and mottle are a still, frozen at the wall clock of the frame the tile was drawn, and that frame depends on load. The game's producer takes the far harness's pin (LandTable.FAR_GLOBALS land_clock, as bake/steps/far_tiles.gd binds it): every tile is drawn at the same clock, in every run and through redraws. The first form (a frame clock equal to TIME, 23312cf743 and 86226ba0d3) is reverted on the branch: no shot read it at the shot's frame.
 
 Constraints: no change of look or speed in play. The land bake's own passes keep whatever clock they need (read why `land_clock` exists before removing it). Same class, smaller, recorded here for the same branch if cheap: the sky dome's cloud_offset and darkness_offset accumulate over a run (sky_dome.gd), and fx_player.gd runs effects on real time; each only shows with clouds, the Darkness or an effect in view.
 
@@ -35,16 +35,17 @@ Fact and owner: the far land's animation clock (src/shared/map/land_bind.gd cloc
 
 ## Acceptance
 
-- Two captures of one list on one commit, with far land and sea in view, agree: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0).
-- In play the far sea's waves, surf and the land's mottle move at the same speed as before.
-- No other reader of `land_clock` is left on the wall clock.
+- Two captures of one list on one commit, with far land and sea in view after a camera move (tiles drawn in the run), agree: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0).
+- In play every far tile's sea, surf and mottle are drawn at the far levels' pin, the same on every tile and through redraws; any difference a picture shows against before goes to the user's look.
+- Nothing in src or tools writes `land_clock` but that pin (a forbid rule in tests/test_land_bind.py).
 
 ## Validation
 
-Fast: a capture of one far-sea view twice in one list, 240 frames apart: the two pictures are equal. Deep: two captures of one list on one commit (A, A'), far land and sea in view: every view max 0 or a scattered 1 step.
+Fast: tests/test_land_bind.py (the forbid rule: every LandBind.clock call passes the far pin). Deep: two captures of one list on one commit (pinA, pinA2) with far land and sea in view after a camera move: every view max 0 or a scattered 1 step.
 
 ## Decisions and evidence
 
+- 2026-12-22 review r2 (fresh, xhigh): HOLD on 86226ba0d3: the frame clock is read by no ring; the fix pins the producer to FAR_GLOBALS. The lead checked it (world_terrain.gd:4, the only reader is the producer's include, draw_pass sets UPDATE_ONCE). The first review and the lead's own check had taken land_clock for a live clock.
 - 2026-12-22: filed by the Shaders track lead beside FIX.1474 (the capture console pins the world hour, tools only). This one needs game code, so it is its own ticket; both are cherry-picked onto the same-picture capture checkouts before their re-takes.
 
 ## Handoff / resume
