@@ -84,3 +84,7 @@ FEAT.720 adds no rows today; it listens to the switch. MenuRegistry.developer, d
 ## Built 2026-12-22
 
 feat/developer-page-1222 @ f86e62e781, nothing run yet (machine frozen). Correction: FEAT.286 is done, not open: the props editor stays, so the group 'Map overlay' stays. Demo studio's own menu now hangs at Game › Studio, inside the studio only. Fog has its own list beside Weather. A list with nothing chosen shows blank on every Settings page. Weak entry by reading: Indoor / outdoor changes nothing visible before the next bake (overlay_document.gd cycle_environment). Next: fresh review, then the tests the worker named, then pictures for the user.
+
+## Reviewed and repaired 2026-12-22
+
+Fresh review of f86e62e781: land after tests, no blocker (<storage>/topics/ux-review-1221/review-725.md). Its five findings are repaired and the branch is rebased on main ea460cbaac: feat/developer-page-1222 @ eea250d6fb. 'Player scripts' stays in Profiles & Data under the heading Scripts. Switching the options off ends a sky, weather or ground preview chosen on the page; offline and studio previews stay. Tests queued one at a time, logs in <storage>/topics/ux-review-1221/tests-725/. Then two pictures (Orga has them on its list) and the user's look before landing.
