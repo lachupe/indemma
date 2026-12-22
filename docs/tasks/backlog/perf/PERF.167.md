@@ -12,10 +12,11 @@ fast_check: "room_tiles_smoke over prepared, changed and reconfigured facts"
 deep_check: "Heap before and after, one matched picture pair"
 worker_size: "medium"
 implementers: ["4b264ec4-43a0-4acb-ab21-a0cbe0678741", "Claude fixer PERF.167", "ed07d78a-8b54-41cf-815d-2f5246df9365", "worker-fixer-PERF.167-6924c485", "worker-fixer-PERF.167-afc257e3"]
-stage: "in-progress"
-branch: "perf/167-wall-facts-packed"
+stage: "handed-over"
+branch: "perf/167-wall-facts-packed@312859c26b"
 worktree: "mume3d-wallfacts"
-assignment: {"session": "worker-fixer-PERF.167-afc257e3", "name": "Claude fixer PERF.167", "machine": "archalpha", "worktree": "mume3d-wallfacts", "branch": "perf/167-wall-facts-packed", "started": "2026-12-22T06:26:36Z"}
+stage_note: "Performance handed 312859c26b to the coordinator, no bake"
+assignment: {"session": "worker-fixer-PERF.167-afc257e3", "name": "Claude fixer PERF.167", "machine": "archalpha", "worktree": "mume3d-wallfacts", "branch": "perf/167-wall-facts-packed@312859c26b", "started": "2026-12-22T08:05:02Z"}
 ---
 
 # PERF.167 — The wall facts of every room as shared records and packed columns (ADR world store, step 1)
