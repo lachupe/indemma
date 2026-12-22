@@ -16,6 +16,7 @@ const TOWN_TERRAIN: Array[String] = ["CITY", "INDOORS", "ROAD"]
 var rooms: Dictionary[String, Dictionary]
 var cells: Dictionary[Vector3i, Array]
 var server_ids: Dictionary[String, String]
+var room_table: RoomTable
 var _world_cells: Dictionary[Vector3i, Array]
 var frames: LayoutFrames = LayoutFrames.new()
 var claimed: SpaceClaims = SpaceClaims.new()
@@ -93,6 +94,7 @@ func _init(map: MapCatalogue) -> void:
 	rooms = map.rooms
 	cells = map.cells
 	server_ids = map.server_ids
+	room_table = map.room_table
 	_world_cells = cells
 	ground = GroundHeight.new(self)
 

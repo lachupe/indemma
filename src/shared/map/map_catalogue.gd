@@ -4,6 +4,7 @@ extends RefCounted
 var rooms: Dictionary[String, Dictionary] = {}
 var server_ids: Dictionary[String, String] = {}
 var cells: Dictionary[Vector3i, Array] = {}
+var room_table := RoomTable.new(rooms, cells, server_ids)
 var source_path: String = ""
 var bake_folder: String = ""
 var source_hash: String = ""
@@ -151,7 +152,7 @@ var rule_settings: RefCounted = null
 func _init() -> void:
 	layout = MapLayout.new(self)
 
-const SHARED_WITH_SIBLING: Array[String] = ["rooms", "server_ids", "cells", "source_path", "source_hash", "xml_version",
+const SHARED_WITH_SIBLING: Array[String] = ["rooms", "server_ids", "cells", "room_table", "source_path", "source_hash", "xml_version",
 	"warnings", "load_ms", "markers", "mob_marks", "fingerprints_carried", "fingerprint_census", "_fingerprints", "_keys",
 	"_keys_for", "_by_fingerprint", "_by_fingerprint_for", "_fingerprint_lock", "rule_settings", "lineage_state",
 	"lineage_why", "unresolved_keys"]
