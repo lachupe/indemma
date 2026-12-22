@@ -18,6 +18,7 @@ import status  # noqa: E402
 import status_page  # noqa: E402
 import status_store  # noqa: E402
 import status_wake  # noqa: E402
+import ticket_ids  # noqa: E402
 from tests.status_support import patch_status_env, status_env  # noqa: E402
 
 NOW = status_store.moment("2026-12-09T12:00:00Z")
@@ -36,7 +37,7 @@ def event(kind: str, hours: float, **fields) -> dict:
 
 
 def record(ident: str, status: str = "open", **fields) -> dict:
-    kind = {"FIX": "fix", "FEAT": "feature", "MAPEDIT": "mapedit", "PERF": "perf"}[ident.split(".")[0]]
+    kind = next(name for name, kind in ticket_ids.KINDS.items() if kind.prefix == ident.split(".")[0])
     return {"id": ident, "kind": kind, "status": status, "priority": "P2", "title": f"{ident} — a title", **fields}
 
 

@@ -704,6 +704,7 @@ ui_sounds_smoke fast
 place_bed_smoke fast
 mob_voices_smoke fast
 skill_sounds_smoke fast
+skill_acts_smoke fast
 spell_touches_smoke fast
 window_reach_smoke fast
 far_ring_smoke fast
@@ -805,6 +806,7 @@ small_town_smoke map
 overlay_disk_guard_smoke fast
 client_scripts_smoke fast
 crowd_wells_smoke fast
+inspector_smoke fast
 fight_wells_smoke fast
 plot_house_smoke fast
 village_lids_smoke fast
@@ -812,3 +814,4 @@ lids_ahead_smoke fast
 covered_house_lids_smoke map
 kit_stair_smoke fast
 covered_side_leaf_smoke fast
+body_ties_worker_smoke fast

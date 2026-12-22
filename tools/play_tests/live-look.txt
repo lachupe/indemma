@@ -1,0 +1,13 @@
+asks: does the real MUME greet our client, and does the relay hold everything back while nobody attends?
+world: mume
+touches: one connection to mume.org; no name is given
+
+MUME greets the client
+  ready
+  connect
+nobody is let in and nothing is typed
+  refused nobody
+  refused play nobody
+  refused look
+nothing of a character is in the client
+  is session.playing false

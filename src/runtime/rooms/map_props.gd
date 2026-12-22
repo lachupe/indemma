@@ -829,6 +829,15 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 	FrameBudget.end(&"props.nodes")
 	return holder
 
+static func swapped_piece(entry: Dictionary, swaps: Dictionary) -> Dictionary:
+	var piece: Dictionary = entry.duplicate()
+	piece.merge(swaps, true)
+	piece.erase("add")
+	if swaps.get("of") is Dictionary:
+		piece.erase("of")
+		piece.merge(TypedRead.dict_of(TypedRead.dict_of(swaps["of"]).get(str(entry.get("piece", "")), {})), true)
+	return piece
+
 static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, room: MapRoomView, watch: bool) -> void:
 	var item_state: String = str(slot.get("item_state", ""))
 	var paths := PackedStringArray()
@@ -857,12 +866,7 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 	var tint: String = "none"
 	for entry: Variant in pieces:
 		index += 1
-		var piece: Dictionary = (entry as Dictionary).duplicate()
-		piece.merge(swaps, true)
-		piece.erase("add")
-		if swaps.get("of") is Dictionary:
-			piece.erase("of")
-			piece.merge((swaps["of"] as Dictionary).get(str((entry as Dictionary).get("piece", "")), {}), true)
+		var piece: Dictionary = swapped_piece(entry as Dictionary, swaps)
 		if piece.get("any") is Array and not (piece["any"] as Array).is_empty() and (not swaps.has("piece") or swaps.has("any")):
 			piece["piece"] = PropLooks.any_piece(piece["any"], "%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index],
 				room.banned_styles if room != null else [], str(slot.get("item_culture", "")), item_state)
@@ -888,8 +892,7 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			var view := RoomObjectView.new()
 			view.openings.assign(slot.get("openings", []))
 			view.turn = int(slot.get("turn", 0))
-			if piece.has("model"):
-				view.model = NatureMeshes.mesh(str(piece["model"]))
+			hand_model(view, str(piece["procedural"]), str(piece.get("model", "")))
 			view.variety = PropPrefabs.variety_of(("%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index]).hash())
 			PropPrefabs.build(view, str(piece["procedural"]), appearance)
 			if str(piece["procedural"]) == "trade_sign" and appearance in SignKit.PAINTED:
@@ -942,6 +945,11 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			children.append(child.get_instance_id())
 		var redraw: Callable = redress.bind(holder.get_instance_id(), children, spec, appearance, slot, extent.size.y)
 		KitLoad.when_in(paths, room.queue_prop.bind(redraw))
+
+static func hand_model(view: RoomObjectView, kind: String, named: String = "") -> void:
+	var piece: String = named if not named.is_empty() else RoomObjectView.KIND_MODELS.get(kind, "")
+	if not piece.is_empty():
+		view.model = NatureMeshes.installed(piece)
 
 static func redress(room: MapRoomView, id: int, children: Array[int], spec: Dictionary, appearance: String,
 		slot: Dictionary, height: float) -> bool:
