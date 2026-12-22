@@ -10,7 +10,7 @@ description: >-
 
 # Tripo bodies
 
-Runs: a fresh Sonnet worker for the mechanical intake; the matching by eye in the session ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
+Runs: an Opus subsession for the intake, with Sonnet workers for its mechanical steps; the matching by eye in the session ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
 
 Request row: each body's row in docs/model-requests.md (indemma-request-model): `modelled` after the review says good, `installed` after the import, `rejected` with the reason.
 
@@ -33,6 +33,6 @@ How-to: docs/references/tripo-pictures-2026-10-27.md, "From pictures to installe
    Install with `tools/player_bodies.py install CODE NAME [--park OLD.glb]`: it reads the turn from each body (`facing.py`; MCP models came out facing +X or -X, a Studio GLB +X) and never assumes it (2026-12-19: a fixed --turn -90 left bodies facing backwards and every clip twisted).
    A finger tip skinned to the finger beside it (the skeleton test's "tip vertices only N% on that finger's bones", with the bones in place) is mended in Blender, not by a new model: `install ... --fingers Right` (or `Left:Thumb`) runs `tools/blender/finger_weights.py` first, which shares that hand's finger skin out by distance to each finger's bones and smooths it over the mesh. Check it with a curled-hand render and the lab clips (pb10 and pb02, 2026-12-20).
    No tool reads the balance or prices a call: say the expected cost first, write every task id, setting and cost seen in the batch's notes, and keep to one or two bodies at a time (plan concurrency slots are limited).
-10. Tripo API instead of Studio (`tools/tripo/tripo.py balance|image3d|text3d|multi3d|texture|rigcheck|rig|animate`): paid, so the price and the user's word first; `rigcheck` and `balance` are free. Key: `TRIPO_API_KEY` or `~/.config/tripo/api_key`; never print it. Tripo models face +X (`meshy_finish.py --turn -90`).
+10. Tripo API instead of Studio (`tools/tripo/tripo.py balance|image3d|text3d|multi3d|texture|rigcheck|rig|animate`): paid, so the price and the user's word first; `rigcheck` and `balance` are free. Key: `TRIPO_API_KEY` or `~/.config/tripo/api_key`; never print it. Read each model's turn with `tools/blender/facing.py` before `meshy_finish.py --turn`, never a fixed one (step 9).
 
-**Textures (FEAT.148, PERF.47):** every picture a model brings imports VRAM-compressed with mipmaps, a normal map as a normal map, BC7 where `tools/texture_imports.py` names it (banners, foliage cards); lossless only under `assets/ui/` and a listed 2D folder, never a picture drawn in 3D (an orphan `<Model>_Image_N` beside a `.glb` counts as one): one a `.glb` or `.gltf` names (extracted or by uri), or one a material or shader in the 3D code loads; the few lossless exceptions are `KEPT_LOSSLESS`, each with its reason. After the import run `python3 tools/texture_imports.py check` (`fix` repairs the `.import` files); `tools/store.sh push` refuses a pack that breaks it.
+Textures: follow [Textures in indemma-manage-assets](../indemma-manage-assets/SKILL.md#textures) after the import.

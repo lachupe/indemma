@@ -3,7 +3,7 @@ name: indemma-overnight
 disable-model-invocation: true
 description: >-
   Run the Indemma project while the user sleeps or is away for hours, as the coordinator: narrow the parallel sessions,
-  close what is nearly done, keep one bake running, shift work to the other machine, decide simple calls alone and
+  close what is nearly done, run the 22:00 bake window, shift work to the other machine, decide simple calls alone and
   leave a morning report. Use when the user says "I am off to sleep", "overnight", "I'll be away", "control the
   sessions", "decide yourself".
 ---
@@ -35,13 +35,13 @@ Distilled from the nights of 11-03, 11-08, 11-10/11/12, 11-19/20, 11-22, 11-25, 
 
 ## 2. The loop
 
-- **One bake at a time on the test machine**: every bake is a batched package (skill indemma-run-batch); no preview or
-  trial bakes on the test machine while one runs; trials go to the edit machine. Collect ready branches, land them
-  together; text-only branches land outside packages (`land.sh --no-tests` after confirming the diff is text only).
-- **On each PLEASE LAND**: check origin's SHA equals the handed-over one; text-only -> land now; bake-touching -> next
-  package. Reply LANDED to the owner; remove worktrees the owner hands back.
+- **One bake a night**: the 22:00 window takes every gated bake branch handed over before it as one package (ADR 0421,
+  skill indemma-run-batch); later ones wait for 13:00. No preview or trial bakes on the test machine; trials go to the edit machine. Between the windows land the
+  branches that need no bake; text-only branches land outside packages (`land.sh --no-tests` after confirming the diff is text only).
+- **On each PLEASE LAND**: check origin's SHA equals the handed-over one; no bake needed -> land now; bake-touching -> the
+  next window's package. Reply LANDED to the owner; remove worktrees the owner hands back.
 - **After each package**: skill indemma-verify-tickets (`python3 tools/verify_tickets.py capture --queue`, a verifier
-  judges every picture on the whole room, `apply` on a docs branch), as indemma-run-batch step 7.
+  judges every picture on the whole room, `apply` writes on `ledger` at once), as indemma-run-batch step 7.
 - **Packages**: start each from a checkout at origin/main (land_package.sh refuses stale landing tools); resume with
   `tools/land_package.sh --resume NAME` (the flag first); no captures on the machine while a package runs.
 - **Failures, at any phase, the release verify included**: skill indemma-run-batch step 6. Prove the fix on the failed
@@ -59,7 +59,8 @@ Decide alone (log each in the affected ticket with the reason): order of work, w
 plan that follows an agreed rule, closing a record with evidence, parking a ticket with a reason, fixes of tests that
 assert behaviour a landed fix changed on purpose.
 Consult first: a Fable adviser for a very tricky design call (the user, overnight 2026-11-30/12-01: "Be careful, if very
-tricky, involve fable"; ADR 0160 and 0206), Codex (board) for a review or second opinion.
+tricky, involve fable"; ADR 0160 and 0206); a fresh reviewer for a second opinion, never Codex
+(ADR 0455).
 Waits for the user (list under "WAITING FOR USER"): taste (how a place looks), spending credits or money above the given
 budget, new topics, deleting assets or data, ratchet rises, anything the user has said they want to see first.
 The full test suite (`tools/verifier.sh`): allowed at night (not midday unasked). The picture verifier of
