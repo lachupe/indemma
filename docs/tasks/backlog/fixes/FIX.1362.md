@@ -12,10 +12,10 @@ fast_check: "rule test: warning and trade sign on installed models"
 deep_check: "landing gate and pictures"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 stage: "handed-over"
-branch: "fix/client-bundle-mapedits-1222@00fee9da0fae6590f8947c085d702ee01d2f932a"
+branch: "fix/client-bundle-mapedits-1222@d893412e0ceddbd725e1c543cb19a6c49703aa41"
 worktree: "mume3d-fixmeclient"
-stage_note: "reviewed LAND 2026-12-22; no bake"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-fixmeclient", "branch": "fix/client-bundle-mapedits-1222@00fee9da0fae6590f8947c085d702ee01d2f932a", "started": "2026-12-22T06:30:01Z"}
+stage_note: "review of the merge 2026-12-22: three faults, fixed in d893412e0c; no bake"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-fixmeclient", "branch": "fix/client-bundle-mapedits-1222@d893412e0ceddbd725e1c543cb19a6c49703aa41", "started": "2026-12-22T09:45:54Z"}
 ---
 
 # FIX.1362 — Every sign in the game is a modern diamond board: use the installed medieval sign models
