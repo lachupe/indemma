@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "tests.test_bake_rules_page"
 deep_check: "fresh review of the whole page"
 implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
-stage: "in-progress"
-branch: "docs/bake-rules-1222@e007c7937e"
+stage: "handed-over"
+branch: "docs/bake-rules-1222@dd34bf42de"
 worktree: "mume3d-bakerules"
-stage_note: "second look by the reviewer runs, then hand over"
-assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakerules", "branch": "docs/bake-rules-1222@e007c7937e", "started": "2026-12-22T02:46:08Z"}
+stage_note: "Reviewed (LAND). Text, one printing command and tests; no bake. Conflicts with prep/nobake4-1222 are settled in merge/bake-rules-1222 @ ff954bbced"
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakerules", "branch": "docs/bake-rules-1222@dd34bf42de", "started": "2026-12-22T03:11:45Z"}
 ---
 
 # FEAT.724 — The rules for bake steps and bake code stand on one page, each with what holds it
