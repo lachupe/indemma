@@ -445,6 +445,9 @@ Nothing: every form this manual names runs. Loops and text substitution are not 
 - **Moving:** `#walk` `#ghost` `#aim` `#goto` `#travel`
 - **Camera:** `#view` `#turn` `#camera` `#pointer`
 - **Windows:** `#window` `#mode` `#comms` `#peek` `#menu` `#dismiss` `#leave` `#back`
+  - `#window NAME` opens or closes a window, `#window NAME on` and `#window NAME off` do one of the two; `#window` alone
+    lists every name and which are open. Tab completes the name. `#window line` and `#window grid` are not windows:
+    they go to the command line and step the room grid.
 - **Slots and group:** `#slot` `#unslot` `#quick` `#unquick` `#calls`
 - **Sound, scripts, project:** `#audio` `#script` `#gd` `#createticket`
 - **For the developers:** `#dev` `#collect` `#scouting` `#loadmap` `#savemobs`

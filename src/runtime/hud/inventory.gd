@@ -226,7 +226,8 @@ func _ready() -> void:
 		bindings = hud.bindings
 		hud.add_popup(window)
 		DialogStack.join(window, close)
-		hud.menu.registry.add_check(&"character.inventory", "Character", "Inventory", toggle, is_open, 20, "#window inventory")
+		hud.menu.windows.add("inventory", "Inventory", open, close, is_open)
+		hud.menu.registry.add_check(&"character.inventory", "Character", "Inventory", hud.menu.windows.toggle.bind("inventory"), hud.menu.windows.is_open.bind("inventory"), 20, "#window inventory")
 		# Round 4 (the user, 2026-10-11: "remove the inventory button near the log window"): the bag is built but no
 		# longer put in the bar beside the log; the inventory opens by I, Character › Inventory or the system strip.
 		# It stays the node's child, hidden, for what still reads it.
@@ -414,7 +415,7 @@ func build_bag() -> void:
 		bag.text = "Bag"
 		bag.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.keep_keys_away(bag)
-	bag.pressed.connect(toggle)
+	bag.pressed.connect(func() -> void: ctx.ui.hud.menu.windows.toggle("inventory"))
 	# Shown while a game is attached or something is known of what the character carries, so that
 	# the skills bar takes no room over the transcript while there is nothing to open.
 	bag.visible = false
@@ -424,12 +425,6 @@ func build_bag() -> void:
 
 func is_open() -> bool:
 	return window.visible
-
-func toggle() -> void:
-	if is_open():
-		close()
-	else:
-		open()
 
 func open() -> void:
 	_automatic_refresh_failed = false
@@ -1414,9 +1409,6 @@ func process_frame_work(_delta: float) -> void:
 
 # -- Keys -----------------------------------------------------------------------------------------------
 
-## I opens and closes the window (the key table's "inventory"); while it is open Escape closes it (Close dialog, TODO
-## 9.7: CommandRunner.join_known() joins the window to DialogStack), and
-## the other letters stay off the world. The keypad is the explorer's, read before this.
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or ctx == null:
@@ -1425,11 +1417,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if ctx.ui.profile_open():
 		return
-	if bindings.is_bound_to(key, "#window inventory"):
-		toggle()
-		get_viewport().set_input_as_handled()
-		return
-	if not is_open():
+	if not is_open() or bindings.is_bound_to(key, "#window inventory"):
 		return
 	if DialogStack.swallows_letters(key):
 		get_viewport().set_input_as_handled()

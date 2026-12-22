@@ -234,10 +234,8 @@ func run() -> void:
 	await process_frame
 	var lines := window.controls.get(&"view.exit_lines") as CheckBox
 	check(lines != null and lines.button_pressed, "an entry registered later has its row")
-	window.toggle(SettingsWindow.INTERFACE)
-	check(not window.visible, "toggle() on the open tab closes")
-	window.toggle(SettingsWindow.GAMEPLAY)
-	check(window.visible and window.current() == SettingsWindow.GAMEPLAY, "and on another tab opens it")
+	window.open(SettingsWindow.GAMEPLAY)
+	check(window.visible and window.current() == SettingsWindow.GAMEPLAY, "open() on another tab shows it")
 	window.close()
 	check(not window.visible, "close() closes")
 

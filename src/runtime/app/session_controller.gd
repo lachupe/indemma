@@ -335,9 +335,9 @@ func setup_link() -> void:
 	ports.ui.account_screen().portrait.ring_tint = ProfilesController.PLAYER_RING
 	ports.ui.account_screen().pins_changed.connect(ports.ui.remember_settings)
 	ports.ui.account_screen().manage_requested.connect(profiles_controller.manage_character)
-	ports.ui.account_screen().settings_requested.connect(func() -> void: main_menu.open_settings(""))
+	ports.ui.account_screen().settings_requested.connect(hud.menu.windows.open.bind("settings"))
 	ports.ui.account_screen().restore_available.connect(hud.characters_button.set_visible)
-	hud.characters_button.pressed.connect(ports.ui.account_screen().reopen)
+	hud.characters_button.pressed.connect(hud.menu.windows.open.bind("characters"))
 	hud.add_popup(ports.ui.account_screen())
 	lifecycle.on_link_state(SessionLifecycle.Stage.CONTROL, on_link_state)
 	lifecycle.on_session_state(SessionLifecycle.Stage.CONTROL, on_session_state)
@@ -459,7 +459,9 @@ func setup_log_settings() -> void:
 	hud.laid_out.connect(func() -> void:
 		if log_settings.visible:
 			log_settings.place())
-	console.settings_requested.connect(log_settings.toggle)
+	hud.menu.windows.add("logsettings", LogSettingsDialog.TITLE, log_settings.open, log_settings.close,
+		func() -> bool: return log_settings.visible)
+	console.settings_requested.connect(hud.menu.windows.toggle.bind("logsettings"))
 
 func setup_group_window() -> void:
 	group_window.bind(hud.group.view)
@@ -470,6 +472,8 @@ func setup_group_window() -> void:
 	hud.laid_out.connect(func() -> void:
 		if group_window.visible:
 			group_window.place())
+	hud.menu.windows.add("group", GroupWindow.TITLE, group_window.open, group_window.close,
+		func() -> bool: return group_window.visible)
 	hud.group.manage_requested.connect(group_window.open)
 
 func setup_actions(gate: SessionGate) -> void:

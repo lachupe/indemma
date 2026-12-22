@@ -56,6 +56,10 @@ func open(joined: bool) -> void:
 	if is_inside_tree():
 		WindowPlace.popup(self, Vector2i(620, 0))
 
+func close() -> void:
+	hide()
+	_closed()
+
 func _closed() -> void:
 	if answered.is_valid():
 		answered.call()
