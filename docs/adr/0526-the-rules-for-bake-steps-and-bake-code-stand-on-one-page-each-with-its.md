@@ -23,8 +23,8 @@ merges, about 400 of them repairs. The test that was to forbid tools in bake cod
 2. Most rules are collected from decisions in force and keep their meaning. New with this record are:
    - each job once: no second pass, no second layout, no copy under another name (1.4);
    - no result without a reader (1.5);
-   - Godot makes a result only in `8g` and `8f`, where the game's own shaders draw; `8t` is to become Python with FEAT.586; one more step with Godot
-     needs the user's word (1.6);
+   - Godot makes a result only in `8f`, where the game's own land shader draws it, and in `8g`, where the game's own `GroundRaster` is to have no
+     twin in Python (ADR 0350); `8t` is to become Python with FEAT.586; one more step with Godot needs the user's word (1.6);
    - a step that can run longer than five minutes saves finished units on the way (1.7). ADR 0458, 11 allowed that; a shorter step may stay one
      transaction (ADR 0472, 3);
    - no step reads more files of other steps than today (2.6);
@@ -36,7 +36,9 @@ merges, about 400 of them repairs. The test that was to forbid tools in bake cod
    - the log gives every part longer than five seconds its own line and true name (3.6);
    - a tool that says what a change wakes asks the code keys and has no list of its own (4.4, FIX.1419);
    - two steps may share the one file that packs and reads a kind of piece, declared with its reason, as ADR 0459, 3 allows it for a rule (5.2);
+   - a loop goes to C++ only when it is measured as the slow part and no better method helps (5.8);
    - no pass repairs an earlier pass (5.10);
+   - a hand edit that cannot be applied is reported with its room and the reason (6.2);
    - a hand edit counts in every step, every check and the game right after it is made (6.1, the user's word; ADR 0529 names the one file), and a small
      edit has no way of its own (6.3);
    - a check stands right behind the last step that writes what it reads (7.2), and leaves out no whole kind of room, space or side (7.4).

@@ -71,8 +71,9 @@ same branch as its Python one lands (rip out, never two writers side by side).
 
 ## Acceptance
 
-- A release bake starts Godot only for what needs the graphics card, today the far view (8f). The user, 2026-12-22: "I know some steps are not doable without godot
-  due to shader use, but i think this is mostly one or two."
+- A release bake starts Godot only for the far view: `8f`, because the game's own land shader draws it on the graphics card, and `8g`, because the game's own
+  `GroundRaster` is to have no twin in Python (ADR 0350). The user, 2026-12-22: "I know some steps are not doable without godot due to shader use, but i think this is
+  mostly one or two."
 - No bake step opens a file another step wrote: every hand-over is a piece kind in the store with one owner
   (a contract test forbids the rest, ratchet 0).
 - The world pack holds no JSON the game does not read, and no file with a twin; the game reads binary only.
