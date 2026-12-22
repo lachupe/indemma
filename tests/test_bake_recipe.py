@@ -482,7 +482,7 @@ class Tiers(unittest.TestCase):
         from bake.shared import manifest
         self.assertIn("layout", recipe.RELEASE_STEPS["8"].rows)
         self.assertIn("edge_land", recipe.RELEASE_STEPS["6e"].rows)
-        overlay_rel = next(rel for rel in manifest.step_row("layout").data if rel.endswith("_overlay.json"))
+        overlay_rel = next(rel for rel in manifest.step_row("layout").data if rel.startswith("data/overlays/") and rel.endswith("_hand.json"))
         with tempfile.TemporaryDirectory() as tmp:
             full = Path(tmp, overlay_rel)
             full.parent.mkdir(parents=True, exist_ok=True)
