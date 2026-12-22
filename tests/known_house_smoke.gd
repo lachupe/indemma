@@ -70,12 +70,21 @@ func join_pair(map: MapCatalogue) -> void:
 func slab(key: String, east: float, wide: float) -> Dictionary:
 	return {"key": key, "part": "roof_plane", "shape": "box", "role": "cutaway", "layer": "roof", "material": "slate", "origin": [east, LOW, 0.0], "size": [wide, 0.2, 16.0], "yaw": 0.0, "pitch": 0.0}
 
+func part_houses(map: MapCatalogue) -> void:
+	var keys := TypedRead.dict(map.layout.buildings, "keys")
+	var clusters := TypedRead.dict(map.layout.buildings, "clusters")
+	var whole := TypedRead.dict(clusters, TypedRead.text(keys, "5"))
+	for room: String in BESIDE:
+		clusters[room] = BuildingIndex.footprint_part(whole, [TypedRead.arr(whole, "rooms").find(room)])
+		keys[room] = room
+
 func roof_beside(map: MapCatalogue) -> void:
 	roofed(map, "5")
 	(roofs()["5"] as Dictionary).merge({"family": "elven", "block": "5", "wall_top": 4.15, "placements": [slab("roof/west-0", 0.0, 16.0)], "tells": {"east": ["7"]},
 		"untold": [{"sides": ["east"], "beside": {}, "gone": [], "placements": [slab("eave/east-0", 8.6, 1.2)]}]})
-	var cluster := TypedRead.dict(TypedRead.dict(map.layout.buildings, "clusters"), TypedRead.text(TypedRead.dict(map.layout.buildings, "keys"), "5"))
-	check(not cluster.is_empty(), "the house beside an unknown one is a building")
+	part_houses(map)
+	var cluster := TypedRead.dict(TypedRead.dict(map.layout.buildings, "clusters"), "5")
+	check_eq(TypedRead.arr(cluster, "rooms"), ["5"], "the house beside an unknown one is a building of its own")
 	cluster["culture"] = MapRoof.ELVEN_CULTURE
 
 func stand_beside(map: MapCatalogue) -> void:
