@@ -5,18 +5,13 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "C++ libraries review and sync"
+owner: "unassigned"
 verification: {"scenario": "indemma-libs readers and rules, fed the ticket's lines, give the result the acceptance names"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "the ticket's own test in indemma-libs"
 deep_check: "indemma-libs ctest, all suites"
 implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
-stage: "in-progress"
-branch: "fix/review-batch-1222"
-worktree: "mume3d-libs-batch"
-stage_note: "Batch of review findings, on FIX.1330"
-assignment: {"session": "650beea8-1922-568e-b4e9-39c31cd8a06e", "name": "C++ libraries review and sync", "machine": "archalpha", "worktree": "mume3d-libs-batch", "branch": "fix/review-batch-1222", "started": "2026-12-22T02:26:37Z"}
 ---
 
 # FIX.1336 — Small faults from the C++ review of the shared libraries
