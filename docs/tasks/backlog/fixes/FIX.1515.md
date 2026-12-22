@@ -12,36 +12,38 @@ verification: {}
 # FIX.1515 — In play the loading strip stands at the top centre, a slim line under the status strip
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the UX review of 2026-12-21 and the pictures of FIX.1399: in play the loading strip ("Settling · 80 % · you can move") lies over the
+Escape and Flee buttons and touches the last tell. Asked "should the loading strip go at the top centre, just under the status strip, as a
+slim line?", the user answered on 2026-12-22: "well, ok" (relayed by the session "Wrapping up", which put the question).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: while the character is in play the strip is a slim line at the top centre, right under the status strip, and covers no button and
+no text of the log. Its words, percent, seconds and Details stay.
+Taken as meant, not said by the user: only the form in play moves. Before a character is in, the line stays at the bottom edge, where the
+user asked for it (FEAT.220, ADR 0227).
+Constraints: ADR 0227 item 3 (its place in play over the action block is replaced by this answer; record that with the build), ui-style 8.7.
+
+Fact and owner: LoadingPanel.place() and in_play() (src/runtime/hud/loading_panel.gd). No row today; local to the panel. It also reports its
+band to the windows (WindowPlace.set_bottom_band()): at the top it takes no band at the bottom any more, and windows must not lie under it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In play the strip stands under the status strip, centred, at 1920x1080 and 1280x720, over nothing that can be clicked or read.
+- The fight bar, Escape, Flee, the quick buttons and the newest log lines are free from the first second in play.
+- With the status strip hidden or longer than usual the strip still fits under the top edge and beside the minimap.
+- Before play nothing moves.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/startup_in_game_smoke.gd`, `tests/start_service_window_fit_smoke.gd`; one picture in play during loading, for the user.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Pictures of the fault: <storage>/topics/ux-review-1221/pictures/alt-1920x1080/bottom-bars-fight.png and alt-1280x720.
+- `docs/current/ui-style.md` 8.7 describes today's place and changes with the build.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (CET)
+Commit: none
+Implemented: nothing; the user was asked for the place only, and it is not built in this round
+Next action: build in a later round
