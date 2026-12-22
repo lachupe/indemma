@@ -99,13 +99,13 @@ func check_armed() -> Array[Vector2i]:
 		var facts: ShellFacts = ShellFacts.of(app.catalogue, app.overlay, id, null)
 		var slot: Dictionary = slot_of(id, facts)
 		var openings: Array = TypedRead.arr(slot, "openings")
-		var rects: Array[Rect2] = PropSlots.deck_rects(int(slot.get("turn", 0)), openings, width)
+		var rects: Array[Rect2] = DeckSpans.deck_rects(int(slot.get("turn", 0)), openings, width)
 		var level: bool = not DeckArms.level_deck(app.catalogue, app.overlay, id).is_empty()
 		for side: int in range(4):
 			var out: Vector3 = Basis(Vector3.UP, -float(slot["yaw"])) * OUTWARD[side]
 			var dry: bool = TypedRead.arr(facts.known[side], "targets").any(
 				func(other: Variant) -> bool: return DeckArms.dry(app.catalogue, id, str(other)))
-			var has_arm: bool = openings.any(func(row: Vector3) -> bool: return PropSlots.is_arm(row) and row.z * out.z > 0.5)
+			var has_arm: bool = openings.any(func(row: Vector3) -> bool: return DeckSpans.is_arm(row) and row.z * out.z > 0.5)
 			check(not has_arm or (dry and level), "%s: an arm %s leads only to a known dry way off a level deck" % [id, Grid.SIDES[side]])
 			if dry and level:
 				var far: float = rects.map(func(rect: Rect2) -> float: return reach_toward(rect, out)).max()
@@ -193,7 +193,7 @@ func check_arm_count(id: String, side: int, count: int, message: String) -> void
 		return
 	var holder: Node3D = deck.get_parent() as Node3D if deck is RoomObjectView else deck
 	var out: Vector3 = Basis(Vector3.UP, -holder.rotation.y) * view.normals[side]
-	var rows: Array = openings_of(deck).filter(func(row: Vector3) -> bool: return PropSlots.is_arm(row) and row.z * out.z > 0.5)
+	var rows: Array = openings_of(deck).filter(func(row: Vector3) -> bool: return DeckSpans.is_arm(row) and row.z * out.z > 0.5)
 	check((view.shell_facts.deck_ways[side].y > 0.0) == (count > 0) and rows.size() == count, "%s %s: %s: %s" % [id, Grid.SIDES[side], message, rows])
 
 ## The body put in room `id`, the room filled and laid out, measured from behind and through the eyes: the count of

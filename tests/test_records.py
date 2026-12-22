@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import land_stages  # noqa: E402
 import records  # noqa: E402
+import request_cameras  # noqa: E402
 import task_index  # noqa: E402
-import verification_routes  # noqa: E402
 
 ENV = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t",
        "GIT_COMMITTER_EMAIL": "t@example.invalid"}
@@ -424,8 +424,8 @@ class RecordsBranchTest(unittest.TestCase):
             (self.a / "docs/tasks/backlog/features").mkdir(parents=True, exist_ok=True)
             feat = record("FEAT.9", status="open").replace('kind: "fix"', 'kind: "feature"') + cam_body
             (self.a / "docs/tasks/backlog/features/FEAT.9.md").write_text(feat)
-        self.assertTrue(verification_routes.has_request_camera(cam_body))
-        self.assertFalse(verification_routes.has_request_camera("no camera here"))
+        self.assertTrue(request_cameras.of_blocks(cam_body, "FIX.1"))
+        self.assertFalse(request_cameras.of_blocks("no camera here", "FIX.1"))
         base = git(self.a, "rev-parse", "HEAD")
         (self.a / "code.txt").write_text("camera test\n")
         git(self.a, "commit", "-qam", "land all three\n\nFixes: FIX.1, FIX.2, FEAT.9")

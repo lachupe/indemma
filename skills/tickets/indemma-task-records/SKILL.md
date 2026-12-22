@@ -33,7 +33,7 @@ All work with tickets goes through this skill (and the other ticket skills) and 
    `python3 tools/task_index.py handover ID` (`handed-over`). Legacy aliases `stage ID fixing` and `stage ID gate`
    route through the same check and are deprecated.
    For tools-only proof, the landing writes `prove_by` when needed. Every ticket needs one [indemma-review](../indemma-review/SKILL.md) before it lands, and `set ID done` is refused with what is missing (ADR 0521).
-   A ticket whose request stores a camera waits for a verifier. `close ID` records the user's own words, never yours. Only an explicit dated instruction permits
+   A ticket whose request stores a camera waits for a verifier. Link the request it comes from with `--request=ID` on `new` or `set`. `close ID` records the user's own words, never yours. Only an explicit dated instruction permits
    `stage ID ask-user --why="..."` for a landed ticket (ADR 0294).
 5. A user decision that changes how something is built or judged: an ADR in docs/adr (INDEX.md, "How to add an ADR"), published with `tools/records.py commit` beside the code's hand-over; its number from `python3 tools/adr_index.py reserve "Title"` (one shared counter; the gate refuses a number taken twice).
 6. Follow the workflow for delegated design calls. When Fable decides, record "decided by Fable, DATE" in the ticket.

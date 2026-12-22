@@ -255,17 +255,17 @@ func check_rects() -> void:
 	var width: float = WayShape.deck_width()
 	var rows: Array[Vector3] = arm_rows([1.0, -1.0], 8.0)
 	rows.append(Vector3(6.0, 7.5, 1.0))
-	var rects: Array[Rect2] = PropSlots.deck_rects(0, rows, width)
+	var rects: Array[Rect2] = DeckSpans.deck_rects(0, rows, width)
 	check(rects.size() == 3 and is_equal_approx(rects[1].end.y, 8.0) and is_equal_approx(rects[2].position.y, -8.0)
 		and is_equal_approx(rects[1].position.y, width / 2.0) and is_equal_approx(rects[2].end.y, -width / 2.0),
 		"The span and its two arms meet and reach the sides, a way down is no arm: %s" % [rects])
-	var narrow: Array[Vector3] = PropSlots.edge_openings(rows, 3.2)
+	var narrow: Array[Vector3] = DeckSpans.edge_openings(rows, 3.2)
 	check(narrow.size() == 3 and narrow[0] == Vector3(6.0, 7.5, 1.0) and is_equal_approx(narrow[1].y - narrow[1].x, 3.2) and is_equal_approx(narrow[1].z, 1.0),
 		"A narrow deck's rail opens as wide as its arm: %s" % [narrow])
 	var spot := {"position": Vector3(0.0, 0.0, 6.0)}
 	check(PropSlots.on_deck(null, {"yaw": 0.0, "openings": arm_rows([1.0], 8.0)}, spot, 0.5), "A prop may stand on an arm")
 	check(not PropSlots.on_deck(null, {"yaw": 0.0, "openings": arm_rows([-1.0], 8.0)}, spot, 0.5), "and not in the air across from it")
-	check(PropSlots.deck_rects(1, rows, width).size() == 2, "A deck that turns a corner keeps its two rectangles")
+	check(DeckSpans.deck_rects(1, rows, width).size() == 2, "A deck that turns a corner keeps its two rectangles")
 
 func check_arm_prefab() -> void:
 	for armed: bool in [false, true, false]:

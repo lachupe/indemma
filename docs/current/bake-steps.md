@@ -9,6 +9,9 @@ and why the whole thing is as complicated as it is. Every statement here comes f
 (`bake/recipe.py`, `bake/step_folders.py`, `bake/release.sh`, `bake/folders.json` and each step's entry module). Where an
 older page says otherwise, the code wins; the stale places are listed at the end.
 
+The rules that every step and all bake code keep stand on one page: [the rules of the bake](../contracts/bake-rules.md). This page
+describes; that one decides.
+
 Deeper detail lives elsewhere: the land stages' internals in [the bake pipeline](bake-pipeline.md); the plan and the open
 work in [the bake track](../plan/bake-track.md); the commands in [found and bake](../manual/found-and-bake.md).
 
@@ -33,7 +36,7 @@ Out: the files the game loads from `data/world/` (the land, water, paint, cover,
 room tiles, far levels and their records), `manifest.json` (what was made from what) and `verified.json` (the verify's
 stamp). The store push (step 12) uploads them as the world pack.
 
-In between: 35 steps, 8 of which start Godot. A cold release takes about 65 minutes on the test machine; most of it is
+In between: [the steps](../contracts/bake-rules.md#9-the-steps), three of which start Godot. A cold release takes about 65 minutes on the test machine; most of it is
 four steps (`3` edges, `5` and `7` the two land stages, `8f` the far levels).
 
 ```
@@ -201,7 +204,8 @@ when its code stamp changes). Its stamp rows (RTL1, 32 bytes each; the found lay
 runtime does not re-sum them. After editing the room producer's code, rebake (8t) to see the change in baked rooms (2026-12-14,
 Bake reshaping's decision for the user to confirm).
 
-In numbers (main, 12-13): 34 release steps; 3 start Godot (8g, 8f, 8t — kept by decision for shaders/GPU); 1 and 1s are authoring tools outside the release (ADR 0352); 11 and 12 are outside the folder rule.
+In numbers: 36 release steps; 3 start Godot: 8g and 8f by decision ([the rules of the bake](../contracts/bake-rules.md), 1.6), 8t
+until it is Python (FEAT.586). 1 and 1s are authoring tools outside the release (ADR 0352); 11 and 12 are outside the folder rule.
 
 ## 3. The steps
 
@@ -230,7 +234,9 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 - **Writes**: one `area_mask` piece per area (mask, border, entries, problems), read by 1r, 1t, 5 and 7.
 - **Hard part**: an area must be defined on the graph alone and stay stable under map edits. A non-draft area whose mask is
   empty, names a missing room or misses a check room fails the step.
-- **Redo**: whole map each run (5 s), put read-on-write.
+- **Redo**: all 20 areas each run, 1 s, put read-on-write. An area is a walk along the map's exits from its anchor rooms. Only a
+  change at a room the walk reached or at one beside it can change an area. The step keeps no list of these rooms, so it walks
+  all 20 areas again (rule 3.1, PERF.79).
 - **Tickets**: FEAT.607.
 
 ### 1r: the relief reading
@@ -253,8 +259,9 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
   (`bake/facts/transform_facts.py`; the rules are `bake/facts/terrain_facts.py reading_facts()`).
 - **Reads**: `room.pm`, `reading`; the vocab tables and `bake.json` (in the step's code key).
 - **Writes**: `fact` pieces, read by the first solve of 5 and 7.
-- **Redo**: whole map (about 4 s of rules); skipped when no input piece moved and the code key is equal (`SKIPPABLE`). A
-  per-room reach would need the step's own old view of the map; not worth it at 4 s.
+- **Redo**: per room (`bake/facts/reading_queue.py`). A changed reading wakes its room. A changed map room wakes itself, the
+  rooms with an exit into it and the rooms near enough to name it. Skipped when nothing it reads moved. Changed code or a
+  changed table (the word lists, `bake.json`) makes every room again, 10 s.
 
 ### 2p: people
 
@@ -271,7 +278,9 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 - **Writes**: `props_room` (what the overlay holds), `props_room_why` (why), one `props_report`. No file: step 8 merges the
   pieces into the game's `overlay.var`.
 - **Hard part**: every reader of `props_room` is a Python step; the Godot steps (8g, 8f, 8t) read no props pieces.
-- **Redo**: whole map (`SKIPPABLE`), read-on-write: about 22 s, 3 s when unchanged.
+- **Redo**: per room (`bake/props/prop_queue.py`). A changed reading, people or hand entry wakes its room and the rooms that see
+  it, a changed region entry the rooms of that region. A change in the map's room records (`room.rr`), in a table it reads (the
+  registry, the prop rules, the word lists) or in the code makes every room again, 25 s.
 - **Traps**: the tag has no number; it runs between 2p and 3l. Seven later steps read the props pieces (3l, 3, 3r, 6e, 6w, 8s, 8); 8t reads them inside 8's `overlay.var`.
 - **Tickets**: FEAT.606.
 
@@ -289,8 +298,11 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
   layer and stops on the first entry the game would refuse (`bake/layout_py/overlay_check.py`, OverlaySchema's checks). A
   room's look fields (path course, boundaries, props) come through its terrain, region and own patch, one resolver
   (`room_facts/overlay.py` Inheritance) for the bridges, the decks and the paths.
-- **Redo**: lays out the whole map each time an input moved (about 60 s); the pieces are put read-on-write, so only moved
-  rooms wake 3 and 3r. Skipped when nothing moved.
+- **Redo**: lays out the whole map each time an input moved, 50 s, because the code works out all places in one go. No reason
+  in the answer is known, so this breaks rule 3.2 (PERF.79). A hand move inside one closed portal still loads and places the
+  map, but puts only that portal's rooms and the rooms joined to them. A 1x1 room alone on its storey in its portal moves
+  without a layout (`bake/layout_rooms/portal_move.py`, PERF.180). The pieces are put read-on-write, so only moved rooms wake 3
+  and 3r. Skipped when nothing moved.
 - **Traps**: raise `SCHEMA` when the emit changes: 1t refuses an older schema. The game keeps its own GDScript layout (it
   runs it live); the Godot smoke tests guard that the two agree.
 - **Tickets**: FEAT.599.
@@ -301,7 +313,7 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
   (`rise`, `peak`, `valley`, `river`, `storey`), the layout's elevation records, the hand file `terrain_facts_hand.json`.
 - **Reads**: `area_mask`, `layout_elevation`; the facts hand file.
 - **Writes**: `terrain_fact`, `terrain_fact_area`, read by 5 and 7.
-- **Redo**: whole map, 2.4 s.
+- **Redo**: all 20 areas each run, 2 s. An area's facts come from all its rooms.
 - **Trap**: it runs after 3l because it reads `layout_elevation`; it was a Godot step until 12-13.
 - **Tickets**: FEAT.598.
 
@@ -372,7 +384,9 @@ One run of `tools/world_bake.py` (tier `release-land`: `--lean-land --snapshots 
 
 - **Does**: which rooms the cave shell draws and which frames it bakes, in wave order (`bake/cave_shell/shell_members.py`).
 - **Writes**: `shell_room`, `shell_frame`, read by 6w, 7, 7s and 8s.
-- **Redo**: whole map, 8 s.
+- **Redo**: the whole map, 16 s. A changed edge or frame wakes it only at a cave frame (`reads_change()`); a changed door, side row
+  or land answer always does. The answer needs only the frames and the edges that touch a cave room (about 5 MB). It reads the
+  whole edge table (293 MB), which breaks rule 3.2 (PERF.79).
 
 ### 6w: the ways on the land
 
@@ -456,7 +470,8 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 ### 8o, 8i, 8x: what the game reads of the layout and the land
 
 - **8o** (`bake/ground_owners/ground_owners.py`): who draws the ground at every point, as condition chains per rect
-  (`ground_owners.json.gz`). Whole map, 5 s, a file only.
+  (`ground_owners.json.gz`). The whole map after any change, 5 s: one function, one file. No step and no part of the game reads
+  the file (rule 1.5, FEAT.586).
 - **8i** (`bake/land_inputs/land_inputs.py`): the land's pictures (country, the regions' rock, owned cells, plate cuts, the
   palette) made once, kept per 64-texel tile as pieces, exported as `land_inputs.bin`.
 - **8x**: `layout.var` (binary rows, ADR 0310) and `room_rows.bin` from the baked layout pieces
@@ -484,8 +499,8 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
   whose stamp differs from their `room_tiles.in` piece are produced (`kept_stamps()`, `:23`).
 - **8tp** (`bake/room_tiles/packed.py`): packs only the tiles that hold a changed room.
 - **8te** (`bake/room_tiles/export.py`): `room_tiles.bin`, written only when the pieces' digest changed.
-- **Traps**: 8t reads the props only inside 8's `overlay.var` (no bridge). Godot by decision; moving it off
-  Godot is a C++ core, its own ticket. The file format: appendix.
+- **Traps**: 8t reads the props only inside 8's `overlay.var` (no bridge). It is to become Python (FEAT.586, rule 1.6 of
+  [the rules of the bake](../contracts/bake-rules.md)). The file format: appendix.
 - **Tickets**: PERF.36, FEAT.603.
 
 ### 9, 10, 11, 12: manifest, verify, place, push
@@ -508,7 +523,7 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 |---|---|---|
 | Two land stages (5 and 7) | ledges are planned on finished land (6w), and their notches change that land | Only because ledge planning is a Godot layout outside the land process. Once 6w is Python it can run inside the land bake, between the surface and the notch. |
 | 6e, 6w, 8s and 8 each run the Godot layout | the layout is game code; each step needs it on a land | No: 6e and 6w lay out the same state on the same land (the land plan's dumps: every boundary equal); 8s and 8 both use the final land. Two runs would do. |
-| Godot steps kept (8g, 8f, 8t) | the game runs the same code live (GroundRaster, the land shader, RoomFloor) | Yes, by decision: one owner beats a Python twin. |
+| Godot steps (8g, 8f, 8t) | the game runs the same code live (GroundRaster, the land shader, RoomFloor) | 8g and 8f: yes, by decision (rule 1.6 of [the rules of the bake](../contracts/bake-rules.md)). 8t: no, it is to become Python (FEAT.586). |
 | Files beside pieces | the migration (FEAT.586): Godot reads files, the land stages read files | No: two truths for one fact. 2p, 3, 3l and 3r write both; 5 writes 4.5 GB of intermediates. |
 | The props bridge | Godot steps cannot read the store | Only while a Godot step reads props: 6e, 6w, 8s and 8 (8t reads them in 8's `overlay.var`). |
 | Three code keys | the runner, `needs.py` and the transformers each grew their own | One would do (candidate 6). |
@@ -562,7 +577,7 @@ The plan and the tickets are in [the bake track](../plan/bake-track.md); this is
   1/1s out of release (FEAT.605, ADR 0352), 3l, 6e, 6w, 8s and 8 (FEAT.599, FEAT.601); step 7's tail is split into 7p,
   7v, 7c, 7s and 7k (FEAT.604) with resumable checkpoints; 8f redraws by the shader's bytes and the driver (FEAT.602,
   ADR 0350), fed by 8g.
-- **Still Godot on main**: 8g, 8f, 8t only (kept by decision for shaders/GPU).
+- **Still Godot on main**: 8g and 8f by decision, 8t until it is Python (FEAT.586).
 - **Still writing files that other steps read**: 3r (`rooms.var` for Godot 8t), 7 and the tail (`7p`/`7c`/`7s`/`7k`, plus `8w`'s `ways.json.gz`/`.var` for 8 and 8t) (FEAT.586). 2p, 3l, 5 and 6e hand off through the piece store only.
 
 ## Stale places in older docs
