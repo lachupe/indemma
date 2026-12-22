@@ -123,3 +123,7 @@ Fresh review: FIX FIRST (<storage>/topics/feat-715/review-step2.md). Found sound
 ## Note 2026-12-22
 
 Contract command-state.md checked from the UI side; the libraries session takes all three points: dropped only when the line can no longer reach MUME (tested with a stalled connection), otherwise unclear with mayHaveHappened; a refused count for a series; reason quote for a price question. The UI half waits for the SHA of the repaired contract.
+
+## Step 2 repaired, 2026-12-22
+
+057e8ef9a74d272991d3df874662607ecea65f8b: all review findings and the three points from Game UX/UI. Worker's run 35 of 35; its new tests fail on 1279413a except three it names. Second look at the judging code by this session: LAND. Found on the way and fixed: a retire is now read as leaving the game. For the landing: the protocol spec says 4 s for hidden reads in three places (4507, 4591 with '4.25 seconds' below, 4605), now 5 s; and needs the module MMapper.Command. Next: join with fix/review-batch-1222, then FIX.1332.
