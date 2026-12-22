@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "tests/lid_seat_smoke.gd"
 deep_check: "town_sides_smoke alone: 0 lids off their walls"
 verification: {"visual": "the roof's lowest edge sits on the walls' top with no plank band in 3917, 11532, 114395, 3898, 113256, 8010, 118157"}
+requests: ["MAPEDIT.1411", "MAPEDIT.1445", "MAPEDIT.1443", "MAPEDIT.1454"]
 ---
 
 # FIX.1194 — A lid sits on its walls at every scale and role (full size, squeezed, kit-built): no gap, no float, no plank, never missing while the house is entered
@@ -128,3 +129,7 @@ Reviewer: an independent reviewer (not named), 2026-12-16. Handed over at cdb4d3
 ## Check 2026-12-22 (House kit)
 
 Checked at f2ebdd82b3. Lids sit on their walls since cdb4d3b347. Open: kit_batches.py:17 never scales wall depth, so 321 kit sides in small rooms have walls 2 to 6 times too thick (Blue Trout Inn 118157), taken on fix/kit-wall-depth-1222. 8010 waits for the elven roofs of the second package.
+
+## Request link 2026-12-22
+
+the reports its request quotes as the ones to fix (requests MAPEDIT.1411, MAPEDIT.1445, MAPEDIT.1443, MAPEDIT.1454)
