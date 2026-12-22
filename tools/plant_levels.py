@@ -116,10 +116,10 @@ class Model:
         names = [image.get("name", "") for image in images]
         if len(set(names)) != len(names) or not all(PICTURE_NAME.fullmatch(name) for name in names):
             raise Refused("its pictures need a name each, without a dot (Godot drops what follows it), slash or colon: %s" % names)
-        if any(image["mimeType"] not in PICTURE_SUFFIXES for image in images):
-            raise Refused("its pictures must be PNG or JPEG: %s" % [image["mimeType"] for image in images])
-        return {name + PICTURE_SUFFIXES[image["mimeType"]]: self.image_bytes(index)
-                for index, (name, image) in enumerate(zip(names, images, strict=True))}
+        kinds = [image.get("mimeType") for image in images]
+        if any(kind not in PICTURE_SUFFIXES for kind in kinds):
+            raise Refused("its pictures must say that they are PNG or JPEG: %s" % kinds)
+        return {name + PICTURE_SUFFIXES[kind]: self.image_bytes(index) for index, (name, kind) in enumerate(zip(names, kinds, strict=True))}
 
     def drop_pictures(self):
         for material in self.doc["materials"]:

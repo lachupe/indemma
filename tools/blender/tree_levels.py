@@ -11,15 +11,16 @@ the tree: tools/plant_levels.py writes the full model again as well, so packing 
 
 Every number is given once per level, near to far. --plates is the number of leaf plates (0: every plate of the model);
 fewer plates each stand for a group of neighbours that face alike. The game draws no back faces, so a plate is a closed
-body of four triangles on four corners: its front folds along one diagonal and has the normals and colour of the model's
-upper leaf faces, its back folds along the other and has those of the lower ones. The trunk is a closed tube around the
-model's own trunk up to its first fork, its foot spread in roots when it has more than 6 sides, and the limbs are tubes
-along the model's own limbs, closed to a point where they end. Each part takes its colour from a patch of the model's own
-sheet, the one nearest in colour to the faces it stands for. A crown that is not plain green takes --own-leaves, a model
-whose leaves are partly one piece with its wood --leafy-wood. --closer follows a leaning trunk and fits whole plates too;
-thin crowns take a smaller --cell and --limb-width, bark that is not of one colour --true-bark, which also gives the near
-trunk more rings. Last, plate corners move where that brings the outline, seen from all round and from above with back
-faces left out, nearer the model's. The origin, scale and foot are the model's.
+body of four triangles on four corners: its front folds along one diagonal and has the normals and colour of the
+model's upper leaf faces, its back folds along the other and has those of the lower ones. The trunk is a closed tube
+around the model's own trunk up to its first fork (none where it forks at the ground), its foot spread in roots when it
+has more than 6 sides, and the limbs are tubes along the model's own limbs, closed to a point where they end. Each part
+takes its colour from a patch of the model's own sheet, the one nearest in colour to the faces it stands for. A crown
+that is not plain green takes --own-leaves, a model whose leaves are partly one piece with its wood --leafy-wood.
+--closer follows a leaning trunk and fits whole plates too; thin crowns take a smaller --cell and --limb-width, bark
+that is not of one colour --true-bark, which also gives the near trunk more rings. Last, plate corners move where that
+brings the outline, seen from all round and from above with back faces left out, nearer the model's. The origin, scale
+and foot are the model's.
 
 Prints one line per level starting "TREE " with a JSON object: output, triangles, plates, limbs, least outline overlap, height
 of the fork, lowest and highest corner.
@@ -597,7 +598,9 @@ def trunk(tree, build, nodes, sides, outline, closer):
     for node in nodes:
         counts[node["band"]] = counts.get(node["band"], 0) + 1
     fork = min((node["middle"][2] for node in nodes if counts[node["band"]] > 1), default=points[:, 2].max())
-    finer = [0.28, 0.38] if build.true_bark and fork > tree.height * BAND else []
+    if fork < tree.height * FOOT:
+        return fork
+    finer = [0.28, 0.38] if build.true_bark else []
     heights = [0.0, 0.07, 0.18, *finer, 0.5, 1.0] if sides > 6 else [0.0, 0.18, 1.0]
     rings, stem = [], None
     line = sorted((*node["middle"][[2, 0, 1]], node["radius"]) for node in nodes

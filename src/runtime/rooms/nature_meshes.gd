@@ -104,9 +104,6 @@ static func _with_own_levels(full: Mesh, levels: Array[Mesh], entry: Dictionary,
 	var drawn: Array[Mesh] = [_stood(base, entry, shift)]
 	for level: Mesh in levels.slice(skipped):
 		drawn.append(_stood(level, entry, shift))
-	var outline: Mesh = _far_level(drawn[-1])
-	if outline != null:
-		drawn.append(outline)
 	for index: int in range(drawn.size()):
 		drawn[index] = KitDarken.of(drawn[index], entry)
 	var near: Mesh = drawn.pop_front()
@@ -159,8 +156,7 @@ const BUSH_LOD_ERROR: float = 0.012
 const FAR: StringName = &"far_copy"
 const GROWN: StringName = &"grown"
 const LEVEL_PIXELS: Array[float] = [200.0, 66.0, 25.0]
-const PIXELS_FROM_MIDDLE: Array[float] = [130.0, 25.0]
-const FAR_LOD_TRIANGLES: int = 300
+const PIXELS_FROM_MIDDLE: Array[float] = [130.0]
 
 static func _is_field_source(source: String) -> bool:
 	if source == FieldFoliage.TUSSOCK_FILE or source == FieldFoliage.LARGE_TUFT_FILE \
@@ -322,36 +318,6 @@ static func with_lod_surfaces(full: Mesh, levels: Array[Mesh], keys: Array[float
 	for level: Mesh in levels:
 		level_surfaces.append(_matched_surfaces(full, level))
 	return with_lod_blocks(full_surfaces, level_surfaces, materials, primitives, keys, names)
-
-static func _triangle_count(mesh: Mesh) -> int:
-	var count: int = 0
-	if mesh == null:
-		return count
-	for surface: int in range(mesh.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(mesh, surface)
-		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
-			count += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-		elif arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
-			count += (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
-	return count
-
-static func _outline_far(source: Mesh) -> Mesh:
-	var result := ArrayMesh.new()
-	var box: AABB = source.get_aabb()
-	for surface: int in range(source.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(source, surface)
-		if arrays[Mesh.ARRAY_INDEX] == null:
-			arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(range((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()))
-		var far: PackedInt32Array = FarTree.far_rings(arrays, box.get_center())
-		if not far.is_empty() and far.size() < (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size():
-			arrays[Mesh.ARRAY_INDEX] = far
-		GpuReadback.add_surface(result, source.surface_get_primitive_type(surface), arrays)
-		result.surface_set_material(surface, source.surface_get_material(surface))
-		result.surface_set_name(surface, source.surface_get_name(surface))
-	return result
-
-static func _far_level(source: Mesh) -> Mesh:
-	return null if source == null or _triangle_count(source) <= FAR_LOD_TRIANGLES else _outline_far(source)
 
 static func with_lod(full: Mesh, levels: Array[Mesh], material: Material, step: int = 1) -> ArrayMesh:
 	var whole: Array = GpuReadback.arrays(full, 0)
