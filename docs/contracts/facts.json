@@ -2725,7 +2725,7 @@
   },
   {
    "id": "face.wall",
-   "sees": "what stands on each face of a way beside its window (a kit wall, a course of a kind, a model's doorway, the land, or nothing), the window's depth in it, and the one face a leaf hangs on (its seat: the face of an in-place miniature's room, the one face no cover hides where the two rooms are in one frame, so the room that sees a door sees its leaf (FIX.1508; until FIX.1513 only a leaf that stays in its doorway, side_pieces.DOORWAY_LEAVES), the kit doorway of a house whose model the other room sees, a model's face, the one face that closes, the door's word, face a)",
+   "sees": "what stands on each face of a way beside its window (a kit wall, a course of a kind, a model's doorway, the land, or nothing), the window's depth in it, and the one face a leaf hangs on (its seat: the face of an in-place miniature's room, the one face no cover hides where the two rooms are in one frame, so the room that sees a door sees its leaf, whatever the leaf is made of (FIX.1508, FIX.1513; the game keeps it on that room's side while the other is covered, fact way.side_drawn), the kit doorway of a house whose model the other room sees, a model's face, the one face that closes, the door's word, face a)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_pieces.py:face_walls",
    "record": "data/world/ways.json.gz#sides (faces.*.wall, faces.*.window.depth, in a kit wall faces.*.window.near (fact side.wall_span), faces.*.flanks (the course's top either side of a leaf's window), leaf.hinge, and frame kind posts where no course flanks a built leaf, ADR 0297; written by bake/ways/way_records.py:set_walls, after the side stage)",
@@ -2925,7 +2925,7 @@
   },
   {
    "id": "way.side_drawn",
-   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095); where a model draws the way (WayObject.model_face()), the model owns the face it stands on and WayObject every other face of a way with a door, shown while the model is taken off (InsideOnly, FIX.1327)",
+   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; while the other room's face in the same frame is covered and the way is shut and unfound, the leaf keeps to its own room (WayObject.keeps_to_own_room(), FIX.1513): set back until it stands behind the line between the rooms, what is deeper than its half pressed flat there, its collider with it and its name shown in its own room only, the cover filling its own half (WayObject.leaf_end() is where the one stops and the other begins); nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095); where a model draws the way (WayObject.model_face()), the model owns the face it stands on and WayObject every other face of a way with a door, shown while the model is taken off (InsideOnly, FIX.1327)",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_object.gd:filling",
    "record": "",
@@ -2989,9 +2989,10 @@
    ],
    "guards": [
     "tests/way_object_smoke.gd",
-    "tests/way_object_rows_smoke.gd"
+    "tests/way_object_rows_smoke.gd",
+    "tests/covered_side_leaf_smoke.gd"
    ],
-   "drawn_check": "tests/way_object_smoke.gd (meshes and colliders in the window by state, from both faces; a find clears the cover at once)",
+   "drawn_check": "tests/way_object_smoke.gd (meshes and colliders in the window by state, from both faces; a find clears the cover at once); tests/covered_side_leaf_smoke.gd (no point of an unfound leaf passes the line into the room it is secret from, for every deep look and from both sides; its outline is the whole leaf's; found, open or with Discovery off it is the whole leaf)",
    "ticket": "FIX.794 step 2: WayObject is the one drawer of a side way's leaf and cover; the old drawers (RoomDoors' leaves, FaceCover, DoorLeafDispatch, FenceDoors' gates, GrowthDoorway, InlayDoor, CaveRubble, BurrowDoor, DoorSlab, RoomHedges.build_gate, DoorArch's swap) deleted in slice 2c. Allowed: a way end's lid and a model's own leaves (WayLid, GemRingGate, RoomExits' hatch) Slice 2d: the old looks are back as WayObject's look library (src/runtime/rooms/way_looks/), which only way_object.gd calls.",
    "state": "open"
   },

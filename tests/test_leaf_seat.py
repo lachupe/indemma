@@ -103,16 +103,11 @@ class SeatOfAHalfHiddenDoor(unittest.TestCase):
             self.assertEqual(self.hinge("a", word=word), "b")
             self.assertEqual(self.hinge("b", word=word), "a")
 
-    def test_a_leaf_that_stays_in_its_doorway_moves_to_the_open_face(self):
-        for leaf in ("plank", "kit", "timber_gate", "iron_gate", "portcullis", "field_gate", "palisade_gate", "curtain"):
+    def test_every_leaf_hangs_on_the_open_face_whatever_it_is_made_of(self):
+        for leaf in ("plank", "kit", "timber_gate", "iron_gate", "portcullis", "field_gate", "palisade_gate", "curtain", "cloth", "furniture", "boulder",
+                     "heap", "slab", "plug", "thicket", "branches", "burrow", "inlay", "rockdoor"):
             with self.subTest(leaf=leaf):
                 self.assertEqual((self.hinge("a", leaf=leaf), self.hinge("b", word="b", leaf=leaf)), ("b", "a"))
-
-    def test_a_leaf_drawn_into_both_rooms_keeps_its_seat(self):
-        """The stopgap of FIX.1508 until FIX.1513: on the open face these would stand in the room the door is secret from."""
-        for leaf in ("cloth", "furniture", "boulder", "heap", "slab", "plug", "thicket", "branches", "burrow", "inlay", "rockdoor"):
-            with self.subTest(leaf=leaf):
-                self.assertEqual((self.hinge("a", leaf=leaf), self.hinge("b", word="b", leaf=leaf)), ("a", "b"))
 
     def test_both_covered_or_none_keeps_the_doors_word(self):
         for covered in ("", "ab"):
