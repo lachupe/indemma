@@ -3,11 +3,18 @@ extends "res://tests/hidden_house_side_smoke.gd"
 
 const HOUSE: Array[String] = ["home", "annex"]
 const WayFixture = preload("res://tests/way_fixture.gd")
+const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const SpaceFixture = preload("res://tests/space_fixture.gd")
 
 class HungFronts extends HouseFronts:
 	var doors_heard: Node = null
 	var stand_in: ArrayMesh = null
 	var filled: int = 0
+	var followed: int = 0
+
+	func follow() -> void:
+		followed += 1
+		super.follow()
 
 	func fill(front: MapRoomView, room: String, ways: PackedStringArray) -> void:
 		filled += 1
@@ -39,6 +46,8 @@ func run() -> void:
 	sides_in_their_places()
 	life_of_a_front()
 	model_that_never_comes()
+	still_while_walls_fade()
+	real_fronts()
 	print("unknown_house_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -231,6 +240,47 @@ func told_from_afar() -> void:
 	check_eq(BuildingIndex.houses_seen_from(map, ["mill"]), ["home"] as Array[String], "a visit to the far end of a way tells the walls of the house to follow")
 	DiscoveryPolicy.of(map).visit("mill")
 	check(not BuildingIndex.outside_stands(map, "home"), "but the house stands only from beside it")
+	for kind: String in ["two faces", "one face"]:
+		var told := way_row("covered", "")
+		if kind == "two faces":
+			told["faces"]["a"]["far"] = "mill"
+			told["faces"]["b"]["room"] = "mill"
+		else:
+			told["key"] = "home:north|"
+			told["faces"]["a"]["far"] = "mill"
+			told["faces"].erase("b")
+		var town_map := town(told)
+		var file := WayRecords.new()
+		file.found = true
+		file.side_rows = {told["key"]: told}
+		town_map.set_meta(&"way_records", file)
+		var current: Dictionary = town_map.derived_get(BuildingIndex.PLANS, &"current")
+		var near := {"home": ["home", "lane", "yard"]}
+		current.merge({"crowns": {"home": {"rooms": ["home"]}}, "sights": near})
+		var index := BuildingIndex.new()
+		index.catalogue = town_map
+		current["heard"] = index.heard(current["crowns"], near)
+		var policy := DiscoveryPolicy.of(town_map)
+		policy.configure(town_map, {}, true)
+		var draw := SideDraw.new()
+		draw.catalogue = town_map
+		draw.pieces = PlotSides.new()
+		var tile := built(town_map)
+		tile.set_meta(&"side_posed", {"edges": PackedInt32Array()})
+		draw.add_child(tile)
+		draw.built[TILE] = tile
+		draw.masks[TILE] = PackedByteArray()
+		draw.follow_discovery()
+		var before := SideKitDraw.side_state(town_map, DOOR)
+		policy.visit("mill")
+		var changed := SideKitDraw.side_state(town_map, DOOR) != before
+		draw.follow_discovery()
+		check_eq(changed, kind == "two faces", "%s: the far end shows the door only where it has a face of the way" % kind)
+		check_eq(draw.built.has(TILE), not changed, "%s: the wall is built again exactly when that visit changes it" % kind)
+		policy.learn("home", "north")
+		draw.follow_discovery()
+		check(not draw.built.has(TILE), "%s: found, the wall is built again" % kind)
+		draw.free()
 
 func ground_under_a_nested_house() -> void:
 	var map := house_town()
@@ -288,14 +338,18 @@ func sides_in_their_places() -> void:
 		check_eq([view.door_faces.size(), view.cave_sides.size(), view.doors_away.size()], [4, 4, 4], "sides %s in parts: none is missing" % [parted])
 		view.free()
 
-func window_over(map: MapCatalogue) -> MapWindow:
+func window_on(map: MapCatalogue, overlay: MapOverlay, buildings: BuildingIndex, current: String) -> MapWindow:
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.set_process(false)
 	window.catalogue = map
-	window.overlay = MapOverlay.new()
-	window.buildings = indexed(map)
-	window.current = "lane"
+	window.overlay = overlay
+	window.buildings = buildings
+	window.current = current
+	return window
+
+func window_over(map: MapCatalogue) -> MapWindow:
+	var window := window_on(map, MapOverlay.new(), indexed(map), "lane")
 	window.remove_child(window.house_fronts)
 	window.house_fronts.free()
 	window.house_fronts = HungFronts.new()
@@ -410,3 +464,122 @@ func model_that_never_comes() -> void:
 	check_eq(fronts.filled, 2, "a leaf that stays a stand-in after its model was read is built again once and no more")
 	check_eq(fronts.get_child_count(), 1, "and one front stands")
 	window.free()
+
+func still_while_walls_fade() -> void:
+	var map := house_town(way_row("", ""))
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	policy.visit("lane")
+	var window := window_over(map)
+	var fronts := window.house_fronts as HungFronts
+	window.look_far(4)
+	roofed(window)
+	fronts.step()
+	check(fronts.fronts.has("home") and fronts.followed == 1, "the front hangs after one look over the houses")
+	if fronts.fronts.has("home"):
+		for faded: bool in [true, false, true]:
+			if faded:
+				window.wall_fade.kit_faded_rooms["home"] = 1
+			else:
+				window.wall_fade.kit_faded_rooms.erase("home")
+			window.wall_fade.kit_walls_changed()
+			fronts.step()
+			check_eq(fronts.fronts["home"].visible, not faded, "its wall %s, the front goes with it" % ("faded" if faded else "back"))
+	check_eq(fronts.followed, 1, "and no house is looked over again for a wall that fades")
+	window.roofing.lids_changed()
+	fronts.step()
+	check_eq(fronts.followed, 2, "a change of the lids is looked at")
+	window.free()
+
+func hang_door(map: MapCatalogue, id: String, direction: String, target: String) -> void:
+	map.rooms[id]["exits"][direction] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "oakdoor", "outgoing": [target]}
+
+func baked_street(overlay: MapOverlay) -> MapCatalogue:
+	var map := MapCatalogue.new()
+	for x: int in 5:
+		var exits := {}
+		if x > 0:
+			exits["west"] = str(x)
+		if x < 4:
+			exits["east"] = str(x + 2)
+		LayoutOrder.add_room(map, str(x + 1), Vector3i(x, 0, 0), "CITY", exits, {"sundeath": "SUNDEATH"})
+	LayoutOrder.add_room(map, "10", Vector3i(0, 1, 0), "INDOORS", {}, {"sundeath": "NO_SUNDEATH"})
+	LayoutOrder.add_room(map, "20", Vector3i(40, 40, 0), "INDOORS", {}, {"sundeath": "NO_SUNDEATH"})
+	for pair: Array in [["10", "1"], ["20", "4"]]:
+		hang_door(map, str(pair[0]), "south", str(pair[1]))
+		hang_door(map, str(pair[1]), "north", str(pair[0]))
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"cottage:test": {"rooms": ["20"], "front": "4 north", "origin": "hand", "display": "miniature"}}), null,
+		{"10": {"at": [0.5, 1, 0], "size": {"cells": [0.5, 1]}}})
+	bake_made_up(map, overlay)
+	return map
+
+func real_fronts() -> void:
+	var overlay := MapOverlay.new()
+	var map := baked_street(overlay)
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	var index := BuildingIndex.new()
+	index.configure(map)
+	var streets: Dictionary[String, String] = {"10": "1", "20": "4"}
+	var plans := {"owners": {}, "crowns": {}, "sights": {}}
+	for house: String in streets:
+		policy.visit(streets[house])
+		policy.learn(streets[house], "north")
+		plans["owners"][house] = house
+		plans["crowns"][house] = {"rooms": [house], "offsets": [[0.0, 0.0]], "size": [0.5, 1.0] if house == "10" else [1.0, 1.0]}
+		plans["sights"][house] = [house, streets[house]]
+		for pair: Array in WayRecords.sides_of(map, house):
+			WayRecords.sides(map)[pair[0]]["leaf"]["hinge"] = pair[1]
+	map.derived_set(BuildingIndex.PLANS, &"current", plans)
+	var window := window_on(map, overlay, index, "1")
+	var space := LocalSpaceRoot.new()
+	window.local_spaces.space_roots[map.layout.space_of("20")] = space
+	var lids: Dictionary[String, MapRoof] = {}
+	for house: String in streets:
+		window.far_houses[house] = true
+		var lid := MapRoof.new()
+		lid.rooms.assign([house])
+		lids[house] = lid
+	window.add_child(lids["10"])
+	window.roofing.roofs[index.key_of("10")] = lids["10"]
+	space.add_child(lids["20"])
+	space.roofs["20"] = lids["20"]
+	window.roofing.lids_changed()
+	var fronts := window.house_fronts
+	fronts.step()
+	var south := Grid.SIDES.find("south")
+	for house: String in streets:
+		var said := "a plot house of half a cell" if house == "10" else "a house in a miniature space"
+		var front: MapRoomView = fronts.fronts.get(house)
+		check(front != null and WayObject.of_view(front).size() == 1, said + ": its front door hangs")
+		if front == null or WayObject.of_view(front).is_empty():
+			continue
+		check_eq(front.miniature, house == "20", said + ": built as its room is")
+		if house == "10":
+			check(bool(front.shell_facts.sides[south][ShellFacts.SEGMENTED]), said + ": its side to the street is in parts")
+		check_eq(front.door_entries.size(), 4, said + ": every side has its place")
+		check_eq(str(front.door_entries[south].get("label", "")), "oakdoor", said + ": the baked entry of the street side has the door's name")
+		check(WayObject.of_view(front)[0].label == null, said + ": its door has no label while the room is unknown")
+		for shown: bool in [false, true]:
+			window.details_shown = shown
+			fronts.step()
+			check_eq(front.visible, shown, said + ": put away and shown with the details")
+			lids[house].faded = shown
+			fronts.step()
+			check(not front.visible, said + ": out of sight with its roof")
+			lids[house].faded = false
+			fronts.step()
+			check_eq(front.visible, shown, said + ": and back with it")
+		fronts.clear()
+		fronts.step()
+		front = fronts.fronts.get(house)
+		check(front != null and front.transform.is_equal_approx(window.placement(house)), said + ": the frame put away and shown again, the front stands where the room's view would")
+		if front == null or WayObject.of_view(front).is_empty():
+			continue
+		policy.visit(house)
+		var way := WayObject.of_view(front)[0]
+		way.refresh()
+		check(way.label != null, said + ": once the room is known the label comes")
+	window.local_spaces.space_roots.clear()
+	window.free()
+	space.free()

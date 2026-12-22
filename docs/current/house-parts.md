@@ -129,7 +129,7 @@ Where that room only meets the house at a corner, the eaves run on and end at th
 The rule is one for every people, `tools/house_lab/past_walls.py`: tiles, gable boards and timbers may pass their wall unless they come between the floor and the walls' top of a higher room beside the house. An eave
 that hangs high over a hill path stays. The houses of men (`bree_crowns.py`, `city_crowns.py`) keep their gables and eaves and lose only the stretch of tiles that would lie in the room; a gable whose whole outside
 face meets such a room stands plain, without its window or timber frame. A plot house carries the higher floor of each side in its design name (`bake/edges/plots.py`, `bake/edges/plots_beside.py:higher_sides`),
-so `tools/house_lab/plot_houses.py` builds the roof that respects it. A room over the house itself is no matter of this rule but of `capped`.
+so `tools/house_lab/plot_houses.py` builds the roof that respects it. The name knows the side, not the stretch: a room that meets a part of that side, or its corner alone, counts for all of it. A room over the house itself is no matter of this rule but of `capped`.
 `tools/roofs_through_floors.py` names every house of the baked map, of any people, whose roof still stands over such a floor.
 The roof sits on the highest wall under it. Where a side stands lower (the next room is smaller, the ground falls), the gap is closed in the plan's `wall_head`, the plaster of the gables;
 a plan without one is timber framed and gets a beam. A building's wall keeps its full height beside a terrace: the parapet belongs to the terrace's open sides (`LOWERED` in `bake/edges/kit_face.py`).
@@ -239,7 +239,8 @@ furniture, exit or wall between two unknown rooms. The inner face of an outer wa
 opaque from both sides. The ground is cut under it as under a known one, in a nested space too, so the first visit cuts nothing new. `DiscoveryPolicy.houses_standing`
 keeps the rooms of every house that stands; it asks again only about the houses beside a room just learnt or lost from sight, and a loop over rooms takes that table once.
 A front door that hangs on the house's side of the way is hung by `HouseFronts`, one node of the window: it places the leaf where the room's own view would stand, without the
-door's name, takes it down in the moment that view stands (`MapWindow.show_view`), and asks nothing while neither the lids nor what the player knows changes.
+door's name, takes it down in the moment that view stands (`MapWindow.show_view`), and looks over the houses again only when the look round, a lid or what the player knows changes. A wall that fades before the camera is
+no such change (`WallFade.kit_fades`, apart from `WindowRoofs.roof_changes`): a front that stands hides and shows with its wall and roof, and without one a camera step costs nothing.
 A room of an upper storey takes the roof off the house under it only when it is known.
 
 The front faces the first open way that has a doorway. The sign hangs beside its door. None hangs on an abandoned or ruined house, or where the words of the
