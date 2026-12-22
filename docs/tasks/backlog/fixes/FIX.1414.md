@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Bushes and hedges in room 117063 are a muted green close to the trees, twigs brown, shapes unchanged"}
+topic_plan: "self"
+fast_check: "cover_plan_smoke checks that drawn leaves carry only neutral tones and the material the colour"
+deep_check: "graphics_settings_smoke, barrier_preload_smoke, gpu_readback_smoke and meshy_looks_smoke build the plants on each preset"
 ---
 
 # FIX.1414 — Bushes and hedges draw bright lime beside near-black trees: the drawn leaves carry a saturated green the room's muting never reaches
