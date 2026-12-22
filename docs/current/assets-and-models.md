@@ -116,7 +116,10 @@ replacing a pack is a change in one place:
   A tree's levels are made with the call in its kit row (`lod_made_with`), which takes `--input FULL.glb --output-stem STEM` besides.
   The game draws all levels with the full model's materials, so the tool puts a far card's picture on the full model's sheet,
   gives each level the full model's material names and moves the two sides of a card apart (FIX.1395). The sizes on the screen at
-  which the levels change are `NatureMeshes.LEVEL_PIXELS`. Look at them as the game builds them:
+  which the levels change are `NatureMeshes.LEVEL_PIXELS`. The game adds nothing behind the authored levels, so the last one must
+  be light (at most 300 triangles) and show the whole plant, gaps included: many small single-sheet cards, each drawn from the
+  leaves it stands for and facing as they do, as for the four Tevy shrubs (FIX.1413). A few big crossed cards show dark lines
+  where they meet and a spike when seen edge-on. Look at them as the game builds them:
   `tools/bush_lineup.gd --levels=PIECE,...`, never at the raw files.
   `tools/blender/tree_levels.py` makes the levels of a tree whose crown is separate leaf plates (the broad oak, FEAT.321) from
   the tree's own plates, wood and sheet; `tools/blender/tree_reduced_levels.py` those of a tree whose wood is more than a

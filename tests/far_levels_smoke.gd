@@ -51,12 +51,15 @@ func check_authored_levels() -> void:
 			continue
 		var whole: Array = mesh.get_meta(GpuReadback.WHOLE) if mesh.has_meta(GpuReadback.WHOLE) else []
 		var enough: bool = mesh.get_surface_count() > 0 and whole.size() == mesh.get_surface_count()
+		var only_authored: bool = enough
 		var coarsest_key: float = -1.0
 		for surface: int in range(mesh.get_surface_count()):
 			var lods: Dictionary = (whole[surface] as Dictionary) if enough and whole[surface] is Dictionary else {}
 			enough = enough and lods.size() >= 2
+			only_authored = only_authored and lods.size() == paths.size()
 			for key: Variant in lods:
 				coarsest_key = maxf(coarsest_key, float(key))
+		check(only_authored, "%s: draws its %d authored levels and no other behind them" % [piece, paths.size()])
 		var triangles: int = 0
 		if enough and coarsest_key >= 0.0:
 			for surface: int in range(mesh.get_surface_count()):

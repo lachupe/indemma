@@ -88,6 +88,52 @@ def drawn(model, sheet, across, down):
 SPOTS = [(x, y) for x in (0.03, 0.3, 0.5, 0.7, 0.97) for y in (0.03, 0.3, 0.6, 0.97)]
 
 
+OUTLINE_CELLS = 12
+OUTLINE_KEPT = 0.8
+
+
+def corners(model, primitive, attribute):
+    return model.read(primitive["attributes"][attribute])[model.read(primitive["indices"]).reshape(-1, 3).astype(int)].astype(np.float64)
+
+
+def extent(model):
+    points = [model.read(primitive["attributes"]["POSITION"]) * node.get("scale", [1, 1, 1]) + node.get("translation", [0, 0, 0])
+              for node in model.doc["nodes"] if "mesh" in node for primitive in model.doc["meshes"][node["mesh"]]["primitives"]]
+    return float(np.ptp(np.concatenate(points), axis=0).max())
+
+
+def drawn_points(model, full, step):
+    found = []
+    names = [material["name"] for material in full.doc["materials"]]
+    for node in model.doc["nodes"]:
+        for primitive in model.doc["meshes"][node["mesh"]]["primitives"] if "mesh" in node else []:
+            faces = corners(model, primitive, "POSITION") * node.get("scale", [1, 1, 1]) + node.get("translation", [0, 0, 0])
+            uvs = corners(model, primitive, "TEXCOORD_0")
+            whole = names.index(model.doc["materials"][primitive["material"]]["name"])
+            material = full.doc["materials"][whole]
+            alpha = np.asarray(full.picture(full.sheet(whole, "color")))[..., 3] / 255.0
+            cutoff = material.get("alphaCutoff", 0.5) if material.get("alphaMode") == "MASK" else 0.0
+            parts = np.ceil(np.linalg.norm(faces - np.roll(faces, 1, 1), axis=2).max(1) / step).astype(int).clip(1)
+            for count in np.unique(parts):
+                along, up = np.nonzero(np.add.outer(np.arange(count), np.arange(count)) < count)
+                shares = np.stack([along + 1 / 3, up + 1 / 3], 1) / count
+                shares = np.column_stack([1.0 - shares.sum(1), shares])
+                spots, at = (np.einsum("sk,tkc->tsc", shares, of[parts == count]).reshape(-1, of.shape[2]) for of in (faces, uvs))
+                across, down = ((at % 1.0) * alpha.shape[::-1]).astype(int).T
+                found.append(spots[alpha[down % alpha.shape[0], across % alpha.shape[1]] >= cutoff])
+    return np.concatenate(found)
+
+
+def outline_kept(full, level):
+    step = extent(full) / OUTLINE_CELLS
+    whole, coarse = (np.floor(drawn_points(model, full, step / 4) / step).astype(int) for model in (full, level))
+    kept = []
+    for axes in ([0, 1], [2, 1], [0, 2]):
+        wanted, got = (set(map(tuple, np.unique(cells[:, axes], axis=0))) for cells in (whole, coarse))
+        kept.append(len(wanted & got) / len(wanted))
+    return min(kept)
+
+
 class PlantLevels(unittest.TestCase):
     def packed(self, *files):
         return [plant_levels.Model(data) for data in plant_levels.pack(list(files))]
@@ -183,6 +229,17 @@ class PlantLevels(unittest.TestCase):
             with self.subTest(why), self.assertRaises(plant_levels.Refused):
                 plant_levels.pack([full, level])
 
+    def test_a_level_that_draws_the_clear_part_of_its_sheet_loses_the_outline(self):
+        solid = [[0, 0.4], [0.1, 0.4], [0.1, 0.3], [0, 0.3]]
+        clear = [[0.75, 0.99], [1, 0.99], [1, 0.75], [0.75, 0.75]]
+        sheet = Image.new("RGBA", (64, 64), (60, 120, 40, 255))
+        sheet.paste((60, 120, 40, 0), (32, 32, 64, 64))
+        full, near, shards = self.packed(glb("heath", sheet, flat(32), uvs=solid, alphaMode="MASK"),
+                                         glb("heath_1", sheet, flat(32), uvs=solid, alphaMode="MASK"),
+                                         glb("heath_2", sheet, flat(32), uvs=clear, alphaMode="MASK"))
+        self.assertEqual(outline_kept(full, near), 1.0)
+        self.assertLess(outline_kept(full, shards), OUTLINE_KEPT)
+
 
 def turned(points, degrees):
     a = np.radians(degrees)
@@ -250,7 +307,7 @@ class BackFaces(unittest.TestCase):
 
 
 class InstalledLevels(unittest.TestCase):
-    def test_no_installed_level_brings_a_picture_or_a_material_of_its_own(self):
+    def test_installed_levels_bring_no_picture_or_material_and_keep_the_outline(self):
         with open(os.path.join(ROOT, "data", "props", "imported_pieces.json"), encoding="utf-8") as file:
             pieces = json.load(file)["pieces"]
         seen = 0
@@ -264,6 +321,7 @@ class InstalledLevels(unittest.TestCase):
             for path, level in zip(row["lod"], levels, strict=True):
                 self.assertFalse(level.doc.get("images"), "%s: %s holds a picture; install it with tools/plant_levels.py" % (piece, path))
                 self.assertLessEqual({m["name"] for m in level.doc["materials"]}, names, "%s: %s" % (piece, path))
+                self.assertGreaterEqual(outline_kept(full, level), OUTLINE_KEPT, "%s: %s draws too little of the full model's outline" % (piece, path))
                 self.assertGreaterEqual(plant_levels.least_facing(level), plant_levels.LEAST_FACING,
                                         "%s: %s has sheets without a back, and the game draws no back faces" % (piece, path))
         if not seen:
