@@ -903,6 +903,9 @@ func check_corpse() -> void:
 	feed("MMapper.Char.Item", {"action": "get", "item": "a silver ring", "container": "the corpse of an orc"})
 	check(not inventory.model.tab_of(CORPSE_TAB).is_empty(), "the corpse's tab stays after a get from it")
 
+func window_status() -> String:
+	return inventory.window.status.text
+
 func await_deferred() -> void:
 	# The tab follows RoomContents a frame later (it may hear the listing after CharItems).
 	inventory.refresh_room_tabs()
@@ -923,6 +926,18 @@ func check_figure() -> void:
 	check(fresh() == ["wear ring finger"], "then it is worn where it was dropped")
 	confirm("wear", [{"action": "wear", "item": "a gold ring", "slot": "finger"}])
 	check(not inventory.operations.active, "the move is done")
+	carry([thing("a gold ring")])
+	corpse_listing()
+	await_deferred()
+	drag(corpse_row(0), {"role": "equipment", "slot": "finger"})
+	confirm("get-cut", [{"action": "get", "item": "a gold ring", "container": "the corpse of an orc"}])
+	confirm("eq-cut")
+	fresh()
+	feed("MMapper.Char.Inventory", {"owner": "you", "peek": false, "complete": false, "items": [thing("a loaf of bread")]})
+	confirm("inv-cut")
+	check(fresh().is_empty() and not inventory.operations.active,
+		"with the carried list cut, the ring carried before is not worn in its place: %s" % window_status())
+	carry([thing("a gold ring")])
 	# The doll's own drop path, as a drag onto the figure arrives (EquipmentDoll.figure_cell()).
 	var doll: Variant = inventory.window.doll
 	var data: Dictionary = ground_row(1)
