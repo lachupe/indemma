@@ -153,6 +153,25 @@
    "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The floor is expensive marble polished to a mirror-like finish\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
   },
   {
+   "room": "map:17808",
+   "frame": "space:hall-of-heroes-2",
+   "fields": {
+    "masonry": "worked",
+    "dressed": true,
+    "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, as its reading has it: its own words: \"Doric columns run the distance of the passage and help support the heavy ceiling\". `dressed`: the hall is cut in rock under it, so its way north to 17809 keeps the width it had in rock. Undo: drop `masonry`, `dressed` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, as its reading has it: its own words: \"Doric columns run the distance of the passage and help support the heavy ceiling\". `dressed`: the hall is cut in rock under it, so its way north to 17809 keeps the width it had in rock. Undo: drop `masonry`, `dressed` and this note."
+  },
+  {
+   "room": "map:17814",
+   "frame": "space:hall-of-heroes",
+   "fields": {
+    "masonry": "hewn",
+    "note": "FIX.1505 (House kit, 2026-12-22): stays cut rock in the dressed Hall of Heroes, its own words: \"this crude chamber lacks the fancy statues and masonry that are prevalent in this area\", \"unadorned, rough walls\". Undo: drop `masonry` and this note."
+   },
+   "evidence": "FIX.1505 (House kit, 2026-12-22): stays cut rock in the dressed Hall of Heroes, its own words: \"this crude chamber lacks the fancy statues and masonry that are prevalent in this area\", \"unadorned, rough walls\". Undo: drop `masonry` and this note."
+  },
+  {
    "room": "map:18096",
    "frame": "space:escape-route",
    "fields": {
@@ -341,15 +360,6 @@
     "note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls behind the statue are covered with thin golden ornaments\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
    },
    "evidence": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls behind the statue are covered with thin golden ornaments\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
-  },
-  {
-   "room": "map:17814",
-   "frame": "space:hall-of-heroes",
-   "fields": {
-    "masonry": "hewn",
-    "note": "FIX.1505 (House kit, 2026-12-22): stays cut rock in the dressed Hall of Heroes, its own words: \"this crude chamber lacks the fancy statues and masonry that are prevalent in this area\", \"unadorned, rough walls\". Undo: drop `masonry` and this note."
-   },
-   "evidence": "FIX.1505 (House kit, 2026-12-22): stays cut rock in the dressed Hall of Heroes, its own words: \"this crude chamber lacks the fancy statues and masonry that are prevalent in this area\", \"unadorned, rough walls\". Undo: drop `masonry` and this note."
   }
  ]
 }

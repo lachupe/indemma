@@ -389,6 +389,11 @@
 			"local": {"at": [21, -77.25, 0.0], "evidence": "FIX.59: A Luxurious Pipeweed Lounge, north of A Grand Foyer (1763), keeps the south half of its cell; Armazac's Home takes the north half (the user, 2026-10-03) (tools/place_by_hand.py, grey-havens)", "origin": "hand", "space": "space:the-grey-havens", "was": [21.0, -77.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "FIX.59; the size its position's evidence gives (tools/place_by_hand.py, grey-havens)", "in": "local", "origin": "hand"}
 		},
+		"mm:17808": {
+			"dressed": true,
+			"masonry": "worked",
+			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, as its reading has it: its own words: \"Doric columns run the distance of the passage and help support the heavy ceiling\". `dressed`: the hall is cut in rock under it, so its way north to 17809 keeps the width it had in rock. Undo: drop `masonry`, `dressed` and this note."
+		},
 		"mm:17814": {
 			"masonry": "hewn",
 			"note": "FIX.1505 (House kit, 2026-12-22): stays cut rock in the dressed Hall of Heroes, its own words: \"this crude chamber lacks the fancy statues and masonry that are prevalent in this area\", \"unadorned, rough walls\". Undo: drop `masonry` and this note."
