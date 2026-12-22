@@ -37,7 +37,6 @@ CHUNK_BYTES = 64 * 1024 * 1024
 
 
 class StoreKeep(NamedTuple):
-    """Where step 5 keeps a state (tile_keep.resume_of()): the kind of `slot` in the store, `store_path` or the checkout's."""
     slot: str = "surface"
     store_path: str | None = None
 
@@ -48,46 +47,62 @@ class StoreKeep(NamedTuple):
         return self._replace(slot=name)
 
     def load(self, key, parts=None, say=None):
-        """The state kept under `key`, or None: another key, a file its making read that reads otherwise now (bake/shared/reads.py unchanged()),
-        other code. With `say`, why not: the parts (key_parts()) that differ from the kept ones, the files read or run that changed."""
-        from bake.shared import common, paths
+        from bake.shared import code_ran, common, paths, reads
         from bake.shared.store import NoStore, Store
         if common.env("MUME_BAKE_CALL_CACHE") == "off":
             return None
+        kind = self.kind()
+        path = self.store_path or paths.bake_store()
         try:
-            store = Store(self.store_path or paths.bake_store(), create=False)
+            store = Store(path, create=False)
         except NoStore:
             return None
         try:
             tx = store.reader()
-            meta = tx.get(self.kind(), "meta")
-            why = self._why_not(meta, key, parts)
-            if why:
-                if say is not None:
-                    say("  %s: %s" % (self.slot, why))
-                return None
-            chunks = [tx.get_bytes(self.kind(), "pkl:%d" % i) for i in range(int(meta["chunks"]))]
+            meta = tx.get(kind, "meta")
+            if not isinstance(meta, dict) or meta.get("key") != key:
+                if parts is not None and say is not None:
+                    before = meta.get("parts") if isinstance(meta, dict) else None
+                    if isinstance(before, dict):
+                        differ = sorted(name for name in set(before) | set(parts) if before.get(name) != parts.get(name))
+                        why = "changed since %s: %s" % (str(meta.get("key", ""))[:12], ", ".join(differ) or "nothing")
+                    else:
+                        why = "nothing kept before"
+                    say("  %s: no state kept under %s; %s" % (self.slot, key[:12], why))
+                state = None
+            else:
+                seen = meta.get("reads")
+                moved = [read[1] for read in seen if not reads.unchanged([read])] if seen else []
+                recorded = meta.get("code")
+                if moved:
+                    if say is not None:
+                        say("  %s: the state under %s read files that changed: %s" % (self.slot, key[:12], ", ".join(moved[:4])))
+                    state = None
+                elif not code_ran.hit(recorded):
+                    if say is not None:
+                        say("  %s: the state under %s was made by other code: %s" % (
+                            self.slot, key[:12], ", ".join(code_ran.changed_files(recorded)[:4]) if recorded else "no code recorded"))
+                    state = None
+                else:
+                    n = int(meta["chunks"])
+                    chunks = []
+                    for i in range(n):
+                        chunk = tx.get_bytes(kind, "pkl:%d" % i)
+                        if chunk is None:
+                            chunks = None
+                            break
+                        chunks.append(chunk)
+                    if chunks is None:
+                        state = None
+                    else:
+                        data = b"".join(chunks)
+                        expected = int(meta.get("bytes", len(data)))
+                        state = pickle.loads(data) if len(data) == expected else None
         finally:
             store.close()
-        data = b"".join(chunks) if None not in chunks else b""
-        return pickle.loads(data) if len(data) == int(meta["bytes"]) else None
-
-    def _why_not(self, meta, key, parts):
-        from bake.shared import code_ran, reads
-        if not isinstance(meta, dict) or meta.get("key") != key:
-            before = (meta or {}).get("parts")
-            return "no state kept under %s; %s" % (key[:12], _moved(str(meta.get("key", ""))[:12], before, parts or {}) if before else "nothing kept before")
-        moved = [read[1] for read in meta.get("reads") or () if not reads.unchanged([read])]
-        if moved:
-            return "the state under %s read files that changed: %s" % (key[:12], ", ".join(moved[:4]))
-        recorded = meta.get("code")
-        if not code_ran.hit(recorded):
-            return "the state under %s was made by other code: %s" % (key[:12], ", ".join(code_ran.changed_files(recorded)[:4]) if recorded else "no code recorded")
-        return ""
+        return state
 
     def save(self, key, state, parts=None, reads=None, code=None):
-        """`state` kept under `key` in place of the one before, with its `parts`, the reads of its making (bake/shared/reads.py data_fingerprint())
-        and the code it ran (a code_ran record's code()), which load() checks."""
         from bake.shared import paths
         from bake.shared.store import Store
         kind = self.kind()
@@ -110,15 +125,12 @@ class StoreKeep(NamedTuple):
             store.close()
 
 
-def _moved(name, before, parts):
-    differ = sorted(part for part in set(before) | set(parts) if before.get(part) != parts.get(part))
-    return "changed since %s: %s" % (name, ", ".join(differ) or "nothing (the entry was removed)")
-
-
 def parts_of(inputs, mode, tiles):
     """key_parts() of the surface state: one part per input, so a miss names the inputs that changed. Not the worker count: the bytes do not
     depend on it (tests.test_bake_speedups.SurfaceWorkers)."""
-    return key_parts("surface", dict(inputs, mode=repr((mode, None if tiles is None else sorted(tiles)))))
+    values = {"mode": repr((mode, None if tiles is None else sorted(tiles)))}
+    values.update(inputs)
+    return key_parts("surface", values)
 
 
 def miniatures_of(spaces):
@@ -197,7 +209,9 @@ def changed(folder, parts):
     if not kept:
         return "nothing kept before"
     with open(kept[0]) as handle:
-        return _moved(os.path.basename(kept[0])[:12], json.load(handle), parts)
+        before = json.load(handle)
+    differ = sorted(name for name in set(before) | set(parts) if before.get(name) != parts.get(name))
+    return "changed since %s: %s" % (os.path.basename(kept[0])[:12], ", ".join(differ) or "nothing (the entry was removed)")
 
 
 def _alive(pid):

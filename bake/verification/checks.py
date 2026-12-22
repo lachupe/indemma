@@ -1215,9 +1215,9 @@ def path_climbs(folder):
 
 
 def verify_ground_ways(folder, fine, world, expect):
-    from bake.ways import ground_between, ledge_course
     from bake.shared import land_samples
     from bake.shared.grid import CELL_UNITS
+    from bake.ways import ground_between, ledge_course
     path = way_records.path_in(folder)
     if not os.path.exists(path):
         return
