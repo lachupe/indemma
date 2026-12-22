@@ -13,6 +13,7 @@ deep_check: "a picture of 891 zoomed in after a click on the door"
 landed: "ea5f662b15b6 2026-12-19"
 implementers: ["agy-ca702afd", "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
 review: {"reviewer": "fresh reviewer e68e2747 (Antigravity subagent)", "day": "2026-12-19", "sha": "ea5f662b15", "verdict": "land", "check": ["door_over_zone_smoke"], "source": "reviewer's own transcript, Antigravity session e68e2747 (verdict PASS at ea5f662b15)", "landed": "ea5f662b15b6 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+requests: ["9a6da16ab024d823fb290aa494be9bb4"]
 ---
 
 # FIX.1238 — In an instance, a click on a door picks the region label (Lhun Valley) behind it; region marks stay drawn while zoomed well in
@@ -99,3 +100,7 @@ Reviewer: an independent reviewer (not named), 2026-12-18. Judged SHA: 1dee8aa7e
 ## Note 2026-12-22
 
 Reopened 2026-12-22: request camera in request 9a6da16ab024d823fb290aa494be9bb4 (<keep>/finds/remote/records), room 891, camera pose 544.54:10.32:184.19:358.9:19.5, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing ea5f662b15b6 2026-12-19. The review of 2026-12-22 and its named check stand.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 9a6da16ab024d823fb290aa494be9bb4)
