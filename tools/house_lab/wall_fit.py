@@ -140,7 +140,8 @@ def _pack(start: Fraction, end: Fraction, from_end: bool, source: str, family: s
     return out
 
 
-def fit_run(run: str, length, apertures: list[Aperture], ends=(True, True), family: str = DEFAULT_FAMILY) -> Fit:
+def fit_run(run: str, length, apertures: list[Aperture], ends=(True, True), family: str = DEFAULT_FAMILY,
+            breaks: tuple[Fraction, ...] = ()) -> Fit:
     length = q(length)
     if length <= 0:
         return Fit(run, length, (), (Diagnostic("run_without_length", run, q(0), length, "run", "the run has no length"),))
@@ -162,7 +163,9 @@ def fit_run(run: str, length, apertures: list[Aperture], ends=(True, True), fami
         from_end = last and not first
         if not first and not last:
             from_end = False
-        segments.extend(_pack(a, b, from_end, f"{run}/free{index}", family))
+        stops = [a, *sorted(at for at in breaks if a < at < b), b]
+        for part, (start, end) in enumerate(zip(stops, stops[1:])):
+            segments.extend(_pack(start, end, from_end, f"{run}/free{index}" + (f".{part}" if len(stops) > 2 else ""), family))
     segments.extend(reserved)
     segments.sort(key=lambda s: s.start)
     return Fit(run, length, tuple(segments), ())
