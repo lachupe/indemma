@@ -205,7 +205,13 @@ at his counter stays there anywhere in the picture clear of the bottom bars. A c
 (`FigurePick`) is picked after the heap's pictures and before the heap and the room, and does nothing.
 
 A place once given is kept while its holder stays; whoever moves walks. Fighters stand by their opponents
-(`fight_places()`); the player's group stands to one side and the followers on the other, marked with a ring
+(`fight_places()`), never in a well (FIX.1323): a fighter that had to be moved keeps its place while that is clear and its
+foe has not moved away from it, but one round the player closes in to its reach once everyone left fits the first row
+and a place there is clear (`held_or_nearer()`); else one whose wanted place is clear gets it; any other goes through
+`RoomOccupantsFight.stand_by()`: the place it has against the same foe while that is clear, else the
+nearest clear point round the foe, in view first, at its own reach and then on the rows of `MELEE_ROWS`, else the nearest
+clear floor. Where no floor is `PROP_CLEARANCE` off every well, `FEET_RADIUS` will do; where there is none at all it
+stands on the player's own place. Where a well is, only `RoomOccupantsFloor.in_well()` says. The player's group stands to one side and the followers on the other, marked with a ring
 (`party_places()`); a hand's crowd spot puts them in rings round it (`RING_SLOTS`, `RING_RADIUS`). Heights come from the
 drawn ground: `ground_field().stand_y()` (`GroundField`), refreshed by `settle_heights()`; a figure's own stand goes
 through `Placement` with `STAND` (`EntityView`). Figures in water swim at the water's surface.
