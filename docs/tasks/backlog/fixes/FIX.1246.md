@@ -56,3 +56,7 @@ Implemented: nothing
 Validation: none
 Next action: find the writer of the fact named above and confirm the cause on today's bake.
 Blockers / unverified: the pictures only; nothing measured yet.
+
+## Left open by the review 2026-12-22
+
+The code is right by reading. Missing: the picture of 8343 from the camera stored in request 4e198dc3 (keep/finds records), showing no tree in the pen; no test yet for the second acceptance line as worded. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
