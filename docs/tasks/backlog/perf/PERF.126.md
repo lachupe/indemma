@@ -140,3 +140,7 @@ with expiry; with the warm-up off a drawn twin may count as unheld
 ## Independent review
 
 Reviewer: indemma-reviewer (Claude Opus 5.5), 2026-12-17. Judged SHA: 1a7423ac75. That is the landed commit. Verdict: LAND-WITH-NOTES, after FIX-FIRST. The note asks for a one-line fix or a rewording of ADR 0419 item 5 before landing. Original: <storage>/reviews/perf126-1217.md.
+
+## Step 1 plan 2026-12-22 (Shaders track)
+
+Design attacked by a Fable adviser; final plan <storage>/topics/shaders-1221/step1-plan.md (advice: step1-advice.md). This ticket is hand-over 1a: one ShaderCatalogue from the tree (WarmMaterials' folder list deleted), the gate fails on an unheld file or a stale held set (ratchet file deleted, 0 is the rule), the house owners declare warm_drawn(), every warm-up stage piece drawn faded on Forward+ (W7: a surface made unfaded has no alpha-pass pipelines; render_forward_clustered.cpp:4818-4831) kept only if the cold pass costs under a tenth more, else a fade field on the kind, the land bake's kinds need a RenderingDevice and OpenGL warms only pick()'s kinds (W4). The run-time counter and guard are PERF.18 (hand-over 1b); the contracts on material makers and global pipeline features are hand-over 1c. Limits stated plainly: a new shader's own compile cannot be kept off the render thread in Godot 4.7.2 (material_storage.cpp:2423-2440), only the static rules stop it.
