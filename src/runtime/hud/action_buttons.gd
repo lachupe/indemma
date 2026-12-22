@@ -1071,9 +1071,13 @@ func exchange(place: int, item: Variant) -> void:
 func is_exchanged(place: int) -> bool:
 	return _under.has(place)
 
-func forget_exchange(place: int) -> bool:
+func forget_exchange(place: int, skill: String = "") -> bool:
 	var mine: Dictionary = exchanged.get(character(), {})
-	return mine.erase(place)
+	var forgot: bool = mine.erase(place)
+	for at: int in mine.keys():
+		if not skill.is_empty() and mine[at] is String and str(mine[at]) == skill:
+			forgot = mine.erase(at) or forgot
+	return forgot
 
 func lay_exchanged(names: Array) -> Dictionary:
 	var laid: Dictionary = (exchanged.get(character(), {}) as Dictionary).duplicate()
@@ -1235,7 +1239,7 @@ func open_slot(place: int) -> void:
 		edit_slot.call(first_slot + place)
 
 func put(place: int, entry_name: String) -> void:
-	var forgot: bool = forget_exchange(place)
+	var forgot: bool = forget_exchange(place, entry_name)
 	var names: Array = saved_items()
 	if entry_name.is_empty():
 		if place >= 0 and place < names.size():

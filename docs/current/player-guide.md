@@ -121,7 +121,8 @@ Assist has no key as shipped. A new character's starter file binds F2 to F4 to a
 
 The twelve slots of the action bar have no keys as shipped, but every one can be bound: `#bind 1=#slot 1`, or
 Settings › Client Settings › Bindings. A slot holds a skill, a spell, a command or one of your aliases, and its key stays with
-the slot when you change what it holds. To report a bug, click the flag at the top right.
+the slot when you change what it holds. A slot can also be an action's switch (`#slot 2 Idle=#action !idle`): it shows on or off, and a press
+turns it. To report a bug, click the flag at the top right.
 The cells are filled from the character's own `prac` table; a right click on a cell opens the picker. An attack on
 a friend or a keeper waits for a second, deliberate press. Each blow plays as an exchange, and the camera closes in
 on a fight. A pick sends nothing.

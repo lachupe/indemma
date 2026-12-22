@@ -301,6 +301,10 @@ game lines wait while a window shades the world, and a printing key waits while 
 `InputProfile` is one config file read: one Client command per line, `#action` and `#gag` lines in the order they are
 tried; a later file's entries win (an action of the same label, or unlabelled the same pattern, stands in the Core's place). Cells are kept in `profile.json` `"slots"`.
 
+A cell put by a rule (`engine.rule` set) goes through `ActionButtons.exchange()`: held in memory per character over the saved cell, with the
+line's values as data, never written; the player's own `put()` on it ends it. `#action !label` is the toggle; `mark_of()` reads a switch
+cell's `on`, `off` or `gone` from `CommandEngine.switch_state()` and follows the engine's `changed`.
+
 Settings › Client Settings (`KeysDialog`, FEAT.576/578, Neon's spec 5.2) has six sub-tabs: Bindings, Aliases, Actions,
 Log, Gags & Marks, Variables and Slots & Quick. The first five are master-detail: the effective list (filtered by text and
 by layer, All / the character / Core; each row names its layer, a labelled action or gag has its ON/OFF tick in the row)
@@ -614,7 +618,7 @@ Fast tier (`tests/tiers.txt`, run by `tools/verifier.sh` and gates): `client_bin
 `effects_strip_smoke`, `group_frames_smoke`, `unit_frame_smoke`, `hud_round3_smoke`, `hud_resize_smoke`,
 `inventory_model_smoke`, `inventory_operations_smoke`, `inventory_visual_smoke`, `inventory_actions_smoke`,
 `equipment_doll_smoke`, `client_actions_smoke`, `line_fates_smoke`. Map tier (unlisted): `input_routing_smoke`, `command_engine_smoke`, `key_presses_smoke`,
-`alias_buttons_smoke`, `slot_bindings_smoke`, `input_layer_smoke`, `hud_smoke`, `discovery_smoke`, `profiles_smoke`,
+`alias_buttons_smoke`, `slot_bindings_smoke`, `slot_switch_smoke`, `input_layer_smoke`, `hud_smoke`, `discovery_smoke`, `profiles_smoke`,
 `inventory_smoke`. Run one with `tools/quick_gate.sh name_smoke`. Off-screen pictures: `tools/hud_capture.gd`,
 `tools/room_card_capture.gd`, `tools/thing_card_capture.gd`, `tools/status_line_capture.gd`,
 `tools/login_capture.gd`, `tools/quick_actions_capture.gd`.

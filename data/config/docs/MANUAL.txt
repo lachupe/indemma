@@ -222,7 +222,8 @@ to a command; the shipped ones are in `config/system/keys.txt` and yours win ove
 - `^` first in the pattern means the line must start with it; without it the pattern may stand anywhere in the line.
 - `\x` is the character x itself (`\$1`, `\&`, `\^`, `\\`, and `\=` for an equals sign in the pattern).
 - `$0` is the whole line. Everything else is the text itself, case and all.
-- `>label` names the action: `>-label` writes it switched off, `#action +label` and `#action -label` switch it. A rule
+- `>label` names the action: `>-label` writes it switched off, `#action +label` and `#action -label` switch it, `#action !label`
+  turns it the other way. A rule
   with no label is written switched off with `>-` alone: `#action >- PATTERN=COMMANDS`.
 
 ```client
@@ -268,7 +269,13 @@ the account menu fires one.
   Ctrl+L the view).
 - `#slot N` presses cell N of the action bar; `#slot N SKILL` or `#slot N NAME=COMMAND` puts a skill, a spell or a
   command line there; `#unslot N` empties it. The slots ship with no key: bind the ones
-  you want (`#bind 1=#slot 1`), and the key stays with the cell whatever you put in it.
+  you want (`#bind 1=#slot 1`), and the key stays with the cell whatever you put in it. A cell whose command has a key
+  of its own shows that key.
+- A cell may be an action's switch: `#slot 2 Idle=#action !idle` turns the action labelled `idle` on and off, and the
+  cell shows `on`, `off`, or `gone` where no action has that label (`#gag !label` and the other rules likewise).
+- An action may change what a cell holds: `#action ^You wield a bow=#slot 1 Shoot=shoot $target`. The key bound to
+  `#slot 1` runs the new command at once. `$1` keeps what the line said; `$target` is read when you press. Such a change
+  is not saved: it lasts until the game closes or you put something on that cell yourself; next time your own cell is back.
 - `#quick LABEL=COMMAND` puts a button on the quick action bar over the slots. It stays until the session ends, or for
   SECONDS with `-for SECONDS`. Each shows its key; Alt+1 to Alt+6 press them (`#bind Alt+1=#quick 1` as shipped).
 
