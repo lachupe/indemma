@@ -178,7 +178,7 @@ func master_column() -> VBoxContainer:
 	order.add_child(overridden_box)
 	HudStyle.window_button(file_button, "Open file", &"", open_file)
 	file_button.name = "OpenFile"
-	file_button.tooltip_text = "Open the picked line's file as text; what you save there is read by itself"
+	file_button.tooltip_text = "The picked line's file, as text"
 	order.add_child(file_button)
 	for control: Control in [file_picker, sort_picker, overridden_box]:
 		control.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
