@@ -119,3 +119,7 @@ HOLD at cd849e7b17 by a fresh reviewer and by the Tests role: the two rules adde
 ## Tests role, second look 2026-12-22
 
 The three earlier points are mended. One more must-fix, mended in the next commit: the windows are told when a command that moves things starts and ends (the shop kept the old word on a drawn row). The lines of a get all no longer count for a later get. MMapper ends an unanswered command as unknown after 15 s (ItemCommandTracker::expire), so nothing is held for good. Godot runs still to come.
+
+## Independent review of the repair 2026-12-22
+
+HOLD at 381c9eda2b for two points, both mended in the next commit: only things called potion or scroll, food and herbs count as equal (not flasks, vials, letters or maps); a recited scroll leaves the list at the cast event that says it dissolved. Left on purpose, never names a wrong thing: in a fight a prompt can end a get or remove before its own line comes; then everything is held until the fight is over. It would need the late line to settle the earlier command. Also left: finds of a butchering that ends after the listing. "Used in a fight" in acceptance 4 was refused before this ticket too.
