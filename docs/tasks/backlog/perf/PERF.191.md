@@ -13,36 +13,29 @@ topic_plan: "docs/plan/shader-track.md"
 # PERF.191 — Room land works out road, ice, soak and still-water noise where its weight is 0
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22, verbatim, relayed by the session "Shader": "55 noise calculations per pixel. Mmmm, may this be simplified or pre-calculated somehow?" and "make sure you eradicate silly, stupid, unnecessary and slow things out of our shaders. Make sure to analyse them from two perspectives - slow, minimal settings laptops and normal big desktops." The session "Shader", 2026-12-22: "Item 4: room land skips noise that has no weight; grass costs about half on the weak chip." Source: <storage>/topics/shader-audit-1222/findings.md, item 4 and two of its small ones.
+Outcome: the same picture, pixel for pixel, with each noise worked out only where its weight can reach the picture. A step of FIX.575 (rooms' floor costs half the GPU frame on the Intel chip).
+Evidence: TB = src/shared/world/shaders/terrain_body.gdshaderinc as on main before PERF.179 (its lines move with PERF.179). (a) TB:2124-2125 `shoulder` (5 noises) and `edge_wobble` (1) run for every pixel, also where no road, street verge or grimed wall exists: ask `terrain_type == 3 || nearest < 0.9 + 1.5 * pixel`, after TB:2123 (TB:2118 still changes `nearest`); the bound is exact (wobble at most 0.375; the edge reaches 0.5 + pixel on a track, 0.19 + 1.5 pixel on a street). (b) `cover_ice()` (2 noises) without ice, multiplied by 0: ask `cover.z > 0.0`. (c) `soak` (1 noise) where no neighbour's ground reaches: ask `blend_here`. (d) Still lakes in rooms work out ten noises for seams of current, then multiply them by 0 (TB:2032-2035): ask `still < 1.0 || swift > 0.0 || rapids > 0.0`. (e) The river's bed is drawn where the water is too deep to show it (TB:2003-2009, 2027). Measured, ns per pixel on arch's small AMD chip through the audit's glbench (the weak-laptop stand-in; a busy machine, for comparing only): grass 5.48 -> 2.96 (-46 %), river room 23.9 -> 19.1 (with d: 21.2 alone); RTX within noise. Pixels compared by the audit: grass, border, road near and far, river room; not yet: street, ice, marsh.
+Depends on: PERF.179 (same include; lands in the 13:00 bake of 2026-12-22). FEAT.716 (Graphics, origin/feat/bree-ground-716) changes the same terrain_body: settle the order with Graphics first.
+Constraints: no look change (pixel difference 0); no texture() with implicit derivatives inside a per-pixel branch (gradients outside, textureGrad); terrain_body is in the land bake's code: a change wakes bake step 8f (its tiles expected byte-equal), so this is a bake branch.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the shader's own file (terrain_body.gdshaderinc); FIX.575 for the floors' GPU time.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Pixel difference 0 against main (main captured twice for the noise floor) at grass, border, road near and far, street, ice, marsh, river room and still lake views.
+- ns per pixel on the weak stand-in before and after at the same views; counts by the audit's count_ref.py.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: shader_compile_smoke on the three renderers, count_ref.py --compare. Deep: the pixel-difference views (laptop pictures, softer mode) and glbench.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead from the shader audit (the user asleep).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Next action: after PERF.179 lands: settle the order with FEAT.716's owner, then one worker for (a)-(e).
+Blockers / unverified: the audit's numbers come from its own test versions, not from a branch.

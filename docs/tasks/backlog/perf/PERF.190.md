@@ -13,36 +13,30 @@ topic_plan: "docs/plan/shader-track.md"
 # PERF.190 — Every first start compiles both outdoor lands and draws one: each land gets a feature from the effective land light
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the shader audit (<storage>/topics/shader-audit-1222/findings.md, item 1, found by its reviewer and checked), confirmed by the session "Shader", 2026-12-22: "Give each a feature by the effective land light. It saves about 12 s of compile work on a first start and changes no shader. It belongs with PERF.126 or right behind it. Changing the setting in play must warm the other one first." The brief's words: "warm up missing shaders", "wasted work".
+Outcome: a start compiles only the outdoor land variant it draws (world_terrain_sampled or world_terrain_sampled_lit); a change of the land light in play warms the other before it draws, as the water pair does. No shader change.
+Evidence: data/render/warm_kinds.json:9-10 gives both lands only `heavy`, no `feature`; the water pair (lines 5-8) has a feature each, and only a kind with a feature can be dropped (ShaderWarmup.feature_on). The Intel laptop's log <storage>/topics/feat-633/review-43/claude-1221/laptop-a/godot.log:716-731 binds both lands and the bake. Measured on the NVIDIA machine (two pipelines, processor time): 11.8 s (unlit) or 12.7 s (lit) compiled for nothing on a first start. The audit's change, by reading, not tried: a feature for each land, one row in FeatureGroups.CHOICES (feature_groups.gd:16) whose word comes from GraphicsSettings.effective_land_light() (graphics_settings.gd:486), not from the atmosphere alone; warm_pick_smoke and lighting_smoke walk that table. First find who writes warm_kinds.json's `needs` (a generator or by hand).
+Depends on: PERF.126 (lands first: it changes the warm-up's held set and its tests).
+Constraints: ADR 0478 (one list; item 5: a row held at its old word until FeatureWarm compiled the new kinds), ADR 0420.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: render.warm_features (owner src/runtime/render/feature_groups.gd:FeatureGroups).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A first start with each land light setting holds and compiles exactly one outdoor land variant (warm_pick_smoke over both choices).
+- A change of the land light in play holds the old variant until FeatureWarm has compiled the new one; the start log shows no compile at draw.
+- The census shows no drawn kind unheld.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: warm_pick_smoke, lighting_smoke. Deep: one start per land light on the test machine, the warm-up's kinds counted.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead from the shader audit (the user asleep).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Next action: find the writer of warm_kinds.json's needs; start on PERF.126's landed main.
+Blockers / unverified: the audit's numbers come from its own test versions, not from a branch.

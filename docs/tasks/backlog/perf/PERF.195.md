@@ -13,36 +13,29 @@ topic_plan: "docs/plan/shader-track.md"
 # PERF.195 — The deep sea's fully transparent sheet pays the whole water shader: leave those squares out of the mesh
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22, verbatim, relayed by the session "Shader": "55 noise calculations per pixel. Mmmm, may this be simplified or pre-calculated somehow?" and "make sure you eradicate silly, stupid, unnecessary and slow things out of our shaders. Make sure to analyse them from two perspectives - slow, minimal settings laptops and normal big desktops." Source: <storage>/topics/shader-audit-1222/findings.md ("Small ones", same picture by reading, not timed).
+Outcome: squares of the water sheet that are fully transparent over the deep sea are not in the mesh; the same picture.
+Evidence: src/runtime/world/water_reaches.gd:361 builds the sheet over the deep sea; water_reach_body:186-187 makes it fully transparent there, and every such pixel still pays the whole water shader.
+Depends on: none.
+Constraints: no look change (pixel difference 0 at a deep sea view and its shore).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: find the water sheet's owner with `tools/facts.py who water_reaches`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Pixel difference 0 at a deep sea view and its shore.
+- The sheet's triangle count over the deep sea, before and after.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: the water reaches' own tests. Deep: one deep sea view pair.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead from the shader audit (the user asleep).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Next action: read water_reaches.gd:361 and where alpha 0 is decided.
+Blockers / unverified: the audit's numbers come from its own test versions, not from a branch.

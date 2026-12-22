@@ -13,36 +13,29 @@ topic_plan: "docs/plan/shader-track.md"
 # PERF.192 — Cave walls work out moss, slime, fungus, crust and crystal noise where there is none
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22, verbatim, relayed by the session "Shader": "55 noise calculations per pixel. Mmmm, may this be simplified or pre-calculated somehow?" and "make sure you eradicate silly, stupid, unnecessary and slow things out of our shaders. Make sure to analyse them from two perspectives - slow, minimal settings laptops and normal big desktops." The session "Shader", 2026-12-22: "Item 7: cave overlays only where they exist." Source: <storage>/topics/shader-audit-1222/findings.md, item 7.
+Outcome: the same picture; each overlay of cave_shell_top asks for its weight before its noise.
+Evidence: src/runtime/world/shaders/cave_shell_top.gdshader (moss, slime, fungus, crust, crystal) works out every overlay's noise and multiplies by its weight. Asking first, ns per pixel on arch's small AMD chip through the audit's glbench (the weak-laptop stand-in; a busy machine, for comparing only): 6.29 -> 5.0 to 5.4 on a wall without any, pixels the same. Every cave floor of the shell carries dirt (bake/cave_shell/tone.py:382), so its noise stays there and the gain is smaller.
+Depends on: none. One worker with FIX (cave second stone, filed beside this) since both change cave_shell_top.
+Constraints: no look change (pixel difference 0 at a wall without overlays, one with each overlay, and a floor).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the shader's own file.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Pixel difference 0 against main at a bare cave wall, a wall with each overlay and a cave floor.
+- ns per pixel on the weak stand-in before and after.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: shader_compile_smoke. Deep: the pixel-difference views and glbench.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead from the shader audit (the user asleep).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Next action: one worker with the cave second-stone fix.
+Blockers / unverified: the audit's numbers come from its own test versions, not from a branch.
