@@ -5,6 +5,7 @@ beside a handed one by the handed name, and leave out the memos' own folders and
     python3 -m unittest tests.test_bake_replay_keeps
 """
 import argparse
+import json
 import os
 import shutil
 import sys
@@ -245,6 +246,64 @@ class KeyHoldsEveryInput(unittest.TestCase):
         self.write('{"fall": 3.0}')
         self.assertIsNone(surface_resume.load(self.folder, key, parts))
 
+    def remembered(self):
+        @code_ran.memo()
+        def table():
+            with open(self.data) as handle:
+                return json.load(handle)
+        return table
+
+    def misses_when_the_table_changes(self, made):
+        key, parts = self.keep(made)
+        self.assertEqual(surface_resume.load(self.folder, key, parts), {"state": 1})
+        self.write('{"fall": 3.0}')
+        self.assertIsNone(surface_resume.load(self.folder, key, parts))
+
+    def test_a_table_a_memo_hands_over_misses_when_it_changes(self):
+        table = self.remembered()
+        table()
+        with surface_resume.making("fine stamp") as (made, _record):
+            table()
+        self.misses_when_the_table_changes(made)
+
+    def test_a_table_a_module_read_at_its_import_misses_when_it_changes(self):
+        folder, name = scratch_tree.folder("made_by_"), "import_table_%d" % os.getpid()
+        self.addCleanup(shutil.rmtree, folder)
+        with open(os.path.join(folder, name + ".py"), "w") as handle:
+            handle.write("import json\nwith open(%r) as handle:\n    WORDS = json.load(handle)\n\n\ndef fall():\n    return WORDS['fall']\n" % self.data)
+        sys.path.insert(0, folder)
+        self.addCleanup(sys.path.remove, folder)
+        module = __import__(name)
+        self.addCleanup(sys.modules.pop, name, None)
+        with surface_resume.making("fine stamp") as (made, _record):
+            module.fall()
+        self.misses_when_the_table_changes(made)
+
+    def test_a_table_that_moved_between_its_reading_and_the_keeping_is_never_read_back(self):
+        table = self.remembered()
+        table()
+        self.write('{"fall": 3.0}')
+        with surface_resume.making("fine stamp") as (made, _record):
+            table()
+        key, parts = self.keep(made)
+        self.assertIsNone(surface_resume.load(self.folder, key, parts))
+
+    def test_a_file_the_making_wrote_first_is_no_read(self):
+        table = self.remembered()
+        with surface_resume.making("fine stamp") as (made, record):
+            self.write('{"fall": 3.0}')
+            table()
+        self.assertIn(os.path.abspath(self.data), record.handed_data())
+        self.assertNotIn(os.path.abspath(self.data), [name for _, name, _ in reads.data_fingerprint(made)])
+
+    def test_a_state_read_back_inside_a_making_hands_its_files_on(self):
+        with surface_resume.making("fine stamp") as (made, _record), open(self.data) as handle:
+            handle.read()
+        key, parts = self.keep(made)
+        with surface_resume.making("surface state") as (outer, _record):
+            self.assertEqual(surface_resume.load(self.folder, key, parts), {"state": 1})
+        self.assertIn(["f", os.path.abspath(self.data), reads.file_sha(self.data)], reads.data_fingerprint(outer))
+
     def test_a_dead_bakes_half_written_state_is_swept(self):
         os.makedirs(self.folder, exist_ok=True)
         dead, mine = (os.path.join(self.folder, "k.pkl.%d.part" % pid) for pid in (2 ** 22 + 7, os.getpid()))
@@ -321,6 +380,16 @@ class StoreKeepTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.store_path = os.path.join(self.tmp.name, "keep.sqlite")
+
+    def test_a_state_of_the_store_read_back_inside_a_making_hands_its_files_on(self):
+        table = os.path.join(self.tmp.name, "words.json")
+        with open(table, "w") as handle:
+            handle.write("{}")
+        keep = surface_resume.StoreKeep(store_path=self.store_path)
+        keep.save("k1", {"state": 1}, reads=[["f", table, reads.file_sha(table)]], code=code_ran.sums([os.path.abspath(__file__)]))
+        with surface_resume.making("surface state") as (outer, _record):
+            self.assertEqual(keep.load("k1"), {"state": 1})
+        self.assertIn(["f", table, reads.file_sha(table)], reads.data_fingerprint(outer))
 
     def test_store_keep_round_trip_within_and_fixed_guards(self):
         code = code_ran.sums([os.path.abspath(__file__)])

@@ -184,6 +184,13 @@ because they use its list of files. A line in these modules that changes a resul
 **4.8 A kind that a step no longer writes leaves the store,** by the branch that ends it.
 *Held by* review. *From* 0472.
 
+**4.9 A result kept inside a step names every file its making used.** Not only the files it opened: also one that was read when a module was
+imported, one that came from memory, and those of another kept result it took. A result that is read back hands the same files on, as if it
+had been made here. So there is one way to record a making, `making()` in `bake/shared/surface_resume.py`, and after `reads.unchanged()` said
+yes always comes `reads.hand_on()` (`bake/shared/reads.py`). `TaskStore` does both by itself.
+*Held by* `test_bake_rules_page.KeptResults`, `test_bake_replay_keeps.KeyHoldsEveryInput`,
+`test_solve_regions.ReadsKeepTheWindows`, `test_story_cache.Record`. *From* 0459, 0525.
+
 ## 5. Bake code
 
 **5.1 One folder a step.** `bake/folders.json` puts every module into exactly one folder. Code that one step needs lives in that step's folder. Code

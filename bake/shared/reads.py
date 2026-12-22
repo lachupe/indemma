@@ -3,7 +3,14 @@
 A memo whose key is what its computation really read cannot miss an input. recording() traces the opens (the audit hook), stats and
 listings of this process and of the processes it forks while recording; touch() names a file a loader hands from memory. fingerprint()
 gives the reads with their digests, each by the name of the handed path it is, lies under or lies above, unchanged() says whether every
-one still holds the same. A file rewritten after it was read
+one still holds the same.
+
+A computation also uses files it does not open: one read when a module was imported, one that a memo or another kept result hands it from
+memory. The code record of its making knows them (code_ran.Run.handed_data()) and hold() adds them to the recording:
+bake/shared/surface_resume.py making() does both and is the one way to record the making of a kept result. A result that is read back hands
+the files of its making on (hand_on()), as if it had been made here.
+
+A file rewritten after it was read
 fingerprints as REWRITTEN, which nothing equals: a result made from a file this run replaced is never taken as current. A file the run made
 is its own, not an input, neither read nor REWRITTEN: one whose first access is a write, and one absent at the recording's first look and
 there at a later look or at the end (a child process wrote it). A file there at the first look that changed stays REWRITTEN. A read made by the runner (bake/folders.json `runner`,
@@ -50,6 +57,15 @@ class Recording:
         self.created = set()
         self._seen = set()
         self._absent = set()
+        self.data = {}
+
+    def hold(self, data):
+        """The data files the code record of the same making holds ({path: sum at the reading}, code_ran.Run.handed_data()) join the reads; a
+        file the making wrote first is its own."""
+        self._take_spool()
+        for path, sha in data.items():
+            if path not in self.created:
+                self.data[path] = sha if self.data.get(path, sha) == sha else code_ran.CHANGED
 
     def wrote(self, path):
         """A write of `path`: a file whose first access in this recording is a write, or that was absent at its first look, is the run's own
@@ -118,12 +134,40 @@ class Recording:
                 self._reads.setdefault((kind, path), stamp)
 
     def merge(self, other):
+        """The Recording `other` as it stands joins this one: its reads, the files it wrote first and the data it holds."""
         self._take_spool()
-        for key, stamp in other.items():
+        for key, stamp in other.reads.items():
             self._reads.setdefault(key, stamp)
+        self.created |= other.created
+        self.hold(other.data)
+
+    def rows(self, leave=()):
+        """The (kind, path) of every file the recording names, sorted: opened, looked at or held (hold()), without what ignored() names, the paths
+        under `leave` (inputs keyed by value) and the bytes and stat of a file read as the found layer's view (kind "v", which stands for them)."""
+        held = machinery()
+        rows = {*self.reads, *((_data_kind(path, sha), path) for path, sha in self.data.items())}
+        viewed = {path for kind, path in rows if kind == "v"}
+        return sorted((kind, path) for kind, path in rows
+                      if not (ignored(path, kind, held) or _under(path, leave) or (kind in ("f", "s") and path in viewed)))
+
+    def moved(self, kind, path, now):
+        """Whether the file changed since it was read: `now` (digest()) is not what it summed to at the reading, or an opened one has another stamp."""
+        held = self.data.get(path) if kind in ("f", "v") else None
+        if held is not None and _data_kind(path, held) == kind and now != ("none" if held == "missing" else held):
+            return True
+        return kind == "f" and (kind, path) in self._reads and self._reads[(kind, path)] != _stamp(path)
 
     def fingerprint(self, names=None, leave=()):
-        return fingerprint(self.reads, names, leave)
+        """[[kind, name, digest]] of rows(), sorted; a file that moved since it was read is REWRITTEN. `names` ({path: name}): a path the run was
+        handed goes by its name, a path under a handed folder by `name/rest`, a folder above a handed path by `name/..`, and a file of the scratch
+        folder beside or below such a folder (a handed file's twin) by `name/../rest`: where the run was handed its files is no part of what it
+        read."""
+        name_of = _namer({os.path.abspath(p): n for p, n in (names or {}).items()}, os.path.abspath(paths.scratch(create=False)))
+        out = []
+        for kind, path in self.rows([os.path.abspath(p) for p in leave]):
+            now = digest(kind, path)
+            out.append([kind, name_of(path), REWRITTEN if self.moved(kind, path, now) else now])
+        return sorted(out)
 
     def open_spool(self):
         if self.spool is None and os.getpid() == self.owner:
@@ -321,16 +365,21 @@ def process():
     return _PROCESS[0] if _PROCESS else None
 
 
+def merged(*recordings):
+    """The Recording of what every one of `recordings` holds now (None skipped)."""
+    out = Recording()
+    for rec in recordings:
+        if rec is not None:
+            out.merge(rec)
+    return out
+
+
 def data_fingerprint(*recordings):
     """The fingerprint of the files the code read itself: the reads of `recordings` (Recording objects, None skipped) and of the
     process's own recording, without the scratch folder (a run's handed files, keyed by value where they are read) and without what
     ignored() names. A path of the checkout or a fixed folder goes by its path; in a bake step a path of the step's own folder goes by
     STEP (step_names()), so a later step checks its own in/ and out/, and the folders above the step's are left out."""
-    merged = Recording()
-    for rec in (process(),) + recordings:
-        if rec is not None:
-            merged.merge(rec.reads)
-    rows = fingerprint(merged.reads, names=step_names(), leave=[paths.scratch(create=False)])
+    rows = merged(process(), *recordings).fingerprint(names=step_names(), leave=[paths.scratch(create=False)])
     return [row for row in rows if row[1] != STEP + "/.." and not row[1].startswith(STEP + "/../")]
 
 
@@ -395,10 +444,10 @@ def file_sha(path):
 
 
 def digest(kind, path):
-    """What a read sees now: a file's sha256, a path's kind and size, a folder's names, the found layer's view sum or a keyed table part's
-    sum (kind "v"); "none" where nothing is."""
+    """What a read sees now: a file's sha256, a path's kind and size, a folder's names; for kind "v" the found layer's view sum, a keyed table
+    part's sum or the sum of a folder handed whole; "none" where nothing is."""
     if kind == "v":
-        if parted(path):
+        if parted(path) or os.path.isdir(path):
             from bake.shared.data_sums import file_sha as data_sha
             return data_sha(path)
         if not os.path.isfile(path):
@@ -467,25 +516,21 @@ def _path_of(name, paths):
     return name if os.path.isabs(name) else None
 
 
-def fingerprint(reads, names=None, leave=()):
-    """[[kind, name, digest]] of the reads ({(kind, path): stamp at the read}), sorted; what ignored() names and the paths under
-    `leave` (inputs keyed by value) left out, and the bytes and stat of a file read as the found layer's view (kind "v", which stands
-    for them). `names` ({path: name}): a path the run was handed goes by its name, a path under a handed
-    folder by `name/rest`, a folder above a handed path by `name/..`, and a file of the scratch folder beside or below such a folder (a
-    handed file's twin) by `name/../rest`: where the run was handed its files is no part of what it read."""
-    name_of = _namer({os.path.abspath(p): n for p, n in (names or {}).items()}, os.path.abspath(paths.scratch(create=False)))
-    leave = [os.path.abspath(p) for p in leave]
-    held = machinery()
-    viewed = {path for kind, path in reads if kind == "v"}
-    out = []
-    for (kind, path), stamp in sorted(reads.items()):
-        if ignored(path, kind, held) or _under(path, leave) or (kind in ("f", "s") and path in viewed):
-            continue
-        now = digest(kind, path)
-        if kind == "f" and stamp != _stamp(path):
-            now = REWRITTEN
-        out.append([kind, name_of(path), now])
-    return sorted(out)
+def _data_kind(path, sha):
+    return "v" if parted(path) or sha.startswith(("read:", "folder:")) else "f"
+
+
+def hand_on(fingerprint_, paths=None):
+    """A kept result that named `fingerprint_` is read back (unchanged() has said yes, for the same `paths`): the files of its making join the
+    recordings (touch()) and the code records (code_ran) that run, so that a result made with this one inside it names them too."""
+    paths = dict({name: path for path, name in step_names().items()}, **(paths or {}))
+    data = {}
+    for kind, name, seen in fingerprint_:
+        path = os.path.abspath(_path_of(name, paths))
+        touch(path, kind)
+        if kind in ("f", "v"):
+            data[path] = "missing" if seen == "none" else seen
+    code_ran._handed(data)
 
 
 def unchanged(fingerprint_, paths=None):

@@ -18,7 +18,7 @@ import zlib
 import numpy as np
 
 from bake.shared import count_bands
-from bake.shared import reads
+from bake.shared import reads, surface_resume
 from bake.shared.common import PROJECT, is_deck, log
 from bake.land import landform_field
 from bake.shared.world_io import derived_coarse
@@ -275,8 +275,8 @@ class Verdicts:
                 and all(self.digest(k, n) == d for k, n, d in entry["reads"]))
 
     def run(self, name, fn, records, code=""):
-        """The check `name` (fn() appends to `records` and prints): its verdict back where its reads are unchanged, else run and kept. A file
-        read as a view (reads kind "v", the found layer) is held by the view alone, as the runner holds it for the step (reads.fingerprint())."""
+        """The check `name` (fn() appends to `records` and prints): its verdict back where the files of its making (surface_resume.making()) are
+        unchanged, else run and kept."""
         import contextlib
         import io
         import sys
@@ -289,18 +289,14 @@ class Verdicts:
             return
         first, buffer = len(records), io.StringIO()
         try:
-            with reads.recording() as rec, contextlib.redirect_stdout(buffer):
+            with surface_resume.making(name) as (made, _record), contextlib.redirect_stdout(buffer):
                 fn()
         finally:
             if not self.quiet:
                 sys.stdout.write(buffer.getvalue())
         records[first:] = _plain(records[first:])
         seen = []
-        held = reads.machinery()
-        viewed = {path for kind, path in rec.reads if kind == "v"}
-        for kind, path in sorted(rec.reads):
-            if reads.ignored(path, kind, held) or (kind in ("f", "s") and path in viewed):
-                continue
+        for kind, path in made.rows():
             n = self._name(path)
             if n.startswith(("@", "arg:")):
                 seen.append([kind, n, self.digest(kind, n)])

@@ -18,7 +18,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
-from bake.shared import code_ran, story_cache  # noqa: E402
+from bake.shared import code_ran, reads, story_cache  # noqa: E402
 
 
 def write(path, text):
@@ -134,6 +134,17 @@ class Record(Fixture):
                 self.assertIsNotNone(story_cache.lookup(folder, self.base(), self.root)[0])
             self.assertLessEqual({"steps.py", "story.py"}, {os.path.basename(p) for p in running.files})
 
+    def test_a_hit_hands_the_files_the_passes_read_to_the_makings_running(self):
+        from bake.shared import surface_resume
+        data = os.path.join(self.root, "words.json")
+        write(data, "{}")
+        with tempfile.TemporaryDirectory() as folder:
+            record = self.record()
+            story_cache.store(folder, self.base(), record.files, b"{}", self.root, made_reads=[["f", data, reads.file_sha(data)]])
+            with surface_resume.making("outer") as (made, _record):
+                self.assertIsNotNone(story_cache.lookup(folder, self.base(), self.root)[0])
+            self.assertIn(["f", data, reads.file_sha(data)], reads.data_fingerprint(made))
+
     def test_a_data_file_the_passes_read_misses_when_it_changes(self):
         from bake.shared import reads
         data = os.path.join(self.root, "words.json")
@@ -206,6 +217,15 @@ class Record(Fixture):
             write(os.path.join(self.project, "data", "overlays", "massifs.json"), "{}")
             write(os.path.join(self.project, "data", "world", "bake.json"), "{}")
             self.assertEqual(story_cache.lookup(folder, self.base(), self.root)[0], key)
+
+    def test_the_key_opens_only_the_files_the_bake_was_handed(self):
+        people = os.path.join(self.project, "people.json")
+        write(people, "{}")
+        write(os.path.join(self.project, "data", "world", "bake.json"), "{}")
+        write(os.path.join(self.project, "data", "world", "readings", "places", "a-room.json"), "{}")
+        with reads.recording() as recorded:
+            self.base(arguments={"people": people})
+        self.assertEqual({path for _kind, path in recorded.reads if path.startswith(self.project + os.sep)}, {people})
 
     def test_an_argument_input_by_its_bytes_and_the_output_folder_not_at_all(self):
         people = os.path.join(self.project, "people.json")
