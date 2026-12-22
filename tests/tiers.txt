@@ -300,7 +300,6 @@ mob_notes_smoke fast
 
 hud_resize_smoke fast
 room_window_interaction_smoke fast
-# parked 2026-12-22 (the user, 19:25, on bake1300's three reds: "Land anyway"; fixed in the next bake, then back to map): real fault: Tharbad sentry house 93651 stands on the river bed (Bake/House kit)
 height_invariants_smoke map
 ways_ends_smoke map
 float_smoke map own timeout=600 -- --quads=1000
@@ -791,7 +790,6 @@ frame_shore_smoke fast
 house_furniture_smoke fast
 house_roof_detail_smoke fast
 house_parts_smoke fast own
-# parked 2026-12-22 (the user, 19:25, on bake1300's three reds: "Land anyway"; fixed in the next bake, then back to map): first real run: small Bree loses homes 117718, 119723 where two plots overlap (House kit)
 small_town_smoke map
 overlay_disk_guard_smoke fast
 client_scripts_smoke fast
