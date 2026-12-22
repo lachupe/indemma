@@ -2,7 +2,6 @@
 extends "res://tests/test_support.gd"
 
 const SIDE: int = 256
-const TERRAIN_LAND_SHADER: Shader = preload("res://src/runtime/world/shaders/terrain_land.gdshader")
 const ROCK_COLOUR: Color = Color(0.3843, 0.3843, 0.3686, 1.0)
 
 var failed: bool = false
@@ -55,9 +54,7 @@ func measure_floor(terrain_type: int, floor_kind: int, tag: String) -> Dictionar
 	camera.look_at_from_position(camera.position, Vector3.ZERO, Vector3.UP)
 	camera.fov = 45.0
 	viewport.add_child(camera)
-	var material := ShaderMaterial.new()
-	material.shader = TERRAIN_LAND_SHADER
-	MapTerrain.bind_floor_noise(material)
+	var material := MapTerrain.ground_material(MapTerrain.LAND_SHADER)
 	material.set_shader_parameter("terrain_type", terrain_type)
 	material.set_shader_parameter("floor_kind", floor_kind)
 	material.set_shader_parameter("ground_color", ROCK_COLOUR)

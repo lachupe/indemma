@@ -11,7 +11,7 @@ whole-number matrix TURN, so every octave repeats with the tile and never inside
     g  its gradient along x, b along y, in noise per unit, stored as 0.5 + gradient / GRADIENT
     a  a second noise, its corners moved by SECOND
 
-The include declares the material uniform `fbm_tile` (MapTerrain.bind_floor_noise binds the picture on every floor material)
+The include declares the material uniform `fbm_tile` (MapTerrain.ground_material, the one maker of floor materials, binds the picture)
 and fbm_tile_at(at, scale, pixel), which reads the tile at a point in tile units at the mip level of a pixel `pixel` wide at
 `scale` units a unit, BIAS levels coarser.
 

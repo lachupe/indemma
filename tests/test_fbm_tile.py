@@ -1,13 +1,16 @@
 # tier: fast
-# guards: tools/fbm_tile.py assets/noise/fbm_tile.png assets/noise/fbm_tile.png.import src/runtime/world/shaders/fbm_tile.gdshaderinc
+# guards: tools/fbm_tile.py assets/noise/fbm_tile.png assets/noise/fbm_tile.png.import src/runtime/world/shaders/fbm_tile.gdshaderinc src/*.gd tests/*.gd
 """The floors' prepared noise tile (PERF.181, tools/fbm_tile.py): the committed picture and include are what the tool builds,
 the tile repeats with no seam, its slope channels are the slope of its noise, its noise stands on the shared cell_hash, and the
-game reads it lossless with mipmaps.
+game reads it lossless with mipmaps. No script but MapTerrain makes a floor material, so none is made without the tile
+(MapTerrain.ground_material binds it).
 
     python3 -m unittest tests.test_fbm_tile
 """
 import hashlib
 import os
+import re
+import subprocess
 import sys
 import unittest
 
@@ -20,6 +23,8 @@ import numpy as np  # noqa: E402
 from bake.shared import noise  # noqa: E402
 
 TILE = fbm_tile.tile()
+FACTORY = "src/runtime/rooms/map_terrain.gd"
+FLOOR_SHADERS = ("src/runtime/world/shaders/terrain.gdshader", "src/runtime/world/shaders/terrain_land.gdshader")
 
 
 def read(rel):
@@ -88,6 +93,25 @@ class Parity(unittest.TestCase):
         iy = np.array([0.0, 11.0, 2.0, 15.0])
         value, _, _ = fbm_tile.octave(ix, iy, np.eye(2, dtype=np.int64), (0, 0))
         np.testing.assert_allclose(value, noise.cell_hash(ix.astype(np.int64), iy.astype(np.int64)), atol=1e-12)
+
+
+
+class FloorMaterials(unittest.TestCase):
+    def test_no_script_but_the_factory_makes_a_floor_material(self):
+        names = [re.escape("res://" + path) for path in FLOOR_SHADERS]
+        names += [re.escape(read(path + ".uid").strip()) for path in FLOOR_SHADERS]
+        loads = re.compile(r'load\(\s*"(%s)"' % "|".join(names))
+        made = re.compile(r"(\.shader\s*=(?!=)|of_shader\()\s*(MapTerrain\.(GROUND|LAND)_SHADER|(RoomAttach\.)?KEYED_SHADERS)")
+        listed = subprocess.run(["git", "ls-files", "-z", "--", "src/*.gd", "tests/*.gd"], cwd=ROOT, capture_output=True,
+                                check=True).stdout.decode().split("\0")
+        found = []
+        for rel in filter(None, listed):
+            if rel == FACTORY or not os.path.exists(os.path.join(ROOT, rel)):
+                continue
+            for number, line in enumerate(read(rel).splitlines(), 1):
+                if loads.search(line) or made.search(line):
+                    found.append("%s:%d: %s" % (rel, number, line.strip()))
+        self.assertEqual(found, [], "make floor materials with MapTerrain.ground_material, which binds the noise tile")
 
 
 if __name__ == "__main__":

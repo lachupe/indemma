@@ -1169,9 +1169,7 @@ static func warm_drawn() -> Array[Dictionary]:
 static func ground_piece(cell: Vector3i, tint: Color, terrain_type: int, widths: Vector4, styles: Vector4,
 		part: Rect2 = Rect2(), sides: Vector4 = Vector4.ZERO, rim: PackedFloat32Array = PackedFloat32Array(),
 		grounds: PackedColorArray = PackedColorArray()) -> MeshInstance3D:
-	var material := ShaderMaterial.new()
-	material.shader = MapTerrain.GROUND_SHADER
-	MapTerrain.bind_floor_noise(material)
+	var material := MapTerrain.ground_material()
 	material.set_shader_parameter("ground_color", tint)
 	material.set_shader_parameter("map_origin", Vector2(cell.x, -cell.y) * Grid.SIZE)
 	material.set_shader_parameter("terrain_type", terrain_type)

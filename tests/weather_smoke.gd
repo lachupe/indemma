@@ -628,7 +628,6 @@ func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "Th
 	var window := MapWindow.new()
 	window.catalogue = catalogue
 	window.origin = Vector3i(2, 0, 0)
-	var shader: Shader = load("res://src/runtime/world/shaders/terrain.gdshader")
 	for x: int in range(6):
 		var id: String = str(100 + x)
 		catalogue.index_room({"room_id": id, "server_id": str(9000 + x), "map_position_enu": [x, 0, 0], "fields": {"area": ["The Shire" if x < 5 else "Bree"], "terrain": ["FIELD"]}, "exits": {}})
@@ -638,9 +637,7 @@ func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "Th
 		view.sky = SkyRule.OPEN
 		var surface := MeshInstance3D.new()
 		surface.name = "TerrainSurface"
-		var material := ShaderMaterial.new()
-		material.shader = shader
-		surface.material_override = material
+		surface.material_override = MapTerrain.ground_material()
 		RoomGroundFrame.ground_node(view).add_child(surface)
 		window.views[id] = view
 	catalogue.index_room({"room_id": "200", "server_id": "9200", "map_position_enu": roof_at, "fields": {"area": [roof_area], "terrain": ["INDOORS"]}, "exits": {}})

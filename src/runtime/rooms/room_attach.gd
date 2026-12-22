@@ -3,8 +3,8 @@ extends RefCounted
 
 const GROUND_NODE: String = "TerrainSurface"
 const KEYED_SHADERS: Dictionary[String, Shader] = {
-	GroundProducer.LAND: preload("res://src/runtime/world/shaders/terrain_land.gdshader"),
-	GroundProducer.WATER: preload("res://src/runtime/world/shaders/terrain.gdshader"),
+	GroundProducer.LAND: MapTerrain.LAND_SHADER,
+	GroundProducer.WATER: MapTerrain.GROUND_SHADER,
 }
 
 const FLOOR_MAPS: StringName = &"room_floor_maps"
@@ -88,9 +88,7 @@ static func ground_material(catalogue: MapCatalogue, key: String, params: Dictio
 			params = params.merged(maps)
 			if yard and RenderPath.method() != "gl_compatibility":
 				params["yard_sample"] = floor_sample(CoverCodecs.LAYER_WORN_GROUND)
-	var made := MaterialLibrary.of_shader(KEYED_SHADERS[key], params) as ShaderMaterial
-	MapTerrain.bind_floor_noise(made)
-	return made
+	return MapTerrain.ground_material(KEYED_SHADERS[key], params)
 
 static func warm_drawn() -> Array[Dictionary]:
 	var lifted := PackedFloat32Array()
