@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Review and what is left
 
 Reviewed on 2026-12-22 (<storage>/bake-review-1221/checks/review/REVIEW-slab.md) at 36c94a23c8: the moved code is the same, the place in baked_floor() is right, only 93651 changes; on today's baked world its floor is now 2.10, its plate's, before 0.28. The game reads the baked record, so it is right with the next bake. Left: the GDScript twin of the rule (src/shared/map/height/ground_height.gd baked_floor(), used only by the layout of tools and tests, tools/found_gd) still reads the river bed for this room.
+
+## One fact for the slab
+
+2026-12-22 20:03, Bake session: the rest the review asked for is fix/slab-floor-one-fact-1222 @ 6b677f5919 (bake after the next). The bake writes plates[].slab once; both baked_floor() and all checks read it. Fresh reader on the laptop: LAND (<storage>/bake-review-1221/checks/slab/REVIEW.md). 8 of 9 Python modules green, facts and ruff clean; test_bake_folders red only for a model file missing in the scratch checkout. Still owed: tests/ground_height_smoke.gd, gdlint, test_bake_folders in a full worktree.
