@@ -15,10 +15,7 @@ LAND_FILES = (
     "massifs.var", "sea_mask.bin", "sea_mask.var", "side_banks.var", "surface.json", "surface.var", "surface_mask.bin",
     "water.bin", "water.json", "water.var", "water_sheet.bin", "world.json", "world.var",
 )
-SEAT_FILES = LAND_FILES + ("cover.bin",)
-WAY_BASE_KINDS = ("room", "exit", "cell", "entry", "people", "layout_room", "layout_space", "land_answer", "shell_room", "shell_frame", "props_room")
-SIDE_KINDS = ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_answer", "land_asked")
-BASE_INPUTS = SIDE_KINDS + ("layout_stair",) + tuple(kind for kind in WAY_BASE_KINDS if kind not in SIDE_KINDS)
+BASE_INPUTS = ("room", "exit", "cell", "entry", "people", "props_room", "layout_room", "layout_space", "layout_stair", "land_answer", "shell_room")
 
 
 class Refused(ValueError):
@@ -47,7 +44,8 @@ def ways_on(tx, world, land, front, stage=baked_layout.LAND):
     positions = {rid: tuple(catalogue.rooms[rid]["coord"]) for rid in catalogue.keys}
     laid = land_layout.LandLayout.of_store(tx, stage, land, positions)
     asked = land_ask.Asked(tx.all("land_answer"))
-    return placed_ways.Ways(world, asked, laid, shell_members.record_of(tx)["rooms"], ground_placed.Ground(), front)
+    shell = shell_members.record(tx.keys(shell_members.ROOM), ())["rooms"]
+    return placed_ways.Ways(world, asked, laid, shell, ground_placed.Ground(), front)
 
 
 def checked(ways, ends, say=print, project=None):
@@ -163,6 +161,7 @@ def laid_out(store, map_folder, land, say=print, stage=baked_layout.LAND, mode=S
     the `stage` layout pieces. Returns the layout (solve.Laid), whose context the step's way decisions keep."""
     from bake.cave_shell import shell_members
     from bake.inputs import room_reading
+    from bake.layout_py import land_input
     from bake.layout_rooms import stair_pieces, solve
     from bake.people import people_pieces
     from bake.props import pieces
@@ -171,7 +170,7 @@ def laid_out(store, map_folder, land, say=print, stage=baked_layout.LAND, mode=S
         props = pieces.rooms_of(tx)
         people = people_pieces.doc_of(tx)
         front = stair_pieces.ids_of(tx, {k: str(i) for i, k in keys_mod.overlay_keys(room_reading.load(map_folder)).items()})
-        shell = shell_members.rooms_of(tx)
+        shell = shell_members.rooms_of(tx) if land_input.MODES[mode].shell else None
         require_land_answers(tx)
     made = solve.land_step(mode, map_folder, land, props, people, front, shell=shell)
     state = baked_ways(made)

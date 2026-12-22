@@ -392,7 +392,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 5 | the land, laid once: heights, surface, planes and faces, banks, side land; the pieces later steps read of it | Python, parallel tiles | store 1m 1r 1t 2 2p 3 3l 3r | 40 land files (88 MB), 66 kinds | 745.4 s |
 | 6e | edges on the land: the edge table answered by step 5's land | Python | store 2p props 3l 3 5 | 5 kinds (no file) | 92.8 s as Godot |
 | 6c | the cave shell's rooms and frames | Python | store 3 6e | 2 kinds | 7.7 s |
-| 6w | the land's layout, then every way end on it | Python | store 2p props 3l 3 5 6e 6c | 7 kinds | 227.6 s as Godot |
+| 6w | the land's layout, then every way end on it | Python | store 2p props 3l 5 6e 6c | 7 kinds | 227.6 s as Godot |
 | 7 | the edge table with the land's answers, and the side plan on it; opens no land grid (BAKE.102) | Python | store 3 5 6e | edges.json.gz/var, sides.json, `world_edges` | 68 s |
 | 7p | the paint on the final plates, the walks' ends on the final land | Python | 5; store 5 (surface's inputs, constraints) | paint.bin, paint_ways.bin, corridors.bin; paint.world kinds | |
 | 7v | the ways through a gem's ring gate | Python | store 5 (surface.json) 6e (sides) | way_gate | |
@@ -400,7 +400,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 7y | verify the land: every check whose files are finished here; a fault stops the bake | Python | 5 7 7p 7c; the hand's places and side lines | verdict pieces | 53 s |
 | 7s | the side pieces, the frames' land, the way walls, the hand lines' sides in the receipt book | Python | 5 7; store 2p 5 6c 7 (edge table, shell, receipt book) | side_pieces.bin, side_ways.json.gz, frame_land.bin; side kinds, way_wall, receipt book | |
 | 7k | the cave shell and the play zones | Python, parallel | store 6e 6w 7 7v 7s (edge table, way ends, sides, gates, walls) | cave_shell.bin, play_zones(_cave).json, play_zones.var; shell way kinds | |
-| 8s | the ground ways seated on the final land, every way's heights | Python | 5 7c; store 2p props 3l 3 6e 6c 6w 7v 7s 7k | 8 kinds | 201.0 s as Godot |
+| 8s | the ground ways seated on the final land, every way's heights | Python | 5 7c; store 2p props 3l 6e 6c 6w 7k | 8 kinds | 201.0 s as Godot |
 | 8w | the game's way records from the pieces, the way lines' hand receipts | Python | store 12 | ways.json.gz/var, hand_receipts.json | 5.7 s |
 | 8 | found land: the layout into the store | Python | 5 7 7p 7c 7s 8w; store 2p props 3l 6c | found_land.json, overlay.var, 4 kinds | 102.1 s as Godot |
 | 8o | who draws the ground at every point | Python | 5 7c 7s; store 7 8 | ground_owners.json.gz | 4.6 s |

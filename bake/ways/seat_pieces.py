@@ -13,15 +13,10 @@ STEP = "8s"
 ANCHOR = "end"
 
 
-def stage_kinds():
-    from bake.edge_land import side_way_pieces
-    from bake.ways import gate_pieces, shell_pieces, wall_pieces, way_pieces
-    return (way_pieces.END, side_way_pieces.KIND, gate_pieces.KIND, wall_pieces.KIND) + shell_pieces.KINDS
-
-
 def inputs():
-    from bake.ways import land_ways
-    return land_ways.BASE_INPUTS + stage_kinds()
+    from bake.cave_shell import shell_members
+    from bake.ways import land_ways, shell_pieces, way_pieces
+    return land_ways.BASE_INPUTS + (shell_members.FRAME, way_pieces.END, shell_pieces.SEAT)
 
 
 class Seated:

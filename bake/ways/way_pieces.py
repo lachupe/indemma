@@ -31,9 +31,16 @@ def put_delta(tx, ends, held, done, gone):
     return dict(tx.puts)
 
 
-def doc(tx, schema):
+def ends_of(tx):
     if tx.step(BY)["code"] is None:
         return None
     ends = tx.all(END)
-    return {"schema": schema, "tool": "bake/ways/land_ways.py", "ends": {k: ends[k] for k in sorted(ends)},
+    return {k: ends[k] for k in sorted(ends)}
+
+
+def doc(tx, schema):
+    ends = ends_of(tx)
+    if ends is None:
+        return None
+    return {"schema": schema, "tool": "bake/ways/land_ways.py", "ends": ends,
             "sides": {"rows": tx.all(side_way_pieces.KIND), "schema": schema}}

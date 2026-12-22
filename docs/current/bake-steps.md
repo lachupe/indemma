@@ -178,7 +178,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 5 | the land | Python, forked tiles | 745 s | store masks, facts, relief, settle, census, `layout_room`, `people`, `layout_stair`, edge kinds | the 40 land files **E** (`recipe.LAND_FILES`); store `land_surface.land`, `side_ground`, `coarse_mark`, `world_meta.world`, `surface_doc.world`, `surface_inputs.world`, `hand_receipts.world`, land kinds, resume |
 | 6e | edges on the land | Python (`bake/layout_py`) | ~150 s | store `land_surface.land`, edge kinds, the land's cells and banks, props, `people`, `layout_stair` | store `land_answer`, `land_asked`, `side_way` |
 | 6c | cave shell members | Python | 8 s | store answered edge kinds | store `shell_room`, `shell_frame` |
-| 6w | ways on the land | Python (`bake/layout_py`) | ~430 s | store `land_surface.land`, answered edge kinds, rooms, shell, props, `people`, `layout_stair` | store `land.baked_*`, `way_end` |
+| 6w | ways on the land | Python (`bake/layout_py`) | ~430 s | store `land_surface.land`, `land_answer`, rooms, `shell_room`, props, `people`, `layout_stair` | store `land.baked_*`, `way_end` |
 | 7 | answered edges, side plan | Python | 68 s | store edge kinds, `land_answer`, `side_ground`, `coarse_mark` | `edges.json.gz`/`.var`, `sides.json` **E**; store `world_edges.world` |
 | 7p | paint | Python | 29 s | 5's files; store `world_meta.world`, surface inputs, constraints | `paint.bin`, `paint_ways.bin`, `corridors.bin` **E**; paint tiles |
 | 7v | ring gates | Python | 1 s | store `surface_doc.world`, sides | store `way_gate` |
@@ -186,7 +186,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 7y | verify of the land | Python | 53 s | 5's, 7's, 7p's and 7c's files; the hand's places and side lines | verdict pieces |
 | 7s | side pieces | Python | 99 s | 5's files, 7's `sides.json`; store `world_meta.world`, `world_edges.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin` **E**; side kinds, `way_wall`, the receipt book for 8w |
 | 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | store `world_edges.world`, way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
-| 8s | ways seated | Python (`bake/layout_py`) | ~290 s | the final world files; store answered edge kinds, `people`, `layout_stair`, rooms, shell, props, stage kinds | store `seat.baked_*`, `way_ground_seat`, `way_height` |
+| 8s | ways seated | Python (`bake/layout_py`) | ~290 s | the final world files; store `land_answer`, `people`, `layout_stair`, rooms, shell, props, `way_end`, `way_shell_seat` | store `seat.baked_*`, `way_ground_seat`, `way_height` |
 | 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, 7s's receipt book | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
 | 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file but 7k's, 8w, 2p/3l files; props, `shell_room` | `found_land.json`, `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
 | 8o | ground owners | Python | 5 s | world files; store `world_edges.world`, baked layout | `ground_owners.json.gz` **E** |
@@ -401,7 +401,8 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
 - **Does**: Python (`bake/layout_py` via `bake/layout_rooms/transform_layout_rooms.py`) lays the map out on step 5's land,
   puts it as `land.baked_*` pieces and decides every room's way ends (`bake/ways/land_ways.py`).
 - **Writes**: `way_end`, `way_reads`, read by 7k, 8s and 8w.
-- **Redo**: per room from `way_reads`; the layout runs whole in Python each time.
+- **Redo**: per room from `way_reads`; the layout runs whole in Python each time. A changed edge, door or side row does not wake it: of
+  the edges it reads the land's answers alone (`BASE_INPUTS`).
 - **Tickets**: FEAT.599 (the land-mode layout port), FEAT.586.
 
 ### 7: the answered edges and the side plan
@@ -443,6 +444,8 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **Does**: the same Python land layout as 6w, now on the final land, the rooms of the cave shells from 6c's pieces
   (`bake/ways/seat_pieces.py`); Python plans the ledges' courses there, seats the ground ways and decides every way's heights.
 - **Writes**: `seat.baked_*`, `way_ground_seat`, `way_height`, read by 8w.
+- **Redo**: as 6w. Of the ways' layers it reads the ends and the shell's seats alone (`shell_pieces.ends_through()`), so no gate, wall,
+  window or side row wakes it.
 - **Trap**: `put()` refuses when the ways over the ground differ between the two lands (`bake/ways/seat_pieces.py:23`).
 
 ### 8w: the way records

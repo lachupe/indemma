@@ -94,10 +94,10 @@ def decided(tx, ways, shell_ends, say=print, outer_run=None, land_stamp=None):
 
 
 def seat(store, map_folder, world, say=print):
-    from bake.ways import land_ways
+    from bake.ways import land_ways, shell_pieces
     from bake.layout import baked_layout
     from bake.shared import code_ran
-    stamp = land_ways.folder_stamp(world, land_ways.SEAT_FILES)
+    stamp = land_ways.folder_stamp(world, land_ways.LAND_FILES)
     stage_kinds = tuple(baked_layout.kind_of(kind, baked_layout.SEAT) for kind in baked_layout.KINDS)
     kinds = inputs() + stage_kinds
     with store.tx() as tx:
@@ -112,7 +112,7 @@ def seat(store, map_folder, world, say=print):
             return tx.live_counts((SEAT,))[SEAT]
     with code_ran.step(BY) as run:
         made = land_ways.laid_out(store, map_folder, world, say=say, stage=baked_layout.SEAT, mode=STEP)
-        doc = way_records.taken(store, "shell")
+        shell_ends = shell_pieces.ends_through(store.reader())
         with store.tx() as tx:
             ways = land_ways.ways_of(tx, made, baked_layout.SEAT)
-            return len(decided(tx, ways, doc["ends"], say, outer_run=run, land_stamp=stamp).ground)
+            return len(decided(tx, ways, shell_ends, say, outer_run=run, land_stamp=stamp).ground)

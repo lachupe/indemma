@@ -99,6 +99,117 @@ class LaidOut(unittest.TestCase):
             tx.set_step(side_way_pieces.BY, "ran")
         self.assertEqual(laid(store, folder, baked_layout.SEAT, "8s").args[0], "8s")
 
+    def test_a_layout_opens_no_kind_its_steps_row_does_not_name(self):
+        from bake import step_folders
+        from bake.layout import baked_layout
+        from bake.shared.store import recording
+        store, folder = store_of(self)
+        before_the_layout(store)
+        for stage, mode, shell in ((baked_layout.LAND, "6w", None), (baked_layout.SEAT, "8s", ["mm:1"])):
+            with self.subTest(mode=mode):
+                with recording() as opened:
+                    handed = laid(store, folder, stage, mode)
+                self.assertLessEqual({"props_room", "people", "layout_stair"}, opened.read)
+                self.assertEqual(opened.read - set(step_folders.kind_reads(mode)), set())
+                self.assertEqual(handed.kwargs["shell"], shell)
+
+
+class Wakes(unittest.TestCase):
+    """What a finished run of 6w and of 8s wakes for. The layout itself is left out: `laid` counts how often a step lays one out."""
+
+    def begun(self, tag):
+        from unittest import mock
+        from bake.layout import baked_layout, land_layout
+        from bake.tools import room_facts_fixture
+        from bake.ways import seat_queue
+        from tests.test_way_trace import ingest, made_up, run, stage_of
+        store, folder = store_of(self)
+        given, self.laid = made_up(), []
+        land = os.path.join(folder, "land")
+        os.makedirs(land)
+        with open(os.path.join(land, "world.json"), "w", encoding="utf-8") as handle:
+            json.dump({"box": {}}, handle)
+
+        def lay(st, map_folder, land, say=print, stage=baked_layout.LAND, mode=land_ways.STEP):
+            self.laid.append(mode)
+            land_ways.put(st, stage_of(given), stage)
+            return "made"
+
+        def ways(tx, made, stage=baked_layout.LAND):
+            return land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {}, stage)
+        for name, stand_in in (("laid_out", lay), ("ways_of", ways)):
+            patch = mock.patch.object(land_ways, name, side_effect=stand_in)
+            patch.start()
+            self.addCleanup(patch.stop)
+        if tag == "6w":
+            ingest(store, given)
+            step = lambda: land_ways.step(store, folder, land, say=lambda _m: None)    # noqa: E731
+        else:
+            run(store, folder, given)
+            step = lambda: seat_queue.seat(store, folder, land, say=lambda _m: None)    # noqa: E731
+        return store, land, step
+
+    def change(self, store, kind, key, value):
+        from tests.test_way_trace import INPUTS
+        by = {way_pieces.END: way_pieces.BY}.get(kind, INPUTS)
+        with store.tx() as tx:
+            self.assertTrue(tx.put(kind, key, value, by))
+
+    def named(self, tag):
+        from bake.ways import seat_pieces
+        return land_ways.BASE_INPUTS if tag == "6w" else seat_pieces.inputs()
+
+    def test_a_changed_door_decides_no_room_and_lays_nothing_out(self):
+        from bake.edges import edge_pieces
+        from bake.ways import gate_pieces, shell_pieces, wall_pieces
+        for tag in ("6w", "8s"):
+            store, _land, step = self.begun(tag)
+            step()
+            self.assertEqual(self.laid, [tag])
+            before = {kind: store.reader().all_bytes(kind) for kind in ("way_end", "way_reads", "way_ground_seat", "way_height", "way_seat_reads")}
+            for kind in edge_pieces.KINDS + (side_way_pieces.KIND, gate_pieces.KIND, wall_pieces.KIND, shell_pieces.WINDOW, shell_pieces.CROSSING):
+                with self.subTest(tag=tag, kind=kind):
+                    self.change(store, kind, "mm:1:east|", {"face": "b"})
+                    step()
+                    self.assertEqual(self.laid, [tag])
+            self.assertEqual({kind: store.reader().all_bytes(kind) for kind in before}, before)
+
+    def test_a_change_of_every_kind_the_row_names_wakes_the_step(self):
+        for tag in ("6w", "8s"):
+            store, _land, step = self.begun(tag)
+            step()
+            for kind in self.named(tag):
+                with self.subTest(tag=tag, kind=kind):
+                    laid = len(self.laid)
+                    self.change(store, kind, "9", {"up": end(far="1")})
+                    step()
+                    self.assertEqual(len(self.laid), laid + 1)
+
+    def test_no_path_of_a_step_opens_a_kind_its_row_does_not_name(self):
+        from unittest import mock
+        from bake import step_folders
+        from bake.shared.store import recording
+        from bake.ways import seat_queue
+        for tag, owner in (("6w", land_ways), ("8s", seat_queue)):
+            store, land, step = self.begun(tag)
+            named = set(step_folders.kind_reads(tag)) | set(step_folders.kind_writes(tag))
+
+            def opens(path):
+                with self.subTest(tag=tag, path=path):
+                    with recording() as opened:
+                        step()
+                    self.assertTrue(opened.read)
+                    self.assertEqual(opened.read - named, set())
+            opens("first run")
+            opens("nothing changed")
+            self.change(store, "layout_space", "space:x", {"display": "miniature"})
+            opens("per edit")
+            with open(os.path.join(land, "world.json"), "w", encoding="utf-8") as handle:
+                json.dump({"box": {"x": 1}}, handle)
+            with mock.patch.object(owner, "decided", side_effect=ValueError("stopped")), self.assertRaises(ValueError):
+                step()
+            opens("the run after a stopped one")
+
 
 class LandWays(unittest.TestCase):
     def test_an_end_where_the_room_has_no_exit_refuses_the_step(self):
@@ -229,11 +340,14 @@ class LandWays(unittest.TestCase):
         from bake import recipe
         from bake.layout import baked_layout
         from bake.layout_py import godot_values as gv, ground_records
+        from bake.edges import edge_pieces
         from bake.ways import seat_pieces
         reads_6w = {kind for src, kind in recipe.RELEASE_STEPS["6w"].reads if src == "store"}
         self.assertEqual(reads_6w, set(land_ways.BASE_INPUTS) | {"land_surface.land"})
         reads_8s = {kind for src, kind in recipe.RELEASE_STEPS["8s"].reads if src == "store"}
         self.assertEqual(reads_8s, set(seat_pieces.inputs()))
+        for reads in (reads_6w, reads_8s):
+            self.assertEqual(reads & set(edge_pieces.KINDS), set())
         with open(os.path.join(ROOT, "bake", "layout", "land_layout.py"), encoding="utf-8") as handle:
             tree = ast.parse(handle.read())
         record_keys, room_fields = set(), set()
