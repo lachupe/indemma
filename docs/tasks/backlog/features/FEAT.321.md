@@ -83,3 +83,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch feat/trees-321b gone (2026-12-01); 
 ## Note 2026-12-22
 
 2026-12-22 (the user: 'The call - yes, lets try this way'): keep our Meshy trees up close, hand-made middle and far levels. Oak first on feat/321-oak-levels-1222 @ 1ef8f5f3cc (11,459 / 1,382 / 298 triangles), measured offline (<storage>/topics/vegetation-1221/blender-trees/oak-levels.md); import job oak-install-321 queued; store push, pictures and forest FPS before and after still open. Cause found on the way: every tree row is centred, centred_by() rebuilds the mesh and drops Godot's import levels, FarLevels then switches a 12 m oak at about 633 m.
+
+## The oak measured first 2026-12-22
+
+The broad oak has its middle and far levels (1,982 and 295 triangles) on feat/321-oak-levels-1222. Full preset, room 8778, on top of PERF.178, two separate starts: GPU 13.75 to 13.1 ms at zoom 110, about 12.2 to 11.5 ms at zoom 300; triangles 13 to 16 % fewer; no visible difference. The other trees follow with the same generator. Logs and pictures: <storage>/topics/vegetation-1221/oak-measure.
