@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A side closed by a drop carries a standing course that reads closed from the room"}
+topic_plan: "self"
+fast_check: "The made-up case of the acceptance as a rule test"
+deep_check: "The ticket's rooms after the bake or in play"
 ---
 
 # FIX.1350 — A side closed by a drop looks open from above: give its rim a standing course
