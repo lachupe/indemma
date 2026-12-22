@@ -4,7 +4,7 @@ import math
 
 from bake.shared import way_shape as ws
 from bake.shared.way_shape import F, snapped
-from bake.ways.way_records import Packed, Strings, native
+from bake.ways.way_records import SEATED_BY, Packed, Strings, native
 
 ARRIVE_OFF = "arrive_off"
 ARRIVE_STEP = 3.5
@@ -117,6 +117,14 @@ def arrive_spot(direction, place, kept):
     return None
 
 
+def arrive_off(direction, place, kept=()):
+    at = place.get("at") or (0.0, 0.0)
+    arrive = arrive_spot(direction, place, list(kept) if kept else kept_of({direction: place}))
+    if arrive is None:
+        return None
+    return [snapped(float(arrive[0]) - float(F(at[0])), 0.01), snapped(-float(arrive[1]) - float(F(at[1])), 0.01)]
+
+
 def encode(direction, place, kept=()):
     at = place.get("at") or (0.0, 0.0)
     row = {"place": gd_native(place)}
@@ -158,9 +166,9 @@ def encode(direction, place, kept=()):
         row["opening_off"] = offsets(ws.rect_grow(opening, ws.opening_margin()), here)
         mouth = ws.in_room(direction, place, ws.mouth(place))
         row["arrow_off"] = [snapped(float(mouth[0]) - float(here[0]), 0.01), snapped(-float(mouth[2]) - float(here[1]), 0.01)]
-        arrive = arrive_spot(direction, place, list(kept) if kept else kept_of({direction: place}))
+        arrive = arrive_off(direction, place, kept)
         if arrive is not None:
-            row[ARRIVE_OFF] = [snapped(float(arrive[0]) - float(here[0]), 0.01), snapped(-float(arrive[1]) - float(here[1]), 0.01)]
+            row[ARRIVE_OFF] = arrive
     elif direction == "down" and place.get("beside_deck"):
         support = place.get("support") or {}
         normal = support.get("normal") or ()
@@ -173,9 +181,9 @@ def encode(direction, place, kept=()):
         row["opening_off"] = offsets(ws.rect_grow(ws.hole_rect(place), ws.opening_margin()), here)
         mouth = ws.in_room(direction, place, ws.mouth(place))
         row["arrow_off"] = [snapped(float(mouth[0]) - float(here[0]), 0.01), snapped(-float(mouth[2]) - float(here[1]), 0.01)]
-        arrive = arrive_spot(direction, place, list(kept) if kept else kept_of({direction: place}))
+        arrive = arrive_off(direction, place, kept)
         if arrive is not None:
-            row[ARRIVE_OFF] = [snapped(float(arrive[0]) - float(here[0]), 0.01), snapped(-float(arrive[1]) - float(here[1]), 0.01)]
+            row[ARRIVE_OFF] = arrive
     return row
 
 
@@ -205,3 +213,17 @@ def decode(record, direction):
             local = ws.turned(-ws.exit_turn(direction, place), (float(off[0]), 0.0, -float(off[1])))
             place[field] = [float(local[0]), float(local[2])]
     return place
+
+
+def set_shell_arrivals(doc):
+    for room in doc["ends"].values():
+        seated = [d for d, end in room.items() if end.get(SEATED_BY) == "shell" and end.get("arrow_off") is not None]
+        if not seated:
+            continue
+        places = {d: decode(end, d) for d, end in room.items()}
+        kept = kept_of(places)
+        for d in seated:
+            room[d].pop(ARRIVE_OFF, None)
+            spot = arrive_off(d, places[d], kept)
+            if spot is not None:
+                room[d][ARRIVE_OFF] = spot
