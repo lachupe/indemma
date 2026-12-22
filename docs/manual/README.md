@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-01
+checked: 2026-12-21
 ---
 # Commands manual
 
@@ -33,6 +33,7 @@ the worktree root. Machine limits come from `tools/machine.sh --show`, never fro
 | a short fps/GPU measurement (`perf_quick.sh`), a Tracy capture, gdlint in the gate | [profiling.md](profiling.md) |
 | ship to players: base release, update, bug fix, rollback, major release; where the launcher fetches | [releasing.md](releasing.md) |
 | test a whole session, without the player or online with them; take UI pictures of it | [live-play.md](live-play.md) |
+| run or rerun the land readings | [readings-land.md](readings-land.md) |
 | curate a zone's rooms: hand props, looks, kinds, murals, floors (recipes and lessons) | [curate-rooms.md](curate-rooms.md) |
 
 Policy is AGENTS.md; procedures (the batch routine, hand-over) are the skills; who runs what on which model is

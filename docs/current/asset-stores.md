@@ -5,7 +5,7 @@ checked: 2026-11-30
 # Asset stores: where assets live, and the library / release split
 
 Every place Indemma's assets live today, who writes and reads each, and the target layout of
-[ADR 0193](../adr/0193-the-store-splits-into-a-library-and-a-release-store-flagged-by-code-pa.md) (FEAT.440). The user,
+[ADR 0457](../adr/0457-the-library-keeps-every-asset-a-list-in-git-says-what-ships-closed-fil.md) (FEAT.440). The user,
 2026-11-30: "we need to finish the asset reshaping, to be able to allocate, create, generate, find, install, retire, and
 actually find out what is in the release for assets. I want physical separation of release and non release assets, so
 that issues are noticed in testing."
