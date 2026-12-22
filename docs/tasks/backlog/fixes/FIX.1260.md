@@ -1,7 +1,7 @@
 ---
 id: "FIX.1260"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"scenario": "At start-up with the mouse never moved, no prop tool
 topic_plan: "self"
 fast_check: "prop_tooltip_pointer_smoke"
 deep_check: "live start-up with a still mouse"
-implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
 landed: "3db8bc1dffac 2026-12-18"
-stage: "live"
-branch: "fix/start-tooltip-1218"
-stage_note: "Coordinator \u00b7 scenario \u00b7 At start-up with the mouse never moved, no prop tooltip shows behind the start screen; a pointer moved over the world and rested still names the prop"
+implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
+review: {"reviewer": "Orga reviewer subsession 2026-12-22 (Claude)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "3db8bc1dff", "verdict": "land", "check": ["prop_tooltip_pointer_smoke"], "source": "<storage>/orga-audit-1221/review-30.md", "landed": "3db8bc1dffac 2026-12-18", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1260 — At start, with no mouse movement, a hover tooltip of the hidden scene behind shows (a mural)
@@ -55,3 +53,14 @@ Implemented: pointer rule in PropTooltip, hover refresh on veil change in MapGat
 Validation: prop_tooltip_pointer_smoke, far_ways_smoke, login_dialog_smoke, start_service_window_fit_smoke pass headless.
 Next action: land.
 Blockers / unverified: not seen live on a real display; the figure hover card (hover_card.gd) has its own pointer read, not changed.
+
+## Independent review 2026-12-22 · 3db8bc1dff · Orga reviewer subsession 2026-12-22 (Claude)
+
+- reviewer: Orga reviewer subsession 2026-12-22 (Claude)
+- model: claude-opus-5-6
+- day: 2026-12-22
+- sha: 3db8bc1dff
+- verdict: land
+- check: prop_tooltip_pointer_smoke
+- source: <storage>/orga-audit-1221/review-30.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
