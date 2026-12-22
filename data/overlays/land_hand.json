@@ -510,7 +510,7 @@
 				"radius": 1.2
 			},
 			"reason": "MAPEDIT.1349 (the user, 2026-12-02, at Trail at a Cave 8437: \"move the entrance into the room to the north. Room to the north must be part of the much bigger cliff, mountain mass, like the rocks to the west are. And this entrance should be an opening on this big wall\"): the wall over the mouth, north of the cell the mouth opens in. The cells (461..464,-50..-48) hold no room and lay at 30 to 50, by the trail's own 34. The rooms' cells stay their own. Undo: delete LH.68, LH.69 and LH.70 and bake again.",
-			"author": "the user",
+			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1349"
 		},
@@ -527,7 +527,7 @@
 				"radius": 1.35
 			},
 			"reason": "MAPEDIT.1349 (the user, 2026-12-02, at Trail at a Cave 8437: \"move the entrance into the room to the north. Room to the north must be part of the much bigger cliff, mountain mass, like the rocks to the west are. And this entrance should be an opening on this big wall\"): joins that wall to the standing mountain north-east (about 95 at 464.5,-48.4). The cells (461..464,-50..-48) hold no room and lay at 30 to 50, by the trail's own 34. The rooms' cells stay their own. Undo: delete LH.68, LH.69 and LH.70 and bake again.",
-			"author": "the user",
+			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1349"
 		},
@@ -540,7 +540,7 @@
 			"height": 56.0,
 			"radius": 0.95,
 			"reason": "MAPEDIT.1349 (the user, 2026-12-02, at Trail at a Cave 8437: \"move the entrance into the room to the north. Room to the north must be part of the much bigger cliff, mountain mass, like the rocks to the west are. And this entrance should be an opening on this big wall\"): the wall's west end, down toward Broken Trail 8446. The cells (461..464,-50..-48) hold no room and lay at 30 to 50, by the trail's own 34. The rooms' cells stay their own. Undo: delete LH.68, LH.69 and LH.70 and bake again.",
-			"author": "the user",
+			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1349"
 		},

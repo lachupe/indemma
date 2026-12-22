@@ -1066,7 +1066,7 @@
 			"turn": 90,
 			"scale": 1.6,
 			"reason": "MAPEDIT.1235 (the user, 2026-11-25, at Small Cave 118460: \"big, blakc altar is missing or should be more prominent\"): the cave's altar is the ancient black altar, larger than the read one, its long side to the one way in (east), just west of the middle so the way stays clear. Undo: drop this row and the room's `suppress` line",
-			"author": "the user",
+			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1235"
 		},
@@ -1082,7 +1082,7 @@
 			"turn": 90,
 			"scale": 1.3,
 			"reason": "MAPEDIT.964 (the user, 2026-11-17, at A Domed Chamber 101448: \"black altar in this room (and a few similar) is very important! we need a model and central east placement\"): one of the similar rooms, A Dark Temple 2086, whose contents read \"An ancient black altar\". Its long side to the one way in (east). Undo: drop this row and the room's `suppress` line",
-			"author": "the user",
+			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.964"
 		},
@@ -1098,7 +1098,7 @@
 			"turn": 0,
 			"scale": 1.0,
 			"reason": "MAPEDIT.964 (the user, 2026-11-17, at A Domed Chamber 101448: \"black altar in this room (and a few similar) is very important! we need a model and central east placement\"): one of the similar rooms, Silent Hut 115539, whose contents read \"An ancient black altar\" and whose words set a small altar \"at the northern end\". Undo: drop this row and the room's `suppress` line",
-			"author": "the user",
+			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.964"
 		},
@@ -1114,7 +1114,7 @@
 			"turn": 0,
 			"scale": 0.8,
 			"reason": "MAPEDIT.1230 (the user, 2026-11-25, at Small Ruin 7304: \"the house here is not proper thing, this are ruins. add some rubble and ruined walls or something like this. down is an exit to the cellar\"): the roofless fieldstone cottage in place of the whole timber house (\"There is not much left of this old house. The walls are still intact, but that is about it\"), against the south side, the one with no way; north, east and west stay clear. Undo: drop this row and the room's layout line",
-			"author": "the user",
+			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1230"
 		},
@@ -1130,7 +1130,7 @@
 			"turn": 0,
 			"scale": 0.9,
 			"reason": "MAPEDIT.1230 (the user, 2026-11-25, at Small Ruin 7304: \"add some rubble and ruined walls or something like this\"): a heap of the house's dressed stone in the north-east corner, clear of the ways north and east. Undo: drop this row",
-			"author": "the user",
+			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1230"
 		}

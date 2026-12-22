@@ -3698,7 +3698,7 @@
 			"rooms": ["6304"],
 			"height": 4.9,
 			"reason": "2026-12-21: 4.9 (was 4.8). MAPEDIT.1367 (the user: \"hanging rivendell bridge and huge cliffs around. The city is quite invisile from the outside. May be the river does not have to be that low?\"; 2026-12-11: raise the river a bit): the South Fork in the gorge stands higher again, tapering to the Meeting of the Forks 6303, which keeps 4.4; every bank stays above it. Undo: put 4.8 back. Before: MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
-			"author": "the user",
+			"author": "the user; the height of 2026-12-21 by the map-edit package, from the user's words",
 			"made": "2026-12-01",
 			"request": "MAPEDIT.903"
 		},
@@ -3818,7 +3818,7 @@
 			"rooms": ["6940"],
 			"height": 5.5,
 			"reason": "2026-12-21: 5.5 (was 4.8). MAPEDIT.1367 (the user: \"hanging rivendell bridge and huge cliffs around. The city is quite invisile from the outside. May be the river does not have to be that low?\"; 2026-12-11: raise the river a bit): the South Fork in the gorge stands higher again, tapering to the Meeting of the Forks 6303, which keeps 4.4; every bank stays above it. Undo: put 4.8 back. Before: MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
-			"author": "the user",
+			"author": "the user; the height of 2026-12-21 by the map-edit package, from the user's words",
 			"made": "2026-12-01",
 			"request": "MAPEDIT.903"
 		},
@@ -3828,7 +3828,7 @@
 			"rooms": ["6941"],
 			"height": 6.1,
 			"reason": "2026-12-21: 6.1 (was 4.8). MAPEDIT.1367 (the user: \"hanging rivendell bridge and huge cliffs around. The city is quite invisile from the outside. May be the river does not have to be that low?\"; 2026-12-11: raise the river a bit): the South Fork in the gorge stands higher again, tapering to the Meeting of the Forks 6303, which keeps 4.4; every bank stays above it. Undo: put 4.8 back. Before: MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
-			"author": "the user",
+			"author": "the user; the height of 2026-12-21 by the map-edit package, from the user's words",
 			"made": "2026-12-01",
 			"request": "MAPEDIT.903"
 		},
@@ -3848,7 +3848,7 @@
 			"rooms": ["6944"],
 			"height": 6.7,
 			"reason": "2026-12-21: 6.7 (was 4.8). MAPEDIT.1367 (the user: \"hanging rivendell bridge and huge cliffs around. The city is quite invisile from the outside. May be the river does not have to be that low?\"; 2026-12-11: raise the river a bit): the South Fork in the gorge stands higher again, tapering to the Meeting of the Forks 6303, which keeps 4.4; every bank stays above it. Undo: put 4.8 back. Before: MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
-			"author": "the user",
+			"author": "the user; the height of 2026-12-21 by the map-edit package, from the user's words",
 			"made": "2026-12-01",
 			"request": "MAPEDIT.903"
 		},
@@ -5538,7 +5538,7 @@
 			"storey": false,
 			"request": "MAPEDIT.1336",
 			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): the river 3 to 4 under the deck of A Creaking Bridge 8537. Was 12.2 under. Undo: delete this entry (with HS.1017-1022).",
-			"author": "the user",
+			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21"
 		},
 		{
@@ -5553,7 +5553,7 @@
 			"storey": false,
 			"request": "MAPEDIT.1336",
 			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): the stream follows the river up, half a unit under 8552. Was 12.7 under the deck. Undo: delete this entry (with HS.1017-1022).",
-			"author": "the user",
+			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21"
 		},
 		{
@@ -5568,7 +5568,7 @@
 			"storey": false,
 			"request": "MAPEDIT.1336",
 			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): the bend follows, half a unit under 8553. Was 14.7 under the deck. Undo: delete this entry (with HS.1017-1022).",
-			"author": "the user",
+			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21"
 		},
 		{
@@ -5583,7 +5583,7 @@
 			"storey": false,
 			"request": "MAPEDIT.1336",
 			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): the stream follows, half a unit under 8554. Was 15.3 under the deck. Undo: delete this entry (with HS.1017-1022).",
-			"author": "the user",
+			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21"
 		},
 		{
@@ -5598,7 +5598,7 @@
 			"storey": false,
 			"request": "MAPEDIT.1336",
 			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): Gap in the Mountain follows, half a unit under 8555. Was 21.2 under the deck. Undo: delete this entry (with HS.1017-1022).",
-			"author": "the user",
+			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21"
 		},
 		{
@@ -5612,7 +5612,7 @@
 			"storey": false,
 			"request": "MAPEDIT.1336",
 			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): A Landing stays over the water it is reached from, which would otherwise stand about 9 over it. Undo: delete this entry (with HS.1017-1022).",
-			"author": "the user",
+			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21"
 		},
 		{
@@ -5625,7 +5625,7 @@
 			"by_at_least": 3.8,
 			"storey": false,
 			"reason": "The user, 2026-12-06 (MAPEDIT.1365), of 8207 Ledge under the bridge 8088: \"this shelf or ledge room should be lower, like at the middle below the bridge\". The middle is read as about half way between the deck (113.1) and the water (105.5 before this line), about 109.3, so the deck stands 3.8 over the ledge; 3.8 is our number, not the user's. HS.9 (3.0, headroom) still holds. Undo: remove this statement.",
-			"author": "the user",
+			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1365"
 		},
