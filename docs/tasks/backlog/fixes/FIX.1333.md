@@ -71,3 +71,7 @@ indemma-libs fix/review-batch-1222 @ 56b0a5aad199a52d72dcfd38a3392589dca5b502: r
 ## Client half 2026-12-22
 
 Client docs/command-list-protocol-1222 @ d63f5da32b: a listing marked complete false takes nothing away from what is known (equipment, inventory, containers, stat, score, languages). Tests written in char_items_smoke, char_sheet_smoke and room_contents_smoke, not run yet: the quiet hour ends 07:15.
+
+## Second review 2026-12-22
+
+Independent second look at client c5a55d0882 and ffd87fb596 with libraries c3cade6f and 3b9f3ba4: LAND, by reading only; tests run after the quiet hour. Review: storage/topics/feat-715/review-second-look.md. Known limits, all low, not fixed: a bag's tab can stay 'Contents not loaded' when a new listing shows other bags and the next look is cut; after an item event and a cut second look a client that attaches late gets the bag's list from before the move; two bags of one keyword are doubted together; a cut stat leaves the figures of the last whole one for a late client.
