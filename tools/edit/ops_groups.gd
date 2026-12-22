@@ -59,10 +59,10 @@ static func group_space(ops: GeometryOps, id: StringName, sel: EditSelection) ->
 			after["scale"] = OverlayIO.whole_or_float(snappedf(scale, 0.001))
 		else:
 			after.erase("scale")
-		var lift: float = ops.layout.ground.band_lift(room)
-		if absf(lift) > 0.005:
-			after["elevation"] = snappedf(clampf(lift, -9.2, 9.2), 0.01)
-		else:
+		var lift: float = ops.layout.ground.band_lift(room) if frame == MapLayout.WORLD else ops.layout.ground.room_floor(room)
+		if not OpsRooms.stand_at(ops, room, after, lift):
+			return OpsRooms.too_high(room, lift, sel)
+		if is_zero_approx(float(after["elevation"])):
 			after.erase("elevation")
 		rooms_changed[room] = [before, ops.tidy(room, after)]
 		written_rooms += 1
