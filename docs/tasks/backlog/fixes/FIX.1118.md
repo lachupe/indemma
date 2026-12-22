@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "57d8f55b0ab0 2026-12-16"
+requests: ["f2dded3b89f871b9ab10bfd2308448f4"]
 ---
 
 # FIX.1118 — A cave crystal formation stands on open ground at Rocky Hills (113543); flat untextured stone blocks to its west
@@ -85,3 +86,7 @@ The gate for crystals is done (57d8f55b0a). Left by the verdict of 2026-12-19: t
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-16. Judged SHA: 642b961903. It contains the landed commit 57d8f55b0a. Verdict: LAND-WITH-NOTES. The picture check of 2026-12-19 failed after it. Original: <storage>/branch-review-1216/review-928-517-1118.md.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests f2dded3b89f871b9ab10bfd2308448f4)
