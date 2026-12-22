@@ -10,7 +10,7 @@ import numpy as np
 
 from bake.edges import doorway_openings
 from bake.room_rules import wall_kits
-from bake.shared.grid import CELL_UNITS
+from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 from tools.house_lab import block_roof as B
 from tools.house_lab import elven_roofs, part_mesh
 from tools.house_lab import flight as L
@@ -200,6 +200,56 @@ class BlockRoofs(unittest.TestCase):
                     t = a + (b - a) * k / 8
                     chord = profile.height(a, half) + (profile.height(b, half) - profile.height(a, half)) * k / 8
                     self.assertLess(math.fabs(chord - profile.height(t, half)), 0.05)
+
+
+class Mapped:
+    def __init__(self, houses: dict[str, list[str]], rows: dict[str, list]):
+        roof = {"culture_around": "elven"}
+        self.clusters = {key: {"rooms": rooms, "capped": [False] * len(rooms), "roof": roof} for key, rooms in houses.items()}
+        self.rooms = {room: {"stops_eave": row[8] == "roofed"} for room, row in rows.items()}
+
+    def words(self, room: str) -> tuple[str, str]:
+        return "a house", ""
+
+
+def stood(x: float, y: float, storey: int, sky: str = "roofed", lift: float = 0.0) -> list:
+    return [x - 0.5, y - 0.5, 1.0, 1.0, storey, lift, 1.0, "kkkk", sky]
+
+
+class RoofsUnderFloors(unittest.TestCase):
+    row = {"1": stood(0, 0, 0), "2": stood(1, 0, 0), "3": stood(2, 0, 0)}
+    alone = {"1": ["1"], "2": ["2"], "3": ["3"]}
+
+    def plan(self, houses: dict[str, list[str]], rows: dict[str, list], shape: str) -> dict[str, dict]:
+        roofs = elven_roofs.roofs_in(Mapped(houses, rows), "space:made-up", rows, LOOKS, shape)
+        self.assertEqual(elven_roofs.through_floors(roofs, rows, SHAPES[shape][0].thick), {}, shape)
+        return roofs
+
+    def test_houses_with_nothing_over_them_keep_their_roofs(self):
+        for shape in SHAPES:
+            self.assertEqual(set(self.plan(self.alone, self.row, shape)), {"1", "2", "3"}, shape)
+
+    def test_a_room_of_another_space_over_a_house_takes_its_roof_and_the_neighbours_close_theirs(self):
+        for shape, over in itertools.product(SHAPES, (stood(1, 0, 1), stood(1, 0, 0, "open", LEVEL_HEIGHT))):
+            roofs = self.plan(self.alone, {**self.row, "9": over}, shape)
+            self.assertEqual(set(roofs), {"1", "3"}, shape)
+            for room, side in (("1", "east"), ("3", "west")):
+                self.assertEqual(roofs[room]["beside"], {}, (shape, room))
+                closed = standing(roofs[room]["placements"], side)
+                self.assertGreaterEqual(sum(r["size"][2] for r in closed), CELL_UNITS - 0.01, (shape, room))
+                sign = 1 if side == "east" else -1
+                past = max(sign * r["origin"][0] + r["size"][0] / 2 for r in roofs[room]["placements"] if r["part"] in ("roof_plane", "eave_run", "gable"))
+                self.assertLessEqual(past, CELL_UNITS / 2 + 1e-3, (shape, room))
+
+    def test_a_gable_that_reaches_into_a_room_a_storey_up_takes_the_roof(self):
+        for shape in SHAPES:
+            roofs = self.plan(self.alone, {**self.row, "9": stood(-1, 0, 1, "open")}, shape)
+            self.assertEqual(set(roofs), {"2", "3"}, shape)
+
+    def test_a_house_of_several_rooms_loses_its_roof_as_a_whole(self):
+        for shape in SHAPES:
+            roofs = self.plan({"1": ["1", "2"], "3": ["3"]}, {**self.row, "9": stood(0, 0, 1)}, shape)
+            self.assertEqual(set(roofs), {"3"}, shape)
 
 
 class DwarvenStairs(unittest.TestCase):
