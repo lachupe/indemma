@@ -54,3 +54,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Drawn run on the graphics card, 2026-12-22
+
+Proven on arch, RTX 3060 Ti, Forward+, branch af0b7d0aa3: ./run.sh --script tools/animation_lab.gd with pictures, in a headless cage, XDG_DATA_HOME unset. The player's four pipeline caches, warm_up_stamp.json and start_record.json: same checksum and same date before and after. The lab wrote its own cache in the tool data folder (4,805,005 bytes), byte for byte the file that had replaced the player's on 2026-12-20, so the lab was the cause. One run. Evidence: <storage>/perf/audit-1221/fix1334-nvidia (run.sh, player.before, player.after, own.after, godot.log). Nothing owed but the landing.
