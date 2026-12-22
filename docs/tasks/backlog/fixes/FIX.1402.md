@@ -24,17 +24,20 @@ assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", 
 Request: the user, 2026-12-21, on the study of every bake step: "Code spaghetti and rewrites, bugs - what do we have to fix?"
 Outcome: a hand layer a step opens wakes that step. Since ADR 0356 `step_folders.check()` leaves the map and the 22 layers of
 `overlay_defaults.DEFAULTS` out of a step's recorded reads (`manifest.per_room_data()`), because they should reach it as `entry` pieces. Four steps
-declare no `entry` pieces and open layers as files:
+of the world's making, and the verify step 10, declare no `entry` pieces and open layers as files:
 
 | Step | Opens, watched by nothing | Where |
 |---|---|---|
-| 7k caves | `readings_ceilings.json`, `places_envelopes.json` | `bake/cave_shell/rooms.py run_sources()` |
-| 7c cover | `readings_materials.json` | `bake/surface/road_surfaces.py load_materials()` |
-| 7s sides | `regions.json`, `readings.json`, `readings_sides.json` | `bake/side_pieces/side_city.py town_edges()`, `bake/side_plan/side_hand.py sea_cliffs()` |
+| 7k caves | `readings_ceilings.json`, `places_envelopes.json`, `layout_hand.json` (the spaces' `below`) | `bake/cave_shell/rooms.py run_sources()`, `open_shafts()` |
+| 7c cover | `readings_materials.json`, `found.json` | `bake/surface/road_surfaces.py load_materials()`, the recorded streets |
+| 7s sides | `regions.json`, `readings.json`, `readings_sides.json`, `readings_materials.json`, `found.json` | `bake/side_pieces/side_city.py town_edges()`, `bake/side_plan/side_hand.py sea_cliffs()`, `bake/surface/desolation.py record()`, `side_miniature` |
 | 8f far view | `regions.json`, the map | `bake/land_inputs/land_inputs.py`, by `bake/far/far_levels.py` |
+| 10 verify | `found.json`, the map | `bake/tools/verify.py` (it runs after every changed bake anyway) |
 
 What goes wrong: a ceiling reading of a cave room changes, steps 5 and 7 run and give the same bytes, 7k answers "unchanged", the cave keeps its old
 ceiling and the release is stamped fresh. `undeclared_data_reads()` hides it: with any `sources` a file among the 75 inputs counts as declared.
+Two more forms of the same hole: a layer that comes with a kept result (the desolation record in 7s) stands in no recorded read at all, and
+`sources=True` of a transformer step is summed by nothing, so it declares nothing.
 Exclusions: narrowing the inputs of steps 5 and 7. **This ticket comes first**: their one sum over all inputs is what wakes the others today.
 
 Depends on: none. Related: FIX.1180 (forked tiles lose their code record), PERF.146, FEAT.604.
@@ -44,7 +47,7 @@ Fact and owner: none decided; the freshness rule stays `bake/step_folders.py why
 
 ## Acceptance
 
-- Each of the four steps wakes when a value it reads in one of these layers changes, and stays asleep when another part of the layer changes.
+- Each of the four steps (10 too, by the whole of what it opens) wakes when a value it reads in one of these layers changes, and stays asleep when another part of the layer changes.
 - A step that opens one of the 22 layers or the map without declaring it (as `entry` pieces, a declared part or a source) stops the bake with
   the file's name. No printed note.
 - No other step of the recipe fails that check on a bake with an empty store.
@@ -62,9 +65,12 @@ in every one of those packages for another reason. The two cave layers have not 
 
 ## Handoff / resume
 
-Updated: 2026-12-21 (Europe/Berlin)
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: refine, then fix; a fresh reviewer checks the record first (ADR 0371)
-Blockers / unverified: see the evidence
+Updated: 2026-12-22 (Europe/Berlin)
+Commit: the tip of `fix/1402-unwatched-layers-1222`
+Implemented: `step_folders.watches()` and `opened_layers()` stop a step that opens the map or a layer it declares in no way; the five steps name the
+parts they take (`bake_inputs.FIELD_PARTS`, `<file>#<part>` in `Code.sources`); a step's record names the layers a kept result brought.
+Validation: tests `test_step_folders` (HandLayers), `test_layer_parts`, `test_code_ran`, `test_step_record_contract`. The rule over four kept bakes: with
+the old recipe it names 7k, 7c, 7s, 8f and 10, with the new one no step. The kept records list the opened layers only for steps without `sources`; for
+7k, 7c, 7s and the other steps with sources the static reach of the code that ran stands in.
+Next action: the Bake session checks the diff and has it reviewed, then lands
+Blockers / unverified: no bake has run with it (the deeper check); what a Godot process opens (8g, 8f, 8t) is not recorded, so the rule cannot see it
