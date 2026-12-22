@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "9581 north shows no diamond outline; 117078 shows a trade sign on a bracket or a board; symbols read at play distance"}
+topic_plan: "self"
+fast_check: "rule test: warning and trade sign on installed models"
+deep_check: "landing gate and pictures"
 ---
 
 # FIX.1362 — Every sign in the game is a modern diamond board: use the installed medieval sign models
