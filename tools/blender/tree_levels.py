@@ -17,7 +17,7 @@ model's own trunk up to its first fork, its foot spread in roots when it has mor
 along the model's own limbs, closed to a point where they end. Each part takes its colour from a patch of the model's own
 sheet, the one nearest in colour to the faces it stands for. A crown that is not plain green takes --own-leaves, a model
 whose leaves are partly one piece with its wood --leafy-wood. --closer follows a leaning trunk and fits whole plates too;
-thin crowns take a smaller --cell and --limb-width. Last, plate corners move where that brings the outline, seen
+thin crowns take a smaller --cell and --limb-width, bark that is not of one colour --true-bark. Last, plate corners move where that brings the outline, seen
 from all round and from above with back faces left out, nearer the model's. The origin, scale and foot are the model's.
 
 Prints one line per level starting "TREE " with a JSON object: output, triangles, plates, limbs, least outline overlap, height
@@ -65,6 +65,8 @@ def arguments():
     p.add_argument("--limb-width", type=float, nargs="+", help="width of the limbs against the model's (1)")
     p.add_argument("--cell", type=float, default=0.0075, help="how finely the outline is compared, a share of the height")
     p.add_argument("--bark", type=int, nargs="+", help="pixels of the sheet across one bark patch (half a leaf patch)")
+    p.add_argument("--true-bark", action="store_true",
+                   help="each side of the wood takes the colour and the contrast of the model's faces that look its way")
     given = write_guard.parse(p, argv)
     given.closer = given.closer or [0] * len(given.plates)
     given.limb_width = given.limb_width or [1.0] * len(given.plates)
@@ -234,13 +236,13 @@ def clustered(place, weight, count):
     return owner
 
 
-def grouped(plates, count, facing):
+def grouped(plates, count, facing, hang=1.0):
     if count <= 0 or count >= len(plates):
         return [(plate["upper"], plate["lower"]) for plate in plates]
     middle = np.array([p["middle"] for p in plates])
     normal = np.array([p["normal"] for p in plates])
     area = np.array([p["area"] for p in plates])
-    place = np.concatenate([middle, normal * facing], axis=1)
+    place = np.concatenate([middle * [1.0, 1.0, hang], normal * facing], axis=1)
     owner = clustered(place, area, count)
     return [tuple(np.concatenate([plates[i][side] for i in np.flatnonzero(owner == k)]) for side in ("upper", "lower"))
             for k in range(count) if (owner == k).any()]
@@ -264,7 +266,7 @@ def body(corners):
     return [corners[face] for face in front + back]
 
 
-def plate_body(tree, faces, under, steep):
+def plate_body(tree, faces, under, steep, count=4):
     weight = tree.area[faces]
     points = np.unique(tree.at[faces].reshape(-1, 3), axis=0)
     normal = unit((tree.normal[faces] * weight[:, None]).sum(0))
@@ -274,14 +276,14 @@ def plate_body(tree, faces, under, steep):
     flat = np.stack([(points - middle) @ side, (points - middle) @ over], 1)
     hull = geometry.convex_hull_2d([tuple(p) for p in flat])
     ring = flat[hull]
-    if len(hull) < 4:
+    if len(hull) < count:
         picked = list(range(len(hull)))
     else:
         while len(hull) > 14:
             cut = [shoelace(ring[[i - 1, i, (i + 1) % len(hull)]]) for i in range(len(hull))]
             hull.pop(int(np.argmin(cut)))
             ring = flat[hull]
-        picked = list(max(itertools.combinations(range(len(hull)), 4), key=lambda c: shoelace(ring[list(c)])))
+        picked = list(max(itertools.combinations(range(len(hull)), count), key=lambda c: shoelace(ring[list(c)])))
     whole = shoelace(flat[geometry.convex_hull_2d([tuple(p) for p in flat])])
     corners = points[[hull[i] for i in picked]]
     if len(corners) < 3:
@@ -326,43 +328,38 @@ class Outline:
         self.goal = self.count(tree.at) > 0
         self.drawn = np.zeros_like(self.goal, dtype=int)
 
-    def cells(self, triangle, view):
-        flat = (triangle - self.middle) @ self.views[view] / self.cell + self.wide / 2
-        (ax, ay), (bx, by), (cx, cy) = flat.tolist()
-        turn = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
-        if turn < 1e-9:
-            return None
-        low = np.maximum(np.ceil(flat.min(0) - 0.5).astype(int), 0)
-        high = np.minimum(np.floor(flat.max(0) - 0.5).astype(int), self.wide - 1)
-        if (high < low).any():
-            return None
-        x = np.arange(low[0], high[0] + 1) + 0.5
-        y = (np.arange(low[1], high[1] + 1) + 0.5)[:, None]
-        first = ((bx - ax) * (y - ay) - (by - ay) * (x - ax)) / turn
-        second = ((cx - bx) * (y - by) - (cy - by) * (x - bx)) / turn
-        return (slice(low[1], high[1] + 1), slice(low[0], high[0] + 1)), (first >= 0) & (second >= 0) & (first + second <= 1)
+    def spots(self, triangles):
+        flat = np.einsum("tcx,vxk->vtck", triangles - self.middle, np.array(self.views)) / self.cell + self.wide / 2
+        view = np.repeat(np.arange(len(self.views)), len(triangles))
+        flat = flat.reshape(-1, 3, 2)
+        low = np.maximum(np.ceil(flat.min(1) - 0.5).astype(int), 0)
+        size = np.maximum(np.minimum(np.floor(flat.max(1) - 0.5).astype(int), self.wide - 1) - low + 1, 0)
+        many = size[:, 0] * size[:, 1]
+        owner = np.repeat(np.arange(len(flat)), many)
+        place = np.arange(len(owner)) - np.repeat(np.cumsum(many) - many, many)
+        wide = np.maximum(size[owner, 0], 1)
+        x, y = low[owner, 0] + place % wide, low[owner, 1] + place // wide
+        a, b, c = (flat[owner, corner] for corner in range(3))
+        turn = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
+        turn = np.where(turn < 1e-9, np.inf, turn)
+        first = ((b[:, 0] - a[:, 0]) * (y + 0.5 - a[:, 1]) - (b[:, 1] - a[:, 1]) * (x + 0.5 - a[:, 0])) / turn
+        second = ((c[:, 0] - b[:, 0]) * (y + 0.5 - b[:, 1]) - (c[:, 1] - b[:, 1]) * (x + 0.5 - b[:, 0])) / turn
+        inside = (first >= 0) & (second >= 0) & (first + second <= 1) & np.isfinite(turn)
+        return ((view[owner] * self.wide + y) * self.wide + x)[inside]
 
     def count(self, triangles):
-        found = np.zeros((len(self.views), self.wide, self.wide), int)
-        for view in range(len(self.views)):
-            for triangle in triangles:
-                got = self.cells(triangle, view)
-                if got:
-                    found[view][got[0]] += got[1]
-        return found
+        found = np.zeros(len(self.views) * self.wide * self.wide, int)
+        for start in range(0, len(triangles), 500):
+            found += np.bincount(self.spots(np.asarray(triangles[start:start + 500])), minlength=len(found))
+        return found.reshape(len(self.views), self.wide, self.wide)
 
     def change(self, triangles, sign):
-        better = 0
-        for view in range(len(self.views)):
-            for triangle in triangles:
-                got = self.cells(triangle, view)
-                if got:
-                    where, inside = got
-                    drawn, goal = self.drawn[view][where], self.goal[view][where]
-                    before = (drawn > 0) == goal
-                    drawn += sign * inside
-                    better += int(((drawn > 0) == goal).sum()) - int(before.sum())
-        return better
+        cells, times = np.unique(self.spots(np.asarray(triangles)), return_counts=True)
+        drawn, goal = self.drawn.ravel(), self.goal.ravel()[cells]
+        before = drawn[cells]
+        after = before + sign * times
+        drawn[cells] = after
+        return int(((after > 0) == goal).sum()) - int(((before > 0) == goal).sum())
 
     def swap(self, old, new):
         gain = self.change(old, -1) + self.change(new, 1)
@@ -483,15 +480,16 @@ def pruned(nodes, count):
 
 
 class Build:
-    def __init__(self, tree, patch, bark):
+    def __init__(self, tree, patch, bark, true_bark=False):
+        self.tree, self.true_bark = tree, true_bark
         self.sheet = tree.sheet
         self.is_leaf = tree.is_leaf
         self.points, self.normals, self.uvs, self.faces = [], [], [], []
         self.kinds = {True: self.sheet.patches(patch, True, tree.is_leaf), False: self.sheet.patches(bark, False, tree.is_leaf)}
 
-    def add(self, corners, normals, colour, leaf):
+    def add(self, corners, normals, colour, leaf, contrast=0.0):
         found, colours, rough, side = self.kinds[leaf]
-        spot = found[(np.linalg.norm(colours - colour, axis=1) + rough).argmin()]
+        spot = found[(np.linalg.norm(colours - colour, axis=1) + abs(rough - contrast)).argmin()]
         square = np.array([[0, 0], [1, 0], [1, 1], [0, 1]], float)[:len(corners)]
         uv = (spot + square * side) / self.sheet.size
         start = len(self.points)
@@ -506,11 +504,18 @@ class Build:
             self.add(corners, normals, colour, True)
             self.faces[-len(faces):] = [tuple(start + corner for corner in face) for face in faces]
 
-    def close(self, low, tip, normals, colour):
+    def add_wood(self, corners, normals, colour, faces):
+        contrast = 0.0
+        if self.true_bark and faces is not None:
+            weight = self.tree.area[faces] * (np.maximum(self.tree.normal[faces] @ unit(normals.sum(0)), 0.0) ** 2 + 1e-6)
+            colour = np.average(self.tree.colour[faces], axis=0, weights=weight)
+            contrast = np.sqrt(np.average((self.tree.colour[faces] - colour) ** 2, axis=0, weights=weight)).mean()
+        self.add(corners, normals, colour, bool(self.is_leaf(np.asarray(colour))), contrast)
+
+    def close(self, low, tip, normals, colour, faces=None):
         for i in range(len(normals)):
             j = (i + 1) % len(normals)
-            self.add(np.array([low[i], low[j], tip]), np.array([normals[i], normals[j], unit(normals[i] + normals[j])]),
-                     colour, bool(self.is_leaf(np.asarray(colour))))
+            self.add_wood(np.array([low[i], low[j], tip]), np.array([normals[i], normals[j], unit(normals[i] + normals[j])]), colour, faces)
 
     def ring(self, middle, along, radius, sides):
         side = unit(np.cross(along, [0.0, 1.0, 0.0] if abs(along[1]) < 0.9 else [1.0, 0.0, 0.0]))
@@ -519,13 +524,13 @@ class Build:
         out = np.outer(np.cos(turn), side) + np.outer(np.sin(turn), over)
         return middle + out * np.asarray(radius).reshape(-1, 1), out
 
-    def tube(self, low, high, colour):
+    def tube(self, low, high, colour, faces=None):
         sides = len(low[0])
         for i in range(sides):
             j = (i + 1) % sides
             corners = np.array([low[0][i], low[0][j], high[0][j], high[0][i]])
             normals = np.array([low[1][i], low[1][j], high[1][j], high[1][i]])
-            self.add(corners, normals, colour, bool(self.is_leaf(np.asarray(colour))))
+            self.add_wood(corners, normals, colour, faces)
 
     def emit(self, tree, path):
         for ob in [ob for ob in bpy.data.objects if ob.name.startswith("level")]:
@@ -615,8 +620,9 @@ def trunk(tree, build, nodes, sides, outline, closer):
         if not inside.any():
             inside = abs(centres[:, 2] - low[2]).argsort()[:8]
         colour = np.average(colours[inside], axis=0, weights=areas[inside])
-        build.tube(low, high, colour)
-    build.close(rings[-1][0], rings[-1][0].mean(0), np.repeat([[0.0, 0.0, 1.0]], sides, axis=0), colour)
+        seen = np.flatnonzero(wood)[inside]
+        build.tube(low, high, colour, seen)
+    build.close(rings[-1][0], rings[-1][0].mean(0), np.repeat([[0.0, 0.0, 1.0]], sides, axis=0), colour, seen)
     return fork
 
 
@@ -627,7 +633,7 @@ def main():
     nodes = skeleton(tree)
     outline = Outline(tree, given.cell)
     for number in range(len(given.plates)):
-        build = Build(tree, given.patch[number], given.bark[number])
+        build = Build(tree, given.patch[number], given.bark[number], given.true_bark)
         fork = trunk(tree, build, nodes, given.sides[number], outline, given.closer[number])
         above = [dict(node) for node in nodes]
         for node in above:
@@ -643,9 +649,9 @@ def main():
             low = build.ring(parent["middle"], along, thick, given.limb_sides[number])
             end = node["middle"] + along * tree.height * REACH
             if i in carrying:
-                build.tube(low, build.ring(end, along, node["radius"] * width, given.limb_sides[number]), node["colour"])
+                build.tube(low, build.ring(end, along, node["radius"] * width, given.limb_sides[number]), node["colour"], node["faces"])
             else:
-                build.close(low[0], end, low[1], node["colour"])
+                build.close(low[0], end, low[1], node["colour"], node["faces"])
         groups = grouped(plates, given.plates[number], given.facing * tree.height)
         made = [found for found in (plate_body(tree, *group, given.steep[number]) for group in groups) if found]
         points = np.array(build.points)

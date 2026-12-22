@@ -65,9 +65,13 @@ def arguments():
     p.add_argument("--bark", type=float, nargs="+", help="brightness of the wood against the model's")
     p.add_argument("--patch", type=int, nargs="+", help="pixels of the sheet across one patch")
     p.add_argument("--facing", type=float, default=0.075, help="how much the way plates face counts in grouping them, a share of the height")
+    p.add_argument("--corners", type=int, choices=(3, 4), nargs="+", help="of a plate; one with 3 is a tapering strip of two triangles")
+    p.add_argument("--hang", type=float, nargs="+", help="how much height counts in grouping plates: under 1 the groups hang as curtains")
+    p.add_argument("--cell", type=float, default=0.0075, help="how finely the outline is compared, a share of the height")
     given = write_guard.parse(p, argv)
     levels = len(given.wood)
-    for name, usual in (("voxel", 0.0), ("fill", 0.0), ("twigs", 0), ("thick", 1.0), ("steep", 1.0), ("fit", 0.2), ("times", 1), ("shade", 1.0), ("bark", 1.0), ("patch", 20)):
+    for name, usual in (("voxel", 0.0), ("fill", 0.0), ("twigs", 0), ("thick", 1.0), ("steep", 1.0), ("fit", 0.2), ("times", 1), ("shade", 1.0), ("bark", 1.0), ("patch", 20), ("corners", 4),
+                        ("hang", 1.0)):
         if getattr(given, name) is None:
             setattr(given, name, [usual] * levels)
     if any(isinstance(row, list) and len(row) != levels for row in vars(given).values()):
@@ -76,8 +80,9 @@ def arguments():
 
 
 class Patches(tree_levels.Build):
-    def __init__(self, sheet, side):
-        self.sheet = sheet
+    def __init__(self, tree, side):
+        self.sheet = sheet = tree.sheet
+        self.true_bark, self.is_leaf = False, tree.is_leaf
         self.points, self.normals, self.uvs, self.faces = [], [], [], []
         step = max(side // 2, 1)
         blocks = np.lib.stride_tricks.sliding_window_view(sheet.pixels, (side, side), axis=(0, 1))[::step, ::step]
@@ -87,47 +92,13 @@ class Patches(tree_levels.Build):
         self.kinds = {True: kind, False: kind}
 
 
-class Outline(tree_levels.Outline):
-    def spots(self, triangles):
-        flat = np.einsum("tcx,vxk->vtck", triangles - self.middle, np.array(self.views)) / self.cell + self.wide / 2
-        view = np.repeat(np.arange(len(self.views)), len(triangles))
-        flat = flat.reshape(-1, 3, 2)
-        low = np.maximum(np.ceil(flat.min(1) - 0.5).astype(int), 0)
-        size = np.maximum(np.minimum(np.floor(flat.max(1) - 0.5).astype(int), self.wide - 1) - low + 1, 0)
-        many = size[:, 0] * size[:, 1]
-        owner = np.repeat(np.arange(len(flat)), many)
-        place = np.arange(len(owner)) - np.repeat(np.cumsum(many) - many, many)
-        wide = np.maximum(size[owner, 0], 1)
-        x, y = low[owner, 0] + place % wide, low[owner, 1] + place // wide
-        a, b, c = (flat[owner, corner] for corner in range(3))
-        turn = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
-        turn = np.where(turn < 1e-9, np.inf, turn)
-        first = ((b[:, 0] - a[:, 0]) * (y + 0.5 - a[:, 1]) - (b[:, 1] - a[:, 1]) * (x + 0.5 - a[:, 0])) / turn
-        second = ((c[:, 0] - b[:, 0]) * (y + 0.5 - b[:, 1]) - (c[:, 1] - b[:, 1]) * (x + 0.5 - b[:, 0])) / turn
-        inside = (first >= 0) & (second >= 0) & (first + second <= 1) & np.isfinite(turn)
-        return ((view[owner] * self.wide + y) * self.wide + x)[inside]
-
-    def count(self, triangles):
-        found = np.zeros(len(self.views) * self.wide * self.wide, int)
-        for start in range(0, len(triangles), 500):
-            found += np.bincount(self.spots(triangles[start:start + 500]), minlength=len(found))
-        return found.reshape(len(self.views), self.wide, self.wide)
-
-    def change(self, triangles, sign):
-        cells, times = np.unique(self.spots(np.asarray(triangles)), return_counts=True)
-        drawn, goal = self.drawn.ravel(), self.goal.ravel()[cells]
-        before = drawn[cells]
-        after = before + sign * times
-        drawn[cells] = after
-        return int(((after > 0) == goal).sum()) - int(((before > 0) == goal).sum())
-
-
 def choose_wood(tree, loose):
     parts, back = np.unique(tree.part, return_inverse=True)
     tree.wood = parts[np.bincount(back, weights=tree.area).argmax()]
     counts = np.bincount(back) * (parts != tree.wood)
     for part in parts[np.argsort(-counts)[:loose]]:
         tree.part[tree.part == part] = tree.wood
+    tree.woody = tree.part == tree.wood
 
 
 def rooted(nodes):
@@ -301,13 +272,15 @@ def fitted(outline, points, faces, out, far):
                 if points[v][2] < outline.floor and abs(move[2]) > 0.3:
                     continue
                 before, whole = points[v].copy(), points[corners].copy()
-                points[v] = before + move * size
+                moved = before + move * size
+                moved[2] = max(moved[2], outline.foot)
+                points[v] = moved
                 if turned(whole, points[corners]):
                     points[v] = before
                     continue
                 points[v] = before
                 gain = outline.change(points[corners], -1)
-                points[v] = before + move * size
+                points[v] = moved
                 gain += outline.change(points[corners], 1)
                 if gain <= 1:
                     outline.change(points[corners], -1)
@@ -364,15 +337,15 @@ def main():
     choose_wood(tree, given.limb_parts)
     height = tree.height
     tree_levels.BAND = given.band / height
-    outline = Outline(tree)
-    outline.floor = height * 0.02
+    outline = tree_levels.Outline(tree, given.cell)
+    outline.foot, outline.floor = tree.at[..., 2].min(), height * 0.02
     nodes = rooted(tree_levels.skeleton(tree)) if given.thin else []
     thin = thin_limbs(nodes, given.thin)
     lost = np.concatenate([nodes[i]["faces"] for i in thin]) if thin else np.array([], int)
-    wood = np.setdiff1d(np.flatnonzero(tree.part == tree.wood), lost)
+    wood = np.setdiff1d(np.flatnonzero(tree.woody), lost)
     plates = tree.plates()
     for number, kind in enumerate(given.leaves):
-        build = Patches(tree.sheet, given.patch[number])
+        build = Patches(tree, given.patch[number])
         points, faces = reduced(tree, wood, given.wood[number], given.voxel[number], given.fill[number])
         points[:, 2] = np.maximum(points[:, 2], tree.at[wood][..., 2].min())
         twigs = twig_tubes(build, nodes, thin, given.twigs[number], given.thick[number], given.bark[number], points, faces)
@@ -380,19 +353,19 @@ def main():
         meshes = [[points, faces, outward(points, faces), wood, given.bark[number]]]
         quads = []
         if kind == "shells":
-            leaves = np.flatnonzero(tree.part != tree.wood)
+            leaves = np.flatnonzero(~tree.woody)
             points, faces = reduced(tree, leaves, given.count[number])
             if given.backs:
                 faces = np.concatenate([faces, faces[:, ::-1]])
             meshes.append([points, faces, from_middle(points, faces), leaves, given.shade[number]])
         elif kind == "plates":
-            groups = tree_levels.grouped(plates, given.count[number], given.facing * height)
-            quads = [q for q in (tree_levels.plate_body(tree, *g, given.steep[number]) for g in groups) if q]
+            groups = tree_levels.grouped(plates, given.count[number], given.facing * height, given.hang[number])
+            quads = [q for q in (tree_levels.plate_body(tree, *g, given.steep[number], given.corners[number]) for g in groups) if q]
         outline.drawn = outline.count(np.concatenate([tubes] + [m[0][m[1]] for m in meshes]))
         for turn in range(given.times[number]):
             far = given.fit[number] * 0.8 ** turn
             if quads:
-                outline.fit(quads, np.concatenate([tubes] + [m[0][m[1]] for m in meshes]), far)
+                outline.fit(quads, np.concatenate([tubes] + [m[0][m[1]] for m in meshes]), far, 0)
             for points, faces, out, _, _ in meshes:
                 fitted(outline, points, faces, out, far)
         same = (outline.drawn > 0) & outline.goal

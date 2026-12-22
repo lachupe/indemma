@@ -118,7 +118,8 @@ replacing a pack is a change in one place:
   which the levels change are `NatureMeshes.LEVEL_PIXELS`. Look at them as the game builds them:
   `tools/bush_lineup.gd --levels=PIECE,...`, never at the raw files.
   `tools/blender/tree_levels.py` makes the levels of a tree whose crown is separate leaf plates (the broad oak, FEAT.321) from
-  the tree's own plates, wood and sheet; keep the last level at 300 triangles or fewer, or the game adds a cruder one after it.
+  the tree's own plates, wood and sheet; `tools/blender/tree_reduced_levels.py` those of a tree whose wood is more than a
+  straight trunk (conifers, willow, yew, dead trees). Keep the last level at 300 triangles or fewer, or the game adds a cruder one after it.
   A level whose solid parts are one-sided is refused: the game leaves out the back faces of every material but a cut-out one.
 - `TownKit` (`src/runtime/rooms/town_kit.gd`): the town pack's pieces where it is installed, dressed stone where not.
 - `WallKitRule` (`tools/found_gd/rooms/wall_kit_rule.gd`): `KITS` under `assets/wallkits/<dir>/` (dwarven, dwarven_defiled,
