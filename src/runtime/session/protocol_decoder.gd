@@ -41,6 +41,7 @@ const SHORT: int = 32
 ## merge clears the old value. Without this bit a null field is taken out, as the readers cast it (FIX.839); taken out
 ## of an update it kept the old value (keeper_card_smoke, 2026-12-03: a keeper fought the player forever).
 const CLEARED: int = 64
+const COLOURLESS: int = 128
 const ANY: int = TEXT | SHORT | NUMBER | BOOL | OBJECT | LIST
 ## What int() and float() take without a script error (a text gives 0 where it is no number).
 const WHOLE: int = NUMBER | TEXT | SHORT | BOOL
@@ -82,7 +83,7 @@ const SHAPES: Dictionary = {
 	Protocol.CHAR_NAME: {"name": TEXT},
 	Protocol.CHAR_STATUS_VARS: OBJECT,
 	Protocol.CHAR_VITALS: OBJECT,
-	Protocol.COMM_CHANNEL_TEXT: OBJECT,
+	Protocol.COMM_CHANNEL_TEXT: {"talker": ANY | COLOURLESS, "text": ANY | COLOURLESS, "destination": ANY | COLOURLESS},
 	Protocol.EVENT_DARKNESS: OBJECT,
 	Protocol.EVENT_MOON: {"what": TEXT},
 	Protocol.EVENT_SUN: {"what": TEXT},
@@ -119,7 +120,7 @@ const SHAPES: Dictionary = {
 	Protocol.MMAPPER_CHAR_WIMPY: {"wimpy": NUMBER},
 	Protocol.MMAPPER_COMBAT_EVENT: {"actor": TEXT, "effect": TEXT, "kind": TEXT, "outcome": TEXT, "part": TEXT,
 		"severity": TEXT, "target": TEXT, "text": TEXT, "verb": TEXT},
-	Protocol.MMAPPER_COMM_GROUP: {"line": TEXT, "speaker": TEXT, "text": TEXT},
+	Protocol.MMAPPER_COMM_GROUP: {"line": TEXT | COLOURLESS, "speaker": TEXT | COLOURLESS, "text": TEXT | COLOURLESS},
 	Protocol.MMAPPER_GUILD_PRACTISED: {"rows": [LIST, {}, OBJECT, 0]},
 	Protocol.MMAPPER_GUILD_TEACHER: {"rows": [LIST, {}, OBJECT, 0]},
 	Protocol.MMAPPER_INPUT_REPLY: {"lines": LIST, "ids": [LIST, {}, WHOLE, 0]},
@@ -296,7 +297,6 @@ static func shape_problem(package: String, value: Variant) -> String:
 		return ""
 	return problem(SHAPES[package], value, "the body")
 
-## "" where `value` has the shape `shape` (the forms of SHAPES), else what is wrong with it; `at` names it.
 static func problem(shape: Variant, value: Variant, at: String) -> String:
 	var types: int = OBJECT
 	var fields: Dictionary = {}
@@ -327,6 +327,8 @@ static func problem(shape: Variant, value: Variant, at: String) -> String:
 			var wrong: String = problem(fields[field], found, "%s.%s" % [at, field])
 			if not wrong.is_empty():
 				return wrong
+			if found is String and fields[field] is int and (int(fields[field]) & COLOURLESS) != 0:
+				(value as Dictionary)[field] = AnsiText.plain(str(found))
 		for field: Variant in nulls:
 			(value as Dictionary).erase(field)
 	elif value is Array:

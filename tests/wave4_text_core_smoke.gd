@@ -347,12 +347,18 @@ func check_group_tell_evening() -> void:
 	var comms := CommsFeed.new()
 	var t: Array[float] = [1734115200.0]
 	comms.clock = func() -> float: return t[0]
+	var link := OfflineLink.new()
+	link.package_received.connect(func(package: String, payload: Variant) -> void:
+		if package == Protocol.MMAPPER_COMM_GROUP:
+			comms.on_group_tell(TypedRead.dict_of(payload)))
+	link.channel_text.connect(comms.on_channel_text)
+	var coloured: String = "\u001b[32;1mThorin\u001b[0;32m"
 	comms.on_group_tell({"speaker": "you", "text": CommsFeed.group_tell_command_text("tell group test")}, LastTeller.Source.SENT)
 	t[0] += 7.5
 	var heard: PackedStringArray = ["works", "wolves go east", "east", "east"]
 	for words: String in heard:
 		comms.on_speech(group_tell_markup("Thorin", words))
-		comms.on_group_tell({"speaker": "Thorin", "text": words})
+		link.feed([ProtocolFrames.comm_group(coloured, words)])
 		t[0] += 0.4
 	var rows: Array[Dictionary] = comms.messages_for("group")
 	var plains: PackedStringArray = []
@@ -368,11 +374,12 @@ func check_group_tell_evening() -> void:
 	check(comms.messages_for("tell").size() == 1 and comms.messages_for("group").size() == rows.size(), "a private tell that quotes a group tell stays in Tells")
 	comms.on_group_tell({"speaker": "you", "text": "ready"}, LastTeller.Source.SENT)
 	comms.on_speech({"tag": "tell", "category": "communication", "text": "You tell the group 'ready'"})
-	comms.on_group_tell({"speaker": "you", "text": "ready"})
+	link.feed([ProtocolFrames.comm_group("you", "ready")])
 	check(comms.messages_for("group").size() == rows.size() + 1, "an own group tell MUME does echo still stands once")
-	comms.on_channel_text({"channel": "tells", "talker": "Thorin", "text": "Thorin tells the group 'don't wait'"})
+	link.feed([[Protocol.COMM_CHANNEL_TEXT, {"channel": "tells", "talker": coloured, "text": "%s tells the group 'don't wait'\u001b[0m" % coloured}]])
 	comms.on_speech(group_tell_markup("Thorin", "don't wait"))
 	check(comms.messages_for("group").size() == rows.size() + 2, "the channel's whole line and the markup after it are one group tell")
+	link.free()
 	comms.free()
 
 func check_skill_intel() -> void:

@@ -296,12 +296,10 @@ func speech(element: Dictionary) -> void:
 	if XmlStream.tag(element) in TAGS:
 		heard(AnsiText.plain(XmlStream.text(element)))
 
-## GMCP Comm.Channel.Text (MumeLink.channel_text): `text` is the line as MUME wrote it, or what was said alone, and
-## then `talker` is who said it.
 func channel_text(payload: Dictionary) -> void:
 	if str(payload.get("channel", "")).to_lower() in CHANNELS_LEFT_OUT:
 		return
-	heard(AnsiText.plain(str(payload.get("text", ""))), AnsiText.plain(str(payload.get("talker", ""))))
+	heard(str(payload.get("text", "")), str(payload.get("talker", "")))
 
 ## Reads MMapper.Comm.Group from `router`: a group tell is read from that package alone, not from the speech markup or GMCP
 ## text (ARCH.8 slice 6).

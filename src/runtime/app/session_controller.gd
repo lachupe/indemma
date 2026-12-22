@@ -731,7 +731,7 @@ func on_group_tell(_package: String, payload: Variant) -> void:
 	var speaker: String = TypedRead.text(fields, "speaker")
 	if readers != null and readers.comms_feed != null:
 		readers.comms_feed.on_group_tell(fields)
-	notify_tell(LastTeller.GROUP, LastTeller.teller(speaker), AnsiText.plain(TypedRead.text(fields, "text")), LastTeller.Source.GROUP)
+	notify_tell(LastTeller.GROUP, LastTeller.teller(speaker), TypedRead.text(fields, "text"), LastTeller.Source.GROUP)
 
 func hear_tell(kind: String, named: String, text: String, source: LastTeller.Source) -> void:
 	if named.is_empty():

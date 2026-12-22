@@ -41,7 +41,7 @@ func forget() -> void:
 	_recent.clear()
 
 static func is_group_tell(line: String) -> bool:
-	var plain: String = AnsiText.plain(line).strip_edges()
+	var plain: String = line.strip_edges()
 	var head: String = plain.left(maxi(plain.find(" '"), 0))
 	return head == OWN_GROUP_TELL or head.ends_with(TELLS_GROUP)
 
@@ -68,10 +68,10 @@ static func from_speech(element: Dictionary, kind: String = DIRECT) -> String:
 	return ""
 
 static func from_channel(payload: Dictionary, kind: String = DIRECT) -> String:
-	var line: String = AnsiText.plain(str(payload.get("text", ""))).strip_edges()
+	var line: String = str(payload.get("text", "")).strip_edges()
 	if kind_of(str(payload.get("channel", "")).to_lower(), line) != kind or line.begins_with("You "):
 		return ""
-	return teller(AnsiText.plain(str(payload.get("talker", ""))).strip_edges())
+	return teller(str(payload.get("talker", "")).strip_edges())
 
 static func teller(named: String) -> String:
 	var words: PackedStringArray = named.split(" ", false)
