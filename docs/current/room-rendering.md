@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-21
 ---
 # Room rendering
 
@@ -36,7 +36,8 @@ how large is in [map-layout.md](map-layout.md); its floor and the ground under i
 
 ## A room's build
 
-`MapWindow.make_room()` makes a `MapRoomView` and calls `build_map_room(catalogue, overlay, id, index, ways_cache)`.
+`MapWindow.make_view()` makes a `MapRoomView`. `build_map_room(catalogue, overlay, room_id, index)` builds it whole;
+`begin_build()` and `build_next_piece()` build it in pieces over frames (`RoomLadder`).
 `RoomPhases` names its phases in order:
 
 | Phase | What runs |
@@ -78,9 +79,8 @@ half of the sides in a window; skipping it at build time was measured and set as
 room of one cell standing where the piece is, against whoever stands across it, drawn as long as the piece and at the
 room's scale. A side facing a miniature's rooms drawn smaller gets no band of world size: the place draws its own edge.
 
-**Walls of stone and rock.** `CaveKit` has two families of the same pieces (`CaveRule.FAMILIES`): natural rock for caves
-and worked stone. Above ground a stone side is dressed masonry; only a cave is natural rock. `MapRoomView.vary_wall()`
-varies the pieces. A room's `masonry` (natural, worked, hewn) and `materials` choose the look; `WallPieces` builds the
+**Walls of stone and rock.** `CaveKit` has two families of the same pieces: natural rock for caves
+and worked stone. Above ground a stone side is dressed masonry; only a cave is natural rock. A room's `masonry` (natural, worked, hewn) and `materials` choose the look; `WallPieces` builds the
 looks the kits lack (upright boards, rough stone, packed earth) to the kit's module, and `RoomMaterials` swaps them in
 place. A `wall_kit` (`WallKitRule`) puts a named set of pieces, such as the dwarven and elven walls, over its family.
 
@@ -154,12 +154,12 @@ lean and shade. It is drawn from the edge, not the room, so both rooms build the
 
 Which of these a natural side lays is decided once (`SidePlan.decide()` from `RoomBorders.side_facts()`): nothing, the
 land's border, a band, a town's fence run, a hedgerow or an inline bank or row of shrubs, with the stretch it lays.
-`RoomBorders.lay_plan()` draws it; a fence run, a hedgerow and an inline run go into one `BarrierBatch` (a MultiMesh a
+`RoomBorders.lay_border()` draws it; a fence run, a hedgerow and an inline run go into one `BarrierBatch` (a MultiMesh a
 mesh and material, the piece's shade its instance colour), laid into the window's `EdgeLayer` where the edge is shared.
 
 `side_kinds` from `readings_sides.json` (`MapPresentation.side_style()`) draw a finer band each (`SideKindBands`):
 `cliff` (a face of tall crags where the land steps), `crag` (low crags on level ground), `scree`, `ruin_wall`, `thorns`,
-`brush`, `wood_edge`, `fence` (with `RoomHedges.build_gate()` for a gate), `bank` (a soft mound in the ground's colour).
+`brush`, `wood_edge`, `fence` (with `WallPieces.build_gate()` for a gate), `bank` (a soft mound in the ground's colour).
 `sea_edge` with a cliff is a `SeaCliffs` face: the side stays open, a ragged lip and a face of rock fall to the sea.
 
 **Native bodies.** A band's mesh body is built by `RoomBands.band_body()` or, line for line, by the C++ `NativeBands`
@@ -171,26 +171,27 @@ has the rule.
 ## Faces and cliffs between floors
 
 Where two rooms side by side stand at different heights, the higher room builds a face down to the lower
-(`MapRoomView.build_face()`, `lay_face()`), its foot following the ground beside it and its ends meeting the corners
-(`build_corner_lips()`, `build_corner_masses()`). From a bank's height up, a face no way crosses is a cliff of faceted
-rock (`build_cliff()`, `face_look()`): columns that tone from the bank's rock to the land's own (`CLIFF_TONE` 5 to 10
+(`RoomFaces.build_face()`, `lay_face()`), its foot following the ground beside it and its ends meeting the corners
+(`RoomCliffs`). From a bank's height up, a face no way crosses is a cliff of faceted
+rock (`build_cliff()`, `RoomFaces.face_look()`): columns that tone from the bank's rock to the land's own (`CLIFF_TONE` 5 to 10
 units), lit as the land is from the north-west (`RELIEF_FROM`, `RELIEF_FILL`, `RELIEF_GAIN`), with waves and streaks
 along the row. Every floor uses `terrain.gdshader` (`RoomFloor.lay()`, `GroundProducer`). [ground-and-ways.md](ground-and-ways.md) has
 the edges between floors and land.
 
 ## Doors
 
-A door is cut in its side and given a doorway and a leaf (`RoomDoors.build_doorway()`, `hang_arch_leaf()`). Where the
+The bake decides each door's opening, frame and leaf (`bake/edges/door_look.py`, `way_opening.py`, `way_sides.py`);
+the client draws what the edge table says. Where the
 wall is kit stone the arch already stands in it (`CaveKit` segments); elsewhere a frame of boxes stands in the gap. Every
-leaf is sized to its clear opening (`LEAF_CLEARANCE`), hinged on the inside of a jamb, and hung shut. `DoorState` opens
+leaf is sized to its clear opening, hinged on the inside of a jamb, and hung shut. `DoorState` opens
 the body's room's leaves from Room.Info, and the room across's copy with them: a leaf swings `DOOR_SWING` (80°) into the
 room, a DELAYED door slowly. A leaf is a `MeshInstance3D` named `DoorLeaf*` carrying a `Door` (`Door.of()`).
 
-**By name.** `MapPresentation.door_family(name)` reads the door's keyword into a family (`RoomDoors.leaf_family()`): a
+**By name.** `MapPresentation.door_family(name)` reads the door's keyword into a family: a
 piece of the wall (wall, panel, slab, plaque, sconce, seal ...) that turns flush with no frame; furniture (bookcase,
 statue, pillar, hearth ...) on a slab that turns; cloth (tapestry, curtain) or a web; growth; rock. A door nobody can
 block, break or pick, and a secret from one side only, is a piece of the wall too (`seamless_door()`,
-`one_sided_face()`). A wall kit hangs its own leaf by name (`WallKitRule.leaf_of()`), the lower-numbered room's name
+`one_sided_face()`). A wall kit hangs its own leaf by name (`bake/room_rules/wall_kits.py` `leaf_of()`), the lower-numbered room's name
 where both rooms name it.
 
 **Out of doors.** A door between two rooms both under the open sky, neither inside (`outdoor_edge()`), is what
@@ -207,7 +208,7 @@ where both rooms name it.
 
 Both rooms read it the same way, so their copies agree. The looks: `growth` a gap in the band with `GrowthDoorway`'s
 tall flanks and two halves of the growth (or cut branches, `BRANCH_DOOR`) as leaves, shaped by `growth_look()`; `rock`
-a boulder between two shoulder stones that rolls aside; `ground` a low earth mound with a dark mouth (`build_burrow()`);
+a boulder between two shoulder stones that rolls aside; `ground` a low earth mound with a dark mouth;
 `fence` a post-and-rail fence with a timber field gate; `log` a fallen trunk. Nothing gets a frame unless built.
 
 **Secrets.** With Discovery mode on, a secret door not found is not in `exits_of()`, so its side is a side with no way
@@ -241,7 +242,7 @@ the time. Its base starts at `BASE` (4.15) and, once the rooms are built, lifts 
 frame under or beside it (`fit()`), up to `MAX_BASE` (6.5); its eaves overhang (`EAVE`) with a fascia over the slot. A
 cell with a room directly over it gets no lid of its own.
 
-**Taking it off.** `MapWindow.update_roofs()`: the building the character is in has no lid (`take_off()`); a smial
+**Taking it off.** `WindowRoofs.update_roofs()`: the building the character is in has no lid (`take_off()`); a smial
 keeps its front. With see-through walls on, any other lid fades only where it stands between the camera and the character
 (`blocks()`): inside the cone from the eye to the figure's middle, `SightCone.covers_box()`, the one test the leaves use
 too (`SightCone.cone_at()`, `RADIUS` 6 units at the figure at room scale, narrowing to the eye). A lid behind

@@ -31,7 +31,7 @@ and [store commands](store-and-machine.md#storesh). A different map lineage need
 | 9 | **Hand patches** that name a space the rules renamed or no longer find | `data/overlays/layout_hand.json`, `instances_hand.json` and the other hand layers | reject or rename by hand under the new space name (Hobbiton: `space:north-farthing-lane`); a conflicted hand layer goes through `tools/hand_merge.py`, never a hand resolution (FIX.660) |
 | 10 | **New rooms join their home**: a room the map adds near a place is drawn in that place (ADR 0138), no lone room in a field | the place's layer rows | the place's reading and the arrows check of the package |
 | 11 | **House exceptions** for walled buildings that are neither a place nor a model | `tools/place_by_hand/house_exceptions.json` | `tests/test_house_walls.py` (every walled building has an answer or a named exception) |
-| 12 | **Gate**: `tools/preflight.sh`, then `tools/quick_gate.sh`; the package's bake and release verify | | [landing.md](landing.md) |
+| 12 | **Gate**: `tools/preflight.sh`, then `tools/quick_gate.sh --landing` once; the package's bake and release verify | | [landing.md](landing.md) |
 
 **Merging another player's map into ours** (Faine's into nazgum, 2026-11-25): where the two disagree on an exit's target,
 take the version that draws the fewest arrows ("Use the ones that produce the least yellow arrows, if possible", ADR 0097):
