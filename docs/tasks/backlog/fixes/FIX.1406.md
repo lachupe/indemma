@@ -1,7 +1,7 @@
 ---
 id: "FIX.1406"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "mume3d-libs TestCommandRunner"
 deep_check: "tools/play_server.py check spam-in-replies"
-implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
 landed: "indemma-libs:3b9f3ba41c4e 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 tools/play_server.py check spam-in-replies passes with the real client against the stand-in"
+implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
+review: {"reviewer": "indemma-reviewer, fresh subagent of 2026-12-22", "day": "2026-12-22", "sha": "indemma-libs:3b9f3ba41c4e", "verdict": "land", "check": ["indemma-libs:TestCommandRunner", "indemma-libs:TestSpeech"], "source": "<storage>/topics/feat-715/review-second-look.md, with its section on the later commits", "landed": "indemma-libs:3b9f3ba41c4e 2026-12-22", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
+closed: "2026-12-22"
 ---
 
 # FIX.1406 — A line MUME sends just before or inside the answer to the client's own command is hidden, or spills the answer into the terminal
@@ -71,3 +71,13 @@ Read the whole change at 61876f6f. One fault: a casting spinner inside a hidden 
 ## Spam test with the real client, 2026-12-22
 
 Plan spam-in-replies on the stand-in, both runs read in the raw record. Present core (`<storage>/play-server/20261222-092708-check-2948418`): lamp-lighter, stable-boy, old woman and watchman reach no tab, the hunger case and the first line of the table land in main. New core 3b9f3ba4 with client ffd87fb596 (`<storage>/play-server/20261222-093604-check-3085422`): all of those lines are in main, no row of the practice table or of `stat` is shown in any case, each reply holds only its own answer. The plan still said FAIL in four cases: it asked for main alone, and the Log takes these lines too, by its own rules (`d.s.hunger`; the lamp-lighter line has priority 0 in rule d.t.g3211 and is left out). That is the plan`s fault and is corrected there. The last case (a second read while one is out) fails on both cores: FIX.1477. Not covered by the plan: a coloured tell, a fight line, a room led into and a cut listing inside a hidden read; the library suites cover those.
+
+## Independent review 2026-12-22 · indemma-libs:3b9f3ba41c4e · indemma-reviewer, fresh subagent of 2026-12-22
+
+- reviewer: indemma-reviewer, fresh subagent of 2026-12-22
+- day: 2026-12-22
+- sha: indemma-libs:3b9f3ba41c4e
+- verdict: land
+- check: indemma-libs:TestCommandRunner, indemma-libs:TestSpeech
+- source: <storage>/topics/feat-715/review-second-look.md, with its section on the later commits
+- recorded_by: 930ca363-2328-486c-9f19-35345df82498
