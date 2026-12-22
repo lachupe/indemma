@@ -42,7 +42,7 @@ func pure() -> void:
 	resolver.group_of = groups_of
 	var refused: PackedStringArray = resolver.lay([])
 	check(refused.is_empty(), "the shipped files lay with nothing refused: %s" % [refused])
-	var shipped: Array[InputProfile] = ConfigTree.system()
+	var shipped: Array[InputProfile] = ConfigTree.read_system()
 	check(not shipped.is_empty() and not shipped[0].bindings.is_empty(), "the system files are read")
 	# A pad key and the navigation key it means with Num Lock off are two keys (the user, 2026-11-29: "Page_Up is a
 	# different key depending on numpad"): Keypad 9 by position whatever Num Lock says, PageUp only from its own key.
@@ -145,7 +145,7 @@ func language() -> void:
 	engine.groups["slot"] = "Slots"
 	engine.help["window"] = "#window WHICH"
 	engine.help["slot"] = "#slot N"
-	engine.shipped = ConfigTree.system()
+	engine.shipped = engine.tree.system()
 	engine.check_bind = resolver.refusal
 	var said: Array[String] = []
 	engine.said.connect(func(text: String, _bad: bool) -> void: said.append(text))

@@ -2,7 +2,10 @@ class_name ClientDocsDialog
 extends PanelContainer
 
 signal imported(files: PackedStringArray)
+signal folder_asked(path: String)
 
+const IMPORT_TAB: int = 1
+const FILES_NAMED: int = 4
 const SAVE_NAME: String = "indemma-ai-guide.md"
 
 var config_root: Callable = Callable()
@@ -19,17 +22,24 @@ var note := HudStyle.label("", HudStyle.SMALL_SIZE, &"good")
 var saver: FileDialog = null
 
 var import_intro := HudStyle.label(
-	"Paste your AI assistant's full reply (with core.txt or characters/NAME.txt blocks) or load a saved file. Indemma validates every rule first and keeps .bak backups of overwritten files.",
+	"Paste your AI assistant's full reply, load a saved file, or put core.txt and characters/NAME.txt into the import folder and read them. "
+	+ "A line that cannot be read, or that runs a script, is listed and left out. A file replaced is kept as .bak.",
 	HudStyle.SMALL_SIZE, &"text_dim")
 var import_input := TextEdit.new()
 var paste_button := Button.new()
 var load_button := Button.new()
 var clear_button := Button.new()
+var folder_button := Button.new()
+var read_button := Button.new()
+var left_out := TextEdit.new()
 var import_apply := Button.new()
 var import_summary := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var import_status := HudStyle.label("", HudStyle.SMALL_SIZE, &"good")
 var loader: FileDialog = null
 var parsed_files: Array[Dictionary] = []
+var _importing: bool = false
+var _rules_found: int = 0
+var _from_folder: bool = false
 
 func _init() -> void:
 	name = "ClientDocsDialog"
@@ -81,8 +91,9 @@ func _init() -> void:
 	tabs.add_child(import_tab)
 	import_intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	import_tab.add_child(import_intro)
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", HudStyle.GAP)
+	var actions := HFlowContainer.new()
+	actions.add_theme_constant_override("h_separation", HudStyle.GAP)
+	actions.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
 	HudStyle.window_button(paste_button, "Paste from clipboard", &"", paste_import)
 	paste_button.name = "PasteImport"
 	HudStyle.window_button(load_button, "Load file…", &"", ask_load)
@@ -92,28 +103,45 @@ func _init() -> void:
 	actions.add_child(paste_button)
 	actions.add_child(load_button)
 	actions.add_child(clear_button)
+	actions.add_child(HudStyle.window_button(folder_button, "Open import folder", &"", open_import_folder))
+	folder_button.name = "OpenImportFolder"
+	actions.add_child(HudStyle.window_button(read_button, "Read import folder", &"", read_import_folder))
+	read_button.name = "ReadImportFolder"
 	import_tab.add_child(actions)
 	import_input.name = "ImportInput"
 	import_input.placeholder_text = "Paste your AI assistant's reply with core.txt / characters/NAME.txt blocks here..."
 	import_input.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	import_input.custom_minimum_size.y = 180.0
+	import_input.custom_minimum_size.y = 120.0
 	import_input.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	import_input.add_theme_font_override(&"font", HudStyle.monospace())
 	import_input.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
 	import_input.text_changed.connect(update_import_preview)
 	import_tab.add_child(import_input)
+	var found := VBoxContainer.new()
+	found.add_theme_constant_override("separation", HudStyle.GAP)
+	var found_body: ScrollContainer = HudStyle.scroll_body(found)
+	found_body.custom_minimum_size.y = 120.0
+	import_tab.add_child(found_body)
 	var summary_card := PanelContainer.new()
 	summary_card.name = "ImportPreviewCard"
 	summary_card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
 	import_summary.name = "ImportSummary"
 	import_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	summary_card.add_child(import_summary)
-	import_tab.add_child(summary_card)
+	found.add_child(summary_card)
+	left_out.name = "LeftOut"
+	left_out.editable = false
+	left_out.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	left_out.custom_minimum_size.y = 80.0
+	left_out.add_theme_font_override(&"font", HudStyle.monospace())
+	left_out.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
+	left_out.visible = false
+	found.add_child(left_out)
 	import_status.name = "ImportStatus"
 	import_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	import_tab.add_child(import_status)
 	import_apply.name = "ImportApply"
-	HudStyle.window_button(import_apply, "Apply & Reload", &"primary", apply_import)
+	HudStyle.window_button(import_apply, "Import", &"primary", apply_import)
 	import_tab.add_child(HudStyle.window_foot([import_apply] as Array[Button]))
 	update_import_preview()
 
@@ -174,56 +202,97 @@ func load_import_file(path: String) -> void:
 	update_import_preview()
 
 func clear_import() -> void:
+	_from_folder = false
 	import_input.text = ""
 	import_status.text = ""
 	update_import_preview()
 
 func update_import_preview() -> void:
-	var raw: String = import_input.text
-	if raw.strip_edges().is_empty():
-		parsed_files = []
-	else:
-		parsed_files = ClientDocs.extract_import_files(raw)
-	if parsed_files.is_empty():
-		import_summary.text = "No rule files detected yet. Paste fenced core.txt or characters/NAME.txt blocks (or raw #alias/#bind lines)."
-		HudStyle.tint(import_summary, &"text_dim")
-		import_apply.disabled = true
-		import_apply.tooltip_text = "Paste valid rule blocks first"
+	if _from_folder and import_input.text.is_empty():
 		return
+	_from_folder = false
+	var files: Array[Dictionary] = []
+	if not import_input.text.strip_edges().is_empty():
+		files = ClientDocs.extract_import_files(import_input.text)
+	show_files(files)
+
+func root_folder() -> String:
+	return str(config_root.call()) if config_root.is_valid() else ScriptRun.players(InputProfile.ROOT)
+
+func import_folder() -> String:
+	return ConfigTree.folder(root_folder()).path_join(ConfigTree.IMPORTS)
+
+func open_import_folder() -> void:
+	if ScriptRun.refuses(root_folder(), "ClientDocsDialog"):
+		return
+	DirAccess.make_dir_recursive_absolute(import_folder().path_join(ConfigTree.CHARACTERS))
+	folder_asked.emit(import_folder())
+
+func read_import_folder() -> void:
+	_from_folder = true
+	import_input.text = ""
+	var found: Dictionary = ClientDocs.folder_files(import_folder())
+	var files: Array[Dictionary] = found["files"]
+	var skipped: PackedStringArray = found["skipped"]
+	show_files(files)
+	import_status.text = "No core.txt, characters/NAME.txt or include/NAME.txt in %s." % ProjectSettings.globalize_path(import_folder()) if files.is_empty() \
+		else "Read from the import folder; press Import to use them."
+	if not skipped.is_empty():
+		import_status.text += " %d skipped, not a name the game knows." % skipped.size()
+		left_out.text = ("Skipped: %s\n" % ", ".join(skipped) + left_out.text).strip_edges()
+		left_out.visible = true
+	HudStyle.tint(import_status, &"warning" if files.is_empty() or not skipped.is_empty() else &"text_dim")
+
+func show_files(files: Array[Dictionary]) -> void:
+	parsed_files = files
 	var lines: PackedStringArray = []
-	var has_errors: bool = false
-	for item: Dictionary in parsed_files:
-		var errs: PackedStringArray = item["errors"]
+	var problems: PackedStringArray = []
+	var rules: int = 0
+	for item: Dictionary in files:
+		var errors: PackedStringArray = item["errors"]
 		var count: int = TypedRead.int_of(item, "rules", 0)
-		if errs.is_empty():
-			lines.append("%s — %d %s · Syntax OK" % [item["path"], count, "rule" if count == 1 else "rules"])
-		else:
-			has_errors = true
-			lines.append("%s — %d %s · %s" % [item["path"], errs.size(), "error" if errs.size() == 1 else "errors", "; ".join(errs.slice(0, 3))])
-	import_summary.text = "\n".join(lines)
-	HudStyle.tint(import_summary, &"warning" if has_errors else &"good")
-	import_apply.disabled = has_errors
-	import_apply.tooltip_text = "Fix syntax errors before importing" if has_errors else ""
+		rules += count
+		problems.append_array(errors)
+		lines.append("%s — %d %s · %s" % [item["path"], count, "rule" if count == 1 else "rules",
+			"Syntax OK" if errors.is_empty() else "%d left out" % errors.size()])
+	left_out.text = "\n".join(problems)
+	left_out.visible = not problems.is_empty()
+	_rules_found = rules
+	import_apply.disabled = rules == 0 or _importing
+	import_apply.tooltip_text = "Nothing to import yet" if rules == 0 else ""
+	import_summary.text = "\n".join(lines) if not files.is_empty() \
+		else "No rule files detected yet. Paste fenced core.txt or characters/NAME.txt blocks (or raw #alias/#bind lines)."
+	HudStyle.tint(import_summary, &"text_dim" if files.is_empty() else &"good" if problems.is_empty() else &"warning")
 
 func apply_import() -> void:
-	update_import_preview()
 	if import_apply.disabled or parsed_files.is_empty():
 		return
-	var base: String = str(config_root.call()) if config_root.is_valid() else InputProfile.ROOT
+	var base: String = root_folder()
 	if ScriptRun.refuses(base, "ClientDocsDialog"):
 		return
-	var folder: String = ConfigTree.folder(base)
 	var written: PackedStringArray = []
+	var texts: Dictionary[String, String] = {}
+	var dropped: int = 0
 	for item: Dictionary in parsed_files:
 		var rel: String = str(item["path"])
-		var dest: String = folder.path_join(rel)
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dest.get_base_dir()))
-		if IoQueue.has_file(dest):
-			IoQueue.replace(dest + ".bak", IoQueue.read_text(dest))
-		IoQueue.replace(dest, str(item["body"]))
+		var errors: PackedStringArray = item["errors"]
+		texts[ConfigTree.folder(base).path_join(rel)] = str(item["body"])
+		dropped += errors.size()
 		written.append(rel)
-	import_status.text = "Imported %s and reloaded rules." % ", ".join(written)
-	HudStyle.tint(import_status, &"good")
+	_importing = true
+	import_apply.disabled = true
+	IoQueue.ask(CharConfigCopy.import_all.bind(base, texts), ConfigTree.folder(base), import_answered.bind(written, dropped))
+
+func import_answered(made: CharConfigCopy.Outcome, written: PackedStringArray, dropped: int) -> void:
+	_importing = false
+	import_apply.disabled = _rules_found == 0
+	if not made.why.is_empty():
+		import_status.text = made.refused("Nothing was imported")
+		HudStyle.tint(import_status, &"warning")
+		return
+	import_status.text = "Imported %s and reloaded rules.%s" % [", ".join(written) if written.size() <= FILES_NAMED else "%d files" % written.size(),
+		" %d %s left out; see the comments in the files." % [dropped, "line was" if dropped == 1 else "lines were"] if dropped > 0 else ""]
+	HudStyle.tint(import_status, &"good" if dropped == 0 else &"warning")
 	imported.emit(written)
 
 func close() -> void:

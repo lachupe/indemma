@@ -332,7 +332,7 @@ func run() -> void:
 		and not fight_at.intersects(stats.get_global_rect()) and not fight_at.intersects(hud.effects.get_global_rect())
 		and not fight_at.intersects(hud.mode_row.get_global_rect()) and not fight_at.intersects(hud.system.get_global_rect()),
 		"the longer line still stands over the cells, inside the band, clear of the lower right: %s" % target.get_global_rect())
-	var bash_cell: Button = hud.skill_buttons.buttons["bash"]
+	var bash_cell: Button = hud.skill_buttons.buttons[hud.skill_buttons.place_named("bash")]
 	check(bash_cell.get_global_rect().size.is_equal_approx(Vector2(ActionButtons.CELL_SIZE, ActionButtons.CELL_SIZE))
 		and absf(hud.fight_row.size.y - hud.fight_row.get_combined_minimum_size().y) < 0.5
 		and absf(bash_cell.get_global_rect().end.y - fight_at.end.y) < 0.5 and target.get_global_rect().end.y <= bash_cell.get_global_rect().position.y,
@@ -388,17 +388,17 @@ func run() -> void:
 	check(not target.waiting("assist") and not target.waiting("rescue") and not target.buffer.visible and target.assist_ally().is_empty(),
 		"both answered, and gone with the group")
 
-	var bash: Button = hud.skill_buttons.buttons["bash"]
-	check(hud.skill_buttons.buttons.keys() == ["bash", "kick", "rescue", "escape"] and hud.spell_buttons.buttons.keys() == ["chill touch", "magic missile", "cure light", "armour"],
-		"the slots are the table's skills and spells, the passive ones left out: %s %s" % [hud.skill_buttons.buttons.keys(), hud.spell_buttons.buttons.keys()])
+	var bash: Button = hud.skill_buttons.buttons[hud.skill_buttons.place_named("bash")]
+	check(hud.skill_buttons.cell_names() == ["bash", "kick", "rescue", "escape"] and hud.spell_buttons.cell_names() == ["chill touch", "magic missile", "cure light", "armour"],
+		"the slots are the table's skills and spells, the passive ones left out: %s %s" % [hud.skill_buttons.cell_names(), hud.spell_buttons.cell_names()])
 	check(bash.tooltip_text.is_empty() and KeyHints.hint_of(bash).contains("bash 2.orc") and KeyHints.hint_of(bash).contains("Fair"),
 		"a skill has no tooltip; its hint says what a click sends and MUME's word for how well it is known: %s" % KeyHints.hint_of(bash))
-	check(KeyHints.hint_of(hud.spell_buttons.buttons["magic missile"]).contains("10 mana"),
-		"a spell's: its mana: %s" % KeyHints.hint_of(hud.spell_buttons.buttons["magic missile"]))
+	check(KeyHints.hint_of(hud.spell_buttons.buttons[hud.spell_buttons.place_named("magic missile")]).contains("10 mana"),
+		"a spell's: its mana: %s" % KeyHints.hint_of(hud.spell_buttons.buttons[hud.spell_buttons.place_named("magic missile")]))
 	mark = link.sent.size()
 	await click(bash)
-	await click(hud.spell_buttons.buttons["magic missile"])
-	await click(hud.spell_buttons.buttons["armour"])
+	await click(hud.spell_buttons.buttons[hud.spell_buttons.place_named("magic missile")])
+	await click(hud.spell_buttons.buttons[hud.spell_buttons.place_named("armour")])
 	check(sent_since(mark) == ["bash 2.orc", "cast 'magic missile' 2.orc", "cast 'armour'"],
 		"they send the skill or the spell, at the target where it takes one: %s" % [sent_since(mark)])
 

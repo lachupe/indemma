@@ -634,7 +634,7 @@ func director_checks() -> void:
 	check(director.targets.command("bash") == "bash 2.orc", director.targets.command("bash"))
 
 	var told: Array = []
-	director.notice.connect(func(text: String) -> void: told.append(text))
+	director.notice.connect(func(text: String, _kind: String) -> void: told.append(text))
 	feed.flee.emit({"kind": "flee", "phase": "failed", "actor": "you"})
 	feed.refused.emit({"kind": "refused", "actor": "you"})
 	check(told.size() == 2, "a failed flee and a refused move are both said")
@@ -1636,7 +1636,7 @@ func fix16_checks() -> void:
 
 	# Death: "Dead" over the figure, larger, and a notice; the player's own too.
 	var told: Array[String] = []
-	director.notice.connect(func(text: String) -> void: told.append(text))
+	director.notice.connect(func(text: String, _kind: String) -> void: told.append(text))
 	await clear_words(director)
 	feed.receive("MMapper.Combat.Event", {"kind": "death", "actor": "a tall man"})
 	var dead: FloatingText = text_of(director, "Dead")
@@ -1729,7 +1729,7 @@ func fix16_step2_checks() -> void:
 	var quakes: Array[float] = []
 	director.quake.connect(func(strength: float) -> void: quakes.append(strength))
 	var told: Array[String] = []
-	director.notice.connect(func(text: String) -> void: told.append(text))
+	director.notice.connect(func(text: String, _kind: String) -> void: told.append(text))
 	vitals.receive("Char.Vitals", {"opponent": "a burly orc"})
 	await all_idle(everyone)
 	var own_overlays: Array = overlays_of(actor)

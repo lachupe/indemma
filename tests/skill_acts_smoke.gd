@@ -164,7 +164,7 @@ func kill_checks() -> void:
 	var orc: EntityView = occupants.views[10]
 	var slain: Array[bool] = []
 	var told: Array[String] = []
-	(room["director"] as CombatDirector).notice.connect(func(text: String) -> void: told.append(text))
+	(room["director"] as CombatDirector).notice.connect(func(text: String, _kind: String) -> void: told.append(text))
 	(room["director"] as CombatDirector).slain.connect(func(_event: Dictionary, _view: EntityView) -> void: slain.append(true))
 	feed.receive(EVENT, {"kind": "backstab", "actor": "you", "target": "a burly orc"})
 	feed.receive(EVENT, {"kind": "death", "actor": "a burly orc"})

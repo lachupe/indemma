@@ -58,7 +58,7 @@ var worker: Thread
 var loading: bool = false
 var startup := StartupMonitor.new(RendererChoice.summary)
 var loading_panel := LoadingPanel.new()
-var readers := SessionReaders.build()
+var readers := SessionReaders.build(ReactionRules.shipped())
 var startup_watch: StartupWatch = StartupWatch.new(contexts)
 var render_scale := RenderScale.new()
 var auto_load: bool = true
@@ -442,7 +442,7 @@ func _ready() -> void:
 		elif MapSeed.is_seed(map_path):
 			startup_watch.begin_load(map_path, overlay_path)
 		else:
-			contexts.ui.tell("Map not found. Type #loadmap to choose a file.")
+			contexts.ui.tell("Map not found. Type #loadmap to choose a map folder.")
 	FrameBudget.begin(&"boot.profiles")
 	profiles_controller.start_profiles()
 	FrameBudget.end(&"boot.profiles")

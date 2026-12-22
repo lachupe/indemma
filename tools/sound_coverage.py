@@ -12,14 +12,15 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bake.shared import paths as store_paths
-from tools import readings_sound, release_set, sound_loops
+from tools import reactions, readings_sound, release_set, sound_loops
 
 ROOT = Path(store_paths.ROOT)
 KINDS = ('direct', 'fallback', 'planned', 'superseded', 'silent', 'dynamic', 'missing')
 
 
-def metadata(sounds):
+def metadata(sounds, events=None):
     errors = []
+    heard = set((events or {}).values())
     for sid, row in sounds.items():
         files = row.get('files')
         status = row.get('status')
@@ -34,7 +35,7 @@ def metadata(sounds):
             errors.append(f'{sid} invalid dynamic source')
         if status == 'superseded' and not sounds.get(row.get('replaced_by'), {}).get('files'):
             errors.append(f'{sid} missing replacement')
-        if status in ('silent', 'superseded') and (row.get('on') or row.get('fallback')):
+        if status in ('silent', 'superseded') and (sid in heard or row.get('fallback')):
             errors.append(f'{sid} inactive but still routed')
         if len(set(files)) != len(files) or (files and row.get('variants', len(files)) != len(files)):
             errors.append(f'{sid} variant mismatch')
@@ -99,7 +100,7 @@ def imports(root, pack, names):
     return errors
 
 
-def coverage(sounds, table, probe):
+def coverage(sounds, table, probe, events):
     ids = probe['ids']
     errors = list(probe['issues'])
     if not ids or set(ids) != set(sounds) or not probe['zones']:
@@ -111,7 +112,7 @@ def coverage(sounds, table, probe):
     layers['points'] = [point[0] for points in table['points'].values() for point in points]
     layers['marks'] = probe['marks']
     layers['stingers'] = [r['sound'] for row in sounds.values() for r in row.get('stingers', [])]
-    layers['events'] = [sid for sid, row in sounds.items() for _ in row.get('on', [])]
+    layers['events'] = list(events.values())
     by_layer = {}
     for key, refs in layers.items():
         counts = collections.Counter()
@@ -172,7 +173,8 @@ def main():
     parser.add_argument('--route', type=Path, help='empty folder for local stereo WAVs (about 150 seconds)')
     args = parser.parse_args()
     sounds = json.loads((ROOT / readings_sound.CATALOGUE).read_text())['sounds']
-    errors = metadata(sounds)
+    events = reactions.sounds(reactions.shipped())
+    errors = metadata(sounds, events)
     with gzip.open(ROOT / readings_sound.OUT) as source:
         table = json.load(source)
     paths = readings_sound.reading_files(ROOT)
@@ -185,7 +187,7 @@ def main():
         return 1
     lines = godot('sound_coverage.gd')
     probe = json.loads(next(line.split(' ', 1)[1] for line in lines if line.startswith('SOUND_COVERAGE ')))
-    report = coverage(sounds, table, probe)
+    report = coverage(sounds, table, probe, events)
     takes = {name for row in sounds.values() for name in row['files']}
     tracks = {path.removeprefix('res://assets/zones/') for path in probe['zones'].values() if path}
     report['recordings'] = dict(sounds=len(takes), zones=len(tracks))

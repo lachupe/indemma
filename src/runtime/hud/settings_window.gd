@@ -314,12 +314,6 @@ func landing_tab(asked: String) -> String:
 		return INTERFACE
 	return current()
 
-func toggle(tab: String) -> void:
-	if visible and current() == tab:
-		close()
-	else:
-		open(tab)
-
 func close() -> void:
 	visible = false
 

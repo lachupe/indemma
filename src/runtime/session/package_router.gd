@@ -25,6 +25,7 @@ const META: StringName = &"package_router"
 var _entries: Array[Dictionary] = []
 ## Package -> its handlers in order, made from _entries on first use and dropped on any change; known names only.
 var _routes: Dictionary[String, Array] = {}
+var _routing: int = 0
 ## MMapper.Session.State as the last one said it (SessionState), applied before the package's handlers run: a handler
 ## of that package, and of any package after it, reads the state it announces. Empty until one has come.
 var session := SessionState.new()
@@ -108,7 +109,9 @@ func route_count() -> int:
 func handler_count() -> int:
 	return _entries.size()
 
-## The package as the link received it, to the handlers that read it. Connected to MumeLink.package_received.
+func routing() -> bool:
+	return _routing > 0
+
 func route(package: String, payload: Variant) -> void:
 	if package == Protocol.MMAPPER_SESSION_STATE:
 		session = SessionState.of(payload)
@@ -122,12 +125,13 @@ func route(package: String, payload: Variant) -> void:
 		if decoder != null and decoder.knows(package):
 			_routes[package] = handlers
 	var freed: bool = false
-	# The list of the package's start: one registered or taken out on the way changes _routes, not this.
+	_routing += 1
 	for handler: Callable in handlers:
 		if handler.is_valid():
 			handler.call(package, payload)
 		else:
 			freed = true
+	_routing -= 1
 	if freed:
 		for index: int in range(_entries.size() - 1, -1, -1):
 			if not (_entries[index]["handler"] as Callable).is_valid():

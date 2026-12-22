@@ -80,12 +80,28 @@ and starts its time anew. At most six stand (`QuickButtons.MOST`), the higher pr
 none), the newer first among equals; one more pushes out the lowest priority, the oldest among equals, and a newcomer lower
 than all six is not shown. Each button has a number, 1 to 6, that it keeps while it stands and gets
 back when the same label returns; `#quick N` presses it (Alt+1 to Alt+6 as shipped) and the button shows the key bound
-now. A new button takes a number that has been free for a second (`TAKEOVER_REST`) where there is one. Else it takes one
+now. A new button of a command that stood before takes that one's number, so "Pull lever" keeps its key from one
+lever's room into the next. Any other takes a number that has been free for a second (`TAKEOVER_REST`) where there is one. Else it takes one
 just freed, which rests until that second is over, so a key pressed for the old button sends nothing. A button with the
 same command as the old one ("Rescue Sam · hurt", then "Rescue Bob · hurt", both `#rescue worst`) does not rest. The fight line keeps its place. A band too narrow leaves the last in
-that order undrawn (`QuickButtons.fit()`, asked by `Hud.fit_fight_row()`); nothing wraps. They are kept in no file and
+that order undrawn (`QuickButtons.fit()`, asked by `Hud.fit_fight_row()`); nothing wraps. The session buttons are kept in no file and
 go when the link drops or the character leaves the game (`SessionController.forget_features()`); the node counts their
 time itself, so nothing fires afterwards (`tests/quick_buttons_smoke.gd`).
+
+The same bar holds the saved place buttons (FEAT.370). `#quick -room [ID]|-mob WORD|-item WORD [-pri N] LABEL=COMMAND` is a
+rule of core.txt (`-char`: the character's file) that stands only while the body is in that room, a mob that answers to WORD
+is there (`RoomChars.answering()`, players left out), or a thing on the ground answers to it. `QuickLine` is the one parser
+of every `#quick` line; `QuickPlaces` indexes the lines by place and word, reads the room, the occupants and the ground on
+their own signals (`HudInputs`) and hands the bar what is present (`QuickButtons.show_present()`). They rank with the
+session buttons by the same rules, counted from when they came into presence; one pushed out returns when a place frees. A
+room is stored by its lasting key (`mume:`, else `mm:`). `data/config/system/places.txt` ships the few rooms whose own text
+shows what the map's note says to work; a player's line of the same room and label wins, and an empty command is off, which
+is what `#unquick` writes for a shipped one. A change is written where it takes effect: over a button of the character's
+file or of an include it names in that file, else in core.txt. A rule, a timer or a script (`CommandEngine.rule`) changes no saved
+button, only the session's, and a saved command that names `$0` to `$9` is refused (`QuickLine.numbered_value()`).
+The options of `#quick` and `#unquick` are the words written in the command; a value filled in is a label or one option's
+single word, never an option (`CommandEngine._quick_head()`). The quick actions under the minimap (`SmartPanel`, `QuickStrip`) stay apart:
+their offers are ranked from the fight's state and can be armed, which no place line says (`tests/quick_places_smoke.gd`).
 
 The fight bar (`TargetBar`, `target_bar.gd`; FEAT.480, FEAT.592) is the MUME fight prompt and nothing else: in a fight it
 reads left to right the player's own hit points (a small bar and "66/66", or MUME's word where it gave no figures;
@@ -116,6 +132,10 @@ three lines keep no header. The command row stays at the bottom in both modes.
 
 ## Menus and the menu registry
 
+Every window that opens on its own has a name in `WindowRegistry` (`Hud.menu.windows`, FEAT.548): its owner registers the
+name, the title and how it opens, closes and reads as open, without building it. Keys, buttons, menu entries, `#window`,
+its help and its completion all go through that entry. A window that opens on a thing (a shop, a card, a container) has no name.
+
 In a drop-down the label, the key and the tick each stand in their own column: the key is drawn in the menu's key
 column as a switched-off shortcut, so the menu never acts on it (`EdgeMenu.show_key()`). A menu opened at the pointer
 (the room's, the group frames', the inventory's) opens through `WindowPlace.menu_at()`: flipped left or up at the
@@ -139,8 +159,8 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 | `World` | Offline controls for time of day (Dawn, Morning, Noon, Dusk, Night), day length (2 minutes, 10 minutes, As in MUME), weather (Clear, Cloudy, Rain, Storm, Snow, Blizzard), fog (No fog, Light fog, Dense fog), ground (Dry, Wet, Some snow, Deep snow, Frost, Frozen water), The Darkness and Changing weather. The three buttons below the minimap open time, weather and ground. |
 
 Off the menu by the user's choice (FEAT.386, ADR 0165), each still a command: the rules files (`#rules`, `#import`,
-`#export`, `#reload`; also the Keys and aliases footer), Load map XML (`#loadmap [FILE]`, or `--map=FILE` at launch) and
-Save the mob database (`#savemobs`; the database saves itself, and the mob panel has "Save database"). Settings ›
+`#export`, `#reload`; also the Keys and aliases footer), Load a map folder (`#loadmap [FOLDER]`, or `--map=FOLDER` at
+launch) and Save the mob database (`#savemobs`; the database saves itself, and the mob panel has "Save database"). Settings ›
 Profiles & Data holds Capture, Open session logs, Picture with map requests and, under Scripts, Player scripts (off as
 shipped).
 
@@ -173,8 +193,8 @@ The config files (FEAT.575, ADR 0302, 0304, 0305; `ConfigTree`, the one owner of
 what order, fact `client.config_layers`). Three levels, later wins: **system < core < character**. The same order
 answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers()`).
 
-- **System** supplies the bindings in `data/config/system/keys.txt` and the two door aliases `oe` and `ce`
-  in `aliases.txt`. A character always reads these first.
+- **System** supplies the bindings in `data/config/system/keys.txt`, the two door aliases `oe` and `ce`
+  in `aliases.txt` and the quick buttons of single rooms in `places.txt`. A character always reads these first.
 - **A character's file is the root** of what is read for that character: `config/characters/NAME.txt` under the user
   folder (NAME is `ProfileStore.plays_of()`, in small letters). It holds `#include core` and the character's own lines.
   A character with no file yet reads as a file holding `#include core` alone; with no character, `config/core.txt` is
@@ -190,9 +210,27 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
   where it stands, a removed one goes, a new one is appended to a last section `# Added in the editor` (a new
   `#include` with the file's other includes). Only `core.txt` and a character's file are written; an include file and
   the shipped files are read only, and a change to one of their lines goes into the file above.
+- **Included files stay in memory** (`ConfigTree`): a changed rule lays the files again without reading them. They are
+  read again at a reload, and a file whose `#include` is new is read then.
 - **Templates** are copied once (ADR 0359). A fresh `core.txt` teaches group chat with `gt`. Mage and warrior
   templates supply example buttons without overriding any keys. Other classes start with just `#include core`.
   Existing files stay as the player left them. Personal files use the ordinary `#import` and `#import -char` paths.
+- **The first setup** is not done while there is no `core.txt`: Create then shows `SetupPage` (the templates' own section
+  headings; Use Azazello's, Bring my own, Start empty), and Client Settings › Setup… shows it again (`SetupDialog`). Which
+  starter, other character's file or nothing a character has is `RulesChoice`, in the Profiles list, the profile's form
+  and Copy / Reset rules; `CharConfigCopy.keep()` keeps each file replaced as `.bak`, an older one as `.bak-N`.
+- **No replace without a backup**: a starter, a copy, Start empty, an import and Reset bindings go through
+  `CharConfigCopy.keep()` and `replace_all()`, which read each file written back and change nothing where a `.bak` fails.
+  They run on the writer (`IoQueue.ask()`), and their buttons are off until the answer comes.
+- **A change of a rule is written off the main thread** (`RuleSave`, one a file): `ConfigTree.save()` hands a copy of the
+  layer to the writer, saves in a row become one write, and the job reads the file again, joins what changed outside the
+  game (`InputProfile.take_outside()`), keeps a `.bak` on a clash or where lines went, and writes. `ConfigTree.saved` brings the answer back.
+  A caller that must know hands `save()` a `then`: it gets the answer of the write that holds its change.
+  A file that is there and cannot be read (`ConfigTree.whole_text()` gives null) is not saved over or replaced, and the
+  player is told; the poll keeps the rules it has. One read again with no rule left has what stood before kept as `.bak`.
+  `ConfigTree.finish()` settles what waits before a profile's rules are read; the queue's close does at exit.
+- **The import** (`ClientDocsDialog`) takes pasted text, a file or `config/import/`; `ConfigText.cleaned()` turns script
+  lines and lines that cannot be read into comments and lists them.
 - **The mirror**: `config/system/` and `config/templates/` under the user folder are copies of the shipped files, each
   under a header saying an edit there is lost. `ConfigTree.mirror()` writes them when they differ from the release;
   the game never reads them.
@@ -252,11 +290,30 @@ a shipped one would only show. Lines are heard from `MMapper.Terminal.Output` of
 runs (what that command produced: the loop bound), nor anything while no character is in the game (`CommandEngine.listening`); each run is bounded as an alias's; one firing more than
 `FIRE_LIMIT` times in `FIRE_WINDOW_S` is switched off for the session and says so.
 
+**Event rules** (FEAT.541): `#event [-char] [>label] NAME={COMMANDS}` stands in the same rule store as `#action` (layers, labels,
+includes, export). `EventNames` (`src/runtime/hud/event_names.gd`) owns the names and the `#help events` page: the client's own, the
+packages the decoder knows, and any text in the form of a kind id (the client holds no list of the kinds). `ClientEvents`
+(`src/runtime/app/client_events.gd`) hears the owners' signals (`SessionLifecycle.transitioned`, `TargetState.picked`,
+`ImportantLog.incoming`, the router's positions and `on_every`, registered after the readers, so `$gmcp` is current) and raises them
+to `CommandEngine.hear_event()`, which looks the name up in a dictionary built with the effective rules. The payload is flattened to
+`event.FIELD` by `GmcpValues.flat()`. An event heard while a command runs waits for the end of the outermost run; one heard while an
+event rule runs, a script it started included, is dropped (the loop bound; after a script's wait the fire limit bounds it).
+`target` comes when the target or its word (`TargetState.target_word()`) changed: compared at a pick and, while a rule asks for it,
+after the readers of `Char.Vitals` and `Room.Chars`; picks made while a package is handled are raised once, when its readers are done.
+`connected`, `disconnected` and `left` run outside play, with everything for MUME refused
+(`CommandEngine.withheld`, read by `CommandSink.refusal()`).
+
+**Shipped reactions** (FEAT.547; `docs/current/session-and-protocol.md`): under the rules table's Reactions filter stand the shipped
+ones too, From `system`. Edit opens their fields in the table and Save writes a `#reaction` line with only what changed; the On box
+writes `#reaction ID off` or takes it back. "Set level" in the Log's right-click menu writes a `#level` line for that line's words.
+
 **Gags, levels and marks** (FEAT.456; `docs/current/session-and-protocol.md`, "Gags and Highlights"): `#gag [-char] [>label] PATTERN` is
 Log level 0, `#level PATTERN=N` any level, `#mark PATTERN=COLOUR [bold] [pulse|notice] [{$n}]` a colour; the Transcript keeps every
 line and the player's own echoed commands are never gagged. The Log's menu ("Edit Line Fate…") opens the Edit Line Fate dialog
 (`LineFateDialog`): the line's pattern, its level, its mark, and which rule the line has now; saving writes `#gag`, `#level` and
-`#mark` lines into the Core's file. The Log & Transcript settings hold the rules table (`LogRulesTable`: All, Gags, Marks, Levels, Reactions; an On switch, Edit, Remove, + New for each). The client-wide `gags.txt`
+`#mark` lines, a new rule into the Core's file, an edited one where it stands (`CommandEngine.change_rules()`): all lines are read before
+anything changes, the new rule and the old one's end are one save, and where the file is not written the old rule is put back and the
+window says so. An edit keeps the rule's label, its on or off state and a mark's part. The Log & Transcript settings hold the rules table (`LogRulesTable`: All, Gags, Marks, Levels, Reactions; an On switch, Edit, Remove, + New for each). The client-wide `gags.txt`
 (FEAT.34) and `highlights.txt` (FEAT.43) were migrated once (`RulesMigration`, markers `rules-migrated-feat368` and
 `rules-migrated-feat456-marks`); a rule powwow's syntax cannot say (`re:`, a colour condition) is kept as a comment or listed in the report.
 
@@ -268,6 +325,17 @@ wait, tree, stop). Off as shipped; the switch is the setting `player_scripts` (S
 imported AI reply that holds `#script` or `#gd` is left out (`InputProfile.refuse_scripts()`). Scripts stop when the link drops,
 hear lines and packages only while playing, send lines and commands at most `SENDS_A_SECOND` together, and their errors are shown with file and line
 (`ClientScripts.Faults`, a Logger). The file is compiled afresh at each start; the project's strict warnings do not bind it.
+`ClientScripts.evaluate(expression)` is the one evaluator: awaited, it returns `{value, faults}` and tells the Log nothing;
+`#gd` calls it and shows both. While scripts are off it refuses every caller. Whatever stops a script (the link's end, the
+switch, the cap on sends) answers who waits for a value with a fault.
+
+**Conditions, sums and timers** (FEAT.545): `#if (EXPR) COMMAND`, `#else COMMAND` as the next command, and `#var n=(EXPR)`.
+`RuleExpression` (`src/runtime/hud/rule_expression.gd`) is the one evaluator: it reads names as tokens through
+`CommandEngine.value_of()`, so a value is never parsed, and it uses no engine `Expression`. A `#var` value in brackets that holds a bare
+word stays text. `RuleTimers` (`src/runtime/app/rule_timers.gd`) owns `#in` and `#at`: once each, the values kept at setting,
+bounds in its constants, run through `run_rule("timer LABEL", …)`, cleared by `SessionController.forget_features()` at link down and when
+the character leaves. `SendCap` holds the one cap on what actions, timers and scripts send in a second. While a rule or script runs,
+`CommandEngine.rule` names it: `CommandSink` echoes the line with it and does not count it as the player's input for the automatic commands' quiet.
 
 **Output zones** (`OutputZones`): `#show ZONE [TEXT]` shows TEXT (in an action with none, the matched line) in `log`
 (the Log, a line of the client's own), `comms`, `combat`, `group`, `info` (the console's sorted tabs; their strip is
@@ -283,13 +351,13 @@ has no place yet. A zone only shows.
 | Things | `#select [X]` (what cards and dialogs show), `#target X\|next\|prev\|ally\|friend\|kind\|label\|a\|b\|c\|clear` (whom fight commands hit), `#assist`, `#rescue [worst]`, `#card [X]`, `#take`, `#examine [X]` (a figure opens its details dialog, a thing is examined as typed) |
 | Moving | `#walk forward\|back\|left\|right\|up\|down` (camera words; compass words never turn), `#ghost DIR`, `#goto ROOM` |
 | Camera | `#view next\|prev\|first\|third\|high`, `#turn left\|right` |
-| Windows | `#mode world\|log`, `#peek NAME`, `#window map\|inventory\|sheet\|skills\|keys\|settings\|grid\|line`, `#comms [CHANNEL\|all\|only CHANNEL]`, `#dismiss`, `#leave`, `#back`, `#menu` |
+| Windows | `#mode world\|log`, `#peek NAME`, `#window [NAME [on\|off]]` (alone, the list of names; also `grid` and `line`), `#comms [CHANNEL\|all\|only CHANNEL]`, `#dismiss`, `#leave`, `#back`, `#menu` |
 | Text | `#print`, `#show ZONE [TEXT]`, `#prompt`, `#send`, `#socials` |
 | Scripts | `#script [NAME [ARGS]\|stop [NAME]\|on\|off]`, `#gd EXPRESSION` |
-| Rules | `#alias`, `#action`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
-| Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N`, `#quick N` (press button N), `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, `#unquick LABEL` |
+| Rules | `#alias`, `#action`, `#event`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
+| Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N`, `#quick N` (press button N), `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, `#quick [-char] -room [ID]\|-mob WORD\|-item WORD [-pri N] LABEL=COMMAND` (saved), `#unquick LABEL`, `#unquick -room [ID]\|-mob WORD\|-item WORD LABEL` |
 | Project | `#createticket TEXT` |
-| Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FILE]`, `#savemobs` |
+| Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FOLDER]`, `#savemobs` |
 
 What a key, a click or a menu entry runs goes through `CommandRunner.run_bound()`: a bare direction is a step
 (`Navigator.move_key()`: free travel, ghost, offline), and the action guard is on the outgoing line (spec rule 7): a
@@ -302,6 +370,10 @@ game lines wait while a window shades the world, and a printing key waits while 
 `InputProfile` is one config file read: one Client command per line, `#action` and `#gag` lines in the order they are
 tried; a later file's entries win (an action of the same label, or unlabelled the same pattern, stands in the Core's place). Cells are kept in `profile.json` `"slots"`.
 
+A cell put by a rule (`engine.rule` set) goes through `ActionButtons.exchange()`: held in memory per character over the saved cell, with the
+line's values as data, never written; the player's own `put()` on it ends it. `#action !label` is the toggle; `mark_of()` reads a switch
+cell's `on`, `off` or `gone` from `CommandEngine.switch_state()` and follows the engine's `changed`.
+
 Settings › Client Settings (`KeysDialog`, FEAT.576/578, Neon's spec 5.2) has six sub-tabs: Bindings, Aliases, Actions,
 Log, Gags & Marks, Variables and Slots & Quick. The first five are master-detail: the effective list (filtered by text and
 by layer, All / the character / Core; each row names its layer, a labelled action or gag has its ON/OFF tick in the row)
@@ -311,6 +383,11 @@ not closed) that holds Save. Slots & Quick (`SlotsPage`) shows every cell of the
 Empty, a command (label, command line, asks), an alias or a skill or spell, written through `ActionButtons.put()` and
 `put_command()`, the cells' one owner; the quick actions (`#quick`) are listed as text under it. A click on an empty cell
 opens it on that slot; the standalone SkillPicker is retired.
+The rows of the first five tabs are `RuleRows`': every line of every file with its From; `file_picker` shows one file in
+its own order under its headings (`ConfigText.places()`), `sort_picker` sorts all of them by name, by file or in file order,
+and **Show overridden** adds the lines a later file replaces, struck through. A kind with no form of its own (`#level`,
+`#mark`, `#reaction`, `#list`) is a row edited as its whole line. A renamed line is changed where it stands; a new one goes
+to the section picked; a shipped line is saved over in the character's file unless Core is picked. **Open file** opens the text.
 A Prompted binding opens `PromptField` over the command line, labelled with its label; Enter runs with the text as
 `$0`. When a key runs is `KeyPresses`' (FEAT.478): on press, unless a bound combo (`W+E`, any modifiers) names the
 key; then on release, and the combo once all its keys are up (an unbound set runs each key's own binding, in the order
@@ -538,9 +615,10 @@ them. Under the carried items the ground takes a third of the height until the p
 kept in `user://inventory_ui.cfg`. A drag becomes the MUME command it means: onto a slot `wear`/`wield`/`hold`, off one `remove`, into a
 container `put`, out of one `get`, onto the drop area `drop`; a drag of a two-mode weapon onto both Hands is
 `wield X 2`. `InventoryModel` keeps the state: `MMapper.Char` listings (`src/runtime/session/char_items.gd`) replace it
-whole. `inventory_operations.gd` serializes moves and advances them only on bridge outcomes. Nothing is forbidden in
+whole, and between them a gain stands first, as MUME lists it; what a carried thing is called in a command is
+`CharItems.carried_word()`'s answer ([What is carried, and its words](session-and-protocol.md#transcript-filter-and-quiet-reads)). `inventory_operations.gd` serializes moves and advances them only on bridge outcomes. Nothing is forbidden in
 advance: MUME's Refusal is shown. The window sends only while this client drives, its own reads wait out a fight
-and password entry, and the letters do not walk while it is open (the keypad still does). `EquipmentDoll` is the
+and password entry, and the letters do not walk while it is open (the keypad and the keys bound to `#window` still work). `EquipmentDoll` is the
 player's own 3D body turned 25° with a slot per wear place and two Hands (R, L); the same module shows an examined
 figure's equipment, view only.
 
@@ -549,7 +627,8 @@ figure's equipment, view only.
 `SmartPanel` ranks the actions offered from `data/ui/smart_panel.json` (`ActionModel.ranked()`), sends at most one
 command per press through the very function the matching button calls, and fades while MUME answers. `QuickStrip`
 shows its main action and two alternatives as three cells under the minimap while Settings › Interface › Quick
-actions is ticked (off as shipped, `quick_strip` false). The panel form on the band is kept only for tests. A
+actions is ticked (off as shipped, `quick_strip` false): its one face. A right click on a cell, the fight line's Flee
+and Rescue or the order row's Assist arms an action not possible yet; a second one on the cell takes it back. A
 blocked press is said by `ActionNotice` above the action block.
 
 ## Lower right: effects, modes and figures
@@ -645,7 +724,7 @@ Fast tier (`tests/tiers.txt`, run by `tools/verifier.sh` and gates): `client_bin
 `effects_strip_smoke`, `group_frames_smoke`, `unit_frame_smoke`, `hud_round3_smoke`, `hud_resize_smoke`,
 `inventory_model_smoke`, `inventory_operations_smoke`, `inventory_visual_smoke`, `inventory_actions_smoke`,
 `equipment_doll_smoke`, `client_actions_smoke`, `line_fates_smoke`. Map tier (unlisted): `input_routing_smoke`, `command_engine_smoke`, `key_presses_smoke`,
-`alias_buttons_smoke`, `slot_bindings_smoke`, `input_layer_smoke`, `hud_smoke`, `discovery_smoke`, `profiles_smoke`,
+`alias_buttons_smoke`, `slot_bindings_smoke`, `slot_switch_smoke`, `input_layer_smoke`, `hud_smoke`, `discovery_smoke`, `profiles_smoke`,
 `inventory_smoke`. Run one with `tools/quick_gate.sh name_smoke`. Off-screen pictures: `tools/hud_capture.gd`,
 `tools/room_card_capture.gd`, `tools/thing_card_capture.gd`, `tools/status_line_capture.gd`,
 `tools/login_capture.gd`, `tools/quick_actions_capture.gd`.

@@ -18,6 +18,7 @@ var catalogue := MapCatalogue.new()
 var body_room: String = "street"
 var serial: int = 0
 var ran: Array[String] = []
+var mume: Array[String] = []
 
 func feed(package: String, payload: Variant) -> void:
 	link.feed([[package, payload]])
@@ -38,6 +39,8 @@ static func worn(name: String, slot: String, label: String, two: bool = false) -
 
 func carry(listed: Array) -> void:
 	feed("MMapper.Char.Inventory", {"owner": "you", "peek": false, "items": listed})
+	if quiet.out.get("text", "") == "inventory":
+		answer_quiet("done", [])
 	inventory.window.refresh()
 
 func wear(listed: Array) -> void:
@@ -98,6 +101,7 @@ func run() -> void:
 	check_oil()
 	check_shop()
 	check_more_actions()
+	check_counted_anew()
 	await check_loot()
 	await check_nothing_worn()
 	await check_sync()
@@ -120,6 +124,7 @@ func build() -> void:
 	items = CharItemsScript.new()
 	items.listen(link)
 	app.add_child(items)
+	items.set_process(false)
 	quiet = QuietRead.new()
 	quiet.send_package = func(package: String, payload: Dictionary) -> void: link.send_package(package, payload)
 	quiet.may_send = func() -> bool: return true
@@ -572,11 +577,16 @@ func check_shop() -> void:
 		"text": ["A troll has arrived."], "unanswered": true})
 	check(window.status.text == "1 of 3 sold. No clear answer for the next one. It may have been sold. Check your purse and inventory.",
 		"an unclear sale says so: %s" % window.status.text)
+	before = trade_requests().size()
+	check(not inventory.ask_keeper("mend", drag_of("inventory", 0)) and trade_requests().size() == before and window.status.text == CharItemsScript.READING,
+		"nothing carried is named to the keeper until the list came again, and the window says so: %s" % window.status.text)
+	carry([thing("a great helm"), thing("a loaf of bread", 3)])
 	inventory.ask_keeper("mend", drag_of("inventory", 0))
 	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.mend", "status": "cancelled", "step": 1, "steps": 1, "reason": "cancelled", "unanswered": true})
 	check(window.status.text == "No clear answer. It may have been mended. Check your purse and inventory.", "an unclear mend too: %s" % window.status.text)
 	# The shop window's Offer is the same request, its words in the status line, never in the row (a general shop buys a helm).
 	body_room = "market"
+	carry([thing("a great helm"), thing("a loaf of bread", 3)])
 	trade.open_shop("Angdil")
 	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.list", "status": "done"})
 	trade.shop.show_tab("yours")
@@ -628,6 +638,189 @@ func check_more_actions() -> void:
 	inventory.window.context_menu.hide()
 	state(0)
 
+# -- FIX.1512: MUME counts what is carried anew after every change ----------------------------------
+
+const WAYS: PackedStringArray = ["drop", "give", "put", "wear", "sell from the menu", "sell by a drag", "offer", "sell in the shop"]
+const LISTED: Array[String] = ["a great helm", "a long sword", "a pot helm"]
+
+func meant(selector: String) -> String:
+	var word: String = selector.trim_prefix("inventory.")
+	var nth: int = 1
+	if "." in word:
+		nth = int(word.get_slice(".", 0))
+		word = word.get_slice(".", 1)
+	for named: String in mume:
+		if inventory.classifier.answers(named, word):
+			nth -= 1
+			if nth == 0:
+				return named
+	return ""
+
+func mume_lists() -> void:
+	carry(mume.map(func(named: String) -> Dictionary: return thing(named)))
+
+func mume_lists_again() -> void:
+	mume_lists()
+	if items.carried_doubted:
+		mume_lists()
+
+func mume_gives(action: String, named: String) -> void:
+	mume.push_front(named)
+	feed("MMapper.Char.Item", {"action": action, "item": named, "text": "Ok."})
+
+func mume_takes(action: String, named: String) -> void:
+	mume.erase(named)
+	feed("MMapper.Char.Item", {"action": action, "item": named, "text": "Ok."})
+
+func deal(kind: String, named: String) -> void:
+	if kind == "buy":
+		mume.push_front(named)
+	else:
+		mume.erase(named)
+	feed("MMapper.Shop.Deal", {"kind": kind, "keeper": "Angdil", "amount_copper": 136, "items": [named], "said": "Thanks."})
+
+func words_sent(way: String, index: int, named: String) -> Array[String]:
+	var window: Variant = inventory.window
+	var mark: int = link.sent.size()
+	var asked: int = trade_requests().size()
+	match way:
+		"drop":
+			window.transfer(drag_of("inventory", index), {"role": "ground"})
+		"give":
+			window.transfer(drag_of("inventory", index), {"role": "recipient", "tab": "10"})
+			window.leave_give()
+		"put":
+			window.drop(window.slot_cell("belt", 0), drag_of("inventory", index))
+		"wear":
+			var cell: Control = window.doll.hand("right") if named.ends_with("sword") else window.doll.cell("head")
+			window.transfer(drag_of("inventory", index), cell.target())
+		"sell from the menu":
+			choose("inventory", index, "Sell")
+		"sell by a drag":
+			window.transfer(drag_of("inventory", index), window.sell_cell.target())
+		"offer":
+			inventory.ask_keeper("value", drag_of("inventory", index))
+		"sell in the shop":
+			for target: String in trade.shop.yours_controls.keys():
+				if str(trade.shop.yours_controls[target]["item"]["name"]) == named:
+					trade.shop.pick_yours(target)
+					trade.shop.sell_ticked.pressed.emit()
+					break
+	var words: Array[String] = []
+	for line: String in since(mark):
+		words.append(line.get_slice(" ", 1))
+	for request: Array in trade_requests().slice(asked):
+		var payload: Dictionary = request[1]
+		for word: Variant in payload.get("items", [payload.get("item")]):
+			words.append(str(word))
+		feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": payload["action"], "status": "done", "text": []})
+	return words
+
+func press_all(after: String, sure: Array[String], sure_in_shop: Array[String]) -> void:
+	for way: String in WAYS:
+		var went: Array[String] = []
+		for index: int in range(inventory.model.inventory.size()):
+			var named: String = str(inventory.model.inventory[index]["name"])
+			for word: String in words_sent(way, index, named):
+				check(meant(word) == named, "%s, then %s: %s is meant and MUME takes %s (%s)" % [after, way, named, meant(word), word])
+				went.append(named)
+		went.sort()
+		var expected: Array[String] = (sure_in_shop if way == "sell in the shop" else sure).duplicate()
+		expected.sort()
+		check(went == expected, "%s, then %s: what may be named is %s: %s" % [after, way, expected, went])
+
+func check_counted_anew() -> void:
+	state(0)
+	body_room = "market"
+	inventory.open()
+	inventory.window.sell_cell.visible = true
+	wear([worn("a sable pouch", "belt", "worn on belt")])
+	mume.assign(LISTED)
+	mume_lists_again()
+	trade.open_shop("Angdil")
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.list", "status": "done"})
+	trade.shop.show_tab("yours")
+	var sword: Array[String] = ["a long sword"]
+	var sword_and_pot: Array[String] = ["a long sword", "a pot helm"]
+	var sword_and_great: Array[String] = ["a great helm", "a long sword"]
+	var none: Array[String] = []
+	var cases: Array[Array] = []
+	for action: String in ["get", "receive", "remove"]:
+		cases.append(["%s a helm" % action, mume_gives.bind(action, "a steel helm"), sword, sword])
+	for action: String in ["wear", "put", "drop", "give"]:
+		cases.append(["%s a helm" % action, mume_takes.bind(action, "a great helm"), sword_and_pot, sword_and_pot])
+	cases.append(["one helm for another", swap_helms, sword, sword])
+	cases.append(["a helm typed for", type_get.bind("observed"), sword, sword])
+	cases.append(["a get nobody saw answered", type_get.bind("unknown"), none, none])
+	cases.append(["a helm bought", deal.bind("buy", "a steel helm"), sword, sword])
+	cases.append(["a helm sold", deal.bind("sell", "a great helm"), sword, sword_and_pot])
+	cases.append(["one of two sold", sell_two.bind("refused", false), sword, sword_and_great])
+	cases.append(["a sale without a clear answer", sell_two.bind("stopped", true), none, none])
+	press_all("the list", LISTED, LISTED)
+	for one: Array in cases:
+		wear([worn("a sable pouch", "belt", "worn on belt"), worn("a steel helm", "head", "worn on head")])
+		mume.assign(LISTED)
+		mume_lists_again()
+		var change: Callable = one[1]
+		var sure: Array[String] = one[2]
+		var sure_in_shop: Array[String] = one[3]
+		change.call()
+		press_all(str(one[0]), sure, sure_in_shop)
+		check(items.carried_doubted and inventory.window.container_note.text == CharItemsScript.READING,
+			"%s: the window says that it reads the list again: %s" % [one[0], inventory.window.container_note.text])
+	mume_lists_again()
+	press_all("the list again", mume, mume)
+	one_sale_at_a_time()
+	trade.close_all()
+	body_room = "street"
+	a_gain_between_two_copies()
+	inventory.close()
+
+func swap_helms() -> void:
+	mume_takes("drop", "a great helm")
+	mume_gives("get", "a steel helm")
+
+func type_get(status: String) -> void:
+	mume.push_front("a steel helm")
+	var replies: Array[Dictionary] = []
+	if status == "observed":
+		replies.append({"action": "get", "item": "a steel helm", "text": "You get a steel helm."})
+	answer("get helm", status, replies)
+
+func sell_two(status: String, unanswered: bool) -> void:
+	trade.sell_carried(["2.helm", "helm"])
+	var id: String = trade.state.current
+	deal("sell", "a pot helm")
+	feed("MMapper.Trade.Operation", {"id": id, "action": "shop.sell", "status": status, "step": 2, "steps": 2, "reason": status,
+		"text": [], "unanswered": unanswered})
+
+func one_sale_at_a_time() -> void:
+	mume.assign(LISTED)
+	mume_lists_again()
+	var before: int = trade_requests().size()
+	inventory.sell_item(drag_of("inventory", 0))
+	inventory.sell_item(drag_of("inventory", 0))
+	inventory.sell_item(drag_of("inventory", 2))
+	check(trade_requests().size() == before + 1, "a second Sell before the first is answered asks nothing: %s" % [trade_requests().slice(before)])
+	var id: String = trade.state.current
+	deal("sell", "a great helm")
+	feed("MMapper.Trade.Operation", {"id": id, "action": "shop.sell", "status": "done", "text": []})
+	inventory.sell_item(drag_of("inventory", 0))
+	check(trade_requests().size() == before + 1, "nor does one for the helm that is gone, though another helm answers to its word")
+	mume_lists_again()
+
+func a_gain_between_two_copies() -> void:
+	state(5)
+	carry([thing("a loaf of bread", 2), thing("a long sword")])
+	var mark: int = link.sent.size()
+	inventory.window.transfer(drag_of("inventory", 0), {"role": "ground"})
+	answer("drop bread", "observed", [{"action": "drop", "item": "a loaf of bread", "text": "You drop a loaf of bread."},
+		{"action": "receive", "item": "a slice of bread", "text": "A baker gives you a slice of bread."}])
+	check(since(mark) == ["drop bread"] and not inventory.operations.active, "bread received between two drops: the second is not sent: %s" % [since(mark)])
+	check(inventory.window.status.text.contains("Something new came into your inventory"), "and the window says why: %s" % inventory.window.status.text)
+	inventory.operations.cancel()
+	state(0)
+
 # -- FIX.819: looting from the window --------------------------------------------------------------
 # A corpse lying here has Look in and Get all in the Ground drawer's menu; Look in opens its tab and asks for it; its
 # listing (MMapper.Char.Container where "here", kept by RoomContents) fills the tab; a row dragged to the carried list
@@ -669,8 +862,12 @@ func check_nothing_worn() -> void:
 	state(7)
 	inventory.open()
 	var asked: Array[String] = []
-	for lap: int in range(6):
+	for lap: int in range(8):
 		await settle(2)
+		if quiet.out.get("text", "") == "inventory":
+			asked.append("inventory")
+			carry([thing("a pair of leather boots"), thing("a long sword"), thing("a loaf of bread")])
+			continue
 		if not inventory.operations.active:
 			break
 		var command: String = inventory.operations.command
@@ -679,9 +876,6 @@ func check_nothing_worn() -> void:
 		feed("MMapper.Char.Command", {"id": id, "command": command, "status": "pending"})
 		if command == "equipment":
 			feed("MMapper.Char.Equipment", {"owner": "you", "items": []})
-		elif command == "inventory":
-			feed("MMapper.Char.Inventory", {"owner": "you", "peek": false, "items": [thing("a pair of leather boots"),
-				thing("a long sword"), thing("a loaf of bread")]})
 		feed("MMapper.Char.Command", {"id": id, "status": "observed"})
 	check(not inventory.operations.active and inventory._recovery_commands.is_empty() and asked.size() >= 2
 		and asked[0] == "equipment" and asked[1] == "inventory", "nothing worn: the refresh on opening ends: %s" % [asked])
@@ -731,8 +925,10 @@ func answer(command: String, status: String, replies: Array[Dictionary], lines: 
 
 func drain() -> void:
 	for lap: int in range(10):
-		if inventory.operations.active and inventory.operations.command in ["equipment", "inventory", "examine", "look"]:
+		if inventory.operations.active and inventory.operations.command in ["equipment", "examine", "look"]:
 			answer(inventory.operations.command, "observed", [])
+		elif quiet.out.get("text", "") == "inventory":
+			carry(items.inventory.duplicate(true))
 		await settle(2)
 		if not inventory.operations.active and lap > 1:
 			return
@@ -765,22 +961,23 @@ func check_sync() -> void:
 
 	window.transfer(drag_of("equipment", 0), {"role": "inventory", "index": -1})
 	check(last_sent() == "remove torch", "sync: the torch back to the carried list removes it: %s" % last_sent())
-	check(in_hands().is_empty() and carried() == ["a dagger", "a torch?"], "sync: it shows carried at once, pending: %s %s" % [in_hands(), carried()])
+	check(in_hands().is_empty() and carried() == ["a torch?", "a dagger"], "sync: it shows carried at once, pending: %s %s" % [in_hands(), carried()])
 	answer("remove torch", "observed", [{"action": "remove", "item": "a torch", "text": "You stop using a torch."}])
-	check(in_hands().is_empty() and carried() == ["a dagger", "a torch"], "sync: and settles on MUME's answer: %s %s" % [in_hands(), carried()])
+	check(in_hands().is_empty() and carried() == ["a torch", "a dagger"], "sync: and settles on MUME's answer: %s %s" % [in_hands(), carried()])
 
-	window.transfer(drag_of("inventory", 1), window.doll.hand("left").target())
+	window.transfer(drag_of("inventory", 0), window.doll.hand("left").target())
 	answer("hold torch", "observed", [{"action": "light", "item": "a torch", "text": "You light a torch."}])
 	check(in_hands() == ["a torch"] and carried() == ["a dagger"], "sync: another wording of the reply settles the move once: %s %s" % [in_hands(), carried()])
+	carry([thing("a dagger")])
 
 	window.transfer(drag_of("equipment", 0), {"role": "inventory", "index": -1})
 	inventory.close()
 	check(inventory.model.equipment.size() == 1 and inventory.model.inventory.size() == 1, "sync: closing before the answer puts the shown move back: %s" % [inventory.model.equipment])
 	feed("MMapper.Char.Item", {"action": "remove", "item": "a torch", "text": "You stop using a torch."})
 	inventory.open()
-	check(in_hands().is_empty() and carried() == ["a dagger", "a torch"], "sync: a reply arriving while closed shows on reopening, once: %s %s" % [in_hands(), carried()])
+	check(in_hands().is_empty() and carried() == ["a torch", "a dagger"], "sync: a reply arriving while closed shows on reopening, once: %s %s" % [in_hands(), carried()])
 	check(inventory.operations.active and inventory.operations.command == "equipment", "sync: reopening asks for the equipment: %s" % inventory.operations.command)
-	window.transfer(drag_of("inventory", 1), window.doll.hand("left").target())
+	window.transfer(drag_of("inventory", 0), window.doll.hand("left").target())
 	check(in_hands() == ["a torch?"] and carried() == ["a dagger"], "sync: a move queued behind that read shows at once: %s %s" % [in_hands(), carried()])
 	await drain()
 	check(last_sent() == "hold torch" and in_hands() == ["a torch?"] and carried() == ["a dagger"], "sync: it goes once the read ends, shown once: %s %s %s" % [last_sent(), in_hands(), carried()])
