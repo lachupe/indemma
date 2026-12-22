@@ -586,7 +586,7 @@ def local_boundary(w, rid, side, ignore_exit=False, land=NO_LAND):
     doorway_home = bool(home) and "DOOR" not in entry.get("flags", ()) and is_doorway(w, rid, side)
     opening = p.visible_exit(entry)
     door = opening and ("DOOR" in entry.get("flags", ()) or is_door(w, rid, side))
-    t = c.field(rid, "terrain", "FIELD")
+    t = w.floors.water_terrain(rid, "FIELD")
     kind = "none"
     town_edge = False
     unstated = False
@@ -615,7 +615,7 @@ def local_boundary(w, rid, side, ignore_exit=False, land=NO_LAND):
         if t in WATER and not rocky_bank(w, rid):
             across = layout.beside(rid, side)
             for n in across:
-                if terrain(w, n) not in p.WATERY and not rocky_bank(w, n) and not town_open(w, n):
+                if p.water_terrain(w, n) not in p.WATERY and not rocky_bank(w, n) and not town_open(w, n):
                     kind = "hedge"
             if not across and layout.frame_of(rid) == WORLD and land.land_at(w, rid, side, cell_beside(w, rid, side)):
                 kind = "hedge"
@@ -751,7 +751,7 @@ def doorless_wall(w, rid, other, side):
 
 
 def water_one_way(w, rid, land_room):
-    return terrain(w, rid) in p.WATERY and terrain(w, land_room) not in p.WATERY
+    return p.water_terrain(w, rid) in p.WATERY and p.water_terrain(w, land_room) not in p.WATERY
 
 
 def hand_none(w, rid, side, neighbours):
@@ -821,7 +821,7 @@ def named_wall(w, rid, side, neighbours):
             continue
         rooms.append(other)
         faces.append((side + 2) % 4)
-    if any(terrain(w, r) in WET for r in rooms):
+    if any(p.water_terrain(w, r) in WET for r in rooms):
         return ""
     inside = any(p.is_indoor(w, r) or look_sky(w, r) != "open" for r in rooms)
     built = any(p.built_room(w, r) for r in rooms)
@@ -971,7 +971,7 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
 
 def quay_sides(w, rid, land=NO_LAND):
     front = p.waterfront(w, rid)
-    if str(front.get("kind", "")) != "quay" or terrain(w, rid) in p.WATERY or p.is_indoor(w, rid):
+    if str(front.get("kind", "")) != "quay" or p.water_terrain(w, rid) in p.WATERY or p.is_indoor(w, rid):
         return []
     found = []
     for side in range(4):

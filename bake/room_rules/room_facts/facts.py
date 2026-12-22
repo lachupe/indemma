@@ -124,7 +124,7 @@ def room_of(w, rid):
         "pool": water.pool_shape(w, rid),
         "maze": w.maze.is_maze(rid),
         "shire": p.region_around(w, [rid]) in p.SMIAL_REGIONS,
-        "watery": terrain in p.WATERY,
+        "watery": p.water_terrain(w, rid) in p.WATERY,
         "wall_look": look.wall_look(materials),
         "wall_tint": colour(look.wall_tint(materials, "")),
         "tint_by_culture": look.tint_by_culture(materials),
