@@ -14,6 +14,7 @@ implementers: ["873b9f1d-310f-45ef-867d-815f00dfdacd"]
 landed: "29638f99f894 2026-12-20"
 stage: "shots"
 stage_note: "Verifier \u00b7 visual \u00b7 from 1647 looking east the far plane is land save the north-east sea band; frame_land_made_up_smoke check_far_runs passes \u00b7 capture --queue"
+requests: ["MAPEDIT.1465"]
 ---
 
 # FIX.1288 — Instance far plane: a side of a frame's land turns to sea to the horizon when one border point is sea (Grey Havens east, MAPEDIT.1465)
@@ -54,3 +55,7 @@ Capture rooms: 1647
 ## Left open by the review 2026-12-22
 
 The code and the smoke are right by reading. Missing: the picture from 1647 with the camera stored in MAPEDIT.1465; a sea band stays in the north-east by design, so only the picture tells whether the east reads as land. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
+
+## Request link 2026-12-22
+
+the user's report is the ticket's request (requests MAPEDIT.1465)
