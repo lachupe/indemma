@@ -85,3 +85,7 @@ The user, verbatim: "Everything you mentioned and anything else you might need t
 ## Review, 2026-12-22
 
 Two looks by a fresh reviewer, findings in <storage>/play-server/review/findings.md. First look: do not land (a line break inside one line passed the relay by its first word). Fixed in 75ae872309 and after it; second look: LAND for FEAT.707 and FIX.1340, given the two smokes and the plans whole-session and data-flow pass. The live line now says what the tool does when the player leaves: it never types a way out by itself, MUME forbids that; it records the moment and lets only the way out pass. The plan spam-in-replies checks how the client reads replies between other text (user, 2026-12-21: "My BIGGEST concern is handling of the mume responses, which are ambiguous or in the spam"); its reds belong to FIX.1406 and FEAT.715, not to this ticket. Left for later: two starts of one name at the same moment, a masked name cut across two chunks, unfiltered control characters in the terminal view of changed values.
+
+## Hand-over, 2026-12-22
+
+feat/707-play-server @ 5456c30309, main 4d94045b67 merged in, no bake. room_tiles_smoke and kit_load_smoke pass; tests.test_play_server and tests.test_status_play 40 pass; the plans whole-session (12 steps) and data-flow (10 steps) pass with the real client against the stand-in MUME, nobody present; fresh review: LAND after two looks. No single gate, by the coordinator's rule of the night. Open: the attended login and the look-only session on mume.org need the player.
