@@ -56,31 +56,37 @@ Approach (e3c9d3d216, runtime code only): `NatureMeshes.light_from_own_levels()`
 
    Memory held grows by about 2.2 MB (the made meshes); the 13.28 MB are held already, only now sampled. None of the 19 has a low picture in `meshy_texture_variants.json`, so Model textures Low changes nothing here; 512 px copies would sample about 3.3 MB.
 3. **Tests.** `tree_kit_switch_smoke` and `graphics_settings_smoke` held the swap. The first now expects the middle level where a tree has levels; the second checks the swap on pieces without levels. New in `far_levels_smoke`: for every piece the light kit swaps, start level, far level, material, height and foot.
-4. **Switch distances** (from the code; Laptop has Small props Near, so a level comes in once its error is under 6 px of the output, 1080 high). Nothing is finer than the middle level, so it holds however close the eye is. The far level comes in at 3.75 x the stand-in's height from the map camera and 1.88 x from the character's eyes, measured to the nearest point of the room's batch, further where an instance is scaled over 1, at a quarter of that outside the near window:
+4. **Switch sizes** (after the review, B1). `lod_keys()` multiplies by the preset's threshold, so a level takes over at a stated height on the screen on every preset: 200 and 66 px, and 130 px for the far level of a tree that starts at its middle level (`PIXELS_FROM_MIDDLE`). Before that it was 6 times as much on Laptop: 396 px. The size counts the tree at its model's size: `FarLevels.bias_of()` never goes under 1, so a tree at a third of its model's size changes at 43 px, not 130.
 
-| stand-in height | trees | map camera | eyes |
-|---|---|---|---|
-| 7 m | holly, yew | 26 m | 13 m |
-| 10 m | willow | 37 m | 19 m |
-| 12 m | oak, beech, elm, ash | 45 m | 23 m |
-| 14 m | birch, poplar, firs | 52 m | 26 m |
-| 24 m | mallorn | 90 m | 45 m |
+Which level the rooms' own trees draw on Laptop, calculated from the shipped places (1920x1080, tilt 0.8, 5 rooms round, forest between the rooms and PERF.178 not counted). Cells: middle / far trees, triangles, against today's stand-ins:
 
-   The camera stands 29 m off at zoom 21, 55 m at zoom 40, 151 m at zoom 110. So zoom 40 and 110 draw almost only far levels; the middle level's cost shows at zoom 21 and from the eyes. At that switch a 12 m oak is still 396 px tall. PERF.178's zoom rule multiplies the same bias by the dial's share, so shrunken trees switch nearer.
+| room, zoom | trees | today | 396 px (first version) | 66 px | 130 px | 200 px | 130 px at the tree's real size |
+|---|---|---|---|---|---|---|---|
+| 8778, 21 | 18 | 13,426 | 18/0, 35,142, 2.6x | 18/0, 35,142, 2.6x | 18/0, 35,142, 2.6x | 18/0, 35,142, 2.6x | 18/0, 35,142, 2.6x |
+| 8778, 40 | 68 | 46,924 | 29/39, 69,184, 1.5x | 68/0, 132,827, 2.8x | 68/0, 132,827, 2.8x | 68/0, 132,827, 2.8x | 8/60, 33,179, 0.7x |
+| 8778, 110 | 254 | 172,417 | 0/254, 74,911, 0.4x | 254/0, 496,003, 2.9x | 68/186, 188,433, 1.1x | 14/240, 98,459, 0.6x | 0/254, 74,911, 0.4x |
+| 116267, 21 | 149 | 107,932 | 149/0, 253,589, 2.3x | 149/0, 253,589, 2.3x | 149/0, 253,589, 2.3x | 149/0, 253,589, 2.3x | 149/0, 253,589, 2.3x |
+| 116267, 40 | 342 | 253,476 | 189/153, 360,775, 1.4x | 342/0, 593,120, 2.3x | 342/0, 593,120, 2.3x | 335/7, 581,528, 2.3x | 329/13, 585,281, 2.3x |
+| 116267, 110 | 873 | 566,568 | 0/873, 256,004, 0.5x | 873/0, 1,431,444, 2.5x | 443/430, 845,908, 1.5x | 78/795, 358,556, 0.6x | 284/589, 652,376, 1.2x |
+
+   The last column needs `bias_of()` to go under 1, which would change Balanced and Full too: not done, a choice.
+   Balanced and Full: threshold 1, so every key is what it was. The four Tevy shrubs on the light presets (props of the kind bush, 0.9 to 1.4 m tall): the full model (8,388 to 14,460 triangles) now within 3 to 5 m of the character's eyes, the middle one to 10 to 16 m; before, the far level from about 2 m. From the map camera at zoom 21 juniper and bilberry draw their middle level (about 2,700), hazel and heather the far one as before; from zoom 40 all draw the far one. The drawn bushes (`BUSH_LOD_ERROR`) have the same mistake and are unchanged: a ticket of its own.
+5. **Missing levels** (B2). Without every level file the piece is its stand-in; a level that exists but cannot be read gives no mesh, never the full model.
+6. **Width** (B3). `NatureMeshes.drawn_radius_of()` is the one answer for the game's own code (15 uses in 8 files), and the registry forbids `NatureKit.radius_of(` there. No baked place moves. Placed in play, so they may shift on the light kit: hung crowns, border trees, props without a baked place, small trees cleared under a prop, spacing in the forest between rooms.
 
 Weighted by the 128,964 trees placed in the light kit: stand-in 668 triangles, middle 1,879 (2.8 times), far 294 (0.44 times). Stand-ins also get coarser made levels far off, so 0.44 is an upper bound of the gain there.
 
 Stand-ins no longer drawn, for removal if the trial stays (their rows still give the light kit's heights, so rows and files go only together with a bake): Light_Tree_Broadleaf, _Slender, _Fir, _Round_Dark, _Mallorn, _Pine, _Willow, _Dead_Spreading, _Dead_Tall, _Young. Light_Tree_Ancient_Giant stays: Tree_Ancient_Giant has no levels.
 
-Before any run or trial: 36 of the 38 level files are not in the store (the props pack at FEAT.321's tip holds the oak's two). Where a level file is missing the light kit draws the full model of 5,400 to 11,600 triangles.
+Before any run or trial: 36 of the 38 level files are not in the store (the props pack at FEAT.321's tip holds the oak's two). Until they are, those trees stay stand-ins on the light kit.
 
 ## Handoff / resume
 
 Updated: 2026-12-22, before any Godot run
-Commit: e3c9d3d216 on feat/728-laptop-trees-1222 (on d004b39c97)
+Commit: 0d029a629a on feat/728-laptop-trees-1222
 Implemented: the light kit's start at the middle level, the two loaders, tests, docs and the facts row
 Validation: test_fact_owners, test_plant_levels, test_data_not_code pass; facts check clean; merges clean with main and perf/dial-lod-1222. No Godot test, parse check, gate, picture or measurement yet
-Next action: after the bake, copy the level files, import, run the smokes named under Validation, then the quick gate
+Next action: merge feat/321-all-tree-levels-1222 once it holds FIX.1413 and drop the outline lines of _with_own_levels(); after the bake, copy the level files, import, run the smokes under Validation, the quick gate, a new review
 Blockers / unverified: looks and FPS on the laptop; wider crowns of yew, leaning dead tree and young fir; thinner woods of beech and ash
 
 ## Request and decision 2026-12-22
