@@ -60,6 +60,46 @@ class Folder(unittest.TestCase):
         return fn
 
 
+class PresentOnly(Folder):
+    """A look-ahead's last verify, after a step crashed (BAKE.173): only a check that needs nothing of that step is judged."""
+
+    def judge(self, checks, unwritten=()):
+        with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
+            pieces = checks_module.Present(["gone.json"], unwritten, store=store)
+            pieces.folder = os.path.abspath(self.folder)
+            records, said = [], io.StringIO()
+            with redirect_stdout(said):
+                for name, fn in checks:
+                    pieces.run(name, lambda fn=fn: fn(records), records)
+            pieces.done()
+            kept = store.reader().all(checks_module.VERDICTS[checks_module.RELEASE])
+        self.assertEqual(dict(kept), {})
+        return records, said.getvalue(), pieces
+
+    def test_a_check_that_opens_or_asks_for_a_missing_file_is_named_and_not_judged(self):
+        records, said, pieces = self.judge([("whole", self.check("whole", ["a.json"])), ("opens", self.check("opens", ["a.json", "gone.json"])),
+                                            ("asks", self.check("asks", ["b.json", "?gone.json"]))])
+        self.assertEqual([row["check"] for row in records], ["whole"])
+        self.assertEqual((pieces.ran, pieces.reused), (["whole"], ["opens", "asks"]))
+        self.assertIn("asks: not judged, no step made gone.json", said)
+        self.assertNotIn("FAIL", said)
+
+    def test_a_check_of_an_unwritten_piece_kind_is_not_judged(self):
+        def reads_pieces(records):
+            with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
+                store.reader().all("drawn")
+            records.append({"check": "pieces", "ok": False, "count": 1, "line": ""})
+        self.assertEqual(self.judge([("pieces", reads_pieces)], ["drawn"])[0], [])
+        self.assertEqual([row["ok"] for row in self.judge([("pieces", reads_pieces)], ["other"])[0]], [False])
+
+    def test_a_check_that_breaks_by_itself_fails_and_the_next_one_runs(self):
+        def breaks(_records):
+            raise KeyError("room")
+        records, said, _pieces = self.judge([("breaks", breaks), ("whole", self.check("whole", ["a.json"]))])
+        self.assertEqual([(row["check"], row["ok"]) for row in records], [("breaks", False), ("whole", True)])
+        self.assertIn("FAIL: breaks: the check broke: KeyError", said)
+
+
 class Verdicts(Folder):
     def verify(self, checks):
         store = Store(os.path.join(self.tmp, "store.sqlite"))
