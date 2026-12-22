@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 verification: {"visual": "108901 north: closed a mossy, vine-covered boulder fills the gap; opened the gap is free from both rooms"}
 topic_plan: "self"
 fast_check: "rule test: no opened boulder overlaps its gap"
 deep_check: "landing gate and pictures"
+implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+stage: "in-progress"
+branch: "fix/client-bundle-mapedits-1222"
+worktree: "mume3d-fixmeclient"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-fixmeclient", "branch": "fix/client-bundle-mapedits-1222", "started": "2026-12-22T02:29:09Z"}
 ---
 
 # FIX.1351 — A round-boulder door rolls only a little, stays in its gap, and is a pale plain stone

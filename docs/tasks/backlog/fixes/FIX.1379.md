@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 verification: {"judgement": "The user says yes to one picture at 101448: floor and walls within about three body lengths read clearly, the backdrop stays darker"}
 topic_plan: "self"
 fast_check: "rule test on the light values"
 deep_check: "one picture for the user"
+implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+stage: "in-progress"
+branch: "fix/client-bundle-mapedits-1222"
+worktree: "mume3d-fixmeclient"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-fixmeclient", "branch": "fix/client-bundle-mapedits-1222", "started": "2026-12-22T02:29:11Z"}
 ---
 
 # FIX.1379 — The light the player carries is too weak under rock

@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 verification: {"visual": "9581 north shows no diamond outline; 117078 shows a trade sign on a bracket or a board; symbols read at play distance"}
 topic_plan: "self"
 fast_check: "rule test: warning and trade sign on installed models"
 deep_check: "landing gate and pictures"
+implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+stage: "in-progress"
+branch: "fix/client-bundle-mapedits-1222"
+worktree: "mume3d-fixmeclient"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-fixmeclient", "branch": "fix/client-bundle-mapedits-1222", "started": "2026-12-22T02:29:11Z"}
 ---
 
 # FIX.1362 — Every sign in the game is a modern diamond board: use the installed medieval sign models
