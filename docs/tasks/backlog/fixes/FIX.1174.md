@@ -1,7 +1,7 @@
 ---
 id: "FIX.1174"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "48486dd6a13f 2026-12-17"
 implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 review: {"reviewer": "fresh Claude (Sonnet) reviewer", "day": "2026-12-17", "sha": "0cc4c6f2e2", "verdict": "land", "check": ["space_shell_smoke"], "source": "<storage>/reviews/claude/fix-1174-miniature-walls.md, last delta b82821a18b..0cc4c6f2e2: VERDICT LAND", "landed": "48486dd6a13f 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["58af840149f616f500ed6ef091120bc2"]
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+visual_proof: {"landed": "48486dd6a13f 2026-12-17", "scope": "bdc39ed2744419d9c358bfd9e73da80bc93db8b7ee24ca2c3c4b632b1cd7c280", "cameras": ["117078|3496.54:48.71:1256.98:348.5:39.5"], "pictures": ["<keep>/finds/after-pictures/FIX.1174/3f9a47e73e7d22279fe42bb3df1ceb8c57f574258a8321ce2d1942a65f298c97-2026-12-22-117078-player.png", "<keep>/finds/after-pictures/FIX.1174/721122203c484bbca002612bfcda3073cddb38bf5c52f2510b26e199efc1fb1e-2026-12-22-117078-overview.png"], "condition": "No interior walls visible from the street before entry or after exit", "head": "f8f05de054525a51b6ecc9060fa08fe56ebda73f", "reason": "yes: no interior walls show from the street at 120219 before entry or after exit, same camera (120219-street-before.png, 120219-street-after.png); inside 117641 they show (117641-inside.png); 117078-overview.png: roofs closed over the inn and its neighbours, no interior wall in view (release v0.3.0, independent verifier; figure moved by the console; second miniature not photographed)"}
+closed: "2026-12-22"
 ---
 
 # FIX.1174 — Hide miniature interior walls outside, reveal on entry and hide again on exit
@@ -123,3 +123,9 @@ Reopened 2026-12-22: request camera in request 58af840149f616f500ed6ef091120bc2 
 ## Request link 2026-12-22
 
 decided by the words: 'the WALLS around the pony inn are the walls of the INNER ROOMS' is the fault this ticket fixes, and its findings reproduce that report. The intake held the request for FIX.1172, which started from the same words, so both carry it (requests 58af840149f616f500ed6ef091120bc2)
+
+## Verification 2026-12-22: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1174/3f9a47e73e7d22279fe42bb3df1ceb8c57f574258a8321ce2d1942a65f298c97-2026-12-22-117078-player.png
+- <keep>/finds/after-pictures/FIX.1174/721122203c484bbca002612bfcda3073cddb38bf5c52f2510b26e199efc1fb1e-2026-12-22-117078-overview.png
