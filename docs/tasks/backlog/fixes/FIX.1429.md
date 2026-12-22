@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "no script that names a User-Agent holds an email address"}
+topic_plan: "self"
+fast_check: "tests/test_tools_conventions.py"
+deep_check: "none: one string changed, no other code reads it"
 ---
 
 # FIX.1429 — Check whether a wiki or MumeDB importer sends a personal email address as its client name
