@@ -46,4 +46,9 @@ Fast: a packer fixture test. Deep: the coordinator's next package plus one verbo
 
 - 2026-12-22: split from FIX.1418 by the Shaders track lead (the night; the user asleep): shipping every standard bake as today risks
   nothing, a wrong trim makes a player compile on first sight.
-\n## Handoff / resume\n\nUpdated: 2026-12-22\nNext action: explain the 49/36 gap (a read of the warm-up's std: keys against the caches arch created).\nBlockers / unverified: none\n
+
+## Handoff / resume
+
+Updated: 2026-12-22
+Next action: explain the 49/36 gap (a read of the warm-up's std: keys against the caches arch created).
+Blockers / unverified: none
