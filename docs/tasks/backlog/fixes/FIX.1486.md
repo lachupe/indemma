@@ -6,43 +6,40 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "a list with a misspelt set-up line stops before its first view and verify_capture.sh exits non-zero (tests/test_verify_capture_runs.py)"}
 topic_plan: "docs/plan/shader-track.md"
+fast_check: "tests/test_verify_capture_runs.py"
+deep_check: "none: a tool's own check, no picture involved"
 ---
 
 # FIX.1486 — A capture run goes on after a refused set-up line: a misspelt @hide layer hides nothing and the run still shoots every view
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: FIX.1478 review r2 (2026-12-22, finding R2-7, <storage>/topics/shaders-1221/1478-review-r2.md): a misspelt `@hide` layer only gets an error reply; the run carries on and shoots every view with nothing hidden, so a proof pair wastes a GPU run before anyone sees it.
+Outcome: tools/capture_console.gd serve() stops the run when a set-up line before the first `#view` replies `ok: false`; tools/verify_capture.sh reports it as a failed run. No change to commands sent after the first view.
+Depends on: FIX.1478 (the layers and `@hide`).
+Constraints: tools only; the capture console stays the one source of truth for what a set-up line means.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none (a tool's behaviour).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A list with `@hide figurez` stops before its first view with the refused line named, and verify_capture.sh exits non-zero.
+- A list whose set-up lines are all accepted runs as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/test_verify_capture_runs.py. Deep: none needed (a tool check).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead from FIX.1478's review r2; the proof chain checks the log for refused lines meanwhile.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none
+Implemented: none
+Validation: none
+Next action: pick up after FIX.1478 lands.
+Blockers / unverified: none
