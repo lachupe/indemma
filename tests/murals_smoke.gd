@@ -324,7 +324,7 @@ func check_every_room(catalogue: MapCatalogue, overlay: MapOverlay, keys: Dictio
 		for child: Node in ([] if props == null else props.get_children()):
 			if str(child.get_meta("kind", "")) != PropWallArt.MURAL:
 				continue
-			laid.append({"picture": str(child.get_meta("picture", "")), "plan": plan_of(child as Node3D)})
+			laid.append({"picture": picture_of(child as Node3D), "plan": plan_of(child as Node3D)})
 			for panel: Node in child.find_children("*", "MeshInstance3D", true, false):
 				if bool(panel.get_meta("fresco", false)):
 					counts["pictures"] += 1
@@ -334,7 +334,7 @@ func check_every_room(catalogue: MapCatalogue, overlay: MapOverlay, keys: Dictio
 					picture_kept(id, catalogue, Vector2((basis.x * quad.size.x).length(), (basis.y * quad.size.y).length()), texture, least)
 			for decal: Node in child.find_children("ArtOnRock", "Decal", true, false):
 				counts["rock"] += 1
-				var picture: String = str(child.get_meta("picture", ""))
+				var picture: String = picture_of(child as Node3D)
 				check(not str(NatureKit.entry_of("mural_" + picture).get("on_rock", "")).is_empty(),
 					"%s (%s): %s on rock has its prepared picture (tools/murals_on_rock.py %s)" % [id, name_of(catalogue, id), picture, picture])
 				var on_rock := decal as Decal
@@ -374,6 +374,13 @@ func plan_of(holder: Node3D) -> Rect2:
 		box = own if first else box.merge(own)
 		first = false
 	return Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+
+func picture_of(holder: Node3D) -> String:
+	var picture: String = str(holder.get_meta("picture", ""))
+	if not picture.is_empty():
+		return picture
+	var pieces: Array = holder.get_meta("pieces", [])
+	return str(pieces[0]).trim_prefix("mural_") if pieces.size() == 1 else ""
 
 func plan_apart(a: Rect2, b: Rect2) -> float:
 	var dx: float = maxf(maxf(b.position.x - a.end.x, a.position.x - b.end.x), 0.0)
