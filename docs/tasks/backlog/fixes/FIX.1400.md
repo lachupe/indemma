@@ -59,3 +59,7 @@ greenway-gorge-eyes:120469:eyes:0
 
 - ADR 0451, ADR 0054, FEAT.227, FIX.596
 - Map edits: MAPEDIT.769, MAPEDIT.955, MAPEDIT.1341 (single places, corrected by hand in the map-edit package of 2026-12-21)
+
+## Design state 2026-12-22
+
+The size of the dip is not the user's: their words are "drop the height by some, but not awfully much" (ADR 0451). 1.0 is the choice of the worker's plan and the adviser; the first pictures go to the user, who decides. Built on FIX.1347's branch; plan and room list in <storage>/topics/stabilize-1221/plans2/.
