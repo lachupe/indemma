@@ -1,15 +1,15 @@
 ---
 id: "FIX.1262"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "ca868b8dcad1 2026-12-18"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1262 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+implementers: ["Laptop performance and shader tracks (174c063e-383c-400e-b8fe-65f24f85a6a7)"]
+review: {"reviewer": "Orga reviewer subsession 2026-12-22 (Claude)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "ca868b8dca", "verdict": "land", "check": ["start_screen_smoke"], "source": "<storage>/orga-audit-1221/review-30.md", "landed": "ca868b8dcad1 2026-12-18", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1262 — Start window: Play online and Play offline wait until loading has finished
@@ -50,3 +50,14 @@ Implemented: StartScreen.set_loading, StartController.follow_loading, smoke chec
 Validation: start_screen_smoke passed locally.
 Next action: quick_gate --landing on the test machine, handover_check, PLEASE LAND.
 Blockers / unverified: no live check yet.
+
+## Independent review 2026-12-22 · ca868b8dca · Orga reviewer subsession 2026-12-22 (Claude)
+
+- reviewer: Orga reviewer subsession 2026-12-22 (Claude)
+- model: claude-opus-5-6
+- day: 2026-12-22
+- sha: ca868b8dca
+- verdict: land
+- check: start_screen_smoke
+- source: <storage>/orga-audit-1221/review-30.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
