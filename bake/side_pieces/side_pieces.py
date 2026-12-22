@@ -305,7 +305,7 @@ def geo_of(world, e, rec, runs):
 class Piece:
     """r is the footing radius (the hull T1 tests: the contact patch, half the visible radius of a round stand-in), wr the visible radius (corridor
     tests, the file), ar the half length along the side's line (the gap tests)."""
-    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "cap", "k", "shut")
+    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "cap", "k", "shut", "deep")
 
     def __init__(self, g, mesh, role, u, v, r, ar, h, yaw, col, blo, bhi, kind, lift=0.0, wr=None):
         self.mesh, self.role, self.u, self.v, self.r, self.ar, self.h, self.yaw, self.tint = mesh, role, u, v, r, ar, h, yaw, col
@@ -315,6 +315,7 @@ class Piece:
         self.z = 0.0
         self.cap = 0.0
         self.k, self.shut = 1.0, False
+        self.deep = 1.0
 
 
 def make(g, rng, kind, role, u, w, v, scale=1.0):
@@ -1434,7 +1435,7 @@ def flat(result):
             "h": np.array([p.h for p in ps]), "bhi": np.array([p.bhi for p in ps]), "lift": np.array([p.lift for p in ps]),
             "hero": np.array([p.role == "hero" for p in ps], bool), "edge": np.array(ek, np.int64), "yaw": np.array([p.yaw for p in ps]),
             "mesh": sk.mesh_index(ps, MESHES), "role": np.array([ROLES.index(p.role) for p in ps], np.uint8), "closes": np.array([census.far(sys.modules[__name__], p) for p in ps], bool),
-            "tint": np.array([p.tint for p in ps], np.int64)}
+            "tint": np.array([p.tint for p in ps], np.int64), "deep": np.array([p.deep for p in ps])}
     return keys, ps, cols
 
 

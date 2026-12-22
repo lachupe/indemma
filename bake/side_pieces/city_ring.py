@@ -507,7 +507,7 @@ def place(P, g, file, role, X, Y, out, size, foot):
     mx = mid[0] * math.cos(turn) + mid[2] * math.sin(turn)
     mz = -mid[0] * math.sin(turn) + mid[2] * math.cos(turn)
     u, v = g.uv(X, Y)
-    p = sk.piece(P, g, sk.mesh_name(file), role, u, v, size[0], size[1], turn, sk.look_of(LOOK), SHADE, foot + mid[1], False)
+    p = sk.piece(P, g, sk.mesh_name(file), role, u, v, size[0], size[1], turn, sk.look_of(LOOK), SHADE, foot + mid[1], False, scale[2])
     p.x, p.y = X + mx, Y - mz
     return p
 

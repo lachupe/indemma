@@ -96,6 +96,16 @@ class Scaled(unittest.TestCase):
             self.assertLessEqual(abs(p.z - float(ground.at(p.x, p.y))), p.h + 1e-6, "every piece stands on the real land")
         self.assertAlmostEqual(max(p.h for p in ps), widest * s)
 
+    def test_a_kit_module_shrinks_alike_along_up_and_across(self):
+        g, s = side(), 0.167
+        gv = sm.virtual(sp, g, s)
+        whole = [sk.piece(sp, gv, "kit:cavekit/template-wall", role, u, 0.0, 4.0, 4.1, gv.dir, 0, 1, 10.0, False, deep)
+                 for role, u, deep in (("kit_wall", 2.0, sk.FACE_DEPTH), ("kit_lining", 6.0, 1.0), ("kit_door", 8.0, 0.7))]
+        before = [(p.wr, p.h, p.deep) for p in whole]
+        for p, was in zip(sm.shrink(g, whole, s, 10.0), before):
+            for now, full in zip((p.wr, p.h, p.deep), was):
+                self.assertAlmostEqual(now, full * s, msg=p.role)
+
     def test_a_side_over_a_drawn_floor_stands_on_the_land_that_holds_it(self):
         # B5, FIX.792: a small room's walls stand on the floor its plate is drawn at (117951's walls stood at the lower neighbour's 0, under its
         # 3.45): the planes hold the land at that floor, and the support surface (bake/side_pieces/support.py) is the land

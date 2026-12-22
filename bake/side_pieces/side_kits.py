@@ -708,6 +708,11 @@ class NoKit(ValueError):
     there or in the edge's facts, and the bake stops with the edge named rather than draw the dungeon kit's slabs."""
 
 
+def module_depth(file):
+    """The scale across the side a wall's module `file` stands at: a whole wall its full depth, any other FACE_DEPTH of it."""
+    return 1.0 if whole_file(file) else FACE_DEPTH
+
+
 def own_module(module, face, key, side):
     """FIX.793 S2b: a pack's module, only where it is the face's answer: the cave kit's where the face is natural; the face's own pack where it
     has one (r8a: KitFace.face_pack(), which the edge bake writes as the face's `pack`, the one rule a way's piece falls to as well: the cave kit for
@@ -787,10 +792,10 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
             tall = max(tall, plain * rise + TIER_SINK) if lifted else tall
             v = lifted_in(lows) if lifted else 0.0
             out.append(piece(P, g, mesh_name(file, mirror), KIT, u, v, width * stretch * fit, tall, face_yaw + k * math.pi + lean, looks[k], shade,
-                             foot, lifted))
+                             foot, lifted, module_depth(file)))
             for lk, lface, lrng, _, lfile in lining:
                 out.append(piece(P, g, lining_name(lfile), LINING, u, v, width * stretch * fit, tall, face_yaw + lk * math.pi + lean, looks[lk],
-                                 lrng.randrange(SHADES) if rock[lface] and not hewn else 1 + lrng.randrange(3), foot, lifted))
+                                 lrng.randrange(SHADES) if rock[lface] and not hewn else 1 + lrng.randrange(3), foot, lifted, 1.0))
     if door_mesh(rec, g.key) and (WAY_ROLES[way["piece"]] != "kit_door" or fr.walled_both_sides(out, g.L / 2.0)):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw, rec["doorway"]))
     if blind and fr.walled_both_sides(out, g.L / 2.0):
@@ -813,11 +818,12 @@ def parapet(P, g, faces, look, yaw, low, ground, gaps=()):
     if crest:
         file, high, _ = CRESTS[crest]
         return run(P, g, file, high, look, yaw, ground, gaps, "crest")
+    from bake.side_pieces import side_frames as sf
     mesh = mesh_name(file_of(WALL, faces["a"], g.key, "a", 0)) + ":box"
     out = []
     for lo, hi in spans_of(g, gaps):
         lows = ground_sides(g, ground, (lo + hi) / 2.0, (hi - lo) / 2.0)
-        out.append(piece(P, g, mesh, PLAIN, (lo + hi) / 2.0, lifted_in(lows), hi - lo, low + PARAPET_SINK, yaw, look, 1, max(lows[:2]) - PARAPET_SINK, True))
+        out.append(piece(P, g, mesh, PLAIN, (lo + hi) / 2.0, lifted_in(lows), hi - lo, low + PARAPET_SINK, yaw, look, 1, max(lows[:2]) - PARAPET_SINK, True, sf.PLANK_WALL[0]))
     return out
 
 
@@ -848,7 +854,7 @@ def run(P, g, file, high, look, yaw, ground, gaps, seed):
             lows = ground_sides(g, ground, u, step / 2.0)
             mirror = random.Random(sc.seed_of(g.key, seed, i)).random() < 0.5
             out.append(piece(P, g, mesh_name(file), KIT, u, 0.0, step, high, yaw + (math.pi if mirror else 0.0), look, 1,
-                             max(lows[:2]) - PARAPET_SINK, True))
+                             max(lows[:2]) - PARAPET_SINK, True, PROPS[file]))
     return out
 
 
@@ -931,9 +937,10 @@ def way_piece(P, g, rec, ground, looks, face_yaw, way):
     k = 0 if chosen_face(rec) == "a" else 1
     lows = ground_sides(g, ground, g.L / 2.0, width / 2.0)
     raised = way["piece"] == "gate" and rec.get("door") and lows[k] > lows[2] + TIER_SINK
-    shift = doorway_fit(name[4:].partition(":")[0])[1]
+    file = name[4:].partition(":")[0]
+    deep, shift = doorway_fit(file)
     return piece(P, g, name, WAY_ROLES[way["piece"]], g.L / 2.0, shift if k == 0 else -shift, width, height, face_yaw + k * math.pi, looks[k], 1,
-                 lows[k] - TIER_SINK if raised else lows[2], raised)
+                 lows[k] - TIER_SINK if raised else lows[2], raised, 1.0 if whole_file(file) else deep)
 
 
 def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
@@ -954,7 +961,7 @@ def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
             lx, ly = g.xy(u, 0.0)
             foot = float(min(ground.at([x, lx], [y, ly]))) - SEAM_SINK
             out.append(piece(P, g, mesh_name(wall_kits.packs()["natural"] + "/" + SPUR), "kit_seam", u, v, width * size, height * tall,
-                             rng.uniform(0.0, 2.0 * math.pi), looks[k], rng.randrange(SHADES), foot, False))
+                             rng.uniform(0.0, 2.0 * math.pi), looks[k], rng.randrange(SHADES), foot, False, size))
     return out
 
 
@@ -995,7 +1002,7 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
         built = [rec["faces"]["a"]["built"], rec["faces"]["b"]["built"]]
         posts = []
         for foot, tall, lifted in tiers(lows, min(POST_TOP * s, height), built, False):
-            p = piece(P, g, mesh_name(file), "kit_post", u, 0.0, width, tall, 0.0, look_of(rec["faces"]["a"]["look"]), 2, foot, lifted)
+            p = piece(P, g, mesh_name(file), "kit_post", u, 0.0, width, tall, 0.0, look_of(rec["faces"]["a"]["look"]), 2, foot, lifted, s)
             p.x, p.y = x, y
             posts.append(p)
         if in_ways(P, g, posts, ground, index):
@@ -1007,11 +1014,13 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
         counts["kit_posts"] += len(posts)
 
 
-def piece(P, g, mesh, role, u, v, along, tall, yaw, look, shade, foot, lifted):
+def piece(P, g, mesh, role, u, v, along, tall, yaw, look, shade, foot, lifted, deep):
     """One module as a Piece: its footing radius nil (it stands on the lowest ground under it, not on its hull: T1 reads the middle), its half length
-    along the side `along` / 2, its colour the look and shade (the file's rgb). `lifted`: on the higher floor of a drop, over the line's ground."""
+    along the side `along` / 2, its colour the look and shade (the file's rgb). `lifted`: on the higher floor of a drop, over the line's ground.
+    `deep`: the model's scale across the side, the one the laid piece is drawn at (kit_batches.assemble()), shrunk with the piece (side_small.shrink())."""
     p = P.Piece(g, mesh, role, u, v, 0.01, along / 2.0, tall, yaw, (look << 8) | shade, 0.0, 1000.0, KIT, lift=0.01 if lifted else 0.0, wr=along / 2.0)
     p.z = round(foot, 3)
+    p.deep = deep
     return p
 
 
