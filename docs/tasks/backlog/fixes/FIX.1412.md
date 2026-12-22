@@ -12,36 +12,34 @@ verification: {}
 # FIX.1412 — One rule closes a ticket: a review that names its check, a PERF number, or the user's own words
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22, "1-2 yes" to Orga's question "Closing rule: use it, and change the tool so your own word also closes a ticket?" (the rule and his earlier words: ADR 0521).
+Outcome: one function decides whether a ticket may close and says what is missing. The landing, set done, ticket_review, verify_tickets and accept ask it. A command closes on the user's quoted word. A read-only list shows every landed ticket that closes or what it lacks.
+Excluded: closing any ticket. That follows once this has landed.
+Constraints: ADR 0521 (revises 0222, 0370, 0371, 0417 and 0511 in part), ADR 0400 (records on ledger), ADR 0294 (ask-user).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: no registry fact (process tool); the owner is missing() in tools/verification_routes.py.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A review recorded before the hand-over closes its ticket at landing when its named check is on main.
+- A landed ticket without that review or check stays open, and its stage note says what is missing.
+- A ticket whose request stores a camera waits for its pictures; a PERF ticket waits for its number.
+- An open question, a newer failed check, a hold or unfinished work keeps a ticket open.
+- The user's word closes a ticket only with a quote, a day and a source, and the record keeps them.
+- Tickets with and without the verification field follow the same rule.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_closing_rule.py, test_verification_routes.py, test_tied_feed.py, test_stage_evidence.py, test_records.py
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Found: set_status refused only tickets with a verification plan; older ones closed with no question. A review recorded before the landing was deleted at hand-over (set_stage) and at landing (stage_one).
+- Dry run against the audit's table of 250 tickets: <storage>/orga-audit-1221/do-closing.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 CET
+Commit: branch feat/closing-rule-1222 (it contains docs/skills-refresh-1222)
+Next action: an independent review, then the landing. After it: record the old reviews (ticket_review.py record) and close by the list (ticket_review.py closing).
+Blockers / unverified: none known

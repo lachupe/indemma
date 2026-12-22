@@ -1,5 +1,5 @@
 # 0417 — The game is alpha-ready when the backlog is at zero
-Status: accepted
+Status: accepted, revised in part by 0521
 Date: 2026-12-17   Decided by: the user
 Tags: goals, stabilize, verification, alpha   Tickets: FIX (all open), MAPEDIT (all open), PERF (all open)
 

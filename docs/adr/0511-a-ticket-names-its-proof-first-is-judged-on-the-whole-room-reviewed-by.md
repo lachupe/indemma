@@ -1,5 +1,5 @@
 # 0511 — A ticket names its proof first, is judged on the whole room, reviewed by a fresh agent and closed on evidence
-Status: accepted
+Status: accepted, revised in part by 0521
 Date: merged 2026-12-21; decisions 2026-10-29 to 2026-12-15   Decided by: the user (0370's tooling and 0371's workflow: Codex)
 Tags: tickets, verify, acceptance, process, agents   Tickets: FEAT.557, FEAT.621, FIX.791, MAPEDIT.800
 

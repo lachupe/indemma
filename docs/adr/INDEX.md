@@ -40,7 +40,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0137 — Counting checks warn in a band and fail past it; rule checks stay hard](0137-counting-checks-warn-in-a-band.md) · accepted, revised in part by 0149 · tests, landing, bake, process
 - [0149 — Detector counts are report-only: a rise is analysed and filed as a ticket, never a landing failure](0149-detector-counts-are-report-only.md) · accepted · tests, landing, bake, process
 - [0139 — Finish order: the five topics' features first, then bugs with their mapedits, mapedits last](0139-finish-order-features-then-bugs-then-mapedits.md) · accepted · process, landing
-- [0417 — The game is alpha-ready when the backlog is at zero](0417-the-game-is-alpha-ready-when-the-backlog-is-at-zero.md) · accepted · goals, stabilize, verification, alpha
+- [0417 — The game is alpha-ready when the backlog is at zero](0417-the-game-is-alpha-ready-when-the-backlog-is-at-zero.md) · accepted, revised in part by 0521 · goals, stabilize, verification, alpha
 - [0418 — Worker types are defined once and written for every agent harness](0418-worker-types-are-defined-once-and-written-for-every-agent-harness.md) · accepted, revised in part by 0455 · process, sessions, tooling
 - [0421 — Bakes run in two daily windows, 13:00 and 22:00](0421-bakes-run-in-two-daily-windows-13-00-and-22-00.md) · accepted · bake, landing, process
 - [0140 — One builder: sessions only code and hand over; the coordinator merges and bakes, in batches](0140-one-builder-batched-bakes.md) · accepted · process, bake, landing
@@ -69,8 +69,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0391 — Track readiness follows independent ticket dependencies](0391-track-readiness-follows-independent-ticket-dependencies.md) · accepted · process, sessions, tooling
 - [0448 — Track the player outcome from discussion through review](0448-track-the-player-outcome-from-discussion-through-review.md) · accepted · process, sessions, tickets
 - [0392 — Waiting only lists finished landing handovers](0392-waiting-only-lists-finished-landing-handovers.md) · accepted · process, sessions, tooling
-- [0370 — Route new bugs and map edits by the evidence needed](0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md) · accepted · tickets, verify, acceptance
-- [0371 — Refine and independently review every new ticket against topic and regression criteria](0371-refine-and-independently-review-every-new-ticket-against-topic-and-reg.md) · accepted, revised in part by 0455 · process, tickets, tests, agents
+- [0370 — Route new bugs and map edits by the evidence needed](0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md) · accepted, revised in part by 0521 · tickets, verify, acceptance
+- [0371 — Refine and independently review every new ticket against topic and regression criteria](0371-refine-and-independently-review-every-new-ticket-against-topic-and-reg.md) · accepted, revised in part by 0455, 0521 · process, tickets, tests, agents
 - [0378 — A one-minute worker gate with broader checks at landing and in the verifier](0378-a-one-minute-worker-gate-with-broader-checks-at-landing-and-in-the-ver.md) · accepted, revised in part by 0409, 0436 · process, tests, landing
 - [0379 — Reconcile active assignments separately from topic ownership](0379-reconcile-active-assignments-separately-from-topic-ownership.md) · accepted, revised in part by 0441 · process, tickets, sessions
 - [0441 — Explicit in-progress and handed-over ticket stages, pickup assignment, and script-only ticket workflow](0441-explicit-in-progress-and-handed-over-ticket-stages-pickup-assignment-a.md) · accepted · process, tickets, sessions, tooling
@@ -85,7 +85,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0518 — Tests guard rules, counts only report, and a ratchet rises only by the user's word](0518-tests-guard-rules-counts-only-report-and-a-ratchet-rises-only-by-the-u.md) · accepted · tests, ratchets, bake, landing, process
 - [0513 — Three fixed test lists: quick while working, land before hand-over, full at night](0513-three-fixed-test-lists-quick-while-working-land-before-hand-over-full.md) · accepted · tests, landing, verifier, process
 - [0515 — Sessions code, one coordinator bakes and lands in batches, bakes run at 13:00 and 22:00](0515-sessions-code-one-coordinator-bakes-and-lands-in-batches-bakes-run-at.md) · accepted · process, landing, bake
-- [0511 — A ticket names its proof first, is judged on the whole room, reviewed by a fresh agent and closed on evidence](0511-a-ticket-names-its-proof-first-is-judged-on-the-whole-room-reviewed-by.md) · accepted · tickets, verify, acceptance, process, agents
+- [0511 — A ticket names its proof first, is judged on the whole room, reviewed by a fresh agent and closed on evidence](0511-a-ticket-names-its-proof-first-is-judged-on-the-whole-room-reviewed-by.md) · accepted, revised in part by 0521 · tickets, verify, acceptance, process, agents
+- [0521 — One rule closes a ticket: an independent review that names its check, a PERF number, or the user's own dated words](0521-one-rule-closes-a-ticket-an-independent-review-that-names-its-check-a.md) · accepted · tickets, verify, acceptance, process, tooling
 - [0507 — Fresh agents by job, defined once as typed workers, loading only what the job needs](0507-fresh-agents-by-job-defined-once-as-typed-workers-loading-only-what-th.md) · accepted · process, agents, skills, sessions, tooling
 - [0519 — Records live on the ledger branch, tools write every state, and pickup names who is working](0519-records-live-on-the-ledger-branch-tools-write-every-state-and-pickup-n.md) · accepted · process, tickets, sessions, landing, tooling
 - [0516 — Every project message goes on the board, to one session, and wakes its reader](0516-every-project-message-goes-on-the-board-to-one-session-and-wakes-its-r.md) · accepted · process, sessions, tooling
@@ -237,7 +238,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0163 — A house stands outside its doorway; inside its room only against the wall, clear of the core](0163-house-fronts-stand-outside.md) · accepted · houses, placement
 - [0208 — The Kenney and Quaternius kits are retired; their seven animals stay only as clip sources](0208-the-kenney-and-quaternius-kits-are-retired-their-seven-animals-stay-on.md) · accepted · models, kits, animation, assets
 - [0210 — Hand items are exact and never dropped; wall lights and banners by a wall-bay rule](0210-hand-items-are-exact-and-never-dropped.md) · accepted · props, placement, hand
-- [0222 — A ticket that changes only tests or tools closes on its evidence, not on the acceptance page](0222-a-ticket-that-changes-only-tests-or-tools-closes-on-its-evidence.md) · accepted, revised in part by 0371 · verify, tickets
+- [0222 — A ticket that changes only tests or tools closes on its evidence, not on the acceptance page](0222-a-ticket-that-changes-only-tests-or-tools-closes-on-its-evidence.md) · accepted, revised in part by 0371, 0521 · verify, tickets
 - [0223 — No message from outside can break the engine, the game or the renderer](0223-no-message-from-outside-can-break-the-engine-the-game-or-the-renderer.md) · accepted · network, client, protocol, tests
 - [0231 — One owner decides which people built a room (place.people)](0231-one-owner-decides-which-people-built-a-room-place-people.md) · accepted · houses, culture, bake, models, facts
 - [0487 — What a rule decides about a house lives in the census layer, under the hand; the hand layer holds a person's lines only](0487-what-a-rule-decides-about-a-house-lives-in-the-census-layer-under-the.md) · accepted · houses, models, hand, overlays
@@ -331,7 +332,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## By tag
 
-- **acceptance**: 0029, 0063, 0064, 0294, 0345, 0370, 0509, 0511
+- **acceptance**: 0029, 0063, 0064, 0294, 0345, 0370, 0509, 0511, 0521
 - **agents**: 0160, 0206, 0253, 0371, 0437, 0455, 0507, 0511
 - **alpha**: 0417
 - **animation**: 0208
@@ -423,7 +424,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **pictures**: 0070
 - **placement**: 0133, 0151, 0163, 0210, 0425, 0498
 - **privacy**: 0250, 0296, 0438
-- **process**: 0019, 0021, 0022, 0025, 0027, 0029, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0137, 0139, 0140, 0143, 0149, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0285, 0290, 0294, 0306, 0340, 0345, 0353, 0358, 0365, 0366, 0367, 0371, 0374, 0378, 0379, 0386, 0390, 0391, 0392, 0400, 0409, 0411, 0412, 0418, 0421, 0436, 0437, 0441, 0442, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519
+- **process**: 0019, 0021, 0022, 0025, 0027, 0029, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0137, 0139, 0140, 0143, 0149, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0285, 0290, 0294, 0306, 0340, 0345, 0353, 0358, 0365, 0366, 0367, 0371, 0374, 0378, 0379, 0386, 0390, 0391, 0392, 0400, 0409, 0411, 0412, 0418, 0421, 0436, 0437, 0441, 0442, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521
 - **profile**: 0319, 0486
 - **project**: 0192
 - **props**: 0055, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395
@@ -465,8 +466,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **terrain**: 0439
 - **tests**: 0021, 0025, 0032, 0037, 0049, 0063, 0070, 0080, 0137, 0149, 0173, 0212, 0223, 0285, 0290, 0371, 0378, 0409, 0436, 0450, 0471, 0490, 0513, 0518
 - **theme**: 0301, 0341, 0342, 0489
-- **tickets**: 0222, 0294, 0296, 0306, 0345, 0358, 0365, 0370, 0371, 0379, 0400, 0441, 0448, 0509, 0511, 0519
-- **tooling**: 0022, 0143, 0173, 0193, 0196, 0197, 0198, 0366, 0390, 0391, 0392, 0400, 0411, 0412, 0418, 0437, 0441, 0442, 0457, 0474, 0475, 0477, 0507, 0509, 0510, 0512, 0516, 0517, 0519
+- **tickets**: 0222, 0294, 0296, 0306, 0345, 0358, 0365, 0370, 0371, 0379, 0400, 0441, 0448, 0509, 0511, 0519, 0521
+- **tooling**: 0022, 0143, 0173, 0193, 0196, 0197, 0198, 0366, 0390, 0391, 0392, 0400, 0411, 0412, 0418, 0437, 0441, 0442, 0457, 0474, 0475, 0477, 0507, 0509, 0510, 0512, 0516, 0517, 0519, 0521
 - **tools**: 0220
 - **transcript**: 0433
 - **trees**: 0432, 0440, 0503
@@ -475,7 +476,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **variety**: 0331
 - **verification**: 0417
 - **verifier**: 0025, 0513
-- **verify**: 0216, 0220, 0222, 0294, 0332, 0370, 0511
+- **verify**: 0216, 0220, 0222, 0294, 0332, 0370, 0511, 0521
 - **walls**: 0134, 0135, 0136, 0382, 0415, 0439, 0482, 0490, 0496, 0505
 - **water**: 0033, 0050, 0108, 0171, 0414, 0494
 - **ways**: 0330, 0497, 0504, 0506

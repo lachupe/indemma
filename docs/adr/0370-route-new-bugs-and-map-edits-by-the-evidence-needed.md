@@ -1,5 +1,5 @@
 # 0370 — Route new bugs and map edits by the evidence needed
-Status: accepted
+Status: accepted, revised in part by 0521
 Date: 2026-12-15   Decided by: the user (scope and order), Codex (tooling)
 Tags: tickets, verify, acceptance   Tickets: FEAT.621
 

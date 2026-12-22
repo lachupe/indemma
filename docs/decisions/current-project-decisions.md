@@ -15,13 +15,14 @@ Check the ticket and later decisions before reopening an old item.
 - Alpha-ready means zero open FIX tickets, then zero open MAPEDIT tickets, each fixed at its cause, tested, verified and
   closed; beside that the unfinished topics finished, all PERF tickets implemented, all required models made and installed. The
   user then tests from a clean sheet. Every ticket worked gets a camera view or a named test; one picture run covers the
-  tickets waiting on pictures; what nothing on screen shows closes on its test, a visible fix on the verifier's before/after
-  pictures; the user looks at the doubtful ones in batches (0417).
+  tickets waiting on pictures; the user looks at the doubtful ones in batches (0417).
+- A landed ticket closes on one independent review from before the landing and the check it names, with pictures only where
+  the request stored a camera, a PERF ticket on its number. The user's own dated word closes any ticket (0521).
 - Discussion stays with the topic lead, who keeps one ledger plan with the outcome and next proof and checks it at resume,
   steering, dispatch, landing and review (0448).
 - Who bakes and lands, and when: 0515. Gates and test lists: 0513. Package mechanics: 0517. What a test may
   assert, counts, ratchets: 0518.
-- Refining, verifying, reviewing, closing a ticket: 0511, 0222, optional outside review 0437 (ask the user first). Records, stages,
+- Refining, verifying, reviewing, closing a ticket: 0521, 0511, 0222, optional outside review 0437 (ask the user first). Records, stages,
   assignments: 0519.
 - Board messages: 0516. The page: 0509. The coordinator: 0512, 0200. Board workers, off since
   2026-12-16: 0510. Fresh agents, types, skills: 0507, 0206.
