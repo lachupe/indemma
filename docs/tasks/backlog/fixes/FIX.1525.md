@@ -57,3 +57,7 @@ Implemented: branch fix/elven-eave-tell-1222
 Validation: nothing run, written on the edit machine
 Next action: independent review, then the export and the tests on the test machine
 Blockers / unverified: the look in the game
+
+## Note 2026-12-22
+
+Branch fix/elven-eave-tell-1222 @ c31ba69da6 (on feat/elven-joins-692-1222). Nothing run. Waits for an independent review, then the export and the tests.
