@@ -1,7 +1,7 @@
 ---
 id: "FIX.1330"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,9 @@ topic_plan: "self"
 fast_check: "indemma-libs parser test for speech"
 deep_check: "indemma-libs ctest, all suites"
 implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
+landed: "indemma-libs:0a87f1540912 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 the parser of indemma-libs, given each faked line inside its speech element, publishes no fact; the same bare line does; a keeper's own answer still gives the price"
 ---
 
 # FIX.1330 — Emotes, says and tells are read as game facts: another player can fake a rent, a death, a door, an item or a price
