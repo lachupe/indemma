@@ -60,14 +60,23 @@ class Closing(unittest.TestCase):
 
     def review(self, ident="FIX.1", **changes):
         given = {"reviewer": "fresh reviewer", "day": datetime.date.today().isoformat(), "verdict": "land",
-                 "sha": git(self.root, "rev-parse", "HEAD")[:12], "check": "door_smoke", "source": "reviews/door.md", **changes}
+                 "sha": git(self.root, "rev-parse", "HEAD")[:12], "check": "door_smoke", "source": "reviews/door.md",
+                 "builder": "builder", **changes}
         return ticket_review.record(self.root, self.get(ident), **given)
 
-    def land(self, ident="FIX.1"):
-        base = git(self.root, "rev-parse", "HEAD")
-        self.commit(f"the work\n\nFixes: {ident}")
-        land_stages.move(self.root, base)
+    def work(self, ident="FIX.1", trailer=True):
+        path = self.root / "src" / f"{ident}.gd"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(path.read_text() + "extends Node\n" if path.exists() else "extends Node\n")
+        return self.commit("the work" + (f"\n\nFixes: {ident}" if trailer else ""))
+
+    def move(self, ident="FIX.1", base=None):
+        land_stages.move(self.root, base or git(self.root, "rev-parse", "HEAD~1"))
         return self.get(ident)
+
+    def land(self, ident="FIX.1"):
+        self.work(ident)
+        return self.move(ident)
 
     def gaps(self, ident="FIX.1"):
         return routes.missing(self.root, self.get(ident))
@@ -82,10 +91,11 @@ class Closing(unittest.TestCase):
             with self.subTest(plan=plan):
                 self.ticket(ident, plan=plan)
                 task_index.set_stage(self.root, self.get(ident), "in-progress", branch="b", worktree="w")
+                self.work(ident)
                 self.review(ident)
                 self.refused(ident)
                 task_index.set_stage(self.root, self.get(ident), "handed-over", branch="b", worktree="w")
-                row = self.land(ident)
+                row = self.move(ident)
                 self.assertEqual((row["status"], row.get("stage")), ("done", None))
                 self.assertEqual(row["review"]["landed"], row["landed"])
 
@@ -153,13 +163,15 @@ class Closing(unittest.TestCase):
         self.review(check="")
         task_index.set_stage(self.root, self.get(), "in-progress", branch="b", worktree="w")
         self.assertNotIn("review", self.get())
+        self.work()
         self.review()
-        self.assertEqual(self.land()["status"], "done")
+        self.assertEqual(self.move()["status"], "done")
 
     def test_a_stored_request_camera_waits_for_its_pictures(self):
         self.ticket("MAPEDIT.1", "mapedit", extra=CAMERA)
+        self.work("MAPEDIT.1")
         self.review("MAPEDIT.1")
-        row = self.land("MAPEDIT.1")
+        row = self.move("MAPEDIT.1")
         self.assertEqual(row["stage"], "shots")
         self.assertEqual(self.gaps("MAPEDIT.1"), [routes.PICTURES])
         self.refused("MAPEDIT.1")
@@ -181,27 +193,46 @@ class Closing(unittest.TestCase):
         ticket_review.observe(self.root, self.get("PERF.1"), "measurement", landed, "12.5 ms before, 0.4 ms after", False)
         self.assertEqual(self.get("PERF.1")["status"], "done")
         self.ticket("PERF.2", "perf")
+        self.work("PERF.2")
         self.review("PERF.2", check="", measured="12.5 ms to 0.4 ms")
-        self.assertEqual(self.land("PERF.2")["status"], "done")
+        self.assertEqual(self.move("PERF.2")["status"], "done")
 
     def test_an_open_question_keeps_it_open(self):
-        self.ticket(extra="\n## Question for the user\n\n- Left or right?\n")
-        self.review()
-        self.assertNotEqual(self.land()["status"], "done")
-        self.refused()
+        for number, heading in enumerate(("## Question for the user", "## Question", "## Open questions (the user's)"), 1):
+            with self.subTest(heading):
+                ident = f"FIX.{number}"
+                self.ticket(ident, extra=f"\n{heading}\n\n- Left or right?\n")
+                self.work(ident)
+                self.review(ident)
+                self.assertNotEqual(self.move(ident)["status"], "done")
+                self.refused(ident)
+        self.ticket("FIX.8", extra="\n## Question (answered above)\n\n- Left or right?\n")
+        self.work("FIX.8")
+        self.review("FIX.8")
+        self.assertEqual(self.move("FIX.8")["status"], "done")
+        self.ticket("FIX.9")
+        self.land("FIX.9")
+        self.review("FIX.9", check="")
+        task_index.set_field(self.root, self.get("FIX.9"), "review", {**self.get("FIX.9")["review"], "check": ["door_smoke"]})
+        task_index.set_field(self.root, self.get("FIX.9"), "blocked_on", "user")
+        self.refused("FIX.9")
 
-    def test_a_failed_check_or_a_new_answer_after_the_review_keeps_it_open(self):
+    def test_a_failed_check_or_the_users_later_words_after_the_review_keep_it_open(self):
         today = datetime.date.today().isoformat()
         for number, heading in enumerate((f"## Verification {today}: failed", f"## Acceptance {today}: broken",
-                                          "## Verification abcdef1 failed", f"## Answer {today}"), 1):
+                                          "## Verification abcdef1 failed", f"## Answer {today}", "## Answer",
+                                          f"## Acceptance {today}: cases", f"## Reopened {today} (branch cleanup)"), 1):
             with self.subTest(heading):
                 ident = f"FIX.{number}"
                 self.ticket(ident, extra=f"\n{heading}\n\nIt does not open.\n")
+                self.work(ident)
                 self.review(ident)
-                self.assertEqual(self.gaps(ident)[1:], [], "the review is newer than the finding")
-                path = self.root / self.get(ident)["path"]
+                row = {**self.get(ident), "status": "needs-verification", "landed": git(self.root, "rev-parse", "HEAD")[:12] + f" {today}"}
+                row["review"] = {**row["review"], "landed": row["landed"]}
+                self.assertEqual(routes.missing(self.root, row), [], "the review is newer than the finding")
+                path = self.root / row["path"]
                 path.write_text(path.read_text() + f"\n{heading}\n\nStill not.\n")
-                self.assertNotEqual(self.land(ident)["status"], "done")
+                self.assertNotEqual(self.move(ident)["status"], "done")
                 self.refused(ident)
 
     def test_work_that_goes_on_keeps_it_open(self):
@@ -211,6 +242,10 @@ class Closing(unittest.TestCase):
         for status in ("open", "parked", "needs-decision"):
             task_index.set_status(self.root, self.get(), status)
             self.assertEqual(len(self.gaps()), 2)
+        for stage in ("in-progress", "handed-over", "package", "baking"):
+            row = {**self.get(), "status": "needs-verification", "review": {**self.get()["review"], "check": ["door_smoke"]}}
+            self.assertEqual(routes.missing(self.root, row), [])
+            self.assertEqual(len(routes.missing(self.root, {**row, "stage": stage})), 1)
         task_index.set_status(self.root, self.get(), "needs-verification")
         task_index.set_field(self.root, self.get(), "hold", "waits for the bake")
         self.review()
@@ -241,11 +276,137 @@ class Closing(unittest.TestCase):
                 task_index.close_by_user(self.root, self.get(), quote, day, source)
         self.assertEqual((self.root / self.get()["path"]).read_text(), before)
 
-    def test_a_reopened_ticket_does_not_close_again_on_the_old_word(self):
+    def test_the_users_word_is_no_standing_permission(self):
         self.ticket()
         task_index.close_by_user(self.root, self.get(), "close it", "2026-12-21", "chat")
+        word = self.get()["user_word"]
         task_index.set_status(self.root, self.get(), "open")
+        self.assertNotIn("user_word", self.get())
+        for status in ("open", "needs-verification"):
+            task_index.set_status(self.root, self.get(), status)
+            task_index.set_field(self.root, self.get(), "user_word", word)
+            self.assertTrue(self.gaps())
+            self.refused()
+        self.review(verdict="hold")
+        self.assertNotEqual(self.get()["status"], "done")
+
+    def test_the_review_must_have_judged_the_work_that_landed(self):
+        base = git(self.root, "rev-parse", "HEAD")
+        self.ticket()
+        judged = self.work(trailer=False)
+        self.review(sha=base[:12])
+        self.work()
+        self.assertIn("2 commit", self.move(base=base)["stage_note"])
+        self.review(sha=judged)
         self.refused()
+        self.review(sha=git(self.root, "rev-parse", "HEAD")[:12])
+        self.assertEqual(self.get()["status"], "done")
+
+    def test_text_and_merges_of_main_after_the_review_need_no_new_one(self):
+        start = git(self.root, "rev-parse", "HEAD")
+        self.ticket()
+        (self.root / ".git/info/exclude").write_text("docs/tasks/\n")
+        git(self.root, "checkout", "-q", "-b", "fix")
+        judged = self.work(trailer=False)
+        git(self.root, "checkout", "-q", "main")
+        self.work("FIX.7", trailer=False)
+        git(self.root, "checkout", "-q", "fix")
+        git(self.root, "merge", "-q", "--no-edit", "main")
+        self.review(sha=judged)
+        (self.root / "docs/guide.md").write_text("The door opens.\n")
+        self.commit("Say how it opens\n\nFixes: FIX.1")
+        git(self.root, "checkout", "-q", "main")
+        git(self.root, "merge", "-q", "--no-edit", "fix")
+        self.assertEqual(self.move(base=start)["status"], "done")
+
+    def test_a_review_of_another_branch_or_of_an_earlier_landing_does_not_count(self):
+        self.ticket()
+        (self.root / ".git/info/exclude").write_text("docs/tasks/\n")
+        base = git(self.root, "rev-parse", "HEAD")
+        git(self.root, "checkout", "-q", "-b", "other")
+        other = self.work("FIX.7", trailer=False)
+        git(self.root, "checkout", "-q", "main")
+        fixed = self.work()
+        git(self.root, "merge", "-q", "--no-edit", "other")
+        self.move(base=base)
+        self.review(sha=other)
+        self.refused()
+        self.review(sha=fixed, check="")
+        good = {**self.get()["review"], "check": ["door_smoke"]}
+        task_index.set_field(self.root, self.get(), "review", {**good, "landed": "0000000 2026-01-01"})
+        self.refused()
+        task_index.set_field(self.root, self.get(), "review", good)
+        task_index.set_status(self.root, self.get(), "done")
+
+    def test_a_ticket_that_never_landed_does_not_close_on_a_review(self):
+        self.ticket()
+        task_index.set_status(self.root, self.get(), "needs-verification")
+        self.review()
+        self.assertEqual(len(self.gaps()), 1)
+        self.refused()
+
+    def test_the_builder_is_known_and_never_the_reviewer(self):
+        for number, (fields, reviewer) in enumerate((
+                ({"assignment": {"session": "s1", "name": "Tree Worker"}}, "Tree Worker (opus)"),
+                ({"assignment": {"session": "de1f7735-7aa1-43a8", "name": "Trees"}}, "session de1f7735"),
+                ({"owner": "Tree Worker"}, "tree worker"),
+                ({"implementers": ["Tree Worker"]}, "a fresh context of Tree Worker")), 1):
+            with self.subTest(reviewer):
+                ident = f"FIX.{number}"
+                self.ticket(ident)
+                for field, value in fields.items():
+                    task_index.set_field(self.root, self.get(ident), field, value)
+                with self.assertRaises(ValueError):
+                    self.review(ident, reviewer=reviewer, builder="")
+        self.ticket("FIX.8")
+        self.land("FIX.8")
+        self.review("FIX.8", builder="")
+        self.assertEqual(len(self.gaps("FIX.8")), 1)
+        self.refused("FIX.8")
+        self.assertEqual(self.get("FIX.8")["review"]["recorded_by"], "coordinator")
+        ticket_review.record(self.root, self.get("FIX.8"), reviewer="fresh reviewer", builder="Tree Worker", check="door_smoke",
+                             day=datetime.date.today().isoformat(), verdict="land", source="a", sha=git(self.root, "rev-parse", "HEAD")[:12])
+        self.assertEqual(self.get("FIX.8")["status"], "done")
+
+    def test_pickup_records_the_builder_of_every_ticket(self):
+        self.ticket()
+        task_index.set_stage(self.root, self.get(), "in-progress", branch="b", worktree="w",
+                             assignment={"session": "s1", "name": "Tree Worker"})
+        self.assertEqual(self.get()["implementers"], ["Tree Worker", "coordinator", "s1"])
+
+    def test_a_ticket_the_user_was_asked_to_judge_waits_for_him(self):
+        for ident, plan in (("FIX.1", False), ("FIX.2", True)):
+            with self.subTest(plan=plan):
+                self.ticket(ident, plan=plan)
+                if plan:
+                    task_index.set_field(self.root, self.get(ident), "verification", {"judgement": "It feels right"})
+                self.land(ident)
+                self.review(ident, check="")
+                task_index.ask_user(self.root, self.get(ident), "the user 2026-12-21: I will look", "Right?", "2026-12-21")
+                self.review(ident)
+                self.assertEqual(self.get(ident)["stage"], "user")
+                self.refused(ident)
+                self.assertEqual(len(routes.missing(self.root, {**self.get(ident), "stage": "live"})), 1)
+                self.work(ident)
+                self.review(ident)
+                self.assertNotEqual(self.move(ident)["status"], "done", "a new landing answers nothing for him")
+                task_index.close_by_user(self.root, self.get(ident), "Done", "2026-12-21", "acceptance page")
+                self.assertEqual(self.get(ident)["status"], "done")
+
+    def test_a_landing_told_twice_keeps_its_review(self):
+        self.ticket()
+        self.land()
+        self.review(check="")
+        with mock.patch.object(land_stages.datetime, "date") as date:
+            date.today.return_value = datetime.date.today() + datetime.timedelta(1)
+            land_stages.move(self.root, git(self.root, "rev-parse", "HEAD~1"))
+        self.assertIn("review", self.get())
+
+    def test_a_recorded_review_can_be_read_by_the_older_tools(self):
+        self.ticket()
+        self.land()
+        self.review()
+        self.assertEqual(self.get()["review"]["topic"], {})
 
     def test_a_closed_record_without_evidence_is_reported(self):
         self.ticket(plan=True)
@@ -256,6 +417,7 @@ class Closing(unittest.TestCase):
     def test_an_old_review_note_counts_only_when_it_is_plain_and_names_its_commit(self):
         self.ticket(extra="\n## Validation\n\ndoor_smoke, gone_smoke\n")
         landed = self.land()["landed"].split()[0]
+        task_index.set_field(self.root, self.get(), "implementers", ["builder"])
         path = self.root / self.get()["path"]
         text = path.read_text()
         note = "\n## Independent review\n\nReviewer: a fresh reviewer, 2026-12-17. {sha} Verdict: {said}. Original: a/b.md.\n"

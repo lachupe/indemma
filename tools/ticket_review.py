@@ -73,13 +73,14 @@ def names_of(value) -> list[str]:
 
 
 def record(root: Path, row: dict, *, reviewer: str, day: str, sha: str, verdict: str, source: str, check="",
-           measured: str = "", remaining: str = "", model: str = "", note: bool = True) -> str:
+           measured: str = "", remaining: str = "", model: str = "", builder: str = "", note: bool = True) -> str:
     ident = row["id"]
     if row["status"] in task_index.FINAL:
         raise ValueError(f"{ident} is already {row['status']}")
     reviewer, source, measured, remaining = (" ".join((v or "").split()) for v in (reviewer, source, measured, remaining))
     if not reviewer or not source:
         raise ValueError(f"{ident}: name the reviewer and the source of the review (its file or board message)")
+    row = {**row, "implementers": sorted({*routes.builders(row), *([builder.strip()] if builder.strip() else [])})}
     if routes.implemented_by(row, reviewer):
         raise ValueError(f"{ident}: the implementer may not review their own work")
     if datetime.date.fromisoformat(day) > datetime.date.today():
@@ -97,9 +98,12 @@ def record(root: Path, row: dict, *, reviewer: str, day: str, sha: str, verdict:
     if row.get("landed") and task_index.canonical_stage(row.get("stage")) not in routes.WORKING:
         review["landed"] = row["landed"]
     review = {k: v for k, v in review.items() if v}
+    review.update(topic={}, recorded_by=status_store.session().get("session") or "unregistered")
+    if row["implementers"]:
+        task_index.set_field(root, row, "implementers", row["implementers"])
     task_index.set_field(root, row, "review", review)
     if note:
-        body = "".join(f"- {k}: {', '.join(v) if isinstance(v, list) else v}\n" for k, v in review.items() if k != "landed")
+        body = "".join(f"- {k}: {', '.join(v) if isinstance(v, list) else v}\n" for k, v in review.items() if k not in ("landed", "topic"))
         path = root / row["path"]
         path.write_text(path.read_text().rstrip("\n") + f"\n\n## Independent review {day} · {sha[:12]} · {reviewer}\n\n{body}")
     row = task_index.fresh(root, row)
@@ -197,7 +201,7 @@ def apply(root: Path, rows: dict, batch: dict, model: str, reviewer: str | None 
         review = {"reviewer": reviewer, "model": model, "day": time.strftime("%Y-%m-%d"), "scope": result["scope"],
                   "sha": row["landed"].split()[0], "verdict": "land", "landed": row["landed"], "check": names,
                   "topic": {k: c["criterion"] for k, c in result["checks"].items() if k.startswith("topic-")},
-                  "checks": {k: [c["verdict"], " ".join(c["evidence"].split())] for k, c in result["checks"].items()}}
+                  "recorded_by": caller, "checks": {k: [c["verdict"], " ".join(c["evidence"].split())] for k, c in result["checks"].items()}}
         path = root / row["path"]
         with path.open("a") as out:
             out.write(f"\n## Independent review {review['day']} · {result['landed']} · {model} · {reviewer}\n\n")
@@ -235,6 +239,7 @@ def main():
     single.add_argument("id")
     single.add_argument("--reviewer")
     single.add_argument("--model", default="")
+    single.add_argument("--builder", default="", help="who built it, where the record does not say")
     single.add_argument("--day", default=time.strftime("%Y-%m-%d"))
     single.add_argument("--sha", help="the commit the review judged")
     single.add_argument("--verdict", type=str.lower, choices=("land", "hold"))
@@ -273,7 +278,7 @@ def act(args, root: Path, parser: argparse.ArgumentParser | None = None) -> None
             print(f"{sum(not gaps for _, gaps in found)} of {len(found)} close")
             return
         if args.action == "record":
-            given = {k: getattr(args, k) or "" for k in ("reviewer", "day", "sha", "verdict", "source", "check", "measured", "remaining", "model")}
+            given = {k: getattr(args, k) or "" for k in ("reviewer", "day", "sha", "verdict", "source", "check", "measured", "remaining", "model", "builder")}
             if args.from_note:
                 given = {**{k: v for k, v in given.items() if v}, **noted_review(root, rows[args.id]),
                          **({"check": args.check} if args.check else {})}

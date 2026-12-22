@@ -120,7 +120,7 @@ def judge_tied(tied: dict[str, dict], before: dict, after: dict, sha: str, out: 
             continue
         per_room = {room: before.get(room) != after.get(room) for room in printed}
         doc = {"landed": sha, "changed": any(per_room.values()), "rooms": per_room, "root": entry["root"],
-               "package": package, "prints": {room: digest(after.get(room)) for room in printed}}
+               "tip": entry.get("tip"), "package": package, "prints": {room: digest(after.get(room)) for room in printed}}
         (out / f"{ident}.json").write_text(json.dumps(doc) + "\n")
         result[ident] = doc
     return result

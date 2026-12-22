@@ -510,9 +510,9 @@ def settle(root: Path, row: dict, note: str = "") -> list[str]:
     return gaps
 
 
-def set_user_word(root: Path, row: dict, quote: str, day: str, source: str) -> None:
+def set_user_word(root: Path, row: dict, quote: str, day: str, source: str) -> dict:
     quote, source = " ".join((quote or "").split()), " ".join((source or "").split())
-    if not re.search(r"\w", quote) or quote.startswith("<") or not re.search(r"\w", source) or source.startswith("<"):
+    if not re.search(r"\w", quote) or not re.search(r"\w", source):
         raise StageRefused(f"{row['id']}: the user's word needs the exact quote and its source")
     try:
         said = datetime.date.fromisoformat(day or "")
@@ -520,34 +520,37 @@ def set_user_word(root: Path, row: dict, quote: str, day: str, source: str) -> N
         raise StageRefused(f"{row['id']}: the user's word needs its day as YYYY-MM-DD") from None
     if said > datetime.date.today():
         raise StageRefused(f"{row['id']}: the user's word cannot be of a day to come ({day})")
-    set_field(root, row, "user_word", {"quote": quote, "day": said.isoformat(), "source": source,
-                                       "recorded_by": status_store.session().get("session") or "unregistered"})
+    word = {"quote": quote, "day": said.isoformat(), "source": source,
+            "recorded_by": status_store.session().get("session") or "unregistered"}
+    set_field(root, row, "user_word", word)
+    return word
 
 
 def close_by_user(root: Path, row: dict, quote: str, day: str, source: str) -> None:
     if row["status"] in FINAL:
         raise StageRefused(f"{row['id']} is already {row['status']}")
-    set_user_word(root, row, quote, day, source)
+    if any(str(value or "").strip().startswith("<") for value in (quote, source)):
+        raise StageRefused(f"{row['id']}: replace the placeholder with the user's exact words and their source")
+    word = set_user_word(root, row, quote, day, source)
     unset_field(root, row, BLOCKED_FIELD)
-    word = fresh(root, row)["user_word"]
     path = root / row["path"]
     path.write_text(path.read_text().rstrip("\n") + f"\n\n## Closed by the user, {word['day']}\n\n> {word['quote']}\n\n"
                     f"Source: {word['source']}. Recorded by {word['recorded_by']}.\n")
-    set_status(root, row, "done")
+    set_status(root, row, "done", word)
 
 
-def set_status(root: Path, row: dict, status: str) -> None:
+def set_status(root: Path, row: dict, status: str, word: dict | None = None) -> None:
     """Write the frontmatter status; a finished record (done, superseded, needs-verification) loses its owner, and
     done/superseded also drop all pipeline stage fields. `done` asks routes.missing(), the one closing rule, and is
-    StageRefused with what is missing."""
-    if status == "done":
+    StageRefused with what is missing, unless the caller hands over the user's `word` it was just given."""
+    if status == "done" and not routes.user_word({"user_word": word}):
         gaps = routes.missing(root, fresh(root, row))
         if gaps:
             raise StageRefused(f"{row['id']} may not close, missing: {'; '.join(gaps)}")
     path = root / row["path"]
     head, front, rest = path.read_text().split("---", 2)
     lines = front.split("\n")
-    dropped = STAGE_FIELDS if status in FINAL else ("user_word",)
+    dropped = (*(STAGE_FIELDS if status in FINAL else ()), *(() if status == "done" and word else ("user_word",)))
     lines = [line for line in lines if line.split(":", 1)[0] not in dropped]
     for i, line in enumerate(lines):
         if line.startswith("status:"):
@@ -722,7 +725,7 @@ def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note
     head, front, rest = path.read_text().split("---", 2)
     discard = STAGE_FIELDS
     if stage in WORK_STAGES:
-        waiting = stage == "handed-over" and not (row.get("review") or {}).get("landed")
+        waiting = stage == "handed-over" and not routes.review_of(row).get("landed")
         discard = (*STAGE_FIELDS, *(f for f in routes.EVIDENCE_FIELDS if f != "review" or not waiting))
     lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] not in discard]
     if stage == "none":
@@ -737,16 +740,17 @@ def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note
             keep_branch = branch if branch is not None else row.get("branch")
             keep_worktree = clean_worktree(worktree if worktree is not None else (
                 row.get("worktree") or (row.get("assignment") or {}).get("worktree")))
-        if "verification" in row and stage in WORK_STAGES:
+        if stage in WORK_STAGES:
             session = status_store.session()
             authors = {v for k, v in session.items() if k in ("session", "harness_session") and v}
             if assignment:
                 authors.update(v for k in ("session", "name") if (v := assignment.get(k)))
-            if not authors:
+            if not authors and "verification" in row:
                 raise StageRefused("register the implementing session before moving to in-progress or handed-over")
             authors.update(row.get("implementers", []))
             lines = [line for line in lines if not line.startswith("implementers:")]
-            lines.append("implementers: " + json.dumps(sorted(authors)))
+            if authors:
+                lines.append("implementers: " + json.dumps(sorted(authors)))
         fields = {"stage": stage, "branch": keep_branch or None, "worktree": keep_worktree,
                   "stage_note": " ".join(note.split()) if note else None}
         if stage in (*WORK_STAGES, "package", "baking"):

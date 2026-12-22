@@ -114,10 +114,12 @@ One rule for every kind and age of ticket ([ADR 0521](../adr/0521-one-rule-close
 `missing()` in tools/verification_routes.py answers it, and every tool that sets `done` asks it. A ticket closes when:
 
 - it has landed, is at `needs-verification` and no work on it goes on;
-- one independent review of this landing says `land`, by a reviewer who did not implement it;
+- one independent review says `land`, by a reviewer who did not implement it. The record names the builder. The judged commit
+  holds the work that landed; only merges and `.md` changes may follow it up to the `Fixes:` commit;
 - the review names a `test_*.py` or `*_smoke` that is on main. A PERF ticket needs its measured number instead. A ticket whose
   request stores a camera needs the passed picture check instead;
-- nothing is open: no question to the user, no hold, no failed check or user's answer newer than the review.
+- nothing is open: no question to the user, no hold, no verdict the user was asked for, no failed check or words
+  of the user newer than the review.
 
 ```sh
 tools/ticket_review.py record ID --reviewer=WHO --sha=JUDGED --verdict=land --check=test_x.py --source="review file or message"
@@ -125,11 +127,11 @@ tools/ticket_review.py closing            # read only: every landed ticket still
 tools/task_index.py close ID [ID...] --quote="the user's exact words" --day=YYYY-MM-DD --source="where he said them"
 ```
 
-`record` takes `--measured="before, after"` for PERF and `--remaining="..."` when the ticket is not finished. A review an old
+`record` takes `--builder=NAME` where the record does not say who built it, `--measured="before, after"` for PERF and `--remaining="..."` when the ticket is not finished. A review an old
 ticket already had is recorded the same way. `--from-note` reads the `## Independent review` notes of 2026-12-22.
 
 `close` is for the user's own dated words about that ticket or a group that plainly holds it. A session's opinion, a summary,
-or a general permission to close things is never the user's word. File a fresh recurrence if a defect returns.
+or a general permission to close things is never the user's word. It closes once: a reopened ticket needs a new word. File a fresh recurrence if a defect returns.
 Never remove a new ticket’s verification field.
 
 Use [the board](../manual/status-board.md) for questions and acceptance. A message acknowledgment records

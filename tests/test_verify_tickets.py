@@ -20,7 +20,7 @@ import verify_tickets  # noqa: E402
 import accept  # noqa: E402
 
 accept.map_names = dict
-from test_accept import write_record  # noqa: E402
+from test_accept import approve, write_record  # noqa: E402
 
 REQUEST = {"context": {"current_room": "11", "viewed_room": "117141"},
            "description": "the tower should be smaller and sit more to the north, east wall missing",
@@ -227,9 +227,16 @@ class PlanTest(Records):
 class ApplyTest(Records):
     def verdicts(self, data):
         verify_tickets.plan_capture(["MAPEDIT.1", "FIX.2"], None, self.out, self.root)
+        self.shoot("MAPEDIT.1")
         path = self.out / "verdicts.json"
         path.write_text(json.dumps(data))
         return path
+
+    def shoot(self, ident):
+        index = json.loads((self.out / "index.json").read_text())
+        for name in next(t for t in index["tickets"] if t["id"] == ident)["pictures"]:
+            (self.out / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.out / name).write_bytes(b"p" * verify_tickets.BLANK_BYTES)
 
     def test_pass_fail_and_twice(self):
         file = self.verdicts({"MAPEDIT.1": {"verdict": "pass", "reason": "tower at the north side"},
@@ -238,8 +245,8 @@ class ApplyTest(Records):
         changes = verify_tickets.apply_verdicts(file, self.root, day="2026-11-14")
         self.assertTrue(changes)
         passed, failed = self.record("MAPEDIT.1"), self.record("FIX.2")
-        self.assertEqual((passed["status"], passed["stage"]), ("needs-verification", "user"))
-        self.assertIn("verified by shots 2026-11-14", passed["stage_note"])
+        self.assertEqual((passed["status"], passed["stage"]), ("needs-verification", "live"))
+        self.assertEqual(passed["visual_proof"]["landed"], passed["landed"])
         self.assertEqual((failed["status"], failed.get("stage")), ("open", None))
         text = (self.root / failed["path"]).read_text()
         self.assertIn("## Verification 2026-11-14: failed", text)
@@ -267,19 +274,18 @@ class ApplyTest(Records):
         self.assertEqual(self.record("MAPEDIT.1")["stage"], "shots")
         (folder / "MAPEDIT.1.json").write_text(json.dumps({"landed": "abd", "changed": True, "rooms": {"117141": True}}))
         file = self.verdicts({"MAPEDIT.1": {"verdict": "pass", "reason": "looks right"}})
-        self.assertEqual(verify_tickets.apply_verdicts(file, self.root, day="2026-12-02"), ["MAPEDIT.1: stage user"])
+        self.assertIn("visual check passed", verify_tickets.apply_verdicts(file, self.root, day="2026-12-02")[0])
 
     def test_a_pass_keeps_its_pictures_with_the_ticket(self):
         # FIX.791 step 6: the acceptance page shows the request picture beside the pictures the verifier passed it on
         file = self.verdicts({"MAPEDIT.1": {"verdict": "pass", "reason": "looks right"}})
         index = json.loads((self.out / "index.json").read_text())
         shot = next(t for t in index["tickets"] if t["id"] == "MAPEDIT.1")["pictures"][0]
-        (self.out / shot).parent.mkdir(parents=True, exist_ok=True)
-        (self.out / shot).write_bytes(b"PNG")
         changes = verify_tickets.apply_verdicts(file, self.root, day="2026-12-02")
-        self.assertIn("MAPEDIT.1: kept 1 picture(s) with the ticket", changes)
+        self.assertIn("visual check passed", changes[0])
         name = Path(shot).name
-        self.assertEqual((self.root / "keep/finds/after-pictures/MAPEDIT.1" / f"2026-12-02-{name}").read_bytes(), b"PNG")
+        self.assertEqual((self.root / "keep/finds/after-pictures/MAPEDIT.1" / f"2026-12-02-{name}").read_bytes(),
+                         b"p" * verify_tickets.BLANK_BYTES)
         text = (self.root / self.record("MAPEDIT.1")["path"]).read_text()
         self.assertIn(f"## Verification 2026-12-02: passed", text)
         self.assertIn(f"- <keep>/finds/after-pictures/MAPEDIT.1/2026-12-02-{name}", text)
@@ -315,7 +321,19 @@ class ApplyTest(Records):
             self.assertEqual(self.record("MAPEDIT.4")["stage"], "shots")
         path.write_text(json.dumps({"MAPEDIT.4": {"verdict": "pass", "reason": "both",
                                                   "clauses": ["yes: one west", "yes: a slope down east (4-down)"]}}))
-        self.assertEqual(verify_tickets.apply_verdicts(path, self.root, day="2026-12-04"), ["MAPEDIT.4: stage user"])
+        self.assertIn("missing or blank", verify_tickets.apply_verdicts(path, self.root, day="2026-12-04")[0])
+        self.assertNotIn("visual_proof", self.record("MAPEDIT.4"))
+        self.shoot("MAPEDIT.4")
+        self.assertIn("visual check passed", verify_tickets.apply_verdicts(path, self.root, day="2026-12-04")[0])
+
+    def test_pictures_that_passed_before_the_review_close_the_ticket_with_it(self):
+        path = self.root / self.record("MAPEDIT.1")["path"]
+        path.write_text(path.read_text() + '\n```json\n{"picture": {"camera": {"position": [1, 2, 3]}}}\n```\n')
+        file = self.verdicts({"MAPEDIT.1": {"verdict": "pass", "reason": "yes"}})
+        verify_tickets.apply_verdicts(file, self.root, day="2026-12-02")
+        self.assertEqual(self.record("MAPEDIT.1")["stage"], "live")
+        approve(self.root, "MAPEDIT.1", landed=self.record("MAPEDIT.1")["landed"])
+        task_index.set_status(self.root, self.record("MAPEDIT.1"), "done")
 
 
 class QueueTest(Records):

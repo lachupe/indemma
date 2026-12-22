@@ -14,8 +14,9 @@ model, never Codex (ADR 0455). If none can run, leave the review pending.
 
 The review happens once, before the landing (ADR 0521). `tools/ticket_review.py closing [ID...]` shows what a ticket lacks.
 
-1. Before the landing: check out the branch at the SHA you are given and judge that commit. For a landed ticket without a
-   review: work in a checkout whose main holds the landing and run
+1. Before the landing: check out the branch at the SHA you are given and judge that commit. It must hold all the work: later
+   code is not covered. For a landed ticket without a review work in a checkout whose main holds the landing. If the ticket has no
+   `verification` plan, judge its request and acceptance and use `record` (step 5). If it has one, run
    `tools/ticket_review.py prepare ID [ID...] > REVIEW.json` in scratch. Related tickets share one run.
 2. Read each request, later answers and applicable decisions. Inspect the actual implementation diff and callers.
    Reconstruct what must remain true before reading the builder's verdict. Challenge the highest-risk regression.
@@ -29,14 +30,14 @@ The review happens once, before the landing (ADR 0521). `tools/ticket_review.py 
    measured number. If no check proves it, say so; the ticket then stays open. Say what of the ticket the work leaves undone.
 5. Record the verdict. It is published on the records branch at once.
    - Before the landing: `tools/ticket_review.py record ID --reviewer=WHO --model=MODEL --sha=JUDGED --verdict=land|hold
-     --check=NAME[,NAME] --source="file or message"`, with `--measured="..."` for PERF and `--remaining="..."` for unfinished work.
+     --check=NAME[,NAME] --source="file or message"`, with `--builder=NAME` where the record does not name the builder, `--measured="..."` for PERF and `--remaining="..."` for unfinished work.
      The worker may enter it for the reviewer and names the reviewer and the source.
-   - After it: set `named_check` in REVIEW.json and run `tools/ticket_review.py apply REVIEW.json --model=MODEL` from your
+   - After it, with a plan: set `named_check` in REVIEW.json and run `tools/ticket_review.py apply REVIEW.json --model=MODEL` from your
      own session. A failed criterion returns the ticket to the open backlog.
    Do not impersonate a reviewer. The next worker claims a returned ticket via `tools/task_index.py pickup ID`.
 6. **The user's word.** `tools/task_index.py close ID --quote="..." --day=YYYY-MM-DD --source="..."` closes a ticket when the user
    said so about it. Give his exact words, the day and where he said them. Never use it for your own opinion, a reviewer's or another
-   agent's, a paraphrase, or a general permission to close things. If you must interpret whether he meant the ticket, ask.
+   agent's, a paraphrase, or a general permission to close things. The word closes once; a reopened ticket needs a new one. If you must interpret whether he meant the ticket, ask.
 7. Optional third-party reviews via `tools/ext_review.py` ([external-review.md](../../../docs/manual/external-review.md),
    ADR 0437): agents and the coordinator may propose a third-party reviewer for suitable non-visual or quota-constrained
    changes (`tools/ext_review.py propose`), must ask the user first, must never block waiting on the user if they are
