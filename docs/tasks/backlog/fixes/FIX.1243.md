@@ -13,6 +13,7 @@ deep_check: "quick_gate --landing + visual check"
 landed: "9e386b9f3cf5 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 3c01a9e4 (Antigravity subagent)", "day": "2026-12-19", "sha": "9e386b9f3c", "verdict": "land", "check": ["way_object_rows_smoke", "way_object_smoke"], "source": "reviewer's own transcript, Antigravity session 3c01a9e4 (verdict PASS); it judged the diff of 9e386b9f3c, compared line by line on 2026-12-22", "landed": "9e386b9f3cf5 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+requests: ["07a002b3eb12eb93254720d296a07abb"]
 ---
 
 # FIX.1243 — The Guardroom (103155): its door is missing, the arched doorway stands empty
@@ -68,3 +69,7 @@ Blockers / unverified: the pictures only; nothing measured yet.
 ## Note 2026-12-22
 
 Reopened 2026-12-22: request camera in request 07a002b3eb12eb93254720d296a07abb (<keep>/finds/remote/records), room 103155, camera pose 4835:1.69:512:273.1:-3.6, field of view 72. Picture missing: no passed picture of the whole room from this camera on or after the landing 9e386b9f3cf5 2026-12-19. The review of 2026-12-22 and its named check stand.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 07a002b3eb12eb93254720d296a07abb)
