@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "C++ libraries review and sync"
 verification: {"scenario": "TestMumeCore: a drop at the password prompt and a reconnect, a rent and another character, and the Log's rules after a change of character, as the acceptance says"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "indemma-libs TestMumeCore"
 deep_check: "indemma-libs ctest, all suites"
+implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
+stage: "in-progress"
+branch: "fix/1332-new-session-1222"
+worktree: "mume3d-libs-1332"
+stage_note: "With the join of FEAT.715 step 2 and the review batch"
+assignment: {"session": "650beea8-1922-568e-b4e9-39c31cd8a06e", "name": "C++ libraries review and sync", "machine": "archalpha", "worktree": "mume3d-libs-1332", "branch": "fix/1332-new-session-1222", "started": "2026-12-22T04:26:42Z"}
 ---
 
 # FIX.1332 — State of the last connection or character carries over: echo stays off, the position sync and the Log keep the old one's room and hit points
