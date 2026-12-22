@@ -6,16 +6,16 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "Shaders track"
-verification: {"measurement": "two captures of one list on one commit with @hide figure,particles (FIX.1474 and FIX.1475 applied): every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)"}
-topic_plan: "docs/plan/shader-track.md"
-fast_check: "capture_console_smoke (#hide figure)"
-deep_check: "pinA and pinA2: one list twice on one commit, every view max 0 or a scattered 1"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 stage: "in-progress"
 branch: "fix/1478-capture-still-1222"
 worktree: "mume3d-capture-still-1478"
 stage_note: "worker: captures leave out the figure and particles"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-capture-still-1478", "branch": "fix/1478-capture-still-1222", "started": "2026-12-22T08:06:49Z"}
+verification: {"measurement": "two captures of one list on one commit with @hide figure,particles,boats (FIX.1474 and FIX.1475 applied): every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "capture_console_smoke (#hide figure: check_hidden)"
+deep_check: "pinA and pinA2: one list twice on one commit, every view max 0 or a scattered 1"
 ---
 
 # FIX.1478 — Captures with the player's figure or particles in view differ between runs: the figure fidgets on the wall clock and its loops start at a load-dependent frame; particles have no fixed seed
@@ -27,7 +27,7 @@ What happens: the player's figure stands at the centre of every close orbit view
 
 Why it matters: the PERF.179 list (23 close orbit views of 34) and the PERF.185, PERF.191 and PERF.192 lists are judged by the Shader session's threshold (2026-12-22: at most 1 step of 255, scattered, no shape in the mask). A figure-shaped box in every close view fails it, so the same-picture proofs cannot be made and their GPU runs are lost.
 
-Outcome: a verification capture leaves out what cannot repeat. The capture console's `#hide` takes two more layers: `figure` (the player's figure with its mount, what it carries, its lights and so its shadow) and `particles` (every particle node in the tree); `tools/verify_capture.sh` accepts `@hide LAYER,...` set-up lines; same-picture lists carry `@hide figure,particles`. A census by reading names every other per-frame visual source on the wall clock or unseeded random that a capture can show (light flicker, sky, effects, weather), with file:line and whether the PERF.179/185/191/192 lists show it; each one shown there is left out or held in the same branch.
+Outcome: a verification capture leaves out what cannot repeat. The capture console's `#hide` takes two more layers: `figure` (the player's figure with its mount, what it carries, its lights and so its shadow) and `particles` (every particle node in the tree and the weather view); `boats` (boats afloat rock on the wall clock, afloat_bob.gd; added by the census); `tools/verify_capture.sh` accepts `@hide LAYER,...` set-up lines; same-picture lists carry `@hide figure,particles,boats`. A census by reading names every other per-frame visual source on the wall clock or unseeded random that a capture can show (light flicker, sky, effects, weather), with file:line and whether the PERF.179/185/191/192 lists show it; each one shown there is left out or held in the same branch.
 
 Constraints: tools only (tools/lib/capture_looks.gd, tools/verify_capture.sh and their docs); no change in play. Lists already shot stay as they are; the re-takes use new list files. Pictures for the user's look keep the figure.
 
@@ -35,17 +35,19 @@ Fact and owner: the layers a capture leaves out: tools/lib/capture_looks.gd (Cap
 
 ## Acceptance
 
-- Two captures of one list on one commit with `@hide figure,particles` and FIX.1474 and FIX.1475 applied, close orbit views included: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0).
+- Two captures of one list on one commit with `@hide figure,particles,boats` and FIX.1474 and FIX.1475 applied, close orbit views included: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0).
 - `#hide figure` leaves the player's figure, its shadow and its lights out of each later shot and puts them back after it; `#hide none` brings every layer back.
 - The census names each per-frame visual source on the wall clock or unseeded random that a capture can show, with file:line and whether the same-picture lists show it.
 
 ## Validation
 
-Fast: tests/capture_console_smoke.gd drives `#hide figure` and checks the figure is left out of the shot and back after it. Deep: two captures of one list on one commit (pinA, pinA2) with `@hide figure,particles`: every view max 0 or a scattered 1 step.
+Fast: tests/capture_console_smoke.gd drives `#hide figure` and checks the figure is left out of the shot and back after it. Deep: two captures of one list on one commit (pinA, pinA2) with `@hide figure,particles,boats`: every view max 0 or a scattered 1 step.
 
 ## Decisions and evidence
 
 - 2026-12-22: filed by the Shaders track lead after FIX.1474's review r2 (R1). Leave out, not hold: the same-picture lists test world shaders, not bodies; holding a pose would reach into EntityView's actions and blends. A body-shader proof would need a hold; not now (Fable's call, recorded here).
+
+- 2026-12-22: the worker's census (<storage>/topics/shaders-1221/1478-notes.md) added boats afloat (afloat_bob.gd on the wall clock): a third layer `boats`.
 
 ## Handoff / resume
 
