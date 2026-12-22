@@ -1,7 +1,7 @@
 ---
 id: "FEAT.668"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"test": "Player and mob context menus include a Group action that
 topic_plan: "self"
 fast_check: "Focused GDScript context menu smoke test"
 deep_check: "quick_gate.sh"
-implementers: ["agy-ca702afd"]
 landed: "b699fdec848d 2026-12-19"
-stage: "live"
-branch: "feat/668-group-action-menus-1219@b699fdec848de78b9b089267fcf0fd10cfe90bea"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 4ee6e93f (Antigravity subagent)", "day": "2026-12-19", "sha": "b699fdec84", "verdict": "land", "check": ["thing_card_smoke", "keeper_card_smoke"], "source": "reviewer's own transcript, Antigravity session 4ee6e93f (verdict PASS at b699fdec84)", "landed": "b699fdec848d 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FEAT.668 — Add group action to player and mob context menus
@@ -62,3 +60,13 @@ Blockers / unverified: <explicit, or none>
 ## Request picture
 
 - `<keep>/finds/request-pictures/87b56c54177ea871accdbee7e639eb40.webp` (Lodging Foyer (117080))
+
+## Independent review 2026-12-19 · b699fdec84 · fresh reviewer 4ee6e93f (Antigravity subagent)
+
+- reviewer: fresh reviewer 4ee6e93f (Antigravity subagent)
+- day: 2026-12-19
+- sha: b699fdec84
+- verdict: land
+- check: thing_card_smoke, keeper_card_smoke
+- source: reviewer's own transcript, Antigravity session 4ee6e93f (verdict PASS at b699fdec84)
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
