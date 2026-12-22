@@ -23,6 +23,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	await warm_up_pass()
+	await feature_pass()
 	await game_scene()
 	print("subviewport_jobs_smoke: %s (%d checks)" % ["FAIL" if failed else "ok", checks_run])
 	end_test(1 if failed else 0)
@@ -36,6 +37,43 @@ static func drawing_always(node: Node) -> PackedStringArray:
 	for child: Node in node.get_children(true):
 		found.append_array(drawing_always(child))
 	return found
+
+
+static func drawn_environment(view: SubViewport) -> Environment:
+	var camera: Camera3D = view.get_camera_3d()
+	if camera != null and camera.environment != null:
+		return camera.environment
+	var world: World3D = view.find_world_3d()
+	if world == null:
+		return null
+	return world.environment if world.environment != null else world.fallback_environment
+
+
+static func short_of_glow(node: Node) -> PackedStringArray:
+	var found := PackedStringArray()
+	if node is SubViewport and not (node as SubViewport).disable_3d:
+		var view := node as SubViewport
+		var side: float = maxi(view.size.x, view.size.y) * view.scaling_3d_scale
+		var least: int = GraphicsSettings.glow_least_side(drawn_environment(view))
+		if side < least:
+			found.append("%s %s < %d" % [view.get_path(), view.size, least])
+	for child: Node in node.get_children(true):
+		found.append_array(short_of_glow(child))
+	return found
+
+
+func feature_pass() -> void:
+	var glowing := Environment.new()
+	GraphicsSettings.apply_atmosphere(glowing, true)
+	var feature := FeatureWarm.new()
+	root.add_child(feature)
+	feature.begin(PackedStringArray([FeatureGroups.ATMOSPHERE_ENHANCED]), glowing)
+	await process_frame
+	var short: PackedStringArray = short_of_glow(feature)
+	check(feature.running() and short.is_empty(),
+		"FeatureWarm's view is not smaller than its environment's glow needs: %s" % [short])
+	feature.queue_free()
+	await process_frame
 
 
 func warm_up_pass() -> void:
@@ -55,22 +93,31 @@ func warm_up_pass() -> void:
 	warmup.stamp_path = folder + "/stamp.json"
 	warmup.ladder_path = folder + "/ladder.json"
 	warmup.materials_provider = WarmMaterials.of
+	var world: World3D = root.find_world_3d()
+	var before: Environment = world.environment
+	world.environment = Environment.new()
+	GraphicsSettings.apply_atmosphere(world.environment, true)
 	root.add_child(warmup)
 	warmup.begin(true)
 	var during: bool = false
+	var short := PackedStringArray()
 	var frames: int = 0
 	while warmup.holding_load() and frames < 2000:
 		await process_frame
 		frames += 1
 		during = during or not drawing_always(warmup).is_empty()
+		short.append_array(short_of_glow(warmup))
 	warmup.cold = false
 	warmup.view_opening(root)
 	while not warmup.done() and frames < 4000:
 		await process_frame
 		frames += 1
 		during = during or not drawing_always(warmup).is_empty()
+		short.append_array(short_of_glow(warmup))
 	check(warmup.done(), "the warm-up's pass ends (%d frames)" % frames)
 	check(during, "its view draws every frame while its pieces are shown")
+	check(short.is_empty(), "with glow on in the world, its view is never smaller than the glow needs: %s" % [short])
+	world.environment = before
 	await process_frame
 	var left: PackedStringArray = drawing_always(root)
 	check(left.is_empty(), "the warm-up done, nothing in the tree draws every frame: %s" % [left])
@@ -93,6 +140,8 @@ func game_scene() -> void:
 	print("The game's scene holds %d SubViewports." % views)
 	check(views > 0 and left.is_empty(),
 		"the game's scene settled: %d SubViewports, none drawing every frame: %s" % [views, left])
+	var short: PackedStringArray = short_of_glow(root)
+	check(short.is_empty(), "no SubViewport of the game's scene draws 3D smaller than its glow needs: %s" % [short])
 	app.queue_free()
 	await process_frame
 

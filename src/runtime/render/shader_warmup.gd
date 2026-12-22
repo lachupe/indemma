@@ -1080,7 +1080,7 @@ func _make_view() -> void:
 	_building = true
 	_view = SubViewport.new()
 	_view.name = "WarmView"
-	_view.size = Vector2i(128, 128)
+	_view.size = GraphicsSettings.glow_fit(Vector2i(128, 128))
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_view)
 	var camera := Camera3D.new()

@@ -64,6 +64,9 @@ const ENHANCED_GLOW_STRENGTH: float = 0.85
 const ENHANCED_GLOW_BLOOM: float = 0.05
 const ENHANCED_GLOW_THRESHOLD: float = 1.15
 const ENHANCED_GLOW_SCALE: float = 2.0
+const GLOW_LEVELS: int = 7
+const GLOW_LEVEL_SEEN: float = 0.01
+const GLOW_MIPS_PAST_LEVEL: int = 3
 const ENHANCED_CONTRAST: float = 1.0
 const ENHANCED_SATURATION: float = 1.06
 const ENHANCED_SSAO_RADIUS: float = 0.88
@@ -512,6 +515,21 @@ static func apply_atmosphere(environment: Environment, enhanced: bool) -> void:
 	environment.adjustment_brightness = 1.0
 	environment.adjustment_contrast = ENHANCED_CONTRAST
 	environment.adjustment_saturation = ENHANCED_SATURATION
+
+static func glow_least_side(environment: Environment) -> int:
+	if environment == null or not environment.glow_enabled:
+		return 1
+	var highest: int = 0
+	for level: int in range(GLOW_LEVELS):
+		if environment.get_glow_level(level) > GLOW_LEVEL_SEEN:
+			highest = level
+	return 1 << (highest + GLOW_MIPS_PAST_LEVEL)
+
+static func glow_fit(wanted: Vector2i) -> Vector2i:
+	var enhanced := Environment.new()
+	apply_atmosphere(enhanced, true)
+	var long_side: int = maxi(maxi(wanted.x, wanted.y), 1)
+	return wanted * ceili(float(glow_least_side(enhanced)) / float(long_side))
 
 static func live_barrier_detail() -> String:
 	var forced: String = OS.get_environment(BARRIER_DETAIL_ENV)
