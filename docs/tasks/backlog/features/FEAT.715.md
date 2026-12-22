@@ -111,3 +111,7 @@ ADR 0520. All seven recommendations and pretype, with three changes of the user`
 ## HUD half filed, 2026-12-22
 
 Step 6 of concept.md (buttons and windows show the state of their own command) is FEAT.719, by Game UX/UI. It waits for step 2: ids and MMapper.Command.State. The client half of FIX.1331 is an interim until then: a costly action is given up after 6 s and only its own button is locked.
+
+## Step 2 built, 2026-12-22
+
+indemma-libs feat/715-command-list-1222 @ 1279413ae8b95c3ae15cee7e5972443d13a47fdd on 0a87f154: one list of all lines to MUME (CommandList), MMapper.Command.State and Drop, the runner uses it; m_sent, m_owed, ahead and the 3 s rule are gone. Worker's run: 35 of 35 suites. Contract: <storage>/topics/feat-715/command-state.md. A fresh review is running. Decided here: when a keeper answers mend or resize in unknown words, the list says unclear (ADR 0520: a costly command is done only by its own words); Trade.Operation keeps its done with the keeper's words until the windows read the list (step 6). Not covered: no recording replayed, nothing live. The fork needs the same calls in its parser.
