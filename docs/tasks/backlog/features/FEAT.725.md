@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Settings lists Developer first with every surviving entry, and the drop-down has no Developer submenu"}
+topic_plan: "self"
+fast_check: "tests/menu_smoke.gd"
+deep_check: "tests/weather_smoke.gd, tests/demo_studio_smoke.gd, tests/offline_world_smoke.gd"
 ---
 
 # FEAT.725 — Settings: a Developer page, first in the list, that takes over the whole Developer menu
