@@ -104,7 +104,7 @@ Until it is found, the covered side shows the wall. Where the leaf itself is the
 
 `tools/blender/rivendell_parts.py` models the wall parts of the Last Homely House (FEAT.407, ADR 0174): smooth white stone outside, pale oak inside. No kit names them yet, so no room wears them.
 Each file carries one material and one picture, like the elven gate: the wall drawer gives a mesh one material, so stone, window oak and pane share the picture. The vine, the leaves and the band of the
-arch are laid out of the kit's own `gate-open`, lightened to the white of the stone; stone and wood are drawn by the script. `closed_solids.py` beside it fills faces round holes and turns every solid outward.
+arch are laid out of the kit's own `gate-open`, lightened to the white of the stone, and so is the fine grain of the plain stone; its soft clouds and the wood are drawn by the script. `closed_solids.py` beside it fills faces round holes and turns every solid outward.
 
 | Part | Size | Stands |
 |---|---|---|

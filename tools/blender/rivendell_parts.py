@@ -19,7 +19,7 @@ FOOT = ((0.0, -0.02), (0.02, 0.0), (0.27, 0.0), (0.3, -0.022), (0.325, -0.022), 
 HEAD = ((3.79, FACE), (3.805, -0.028), (3.835, -0.028), (BAND, -0.04), (TOP, -0.04))
 
 CLEAR, SILL, SPRING, RIM = 0.9, 1.1, 2.2, 0.12
-ROUND, FEWER = 20, 12
+ROUND = 20
 
 LINING, BOARD = 0.15, -0.022
 SKIRT = ((0.0, 0.0), (0.2, 0.0), (0.225, BOARD))
@@ -280,7 +280,7 @@ def rail(profile):
     return solid
 
 
-def woven(hand, middle=0.495, sway=0.265, half=0.082, thick=0.042, steps=16):
+def woven(hand, middle=0.495, sway=0.275, half=0.095, thick=0.042, steps=16):
     solid, rows = C.Solid(), []
     for i in range(steps + 1):
         x = -1.0 + 2.0 * i / steps
@@ -345,7 +345,7 @@ def panelled(solid, low, high, round_head, notch=False):
 
 def panelling(part, window):
     solid = C.Solid("board")
-    turns = bends(FEWER)
+    turns = bends(ROUND)
     seat = arched(CLEAR + RIM, RAIL[-1][0], turns) if window else []
     known = seat[:2]
     for profile in (SKIRT, RAIL, CROWN):
@@ -358,8 +358,7 @@ def panelling(part, window):
     solid.fill([(-HALF, RAIL[-1][0]), *notch, (HALF, RAIL[-1][0]), (HALF, CROWN[0][0]), (-HALF, CROWN[0][0])], flat, tall)
     if window:
         ring = lambda half, foot, z: [(x, y, z) for x, y in arched(half, foot, turns)]
-        solid.loops([ring(CLEAR + RIM, SILL - RIM, BOARD), ring(CLEAR + RIM, SILL - RIM, 0.0), ring(CLEAR + 0.02, SILL - 0.02, 0.0), ring(CLEAR, SILL, -0.02), ring(CLEAR, SILL, -LINING)],
-                    (0.8, 1.0, 1.0, 0.93, 0.85))
+        solid.loops([ring(CLEAR + RIM, SILL - RIM, BOARD), ring(CLEAR, SILL, 0.0), ring(CLEAR, SILL, -LINING)], (0.84, 1.0, 0.85))
     ends(solid, [*SKIRT, *RAIL, *CROWN], LINING)
     back(solid, LINING, arched(CLEAR, SILL, turns) if window else None)
     C.laid(part, solid, about(LINING))
