@@ -1088,7 +1088,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Man_Mage_Female_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Man_Mage_Female_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb04/pb04-man-mage-female-mcp-fix-8k.glb",
+			"source": "tripo-studio/player-bodies/pb04/pb04-man-mage-female-mcp-fix-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Man_Rohir_Warrior_Male_Tripo.glb": {
@@ -1235,7 +1235,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Troll_Warrior_Female_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Troll_Warrior_Female_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb34/pb34-troll-weapon-warrior-female-02-mcp-b12-8k.glb",
+			"source": "tripo-studio/player-bodies/pb34/pb34-troll-weapon-warrior-female-02-mcp-b12-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {

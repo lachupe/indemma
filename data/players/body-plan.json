@@ -258,9 +258,9 @@
      "turn": -90.0
     },
     {
-     "zip": "tripo-studio/player-bodies/pb04/pb04-man-mage-female-mcp-fix-8k.zip",
-     "at": "2026-12-22 02:19",
-     "size": 11923956,
+     "zip": "tripo-studio/player-bodies/pb04/pb04-man-mage-female-mcp-fix-8k-eyes.zip",
+     "at": "2026-12-22 03:25",
+     "size": 14118510,
      "installed": "res://assets/creatures/tripo/players/Man_Mage_Female_Tripo.glb",
      "rig": "65 bones",
      "triangles": 25461,
@@ -1925,9 +1925,9 @@
      "turn": -90.0
     },
     {
-     "zip": "tripo-studio/player-bodies/pb34/pb34-troll-weapon-warrior-female-02-mcp-b12-8k.zip",
-     "at": "2026-12-22 02:19",
-     "size": 12707554,
+     "zip": "tripo-studio/player-bodies/pb34/pb34-troll-weapon-warrior-female-02-mcp-b12-8k-eyes.zip",
+     "at": "2026-12-22 03:25",
+     "size": 14884560,
      "installed": "res://assets/creatures/tripo/players/Troll_Warrior_Female_2_Tripo.glb",
      "rig": "65 bones",
      "triangles": 26155,
