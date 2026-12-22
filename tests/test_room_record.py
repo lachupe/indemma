@@ -211,6 +211,20 @@ class Notes(unittest.TestCase):
         record["groups"]["objects"][1]["drawn"]["state"] = "disagree"
         self.assertEqual(len(rn.room_entry(record)["m"]), 2)
 
+    def test_a_shared_side_is_not_a_shared_thing_but_a_hedge_drawn_and_missing_is_one_line_and_an_unnamed_side_is_covered(self):
+        def item(what, state, source="rr-6:props"):
+            return {"what": what, "source": source, "conf": 0.9, "drawn": {"state": state, "by": "", "value": "x"}}
+
+        def room(group, *pairs):
+            return rn.room_entry({"groups": {group: [item(w, st) for w, st in pairs]}})
+        got = room("objects", ("cliff (south)", "drawn"), ("ridge (south)", "missing"))
+        self.assertEqual((got["d"], got["m"]), (["cliff south"], ["ridge south"]))
+        got = room("objects", ("long hedge (north)", "drawn"), ("hedge (north)", "missing"))
+        self.assertEqual(got, {"d": ["long hedge north"]})
+        got = rn.room_entry({"groups": {"objects": [item("cliff (south)", "drawn")],
+                                        "sides": [item("other south", "missing", "sd-2"), item("other east", "missing", "sd-2")]}})
+        self.assertEqual(got["m"], ["other east"])
+
     def test_a_stand_in_outside_the_kind_s_words_is_not_drawn(self):
         src = made_up()
         src.rr["mume:1"][1]["props"] = [

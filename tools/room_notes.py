@@ -58,8 +58,25 @@ def side_in(item):
     return m.group(1) if m else ''
 
 
+SIDE_WORDS = ('north', 'east', 'south', 'west')
+
+
 def stem_set(s):
     return {w[:4] for w in re.findall(r'[a-z]+', s.lower()) if len(w) > 3}
+
+
+UNNAMED_KINDS = ('other', 'built')
+
+
+def side_set(s):
+    return {w for w in re.findall(r'[a-z]+', s.lower()) if w in SIDE_WORDS}
+
+
+def says_same(row, other):
+    if row['unnamed']:
+        return bool(row['sides'] & other['sides'])
+    shared = row['stems'] & other['stems']
+    return bool(row['stems']) and len(shared) * 2 >= len(row['stems']) and bool(shared - {w[:4] for w in row['sides'] | other['sides']})
 
 
 def after_colon(what):
@@ -192,7 +209,7 @@ def describe(group, item, terrain=None):
             if state == 'disagree' and '→' in str(value):
                 shape = SLOPE_WORD.get(str(value).rsplit('→', 1)[-1], 'something else')
                 return 50, '%s %s drawn as %s' % (side, kind, shape), 'cliff'
-            return 50, ('%s %s' % (kind, side)).strip(), 'cliff'
+            return 50, ('%s %s' % (kind, side)).strip(), 'unnamed' if kind in UNNAMED_KINDS else 'cliff'
         return None
     if group == 'story':
         if state == 'parked' and what.startswith('view.') and stem_words(after_colon(what)) & VIEW_THINGS:
@@ -246,7 +263,8 @@ def entries(record):
             if not line:
                 continue
             out.append({'line': line, 'rank': rank, 'text': fit(label, READ_MAX if line == 'r' else TEXT_MAX) + state_suffix(group, item, label), 'key': key,
-                        'disagree': state == 'disagree', 'conf': item['conf'], 'stems': stem_set(label)})
+                        'disagree': state == 'disagree', 'conf': item['conf'], 'stems': stem_set(label), 'sides': side_set(label),
+                        'unnamed': key == 'unnamed'})
     return out
 
 
@@ -291,8 +309,7 @@ def room_entry(record):
     # One thing, one line (FIX.490, the user at 104164 Trail along the Hedge: "how is the long hedge along north both drawn and
     # missing in this room??"): a missing item whose words a drawn item already says (half its stems or more) is the same thing read
     # twice, once as the side the bake drew and once as an object; it stays on Drawn. Drawn as the wrong thing is DISAGREE, kept.
-    picked['m'] = [r for r in picked['m'] if r['disagree'] or not any(r['stems'] and len(r['stems'] & d['stems']) * 2 >= len(r['stems'])
-                                                                       for d in picked['d'])]
+    picked['m'] = [r for r in picked['m'] if r['disagree'] or not any(says_same(r, d) for d in picked['d'])]
     shown = picked['d'] + picked['m']
     found = {}
     for line in ('d', 'm', 'r'):
