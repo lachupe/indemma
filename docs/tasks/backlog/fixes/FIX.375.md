@@ -103,3 +103,7 @@ Branch fix/375-closed-sides-1222 @ fdd8ead07a, not in the 13:00 bake of 2026-12-
 ## Note 2026-12-22
 
 2026-12-22: joined with FIX.1350, reviewed (FIX FIRST), points done @ ac1c69a586 on fix/375-closed-sides-1222. Fences 2.0 high everywhere and 1.6 times as deep across the line; seen straight on the posts are no wider, that needs a stouter model. Before hand-over: merge the landed main after the bake of today, one stage run on its land, side_draw_smoke. For the next bake.
+
+## Paused 2026-12-22, how to go on
+
+Branch fix/375-closed-sides-1222 @ ac1c69a586, not handed over; out of the 22:00 bake of 2026-12-22. It merges without conflict with everything in bake1300 (one shared file, side_small.py, separate places); test_side_holds and test_side_pieces pass on that merge, test_side_small and test_side_frames need the models of the test machine. Next, once bake1300 is on main: merge main, run wave3/fix375/work2/later.sh on the new land (10 min), side_draw_smoke and the side tests, then PLEASE LAND with the three lists of REPORT-4 part 4.
