@@ -10,6 +10,7 @@ verification: {"measurement": "seconds of the landing's spec phase with more tha
 topic_plan: "self"
 fast_check: "tests/test_place_by_hand.py"
 deep_check: "next package with map edits"
+review: {"reviewer": "Fresh reviewer of the laptop session (final branch)", "model": "opus", "day": "2026-12-22", "sha": "c33611c25b", "verdict": "land", "remaining": "by reading only; the merged branch's Python modules, rehearsal and bake follow", "source": "<storage>/bake-review-1221/checks/night/FINAL-REVIEW.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # BAKE.158 — The landing asks Godot two or three times for every changed map-edit file, one file after the other: about 80 seconds each, 27 files on 22 December
@@ -86,3 +87,14 @@ FIX.1479 leaves specs out of the apply because their owner states them as applie
 ## Note 2026-12-22
 
 Apply half on the real map, 2026-12-22 21:46, by Bake workers: the 26 map edit files of bake1300 in one call on the merged branch: exit 0 in 841 s; 22 held already, 4 applied (bree_hill_1129, hand_20261107_barrows, mapedit_20261221_models_ui, mapedit_20261221_moria_pass). Three evidence texts of layout_hand.json moved, nothing else. Where the time goes, counted from the code, not measured per start: the layout is asked once for all files and once more after each applied file (up to 5 starts), and each applied file asks for its bases and its check on its own (the rest); at the 72 to 91 s a start of the earlier packages that is about 10 starts. The 22 held files cost no start of their own. The four are applied because the layer holds newer hand work beside their older statements, so they are applied in every landing that names them; a staying Godot process would save most of what is left. Compile and architecture smokes green (8a9ec177e5).
+
+## Independent review 2026-12-22 · c33611c25b · Fresh reviewer of the laptop session (final branch)
+
+- reviewer: Fresh reviewer of the laptop session (final branch)
+- model: opus
+- day: 2026-12-22
+- sha: c33611c25b
+- verdict: land
+- remaining: by reading only; the merged branch's Python modules, rehearsal and bake follow
+- source: <storage>/bake-review-1221/checks/night/FINAL-REVIEW.md
+- recorded_by: unregistered
