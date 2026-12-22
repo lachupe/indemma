@@ -11,6 +11,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from bake.room_rules import wall_kits  # noqa: E402
 from bake.side_pieces import side_kits, side_pieces  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 
@@ -73,7 +74,7 @@ class TheWallAcrossTheWay(unittest.TestCase):
     KEY = "1:north|2:south"
 
     def rec(self, owner, **more):
-        wear = {"look": ["", -1.0, "", [1.0, 1.0, 1.0]], "kit": "", "family": "worked", "pack": "dungeonkit"}
+        wear = {"look": ["", -1.0, "", [1.0, 1.0, 1.0]], "kit": "", "family": "worked", "pack": wall_kits.packs()["worked"]}
         return dict({"blocker": "kit", "faces": {k: dict(wear, cause="building" if k == owner else "stone") for k in "ab"}}, **more)
 
     def side(self):
