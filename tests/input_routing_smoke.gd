@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # Where a keystroke ends up: in the command line, or driving the map.
@@ -21,9 +21,9 @@ extends "res://tests/test_support.gd"
 # typed after a command fell through to the hotkeys, and grabbing focus again could not bring
 # the field back because it had never lost focus.
 #
-#   ./run.sh --headless --script tests/input_routing_smoke.gd -- --map=/path/to/arda.xml
+#   ./run.sh --headless --script tests/input_routing_smoke.gd
 
-const MapSource = preload("res://tests/map_source.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 const LevelRequest = preload("res://src/runtime/session/char_level_request.gd")
 
 ## A link that is attached when the test says so, and records what would have been sent.
@@ -143,9 +143,6 @@ func right_drag(canvas_point: Vector2) -> void:
 	await settle(2)
 
 func run() -> void:
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
-		return
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -157,10 +154,8 @@ func run() -> void:
 	app.link = link
 	root.add_child(app)
 	await settle()
-	app.startup_watch.begin_load(map_path, MapOverlay.REGIONS)
-	var deadline: int = Time.get_ticks_msec() + 60000
-	while app.catalogue == null and Time.get_ticks_msec() < deadline:
-		await process_frame
+	if not await SmallWorld.load_into(self, app):
+		return
 	await settle(5)
 	app.main_menu.load_key_layers()
 	app.navigator.confirm_room("1", true)
@@ -624,13 +619,9 @@ func fight_keys(link: OfflineLink) -> void:
 		check(link.sent.size() == hit_before + 1 and link.sent.back().begins_with(pair[1]),
 			"%s sends %s: %s" % [OS.get_keycode_string(pair[0]), pair[1], str(link.sent)])
 	app.combat.targets.select(-1)
-	var bug_before: int = link.sent.size()
 	await send(KEY_F11, 0)
-	check(link.sent.size() == bug_before and app.commands.prompt.visible and app.commands.prompt.caption.text == "bug report:",
-		"F11 asks for a bug report, nothing sent: %s" % app.commands.prompt.caption.text)
-	app.commands.prompt.cancel()
-	await settle()
-	for code: Key in [KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F10]:
+	check(not app.commands.prompt.visible, "F11 opens nothing as shipped")
+	for code: Key in [KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F10, KEY_F11]:
 		var free_before: int = link.sent.size()
 		var state: Array = [app.console.expanded, app.window.grid_enabled, app.editor.enabled, app.mob_panel.visible, app.collector.active()]
 		await send(code, 0)

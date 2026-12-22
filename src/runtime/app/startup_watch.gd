@@ -148,6 +148,9 @@ func begin_warmup() -> void:
 	warmup.raise_chunk()
 	warmup.feature_groups = warm_groups(RenderingServer.get_current_rendering_method())
 	warmup.features_compiled = ports.ui.lighting.feature_warm.see
+	warmup.materials_compiled = ports.ui.lighting.feature_warm.see
+	if ports.map.terrain != null:
+		ports.map.terrain.materials_unseen = ports.ui.lighting.feature_warm.unseen
 	warmup.begin()
 	startup.graphics_extra = warmup.graphics_extra()
 	startup.graphics_extra["scene_at_warmup"] = RenderSnapshot.scene_settings(ports.ui.lighting.environment, ports.ui.lighting.sun)

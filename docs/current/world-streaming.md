@@ -1,11 +1,12 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-21
 ---
 # World streaming
 
-How the map gets from MMapper's XML to rooms on screen, and how that stays smooth while the body moves. The map
-is laid out once on a loader thread. The window then keeps the rooms round the body built in detail, keeps frames it
+How the baked map gets to rooms on screen, and how that stays smooth while the body moves. The bake has laid the
+map out; the game reads that layout on a loader thread and never lays a map out itself. The window then keeps the
+rooms round the body built in detail, keeps frames it
 has left built and hidden, and builds ahead what the body can reach. The distant map and the land draw the rest.
 
 ## File map
@@ -13,7 +14,7 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | Path | Role |
 |---|---|
 | `src/runtime/app/startup_watch.gd` | `StartupWatch`: `begin_load()` starts the loader thread, `finish_load()` takes the result up on the main thread, `watch_startup()` follows the settling steps |
-| `tools/found_gd/layout/layout_pipeline.gd` | `LayoutPipeline`: `load()` and `relayout()` on any thread, `commit()` on the main thread, `Options`, `LayoutResult` |
+| `src/runtime/app/baked_map_load.gd` | `BakedMapLoad`: `open_map()` on the loader thread, `commit()` on the main thread, `Options`, `Loaded` |
 | `src/runtime/core/startup_monitor.gd`, `src/runtime/hud/loading_panel.gd` | the load's stages, their typical times and the `user://logs/startup.jsonl` log; the panel that shows them |
 | `src/runtime/world/map_window.gd` | `MapWindow`: the rooms built in detail, the stream per frame, the frame cache, the rooms at rest, the reach preload |
 | `src/runtime/core/frame_budget.gd` | `FrameBudget`: one budget a frame for streaming work; the long-frame log `user://logs/frames.jsonl` |
@@ -28,8 +29,8 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | `src/runtime/world/zone_preload.gd`, `src/runtime/session/zone_models.gd` | the models of the zones in reach made ready before their figures come |
 | `src/runtime/world/instance_surround.gd` | `InstanceSurround`: ground, rock or sea round an instance's rooms; its mesh made on a worker and kept |
 | `src/runtime/world/map_horizon.gd` | `MapHorizon`: the distant map, one MultiMesh of every room of the level; level 0 made from a table on a worker |
-| `tools/found_gd/ground/ground_model.gd`, `ground_raster.gd`, `ground_takeup.gd`, `ground_diff.gd`, `road_facts.gd`, `secret_ways.gd`, `ground_jobs.gd` | level 0's ground as data: the table, the base raster, the jobs and their take-up, the diff of a relayout |
-| `src/runtime/world/world_terrain.gd`, `ground_textures.gd`, `ground_discovery.gd` | the land node, its textures, and the incremental paths for discoveries and relayouts |
+| `src/shared/map/ground_table.gd`, `ground_input.gd`, `ground_raster.gd`, `src/runtime/ground/ground_takeup.gd`, `ground_jobs.gd`, `secret_ways.gd` | level 0's ground as data: the table from the baked room rows, the base raster, the jobs and their take-up |
+| `src/runtime/world/world_terrain.gd`, `ground_textures.gd`, `ground_discovery.gd` | the land node, its textures, and the incremental path for discoveries |
 | `src/shared/map/world_surface.gd`, `src/runtime/map/land_paint.gd` | the bake's outputs read on the loader thread (see "The bake's outputs at runtime") |
 | `src/runtime/render/shader_warmup.gd` | `ShaderWarmup`: the Forward+ and Mobile warm-up, the count of kinds drawn but not held and its stage of the start record |
 | `src/runtime/render/shape_library.gd`, `src/runtime/rooms/prop_detail.gd` | shared prop meshes; which prop pieces cast shadows and how far they are drawn |
@@ -46,30 +47,32 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 The overlay defaults to `data/world_overlay.json`
 (`OverlaySchema.GAME_OVERLAY`), read from `res://`.
 
-`StartupWatch.begin_load()` builds `LayoutPipeline.Options` on the main thread and runs `LayoutPipeline.load()` on a
+`StartupWatch.begin_load()` builds `BakedMapLoad.Options` on the main thread and runs `BakedMapLoad.open_map()` on a
 `Thread`. The stages, in order, each reported to `StartupMonitor` with its id:
 
-| Stage id | What | `LayoutResult.timings` key |
+| Stage id | What | `Loaded.timings` key |
 |---|---|---|
-| `map` | `MapCatalogue.load_xml()`, in chunks on the pool with `Options.parallel` | `parse_ms` |
-| `overlay` | `OverlayIO.load_files()` over `OverlayIO.stack()`: the shipped layers, then the file edited | `overlay_ms` |
-| `land` | `WorldSurface.load_file()`, read beside the map on the pool; kept for the next map in the run | `land_ms` |
-| `place` | bridge decks (`find_decks()`), rooms stood on the land where the surface fits the map | `place_ms` |
-| `spaces`, `elevation`, `water`, `edits` | local spaces (`SpaceRules.for_load()`), raised rooms (`MapElevation`), water flow, the hand's changes checked | `spaces_ms`, `elevation_ms`, `water_ms`, `edits_ms` |
-| `ground` | `Options.ground_prep` = `GroundModel.prepare`: level 0's table and the roads' offsets | `ground_ms` |
-| `seat` | `Storeys.prepare_vertical()` where `Options.prepare_vertical` (off with Discovery mode) | `seat_ms` |
+| `map` | `BakedWorld.parse()`: the rooms and exits of the seed | `parse_ms` |
+| `overlay` | `BakedWorld.read_overlay()`: the layers as the bake merged them | `overlay_ms` |
+| `land` | `WorldSurface.load_file()`; kept for the next map in the run | `land_ms` |
+| `layout` | `BakedWorld.lay()`: the baked places of rooms and spaces, then the baked edges and `SettledLand.settle()` | `layout_ms` |
+| `ground` | `Options.ground_prep` = `GroundInput.of`: level 0's table and roads | `ground_ms` |
+| `edges` | `Options.edges_read`: the baked sides, walls and doors | `edges_ms` |
+
+A map with no baked layout or edges of its own fails the load with the reason. A land that does not fit the map is
+left out.
 
 `finish_load()` runs on the main thread when the loader returns. It configures Discovery, calls
-`LayoutPipeline.commit()`, and makes a new `MapWindow`. Then it hands `laid.ground` to `MapHorizon.take_ground()`
+`BakedMapLoad.commit()` and makes a new `MapWindow`. Then it hands the ground to `MapHorizon.take_ground()`
 and calls `window.configure()`. It builds the horizon (meshes on a worker) and configures `WorldTerrain` with the
 surface (only where `surface.fits(catalogue)`). Last it calls `navigator.confirm_room(first, true)`. Then the
-settling stages run over frames: `rooms`, `distant`, `mask`, `graphics`, `horizon` and `renderer`. Each start and
-end is a line in `user://logs/startup.jsonl`, which keeps 200 runs and holds a final `settled` line.
+settling stages run over frames: `minimap`, `rooms`, `tiles`, `models`, `distant`, `mask`, `graphics`, `horizon` and
+`renderer`. Each start and end is a line in `user://logs/startup.jsonl`, which keeps 200 runs and holds a final
+`settled` line.
 
-A relayout uses the same pipeline. `OverlayDocument` (an overlay reloaded from disk, or loaded in place) and the
-geometry editor run `LayoutPipeline.relayout()` on a worker, then `commit()` on the main thread. Then
-`WorldTerrain.take_relayout()` and `MapWindow.reload_visuals(..., window.relayout_frames())` run. A failed load or
-relayout leaves the world drawn before it in place.
+A changed layout reaches the game with the next bake. An overlay loaded in place or changed on disk is only noted
+(`OverlayDocument.load_overlay()`, `watch_overlay()`). The prop editor's own edits rebuild the rooms they touch
+(`MapWindow.rebuild_rooms()`), or every room (`reload_visuals()`).
 
 ## The bake's outputs at runtime
 
@@ -165,14 +168,8 @@ each subsystem `stash(state)` their own when the frame is put away and `restore(
 `FrameCache.released`.
 
 - **The stamp.** Another map or origin drops everything. Another overlay, layout version or Discovery mode means the
-  entry is not shown. Rooms found since the stamp's Discovery revision, the rooms beside them
-  (`discovery_beside()`), and rooms `rebuild_rooms()` named while hidden (`mark_rooms()`) become stale. They show
+  entry is not shown. Rooms found since the stamp's Discovery revision, the rooms beside them, and rooms `rebuild_rooms()` named while hidden (`mark_rooms()`) become stale. They show
   until rebuilt, nearest first. Over a quarter of the entry stale means the whole entry is rebuilt.
-- **Invalidation by a relayout** (`FrameDiff.changed_frames()`, main thread, after `commit()`): a frame is named when
-  a room of it changed row in `MapLayout.diff_tables()`, or its overlay record changed. A space's record names its
-  frame, the frames on its way out and the spaces in it. These mean every frame (`ALL`): another stack of layers,
-  `terrain`, `regions` or `areas` changed, the world's `claims`/`children`/`by_anchor` changed, a layout laid out in
-  place, or more than `MOST` = 2,000 rooms.
 - **Pins** (`pin_way_out()`): the frames on the way out of the room drawn, and out of `body_pin` (a ghost's body).
   Also the frame last left if it held at most `LEFT_PIN_MOST` = 160 rooms, the frames of spaces whose anchor the
   window holds (`at_hand()`), and the entry about to be shown (`hold()`).
@@ -245,9 +242,8 @@ seconds of spammed moves. It assumes `Reach.STEPS_PER_SECOND` = 4.
 - Rooms of the frame drawn are built hidden into `resting`. Rooms of another frame or storey within `CROSS_STEPS` = 12
   are built into that frame's cache entry (`FrameCache.add_room()`, speculative). So are the rooms drawn on arrival
   in `ENTRY_VIEWS` = 3 nearby frames.
-- Order (`plan_ahead()`): the first `CRITICAL_STEPS` = 4 steps whatever the budget, then the rest graded. Rooms
-  nearer than `URGENT_STEPS` = 6 are built every frame. Rooms between that and `SLACK_STEPS` = 12 are built every
-  `FORCED_GAP_MSEC`. Rooms further out wait for a frame they fit in. Moves typed ahead (`hint_moves()`, from
+- Order (`plan_ahead()`): the first `CRITICAL_STEPS` = 4 steps whatever the budget, then the rest graded by
+  distance, all from the frame's one stream slice. Moves typed ahead (`hint_moves()`, from
   `MoveQueue` through the navigator) raise the rooms along their line.
 - The reach waits while the start's first view is held for the shader warm-up (`reach_waits`).
 
@@ -274,14 +270,9 @@ The C++ band body (`BandBodies`, "fast rooms", on by default) runs without the l
 **Data ahead of the build:**
 
 - `KitWarmer` reads every `NatureKit` piece in the background once a map is drawn. It scans the rooms pending and
-  ahead for their props' files. A room other than the body's waits for its files (`ready_for()`), with no time-out
-  (PERF.3: a frame never waits for a file); its files go to the front of the reads, and one held past
-  `HELD_WARN_MSEC` = 10 s is said once in the log. It is off headless unless `INDEMMA_KIT_WARM=1`.
-- `RoomDataCache` memoises `relief_of()`, `boundary()`, `is_indoor()` and `by_cell()` for one layout. It is
-  forgotten whole when the layout's counts, the overlay or the Discovery revision move, or past `MOST` = 16,384
-  answers. `MapOverlay.resolve()` is deliberately not served (it keeps its own memo). It is switched by
-  `INDEMMA_ROOM_DATA_CACHE` or `--room-data-cache`.
-- `soil_near` shares what rooms built out of sight read of their neighbours' ground, up to `SOIL_NEAR_MOST` = 4,096.
+  ahead for their props' files and puts them at the front of the reads. No room and no frame waits for a file
+  (PERF.3): a stand-in is drawn until the model is in. It is off headless unless `INDEMMA_KIT_WARM=1`.
+- `soil_near` (`RestingPool`) shares what rooms built out of sight read of their neighbours' ground, up to `SOIL_NEAR_MOST` = 4,096.
 - `ZonePreload` (one per `RoomOccupants`) ranks the models of the body's zone and of the zones in reach
   (`ZONE_MODELS` = 8, `NEAR_MODELS` = 4). It hands them to `RigPool.warm()` only in quiet frames. Its seed is
   `data/mobs/zone_models.json`. It learns into `user://zone_models.json`.
@@ -309,21 +300,16 @@ per frame and level. A space's batch holds its own rooms, and a space's footprin
 The rooms built in detail hide their instances. With Discovery on, undiscovered rooms are fogged instances, so a
 discovery costs one instance write.
 
-- **On a load**, the loader's `ground` stage makes a `GroundModel.GroundTable`: level 0's rooms in map order, with
-  rectangle, colour, kind, roads and rank. It also makes the roads' offsets (`RoadFacts`). `MapHorizon.take_ground()`
-  keeps the table if `GroundModel.holds()` after `commit()`. `start_batch()` then runs `GroundModel.batch()` on a
+- **On a load**, the loader's `ground` stage makes a `GroundTable` from the baked room rows: level 0's rooms in map
+  order, with rectangle, colour, kind, roads and rank. `MapHorizon.take_ground()` keeps the table while its map and
+  layout version are the ones loaded. `start_batch()` then fills the batch on a
   worker (owner `level0`) to fill the MultiMesh buffer, which the main thread sets once. Beside it, the land's base
   raster (`GroundRaster.build()`, owner `ground_base`) is made from the same table. The level is kept once both are
   in, or after `GROUND_WAIT_USEC` = 1.5 s. Without a table, levels over `SPREAD_ROOMS` = 600 rooms are made over
   frames in `MAKE_CHUNK` = 32-room chunks.
 - **Ahead**: level 0 is made ahead while the body is elsewhere (`prefetch()`), so the first step out of an instance
   finds it made.
-- **Across a relayout**: `GroundDiff.changed_level0()` names the level-0 rooms whose place or ground changed, plus
-  their neighbours. `WorldTerrain.take_relayout()` then calls `MapHorizon.adopt_layout()` and repaints only those
-  cells (`GroundDiscovery.rooms_changed()`). These rebuild level 0 whole (`WHOLE`): a changed terrain or region
-  colour, another stack of layers, or more than 2,000 rooms. In that case the relayout's own thread makes the new
-  table (`Options.ground_prep`).
-- `GroundModel.FrameMeter` counts level-0 main-thread work a frame. `tools/perf_probe.gd` prints it (`finish_level0_*`,
+- `FrameMeter` (`src/runtime/ground/frame_meter.gd`) counts level-0 main-thread work a frame. `tools/perf_probe.gd` prints it (`finish_level0_*`,
   `level0_batches`, `base_jobs`).
 
 How the land itself is drawn belongs to `ground-and-ways.md`.
@@ -334,8 +320,9 @@ Per-room nodes stay the source of truth. What exists:
 
 - `ShapeLibrary` (`MaterialLibrary.shapes()`): built props share one mesh per class and parameter set, keyed at
   0.1 mm.
-- `PropDetail`: pieces no taller than `KNEE` = 0.5 and no wider than 1.0, or any piece within `PIECE` = 0.4, cast no
-  shadow. They are drawn only within `THIN_END` = 70 units of the camera (`near`/`normal`/`far` = 45/70/110). Set
+- `PropDetail`: props no taller than `KNEE` = 0.5 and no wider than 1.0, and any piece within `PIECE`, cast no
+  shadow and fade out. `DrawReach` owns how far everything is drawn: until its size on screen falls under
+  `DrawReach.PIXELS` (20, 12 or 8 pixels for `near`, `normal`, `far`), with no end past `MOST` = 128 units. Set
   `INDEMMA_PROP_DETAIL=off` to keep every shadow.
 - `tests/block_batch_smoke.gd` holds the invariant a block batcher must keep: every piece that should show is drawn
   exactly once through build, rest, wake, owner flip, rebuild, reveal, hide/show, retire and detach. No block batcher
@@ -387,13 +374,20 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   and catalogues do not show answers one question, `static func warm_drawn() -> Array[Dictionary]`, found by the
   census under `src/`: `{"piece": Node}` is built and read like a catalogue piece; `{"material": M, "on": [...]}`
   holds `M` on every format of the sources (`ShaderWarmup.ON_FIGURES`, `ON_KITS`, `ON_WALKED`) or shader files named
-  in `on`, so an over names the narrowest source it is drawn on (the cutout names `palette.gdshader`). An entry may
-  carry `"needs"` (heavy, setting); the census writes it as the material's needs row and regenerates the owners' rows
-  whole, so a need an owner withdraws leaves the table. A heavy kind compiles last and alone; a kind whose setting is
+  in `on`, so an over names the narrowest source it is drawn on (the cutout names `palette.gdshader`). A piece entry
+  with `"bare": true` carries no over named by source (the houses: no hover rim, no ice coat is drawn on them); a
+  kind stays bare only while no other taker but the walk carries it, so a format a bare owner shares with an owner
+  that is not bare, a figure or a catalogue piece keeps its overs (a walk sighting is no proof an over is drawn on
+  it). A shader of another mode than spatial is declared `{"shader": path, "warmed": how}`. An entry may carry
+  `"needs"` (heavy, setting, `device`: drawn only through a RenderingDevice, left out on OpenGL); the census writes it
+  as the material's needs row and regenerates the owners' rows whole, so a need an owner withdraws leaves the table. A heavy kind compiles last and alone; a kind whose setting is
   off is left out (ADR 0419). An entry that holds
   nothing, or needs that differ between owners, fails `tests/warm_kinds_smoke.gd` (PERF.126). Nothing per machine is read or written:
   a kind drawn but not held is one log line ("drawn but not held") and the `unheld_kinds` tally of the long-frame log
-  (PERF.126). Every spatial shader is a file, so every kind can be named. The pass waits for
+  (PERF.126). Every spatial shader is a file, so every kind can be named; every `.gdshader` under `src/`
+  (`ShaderCatalogue`) is held on a format or declared, else the test fails. A piece made only to compile is bound
+  faded on Forward+ and opaque after its first shown frame (`WarmMaterials.compile_only()`), so both the alpha and the
+  opaque lists ask for their pipelines. The pass waits for
   the worker threads to go idle, then shows the batch.
 - Every drawn kind whose feature is on holds the load, the twins included, on every scope and preset, Minimum too
   (`pick()`, ADR 0419). LET ME IN lets the player in early; the rest compile in the background after the view.
@@ -444,9 +438,7 @@ ends after `QUIET_MS` = 1.5 s with none, or is capped at 5 minutes.
 
 ## Contracts
 
-1. Only `LayoutPipeline.commit()` runs on the main thread. `load()` and `relayout()` touch no Node, no
-   `resolve()`-cache and no static outside their callees' guards (`layout_pipeline.gd` header;
-   `tests/layout_pipeline_smoke.gd`: parallel and serial results equal).
+1. `BakedMapLoad.open_map()` runs on the loader thread and touches no Node. Only `commit()` runs on the main thread.
 2. A worker job reads only data bound to it. Results are taken up on the main thread, and stale stamps are dropped
    (`JobQueue`). The first job of a work key runs alone (godot#124010; `tests/job_queue_smoke.gd`).
 3. A step builds only the room stepped into. Everything else waits for later frames under `FrameBudget`
@@ -462,9 +454,7 @@ ends after `QUIET_MS` = 1.5 s with none, or is capped at 5 minutes.
 8. Level 0 built incrementally, on a worker or on the main thread, gives the same bytes as a fresh build
    (`tests/ground_model_smoke.gd`, `tests/ground_build_smoke.gd`). The fixture map's digests are frozen in
    `tests/ground_model_fixture_smoke.gd`.
-9. A relayout invalidates only the frames `FrameDiff` names, and leaves level 0 kept unless `GroundDiff` says
-   `WHOLE` (`tests/instance_cache_smoke.gd`).
-10. Every piece that should show is drawn once, never twice (`tests/block_batch_smoke.gd`).
+9. Every piece that should show is drawn once, never twice (`tests/block_batch_smoke.gd`).
 
 ## Budgets the tests enforce
 
@@ -485,10 +475,9 @@ Timing checks skip with "SKIPPED: machine busy" (`test_support.timing_check()`).
   `frame_cache_smoke`, `frame_budget_smoke`, `job_queue_smoke` (serial), `instance_surround_smoke` (serial),
   `ground_model_fixture_smoke`, `renderer_choice_smoke`, `render_scale_smoke`, `block_batch_smoke`,
   `warmup_default_smoke`, `zone_models_smoke`.
-- Map tier: `layout_pipeline_smoke`, `instance_cache_smoke` (serial, timeout 900), `ground_model_smoke`,
-  `ground_build_smoke`, `ground_diff_smoke`, `road_facts_smoke`, `room_data_cache_smoke`, `shader_warmup_smoke`,
-  `seat_vertical_smoke`, `map_smoke`.
-- Nightly: `long_frames_smoke`, `reach_preload_smoke`, `startup_monitor_smoke`,
+- Map tier: `instance_cache_smoke` (serial, timeout 900), `ground_build_smoke`, `road_facts_smoke`,
+  `shader_warmup_smoke`, `map_smoke`.
+- Nightly: `ground_model_smoke`, `long_frames_smoke`, `reach_preload_smoke`, `startup_monitor_smoke`,
   `parse_stress_smoke`, `instance_cache_smoke@full`.
 - Numbers, not tests: `./run.sh --headless --script tools/perf_probe.gd -- --map=<map> [--load] [--room=ID]`, and
   `tools/reach_probe.gd`, `tools/crossing_probe.gd`, `tools/long_frames_probe.gd`.
@@ -498,7 +487,7 @@ Timing checks skip with "SKIPPED: machine busy" (`test_support.timing_check()`).
 | Switch | Effect |
 |---|---|
 | `INDEMMA_REACH=off` | no reach preload |
-| `INDEMMA_FAST_ROOMS=0`, `--no-fast-rooms` | GDScript band bodies, one plan worker, no room data cache |
+| `INDEMMA_FAST_ROOMS=0`, `--no-fast-rooms` | GDScript band bodies, one plan worker |
 | `INDEMMA_PLAN_WORKERS`, `--plan-workers=N` | plan workers, 1 to 3 |
 | `INDEMMA_KIT_WARM=0\|1` | kit file warming |
 | `INDEMMA_ROOM_BUDGET_GB`, `--room-budget-gb`, `--cache-ram=`, `--cache-max=` | the memory budget |

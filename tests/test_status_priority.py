@@ -12,6 +12,7 @@ import threading
 import unittest
 from contextlib import closing
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -105,13 +106,13 @@ class Priority(unittest.TestCase):
         self.source.collect = lambda: board(events)
         text = self.source.text()
         key = re.search('data-alert="([^"]+)"', text)[1]
-        self.assertIn("Clarify &amp; close", text)
+        self.assertIn('data-alert-action="clarify"', text)
         self.assertNotIn("data-alert-action", status_page.status_overview.issues(board(events), status_store.now()))
         ack = {"key": key, "action": "acknowledge"}
         self.assertEqual(self.post(ack, "/alert", token="bad")[0], 403)
         self.assertEqual(self.post(ack, "/alert")[0], 200)
         self.assertEqual(self.post(ack, "/alert")[0], 409)
-        self.assertIn("Acknowledged", self.source.text())
+        self.assertIn('<span class="dim">Seen</span>', self.source.text())
         message = status_messages.Messages(events).by_id["original"]
         self.assertEqual((message["acks"], message["resolution"]["state"]), ([], "blocked"))
         request = {"key": key, "action": "clarify", "to": "worker"}
@@ -124,7 +125,7 @@ class Priority(unittest.TestCase):
         self.assertIn("original", task["text"])
         events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": task["id"],
                        "state": "blocked", "text": "Waiting on the owner"})
-        self.assertIn("1 needs attention", self.source.text())
+        self.assertIn("1 new · 1 open", self.source.text())
         self.assertIn("Waiting on the owner", self.source.text())
         events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": task["id"],
                        "state": "done", "text": "Report supplied"})
@@ -134,9 +135,9 @@ class Priority(unittest.TestCase):
         events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": "original",
                        "state": "blocked", "text": "New problem"})
         self.assertEqual(self.post(request, "/alert")[0], 409)
-        self.assertNotIn("Acknowledged", self.source.text().split('id="issues"', 1)[1].split("</section>", 1)[0])
+        self.assertNotIn('<span class="dim">Seen</span>', self.source.text().split('id="issues"', 1)[1].split("</section>", 1)[0])
         events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": "original", "state": "done"})
-        self.assertIn("0 need attention", self.source.text())
+        self.assertIn("0 new · 0 open", self.source.text())
 
     def test_a_click_is_one_event_to_the_owner_and_the_page_shows_it_pending_at_once(self):
         code, said = self.post({"ticket": "FIX.1", "priority": "P0"})
@@ -204,6 +205,22 @@ class Apply(unittest.TestCase):
             rows = task_index.load(Path(tmp))
             self.assertEqual({r["id"]: r["priority"] for r in rows}, {"FIX.1": "P0", "FIX.2": "P3"})
             self.assertEqual(status_priority.to_apply(events, rows), [])
+
+
+class Blockers(unittest.TestCase):
+    def test_a_seen_blocker_blocked_again_leads_and_seen_ones_fold_last(self):
+        def issue(name, acknowledged=False, state=""):
+            return {"key": name, "title": name, "text": "why", "acknowledged": acknowledged,
+                    "assignment": {"id": "a", "to": "worker", "resolution": {"state": state}} if state else None}
+        found = [issue("quiet", True), *(issue(f"new{n}") for n in range(6)), issue("again", True, "blocked")]
+        with mock.patch.object(status_page.status_board, "attention", return_value=found):
+            text = status_page.status_overview.issues({}, status_store.now())
+        self.assertIn("7 new · 8 open", text)
+        self.assertLess(text.index('id="issue-again"'), text.index('id="issue-new0"'))
+        folded = text.split('id="more-issues"', 1)[1]
+        self.assertIn("2 new · 1 seen", folded)
+        self.assertIn('id="issue-quiet"', folded)
+        self.assertNotIn('id="issue-again"', folded)
 
 
 if __name__ == "__main__":

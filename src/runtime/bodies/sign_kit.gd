@@ -294,6 +294,16 @@ static func warning_sign(kind: String, seed: int = 0) -> Node3D:
 	holder.add_child(sign)
 	return holder
 
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for kind: String in WARNINGS:
+		drawn.append({"piece": warning_sign(kind)})
+	for emblem_name: String in PAINTED:
+		var view := RoomObjectView.new()
+		trade_sign(view, emblem_name)
+		drawn.append({"piece": view})
+	return drawn
+
 static func warning_board(sign: RoomObjectView, kind: String, skull_turn: float) -> void:
 	sign.shape_kind = "warning_" + kind
 	var deadly: bool = kind == DEATH
@@ -496,11 +506,18 @@ const TRADE_POST_HEIGHT: float = 2.15
 const BRACKET_HEIGHT: float = 1.95
 const BRACKET_REACH: float = 0.8
 const TRADE_BOARD := Vector2(0.56, 0.46)
+## The inns whose own painted board hangs there (materials.json holds the picture), from a post as tall as a street-lamp's.
+const PAINTED: Array[String] = ["prancing_pony"]
+const INN_POST_HEIGHT: float = 3.6
 
 ## A shop's trade sign (the kind `sign_trade`, the trade's emblem its appearance): a post under its cap, an iron bracket
 ## from it with a brace and a curl, and a board with clipped corners hung from the bracket by rings, its trade's
 ## emblem painted on both faces by hand inside a painted border. No words: the map does not say what the shop is called.
 static func trade_sign(view: RoomObjectView, emblem_name: String) -> void:
+	if emblem_name in PAINTED:
+		post(view, INN_POST_HEIGHT)
+		view.set_meta("emblem", emblem_name)
+		return
 	post(view, TRADE_POST_HEIGHT)
 	var iron: StandardMaterial3D = view.material(IRON, 0.7, 0, 0.3)
 	piece(view, view.shapes.box(Vector3(BRACKET_REACH, 0.035, 0.035)), Vector3(BRACKET_REACH * 0.5, BRACKET_HEIGHT, 0), iron,

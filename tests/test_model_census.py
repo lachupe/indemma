@@ -61,5 +61,22 @@ class NamingTest(unittest.TestCase):
         self.assertEqual(list(out), [("gate_big", "hand line spaces:space:x")])
 
 
+class UsagePartsTest(unittest.TestCase):
+    def part(self, rooms, count, kit):
+        tables = {table: {} for table in ("cave", "ways", "files", "kinds")}
+        return {"rooms": rooms, "pieces": {"arch": {"rooms": rooms, "count": count}}, "wall_kits": {kit: rooms},
+                "space_models": {"Gate.glb": 1}, **tables}
+
+    def test_parts_add_and_whole_layout_tables_are_taken_once(self):
+        second = self.part(3, 5, "orc")
+        second["files"]["Only_Here.glb"] = {"rooms": 1, "count": 4}
+        total = mc.added_up([self.part(2, 2, "dwarf"), second])
+        self.assertEqual(total["rooms"], 5)
+        self.assertEqual(total["pieces"]["arch"], {"rooms": 5, "count": 7})
+        self.assertEqual(total["files"]["Only_Here.glb"], {"rooms": 1, "count": 4})
+        self.assertEqual(total["wall_kits"], {"dwarf": 2, "orc": 3})
+        self.assertEqual(total["space_models"], {"Gate.glb": 1})
+
+
 if __name__ == "__main__":
     unittest.main()

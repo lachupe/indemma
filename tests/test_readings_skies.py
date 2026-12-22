@@ -5,7 +5,7 @@ Synthetic classes pin what each group writes, the hold on sky and environment un
 the SUNDEATH guard, the reading that no longer says so, and readings.json (Map Editing's A1) winning; the shipped layer
 is checked for what it holds since the user's decision of 2026-10-04: skies and environments, none for a room SKY_HELD
 keeps back, a note on every room. Also the Y.4 guard that keeps a tree
-out of any room under a roof or rock (bake/inputs/sky.py; bake/props/decide.py).
+out of any room under a roof or rock (bake/inputs/sky.py; bake/props/decide.py), over the baked overlay.var.
 """
 # reads: world
 import gzip
@@ -13,6 +13,7 @@ import json
 import os
 import sys
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -67,6 +68,26 @@ class Plan(unittest.TestCase):
         mm, index, readings, classes = setup()
         rooms, _ = rs.plan(mm, {}, index, readings, classes, {}, with_skies=True)
         self.assertEqual(rooms['k:2'], {'sky': 'underground', 'environment': 'interior', 'note': rooms['k:2']['note']})
+
+    def test_a_sunless_tunnel_up_a_tree_is_drawn_closed_and_keeps_its_sky(self):
+        def web(terrain, sun, **named):
+            mm, index, readings, _ = setup(sun=sun)
+            mm[1].update(name='A Tube of Webs', terrain=terrain)
+            rooms, report = rs.plan(mm, {}, index, readings, [{'id': 'S9', 'keys': ['k:1']}], {}, with_skies=True, **named)
+            return {f: v for f, v in rooms['k:1'].items() if f != 'note'}, rooms['k:1']['note'], report['counts']
+        kept = {'sky': 'open', 'up_a_tree': True}
+        for terrain in ('TUNNEL', 'CAVERN'):
+            said, note, _ = web(terrain, 'NO_SUNDEATH')
+            self.assertEqual(said, dict(kept, look_sky='roofed'), terrain)
+            self.assertIn('look only', note)
+        self.assertEqual(web('FOREST', 'NO_SUNDEATH')[0], kept)
+        self.assertEqual(web('TUNNEL', '')[0], kept)
+        self.assertEqual(web('TUNNEL', 'SUNDEATH')[0], kept)
+        self.assertEqual(web('TUNNEL', 'NO_SUNDEATH', looked=frozenset({'k:1'}))[0], kept)
+        with mock.patch.dict(rs.LID_WAITS, {'k:1': 'test'}):
+            said, _, count = web('TUNNEL', 'NO_SUNDEATH')
+        self.assertEqual(said, kept)
+        self.assertEqual(count['look_sky waits for a picture (LID_WAITS), A8'], 1)
 
     def test_sundeath_wins(self):
         mm, index, readings, classes = setup(sun='SUNDEATH')
@@ -132,10 +153,13 @@ class Shipped(unittest.TestCase):
         for key, entry in rooms.items():
             self.assertLessEqual(set(entry) - {'note'}, {'up_a_tree', 'sky', 'environment', 'look_sky'}, key)
             if 'look_sky' in entry:
-                self.assertIn(key, rs.LOOK_ONLY_KEYS, key)
-                self.assertNotIn('sky', entry, key)
-                self.assertNotIn('environment', entry, key)
                 self.assertIn('look only', entry['note'], key)
+                self.assertNotIn('environment', entry, key)
+                if 'sky' in entry:
+                    self.assertEqual((entry['sky'], entry['look_sky'], entry['up_a_tree']), ('open', 'roofed', True), key)
+                    self.assertNotIn(key, rs.LID_WAITS, key)
+                else:
+                    self.assertIn(key, rs.LOOK_ONLY_KEYS, key)
             self.assertGreater(len(set(entry) - {'note'}), 0, key)
             if entry == {'up_a_tree': False}:
                 continue

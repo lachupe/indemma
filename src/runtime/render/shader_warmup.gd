@@ -192,6 +192,7 @@ var warm_start: bool = false
 var let_in_pressed: bool = false
 var feature_groups: PackedStringArray = []
 var features_compiled: Callable
+var materials_compiled: Callable
 ## How the shader cache's files are counted, and where the pipeline cache is looked for (the tests give their own).
 var cache_files: Callable = ShaderWarmup.shader_cache_files
 var pipeline_cache_folder: String = PIPELINE_CACHE
@@ -1027,6 +1028,13 @@ static func need_of(kind: Dictionary, table: Dictionary) -> Dictionary:
 	var found: Variant = table.get(str(kind["m"]), {})
 	return found if found is Dictionary else {}
 
+static func shown_compiled(plain: bool, wait: CompileWait) -> bool:
+	return plain or wait == null or not wait.timed_out
+
+func _note_shown(kind: Dictionary) -> void:
+	if materials_compiled.is_valid() and shown_compiled(pass_mode == Pass.PLAIN, _wait):
+		materials_compiled.call(PackedStringArray([str(kind["m"])]))
+
 static func is_heavy(need: Dictionary) -> bool:
 	return bool(need.get("heavy", false))
 
@@ -1078,7 +1086,7 @@ func _make_view() -> void:
 	_building = true
 	_view = SubViewport.new()
 	_view.name = "WarmView"
-	_view.size = Vector2i(128, 128)
+	_view.size = GraphicsSettings.glow_fit(Vector2i(128, 128))
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_view)
 	var camera := Camera3D.new()
@@ -1135,6 +1143,7 @@ func holding_load() -> bool:
 ## until they are compiled (see the header), or with Hold.HIDDEN its camera sees nothing of them; with Hold.NONE, and
 ## after the plain pass, it opens as after a warm one. `viewport` is the root's.
 func view_opening(viewport: Viewport) -> void:
+	report_shader("view_open", "stage=%s cold=%s" % [Stage.keys()[stage], cold])
 	_view_opened = true
 	if stage != Stage.AWAIT_VIEW:
 		return
@@ -1217,6 +1226,7 @@ func _released() -> void:
 		return
 	_released_frames = 0
 	_released_ms = Time.get_ticks_msec()
+	report_shader("view_shown", "shown=%d of %d capped=%s warm_start=%s" % [shown, total, capped, warm_start])
 	for counter: String in COUNTERS:
 		_counted[counter] = RenderingServer.get_rendering_info(COUNTERS[counter])
 
@@ -1394,6 +1404,7 @@ func _advance(frame_ms: float) -> void:
 			for index: int in range(mini(_show, _showing.size())):
 				var piece := _showing.pop_front() as Node3D
 				report_kind("show", piece.get_meta(&"warm_kind"), shown + 1)
+				_note_shown(piece.get_meta(&"warm_kind"))
 				piece.visible = true
 				_unfade.append(piece)
 				shown += 1
@@ -1425,6 +1436,7 @@ func _advance(frame_ms: float) -> void:
 				_plain_piece = _make_piece(kind)
 				if _plain_piece != null:
 					report_kind("show", kind, shown + 1)
+					_note_shown(kind)
 					_plain_piece.position = Vector3.ZERO
 					_plain_piece.visible = true
 					shown += 1

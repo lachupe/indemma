@@ -25,6 +25,8 @@ COORDINATOR_MODELS = {"codex": "gpt-6.2-sol", "claude": "sonnet", "prclaude": "s
 TIERS = {"standard": MODELS, "coordinator": COORDINATOR_MODELS,
          "check": {**COORDINATOR_MODELS, "claude": "haiku", "prclaude": "haiku"}}
 ROLES = ("workers", "coordinator")
+CLAUDE_LIKE = ("claude", "prclaude")
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
 INTERVAL = 600
 
 
@@ -273,7 +275,7 @@ def alternate_command(provider, selected_model, prompt, coordinator=False):
                    "--tools", "Bash,Read,Glob,Grep,Edit,Write", "--strict-mcp-config", "--disallowedTools=mcp__*"], prompt
 
 
-def typed_command(provider, kind, selected_model, prompt, *, agent=None):
+def typed_command(provider, kind, selected_model, prompt, *, agent=None, effort=""):
     agent = agent or agent_types.named(kind)
     if provider == "codex":
         return ["codex", "exec", "--sandbox", agent_types.sandbox(agent), "-c", 'approval_policy="never"',
@@ -286,18 +288,22 @@ def typed_command(provider, kind, selected_model, prompt, *, agent=None):
                                    "--output-format", "stream-json", "--print-timeout", "29m"], prompt)
     if provider not in ("claude", "prclaude"):
         raise ValueError("Unsupported profile")
-    return ["claude", "-p", "--agent", agent.name, "--model", selected_model, "--permission-mode", "auto",
+    return ["claude", "-p", "--agent", agent.name, "--model", selected_model, *(["--effort", effort] if effort else []),
+            "--permission-mode", "auto",
             "--output-format", "stream-json", "--verbose", "--strict-mcp-config", "--disallowedTools=mcp__*"], prompt
 
 
-def start(provider, kind, ident, files=(), task="", dry_run=False):
+def start(provider, kind, ident, files=(), task="", dry_run=False, selected_model="", effort=""):
     import context_pack
     if kind not in context_pack.types():
         print(f"status_providers: unknown type {kind!r}; types: {', '.join(context_pack.types())}", file=sys.stderr)
         return 2
     agent = context_pack.worker(kind, ident)
     prompt = context_pack.pack(kind, ident, list(files) or context_pack.named_files(ident), task, agent=agent)
-    argv, stdin = typed_command(provider, kind, model(provider, {}, agent.tier), prompt, agent=agent)
+    if effort and provider not in CLAUDE_LIKE:
+        print(f"status_providers: --effort is for {' and '.join(CLAUDE_LIKE)}", file=sys.stderr)
+        return 2
+    argv, stdin = typed_command(provider, kind, selected_model or model(provider, {}, agent.tier), prompt, agent=agent, effort=effort)
     if dry_run:
         print(shlex.join(argv))
         sys.stdout.write(stdin or "")
@@ -322,9 +328,12 @@ def main(argv=None):
     begin.add_argument("ident")
     begin.add_argument("--files", default="")
     begin.add_argument("--task", default="")
+    begin.add_argument("--model", default="", help="this start's model in place of the type's tier, e.g. opus")
+    begin.add_argument("--effort", default="", choices=("", *EFFORTS))
     begin.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
-    return start(args.provider, args.kind, args.ident, [f for f in args.files.split(",") if f], args.task, args.dry_run)
+    return start(args.provider, args.kind, args.ident, [f for f in args.files.split(",") if f], args.task, args.dry_run,
+                 args.model, args.effort)
 
 
 if __name__ == "__main__":

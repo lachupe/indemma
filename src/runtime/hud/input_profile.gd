@@ -258,7 +258,57 @@ func line_of(key: String) -> String:
 	return ""
 
 static func written_body(body: String) -> String:
-	return "{%s}" % body if "\n" in body else body
+	return "{%s}" % body if "\n" in body or body != body.strip_edges() or CommandEngine.unbrace(body) != body else body
+
+const SCRIPT_VERBS: Array[String] = ["#script", "#gd"]
+
+static func calls_script(text: String) -> bool:
+	var lowered: String = text.to_lower()
+	for verb: String in SCRIPT_VERBS:
+		var at: int = lowered.find(verb)
+		while at >= 0:
+			var after: String = lowered.substr(at + verb.length(), 1)
+			if after.is_empty() or not (CommandEngine.valid_name("a" + after)):
+				return true
+			at = lowered.find(verb, at + 1)
+	return false
+
+static func keeps_var(variable: String, value: String) -> bool:
+	var trial := InputProfile.new()
+	trial.clear()
+	return trial.read_text("#var %s=%s\n" % [variable, written_body(value)]).is_empty() and trial.keys().size() == 1 and trial.vars.get(variable) == value
+
+static func without_scripts(text: String) -> String:
+	var rows: PackedStringArray = text.split("\n")
+	for statement: Dictionary in statements(text):
+		if not calls_script(str(statement["line"])):
+			continue
+		var from: int = int(statement["start"]) - 1
+		var last: int = mini(int(statement["end"]), rows.size()) - 1
+		rows[from] = "# Left out, a script runs only from what you write yourself: %s" % rows[from].strip_edges()
+		for at: int in range(from + 1, last + 1):
+			rows[at] = "#"
+	return "\n".join(rows)
+
+func refuse_scripts(source: String) -> PackedStringArray:
+	var refused: PackedStringArray = []
+	for key: String in keys():
+		if key.begins_with("include|") or not calls_script(line_of(key)):
+			continue
+		var id: String = key.substr(key.find("|") + 1)
+		refused.append("%s:%d: a script runs only from your own core.txt or character file: %s left out" % [source, lines.get(key, 0), line_of(key).get_slice("=", 0)])
+		held(key).erase(id)
+		lines.erase(key)
+		spans.erase(key)
+	return refused
+
+static func rule_verbs() -> PackedStringArray:
+	var out: PackedStringArray = ["include"]
+	out.append_array(PackedStringArray(KIND_OF_VERB.keys()))
+	for verb: String in RULE_VERBS:
+		if verb not in out:
+			out.append(verb)
+	return out
 
 static func kind_of_key(key: String) -> String:
 	return str(KIND_OF_VERB.get(key.get_slice("|", 0), ""))
@@ -611,8 +661,10 @@ static func label_of(text: String) -> Array:
 	var space: int = text.find(" ")
 	var word: String = text.substr(1) if space < 0 else text.substr(1, space - 1)
 	var on: bool = not word.begins_with("-")
-	word = word.trim_prefix("+").trim_prefix("-")
 	var rest: String = "" if space < 0 else text.substr(space + 1).strip_edges()
+	if word == "-":
+		return [{"label": "", "on": false}, rest]
+	word = word.trim_prefix("+").trim_prefix("-")
 	if not CommandEngine.valid_name(word):
 		return [{"label": word, "on": on}, rest, "%s is no label (letters, digits, _ . -)" % word]
 	return [{"label": word, "on": on}, rest]
@@ -630,7 +682,8 @@ static func unescaped_equals(text: String) -> int:
 
 static func action_line(action: Dictionary) -> String:
 	var label: String = str(action.get("label", ""))
-	var head: String = "" if label.is_empty() else ">%s%s " % ["" if bool(action.get("on", true)) else "-", label]
+	var on: bool = bool(action.get("on", true))
+	var head: String = "" if label.is_empty() and on else ">%s%s " % ["" if on else "-", label]
 	var pattern: String = str(action.get("pattern", ""))
 	match rule_of(action):
 		"gag":

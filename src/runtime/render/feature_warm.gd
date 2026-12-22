@@ -51,7 +51,7 @@ func begin(groups: PackedStringArray, base: Environment) -> void:
 	_asked_since = CompileWait.pipelines_asked()
 	_view = SubViewport.new()
 	_view.name = "FeatureWarmView"
-	_view.size = VIEW_SIZE
+	_view.size = GraphicsSettings.glow_fit(VIEW_SIZE)
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_view)
 	var eye := Camera3D.new()
@@ -77,12 +77,6 @@ static func environment_of(base: Environment, groups: PackedStringArray) -> Envi
 		made.ssao_enabled = true
 	if FeatureGroups.SDFGI in groups:
 		made.sdfgi_enabled = true
-	for clouds: Array in [[FeatureGroups.CLOUDS_FLAT, SkyDome.SHADER], [FeatureGroups.CLOUDS_VOLUMETRIC, SkyDome.VOLUME_SHADER]]:
-		if clouds[0] in groups:
-			ShaderWarmup.report_shader("sky", "feature=%s id=%s" % [clouds[0], (clouds[1] as Shader).resource_path], (clouds[1] as Shader).resource_path)
-			made.sky = Sky.new()
-			made.sky.sky_material = MaterialLibrary.shaded(clouds[1])
-			made.background_mode = Environment.BG_SKY
 	for atmosphere: String in [FeatureGroups.ATMOSPHERE_CLASSIC, FeatureGroups.ATMOSPHERE_ENHANCED]:
 		if atmosphere in groups:
 			GraphicsSettings.apply_atmosphere(made, atmosphere == FeatureGroups.ATMOSPHERE_ENHANCED)

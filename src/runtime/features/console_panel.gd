@@ -1169,8 +1169,8 @@ func set_expanded(on: bool) -> void:
 
 func update_expand_button() -> void:
 	expand_button.text = "↧" if expanded else "↥"
-	expand_button.tooltip_text = ("Back down to the height it had [F2]" if expanded
-		else "Open the transcript up to read more [F2]")
+	expand_button.tooltip_text = ("Back down to the height it had" if expanded
+		else "Open the transcript up to read more")
 
 func set_link_state(text: String) -> void:
 	status.text = "MMapper: " + text

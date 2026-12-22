@@ -11,6 +11,7 @@ extends Label
 #   - done: what happened, in `good`.
 #   - quote: an offer or a value (the inn's rent, a keeper's price), in `accent`: a quote is never a completed action.
 #   - partial: what went and what did not ("Took 2 of 3; 1 left"), in `partial`; the window marks the affected rows.
+#   - unclear: the action may have gone through and its answer was not read, in `partial`; never a refusal.
 #   - refused: MUME's words, or the client's reason, in `warning`.
 #   - idle: nothing, or a plain note (note()).
 #   - sent: a command that goes without the bridge's confirmation: no answer will come, so nothing waits.
@@ -30,11 +31,12 @@ const QUOTE: StringName = &"quote"
 const PARTIAL: StringName = &"partial"
 const REFUSED: StringName = &"refused"
 const SENT: StringName = &"sent"
+const UNCLEAR: StringName = &"unclear"
 
 ## The palette token each state shows in.
 const TOKENS: Dictionary[StringName, StringName] = {
 	IDLE: &"text_dim", PENDING: &"text_dim", DONE: &"good", QUOTE: &"accent", PARTIAL: &"partial", REFUSED: &"warning",
-	SENT: &"text_dim",
+	SENT: &"text_dim", UNCLEAR: &"partial",
 }
 ## How long a pending action waits for its answer before it is given up.
 const PENDING_SECONDS: float = 20.0
@@ -45,6 +47,7 @@ var state: StringName = IDLE
 var guarded: Array[Control] = []
 var _held: Dictionary[Control, bool] = {}
 var _waited: float = 0.0
+var _own_clock: bool = true
 
 func _init(size: int = HudStyle.SMALL_SIZE) -> void:
 	name = "Receipt"
@@ -65,7 +68,8 @@ func guard(controls: Array[Control]) -> void:
 func is_pending() -> bool:
 	return state == PENDING
 
-func pending(words: String) -> void:
+func pending(words: String, own_clock: bool = true) -> void:
+	_own_clock = own_clock
 	_show(PENDING, words)
 
 func done(words: String) -> void:
@@ -79,6 +83,9 @@ func partial(words: String) -> void:
 
 func refused(words: String) -> void:
 	_show(REFUSED, words)
+
+func unclear(words: String) -> void:
+	_show(UNCLEAR, words)
 
 func sent(words: String) -> void:
 	_show(SENT, words)
@@ -103,7 +110,7 @@ func _show(to: StringName, words: String) -> void:
 	visible = not words.is_empty()
 	HudStyle.tint(self, TOKENS[to])
 	_waited = 0.0
-	set_process(to == PENDING)
+	set_process(to == PENDING and _own_clock)
 	if to == PENDING:
 		_hold()
 	elif was_pending:
@@ -153,9 +160,8 @@ func _process(delta: float) -> void:
 func process_frame_work(delta: float) -> void:
 	wait(delta)
 
-## `seconds` more of waiting for the answer: past PENDING_SECONDS the pending action is given up.
 func wait(seconds: float) -> void:
-	if not is_pending():
+	if not is_pending() or not _own_clock:
 		return
 	_waited += seconds
 	if _waited >= PENDING_SECONDS:
