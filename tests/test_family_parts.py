@@ -191,6 +191,37 @@ class BlockRoofs(unittest.TestCase):
                     low, high = takes[row["part"]]["size"]
                     self.assertTrue(all(a - 1e-3 <= v <= b + 1e-3 for a, v, b in zip(low, row["size"], high, strict=True)), row)
 
+    def test_no_eave_comes_up_through_the_floor_of_a_room_one_storey_higher(self):
+        storey = elven_roofs.LEVEL_HEIGHT
+        for shape, name in itertools.product(SHAPES, ("one", "row", "corner")):
+            profile, look = SHAPES[shape]
+            spots = BLOCKS[name]
+            covers = B.covers([B.Cell(f"{x}:{y}", x, y) for x, y in spots], set())
+            around = {(x + dx, y + dy) for x, y in spots for dx in (-1, 0, 1) for dy in (-1, 0, 1)} - set(spots)
+            for ax, ay in sorted(around):
+                rows = {f"{x}:{y}": [x - 0.5, y - 0.5, 1.0, 1.0, 0, 0.0] for x, y in spots}
+                rows["above"] = [ax - 0.5, ay - 0.5, 1.0, 1.0, 1, 0.0]
+                for c in covers:
+                    self.assertEqual(elven_roofs.clear_of_floors({**rows, "above": rows["above"][:4] + [0, storey]}, c, profile), elven_roofs.clear_of_floors(rows, c, profile))
+                self.assertEqual([elven_roofs.clear_of_floors({**rows, "above": rows["above"][:4] + [0, 0.0]}, c, profile) for c in covers], covers)
+                self.assertEqual([elven_roofs.clear_of_floors({**rows, "above": rows["above"][:4] + [2, 0.0]}, c, profile) for c in covers], covers)
+                held = [elven_roofs.clear_of_floors(rows, c, profile) for c in covers]
+                inner = B.inner_corners(held)
+                solids = sheets({c.cell.key: B.rows_of(c, profile, look, inner[c.cell.key]) for c in held})
+                ends = {(c.cell.x + B.SIDES[s][0], c.cell.y - B.SIDES[s][1]) for c in covers for s in c.gables}
+                if (ax, ay) in ends:
+                    continue
+                for px, pz in itertools.product((-7.9, -7.3, 0.3, 7.3, 7.9), repeat=2):
+                    for top in tops(solids, ax * CELL_UNITS + px, -ay * CELL_UNITS + pz):
+                        self.assertLessEqual(top, storey + profile.lap, (shape, name, ax, ay, px, pz))
+
+    def test_an_eave_that_meets_a_higher_floor_at_its_corner_ends_at_the_corner(self):
+        profile, _ = SHAPES[LOOKS["shape"]]
+        cover = B.covers([B.Cell("own", 0, 0)], set())[0]
+        rows = {"own": [-0.5, -0.5, 1.0, 1.0, 0, 0.0], "above": [0.5, 0.5, 1.0, 1.0, 1, 0.0]}
+        held = elven_roofs.clear_of_floors(rows, cover, profile)
+        self.assertEqual((held.over, held.short), (cover.over, (("north", "east"),)))
+
     def test_the_lip_of_every_shape_lies_in_the_eave_that_is_laid_under_it(self):
         for shape, (profile, look) in SHAPES.items():
             for half in (CELL_UNITS / 4, CELL_UNITS / 2):
