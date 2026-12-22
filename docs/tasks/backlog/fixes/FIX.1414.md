@@ -69,3 +69,7 @@ Capture rooms: 117063
 ## Note 2026-12-22
 
 2026-12-22: corrected at 0fd216aff3: side thickets take the side trees' muting (side_draw.gd leaves()); gate lime-gate-1414 queued behind the oak's, second review running.
+
+## Note 2026-12-22
+
+2026-12-22: second review on 0fd216aff3: LAND after pictures and a green gate. Left as low: side tussock still unmuted (side_draw.gd:1120), surround grass at 0.45. Pictures of 117063 and 8778 about 09:00.
