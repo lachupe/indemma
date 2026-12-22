@@ -143,6 +143,16 @@
 		"mm:11588": {
 			"local": {"at": [216.0, -188.0, 3.0], "evidence": "MAPEDIT.567: Off the Tower-roof 11588 (north of the Tower-Roof 11586) moves with it, one south-west, so the way north still meets. Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:tharbad", "was": [217.0, -182.0, 1.0]}
 		},
+		"mm:116555": {
+			"local": {"at": [242.0, -187.5, -1.0], "evidence": "MAPEDIT.1103 (the user, 2026-11-19, at A Flooded Shaft 116556: \"make it the same instance as D, move it above the room\"): Between Two Hulls runs one cell further south, out from under The Captain's Cabin 116553, so that the shaft has a free cell over it; its north side still meets In the Hold of an Ancient Wreck 116554. D read as the room its exit down leads to, Between Two Hulls 116555 (the lead's reading, not the user's). Undo: drop this line (the user, 2026-11-19 (MAPEDIT.1102, 1103)) (tools/place_by_hand.py, mapedit-20261221-tree-village)", "origin": "hand", "space": "space:the-river-bottom", "was": [242.0, -187.0, -1.0]},
+			"size": {"cells": [1.0, 2.0], "evidence": "MAPEDIT.1103 (the user, 2026-11-19, at A Flooded Shaft 116556; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-tree-village)", "in": "local", "origin": "hand"}
+		},
+		"mm:116556": {
+			"local": {"at": [242.0, -188.0, 0.0], "evidence": "MAPEDIT.1103 (the user, 2026-11-19, at A Flooded Shaft 116556: \"make it the same instance as D, move it above the room\"): the shaft stands straight over the south half of Between Two Hulls, one storey up, in the instance both are already in; D read as the room its exit down leads to, Between Two Hulls 116555 (the lead's reading, not the user's). It stood two cells east of it, because the cell over 116555 is The Captain's Cabin's (116553). Undo: drop this line (the user, 2026-11-19 (MAPEDIT.1102, 1103)) (tools/place_by_hand.py, mapedit-20261221-tree-village)", "origin": "hand", "space": "space:the-river-bottom", "was": [244.0, -187.0, 0.0]}
+		},
+		"mm:116565": {
+			"local": {"at": [242.0, -189.0, -1.0], "evidence": "MAPEDIT.1103 (the user, 2026-11-19, at A Flooded Shaft 116556: \"make it the same instance as D, move it above the room\"): A Sunken, Buried Wreck goes one cell south with the south side of Between Two Hulls 116555, which its way north meets. Undo: drop this line (the user, 2026-11-19 (MAPEDIT.1102, 1103)) (tools/place_by_hand.py, mapedit-20261221-tree-village)", "origin": "hand", "space": "space:the-river-bottom", "was": [242.0, -188.0, -1.0]}
+		},
 		"mm:117473": {
 			"local": {"at": [204.0, -51.0, 1.0], "evidence": "FIX.133 the farm house by hand (the user, 2026-10-11): the Closet (117473), west of the Large Bedroom, one storey directly over the Living Room (117469); MMapper drew it flat at (204,-49,0). Undo: drop this line (the user, 2026-10-11) (tools/place_by_hand.py, farm-house)", "origin": "hand", "space": "space:barnyard", "was": [204.0, -51.0, 1.0]}
 		},
@@ -18345,6 +18355,16 @@
 			"display": "instance",
 			"evidence": "MAPEDIT.1036 (the user, 2026-11-18, at Trapper's Lodge 9577: \"this one is an instance together with exit d\"): the lodge and the Trapper's Stash 9579 under it drawn as an instance, entered east from Inside Honey Village 9575. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)",
 			"origin": "hand"
+		},
+		"space:tree-village": {
+			"display": "instance",
+			"evidence": "MAPEDIT.1102 (the user, 2026-11-19, at Entrance to a Tree Village 11313: \"this rooms belong to be ABOVE the forest, above the exit down. This is like storey or two storey higher. COuld be an instance\"): the 15 rooms up in the trees are one instance entered up from Large Tree 11304, a storey over the forest, no longer on the ground south of it (outdoor rooms on a storey of the world wait for FEAT.445, ADR 0203). Village Clothery 11323 keeps its own house, space:house-11323, inside it; the forest floor under it stays in the world, as the user said of it on 2026-11-15 (MAPEDIT.390, \"NOT an instance and fits well\"). Open air, so its way in is a path, no house or cave. Undo: drop this line (the user, 2026-11-19 (MAPEDIT.1102, 1103)) (tools/place_by_hand.py, mapedit-20261221-tree-village)",
+			"front": "mume:16273488 up",
+			"icon": "path",
+			"name": "Tree Village",
+			"number": 1838,
+			"origin": "hand",
+			"rooms": ["mume:6072474", "mume:14169340", "mume:14937029", "mume:15448019", "mume:2167287", "mume:286123", "mume:7908869", "mume:7800488", "mume:1678952", "mume:2555288", "mume:5227637", "mume:4400979", "mume:12961218", "mume:410219", "mume:9030204"]
 		},
 		"space:troll-cave": {
 			"display": "instance",
