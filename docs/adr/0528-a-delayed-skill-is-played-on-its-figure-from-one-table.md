@@ -19,7 +19,7 @@ each other.
    the length measured in the logs.
 3. A backstab circles the victim in the crouched walk while the delay runs and waits at its back. Landed: the thrust from behind, the victim
    hit before it turns, and one killed falls only once the blade is in. The victim keeps its place and its back until then, whatever Room.Chars says meanwhile, and faces the player once the
-   player is home. Noticed: the victim whirls round. Victim gone or a break: back
+   player is home. Avoided (rare; the user, 2026-12-22): the thrust, and the victim dodges it. Noticed: the victim whirls round. Victim gone or a break: back
    to the place. No circling in first person or in the saddle.
 4. Sneaking on, the player's figure walks crouched and a step takes up to 0.6 s in place of 0.33 s; hidden, it stays crouched. No fidget breaks a held pose.
 5. Corrupt and create focus play in stages, each starting at MUME's own line, never on a clock of the client's.
