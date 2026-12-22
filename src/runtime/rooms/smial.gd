@@ -31,6 +31,7 @@ const RISE: float = 4.5
 ## lower than the walls, the grass sloping up from it to them, so the turf comes down over the door as a
 ## hill's does, and from before the door the hill is seen over it.
 const WALL_OUT: float = 0.9
+const WALL_FACE: float = 0.54
 const FACE_OUT: float = 1.9
 const FACE_TOP: float = 3.3
 ## Where the fieldstone under the turf over an open side starts (eaves_mesh()): just under the tops of
@@ -601,8 +602,10 @@ static func hillside_chimney(pieces: Array[Dictionary], edges: Array[Dictionary]
 
 const RIDGE_STEPS := 32
 const HEM_SUNK := 0.28
+const FOLD_OUT := 1.65
+const TOE_OUT := WALL_OUT + FOLD_OUT
 
-static func ridge(front: int, ends: Array[float], beds: Dictionary, banks: Array, level: float, key: String) -> Array[Mesh]:
+static func ridge(front: int, ends: Array[float], beds: Dictionary, reach: Dictionary, level: float, key: String) -> Array[Mesh]:
 	var out := RectIndex.side_normal(front)
 	var across := Vector3.UP.cross(out)
 	var half := Grid.SIZE * 0.5
@@ -624,12 +627,14 @@ static func ridge(front: int, ends: Array[float], beds: Dictionary, banks: Array
 		var edge := smoothstep(0.44, 1.0, absf(u))
 		var fold := smoothstep(0.52, 0.94, absf(u))
 		var skirt := maxf(0.0, absf(u) - 1.0) * RIDGE_STEPS / 6.0
-		var bank := float(banks[(front + (1 if side == 0 else 3)) % 4])
-		var x := clampf(u, -1.0, 1.0) * half + signf(u) * skirt * (WALL_OUT + bank)
+		var x := clampf(u, -1.0, 1.0) * half + signf(u) * skirt * float(reach["ends"][side])
 		var rise := maxf(0.0, ends[side]) * edge if joined else 0.0
 		var hems: Array[float] = []
 		for run: Vector3 in [beds["front"], beds["back"]]:
 			hems.append(level + lerpf(run.y, run.x if side == 0 else run.z, edge) - HEM_SUNK)
+		var limits: Array[float] = []
+		for run: Vector3 in [reach["front"], reach["back"]]:
+			limits.append(half + lerpf(run.y, run.x if side == 0 else run.z, edge))
 		var foot := level + float(beds["ends"][side]) - HEM_SUNK
 		var brow := bump(Vector2(x * 0.8, phase)) * (1.0 - edge)
 		var lip := level + EDGE_HEIGHT + rise + 0.63 * fold + 0.48 * brow
@@ -644,14 +649,14 @@ static func ridge(front: int, ends: Array[float], beds: Dictionary, banks: Array
 			var spread := 1.0 if joined else 1.0 - 0.85 * edge
 			var y := lip + crest * spread * (5.45 + (wave - 0.5) * 1.65 * (1.0 - edge))
 			if j == 0:
-				depth += fold * 1.65
+				depth += fold * FOLD_OUT
 				y = bottom
 			elif j == rows - 1:
 				depth -= MapRoof.BANK_TIGHT
 				y = hems[1]
 			else:
 				depth += (0.23 + 0.42 * brow) * (1.0 - smoothstep(0.0, 0.28, t))
-			var point := across * x + out * depth + Vector3.UP * lerpf(y, foot, toe)
+			var point := across * x + out * clampf(depth, -limits[1], limits[0]) + Vector3.UP * lerpf(y, foot, toe)
 			points.append(point)
 			if i == flue_column and j == 14:
 				stack_at(stack, point)

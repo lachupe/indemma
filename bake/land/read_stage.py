@@ -4,7 +4,7 @@ import sys
 import time
 
 from bake.inputs.spaces import apply_positions, apply_rects, bake_paths, client_spaces
-from bake.land.fine import attach_deck_fronts, attach_house_floors, attach_natural
+from bake.land.fine import attach_built_floors, attach_deck_fronts, attach_house_floors, attach_natural
 from bake.shared import paths as store_paths
 from bake.shared.common import log
 from bake.shared.mapxml import read_map
@@ -27,6 +27,7 @@ def read_stage(ctx):
     settle = getattr(ctx, "settle", None)
     log("  %d natural places, the client's (settle_input)" % attach_natural(rooms, settle))
     log("  %d house floors, the client's (settle_input)" % attach_house_floors(rooms, settle))
+    log("  %d built floors, the client's (settle_input)" % attach_built_floors(rooms, settle))
     log("  %d deck rooms, the client's (settle_input)" % attach_deck_fronts(rooms, settle))
     log("reading the local spaces and where the rooms stand (%s)" % (
         "from %s" % args.spaces if args.spaces else "found.json's bake"))

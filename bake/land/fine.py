@@ -376,6 +376,14 @@ def attach_deck_fronts(rooms, settle):
     return count
 
 
+def attach_built_floors(rooms, settle):
+    """The rooms the hand gives a built floor (settle_input.py's `built_floors`), each with `built_floor`. Returns how many."""
+    built = [rooms[str(rid)] for rid in (settle or {}).get("built_floors") or () if str(rid) in rooms]
+    for room in built:
+        room["built_floor"] = True
+    return len(built)
+
+
 def attach_house_floors(rooms, settle):
     if not settle:
         return 0
