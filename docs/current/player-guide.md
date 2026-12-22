@@ -159,7 +159,8 @@ gets that thing. Double click a thing in the room to take it.
 **I** (or the Inventory button) opens the inventory: your figure with each worn item at its place on the body, two
 Hands marked R and L, and on the right what you carry and each container, with the Room drawer beside them. Drag to
 wear, wield, hold, remove, put, get or drop; each drag sends the MUME command it means, and MUME's refusal is shown
-if it says no. Moves go out in a fight too. **P** (or Info) opens the character sheet from `stat`, `score` and
+if it says no. Moves go out in a fight too. After something you carry changes, things that share a word (two helms)
+wait a moment while the window says "Reading your inventory again…"; a thing with a word of its own works on. **P** (or Info) opens the character sheet from `stat`, `score` and
 `info`; Skills opens your skills and spells in any room. Trading, Inn and Guild open the keepers' windows where a
 keeper stands.
 

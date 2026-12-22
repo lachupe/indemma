@@ -197,6 +197,17 @@ command is dropped and asked again by its window's own schedule.
 public reply stream. FIX.1064 routes the figure menu and card's Examine replies through the quiet request back to
 the details dialog.
 
+**What is carried, and its words (FIX.1512).** MUME counts namesakes by their place in its own list ("2.helm") and puts
+every gain first, so each change can move a number. `CharItems` (`src/runtime/session/char_items.gd`) owns the carried
+list and its doubt, and `CharItems.carried_word()` is the one way a command names a carried thing. A get, wear, remove,
+drop, put, give, receive, light, eat or shop deal changes the list at once and puts it in doubt; then a thing keeps its
+word only while nothing else carried answers to it ("sword", never "2.helm"), and everything else has none: its command
+is not sent, and the window says "Reading your inventory again…". A deal or command without a clear answer, and butcher,
+scalp, cook and empty, whose finds MUME does not name, leave nothing with a word. Only a whole `MMapper.Char.Inventory`
+ends the doubt; the answer to a quiet read asked before the latest change does not, and the read goes again. `CharItems.ask_carried()` is the one asker, with or
+without an open window: 3 s after the change, once the gate for automatic commands is open, as a quiet read (`quiet` >= 1)
+or a plain `inventory`; after two listings cut short it stops, and the window says to type `inventory`.
+
 ## Gags and Highlights
 
 The Log is MMapper's ranked feed (`ImportantLog`, `MMapper.Log.Line`, [spec §37](../specs/mmapper_frontend_protocol_spec.md#37-the-prioritised-log-mmapperlog));
@@ -540,7 +551,8 @@ sends a MUME command or answers a pager itself.
 Chips and search are MUME's `list` filters (one `shop.list` per choice, never while typing); a local search narrows
 what is listed. Rows keep MUME's number, singular name, count, condition, age and price ceiling; unaffordable rows
 are dimmed. Multi-piece rows open on `shop.pieces`. Buy (`shop.buy`, 1-20), Show (`shop.show`). Yours lists carried
-items the shop may buy; Offer sends `value <item>` as a quiet read; Sell is one `shop.sell`. The closed line
+items the shop may buy; Offer sends `value <item>` as a quiet read; Sell is one `shop.sell`. A row without a word of its
+own (`CharItems.carried_word()`) is held in Yours and Mend until the inventory is read again. The closed line
 disables Buy, Sell and Mend. The purse is `CharSheet`'s, marked stale after a deal.
 
 ### The guild window
