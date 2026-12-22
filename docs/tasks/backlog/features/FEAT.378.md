@@ -1,11 +1,12 @@
 ---
 id: "FEAT.378"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FEAT.723"
 ---
 
 # FEAT.378 — Volumetric sky clouds behind Game > Graphics (study: clayjohn-style raymarch in sky.gdshader, flat layer fallback)
@@ -84,3 +85,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Refresh 2026-12-22
 
 On main since 2026-11-27: 5dc4e92ef (old history, came over with the import aed458f614 of 2026-12-01). sky_volumetric.gdshader is on main behind Settings > Graphics > Sky clouds. Open: an independent review and the named check (tests/graphics_settings_smoke.gd).
+
+## Superseded 2026-12-22 by FEAT.723
+
+Retired by the user 2026-12-22: "Are volumetric clouds even working? I didn't like the way they looked. Lets disable and retire volumentric clouds for now." ADR 0527.
