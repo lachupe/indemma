@@ -112,3 +112,7 @@ It sat at stage `user` with no evidence a tool wrote (no `landed:` from a `Fixes
 - the branch field was: fix/guardpost-and-116725
 
 Audit 2026-12-17: still open: the Fornost castle was reworked (rock crag, FIX.688, rounds 4 and 5, PASS pictures), but the user's look on the final result is still awaited and FIX.792 (root-cause, done) says close this map edit when its verification on this room passes; no recorded verdict. Open, waits on the user's look.
+
+## Note 2026-12-22
+
+2026-12-22: accepted by the user as it stands in 0.3.0 (picture from 116704 looking east). Known and accepted: the rock's west face stays a cliff of about 9 m to the ruins, not the ease over 1.5 cells the ticket asked for; one cell between ruins and town leaves no room for it.
