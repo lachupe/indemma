@@ -40,6 +40,16 @@ func boards_meet() -> void:
 			check(laid[i].intersects(laid[i + 1]), "No light falls between two boards")
 			check(not is_equal_approx(laid[i].position.dot(Vector3.UP.cross(along)), laid[i + 1].position.dot(Vector3.UP.cross(along))),
 				"The joint shows as a step")
+		var turned := boards.duplicate()
+		turned.reverse()
+		for row: Array[AABB] in [boards, turned]:
+			var whole := AABB(row[0])
+			for board: AABB in row:
+				whole = whole.merge(board)
+			var covered := AABB(HouseKitCrown.lapped(row, Vector3.ZERO)[0])
+			for board: AABB in HouseKitCrown.lapped(row, Vector3.ZERO):
+				covered = covered.merge(board)
+			check(covered.is_equal_approx(whole), "A run of boards ends where it ended")
 
 
 func cap(straw: bool, yaw: float) -> void:

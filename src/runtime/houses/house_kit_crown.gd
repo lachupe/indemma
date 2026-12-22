@@ -315,8 +315,15 @@ static func lapped(boards: Array[AABB], out: Vector3) -> Array[AABB]:
 		var axis := Vector3.AXIS_X if way.x > way.z else Vector3.AXIS_Z
 		var board := boards[i]
 		var wide := maxf(board.size[axis], way[axis] / maxi(after - before, 1) + LAP)
-		board.position[axis] -= (wide - board.size[axis]) * 0.5
-		board.size[axis] = wide
+		var lap := (wide - board.size[axis]) * 0.5
+		var rising := boards[after].get_center()[axis] > boards[before].get_center()[axis]
+		var below := (i > 0) if rising else (i < boards.size() - 1)
+		var above := (i < boards.size() - 1) if rising else (i > 0)
+		if below:
+			board.position[axis] -= lap
+			board.size[axis] += lap
+		if above:
+			board.size[axis] += lap
 		board.position += out * LAP_STEP * (i % 2)
 		laid.append(board)
 	return laid
