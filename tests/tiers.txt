@@ -103,7 +103,7 @@ entrance_models_smoke map
 shop_window_smoke fast
 shop_mend_smoke fast
 trade_windows_smoke fast
-travel_zoom_smoke map
+travel_zoom_smoke fast
 unit_frame_smoke fast
 weapon_assets_smoke fast
 weapons_smoke fast
