@@ -271,15 +271,6 @@ def settled(g, ps):
     return ps
 
 
-def to_rim(world, e, g, ps, ground):
-    room, _, sign = upper(world, e)
-    out = line(g, ground, {"sign": sign, "floor": float(world["rooms"][room]["floor"])}, False)
-    for p in ps:
-        p.v = float(sign * np.interp(p.u, places(g), out))
-        p.x, p.y = g.xy(p.u, p.v)
-    return ps
-
-
 def land_over(ground, E_points, steps_u, steps_v, floor):
     U, V = np.meshgrid(steps_u, steps_v, indexing="ij")
     high = ground.at(*E_points(U, V)).max(axis=1) >= floor + gap_rule.CLOSE_H

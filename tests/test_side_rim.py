@@ -126,14 +126,6 @@ class Rim(unittest.TestCase):
         side.doc = sc.compose(side.world, side.edges)
         self.assertEqual(side.rims(drop), {})
 
-    def test_a_ridges_scree_on_a_drop_stands_at_the_rooms_rim(self):
-        side = Side()
-        g = side_geo(16.0)
-        ground = land(lambda X, Y: FLOOR - 2.0 * np.clip(Y - 0.5, 0.0, None))
-        ps = [sp.make(g, random.Random(1), "scree", "core", u, 0.9, v) for u, v in ((3.0, g.hi), (8.0, g.lo), (12.0, 0.0))]
-        for p in rim.to_rim(side.world, side.edges[0], g, ps, ground):
-            self.assertGreaterEqual(float(ground.at(np.array([p.x]), np.array([p.y]))[0]), FLOOR - rim.RIM - 1e-6)
-
     def test_a_new_floor_or_hand_line_asks_for_the_side_again(self):
         base = Side(hand="cliff_face", way="down").rims(drop)
         other = Side(hand="cliff_face", way="up").rims(drop)

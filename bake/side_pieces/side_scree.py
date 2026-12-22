@@ -8,7 +8,7 @@ further travel impossible", 117226; "old, hay-covered stonewall", 117141) was dr
 
 shape() reads the land 2 to 6 units beyond the line, either way: "rise" where one side stands RISE over the line all along that stretch and
 never falls DROP under it (scree is right there), "dip" where it falls DROP or more (a drop or a dip: the course stands on the room's rim,
-side_rim.to_rim(), not down the slope), else "level". On a level or dipping side the course is the side's own kind as if there were no body
+to_rim(), not down the slope), else "level". On a level or dipping side the course is the side's own kind as if there were no body
 (side_compose's `fine_open`: STAGE 1, only where the words or the closure name it); with none the body's foot kind stays.
 """
 from __future__ import annotations
@@ -19,6 +19,7 @@ RISE = 1.0
 DROP = 1.0
 BEYOND = (2.0, 3.0, 4.0, 5.0, 6.0)
 SAMPLES = 9
+RIM = 0.3
 
 
 def shape(g, ground):
@@ -32,3 +33,16 @@ def shape(g, ground):
     if any(lo >= RISE for lo, _ in out) and not any(lo <= -DROP for lo, _ in out):
         return "rise"
     return "dip" if any(lo <= -DROP for lo, _ in out) else "level"
+
+
+def to_rim(g, ps, ground):
+    """The pieces of a course on a drop moved across the band to the room's rim: at each piece's place along the side, the nearest point of the
+    band to the line whose ground is within RIM of the band's highest (the room's side; the slope beyond falls away)."""
+    vs = np.linspace(g.lo, g.hi, 13)
+    for p in ps:
+        h = np.asarray(ground.at(*g.xy(np.full(len(vs), p.u), vs)), float)
+        ok = vs[h >= np.nanmax(h) - RIM]
+        if len(ok):
+            p.v = float(ok[np.argmin(np.abs(ok))])
+            p.x, p.y = g.xy(p.u, p.v)
+    return ps
