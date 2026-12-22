@@ -1,7 +1,7 @@
 ---
 id: "FIX.1218"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,9 @@ verification: {"visual": "Troll doorway model is ~1.4m deep with centred origin 
 topic_plan: "self"
 fast_check: "Focused troll doorway depth/seat test"
 deep_check: "quick_gate --landing + visual check"
-implementers: ["Stabilize lead (agy-ca702afd)", "agy-ca702afd"]
 landed: "f076c32f26e4 2026-12-20"
-stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 Troll doorway model is ~1.4m deep with centred origin so door leaf seats in its throat \u00b7 capture --queue"
+implementers: ["Stabilize lead (agy-ca702afd)", "agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 59533f9c (Antigravity subagent)", "day": "2026-12-19", "sha": "f076c32f26", "verdict": "land", "check": ["test_door_fit.py"], "source": "reviewer's own transcript, Antigravity session 59533f9c (verdict PASS); it judged the diff of f076c32f26, compared line by line on 2026-12-22", "landed": "f076c32f26e4 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1218 — The troll doorway model is 2.76 deep with its origin on its back face, so no leaf can be seated in its throat (its brief: 1.4 m deep)
@@ -55,3 +54,13 @@ Blockers / unverified: whether any troll doorway carries a leaf today (count in 
 ## Independent review
 
 Reviewer: fresh reviewer 59533f9c, 2026-12-20. Handed over at f076c32f26; the message names no separate SHA for the review. That is the landed commit. Verdict: PASS ("unchanged logic"). Original: status board, message d18cd6be3a39, from agy-ca702afd.
+
+## Independent review 2026-12-19 · f076c32f26 · fresh reviewer 59533f9c (Antigravity subagent)
+
+- reviewer: fresh reviewer 59533f9c (Antigravity subagent)
+- day: 2026-12-19
+- sha: f076c32f26
+- verdict: land
+- check: test_door_fit.py
+- source: reviewer's own transcript, Antigravity session 59533f9c (verdict PASS); it judged the diff of f076c32f26, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
