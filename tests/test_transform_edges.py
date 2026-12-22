@@ -374,8 +374,7 @@ class StepKey(unittest.TestCase):
         self.assertEqual(row.godot, ())
         for rel in self.DATA:
             self.assertIn(rel, row.data)
-        for rel in keyed_table.TABLES:
-            self.assertNotIn(rel, row.data, "a keyed table is keyed by the parts the step's record read, never whole")
+        self.assertNotIn(keyed_table.PIECES, row.data, "a table file is keyed by the parts the step's record read, never whole")
         self.assertEqual([rel for rel in row.data if not os.path.isfile(os.path.join(ROOT, rel))], [])
 
 

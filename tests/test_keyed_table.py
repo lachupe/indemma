@@ -18,7 +18,10 @@ sys.path.insert(0, ROOT)
 
 from bake import bake_inputs, needs, step_folders  # noqa: E402
 from bake.far import far_levels  # noqa: E402
+from bake.layout_py import overlay_check  # noqa: E402
+from bake.props import contents, decide, registry, word_rules  # noqa: E402
 from bake.room_rules import model_pool  # noqa: E402
+from bake.room_rules.room_facts import presentation, world  # noqa: E402
 from bake.room_tiles import produce  # noqa: E402
 from bake.sockets import socket_bed  # noqa: E402
 from bake.shared import code_ran, keyed_table, manifest, paths, reads  # noqa: E402
@@ -359,7 +362,146 @@ class Sections(Folder):
         self.assertNotEqual(code_ran.tables_now(tables, root=self.folder), tables)
 
 
+PROP_RULES = {
+    "schema": 1,
+    "limits": {"max_props": 6, "max_same": 2},
+    "loadflags_off": [],
+    "frozen_contents": {"dropped": "^a rat", "fixed": "^a well", "unfixed": ["lies here"]},
+    "unlit_states": ["ruined"],
+    "kinds": {"stones": {"_comment": "why", "place": "wall", "max": 2, "footprint": 1.9, "appearances": {"mossy": [{"piece": "rock"}]}},
+              "bridge": {"place": "span", "footprint": 4.0}},
+    "rules": [{"id": "mural-desc", "props": ["stones"], "description": "mural"}, {"id": "stones-name", "props": ["stones"], "name": "stones"}],
+}
+
+
+RULE_READERS = {
+    "the spans": lambda _doc, _folder: world.is_span("stones"),
+    "the known kinds": lambda _doc, _folder: overlay_check.known_prop("stones:mossy@north"),
+    "the murals overhead": lambda _doc, _folder: presentation.ceiling_only("The ceiling over the hall is painted."),
+    "the frozen contents": lambda _doc, _folder: contents.contents_patterns(),
+    "the word rules": lambda _doc, folder: word_rules.Rules(folder),
+    "the props decided": lambda doc, _folder: decide.Baker({}, {}, {}, {}, doc),
+}
+RULE_EDITS = {
+    "a footprint": (lambda d: d["kinds"]["stones"].__setitem__("footprint", 3.0), ()),
+    "a note": (lambda d: d["kinds"]["stones"].__setitem__("_comment", "another"), ()),
+    "a look": (lambda d: d["kinds"]["stones"]["appearances"].__setitem__("bare", [{"piece": "slab"}]), ()),
+    "a state": (lambda d: d["unlit_states"].append("broken"), ()),
+    "a place": (lambda d: d["kinds"]["stones"].__setitem__("place", "span"), ("the spans", "the word rules", "the props decided")),
+    "another kind's place": (lambda d: d["kinds"]["bridge"].__setitem__("place", "wall"), ("the word rules", "the props decided")),
+    "a count": (lambda d: d["kinds"]["stones"].__setitem__("max", 3), ("the word rules", "the props decided")),
+    "a kind more": (lambda d: d["kinds"].__setitem__("well", {"place": "middle"}), ("the word rules", "the props decided")),
+    "a kind gone": (lambda d: (d["kinds"].pop("stones"), d.__setitem__("rules", [])),
+                    ("the spans", "the known kinds", "the murals overhead", "the word rules", "the props decided")),
+    "the murals' words": (lambda d: d["rules"][0].__setitem__("description", "fresco"), ("the murals overhead", "the word rules")),
+    "another rule": (lambda d: d["rules"][1].__setitem__("name", "boulders"), ("the word rules",)),
+    "the limits": (lambda d: d["limits"].__setitem__("max_props", 7), ("the word rules", "the props decided")),
+    "the frozen contents": (lambda d: d["frozen_contents"].__setitem__("fixed", "^a bench"), ("the frozen contents", "the word rules")),
+}
+
+
+class PropRules(Folder):
+    """The Python readers of data/props/rules.json: who wakes for an edit of it."""
+
+    def setUp(self):
+        super().setUp()
+        self.path = os.path.join(self.folder, keyed_table.RULES)
+        os.makedirs(os.path.dirname(self.path))
+        os.makedirs(os.path.join(self.folder, os.path.dirname(word_rules.OBJECTS)))
+        shutil.copy(os.path.join(ROOT, word_rules.OBJECTS), os.path.join(self.folder, word_rules.OBJECTS))
+        self.put(PROP_RULES)
+        for owner, name, value in ((world, "prop_rules", lambda: keyed_table.load(self.path)), (presentation, "prop_rules", lambda: keyed_table.load(self.path)),
+                                   (registry, "RULES", self.path)):
+            patch = mock.patch.object(owner, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.addCleanup(contents.contents_patterns.cache_clear)
+
+    loaded = Sections.loaded
+    put = Sections.put
+
+    def test_an_edit_wakes_the_readers_of_that_part_alone(self):
+        contents.contents_patterns.cache_clear()
+        held = {name: self.recorded(lambda doc, read=read: read(doc, self.folder)) for name, read in RULE_READERS.items()}
+        for name, (tables, _seen) in held.items():
+            self.assertTrue(any(keyed_table.RULES + "#" in part for part in tables), name)
+            self.assertNotIn(keyed_table.RULES, tables, name)
+        for what, (edit, woken) in RULE_EDITS.items():
+            doc = json.loads(json.dumps(PROP_RULES))
+            edit(doc)
+            self.put(doc)
+            with self.subTest(what):
+                self.assertEqual({name for name, (tables, _seen) in held.items() if code_ran.tables_now(tables, root=self.folder) != tables}, set(woken))
+
+    def test_the_loop_over_the_rooms_reads_no_part(self):
+        doc, book = self.loaded(), word_rules.Rules(self.folder)
+        baker = decide.Baker({}, {}, {}, {}, doc)
+        with code_ran.step("keyed table test", root=self.folder) as run:
+            self.assertEqual((book.kinds["stones"].place, book.kinds["bridge"].max), ("wall", None))
+            self.assertEqual(baker.landmark_side({"prop": "stones:mossy"}), ("stones", ""))
+            self.assertEqual(run.tables(), {})
+        self.assertFalse(hasattr(book.kinds["stones"], "footprint"))
+
+
+OPENERS = ("open", "read_json", "read_text", "read_bytes")
+PATH_MAKERS = ("path_of", "join", "abspath", "realpath", "str", "Path")
+FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
+
+
+def bake_trees():
+    """{repo path: syntax tree} of the bake's Python but the loader."""
+    out = {}
+    for base, _dirs, files in os.walk(os.path.join(ROOT, "bake")):
+        for name in sorted(files):
+            rel = os.path.relpath(os.path.join(base, name), ROOT).replace(os.sep, "/")
+            if name.endswith(".py") and rel != "bake/shared/keyed_table.py":
+                with open(os.path.join(base, name), encoding="utf-8") as handle:
+                    out[rel] = ast.parse(handle.read(), rel)
+    return out
+
+
+def is_path(node, held):
+    """Whether an expression is a table file's path: a name of `held`, or a path made of one."""
+    if isinstance(node, ast.Call):
+        return is_path(node.func, PATH_MAKERS) and any(is_path(part, held) for part in node.args)
+    return (node.id if isinstance(node, ast.Name) else node.attr if isinstance(node, ast.Attribute) else "") in held
+
+
+def bound(nodes, held):
+    """`held` after the assignments of `nodes`: a name given a table file's path joins it, one given another value leaves it."""
+    held = set(held)
+    for node in nodes:
+        if isinstance(node, ast.Assign):
+            names = {target.id for target in node.targets if isinstance(target, ast.Name)}
+            held = held | names if is_path(node.value, held) else held - names
+    return held
+
+
+def openings(trees, held):
+    """["file:line"] of the calls in `trees` that open a table file's path (OPENERS): followed from the names `held` through the constants of
+    every module, parameter defaults and assignments."""
+    before = None
+    while before != held:
+        before, held = held, held.union(*(bound(tree.body, held) for tree in trees.values()))
+    found = []
+    for rel, tree in trees.items():
+        own = bound(tree.body, held)
+        for scope in [node for node in tree.body if not isinstance(node, (*FUNCTIONS, ast.ClassDef))] + [node for node in ast.walk(tree) if isinstance(node, FUNCTIONS)]:
+            names = own
+            if isinstance(scope, FUNCTIONS):
+                given, defaults = scope.args.posonlyargs + scope.args.args, scope.args.defaults
+                pairs = [*zip(given[len(given) - len(defaults):], defaults, strict=True), *zip(scope.args.kwonlyargs, scope.args.kw_defaults, strict=True)]
+                names = bound(ast.walk(scope), own | {arg.arg for arg, default in pairs if is_path(default, own)})
+            found += ["%s:%d" % (rel, node.lineno) for node in ast.walk(scope) if isinstance(node, ast.Call) and is_path(node.func, OPENERS)
+                      and any(is_path(part, names) for part in [*node.args[:1], getattr(node.func, "value", None)])]
+    return sorted(set(found))
+
+
 class OneLoader(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.trees = bake_trees()
+
     def test_a_viewed_table_wakes_steps_by_their_records_never_as_a_whole_input(self):
         old = {"inputs": {rel: "old" for rel in bake_inputs.VIEWED}}
         new = {"inputs": {rel: "new" for rel in bake_inputs.VIEWED}, "knobs": {}}
@@ -367,23 +509,25 @@ class OneLoader(unittest.TestCase):
         self.assertTrue(set(bake_inputs.VIEWED) <= set(bake_inputs.INPUTS))
 
     def test_no_bake_code_names_a_keyed_table_but_the_loader(self):
-        """A ratchet at 0: no string in bake/ names a keyed table's file as a path but bake/shared/keyed_table.py; every reader takes
-        keyed_table.PIECES and load()."""
+        """A ratchet at 0: no string in bake/ names a table file as a path but bake/shared/keyed_table.py; every reader takes its name there
+        (keyed_table.PIECES, keyed_table.RULES) and load()."""
         names = {os.path.basename(rel) for rel in keyed_table.TABLES}
-        offenders = []
-        for base, _dirs, files in os.walk(os.path.join(ROOT, "bake")):
-            for name in sorted(files):
-                path = os.path.join(base, name)
-                rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
-                if not name.endswith(".py") or rel == "bake/shared/keyed_table.py":
-                    continue
-                with open(path, encoding="utf-8") as handle:
-                    tree = ast.parse(handle.read(), path)
-                for node in ast.walk(tree):
-                    if isinstance(node, ast.Constant) and isinstance(node.value, str) and not any(c.isspace() for c in node.value) \
-                            and any(table in node.value for table in names):
-                        offenders.append("%s:%d %r" % (rel, node.lineno, node.value[:60]))
+        offenders = ["%s:%d %r" % (rel, node.lineno, node.value[:60]) for rel, tree in self.trees.items() for node in ast.walk(tree)
+                     if isinstance(node, ast.Constant) and isinstance(node.value, str) and not any(c.isspace() for c in node.value)
+                     and any(table in node.value for table in names)]
         self.assertEqual(offenders, [])
+
+    def test_no_bake_code_opens_a_table_file_past_the_loader(self):
+        """A ratchet at 0: the path of a table file goes to keyed_table.load() alone. A read past it is safe, it counts as the whole file, but
+        wakes the step for every edit."""
+        names = {name for name, value in vars(keyed_table).items() if isinstance(value, str) and value in keyed_table.TABLES}
+        self.assertEqual(names, {"PIECES", "RULES"})
+        self.assertEqual(openings(self.trees, names), [])
+        for source in ("def f():\n    return json.load(open(keyed_table.path_of(keyed_table.RULES)))\n",
+                       "PATH = keyed_table.path_of(keyed_table.RULES)\n\n\ndef f(path=PATH):\n    with open(path) as handle:\n        pass\n",
+                       "def f():\n    path = os.path.join('x', pr.RULES)\n    return read_json(path)\n",
+                       "TABLE = pr.RULES\nDATA = pathlib.Path(TABLE).read_text()\n"):
+            self.assertEqual(len(openings({"bake/made_up.py": ast.parse(source)}, names)), 1, source)
 
 
 class GodotParts(unittest.TestCase):

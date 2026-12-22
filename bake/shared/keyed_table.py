@@ -1,8 +1,8 @@
 """Table files read in parts (BAKE.117, BAKE.105): a JSON file is a document of sections, read through load() and summed by what each
 computation read of it, never by the whole file.
 
-    doc = keyed_table.load(keyed_table.path_of(keyed_table.PIECES))      a Document: a read-only Mapping {section: its value}
-    table = doc["pieces"]                                                a Table: a read-only Mapping {row key: Row}, a Row a Mapping {field: value}
+    doc = keyed_table.load(keyed_table.path_of(keyed_table.RULES))       a Document: a read-only Mapping {section: its value}
+    table = doc["kinds"]                                                 a Table: a read-only Mapping {row key: Row}, a Row a Mapping {field: value}
     doc.get("limits", {})                                                a section TABLES does not declare: its value, read whole
     keyed_table.holding(table, "white_tower", "entrance", "looks")       the row keys whose list at entrance.looks holds the value
     keyed_table.column(table, "gem")                                     {row key: its gem} of the rows that have one
@@ -49,7 +49,8 @@ from bake.shared.data_sums import PART, parted
 ROWS = "rows"
 LISTED = "listed"
 PIECES = "data/props/imported_pieces.json"
-TABLES = {PIECES: {"pieces": ROWS}}
+RULES = "data/props/rules.json"
+TABLES = {PIECES: {"pieces": ROWS}, RULES: {"kinds": ROWS, "rules": LISTED}}
 RECORDERS = {PIECES: "src/shared/map/imported_pieces.gd"}
 PARTS_ENV = "MUME_TABLE_PARTS"
 PARTS_FILE = "parts_"

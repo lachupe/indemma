@@ -11,13 +11,14 @@ from __future__ import annotations
 import json
 import os
 import re
+import typing
 
 from bake.inputs import sky as room_sky
 from bake.room_rules.room_facts import words as word_lists
-from bake.shared import code_ran
+from bake.shared import code_ran, keyed_table
 from bake.shared.common import PROJECT
 
-RULES = "data/props/rules.json"
+RULES = keyed_table.RULES
 OBJECTS = "data/items/room_objects.json"
 TOWN = "CITY"
 SOURCES = ("name", "contents", "description", "note")
@@ -66,15 +67,34 @@ def rfind(text, what, start):
     return text.rfind(what, 0, start + len(what))
 
 
+class Kind(typing.NamedTuple):
+    """What step `props` decides a prop kind by (a row of `kinds` in data/props/rules.json); a field it does not take is no attribute."""
+    place: str | None = None
+    max: int | None = None
+    sided: bool = False
+    along_way: bool = False
+    on_land: bool = False
+    posts_each: int | None = None
+    regions: list | None = None
+
+
+NO_KIND = Kind()
+
+
+def kinds_of(rows):
+    """{kind: Kind} of the rules' `kinds` as plain values: one read a column, none in the loop over the rooms."""
+    columns = {field: keyed_table.column(rows, field) for field in Kind._fields}
+    return {name: Kind(**{field: column[name] for field, column in columns.items() if name in column}) for name in rows}
+
+
 class Rules:
     """data/props/rules.json compiled as RoomProps.load_rules() compiles it."""
 
     def __init__(self, project=PROJECT):
-        with open(os.path.join(project, RULES), encoding="utf-8") as handle:
-            data = json.load(handle)
+        data = keyed_table.load(os.path.join(project, RULES))
         if int(data.get("schema", 0)) != 1:
             raise ValueError("expected prop rules schema 1 in %s" % RULES)
-        self.kinds = data.get("kinds", {})
+        self.kinds = kinds_of(data["kinds"])
         self.limits = dict(DEFAULT_LIMITS, **data.get("limits", {}))
         self.carried = word_lists.rx("room_props.CARRIED_PATTERN")
         self.leads = word_lists.rx("room_props.LEADS_PATTERN")
@@ -91,7 +111,7 @@ class Rules:
         self.portable_contents = objects.get("also_props", {})
         self.loadflags_off = [str(flag) for flag in data.get("loadflags_off", [])]
         self.rules, self.variant_rules = [], []
-        for raw in data.get("rules", []):
+        for raw in keyed_table.whole(data["rules"]).values():
             rule = self.compile_rule(raw)
             (self.variant_rules if rule["variant"] >= 0 else self.rules).append(rule)
 
@@ -331,7 +351,7 @@ def derive(catalogue, rid, book=None, tally=None):
                     if seen is not None:
                         appearance = capture(seen, rule["reset"])
                 spec = book.kinds[kind]
-                sided = bool(spec.get("sided", False))
+                sided = bool(spec.sided)
                 where = firing[3] if len(firing) > 3 else {}
                 sides = []
                 if sided:
@@ -352,14 +372,14 @@ def derive(catalogue, rid, book=None, tally=None):
                         drawn_elsewhere[kind] = True
                         continue
                     sides.append(way)
-                elif not sides and not sided and str(spec.get("place", "edge")) not in ("span", "center", "water") and str(where.get("side", "")):
+                elif not sides and not sided and spec.place not in ("span", "center", "water") and str(where.get("side", "")):
                     stated = str(where["side"])
                     sides.append(stated)
                     tally["side: " + stated] = int(tally.get("side: " + stated, 0)) + 1
                 if not sides:
                     sides.append("")
                 for side in sides:
-                    allowed = int(book.kinds[kind].get("max", book.limits["max_same"]))
+                    allowed = int(book.limits["max_same"] if spec.max is None else spec.max)
                     if counts.get(kind, 0) >= allowed:
                         break
                     counts[kind] = counts.get(kind, 0) + 1

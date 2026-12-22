@@ -2,11 +2,11 @@
 facts read). Each function reads a World (world.py)."""
 from __future__ import annotations
 
-from bake.shared import vocab
+from bake.shared import keyed_table, vocab
 from bake.shared import words as shared_words
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.room_rules.room_facts import look, sky as sky_mod, words
-from bake.room_rules.room_facts.world import is_span, kind_of
+from bake.room_rules.room_facts.world import is_span, kind_of, prop_rules
 
 SIDES = ("west", "north", "east", "south")
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}
@@ -754,10 +754,8 @@ def ceiling_only(description):
     overhead = words.rx("prop_wall_art.CEILING_ART")
     if not overhead.search(said):
         return False
-    from bake.room_rules.room_facts.world import prop_rules
-    rule = next((r for r in prop_rules()["rules"] if r.get("id") == "mural-desc"), None)
-    walls = words.compiled(rule["description"]) if rule and "description" in rule else None
-    return walls is None or walls.search(overhead.sub(" ", said)) is None
+    walls = keyed_table.value(prop_rules()["rules"], "mural-desc", "description")
+    return walls is None or words.compiled(walls).search(overhead.sub(" ", said)) is None
 
 
 def flag_words(entry):
