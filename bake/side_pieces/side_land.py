@@ -118,7 +118,7 @@ def walked_ways(edges, sides, plates, names=None, stairs=(), walks=None, pads=No
         ca, cb = classes_of(e)
         reason, housed = class_reason(e, pads), leaves_a_house(e, pads)
         pa, pb = plates.get(str(e["a"])), plates.get(str(e["b"]))
-        if reason is None and (pa is None or pb is None or not housed and "city" in (pa.get("class"), pb.get("class"))):
+        if reason is None and (pa is None or pb is None or (not housed and "city" in (pa.get("class"), pb.get("class")))):
             reason = "plate" if pa is None or pb is None else "city"
         if reason is None and (pa.get("kind") == "bridge" or pb.get("kind") == "bridge" or is_deck(pa) or is_deck(pb)):
             reason = "bridge"

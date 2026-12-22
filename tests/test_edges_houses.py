@@ -2,6 +2,7 @@ import os
 import sys
 import unittest
 from types import SimpleNamespace
+from typing import ClassVar
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -181,27 +182,27 @@ class WhichModelStands(Made):
                             ("A Longhouse", door_models.DUNLAND_LODGE)):
             step = town(2, names={"1": name})
             step.catalogue.rooms["1"]["fields"]["terrain"] = ["INDOORS"]
-            with mock.patch.object(door_models, "exists", lambda path, project=None: True), \
-                    mock.patch.object(step.people, "kit_culture", lambda rid: door_models.DUNLAND_CULTURE):
+            with mock.patch.object(door_models, "exists", return_value=True), \
+                    mock.patch.object(step.people, "kit_culture", return_value=door_models.DUNLAND_CULTURE):
                 self.assertEqual(self.house(step)[0]["model"], model, name)
 
     def test_a_tent_and_a_room_under_the_sky_are_no_hut(self):
         for name, terrain in (("A Tent by the Hut", "INDOORS"), ("A Round Hut", "FIELD")):
             step = town(2, names={"1": name})
             step.catalogue.rooms["1"]["fields"]["terrain"] = [terrain]
-            with mock.patch.object(door_models, "exists", lambda path, project=None: True), \
-                    mock.patch.object(step.people, "kit_culture", lambda rid: door_models.DUNLAND_CULTURE):
+            with mock.patch.object(door_models, "exists", return_value=True), \
+                    mock.patch.object(step.people, "kit_culture", return_value=door_models.DUNLAND_CULTURE):
                 self.assertEqual(self.house(step), [], name)
 
     def test_a_house_in_place_goes_before_a_hut(self):
         step = town(2, hand={"1": {"house_in_place": {"with": "the mill", "icon": "chapel"}}}, names={"1": "A Round Hut"})
         step.catalogue.rooms["1"]["fields"]["terrain"] = ["INDOORS"]
-        with mock.patch.object(step.people, "kit_culture", lambda rid: door_models.DUNLAND_CULTURE):
+        with mock.patch.object(step.people, "kit_culture", return_value=door_models.DUNLAND_CULTURE):
             self.assertEqual(self.house(step)[0]["model"], "res://made-up/chapel_a.glb")
 
 
 class AModelThatDoesNotStand(Made):
-    PLACES = {"the land": map_buildings.ml.WORLD, "a frame": "space:made-up"}
+    PLACES: ClassVar[dict] = {"the land": map_buildings.ml.WORLD, "a frame": "space:made-up"}
 
     def roof(self, model, name="", place="the land", said=None):
         line = {"house_model": model, **(said or {})} if model else dict(said or {})
@@ -209,12 +210,12 @@ class AModelThatDoesNotStand(Made):
         way_out = [(0, 0, 0), 2, "3", True, "2"]
         plan = {"rooms": ["2"], "front": way_out}
         layout = mock.Mock(rooms=step.catalogue.rooms)
-        with mock.patch.object(map_buildings, "ways_out", lambda *given: [way_out]), \
-                mock.patch.object(map_buildings, "house_plan", lambda *given: plan), \
-                mock.patch.object(map_buildings.ml, "space_of", lambda *given: self.PLACES[place]), \
-                mock.patch.object(map_buildings, "domes", lambda *given: []), \
-                mock.patch.object(map_buildings.presentation, "is_smial", lambda *given: False), \
-                mock.patch.object(map_buildings.presentation, "nearest_named", lambda *given: ""):
+        with mock.patch.object(map_buildings, "ways_out", return_value=[way_out]), \
+                mock.patch.object(map_buildings, "house_plan", return_value=plan), \
+                mock.patch.object(map_buildings.ml, "space_of", return_value=self.PLACES[place]), \
+                mock.patch.object(map_buildings, "domes", return_value=[]), \
+                mock.patch.object(map_buildings.presentation, "is_smial", return_value=False), \
+                mock.patch.object(map_buildings.presentation, "nearest_named", return_value=""):
             roof = map_buildings.roof_facts(step, layout.rooms, ["2"], [(0, 0, 0)], ["2"])
             return {**roof, "unwalled": map_buildings.unwalled(step, layout, ["2"], roof)}
 
@@ -252,7 +253,7 @@ class WhichRoomsStandAsOneBuilding(Made):
         rects = SimpleNamespace(sizes={}, centres={}, scales={}, realised={}, authored={})
         layout = SimpleNamespace(rooms=rooms, frames=frames, rects=rects, places=SimpleNamespace(local={}), cells={}, _world_cells={}, props={})
         index = map_buildings.MapBuildings(step, layout)
-        settings = mock.patch.object(map_buildings.rule_settings, "of", lambda *given: SimpleNamespace(house_max_rooms=6))
+        settings = mock.patch.object(map_buildings.rule_settings, "of", return_value=SimpleNamespace(house_max_rooms=6))
         settings.start()
         self.addCleanup(settings.stop)
         return index
@@ -328,7 +329,7 @@ class AModelOffersADoorwayOnEveryExit(Made):
             self.assertEqual(roof["model"], THROUGH)
             self.assertEqual(roof["front"], plan["front"])
             self.assertEqual(door_models.standing(step, "2")["model"], THROUGH)
-            with mock.patch.object(door_models.model_doors, "doorways", lambda file: ["front"]):
+            with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]):
                 built = map_buildings.house_record(step, plan, [plan["front"]])
                 self.assertEqual(built["model"], door_models.standing(step, "2")["model"])
                 self.assertEqual((built["front"], built["masonry_foundation"]), (plan["front"], True))
@@ -346,7 +347,7 @@ class AModelOffersADoorwayOnEveryExit(Made):
     def test_a_house_no_model_of_its_family_fits_is_built_of_its_kit(self):
         front = {"room": "2", "dir": "east", "to": "3", "door": True}
         step = self.house(ONE_DOOR, front)
-        with mock.patch.object(door_models.model_doors, "doorways", lambda file: ["front"]):
+        with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]):
             found = door_models.standing(step, "2")
             self.assertEqual((found["front"], found["by"]), (front, "kit"))
             design = kit_house.Design.read(os.path.basename(found["model"]).removesuffix(".json"))
@@ -355,14 +356,14 @@ class AModelOffersADoorwayOnEveryExit(Made):
 
     def test_a_look_with_no_kit_house_is_refused(self):
         step = self.house("res://made-up/mill_a.glb", {"room": "2", "dir": "east", "to": "3", "door": True})
-        with mock.patch.object(door_models.model_doors, "doorways", lambda file: ["front"]):
+        with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]):
             self.assertEqual(door_models.standing(step, "2")["model"], "")
             self.assertEqual(houses.records(step), [])
 
     def test_a_design_nobody_built_stops_the_step_and_says_how_to_build_it(self):
         step = self.house(ONE_DOOR, {"room": "2", "dir": "east", "to": "3", "door": True})
-        with mock.patch.object(door_models.model_doors, "doorways", lambda file: ["front"]), \
-                mock.patch.object(door_models.model_doors, "standing_house", lambda file: {}), \
+        with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]), \
+                mock.patch.object(door_models.model_doors, "standing_house", return_value={}), \
                 self.assertRaisesRegex(kit_house.NotBuilt, "plain_houses.py cabin-"):
             door_models.standing(step, "2")
 
@@ -370,7 +371,7 @@ class AModelOffersADoorwayOnEveryExit(Made):
         step = town(3, hand={"2": {"house_model": ONE_DOOR}})
         stood(step, ["2", "3"], "2", {"room": "2", "dir": "west", "to": "1", "door": True})
         step.catalogue.rooms["3"]["exits"]["north"] = way(["1"])
-        with mock.patch.object(door_models.model_doors, "doorways", lambda file: ["front"]), \
+        with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]), \
                 mock.patch.object(step.layout, "storey_of", lambda rid: int(rid == "3")):
             self.assertEqual(door_models.standing(step, "2")["model"], ONE_DOOR)
 
@@ -383,7 +384,7 @@ class AModelOffersADoorwayOnEveryExit(Made):
                 step.catalogue.rooms["2"]["exits"]["north"] = way(["1"])
                 step.catalogue.rooms["4"]["fields"]["terrain"] = [sky]
                 stood(step, ["2", "3"], "2", front)
-                with mock.patch.object(door_models.model_doors, "doorways", lambda file: ["front"]), \
+                with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]), \
                         mock.patch.object(step.layout, "storey_of", lambda rid: -int(rid == "3")):
                     ways = door_models.exit_ways(step, ["2", "3"])
                     self.assertEqual(door_models.ground_rooms(step, ["2", "3"], ways), ["2"])
@@ -394,7 +395,7 @@ class AModelOffersADoorwayOnEveryExit(Made):
     def test_a_model_is_turned_to_the_exit_before_another_is_taken(self):
         step = town(2, hand={"2": {"house_model": ONE_DOOR}})
         stood(step, ["2"], "2", {"room": "2", "dir": "north", "to": "", "door": False})
-        with mock.patch.object(door_models.model_doors, "doorways", lambda file: ["front"]):
+        with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]):
             found = door_models.standing(step, "2")
         self.assertEqual((found["model"], found["front"]["dir"], found["front"]["to"], found["by"]), (ONE_DOOR, "west", "1", "asked turned"))
 
