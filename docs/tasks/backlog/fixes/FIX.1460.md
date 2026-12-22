@@ -12,36 +12,26 @@ verification: {}
 # FIX.1460 — The closing tools read the kept finds when started as commands, and know the shared C++ libraries
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Orga (coordinator), 2026-12-22, after the links of the landed tickets were written.
+Outcome: the closing tools read the kept finds however they are started; dropping a ticket's link leaves no request id of it in the note; work in the shared C++ libraries closes on their suite and their commit.
+Constraints: ADR 0521 (the library part is the coordinator's decision), ADR 0400.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: no registry fact (process tools); the owners are tools/request_cameras.py and tools/indemma_libs.py.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- land_stages.py and ticket_review.py, started as commands, find a linked request's camera.
+- After --drop-request of a ticket the record names none of that ticket's requests.
+- A named check indemma-libs:TestName counts only when that suite is registered on indemma-libs' main, and a landing there only when the commit is on that main.
+- Without the libraries' checkout the answer is unknown and the ticket stays open.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+test_closing_tools.py, test_closing_rule.py, test_request_cameras.py
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 CET
+Commit: branch fix/closing-tools-1222
+Next action: an independent review, then the landing. Then land_stages.py libs for FIX.1330, 1332, 1333, 1335, 1336, 1406, 1440 as their work reaches the libraries' main.
+Blockers / unverified: none known
