@@ -92,3 +92,7 @@ Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): not spec
 ## Map-edit package 2026-12-21
 
 A cause outside the map data is filed as FIX.1393 (A space named in the cave shell's waves that no longer exists stops the bake).
+
+## Bake 2026-12-22, step 10
+
+The release verify stopped on '109516 down: no arriving spot'. The edit made 109516 half a cell wide over 109512, whose climb stands past its side; the spot was searched there and not again after the shell seated the way inside the room. Repaired in bake/ways by the Bake session (fix/bake1300-arrive-spot-1222 @ a55c4f0cb5); the layout stays. Look in the pictures: 109516 holds a hole down and a slope up in half a cell, and its hole stands about 0.4 cell east of the climb in 109512 under it.
