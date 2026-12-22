@@ -115,3 +115,7 @@ Validation: none. The WIP code was never parsed or run by Godot
 On hold: Performance, 2026-12-22 (board ee328a14786c), quoting the user: "I am more interested in runtime speed, ram usually is ok". The room table waits behind speed work
 Next action: when Performance takes it up again, merge main, bring `room_table.gd` in line with "Review outcome" (filtered targets, no `fields`, sealed state), add its `.uid`, then commit 1 of (e)
 Blockers / unverified: heap, `map` stage, step 8m's time and the packed size are not measured; needs a coordinator bake to land
+
+## Taken up again, and what it gives in speed, 2026-12-22
+
+The user: 'This was not only ram work, you said packed tables allow faster access'. True of the reads. For building rooms the gain is small: Evidence: 2,997 rooms built with every read timed, 2026-12-11 (<storage>/perf/tiles-1210/s6c/probe2-4.log, BuildClock): room table reads (catalogue.field, exits_of) 0.15 to 0.21 % of the build time, layout reads (beside, cell_of, frame_of) 2.6 to 2.8 %, the ground piece 70 to 71 %. Only the wrapped accessors are timed, direct reads of rooms[...] are not. So the speed shows where the whole table is walked (routes, scans at a change of place) and at the start's map stage, not in the frame rate.
