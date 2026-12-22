@@ -166,10 +166,7 @@ def sides(front, edge):
         for corner, start, end in ((last, b[2], ends[1]), (first, a[2], ends[0])):
             here = spot(corner[0])[:2]
             held = sorted((z for z in levels[here] if min(start, end) <= z <= max(start, end)), reverse=start > end)
-            if partner:
-                made = [((*here, z), corner[1]) for z in held]
-            else:
-                made = [edge(a, b)((*here, z)) for z in held]
+            made = [((*here, z), corner[1]) for z in held] if partner else [edge(a, b)((*here, z)) for z in held]
             chains.append([(abs(z - start) / max(abs(end - start), 1e-9), point) for z, point in zip(held, made, strict=True)])
         (steps if partner else through).extend(strip(*chains))
     return steps + mirrored(steps, 2) + through
