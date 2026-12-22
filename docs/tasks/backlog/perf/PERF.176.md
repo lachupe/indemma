@@ -6,7 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A plant of each forbidden pattern turns the contract check red naming file, line and row"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "tools/facts.py check; tests/test_fact_owners.py"
+deep_check: "none: static rows; the release tour of PERF.18 catches what slips"
 ---
 
 # PERF.176 — Contracts keep shader compiles out of play: base materials only from MaterialLibrary, global pipeline features only from their owners
