@@ -248,23 +248,28 @@ Asked by Orga whether the Bake session should take this ticket over in the order
 Breaches of the bake rules that end with this ticket (docs/contracts/bake-rules.md part 10, 2026-12-22). The branch that repairs one deletes its row there.
 
 - 1.1: step 5 also decides houses and sides, 7p the last heights of the walks, 7c the ground field, 7s the rooms' own land. One job a step.
-- 1.3, 1.5: 7p, 7c, 7s, 7k and 9 write seven files of step 5 again: corridors.bin, world.json and .var, hand_receipts.json, play_zones.json and .var, manifest.json. With FIX.1297
-  8w writes hand_receipts.json a third time.
-- 1.5: only a test or a tool started by hand reads 8o's file, corridors.bin, cover.json, side_ways.json.gz of 7s (tests and the walls census), masses.json, unstacked_ups.json and
-  paint_classes.bin. 8o goes whole; 8i keeps its four functions.
+- 1.3, 1.5: 7p, 7c, 7k and 9 write six files of step 5 again: corridors.bin, world.json and .var, play_zones.json and .var, manifest.json. (hand_receipts.json is written by 8w alone since
+  the 13:00 bake of 2026-12-22; 7s hands its part over as a piece.)
+- 1.5: only a test or a tool started by hand reads 8o's file, corridors.bin, cover.json, side_ways.json.gz of 7s (tests and the walls census), masses.json and unstacked_ups.json;
+  paint_classes.bin is opened only to compare its own sum. 8o goes whole; 8i keeps its four functions.
 - 1.6: 8t builds the rooms in Godot although no shader draws there. It becomes Python.
 - 2.4: seven switches are read past `env()`: MUME_CUTS (bake/layout_py/world_surface.py:720), SHAPE_LAND_ONLY (bake/planes/walked_surface.py:14, :30), MUME_PLANES_IN_PROCESS
   (bake/world_bake.py:745), RING_DEBUG (bake/side_pieces/city_ring.py:988, :999), SIDE_CLOSURE_LIST (bake/side_plan/closed_sides.py:539), BAKE_PIECE_CHECK
   (bake/shared/piece_runner.py:324), BAKE_PIECE_WORKERS (bake/shared/pool_size.py:73, :150). Then the test tests/test_bake_knobs.py follows a name through a constant.
 - 2.5: world.json and its piece world_meta hold the hash of the map and the sum of found.json (bake/world_bake.py:667-669).
-- 2.6: ten steps from 7p to 8t read files of other steps, eleven with FIX.1297 (8w reads hand_receipts.json of 7s); the numbers in tests/test_bake_rules_page.py only fall.
+- 2.5, found by the rehearsal bake (FEAT.708): mountain_block of 5 holds two clocks (clearance_seconds, unpit_seconds); edge_land.inputs of 6e, baked_export of 8x, room_tiles.export of
+  8te and side_chunk.export of 8ce hold positions in the store's journal, so a forced run writes another piece for equal files. Only 10 reads one of them (baked_export).
+  land_snapshot and land_keep.* hold a command line, read lists and clocks; they end with PERF.177.
+- 2.6: ten steps from 7p to 8t read files of other steps; the numbers in tests/test_bake_rules_page.py only fall.
 - 3.3: world_edges, surface_doc, world_meta and surface_inputs are whole documents in one piece (3 to 284 MB); world_edges changed in 25 of 47 bakes and woke 26 runs.
 - 4.2: shaders and run.sh count by their bytes, so a comment wakes 8f, 8g and 8t (bake/shared/manifest.py `file_sha()`, `code_sha()` knows .py and .gd only).
 - 4.2: `side_view:global` (bake/side_pieces/side_keys.py:325) is one sum over 14 tables, the box and the land's shape: 7s makes all sides again when one of them changes.
-- 4.2: step 8 is woken by 64 files and opens 26 of them.
-- 4.3: eight keys still hold a number raised by hand that decides nothing (HAND_KEPT in the page's test; six after FIX.1180). One number decides something: `index_version` of the
+- 4.2: step 8 is woken by 63 files and opens 26 of them: PERF.196, which looks at every step.
+- 4.3: six keys still hold a number raised by hand that decides nothing (HAND_KEPT in the page's test). One number decides something: `index_version` of the
   index of what a way read (bake/ways/way_trace.py:117; land_ways.py:141 and seat_queue.py:89 pass no `rebuild`).
 - 4.6: the height data, the floor shifts, the bake calls and the surface state have caches with rules of their own.
+- 4.7, speed: every step's own process parses the bake's source files again for their sums, 2.3 s in 5 and in 7, about 15 s over all steps (measured 2026-12-22 on the files of a kept bake).
+  The runner has the sums in <work>/source-sums.json (`code_ran.source_cache()`); the step's process may read them, never write them.
 - 5.1, 5.3, 5.4: bake/shared/story_cache.py imports the runner's bake_inputs; two modules import a tool; five modules edit the search path.
 
 Rule changes this ticket has to follow: a step that can run longer than five minutes saves finished units on the way (1.7); every step that calculates by unit has the test that an edit equals a cold run (3.7, FEAT.708).
