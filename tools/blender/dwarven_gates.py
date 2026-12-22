@@ -114,6 +114,24 @@ def sheet_of(ruined, folder):
     return sheet
 
 
+def settle(bm):
+    bm.verts.index_update()
+    spots = [tuple(round(x, 5) for x in v.co) for v in bm.verts]
+    order = sorted(range(len(spots)), key=spots.__getitem__)
+    rank = {old: new for new, old in enumerate(order)}
+    rings = []
+    for face in bm.faces:
+        ring = [rank[v.index] for v in face.verts]
+        first = ring.index(min(ring))
+        rings.append(ring[first:] + ring[:first])
+    bm.clear()
+    verts = [bm.verts.new(spots[old]) for old in order]
+    for ring in sorted(rings):
+        bm.faces.new([verts[i] for i in ring])
+    bm.verts.index_update()
+    bm.normal_update()
+
+
 class Gate:
     def __init__(self, name, sheet, ruined):
         self.name, self.sheet, self.ruined = name, sheet, ruined
@@ -183,6 +201,7 @@ class Gate:
             if rim:
                 bmesh.ops.holes_fill(bm, edges=rim, sides=0)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+        settle(bm)
 
     def both(self, x0, x1, y0, y1, deep, kind, **more):
         for side in (-1, 1):
