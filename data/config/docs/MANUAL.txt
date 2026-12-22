@@ -452,11 +452,11 @@ func remind():
   fails is stopped.
 - Scripts, actions and timers together send at most 20 lines and commands a second; more stops the script that sent
   them. A script that never gives back
-  control (`while true` with no `await`) freezes the game.
+  control (`while true` with no `await`, or with only `await inspect(...)`, which mostly answers at once) freezes the game.
 - `#inspect WHAT` reads the client itself and changes nothing (scripts may be off, the link down): `#inspect state`,
   `#inspect look readers.vitals`, `#inspect errors`; `#help #inspect` lists the words. What an `on_flow` function shows
-  or causes is not told back to it.
-- What a script sends from inside `on_flow` is not shown in the flow (`#inspect story`); the sent package itself is.
+  before it returns is not told back to it; what it shows later, after an `await` or by `after()`, is a new entry and
+  calls it again.
 - `#gd` keeps its text as written: use `value("target")`, not `$target`. Several statements go in braces:
   `#gd {var n = 3; send("say %d" % n)}`.
 - MUME's own rules on automation hold for scripts as for actions: keeping to them is up to you.

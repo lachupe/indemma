@@ -24,7 +24,7 @@ func run() -> void:
 	await settle(5)
 	app.hud.menu.registry.set_developer(false)
 	app.commands.engine.said.connect(func(text: String, bad: bool) -> void: said.append(("! " if bad else "") + text))
-	for part: Callable in [the_command, asked_by_a_script, the_flow, who_records]:
+	for part: Callable in [the_command, the_account, asked_by_a_script, the_flow, who_records, a_listener_ends_at_a_phrase]:
 		await part.call()
 		if broken():
 			return
@@ -81,6 +81,29 @@ func the_command() -> void:
 	var many: Array = range(InspectCommand.ROWS_MOST + 5)
 	var rows: PackedStringArray = InspectCommand.text_of({"n": many}).split("\n")
 	check(rows.size() == InspectCommand.ROWS_MOST + 1 and rows[-1] == "n: %d" % many[-1], "a long answer keeps its latest rows: %s" % [rows.slice(0, 2)])
+
+func the_account() -> void:
+	link.feed([ProtocolFrames.account_chars("Quillon", [])])
+	await settle(2)
+	app.console.write_notice("Characters in account Quillon")
+	await settle(3)
+	check(not app.inspector.recording, "nothing records while the account is named")
+	for word: String in ["state", "look", "dialogs"]:
+		var told: Dictionary = await app.inspector.ask(word)
+		check(not JSON.stringify(told).contains("Quillon"), "%s gives no account name: %s" % [word, JSON.stringify(told).left(400)])
+	check(not JSON.stringify(app.inspector.masked({"text": "account Quillon"})).contains("Quillon"), "the account name is known unrecorded")
+
+func a_listener_ends_at_a_phrase() -> void:
+	const PHRASE: String = "plover-seventeen"
+	write("once", "func run():\n\ton_flow(heard)\nfunc heard(_entry):\n\tstop()\n")
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": false, "trade": 1}]])
+	await settle(3)
+	app.commands.run_typed("#script once")
+	app.console.write_notice("Something new to tell")
+	check(app.inspector.recording, "the last listener is still there when the phrase goes out")
+	link.package_sent.emit(Protocol.MMAPPER_INPUT_COMMAND, {"text": PHRASE})
+	check(not app.inspector.recording, "the listener ended before the phrase was told")
+	check(app.inspector.record.entries.is_empty() and app.inspector.phrases_kept() == 0, "and nothing of it is kept: %s" % [app.inspector.record.entries])
 
 func asked_by_a_script() -> void:
 	link.attached = true
