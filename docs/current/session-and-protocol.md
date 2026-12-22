@@ -253,6 +253,12 @@ plays at the opponent. **Spell lines**: a blow whose `detail` is in `CombatDirec
 hands, not swung; `call lightning` flashes the sky (`CombatBlows.call_lightning()`); garbled spell words float as
 MUME gave them.
 
+**Delayed skills** (ADR 0528). `skill` goes to `SkillActs` (`CombatDirector.acts`), which holds the pose, walks the figure to its corpse or
+door and plays a rite's stages from `data/skills/acts.json`; a new skill is a parser line and a row there. `backstab` and
+`backstab_setup` go there too: the way round the victim, the thrust from behind, the turn after it. `Char.Modes`' sneak and
+hidden set `EntityView.sneaking` and `hiding`; `RoomEventFeed.stealth` does it for others. Sounds: `skill.use.<name>` and, where
+the catalogue has a row, `skill.use.<name>.<stage>` (`SkillSounds.told_event()`).
+
 ## The fight on the figures
 
 `CombatDirector` turns events into what figures do. Fight state is GMCP's; only events are text's. Blows play one

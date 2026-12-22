@@ -93,7 +93,6 @@ signal disengaged(who: String, event: Dictionary)
 ## victim...", "X tries to sneak behind you!", "X tries to sneak behind Y..."), noticed (failed,
 ## `event.detail` sensed or caught) or refused before it began (refused, `event.detail` fighting,
 ## no-target or weapon). A backstab that landed goes out on `backstab` as before.
-## CombatDirector.on_backstab_setup() is a stub with a word or two until there is a crouch to play.
 signal backstab_setup(phase: String, attacker: String, target: String, event: Dictionary)
 ## A rescue: `rescuer` took the fight off `rescued` (`phase` empty), the player's rescue failed
 ## (failed), or the command was refused (refused, `event.detail` no-target or not-fighting).
@@ -122,7 +121,6 @@ const ATTACK_REFUSALS: PackedStringArray = ["no-target", "no-line-of-sight", "no
 const DISENGAGE_REFUSALS: PackedStringArray = ["not-fighting", "nobody-fighting-you"]
 ## The `detail` of a `blow` `attempt` that readies a missile weapon rather than swinging.
 const RANGED_READY: PackedStringArray = ["aim", "nock", "load"]
-const SKILL_STUB_UNTIL: String = "FEAT.524"
 const SUN: String = "sun"
 const SUN_STUB_UNTIL: String = "FEAT.543"
 
@@ -238,8 +236,9 @@ func receive(_package: String, payload: Variant) -> void:
 				_: unrouted += 1
 		Protocol.COMBAT_KIND_SKILL:
 			match phase:
-				"started", "done", "broken": skill.emit(phase, actor if not actor.is_empty() else "you",
-					str(event.get("detail", "")), event)
+				"started", "step", "done", "broken":
+					if not actor.is_empty():
+						skill.emit(phase, actor, str(event.get("detail", "")), event)
 				_: unrouted += 1
 		_: unrouted += 1
 
