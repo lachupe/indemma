@@ -119,7 +119,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 	return {"rows": rows, "counts": counts}
 
 ## Where `icon` (a model of root `made`) stands against side `dir` of `room`: off, aside, half (the side's half length), facing_error,
-## foot, base_over_floor.
+## foot, rise, base_over_floor (the floor its threshold stands at: the room's and the row's `rise`).
 static func front_of(made: LocalSpaceRoot, icon: PortalIcon, layout: MapLayout, room: String, dir: String) -> Dictionary:
 	var placed_room: Transform3D = RectIndex.room_transform(layout, room, MapLayout.WORLD, Vector3i.ZERO)
 	var half := Vector2(placed_room.basis.x.length(), placed_room.basis.z.length()) * Grid.SIZE * 0.5
@@ -136,6 +136,7 @@ static func front_of(made: LocalSpaceRoot, icon: PortalIcon, layout: MapLayout, 
 	for corner: int in range(8):
 		bottom = minf(bottom, (placed * box.get_endpoint(corner)).y)
 	var footing: Dictionary = icon.get_meta("footing", {})
+	var rise: float = BuildingFront.rise_of(icon.get_meta(BuildingFront.META, {}) as Dictionary)
 	var back: Vector3 = placed * Vector3(box.get_center().x, box.position.y, box.end.z)
 	# the land under the box's inner samples over its base: a model drawn inside a face (the window's frame is the world's, origin zero)
 	var over_base: float = -INF
@@ -146,5 +147,5 @@ static func front_of(made: LocalSpaceRoot, icon: PortalIcon, layout: MapLayout, 
 	return {"off": snappedf((front - line).dot(normal), 0.01), "back_off": snappedf((back - line).dot(normal), 0.01), "aside": snappedf((front - line).dot(tangent), 0.01),
 		"half": snappedf(half.y if dir in ["east", "west"] else half.x, 0.01),
 		"facing_error": snappedf(rad_to_deg(door.normalized().angle_to(-normal)), 0.1) if door.length() > 0.001 else 180.0,
-		"foot": snappedf(float(footing.get("foot", 0.0)), 0.01), "land_over_base": snappedf(over_base, 0.01), "base_over_floor": snappedf(bottom - placed_room.origin.y, 0.01),
+		"foot": snappedf(float(footing.get("foot", 0.0)), 0.01), "land_over_base": snappedf(over_base, 0.01), "base_over_floor": snappedf(bottom - placed_room.origin.y - rise, 0.01), "rise": rise,
 		"size": [snappedf(box.size.x, 0.1), snappedf(box.size.y, 0.1), snappedf(box.size.z, 0.1)]}

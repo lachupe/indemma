@@ -30,6 +30,7 @@
       "119136"
     ],
     "finished": [
+      "101110",
       "15297",
       "15298",
       "15303",
@@ -40,6 +41,7 @@
     ]
   },
   "finish_why": {
+    "101110": "MAPEDIT.1199 (the user, 2026-11-25, at A Hidden Tunnel 101110: \"this is a smoothly carved tunnel in a sandy (?) soil. So, i'd like sandy colours. and i guess if its well craften we should get some much more regular room sizes and smoothness?\"): its walls run straight and even; the words: \"The tunnel has been smoothly carved into the sandy soil\". Undo: drop 101110 from finish.finished, this line and space:a-secret-cave from rock.",
     "119136": "Laptop map-edit rework, 2026-11-30: MAPEDIT.1268 (the user, 2026-11-28, at Stone Staircase 119136: \"this 3 rooms, move them next (up of) the actual room 1d. This all should still be one instance, right?\"; verification 2026-11-30 failed: \"the cave floor that surrounded them is gone: the built rooms float over the dark with no rock around the west and south\"). Moved over Stone Staircase 119141, the three rooms (kit dwarven_ruined, so built) have no cave room beside them on their storey, and the shell's rock reaches only points nearer a shell room than any other room (bake/frame_land.py shell_rock()); round them only the dark instance surround stood. Their words are rock, not masonry: \"The rough, natural ceiling suggests the builders simply took advantage of a natural opening in the rock\", so the shell draws it, rough, with its rock round it. Undo: drop 119136 from finish.rough and this line.",
     "119135": "Laptop map-edit rework, 2026-11-30: MAPEDIT.1268 (as 119136): Branching Tunnel's words are dwarves' cut rock: \"Regularly spaced steps lead upward, shallow enough to befit the strides of dwarves. The floor and walls are smooth and polished\", so the shell draws it finished (ADR 0095: the dwarves' cut rock runs clean and square), with its rock round it. Undo: drop 119135 from finish.finished and this line.",
     "119134": "Laptop map-edit rework, 2026-11-30: MAPEDIT.1268 (as 119136): Befouled Chamber's words are cut rock: \"The rock of this chamber is oddly smooth, rising upward like a bowl ... the otherwise polished ceiling\", so the shell draws it finished, with its rock round it. Undo: drop 119134 from finish.finished and this line."
@@ -48,6 +50,7 @@
     "111213": "circle"
   },
   "rock": {
+    "space:a-secret-cave": "8c7650",
     "space:the-old-orc-caves": "6f4a3c",
     "space:sloping-corridor": "4f4a47"
   },

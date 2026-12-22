@@ -33,7 +33,9 @@ every file of the store by its path there, sha256 and size, and the store commit
     tools/store.sh provenance [--record]     FIX.605: exit 1 when a file data/asset-provenance.json records has another sha256
                                              than the installed one (a pack's file by its recorded manifest, any other here):
                                              a reinstall whose pack was never pushed, or a pushed change never recorded;
-                                             --record writes the installed sha256 where the installed file is the right one
+                                             --record writes the installed sha256 where the installed file is the right one.
+                                             Exit 1 too when the layers of data/house_kit/materials.json are not those the
+                                             recorded house material pack was painted from (tools/house_pack.py)
     tools/store.sh verified [FOLDER] [--out DIR]  FIX.686 (release step 10 once its checks pass): stamp the folder's
                                              world (default data/world) as verified: verified.json (in DIR, else FOLDER)
                                              names its manifest.json, its world.json and the verifier's code key
@@ -94,6 +96,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared import manifest; sys.path.append(HERE); import texture_imports  # noqa: E402,E702
 import release_set  # noqa: E402
+import house_pack  # noqa: E402
 
 REPO_URL = 'https://github.com/lachupe/indemma-store'
 RECORD = os.path.join('data', 'store.json')
@@ -163,7 +166,8 @@ PACKS = (
     ('ground', 'assets/ground', ('ground_albedo_height.webp', 'ground_albedo_height.webp.import', 'ground_normals.webp',
                                  'ground_normals.webp.import')),
     ('house_materials', 'assets/house_materials', ('house_albedo_height.webp', 'house_albedo_height.webp.import',
-                                                   'house_normal_rough.webp', 'house_normal_rough.webp.import')),
+                                                   'house_normal_rough.webp', 'house_normal_rough.webp.import',
+                                                   house_pack.STAMP)),
 )
 PACK_NAMES = tuple(p[0] for p in PACKS)
 # Source folders the store no longer holds (2026-10-29: keep/): never sent by push, never recorded.
@@ -710,6 +714,7 @@ class Pack:
             self.store_name = name
         self.text = manifest_text(self.store_name, self.folder, self.files, stamp)
         self.sha256 = hashlib.sha256(self.text.encode()).hexdigest()
+        self.made_of, self.unfit = house_pack.held(root, self.folder) if name == house_pack.PACK and self.files else (None, [])
 
     @property
     def store(self): return PACKS_DIR + self.store_name
@@ -718,6 +723,7 @@ class Pack:
         e = {'folder': self.folder, 'store': self.store, 'sha256': self.sha256, 'files': len(self.files),
              'bytes': sum(b for _, b in self.files.values())}
         if self.name == 'world': e.update({'branch': WORLD_BRANCH, 'commit': commit})
+        if self.made_of: e['made_of'] = self.made_of
         return e
 
 
@@ -1191,6 +1197,8 @@ def report(root=ROOT, where=None):
         missing += m; differing += d; notes += n
         for name, (named, nm, nd, nx) in pc.items():
             count(f'pack {name}', named, nm, nd, nx, pack_spec(name)[1]); extra[f'pack {name}'] = x.get(name, [])
+        differing += [{'where': 'pack', 'store': house_pack.PACK, 'path': house_pack.TABLE, 'file': os.path.join(root, house_pack.TABLE), 'why': why}
+                      for why in house_pack.faults(root, record)]
 
     cat = records(root)
     known = {os.path.join(repo, p): v[0] for p, v in work.items()}
@@ -1505,6 +1513,9 @@ def push(root=ROOT, take_mine=False, keep_store=False, big=False, message=None, 
                    'old ones).')
     if take_mine:
         copies += [(src, path) for src, path, _ in conflicts]; packs += [pk for pk, _ in pack_conflicts]
+    unfit = [f'  {pk.name}: {why}' for pk in packs for why in pk.unfit]
+    if unfit:
+        raise Stop(f'the house material pack is not what {house_pack.TABLE} says; nothing was copied or pushed:\n' + '\n'.join(unfit))
     for n in notes: print(n)
     sent = {}
     for pk in packs:
@@ -1971,11 +1982,13 @@ def main(argv=None):
                     with open(path, 'w', encoding='utf-8') as o:
                         o.write(text)
                     faults, notes = provenance_report()
+                off = house_pack.faults(ROOT, load_record() or {})
                 for n in notes: print(f'note: {n}')
+                for why in off: print(f'{house_pack.TABLE} is not what the recorded pack {house_pack.PACK} was painted from: {why}')
                 for f in faults:
                     print(f'{f["path"]} ({f["pack"]}): recorded {f["recorded"][:12]}, installed {(f["installed"] or "missing")[:12]}')
                 print(f'{len(faults)} provenance hashes differ from the installed files' if faults else 'provenance: every recorded hash is the installed file\'s')
-                return 1 if faults else 0
+                return 1 if faults or off else 0
             if command == 'restore':
                 if not a.name:
                     for k in kept_sets(): print(f'{k["name"]}  {len(k["files"])} files  {k.get("made", "")}')

@@ -1,9 +1,8 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 
-const MapReportTool = preload("res://tools/map_report.gd")
-const MapSource = preload("res://tests/map_source.gd")
 
 var failed: bool = false
 var catalogue: MapCatalogue
@@ -16,7 +15,7 @@ func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	var loaded: Dictionary = MapReportTool.load_map(map_path, MapSource.stack([MapSource.OVERLAY]))
+	var loaded: Dictionary = open_baked_parts(map_path)
 	if loaded.has("error"):
 		push_error(str(loaded["error"]))
 		failed = true
@@ -72,19 +71,21 @@ func hand_over_flag() -> void:
 	if not catalogue.rooms.has(id):
 		check(false, "The Top of the Tower is on the map")
 		return
-	var rooms: Dictionary = overlay.data["rooms"]
+	var edited := MapOverlay.new()
+	check_eq(OverlayCompiled.fill(edited, catalogue, OverlayCompiled.read(BakeFolder.folder())), "", "An overlay of its own to edit fills from the bake")
+	var rooms: Dictionary = edited.data["rooms"]
 	var kept: Variant = rooms.get(id)
 	rooms[id] = {"sky": "roofed", "environment": "interior"}
-	var rule := SkyRule.OnLayout.new(catalogue, overlay, layout)
+	var rule := SkyRule.OnLayout.new(catalogue, edited, layout)
 	check(rule.sky(id) == SkyRule.ROOFED and rule.indoor(id),
 		"A hand entry of the room's own roofs a SUNDEATH room: %s, indoor %s" % [rule.sky(id), rule.indoor(id)])
 	if kept == null:
 		rooms.erase(id)
 	else:
 		rooms[id] = kept
-	rule = SkyRule.OnLayout.new(catalogue, overlay, layout)
+	rule = SkyRule.OnLayout.new(catalogue, edited, layout)
 	check(rule.sky(id) == SkyRule.OPEN and not rule.indoor(id), "and without it the flag stands: %s" % rule.sky(id))
-	var unread := SkyRule.OnLayout.new(catalogue, overlay, layout)
+	var unread := SkyRule.OnLayout.new(catalogue, edited, layout)
 	unread.reads_sun = false
 	check(unread.sky(id) == SkyRule.ROOFED and unread.indoor(id),
 		"A reader that does not take the flag (the rules' GridSky) roofs it as before: %s" % unread.sky(id))

@@ -1,8 +1,8 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 
-const MapReportTool = preload("res://tools/map_report.gd")
 const MapSource = preload("res://tests/map_source.gd")
 
 const TOLERANCE: float = 0.01
@@ -21,7 +21,7 @@ func run() -> void:
 		failed = true
 		end_test(1)
 		return
-	var loaded: Dictionary = MapReportTool.load_map(map_path, MapSource.stack(MapSource.overlays(OS.get_cmdline_user_args())))
+	var loaded: Dictionary = open_baked_parts(map_path)
 	if loaded.has("error"):
 		push_error("FAIL " + str(loaded["error"]))
 		end_test(1)
@@ -151,6 +151,11 @@ func placements() -> void:
 		var id: String = room_id(str(key))
 		if id.is_empty() or stale.has(id) or massif.has(id):
 			continue
+		if entry.has("instance_grade"):
+			var local_height: Variant = entry.get("elevation", 0.0)
+			var expected := 0.0 if local_height == null else float(local_height) + ElevationRead.instance_grade(layout, id, entry)
+			check(layout.frame_of(id) != MapLayout.WORLD and absf(layout.ground.room_floor(id) - expected) < TOLERANCE,
+					"%s must stand on its instance grade with its local offset" % label(id))
 		var place: Array = SpaceSchema.place_of(entry)
 		var position: Variant = place[1]
 		var size: Variant = (entry as Dictionary).get("size")

@@ -161,7 +161,7 @@ static func spill(groups: Dictionary[String, Array], site: DressingSite, rng: Ra
 				continue
 			if tree:
 				var kind: String = str(trees[rng.randi() % trees.size()])
-				var scale: float = NatureKit.scale_for(kind, minf(rng.randf_range(3.0, 4.4), TerrainPlacing.MAX_TREE_HEIGHT) * NatureKit.trial_height(kind), site.light)
+				var scale: float = NatureKit.scale_for(kind, TreeHeights.draw("room_spill", rng) * NatureKit.trial_height(kind), site.light)
 				if not groups.has(kind):
 					site.side.spill_kinds[kind] = true
 				if TerrainPlacing.add(groups, site, kind, point, Vector3.ONE * scale, rng.randf_range(0.0, TAU), NatureKit.radius_of(kind, site.light) * scale):

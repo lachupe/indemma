@@ -45,10 +45,10 @@ func into(x: float, z: float) -> Vector3:
 	var way := Vector3(depth_at(x + STEP, z) - depth_at(x - STEP, z), 0.0, depth_at(x, z + STEP) - depth_at(x, z - STEP))
 	return way.normalized() if way.length() > 0.001 else Vector3.ZERO
 
-func against_wall(start: Vector3, way: Vector3, keep: float) -> Vector3:
+func against_wall(start: Vector3, way: Vector3, keep: float, reach: float = WALL_REACH) -> Vector3:
 	var best: Vector3 = Vector3.INF
 	var run: float = 0.0
-	while run <= WALL_REACH:
+	while run <= reach:
 		var at: Vector3 = start + way * run
 		if depth_at(at.x, at.z) >= keep:
 			best = at
@@ -71,6 +71,12 @@ static func of(room: Node) -> CaveRoomField:
 static func in_rock(room: Node, point: Vector3, radius: float) -> bool:
 	var field: CaveRoomField = of(room)
 	return field != null and field.depth_at(point.x, point.z) < radius
+
+static func clear_of_rock(room: Node, point: Vector3, radius: float) -> Vector3:
+	if not in_rock(room, point, radius):
+		return point
+	var flat := Vector3(point.x, 0.0, point.z)
+	return of(room).against_wall(Vector3.ZERO, flat.normalized(), radius, flat.length())
 
 static func on_wall(room: Node, start: Vector3, way: Vector3, slot: Dictionary, keep: float = WALL_KEEP) -> Dictionary:
 	var field: CaveRoomField = of(room)

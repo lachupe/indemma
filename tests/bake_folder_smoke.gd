@@ -178,7 +178,7 @@ static func write_bake(dir: String) -> void:
 	store_json(dir.path_join("water.json"), {"reaches": [{"id": 1, "level": LEVEL, "flow": [0.0, 0.0]}], "rooms": {"1": 1}, "steps": []})
 	store_json(dir.path_join("surface.json"), {"plates": {"1": {"f": FLOOR}}, "borders": {"banks": {}}})
 	store(dir.path_join("land_cells.bin"), cell_bytes())
-	DirAccess.copy_absolute(BakedFixture.rows_file(LandRead.SIDE_BANKS, {"schema": 1, LandRead.BANKS: {"1": ["", "", BANK, ""]}}),
+	DirAccess.copy_absolute(BakedFixture.rows_file(BakeFolder.SIDE_BANKS, {"schema": 1, LandRead.BANKS: {"1": ["", "", BANK, ""]}}),
 		dir.path_join("side_banks.var"))
 	store_json(dir.path_join("massifs.json"), {"rooms": {"1": {"massif": "m1", "style": STYLE}}})
 	store_json(dir.path_join("ledges.json"), {"schema": 1, "ledges": [{"rooms": ["2", "1"], "course": [[0.0, FLOOR, 0.0], [1.0, FLOOR, 1.0]]}]})

@@ -7,6 +7,7 @@ import json
 import math
 import os
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 import numpy as np
@@ -348,6 +349,45 @@ class Flights(unittest.TestCase):
         sb.lay_steps(sp, [flight, notch], g, counts, pieces, geos, counts, counts, {(0, 0): [bridge]})
         self.assertEqual(pieces, {})                                                           # T9: nothing over 0.2 in a bridge's way
         self.assertEqual(counts["steps_cleared_for_bridges"], 3 * 2)                          # three treads of two modules
+
+
+def pads(*rows):
+    return {"house_pads": {"list": [{"rooms": rooms, "laid": laid, "centre": centre, "half": [5.0, 5.0]} for rooms, laid, centre in rows]}}
+
+
+class HouseDoors(unittest.TestCase):
+    PLATES: ClassVar[dict] = {"1": {"c": [0, 0], "class": "field"}, "2": {"c": [1, 0], "class": "field"}}
+
+    def edge(self, pair):
+        return {"a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "key": "1:east|2:west", "kind": "opening", "class_pair": pair}
+
+    def ways(self, pair, surface, plates=None, sides=None):
+        return sl.walked_ways([self.edge(pair)], sides or {}, plates or self.PLATES, pads=sl.pads_of(surface))
+
+    def test_a_way_out_of_a_house_on_its_pad_is_walked_whatever_its_street_or_secret(self):
+        house = pads((["1"], True, [0, 0]))
+        city = dict(self.PLATES, **{"2": {"c": [1, 0], "class": "city"}})
+        secret = {"1:east|2:west": {"secret": True, "entrance": {"at": [16.0, 8.0], "state": "secret"}}}
+        for pair, plates, sides in (("indoors>land/level", None, None), ("indoors>city/level", city, None), ("indoors>land/level", None, secret)):
+            self.assertEqual(len(self.ways(pair, house, plates, sides)[0]), 1, (pair, bool(sides)))
+            self.assertEqual(self.ways(pair, pads((["1"], False, [0, 0])), plates, sides)[0], [], "no pad on the land")
+        self.assertEqual(self.ways("indoors>indoors/level", house)[0], [], "the far room has no land")
+        self.assertEqual(self.ways("indoors>indoors/level", pads((["1", "2"], True, [0, 0])))[0], [], "both rooms are one house's")
+        self.assertEqual(len(self.ways("indoors>indoors/level", pads((["1"], True, [0, 0]), (["2"], True, [1, 0])))[0]), 1, "from house to house")
+
+    def test_the_ground_before_a_door_is_walked_and_the_pad_stays_level(self):
+        for out, slope in ((-3.0, 0.85), (-1.5, 0.4), (2.3, 0.55), (2.6, 0.55)):
+            with self.subTest(out=out):
+                f = grid(lambda X, Y, rim=4.0 + out: np.where((np.abs(X) <= 5.0) & (np.abs(Y) <= 5.0), 4.0, rim))[0]
+                mask = sl.pads_mask(f.shape, {"west": -2, "north": 2}, pads((["1"], True, [0, 0])))
+                self.assertEqual(int(mask.sum()), int((f == 4.0).sum()))
+                (w,), _ = self.ways("indoors>land/level", pads((["1"], True, [0, 0])))
+                land = sl.Fine(f, -2, 2, held=mask)
+                outcome, _ = sl.grade_way(land, w)
+                self.assertIn(outcome, ("graded", "lengthened"))
+                self.assertEqual(w["grade"], slope)
+                self.assertFalse(sl.steep(sl.profile(land, w, sl.HALF_LEN)[1], slope * sl.STEP))
+                self.assertTrue((land.fine[mask] == 4.0).all())
 
 
 class Walked(unittest.TestCase):

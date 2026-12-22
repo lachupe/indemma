@@ -1,0 +1,41 @@
+{
+ "schema": "plain-houses-1",
+ "yard": 1.2,
+ "types": {
+  "cabin": {"ramshackle": true, "body": [12.0, 7.6], "ridge": "across", "windows": 1, "chimney": true, "door": "door", "roof": ["shingle", 40.0, "gable"], "pattern": "posts", "shutters": "plain", "accent": ""},
+  "hut": {"ramshackle": true, "body": [10.0, 7.0], "ridge": "across", "windows": 1, "chimney": false, "door": "door", "roof": ["thatch", 52.0, "gable"], "pattern": "posts", "shutters": "plain", "accent": ""},
+  "cottage": {"ramshackle": true, "body": [12.4, 7.6], "ridge": "across", "windows": 2, "chimney": true, "door": "door", "roof": ["thatch", 52.0, "gable"], "pattern": "kopfband", "shutters": "shuttered", "accent": "leaf_green"},
+  "farmhouse": {"ramshackle": true, "body": [13.0, 8.0], "ridge": "across", "windows": 2, "chimney": true, "door": "door", "roof": ["shingle", 46.0, "half"], "pattern": "fachwerk", "shutters": "shuttered", "accent": "ox_red"},
+  "barn": {"ramshackle": true, "body": [10.0, 13.6], "ridge": "deep", "windows": 0, "chimney": false, "door": "gate", "roof": ["shingle", 42.0, "gable"], "pattern": "strebe", "shutters": "plain", "accent": ""},
+  "tower": {"body": [9.0, 9.0], "storeys": 2, "ridge": "across", "windows": 1, "chimney": false, "door": "gate", "roof": ["shingle", 40.0, "gable"], "pattern": "strebe", "shutters": "plain", "accent": ""},
+  "ruin": {"form": "ruin", "broken_ways": true, "body": [11.6, 10.4], "ridge": "across", "windows": 1, "chimney": false, "door": "door", "roof": [], "pattern": "", "shutters": "plain", "accent": ""},
+  "shed": {"form": "shed", "one_wall": true, "body": [13.0, 9.0], "ridge": "across", "windows": 0, "chimney": false, "door": "gate", "roof": ["shingle", 38.0, "gable"], "pattern": "posts", "shutters": "plain", "accent": ""},
+  "roundhouse": {"form": "roundhouse", "one_wall": true, "body": [9.6, 9.6], "ridge": "across", "windows": 0, "chimney": false, "door": "door", "roof": ["thatch", 50.0, "gable"], "pattern": "posts", "shutters": "plain", "accent": ""},
+  "hall": {"form": "hall", "one_wall": true, "body": [8.0, 13.0], "ridge": "deep", "windows": 1, "chimney": false, "door": "door", "roof": ["thatch", 50.0, "gable"], "pattern": "posts", "shutters": "plain", "accent": ""},
+  "byre": {"form": "hall", "one_wall": true, "body": [8.6, 13.0], "ridge": "deep", "windows": 0, "chimney": false, "door": "gate", "roof": ["thatch", 50.0, "gable"], "pattern": "posts", "shutters": "plain", "accent": ""}
+ },
+ "peoples": {"dunlending": {"hut": "roundhouse", "cottage": "roundhouse", "cabin": "hall", "farmhouse": "hall", "barn": "byre"}},
+ "names": {"farm": "farmhouse", "barn": "barn", "cabin": "cabin", "shelter": "hut", "inn": "farmhouse"},
+ "looks": {"cabin": "cabin", "cottage": "cottage", "farm": "farmhouse", "barn": "barn", "inn": "farmhouse", "shelter": "hut", "ruined_house": "hut", "tower_mannish": "tower", "hobbit_house": "cottage"},
+ "walls": {
+  "plank": {"infill": "plank", "paint": "weathered"},
+  "limewash": {"infill": "plaster", "paint": "lime"},
+  "daub": {"infill": "clay", "paint": ""},
+  "whitewash": {"infill": "plaster", "paint": "whitewash"},
+  "stone": {"infill": "stone", "paint": ""},
+  "brick": {"infill": "red_brick", "paint": ""},
+  "sod": {"infill": "earth", "paint": "sod", "stone_to": 0.8}
+ },
+ "read_walls": {"timber": "plank", "wattle": "whitewash", "dressed_stone": "stone", "rough_stone": "stone", "brick": "brick", "earth": "sod"},
+ "said_walls": {"sod": "sod", "turf": "sod"},
+ "own_walls": {"cabin": "plank", "hut": "plank", "barn": "plank", "tower": "plank", "ruin": "stone", "shed": "plank", "roundhouse": "daub", "hall": "daub", "byre": "plank", "cottage": "limewash", "farmhouse": "limewash"},
+ "old_states": ["worn", "neglected", "abandoned", "ruined"],
+ "said_kinds": {"shed": ["open-air building", "open-sided", "sliding wall"]},
+ "said_airy": ["open-air", "open-sided"],
+ "part_roofs": ["roof is still", "part of the roof has", "half (?:of )?the roof", "collapsing roof", "ceiling is"],
+ "ramshackle": {
+  "names": ["shack", "shanty", "hovel"],
+  "words": ["ramshackle", "rickety", "tumbledown", "tumble-down", "dilapidated", "run-?down", "decrepit", "leans?", "leaning", "haphazard", "decaying", "deteriorating", "sagging", "patchy", "gaping holes?", "falling apart", "about to collapse", "barely standing"],
+  "house": ["hut", "cabin", "shack", "shanty", "hovel", "shed", "cottage", "farmhouse", "house", "barn", "stable", "structure", "building", "walls?", "roof", "beams"]
+ }
+}

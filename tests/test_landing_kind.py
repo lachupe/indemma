@@ -47,6 +47,14 @@ class Decide(unittest.TestCase):
             found = self.kind(changed, needs)
             self.assertEqual((found["kind"], found["label"], found["bake"]), (landing_kind.BAKE, "needs bake", True), changed)
 
+    def test_a_shader_that_a_bake_step_draws_with_needs_a_bake(self):
+        from bake.shared import manifest
+        kind = landing_kind.bake_kinds(ROOT)
+        includes = sorted(rel for row in manifest.STEP_CODE.values() for rel in row.godot if rel.endswith(".gdshaderinc"))
+        self.assertTrue(includes)
+        for rel in includes:
+            self.assertEqual(landing_kind.decide(rows(rel), "", "perf/x", kind)["label"], "needs bake", rel)
+
     def test_the_pipeline_found_rules_and_a_bake_perf_branch_are_full_bake_and_ride_with_others(self):
         for changed, branch, rule_files in ((rows("bake/recipe.py"), "feat/x", frozenset()),
                                             (rows("bake/shared/call_cache.py"), "fix/y", frozenset()),

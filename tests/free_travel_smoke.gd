@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # Free travel after leaving the game (FIX.34, the user's live test of 2026-10-03): once the character has rented,
@@ -8,9 +8,9 @@ extends "res://tests/test_support.gd"
 # is the menu's and goes to MUME. The figure the rent took away comes back with the first step, as a spirit. A
 # character entering the game again ends it: the key is MUME's once more, and MMapper's position puts the body back.
 #
-#   ./run.sh --headless --script tests/free_travel_smoke.gd -- --map=/path/to/adra.xml
+#   ./run.sh --headless --script tests/free_travel_smoke.gd
 
-const MapSource = preload("res://tests/map_source.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 
 var failed: bool = false
 var app: Node3D
@@ -189,7 +189,7 @@ func offline_checks(goal: String) -> void:
 	await settle(30)
 	check(app.body_view.body_room == goal and not app.navigator.route.active() and moves_sent(before).is_empty(), "offline, travel walks the whole way and sends nothing: %s" % app.body_view.body_room)
 
-func cancel_checks(map_path: String) -> void:
+func cancel_checks() -> void:
 	var goal: String = three_away(app.catalogue, "1")
 	await travel(goal)
 	check(app.navigator.route.active(), "a walk is armed")
@@ -208,10 +208,8 @@ func cancel_checks(map_path: String) -> void:
 	link.feed([["Char.Name", {"name": "Idwar", "fullname": "Idwar"}]])
 	await settle()
 	await travel(goal)
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	var deadline: int = Time.get_ticks_msec() + 60000
-	while app.navigator.route.stopped.is_empty() and Time.get_ticks_msec() < deadline:
-		await process_frame
+	if not await SmallWorld.load_into(self, app):
+		return
 	await settle(5)
 	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.RELOADED, "a map loaded again ends it")
 	await travel(goal)
@@ -219,9 +217,6 @@ func cancel_checks(map_path: String) -> void:
 	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.LINK_DOWN, "a link that goes down ends it")
 
 func run() -> void:
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
-		return
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -230,15 +225,9 @@ func run() -> void:
 	app.link = link
 	root.add_child(app)
 	await settle()
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	var deadline: int = Time.get_ticks_msec() + 60000
-	while app.catalogue == null and Time.get_ticks_msec() < deadline:
-		await process_frame
-	await settle(5)
-	check(app.catalogue != null, "the map loads")
-	if app.catalogue == null:
-		end_test(1)
+	if not await SmallWorld.load_into(self, app):
 		return
+	await settle(5)
 
 	# -- In the game: the key is MUME's --
 	state("playing")
@@ -378,5 +367,5 @@ func run() -> void:
 	app.navigator.move_key("south", false)
 	await settle()
 	check(moves_sent(before) == ["south"], "the key is MUME's again: %s" % [link.sent.slice(before)])
-	await cancel_checks(map_path)
+	await cancel_checks()
 	end_test(0)

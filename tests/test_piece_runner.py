@@ -8,6 +8,7 @@ import os
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from unittest import mock
 
@@ -18,6 +19,12 @@ sys.path.insert(0, ROOT)
 from bake.shared import piece_runner, pool_size, store as store_mod  # noqa: E402
 from bake.shared.dirty import Dirty  # noqa: E402
 from tests.step_codes import codes  # noqa: E402
+
+
+def _touched(megabytes):
+    block = bytearray(megabytes << 20)
+    block[::4096] = b"x" * len(block[::4096])
+    return block
 
 
 class _Unpicklable:
@@ -274,11 +281,73 @@ class Runner(unittest.TestCase):
                 self.assertEqual(handle.read(), "True 0", "a module run by tools/python_test_timeout.py, detached from this run, promises nothing")
 
     def test_a_worker_s_peak_counts_what_it_freed(self):
-        before = pool_size.worker_peak_mb()
-        block = bytearray(256 * 1024 * 1024)
-        block[::4096] = b"x" * len(block[::4096])
-        del block
-        self.assertGreaterEqual(pool_size.worker_peak_mb(), before + 200)
+        def freed(_k):
+            before = pool_size.worker_peak_mb()
+            _touched(256)
+            return pool_size.worker_peak_mb() - before
+        (more,) = piece_runner.imap(freed, [0], 1, "freed_case", isolate=True)
+        self.assertGreaterEqual(more, 200)
+
+    def test_counting_a_worker_s_pages_takes_its_share_of_the_time_and_no_more(self):
+        clock, counts, opened = [1000.0], [], open
+
+        def slow_open(path, *args, **kwargs):
+            if path == "/proc/self/smaps_rollup":
+                counts.append(clock[0])
+                clock[0] += 0.008
+            return opened(path, *args, **kwargs)
+
+        def now():
+            return clock[0]
+        with mock.patch.dict(pool_size._SHARED, clear=True), mock.patch("builtins.open", slow_open), mock.patch.object(pool_size.time, "monotonic", now):
+            for _task in range(10000):
+                self.assertGreater(pool_size.worker_peak_mb(), 0)
+                clock[0] += 0.001
+        self.assertGreater(len(counts), 2, "a long run counts again")
+        self.assertLessEqual(0.008 * (len(counts) - 1), pool_size.COUNT_SHARE * (clock[0] - 1000.0))
+
+    def test_a_worker_counts_its_own_pages_not_its_parent_s(self):
+        block = _touched(256)
+        self.assertGreater(pool_size.worker_peak_mb(), 200)
+        own = piece_runner.map_ordered(lambda k: pool_size.worker_peak_mb(), list(range(20)), 2, "own_pages_case")
+        self.assertLess(max(own), 200)
+        self.assertEqual(len(block), 256 << 20)
+
+    def test_the_record_holds_the_pages_a_worker_copied(self):
+        block, parts = _touched(256), 256
+
+        def write_a_part(k):
+            block[k << 20:(k + 1) << 20:4096] = b"y" * 256
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {pool_size.RECORD_ENV: os.path.join(folder, "peaks.json")}), \
+                mock.patch.object(pool_size, "COUNT_SHARE", 1000.0):
+            for _ in piece_runner.imap(write_a_part, range(parts), 2, "copied_case", chunk=1):
+                pass
+            self.assertGreaterEqual(pool_size._peaks(pool_size.record_path())["copied_case"], 100, "the busier worker copied half of the block or more")
+
+    def test_what_the_parent_wrote_since_the_fork_is_no_worker_s_also_as_the_workers_leave_one_by_one(self):
+        from multiprocessing.util import Finalize
+        block, parts, late = _touched(256), 64, []
+
+        def leave_late(k):
+            if k == 0:
+                late.append(Finalize(None, time.sleep, (0.3,), exitpriority=1))
+            time.sleep(0.002)
+            return k
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(
+                os.environ, {pool_size.RECORD_ENV: os.path.join(folder, "peaks.json"), pool_size.ENV: "2"}):
+            for k in piece_runner.imap(leave_late, range(parts), 2, "parent_wrote_case", chunk=1):
+                block[k << 22:(k + 1) << 22:4096] = b"y" * 1024
+            self.assertLess(pool_size._peaks(pool_size.record_path())["parent_wrote_case"], 50)
+
+    def test_a_worker_s_collections_leave_what_it_inherited_alone(self):
+        import gc
+        held = [[k, [k]] for k in range(800000)]
+
+        def collect(_k):
+            gc.collect()
+            return pool_size.worker_peak_mb()
+        self.assertLess(max(piece_runner.map_ordered(collect, list(range(20)), 2, "collected_case")), 40)
+        self.assertEqual(len(held), 800000)
 
     def test_a_charge_being_written_is_not_swept(self):
         sys.path.insert(0, ROOT)
