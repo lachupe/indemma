@@ -65,3 +65,7 @@ Implemented: nothing yet
 Validation: none
 Next action: a fresh reader checks the record (ADR 0371), then build
 Blockers / unverified: the gain is an estimate until a bake draws all tiles
+
+## Decision on kept tiles (ADR 0525, 2026-12-22)
+
+The user left the question of kept pictures to the Bake session ('Ok, your decision on this one'). Decided: a tile is drawn again only when its data or the code that really draws it changed. No version number raised by hand, no sample of a few tiles, no tolerance. So part 3 of this ticket (17 scripts in the key instead of 61, no table) is the whole mechanism, and the guard that names the 17 scripts holds it. PERF.179 (Shaders track) changes the far view's shader include: all 678 tiles are drawn again once; land both in one package if they are ready together.
