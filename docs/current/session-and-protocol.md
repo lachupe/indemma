@@ -509,7 +509,13 @@ answers with `MMapper.Trade.Operation` (running, done, refused, stopped, failed,
 packages: `Shop.List`, `Shop.Deal`, `Guild.Teacher`, `Guild.Practised`, `Inn.Offer`, `Char.Skills`,
 `Char.Trophies`. MUME's viewer (`View.Text`, spec 34.5) is not TradeState's: ViewedTexts
 (`src/runtime/session/viewed_texts.gd`, FIX.847) writes each viewed text whole into the Transcript under its title. Nothing is asked until `MMapper.Session.State` says `trade`; an
-action refused `unsupported` disables its button. No first answer in 10 s, or 60 s quiet, gives a request up.
+action refused `unsupported` disables its button. A costly action (`TradeState.COSTLY`) is given up 6 s after its last
+status: MMapper ends a step 5 s after its command left (ADR 0520). Any other request is given up after 10 s without a
+first answer, or 60 s quiet (360 s for a paged list). A final status that comes later replaces the client's own words.
+**No clear answer**: `TradeState.may_have_gone_through()` alone says whether a buy, sale, mend, resize, practice, rent
+or retirement that ended may still have gone through (spec 34.4, `unanswered`); the windows show
+`TradeState.unclear_words()`. Only the button pressed stays locked while the request runs; another says what is waited for. After an unclear purchase the shop's Buy
+reads "Buy again" for that piece until a clear answer comes or the room is left (`TradeState.unclear_buy`), also after the window was closed and opened again; nothing is sent by itself.
 **The window** (`TradeWindow`): the sheet's panel, the keeper's last words, a status line with Cancel; a window never
 sends a MUME command or answers a pager itself.
 

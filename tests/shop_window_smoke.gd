@@ -790,10 +790,10 @@ func check_replies() -> void:
 	# The keeper does not have it (the stock ran out between the list and the click).
 	shop.buy_button.pressed.emit()
 	feed("MMapper.Shop.Deal", {"kind": "miss", "said": "I don't have that many."})
-	finish("stopped", {"reason": "no such item"})
+	finish("refused", {"step": 1, "steps": 1, "reason": "no such thing", "unanswered": false})
 	check(shop.words.text == "Angdil: 'I don't have that many.'" and colour_of(shop.words) == HudStyle.ink(null, &"warning"),
 		"does not have it: a reply that names no keeper is the window's: %s" % shop.words.text)
-	check(shop.buy_receipt.text == "Buy: stopped — no such item", "the status line: %s" % shop.buy_receipt.text)
+	check(shop.buy_receipt.text == "Buy: refused — no such thing", "the status line: %s" % shop.buy_receipt.text)
 	# Selling something the keeper does not want.
 	shop.show_tab("yours")
 	sell_row("helm")
@@ -811,9 +811,35 @@ func check_replies() -> void:
 	check(shop.buy_receipt.text == "Buy: running (step 2 of 3)…" and shop.cancel_button.visible, "a running request says its step: %s" % shop.buy_receipt.text)
 	finish("running", {"step": 1, "steps": 1})
 	check(shop.buy_receipt.text == "Buy: running…", "a single step says none: %s" % shop.buy_receipt.text)
-	finish("failed", {"reason": "no answer from MUME"})
-	check(shop.buy_receipt.text == "Buy: failed — no answer from MUME" and shop.buy_receipt.state == ActionReceipt.REFUSED and not shop.cancel_button.visible,
+	finish("failed", {"reason": "timeout", "unanswered": false})
+	check(shop.buy_receipt.text == "Buy: failed — not sent to MUME" and shop.buy_receipt.state == ActionReceipt.REFUSED and not shop.cancel_button.visible,
 		"and a failure its reason: %s" % shop.buy_receipt.text)
+	shop.buy_button.pressed.emit()
+	finish("stopped", {"step": 1, "steps": 1, "reason": "no clear answer", "unanswered": true})
+	check(shop.buy_button.text == "Buy again", "an unclear purchase: %s" % shop.buy_button.text)
+	var unclear: String = TradeState.unclear_words({"action": "shop.buy"})
+	var piece: Dictionary = shop.chosen.duplicate()
+	feature.close(shop)
+	feature.open_shop("Angdil")
+	check(shop.buy_receipt.text == unclear, "reopening the shop says again that the purchase is unclear: %s" % shop.buy_receipt.text)
+	list(HELMS)
+	finish()
+	shop.choose(int(piece["number"]), int(piece["piece"]))
+	check(shop.buy_button.text == "Buy again", "closing the window is not leaving the shop: %s" % shop.buy_button.text)
+	trade.unclear_buy = {}
+	shop.buy_button.pressed.emit()
+	finish("running", {"step": 1, "steps": 1, "unanswered": false})
+	feature.close(shop)
+	feature.open_shop("Angdil")
+	check(shop.pending() and shop.buy_receipt.text.is_empty(), "a purchase that runs on after the window closed keeps Buy locked")
+	finish("cancelled", {"step": 1, "steps": 1, "reason": "cancelled", "unanswered": true})
+	check(shop.buy_receipt.text == unclear, "its end shows in the shop opened again: %s" % shop.buy_receipt.text)
+	var here: String = trade.room
+	trade.entered("another room")
+	open_with(HELMS)
+	shop.choose(int(piece["number"]), int(piece["piece"]))
+	check(trade.unclear_buy.is_empty() and shop.buy_button.text == "Buy 1", "leaving the room forgets it: %s" % shop.buy_button.text)
+	trade.entered(here)
 	# Another window's request is not this window's to report.
 	shop.say("untouched")
 	feature.open_trophies()
@@ -1010,5 +1036,11 @@ func check_late_show() -> void:
 	shop.choose(636)
 	quiet.finish({"status": "done", "lines": ["Previous visit."]})
 	check(shop.show_pane.text == "Not seen yet", "a closed visit cannot fill a new shop window")
+	check(shop.show_chosen() == "quiet" and shop.show_button.disabled and not shop.buy_button.disabled, "a quiet Show locks Show, not Buy")
+	shop.buy_button.pressed.emit()
+	finish("refused", {"step": 0, "steps": 1, "reason": "busy", "unanswered": false})
+	quiet.finish({"status": "done", "lines": ["Third description."]})
+	check(shop.show_pane.text == "Third description." and shop.buy_receipt.text == "Buy: refused — busy",
+		"Show's reply leaves Buy's refusal standing: %s / %s" % [shop.show_pane.text, shop.buy_receipt.text])
 	feature.ctx.session.quiet = null
 	quiet.queue_free()

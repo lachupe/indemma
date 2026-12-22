@@ -12,10 +12,14 @@ extends RefCounted
 ## The explorer's ports (Contexts, ARCH.17): the HUD, the session, the sender, the map and where the body stands.
 var ports: Contexts
 var dialog: LogOffDialog
-## The inn.offer request on its way, its id ("" none).
-var _offer_id: String = ""
+var _asked_id: String = ""
 ## A test's word on whether the body stands at an inn; null leaves it to the map and the room's people.
 var inn_override: Variant = null
+
+const RENT_ENDS: Dictionary[String, String] = {
+	"refused": "was refused", "failed": "failed", "cancelled": "was cancelled", "stopped": "was stopped",
+}
+const PLACE_UNSURE: PackedStringArray = ["busy", "not in the game"]
 
 func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
@@ -29,7 +33,7 @@ func setup() -> void:
 	dialog.rent_pressed.connect(rent)
 	dialog.drop_pressed.connect(drop_link)
 	dialog.quit_confirmed.connect(quit)
-	dialog.cancelled.connect(func() -> void: _offer_id = "")
+	dialog.cancelled.connect(func() -> void: _asked_id = "")
 	ports.ui.hud.menu.registry.add(&"character.log_off", "Game", "Log off…", open, 35).when(can_log_off)
 	var trade: TradeState = trade_state()
 	if trade != null:
@@ -69,11 +73,11 @@ func at_inn() -> bool:
 	var keepers: Contexts.NotableMobsScript = ports.ui.keepers()
 	return keepers != null and not keepers.keeper_of("innkeeper").is_empty()
 
-## Character > Log off…: the innkeeper's offer at an inn, the other ways elsewhere.
 func open() -> void:
 	setup()
-	if not can_log_off():
+	if not can_log_off() or (dialog.visible and dialog.step == "renting"):
 		return
+	_asked_id = ""
 	if not at_inn():
 		dialog.show_elsewhere()
 		return
@@ -83,11 +87,12 @@ func open() -> void:
 		show_offer(known)
 		return
 	dialog.show_asking()
-	# Asked by the dialog as it opens, not by a click on Offer: said in the Log (FIX.213).
-	_offer_id = trade.request("inn.offer", {}, AutoCommands.SOURCE_LOG_OFF, "offer") if trade != null else ""
-	if _offer_id.is_empty():
+	_asked_id = trade.request("inn.offer", {}, AutoCommands.SOURCE_LOG_OFF, "offer") if trade != null else ""
+	if _asked_id.is_empty():
 		var why: String = trade.last_refusal if trade != null else "MMapper does not trade."
 		dialog.show_elsewhere("The innkeeper could not be asked: %s" % why)
+		return
+	on_operation(trade.operation(_asked_id))
 
 func on_offer() -> void:
 	if dialog == null or dialog.step != "asking":
@@ -98,30 +103,55 @@ func on_offer() -> void:
 
 ## The offer in MUME's own words where it gave them: the price a day, and how long the money lasts.
 func show_offer(offer: Dictionary) -> void:
-	_offer_id = ""
+	_asked_id = ""
 	var said: Dictionary = TradeState.offer_words(offer)
 	var price: String = str(said["said"]) if not str(said["said"]).is_empty() else str(said["price"])
 	dialog.show_offer("It will cost you %s per day." % price if price != "—" else "The innkeeper named no price.",
 		str(said["lasts"]), str(said["confiscated"]))
 
-## An answer about the offer asked: refused or failed, the other ways are offered.
 func on_operation(op: Dictionary) -> void:
-	if dialog == null or _offer_id.is_empty() or str(op.get("id", "")) != _offer_id:
+	if dialog == null or _asked_id.is_empty() or str(op.get("id", "")) != _asked_id:
 		return
 	var status: String = str(op.get("status", ""))
-	if status in ["refused", "failed", "cancelled", "stopped"]:
-		_offer_id = ""
-		var reason: String = str(op.get("reason", "")) if op.get("reason") != null else ""
+	if not status in TradeState.FINISHED:
+		return
+	if str(op["action"]) == "inn.rent":
+		var given_up: bool = op.get("given_up", false)
+		if not given_up:
+			_asked_id = ""
+		if not dialog.step in ["renting", "elsewhere"]:
+			return
+		if status == "done":
+			dialog.cancel()
+		else:
+			show_rent_ended(op)
+	elif status != "done":
+		_asked_id = ""
+		var reason: String = TradeState.reason_words(op).trim_suffix(".")
 		dialog.show_elsewhere("The innkeeper did not answer%s." % (": " + reason if not reason.is_empty() else ""))
-	elif status == "done" and dialog.step == "asking":
+	else:
 		on_offer()
+		if dialog.step == "asking":
+			_asked_id = ""
+			dialog.show_elsewhere("The innkeeper's offer no longer holds here.")
+
+func show_rent_ended(op: Dictionary) -> void:
+	if TradeState.may_have_gone_through(op):
+		dialog.show_not_rented(TradeState.unclear_words(op), false)
+		return
+	var status: String = str(op["status"])
+	var why: String = TradeState.why(op).trim_suffix(".")
+	dialog.show_not_rented("The rent %s%s." % [RENT_ENDS[status], ": " + why if not why.is_empty() and why != status else ""],
+		not TradeState.reason_of(op) in PLACE_UNSURE)
 
 func rent() -> void:
 	var trade: TradeState = trade_state()
-	if trade == null or trade.request("inn.rent").is_empty():
-		dialog.show_elsewhere("Renting could not be asked: %s" % (trade.last_refusal if trade != null else "MMapper does not trade."))
+	_asked_id = trade.request("inn.rent") if trade != null else ""
+	if _asked_id.is_empty():
+		dialog.show_not_rented("Renting could not be asked: %s" % (trade.last_refusal if trade != null else "MMapper does not trade."), trade == null or not trade.busy())
 		return
 	dialog.show_renting()
+	on_operation(trade.operation(_asked_id))
 
 ## Disconnect from MUME: the MMapper link is closed; MMapper closes its connection to MUME with it.
 func drop_link() -> void:

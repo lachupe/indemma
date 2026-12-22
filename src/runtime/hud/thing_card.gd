@@ -144,6 +144,7 @@ var _visit: int = -1
 var _asked: bool = false
 var _asked_of: int = -1
 var _pending: Dictionary = {}
+var _late: Dictionary = {}
 var _note: String = ""
 var _armed: bool = false
 var _armed_at: float = 0.0
@@ -359,6 +360,7 @@ func sync_visit() -> void:
 	_asked = false
 	_asked_of = -1
 	_pending = {}
+	_late = {}
 	_note = ""
 
 ## The figure of the room a keeper's name in one of MUME's answers means ("The innkeeper" for "an innkeeper",
@@ -432,6 +434,7 @@ func ask_price(id: int, shown: bool = false, arming: bool = false, auto_source: 
 		if sent.is_empty():
 			_note = state.last_refusal
 		else:
+			_late = {}
 			_pending = {"id": sent, "action": "inn.offer", "arm": arming, "of": id}
 	shown_again()
 	return not sent.is_empty()
@@ -472,6 +475,7 @@ func rent_now(id: int) -> bool:
 	if sent.is_empty():
 		_note = state.last_refusal
 	else:
+		_late = {}
 		_pending = {"id": sent, "action": "inn.rent"}
 	shown_again()
 	return not sent.is_empty()
@@ -479,15 +483,18 @@ func rent_now(id: int) -> bool:
 ## TradeState.operation_changed: the request made from here ended. Why it came to nothing is kept for the dim
 ## line; nothing is asked again.
 func on_operation(op: Dictionary) -> void:
-	if _pending.is_empty() or str(op.get("id", "")) != str(_pending["id"]):
+	var asked: Dictionary = _pending if not _pending.is_empty() else _late
+	if asked.is_empty() or str(op.get("id", "")) != str(asked["id"]):
 		return
 	var how: String = str(op.get("status", ""))
 	if not how in TradeState.FINISHED:
 		return
-	var action: String = str(_pending["action"])
-	var arming: bool = bool(_pending.get("arm", false))
-	var of: int = int(_pending.get("of", -1))
+	var action: String = str(asked["action"])
+	var arming: bool = bool(asked.get("arm", false))
+	var of: int = int(asked.get("of", -1))
 	_pending = {}
+	_late = asked.merged({"arm": false}, true) if bool(op.get("given_up", false)) else {}
+	_note = ""
 	if how != "done":
 		_note = failure_words(op)
 	elif action == "inn.offer" and trade_state().offer_here().is_empty():
@@ -496,11 +503,12 @@ func on_operation(op: Dictionary) -> void:
 		return
 	shown_again()
 
-## Why a request ended without what it was made for, in MMapper's or TradeState's own words.
 static func failure_words(op: Dictionary) -> String:
 	if TradeState.is_unsupported(op):
 		return "MMapper does not do this yet."
-	var reason: String = str(op.get("reason", "")) if op.get("reason") != null else ""
+	if TradeState.may_have_gone_through(op):
+		return TradeState.unclear_words(op)
+	var reason: String = TradeState.reason_words(op)
 	return reason if not reason.is_empty() else "MMapper answered: %s." % str(op.get("status", ""))
 
 ## TradeState.inn_offer_changed: a price came (or went with its room).
