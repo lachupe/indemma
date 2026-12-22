@@ -95,7 +95,7 @@ stops naming the paths when a file's bytes are not the digest it computed.
 
 ## The library and the release set (assets.py)
 
-**For**: which files a release holds ([ADR 0196](../adr/0196-play-and-test-checkouts-hold-only-the-release-set-a-list-in-git-a-used.md), [0197](../adr/0197-one-asset-lifecycle-command-over-the-existing-records-find-request-ins.md); where assets live:
+**For**: which files a release holds ([ADR 0457](../adr/0457-the-library-keeps-every-asset-a-list-in-git-says-what-ships-closed-fil.md), [0457](../adr/0457-the-library-keeps-every-asset-a-list-in-git-says-what-ships-closed-fil.md); where assets live:
 [asset stores](../current/asset-stores.md); the lifecycle: skill indemma-manage-assets).
 
 - Which kind of checkout: `python3 tools/release_set.py mode`. Play, tests and integrating sessions work in a release
