@@ -40,7 +40,11 @@ Area: props. Priority: 27 rooms, by the worker's count.
 "Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
 
 - Proven in the data: 101110.
-- Read: the rule `timber_supports` in `data/props/rules.json` says of itself "By hand lines; the words' rule later".
+- Proven by running the props decision over every room (2026-12-22): the reading decides these, not a word rule. The reread
+  had no timber kind, so it called wooden posts `column`, and `y13_look()` in `bake/props/looks.py` never asked the material.
+  Three registry rows (`timber_support`, `timber_shoring`, `wooden_pillars`) said "the sides system draws it", which is not so.
+- Read: pillars inside the wall come from `MapProps.arrange()` in `src/runtime/rooms/map_props.gd`. It set columns at fixed
+  places of the cell and never asked the cave field how wide the hollow is; every other prop does (`PropSlots.usable()`).
 
 ## Acceptance
 
