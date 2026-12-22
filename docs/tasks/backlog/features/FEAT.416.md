@@ -51,3 +51,7 @@ Fork branch merge/upstream-26.12 @ e56e83e2 (lachupe) holds upstream 4e53da7b (v
 ## The user's answer, 2026-12-22
 
 On starting MMapper once and checking that its map shows: "will do". It waits for the landing of MMapper d7b464aa and the rebuild of build-frontend; the session "C++ libraries and sync: finish and land" tells them when it is ready.
+
+## Note 2026-12-22
+
+2026-12-22 23:42: the user's MMapper is rebuilt from lachupe/mume3d f1516c542e with libraries 780a841e14 (build-frontend, exit 0). It is ready for the user to start once and check that its map shows; that check is what keeps this ticket open.
