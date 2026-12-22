@@ -34,7 +34,7 @@ static func build_ground(view: MapRoomView, well: Node3D, direction: String, anc
 			var rope_across: Vector3 = Vector3(-out_dir.z, 0.0, out_dir.x) if out_dir.length() > 0.001 else Vector3.RIGHT
 			GroundWayBuilder.build(land, points, piece, WayShape.local_faces(view.id, planned),
 				WayShape.width(), WayShape.local_points(catalogue.layout, view.id, planned.get("course", PackedVector3Array())),
-				GroundWayBuilder.rock_for(view, piece), stages, str(planned.get("look", "")), str(planned.get("look_by", "")),
+				GroundWayBuilder.rock_for(view, points), stages, str(planned.get("look", "")), str(planned.get("look_by", "")),
 				view.kit_tint, rope_across, GroundWayBuilder.local_legs(catalogue.layout, view.id, planned))
 	return WayShape.point(anchor) + Vector3.UP * 0.35 + WayShape.exit_pivot(direction)
 

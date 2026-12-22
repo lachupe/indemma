@@ -27,11 +27,11 @@ class GroundWaysVerified(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         if climb:
             self.lay(folder.name, climb)
-        with tempfile.NamedTemporaryFile() as held, mock.patch.object(way_records, "path_in", lambda _folder: held.name), \
-                mock.patch.object(way_records, "read", lambda _path: ends), mock.patch.object(way_records, "ends", iter), \
-                mock.patch.object(way_records, "ground_way", lambda end: end), mock.patch.object(land_samples, "load_cuts", lambda _folder: None), \
+        with tempfile.NamedTemporaryFile() as held, mock.patch.object(way_records, "path_in", return_value=held.name), \
+                mock.patch.object(way_records, "read", return_value=ends), mock.patch.object(way_records, "ends", iter), \
+                mock.patch.object(way_records, "ground_way", lambda end: end), mock.patch.object(land_samples, "load_cuts", return_value=None), \
                 mock.patch.object(land_samples, "sample_drawn", lambda _f, _c, _b, x, y: grid.at(x * 16.0, -y * 16.0)), \
-                mock.patch.object(land_samples, "sample_drawn_many", lambda _f, _c, _b, xs, ys: [grid.at(x * 16.0, -y * 16.0) for x, y in zip(xs, ys)]):
+                mock.patch.object(land_samples, "sample_drawn_many", lambda _f, _c, _b, xs, ys: [grid.at(x * 16.0, -y * 16.0) for x, y in zip(xs, ys, strict=True)]):
             checks.verify_ground_ways(folder.name, None, {"box": {}}, lambda good, text, *_rest: said.append((bool(good), text)))
         self.assertEqual(len(said), 1)
         return said[0]

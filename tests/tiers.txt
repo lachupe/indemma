@@ -791,3 +791,4 @@ overlay_disk_guard_smoke fast
 client_scripts_smoke fast
 crowd_wells_smoke fast
 fight_wells_smoke fast
+ledge_points_smoke fast

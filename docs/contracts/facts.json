@@ -11811,6 +11811,7 @@
    "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin",
    "readers": [
     "src/shared/map/land_inputs_file.gd",
+    "src/runtime/rooms/land_rock.gd",
     "src/runtime/world/world_terrain.gd"
    ],
    "mirrors": [],
@@ -11818,7 +11819,7 @@
    "guards": [
     "tests/test_land_inputs.py"
    ],
-   "drawn_check": "tests/test_land_inputs.py (a region's hill or mountain cell is its rock and eases into the palette's rock; a range is whole over its summits; a spot paints whole near its middle; the rooms start the walk in one order whatever order they come in; the tiles assemble to the whole box)",
+   "drawn_check": "tests/test_land_inputs.py (a region's hill or mountain cell is its rock and eases into the palette's rock; a range is whole over its summits; a spot paints whole near its middle; the rooms start the walk in one order whatever order they come in; the tiles assemble to the whole box); tests/ledge_rock_smoke.gd check_land_rock (a way's rock and a face's are drawn the colour the land has at their cell)",
    "ticket": "PERF.62 (piece A, inputs baked)",
    "state": "open"
   },

@@ -4,6 +4,7 @@ ground_placed.py) on made-up rooms laid on a made-up land.
 
     python3 -m unittest tests.test_ground_ways
 """
+import itertools
 import math
 import os
 import sys
@@ -207,7 +208,7 @@ class Ledges(unittest.TestCase):
             self.assertEqual((route[0], route[-1]), (a, b))
             treads = way["course"][1:-1]
             self.assertTrue(all(p in route for p in treads))
-            for p, q in zip(route, route[1:]):
+            for p, q in itertools.pairwise(route):
                 level = math.hypot(q[0] - p[0], q[2] - p[2])
                 self.assertLess(level, 1.3)
                 self.assertLessEqual(abs(q[1] - p[1]), 0.81 * max(level, 0.05))

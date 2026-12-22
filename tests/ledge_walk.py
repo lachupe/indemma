@@ -4,6 +4,7 @@ step over the feet to its height. tests/ledge_points_smoke.gd does the same swee
 tests/fixtures/ledge_points.json holds the sections for both.
 
     python3 -m tests.ledge_walk WORLD      the ledges of a bake folder (data/world, or a preview), measured on that folder's land"""
+import itertools
 import json
 import math
 import os
@@ -128,7 +129,7 @@ def rings_of(course, legs):
     out = np.array([foot[0] - course[-1][0], 0.0, foot[2] - course[-1][2]])
     out, up = out / np.linalg.norm(out), np.array([0.0, 1.0, 0.0])
     sections = [points for _along, _room, points in cuts(course, legs)]
-    return out, treads, sections, [[p - foot + out * x + up * y for x, y in points] for p, points in zip(treads, sections)]
+    return out, treads, sections, [[p - foot + out * x + up * y for x, y in points] for p, points in zip(treads, sections, strict=True)]
 
 
 def facets(course, legs):
@@ -170,9 +171,9 @@ def judged(course, legs, found):
     lanes = np.cross(out, (0.0, 1.0, 0.0))
     ring_of = {tuple(p): i for i, ring in enumerate(rings) for p in ring}
     edges = {}
-    for i, (a, b) in enumerate(zip(rings, rings[1:])):
+    for i, (a, b) in enumerate(itertools.pairwise(rings)):
         for ring in (a, b) if abs((treads[i + 1] - treads[i]).dot(lanes)) > SAME else ():
-            for p, q in zip(ring, ring[1:] + ring[:1]):
+            for p, q in zip(ring, ring[1:] + ring[:1], strict=True):
                 if np.linalg.norm(q - p) > SAME:
                     edges[i, tuple(p), tuple(q)] = False
     seen, wrong = 0, []
@@ -207,7 +208,7 @@ def hollow(course, legs, found):
     out, treads, sections, rings = rings_of(course, legs)
     up = np.array([0.0, 1.0, 0.0])
     foot, lanes = np.array(course[0]), np.cross(out, up)
-    middles = [within(section, ring) for section, ring in zip(sections, rings)]
+    middles = [within(section, ring) for section, ring in zip(sections, rings, strict=True)]
     corners = np.array([points for _i, _corners, points in found])
     one, two = corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]
     fronts = -np.cross(one, two)
@@ -246,10 +247,10 @@ class Rock:
         self.plane = ledge_shelf._plane(course)
         self.treads = [self.plane(p) for p in course[1:-1]]
         self.cuts = cuts(course, legs)
-        self.rings = [np.array([(p[1] + x, p[2] + y) for x, y in points]) for p, (_along, _room, points) in zip(self.treads, self.cuts)]
+        self.rings = [np.array([(p[1] + x, p[2] + y) for x, y in points]) for p, (_along, _room, points) in zip(self.treads, self.cuts, strict=True)]
         self.blocks = []
         next_at = BLOCK_EVERY * (0.3 + 0.7 * smooth(0.0, 6.0))
-        for p, (along, room, points) in zip(self.treads, self.cuts):
+        for p, (along, room, points) in zip(self.treads, self.cuts, strict=True):
             if along < next_at or min(room[1], room[4]) < ledge_shelf.FREE:
                 continue
             next_at = along + BLOCK_EVERY * (0.6 + 0.8 * smooth(along, 7.0))
@@ -261,7 +262,7 @@ class Rock:
         """Whether each point is in the rock: `across` and `out` one a column, `heights` a row of heights for each. A slice of a strip at `across` is
         the ring its facets make there; a block counts as the round of its corners at their farthest."""
         got = np.zeros(heights.shape, bool)
-        for i, (a, b) in enumerate(zip(self.rings, self.rings[1:])):
+        for i, (a, b) in enumerate(itertools.pairwise(self.rings)):
             near, far = self.treads[i][0], self.treads[i + 1][0]
             if near == far:
                 continue
@@ -290,8 +291,8 @@ def route(course, legs):
     """The route ground_anchor.walked() gives, every EVERY of it: (its part, the length it stands for, the point)."""
     treads = list(course[1:-1])
     found = []
-    for part, points in zip(PARTS, (list(legs[0]), [legs[0][-1], treads[0]], treads, [treads[-1], legs[1][-1]], list(reversed(legs[1])))):
-        for a, b in zip(points, points[1:]):
+    for part, points in zip(PARTS, (list(legs[0]), [legs[0][-1], treads[0]], treads, [treads[-1], legs[1][-1]], list(reversed(legs[1]))), strict=True):
+        for a, b in itertools.pairwise(points):
             level = math.hypot(b[0] - a[0], b[2] - a[2])
             count = max(int(math.ceil(level / EVERY)), 1)
             found += [(part, level / count, tuple(between((a[n], b[n]), (k + 0.5) / count) for n in range(3))) for k in range(count)]
@@ -343,7 +344,7 @@ def main(folder):
             least = 0.05 if word in ("body", "middle", "low") else STEP
             print("%-9s %-7s %3d ledges, %6.1f in all, most %s" % (part, word, sum(n > least for n, _key in rows), sum(max(n, 0.0) for n, _key in rows), rows[:6]))
     steps = [(math.hypot(b[0] - a[0], b[2] - a[2]), abs(b[1] - a[1]), key) for key, (course, legs) in ledges.items()
-             for a, b in zip(*(lambda walk: (walk, walk[1:]))(list(legs[0]) + course[1:-1] + list(reversed(legs[1]))))]
+             for a, b in itertools.pairwise(list(legs[0]) + course[1:-1] + list(reversed(legs[1])))]
     print("steps: farthest %s, highest %s" % (max(steps), max((high, level, key) for level, high, key in steps)))
 
 

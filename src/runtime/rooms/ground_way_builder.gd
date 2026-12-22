@@ -25,15 +25,16 @@ const OVER_TOP: float = 0.6
 ## The node the way is built into, named, as children of `parent` (the drawing room's Ground): `points` the profile in
 ## that frame (WayShape.local_profile()), `piece` and `faces` (the faces a ladder climbs, GroundWays.faces_of()) as GroundWays.plan()
 ## gives them; `course` a ledge's lanes in the same frame (its way record's `course`).
-## `rock`: the material of the face the way climbs (MapRoomView.face_material()) where the room is natural, which a ledge's rock and the
-## treads of steps are drawn in ("Rock"); null in a built room (a city, a building), whose treads are laid stone. A ledge's rock is
-## the land's (E25): given in the tone "cliff" (MapRoomView.face_material(false, true)), its facets take the land's relief light
-## (land_lit()), so that the ledge is the rock of the face it is cut in, as a cliff is, and not a grey band laid on it.
-## The `rock` build() draws a way of `piece` in for a room `view`: the face's material where the room is natural (a ledge's in the
-## tone "cliff", the land's rock), none in a built room. The one choice of every caller. With the grain of the ground it stands in
-## (WayMaterial, FIX.272): the mountain's rock where the room's ground is rock, stones in the earth elsewhere.
-static func rock_for(view: MapRoomView, piece: String) -> Material:
-	return WayMaterial.over(view.face_material(false, piece == "ledge"), WayMaterial.rock_of(view.terrain)) if view.natural_rock() else null
+## `rock`: the land's own rock where the room is natural (rock_for(), LandRock), which a ledge's rock, the treads of steps and laid
+## stones are all drawn in under the land's relief light (land_lit()); null in a built room, whose treads are laid stone.
+static func rock_for(view: MapRoomView, points: PackedVector3Array) -> Material:
+	if not view.natural_rock():
+		return null
+	return WayMaterial.over(LandRock.material(view, NatureKit.ROCK_TONES["cliff"], true, LandRock.family_of(view, points)), WayMaterial.rock_of(view.terrain))
+
+static func trod() -> Color:
+	var worn: float = RoomWaysBuilder.WORN.get_luminance()
+	return Color(worn, worn, worn)
 
 ## The look a piece is drawn with (build()): its planned `look`, chosen `by` (GroundWays.look_of()'s look_by). In a built place (not
 ## `natural` rock: a town, a building, MapRoomView.natural_rock()) the rock's own looks (handholds, a cleft, stacked rocks, boulders)
@@ -107,7 +108,7 @@ static func build(parent: Node3D, points: PackedVector3Array, piece: String, fac
 				boulder_steps(rough, points, width)
 				roughed = true
 			elif rock != null:
-				steps(rough, points, width, RoomWaysBuilder.WORN, true)
+				steps(rough, points, width, trod(), true)
 				roughed = true
 			else:
 				steps(st, points, width)
@@ -147,7 +148,7 @@ static func build(parent: Node3D, points: PackedVector3Array, piece: String, fac
 								boulder_steps(rough, flight, width)
 								roughed = true
 							elif rock != null:
-								steps(rough, flight, width, RoomWaysBuilder.WORN, true)
+								steps(rough, flight, width, trod(), true)
 								roughed = true
 							else:
 								steps(st, flight, width)
@@ -161,7 +162,7 @@ static func build(parent: Node3D, points: PackedVector3Array, piece: String, fac
 		else WayMaterial.plain(Color.WHITE, WayMaterial.STONE)
 	if roughed:
 		var rock_mesh: ArrayMesh = GpuReadback.made(rough)
-		if piece == "ledge" and rock != null and rock_mesh.get_surface_count() > 0:
+		if rock != null and rock_mesh.get_surface_count() > 0:
 			var arrays: Array = GpuReadback.arrays(rock_mesh, 0)
 			land_lit(arrays)
 			rock_mesh = ArrayMesh.new()
@@ -201,6 +202,7 @@ static func as_rock(mesh: ArrayMesh) -> ArrayMesh:
 		var c: Color = colours[k]
 		colours[k] = Color(minf(c.r / STONE.r, 1.0), minf(c.g / STONE.g, 1.0), minf(c.b / STONE.b, 1.0), c.a)
 	arrays[Mesh.ARRAY_COLOR] = colours
+	land_lit(arrays)
 	var rock_mesh := ArrayMesh.new()
 	GpuReadback.add_held(rock_mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return rock_mesh
@@ -281,7 +283,7 @@ const LEAN_MOST: float = 0.6
 ## the outer foot, so that the shelf stands on its face and never floats (ADR 0228) -- each broken a
 ## little off its place and then cut back to the room the walk over the way needs; between two sections the rock in facets cut now one way and now the other, each with a shade of its own and
 ## lit by a normal that leans up toward the sun (RoomWaysBuilder.lit_normal()), as the face's own rock is; the tread in the worn rock's
-## tone (RoomWaysBuilder.WORN). Blocks of rock stand along the lip here and there. The section wanders by the distance along the course and
+## tone (trod()). Blocks of rock stand along the lip here and there. The section wanders by the distance along the course and
 ## its points by the tread's number, never by place, so the shelf is the same in every frame it is drawn in and in Python.
 const LEDGE_TREAD := Vector2(0.5, 0.75)
 const LEDGE_HALF: float = 1.25
@@ -380,7 +382,7 @@ static func ledge(st: SurfaceTool, course: PackedVector3Array, legs: Array = [])
 			var strata: float = smooth((a[k].y + b[k].y) * 0.5 * 1.7 + along * 0.15, 50.0)
 			var shade: float = lerpf(0.68, 1.0, strata * 0.6 + hashed(turn + k, 41.0) * 0.4)
 			var warm: float = (smooth(along * 0.4, 47.0) - 0.5) * 0.05
-			var colour: Color = (RoomWaysBuilder.WORN if walked else Color.WHITE) * shade
+			var colour: Color = (trod() if walked else Color.WHITE) * shade
 			colour = Color(colour.r * (1.0 + warm), colour.g, colour.b * (1.0 - warm), 1.0)
 			# Cut now one way and now the other, so that the facets do not line up.
 			if hashed(turn + k, 43.0) < 0.5:
