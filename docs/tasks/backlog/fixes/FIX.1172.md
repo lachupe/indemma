@@ -16,6 +16,7 @@ stage: "live"
 branch: "fix/1172-pony-in-bree"
 stage_note: "Coordinator \u00b7 scenario \u00b7 Walk the five rooms and return at town scale"
 requests: ["58af840149f616f500ed6ef091120bc2"]
+dropped_requests: ["MAPEDIT.1450"]
 ---
 
 # FIX.1172 — Bree, Prancing Pony — restore five rooms at town scale and one exterior wall per edge
@@ -56,3 +57,7 @@ Capture rooms: 117078 117079 117610 117612 117611 117080 117613 117664
 ## Request link 2026-12-22
 
 the ticket's own request: its goal quotes it as the user request and the intake held it for this ticket. FIX.1174 fixes the fault the words describe and carries it too (requests 58af840149f616f500ed6ef091120bc2)
+
+## Request link 2026-12-22
+
+MAPEDIT.1450 is named for the layout only (requests 58af840149f616f500ed6ef091120bc2. dropped MAPEDIT.1450, which held camera in room 117612 at 3466.5:43.5:1219.52:3.1:50.4)
