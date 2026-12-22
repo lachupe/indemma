@@ -2,15 +2,18 @@ import json
 import os
 import sys
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.room_rules import model_doors, model_pool  # noqa: E402
 from bake.inputs import reading_rows
-from bake.layout_py import layout_placement
+from bake.layout_py import layout_facts, layout_placement
 from bake.room_rules.side_records import door_models
 from bake.edges import portal_look, portals, way_sides  # noqa: E402
+from bake.room_rules.room_facts import presentation  # noqa: E402
+from bake.ways import way_records  # noqa: E402
 from tests.test_edges_doors import PAIR, door, emitted, piece, table, way, world  # noqa: E402
 
 SPACE = "space:made-up"
@@ -433,15 +436,23 @@ class TheFrontAndTheLeaf(unittest.TestCase):
 
 
 class TheDoorOfAHobbitsHouse(unittest.TestCase):
-    def drawer(self, leaf="plank", **said):
+    COURSE = {"of": "course", "kind": "forest_edge", "mesh": "thicket", "piece": 1.0, "colour": "3f6232", "stones": []}
+    KIT = {"of": "kit", "family": "worked", "kit": "", "reach": [0.35, 0.35]}
+
+    def side_row(self, leaf="plank", hidden="", **said):
         way_in = row(**said)
         way_in["into"].update(icon="house")
         step = entered_world({"1": {"east": door(["2"])}, "2": {"west": door(["1"])}}, {"1": [way_in]})
         step.catalogue.rooms["2"]["name"] = "A Snug Hobbit Hole"
         made = emitted(step)["1:east|2:west"]
         made["door"] = dict(made["door"], leaf=leaf)
+        if hidden:
+            made["discovery"] = {"secret": True, "secret_a": "a" in hidden, "secret_b": "b" in hidden}
         piece(step, "2").update(frame=SPACE, space=SPACE)
-        return way_sides.row(step, made)["drawer"]
+        return way_sides.row(step, made)
+
+    def drawer(self, leaf="plank", **said):
+        return self.side_row(leaf, **said)["drawer"]
 
     def test_the_house_at_its_front_carries_the_ways_door(self):
         self.assertEqual(self.drawer(), "model:" + SPACE)
@@ -452,6 +463,34 @@ class TheDoorOfAHobbitsHouse(unittest.TestCase):
 
     def test_a_way_that_is_not_the_front_keeps_its_leaf(self):
         self.assertEqual(self.drawer(front={"room": "9", "to": "2", "dir": "north"}), "way_object")
+
+    def test_a_hidden_way_into_the_house_is_the_houses_and_keeps_each_faces_cover(self):
+        for hidden, wall, cover in (("a", "course:forest_edge", self.COURSE), ("ab", "none", {"of": "leaf"}), ("ab", "course:forest_edge", self.COURSE)):
+            made = self.side_row(hidden=hidden)
+            inner = self.KIT if "b" in hidden else None
+            self.assertEqual([made["faces"][f]["covered"] for f in "ab"], ["a" in hidden, "b" in hidden])
+            way_records.set_walls({"sides": {"schema": 1, "rows": {made["key"]: made}}}, {made["key"]: {"faces": {
+                "a": {"wall": wall, "depth": 1.2, "cover": cover}, "b": {"wall": "kit", "depth": 0.6, "cover": inner}}, "hinge": None}})
+            self.assertEqual((made["drawer"], made["faces"]["a"]["cover"], made["faces"]["b"]["cover"]), ("model:" + SPACE, cover, inner), (hidden, wall))
+
+    def test_the_bake_and_the_game_call_the_same_places_a_hobbits_house(self):
+        found = []
+        for name in ("A Snug Hobbit Hole", "A Stone Hall", "A Small Smial"):
+            for region in ("shire", "bree"):
+                way_in = row(icon="house")
+                step = entered_world({"1": {"east": door(["2"])}, "2": {"west": door(["1"])}}, {"1": [way_in]})
+                step.catalogue.rooms["2"]["name"] = name
+                with mock.patch.object(presentation, "region_around", return_value=region), \
+                        mock.patch.object(layout_facts.space_nesting, "space_ids", return_value=[SPACE]), \
+                        mock.patch.object(layout_facts.space_nesting, "members_of", return_value=["2"]), \
+                        mock.patch.object(layout_facts.ml, "space", return_value={}), \
+                        mock.patch.object(layout_facts.boundary, "palisaded_space", return_value=False), \
+                        mock.patch.object(layout_facts.space_schema, "legend_house", return_value=False):
+                    baked = layout_facts.space_facts(SimpleNamespace(w=step, layout=None)).get(SPACE, {})
+                    ours = portals.told_of_entered(step, "1", 0)["hobbit_house"]
+                self.assertEqual(ours, bool(baked.get("sm") or baked.get("hm")), (name, region))
+                found.append(ours)
+        self.assertEqual(set(found), {True, False})
 
     def test_every_house_the_game_may_stand_there_has_a_door_of_its_own(self):
         with open(os.path.join(ROOT, "data/props/hobbit_holes.json"), encoding="utf-8") as handle:
