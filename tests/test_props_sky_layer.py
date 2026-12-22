@@ -35,8 +35,8 @@ class SkyLayer(unittest.TestCase):
     def setUpClass(cls):
         try:
             path = store_paths.map_path()
-        except Exception:
-            raise unittest.SkipTest('no map here')
+        except Exception as error:
+            raise unittest.SkipTest('no map here') from error
         if not path or not os.path.exists(path):
             raise unittest.SkipTest('no map here')
         cls.rooms = released.rooms()

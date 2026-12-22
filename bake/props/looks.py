@@ -28,7 +28,7 @@ def timber_frame(what, under_rock, beams_over):
     if LIKENESS.search(what):
         return False
     posts = TIMBER_POSTS.search(what) is not None
-    return posts and (under_rock or beams_over) or under_rock and TIMBER_BEAMS.search(what) is not None
+    return (posts and (under_rock or beams_over)) or (under_rock and TIMBER_BEAMS.search(what) is not None)
 
 
 CORPSE_SKELETON = re.compile(r'\b(?:skeletons?|bones?|skulls?|remains)\b')
