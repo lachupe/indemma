@@ -1,15 +1,14 @@
 ---
 id: "FEAT.464"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "46c7bd4fef83 2026-12-19"
-stage: "shots"
-branch: "claude/feat-464-send-log-035e06@37ab77cb9e"
-stage_note: "landed 2026-12-19; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+implementers: ["FEAT.464 session (0941a22f-95d2-4c1e-b5c7-03ca41986d6c)"]
+review: {"reviewer": "Orga reviewer subsession 2026-12-22 (Claude)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "46c7bd4fef", "verdict": "land", "check": ["finds_share_smoke"], "source": "<storage>/orga-audit-1221/review-30.md", "landed": "46c7bd4fef83 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FEAT.464 — #createticket and finds: say in the log why sending failed and what waits in the outbox
@@ -48,3 +47,14 @@ says "the Indemma project answers again: N map request(s) / N find(s) / 1 pictur
 Validation: finds_share_smoke covers each line (test machine); quick_gate plain on the test machine.
 Next action: land the branch; the user's look on a live session.
 Blockers / unverified: not seen in a live online session.
+
+## Independent review 2026-12-22 · 46c7bd4fef · Orga reviewer subsession 2026-12-22 (Claude)
+
+- reviewer: Orga reviewer subsession 2026-12-22 (Claude)
+- model: claude-opus-5-6
+- day: 2026-12-22
+- sha: 46c7bd4fef
+- verdict: land
+- check: finds_share_smoke
+- source: <storage>/orga-audit-1221/review-30.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
