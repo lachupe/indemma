@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request and decision 2026-12-22
+
+The user saw a laptop picture of a near tree with huge leaves and asked: "Plausible or a bug?" Measured: on the Laptop and Minimum presets (trees: light) rules.json model_set.light_of swaps every tree for a stand-in of 298 to 976 triangles at every distance; scaled to 12 m, half of the broad stand-in area lies in triangles with edges over 1.6 m (full oak 1.0 m, beech 0.6 m), the willow 2.5 m. Vegetation proposed: "trying them [the new middle versions, about 2,000 triangles] close up on Laptop in place of the simple trees ... I would measure the FPS on the laptop first, once the trees have landed." The user, 2026-12-22: "Yes, try it". Wanted: a tree with authored levels starts at its middle level when the kit is light (as field_replacement() already does for bushes), then its far level; stand-ins stay only for trees without levels. A trial: it becomes the default only after near pictures and an FPS comparison on the laptop, before and after, and the user has seen both. Open: placement and footprints read the light entry sizes (NatureKit.*(piece, light)), so say whether a bake is needed; memory of the full trees sheets on the laptop. Depends on FEAT.321 (feat/321-all-tree-levels-1222).
