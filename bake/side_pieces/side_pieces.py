@@ -279,6 +279,8 @@ class Geo:
     def span(self):
         return self.hi - self.lo
 
+    floor = None
+
 
 def plan_to_world(pt):
     return pt[0] * CELL - PLAN_SHIFT, pt[1] * CELL - PLAN_SHIFT
@@ -740,14 +742,15 @@ def wall_spans(g, segs):
     return [(float(u - 0.25), float(u + 0.25)) for u, b in zip(us, near) if b]
 
 
-def closes(p, k=None):
+def closes(p, k=None, floor=None):
     k = p.k if k is None else k
-    return p.h + p.cap >= gap_rule.CLOSE_H * k and (p.lift <= 0 or p.role == "kit_wall") and p.role not in NONBLOCK_ROLES \
+    over = p.h + p.cap if floor is None else p.z + p.h + p.cap - floor
+    return over >= gap_rule.CLOSE_H * k and (p.lift <= 0 or p.role == "kit_wall") and p.role not in NONBLOCK_ROLES \
         and p.mesh not in sparse.MESHES
 
 
-def blocking_spans(ps, k=1.0):
-    return [(p.u - p.ar, p.u + p.ar) for p in ps if closes(p, k)]
+def blocking_spans(ps, k=1.0, floor=None):
+    return [(p.u - p.ar, p.u + p.ar) for p in ps if closes(p, k, floor)]
 
 
 def side_gaps(g, ps, ground, ways, extra=(), kind=None):
