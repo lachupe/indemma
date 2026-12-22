@@ -40,7 +40,7 @@ copied once when you set a character up, and from then on the copy is yours.
 ## 2. The shape of a file
 
 - One rule a line, in the order you like. A rule starts with `#`, a verb, a space: `#alias`, `#bind`, `#var`,
-  `#action`, `#gag`, `#level`, `#mark`, `#reaction`, `#button`, `#list`, `#include`.
+  `#action`, `#gag`, `#level`, `#mark`, `#reaction`, `#button`, `#list`, `#include`, and `#quick` with a place (section 9).
 - A comment is a line that starts with `# ` (hash, space) or is only `#`; a blank line is ignored. A rule line starts
   `#` directly followed by the verb, so `#alias` is a rule and `# alias` is a comment.
 - Sections are comment headings you write yourself (`# --- Fight`). The client never reorders them.
@@ -271,6 +271,15 @@ the account menu fires one.
   you want (`#bind 1=#slot 1`), and the key stays with the cell whatever you put in it.
 - `#quick LABEL=COMMAND` puts a button on the quick action bar over the slots. It stays until the session ends, or for
   SECONDS with `-for SECONDS`. Each shows its key; Alt+1 to Alt+6 press them (`#bind Alt+1=#quick 1` as shipped).
+- `#quick -room LABEL=COMMAND` saves a quick button for the room you stand in: it shows there and nowhere else. Name
+  another room by its id (`#quick -room ID LABEL=COMMAND`, an id as `#goto` takes it; a file always holds the id).
+  `#quick -mob WORD LABEL=COMMAND` shows while a mob with that word in its name is in the room, `#quick -item WORD
+  LABEL=COMMAND` while a thing with that word lies on the ground. `-pri N` works as for the others; `-char` saves for
+  this character alone. At most six quick buttons show at once, saved or not, the higher priority first.
+- `#unquick -room LABEL` (or `-mob WORD`, `-item WORD`) removes a saved one. Some rooms have a button as shipped
+  (`config/system/places.txt`): removing one switches it off with a line that has no command, `#quick -room ID LABEL=`.
+  Your own line with the same room and label wins over the shipped one. `#quick` alone lists them all.
+- A button whose own command has a key shows that key, else the key of its number.
 
 ```client
 #button Flee=flee
@@ -278,12 +287,14 @@ the account menu fires one.
 #list view=world, log, transcript
 #bind Ctrl+L=#cycle view
 #bind 6=#slot 6
+#quick -mob guard Pass=say citizen
+#quick -item chest -pri 7 Open chest={open chest;look in chest}
 ```
 
 ## 10. Importing and exporting
 
 - `#export [FILE]` writes every rule of the character to one file (`export.txt` in the config folder).
-- `#import [FILE]` merges aliases, bindings, lists, variables, buttons, actions and includes into core.txt.
+- `#import [FILE]` merges aliases, bindings, lists, variables, buttons, saved quick buttons, actions and includes into core.txt.
   Matching rules are replaced. Use `#import -char FILE` for the current character. The default file is import.txt.
   For example, put shared.txt and mage.txt in a folder called myrules inside the config folder. Run
   `#import myrules/shared.txt` once, then `#import -char myrules/mage.txt` while playing your mage.

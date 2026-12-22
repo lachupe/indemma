@@ -743,6 +743,9 @@ func _list(args: String) -> void:
 	said.emit("#list %s=%s (%s)." % [named, layer.lists[named], layer.name], false)
 	changed.emit("bindings", layer)
 
+func layer_of(option: String) -> InputProfile:
+	return _layer_option(option)[0]
+
 func _layer_option(args: String, default_core: bool = true) -> Array:
 	var text: String = args.strip_edges()
 	var option: String = text.get_slice(" ", 0)
