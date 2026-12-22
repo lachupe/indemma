@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Also draw, 2026-12-22
+
+Found by the same review. "draw bow" with something in hand answers "You remove a nimble blade." and then "You swiftly draw ...": the blade is carried from then on. MMapper reads that line not at all (only "You remove X from Y") and does not follow draw, so the list is not even in doubt. About 375 such lines in keep/mume-logs/elvenrunes (2007-2026), none in the 2005-2006 logs. Wanted: "You remove X." read as a remove, draw among the followed verbs. Not checked: reveal ("You found a dagger.") and mix ("You have produced ...").
