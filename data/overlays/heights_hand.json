@@ -5549,6 +5549,95 @@
 			"author": "Codex",
 			"made": "2026-12-20",
 			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1017",
+			"kind": "above",
+			"rooms": [
+				"8537",
+				"8552"
+			],
+			"by_at_least": 3.0,
+			"by_at_most": 4.0,
+			"storey": false,
+			"request": "MAPEDIT.1336",
+			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): the river 3 to 4 under the deck of A Creaking Bridge 8537. Was 12.2 under. Undo: delete this entry (with HS.1017-1022).",
+			"author": "the user",
+			"made": "2026-12-21"
+		},
+		{
+			"id": "HS.1018",
+			"kind": "above",
+			"rooms": [
+				"8537",
+				"8553"
+			],
+			"by_at_least": 3.5,
+			"by_at_most": 4.5,
+			"storey": false,
+			"request": "MAPEDIT.1336",
+			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): the stream follows the river up, half a unit under 8552. Was 12.7 under the deck. Undo: delete this entry (with HS.1017-1022).",
+			"author": "the user",
+			"made": "2026-12-21"
+		},
+		{
+			"id": "HS.1019",
+			"kind": "above",
+			"rooms": [
+				"8537",
+				"8554"
+			],
+			"by_at_least": 4.0,
+			"by_at_most": 5.0,
+			"storey": false,
+			"request": "MAPEDIT.1336",
+			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): the bend follows, half a unit under 8553. Was 14.7 under the deck. Undo: delete this entry (with HS.1017-1022).",
+			"author": "the user",
+			"made": "2026-12-21"
+		},
+		{
+			"id": "HS.1020",
+			"kind": "above",
+			"rooms": [
+				"8537",
+				"8555"
+			],
+			"by_at_least": 4.5,
+			"by_at_most": 5.5,
+			"storey": false,
+			"request": "MAPEDIT.1336",
+			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): the stream follows, half a unit under 8554. Was 15.3 under the deck. Undo: delete this entry (with HS.1017-1022).",
+			"author": "the user",
+			"made": "2026-12-21"
+		},
+		{
+			"id": "HS.1021",
+			"kind": "above",
+			"rooms": [
+				"8537",
+				"8556"
+			],
+			"by_at_least": 5.0,
+			"by_at_most": 6.0,
+			"storey": false,
+			"request": "MAPEDIT.1336",
+			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): Gap in the Mountain follows, half a unit under 8555. Was 21.2 under the deck. Undo: delete this entry (with HS.1017-1022).",
+			"author": "the user",
+			"made": "2026-12-21"
+		},
+		{
+			"id": "HS.1022",
+			"kind": "above",
+			"rooms": [
+				"8557",
+				"8556"
+			],
+			"by_at_least": 0.5,
+			"storey": false,
+			"request": "MAPEDIT.1336",
+			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): A Landing stays over the water it is reached from, which would otherwise stand about 9 over it. Undo: delete this entry (with HS.1017-1022).",
+			"author": "the user",
+			"made": "2026-12-21"
 		}
 	]
 }
