@@ -66,3 +66,7 @@ Blockers / unverified: the pictures only; nothing measured yet.
 - check: test_ground_ways.py, way_records_smoke
 - source: reviewer's own transcript, Antigravity session 79c72b9a (verdict PASS); it judged the diff of 555788ae0b, compared line by line on 2026-12-22
 - recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
+
+## Note 2026-12-22
+
+Reopened 2026-12-22: request camera in request 680ce309e92b31aedd22e55b0da7dc03 (<keep>/finds/remote/records), room 8537, camera pose 6898.69:93.63:162.58:300.3:46.5, field of view 40; request ab56e06e6b77f9cd6539f116db46e23d (<keep>/finds/remote/records), room 8537, camera pose 6896.79:92.24:179.53:334.8:29, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing 555788ae0b0f 2026-12-19. The review of 2026-12-22 and its named check stand.
