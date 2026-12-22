@@ -16,6 +16,7 @@ branch: "perf/192-cave-overlays-1222"
 worktree: "mume3d-cave-192"
 stage_note: "One worker with FIX.1436 (same shader); PERF.192 first, FIX.1436 on a branch on top of it."
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-cave-192", "branch": "perf/192-cave-overlays-1222", "started": "2026-12-22T03:39:33Z"}
+worker_size: "medium"
 ---
 
 # PERF.192 — Cave walls work out moss, slime, fungus, crust and crystal noise where there is none
