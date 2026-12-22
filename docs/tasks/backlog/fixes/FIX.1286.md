@@ -1,7 +1,7 @@
 ---
 id: "FIX.1286"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,13 +10,11 @@ verification: {"test": "tests/test_land_package.py passes (12 tests) covering or
 topic_plan: "self"
 fast_check: "tests/test_land_package.py"
 deep_check: "none (tools-only script fix covered by disposable-repo integration tests in tests/test_land_package.py)"
-implementers: ["agy-ea3b"]
 landed: "78184d161f58 2026-12-20"
 proven: "f9c24b645930 2026-12-20 test_land_package.py"
 proof_landing: "78184d161f58 2026-12-20"
-stage: "live"
-branch: "fix/1286-land-package-no-silent-drop-1219"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1286"
+implementers: ["agy-ea3b"]
+review: {"reviewer": "Orga reviewer subsession 2026-12-22 (Claude)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "da187905b6", "verdict": "land", "check": ["test_land_package.py"], "source": "<storage>/orga-audit-1221/review-30.md", "landed": "78184d161f58 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1286 — land_package.sh: normalize origin/ prefix and refuse to continue when a requested resume branch or nonexistent branch fails to merge
@@ -51,3 +49,14 @@ Implemented: `tools/land_package.sh` strips `origin/` and `refs/remotes/origin/`
 Validation: ADR 0371 independent review passed (`c0af8532b021`); `quick_gate.sh --landing` PASSED (62/62 Python modules, 0 failed); landed on `origin/main`.
 Next action: none (landed; ready for closure on test-only proof).
 Blockers / unverified: none.
+
+## Independent review 2026-12-22 · da187905b6 · Orga reviewer subsession 2026-12-22 (Claude)
+
+- reviewer: Orga reviewer subsession 2026-12-22 (Claude)
+- model: claude-opus-5-6
+- day: 2026-12-22
+- sha: da187905b6
+- verdict: land
+- check: test_land_package.py
+- source: <storage>/orga-audit-1221/review-30.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
