@@ -17,6 +17,8 @@ const COMMANDS: Array[String] = ["#echo hello", "#goto 4951", "#wait rooms_ready
 
 var failed: bool = false
 var app: MapExplorer
+var fired_moving: Array[String] = []
+var fired_resting: int = 0
 
 func run() -> void:
 	var map_path: String = real_map_path()
@@ -41,6 +43,7 @@ func run() -> void:
 	for old: String in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder.path_join(old))
 	var console := CaptureConsole.new(app, self, folder)
+	console.events.fired.connect(watch_fired)
 	var channel := CaptureInbox.new(console, inbox)
 	var feed: String = folder.path_join("feed.json")
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -103,6 +106,7 @@ func run() -> void:
 		check(is_equal_approx(rad_to_deg(app.rig.pitch), 45.8) and is_equal_approx(rad_to_deg(-app.rig.yaw), 90.0),
 			"#cam pose sets the orbit's heading and pitch as recorded")
 	await check_discovery(console)
+	await check_settle(console)
 	var goto_at: int = events.find("goto_done")
 	var rooms_at: int = events.find("rooms_ready")
 	check(goto_at >= 0 and rooms_at > goto_at, "The goto's events in order, goto_done before rooms_ready: %s" % [events])
@@ -138,6 +142,27 @@ func check_discovery(console: CaptureConsole) -> void:
 		"#discovery off leaves the view and the character settings as they were")
 	var refused: Dictionary = await console.run("#discovery maybe")
 	check(not bool(refused["ok"]), "#discovery refuses another word: %s" % [refused.get("error", "")])
+
+func watch_fired(event: String, _data: Dictionary) -> void:
+	if event == "rooms_ready" and app.window.building():
+		fired_moving.append("rooms_ready with the window still building")
+	if event == "camera_settled" and not app.window.exit_lines.at_rest():
+		fired_moving.append("camera_settled with the exit lines easing")
+	if event == "camera_settled" and not app.camera_controller.land_cut_at_rest():
+		fired_moving.append("camera_settled with the land's cut easing")
+	if event in ["rooms_ready", "camera_settled"]:
+		fired_resting += 1
+
+func check_settle(console: CaptureConsole) -> void:
+	console.events.mark()
+	check(bool((await console.run("#wait rooms_ready camera_settled"))["ok"]), "#wait rooms_ready camera_settled ends ok")
+	var lines := app.window.exit_lines
+	lines.strength = lines.wanted_strength() + 0.5
+	check(not lines.at_rest() and not console.events.parts()["camera_settled"], "Exit lines still easing hold camera_settled back")
+	console.events.mark()
+	check(bool((await console.run("#wait camera_settled"))["ok"]) and lines.at_rest(), "and it fires once they rest")
+	check(fired_resting > 0 and fired_moving.is_empty(),
+		"rooms_ready and camera_settled fire only with the window building nothing and the exit lines and the land's cut at rest: %s" % [fired_moving])
 
 func found_exits() -> int:
 	var count: int = 0
