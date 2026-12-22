@@ -77,3 +77,7 @@ Reopened 2026-12-22: request camera in request 5e74992b9127ce35fb842c7c30eeff9d 
 ## Taken up 2026-12-22
 
 The UX session checks from code and that evening's recording whether main fixes this, on branch fix/log-group-1222 (worktree mume3d-loggroup1222); findings in <storage>/topics/ux-review-1221/verify-1264-1266-1268.md.
+
+## Checked 2026-12-22
+
+Cause fixed on main by a2bdca4079 (a number as label made the whole Group.Add drop). Gap closed on fix/log-group-1222, 6cca13d2ba: the player's own entry comes without a name and now reads 'you', not 'someone (you)'.
