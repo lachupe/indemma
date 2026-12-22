@@ -62,3 +62,7 @@ Blockers / unverified: how the 80 seconds split between the four questions is no
 ## Relation to FIX.1479
 
 FIX.1479 leaves specs out of the apply because their owner states them as applied; this ticket decides it from the layer. Keep both tickets: that one is a stopgap for one package, this one is the rule. Building this removes --specs-applied, its queue option and the kept list. One correction to the scope: drift() does ask Godot once, for the rooms' keys (stable_keys()); data/map/rooms holds the same keys as text.
+
+## Preflight half built
+
+2026-12-22 16:38: place_by_hand.py check takes all map edit files and loads the map once; branch perf/bake-158-one-map-check-1222 @ a2fec00156. Measured in bake1300: 26 files x 72 s, about 25 of 33 minutes, in each of its preflights. Tests with a made-up layout green (place_by_hand 43, preflight 16, specs_apply 2). Open: one real run on the 26 files, its reports compared with the kept ones of the package; the apply half.
