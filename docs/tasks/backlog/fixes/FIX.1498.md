@@ -16,36 +16,34 @@ requests: ["FEAT.718"]
 # FIX.1498 — A room the window still wants is built again while walking (long_frames_smoke red)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found on 2026-12-22 by the landing gate of FEAT.718, which ran `long_frames_smoke` because the review of that ticket asked for it.
+Outcome: while the player walks through a place, a room that is built, held and still wanted is not built a second time.
+Excluded: a rebuild counted in `rebuilt_for_sides_rooms` (its side changed), which the check already allows, and loosening the check.
+Constraints: AGENTS.md "No quick fixes": find why the room is built again. Do not raise a limit.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new; `wants_build()` in `src/runtime/world/map_window.gd` decides whether a room is built
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `long_frames_smoke` passes its check "no room the window held and went on wanting was built again".
+- Its other checks still pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`long_frames_smoke`
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Both runs on the test machine, one failed check of 22 in each, the rooms differ from run to run:
+- 9c78b588ca (main 4d94045b67 and one deleted Python script): 104170, 117896, 117897, 117908, 117226, 117141.
+- 9bb3d5e71c (2026-12-21, before FEAT.718): 117562, 117573, 117575, 118012, 117159, 117160. So the fault is older than the shared route finder.
+Logs: `<storage>/tmp/manual/mume3d-fix718/FIX.718/indemma-gate-3065321` and `<storage>/tmp/manual/mume3d-fix718-base/general/indemma-gate-421479`.
+The smoke is in no fixed gate list, so nobody saw it turn red; the commit that broke it is not known.
+The base run also prints four engine errors, `p_bone_transform_array[i].get_type() != Variant::TRANSFORM3D`; whether they are related is not known.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Implemented: nothing
+Next action: log why each named room goes stale outside `rebuilt_for_sides_rooms`, then bisect if that does not show it
+Blockers / unverified: cause unknown; heavy runs on the test machine wait for the end of the 13:00 bake
