@@ -2,9 +2,12 @@ class_name InsideOnly
 extends RefCounted
 
 const META: StringName = &"inside_only"
+const HIDDEN_FROM: StringName = &"hidden_from"
 const LEAVES: StringName = &"inside_only_leaves"
 
 static func shows(node: Node, room: String) -> bool:
+	if node.has_meta(HIDDEN_FROM) and room in (node.get_meta(HIDDEN_FROM) as PackedStringArray):
+		return false
 	return not node.has_meta(META) or room in (node.get_meta(META) as PackedStringArray)
 
 static func tag_leaves(view: MapRoomView, side: int) -> void:
@@ -24,9 +27,15 @@ static func tag(node: Node3D, rooms: PackedStringArray) -> void:
 	node.set_meta(META, rooms)
 	node.add_to_group(LEAVES)
 
+static func hide_from(node: Node3D, rooms: PackedStringArray) -> void:
+	node.set_meta(HIDDEN_FROM, rooms)
+	node.add_to_group(LEAVES)
+
 static func untag(node: Node3D) -> void:
 	node.remove_meta(META)
-	node.remove_from_group(LEAVES)
+	node.remove_meta(HIDDEN_FROM)
+	if node.is_in_group(LEAVES):
+		node.remove_from_group(LEAVES)
 
 static func roofed(catalogue: MapCatalogue, room: String) -> PackedStringArray:
 	var own: Array[String] = [room]

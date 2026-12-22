@@ -190,8 +190,14 @@ room, a DELAYED door slowly. A leaf is a `MeshInstance3D` named `DoorLeaf*` carr
 **A door secret from one room only.** With Discovery on and the way not found, the room it is secret from has the cover and the other room the leaf
 (ADR 0504). Many leaves are built for both rooms (a slab as deep as the wall, a boulder, a bookcase on each face), so while the way is shut
 and unfound `WayObject.keep_to_own_room()` keeps the leaf on its own side of the line between the rooms: it is set back as far as its own wall's
-face allows, and what is still too deep is pressed flat at the line. From its own room its outline and front stay. Open, found or with
+face allows, and what is still too deep is pressed flat at the line. From its own room its width and front stay. Open, found or with
 Discovery off it is the whole leaf again (FIX.1513).
+
+A cover of growth or rock stands as high as the course beside the way: of the tallest closing piece on either side (never a tree) the lower one's
+size is laid once more in the window (`tall_piece()` in `bake/side_pieces/side_pieces.py`). A leaf built higher than that is lowered to the
+cover's height as long as it is kept to its own room (`WayObject.set_down()`). A fence can be seen through, so behind a fence's cover the leaf is
+not drawn at all while the player stands in the room it is secret from; the fence's cover closes the line there, and from every other room the leaf
+is drawn (`WayObject.seen_through()`, `InsideOnly.hide_from()`; FIX.1517).
 
 **By name.** `MapPresentation.door_family(name)` reads the door's keyword into a family: a
 piece of the wall (wall, panel, slab, plaque, sconce, seal ...) that turns flush with no frame; furniture (bookcase,

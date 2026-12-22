@@ -464,14 +464,29 @@ func still_leaves() -> void:
 		door.tween = null
 
 static func keeps_to_own_room(row_in: Dictionary, f: String, open: bool, found: bool) -> bool:
-	if open or found:
-		return false
+	return not open and not found and not covered_across(row_in, f).is_empty()
+
+static func covered_across(row_in: Dictionary, f: String) -> String:
 	var sides: Dictionary = TypedRead.dict(row_in, "faces")
 	var frame: String = TypedRead.text(TypedRead.dict(sides, f), "frame")
 	for other: String in sides:
 		if other != f and TypedRead.text(TypedRead.dict(sides, other), "frame") == frame and covered(row_in, other):
-			return true
-	return false
+			return other
+	return ""
+
+static func course_cover_of(row_in: Dictionary, f: String) -> Dictionary:
+	var cover: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(row_in, "faces"), f), "cover")
+	return cover if TypedRead.text(cover, "of") == "course" else {}
+
+static func seen_through(row_in: Dictionary, f: String) -> bool:
+	return TypedRead.text(course_cover_of(row_in, f), "mesh") in SEEN_THROUGH
+
+static func cover_height(row_in: Dictionary, f: String) -> float:
+	var top: float = 0.0
+	for stone: Variant in TypedRead.arr(course_cover_of(row_in, f), "stones"):
+		if stone is Array and (stone as Array).size() > 6:
+			top = maxf(top, float((stone as Array)[3]) + float((stone as Array)[6]))
+	return top if top > 0.0 else INF
 
 func keep_to_own_room(kept: bool) -> void:
 	keep_label(kept)
@@ -481,7 +496,14 @@ func keep_to_own_room(kept: bool) -> void:
 	kept_back = kept
 	if kept:
 		set_back(node)
+		var across: String = covered_across(row, face)
+		if seen_through(row, across):
+			InsideOnly.hide_from(node, PackedStringArray([TypedRead.text(TypedRead.dict(TypedRead.dict(row, "faces"), across), "room")]))
+		else:
+			set_down(node, cover_height(row, across))
 	else:
+		InsideOnly.untag(node)
+		node.visible = true
 		for piece: MeshInstance3D in _whole:
 			piece.mesh = _whole[piece]
 		_whole.clear()
@@ -522,7 +544,19 @@ func set_back(node: Node3D) -> void:
 		var at: Transform3D = Transform3D(Basis.IDENTITY, node.position) * stands[piece]
 		if (at * piece.mesh.get_aabb()).end.z > limit - PRESSED_BACK:
 			_whole[piece] = piece.mesh
-			piece.mesh = pressed(piece.mesh, at, limit, far - back)
+			piece.mesh = pressed(piece.mesh, at, Vector3.BACK, limit - PRESSED_BACK, PRESSED_BACK / (far - back - limit + PRESSED_BACK))
+
+func set_down(node: Node3D, height: float) -> void:
+	var stands: Dictionary[MeshInstance3D, Transform3D] = shut_places(node, Transform3D(Basis.IDENTITY, node.position))
+	var top: float = 0.0
+	for piece: MeshInstance3D in stands:
+		top = maxf(top, (stands[piece] * piece.mesh.get_aabb()).end.y)
+	if top <= height + 0.001:
+		return
+	for piece: MeshInstance3D in stands:
+		if not _whole.has(piece):
+			_whole[piece] = piece.mesh
+		piece.mesh = pressed(piece.mesh, stands[piece], Vector3.UP, 0.0, height / top)
 
 static func shut_places(node: Node3D, at: Transform3D) -> Dictionary[MeshInstance3D, Transform3D]:
 	var out: Dictionary[MeshInstance3D, Transform3D] = {}
@@ -538,19 +572,17 @@ static func shut_places(node: Node3D, at: Transform3D) -> Dictionary[MeshInstanc
 		out.merge(shut_places(part, stands))
 	return out
 
-static func pressed(mesh: Mesh, at: Transform3D, limit: float, far: float) -> ArrayMesh:
-	var start: float = limit - PRESSED_BACK
-	var share: float = PRESSED_BACK / (far - start) - 1.0
-	var out: Vector3 = at.basis.inverse() * Vector3.BACK
+static func pressed(mesh: Mesh, at: Transform3D, along: Vector3, start: float, share: float) -> ArrayMesh:
+	var out: Vector3 = at.basis.inverse() * along
 	var source: ArrayMesh = mesh as ArrayMesh
 	var result := ArrayMesh.new()
 	for surface: int in range(mesh.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(mesh, surface)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		for i: int in range(points.size()):
-			var past: float = (at * points[i]).z - start
+			var past: float = (at * points[i]).dot(along) - start
 			if past > 0.0:
-				points[i] += out * (past * share)
+				points[i] += out * (past * (share - 1.0))
 		arrays[Mesh.ARRAY_VERTEX] = points
 		GpuReadback.add_held(result, source.surface_get_primitive_type(surface) if source != null else Mesh.PRIMITIVE_TRIANGLES, arrays, [], {},
 				source.surface_get_format(surface) & GpuReadback.CARRIED_FORMAT if source != null else 0)
@@ -982,6 +1014,8 @@ const COVER_CLEAR: float = 0.01
 const COVER_THIN: float = 0.04
 
 const PRESSED_BACK: float = 0.05
+
+const SEEN_THROUGH: Array[String] = ["fence"]
 
 static func cut_to_window(wall: Mesh, window: Vector2, span: Vector2) -> ArrayMesh:
 	var box: AABB = wall.get_aabb()
