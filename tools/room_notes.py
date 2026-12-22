@@ -72,11 +72,14 @@ def side_set(s):
     return {w for w in re.findall(r'[a-z]+', s.lower()) if w in SIDE_WORDS}
 
 
+def shared_words(row, other):
+    return (row['stems'] & other['stems']) - {w[:4] for w in row['sides'] | other['sides']}
+
+
 def says_same(row, other):
     if row['unnamed']:
         return bool(row['sides'] & other['sides'])
-    shared = row['stems'] & other['stems']
-    return bool(row['stems']) and len(shared) * 2 >= len(row['stems']) and bool(shared - {w[:4] for w in row['sides'] | other['sides']})
+    return bool(shared_words(row, other)) and len(row['stems'] & other['stems']) * 2 >= len(row['stems'])
 
 
 def after_colon(what):
@@ -295,7 +298,7 @@ def pick(rows, line):
         if r['key'] == 'bridge' and any(k['key'] == 'bridge' for k in kept):
             continue
         # a fence read in the props, the structures and the enclosure is one missing thing
-        if line == 'm' and any(len(r['stems'] & k['stems']) >= max(1, min(len(r['stems']), len(k['stems'])) // 2) and r['key'] in ('obj', 'fence', 'enclosure')
+        if line == 'm' and any(shared_words(r, k) and len(r['stems'] & k['stems']) >= max(1, min(len(r['stems']), len(k['stems'])) // 2) and r['key'] in ('obj', 'fence', 'enclosure')
                and k['key'] in ('obj', 'fence', 'enclosure') for k in kept):
             continue
         kept.append(r)

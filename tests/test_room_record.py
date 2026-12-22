@@ -224,6 +224,8 @@ class Notes(unittest.TestCase):
         got = rn.room_entry({"groups": {"objects": [item("cliff (south)", "drawn")],
                                         "sides": [item("other south", "missing", "sd-2"), item("other east", "missing", "sd-2")]}})
         self.assertEqual(got["m"], ["other east"])
+        got = room("objects", ("cliff (south)", "missing"), ("ridge (south)", "missing"))
+        self.assertEqual(sorted(got["m"]), ["cliff south", "ridge south"])
 
     def test_a_stand_in_outside_the_kind_s_words_is_not_drawn(self):
         src = made_up()
