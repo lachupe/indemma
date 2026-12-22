@@ -35,6 +35,9 @@ var dropped: int = 0
 var bands_at_once: int = 0
 var waiting_most: int = 0
 
+func forget_kit() -> void:
+	kit.clear()
+
 static func build(plans: RoomPlans, view: MapRoomView, urgent: bool, body: Callable, tail: Callable) -> bool:
 	if plans != null:
 		plans.begin(view, urgent)

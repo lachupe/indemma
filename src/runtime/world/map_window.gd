@@ -515,6 +515,10 @@ func follow_build() -> void:
 	var first: bool = _build_seen.is_empty()
 	_build_seen = build
 	NatureMeshes.follow_build()
+	plans.forget_kit()
+	for child: Node in get_children():
+		if child is WindowHook:
+			(child as WindowHook).forget_meshes()
 	if not first and catalogue != null:
 		reload_visuals(true)
 

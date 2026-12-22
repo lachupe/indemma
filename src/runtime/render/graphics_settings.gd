@@ -86,6 +86,7 @@ const CHARACTER_TEXTURES_DEFAULT: String = "medium"
 
 const WARM_CHOICES: Array[String] = ["auto", "on", "off"]
 const PROP_CHOICES: Array[String] = GraphicsWords.DETAILS
+const LOD_PIXELS: Dictionary[String, float] = {"near": 6.0, "normal": 1.0, "far": 1.0}
 const TREE_CHOICES: Array[String] = GraphicsWords.KIT_CHOICES
 const TREE_SHADOW_CHOICES: Array[String] = ["off", "near", "all"]
 const WARM_DEFAULT: String = "auto"
@@ -252,7 +253,7 @@ static func tree_kit_in(path: String = CFG) -> String:
 static func room_build() -> Dictionary:
 	var asked: String = OS.get_environment(LAND_FEATURES_ENV)
 	var features: bool = asked == "1" if asked == "1" or asked == "0" else live_land_features()
-	return {"trees": GraphicsWords.live_kit(), "features": features, "level_pixels": DrawReach.lod_pixels()}
+	return {"trees": GraphicsWords.live_kit(), "features": features, "level_pixels": LOD_PIXELS[live_prop_detail()]}
 
 static func write_tree_kit(word: String, path: String = CFG) -> bool:
 	return word in TREE_CHOICES and store(TREES_KEY, word, path)

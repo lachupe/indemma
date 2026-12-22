@@ -295,7 +295,7 @@ func stand_in_of(piece: String) -> Mesh:
 
 func tree_levels(pixels: float) -> void:
 	var camera: Camera3D = root.get_camera_3d()
-	var ahead: Vector3 = -camera.global_basis.z
+	var eye: Vector3 = camera.global_position
 	var focal: float = root.get_visible_rect().size.y * 0.5 / tan(deg_to_rad(camera.fov) * 0.5)
 	var trees: Dictionary = {"rooms": [0, 0, 0, 0], "band": [0, 0, 0, 0]}
 	var batches: Dictionary[MultiMeshInstance3D, String] = own_level_trees()
@@ -303,8 +303,8 @@ func tree_levels(pixels: float) -> void:
 		var box: AABB = batch.global_transform * batch.get_aabb()
 		if camera.get_frustum().any(func(plane: Plane) -> bool: return plane.distance_to(box.get_support(-plane.normal)) > 0.0):
 			continue
-		var depth: float = maxf(ahead.dot(box.get_support(-ahead) - camera.global_position), 0.01)
-		var seen: float = batch.lod_bias * focal / depth
+		var away: float = maxf(eye.distance_to(eye.clamp(box.position, box.end)), 0.01)
+		var seen: float = batch.lod_bias * focal / away
 		var shown: int = batch.multimesh.visible_instance_count
 		var standing: int = shown if shown >= 0 else batch.multimesh.instance_count
 		var own: Vector2i = drawn_level(batch.multimesh.mesh, seen * NatureMeshes.PIXELS_FROM_MIDDLE[0] / pixels)
@@ -596,6 +596,7 @@ func measure_room() -> void:
 	var lighting: Node = app.lighting
 	var sun: DirectionalLight3D = lighting.sun
 	var env: Environment = lighting.environment
+	_biases.clear()
 	collect()
 	var name: String = str(app.catalogue.rooms[room]["name"]) if app.catalogue.rooms.has(room) else "?"
 	print("FC place room=%s name=%s current=%s first_person=%s" % [room, name, str(app.body_view.current), str(app.get("first_person"))])

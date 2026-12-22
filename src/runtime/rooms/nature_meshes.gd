@@ -28,6 +28,9 @@ static func _make_mesh(piece: String, path: String) -> Mesh:
 		if ResourceLoader.exists(lod_path):
 			lod_scenes[lod_path] = KitLoad.scene(lod_path, load_label)
 	var found: Mesh = from_scene(scene, entry, lod_scenes)
+	if found == null and KitLoad.playing() and light_from_own_levels(piece):
+		var standing: Mesh = KitLoad.stand_in_mesh(path)
+		found = _stood(standing, entry, centring_shift(standing) if bool(entry.get("centre", false)) else Vector3.ZERO)
 	GpuReadback.charge(mesh_label, GpuReadback.gpu_bytes() - bytes)
 	FrameBudget.end(mesh_label)
 	return found

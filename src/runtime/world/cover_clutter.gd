@@ -156,6 +156,12 @@ func _forget_source() -> void:
 	_source = null
 	_source_asked = false
 
+func forget_meshes() -> void:
+	clear_all()
+	_meshes.clear()
+	_looks.clear()
+	_focus = Vector2(INF, INF)
+
 func clear_all() -> void:
 	_jobs.bump(PLANS)
 	_asked.clear()

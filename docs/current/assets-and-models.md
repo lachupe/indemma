@@ -117,7 +117,8 @@ replacing a pack is a change in one place:
   The game draws all levels with the full model's materials, so the tool puts a far card's picture on the full model's sheet,
   gives each level the full model's material names and moves the two sides of a card apart (FIX.1395). A level takes over when the
   plant, at its model's size, is `NatureMeshes.LEVEL_PIXELS` tall on the screen, on every preset: `lod_keys()` counts in the preset's
-  own level-of-detail threshold (`DrawReach.lod_pixels()`, 6 px on Minimum and Laptop, 1 px on the others). An instance scaled down
+  own level-of-detail threshold (`DrawReach.lod_pixels()`, 6 px on Minimum and Laptop, 1 px on the others). That holds inside the
+  room window; in the ring outside it `DrawReach.far_bias()` lets a level in earlier (4 times the size on Laptop, twice on Balanced). An instance scaled down
   counts at its model's size, so a tree at a third of it changes at a third of that height. With Trees on Light a piece with all its
   level files is drawn from its middle level on (then `PIXELS_FROM_MIDDLE`), a tree fitted to the height of its stand-in in
   `model_set.light_of`, which the baked places are made for (`NatureMeshes.light_from_own_levels()`, FEAT.728). A piece without
