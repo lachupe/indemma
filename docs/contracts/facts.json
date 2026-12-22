@@ -4746,7 +4746,7 @@
     "tests/filler_dial_smoke.gd",
     "tests/graphics_settings_smoke.gd"
    ],
-   "drawn_check": "tests/filler_dial_smoke.gd levels_follow_size() (every layer of the forest band carries its own scale x the dial's share x the ring's, the share never under the size its trees are drawn at) and tests/distance_dial_smoke.gd levels_of_room() (the same for the rooms' batches, no level back and forth over one border of the zoom or of the figure, line and unclassed pieces at 1)",
+   "drawn_check": "tests/filler_dial_smoke.gd levels_follow_size() (every layer of the forest band carries its own scale x the dial's share x the ring's, the share never under the size its trees are drawn at) and tests/distance_dial_smoke.gd levels_of_room() (the same for the rooms' batches, no level back and forth over one border of the zoom or of the figure), classes_and_walks() (line and unclassed pieces at 1) and cover_levels() (the ground cover)",
    "ticket": "PERF.178",
    "state": "settled"
   },

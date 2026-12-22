@@ -18,7 +18,8 @@ var _dial: Dictionary = {}
 var _focus := Vector3(INF, INF, INF)
 var _zoom: float = 0.0
 var _on: bool = false
-var _place: Array = []
+var _origin := Vector3i.ZERO
+var _stood := Vector3.ZERO
 
 func take(chunk: Node3D) -> void:
 	var by_cell: Dictionary[Vector2i, Array] = {}
@@ -61,13 +62,15 @@ func follow(window: MapWindow, dial: Dictionary) -> void:
 		return
 	var on: bool = window.get_meta(DialFollow.LEVELS_META, false)
 	var zoom: float = DialLevels.least_zoom(float(window.get_meta(DialFollow.ZOOM_META, 0.0)))
-	var place: Array = [window.origin, window.global_position]
-	if on != _on or zoom != _zoom or place != _place or not is_same(dial, _dial) \
+	var origin: Vector3i = window.origin
+	var stood: Vector3 = window.global_position
+	if on != _on or zoom != _zoom or origin != _origin or stood != _stood or not is_same(dial, _dial) \
 			or Vector2(focus.x - _focus.x, focus.z - _focus.z).length() >= DialLevels.SLACK * 0.5:
 		_dial = dial
 		_on = on
 		_zoom = zoom
-		_place = place
+		_origin = origin
+		_stood = stood
 		_focus = focus
 		for id: int in _cells:
 			size_chunk(dial, id)
