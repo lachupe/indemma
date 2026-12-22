@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "in-progress"
-branch: "fix/1400-canyon-crossing-1222"
+stage: "handed-over"
+branch: "fix/1400-canyon-crossing-1222@2f491d586b"
 worktree: "mume3d-f1400"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1400", "branch": "fix/1400-canyon-crossing-1222", "started": "2026-12-22T01:33:09Z"}
+stage_note: "On top of FIX.1347. REVIEW-20's code blocker is mended; tests.test_count_bands not yet run on it. Needs Mapedits' lines (sent), never in one bake with FIX.1349, then the user's look at the dip of 1.0."
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1400", "branch": "fix/1400-canyon-crossing-1222@2f491d586b", "started": "2026-12-22T08:03:51Z"}
 ---
 
 # FIX.1400 — A walked path that crosses a canyon drops by the canyon's whole depth
