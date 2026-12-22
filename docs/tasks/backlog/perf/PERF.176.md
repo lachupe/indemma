@@ -27,7 +27,7 @@ Exclusions: no change of looks; the per-node material copies themselves (PERF.14
 Depends on: none (parallel with PERF.126; docs/contracts/facts.json rows differ).
 Constraints: ADR 0212 (one fact, one writer; `known` lists only shrink), ADR 0478, ADR 0271. No ratchet rises.
 
-Fact and owner: new: render.base_materials (owner src/runtime/render/material_library.gd); new: render.global_features (owner src/runtime/render/feature_groups.gd).
+Fact and owner: new: render.base_materials (owner src/runtime/render/material_library.gd); new: render.global_features (owner src/runtime/render/feature_groups.gd); new: render.shader_sources (owner src/runtime/render/warm_materials.gd until PERF.126 lands; a second row for render.shader_files' fact, kept apart only so the two branches merge cleanly: whichever of PERF.126 and PERF.176 lands second folds its forbids into render.shader_files and deletes it; review r1 F7).
 
 ## Acceptance
 

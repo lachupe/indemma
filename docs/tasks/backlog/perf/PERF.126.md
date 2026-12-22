@@ -47,6 +47,7 @@ Fact and owner: start.held_kinds (src/runtime/render/shader_warmup.gd:pick); ren
 - A walk kind no walk has seen for N walks is gone from the held set at the next run.
 - No start reads or writes `user://warm_kinds.json`; a kind drawn but not held is logged once and counted.
 - The warm-cache Bree tour compiles no pipeline in play (PERF.18's acceptance).
+- If PERF.176 has landed first: render.shader_sources' forbids are folded into render.shader_files (owner shader_catalogue.gd:files) and the row is deleted (PERF.176 review r1 F7; if PERF.126 lands first, PERF.176 folds them).
 
 ## Validation
 
