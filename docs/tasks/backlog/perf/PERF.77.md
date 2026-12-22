@@ -10,11 +10,12 @@ verification: {"measurement": "the clocks of the land step's log (room planes, s
 topic_plan: "self"
 fast_check: "the Python tests of the touched modules"
 deep_check: "a replay of the join on a real case, then the next normal bake"
-implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 stage: "in-progress"
 branch: "perf/77-land-step-cuts-1222"
 worktree: "mume3d-bakeslow"
 assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/77-land-step-cuts-1222", "started": "2026-12-22T04:29:23Z"}
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+review: {"reviewer": "Fresh reviewer of the land cuts", "day": "2026-12-22", "sha": "b147d29763", "verdict": "land", "check": ["test_side_land.py", "test_height_grid.py", "test_planes_tiles.py", "test_bake_speedups.py", "test_stage_folder.py"], "measured": "old to new at load 7 to 9: A 11.9 to 0.75 s (real land, no store), B 21.3 to 6.6 s (real rooms), C 0.08 to 0.007 s and 119 to 3 MB a tile, D 15.0 to 7.6 s and 19.6 to 11.9 s (C, D made-up land of the real size)", "remaining": "wall time in a real bake; the join replay on the 13:00 bake's real case before the next bake; part 2 (joins on a window)", "source": "<storage>/bake-review-1221/checks/review/REVIEW-77.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
 # PERF.77 — Planes and faces: the whole-map passes after the tiles run per piece on the pool, not on one core
@@ -97,3 +98,15 @@ Branch `perf/77-land-step-cuts-1222` @ 799e58aacb. Four cuts in the land step ta
 ## Slice 2 (2026-12-22): how the bytes were compared, and what a merge has to check
 
 Every file of the stage keeps its bytes but for one field nobody reads: `planes_faces.json` `planes.worst_unmet` names every order no planes meet, not the first 20. Compared old against new on the same base: B on the real rooms, every plane, step, level, class and field of the report by its bits; A on the real tiles' land as the landing had its ways, again with 2,128 house ways among them, again with that land shaken until 3,651 ways were steep, and on 19 made-up lands; the whole stage, 32 files, on four made-up worlds of 12 tiles; the join, cold and with kept pieces, on a made-up case. 57 breakages on purpose each turn a test red. C and D have not seen the real land yet: their proof is a replay of the join on a real case (`MUME_BAKE_JOIN_CASE` on step 5 of the next bake, then `replay.py`). Git merged the House kit's ways, which have four grades to try, into cut A without a conflict and the result was wrong; 576952e639 corrects it and a test holds it, so run `tests.test_side_land` after the next merge. Once, the next bake runs 23 kinds of the piece store cold because their code changed. `planes.land.join.ways` and `planes.world.join.ways` are no kinds any more; their rows stay in the store until BAKE.139. Scripts, inputs and the full list: `<storage>/bake-review-1221/checks/perf77/FINDINGS.md`.
+
+## Independent review 2026-12-22 · b147d29763 · Fresh reviewer of the land cuts
+
+- reviewer: Fresh reviewer of the land cuts
+- day: 2026-12-22
+- sha: b147d29763
+- verdict: land
+- check: test_side_land.py, test_height_grid.py, test_planes_tiles.py, test_bake_speedups.py, test_stage_folder.py
+- measured: old to new at load 7 to 9: A 11.9 to 0.75 s (real land, no store), B 21.3 to 6.6 s (real rooms), C 0.08 to 0.007 s and 119 to 3 MB a tile, D 15.0 to 7.6 s and 19.6 to 11.9 s (C, D made-up land of the real size)
+- remaining: wall time in a real bake; the join replay on the 13:00 bake's real case before the next bake; part 2 (joins on a window)
+- source: <storage>/bake-review-1221/checks/review/REVIEW-77.md
+- recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
