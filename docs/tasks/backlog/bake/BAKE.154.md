@@ -37,6 +37,14 @@ only some of them. The four runs whose logs still exist show two causes: at 15:0
 18:43 a file of the socket code had moved (`socket_bed.py`, `socket_fit.py`; BAKE.153).
 
 Outcome: the story cache sums the files the bake was handed and opens no other. A window names what it and the stages before it really read.
+
+**What the first review found (07:55): the sum of everything had hidden three gaps.** With the one line changed alone, a changed file of these kinds would have left old heights in the bake, and nothing would have said so:
+- *A.* a file read while a module is imported, before the process begins to record: `data/vocab/terrain_kinds.json`, read by `bake/shared/common.py`;
+- *B.* a file that a memo hands over, named by its size only: `readings_sides.json` and `landmarks_hand.json`, through the memo of the hand layers;
+- *C.* the files of another kept result that is read back inside the making: only its code was handed on (found by the Bake session while repairing A and B).
+They stood in five places that each recorded a making by hand: the height windows, the fine stamp, the surface state, the story shifts and the verdicts of the land's checks.
+So the ticket also makes one way to record a making, `making()` in `bake/shared/surface_resume.py`: the code record of the making knows the files of A, B and C with the sum each had at the reading
+(`code_ran.Run.handed_data()`), and the recording takes them in (`reads.Recording.hold()`). A result that is read back hands its files on (`reads.hand_on()`). Rule 4.9 of `docs/contracts/bake-rules.md` states it.
 Limits, said beforehand: an edit of `gems_hand.json` still wakes all windows, because the land step really reads that file whole; that and the socket code go with BAKE.153.
 No value the bake makes changes.
 
@@ -49,10 +57,13 @@ Fact and owner: none new (`bake.height_window_key`, owner `bake/land/solve_regio
 - The key of the story cache opens only the files the bake was handed.
 - A height window and the kept trial shifts name no file of the list that no code of the land step opened itself.
 - Nothing is lost that the sum of everything hid until now: every file the land step opens is named by its record or stands in the machinery (compared once with what the process really opened).
+- Every kept result names each file its making used, also one read at an import, one from a memo and those of a kept result inside it; each of the three has a test that is red on the old code.
+- There is one way to record a making; a test finds a second one.
 
 ## Validation
 
-Named checks: `test_story_cache.py` (`test_the_key_opens_only_the_files_the_bake_was_handed`, red with the old line).
+Named checks: `test_story_cache.py` (`test_the_key_opens_only_the_files_the_bake_was_handed`, red with the old line), `test_bake_replay_keeps.py` (`KeyHoldsEveryInput`), `test_solve_regions.py` (`ReadsKeepTheWindows`),
+`test_bake_rules_page.py` (`KeptResults`).
 Measured on the rehearsal bake's map: how many files a window names before and after, and the list of files opened but not named.
 Rides in a normal bake (ADR 0524); its step 5 log says how many windows were read back.
 
@@ -60,13 +71,16 @@ Rides in a normal bake (ADR 0524); its step 5 log says how many windows were rea
 
 - 2026-12-22, Bake session: the smallest change that removes the cause. `bake_inputs.input_sums()` already takes `names`; an empty list leaves the arguments. The sum of
   everything stays where it is meant: in the manifest and in the developer's snapshots.
+- 2026-12-22, Bake session, after the first review (`<storage>/bake-review-1221/checks/review/REVIEW-154.md`): the general repair, not the three files by hand. `reads.start_process()` does not take in what was read at imports,
+  because the record of the making holds it already for every module that ran in it.
+- The first bake with it solves all height windows and runs both trial passes once more, because their records name more files than the kept ones.
 - Older tickets on the same symptom: FIX.982 (a fork made the cache keep nothing), FIX.995 (hand readings read whole), BAKE.109 (a bake with unchanged inputs).
 
 ## Handoff / resume
 
-Updated: 2026-12-22 06:55
-Commit: branch perf/bake-154-handed-sums-1222 (on the candidate of the 13:00 bake)
-Implemented: one line in `bake/shared/story_cache.py` and its test
-Validation: open (quiet hour until 07:15)
-Next action: run the test, measure on the rehearsal map, one fresh review; the 22:00 bake
+Updated: 2026-12-22 08:55 (Europe/Berlin)
+Commit: 48d1431557 on perf/bake-154-handed-sums-1222 (on the state of the 13:00 bake)
+Implemented: the one line in `bake/shared/story_cache.py`; one way to record a making, rule 4.9, the tests
+Validation: the tests of the touched modules green (22 modules, one at a time)
+Next action: names of every kept result before and after on the rehearsal map, a second look by a fresh reviewer; the 22:00 bake
 Blockers / unverified: how many bakes it spares by itself is not measured yet
