@@ -65,7 +65,7 @@ var dressings_made: int = 0
 var dressing_instances: int = 0
 var dressings_used: int = 0
 var dressings_produced: int = 0
-var _walls := WallColumns.new()
+var _closures: Dictionary[String, ShellFacts] = {}
 var _to_close: Array[String] = []
 var _closed_at: int = -1
 var _closed_configured: int = -1
@@ -382,38 +382,38 @@ func close_some(catalogue: MapCatalogue, until: int) -> void:
 	var ids: Array[String] = []
 	while not _to_close.is_empty() and ids.size() < most:
 		var id: String = _to_close.pop_back()
-		if catalogue.drawn(id) and not _walls.has(id):
+		if catalogue.drawn(id) and not _closures.has(id):
 			ids.append(id)
-	var made: Array[RoomWalls] = []
+	var made: Array[ShellFacts] = []
 	made.resize(ids.size())
 	var overlay: MapOverlay = _overlay
 	var buildings: BuildingIndex = held_buildings()
 	FanOut.run(func(k: int) -> void: made[k] = ShellFacts.of(catalogue, overlay, ids[k], buildings), ids.size(), "RoomFill.facts")
-	for k: int in ids.size():
-		_walls.keep(ids[k], made[k])
 	if not ids.is_empty():
 		_close_usec = maxf(1.0, float(Time.get_ticks_usec() - at) / ids.size())
+	for k: int in ids.size():
+		_closures[ids[k]] = made[k]
 	closures_made += ids.size()
 
-func shell_facts(catalogue: MapCatalogue, overlay: MapOverlay, id: String, buildings: BuildingIndex) -> RoomWalls:
+func shell_facts(catalogue: MapCatalogue, overlay: MapOverlay, id: String, buildings: BuildingIndex) -> ShellFacts:
 	var listed: Array[bool] = ShellFacts.listed_of(id)
 	if listed.has(true) or not prepare_walls or buildings != held_buildings():
 		closures_produced += 1
 		return ShellFacts.of(catalogue, overlay, id, buildings, listed)
 	settle_knowledge(catalogue)
-	var kept: RoomWalls = _walls.walls(id)
-	if kept != null:
+	var kept: ShellFacts = _closures.get(id)
+	if kept == null:
+		kept = ShellFacts.of(catalogue, overlay, id, buildings)
+		_closures[id] = kept
+		closures_produced += 1
+	else:
 		closures_used += 1
-		return kept
-	closures_produced += 1
-	var made: RoomWalls = ShellFacts.of(catalogue, overlay, id, buildings)
-	_walls.keep(id, made)
-	return made
+	return kept
 
 func settle_knowledge(catalogue: MapCatalogue) -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if _closed_configured != policy.configured_at or _closed_version != catalogue.layout.version:
-		_walls.lay_out(catalogue.rooms)
+		_closures.clear()
 		_closed_configured = policy.configured_at
 		_closed_version = catalogue.layout.version
 		_closed_at = policy.map_revision
@@ -434,15 +434,15 @@ func settle_knowledge(catalogue: MapCatalogue) -> void:
 func _secret_found(id: String, _direction: String) -> void:
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue if _catalogue != null else null
 	if id.is_empty() or catalogue == null:
-		_walls.forget_all()
+		_closures.clear()
 		return
 	forget_closures(catalogue, [id])
 
 func forget_closures(catalogue: MapCatalogue, found: Array[String]) -> void:
 	for room: String in found:
-		_walls.forget(room)
+		_closures.erase(room)
 	for room: String in DiscoveryNeighbours.beside(catalogue, found):
-		_walls.forget(room)
+		_closures.erase(room)
 
 func fill_now() -> void:
 	step(-1, true)
