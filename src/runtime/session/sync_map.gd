@@ -31,26 +31,22 @@ static func path_for(map: MapCatalogue) -> String:
 ## The file's rooms, in the order their indexes count. `maze` answers whether a room is a maze's (a MazeRule's
 ## is_maze(); none: no room is).
 static func rooms_of(map: MapCatalogue, maze: Callable = Callable()) -> Array[Dictionary]:
-	var ids: Array[String] = []
-	ids.assign(map.room_table.ids())
-	var index: Dictionary[String, int] = {}
-	for i: int in ids.size():
-		index[ids[i]] = i
+	var rooms: RoomTable = map.room_table
+	var terrains: PackedStringArray = rooms.column("terrain")
 	var out: Array[Dictionary] = []
-	out.resize(ids.size())
-	for i: int in ids.size():
-		var id: String = ids[i]
+	out.resize(rooms.size())
+	for i: int in rooms.size():
+		var id: String = rooms.id_at(i)
 		var in_maze: bool = maze.is_valid() and bool(maze.call(id))
-		var record: Dictionary = {"key": id, "name": map.room_table.name_of(id),
-			"desc": map.room_table.field(id, "description")}
-		var terrain: String = map.room_table.field(id, "terrain")
+		var record: Dictionary = {"key": id, "name": rooms.name_at(i), "desc": rooms.field(id, "description")}
+		var terrain: String = terrains[i]
 		if not terrain.is_empty() and terrain != "UNDEFINED":
 			record["terrain"] = terrain
-		var server: String = map.room_table.server_of(id)
+		var server: String = rooms.server_at(i)
 		if server.is_valid_int():
 			record["id"] = int(server)
 		var exits: Dictionary = {}
-		var raw: Dictionary = map.room_table.exits(id)
+		var raw: Dictionary = rooms.exits_at(i)
 		for direction: String in raw:
 			if not LETTERS.has(direction):
 				continue
@@ -59,9 +55,7 @@ static func rooms_of(map: MapCatalogue, maze: Callable = Callable()) -> Array[Di
 			if not flags.has("EXIT"):
 				continue
 			var to: Array[int] = []
-			for target: Variant in map.room_table.outgoing(id, direction):
-				if index.has(str(target)):
-					to.append(index[str(target)])
+			to.assign(rooms.leads_at(i, direction))
 			exits[LETTERS[direction]] = {"to": to, "hidden": (entry.get("door_flags", []) as Array).has("HIDDEN"),
 				"door": flags.has("DOOR"), "random": flags.has("RANDOM") or in_maze}
 		record["exits"] = exits

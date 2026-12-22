@@ -68,10 +68,11 @@ func find_rooms() -> void:
 	if query.length() >= 2:
 		var lower: String = query.to_lower()
 		var found: Array[Array] = []
-		for id: String in ports.map.catalogue().room_table.ids():
-			var named: String = ports.map.catalogue().room_table.name_of(id).to_lower()
-			if id != exact and lower in named:
-				found.append([search_rank(named, lower), named, id])
+		var rooms: RoomTable = ports.map.catalogue().room_table
+		for number: int in rooms.size():
+			var named: String = rooms.name_at(number).to_lower()
+			if lower in named and rooms.id_at(number) != exact:
+				found.append([search_rank(named, lower), named, rooms.id_at(number)])
 		found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else str(a[1]) < str(b[1]))
 		for hit: Array in found:
 			add_search_result(str(hit[2]))

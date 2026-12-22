@@ -70,10 +70,12 @@ func extents(room_shown: Callable = Callable()) -> Dictionary[int, Rect2i]:
 	var result: Dictionary[int, Rect2i] = {}
 	if _seed == null:
 		return result
-	for at: Vector3i in _seed.room_table.cells():
-		if room_shown.is_valid() and not _seed.room_table.rooms_at(at).any(func(id: String) -> bool: return bool(room_shown.call(id))):
+	for number: int in _seed.room_table.size():
+		var at: Vector3i = _seed.room_table.coordinate_at(number)
+		if result.has(at.z) and result[at.z].has_point(Vector2i(at.x, at.y)):
 			continue
-		include_cell(result, at)
+		if not room_shown.is_valid() or bool(room_shown.call(_seed.room_table.id_at(number))):
+			include_cell(result, at)
 	return result
 
 static func include_cell(bounds: Dictionary[int, Rect2i], at: Vector3i) -> void:
