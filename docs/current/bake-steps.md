@@ -188,7 +188,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | store `world_edges.world`, way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
 | 8s | ways seated | Python (`bake/layout_py`) | ~290 s | the final world files; store `land_answer`, `people`, `layout_stair`, rooms, shell, props, `way_end`, `way_shell_seat` | store `seat.baked_*`, `way_ground_seat`, `way_height` |
 | 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, 7s's receipt book | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
-| 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file but 7k's, 8w, 2p/3l files; props, `shell_room` | `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
+| 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file but 7k's and `ground.bin`, 8w, 2p/3l files; props, `shell_room` | `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
 | 8o | ground owners | Python | 5 s | world files; store `world_edges.world`, baked layout | `ground_owners.json.gz` **E** |
 | 8i | land inputs | Python | 10-13 s | world files; store baked layout | `land_inputs.bin` **E**; store tiles |
 | 8x | layout export | Python | 8-10 s | store baked layout | `layout.var`, `room_rows.bin` **E**; store `baked_export` |
@@ -460,14 +460,13 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 
 ### 8: found land and the layout
 
-- **Does**: Python (`bake/layout/transform_layout.py`, `bake/layout_py/found_tool.py`) on the final world: lays the map
-  out once to search each space's seat beside its front room, then for the game on those seats, both with the one
+- **Does**: Python (`bake/layout/transform_layout.py`) on the final world: lays the map
+  out once, searching each space's seat beside its front room on the way, with the one
   list of layers that every layout of the bake reads (`bake/shared/overlay_defaults.py`) and puts `baked_layout`,
   `baked_ground`, `baked_room` and `baked_space` pieces, plus `overlay.var` with props merged in. (`tools/found.gd land`
   is retired.)
 - **Why**: a placement that depends on the land is a bake output, never an input of the next bake (BAKE.16).
-- **Hard part**: two layouts in one run (search, load); both read every layer of that list. The second would search the same seats
-  itself, but the layout's pieces keep the searched seats (`found_placed`), so one layout moves that piece (BAKE.119).
+- **Hard part**: the whole map is laid out after any change; `8s` has laid out the same map before (BAKE.119).
 - **Tickets**: FEAT.599 (the port), FEAT.586.
 
 ### 8o, 8i, 8x: what the game reads of the layout and the land

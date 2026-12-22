@@ -351,9 +351,9 @@ push); `--no-found` and `--no-push` leave steps out.
    which `bake/surface/desolation.py` `record()` makes from the map, the two readings files and `data/vocab/desolation_words.json`
    alone, so steps 5 and 7 and every other reader (building fronts, the cover step) hold the same record of this bake.
 5. `python3 -m bake.tools.verify <release folder>` checks the finished folder (`bake/tools/verify.py`; made-up cases in `--check`).
-6. `found land` (`python3 -m bake.layout.transform_layout step --map=MAP --in=LAND_DIR --out=DIR`, Python (`bake/layout_py/found_tool.py`) on the bake's
-   folder, also in a trial): the placement answers (each space's
-   fit; a way's spots are the way records') are searched on the new land from found.json, and the same run lays the map out on them as the game draws it; the
+6. `found land` (`python3 -m bake.layout.transform_layout step --map=MAP --in=LAND_DIR --out=DIR`, Python (`bake/layout/transform_layout.py`) on the bake's
+   folder, also in a trial): lays the map out once as the game draws it, found.json's spaces each at the seat it finds beside
+   its front room (a way's spots are the way records'); the
    step puts it into the piece store, read-on-write, one piece a room, a space, a room's ground record and a field of the layout
    (`bake/layout/baked_layout.py`; FEAT.586). The ground owners and the verify's layout check read those pieces. `python3 -m
    bake.layout.transform_layout export --out=DIR` then writes the game's `layout.var` from the pieces: a row file (`bake/layout/layout_rows.py`, native values, binary only, no JSON beside

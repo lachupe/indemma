@@ -6,8 +6,8 @@ checked: 2026-10-30
 
 Background: [map knowledge](../current/map-knowledge.md) ("The found layer"), [bake pipeline](../current/bake-pipeline.md).
 `data/overlays/found.json` has ONE designated writer; nobody else commits it. Order of a release (BAKE.16 step 1): **found
-refresh -> world bake -> `found land`** (found.json holds nothing that depends on the baked land; step 8
-searches the placement answers on its own land; there is no refresh after the bake).
+refresh -> world bake -> `found land`** (found.json holds nothing that depends on the baked land; every layout
+searches the placement answers itself; there is no refresh after the bake).
 
 ## The rules stamp
 

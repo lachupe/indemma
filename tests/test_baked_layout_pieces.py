@@ -123,6 +123,23 @@ class Step(unittest.TestCase):
             self.assertNotIn("layout/places/local", tx.get(baked_layout.ROOM, "2"))
         self.assertEqual(fewer["removed"], 1)
 
+    def test_a_field_the_layout_no_longer_has_leaves_the_store_at_the_first_run(self):
+        older = state()
+        older["layout"]["a_field_of_before"] = {"space:inn": {"by": "fit"}}
+        field = "layout/a_field_of_before"
+        for stage in (baked_layout.WORLD, baked_layout.SEAT):
+            with self.subTest(stage=stage):
+                T.put(self.store, older, stage)
+                with self.store.tx() as tx:
+                    self.assertIn(field, baked_layout.Staged(tx, stage).keys(baked_layout.FIELD))
+                counts = T.put(self.store, state(), stage)
+                self.assertEqual((counts["changed"], counts["removed"]), (0, 1))
+                with self.store.tx() as tx:
+                    held = baked_layout.Staged(tx, stage)
+                    self.assertNotIn(field, held.keys(baked_layout.FIELD))
+                    self.assertEqual(baked_layout.read(held), state())
+                self.assertEqual(T.put(self.store, state(), stage)["removed"], 0)
+
     def test_the_readers_take_the_fields_they_name_from_the_store(self):
         self.step(state())
         with self.store.tx() as tx:

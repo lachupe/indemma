@@ -1845,7 +1845,7 @@
      "removed_by": "FIX.795 step 4 (a bridge's way down is GroundWays.deck_ladder()'s, in the record: no through-deck kinds, no ladder at the middle of the deck's side)"
     },
     {
-     "pattern": "\"by\"\\s*:\\s*\"stairwell\"|seat_ways\\(|seats_text\\(|found_placed[^\\n]*\"seats\"",
+     "pattern": "\"by\"\\s*:\\s*\"stairwell\"|seat_ways\\(|seats_text\\(",
      "allow": [],
      "known": [],
      "removed_by": "fix/reload-fingerprint (2026-12-03): found_land.json's stored way spots deleted; a load, a relayout and the seat read the way records alike (Storeys.resolve_vertical())"
@@ -8752,7 +8752,7 @@
    "sees": "every look, place and reading the overlay layers state for a room, as the game has them: the shipped layers merged field by field, their room keys translated to the map's ids, once, by the bake's layout step; the game merges no layers: its overlay editor saves the edits into its own layer (OverlayEdits.save) and the map shows that layer after the next bake",
    "stage": "1-2 hand and found layer",
    "owner": "tools/found_gd/layout/overlay_merge.gd:merge_layer",
-   "record": "data/world/overlay.var (OverlayBake.write in the found tool's layout hand-over, beside layout.var; read by OverlayCompiled.fill, the game's one overlay load; every key the merge cannot place is printed by the bake)",
+   "record": "data/world/overlay.var (bake/layout_py/overlay_bake.py write in the bake's layout step, beside layout.var; read by OverlayCompiled.fill, the game's one overlay load; every key the merge cannot place is printed by the bake)",
    "readers": [
     "src/shared/map/overlay_compiled.gd",
     "bake/layout_py/overlay_bake.py",
@@ -8793,8 +8793,7 @@
    "record": "",
    "readers": [
     "bake/layout_py/layout_load.py",
-    "bake/layout_rooms/solve.py",
-    "bake/layout_py/found_tool.py"
+    "bake/layout_rooms/solve.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -11349,7 +11348,7 @@
    "id": "layout.placement",
    "sees": "where every room and space stands: frames, cells, rectangles and scales, storeys and lifts, spaces and their transforms, portals and fronts, decks and bridges, elevation, trodden paths, water flow, fall cells",
    "stage": "bake (found land, release step 8)",
-   "owner": "bake/layout_py/found_tool.py:land",
+   "owner": "bake/layout/transform_layout.py:produce",
    "record": "the piece store's kinds baked_layout, baked_room, baked_space and baked_ground (encoded by bake/layout/baked_layout.py, put by bake/layout/transform_layout.py step); the game reads data/world/layout.var, the export of those pieces (bake/layout/transform_layout.py export), binary only",
    "readers": [
     "src/shared/map/baked_layout.gd",

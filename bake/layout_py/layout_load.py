@@ -21,15 +21,12 @@ class State:
         self.layout, self.catalogue, self.overlay, self.rules, self.extra = layout, catalogue, overlay, rules, extra
 
 
-def load(map_path, project, people, props=None, props_path="", bake_folder="", land=None, layers=None, found=None, fits=None,
-         found_stamps=None):
+def load(map_path, project, people, props=None, props_path="", bake_folder="", land=None, layers=None):
     """Layers 1-3 over the map seed `map_path`: `people` the people step's record, `props` the props pieces ({overlay key: entry}, None
     for no props layer) and `props_path` the name the props layer is known by (MapOverlay.sources). `land` a land step's inputs
     (land_input.of_step): its land taken where it fits the map (LayoutLand.set_land), the cave shell's rooms and its story held, as
     LayoutPipeline.load lays the map out for 6e, 6w, 8s and 8; None for 3l, which reads no land. `layers` the overlay's layers
-    (MapOverlay.shipped() where None); `found` a found layer's view laid in place of the stack's (the found tool's, parsed, bound here)
-    with its `found_stamps` (found_layer.stamps());
-    `fits` the placement answers another layout of the same map searched ({space: answer}, unbound); None, and the layout searches them."""
+    (MapOverlay.shipped() where None)."""
     catalogue = map_catalogue.Catalogue(project)
     catalogue.load_map(map_path)
     made = catalogue.godot(people)
@@ -37,8 +34,6 @@ def load(map_path, project, people, props=None, props_path="", bake_folder="", l
     made.meta["cave_shells"] = land.shell if land is not None else {}
     layout = made.props["layout"]
     overlay = overlay_load.load_files(catalogue, project, props, props_path, layers)
-    if found is not None:
-        overlay_load.lay_found(overlay, found, found_stamps, catalogue)
     overlay.props["bound_to"] = made
     data = overlay.props["data"]
     made.props["open_skies"] = overlay_load.open_skies(data)
@@ -53,7 +48,6 @@ def load(map_path, project, people, props=None, props_path="", bake_folder="", l
     rules = space_rules_load.for_load(catalogue, overlay, settings, project)
     moves = layout_found.stored_moves(catalogue, overlay.props["found"], str(rules.props["found_state"].get("state", "")))
     layout.props["found_moves"] = {"detached": moves["detached"], "under": moves["under"]} if moves["state"] == "stored" else {}
-    layout.props["found_placed"] = {"fits": layout_found.placed_fits(fits, catalogue)} if fits is not None and moves["state"] == "stored" else {}
     extra = {"moves": moves, "spaces": data["spaces"], "positions": layout_found.room_positions(data)}
     return State(layout, made, overlay, rules, extra, reading_rows.space_types(reading_rows.instance_readings(project)))
 

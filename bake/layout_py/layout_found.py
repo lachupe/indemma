@@ -1,16 +1,15 @@
 """What layers 1-3 read of found.json and the overlay for the layout: the bridges and the decks (LayoutPipeline._set_decks:
-LayoutLand.bridges_among, stored_banks, decks_among in tools/found_gd/ground/layout_land.gd), the rule's stored moves (LayoutSpaces.stored_moves),
-the placement answers step 8 searched (placed_fits) and the hand's positions (OverlayPositions.room_positions)."""
+LayoutLand.bridges_among, stored_banks, decks_among in tools/found_gd/ground/layout_land.gd), the rule's stored moves (LayoutSpaces.stored_moves) and
+the hand's positions (OverlayPositions.room_positions)."""
 from __future__ import annotations
 
 import copy
 import math
 
-from bake.layout_py import overlay_load, overlay_schema, space_ids
-from bake.layout_py.godot_values import Vector2, Vector3i, parse_json, stringify, whole_numbers
+from bake.layout_py import overlay_load
+from bake.layout_py.godot_values import Vector2, Vector3i, stringify, whole_numbers
 from bake.room_rules.room_facts import overlay as room_overlay, world
-from bake.shared import found_layer, vec32
-from bake.shared.game_file import Name
+from bake.shared import vec32
 
 DETACHED_RULE = "L-4"
 UNDER_RULE = "L-2b"
@@ -26,11 +25,6 @@ DEPTHS = {"spaces": 1, "rooms": 1, "held": 1, "facts": 2, "bake": 2}
 
 class TerrainProps(RuntimeError):
     pass
-
-
-class NotAFoundLayer(ValueError):
-    pass
-
 
 
 def found_holds(found):
@@ -148,10 +142,6 @@ def _find(values, wanted):
     return values.index(wanted) if wanted in values else -1
 
 
-def placed_fits(answers, catalogue):
-    return {Name(space_ids.bound_space_id(str(space), catalogue)): placed for space, placed in answers.items()}
-
-
 def finite_number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
@@ -181,23 +171,6 @@ def room_positions(data):
                     result.setdefault(rid, {}).setdefault("exits_at", {})[side] = Vector2(*(vec32.r(float(v)) for v in placed["at"]))
     return result
 
-
-
-def read(path):
-    """FoundLayer.read() for the bake: found.json's view (found_layer.load()) parsed as Godot parses it. Of
-    FoundLayer.validate() the header, the world, the schema, the format and the sections are checked; each space's and room's fields are
-    not (the found tool checks them on writing). A missing or unreadable file is refused (NotAFoundLayer)."""
-    try:
-        parsed = found_layer.load(path, parse=parse_json)
-    except OSError as error:
-        raise NotAFoundLayer("%s does not read (%s); run found first" % (path, error)) from None
-    except ValueError as error:
-        raise NotAFoundLayer("Invalid found JSON: %s (%s)" % (path, error)) from None
-    if not isinstance(parsed, dict) or parsed.get("world") != "mume" or parsed.get("schema") not in (overlay_schema.SCHEMA_V3, overlay_schema.SCHEMA) \
-            or not isinstance(parsed.get("found"), dict) or int(parsed["found"].get("format", FORMAT)) > FORMAT \
-            or any(section not in SECTIONS + ("world", "schema") for section in parsed):
-        raise NotAFoundLayer("%s is not a found layer this code reads" % path)
-    return parsed
 
 
 def layout_text(written):

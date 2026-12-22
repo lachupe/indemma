@@ -256,7 +256,7 @@ class Declaration(unittest.TestCase):
             self.assertEqual(needs.differences(needs.record(out), needs.now(None, project)), [("world", "input data/overlays/heights_hand.json")])
 
     def test_a_found_rewrite_of_the_header_time_leaves_the_bake_fresh(self):
-        """BAKE.16 step 1: found.json holds no land stamp and no placement answer (step 8 searches them on its own land), so only the header's
+        """BAKE.16 step 1: found.json holds no land stamp and no placement answer (every layout searches them itself), so only the header's
         time and the facts the bake does not read (found_layer.FACTS) may change under a fresh bake; a change of the `bake` section, of
         `spaces` or of a fact the bake reads is stale (FIX.972)."""
         import json
