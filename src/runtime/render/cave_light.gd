@@ -1,5 +1,8 @@
 class_name CaveLight
 extends RefCounted
+
+const FigureSize = preload("res://src/runtime/core/figure_size.gd")
+
 ## One record of the dark under rock and under a roof (FIX.796 step 1): what stands behind the rooms, the haze the far walls fade into,
 ## the void down a shaft, a ceiling lost in darkness, the deep of a way in (OpeningDark), the share of the light the water's own
 ## bright terms take (light_share()), and the carried light's strength and reach there. Every one of these reads here;
@@ -30,7 +33,7 @@ const UNSEEN_SHARE: float = 0.28
 const LANTERN: float = 1.1
 const LANTERN_POOL: float = 3.0
 const LANTERN_HANG: float = 2.0
-const LANTERN_FALLOFF: float = log(2.0) / log(sqrt(pow(LANTERN_POOL * EntityView.MANNEQUIN_HEIGHT, 2.0) + LANTERN_HANG * LANTERN_HANG) / LANTERN_HANG)
+const LANTERN_FALLOFF: float = log(2.0) / log(sqrt(pow(LANTERN_POOL * FigureSize.MANNEQUIN_HEIGHT, 2.0) + LANTERN_HANG * LANTERN_HANG) / LANTERN_HANG)
 
 ## What is behind the rooms under rock and under a roof, and the haze the far walls fade into: derived(BACKDROP_SHARE).
 const BACKDROP: Color = Color(0.0433, 0.0407, 0.0432)
