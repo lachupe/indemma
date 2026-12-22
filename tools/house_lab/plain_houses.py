@@ -183,7 +183,12 @@ def leaf_cell(leaf: dict) -> tuple[int, int]:
 def framed(design: kit_house.Design, doc: dict, fixture: plan.Fixture, middle: tuple[float, float], leaves: list[dict]) -> list[dict]:
     rows = [row for row in bree_crowns.outer_rows(doc, middle) if row["part"] != "plinth" and "/stoop-curb-" not in row["key"]]
     rows += foundation(design, fixture, middle)
+    courses = {round(row["origin"][1] - row["size"][1] / 2, 3): row["size"][1] for row in rows if row["part"] == "storey_course"}
     for row in rows:
+        between = courses.get(round(row["origin"][1] + row["size"][1] / 2, 3), 0.0) if row["part"] == "post_outside" else 0.0
+        row["size"][1], row["origin"][1] = round(row["size"][1] + between, 4), round(row["origin"][1] + between / 2, 4)
+        if row["part"] == "storey_course":
+            row["size"][0] = round(row["size"][0] - 2 * FRAME_CLEAR, 4)
         row.pop("ground", None)
         if row["part"] == "base_course" and row["key"].split("/")[-2].startswith(("jamb-", "reveal-")):
             row["size"][0] = round(row["size"][0] - 2 * FRAME_CLEAR, 4)
