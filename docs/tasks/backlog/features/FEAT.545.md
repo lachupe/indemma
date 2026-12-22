@@ -5,7 +5,11 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Client"
+stage: "in-progress"
+branch: "feat/545-if-timers-1222"
+worktree: "mume3d-c545"
+assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-c545", "branch": "feat/545-if-timers-1222", "started": "2026-12-22T01:31:42Z"}
 ---
 
 # FEAT.545 — Language core: #if, #math, #delay, #ticker, #class switch
