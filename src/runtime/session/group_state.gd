@@ -541,11 +541,9 @@ static func label_word(member: Dictionary) -> String:
 
 static func label_of(member: Dictionary) -> String:
 	var given: String = RoomChars.bare_name(member)
-	if given.is_empty():
-		given = "someone"
-	if str(member.get("type", "")).to_lower() == "you":
-		given += " (you)"
-	return given
+	if is_you(member):
+		return "you" if given.is_empty() else given + " (you)"
+	return given if not given.is_empty() else "someone"
 
 # -- Friends in a fight (TODO 12.3) -------------------------------------------------------------
 #

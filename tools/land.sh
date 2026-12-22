@@ -527,8 +527,8 @@ check_merge() {
     python3 tools/facts.py check >&2 || { note "tools/facts.py check refused the merge result (above); nothing pushed" >&2; return 1; }
   fi
   if [[ -f data/asset-provenance.json ]] \
-      && git diff --name-only "${base:-HEAD}" HEAD | grep -q -E '^data/(asset-provenance|store)\.json$|^assets/'; then
-    python3 tools/store_check.py provenance >&2 || { note "a recorded provenance hash is not the installed file's (above; FIX.605): push the pack or tools/store.sh provenance --record; nothing pushed" >&2; return 1; }
+      && git diff --name-only "${base:-HEAD}" HEAD | grep -q -E '^data/(asset-provenance|store|house_kit/materials)\.json$|^assets/'; then
+    python3 tools/store_check.py provenance >&2 || { note "a recorded hash is not the installed file's, or the house layers are not the recorded pack's (above; FIX.605): push the pack or tools/store.sh provenance --record; nothing pushed" >&2; return 1; }
   fi
 }
 

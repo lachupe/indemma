@@ -11,7 +11,6 @@ extends VBoxContainer
 # Fed by the explorer from MUME's XML markup (MMapper.Xml.Element, tag `tell`): the tells the player
 # receives -- the same element the Comms tab copies -- less the player's own ("You tell ..."). The
 # GMCP Comm.Channel.Text copy of the same speech is left to its stub, so a tell does not show twice.
-# Group talk has no tag of its own in the markup that has been seen; it waits for a live session.
 
 const HOLD_SECONDS: float = 12.0
 const FADE_SECONDS: float = 2.0

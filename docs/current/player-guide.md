@@ -79,6 +79,8 @@ a moment. Escape frees it until you press Escape again. A crosshair marks the mi
 **Drag with the left mouse button** to pan the main view. Middle drag and Shift + left drag also pan.
 Choose **Reset view** on the quick-action bar to follow your character again. You can also use the minimap’s
 View menu or type `#view reset`. Right click opens the room menu, right drag orbits and the wheel zooms.
+In high view the wheel sets two heights. Turned while you walk or run without pausing, it sets how far out the camera is on the move, for the
+rest of the session. Turned while you stand, it sets the zoom at rest. Reset view puts both back.
 
 When a room has artwork, hover over the thumbnail below the minimap to preview it or click to enlarge it.
 Use the room settings gear to switch between Classic and Modern.

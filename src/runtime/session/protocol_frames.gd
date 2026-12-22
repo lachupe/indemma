@@ -85,7 +85,7 @@ static func terminal_output(text: String, source: String = "mud", go_ahead: bool
 ## driving frontend, upstream connected, in the game); `login` and `rememberUnavailable` only when given. The core
 ## backend's shape: no `mapLoaded`, `mapName`, `mapRooms` or `mapGeneration` (MMapper's map is not read, ADR 0169).
 static func session_state(fields: Dictionary = {}) -> Array:
-	var payload: Dictionary = {"itemCommands": 7, "trade": 1, "quiet": 1, "hidden": 1, "log": 1, "viewer": "external",
+	var payload: Dictionary = {"itemCommands": 7, "trade": 1, "commandState": 1, "quiet": 1, "hidden": 1, "log": 1, "viewer": "external",
 		"upstream": "connected",
 		"echo": true, "role": "driving", "game": "playing", "rememberedAccount": null,
 		"packages": Array(SessionState.sent_packages())}

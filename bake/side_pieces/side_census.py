@@ -14,7 +14,7 @@ import math
 
 import numpy as np
 
-from bake.side_pieces import gap_rule
+from bake.side_pieces import gap_rule, side_rim
 
 
 def exempt_spans(g, ways):
@@ -42,10 +42,9 @@ LINEAR = ("wall", "fence", "log", "block", "post", "wall_broken", "fence_fallen"
 ON_LINE = 0.4
 
 
-def closing(sp, ps, k=1.0):
+def closing(sp, ps, k=1.0, floor=None):
     """The pieces that close (blocking_spans()'s rule) as columns: u, v (from their place), ar, wr, linear."""
-    keep = [p for p in ps if p.h + p.cap >= gap_rule.CLOSE_H * k and (p.lift <= 0 or p.role == "kit_wall") and p.role not in sp.NONBLOCK_ROLES
-            and p.mesh not in sp.sparse.MESHES]
+    keep = [p for p in ps if sp.closes(p, k, floor)]
     return keep, np.array([p.ar for p in keep]), np.array([max(p.wr, 1e-3) for p in keep]), \
         np.array([p.mesh in LINEAR or p.mesh.startswith("kit:") or p.role.startswith("kit_") for p in keep], bool)
 
@@ -204,10 +203,11 @@ def gaps_of(sp, g, ps, ground, ways, extra=(), kind=None, bridge_first=False, wh
     measures it."""
     us = np.arange(0.25, g.L, 0.5)
     vs = np.arange(g.lo, g.hi + 0.01, 0.5)
-    land = gap_rule.land_closed(getattr(ground, "land_of", ground), g.xy, us, vs) if len(vs) > 1 else []
+    land = [] if len(vs) < 2 else gap_rule.land_closed(getattr(ground, "land_of", ground), g.xy, us, vs) if g.floor is None \
+        else side_rim.land_over(ground, g.xy, us, vs, g.floor)
     ex = exempt_spans(g, ways) + list(extra)
-    free = gap_rule.gaps(sp.blocking_spans(ps), 0.0, g.L, land, ex)
-    cols = with_ways(g, closing(sp, ps), ways)
+    free = gap_rule.gaps(sp.blocking_spans(ps, floor=g.floor), 0.0, g.L, land, ex)
+    cols = with_ways(g, closing(sp, ps, floor=g.floor), ways)
     if kind is None or gap_rule.widest(free) >= gap_rule.GAP_MOST or barrier(g, cols := cols if whole else with_water(g, cols, ground), land, ex)[0]:
         return free, [], gap_rule.widest(free)
     line = [(a, b) for a, b in gap_rule.gaps(line_spans(g, cols, course_curve(g, kind in sp.STRAIGHT_KINDS)), 0.0, g.L, land, ex) if b - a >= gap_rule.GAP_MOST]

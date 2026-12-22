@@ -66,6 +66,7 @@ var bindings: InputBindings:
 			bindings = InputBindings.as_shipped()
 		return bindings
 var char_items: CharItemsScript
+var _carried_cut: bool = false
 var room_contents: RoomContentsScript
 var operations := Operations.new()
 var confirmed_mode: bool = false
@@ -384,7 +385,9 @@ func bind(items: CharItemsScript) -> void:
 		model.set_equipment(listed)
 		_equipment_dirty = false
 		refresh_if_open())
+	items.inventory_cut.connect(func() -> void: _carried_cut = true)
 	items.inventory_changed.connect(func(listed: Array) -> void:
+		_carried_cut = false
 		model.set_inventory(listed)
 		refresh_if_open())
 	items.container_changed.connect(func(_key: String, listing: Dictionary) -> void:
@@ -870,6 +873,8 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 			func() -> Dictionary: return {"command": "equipment"},
 			func() -> Dictionary: return {"command": "inventory"},
 			func() -> Dictionary:
+				if _carried_cut:
+					return {"error": "Item is now carried, but the list of what you carry came cut short. Choose it in Inventory to continue."}
 				var matches: Array[int] = []
 				for i: int in range(model.inventory.size()):
 					if model.inventory[i].get("name") == original.get("name"):

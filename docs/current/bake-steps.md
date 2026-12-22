@@ -45,7 +45,7 @@ begin (the map, overlays, readings into the store)
   1m 1r 2 2p props 3l 1t 3 3r            inputs: facts, people, props, the layout with no land, edges, rooms
   5                                       land, stage 1 (no ledges)
   6e 6c 6w                                planned on stage 1's land: edge answers, cave shell members, ways and ledges
-  7 7p 7v 7c 7s 7k                        world, stage 2 (ledges notched), then its tail
+  7 7p 7v 7c 7y 7s 7k                     world, stage 2 (ledges notched), then its tail; 7y verifies the land
   8s 8w 8 8o 8i 8x 8g 8f 8t 8tp 8te       on the final world: ways, layout, ground, far levels, room tiles
   9 10 11 12                              manifest, verify, place into data/world, store push
 ```
@@ -180,10 +180,11 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 7p | paint | Python | 29 s | 7's world files; store `world_meta.world`, surface inputs, constraints | `paint.bin`, `paint_ways.bin`, `corridors.bin` **E**; paint tiles |
 | 7v | ring gates | Python | 1 s | store `surface_doc.world`, way ends, sides | store `way_gate` |
 | 7c | cover and ground field | Python | 55 s | 7's files; store `world_meta.world`, paint entry, cover tiles | `cover.bin`/`.json`, `ground_field.bin`, final `world.json`/`.var` **E** |
-| 7s | side pieces | Python | 99 s | 7's files; store `world_meta.world`, `world_edges.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin`, `hand_receipts.json` **E**; side kinds, `way_wall` |
+| 7y | verify of the land | Python | 53 s | 7's, 7p's and 7c's files, 3's edges; store ledges | verdict pieces |
+| 7s | side pieces | Python | 99 s | 7's files; store `world_meta.world`, `world_edges.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin` **E**; side kinds, `way_wall`, the receipt book for 8w |
 | 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | store `world_edges.world`, way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
 | 8s | ways seated | Python (`bake/layout_py`) | ~290 s | the final world files (incl. `cave_shell.bin`); store answered edge kinds, `people`, `layout_stair`, rooms, shell, props, stage kinds | store `seat.baked_*`, `way_ground_seat`, `way_height` |
-| 8w | way records | Python | 6-10 s | store way kinds | `ways.json.gz`/`.var` **E** |
+| 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, 7s's receipt book | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
 | 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file, 8w, 2p/3l files; props | `found_land.json`, `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
 | 8o | ground owners | Python | 5 s | world files; store `world_edges.world`, baked layout | `ground_owners.json.gz` **E** |
 | 8i | land inputs | Python | 10-13 s | world files; store baked layout | `land_inputs.bin` **E**; store tiles |
@@ -194,7 +195,7 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 8tp | room tiles packed | Python | 38 s | store room tile kinds | store `room_tiles.tile`, `.tile_of` |
 | 8te | room tiles export | Python | 1 s | store room tile kinds | `room_tiles.bin` **E** |
 | 9 | manifest | Python | 7 s | every release file | `manifest.json` **E** |
-| 10 | verify | Python | 48 s | every release file, 9; store layout, ledges, far tiles | `verified.json` **E**; verdict pieces |
+| 10 | verify | Python | 18 s | every release file, 9; store 7y's verdicts, layout, ledges, far tiles | `verified.json` **E**; verdict pieces |
 | 11 | place | Python | small | every release file, 9, 10 | `data/world/` |
 | 12 | store push | shell | ~34 s (12-04) | `data/world/` | the store's world pack |
 
@@ -203,7 +204,7 @@ when its code stamp changes). Its stamp rows (RTL1, 32 bytes each; the found lay
 runtime does not re-sum them. After editing the room producer's code, rebake (8t) to see the change in baked rooms (2026-12-14,
 Bake reshaping's decision for the user to confirm).
 
-In numbers: 36 release steps; 3 start Godot: 8g and 8f by decision ([the rules of the bake](../contracts/bake-rules.md), 1.6), 8t
+In numbers: 37 release steps; 3 start Godot: 8g and 8f by decision ([the rules of the bake](../contracts/bake-rules.md), 1.6), 8t
 until it is Python (FEAT.586). 1 and 1s are authoring tools outside the release (ADR 0352); 11 and 12 are outside the folder rule.
 
 ## 3. The steps
@@ -421,7 +422,7 @@ One run of `tools/world_bake.py` (tier `release-land`: `--lean-land --snapshots 
 - **Tickets**: FEAT.107 (the resume), FEAT.604 (the tail split), FEAT.586 (keep and runs into the store: branches
   `feat/bake-586-step5-keep`, `feat/bake-586-step5-handoffs`).
 
-### 7p, 7v, 7c, 7s, 7k: the tail of stage 2
+### 7p, 7v, 7c, 7y, 7s, 7k: the tail of stage 2
 
 Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 
@@ -431,6 +432,8 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 - **7c cover** (`bake/surface/cover_stage.py`): each open room's ground from its reading, filled from its neighbours and its
   area's vote, spread to cells, voted regionally (FEAT.290); then the ground field per tile (PERF.62), and the final
   `world.json`/`.var`.
+- **7y verify of the land** (`bake/tools/verify.py --stage=land`): every check whose files are finished here (29 of 41), so a bad
+  land stops the bake before the side pieces, the cave shell, the far levels and the room tiles. It writes verdicts only.
 - **7s side pieces** (`bake/side_pieces/side_pieces.py`): wall modules, rocks and hedges along every composed side, each
   standing on the final land (about 550,000 pieces), the frames' land, the way walls, the hand receipts. Per side key,
   resumable from checkpoints.
@@ -451,6 +454,9 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 
 - **Does**: `ways.json.gz`/`.var`, the game's way records, from every way piece laid over each other
   (`bake/ways/way_export.py`). An exporter: it writes and decides nothing.
+- **Hand receipts**: takes 7s's receipt book from the store, adds the answer of every way line (`bake/ways/way_receipts.py`, read
+  from the finished records) and writes `hand_receipts.json`, the only step that does. Step 8 does not read it: a changed receipt
+  does not wake the layout.
 
 ### 8: found land and the layout
 
@@ -504,8 +510,10 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
   of the code it ran and the data it read (its `in/done/<tag>.json`, the `("done", "*")` read); it runs again when one of
   those records moved.
 - **10** (`bake/tools/verify.py`): reads every output back as the game will and checks it (sums, floors, doors, ledges,
-  pits, layout, far tiles). Each check's verdict is a piece, reused where the check's code and reads are unchanged. A pass
-  writes `verified.json`.
+  pits, way records, sides, receipts, frames' water, layout, far tiles). Each check's verdict is a piece, reused where the check's code and reads are unchanged. The land's
+  checks ran in 7y: 10 reads their verdicts back, and a verdict missing or made on other files fails (`checks.Judged`). A pass
+  writes `verified.json`. A new check gets its row in `data/verify_bands.json`: only 7y and 10 read it, while `data/count_bands.json`
+  is an input of steps 5 and 7, and a change of it bakes the land again.
 - **11** (`bake/place.py`): copies the release into `data/world/.next` and renames the files in one by one, `manifest.json`
   and `verified.json` last; a half-placed world has no stamp, and `tools/store_check.py world-pending` refuses it.
 - **12**: `tools/store.sh push`.
@@ -524,7 +532,7 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 | The sandbox (bwrap) and folder checks | steps read each other's scratch and the last release | Yes. They cost 0.4-5 s a step and have caught real breaks. |
 | The overlay stack, hand layers, found layer | Authored changes are reversible and traceable. The map seed owns the grid. | Yes. Authoring owns the refresh (ADR 0352). |
 | float32 exactness in ports | a port proves byte equality with the Godot it replaces | Only during the switch. After it, only where the game still computes the same fact live. |
-| Non-release tiers of `world_bake.py` | the baseline, the quick world, the in-process tail | Doubtful: two code paths for one job. |
+| Non-release tiers of `world_bake.py` | the baseline, the in-process tail | Doubtful: two code paths for one job. |
 | Two incremental frameworks | the transformer driver came first, `Dirty` later | One would do. |
 | JSON beside binary twins | tools read JSON, the game reads `.var` (ADR 0262) | Open in ADR 0328: list per exporter which JSON a tool really needs. |
 | Declarations in five places | `RELEASE_STEPS`, `folders.json`, `STEP_CODE`, `bake_inputs.INPUTS`, `manifest.OUTPUTS` | Each is checked, but a new step touches all five. |
@@ -539,10 +547,10 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
    `--keep/--kept`, the snapshot runs, `--from-stage`, the second planes pass and the `planes.land`/`planes.world` split.
    Why: about 415 s of a cold release and the hardest hand-offs (pickles of a whole `BakeContext`). Effort: large; needs the
    6w port first. Risk: high (6e's answers and 6c come from stage 1's land; their order must be rethought).
-3. **Retire the non-release paths of `world_bake.py`.** The `baseline-*` and `quick` tiers, `--surface quick|off`,
+3. **Retire the non-release paths of `world_bake.py`.** The `baseline-*` tiers, `--surface quick|off`,
    `--planes-faces misty|off`, `--surface-cache`, the in-process tail without `--tail-steps`, the scratch ways store. Why:
-   two systems side by side (AGENTS principle 1); only the release path is the product. Effort: medium (`bake/baseline.sh`,
-   `tools/height_quick_world.sh` and the `@quick` tests move to `release.sh --out` or go). Risk: low to medium.
+   two systems side by side (AGENTS principle 1); only the release path is the product. Effort: medium (`bake/baseline.sh`
+   moves to `release.sh --out` or goes). Risk: low to medium.
 4. **The file caches into the store.** The story cache, the Arda cache, the surface keep, the snapshot runs, the
    `bake-calls`/`bake-tasks` call caches: each has its own key and its own folder. Why: ADR 0328 decision 3; each is a place
    a stale result can hide. Effort: medium; in progress on the FEAT.586 branches. Risk: medium (resume must stay byte-equal).

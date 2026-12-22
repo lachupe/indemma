@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 
 from bake.room_rules import model_doors, model_pool, wall_kits
+from bake.room_rules.side_records import kit_house
 from bake.shared.common import PROJECT
 from bake.room_rules.room_facts import overlay, presentation as p, words
 from bake.shared import keyed_table
@@ -288,10 +289,14 @@ def offers(model, front_side, sides):
     return all(model_doors.model_face(front_side, side) in doorways for side in sides)
 
 
-def family(model):
+def looks_of(model):
     table = pieces()
-    looks = {look for name, path in keyed_table.column(table, "path").items() if str(path) == model
-             for look in keyed_table.value(table, name, "entrance", "looks", default=()) or ()}
+    return {look for name, path in keyed_table.column(table, "path").items() if str(path) == model
+            for look in keyed_table.value(table, name, "entrance", "looks", default=()) or ()}
+
+
+def family(model):
+    table, looks = pieces(), looks_of(model)
     return sorted({str(table[name].get("path", "")) for look in looks for name in pieces_of(look)} - {model})
 
 
@@ -321,23 +326,49 @@ def fit(model, front, ways, seed, kin, storeys=0):
     return {"model": "", "front": front, "by": "no model offers a doorway on %s" % ", ".join(sides)}
 
 
+def ground_rooms(w, rooms, ways):
+    out = [(w.sky.look_sky(to) != "open", w.layout.storey_of(room)) for room, _direction, to in ways if to in w.catalogue.rooms]
+    level = min(out)[1] if out else min((w.layout.storey_of(room) for room in rooms), default=0)
+    return [room for room in rooms if w.layout.storey_of(room) == level]
+
+
 def standing(w, rid):
     return standing_for(w, w.layout.house(rid) or [rid], w.layout.house_facing(rid))
 
 
-def standing_for(w, rooms, front):
+def asked_for(w, rooms):
     for room in rooms:
-        model = building_model(w, room)
+        model = building_model(w, room) if room in w.catalogue.rooms else ""
         if model:
-            if bool(w.resolve(room).get(overlay.HOUSE_MODEL_BY_HAND, False)) and str(w.resolve(room).get("house_model", "")) == model:
-                return {"model": model, "front": front, "by": "hand"}
-            choice = fit(model, front, exit_ways(w, rooms), room, family(model), storey_span(w, rooms))
-            if choice["front"] is not front:
-                turned = choice["front"]
-                entry = w.catalogue.exits_of(turned["room"]).get(turned["dir"], {})
-                turned["door"] = "DOOR" in entry.get("flags", ())
-            return choice
-    return {"model": "", "front": {}, "by": ""}
+            return room, model
+    return "", ""
+
+
+def builders(w, rooms):
+    ours = p.region_around(w, rooms) in DUNLAND_REGIONS or any(w.people.kit_culture(room) == DUNLAND_CULTURE for room in rooms)
+    return DUNLAND_CULTURE if ours else ""
+
+
+def standing_for(w, rooms, front):
+    room, model = asked_for(w, rooms)
+    if not model:
+        return {"model": "", "front": {}, "by": ""}
+    if bool(w.resolve(room).get(overlay.HOUSE_MODEL_BY_HAND, False)) and str(w.resolve(room).get("house_model", "")) == model:
+        return {"model": model, "front": front, "by": "hand"}
+    ways = exit_ways(w, rooms)
+    ground = ground_rooms(w, rooms, ways)
+    ways = [way for way in ways if way[0] in ground]
+    choice = fit(model, front, ways, room, family(model), storey_span(w, rooms))
+    if not choice["model"]:
+        names = " ".join(words.room_words(w.catalogue, r)["name"] for r in ground).lower()
+        design = kit_house.design_of(w, ground, sorted(looks_of(model)), named_house("", names), front, ways, builders(w, ground))
+        if design:
+            return {"model": kit_house.file_of(design), "front": front, "by": "kit"}
+    if choice["front"] is not front:
+        turned = choice["front"]
+        entry = w.catalogue.exits_of(turned["room"]).get(turned["dir"], {})
+        turned["door"] = "DOOR" in entry.get("flags", ())
+    return choice
 
 
 def standing_model(w, rid):

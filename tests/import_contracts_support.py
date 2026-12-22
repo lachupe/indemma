@@ -54,6 +54,33 @@ def dotted(node):
     return ".".join(reversed(parts))
 
 
+def _indexed(tree):
+    """(nodes, parents, scopes) of `tree` in one walk, in ast.walk()'s order: every node with fields, {id(node): its parent} and {id(node): the
+    innermost function around it} of those inside one."""
+    nodes, parents, scopes = [tree], {}, {}
+    for node in nodes:
+        inner = node if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) else scopes.get(id(node))
+        for field in node._fields:
+            value = getattr(node, field, None)
+            for child in value if isinstance(value, list) else (value,):
+                if isinstance(child, ast.AST) and child._fields:
+                    parents[id(child)] = node
+                    if inner is not None:
+                        scopes[id(child)] = inner
+                    nodes.append(child)
+    return nodes, parents, scopes
+
+
+def _statements(tree):
+    """Every statement of `tree`, at any depth."""
+    stack = list(tree.body)
+    while stack:
+        node = stack.pop()
+        yield node
+        for field in ("body", "orelse", "finalbody", "handlers", "cases"):
+            stack += getattr(node, field, ())
+
+
 def module_name(rel):
     return rel[:-3].replace("/", ".").removesuffix(".__init__")
 
@@ -65,12 +92,13 @@ class Source:
         self.rel = rel
         self.name = module_name(rel)
         self.tree = ast.parse(text, rel)
+        self.nodes, self.parents, self.scopes = _indexed(self.tree)
         self.known = known
         self.packages = packages
         self.imports = {}
         self.aliases = {}
         package = self.name if rel.endswith("__init__.py") else self.name.rpartition(".")[0]
-        for node in ast.walk(self.tree):
+        for node in self.nodes:
             if isinstance(node, ast.Import):
                 for alias in node.names:
                     full = self.full(alias.name)
@@ -120,11 +148,8 @@ class Source:
             return min(held) if held else None
         return None
 
-    def is_module(self, node):
-        """Whether `node` names a module: an imported module, or an attribute chain on one that is itself a module."""
-        name = dotted(node)
-        if not name:
-            return False
+    def is_module(self, name):
+        """Whether the dotted `name` is a module: an imported module, or an attribute chain on one that is itself a module."""
         head, _dot, rest = name.partition(".")
         if head not in self.imports:
             return False
@@ -133,11 +158,11 @@ class Source:
             return module + "." + attr + ("." + rest if rest else "") in self.known
         return not rest or module + "." + rest in self.known or module not in self.known
 
-    def module_of(self, node):
-        """The full name of the module `node` names (is_module()), else None."""
-        if not self.is_module(node):
+    def module_of(self, name):
+        """The full name of the module the dotted `name` is (is_module()), else None."""
+        if not self.is_module(name):
             return None
-        head, _dot, rest = dotted(node).partition(".")
+        head, _dot, rest = name.partition(".")
         module, attr = self.imports[head]
         return ".".join(p for p in (module, attr, rest) if p)
 
@@ -167,7 +192,7 @@ def load(root, runners=()):
 
 
 IMPORT_READS_DRIVER = r"""
-import importlib, importlib.util, json, os, sys
+import collections, gc, importlib, importlib.util, json, os, pickle, sys
 root = os.path.realpath(sys.argv[1])
 jobs = int(sys.argv[2])
 asked = json.loads(sys.stdin.read())
@@ -188,10 +213,25 @@ for outside in asked["outside"]:
 sys.stdout.flush()
 os.dup2(answer, 1)
 seen = []
+parsed = {}
+gave = []
+
+
+class Plain(pickle.Pickler):
+    def reducer_override(self, value):
+        return (dict, (dict(value),)) if type(value) is collections.defaultdict else NotImplemented
 
 
 def hook(event, args):
-    if event != "open" or "bake.shared.code_ran" in sys.modules or not isinstance(args[0], (str, bytes)):
+    if event != "open":
+        return
+    if "bake.shared.code_ran" in sys.modules:
+        table = getattr(sys.modules["bake.shared.code_ran"], "_PARSED", None)
+        if table is not None and not gave:
+            gave.append(table)
+            table.update(parsed)
+        return
+    if not isinstance(args[0], (str, bytes)):
         return
     mode, flags = args[1], args[2]
     if any(c in mode for c in "wax+") if isinstance(mode, str) else flags & (os.O_WRONLY | os.O_RDWR):
@@ -202,6 +242,7 @@ def hook(event, args):
 
 
 sys.addaudithook(hook)
+gc.disable()
 found, running, todo = {}, {}, sorted(names, reverse=True)
 while todo or running:
     while todo and len(running) < jobs:
@@ -218,15 +259,19 @@ while todo or running:
                 failed = None
             except BaseException as error:
                 failed = "%s: %s" % (type(error).__name__, error)
-            os.write(write, json.dumps([sorted(set(seen)), failed]).encode())
+            made = {path: held for table in gave for path, held in table.items() if path not in parsed}
+            with os.fdopen(write, "wb") as handle:
+                Plain(handle).dump([sorted(set(seen)), failed, made])
             os._exit(0)
         os.close(write)
         running[pid] = (name, read)
-    pid, _status = os.wait()
-    name, read = running.pop(pid)
-    data = b"".join(iter(lambda: os.read(read, 1 << 16), b""))
-    os.close(read)
-    read_before, failed = json.loads(data) if data else ([], "no answer")
+    pid, (name, read) = next(iter(running.items()))
+    del running[pid]
+    with os.fdopen(read, "rb") as handle:
+        data = handle.read()
+    os.waitpid(pid, 0)
+    read_before, failed, made = pickle.loads(data) if data else ([], "no answer", {})
+    parsed.update(made)
     if read_before or failed:
         found[name] = {"read": read_before, "failed": failed}
 print(json.dumps(found, sort_keys=True))
@@ -243,9 +288,10 @@ def modules_under(root, folder="bake"):
     return sorted(out)
 
 
-def tools_libraries(root):
+def tools_libraries(root, sources=None):
     """The dotted names (as the steps' sys.path finds them: tools/ on it) of the tools modules a module of bake/, tools/ or tests/ imports by
-    name: the tools libraries. A tools file no source imports is a script, run as __main__."""
+    name: the tools libraries. A tools file no source imports is a script, run as __main__. `sources`: those already
+    parsed ({rel: Source})."""
     tools = set(modules_under(os.path.join(root, "tools"), "."))
     found = set()
     for folder in ("bake", "tools", "tests"):
@@ -253,12 +299,15 @@ def tools_libraries(root):
             for name in names:
                 if not name.endswith(".py"):
                     continue
-                with open(os.path.join(base, name), encoding="utf-8") as handle:
-                    try:
-                        tree = ast.parse(handle.read())
-                    except SyntaxError:
-                        continue
-                for node in ast.walk(tree):
+                path = os.path.join(base, name)
+                parsed = (sources or {}).get(os.path.relpath(path, root).replace(os.sep, "/"))
+                if parsed is None:
+                    with open(path, encoding="utf-8") as handle:
+                        try:
+                            tree = ast.parse(handle.read())
+                        except SyntaxError:
+                            continue
+                for node in _statements(parsed.tree if parsed is not None else tree):
                     if isinstance(node, ast.Import):
                         said = [alias.name for alias in node.names]
                     elif isinstance(node, ast.ImportFrom) and not node.level and node.module:
@@ -279,7 +328,8 @@ def import_reads(root, names, outside=(), jobs=4):
     """{module: {"read": [the project data files (under `root`, no code) it opened before bake.shared.code_ran was loaded], "failed": why its
     import failed, or None}} of the modules `names`, each imported in a process forked from one that imported nothing of the project (only
     the modules `outside` that are the standard library's or installed packages', loaded once before the forks: outside_imports()); a module that read none and
-    imported is left out."""
+    imported is left out. code_ran's own parses of the project's files go on to the later forks: each holds its file's stamp, and it asks again
+    where that moved."""
     asked = {"names": sorted(names), "outside": sorted(outside)}
     done = subprocess.run([sys.executable, "-c", IMPORT_READS_DRIVER, root, str(jobs)], input=json.dumps(asked), cwd=root, check=True,
                           capture_output=True, text=True, env=dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1"))
@@ -396,7 +446,7 @@ def mutations(sources, runners=(), scope=None):
         if not _in(rel, scope):
             continue
         decorators = set()
-        for node in ast.walk(source.tree):
+        for node in source.nodes:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 decorators |= {id(d) for d in node.decorator_list}
         nodes = import_time(source.tree)
@@ -423,29 +473,7 @@ def mutations(sources, runners=(), scope=None):
     return sorted(set(out))
 
 
-def _enclosing_functions(tree):
-    """{id(node): the innermost function around it} of every node of `tree` inside a function."""
-    out = {}
-    stack = [(tree, None)]
-    while stack:
-        node, scope = stack.pop()
-        inner = node if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) else scope
-        for child in ast.iter_child_nodes(node):
-            if inner is not None:
-                out[id(child)] = inner
-            stack.append((child, inner))
-    return out
-
-
 VALUES = (ast.Name, ast.Attribute, ast.Subscript, ast.Call)
-
-
-def _parents(tree):
-    parents = {}
-    for node in ast.walk(tree):
-        for child in ast.iter_child_nodes(node):
-            parents[id(child)] = node
-    return parents
 
 
 SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
@@ -493,12 +521,14 @@ class Modules:
     def __init__(self, sources, runners):
         self.sources = sources
         self.runners = runners
-        self.parents = {rel: _parents(source.tree) for rel, source in sources.items()}
-        self.scopes = {rel: _enclosing_functions(source.tree) for rel, source in sources.items()}
+        self.parents = {rel: source.parents for rel, source in sources.items()}
+        self.scopes = {rel: source.scopes for rel, source in sources.items()}
         self.tops = {rel: _top_functions(source.tree) for rel, source in sources.items()}
         self.by_id = {(rel, id(node)): node for rel, tops in self.tops.items() for node in tops.values()}
         self.by_module = {source.name: rel for rel, source in sources.items()}
-        values = {rel: [node for node in ast.walk(source.tree) if isinstance(node, VALUES)] for rel, source in sources.items()}
+        self.heads = {rel: {name for name, (module, _attr) in source.imports.items() if project(module)} for rel, source in sources.items()}
+        self.returning = set()
+        values = {rel: self._candidates(source) for rel, source in sources.items()}
         self.names = {}
         self.returners = {}
         self.lost = {}
@@ -509,10 +539,30 @@ class Modules:
             self.lost = {}
             self.held_by = {}
             for rel, nodes in values.items():
-                for node in nodes:
+                heads = self.heads[rel]
+                for node, head, called in nodes:
+                    if head not in heads if called is None else called not in self.returning:
+                        continue
                     held = self.modules(rel, node)
                     if held:
                         changed |= self._follow(rel, node, held)
+
+    def _candidates(self, source):
+        """[(node, head, called)] of the nodes that may hold a module: a name or chain once its `head` is a project import or a followed name
+        (self.heads), a call once a function named `called` returns one (self.returning), and `sys.modules[__name__]`."""
+        out = []
+        for node in source.nodes:
+            if isinstance(node, (ast.Name, ast.Attribute)):
+                name = dotted(node) if isinstance(node.ctx, ast.Load) else None
+                if name:
+                    out.append((node, name.partition(".")[0], None))
+            elif isinstance(node, ast.Call):
+                if isinstance(node.func, (ast.Name, ast.Attribute)):
+                    out.append((node, None, (source.canonical(node.func) or node.func.attr).rpartition(".")[2]))
+            elif isinstance(node, ast.Subscript) and source.canonical(node.value) == "sys.modules" and own_module(node.slice):
+                self.heads[source.rel].add(node)
+                out.append((node, node, None))
+        return out
 
     def enclosing(self, rel, node):
         return self.scopes[rel].get(id(node))
@@ -558,7 +608,7 @@ class Modules:
         module, attr = source.imports[head]
         parts = ([attr] if attr is not None else []) + (rest.split(".") if rest else [])
         if module not in self.by_module:
-            return source.module_of(ast.parse(name, mode="eval").body)
+            return source.module_of(name)
         return self._walk(module, parts)
 
     def modules(self, rel, node):
@@ -625,6 +675,10 @@ class Modules:
         return self.by_id.get(key)
 
     def _add(self, table, key, held):
+        if table is self.names:
+            self.heads[key[0]].add(key[2])
+        else:
+            self.returning.add(self.by_id[key].name)
         before = table.setdefault(key, set())
         if held <= before:
             return False
@@ -687,7 +741,7 @@ def _binds(function, name):
     """Whether a function binds `name` itself (a parameter or a store not declared global), shadowing the module's."""
     declared = getattr(function, "global_names", None)
     if declared is None:
-        declared = function.global_names = {name for n in ast.walk(function) if isinstance(n, ast.Global) for name in n.names}
+        declared = function.global_names = {name for n in _statements(function) if isinstance(n, ast.Global) for name in n.names}
     return name not in declared and name in _bound_here(function)
 
 
@@ -702,7 +756,7 @@ def dynamic_reads(sources, runners=(), scope=None):
     for rel, source in sources.items():
         if not _in(rel, scope):
             continue
-        for node in ast.walk(source.tree):
+        for node in source.nodes:
             said = None
             if isinstance(node, ast.ImportFrom) and any(alias.name == "*" for alias in node.names):
                 said = "from %s import *" % node.module
@@ -908,7 +962,9 @@ def python_starts(sources, skip=(), scope=None):
     for rel, source in sources.items():
         if not _in(rel, scope) or rel in skip:
             continue
-        scopes = [n for n in ast.walk(source.tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))] + [source.tree]
+        if not any(isinstance(node, ast.Call) and _start_call(source, node) for node in source.nodes):
+            continue
+        scopes = [n for n in source.nodes if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))] + [source.tree]
         seen = set()
         for scope_node in scopes:
             if "%s::%s" % (rel, getattr(scope_node, "name", "")) in skip:

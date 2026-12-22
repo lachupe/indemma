@@ -678,6 +678,7 @@ class TheNewReads(AnEdit):
         before = inputs_of(spec)
         layout = copy.deepcopy(before.layout)
         layout["5"]["edge_rooms"][SIDES.index("east")] = [["7"], ["8"]]
+        layout["7"]["centre"] = [layout["7"]["centre"][0] + 0.5, layout["7"]["centre"][1] + 5.0]
         before = before.edited(layout=layout)
         after = sized(before, "5", True)
         base = per_room.run(tool.step_of(before))

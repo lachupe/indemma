@@ -91,10 +91,17 @@ func run() -> void:
 func numeric_label_member_through_link(window: GroupWindow, state: GroupState) -> void:
 	var link := MumeLink.new()
 	state.clear()
+	var lines: Array[String] = []
+	state.event.connect(func(text: String) -> void: lines.append(text))
 	state.listen(link)
-	link.receive(Protocol.GROUP_SET + ' [{"id": 1, "name": "Tester", "type": "you", "mapid": 117080}]')
+	link.receive(Protocol.GROUP_SET + ' [{"bashed":false,"blind":false,"hungry":false,"id":1,"poison":false,"sanctuary":false,"slept":false,"snared":false,"thirsty":false,"type":"you","waiting":false,"wound":false}]')
+	check(lines == ["The group: you"], "MUME names no name for the player's own entry, and the Group tab says you: %s" % [lines])
 	link.receive(Protocol.GROUP_ADD + ' {"id": 42, "name": "Gandalf", "label": 1, "type": "ally", "hp": 180, "maxhp": 220, "hp-string": "hurt", "mana": 90, "maxmana": 100, "mp": 120, "maxmp": 140, "mapid": 117080, "room": "Lodging Foyer"}')
 	link.receive(Protocol.GROUP_UPDATE + ' {"id": 42, "position": "standing", "mapid": 117080}')
+	link.receive(Protocol.GROUP_UPDATE + ' {"id":42,"waiting":true}')
+	link.receive(Protocol.GROUP_UPDATE + ' {"id":42,"mana":136,"mana-string":"burning","waiting":false}')
+	check(lines.size() >= 3 and lines[1] == "Gandalf joins the group." and not "someone" in "\n".join(lines),
+		"the updates after the join keep the name in the Group tab: %s" % [lines])
 	check(link.decoder.drops.get(ProtocolDecoder.DROP_BAD_SHAPE, 0) == 0,
 		"numeric label in Group.Add is not dropped: %s" % str(link.decoder.drops))
 	check(state.members.has(42) and GroupState.label_of(state.members[42]) == "Gandalf"

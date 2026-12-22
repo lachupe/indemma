@@ -28218,7 +28218,8 @@
 			"added": "2026-11-19",
 			"notes": [
 				"150 credits (10 x 15), jobs trees1119-001..010, raw models kept in keep/meshy/trees-1119/; never decimated, smoothing angle 35.",
-				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/trees-1119.json."
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/trees-1119.json.",
+				"Tree_Broad_Oak_LOD1.glb and _LOD2.glb: made from Tree_Broad_Oak.glb with tools/blender/tree_levels.py (FEAT.321, 2026-12-22) and installed with tools/plant_levels.py; they draw patches of its own sheet."
 			],
 			"imported": "assets/props/meshy-trees-1119",
 			"files": [
@@ -28256,6 +28257,16 @@
 					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak.glb",
 					"bytes": 790216,
 					"sha256": "2061a53e861697f59fd85e6ce16f812767a91d8e148671e6513e5714e34b4c43"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD1.glb",
+					"bytes": 142128,
+					"sha256": "3af26d6ecf2ca098e5333764f794049d574106a5cbb3500711b75742c30399b7"
+				},
+				{
+					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_LOD2.glb",
+					"bytes": 22332,
+					"sha256": "058392019c6b13a900195d46317eabc29454a5b5aa79e4a91c99837e2a6db3e6"
 				},
 				{
 					"path": "assets/props/meshy-trees-1119/Tree_Broad_Oak_Image_0.jpg",
@@ -32987,6 +32998,460 @@
 					"bytes": 896470,
 					"sha256": "6986dc718c8e25be62e56f30533291b960325f76cebcde002a78ac091e53ee4d"
 				}
+			]
+		},
+		{
+			"id": "house-parts",
+			"name": "House kit parts",
+			"author": "modelled by the project with tools/blender/house_parts.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-21",
+			"notes": [
+				"Geometry, coordinates and vertex shade only, no picture. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/house_parts.py -- --out assets/house_parts",
+				"The user, 2026-12-21, on parts modelled in Blender: \"YES, please. At least as standins, this for sure works better then procedural parts.\""
+			]
+		},
+		{
+			"id": "house-materials-2026-12-22",
+			"name": "House materials: 14 CC0 surface sets of Poly Haven and ambientCG",
+			"author": "Poly Haven (polyhaven.com) and ambientCG (Lennart Demes)",
+			"url": "https://polyhaven.com/license ; https://docs.ambientcg.com/license/",
+			"license": "CC0 1.0 Universal",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_materials",
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-22",
+			"sources": [
+				{
+					"id": "worn_mossy_plasterwall",
+					"url": "https://polyhaven.com/a/worn_mossy_plasterwall",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "worn_mossy_plasterwall_ao_1k.jpg",
+							"sha256": "30f327c8c3885567c816d20ee88a6476baed0e62eed03afce6d85e751df42a57"
+						},
+						{
+							"name": "worn_mossy_plasterwall_diff_1k.jpg",
+							"sha256": "415cbcbe8f70269569aa4f2f1efc13ca1bd5f2fabc791dff428ef0fa243e1e9e"
+						},
+						{
+							"name": "worn_mossy_plasterwall_disp_1k.jpg",
+							"sha256": "2c5be543964bc8a9b09c16b9ef4ba8de709f4f51db2c7028688cc88a0d924f41"
+						},
+						{
+							"name": "worn_mossy_plasterwall_nor_gl_1k.jpg",
+							"sha256": "0fdf1e22066c4f6fc2c820ae9b11aa5f9ea6ea131ccf3abb65f37251ab9f6a5d"
+						},
+						{
+							"name": "worn_mossy_plasterwall_rough_1k.jpg",
+							"sha256": "b33938d0ac7889b7b8580b8e3920958c0aa13a1154d6ad783676a540afd628e9"
+						}
+					]
+				},
+				{
+					"id": "rough_wood",
+					"url": "https://polyhaven.com/a/rough_wood",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "rough_wood_ao_1k.jpg",
+							"sha256": "52c7b7fc1f9024f740598f4368520b933e674bee4187d1b37e67248935b9bb28"
+						},
+						{
+							"name": "rough_wood_diff_1k.jpg",
+							"sha256": "abc46d8e3163d911220f4ec3a4043b68d2b0c6d750513f80871211acfefb2a98"
+						},
+						{
+							"name": "rough_wood_disp_1k.jpg",
+							"sha256": "054517a8996fc361cbc390250af27d3b45941213738b18462db16ae23c7649f7"
+						},
+						{
+							"name": "rough_wood_nor_gl_1k.jpg",
+							"sha256": "3d1c6f098b66d93e52071b41834dd14a424d8cd2f7c4130c62dc062acfa65011"
+						},
+						{
+							"name": "rough_wood_rough_1k.jpg",
+							"sha256": "4e9ea9962a7e8b69057937e6723c4b0134b949c1ee5cdb5f3687a54113027b09"
+						}
+					]
+				},
+				{
+					"id": "old_planks_02",
+					"url": "https://polyhaven.com/a/old_planks_02",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "old_planks_02_ao_1k.jpg",
+							"sha256": "dc118fb024a1c3361a408ee5fbce8de9ee307bca388e5ec46a6ae2b4768e3c20"
+						},
+						{
+							"name": "old_planks_02_diff_1k.jpg",
+							"sha256": "fda6019406a61ce5eb0ccb1cb92fd8f196eca6421cb2e118791ffa51ea005d45"
+						},
+						{
+							"name": "old_planks_02_disp_1k.jpg",
+							"sha256": "b327ed31d18d0b57bf51cca07ada54d074a6354410e444963284c63575f85866"
+						},
+						{
+							"name": "old_planks_02_nor_gl_1k.jpg",
+							"sha256": "751ead379865a80c03df8e893afe6dfd918acdaaaa5c3a486b006716bbddbe74"
+						},
+						{
+							"name": "old_planks_02_rough_1k.jpg",
+							"sha256": "2f1d087fe0b48d6723273ac1857dad45f6edecc04513c48852a7da4643246061"
+						}
+					]
+				},
+				{
+					"id": "weathered_brown_planks",
+					"url": "https://polyhaven.com/a/weathered_brown_planks",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "weathered_brown_planks_ao_1k.jpg",
+							"sha256": "c7bb635f609726d19f180cfb2c9bc149b490847ac2823ffa59718cbdfc4779b7"
+						},
+						{
+							"name": "weathered_brown_planks_diff_1k.jpg",
+							"sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29"
+						},
+						{
+							"name": "weathered_brown_planks_disp_1k.jpg",
+							"sha256": "14b0732dad5b62843649ed3960b0471fedf553f7670bc1040584f36a5973f20d"
+						},
+						{
+							"name": "weathered_brown_planks_nor_gl_1k.jpg",
+							"sha256": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393"
+						},
+						{
+							"name": "weathered_brown_planks_rough_1k.jpg",
+							"sha256": "b80c45969d8299ca5f21de969f0269138a5e3e78e51fc911af809683d99c5bc9"
+						}
+					]
+				},
+				{
+					"id": "Planks037A",
+					"url": "https://ambientcg.com/view?id=Planks037A",
+					"licence": "https://docs.ambientcg.com/license/",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "Planks037A_1K-JPG_AmbientOcclusion.jpg",
+							"sha256": "76cfcee8f80cc834af9ca7da7d9da2949e3e7ca2c18123132d9b2e9f598d26a3"
+						},
+						{
+							"name": "Planks037A_1K-JPG_Color.jpg",
+							"sha256": "e584e1db148c27a4185b5e2397b1bc708beaab2ee88fc46f938ba65fd56d33bc"
+						},
+						{
+							"name": "Planks037A_1K-JPG_Displacement.jpg",
+							"sha256": "b58ddcfbd49486732e6831577004a4a054e3ad1abc43cf7c7677b02402c57f51"
+						},
+						{
+							"name": "Planks037A_1K-JPG_NormalGL.jpg",
+							"sha256": "eff680947108272c090927344cca34e5e92140ee2274d48bc843e8262731aaa4"
+						},
+						{
+							"name": "Planks037A_1K-JPG_Roughness.jpg",
+							"sha256": "b90f02676f75f1b82dd00d7568c436095846b9006117aac14be80d2449a50df3"
+						}
+					]
+				},
+				{
+					"id": "roof_slates_02",
+					"url": "https://polyhaven.com/a/roof_slates_02",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "roof_slates_02_ao_1k.jpg",
+							"sha256": "ad482f2bd892d5605921010bfdfb62bfeb34058c5844fb7a29b46bcef50aa96e"
+						},
+						{
+							"name": "roof_slates_02_diff_1k.jpg",
+							"sha256": "de3d2729ab385c5f7dd7106d3b435c737f6d2c3ea8883cea37de53cec2a34867"
+						},
+						{
+							"name": "roof_slates_02_disp_1k.jpg",
+							"sha256": "7a75aab66664bc54dc16506cad0fb135216a3139d700637decca01426d6a203e"
+						},
+						{
+							"name": "roof_slates_02_nor_gl_1k.jpg",
+							"sha256": "32be0c0ba1565856156a315dc98a773d72f1a03415930657b8a8ad62bf60c1bf"
+						},
+						{
+							"name": "roof_slates_02_rough_1k.jpg",
+							"sha256": "737f95fdbb09e49670cbce09a78fe75c18bbaed597524db832f0227df0dce2cd"
+						}
+					]
+				},
+				{
+					"id": "roof_slates_03",
+					"url": "https://polyhaven.com/a/roof_slates_03",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "roof_slates_03_ao_1k.jpg",
+							"sha256": "176906e9cba1b09f9de51ee18bd8737ecdcd297e2236de0fb53ce7f06258048b"
+						},
+						{
+							"name": "roof_slates_03_diff_1k.jpg",
+							"sha256": "ad7caff0fae22a67c2429021129840d3d9247ec4370bafadc2c031e1693fe8a9"
+						},
+						{
+							"name": "roof_slates_03_disp_1k.jpg",
+							"sha256": "40eb5ec649255d28fbcb4e76f65b48fbe359c63bb6a4852d356bbf89dc3a1316"
+						},
+						{
+							"name": "roof_slates_03_nor_gl_1k.jpg",
+							"sha256": "0eb010215ea6e2de800adf6cf86fd5fb9e9a24b0d12d1297bb4b8d56b205c87d"
+						},
+						{
+							"name": "roof_slates_03_rough_1k.jpg",
+							"sha256": "7c0ba13dd4695647e2ac6fd0dbceb457497ce853d879a1d1d860a6301832bf8f"
+						}
+					]
+				},
+				{
+					"id": "medieval_blocks_03",
+					"url": "https://polyhaven.com/a/medieval_blocks_03",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "medieval_blocks_03_ao_1k.jpg",
+							"sha256": "2d1ca5693fcc8a9ce51aa1325cd6f3de90c48dd59cd19dd5d33b619799cab8f1"
+						},
+						{
+							"name": "medieval_blocks_03_diff_1k.jpg",
+							"sha256": "3852b4a60e0f62d2914c895f884df8d58d8d12d788851d814859dae05b7620cf"
+						},
+						{
+							"name": "medieval_blocks_03_disp_1k.jpg",
+							"sha256": "7c0ba13dd4695647e2ac6fd0dbceb457497ce853d879a1d1d860a6301832bf8f"
+						},
+						{
+							"name": "medieval_blocks_03_nor_gl_1k.jpg",
+							"sha256": "52350ed4b577c9fd6b03effda069181ca0ed39ee99d88b912685266f6270c943"
+						},
+						{
+							"name": "medieval_blocks_03_rough_1k.jpg",
+							"sha256": "9eba5fed68b8a705c5280a274a9d8238be89bf82fa783154b25325211d67373b"
+						}
+					]
+				},
+				{
+					"id": "castle_wall_slates",
+					"url": "https://polyhaven.com/a/castle_wall_slates",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "castle_wall_slates_ao_1k.jpg",
+							"sha256": "68cfd2fb711f26def6e6c0ca4c3f2622c7f396acf8e8fe148c088ebf14c42aa8"
+						},
+						{
+							"name": "castle_wall_slates_diff_1k.jpg",
+							"sha256": "1c42fe616560553caf8f61f298750e6a2cee06bf2a4af9156a930057d02da003"
+						},
+						{
+							"name": "castle_wall_slates_disp_1k.jpg",
+							"sha256": "d0987f0ba04e5a4be165b2f3f4f84250cb440a623991a96b85bb37f2ebde5c15"
+						},
+						{
+							"name": "castle_wall_slates_nor_gl_1k.jpg",
+							"sha256": "9be1475eb6dde811e8cea0f950f2700ed75bc23c7b3fd66b6d7731c639b7faba"
+						},
+						{
+							"name": "castle_wall_slates_rough_1k.jpg",
+							"sha256": "57f07432fea65e2282b31fc730978d5ae98a3cb432c3f7e48f5b9892c3104d6d"
+						}
+					]
+				},
+				{
+					"id": "medieval_red_brick",
+					"url": "https://polyhaven.com/a/medieval_red_brick",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "medieval_red_brick_ao_1k.jpg",
+							"sha256": "d08ae5a5aca6082693c7294a1ab36c859d036388ddd5e9de130757953105d77f"
+						},
+						{
+							"name": "medieval_red_brick_diff_1k.jpg",
+							"sha256": "72f9d1c0479ca5872b04e2c52cfb2074fa53f0e524c1a49afa7a033fee571d1d"
+						},
+						{
+							"name": "medieval_red_brick_disp_1k.jpg",
+							"sha256": "4c88a2a37cfdc98b36b5676f14dc0ae39bf245af3565871124a5f9da793be567"
+						},
+						{
+							"name": "medieval_red_brick_nor_gl_1k.jpg",
+							"sha256": "52e91425bd3fca954e492dc3b0993848df83286e1fcecfc031cba41e0a83fb1a"
+						},
+						{
+							"name": "medieval_red_brick_rough_1k.jpg",
+							"sha256": "f281a14cf275aa4e8a56c794ef997d1b6b246a14a4c6b39dbfe8cf7320eb9a52"
+						}
+					]
+				},
+				{
+					"id": "clay_roof_tiles_03",
+					"url": "https://polyhaven.com/a/clay_roof_tiles_03",
+					"licence": "https://polyhaven.com/license",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "clay_roof_tiles_03_ao_1k.jpg",
+							"sha256": "5fdf2175249dae45e9d16f66074b19c1a3d44b16c56ff52ee9b10f26e0fad3ac"
+						},
+						{
+							"name": "clay_roof_tiles_03_diff_1k.jpg",
+							"sha256": "6719293429932a27c8ed3526b22cd65d1cd1d43194ce30fa5f4590bb3c513844"
+						},
+						{
+							"name": "clay_roof_tiles_03_disp_1k.jpg",
+							"sha256": "56b33a8b1f99deda783c239f6ddc830b1d549391cecbda3710b2fcdbc738ebe3"
+						},
+						{
+							"name": "clay_roof_tiles_03_nor_gl_1k.jpg",
+							"sha256": "7db087939613b6b0ef1d0c21a3956eafcf7e9d0f146267290e409448f1adc17b"
+						},
+						{
+							"name": "clay_roof_tiles_03_rough_1k.jpg",
+							"sha256": "7fff6d8344688df8aa3abddeb7d099700ebba291f05a516d4d9dcaeb47f2da8b"
+						}
+					]
+				},
+				{
+					"id": "Rock022",
+					"url": "https://ambientcg.com/view?id=Rock022",
+					"licence": "https://docs.ambientcg.com/license/",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "Rock022_1K-JPG_AmbientOcclusion.jpg",
+							"sha256": "b6ba99805fc24b19e5ccf341611b840bf89fa33b0f162a6a3ed43171a2306a38"
+						},
+						{
+							"name": "Rock022_1K-JPG_Color.jpg",
+							"sha256": "8a163e37353e4d4acf56dca4eed42d77b52186b007d7ff6690f8d398f362ffe7"
+						},
+						{
+							"name": "Rock022_1K-JPG_Displacement.jpg",
+							"sha256": "be56c27d6f3833b248becc8ba0e935484ff94c0474fe6bbf6bd1ba0d57d53424"
+						},
+						{
+							"name": "Rock022_1K-JPG_NormalGL.jpg",
+							"sha256": "202871d180a013600218b84e15bc16e81338ceffeb06f60273499e9a44e983b0"
+						},
+						{
+							"name": "Rock022_1K-JPG_Roughness.jpg",
+							"sha256": "73dd8904bc65ff1fa940a847d780fd89cec453a2794dc931dfe50df8657d821b"
+						}
+					]
+				},
+				{
+					"id": "Ground103",
+					"url": "https://ambientcg.com/view?id=Ground103",
+					"licence": "https://docs.ambientcg.com/license/",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "Ground103_1K-JPG_AmbientOcclusion.jpg",
+							"sha256": "65d0133735424d6fa95c75ab609220c61a24c7e98181eaf11a2681b8fa6f1407"
+						},
+						{
+							"name": "Ground103_1K-JPG_Color.jpg",
+							"sha256": "22650b378d43e7f62bf32c23aebf39a735c5e978ac27fac39827e142e6bd9ddf"
+						},
+						{
+							"name": "Ground103_1K-JPG_Displacement.jpg",
+							"sha256": "fa8f9304f901311dfb2c31f79408d32a3f9162cd7f3c4c03ae832ebb832f5877"
+						},
+						{
+							"name": "Ground103_1K-JPG_NormalGL.jpg",
+							"sha256": "bacada95d04b753497e2ce3d76513f6276ae65ab9e71c49cdd18c1bb2328009f"
+						},
+						{
+							"name": "Ground103_1K-JPG_Roughness.jpg",
+							"sha256": "09ba24fddb8241670d053a22e62ae6f304c2d0b9c21f6d75e06cf3a26b0795fb"
+						}
+					]
+				},
+				{
+					"id": "ThatchedRoof002A",
+					"url": "https://ambientcg.com/view?id=ThatchedRoof002A",
+					"licence": "https://docs.ambientcg.com/license/",
+					"fetched": "2026-12-22",
+					"files": [
+						{
+							"name": "ThatchedRoof002A_1K-JPG_AmbientOcclusion.jpg",
+							"sha256": "c8bf16698aeacdc01232ce454c6893ecab1828d359509ac931f8dd7991b22e01"
+						},
+						{
+							"name": "ThatchedRoof002A_1K-JPG_Color.jpg",
+							"sha256": "b8ffdbe8a2372dc9b26d81d524ef4c5fa99132f8843a2998a27b9656bf66fe2c"
+						},
+						{
+							"name": "ThatchedRoof002A_1K-JPG_Displacement.jpg",
+							"sha256": "33f7c529e123499753e7dad1facd832ec199ebf27862780be33fbd74ae4743d9"
+						},
+						{
+							"name": "ThatchedRoof002A_1K-JPG_NormalGL.jpg",
+							"sha256": "0e6ce1573988a44e1e50cc057db4388878477f9943e9dce381a399fe3f2e179e"
+						},
+						{
+							"name": "ThatchedRoof002A_1K-JPG_Roughness.jpg",
+							"sha256": "377e9c06c7d850cdacb73e20ca58d3f5aa70038531509c5b825bdbb10f917772"
+						}
+					]
+				}
+			],
+			"notes": [
+				"Packed and graded by assets/house_materials/pack_house_materials.py from the 1K JPG sets. Replaces the pack of 2026-12-17.",
+				"The user, 2026-12-21: \"feel free to get and CC0 materials you need. Consider performance, but otherwise get the job done first.\""
+			]
+		},
+		{
+			"id": "house-signs-2026-12-22",
+			"name": "The painted board of the Prancing Pony",
+			"author": "picture rendered with the local Codex CLI's image tool from Indemma's prompt",
+			"url": "",
+			"license": "Indemma: the user's own work (generated image; licence: the user checks before publication)",
+			"attribution_required": false,
+			"imported": "assets/house_parts/sign-prancing-pony.webp",
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-22",
+			"files": [
+				{
+					"path": "assets/house_parts/sign-prancing-pony.webp",
+					"bytes": 68038,
+					"sha256": "a56c52807e574b072a8a0748e16c778765423e2a4da96906993b11793c1e29a7"
+				}
+			],
+			"notes": [
+				"Prompt: a hand-painted folk inn sign, a fat white pony rearing on its hind legs on a small green hill, deep blue-green field, narrow dull gold border, aged paint on oak boards, no letters. Scaled to 384 x 512.",
+				"The user, 2026-12-22: \"And the PPI had this famous prancing pony sign hanging at the door.\""
 			]
 		}
 	],

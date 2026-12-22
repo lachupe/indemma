@@ -39,8 +39,6 @@ static func numbers() -> Dictionary:
 		"BAND_END_OVER": RoomBands.BAND_END_OVER,
 		"BAND_BODY": BandGrowth.BAND_BODY,
 		"BAND_FRINGE": BandGrowth.BAND_FRINGE,
-		"BAND_TALLEST": BandGrowth.BAND_TALLEST,
-		"BAND_TREES": BandGrowth.BAND_TREES,
 		"STEEP_REACH": BandGrowth.STEEP_REACH,
 		"BAND_SLOPE_BED": RoomBands.BAND_SLOPE_BED,
 		"BAND_HILL_DROP": RoomBands.BAND_HILL_DROP,
@@ -52,6 +50,15 @@ static func numbers() -> Dictionary:
 		"MAX_HEDGE_LEAN": RoomBands.MAX_HEDGE_LEAN,
 		"MARK_SCREE_LEAN": RoomMarks.MARK_SCREE_LEAN,
 		"BEYOND_ALONG": RoomBands.BEYOND_ALONG,
+	}
+
+static func tree_heights() -> Dictionary:
+	return {
+		"band_tree": TreeHeights.span("side_band"),
+		"young_tree": TreeHeights.span("side_band_young"),
+		"outlier_tree": TreeHeights.span("side_band_outlier"),
+		"hedge_tree": TreeHeights.span("side_band_hedge_tree"),
+		"thicket_most": TreeHeights.most("side_band_thicket"),
 	}
 
 ## The keys of the ctx dictionary RoomBands.band_site() writes and RoomBands.band_body() reads (and of its "out" and the nested rows),
@@ -88,4 +95,4 @@ static func styles() -> Dictionary:
 ## The dictionary NativeBands.configure() takes.
 static func spec() -> Dictionary:
 	return {"lists": NativeBandConfig.lists(), "numbers": NativeBandConfig.numbers(), "ctx_keys": NativeBandConfig.ctx_keys(),
-		"styles": NativeBandConfig.styles()}
+		"styles": NativeBandConfig.styles(), "tree_heights": NativeBandConfig.tree_heights()}

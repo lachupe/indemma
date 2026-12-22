@@ -62,6 +62,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	protocol_checks()
+	cut_checks()
 	others_checks()
 	accessor_checks()
 	await feature_checks()
@@ -131,6 +132,48 @@ func protocol_checks() -> void:
 	link.receive("MMapper.Char.Equipment")
 	check(items.equipment_received == 1 and items.inventory_received == 1, "only well-formed listings are read")
 	check(items.containers_received == 2 and items.events_received == 2, "and counted")
+	items.free()
+	link.free()
+
+func cut_checks() -> void:
+	var link := detached_link()
+	var items: Node = CharItems.new()
+	items.listen(link)
+	var changes: Array[String] = []
+	items.equipment_changed.connect(func(_list: Array) -> void: changes.append("equipment"))
+	items.inventory_changed.connect(func(_list: Array) -> void: changes.append("inventory"))
+	items.container_changed.connect(func(_key: String, _listing: Dictionary) -> void: changes.append("container"))
+	var one: String = '"items":[{"count":1,"name":"a lembas wafer","text":"a lembas wafer"}]'
+	var cut_worn: String = 'MMapper.Char.Equipment {"complete":false,"owner":"you",%s}' % one
+	var cut_carried: String = 'MMapper.Char.Inventory {"complete":false,"owner":"you","peek":false,%s}' % one
+	var cut_pack: String = 'MMapper.Char.Container {"complete":false,"closed":false,"keyword":"backpack","where":"used",%s}' % one
+	link.receive(cut_worn)
+	link.receive(cut_carried)
+	check(changes.is_empty() and not items.equipment_known and not items.inventory_known,
+		"a listing cut at the pager makes nothing known")
+	link.receive(cut_pack)
+	check(changes == ["container"] and (items.container("backpack", "used")["items"] as Array).size() == 1,
+		"a cut look into a container never seen shows what came")
+	link.receive(EQUIPMENT_FRAME)
+	link.receive(INVENTORY_FRAME)
+	link.receive(CONTAINER_FRAME)
+	changes.clear()
+	link.receive(cut_worn)
+	link.receive(cut_carried)
+	link.receive(cut_pack)
+	check(changes.is_empty() and items.equipment.size() == 3 and items.inventory.size() == 2
+		and (items.container("backpack", "used")["items"] as Array).size() == 2,
+		"and takes nothing away from a whole one")
+	items.classifier = ItemClassifier.new()
+	var put: String = 'MMapper.Char.Item {"action":"%s","item":"a lembas wafer","container":"%s","text":"Ok."}'
+	link.receive(put % ["put", "a sable pouch"])
+	link.receive(put % ["refused", "a leather backpack"])
+	link.receive(cut_pack)
+	check(changes.is_empty(), "nor after something went into another container or was refused")
+	link.receive(put % ["put", "a leather backpack"])
+	link.receive(cut_pack)
+	check(changes == ["container"] and (items.container("backpack", "used")["items"] as Array).size() == 1,
+		"once something went into it, a cut look tells more than the old one")
 	items.free()
 	link.free()
 

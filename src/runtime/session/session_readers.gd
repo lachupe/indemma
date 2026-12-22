@@ -115,6 +115,7 @@ static func build(reactions: Reactions) -> SessionReaders:
 	readers.room_event_feed = RoomEventFeed.new()
 	readers.trade = TradeState.new()
 	readers.room_contents.classifier = readers.classifier()
+	readers.char_items.classifier = readers.classifier()
 	HeldNodes.own(readers)
 	return readers
 
@@ -170,6 +171,8 @@ func use_char_items(items: CharItemsScript) -> void:
 	if items != char_items and is_instance_valid(char_items) and char_items.get_parent() == null:
 		char_items.free()
 	char_items = items
+	if char_items.classifier == null:
+		char_items.classifier = classifier()
 	HeldNodes.own(self)
 
 ## The one ItemClassifier of the session: made the first time, then handed to everyone through the contexts.

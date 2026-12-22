@@ -24,7 +24,7 @@ STUBS = {
     "tools/place_by_hand.py": 'import os\nopen(os.environ["CALLS"], "a").write("specs\\n")\n',
     "tools/godot_slot.sh": '#!/usr/bin/env bash\nexec "$@"\n',
     "run.sh": '#!/usr/bin/env bash\n[[ " $* " != *" run "* ]] || echo found >> "$CALLS"\necho "found: 0 flagged entries"\n',
-    "tools/preflight.sh": STEP.format(name="preflight", body='[[ ! -e "$STUB_PREFLIGHT_RED" ]]'),
+    "tools/preflight.sh": STEP.format(name="preflight", body='printf "%s\\n" "$@" > "$STUB_PREFLIGHT_ARGS"\n[[ ! -e "$STUB_PREFLIGHT_RED" ]]'),
     "tools/land.sh": STEP.format(name="land", body='[[ ! -e "$STUB_LAND_RED" ]]'),
     "tools/publish_pending.sh": STEP.format(name="publish", body='echo "publish: nothing to send"'),
     "tools/worktree_setup.sh": "#!/usr/bin/env bash\n",
@@ -114,7 +114,7 @@ class LandPackage(unittest.TestCase):
         self.env.update(GODOT_SLOT_PACKAGE="1", ROLE="integrator", MUME_MACHINE_CONF=str(self.tmp / "machine.conf"),
                         JOBS_DIR=str(self.tmp / "jobs"), LAND_WORKTREE=str(self.wt), STUB_STORAGE=str(self.storage),
                         STUB_MAP=str(self.tmp / "map.xml"), CALLS=str(self.calls), STUB_PREFLIGHT_RED=str(self.tmp / "preflight-red"),
-                        STUB_LAND_RED=str(self.tmp / "land-red"), STUB_ACCEPT_RED=str(self.tmp / "accept-red"),
+                        STUB_PREFLIGHT_ARGS=str(self.tmp / "preflight-args"), STUB_LAND_RED=str(self.tmp / "land-red"), STUB_ACCEPT_RED=str(self.tmp / "accept-red"),
                         STUB_PATHS_RED=str(self.tmp / "paths-red"), STUB_PATHS_EMPTY=str(self.tmp / "paths-empty"),
                         GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t",
                         GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
@@ -167,6 +167,18 @@ class LandPackage(unittest.TestCase):
         self.assertIn("ok:   found diff: 0 flagged entries", steps)
         self.assertIn("LANDED", steps)
         self.assertIn("notify package coordinator: package pkg ENDED, landed", done.stdout)
+
+    def test_a_held_probe_and_rehearsal_reach_the_preflight_and_are_recorded_with_their_reason(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        for flag in ("--sides-probe=warn", "--rehearsal=warn"):
+            done, calls = self.run_package("pkg", "--alone", flag, "feat/a")
+            self.assertEqual((done.returncode, calls), (5, []), "%s without a reason" % flag)
+        done, _calls = self.run_package("pkg", "--alone", "--sides-probe=warn:new rooms", "--rehearsal=warn:a false red", "feat/a")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertLess({"--sides-probe=warn", "--rehearsal=warn"}, set((self.tmp / "preflight-args").read_text().splitlines()))
+        steps = (self.storage / "packages/pkg/steps.log").read_text()
+        self.assertIn("(--sides-probe=warn): new rooms", steps)
+        self.assertIn("(--rehearsal=warn): a false red", steps)
 
     def test_a_resume_starts_at_the_failed_phase_when_the_merge_brings_nothing(self):
         self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})

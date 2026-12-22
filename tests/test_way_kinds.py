@@ -64,6 +64,26 @@ class WayKinds(unittest.TestCase):
         w = world(pair("A Pit", "A Ledge", "HILLS", "HILLS", "A narrow hole in the rock is the only way on."))
         self.assertEqual(kinds.way_of(w, "1", "up")["kind"], "hole")
 
+    def test_a_hole_that_ends_a_compound_is_no_hole(self):
+        rutted = "The road is rutted and full of pot-holes."
+        rooms = pair("A Road", "A Bank", low_text=rutted, high_text=rutted)
+        for rid, direction in (("1", "up"), ("2", "down")):
+            self.assertEqual(kinds.way_of(world(rooms), rid, direction)["kind"], "slope")
+        w = world(pair("A Cellar", "A Road", high_text=rutted + " A hole leads down."))
+        self.assertEqual(kinds.way_of(w, "2", "down")["kind"], "hole")
+
+    def test_a_kinds_word_that_begins_a_compound_names_no_way(self):
+        for text in ("A well-worn floor.", "The ladder-maker works here.", "The rope lies by a crack-ridden wall."):
+            got = kinds.way_of(world(pair("A Road", "A Bank", low_text=text)), "1", "up")
+            self.assertEqual((got["kind"], got["origin"]), ("slope", "terrain"), text)
+
+    def test_a_compound_that_is_the_thing_still_names_the_way(self):
+        for text, kind in (("A round stone-trapdoor.", "trapdoor"), ("A mine-shaft.", "hole"), ("A dry well.", "hole"),
+                           ("The road becomes a sheer drop-off.", "climb"), ("The cliff-side is bare.", "climb"),
+                           ("A ladder-like web.", "ladder"), ("The cliff-like walls echo.", "climb")):
+            got = kinds.way_of(world(pair("A Road", "A Bank", high_text=text)), "2", "down")
+            self.assertEqual((got["kind"], got["origin"]), (kind, "words"), text)
+
     def test_a_named_door_decides_without_words(self):
         w = world(pair("A Room", "An Attic", "INDOORS", "INDOORS", up=way("2", ("EXIT", "DOOR"), "trapdoor")))
         got = kinds.way_of(w, "1", "up")
@@ -79,6 +99,43 @@ class WayKinds(unittest.TestCase):
         w = world(pair("A Room", "An Attic", "INDOORS", "INDOORS", down=way("1", ("EXIT", "DOOR"), "ladder")))
         got = kinds.way_of(w, "1", "up")
         self.assertEqual((got["kind"], got["door"]), ("ladder", True))
+
+    def both(self, rooms, overlay=None):
+        w = world(rooms, overlay)
+        return kinds.way_of(w, "1", "up"), kinds.way_of(w, "2", "down")
+
+    def test_two_names_of_one_door_are_one_kind_at_both_ends(self):
+        for low, high, kind in (("ceiling", "pegs", "trapdoor"), ("pegs", "ceiling", "trapdoor"), ("ladder", "board", "ladder"),
+                                ("board", "ladder", "ladder"), ("moss", "pegs", "hole"), ("trunk", "roots", "tree")):
+            up, down = self.both(pair("A Cellar", "A Hut", "INDOORS", "INDOORS", up=way("2", ("EXIT", "DOOR"), low),
+                                      down=way("1", ("EXIT", "DOOR"), high)))
+            self.assertEqual((up["kind"], up["origin"]), (kind, "door"), (low, high))
+            self.assertEqual({k: up[k] for k in ("kind", "said", "material", "origin", "evidence", "door")},
+                             {k: down[k] for k in ("kind", "said", "material", "origin", "evidence", "door")}, (low, high))
+
+    def test_the_words_of_either_end_stand_over_both_door_names(self):
+        up, down = self.both(pair("A Cellar", "A Hut", "INDOORS", "INDOORS", high_text="Stone stairs lead down.",
+                                  up=way("2", ("EXIT", "DOOR"), "ceiling"), down=way("1", ("EXIT", "DOOR"), "pegs")))
+        self.assertEqual((up["kind"], down["kind"], up["origin"], down["origin"]), ("stairs", "stairs", "words", "words"))
+
+    def test_a_flag_at_one_end_holds_for_both(self):
+        for flag, field, value in (("CLIMB", "kind", "climb"), ("ROAD", "material", "stone")):
+            for ends in ({"up": way("2", ("EXIT", flag))}, {"down": way("1", ("EXIT", flag))}):
+                up, down = self.both(pair("A Ditch", "A Bank", **ends))
+                self.assertEqual((up[field], down[field]), (value, value), (flag, ends))
+
+    def test_two_hand_lines_for_one_way_give_one_kind(self):
+        overlay = {"rooms": {"1": {"ways": {"up": "ladder"}}, "2": {"ways": {"down": "winding"}}}}
+        up, down = self.both(pair("A Cellar", "A Hut", "INDOORS", "INDOORS"), overlay)
+        self.assertEqual((up["kind"], down["kind"]), ("ladder", "ladder"))
+
+    def test_a_drop_into_another_rooms_way_keeps_its_own_kind(self):
+        rooms = pair("A Cellar", "A Hut", "INDOORS", "INDOORS", up=way("2", ("EXIT", "DOOR"), "ladder"), down=way("1", ("EXIT", "DOOR"), "board"))
+        rooms["3"] = room("A Ledge", "INDOORS", {"down": way("1", ("EXIT", "DOOR"), "moss")})
+        w = world(rooms, {"rooms": {"1": {"ways": {"up": "winding"}}}})
+        drop, up, down = kinds.way_of(w, "3", "down"), kinds.way_of(w, "1", "up"), kinds.way_of(w, "2", "down")
+        self.assertEqual((drop["kind"], drop["origin"]), ("hole", "door"))
+        self.assertEqual((up["kind"], down["kind"], up["said"], down["said"]), ("winding", "winding", "ladder", "ladder"))
 
     def test_climb_flag_in_a_forest_is_a_tree(self):
         w = world(pair("A Glade", "A Bough", "FOREST", "FOREST", up=way("2", ("EXIT", "CLIMB"))))

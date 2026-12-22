@@ -15,6 +15,8 @@ const NOTE_TEXTURES: String = "Sharper buildings and things; applies on restart"
 const NOTE_CHARACTERS: String = "Sharper player characters; applies on restart"
 const NOTE_CHARACTERS_WEB: String = "This renderer always draws Low"
 const NOTE_DYNAMIC_SCALE: String = "Lowers the render scale when the graphics card falls behind; the render scale is the most"
+const NOTE_ANTI_ALIASING: String = "Smooths jagged edges. SMAA is sharper, FXAA is faster and softer"
+const NOTE_ANTI_ALIASING_COMPATIBILITY: String = "Compatibility draws edges without smoothing"
 const NOTE_FULL_TEXTURES: String = "Sharper textures everywhere, four times the memory; applies on restart"
 const NOTE_WARM: String = "Fewer stutters the first time a place is seen; applies at the next start"
 const NOTE_FOR_THIS_RUN: String = "Set for this run"
@@ -109,6 +111,7 @@ func _init() -> void:
 	add_row("dim", "Dim when unused")
 	add_row("scale", "Render scale")
 	add_row("dynamic_scale", "Dynamic resolution")
+	add_row("anti_aliasing", "Anti-aliasing")
 	add_heading("Textures & shaders")
 	add_row("textures", "Model textures")
 	add_row("characters", "Character textures")
@@ -241,6 +244,7 @@ func refresh() -> void:
 	var dynamic_flag: String = RenderScale.dynamic_from(OS.get_cmdline_user_args())
 	notes["dynamic_scale"].text = NOTE_DYNAMIC_SCALE if dynamic_flag.is_empty() \
 		else noted(NOTE_FOR_THIS_RUN, "%s on the command line" % dynamic_flag)
+	fill_anti_aliasing()
 	var default_on: bool = ShaderWarmup.default_on(RenderPath.method(), RenderingServer.get_video_adapter_vendor(),
 		RenderingServer.get_video_adapter_name())
 	fill("textures", GraphicsSettings.TEXTURE_CHOICES, ["High (up to 1024 px)", "Low (up to 256 px)"],
@@ -302,6 +306,20 @@ func refresh() -> void:
 		notes[key].visible = not notes[key].text.is_empty()
 	_filling = false
 	mark_restart()
+
+func fill_anti_aliasing(method: String = RenderPath.method()) -> void:
+	var smooths: bool = AntiAliasing.offered(method)
+	fill("anti_aliasing", GraphicsSettings.ANTI_ALIASING_CHOICES, GraphicsSettings.ANTI_ALIASING_CHOICES.map(func(word: String) -> String:
+		return "Auto (%s)" % AntiAliasing.NAMES[AntiAliasing.drawn(word, method)] if word == "auto" else AntiAliasing.NAMES[word]),
+		GraphicsSettings.anti_aliasing_in(path))
+	pickers["anti_aliasing"].disabled = not smooths
+	setting_rows["anti_aliasing"].set_enabled(smooths)
+	var flag: String = AntiAliasing.flagged(OS.get_cmdline_user_args())
+	if not smooths:
+		notes["anti_aliasing"].text = NOTE_ANTI_ALIASING_COMPATIBILITY
+	else:
+		notes["anti_aliasing"].text = NOTE_ANTI_ALIASING if flag.is_empty() \
+			else noted(NOTE_FOR_THIS_RUN, "%s on the command line" % flag)
 
 func fill_lighting(method: String = RenderPath.method()) -> void:
 	var lighting: Dictionary = GraphicsSettings.lighting_in(path, method)
@@ -418,6 +436,11 @@ func picked(key: String, index: int) -> void:
 			if path == GraphicsSettings.CFG and owner != null:
 				owner.set_dynamic(bool(value))
 			said.emit("Dynamic resolution: %s" % pickers[key].get_item_text(index))
+		"anti_aliasing":
+			GraphicsSettings.write_anti_aliasing(str(value), path)
+			if AntiAliasing.flagged(OS.get_cmdline_user_args()).is_empty():
+				AntiAliasing.lay(get_viewport(), str(value))
+			said.emit("Anti-aliasing: %s" % pickers[key].get_item_text(index))
 		"warm":
 			GraphicsSettings.write_warm_up(str(value), path)
 			said.emit("Shader warm-up: %s. %s" % [pickers[key].get_item_text(index), NOTE_WARM])
@@ -493,6 +516,8 @@ func choose_preset(name: String) -> void:
 	var owner: RenderScale = RenderScale.owner_of(get_viewport())
 	if owner != null and RenderScale.dynamic_from(OS.get_cmdline_user_args()).is_empty():
 		owner.set_dynamic(bool(preset.get("dynamic_scale", GraphicsSettings.DYNAMIC_SCALE_DEFAULT)))
+	if AntiAliasing.flagged(OS.get_cmdline_user_args()).is_empty():
+		AntiAliasing.lay(get_viewport(), str(preset["anti_aliasing"]))
 	shadows_chosen.emit(bool(preset["shadows"]))
 	cascades_chosen.emit(int(preset["cascades"]))
 	lighting_chosen.emit()

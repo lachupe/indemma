@@ -414,8 +414,8 @@ def has_arda(folder):
 
 def arda():
     """The Arda inputs (arda-dem/, me-gis/) the bake reads, the one resolver (BAKE.7; it replaces bake.json's default_root
-    joined to the recipe's folder, wrong from a worktree, and the inline copies in release.sh, baseline.sh and
-    height_quick_world.sh): the store checkout's arda/ when it holds them, else where pull copies them (arda_pulled()),
+    joined to the recipe's folder, wrong from a worktree, and the inline copies in release.sh and
+    baseline.sh): the store checkout's arda/ when it holds them, else where pull copies them (arda_pulled()),
     else the store checkout's path."""
     held = os.path.join(store_repo(), 'arda')
     if has_arda(held): return held
