@@ -10,6 +10,7 @@ const PAYLOAD_MOST: int = 4000
 const FOUND_MOST: int = 60
 const NODES_A_FRAME: int = 2000
 const SECRET_LEAST: int = 4
+const QUOTED_DEEP: int = 4
 const FOLDER: String = "user://inspector"
 const NAME: String = "^[a-z0-9_-]{1,40}$"
 const PASS_PHRASE: String = "<pass phrase>"
@@ -127,10 +128,16 @@ func masked(told: Dictionary) -> Dictionary:
 	for secret: String in hidden:
 		if secret.length() < SECRET_LEAST:
 			continue
-		var written: String = JSON.stringify(secret).trim_prefix("\"").trim_suffix("\"")
-		if text.containsn(written):
-			text = replaced(text, written, hidden[secret])
-			found = true
+		var written: String = secret
+		for depth: int in QUOTED_DEEP:
+			var quoted: String = JSON.stringify(written)
+			quoted = quoted.substr(1, quoted.length() - 2)
+			if depth > 0 and quoted == written:
+				break
+			written = quoted
+			if text.containsn(written):
+				text = replaced(text, written, hidden[secret])
+				found = true
 	if not found:
 		return told
 	var clean: Variant = JSON.parse_string(text)
@@ -140,9 +147,9 @@ static func replaced(text: String, secret: String, instead: String) -> String:
 	if instead == PASS_PHRASE:
 		return text.replacen(secret, instead)
 	var escaped: String = secret
-	for sign: String in "\\.^$|?*+()[]{}":
-		escaped = escaped.replace(sign, "\\" + sign)
-	return RegEx.create_from_string("(?i)(?<!\\w)%s(?!\\w)" % escaped).sub(text, instead, true)
+	for special: String in "\\.^$|?*+()[]{}":
+		escaped = escaped.replace(special, "\\" + special)
+	return RegEx.create_from_string("(?i)(?:(?<!\\w)|(?<=\\\\[nrt]))%s(?!\\w)" % escaped).sub(text, instead, true)
 
 func about() -> Dictionary:
 	return {
@@ -323,13 +330,14 @@ static func inside(at: Variant, part: String) -> Array:
 func look(path: String) -> Dictionary:
 	var found: Dictionary = reach(path)
 	if found.has("error"):
-		return failed(found["error"])
+		return failed(str(found["error"]))
 	if not is_object(found["value"]):
 		return {"value": plain(found["value"], DEPTH_MOST)}
 	var object: Object = found["value"]
 	var values: Dictionary = {}
 	for property: Dictionary in object.get_property_list():
-		if int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+		var usage: int = property["usage"]
+		if usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
 			values[str(property["name"])] = brief(object.get(str(property["name"])))
 	var told: Dictionary = {"object": kind_of(object), "values": values}
 	var script: Script = object.get_script()
@@ -337,18 +345,19 @@ func look(path: String) -> Dictionary:
 		var methods: Dictionary = {}
 		for method: Dictionary in script.get_script_method_list():
 			if not str(method["name"]).begins_with("_") and not str(method["name"]).begins_with("@"):
-				methods[str(method["name"])] = (method["args"] as Array).size()
+				var arguments: Array = method["args"]
+				methods[str(method["name"])] = arguments.size()
 		told["methods"] = methods
 	if object is Node:
 		told["node"] = str((object as Node).get_path()) if (object as Node).is_inside_tree() else "not in the tree"
 		told["children"] = (object as Node).get_children().slice(0, ENTRIES_MOST).map(func(child: Node) -> String: return str(child.name))
 	return told
 
-func change(path: String, words: String) -> Dictionary:
+func change(path: String, said: String) -> Dictionary:
 	var found: Dictionary = reach(path)
 	if found.has("error"):
-		return failed(found["error"])
-	var value: Variant = read_value(words)
+		return failed(str(found["error"]))
+	var value: Variant = read_value(said)
 	if value is String and str(value).begins_with("!"):
 		return failed(str(value).substr(1))
 	var before: Variant = found["value"]
@@ -364,28 +373,30 @@ func change(path: String, words: String) -> Dictionary:
 				break
 	elif holder is Array:
 		holder[int(str(found["last"]))] = value
-	elif is_object(holder) and str(found["last"]) in (holder as Object):
-		(holder as Object).set(str(found["last"]), value)
 	else:
-		return failed("%s cannot be set" % path)
+		var object: Object = holder if is_object(holder) else null
+		if object == null or not str(found["last"]) in object:
+			return failed("%s cannot be set" % path)
+		object.set(str(found["last"]), value)
 	return {"was": plain(before, 2), "is": plain(reach(path).get("value"), 2)}
 
-func run_method(path: String, words: String) -> Dictionary:
+func run_method(path: String, said: String) -> Dictionary:
 	var cut: int = path.rfind(".")
 	var found: Dictionary = reach(path.left(maxi(cut, 0)))
-	var name: String = path.substr(cut + 1)
+	var method: String = path.substr(cut + 1)
 	if found.has("error"):
-		return failed(found["error"])
-	if not is_object(found["value"]) or not (found["value"] as Object).has_method(name):
-		return failed("%s has no method %s" % [path.left(maxi(cut, 0)), name])
-	var given: Variant = [] if words.is_empty() else read_value(words)
-	if not given is Array:
+		return failed(str(found["error"]))
+	var object: Object = found["value"] if is_object(found["value"]) else null
+	if object == null or not object.has_method(method):
+		return failed("%s has no method %s" % [path.left(maxi(cut, 0)), method])
+	var read: Variant = [] if said.is_empty() else read_value(said)
+	if not read is Array:
 		return failed("give the arguments as a list: call %s [1, \"two\"]" % path)
-	var object: Object = found["value"]
-	var wanted: int = object.get_method_argument_count(name)
-	if (given as Array).size() > wanted:
-		return failed("%s takes at most %d arguments" % [name, wanted])
-	var answer: Variant = await object.callv(name, given)
+	var given: Array = read
+	var wanted: int = object.get_method_argument_count(method)
+	if given.size() > wanted:
+		return failed("%s takes at most %d arguments" % [method, wanted])
+	var answer: Variant = await object.callv(method, given)
 	return {"answer": plain(answer, DEPTH_MOST)}
 
 static func read_value(words: String) -> Variant:
@@ -419,6 +430,9 @@ func engine() -> Dictionary:
 static func failed(why: String) -> Dictionary:
 	return {"ok": false, "error": why}
 
+static func is_number(value: Variant) -> bool:
+	return value is float or value is int
+
 static func is_object(value: Variant) -> bool:
 	return typeof(value) == TYPE_OBJECT and is_instance_valid(value)
 
@@ -439,7 +453,10 @@ static func plain(value: Variant, depth: int) -> Variant:
 		TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING:
 			return value
 		TYPE_OBJECT:
-			return "<%s>" % kind_of(value) if is_instance_valid(value) else "<freed>"
+			if not is_instance_valid(value):
+				return "<freed>"
+			var object: Object = value
+			return "<%s>" % kind_of(object)
 		TYPE_DICTIONARY:
 			if depth <= 0:
 				return "Dictionary of %d" % len(value)

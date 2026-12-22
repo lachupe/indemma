@@ -16,19 +16,22 @@ func add(who: String, what: Dictionary) -> Dictionary:
 	var entry: Dictionary = {"n": count, "t": snappedf(Time.get_unix_time_from_system(), 0.001), "from": who}
 	entry.merge(what)
 	entries.append(entry)
-	forget(float(entry["t"]))
+	forget(told_at(entry))
 	return entry
 
 func forget(now: float) -> void:
 	var old: int = maxi(0, entries.size() - ENTRIES_MOST)
-	while old < entries.size() and now - float(entries[old]["t"]) > KEEP_S:
+	while old < entries.size() and now - told_at(entries[old]) > KEEP_S:
 		old += 1
 	if old >= 256 or old == entries.size():
 		entries = entries.slice(old)
 
 func since(seconds: float) -> Array[Dictionary]:
 	var from: float = Time.get_unix_time_from_system() - seconds
-	return entries.filter(func(entry: Dictionary) -> bool: return float(entry["t"]) >= from)
+	return entries.filter(func(entry: Dictionary) -> bool: return told_at(entry) >= from)
+
+static func told_at(entry: Dictionary) -> float:
+	return entry["t"]
 
 func keep(name: String) -> int:
 	if not moments.has(name) and moments.size() >= MOMENTS_MOST:

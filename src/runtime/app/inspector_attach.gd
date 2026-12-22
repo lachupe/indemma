@@ -7,6 +7,7 @@ const HOLD_MOST_S: float = 10.0
 const MODIFIERS: PackedStringArray = ["Ctrl", "Shift", "Alt", "Meta"]
 const WALK_STEP_S: float = 8.0
 const PROMPT_S: float = 25.0
+const DIAL_MS: int = 5000
 const PATH_DEPTH: int = 40
 const ACTING: PackedStringArray = ["connect", "send", "typed", "walk", "set", "call", "feed", "hold", "step", "press", "click", "rclick", "key", "type"]
 
@@ -17,7 +18,7 @@ var own_client: bool = false
 var server: StreamPeerTCP = null
 var received: PackedByteArray = []
 var asks: Array[Dictionary] = []
-var sign := Label.new()
+var notice := Label.new()
 var words: Dictionary[String, Callable] = {
 	"connect": connect_again,
 	"send": send_line,
@@ -39,7 +40,7 @@ var words: Dictionary[String, Callable] = {
 	"is": func(rest: String) -> Dictionary: return await holds(rest, "is", same),
 	"isnt": func(rest: String) -> Dictionary: return await holds(rest, "is not", func(value: Variant, wanted: String) -> bool: return not same(value, wanted)),
 	"has": func(rest: String) -> Dictionary: return await holds(rest, "has", func(value: Variant, wanted: String) -> bool: return words_of(value).containsn(wanted)),
-	"above": func(rest: String) -> Dictionary: return await holds(rest, "is above", func(value: Variant, wanted: String) -> bool: return (value is float or value is int) and float(value) > wanted.to_float()),
+	"above": func(rest: String) -> Dictionary: return await holds(rest, "is above", func(value: Variant, wanted: String) -> bool: return Inspector.is_number(value) and str(value).to_float() > wanted.to_float()),
 	"log": transcript,
 	"buttons": list_buttons,
 	"press": press_button,
@@ -53,6 +54,7 @@ var words: Dictionary[String, Callable] = {
 }
 var _looked_s: float = 0.0
 var _held_s: float = 0.0
+var _holding: bool = false
 var _busy: bool = false
 
 func _init(game: MapExplorer, reader: Inspector) -> void:
@@ -63,12 +65,12 @@ func _init(game: MapExplorer, reader: Inspector) -> void:
 func _ready() -> void:
 	var registry: MenuRegistry = app.hud.menu.registry
 	registry.developer_changed.connect(developer_set)
-	sign.name = "AttachedSign"
-	sign.text = "A session is attached and may act"
-	sign.visible = false
-	sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sign.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	app.hud.add_overlay(sign)
+	notice.name = "AttachedNotice"
+	notice.text = "A session is attached and may act"
+	notice.visible = false
+	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	notice.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	app.hud.add_overlay(notice)
 	developer_set(registry.developer)
 
 func developer_set(on: bool) -> void:
@@ -87,7 +89,7 @@ func _process(delta: float) -> void:
 	if not listen():
 		leave()
 		return
-	if not app.link.is_processing():
+	if _holding:
 		_held_s += delta
 		if _held_s > HOLD_MOST_S and not own_client:
 			go_on("")
@@ -108,15 +110,21 @@ func look_for_a_call() -> void:
 		dial(int(str(fields.get("port", "0"))), str(fields.get("token", "")))
 
 func dial(port: int, token: String) -> bool:
-	server = StreamPeerTCP.new()
-	if server.connect_to_host("127.0.0.1", port) != OK or not await until(func() -> bool:
-			server.poll()
-			return server.get_status() != StreamPeerTCP.STATUS_CONNECTING, 5.0) or server.get_status() != StreamPeerTCP.STATUS_CONNECTED:
-		server = null
+	var caller := StreamPeerTCP.new()
+	if caller.connect_to_host("127.0.0.1", port) != OK:
 		return false
+	var deadline: int = Time.get_ticks_msec() + DIAL_MS
+	caller.poll()
+	while caller.get_status() == StreamPeerTCP.STATUS_CONNECTING and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+		caller.poll()
+	if caller.get_status() != StreamPeerTCP.STATUS_CONNECTED or server != null or not inspector.recording:
+		caller.disconnect_from_host()
+		return false
+	server = caller
 	say({"token": token})
 	inspector.flowed.connect(pass_on)
-	sign.visible = not own_client
+	notice.visible = not own_client
 	if not own_client:
 		say({"ready": true, "problem": "", "about": inspector.masked(inspector.about())})
 	return true
@@ -130,8 +138,9 @@ func leave() -> void:
 	asks.clear()
 	inspector.flowed.disconnect(pass_on)
 	inspector.followed.clear()
-	go_on("")
-	sign.visible = false
+	if _holding:
+		go_on("")
+	notice.visible = false
 
 func pass_on(entry: Dictionary) -> void:
 	say({"flow": entry})
@@ -154,7 +163,8 @@ func listen() -> bool:
 		var ask: Variant = JSON.parse_string(received.slice(0, end).get_string_from_utf8())
 		received = received.slice(end + 1)
 		if ask is Dictionary:
-			asks.append(ask)
+			var fields: Dictionary = ask
+			asks.append(fields)
 		end = received.find(10)
 	return true
 
@@ -168,7 +178,8 @@ func answer(ask: Dictionary) -> void:
 	if word in ACTING and not own_client:
 		app.console.write_notice("· attached session: %s" % str(inspector.masked({"did": " ".join([word, rest]).left(200)}).get("did", word)))
 	if words.has(word):
-		reply = inspector.masked(await words[word].call(rest))
+		var told: Dictionary = await words[word].call(rest)
+		reply = inspector.masked(told)
 	elif inspector.words.has(word):
 		reply = await inspector.ask(word, rest)
 	else:
@@ -181,7 +192,7 @@ func answer(ask: Dictionary) -> void:
 func until(met: Callable, seconds: float) -> bool:
 	var deadline: int = Time.get_ticks_msec() + int(seconds * 1000.0)
 	while not met.call():
-		if Time.get_ticks_msec() > deadline:
+		if server == null or Time.get_ticks_msec() > deadline:
 			return false
 		await get_tree().process_frame
 	return true
@@ -240,6 +251,7 @@ func feed(rest: String) -> Dictionary:
 
 func hold(_rest: String) -> Dictionary:
 	app.link.set_process(false)
+	_holding = true
 	_held_s = 0.0
 	return {"held": true}
 
@@ -253,14 +265,15 @@ func step_link(rest: String) -> Dictionary:
 
 func go_on(_rest: String) -> Dictionary:
 	app.link.set_process(true)
+	_holding = false
 	return {"held": false}
 
 static func words_of(value: Variant) -> String:
 	return JSON.stringify(value) if value is Dictionary or value is Array else str(value)
 
 static func same(value: Variant, wanted: String) -> bool:
-	if (value is float or value is int) and wanted.is_valid_float():
-		return is_equal_approx(float(value), wanted.to_float())
+	if Inspector.is_number(value) and wanted.is_valid_float():
+		return is_equal_approx(str(value).to_float(), wanted.to_float())
 	return words_of(value) == wanted
 
 func value_at(path: String) -> Dictionary:
@@ -296,7 +309,8 @@ func holds(rest: String, relation: String, met: Callable) -> Dictionary:
 	var last: Array[Dictionary] = [{}]
 	var good: bool = await until(func() -> bool:
 		last[0] = value_at(path)
-		return last[0].has("value") and bool(met.call(last[0]["value"], wanted)), seconds)
+		var met_now: bool = last[0].has("value") and met.call(last[0]["value"], wanted)
+		return met_now, seconds)
 	if good:
 		return {"value": Inspector.plain(last[0]["value"], 2)}
 	if last[0].has("error"):
@@ -366,17 +380,17 @@ func press_keys(rest: String) -> Dictionary:
 	if names.is_empty():
 		return failed("key [Ctrl+][Shift+][Alt+]KEY")
 	var event := InputEventKey.new()
-	for name: String in names:
-		match name.capitalize():
+	for part: String in names:
+		match part.capitalize():
 			"Ctrl": event.ctrl_pressed = true
 			"Shift": event.shift_pressed = true
 			"Alt": event.alt_pressed = true
 			"Meta": event.meta_pressed = true
 			_:
-				event.keycode = OS.find_keycode_from_string(name)
+				event.keycode = OS.find_keycode_from_string(part)
 				event.physical_keycode = event.keycode
 				if event.keycode == KEY_NONE:
-					return failed("unknown key %s" % name)
+					return failed("unknown key %s" % part)
 	if event.keycode == KEY_NONE:
 		return failed("a chord needs a key besides %s" % ", ".join(MODIFIERS))
 	for pressed: bool in [true, false]:
@@ -421,7 +435,8 @@ func ways_from(start: String, wanted: Callable, most: int) -> Array[Dictionary]:
 		for id: String in edge:
 			var exits: Dictionary = app.catalogue.exits_of(id)
 			for direction: String in exits:
-				var outgoing: Array = exits[direction].get("outgoing", [])
+				var exit: Dictionary = exits[direction]
+				var outgoing: Array = exit.get("outgoing", [])
 				var to: String = str(outgoing[0]) if not outgoing.is_empty() else ""
 				if to.is_empty() or ways.has(to) or not app.catalogue.rooms.has(to):
 					continue
@@ -430,7 +445,7 @@ func ways_from(start: String, wanted: Callable, most: int) -> Array[Dictionary]:
 				ways[to] = way
 				next.append(to)
 				if wanted.call(to):
-					found.append({"room": to, "name": str(app.catalogue.rooms[to].get("name", "")), "way": Array(way)})
+					found.append({"room": to, "name": room_name(to), "way": Array(way)})
 					if found.size() >= most:
 						return found
 		edge = next
@@ -438,7 +453,11 @@ func ways_from(start: String, wanted: Callable, most: int) -> Array[Dictionary]:
 
 func find_rooms(rest: String) -> Dictionary:
 	return {"rooms": ways_from(str(app.body_view.current), func(id: String) -> bool:
-		return str(app.catalogue.rooms[id].get("name", "")).containsn(rest), 12)}
+		return room_name(id).containsn(rest), 12)}
+
+func room_name(id: String) -> String:
+	var room: Dictionary = app.catalogue.rooms.get(id, {})
+	return str(room.get("name", ""))
 
 func walk_to(rest: String) -> Dictionary:
 	if str(app.body_view.current) == rest:
@@ -449,11 +468,14 @@ func walk_to(rest: String) -> Dictionary:
 	var steps: int = 0
 	for direction: String in found[0]["way"]:
 		var before: String = str(app.body_view.current)
+		if server == null:
+			return failed("the session was detached on the way")
 		if not app.session_controller.sink.send(direction):
 			return failed(app.session_controller.sink.refusal())
 		if not await until(func() -> bool: return str(app.body_view.current) != before, WALK_STEP_S):
 			return failed("the step %s from %s did not arrive" % [direction, before])
 		steps += 1
 	return {"room": str(app.body_view.current), "steps": steps}
+
 func failed(why: String) -> Dictionary:
 	return {"ok": false, "error": why}

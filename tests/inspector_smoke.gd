@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-const SECRET: String = "correct-horse-battery"
+const SECRET: String = "correct\"horse\\battery"
 
 var join_file: String = "user://inspector/smoke-%d.json" % OS.get_process_id()
 var failed: bool = false
@@ -94,7 +94,7 @@ func run() -> void:
 		return
 	check(str(heard[0].get("token", "")) == "smoke", "it shows the token first")
 	check(not FileAccess.file_exists(join_file), "the call is taken once")
-	check(app.inspector_attach.sign.visible, "a sign says that a session is attached")
+	check(app.inspector_attach.notice.visible, "a sign says that a session is attached")
 
 	link.attached = true
 	link.set_state("connected")
@@ -125,8 +125,10 @@ func run() -> void:
 	app.console.write_notice("Characters in account Zanzibar, %s" % SECRET)
 	await wait_until(func() -> bool: return flows("Characters in account"), 3.0)
 	var all_heard: String = JSON.stringify(heard)
-	check(not all_heard.contains(SECRET), "the pass phrase is in no answer")
+	check(not all_heard.contains("horse"), "the pass phrase is in no answer")
 	check(not all_heard.contains("Zanzibar"), "the account name is in no answer")
+	check(not JSON.stringify(app.inspector.masked({"text": "Characters:\nZanzibar\tzanzibar"})).containsn("zanzibar"), "nor after a line break")
+	check(JSON.stringify(app.inspector.masked({"text": "Zanzibars"})).contains("Zanzibars"), "a longer word stays")
 
 	check(not bool((await ask("save", "../out")).get("ok", true)), "save takes a bare name only")
 	check(int((await ask("moment", "smoke")).get("entries", 0)) > 0, "a moment is kept")
@@ -135,14 +137,14 @@ func run() -> void:
 	check(FileAccess.file_exists(folder.path_join("wire.jsonl")), "the record is saved: %s" % [saved])
 	for file: String in DirAccess.get_files_at(folder):
 		var kept: String = FileAccess.get_file_as_string(folder.path_join(file))
-		check(not kept.contains(SECRET) and not kept.contains("Zanzibar"), "%s holds no secret" % file)
+		check(not kept.contains("horse") and not kept.contains("Zanzibar"), "%s holds no secret" % file)
 		DirAccess.remove_absolute(folder.path_join(file))
 	DirAccess.remove_absolute(folder)
 
 	registry.set_developer(false)
 	await settle()
 	check(app.link.is_processing(), "after the visit nothing is held")
-	check(not app.inspector_attach.sign.visible and not app.inspector.recording, "options off: sign and record are gone")
+	check(not app.inspector_attach.notice.visible and not app.inspector.recording, "options off: sign and record are gone")
 	finish()
 
 func finish() -> void:
