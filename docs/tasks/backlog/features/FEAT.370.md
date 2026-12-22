@@ -114,3 +114,7 @@ The Alt+1 to Alt+6 slice (fix/slot-keys-1221 @ feff8d1d32) was reviewed LAND; it
 ## New lead 2026-12-22
 
 Taken over from the session "Client" by the session "UX & UI track: finish and land" (edit machine), at the word of the user. The work is on merge/client-1222 @ cd504c9ae9, not final; 407759b05b is not to be landed. Fresh reviews per ticket run now; the full Godot run follows about 16:00.
+
+## Left undone 2026-12-22
+
+The goal line "Replaces the ranked fight offers of SmartPanel/QuickStrip and data/ui/smart_panel.json" is done for the band form only; QuickStrip and the ranking of SmartPanel remain. Found by the review of merge/client-1222. A button of the same command now takes the old number at once (no rest), also for place buttons from one room into the next: an exception to ADR 0483, to be told to the user.
