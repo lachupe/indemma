@@ -1,6 +1,9 @@
 # tier: map
-# world: readonly
 extends "res://tests/test_support.gd"
+
+const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+const LandSignatures = preload("res://tools/land_signatures.gd")
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 const SAMPLES: int = 4
 const SHOWN_MOST: int = 12
@@ -14,18 +17,29 @@ var ground_rects: Array[Rect2] = []
 var shell_plates: Array[Rect2] = []
 
 func run() -> void:
-	var map_path: String = real_map_path()
+	var map_path: String = HeadlessWorld.require()
 	if map_path.is_empty():
+		print("drawn_ground_smoke: no --map, nothing to judge")
+		end_test(0)
 		return
-	var loaded: BakedMapLoad.Loaded = open_baked_map(map_path)
-	if not loaded.error.is_empty():
+	var world: Dictionary = LandSignatures.load_world(map_path, HeadlessWorld.layers())
+	check(not world.has("error"), "The map loads: %s" % world.get("error", ""))
+	if world.has("error"):
 		end_test(1)
 		return
-	layout = loaded.layout
-	inputs = loaded.land_inputs
+	var catalogue: MapCatalogue = world["catalogue"]
+	layout = catalogue.layout
+	var surface: WorldSurfaceScript = world["surface"]
+	if surface != null and MapBake.fits(surface, catalogue):
+		inputs = LandInputsFile.new()
+		var refused: String = inputs.read_in(surface.bake_dir)
+		check(refused.is_empty(), "The world's land inputs open: %s" % refused)
+		if not refused.is_empty():
+			end_test(1)
+			return
 	var holder := Node3D.new()
 	get_root().add_child(holder)
-	stand_shells(loaded.catalogue, loaded.overlay, holder)
+	stand_shells(catalogue, world["overlay"], holder)
 	print("drawn_ground_smoke: %d rooms the land holds until their floor draws (a house model may stand over them)"
 		% (held_in(MapLayout.WORLD).size()))
 	for state: String in ["shells standing", "body under every shell"]:
