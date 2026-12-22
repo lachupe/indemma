@@ -439,7 +439,7 @@ func _ready() -> void:
 		elif MapSeed.is_seed(map_path):
 			startup_watch.begin_load(map_path, overlay_path)
 		else:
-			contexts.ui.tell("Map not found. Type #loadmap to choose a file.")
+			contexts.ui.tell("Map not found. Type #loadmap to choose a map folder.")
 	FrameBudget.begin(&"boot.profiles")
 	profiles_controller.start_profiles()
 	FrameBudget.end(&"boot.profiles")

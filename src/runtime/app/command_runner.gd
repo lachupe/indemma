@@ -80,6 +80,7 @@ func _init(explorer_ports: Contexts) -> void:
 	places.engine = engine
 	engine.game_var = game_var
 	engine.var_set = on_var_set
+	engine.rule_starts = _begin
 	engine.said.connect(func(text: String, bad: bool) -> void:
 		ports.ui.console.write_reply(text, HudStyle.markup_colour(&"danger") if bad else ""))
 	engine.changed.connect(on_changed)
@@ -201,7 +202,7 @@ func _init(explorer_ports: Contexts) -> void:
 		session_controller.scouting(args), "Developer", "Scouting")
 	add("rules", "#rules: open the rules folder", func(_a: String, _c: Dictionary) -> void: open_folder(), "Rules", "Rules folder")
 	add("loadmap", "#loadmap [FOLDER]: play on another map folder (no FOLDER: pick one); at launch, --map=FOLDER", func(args: String, _c: Dictionary) -> void:
-		load_map(args), "Developer", "Load map XML")
+		load_map(args), "Developer", "Load a map folder")
 	add("savemobs", "#savemobs: write the mob database now (it saves itself a minute after a change and at the session's end)",
 		func(_a: String, _c: Dictionary) -> void: session_controller.save_mobs(), "Developer", "Save the mob database")
 	add("slot", "#slot N: press cell N of the action bar (bind a key to it: #bind 1=#slot 1) · #slot N SKILL · #slot N [-ask [LABEL:]] [NAME]=COMMAND: a skill or spell, or a command line, put on cell N (1-12 its skills and spells, 13-24 its commands row; Settings › Client Settings › Slots & Quick does the same); -ask: a click asks for input under LABEL (the cell's name where none) and runs COMMAND with it as $0, $1 ...", func(args: String, _c: Dictionary) -> void: put_slot(args), "Slots", "Cell")
@@ -436,6 +437,7 @@ func release() -> void:
 	engine.send = Callable()
 	engine.game_var = Callable()
 	engine.var_set = Callable()
+	engine.rule_starts = Callable()
 	# The resolver and the engine hold each other's callables (lay_bindings()): a cycle reference counting never frees.
 	engine.check_bind = Callable()
 	engine.developer = Callable()
@@ -642,9 +644,7 @@ func _begin() -> void:
 		_target_synced = true
 
 func hear_event(event: String, payload: Variant) -> void:
-	if engine.wants_event(event):
-		_begin()
-		engine.hear_event(event, payload)
+	engine.hear_event(event, payload)
 
 func withheld() -> String:
 	return engine.withheld

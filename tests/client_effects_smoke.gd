@@ -11,6 +11,8 @@ const ELSEWHERE: Dictionary[String, Array] = {
 	"scouting": ["zone_scout_smoke", "scouting"], "slot": ["action_bar_smoke", "#slot"], "unslot": ["action_bar_smoke", "#unslot"],
 	"quick": ["quick_buttons_smoke", "#quick"], "unquick": ["quick_buttons_smoke", "#unquick"],
 	"audio": ["audio_command_smoke", "#audio"], "script": ["client_scripts_smoke", "#script"], "gd": ["client_scripts_smoke", "#gd"],
+	"in": ["client_timers_smoke", "#in"], "at": ["client_timers_smoke", "#at"],
+	"event": ["client_events_smoke", "#event"], "unevent": ["client_events_smoke", "#unevent"],
 	"menu": ["thing_card_smoke", "show_room_context"],
 }
 const TEXTS: Array[String] = ["a;drop all", "{drop all}", "}", "{", "\"drop\" 'all'", "$target $1 $x", "$$", "\;drop all",
@@ -161,6 +163,8 @@ func rows() -> Dictionary[String, Array]:
 
 func rule_rows() -> Dictionary[String, Array]:
 	return {
+		"if": [{"line": "#if (2 > 1) {say yes;say more};#else say no", "sends": ["say yes", "say more"]}],
+		"else": [{"line": "#if (1 > 2) say yes;#else say no", "sends": ["say no"]}, {"line": "#else say no", "bad": true}],
 		"alias": [{"line": "#alias hh=say hi", "holds": func() -> bool: return engine.alias_of("hh") == "say hi"},
 			{"line": "hh", "sends": ["say hi"]}],
 		"unalias": [{"line": "#unalias hh", "holds": func() -> bool: return engine.alias_of("hh").is_empty()}, {"line": "hh", "sends": ["hh"]}],
@@ -279,6 +283,11 @@ func thing_rows() -> Dictionary[String, Array]:
 		"target": [{"line": "#target orc", "holds": func() -> bool: return app.combat.targets.selected == ORC and engine.vars.get("target") == "orc"},
 			{"line": "hit $target", "sends": ["hit orc"]},
 			{"line": "#target unicorn", "bad": true},
+			{"line": "#action >follow ^&1 pokes you.=kill $target", "holds": func() -> bool:
+				app.combat.targets.select(SAM)
+				var sent: Array[String] = heard("Bob pokes you.")
+				commands.run_typed("#unaction follow")
+				return sent == ["kill sam"]},
 			{"line": "#target clear", "holds": func() -> bool: return app.combat.targets.selected == -1 and not engine.vars.has("target")}],
 		"card": [{"line": "#card orc", "before": func() -> void: app.thing_card.close(),
 			"holds": func() -> bool: return app.thing_card.up() and app.thing_card.key == ORC}, {"line": "#card unicorn", "bad": true}],

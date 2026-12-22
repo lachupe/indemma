@@ -154,7 +154,7 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 | `Developer` | overlay editor and overlay files, sky previews, mob panel, collector, offline doors stop steps (FIX.421), demo studio |
 
 Off the menu by the user's choice (FEAT.386, ADR 0165), each still a command: the rules files (`#rules`, `#import`,
-`#export`, `#reload`; also the Keys and aliases footer), Load map XML (`#loadmap [FOLDER]`, or `--map=FOLDER` at launch) and
+`#export`, `#reload`; also the Keys and aliases footer), Load a map folder (`#loadmap [FOLDER]`, or `--map=FOLDER` at launch) and
 Save the mob database (`#savemobs`; the database saves itself, and the mob panel has "Save database"). Settings › Data
 and logs holds Capture, Open session logs, Picture with map requests, Mobs where they belong, the Developer menu and Player scripts (off as shipped).
 

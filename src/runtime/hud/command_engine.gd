@@ -147,6 +147,7 @@ var _stopped: bool = false
 var _running: int = 0
 var by_hand: bool = false
 var rule: String = ""
+var rule_starts: Callable = Callable()
 var listening: Callable = func() -> bool: return true
 var allowance: Callable = Callable()
 var cap := SendCap.new()
@@ -1572,6 +1573,8 @@ func run_rule(source: String, commands: String, context: Dictionary) -> void:
 	_leave(saved)
 
 func as_rule(source: String, body: Callable) -> void:
+	if rule.is_empty() and rule_starts.is_valid():
+		rule_starts.call()
 	var outer: String = rule
 	rule = source
 	body.call()

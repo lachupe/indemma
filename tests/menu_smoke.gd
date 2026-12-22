@@ -283,7 +283,7 @@ const BAR_TREE: PackedStringArray = [
 	"Map › Discovery mode",
 	"Map › In Discovery mode: hidden doors only once found",
 	"Map › Exit lines inside places",
-	"Map › Load map XML…",
+	"Map › Load a map folder…",
 	"Help › Keys and mouse…",
 ]
 
@@ -326,7 +326,7 @@ static var moves: Array = [
 	["View › Room descriptions in the transcript", "Settings › Log & Transcript › Room descriptions in the transcript"],
 	["View › Automatic commands in the Log", "Settings › Log & Transcript › Automatic commands in the Log"],
 	["View › ", "Settings › Interface & HUD › "],
-	["Map › Load map XML…", "#loadmap"],
+	["Map › Load a map folder…", "#loadmap"],
 	["Map › In Discovery mode: hidden doors only once found", DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.SECRETS_EARLY]],
 	["Map › ", "Minimap › Map › "],
 	["Help › Keys and mouse…", "Game › Client Settings…"],
@@ -339,7 +339,7 @@ static func moved(line: String) -> String:
 	return line
 
 const OLD_TO_NEW: Dictionary[String, String] = {
-	"Map › Load map XML…": "Map › Load map XML…",
+	"Map › Load a map folder…": "Map › Load map XML…",
 	"Map › Find a room…": "Map › Find a room…",
 	"Map › Room view": "View › Room view",
 	"Map › Nearby view": "View › Nearby view",

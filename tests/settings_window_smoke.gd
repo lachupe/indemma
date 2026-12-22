@@ -43,7 +43,7 @@ func run() -> void:
 	registry.add_check(&"view.walls", interface, "See-through walls", func() -> void: state["walls"] = not state["walls"],
 		func() -> bool: return state["walls"], 51)
 	var data: String = SettingsWindow.PATH + "/" + SettingsWindow.DATA
-	registry.add(&"map.load", data, "Load map XML…", func() -> void: state["pressed"] += 1, 10).when(func() -> bool: return state["ready"])
+	registry.add(&"map.load", data, "Load a map folder…", func() -> void: state["pressed"] += 1, 10).when(func() -> bool: return state["ready"])
 	registry.add_submenu(data, "Shown", 20)
 	for shown: String in ["Off", "All"]:
 		registry.add_radio(StringName("data.shown." + shown), data + "/Shown", shown, func() -> void: state["shown"] = shown,
