@@ -12,36 +12,32 @@ verification: {}
 # FIX.1518 — Things inside a container under old numbers after a put, where item commands are not confirmed
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: none from the user. Split off from FIX.1512 (carried things under old numbers), found by reading on 2026-12-22, not seen in play.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The fault: after a put into a container last listed by `examine`, the inventory window adds the thing at the end of the container's list. If MUME
+lists it elsewhere, "2.helm" in that container names another thing until it is looked into again. Only where MMapper does not confirm item
+commands (`itemCommands` below 2); with confirmations a put or get empties the known contents and looks again. `look in` lists are safe: a word
+several things answer to is not sent there.
+
+Outcome: a thing in a container is named only by a word that is sure.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The order MUME gives a container after a put is counted from `examine` lists in recorded play, as FIX.1512 did for the carried list.
+- After a put and before the next look, a word that several things in the container answer to is not sent.
+- Worn things are looked at in the same way ("remove 2.ring" after a wear).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/inventory_model_smoke.gd`, by the fixture's pattern of FIX.1512.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Side-session notes, build-1512.md, section B. SubjectVerbs.item_target() is the guard for grouped lists.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (CET)
+Commit: none
+Implemented: nothing
+Next action: after FIX.1512 is on main
