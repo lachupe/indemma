@@ -207,13 +207,16 @@ class StandingHouse(unittest.TestCase):
 
 
 class Stage(unittest.TestCase):
-    def test_the_places_are_judged_where_every_file_they_read_is_shipped(self):
-        source = inspect.getsource(pc.verify_places) + inspect.getsource(pc.water_levels)
-        read = set(re.findall(r'_read\(folder, "([^"]+)"\)', source)) | {os.path.basename(way_records.path_in("."))}
-        self.assertIn("rooms.json.gz", read)
-        land = checks.stage_of("places") == checks.LAND
-        held = set(recipe.LAND_VERIFY_FILES) if land else {names[-1] for names in recipe.RELEASE_STEPS["10"].reads}
-        self.assertEqual(sorted(read - held), [])
+    def test_each_check_is_judged_where_every_file_it_reads_is_shipped(self):
+        shipped = {checks.LAND: set(recipe.LAND_VERIFY_FILES), checks.RELEASE: {names[-1] for names in recipe.RELEASE_STEPS["10"].reads}}
+        for name, makers in (("places", (pc.verify_places, pc.water_levels)), ("standing_houses", (pc.verify_standing_houses,))):
+            source = "".join(map(inspect.getsource, makers))
+            read = set(re.findall(r'_read\(folder, "([^"]+)"\)', source))
+            if "way_records.path_in" in source:
+                read.add(os.path.basename(way_records.path_in(".")))
+            self.assertIn("surface.json", read)
+            self.assertEqual(sorted(read - shipped[checks.stage_of(name)]), [], name)
+        self.assertEqual(checks.stage_of("places"), checks.LAND)
 
 
 if __name__ == "__main__":
