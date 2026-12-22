@@ -922,6 +922,7 @@ func day_strength_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay
 	lighting.enter(catalogue, overlay, "31", true)
 	check(absf(lighting.sun.light_energy - night) < 0.01,
 		"day: a relocation shows the hour's own strength in its first frame: %.3f of %.3f" % [lighting.sun.light_energy, night])
+	var noon: Dictionary = MapLighting.SKIES[BakedRooms.OPEN]
 	var clear_sky: Dictionary = lighting.mix.duplicate()
 	for dim: Array in [["a full moon", 0.0, 1.0, 0.0], ["dusk", 0.5, 0.0, 0.0], ["rain at noon", 1.0, 0.0, 0.8]]:
 		lighting.hours["daylight"] = dim[1]
@@ -929,8 +930,9 @@ func day_strength_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay
 		lighting.mix["cloud"] = dim[3]
 		lighting.enter(catalogue, overlay, "31", true)
 		var own: float = float(lighting.current["sun"]) * RenderPath.sun_gain()
-		var own_fill: float = float(lighting.current["ambient"]) * lighting._ambient_scale \
-			* lerpf(MapLighting.ENHANCED_AMBIENT_DUSK, MapLighting.ENHANCED_AMBIENT_DAY, lighting._daylight)
+		var share: float = (float(lighting.current["sun"]) + float(lighting.current["ambient"]) * 0.5) / (float(noon["sun"]) + float(noon["ambient"]) * 0.5)
+		var own_fill: float = float(lighting.current["ambient"]) * fill / (float(noon["ambient"]) * MapLighting.ENHANCED_AMBIENT_CLEAR) \
+			* lerpf(MapLighting.ENHANCED_AMBIENT_DUSK, MapLighting.ENHANCED_AMBIENT_DAY, share)
 		check(own > 0.1 and absf(lighting.sun.light_energy - own) < 0.01 and absf(lighting.environment.ambient_light_energy - own_fill) < 0.01,
 			"day: %s takes nothing of the clear day's strength: %.2f of %.2f, fill %.2f of %.2f" % [dim[0], lighting.sun.light_energy, own,
 				lighting.environment.ambient_light_energy, own_fill])
