@@ -283,6 +283,19 @@ class WhichRoomsStandAsOneBuilding(Made):
         index = self.under(town(3, names={"1": "A Kitchen"}), "1", "2")
         self.assertEqual([index.key_of(rid) for rid in ("1", "2", "3")], ["1", "1", ""])
 
+    def test_a_web_tunnel_up_a_tree_is_no_building_and_a_home_a_person_names_there_is(self):
+        for said, key in (({}, ""), ({"building": True}, "1")):
+            with self.subTest(said=said):
+                step = town(2, hand={"1": {"sky": "roofed", "up_a_tree": True, **said}}, names={"1": "Dark-grey Tunnels"})
+                step.catalogue.rooms["1"]["fields"]["terrain"] = ["TUNNEL"]
+                self.assertEqual(self.index(step).key_of("1"), key)
+
+    def test_a_cellar_cave_on_the_ground_is_asked_as_before(self):
+        step = town(2, hand={"1": {"sky": "underground"}}, names={"1": "A Cave under the House"})
+        step.catalogue.rooms["1"]["fields"]["terrain"] = ["CAVERN"]
+        with mock.patch.object(map_buildings.MapBuildings, "encloses", return_value=True):
+            self.assertTrue(self.index(step).housed("1"))
+
 
 class TheRoomsUnderAModel(Made):
     def test_every_room_of_every_house_is_under_its_houses_model(self):

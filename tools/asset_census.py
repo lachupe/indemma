@@ -157,7 +157,10 @@ def model_images(full):
 def own_pictures(full, stem, names):
     """Of `names`, the pictures Godot took out of the model at import (its stem, _, the embedded picture's name), when every
     embedded picture has its file there; else None. A model made anew under its old name leaves the old one's pictures in
-    the library: they share the stem and are not its own (FEAT.662)."""
+    the library: they share the stem and are not its own (FEAT.662). A model that holds no picture owns none (FIX.1395)."""
+    document = model_document(full)
+    if document and not document.get("images"):
+        return set()
     inside = [(str(image.get("name", "")).lower(), str(image.get("mimeType", ""))) for image in model_images(full)
               if "bufferView" in image]
     kinds = {"image/png": (".png",), "image/jpeg": (".jpg", ".jpeg"), "image/webp": (".webp",)}

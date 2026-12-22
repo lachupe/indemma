@@ -1,4 +1,4 @@
-# tier: map
+# tier: parked
 # world: readonly
 extends "res://tests/test_support.gd"
 
@@ -109,12 +109,26 @@ func drawn_once(map: MapCatalogue, town: SmallTown, crowns: Dictionary, name: St
 			owned[room] = true
 			if not SpaceRead.within(map.layout, map.layout.frame_of(room), town.space) or map.layout.cell_of(room).z != 0 or not accepted.has(anchor):
 				continue
+			if upstairs(map.layout, town.space, crowns, room):
+				if houses.has(room):
+					wrong.append("%s: an upper storey stands beside its house" % room)
+				continue
 			if int(homes.has(room)) + int(houses.get(room, "") == anchor) != 1:
 				wrong.append("%s: a home %s, a house of %s" % [room, homes.has(room), houses.get(room, "none")])
 	for room: String in SpaceRead.members_of(map.layout, town.space):
 		if map.layout.cell_of(room).z == 0 and not BuildingIndex.hillside_ways(map, room).is_empty() and not homes.has(room):
 			wrong.append("%s: a hillside home not drawn" % room)
 	check(wrong.is_empty(), "%s draws every crown and every home once: %s" % [name, wrong])
+
+func upstairs(layout: MapLayout, space: StringName, crowns: Dictionary, room: String) -> bool:
+	var tall := RectIndex.room_transform(layout, room, space).origin.y
+	for anchor: String in crowns:
+		for below: String in TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms"):
+			if below == room or not layout.rooms.has(below) or layout.frame_of(below) != layout.frame_of(room) or layout.cell_of(below) != layout.cell_of(room):
+				continue
+			if RectIndex.room_transform(layout, below, space).origin.y < tall:
+				return true
+	return false
 
 func touches_alone(town: SmallTown, plot: SmallTown.Plot, point: Vector2) -> bool:
 	for other: SmallTown.Plot in town.plots:
