@@ -217,6 +217,7 @@ class Guarding(unittest.TestCase):
         guard = self.guard({"character": "Tester", "allow": []}, "playing")
         answers = [guard.refusal("look") for _ in range(relay.LINES_PER_WINDOW + 1)]
         self.assertFalse(any(answers[:-1]))
+        self.assertFalse(guard.why_not("look"))
         self.assertIn("flood", answers[-1])
 
 
@@ -445,6 +446,8 @@ class Story(unittest.TestCase):
         self.assertEqual(self.told(**{"from": "core"}, package="A.B", kept=False, why="bad-json"), ("dropped", "A.B: bad-json"))
         self.assertEqual(self.told(**{"from": "test"}, test="failed x | two: `is a b`: it is c"), ("failed", "two: `is a b`: it is c"))
         self.assertIsNotNone(self.told(**{"from": "core"}, changed={"broken": 3}))
+        self.assertEqual(self.told(**{"from": "guard"}, attendance="over", why="the way out alone"), ("session", "the way out alone"))
+        self.assertEqual(self.told(**{"from": "server"}, kept="rent first " * 9), ("session", "rent first " * 9))
 
 
 class Mcp(unittest.TestCase):

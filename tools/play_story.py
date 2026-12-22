@@ -91,7 +91,7 @@ def story(entry):
     if who == "guard":
         if "refused" in entry:
             return "blocked", "%s: %s" % (entry["refused"], entry.get("why", ""))
-        return "session", str(entry.get("closed") or entry.get("held") or "")
+        return "session", str(entry.get("closed") or entry.get("held") or entry.get("why") or "")
     if who == "test":
         kind, _, words = str(entry.get("test", "")).partition(" ")
         name, _, words = words.partition(" | ")
@@ -108,6 +108,8 @@ def story(entry):
             return "session", ready.get("problem") or "the client is ready after %s s" % value(ready.get("seconds"))
         if "client" in entry:
             return "session", "the client %s" % entry["client"]
+        if "kept" in entry or "left" in entry:
+            return "session", str(entry.get("kept") or entry.get("left"))
         return "session", ", ".join("%s: %s" % (k, value(v)) for k, v in entry.items() if k not in ("n", "t", "from"))
     return None
 

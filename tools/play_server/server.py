@@ -134,6 +134,8 @@ class PlayServer:
     async def watch_idle(self):
         while not self.stopped.is_set():
             await asyncio.sleep(5)
+            if not self.in_the_game():
+                self.asked_to_end = False
             if not self.in_the_game() and not self.waiting_for_a_slot() and time.monotonic() - self.touched > IDLE_S:
                 self.record.add("server", {"stopped": "no command for %d minutes" % (IDLE_S // 60)})
                 await self.stop()

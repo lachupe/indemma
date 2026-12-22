@@ -101,7 +101,8 @@ What the relay holds to, whatever the client or its interface sends:
   character is in the game.
 - the first request of the system to end it is only recorded while the character is in the game; a second one, or `stop linkless`, leaves
   the character there without a link. `refused LINE` asks whether the relay would hold a line back and sends nothing;
-- trade opens only by the player's own `--allow=buy` or the like: say beforehand what would be bought or sold and for how much.
+- trade opens only by the player's own `--allow=buy` or the like. Allowed trades (2026-11-02): buying and selling the cheapest shop
+  items and selling his shield; list every trade made.
 
 The login file is `<storage>/play-test/login.env` (`account=`, `password=`); never print, copy or commit it.
 

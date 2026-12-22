@@ -88,6 +88,9 @@ class Guard:
         return left and self.phase == "playing"
 
     def refusal(self, line):
+        return self.why_not(line) or self.pace()
+
+    def why_not(self, line):
         present = self.look()
         words = line.strip().lower().split()
         if ONE_LINE.search(line):
@@ -96,27 +99,27 @@ class Guard:
             return "a line holds `;`: one command at a time"
         if present is None:
             if self.phase == "playing" and words and words[0] in self.leaving():
-                return self.pace()
+                return ""
             return "nobody attends: MUME forbids a character that acts without its player, so nothing is typed to mume.org"
         if self.phase in ("name", "password"):
-            return self.pace()
+            return ""
         if self.phase in ("greeting", "checking"):
             return "MUME has not asked for anything yet: one answer to each prompt"
         if self.phase == "menu":
             if not words or words[0] in MENU_WORDS:
-                return self.pace()
+                return ""
             if words == ["play", present["character"].lower()]:
-                return self.pace()
+                return ""
             return "at the account menu only list, menu, quit and play %s pass" % present["character"]
         if " ".join(words) in CLIENT_LINES:
-            return self.pace()
+            return ""
         if words and words[0] not in LOOKING | MOVING | HANDLING | LEAVING | set(present.get("allow", [])):
             return "'%s' is not on the live list; the player allows it with attend --allow=%s" % (words[0], words[0])
         if len(words) > 1 and words[0] in BARE_ONLY:
             return "'%s' passes only without a word after it" % words[0]
         if len(words) > 1 and words[0] == "drop" and "all" in words[1]:
             return "dropping everything does not pass"
-        return self.pace()
+        return ""
 
     def leaving(self):
         return LEAVING if self.clock() - self.alone_since < LEAVE_S else ENDING
@@ -257,7 +260,7 @@ class Relay:
         return ""
 
     def passes(self, words):
-        return "" if self.guard.refusal(words) else "this line would pass: %s" % self.guard.shown(words)
+        return "" if self.guard.why_not(words) else "this line would pass: %s" % self.guard.shown(words)
 
     def status(self):
         present = self.guard.attended()
