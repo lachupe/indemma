@@ -10,6 +10,7 @@ from bake.surface import desolation
 from bake.land import landform_field
 from bake.rooms import drawn_sides
 from bake.side_plan import side_stand as sstand
+from bake.shared import dry_ground
 from bake.shared import grid
 from bake.shared import vocab
 
@@ -266,6 +267,9 @@ def load_world(map_path, floors, overlays_dir, drawn, land_dir):
         if rid in rooms:
             drawn_at(rooms[rid], row)
 
+    land = landform_field.load(land_dir)
+    rooms = dry_ground.laid(rooms, land.dry)
+
     from bake.inputs import hand_layers
     hand = set()
     for ridge in hand_layers.read("land").get("ridges") or []:
@@ -277,10 +281,10 @@ def load_world(map_path, floors, overlays_dir, drawn, land_dir):
                  for lm in hand_layers.read("landmarks").get("landmarks") or []]
     world = make_world(rooms, filler=filler, hand_rooms=hand, landmarks=landmarks, regions=biomes)
     world["desolation"] = desolation.states(desolation.record(map_path)[0])
-    world["hill"] = landform_field.hill_rooms(landform_field.load(land_dir)) & set(rooms)
+    world["hill"] = landform_field.hill_rooms(land) & set(rooms)
     from bake.water import marsh
     world["marsh"] = marsh.marsh_rooms({rid: {"terrain": r["terrain"], "name": r["name"], "desc": r.get("text") or "", "x": r["x"], "y": r["y"],
-                                              "z": r["z"]} for rid, r in rooms.items()}) & set(rooms)
+                                              "z": r["z"], "dry_ground": r.get("dry_ground")} for rid, r in rooms.items()}) & set(rooms)
     return world
 FULL = 0.999
 def drawn_at(room, row):

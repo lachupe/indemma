@@ -60,7 +60,7 @@ import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
-from bake.shared import reads  # noqa: E402
+from bake.shared import dry_ground, reads  # noqa: E402
 PROCESS_READS = reads.start_process() if __name__ == "__main__" else None
 from bake.land import house_solve
 from bake.shared import keys, map_seed, paths as store_paths, surface_resume  # noqa: E402
@@ -584,6 +584,7 @@ def write_stage(ctx):
                    "fixed": dict(sorted(fine_extra["fixed"].items(), key=lambda kv: int(kv[0]))),
                    "hand_floors": fine_extra.get("hand_floors") or [],
                    "deck_ends": fine_extra.get("deck_ends") or {"pairs": [], "unmet": []},
+                   dry_ground.RECORD: dry_ground.record_of(rooms),
                    "vacated": [list(c) for c in sorted(vacated_cells(rooms, ctx.spaces, spaces_source.get("realised", {})))],
                    **house_solve.record(solve["house_rooms"], rooms, solve["house_spaces"], spaces_source.get("realised", {})), "report": fine_report, "overlaps": fine_overlaps,
                    "rooms": {**{k: dict({"floor": v["floor"], "sides": v["sides"], "core": v["core"], "inset": v["inset"]}, **({"land": True} if k in land_of else {}), **(solve.get("landform") or {}).get(k, {}))
