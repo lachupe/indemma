@@ -31,7 +31,7 @@ Outcome: a rule for every named tree in the game, seen first in Bree.
 - Place from the words: middle, either side of the road, between two trees. A plural is never one tree.
 - Crowns over a street open for the camera, and the way through stays clear.
 
-Fact and owner: a prop's size, place and kind, `data/props/rules.json` row "tree" with the prop placing code. The owner is confirmed at pickup with `tools/facts.py who`.
+Fact and owner: `tree.named` in docs/contracts/facts.json, `src/shared/rooms/named_trees.gd` with the numbers and words in `data/props/named_trees.json`.
 
 ## Acceptance
 
@@ -49,11 +49,31 @@ Count of named trees over the whole map by size, kind and place, before and afte
 ## Decisions and evidence
 
 - Room by room, with the words and what the data holds now: `<storage>/topics/bree-finish/STREET-STUDY.md`, section 1.
+- Sizes chosen (height, widest crown): small 4.0/4.6, ordinary 5.6/6.4, large 9.0/10.4, massive 13.0/15.0, never over 1.15 times the model's own height. Eaves stand at about 4.55 and a cell is 16 wide. A crown may pass a walled side by 1.0; past that it turns and shrinks, to 0.7 of its size at the least.
+- Size, `where`, number and evidence are in today's overlay.var; the kind is only in the words and is read from them. No bake is needed for the drawing.
+- "Behind the fences" (117723) stands inside the room along its fences: the ground behind belongs to other rooms.
+- A plural without a number gives 2 to 3 trees, a row 4 (large, massive) or up to 6; in a room where the wood already grows trees the named one stays one.
+
+Whole map, 5274 rooms with a named tree, tools/props_placed_dump.gd on the base 9bb3d5e71c and on the branch:
+
+| | before | after |
+|---|---|---|
+| asked / placed / not placed | 5618 / 5457 / 161 | 6503 / 6311 / 192 |
+| rooms whose tree finds no place at all | 34 | 8 |
+| rooms with 2 / 3 / 4 or more trees standing | 80 / 37 / 21 | 169 / 236 / 99 |
+| drawn under 4.8 / 4.8 to 7 / 7 to 10.4 / over 10.4 high | 2299 / 3158 / 0 / 0 | 963 / 2189 / 2730 / 429 |
+| median height: small, no size, large, massive | 5.6 each | 4.0, 5.6, 9.0, 13.0 |
+| trees within 4 of the middle | 0 | 415 |
+| words say only oak: drawn as oak / other | 237 / 315 | 559 / 10 |
+| words say apple, pear or fruit: orchard model / other | 0 / 101 | 109 / 5 |
 
 ## Handoff / resume
 
 Updated: 2026-12-22, Europe/Berlin
-Commit: none
-Implemented: nothing
-Next action: start after FIX.1346 (crown dot grid), because larger crowns make that fault larger
-Blockers / unverified: whether the second and third tree of a room find a place, whether stored poses hold without a bake
+Commit: cc7c27dc60fc9598c4ca4e80083bf15134be6f70 on origin/feat/named-trees-717, base 9bb3d5e71c
+Implemented: the rule, its test tests/named_trees_smoke.gd, the bake's twin in bake/room_tiles/room_emit.gd
+Checked: named_trees, room_tiles, props, prop_amounts, foliage_clear_rules, prop_footprint, meshy_looks, shell_open, arrival_spots and scripts_compile smokes pass. The last five but scripts_compile ran before the final small change to what stands between two trees. No gate, no bake, no picture.
+Main thread, 880 rooms on a loaded machine: slot search per tree median 0.07 ms, p99 1.5 ms, worst 7.3 ms; reading the words median 0.4 ms, p95 1.2 ms, worst 10.8 ms. It runs inside the room's prop step on the main thread.
+Next bake: step 8t re-emits the prop poses and stores the new places; until then a pose that no longer fits is searched when the room is built.
+Next action: pictures by `<storage>/topics/bree-finish/trees-order.txt` (ready, not sent), judged before any landing
+Blockers / unverified: the look, Trees light, graphics cost of about 850 more and larger trees, crowns with the dot grid of FIX.1346. A rope or a hanged body that hangs on a wall (116739, 111283) is not tied to its two trees. Trees do not know feat/house-cities-1221's closer fronts yet beyond the room's drawn size and alley plots.
