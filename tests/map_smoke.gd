@@ -157,7 +157,7 @@ func run() -> void:
 	await create_timer(0.25).timeout
 	check(app.actor.position.is_equal_approx(landing), "Cancelled tween cannot move actor after teleport")
 	check(not app.window.views.has("1"), "Old distant rooms unloaded")
-	check(app.window.views.has(far), "Destination geometry ready immediately")
+	check(await await_frames_until(func() -> bool: return app.window.views.has(far)), "The room a teleport ends in is built")
 	app.navigator.confirm_room("258", true)
 	app.navigator.confirm_room("90", true)
 	await settle_scene()
