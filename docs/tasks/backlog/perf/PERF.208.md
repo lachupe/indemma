@@ -12,36 +12,26 @@ verification: {}
 # PERF.208 — The words and held sizes are worked out again in every settled frame (explorer.dial)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22: "I am more interested in runtime speed, ram usually is ok". Split from PERF.206, whose second acceptance line this is.
+Outcome: a settled frame does not work out words, held sizes and rank counts again while their inputs stand still.
+Depends on: none.
+Constraints: `frame()` and `dial_frame()` are skipped together or not at all. Mark dirty where the inputs are written, not by a camera key: the words rescale after `declutter`, so a camera key freezes the layout of the frame before (PERF.206, "Design after review", item 2, lists the inputs; item 3 the rank counts).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none found for dial_follow.gd.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In a settled view with unchanged inputs, the words, held sizes and rank counts are not worked out again.
+- After the camera stops, the words end where a full pass puts them, and the same words and sizes are drawn as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+First a smoke that counts the standing work of a settled view, red on the old behaviour. Then the settled `explorer.dial` of a drawn run at 8778 and 6321, before and after.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Drawn run of 2026-12-22 (PERF.206): explorer.dial 0.9 to 2.3 ms in every settled frame, the largest scope left; declutter 0.25 to 1.2 ms, hold_thinned 0.16 ms.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Not started.
