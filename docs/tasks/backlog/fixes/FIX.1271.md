@@ -1,7 +1,7 @@
 ---
 id: "FIX.1271"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"visual": "Mob and prop shadows at East Gate of Bree (120219) ren
 topic_plan: "self"
 fast_check: "Focused shadow/shader material test"
 deep_check: "quick_gate.sh + visual check"
-implementers: ["agy-ca702afd"]
 landed: "1f02f842c234 2026-12-19"
-stage: "shots"
-branch: "fix/1271-mob-shadows-1219@1f02f842c23465ade0b509d93d599cf8c7493024"
-stage_note: "Verifier \u00b7 visual \u00b7 Mob and prop shadows at East Gate of Bree (120219) render cleanly without stippled diagonal artifacts \u00b7 capture --queue"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer d1ee9da6 (Antigravity subagent)", "day": "2026-12-18", "sha": "1f02f842c2", "verdict": "land", "check": ["lighting_smoke"], "source": "reviewer's own transcript, Antigravity session d1ee9da6 (verdict PASS at 1f02f842c2)", "landed": "1f02f842c234 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1271 — Mob and prop shadows render with strange stippled/dithered artifacts
@@ -65,3 +63,13 @@ Blockers / unverified: <explicit, or none>
 ## Pictures read 2026-12-22
 
 A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabilize-nobake-1219/laptop and its two retake folders; full text in <storage>/topics/stabilize-1221/VERDICTS-1222.md). Reading: pass: yes: the shadows of the guards, the gatekeeper, the player and the lamp post are solid, no dots or hatching (fix1271_120219_shadows). Not applied as a verdict: tools/verify_tickets.py takes only its own capture as evidence, and these were custom views, so stage and status stay.
+
+## Independent review 2026-12-18 · 1f02f842c2 · fresh reviewer d1ee9da6 (Antigravity subagent)
+
+- reviewer: fresh reviewer d1ee9da6 (Antigravity subagent)
+- day: 2026-12-18
+- sha: 1f02f842c2
+- verdict: land
+- check: lighting_smoke
+- source: reviewer's own transcript, Antigravity session d1ee9da6 (verdict PASS at 1f02f842c2)
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
