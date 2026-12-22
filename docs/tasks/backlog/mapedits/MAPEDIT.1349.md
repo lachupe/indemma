@@ -5,13 +5,15 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits batch processing"
+owner: "Mapedits"
 request_id: "2215b9d7b9dec214603ee9a3f6883120"
 requested_at: "2026-12-02T22:02:52Z"
-stage: "in-progress"
-branch: "mapedit/1221-animal-pen"
+implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+stage: "handed-over"
+branch: "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061"
 worktree: "mume3d-me1221e"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221e", "branch": "mapedit/1221-animal-pen", "started": "2026-12-21T20:22:25Z"}
+stage_note: "map-edit package 2026-12-21, reviewed LAND"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-me1221e", "branch": "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061", "started": "2026-12-22T08:01:00Z"}
 ---
 
 # MAPEDIT.1349 — move the entrance into the room to the north. Room to the north must be part of the much bigger clif
