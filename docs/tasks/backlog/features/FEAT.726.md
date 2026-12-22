@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request and proposal 2026-12-22
+
+The user: 'high view. Actually third person is way better in exactly handling of the moving or running camera. Somehow I am never satisfied with the height. ... It zooms out too much. Do we have a setting for that? In the global menu?' Today there is none; a run goes to size 68.6 whatever the own zoom (3.3 times from 21). Proposal, not decided: Settings > Camera & View > 'Moving camera in the high view': My two heights (default; the wheel sets the resting or the moving height, whichever is active), One height, Out a little (1.25 times), Frame the route (as today). Trial: resting 26, moving 21. Waits for the user's answer. FEAT.309 left the high view open ('ask'). Study: <storage>/topics/ux-review-1221/camera-study.md
