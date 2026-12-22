@@ -81,6 +81,46 @@ class FractionalDoors(MadeUpSides):
             self.assertEqual(sum(abs(v) for v in self.row(**args)["faces"]["b"]["window"]["at"]), 8)
 
 
+class SharedStretch(MadeUpSides):
+    def offset_rooms(self, storey=0):
+        self.step = world_of({"1": {"cell": [0, 0, 0], "size": [1, 2], "centre": [0, 0.5], "exits": {"east": "2"}},
+                              "2": {"cell": [1, 1, storey], "size": [1, 1.5], "centre": [1, 1.25], "exits": {"west": "1"}}})
+        for rid, side in (("1", "east"), ("2", "west")):
+            self.step.catalogue.exits_of(rid)[side]["flags"].append("DOOR")
+
+    def middles(self, row):
+        out = []
+        for face in row["faces"].values():
+            piece = self.piece(face["room"])
+            out.append(piece["centre"][1] * 16 + face["window"]["at"][1] * piece["size"][1])
+        return out
+
+    def test_a_doored_way_stands_on_the_stretch_whoever_draws_it(self):
+        self.offset_rooms()
+        hand = {"face": "a", "space": "space:x", "piece": "door", "hand_front": {"along": 5.0}}
+        model = {"space": "space:x", "piece": "house", "entrance_model": "cabin", "face": "a"}
+        for more in ({"way_kind": "door"}, {"way_kind": "portal", "portal": hand}, {"way_kind": "portal", "portal": model}):
+            for middle in self.middles(self.row(door=door(), **more)):
+                self.assertAlmostEqual(middle, 16.0, delta=0.02)
+
+    def test_a_way_of_any_kind_stands_on_the_stretch_without_a_door(self):
+        self.offset_rooms()
+        for rid, side in (("1", "east"), ("2", "west")):
+            self.step.catalogue.exits_of(rid)[side]["flags"].remove("DOOR")
+        portal = {"face": "a", "space": "space:x", "piece": "window"}
+        gate = {"piece": "gate", "opening": SQUARE}
+        ways = [{"way_kind": way} for way in (*way_sides.KINDS, "open", None)]
+        for more in (*ways, {"closure_a": {"mouth": True}}, {"way_kind": "portal", "portal": portal}, {"way_kind": "arch", "doorway": gate}):
+            made = self.row(**more)
+            self.assertEqual(made["states"], ["open"])
+            for middle in self.middles(made):
+                self.assertAlmostEqual(middle, 16.0, delta=0.02, msg=str(more))
+
+    def test_rooms_on_two_storeys_keep_a_window_each(self):
+        self.offset_rooms(storey=1)
+        self.assertIsNone(way_sides.shared_stretch(self.step, self.row(door=door(), way_kind="door")["faces"]))
+
+
 class WhichRecordsAreWaysThroughASide(MadeUpSides):
     def test_a_side_without_an_exit_has_no_row(self):
         self.assertEqual(self.row(exit_a=False, exit_b=False), {})
@@ -174,11 +214,16 @@ class WhereTheWindowStands(MadeUpSides):
     def test_a_long_sides_window_is_on_the_stretch_its_exit_leads_across_in_single_precision(self):
         self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, 5.333])
 
+    def apart(self):
+        self.piece("2")["centre"] = [5.0, 5.0]
+
     def test_with_no_room_led_to_on_the_side_it_is_the_first_stretch_nobody_stands_on(self):
+        self.apart()
         self.step.catalogue.rooms["1"]["exits"] = {}
         self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, 0.0])
 
     def test_with_every_stretch_taken_it_is_the_middle_one(self):
+        self.apart()
         self.step.catalogue.rooms["1"]["exits"] = {}
         self.piece("1")["edge_rooms"][2][1] = ["9"]
         self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, 0.0])
@@ -192,6 +237,7 @@ class WhereTheWindowStands(MadeUpSides):
         self.assertEqual(self.row(portal={"face": "b", "hand_front": {"along": -7.5}})["faces"]["b"]["window"]["at"], [-8.0, -5.25])
 
     def test_a_stretch_only_the_room_itself_stands_on_is_free(self):
+        self.apart()
         self.step.catalogue.rooms["1"]["exits"] = {}
         self.piece("1")["edge_rooms"][2] = [["9"], ["1"]]
         self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, 4.0])
@@ -414,9 +460,23 @@ class TheOneDrawer(MadeUpSides):
     def test_window_does_not_assign_a_door_to_an_unused_entrance_suggestion(self):
         portal = {"piece": "window", "look": "window", "space": "space:inn", "entrance_model": "inn"}
         self.assertEqual(self.row(door=door(), portal=portal)["drawer"], "way_object")
-        self.assertEqual(self.row(door=door(), portal=dict(portal, model="inn.glb"))["drawer"], "model:space:inn")
+        self.assertEqual(self.row(portal=dict(portal, model="inn.glb"))["drawer"], "model:space:inn")
         self.piece("2").update(space="space:home", own_space=self.HOME)
         self.assertEqual(self.row(door=door(), portal=portal)["drawer"], "model:space:home")
+
+    def shuts(self, frame=None):
+        self.step.catalogue.exits_of("1")["east"]["flags"].append("DOOR")
+        if frame:
+            self.step.layout.frame_of = lambda rid: frame if rid == "2" else ""
+        portal = {"model": "m.glb", "piece": "house", "space": "space:inn"}
+        return self.row(way_kind="door", door=door(), portal=portal)
+
+    def test_a_door_inside_one_frame_waits_for_the_models_measured_leaf(self):
+        made = self.shuts()
+        self.assertEqual((made["states"], made["drawer"], made["by"]["drawer"]), (["open", "closed"], "way_object", way_sides.MEASURED_LATER))
+
+    def test_a_door_into_another_frame_is_the_models(self):
+        self.assertEqual(self.shuts(frame="space:inn")["drawer"], "model:space:inn")
 
     def test_a_portals_model_draws_it_unless_its_piece_is_an_opening_set_into_the_land(self):
         self.assertEqual(self.row(portal={"model": "m.glb", "piece": "house", "space": "space:inn"})["drawer"], "model:space:inn")

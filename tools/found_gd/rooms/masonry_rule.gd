@@ -66,23 +66,24 @@ const BUILT_LOOKS: Array[String] = [MaterialRule.TIMBER, MaterialRule.CANVAS, Ma
 static func _has(key: String, text: String) -> bool:
 	return WordLists.rx(key).search(text) != null
 
-static func drawer(answer: Dictionary, terrain: String, name: String, description: String, under_rock: bool, kit: String,
+static func drawer(answer: Dictionary, terrain: String, name: String, description: String, under_rock: bool, up_a_tree: bool, kit: String,
 		family: String, look: String = "") -> Dictionary:
 	var built: Dictionary = {"drawer": BUILDER, "finish": ""}
+	var woven: bool = up_a_tree and CaveRule.applies_to(terrain)
 	var has_walls: bool = not kit.is_empty() or look in BUILT_LOOKS
 	if not wet(terrain) and not cave_terrain(terrain):
 		return built
 	if terrain == "INDOORS":
 		if not has_walls and not _has("masonry_rule.INDOOR_CAVE", name):
 			return built
-	elif not under_rock and not _has("masonry_rule.INDOOR_CAVE", name):
+	elif not under_rock and not woven and not _has("masonry_rule.INDOOR_CAVE", name):
 		return built
 	var finish: String = ""
 	if not has_walls:
 		finish = "natural"
 	elif bool(answer.get("hewn", false)) or kit.begins_with("orcish") or family == "natural":
 		finish = "finished" if kit.begins_with("dwarven") else "rough"
-	if finish.is_empty() and terrain in ["CAVERN", "TUNNEL"] and _has("masonry_rule.CAVE_NAME", name):
+	if finish.is_empty() and (woven or terrain in ["CAVERN", "TUNNEL"] and _has("masonry_rule.CAVE_NAME", name)):
 		finish = "natural"
 	if finish.is_empty() and terrain in ["CAVERN", "TUNNEL"] and _has("masonry_rule.CAVE_WATER", description):
 		return {"drawer": SHELL, "finish": "rough" if _has("masonry_rule.HAND_WORKED", description) else "natural"}

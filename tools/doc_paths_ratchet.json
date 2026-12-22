@@ -258,7 +258,6 @@
   "tools/meshy/family.json": 3,
   "tools/pandora_place.py": 1,
   "tools/place_readings_apply.py": 2,
-  "tools/readings_stats.py": 1,
   "tools/relief_read.py": 2,
   "tools/remote_gate.sh": 1,
   "tools/render_capture_set.sh": 1,

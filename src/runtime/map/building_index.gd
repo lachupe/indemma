@@ -66,6 +66,7 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 
 	if map_data != null:
 		map_data.derived_drop(PLANS)
+		connect_hillsides()
 		var plans_in_use := resolve(candidates)
 		if site_facts.is_valid():
 			plans_in_use.merge(TypedRead.dict_of(site_facts.call(map_data, TypedRead.dict(plans_in_use, "sockets"))))
@@ -150,7 +151,7 @@ static func ground_windows(plan: Dictionary, offset: Array) -> Dictionary:
 		var outward := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(TypedRead.num(item, "yaw"))).round()
 		var along := local.dot(Vector3.UP.cross(outward))
 		var extent := Vector2(TypedRead.num_of(size[0]), TypedRead.num_of(size[1]))
-		if absf(local.dot(outward) - Grid.SIZE * 0.5) > 0.5 or absf(along) + extent.x * 0.5 >= Grid.SIZE * 0.5:
+		if absf(local.dot(outward) - Grid.SIZE * 0.5) > 1.0 or absf(along) + extent.x * 0.5 >= Grid.SIZE * 0.5:
 			continue
 		if extent.x <= 0.0 or extent.y <= 0.0:
 			continue
@@ -188,6 +189,8 @@ func resolve(candidates: Dictionary) -> Dictionary:
 			var finish := TypedRead.dict(plan, "finish").merged(lining, true)
 			var offsets := TypedRead.arr(plan, "offsets")
 			if offsets.size() == members.size():
+				finish["plan"] = plan
+				finish["offset"] = offsets[members.find(room)]
 				finish["windows"] = ground_windows(plan, TypedRead.arr_of(offsets[members.find(room)]))
 			finishes[room] = finish
 			if height > 0.0:
@@ -215,33 +218,66 @@ static func resolved(map_data: MapCatalogue, section: String) -> Dictionary:
 		return {}
 	return TypedRead.dict(TypedRead.dict_of(map_data.derived_get(PLANS, &"current")), section)
 
-func register_hillside_home(room: String) -> void:
-	if not BakedRooms.flag(catalogue, room, "home") or BakedRooms.sky(catalogue, room) != BakedRooms.ROOFED \
-			or BakedRooms.look_sky(catalogue, room) != BakedRooms.UNDERGROUND:
-		return
-	var layout := catalogue.layout
-	if RectIndex.authored_dims(layout, room) != Vector2.ONE or layout.frame_of(room) == MapLayout.WORLD:
-		return
-	var cell := RectIndex.authored_cell(layout, room)
+static func hillside_ways(map_data: MapCatalogue, room: String) -> Array[Array]:
 	var ways: Array[Array] = []
-	var edges := BakedEdges.of(catalogue)
+	if not BakedRooms.flag(map_data, room, "home") or BakedRooms.sky(map_data, room) != BakedRooms.ROOFED \
+			or BakedRooms.look_sky(map_data, room) != BakedRooms.UNDERGROUND:
+		return ways
+	var layout := map_data.layout
+	if RectIndex.authored_dims(layout, room) != Vector2.ONE or layout.frame_of(room) == MapLayout.WORLD:
+		return ways
+	var cell := RectIndex.authored_cell(layout, room)
+	var edges := BakedEdges.of(map_data)
 	for side: int in Grid.SIDES.size():
 		var edge := edges.record_at(room, side)
 		if edge == null:
 			continue
 		var outside := edge.far_of(room)
-		if outside.is_empty() or not catalogue.rooms.has(outside) or layout.frame_of(outside) != layout.frame_of(room):
+		if outside.is_empty() or not map_data.rooms.has(outside) or layout.frame_of(outside) != layout.frame_of(room):
 			continue
 		if RectIndex.authored_cell(layout, outside) != cell + Grid.OFFSETS[side]:
 			continue
 		ways.append([cell, side, outside, not edge.door.is_empty(), room])
+	return ways
+
+func register_hillside_home(room: String) -> void:
+	var ways := hillside_ways(catalogue, room)
 	if ways.is_empty():
 		return
+	var cell := RectIndex.authored_cell(catalogue.layout, room)
 	var roof := {"smial": true, "wall_entrances": true, "ways": ways, "house": {}}
 	var house := {"rooms": [room], "front": front_of(roof, [cell])}
 	planned_clusters[room] = {"anchor": room, "rooms": [room], "cells": [cell], "capped": [false],
 			"ridge_x": true, "eaves": [[true, true, true, true]], "house": house, "roof": roof}
 	planned_keys[room] = room
+
+func connect_hillsides() -> void:
+	for room: String in planned_clusters:
+		var roof := TypedRead.dict(planned_clusters[room], "roof")
+		if not TypedRead.flag(roof, "wall_entrances"):
+			continue
+		var ways := TypedRead.arr(roof, "ways")
+		if ways.size() != 1:
+			continue
+		var front := TypedRead.int_val(ways[0][1])
+		var joins := {}
+		var layout := catalogue.layout
+		var plot := layout.rect_of(room)
+		for side: int in [(front + 1) % 4, (front + 3) % 4]:
+			var step := Grid.OFFSETS[side]
+			var next := plot.position + Vector2(step.x, step.y) * plot.size
+			for other: String in layout.beside(room, side):
+				if not planned_clusters.has(other) or layout.frame_of(other) != layout.frame_of(room):
+					continue
+				var adjacent := TypedRead.dict(planned_clusters[other], "roof")
+				var exits := TypedRead.arr(adjacent, "ways")
+				if not TypedRead.flag(adjacent, "wall_entrances") or exits.size() != 1 or TypedRead.int_val(exits[0][1]) != front:
+					continue
+				if exits[0][0] != ways[0][0] + step or not layout.rect_of(other).is_equal_approx(Rect2(next, plot.size)):
+					continue
+				if is_equal_approx(layout.scale_of(room), layout.scale_of(other)):
+					joins[side] = other
+		roof["hillside_joins"] = joins
 
 static func plain_roof(cluster: Dictionary) -> bool:
 	var roof := TypedRead.dict(cluster, "roof")
@@ -347,13 +383,24 @@ func eave_reaches(beside: Vector3i, own: Array[Vector3i], frame: StringName = Ma
 			return false
 	return true
 
-static func keeps_inside(map_data: MapCatalogue, id: String) -> bool:
+static func roof_flag(map_data: MapCatalogue, id: String, flag: String) -> bool:
 	if map_data == null or map_data.layout == null:
 		return false
 	var held: Dictionary = map_data.layout.buildings
 	var key: String = TypedRead.text(TypedRead.dict(held, "keys"), id)
 	var cluster: Dictionary = TypedRead.dict(TypedRead.dict(held, "clusters"), key)
-	return TypedRead.flag(TypedRead.dict(cluster, "roof"), "keeps_inside")
+	return TypedRead.flag(TypedRead.dict(cluster, "roof"), flag)
+
+static func keeps_inside(map_data: MapCatalogue, id: String) -> bool:
+	return roof_flag(map_data, id, "keeps_inside")
+
+static func unwalled(map_data: MapCatalogue, id: String) -> bool:
+	return roof_flag(map_data, id, "unwalled") and not resolved(map_data, "owners").has(id)
+
+static func sky_over(map_data: MapCatalogue, id: String) -> String:
+	if keeps_inside(map_data, id) or unwalled(map_data, id):
+		return BakedRooms.OPEN
+	return BakedRooms.look_sky(map_data, id)
 
 static func ways_out(roof: Dictionary, from: Array) -> Array[Array]:
 	var found: Array[Array] = []

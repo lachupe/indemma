@@ -8,6 +8,7 @@ import io
 import json
 import os
 import shutil
+import struct
 import sys
 import tempfile
 import unittest
@@ -97,6 +98,36 @@ class ScratchTree(unittest.TestCase):
         self.assertEqual(old["release"], "abc")
         self.assertIn("older than this checkout", how)
         self.assertEqual(ac.resolve_asset_list("", build=lambda: None, stored=os.path.join(self.root, "none.json")), (None, ""))
+
+    def test_a_model_made_anew_leaves_the_old_ones_pictures(self):
+        """FEAT.662: the pictures of an older model of the same name share its stem and are not its own."""
+        def model(*names):
+            doc = json.dumps({"images": [{"name": n, "bufferView": 0, "mimeType": "image/jpeg"} for n in names]}).encode()
+            return b"glTF" + struct.pack("<IIII", 2, 20 + len(doc), len(doc), 0x4E4F534A) + doc
+        self.put("src/a.gd", 'const A: String = "res://assets/p/Drake.glb"\nconst B: String = "res://assets/p/Wolf.glb"\n', True)
+        self.put("assets/p/Drake.glb", model("Color"))
+        self.put("assets/p/Drake_Color.jpg", b"new")
+        self.put("assets/p/Drake_Color.png", b"old, of the other kind")
+        self.put("assets/p/Drake_Image_0.jpg", b"old")
+        self.put("assets/p/Wolf.glb", model("Fur"))
+        self.put("assets/p/Wolf_0.jpg", b"named otherwise at the import")
+        statuses, _ = self.census()
+        self.assertEqual(statuses["assets/p/Drake_Color.jpg"], "used")
+        self.assertEqual(statuses["assets/p/Drake_Color.png"], "unreferenced")
+        self.assertEqual(statuses["assets/p/Drake_Image_0.jpg"], "unreferenced")
+        self.assertEqual(statuses["assets/p/Wolf_0.jpg"], "used", "no picture bears the embedded name: the stem decides")
+
+    def test_a_model_without_a_picture_owns_none(self):
+        """FIX.1395: a far level drawn with the near model's pictures; its old ones in the library are not in use."""
+        doc = json.dumps({"meshes": []}).encode()
+        self.put("src/a.gd", 'const A: String = "res://assets/p/Bush_LOD1.glb"\nconst B: String = "res://assets/p/Torn.glb"\n', True)
+        self.put("assets/p/Bush_LOD1.glb", b"glTF" + struct.pack("<IIII", 2, 20 + len(doc), len(doc), 0x4E4F534A) + doc)
+        self.put("assets/p/Bush_LOD1_leaves.png", b"old")
+        self.put("assets/p/Torn.glb", b"glTF")
+        self.put("assets/p/Torn_leaves.png", b"")
+        statuses, _ = self.census()
+        self.assertEqual(statuses["assets/p/Bush_LOD1_leaves.png"], "unreferenced")
+        self.assertEqual(statuses["assets/p/Torn_leaves.png"], "used", "a model nobody can read: the stem decides")
 
     def test_a_material_the_models_import_names_is_used(self):
         """ADR 0196: a used model ships what its .import names (use_external/path), not only what its glb names."""

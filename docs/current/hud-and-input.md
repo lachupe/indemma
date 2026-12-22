@@ -456,7 +456,8 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
    room panel's away card (title and one line) is the one notice for every in-game away state; a link that is down
    has the start window's notice (`AwayWords`).
 7. Game › Log off… (also under the system buttons' "…"; `LogOffController`)
-   offers Rent at an inn, else Disconnect from MUME or Quit and drop equipment (confirmed twice).
+   offers Rent at an inn, else Disconnect from MUME or Quit and drop equipment (confirmed twice). A rent that does
+   not go through says why, and whether the character is or may still be in the game.
 
 **The logo screen and the newcomer guide** (ADR 0209, FEAT.442). `MapGate`'s veil is the logo screen
 (`LogoScreen`): until a character is in, it stands behind the start window, the login and the character select. The

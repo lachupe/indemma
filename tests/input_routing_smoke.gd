@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # Where a keystroke ends up: in the command line, or driving the map.
@@ -21,9 +21,9 @@ extends "res://tests/test_support.gd"
 # typed after a command fell through to the hotkeys, and grabbing focus again could not bring
 # the field back because it had never lost focus.
 #
-#   ./run.sh --headless --script tests/input_routing_smoke.gd -- --map=/path/to/arda.xml
+#   ./run.sh --headless --script tests/input_routing_smoke.gd
 
-const MapSource = preload("res://tests/map_source.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 const LevelRequest = preload("res://src/runtime/session/char_level_request.gd")
 
 ## A link that is attached when the test says so, and records what would have been sent.
@@ -143,9 +143,6 @@ func right_drag(canvas_point: Vector2) -> void:
 	await settle(2)
 
 func run() -> void:
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
-		return
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -157,10 +154,8 @@ func run() -> void:
 	app.link = link
 	root.add_child(app)
 	await settle()
-	app.startup_watch.begin_load(map_path, MapOverlay.REGIONS)
-	var deadline: int = Time.get_ticks_msec() + 60000
-	while app.catalogue == null and Time.get_ticks_msec() < deadline:
-		await process_frame
+	if not await SmallWorld.load_into(self, app):
+		return
 	await settle(5)
 	app.main_menu.load_key_layers()
 	app.navigator.confirm_room("1", true)

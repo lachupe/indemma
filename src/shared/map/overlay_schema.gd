@@ -103,6 +103,7 @@ const FIELDS: Dictionary = {
 	"server_id": "text",
 	"ways": "ways",
 	"elevation": "elevation",
+	"instance_grade": "instance_grade",
 	"climb": "climb",
 	"position": "position",
 	"local": "local",
@@ -638,6 +639,8 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				elif not value[side] in PATH_COURSES:
 					return false
 			return true
+		"instance_grade":
+			return finite_number(value) and absf(float(value)) <= Grid.LEVEL_HEIGHT
 		"elevation":
 			return value == null or (finite_number(value) and absf(float(value)) <= 9.2)
 		"climb":

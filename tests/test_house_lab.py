@@ -5,6 +5,7 @@ import unittest
 from dataclasses import replace
 from fractions import Fraction
 
+from tests import house_lab_support
 from tools.house_lab import checks, footprint, plan, roof, town
 from tools.house_lab import parts as P
 from tools.house_lab.wall_fit import aperture, coverage_faults, fit_run
@@ -14,6 +15,10 @@ HEADINGS = (0, 90, 180, 270)
 
 def by_key(doc):
     return {p["key"]: p for p in doc["placements"]}
+
+
+def setUpModule():
+    house_lab_support.hold()
 
 
 class PlacementRules(unittest.TestCase):
