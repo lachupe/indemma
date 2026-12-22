@@ -1,15 +1,15 @@
 ---
 id: "FEAT.653"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "b58de988e0b8 2026-12-17"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FEAT.653 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+implementers: ["bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485"]
+review: {"reviewer": "fresh Sonnet reviewer", "day": "2026-12-17", "sha": "b58de988e0", "verdict": "land", "check": ["test_status_messages.py", "test_status_wake.py"], "source": "<storage>/reviews/claude/feat-board-routing-1217.md, Re-review @ b58de988e0: VERDICT LAND", "landed": "b58de988e0b8 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FEAT.653 — Board messages reach one session: unique addressing, owner-only ack, broadcasts shown once
@@ -59,3 +59,13 @@ Blockers / unverified: none
 ## Independent review
 
 Reviewer: a fresh Sonnet reviewer, 2026-12-17. Judged SHA: b58de988e0. That is the landed commit. Verdict: LAND, after a HOLD at 3d2b229ede. Original: <storage>/reviews/claude/feat-board-routing-1217.md.
+
+## Independent review 2026-12-17 · b58de988e0 · fresh Sonnet reviewer
+
+- reviewer: fresh Sonnet reviewer
+- day: 2026-12-17
+- sha: b58de988e0
+- verdict: land
+- check: test_status_messages.py, test_status_wake.py
+- source: <storage>/reviews/claude/feat-board-routing-1217.md, Re-review @ b58de988e0: VERDICT LAND
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
