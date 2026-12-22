@@ -61,3 +61,7 @@ Fix first (<storage>/topics/ux-review-1221/review-1420.md): the save waited on t
 ## Reworked 2026-12-22
 
 fix/settings-rules-1222 @ 08ca1b662a: saving is one job on the writer thread (RulesWriter), nothing waits on the main thread but the quit; the last three backups per file stay. Never compiled or run. Next: second look, then tests.
+
+## Note 2026-12-22
+
+Repaired after the second review: held edits are carried over every replaced file, a restored file is a byte copy, Edit asks the engine for the rule as it is now. Branch fix/settings-rules-1222 @ 6030f60d08, two reviews done, tests queued.
