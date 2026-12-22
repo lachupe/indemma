@@ -378,8 +378,12 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   with `"bare": true` carries no over named by source (house walls, roofs and linings; a house's door leaves are
   hovered, so they are not bare); a kind stays bare only while no other taker but the walk carries it, so a format a
   bare owner shares with an owner that is not bare, a figure or a catalogue piece keeps its overs (a walk sighting is
-  no proof an over is drawn on it). A shader of another mode than spatial is declared
-  `{"shader": path, "warmed": how}`. An entry may carry
+  no proof an over is drawn on it). A sky or fog shader is declared `{"shader": path, "warmed": how}`; a canvas_item
+  shader needs no owner: `WarmFirst` draws every one `ShaderCatalogue` finds once, 2x2 in the root canvas under the
+  loading panel, while the pass runs (on Compatibility the warm-up does not run, so it compiles at its first draw as
+  every shader does there). On Mobile `WarmFirst` also draws two 2x2 views with a camera that sees nothing, one at
+  render scale 0.5 and one at 1.0, so both sticky post-pass bits are set before the pass and a later glow, scale or
+  screen-reading switch does not recompile every surface (PERF.18). An entry may carry
   `"needs"` (heavy, setting, `device`: drawn only through a RenderingDevice, left out on OpenGL); the census writes it
   as the material's needs row and regenerates the owners' rows whole, so a need an owner withdraws leaves the table. A heavy kind compiles last and alone; a kind whose setting is
   off is left out (ADR 0419): `FeatureGroups.CHOICES` maps the water, atmosphere and terrain lighting words to
@@ -387,7 +391,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   nothing, or needs that differ between owners, fails `tests/warm_kinds_smoke.gd` (PERF.126). Nothing per machine is read or written:
   a kind drawn but not held is one log line ("drawn but not held") and the `unheld_kinds` tally of the long-frame log
   (PERF.126). Every spatial shader is a file, so every kind can be named; every `.gdshader` under `src/`
-  (`ShaderCatalogue`) is held on a format or declared, else the test fails. A piece made only to compile is bound
+  (`ShaderCatalogue`) is held on a format, declared or a canvas_item one, else the test fails. A piece made only to compile is bound
   faded on Forward+ and opaque after its first shown frame (`WarmMaterials.compile_only()`), so both the alpha and the
   opaque lists ask for their pipelines. The pass waits for
   the worker threads to go idle, then shows the batch.
@@ -420,7 +424,8 @@ ends after `QUIET_MS` = 1.5 s with none, or is capped at 5 minutes.
 ### Render scale and Dynamic resolution
 
 - Only the root viewport's 3D is drawn at a share of the window and scaled up; the HUD, its text and every
-  SubViewport (the minimap's cache, the profile portrait, the figure stage, the warm-ups' views) stay at full size.
+  SubViewport (the minimap's cache, the profile portrait, the figure stage, the warm-ups' views) stay at full size,
+  but for `WarmFirst`'s Mobile view at 0.5, which draws once at the start to set the separate post pass's bit.
 - Godot 4.7.2 has FSR 1 on Forward+ only: below 100 % Forward+ scales with FSR, Mobile and Compatibility bilinear (asked
   for on Mobile, FSR warns "FSR1 3D scaling is only available when using the Forward+ renderer" and draws bilinear;
   the user saw it, 2026-10-09). At 100 % the mode is bilinear (nothing is scaled).

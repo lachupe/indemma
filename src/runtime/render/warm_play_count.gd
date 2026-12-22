@@ -6,7 +6,6 @@ const KINDS: Dictionary[String, int] = {
 	"surface": RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE,
 	"draw": RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW}
 const RED: Array[String] = ["draw", "surface"]
-const PIECE_FRAMES: int = 3
 
 var running: bool = false
 var counts: Dictionary[String, int] = {"draw": 0, "draw_long": 0, "surface": 0, "surface_long": 0, "canvas": 0}
@@ -32,21 +31,21 @@ func read() -> Dictionary[String, int]:
 	return rose
 
 
-static func is_long(frame_ms: float) -> bool:
-	return frame_ms * 1000.0 >= FrameBudget.LONG_FRAME_USEC
+static func is_long(frame_ms: float, long_usec: int) -> bool:
+	return frame_ms * 1000.0 > long_usec
 
 
-static func explained_by(warming: bool, frame: int, piece_frame: int) -> bool:
-	return warming or frame - piece_frame <= PIECE_FRAMES
+static func explained_by(warming: bool) -> bool:
+	return warming
 
 
-static func escapes_of(rose: Dictionary[String, int], explained: bool, frame_ms: float) -> Array[Dictionary]:
+static func escapes_of(rose: Dictionary[String, int], explained: bool, frame_ms: float, long_usec: int) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for kind: String in RED:
 		var count: int = rose.get(kind, 0)
 		if count <= 0 or (kind == "surface" and explained):
 			continue
-		found.append({"kind": kind, "count": count, "long": is_long(frame_ms)})
+		found.append({"kind": kind, "count": count, "long": is_long(frame_ms, long_usec)})
 	return found
 
 
@@ -58,13 +57,13 @@ static func line_of(escape: Dictionary, frame_ms: float, so_far: int) -> String:
 		frame_ms, "a freeze" if long else "a warn", so_far]
 
 
-func count_rise(rose: Dictionary[String, int], explained: bool, frame_ms: float) -> PackedStringArray:
+func count_rise(rose: Dictionary[String, int], explained: bool, frame_ms: float, long_usec: int) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	var canvas: int = rose.get("canvas", 0)
 	if canvas > 0:
 		counts["canvas"] += canvas
 		FrameBudget.tally(&"play_canvas", counts["canvas"])
-	for escape: Dictionary in escapes_of(rose, explained, frame_ms):
+	for escape: Dictionary in escapes_of(rose, explained, frame_ms, long_usec):
 		var kind: String = escape["kind"]
 		var count: int = escape["count"]
 		counts[kind] += count
@@ -78,5 +77,5 @@ func count_rise(rose: Dictionary[String, int], explained: bool, frame_ms: float)
 
 
 func words() -> String:
-	return "draw=%d draw_long=%d draw_ms=%.0f surface=%d surface_long=%d surface_ms=%.0f canvas=%d" % [counts["draw"], counts["draw_long"],
-		worst_ms["draw"], counts["surface"], counts["surface_long"], worst_ms["surface"], counts["canvas"]]
+	return "draw=%d draw_long=%d draw_ms=%.0f surface=%d surface_long=%d surface_ms=%.0f canvas=%d running=%d" % [counts["draw"], counts["draw_long"],
+		worst_ms["draw"], counts["surface"], counts["surface_long"], worst_ms["surface"], counts["canvas"], int(running)]

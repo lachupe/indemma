@@ -19,8 +19,9 @@ func run() -> void:
 	if shared_before != null:
 		shared_before.unshare()
 	budget.share()
+	the_first_view_starts_the_counter()
 	draw_after_the_start(budget)
-	surface_with_and_without_a_piece(budget)
+	surface_inside_and_after_the_warm_up(budget)
 	canvas_counted_not_red()
 	budget.unshare()
 	if shared_before != null:
@@ -38,16 +39,26 @@ func started() -> ShaderWarmup:
 	return warm
 
 
+func the_first_view_starts_the_counter() -> void:
+	var warm := ShaderWarmup.new()
+	check(not warm.play.running, "the counter does not run before the first view")
+	warm.stage = ShaderWarmup.Stage.AWAIT_VIEW
+	warm.view_opening(null)
+	check(warm.play.running, "the first view shown starts the counter")
+	warm.free()
+
+
 func rise(draw: int, surface: int, canvas: int) -> Dictionary[String, int]:
 	return {"draw": draw, "surface": surface, "canvas": canvas}
 
 
 func draw_after_the_start(budget: FrameBudget) -> void:
 	var warm := started()
-	warm.piece_frame = 0
+	warm.stage = ShaderWarmup.Stage.PUMP
 	var lines: PackedStringArray = warm.count_play(rise(1, 0, 0), LONG_MS)
 	check(lines.size() == 1 and lines[0].contains("DRAW") and lines[0].contains("freeze"),
-		"a DRAW compile after the start is logged as a freeze in a long frame, even with a piece waiting: %s" % [lines])
+		"a DRAW compile after the start is logged as a freeze in a long frame, even while the warm-up runs: %s" % [lines])
+	warm.stage = ShaderWarmup.Stage.OFF
 	lines = warm.count_play(rise(2, 0, 0), SHORT_MS)
 	check(lines.size() == 1 and lines[0].contains("warn"), "a DRAW compile in a short frame is logged as a warn: %s" % [lines])
 	check_eq(warm.play.counts["draw"], 3, "every DRAW compile after the start is counted")
@@ -57,21 +68,19 @@ func draw_after_the_start(budget: FrameBudget) -> void:
 	warm.free()
 
 
-func surface_with_and_without_a_piece(budget: FrameBudget) -> void:
+func surface_inside_and_after_the_warm_up(budget: FrameBudget) -> void:
 	var warm := started()
-	warm.piece_frame = 0
+	warm.stage = ShaderWarmup.Stage.PUMP
 	check(warm.count_play(rise(0, 4, 0), LONG_MS).is_empty() and warm.play.counts["surface"] == 0,
-		"a SURFACE rise a waiting piece explains is not counted")
-	warm.piece_frame = -(WarmPlayCount.PIECE_FRAMES + 1)
+		"a SURFACE rise while the warm-up runs is its own, not counted")
+	warm.stage = ShaderWarmup.Stage.OFF
 	var lines: PackedStringArray = warm.count_play(rise(0, 4, 0), LONG_MS)
 	check(lines.size() == 1 and lines[0].contains("SURFACE") and lines[0].contains("freeze"),
-		"a SURFACE rise no waiting piece explains is logged as a freeze in a long frame: %s" % [lines])
+		"a SURFACE rise after the warm-up is logged as a freeze in a long frame: %s" % [lines])
 	lines = warm.count_play(rise(0, 1, 0), SHORT_MS)
-	check(lines.size() == 1 and lines[0].contains("warn"), "an unexplained SURFACE rise in a short frame is a warn: %s" % [lines])
+	check(lines.size() == 1 and lines[0].contains("warn"), "a SURFACE rise after the warm-up in a short frame is a warn: %s" % [lines])
 	check_eq(warm.play.counts["surface_long"], 4, "only the long frame's SURFACE compiles count as long")
 	check_eq(budget.tallies.get(&"play_surface", -1), 5, "the SURFACE count is tallied for the frame budget")
-	warm.stage = ShaderWarmup.Stage.PUMP
-	check(warm.count_play(rise(0, 2, 0), LONG_MS).is_empty(), "a SURFACE rise while the warm-up runs is its own")
 	warm.free()
 
 
@@ -133,10 +142,10 @@ func canvas_list_on_a_tree() -> void:
 
 
 func sticky_views() -> void:
-	var plain := WarmFirst.build(false, FIXTURE)
+	var plain := WarmFirst.build(false)
 	check(plain.views.is_empty(), "no sticky views off Mobile")
 	plain.free()
-	var mobile := WarmFirst.build(true, FIXTURE)
+	var mobile := WarmFirst.build(true)
 	var scales: Array[float] = []
 	for view: SubViewport in mobile.views:
 		scales.append(view.scaling_3d_scale)
