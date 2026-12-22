@@ -322,10 +322,13 @@ func covers_of(key: String) -> Array[bool]:
 	return BuildingIndex.covers(window.buildings.building(key), window.catalogue.layout, lids_seen())
 
 func follow_covers() -> void:
-	for key: String in roofs:
+	for key: String in roofs.keys():
 		var was := TypedRead.arr_of(roofs[key].get_meta("covers", []))
-		if not was.is_empty() and was != covers_of(key):
-			roofs_dirty[key] = true
+		if was.is_empty() or was == covers_of(key):
+			continue
+		roofs_dirty[key] = true
+		if BuildingIndex.under_rooms(lid_cluster(key)):
+			stand_lid(key)
 
 func top_storey() -> int:
 	if window.view_regime() == ViewRegime.EYES and window.catalogue != null and window.catalogue.rooms.has(window.current) \

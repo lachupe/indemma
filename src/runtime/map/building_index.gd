@@ -457,6 +457,10 @@ static func covers(cluster: Dictionary, layout: MapLayout, seen: Seen) -> Array[
 		found.append(seen != null and layout != null and rooms.any(func(room: String) -> bool: return seen.shows(layout, room)))
 	return found
 
+static func under_rooms(cluster: Dictionary) -> bool:
+	var capped := TypedRead.arr(cluster, "capped")
+	return not capped.is_empty() and not capped.has(false)
+
 static func on_level(cluster: Dictionary, level: int, top: int = level, layout: MapLayout = null, seen: Seen = null) -> Dictionary:
 	var part: Dictionary = level_part(cluster, level, top, covers(cluster, layout, seen))
 	return part if layout == null or part.is_empty() else main_footprint(part, layout)

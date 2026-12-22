@@ -41,6 +41,12 @@ func step_before(room: String) -> String:
 				return target
 	return ""
 
+func climb(key: String, house: String, over: String, relocate: bool) -> void:
+	app.navigator.request_room(over, relocate)
+	check(not drawn(key), "%s has no lid of %s under it from the step on" % [over, house])
+	await settle_scene()
+	check(not drawn(key), "%s stands on no lid of %s" % [over, house])
+
 func walk(key: String, house: String, over: String) -> void:
 	var layout := app.catalogue.layout
 	var way: Array[String] = [house]
@@ -54,14 +60,12 @@ func walk(key: String, house: String, over: String) -> void:
 	check(drawn(key), "%s has its lid while the body is under it" % house)
 	for room: String in way.slice(1):
 		await go(room)
-	await go(over)
-	check(not drawn(key), "%s, walked up to, stands on no lid of %s" % [over, house])
+	await climb(key, house, over, false)
 	way.reverse()
 	for room: String in way:
 		await go(room)
 	check(drawn(key), "%s has its lid again after the walk down" % house)
-	await go(over, true)
-	check(not drawn(key), "%s, arrived in at once, stands on no lid of %s" % [over, house])
+	await climb(key, house, over, true)
 	for room: String in way:
 		await go(room)
 	check(drawn(key), "%s has its lid after an arrival over it" % house)

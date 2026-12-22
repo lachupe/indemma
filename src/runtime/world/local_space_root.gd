@@ -705,6 +705,7 @@ func follow(current: String) -> void:
 	if window == null:
 		settle_lids()
 	else:
+		clear_covered()
 		stand_over_body()
 	var entrance_drawn: bool = shown.x <= entrance and entrance <= shown.y
 	for mass: Node3D in masses:
@@ -904,6 +905,11 @@ func stand_over_body() -> void:
 		return
 	for key: String in lids_waiting.keys():
 		if TypedRead.arr(buildings.building(key), "rooms").has(body_room):
+			stand_lid(key)
+
+func clear_covered() -> void:
+	for key: String in lids_waiting.keys():
+		if roofs.has(key) and buildings.building(key).has("over") and BuildingIndex.under_rooms(lid_cluster(key)):
 			stand_lid(key)
 
 func lid_cluster(key: String) -> Dictionary:
