@@ -463,11 +463,12 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 ### 8: found land and the layout
 
 - **Does**: Python (`bake/layout/transform_layout.py`, `bake/layout_py/found_tool.py`) on the final world: searches each
-  space's seat on the new land (`found_land.json`), checks read-back from stored form, lays the map out with the game's
-  overlay stack and puts `baked_layout`, `baked_ground`, `baked_room` and `baked_space` pieces, plus `overlay.var` with
-  props merged in. (`tools/found.gd land` is retired.)
+  space's seat on the new land (`found_land.json`), checks read-back from stored form, lays the map out with the one
+  list of layers that every layout of the bake reads (`bake/shared/overlay_defaults.py`) and puts `baked_layout`,
+  `baked_ground`, `baked_room` and `baked_space` pieces, plus `overlay.var` with props merged in. (`tools/found.gd land`
+  is retired.)
 - **Why**: a placement that depends on the land is a bake output, never an input of the next bake (BAKE.16).
-- **Hard part**: three layouts in one run (search, check, load); the load uses the game's whole overlay stack.
+- **Hard part**: three layouts in one run (search, check, load); the load reads every layer of that list.
 - **Tickets**: FEAT.599 (the port), FEAT.586.
 
 ### 8o, 8i, 8x: what the game reads of the layout and the land
@@ -538,7 +539,7 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 | Three code keys | the runner, `needs.py` and the transformers each grew their own | One would do (candidate 6). |
 | File caches with their own keys | speed before the store existed: story cache, Arda cache, surface keep, snapshot runs, call caches | ADR 0328 says no; being moved into pieces (FEAT.586). |
 | The sandbox (bwrap) and folder checks | steps read each other's scratch and the last release | Yes. They cost 0.4-5 s a step and have caught real breaks. |
-| The overlay stack, hand layers, found layer | Authored changes are reversible and traceable. The map seed owns the grid. | Yes. Authoring owns the refresh (ADR 0352). |
+| One list of layers: the found layer, the hand layers | Authored changes are reversible and traceable. The map seed owns the grid. | Yes. Authoring owns the refresh (ADR 0352). |
 | float32 exactness in ports | a port proves byte equality with the Godot it replaces | Only during the switch. After it, only where the game still computes the same fact live. |
 | Non-release tiers of `world_bake.py` | the baseline, the in-process tail | Doubtful: two code paths for one job. |
 | Two incremental frameworks | the transformer driver came first, `Dirty` later | One would do. |
@@ -550,7 +551,7 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 1. **One land-mode layout run instead of four.** Merge 6e and 6w into one step on stage 1's land, and 8s and 8 into one on
    the final land, as part of the Python port or before it. Why: four whole-map Godot layouts (about 93 + 228 + 201 + 102 s
    cold) compute two states. Effort: medium (the port plan already shares one land layout). Risk: low for 6e+6w (their
-   dumps are equal); medium for 8s+8 (8 uses the game's overlay stack and the stored placements).
+   dumps are equal); medium for 8s+8 (8 uses the stored placements).
 2. **One land stage.** Plan the ledges inside the land process after the surface and before the notch, then delete
    `--keep/--kept`, the snapshot runs, `--from-stage`, the second planes pass and the `planes.land`/`planes.world` split.
    Why: about 415 s of a cold release and the hardest hand-offs (pickles of a whole `BakeContext`). Effort: large; needs the

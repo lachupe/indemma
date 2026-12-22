@@ -32,7 +32,7 @@ The Arda data is downloaded separately (it is not in the repository; bake.json s
 
 The local spaces and where the rooms stand come from data/overlays/found.json's `bake` section (made by `found
 bake-input`, R.4's landing 7; refused when stale), or `--spaces FILE` with a list of the shape `found bake-input
---out=FILE` writes (the shape `tools/spaces.gd rooms` wrote before R.4's landing 8 removed it).
+--out=FILE` writes.
 
 This file is the command line and the order of the stages (main(), STAGES over a BakeContext: read, fit, solve,
 land, fine_field, write, planes); the work itself lives in bake/, whose names it re-exports (world_bake.X).

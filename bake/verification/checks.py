@@ -87,11 +87,12 @@ def ledges_code(ledges, pieces):
 
 
 def layouts_code(exported, pieces):
-    from bake.layout import baked_layout
+    from bake.layout import baked_layout, transform_layout
     code = "exported" if exported else ""
     if pieces is None:
         return code
-    kinds = [baked_layout.kind_of(kind, baked_layout.SEAT) for kind in (baked_layout.FIELD, baked_layout.ROOM, baked_layout.SPACE)]
+    kinds = [*transform_layout.KINDS, transform_layout.EXPORT]
+    kinds += [baked_layout.kind_of(kind, baked_layout.SEAT) for kind in (baked_layout.FIELD, baked_layout.ROOM, baked_layout.SPACE)]
     seqs = pieces.d.store.reader().seqs(kinds)
     return " ".join([code] + ["%s:%d" % (kind, seqs[kind]) for kind in kinds])
 

@@ -10663,7 +10663,10 @@
       "tools/*.py"
      ],
      "allow": [],
-     "known": []
+     "known": [],
+     "sample": [
+      "for scripts in manifest.GODOT_CODE.values():"
+     ]
     }
    ],
    "guards": [

@@ -208,6 +208,20 @@ class TheReleaseCheck(unittest.TestCase):
         self.lay(moved.placed_by_the_rules(), baked_layout.SEAT)
         self.assertEqual(self.verdict(), (["layout_pieces"], False))
 
+    def test_a_kept_verdict_ends_when_the_layout_of_step_8_changed_and_no_file_did(self):
+        self.assertEqual(self.verdict(), (["layout_pieces"], True))
+        moved = Small(os.path.join(self.tmp, "moved"), hand={"rooms": {"mume:105": {"local": {"space": CAVE, "at": [22, 0, -1]}}}})
+        self.lay(moved.placed_by_the_rules(), baked_layout.WORLD)
+        self.assertEqual(self.verdict(), (["layout_pieces"], False))
+
+    def test_a_kept_verdict_names_every_piece_kind_the_check_reads(self):
+        with piece_store.recording() as record:
+            layout_pieces.of_folder(self.folder)
+        pieces = OnlyTheLayout(quiet=True)
+        named = {word.rsplit(":", 1)[0] for word in checks.layouts_code(True, pieces).split()}
+        pieces.done()
+        self.assertEqual(record.read - named, set())
+
 
 if __name__ == "__main__":
     unittest.main()
