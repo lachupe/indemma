@@ -69,3 +69,7 @@ Blockers / unverified: seen in the files and the code; not yet in a picture of t
 ## Note 2026-12-22
 
 2026-12-22: line-ups before (9bb3d5e71c) and after (daf4739484) drawn by the game's own meshes, <storage>/topics/fix1395/laptop/pairs.jpg: bilberry and heather's last level went from giant leaves and bars to whole small bushes, front and turned; every other level looks the same. Seen and left: a flat horizontal card in the bilberry, the far heather denser and darker than its near levels. Room 2226 in the game: not yet, first try stopped by the laptop's memory guard, retry about 02:15 to 02:45.
+
+## Census follow-up reviewed, 2026-12-22
+
+Commit 585626e639 (the asset census: a model that holds no picture owns none), in the 13:00 package: independent review LAND, this commit only, not the ticket's pictures. Proof: tests/test_asset_census.py test_a_model_without_a_picture_owns_none, red with the parent's function, green with the commit's. On the real tree (21132 files) exactly 24 statuses change, the old far-level pictures of the four Tevy shrubs; problems 35 to 11, no picture of the release set loses its status. Low, left open: no test for a .glb with only external image URIs or an empty images list.
