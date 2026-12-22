@@ -105,3 +105,7 @@ cut 4 @ 81452eab3e + r2 fixes @ 365ac2655a pushed, READY FOR REVIEW; proofs in <
 ## Note 2026-12-22
 
 2026-12-22 04:30, the lead's decisions for C2 (d), the pixel-difference runs: main is the merge base 9bb3d5e71c (main's 39 later commits change no ground or water shader, no height code, land_bind or world_terrain: checked), so the base isolates the branch. land_mesh 1 views leave the in-game runs; a GPU check at mesh 1's own uniforms (bit-exact per vertex on both chips) replaces them, because the capture console cannot switch the land mesh and a boot settings file would double the Godot starts. Coordinator (1b340c0453cb): A and A' with the union of the views of PERF.179, PERF.191 and PERF.185, then B, in this window; C (PERF.191) and D (PERF.185) after the bake.
+
+## Note 2026-12-22
+
+cut 4 GPU kit for land_mesh 1 prepared (not run, freeze): storage topics/shaders-1221/179-measure/c4/gpu_mesh1, 96 frags compile; notes section 9
