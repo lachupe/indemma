@@ -15,7 +15,9 @@ Video memory: 2.8 MB a layer for both files, 42 MB in all. A house reads the sam
 
 Every layer is a scan or photo set of Poly Haven or ambientCG, CC0 1.0. Each layer's page and fetch date are in `materials.json`, the files'
 sha256 in `data/asset-provenance.json`. The two pictures and their `.import` files are the store pack `house_materials`, not in git:
-`python3 tools/store_check.py pull house_materials`. A checkout whose table has other layers than its pack draws wrong surfaces: land both together.
+`tools/store.sh pull`. A checkout whose table has other layers than its pack draws wrong surfaces: land both together. The packing script writes
+`house_layers.json` beside the pictures, `tools/store.sh push` records it in `data/store.json`, and the gate, the landing and the release refuse a table
+whose layers, their order or their `make` differ from it (`tools/house_pack.py`).
 
 Remake: put each set's 1K JPG files into a folder named by its id, then
 `python3 -I assets/house_materials/pack_house_materials.py assets/house_materials <folder of those folders>`.

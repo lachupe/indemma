@@ -4,7 +4,8 @@
 Usage: python3 -I assets/house_materials/pack_house_materials.py <out folder> <downloads folder> [<downloads folder> ...]
 The layers, their order and what is done to each (`make`) come from data/house_kit/materials.json; each id is a folder
 in one of the downloads folders. Writes house_albedo_height.webp (rgb colour, a height) and house_normal_rough.webp
-(rg NormalGL x, y; b ambient occlusion; a roughness), lossy WebP at quality 92, `columns` layers a row, SIZE x SIZE each.
+(rg NormalGL x, y; b ambient occlusion; a roughness), lossy WebP at quality 92, `columns` layers a row, SIZE x SIZE each,
+and house_layers.json, which layers they hold (tools/house_pack.py).
 A missing channel gets a flat one.
 """
 import json
@@ -15,7 +16,11 @@ import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TABLE = os.path.join(HERE, "..", "..", "data", "house_kit", "materials.json")
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import house_pack  # noqa: E402
+
+TABLE = os.path.join(ROOT, house_pack.TABLE)
 NAMES = {
     "color": ("%s_1K-JPG_Color.jpg", "%s_diff_1k.jpg"),
     "height": ("%s_1K-JPG_Displacement.jpg", "%s_disp_1k.jpg"),
@@ -123,6 +128,7 @@ def main():
         tmp = os.path.join(out, name + ".new")
         Image.fromarray(grid(layers, columns), "RGBA").save(tmp, format="WEBP", quality=92, method=4)
         os.replace(tmp, os.path.join(out, name))
+    house_pack.stamp(out, table)
 
 
 if __name__ == "__main__":
