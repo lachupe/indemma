@@ -234,6 +234,13 @@ class Enclosure(unittest.TestCase):
                 {"laid": True, "drawn": True, "replaces": ["props"], "rooms": {"7": "on"}}]
         self.assertEqual(side_city.gem_sides(rows), [({(1, 1)}, set())])
 
+    def test_a_gem_wall_curtain_reaches_the_surface_row(self):
+        inputs = camp()
+        inputs["sockets"][0]["curtain"] = {"kit": "numenorean-ashlar", "height": 4.5, "tower_height": 6.5, "gate": True, "gate_scale": 1.0}
+        row = constraints(inputs)["rows"][0]
+        self.assertEqual(row["curtain"]["kit"], "numenorean-ashlar")
+        self.assertEqual(row["curtain"]["height"], 4.5)
+
 
 def camp(north=12.0, table=True, portal=False):
     """A made-up field (rooms 2..8 along y 1..3, floors 9) round an empty cell (5, 2): an instance front AWAY from three rooms, 4 (west), 6

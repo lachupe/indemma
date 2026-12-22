@@ -286,6 +286,7 @@ def storey_world(base, frame_rooms, rids, models=()):
                  model_paths=base.get("model_paths") or {},
                  shells=base.get("shells") or {},
                  way_sides=base.get("way_sides") or {},
+                 gem_walls=base.get("gem_walls") or {},
                  open_world=bool(base.get("open_world")),
                  underground=frozenset(rid for rid in rooms if row_sky(frame_rooms, rid) == "underground"))
     if base.get("city_rooms") is None:
@@ -617,6 +618,9 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["way_sides"] = way_records.sides(table)
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)
+    from bake.shared import world_io
+    sockets = ((world_io.surface_of(land_dir) or {}).get("sockets") or {}).get("list") or () if land_dir is not None else ()
+    base["gem_walls"] = side_city.gem_walls(sockets)
     lands = None
     if land is not None:
         from bake.inputs import earthworks_spec

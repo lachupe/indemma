@@ -9,6 +9,8 @@ import re
 import unittest
 from unittest import mock
 
+import numpy as np
+
 from bake.side_pieces import city_ring as ring
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -152,7 +154,7 @@ class Exceptions(unittest.TestCase):
 
     def test_a_harbour_towns_side_on_the_water_stands_open_unless_its_words_name_the_wall(self):
         # FIX.545 (the user, 2026-11-16, on Harlond and Forlond: "Both have very open harbours"): the ring ends at the shore.
-        import types
+        import types  # noqa: I001
         import numpy as np
 
         class Ground:
@@ -314,14 +316,13 @@ class GateTower(unittest.TestCase):
         from bake.shared import gate_tower
         from bake.side_pieces import side_kits
         self.tower = gate_tower
-        box = side_kits.box
         for held in (mock.patch.object(side_kits, "box", lambda file: self.BODY if file == ring.GATEHOUSE else ([-2.0, 0.0, -0.7], [2.0, 6.0, 0.7])),
                      mock.patch.dict(side_kits.PROPS)):
             held.start()
             self.addCleanup(held.stop)
 
     def lay(self, kind="drawn", names=None):
-        from collections import Counter
+        from collections import Counter  # noqa: I001
         import numpy as np
         from bake.side_pieces import side_pieces as sp
         names = names or {"in": "Inside the North Gate of Town", "out": "Outside the North Gate of Town"}
@@ -437,6 +438,100 @@ if __name__ == "__main__":
     unittest.main()
 
 
+CURTAIN = {"kit": "numenorean-ashlar", "height": 4.5, "tower_height": 6.5, "gate": True, "gate_scale": 1.0}
+
+
+class OuterFace(unittest.TestCase):
+    def setUp(self):
+        from bake.side_pieces import side_kits
+        box = mock.patch.object(side_kits, "box", return_value=([-1.0, 0.0, -1.0], [1.0, 1.0, 1.0]))
+        props = mock.patch.dict(side_kits.PROPS)
+        box.start()
+        props.start()
+        self.addCleanup(box.stop)
+        self.addCleanup(props.stop)
+
+    def planned(self):
+        world, edges = town({"t1": (0, 0)})
+        world["gem_walls"] = {"space:town": dict(CURTAIN)}
+        for e in edges:
+            if e["key"] == "t1:north|":
+                e.update(kind="drawn", portal={"piece": "gate", "look": "model"})
+            if e["key"] == "t1:south|":
+                e.update(kind="drawn", door={"leaf": "palisade_gate"})
+            if e["key"] == "t1:east|":
+                e.update(kind="drawn", portal={"piece": "door", "look": "door"}, door={"leaf": "pair"})
+        return world, edges, ring.plan(world, edges)
+
+    def test_the_ring_wears_the_gems_curtain_wall_and_tower(self):
+        _, _, rows = self.planned()
+        row = rows["t1:west|"]
+        self.assertEqual(row["kind"], ring.STONE)
+        self.assertEqual(row["ring_wall"][0], "props/meshy-p1/Wall_Ashlar_Straight")
+        self.assertAlmostEqual(row["ring_wall"][2], 4.5, places=3)
+        self.assertAlmostEqual(row["ring_wall"][3], 1.2841, places=3)
+        self.assertEqual(row["tower_piece"], ("props/meshy-p1/Tower_Intact", 6.5))
+
+    def test_a_gems_same_stone_module_leaves_the_old_ring_module(self):
+        world, edges = town({"t1": (0, 0)})
+        world["gem_walls"] = {"space:town": {"kit": "grey-castle", "height": 4.0, "tower_height": 6.0, "gate": False}}
+        row = ring.plan(world, edges)["t1:west|"]
+        self.assertIsNone(row["ring_wall"])
+        self.assertIsNone(row["tower_piece"])
+        self.assertIsNone(ring.curtain_wall(world["gem_walls"]["space:town"]))
+
+    def test_gem_walls_reads_only_drawn_sockets_that_name_a_curtain(self):
+        from bake.side_pieces import side_city
+        rows = [{"laid": True, "drawn": True, "space": "space:town", "curtain": dict(CURTAIN)},
+                {"laid": True, "drawn": False, "space": "space:hidden", "curtain": dict(CURTAIN)},
+                {"laid": True, "drawn": True, "space": "space:none"}]
+        self.assertEqual(side_city.gem_walls(rows), {"space:town": CURTAIN})
+
+    def test_the_palisade_gate_side_and_the_arch_gate_take_existing_kit_models(self):
+        _, _, rows = self.planned()
+        pal = rows["t1:south|"]
+        pal_model = ring.gate_model_of(pal)
+        self.assertEqual(pal["kind"], ring.PALISADE)
+        self.assertEqual(pal_model["path"], "props/meshy-openings/Palisade_Gate_Tower")
+        self.assertEqual((pal_model["width"], pal_model["height"], pal_model["depth"]), (5.6, 4.2, 2.8))
+        arch = rows["t1:north|"]
+        arch_model = ring.gate_model_of(arch)
+        self.assertEqual(arch["kind"], ring.STONE)
+        self.assertEqual(arch_model["path"], "props/meshy-p1/Gate_Arch")
+        self.assertEqual((arch_model["width"], arch_model["height"], arch_model["depth"]), (7.3824, 6.5, 2.1103))
+        self.assertIsNone(ring.gate_model_of(rows["t1:east|"]))
+
+    def lay(self, key, gate_model=None):
+        from bake.side_pieces import side_pieces as sp
+        world, _, rows = self.planned()
+        row = rows[key]
+        g = sp.Geo(key, (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course(key, 1, 3.2))
+        edge = {"key": key, "a": "t1", "dir_a": row["side"]}
+        ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
+        return ring.lay_side(sp, world, edge, row, g, (0.0, 0.0), ground, [], gate_model=gate_model)
+
+    def test_the_wall_side_lays_the_pale_ashlar_at_its_outer_height(self):
+        pieces = self.lay("t1:west|")
+        self.assertTrue(pieces)
+        self.assertEqual({p.mesh for p in pieces}, {"kit:props/meshy-p1/Wall_Ashlar_Straight"})
+        self.assertTrue(all(abs(p.h - 4.5) < 0.01 for p in pieces))
+
+    def test_the_palisade_gate_side_lays_the_log_run_and_its_gate_tower(self):
+        _, _, rows = self.planned()
+        actual = self.lay("t1:south|", ring.gate_model_of(rows["t1:south|"]))
+        meshes = [p.mesh for p in actual]
+        self.assertIn("kit:props/meshy-openings/Palisade_Gate_Tower", meshes)
+        self.assertIn("kit:props/meshy-urgent/Palisade_Run_Village", meshes)
+        self.assertFalse(any("Town_Wall_Stone_Module" in m for m in meshes))
+
+    def test_the_arch_gate_side_lays_the_gate_arch_in_the_pale_wall(self):
+        _, _, rows = self.planned()
+        actual = self.lay("t1:north|", ring.gate_model_of(rows["t1:north|"]))
+        self.assertIn("kit:props/meshy-p1/Gate_Arch", [p.mesh for p in actual])
+        self.assertTrue(any(p.mesh == "kit:props/meshy-p1/Wall_Ashlar_Straight" for p in actual))
+        self.assertFalse(any("Town_Wall_Stone_Module" in p.mesh for p in actual))
+
+
 class Holes(unittest.TestCase):
     def test_a_building_of_the_town_laid_apart_with_no_street_gets_no_ring(self):
         rects = {"s1": (0, 0, 1, 1), "b1": (1, 0, 2, 1), "x1": (5, 5, 6, 6), "x2": (6, 5, 7, 6)}
@@ -467,7 +562,7 @@ class PlateDoorKeepsTheRingOff(unittest.TestCase):
     any: its corridor is in the index the ring clears by, so a frame's ring never runs across its door (Fornost 3893 north, Tharbad 11492 east)."""
 
     def test_the_rings_module_in_a_plate_doors_way_goes(self):
-        import numpy as np
+        import numpy as np  # noqa: I001
         from bake.side_pieces import side_pieces as sp
         ring_clear = ring.clear
         g = sp.Geo("3893:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -3.0, 3.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 0.0}, 0.0, 16.0, True)
@@ -489,7 +584,7 @@ class RingKeepsOffABridge(unittest.TestCase):
     a course's low tuft off it, as every other pass's clear_ways() does; an exit's way (CLEAR_H) still lets a piece under that height stand."""
 
     def test_a_low_course_piece_on_a_bridges_way_goes_and_on_an_exits_way_stays(self):
-        import numpy as np
+        import numpy as np  # noqa: I001
         from bake.side_pieces import way_clear
         from bake.side_pieces import side_pieces as sp
         g = sp.Geo("1:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -3.0, 3.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 0.0}, 0.0, 16.0, True)
@@ -539,7 +634,7 @@ class GemRing(unittest.TestCase):
     enclosure is a course (Bree's hedge) has its ring laid by the town's ring, the side pass's hedge body, along the gem's rectangle with a
     gap at each gate and each `open` span; a palisade gem is not this ring's."""
 
-    ROW = {"id": "gem.t", "laid": True, "drawn": True, "carrier": "7", "centre": [1.0, 1.0], "turn": 0.0, "scale": 1.0, "size": [15.0, 15.0],
+    ROW = {"id": "gem.t", "laid": True, "drawn": True, "carrier": "7", "centre": [1.0, 1.0], "turn": 0.0, "scale": 1.0, "size": [15.0, 15.0],  # noqa: RUF012
            "enclosure": {"kind": "hedge", "inset": 1.5, "gate_width": 6.0, "open": [["north", 1.5, 7.5]], "gates": [{"side": "east", "offset": 0.0, "room": "7"}]}}
 
     def test_spans_leave_the_gates_and_open_stretches(self):
@@ -552,7 +647,7 @@ class GemRing(unittest.TestCase):
         self.assertEqual([r["id"] for r in ring.gem_rings([self.ROW, palisade, dict(self.ROW, id="gem.u", drawn=False)])], ["gem.t"])
 
     def lay(self, row):
-        import numpy as np
+        import numpy as np  # noqa: I001
         from collections import Counter
         from bake.side_pieces import side_pieces as sp
         ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)

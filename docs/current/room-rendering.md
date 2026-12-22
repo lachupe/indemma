@@ -125,9 +125,12 @@ ring's one kind (a hand's word, the edge table's palisade ring, the area's state
 rooms' words; a town whose words name none has no ring); `plan()` finds the outline, the sides past which the ground is outside the
 town's rooms (flooded from the border, so a yard the town encloses is inside), and the exceptions, each from the room's words or the
 edge table's stated facts (a pier's, quay's or ship's room, the sea or the water named on that side, a side open by `open_by`, water on
-the line, a way into a place of the town); `lay()` stands the kind's modules 2.2 out of the outline (clear of a roof's eaves) (stone 6 m, a ruin where the words
-say the wall is broken, the village palisade), the runs meeting where the ring turns outwards, a tower there on a stone ring, a gate
-where the town's way leaves (the course's own opening, a palisaded settlement's own gate, or the gate tower of a side that
+the line, a way into a place of the town); `lay()` stands the kind's modules 2.2 out of the outline (clear of a roof's eaves) (stone 6 m, or the wall and tower of the drawn gem's
+curtain kit at its height when that kit's wall is not the ring's stone module, as Fornost's pale ashlar at 4.5 m; a ruin where the
+words say the wall is broken; the village palisade, also on a stone ring side whose way's leaf is `palisade_gate`), the runs meeting
+where the ring turns outwards, a tower there on a stone ring, a gate where the town's way leaves (the course's own opening, a palisaded
+settlement's own gate, the ring_gates town gate of a palisade-gate leaf, the kit's gate piece where the portal piece is `gate`, or the
+gate tower of a side that
 `bake/shared/gate_tower.py` `GATES` names: Tharbad's north gate, MAPEDIT.1522), any other way's corridor left clear. A gate tower stands at
 its model's own size (30.83 wide, 23.94 deep, 17.5 high) with its passage along the way. Its middle lies `gate_tower.SEAT` = 10.17 m behind the
 gate's line, in the room that holds it: that room stands one cell out before the town's wall, so the wall's line is a cell less 2.2 m

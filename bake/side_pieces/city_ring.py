@@ -50,8 +50,11 @@ import zlib
 from collections import Counter
 
 from bake.coarse_plan import plan_world as pw
+from bake.inputs.curtain_spec import WALL_KITS
+from bake.room_rules import wall_kits
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_kits as sk
+from bake.sockets import curtain_walls, gem_layout
 
 STONE, RUINED, PALISADE = "stone", "ruined", "palisade"
 LAID = (STONE, RUINED, PALISADE)
@@ -318,8 +321,109 @@ def ringed(world, room):
 
 def is_ring_piece(p):
     """Whether piece `p` is one of the ring's (its modules, towers, gatehouse, a palisade's gate): not the room's own wall."""
-    files = [m[0] for m in MODULE.values()] + [TOWER[0], GATEHOUSE, "Palisade_Gate"]
+    files = [m[0] for m in MODULE.values()] + [TOWER[0], GATEHOUSE, "Palisade_Gate"] + kit_ring_files()
     return any(f in str(p.mesh) for f in files)
+
+
+KIT_PIECES = ("wall", "tower", "gate")
+_KIT_FILES = None
+
+
+def mesh_path(record):
+    path = str((record or {}).get("path") or "")
+    if path.startswith("res://assets/"):
+        path = path[len("res://assets/"):]
+    return path[:-4] if path.endswith(".glb") else path
+
+
+def curtain_records():
+    return gem_layout.pieces()
+
+
+def kit_ring_files():
+    global _KIT_FILES
+    if _KIT_FILES is None:
+        records = curtain_records()
+        files = set()
+        for kit in WALL_KITS.values():
+            for key in KIT_PIECES:
+                file = mesh_path(records.get(kit.get(key) or ""))
+                if file:
+                    files.add(file)
+        _KIT_FILES = sorted(files)
+    return _KIT_FILES
+
+
+def curtain_wall(spec):
+    """(file, length, tall, thick) of the ring wall of gem curtain `spec`, or None when its kit wall is the stone ring's own module."""
+    if not spec or not spec.get("kit"):
+        return None
+    kit = WALL_KITS.get(str(spec["kit"]))
+    records = curtain_records()
+    rec = records.get((kit or {}).get("wall") or "")
+    if not rec:
+        return None
+    file = mesh_path(rec)
+    if not file or file == MODULE[STONE][0]:
+        return None
+    k, length, thick = curtain_walls.wall_size(spec, records)
+    return (file, length, float(rec["height"]) * k, thick)
+
+
+def curtain_tower(spec):
+    if curtain_wall(spec) is None:
+        return None
+    kit = WALL_KITS.get(str(spec["kit"]))
+    records = curtain_records()
+    wall = records.get((kit or {}).get("wall") or "")
+    rec = records.get((kit or {}).get("tower") or "")
+    if not wall or not rec:
+        return None
+    file = mesh_path(rec)
+    if not file or file == TOWER[0]:
+        return None
+    k = float(spec.get("height", wall["height"])) / float(wall["height"])
+    return (file, float(spec.get("tower_height", float(rec["height"]) * k)))
+
+
+def curtain_gate(spec):
+    if curtain_wall(spec) is None:
+        return None
+    kit = WALL_KITS.get(str(spec["kit"]))
+    records = curtain_records()
+    rec = records.get((kit or {}).get("gate") or "")
+    file = mesh_path(rec)
+    if not rec or not file:
+        return None
+    scale = float(spec.get("gate_scale", 1.0))
+    return {"path": file, "width": float(rec["width"]) * scale, "height": float(rec["height"]) * scale,
+            "depth": float(rec.get("depth", rec["width"])) * scale}
+
+
+def palisade_gate_model():
+    model = wall_kits.ring_gates()["models"]["town"]
+    return {"path": mesh_path({"path": model["path"]}), "width": float(model["width"]), "height": float(model["height"]),
+            "depth": float(model["depth"])}
+
+
+def module_of(row, which):
+    if which == STONE and row.get("ring_wall"):
+        return row["ring_wall"]
+    return MODULE[which]
+
+
+def tower_of(row):
+    return row.get("tower_piece") or TOWER
+
+
+def gate_model_of(row, model=("", None)):
+    gate_model = model[1] if row["gate"] and model[0] == row["side"] else None
+    if row["gate"] and gate_model is None:
+        if row.get("pal_gate"):
+            gate_model = palisade_gate_model()
+        elif row.get("arch_gate") and row.get("kit_gate"):
+            gate_model = row["kit_gate"]
+    return gate_model
 
 
 def hand_open(hand, room, side, e):
@@ -365,9 +469,21 @@ def plan(world, edges):
             why = exception(e, here, there, side, closure, fact, every.get(there or "")) or hand_open(world.get("hand_sides"), here, side, e)
             into = e.get("kind") in WAY_KINDS and there and frame_of.get(there, "") not in ("", frame_of.get(here, ""))
             kind = kinds[here]
+            door = e.get("door") or {}
+            portal = e.get("portal") or {}
+            pal_gate = e.get("kind") in WAY_KINDS and door.get("leaf") == "palisade_gate"
+            arch_gate = e.get("kind") in WAY_KINDS and portal.get("piece") == "gate"
+            if pal_gate:
+                kind = PALISADE
             ruined = kind == STONE and bool(RUIN_SAID.search(text_of(fact))) and not RUIN_DENIED.search(text_of(fact)) and e.get("kind") not in WAY_KINDS
-            out[e["key"]] = {"room": here, "side": side, "kind": kind, "why": why, "gate": e.get("kind") in WAY_KINDS, "into": bool(into), "ruined": ruined,
-                             "roofed": bool((kit or {}).get("roofed")), "out": sign}
+            row = {"room": here, "side": side, "kind": kind, "why": why, "gate": e.get("kind") in WAY_KINDS, "into": bool(into), "ruined": ruined,
+                   "roofed": bool((kit or {}).get("roofed")), "out": sign, "pal_gate": pal_gate, "arch_gate": arch_gate}
+            spec = (world.get("gem_walls") or {}).get(town.get(here, ""))
+            if spec:
+                row["ring_wall"] = curtain_wall(spec)
+                row["tower_piece"] = curtain_tower(spec)
+                row["kit_gate"] = curtain_gate(spec)
+            out[e["key"]] = row
             if into:
                 out[e["key"]]["front"] = front_of(e, here)
     return out
@@ -451,7 +567,7 @@ def fit_ring_houses(world, rows, segs, plots=RING_HOUSES):
             if normal != segs[back][2] or not math.isclose(math.dist(p, q), CELL):
                 continue
             shifted = tuple((x + CELL * normal[0], y + CELL * normal[1]) for x, y in (p, q))
-            if not any({a, b} == set(segs[turn][:2]) and b in segs[back][:2] for a, b in zip((p, q), shifted)):
+            if not any({a, b} == set(segs[turn][:2]) and b in segs[back][:2] for a, b in zip((p, q), shifted, strict=False)):
                 continue
             rect = pw.drawn_rect(world["rooms"][rows[street]["room"]])
             lot = tuple(v + normal[i % 2] for i, v in enumerate(rect))
@@ -493,7 +609,7 @@ def ends_of(segs):
 def place(P, g, file, role, X, Y, out, size, foot):
     """One model as a Piece of side `g` at world (X, Y), its back turned to `out` (the way out of the town), `size` (along, height, depth)."""
     lo, hi = sk.box(file)
-    native = [max(h - l, 0.01) for l, h in zip(lo, hi)]
+    native = [max(h - l, 0.01) for l, h in zip(lo, hi, strict=False)]
     scale = [size[i] / native[i] for i in range(3)]
     ox, oz = out[0], -out[1]
     turn = math.atan2(ox, oz)
@@ -506,10 +622,14 @@ def place(P, g, file, role, X, Y, out, size, foot):
     return p
 
 
+def register_file(file, thick):
+    sk.PROPS[file] = round(thick / max(sk.box(file)[1][2] - sk.box(file)[0][2], 0.01), 4)
+
+
 def register():
     """The ring's models in the kits table (side_kits.PROPS: each at a size of its own)."""
     for file, _, _, thick in MODULE.values():
-        sk.PROPS[file] = round(thick / max(sk.box(file)[1][2] - sk.box(file)[0][2], 0.01), 4)
+        register_file(file, thick)
     sk.PROPS[GATEHOUSE] = 1.0
     sk.PROPS[TOWER[0]] = 0.0
 
@@ -519,7 +639,7 @@ def gate_cut(row, kind, wide, k):
     in the ring, as the way's opening (side_pieces.cut_of() reads it, way_records.set_walls() writes it once): {width, height, shape "open"}:
     the gap `wide` between its flanks, as tall as the lower flank module (a ruined ring's broken run where it is ruined; MODULE), open to the
     top (no lintel). A gate model or a gatehouse is a model's opening, not this one: None."""
-    tall = MODULE["ruin"][2] if row.get("ruined") else MODULE[PALISADE if kind == PALISADE else STONE][2]
+    tall = module_of(row, "ruin" if row.get("ruined") else PALISADE if kind == PALISADE else STONE)[2]
     return {"width": round(float(wide), 2), "height": round(float(tall) * float(k), 2), "shape": "open"}
 
 
@@ -538,10 +658,10 @@ def stand_tower(P, world, e, row, g, ways, ground):
     middle = -gate_tower.SEAT * row["out"]
     X, Y = g.xy(at, middle)
     lo, hi = sk.box(GATEHOUSE)
-    foot = float(np.min(ground.at(*zip(*[g.xy(at, middle + t * gate_tower.LEGS["deep"]) for t in (-0.8, -0.4, 0.0, 0.4, 0.8)])))) - SINK
+    foot = float(np.min(ground.at(*zip(*[g.xy(at, middle + t * gate_tower.LEGS["deep"]) for t in (-0.8, -0.4, 0.0, 0.4, 0.8)], strict=False)))) - SINK
     out = (g.nx * row["out"], g.ny * row["out"])
     row["tower"] = (X, Y, g.dx, g.dy, *out)
-    return place(P, g, GATEHOUSE, "kit_door", X, Y, out, [h - l for l, h in zip(lo, hi)], foot)
+    return place(P, g, GATEHOUSE, "kit_door", X, Y, out, [h - l for l, h in zip(lo, hi, strict=False)], foot)
 
 
 def towerless(plans, edges):
@@ -554,9 +674,8 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
     pair; `ways`: the corridors near (side_pieces.corridors_near()); `ceded` [(u0, u1)] the stretches of the side another key or a gate tower owns:
     the modules tile up to each, one that reaches the side's end takes the ring's corner there with it. A gate under a tower (stand_tower()) cuts
     nothing of its own: the tower is the gate, the ring runs into its stubs."""
+    import numpy as np  # noqa: I001
     from bake.side_pieces import side_stretches as stretches, way_clear
-    import numpy as np
-    register()
     k = P.sm.scale_of(world, e)
     out = (g.nx * row["out"], g.ny * row["out"])
     off = (OUT * k + (CELL if row.get("house") else 0.0)) * row["out"]
@@ -576,10 +695,13 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
             wide = max(float(own[0].get("w") or 0.0) if own else 0.0, way_clear.CLEAR_WAY * k)
             row["cut"] = course_cut(ps, wide)
         return ps
-    reach = [OUT if t > 0 else min(OUT - MODULE[PALISADE if kind == PALISADE else STONE][3] / 2.0, INWARD_MOST) if t < 0 else 0.0 for t in ends]
+    register()
+    if kind == STONE and row.get("ring_wall") and not row.get("ruined"):
+        register_file(row["ring_wall"][0], row["ring_wall"][3])
+    reach = [OUT if t > 0 else min(OUT - module_of(row, PALISADE if kind == PALISADE else STONE)[3] / 2.0, INWARD_MOST) if t < 0 else 0.0 for t in ends]
     lo, hi = -ends[0] * reach[0] * k, g.L + ends[1] * reach[1] * k
     spans, pieces = [(lo, hi)], []
-    if row["gate"] and not row.get("tower") and (not row.get("into") or kind in (STONE, RUINED)):
+    if row["gate"] and not row.get("tower") and (not row.get("into") or kind in (STONE, RUINED) or gate_model):
         own = [w for w in ways if w["key"] == e["key"]]
         at = own[0]["u"] if own and "u" in own[0] else g.L / 2.0
         wide = (float((gate_model or {}).get("width") or 0.0) or GATE[kind]) * k
@@ -591,7 +713,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         spans = [(a, b) for a, b in ((lo, at - wide / 2.0), (at + wide / 2.0, hi)) if b - a > 0.05]
         if gate_model and gate_model.get("path"):
             X, Y = g.xy(at, off)
-            foot = float(np.min(ground.at(*zip(*[g.xy(at + t * wide, off) for t in (-0.4, 0.0, 0.4)])))) - SINK * k
+            foot = float(np.min(ground.at(*zip(*[g.xy(at + t * wide, off) for t in (-0.4, 0.0, 0.4)], strict=False)))) - SINK * k
             sk.PROPS[str(gate_model["path"])] = round(float(gate_model["depth"]) / max(sk.box(str(gate_model["path"]))[1][2] - sk.box(str(gate_model["path"]))[0][2], 0.01), 4)
             pieces.append(place(P, g, str(gate_model["path"]), "kit_door", X, Y, out, (wide, float(gate_model["height"]) * k, float(gate_model["depth"])), foot))
     others = stretches.merged([(lo if a <= 1e-6 else a, hi if b >= g.L - 1e-6 else b) for a, b in ceded])
@@ -612,7 +734,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
                 row["wet"] = row.get("wet", 0) + 1
                 continue
             which = "ruin" if row["ruined"] and unit(e["key"] + tag, "ruin", i) < RUIN_SHARE else PALISADE if kind == PALISADE else STONE
-            file, _, tall, thick = MODULE[which]
+            file, _, tall, thick = module_of(row, which)
             X, Y = at(u)
             foot = float(np.sort(np.asarray(ground.at(xs, ys), float))[1])
             pieces.append(place(P, g, file, "kit_wall", X, Y, facing, (each * MODULE_OVERLAP, tall * k, thick), foot - SINK * k))
@@ -664,7 +786,7 @@ def shared_ways(world, row, edges):
     if here is None:
         return []
     rect = pw.drawn_rect(here)
-    if not any(r != row["room"] and all(abs(u - v) < 1e-3 for u, v in zip(pw.drawn_rect(rooms[r]), rect)) for r in rooms_near_rect(rooms, rect)):
+    if not any(r != row["room"] and all(abs(u - v) < 1e-3 for u, v in zip(pw.drawn_rect(rooms[r]), rect, strict=False)) for r in rooms_near_rect(rooms, rect)):
         return []
     out = []
     for e in list(world.get("storey_edges") or ()) + list(edges):
@@ -672,7 +794,7 @@ def shared_ways(world, row, edges):
             continue
         for room, side in ((e.get("a"), e.get("dir_a")), (e.get("b"), e.get("dir_b") or pw.OPPOSITE.get(e.get("dir_a"), ""))):
             if room and room != row["room"] and side == row["side"] and room in rooms \
-                    and all(abs(u - v) < 1e-3 for u, v in zip(pw.drawn_rect(rooms[room]), rect)):
+                    and all(abs(u - v) < 1e-3 for u, v in zip(pw.drawn_rect(rooms[room]), rect, strict=False)):
                 out.append(e["key"])
                 break
     return out
@@ -697,8 +819,8 @@ def clear(pieces, ways, ground):
     """`pieces` without those that stand in a way's corridor (verify()'s T3; a gate's own piece is the way's), each way at its own clear height:
     a bridge's deck and approaches at BRIDGE_CLEAR_H (T9, side_pieces.bridges_of()), as side_pieces.clear_ways() and verify() read them. Before
     2026-12-05 every way was cleared at CLEAR_H, so a course's tuft stood on a bridge's approach (bridge:2434, the FIX.922 slice 5 trial)."""
+    import numpy as np  # noqa: I001
     from bake.side_pieces import way_clear
-    import numpy as np
     keep = []
     for p in pieces:
         hit = p.role != "kit_door" and any(len(way_clear.corridor_hits(np.array([p.x]), np.array([p.y]), np.array([p.wr]), np.array([p.h]), np.array([p.z]), ground.at,
@@ -853,18 +975,22 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
             if not any(w.get("key") in (other, "%s:%s|" % (other.split("|")[0].split(":")[0], row["side"])) for w in ways):
                 ways = ways + [way_apart(P, g, other, P.leaf_way(world, by_key.get(other) or {"key": other}))]
         model = gates.get(row["room"], ("", None))
-        given = (g, ends[key], ground, ways, model[1] if row["gate"] and model[0] == row["side"] else None)
+        gate_model = gate_model_of(row, model)
+        given = (g, ends[key], ground, ways, gate_model)
         ps = ([stood[key]] if key in stood else []) + lay_side(P, world, e, row, *given, ceded=R["cover"][key])
         R["lay"][key] = (world, e, dict(row), *given)
         tw = []
         for (cx, cy), o, eaves in towers.get(key, ()):
             k = P.sm.scale_of(world, e)
             n = math.hypot(*o) or 1.0
-            lo3, hi3 = sk.box(TOWER[0])
-            s = TOWER[1] * k / max(hi3[1] - lo3[1], 0.01)
+            tower_file, tower_tall = tower_of(row)
+            if tower_file != TOWER[0]:
+                sk.PROPS[tower_file] = 0.0
+            lo3, hi3 = sk.box(tower_file)
+            s = tower_tall * k / max(hi3[1] - lo3[1], 0.01)
             push = max(0.0, ((hi3[0] - lo3[0]) * s / 2.0 + EAVE * k * n) / (OUT * k * n) - 1.0) if eaves else 0.0
             X, Y = cx + o[0] * OUT * k * (1.0 + push), cy + o[1] * OUT * k * (1.0 + push)
-            tw.append(place(P, g, TOWER[0], "kit_post", X, Y, (o[0] / n, o[1] / n), [(h - l) * s for l, h in zip(lo3, hi3)], float(ground.at([X], [Y])[0]) - SINK * k))
+            tw.append(place(P, g, tower_file, "kit_post", X, Y, (o[0] / n, o[1] / n), [(h - l) * s for l, h in zip(lo3, hi3, strict=False)], float(ground.at([X], [Y])[0]) - SINK * k))
         tw = clear(tw, ways, ground)
         counts["ring_pieces"] += len(ps) + len(tw); counts["ring_sides"] += 1; counts["ring_gates"] += 1 if row["gate"] else 0
         R["stones"][key] = (ps + tw, g)
