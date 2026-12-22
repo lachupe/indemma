@@ -39,13 +39,30 @@ Area: land / heights. Priority: one place named, others not counted.
 
 "Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
 
-Proven by the numbers: `story_floors()` in `bake/land/story.py` takes `ground_at()` at the middle of the room plus storey x 4.6. It does not ask the floor of the room below.
+Proven (corrected 2026-12-22): the story seats each stacked room before the planes stage, and that stage then moves the land's
+rooms. 14702 stood at 28.71 when the story put 14631 a storey over the ground there (28.89), and at 32.15 at the end. No pass
+seated the stacked rooms again. The first reading of this ticket blamed `story_floors()` alone. Changing only that would have left
+14631 at 33.31, 1.17 over 14702.
+
+Proven, smaller: the ground is a river's bed, not its water, so 1054, 110704 and 1377 had rooms 3.67 over the water.
+
+### Rule
+
+One function, `seat_storeys()` in `bake/land/story.py`, seats every room off storey 0 a storey (4.6) off the final floor of the room
+under it (over it, for a pit). The story calls it, and the planes stage calls it again once the land is final. Ways up and down still climb
+their step. Two kinds keep the height they have today:
+
+- A room over water whose way down leads into that water: 110713 Narrow Pier and 17804 Out on a Limb. The user asked the pier "to the
+  ground (almost)", so this fix does not lift it. The pier's own map edit (MAPEDIT.1460) settles its height.
+- A room with none under it: 106065, 108052, 109014, 109137 and 12932. 106065 needs its own ticket if its height is wrong.
 
 ## Acceptance
 
 - Made-up case: a room on storey 1 over a room lifted 9 stands 4.6 over that room's floor.
 - 14631 stands 4.6 over 14702. That is more than three times today's gap; the user asked for "like twice", so show the picture.
-- The list of every stacked room that moves.
+- The list of every stacked room that moves: `<storage>/topics/stabilize-1221/plans2/FIX.1354-moves.txt`.
+- 22735 In a Tree, today 0.86 under 8425, stands 4.6 over it; its level exits become drops of 8.0 and 9.2, so show the picture. 95121 A Pit gets 1.9 shallower: a picture too.
+- `bake/tools/verify.py` check `storey_seats` holds on the baked world, and `height_fine.bin`, `water.bin` and `ledges.json` are byte-equal to the base bake.
 
 ## Validation
 
@@ -63,7 +80,8 @@ tree-platform:14631:orbit:165:0.36:30
 
 ### Finished edits that wait for this
 
-`<storage>/mapedit-batch/1221/wave2/dunland/review/spec-with-1345.json`. Check whether it is still needed after the fix.
+`<storage>/mapedit-batch/1221/wave2/dunland/review/spec-with-1345.json`: drop its storey 2 line for 14631. With this fix that line would
+put the platform 9.2 over the ridge. Mapedits said on 2026-12-22 that the line is dropped.
 
 ## Handoff / resume
 
