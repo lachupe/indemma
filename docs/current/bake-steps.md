@@ -94,7 +94,7 @@ Its own `key` is the hash of its `out/` sums and written seqs; later steps compa
   - `Dirty` (`bake/shared/dirty.py`): the keys of a kind changed since the step's cursor, or `ALL` when its recorded code
     changed; puts buffered and committed in one transaction, checkpointed every `HOLD_S` (5 s) so a stop keeps what finished;
   - content-keyed tiles inside the land stages (`bake/shared/tile_keep.py`, `surface_pieces.py`, `bake/planes/planes_keep.py`):
-    a tile is read back where the hash of what it reads is unchanged.
+    a tile is read back where the hash of what it reads is unchanged; a planes tile's key also names what its neighbours laid in its reach.
 
 Every global solve still starts from clean inputs; a read-back under an exact key is the result the step would compute, not a
 warm start (the user, 2026-12-05). So a warm release is byte-equal to a cold one.
@@ -375,8 +375,48 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
   value of the problem, the code that ran inside its solve, or a file that solve used (word lists and `bake.json`) moved
   (`bake/land/window_pieces.py`). The log says per pass how many windows were prepared, solved and read back, and for each solved one the
   field that moved or the file of code. The other global solves always run.
+- **The tiles of the planes stage**: what one reads, what its kept result holds and when it is read back: [below](#the-tiles-of-the-planes-stage).
 - **Traps**: it lays the land by the edge table before the land's answers and by its own side plan. Both leave its folder at the end:
   the release's are 7's, with the answers. `world.json` leaves too (7c writes the final pair), and `corridors.bin` (7p writes it).
+
+#### The tiles of the planes stage
+
+The land is solved again in tiles of 16 cells (`TILE_CELLS`), in nine colours. A fine point is an eighth of a cell.
+
+**The land is a fold.** For every point: the surface's land, then the results of the tiles whose window (3 cells round the tile) holds the point, in the
+order of their colours. Nothing else goes in. Two tiles whose results meet are always `near()`, so their order is fixed.
+
+**What a solve reads of it.** Heights and water in its window and 13 points round it (`planes_keep.seen_window()`; another point raises, `SeenLand`),
+and for each room of water in its window whether the reach that names it is a river. All else it reads is an input with a row in `TILE_READS`.
+
+**The key** (`bake/planes/planes_keep.py`), known before any tile is laid:
+
+| part | what it names |
+|---|---|
+| the tile's own inputs | every row of `TILE_READS`: by room, cell, window or whole |
+| `w.land.fine`, `w.land.water` | the surface's heights and water within 10 cells of the tile (`READ_CELLS`); a room's level and kind of reach stand in its record |
+| `near` | each earlier tile near it, in colour order, with the digest of what that tile does within the same 10 cells (`bake/planes/tile_cut.py`) |
+
+The digest holds the effects, not the cells of a record: the land eased in and its weight, the water with its levels, the sheet the beds hang under (it
+slopes with water far away), the feet and lips of falls near the reach, and each room of water with its reach's kind, wherever that water lies. Reaches count
+by place, never by number. The tile's own process makes the digests, one for each later tile near it, and they are kept beside its result.
+
+| what happened | answer |
+|---|---|
+| a neighbour's key moved, its digest did not | the tile is read back |
+| a neighbour failed | the key says `failed`: solved again, and once more when the neighbour is well again; two failures in a row wake nobody |
+| a tile vanished, a new one, another colour order | the list of the tiles is an input of every tile: all are solved |
+| a point of the surface moved | the tiles within 10 cells of it are solved |
+
+Between the 37 points a solve may read and the 80 a key covers lie 43 points. They are room for the one effect that runs from point to point: a bed that would
+stand as a needle settles against the ring round it (`bake/shared/land_mask.py`).
+
+**The kept result** (piece `planes.land.tile`) holds what the laying, the massifs and cliffs, the side census and the join read, no clock and no set, and is
+written without a memo: equal results are equal bytes for any number of workers. `planes.land.cut` holds the digests, `planes.land.tile_in` the key. To see
+what a tile did step by step: `tools/planes_tile_replay.py`.
+
+**Not yet (BAKE.108, second half).** The parent still lays every result, one by one, also those that are read back. Then a tile is laid in its own process
+and only when it was solved, the documents are folded once after the last tile, and the laid land is kept in blocks.
 
 ### 6e: the edges on the land
 

@@ -378,9 +378,6 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
         if (klass[i] in ("built", "water", "bridge") and not (klass[i] == "built" and rooms[i].get("land_room"))) or i in hold or bed:
             p = plates[i]
             flat = klass[i] in ("water", "built") or bed
-            # a room of water at its water's level (today's water.json reach, `water_levels`), as the tiles hold it (the region's
-            # wl_today), not at its plate's floor: 98701 A Muddy Sinkhole's plate stood 0.42 over its lake's level, the stage
-            # carved its bed under the plate and the room's water stayed the lake's, its middle dry land over the water (height_invariants)
             f = (water_levels or {}).get(i, rooms[i]["f"]) if klass[i] == "water" else rooms[i]["f"]
             if bed:
                 f = p["f"]              # FEAT.287: a socket's bed (bake/sockets/socket_bed.py) pinned flat at its level; an atop room stands over it on the gem

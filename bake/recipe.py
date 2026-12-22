@@ -120,7 +120,7 @@ BAKE_KINDS = ("land_block", "land_block_stamp", "mountain.code", "mountain_block
               "surface.code", "surface_blade_band", "surface_border", "surface_corridor", "surface_crag_band", "surface_drain", "surface_fill_hole",
               "surface_lip_line", "surface_plate", "surface_river", "surface_room_cuts", "surface_tile", "water_lines", "water_reach", "water_sheet",
               "water_window")
-PLANES_KINDS = ("code", "ctx", "order", "plane", "room", "room_planes.solve", "room_planes.solve.code", "tile", "tile_in", "join_sheet.code",
+PLANES_KINDS = ("code", "ctx", "cut", "order", "plane", "room", "room_planes.solve", "room_planes.solve.code", "tile", "tile_in", "join_sheet.code",
                 "join_sheet.sheet", "join_window.code", "join_window.window") + tuple(
     "join.%s%s" % (part, end) for part in ("banks", "decks_banks", "mouths") for end in ("", ".code"))
 STORY_PASSES_NAMED = ("trial-a", "trial-b", "real")

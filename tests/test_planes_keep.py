@@ -21,7 +21,9 @@ from bake.planes import planes_keep  # noqa: E402
 from bake.shared import store as store_mod  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
 from bake.planes.planes_context import PlanesContext, WorldKeep  # noqa: E402
+from bake.planes.planes_faces_stage import earlier_near  # noqa: E402
 from bake.planes.planes_keep import TileInputs, TileReadError  # noqa: E402
+from tests import plane_tiles_sample  # noqa: E402
 
 
 class Table(unittest.TestCase):
@@ -179,13 +181,18 @@ class Wakes(unittest.TestCase):
         pc = PlanesContext(world=self.world, world_out=None, out=self.tmp.name, mapxml="", keep=WorldKeep(self.world))
         pc.global_planes.update(planes or {"1": (1.0, 0.0, 0.0), "2": (2.0, 0.0, 0.0)})
         whole = {"up_land": types.SimpleNamespace(coarse=inputs["coarse"])}
+        today = np.zeros(SHAPE, "<f2"), {}, np.zeros(1, np.float32), np.zeros((0, 4), "<i4")
         return planes_keep.PieceKeep("planes.land", os.path.join(self.tmp.name, "s%d" % self.n), TILES, BOX, lambda m: None,
-                                     pc, inputs, {}, self.world, whole, store=self.store)
+                                     pc, inputs, {}, self.world, whole, today, earlier_near(TILES, planes_keep.READ_CELLS), store=self.store)
+
+    def outcome(self, k):
+        return "solved", {"k": k}, plane_tiles_sample.blank(TILES[k], BOX)
 
     def solve_all(self, kept):
         for k in range(len(TILES)):
             if kept.replay(k) is None:
-                kept.save(k, ("solved", {"k": k}, {"k": k}))
+                kept.save(k, self.outcome(k))
+            kept.committed(k)
         kept.finish({})
 
     def dirty(self, inputs, planes=None):
@@ -221,13 +228,17 @@ class Wakes(unittest.TestCase):
     def test_a_stopped_run_keeps_the_tiles_it_committed(self):
         kept = self.keep(self.inputs())
         for k in (0, 1):
-            kept.save(k, ("solved", {"k": k}, {"k": k}))
+            kept.save(k, self.outcome(k))
             kept.committed(k)
         kept.rec.close()
         again = self.keep(self.inputs())
         self.assertEqual(set(range(len(TILES))) - again.reuse, {2})
-        self.assertEqual(again.replay(1), ("solved", {"k": 1}, {"k": 1}, None))
-        self.solve_all(again)
+        for k in (0, 1):
+            self.assertEqual(again.replay(k)[:2], ("solved", {"k": k}))
+            again.committed(k)
+        again.save(2, self.outcome(2))
+        again.committed(2)
+        again.finish({})
         self.assertEqual(self.dirty(self.inputs()), set())
 
 

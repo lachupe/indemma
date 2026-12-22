@@ -97,7 +97,8 @@ map, no sum of an input file, no change number. Only `manifest.json` of step `9`
 *Held in part by* the rehearsal bake, which runs in the preflight of every package that bakes (`python3 tools/rehearsal.py`: a second run with
 nothing changed moves no piece, and two workers give what one gives; a difference is a warning, and its list `KNOWN` lets the pieces of the
 breaches in part 10 through), `test_bake_rules_page.Days`, `test_bake_manifest.RecipeInputOnly.test_world_json_has_no_clock`,
-`test_stored_input_stamps.StoredInputStamps`, `test_land_hand_over.HandOver.test_equal_inputs_are_one_piece_whichever_objects_they_share`.
+`test_stored_input_stamps.StoredInputStamps`, `test_land_hand_over.HandOver.test_equal_inputs_are_one_piece_whichever_objects_they_share`,
+`test_planes_keep.Outcomes.test_equal_values_are_equal_bytes_whichever_objects_they_share`.
 *From* 0472.
 
 **2.6 Between steps, results are pieces.** Files are made for the game, in a binary form it can load whole or in parts, and an exporter whose
@@ -114,7 +115,7 @@ or send the finished files are free of this.
 **3.2 It calculates only what the change reaches.** A unit knows what it read, neighbours and missing things included, and the next run takes
 only units whose reads changed. Work on the whole map needs a reason: the answer truly depends on the whole map. The reason and its seconds
 stand in the step's section of [the step page](../current/bake-steps.md).
-*Held in part by* `test_transform_rules.Rules`, for the steps it runs. *From* 0458.
+*Held in part by* `test_transform_rules.Rules`, for the steps it runs, and `test_planes_tile_keys.Runs`, for the plane tiles. *From* 0458.
 
 **3.3 An equal result moves nothing.** A result with the same bytes leaves the kept one alone, and no later step wakes. So one unit is one
 piece: one room, side, way, tile or cave. No piece holds a document about the whole map, because every change would change it.
@@ -351,8 +352,10 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 1.1 | `5` also decides houses and sides, `7p` the last heights of the walks and `7c` the ground field; `7s` also writes the rooms' own land | FEAT.586 |
 | 1.4 | The layout is laid seven times in one bake: once each in `3l`, `6e`, `6w` and `8s`, three times in `8` | BAKE.119 |
 | 1.4 | Steps from `5` on take the rooms' places from a copy that a Godot tool lays out before the bake (`bake` in `found.json`) | BAKE.133 |
+| 1.4 3.5 | The parent of the plane tiles in `5` lays all of them one by one, also those that were read back | BAKE.108 |
 | 1.4 | `8f` makes the three small land pictures of `8i` once more | BAKE.104 |
 | 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, and `masses.json` and `unstacked_ups.json` of `5`; `paint_classes.bin` of `5` is opened only to compare its own sum | FEAT.586 |
+| 1.5 | Nobody reads `planes.land.order` of `5` | BAKE.108 |
 | 1.6 | `8t` builds the rooms in Godot, although no shader draws there | FEAT.586 |
 | 1.7 | `8f` saves its tiles only after all of them are drawn. Whether a cold run still takes longer than five minutes, the next bake tells | PERF.174 |
 | 2.1 4.1 | After a bake that kept its rooms, `8t` watches one of the 91 model parts it uses, so a changed part does not wake it | BAKE.149 |

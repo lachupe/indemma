@@ -18,10 +18,12 @@ sys.path.insert(0, ROOT)
 from bake.land import story  # noqa: E402
 from bake.planes import planes_keep  # noqa: E402
 from bake.planes.planes_context import PlanesContext, WorldKeep  # noqa: E402
+from bake.planes.planes_faces_stage import earlier_near  # noqa: E402
 from bake.shared import count_bands, game_file, godot_variant  # noqa: E402
 from bake.shared import store as store_mod  # noqa: E402
 from bake.shared.grid import FINE, LEVEL_HEIGHT  # noqa: E402
 from bake.verification import checks  # noqa: E402
+from tests import plane_tiles_sample  # noqa: E402
 
 BOX = {"west": 0, "north": 70, "east": 210, "south": 0}
 SHAPE = (71 * FINE, 211 * FINE)
@@ -190,12 +192,14 @@ class Keys(unittest.TestCase):
         rects = {i: {"rect": (r["x"] - 0.5, r["y"] - 0.5, 1.0, 1.0)} for i, r in self.rooms.items()}
         kept = planes_keep.PieceKeep("planes.land", os.path.join(self.tmp.name, "s%d" % self.runs), TILES, BOX, lambda line: None, pc,
                                      {"map": rects, "coarse": coarse, "box": BOX}, {}, self.world, {"up_land": types.SimpleNamespace(coarse=coarse)},
-                                     store=self.store)
+                                     (np.zeros(SHAPE, "<f2"), {}, np.zeros(1, np.float32), np.zeros((0, 4), "<i4")),
+                                     earlier_near(TILES, planes_keep.READ_CELLS), store=self.store)
         solved = set()
         for k in range(len(TILES)):
             if kept.replay(k) is None:
                 solved.add(k)
-                kept.save(k, ("solved", {"k": k}, {"k": k}))
+                kept.save(k, ("solved", {"k": k}, plane_tiles_sample.blank(TILES[k], BOX)))
+            kept.committed(k)
         kept.finish({})
         with open(os.path.join(self.world, "heights.json")) as handle:
             document = json.load(handle)

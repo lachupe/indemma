@@ -70,6 +70,11 @@ def near(a, b, reach):
     return gap_x < 2 * reach and gap_y < 2 * reach
 
 
+def earlier_near(cells, reach):
+    """For each tile of `cells` the earlier ones near() it: the only tiles whose work its solve can see."""
+    return [[j for j in range(k) if near(cells[j], cells[k], reach)] for k in range(len(cells))]
+
+
 def colour_of(cells, block, size, k):
     """A tile's colour (0 .. k * k - 1) by its row and column on the block's grid of `size` cells, from the block's north-west corner."""
     row, column = (block[3] - cells[3]) // size, (cells[0] - block[0]) // size
@@ -123,7 +128,7 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
     committing and waiting seconds, the most processes at once, the most private memory a tile's process took (MB)."""
     import multiprocessing
     from multiprocessing.connection import wait
-    before = [[j for j in range(k) if near(tiles[j][0], tiles[k][0], reach)] for k in range(len(tiles))]
+    before = earlier_near([cells for cells, _n in tiles], reach)
     fork = multiprocessing.get_context("fork")
 
     def child(k, conn):
@@ -459,7 +464,6 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     pc.abrupt_faces.update(abrupt_face.canyon_faces(land.canyons, canyon_walls))      # (inside a member's cell too: its walls stand there)
     pc.canyons[:] = land.canyons
     pc.crests[:], pc.saddles[:] = land.crests, land.saddles       # FEAT.227 Ridges B: the crests before the canyons (crest_planes.py)
-    # (the rooms of water held at today's water level, as the tiles hold them: RegionContext.wl_today)
     wdoc_today = pf.world_json(pc.keep, "water.json")
     water_today = {str(rid): float(wdoc_today["reaches"][k - 1]["level"]) for rid, k in wdoc_today["rooms"].items()}
     from bake.planes import join_pieces
@@ -522,7 +526,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     if (keep or {}).get("store"):
         from bake.planes.planes_keep import PieceKeep
         kept = PieceKeep(keep["store"], scratch, [c for c, _n in tiles], json.load(open(os.path.join(world, "world.json")))["box"],
-                         say, pc, inputs, descs, world, whole)
+                         say, pc, inputs, descs, world, whole, pf.load_today(pc.keep), earlier_near([c for c, _n in tiles], pf.READ_CELLS))
     else:
         from bake.planes.planes_keep import NoKeep
         kept = NoKeep()
@@ -533,37 +537,11 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     rows = {}
     tile_clocks = {}
 
-    box = json.load(open(os.path.join(world, "world.json")))["box"]
-
-    def land_key(k):
-        """The sha256 of today's fine land and water levels in tile k's reach (its cells grown by planes_faces.READ_CELLS, what
-        tiles_side_by_side() holds it reads) as the world stands now: a kept outcome is replayed only on the land it was solved on
-        (bake/planes/planes_keep.py replay()). The water is hashed by level, never by the reaches' ids, which the commit order moves."""
-        if not kept.keep:
-            return None
-        import numpy as np
-        meta = pf._live_json(pc.keep, "world.json")["height_fine"]
-        fine = pf._live_array(pc.keep, meta["file"], meta["codec"], "<f2", (meta["height"], meta["width"]))
-        j0, j1, i0, i1 = (max(v, 0) for v in pf.window_points(tiles[k][0], box, pf.READ_CELLS))
-        h = hashlib.sha256(np.ascontiguousarray(fine[j0:j1, i0:i1]).tobytes())
-        if getattr(kept, "rec", None) is not None:
-            wdoc = pf._live_json(pc.keep, "water.json")
-            levels = np.zeros(max([int(e["id"]) for e in wdoc["reaches"]] + [0]) + 1, np.float32)
-            for e in wdoc["reaches"]:
-                levels[int(e["id"])] = e["level"]
-            runs = np.frombuffer(pf.world_raw(pc.keep, "water.bin", "zlib"), "<i4").reshape(-1, 4)
-            R = pf.COURSE_READ
-            wet, lev = pf.water_window(runs, levels, j0 - R, j1 + R, i0 - R, i1 + R)
-            h.update(wet.tobytes())
-            h.update(np.nan_to_num(lev, nan=-1e30).tobytes())
-        return h.hexdigest()
-
     def solve(k):
         """Tile k's outcome, the land it saw and its run timings."""
         try:
             began = time.time()
-            land = land_key(k)
-            replayed = kept.replay(k, land)
+            replayed = kept.replay(k)
             if replayed is not None:
                 return (*replayed, {"keep": time.time() - began})
             keyed = time.time()
@@ -575,7 +553,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
             windowed = time.time()
             rep, res, timing = planes_region.run(pc, C, "T%03d" % k, tile_inputs, descs, today)
             saving = time.time()
-            kept.save(k, ("solved", rep, res), land)
+            kept.save(k, ("solved", rep, res))
             timing["keep"] = keyed - began + time.time() - saving
             timing["window_built" if built else "window_ahead"] = windowed - keyed
             return "solved", rep, res, today, timing
@@ -592,8 +570,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
             order.before(k)
         try:
             _commit(k, outcome, t, solved, began)
-            if "failed" not in rows[k]:
-                kept.committed(k)
+            (kept.failed if "failed" in rows[k] else kept.committed)(k)
         finally:
             if order is not None:
                 order.after(k)

@@ -63,7 +63,6 @@ class RegionContext:
     reg_set: set
     win_set: set
     plates: dict
-    wl_today: dict
     river_rooms: set
     t_planes: float
     pairs: dict
@@ -159,7 +158,8 @@ class RegionContext:
 
 def window_step(ctx):
     """The surface's constraints built for the window (the region and MARGIN cells round it), its points, its rooms (the bridges' decks
-    with them) and the bake's water levels."""
+    with them) and which of them a river holds. The land is seen through planes_keep.SeenLand: the points no key names raise."""
+    from bake.planes.planes_keep import SeenLand
     inputs, key, today = ctx.inputs, ctx.key, ctx.today
     spec = ctx.pc.regions[key]
     cells = spec["cells"]
@@ -183,18 +183,14 @@ def window_step(ctx):
     win_ids = sorted((i for i, r in rooms.items() if in_cells(r, x0c - pf.MARGIN, x1c + pf.MARGIN, y0c - pf.MARGIN, y1c + pf.MARGIN)), key=int)
     reg_set, win_set = set(reg_ids), set(win_ids)
     plates = C.plate_by_id
-    wl_today = {}
-    river_rooms = set()
-    for rid, reach in wdoc["rooms"].items():
-        wl_today[rid] = float(wdoc["reaches"][reach - 1]["level"])
-        if wdoc["reaches"][reach - 1].get("kind") == "river":
-            river_rooms.add(rid)
-    ctx.river_rooms = river_rooms
+    fine_today = SeenLand(fine_today, cells, box)
+    runs_today = pf.runs_in(runs_today, *fine_today.win)
+    ctx.river_rooms = {rid for rid in win_ids if rid in wdoc["rooms"] and wdoc["reaches"][wdoc["rooms"][rid] - 1].get("kind") == "river"}
     ctx.C, ctx.H, ctx.II, ctx.JJ, ctx.W, ctx.box, ctx.cells = C, H, II, JJ, W, box, cells
     ctx.cellx, ctx.celly, ctx.fine_today, ctx.i0, ctx.i1, ctx.j0, ctx.j1 = cellx, celly, fine_today, i0, i1, j0, j1
     ctx.levels_today, ctx.plates, ctx.reg_ids, ctx.reg_set, ctx.region, ctx.rooms, ctx.runs_today = levels_today, plates, reg_ids, reg_set, region, rooms, runs_today
     ctx.timing = {}
-    ctx.win, ctx.win_ids, ctx.win_set, ctx.wl_today = win, win_ids, win_set, wl_today
+    ctx.win, ctx.win_ids, ctx.win_set = win, win_ids, win_set
 
 
 def classes_and_words_step(ctx):

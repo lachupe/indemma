@@ -365,13 +365,17 @@ def flush_world(keep):
         write_json(os.path.join(keep.folder, "world.json"), meta, indent=1)
 
 
+def runs_in(runs, j0, j1, i0, i1):
+    """The water runs that meet a window, whole."""
+    return runs[(runs[:, 0] >= j0) & (runs[:, 0] < j1) & (runs[:, 1] < i1) & (runs[:, 1] + runs[:, 2] > i0)]
+
+
 def water_window(runs, levels, j0, j1, i0, i1):
     """Today's wet mask and level (nan where dry) over a window."""
     H, W = j1 - j0, i1 - i0
     wet = np.zeros((H, W), bool)
     lev = np.full((H, W), np.nan, np.float32)
-    sel = (runs[:, 0] >= j0) & (runs[:, 0] < j1) & (runs[:, 1] < i1) & (runs[:, 1] + runs[:, 2] > i0)
-    for j, a, n, k in runs[sel]:
+    for j, a, n, k in runs_in(runs, j0, j1, i0, i1):
         a0, a1 = max(a, i0), min(a + n, i1)
         wet[j - j0, a0 - i0:a1 - i0] = True
         lev[j - j0, a0 - i0:a1 - i0] = levels[k]
@@ -1475,6 +1479,52 @@ def sea_mark(reach, sea_was):
     return {}
 
 
+def core_points(res):
+    """A result's own cells as points of the whole grid (rows from, to, columns from, to)."""
+    j0, _j1, i0, _i1 = res["win"]
+    a, b, c, d = res["core"]
+    return j0 + a, j0 + b, i0 + c, i0 + d
+
+
+def own_weight(res):
+    """(the points of a result's own cells, the weight of its land) over its window: 1 there, easing out round them, 0 on another tile's stands
+    and at the window's held edge. The old water and the sea take their points out where it is laid (_write_world())."""
+    a, b, c, d = res["core"]
+    game = res["game"]
+    owned = game["owner"]
+    ins = np.zeros(owned.shape, bool)
+    ins[a:b, c:d] = True
+    weight = tile_blend(ins)
+    own, foreign = set(game["reg_ids"]), np.zeros(owned.shape, bool)
+    for index, rid in game["oid"].items():
+        if rid not in own:
+            foreign |= owned == index
+    weight[~ins & foreign] = 0.0
+    weight[:EDGE_HELD, :] = weight[-EDGE_HELD:, :] = 0.0
+    weight[:, :EDGE_HELD] = weight[:, -EDGE_HELD:] = 0.0
+    return ins, weight
+
+
+def laid_steps(res):
+    """The steps of a result's water as they are laid, `upper` and `lower` in the result's own numbers: the lip and foot points on its own
+    cells; a step with none of one of them is not laid."""
+    J0, J1, I0, I1 = core_points(res)
+    out = []
+    for step in res["game"]["water"]["_steps"]:
+        lip, foot = ([q for q in step[part] if J0 <= q[1] < J1 and I0 <= q[0] < I1] for part in ("lip", "foot"))
+        if lip and foot:
+            out.append(dict(step, lip=lip, foot=foot, width=round(len(lip) * UNIT, 1)))
+    return out
+
+
+def bed_box(cores, shape):
+    """The part of the grid (rows from, to, columns from, to) water_verdict.sheet_beds() works on for these own cells: whole blocks from the grid's
+    corner, so a bed is the same whatever part it is made in."""
+    block, pad = water_verdict.TILE, water_verdict.TILE_PAD
+    return (max(0, (min(c[0] for c in cores) - pad) // block * block), min(shape[0], max(c[1] for c in cores) + pad),
+            max(0, (min(c[2] for c in cores) - pad) // block * block), min(shape[1], max(c[3] for c in cores) + pad))
+
+
 def write_world(pc, name, fine_today, wdoc, runs_today, results):
     """A patched copy of today's data/world for the two windows (less their held edge): height_fine.bin; water.bin and water.json (the new
     reaches with their rooms, points, bbox and flow, their steps, the water rooms' reaches; today's runs and steps in the windows gone);
@@ -1603,26 +1653,14 @@ def _write_world(pc, folder, fine, doc, runs, results, undo):
         j0, j1, i0, i1 = res["win"]
         h = res["land"]
         g = res["game"]
-        ca, cb_, cc, cd = res["core"]
-        ins = np.zeros((j1 - j0, i1 - i0), bool)
-        ins[ca:cb_, cc:cd] = True
+        ins, wgt = own_weight(res)
         wet_old = water_window(runs, np.zeros(1 + max(int(runs[:, 3].max()) if len(runs) else 0, 1), np.float32), j0, j1, i0, i1)[0]
-        wgt = tile_blend(ins)
         wgt[~ins & wet_old] = 0.0
-        own_ids = set(g["reg_ids"])
-        owned, oid_map = g["owner"], g["oid"]
-        foreign = np.zeros(ins.shape, bool)
-        for o_k, o_rid in oid_map.items():
-            if o_rid not in own_ids:
-                foreign |= owned == o_k
-        wgt[~ins & foreign] = 0.0
         sea = sea_points(pc.sea, j0, j1, i0, i1) | apron_points(pc.aprons, j0, j1, i0, i1)
         wgt[sea] = 0.0
-        wgt[:E, :] = wgt[-E:, :] = 0.0
-        wgt[:, :E] = wgt[:, -E:] = 0.0
         old_land = fine[j0:j1, i0:i1].astype(np.float32)
         fine[j0:j1, i0:i1] = (old_land + (h - old_land) * wgt).astype(np.float16)
-        J0, J1, I0, I1 = j0 + ca, j0 + cb_, i0 + cc, i0 + cd
+        J0, J1, I0, I1 = core_points(res)
         report["cut_bits_cleared"] += int(np.count_nonzero(cuts[J0:J1, I0:I1] & 3))
         cuts[J0:J1, I0:I1] = 0
         inside = lambda j, i: J0 <= j < J1 and I0 <= i < I1
@@ -1668,15 +1706,8 @@ def _write_world(pc, folder, fine, doc, runs, results, undo):
             report["water_rooms_mapped"] += _map_reach_rooms(e, g["rooms"], doc["rooms"],
                                                             (J0, J1, I0, I1), box, pc.sea, sea_per)
         report["reaches_added"] += len(g["water"]["_reaches"])
-        for st in g["water"]["_steps"]:
-            st2 = dict(st)
-            st2["lip"] = [q for q in st["lip"] if inside(q[1], q[0])]
-            st2["foot"] = [q for q in st["foot"] if inside(q[1], q[0])]
-            if not st2["lip"] or not st2["foot"]:
-                continue
-            st2["upper"], st2["lower"] = base + st["upper"], base + st["lower"]
-            st2["width"] = round(len(st2["lip"]) * UNIT, 1)
-            doc["steps"].append(_plain(st2))
+        for st in laid_steps(res):
+            doc["steps"].append(_plain(dict(st, upper=base + st["upper"], lower=base + st["lower"])))
             report["steps_added"] += 1
         for jj in range(label.shape[0]):
             row = label[jj]
@@ -1806,16 +1837,10 @@ def _write_world(pc, folder, fine, doc, runs, results, undo):
                     e["core"] = [c0, c1, c2, c3]
                     e["inset"] = [c2 - b2, b1 - c1, b3 - c3, c0 - b0]
                     report["cores"] += 1
-    from bake.water import water_verdict
-    cores = [(j0 + ca, j0 + cb_, i0 + cc, i0 + cd) for (j0, _j1, i0, _i1), (ca, cb_, cc, cd) in
-             ((res["win"], res["core"]) for res in results.values())]
+    cores = [core_points(res) for res in results.values()]
     lowered = 0
     if cores:
-        T, P = water_verdict.TILE, water_verdict.TILE_PAD
-        y0_ = max(0, (min(c[0] for c in cores) - P) // T * T)
-        x0_ = max(0, (min(c[2] for c in cores) - P) // T * T)
-        y1_ = min(fine.shape[0], max(c[1] for c in cores) + P)
-        x1_ = min(fine.shape[1], max(c[3] for c in cores) + P)
+        y0_, y1_, x0_, x1_ = bed_box(cores, fine.shape)
         final = np.zeros((y1_ - y0_, x1_ - x0_), np.int32)
         for key, res in results.items():
             j0, j1, i0, i1 = res["win"]
