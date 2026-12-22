@@ -534,6 +534,10 @@ class Doors:
     def door_words(self, rid, direction, far):
         return [door_read(self.step, rid, direction), door_read(self.step, far, OPPOSITE[direction]) if far else {}]
 
+    def plain_door(self, rid, direction, to):
+        own = self.step.catalogue.exits_of(rid).get(direction, {}) if rid in self.step.catalogue.rooms else {}
+        return p.visible_exit(own) and to in own.get("outgoing", ()) and "DOOR" in own.get("flags", ()) and not self.face_secret(rid, direction)
+
     def look_facts(self, rid, direction):
         from bake.edges import door_look, kit_face
         from bake.room_rules.room_facts import look as look_rules
@@ -560,7 +564,7 @@ class Doors:
                 "hedge_gate": kind == "hedge" and bool(boundary.side_style(step, rid, side, beside, kind, step.land).get("gate", False)),
                 "plug": boundary.boulder_door(step, rid, side, beside), "log_big": log_big(step, rid, beside),
                 "faces": door_faces(step, rid, side, named), "model": door_model(named), "reading": reading,
-                "words": self.door_words(rid, direction, far), "seen_gate": seen_gate(step.resolve(rid), side),
+                "words": self.door_words(rid, direction, far), "far_door": self.plain_door(far, OPPOSITE[direction], rid), "seen_gate": seen_gate(step.resolve(rid), side),
                 "city_gate": str(portal.get("piece", portal.get("icon", ""))) in door_look.CITY_PIECES,
                 "hand_open": hand_open(step, rid, side),
                 "stated_open": bool(held.get("secret", False)) and str((step.resolve(rid).get("boundaries") or {}).get(direction, "")) == "none"}

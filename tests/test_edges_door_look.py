@@ -213,6 +213,11 @@ class AnOpeningTheRoomsOwnWordsName(unittest.TestCase):
         far = {"kind": "door", "said": "stated"}
         self.assertEqual(self.shown(told("doorway", far=far))[:2], (True, "plank"))
 
+    def test_a_plain_door_on_the_far_face_keeps_its_leaf_and_the_hidden_face_shows_it(self):
+        for kind in door_look.NAMED_OPENINGS:
+            words_ = [{"kind": kind, "look": "", "material": "", "said": "stated"}, {}]
+            self.assertEqual(self.shown(door_look.of(facts({"secret": True}, words=words_, far_door=True)))[:2], (True, "plank"), kind)
+
     def test_a_named_door_is_not_opened_by_a_doorway(self):
         look = told("doorway", named="panel", called="panel")
         self.assertEqual((look["described"], look["leaf"]), (False, "plank"))

@@ -151,7 +151,7 @@ def named_opening(facts):
 
 def opening_leaf(facts):
     own = named_opening(facts)
-    if not own or any(stated(row, OPEN_KINDS) for row in facts.get("words", [])):
+    if not own or facts.get("far_door", False) or any(stated(row, OPEN_KINDS) for row in facts.get("words", [])):
         return ""
     cloth = str(own["kind"]) == "curtain" or words.compiled(CLOTH_OPENING_WORDS).search(str(own.get("look", "")).lower())
     return "cloth" if cloth else "none"
