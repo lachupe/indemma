@@ -5,7 +5,11 @@ status: "open"
 priority: "P3"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Client"
+stage: "in-progress"
+branch: "feat/541-event-rules-1222"
+worktree: "mume3d-c541"
+assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-c541", "branch": "feat/541-event-rules-1222", "started": "2026-12-22T01:31:46Z"}
 ---
 
 # FEAT.541 — Event rules (#event): a player's rule that wakes on a typed event or a GMCP package, in the client language after the line engine
