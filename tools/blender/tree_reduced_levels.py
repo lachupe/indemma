@@ -3,8 +3,9 @@
 Run headless, at the machine's NICE, then pack the levels into a scratch folder, as tools/blender/tree_levels.py says:
 
     $BLENDER_BIN -b --factory-startup -P tools/blender/tree_reduced_levels.py -- \
-        --input assets/props/meshy-trees-1119/Tree_Pine.glb --output-stem <scratch>/raw/Tree_Pine \
-        --limb-parts 1 --voxel 0.06 0.1 --wood 440 80 --leaves plates plates --count 380 54 --fit 0.15 0.3
+        --input assets/props/meshy-models-1121/Tree_Yew.glb --output-stem <scratch>/raw/Tree_Yew \
+        --limb-parts 1 --voxel 0.05 0.1 --wood 650 95 --leaves shells plates --count 1300 50 --steep 1 1.2 \
+        --fit 0.15 0.3 --times 1 3
 
 Every list is given once per level, near to far. The wood is the model's own, its edges collapsed to --wood triangles;
 its limbs thinner than --thin metres go first, and --twigs segments of them come back as tubes with three sides. The
@@ -37,6 +38,7 @@ from tree_levels import unit  # noqa: E402
 ROUGH = 0.5
 CRUMB = 0.02
 TURN = 0.4
+GAP = 0.0003
 
 
 def arguments():
@@ -372,6 +374,7 @@ def main():
     for number, kind in enumerate(given.leaves):
         build = Patches(tree.sheet, given.patch[number])
         points, faces = reduced(tree, wood, given.wood[number], given.voxel[number], given.fill[number])
+        points[:, 2] = np.maximum(points[:, 2], tree.at[wood][..., 2].min())
         twigs = twig_tubes(build, nodes, thin, given.twigs[number], given.thick[number], given.bark[number], points, faces)
         tubes = np.array(build.points)[np.array(build.faces)] if twigs else np.empty((0, 3, 3))
         meshes = [[points, faces, outward(points, faces), wood, given.bark[number]]]
@@ -395,6 +398,10 @@ def main():
         same = (outline.drawn > 0) & outline.goal
         agreed = (same.sum((1, 2)) / ((outline.drawn > 0) | outline.goal).sum((1, 2))).min()
         for points, faces, _, source, shade in meshes:
+            if source is not wood and given.backs:
+                front = faces[:len(faces) // 2]
+                points = np.concatenate([points, points - outward(points, front) * GAP * height])
+                faces = np.concatenate([front, front[:, ::-1] + len(points) // 2])
             draw(tree, build, points, faces, source, shade)
         for corners, looks in quads:
             build.add_plate(corners, [(normals, colour * given.shade[number]) for normals, colour in looks])
