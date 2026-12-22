@@ -417,6 +417,8 @@ set_value(NAME, VALUE)   sets a variable, for this session
 gmcp(PACKAGE)            a whole package of the game's data: gmcp("Room.Info")["name"] (null when none came)
 on_line(FUNC)            FUNC(line) for every line of MUME's
 on_gmcp(PACKAGE, FUNC)   FUNC(data) each time the package comes
+on_flow(FUNC)            FUNC(entry) for each package that comes and what it changed and showed in the client
+await inspect(WHAT, ARGS)  what `#inspect WHAT ARGS` reads, as a dictionary ("error" in it when it cannot)
 after(SECONDS, FUNC)     FUNC() once, later
 every(SECONDS, FUNC)     FUNC() again and again
 await wait(SECONDS)      goes on after that time
@@ -451,6 +453,10 @@ func remind():
 - Scripts, actions and timers together send at most 20 lines and commands a second; more stops the script that sent
   them. A script that never gives back
   control (`while true` with no `await`) freezes the game.
+- `#inspect WHAT` reads the client itself and changes nothing (scripts may be off, the link down): `#inspect state`,
+  `#inspect look readers.vitals`, `#inspect errors`; `#help #inspect` lists the words. What an `on_flow` function shows
+  or causes is not told back to it.
+- What a script sends from inside `on_flow` is not shown in the flow (`#inspect story`); the sent package itself is.
 - `#gd` keeps its text as written: use `value("target")`, not `$target`. Several statements go in braces:
   `#gd {var n = 3; send("say %d" % n)}`.
 - MUME's own rules on automation hold for scripts as for actions: keeping to them is up to you.
@@ -476,7 +482,7 @@ Nothing: every form this manual names runs. Loops and text substitution are not 
     they go to the command line and step the room grid.
 - **Slots and group:** `#slot` `#unslot` `#quick` `#unquick` `#calls`
 - **Sound, scripts, project:** `#audio` `#script` `#gd` `#createticket`
-- **For the developers:** `#dev` `#collect` `#scouting` `#loadmap` `#savemobs`
+- **For the developers:** `#dev` `#collect` `#scouting` `#loadmap` `#savemobs` `#inspect`
 
 ## 15. Limits to remember
 

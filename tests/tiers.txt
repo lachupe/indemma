@@ -227,6 +227,7 @@ line_assembly_smoke fast
 client_actions_smoke fast
 client_events_smoke fast
 client_effects_smoke fast
+client_inspect_smoke fast
 line_fates_smoke fast
 reactions_smoke fast
 room_card_smoke fast

@@ -95,7 +95,7 @@ func developer_set(on: bool) -> void:
 	set_process(on or own_client)
 	if not on and not own_client:
 		leave()
-	inspector.start_recording(on or own_client)
+	inspector.start_recording(on or own_client, &"attach")
 
 func _process(delta: float) -> void:
 	if server == null:

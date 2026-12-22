@@ -1025,6 +1025,7 @@ func setup_ui() -> void:
 	hud.info.set_developer(hud.menu.registry.developer)
 	hud.menu.registry.developer_changed.connect(hud.info.set_developer)
 	add_child(inspector)
+	commands.use_inspector(inspector)
 	add_child(inspector_attach)
 	hud.info.dossier_source = func() -> Dictionary: return _attach_art(RoomDossier.build(dossier_sources(), body_view.current), body_view.current)
 	session_controller.friends.changed.connect(refresh_present)
