@@ -29,6 +29,7 @@ and that one disagree, that one was checked against the code last (2026-12-13; i
 | `bake/inputs/spaces.py` | The client's spaces, rectangles and trodden paths from found.json's `bake` section (`found_bake`, `client_spaces`) |
 | `bake/land/room_heights.py` | The map-wide room-height solve (`room_heights()`), word cues, rivers, flat clusters, corridors |
 | `bake/land/knowledge.py`, `bake/land/area_solve.py`, `bake/land/relief_land.py` | The knowledge layer per area: facts into the solve, an area solved again, the land of a relief area |
+| `bake/land/solve_prepare.py`, `bake/land/window_solve.py`, `bake/land/held.py` | A height window's problem: all its solve takes, cut from the map (`prepare()`), solved from that alone (`solve()`), a room left out stops it (`Held`) |
 | `bake/land/readings.py` | The room readings' heights in the first solve (`reading_pass`) |
 | `bake/land/story.py` | The story: ups and downs, storeys, hand statements, the squeeze (`story_begin`, `story_enforce`, `story_finish`) |
 | `bake/land/hand.py` | Hand layers: rivers, summits, ledges, land extras, statements; `carve_rivers`, `rivers_rising` |
@@ -188,7 +189,7 @@ which check reads it.
 |---|---|---|---|
 | `read` | `bake/land/read_stage.py`, `bake/shared/mapxml.py`, `bake/inputs/spaces.py` | rooms, spaces, positions, rects, trodden paths | `found_bake()` refuses a stale `bake` section; `tests.test_world_bake_found` |
 | `fit` | `bake/land/fit_stage.py`, `bake/land/warp.py`, `bake/land/arda_cache.py`, `bake/land/arda.py` | the warp, Arda bent to the cells (height field: Arda's level) | the warp's folds (stops the bake); `world.json` `fit` |
-| `solve` | `bake/land/solve_stage.py`, `bake/land/room_heights.py`, `knowledge.py`, `area_solve.py`, `readings.py`, `story.py` | every room's height, the story (height field: the prior) | `BAKE_STOP_AFTER=story`; `tests.test_room_heights`; statements |
+| `solve` | `bake/land/solve_stage.py`, `solve_prepare.py`, `window_solve.py`, `bake/land/room_heights.py`, `knowledge.py`, `area_solve.py`, `readings.py`, `story.py` | every room's height, the story (height field: the prior) | `BAKE_STOP_AFTER=story`; `tests.test_room_heights`; statements |
 | `land` | `bake/land/land_stage.py`, `bake/land/relief_land.py`, `bake/land/hand.py` (rivers, summits), the coast carve | the coarse land, `ground`, `classes` | `relist_rising()` (FLOW exits, logged); `tests.test_world_bake` |
 | `fine_field.stamped` | `bake/land/fine_stage.py`, `bake/land/fine.py`, `bake/land/settle.py`, `bake/mountain/field.py` | the rooms stamped on the fine grid, the mountains' field | floors, plates |
 | `fine_field` | `tools/surface_bake.py` and `bake/surface_*.py`, `bake/water/water_bake.py` | the solved surface, the water, the paint | plates, floors, banks, pits; `tests.test_water_bake`; contract 8 (quick bake) |

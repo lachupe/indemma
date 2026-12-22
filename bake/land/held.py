@@ -1,0 +1,51 @@
+from __future__ import annotations
+
+
+class NotHeld(RuntimeError):
+    pass
+
+
+class Held(dict):
+    """The entries of `source` for the keys of `reach`, in `source`'s order, not to be changed. A key of `reach` that `source` lacks is absent as in
+    any dict; a key outside `reach` was left out, and asking for it in any way stops the run. Walking it and its length give what it holds;
+    `dict(held)` is a plain dict, a copy is a Held."""
+
+    def __init__(self, what, source, reach):
+        super().__init__((key, value) for key, value in source.items() if key in reach)
+        self.what = what
+        self.absent = frozenset(key for key in reach if key not in source)
+
+    def _asked(self, key):
+        if dict.__contains__(self, key):
+            return True
+        if key in self.absent:
+            return False
+        raise NotHeld("the problem of a height window holds nothing of %s in its %s: it was left out" % (key, self.what))
+
+    def __contains__(self, key):
+        return self._asked(key)
+
+    def __missing__(self, key):
+        self._asked(key)
+        raise KeyError(key)
+
+    def get(self, key, default=None):
+        return dict.__getitem__(self, key) if self._asked(key) else default
+
+    def copy(self):
+        return self
+
+    __copy__ = copy
+
+    def __reduce__(self):
+        return _held_again, (self.what, dict(self), self.absent)
+
+    def _refuse(self, *_args, **_kwargs):
+        raise TypeError("the %s of a height window's problem are not to be changed" % self.what)
+
+    __setitem__ = __delitem__ = __ior__ = __or__ = __ror__ = _refuse
+    pop = popitem = setdefault = update = clear = _refuse
+
+
+def _held_again(what, values, absent):
+    return Held(what, values, values.keys() | absent)

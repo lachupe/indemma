@@ -1,5 +1,6 @@
-"""The room heights solved by fixed regions: each block of REGION_CELLS cells takes its rooms' heights from one solve of the whole solve
-stage over the rooms of its window (the block grown by HALO_CELLS), so an edit moves only the blocks whose windows hold the edited room.
+"""The room heights solved by fixed regions: each block of REGION_CELLS cells takes its rooms' heights from one solve over the rooms of its
+window (the block grown by HALO_CELLS; bake/land/solve_prepare.py solved_window()), so an edit moves only the blocks whose windows hold the edited
+room.
 
 A window's stored solve is reused when its key (the values it is handed, per room for the rooms and landform objects in the window) is
 equal and every file the solve read (bake/shared/reads.py: the parent's reads before the fork and the worker's own) holds what it held.
@@ -168,8 +169,7 @@ def _solve_block(solve_one, ctx, block):
         mine = copy.copy(ctx)
         for name in WITHHELD:
             setattr(mine, name, Withheld(name))
-        for name in ("rooms", "spaces", "recipe"):
-            setattr(mine, name, copy.deepcopy(getattr(ctx, name)))
+        mine.rooms = {i: dict(room) for i, room in ctx.rooms.items()}
         result = solve_one(mine, block)
     return result, reads.merged(made)
 
@@ -289,18 +289,9 @@ def _rows(results, name, owner, pick, at=0):
     return merged
 
 
-def window_payload(height, rh_height, neighbours, report, solve, story, story_solved):
-    """What a window's solve hands the merge: its state after the story's solve, before the gems' nodes are taken out, and `rh_height`,
-    the heights room_heights() left (its report's table and steps are counted on them)."""
-    return {"height": dict(height), "rh_height": dict(rh_height), "neighbours": {i: list(v) for i, v in neighbours.items()}, "report": report,
-            "solve": {k: v for k, v in solve.items() if k not in ("house_rooms", "house_spaces", "sea_cliffs")},
-            "story": {k: story[k] for k in STORY_PER_ROOM + ("guarantees",) if k in story} if story is not None else None,
-            "story_solved": story_solved}
-
-
 def merged(rooms, results, story, land_hills):
-    """The stage's (height, neighbours, report, solve, story report) from the windows' payloads (window_payload()), `story` (the stage's
-    own story_begin(), its solve's keys put in place). Reports the windows cannot add up (the rivers', the readings', the story's
+    """The stage's (height, neighbours, report, solve, story report) from the windows' payloads (bake/land/window_solve.py window_payload()),
+    `story` (the stage's own story_begin(), its solve's keys put in place). Reports the windows cannot add up (the rivers', the readings', the story's
     numbers, an area's) are kept per window under "by_window"; the counts that can be recounted are."""
     owner = _owner(rooms, results)
     height = _per_room(results, "height", owner)

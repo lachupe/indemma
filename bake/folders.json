@@ -617,6 +617,7 @@
     "bake.land.fit_stage",
     "bake.land.hand",
     "bake.land.handed_paths",
+    "bake.land.held",
     "bake.land.horn_rule",
     "bake.land.horns",
     "bake.land.house_solve",
@@ -643,6 +644,7 @@
     "bake.land.settle",
     "bake.land.settle_rows",
     "bake.land.side_ground",
+    "bake.land.solve_prepare",
     "bake.land.solve_regions",
     "bake.land.solve_stage",
     "bake.land.story",
@@ -654,7 +656,8 @@
     "bake.land.water_rules",
     "bake.land.window_leave",
     "bake.land.window_regions",
-    "bake.land.window_shared"
+    "bake.land.window_shared",
+    "bake.land.window_solve"
    ],
    "imports": {
     "bake.edges.door_sites": "the one place a door stands: the fine stage keeps the mountain's field clear of each portal's door",

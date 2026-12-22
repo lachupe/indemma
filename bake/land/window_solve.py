@@ -1,0 +1,67 @@
+from __future__ import annotations
+
+import dataclasses
+
+from bake.land.held import Held
+from bake.land.landform_field import Land
+from bake.land.room_heights import room_heights
+from bake.land.solve_regions import STORY_PER_ROOM
+from bake.land.story import story_enforce
+from bake.shared import solver
+
+
+@dataclasses.dataclass(frozen=True)
+class Problem:
+    """All that solve() takes of a height window (bake/land/solve_prepare.py prepare()): values only, none of them changed by it.
+
+    `rooms`: the rooms the window solves (`stood`: the map's `body` and the gems' beds), those their exits lead to, and those a touched area's
+    climbs, drops and readings name; `prior`: {place: the heightmap's height} of every place the solve asks for; `occupied`: the cells round its
+    water rooms where a room of the map stands; `seen`: {room: {target: the bed that stands for it}}; `way_in`: {target: its space's front
+    room}; `layer`: the touched areas whole, the others as a name (None: no knowledge layer asked); `story`: what story_enforce() reads of
+    story_begin()'s; `shifts`: the earlier pass's floor shifts (None: none handed)."""
+    rooms: Held
+    stood: frozenset
+    body: frozenset
+    heights: dict
+    prior: Held
+    occupied: frozenset
+    seen: dict
+    way_in: Held
+    layer: dict
+    readings: dict | None
+    land: Land
+    faces_across: list
+    story: dict | None
+    spaces: dict
+    shifts: dict | None
+    sea_cliffs: frozenset
+    sea_level: float
+
+
+def solve(problem):
+    """The window's payload (window_payload()) from `problem` alone: no file, no store, no hand data from memory. What the whole map says beside it
+    solve_prepare.completed() puts in."""
+    story = None if problem.story is None else dict(problem.story)
+    height, neighbours, report, solved = room_heights(
+        problem.rooms, problem.heights, lambda x, y: problem.prior[(x, y)], problem.stood, layer=problem.layer, readings=problem.readings,
+        land=problem.land, seen=problem.seen, way_in=problem.way_in, statement_edges=story["statement_edges"] if story else (),
+        occupied=problem.occupied, faces_across=problem.faces_across)
+    rh_height = dict(height)
+    hill_lifted = solved.pop("hill_lifted")
+    solved["sea_cliffs"] = (problem.sea_cliffs, problem.sea_level)
+    story_solved = None
+    if story is not None:
+        story_solved = story_enforce(story, problem.rooms, height, neighbours, solved, problem.spaces, problem.body, frozenset(), problem.shifts)
+    solver.on_grid(height)
+    if solved.get("first") is not None:
+        solver.on_grid(solved["first"])
+    return dict(window_payload(height, rh_height, neighbours, report, solved, story, story_solved), hill_lifted=hill_lifted)
+
+
+def window_payload(height, rh_height, neighbours, report, solve, story, story_solved):
+    """What a window's solve hands the merge: its state after the story's solve, before the gems' nodes are taken out, and `rh_height`,
+    the heights room_heights() left (its report's table and steps are counted on them)."""
+    return {"height": dict(height), "rh_height": dict(rh_height), "neighbours": {i: list(v) for i, v in neighbours.items()}, "report": report,
+            "solve": {k: v for k, v in solve.items() if k not in ("house_rooms", "house_spaces", "sea_cliffs")},
+            "story": {k: story[k] for k in STORY_PER_ROOM + ("guarantees",) if k in story} if story is not None else None,
+            "story_solved": story_solved}

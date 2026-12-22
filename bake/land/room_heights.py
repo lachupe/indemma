@@ -9,8 +9,6 @@ import math
 
 from bake.land import water_rules
 from bake.land import landform_field
-from bake.side_plan import side_hand
-from bake.shared import hand_layer_files
 from bake.shared import solver
 from bake.land.area_solve import drops_across, solve_area
 from bake.shared.common import COMPASS, ENCLOSED_TERRAIN, WATERY, flow_order
@@ -399,9 +397,11 @@ def listen(silent, height, neighbours, prior, weight_of_prior, lift_of, limit_of
     return window
 
 
-def exit_edges(rooms, ids, members, stand_in=None, way_in=None):
+def exit_edges(rooms, ids, members, seen=None, way_in=None):
     """The exits between the solve's rooms as edges {(a, b) with a < b: what the exits and words say}, in the order they are first
-    met (room_heights()'s order, which its sweeps and lists follow), and the rooms of the ways up or down to a room beside them."""
+    met (room_heights()'s order, which its sweeps and lists follow), and the rooms of the ways up or down to a room beside them. `seen`
+    (bake/sockets/gem_nodes.py seen_table()): {room: {target: the gem's bed its slope words toward that target face}}."""
+    seen = seen or {}
     edges = {}
     raised_pair = set()
 
@@ -436,10 +436,11 @@ def exit_edges(rooms, ids, members, stand_in=None, way_in=None):
                     # Which of the two the way goes up to (FIX.125 P3): the exit's word, not the heights.
                     upper = j if direction == "up" else i
                     e["upper"] = upper if e.get("upper", upper) == upper else None
+        faced = seen.get(i) or {}
         for direction, rise in slope_cues(room):
             for exit_direction, targets, _ in room["exits"]:
                 if exit_direction == direction:
-                    for j in ((stand_in.seen_from(t, i) if stand_in else t) for t in targets):
+                    for j in (faced.get(t, t) for t in targets):
                         if j in members and j != i:
                             _, sign, e = edge(i, j)
                             e["word"] += sign * rise
@@ -455,12 +456,17 @@ def exit_edges(rooms, ids, members, stand_in=None, way_in=None):
     return edges, raised_pair
 
 
-def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None, readings=None, land=None, stand_in=None, way_in=None,
-                 clock=None, statement_edges=()):
-    """Every room's height on level 0. The main body's: the heightmap's shape, lifted where MUME
+def occupied_cells(rooms, absent):
+    """The cells of the map a room of storey 0 stands on, the rooms `absent` from the land left out."""
+    return {(r["x"], r["y"]) for i, r in rooms.items() if r["z"] == 0 and i not in absent}
+
+
+def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None, readings=None, land=None, seen=None, way_in=None,
+                 clock=None, statement_edges=(), occupied=None, faces_across=()):
+    """The height of every room of `body` on level 0: the heightmap's shape, lifted where MUME
     has hills and mountains, stepped where its words and exits say the ground rises, and limited to
-    steps a player walks without trouble. A patch drawn away from the body takes the land's height
-    where it stands.
+    steps a player walks without trouble. A room of level 0 off the body takes no height here: it stands on the prior
+    (bake/land/solve_prepare.py completed()).
 
     `absent`: the rooms of the knowledge layer's local-space areas (load_layer()), which stand in a space of
     their own and nowhere on the land: they take no height, and the cells MMapper drew them in are the land's.
@@ -471,14 +477,16 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     their mode is "off", the first solve's heights are solved once more with them (reading_pass()) before the
     rivers, the lifts, the clamps and the water; "off" or None leaves this function exactly as it was.
     `settings["silent"]` (heights.silent, silent_rooms()): rooms no other room hears in any step here; each is placed
-    last from the rooms round it (listen()). `stand_in` (bake/sockets/gem_nodes.py): a room's slope words toward a room of a gem's space face its bed's node.
+    last from the rooms round it (listen()). `seen`: exit_edges().
+    `occupied`: occupied_cells() of the map where `rooms` are not all of its rooms, None where they are. `faces_across`: the hand's face lines between
+    two of the rooms (bake/side_plan/side_hand.py faces_across()), handed on in the solve.
     `way_in` (bake/inputs/spaces.py way_in_of()): a room every exit of which leads into a space is heard through the spaces' front rooms (cut_off_ways()).
     The returned solve holds "first_solve" (on the grid). `clock` (bake/shared/common.py Clock, or None): each part lapped on it (print only)."""
     lap = clock.lap if clock is not None else (lambda name: None)
     ids = [i for i, r in rooms.items() if r["z"] == 0 and i in body and i not in absent]
     members = set(ids)
     prior = {i: prior_of(*drawn_cell(rooms[i])) for i in ids}
-    edges, raised_pair = exit_edges(rooms, ids, members, stand_in, way_in)
+    edges, raised_pair = exit_edges(rooms, ids, members, seen, way_in)
     neighbours = collections.defaultdict(list)
     wire_d = {}
     for (a, b), e in edges.items():
@@ -625,7 +633,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     at_cell = collections.defaultdict(list)
     for i in ids:
         at_cell[drawn_at(rooms[i])].append(i)
-    anywhere = set((r["x"], r["y"]) for i, r in rooms.items() if r["z"] == 0 and i not in absent)
+    anywhere = occupied_cells(rooms, absent) if occupied is None else occupied
     banks = water_rules.water_banks(ids, rooms, at_cell, anywhere, prior_of, channel, silent, spread)
     # At most `water_drop` down: across a cliff or a seam of the map a room beside the water can
     # stand far below it, and a river is not dropped into a gorge it does not run in. A room of the channel
@@ -703,10 +711,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
         "in_a_ring_of_flow_exits": [place(i) for i in ring],
         "rising_in_the_solve": sum(1 for up, down in flows if height[down] > height[up] + 1e-9)})
     lap("river_cut")
-    short = landform_field.faces_short(height, land, members=ids)     # a face a walk elsewhere pulled under a storey: counted, never hidden
-    for i, room in rooms.items():
-        if room["z"] == 0 and i not in members and i not in absent:
-            height[i] = prior_of(*drawn_cell(room))
+    short = landform_field.faces_short(height, land, members=ids)
     steps = sorted(abs(height[b] - height[a]) for a, b, _ in limits)
     report = {"rooms": len(ids), "detached_rooms": sum(1 for i, r in rooms.items() if r["z"] == 0 and i not in absent) - len(ids),
               "exits": len(edges),
@@ -759,7 +764,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     result = (height, neighbours, report, {"summit_rims": standing, "landform": forms, "hills": {"bodies": len(land.hills), "rooms": len(forms), "lifted": len(hill_lift), "faces_short": len(short), "short": short, "faces_beyond": len(beyond), "beyond": beyond}, "canyons": landform_field.canyon_census(canyons, height, land, ids, channel), "first": first, "first_solve": first_solve, "hill_lifted": sorted(hill_lift, key=str), "areas": area_reports, "limits": limits, "flows": flows, "flagged": flagged,
                                         "owner": graph.owner if first is not None else {}, "silent": silent, "faces": landform_field.face_pairs(land, set(ids)), "canyon_faces": landform_field.canyon_pairs(land, set(ids)),
                                         "drops_across": drops_across(layer["surface"] if layer else (), rooms, set(ids)),
-                                        "faces_across": side_hand.faces_across(side_hand.face_lines(hand_layer_files.OVERLAYS)[0], rooms, set(ids))})
+                                        "faces_across": list(faces_across)})
     lap("report")
     return result
 
