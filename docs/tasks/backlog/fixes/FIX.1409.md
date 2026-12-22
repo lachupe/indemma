@@ -1,22 +1,21 @@
 ---
 id: "FIX.1409"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Game UX/UI"
+owner: "unassigned"
 verification: {"test": "log_off_smoke: refused, failed, cancelled and stopped rents each leave the Renting step"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/log_off_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "UX review"]
-stage: "handed-over"
-branch: "fix/logoff-rent-1222@8916d5a818"
-worktree: "mume3d-logoff1222"
-stage_note: "Second look by the C++ libraries session: LAND. Handed over by it with the core half 516bdb82 as one package after the 26.12 update. place_trade_smoke still waits for a slot; red is reported at once."
-assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-logoff1222", "branch": "fix/logoff-rent-1222@8916d5a818", "started": "2026-12-22T02:34:31Z"}
+landed: "3f9cb63563ce 2026-12-22"
+landed_work: "8916d5a81842"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # FIX.1409 — Log off shows how the rent ended and never stays on Renting

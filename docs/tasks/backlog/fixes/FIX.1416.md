@@ -1,21 +1,20 @@
 ---
 id: "FIX.1416"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Shaders track"
+owner: "unassigned"
 verification: {"scenario": "A Mobile start's log has no mip, framebuffer or pipeline error"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "a SubViewport-size rule test"
 deep_check: "one laptop Mobile start log"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "handed-over"
-branch: "fix/1416-mobile-mip-1222@81d1786c03"
-worktree: "mume3d-mobile-mip-1416"
-stage_note: "Fresh review (Opus high, 1416-review-r1.md): LAND AFTER FIXES; F1 (test judged by the fix's own rule) and F2 (size for every atmosphere) fixed in 81d1786c03, checked by the lead. Not run (gate freeze): the package gate runs subviewport_jobs_smoke, shader_warmup_smoke, lighting_smoke. After landing: one Mobile cold start with Enhanced glow, warm stamp deleted, then Classic to Enhanced in play; zero 'is out of bounds (named_texture.format.mipmaps', 'All attachments unused' and null-pipeline lines. The main window's same failure is FIX.1432."
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-mobile-mip-1416", "branch": "fix/1416-mobile-mip-1222@81d1786c03", "started": "2026-12-22T02:42:18Z"}
+landed: "81d1786c0336 2026-12-22"
+landed_work: "81d1786c0336"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1416 names FIX.1415; say whose request it is with task_index.py set FIX.1416 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 A Mobile start's log has no mip, framebuffer or pipeline error"
 ---
 
 # FIX.1416 — Mobile: from frame 11 on, every frame asks mip 6 of a 6-mip buffer, and a framebuffer, a pipeline and a draw fail

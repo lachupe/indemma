@@ -1,22 +1,20 @@
 ---
 id: "FIX.1415"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Shaders track"
+owner: "unassigned"
 verification: {"scenario": "The land shows ground texture when the view opens, on the desktop and the laptop"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "land bake smoke"
 deep_check: "land bake log times and one laptop capture batch"
 worker_size: "medium"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "handed-over"
-branch: "fix/1415-land-at-once-1222@66e5f57e59"
-worktree: "mume3d-land-1415"
-stage_note: "Round 4 (Shader's request): no new static, no private reach, no allowance. Let-go markers in Workers' State; the 'compiled this start' record is FeatureWarm.seen (facts row start.held_kinds); the smoke drives CompileWait and LandBake through public seams (clock_ms, frames_drawn). Fresh review r4 (<storage>/topics/shaders-1221/1415-review-r4.md) LAND AFTER FIXES; R1 300 ms floor test, R2 allowlist reason text (no count), R3 one-frame-early check, R7 comments: done in 66e5f57e59. R4 not taken: frame() hands the Callable over like terrain.rings and made.setup; typed nodes there are outside this ticket. quick.sh clean; landing_kind: runtime code only, no bake. Godot smokes not run (gate freeze)."
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-land-1415", "branch": "fix/1415-land-at-once-1222@66e5f57e59", "started": "2026-12-22T04:54:41Z"}
+landed: "a3a0339dc31f 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1415 names FIX.1242; say whose request it is with task_index.py set FIX.1415 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 The land shows ground texture when the view opens, on the desktop and the laptop"
 ---
 
 # FIX.1415 — The land stays a flat blur for minutes: its detail waits for every other compile, and the only stand-in is 2 units a texel

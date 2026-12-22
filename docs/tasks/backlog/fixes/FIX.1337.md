@@ -1,21 +1,20 @@
 ---
 id: "FIX.1337"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-c6"
+owner: "unassigned"
 verification: {"test": "One spoken line heard from markup, channel package and group package is one entry in either order; a hyperlink shows its words and nothing of its address"}
 topic_plan: "self"
 fast_check: "tests/ansi_strip_smoke.gd, tests/wave4_text_core_smoke.gd, tests/session_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "mume-c6"]
-stage: "handed-over"
-branch: "fix/upstream-2612-client@c39a0437"
-worktree: "mume3d"
-stage_note: "gate passed on this commit; also run against the new core library: mumecore_godot, protocol_decoder and session smokes pass. Lands before the libs."
-assignment: {"session": "650beea8-1922-568e-b4e9-39c31cd8a06e", "name": "mume-c6", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/upstream-2612-client@c39a0437", "started": "2026-12-21T22:08:09Z"}
+landed: "c39a0437cd86 2026-12-22"
+landed_work: "c39a0437cd86"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # FIX.1337 — MUME's own channels are listened to: one spoken line stays one line, and a hyperlink shows its words, not its address

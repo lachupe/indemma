@@ -1,21 +1,21 @@
 ---
 id: "FEAT.723"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Shaders track"
+owner: "unassigned"
 verification: {"scenario": "see the ticket's acceptance"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "see the ticket"
 deep_check: "the Shaders track's laptop batch"
 worker_size: "medium"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "handed-over"
-branch: "feat/723-retire-clouds-1222"
-worktree: "mume3d-clouds-723"
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-clouds-723", "branch": "feat/723-retire-clouds-1222", "started": "2026-12-22T02:28:52Z"}
+landed: "0fd64ccbf507 2026-12-22"
+landed_work: "0fd64ccbf507"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 see the ticket's acceptance"
 ---
 
 # FEAT.723 — Retire volumetric clouds: the flat sky stays, a stored volumetric choice reads as flat

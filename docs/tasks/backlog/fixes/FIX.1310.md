@@ -1,22 +1,21 @@
 ---
 id: "FIX.1310"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 worker_size: "medium"
 verification: {"scenario": "With one empty slot a run starts only when MemAvailable less PLAYER_RESERVE_GB holds its measured charge", "measurement": "On the laptop the map-tier peaks in runs.log stay within the admitted charge"}
 topic_plan: "self"
 fast_check: "tests.test_slot_charge and tests.test_godot_slot pass"
 deep_check: "After landing, one map-tier run on the GODOT_SLOTS=1 laptop: peaks in runs.log within the admitted charge"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "baking"
-branch: "prep/stabilize-b-1222@43dd80cfeb"
-worktree: "mume3d-f1310"
-stage_note: "package stabb1222"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1310", "branch": "prep/stabilize-b-1222@43dd80cfeb", "started": "2026-12-22T01:48:50Z"}
+landed: "43dd80cfeb61 2026-12-22"
+landed_work: "1565c3f21482"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 With one empty slot a run starts only when MemAvailable less PLAYER_RESERVE_GB holds its measured charge; measurement \u00b7 On the laptop the map-tier peaks in runs.log stay within the admitted charge"
 ---
 
 # FIX.1310 — The Godot slot counts Godots, not memory: one map-tier shared runner peaked at 8 GB against GODOT_SLOT_GB=4.5 and swapped out the player's game

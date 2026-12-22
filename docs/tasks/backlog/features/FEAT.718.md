@@ -1,21 +1,20 @@
 ---
 id: "FEAT.718"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "mume-9e"
+owner: "unassigned"
 verification: {"test": "no retired name in use, joined tools unchanged, quick gate green"}
 topic_plan: "self"
 fast_check: "tests/test_vocab_parity.py"
 deep_check: "tools/quick_gate.sh"
 implementers: ["9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "Scripts sweep", "mume-9e"]
-stage: "baking"
-branch: "tools/retire-unused-1222@5201395f17"
-worktree: "mume3d-toolsweep"
-stage_note: "package nobake1222b"
-assignment: {"session": "9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "name": "mume-9e", "machine": "archalpha", "worktree": "mume3d-toolsweep", "branch": "tools/retire-unused-1222@5201395f17", "started": "2026-12-22T01:48:12Z"}
+landed: "cb297ac247ed 2026-12-22"
+landed_work: "5201395f1799"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # FEAT.718 — Retire unused tools, join duplicate ones and remove finished proofs of concept

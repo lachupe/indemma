@@ -1,21 +1,20 @@
 ---
 id: "FIX.1331"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Game UX/UI"
+owner: "unassigned"
 verification: {"scenario": "A purchase sent behind an unanswered command reports the purchase's own reply; an unrelated line with a prompt never ends a trade step; an unclear answer never reads as a failed purchase"}
 topic_plan: "self"
 fast_check: "indemma-libs ctest -R TestCommandRunner"
 deep_check: "indemma-libs ctest, 32 suites"
 implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "C++ libraries review and sync", "Game UX/UI", "mume-c6"]
-stage: "handed-over"
-branch: "fix/logoff-rent-1222@8916d5a818"
-worktree: "mume3d"
-stage_note: "Second look by the C++ libraries session: LAND. Handed over by it with the core half 516bdb82 as one package after the 26.12 update. place_trade_smoke still waits for a slot; red is reported at once."
-assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/logoff-rent-1222@8916d5a818", "started": "2026-12-22T02:34:25Z"}
+landed: "8916d5a81842 2026-12-22"
+landed_work: "8916d5a81842"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 A purchase sent behind an unanswered command reports the purchase's own reply; an unrelated line with a prompt never ends a trade step; an unclear answer never reads as a failed purchase"
 ---
 
 # FIX.1331 — A trade click can take another command's reply for its own, so a second click buys twice; skipped replies name the wrong spell, skill or label

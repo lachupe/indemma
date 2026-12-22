@@ -1,17 +1,16 @@
 ---
 id: "FIX.752"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 worker_size: "medium"
-stage: "baking"
-branch: "prep/stabilize-b-1222@43dd80cfeb"
-worktree: "mume3d-f752"
-stage_note: "package stabb1222"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f752", "branch": "prep/stabilize-b-1222@43dd80cfeb", "started": "2026-12-22T01:49:12Z"}
+landed: "43dd80cfeb61 2026-12-22"
+landed_work: "1565c3f21482"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # FIX.752 — Bridge decks with a way out across the span: the rail runs on and no arm leads off (Durin's Chimney)

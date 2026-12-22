@@ -1,13 +1,16 @@
 ---
 id: "FIX.1438"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 requests: []
+landed: "304ce086c4ad 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1438 --session=ID"
 ---
 
 # FIX.1438 — The closing rule sees a request camera that stands outside the ticket's record

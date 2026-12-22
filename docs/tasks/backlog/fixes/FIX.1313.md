@@ -1,22 +1,21 @@
 ---
 id: "FIX.1313"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 worker_size: "medium"
 verification: {"test": "An entrance change shows in the room print, and prints of different formats give no word"}
 topic_plan: "self"
 fast_check: "tests/test_room_changes.py and tests/room_entrances_smoke.gd"
 deep_check: "10037 printed before and after FIX.1000 differs; two runs are byte-equal"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "baking"
-branch: "prep/stabilize-b-1222@43dd80cfeb"
-worktree: "mume3d-f1313"
-stage_note: "package stabb1222"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1313", "branch": "prep/stabilize-b-1222@43dd80cfeb", "started": "2026-12-22T01:48:59Z"}
+landed: "43dd80cfeb61 2026-12-22"
+landed_work: "1565c3f21482"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # FIX.1313 — Room prints miss PortalIcon and way geometry drawn by a room's local space: tools/room_fingerprint.gd walks only the MapRoomView, so a rim or entrance change (FIX.1000 at 10037) prints unchanged and is sent back

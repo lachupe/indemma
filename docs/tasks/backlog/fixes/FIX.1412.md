@@ -1,21 +1,20 @@
 ---
 id: "FIX.1412"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Orga closing rule"
+owner: "unassigned"
 verification: {"test": "Every way to close and every refusal of ADR 0521 holds"}
 topic_plan: "self"
 fast_check: "tests/test_closing_rule.py"
 deep_check: "the ticket, landing, feed, verifier, acceptance and records tests, and a read-only dry run over the 250 landed tickets"
 implementers: ["Orga closing rule", "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17", "orga-closing-1222"]
-stage: "in-progress"
-branch: "feat/closing-rule-1222"
-worktree: "mume3d-closing"
-stage_note: "Closing rule in one function"
-assignment: {"session": "orga-closing-1222", "name": "Orga closing rule", "machine": "archalpha", "worktree": "mume3d-closing", "branch": "feat/closing-rule-1222", "started": "2026-12-22T00:30:07Z"}
+landed: "3890d5048e9e 2026-12-22"
+landed_work: "16f67baf341e"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # FIX.1412 — One rule closes a ticket: a review that names its check, a PERF number, or the user's own words

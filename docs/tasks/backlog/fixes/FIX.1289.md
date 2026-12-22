@@ -1,22 +1,21 @@
 ---
 id: "FIX.1289"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 worker_size: "medium"
 verification: {"visual": "No dark square ground round the huts from 13228 and 13230, east side included"}
 topic_plan: "self"
 fast_check: "tests/held_floor_land_smoke.gd, the one-storey instance"
 deep_check: "Pictures of 13228 and 13230 and two other villages"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "baking"
-branch: "prep/stabilize-b-1222@43dd80cfeb"
-worktree: "mume3d-f1289"
-stage_note: "package stabb1222"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1289", "branch": "prep/stabilize-b-1222@43dd80cfeb", "started": "2026-12-22T01:49:08Z"}
+landed: "43dd80cfeb61 2026-12-22"
+landed_work: "1565c3f21482"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1289 names MAPEDIT.1390, MAPEDIT.1471; say whose request it is with task_index.py set FIX.1289 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # FIX.1289 — Instance huts: the hut rooms' square cells show as dark slate ground round the round house models (Dunlending village, MAPEDIT.1390, MAPEDIT.1471)
