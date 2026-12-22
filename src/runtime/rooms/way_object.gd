@@ -89,6 +89,13 @@ static func model_space(row_in: Dictionary) -> String:
 	return ""
 
 static func draws_face(row_in: Dictionary, f: String) -> bool:
+	return seats_face(row_in, f) or closes_wall(row_in, f)
+
+static func closes_wall(row_in: Dictionary, f: String) -> bool:
+	var side := TypedRead.dict(TypedRead.dict(row_in, "faces"), f)
+	return covered(row_in, f) and not TypedRead.flag(side, "falls") and TypedRead.text(TypedRead.dict(side, "cover"), "of") != LEAF
+
+static func seats_face(row_in: Dictionary, f: String) -> bool:
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
 	if not faces.has(f) or bool((faces[f] as Dictionary).get("falls", false)):
 		return false
@@ -380,7 +387,7 @@ static func seats(row_in: Dictionary) -> Array[String]:
 		var seated: Array[String] = []
 		for f: String in faces:
 			var frame := TypedRead.text(TypedRead.dict(faces, f), "frame")
-			if draws_face(row_in, f) and not leafless(row_in, f) and not frame in seated:
+			if seats_face(row_in, f) and not leafless(row_in, f) and not frame in seated:
 				seated.append(frame)
 				out.append(f)
 		return out

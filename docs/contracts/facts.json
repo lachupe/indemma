@@ -2744,7 +2744,8 @@
    ],
    "guards": [
     "tests/test_way_sides_carried.py",
-    "tests/test_edges_sides.py"
+    "tests/test_edges_sides.py",
+    "tests/test_edges_portals.py"
    ],
    "drawn_check": "",
    "ticket": "FIX.794 step 1 (writer); step 2 WayObject reads it; FIX.793 S3 the stretch table reads the window",
@@ -2992,7 +2993,7 @@
   },
   {
    "id": "way.side_drawn",
-   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; while the other room's face in the same frame is covered and the way is shut and unfound, the leaf keeps to its own room (WayObject.keeps_to_own_room(), FIX.1513): set back until it stands behind the line between the rooms, what is deeper than its half pressed flat there, its collider with it and its name shown in its own room only, the cover filling its own half (WayObject.leaf_end() is where the one stops and the other begins); a leaf built higher than that cover over a tolerance of 0.05 (WayObject.cover_height()) or behind a cover one can see through (a fence: WayObject.seen_through()) is not drawn while the player stands in the room it is secret from nor in a third room, tagged to its own room (InsideOnly.tag(), read against the player's room MapWindow.current, FIX.1517), its collider staying, and is drawn whole at its own height from its own room; a leaf not higher than its cover is drawn for every room; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095); where a model draws the way (WayObject.model_face()), the model owns the face it stands on and WayObject every other face of a way with a door, shown while the model is taken off (InsideOnly, FIX.1327)",
+   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; while the other room's face in the same frame is covered and the way is shut and unfound, the leaf keeps to its own room (WayObject.keeps_to_own_room(), FIX.1513): set back until it stands behind the line between the rooms, what is deeper than its half pressed flat there, its collider with it and its name shown in its own room only, the cover filling its own half (WayObject.leaf_end() is where the one stops and the other begins); a leaf built higher than that cover over a tolerance of 0.05 (WayObject.cover_height()) or behind a cover one can see through (a fence: WayObject.seen_through()) is not drawn while the player stands in the room it is secret from nor in a third room, tagged to its own room (InsideOnly.tag(), read against the player's room MapWindow.current, FIX.1517), its collider staying, and is drawn whole at its own height from its own room; a leaf not higher than its cover is drawn for every room; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095); where a model draws the way (WayObject.model_face()), the model owns the face it stands on and WayObject every other face of a way with a door, shown while the model is taken off (InsideOnly, FIX.1327); the model owns the leaf only: a covered face whose cover continues a wall (a course's stones, a kit's wall: WayObject.closes_wall()) has that cover until the find, on the model's own face too, and after it nothing but the way's name; a cover that is the leaf itself (cover.of leaf, no wall on the line) is the model's and is not drawn on its face (FIX.1539)",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_object.gd:filling",
    "record": "",
@@ -3059,7 +3060,7 @@
     "tests/way_object_rows_smoke.gd",
     "tests/covered_side_leaf_smoke.gd"
    ],
-   "drawn_check": "tests/way_object_smoke.gd (meshes and colliders in the window by state, from both faces; a find clears the cover at once); tests/covered_side_leaf_smoke.gd (no point of an unfound leaf passes the line into the room it is secret from, for every deep look and from both sides; its outline is the whole leaf's; found, open or with Discovery off it is the whole leaf; a leaf built higher than the other room's course cover over 0.05, or behind a fence, is not drawn from the room it is secret from nor a third room and is drawn whole at its own height from its own room; a leaf lower than its cover is drawn from every room)",
+   "drawn_check": "tests/way_object_smoke.gd (meshes and colliders in the window by state, from both faces; a find clears the cover at once; check_model_keeps_cover(): a house entered by a hidden way, unfound, found and with Discovery off, from both faces); tests/way_object_rows_smoke.gd (no hidden face of the map leaves a gap in its wall); tests/covered_side_leaf_smoke.gd (no point of an unfound leaf passes the line into the room it is secret from, for every deep look and from both sides; its outline is the whole leaf's; found, open or with Discovery off it is the whole leaf; a leaf built higher than the other room's course cover over 0.05, or behind a fence, is not drawn from the room it is secret from nor a third room and is drawn whole at its own height from its own room; a leaf lower than its cover is drawn from every room)",
    "ticket": "FIX.794 step 2: WayObject is the one drawer of a side way's leaf and cover; the old drawers (RoomDoors' leaves, FaceCover, DoorLeafDispatch, FenceDoors' gates, GrowthDoorway, InlayDoor, CaveRubble, BurrowDoor, DoorSlab, RoomHedges.build_gate, DoorArch's swap) deleted in slice 2c. Allowed: a way end's lid and a model's own leaves (WayLid, GemRingGate, RoomExits' hatch) Slice 2d: the old looks are back as WayObject's look library (src/runtime/rooms/way_looks/), which only way_object.gd calls.",
    "state": "open"
   },
@@ -5966,7 +5967,7 @@
     "tests/test_side_frame.py",
     "tests/arches_smoke.gd"
    ],
-   "drawn_check": "tests/test_lone_arches_baked.py and tests/test_never_a_lone_arch.py (the made world's baked_props and the hand layers: no arch kind without a side; side_pieces.bin: no arch frame or kit doorway piece without wall course on both sides)",
+   "drawn_check": "tests/test_lone_arches_baked.py and tests/test_never_a_lone_arch.py (the made world's baked_props and the hand layers: no arch kind without a side; side_pieces.bin: no arch frame or kit doorway piece without wall course on both sides; the front row of a town drawn as its model names no gate of its own)",
    "ticket": "FIX.1241",
    "state": "settled"
   },
@@ -8152,13 +8153,22 @@
    "sees": "a hobbit's house drawn as its own hill or small model (a Shire smial, named or not, or a hobbit's home outside the Shire), never a Meshy entrance",
    "stage": "edges (the bake's Godot step) and the game",
    "owner": "tools/found_gd/rooms/settlements.gd:hobbit_house",
-   "record": "data/world/edges.json.gz (a portal's entrance_model: none for a hobbit's house)",
+   "record": "data/world/edges.json.gz (a portal's entrance_model: none for a hobbit's house; a side row's drawer: the house at its front, whose round door is the way's)",
    "readers": [
     "tools/found_gd/edges/door_look.gd",
     "src/runtime/rooms/portal_icon.gd",
+    "src/shared/map/settle_read.gd:smial",
+    "bake/edges/portals.py:hobbit_house",
+    "bake/edges/way_sides.py:hobbit_door",
     "tools/model_usage.gd"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/edges/portals.py:told_of_entered",
+     "of": "bake/layout_py/layout_facts.py:space_facts",
+     "parity": "tests/test_edges_portals.py"
+    }
+   ],
    "forbid": [
     {
      "pattern": "Smial\\.is_home\\(",
@@ -8180,7 +8190,8 @@
     }
    ],
    "guards": [
-    "tests/test_entrance_fronts.py"
+    "tests/test_entrance_fronts.py",
+    "tests/test_edges_portals.py"
    ],
    "drawn_check": "tests/portal_icons_smoke.gd entrances() (every hobbit's house on the map has no Meshy entrance, by Settlements.hobbit_house())",
    "ticket": "FIX.872",

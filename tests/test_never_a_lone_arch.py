@@ -212,6 +212,7 @@ class NeverALoneArch(unittest.TestCase):
         self.assertEqual(len(rows), len(towns))
         for row in map(bf.written, rows):
             self.assertFalse(row['laid'])
+            self.assertNotIn('gate', row)
             self.assertEqual([v for v in row.values() if ARCH_MODEL.search(str(v))], [])
 
     def test_no_hand_layer_stands_an_arch_loose(self):

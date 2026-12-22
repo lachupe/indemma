@@ -261,7 +261,7 @@ def leaf_of(facts, by):
     walled = kit_walled(facts)
     kind = str(facts.get("side_kind", ""))
     if facts.get("city_gate", False):
-        by["leaf"] = "a way into a town or village drawn as its model: the city draws its own gate (bake/planes/building_fronts.py), no leaf of the side's"
+        by["leaf"] = "a way into a town or village drawn as its model: the model has a gate in its own wall, no leaf of the side's"
         return {"leaf": "none"}
     if facts.get("hand_open", False):
         by["leaf"] = "a hand's entrance states no door (instances_hand `door` none): the mouth stands open, the way is walked through"
