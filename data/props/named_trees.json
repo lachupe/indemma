@@ -55,6 +55,8 @@
 	"under": 0.8,
 	"mixed": "deciduous|broad-?leaved|broad-?leafed|hardwoods?",
 	"states": {
+		"tree": "\\b(?:TREE)\\b",
+		"stem": "\\b(?:TREE|trunks?)\\b",
 		"none": "^(?:none|no trees?|barely a tree)\\b",
 		"shrub": "\\b(?:hazels?|(?:thorn)?bush(?:es)?|thorns?|thorny|brush|thickets?)\\b",
 		"lying": [

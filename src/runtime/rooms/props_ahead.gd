@@ -74,6 +74,8 @@ func _want_room(catalogue: MapCatalogue, id: String) -> void:
 		if not _kinds_seen.has(PropNames.kind_of(name)):
 			_kinds_seen[PropNames.kind_of(name)] = true
 			_name_models(spec)
+			if PropNames.kind_of(name) == TreeWords.KIND:
+				_name_models(NamedTrees.pieces_wanted())
 		var looks: Array[String] = [PropNames.appearance_of(name)]
 		if PropNames.kind_of(name) in PropLooks.BRIDGE_KINDS:
 			looks[0] = _bridge_look(catalogue, id, PropNames.kind_of(name), looks[0])

@@ -18,48 +18,31 @@ const LIVING: String = "living"
 const DEAD: String = "dead"
 const LYING: String = "lying"
 const STUMP: String = "stump"
-const LISTED: String = "listed"
 const NEXT_TO: int = 12
 const NEAR: String = "(?:%s),?(?: (?!(?:number|stands?|groups?|clusters?|variety|clumps?|groves?|circle|ring|expanse|forests?|woods?|amount|part|fields?|area|and|of)\\b)[\\w-]+,?){0,%d} (?:%s)"
 
-static var _patterns: Dictionary = _made()
-
-static func _made() -> Dictionary:
-	var words: Dictionary = JsonFile.fixed(PATH)
-	var trees: String = "%s|%s" % [words["plural"], words["single"]]
-	var out: Dictionary = {"tree": "\\b(?:%s)\\b" % trees, "stem": "\\b(?:%s|trunks?)\\b" % trees}
-	for key: String in words["states"]:
-		var value: Variant = words["states"][key]
-		if value is Array:
-			var many: Array[String] = []
-			for one: String in value:
-				many.append(one.replace("TREE", trees))
-			out[key] = many
-		else:
-			out[key] = str(value).replace("TREE", trees).replace("ONE", words["single"])
-	for reach: int in [1, 2]:
-		var rows: Array = []
-		for row: Array in words["size_words"]:
-			rows.append([str(row[0]), "\\b%s\\b" % (NEAR % [row[1], reach, trees])])
-		out["size%d" % reach] = rows
-	out[LISTED] = (words["size_words"] as Array).map(func(row: Array) -> Array: return [str(row[0]), "^(?:%s)," % row[1]])
-	return out
-
 static func table() -> Dictionary:
 	return JsonFile.fixed(PATH)
+
+static func state_words(state: String) -> Variant:
+	return (table()["states"] as Dictionary)[state]
+
+static func pattern(text: String) -> String:
+	var single: String = str(table()["single"])
+	return text.replace("TREE", "%s|%s" % [table()["plural"], single]).replace("ONE", single)
 
 static func is_one(item: Dictionary) -> bool:
 	var name: String = str(item["prop"])
 	return str(item.get("origin", "")) != "seeded" and PropNames.kind_of(name) == KIND and PropNames.appearance_of(name).is_empty()
 
-static func found(pattern: String, text: String) -> RegExMatch:
-	return WordLists.compiled(pattern).search(text)
+static func found(words: String, text: String) -> RegExMatch:
+	return WordLists.compiled(words).search(text)
 
 static func says(state: String, text: String) -> bool:
-	return found(str(_patterns[state]), text) != null
+	return found(pattern(str(state_words(state))), text) != null
 
-static func said(pattern: String, text: String) -> bool:
-	return found("\\b(?:%s)\\b" % pattern, text) != null
+static func said(words: String, text: String) -> bool:
+	return found("\\b(?:%s)\\b" % words, text) != null
 
 static func key_of(id: String, item: Dictionary) -> String:
 	return "%s|%s|%s|%s|%s" % [id, item["prop"], item.get("size", ""), item.get("where", ""), item.get("evidence", "")]
@@ -132,8 +115,8 @@ static func state_of(layers: Array[String], words: String, sentence: String) -> 
 	return LIVING
 
 static func lies(text: String, about: String) -> bool:
-	for pattern: String in _patterns["lying"]:
-		var hit: RegExMatch = found(pattern, text)
+	for one: String in state_words("lying"):
+		var hit: RegExMatch = found(pattern(one), text)
 		if hit != null and not says("several", text.left(hit.get_start())) and (about.is_empty() or touches(text, hit, about)):
 			return true
 	return false
@@ -147,36 +130,42 @@ static func touches(text: String, hit: RegExMatch, about: String) -> bool:
 	return between.length() <= NEXT_TO and not said("and|as|or", between) and not between.contains(",")
 
 static func is_stump(text: String) -> bool:
-	var hit: RegExMatch = found(str(_patterns["stump"]), text)
+	var hit: RegExMatch = found(pattern(str(state_words("stump"))), text)
 	return hit != null and not says("tree", text.left(hit.get_start()) + " . " + text.substr(hit.get_end())) and not says("parts", text)
 
 static func is_dead(text: String) -> bool:
 	if says("leafless", text):
 		return true
-	var first: RegExMatch = found(str(_patterns["stem"]), text)
+	var first: RegExMatch = found(pattern(str(state_words("stem"))), text)
 	if first == null:
-		var alone: RegExMatch = found(str(_patterns["dead_alone"]), text)
+		var alone: RegExMatch = found(pattern(str(state_words("dead_alone"))), text)
 		return alone != null and not says("parts", text) and not says("ones", text.left(alone.get_start()))
-	for pattern: String in _patterns["dead"]:
-		var hit: RegExMatch = found(pattern, text)
+	for one: String in state_words("dead"):
+		var hit: RegExMatch = found(pattern(one), text)
 		if hit != null and hit.get_start() <= first.get_start() and hit.get_end() >= first.get_end():
 			return true
 	return false
 
-static func size_said(text: String, how: String = "size2") -> String:
-	for row: Array in _patterns[how]:
-		if found(str(row[1]), text) != null:
+static func size_said(text: String, reach: int = 2) -> String:
+	for row: Array in table()["size_words"]:
+		if found(pattern("\\b%s\\b" % (NEAR % [row[1], reach, "TREE"])), text) != null:
+			return str(row[0])
+	return ""
+
+static func size_listed(text: String) -> String:
+	for row: Array in table()["size_words"]:
+		if found("^(?:%s)," % row[1], text) != null:
 			return str(row[0])
 	return ""
 
 static func size_of(told: String, layers: Array[String], words: String) -> String:
 	var size: String = told if (table()["sizes"] as Dictionary).has(told) else size_said(words)
 	for text: String in layers:
-		size = size if not size.is_empty() else size_said(text, LISTED)
+		size = size if not size.is_empty() else size_listed(text)
 	if not size in TALL:
 		return size if not size.is_empty() else NORMAL
 	for text: String in layers:
-		var here: String = size_said(text, "size1")
+		var here: String = size_said(text, 1)
 		if here in TALL:
 			return size
 		if here == SMALL:

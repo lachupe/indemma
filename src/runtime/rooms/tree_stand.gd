@@ -102,7 +102,7 @@ func stands_free(point: Vector3, spec: Dictionary, firm: Array[Vector3]) -> bool
 
 func otherwise(spec: Dictionary, firm: Array[Vector3], seeded_with: int, toward: String) -> Dictionary:
 	if spec[NamedTrees.STATE] == TreeWords.LYING:
-		for share: float in (NamedTrees.table()["lying"] as Dictionary)["shares"]:
+		for share: float in (TreeWords.table()["lying"] as Dictionary)["shares"]:
 			var shorter: Dictionary = NamedTrees.shorter(spec, share)
 			var lies: Dictionary = searched(shorter, firm, seeded_with, toward)
 			if not lies.is_empty():
@@ -144,7 +144,7 @@ func fitted(spec: Dictionary, slot: Dictionary, size: float, turns: bool) -> Dic
 	piece["crown"] = "above" if opens_from_above() else "sight"
 	var name: String = str(piece["piece"])
 	var native: float = NatureKit.height_of(name)
-	var tall: float = minf(float(piece["height"]), NatureKit.height_of(name, false) * float(NamedTrees.table()["true_height"]))
+	var tall: float = minf(float(piece["height"]), NatureKit.height_of(name, false) * float(TreeWords.table()["true_height"]))
 	var widest: float = float(piece["widest"])
 	var drawn: float = minf(tall / native, widest / NatureKit.width_of(name)) * size
 	var ordinary: float = float(NamedTrees.size_row(TreeWords.NORMAL)["height"])
@@ -181,7 +181,7 @@ func headroom(point: Vector3, reach: float) -> float:
 					if at.distance_to(at.clamp(over.position, over.end)) < wide and not NamedTrees.up_a_tree(catalogue, str(other)):
 						var gap: float = layout.ground.stand_height(str(other)) - floor_here
 						if gap > 0.0:
-							least = minf(least, gap - float(NamedTrees.table()["under"]))
+							least = minf(least, gap - float(TreeWords.table()["under"]))
 	return least
 
 static func share_within(limits: Array[Vector3], crown: Vector2, yaw: float) -> float:
@@ -191,11 +191,11 @@ static func share_within(limits: Array[Vector3], crown: Vector2, yaw: float) -> 
 		var reach: float = limit.length()
 		var toward: Vector3 = limit / reach
 		share = minf(share, reach / Vector2(crown.x * toward.dot(turned.x), crown.y * toward.dot(turned.z)).length())
-	return clampf(share, float(NamedTrees.table()["least"]), 1.0)
+	return clampf(share, float(TreeWords.table()["least"]), 1.0)
 
 func walls_from(point: Vector3) -> Array[Vector3]:
 	var limits: Array[Vector3] = []
-	var over: float = float(NamedTrees.table()["overreach"])
+	var over: float = float(TreeWords.table()["overreach"])
 	var drawn: Vector3 = RectIndex.shape_back_of(catalogue.layout, room.id).get_scale().inverse()
 	for side: int in range(mini(room.normals.size(), room.open_sides.size())):
 		if RoomSides.walled(room, side, room.open_sides[side], room.doors.has(Grid.SIDES[side])):

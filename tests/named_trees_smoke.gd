@@ -70,6 +70,9 @@ func check_states() -> void:
 	check(float(lies["length"]) > float(NamedTrees.size_row("large")["height"]) and not (lies["pieces"][0] as Dictionary).has("height") and not lies.has(TreeStand.TRUNK), "A massive tree that lies is long, not tall")
 	var bare: Dictionary = NamedTrees.spec_of(base, told_as("tree \"a dead tree stands toward\""), [] as Array[Dictionary], 1.0, true)
 	check(((bare["pieces"][0] as Dictionary)["any"] as Array).all(func(model: String) -> bool: return model.contains("dead")), "A dead tree is a bare model")
+	var wanted: Array = NamedTrees.pieces_wanted()[0]["any"]
+	for spec: Dictionary in [lies, bare, NamedTrees.spec_of(base, told_as("tree \"apple tree\""), [] as Array[Dictionary], 1.0, true), NamedTrees.spec_of(base, told_as("tree \"a yew\""), [] as Array[Dictionary], 1.0, true)]:
+		check(((spec["pieces"][0] as Dictionary)["any"] as Array).all(func(model: String) -> bool: return model in wanted), "Loading prepares the models of every named tree: %s" % [spec["pieces"][0]["any"]])
 	var far: Dictionary = read({"prop": "tree@east", "size": "massive", "where": "east", "evidence": "reading: row:vegetation.trees monstrous trees shading a small street \"shaded by monstrous trees\""})
 	for case: Array in [[told_as("tree \"a mighty oak\""), false], [far, true]]:
 		check(NamedTrees.spec_of(base, case[0], [] as Array[Dictionary], 1.0, case[1])["size"] == TreeWords.NORMAL, "A tree off the room's own ground is not enlarged")
@@ -84,7 +87,7 @@ func check_places() -> void:
 	for side: int in range(4):
 		sides.append({"kind": "none", "opening": true})
 	var area: ActiveArea = ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side())
-	for size: String in NamedTrees.table()["sizes"]:
+	for size: String in TreeWords.table()["sizes"]:
 		var spec: Dictionary = {"size": size, "trunk": float(NamedTrees.size_row(size)["trunk"])}
 		check_lying(size, sides, area)
 		for seeded: int in range(12):
@@ -107,7 +110,7 @@ func check_places() -> void:
 func check_lying(size: String, sides: Array[Dictionary], area: ActiveArea) -> void:
 	var words: Dictionary = told_as("contents: a fallen tree lies on the ground").merged({"size": size}, true)
 	var whole: Dictionary = NamedTrees.spec_of(PropNames.kinds()[TreeWords.KIND], words, sides, 1.0, true)
-	for share: float in (NamedTrees.table()["lying"] as Dictionary)["shares"]:
+	for share: float in (TreeWords.table()["lying"] as Dictionary)["shares"]:
 		var spec: Dictionary = NamedTrees.shorter(whole, share)
 		var pose: Dictionary = PropPlan.placement(spec, sides, area, [] as Array[Vector3], RandomNumberGenerator.new())
 		if pose.is_empty():

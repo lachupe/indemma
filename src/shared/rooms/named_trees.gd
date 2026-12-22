@@ -19,11 +19,8 @@ const GROW_MOST: float = 2.0
 const FLOOR_EDGE: float = 0.2
 const FRONT_ALONG: Array[float] = [-4.8, 4.8, 0.0, -2.6, 2.6]
 
-static func table() -> Dictionary:
-	return TreeWords.table()
-
 static func size_row(size: String) -> Dictionary:
-	return table()["sizes"][size]
+	return TreeWords.table()["sizes"][size]
 
 static func on_open_ground(catalogue: MapCatalogue, id: String) -> bool:
 	return BakedRooms.look_sky(catalogue, id) == BakedRooms.OPEN and not BakedRooms.indoor(catalogue, id) and not up_a_tree(catalogue, id) \
@@ -94,7 +91,17 @@ static func voice(item: Dictionary, copy: int, total: int) -> Dictionary:
 static func models_of(species: String) -> Array:
 	if species in ["", TreeWords.MIXED]:
 		return []
-	return NatureKit.trial_models((table()["fruit"] as Dictionary)["models"] if species == TreeWords.FRUIT else [species])
+	return NatureKit.trial_models((TreeWords.table()["fruit"] as Dictionary)["models"] if species == TreeWords.FRUIT else [species])
+
+static func pieces_wanted() -> Array[Dictionary]:
+	var lying: Dictionary = TreeWords.table()["lying"]
+	var named: Array = (TreeWords.table()["fruit"] as Dictionary)["models"] + (TreeWords.table()["stumps"] as Dictionary)["models"] + lying["birch"]
+	for by_size: Dictionary in [lying["models"], TreeWords.table()["dead"]]:
+		for models: Array in by_size.values():
+			named.append_array(models)
+	for row: Array in NatureKit.tree_trial().get("species", []):
+		named.append(row[1])
+	return [{"any": NatureKit.trial_models(named)}]
 
 static func grown_by(layout: MapLayout, id: String) -> float:
 	var back: Vector3 = RectIndex.shape_back_of(layout, id).get_scale()
@@ -118,12 +125,12 @@ static func spec_of(base: Dictionary, words: Dictionary, sides: Array[Dictionary
 	piece["widest"] = float(row["widest"])
 	var models: Array = models_of(str(words["species"]))
 	if state == TreeWords.DEAD:
-		models = NatureKit.trial_models((table()["dead"] as Dictionary)[size])
+		models = NatureKit.trial_models((TreeWords.table()["dead"] as Dictionary)[size])
 	elif state == TreeWords.STUMP:
-		var stump: Dictionary = (table()["stumps"] as Dictionary)["sizes"][size]
+		var stump: Dictionary = (TreeWords.table()["stumps"] as Dictionary)["sizes"][size]
 		piece["height"] = float(stump["height"])
 		piece["widest"] = float(stump["widest"])
-		models = NatureKit.trial_models((table()["stumps"] as Dictionary)["models"])
+		models = NatureKit.trial_models((TreeWords.table()["stumps"] as Dictionary)["models"])
 	if not models.is_empty():
 		piece["piece"] = str(models[0])
 		piece["any"] = models
@@ -134,7 +141,7 @@ static func spec_of(base: Dictionary, words: Dictionary, sides: Array[Dictionary
 	return standing_at(result, place) if not place.is_empty() else result
 
 static func lying_spec(spec: Dictionary, words: Dictionary, size: String, grown: float) -> Dictionary:
-	var lying: Dictionary = table()["lying"]
+	var lying: Dictionary = TreeWords.table()["lying"]
 	var row: Dictionary = (lying["sizes"] as Dictionary)[size]
 	var models: Array = NatureKit.trial_models(lying["birch"] if words["species"] == TreeWords.BIRCH else (lying["models"] as Dictionary)[size])
 	if models.is_empty():
