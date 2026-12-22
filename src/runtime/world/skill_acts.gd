@@ -411,8 +411,11 @@ func _stealthy(phase: String, who: String) -> EntityView:
 	var leaving: EntityView = dir.occupants.leaving_figure(who) if phase == "sneak-move" else null
 	if leaving != null:
 		return leaving
-	var ids: Array[int] = dir.ids_named(who) if phase == "sneak-arrive" else []
-	return dir.occupants.view_of(ids[-1]) if not ids.is_empty() else dir.figure(who)
+	if phase == "sneak-arrive":
+		var ids: Array[int] = dir.ids_named(who)
+		if not ids.is_empty():
+			return dir.occupants.view_of(ids[-1])
+	return dir.figure(who)
 
 static func _show_sneaking(view: EntityView, on: bool) -> void:
 	view.set_sneaking(on)
