@@ -12,6 +12,7 @@ var notice: Callable
 var remote_echo: Callable
 var taps: Array[Callable] = []
 var on_unechoed: Callable
+var on_private: Callable = Callable()
 var auto_commands: AutoCommands
 var auto_wait: Callable
 var player_sent: Callable
@@ -93,6 +94,8 @@ func _send_login(text: String, secret: bool) -> bool:
 		echo.call("> " + text)
 	if on_unechoed.is_valid():
 		on_unechoed.call("" if secret else text)
+	if on_private.is_valid():
+		on_private.call(text, secret)
 	var went: bool = link().send_command(text)
 	DelayMeter.note_sent()
 	if went and player_sent.is_valid():
