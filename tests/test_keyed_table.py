@@ -744,6 +744,12 @@ class GodotParts(unittest.TestCase):
         self.assertEqual([(name, rel) for name, row in rows.items() for rel in row.get("data", ()) if rel in keyed_table.TABLES], [])
         self.assertEqual([(name, rel) for name in manifest.STEP_CODE for rel in manifest.step_tables(name) if rel in keyed_table.TABLES], [])
 
+    def test_both_sides_escape_the_same_marks(self):
+        """A name Godot writes with a mark left bare would be read as another part."""
+        script = pathlib.Path(ROOT, "src/shared/core/table_parts.gd").read_text(encoding="utf-8")
+        marks = re.search(r'^const MARKS: String = "(.*)"$', script, re.M).group(1)
+        self.assertEqual(set(marks), {chr(code) for code in range(32, 0x250) if keyed_table.escape(chr(code)) != chr(code)})
+
     def test_only_the_recorder_script_holds_a_table(self):
         """A ratchet at 0: the parsed table is a private constant of its recorder, so no script of the bake's reach reads it past the recorder."""
         texts = {}

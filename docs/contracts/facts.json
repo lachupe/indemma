@@ -10989,6 +10989,36 @@
    "state": "settled"
   },
   {
+   "id": "bake.table_parts_read",
+   "sees": "nothing in the game directly: which part of a table file (the pieces, the prop rules, seven hand layers) a step read, by the part's name `<file>#<section>/<key>.<field>`, and so which edit of that file wakes the step. A part a reader takes without telling is a stale piece in the game; a read past the loader counts as the whole file",
+   "stage": "piece store",
+   "owner": "bake/shared/keyed_table.py:load",
+   "record": "the data of a step's done record and of the store's kinds <step>.code; the parts files a Godot step writes",
+   "readers": [
+    "bake/shared/code_ran.py",
+    "bake/shared/reads.py",
+    "bake/step_folders.py",
+    "bake/far/far_levels.py",
+    "bake/far/far_rasters.py",
+    "bake/room_tiles/produce.py"
+   ],
+   "mirrors": [
+    {
+     "file": "src/shared/core/table_parts.gd",
+     "of": "bake/shared/keyed_table.py",
+     "parity": "tests/test_keyed_table.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_keyed_table.py",
+    "tests/test_step_folders.py"
+   ],
+   "drawn_check": "tests/test_keyed_table.py (a changed value moves the parts that hold it and no other, no code opens a table past the loader or its recorder script, no step's row names a table whole, and both sides escape the same marks of a name)",
+   "ticket": "BAKE.105",
+   "state": "settled"
+  },
+  {
    "id": "bake.height_window_key",
    "sees": "nothing in the game directly: whether a bake reads a height window's solve back from the store or solves it again. A window's key holds, per room drawn in it, exactly the values its solve takes (the room's record, its landform row, its floor shift, its hand readings' elevation, waterfall and side_kinds and the waterfalls of the rooms its exits lead to), plus what every window takes whole; no whole file and no provenance (ADR 0291). A height read back under a key that misses a value is a stale floor in the game",
    "stage": "3-4 bake",
