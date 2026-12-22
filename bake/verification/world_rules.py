@@ -13,6 +13,7 @@ from bake.shared import exit_rule, vocab
 from bake.side_pieces import frame_land
 from bake.side_plan import side_record
 
+DECIDED = ("closed", "void", "opening", "drawn")
 WALKED = ("north", "east", "south", "west")
 OPPOSITE = vocab.opposite(4)
 FLOOR_SLACK = 0.1
@@ -155,6 +156,18 @@ def one_hidden(edge, doors=None):
 def header_rows(header, drawn):
     """The edge keys side_pieces.bin holds a row of; `drawn` the indices its pieces name."""
     return {key for i, key in enumerate(header["edges"]) if i in drawn}.union(*(header.get(name) or () for name in ("land", "city", "interface", "held")))
+
+
+def unrecorded_faces(edges, rows):
+    """The faces of an edge whose side the bake decided that have a row neither of their own nor of their edge in `rows` (header_rows())."""
+    return [face for edge in edges if edge.get("kind") in DECIDED and edge.get("dir_a") in WALKED
+            for _side, face in faces_of(edge) if face + "|" not in rows and edge["key"] not in rows]
+
+
+def bare_edges(header, drawn):
+    """The edges side_pieces.bin lists that have no piece and that neither the land, a city, its interface nor a named reason holds."""
+    held = header_rows(header, drawn)
+    return [key for key in header["edges"] if key not in held]
 
 
 def secret_face_faults(edges, header, held=frozenset(), doors=None):

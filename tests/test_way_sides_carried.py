@@ -94,6 +94,14 @@ class Carried(unittest.TestCase):
         self.assertIsNone(way_records.window_of(row, "3"))
         self.assertEqual(way_records.sides({}), {})
 
+    def test_a_leaf_wants_a_wall_on_each_face_and_a_frame_and_a_door_wants_a_leaf(self):
+        from bake.verification import way_rules
+        whole = {"kind": "door", "leaf": {"kind": "plank"}, "frame": {"kind": "timber"}, "faces": {"a": {"wall": "kit"}, "b": {"wall": "kit"}}}
+        rows = {"1:east|2:west": whole, "3:east|4:west": dict(whole, faces={"a": {"wall": "kit"}, "b": {"wall": "none"}}),
+                "5:east|6:west": dict(whole, frame={"kind": "none"}), "7:east|8:west": dict(whole, leaf={"kind": "none"}),
+                "9:east|10:west": {"kind": "opening", "leaf": {"kind": "none"}, "faces": {"a": {"wall": "none"}}}}
+        self.assertEqual(list(way_rules.door_parts(rows).values()), [["3:east|4:west plank"], ["5:east|6:west plank"], ["7:east|8:west"]])
+
 
 if __name__ == "__main__":
     unittest.main()

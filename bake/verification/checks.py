@@ -56,9 +56,9 @@ STAGES = {
         "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage",
         "gem_thresholds", "house_faults", "house_pads", "dry_plates_sea", "gem_rims", "landmarks", "edge_table", "side_letters", "footprint_levels",
         "way_in_words", "water_spikes")),
-    SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "secret_faces", "support")),
+    SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "secret_faces", "side_rows", "support")),
     CAVES: Stage("7ky", "verify_caves_verdict", "verify.caves", ("masonry",)),
-    PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "layout_pieces", "way_records", "way_sides", "hand_receipts")),
+    PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "layout_pieces", "way_records", "way_sides", "hand_receipts", "door_parts")),
     RELEASE: Stage("10", "verify_verdict", "verify", ("far_levels", "manifest")),
 }
 
@@ -772,6 +772,29 @@ def verify_secret_faces(w, expect):
     expect(not faults, told("a door hidden from one face only has its faces laid", faults), "secret_faces", len(faults))
 
 
+def verify_side_rows(w, expect):
+    """Every side the bake decided has a row in side_pieces.bin's header, every listed edge a piece or who holds it. Reports, never a red."""
+    from bake.verification import world_rules
+    header, pieces = w.side_pieces()
+    drawn = set(np.unique(pieces["edge"]).tolist())
+    missing = world_rules.unrecorded_faces(w.edges()["edges"], world_rules.header_rows(header, drawn))
+    expect.count("side_no_row", len(missing), told("faces the bake decided with no row", missing))
+    bare = world_rules.bare_edges(header, drawn)
+    expect.count("side_bare", len(bare), told("listed edges with no piece that nothing holds", bare))
+    listing = header.get("listing") or {}
+    expect.count("side_unlisted", listing.get("unlisted", 0), "closed sides nothing draws and nothing says why: %d" % listing.get("unlisted", 0))
+    expect.note("side_listing", "closed sides by what holds them: %s" % ", ".join("%s %d" % row for row in sorted(listing.items())))
+    gaps = sorted(header.get("open_sides") or ())
+    expect.count("side_open", len(gaps), told("sides with no exit and a walkable gap", gaps))
+
+
+def verify_door_parts(w, expect):
+    """The leaves of the way records with no wall beside them, with no frame, and the doors with no leaf: a report until the user has seen it."""
+    from bake.verification import way_rules
+    for part, rows in way_rules.door_parts(way_records.sides(w.ways())).items():
+        expect.note("door_parts", told(part, rows))
+
+
 def verify_masonry(w, expect):
     """Every room the cave shell draws wears its owner's form (bake/cave_shell/masonry.py) or the hand's (data/cave_shell_pilot.json)."""
     from bake.cave_shell import masonry
@@ -808,6 +831,7 @@ SHIPPED = (
     ("edge_table", (EDGE_FILE,), verify_edge_table), ("side_letters", ("heights.json",), verify_side_letters),
     ("footprint_levels", ("heights.json", "planes_faces.json"), verify_footprint_levels), ("frame_water", ("frame_land.bin", EDGE_FILE), verify_frame_water),
     ("hand_receipts", (hand_receipts.FILE,), verify_hand_receipts), ("secret_faces", ("side_pieces.bin", EDGE_FILE), verify_secret_faces),
+    ("side_rows", ("side_pieces.bin", EDGE_FILE), verify_side_rows), ("door_parts", (WAY_FILE,), verify_door_parts),
     ("masonry", ("cave_shell.bin",), verify_masonry), ("way_in_words", ("mouth_seats.json", EDGE_FILE), verify_way_in_words),
     ("water_spikes", ("water_sheet.bin", "water.json"), verify_water_spikes))
 
