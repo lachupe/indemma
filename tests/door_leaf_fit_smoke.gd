@@ -165,6 +165,58 @@ func check_boulder_fits() -> void:
 	root.remove_child(view)
 	view.free()
 
+func check_out_of_gap(holder: Node3D, leaf: MeshInstance3D, wide: float, label: String) -> void:
+	var door: Door = Door.of(leaf)
+	var into: Transform3D = door.frame.affine_inverse()
+	for away: bool in [false, true]:
+		if away:
+			door.away_hinge = WayLid.away_hinge(null, leaf)
+		door.away = away
+		leaf.transform = door.transform_at(door.open_angle)
+		var open: AABB = WayLid.leaf_bounds(leaf, into * leaf.transform)
+		check(open.position.x >= wide * 0.5 - 0.02 or open.end.x <= -wide * 0.5 + 0.02,
+			"%s, %.1f wide, rolled %s: the gap is clear (%s)" % [label, wide, "away" if away else "in", open])
+	for child: Node in holder.get_children():
+		if child.name.begins_with("DoorShoulder"):
+			var stone: MeshInstance3D = child as MeshInstance3D
+			var box: AABB = into * stone.transform * stone.mesh.get_aabb()
+			check(box.position.x >= wide * 0.5 - 0.02 or box.end.x <= -wide * 0.5 + 0.02, "%s, %.1f wide: a shoulder stone stands beside the gap (%s)" % [label, wide, box])
+
+func leaf_in(holder: Node3D) -> MeshInstance3D:
+	for child: Node in holder.get_children():
+		if Door.of(child) != null:
+			return child as MeshInstance3D
+	return null
+
+func check_rolled_clear() -> void:
+	if not NatureKit.available():
+		return
+	var turn: Transform3D = Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(-8.0, 0.0, 0.0))
+	for id: String in ["1", "2", "3"]:
+		var view: MapRoomView = MapRoomView.new()
+		view.id = id
+		root.add_child(view)
+		for wide: float in [1.2, 2.0, 2.7, 5.0]:
+			for look: String in ["boulder", "heap", "plug", "rubble"]:
+				var holder: Node3D = Node3D.new()
+				view.add_child(holder)
+				match look:
+					"plug":
+						WayLid.hang_clump_leaf(view, holder, turn, "rock", wide, 2.6, WayLooks.PLUG_DEPTH, WayLooks.PLUG_DEPTH * 0.9, 1)
+					"rubble":
+						WayRubbleLook.hang(view, holder, turn, 1, Vector3(wide * 0.5, 2.6, 0.5), Color.GRAY)
+					_:
+						WayLooks.hang_boulder_leaf(view, holder, turn, 1, Vector2(wide, 2.6), look == "heap")
+				var leaf: MeshInstance3D = leaf_in(holder)
+				if look != "rubble" or WayRubbleLook.model() != null:
+					check(leaf != null, "%s, %.1f wide: a leaf hangs" % [look, wide])
+				if leaf != null:
+					check_out_of_gap(holder, leaf, wide, look)
+				view.remove_child(holder)
+				holder.free()
+		root.remove_child(view)
+		view.free()
+
 func check_field_wall_gate() -> void:
 	var row: Dictionary = make_field_wall_row()
 	var open_a: Dictionary = WayObject.opening_of(row, "a")
@@ -219,6 +271,7 @@ func check_field_wall_gate() -> void:
 func run() -> void:
 	check_mouth_openings()
 	check_boulder_fits()
+	check_rolled_clear()
 	check_field_wall_gate()
 	print("Door leaf fit smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
