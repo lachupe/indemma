@@ -1722,18 +1722,33 @@ sent empty:
   `quality` `midway`: a client starts the casting look, ended by the spell landing or its own
   timeout.
 - `skill` (since FEAT.522) is a delayed skill that is no spell, `detail` the skill, with a
-  `phase` of `started`, `done` or `broken`. A client plays the skill's own animation, not a
+  `phase` of `started`, `step` (a stage reached, `quality` its name), `done` or `broken`; `effect` is the thing worked on
+  where the line names it (a door, a corpse, a kit), without its article. A client plays the skill's own animation, not a
   cast's ring (the user, 2026-12-05). The player's own end is the first prompt after its start,
-  as for a cast (`done`, `actor` `you`, empty `text`).
+  as for a cast (`done`, `actor` `you`, empty `text`), but for `focus`, whose middle lines come with prompts. A lost
+  concentration ("Argh! You cannot concentrate any more...") during a skill is that skill `broken`, not a cast. Somebody
+  else's end is told only where the table has one. A line that names nobody and is not the player's own rite comes
+  without `actor`: a client draws it on nobody.
 
-  | `detail` | `started` | `broken` |
+  | `detail` | `started` | `broken` (and others' `done`) |
   |---|---|---|
-  | `bandage` | You try to bind your wounds. | |
-  | `pick` | Using your lockpicks, you try to pick the lock... ; the room display's "X is standing here picking a lock." (`actor` X, `quality` `midway`) | You stop trying to pick the lock. |
+  | `bandage` | You try to bind your wounds. | X fails to bind his wound. (`done`: X successfully binds his wound.) |
+  | `smear` | You begin smearing the thick paste onto your wounds. ; X begins smearing some thick paste onto his wounds. | |
+  | `pick` | Using your lockpicks, you try to pick the lock... ; the room display's "X is standing here picking a lock." (`actor` X, `quality` `midway`); also "enable the lock", "You begin to try to pick the lock..." | You stop trying to pick the lock. ; You failed to pick the lock. (`done`: X skilfully picks the lock of the door.) |
   | `search` | You begin to search... (search and flush alike; also "You begin to search the camp to the north.") | |
   | `track` | You carefully examine the ground around you, looking for tracks... ; X carefully examines the ground around him, looking for tracks... (`actor` X) | |
   | `hide` | You attempt to hide yourself. | |
   | `bash` | the player's own `bash` command (MUME prints no start), `text` the command | |
+  | `reveal` | You start to search for a chain. | |
+  | `butcher` | You start butchering the corpse. ; X starts butchering the corpse. | X stops butchering the corpse. (`done`: X finishes butchering the corpse.) |
+  | `scalp`, `drain` | You start taking the scalp from the corpse. ; You start draining the blood from the corpse into your skin. ; and X's | |
+  | `pyre` | You gather wood and prepare a pyre. ; X gathers wood and prepares a pyre. | (`done`: Flames rise quickly as X sets fire to the corpse.) |
+  | `crush`, `mix` | You start crushing the plant. ; You start mixing the contents of a herbal kit. ; and X's | You stop mixing the contents of a herbal kit. |
+  | `push` | You put all your weight against the rock, trying to open it. ; You try to help the rock open. ; and X's | |
+  | `corrupt` | With a powerful magical gesture, ... `step` (X's first told is `lightning`: the gesture opens a focus too): `aura`, `resist`, `lightning`, `contest` | (`done`: With a thundering noise, a mithril circlet is twisted into ... ; X cackles as ...) |
+  | `focus` | A nucleus of pure energy coalesces in front of you... `step`: `collapse`, `light` | (`done`: You extract the matter from the Void and create your focus.) |
+  | `backstab` | (kind `backstab`, `attempt`) | (`done` at a prompt that brought no result: the victim left) |
+  | `busy` | no line: the player's own spinner turned 8 times (2 s) with no prompt, no cast, no skill above and no `shoot` or `load` command under way | |
 
   Its Log tag is `combat.skill` alone, not `combat`, so these lines rank as before.
 - `bash` has no `phase` for a bash that landed (`actor` bashed `target`, who is down; also
@@ -1760,8 +1775,11 @@ sent empty:
   | `attempt` | You begin to move silently to the back of your victim... | you / | |
   | `attempt` | X tries to sneak behind you! / X tries to sneak behind Y... | X / you or Y | |
   | `failed` | Oops, your victim seems to have sensed a danger! / Oops, your victim caught you by surprise! | you / | `sensed` / `caught` |
+  | `failed` | X easily avoids your backstab. / X tried to sneak up and backstab you, but you avoid it easily. | you / X, or X / you | `avoided` |
+  | `failed` | X fails to backstab you. / X fails to backstab Y. / You fail to backstab X. (from the user's memory, 2026-12-22; no log has it) | X / you or Y, or you / X | `absorbed`: it landed and did no damage |
   | `refused` | You can't backstab a fighting person, too alert! / Backstab whom? / For a successful backstab you need to be wielding a suitable weapon. | you / | `fighting` / `no-target` / `weapon` |
 
+  The player's own `attempt` carries as `target` the word typed after `backstab` (`2.orc`), since the line names nobody.
   A client that knew only the landed backstab should treat one with a `phase` as not landed.
 - `rescue` (since FIX.16 step 3) has `actor` the rescuer and `target` the one rescued, and no
   `phase` for a rescue made: "Heroically you come to X's rescue!" (`actor` `you`), "You are
