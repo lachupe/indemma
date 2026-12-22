@@ -79,3 +79,7 @@ Rule (way.vertical, the ways step): two shell rooms on one storey take a side pa
 ## Verification 2026-12-22: failed
 
 The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (109292) printed the same before and after the package (tools/room_changes.py show FIX.1355): an unchanged room cannot pass, so it is open again.
+
+## Fault in bake1300, 2026-12-22
+
+tests.test_vertical_ways_census: arrow_buried 1, room 60838 down. The new side passage 60838 to 60839 (one storey, step 6.13) raises the shell's ground to 0.57 over the arrow of the stairs down at (1.45, 4.2), floor -1.53. The stairs are unchanged; their seat does not know the passage. No map data changed there. Routed to the coordinator for Bake workers.
