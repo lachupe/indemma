@@ -798,24 +798,39 @@
   },
   {
    "id": "room_shell.facts",
-   "sees": "what a room's shell is made of before any node exists (ShellFacts): per side the closure, opening, door, mouth, kit, building, wide and entry flags or, on a long side, each piece's, with the materials across and whether nobody is across; the room's own materials and floor look; all from the layout, the overlay and the player's knowledge, never from nodes. Made at Loading on worker threads for every drawn room when the performance switch prepare_wall_facts is on (RoomFill.close_some, the main thread waiting so the knowledge stands still), else when the room is built; a room whose knowledge changed (DiscoveryPolicy.changes_since, a secret found) and its neighbours (DiscoveryNeighbours.beside) are made again",
+   "sees": "what a room's shell is made of before any node exists (ShellFacts): per side the closure, opening, door, mouth, kit, building, wide and entry flags or, on a long side, each piece's, with the materials across and whether nobody is across; the room's own materials and floor look; all from the layout, the overlay and the player's knowledge, never from nodes. Made at Loading on worker threads for every drawn room when the performance switch prepare_wall_facts is on (RoomFill.close_some, the main thread waiting so the knowledge stands still), else when the room is built; a room whose knowledge changed (DiscoveryPolicy.changes_since, a secret found) and its neighbours (DiscoveryNeighbours.beside) are made again. A reader gets a RoomWalls; the kept ones are number columns over shared read-only records (WallColumns), a changed room written again in its own row",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/shell_facts.gd:ShellFacts",
    "record": "",
    "readers": [
     "src/runtime/rooms/room_fill.gd",
+    "src/runtime/rooms/wall_columns.gd",
+    "src/runtime/rooms/room_walls.gd",
     "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/room_sides.gd",
-    "src/runtime/rooms/room_materials.gd"
+    "src/runtime/rooms/room_materials.gd",
+    "src/runtime/rooms/room_town.gd",
+    "src/runtime/rooms/room_hedges.gd",
+    "src/runtime/houses/street_dressing.gd"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "(Dictionary|Array)\\[(\\w+, *)?ShellFacts\\]|Dictionary\\[\\w+, *RoomWalls\\]",
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.167 (a record a room: 652 MB of heap)",
+     "sample": [
+      "var _closures: Dictionary[String, ShellFacts] = {}"
+     ]
+    }
+   ],
    "guards": [
     "tests/room_tiles_smoke.gd",
     "tests/place_envelope_smoke.gd",
     "tests/unclaimed_strips_smoke.gd"
    ],
-   "drawn_check": "tests/room_tiles_smoke.gd fill_prepares_shell_facts (switched on, the fill prepares the facts, the build takes them, they equal the ones made on demand, a secret found or new knowledge makes them anew)",
+   "drawn_check": "tests/room_tiles_smoke.gd fill_prepares_shell_facts (switched on, the fill prepares the facts, the build takes them, they equal the ones made on demand, also after a secret found and after new knowledge, which make them anew) and finds_change_the_facts (a room entered or a secret door found changes the facts of the rooms beside it) and columns_hold_changed_rooms (a changed room answers its new facts, the others keep theirs)",
    "ticket": "FEAT.664",
    "state": "open"
   },
@@ -1018,9 +1033,11 @@
    "sees": "which sides across a straight deck's span get an arm of the deck out to the room's side, with the rail open at its mouth: a known way there onto dry ground that is no deathtrap (a hidden door's once it is found), off a level road (a deck that arches, or one whose model has no look for arms in DeckArms.MODEL_LOOKS, gets none); the rectangles of a deck (its span, an L's two, its arms) are DeckSpans.deck_rects() alone",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/deck_arms.gd:ways_of",
-   "record": "ShellFacts.deck_ways; the deck slot's `openings` rows Vector3(from, to, z): the sign of z is the deck's edge; |z| of 1 (DeckSpans.RAIL_ONLY_REACH) opens the rail only, for a way down beside the deck; |z| over 1 is an arm and its reach from the deck's middle (DeckSpans.is_arm())",
+   "record": "RoomWalls.deck_ways, kept in WallColumns; the deck slot's `openings` rows Vector3(from, to, z): the sign of z is the deck's edge; |z| of 1 (DeckSpans.RAIL_ONLY_REACH) opens the rail only, for a way down beside the deck; |z| over 1 is an arm and its reach from the deck's middle (DeckSpans.is_arm())",
    "readers": [
     "src/runtime/rooms/shell_facts.gd",
+    "src/runtime/rooms/room_walls.gd",
+    "src/runtime/rooms/wall_columns.gd",
     "src/runtime/rooms/prop_slots.gd",
     "src/runtime/bodies/object_bridges.gd",
     "src/runtime/rooms/bridge_model.gd"
