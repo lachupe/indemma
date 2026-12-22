@@ -6,7 +6,11 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "indemma-libs readers and rules, fed the ticket's lines, give the result the acceptance names"}
+worker_size: "medium"
+topic_plan: "self"
+fast_check: "the ticket's own test in indemma-libs"
+deep_check: "indemma-libs ctest, all suites"
 ---
 
 # PERF.163 — Each edit of a Log rule rebuilds the index of all 1740 shipped rules (107 ms on the thread that reads MUME)
