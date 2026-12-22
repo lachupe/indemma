@@ -22,7 +22,7 @@ Load tests and changes up to 2026-12-07: [perf/progress.md](../perf/progress.md)
 | `src/runtime/world/ring0_tiles.gd` | `Ring0Tiles`: ring 0 as world-fixed tiles, 4x4 only in the lattice quads a cut crosses and the ring round them (`GroundHeight.quad_refined()`) (`tile_arrays()`, `folded()`) |
 | `src/shared/map/height/ground_height.gd` | `drawn_ring0()`, `drawn_tiled()`: the surface ring 0 draws, where figures stand (`ring0_at()`) |
 | `src/runtime/render/graphics_settings.gd`, `src/runtime/hud/graphics_dialog.gd` | Graphics > Land detail (off, low, medium, high) and Land mesh (4, adaptive, 2, 1); the presets |
-| `src/runtime/render/shader_warmup.gd`, `src/runtime/app/startup_watch.gd` | the start's shader warm-up: only the kinds the settings, the start's place and the adapter's record call for (`ShaderWarmup.pick()`, the `needs` of `data/render/warm_kinds.json`); the land bake's variants are LandBake's own (`LandBake.warm_step()`) |
+| `src/runtime/render/shader_warmup.gd`, `src/runtime/app/startup_watch.gd` | the start's shader warm-up: only the kinds the settings, the start's place and the adapter's record call for (`ShaderWarmup.pick()`, the `needs` of `data/render/warm_kinds.json`); the land bake's variants are its heavy kinds, and `LandBake.warm_step()` compiles them itself only where the start's warm-up did not |
 | `src/runtime/core/frame_budget.gd`, `src/runtime/render/worker_clock.gd` | the long-frame log and its owners; the worker threads' run time |
 | `tools/frame_cost_probe.gd` | GPU and CPU ms of one view, row by row, each row between two base samples (A-B-A) |
 | `tools/long_frames_probe.gd` | a walk through places, every frame over a limit named by its owners |
@@ -229,8 +229,15 @@ from the shipped far levels alone.
   producer as one array, `world_land`; no ceiling above 16 remains.
 - `changed()` queues every chunk of the near levels again, the old texels shown until then. No mipmaps: the shader picks
   the level by the pixel's size.
-- The variants are compiled before anything is baked (`warm_step()`, no time cap, FIX.573), and the start's warm-up
-  compiles the same materials (`WarmMaterials.of()`).
+- The variants are compiled before anything is baked (`warm_step()`, FIX.573). They are the warm-up's
+  heavy kinds, the same materials it compiles (`WarmMaterials.of()`): where this start's warm-up showed both after a
+  wait that went through (`ShaderWarmup.compiled_ahead()`, read again each frame it waits), the bake starts at once;
+  otherwise `warm_step()` shows hidden pieces of them and waits `CompileWait.begin_rounds()`: a high marker, then every
+  worker thread broken off since, twice on every start (a pipeline's task waits inside its worker for its shader's
+  compile, and the stamp does not see an edited shader), never the pool's quiet (FIX.1415: the quiet rule waited
+  minutes for the game's own jobs), capped at 300 s from the land's setup, the marker's queue included. The log's
+  `SHADER phase=land_warm|land_wait|land_first_pass|land_all_baked` lines say which way it took and what compiled at
+  draw.
 - The shader writes `to_output()` of sRGB colours and the viewport stores sRGB: the textures are read through a UNORM
   view where the viewport's format is sRGB.
 

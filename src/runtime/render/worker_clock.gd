@@ -5,14 +5,6 @@ extends RefCounted
 # (a pipeline of a large shader takes one thread seconds; the engine says nothing when its workers are through). The
 # threads' clocks are Linux's (/proc/self/task/<id>/schedstat of the threads named "WorkerThread ..."); where they
 # cannot be read compiled() is true at once and the caller's own wait stands in.
-#
-# The one rule for "compiled" (FIX.573, decided by Fable 2026-11-20): after a marker task has run (every compile asked
-# for has started), compiled() is true once no worker thread has been in a long unbroken run (LONG_MS, running or
-# waiting to run) for CLEAR_MS. A pipeline's compile keeps one thread busy in the driver from its start to its end;
-# the game's own jobs are short. All the threads still (the first rule) was never true in play, where the
-# map's jobs keep the pool busy (the laptop's cold start of 2026-11-20: the land bake never began). ShaderWarmup
-# waits on it after each marker, LandBake before its first chunk, with no time cap: a draw with a pipeline still
-# compiling blocks the frame until it is done (one frame of 29.7 s on the laptop, 2026-10-23; for good, 2026-11-20).
 
 ## compiled(): a thread that ran (or waited to run) at least RUN_SHARE of every look for LONG_MS is in a long run; none
 ## for CLEAR_MS is compiled. Looks closer together than LOOK_USEC are taken together.
@@ -121,6 +113,17 @@ func through() -> bool:
 			_thread_ran[index] = ran
 		_looked_usec = at
 	return not _broke.has(0)
+
+func unbroken() -> int:
+	return _broke.count(0)
+
+func in_long_runs() -> int:
+	var now: int = Time.get_ticks_msec()
+	var found: int = 0
+	for since: int in _thread_since:
+		if now - since >= LONG_MS:
+			found += 1
+	return found
 
 ## Thread `index`'s time running or waiting to run (schedstat's first two fields, usec): a compile pushed off its core
 ## by the game is still one run. -1 where it cannot be read.
