@@ -1,5 +1,5 @@
 # 0515 — Sessions code, one coordinator bakes and lands in batches, bakes run at 13:00 and 22:00
-Status: accepted
+Status: accepted, revised in part by 0524
 Date: merged 2026-12-21; decisions 2026-10-25 to 2026-12-17   Decided by: the user
 Tags: process, landing, bake   Tickets: FIX.943, FIX.950
 
@@ -31,7 +31,8 @@ hours of bakes. A bake costs almost the same however many branches it carries (0
 - A branch handed over after a cut-off waits for the next window. No branch gets a bake of its own. The coordinator tells
   workers which window takes their branch (from 0421).
 - Between windows land only branches that need no bake: text, tools, tests, client code with no bake stamp (from 0421).
-- Bake-pipeline and landing-tool branches land alone, between packages, with their own proof (checklist R3, docs/COORDINATOR.md; from 0421).
+- Landing-tool branches land alone, between packages, with their own proof (checklist R3, docs/COORDINATOR.md; from 0421). Bake-pipeline branches did
+  too until 2026-12-22; reviewed ones now ride in the next normal package (0524).
 
 **Order inside a package**
 - The gate runs on the code before the bake, then the one bake, then only the tests that read the baked world (from 0080).

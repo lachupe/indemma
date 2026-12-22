@@ -84,10 +84,11 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0442 — Codex discovers one skill index and reads individual skills on demand](0442-codex-discovers-one-skill-index-and-reads-individual-skills-on-demand.md) · accepted · process, sessions, tooling
 - [0518 — Tests guard rules, counts only report, and a ratchet rises only by the user's word](0518-tests-guard-rules-counts-only-report-and-a-ratchet-rises-only-by-the-u.md) · accepted · tests, ratchets, bake, landing, process
 - [0513 — Three fixed test lists: quick while working, land before hand-over, full at night](0513-three-fixed-test-lists-quick-while-working-land-before-hand-over-full.md) · accepted · tests, landing, verifier, process
-- [0515 — Sessions code, one coordinator bakes and lands in batches, bakes run at 13:00 and 22:00](0515-sessions-code-one-coordinator-bakes-and-lands-in-batches-bakes-run-at.md) · accepted · process, landing, bake
+- [0515 — Sessions code, one coordinator bakes and lands in batches, bakes run at 13:00 and 22:00](0515-sessions-code-one-coordinator-bakes-and-lands-in-batches-bakes-run-at.md) · accepted, revised in part by 0524 · process, landing, bake
 - [0511 — A ticket names its proof first, is judged on the whole room, reviewed by a fresh agent and closed on evidence](0511-a-ticket-names-its-proof-first-is-judged-on-the-whole-room-reviewed-by.md) · accepted, revised in part by 0521 · tickets, verify, acceptance, process, agents
 - [0521 — One rule closes a ticket: an independent review that names its check, a PERF number, or the user's own dated words](0521-one-rule-closes-a-ticket-an-independent-review-that-names-its-check-a.md) · accepted, revised in part by 0522 · tickets, verify, acceptance, process, tooling
 - [0522 — A ticket about how the bake runs is a BAKE ticket, and a former id finds the ticket that holds it now](0522-a-ticket-about-how-the-bake-runs-is-a-bake-ticket-and-a-former-id-find.md) · accepted · tickets, bake, process, tooling
+- [0524 — Reviewed bake fixes ride in the next normal bake](0524-reviewed-bake-fixes-ride-in-the-next-normal-bake.md) · accepted · process, landing, bake
 - [0507 — Fresh agents by job, defined once as typed workers, loading only what the job needs](0507-fresh-agents-by-job-defined-once-as-typed-workers-loading-only-what-th.md) · accepted · process, agents, skills, sessions, tooling
 - [0519 — Records live on the ledger branch, tools write every state, and pickup names who is working](0519-records-live-on-the-ledger-branch-tools-write-every-state-and-pickup-n.md) · accepted · process, tickets, sessions, landing, tooling
 - [0516 — Every project message goes on the board, to one session, and wakes its reader](0516-every-project-message-goes-on-the-board-to-one-session-and-wakes-its-r.md) · accepted · process, sessions, tooling
@@ -155,6 +156,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## Land, layout and sides
 
+- [0523 — Step 7 lays the land no second time: ledges stand on the cliff, not in the land](0523-step-7-lays-the-land-no-second-time-ledges-stand-on-the-cliff-not-in-t.md) · accepted · bake, land, ways
 - [0330 — A stair is of what its words or its rooms are built of; a stair model is the way itself](0330-a-stair-is-of-what-its-words-or-its-rooms-are-built-of-a-stair-model-i.md) · accepted · ways, models, bake
 - [0180 — A village on a slope steps with the land: each house at the hill's height under it](0180-a-village-on-a-slope-steps-with-the-land-each-house-at-the-hill-s-heig.md) · accepted · miniatures, layout, land, bake, heights
 - [0174 — Rivendell gets a house look of its own: white tile roofs, dark wood on pavilions, white stone and pale wood walls](0174-rivendell-house-kit-white-tile-roofs-and-pale-wood.md) · accepted · cities, roofs, kits, culture, elven
@@ -341,7 +343,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498
 - **assets**: 0181, 0208, 0254, 0274, 0341, 0457, 0485, 0489
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0041, 0049, 0050, 0051, 0070, 0080, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0421, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522
+- **bake**: 0017, 0033, 0041, 0049, 0050, 0051, 0070, 0080, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0421, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524
 - **blue-mountains**: 0087, 0479, 0490
 - **bridges**: 0332, 0506
 - **bugs**: 0019
@@ -396,9 +398,9 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505
 - **ladders**: 0506
 - **lamps**: 0395
-- **land**: 0003, 0005, 0017, 0018, 0033, 0062, 0144, 0151, 0167, 0168, 0171, 0180, 0187, 0281, 0414, 0443, 0451, 0467, 0492, 0494, 0495, 0496, 0499
+- **land**: 0003, 0005, 0017, 0018, 0033, 0062, 0144, 0151, 0167, 0168, 0171, 0180, 0187, 0281, 0414, 0443, 0451, 0467, 0492, 0494, 0495, 0496, 0499, 0523
 - **land-cover**: 0076, 0498, 0503
-- **landing**: 0027, 0051, 0057, 0080, 0137, 0139, 0140, 0149, 0200, 0285, 0290, 0306, 0378, 0409, 0421, 0436, 0485, 0512, 0513, 0515, 0517, 0518, 0519
+- **landing**: 0027, 0051, 0057, 0080, 0137, 0139, 0140, 0149, 0200, 0285, 0290, 0306, 0378, 0409, 0421, 0436, 0485, 0512, 0513, 0515, 0517, 0518, 0519, 0524
 - **launcher**: 0209, 0221, 0296, 0465, 0468
 - **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0394, 0435, 0471, 0479, 0491, 0500, 0501, 0502, 0506
 - **link**: 0463
@@ -425,7 +427,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **pictures**: 0070
 - **placement**: 0133, 0151, 0163, 0210, 0425, 0498
 - **privacy**: 0250, 0296, 0438
-- **process**: 0019, 0021, 0022, 0025, 0027, 0029, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0137, 0139, 0140, 0143, 0149, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0285, 0290, 0294, 0306, 0340, 0345, 0353, 0358, 0365, 0366, 0367, 0371, 0374, 0378, 0379, 0386, 0390, 0391, 0392, 0400, 0409, 0411, 0412, 0418, 0421, 0436, 0437, 0441, 0442, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521, 0522
+- **process**: 0019, 0021, 0022, 0025, 0027, 0029, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0137, 0139, 0140, 0143, 0149, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0285, 0290, 0294, 0306, 0340, 0345, 0353, 0358, 0365, 0366, 0367, 0371, 0374, 0378, 0379, 0386, 0390, 0391, 0392, 0400, 0409, 0411, 0412, 0418, 0421, 0436, 0437, 0441, 0442, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521, 0522, 0524
 - **profile**: 0319, 0486
 - **project**: 0192
 - **props**: 0055, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395
@@ -480,5 +482,5 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **verify**: 0216, 0220, 0222, 0294, 0332, 0370, 0511, 0521
 - **walls**: 0134, 0135, 0136, 0382, 0415, 0439, 0482, 0490, 0496, 0505
 - **water**: 0033, 0050, 0108, 0171, 0414, 0494
-- **ways**: 0330, 0497, 0504, 0506
+- **ways**: 0330, 0497, 0504, 0506, 0523
 - **windows**: 0433, 0435, 0491

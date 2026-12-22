@@ -12,36 +12,46 @@ verification: {}
 # PERF.177 — Step 7 lays the whole land a second time: the pass goes, a small step keeps what it really gives
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22, on the question whether step 7's second pass over the land may go: "And I guess I agree - get rid of it." Before that, 2026-12-21, on the
+study of every bake step: "Is the calculation required in bake at all?"
+Outcome: the land is laid once, in step 5. Step 7's pass, the notch it cuts for 117 ledge courses and step 6w's `ledge_course` pieces are deleted. A small step without a
+land grid keeps what the pass gave besides the land:
+1. the answered edges: 493 of 75,459 carry 6e's answers (`edge_land/answered_edges.py` `export`, `coarse_plan/coarse_bodies.py` `carry`);
+2. the side plan: 28 of 36,326 rows (`side_pieces/side_compose.py` `main`);
+3. `ledges.json`, for as long as 8s, 8 or 10 read it. The game loads it and never uses it.
+The readers of step 7's files (7s, 7k, 8o, 8i, 8f, 8 and the game) read step 5's.
+Depends on: FIX.1305 part a (rock ledges that stand out of the face). This ticket takes over part b of FIX.1305 (the notch and its pieces go).
+Constraints: ADR 0523 (the land is laid once). One owner per fact, the old path deleted in the same branch (ADR 0019).
+Not in scope: `world.json` cut into parts, and the land's passes only where a room moved (PERF.76, PERF.77).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the land's heights, `tools/facts.py who`; step 5's owner stays, step 7 stops being a writer.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No step after 5 writes the land grid; a contract test forbids it.
+- Against the last world with the pass, the land differs only at points the pass had moved: 109 of 52,626,176 on 2026-12-21, by at most 0.36 units.
+- The answered edges and the side plan are the same as with the pass.
+- No notch, no `ledge_course` piece and no reader of either is left.
+- The checks of the land run right after the small step (with the Tests session's step 7y).
+- A bake is shorter by about 340 s, small or full, and the small step's own seconds stand in the ticket.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: Python tests of the small step against the pieces of a kept bake: the answered edges and the side plan equal. Deeper: the next normal bake, its land files compared
+with the kept world's, the seconds of the steps, and pictures of three ledges.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- ADR 0523. Decided by the user on 2026-12-22.
+- `<storage>/bake-review-1221/steps/7.md`: what the pass reads, does and leaves, measured on the bakes of 14 to 21 December. The game draws 6 ledges and 110 ladders with
+  the pass and without it, because the pass's own last stage writes the land over the notches.
+- The small step's 30 to 50 s are a guess from the clocks of the old step.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (Europe/Berlin)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: after FIX.1305 part a has landed, one branch: the small step, the readers on step 5's files, the pass and the notch deleted
+Blockers / unverified: FIX.1305 part a needs a bake first

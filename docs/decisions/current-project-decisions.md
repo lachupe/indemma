@@ -21,7 +21,7 @@ Check the ticket and later decisions before reopening an old item.
 - How the bake runs (speed, steps, checks, faults) is ticket kind BAKE, from BAKE.101 on; a former id finds its renamed ticket (0522).
 - Discussion stays with the topic lead, who keeps one ledger plan with the outcome and next proof and checks it at resume,
   steering, dispatch, landing and review (0448).
-- Who bakes and lands, and when: 0515. Gates and test lists: 0513. Package mechanics: 0517. What a test may
+- Who bakes and lands, and when: 0515. A gated and reviewed bake fix rides in the next normal bake (0524). Gates and test lists: 0513. Package mechanics: 0517. What a test may
   assert, counts, ratchets: 0518.
 - Refining, verifying, reviewing, closing a ticket: 0521, 0511, 0222, optional outside review 0437 (ask the user first). Records, stages,
   assignments: 0519.

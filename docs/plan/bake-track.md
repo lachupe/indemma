@@ -133,7 +133,7 @@ steps are additional work. Nine commands involved Godot (1t, 3l, 4, 6e, 6w, 8s, 
 
 ### Queue follow-up
 
-The user, 2026-12-15, asked to record the remaining work and pause implementation. The [queue decision](../adr/archive/0362-bake-steps-consume-changed-keys-and-restart-independently.md) requires each step to receive changed keys. Reusing an answer after scanning all rooms to discover what moved still falls short.
+The user, 2026-12-15, asked to record the remaining work and pause implementation. The pause ended on 2026-12-22: the Bake session has taken the track over, in the order FEAT.586 names. The [queue decision](../adr/archive/0362-bake-steps-consume-changed-keys-and-restart-independently.md) requires each step to receive changed keys. Reusing an answer after scanning all rooms to discover what moved still falls short.
 
 Two private runs at `e9d819d698` moved the top of the tower (101424) and the burial mound (3980) one cell east separately. The 32 steps through verification took 171 and 225 seconds after ingestion, including guards against unexpected full work. Each edit changed 13 of 80 outputs. Both undos restored all 80 hashes. At `099323a271`, all 32 step records were reusable. The file check and seven code probes passed again. These measurements exclude placement and publication. See `<storage>/bake-split/queue-restart/conversion/evidence.md` for step timings, checks and job logs.
 
