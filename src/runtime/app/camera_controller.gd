@@ -379,6 +379,7 @@ func set_high_framing(which: StringName) -> void:
 	var chosen: StringName = high_framing_in(which)
 	high_framing = chosen
 	_poses[HIGH_VIEW] = high_preset()
+	ports.body.travel_zoom.forget_choice()
 	if mode() == HIGH_VIEW or (mode() == THIRD_PERSON and _covered):
 		put_view(_poses[HIGH_VIEW])
 	ports.ui.remember_settings()
