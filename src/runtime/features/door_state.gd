@@ -35,6 +35,7 @@ extends Node
 
 ## A door's state or a door's name changed: whoever shows the doors asks again.
 signal changed
+signal swung(direction: String, opened: bool)
 ## A door of the body's room was opened, closed or locked from the other side (MMapper.Room.Door's `by`, TODO G.3):
 ## the map's word for its side, its name ("" where none is known) and its new state.
 signal far_side(direction: String, name: String, state: String)
@@ -478,6 +479,7 @@ func swing(direction: String) -> void:
 	swung_at[direction] = now_ms()
 	swings += 1
 	draw(direction, value, true)
+	swung.emit(direction, value)
 
 ## Draws the door this way out of the body's room open or shut: the room's own leaf, and the
 ## leaf of the same door as the room beyond it built it -- the neighbour on that side, which

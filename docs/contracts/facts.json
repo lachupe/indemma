@@ -9828,6 +9828,27 @@
    "state": "open"
   },
   {
+   "id": "sound.thing",
+   "sees": "which sound a thing you handle, a door of your room and a moment of your character make: an item event's act and the matter of its item (its category, the metal words of armour), coins for a purchase or a sale, a door's swing by its baked leaf and material at its side of the room, a level gained and your death; items and doors each off by their own switch.",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/thing_sounds.gd:play",
+   "record": "data/audio/sound_catalogue.json item.*, door.*, note.coins, note.level_up, fight.death_you (on); assets/sounds/item, assets/sounds/door (store pack sounds)",
+   "readers": [
+    "src/runtime/audio/shot_voices.gd",
+    "src/runtime/audio/sound_catalogue.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/thing_sounds_smoke.gd",
+    "tests/test_sound_catalogue.py",
+    "tests/test_sound_levels.py"
+   ],
+   "drawn_check": "tests/thing_sounds_smoke.gd (made item events, deals, doors and moments: each sounds its own, a refused item none, each switch silences its group, a door sounds from its side)",
+   "ticket": "FEAT.550",
+   "state": "open"
+  },
+  {
    "id": "sound.skill",
    "sees": "which sound a skill used in sight makes and where (SkillSounds.skill_shot): a bash landing at the one bashed, a dodged bash at the basher who falls, a backstab at its victim, a rescuer's shout, a flee attempt, a bow nocked or aimed and a crossbow loaded at the shooter, any skill started (skill.use.<name>: hiding a rustle of leaves, tracking a scuff of the ground, a soft rustle where the skill has no sound of its own); from CombatFeed's typed events, never from game text; the player's own with no place, another's at its figure 6 dB quieter and dropped while more than four shot voices sound",
    "stage": "game runtime",

@@ -9,7 +9,8 @@ const DODGE: String = "blow.dodge"
 const HURT: String = "you.hurt"
 const CRY: String = "you.cry"
 const SCREAM: String = "you.scream"
-const EVENTS: Array[String] = [SWING, HIT, HARD, PARRY, DODGE, HURT, CRY, SCREAM, MobVoices.ATTACK, MobVoices.HURT,
+const FALL: String = "body.fall"
+const EVENTS: Array[String] = [SWING, HIT, HARD, PARRY, DODGE, HURT, CRY, SCREAM, FALL, MobVoices.ATTACK, MobVoices.HURT,
 	MobVoices.DEATH]
 const WOMAN: String = "woman"
 const MAN: String = "man"
@@ -149,6 +150,17 @@ func on_contact(event: Dictionary, attacker: EntityView, defender: EntityView, c
 
 func on_slain(event: Dictionary, fallen: EntityView) -> void:
 	speak(MobVoices.DEATH, TypedRead.text(event, "actor"), fallen, GROUPS)
+	var fall: ShotVoices.Shot = fall_shot(fallen)
+	if fall != null:
+		shots.play(fall)
+
+func fall_shot(fallen: EntityView) -> ShotVoices.Shot:
+	if fallen == null or (director != null and fallen == director.actor):
+		return null
+	var shot: ShotVoices.Shot = shot_on(FALL, OTHERS)
+	if shot != null:
+		shot.place = SoundPlace.figure(fallen)
+	return shot
 
 func voice_shot(moment: String, mob: String, figure: EntityView, involved: int, sounding: int, heavy: bool = false) -> ShotVoices.Shot:
 	if mobs == null or (involved == OTHERS and sounding > BUSY):

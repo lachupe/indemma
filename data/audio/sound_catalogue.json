@@ -341,16 +341,19 @@
   "bed.indoors": {
    "what": "room tone, muffled outside",
    "loop": true,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "beds/indoors.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0,
+   "gain_db": -8.0,
    "open_air": false,
-   "roofed": true
+   "roofed": true,
+   "source": "https://opengameart.org/content/windy-ambient-noise",
+   "licence": "CC0"
   },
   "bed.inn": {
    "what": "crowd murmur, mugs, a hearth fire",
@@ -700,13 +703,19 @@
   "fight.death_you": {
    "what": "your own death: a heavy fall and silence",
    "loop": false,
-   "source_first": "Kenney / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "fight/death_you_1.ogg"
+   ],
    "bus": "world",
    "priority": 5,
    "spatial": "self",
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "source": "https://kenney.nl/assets/impact-sounds",
+   "licence": "CC0",
+   "on": [
+    "moment.death.got"
+   ]
   },
   "fight.dodge": {
    "what": "swing whoosh past",
@@ -735,18 +744,27 @@
   "fight.fall": {
    "what": "heavy fall (death, bashed down)",
    "loop": false,
-   "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "fight/fall_1.ogg",
+    "fight/fall_2.ogg"
+   ],
    "bus": "world",
    "priority": 4,
    "spatial": "3d",
    "band": "low-mid",
-   "variants": 4,
+   "variants": 2,
    "random_pitch": 1.05,
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
+   "gain_db": -6.0,
+   "cooldown_s": 0.2,
+   "max_instances": 2,
+   "source": "https://kenney.nl/assets/impact-sounds and https://opengameart.org/content/rpg-sound-pack",
+   "licence": "CC0",
+   "on": [
+    "body.fall"
+   ],
+   "unit_size": 4.0,
+   "max_distance": 40.0
   },
   "fight.flee": {
    "what": "quick steps away",
@@ -2166,25 +2184,24 @@
   "note.coins": {
    "what": "coins: a sale or a purchase",
    "loop": false,
-   "source_first": "Kenney RPG Audio",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "item/coins_1.ogg",
+    "item/coins_2.ogg",
+    "item/coins_3.ogg"
+   ],
    "bus": "notify",
    "priority": 2,
    "spatial": "2d",
-   "gain_db": 0.0,
-   "visual": "the HUD line or effect icon that shows the same event"
-  },
-  "note.door": {
-   "what": "a door opening / closing / lock click",
-   "loop": false,
-   "source_first": "Kenney RPG Audio",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 5,
-   "spatial": "3d",
-   "gain_db": 0.0
+   "gain_db": -4.0,
+   "source": "https://kenney.nl/assets/rpg-audio and https://opengameart.org/content/rpg-sound-pack",
+   "licence": "CC0",
+   "on": [
+    "item.move.coins"
+   ],
+   "cooldown_s": 0.6,
+   "max_instances": 1,
+   "variants": 3
   },
   "note.drink": {
    "what": "gulps",
@@ -2269,14 +2286,20 @@
   "note.level_up": {
    "what": "a short fanfare (level gained); replaces MMapper's CC BY-NC level-up.mp3",
    "loop": false,
-   "source_first": "OpenGameArt CC0 jingles / Kenney",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "notify/level_up.ogg"
+   ],
    "bus": "notify",
    "priority": 4,
    "spatial": "2d",
    "gain_db": 0.0,
-   "visual": "the HUD line or effect icon that shows the same event"
+   "visual": "the HUD line or effect icon that shows the same event",
+   "source": "https://kenney.nl/assets/music-jingles",
+   "licence": "CC0",
+   "on": [
+    "moment.level.got"
+   ]
   },
   "note.tell": {
    "what": "a quiet ping for a tell to you",
@@ -2298,20 +2321,16 @@
    "cooldown_s": 1.0
   },
   "place.camp": {
-   "what": "a camp fire crackling",
+   "what": "nothing of its own: its lit fire sounds from where it burns (pt.fire)",
    "loop": true,
    "source_first": "OpenGameArt CC0",
-   "status": "chosen",
-   "files": [
-    "places/camp.ogg"
-   ],
+   "status": "silent",
+   "files": [],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": -3.0,
-   "source": "https://opengameart.org/content/fireplace-sound-loop",
-   "licence": "CC0"
+   "gain_db": -3.0
   },
   "place.den": {
    "what": "low growls and grumbles",
@@ -2463,64 +2482,79 @@
    "licence": "CC0"
   },
   "place.stable": {
-   "what": "a stable: horses snorting and shifting on straw, a hoof on a board, a far whinny",
+   "what": "a stable: straw, a hoof on a board; no snort or whinny found free",
    "loop": true,
-   "source_first": "OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "places/stable.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": -4.0
+   "gain_db": -6.0,
+   "source": "https://opengameart.org/content/windy-ambient-noise and https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud and https://kenney.nl/assets/impact-sounds and https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0"
   },
   "place.barracks": {
    "what": "a barracks or guardroom: mail clinking, a bench scraping, low talk, a far order",
    "loop": true,
-   "source_first": "OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "places/barracks.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": -4.0
+   "gain_db": -6.0,
+   "source": "https://opengameart.org/content/fireplace-sound-loop and https://opengameart.org/content/crowd-shoutingspeaking-ambience and https://opengameart.org/content/rpg-sound-pack and https://opengameart.org/content/68-workshop-sounds",
+   "licence": "CC0"
   },
   "place.guild": {
    "what": "a guild hall: a quiet room, a page turned, a practice blow next door, low talk",
    "loop": true,
-   "source_first": "OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "places/guild.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": -4.0
+   "gain_db": -6.0,
+   "source": "https://opengameart.org/content/fireplace-sound-loop and https://kenney.nl/assets/rpg-audio and https://kenney.nl/assets/impact-sounds",
+   "licence": "CC0"
   },
   "place.docks": {
    "what": "a quay: water knocking on piles and hulls, a rope creaking, a gull far off",
    "loop": true,
-   "source_first": "OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "places/docks.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": -4.0
+   "gain_db": -5.0,
+   "source": "https://opengameart.org/content/sea-and-river-wave-sounds and https://opengameart.org/content/tree-creaking and https://opengameart.org/content/solo-seagull-sound-effects",
+   "licence": "CC0"
   },
   "place.graveyard": {
    "what": "a graveyard: still air, wind in long grass, a far crow, no voices",
    "loop": true,
-   "source_first": "OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "places/graveyard.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": -4.0
+   "gain_db": -6.0,
+   "source": "https://opengameart.org/content/windy-ambient-noise and https://opengameart.org/content/crow-caw",
+   "licence": "CC0"
   },
   "pt.animals": {
    "what": "animal calls",
@@ -2543,20 +2577,26 @@
   "pt.bats": {
    "what": "bats squeaking and flapping",
    "loop": false,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "points/bats_1.ogg",
+    "points/bats_2.ogg",
+    "points/bats_3.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
-   "gain_db": 0.0,
+   "gain_db": -8.0,
    "unit_size": 3.0,
    "max_distance": 14.0,
    "interval_s": [
     8.0,
     40.0
-   ]
+   ],
+   "source": "https://opengameart.org/content/bat-screeches",
+   "licence": "CC0",
+   "variants": 3
   },
   "pt.bells": {
    "what": "bells or wind chimes",
@@ -2862,16 +2902,19 @@
   "pt.fire": {
    "what": "a fire crackling",
    "loop": true,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "points/fire.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
-   "gain_db": 0.0,
+   "gain_db": -4.0,
    "unit_size": 3.0,
-   "max_distance": 14.0
+   "max_distance": 14.0,
+   "source": "https://opengameart.org/content/fireplace-sound-loop",
+   "licence": "CC0"
   },
   "pt.footsteps_far": {
    "what": "shuffling footsteps somewhere",
@@ -2930,16 +2973,19 @@
   "pt.hiss": {
    "what": "a hiss",
    "loop": true,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "points/hiss.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
-   "gain_db": 0.0,
+   "gain_db": -10.0,
    "unit_size": 3.0,
-   "max_distance": 14.0
+   "max_distance": 14.0,
+   "source": "https://opengameart.org/content/30-cc0-sfx-loops",
+   "licence": "CC0"
   },
   "pt.hum": {
    "what": "a low hum",
@@ -2994,17 +3040,20 @@
   "pt.lava": {
    "what": "lava bubbling and hissing",
    "loop": true,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "points/lava.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
-   "gain_db": 0.0,
+   "gain_db": -4.0,
    "unit_size": 5.0,
    "max_distance": 24.0,
-   "fallback": "pt.bubbling"
+   "fallback": "pt.bubbling",
+   "source": "https://opengameart.org/content/boiling-water-loops",
+   "licence": "CC0"
   },
   "pt.leaves": {
    "what": "falling leaves rustle",
@@ -3023,17 +3072,20 @@
   "pt.marching": {
    "what": "marching feet far off",
    "loop": true,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "points/marching.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
-   "gain_db": 0.0,
+   "gain_db": -6.0,
    "unit_size": 6.0,
    "max_distance": 40.0,
-   "fallback": "pt.footsteps_far"
+   "fallback": "pt.footsteps_far",
+   "source": "https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0"
   },
   "pt.mining": {
    "what": "picks on rock",
@@ -3098,66 +3150,82 @@
   "pt.rumble": {
    "what": "a deep rumble",
    "loop": true,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "points/rumble.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
-   "gain_db": 0.0,
+   "gain_db": -4.0,
    "unit_size": 3.0,
-   "max_distance": 14.0
+   "max_distance": 14.0,
+   "source": "https://opengameart.org/content/rumble-fx",
+   "licence": "CC0"
   },
   "pt.rustling": {
    "what": "rustling in undergrowth",
    "loop": true,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "points/rustling.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
-   "gain_db": 0.0,
+   "gain_db": -8.0,
    "unit_size": 3.0,
-   "max_distance": 14.0
+   "max_distance": 14.0,
+   "source": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud",
+   "licence": "CC0"
   },
   "pt.scratching": {
    "what": "scratching",
    "loop": false,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "points/scratching_1.ogg",
+    "points/scratching_2.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
-   "gain_db": 0.0,
+   "gain_db": -10.0,
    "unit_size": 3.0,
    "max_distance": 14.0,
    "interval_s": [
     8.0,
     40.0
-   ]
+   ],
+   "source": "https://opengameart.org/content/68-workshop-sounds",
+   "licence": "CC0",
+   "variants": 2
   },
   "pt.screech": {
    "what": "a screech now and then",
    "loop": false,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "points/screech_1.ogg",
+    "points/screech_2.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
-   "gain_db": 0.0,
+   "gain_db": -8.0,
    "unit_size": 3.0,
    "max_distance": 14.0,
    "interval_s": [
     8.0,
     40.0
-   ]
+   ],
+   "source": "https://opengameart.org/content/80-cc0-creature-sfx",
+   "licence": "CC0",
+   "variants": 2
   },
   "pt.sheep": {
    "what": "sheep",
@@ -3213,20 +3281,25 @@
   "pt.squeaks": {
    "what": "rats squeaking",
    "loop": false,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "points/squeaks_1.ogg",
+    "points/squeaks_2.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "calls",
-   "gain_db": 0.0,
+   "gain_db": -12.0,
    "unit_size": 3.0,
    "max_distance": 14.0,
    "interval_s": [
     8.0,
     40.0
-   ]
+   ],
+   "source": "https://opengameart.org/content/squeaky-rat",
+   "licence": "CC0",
+   "variants": 2
   },
   "pt.stream": {
    "what": "a stream or river running",
@@ -3267,17 +3340,20 @@
   "pt.tavern": {
    "what": "laughter, a busy room",
    "loop": true,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "points/tavern.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
-   "gain_db": 0.0,
+   "gain_db": -6.0,
    "unit_size": 4.0,
    "max_distance": 20.0,
-   "fallback": "pt.voices"
+   "fallback": "pt.voices",
+   "source": "https://opengameart.org/content/crowd-shoutingspeaking-ambience",
+   "licence": "CC0"
   },
   "pt.torch": {
    "what": "torches fluttering, quiet",
@@ -3315,16 +3391,19 @@
   "pt.voices": {
    "what": "distant voices, indistinct",
    "loop": true,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "points/voices.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
-   "gain_db": 0.0,
+   "gain_db": -8.0,
    "unit_size": 3.0,
-   "max_distance": 14.0
+   "max_distance": 14.0,
+   "source": "https://opengameart.org/content/crowd-shoutingspeaking-ambience",
+   "licence": "CC0"
   },
   "pt.waterfall": {
    "what": "a waterfall, loud near",
@@ -3379,17 +3458,20 @@
   "pt.wind_howl": {
    "what": "wind howling through a gap",
    "loop": true,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "points/wind_howl.ogg"
+   ],
    "bus": "ambience",
    "priority": 2,
    "spatial": "3d",
    "emitter": "nearest",
-   "gain_db": 0.0,
+   "gain_db": -8.0,
    "unit_size": 5.0,
    "max_distance": 26.0,
-   "fallback": "pt.wind_gust"
+   "fallback": "pt.wind_gust",
+   "source": "https://opengameart.org/content/windy-ambient-noise",
+   "licence": "CC0"
   },
   "pt.wings": {
    "what": "wing beats",
@@ -3469,27 +3551,33 @@
   "weather.snow": {
    "what": "snowfall hush",
    "loop": true,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "beds/snowfall.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
-   "gain_db": 0.0
+   "gain_db": -6.0,
+   "source": "https://opengameart.org/content/windy-ambient-noise",
+   "licence": "CC0"
   },
   "weather.storm": {
    "what": "heavy rain, thunder rolls",
    "loop": true,
-   "source_first": "Sonniss GDC bundle / Pixabay / Freesound CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "chosen",
+   "files": [
+    "beds/storm.ogg"
+   ],
    "bus": "ambience",
    "priority": 1,
    "spatial": "2d",
    "fade_s": 5.0,
    "gain_db": 0.0,
-   "fallback": "weather.rain"
+   "fallback": "weather.rain",
+   "source": "https://opengameart.org/content/rain-long-thunder",
+   "licence": "CC0"
   },
   "weather.thunder": {
    "what": "a thunder clap",
@@ -4601,11 +4689,353 @@
    "on": [
     "ui.alert"
    ]
+  },
+  "item.light": {
+   "what": "a small thing picked up, put away or dropped",
+   "status": "chosen",
+   "files": [
+    "item/light_1.ogg",
+    "item/light_2.ogg",
+    "item/light_3.ogg"
+   ],
+   "gain_db": -6.0,
+   "source": "https://kenney.nl/assets/rpg-audio and https://opengameart.org/content/rpg-sound-pack",
+   "licence": "CC0",
+   "loop": false,
+   "bus": "world",
+   "priority": 2,
+   "band": "wide",
+   "random_pitch": 1.05,
+   "cooldown_s": 0.6,
+   "max_instances": 1,
+   "on": [
+    "item.move"
+   ],
+   "spatial": "self",
+   "variants": 3
+  },
+  "item.metal": {
+   "what": "a weapon or a metal thing picked up, put away or dropped",
+   "status": "chosen",
+   "files": [
+    "item/metal_1.ogg",
+    "item/metal_2.ogg",
+    "item/metal_3.ogg"
+   ],
+   "gain_db": -6.0,
+   "source": "https://opengameart.org/content/rpg-sound-pack",
+   "licence": "CC0",
+   "loop": false,
+   "bus": "world",
+   "priority": 2,
+   "band": "wide",
+   "random_pitch": 1.05,
+   "cooldown_s": 0.6,
+   "max_instances": 1,
+   "on": [
+    "item.move.metal"
+   ],
+   "spatial": "self",
+   "variants": 3
+  },
+  "item.cloth": {
+   "what": "clothing or a bag picked up, put away or dropped",
+   "status": "chosen",
+   "files": [
+    "item/cloth_1.ogg",
+    "item/cloth_2.ogg",
+    "item/cloth_3.ogg"
+   ],
+   "gain_db": -6.0,
+   "source": "https://opengameart.org/content/rpg-sound-pack and https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "loop": false,
+   "bus": "world",
+   "priority": 2,
+   "band": "wide",
+   "random_pitch": 1.05,
+   "cooldown_s": 0.6,
+   "max_instances": 1,
+   "on": [
+    "item.move.cloth"
+   ],
+   "spatial": "self",
+   "variants": 3
+  },
+  "item.wield": {
+   "what": "a blade drawn as you wield it",
+   "status": "chosen",
+   "files": [
+    "item/wield_1.ogg",
+    "item/wield_2.ogg",
+    "item/wield_3.ogg"
+   ],
+   "gain_db": -6.0,
+   "source": "https://opengameart.org/content/medieval-sound-effects-weapon-textures and https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "loop": false,
+   "bus": "world",
+   "priority": 2,
+   "band": "wide",
+   "random_pitch": 1.05,
+   "cooldown_s": 0.6,
+   "max_instances": 1,
+   "on": [
+    "item.wield"
+   ],
+   "spatial": "self",
+   "variants": 3
+  },
+  "item.mail": {
+   "what": "metal armour put on or taken off",
+   "status": "chosen",
+   "files": [
+    "item/mail_1.ogg",
+    "item/mail_2.ogg",
+    "item/mail_3.ogg"
+   ],
+   "gain_db": -6.0,
+   "source": "https://opengameart.org/content/rpg-sound-pack",
+   "licence": "CC0",
+   "loop": false,
+   "bus": "world",
+   "priority": 2,
+   "band": "wide",
+   "random_pitch": 1.05,
+   "cooldown_s": 0.6,
+   "max_instances": 1,
+   "on": [
+    "item.wear.metal"
+   ],
+   "spatial": "self",
+   "variants": 3
+  },
+  "item.dress": {
+   "what": "clothes, belts and jewels put on or taken off",
+   "status": "chosen",
+   "files": [
+    "item/dress_1.ogg",
+    "item/dress_2.ogg",
+    "item/dress_3.ogg"
+   ],
+   "gain_db": -6.0,
+   "source": "https://kenney.nl/assets/rpg-audio and https://opengameart.org/content/rpg-sound-pack",
+   "licence": "CC0",
+   "loop": false,
+   "bus": "world",
+   "priority": 2,
+   "band": "wide",
+   "random_pitch": 1.05,
+   "cooldown_s": 0.6,
+   "max_instances": 1,
+   "on": [
+    "item.wear"
+   ],
+   "spatial": "self",
+   "variants": 3
+  },
+  "door.wood.open": {
+   "what": "a wooden door opens",
+   "status": "chosen",
+   "files": [
+    "door/wood_open_1.ogg",
+    "door/wood_open_2.ogg"
+   ],
+   "gain_db": -3.0,
+   "source": "https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "loop": false,
+   "bus": "world",
+   "priority": 3,
+   "band": "wide",
+   "random_pitch": 1.05,
+   "cooldown_s": 0.1,
+   "max_instances": 2,
+   "on": [
+    "door",
+    "door.wood.open"
+   ],
+   "spatial": "3d",
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "variants": 2
+  },
+  "door.wood.close": {
+   "what": "a wooden door closes",
+   "status": "chosen",
+   "files": [
+    "door/wood_close_1.ogg",
+    "door/wood_close_2.ogg",
+    "door/wood_close_3.ogg"
+   ],
+   "gain_db": -3.0,
+   "source": "https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "loop": false,
+   "bus": "world",
+   "priority": 3,
+   "band": "wide",
+   "random_pitch": 1.05,
+   "cooldown_s": 0.1,
+   "max_instances": 2,
+   "on": [
+    "door.wood.close"
+   ],
+   "spatial": "3d",
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "variants": 3
+  },
+  "door.gate.open": {
+   "what": "an iron gate or grate opens",
+   "status": "chosen",
+   "files": [
+    "door/gate_open_1.ogg"
+   ],
+   "gain_db": -3.0,
+   "source": "https://kenney.nl/assets/rpg-audio and https://kenney.nl/assets/impact-sounds",
+   "licence": "CC0",
+   "loop": false,
+   "bus": "world",
+   "priority": 3,
+   "band": "wide",
+   "random_pitch": 1.05,
+   "cooldown_s": 0.1,
+   "max_instances": 2,
+   "on": [
+    "door.gate.open"
+   ],
+   "spatial": "3d",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "door.gate.close": {
+   "what": "an iron gate or grate falls shut",
+   "status": "chosen",
+   "files": [
+    "door/gate_close_1.ogg"
+   ],
+   "gain_db": -3.0,
+   "source": "https://kenney.nl/assets/rpg-audio and https://kenney.nl/assets/impact-sounds",
+   "licence": "CC0",
+   "loop": false,
+   "bus": "world",
+   "priority": 3,
+   "band": "wide",
+   "random_pitch": 1.05,
+   "cooldown_s": 0.1,
+   "max_instances": 2,
+   "on": [
+    "door.gate.close"
+   ],
+   "spatial": "3d",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "door.portcullis": {
+   "what": "a portcullis on its chains, up or down",
+   "status": "chosen",
+   "files": [
+    "door/portcullis_1.ogg",
+    "door/portcullis_2.ogg"
+   ],
+   "gain_db": -3.0,
+   "source": "https://opengameart.org/content/chain-winch-sounds",
+   "licence": "CC0",
+   "loop": false,
+   "bus": "world",
+   "priority": 3,
+   "band": "wide",
+   "random_pitch": 1.05,
+   "cooldown_s": 0.1,
+   "max_instances": 2,
+   "on": [
+    "door.portcullis"
+   ],
+   "spatial": "3d",
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "variants": 2
+  },
+  "door.stone": {
+   "what": "a door of stone or rock grinding",
+   "status": "chosen",
+   "files": [
+    "door/stone_1.ogg"
+   ],
+   "gain_db": -3.0,
+   "source": "https://opengameart.org/content/rumble-fx",
+   "licence": "CC0",
+   "loop": false,
+   "bus": "world",
+   "priority": 3,
+   "band": "wide",
+   "random_pitch": 1.05,
+   "cooldown_s": 0.1,
+   "max_instances": 2,
+   "on": [
+    "door.stone"
+   ],
+   "spatial": "3d",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "door.growth": {
+   "what": "a way through growth pushed open or falling shut",
+   "status": "chosen",
+   "files": [
+    "step/leaves_1.ogg",
+    "step/leaves_2.ogg"
+   ],
+   "gain_db": -3.0,
+   "source": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud",
+   "licence": "CC0",
+   "loop": false,
+   "bus": "world",
+   "priority": 3,
+   "band": "wide",
+   "random_pitch": 1.05,
+   "cooldown_s": 0.1,
+   "max_instances": 2,
+   "on": [
+    "door.growth"
+   ],
+   "spatial": "3d",
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "variants": 2
+  },
+  "door.cloth": {
+   "what": "a curtain or a tent flap",
+   "status": "chosen",
+   "files": [
+    "item/cloth_1.ogg",
+    "item/cloth_2.ogg",
+    "item/cloth_3.ogg"
+   ],
+   "gain_db": -3.0,
+   "source": "https://opengameart.org/content/rpg-sound-pack and https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "loop": false,
+   "bus": "world",
+   "priority": 3,
+   "band": "wide",
+   "random_pitch": 1.05,
+   "cooldown_s": 0.1,
+   "max_instances": 2,
+   "on": [
+    "door.cloth"
+   ],
+   "spatial": "3d",
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "variants": 3
   }
  },
  "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice. `stingers` (FEAT.553, BedStingers): the occasional single sounds of the bed that plays, each row a pt.* `sound` heard about every `every_s` seconds and never within `gap_s` of the last, at a random bearing `near` to `far` metres from the listener, `span_s` seconds of a looped file faded in and out (0: the whole one-shot), `when` any, day or night, `weather` any, dry (not under rain, storm or snow) or wet, `seasons` the seasons it is heard in (none or an unknown season: all; WorldClock.season), `gain_db` on top of the sound's own; played as PointSounds calls on the Ambience bus; a bed that falls back plays its fallback's stingers. Settings > Sound > Occasional sounds and `#audio mute occasional` switch the layer, and each stinger sound has its own switch (`#audio mute pt.crow`, SoundSettings STINGERS_OFF).",
  "_points": "FEAT.531: a pt.* id sounds from a place: `emitter` nearest (a loop, one voice per id at the source nearest the listener, six at most, the quietest at the listener dropped) or calls (one-shots at a random bearing 6 to 14 from the listener every `interval_s` [min, max] seconds while the body's room or a next room has the row, two at once); `unit_size` and `max_distance` in world units, both doubled for a row the words call loud. Drawn sources (fire, torch, lava, waterfall, drips, spray, leaves) sound where their node is (SoundMarks); the rest from data/audio/room_sounds.json.gz `points` (tools/readings_sound.py), placed by the reading's side. All on the Ambience bus: the ambience toggle and slider act on them (Fable, S4).",
  "_places": "FEAT.564: place.* is the bed of what a place is, played over the land bed (BedPlayer's Place layer, PlaceBed): whole in the place, at three tenths one exit away; `night_db` is added by the dark. Which room plays which: `places` in data/audio/room_sounds.json.gz (tools/readings_sound.py place_of): the reading's place kind and the words of the room's name first, else the room's MUME flags in the map seed (RENT an inn; SHOP, FOOD_SHOP, WEAPON_SHOP, ARMOUR_SHOP a shop; STABLE, PET_SHOP a stable; the guild flags a guild; FERRY a quay). A wanted place with no file is silent in its room until its recording comes.",
  "_mobs": "FEAT.551: mob.<voice>.<moment> is a mob's cry on its swing (attack), when a blow lands on it (hurt) and when it dies (death), played at the mob by FightSounds; the voice comes from the mob's race (data/audio/mob_cries.json, MobVoices); a voice without a moment of its own takes its kind's by the event's prefix (mob.death.beast.bear plays mob.beast.death). A blow at the hard-blow threshold is a heavy hurt, mob.hurt.<voice>.heavy: the voice's hurt cry, louder, lower and never resting, until a voice has a heavy take of its own.",
- "_skills": "FEAT.584: skill.* is a skill used in sight, played by SkillSounds from the typed fight events (bash, a dodged bash, backstab, rescue, flee, a missile weapon made ready, any skill started as skill.use.<name>, with its own row for hide and track); the player's own with no place, another's at its figure."
+ "_skills": "FEAT.584: skill.* is a skill used in sight, played by SkillSounds from the typed fight events (bash, a dodged bash, backstab, rescue, flee, a missile weapon made ready, any skill started as skill.use.<name>, with its own row for hide and track); the player's own with no place, another's at its figure.",
+ "_things": "item.* and note.coins are things you handle and coins, door.* the doors of your room, played by ThingSounds from CharItems.item_event, TradeState.deal_seen and DoorState.swung; moment.<key>.<phase> is CharMoments. The matter in an event is the item category (or the metal words of armour) and the leaf or material of the baked door."
 }

@@ -173,7 +173,7 @@ func marked(window: MapWindow, reached: Dictionary[String, int]) -> Array[Source
 func rows_of(map: MapCatalogue, id: String) -> Array:
 	return TypedRead.arr(points, RoomKey.of(map, id, RoomKey.Purpose.PORTABLE))
 
-func floor_of(window: MapWindow, id: String) -> float:
+static func floor_of(window: MapWindow, id: String) -> float:
 	var view: MapRoomView = window.view_of(id)
 	if view != null:
 		return view.global_position.y + FigureWalk.offset_of(view)

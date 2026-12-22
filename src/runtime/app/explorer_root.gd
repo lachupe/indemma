@@ -24,6 +24,7 @@ static func add_features(explorer: MapExplorer) -> void:
 	var inventory: Node = preload("res://src/runtime/hud/inventory.gd").new()
 	explorer.add_feature(inventory)
 	var char_items: CharItemsScript = inventory.get("char_items")
+	explorer.contexts.ui.sound.things.bind_items(char_items)
 	char_items.equipment_changed.connect(func(items: Array) -> void:
 		var light: Dictionary = RoomOccupantsBodies.set_player_equipment(explorer.occupants, items, [explorer.ghost], explorer.readers.classifier())
 		explorer.lighting.set_carried_light_color(MapExplorer.CarriedLight.light_color(light)))
@@ -40,6 +41,7 @@ static func add_features(explorer: MapExplorer) -> void:
 	var door_state: Node = preload("res://src/runtime/features/door_state.gd").new()
 	explorer.add_feature(door_state)
 	explorer.readers.doors = door_state
+	explorer.contexts.ui.sound.things.bind_doors(door_state)
 	explorer.readers.use_clock()
 	explorer.add_feature(FarWays.new())
 	var live_capture := LiveCapture.new()
