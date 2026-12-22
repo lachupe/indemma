@@ -5,16 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "mume-c6"
+owner: "C++ libraries review and sync"
 verification: {"scenario": "A purchase sent behind an unanswered command reports the purchase's own reply; an unrelated line with a prompt never ends a trade step; an unclear answer never reads as a failed purchase"}
 topic_plan: "self"
 fast_check: "indemma-libs ctest -R TestCommandRunner"
 deep_check: "indemma-libs ctest, 32 suites"
-implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "mume-c6"]
-stage: "in-progress"
-branch: "fix/1331-reply-order-1222"
+implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync", "mume-c6"]
+stage: "handed-over"
+branch: "fix/logoff-rent-1222@8916d5a818"
 worktree: "mume3d-libs-1331"
-assignment: {"session": "650beea8-1922-568e-b4e9-39c31cd8a06e", "name": "mume-c6", "machine": "archalpha", "worktree": "mume3d-libs-1331", "branch": "fix/1331-reply-order-1222", "started": "2026-12-21T23:05:30Z"}
+stage_note: "Core half: indemma-libs 516bdb82. Both handed to the coordinator after the 26.12 package"
+assignment: {"session": "650beea8-1922-568e-b4e9-39c31cd8a06e", "name": "C++ libraries review and sync", "machine": "archalpha", "worktree": "mume3d-libs-1331", "branch": "fix/logoff-rent-1222@8916d5a818", "started": "2026-12-22T02:32:09Z"}
 ---
 
 # FIX.1331 — A trade click can take another command's reply for its own, so a second click buys twice; skipped replies name the wrong spell, skill or label
