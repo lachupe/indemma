@@ -151,6 +151,7 @@ Check the ticket and later decisions before reopening an old item.
   and the room data the map mode allows are ready before play (0469).
 - Shader kinds whose feature is on compile before entry (0478); a changed choice compiles on Apply (0478). LET ME IN is hidden,
   every start waits for its warm-up (0478). Minimum warms the minimal set; only the adapter rule for failing cards and the safe start turn warm-up off (0478).
+- The sky draws one flat cloud layer; volumetric clouds and the Sky clouds row are retired, and an old stored choice is ignored (0527).
 - Spare scenery time is shared by nearness and waiting age; commands and text come first (0463). A still view with much waiting may
   target a 40 ms frame (0463).
 - Lighting controls show the active result and its cost (0372). First-run settings follow hardware (0465). Render resolution is

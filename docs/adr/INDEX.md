@@ -127,7 +127,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0206 — The Fable adviser role of ADR 0160 stands; an older "no Fable" note is void](0206-the-fable-adviser-role-of-adr-0160-stands.md) · accepted · process, agents
 - [0209 — The logo screen stays until a character is in; online Play waits until the world can run](0209-the-logo-screen-stays-until-a-character-is-in-online-play-waits-until.md) · accepted · start-up, release, ui, launcher
 - [0472 — Bake results live in one local piece store; a kept result is keyed by everything it read, and each kind has one writer](0472-bake-results-live-in-one-local-piece-store-a-kept-result-is-keyed-by-e.md) · accepted · bake, architecture, store, release
-- [0478 — Every shader kind a start can draw compiles before the player enters; a warm start is proven by its stamp](0478-every-shader-kind-a-start-can-draw-compiles-before-the-player-enters-a.md) · accepted · start-up, render, shaders, perf, graphics
+- [0478 — Every shader kind a start can draw compiles before the player enters; a warm start is proven by its stamp](0478-every-shader-kind-a-start-can-draw-compiles-before-the-player-enters-a.md) · accepted, revised in part by 0527 · start-up, render, shaders, perf, graphics
+- [0527 — Volumetric sky clouds are retired; the sky draws one flat cloud layer](0527-volumetric-sky-clouds-are-retired-the-sky-draws-one-flat-cloud-layer.md) · accepted · render, shaders, sky, graphics, perf
 - [0469 — Models, rooms and the minimap are ready before Play, and stay in memory](0469-models-rooms-and-the-minimap-are-ready-before-play-and-stay-in-memory.md) · accepted · memory, perf, streaming, start-up, hud
 - [0463 — Commands and text come first in every frame; scenery takes what is left, and is judged by both](0463-commands-and-text-come-first-in-every-frame-scenery-takes-what-is-left.md) · accepted · perf, input, streaming, combat, link, architecture
 - [0255 — A room is keyed by its server id, else its MMapper id; never by the map file's hash or the room's words](0255-a-room-is-keyed-by-its-server-id-else-its-mmapper-id-never-by-the-map-hash.md) · accepted · overlays, keys, mmapper, architecture
@@ -384,7 +385,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **fonts**: 0341, 0489
 - **gems**: 0318
 - **goals**: 0417
-- **graphics**: 0478
+- **graphics**: 0478, 0527
 - **ground**: 0498
 - **growth**: 0498
 - **guide**: 0301, 0489
@@ -424,7 +425,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **overlays**: 0010, 0255, 0471, 0487
 - **palette**: 0301, 0342, 0489
 - **pandora**: 0005, 0471
-- **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525
+- **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527
 - **performance**: 0031, 0484
 - **pictures**: 0070
 - **placement**: 0133, 0151, 0163, 0210, 0425, 0498
@@ -438,7 +439,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **readings**: 0047, 0055, 0060, 0103, 0107, 0120, 0456, 0471, 0498, 0499
 - **references**: 0075, 0124
 - **release**: 0181, 0183, 0193, 0196, 0197, 0198, 0209, 0220, 0221, 0254, 0274, 0296, 0312, 0457, 0464, 0465, 0468, 0472, 0474, 0475, 0477
-- **render**: 0271, 0465, 0477, 0478
+- **render**: 0271, 0465, 0477, 0478, 0527
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377
 - **repositories**: 0470, 0514
 - **requests**: 0438
@@ -452,11 +453,12 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **security**: 0468
 - **sessions**: 0306, 0340, 0345, 0353, 0365, 0366, 0379, 0390, 0391, 0392, 0411, 0412, 0418, 0441, 0442, 0448, 0455, 0507, 0509, 0510, 0512, 0516, 0519
 - **settings**: 0301, 0342, 0344, 0372, 0393, 0435, 0489, 0491
-- **shaders**: 0312, 0350, 0465, 0478
+- **shaders**: 0312, 0350, 0465, 0478, 0527
 - **sheet**: 0246
 - **sides**: 0003, 0041, 0050, 0135, 0311, 0331, 0499, 0505
 - **sight**: 0311
 - **skills**: 0160, 0161, 0253, 0507
+- **sky**: 0527
 - **solver**: 0466
 - **sound**: 0275, 0380
 - **spaces**: 0002, 0144, 0495, 0502

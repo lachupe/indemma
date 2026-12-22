@@ -1,5 +1,5 @@
 # 0478 — Every shader kind a start can draw compiles before the player enters; a warm start is proven by its stamp
-Status: accepted
+Status: accepted, revised in part by 0527
 Date: 2026-12-21   Decided by: the user (source decisions 2026-12-04 to 2026-12-17); the feature table by its session, from the user's words
 Tags: start-up, render, shaders, perf, graphics   Tickets: FEAT.422, FIX.821, PERF.18, PERF.126, PERF.132, PERF.133
 
@@ -19,8 +19,8 @@ Note: Accepted (merges six accepted decisions; no new rule).
 2. The needs table holds `heavy` (compiles last, alone in its batch, not kicked ahead) and `{"feature": NAME}`. There is no
    `place` and no `setting` need. The owners' rows in `data/render/warm_kinds.json` are regenerated whole by
    `tools/warm_kinds.sh`; `warm_kinds_smoke` fails when a row and its owner differ. (from 0419, 0420)
-3. A Graphics row's choice is a feature in one table, `FeatureGroups.CHOICES`: water plain or SSR, flat or volumetric clouds,
-   classic or enhanced atmosphere. It is the feature the renderer actually draws (`shown_word`: water low on Compatibility is
+3. A Graphics row's choice is a feature in one table, `FeatureGroups.CHOICES`: water plain or SSR, classic or enhanced
+   atmosphere (the clouds pair was retired by 0527). It is the feature the renderer actually draws (`shown_word`: water low on Compatibility is
    plain). Owners tag their kinds through `warm_drawn()`. A start compiles the chosen features only. (from 0420)
 4. The scope (minimum, laptop, full) decides only the screen-wide lighting groups at start; on Minimum it is `minimum`, without
    them. The choices of 3 compile on any scope. (from 0420, 0410)
