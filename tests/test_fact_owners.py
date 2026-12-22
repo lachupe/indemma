@@ -5,6 +5,7 @@ a file that says it copies a rule and is no registered mirror is red. Rules any 
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -251,6 +252,11 @@ class ShaderCompileRows(FactRegistry, unittest.TestCase):
         ("render.global_features", "src/runtime/planted.gd", "RenderingServer.directional_shadow_atlas_set_size(4096, true)"),
         ("render.global_features", "src/runtime/planted.gd", 'var mesh = ClassDB.instantiate("TextMesh")'),
         ("render.global_features", "src/runtime/planted.gd", "sub.own_world_3d = true"),
+        ("render.base_materials", "src/runtime/planted.gd", "sprite.transparent = false"),
+        ("render.global_features", "src/runtime/planted.gd", "sun.set_shadow(true)"),
+        ("render.global_features", "src/runtime/planted.gd", "sub.set_use_own_world_3d(true)"),
+        ("render.base_materials", "src/runtime/planted.gd", "m.stencil_reference = 3"),
+        ("render.base_materials", "src/runtime/planted.gd", 'm.call("set_flag", BaseMaterial3D.FLAG_UNSHADED, true)'),
         ("render.global_features", "src/runtime/planted.tscn", '[node name="Probe" type="ReflectionProbe" parent="."]'),
     )
     GREEN = (
@@ -267,6 +273,11 @@ class ShaderCompileRows(FactRegistry, unittest.TestCase):
         "environment.glow_enabled = false",
         'if material.shader.resource_path.ends_with("way_piece.gdshader"):',
         'const WATER := preload("res://src/runtime/world/shaders/water_surface.gdshader")',
+        "get_window().transparent_bg = true",
+        "sun.set_shadow(false)",
+        "glow.set_shadow_enabled(true)",
+        'm.call("set_emission_enabled", true)',
+        "if m.stencil_reference == 3:",
     )
 
     def all_rows(self):
@@ -287,6 +298,41 @@ class ShaderCompileRows(FactRegistry, unittest.TestCase):
             with self.subTest(green=line):
                 self.put("src/runtime/planted.gd", line + "\n")
                 self.assertEqual(facts.problems(self.root, data), [])
+
+
+class WhatGitWouldCommit(unittest.TestCase):
+    LOOK = '[sub_resource type="StandardMaterial3D" id="1"]\n'
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix="fact_owners_git_")
+        self.addCleanup(shutil.rmtree, self.root)
+        subprocess.run(["git", "init", "-q", self.root], check=True)
+        self.put("src/grid.gd", "const LEVEL: float = 4.6\n")
+        registry = {entry["id"]: entry for entry in facts.load(ROOT)["rows"]}
+        rule = next(rule for rule in registry["render.base_materials"]["forbid"] if rule.get("files"))
+        self.data = {"rows": [row(id="render.base_materials", forbid=[dict(rule, known=[])])], "unchecked_ceiling": 1}
+
+    def put(self, rel, text):
+        path = os.path.join(self.root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as handle:
+            handle.write(text)
+
+    def test_a_material_in_an_ignored_folder_is_green(self):
+        self.put(".gitignore", "assets/murals/\n")
+        self.put("assets/murals/look.tres", self.LOOK)
+        self.assertEqual(facts.problems(self.root, self.data), [])
+
+    def test_the_same_material_not_ignored_is_red(self):
+        self.put("assets/murals/look.tres", self.LOOK)
+        found = facts.problems(self.root, self.data)
+        self.assertEqual(len(found), 1, found)
+        self.assertTrue(found[0].startswith("render.base_materials: assets/murals/look.tres copies it at line 1 "), found[0])
+
+    def test_a_material_in_a_gdignore_folder_is_green(self):
+        self.put("assets/raw/.gdignore", "")
+        self.put("assets/raw/look.tres", self.LOOK)
+        self.assertEqual(facts.problems(self.root, self.data), [])
 
 
 class Registry(unittest.TestCase):

@@ -13738,7 +13738,7 @@
      "removed_by": "PERF.143 (every base material comes from MaterialLibrary's shared kinds; the per-node copies deleted)"
     },
     {
-     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\b(?!((ao|metallic|refraction)_texture_channel|billboard|shaded|double_sided|alpha_cut|no_depth_test|fixed_size|texture_filter|texture_repeat|alpha_antialiasing_mode)\\b)\\w+\\s*=\\s*(BaseMaterial3D|StandardMaterial3D|ORMMaterial3D)\\.[A-Z]|\\.set_(flag|feature)\\(\\s*(BaseMaterial3D|StandardMaterial3D|ORMMaterial3D)\\.|\\bset_(billboard_mode|transparency|shading_mode|cull_mode|blend_mode|depth_draw_mode|depth_test|diffuse_mode|specular_mode|detail_uv|detail_blend_mode|emission_operator|distance_fade|roughness_texture_channel|stencil_mode|stencil_compare|stencil_flags|grow_enabled|proximity_fade_enabled|heightmap_deep_parallax(_flip_binormal|_flip_tangent)?)\\(|\\.set(_deferred|_indexed)?\\(\\s*&?[\"'](billboard_mode|transparency|shading_mode|cull_mode|blend_mode|depth_draw_mode|depth_test|diffuse_mode|specular_mode|detail_uv_layer|detail_blend_mode|emission_operator|distance_fade_mode|roughness_texture_channel|stencil_mode|stencil_compare|stencil_flags)[\"']|\\[\\s*&?[\"'](billboard_mode|transparency|shading_mode|cull_mode|blend_mode|depth_draw_mode|depth_test|diffuse_mode|specular_mode|detail_uv_layer|detail_blend_mode|emission_operator|distance_fade_mode|roughness_texture_channel|stencil_mode|stencil_compare|stencil_flags)[\"']\\s*\\]\\s*=(?!=)|\\.call(_deferred)?\\(\\s*&?[\"']set_(billboard_mode|transparency|shading_mode|cull_mode|blend_mode|depth_draw_mode|depth_test|diffuse_mode|specular_mode|detail_uv_layer|detail_blend_mode|emission_operator|distance_fade_mode|roughness_texture_channel|stencil_mode|stencil_compare|stencil_flags)[\"'])",
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\b(?!((ao|metallic|refraction)_texture_channel|billboard|shaded|double_sided|alpha_cut|no_depth_test|fixed_size|texture_filter|texture_repeat|alpha_antialiasing_mode|transparent)\\b)\\w+\\s*=\\s*(BaseMaterial3D|StandardMaterial3D|ORMMaterial3D)\\.[A-Z]|\\.set_(flag|feature)\\(\\s*(BaseMaterial3D|StandardMaterial3D|ORMMaterial3D)\\.|\\bset_(billboard_mode|transparency|shading_mode|cull_mode|blend_mode|depth_draw_mode|depth_test|diffuse_mode|specular_mode|detail_uv|detail_blend_mode|emission_operator|distance_fade|roughness_texture_channel|stencil_mode|stencil_compare|stencil_flags|stencil_reference|grow_enabled|proximity_fade_enabled|heightmap_deep_parallax(_flip_binormal|_flip_tangent)?)\\(|\\.stencil_reference\\s*=(?!=)|\\.set(_deferred|_indexed)?\\(\\s*&?[\"'](billboard_mode|transparency|shading_mode|cull_mode|blend_mode|depth_draw_mode|depth_test|diffuse_mode|specular_mode|detail_uv_layer|detail_blend_mode|emission_operator|distance_fade_mode|roughness_texture_channel|stencil_mode|stencil_compare|stencil_flags|stencil_reference)[\"']|\\[\\s*&?[\"'](billboard_mode|transparency|shading_mode|cull_mode|blend_mode|depth_draw_mode|depth_test|diffuse_mode|specular_mode|detail_uv_layer|detail_blend_mode|emission_operator|distance_fade_mode|roughness_texture_channel|stencil_mode|stencil_compare|stencil_flags|stencil_reference)[\"']\\s*\\]\\s*=(?!=)|\\.call(_deferred)?\\(\\s*&?[\"'](set_(billboard_mode|transparency|shading_mode|cull_mode|blend_mode|depth_draw_mode|depth_test|diffuse_mode|specular_mode|detail_uv|detail_blend_mode|emission_operator|distance_fade|roughness_texture_channel|stencil_mode|stencil_compare|stencil_flags|stencil_reference|grow_enabled|proximity_fade_enabled|heightmap_deep_parallax(_flip_binormal|_flip_tangent)?|flag|feature))[\"'])",
      "sample": [
       "material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA",
       "\tshading_mode = StandardMaterial3D.SHADING_MODE_UNSHADED",
@@ -13747,7 +13747,10 @@
       "m.set_cull_mode(BaseMaterial3D.CULL_DISABLED)",
       "m.set_grow_enabled(true)",
       "m.set(\"transparency\", mode)",
-      "m[\"transparency\"] = BaseMaterial3D.TRANSPARENCY_ALPHA"
+      "m[\"transparency\"] = BaseMaterial3D.TRANSPARENCY_ALPHA",
+      "m.stencil_reference = 3",
+      "m.set_stencil_reference(3)",
+      "m.call(\"set_flag\", BaseMaterial3D.FLAG_UNSHADED, true)"
      ],
      "paths": [
       "src/*.gd"
@@ -13772,7 +13775,7 @@
      "removed_by": "PERF.143 (every base material comes from MaterialLibrary's shared kinds; the per-node copies deleted)"
     },
     {
-     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\.(albedo_texture_force_srgb|albedo_texture_msdf|anisotropy_enabled|ao_enabled|ao_on_uv2|backlight_enabled|bent_normal_enabled|billboard_keep_scale|clearcoat_enabled|detail_enabled|disable_ambient_light|disable_fog|disable_receive_shadows|disable_specular_occlusion|emission_enabled|emission_on_uv2|grow|heightmap_deep_parallax|heightmap_enabled|heightmap_flip_binormal|heightmap_flip_tangent|heightmap_flip_texture|normal_enabled|proximity_fade_enabled|refraction_enabled|rim_enabled|shadow_to_opacity|subsurf_scatter_enabled|subsurf_scatter_skin_mode|subsurf_scatter_transmittance_enabled|use_fov_override|use_particle_trails|use_point_size|use_z_clip_scale|uv1_triplanar|uv1_world_triplanar|uv2_triplanar|uv2_world_triplanar|vertex_color_is_srgb|vertex_color_use_as_albedo)\\s*=(?!=)|\\.set(_deferred|_indexed)?\\(\\s*&?[\"'](albedo_texture_force_srgb|albedo_texture_msdf|anisotropy_enabled|ao_enabled|ao_on_uv2|backlight_enabled|bent_normal_enabled|billboard_keep_scale|clearcoat_enabled|detail_enabled|disable_ambient_light|disable_fog|disable_receive_shadows|disable_specular_occlusion|emission_enabled|emission_on_uv2|heightmap_deep_parallax|heightmap_enabled|heightmap_flip_binormal|heightmap_flip_tangent|heightmap_flip_texture|normal_enabled|proximity_fade_enabled|refraction_enabled|rim_enabled|shadow_to_opacity|subsurf_scatter_enabled|subsurf_scatter_skin_mode|subsurf_scatter_transmittance_enabled|use_fov_override|use_particle_trails|use_point_size|use_z_clip_scale|uv1_triplanar|uv1_world_triplanar|uv2_triplanar|uv2_world_triplanar|vertex_color_is_srgb|vertex_color_use_as_albedo)[\"']|\\[\\s*&?[\"'](albedo_texture_force_srgb|albedo_texture_msdf|anisotropy_enabled|ao_enabled|ao_on_uv2|backlight_enabled|bent_normal_enabled|billboard_keep_scale|clearcoat_enabled|detail_enabled|disable_ambient_light|disable_fog|disable_receive_shadows|disable_specular_occlusion|emission_enabled|emission_on_uv2|heightmap_deep_parallax|heightmap_enabled|heightmap_flip_binormal|heightmap_flip_tangent|heightmap_flip_texture|normal_enabled|proximity_fade_enabled|refraction_enabled|rim_enabled|shadow_to_opacity|subsurf_scatter_enabled|subsurf_scatter_skin_mode|subsurf_scatter_transmittance_enabled|use_fov_override|use_particle_trails|use_point_size|use_z_clip_scale|uv1_triplanar|uv1_world_triplanar|uv2_triplanar|uv2_world_triplanar|vertex_color_is_srgb|vertex_color_use_as_albedo)[\"']\\s*\\]\\s*=(?!=)|\\.call(_deferred)?\\(\\s*&?[\"']set_(albedo_texture_force_srgb|albedo_texture_msdf|anisotropy_enabled|ao_enabled|ao_on_uv2|backlight_enabled|bent_normal_enabled|billboard_keep_scale|clearcoat_enabled|detail_enabled|disable_ambient_light|disable_fog|disable_receive_shadows|disable_specular_occlusion|emission_enabled|emission_on_uv2|heightmap_deep_parallax|heightmap_enabled|heightmap_flip_binormal|heightmap_flip_tangent|heightmap_flip_texture|normal_enabled|proximity_fade_enabled|refraction_enabled|rim_enabled|shadow_to_opacity|subsurf_scatter_enabled|subsurf_scatter_skin_mode|subsurf_scatter_transmittance_enabled|use_fov_override|use_particle_trails|use_point_size|use_z_clip_scale|uv1_triplanar|uv1_world_triplanar|uv2_triplanar|uv2_world_triplanar|vertex_color_is_srgb|vertex_color_use_as_albedo)[\"'])",
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\.(albedo_texture_force_srgb|albedo_texture_msdf|anisotropy_enabled|ao_enabled|ao_on_uv2|backlight_enabled|bent_normal_enabled|billboard_keep_scale|clearcoat_enabled|detail_enabled|disable_ambient_light|disable_fog|disable_receive_shadows|disable_specular_occlusion|emission_enabled|emission_on_uv2|grow|heightmap_deep_parallax|heightmap_enabled|heightmap_flip_binormal|heightmap_flip_tangent|heightmap_flip_texture|normal_enabled|proximity_fade_enabled|refraction_enabled|rim_enabled|shadow_to_opacity|subsurf_scatter_enabled|subsurf_scatter_skin_mode|subsurf_scatter_transmittance_enabled|use_fov_override|use_particle_trails|use_point_size|use_z_clip_scale|uv1_triplanar|uv1_world_triplanar|uv2_triplanar|uv2_world_triplanar|vertex_color_is_srgb|vertex_color_use_as_albedo)\\s*=(?!=)|\\.set(_deferred|_indexed)?\\(\\s*&?[\"'](albedo_texture_force_srgb|albedo_texture_msdf|anisotropy_enabled|ao_enabled|ao_on_uv2|backlight_enabled|bent_normal_enabled|billboard_keep_scale|clearcoat_enabled|detail_enabled|disable_ambient_light|disable_fog|disable_receive_shadows|disable_specular_occlusion|emission_enabled|emission_on_uv2|heightmap_deep_parallax|heightmap_enabled|heightmap_flip_binormal|heightmap_flip_tangent|heightmap_flip_texture|normal_enabled|proximity_fade_enabled|refraction_enabled|rim_enabled|shadow_to_opacity|subsurf_scatter_enabled|subsurf_scatter_skin_mode|subsurf_scatter_transmittance_enabled|use_fov_override|use_particle_trails|use_point_size|use_z_clip_scale|uv1_triplanar|uv1_world_triplanar|uv2_triplanar|uv2_world_triplanar|vertex_color_is_srgb|vertex_color_use_as_albedo)[\"']|\\[\\s*&?[\"'](albedo_texture_force_srgb|albedo_texture_msdf|anisotropy_enabled|ao_enabled|ao_on_uv2|backlight_enabled|bent_normal_enabled|billboard_keep_scale|clearcoat_enabled|detail_enabled|disable_ambient_light|disable_fog|disable_receive_shadows|disable_specular_occlusion|emission_enabled|emission_on_uv2|heightmap_deep_parallax|heightmap_enabled|heightmap_flip_binormal|heightmap_flip_tangent|heightmap_flip_texture|normal_enabled|proximity_fade_enabled|refraction_enabled|rim_enabled|shadow_to_opacity|subsurf_scatter_enabled|subsurf_scatter_skin_mode|subsurf_scatter_transmittance_enabled|use_fov_override|use_particle_trails|use_point_size|use_z_clip_scale|uv1_triplanar|uv1_world_triplanar|uv2_triplanar|uv2_world_triplanar|vertex_color_is_srgb|vertex_color_use_as_albedo)[\"']\\s*\\]\\s*=(?!=))",
      "sample": [
       "material.emission_enabled = true",
       "copy.vertex_color_use_as_albedo = true",
@@ -13799,7 +13802,7 @@
      "removed_by": "PERF.143 (every base material comes from MaterialLibrary's shared kinds; the per-node copies deleted)"
     },
     {
-     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:(\\.|^\\s*)(billboard|shaded|double_sided|alpha_cut|no_depth_test|fixed_size|texture_filter|texture_repeat|alpha_antialiasing_mode)\\s*=(?!=)(?!\\s*CanvasItem\\.)|\\bset_(draw_flag|alpha_cut_mode|texture_filter|alpha_antialiasing)\\(|\\.set(_deferred|_indexed)?\\(\\s*&?[\"'](billboard|shaded|double_sided|alpha_cut|no_depth_test|fixed_size|texture_filter|texture_repeat|alpha_antialiasing_mode)[\"']|\\[\\s*&?[\"'](billboard|shaded|double_sided|alpha_cut|no_depth_test|fixed_size|texture_filter|texture_repeat|alpha_antialiasing_mode)[\"']\\s*\\]\\s*=(?!=)|\\.call(_deferred)?\\(\\s*&?[\"']set_(billboard|shaded|double_sided|alpha_cut|no_depth_test|fixed_size|texture_filter|texture_repeat|alpha_antialiasing_mode)[\"'])",
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:(\\.|^\\s*)(billboard|shaded|double_sided|alpha_cut|no_depth_test|fixed_size|texture_filter|texture_repeat|alpha_antialiasing_mode|transparent)\\s*=(?!=)(?!\\s*CanvasItem\\.)|\\bset_(draw_flag|alpha_cut_mode|texture_filter|alpha_antialiasing)\\(|\\.set(_deferred|_indexed)?\\(\\s*&?[\"'](billboard|shaded|double_sided|alpha_cut|no_depth_test|fixed_size|texture_filter|texture_repeat|alpha_antialiasing_mode|transparent)[\"']|\\[\\s*&?[\"'](billboard|shaded|double_sided|alpha_cut|no_depth_test|fixed_size|texture_filter|texture_repeat|alpha_antialiasing_mode|transparent)[\"']\\s*\\]\\s*=(?!=)|\\.call(_deferred)?\\(\\s*&?[\"'](set_(draw_flag|alpha_cut_mode|texture_filter|alpha_antialiasing|billboard_mode))[\"'])",
      "sample": [
       "label.billboard = BaseMaterial3D.BILLBOARD_ENABLED",
       "\tshaded = false",
@@ -13808,7 +13811,8 @@
       "m.fixed_size = true",
       "sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD",
       "sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST",
-      "sprite.set_draw_flag(SpriteBase3D.FLAG_SHADED, true)"
+      "sprite.set_draw_flag(SpriteBase3D.FLAG_SHADED, true)",
+      "sprite.transparent = false"
      ],
      "paths": [
       "src/*.gd"
@@ -13869,7 +13873,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\.(ssao|ssil|ssr|sdfgi|glow|auto_exposure|dof_blur_far|dof_blur_near)_enabled\\s*=(?!=)(?!\\s*false\\b)|\\bset_(ssao|ssil|ssr|sdfgi|glow|auto_exposure|dof_blur_far|dof_blur_near)_enabled\\((?!\\s*false\\b)|\\.set(_deferred|_indexed)?\\(\\s*&?[\"']((ssao|ssil|ssr|sdfgi|glow|auto_exposure|dof_blur_far|dof_blur_near)_enabled)[\"']|\\[\\s*&?[\"']((ssao|ssil|ssr|sdfgi|glow|auto_exposure|dof_blur_far|dof_blur_near)_enabled)[\"']\\s*\\]\\s*=(?!=)|\\.call(_deferred)?\\(\\s*&?[\"']set_((ssao|ssil|ssr|sdfgi|glow|auto_exposure|dof_blur_far|dof_blur_near)_enabled)[\"']|\\bbackground_mode\\s*=(?!=)[^#]*\\bBG_CANVAS\\b|\\bset_background\\([^)]*\\bBG_CANVAS\\b|\\benvironment_set_background\\(|\\benvironment_set_(ssao|ssr|sdfgi|glow)\\(|\\bcamera_attributes_set_(auto_exposure|dof_blur)\\(|\\bCameraAttributesPhysical\\.new\\(|\\binstantiate\\(\\s*&?[\"']CameraAttributesPhysical[\"'])",
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\.(ssao|ssil|ssr|sdfgi|glow|auto_exposure|dof_blur_far|dof_blur_near)_enabled\\s*=(?!=)(?!\\s*false\\b)|\\bset_(ssao|ssil|ssr|sdfgi|glow|auto_exposure|dof_blur_far|dof_blur_near)_enabled\\((?!\\s*false\\b)|\\.set(_deferred|_indexed)?\\(\\s*&?[\"']((ssao|ssil|ssr|sdfgi|glow|auto_exposure|dof_blur_far|dof_blur_near)_enabled)[\"']|\\[\\s*&?[\"']((ssao|ssil|ssr|sdfgi|glow|auto_exposure|dof_blur_far|dof_blur_near)_enabled)[\"']\\s*\\]\\s*=(?!=)|\\.call(_deferred)?\\(\\s*&?[\"'](set_(ssao|ssil|ssr|sdfgi|glow|auto_exposure|dof_blur_far|dof_blur_near)_enabled)[\"']|\\bbackground_mode\\s*=(?!=)[^#]*\\bBG_CANVAS\\b|\\bset_background\\([^)]*\\bBG_CANVAS\\b|\\benvironment_set_background\\(|\\benvironment_set_(ssao|ssr|sdfgi|glow)\\(|\\bcamera_attributes_set_(auto_exposure|dof_blur)\\(|\\bCameraAttributesPhysical\\.new\\(|\\binstantiate\\(\\s*&?[\"']CameraAttributesPhysical[\"'])",
      "sample": [
       "environment.ssao_enabled = true",
       "environment.glow_enabled = enhanced",
@@ -13894,7 +13898,7 @@
      "removed_by": "none standing (PERF.176: red on the first)"
     },
     {
-     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\.(msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_16_bits|own_world_3d)\\s*=(?!=)|\\bset_(msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_16_bits|own_world_3d)\\(|\\.set(_deferred|_indexed)?\\(\\s*&?[\"'](msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_16_bits|own_world_3d)[\"']|\\[\\s*&?[\"'](msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_16_bits|own_world_3d)[\"']\\s*\\]\\s*=(?!=)|\\.call(_deferred)?\\(\\s*&?[\"']set_(msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_16_bits|own_world_3d)[\"']|\\bviewport_set_(msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_size)\\(|\\bdirectional_shadow_atlas_set_size\\(|\\bextends\\s+(Sub)?Viewport\\b)",
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\.(msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_16_bits|own_world_3d)\\s*=(?!=)|\\bset_(msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_16_bits|use_own_world_3d)\\(|\\.set(_deferred|_indexed)?\\(\\s*&?[\"'](msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_16_bits|own_world_3d)[\"']|\\[\\s*&?[\"'](msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_16_bits|own_world_3d)[\"']\\s*\\]\\s*=(?!=)|\\.call(_deferred)?\\(\\s*&?[\"'](set_(msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_16_bits|use_own_world_3d))[\"']|\\bviewport_set_(msaa_3d|msaa_2d|use_taa|screen_space_aa|scaling_3d_mode|scaling_3d_scale|use_hdr_2d|use_debanding|vrs_mode|use_xr|debug_draw|positional_shadow_atlas_size)\\(|\\bdirectional_shadow_atlas_set_size\\(|\\bextends\\s+(Sub)?Viewport\\b)",
      "sample": [
       "get_viewport().use_taa = true",
       "viewport.set_screen_space_aa(Viewport.SCREEN_SPACE_AA_FXAA)",
@@ -13903,6 +13907,8 @@
       "get_viewport().set_deferred(\"msaa_3d\", 2)",
       "RenderingServer.directional_shadow_atlas_set_size(4096, true)",
       "sub.own_world_3d = true",
+      "sub.set_use_own_world_3d(true)",
+      "sub.call(\"set_use_own_world_3d\", true)",
       "extends SubViewport"
      ],
      "paths": [
@@ -13957,13 +13963,15 @@
      "removed_by": "none standing (PERF.176: red on the first)"
     },
     {
-     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\.shadow_enabled\\s*=(?!=)(?!\\s*false\\b)|^\\s*shadow_enabled\\s*=(?!=)(?!\\s*false\\b)|\\bset_shadow_enabled\\((?!\\s*false\\b)|\\.omni_shadow_mode\\s*=(?!=)|\\bset_shadow_mode\\(|\\.set(_deferred|_indexed)?\\(\\s*&?[\"'](shadow_enabled|omni_shadow_mode|shadow_mode)[\"']|\\[\\s*&?[\"'](shadow_enabled|omni_shadow_mode|shadow_mode)[\"']\\s*\\]\\s*=(?!=)|\\.call(_deferred)?\\(\\s*&?[\"']set_(shadow_enabled|omni_shadow_mode|shadow_mode)[\"']|\\blight_set_shadow\\(\\s*[^,]+,(?!\\s*false\\b)|\\blight_omni_set_shadow_mode\\()",
+     "pattern": "^(?:[^#\"'\\n]|\\\"\\\"\\\"(?:[^\"\\\\]|\\\\.|\"(?!\"\"))*\\\"\\\"\\\"|'''(?:[^'\\\\]|\\\\.|'(?!''))*'''|\"(?!\"\")(?:[^\"\\\\\\n]|\\\\.)*\"|'(?!'')(?:[^'\\\\\\n]|\\\\.)*')*(?:\\.shadow_enabled\\s*=(?!=)(?!\\s*false\\b)|^\\s*shadow_enabled\\s*=(?!=)(?!\\s*false\\b)|\\bset_shadow\\((?!\\s*false\\b)|\\.omni_shadow_mode\\s*=(?!=)|\\bset_shadow_mode\\(|\\.set(_deferred|_indexed)?\\(\\s*&?[\"'](shadow_enabled|omni_shadow_mode)[\"']|\\[\\s*&?[\"'](shadow_enabled|omni_shadow_mode)[\"']\\s*\\]\\s*=(?!=)|\\.call(_deferred)?\\(\\s*&?[\"'](set_shadow|set_shadow_mode)[\"']|\\blight_set_shadow\\(\\s*[^,]+,(?!\\s*false\\b)|\\blight_omni_set_shadow_mode\\()",
      "sample": [
       "lamp.shadow_enabled = true",
       "sun.shadow_enabled = on",
       "lamp.omni_shadow_mode = OmniLight3D.SHADOW_CUBE",
       "RenderingServer.light_set_shadow(rid, true)",
-      "omni.set_deferred(\"shadow_enabled\", true)"
+      "omni.set_deferred(\"shadow_enabled\", true)",
+      "sun.set_shadow(true)",
+      "sun.call(\"set_shadow\", true)"
      ],
      "paths": [
       "src/*.gd"
@@ -14064,12 +14072,7 @@
       "*.tscn",
       "*.tres"
      ],
-     "allow": [
-      "src/runtime/render/feature_groups.gd",
-      "src/runtime/render/feature_warm.gd",
-      "src/runtime/render/graphics_settings.gd",
-      "src/runtime/render/render_scale.gd"
-     ],
+     "allow": [],
      "known": [],
      "removed_by": "none standing (PERF.176: red on the first)"
     }

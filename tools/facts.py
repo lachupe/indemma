@@ -18,7 +18,7 @@ tests that already hold it], "drawn_check" (a check that reads what is drawn, or
 "open")}. Top level: "rows", "mirror_phrases" {"pattern", "known"} (a file that says it copies a rule and is not a
 registered mirror), "unchecked_ceiling" (rows without a drawn_check; only falls), "unmatched_ceiling" (forbid patterns
 that match no line of the tree and have no `sample`: a pattern that can match nothing guards nothing; only falls).
-A forbid may name "files" (globs over every file of the tree, dot and .gdignore folders skipped) instead of "paths", for resources and
+A forbid may name "files" (globs over every file git would commit, dot and .gdignore folders skipped) instead of "paths", for resources and
 shaders; its "allow" may hold globs. A copy is named with its first matching line.
 
 The handover refusals (`handover`): (1) a branch that changes one side of a registered mirror and not the other, unless
@@ -85,16 +85,45 @@ def read(root: str, rel: str) -> str:
         return ""
 
 
-def tree(root: str, globs: list[str]) -> list[str]:
-    """Every file of the tree (repo-relative) matching one of `globs`, dot folders and folders with a .gdignore skipped."""
+def listed(root: str) -> list[str] | None:
+    """What git would commit under `root` (tracked plus untracked, ignored files left out), or None when `root` is not the top of a git work tree."""
+    try:
+        top = subprocess.run(["git", "-C", root, "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip()
+        if os.path.realpath(top) != os.path.realpath(root):
+            return None
+        out = subprocess.run(["git", "-C", root, "ls-files", "-co", "--exclude-standard", "-z"], capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return sorted({rel for rel in out.decode("utf-8", "surrogateescape").split("\0") if rel})
+
+
+def walked(root: str) -> list[str]:
     out = []
     for folder, dirs, files in os.walk(root):
-        dirs[:] = [name for name in dirs if not name.startswith(".") and not os.path.exists(os.path.join(folder, name, ".gdignore"))]
+        dirs[:] = [name for name in dirs if not name.startswith(".")]
         for name in files:
-            rel = os.path.relpath(os.path.join(folder, name), root).replace(os.sep, "/")
-            if rel not in SELF and any(fnmatch.fnmatch(rel, glob) for glob in globs):
-                out.append(rel)
-    return sorted(out)
+            out.append(os.path.relpath(os.path.join(folder, name), root).replace(os.sep, "/"))
+    return out
+
+
+def tree(root: str, globs: list[str]) -> list[str]:
+    """Every file git would commit (repo-relative) matching one of `globs`, dot folders and folders with a .gdignore skipped; every file of the tree when `root` is not a git work tree."""
+    files = listed(root)
+    if files is None:
+        files = walked(root)
+    hidden: dict[str, bool] = {}
+
+    def skipped(rel: str) -> bool:
+        parts = rel.split("/")[:-1]
+        for depth in range(1, len(parts) + 1):
+            folder = "/".join(parts[:depth])
+            if folder not in hidden:
+                hidden[folder] = parts[depth - 1].startswith(".") or os.path.exists(os.path.join(root, folder, ".gdignore"))
+            if hidden[folder]:
+                return True
+        return False
+
+    return sorted(rel for rel in files if rel not in SELF and any(fnmatch.fnmatch(rel, glob) for glob in globs) and not skipped(rel))
 
 
 def matches(root: str, pattern: str, paths: list[str] | None = None, files: list[str] | None = None) -> dict[str, int]:
