@@ -225,7 +225,7 @@ class Runner(unittest.TestCase):
             self.assertEqual(slot_charge.main(ask), 0, "4 GB fit in 8 GB free with no promise")
             with pool_size.promised("pmap", 6):
                 self.assertEqual(len(slot_charge.pools(folder)), 1)
-                self.assertEqual(slot_charge.main(ask), 1, "the pool's 6 x 1000 MB promise leaves no room for 4 GB")
+                self.assertEqual(slot_charge.main(ask), 4, "the pool's 6 x 1000 MB promise leaves no room for 4 GB")
                 with mock.patch.object(pool_size, "jobs", return_value=12), \
                         mock.patch.object(pool_size, "mem_available_mb", return_value=pool_size.RESERVE_MB + 12 * pool_size.DEFAULT_MB):
                     self.assertLess(pool_size.workers_for("pmap"), 12, "a pool sized beside another counts its promise")
