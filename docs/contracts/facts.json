@@ -4556,6 +4556,25 @@
    "state": "settled"
   },
   {
+   "id": "plant.level_files",
+   "sees": "what a plant's authored distance levels draw: every level's file bears the full model's material names and no picture of its own, a far card's picture stands beside the full model's on one sheet, and the two sides of a card stand apart (the game draws all levels of a mesh with the full model's materials, NatureMeshes.with_lod_blocks())",
+   "stage": "tools",
+   "owner": "tools/plant_levels.py:pack",
+   "record": "data/props/imported_pieces.json (a piece's `lod`)",
+   "readers": [
+    "src/runtime/rooms/nature_meshes.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_plant_levels.py",
+    "tests/far_levels_smoke.gd"
+   ],
+   "drawn_check": "tests/test_plant_levels.py (each level's UVs, read from the full model's sheet, give the picture the level was made with; no installed level holds a picture or a name of its own) and tests/far_levels_smoke.gd (each piece with authored levels as the game builds it)",
+   "ticket": "FIX.1395",
+   "state": "settled"
+  },
+  {
    "id": "mesh.arrays",
    "sees": "that building rooms never waits for the GPU to give a mesh's vertices or a batch's rows back (a long frame; on a Mac with a GPU watchdog a lost device): every mesh the game makes in code is born through GpuReadback, which says what is kept of its arrays: made() / add_held() hold the arrays it was made from until first read (then what the renderer would give back, or the arrays as made where that cannot be worked out: custom channels, Compatibility), commit() / add_surface() keep them as given with their levels, shown() / add_shown() keep none for a sheet nothing reads (land, water, the far ground: a read of one is an error in a debug build). A copy (copy()) is made from the kept arrays. A batch's rows are read from BatchPoses, never from the MultiMesh",
    "stage": "game runtime",
@@ -6198,6 +6217,26 @@
    ],
    "drawn_check": "tests/client_blocks_smoke.gd (a block holding comment rows with ; { } reads, unbraces, splits and runs the same way)",
    "ticket": "FEAT.579",
+   "state": "settled"
+  },
+  {
+   "id": "client.scripts",
+   "sees": "whether a player's GDScript file or #gd expression runs: only with the player's own switch on, only from the player's own rules or typing, never from an include, an import or an AI reply",
+   "stage": "6 game",
+   "owner": "src/runtime/app/client_scripts.gd:start",
+   "record": "data/config/docs/MANUAL.txt",
+   "readers": [
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/hud/config_tree.gd",
+    "src/runtime/hud/client_docs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/client_scripts_smoke.gd"
+   ],
+   "drawn_check": "tests/client_scripts_smoke.gd (with the switch off no script runs; a script rule in an included or imported file is refused; the manual's scripts run)",
+   "ticket": "FEAT.580",
    "state": "settled"
   },
   {
@@ -7875,12 +7914,13 @@
       "tools/*.gd"
      ],
      "allow": [
+      "src/runtime/app/client_scripts.gd",
       "src/runtime/core/error_ring.gd",
       "src/runtime/core/game_log.gd",
       "tools/lib/headless_world.gd"
      ],
      "known": [],
-     "removed_by": "FEAT.505 slice 5b (one ring from the start); tools/lib/headless_world.gd's ErrorFlood only counts script errors to stop a tool's run, keeps and reports nothing; src/runtime/core/game_log.gd writes the run's timestamped log file (FEAT.472), keeps no ring and is no bug report"
+     "removed_by": "FEAT.505 slice 5b (one ring from the start); tools/lib/headless_world.gd's ErrorFlood only counts script errors to stop a tool's run, keeps and reports nothing; src/runtime/core/game_log.gd writes the run's timestamped log file (FEAT.472), keeps no ring and is no bug report; src/runtime/app/client_scripts.gd's Faults hears only errors in the player's own scripts folder and shows their words to the player at once (the ring drops an error's words), keeps no ring and reports nothing"
     },
     {
      "pattern": "OS\\.add_logger",
@@ -7889,12 +7929,13 @@
       "tools/*.gd"
      ],
      "allow": [
+      "src/runtime/app/client_scripts.gd",
       "src/runtime/app/map_explorer.gd",
       "src/runtime/core/error_ring.gd",
       "tools/lib/headless_world.gd"
      ],
      "known": [],
-     "removed_by": "FEAT.505 slice 5b (the composition root adds the one ring); tools/lib/headless_world.gd's ErrorFlood only counts script errors to stop a tool's run, keeps and reports nothing"
+     "removed_by": "FEAT.505 slice 5b (the composition root adds the one ring); tools/lib/headless_world.gd's ErrorFlood only counts script errors to stop a tool's run, keeps and reports nothing; src/runtime/app/client_scripts.gd's Faults hears only errors in the player's own scripts folder and shows their words to the player at once (the ring drops an error's words), keeps no ring and reports nothing"
     }
    ],
    "guards": [

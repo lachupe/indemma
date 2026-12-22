@@ -21,7 +21,9 @@ This skill is the one statement of the batch loop and its recovery (ADR 0140 one
 out, retry, land asap." (Also 2026-11-30: "focus on fixing without rebaking and then actually landing things".) In order:
 
 1. **Code and collect.** Branches are coded and gated on their worktrees (yours or a worker's); gated ones go into ONE
-   batch (`tools/landing_queue.py add`). Do not wait for a perfect set: a coherent batch that is ready now goes.
+   batch (`tools/landing_queue.py add`). A bake starts only at the 13:00 or 22:00 cut-off (the test
+   machine's time), as one package of every gated bake branch handed over before it (ADR 0421). Between the windows
+   land only branches that need no bake.
 2. **Try the bake.** `tools/land_package.sh NAME BRANCH...` (Commands 4). One bake per batch.
 3. **It fails: fix at once, on the branch, yourself.** Read the evidence (Commands 5), fix the cause in the branch (or a fix
    branch), commit, push. Never drop the batch, never start a new package, never throw a bake away, never hand the red
@@ -30,8 +32,8 @@ out, retry, land asap." (Also 2026-11-30: "focus on fixing without rebaking and 
 4. **Retry the same package.** `tools/land_package.sh --resume NAME` (Commands 6): bake/needs.py decides whether the fix needs a bake; the release replays what did not move;
    a test or docs fix bakes nothing.
 5. **Land as soon as it is green.** A trial bake before it: `python3 tools/room_changes.py trial NAME --world=OUT BRANCH...` keeps the tied and Fixes: tickets' prints on the trial by ticket; verdicts on the trial's pictures (`verify_tickets.py apply --trial`) stand after the landing where the landed print equals the trial's.
-   Landing: No extra look, no second bake, no waiting for more branches; pictures come after the
-   landing (Commands 7). Then the next batch.
+   Landing: No extra look, no second bake; pictures come after the landing (Commands 7). A later bake branch waits
+   for the next window.
 
 ## Commands
 
@@ -47,4 +49,4 @@ The loop's steps refer to these by number ("Commands 4"); "step N" elsewhere in 
    A land job that ends with exit 7 is landed (pushed; only the shared checkout stayed behind): follow its `land.sh: RED:` lines, never re-run or resume it.
    A failed store push: since FIX.686 the package publishes only a world that passed release verify and stops on exit 2 (never verified) or 3 (pushed, record not committed); read publish.log, fix, then `--resume`.
 7. **After LANDED**: `land.sh` ran `tools/land_stages.py` on the records branch `ledger` (ADR 0400) to record `landed:` and move its `Fixes:` tickets to stage `shots` (or `live`/closed for test-only tickets), and the package's tied feed staged its tied ones: `land_package.sh` prints the rooms of every active ticket "Covered by" a root its branches name (the root: a `Root: FIX.NNN` trailer and the `Fixes:` tickets; `land_stages.roots()`; a branch handed over for a ticket no such trailer names is dropped before its merge, FIX.1189) before and after, and `tools/land_stages.py feed` stages those whose print changed (`landed:`, shots) and lists the unchanged directly on `ledger`, and sends the package's own `Fixes:` tickets whose rooms printed unchanged back to the pool with a `## Verification DAY: failed` section (`feed: held`) (steps.log `feed:` lines; on `feed: failed (feed.log)`, rerun `python3 tools/land_stages.py feed --judged=<storage>/packages/NAME/feed.json`). The per-root report (tied edits changed / pictured / passed / failed / unchanged) is in steps.log (`report:`) and `<storage>/packages/NAME/feed-report.txt`; `python3 tools/room_changes.py report --package=NAME` counts again after the verdicts. Test-only tickets closed on the gate (ADR 0222) need nothing more. Then run indemma-verify-tickets (off-screen pictures, a verifier judges each on the WHOLE room). Reply LANDED to each branch's owner so it removes its worktree. Then clean the test machine's disk after every landing: skill indemma-cleanup, "The coordinator, after every landing" (all landed idle worktrees, scratch, temp files, tool logs, the import cache).
-8. **Record**: what the user decided goes into an ADR in the same landing; new findings become tickets (indemma-task-records); report with the indemma-report skill when asked.
+8. **Record**: what the user decided goes into an ADR on `ledger` at once (ADR 0400); new findings become tickets (indemma-task-records); report with the indemma-report skill when asked.

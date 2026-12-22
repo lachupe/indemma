@@ -46,6 +46,8 @@ func run() -> void:
 	await settle(4)
 	app.profiles = Store.new(ROOT.path_join("profiles"), true)
 	app.main_menu.load_key_layers()
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}], ["Char.Vitals", {"hp": 100, "maxhp": 100}]])
+	await settle()
 	var hud: Hud = app.hud
 	quick = hud.quick
 	var engine: CommandEngine = app.commands.engine
