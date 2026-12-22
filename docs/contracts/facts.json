@@ -6207,6 +6207,25 @@
    "state": "open"
   },
   {
+   "id": "way.kit_stair",
+   "sees": "whether a room's straight stair of stone is laid from the parts of its people's kit (step, cheek, newel) and how they fill the way: only in a finished room whose wall kit is in the table's `kits`, never where a hand names a model, wood or iron is said, or the climb is too steep for its footprint; spot, footprint, climb and walk stay the way's record. A stair laid so asks for no installed model (way.pick)",
+   "stage": "runtime: rooms",
+   "owner": "src/runtime/rooms/kit_stair.gd:draws",
+   "record": "data/house_kit/dwarven_stairs.json",
+   "readers": [
+    "src/runtime/rooms/room_ways_builder.gd",
+    "src/runtime/rooms/cave_kit.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/kit_stair_smoke.gd"
+   ],
+   "drawn_check": "tests/kit_stair_smoke.gd lays the parts for every footprint and climb the dwarven rooms have and measures them against the way",
+   "ticket": "FEAT.729",
+   "state": "settled"
+  },
+  {
    "id": "way.pick",
    "sees": "which installed model draws a way up or down (stairs, a ramp, a winding stair, a ladder) in a room: the catalogue's `way` rows of the kind and the material (NatureKit.way_serves()), never a hand_only row unless the room's hand names it, only on its terrains (RoomWaysBuilder.way_allowed()), a flight only where its slope fits the climb (RoomWaysBuilder.climb_fits()), then the tagged or plain pool by the room's words and its seed (RoomWaysBuilder.pick_model()). The asset list's picked_by() says which pieces this picker may ever return, held to the game's rule by tests/fixtures/way_pick.json (FIX.1230)",
    "stage": "runtime: rooms",
