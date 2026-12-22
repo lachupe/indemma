@@ -10,11 +10,12 @@ verification: {"scenario": "No frame over 33 ms in the walk of 2026-12-22 comes 
 topic_plan: "self"
 fast_check: "a smoke that counts decodes after loading, red on the old behaviour"
 deep_check: "the drawn walk zz_walk_probe with probe-scopes, before and after, asked of Performance"
-implementers: ["Claude fixer PERF.205", "a83f15eb-1ea2-4c76-b3b5-5c170db14641", "worker-fixer-PERF.205-ffc339ba"]
 stage: "in-progress"
 branch: "perf/205-no-long-step-frames"
 worktree: "mume3d-worldstore"
 assignment: {"session": "worker-fixer-PERF.205-ffc339ba", "name": "Claude fixer PERF.205", "machine": "archalpha", "worktree": "mume3d-worldstore", "branch": "perf/205-no-long-step-frames", "started": "2026-12-22T06:27:27Z"}
+implementers: ["Claude fixer PERF.205", "a83f15eb-1ea2-4c76-b3b5-5c170db14641", "worker-fixer-PERF.205-ffc339ba"]
+review: {"reviewer": "fresh Opus indemma-reviewer", "model": "opus", "day": "2026-12-22", "sha": "2fe6ad6647", "verdict": "land", "check": ["body_ties_worker_smoke"], "measured": "longest pool step median 17.6 ms (max 107.9), 2.5 ms (max 14.2), headless, without the first library body", "remaining": "prop dressing, wall tiles under the body, first library body, drawn walk", "source": "branch-review-2.md of the PERF.205 fixer's scratch", "topic": {}, "recorded_by": "worker-fixer-PERF.205-ffc339ba"}
 ---
 
 # PERF.205 — A step never holds one frame over 33 ms: creature bodies, model files read in play, wall tiles under the body, prop dressing
@@ -114,3 +115,16 @@ The forest frame of branch-warm (354 ms: crowd 226, readback.source 83) is not e
 ## Which run counts, 2026-12-22
 
 Two C++ builds ran beside the walk from 07:16 to 07:26: the end of branch cold and both warm runs were disturbed. The undisturbed run is main cold. Its worst frames: crowd 39 (Bree) and 43 (forest), readback.source 40 and 48, x.prop_dress 37, side_draw.under_body 44, cave_shell 44 ms. The higher figures in the evidence are the same causes on a busy machine.
+
+## Independent review 2026-12-22 · 2fe6ad6647 · fresh Opus indemma-reviewer
+
+- reviewer: fresh Opus indemma-reviewer
+- model: opus
+- day: 2026-12-22
+- sha: 2fe6ad6647
+- verdict: land
+- check: body_ties_worker_smoke
+- measured: longest pool step median 17.6 ms (max 107.9), 2.5 ms (max 14.2), headless, without the first library body
+- remaining: prop dressing, wall tiles under the body, first library body, drawn walk
+- source: branch-review-2.md of the PERF.205 fixer's scratch
+- recorded_by: worker-fixer-PERF.205-ffc339ba
