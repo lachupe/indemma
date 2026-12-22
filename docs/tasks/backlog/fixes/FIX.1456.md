@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-22 (Big Stabilization)
+
+From REVIEW-16.md on FIX.1350: the prop step does not read the side courses. All 29 lie 5.0 or more from the room's middle, ten were met before. 98679 south gets a hedge although its words say a grey wall of fine set stones.
