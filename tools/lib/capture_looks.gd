@@ -24,6 +24,7 @@ var hidden: PackedStringArray = []
 var pieces: PackedStringArray = []
 var _off: Array[Node] = []
 var _unshown: Array[Node] = []
+var _off_parts: Array[DrawnBatch] = []
 var _land_off: bool = false
 var _land_shown: bool = true
 
@@ -66,9 +67,14 @@ func apply() -> void:
 		for found: Node in app.window.find_children("*", "MultiMeshInstance3D", true, false):
 			var batch := found as MultiMeshInstance3D
 			var accent: String = BarrierFacts.accent_of(batch)
-			if (not accent.is_empty() and (accent in pieces or (accent.begins_with("face_") and "face" in pieces))) \
-					or (batch.has_meta("tones") and "terrain-rock" in pieces):
+			if (not accent.is_empty() and (accent in pieces or (accent.begins_with("face_") and "face" in pieces))):
 				off.append(batch)
+		if "terrain-rock" in pieces:
+			for view: MapRoomView in app.window.views.values():
+				for batch: DrawnBatch in view.dressing.batches:
+					if not batch.tones.is_empty() and batch.visible:
+						batch.show(false)
+						_off_parts.append(batch)
 	var reaches: Variant = (app.world_terrain as Node).get("water")
 	if reaches is Node3D and "water" in hidden:
 		off.append(reaches)
@@ -87,7 +93,10 @@ func show_all() -> void:
 	for node: Node in _unshown:
 		if is_instance_valid(node):
 			(node as SideDraw).shown = true
+	for batch: DrawnBatch in _off_parts:
+		batch.show(true)
 	_off.clear()
+	_off_parts.clear()
 	_unshown.clear()
 	if _land_off:
 		land(false)
@@ -219,6 +228,16 @@ func dump_near(lo: Vector2, hi: Vector2) -> PackedStringArray:
 			if at.x >= lo.x and at.x <= hi.x and at.z >= lo.y and at.z <= hi.y:
 				var row: Array = found.get(key, [0, INF, -INF, INF, -INF])
 				found[key] = [int(row[0]) + 1, minf(float(row[1]), at.x), maxf(float(row[2]), at.x), minf(float(row[3]), at.y), maxf(float(row[4]), at.y)]
+	for view: MapRoomView in app.window.views.values():
+		if not view.is_visible_in_tree():
+			continue
+		for batch: DrawnBatch in view.dressing.batches:
+			var key: String = "%s/%s" % [app.window.get_path_to(view), batch.label]
+			for i: int in range(batch.count() if batch.shown_count < 0 else mini(batch.shown_count, batch.count())):
+				var at: Vector3 = view.global_transform * batch.pose(i).origin
+				if at.x >= lo.x and at.x <= hi.x and at.z >= lo.y and at.z <= hi.y:
+					var row: Array = found.get(key, [0, INF, -INF, INF, -INF])
+					found[key] = [int(row[0]) + 1, minf(float(row[1]), at.x), maxf(float(row[2]), at.x), minf(float(row[3]), at.y), maxf(float(row[4]), at.y)]
 	var lines: PackedStringArray = []
 	for key: String in found:
 		lines.append("near %s: %d, x %.1f..%.1f, y %.2f..%.2f" % [key, found[key][0], found[key][1], found[key][2], found[key][3], found[key][4]])

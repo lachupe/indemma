@@ -2,33 +2,17 @@ class_name BatchPoses
 extends RefCounted
 
 const META: StringName = &"poses"
-const ROWS: StringName = &"pose_rows"
 
 static func keep(node: Node, poses: Array) -> void:
-	node.remove_meta(ROWS)
 	node.set_meta(META, poses)
 
 static func of(node: Node) -> Array:
-	if node == null:
-		return []
-	if node.has_meta(ROWS):
-		var held: Array = node.get_meta(ROWS)
-		var rows: PackedFloat32Array = held[0]
-		var stride: int = held[1]
-		var poses: Array = []
-		for start: int in range(0, rows.size(), stride):
-			poses.append(from_rows(rows, start))
-		node.remove_meta(ROWS)
-		node.set_meta(META, poses)
-	if not node.has_meta(META):
+	if node == null or not node.has_meta(META):
 		return []
 	return TypedRead.arr_of(node.get_meta(META))
 
 static func has(node: Node) -> bool:
-	return node != null and (node.has_meta(META) or node.has_meta(ROWS))
-
-static func keep_rows(node: Node, rows: PackedFloat32Array, stride: int) -> void:
-	node.set_meta(ROWS, [rows, stride])
+	return node != null and node.has_meta(META)
 
 static func from_rows(rows: PackedFloat32Array, start: int) -> Transform3D:
 	return Transform3D(Vector3(rows[start], rows[start + 4], rows[start + 8]), Vector3(rows[start + 1], rows[start + 5], rows[start + 9]),

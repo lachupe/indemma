@@ -166,7 +166,14 @@ static func fingerprint(view: MapRoomView, flat: bool = false) -> Array[String]:
 		lines.append_array(told_pieces)
 	else:
 		walk(view, view, "", lines)
+	for batch: DrawnBatch in view.dressing.batches:
+		lines.append(dressing_words(batch))
 	return lines
+
+static func dressing_words(batch: DrawnBatch) -> String:
+	return "dressing %s of %d (own %d) mesh %s material %s overlay %s shadow %s layers %d reach %.4f hold %.4f shadow_reach %.4f lod %.4f poses %s starts %s custom %s" % [
+		batch.label, batch.count(), batch.base, mesh_words(batch.mesh), material_words(batch.material), material_words(batch.overlay), batch.casts,
+		batch.layers, batch.reach, batch.hold, batch.shadow_reach, batch.lod_bias, told(batch.poses()), told(batch.starts), told(batch.custom)]
 
 ## By their text: StringNames sort by where they are kept, which follows what the process named first.
 static func sorted_metas(node: Object) -> Array:

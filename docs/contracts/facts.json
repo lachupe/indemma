@@ -4455,12 +4455,19 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "(find_children|get_node_or_null)\\((NodePath\\()?\"Terrain_",
+     "pattern": "(find_children|get_node_or_null)\\((NodePath\\()?\"Terrain_|\\.name\\)\\.begins_with\\((\"Terrain_\"|RoomDressing\\.TERRAIN)",
+     "paths": [
+      "src/*",
+      "bake/*",
+      "tests/*",
+      "tools/*"
+     ],
      "allow": [],
      "known": [],
      "removed_by": "PERF.188 (a room's laid rows are drawn without nodes: ask MapRoomView.dressing)",
      "sample": [
-      "\tvar batch := room.get_node_or_null(\"Terrain_\" + kind) as MultiMeshInstance3D"
+      "\tvar batch := room.get_node_or_null(\"Terrain_\" + kind) as MultiMeshInstance3D",
+      "\t\tif str(child.name).begins_with(\"Terrain_\"):"
      ]
     },
     {
@@ -4501,6 +4508,8 @@
    ],
    "guards": [
     "tests/dressing_rows_smoke.gd",
+    "tests/room_dressing_smoke.gd",
+    "tests/room_tiles_smoke.gd",
     "tests/distance_dial_smoke.gd",
     "tests/active_area_smoke.gd"
    ],

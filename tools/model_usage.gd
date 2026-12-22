@@ -100,6 +100,9 @@ func run() -> void:
 			var batch := child as MultiMeshInstance3D
 			if batch.multimesh != null and batch.multimesh.mesh != null:
 				tell(batch.multimesh.mesh, batch.multimesh.instance_count, by_mesh, pieces, cave, files, seen)
+		for batch: DrawnBatch in view.dressing.batches:
+			if batch.mesh != null:
+				tell(batch.mesh, batch.count(), by_mesh, pieces, cave, files, seen)
 		view.free()
 		if built % 2000 == 0:
 			print("model_usage: %d rooms built, %d s" % [built, (Time.get_ticks_msec() - began) / 1000])

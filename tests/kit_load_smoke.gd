@@ -411,7 +411,8 @@ func signature(window: MapWindow) -> Dictionary[String, Array]:
 	var found: Dictionary[String, Array] = {}
 	for id: String in window.views:
 		var rows: Array[String] = []
-		for node: Node in (window.views[id] as Node).find_children("*", "GeometryInstance3D", true, false):
+		var view := window.views[id] as MapRoomView
+		for node: Node in view.find_children("*", "GeometryInstance3D", true, false):
 			var mesh: Mesh = null
 			var count: int = 1
 			if node is MeshInstance3D:
@@ -425,6 +426,10 @@ func signature(window: MapWindow) -> Dictionary[String, Array]:
 			var box: AABB = mesh.get_aabb()
 			rows.append("%s %s %s %s %d %d %s" % [node.get_class(), at, box.position.snappedf(0.01), box.size.snappedf(0.01), mesh.get_surface_count(), count,
 				drawn_in((node as GeometryInstance3D).material_override)])
+		for batch: DrawnBatch in view.dressing.batches:
+			var box: AABB = batch.mesh.get_aabb() if batch.mesh != null else AABB()
+			rows.append("%s %s %s %d %d %s" % [batch.label, box.position.snappedf(0.01), box.size.snappedf(0.01),
+				batch.mesh.get_surface_count() if batch.mesh != null else 0, batch.count(), drawn_in(batch.material)])
 		rows.sort()
 		found[id] = rows
 	return found

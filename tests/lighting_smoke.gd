@@ -407,11 +407,13 @@ func mouth_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOv
 	field.build_map_room(catalogue, overlay, "31")
 	await process_frame
 	check(field.find_children("MouthLight*", "SpotLight3D", true, false).is_empty(), "light: the field across the mouth has none")
+	field.dressing.add(field, DrawnBatch.new())
 	field.mark_rock()
 	var cave := MapRoomView.new()
 	root.add_child(cave)
 	cave.transform = RectIndex.room_transform(catalogue.layout, "30")
 	cave.build_map_room(catalogue, overlay, "30")
+	cave.dressing.add(cave, DrawnBatch.new())
 	cave.mark_rock()
 	var rocky: bool = true
 	for part: Node in cave.find_children("*", "GeometryInstance3D", true, false):
@@ -419,6 +421,10 @@ func mouth_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOv
 	var plain: bool = true
 	for part: Node in field.find_children("*", "GeometryInstance3D", true, false):
 		plain = plain and ((part as GeometryInstance3D).layers & RenderLayers.ROCK_LAYER) == 0
+	for batch: DrawnBatch in cave.dressing.batches:
+		rocky = rocky and batch.layers == RenderLayers.ROCK_LAYER
+	for batch: DrawnBatch in field.dressing.batches:
+		plain = plain and (batch.layers & RenderLayers.ROCK_LAYER) == 0
 	check(rocky and plain, "light: a room under rock is drawn on the rock's layer, and the field beside it is not")
 	cave.queue_free()
 	field.queue_free()

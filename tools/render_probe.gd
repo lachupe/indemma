@@ -415,6 +415,11 @@ func census(tag: String) -> void:
 	while not stack.is_empty():
 		var node: Node = stack.pop_back()
 		stack.append_array(node.get_children())
+		if node is MapRoomView and (node as MapRoomView).is_visible_in_tree():
+			for batch: DrawnBatch in (node as MapRoomView).dressing.batches:
+				geoms += 1
+				casters += int(batch.casts or batch.shadow_reach > 0.0)
+				multimesh_instances += batch.count()
 		if not node is GeometryInstance3D:
 			continue
 		var geo := node as GeometryInstance3D

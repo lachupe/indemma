@@ -188,6 +188,11 @@ func shown_lines() -> PackedStringArray:
 							placed(at * (pose as Transform3D)), material_of(shown)])
 				continue
 			lines.append("%s %s | %s | %s | %s" % [holder[1], part_of(top, shown), mesh_of(shown), placed(at), material_of(shown)])
+		if top is MapRoomView:
+			for batch: DrawnBatch in (top as MapRoomView).dressing.batches:
+				var world: Transform3D = window.global_transform.affine_inverse() * top.global_transform
+				for pose: Transform3D in batch.poses():
+					lines.append("%s room | instance of %s | %s | %s" % [holder[1], mesh_sig(batch.mesh), placed(world * pose), batch.label])
 	lines.sort()
 	return lines
 

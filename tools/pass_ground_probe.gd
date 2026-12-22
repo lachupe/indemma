@@ -274,14 +274,11 @@ func room_report(id: String) -> void:
 	var land: LandHeight = app.walker.land_height()
 	var lines: Array = []
 	var seen: Dictionary = {}
-	for found: Node in view.find_children("*", "GeometryInstance3D", true, false):
-		var shape := found as GeometryInstance3D
-		if not shape.is_visible_in_tree() or not (shape is MeshInstance3D or shape is MultiMeshInstance3D):
-			continue
-		var name: String = piece_name(view, shape)
+	for piece: Array in pieces_in(view, view.find_children("*", "GeometryInstance3D", true, false), null):
+		var name: String = piece[0]
 		if name.begins_with("Ground/TerrainSurface") or SoilSkirt.NAME in name or "Face" in name or "Lip" in name:
 			continue
-		var boxes: Array[AABB] = Audit.piece_boxes(shape)
+		var boxes: Array[AABB] = piece[1]
 		var worst_over: float = -INF
 		var worst_text: String = ""
 		for box: AABB in boxes:
@@ -321,12 +318,10 @@ func room_report(id: String) -> void:
 		if layout.frame_of(other.id) != MapLayout.WORLD or absi(there.x - cell.x) > 1 or absi(there.y - cell.y) > 1:
 			continue
 		var ground_node: Node = RoomGroundFrame.ground_node(other)
-		for found: Node in other.find_children("*", "GeometryInstance3D", true, false):
-			var shape := found as GeometryInstance3D
-			if not shape.is_visible_in_tree() or not (shape is MeshInstance3D or shape is MultiMeshInstance3D) \
-					or ground_node.is_ancestor_of(shape) or "Door" in piece_name(other, shape):
+		for piece: Array in pieces_in(other, other.find_children("*", "GeometryInstance3D", true, false), ground_node):
+			if "Door" in str(piece[0]):
 				continue
-			for box: AABB in Audit.piece_boxes(shape):
+			for box: AABB in piece[1]:
 				if box.size.y < 0.3:
 					continue
 				pieces += 1
@@ -340,7 +335,7 @@ func room_report(id: String) -> void:
 				if least > HANGING:
 					var local: Vector3 = view.to_local(centre)
 					hanging.append([least, "%s %s: its foot %.2f to %.2f over everything solid under it (foot %.2f, %.1f x %.1f x %.1f, %.1f east and %.1f south of %s's middle)" % [
-						other.id, piece_name(other, shape), least, most, box.position.y - base + floor_of, box.size.x, box.size.y, box.size.z, local.x, local.z, id]])
+						other.id, piece[0], least, most, box.position.y - base + floor_of, box.size.x, box.size.y, box.size.z, local.x, local.z, id]])
 	for space: StringName in app.window.local_spaces.space_roots:
 		var root: LocalSpaceRoot = app.window.local_spaces.space_roots[space]
 		if root == null or not root.is_visible_in_tree() or root.global_position.distance_to(view.global_position) > 2.9 * Grid.SIZE:
@@ -461,6 +456,20 @@ static func span_within(height_at: Callable, radius: float) -> String:
 				low = minf(low, h)
 				high = maxf(high, h)
 	return "%.2f..%.2f" % [low, high]
+
+static func pieces_in(view: MapRoomView, shapes: Array[Node], ground: Node) -> Array[Array]:
+	var pieces: Array[Array] = []
+	for found: Node in shapes:
+		var shape := found as GeometryInstance3D
+		if shape.is_visible_in_tree() and (shape is MeshInstance3D or shape is MultiMeshInstance3D) and (ground == null or not ground.is_ancestor_of(shape)):
+			pieces.append([piece_name(view, shape), Audit.piece_boxes(shape)])
+	if view.is_visible_in_tree():
+		for batch: DrawnBatch in view.dressing.batches:
+			var boxes: Array[AABB] = []
+			for pose: Transform3D in batch.poses() if batch.mesh != null else ([] as Array[Transform3D]):
+				boxes.append(view.global_transform * pose * batch.mesh.get_aabb())
+			pieces.append([batch.label, boxes])
+	return pieces
 
 static func piece_name(view: MapRoomView, shape: Node) -> String:
 	var parts: PackedStringArray = []

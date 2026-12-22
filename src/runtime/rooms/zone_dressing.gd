@@ -74,11 +74,6 @@ static func lay(view: MapRoomView) -> void:
 			moved.append(local)
 		if not poses.is_empty():
 			BatchPoses.keep(batch, moved)
-		if batch.has_meta(DialRanks.FEET):
-			var feet := AABB()
-			for i: int in range(moved.size()):
-				feet = AABB((moved[i] as Transform3D).origin, Vector3.ZERO) if i == 0 else feet.expand((moved[i] as Transform3D).origin)
-			batch.set_meta(DialRanks.FEET, feet)
 		batch.set_meta(META, s)
 	for batch: DrawnBatch in view.dressing.batches:
 		var feet := AABB()

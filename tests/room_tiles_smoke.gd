@@ -278,6 +278,7 @@ func fill_makes_every_dressing(fill: RoomFill, chosen: Dictionary, policy: Disco
 	var key: Array = RoomFill.dressing_key(catalogue)
 	var dressed: int = 0
 	var rows_of: Dictionary[int, ReadyDressing] = {}
+	var kept: Dictionary[String, ReadyDressing] = {}
 	for id: String in chosen:
 		var row: int = RoomTiles.dressing_row(catalogue, id, str(key[0]), overlay, policy)
 		if row < 0:
@@ -292,7 +293,9 @@ func fill_makes_every_dressing(fill: RoomFill, chosen: Dictionary, policy: Disco
 			check(rows.laid.size() == rows.count * rows.stride, "%s %s: the kept buffer holds every laid row" % [id, rows.kind])
 			check(rows.where.is_empty(), "%s %s: only the laid buffer is kept" % [id, rows.kind])
 		rows_of[row] = ready
+		kept[id] = ready
 	check(dressed > 0, "the made-up map's dressed rooms are stored with their dressing")
+	prepared_rooms_draw_what_is_kept(kept)
 	if not rows_of.is_empty():
 		var row: int = rows_of.keys()[0]
 		var ready: ReadyDressing = rows_of[row]
@@ -304,6 +307,33 @@ func fill_makes_every_dressing(fill: RoomFill, chosen: Dictionary, policy: Disco
 			for k: int in ready.own.rows.size():
 				check(again.own.rows[k].laid == ready.own.rows[k].laid, "%s: the same dial lays the same buffer" % ready.own.rows[k].kind)
 	check(fill.dressings_made >= dressed, "switched on, the fill prepared every stored dressing (%d)" % fill.dressings_made)
+
+func prepared_rooms_draw_what_is_kept(kept: Dictionary[String, ReadyDressing]) -> void:
+	var field: DrawnBatch.Field = DrawnBatch.field(self)
+	var living: int = field.living
+	var drawn: int = 0
+	for id: String in kept:
+		var stored: Array[DressingRows] = kept[id].own.rows
+		var looks: Array = kept[id].looks.get(DressingStore.OWN, [])
+		check_eq(looks.size(), stored.size(), "%s: the fill keeps a look for every kind laid" % id)
+		var before: Array[PackedFloat32Array] = []
+		for rows: DressingRows in stored:
+			before.append(rows.laid.duplicate())
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(catalogue, overlay, id)
+		check(view.dressing.batches.size() >= stored.size(), "%s: every kind kept is laid" % id)
+		for k: int in mini(mini(stored.size(), looks.size()), view.dressing.batches.size()):
+			var batch: DrawnBatch = view.dressing.batches[k]
+			check(is_same(batch.mesh, looks[k][DressingLook.SHOWN]), "%s %s: a prepared room makes no mesh" % [id, batch.label])
+			check(view.get_node_or_null(NodePath(batch.label)) == null, "%s %s: a prepared room makes no node" % [id, batch.label])
+			drawn += int(batch.in_renderer())
+			for i: int in batch.count():
+				batch.move(i, Transform3D(Basis.IDENTITY, Vector3(1000.0, 0.0, 0.0)))
+			check_eq(stored[k].laid, before[k], "%s %s: a room moving its pieces leaves the kept rows alone" % [id, batch.label])
+		view.free()
+	check(drawn > 0, "the prepared rooms' dressing is in the renderer (%d parts)" % drawn)
+	check_eq(field.living, living, "a freed prepared room leaves nothing in the renderer")
 
 func check_slots(plan: Dictionary, id: String) -> void:
 	var items: Array[Dictionary] = overlay.room_items(catalogue, id, false)

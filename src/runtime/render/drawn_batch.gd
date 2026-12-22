@@ -36,6 +36,8 @@ var hold: float = 1.0
 var shadow_reach: float = 0.0
 var layers: int = 1
 var shown_count: int = -1
+var placed := Transform3D.IDENTITY
+var visible: bool = true
 var _own_rows: bool = false
 var _field: Field = null
 var _field_as: int = 0
@@ -92,25 +94,27 @@ func tree() -> void:
 	var mode: String = GraphicsSettings.live_tree_shadows()
 	casts = mode == "all"
 	if mode == "near":
-		shadow_reach = minf(reach, DrawReach.TREE_SHADOW_NEAR) if reach > 0.0 else DrawReach.TREE_SHADOW_NEAR
+		shadow_reach = DrawReach.near_shadow(reach)
 
-func enter(among: Field, scenario: RID, placed: Transform3D, visible: bool) -> void:
+func enter(among: Field, scenario: RID, at: Transform3D, on: bool) -> void:
 	if not _multimesh.is_valid():
 		_hand_over(among)
+	place(at)
+	show(on)
 	for part: RID in _parts():
-		RenderingServer.instance_set_transform(part, placed)
-		RenderingServer.instance_set_visible(part, visible)
 		RenderingServer.instance_set_scenario(part, scenario)
 
 func leave() -> void:
 	for part: RID in _parts():
 		RenderingServer.instance_set_scenario(part, RID())
 
-func place(placed: Transform3D) -> void:
+func place(at: Transform3D) -> void:
+	placed = at
 	for part: RID in _parts():
 		RenderingServer.instance_set_transform(part, placed)
 
-func show(visible: bool) -> void:
+func show(on: bool) -> void:
+	visible = on
 	for part: RID in _parts():
 		RenderingServer.instance_set_visible(part, visible)
 
@@ -122,7 +126,7 @@ func on_layers(wanted: int) -> void:
 func coat(over: Material) -> void:
 	overlay = over
 	if _instance.is_valid():
-		RenderingServer.instance_geometry_set_material_overlay(_instance, over.get_rid() if over != null else RID())
+		RenderingServer.instance_geometry_set_material_overlay(_instance, over.get_rid())
 
 func show_first(most: int) -> void:
 	if shown_count == most:
@@ -158,6 +162,7 @@ func _hand_over(among: Field) -> void:
 		RenderingServer.instance_geometry_set_material_overlay(_instance, overlay.get_rid())
 	if shadow_reach > 0.0:
 		_shadow = _made(RenderingServer.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+		RenderingServer.instance_geometry_set_flag(_shadow, RenderingServer.INSTANCE_FLAG_USE_BAKED_LIGHT, false)
 	_field = among
 	_field_as = get_instance_id()
 	if reach > 0.0 or shadow_reach > 0.0:

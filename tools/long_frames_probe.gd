@@ -272,6 +272,12 @@ func write_digest(path: String) -> void:
 			continue
 		var lines := PackedStringArray()
 		digest_node(view, view, "", lines)
+		for batch: DrawnBatch in (view as MapRoomView).dressing.batches:
+			var poses := PackedStringArray()
+			for pose: Transform3D in batch.poses():
+				poses.append(rounded_transform(pose))
+			lines.append("%s n=%d %s %s" % [batch.label, batch.count(), rounded_aabb(batch.mesh.get_aabb()) if batch.mesh != null else "-",
+				"|".join(poses).sha256_text().substr(0, 12)])
 		file.store_line("%s %s %d" % [str(id), "\n".join(lines).sha256_text().substr(0, 16), lines.size()])
 		if every != null:
 			for line: String in lines:

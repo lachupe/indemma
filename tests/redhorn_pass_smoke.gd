@@ -459,11 +459,8 @@ func drawn(map: MapCatalogue) -> void:
 				for claim: Array in other.edge_layer.claimed_by(other):
 					if bool(claim[2]):
 						shapes.append_array((claim[0] as Node).find_children("*", "GeometryInstance3D", true, false))
-			for found: Node in shapes:
-				var shape := found as GeometryInstance3D
-				if not shape.is_visible_in_tree() or not (shape is MeshInstance3D or shape is MultiMeshInstance3D) or ground_node.is_ancestor_of(shape):
-					continue
-				for box: AABB in Audit.piece_boxes(shape):
+			for piece: Array in PassProbe.pieces_in(other, shapes, ground_node):
+				for box: AABB in piece[1]:
 					if box.size.y < 0.3:
 						continue
 					pieces += 1
@@ -472,7 +469,7 @@ func drawn(map: MapCatalogue) -> void:
 					for k: Vector2 in [Vector2.ZERO, Vector2(-0.3, -0.3), Vector2(0.3, -0.3), Vector2(-0.3, 0.3), Vector2(0.3, 0.3)]:
 						least = minf(least, PassProbe.air_under(solid, land, Vector2(centre.x + box.size.x * k.x, centre.z + box.size.z * k.y), box))
 					if least > PassProbe.HANGING:
-						var named: String = "%s %s" % [other.id, PassProbe.piece_name(other, shape)]
+						var named: String = "%s %s" % [other.id, piece[0]]
 						if named.contains("/" + RoomExits.SIGN_PREFIX):
 							continue
 						hanging.append("%s %.2f" % [named, least])

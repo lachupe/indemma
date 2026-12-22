@@ -51,6 +51,9 @@ static func faults_under(top: Node) -> Dictionary[String, int]:
 	while not stack.is_empty():
 		var node: Node = stack.pop_back()
 		stack.append_array(node.get_children(true))
+		if node is MapRoomView and (node as MapRoomView).is_visible_in_tree():
+			for batch: DrawnBatch in (node as MapRoomView).dressing.batches:
+				_look_at(batch.mesh, batch.material, batch.overlay, node, faults)
 		if not (node is GeometryInstance3D) or not (node as GeometryInstance3D).visible:
 			continue
 		var mesh: Mesh = null
@@ -58,27 +61,29 @@ static func faults_under(top: Node) -> Dictionary[String, int]:
 			mesh = (node as MeshInstance3D).mesh
 		elif node is MultiMeshInstance3D and (node as MultiMeshInstance3D).multimesh != null:
 			mesh = (node as MultiMeshInstance3D).multimesh.mesh
-		# A PrimitiveMesh always makes normals, so its surfaces carry tangents.
-		if mesh == null or mesh is PrimitiveMesh:
-			continue
 		var geometry := node as GeometryInstance3D
-		for surface: int in range(mesh.get_surface_count()):
-			walked += 1
-			var materials: Array[Material] = [geometry.material_override, geometry.material_overlay]
-			if geometry.material_override == null:
-				var own: Material = (node as MeshInstance3D).get_surface_override_material(surface) if node is MeshInstance3D else null
-				materials.append(own if own != null else mesh.surface_get_material(surface))
-			if not materials.any(func(material: Material) -> bool: return ShaderWarmup.needs_tangents(material)):
-				continue
-			mapped += 1
-			if _format_of(mesh, surface) & Mesh.ARRAY_FORMAT_TANGENT:
-				continue
-			for material: Material in materials:
-				if ShaderWarmup.needs_tangents(material):
-					var key: String = "%s | %s | %s" % [_builder(node), _named(mesh), _named(material)]
-					faults[key] = faults.get(key, 0) + 1
-					break
+		_look_at(mesh, geometry.material_override, geometry.material_overlay, node, faults)
 	return faults
+
+static func _look_at(mesh: Mesh, override: Material, overlay: Material, node: Node, faults: Dictionary[String, int]) -> void:
+	if mesh == null or mesh is PrimitiveMesh:
+		return
+	for surface: int in range(mesh.get_surface_count()):
+		walked += 1
+		var materials: Array[Material] = [override, overlay]
+		if override == null:
+			var own: Material = (node as MeshInstance3D).get_surface_override_material(surface) if node is MeshInstance3D else null
+			materials.append(own if own != null else mesh.surface_get_material(surface))
+		if not materials.any(func(material: Material) -> bool: return ShaderWarmup.needs_tangents(material)):
+			continue
+		mapped += 1
+		if _format_of(mesh, surface) & Mesh.ARRAY_FORMAT_TANGENT:
+			continue
+		for material: Material in materials:
+			if ShaderWarmup.needs_tangents(material):
+				var key: String = "%s | %s | %s" % [_builder(node), _named(mesh), _named(material)]
+				faults[key] = faults.get(key, 0) + 1
+				break
 
 ## A surface's format: ArrayMesh and ImmediateMesh say it; any other mesh by the arrays it gives.
 static func _format_of(mesh: Mesh, surface: int) -> int:

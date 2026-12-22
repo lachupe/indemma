@@ -54,6 +54,10 @@ func drawn_coats(window: MapWindow) -> Array:
 					missing += 1
 				elif IceCoat.coated(shape) and absf(float(over.get_shader_parameter("amount")) - amount) > 0.001:
 					missing += 1
+			for batch: DrawnBatch in view.dressing.batches:
+				var over := batch.overlay as ShaderMaterial
+				if over == null or over.shader != IceCoat.SHADER or absf(float(over.get_shader_parameter("amount")) - amount) > 0.001:
+					missing += 1
 			if missing > 0 or all.is_empty() or absf(float(view.get_meta("ice_coat", 0.0)) - amount) > 0.001:
 				bare.append("%s (%d of %d)" % [id, missing, all.size()])
 			var mobs: Node = view.get_node_or_null(IceCoat.MOBS_GROUP)
@@ -67,6 +71,8 @@ func drawn_coats(window: MapWindow) -> Array:
 				if IceCoat.coated(shape):
 					stray.append(id)
 					break
+			if view.dressing.batches.any(func(batch: DrawnBatch) -> bool: return batch.overlay != null):
+				stray.append("%s's dressing" % id)
 	return [bare, stray, seen]
 
 func run() -> void:

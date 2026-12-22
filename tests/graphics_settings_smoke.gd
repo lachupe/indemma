@@ -385,7 +385,15 @@ func check_tree_shadows() -> void:
 					and is_equal_approx(twin.visibility_range_end, near),
 					"tree shadows near: a shadow-only twin to %d m from the camera" % roundi(near))
 		batch.free()
+		var part := DrawnBatch.new()
+		part.tree()
+		check(part.casts == (word == "all") and is_equal_approx(part.shadow_reach, DrawReach.TREE_SHADOW_NEAR if word == "near" else 0.0),
+			"tree shadows %s: the same for a tree drawn without a node" % word)
 	ProjectSettings.set_setting(key, "near")
+	var short := DrawnBatch.new()
+	short.reach = 5.0
+	short.tree()
+	check(is_equal_approx(short.shadow_reach, 5.0), "a short-reaching part's shadow ends where the part does")
 	var lone := MeshInstance3D.new()
 	lone.mesh = BoxMesh.new()
 	DrawReach.within(lone, 5.0)

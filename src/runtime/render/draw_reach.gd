@@ -171,6 +171,9 @@ static func shadow_only(node: GeometryInstance3D) -> void:
 static func put_back(node: GeometryInstance3D, setting: Variant) -> void:
 	node.cast_shadow = int(setting) as GeometryInstance3D.ShadowCastingSetting
 
+static func near_shadow(own: float) -> float:
+	return minf(own, TREE_SHADOW_NEAR) if own > 0.0 else TREE_SHADOW_NEAR
+
 static func tree(node: GeometryInstance3D, mode: String = "") -> void:
 	if mode.is_empty():
 		mode = GraphicsSettings.live_tree_shadows()
@@ -197,11 +200,7 @@ static func tree(node: GeometryInstance3D, mode: String = "") -> void:
 	twin.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	twin.layers = node.layers
 	levels(twin, node.lod_bias)
-	var reach: float = TREE_SHADOW_NEAR
-	var own: float = float(node.get_meta(META_REACH, 0.0))
-	if own > 0.0 and own < reach:
-		reach = own
-	_follow(twin, reach, MARGIN, GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED)
+	_follow(twin, near_shadow(float(node.get_meta(META_REACH, 0.0))), MARGIN, GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED)
 	node.add_child(twin)
 
 static func follow(tree_now: SceneTree, distance: float, eyes: bool = false, flat: float = 0.0) -> void:

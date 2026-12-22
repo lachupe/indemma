@@ -514,6 +514,15 @@ func census(nodes: Array) -> Dictionary:
 		stack.append_array(at.get_children(true))
 		if at is Light3D:
 			lights += 1
+		if at is MapRoomView:
+			for batch: DrawnBatch in (at as MapRoomView).dressing.batches:
+				if batch.mesh == null:
+					continue
+				meshes += 1
+				surfaces += batch.mesh.get_surface_count()
+				if not distinct.has(batch.mesh.get_rid()):
+					distinct[batch.mesh.get_rid()] = vertices_of(batch.mesh)
+				vertices += distinct[batch.mesh.get_rid()] * batch.count()
 		var mesh: Mesh = null
 		var times: int = 1
 		if at is MeshInstance3D:
@@ -525,22 +534,22 @@ func census(nodes: Array) -> Dictionary:
 			continue
 		meshes += 1
 		surfaces += mesh.get_surface_count()
-		var own: int = 0
-		if distinct.has(mesh.get_rid()):
-			own = distinct[mesh.get_rid()]
-		else:
-			if mesh is ArrayMesh:
-				for k: int in range(mesh.get_surface_count()):
-					own += (mesh as ArrayMesh).surface_get_array_len(k)
-			else:
-				own = mesh.get_faces().size()
-			distinct[mesh.get_rid()] = own
-		vertices += own * times
+		if not distinct.has(mesh.get_rid()):
+			distinct[mesh.get_rid()] = vertices_of(mesh)
+		vertices += distinct[mesh.get_rid()] * times
 	var unique: int = 0
 	for own: int in distinct.values():
 		unique += own
 	return {"nodes": count, "meshes": meshes, "surfaces": surfaces, "vertices": vertices, "distinct_meshes": distinct.size(),
 		"distinct_vertices": unique, "lights": lights}
+
+func vertices_of(mesh: Mesh) -> int:
+	if not mesh is ArrayMesh:
+		return mesh.get_faces().size()
+	var own: int = 0
+	for k: int in range(mesh.get_surface_count()):
+		own += (mesh as ArrayMesh).surface_get_array_len(k)
+	return own
 
 ## What the window holds of the frame drawn, as a state (the dictionaries themselves, not copies).
 func drawn_state(window: MapWindow) -> FrameState:

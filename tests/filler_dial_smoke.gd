@@ -128,6 +128,15 @@ func one_owner(window: MapWindow, filler: Node) -> void:
 		if batch.visibility_range_begin > 0.0 or (batch.visibility_range_end > 0.0 and not reach_owned) \
 				or batch.visibility_range_fade_mode != GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED:
 			twice.append("%s (%.0f..%.0f)" % [batch.name, batch.visibility_range_begin, batch.visibility_range_end])
+	var parts: int = 0
+	for view: MapRoomView in window.views.values():
+		for batch: DrawnBatch in view.dressing.batches:
+			if batch.custom.is_empty():
+				continue
+			parts += 1
+			if batch.reach > 0.0:
+				twice.append("%s %s (%.0f)" % [view.id, batch.label, batch.reach])
+	check(parts > 0, "The rooms' own trees are on the dial (%d batches)" % parts)
 	for kind: String in SideDraw.TREES:
 		if SideDraw.ranged(kind):
 			twice.append("side %s (ranged)" % kind)

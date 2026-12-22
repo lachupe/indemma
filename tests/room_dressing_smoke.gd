@@ -39,7 +39,8 @@ func run() -> void:
 		root.add_child(view)
 		view.visible = true
 	check_eq(field.handed, once, "a room hidden, put away and shown again uploads nothing")
-	mutations_stay_in_the_room(map, overlay, held[1])
+	await parts_follow_the_room(held[1])
+	a_prop_clears_the_drawn_rows(held[1])
 	for view: MapRoomView in held:
 		view.free()
 	check_eq(field.living, before, "nothing is left when the rooms are gone")
@@ -66,14 +67,31 @@ func mesh_again(map: MapCatalogue, overlay: MapOverlay, id: String, label: Strin
 	view.free()
 	return mesh
 
-func mutations_stay_in_the_room(map: MapCatalogue, overlay: MapOverlay, view: MapRoomView) -> void:
-	var source: PackedFloat32Array = view.dressing.batches[0].rows.duplicate()
+func parts_follow_the_room(view: MapRoomView) -> void:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	root.remove_child(view)
+	holder.visible = false
+	holder.add_child(view)
+	for batch: DrawnBatch in view.dressing.batches:
+		check(not batch.visible, "%s: put under something hidden, it is hidden" % batch.label)
+	holder.visible = true
+	holder.position = Vector3(40.0, 2.0, -8.0)
+	await process_frame
+	for batch: DrawnBatch in view.dressing.batches:
+		check(batch.visible, "%s: shown with what holds the room" % batch.label)
+		check_eq(batch.placed, view.global_transform, "%s: moved with what holds the room" % batch.label)
+	holder.visible = false
+	for batch: DrawnBatch in view.dressing.batches:
+		check(not batch.visible, "%s: hidden with what holds the room" % batch.label)
+	holder.remove_child(view)
+	root.add_child(view)
+	holder.free()
+
+func a_prop_clears_the_drawn_rows(view: MapRoomView) -> void:
 	PropSlots.clear_scatter(view, [Vector3(0.0, 0.0, 40.0)])
 	var left: int = 0
 	for batch: DrawnBatch in view.dressing.batches:
 		for pose: Transform3D in batch.poses():
 			left += int(pose.basis.get_scale().x > 0.001)
 	check_eq(left, 0, "what a prop clears is gone from the drawn rows")
-	var again: MapRoomView = walk_in(map, overlay, view.id)
-	check(again.dressing.batches[0].rows == source, "the kept rows are not written by a room's own changes")
-	again.free()
