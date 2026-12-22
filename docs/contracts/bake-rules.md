@@ -143,9 +143,11 @@ the recipe, the versions of Python and numpy, and for a step with Godot the engi
 *Held by* `test_step_ran_keys.RanKeys`, `test_step_folders.Runner`, `test_step_folders.TryAll`. *From* 0459, 0472.
 
 **4.2 Nothing else wakes it.** Not a comment, not a file that was only imported, not a row of a table that the unit does not use. Code counts by
-file: a file counts as soon as one of its functions ran. So a file holds one subject, and a helper for many steps stays small.
+file: a file counts as soon as one of its functions ran. So a file holds one subject, and a helper for many steps stays small. A step's row
+names no file and no kind that the step does not use: `python3 -m bake.tools.step_contract TAG --run=FOLDER` prints what a finished bake
+did not use.
 *Held in part by* `test_step_ran_keys.RanKeys.test_an_edit_of_a_file_the_step_imported_and_never_ran_keeps_it_done`,
-`test_code_ran.Sums`; the size of a file by review. *From* 0459, 0525.
+`test_code_ran.Sums`; the size of a file and what a row names, by review. *From* 0459, 0525.
 
 **4.3 No judgement by hand keeps a result.** No version number that somebody must raise, no sample of a few tiles, no tolerance, no "this cannot
 have changed". The format number of a file is no such number: it names the layout of the bytes, and its reader refuses another one.
@@ -154,9 +156,11 @@ the format of a named file, or it goes. *From* 0525.
 
 **4.4 What ran is recorded, not typed.** For Python the run itself notes its code. No run can do that for Godot, so there everything counts that
 the step's scripts can reach: the scripts, the data files they name, `run.sh`, the engine, and for `8f` the shader with all its includes. For
-`8f` a test names five folders whose scripts must not be among them. A tool that says what a change wakes asks the same keys and has no
-list of its own.
-*Held in part by* `test_code_ran.Record`, `test_step_folders.FarTilesReach`; the tools by review. *From* 0350, 0459, 0526.
+`8f` a test names the 17 scripts that draw a far tile; one more, or a data table, makes it fail. A tool that says what a change wakes asks
+the same keys and has no list of its own.
+*Held in part by* `test_code_ran.Record`, `test_step_folders.FarTilesReach`,
+`test_godot_reach.Reach.test_every_script_shader_and_include_of_a_step_wakes_the_bake`; that no tool has a list of its own, by review.
+*From* 0350, 0459, 0526.
 
 **4.5 Data is never code.** A table, a word list or a row about a room is data and stands beside the code in the key. A changed table wakes the step
 as data; it never makes the code look new.
@@ -332,7 +336,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 1.4 | Steps from `5` on take the rooms' places from a copy that a Godot tool lays out before the bake (`bake` in `found.json`) | FEAT.615 |
 | 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, and `masses.json` and `unstacked_ups.json` of `7`; `paint_classes.bin` of `7` is opened only to compare its own sum | FEAT.586 |
 | 1.6 | `8t` builds the rooms in Godot, although no shader draws there | FEAT.586 |
-| 1.7 | `8f` saves no tile before the plant cover of all tiles is worked out, 352 seconds of a cold run | PERF.174 |
+| 1.7 | `8f` saves its tiles only after all of them are drawn. Whether a cold run still takes longer than five minutes, the next bake tells | PERF.174 |
 | 2.1 4.1 | After a bake that kept its rooms, `8t` watches one of the 91 model parts it uses, so a changed part does not wake it | FIX.1404 |
 | 2.4 | Seven switches are read past the door: `MUME_CUTS`, `MUME_PLANES_IN_PROCESS`, `RING_DEBUG`, `SHAPE_LAND_ONLY`, `SIDE_CLOSURE_LIST`, `BAKE_PIECE_CHECK` and `BAKE_PIECE_WORKERS` | FEAT.586 |
 | 2.5 | Pieces that `7` takes over from `5` (`land_snapshot`, `land_keep.stamp`, `land_keep.surface`) hold a command line with the work folder, lists of what was read, and clocks | PERF.177 |
@@ -341,19 +345,15 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 2.6 | Ten steps from `7p` to `8t` read files of other steps | FEAT.586 |
 | 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g` and `8t` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | PERF.79 |
 | 3.3 | `world_edges`, `surface_doc`, `world_meta` and `surface_inputs` are documents about the whole map, each in one piece | FEAT.586 |
-| 3.5 | Plant cover of the far view is worked out on one core | PERF.174 |
 | 3.5 | The passes of step 5 after its tiles run over the whole map, on one core | PERF.77 |
-| 3.6 | The log books the plant cover of the far view as drawing | PERF.174 |
 | 3.7 | `6e`, `6c`, `7p`, `7c`, `7s`, `8i`, `8t`, `8tp` and `8c` have no such test | FEAT.708 |
 | 4.2 | One number in the prop rules wakes eleven steps, because the file counts as a whole | PERF.173 |
 | 4.2 | `8t` makes rooms again whose data did not change | FIX.1404 |
 | 4.2 | Shaders and `run.sh` count by their bytes: a comment in a shader wakes `8f`, one in `run.sh` wakes `8g`, `8f` and `8t` | FEAT.586 |
 | 4.2 | One sum over 14 tables, the box and the land's shape stands in every side of `7s`: a change of one makes all sides again | FEAT.586 |
-| 4.2 | `8` is woken by 63 files and opens 26 of them | FEAT.586 |
-| 4.2 4.4 | 61 scripts count for the far view where 17 draw it, and the test does not see them | PERF.174 |
+| 4.2 | `8` is woken by 63 files and opens 26 of them; for the other steps the next bake tells | PERF.196 |
 | 4.3 | Six older keys still hold a number raised by hand beside the check of their code. It decides nothing; the test names them | FEAT.586 |
 | 4.3 | One index of the store, of what a way read, is made again after a change of its code only when somebody raises its `index_version`; the test names it | FEAT.586 |
-| 4.4 | The tools that sort a branch for the gate and the landing do not see a changed shader, although it wakes `8f` | FIX.1419 |
 | 4.6 | The height data, the floor shifts, the bake calls and the surface state have caches with rules of their own | FEAT.586 |
 | 4.8 | Kinds that nobody writes any more stay in the store | FIX.1096 |
 | 5.1 | The library module `story_cache` imports `bake_inputs`, which belongs to the runner | FEAT.586 |
