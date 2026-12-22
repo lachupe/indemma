@@ -6,10 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: ["PERF.198"]
 owner: "unassigned"
-verification: {"measurement": "Seconds of 6w and 8s after a changed door, and of a full bake"}
+verification: {"measurement": "seconds of 6w and 8s after a changed door and in a full bake, old and new"}
 topic_plan: "self"
-fast_check: "tests.test_land_ways, tests.test_transform_edge_land, tests.test_layout_land_ground, tests.test_land_surface_pieces"
-deep_check: "rehearsal bake, old against new on a store copy, next normal bake"
+fast_check: "tests/test_land_ways.py"
+deep_check: "old against new on a store copy, rehearsal bake, next normal bake"
 ---
 
 # BAKE.103 — Steps 6w and 8s load the whole edge table for doors nobody reads, and four more steps read it through text
