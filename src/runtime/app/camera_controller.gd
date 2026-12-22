@@ -86,7 +86,6 @@ func rock_between(body: Vector3, from: Vector3, to: Vector3) -> float:
 ## stays on after the camera took the line over.
 var _cut: float = 0.0
 var _cut_hold: float = 0.0
-var _cut_at: Vector3 = Vector3.ZERO
 ## How long the cut stays after the camera keeps the line itself, and how fast it opens and closes, a second.
 ## The cut held on whatever the camera keeps: for a picture of it (the capture console's #cam cut on).
 var cut_forced: bool = false
@@ -98,7 +97,6 @@ const CUT_RATE: float = 5.0
 ## while it does not -- panned or drawn off the body, the body under the land, the lift still on its way. Opened and
 ## closed over a fifth of a second, and held a quarter of one after the camera took over, so a crest does not blink.
 func land_cut(body: Vector3, delta: float) -> float:
-	_cut_at = body
 	if ports.body.first_person():
 		_cut = 0.0
 		_cut_hold = 0.0
@@ -109,13 +107,6 @@ func land_cut(body: Vector3, delta: float) -> float:
 		_cut_hold = CUT_HOLD
 	_cut = move_toward(_cut, 1.0 if _cut_hold > 0.0 else 0.0, CUT_RATE * delta)
 	return _cut
-
-func land_cut_at_rest() -> bool:
-	if ports.body.first_person():
-		return _cut == 0.0
-	if ports.body.rig.keeps(_cut_at) and not cut_forced:
-		return _cut_hold == 0.0 and _cut == 0.0
-	return _cut == 1.0
 
 ## Where the land's cut along the line of sight starts for a body with its feet at `feet`: the feet, and in third person
 ## the figure's middle (SightCone.MIDDLE), its low line's own start (ThirdPersonCamera.CUT_UNDER).
