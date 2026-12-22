@@ -32,7 +32,7 @@ The new smoke alone, then the quick gate. A look at any window it finds broken.
 
 ## Decisions and evidence
 
-Window state and fit is the largest class of client bugs, 111 reports, and it comes back in every range read (storage/test-review-1221/bugs/summary-1.md to summary-3.md). Tests hold single windows only.
+Corrected 2026-12-22 after the user asked: the 111 reports first named here are the whole class "interface" of the review (rent and login, stale inventory and shop, key bindings, wording and more), not windows that do not fit. Read title by title, about 15 are about fit, overlap or cut text: FIX.32, 139, 236, 243, 348, 451, 467, 721, 1128, 1130, 1146, 1147, 1153, 1264 and 1290. The larger share is a window or button that shows an old or wrong state; this test does not find those. Tests hold single windows only.
 
 ## Handoff / resume
 
