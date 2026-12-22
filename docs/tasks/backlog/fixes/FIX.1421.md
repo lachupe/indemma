@@ -65,3 +65,7 @@ fix/settings-rules-1222 @ 08ca1b662a: saving is one job on the writer thread (Ru
 ## Note 2026-12-22
 
 Repaired after the second review: held edits are carried over every replaced file, a restored file is a byte copy, Edit asks the engine for the rule as it is now. Branch fix/settings-rules-1222 @ 6030f60d08, two reviews done, tests queued.
+
+## Note 2026-12-22
+
+fix/settings-rules-1222 does not land. Client's merge/client-1222 does not cover this ticket (line_fate_dialog.gd unchanged there). To do: a small branch on top of merge/client-1222 once it is handed over, one save per edit on its tree.save, keeping label, {$1}, off state and the rule's own file (an edit now moves a character's rule to Core). Source to carry over: rule_now, change_rules, take_back in fix/settings-rules-1222 @ 6030f60d08. Comparison: <storage>/topics/ux-review-1221/rules-overlap.md.
