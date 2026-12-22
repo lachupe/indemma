@@ -10,13 +10,13 @@ verification: {"test": "warm_pick_smoke over both land light words: a first star
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "warm_pick_smoke, lighting_smoke"
 deep_check: "one start per land light on the test machine with the warm-up's kinds counted (one land variant each)"
-stage: "in-progress"
-branch: "perf/190-land-feature-1222"
-worktree: "mume3d-landlight-190"
-stage_note: "code stacked on PERF.126's tip 46e03efc1f during the bake freeze; no Godot until after bake1300 lands"
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-landlight-190", "branch": "perf/190-land-feature-1222", "started": "2026-12-22T10:51:54Z"}
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 review: {"reviewer": "agent ad16e598 (fresh, second look)", "model": "opus xhigh", "day": "2026-12-22", "sha": "adcb004d3e", "verdict": "land", "check": ["warm_pick_smoke", "lighting_smoke", "variance_smoke"], "remaining": "none of the smokes run yet (bake freeze); the census (tools/warm_kinds.sh write and --check, warm_kinds_smoke) in the same branch after PERF.126's census; the measured number: one first start per land light on the test machine, pipeline compiles counted", "source": "<storage>/topics/shaders-1221/190-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2"}
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+stage: "handed-over"
+branch: "land/shader-held-1222@a8027fccbe"
+worktree: "mume3d-landlight-190"
+stage_note: "Handed over in one package by the session Shader on the word of the user: gate passed 21:33."
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-landlight-190", "branch": "land/shader-held-1222@a8027fccbe", "started": "2026-12-22T20:37:18Z"}
 ---
 
 # PERF.190 — Every first start compiles both outdoor lands and draws one: each land gets a feature from the effective land light
