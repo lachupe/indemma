@@ -102,3 +102,7 @@ Review: LAND at client 534f7033d7 (carries the Changelog and Fixes trailers) and
 ## Fading, 2026-12-22
 
 The user, 2026-12-22, asked by the session Wrapping up whether to build the fading: "Do it now". Branch feat/skill-fade-524-1222 on top of 534f7033d7: the hidden player and another's sneaking walk are 30 % see-through. It lands SECOND and only after the user's look; the animations do not wait for it. Gap: another standing in hiding is told only by "(hidden)" in the room's text, not by a message the client reads, so it is drawn whole. Compatibility renderer: whole. Two pictures asked of the coordinator (tools/fx_capture.gd --only=stealth-hidden,stealth-sneaking). Replaces the earlier "not built".
+
+## Fading review, 2026-12-22
+
+HOLD at 258c9ead32: a mesh's transparency shows on Forward+ only, so Mobile drew nothing. Rebuilt on see-through materials, which all renderers draw. Left as known limits: a sneaking line that comes before Room.Chars Add or Remove may veil a look-alike for 2 s; a sneaking rider's mount is veiled, not the rider. The door fade uses the same property and so never shows on Mobile: older than this work, worth its own ticket. No pictures: the user said "skip more screenshots for now" and has not asked for these.
