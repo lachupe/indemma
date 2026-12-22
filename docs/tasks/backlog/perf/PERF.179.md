@@ -17,6 +17,8 @@ branch: "perf/179-ground-dead-code-1222@984a432a76"
 worktree: "mume3d-ground-179"
 stage_note: "Reviews r1 PASS, r2 PASS WITH FIXES (fixed), r3 LAND (fresh Opus high, 179-review-r3.md). Bake branch (step 8f wakes; landing_kind says runtime, FIX.1419). Not run (freeze): the batch of review r3 (headless + Python list, GPU check of cut 4, pixel-difference views). The CPU copy of ring 0 snapping filed as FIX.1439."
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-ground-179", "branch": "perf/179-ground-dead-code-1222@984a432a76", "started": "2026-12-22T02:53:34Z"}
+requests: []
+dropped_requests: ["FIX.1415"]
 ---
 
 # PERF.179 — Ground shaders compile code they can never run: ring 0's snapping in the land bake, river, gravel and sea-bottom code in terrain_land, 67 stone copies in terrain
@@ -113,3 +115,7 @@ cut 4 GPU kit for land_mesh 1 prepared (not run, freeze): storage topics/shaders
 ## Note 2026-12-22
 
 2026-12-22 04:32, land_mesh 1 GPU check GREEN (replaces the in-game mesh 1 views; <storage>/topics/shaders-1221/179-measure/c4/gpu_mesh1, uniforms from world_terrain.gd :294/:390 and LandBind.ring: ring0_step 2.0, spacing 2.0, ring_half 192, coarse 8, split_on; a 209 x 209 lattice = every ring 0 vertex of mesh 1, its edge, the ring 1 band and beyond): small AMD chip all 96 programs 'pairs 96, pairs with any differing pixel 0'; RTX the 12 programs that run cut 4's code (sampled, split on, on the lattice) 'pairs 12, pairs with any differing pixel 0'. The one path no kit takes is Godot's own SPIR-V compiled as a real vertex stage; the in-game default-mesh views (run B) close it.
+
+## Request link 2026-12-22
+
+FIX.1415 is a dependency and a quoted source, not a request with a camera (requests none. dropped FIX.1415, which held camera unclear: the text of FIX.1415 names FIX.1242; say whose request it is with task_index.py set FIX.1415 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
