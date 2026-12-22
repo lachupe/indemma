@@ -232,9 +232,9 @@ static func ring_fault(raw: Variant) -> String:
 	for i: int in outline.size():
 		var a: Array = outline[i]
 		var b: Array = outline[(i + 1) % outline.size()]
-		if (float(a[0]) == float(b[0])) == (float(a[1]) == float(b[1])):
+		if (TypedRead.num_of(a[0]) == TypedRead.num_of(b[0])) == (TypedRead.num_of(a[1]) == TypedRead.num_of(b[1])):
 			return "curtain ring outline has a side off the axes"
-		turn += float(a[0]) * float(b[1]) - float(b[0]) * float(a[1])
+		turn += TypedRead.num_of(a[0]) * TypedRead.num_of(b[1]) - TypedRead.num_of(b[0]) * TypedRead.num_of(a[1])
 	if turn >= 0.0:
 		return "curtain ring outline is not clockwise"
 	for raw_tower: Variant in TypedRead.arr(ring, "towers"):
@@ -244,7 +244,7 @@ static func ring_fault(raw: Variant) -> String:
 	for raw_box: Variant in TypedRead.arr(ring, "closed"):
 		var box := TypedRead.arr_of(raw_box)
 		if box.size() != 4 or not box.all(func(v: Variant) -> bool: return OverlaySchema.finite_number(v)) \
-				or float(box[0]) >= float(box[2]) or float(box[1]) >= float(box[3]):
+				or TypedRead.num_of(box[0]) >= TypedRead.num_of(box[2]) or TypedRead.num_of(box[1]) >= TypedRead.num_of(box[3]):
 			return "curtain ring closed is not a list of [west, south, east, north]"
 	return ""
 
@@ -288,9 +288,10 @@ static func curtain_fault(spec: Variant) -> String:
 static func ditch_fault(ditch: Variant) -> String:
 	if not ditch is Dictionary:
 		return "ditch is not {side, width, depth}"
+	var stated: bool = TypedRead.dict_of(ditch).has("side")
 	var side: Variant = TypedRead.dict_of(ditch).get("side")
 	var sides: Array = side if side is Array else [side]
-	if sides.is_empty() or sides.any(func(s: Variant) -> bool: return not s in CURTAIN_SIDES):
+	if stated and (sides.is_empty() or sides.any(func(s: Variant) -> bool: return not s in CURTAIN_SIDES)):
 		return "ditch is not {side, width, depth}"
 	for key: String in ["width", "depth"]:
 		var v: Variant = TypedRead.dict_of(ditch).get(key)

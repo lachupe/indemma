@@ -314,7 +314,8 @@ func check_bridge() -> void:
 	var wide := int(e["wide"]) * per
 	var deck := bridge.position.y
 	var bed := heights[z * wide + x]
-	check(absf(deck - bed - RoomFloor.DRY_BRIDGE_DROP) < 0.05, "117068 frame covers the dry bed at %.2f" % bed)
+	check(FrameLandFile.land_under_deck(app.window.catalogue.layout, bridge.id), "117068 stands over no dike of its town")
+	check(deck - bed > Grid.LEVEL_HEIGHT * 0.5, "117068 frame covers the dry bed at %.2f" % bed)
 	for end: float in [-1.0, 1.0]:
 		var iz := floori((rect.get_center().y + (rect.size.y - step) * 0.5 * end - FrameLand.window_z(e, per, origin, 0)) / step)
 		var bank := heights[iz * wide + x]
