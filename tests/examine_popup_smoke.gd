@@ -528,9 +528,7 @@ func run() -> void:
 	# FIX.239: the same mouse on a figure in every view and on its row of the room info panel. Room view (the camera
 	# preset): the figure is large on screen, and a right click anywhere on its body opens the dialog.
 	app.camera_controller.focus_room()
-	# Close in, as the Room view's camera stands on a large window or where it moves in past the land: the figure many
-	# times the old fixed reach of 42 px.
-	app.zoom_base = 5.0
+	app.rig.follow_enabled = false
 	app.rig.camera.size = 5.0 * app.camera_controller.view_scale()
 	app.rig.update_camera()
 	await settle(4)

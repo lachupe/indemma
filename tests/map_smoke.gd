@@ -192,6 +192,7 @@ func run() -> void:
 	check(app.lighting.settings_changed.is_connected(app.remember_settings), "A flashes setting chosen from the Sky menu is remembered")
 	await pile_checks()
 	await fight_zoom_checks()
+	await moving_wheel_checks()
 	# By hand only (docs/current/world-streaming.md, "Loading a map": with a window, for three pictures): no run of the suite passes --capture.
 	if "--capture" in OS.get_cmdline_user_args():
 		root.size = Vector2i(1400, 900)
@@ -324,6 +325,45 @@ func fight_zoom_checks() -> void:
 	await create_timer(1.5).timeout
 	check(is_equal_approx(app.zoom_base, 16.0) and absf(app.rig.camera.size - 16.0) < 0.5,
 		"a zoom chosen in the first fight survives a second begun straight after: %f, %f" % [app.zoom_base, app.rig.camera.size])
+
+func moving_wheel_checks() -> void:
+	app.navigator.confirm_room("1", true)
+	app.camera_controller.focus_room()
+	await process_frame
+	var resting: float = app.zoom_base
+	for id: String in ["5", "1", "5", "1"]:
+		app.navigator.confirm_room(id)
+	await create_timer(0.4).timeout
+	check(app.travel_zoom.scale > 1.2, "Quick steps take the camera out before the wheel is turned: %f" % app.travel_zoom.scale)
+	app.rig.wheel(false)
+	await process_frame
+	await process_frame
+	var turned_to: float = app.rig.camera.size
+	for id: String in ["5", "1"]:
+		app.navigator.confirm_room(id)
+	await create_timer(0.4).timeout
+	check(absf(app.rig.camera.size - turned_to) < 0.5, "A notch in on the move stays on screen: %f, %f" % [turned_to, app.rig.camera.size])
+	check(is_equal_approx(app.zoom_base, resting), "and leaves the resting zoom alone: %f, %f" % [app.zoom_base, resting])
+	await create_timer(TravelZoom.HOLD_MS / 1000.0 + 1.5).timeout
+	check(absf(app.rig.camera.size - resting) < 0.5, "which the camera is back at after the stop: %f" % app.rig.camera.size)
+	app.rig.wheel(false)
+	await process_frame
+	await process_frame
+	check(is_equal_approx(app.zoom_base, resting * 0.9), "At rest a notch in is the resting zoom's: %f" % app.zoom_base)
+
+	app.zoom_base = OrbitRig.CLOSEST
+	for id: String in ["5", "1", "5", "1"]:
+		app.navigator.confirm_room(id)
+	await create_timer(0.4).timeout
+	check(app.travel_zoom.scale > 1.2, "Quick steps take the camera out from the closest zoom: %f" % app.travel_zoom.scale)
+	app.navigator.calm_pace()
+	app.rig.wheel(false)
+	await process_frame
+	await process_frame
+	check(app.zoom_base >= OrbitRig.CLOSEST - 0.001, "A notch in while the camera comes back leaves the resting zoom at the wheel's limit: %f" % app.zoom_base)
+	app.travel_zoom.chosen = INF
+	app.camera_controller.focus_room()
+	await process_frame
 
 ## The widest the map camera stands, frame by frame, over the next `seconds`.
 func widest_over(seconds: float) -> float:

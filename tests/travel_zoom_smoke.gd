@@ -29,9 +29,8 @@ func run() -> void:
 	check(is_equal_approx(zoom.wanted(base, 0), 1.0), "at rest the camera stays where the player put it")
 	zoom.stepped(1000, room(1), room(0))
 	check(is_equal_approx(zoom.wanted(base, 1100), 1.0), "one step now and then keeps the one room in focus")
-	# A slower walk counts as steady movement from its second step: the gap used to be two seconds.
 	zoom.stepped(3300, room(2), room(1))
-	check(zoom.wanted(base, 3400) > 1.0, "two steps a little over two seconds apart already ease the camera out")
+	check(is_equal_approx(zoom.wanted(base, 3400), 1.0), "and so do steps further apart than the camera holds after one")
 
 	# Pacing w, e, w, e: the two rooms and half a room around them, with the view between them.
 	zoom.reset()
@@ -144,6 +143,9 @@ func run() -> void:
 
 	bounds_checks(base)
 	rock_checks(base)
+	even_pace_checks(base)
+	wheel_checks(base)
+	wheel_place_checks(base)
 	var mapped: bool = false
 	for argument: String in OS.get_cmdline_user_args():
 		mapped = mapped or argument.begins_with("--map=")
@@ -360,6 +362,127 @@ func rock_checks(base: float) -> void:
 	var out_step: float = largest_step(outward, inward[-1])
 	check(absf(outward[-1] - TravelZoom.MAX_SIZE) < 0.5 and out_step <= TravelZoom.OUT_SPEED / 30.0 + 0.01,
 		"and out of it, eases back out no faster than OUT_SPEED: %f, largest step %f" % [outward[-1], out_step])
+
+const EAST := Vector3(TravelZoom.ROOM, 0.0, 0.0)
+const NORTH := Vector3(0.0, 0.0, -TravelZoom.ROOM)
+const FRAME_MS: int = 16
+
+static func strides(zoom: TravelZoom, base: float, way: Vector3, gap_ms: int, start_ms: int, first: int, count: int) -> PackedFloat32Array:
+	var sizes := PackedFloat32Array()
+	for index: int in range(count):
+		var at: int = start_ms + index * gap_ms
+		zoom.stepped(at, room(first + index + 1, way), room(first + index, way))
+		sizes.append_array(waited(zoom, base, at, gap_ms))
+	return sizes
+
+static func waited(zoom: TravelZoom, base: float, from_ms: int, for_ms: int) -> PackedFloat32Array:
+	var sizes := PackedFloat32Array()
+	for now: int in range(from_ms + FRAME_MS, from_ms + for_ms + 1, FRAME_MS):
+		sizes.append(zoom.advance(FRAME_MS / 1000.0, base, now))
+	return sizes
+
+static func spread(sizes: PackedFloat32Array) -> float:
+	var least: float = INF
+	var most: float = -INF
+	for size: float in sizes:
+		least = minf(least, size)
+		most = maxf(most, size)
+	return most - least
+
+func even_pace_checks(base: float) -> void:
+	var made: float = CameraController.PRESETS[CameraController.THIRD_PERSON].y
+	for third: bool in [false, true]:
+		var own: float = made if third else base
+		for way: Vector3 in [EAST, NORTH]:
+			for gap_ms: int in [250, 500, 1000, 1500, 2000, 2500]:
+				var zoom := TravelZoom.new()
+				if third:
+					zoom.most_size = CameraController.third_walk_most(own)
+				@warning_ignore("integer_division")
+				var warm: int = 8000 / gap_ms
+				strides(zoom, own, way, gap_ms, 300000, 0, warm)
+				var sizes: PackedFloat32Array = strides(zoom, own, way, gap_ms, 300000 + warm * gap_ms, warm, 8)
+				check(spread(sizes) < 0.5, "steps every %d ms leave the camera where it is (third person %s, way %s): %f" % [gap_ms, third, way, spread(sizes)])
+	for gap_ms: int in [250, 500]:
+		var zoom := TravelZoom.new()
+		var out: PackedFloat32Array = strides(zoom, base, EAST, gap_ms, 400000, 0, 16)
+		var back: PackedFloat32Array = waited(zoom, base, 400000 + 16 * gap_ms, 1750 - gap_ms)
+		check(back[-1] - base <= (out[-1] - base) * 0.1, "1.75 s after a fast run's last step the camera is nine tenths of the way back: %f of %f" % [back[-1], out[-1]])
+
+func wheel_checks(base: float) -> void:
+	var zoom := TravelZoom.new()
+	var out: float = strides(zoom, base, EAST, 250, 500000, 0, 16)[-1]
+	check(zoom.turned(out * 0.9, out, base, 504000), "on a run the wheel is the pace's")
+	var sizes: PackedFloat32Array = strides(zoom, base, EAST, 250, 504000, 16, 16)
+	check(absf(sizes[0] - out * 0.9) < 0.05 and spread(sizes) < 0.05, "a notch in on a run stays on screen: %f, %f" % [sizes[0], sizes[-1]])
+	var stopped: PackedFloat32Array = waited(zoom, base, 508000, 4000)
+	check(is_equal_approx(stopped[-1], base), "after the stop the camera is at the resting zoom: %f" % stopped[-1])
+	zoom.reset()
+	var again: float = strides(zoom, base, NORTH, 250, 520000, 0, 16)[-1]
+	check(absf(again - out * 0.9) < 0.05, "the next run, after a view put back, goes as far as the wheel said: %f" % again)
+	check(zoom.turned(again / 0.9, again, base, 524000) and zoom.turned(again / 0.81, again / 0.9, base, 524000), "notches out are the pace's too")
+	sizes = strides(zoom, base, NORTH, 250, 524000, 16, 16)
+	check(absf(sizes[-1] - again / 0.81) < 0.05 and sizes[-1] > TravelZoom.MAX_SIZE and spread(sizes) < 0.05, "and stay, past the pace's own furthest: %f" % sizes[-1])
+	for notch: int in range(30):
+		check(zoom.turned(maxf(base, sizes[-1] * pow(0.9, notch + 1)) * 0.9, maxf(base, sizes[-1] * pow(0.9, notch + 1)), base, 528000), "every notch in on the run is the pace's")
+	check(is_equal_approx(strides(zoom, base, NORTH, 250, 528000, 32, 8)[-1], base), "which comes in as far as the resting zoom")
+
+	zoom = TravelZoom.new()
+	var early: float = strides(zoom, base, EAST, 250, 540000, 0, 2)[-1]
+	check(early < TravelZoom.MAX_SIZE - 5.0 and zoom.turned(early / 0.9, early, base, 540500) and is_inf(zoom.chosen), "a notch out on the way out sets no size short of the pace's: %f" % early)
+	check(absf(strides(zoom, base, EAST, 250, 540500, 2, 16)[-1] - TravelZoom.MAX_SIZE) < 0.05, "and the pace still goes its whole way")
+	zoom = TravelZoom.new()
+	early = strides(zoom, base, EAST, 250, 550000, 0, 3)[-1]
+	check(zoom.turned(early * 0.9, early, base, 550750), "a notch in on the way out is the pace's")
+	check(absf(strides(zoom, base, EAST, 250, 550750, 3, 16)[-1] - early * 0.9) < 0.05, "and it goes no further out")
+	check(zoom.turned(early * 0.81, early * 0.9, base, 554750 + 900), "in the hold after the last step the wheel is still the pace's")
+	var kept: float = zoom.chosen
+	waited(zoom, base, 555650, 500)
+	check(zoom.scale > 1.0 and not zoom.turned(base * 1.1, base * 1.2, base, 556150) and zoom.chosen == kept, "once the camera comes back in it is the resting zoom's")
+	check(not zoom.turned(base * 0.9, base, base, 570000) and zoom.chosen == kept, "and at rest")
+
+	zoom = TravelZoom.new()
+	strides(zoom, 100.0, EAST, 250, 580000, 0, 16)
+	check(not zoom.turned(90.0, 100.0, 100.0, 584000) and is_inf(zoom.chosen), "with the resting zoom further out than a run goes the wheel is the resting zoom's")
+	check(not zoom.turned(65.0, 72.0, 72.0, 584000), "past the pace's own size too")
+	check(absf(strides(zoom, 65.0, EAST, 250, 584000, 16, 8)[-1] - 65.0) < 0.05, "and the pace does not go back out from there")
+
+	zoom = TravelZoom.new()
+	zoom.choose(30.0, INF)
+	zoom.most_size = 54.0
+	check(absf(strides(zoom, 36.0, EAST, 250, 590000, 0, 16)[-1] - 54.0) < 0.05, "the high view's size on the move is not third person's")
+
+	zoom = TravelZoom.new()
+	zoom.choose(12.0, INF)
+	strides(zoom, 10.0, NORTH, 250, 600000, 0, 8)
+	var near: Dictionary = zoom.framing(602000)
+	check(absf((near["look"] as Vector3).z - room(8, NORTH).z) <= float(near["size"]) * zoom.deep * 0.5, "however near the size, the character is in view: %s" % [near])
+
+func wheel_place_checks(base: float) -> void:
+	var zoom := TravelZoom.new()
+	zoom.choose(60.0, INF)
+	zoom.bounds = Rect2(-TravelZoom.ROOM * 80.0, -TravelZoom.ROOM * 80.0, TravelZoom.ROOM * 160.0, TravelZoom.ROOM * 160.0)
+	zoom.under_rock = true
+	var rock: float = strides(zoom, base, EAST, 250, 700000, 0, 16)[-1]
+	check(absf(rock - TravelZoom.ROCK_MAX_SIZE) < 0.05, "a size chosen in the world is held to the cap under rock: %f" % rock)
+	check(zoom.turned(rock / 0.9, rock, base, 704000), "a notch out at the cap under rock is the pace's")
+	var sizes: PackedFloat32Array = strides(zoom, base, EAST, 250, 704000, 16, 8)
+	check(absf(sizes[-1] - rock / 0.9) < 0.05 and spread(sizes) < 0.05, "and stays on screen: %f" % sizes[-1])
+	check(zoom.turned(rock * 0.9, rock / 0.9, base, 706000), "and notches back in")
+	check(absf(strides(zoom, base, EAST, 250, 706000, 24, 8)[-1] - rock * 0.9) < 0.05, "stay as well")
+
+	zoom = TravelZoom.new()
+	zoom.choose(60.0, INF)
+	zoom.bounds = Rect2(-TravelZoom.ROOM * 0.5, -TravelZoom.ROOM * 0.5, TravelZoom.ROOM * 3.0, TravelZoom.ROOM)
+	walk_rooms(zoom, [room(0), room(1), room(2), room(1), room(0)], 710000)
+	check(float(zoom.framing(710700)["size"]) <= whole_size(zoom, TravelZoom.ROOM) + 0.01, "a size chosen in the world shows no more than a small house takes")
+
+	zoom = TravelZoom.new()
+	zoom.choose(50.0, INF)
+	zoom.room_scale = 0.5
+	var small: float = strides(zoom, base * 0.5, EAST * 0.5, 250, 720000, 0, 16)[-1]
+	check(absf(small - 25.0) < 0.05, "in a half-size miniature the chosen size is half as large: %f" % small)
+	check(zoom.turned(small * 0.9, small, base * 0.5, 724000) and is_equal_approx(zoom.chosen, 45.0), "and a notch there is kept at full size: %f" % zoom.chosen)
 
 const MapSource = preload("res://tests/map_source.gd")
 ## The frames walk() gives the explorer to take a relocation, and then the view put back, before it reads them.
