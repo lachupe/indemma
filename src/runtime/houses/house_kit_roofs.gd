@@ -1,0 +1,63 @@
+class_name HouseKitRoofs
+extends RefCounted
+
+const PATH: String = "res://data/house_kit/elven_roofs.json"
+const NEAR: float = 0.002
+
+
+static func plan_of(room: String) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PATH)), "roofs"), room)
+
+
+static func same(one: Vector2, other: Vector2) -> bool:
+	return one.distance_to(other) < NEAR
+
+
+static func fits(layout: MapLayout, room: String, plan: Dictionary) -> bool:
+	var frame := StringName(TypedRead.text(plan, "frame"))
+	if plan.is_empty() or layout.frame_of(room) != frame or not same(layout.dims_of(room), span_of(plan)):
+		return false
+	var beside := TypedRead.dict(plan, "beside")
+	for side: String in beside:
+		var step := Grid.OFFSETS[Grid.SIDES.find(side)]
+		var other := TypedRead.text(beside, side)
+		if layout.frame_of(other) != frame or not same(layout.centre_of(other) - layout.centre_of(room), Vector2(step.x, step.y)):
+			return false
+	return true
+
+
+static func over(roof: MapRoof) -> Array[Dictionary]:
+	var targets: Array[Dictionary] = []
+	if roof.covering != MapRoof.ELVEN_CULTURE or roof.map_catalogue == null or roof.map_catalogue.layout == null:
+		return targets
+	if roof.cells.size() != roof.rooms.size() or not roof.rooms.has(roof.anchor_id):
+		return targets
+	var layout := roof.map_catalogue.layout
+	var anchor := roof.cells[roof.rooms.find(roof.anchor_id)]
+	for cell: Vector3i in roof.covered_cells:
+		var room := roof.rooms[roof.cells.find(cell)]
+		var plan := plan_of(room)
+		if not fits(layout, room, plan) or (span_of(plan) != Vector2.ONE and roof.cells.size() > 1):
+			return []
+		var step := cell - anchor
+		if not same(layout.centre_of(room) - layout.centre_of(roof.anchor_id), Vector2(step.x, step.y)):
+			return []
+		targets.append({"crown": plan, "shift": MapRoof.offset(step)})
+	return targets
+
+
+static func span_of(plan: Dictionary) -> Vector2:
+	var size := TypedRead.arr(plan, "size")
+	return Vector2(TypedRead.num_of(size[0], 1.0), TypedRead.num_of(size[1], 1.0)) if size.size() == 2 else Vector2.ONE
+
+
+static func block_of(targets: Array[Dictionary], anchor: String) -> String:
+	return TypedRead.text(TypedRead.dict(targets[0], "crown"), "block", anchor) if not targets.is_empty() else anchor
+
+
+static func keep_true(roof: MapRoof, targets: Array[Dictionary]) -> void:
+	if targets.is_empty():
+		return
+	var span := span_of(TypedRead.dict(targets[0], "crown"))
+	for piece: MeshInstance3D in roof.pieces:
+		piece.scale = Vector3(1.0 / span.x, 1.0, 1.0 / span.y)

@@ -30,10 +30,6 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	check(RoomProps.load_rules(), "Rules load: " + RoomProps.error)
-	var laid: Array[Dictionary] = [{"normal": Vector3.LEFT, "face": 7.48, "from": -3.0, "to": 3.0}]
-	check(PropWallArt.art_over_art(laid, Vector3.LEFT, {"centre": 0.0, "width": 2.0, "face": 7.48})
-		and not PropWallArt.art_over_art(laid, Vector3.LEFT, {"centre": 5.0, "width": 2.0, "face": 7.48})
-		and not PropWallArt.art_over_art(laid, Vector3.RIGHT, {"centre": 0.0, "width": 2.0, "face": 7.48}), "Art over art on one wall is left out")
 	var spec: Dictionary = PropNames.kind_row("mural")
 	var looks: Dictionary = spec["appearances"]
 	for look: String in looks:
@@ -51,6 +47,14 @@ func run() -> void:
 		"Defaced carving in a dwarven place is the defaced relief")
 	check(PropLooks.faceted(facets, looks, "k", "Carvings cover the walls.", "silvan", "") == "elven_wood", "A silvan place's carving is the wood's")
 	check(PropLooks.faceted(facets, looks, "mume:598433", "On the walls are frescoes.", "elven", "") == "osse_temple", "Osse's Temple by hand")
+	check(PropLooks.faceted(facets, looks, "k", "Pictures hang on the walls.", "mannish", "", "Bree") == "bree", "A Bree room's art is Bree's own set")
+	check(PropLooks.faceted(facets, looks, "k", "Pictures hang on the walls.", "mannish", "") == "mannish", "Elsewhere a mannish room's art is the Men's")
+	check_one_picture()
+	check_waiting_picture()
+	check_free_runs()
+	check_house_wall()
+	check_bays()
+	check_choose_art()
 	var ceilings: Dictionary = (RoomCeiling.MURALS.data as Dictionary)["ceilings"]
 	for key: String in ceilings:
 		check(ResourceLoader.exists(str(ceilings[key]["picture"])), "Ceiling picture of %s is there" % key)
@@ -88,7 +92,7 @@ func run() -> void:
 		var culture: String = PlacePeople.kit_culture(catalogue, id)
 		var state: String = str((materials as Dictionary).get("state", "")) if materials is Dictionary else ""
 		var text: String = catalogue.field(id, "description", "") + " " + catalogue.field(id, "contents", "")
-		var look: String = said if not said.is_empty() else PropLooks.faceted(facets, looks, key, text, culture, state)
+		var look: String = said if not said.is_empty() else PropLooks.faceted(facets, looks, key, text, culture, state, catalogue.field(id, "area", ""))
 		if look.is_empty():
 			look = "(the kind's own: Men)"
 		if not by_look.has(look):
@@ -151,6 +155,7 @@ func run() -> void:
 			"%s (%s) has its wall art in place: %s" % [id, name_of(catalogue, id), ", ".join(faults)])
 		view.free()
 	check_readings(catalogue, overlay, keys)
+	check_every_room(catalogue, overlay, keys)
 	var list_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--list="):
@@ -164,6 +169,223 @@ func run() -> void:
 			file.store_line("%s\t%s" % [look, " | ".join(rows)])
 		file.close()
 	end_test(1 if failed else 0)
+
+func check_one_picture() -> void:
+	var texture := ImageTexture.create_from_image(Image.create(300, 100, false, Image.FORMAT_RGB8))
+	for place: Array in [[10.0, 1.0, 6.0, 2.0], [2.0, 1.0, 2.0, 2.0 / 3.0], [10.0, 2.0, 3.0, 2.0]]:
+		var holder := Node3D.new()
+		var panel := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(4.5, 1.5)
+		quad.material = StandardMaterial3D.new()
+		(quad.material as StandardMaterial3D).albedo_texture = texture
+		panel.mesh = quad
+		holder.add_child(panel)
+		var at: Dictionary = {"centre": 0.0, "width": place[0], "foot": 0.5, "top": 2.5, "face": 0.0, "band": false, "drawn": place[1]}
+		check(PropWallArt.lay_art(holder, at), "A picture panel is laid")
+		var fitted: Dictionary = PropWallArt.framed(at, 3.0)
+		var laid := panel.mesh as QuadMesh
+		var material := laid.material as StandardMaterial3D
+		check(material.uv1_scale == Vector3.ONE and material.uv1_offset == Vector3.ZERO and not material.texture_repeat,
+			"Wall art is one picture, never repeated or cropped (uv %s, repeat %s)" % [material.uv1_scale, material.texture_repeat])
+		check(is_equal_approx(laid.size.x, place[2]) and is_equal_approx(laid.size.y, place[3]) and is_equal_approx(laid.size.x * place[1] / laid.size.y, 3.0),
+			"Wall art keeps its picture's shape, as large as its place takes: %s in %s wide, %s drawn" % [laid.size, place[0], place[1]])
+		check(is_equal_approx(float(fitted["width"]), laid.size.x) and is_equal_approx(laid.center_offset.y, (float(fitted["foot"]) + float(fitted["top"])) / 2.0) and float(fitted["foot"]) >= 0.5 and float(fitted["top"]) <= 2.5,
+			"The place wall art takes is the picture's own: %s" % fitted)
+		holder.free()
+
+func check_waiting_picture() -> void:
+	var piece: String = "mural_noldor-frieze"
+	var path: String = str(NatureKit.entry_of(piece)["path"])
+	var texture := load(path.trim_suffix(".tscn") + ".jpg") as Texture2D
+	check(absf(PropWallArt.picture_aspect(piece) - texture.get_width() / float(texture.get_height())) < 0.02, "A picture's shape is known before it is read")
+	var holder := Node3D.new()
+	var panel := MeshInstance3D.new()
+	panel.mesh = KitLoad.stand_in_mesh(path)
+	holder.add_child(panel)
+	var at: Dictionary = {"centre": 0.0, "width": 6.0, "foot": 0.5, "top": 2.5, "face": 0.0, "band": false, "drawn": 1.0}
+	PropWallArt.hang(holder, {"at": at, "rock": false})
+	check(not panel.visible, "The wall stays plain until the picture is read")
+	holder.free()
+
+func wall(from: float, to: float, kind: String = "wall", face: float = 7.5) -> Dictionary:
+	return {"from": from, "to": to, "kind": kind, "face": face, "top": 4.0}
+
+func spans_of(runs: Array[Dictionary]) -> Array:
+	return runs.map(func(run: Dictionary) -> Vector2: return Vector2(snappedf(float(run["from"]), 0.01), snappedf(float(run["to"]), 0.01)))
+
+func check_free_runs() -> void:
+	var ends := Vector2(-7.5, 7.5)
+	check(spans_of(PropWallArt.free_runs([wall(-8.0, 8.0)], ends)) == [Vector2(-7.5, 7.5)], "A wall's art ends where the walls beside it begin")
+	var windowed: Array[Dictionary] = PropWallArt.overlaid([wall(-8.0, -2.0), wall(-2.0, 2.0, "gate"), wall(2.0, 8.0)],
+		[wall(-8.0, -2.0, "wall", 7.85), wall(4.0, 8.0, "window", 7.85), wall(2.0, 4.0, "wall", 7.85)])
+	var runs: Array[Dictionary] = PropWallArt.free_runs(windowed, ends)
+	check(spans_of(runs) == [Vector2(-7.5, -2.0), Vector2(2.0, 4.0)], "Art keeps off a way and a window: %s" % [spans_of(runs)])
+	check(spans_of(PropWallArt.free_runs([wall(-8.0, 8.0)], ends, [Vector2(-2.0, 2.0)])) == [Vector2(-7.5, -2.0), Vector2(2.0, 7.5)],
+		"Art laid already leaves the rest of its wall free")
+	var linings: Array[Dictionary] = PropWallArt.overlaid([wall(-8.0, 8.0)], [wall(-8.0, 0.0, "wall", 7.85), wall(0.0, 8.0, "wall", 7.0)])
+	runs = PropWallArt.free_runs(linings, ends)
+	check(runs.size() == 2 and is_equal_approx(float(runs[0]["face"]), 7.85) and is_equal_approx(float(runs[1]["face"]), 7.0),
+		"Art hangs on each wall's own inner face, none across a step: %s" % [runs])
+	var pier: Array[Dictionary] = PropWallArt.overlaid([wall(-8.0, 8.0)], [wall(-8.0, -2.0), wall(-2.0, 2.0, "pier", 7.2), wall(2.0, 8.0)])
+	check(spans_of(PropWallArt.free_runs(pier, ends)) == [Vector2(-7.5, -2.0), Vector2(2.0, 7.5)], "Art keeps off a pier where the wall beside it is plain")
+
+func check_house_wall() -> void:
+	var finish: Dictionary = {"framing": [], "windows": {1: [Rect2(1.0, 1.0, 1.2, 1.4)]}}
+	var spans: Array[Dictionary] = [wall(-8.0, 8.0)]
+	var runs: Array[Dictionary] = PropWallArt.free_runs(PropWallArt.overlaid(spans, PropWallArt.house_parts(finish, 1, true, Vector2.ONE)), Vector2(-7.5, 7.5))
+	var hole := Vector2(-2.2 - PropWallArt.WINDOW_TRIM, -1.0 + PropWallArt.WINDOW_TRIM)
+	check(spans_of(runs) == [Vector2(-7.5, snappedf(hole.x, 0.01)), Vector2(snappedf(hole.y, 0.01), 7.5)], "Art keeps off a house's own window and its trim: %s" % [spans_of(runs)])
+	check(runs.all(func(run: Dictionary) -> bool: return is_equal_approx(float(run["face"]), 8.0 - HouseKitCrown.PROUD)), "Art in a house hangs on the lining")
+	finish["framing"] = ["brace", "mid_rail", "stud"]
+	check(PropWallArt.free_runs(PropWallArt.overlaid(spans, PropWallArt.house_parts(finish, 1, true, Vector2.ONE)), Vector2(-7.5, 7.5)).is_empty(),
+		"No art hangs across the beams of a framed outer wall")
+	check(PropWallArt.free_runs(PropWallArt.overlaid(spans, PropWallArt.house_parts(finish, 1, false, Vector2.ONE)), Vector2(-7.5, 7.5)).size() == 1,
+		"The wall between two rooms of a house has no beams and takes art")
+
+func check_bays() -> void:
+	var numbers: Dictionary = (PropWallArt.LAYOUT.data as Dictionary)["numbers"]
+	var least: float = float(numbers["least_picture"])
+	var long: float = float(numbers["most_bay"]) * 2.0 - 1.0
+	var runs: Array[Dictionary] = [{"from": -long / 2.0, "to": long / 2.0, "face": 7.5, "top": 4.0}]
+	check(PropWallArt.art_bays(runs, "whole_wall", 9, Vector2.ONE, 1.0, numbers).size() == 2, "A long wall is split into bays")
+	var one: Array[Dictionary] = PropWallArt.art_bays(runs, "whole_wall", 1, Vector2.ONE, 1.0, numbers)
+	check(one.size() == 1 and is_zero_approx(float(one[0]["from"]) + float(one[0]["to"])), "One picture for a long wall hangs in its middle: %s" % [one])
+	check(PropWallArt.art_bays([{"from": 0.0, "to": least, "face": 7.5, "top": 4.0}], "band", 9, Vector2.ONE, 1.0, numbers).is_empty(), "A run too short for a picture and its margins has no bay")
+	var widths: Array[float] = []
+	for length: float in [16.0, 32.0]:
+		var small: Array[Dictionary] = PropWallArt.art_bays([{"from": 0.0, "to": length, "face": 7.5, "top": 4.0}], "small", 9, Vector2.ONE, 1.0, numbers)
+		widths.append(float(small[0]["to"]) - float(small[0]["from"]))
+	check(widths[1] > widths[0], "Small art grows with its wall: %s" % [widths])
+	for shape: float in [0.6667, 1.0, 3.0]:
+		var shapes := Vector2(shape, shape)
+		var small_bay: Dictionary = PropWallArt.art_bays(runs, "small", 1, shapes, 1.0, numbers)[0]
+		for height: String in ["eye_level", "upper", "floor_to_ceiling"]:
+			var band: Vector2 = PropWallArt.art_band(height, 4.15, shapes, numbers)
+			var at: Dictionary = {"side": 0, "width": float(small_bay["to"]) - float(small_bay["from"]) - 2.0 * float(numbers["margin"]), "foot": band.x, "top": band.y,
+				"drawn": 1.0, "ends": [Vector2.ZERO, Vector2.RIGHT]}
+			var choice: Array[Dictionary] = [{"piece": "p", "picture": "p", "aspect": shape, "once": true}]
+			check(PropWallArt.choose_art([at], choice, [], numbers).size() == 1, "A %.2f picture %s fits a storey's wall at a readable size" % [shape, height])
+	check(PropWallArt.art_band("eye_level", 8.0, Vector2.ONE, numbers).y > PropWallArt.art_band("eye_level", 4.0, Vector2.ONE, numbers).y, "Art grows with the height of its wall")
+
+func check_choose_art() -> void:
+	var numbers: Dictionary = (PropWallArt.LAYOUT.data as Dictionary)["numbers"]
+	var reach: float = float(numbers["neighbour_reach"])
+	var row: Array[Dictionary] = []
+	for from: float in [0.0, 5.0, 10.0]:
+		row.append(bay(from, from + 4.0))
+	var named: Array[Dictionary] = [{"piece": "p", "picture": "named", "aspect": 1.5, "once": true}]
+	check(PropWallArt.choose_art(row, named, [], numbers).size() == 1, "A named picture hangs once on a wall, the other bays plain")
+	var two: Array[Dictionary] = [{"piece": "a", "picture": "a", "aspect": 1.5, "once": false}, {"piece": "b", "picture": "b", "aspect": 1.5, "once": false}]
+	var given: Dictionary = PropWallArt.choose_art(row, two, [], numbers)
+	check(given.size() == 3 and given[0] != given[1] and given[1] != given[2],
+		"Two fillers over three bays in a row alternate, never the same side by side: %s" % given)
+	var close: Array[Dictionary] = [bay(0.0, 3.0), bay(3.5, 6.5), bay(7.0, 10.0)]
+	given = PropWallArt.choose_art(close, two, [], numbers)
+	check(given.size() == 2 and given.values()[0] != given.values()[1],
+		"A bay whose every picture already hangs beside it stays plain: %s" % given)
+	var hung: Array[Dictionary] = [{"ends": [Vector2(0.0, 2.0), Vector2(4.0, 2.0)], "side": 1, "picture": "a", "once": false}]
+	given = PropWallArt.choose_art([bay(0.0, 4.0)], two, hung, numbers)
+	check(given.size() == 1 and int(given[0]) == 1, "A picture hung within %.1f m on another item keeps its neighbour from it: %s" % [reach, given])
+	var narrow: Array[Dictionary] = [bay(0.0, 1.2)]
+	check(PropWallArt.choose_art(narrow, two, [], numbers).is_empty(), "A bay narrower than the least picture stays plain")
+	var low: Dictionary = bay(0.0, 4.0)
+	low["foot"] = 2.0
+	check(PropWallArt.choose_art([low], two, [], numbers).is_empty(), "A band too low for the least picture stays plain")
+	var wide: Array[Dictionary] = [{"piece": "w", "picture": "w", "aspect": 3.0, "once": false}, {"piece": "t", "picture": "t", "aspect": 0.7, "once": false}]
+	given = PropWallArt.choose_art([bay(0.0, 6.0)], wide, [], numbers)
+	check(given.size() == 1 and int(given[0]) == 0, "A bay takes the picture whose shape fits it best: %s" % given)
+
+func bay(from: float, to: float) -> Dictionary:
+	return {"side": 0, "centre": (from + to) / 2.0, "width": to - from, "foot": 0.5, "top": 2.5, "drawn": 1.0,
+		"ends": [Vector2(from, 0.0), Vector2(to, 0.0)]}
+
+func check_every_room(catalogue: MapCatalogue, overlay: MapOverlay, keys: Dictionary) -> void:
+	var walls: Dictionary = (RoomCeiling.MURALS.data as Dictionary).get("walls", {})
+	var numbers: Dictionary = (PropWallArt.LAYOUT.data as Dictionary)["numbers"]
+	var reach: float = float(numbers["neighbour_reach"])
+	var least: float = float(numbers["least_picture"])
+	var counts: Dictionary = {"rooms": 0, "pictures": 0, "rock": 0, "plain": 0}
+	for key: String in walls:
+		if not keys.has(key):
+			continue
+		var id: String = keys[key]
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(catalogue, overlay, id)
+		RoomMaterials.dress(view, catalogue, overlay)
+		MapProps.build(view, catalogue, overlay)
+		counts["rooms"] += 1
+		var faults: PackedStringArray = CheckPlaces.report(view, PropWallArt.wall_art(key))
+		check(Array(faults).filter(func(fault: String) -> bool: return fault.begins_with("window") or fault.begins_with("off")).is_empty(),
+			"%s (%s) hangs its wall art on its wall, never over a way, a door or a window: %s" % [id, name_of(catalogue, id), ", ".join(faults)])
+		var laid: Array[Dictionary] = []
+		var props: Node = view.get_node_or_null("Props")
+		for child: Node in ([] if props == null else props.get_children()):
+			if str(child.get_meta("kind", "")) != PropWallArt.MURAL:
+				continue
+			laid.append({"picture": picture_of(child as Node3D), "plan": plan_of(child as Node3D)})
+			for panel: Node in child.find_children("*", "MeshInstance3D", true, false):
+				if bool(panel.get_meta("fresco", false)):
+					counts["pictures"] += 1
+					var quad := (panel as MeshInstance3D).mesh as QuadMesh
+					var basis: Basis = (panel as MeshInstance3D).global_basis
+					var texture: Texture2D = (quad.material as StandardMaterial3D).albedo_texture
+					picture_kept(id, catalogue, Vector2((basis.x * quad.size.x).length(), (basis.y * quad.size.y).length()), texture, least)
+			for decal: Node in child.find_children("ArtOnRock", "Decal", true, false):
+				counts["rock"] += 1
+				var picture: String = picture_of(child as Node3D)
+				check(not str(NatureKit.entry_of("mural_" + picture).get("on_rock", "")).is_empty(),
+					"%s (%s): %s on rock has its prepared picture (tools/murals_on_rock.py %s)" % [id, name_of(catalogue, id), picture, picture])
+				var on_rock := decal as Decal
+				var frame: Basis = on_rock.global_basis
+				picture_kept(id, catalogue, Vector2((frame.x * on_rock.size.x).length(), (frame.z * on_rock.size.z).length()), on_rock.texture_albedo, least)
+		for fate: Variant in (view.get_meta(PropFates.META, {}) as Dictionary).values():
+			if str(fate).begins_with("wall art left plain"):
+				counts["plain"] += 1
+		for first: int in range(laid.size()):
+			for second: int in range(first + 1, laid.size()):
+				if laid[first]["picture"] != laid[second]["picture"]:
+					continue
+				var apart: float = plan_apart(laid[first]["plan"], laid[second]["plan"])
+				check(apart > reach - 0.05, "%s (%s) never hangs %s twice within %.1f m (%.2f m apart)" % [id, name_of(catalogue, id),
+					laid[first]["picture"], reach, apart])
+		if key == "mume:11679076":
+			check(laid.is_empty(), "%s (%s) keeps its pilasters, no picture" % [id, name_of(catalogue, id)])
+		view.free()
+	print("murals on the map: %d rooms read, %d pictures on walls, %d on rock, %d items left plain" % [counts["rooms"], counts["pictures"], counts["rock"], counts["plain"]])
+	check(int(counts["rooms"]) > 0 and int(counts["pictures"]) > 0, "Rooms the words give wall art hang pictures (%s)" % counts)
+	if int(counts["rock"]) == 0:
+		skip("no art projected onto rock under this renderer")
+
+func picture_kept(id: String, catalogue: MapCatalogue, size: Vector2, texture: Texture2D, least: float) -> void:
+	var aspect: float = texture.get_width() / maxf(texture.get_height(), 1.0)
+	check(absf(size.x / maxf(size.y, 0.001) - aspect) <= aspect * 0.02, "%s (%s) keeps its picture's shape: %s against %.2f" % [id, name_of(catalogue, id), size, aspect])
+	check(minf(size.x, size.y) >= least - 0.01, "%s (%s) hangs no picture under %.1f m: %s" % [id, name_of(catalogue, id), least, size])
+
+func plan_of(holder: Node3D) -> Rect2:
+	var box := AABB()
+	var first: bool = true
+	for found: Node in holder.find_children("*", "MeshInstance3D", true, false):
+		var piece := found as MeshInstance3D
+		if piece.mesh == null:
+			continue
+		var own: AABB = piece.global_transform * piece.mesh.get_aabb()
+		box = own if first else box.merge(own)
+		first = false
+	return Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+
+func picture_of(holder: Node3D) -> String:
+	var picture: String = str(holder.get_meta("picture", ""))
+	if not picture.is_empty():
+		return picture
+	var pieces: Array = holder.get_meta("pieces", [])
+	return str(pieces[0]).trim_prefix("mural_") if pieces.size() == 1 else ""
+
+func plan_apart(a: Rect2, b: Rect2) -> float:
+	var dx: float = maxf(maxf(b.position.x - a.end.x, a.position.x - b.end.x), 0.0)
+	var dz: float = maxf(maxf(b.position.y - a.end.y, a.position.y - b.end.y), 0.0)
+	return Vector2(dx, dz).length()
 
 func laid_once(catalogue: MapCatalogue, overlay: MapOverlay, id: String, once: bool) -> void:
 	var view := MapRoomView.new()
@@ -196,6 +418,7 @@ func check_readings(catalogue: MapCatalogue, overlay: MapOverlay, keys: Dictiona
 		skip("the map has no room 13353")
 		return
 	var id: String = keys["mume:13057693"]
+	var numbers: Dictionary = (PropWallArt.LAYOUT.data as Dictionary)["numbers"]
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(catalogue, overlay, id)
@@ -214,13 +437,24 @@ func check_readings(catalogue: MapCatalogue, overlay: MapOverlay, keys: Dictiona
 		if str(holder.get_meta("kind", "")) != PropWallArt.MURAL:
 			continue
 		var box: AABB = MapProps.extent_of(holder)
-		sides[MapPresentation.SIDES[side]] = Vector2(box.size.x, box.end.y)
+		sides[MapPresentation.SIDES[side]] = Vector3(maxf(box.size.x, box.size.z), box.position.y, box.end.y)
 	for side: String in ["north", "south"]:
-		var size: Vector2 = sides.get(side, Vector2.ZERO)
+		var size: Vector3 = sides.get(side, Vector3.ZERO)
 		var top: float = 0.0
 		for stretch: Dictionary in PropWallArt.wall_stretches(view, MapPresentation.SIDES.find(side)):
 			top = maxf(top, float(stretch["top"]))
-		check(size.x > 12.0 and top > 0.0 and size.y > top - 0.5, "13353's mural covers its %s wall (%.1f m wide, %.1f m up of %.1f)" % [side, size.x, size.y, top])
+		top = minf(top, PropWallArt.art_wall_height(view, catalogue, overlay, view.normals[MapPresentation.SIDES.find(side)]))
+		var foot: float = top * float(numbers["foot_share"])
+		var head: float = top * float(numbers["centre_head_share"])
+		check(top > 0.0 and absf(size.y - foot) < 0.05 and absf(size.z - head) < 0.05 and size.x >= head - foot - 0.05,
+			"13353's mural covers its %s wall's whole band, floor to ceiling, as large as its picture takes (%.1f m wide, %.1f to %.1f m up, band %.1f to %.1f of %.1f)" \
+			% [side, size.x, size.y, size.z, foot, head, top])
 	check(sides.size() == 2, "13353 draws murals on the north and south walls only: %s" % [sides.keys()])
 	check(bench == "east", "13353's bench stands against the eastern wall (%s)" % bench)
+	var spec: Dictionary = PropNames.kind_row(PropWallArt.MURAL)
+	var look: Dictionary = spec["appearances"].get(PropLooks.facet_appearance(spec, view, catalogue, overlay, "mume:13057693"), {})
+	var fallback: Array[Dictionary] = PropWallArt.art_choices(spec, {}, view, catalogue, overlay, "mume:13057693")
+	var drawn: Array = fallback.map(func(choice: Dictionary) -> String: return str(choice["piece"]))
+	check(not fallback.is_empty() and drawn.all(func(piece: String) -> bool: return piece in look.get("any", [look.get("piece", "")]) and drawn.count(piece) == 1),
+		"Wall art the words name no picture for draws from the room's look's set, each once: %s" % [drawn])
 	view.free()

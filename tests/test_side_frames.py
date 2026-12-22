@@ -2,6 +2,7 @@
 
     python3 -m unittest tests.test_side_frames
 """
+import itertools
 import json
 import math
 import struct
@@ -13,6 +14,7 @@ import numpy as np
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.side_pieces import side_census as census
 from bake.coarse_plan import plan_world as pw
+from bake.shared import side_key
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frames as sf
@@ -450,6 +452,34 @@ class SideIndex(unittest.TestCase):
         plain, _ = index["layouts"][index["walls"][1]]
         gap = index["shapes"][plain][1]
         self.assertEqual((gap["kind"], gap["from"], gap["to"]), ("gap", -1.5, 1.5))
+
+    def test_a_walls_spans_cover_its_own_stretch_end_to_end(self):
+        for length in (4.0, 8.0, 12.0, 16.0, 26.0):
+            for kit in (False, True):
+                for way in (None, [0, 2.4, "door", "kit_gate"], [0, 2.4, "door", "-"]):
+                    spans = sf.wall_spans(kit, way, length)
+                    self.assertEqual((spans[0]["from"], spans[-1]["to"]), (-length / 2, length / 2))
+                    for one, two in itertools.pairwise(spans):
+                        self.assertAlmostEqual(one["to"], two["from"], 5)
+                    self.assertEqual({s["face"] for s in spans}, {CELL / 2 - sk.FACE_DEPTH})
+
+    def test_the_file_tells_each_walls_stretch_where_two_rooms_meet_in_part(self):
+        table, facts = house_frame()
+        table["frames"][HOUSE]["rooms"]["h0r2"][1] += 0.25
+        head, _ = decoded(sp.encode(land_result(), laid(table, facts)))
+        index = head["side_index"]
+
+        def reach(key):
+            shape, _ = index["layouts"][index["walls"][head["edges"].index(key)]]
+            return index["shapes"][shape][-1]["to"] - index["shapes"][shape][0]["from"]
+
+        self.assertEqual(reach("h0r0:east|h0r1:west"), CELL)
+        self.assertEqual(reach("h0r1:east|h0r2:west"), CELL * 0.75)
+        rests = head["rests"]
+        self.assertEqual(sorted(rests), [k for k in sorted(head["edges"]) if side_key.is_rest(k)])
+        self.assertTrue(rests)
+        for key, (low, high) in rests.items():
+            self.assertEqual(reach(key), (high - low) * CELL)
 
     def test_model_and_open_ways(self):
         self.assertEqual(sf.wall_spans(False, [0, 8, "model"])[1]["to"], 0)

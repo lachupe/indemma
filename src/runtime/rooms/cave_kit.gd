@@ -10,6 +10,7 @@ const PIECES: Dictionary = {
 	"rubble": "template-floor-detail",
 	"shelf": "template-floor-layer-raised",
 	"gate": "gate",
+	"gate_hewn": "gate",
 	"gate_open": "gate-open",
 	"gate_rock": "gate-rock",
 	"stairs": "stairs",

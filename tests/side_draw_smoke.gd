@@ -5,6 +5,21 @@ const SideFillFixture = preload("res://tests/side_fill_fixture.gd")
 
 var failed: bool = false
 
+func check_shared_stretches() -> void:
+	var spans: Array = [{"kind": "wall", "from": -4.0, "to": 4.0, "face": 7.5}]
+	check_eq(SidePieces.sides_of("rest:north/a#0"), [["a", 1]] as Array[Array], "a side left over between two ways belongs to its room")
+	check_eq(SidePieces.sides_of("rest:a:east|b:west"), [["a", 2], ["b", 0]] as Array[Array], "a stretch two rooms leave over belongs to both")
+	check_eq(SidePieces.rooms_of("rest:a:east|b:west"), PackedStringArray(["a", "b"]), "a stretch two rooms leave over is shown with both")
+	check_eq(SidePieces.sides_of("a:east|b:west"), [["a", 2], ["b", 0]] as Array[Array], "a way belongs to the rooms on both its sides")
+	for side: int in 4:
+		var room := Rect2(0.0, 0.0, 1.5, 1.5)
+		var parts: Array = SidePieces.placed_spans(spans, Vector2(0.0, 0.5), room, side) + SidePieces.placed_spans(spans, Vector2(0.5, 1.5), room, side)
+		check(RoomBuild.wall_run({"walled": true, "stretches": parts}, -8.0, 8.0), "the stretches of a side close it from corner to corner")
+	var lower := Rect2(0.0, 0.0, 1.5, 1.0)
+	var upper := Rect2(1.0, 1.0, 1.0, 1.0)
+	check(RectIndex.stretch_between(lower, upper, 1) == RectIndex.stretch_between(upper, lower, 3), "both rooms name one shared stretch")
+	check(RectIndex.stretch_between(lower, Rect2(1.5, 1.0, 1.0, 1.0), 1) == Vector2.ZERO, "rooms that only touch at a corner share no wall")
+
 func check_families() -> void:
 	var table: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/props/side_families.json"))
 	check(table is Dictionary and (table as Dictionary).has("families"), "data/props/side_families.json reads")
@@ -353,6 +368,7 @@ func check_kits() -> void:
 	check(spans.size() == 1 and spans[0]["from"] == -8.0 and spans[0]["kit"] == "timber" and not made.wall_spans(wall)[0].has("kit"),
 		"mounts use the exported spans without changing the shared wall")
 	view.free()
+	check_shared_stretches()
 	check(made.kit_meshes.size() == 3 and made.kit_looks.size() == 1 and made.kit_edges[0] == 1 and made.draws("1:east|2:west"),
 		"its kits table reads and the edge is a kit's, drawn by the bake")
 	var names := PackedStringArray(header["meshes"] as Array) + PackedStringArray(header["roles"] as Array)

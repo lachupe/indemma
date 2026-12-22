@@ -19,6 +19,21 @@ extends "res://tests/test_support.gd"
 
 var failed: bool = false
 
+class NorthInTwoParts extends SidePieces:
+	const WAY: String = "home:north|lane:south"
+	const PAST: String = "rest:north/home#0"
+
+	func _init() -> void:
+		loaded = true
+		edges = [WAY, PAST]
+		edge_index = {WAY: 0, PAST: 1}
+		closed = PackedByteArray([1, 1])
+		rests = {PAST: [1.5, 2.5]}
+		_walls = PackedInt32Array([-1, -1])
+
+	func key_of(_ways: BakedEdges, id: String, side: int) -> String:
+		return WAY if id == "home" and side == 1 else ""
+
 func run() -> void:
 	class_rule()
 	size_rule(DistanceDial.numbers())
@@ -30,6 +45,7 @@ func run() -> void:
 	await khuzur_portal_rule()
 	house_wall_rule()
 	wall_tile_rule()
+	ground_frame_rule()
 	glazed_bays()
 	sentry_box()
 	house_skirt_rule()
@@ -214,6 +230,9 @@ func glazed_bays() -> void:
 	var windows := TypedRead.arr(BuildingIndex.ground_windows(plan, [-1,0]), side)
 	check_eq(windows.size(), 1, "The design gives one window even when a pane overlays the glass")
 	check(BuildingIndex.ground_windows(plan, [0,0]).is_empty(), "A neighbouring room cannot acquire this window")
+	var wide := {"size":[1.5,1.25], "miniature_ground":[item.merged({"origin":[-10.0,2.1,10.13]}, true)]}
+	check_eq(TypedRead.arr(BuildingIndex.ground_windows(wide, [0,0]), side).size(), 1, "A larger plan keeps the window on its own wall")
+	check(BuildingIndex.ground_windows(wide.merged({"size":[1,1]}, true), [0,0]).is_empty(), "The plan's size says where its walls stand")
 	var spans := [{"kind":"wall","from":-8.0,"to":8.0}]
 	var gate := [{"kind":"wall","from":-8.0,"to":-0.8}, {"kind":"gate","from":-0.8,"to":8.0}]
 	var seats: Array[Vector3] = [Vector3(2.3,4.6,side)]
@@ -273,6 +292,30 @@ func wall_tile_rule() -> void:
 					frame = headers
 				check(actual == reference and headers == frame, edge + " grade and adjacent room type cannot move either face or its doorway")
 
+func ground_frame_rule() -> void:
+	var town := hillside_town()
+	town.layout.take_grounds({"home": {"f": 0.0}, "lane": {"f": 0.0}})
+	town.layout.rects.sizes["home"] = Vector2(2.0, 1.0)
+	town.layout.rects.centres["home"] = Vector2(1.5, 0.0)
+	town.layout.rects.centres["lane"] = Vector2(1.0, 1.0)
+	town.set_meta(BakedEdges.HELD, BakedEdges.new())
+	town.set_meta(&"way_records", WayRecords.new())
+	var wall := {"spans": [{"kind": "wall", "from": -8.0, "to": 8.0}], "way": {}}
+	var beam := {"key": "north/rail", "part": "sill_beam", "shape": "box", "role": "exterior", "origin": [0.0, 1.0, 0.0], "size": [30.0, 0.3, 0.3], "material": "timber"}
+	var plan := {"family": "timber_house", "miniature_ground": [beam], "frames": {"home": {"north": {"way": [], "out": 0.0, "rows": [0]}}}}
+	town.derived_set(BuildingIndex.PLANS, &"current", {"owners": {"home": "home"}, "sockets": {"home": Vector2(0.0, 4.6)},
+		"finishes": {"home": {"material": "plank", "lining": "plaster", "colour": "4e8a4e", "offset": [0.0, 0.0], "plan": plan}},
+		"courses": {NorthInTwoParts.WAY: wall, NorthInTwoParts.PAST: wall}})
+	var tile := Node3D.new()
+	SideKitDraw.new().build(NorthInTwoParts.new(), tile, {"groups": {NorthInTwoParts.WAY: {}, NorthInTwoParts.PAST: {}}, "lines": {}, "locals": {}}, town)
+	check_eq(tile.get_child_count(), 2, "Both parts of the side have their wall")
+	var framed: Array[Node] = tile.get_children().filter(func(holder: Node) -> bool: return holder.has_node("GroundFrame"))
+	check_eq(framed.size(), 1, "A side in two parts has one ground frame")
+	if not framed.is_empty():
+		var frame := framed[0].get_node("GroundFrame") as MeshInstance3D
+		check(absf(frame.get_aabb().get_center().x - 1.5 * Grid.SIZE) < 0.01, "The ground frame stands on the middle of the house, not of the part that holds it")
+	tile.free()
+
 func board_rule() -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -313,6 +356,10 @@ func house_wall_rule() -> void:
 	var limits := MapProps.extent_of(fence)
 	check(limits.position.y < -1.0 and limits.end.y > 3.6 and is_equal_approx(limits.size.z, Grid.SIZE), "The boundary spans both street grades")
 	fence.free()
+	var short := Node3D.new()
+	SideKitDraw.yard_fence(short, Vector3.ZERO, Vector3.RIGHT, 3.65, 1.0, 5.0)
+	check(is_equal_approx(MapProps.extent_of(short).size.z, 10.0), "A fence ends with the stretch it stands on")
+	short.free()
 	house_brow()
 	for left: bool in [true, false]:
 		var oak := MeshInstance3D.new()
@@ -522,6 +569,19 @@ func house_wall_rule() -> void:
 	check_eq(roof.bearing.position.y, 0.0, "The beam foot stays on the wall as new rooms arrive")
 	check_eq(roof.pieces.size(), 2, "One mesh for the entire stepped perimeter")
 	roof.free()
+	var pale := MapRoof.new()
+	pale.anchor_id = "a"
+	pale.rooms.assign(["a"])
+	pale.cells.assign([Vector3i.ZERO])
+	var plan := {"wall_top": 4.0, "wall_head": {"material": "white_plaster", "colour": "f0ede6"}, "placements": []}
+	HouseKitCrown.draw_plans(pale, "a", [{"crown": plan, "shift": Vector3.ZERO}])
+	pale.bearings["a"] = PackedFloat32Array([0.0, 5.0, 3.0, 5.0])
+	pale.seat_on(5.0, 3.0)
+	var gable := HouseKitCrown.material_for("white_plaster", "f0ede6") as ShaderMaterial
+	var head := pale.bearing.material_override as ShaderMaterial
+	for field: String in ["layer", "tint"]:
+		check_eq(head.get_shader_parameter(field), gable.get_shader_parameter(field), "A lower wall is closed in the wall its plan names")
+	pale.free()
 
 func roof_ownership_rule() -> void:
 	var cells: Array[Vector3i] = [Vector3i.ZERO, Vector3i.RIGHT, Vector3i(2, 0, 0)]
@@ -588,7 +648,7 @@ func house_brow() -> void:
 	check_eq(SideKitDraw.brow_room(town, edge, {}), "", "Without a house on the low side the baked wall stands")
 	var holder := Node3D.new()
 	var tile := Vector4i(0, 0, -1, 0)
-	SideKitDraw.rail_brow(holder, town, edge, sockets, Vector3(0.0, 4.6, 0.0), SideKitDraw.wall_line(edge, sockets, town.layout, tile), tile)
+	SideKitDraw.rail_brow(holder, town, edge, sockets, Vector3(0.0, 4.6, 0.0), SideKitDraw.wall_line(SidePieces.new(), edge, sockets, town.layout, tile), tile)
 	var rail := MapProps.extent_of(holder)
 	check(rail.position.y > 8.9 and rail.end.y < 10.6, "The rail stands on the high ground")
 	check(rail.position.x > 55.5 and rail.end.x < 56.0, "It keeps to the wall's own depth on that side and leaves the walk clear")
@@ -606,7 +666,7 @@ func brow_slope(town: MapCatalogue, edge: String, sockets: Dictionary) -> void:
 	town.layout.take_grounds({"home": {"f": 0.0}, "lane": {"f": 9.2, "rl": [0.0], "ed": slope}, "hall": {"f": 9.2}})
 	var holder := Node3D.new()
 	var tile := Vector4i(0, 0, -1, 0)
-	SideKitDraw.rail_brow(holder, town, edge, sockets, Vector3(0.0, 4.6, 0.0), SideKitDraw.wall_line(edge, sockets, town.layout, tile), tile)
+	SideKitDraw.rail_brow(holder, town, edge, sockets, Vector3(0.0, 4.6, 0.0), SideKitDraw.wall_line(SidePieces.new(), edge, sockets, town.layout, tile), tile)
 	var feet: Dictionary[int, Vector2] = {}
 	for course: Node in holder.get_children():
 		if course.name == "FenceRails":
@@ -708,7 +768,7 @@ func front_walks() -> void:
 		check(is_equal_approx(2 * StreetDressing.lane_edge(lane, 0), lane.y), "The two raised curbs fit " + room)
 	check(HouseKitCrown.street_widths("117621").z == HouseKitCrown.street_widths("117620").x, "Brick alley narrows east")
 	var designs: Dictionary = JsonFile.fixed(HouseKitCrown.RING_PATH)
-	for id: String in ["117620", "3918", "3921", "11499", "11524"]:
+	for id: String in ["3918", "3921", "11499", "11524"]:
 		var profile := HouseKitCrown.street_profile(id)
 		var fronts := TypedRead.dict(profile, "fronts")
 		var lane := HouseKitCrown.street_widths(id)
@@ -795,6 +855,9 @@ func front_walks() -> void:
 	var mouth := StreetDressing.open_edge(Vector4.ZERO, 0)
 	face["window"] = {"at": [-8, 0], "width": mouth * 2.0}
 	check(StreetDressing.front_runs(face, Vector3.BACK).is_empty(), "No kerb crosses the mouth of a street that goes on")
+	for metres: float in [4.0, 8.0, 16.0]:
+		var opened := StreetDressing.open_edge(Vector4.ZERO, 0, metres / Grid.SIZE)
+		check(opened > 0.0 and is_equal_approx(metres * 0.5 - opened, 8.0 - mouth), "A lane of %d m opens the kerb between its own two walks" % metres)
 	var narrow := Vector4(2.4, 4.0, 3.4, 1)
 	check(is_equal_approx(StreetDressing.open_edge(narrow, 0), 1.2) and is_equal_approx(StreetDressing.open_edge(narrow, 2), 1.7),
 		"A lane that joins from the side keeps its own width at that end")

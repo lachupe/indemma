@@ -152,6 +152,14 @@ class ScratchTree(unittest.TestCase):
         self.assertEqual(statuses["assets/p/by_record.glb"], "unreferenced", "a record key is not a use")
         self.assertEqual(statuses["assets/p/by_tool.glb"], "unreferenced", "a data file no game file names is no root")
 
+    def test_a_piece_names_its_picture_for_rock(self):
+        rows = {"mural_a": {"path": "res://assets/p/a.tscn", "on_rock": "res://assets/p/a_rock.png"}, "mural_b": {"path": "res://assets/p/b.tscn"}}
+        self.put("data/props/imported_pieces.json", json.dumps({"pieces": rows}), True)
+        for name in ("a_rock.png", "b_rock.png"):
+            self.put("assets/p/" + name, b"png")
+        statuses, _rows = self.census()
+        self.assertEqual((statuses["assets/p/a_rock.png"], statuses["assets/p/b_rock.png"]), ("used", "unreferenced"))
+
     def test_bare_names(self):
         # a distinctive stem names a model as a whole string; a common word does not; a sentence does not
         self.put("src/a.gd", 'var a := ["Oak_Big", "tree", "a Fern_Low here"]\n', True)

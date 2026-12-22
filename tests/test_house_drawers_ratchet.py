@@ -8,6 +8,8 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 import house_drawers  # noqa: E402
 
+from tools.house_lab import elven_roofs  # noqa: E402
+
 RECORD = os.path.join(ROOT, "tests", "house_drawers_ratchet.json")
 
 
@@ -28,6 +30,11 @@ class HouseDrawersRatchet(unittest.TestCase):
             stays = house_drawers.DRAWERS[each["drawer"]][0] == house_drawers.STAYS
             self.assertEqual(bool(each["reason"]), stays, each["place"])
 
+    def test_the_elven_roofs_are_planned_on_this_map(self):
+        fresh = elven_roofs.build(world=self.world)["roofs"]
+        older = sorted(room for room in fresh.keys() | self.world.lids.keys() if json.loads(json.dumps(fresh.get(room))) != self.world.lids.get(room))
+        self.assertEqual(older, [], "elven_roofs.json is older than the map or its looks, run python3 -m tools.house_lab.elven_roofs")
+
     def test_every_drawn_room_has_one_roof(self):
         covered = [room for row in house_drawers.roofs(self.world) for room in row["rooms"]]
         self.assertEqual(len(covered), len(set(covered)))
@@ -42,6 +49,13 @@ class HouseDrawersRules(unittest.TestCase):
         self.assertEqual(list(house_drawers.split(world, ["1"], plain, "orcish", set(), set())), [("roof_stays", ["1"])])
         self.assertEqual(list(house_drawers.split(world, ["1"], plain, "orcish", set(), {"1"})), [("roof_older", ["1"])])
         self.assertEqual(list(house_drawers.split(world, ["1"], dict(plain, house={"model": "m"}), "mannish", set(), set())), [("roof_model", ["1"])])
+
+    def test_a_planned_lid_counts_only_where_it_is_drawn(self):
+        house = {"rooms": ["1", "2"], "capped": [False, False]}
+        self.assertTrue(house_drawers.lidded(house, {"1", "2"}))
+        self.assertFalse(house_drawers.lidded(house, {"1"}))
+        self.assertTrue(house_drawers.lidded(dict(house, capped=[False, True]), {"1"}))
+        self.assertFalse(house_drawers.lidded(dict(house, capped=[True, True]), {"1", "2"}))
 
     def test_a_covered_cluster_draws_only_by_its_model(self):
         plain = {"cells": [1, 2], "capped": [True, True], "roof": {"house": {}}}

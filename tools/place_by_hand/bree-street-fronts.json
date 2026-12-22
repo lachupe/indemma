@@ -1,0 +1,889 @@
+{
+	"name": "bree-street-fronts",
+	"who": "the user, 2026-12-22, House kit MAPEDIT.1490",
+	"rooms": [
+		{
+			"room": "map:117072",
+			"frame": "space:bree",
+			"at": [
+				246.0,
+				-113.75,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its south edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117073",
+			"frame": "space:bree",
+			"at": [
+				245.0,
+				-113.75,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its south edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117074",
+			"frame": "space:bree",
+			"at": [
+				244.25,
+				-114.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117075",
+			"frame": "space:bree",
+			"at": [
+				244.25,
+				-113.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117076",
+			"frame": "space:bree",
+			"at": [
+				244.25,
+				-112.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117077",
+			"frame": "space:bree",
+			"at": [
+				244.125,
+				-111.0,
+				0
+			],
+			"size": [
+				0.25,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 8 m, its east edge moves in 4 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117084",
+			"frame": "space:bree",
+			"at": [
+				245.75,
+				-108.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117086",
+			"frame": "space:bree",
+			"at": [
+				246.1875,
+				-111.0,
+				0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 6 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117090",
+			"frame": "space:bree",
+			"at": [
+				241.25,
+				-110.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117091",
+			"frame": "space:bree",
+			"at": [
+				241.25,
+				-111.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117092",
+			"frame": "space:bree",
+			"at": [
+				240.25,
+				-111.0,
+				0
+			],
+			"size": [
+				1.5,
+				0.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 4 m, it reaches 8 m further east, up to the lane, its south edge moves in 4 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117093",
+			"frame": "space:bree",
+			"at": [
+				239.0,
+				-111.25,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117615",
+			"frame": "space:bree",
+			"at": [
+				244.875,
+				-107.25,
+				0
+			],
+			"size": [
+				1.25,
+				0.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane, its north edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117617",
+			"frame": "space:bree",
+			"at": [
+				243.875,
+				-107.0,
+				0
+			],
+			"size": [
+				0.75,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 4 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117618",
+			"frame": "space:bree",
+			"at": [
+				243.875,
+				-106.0,
+				0
+			],
+			"size": [
+				0.75,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 4 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117620",
+			"frame": "space:bree",
+			"at": [
+				243.25,
+				-112.875,
+				0
+			],
+			"size": [
+				1.5,
+				0.25
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 4 m, it reaches 8 m further east, up to the lane, its south edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117622",
+			"frame": "space:bree",
+			"at": [
+				241.25,
+				-113.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117623",
+			"frame": "space:bree",
+			"at": [
+				241.25,
+				-112.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117624",
+			"frame": "space:bree",
+			"at": [
+				241.25,
+				-113.875,
+				0
+			],
+			"size": [
+				0.5,
+				0.75
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 8 m, its south edge moves in 4 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117629",
+			"frame": "space:bree",
+			"at": [
+				240.25,
+				-114.125,
+				0
+			],
+			"size": [
+				1.5,
+				0.25
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 8 m, it reaches 8 m further east, up to the lane, its south edge moves in 4 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117630",
+			"frame": "space:bree",
+			"at": [
+				238.0,
+				-114.25,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117631",
+			"frame": "space:bree",
+			"at": [
+				239.75,
+				-114.875,
+				0
+			],
+			"size": [
+				0.5,
+				1.25
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further north, up to the lane, its east edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117633",
+			"frame": "space:bree",
+			"at": [
+				240.0,
+				-116.75,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its south edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117634",
+			"frame": "space:bree",
+			"at": [
+				240.1875,
+				-117.75,
+				0
+			],
+			"size": [
+				0.625,
+				1.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 6 m, it reaches 8 m further north, up to the lane. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117635",
+			"frame": "space:bree",
+			"at": [
+				239.8125,
+				-119.0,
+				0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 6 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117636",
+			"frame": "space:bree",
+			"at": [
+				239.0,
+				-116.75,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its south edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117649",
+			"frame": "space:bree",
+			"at": [
+				246.0,
+				-114.75,
+				0
+			],
+			"size": [
+				1.0,
+				1.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further north, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117650",
+			"frame": "space:bree",
+			"at": [
+				245.0,
+				-114.75,
+				0
+			],
+			"size": [
+				1.0,
+				1.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further north, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117654",
+			"frame": "space:bree",
+			"at": [
+				243.25,
+				-113.75,
+				0
+			],
+			"size": [
+				1.5,
+				1.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further north, up to the lane, it reaches 8 m further east, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117657",
+			"frame": "space:bree",
+			"at": [
+				245.0625,
+				-111.0,
+				0
+			],
+			"size": [
+				1.625,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane, it reaches 6 m further east, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117658",
+			"frame": "space:bree",
+			"at": [
+				243.25,
+				-112.125,
+				0
+			],
+			"size": [
+				1.5,
+				1.25
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further east, up to the lane, it reaches 4 m further south, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117660",
+			"frame": "space:bree",
+			"at": [
+				243.25,
+				-111.0,
+				0
+			],
+			"size": [
+				1.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further east, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117663",
+			"frame": "space:bree",
+			"at": [
+				241.25,
+				-109.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117664",
+			"frame": "space:bree",
+			"at": [
+				241.25,
+				-108.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 8 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117665",
+			"frame": "space:bree",
+			"at": [
+				240.875,
+				-107.0,
+				0
+			],
+			"size": [
+				0.75,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its east edge moves in 4 m. Undo: drop this line and its size",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117668",
+			"frame": "space:bree",
+			"at": [
+				240.25,
+				-109.0,
+				0
+			],
+			"size": [
+				1.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further east, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117669",
+			"frame": "space:bree",
+			"at": [
+				240.25,
+				-108.0,
+				0
+			],
+			"size": [
+				1.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further east, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117672",
+			"frame": "space:bree",
+			"at": [
+				241.875,
+				-107.0,
+				0
+			],
+			"size": [
+				1.25,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117681",
+			"frame": "space:bree",
+			"at": [
+				240.25,
+				-111.875,
+				0
+			],
+			"size": [
+				1.5,
+				1.25
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further north, up to the lane, it reaches 8 m further east, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117682",
+			"frame": "space:bree",
+			"at": [
+				240.25,
+				-113.25,
+				0
+			],
+			"size": [
+				1.5,
+				1.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further east, up to the lane, it reaches 8 m further south, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117684",
+			"frame": "space:bree",
+			"at": [
+				240.75,
+				-114.875,
+				0
+			],
+			"size": [
+				1.5,
+				1.25
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further west, up to the lane, it reaches 4 m further north, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117685",
+			"frame": "space:bree",
+			"at": [
+				238.0,
+				-113.25,
+				0
+			],
+			"size": [
+				1.0,
+				1.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further south, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117690",
+			"frame": "space:bree",
+			"at": [
+				239.0,
+				-110.25,
+				0
+			],
+			"size": [
+				1.0,
+				1.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further south, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117693",
+			"frame": "space:bree",
+			"at": [
+				240.25,
+				-110.125,
+				0
+			],
+			"size": [
+				1.5,
+				1.25
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further east, up to the lane, it reaches 4 m further south, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117703",
+			"frame": "space:bree",
+			"at": [
+				246.75,
+				-108.0,
+				0
+			],
+			"size": [
+				1.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further west, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117705",
+			"frame": "space:bree",
+			"at": [
+				244.875,
+				-106.25,
+				0
+			],
+			"size": [
+				1.25,
+				1.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 4 m further west, up to the lane, it reaches 8 m further south, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:117707",
+			"frame": "space:bree",
+			"at": [
+				244.25,
+				-105.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 8 m. Undo: set `at` back to [244, -105], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117709",
+			"frame": "space:bree",
+			"at": [
+				244.25,
+				-103.0,
+				0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its west edge moves in 8 m. Undo: set `at` back to [244, -103], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117713",
+			"frame": "space:bree",
+			"at": [
+				245.0,
+				-101.25,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 8 m. Undo: set `at` back to [245, -101], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117714",
+			"frame": "space:bree",
+			"at": [
+				243.0,
+				-101.25,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its north edge moves in 8 m. Undo: set `at` back to [243, -101], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too",
+			"fields": {
+				"scale": 1
+			}
+		},
+		{
+			"room": "map:117716",
+			"frame": "space:bree",
+			"at": [
+				243.25,
+				-105.0,
+				0
+			],
+			"size": [
+				1.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further east, up to the lane. Undo: set `at` back to [243, -105], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too"
+		},
+		{
+			"room": "map:119385",
+			"frame": "space:bree",
+			"at": [
+				243.25,
+				-103.0,
+				0
+			],
+			"size": [
+				1.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further east, up to the lane. Undo: set `at` back to [243, -103], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too"
+		},
+		{
+			"room": "map:119479",
+			"frame": "space:bree",
+			"at": [
+				239.1875,
+				-117.75,
+				0
+			],
+			"size": [
+				1.375,
+				1.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further north, up to the lane, it reaches 6 m further east, up to the lane. Undo: drop this line and its size"
+		},
+		{
+			"room": "map:119754",
+			"frame": "space:bree",
+			"at": [
+				243.0,
+				-100.25,
+				0
+			],
+			"size": [
+				1.0,
+				1.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further south, up to the lane. Undo: set `at` back to [243, -100], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too"
+		},
+		{
+			"room": "map:119755",
+			"frame": "space:bree",
+			"at": [
+				245.0,
+				-100.25,
+				0
+			],
+			"size": [
+				1.0,
+				1.5
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further south, up to the lane. Undo: set `at` back to [245, -100], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too"
+		},
+		{
+			"room": "map:123195",
+			"frame": "space:bree",
+			"at": [
+				240.8125,
+				-119.0,
+				0
+			],
+			"size": [
+				1.375,
+				1.0
+			],
+			"evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 6 m further west, up to the lane. Undo: drop this line and its size"
+		}
+	]
+}

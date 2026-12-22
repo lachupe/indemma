@@ -21,6 +21,13 @@ static func kits() -> Dictionary:
 static func row(kit: String) -> Dictionary:
 	return kits().get(kit, {})
 
+static func windows() -> Dictionary:
+	return table()["windows"]
+
+static func windowed(kit: String) -> bool:
+	var details: Array = [TypedRead.dict(row(kit), "files").get("wall_detail", "")] + variants_of(kit, "wall_detail")
+	return details.any(func(file: Variant) -> bool: return windows().has(str(file)))
+
 static func varied_share() -> float:
 	return float(table()["varied_share"])
 
