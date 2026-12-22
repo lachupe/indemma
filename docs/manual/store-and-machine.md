@@ -215,7 +215,9 @@ file, for tests). Commands run in the work slice `indemma-work.slice` (MemoryHig
 weights `WORK_CPU_WEIGHT`, `WORK_IO_WEIGHT`; `WORK_SLICE=0` or no user systemd runs them outside), and at `PLAYER_NICE` in the
 idle I/O class while the user's game runs.
 
-Exit: the command's own; 124 timed out (`GODOT_SLOT_TIMEOUT`, capped at `GODOT_SLOT_TIMEOUT_MAX` 900 s except for a package's jobs and `GODOT_SLOT_UNCAPPED=1`); 75 no slot within `GODOT_SLOT_WAIT`.
+Exit: the command's own; 124 timed out (`GODOT_SLOT_TIMEOUT`, capped at `GODOT_SLOT_TIMEOUT_MAX` 900 s except for a package's jobs and `GODOT_SLOT_UNCAPPED=1`); 75 no slot within `GODOT_SLOT_WAIT`,
+or no memory. The reason of each 75 is a line of `godot-slots/refused.log` (the last 50); `tools/godot_slot.sh --refusal=SINCE` prints this worktree's
+largest since that second as `KEY<tab>REASON` (exit 1: none).
 Never bypass it, and never take another session's lock.
 
 `run.sh` flags used most:
@@ -237,7 +239,7 @@ Scripts and imports are killed after `INDEMMA_TIMEOUT` seconds (900, 0 for none;
 ## Jobs: job.sh and wait_for.sh
 
 A long job is recorded (`tools/job.sh start NAME -- CMD`, its log `<storage>/jobs/NAME.log`) and waited for on its record
-(`tools/wait_for.sh NAME`). To start one when the machine is free, put it in the one queue:
+(`tools/wait_for.sh NAME`; a job that ended 75 is `NO SLOT`, neither pass nor failure, exit 75 unless another job failed). To start one when the machine is free, put it in the one queue:
 `tools/job.sh start --when-free NAME -- CMD`. It starts when it is the first live waiter (first come, first served by its
 queue record, not by its name), no package runs and memory pressure is low; `tools/job.sh list` shows a waiter as
 `WAITING place/total`, and a waiter whose process died drops out. A hand-written until/grep loop over `job.sh list` is

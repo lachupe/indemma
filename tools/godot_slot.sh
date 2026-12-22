@@ -63,6 +63,7 @@
 # GODOT_SLOT_MEM_GB (6; 0 turns it off) is available (MemAvailable, at the start; the budget above covers the growth). The command runs at
 # NICE (machine.conf; 0 unless set; PLAYER_NICE while the user plays) under a timeout (GODOT_SLOT_TIMEOUT, 900 s by default, 0 for none) and its exit code is returned; 124 means
 # it was timed out, 75 that no slot came within GODOT_SLOT_WAIT seconds (7200 by default; 3600 until 2026-10-07).
+# Each 75 leaves its reason in godot-slots/refused.log; `--refusal=SINCE` prints this worktree's largest since that second as KEY<tab>REASON.
 # GODOT_SLOT_DIR names another slots directory (its queue, locks and log; the limit and stagger still come from machine.conf,
 # which a test points elsewhere with MUME_MACHINE_CONF) and GODOT_SLOT_THERMAL_DIR another /sys/class/thermal (both for
 # tests/test_godot_slot.py). The helpers it shares with the other tools are in tools/lib/machine.sh. Every Godot of the
@@ -73,19 +74,20 @@
 set -uo pipefail
 exclusive=0
 show_limit=0
-package="" package_status=0 package_wait=""
+package="" package_status=0 package_wait="" refusal_since=""
 while (( $# )); do
   case "$1" in
     --exclusive) exclusive=1; shift ;;
     --limit) show_limit=1; shift ;;
     --package=*) package="${1#--package=}"; shift ;;
     --package-status) package_status=1; shift ;;
+    --refusal=*) refusal_since="${1#--refusal=}"; shift ;;
     --package-wait) package_wait=7200; shift ;;
     --package-wait=*) package_wait="${1#--package-wait=}"; shift ;;
     *) break ;;
   esac
 done
-(( $# || show_limit || package_status )) || [[ -n "$package_wait" ]] || { echo "godot_slot.sh: give the command to run" >&2; exit 2; }
+(( $# || show_limit || package_status )) || [[ -n "$package_wait$refusal_since" ]] || { echo "godot_slot.sh: give the command to run" >&2; exit 2; }
 # The machine's settings and helpers (tools/machine.sh, tools/lib/machine.sh).
 source "$(dirname "$0")/machine.sh"
 wait_s="${GODOT_SLOT_WAIT:-7200}"
@@ -111,6 +113,15 @@ else
 fi
 mkdir -p "$dir/queue"
 dir="$(cd "$dir" && pwd)"
+refusals="$dir/refused.log"
+here_worktree() { git rev-parse --show-toplevel 2>/dev/null || pwd; }
+if [[ -n "$refusal_since" ]]; then
+  [[ "$refusal_since" =~ ^[0-9]+$ ]] || { echo "godot_slot.sh: --refusal=SINCE takes seconds since 1970" >&2; exit 2; }
+  [[ -f "$refusals" ]] || exit 1
+  awk -F '\t' -v since="$refusal_since" -v wt="$(here_worktree)" '$1 >= since && $2 == wt && (!found || $3 + 0 >= most) { most = $3 + 0; line = $4 "\t" $5; found = 1 }
+    END { if (found) print line; exit !found }' "$refusals"
+  exit
+fi
 
 nested=() inside=0
 if (( $# && ! show_limit && ! package_status )) && [[ "${GODOT_SLOT_HELD:-}" =~ ^[0-9]+(\ [0-9]+)*$ ]]; then
@@ -520,6 +531,15 @@ record() {
 }
 seconds_since() { micros; awk -v a="$1" -v b="$now" 'BEGIN { printf "%.1f", (b - a) / 1000000 }'; }
 
+note_refusal() {
+  local lock why_line="${1//[$'\t\n']/ }"
+  exec {lock}>> "$refusals.lock"
+  flock -w 10 "$lock"
+  { tail -n 49 "$refusals" 2>/dev/null; printf '%s\t%s\t%s\t%s\t%s\n' "$EPOCHSECONDS" "$(here_worktree)" "$charge_gb" "${what//[$'\t\n']/ }" "$why_line"; } > "$refusals.$$" \
+    && mv -f "$refusals.$$" "$refusals"
+  exec {lock}>&-
+}
+
 micros
 asked=$now
 started_s=$EPOCHSECONDS
@@ -564,7 +584,11 @@ while true; do
       printf '%(%Y-%m-%dT%H:%M:%S)T %s\n' -1 "$line" >> "$dir/runs.log" 2>/dev/null
       python3 -B "$(dirname "$0")/status.py" notify slots "$line" || true
     elif (( impossible )); then echo "godot_slot.sh: not started: $why" >&2
-    else echo "godot_slot.sh: no slot for ${wait_s} s ($ahead ahead; ${why:-waiting in line})" >&2; fi
+    else
+      why="no slot for ${wait_s} s ($ahead ahead; ${why:-waiting in line})"
+      echo "godot_slot.sh: $why" >&2
+    fi
+    note_refusal "$why"
     waited="$(seconds_since "$asked")" ran=- code=75
     record "$code"
     exit 75

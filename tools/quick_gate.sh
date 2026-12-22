@@ -90,6 +90,7 @@ if (( record_main )); then
   tests/run_all.sh --tier=map --jobs="$(gate_jobs)" "--out=$out/main-map" ${map:+"$map"} --no-cache > "$out/main-map.log" 2>&1
   code=$?
   (( code == 75 )) && { echo "quick_gate: NO SLOT (not a failure; run it again)"; exit 75; }
+  if (( code == 5 )) && grep 'NOT READY' "$out/main-map.log" >&2; then exit 5; fi
   [[ -s "$out/main-map/results.txt" ]] || { echo "quick_gate: FAILED: the map tier left no results; $out/main-map.log" >&2; exit 1; }
   grep -qE ' (NOSLOT|75)( |$)' "$out/main-map/results.txt" && { echo "quick_gate: NO SLOT for some tests: not stored; run it again" >&2; exit 75; }
   echo "quick_gate: main ${tested:0:10} map tier: $(python3 tools/gate_results.py main-put "$out/main-map/results.txt" "--sha=$tested" | tail -n 1)"
@@ -328,7 +329,7 @@ if (( ${#modules[@]} )); then
   ) > "$out/python-runner.log" 2>&1 &
   python_pid=$!
 fi
-godot_code=0 tests_line=""
+godot_code=0 not_ready=0 tests_line=""
 if (( ${#tests[@]} )); then
   jobs="$(gate_jobs)"
   tests/run_all.sh --jobs="$jobs" "--out=$out/tests" ${map:+"$map"} "${nocache[@]}" "${tests[@]}" > "$out/run_all.log" 2>&1
@@ -351,6 +352,10 @@ if (( ${#tests[@]} )); then
   done
   tests_line="$(python3 tools/gate_json.py get "$out/tests/summary.json" line 2>/dev/null)"
   [[ -z "$tests_line" ]] || echo "quick_gate: tests: $tests_line"
+  if (( godot_code == 5 )) && grep -q 'NOT READY' "$out/run_all.log"; then
+    not_ready=1 godot_code=0
+    grep 'NOT READY' "$out/run_all.log" | sed 's/^/quick_gate: /'
+  fi
   if (( godot_code != 0 && godot_code != 75 )); then
     incomplete="$(python3 tools/gate_json.py get "$out/tests/summary.json" incomplete 2>/dev/null)"
     if [[ "$incomplete" != False || "$godot_code" != 1 ]]; then checks_bad=1; bad_checks+=(tests-incomplete); fi
@@ -395,6 +400,7 @@ fi
 if (( godot_code != 0 && godot_code != 75 )); then status=1; fi
 
 if (( status == 0 && godot_code == 75 )); then status=75; fi
+if (( status == 0 && not_ready )); then status=5; fi
 wall=$(( $(date +%s) - began ))
 plan_kind=worker
 (( landing )) && plan_kind=landing
@@ -415,7 +421,7 @@ if ! python3 tools/gate_results.py record "--kind=$plan_kind" "--main=$main_base
 fi
 mapfile -t verdict < <(python3 tools/gate_json.py get "$record" status summary shared_reds red_faults)
 status="${verdict[0]}"
-gate_result=failed; (( status == 0 )) && gate_result=passed; (( status == 75 )) && gate_result=no-slot
+gate_result=failed; (( status == 0 )) && gate_result=passed; (( status == 75 )) && gate_result=no-slot; (( status == 5 )) && gate_result=not-ready
 gate_bake=""; [[ -n "$needs_bake" ]] || (( ${#bake_reds[@]} )) && gate_bake=yes
 python3 -B tools/status.py event gate "result=$gate_result" "seconds=$wall" "needs_bake=$gate_bake" > /dev/null || true
 (( ${#named[@]} == 0 )) || echo "quick_gate: named tests only (partial gate): ${named[*]}"

@@ -58,8 +58,8 @@ tools/quick_gate.sh --auto                   # the picked tests; a bake change s
 |---|---|
 | 0 | gate passed. Report any shared reds and checks waiting for the package bake (ADR 0285). |
 | 1 | something failed (the failing tests and up to 8 error lines are listed) |
-| 5 | usage or refusal: unknown test name (no cap on changed files since 2026-11-30) |
-| 75 | no Godot slot, no gate token, or the worktree is not ready: **neither pass nor failure**, run it again |
+| 5 | usage or refusal: unknown test name (no cap on changed files since 2026-11-30), or the worktree is not ready (`NOT READY`: nothing ran; `tools/worktree_setup.sh --check` names what is missing) |
+| 75 | no Godot slot or no gate token: **neither pass nor failure**, run it again |
 
 **Gate tokens** (FIX.899): at most `GATE_TOKENS` worker gates (machine.conf, default 3) run their tests at once on a
 machine, one while a package runs (`tools/godot_slot.sh --package-status`); the others wait first come, first served,

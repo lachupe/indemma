@@ -169,11 +169,11 @@ def parse_attempts(steps):
         if not m:
             continue
         when, text = m.groups()
-        # FAILED and LANDED end a run: a later step that is no RESUME is a plain re-run of the same name (it starts from main).
-        ended = attempts and (attempts[-1]['failed'] or attempts[-1]['landed']) and not text.startswith('next package')
+        # FAILED, NO SLOT and LANDED end a run: a later step that is no RESUME is a plain re-run of the same name (it starts from main).
+        ended = attempts and (attempts[-1]['failed'] or attempts[-1]['no_slot'] or attempts[-1]['landed']) and not text.startswith('next package')
         if not attempts or ended or text.startswith('RESUME at '):
             attempts.append({'number': len(attempts) + 1, 'from': when, 'to': when, 'resumed_at': None, 'previous_stopped_in': None,
-                             'merged': [], 'dropped': [], 'failed': None, 'landed': None, 'land_step': False, 'wrote': []})
+                             'merged': [], 'dropped': [], 'failed': None, 'no_slot': None, 'landed': None, 'land_step': False, 'wrote': []})
         a = attempts[-1]
         a['to'] = when
         a['wrote'].extend(log for log, marker in WRITERS.items() if text.startswith(marker) and log not in a['wrote'])
@@ -188,6 +188,8 @@ def parse_attempts(steps):
             a['land_step'] = True
         elif text.startswith('FAILED: '):   # a landed attempt may quote a gate's FAILED lines, which are no step
             a['failed'] = text[len('FAILED: '):]
+        elif text.startswith('NO SLOT: '):
+            a['no_slot'] = text[len('NO SLOT: '):]
         elif text.startswith('LANDED '):
             a['landed'] = text.split()[1].rstrip(';')
     return attempts
@@ -243,7 +245,7 @@ def status(name, storage=None, jobs=None, slots=None, now=None):
             a['land_log'] = a['logs']['land.log']
     for i, a in enumerate(attempts):
         nxt = attempts[i + 1] if i + 1 < len(attempts) else None
-        a['failed_phase'] = nxt['previous_stopped_in'] if nxt else (stopped if a['failed'] else None)
+        a['failed_phase'] = nxt['previous_stopped_in'] if nxt else (stopped if a['failed'] or a['no_slot'] else None)
         evidence = []
         if a['failed']:
             m = LOG_IN_TEXT.search(a['failed'])
@@ -256,7 +258,7 @@ def status(name, storage=None, jobs=None, slots=None, now=None):
                 out['missing_history'].append('attempt %d: its %s may have been overwritten by a later attempt' % (a['number'], cited))
         a['evidence'] = [e for e in evidence if e and e in out['evidence']]
         a['check'] = (failed_check(read(os.path.join(folder, a['land_log']))) if a.get('land_log') and a['failed'] else None) or a['failed']
-        a['state'] = 'landed' if a['landed'] else 'failed' if a['failed'] else 'open'
+        a['state'] = 'landed' if a['landed'] else 'failed' if a['failed'] else 'no-slot' if a['no_slot'] else 'open'
     if attempts:
         last = attempts[-1]
         if out['job'].startswith('RUNNING'):
@@ -265,6 +267,8 @@ def status(name, storage=None, jobs=None, slots=None, now=None):
             out['state'] = 'landed'
         elif last['failed']:
             out['state'] = 'failed'
+        elif last['no_slot']:
+            out['state'] = 'no-slot'
         elif out['job'].startswith('UNKNOWN'):
             out['state'] = 'unknown'
         else:
@@ -279,6 +283,7 @@ def status(name, storage=None, jobs=None, slots=None, now=None):
     out['next'] = {'running': 'running: tools/wait_for.sh package-%s' % name,
                    'landed': 'landed: nothing to do',
                    'failed': 'tools/land_package.sh --resume %s [BRANCH...]  (BRANCH: the fix branches; --dry-run first shows the steps)' % name,
+                   'no-slot': 'tools/land_package.sh --resume %s  (no slot or no memory came: neither pass nor failure, every branch is kept)' % name,
                    'interrupted': 'tools/land_package.sh --resume %s [BRANCH...]  (the run died without a FAILED line; no failed-phase, so it redoes from the landing step)' % name,
                    }.get(out['state'], 'unknown: no resume from here. The run may still be live where it started: ask on its host '
                          '(tools/status.py board, tools/wait_for.sh package-%s), or read %s by hand' % (name, folder))
@@ -301,6 +306,8 @@ def show(s):
             print('    merged: %s%s' % (' '.join(a['merged']) or '-', '; dropped: ' + ' '.join(a['dropped']) if a['dropped'] else ''))
         if a['failed']:
             print('    failed check: %s' % a['check'])
+        if a['no_slot']:
+            print('    no slot: %s' % a['no_slot'])
         if a['landed']:
             print('    landed %s' % a['landed'])
         if a['evidence']:

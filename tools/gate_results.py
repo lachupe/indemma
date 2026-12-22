@@ -219,6 +219,8 @@ def gate_summary(record: dict, wall: int) -> str:
     status = record["status"]
     if status == 75:
         return f"NO SLOT in {wall} s (not a failure: no Godot slot came; run it again)"
+    if status == 5:
+        return f"NOT READY in {wall} s (not a failure: the worktree lacks what the tests need; tools/worktree_setup.sh)"
     if status != 0:
         checks = record.get("bad_checks") or []
         return f"FAILED in {wall} s" + (f" (failed checks: {', '.join(checks)})" if checks else "")

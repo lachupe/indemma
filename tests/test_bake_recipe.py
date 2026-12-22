@@ -280,9 +280,25 @@ class ReleaseScratchAndLogs(StubRelease):
         setup.write_text('#!/usr/bin/env bash\necho "${1:-setup}" >> "$STUB_TRACE"\necho "missing models"\nexit 3\n')
         setup.chmod(0o755)
         done = self.release()
-        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
         self.assertIn("missing models", done.stderr)
         self.assertEqual(self.traced(), ["--check", "setup", "--check"])
+
+    def test_a_step_that_failed_after_its_job_got_no_slot_is_75_and_its_run_goes_on_with_a_resume(self):
+        slot = Path(self.project, "tools/godot_slot.sh")
+        slot.write_text('#!/usr/bin/env bash\n[[ "$1" == --refusal=* && -e "$0.refused" ]] || exit 1\n'
+                        'printf "tests/x.gd\\tit needs 7.5 GB, 5.8 available\\n"\n')
+        done = self.release(fail="3")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertNotIn("NO SLOT", done.stderr)
+        Path(str(slot) + ".refused").touch()
+        done = self.release(fail="3")
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("NO SLOT for step 3: it needs 7.5 GB, 5.8 available", done.stderr)
+        kept = next(folder for folder in self.kept() if f"--resume={folder}" in done.stderr)
+        self.assertEqual(self.failed(kept)["tag"], "3")
+        done = self.release(f"--resume={kept}")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
     def test_a_machine_that_draws_no_far_tiles_is_refused_before_any_step(self):
         with open(os.path.join(self.project, "bake/far/far_levels.py"), "w") as handle:

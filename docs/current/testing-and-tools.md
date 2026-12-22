@@ -182,7 +182,7 @@ and no Godot runs), `own` (a fast test that needs its own Godot), `timeout=SECON
 - Each test's line in `OUT/results.txt` is
   `name code SECONDSs [TIMEOUT | LEAK n>limit | NOSLOT | UNPAIR n | CACHED] [errors=N] [late=N] [wait=SECONDSs]`.
   A test that passed but left more objects than `tests/leaks.txt` allows fails with `LEAK`.
-- Exit codes: 0 all passed, 1 a failure, 75 a test got no slot (NOSLOT: not a failure), 5 bad arguments.
+- Exit codes: 0 all passed, 1 a failure, 75 a test got no slot (NOSLOT: not a failure), 5 bad arguments or the worktree is not ready.
 - `--record-deps` runs each test with the engine under strace and keeps what it touched in
   `<git common dir>/test-deps/NAME.txt`. The verifier records; sessions do not.
 
@@ -232,7 +232,7 @@ including compilation. File checks still run. `--auto --dry-run` previews an opt
 broader plan.
 
 1. **Worktree readiness.** `tools/worktree_setup.sh --check`. If the worktree is not ready it runs the setup once;
-   still not ready, it exits 75 with `NOT READY (not a test failure)`.
+   still not ready, it exits 5 with `NOT READY (not a test failure)`.
 2. Every changed `*.json` parses.
 3. Every changed `.sh` passes `bash -n` and every changed `.py` compiles.
 4. No untracked `*.uid`.
@@ -249,8 +249,8 @@ broader plan.
    `ERROR`, `SCRIPT ERROR`, `test_support: FAIL`, `FAILED CHECK` or `  at:` are printed as
    `quick_gate:   NAME: ...`. A pass with `errors=N` prints `WARN NAME: N error lines (first: ...)`.
 
-The last line is `quick_gate: PASSED|NO SLOT|FAILED in N s; logs in DIR`. Exit codes: 0 passed, 1 failed, 75 no slot
-or not ready (run again; not a failure), 5 usage. The broad tiers are the verifier's, not the gate's.
+The last line is `quick_gate: PASSED|NO SLOT|NOT READY|FAILED in N s; logs in DIR`. Exit codes: 0 passed, 1 failed, 75 no slot
+(run again; not a failure), 5 usage or the worktree is not ready. The broad tiers are the verifier's, not the gate's.
 `tests/test_quick_gate_cache.py`, `tests/test_quick_gate_gate.py`, `tests/test_quick_gate_verifier.py` (one scratch repository, `tests/quick_gate_support.py`) and `tests/test_gate_syntax.py` check the gate without Godot.
 
 ## The verifier
@@ -286,7 +286,7 @@ required or explicitly named. `--all-fast` selects fast plus regular Python. `--
   A worker record covers handover only.
 - A lock left by a dead land.sh is moved aside. A hand-made lock is never removed.
 - Each landing adds a line to `.git/landing.log`.
-- Exit codes: 0 landed, 1 tests failed, 2 lock not taken, 3 merge conflict, 4 push refused, 5 usage, 75 not ready.
+- Exit codes: 0 landed, 1 tests failed, 2 lock not taken, 3 merge conflict, 4 push refused, 5 usage or not ready, 75 no slot.
 
 `tools/claim.sh --session=NAME <paths>`, `--release`, `--list`, `--check`. Claims live in `<git common dir>/claims/`.
 They inform and do not lock; land.sh names a clash.

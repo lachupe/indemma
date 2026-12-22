@@ -797,6 +797,43 @@ class GodotSlot(unittest.TestCase):
         self.finish(self.keyed("big", **env))
         self.assertIn(("big", "end"), self.events(), "the failed run's charge has fallen to the passed run's")
 
+    def refusal(self, since=0, **env):
+        done = subprocess.run([HELPER, f"--refusal={since}"], cwd=self.root, env={**self.env, **env}, capture_output=True, text=True)
+        return done.returncode, done.stdout
+
+    def test_each_75_leaves_its_reason_and_the_worktrees_largest_is_said(self):
+        self.limit(1)
+        self.assertEqual(self.refusal(), (1, ""))
+        self.peaks(small=8000, big=9000)
+        for name in ("big", "small"):
+            run = self.keyed(name, **{**self.memory(5), "GODOT_SLOT_PLAYER": "0"}, GODOT_SLOT_WAIT="0")
+            _, said = run.communicate(timeout=10)
+            self.assertEqual(run.returncode, 75, said)
+        code, said = self.refusal()
+        self.assertEqual(code, 0)
+        key, _, reason = said.strip().partition("\t")
+        self.assertEqual(key, "tests/big.gd")
+        self.assertIn("5.0 GB available", reason)
+        self.assertIn("under this 10.2 GB", reason)
+        self.assertEqual(self.refusal(int(time.time()) + 60), (1, ""))
+        log = self.slots / "refused.log"
+        log.write_text(log.read_text().replace("\t10.2\t", "\t1.0\t"))
+        self.assertTrue(self.refusal()[1].startswith("tests/small.gd\t"))
+        other = subprocess.run([HELPER, "--refusal=0"], env=self.env, cwd="/", capture_output=True, text=True)
+        self.assertEqual((other.returncode, other.stdout), (1, ""), "another folder's refusals are not this one's")
+
+    def test_the_refusals_kept_are_the_last_fifty(self):
+        log = self.slots / "refused.log"
+        log.write_text("".join(f"{n}\t/w\t1\tk\twhy\n" for n in range(60)))
+        holder = self.start("sleep", "1.5")
+        time.sleep(0.3)
+        self.limit(1)
+        self.finish(self.start("true", GODOT_SLOT_WAIT="0"), holder)
+        kept = log.read_text().splitlines()
+        self.assertEqual(len(kept), 50)
+        self.assertEqual(kept[0].split("\t")[0], "11")
+        self.assertIn("no slot for 0 s", kept[-1])
+
     def test_a_failed_run_above_its_charge_raises_the_next(self):
         self.limit(1)
         self.peaks(leak=50)

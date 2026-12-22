@@ -225,7 +225,7 @@ class Gate(Scratch):
 
     def test_a_worktree_that_is_not_ready_runs_no_test(self):
         """FIX.384: a worktree without what the main checkout has (a native library here) stops run_all with one NOT READY
-        line and exit 75 (not a failure) before any test runs."""
+        line and exit 5 (not a failure) before any test runs."""
         (self.repo / ".gitignore").write_text(".godot/\n__pycache__/\nnative/bin/\n")
         self.commit("ignore native")
         (self.repo / "native/bin").mkdir(parents=True)
@@ -233,11 +233,25 @@ class Gate(Scratch):
         wt = self.tmp / "wt"
         self.git("worktree", "add", "-q", "-b", "side", str(wt))
         done = self.run_in("tests/run_all.sh", "--jobs=1", f"--out={self.tmp / 'out-wt'}", "alpha_smoke", "python_unittests", cwd=wt)
-        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
         self.assertIn("run_all.sh: NOT READY (not a test failure)", done.stderr)
         self.assertIn("libx.so", done.stderr)
         self.assertEqual(self.engine_ran(), [])
         self.assertFalse((self.tmp / "out-wt/results.txt").exists())
+
+    def test_a_worktree_that_is_unready_only_at_the_tests_ends_the_gate_with_5_unless_something_is_red(self):
+        run_all = self.repo / "tests/run_all.sh"
+        run_all.write_text('#!/usr/bin/env bash\necho "run_all.sh: NOT READY (not a test failure): missing: pack x" >&2\nexit 5\n')
+        done = self.run_in("tools/quick_gate.sh", "alpha_smoke")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("missing: pack x", done.stdout)
+        self.assertIn("quick_gate: NOT READY in", done.stdout)
+        refused = self.run_in("python3", "tools/gate_results.py", "accept")
+        self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
+        (self.repo / "data").mkdir(exist_ok=True)
+        (self.repo / "data/broken.json").write_text("{\n")
+        done = self.run_in("tools/quick_gate.sh", "alpha_smoke")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
 
     def test_a_killed_test_is_killed_never_waiting_for_the_bake(self):
         """Fable's lane-4 review (2026-12-04): a map test the HANG stopper ended (exit 143) was counted as NEEDS BAKE."""

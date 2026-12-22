@@ -59,7 +59,7 @@ need to merge main before its world can be restored. Keep the tracked recipe, ha
   import cache must hold 90% of the main checkout's `.godot/imported` files, each pack 95% of its recorded files, and
   every `native/bin/*.so` of the main checkout must be there. A worktree whose first Godot run made its own nearly
   empty `.godot` is mended by running `tools/worktree_setup.sh` again (it fills, never overwrites). The quick gate and
-  `land.sh` do both steps themselves and stop with exit 75 if the worktree is still not ready.
+  `land.sh` do both steps themselves and stop with exit 5 if the worktree is still not ready.
 - **The native libraries** (`native/bin/lib*.so`) are not in git either: `tools/native_libs.py` (run by
   `tools/worktree_setup.sh`; in the main checkout run it yourself) puts the build for the current sources in place from
   a cache in the git common dir (`.git/indemma-native/`, keyed by the sha256 of `native/<src>/` and the godot-cpp tag),

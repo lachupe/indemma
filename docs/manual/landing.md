@@ -22,7 +22,7 @@ tools/store.sh pull                # when data/store.json moved (a merge of main
 ```
 
 **See**: setup prints the pack table, ending "OK: every file the records name is here" and the native libraries
-copied. **Traps**: `quick_gate.sh` and `land.sh` run the setup once themselves and exit 75 when still not ready;
+copied. **Traps**: `quick_gate.sh` and `land.sh` run the setup once themselves and exit 5 (`NOT READY`) when still not ready;
 commit each new script's `.uid`; claim files with `tools/claim.sh --session="name" PATH...` (`--list`, `--release`),
 advisory only. Never stash, reset, `git add -A`, or touch another session's worktree.
 
@@ -146,11 +146,19 @@ waits for (R7): `package_status.py` prints `NOW waiting in the landing queue beh
 and `wait_for.sh package-NAME` ends with exit 3 (`WAITING: ...`; the package still runs) once either passes `--wake=S` (300 s).
 
 **Exit**: 0 landed, 1 tests failed (or `tools/facts.py check` refused the merge result), 2 lock not taken, 3 merge conflict
-(resolve in the worktree and run again), 4 push refused or main kept moving, 5 usage, state, a refused gate record, CHANGELOG.md
+(resolve in the worktree and run again), 4 push refused or main kept moving, 5 usage, state, a worktree that is not ready, a refused gate record, CHANGELOG.md
 edited by the branch or a fresh `data/world` that is not verified and published (`world-pending` 4: no passed release verify stamped it; 0: verified but `data/store.json` does not record it yet), with the hint to publish it (`tools/publish_pending.sh NAME` or `land_package.sh --resume NAME`), never a bare verify, 6 under the disk floor (no landing
 worktree, no bake), 7 landed and pushed but the shared checkout behind (its `land.sh: RED:` lines say how to finish; a land job
-ending 7 is landed), 75 worktree not ready. **Traps**: take `--gate` when main moved under the branch; a lock without a pid is never removed by the script;
+ending 7 is landed), 75 no slot (below). **Traps**: take `--gate` when main moved under the branch; a lock without a pid is never removed by the script;
 each landing appends a line to `<git common dir>/landing.log` (with how far the verifier is behind main).
+
+**No slot (FIX.1345).** 75 has one meaning along a landing: a Godot of the import, the gate or the bake got no slot or no memory. It is
+neither pass nor failure, and a true red beside it still wins (exit 1, handled as any red). `tools/godot_slot.sh` writes the reason of each
+such refusal to `godot-slots/refused.log`, and `--refusal=SINCE` prints this worktree's largest one; `land.sh` and `land_package.sh` say it
+as `NO SLOT ...` and end with 75. Nothing is pushed, no branch is dropped, `land/NAME` and its bake stay. A bake step that failed
+after its job was refused ends `bake/release.sh` with 75 and its kept run goes on with the resume. When the import after the merge gets no slot,
+land.sh takes the merge back, so the next run sees the change and imports it. `--resume NAME` without a branch right after a NO SLOT may
+still drop a red branch, as the interrupted start could (`<storage>/packages/NAME/no-slot`).
 
 `tools/sync_checkout.sh [--to=REV] [--from=REV] [--local] [--no-import] [--background]` is the one place that knows what a
 commit needs beyond git (store pull, native libraries, Godot import); land.sh, the verifier, the remote gate and the

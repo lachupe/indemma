@@ -38,7 +38,7 @@
 #   pressure_ok              fails while the memory pressure (`some avg10` of GODOT_SLOT_PRESSURE, else /proc/pressure/memory)
 #                            is over PRESSURE_MAX percent; no file or PRESSURE_MAX 0: no gate
 #   ready_or_stop FILE [WHO] in a worktree: the import cache, the packs and the native libraries must be there, else run
-#                            tools/worktree_setup.sh once, else exit 75 ("NOT READY", not a test failure)
+#                            tools/worktree_setup.sh once, else exit 5 ("NOT READY", not a test failure)
 machine_lib_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 # The settings file of this process: machine.sh sets machine_conf_file once; else it is looked for. (An exported
@@ -298,5 +298,5 @@ ready_or_stop() {
   tools/worktree_setup.sh > "$1.setup" 2>&1
   tools/worktree_setup.sh --check > "$1" 2>&1 && return 0
   echo "$who: NOT READY (not a test failure): $(cat "$1")" >&2
-  exit 75
+  exit 5
 }
