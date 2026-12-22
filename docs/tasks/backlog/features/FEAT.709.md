@@ -68,3 +68,7 @@ Blockers / unverified: none
 ## Merged behind the bake's cuts, 2026-12-22
 
 The next bake may start about 16:30 instead of 22:00 (the user, through House kit). 8b32abaac5 conflicts with perf/bake-cuts-2200-1222 (land laid once), so feat/709-after-cuts-1222 @ 11f2bcd66d merges both: it lands right after the bake's branch, never 8b32abaac5. The ledges' judging (--ledges, ledges_parity) is gone with the second land pass; 8y also judges the climbs of steep paths. 16 test modules green; a fresh review of the merge runs. Open: merge the bake branch's new tip after bake1300, one rehearsal, PLEASE LAND.
+
+## Step seconds, bake1300 first run, 2026-12-22
+
+7y ran 38 s on the whole map with nothing kept (31 checks, 33 s of processor). It stopped the bake after step 7c, 34 minutes into the bake, before the side pieces, caves, layout and far levels: four reds (11846 west door, 3248 ringed stand, HS.1063, the river of gem.tharbad). The package log showed only the last of the four: land.log keeps the end of a failed step's log.
