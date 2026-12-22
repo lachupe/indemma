@@ -60,5 +60,30 @@ class Asked(Held):
     __iter__ = __reversed__ = keys = values = items = _refuse_walk
 
 
+class LeftOut(Asked):
+    """A part the problem does not hold at all: any use of it stops the run, also whether it is empty."""
+
+    def __init__(self, what, source=(), reach=()):
+        super().__init__(what, dict(source), reach)
+
+    def _refuse_use(self, *_args, **_kwargs):
+        raise NotHeld("the problem of a height window does not hold the %s: they were left out" % self.what)
+
+    __len__ = __bool__ = _refuse_use
+
+
+class Growing(dict):
+    """A dict a solve adds its results to: asking for what neither the problem nor the solve put in stops the run."""
+
+    def __contains__(self, key):
+        return dict.__contains__(self, key) or self.__missing__(key)
+
+    def __missing__(self, key):
+        raise NotHeld("a height window's solve asked for %s, which its problem does not hold" % (key,))
+
+    def get(self, key, default=None):
+        return self[key]
+
+
 def _held_again(kind, what, values, absent):
     return kind(what, values, values.keys() | absent)

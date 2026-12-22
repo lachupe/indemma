@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import dataclasses
 
-from bake.land.held import Held
+from bake.land.held import Growing, Held
 from bake.land.landform_field import Land
 from bake.land.room_heights import room_heights
 from bake.land.story import story_enforce
@@ -42,7 +42,7 @@ class Problem:
 def solve(problem):
     """The window's payload (window_payload()) from `problem` alone: no file, no store, no hand data from memory. What the whole map says beside it
     solve_prepare.completed() puts in."""
-    story = None if problem.story is None else dict(problem.story)
+    story = None if problem.story is None else Growing(problem.story)
     height, neighbours, report, solved = room_heights(
         problem.rooms, problem.heights, lambda x, y: problem.prior[(x, y)], problem.stood, layer=problem.layer, readings=problem.readings,
         land=problem.land, seen=problem.seen, way_in=problem.way_in, statement_edges=story["statement_edges"] if story else (),

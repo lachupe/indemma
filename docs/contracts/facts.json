@@ -11019,7 +11019,7 @@
   },
   {
    "id": "bake.height_window_key",
-   "sees": "nothing in the game directly: whether a bake reads a height window's solve back from the store or solves it again. Every window prepares its problem; its sums hold every value its solve can read, field by field (a room, a fact, a prior or a field of a room the problem leaves out stops the solve), and beside them the versions, the switches and the kernel; the code that ran inside the solve and the files it used stand in the piece. A height read back under sums that miss a value is a stale floor in the game",
+   "sees": "nothing in the game directly: whether a bake reads a height window's solve back from the store or solves it again. Every window prepares its problem; its sums hold every value its solve can read, field by field (a room, a field of a room, a prior, a shift or a named part that the problem leaves out stops the solve; a row of a list that does not touch the window, a fact, a hill, a statement, is simply not in it, and tests/test_window_problem.py holds the cut lists to what the whole map gives), and beside them the versions, the switches and the kernel; the code that ran inside the solve and the files it used stand in the piece. A height read back under sums that miss a value is a stale floor in the game",
    "stage": "3-4 bake",
    "owner": "bake/land/window_pieces.py:window_sums",
    "record": "the bake store's pieces of kind solve_regions.<stage>.<pass>.window; no shipped file",

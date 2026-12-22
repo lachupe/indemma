@@ -11,7 +11,7 @@ from bake.inputs.rect_points import drawn_at, drawn_cell
 from bake.inputs.spaces import way_in_of
 from bake.land import house_solve, land_lay, landform_field, settle_rows, solve_regions, water_falls
 from bake.land.area_solve import drops_across
-from bake.land.held import Asked, Held
+from bake.land.held import Asked, Held, LeftOut
 from bake.land.knowledge import LAYER_DEFAULTS, load_layer
 from bake.land.readings import READINGS_DEFAULTS, load_reading_facts, off_the_land, readings_settings
 from bake.land.room_heights import occupied_cells
@@ -24,7 +24,8 @@ from bake.sockets import gem_nodes
 
 AROUND = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
 ROOM_FIELDS = ("x", "y", "z", "rect", "terrain", "natural", "name", "desc", "area", "exits")
-STORY_NAMED = ("id", "kind", "rooms", "union", "anchor", "by_at_most")
+STATEMENT_FIELDS = ("id", "kind", "rooms", "union", "anchor", "by_at_most")
+SPACE_FIELDS = ("front", "stands_front", "ground_room")
 
 
 @dataclasses.dataclass
@@ -187,7 +188,7 @@ def cut(rooms, begun, heights, prior_of, shifts=None, face_lines=(), cliffs=()):
 
 def _areas(layer, rooms, members):
     """(the layer the window takes, the areas that do not touch it, the rooms the layer names): a surface area with a room among `members` whole; of
-    another its name and the hand drops onto one of them."""
+    another its name and the hand drops onto one of them; a solve that asks more of that one stops."""
     surface, away, named = [], [], set()
     for area in layer["surface"]:
         settings = area["settings"]
@@ -198,10 +199,16 @@ def _areas(layer, rooms, members):
             continue
         drops = [entry for entry in settings.get("drops") or () if drops_across([{"settings": {"drops": [entry]}}], rooms, members)]
         named.update(str(entry["room"]) for entry in drops)
-        surface.append({"name": area["name"], "kind": "surface", "draft": False, "mask": frozenset(), "facts": [], "pins": {}, "veto": frozenset(),
-                        "settings": {"prior": None, "drops": drops}})
+        surface.append(_whole("an area off the window", {
+            "name": area["name"], "kind": "surface", "draft": False, "mask": frozenset(), "facts": [], "pins": {}, "veto": frozenset(),
+            "settings": _whole("the settings of an area off the window", {"prior": None, "drops": drops})}))
         away.append(area)
-    return {"surface": surface, "key_of": Asked("room keys", layer["key_of"], members)}, away, named
+    return _whole("the knowledge layer", {"surface": surface, "key_of": Asked("room keys", layer["key_of"], members)}), away, named
+
+
+def _whole(what, parts):
+    """`parts` as they are; asking for another stops the solve."""
+    return Held(what, parts, parts.keys())
 
 
 def _ring(area):
@@ -223,7 +230,7 @@ def _facts(readings, layer, members):
             kept.append(fact)
         else:
             dropped[why] += 1
-    return {"settings": readings["settings"], "facts": kept, "veto": frozenset(), "report": {}}, dropped, readings["report"]
+    return _whole("the readings", {"settings": readings["settings"], "facts": kept, "veto": frozenset(), "report": {}}), dropped, readings["report"]
 
 
 def _places(rooms, ids, absent, layer, prior_of):
@@ -245,22 +252,24 @@ def _places(rooms, ids, absent, layer, prior_of):
 
 
 def _story(story, stood):
-    """What story_enforce() reads of story_begin()'s `story`, less the statements, edges and unions that name no room of the window's land."""
+    """What story_enforce() reads of story_begin()'s `story`, less the edges and unions that name no room of the window's land. Of the statements
+    only the rows it reads: the most an `above` of these edges may stand over, and the room of a `level` union that stays."""
     land = story["land"]
     edges = [edge for edge in story["statement_edges"] if edge[0] in land or edge[1] in land]
     on_land = {room for edge in edges for room in edge[:2]} | stood
-    return {"land": land, "links": [{"upper": link["upper"], "lower": link["lower"]} for link in story["links"]],
-            "needs": {pair: {"need": entry["need"]} for pair, entry in story["needs"].items()}, "statement_edges": edges,
+    asked = {edge[3] for edge in edges}
+    rows = [row for row in story["statements"] if (row.get("by_at_most") is not None and row["id"] in asked)
+            or (row.get("kind") == "level" and row.get("union") and row.get("anchor") in land)]
+    return {"land": land, "links": [Asked("fields of a way up", link, ("upper", "lower")) for link in story["links"]],
+            "needs": {pair: Asked("fields of a need", entry, ("need",)) for pair, entry in story["needs"].items()}, "statement_edges": edges,
             "water_fall_edges": story["water_fall_edges"], "unions": [group for group in story["unions"] if not land.isdisjoint(group)],
-            "statements": [{name: row[name] for name in STORY_NAMED if name in row} for row in story["statements"]
-                           if not land.isdisjoint(row.get("rooms") or ())],
+            "statements": [Asked("fields of a statement", row, STATEMENT_FIELDS) for row in rows],
             "settle_floors": {room for room in story.get("settle_floors") or () if room in on_land}}
 
 
 def _spaces(spaces, stood):
     """The spaces whose front or ground room the window stands, by what story_enforce() asks of them."""
-    asked = ("front", "stands_front", "ground_room")
-    return {sid: {name: space[name] for name in asked if name in space} for sid, space in spaces.items()
+    return {sid: Asked("fields of a space", space, SPACE_FIELDS) for sid, space in spaces.items()
             if space.get("front") in stood or space.get("ground_room") in stood}
 
 
@@ -279,7 +288,8 @@ def _land(land, members, story):
     beside.update(room for edge in (story or {}).get("statement_edges") or () for room in edge[:2])
     hills = [hill for hill in land.hills if not beside.isdisjoint([*hill["members"], *hill["summits"], *hill["ridge"]])]
     canyons = [body for body in land.canyons if not members.isdisjoint([*body["members"], *body["floors"]])]
-    return landform_field.Land(hills, Held("landform rows", land.rows, beside), canyons)
+    return landform_field.Land(hills, Held("landform rows", land.rows, beside), canyons, crests=LeftOut("crests"), saddles=LeftOut("saddles"),
+                               perches=LeftOut("perches"))
 
 
 def completed(payload, beside):

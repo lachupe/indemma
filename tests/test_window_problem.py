@@ -20,7 +20,7 @@ import test_warm_read_back as warm  # noqa: E402
 
 from bake.inputs.spaces import way_in_of  # noqa: E402
 from bake.land import landform_field, solve_prepare, solve_regions, story, window_pieces, window_solve  # noqa: E402
-from bake.land.held import Asked, Held, NotHeld  # noqa: E402
+from bake.land.held import Asked, Growing, Held, NotHeld  # noqa: E402
 from bake.land.knowledge import LAYER_DEFAULTS  # noqa: E402
 from bake.land.land_lay import prior_at  # noqa: E402
 from bake.land.readings import readings_settings  # noqa: E402
@@ -94,8 +94,14 @@ def at(x, y):
     return str(100 * (y + 1) + x + 1)
 
 
+CHASM, UNDER = at(1, 3), at(2, 3)
+FALLS = [(at(4, 1), at(4, 2), 9.0, "LM.1"), (at(EDGE - 1, 1), at(EDGE, 1), 9.0, "LM.2")]
+LIFTED = {"rooms": {"mume:" + at(4, 0): {"elevation": 9.0, "curated": True, "note": "test"}}}
+
+
 def made_up_map():
-    """A grid of WIDE x DEEP rooms: a river east along the middle row, a tunnel over the window's edge, and room 950 of a space north of the top row."""
+    """A grid of WIDE x DEEP rooms: a river east along the middle row, a tunnel over the window's edge, room 950 of a space north of the top row, and
+    CHASM, a fall cell with one room beside it that does not step in: the floor below it."""
     ways = (("east", (1, 0)), ("west", (-1, 0)), ("north", (0, 1)), ("south", (0, -1)))
     rooms = {}
     for y in range(DEEP):
@@ -109,11 +115,18 @@ def made_up_map():
                     "exits": [("south", [at(3, 4)], ["EXIT"])]}
     rooms[at(3, 4)]["exits"].append(("north", ["950"], ["EXIT"]))
     rooms[at(1, 0)]["exits"].append(("up", [at(4, 0)], ["EXIT"]))
+    rooms[UNDER]["exits"] = [row for row in rooms[UNDER]["exits"] if CHASM not in row[1]]
     return rooms
 
 
 def fact(name, kind, a, b, value, **more):
     return dict({"id": name, "kind": kind, "a": a, "b": b, "value": value, "sigma": 0.8}, **more)
+
+
+def relief_area(name, mask, heights, ring):
+    relief = {"heights": heights, "ring": ring, "with": {}, "climbs": set(), "cues": [], "frame": {}, "file": "made up", "sha1": name, "schema": 1}
+    return {"name": name, "kind": "surface", "draft": False, "mask": mask, "facts": [], "pins": {}, "veto": set(), "relief": relief,
+            "settings": dict(LAYER_DEFAULTS, prior="relief")}
 
 
 def made_up_layer(rooms):
@@ -124,7 +137,10 @@ def made_up_layer(rooms):
                                                        drops=[{"room": at(13, 1), "side": "south", "depth": 4.0}])}
     far = {"name": "far", "kind": "surface", "draft": True, "mask": {at(x, 4) for x in range(12, WIDE)}, "facts": [], "pins": {}, "veto": {"xd:9"},
            "settings": dict(LAYER_DEFAULTS, drops=[{"room": at(EDGE, 1), "side": "west", "depth": 6.0}])}
-    return {"areas": [near, far], "surface": [near, far], "absent": set(), "key_of": {i: "mume:" + i for i in rooms}, "report": {}}
+    read = relief_area("read", {at(0, 1), at(1, 1), at(2, 1)}, {at(0, 1): 15.0, at(1, 1): 16.0}, {at(0, 0): 14.0})
+    ring = relief_area("ring", {at(9, 3), at(10, 3)}, {at(9, 3): 20.0, at(10, 3): 21.0}, {at(6, 3): 19.0})
+    surface = [near, far, read, ring]
+    return {"areas": surface, "surface": surface, "absent": set(), "key_of": {i: "mume:" + i for i in rooms}, "report": {}}
 
 
 def made_up_readings():
@@ -175,7 +191,10 @@ class MadeUp:
                                           statement("HS.2", "level", at(6, 0), at(6, 1), anchor=at(6, 0)),
                                           statement("HS.3", "above", at(0, 0), at(15, 0), by_at_least=2.0),
                                           statement("HS.4", "above", at(12, 0), at(13, 0), by_at_least=2.0)]}, handle)
-            begun = story.story_begin(self.rooms, body, {"950"}, path, stand_in=stand_in, way_in=way_in)
+            with open(os.path.join(folder, "readings.json"), "w", encoding="utf-8") as handle:
+                json.dump(LIFTED, handle)
+            begun = story.story_begin(self.rooms, body, {"950"}, path, folder, {"mume:" + i: i for i in self.rooms}, fall_cells=[CHASM],
+                                      water_falls=FALLS, stand_in=stand_in, way_in=way_in)
         begun["settle_floors"] = {at(4, 3), at(14, 3)}
         self.begun = solve_prepare.Begun(
             layer=made_up_layer(self.rooms), in_spaces={"950"}, house_rooms=set(), spaces=spaces, solve_out={"950"}, way_in=way_in, beds={},
@@ -203,6 +222,24 @@ class CutFromTheWhole(unittest.TestCase):
         whole = with_the_map_beside(window_solve.solve(self.made.whole()), self.beside)
         payload = solve_prepare.completed(window_solve.solve(self.problem), self.beside)
         self.assertEqual(comparable(payload), comparable(whole))
+
+    def heights_without(self, **parts):
+        return window_solve.solve(dataclasses.replace(self.problem, **parts))["height"]
+
+    def test_every_kind_of_fact_of_the_made_up_map_decides_a_height(self):
+        story_, layer = self.problem.story, self.problem.layer
+        height = window_solve.solve(self.problem)["height"]
+        self.assertEqual([edge[:2] for edge in story_["water_fall_edges"]], [FALLS[0][:2]])
+        self.assertEqual({edge[1] for edge in story_["statement_edges"] if edge[3] == "fall:" + CHASM}, {UNDER})
+        self.assertEqual(story_["needs"][(at(4, 0), at(1, 0))]["need"], 9.0)
+        parts = {"a waterfall": dict(story_, water_fall_edges=[]),
+                 "a chasm": dict(story_, statement_edges=[edge for edge in story_["statement_edges"] if edge[3] != "fall:" + CHASM]),
+                 "an elevation": dict(story_, needs={(at(4, 0), at(1, 0)): {"need": 2.0}})}
+        for name, part in parts.items():
+            self.assertNotEqual(self.heights_without(story=part), height, name)
+        for area in ("read", "ring"):
+            left = {"surface": [one for one in layer["surface"] if one["name"] != area], "key_of": layer["key_of"]}
+            self.assertNotEqual(self.heights_without(layer=left), height, area)
 
     def test_the_payload_names_the_landform_of_rooms_beyond_the_window(self):
         forms = solve_prepare.completed(window_solve.solve(self.problem), self.beside)["solve"]["landform"]
@@ -269,6 +306,26 @@ class CutFromTheWhole(unittest.TestCase):
         for ask in (lambda: room["server"], lambda: room.get("server"), lambda: "server" in room, lambda: list(room), lambda: dict(room)):
             with self.assertRaises(NotHeld):
                 ask()
+
+    def test_what_the_problem_leaves_out_of_the_land_the_story_and_the_areas_stops_the_solve(self):
+        problem = pickle.loads(pickle.dumps(self.problem))
+        off = next(area for area in problem.layer["surface"] if area["name"] == "far")
+        told = Growing(problem.story)
+        told["solved"] = {}
+        self.assertEqual(told.get("solved"), {})
+        for ask in (lambda: list(problem.land.crests), lambda: problem.land.crests or [], lambda: len(problem.land.saddles), lambda: (problem.land.perches or {}).get("1"),
+                    lambda: told.get("storeys"), lambda: told["world"], lambda: "clues" in told, lambda: problem.story["links"][0].get("exit"),
+                    lambda: problem.story["needs"][(at(4, 0), at(1, 0))].get("origin"), lambda: problem.story["statements"][0].get("reason"),
+                    lambda: problem.spaces["space:cave"].get("rooms"), lambda: problem.layer.get("absent"), lambda: problem.readings.get("orders"),
+                    lambda: off.get("relief"), lambda: off["settings"].get("climbs")):
+            with self.assertRaises(NotHeld):
+                ask()
+
+    def test_only_the_statements_a_solve_reads_are_in_the_problem(self):
+        self.assertEqual([row["id"] for row in self.problem.story["statements"]], ["HS.1", "HS.2"])
+        whole = dict(self.problem.story, statements=self.made.begun.story["statements"])
+        self.assertGreater(len(whole["statements"]), 2)
+        self.assertEqual(said(window_solve.solve(dataclasses.replace(self.problem, story=whole))), said(window_solve.solve(self.problem)))
 
     def test_a_room_left_out_stops_the_solve(self):
         short = Held("rooms", self.made.rooms, self.problem.stood)
