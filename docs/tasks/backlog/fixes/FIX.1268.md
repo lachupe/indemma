@@ -5,14 +5,18 @@ status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Game UX/UI"
 verification: {"test": "Incoming and outgoing group tells appear in both the main log and communications group tab"}
 topic_plan: "self"
 fast_check: "Focused GDScript comms/group-tell routing smoke test"
 deep_check: "quick_gate.sh"
 landed: "4ffa6597089f 2026-12-19"
-implementers: ["agy-ca702afd"]
-review: {"reviewer": "fresh reviewer 8315921a (Antigravity subagent)", "day": "2026-12-18", "sha": "4ffa659708", "verdict": "land", "check": ["log_hookup_smoke", "wave4_text_core_smoke"], "source": "reviewer's own transcript, Antigravity session 8315921a (verdict PASS at 4ffa659708)", "landed": "4ffa6597089f 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "agy-ca702afd"]
+stage: "handed-over"
+branch: "fix/log-group-1222@88440b539135c7d344d77ed4c0735bc3b6a239cd"
+worktree: "mume3d-loggroup1222"
+stage_note: "Second, fresh review LAND (<storage>/topics/ux-review-1221/review-1440b.md); 14 smokes green on this commit; facts.py check, layers.py clean. architecture_smoke queued, not run yet; its text patterns compared with main show nothing over. No landing gate (night order). No bake."
+assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-loggroup1222", "branch": "fix/log-group-1222@88440b539135c7d344d77ed4c0735bc3b6a239cd", "started": "2026-12-22T04:51:34Z"}
 ---
 
 # FIX.1268 — Group tells do not appear in log or communications group tab
