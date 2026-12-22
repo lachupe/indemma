@@ -31,6 +31,7 @@ static func bind_floor_maps(catalogue: MapCatalogue, maps: Dictionary[String, Te
 
 const WALL_CARRY: float = 4.0
 const WALL_JOIN: float = 0.5
+const WALL_TAPER: float = 1.5
 const GATE_HALF_WIDTH: float = 2.2
 const DOOR_HALF_WIDTH: float = 0.9
 
@@ -42,16 +43,28 @@ static func local_span(rect: Rect2, along: Vector2, side: int) -> Vector2:
 	var span := along - Vector2.ONE * rect.get_center()[axis]
 	return (Vector2(-span.y, -span.x) if axis == 1 else span) * Grid.SIZE
 
-static func doorway(face: Dictionary, side: int, scale: Vector2) -> Vector2:
-	if face.is_empty() or TypedRead.flag(face, "secret"):
+static func face_opening(face: Dictionary, side: int, scale: Vector2) -> Vector2:
+	if face.is_empty():
 		return Vector2.ZERO
 	var opening := WayObject.window_transform(face).origin
 	var width := TypedRead.num(TypedRead.dict(face, "window"), "width")
 	return Vector2(opening.z if side % 2 == 0 else opening.x, width * 0.5) * scale[1 - side % 2]
 
+static func doorway(catalogue: MapCatalogue, id: String, side: int, walls: Array[Dictionary]) -> Vector2:
+	var opening := face_opening(HouseDoor.entry_face(catalogue, id, Grid.SIDES[side]), side, catalogue.layout.rect_of(id).size)
+	for wall: Dictionary in walls:
+		if opening.y == 0.0 and wall["half"] != 0.0:
+			var span: Vector2 = wall["span"]
+			opening = Vector2((span.x + span.y) * 0.5, wall["half"])
+	return Vector2.ZERO if opening.y == 0.0 or DiscoveryPolicy.secret_either(catalogue, id, side) else opening
+
 static func open_ground(view: MapRoomView, catalogue: MapCatalogue) -> bool:
 	return not view.bridge and not view.aloft and catalogue != null and catalogue.layout != null and catalogue.rooms.has(view.id) \
 		and BakedRooms.sky(catalogue, view.id) == BakedRooms.OPEN
+
+static func open_sky(catalogue: MapCatalogue, id: String) -> bool:
+	return BakedRooms.sky(catalogue, id) == BakedRooms.OPEN and not BakedRooms.flag(catalogue, id, "bridge") \
+		and not BakedRooms.flag(catalogue, id, "aloft")
 
 static func is_house(catalogue: MapCatalogue, id: String) -> bool:
 	return BuildingIndex.resolved(catalogue, "owners").has(id) \
@@ -90,15 +103,34 @@ static func joined_runs(spans: Array) -> Array[Vector2]:
 	runs.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y - a.x > b.y - b.x)
 	return runs.slice(0, 2)
 
-static func walled(catalogue: MapCatalogue, id: String, side: int) -> bool:
+static func side_line(rect: Rect2, side: int) -> float:
+	return [rect.position.x, rect.end.y, rect.end.x, rect.position.y][side]
+
+static func walled(catalogue: MapCatalogue, id: String, side: int, high: bool) -> bool:
 	if KnownExits.closure_on(catalogue, id, side)[ShellFacts.KIND] != "none":
 		return true
-	return catalogue.layout.beside(id, side).any(func(other: String) -> bool: return is_house(catalogue, other))
+	var rect := catalogue.layout.rect_of(id)
+	var half := rect.size[1 - side % 2] * Grid.SIZE * 0.5
+	for other: String in catalogue.layout.beside(id, side):
+		var span := frontage_span(rect, catalogue.layout.rect_of(other), side)
+		if (span.y >= half - WALL_JOIN if high else span.x <= WALL_JOIN - half) and is_house(catalogue, other):
+			return true
+	return false
 
 static func carries_on(catalogue: MapCatalogue, id: String, side: int, high: bool) -> bool:
 	var turn := (2 if high else 0) if side % 2 == 1 else (3 if high else 1)
-	return walled(catalogue, id, turn) \
-		or catalogue.layout.beside(id, turn).any(func(other: String) -> bool: return walled(catalogue, other, side))
+	if walled(catalogue, id, turn, side >= 2):
+		return true
+	var line := side_line(catalogue.layout.rect_of(id), side)
+	for other: String in catalogue.layout.beside(id, turn):
+		if is_equal_approx(side_line(catalogue.layout.rect_of(other), side), line) and open_sky(catalogue, other) and walled(catalogue, other, side, not high):
+			return true
+	return false
+
+static func ended_run(run: Vector2, half: float, low_carries: bool, high_carries: bool) -> Vector2:
+	var low := -half - WALL_CARRY if low_carries and run.x <= WALL_JOIN - half else maxf(run.x, WALL_TAPER - half)
+	var high := half + WALL_CARRY if high_carries and run.y >= half - WALL_JOIN else minf(run.y, half - WALL_TAPER)
+	return Vector2(low, high)
 
 static func wall_foot(side: int, runs: Array, lane: Vector4) -> float:
 	if runs.is_empty():
@@ -117,27 +149,22 @@ static func frontage(view: MapRoomView, catalogue: MapCatalogue, houses: Array[A
 	var feet := Vector4.ZERO
 	var found := false
 	for side: int in Grid.SIDES.size():
-		var direction := Grid.SIDES[side]
-		var face := HouseDoor.entry_face(catalogue, view.id, direction)
-		var secret := DiscoveryPolicy.secret_of(catalogue, view.id, direction) or TypedRead.flag(face, "secret")
-		var access := Vector2.ZERO if secret else doorway(face, side, rect.size)
+		var walls := wall_pieces(view.shell_facts.sides[side], rect, side)
 		var here: Array = houses[side].duplicate()
-		for wall: Dictionary in wall_pieces(view.shell_facts.sides[side], rect, side):
-			var span: Vector2 = wall["span"]
-			here.append(span)
-			if access.y == 0.0 and wall["half"] != 0.0 and not secret:
-				access = Vector2((span.x + span.y) * 0.5, wall["half"])
+		for wall: Dictionary in walls:
+			here.append(wall["span"])
 		if here.is_empty() and street.y == 0.0:
 			continue
+		var access := doorway(catalogue, view.id, side, walls)
 		centres[side] = access.x
 		widths[side] = access.y
 		var half := rect.size[1 - side % 2] * Grid.SIZE * 0.5
-		var runs := joined_runs(here)
-		for k: int in runs.size():
-			if runs[k].x <= WALL_JOIN - half and carries_on(catalogue, view.id, side, false):
-				runs[k].x = -half - WALL_CARRY
-			if runs[k].y >= half - WALL_JOIN and carries_on(catalogue, view.id, side, true):
-				runs[k].y = half + WALL_CARRY
+		var runs: Array[Vector2] = []
+		for run: Vector2 in joined_runs(here):
+			var ended := ended_run(run, half, run.x <= WALL_JOIN - half and carries_on(catalogue, view.id, side, false),
+				run.y >= half - WALL_JOIN and carries_on(catalogue, view.id, side, true))
+			if ended.y > ended.x:
+				runs.append(ended)
 		spans[side] = runs
 		found = found or not runs.is_empty()
 		feet[side] = wall_foot(side, paths[side], street) * rect.size[side % 2]

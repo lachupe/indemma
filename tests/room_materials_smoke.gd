@@ -33,10 +33,11 @@ func check_frontage() -> void:
 	check_eq(RoomAttach.frontage_span(site, Rect2(1, 0.5, 1, 1), 2), Vector2(-24, -8), "An east wall only marks its northward span")
 	check_eq(RoomAttach.frontage_span(site, Rect2(-2, 2, 1.5, 1), 1), Vector2(-16, -8), "A north wall clips at the street corner")
 	var face := {"dir": "north", "window": {"at": [1.25, 8.0], "width": 1.5}}
-	check_eq(RoomAttach.doorway(face, 1, site.size), Vector2(2.5, 1.5), "Door wear follows the scaled opening")
-	face["secret"] = true
-	check_eq(RoomAttach.doorway(face, 1, site.size), Vector2.ZERO, "Secret entrances leave no outward trail")
-	check_eq(RoomAttach.doorway({}, 2, site.size), Vector2.ZERO, "No door trace on a solid wall")
+	check_eq(RoomAttach.face_opening(face, 1, site.size), Vector2(2.5, 1.5), "Door wear follows the scaled opening")
+	check_eq(RoomAttach.ended_run(Vector2(-8, 8), 8.0, true, false), Vector2(-8.0 - RoomAttach.WALL_CARRY, 8.0 - RoomAttach.WALL_TAPER),
+		"Dirt runs on where the wall does and tapers inside the room where it stops")
+	check_eq(RoomAttach.ended_run(Vector2(-4, 3), 8.0, true, true), Vector2(-4, 3), "A wall ending inside the room keeps its ends")
+	check_eq(RoomAttach.face_opening({}, 2, site.size), Vector2.ZERO, "No door trace on a solid wall")
 	var side := {ShellFacts.SEGMENTED: false, ShellFacts.KIND: "none", ShellFacts.DOOR: false, ShellFacts.OPENING: false}
 	check(RoomAttach.wall_pieces(side, site, 3).is_empty(), "A closed side without a wall gathers no dirt")
 	side[ShellFacts.KIND] = "stone"
@@ -299,33 +300,61 @@ func check_towns(map_path: String) -> void:
 			checked += 1
 			check(floor in MaterialRule.STREET_WORDS, "Unknown baked street material %s in room %s" % [floor, id])
 	check(checked > 0, "The released map exercises street materials")
+	check_feet()
 	check_wear(map, result.overlay)
 
+func check_feet() -> void:
+	var lane := Vector4(0, 7.5, 4.2, 1)
+	var run := [Vector2(-8, 8)]
+	check_eq(RoomAttach.wall_foot(1, [], lane), 0.0, "Dirt lies against a wall that has no pavement")
+	check(is_equal_approx(RoomAttach.wall_foot(1, run, lane), StreetDressing.HALF - StreetDressing.lane_edge(lane, 0.0)), "Dirt starts at a narrow lane's kerb")
+	check(is_equal_approx(RoomAttach.wall_foot(0, run, lane), StreetDressing.SIDEWALK_WIDTH + StreetDressing.CURB_WIDTH * 0.5), "Dirt starts at an ordinary kerb")
+	check(is_equal_approx(StreetDressing.lane_edge(Vector4(0, 7.5, 0, 1), StreetDressing.HALF), 6.21), "The land shader's kerb at an open lane end is the drawn one")
+
 func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
-	var seen := {"walls": 0, "bare": 0, "fans": 0, "secret": 0}
+	var seen := {"walls": 0, "bare": 0, "fans": 0, "secret": 0, "far secret": 0, "carried": 0, "stopped": 0}
 	var secret: Array[String] = []
+	var far: Array[String] = []
 	var plain: Array[String] = []
 	for id: String in map.rooms:
-		if map.field(id, "terrain", "") != "CITY" or BakedRooms.sky(map, id) != BakedRooms.OPEN:
+		if not map.layout.rooms.has(id):
 			continue
-		var hides := Grid.SIDES.any(func(direction: String) -> bool: return DiscoveryPolicy.secret_of(map, id, direction))
-		(secret if hides else plain).append(id)
-	for id: String in secret.slice(0, 12) + plain.slice(0, 60):
-		var view := MapRoomView.new()
-		root.add_child(view)
-		view.build_map_room(map, overlay, id)
-		if RoomAttach.open_ground(view, map):
-			check_wear_of(view, map, seen)
-		view.free()
-	print("wear: %s" % seen)
-	check(seen["walls"] > 0 and seen["bare"] > 0, "The released map has streets with walls and without")
+		var hides := false
+		for side: int in range(4):
+			if not DiscoveryPolicy.secret_of(map, id, Grid.SIDES[side]):
+				continue
+			hides = true
+			var back := (side + 2) % 4
+			for other: String in map.layout.beside(id, side):
+				if BakedRooms.sky(map, other) == BakedRooms.OPEN and not DiscoveryPolicy.secret_of(map, other, Grid.SIDES[back]) \
+						and KnownExits.closure_on(map, other, back)["kind"] != "none" and not far.has(other):
+					far.append(other)
+		if map.field(id, "terrain", "") == "CITY" and BakedRooms.sky(map, id) == BakedRooms.OPEN:
+			(secret if hides else plain).append(id)
+	for id: String in secret.slice(0, 12) + far.slice(0, 24) + plain.slice(0, 60):
+		var site := wear_of(map, overlay, id, seen)
+		if not site.is_empty():
+			check_ends(map, overlay, id, site, seen)
+	print("wear: %s of %d far-side secret rooms" % [seen, far.size()])
+	for what: String in seen:
+		check(seen[what] > 0, "The released map exercises wear: %s" % what)
 
-func check_wear_of(view: MapRoomView, map: MapCatalogue, seen: Dictionary) -> void:
-	var houses := RoomAttach.house_spans(map, view.id)
-	var site := RoomAttach.frontage(view, map, houses)
+func wear_of(map: MapCatalogue, overlay: MapOverlay, id: String, seen: Dictionary) -> Dictionary:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, id)
+	var site := {}
+	if RoomAttach.open_ground(view, map):
+		var houses := RoomAttach.house_spans(map, id)
+		site = RoomAttach.frontage(view, map, houses)
+		if not seen.is_empty():
+			check_wear_of(view, map, houses, site, seen)
+	view.free()
+	return site
+
+func check_wear_of(view: MapRoomView, map: MapCatalogue, houses: Array[Array], site: Dictionary, seen: Dictionary) -> void:
 	for side: int in range(4):
-		var facts := view.shell_facts.sides[side]
-		var walls := RoomAttach.wall_pieces(facts, map.layout.rect_of(view.id), side)
+		var walls := RoomAttach.wall_pieces(view.shell_facts.sides[side], map.layout.rect_of(view.id), side)
 		var runs: Vector4 = site["wall_runs"][side] if not site.is_empty() else Vector4(1, -1, 1, -1)
 		var stands := not walls.is_empty() or not houses[side].is_empty()
 		check((runs.y > runs.x) == stands, "Room %s side %d is dirty only at a wall" % [view.id, side])
@@ -335,9 +364,44 @@ func check_wear_of(view: MapRoomView, map: MapCatalogue, seen: Dictionary) -> vo
 		var half: float = (site["entry_half_widths"] as Vector4)[side]
 		if half > 0.0:
 			seen["fans"] += 1
-		if DiscoveryPolicy.secret_of(map, view.id, Grid.SIDES[side]):
-			seen["secret"] += 1
-			check(half == 0.0, "Room %s side %d gives no secret door away" % [view.id, side])
+		var own := DiscoveryPolicy.secret_of(map, view.id, Grid.SIDES[side])
+		var across := map.layout.beside(view.id, side).any(func(other: String) -> bool:
+			return DiscoveryPolicy.secret_of(map, other, Grid.SIDES[(side + 2) % 4]))
+		if own or (across and stands):
+			seen["secret" if own else "far secret"] += 1
+			check(half == 0.0, "Room %s side %d gives no secret door away, from whichever face it is secret" % [view.id, side])
+
+func check_ends(map: MapCatalogue, overlay: MapOverlay, id: String, site: Dictionary, seen: Dictionary) -> void:
+	var rect := map.layout.rect_of(id)
+	for side: int in range(4):
+		var runs: Vector4 = site["wall_runs"][side]
+		var half := rect.size[1 - side % 2] * Grid.SIZE * 0.5
+		if runs.y <= runs.x:
+			continue
+		for high: bool in [false, true]:
+			var end := maxf(runs.y, runs.w) if high else -minf(runs.x, runs.z if runs.w > runs.z else runs.x)
+			if end <= half:
+				seen["stopped"] += 1
+				check(end <= half - RoomAttach.WALL_TAPER, "Room %s side %d ends its dirt inside the room, not on the line to the next" % [id, side])
+				continue
+			seen["carried"] += 1
+			if seen["carried"] <= 40:
+				check(goes_on(map, overlay, id, site, side, high), "Room %s side %d carries its dirt only into ground that has it or a wall" % [id, side])
+
+func goes_on(map: MapCatalogue, overlay: MapOverlay, id: String, site: Dictionary, side: int, high: bool) -> bool:
+	var turn := (2 if high else 0) if side % 2 == 1 else (3 if high else 1)
+	var corner: Vector4 = site["wall_runs"][turn]
+	if corner.y > corner.x:
+		return true
+	for other: String in map.layout.beside(id, turn):
+		var theirs := wear_of(map, overlay, other, {})
+		if theirs.is_empty():
+			continue
+		var runs: Vector4 = theirs["wall_runs"][side]
+		var half := map.layout.rect_of(other).size[1 - side % 2] * Grid.SIZE * 0.5
+		if runs.y > runs.x and (minf(runs.x, runs.z if runs.w > runs.z else runs.x) < -half if high else maxf(runs.y, runs.w) > half):
+			return true
+	return false
 
 func entry(materials: Dictionary) -> Dictionary:
 	return {"materials": materials}

@@ -584,7 +584,8 @@ void worn_fields(vec2 p, float pixel, out vec4 broad, out vec4 tufts) {
 	broad = worn_noise(p / 61.0 + vec2(0.17, 0.43), 0.238, pixel);
 	tufts = worn_noise(vec2(p.x * 0.8 + p.y * 0.6, p.y * 0.8 - p.x * 0.6) / 17.3 + vec2(0.31, 0.77), 0.0676, pixel);
 }
-vec3 worn_ground(vec3 ground, int kind, vec4 broad, vec4 tufts) {
+vec3 worn_ground(vec3 ground, int kind, vec4 broad, vec4 tufts, float wear) {
+	vec3 fresh = ground;
 	float fine = tufts.a;
 	float dryness = broad.r * 0.62 + tufts.r * 0.38 + (fine - 0.5) * 0.10;
 	float tread = tufts.r * 0.45 + (1.0 - broad.r) * 0.25 + broad.a * 0.12 + fine * 0.18;
@@ -599,7 +600,7 @@ vec3 worn_ground(vec3 ground, int kind, vec4 broad, vec4 tufts) {
 		ground *= mix(vec3(1.0), vec3(1.10, 1.09, 1.06), dry) * mix(vec3(1.0), vec3(0.80, 0.785, 0.76), damp);
 		ground = mix(ground, vec3(0.385, 0.385, 0.29) * crumb, worn * 0.5);
 	}
-	return ground * (0.935 + fine * 0.13);
+	return mix(fresh, ground * (0.935 + fine * 0.13), wear);
 }
 vec3 land(vec2 p, vec2 sp, vec3 color, int kind, float pixel, out vec3 stones_out) {
 	stones_out = vec3(0.0, 0.0, 0.6);
@@ -627,9 +628,9 @@ vec3 land(vec2 p, vec2 sp, vec3 color, int kind, float pixel, out vec3 stones_ou
 	}
 	return ground;
 }
-vec3 open_land(vec2 p, vec2 sp, vec3 color, int kind, float pixel, vec4 broad, vec4 tufts, out vec3 stones_out) {
+vec3 open_land(vec2 p, vec2 sp, vec3 color, int kind, float pixel, vec4 broad, vec4 tufts, float wear, out vec3 stones_out) {
 	vec3 ground = land(p, sp, color, kind, pixel, stones_out);
-	return weathered && (kind == 0 || kind == 8 || kind == 9) ? worn_ground(ground, kind, broad, tufts) : ground;
+	return weathered && (kind == 0 || kind == 8 || kind == 9) ? worn_ground(ground, kind, broad, tufts, wear) : ground;
 }
 // A floor of boards along the room's east: each row of boards its own length and offset, each board its own tone, the
 // grain along it, dark seams at its sides and ends.
@@ -1213,45 +1214,50 @@ float blend_reach(int k, bool by_rects, vec2 q, vec2 corner, out vec4 ground, ou
 	return length(max(-side * (q - corner), vec2(0.0)));
 }
 const float BROKEN_REACH = 1.8;
+const float LAND_FADE = 4.0;
 float ground_lean(int kind) {
 	return kind == 3 ? 0.55 : kind == 2 ? 0.35 : kind == 9 ? 0.3 : kind == 8 ? -0.25 : kind == 0 ? -0.55 : 0.0;
 }
 vec3 land_blend(vec2 p, vec2 q, bool by_rects, vec3 own, float own_wet, float soak, float channel, vec2 flow, vec2 along,
-		float still, float pixel, vec4 broad, vec4 tufts, inout vec3 stones, inout vec3 bed, out float wet, out float rocky) {
+		float still, float pixel, vec4 broad, vec4 tufts, float wear, inout vec3 stones, inout vec3 bed, out float wet, out float rocky) {
 	vec2 corner = (floor((q + 8.0) / 16.0 + 0.5) * 16.0) - 8.0;
 	float soft = 0.3 + pixel * 1.5;
 	int count = by_rects ? min(rect_count, 16) : 4;
 	float clump = clamp((broad.r - 0.5) * 2.0 + (tufts.r - 0.5) * 4.2 + (tufts.a - 0.5) * 3.0, -2.0, 2.0);
 	vec4 ground;
 	bool self;
-	bool peaty = false;
 	float nearest = 1e4;
 	float second = 1e4;
+	float peat = 1e4;
+	float made = 1e4;
 	int nearest_kind = -1;
-	int second_kind = -1;
 	float top = -1e5;
 	for (int k = 0; k < count; k++) {
 		float reach = blend_reach(k, by_rects, q, corner, ground, self);
 		if (reach < 0.0) continue;
 		int kind = int(ground.a + 0.5) - 1;
-		peaty = peaty || kind == 5;
+		if (kind == 5) {
+			peat = min(peat, reach);
+		} else if (kind >= 3) {
+			made = min(made, reach);
+		}
 		top = max(top, ground_lean(kind) * clump - 2.4 * reach / BROKEN_REACH - (kind == 3 ? 1.0 : 0.0));
 		if (reach < nearest) {
 			if (kind != nearest_kind) {
 				second = nearest;
-				second_kind = nearest_kind;
 			}
 			nearest = reach;
 			nearest_kind = kind;
 		} else if (kind != nearest_kind && reach < second) {
 			second = reach;
-			second_kind = kind;
 		}
 	}
-	bool broken = weathered && !peaty;
+	float crisp = weathered ? 1.0 - smoothstep(BROKEN_REACH, 2.0 * BROKEN_REACH, peat - nearest) : 1.0;
+	bool broken = crisp < 1.0;
 	float grit = 0.0;
-	if (broken && max(nearest_kind, second_kind) >= 3) {
-		grit = (1.0 - smoothstep(0.0, BROKEN_REACH, second - nearest)) * smoothstep(0.38, 0.66, tufts.r * 0.6 + tufts.a * 0.4) * 0.5;
+	if (broken) {
+		float join = (nearest_kind >= 3 ? second : made) - nearest;
+		grit = (1.0 - smoothstep(0.0, BROKEN_REACH, join)) * smoothstep(0.38, 0.66, tufts.r * 0.6 + tufts.a * 0.4) * 0.5 * (1.0 - crisp);
 	}
 	vec3 own_stones = stones;
 	vec3 own_bed = bed;
@@ -1268,16 +1274,16 @@ vec3 land_blend(vec2 p, vec2 q, bool by_rects, vec3 own, float own_wet, float so
 		float reach = blend_reach(k, by_rects, q, corner, ground, self);
 		if (reach < 0.0) continue;
 		int kind = int(ground.a + 0.5) - 1;
-		float w;
+		float past = reach - nearest;
+		float w = crisp > 0.0 ? 1.0 / (1.0 + pow(past / soft, 4.0)) : 0.0;
+		float ragged = 0.0;
 		if (broken) {
 			float behind = top - ground_lean(kind) * clump + 2.4 * reach / BROKEN_REACH;
-			float past = reach - nearest;
-			if (past >= BROKEN_REACH || behind > (kind == 3 ? 3.8 : 2.6)) continue;
-			w = exp2(-3.5 * behind) * (1.0 - smoothstep(0.6 * BROKEN_REACH, BROKEN_REACH, past));
-		} else {
-			w = 1.0 / (1.0 + pow((reach - nearest) / soft, 4.0));
-			if (w < 0.002) continue;
+			if (past < BROKEN_REACH && behind <= (kind == 3 ? 3.8 : 2.6)) {
+				ragged = exp2(-3.5 * behind) * (1.0 - smoothstep(0.6 * BROKEN_REACH, BROKEN_REACH, past));
+			}
 		}
+		if (w * crisp < 0.002 && ragged <= 0.0) continue;
 		bool same = self || (same_grounds & (1 << (by_rects ? 9 + k : blend_cell(k, corner)))) != 0;
 		vec3 colour = own;
 		vec3 cell_stones = own_stones;
@@ -1296,16 +1302,17 @@ vec3 land_blend(vec2 p, vec2 q, bool by_rects, vec3 own, float own_wet, float so
 				float share = marsh_of(ground.a);
 				colour = marsh_land(p, ground_rgb, share, soak, channel * (1.0 - smoothstep(0.3, 0.9, share)), ripple, lines, pixel, cell_wet);
 			} else {
-				colour = open_land(p, p, ground_rgb, kind, pixel, broad, tufts, cell_stones);
+				colour = open_land(p, p, ground_rgb, kind, pixel, broad, tufts, wear, cell_stones);
 			}
 			cell_bed = vec3(kind == 8 ? 1.0 : 0.0, kind == 9 ? 1.0 : 0.0, kind == 3 && culture_floor == 0 ? 1.0 : 0.0);
 		}
 		if (broken) {
 			if (kind == 3) {
-				w *= exp2((cell_stones.z - 0.6) * 10.5);
+				ragged *= exp2((cell_stones.z - 0.6) * 10.5);
 			} else {
 				colour = mix(colour, vec3(0.345, 0.30, 0.225) * (0.85 + 0.3 * tufts.a), grit);
 			}
+			w = mix(ragged, w, crisp);
 		}
 		sum += colour * w;
 		stones_sum += cell_stones * w;
@@ -1322,8 +1329,8 @@ vec3 land_blend(vec2 p, vec2 q, bool by_rects, vec3 own, float own_wet, float so
 	wet /= total;
 	rocky /= total;
 	if (broken) {
-		stones = stones_sum / total;
-		bed = bed_sum / total;
+		stones = mix(stones_sum / total, own_stones, crisp);
+		bed = mix(bed_sum / total, own_bed, crisp);
 	}
 	return sum / total;
 }
@@ -1550,6 +1557,14 @@ void floor_picture(vec2 at, vec2 dx, vec2 dy, vec4 picture, float tile, float am
 #endif
 
 #ifdef LAND_FLOOR
+float kerb_foot(int side, float along, vec2 extent) {
+	float foot = body_pick4(wall_feet, side);
+	if (foot <= 0.0 || street_widths.y <= 0.0 || side % 2 != int(street_widths.w)) return foot;
+	float t = min(abs(along) / (side % 2 == 0 ? extent.y : extent.x), 1.0);
+	float end = along < 0.0 ? street_widths.x : street_widths.z;
+	float edge = end > 0.0 ? mix(street_widths.y, end, t) * 0.5 : mix(street_widths.y * 0.5, 6.21, smoothstep(0.0, 1.0, t));
+	return foot - (edge - street_widths.y * 0.5) * (side % 2 == 0 ? room_scale.x : room_scale.y);
+}
 vec2 trodden(vec2 point, vec4 broad, vec4 tufts) {
 	vec2 extent = 8.0 * room_scale;
 	vec4 depths = vec4(extent + point, extent - point);
@@ -1566,15 +1581,16 @@ vec2 trodden(vec2 point, vec4 broad, vec4 tufts) {
 		float outside = min(max(runs.x - along, along - runs.y), runs.w > runs.z ? max(runs.z - along, along - runs.w) : 1e4);
 		float foot = 1.0 - smoothstep(-0.9, 0.3, outside + drift * 2.4);
 		float width = body_pick4(entry_half_widths, side);
+		float inside = (side % 2 == 0 ? extent.y : extent.x) - abs(along);
 		if (width != 0.0) {
 			float across = abs(along - body_pick4(entry_centres, side));
 			foot *= smoothstep(abs(width) - 0.2, abs(width) + 0.5, across + drift * 0.8);
 			if (width > 0.0) {
 				float fan = 1.15 - max(across / (width + 0.2 + 0.42 * depth), depth / 6.5) + drift + fine * 0.3;
-				trail = max(trail, smoothstep(0.12, 0.75, fan) * (1.0 - smoothstep(5.5, 8.5, depth)));
+				trail = max(trail, smoothstep(0.12, 0.75, fan) * (1.0 - smoothstep(5.5, 8.5, depth)) * smoothstep(0.0, 1.2, inside - tufts.r));
 			}
 		}
-		dirt = max(dirt, foot * (1.0 - smoothstep(0.0, 1.0, (depth - body_pick4(wall_feet, side) + fine * 0.6) / reach)));
+		dirt = max(dirt, foot * (1.0 - smoothstep(0.0, 1.0, (depth - kerb_foot(side, along, extent) + fine * 0.6) / reach)));
 	}
 	return vec2(dirt, trail);
 }
@@ -1676,6 +1692,7 @@ void fragment() {
 	if (weathered && wearing) {
 		worn_fields(p, pixel, broad, tufts);
 	}
+	float wear = smoothstep(wander, wander + LAND_FADE, to_land);
 	vec2 flow = water_flow_at(local_point, flow_north, flow_south);
 	float pace = length(flow);
 	vec2 along = pace > 0.001 ? flow / pace : vec2(0.0, 1.0);
@@ -1809,10 +1826,10 @@ void fragment() {
 	} else if (terrain_type == 3 && floor_kind > 0) {
 		own = built_floor(p, street_at, own_colour, pixel, street_relief);
 		if (weathered && culture_floor == 0 && (floor_kind == 2 || floor_kind == 8 || floor_kind == 10)) {
-			own = worn_ground(own, floor_kind == 2 ? 8 : 9, broad, tufts);
+			own = worn_ground(own, floor_kind == 2 ? 8 : 9, broad, tufts, wear);
 		}
 	} else {
-		own = open_land(p, street_at, own_colour, terrain_type, pixel, broad, tufts, street_relief);
+		own = open_land(p, street_at, own_colour, terrain_type, pixel, broad, tufts, wear, street_relief);
 	}
 	vec3 bed_weights = floor_material_weights();
 	vec3 ground = own;
@@ -1955,7 +1972,7 @@ void fragment() {
 	// Deep in a river no land is near, and its blend is not worked out.
 	if (blend_here && (!river || margin < 0.2 || into_water < 3.4)) {
 		ground = land_blend(p, (rect_count > 0 ? real : grid_point) + warp, rect_count > 0, own, own_wet, soak, channel, flow, along,
-			still, pixel, broad, tufts, street_relief, bed_weights, pooled, rocky);
+			still, pixel, broad, tufts, wear, street_relief, bed_weights, pooled, rocky);
 	}
 	// A stream's shallows are the land round them (stream_ground()), with the stream's channel over it, as is the channel
 	// run on into a river's room across a side: the same water on both sides of it.

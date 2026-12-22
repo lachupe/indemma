@@ -201,6 +201,19 @@ static func secret_of(map: MapCatalogue, id: String, direction: String) -> bool:
 			return TypedRead.flag(face, "secret")
 	return false
 
+static func secret_either(map: MapCatalogue, id: String, side: int) -> bool:
+	var direction := Grid.SIDES[side]
+	if secret_of(map, id, direction):
+		return true
+	for face: Dictionary in TypedRead.dict(WayRecords.side_row(map, id, direction), "faces").values():
+		if TypedRead.flag(face, "secret"):
+			return true
+	var back := Grid.SIDES[(side + 2) % 4]
+	for other: String in map.layout.beside(id, side) + ExitRule.of_room(map.rooms, id, direction):
+		if secret_of(map, other, back):
+			return true
+	return false
+
 func row_found(row: Dictionary) -> bool:
 	var faces: Dictionary = TypedRead.dict(row, "faces")
 	for f: String in faces:

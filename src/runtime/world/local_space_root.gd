@@ -997,6 +997,7 @@ func build_ground() -> void:
 				continue
 			var piece: MeshInstance3D = ground_piece(cell, tint, GroundKinds.TYPES.get(terrain, 0), widths, styles,
 				Rect2(part.position - Vector2(middle.x, middle.z), part.size) if not holes.is_empty() else Rect2(), sides, rim, grounds)
+			(piece.material_override as ShaderMaterial).set_shader_parameter("weathered", blend)
 			piece.position.y += float(record.get("land", 0.0))
 			(under_shell_ground() if part in fills else ground).add_child(piece)
 	if seated and icon != null and not ModelFooting.applies(self):
@@ -1177,7 +1178,6 @@ static func ground_piece(cell: Vector3i, tint: Color, terrain_type: int, widths:
 	material.set_shader_parameter("road_widths", widths)
 	material.set_shader_parameter("edge_widths", widths)
 	material.set_shader_parameter("road_styles", styles)
-	material.set_shader_parameter("weathered", true)
 	var view := MeshInstance3D.new()
 	if sides != Vector4.ZERO:
 		material.set_shader_parameter("land_sides", sides)
