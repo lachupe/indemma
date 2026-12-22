@@ -12,40 +12,63 @@ verification: {}
 # FIX.1512 — Inventory window: Sell and Offer use the places of before a deal until the list is read again
 ## Goal and scope
 
-Request: none from the user yet. Found by the independent review of FIX.1511, 2026-12-22, by reading; not seen in play.
+Request: the user, 2026-12-22, asked whether it should be fixed: "What is wrong with the inventory? Align with C++ and testing sessions".
+That ordered the alignment, which is done (below). The yes to build is still to come.
 
-The fault: after a sale MUME counts the carried things anew ("2.helm" becomes "helm"). The inventory window keeps its rows, with the old
-words, until it has read the list again. A second Sell on the same row in that time names the next thing of that name and sells it without
-a question. Older than FIX.1511, which mends the same fault in the shop window.
+The fault: the client works out which "helm" or "2.helm" to name from its own copy of the carried list, and the copy is often older than the
+last change. With two things of one word the next click can sell, drop, give or wield the other one. A thing with no namesake is never at risk.
+Where: after a deal or a meal; after every get, remove and receive, as MUME lists a new thing first (109 of 120 cases in recorded play) and
+the client adds it last; in the shop window after any change that is not a deal. In a fight no automatic listing goes, so it stays wrong longer.
+Seen by reading and in the logs, not reported from play.
 
-Outcome: between a deal and the next listing the inventory window sells, offers and mends nothing by an old word, and says why.
-Depends on: FIX.1511 (TradeWindows knows from a deal until the next listing that the carried list is out of date).
-Smallest fix, the reviewer's: TradeWindows.sell_carried() refuses while `_carried_moved`, with a reason; the same for Offer, Mend and Resize.
+Outcome: the client never sends a word that may mean another thing. While its list is in doubt it holds back only things that have a namesake
+and says why; everything else goes on, also in a fight.
+
+## Agreed proposal, 2026-12-22 (UX & UI with the C++ session and the Tests role)
+
+1. One owner of "the carried list is in doubt": `CharItems` (carried_doubted, beside _doubted for containers). Set by a deal, by a costly
+   operation that may have gone through, by an item event that moves a carried thing and by a meal. Cleared only by a whole listing, never by a
+   cut one. FIX.1511's flag in TradeWindows moves there; both windows read it.
+2. One place asks for the list, whether the shop is open or not, by a quiet read (MMapper turns the pages; a refusal is asked again).
+3. In doubt, a word that another carried thing also answers to is not sent: Sell, Offer, Mend, Resize, drop, give, put, wear, wield, use. The
+   window says that it reads the inventory again. A word with no namesake goes.
+4. `InventoryModel` puts a gained thing first, as MUME does.
+5. Core, FEAT.715: it publishes the listing and the deal and does not judge the client's rows. Step 5 reads purse and pack only after an UNCLEAR
+   costly command; when it is built the client stops asking in that case. A clear deal stays the client's to read again. Step 4 will queue a read
+   asked too early, and the client's asking again goes then. Nothing is built twice.
+6. Later, not needed for this: an item event "sell", and one for eat and drink, from the core; a keeper with sell, numbers and a pager in the
+   play server's stand-in (FEAT.707), one plan outside the gate.
+
+Order: FIX.1511 lands with or after the Client branch; this ticket builds on it, one branch, no core change, no bake.
 
 ## Acceptance
 
-- Two helms carried: sell the first from the inventory window, press Sell on its row again before a new listing: nothing is sent and the
-  window says why. After the listing it works again.
-- Drop, give and wear are looked at too: do they use the same old words after a sale?
+- In every row of the test table the thing the second command takes is the one the player clicked, or nothing is sent and the window says why.
+- After get, remove and receive the next word is right without a new listing.
+- With the shop closed the list is read again too, and nothing stays held back once it has come.
+- In a fight a thing with no namesake can still be used, dropped and wielded.
 
 ## Validation
 
-`tests/inventory_actions_smoke.gd`, a case with the Deal and no new listing.
+`tests/inventory_actions_smoke.gd` check_counted_anew(), designed by the Tests role: a small MUME in the test with its own ordered list resolves
+"helm" and "2.helm" and takes the thing out; one table, no listing fed between the two commands: sell from the menu, by drag and from the shop
+window; drop, give, put, wear; get, remove, receive; the same typed by the player; a stack sold whole; refused; partly sold or unclear; a second
+Sell before the first is answered. The first row must be shown red on the old code once. Fed synchronously, fast tier.
+`tests/char_items_smoke.gd` (doubt set and cleared, a cut listing keeps it), `tests/inventory_model_smoke.gd` (a gained thing first).
+The Tests role reads the test when it stands.
 
 ## Decisions and evidence
 
-- Side-session notes, review-shop-1222.md, finding 7. Code: src/runtime/hud/inventory.gd carried_target(), copies(); trade_windows.gd sell_carried().
+- Table of commands with the lines of code: side-session notes, carried-numbers-1222.md. Answers of both sessions of 2026-12-22, in items 1 to 6.
+- Not settled: whether things inside a pack ("2.helm" in a container) have the same fault; to be looked at with the build.
 
 ## Handoff / resume
 
 Updated: 2026-12-22 (CET)
 Commit: none
 Implemented: nothing
-Next action: build after FIX.1511 is on main
-
-## From the C++ and testing side, 2026-12-22
-
-By reading, nothing run. (1) On fix/shop-one-selection-1222 @ 874cbeb1df doubt_carried() asks for a listing only while the shop window is visible, and on_inventory_cut() returns when it is not: after a sale from the inventory window with the shop closed nobody reads again, and a refusal while `_carried_moved` would never end. (2) Proposal: the doubt lives in CharItems, set by a deal or an operation that may have gone through, cleared only by a whole listing; one place asks. (3) Ask by QuietRead: the core turns the pages of a long list. A visible `inventory` stops at the pager, and a listing cut there leaves the old rows, so the doubt must stay. (4) Drop, give and wear send item events and the model follows; after a sale they use the same old words until the listing. (5) The play server has no keeper, no `sell`, no `2.helm` and no pager; inventory_actions_smoke is the place for the proof, with the shop open and closed.
+Next action: the user's yes; then build after FIX.1511
+Blockers: the user's yes
 
 ## Wider than Sell, alignment under way 2026-12-22
 
