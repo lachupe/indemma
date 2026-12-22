@@ -1,7 +1,7 @@
 ---
 id: "FIX.1209"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"test": "preview_bake step 2p accepts its own preview folder"}
 topic_plan: "self"
 fast_check: "tests/test_preview_bake.py"
 deep_check: "none: preview_bake folder rule"
-implementers: ["agy-ca702afd"]
 landed: "25f7d396fdf5 2026-12-20"
-stage: "live"
-branch: "fix/1209-preview-bake-2p-folder-1220"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer d8983792 (Antigravity subagent)", "day": "2026-12-20", "sha": "25f7d396fd", "verdict": "land", "check": ["test_step_folders.py", "test_preview_bake.py"], "source": "reviewer's own transcript, Antigravity session d8983792 (verdict PASS); it judged the diff of 25f7d396fd, compared line by line on 2026-12-22", "landed": "25f7d396fdf5 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1209 — preview_bake: step 2p refuses its own preview folder as outside its folder rule
@@ -55,3 +53,13 @@ Blockers / unverified: the cause above is a guess.
 ## Independent review
 
 Reviewer: fresh reviewer d8983792, 2026-12-20. Handed over at 25f7d396fd; the message names no separate SHA for the review. That is the landed commit. Verdict: PASS. Original: status board, message 2056afab3a18, from agy-ca702afd.
+
+## Independent review 2026-12-20 · 25f7d396fd · fresh reviewer d8983792 (Antigravity subagent)
+
+- reviewer: fresh reviewer d8983792 (Antigravity subagent)
+- day: 2026-12-20
+- sha: 25f7d396fd
+- verdict: land
+- check: test_step_folders.py, test_preview_bake.py
+- source: reviewer's own transcript, Antigravity session d8983792 (verdict PASS); it judged the diff of 25f7d396fd, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
