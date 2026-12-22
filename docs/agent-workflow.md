@@ -40,10 +40,10 @@ It does not publish prompts or write to the board. The command uses the local or
 
 ## Fresh agents and models
 
-[ADR 0160](adr/0160-fresh-agents-and-models-by-job.md), revised by
+[ADR 0507](adr/0507-fresh-agents-by-job-defined-once-as-typed-workers-loading-only-what-th.md) and
 [ADR 0455](adr/0455-work-runs-in-opus-subsessions-and-codex-only-makes-images.md) (the user, 2026-12-22): a main session holds its
-topic, the plan and the checks; the work runs in subsessions; Codex only makes images; no DeepSeek for now. Refines AGENTS.md
-principles 3 and 4. Each skill's
+topic, the plan and the checks; the work runs in subsessions; for now Codex only makes images and DeepSeek is not used. Refines
+AGENTS.md principles 3 and 4. Each skill's
 `Runs:` line says which row it is.
 
 | Job | Where it runs | Model |
@@ -89,7 +89,7 @@ needs the quote, ADR 0201). Rules common to all roles are in AGENTS.md; a role's
 | Picture taker (board-driven, the machine that does not run the package) | renders the views it is given on the commit it is told; delivers pictures and sheets, not judged; small tool branches | judges, lands, uses the user's screen, runs a second Godot | lost its state to compactions and rebuilt it from the channel; missed orders by watching one direction; a watcher that expired unnoticed (all 2026-12-04) | indemma-take-pictures, indemma-channel |
 | Adviser (Fable or Opus, read only) | reads a complex fix, a new fact or a design before hand-over and reports blockers; decides a call that would stop a ticket | edits, lands; is given the conclusion to confirm | handed the author's verdict, it returns it confirmed; waiting for one blocked work (an unavailable adviser never blocks) | [Fresh agents and models](#fresh-agents-and-models) |
 
-A map-edit batch has its own split of these (map-edit coordinator, Opus subsessions, Opus verifier):
+A map-edit batch has its own split of these (map-edit coordinator, Opus subsessions, a fresh Opus verifier):
 [map-edit process](current/mapedit-process.md).
 
 **Modes.** Interactive, message-driven and overnight sessions use the same record and board.
@@ -154,7 +154,7 @@ live events and [the pipeline](tasks/pipeline.md) for the generated stage view.
 ## Small map edits in batches
 
 Command syntax and examples: [manual: map edits](manual/map-edits.md).
-Who does what, from the inbox to the coordinator's package (map-edit coordinator, Opus subsessions, Opus
+Who does what, from the inbox to the coordinator's package (map-edit coordinator, Opus subsessions, a fresh Opus
 verifier): [map-edit process](current/mapedit-process.md).
 
 Compatible small map edits are one batch: one worktree, one setup, one landing; each
@@ -187,7 +187,7 @@ edits, new rules or contracts and rebakes get their own scope.
 - Never relink onto an existing asset-pack link (`docs/setup.md` has the pack steps). Avoid repeated forced imports or
   manually overwriting source import metadata.
 - Spatial shaders use `src/shared/world/shaders/colour_space.gdshaderinc`, `srgb_in()` and `to_output()`, and
-  `road_hash` rather than sine noise. Set vertex colours' sRGB flag in code-built materials.
+  `cell_hash()` (`hash_noise.gdshaderinc`) rather than sine noise. Set vertex colours' sRGB flag in code-built materials.
 - Cached green is only proof over recorded inputs (`tools/test_cache.py` lists what it excludes); use cold or uncached
   runs when those change. Exit 75 / NO SLOT is incomplete validation, never green.
 - Tests: prefer fixture checks for contracts and keep map-wide census for integration; a check by the clock is a

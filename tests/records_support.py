@@ -23,7 +23,7 @@ def ledger_checkout(tmp: Path, name: str = "work") -> Path:
     git(tmp, "init", "-q", "--bare", "-b", "main", str(origin))
     seed = tmp / "seed"
     git(tmp, "clone", "-q", str(origin), str(seed))
-    (seed / ".gitignore").write_text("".join(f"/{link}\n" for link in records.LINKS) + "/.records*\n")
+    (seed / ".gitignore").write_text("".join(f"/{link}\n" for link in records.LINKS) + "/.records*\n/.rgignore\n")
     git(seed, "add", ".gitignore")
     git(seed, "commit", "-qm", "main")
     git(seed, "push", "-q", "origin", "HEAD:main")

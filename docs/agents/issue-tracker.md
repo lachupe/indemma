@@ -8,6 +8,17 @@ Never hand-edit ticket frontmatter, `owner`, `stage`, `branch`, `worktree` or `a
 Use `tools/status.py brief ID` for local work, `tools/status.py board` for shared state.
 TODO, pipeline, category indexes and the board archive are generated views.
 
+## Searching tickets
+
+A plain `rg WORD docs/tasks/backlog` skips `done` and `superseded` tickets closed more than 14 days ago. The generated,
+untracked `.rgignore` at the checkout root lists them; `tools/task_index.py` rewrites it with the other views. Every
+other status stays visible, as does a closed ticket without a `closed` day. The tools write `closed` when a ticket
+closes and drop it when it reopens.
+
+- By ID or words, closed ones included: `tools/task_index.py show ID`, `tools/task_index.py find "words"`.
+- All text: `rg -uu WORD docs/tasks/backlog`. Naming a file, or a `-g` glob, also reaches hidden tickets.
+- A plain `rg WORD` from the root reaches no record, since it does not follow the links: name the folder.
+
 ## Before editing
 
 1. Search with `tools/task_index.py find "words"`. Extend the existing ask or use `new` as in
@@ -87,7 +98,7 @@ The assigned service checks changes on refresh and every 15 minutes. After a 24-
 report progress, hand over or release the ticket. At 72 hours the service releases only safe
 inactive assignments. Check Issues for releases and unresolved ownership. The coordinator checks
 the branch, jobs, holds and remaining work before resolving an ambiguity. The next landing
-persists matching releases. See [ADR 0379](../adr/0379-reconcile-active-assignments-separately-from-topic-ownership.md).
+persists matching releases. See [ADR 0519](../adr/0519-records-live-on-the-ledger-branch-tools-write-every-state-and-pickup-n.md).
 
 ## Evidence and closure
 
