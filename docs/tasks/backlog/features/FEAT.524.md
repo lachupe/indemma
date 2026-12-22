@@ -94,3 +94,7 @@ HOLD at libraries c6a1c09c88 and client 769bd4ad00, by a fresh reviewer, by read
 - remaining: others' sneaking faded and the hidden player's own translucency are not built; the user's look is outstanding
 - source: feat524-review-2.md in the side-session notes; libraries judged at b5dabeb1fb, checks TestCombatLines
 - recorded_by: 02a725fe-e164-4782-b5b4-03d9faa32d39
+
+## State, 2026-12-22 09:50
+
+Review: LAND at client 534f7033d7 (carries the Changelog and Fixes trailers) and libraries b5dabeb1fb, by reading only. NOTHING COMPILED OR RUN at these tips. Next, on arch after the 13:00 bake: pull both worktrees (mume3d-skills, mume3d-libs-skills), C++ line tests at 2 jobs, then in one run the smokes skill_acts, architecture, combat, scripts_compile, then test_sound_catalogue and test_fact_owners in full. Once libraries 3b9f3ba41c is on their main: bring feat/skill-lines-100-1222 onto it, run its suites again, set the client's and MMapper's pointer as that batch did (ask who moves MMapper's first). Then PLEASE LAND, libraries first, saying the user's look and the fading are open. The laptop pushes indemma-libs over git@github.com, its https remote has no login. The list for the user's look: feat524-what-you-will-see.md in the side-session notes.
