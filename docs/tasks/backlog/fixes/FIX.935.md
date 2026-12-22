@@ -7,6 +7,8 @@ area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 landed: "41cb230cd3 2026-12-19"
+requests: []
+dropped_requests: ["FIX.922"]
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it
@@ -129,3 +131,7 @@ Cleared contradictory `stage: shots` (kept `landed:` history): slice landed, rem
 ## Independent review
 
 Reviewer: indemma-reviewer, 2026-12-19. Handed over at 41cb230cd3; the message names no separate SHA for the review. That is the landed commit. Verdict: LAND. Original: status board, message 154761991a62, from agy-463d.
+
+## Request link 2026-12-22
+
+FIX.922 is only the work during which a session found this fault; no player reported it (requests none. dropped FIX.922, which held camera unclear: the text of FIX.922 names MAPEDIT.1358; say whose request it is with task_index.py set FIX.922 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
