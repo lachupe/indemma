@@ -12,36 +12,53 @@ verification: {}
 # PERF.178 — The detail level of dialled plants follows the size the distance dial draws them at: Godot takes a tree shrunk to 0.35 for a full-sized one and keeps up to three times too much detail
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22 (relayed by the Vegetation session): "How do we handle scaling and distance - we have a
+rather unique mechanic. When you zoom out, things get smaller (faster) and multiple (also to increase the effect of
+faster zooming out, i guess) So, the zoom out, this faked huge distance should probably affect LOD calculation in a
+different way compared to normal games, right?" and "Continue with your plan, dont get lost."
+Outcome: every batch on the distance dial (the rooms' dressing, the hung crowns, the forest band and filler, the ground
+cover) picks its mesh level for the size it is really drawn at. The size used is the largest any visible piece of the
+batch can have until the batches are counted again, so no piece gets a coarser level than its size deserves.
+Excluded: which levels a mesh has (its builder and the authored levels own that), the numbers of the dial, the side
+drawer, the shadow layers of the forest band.
+Depends on: none. The gain grows with authored tree levels, which are other tickets.
+Constraints: Godot picks a MultiMesh's level from the node's transform and `lod_bias`; it sees neither the instances'
+scale nor the shader's shrink. `DrawReach` stays the only writer of `lod_bias`; the far ring's factor (`far.bias`) keeps
+working. Dial off, first person, everything at t = 0 and pieces of class OFF stay exactly as they are. The dial's shared
+files are bake inputs and are not changed.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: `level.bias`, owner `src/runtime/render/draw_reach.gd:settle` (own scale x dial share x ring share).
+`far.bias` keeps the ring's number.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A dialled batch's `lod_bias` is its own scale x the largest size the dial can draw one of its pieces at x the ring's
+  factor, on any map and for any numbers in `data/render/distance_dial.json`.
+- Until the next count no piece is drawn larger than the size its batch's level was picked for.
+- With the dial off, in first person, near the figure (t = 0) and for class OFF and line pieces the value is today's.
+- The figure or the zoom going back and forth over one count's border does not change a level back and forth.
+- `lod_bias` is written only where it changes, and no batch is walked in a frame without a count.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/distance_dial_smoke.gd` (rooms, crowns, hold), `tests/filler_dial_smoke.gd` (forest band x ring factor, first
+person, dial's levels off), `tests/cover_plan_smoke.gd` (ground cover), `tests/graphics_settings_smoke.gd` (ring factor
+as before), `tests/test_fact_owners.py`, `tests/test_dial_class_forbid.py`.
+Follow-up in the game: frame cost and picture at the same camera with the dial's levels on and off, rooms 8778 and
+117089, at three zooms, on the laptop, Balanced and Full presets.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Hedges, fences and thickets (line classes) keep factor 1: they shrink in height and thickness but keep their full
+  length, so a level's error along the length is not shrunk with them.
+- Landmarks, thinned props and structures are sized through their node's transform, which Godot sees already.
+- A coarser level is taken only when the size has fallen by more than a tenth since the last change; a finer one at once.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none yet
+Implemented: in progress
+Validation: none yet
+Next action: implement and hand to the Vegetation session for the gate
+Blockers / unverified: everything in the game
