@@ -1,7 +1,7 @@
 ---
 id: "FIX.1266"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"test": "Group panel parses and displays real member names and st
 topic_plan: "self"
 fast_check: "Focused GDScript/C++ group manager smoke test"
 deep_check: "quick_gate.sh"
-implementers: ["agy-ca702afd"]
 landed: "a2bdca40794a 2026-12-19"
-stage: "live"
-branch: "fix/1266-group-someone-stats-1219@a2bdca40794ad348579be06b050dc4aac71731ab"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 5400f74f (Antigravity subagent)", "day": "2026-12-18", "sha": "a2bdca4079", "verdict": "land", "check": ["group_window_smoke", "protocol_decoder_smoke"], "source": "reviewer's own transcript, Antigravity session 5400f74f (verdict PASS at a2bdca4079)", "landed": "a2bdca40794a 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1266 — Group menu shows only 'someone' and no stats
@@ -61,3 +59,13 @@ Blockers / unverified: <explicit, or none>
 ## Request picture
 
 - `<keep>/finds/request-pictures/5e74992b9127ce35fb842c7c30eeff9d.webp` (Lodging Foyer (117080))
+
+## Independent review 2026-12-18 · a2bdca4079 · fresh reviewer 5400f74f (Antigravity subagent)
+
+- reviewer: fresh reviewer 5400f74f (Antigravity subagent)
+- day: 2026-12-18
+- sha: a2bdca4079
+- verdict: land
+- check: group_window_smoke, protocol_decoder_smoke
+- source: reviewer's own transcript, Antigravity session 5400f74f (verdict PASS at a2bdca4079)
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
