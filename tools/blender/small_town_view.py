@@ -409,9 +409,12 @@ def hedge(row):
             count += 1
 
 
-def seen_from(eye, town, houses):
+def seen_from(eye, target, fov, size, town, houses):
     bpy.context.view_layer.update()
     graph, at, shown, every = bpy.context.evaluated_depsgraph_get(), Vector(eye), {}, {}
+    ahead = (Vector(target) - at).normalized()
+    right = ahead.cross(Vector((0.0, 0.0, 1.0))).normalized()
+    over, tall = right.cross(ahead), math.tan(math.radians(fov) / 2)
     for anchor, (_, corners) in zip(town.owners, houses):
         points = [Vector((x, -z, y)) for x, y, z in corners]
         middle = sum(points, Vector()) / len(points)
@@ -422,8 +425,10 @@ def seen_from(eye, town, houses):
         for point in [middle] + [middle.lerp(p, 0.8) for p in points]:
             ray = point - at
             every[anchor] = every.get(anchor, 0.0) + area
+            deep = ray.dot(ahead)
+            framed = deep > 0 and abs(ray.dot(over)) <= deep * tall and abs(ray.dot(right)) <= deep * tall * size[0] / size[1]
             hit, _, _, _, thing, _ = bpy.context.scene.ray_cast(graph, at, ray.normalized(), distance=ray.length - 0.08)
-            shown[anchor] = shown.get(anchor, 0.0) + (0.0 if hit else area)
+            shown[anchor] = shown.get(anchor, 0.0) + (area if framed and not hit else 0.0)
     return sum(1 for a in every if shown[a] / every[a] >= SEEN), len(set(town.owners))
 
 
@@ -497,13 +502,13 @@ def main():
     for room, x in roads.items():
         eye = (x, 0.0, EYE)
         looks[f"eye-{room}"] = (eye, (0.0, 0.0, 0.8), 50.0)
-        print("SEEN", room, "eye", "%d of %d" % seen_from(eye, town, houses))
+        print("SEEN", room, "eye", "%d of %d" % seen_from(*looks[f"eye-{room}"], size, town, houses))
         for turn in range(0, 360, 45):
             a = math.radians(turn)
             away = Vector((math.sin(a) * math.cos(REST_PITCH), -math.cos(a) * math.cos(REST_PITCH), math.sin(REST_PITCH))) * REST_AWAY
             orbit = (x + away[0], away[1], 0.4 + away[2])
             looks[f"orbit-{room}-{turn}"] = (orbit, (x, 0.0, 0.4), REST_FOV)
-            print("SEEN", room, "orbit", turn, "%d of %d" % seen_from(orbit, town, houses))
+            print("SEEN", room, "orbit", turn, "%d of %d" % seen_from(*looks[f"orbit-{room}-{turn}"], size, town, houses))
     for name in args.views.split(","):
         if name.startswith(("eye-", "orbit-")):
             for lamp in [o for o in scene.objects if o.type == "LIGHT"]:
