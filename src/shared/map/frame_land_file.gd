@@ -44,7 +44,7 @@ static func of(catalogue: Object) -> FrameLandFile:
 		return FrameLandFile.new()
 	if not catalogue.has_meta(HELD):
 		var made := FrameLandFile.new()
-		made.read(BakeFolder.in_map(catalogue, FILE))
+		made.read(MapBake.in_map(catalogue, FILE))
 		catalogue.set_meta(HELD, made)
 	return catalogue.get_meta(HELD) as FrameLandFile
 

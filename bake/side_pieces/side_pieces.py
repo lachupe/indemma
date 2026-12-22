@@ -1095,7 +1095,7 @@ def candidates(c, key, given=()):
             break
         if edge:
             rec = out["rec"] = rim.record(rec, edge)
-            g = rim.RimGeo(sys.modules[__name__], g, ground, edge, edge["kind"] in STRAIGHT_KINDS)
+            g = rim.bent(sys.modules[__name__], g, ground, edge, edge["kind"] in STRAIGHT_KINDS)
         rng = random.Random(seed_of(key, "pieces"))
         land_closed = fine_land = land_part = False
         fine = None
@@ -1394,7 +1394,7 @@ def open_gaps(c, ground, memo=None):
         out = gaps({k: c.geos[k] for k in keys})
         return {k: out.get(k) for k in keys}
     got = memo.by_view("side_census", c.geos, measure, common=memo.box_view(ground), part=CENSUS_PART,
-                       view=lambda k: census_view(c, k, c.geos[k], ground, memo.land_sign), queued=set())
+                       view=lambda k: census_view(c, k, c.geos[k], ground, memo.land_sign))
     return {k: got[k] for k in c.geos if got[k] is not None}
 
 

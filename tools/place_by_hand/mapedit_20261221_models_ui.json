@@ -1,0 +1,121 @@
+{
+ "name": "mapedit-20261221-models-ui",
+ "who": "the user, 2026-12-21 (mapedit batch 1221, wave 2, models and UI)",
+ "rooms": [],
+ "spaces": {
+  "space:inside-a-tree-of-rowans": {
+   "portals": {
+    "map:554 east": {
+     "at": [
+      39.49,
+      -53.0
+     ],
+     "size": [
+      0.5,
+      0.5
+     ],
+     "evidence": "MAPEDIT.195 (the user, 2026-10-31: \"place it accordingly, closer to the western border\"; 2026-11-15: \"it is not a tree drawn and it is drawn as a hut IN THE MIDDLE of the room\"): the giant trunk stands on the border between Grove of Rowans 554 and Inside a Tree 553 (x 39.49), its west face half way from the middle of 554 to its east side; at 39.3 it reached to 0.8 m from the middle. MAPEDIT.333 (the user, 2026-11-07: \"way too far to the east\") still holds: half of it stands in 554, not a cell further east. Undo: at back to [39.3, -53.0] (spec mapedit-20261221-models-ui)"
+    }
+   },
+   "evidence": "MAPEDIT.195: the trunk moved from 39.3 to 39.49, the border of 554 and 553; the reason and the undo are on its portal."
+  },
+  "space:tree-top-outpost": {
+   "stairwell_model": "res://assets/props/meshy-houses/Treehouse.glb",
+   "model_scale": 2.67,
+   "model_height": 11.73,
+   "evidence": "MAPEDIT.206 (the user, 2026-10-31, at Tree-top Outpost 111024: \"this is a tree-top outpost, i guess similar to that one we created for east of lorien location\"): the way up from Foresty Darkness 111023 (\"high atop the largest tree in the vicinity, a small sheltered shack\") is the installed treehouse, a plank house in the fork of an old oak, at its made size (11.73 high). A stairwell_model as the hornet nest of MAPEDIT.356, because an INDOORS room up a tree gets no tree by the rule. Undo: drop this line (spec mapedit-20261221-models-ui)"
+  },
+  "space:ranger-s-home-in-a-large-tree": {
+   "stairwell_model": "res://assets/props/meshy-houses/Treehouse.glb",
+   "model_scale": 2.67,
+   "model_height": 11.73,
+   "evidence": "MAPEDIT.262 (the user, 2026-10-31, at Ranger's Home in a Large Tree 112597: \"this is rangers home IN A TREE, not a cave. exit is up\"): the way up from Large Tree 1553 (\"A rope ladder is leading up the tree to a tree house\") is the installed treehouse in its old oak with its own rope ladder, at its made size (11.73 high). The way in stays up from 1553, the way out down. Undo: drop this line (spec mapedit-20261221-models-ui)"
+  },
+  "space:inside-the-old-hobbit-mill": {
+   "model": "res://assets/props/meshy-houses/Old_Mill.glb",
+   "evidence": "MAPEDIT.1023 (the user, 2026-11-18: \"this is a mill, working one, place the model, entrance west\"; 2026-11-20: \"How is this wheel a mill?? We have a mill model!\"): the installed Old_Mill, a whole watermill with its wheel, in place of the town kit's bare wheel. The way in stays west (9686 east). Undo: model back to res://assets/nature/fantasytown/watermill.glb (spec mapedit-20261221-models-ui)"
+  },
+  "space:guardpost-along-the-wall": {
+   "front": "map:18525 north",
+   "into": "map:18534",
+   "model": "res://assets/props/meshy-p1/Tower_Intact.glb",
+   "portals": {
+    "map:18525 north": {
+     "size": [
+      0.35,
+      0.35
+     ]
+    },
+    "map:18826 south": {
+     "look": "none",
+     "evidence": "MAPEDIT.81 (the user, 2026-10-20: \"18516 1n of it are the gates of isengard / 1w n is the entrace to its guardtower or so / We need an isengard tower model\"): the guardpost is one tower, drawn at 18525 north; its back door from Mountainside 18826 stays a plain way. Undo: drop this line (spec mapedit-20261221-models-ui)"
+    }
+   },
+   "evidence": "MAPEDIT.81 (the user, 2026-10-20: \"18516 1n of it are the gates of isengard / 1w n is the entrace to its guardtower or so / We need an isengard tower model\"): one west of Before the Gates of Isengard 18516 is Bushy and Rocky Plains 18525, and north of it the front door of the Guardpost along the Wall 18534; there stands the installed intact Numenorean watch tower, about 5.4 across and 14 high, a stand-in until FEAT.72 has Isengard's own. Undo: drop this line (spec mapedit-20261221-models-ui)"
+  },
+  "space:a-flooded-escape-tunnel": {
+   "portals": {
+    "map:9188 down": {
+     "evidence": "MAPEDIT.1013 (the user, 2026-11-19 list, at Ruined Cottage 9188): kept from hand-20261119-anduin-vales so the cottage's way down into 9187 stays a plain side way with no model of its own. Undo: drop this line",
+     "look": "none"
+    },
+    "map:9096 east": {
+     "at": [
+      480.0,
+      -58.0
+     ],
+     "evidence": "MAPEDIT.1467 (the user, 2026-12-17, at Smelly Plains 9096: \"East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How comes? Study\"): stand the outpost's tower portal in the empty full cell (480,-58) east of Smelly Plains 9096 at 1x1 size instead of 0.375x0.5 inside 9096, using Stone_Watchtower.glb so the tower model draws a normal entrance rather than falling back to a procedural hut with WayObject's wallkits/rough/gate slab (which happened because 9180 is DARK so entrance_model() returned empty). Undo: drop this line MAPEDIT.1467 (the user, 2026-12-17, at Smelly Plains 9096: \"East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How comes? Study\"), joined from MAPEDIT.1012 (the user, 2026-11-19 list: \"east is a FORTRESS, not a village\"; 2026-11-20: \"noep, still not a fortress, check rendering rules for icons\"): the size is 0.95 of a cell, as a size of a whole cell is dropped by the layout and the tower was drawn 3 x 4.9. Undo: size back to [1.0, 1.0] (spec mapedit-20261221-models-ui)",
+     "facing": 270.0,
+     "icon": "tower",
+     "size": [
+      0.95,
+      0.95
+     ]
+    }
+   },
+   "evidence": "MAPEDIT.1467 (the user, 2026-12-17, at Smelly Plains 9096: \"East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How comes? Study\"), joined from MAPEDIT.1012 (the user, 2026-11-19 list: \"east is a FORTRESS, not a village\"; 2026-11-20: \"noep, still not a fortress, check rendering rules for icons\"): the watchtower east of 9096 is now about 9.4 x 15.2 and 23 high; the reason and the undo are on its portal."
+  },
+  "space:ruined-mill": {
+   "model": "res://assets/props/meshy-houses/Old_Mill.glb",
+   "portals": {
+    "map:16946 east": {
+     "at": [
+      439.5,
+      -173.0
+     ],
+     "evidence": "MAPEDIT.837 (the user, 2026-11-15, at Dry Streambed 16947: \"west of it is a mill and could use our mill model. It could also sit at the border of its two entrance rooms.\"): the Ruined Mill (Ruined Mill 17178, Mill Basement 17177, Inside the Den 17176, 17179 above) is entered from By an Old Mill 16946 (east, the ground floor; \"the stony walls of an old watermill still stand here\") and from Dry Streambed 16947 (west, into the basement); the watermill model (assets/nature/fantasytown/watermill.glb) stands on the border of the two rooms (439.5,-173), a cell across. The model since 2026-11-17 (the user of the town-kit watermill: \"A great ruine entrance btw, but not a mill model\"): Watermill_Ruined_Stone (Meshy, from the user's picture: fieldstone walls, half-fallen roof, the doorway to the upper floor at the high bank, the broken wheel and the basement opening down in the dry channel), 14 m long. Undo: drop this line (spec hand-20261116-ruined-mill) MAPEDIT.837 (the user, 2026-11-15: \"16947, west of it is a mill and could use our mill model. It could also sit at the border of its two entrance rooms.\"; 2026-11-17: \"Not a mill model is used. A great ruine entrance btw, but not a mill model And the ground is broken.\"): the whole Old_Mill with its wheel, 8.1 across and 6.9 deep, the deepest that keeps off the stand area of Dry Streambed 16947. Undo: model back to res://assets/props/meshy-icons/Watermill_Ruined_Stone.glb and the size of 16946 east back to [1.0, 1.0] (spec mapedit-20261221-models-ui)",
+     "size": [
+      0.43,
+      0.51
+     ]
+    },
+    "map:16947 west": {
+     "evidence": "MAPEDIT.837 (the user, 2026-11-15): the streambed's way west into the basement is the mill's second entrance, no model of its own. Undo: drop this line (spec hand-20261116-ruined-mill)",
+     "look": "none"
+    }
+   },
+   "evidence": "MAPEDIT.837 (the user, 2026-11-15: \"16947, west of it is a mill and could use our mill model. It could also sit at the border of its two entrance rooms.\"; 2026-11-17: \"Not a mill model is used. A great ruine entrance btw, but not a mill model And the ground is broken.\"): the installed Old_Mill, a whole watermill with its wheel, in place of the ruined stone block, on the same border of 16946 and 16947. Undo: model back to res://assets/props/meshy-icons/Watermill_Ruined_Stone.glb and the size of 16946 east back to [1.0, 1.0] (spec mapedit-20261221-models-ui)"
+  }
+ },
+ "watch": [
+  553,
+  554,
+  111023,
+  111024,
+  1553,
+  112597,
+  9686,
+  9714,
+  9096,
+  9180,
+  9188,
+  16946,
+  16947,
+  17177,
+  17178,
+  18516,
+  18525,
+  18534,
+  18826
+ ]
+}

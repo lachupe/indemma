@@ -329,7 +329,7 @@ static func land(layout: MapLayout, sampler: Callable, sea: Array[Vector2i] = []
 	var held := SampledLand.new()
 	held.reads = sampler
 	held.land_cells = read["facts"]
-	held.side_banks = rows_of(LandRead.SIDE_BANKS, {"schema": 1, LandRead.BANKS: banks})
+	held.side_banks = rows_of(BakeFolder.SIDE_BANKS, {"schema": 1, LandRead.BANKS: banks})
 	held.land_folder = folder
 	held.banks = banks.duplicate(true)
 	LandRead.take_land(layout, held.height_at)
@@ -538,7 +538,7 @@ static func whole_land(surface: WorldSurfaceScript) -> void:
 	cells.height = surface.height
 	cells.bits = bits
 	surface.land_cells = cells
-	surface.side_banks = rows_of(LandRead.SIDE_BANKS, {"schema": 1, LandRead.BANKS: {}})
+	surface.side_banks = rows_of(BakeFolder.SIDE_BANKS, {"schema": 1, LandRead.BANKS: {}})
 
 
 static func _land_key(land_dir: String) -> String:

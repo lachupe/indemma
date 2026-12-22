@@ -151,8 +151,7 @@ def build_report(root=ROOT, overrides=None):
     skies = sky.recorded(str(root / found_layer.REL))
     hints = defaultdict(dict)
     authored = {}
-    for path in (layers / "readings_ceilings.json", layers / "readings.json",
-                 layers / "layout_hand.json", data / "world_overlay.json"):
+    for path in (layers / "readings_ceilings.json", layers / "readings.json", layers / "layout_hand.json"):
         for key, entry in read(path)["rooms"].items():
             if "sky" in entry:
                 skies[key] = entry["sky"]

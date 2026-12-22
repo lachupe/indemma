@@ -105,7 +105,7 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	result.surface = surface
 	at = _begin("place")
 	_set_decks(result, opts)
-	var on_land: bool = surface.loaded and surface.fits(catalogue)
+	var on_land: bool = surface.loaded and MapBake.fits(surface, catalogue)
 	if on_land:
 		LayoutLand.set_land(result.layout, surface.height_at)
 	_end(result, "place", "place_ms", at)

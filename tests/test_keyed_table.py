@@ -253,8 +253,7 @@ class GodotParts(unittest.TestCase):
 
     def test_8f_whose_godot_exited_0_without_a_parts_file_fails_its_draw(self):
         with mock.patch.object(paths, "scratch", return_value=self.folder), mock.patch.object(far_levels.subprocess, "call", return_value=0):
-            with far_levels.GodotDraw(None, {}, say=lambda *_: None) as draw:
-                _, _, failure = draw.run(None, [])
+            _, failure = far_levels.GodotDraw(None, {}, say=lambda *_: None).run(os.path.join(self.folder, "jobs"), [])
         self.assertIn("table parts", failure)
 
     def test_the_parts_godot_read_key_the_step_and_only_they_wake_it(self):
@@ -291,7 +290,7 @@ class GodotParts(unittest.TestCase):
         self.assertNotEqual(produce.step_data(held), before)
 
     def test_no_godot_step_declares_a_recorded_table_whole(self):
-        for step, scripts in manifest.GODOT_CODE.items():
+        for step, scripts in manifest.godot_scripts().items():
             self.assertFalse(set(manifest.gd_data(*scripts)) & set(keyed_table.RECORDERS), step)
 
 

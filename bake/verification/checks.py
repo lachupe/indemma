@@ -88,6 +88,17 @@ def ledges_code(ledges, pieces):
     return "ledges:%d" % seq
 
 
+def layouts_code(exported, pieces):
+    from bake.layout import baked_layout, transform_layout
+    code = "exported" if exported else ""
+    if pieces is None:
+        return code
+    kinds = [*transform_layout.KINDS, transform_layout.EXPORT]
+    kinds += [baked_layout.kind_of(kind, baked_layout.SEAT) for kind in (baked_layout.FIELD, baked_layout.ROOM, baked_layout.SPACE)]
+    seqs = pieces.d.store.reader().seqs(kinds)
+    return " ".join([code] + ["%s:%d" % (kind, seqs[kind]) for kind in kinds])
+
+
 def ledge_faults(entry, shipped, planned_in_file=None):
     """The ledges a bake shipped against those planned (the release's two stages, docs/current/bake-pipeline.md): `entry` world.json's
     `ledges`, `shipped` the courses in its ledges.json, `planned_in_file` the ledge_course pieces release step 6w planned (None: not
@@ -203,19 +214,14 @@ def _plain(value):
     return json.loads(json.dumps(value, default=default))
 
 
-EDGE_TOPOLOGY = {"ground", "mouth_land", "seats", "land_faces", "house_faults"}
-
-
 class Verdicts:
     """The checks' verdicts in the store (bake/shared/store.py; store None: the checkout's, store_path()). verify_fine(pieces=Verdicts(...)), then
     done(). `reused` / `ran` name the checks each way."""
 
     def __init__(self, store=None, quiet=False, stage=RELEASE):
-        from bake.shared import common, paths, step_record
+        from bake.shared import step_record
         from bake.shared.dirty import Dirty
         from bake.shared.store import load
-        scratch = common.env("BAKE_STEP_SCRATCH")
-        self.portal = paths.read_json(os.path.join(scratch, "portal_change.json"), missing_ok=True) if scratch else None
         self.stage, self.kind = stage, VERDICTS[stage]
         self.d = Dirty(STEPS[stage], [], store=store, calculation=__file__)
         self.kept = {} if self.d.all else {k: load(v) for k, v in self.d.all_bytes(self.kind).items()}
@@ -260,31 +266,13 @@ class Verdicts:
         self.digests[(kind, name)] = out
         return out
 
-    def _fresh(self, name, entry, code):
+    def _fresh(self, entry, code):
         if self.outside_ok is None:
             self.outside_ok = bool(self.outside) and all(self.digest(k, n) == d for (k, n), d in self.outside.items())
             if not self.outside_ok:
                 self.outside = {}
-        if entry is None or not self.outside_ok or entry.get("code") != code:
-            return False
-        edge = "@edges.json.gz"
-        moved = False
-        for k, n, d in entry["reads"]:
-            if self.digest(k, n) == d:
-                continue
-            if name not in EDGE_TOPOLOGY or not self.portal or n != edge or k not in ("f", "s"):
-                return False
-            moved = True
-        if not moved:
-            return True
-        if self.portal.get("after") != self.digest("f", edge) or ["f", edge, self.portal.get("before")] not in entry["reads"]:
-            return False
-        updated = [[k, n, self.digest(k, n)] for k, n, _ in entry["reads"]]
-        self._moved(name, entry, updated)
-        return True
-
-    def _moved(self, name, entry, reads):
-        self.d.put(self.kind, name, dict(entry, reads=reads))
+        return (entry is not None and self.outside_ok and entry.get("code") == code
+                and all(self.digest(k, n) == d for k, n, d in entry["reads"]))
 
     def run(self, name, fn, records, code=""):
         """The check `name` (fn() appends to `records` and prints): its verdict back where its reads are unchanged, else run and kept. A file
@@ -293,7 +281,7 @@ class Verdicts:
         import io
         import sys
         entry = self.kept.get(name)
-        if self._fresh(name, entry, code):
+        if self._fresh(entry, code):
             if not self.quiet:
                 sys.stdout.write(entry["out"])
             records.extend(entry["records"])
@@ -330,12 +318,9 @@ class Verdicts:
 
 
 class Judged(Verdicts):
-    def _moved(self, name, entry, reads):
-        pass
-
     def run(self, name, fn, records, code=""):
         entry = self.kept.get(name)
-        if self._fresh(name, entry, code):
+        if self._fresh(entry, code):
             if not self.quiet:
                 sys.stdout.write(entry["out"])
             records.extend(entry["records"])
@@ -557,7 +542,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     run("ground", lambda: verify_ground(folder, expect))
     run("ground_ways", lambda: verify_ground_ways(folder, w.fine(), w.world(), expect))
     run("seats", lambda: verify_seats(folder, expect))
-    run("layout_pieces", lambda: verify_layout_pieces(folder, expect, exported), "exported" if exported else "")
+    run("layout_pieces", lambda: verify_layout_pieces(folder, expect, exported), layouts_code(exported, pieces))
     run("land_faces", lambda: verify_land_faces(folder, w.world(), expect))
     run("statements", statements)
     run("guarantees", lambda: verify_guarantees(folder, expect))

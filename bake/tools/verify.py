@@ -16,7 +16,7 @@ import sys
 
 from bake.shared.common import PROJECT, log
 from bake.verification.checks import (
-    EDGE_TOPOLOGY, LAND, MOUTHS_HAND_MOST, RELEASE, STAGES, Verdicts, _plain, checked, count_bands, gem_rim_faults, guarantee_faults,
+    LAND, MOUTHS_HAND_MOST, RELEASE, STAGES, Verdicts, _plain, checked, count_bands, gem_rim_faults, guarantee_faults,
     house_pad_faults, ledge_faults, ledges_code, mouth_rims, mouths_excepted, pieces_on_support,
     planned_courses, reads, refused_statements, statement_faults, under_bed, verify_fine,
     verify_house_pads, verify_mouth_land, verify_planes_tiles, wayin_unrecorded,
