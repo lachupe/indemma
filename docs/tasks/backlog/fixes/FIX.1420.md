@@ -60,3 +60,7 @@ fix/settings-rules-1222 @ 2f8b07d4ad (FIX.1420 at 0a10d3ca01, FIX.1421 at 2f8b07
 ## Review 2026-12-22
 
 Fix first (<storage>/topics/ux-review-1221/review-1420.md): the save waited on the main thread; it becomes one job on the writer thread. The rollback's result is checked. Decided by the UX session, reversible: the last three backups per file are kept (.bak, .bak2, .bak3). Same branch also takes FIX.1434 (assistant's import) and FIX.1435 (Line fate loses label, {$1} and off state).
+
+## Reworked 2026-12-22
+
+fix/settings-rules-1222 @ 08ca1b662a: saving is one job on the writer thread (RulesWriter), nothing waits on the main thread but the quit; the last three backups per file stay. Never compiled or run. Next: second look, then tests.
