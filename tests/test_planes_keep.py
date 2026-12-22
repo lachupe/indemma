@@ -5,10 +5,12 @@
 import dataclasses
 import json
 import os
+import pickle
 import sys
 import tempfile
 import types
 import unittest
+import zlib
 from unittest import mock
 
 import numpy as np
@@ -103,6 +105,39 @@ class Table(unittest.TestCase):
         got.add("in.sea_cliffs", [["1", "north"]])
         self.assertEqual(set(got.fields["in.sea_cliffs"]), {"1"})
         self.assertNotIn("in.sea_cliffs", got.ctx)
+
+
+class Outcomes(unittest.TestCase):
+    """Rule 2.5: equal results are equal bytes."""
+
+    def result(self, name, land):
+        return {"rooms": {"1": {"terrain": name, "exits": [("north", [name], [])]}, "2": {"terrain": name}}, "land": land, "held": ["1", "2"]}
+
+    def test_equal_values_are_equal_bytes_whichever_objects_they_share(self):
+        land = np.arange(12, dtype=np.float32).reshape(3, 4)
+        name = "forest"
+        want = planes_keep.outcome_bytes({"met": 1}, self.result(name, land))
+        apart = self.result(name, land)
+        apart["rooms"]["2"]["terrain"] = "".join(list(name))
+        by_pickle = pickle.loads(pickle.dumps(self.result(name, land), protocol=5))
+        for other in (apart, by_pickle, self.result(name, np.asfortranarray(land)), self.result(name, np.repeat(land, 2, axis=1)[:, ::2])):
+            self.assertEqual(planes_keep.outcome_bytes({"met": 1}, other), want)
+        moved = land.copy()
+        moved[2, 3] = np.nextafter(moved[2, 3], np.float32(99))
+        self.assertNotEqual(planes_keep.outcome_bytes({"met": 1}, self.result(name, moved)), want)
+
+    def test_a_result_read_back_is_the_result(self):
+        land = np.arange(12, dtype=np.float32).reshape(3, 4)
+        kind, rep, res = pickle.loads(zlib.decompress(planes_keep.outcome_bytes({"met": 1}, self.result("forest", land))))
+        self.assertEqual((kind, rep), ("solved", {"met": 1}))
+        self.assertTrue(np.array_equal(res.pop("land"), land))
+        want = self.result("forest", land)
+        want.pop("land")
+        self.assertEqual(res, want)
+
+    def test_a_result_with_a_set_is_refused(self):
+        with self.assertRaises(TypeError):
+            planes_keep.outcome_bytes({}, {"game": {"held": {"1", "2"}}})
 
 
 TILES = [(0, 69, 0, 69), (70, 139, 0, 69), (140, 209, 0, 69)]

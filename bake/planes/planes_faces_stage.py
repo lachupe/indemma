@@ -615,7 +615,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
                 massifs.stash(cliff_sides, res)
                 massifs.stash(step_states, res)
                 row = {"key": key, "cells": list(cells), "rooms": n,
-                       "converged": bool((rep.get("solve") or {}).get("converged")),
+                       "converged": rep["converged"],
                        "write": {q: wrep[q] for q in ("floors", "sides_changed", "cores", "reaches_added", "steps_added")},
                        "side_facts": rep.get("side_facts"), "door_openings": rep.get("door_openings", 0), "canyons": rep.get("canyons"), "crests": rep.get("crests"),
                        "front_stairs_unheld": rep.get("front_stairs_unheld") or [], "cores_narrowed": rep.get("cores_narrowed")}

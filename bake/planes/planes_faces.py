@@ -1307,14 +1307,6 @@ def room_cell_mask(C, cellx, celly, inputs):
     return grid[celly - cy0, cellx - cx0]
 
 
-def dilate_cells(mask, cellx, celly):
-    cs = set(zip(cellx[mask].tolist(), celly[mask].tolist()))
-    grown = {(x + dx, y + dy) for (x, y) in cs for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
-    key = cellx * 100000 + celly
-    gk = np.array(sorted(x * 100000 + y for x, y in grown))
-    return np.isin(key, gk)
-
-
 def core_rim(c0, c1, c2, c3):
     """The rim (surface.json `rim`, surface_plates.RIM_BEARINGS radii in units) of the plate made on the core box (c0, c1, c2, c3) (points on
     the whole grid, end exclusive): its eased box radii round the box's middle. The one rule: write_world()'s plate move and the planes stage's
@@ -1495,13 +1487,13 @@ def write_world(pc, name, fine_today, wdoc, runs_today, results):
     os.makedirs(folder, exist_ok=True)
     keep = pc.keep
     if keep.data is None:
-        return _write_world(pc, name, folder, fine_today.copy(), json.loads(json.dumps(wdoc)), runs_today, results, None)
+        return _write_world(pc, folder, fine_today.copy(), json.loads(json.dumps(wdoc)), runs_today, results, None)
     meta = _live_json(keep, "world.json")
     hspec = meta["height_fine"]
     fine = _live_array(keep, hspec["file"], hspec["codec"], "<f2", (hspec["height"], hspec["width"]))
     undo = _Undo(results, fine)
     try:
-        return _write_world(pc, name, folder, fine, _live_json(keep, "water.json"), runs_today, results, undo)
+        return _write_world(pc, folder, fine, _live_json(keep, "water.json"), runs_today, results, undo)
     except BaseException:
         undo.restore()
         raise
@@ -1561,7 +1553,7 @@ def _map_reach_rooms(reach, rooms, room_reaches, core, box, sea, sea_per):
     return mapped
 
 
-def _write_world(pc, name, folder, fine, doc, runs, results, undo):
+def _write_world(pc, folder, fine, doc, runs, results, undo):
     """write_world() on `fine` and `doc` (changed in place); `undo`: a _Undo while kept (the files live, nothing compressed or
     hashed here: flush_world()), None: every file read and put whole."""
     heights = _live_json(pc.keep, "heights.json")
@@ -1609,7 +1601,7 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                if 0 < k <= len(doc["reaches"]) and doc["reaches"][k - 1].get("sea")}
     for key, res in results.items():
         j0, j1, i0, i1 = res["win"]
-        h, wet, lev = res[name]
+        h = res["land"]
         g = res["game"]
         ca, cb_, cc, cd = res["core"]
         ins = np.zeros((j1 - j0, i1 - i0), bool)
@@ -1618,18 +1610,18 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
         wgt = tile_blend(ins)
         wgt[~ins & wet_old] = 0.0
         own_ids = set(g["reg_ids"])
-        dbg_owner, oid_map = res["debug"]["owner"], g["oid"]
+        owned, oid_map = g["owner"], g["oid"]
         foreign = np.zeros(ins.shape, bool)
         for o_k, o_rid in oid_map.items():
             if o_rid not in own_ids:
-                foreign |= dbg_owner == o_k
+                foreign |= owned == o_k
         wgt[~ins & foreign] = 0.0
         sea = sea_points(pc.sea, j0, j1, i0, i1) | apron_points(pc.aprons, j0, j1, i0, i1)
         wgt[sea] = 0.0
         wgt[:E, :] = wgt[-E:, :] = 0.0
         wgt[:, :E] = wgt[:, -E:] = 0.0
         old_land = fine[j0:j1, i0:i1].astype(np.float32)
-        fine[j0:j1, i0:i1] = (old_land + (h.astype(np.float32) - old_land) * wgt).astype(np.float16)
+        fine[j0:j1, i0:i1] = (old_land + (h - old_land) * wgt).astype(np.float16)
         J0, J1, I0, I1 = j0 + ca, j0 + cb_, i0 + cc, i0 + cd
         report["cut_bits_cleared"] += int(np.count_nonzero(cuts[J0:J1, I0:I1] & 3))
         cuts[J0:J1, I0:I1] = 0
@@ -1720,7 +1712,7 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
         rank = {"F": 0, "S": 1, "T": 2, "C": 3}
         letters = collections.defaultdict(dict)
         walked_sides = set()
-        reg = set(g["reg_ids"])
+        reg, held = set(g["reg_ids"]), set(g["held"])
         for sk in g["side_kinds"]:
             if sk["a"] not in reg and sk["b"] not in reg:
                 continue
@@ -1755,7 +1747,7 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
             e = heights["rooms"].get(rid)
             if e is None:
                 continue
-            if rid not in g["held"]:
+            if rid not in held:
                 e["floor"] = round(float(f), 4)
                 report["floors"] += 1
                 if rid in surface["plates"]:
@@ -1825,7 +1817,6 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
         y1_ = min(fine.shape[0], max(c[1] for c in cores) + P)
         x1_ = min(fine.shape[1], max(c[3] for c in cores) + P)
         final = np.zeros((y1_ - y0_, x1_ - x0_), np.int32)
-        names = {}
         for key, res in results.items():
             j0, j1, i0, i1 = res["win"]
             lab = res["game"]["water"]["_label"]
@@ -1833,7 +1824,6 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
             part = np.where(lab > 0, lab + base_k, 0).astype(np.int32)
             ca, cb_, cc, cd = res["core"]
             final[j0 + ca - y0_:j0 + cb_ - y0_, i0 + cc - x0_:i0 + cd - x0_] = part[ca:cb_, cc:cd]
-            names.update(res["game"]["rooms"])
         land = fine[y0_:y1_, x0_:x1_]
         before = land.astype(np.float32)
         hfull = before.copy()

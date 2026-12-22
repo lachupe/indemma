@@ -82,16 +82,12 @@ class RegionContext:
     wet_up: np.ndarray
     kidx: list
     core_box: dict
-    grown_for_way: dict
-    at_stairs: dict
     stair_cores: set
     stairs_unheld: list
-    today_core: dict
     owner: np.ndarray
     pvalue: np.ndarray
     core_all: np.ndarray
     core_room: dict
-    rock_info: dict
     rock_feet: dict
     oid: dict
     is_bridge: np.ndarray
@@ -139,16 +135,11 @@ class RegionContext:
     rfix: np.ndarray
     h: np.ndarray
     cor: np.ndarray
-    solve_info: dict
+    converged: bool
     wet_new: np.ndarray
-    lev_new: np.ndarray
-    water_info: dict
     game_water: dict
-    h_nostyle: np.ndarray
     room_cells: np.ndarray
-    near_cells: np.ndarray
     keep_new: np.ndarray
-    knives: int
     h_style: np.ndarray
     report: dict
     result: dict
@@ -520,16 +511,15 @@ def core_holding_stairs(box, ci, cj, stairs, margin, level, within=None, faces=f
 def cores_at_stairs(core_box, stairs_of, place):
     """Every core made where its room's front stairs stand, in the rooms' order: `place(room, box, stairs, others)` is core_holding_stairs()
     with the room's bounds, `others` the other rooms' core boxes as they stand then (one moved before counts where it moved). Changes
-    `core_box` in place; returns ({room: {from, to}}, the rooms whose core moved, the rooms whose core holds their stairs, moved or not,
-    the rooms whose stairs no core holds: a defect, to None)."""
-    at_stairs, moved, held, unheld = {}, set(), set(), []
+    `core_box` in place; returns (the rooms whose core moved, the rooms whose core holds their stairs, moved or not, the rooms whose stairs
+    no core holds: a defect)."""
+    moved, held, unheld = set(), set(), []
     for i, before in sorted(core_box.items()):
         stairs = stairs_of.get(i)
         if not stairs:
             continue
         made = place(i, tuple(before), stairs, [b for o, b in core_box.items() if o != i])
         if made is None:
-            at_stairs[i] = {"from": [int(v) for v in before], "to": None}
             unheld.append(i)
             continue
         held.add(i)
@@ -537,8 +527,7 @@ def cores_at_stairs(core_box, stairs_of, place):
             continue
         moved.add(i)
         core_box[i] = tuple(made)
-        at_stairs[i] = {"from": [int(v) for v in before], "to": [int(v) for v in made]}
-    return at_stairs, moved, held, unheld
+    return moved, held, unheld
 
 
 def core_follows(p, box):
@@ -573,7 +562,7 @@ def stand_areas_step(ctx):
             planes[i] = (planes[i][0], 0.0, 0.0)
     plate_ids = list(win_ids)
     kidx = [C.plate_index[i] for i in plate_ids if i in C.plate_index]
-    core_box, today_core, held_box = {}, {}, {}
+    core_box, held_box = {}, {}
     face_sides = collections.defaultdict(set)
     for sk in side_kinds:
         river_step = sk["kind"] == "walk" and sk["drop"] > pf.FACE_DROP and klass.get(sk["a"]) == "water" and klass.get(sk["b"]) == "water"
@@ -594,7 +583,6 @@ def stand_areas_step(ctx):
         c0, c1, c2, c3 = e["core"]
         if c1 <= c0 or c3 <= c2:
             continue
-        today_core[i] = (c0, c1, c2, c3)
         if ctx.rooms[i].get("land_room"):
             b0_, b1_, b2_, b3_ = land_samples.block_of(e)
             core_box[i] = (b0_, b1_, b2_, b3_)
@@ -632,7 +620,6 @@ def stand_areas_step(ctx):
             p["rects"] = list(p.get("rects") or []) + [(e0 - 0.5, n0 - 0.5, e1 + 0.5, n1 + 0.5)]
             cw, ce, cs, cn = p["clip"]
             p["clip"] = (max(cw, -e0 + 0.6), max(ce, e1 + 0.6), max(cs, -n0 + 0.6), max(cn, n1 + 0.6))
-    rock_shrunk = {}
     for r_ in [i for i in win_ids if prim_rooms.get(i) in ("boulder", "rock", "stone", "crag", "pillar")]:
         pr_ = plates[r_]
         for o, (c0, c1, c2, c3) in list(core_box.items()):
@@ -655,8 +642,6 @@ def stand_areas_step(ctx):
                     break
             if (c0, c1, c2, c3) != before:
                 core_box[o] = (c0, c1, c2, c3)
-                rock_shrunk[o] = {"from": list(map(int, before)), "to": [int(c0), int(c1), int(c2), int(c3)],
-                                  "points": [int((before[1] - before[0]) * (before[3] - before[2])), int((c1 - c0) * (c3 - c2))]}
                 p = plates[o]
                 if p["kind"] == "blob" and p.get("rects"):
                     e0, e1 = (c0 - p["ci"]) * pf.UNIT, (c1 - 1 - p["ci"]) * pf.UNIT
@@ -676,7 +661,6 @@ def stand_areas_step(ctx):
             return off
         return level
 
-    grown_for_way = {}
     for i, (c0, c1, c2, c3) in list(core_box.items()):
         p = plates[i]
         e = inputs["info"].get(i)
@@ -688,9 +672,7 @@ def stand_areas_step(ctx):
         if grown == (c0, c1, c2, c3):
             continue
         core_box[i] = held_box[i] = grown
-        grown_for_way[i] = {"from": [int(c0), int(c1), int(c2), int(c3)], "to": [int(v) for v in grown]}
         core_follows(p, grown)
-    ctx.grown_for_way = grown_for_way
     margin = float(inputs.get("way_hole_margin") or 0.0)
     def place(i, before, stairs, others):
         p = plates[i]
@@ -699,12 +681,12 @@ def stand_areas_step(ctx):
                                    frozenset(face_sides.get(i, set())), others, ctx.pc.front_stairs_at_face.get(i) or ())
 
     stairs_of = {i: ctx.pc.front_stairs.get(i) for i in core_box if klass.get(i) != "water"}
-    at_stairs, moved, stair_cores, stairs_unheld = cores_at_stairs(core_box, stairs_of, place)
+    moved, stair_cores, stairs_unheld = cores_at_stairs(core_box, stairs_of, place)
     for i in sorted(moved):
         if klass.get(i) != "built":
             held_box[i] = core_box[i]
         core_follows(plates[i], core_box[i])
-    ctx.at_stairs, ctx.stair_cores, ctx.stairs_unheld = at_stairs, stair_cores, stairs_unheld
+    ctx.stair_cores, ctx.stairs_unheld = stair_cores, stairs_unheld
     owner, pvalue, sdmin, near_v = surface_window.raster_plates(C, win, kidx, B, wet_up)
     core_all = np.zeros((H, W), bool)
     core_room = {}
@@ -732,7 +714,7 @@ def stand_areas_step(ctx):
         pvalue[Y, X] = surface_plates.plate_plane(p, (X + i0 - p["ci"]) * pf.UNIT, -(Y + j0 - p["cj"]) * pf.UNIT)
         core_all |= m
         core_room[i] = m
-    rock_info, rock_feet = {}, {}
+    rock_feet = {}
     rock_noise = None
     for i in win_ids:
         if prim_rooms.get(i) not in ("boulder", "rock", "stone", "crag", "pillar") or i not in C.plate_index:
@@ -771,12 +753,6 @@ def stand_areas_step(ctx):
         top_core = core_room.get(i)
         if top_core is not None:
             pvalue[top_core] = top
-        js_, is__ = np.nonzero(foot)
-        rock_info[i] = {"footprint_points": int(foot.sum()), "across_east_units": round(float((is__.max() - is__.min() + 1) * pf.UNIT), 1),
-                        "across_north_units": round(float((js_.max() - js_.min() + 1) * pf.UNIT), 1), "top": round(top, 2),
-                        "base_mean": round(float(base[foot & np.isfinite(base)].mean()), 2), "cut_by_cores": int(((rr <= Rr) & others).sum()),
-                        "cut_by": sorted({o for o, m_ in core_room.items() if o != i and (pf.dilate(m_, 1) & (rr <= Rr)).any()}),
-                        "cores_shrunk": rock_shrunk}
         rock_feet[i] = foot
     owner_id = np.full(owner.shape, "", object)
     oid = {k: C.plates[k]["id"] for k in kidx}
@@ -800,7 +776,7 @@ def stand_areas_step(ctx):
         if C.plates[k]["kind"] == "bridge":
             is_bridge |= owner == k
     ctx.core_all, ctx.core_box, ctx.core_room, ctx.is_bridge, ctx.kidx, ctx.oid, ctx.owner = core_all, core_box, core_room, is_bridge, kidx, oid, owner
-    ctx.pvalue, ctx.rock_feet, ctx.rock_info, ctx.t_faces, ctx.today_core, ctx.wet_up = pvalue, rock_feet, rock_info, t, today_core, wet_up
+    ctx.pvalue, ctx.rock_feet, ctx.t_faces, ctx.wet_up = pvalue, rock_feet, t, wet_up
 
 
 def face_bands_step(ctx):
@@ -1338,13 +1314,11 @@ def membrane_step(ctx):
         diag[sl_b] += np.where(cross_b, ww, 0.0)
         b[sl_b] += np.where(cross_b, ww * ra, 0.0)
     mg = pf.Multigrid(pf.Level(wh, wv, diag, freem))
-    x, iters, resid = mg.pcg(b)
+    x, _iterations, resid = mg.pcg(b)
     r_sol = np.where(fixed, rfix, x)
     h = B + r_sol
     timing["solve"] = round(time.time() - t, 2)
-    solve_info = {"unknowns": int(freem.sum()), "levels": len(mg.levels), "pcg_iterations": iters, "relative_residual": resid,
-                  "converged": bool(resid < 1e-7)}
-    ctx.cor, ctx.h, ctx.solve_info = cor, h, solve_info
+    ctx.cor, ctx.h, ctx.converged = cor, h, bool(resid < 1e-7)
 
 
 def water_step(ctx):
@@ -1363,13 +1337,11 @@ def water_step(ctx):
     keep_off_dry = (surface_math.circle_extreme(dry_cores.astype(np.float64), pf.DRY_CORE_BERTH, True) > 0) | abut
     keep_off_rooms = surface_math.circle_extreme(rooms_cores.astype(np.float64), blade_census.CENSUS_WIDTH + 1, True) > 0
     ctx.carve_keep_off = (keep_off_dry, keep_off_rooms); C.canyon_halves = canyon_planes.bed_halves(getattr(ctx.pc, "canyons", None))
-    h, wet_new, lev_new, water_info = pf.carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_bridge, C, descs, today_land,
+    h, wet_new, _level, water_info = pf.carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_bridge, C, descs, today_land,
                                                      fine_today, runs_today, levels_today, box, ctx.carve_keep_off, ctx.pc.waded, abrupt_face.wall_points(ctx.canyon_part, ctx.canyon_held) | ctx.hill_held,
                                                      ctx.pc.waterways)
     timing["water"] = round(time.time() - t, 2)
-    game_water = {k: water_info.pop(k) for k in ("_reaches", "_steps", "_label", "_reach_level", "_bars", "_cut_banks")}
-    h_nostyle = h.copy()
-    ctx.game_water, ctx.h, ctx.h_nostyle, ctx.lev_new, ctx.water_info, ctx.wet_new = game_water, h, h_nostyle, lev_new, water_info, wet_new
+    ctx.game_water, ctx.h, ctx.wet_new = {name: water_info[name] for name in WATER_READ}, h, wet_new
 
 
 ROCK_FLANK = 6
@@ -1383,16 +1355,15 @@ def style_step(ctx):
     top_w, wet_new = ctx.top_w, ctx.wet_new
     t = time.time()
     room_cells = pf.room_cell_mask(C, cellx, celly, inputs)
-    near_cells = pf.dilate_cells(room_cells, cellx, celly)
     today_wet0, _ = pf.water_window(runs_today, levels_today, j0, j1, i0, i1)
     needed = (owner >= 0) | ctx.canyon_held | cor | (band_w > 0) | (top_w > 0) | (ledge_w > 0) | (side_w > 0) | wet_new | today_wet0
     keep_new = 1.0 - noise.smoothstep(0.0, float(pf.BLEND_EASE), pf.dist_points(pf.dilate(needed, pf.BLEND_HOLD), pf.BLEND_EASE + 1))
     mountain = getattr(C, "mountain", None)
     if mountain is not None:
         from bake.mountain.field import KNIFE_EXTRA
-        far_today, knives = pf.unknife(today_land, steep=2.0 + KNIFE_EXTRA * mountain.share_block(j0, j1, i0, i1))
+        far_today, _knives = pf.unknife(today_land, steep=2.0 + KNIFE_EXTRA * mountain.share_block(j0, j1, i0, i1))
     else:
-        far_today, knives = pf.unknife(today_land)
+        far_today, _knives = pf.unknife(today_land)
     blocked = (owner >= 0) | ctx.canyon_held | cor | (band_w > 0) | (ledge_w > 0) | (side_w > 0) | pf.dilate(wet_new, 2) | pf.dilate(core_all, 1) | (room_cells if pf.EDGES_OFF_ROOM_CELLS else False)
     own_today = far_today if ctx.relief is None else far_today - ctx.relief
     edges = (own_today - surface_math.box_blur(own_today, 4)) * noise.smoothstep(1.0, 4.0, pf.dist_points(blocked, 5))
@@ -1406,7 +1377,7 @@ def style_step(ctx):
         h_style = h_style + rock_share * surface_math.box_blur(cr_, 1)
     h_style = np.where(fixed, h, h_style)
     timing["style"] = round(time.time() - t, 2)
-    ctx.h_style, ctx.keep_new, ctx.knives, ctx.near_cells, ctx.room_cells = h_style, keep_new, knives, near_cells, room_cells
+    ctx.h_style, ctx.keep_new, ctx.room_cells = h_style, keep_new, room_cells
 
 
 def report_step(ctx):
@@ -1441,31 +1412,35 @@ def report_step(ctx):
         sf_rep["land_shapes"] = land_features.measure(lf_recs, h_style)
     sf_rep["catalogue_walls"] = dict(collections.Counter(("met" if r_ not in sf_rep["unmet"] else "unmet") if "skipped" not in r_ else "skipped"
                                                          for r_ in side_recs if str(r_.get("source", "")).startswith("catalogue")))
-    ctx.report = {"side_facts": sf_rep, "door_openings": sum(1 for d_ in door_recs if d_["in_region"]), "region": ctx.key, "cells": ctx.cells,
-                  "solve": ctx.solve_info}
+    ctx.report = {"side_facts": sf_rep, "door_openings": sum(1 for d_ in door_recs if d_["in_region"]), "converged": ctx.converged}
+
+
+ROOM_READ = ("rect", "cx", "cy", "exits", "kind", "terrain", "water_body")
+SIDE_READ = ("a", "b", "side", "kind", "drop", "angle", "stair", "why")
+WATER_READ = ("_reaches", "_steps", "_label", "_bars", "_cut_banks")
+
+
+def only(record, names):
+    return {name: record[name] for name in names if name in record}
 
 
 def outputs_step(ctx):
-    """The result the stage lays into the world."""
-    B, band_pair, band_w, cor, core_all = ctx.B, ctx.band_pair, ctx.band_w, ctx.cor, ctx.core_all
-    core_box, door_any, fp_list, game_water, h_nostyle, h_style, held = ctx.core_box, ctx.door_any, ctx.fp_list, ctx.game_water, ctx.h_nostyle, ctx.h_style, ctx.held
-    klass, land_before, ledge_w, ledges, lev_new, near_cells = ctx.klass, ctx.land_before, ctx.ledge_w, ctx.ledges, ctx.lev_new, ctx.near_cells
-    oid, owner, planes, reg_ids, reg_set, region = ctx.oid, ctx.owner, ctx.planes, ctx.reg_ids, ctx.reg_set, ctx.region
-    rock_feet, rock_info, rooms, sd1, side_kinds, side_t = ctx.rock_feet, ctx.rock_info, ctx.rooms, ctx.sd1, ctx.side_kinds, ctx.side_t
-    side_w, today_land, walk_tube, wet_new, win, win_ids = ctx.side_w, ctx.today_land, ctx.walk_tube, ctx.wet_new, ctx.win, ctx.win_ids
-    held_out = {i for i in held if i not in ctx.pc.global_planes or i not in reg_set
-                or (klass[i] in ("built", "water", "bridge") and not (klass[i] == "built" and rooms[i].get("land_room"))) or i in ctx.pc.hold}
-    game = {"planes": planes, "held": held_out, "klass": klass, "side_kinds": side_kinds, "owner": owner, "oid": oid, "reg_ids": reg_ids,
-            "win_ids": win_ids, "water": game_water, "rooms": {i: rooms[i] for i in win_ids},
-            "ledge_sides": {lg["room"]: lg["side"] for lg in ledges if "side" in lg}, "core_box": core_box, "rocks": {i: {"foot": None} for i in rock_info}, "rock_foot": rock_feet}
-    rj, ri = np.nonzero(region)
-    ctx.report["cores_grown_for_way"] = ctx.grown_for_way
-    ctx.report["cores_at_front_stairs"] = ctx.at_stairs
+    """The result: what the laying (planes_faces.write_world()), the massifs' and cliffs' stash (massifs.stash()), the side census and the join
+    read of the tile, and nothing else. `kept`: the walks, the water and the doors' openings, which the passes after the tiles leave as solved.
+    The arrays of every step are planes_tile_replay.py's to dump, from the context."""
+    klass, planes, reg_ids, reg_set, rooms, win_ids = ctx.klass, ctx.planes, ctx.reg_ids, ctx.reg_set, ctx.rooms, ctx.win_ids
+    held_out = sorted(i for i in ctx.held if i not in ctx.pc.global_planes or i not in reg_set
+                      or (klass[i] in ("built", "water", "bridge") and not (klass[i] == "built" and rooms[i].get("land_room"))) or i in ctx.pc.hold)
+    game = {"planes": planes, "held": held_out, "klass": klass, "side_kinds": [only(sk, SIDE_READ) for sk in ctx.side_kinds],
+            "owner": ctx.owner, "oid": ctx.oid, "reg_ids": reg_ids, "win_ids": win_ids, "water": ctx.game_water,
+            "rooms": {i: only(rooms[i], ROOM_READ) for i in win_ids},
+            "ledge_sides": {lg["room"]: lg["side"] for lg in ctx.ledges if "side" in lg}, "core_box": ctx.core_box, "rock_foot": ctx.rock_feet}
+    rj, ri = np.nonzero(ctx.region)
     ctx.report["front_stairs_unheld"] = sorted(ctx.stairs_unheld)
     (held_faces, ctx.report["canyons"]), ctx.report["crests"] = canyon_planes.result(ctx), ctx.crest_report
-    ctx.result = {"held_faces": held_faces, "win": win, "core": (int(rj.min()), int(rj.max()) + 1, int(ri.min()), int(ri.max()) + 1), "new": (h_nostyle, wet_new, lev_new), "newstyle": (h_style, wet_new, lev_new), "game": game,
-                  "debug": {"side_w": side_w, "door": door_any, "core_near": pf.dilate(core_all, 1), "land_before": land_before, "side_t": side_t, "ledge_w": ledge_w, "walk_tube": walk_tube, "band_w": band_w, "owner": owner, "cor": cor, "region": region, "near": near_cells, "B": B, "today": today_land,
-                            "band_pair": band_pair, "face_list": fp_list, "kidx_ids": oid, "sd1": sd1}}
+    ctx.result = {"held_faces": held_faces, "win": ctx.win, "core": (int(rj.min()), int(rj.max()) + 1, int(ri.min()), int(ri.max()) + 1),
+                  "land": ctx.h_style.astype(np.float32), "wet": ctx.wet_new, "door": ctx.door_any,
+                  "kept": ctx.walk_tube | ctx.cor | ctx.wet_new | ctx.door_any, "game": game}
 
 
 STEPS = (window_step, classes_and_words_step, planes_step, side_kinds_step, stand_areas_step, face_bands_step, crest_planes.crest_step,
@@ -1474,8 +1449,8 @@ STEPS = (window_step, classes_and_words_step, planes_step, side_kinds_step, stan
 
 def run(pc, C, key, inputs, descs, today):
     """One region (a tile of the stage): the rooms' planes, the faces, one membrane solve, the water and the style, as the steps over a
-    new RegionContext. Returns (the report: side facts, door openings, solve; the result: the window, its core, the new land with and
-    without style, the game's records and the debug fields; the step timings for the bake log)."""
+    new RegionContext. Returns (the report: side facts, door openings, whether the solve converged; the result, outputs_step(); the step
+    timings for the bake log)."""
     ctx = RegionContext(pc, C, key, inputs, descs, today)
     for step in STEPS:
         step(ctx)

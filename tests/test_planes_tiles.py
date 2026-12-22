@@ -29,7 +29,7 @@ from bake.planes import planes_faces as pf
 from bake.shared import code_ran, map_seed, paths
 from bake.shared.world_io import WorldFolder
 from bake.surface import surface_bake, surface_io
-from bake.planes import planes_faces_stage, planes_region, side_kinds
+from bake.planes import massifs, planes_faces_stage, planes_keep, planes_region, side_kinds
 
 
 class CourseLevels(unittest.TestCase):
@@ -69,6 +69,22 @@ class TileBlend(unittest.TestCase):
         self.assertTrue((right[pf.BLEND:] == 0.0).all(), "nothing past BLEND points: %s" % right[pf.BLEND:pf.BLEND + 3])
         self.assertTrue((right[:pf.BLEND] > 0.0).all(), "the ease over BLEND points")
         self.assertTrue((w[:10 - pf.BLEND] == 0.0).all())
+
+
+class Watched(dict):
+    """A dict that knows which of its first keys were read."""
+
+    def __init__(self, value):
+        super().__init__(value)
+        self.names, self.read = set(value), set()
+
+    def __getitem__(self, name):
+        self.read.add(name)
+        return super().__getitem__(name)
+
+    def get(self, name, default=None):
+        self.read.add(name)
+        return super().get(name, default)
 
 
 class TileReport(unittest.TestCase):
@@ -176,6 +192,45 @@ class TileReport(unittest.TestCase):
             for land in (fine, runs):
                 with self.assertRaises(ValueError):
                     land[0] = 0
+
+    def outcomes(self, root, jobs):
+        kept = root / "outcomes"
+        kept.mkdir(parents=True)
+
+        def save(_self, k, outcome, *_):
+            (kept / str(k)).write_bytes(planes_keep.outcome_bytes(*outcome[1:3]))
+        with mock.patch.object(planes_keep.NoKeep, "save", save):
+            self.run_stage(root / "world", 1.0, jobs)
+        return {path.name: path.read_bytes() for path in sorted(kept.iterdir())}
+
+    def test_equal_solves_are_equal_bytes_for_any_number_of_workers(self):
+        with tempfile.TemporaryDirectory() as root:
+            one, two, nine = (self.outcomes(Path(root) / str(jobs), jobs) for jobs in (1, 2, 9))
+        self.assertEqual(sorted(one), ["0", "1"])
+        self.assertEqual(two, one)
+        self.assertEqual(nine, one)
+
+    def test_a_result_holds_nothing_that_nobody_reads(self):
+        def watched(*given):
+            rep, res, timing = solve(*given)
+            water = Watched(res["game"]["water"])
+            game = Watched(dict(res["game"], water=water))
+            seen.append((Watched(dict(res, game=game)), game, water))
+            return rep, seen[-1][0], timing
+        seen, solve = [], planes_region.run
+        with tempfile.TemporaryDirectory() as root, mock.patch.object(planes_region, "run", watched):
+            report = json.loads(self.run_stage(Path(root) / "one", 1.0, 1)[0])
+        self.assertEqual(report["failed"], [])
+        self.assertEqual(len(seen), 2)
+        for parts in seen:
+            j0, j1, i0, i1 = parts[0]["win"]
+            state = massifs.State()
+            state.win, state.planes, state.info = parts[0]["win"], {}, {}
+            state.owner = np.full((j1 - j0, i1 - i0), "", object)
+            state.keep, state.door, state.wet, state.seen = (np.zeros((j1 - j0, i1 - i0), bool) for _ in range(4))
+            massifs.stash([state], parts[0])
+            self.assertTrue(state.info)
+            self.assertEqual([sorted(part.names - part.read) for part in parts], [[], [], []])
 
     def code_of(self, root, jobs):
         with code_ran.step("planes_tiles_%d" % jobs) as run:

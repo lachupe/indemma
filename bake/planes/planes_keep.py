@@ -18,6 +18,8 @@ import pickle
 import shutil
 import zlib
 
+import numpy as np
+
 from bake.planes.named import rooms_named
 from bake.planes.planes_faces import READ_CELLS, window_points
 
@@ -275,7 +277,6 @@ class PieceKeep:
 
     def __init__(self, step, scratch, cells, box, say, pc, inputs, descs, world, whole, store=None):
         import time
-        import numpy as np
         from bake.shared import tile_pieces, touched
         began = time.time()
         self.say, self.box, self.cells = say, box, [tuple(c) for c in cells]
@@ -414,5 +415,22 @@ class PieceKeep:
         return counts
 
 
+def plain(value):
+    """`value` as its bytes may depend on it: arrays in C order, dicts and lists as they stand. A set has no order of its own, so a result
+    that holds one is refused."""
+    if isinstance(value, np.ndarray):
+        return np.asarray(value, order="C")
+    if isinstance(value, dict):
+        return {k: plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return (list if isinstance(value, list) else tuple)(plain(v) for v in value)
+    if isinstance(value, (set, frozenset)):
+        raise TypeError("a tile's result holds a set: its order is no value, sort it")
+    return value
+
+
 def outcome_bytes(rep, res):
-    return zlib.compress(pickle.dumps(("solved", rep, res), protocol=pickle.HIGHEST_PROTOCOL), 1)
+    """A tile's outcome as its piece holds it: equal values are equal bytes, whichever objects they share (a window made ahead comes out of a
+    pickle, one the tile makes itself does not)."""
+    from bake.shared.surface_resume import unshared
+    return zlib.compress(unshared(plain(("solved", rep, res))), 1)
