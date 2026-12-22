@@ -62,6 +62,8 @@ func answer(ask: String, of: Array) -> Variant:
 			return WallKits.bare_outside(of[0])
 		"outside_kit":
 			return WallKits.outside_kit(of[0])
+		"inside_kit":
+			return WallKits.inside_kit(of[0])
 		"under_roof":
 			return WallKits.under_roof(of[0])
 		"face_kit":

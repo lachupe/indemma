@@ -34,7 +34,7 @@
      {"has": ["oak"], "file": "hall/leaf-oak", "size": [1.25, 2.5, 0.125], "pair": true}]
    },
    "hall_roofed": {"dir": "hall", "base": "worked", "leaf": "none", "files": {"wall": "hall/wall-plain"}},
-   "burrow": {"dir": "burrow", "base": "natural", "leaf": "base", "bare_outside": true, "outside": "hall", "files": {"wall": "burrow/wall"}},
+   "burrow": {"dir": "burrow", "base": "natural", "leaf": "base", "bare_outside": true, "outside": "hall", "inside": "hall_roofed", "files": {"wall": "burrow/wall"}},
    "broken": {
     "dir": "broken", "base": "worked", "leaf": "none", "files": {"wall": "broken/wall"},
     "own_leaf": {"file": "broken/leaf", "size": [1.0, 0.0, 0.25], "pair": false},
@@ -113,6 +113,9 @@
   {"ask": "outside_kit", "of": ["burrow"], "is": "hall"},
   {"ask": "outside_kit", "of": ["hall"], "is": "hall"},
   {"ask": "outside_kit", "of": ["nowhere"], "is": "nowhere"},
+  {"ask": "inside_kit", "of": ["burrow"], "is": "hall_roofed"},
+  {"ask": "inside_kit", "of": ["hall"], "is": ""},
+  {"ask": "inside_kit", "of": ["nowhere"], "is": ""},
   {"ask": "under_roof", "of": ["hall"], "is": "hall_roofed"},
   {"ask": "under_roof", "of": ["burrow"], "is": "burrow"},
   {"ask": "under_roof", "of": [""], "is": ""},

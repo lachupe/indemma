@@ -232,6 +232,14 @@ owner, call it or read its record. If it has none, add the row in the same branc
 comments, and delete the ones in the code you change.
 *Held by* review. *From* 0019, and `AGENTS.md` for the comments.
 
+**5.12 A wall kit's inside partner is the edge step's choice of face; the side step lays the pair.** A kit in `data/props/wall_kits.json`
+may name an inside partner (`inside`). Against the open air, a court or street, or a room of another building the edge step writes the kit
+on the outer face and the partner on the room's own face; between two roofed rooms of the same building both faces show the partner; a room
+whose own words or hand state another wall keeps it on its inner face. The side step lays the outer face as the standing wall and the
+partner as its `kit_lining` veneer, and treats the pair as one wall.
+*Held by* `tests/test_wall_inside_partner.py`, `tests/test_edges_kits.py`, `tests/test_side_kits.py`, `tests/test_one_wall_a_side.py`.
+*From* 0174.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,

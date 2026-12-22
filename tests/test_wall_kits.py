@@ -55,7 +55,7 @@ class TheKitTable(unittest.TestCase):
         for kit, roofed in wall_kits.table()["roofed"].items():
             self.assertTrue(wall_kits.has(kit) and wall_kits.has(roofed), kit)
         for kit, row in wall_kits.kits().items():
-            for field in ("beside_roof", "outside"):
+            for field in ("beside_roof", "outside", "inside"):
                 if field in row:
                     self.assertTrue(wall_kits.has(row[field]), "%s.%s" % (kit, field))
 

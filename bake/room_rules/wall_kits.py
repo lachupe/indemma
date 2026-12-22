@@ -150,6 +150,10 @@ def outside_kit(kit):
     return str(row(kit).get("outside", kit))
 
 
+def inside_kit(kit):
+    return str(row(kit).get("inside", ""))
+
+
 def under_roof(kit):
     return str(part("roofed").get(kit, kit))
 

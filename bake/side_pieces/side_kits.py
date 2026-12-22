@@ -727,9 +727,20 @@ def front_module(rec, face, u, length):
     return {"wall": WALL, "wall_detail": DETAIL}[bays[int(min(u, length - u) // SEGMENT) % len(bays)]] if bays else ""
 
 
+def outer_choice(chosen, rec):
+    for choice in chosen:
+        face = rec["faces"].get(choice[1]) or {}
+        if not face.get("inner") and wall_kits.inside_kit(str(face.get("kit", ""))):
+            return choice
+    return None
+
+
 def owner_of(chosen, rec):
-    """The face (a modules() choice (k, face, rng, module, file)) whose module stands in a slot: a whole file's, else the face the way's piece is
-    built for (chosen_face()), else the one there is."""
+    """The face (a modules() choice (k, face, rng, module, file)) whose module stands in a slot: the outer face of a kit whose inside partner lines
+    the room, a whole file's, else the face the way's piece is built for (chosen_face()), else the one there is."""
+    outer = outer_choice(chosen, rec)
+    if outer:
+        return outer
     whole = [c for c in chosen if whole_file(c[4])]
     if whole:
         return whole[0]
@@ -876,8 +887,29 @@ def run(P, g, file, high, look, yaw, ground, gaps, seed):
     return out
 
 
+def inside_kit(kit):
+    return bool(kit) and any(str(held.get("inside", "")) == kit for held in wall_kits.kits().values())
+
+
+def paired_face(rec):
+    faces = rec.get("faces") or {}
+    for k in ("a", "b"):
+        face = faces.get(k) or {}
+        if not face.get("inner") and wall_kits.inside_kit(str(face.get("kit", ""))):
+            return k
+    for k in ("a", "b"):
+        face = faces.get(k) or {}
+        if not face.get("inner") and inside_kit(str(face.get("kit", ""))):
+            return k
+    return ""
+
+
 def chosen_face(rec):
-    """The face whose room the way's piece is built for: a cave's (its rock is the side's), else a building's, else a: "a" or "b"."""
+    """The face whose room the way's piece is built for: the outer face of an inside-partner pair, else a cave's (its rock is the side's),
+    else a building's, else a: "a" or "b"."""
+    paired = paired_face(rec)
+    if paired:
+        return paired
     for cause in ("cave", "building"):
         for k in ("a", "b"):
             if rec["faces"].get(k, {}).get("cause") == cause:

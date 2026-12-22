@@ -41,7 +41,7 @@ class TheKitPiecesOfOneSide(unittest.TestCase):
     def test_a_kit_and_the_variants_the_table_gives_it_are_one_wall(self):
         table = wall_kits.table()
         pairs = list(table["roofed"].items()) + list(RUINED_KITS.items())
-        pairs += [(kit, row[name]) for kit, row in table["kits"].items() for name in ("beside_roof", "outside") if row.get(name)]
+        pairs += [(kit, row[name]) for kit, row in table["kits"].items() for name in ("beside_roof", "outside", "inside") if row.get(name)]
         for one, other in pairs:
             self.assertEqual(one_wall.mixed([kit_piece(one), kit_piece(other)]), "", (one, other))
 

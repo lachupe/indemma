@@ -204,3 +204,6 @@ static func side_kit(a: String, a_roofed: bool, b: String, b_roofed: bool) -> St
 
 static func outside_kit(kit: String) -> String:
 	return str(row(kit).get("outside", kit))
+
+static func inside_kit(kit: String) -> String:
+	return str(row(kit).get("inside", ""))
