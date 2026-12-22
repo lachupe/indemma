@@ -10,11 +10,12 @@ verification: {"measurement": "seconds of 6w and 8s after a changed door and in 
 topic_plan: "self"
 fast_check: "tests/test_land_ways.py"
 deep_check: "old against new on a store copy, rehearsal bake, next normal bake"
-implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "Bake workers"]
+implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake workers"]
 stage: "in-progress"
 branch: "perf/bake-103-edge-table-out-1222"
-worktree: "mume3d-bake103"
-assignment: {"session": "1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "name": "Bake workers", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bake103", "branch": "perf/bake-103-edge-table-out-1222", "started": "2026-12-22T10:03:11Z"}
+worktree: "mume3d-farview"
+stage_note: "picked up by the laptop session Bake workers, 2026-12-22 11:03; tests run on the test machine by Bake; lands after BAKE.151"
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake workers", "machine": "archalpha", "worktree": "mume3d-farview", "branch": "perf/bake-103-edge-table-out-1222", "started": "2026-12-22T10:04:42Z"}
 ---
 
 # BAKE.103 — Steps 6w and 8s load the whole edge table for doors nobody reads, and three more steps read it through text
