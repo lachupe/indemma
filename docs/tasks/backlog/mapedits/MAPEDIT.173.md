@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.173"
 owner: "unassigned"
 request_id: "adf03f487e43a854bf706bce21fc8e5b"
 requested_at: "2026-10-28T23:28:16Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.173 — Place the hut in the middle at least.

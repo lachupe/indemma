@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8ec94b88909ac562219199f3316ba84f"
 requested_at: "2026-10-31T12:32:13Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.203 — place the house in the southern room. I mean the instance, which has an entrance house drawn to the 

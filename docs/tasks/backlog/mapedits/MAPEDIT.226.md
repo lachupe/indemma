@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6eacf9e509097bede9d31feea68a25f5"
 requested_at: "2026-10-31T14:28:26Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.226 — this room should be an instance with "drawing on the wall" type of entrance.

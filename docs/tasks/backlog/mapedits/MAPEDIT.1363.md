@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "955d0958f479a427d79badb36231dca6"
 requested_at: "2026-12-05T01:22:43Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1363 — I think this is also some misread of the map here. N and N W are still High Moors rooms. Only if you

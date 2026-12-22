@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e8c91a8ce149cc1845dc595d1fb50832"
 requested_at: "2026-11-28T01:05:15Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1287 — make sure this and 1d are one instance. place this room and this block next to the room 1. Place thi

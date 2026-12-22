@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d1c0193e23941e006bd74d7eafc1f6d9"
 requested_at: "2026-11-25T23:26:26Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1211 — this room has part of the northern rooms ladder going up. it sticks through

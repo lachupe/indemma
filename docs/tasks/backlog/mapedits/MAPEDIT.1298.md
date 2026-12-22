@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "597bf18fa1228de71434d5e7f23af939"
 requested_at: "2026-11-28T11:35:29Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1298 — and change of plans. take this room, room 1s and 1s one up. Take them out of the instance and align 

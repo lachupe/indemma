@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6cb6ee7ed4ec325df57153120bd98e7e"
 requested_at: "2026-11-25T23:30:28Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.1218 — here the cave also tears at contact with the hewn hall

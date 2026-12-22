@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.126"
 owner: "unassigned"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.126 — Caradhras the Redhorn: one red mountain north of the Redhorn Pass, not a red region; its peak on the map

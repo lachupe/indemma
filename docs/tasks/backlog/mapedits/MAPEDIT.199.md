@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7b3d6ed0ca1ef5cba10f130b089e2bc1"
 requested_at: "2026-10-31T12:24:19Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.199 — now that the bridge is narrower some UP and DOWN exits do not match anymore. This plank exit needs t

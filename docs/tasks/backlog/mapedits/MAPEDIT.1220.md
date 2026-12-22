@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5492f73aa0d3c959464abd6cbd72f063"
 requested_at: "2026-11-25T23:31:54Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1220 — place where it belongs, below up exit

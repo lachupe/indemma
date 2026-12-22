@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0a812ae87c7fba2c73bfd29ffa1dafcf"
 requested_at: "2026-11-28T12:01:29Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1310 — ok, corrction. This is the room squeezed in with the 8539. On the left or right side. And this place

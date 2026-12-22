@@ -13,6 +13,7 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Verify both openings against their baked arch spans and check from inside."
 deep_check: "Revisit 117081 at the reported camera and from adjacent rooms after exit and return. The stable entrance north is visible from the street, with a clear way through 117613 to 117614. No phantom leaf in either arch."
 user_word: {"quote": "The 5 don't need a review, this was the review, close them", "day": "2026-12-21", "source": "Codex House Kit chat, 2026-12-21 16:21 CET, session 01a290a3-bbc2-75e1-8f13-df40e1108778", "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+closed: "2026-12-22"
 ---
 
 # MAPEDIT.1489 — also no entrance N

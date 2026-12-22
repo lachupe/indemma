@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ea6cd2a9f57f8979baa390e7435c8216"
 requested_at: "2026-12-08T20:36:44Z"
+closed: "2026-12-08"
 ---
 
 # MAPEDIT.1371 — the city wall and i think walls kits are too bright white and flaky

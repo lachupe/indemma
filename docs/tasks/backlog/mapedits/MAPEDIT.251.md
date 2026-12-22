@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "cc125dc45d9083db008d5b6ba0c2790b"
 requested_at: "2026-10-31T22:59:38Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.251 — same in thos room - portal in the wall leads north

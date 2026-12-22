@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.171"
 owner: "unassigned"
 request_id: "bc9ce2d06ca363ff6a30e74147bdb5ef"
 requested_at: "2026-10-28T23:25:46Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.171 — i am pretty sure this room was not supposed to be that high. Can we drop it to the level of the rest

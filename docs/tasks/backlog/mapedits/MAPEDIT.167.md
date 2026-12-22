@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.167"
 owner: "unassigned"
 request_id: "9473524ab236eca0461830494cede28c"
 requested_at: "2026-10-28T22:05:05Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.167 — the bridge has to be placed where it belongs

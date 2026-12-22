@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "28c080260f2cb11a2ff8ab6d4a59987a"
 requested_at: "2026-11-28T00:51:44Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1277 — move the rooms 1U and 1uw of this room to the actual S and SE of this room.

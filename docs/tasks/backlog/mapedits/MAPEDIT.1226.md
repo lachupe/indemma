@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "23eca53bfe246e3b48cf0388c59631fd"
 requested_at: "2026-11-25T23:46:49Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1226 — surrounding you on the northernm southern eastern are HIGH cliffs. Where?

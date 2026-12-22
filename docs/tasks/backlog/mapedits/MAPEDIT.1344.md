@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ff90e821cd2007312e531756478d6805"
 requested_at: "2026-12-01T22:18:44Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1344 — make this room and actual instance and put the room above then on top of a normal proper rock

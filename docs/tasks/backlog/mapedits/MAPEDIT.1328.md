@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "1350e92dc247f7bfcd577faf2e63c8b8"
 requested_at: "2026-12-01T20:35:47Z"
 landed: "d81a8090bfe0 2026-12-14"
+closed: "2026-12-15"
 ---
 
 # MAPEDIT.1328 — this is top of a burial mound, lets place the room like 1west of this on, some 1U 1W of the lower to

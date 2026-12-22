@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f3aa6b041eb314048c85064c913a8aa9"
 requested_at: "2026-10-31T11:45:02Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.174 — stalagmites here are carved into statues, see descs

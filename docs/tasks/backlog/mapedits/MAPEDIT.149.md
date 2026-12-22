@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.149"
 owner: "unassigned"
+closed: "2026-10-26"
 ---
 
 # MAPEDIT.149 — The mountain south of the Redhorn Pass greys toward Moria's West-gate: the gate's granite at the gate

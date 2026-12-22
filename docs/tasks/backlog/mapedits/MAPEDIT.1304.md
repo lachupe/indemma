@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "83cca9761401f36e9e50ddf20e11f7e7"
 requested_at: "2026-11-28T11:47:35Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1304 — I'd squeeze this room into the southern to make place for the water and the ridge here

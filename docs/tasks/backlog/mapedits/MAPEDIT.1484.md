@@ -13,6 +13,7 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check the baked opening centre and its 2.95 m by 3.5 m clearance against all rendered pieces."
 deep_check: "Revisit 117078 at the reported camera and from adjacent rooms after exit and return. The Pony opening is visible and traversable north into 117079 and back without a leaf blocking the open way."
 user_word: {"quote": "The 5 don't need a review, this was the review, close them", "day": "2026-12-21", "source": "Codex House Kit chat, 2026-12-21 16:21 CET, session 01a290a3-bbc2-75e1-8f13-df40e1108778", "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+closed: "2026-12-22"
 ---
 
 # MAPEDIT.1484 — Where the heck is the entrance?

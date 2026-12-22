@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.150"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.150 — 7436 drawn as an instance, not a miniature

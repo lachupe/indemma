@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "314a1c641122f15b29b4599786bb9dc1"
 requested_at: "2026-11-28T00:15:11Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1254 — this and upper rooms should be an instance. Also, again, this room draws NO WALLS

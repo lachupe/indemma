@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a9f1dd47c8b75d3830528556f750e1f9"
 requested_at: "2026-11-25T22:31:03Z"
+closed: "2026-12-11"
 ---
 
 # MAPEDIT.1182 — i think the archway in this room is supposed to stand south and be collapsed by the debris. there us

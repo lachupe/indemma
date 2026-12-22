@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3ba141352a40469e8553e9bf792e383d"
 requested_at: "2026-10-31T12:25:46Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.200 — Seen from Bleak Plains #727 (exits [south] (door/hidden: bushytangle), west): Amon Othar #728, the r

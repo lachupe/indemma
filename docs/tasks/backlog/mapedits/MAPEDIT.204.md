@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ae0613f1063f9d3225f0cac6383b9365"
 requested_at: "2026-10-31T12:33:14Z"
+closed: "2026-12-16"
 ---
 
 # MAPEDIT.204 — we need proper "levee" type of exit to the west, which then leads to the entrance. We need this conc

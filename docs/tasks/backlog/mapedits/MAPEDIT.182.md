@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9e8f7d1b96d6b28cd00b771a20caf1ed"
 requested_at: "2026-10-31T11:58:18Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.182 — Actually, this room has to be squeezed in in the room to the left

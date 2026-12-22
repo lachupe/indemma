@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.130"
 owner: "unassigned"
 request_id: "2d2c6951ea1ac34d590bad29e2f5eaee"
 requested_at: "2026-10-26T15:29:54Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.130 — and there is no exit north

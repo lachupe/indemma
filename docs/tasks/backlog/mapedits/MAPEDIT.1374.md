@@ -10,6 +10,7 @@ request_id: "1972efa73523695ea7f3716b158dc05b"
 requested_at: "2026-12-08T20:40:37Z"
 landed: "62ba87491e16 2026-12-09"
 asked_user: "2026-12-16 62ba87491e16 e8ad9e298212163f the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.1374 — make the icon smaller a a bit more to the east

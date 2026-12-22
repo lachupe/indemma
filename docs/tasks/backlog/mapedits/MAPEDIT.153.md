@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.153"
 owner: "unassigned"
 request_id: "e4b8eedc21065836712e3aa11ad21912"
 requested_at: "2026-10-26T19:26:58Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.153 — move this room and room 1s about 0.5 room to the east. The two eastern rooms (1e and 1s 1e) should b

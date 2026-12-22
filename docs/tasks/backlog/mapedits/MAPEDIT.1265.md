@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "574a5901c9917eaa96927c2ce506669c"
 requested_at: "2026-11-28T00:32:37Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1265 — why is this bridge still not placed where it belongs?on the banks of the river, where the exits N an

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "62e3345689f8183c345aaf87d6adba68"
 requested_at: "2026-10-31T23:18:10Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.265 — this room and room east may very well be of normal size, no need to be a miniature

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "61f3cd800488577a623a0080e15ec532"
 requested_at: "2026-12-08T21:42:49Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1399 — comooon, make this wall one wooden palisade and gate. as in the movie! override the bushes here

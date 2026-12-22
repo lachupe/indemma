@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9186dd44d61e4722b813eee3b29550c1"
 requested_at: "2026-10-31T12:17:38Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.194 — Blue Mountains #543 area needs re-layout. Screenshot showed character stuck in the up exit (ladder).

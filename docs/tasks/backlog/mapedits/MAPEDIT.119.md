@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.119"
 owner: "unassigned"
 request_id: "97ab122c600d3ed0747dad0493a249fa"
 requested_at: "2026-10-25T21:32:39Z"
+closed: "2026-10-29"
 ---
 
 # MAPEDIT.119 — I just realized that this little sub-zone or miniature actually fits in the space 1w of the upper ro

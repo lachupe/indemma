@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "586f5ab6c230d5ba58d05ed458f9ff4b"
 requested_at: "2026-11-25T23:47:41Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1228 — steep and rocky slope

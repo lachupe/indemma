@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "95acc0aa1c19728aac6f3c550b67a934"
 requested_at: "2026-11-28T01:06:02Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1288 — this should be also a room like rooms E and N

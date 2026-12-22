@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.122"
 owner: "unassigned"
 request_id: "7385875728bf7caa6229b78e3280ae1a"
 requested_at: "2026-10-25T21:35:36Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.122 — floor is not rendered also

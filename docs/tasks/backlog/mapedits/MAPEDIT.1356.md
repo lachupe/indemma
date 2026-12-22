@@ -10,6 +10,7 @@ request_id: "7e61abd0538290a89fedad323affc513"
 requested_at: "2026-12-02T23:46:29Z"
 landed: "6892878c8527 2026-12-03"
 asked_user: "2026-12-08 6892878c8527 264badb6c91c64d5 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+closed: "2026-12-08"
 ---
 
 # MAPEDIT.1356 — riding a horse does not work. i am riding this pack horse

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9c1350cdb7cb663b528298e13640016f"
 requested_at: "2026-11-25T22:42:10Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1193 — the exit east might be a bit more accessable

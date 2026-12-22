@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.138"
 owner: "unassigned"
 request_id: "0c3cc0fd4a85c4ace1df29b9c43e2686"
 requested_at: "2026-10-26T16:20:51Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.138 — this one should be an instance

@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.137"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.137 — The Burned Forest at full size as land rooms, not a miniature: its cell west of 7832 plus rooms north and west

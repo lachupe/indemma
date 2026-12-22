@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fbe7799b7eeb57e99ee2ea3c12d459c6"
 requested_at: "2026-12-01T20:56:54Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1331 — this tree trunk should be a bit more to the east and it lacks an opening to the west!

@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "587-610"
+closed: "2026-10-16"
 ---
 
 # MAPEDIT.13 The Great Gates (17903) out of the Moria instance, over Threshold of Moria in the world

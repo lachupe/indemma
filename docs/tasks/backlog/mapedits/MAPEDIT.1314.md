@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "b40f3a9e49dc3004fa357dfa079d9adb"
 requested_at: "2026-11-28T12:17:50Z"
 landed: "e235b1438112 2026-12-03"
+closed: "2026-12-08"
 ---
 
 # MAPEDIT.1314 — north lacks an entrance, a cave

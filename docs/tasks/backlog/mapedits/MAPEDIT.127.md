@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.127"
 owner: "unassigned"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.127 — A Steep Slope on three or four levels with cliff drops, the highest rooms on the peak to the north

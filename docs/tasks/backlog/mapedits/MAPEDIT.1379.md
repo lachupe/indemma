@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e1e9617c856b9ef5608e7c23c12bdc47"
 requested_at: "2026-12-08T21:01:13Z"
+closed: "2026-12-11"
 ---
 
 # MAPEDIT.1379 — would be nice to see the stairwell going down, not just the tip of it

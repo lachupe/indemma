@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b5a415b29c72b094ed4a5ec58273579a"
 requested_at: "2026-11-28T12:14:21Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1312 — Ok, try to do the rest of the tickets first, then look for better layout for the under the bridge.

@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.1239 — 11214: house to the east stands on broken terrain, a secret exit down shows as pegs, and the house door is not reached by open

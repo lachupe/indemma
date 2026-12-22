@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3880f0515f3c6c0ea63d7902a3583d9c"
 requested_at: "2026-11-28T11:46:43Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1303 — exit west could be slopier

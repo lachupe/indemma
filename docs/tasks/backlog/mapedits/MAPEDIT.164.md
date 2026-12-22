@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.164"
 owner: "unassigned"
 request_id: "9376120576a6fe880319ada9d1a95dad"
 requested_at: "2026-10-28T21:51:27Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.164 — this should be part of the city instance

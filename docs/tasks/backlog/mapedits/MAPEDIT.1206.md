@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ea47357c387cfd7436485ba7651426bc"
 requested_at: "2026-11-25T23:03:39Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1206 — there is no tunnel to the south, south is the lake

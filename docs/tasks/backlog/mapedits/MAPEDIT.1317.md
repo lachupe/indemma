@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "791b4334e6da4df0e44b3a0161687d1b"
 requested_at: "2026-11-29T12:10:46Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1317 — why are this walls used in thie internals of this city?

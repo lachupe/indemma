@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bb948757a7bdb68e60a5467876b3c45a"
 requested_at: "2026-11-25T22:40:34Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1191 — from here north east, remarkably tall and steep hill - where is it?!

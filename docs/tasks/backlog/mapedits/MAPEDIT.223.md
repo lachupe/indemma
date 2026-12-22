@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a5fc6a77e79ef0ad1e0200c0afa54f2e"
 requested_at: "2026-10-31T14:05:11Z"
+closed: "2026-11-01"
 ---
 
 # MAPEDIT.223 — this probably needs to be an instance instead. This is not a house. It's a cave with square walls, w

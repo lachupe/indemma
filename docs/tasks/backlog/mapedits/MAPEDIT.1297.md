@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3c4c4fcacd27ac4d41a2d9f437a00e2b"
 requested_at: "2026-11-28T11:27:58Z"
+closed: "2026-11-29"
 ---
 
 # MAPEDIT.1297 — The castle should be about 1.5 times bigger and aligned centrally to the western room

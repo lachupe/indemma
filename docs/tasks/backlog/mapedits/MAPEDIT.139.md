@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.139"
 owner: "unassigned"
 request_id: "00a2ab9a12d5cf9cf3a7b7d3326fdce5"
 requested_at: "2026-10-26T16:22:40Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.139 — this room and the room N of it should be placed next to the rooms below it. There is space 1 east of

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "aed685c49cb6a26bfbebfef55a520ce6"
 requested_at: "2026-10-31T13:56:47Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.218 — this exact room may still be world room, it fits both style and spacing, the rooms to the west shoul

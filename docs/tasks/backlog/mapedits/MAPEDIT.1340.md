@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6a79f808b576baa617e2e48a78ad01c7"
 requested_at: "2026-12-01T21:50:21Z"
+closed: "2026-12-16"
 ---
 
 # MAPEDIT.1340 — this room could be moved east and take a whole room space

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "323536977542898914533b1475df666a"
 requested_at: "2026-11-25T22:43:12Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1195 — the char stays mostly at the middle of the cliff, when coming from the south. could be a little bit 

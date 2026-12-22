@@ -10,6 +10,7 @@ request_id: "bb66b295b384ca31a19199b891d559bd"
 requested_at: "2026-12-11T12:18:09Z"
 landed: "008a9fd767e4 2026-12-12"
 superseded_by: "MAPEDIT.1448"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1431 — The ceiling is lost, but not quite in the dark

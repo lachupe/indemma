@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.131"
 owner: "unassigned"
 request_id: "bed0c27a922ce70bb8446572b01bc047"
 requested_at: "2026-10-26T15:31:51Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.131 — this seems to be a ruin of an old building. So, both cottages north and sort of north east should be

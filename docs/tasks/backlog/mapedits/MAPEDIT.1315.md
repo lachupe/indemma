@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4c83cf54259ec69f658063f302fee7da"
 requested_at: "2026-11-28T12:18:41Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1315 — whats up with the icon to the east?

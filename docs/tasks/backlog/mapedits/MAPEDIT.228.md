@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "79b3b364c4ba6227497849f36c7bfd8c"
 requested_at: "2026-10-31T14:30:40Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.228 — make this 3 indoor tower rooms an instance, house type

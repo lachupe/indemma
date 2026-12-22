@@ -10,6 +10,7 @@ request_id: "53b8a620d92dce39c69c9f2ffbc35a38"
 requested_at: "2026-12-01T23:33:20Z"
 landed: "159f2e74f873 2026-12-02"
 superseded_by: "MAPEDIT.1351"
+closed: "2026-12-03"
 ---
 
 # MAPEDIT.1326 — Mmmm the small houses do not cover the sides as good as we need it. Add fences or somethng? N and W 

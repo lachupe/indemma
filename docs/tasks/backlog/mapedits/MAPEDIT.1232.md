@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "997be259291a2a0f319f4ba20875990a"
 requested_at: "2026-11-25T23:55:47Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1232 — cave, should be converted

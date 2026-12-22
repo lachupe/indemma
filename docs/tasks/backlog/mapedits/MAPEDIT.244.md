@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6ed6984560447c2a0bc7564da2eef4cf"
 requested_at: "2026-10-31T22:53:05Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.244 — legendhome

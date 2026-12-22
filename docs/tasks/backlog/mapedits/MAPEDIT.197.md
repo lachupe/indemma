@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "320ee4680ede62a106a10ecb737b4601"
 requested_at: "2026-10-31T12:22:04Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.197 — add waterfalls N and W. THis is maps start or beginning of the river. It should flow from above. Als

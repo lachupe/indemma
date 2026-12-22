@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.172"
 owner: "unassigned"
 request_id: "47d39fd056879223a988e5032bfb2d95"
 requested_at: "2026-10-28T23:26:13Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.172 — this room too

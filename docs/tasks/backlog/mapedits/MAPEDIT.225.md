@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "55506c41fa5549baab05bf01f79bd2d2"
 requested_at: "2026-10-31T14:10:35Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.225 — Old Outpost #1310 (exits south, down; 'high above the plains', 'west behind the wall a steep cliff',

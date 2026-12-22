@@ -7,6 +7,7 @@ area: "geometry/presentation"
 legacy_id: "MAPEDIT.124"
 owner: "unassigned"
 requested_at: "2026-10-25T22:00:00Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.124 — Eagle's Eyrie 8173: levitating, the up exit at the room's own height

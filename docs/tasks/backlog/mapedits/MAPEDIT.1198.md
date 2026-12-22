@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6679b830f3d6e82d13de4ea2eba4db80"
 requested_at: "2026-11-25T22:45:55Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1198 — i bet we had something better in mind for the cottage south. right now there is just one house hangi

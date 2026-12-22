@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2c54c89129351c9aab252ebecd7b9ae4"
 requested_at: "2026-10-31T11:51:50Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.178 — we need a proper model for something like tower entrances or tower. This models that we use right no

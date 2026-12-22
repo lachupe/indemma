@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.140"
 owner: "unassigned"
 request_id: "c6a9f3ce5c5677e0ea3d321168879d27"
 requested_at: "2026-10-26T16:23:48Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.140 — this room and all the rooms in this piece (like 2w, also 2n, ne rooms etc, all except for the instan

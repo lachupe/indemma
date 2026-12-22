@@ -11,6 +11,7 @@ requested_at: "2026-12-08T21:58:09Z"
 landed: "62ba87491e16 2026-12-09"
 asked_user: "2026-12-16 62ba87491e16 8c7bcbb3e6462d72 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
 superseded_by: "MAPEDIT.1460"
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.1409 — this concrete squarew block as exit down is strange here. ladder would be better

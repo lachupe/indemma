@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.128"
 owner: "unassigned"
 request_id: "86a35346b1a3f1aef3d82d0f39e35225"
 requested_at: "2026-10-26T15:28:59Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.128 — This room should be under the bridge, which is located like one east and above. The rom to the north

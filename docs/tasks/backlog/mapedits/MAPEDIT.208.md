@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ef06e540dcd56be84c353d3a38af5c90"
 requested_at: "2026-10-31T12:57:18Z"
+closed: "2026-11-01"
 ---
 
 # MAPEDIT.208 — Make this an instance with the outpost sign AND with the look over the valley below. i.e. place the 

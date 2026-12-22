@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bd6823751c1961a37b3a08bd77230a42"
 requested_at: "2026-12-08T00:38:00Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1372 — screenshot

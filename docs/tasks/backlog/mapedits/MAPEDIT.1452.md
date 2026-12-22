@@ -15,6 +15,7 @@ fast_check: "place_by_hand.py check and unit tests"
 deep_check: "visual capture of reported room after bake"
 implementers: ["agy-ca702afd"]
 superseded_by: "MAPEDIT.1507"
+closed: "2026-12-21"
 ---
 
 # MAPEDIT.1452 — Looks awful, still. The gate is terrible

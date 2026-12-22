@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ade157a1ebf3e3dffce486cd88492d83"
 requested_at: "2026-12-08T19:57:01Z"
+closed: "2026-12-08"
 ---
 
 # MAPEDIT.1370 — there is some issue with lightning of the background, remove objects in a dungeon

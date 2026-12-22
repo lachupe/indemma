@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "75d6712c1ad595599f677dbd56210747"
 requested_at: "2026-11-25T23:56:31Z"
+closed: "2026-12-21"
 ---
 
 # MAPEDIT.1233 — landing takes too much space, looks like a bridge. Or may be thats ok

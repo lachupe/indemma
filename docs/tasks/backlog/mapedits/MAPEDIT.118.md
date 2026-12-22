@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.118"
 owner: "unassigned"
 request_id: "430473103e8bb82aa15aef03df170b21"
 requested_at: "2026-10-25T21:29:46Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.118 — Exit east is not blocked whatsoever.

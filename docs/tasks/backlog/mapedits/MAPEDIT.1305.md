@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3ff9536a1b72b86cf7f74064efca6331"
 requested_at: "2026-11-28T11:50:50Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1305 — actually place this room 1n, and the bridge (southern room) too! East of the bridge should probably 

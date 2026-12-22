@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0f5a5bd7262bf05db261426869671b42"
 requested_at: "2026-11-25T22:24:04Z"
+closed: "2026-12-11"
 ---
 
 # MAPEDIT.1177 — water trickles in through narrow fissures

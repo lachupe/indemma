@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1321 — An Old Cottage by the River 110813: a bigger room so its ruined cabin stands in it

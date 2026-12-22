@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "37b3ace28e98c415c56fbfaa31c92fd5"
 requested_at: "2026-10-31T23:03:28Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.254 — south is a village, not a tower. Needs its own icon. This gate icon is also quite silly - it stands 

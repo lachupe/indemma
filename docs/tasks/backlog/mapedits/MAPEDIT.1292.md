@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a4b179d0a7535f261a8f21039c350d5c"
 requested_at: "2026-11-28T01:08:45Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1292 — west is a guard house, not dwarven stone tower

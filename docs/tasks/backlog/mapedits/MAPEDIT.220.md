@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "137319f62a8f19bcb69c53fb28dfbdda"
 requested_at: "2026-10-31T14:00:48Z"
+closed: "2026-11-01"
 ---
 
 # MAPEDIT.220 — actually, move this room west and up of the motherroom 929

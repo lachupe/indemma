@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8cb74ed0b773ab9c536a9eafed191fb0"
 requested_at: "2026-10-31T23:17:20Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.264 — this room should be storey below the upper room

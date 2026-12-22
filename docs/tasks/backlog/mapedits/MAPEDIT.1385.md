@@ -11,6 +11,7 @@ requested_at: "2026-12-08T21:17:33Z"
 landed: "62ba87491e16 2026-12-09"
 asked_user: "2026-12-16 62ba87491e16 20285453847b26c1 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
 superseded_by: "MAPEDIT.1455"
+closed: "2026-12-16"
 ---
 
 # MAPEDIT.1385 — huge slab is back. to the north. It is also back in double - there are two of them. And none of them

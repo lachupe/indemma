@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "cd0d8464efbd9f1befa87d035377c562"
 requested_at: "2026-10-31T23:02:05Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.253 — this whole zone including this room should be an instance. And newly laid out

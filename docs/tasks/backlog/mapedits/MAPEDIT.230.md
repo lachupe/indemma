@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "99f6943e9b0ee112be77d036edc2e95c"
 requested_at: "2026-10-31T14:35:01Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.230 — i guess the rope bridge dropped here in actually connecting this room and room number 113155. So ple

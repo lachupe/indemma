@@ -11,6 +11,7 @@ requested_at: "2026-11-26T22:03:36Z"
 landed: "eaf99d000b17 2026-12-10"
 asked_user: "2026-12-16 eaf99d000b17 c9a1e7acd32034bf the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
 superseded_by: "MAPEDIT.1465"
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.1245 — this and room 1e flicker, but BELOW the pier. the pier is ok

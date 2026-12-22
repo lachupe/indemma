@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0ff81f2b058654e1b68e879ec9bdbfde"
 requested_at: "2026-11-28T01:01:16Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1284 — the entrance to the east (on the screen) should be lower, and smaller. Its lower border also does no

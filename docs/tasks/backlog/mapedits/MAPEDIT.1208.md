@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "24c03a37c7efd8e5a036282f74d9cb83"
 requested_at: "2026-11-25T23:08:52Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1208 — west should be blocked. And there is some sort of ravine, which is missing

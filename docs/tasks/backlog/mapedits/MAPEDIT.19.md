@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "696-761"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.19 The Grey Mountains: the block east of 7645, the climb 7649 - 7646, the peak 116257

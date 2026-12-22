@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.161"
 owner: "unassigned"
 request_id: "9d74eae069294c8d99b2c5389115076f"
 requested_at: "2026-10-28T21:50:03Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.161 — even if this is not a legendhome, it should be part of the previous instance

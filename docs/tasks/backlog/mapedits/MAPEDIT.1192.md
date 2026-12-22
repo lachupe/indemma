@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d105a90852db0b0a6378cb5f99b539d3"
 requested_at: "2026-11-25T22:41:16Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1192 — same ridge as south passes the road here, but the road passes through a NARROW cleft. all missing

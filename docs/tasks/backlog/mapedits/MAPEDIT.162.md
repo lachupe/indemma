@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.162"
 owner: "unassigned"
 request_id: "83f0ea202eb0660d78d547fcb6a5d059"
 requested_at: "2026-10-28T21:50:48Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.162 — Bluemountains gate should be part of the ridge to the west, i guess the ridge should be closer

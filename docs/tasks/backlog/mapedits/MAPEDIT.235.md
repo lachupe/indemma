@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "09551089bd340845f7d07f250fa64b03"
 requested_at: "2026-10-31T14:47:56Z"
 superseded_by: "FIX.795"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.235 — my read or this room and rooms W W S is that the climb always leads up a bit and then you jump down 

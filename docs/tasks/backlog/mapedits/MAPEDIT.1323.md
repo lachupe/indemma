@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "930fe13b18516c6f489cba5d53fad761"
 requested_at: "2026-12-01T21:10:29Z"
 landed: "159f2e74f873 2026-12-02"
+closed: "2026-12-03"
 ---
 
 # MAPEDIT.1323 — single door in the middle of the field. Read the rooms, there should be a fence or something

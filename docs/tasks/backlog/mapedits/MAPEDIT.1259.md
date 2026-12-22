@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c94bf83719291c4e718b767eda33ba31"
 requested_at: "2026-11-28T00:25:01Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1259 — this room does not have to be that expanded to the north. could be just a normal room

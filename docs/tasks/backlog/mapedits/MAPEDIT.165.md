@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.165"
 owner: "unassigned"
 request_id: "d08c84599e17e13ae8849d70ce54c98c"
 requested_at: "2026-10-28T22:01:29Z"
+closed: "2026-12-16"
 ---
 
 # MAPEDIT.165 — this room may actually go to its actual below the bridge posiotion below 15549

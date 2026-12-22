@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.159"
 owner: "unassigned"
 request_id: "9bad1d2a7ec0854736bc210607a62f9f"
 requested_at: "2026-10-28T21:46:09Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.159 — Why is this room using stair with ruined look? This is a fully normal dwarven city, alive and kickin

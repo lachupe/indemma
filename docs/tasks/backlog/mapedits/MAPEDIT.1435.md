@@ -11,6 +11,7 @@ requested_at: "2026-12-11T12:20:47Z"
 landed: "2e79e0e140bb 2026-12-12"
 asked_user: "2026-12-16 2e79e0e140bb 6c3d4f4efab095b0 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
 superseded_by: "MAPEDIT.1464"
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.1435 — hmm, i think i didn't get all the models. No windows

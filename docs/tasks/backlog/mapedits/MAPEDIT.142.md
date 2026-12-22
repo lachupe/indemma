@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.142"
 owner: "unassigned"
 request_id: "49dbcc55203b5a7431bd34dec69d6566"
 requested_at: "2026-10-26T16:29:06Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.142 — make the bridge narrower. Possibly raise a ticket - to make rooms able to scale in one direction and

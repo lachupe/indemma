@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ee3cffc8f5999941011bd355d9d52bd0"
 requested_at: "2026-11-28T01:04:21Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1286 — this place is quite broken. 1n has no walls, wn has a roof, but it is probablz a cave. Anyways. Take

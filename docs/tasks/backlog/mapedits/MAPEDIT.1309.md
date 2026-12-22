@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1ed3d08669b50bd1f6a4bd40573a1081"
 requested_at: "2026-11-28T12:00:09Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1309 — oops, i did not notice this room. Lets squeeze it into the eastern part of the room, as a shelf. wes

@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.152"
 owner: "unassigned"
 request_id: "b0ddd9f04c76d55572fc36661f4cb388"
 requested_at: "2026-10-26T19:24:13Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.152 — Lets move this room and room 1s about half a room to the west. Into the free rooms Or even full room

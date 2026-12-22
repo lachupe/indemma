@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.147"
 owner: "unassigned"
 request_id: "8dc782af904d36563341918d29abd24d"
 requested_at: "2026-10-26T16:42:33Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.147 — It seems to me, this room, room 1w and 1e of it may be moved S E E of this. there is a perfect 3 roo

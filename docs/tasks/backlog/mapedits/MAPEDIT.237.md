@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1cc6312804d988d863294094da7c4120"
 requested_at: "2026-10-31T22:49:22Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.237 — the boat prop here should be in the water, not on the pier

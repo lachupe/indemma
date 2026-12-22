@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "64fdbb1819fae5894eb6b8306232f26b"
 requested_at: "2026-11-26T00:01:22Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1238 — there should be water and some morass

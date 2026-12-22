@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e5465c47f2cdeca0fb035f28cbd92df2"
 requested_at: "2026-11-28T00:58:26Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1282 — ok, this and southern rooms need to be squeezed into rooms 14676 space and be dropped in height. Thi

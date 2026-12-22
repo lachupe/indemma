@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "73e005dede77972ab2a3b94445a4f725"
 requested_at: "2026-11-25T22:39:01Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1189 — to the west is razor like ridge

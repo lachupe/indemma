@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f5e652427adb6e5b1fdac42cc7ae1277"
 requested_at: "2026-11-25T22:40:01Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1190 — terrain on both sides is rugged! north and south. I see plains, how comes?

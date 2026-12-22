@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "634fc3a842abcf21da84a7b7454ab446"
 requested_at: "2026-10-31T12:01:14Z"
 superseded_by: "MAPEDIT.183"
+closed: "2026-12-21"
 ---
 
 # MAPEDIT.184 — yes, this is one big legendhome. Merge all rooms to the west to this legendhome and preferably "hide

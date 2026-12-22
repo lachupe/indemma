@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5d8f58dbca96e48d4bbbbbe15750a9cd"
 requested_at: "2026-11-25T23:47:21Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1227 — plateau on the huge cliff...

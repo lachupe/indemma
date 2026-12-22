@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b79ddd592eb264d932591c2320f4128f"
 requested_at: "2026-10-31T23:06:13Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.256 — this room has to be placed next to its parent room, that of one 1d. It has to be squeezed in as ston

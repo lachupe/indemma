@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8804391cad79009a89b16ff3b7e9433a"
 requested_at: "2026-12-10T23:37:13Z"
+closed: "2026-12-11"
 ---
 
 # MAPEDIT.1440 — i dragged torch to inventory, update happened like 5-10 seconds later

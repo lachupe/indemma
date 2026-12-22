@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.155"
 owner: "unassigned"
 request_id: "16d52d34be0028030163bd7ce5ce60e3"
 requested_at: "2026-10-26T19:29:07Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.155 — there is no exit west

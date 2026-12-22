@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "57831b0b40c0791872a610383d34eaf6"
 requested_at: "2026-11-25T22:33:34Z"
+closed: "2026-12-11"
 ---
 
 # MAPEDIT.1185 — this specific hut needs a better model. It used to be a main entrance to the chapel. We might actual

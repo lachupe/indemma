@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "12bbce9699a79c46a59b4995883c0beb"
 requested_at: "2026-10-31T22:56:32Z"
 superseded_by: "MAPEDIT.247"
+closed: "2026-12-21"
 ---
 
 # MAPEDIT.248 — same with the second entrance to the west here - it could also take one full room

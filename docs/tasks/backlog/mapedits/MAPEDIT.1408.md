@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9bffc0ed44756c2d8bc60e4944cae53c"
 requested_at: "2026-12-08T21:55:30Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1408 — the hut to the north has no exit south. We need another model

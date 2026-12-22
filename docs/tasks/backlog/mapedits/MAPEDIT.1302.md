@@ -11,6 +11,7 @@ requested_at: "2026-11-28T11:45:06Z"
 landed: "9ea818bbe17c 2026-12-15"
 asked_user: "2026-12-16 9ea818bbe17c 4e0c5b2beaa53d8d the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
 superseded_by: "MAPEDIT.1466"
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.1302 — the fireplace to the north is BROKEN. we need a proper model and no fire in it.

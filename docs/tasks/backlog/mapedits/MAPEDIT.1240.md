@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "9e16d0ac43a15bbd70f5ccef72820e0b"
 requested_at: "2026-11-26T21:37:22Z"
 superseded_by: "FIX.795"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1240 — i end up standing in the boulder here, on the edge, but still

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a7a25b0139ac56289045deccbcbec788"
 requested_at: "2026-11-28T00:57:11Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1281 — squeeze this room in, to the western side. This room keep HIGH position, eastern room DROPS into the

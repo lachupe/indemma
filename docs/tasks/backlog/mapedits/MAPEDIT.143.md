@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.143"
 owner: "unassigned"
 request_id: "01efc2f1e2265791b2fb36cb6d16444c"
 requested_at: "2026-10-26T16:31:17Z"
+closed: "2026-12-16"
 ---
 
 # MAPEDIT.143 — this room makes it very hard to recognize that there is no way S and E

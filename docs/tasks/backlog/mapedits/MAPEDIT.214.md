@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1b00a7c8d8476b5a8b1d52eefb9ba325"
 requested_at: "2026-10-31T13:38:52Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.214 — for some reason this bridge is flaking all the time when the camera is moved, or character moves. Lo

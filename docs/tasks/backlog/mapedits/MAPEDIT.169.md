@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.169"
 owner: "unassigned"
 request_id: "0af1337bd92464bdf11d99ed2b8cc454"
 requested_at: "2026-10-28T22:12:58Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.169 — are this and surrounding rooms actually not underground? I'd say they should be part of the same ins

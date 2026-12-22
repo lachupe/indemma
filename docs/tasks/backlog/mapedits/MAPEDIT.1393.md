@@ -10,6 +10,7 @@ request_id: "c6d8bd27b1f8935897f91e5064b32bf6"
 requested_at: "2026-12-08T21:31:24Z"
 landed: "62ba87491e16 2026-12-09"
 asked_user: "2026-12-16 62ba87491e16 751ffde454456abf the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.1393 — The kits are mixed here as well. one wall is white, the other gray

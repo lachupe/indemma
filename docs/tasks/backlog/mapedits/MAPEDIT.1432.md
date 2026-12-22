@@ -10,6 +10,7 @@ request_id: "72df291a6cec94e7c07e89dbc150e44e"
 requested_at: "2026-12-11T12:18:43Z"
 landed: "b9f1482552ae 2026-12-12"
 asked_user: "2026-12-16 b9f1482552ae 41a8e5df377211e8 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.1432 — What is it with the exit west? WHy is there no opening or something?

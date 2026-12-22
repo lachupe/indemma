@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.121"
 owner: "unassigned"
 request_id: "589e0cabc5bc166d2ae409b1991eb639"
 requested_at: "2026-10-25T21:35:25Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.121 — when up here in this room, the floor is not rendered at all. If needed make chunks of this place an 

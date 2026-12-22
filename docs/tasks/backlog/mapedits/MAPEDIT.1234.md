@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5ae7cea159a0ee32336be2670cad0dc8"
 requested_at: "2026-11-25T23:56:46Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.1234 — make inside an instance

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4db92616a4862ed96b8a6228d11a5bf6"
 requested_at: "2026-11-28T00:53:23Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1279 — this room is below the room W, and east of it is an instance with stones as entrance

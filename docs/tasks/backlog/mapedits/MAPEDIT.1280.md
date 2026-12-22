@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ceefeaf21f5fc8bdf400e1da1e97f617"
 requested_at: "2026-11-28T00:55:51Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1280 — there we need to start drawing a bridge to the east, but the bridge is crumbled

@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.154"
 owner: "unassigned"
 request_id: "b3411747f17f16061f6b359582732143"
 requested_at: "2026-10-26T19:28:26Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.154 — squeeze this room 1n

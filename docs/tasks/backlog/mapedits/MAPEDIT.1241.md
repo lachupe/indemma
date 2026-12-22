@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "616eaf0f7e111e1ea16e9ae5982fc0a0"
 requested_at: "2026-11-26T21:37:57Z"
 superseded_by: "MAPEDIT.227"
+closed: "2026-12-21"
 ---
 
 # MAPEDIT.1241 — may be double ticket, but eentrance west is veeeery high up on the wall

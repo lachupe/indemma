@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3b4867706e2e4d2797fe6c1aa1069506"
 requested_at: "2026-10-31T13:44:02Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.217 — River Lhun #104369: more depressions right at the river. The land beside the water dips into pits wi

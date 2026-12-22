@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "61702a84e290e1e9911cff9b5924fb69"
 requested_at: "2026-11-28T00:47:45Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1274 — this room does not quite look like edge of the forest.

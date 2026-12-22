@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.136"
 owner: "unassigned"
 request_id: "ac94bbd3bbaad72a371ad141825b4002"
 requested_at: "2026-10-26T15:37:58Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.136 — and this room could be a normal room

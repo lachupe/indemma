@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "540f82017c794e3826cfb2cf814b3a83"
 requested_at: "2026-11-25T22:42:35Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1194 — bald hill, it says

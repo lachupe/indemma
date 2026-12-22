@@ -10,6 +10,7 @@ request_id: "8df1d253a109bcaee5cb7d035923f4b3"
 requested_at: "2026-12-10T23:36:41Z"
 landed: "afd7c1552293 2026-12-13"
 asked_user: "2026-12-16 afd7c1552293 4ec7484e9903d6d9 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.1441 — holding torch in a very wrong way

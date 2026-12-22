@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2a9b6210c727ff8b09852ee13633bab8"
 requested_at: "2026-10-31T23:18:40Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.266 — this room and room to the west may be just squeezed together and of normal world room type, no need 

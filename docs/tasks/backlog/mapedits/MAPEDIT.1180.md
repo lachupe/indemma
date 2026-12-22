@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d3c3caf0afb0d3ed07998e2842440413"
 requested_at: "2026-11-25T22:29:33Z"
+closed: "2026-12-11"
 ---
 
 # MAPEDIT.1180 — there got to be 4 windows looking out

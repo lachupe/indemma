@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.120"
 owner: "unassigned"
 request_id: "f6cb3790325ac018e9fa06ce5671fcc0"
 requested_at: "2026-10-25T21:34:41Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.120 — Character sinks below the ground level in this and at least a few rooms to the east

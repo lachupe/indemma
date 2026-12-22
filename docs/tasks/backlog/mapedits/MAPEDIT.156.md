@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.156"
 owner: "unassigned"
 request_id: "830ee32603fde72a49a89760843ee3ac"
 requested_at: "2026-10-26T19:39:47Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.156 — this room is supposedly Above, but seems to be the lowest one around

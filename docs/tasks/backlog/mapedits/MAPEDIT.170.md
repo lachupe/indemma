@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.170"
 owner: "unassigned"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.170 — Rivendell instance: rooms placed along their exits, no stacked tiles

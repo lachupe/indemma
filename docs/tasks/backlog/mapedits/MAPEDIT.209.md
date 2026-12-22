@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ea77e9c8047d6967e3e4d2e038f41661"
 requested_at: "2026-10-31T12:59:35Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.209 — actually it would be better to move this room, rooms N W N W. all this rooms may be moves S E. this 

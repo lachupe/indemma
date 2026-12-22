@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "dbc5106124ee2bbd544ee35d5b272bcd"
 requested_at: "2026-11-28T00:40:26Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1271 — this are actually ice walls!

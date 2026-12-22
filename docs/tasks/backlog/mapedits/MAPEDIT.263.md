@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "95ba6b85545c306381f70cd2abe2a9d7"
 requested_at: "2026-10-31T23:15:52Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.263 — it seems this room should be 1 east. At least its north and south connection will work

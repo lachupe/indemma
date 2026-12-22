@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1d41cd03bdffeb04a1dd71c2d361ce51"
 requested_at: "2026-10-31T11:57:23Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.181 — this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jum

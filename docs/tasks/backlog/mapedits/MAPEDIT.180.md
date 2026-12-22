@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a0112c2c22a87ee102455d5abec11486"
 requested_at: "2026-10-31T11:56:40Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.180 — south is a wall with an archway. What happened to the exits and openings work? This should be a wall

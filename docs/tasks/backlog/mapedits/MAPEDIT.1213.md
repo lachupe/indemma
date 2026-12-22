@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1927110a611261a16eef68563510001d"
 requested_at: "2026-11-25T23:27:35Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1213 — place this rooms above the down exit

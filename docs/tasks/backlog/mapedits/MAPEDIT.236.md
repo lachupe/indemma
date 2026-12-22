@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e588e2ebab325b634771890c6502ee5a"
 requested_at: "2026-10-31T14:49:10Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.236 — south seems passable. This whole path east and west says canyon, but looks like small dip between th

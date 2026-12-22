@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "cc918a7a8acc44c7826d72b04e7d2e07"
 requested_at: "2026-10-31T13:05:25Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.212 — Edge of the mapped area near River Lhun #104303 / Worn Trail #222 (screenshots in chat, overhead vie

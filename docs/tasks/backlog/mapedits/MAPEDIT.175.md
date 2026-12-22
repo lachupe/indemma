@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e1ac64a184530442944cddb27880d6ad"
 requested_at: "2026-10-31T11:45:18Z"
+closed: "2026-12-17"
 ---
 
 # MAPEDIT.175 — the same, mrequest stalagmites here are carved into statues. check all blue mountains rooms for prop

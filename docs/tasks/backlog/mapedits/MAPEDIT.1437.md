@@ -10,6 +10,7 @@ request_id: "0be780191388b292bb378b0ed74a7b25"
 requested_at: "2026-12-11T12:21:31Z"
 landed: "24d2ebd8d58d 2026-12-12"
 asked_user: "2026-12-16 24d2ebd8d58d c587e332c516ea7f the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.1437 — if we make this room smaller, there is no need to leave the gap to the room to the east

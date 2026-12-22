@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "336-343"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.23 The ridge over the Old East Road (5558 On a Ridge) stands barely above the road

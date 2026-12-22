@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "200f12885a9560ee4d3871c3defb9b87"
 requested_at: "2026-12-01T22:36:32Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1346 — The door is a flying black square piece of unknown material. Rocks are too small. place them in THIS

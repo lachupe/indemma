@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d1cac1b443cbc48d0e8a4d398394f982"
 requested_at: "2026-11-28T01:06:36Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1289 — windows to the north are not really fitting the setting of the underground!

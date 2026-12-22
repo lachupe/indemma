@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4ba20ae54b88d78f99c38e299ca327ca"
 requested_at: "2026-10-31T11:50:44Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.177 — this entrance is still looking not so nice. It just stands here in the open, whilst it must be an en

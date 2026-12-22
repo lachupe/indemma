@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.132"
 owner: "unassigned"
 request_id: "6d2a7815d1ca5633c71b8b339d3ff9bf"
 requested_at: "2026-10-26T15:33:34Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.132 — somehow there is an exit and a door north, but they are not shown. Are this two different instances?

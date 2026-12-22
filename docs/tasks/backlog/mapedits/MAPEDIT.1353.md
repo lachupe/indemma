@@ -10,6 +10,7 @@ request_id: "9d9aaf483195548a7fb97d1d36aeb517"
 requested_at: "2026-12-02T22:01:36Z"
 landed: "62ba87491e16 2026-12-09"
 asked_user: "2026-12-16 62ba87491e16 c502b9b1c205d898 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.1353 — make this room an instance, i guess

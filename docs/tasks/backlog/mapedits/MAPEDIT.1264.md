@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9d448556af6e224a168c190de5ff80d5"
 requested_at: "2026-11-28T00:30:53Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1264 — openings everywhere in the walls, but in this case this room is most likely also a cavern, so it wil

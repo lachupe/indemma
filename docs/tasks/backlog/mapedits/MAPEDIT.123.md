@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.123"
 owner: "unassigned"
 request_id: "1116cea4a9cc2493c9abef33e668da3d"
 requested_at: "2026-10-25T21:37:28Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.123 — Why is this instance (once down) so huge and takes like 2x2 rooms literal cave rendered to the north

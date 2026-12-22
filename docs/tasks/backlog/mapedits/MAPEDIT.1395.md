@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "56559874bbad36afed1f97ce5ed918ad"
 requested_at: "2026-12-08T21:33:31Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1395 — not bad entrance! though a bit square on the edges, but looks ok. The wall it is at looks silly. Rem

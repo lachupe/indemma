@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d1af897aae10e2f525262b5f17399efd"
 requested_at: "2026-12-08T21:41:09Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1398 — it says opening in a stone wall. I see the opening, but not the wall

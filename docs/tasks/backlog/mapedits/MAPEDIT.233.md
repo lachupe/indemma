@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c64b264d45f61f0b38280465c954ebeb"
 requested_at: "2026-10-31T14:40:51Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.233 — To the east of this room, terrain wise is a cliff and ravine. Currently it's replaced by a line of b

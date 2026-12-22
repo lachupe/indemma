@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.146"
 owner: "unassigned"
 request_id: "531b09783ed4409d02cd40189b12a879"
 requested_at: "2026-10-26T16:36:07Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.146 — we need L formed bridges. This is one of the use cases

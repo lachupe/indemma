@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c26b138db266e17600eaa12a2b2f5488"
 requested_at: "2026-11-25T22:24:34Z"
+closed: "2026-12-11"
 ---
 
 # MAPEDIT.1178 — green moss is missing

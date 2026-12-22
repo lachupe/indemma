@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.160"
 owner: "unassigned"
 request_id: "1e164afeb40c22b953de78f9459e2fa5"
 requested_at: "2026-10-28T21:49:20Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.160 — this whole block is likely a legendhome

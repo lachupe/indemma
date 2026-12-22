@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "94eb880c314460962bd30d60e3c00e48"
 requested_at: "2026-12-08T21:40:18Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1397 — wtf is tha, really? Make it an instance may be then? south of it should be a house

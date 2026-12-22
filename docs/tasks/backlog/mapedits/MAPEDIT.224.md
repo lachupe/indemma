@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "288da66e36b0852cf8715fd379fc72ca"
 requested_at: "2026-10-31T14:05:49Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.224 — there is no exit south, why is it completelly open? No height different, no hill, no cliff and yet i

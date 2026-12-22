@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "92a08bb1e0088e5fc9bddd2709fb97a4"
 requested_at: "2026-11-28T00:23:54Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1258 — why is there something like a slab to the east? the exit should be more or less free

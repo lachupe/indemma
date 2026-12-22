@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.133"
 owner: "unassigned"
 request_id: "1eb333655267daa1b6955946a03a7ec4"
 requested_at: "2026-10-26T15:34:11Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.133 — this deadbranches door needs to be at least better then knee high

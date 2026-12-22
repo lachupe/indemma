@@ -10,6 +10,7 @@ request_id: "9c7b5a15f7e63a9de73d6f1f1acd5648"
 requested_at: "2026-11-28T11:42:36Z"
 landed: "c808784a56b8 2026-12-15"
 asked_user: "2026-12-16 c808784a56b8 a1a93badeb227387 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.1301 — we need a stone house model, smaller one, placed closer to the room border south

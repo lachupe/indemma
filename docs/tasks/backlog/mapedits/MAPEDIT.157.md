@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.157"
 owner: "unassigned"
 request_id: "36762012bd96f73571beea63512f1a5f"
 requested_at: "2026-10-26T19:41:42Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.157 — The description states - a wall of jagged rocks. Why is there still a city wall? Please, file a bug 

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9a0918ffa82657903a1ca545eede1b9e"
 requested_at: "2026-10-31T11:46:52Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.176 — this room and room below are connected by a staircase. move this room and all of the room adjoint to

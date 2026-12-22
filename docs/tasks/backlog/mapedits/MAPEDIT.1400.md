@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0bb51b70de7b64527bbce054040270aa"
 requested_at: "2026-12-08T21:44:24Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1400 — no exit down visible. caves cover exits almost completelly

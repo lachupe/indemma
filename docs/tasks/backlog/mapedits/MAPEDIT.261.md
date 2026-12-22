@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "200340c01322cecab57e994bae6b4eb9"
 requested_at: "2026-10-31T23:11:41Z"
+closed: "2026-12-16"
 ---
 
 # MAPEDIT.261 — west look like an exit

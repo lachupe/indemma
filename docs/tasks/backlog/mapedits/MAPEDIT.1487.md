@@ -13,6 +13,7 @@ fast_check: "Compare the home record and the selected renderer with the other le
 deep_check: "Revisit 119462 at the reported camera and from adjacent rooms after exit and return. Sapo’s Smial is treated as a legend home and keeps a reachable west entrance from Hummock Lane."
 verification: {"visual": "Show Sapo\u2019s Smial at 119462 as a furnished legend home embedded in the northern slope of Bree Hill. Show its west door from inside and the Hummock Lane approach with the same roof and grade."}
 user_word: {"quote": "The 5 don't need a review, this was the review, close them", "day": "2026-12-21", "source": "Codex House Kit chat, 2026-12-21 16:21 CET, session 01a290a3-bbc2-75e1-8f13-df40e1108778", "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+closed: "2026-12-22"
 ---
 
 # MAPEDIT.1487 — this is a legendhome

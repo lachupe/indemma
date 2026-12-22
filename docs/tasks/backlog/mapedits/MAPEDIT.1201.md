@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "464a1578a045dd9102bdc50350c252bb"
 requested_at: "2026-11-25T22:51:34Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1201 — erm. The cave has no exit, i mean no opening to the east. There is no door or something

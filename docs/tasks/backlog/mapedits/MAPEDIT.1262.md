@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b5003979714f9f0b640778d2594dc927"
 requested_at: "2026-11-28T00:27:58Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1262 — hier the character stand to the knee in the stone and exit down is also hiding its arrow in the ston

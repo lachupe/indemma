@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "73d91328c427ebcba9924c173c911a04"
 requested_at: "2026-10-31T13:58:10Z"
+closed: "2026-11-01"
 ---
 
 # MAPEDIT.219 — probably raise this room and the southern one

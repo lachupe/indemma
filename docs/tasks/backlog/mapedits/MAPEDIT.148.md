@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.148"
 owner: "unassigned"
+closed: "2026-10-26"
 ---
 
 # MAPEDIT.148 — Moria's West-gate: a flat granite wall of the mountain with the Doors' drawing, no grey box

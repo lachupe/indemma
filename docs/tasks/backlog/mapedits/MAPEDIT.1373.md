@@ -11,6 +11,7 @@ requested_at: "2026-12-08T20:38:30Z"
 landed: "62ba87491e16 2026-12-09"
 asked_user: "2026-12-16 62ba87491e16 e7fe326254fe4ca7 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
 superseded_by: "MAPEDIT.1452"
+closed: "2026-12-16"
 ---
 
 # MAPEDIT.1373 — there should be no walls to the south i think. Also there is some strange exit closing the door to t

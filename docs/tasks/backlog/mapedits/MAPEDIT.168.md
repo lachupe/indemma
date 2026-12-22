@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.168"
 owner: "unassigned"
 request_id: "09ff2e48af1a5d0de3bd3018c4da7437"
 requested_at: "2026-10-28T22:05:54Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.168 — this needs to be presented in a different way. Bridge is the may in-world visual part and the room t

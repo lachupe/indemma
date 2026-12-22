@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.163"
 owner: "unassigned"
 request_id: "ac0369b29a1f4143f092810e44a70d16"
 requested_at: "2026-10-28T21:51:11Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.163 — i bet this is a legendhome

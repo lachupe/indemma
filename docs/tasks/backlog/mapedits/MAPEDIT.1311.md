@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "78e635a8d69387c0bf2b4f80cc43b44e"
 requested_at: "2026-11-28T12:03:49Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1311 — add this room to the insance 1n

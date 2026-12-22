@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.134"
 owner: "unassigned"
 request_id: "089e63993d0ec595f1307f457d873074"
 requested_at: "2026-10-26T15:35:37Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.134 — I think this exact room may actually be place "in the world"

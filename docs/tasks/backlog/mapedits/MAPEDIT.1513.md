@@ -14,6 +14,7 @@ verification: {"visual": "Show both sides of bridge 11530 without grey fences, w
 deep_check: "Capture with navigation markers enabled. Verify east and west separately even though the destination is shared. Walk north and south without obstruction."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
 user_word: {"quote": "The 5 don't need a review, this was the review, close them", "day": "2026-12-21", "source": "Codex House Kit chat, 2026-12-21 16:21 CET, session 01a290a3-bbc2-75e1-8f13-df40e1108778", "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+closed: "2026-12-22"
 ---
 
 # MAPEDIT.1513 — Also, remove this grey fences west and east of the bridge. Keep the arrows

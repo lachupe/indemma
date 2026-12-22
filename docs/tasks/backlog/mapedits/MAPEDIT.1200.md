@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0a610b638fb4ec6360011624adbab0c7"
 requested_at: "2026-11-25T22:50:59Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1200 — this room literally states - cave. But exacly this room has alsop stone walls? I am not sure how to 

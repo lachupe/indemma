@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "adfef22492aabf86e795ce6aff8d84ac"
 requested_at: "2026-10-31T22:54:39Z"
+closed: "2026-12-16"
 ---
 
 # MAPEDIT.246 — why are there rocks to the west, blocking the passage to the actual grey havens? Also, i guess the b

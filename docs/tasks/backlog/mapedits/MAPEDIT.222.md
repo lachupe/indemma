@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "eb0f71580ad5dc760fd7d42987afc166"
 requested_at: "2026-10-31T14:03:04Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.222 — move this and nothern room 1n, so that the east west exits of this room match

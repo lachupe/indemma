@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.141"
 owner: "unassigned"
 request_id: "2ad2ada7b2edc24b404af86918c0e9c8"
 requested_at: "2026-10-26T16:25:30Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.141 — this room literally states, this is foothills of a mountain caradhras, but we have no mountain. I th

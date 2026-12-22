@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.145"
 owner: "unassigned"
 request_id: "5fc67602f39b53ed4ab78c4b2dadb915"
 requested_at: "2026-10-26T16:34:02Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.145 — there i would also say west and east are available as exits

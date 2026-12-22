@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e67c192ba37bcd168316a0d521e50d8a"
 requested_at: "2026-11-28T11:13:49Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1293 — the up exit has a ladder, this ladder is like totally outside of the room now. I guessthe attempt wa

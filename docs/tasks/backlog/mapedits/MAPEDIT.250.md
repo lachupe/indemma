@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "22fefeb84e2dddf6b80b5c1468194d0d"
 requested_at: "2026-10-31T22:59:19Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.250 — desc also says there is a portal in the western wall, leading to the corridor. We only have an archw

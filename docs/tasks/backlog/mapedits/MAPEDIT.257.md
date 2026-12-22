@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "15a169b8076428f78d67f9f114b3875d"
 requested_at: "2026-10-31T23:07:37Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.257 — this 3 rooms actually would make this exception of being a great miniature 3 rooms taking place of 2

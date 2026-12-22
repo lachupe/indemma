@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "5a79e596e628628723cea18395ce371f"
 requested_at: "2026-11-28T12:17:33Z"
 superseded_by: "MAPEDIT.1394"
+closed: "2026-12-08"
 ---
 
 # MAPEDIT.1313 — why is only THIS room with the somehow flowing water and others are just bluish? Why is water like t

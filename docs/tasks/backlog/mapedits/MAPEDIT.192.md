@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "69b3a7a8e565ed24c88cebebd85dc77a"
 requested_at: "2026-10-31T12:07:07Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.192 — this room could be moved N N E and be more visibly connected to the upper room. Right now the exit d

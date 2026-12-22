@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "480286669cb01054f88145a584e36f34"
 requested_at: "2026-11-28T00:37:01Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1268 — this 3 rooms, move them next (up of) the actual room 1d. This all should still be one instance, righ

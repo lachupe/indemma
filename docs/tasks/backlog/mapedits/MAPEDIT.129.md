@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.129"
 owner: "unassigned"
 request_id: "cc6e50a288fabdeb2092b6d0e25162bf"
 requested_at: "2026-10-26T15:29:34Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.129 — north and south in this room are not passable. make them look like it

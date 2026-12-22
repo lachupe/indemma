@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a279f96515937bb62ebdd3e0744fcbe0"
 requested_at: "2026-12-08T20:48:26Z"
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.1375 — there should be some side / blocker to the west. ROck or something

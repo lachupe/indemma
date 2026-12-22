@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "84f258611c300ee3b64ca048ad7955b4"
 requested_at: "2026-10-31T11:55:26Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.179 — make this complex (all to the south of this room) a legendhome

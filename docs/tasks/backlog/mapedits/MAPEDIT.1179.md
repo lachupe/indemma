@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b944d8ed9561c4fc5022b8725cdf2816"
 requested_at: "2026-11-25T22:29:18Z"
+closed: "2026-12-11"
 ---
 
 # MAPEDIT.1179 — there is a strange jump between lower room and this room. This is one place, one instance. The conne

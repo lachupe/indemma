@@ -10,6 +10,7 @@ request_id: "121f743d6ff0afc8ac43121bcbdb97a4"
 requested_at: "2026-12-08T21:29:58Z"
 landed: "62ba87491e16 2026-12-09"
 asked_user: "2026-12-16 62ba87491e16 5a5197ec5eeb55b9 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.1391 — Again, double room. sqaure slab instead or "rootdoor". dopes not open up

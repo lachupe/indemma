@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "64163ee3217850b859dded985573021e"
 requested_at: "2026-12-08T20:59:22Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1378 — This room seems to have a water or even sea ambient sounds to it. There is no sea, there is just som

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8ddf78e2c3899d0209ff8d9de94b9be6"
 requested_at: "2026-11-28T00:59:12Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1283 — squeeze this room into 14677, take northern part, make sure the door is properly between the rooms

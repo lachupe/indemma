@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9d295eb4d9b56d67ff4f24c0c939720d"
 requested_at: "2026-11-28T00:19:03Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1255 — i thought the fix already landed? exit north leads to a miniature room, which stands on a greed pad.

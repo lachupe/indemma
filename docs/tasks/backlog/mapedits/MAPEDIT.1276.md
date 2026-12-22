@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5339a7184e4e0135262be7148047d35e"
 requested_at: "2026-11-28T00:48:47Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1276 — this room should be 1w, exactly above parent room

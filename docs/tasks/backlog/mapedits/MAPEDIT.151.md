@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.151"
 owner: "unassigned"
 request_id: "cfa4d6b75bced76bcf476d60af62fd7b"
 requested_at: "2026-10-26T19:19:36Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.151 — i guess this room needs to be lower, on the same level as the river. This is not source of the water

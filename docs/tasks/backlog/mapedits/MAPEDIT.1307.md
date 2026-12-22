@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c46bdd26ea37c0b28201caa746c53d5e"
 requested_at: "2026-11-28T11:55:37Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1307 — move this room south, also take both northern rooms, squeeze them and move south to their parent roo

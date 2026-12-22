@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.125"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.125 — Grey Havens entrance: the instance 1n of it too big, looks like the city icon

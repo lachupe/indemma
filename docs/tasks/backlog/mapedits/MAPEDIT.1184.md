@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0daff5fe76306f0069fff8d04c368a05"
 requested_at: "2026-11-25T22:32:10Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.1184 — the chapel may be well higher and stand in the actual room east.

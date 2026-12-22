@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "26da7dfc0bb68c639b43657e013c24b3"
 requested_at: "2026-12-08T21:04:00Z"
+closed: "2026-12-11"
 ---
 
 # MAPEDIT.1380 — is this some kind of filler for the missing models now? I mean, agree, this is better then placing S

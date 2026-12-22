@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "06d2f22a1ccdde6bd6fba35d018905d9"
 requested_at: "2026-12-08T21:19:09Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.1387 — This does not loow like a battlement, has no exit down either. Why is it marked as a miniature btw? 
