@@ -65,3 +65,7 @@ Blockers / unverified: the after-effects' names are MMapper's, not seen in a liv
 indemma-libs: https://github.com/lachupe/indemma-libs.git feat/681-679-677-mmapper-1219 9bb2206 (32/32 ctest, clang-format clean)
 MMapper: https://github.com/lachupe/MMapper.git feat/681-679-677-libs-1219 873286ac
 MMapper notes: submodule at 9bb2206; 24/24 ctest
+
+## Left open by the review 2026-12-22
+
+test_message_places.py proves only the place table; the after-effect events are tested in indemma-libs (TestCombatLines, TestMumeCore). Missing: a test in this repository that turns red when AFTER_LINE breaks, or the user's own word. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
