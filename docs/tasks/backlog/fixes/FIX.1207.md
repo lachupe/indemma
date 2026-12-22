@@ -1,15 +1,15 @@
 ---
 id: "FIX.1207"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "e3afa2241380 2026-12-17"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1207 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
+review: {"reviewer": "independent reviewer (not named)", "day": "2026-12-17", "sha": "e26950b07c", "verdict": "land", "check": ["test_way_supports.py", "test_way_placement.py"], "source": "<storage>/ticket-analysis-1216/ladders-1207-review.md", "landed": "e3afa2241380 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1207 — A way whose words name a ladder (or a climb) is drawn as stairs, a slope, a hole or a trapdoor when nothing stands beside it
@@ -63,3 +63,13 @@ Next action: port every support ADR 0228 names to bake/ways/way_lean.py, delete 
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: e26950b07c. It contains the landed commit e3afa22413. Verdict: LAND, "needs the bake; one follow-up question for the user/Fable, none blocking". Original: <storage>/ticket-analysis-1216/ladders-1207-review.md.
+
+## Independent review 2026-12-17 · e26950b07c · independent reviewer (not named)
+
+- reviewer: independent reviewer (not named)
+- day: 2026-12-17
+- sha: e26950b07c
+- verdict: land
+- check: test_way_supports.py, test_way_placement.py
+- source: <storage>/ticket-analysis-1216/ladders-1207-review.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
