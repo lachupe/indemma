@@ -12,36 +12,26 @@ verification: {}
 # FIX.1480 — A landing package holds the version of a map edit stated as applied, and one start's list never reaches another
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Orga (coordinator), 2026-12-22: findings S1 to S3 of the review of FIX.1479 (`land_package.sh --specs-applied`).
+Outcome: the owner's statement holds for one version of a spec only, a refused start changes nothing, and no list is read by another start.
+Constraints: FIX.1479. BAKE.158 replaces the statement by a check of the layer; its build removes `--specs-applied` and this list, so that not two ways stand side by side.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: no registry fact (landing tool); the owners are state_specs() and phase_specs() in tools/land_package.sh.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A stated spec in another version than the one stated stops the package before anything is applied, also on a resume and when two branches hold different versions.
+- A stated spec without a complete receipt of its apply stops it too.
+- A refused start leaves the kept list of the package before it.
+- A list of another start of the same name is not used.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+test_land_package.py, test_place_by_hand.py
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 CET
+Commit: branch fix/specs-applied-2-1222
+Next action: an independent review, then a landing after the 13:00 bake.
+Blockers / unverified: no real package run; a receipt lists what was written, not the values
