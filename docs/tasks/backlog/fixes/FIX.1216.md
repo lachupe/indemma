@@ -1,7 +1,7 @@
 ---
 id: "FIX.1216"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,13 +10,11 @@ verification: {"test": "test_dirty StoppedRun passes reliably without lock-vs-re
 topic_plan: "self"
 fast_check: "tests/test_dirty.py run 50 times"
 deep_check: "none: test-only"
-implementers: ["agy-ca702afd"]
 landed: "750efaf91e88 2026-12-20"
 proven: "f1d77c4d962c 2026-12-20 test_dirty.py"
 proof_landing: "750efaf91e88 2026-12-20"
-stage: "live"
-branch: "fix/1216-test-dirty-stopped-run-race-1220"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1216"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 017372b0 (Antigravity subagent)", "day": "2026-12-20", "sha": "750efaf91e", "verdict": "land", "check": ["test_dirty.py"], "source": "reviewer's own transcript, Antigravity session 017372b0 (verdict PASS); it judged the diff of 750efaf91e, compared line by line on 2026-12-22", "landed": "750efaf91e88 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1216 — test_dirty StoppedRun checks that a killed runner ended right after taking its lock, which can be before the process shows as ended
@@ -60,3 +58,13 @@ Blockers / unverified: none
 ## Independent review
 
 Reviewer: fresh reviewer 017372b0, 2026-12-20. Handed over at 750efaf91e; the message names no separate SHA for the review. That is the landed commit. Verdict: PASS. Original: status board, message 92460959ead9, from agy-ca702afd.
+
+## Independent review 2026-12-20 · 750efaf91e · fresh reviewer 017372b0 (Antigravity subagent)
+
+- reviewer: fresh reviewer 017372b0 (Antigravity subagent)
+- day: 2026-12-20
+- sha: 750efaf91e
+- verdict: land
+- check: test_dirty.py
+- source: reviewer's own transcript, Antigravity session 017372b0 (verdict PASS); it judged the diff of 750efaf91e, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
