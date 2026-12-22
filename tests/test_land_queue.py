@@ -362,8 +362,7 @@ class LandQueueOrderTest(unittest.TestCase):
                         LANDING_HOLD_POLL=poll)
 
     def queued(self):
-        queue = self.storage / "landing-queue.txt"
-        return queue.read_text().splitlines() if queue.exists() else []
+        return [line for line in self.queue_package("show") if not line.startswith("landing_queue: ")]
 
     def notices(self):
         path = self.tmp / "notices"
@@ -420,6 +419,19 @@ class LandQueueOrderTest(unittest.TestCase):
         self.ended(self.start_package("--resume", "pa"), 0)
         wait_until(lambda: "LANDED" in self.steps("pb"), 120, "pb landed")
         self.assertEqual(self.steps("pa").count("RESUME at"), 1)
+        self.assertEqual(self.queued(), [])
+
+    def test_branches_added_to_a_held_line_land_with_the_package_started_by_hand(self):
+        for name in "ab":
+            self.make_branch("fix/" + name, name + ".txt")
+        self.env.update(PACKAGE_LOCK_WAIT="1", LANDING_HOLD_POLL="600")
+        with open(self.storage / "bake.lock", "a") as bake:
+            fcntl.flock(bake, fcntl.LOCK_EX)
+            self.ended(self.start_package("pa", "fix/a"), 75)
+        self.queue_package("add", "other", "fix/b")
+        self.assertEqual(self.queued(), ["pa fix/a fix/b"])
+        self.ended(self.start_package("pa", "fix/a"), 0)
+        self.assertIn("merged fix/b", self.steps("pa"))
         self.assertEqual(self.queued(), [])
 
     def test_a_shared_checkout_with_an_older_queue_tool_starts_nothing_and_the_notice_says_how_to_go_on(self):

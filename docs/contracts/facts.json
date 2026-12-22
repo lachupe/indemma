@@ -10606,12 +10606,13 @@
   },
   {
    "id": "machine.landing_hold",
-   "sees": "whether the landing queue is held and why: a package got no slot or no memory, or its wait for the bake lock ran out; its line is first, nothing starts from the queue until the job landing-hold has found room twice running, a person starts it (`start --now`), or that package is started by hand (FIX.1345)",
+   "sees": "whether the landing queue is held and why: a package got no slot or no memory, or its wait for the bake lock ran out; its line is first, nothing starts from the queue until the job landing-hold has found room twice running, a person starts it (`start --now`), or that package is started by hand; the held line itself lies in the record, not in landing-queue.txt (FIX.1345)",
    "stage": "machine tools",
    "owner": "tools/landing_queue.py",
    "record": "<storage>/landing-queue.hold",
    "readers": [
-    "tools/package_status.py"
+    "tools/package_status.py",
+    "tools/status.py:snapshot_now"
    ],
    "mirrors": [],
    "forbid": [],

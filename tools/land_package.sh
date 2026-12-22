@@ -295,7 +295,8 @@ room_prints_before() {
 }
 
 if (( ! continuing )); then
-  (cd "$here" && python3 tools/landing_queue.py "--queue=$storage/landing-queue.txt" began "$name") > /dev/null 2>&1
+  while IFS= read -r line; do [[ "$line" != "stays queued: "* ]] || step "the queue: $line"; done \
+    < <(cd "$here" && python3 tools/landing_queue.py "--queue=$storage/landing-queue.txt" began -- "${orig[@]}" 2>/dev/null)
   if (( ! alone )); then
     have=(); for b in "${branches[@]}"; do have+=("--have=$b"); done
     while read -r kind value; do
@@ -304,6 +305,7 @@ if (( ! continuing )); then
         branch) branches+=("$value") ;;
         changelog) changelogs+=("$value") ;;
         order) orders+=("$value") ;;
+        option) step "batched: $value of that line is NOT taken over" ;;
       esac
     done < <(cd "$here" && python3 tools/landing_queue.py absorb "${have[@]}")
   fi

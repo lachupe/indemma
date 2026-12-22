@@ -117,7 +117,7 @@ class LandingQueue(unittest.TestCase):
         self.hold("--resume", "p", "--changelog-file=/x/c.md", "--spec-order=/o.txt", "--sides-probe=warn:two words", "--bake-from=6e", "--bake-manual")
         self.run_tool("add", "m2", "fix/b")
         first = "--resume p --changelog-file=/x/c.md --spec-order=/o.txt --sides-probe=warn:two_words --bake-from=6e --bake-manual"
-        self.assertEqual(self.queue.read_text().splitlines(), [first, "m1 fix/a fix/b"])
+        self.assertEqual(self.lines(), [first, "m1 fix/a fix/b"])
 
     def test_nothing_starts_while_the_queue_is_held_until_start_now(self):
         self.memory(2)
@@ -130,8 +130,8 @@ class LandingQueue(unittest.TestCase):
         self.assertFalse(self.started.exists())
         self.assertIn("asking until", self.run_tool("show")[0])
         self.run_tool("start", "--now", running=False)
-        self.assertEqual(self.wait_started(), ["--resume q"])
-        self.assertEqual(self.run_tool("show"), ["--resume p", "m1 fix/a"])
+        self.assertEqual(self.wait_started(), ["--resume p"])
+        self.assertEqual(self.run_tool("show"), ["--resume q", "m1 fix/a"])
 
     def test_room_lifts_the_hold_and_starts_the_first_line_or_leaves_it_to_a_running_package(self):
         self.memory(2)
@@ -166,8 +166,93 @@ class LandingQueue(unittest.TestCase):
         self.memory(12)
         self.assertEqual(self.wait_started(), ["--resume p"])
 
+    def lines(self):
+        return [line for line in self.run_tool("show") if not line.startswith("landing_queue: ")]
+
+    def test_a_held_line_that_took_in_more_branches_is_left_to_the_package_started_by_hand(self):
+        self.memory(2)
+        self.hold("pa", "fix/a")
+        self.run_tool("add", "other", "--sides-probe=warn:rooms", "fix/b")
+        self.assertEqual(self.lines(), ["pa --sides-probe=warn:rooms fix/a fix/b"])
+        self.assertEqual(self.run_tool("began", "--", "pa", "origin/fix/a"), [])
+        self.assertEqual(self.run_tool("absorb", "--have=fix/a"), ["from pa", "option --sides-probe=warn:rooms", "branch fix/b"])
+        self.assertEqual(self.lines(), [])
+
+    def test_a_line_that_names_more_than_the_start_stays_queued_and_is_said(self):
+        for waiting, start, missing in (("--resume doors --changelog-file=/f fixB", ("--resume", "doors"), "--changelog-file=/f fixB"),
+                                        ("pa --alone fix/a fix/b", ("pa", "--alone", "fix/a"), "fix/b"),
+                                        ("pa fix/a fix/b", ("pa", "--alone", "fix/a"), "fix/b")):
+            with self.subTest(waiting=waiting):
+                self.queue.write_text(waiting + "\n")
+                self.assertEqual(self.run_tool("began", "--", *start), [f"stays queued: {waiting} (not in this start: {missing})"])
+                self.assertEqual(self.queue.read_text(), waiting + "\n")
+                self.assertEqual(self.run_tool("began", "--", *waiting.split(), "fix/more"), [])
+                if "--alone" not in waiting and "--resume" not in waiting:
+                    self.assertEqual(self.queue.read_text(), waiting + "\n", "left to absorb")
+                    self.run_tool("absorb")
+                self.assertEqual(self.queue.read_text(), "")
+
+    def test_the_put_back_of_a_package_keeps_its_waiting_resume_with_a_fix_branch(self):
+        self.memory(2)
+        self.queue.write_text("--resume p fixB\n--resume p\n")
+        self.hold()
+        self.assertEqual(self.lines(), ["--resume p", "--resume p fixB"])
+        self.run_tool("start", "--now")
+        self.run_tool("resume", "p", "--no-start")
+        self.assertEqual(self.lines(), ["--resume p", "--resume p fixB"])
+
+    def test_the_queue_file_does_not_show_the_held_line_to_an_older_reader(self):
+        self.memory(2)
+        self.queue.write_text("m1 fix/a\n")
+        self.hold("--resume", "p", "--bake-from=8f", "--rehearsal=warn:known red of today")
+        self.run_tool("add", "m2", "fix/b")
+        self.assertEqual(self.queue.read_text(), "m1 fix/a fix/b\n")
+        self.assertEqual(self.lines(), ["--resume p --bake-from=8f --rehearsal=warn:known_red_of_today", "m1 fix/a fix/b"])
+        self.assertEqual(landing_queue.waiting(self.queue), self.lines())
+        self.run_tool("start", "--now")
+        self.assertEqual(self.queue.read_text().splitlines(), ["--resume p --bake-from=8f --rehearsal=warn:known_red_of_today", "m1 fix/a fix/b"])
+
+    def job_in(self, state, asked_s_ago):
+        last = time.time() - asked_s_ago
+        os.utime(landing_queue.hold_path(self.queue), (last, last))
+        stack = [mock.patch.object(package_status, "job_state", return_value=state), mock.patch.object(landing_queue, "start_watcher"),
+                 mock.patch.object(landing_queue, "notify", lambda _queue, line: self.notices.append(line))]
+        self.addCleanup(mock.patch.stopall)
+        return [patch.start() for patch in stack][1]
+
+    def test_a_job_that_cannot_be_seen_from_here_is_left_alone_while_it_asks(self):
+        self.notices = []
+        before = self.refuse()
+        self.notices.clear()
+        started = self.job_in("UNKNOWN 5 (owner x y not visible here)", 200)
+        self.assertIn("cannot be seen from here", landing_queue.hold_text(self.queue))
+        landing_queue.renew(self.queue)
+        landing_queue.tell_if_lost(self.queue)
+        self.assertEqual(landing_queue.load_hold(self.queue), before)
+        started.assert_not_called()
+        self.assertEqual(self.notices, [])
+
+    def test_a_held_queue_whose_job_is_gone_is_told_once_and_the_next_start_renews_it(self):
+        for state, asked in (("DIED 5", 200), ("UNKNOWN 5 (owner x y not visible here)", 700)):
+            with self.subTest(state=state):
+                landing_queue.save_hold(self.queue, {})
+                self.notices = []
+                self.refuse()
+                self.notices.clear()
+                self.job_in(state, 30)
+                landing_queue.tell_if_lost(self.queue)
+                self.assertEqual(self.notices, [], "a hold just made may still be starting its job")
+                started = self.job_in(state, asked)
+                for _ in range(3):
+                    landing_queue.waiting(self.queue)
+                self.assertEqual(len(self.notices), 1)
+                self.assertIn("its job landing-hold is gone", self.notices[0])
+                landing_queue.renew(self.queue)
+                started.assert_called()
+                mock.patch.stopall()
+
     def refuse(self, name="p"):
-        with mock.patch.object(landing_queue, "start_watcher"), mock.patch.object(landing_queue, "watched", return_value=True), \
+        with mock.patch.object(landing_queue, "start_watcher"), mock.patch.object(landing_queue, "watcher", return_value="live"), \
                 mock.patch.object(landing_queue, "notify", lambda _queue, line: self.notices.append(line)):
             landing_queue.hold_queue(self.queue, ["--reason=no room", "--", "--resume", name])
         return landing_queue.load_hold(self.queue)
@@ -177,7 +262,7 @@ class LandingQueue(unittest.TestCase):
         hold = landing_queue.load_hold(self.queue)
         landing_queue.save_hold(self.queue, {**hold, "until": time.time() + seconds})
         with mock.patch.object(landing_queue, "ask", side_effect=pending), mock.patch.object(landing_queue, "begin") as begin, \
-                mock.patch.object(landing_queue, "package_running", return_value=False), mock.patch.object(landing_queue, "watched", return_value=True), \
+                mock.patch.object(landing_queue, "package_running", return_value=False), mock.patch.object(landing_queue, "watcher", return_value="live"), \
                 mock.patch.object(landing_queue, "notify", lambda _queue, line: self.notices.append(line)), \
                 mock.patch.dict(os.environ, LANDING_HOLD_POLL="0.01"):
             code = landing_queue.watch(self.queue, hold["id"])
@@ -217,9 +302,9 @@ class LandingQueue(unittest.TestCase):
         self.notices = []
         self.queue.write_text("m1 fix/a\n")
         self.refuse()
-        self.run_tool("began", "other")
+        self.run_tool("began", "--", "--resume", "other")
         self.assertEqual(landing_queue.load_hold(self.queue)["state"], "asking")
-        self.run_tool("began", "p")
+        self.run_tool("began", "--", "--resume", "p")
         self.assertEqual(landing_queue.load_hold(self.queue)["state"], "lifted")
         self.assertEqual(self.queue.read_text(), "m1 fix/a\n")
 

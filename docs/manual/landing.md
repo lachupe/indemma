@@ -167,8 +167,12 @@ the slots' own commands have ended, by the rules of a real start? Two yes in a r
 the queue still held, after `LANDING_HOLD_MAX` (6 h), at the same package's third refusal running, when the job can never fit, or when
 the question fails five times. `tools/landing_queue.py show` and `package_status.py` say what holds it. `add`, `resume` and `start`
 only queue meanwhile, and ask afresh where the job gave up or died (a reboot); `start --now` goes on at once. Gates, previews and
-`land.sh` landings are not held. A package started by hand goes past the hold; a held package resumed by hand leaves its line and ends
-the hold. A package whose wait for the bake lock ran out (`PACKAGE_LOCK_WAIT`) goes back first the same way, and the queue is held until
+`land.sh` landings are not held. A package started by hand goes past the hold. The held package started by hand ends the hold; its waiting line
+leaves the queue only when that start names every branch and option of it, a line without `--alone` is batched in as always, and any other
+stays queued (steps.log says what the start did not name). Whoever looks next tells once that a hold's job is gone (killed, a reboot);
+the machine's beat looks too, and a job in another pid namespace counts as there while the record shows it still asks. **Queue only from
+the shared checkout** (`tools/landing_queue.py` there): a held line lies in the hold's record, so an older copy of the tool in another
+worktree cannot start it, but such a copy knows no hold and starts the lines behind it. A package whose wait for the bake lock ran out (`PACKAGE_LOCK_WAIT`) goes back first the same way, and the queue is held until
 that lock is free. Where the shared checkout's queue tool is older than the package's, nothing starts and the notice names the command.
 
 `tools/sync_checkout.sh [--to=REV] [--from=REV] [--local] [--no-import] [--background]` is the one place that knows what a
