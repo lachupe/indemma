@@ -85,3 +85,7 @@ The user, 2026-11-29: "When user is created, when profile is clicked - there sho
 ## Refresh 2026-12-22
 
 The block is over: FEAT.575 and FEAT.577 are done. Next: the chooser for a new character and the layer shown in the Keys window.
+
+## New lead 2026-12-22
+
+Taken over from the session "Client" by the session "UX & UI track: finish and land" (edit machine), at the word of the user. The work is on merge/client-1222 @ cd504c9ae9, not final; 407759b05b is not to be landed. Fresh reviews per ticket run now; the full Godot run follows about 16:00.
