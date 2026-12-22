@@ -1,7 +1,7 @@
 ---
 id: "FIX.1214"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,9 @@ verification: {"test": "Climb up to bridge with no drop beside deck is not turne
 topic_plan: "self"
 fast_check: "tests/test_way_encode.py"
 deep_check: "none: synthetic bridge way rule test"
-implementers: ["Stabilize lead (agy-ca702afd)", "agy-ca702afd"]
 landed: "9055b80f9765 2026-12-20"
-stage: "live"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["Stabilize lead (agy-ca702afd)", "agy-ca702afd"]
+review: {"reviewer": "fresh reviewer dc65428c (Antigravity subagent)", "day": "2026-12-20", "sha": "9055b80f97", "verdict": "land", "check": ["test_climb_to_bridge_no_stairs.py", "test_way_supports.py"], "source": "reviewer's own transcript, Antigravity session dc65428c (verdict PASS); it judged the diff of 9055b80f97, compared line by line on 2026-12-22", "landed": "9055b80f9765 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1214 — A climb up to a bridge with no drop beside the deck is still turned into a flight of stairs on the bank
@@ -64,3 +63,13 @@ Room: unknown, ask the ticket's owner (a bridge room reached by a climb, with no
 ## Independent review
 
 Reviewer: fresh reviewer dc65428c, 2026-12-20. Handed over at 9055b80f97; the message names no separate SHA for the review. That is the landed commit. Verdict: PASS. Original: status board, message 002b1549fdc9, from agy-ca702afd.
+
+## Independent review 2026-12-20 · 9055b80f97 · fresh reviewer dc65428c (Antigravity subagent)
+
+- reviewer: fresh reviewer dc65428c (Antigravity subagent)
+- day: 2026-12-20
+- sha: 9055b80f97
+- verdict: land
+- check: test_climb_to_bridge_no_stairs.py, test_way_supports.py
+- source: reviewer's own transcript, Antigravity session dc65428c (verdict PASS); it judged the diff of 9055b80f97, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
