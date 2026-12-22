@@ -118,7 +118,7 @@ static func front_runs(face: Dictionary, tangent: Vector3, long: float = 1.0) ->
 static func _runs(catalogue: MapCatalogue, id: String, side: int, placing := false) -> Array[Vector2]:
 	var direction := Grid.SIDES[side]
 	var face := {}
-	if (placing or not WayRecords.side_walled_up(catalogue, id, direction)) and not ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
+	if (placing or not WayRecords.side_concealed(catalogue, id, direction)) and not ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
 		face = HouseDoor.entry_face(catalogue, id, direction)
 		var far := TypedRead.text(face, "far")
 		if far.is_empty() or BakedRooms.sky(catalogue, far) != BakedRooms.ROOFED:

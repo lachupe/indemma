@@ -11786,7 +11786,7 @@
    "sees": "whether the outer wall of a planned house stands whole where a way is hidden: with Discovery on, a way some face of which is secret and covered, not found from either face, and not seen (no room was visited whose own face leads through it openly), is drawn as a side without a way: whole wall, the house's own frame, no opening, leaf, cover or label, an unbroken pavement, no rise of the street to a threshold. Props keep clear of the door in every state (FIX.1284). A wall of another frame, a fitted house and a room's own wall keep their cover",
    "stage": "6 game",
    "owner": "src/runtime/profile/discovery_policy.gd:side_concealed",
-   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret, covered, exit; WayRecords.walled_up() asks it for the wall one room looks at, and every drawer asks that",
+   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret, covered, exit; WayRecords.side_concealed() asks it for the street, HouseDoor.walled_up() for a wall the planned house really lays",
    "readers": [
     "src/shared/map/map_catalogue.gd",
     "src/shared/map/way_records.gd",

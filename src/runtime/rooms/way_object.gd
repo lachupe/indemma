@@ -672,10 +672,10 @@ func is_open() -> bool:
 
 func is_found() -> bool:
 	return _discovery != null and (_discovery.row_known(row) \
-			or (_discovery.row_sighted(row) and WayRecords.in_house_wall(_catalogue, row, own_room())))
+			or (_discovery.row_sighted(row) and HouseDoor.in_house_wall(_catalogue, row, own_room())))
 
 func walled_up() -> bool:
-	return WayRecords.walled_up(_catalogue, row, own_room())
+	return HouseDoor.walled_up(_catalogue, row, own_room())
 
 func own_room() -> String:
 	return TypedRead.text(TypedRead.dict(TypedRead.dict(row, "faces"), face), "room")

@@ -59,7 +59,9 @@ func town(row: Dictionary) -> MapCatalogue:
 		skies[id] = {"sky": plot[2]}
 	BakedFixture.room_rows(map, skies)
 	map.layout.take_grounds({"home": {"f": 0.0}, "lane": {"f": -0.4}, "yard": {"f": -0.4}})
-	map.set_meta(BakedEdges.HELD, BakedEdges.new())
+	var edges := BakedEdges.new()
+	edges.bake_pieces = PlotSides.new()
+	map.set_meta(BakedEdges.HELD, edges)
 	var file := WayRecords.new()
 	file.found = true
 	file.side_rows = {} if row.is_empty() else {DOOR: row}
@@ -160,6 +162,8 @@ func run() -> void:
 		looks(map, false, plain, cut, "hidden %s, found from the street" % kind)
 	found_while_there()
 	other_frame()
+	not_known_yet()
+	no_wall_laid()
 	print("hidden_house_side_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -185,7 +189,7 @@ func found_while_there() -> void:
 	check(way.shown not in [WayObject.WALLED, WayObject.COVER], "found while standing there, the way shows at once: %s" % way.shown)
 	draw.follow_discovery()
 	check(not draw.built.has(TILE), "and the wall is built again with its door")
-	var both := DiscoveryNeighbours.behind_house_walls(map, ["home"] as Array[String])
+	var both := DiscoveryNeighbours.behind_hidden_ways(map, ["home"] as Array[String])
 	both.sort()
 	check_eq(both, ["home", "lane"] as Array[String], "the rooms on both sides of the wall are built again")
 	way.get_parent().free()
@@ -196,5 +200,65 @@ func other_frame() -> void:
 	map.layout.frames.frame_of["lane"] = &"valley"
 	DiscoveryPolicy.of(map).configure(map, {}, true)
 	var row: Dictionary = WayRecords.sides(map)[DOOR]
-	check(WayRecords.walled_up(map, row, "home"), "the house's own wall closes")
-	check(not WayRecords.walled_up(map, row, "lane"), "the wall of a room in another frame is not the house's: its cover stays")
+	check(HouseDoor.walled_up(map, row, "home"), "the house's own wall closes")
+	check(not HouseDoor.walled_up(map, row, "lane"), "the wall of a room in another frame is not the house's: its cover stays")
+
+func entry_width(map: MapCatalogue) -> float:
+	var view := MapRoomView.new()
+	view.id = "lane"
+	view.terrain = "CITY"
+	var widths: Vector4 = RoomAttach.frontage(view, map).get("entry_half_widths", Vector4.ZERO)
+	view.free()
+	return widths[3]
+
+func not_known_yet() -> void:
+	for street: String in ["covered", ""]:
+		var map := town(way_row("covered", street))
+		var plans: Dictionary = {"home": {"rooms": ["home"], "offsets": [[0.0, 0.0]], "finish": {"material": "plank"}, "wall_top": 4.6}}
+		var policy := DiscoveryPolicy.of(map)
+		for on: bool in [false, true]:
+			policy.configure(map, {}, on)
+			var index := BuildingIndex.new()
+			index.configure(map, plans)
+			var said := "a house nobody entered, its street face %s, Discovery %s" % ["hidden" if street == "covered" else "open", "on" if on else "off"]
+			check_eq(index.fits("home", ["home"], [[0.0, 0.0]], Vector2.ONE), not on, said + ": whether its plan may stand")
+			check(not map.layout.ground.building_sockets.has("home"), said + ": it stands without a plan here")
+			check_eq(pavement(map).size(), 1 if on else 2, said + ": the pavement before it")
+			check_eq(entry_width(map) > 0.0, not on and street.is_empty(), said + ": the trodden entry")
+			var way := hung(map, "b")
+			check(way.shown != WayObject.WALLED, said + ": a wall without a plan keeps what fills its hole")
+			way.get_parent().free()
+		check("lane" in DiscoveryNeighbours.touched(map, ["home"] as Array[String]), "a visit builds the street again without a plan too")
+		policy.learn("home", "north")
+		check_eq(pavement(map).size(), 2, "found, the pavement opens without a plan too")
+
+func take_wall(map: MapCatalogue, kind: String) -> void:
+	var courses := BuildingIndex.resolved(map, "courses")
+	match kind:
+		"no course":
+			courses.erase(DOOR)
+		"no wall in its course":
+			courses[DOOR] = {"spans": spans({8.0: "gap"}), "way": {}}
+		_:
+			(BakedEdges.of(map).bake_pieces as SidePieces).inside_only[DOOR] = ["home"]
+
+func no_wall_laid() -> void:
+	for kind: String in ["no course", "no wall in its course", "a model's wall seen from inside only"]:
+		var map := town(way_row("covered", "covered"))
+		var policy := DiscoveryPolicy.of(map)
+		policy.configure(map, {}, true)
+		check(HouseDoor.walled_up(map, WayRecords.sides(map)[DOOR], "home"), "with its wall laid the side closes")
+		take_wall(map, kind)
+		var way := hung(map, "b")
+		check_eq(way.shown, WayObject.COVER, "%s: the hole keeps its cover" % kind)
+		check_eq(pavement(map).size(), 1, "%s: the pavement is whole all the same" % kind)
+		policy.learn("home", "north")
+		check(way.shown != WayObject.COVER, "%s: found, the cover goes" % kind)
+		way.get_parent().free()
+		var seen := town(way_row("", "covered"))
+		DiscoveryPolicy.of(seen).configure(seen, {}, true)
+		take_wall(seen, kind)
+		DiscoveryPolicy.of(seen).visit("home")
+		var street := hung(seen, "b")
+		check_eq(street.shown, WayObject.COVER, "%s: a visit to the house does not take the street's cover away" % kind)
+		street.get_parent().free()

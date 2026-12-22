@@ -1063,7 +1063,7 @@ static func closes_edge(catalogue: MapCatalogue, edge: String) -> bool:
 		if side < 0:
 			continue
 		var row := own if not own.is_empty() else WayRecords.side_row(catalogue, id, Grid.SIDES[side])
-		if WayRecords.walled_up(catalogue, row, id):
+		if HouseDoor.walled_up(catalogue, row, id):
 			return true
 	return false
 
@@ -1078,8 +1078,7 @@ static func closed_spans(spans: Array) -> Array:
 	return closed
 
 static func edge_spans(catalogue: MapCatalogue, pieces: SidePieces, edge: String) -> Array:
-	var course := TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), edge)
-	var spans := pieces.wall_spans(pieces.wall_layout(edge)) if course.is_empty() else TypedRead.arr(course, "spans")
+	var spans := HouseDoor.laid_spans(catalogue, pieces, edge)
 	if spans.all(func(span: Dictionary) -> bool: return span["kind"] == "wall") or not closes_edge(catalogue, edge):
 		return spans
 	return closed_spans(spans)

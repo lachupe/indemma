@@ -806,6 +806,9 @@ func holes_in(frame: StringName) -> Array[Vector3i]:
 func relief(id: String) -> PackedFloat32Array:
 	if building_approaches.has(id):
 		return building_approaches[id]
+	return baked_relief(id)
+
+func baked_relief(id: String) -> PackedFloat32Array:
 	if building_sockets.has(id):
 		return PackedFloat32Array()
 	return _floats(id, "rl")
