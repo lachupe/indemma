@@ -563,7 +563,7 @@ container `put`, out of one `get`, onto the drop area `drop`; a drag of a two-mo
 `wield X 2`. `InventoryModel` keeps the state: `MMapper.Char` listings (`src/runtime/session/char_items.gd`) replace it
 whole. `InventoryOperations` serializes moves and advances them only on bridge outcomes. Nothing is forbidden in
 advance: MUME's Refusal is shown. The window sends only while this client drives, its own reads wait out a fight
-and password entry, and the letters do not walk while it is open (the keypad still does). `EquipmentDoll` is the
+and password entry, and the letters do not walk while it is open (the keypad and the keys bound to `#window` still work). `EquipmentDoll` is the
 player's own 3D body turned 25° with a slot per wear place and two Hands (R, L); the same module shows an examined
 figure's equipment, view only.
 

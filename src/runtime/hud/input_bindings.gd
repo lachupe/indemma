@@ -313,9 +313,12 @@ func command_for(context: String, event: InputEventKey) -> String:
 			return command if live(command) else ""
 	return ""
 
-## Whether a play key press is bound exactly to `command` (a window closing on its own key, `#window inventory`).
+## Whether a play key press is bound exactly to `command`.
 func is_bound_to(event: InputEventKey, command: String) -> bool:
 	return normal(command_for(PLAY, event)) == normal(command)
+
+func opens_a_window(event: InputEventKey) -> bool:
+	return first_word(normal(command_for(PLAY, event))) == WindowRegistry.COMMAND
 
 ## Whether a context binds a key press at all (an unbound entry counts: it hides what is under it).
 func binds(context: String, event: InputEventKey) -> bool:

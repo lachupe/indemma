@@ -14496,6 +14496,41 @@
    "drawn_check": "tests/window_registry_smoke.gd (opens and closes every name in a headless client, nothing open after)",
    "ticket": "FEAT.548",
    "state": "settled"
+  },
+  {
+   "id": "window.letters",
+   "sees": "who may take a bare letter first: a text field with the caret, then a key bound to #window, then the open inventory or sheet, which keeps the rest from the play keys",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/dialog_stack.gd:keeps_letter",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory.gd",
+    "src/runtime/hud/character_sheet.gd",
+    "src/runtime/hud/trade_windows.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "is_bound_to\\(\\w+, \"#window",
+     "paths": [
+      "src/runtime/*/*.gd",
+      "src/runtime/*/*/*.gd"
+     ],
+     "allow": [],
+     "sample": [
+      "bindings.is_bound_to(key, \"#window sheet\")"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/window_registry_smoke.gd",
+    "tests/trade_windows_smoke.gd"
+   ],
+   "drawn_check": "tests/window_registry_smoke.gd (presses window keys, play keys and typed letters over the open inventory and sheet)",
+   "ticket": "FEAT.548",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
