@@ -80,7 +80,7 @@ queue it normally with `--bake`.
 - `tools/wait_for.sh package-NAME` (or `preview-WORKTREE`, `props-WORKTREE`, any `tools/job.sh start NAME -- CMD`) as the
   command of ONE background task. It ends when the job ends, fails or dies, and at its timeout; for a package also with
   exit 3 (`WAITING:`) once it has waited 5 min in the landing queue or for slots: it still runs, look at what holds it,
-  then wait again.
+  then wait again. Exit 75 (`NO SLOT`) is no failure: the queue is held and the package resumes by itself once there is room.
 - Never `pgrep -f`, `pkill -f`, `ps | grep`, or an `until grep DONE log` loop. Never stop a job by pattern: by pid.
 - A long remote job is started with `tools/job.sh start` (detached), so closing the ssh does not end it.
 - Before ending a turn with "waiting": `tools/job.sh list` shows what you wait for. After the wait: `tools/job.sh waiters`

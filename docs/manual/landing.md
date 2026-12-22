@@ -160,6 +160,17 @@ after its job was refused ends `bake/release.sh` with 75 and its kept run goes o
 land.sh takes the merge back, so the next run sees the change and imports it. `--resume NAME` without a branch right after a NO SLOT may
 still drop a red branch, as the interrupted start could (`<storage>/packages/NAME/no-slot`).
 
+**The hold.** The next package would meet the same shortage, so a package that ends NO SLOT holds the queue (`tools/landing_queue.py hold`,
+record `<storage>/landing-queue.hold`): its `--resume NAME`, with its options, is first, and nothing starts from the queue. The recorded
+job `landing-hold` holds no slot, ticket or lock and asks once a minute `tools/godot_slot.sh --room=KEY`: could the refused job start once
+the slots' own commands have ended, by the rules of a real start? Two yes in a row start the first line. It gives up, with one notice and
+the queue still held, after `LANDING_HOLD_MAX` (6 h), at the same package's third refusal running, when the job can never fit, or when
+the question fails five times. `tools/landing_queue.py show` and `package_status.py` say what holds it. `add`, `resume` and `start`
+only queue meanwhile, and ask afresh where the job gave up or died (a reboot); `start --now` goes on at once. Gates, previews and
+`land.sh` landings are not held. A package started by hand goes past the hold; a held package resumed by hand leaves its line and ends
+the hold. A package whose wait for the bake lock ran out (`PACKAGE_LOCK_WAIT`) goes back first the same way, and the queue is held until
+that lock is free. Where the shared checkout's queue tool is older than the package's, nothing starts and the notice names the command.
+
 `tools/sync_checkout.sh [--to=REV] [--from=REV] [--local] [--no-import] [--background]` is the one place that knows what a
 commit needs beyond git (store pull, native libraries, Godot import); land.sh, the verifier, the remote gate and the
 worktree setup call it. `tools/install_hooks.sh` installs `tools/hooks/pre-commit` (conflict markers, files over 95 MB, `*.import`,
@@ -169,7 +180,8 @@ a new `.gd` without `.uid`, edits to CHANGELOG.md, world_overlay.json from a wor
 BEFORE the package marks itself live or holds a slot, then runs COMMAND with `BAKE_LOCK_HELD=1` (bake/release.sh then takes none): a bake
 from outside that holds the lock and needs a Godot slot can never wait for a live package that waits for the lock (2026-11-14/15). While
 it waits it leaves `package-waiting` beside the lock, so a preview started later waits behind it. The lock is the inherited descriptor 7:
-a child that outlives the package closes it (`7>&-`). `PACKAGE_LOCK_WAIT` is the seconds to wait (7200; exit 75 then).
+a child that outlives the package closes it (`7>&-`). `PACKAGE_LOCK_WAIT` is the seconds to wait (7200; exit 75 then, and
+a landing package goes back first into the queue, which is held until the lock is free: "The hold" above).
 
 ## MMapper half of a landing
 

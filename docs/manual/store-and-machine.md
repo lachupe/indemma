@@ -217,7 +217,8 @@ idle I/O class while the user's game runs.
 
 Exit: the command's own; 124 timed out (`GODOT_SLOT_TIMEOUT`, capped at `GODOT_SLOT_TIMEOUT_MAX` 900 s except for a package's jobs and `GODOT_SLOT_UNCAPPED=1`); 75 no slot within `GODOT_SLOT_WAIT`,
 or no memory. The reason of each 75 is a line of `godot-slots/refused.log` (the last 50); `tools/godot_slot.sh --refusal=SINCE` prints this worktree's
-largest since that second as `KEY<tab>REASON` (exit 1: none).
+largest since that second as `KEY<tab>REASON` (exit 1: none). `--room=KEY` takes nothing and says whether KEY could start once the slots'
+own commands have ended (0 yes, 1 not now, 3 never, 2 no answer); the held landing queue asks it ([landing](landing.md)).
 Never bypass it, and never take another session's lock.
 
 `run.sh` flags used most:

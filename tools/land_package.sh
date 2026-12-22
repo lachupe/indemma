@@ -43,7 +43,7 @@
 # waiting line of the queue into itself (tools/landing_queue.py absorb: their branches, one bake), unless it or the line is
 # `--alone`. Queue a package with `tools/landing_queue.py add NAME BRANCH...`, which batches as well.
 # NO SLOT (FIX.1345): land.sh, the found run or the import ending 75 is neither pass nor failure: every branch and the bake stay, the slots'
-# reason is said, exit 75. The resume of such a package without a branch may still drop a red branch as its start could.
+# reason is said, exit 75. The queue is held (tools/landing_queue.py hold) and the package is first in it as its own resume. That resume may still drop a red branch as its start could.
 # THE CHANGELOG comes from the `Changelog:` trailers of the branches that MERGED. A --changelog-file is used only when it is
 # the one file given and no branch was dropped: a file's entry for a dropped branch landed twice (MAPEDIT.448-480).
 # The run is a recorded job, package-NAME (tools/lib/job.sh): wait for it with `tools/wait_for.sh package-NAME`, which also
@@ -184,13 +184,13 @@ home="$here"
 (( ! continuing )) || home="$(attempt home)"
 next_package() {
   local queue="$storage/landing-queue.txt" popped queued_at line stamp turn_dir i
-  [[ -s "$queue" ]] || return 0
   if [[ -f "$home/tools/landing_queue.py" ]]; then
     popped="$(cd "$home" && python3 tools/landing_queue.py "--queue=$queue" pop 2>/dev/null)" || return 0
     [[ -n "$popped" ]] || return 0
     queued_at="${popped%% *}"
     line="${popped#* }"
   else
+    [[ -s "$queue" ]] || return 0
     queued_at="$(date +%s%N)"
     line="$(head -n 1 "$queue")"; sed -i 1d "$queue"
   fi
@@ -213,15 +213,32 @@ keep_for_resume() {
     git -C "$wt" -c user.email=lachupe@gmail.com commit -qam "WIP: package $name $1 at $phase; kept for --resume" > /dev/null 2>&1
   fi
 }
+carried_options() {
+  carry=()
+  local f
+  for f in "${changelogs[@]+"${changelogs[@]}"}"; do carry+=("--changelog-file=$f"); done
+  for f in "${orders[@]+"${orders[@]}"}"; do carry+=("--spec-order=$f"); done
+  [[ -z "$sides_warn" ]] || carry+=("--sides-probe=warn:$sides_warn")
+  [[ -z "$bake_from" ]] || carry+=("--bake-from=$bake_from")
+  [[ -z "$bake_manual" ]] || carry+=("$bake_manual")
+}
 no_slot() {
-  local refused; refused="$(tools/godot_slot.sh "--refusal=$slots_since" 2>/dev/null)"
+  local refused key=""; refused="$(tools/godot_slot.sh "--refusal=$slots_since" 2>/dev/null)"
+  [[ "$refused" != *$'\t'* ]] || key="${refused%%$'\t'*}"
   refused="${refused#*$'\t'}"
   refused="${refused:-the slots left no reason (godot-slots/refused.log)}"
   echo "drops $drops" > "$log_dir/no-slot"
   keep_for_resume "got no slot"
   step "NO SLOT: $*: $refused"
-  say "coordinator: package $name ENDED, NO SLOT at $*: $refused ($(date +%H:%M)); neither pass nor failure, every branch is kept: --resume $name."
-  next_package; exit 75; }
+  carried_options
+  if (cd "$home" && python3 tools/landing_queue.py "--queue=$storage/landing-queue.txt" hold "--reason=$*: $refused" "--key=$key" "--after=${GODOT_SLOT_PACKAGE:-$$}" \
+      -- --resume "$name" "${carry[@]+"${carry[@]}"}") > "$log_dir/hold.log" 2>&1; then
+    step "the queue is held; --resume $name is first and starts by itself once there is room (tools/landing_queue.py show)"
+  else
+    step "the queue could NOT be held (hold.log): nothing starts by itself"
+    say "coordinator: package $name ENDED, NO SLOT at $*: $refused ($(date +%H:%M)); neither pass nor failure, every branch is kept. The queue could not be held and nothing starts by itself: tools/land_package.sh --resume $name ${carry[*]+"${carry[*]}"}"
+  fi
+  exit 75; }
 fail_or_no_slot() {
   (( $1 == 75 )) && no_slot "${*:2}"
   fail "${*:2}"
@@ -278,6 +295,7 @@ room_prints_before() {
 }
 
 if (( ! continuing )); then
+  (cd "$here" && python3 tools/landing_queue.py "--queue=$storage/landing-queue.txt" began "$name") > /dev/null 2>&1
   if (( ! alone )); then
     have=(); for b in "${branches[@]}"; do have+=("--have=$b"); done
     while read -r kind value; do
@@ -371,12 +389,7 @@ if (( ! continuing )); then
     changed=0
   fi
   printf 'kind %s\nhome %s\npremerge %s\nbranchbase %s\nbase %s\nlast %s\nchanged %s\ndrops %s\n' "$( (( resume )) && echo resume || echo plain)" "$here" "$premerge" "$branchbase" "$base" "${last:--}" "$changed" "${drops:-no}" > "$attempt_file"
-  carry=()
-  for f in "${changelogs[@]+"${changelogs[@]}"}"; do carry+=("--changelog-file=$f"); done
-  for f in "${orders[@]+"${orders[@]}"}"; do carry+=("--spec-order=$f"); done
-  [[ -z "$sides_warn" ]] || carry+=("--sides-probe=warn:$sides_warn")
-  [[ -z "$bake_from" ]] || carry+=("--bake-from=$bake_from")
-  [[ -z "$bake_manual" ]] || carry+=("$bake_manual")
+  carried_options
   step "the merge exists: land/$name's own tools/land_package.sh goes on ($(git rev-parse --short HEAD))"
   exec "$wt/tools/land_package.sh" --continue "$name" "${carry[@]+"${carry[@]}"}"
   fail "exec of land/$name's own tools/land_package.sh"

@@ -5,7 +5,7 @@ bake batches of packages"; five one- to three-branch packages had each paid a 30
     tools/landing_queue.py add NAME [--alone] [--changelog-file=F] [--spec-order=F] BRANCH...
     tools/landing_queue.py show
     tools/landing_queue.py absorb [--have=BRANCH]...        (tools/land_package.sh calls it as a package starts)
-    tools/landing_queue.py start                           start the first line when no package runs
+    tools/landing_queue.py start [--now]                   start the first line when no package runs (--now: also while held)
     tools/landing_queue.py resume NAME                     first in the queue: `--resume NAME` (tools/land_package.sh, FIX.791 9c)
 
 `add` starts the queue too (FIX.789: a line added after a package had ended sat idle until started by hand): when no package
@@ -21,16 +21,29 @@ tools/land_package.sh. Batching is the default, in both places a line could stay
 `--alone` is for a package that must not share a bake (a risky branch one wants to be able to drop by itself).
 `resume NAME` puts the line `--resume NAME` FIRST: a failed package that dropped its red branches goes on before anything
 else, alone (absorb never takes it, add never batches into it); land_package.sh calls it with --no-start, as it ends.
+
+THE HOLD (FIX.1345). A package that got no slot, or whose wait for the bake lock ran out, calls
+
+    tools/landing_queue.py hold --reason=TEXT [--key=KEY | --lock=FILE] [--after=PID] [--queued-at=NS] -- LINE...
+
+LINE goes back FIRST, <queue>.hold (here: landing-queue.hold) records why, and nothing starts from the queue: `pop` gives nothing, `add`,
+`resume` and `start` queue and say so. The recorded job `landing-hold` asks once a minute (LANDING_HOLD_POLL) whether there is room
+(`tools/godot_slot.sh --room=KEY`, or whether FILE is unlocked); two yes in a row lift the hold and start the first line. It stops
+asking, with one notice and the queue still held, after LANDING_HOLD_MAX seconds (21600), at the package's third refusal running,
+when the job can never fit, or when the question fails five times. A later `add` or `start` asks afresh; `start --now` goes on at once.
+`began NAME` (land_package.sh, as it starts) takes NAME's waiting resume line out, so a package started by hand runs once.
 Exit 0; 2 for usage."""
 from __future__ import annotations
 
 import fcntl
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -38,6 +51,15 @@ import status_store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OPTIONS = ("--changelog-file=", "--spec-order=")
+COMMANDS = ("add", "show", "absorb", "start", "resume", "pop", "hold", "began", "watch")
+WATCH_JOB = "landing-hold"
+TRIES = 3
+FAILED_ASKS = 5
+OF_THE_CALLER = ("GODOT_SLOT_PACKAGE", "GODOT_SLOT_HELD", "GODOT_SLOT_COMMAND", "BAKE_LOCK_HELD", "LANDING_QUEUE_HELD", "LAND_QUEUE_HELD",
+                 "LAND_TURN_TICKET", "LAND_PACKAGE_QUEUED_AT", "LAND_PACKAGE_STALE_TOOLS")
+DETACH = 'source "$1/tools/lib/detach.sh"; shift; detach "$@"'
+RECORDED = ('source "$1/tools/lib/job.sh"; job_record "$0" "$2" "landing_queue.py watch" || exit 1; shift 2; "$@" & child=$!; '
+            'trap "kill $child 2>/dev/null; job_end 143; exit 143" TERM INT HUP; wait "$child"')
 
 
 def default_queue() -> Path:
@@ -48,10 +70,8 @@ def default_queue() -> Path:
 def parse(line: str) -> dict:
     words = line.split()
     if words[0] == "--resume" and len(words) > 1:
-        # the branches named after a resume are the ones whose new commits it merges (a bare resume reuses land/NAME as it
-        # stands); they are kept when the queue is written back (2026-12-03: an `add` rewrote "--resume doors BRANCH" to
-        # "--resume doors" twice, and the resume failed again on the fix it never merged)
-        return {"name": words[1], "resume": True, "alone": True, "options": [],
+        return {"name": words[1], "resume": True, "alone": True,
+                "options": [w for w in words[2:] if w.startswith("-")],
                 "branches": [w for w in dict.fromkeys(words[2:]) if not w.startswith("-")]}
     entry = {"name": words[0], "alone": False, "options": [], "branches": []}
     for word in words[1:]:
@@ -66,7 +86,7 @@ def parse(line: str) -> dict:
 
 def text(entry: dict) -> str:
     if entry.get("resume"):
-        return " ".join(["--resume", entry["name"], *entry["branches"]])
+        return " ".join(["--resume", entry["name"], *entry["options"], *entry["branches"]])
     return " ".join([entry["name"], *(["--alone"] if entry["alone"] else []), *entry["options"], *entry["branches"]])
 
 
@@ -117,105 +137,343 @@ def start(entry: dict, queued_at: int | None = None) -> None:
     print(f"landing_queue: no package ran: started {entry['name']} (tools/land_package.sh {text(entry)})")
 
 
-def main() -> int:
-    args = sys.argv[1:]
-    queue = None
-    for word in list(args):
-        if word.startswith("--queue="):
-            queue = Path(word.split("=", 1)[1])
-            args.remove(word)
-    no_start = "--no-start" in args
-    args = [word for word in args if word != "--no-start"]
-    if not args or args[0] not in ("add", "show", "absorb", "start", "resume", "pop"):
-        print(__doc__, file=sys.stderr)
-        return 2
-    queue = queue or default_queue()
-    queue.parent.mkdir(parents=True, exist_ok=True)
+def take_first(entries: list[dict], times: dict[str, int]) -> tuple[dict, int]:
+    first = entries.pop(0)
+    return first, times.pop(entry_key(first), time.time_ns())
+
+
+@contextmanager
+def opened(queue: Path):
     with open(queue, "a+") as handle:
         fcntl.flock(handle, fcntl.LOCK_EX)
         handle.seek(0)
         entries = [parse(line) for line in handle.read().splitlines() if line.split()]
         times = load_times(queue)
-        command, rest = args[0], args[1:]
-        starting = None
-        starting_at = None
-        if command == "start":
-            if entries and not package_running():
-                starting = entries.pop(0)
-                starting_at = times.pop(entry_key(starting), time.time_ns())
-            elif not entries:
-                print("landing_queue: the queue is empty")
-            else:
-                print("landing_queue: a package runs; it starts the next line when it ends")
-        elif command == "pop":
-            if entries:
-                popped = entries.pop(0)
-                queued_at = times.pop(entry_key(popped), time.time_ns())
-                print(f"{queued_at} {text(popped)}")
-        elif command == "show":
-            for entry in entries:
-                print(text(entry))
-            waiting = [e for e in entries if not e["alone"]]
-            if len(waiting) > 1:
-                print(f"landing_queue: {len(waiting)} lines wait; the next package takes all of them as one "
-                      f"({sum(len(e['branches']) for e in waiting)} branches, one bake)")
-            return 0
-        if command == "resume":
-            if len(rest) != 1 or rest[0].startswith("-"):
-                print("landing_queue: resume NAME", file=sys.stderr)
-                return 2
-            entries = [e for e in entries if not (e.get("resume") and e["name"] == rest[0])]
-            resumed = parse(f"--resume {rest[0]}")
-            entries.insert(0, resumed)
-            times[entry_key(resumed)] = time.time_ns()
-            print(f"landing_queue: first in the queue: --resume {rest[0]}")
-            if not no_start and not package_running():
-                starting = entries.pop(0)
-                starting_at = times.pop(entry_key(starting), time.time_ns())
-        if command == "add":
-            if len(rest) < 2:
-                print("landing_queue: add NAME BRANCH...", file=sys.stderr)
-                return 2
-            new = parse(" ".join(rest))
-            if not new["branches"]:
-                print("landing_queue: name at least one branch", file=sys.stderr)
-                return 2
-            target = None if new["alone"] else next((e for e in entries if not e["alone"]), None)
-            if target is None:
-                entries.append(new)
-                times[entry_key(new)] = time.time_ns()
-                print(f"landing_queue: queued {text(new)}")
-            else:
-                merge(target, new)
-                times.setdefault(entry_key(target), time.time_ns())
-                print(f"landing_queue: batched into the waiting package: {text(target)}")
-            if not no_start and not package_running():
-                starting = entries.pop(0)
-                starting_at = times.pop(entry_key(starting), time.time_ns())
-        elif command == "absorb":
-            have = [word.split("=", 1)[1] for word in rest if word.startswith("--have=")]
-            for entry in [e for e in entries if not e["alone"]]:
-                entries.remove(entry)
-                print(f"from {entry['name']}")
-                for option in entry["options"]:
-                    for prefix, kind in zip(OPTIONS, ("changelog", "order")):
-                        if option.startswith(prefix):
-                            print(f"{kind} {option[len(prefix):]}")
-                for branch in entry["branches"]:
-                    if branch not in have:
-                        have.append(branch)
-                        print(f"branch {branch}")
+        yield entries, times
         handle.seek(0)
         handle.truncate()
         handle.write("".join(text(entry) + "\n" for entry in entries))
         save_times(queue, entries, times)
-    if command == "add" and queue == default_queue():
-        status_store.append("queue", {"package": new["name"], "line": text(target or new), "branches": new["branches"]}, root=ROOT)
-    if starting is not None and queue == default_queue():
-        status_store.append("queue", {"package": starting["name"], "line": text(starting), "branches": starting["branches"],
-                                      "started": "yes"}, root=ROOT)
+
+
+def hold_path(queue: Path) -> Path:
+    return queue.with_suffix(".hold")
+
+
+def load_hold(queue: Path) -> dict:
+    try:
+        return json.loads(hold_path(queue).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def save_hold(queue: Path, hold: dict) -> None:
+    path = hold_path(queue)
+    if not hold:
+        path.unlink(missing_ok=True)
+        return
+    fresh = path.with_name(f"{path.name}.{os.getpid()}")
+    fresh.write_text(json.dumps(hold, indent=1) + "\n")
+    fresh.replace(path)
+
+
+def holds(hold: dict) -> bool:
+    return hold.get("state") in ("asking", "stopped")
+
+
+def jobs_dir(queue: Path) -> Path:
+    return Path(os.environ.get("JOBS_DIR") or queue.parent / "jobs")
+
+
+def watched(queue: Path) -> bool:
+    import package_status
+    return package_status.job_state(WATCH_JOB, str(jobs_dir(queue))).startswith("RUNNING")
+
+
+def clock(seconds: float) -> str:
+    return time.strftime("%H:%M", time.localtime(seconds))
+
+
+def hold_text(queue: Path, package: str = "") -> str:
+    hold = load_hold(queue)
+    if not holds(hold) or package not in ("", hold["package"]):
+        return ""
+    head = f"HELD since {clock(hold['since'])} for {hold['package']}: {hold['reason']}; "
+    if hold["state"] == "stopped":
+        return head + f"no longer asking ({hold['stopped']}): `tools/landing_queue.py start` asks afresh, `start --now` goes on at once"
+    if not watched(queue):
+        return head + "its job landing-hold is gone: `tools/landing_queue.py start` renews it, `start --now` goes on at once"
+    return head + f"starts again by itself once there is room, asking until {clock(hold['until'])}; `tools/landing_queue.py start --now` goes on at once"
+
+
+def notify(queue: Path, line: str) -> None:
+    print(f"landing_queue: {line}")
+    if queue == default_queue():
+        subprocess.run([sys.executable, "-B", str(ROOT / "tools/status.py"), "notify", "package", line], cwd=ROOT, capture_output=True)
+
+
+def asking(hold: dict) -> dict:
+    now = int(time.time())
+    return {**hold, "id": str(time.time_ns()), "state": "asking", "until": now + int(os.environ.get("LANDING_HOLD_MAX") or 21600)}
+
+
+def start_watcher(queue: Path, hold: dict) -> None:
+    deadline = time.monotonic() + 10
+    while watched(queue) and time.monotonic() < deadline:
+        time.sleep(0.2)
+    jobs = jobs_dir(queue)
+    jobs.mkdir(parents=True, exist_ok=True)
+    env = {k: v for k, v in os.environ.items() if k not in OF_THE_CALLER}
+    log = jobs / f"{WATCH_JOB}.log"
+    with open(log, "w") as out:
+        subprocess.run(["bash", "-c", DETACH, "detach", str(ROOT), "bash", "-c", RECORDED, WATCH_JOB, str(ROOT), str(log),
+                        sys.executable, "-B", str(ROOT / "tools/landing_queue.py"), f"--queue={queue}", "watch", hold["id"]],
+                       cwd=ROOT, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, env={**env, "JOBS_DIR": str(jobs)})
+    deadline = time.monotonic() + 20
+    while not watched(queue) and time.monotonic() < deadline:
+        time.sleep(0.1)
+
+
+def hold_queue(queue: Path, args: list[str]) -> int:
+    if "--" not in args or args[-1] == "--":
+        print("landing_queue: hold --reason=TEXT [--key=KEY | --lock=FILE] [--after=PID] [--queued-at=NS] -- LINE...", file=sys.stderr)
+        return 2
+    at = args.index("--")
+    named = dict(word[2:].split("=", 1) for word in args[:at] if word.startswith("--") and "=" in word)
+    words = [re.sub(r"[\s*?\[\]]+", "_", word) if word.startswith("--sides-probe=") else word for word in args[at + 1:]]
+    if any(re.search(r"\s", word) for word in words):
+        print("landing_queue: a line of the queue cannot hold a word with a space in it", file=sys.stderr)
+        return 2
+    entry = parse(" ".join(words))
+    after = named.get("after", "")
+    import package_status
+    with opened(queue) as (entries, times):
+        entries[:] = [entry, *(e for e in entries if text(e) != text(entry) and not (entry.get("resume") and entry_key(e) == entry_key(entry)))]
+        times[entry_key(entry)] = int(named.get("queued-at") or time.time_ns())
+        before = load_hold(queue)
+        tries = before["tries"] + 1 if before.get("state") == "lifted" and before["package"] == entry["name"] else 1
+        hold = asking({"package": entry["name"], "reason": named.get("reason", ""), "key": named.get("key", ""), "lock": named.get("lock", ""),
+                       "after": [after, package_status.proc_start(after) if after else ""], "since": int(time.time()), "tries": tries})
+        if tries >= TRIES:
+            hold.update(state="stopped", stopped=f"the same package was refused {tries} times running")
+        save_hold(queue, hold)
+    if hold["state"] == "asking":
+        start_watcher(queue, hold)
+    said = (f"{entry['name']} did NOT START: {hold['reason']}" if hold["lock"] else f"{entry['name']} ENDED, NO SLOT at {hold['reason']}")
+    notify(queue, f"coordinator: package {said} ({clock(time.time())}); neither pass nor failure, nothing is dropped, it is first in the queue. "
+                  f"The queue is {hold_text(queue)}.")
+    return 0
+
+
+def renew(queue: Path) -> None:
+    with opened(queue):
+        hold = load_hold(queue)
+        fresh = hold.get("state") == "stopped" or (holds(hold) and not watched(queue))
+        if fresh:
+            hold = asking({**hold, "tries": 1})
+            hold.pop("stopped", None)
+            save_hold(queue, hold)
+    if fresh:
+        start_watcher(queue, hold)
+    if holds(hold):
+        print(f"landing_queue: {hold_text(queue)}")
+
+
+def ask(hold: dict) -> tuple[int, str]:
+    if hold["lock"]:
+        try:
+            with open(hold["lock"], "a") as handle:
+                fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return 1, f"{hold['lock']} is locked"
+        except OSError as error:
+            return 2, str(error)
+        return 0, ""
+    try:
+        done = subprocess.run([str(ROOT / "tools/godot_slot.sh"), f"--room={hold['key']}"], cwd=ROOT, capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.SubprocessError) as error:
+        return 2, str(error)
+    return done.returncode, (done.stdout.strip() or done.stderr.strip()).split("\n")[-1]
+
+
+def still_asking(queue: Path, ident: str) -> bool:
+    hold = load_hold(queue)
+    return hold.get("id") == ident and hold["state"] == "asking"
+
+
+def lift(queue: Path, ident: str) -> int:
+    starting = None
+    with opened(queue) as (entries, times):
+        if not still_asking(queue, ident):
+            return 0
+        save_hold(queue, {**load_hold(queue), "state": "lifted"})
+        if not entries:
+            print("landing_queue: there is room, the queue is empty")
+        elif package_running():
+            print("landing_queue: there is room; a package runs and starts the next line when it ends")
+        else:
+            starting = take_first(entries, times)
+    if starting:
+        begin(queue, *starting)
+    return 0
+
+
+def stop_asking(queue: Path, ident: str, why: str) -> int:
+    with opened(queue):
+        if not still_asking(queue, ident):
+            return 0
+        save_hold(queue, {**load_hold(queue), "state": "stopped", "stopped": why})
+    notify(queue, f"coordinator: the landing queue is {hold_text(queue)}.")
+    return 1
+
+
+def watch(queue: Path, ident: str) -> int:
+    import package_status
+    poll = float(os.environ.get("LANDING_HOLD_POLL") or 60)
+    room = failed = 0
+    while True:
+        look = time.monotonic() + poll
+        while time.monotonic() < look:
+            time.sleep(min(2.0, max(0.01, look - time.monotonic())))
+            if not still_asking(queue, ident):
+                return 0
+        hold = load_hold(queue)
+        pid, started = hold["after"]
+        if pid and started and package_status.proc_start(pid) == started:
+            code, said = 1, f"process {pid} of the refused package has not ended"
+        else:
+            code, said = ask(hold)
+        room = room + 1 if code == 0 else 0
+        failed = failed + 1 if code not in (0, 1, 3) else 0
+        if room == 2:
+            return lift(queue, ident)
+        if code == 3:
+            return stop_asking(queue, ident, f"it can never fit: {said}")
+        if failed == FAILED_ASKS:
+            return stop_asking(queue, ident, f"the question whether there is room failed {failed} times: {said}")
+        if time.time() >= hold["until"]:
+            return stop_asking(queue, ident, f"no room by {clock(hold['until'])}{f', at last: {said}' if said else ''}")
+
+
+def begin(queue: Path, entry: dict, queued_at: int) -> None:
+    if queue == default_queue():
+        status_store.append("queue", {"package": entry["name"], "line": text(entry), "branches": entry["branches"], "started": "yes"}, root=ROOT)
+    start(entry, queued_at)
+
+
+def show(queue: Path, entries: list[dict]) -> None:
+    held = hold_text(queue)
+    if held:
+        print(f"landing_queue: {held}")
+    for entry in entries:
+        print(text(entry))
+    waiting = [e for e in entries if not e["alone"]]
+    if len(waiting) > 1:
+        print(f"landing_queue: {len(waiting)} lines wait; the next package takes all of them as one "
+              f"({sum(len(e['branches']) for e in waiting)} branches, one bake)")
+
+
+def add(entries: list[dict], times: dict[str, int], new: dict) -> dict:
+    target = None if new["alone"] else next((e for e in entries if not e["alone"]), None)
+    if target is None:
+        entries.append(new)
+        times[entry_key(new)] = time.time_ns()
+        print(f"landing_queue: queued {text(new)}")
+        return new
+    merge(target, new)
+    times.setdefault(entry_key(target), time.time_ns())
+    print(f"landing_queue: batched into the waiting package: {text(target)}")
+    return target
+
+
+def absorb(entries: list[dict], rest: list[str]) -> None:
+    have = [word.split("=", 1)[1] for word in rest if word.startswith("--have=")]
+    for entry in [e for e in entries if not e["alone"]]:
+        entries.remove(entry)
+        print(f"from {entry['name']}")
+        for option in entry["options"]:
+            for prefix, kind in zip(OPTIONS, ("changelog", "order"), strict=True):
+                if option.startswith(prefix):
+                    print(f"{kind} {option[len(prefix):]}")
+        for branch in entry["branches"]:
+            if branch not in have:
+                have.append(branch)
+                print(f"branch {branch}")
+
+
+def resume(entries: list[dict], times: dict[str, int], name: str) -> None:
+    entries[:] = [e for e in entries if not (e.get("resume") and e["name"] == name)]
+    resumed = parse(f"--resume {name}")
+    entries.insert(0, resumed)
+    times[entry_key(resumed)] = time.time_ns()
+    print(f"landing_queue: first in the queue: --resume {name}")
+
+
+def began(queue: Path, entries: list[dict], name: str) -> None:
+    hold = load_hold(queue)
+    if holds(hold) and hold["package"] == name:
+        save_hold(queue, {**hold, "state": "lifted"})
+        if entries and entries[0]["name"] == name:
+            entries.pop(0)
+    entries[:] = [e for e in entries if not (e.get("resume") and e["name"] == name)]
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    words = args[:args.index("--")] if "--" in args else args
+    queue = next((Path(word.split("=", 1)[1]) for word in words if word.startswith("--queue=")), None)
+    no_start, now = "--no-start" in words, "--now" in words
+    args = [word for word in words if word not in ("--no-start", "--now") and not word.startswith("--queue=")] + args[len(words):]
+    if not args or args[0] not in COMMANDS:
+        print(__doc__, file=sys.stderr)
+        return 2
+    command, rest = args[0], args[1:]
+    if (command in ("resume", "began", "watch") and (len(rest) != 1 or rest[0].startswith("-"))) or (command == "add" and len(rest) < 2):
+        print(f"landing_queue: {command} NAME{' BRANCH...' if command == 'add' else ''}", file=sys.stderr)
+        return 2
+    new = parse(" ".join(rest)) if command == "add" else None
+    if new is not None and not new["branches"]:
+        print("landing_queue: name at least one branch", file=sys.stderr)
+        return 2
+    queue = queue or default_queue()
+    queue.parent.mkdir(parents=True, exist_ok=True)
+    if command == "hold":
+        return hold_queue(queue, rest)
+    if command == "watch":
+        return watch(queue, rest[0])
+    starting = target = None
+    with opened(queue) as (entries, times):
+        if command == "start" and now:
+            save_hold(queue, {})
+        held = holds(load_hold(queue))
+        if command == "show":
+            show(queue, entries)
+        elif command == "pop" and not held:
+            save_hold(queue, {})
+            if entries:
+                popped, queued_at = take_first(entries, times)
+                print(f"{queued_at} {text(popped)}")
+        elif command == "absorb":
+            absorb(entries, rest)
+        elif command == "began":
+            began(queue, entries, rest[0])
+        elif command == "resume":
+            resume(entries, times, rest[0])
+        elif command == "add":
+            target = add(entries, times, new)
+        if command == "start" and not entries:
+            print("landing_queue: the queue is empty")
+        elif command in ("start", "add", "resume") and not held and not no_start:
+            if not package_running():
+                starting = take_first(entries, times)
+            elif command == "start":
+                print("landing_queue: a package runs; it starts the next line when it ends")
+    if new is not None and queue == default_queue():
+        status_store.append("queue", {"package": new["name"], "line": text(target), "branches": new["branches"]}, root=ROOT)
+    if held and command in ("start", "add", "resume") and not no_start:
+        renew(queue)
     if starting is not None:
-        start(starting, starting_at)
+        begin(queue, *starting)
     return 0
 
 

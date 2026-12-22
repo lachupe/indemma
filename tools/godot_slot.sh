@@ -64,6 +64,7 @@
 # NICE (machine.conf; 0 unless set; PLAYER_NICE while the user plays) under a timeout (GODOT_SLOT_TIMEOUT, 900 s by default, 0 for none) and its exit code is returned; 124 means
 # it was timed out, 75 that no slot came within GODOT_SLOT_WAIT seconds (7200 by default; 3600 until 2026-10-07).
 # Each 75 leaves its reason in godot-slots/refused.log; `--refusal=SINCE` prints this worktree's largest since that second as KEY<tab>REASON.
+# `--room=KEY` takes nothing and says whether KEY could start once the slots' own commands have ended: 0 yes, 1 not now, 3 never, 2 no answer.
 # GODOT_SLOT_DIR names another slots directory (its queue, locks and log; the limit and stagger still come from machine.conf,
 # which a test points elsewhere with MUME_MACHINE_CONF) and GODOT_SLOT_THERMAL_DIR another /sys/class/thermal (both for
 # tests/test_godot_slot.py). The helpers it shares with the other tools are in tools/lib/machine.sh. Every Godot of the
@@ -74,7 +75,7 @@
 set -uo pipefail
 exclusive=0
 show_limit=0
-package="" package_status=0 package_wait="" refusal_since=""
+package="" package_status=0 package_wait="" refusal_since="" room=0 room_key=""
 while (( $# )); do
   case "$1" in
     --exclusive) exclusive=1; shift ;;
@@ -82,12 +83,13 @@ while (( $# )); do
     --package=*) package="${1#--package=}"; shift ;;
     --package-status) package_status=1; shift ;;
     --refusal=*) refusal_since="${1#--refusal=}"; shift ;;
+    --room=*) room=1 room_key="${1#--room=}"; shift ;;
     --package-wait) package_wait=7200; shift ;;
     --package-wait=*) package_wait="${1#--package-wait=}"; shift ;;
     *) break ;;
   esac
 done
-(( $# || show_limit || package_status )) || [[ -n "$package_wait$refusal_since" ]] || { echo "godot_slot.sh: give the command to run" >&2; exit 2; }
+(( $# || show_limit || package_status || room )) || [[ -n "$package_wait$refusal_since" ]] || { echo "godot_slot.sh: give the command to run" >&2; exit 2; }
 # The machine's settings and helpers (tools/machine.sh, tools/lib/machine.sh).
 source "$(dirname "$0")/machine.sh"
 wait_s="${GODOT_SLOT_WAIT:-7200}"
@@ -241,6 +243,7 @@ command_key() {
   echo "$key"
 }
 what="$(command_key "$@")"
+(( ! room )) || what="$room_key"
 unset GODOT_SLOT_KEY
 peaks_record="$dir/peaks.json"
 charge_gb="$godot_gb"
@@ -530,6 +533,27 @@ record() {
     "$(git rev-parse --short HEAD 2>/dev/null || echo -)" "$what" >> "$dir/runs.log" 2>/dev/null
 }
 seconds_since() { micros; awk -v a="$1" -v b="$now" 'BEGIN { printf "%.1f", (b - a) / 1000000 }'; }
+
+room_for() {
+  local charges=("$dir"/charge.*) slots=() file needs verdict
+  effective
+  if [[ -n "$budget_gb" ]]; then
+    for file in "${charges[@]}"; do [[ -e "$file" ]] && slots+=("${file##*.}"); done
+    needs="$(awk -v a="$charge_gb" -v b="$min_mem_gb" 'BEGIN { print (a > b ? a : b) }')"
+    why="$(python3 -I "$(dirname "$0")/../bake/shared/slot_charge.py" admit "$dir" "$needs" 1000000 "$reserve_gb" "$godot_gb" "$meminfo" "${slots[@]}")"
+    verdict=$?
+    case "$verdict" in
+      0|1) [[ "$verdict" == 0 || -n "$why" ]] || { echo "slot_charge.py gave no answer"; return 2; } ;;
+      3) echo "$what: $why"; return 3 ;;
+      4) echo "$what: $why"; return 1 ;;
+      *) echo "slot_charge.py gave no answer (exit $verdict)"; return 2 ;;
+    esac
+  elif ! mem_ok; then echo "under $min_mem_gb GB of memory available"; return 1; fi
+  load_ok || { echo "the load is over $max_load"; return 1; }
+  pressure_ok || { echo "the memory pressure is over PRESSURE_MAX"; return 1; }
+  thermal_ok || { echo "$hot_why"; return 1; }
+}
+if (( room )); then room_for; exit; fi
 
 note_refusal() {
   local lock why_line="${1//[$'\t\n']/ }"

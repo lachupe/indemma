@@ -822,6 +822,30 @@ class GodotSlot(unittest.TestCase):
         other = subprocess.run([HELPER, "--refusal=0"], env=self.env, cwd="/", capture_output=True, text=True)
         self.assertEqual((other.returncode, other.stdout), (1, ""), "another folder's refusals are not this one's")
 
+    def test_room_is_asked_of_the_real_rule_and_takes_nothing(self):
+        self.limit(1)
+        self.peaks(big=9000, held=4000, never=40000)
+        env = {**self.memory(12), "GODOT_SLOT_PLAYER": "0"}
+        room = lambda key, **more: subprocess.run([HELPER, f"--room=tests/{key}.gd"], cwd=self.root, env={**self.env, **env, **more},
+                                                  capture_output=True, text=True)
+        self.assertEqual(room("big").returncode, 0)
+        never = room("never")
+        self.assertEqual(never.returncode, 3, never.stdout + never.stderr)
+        self.assertIn("can never offer", never.stdout)
+        holder = self.keyed("held", 2, **env)
+        self.until_logged("held", "start")
+        self.assertEqual(room("big").returncode, 0, "the slots' own command ends")
+        self.memory(5)
+        low = room("big")
+        self.assertEqual(low.returncode, 1, low.stdout + low.stderr)
+        self.assertIn("5.0 GB available", low.stdout)
+        self.assertEqual(room("small", GODOT_SLOT_GB="1", GODOT_SLOT_MEM_GB="6").returncode, 1, "the floor holds for a small job")
+        self.assertEqual(room("small", GODOT_SLOT_GB="1").returncode, 0)
+        self.assertEqual(self.waiting(), [])
+        self.finish(holder)
+        self.assertEqual(len((self.slots / "runs.log").read_text().splitlines()), 1)
+        self.assertFalse((self.slots / "refused.log").exists())
+
     def test_the_refusals_kept_are_the_last_fifty(self):
         log = self.slots / "refused.log"
         log.write_text("".join(f"{n}\t/w\t1\tk\twhy\n" for n in range(60)))

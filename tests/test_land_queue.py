@@ -1,3 +1,4 @@
+import fcntl
 import os
 import shutil
 import signal
@@ -24,6 +25,7 @@ REAL_FILES = (
     "tools/lib/stale_tools.sh",
     "tools/lib/job.sh",
     "tools/lib/detach.sh",
+    "tools/package_status.py",
     "tools/gate_results.py",
     "tools/changelog_add.py",
     "tools/changelog_roll.py",
@@ -38,7 +40,7 @@ REAL_FILES = (
 REAL_FILES = tuple(dict.fromkeys((*REAL_FILES, *(str(p.relative_to(ROOT)) for p in (ROOT / "tools").glob("status*.py")))))
 
 STUBS = {
-    "tools/status.py": "import sys\n",
+    "tools/status.py": 'import os, sys\nif sys.argv[1] == "notify":\n    open(os.environ["NOTICES"], "a").write(" ".join(sys.argv[2:]) + "\\n")\n',
     "tools/sync_checkout.sh": "#!/usr/bin/env bash\nexit 0\n",
     "tools/place_by_hand.py": "import sys\n",
     "tools/preflight.sh": "#!/usr/bin/env bash\nexit 0\n",
@@ -69,6 +71,7 @@ STUBS = {
         'while [[ -e "$HOLD_DIR/$br" ]]; do sleep 0.05; done\n'
         'status=0\n'
         '[[ -e "$FAIL_DIR/$br" ]] && status=1\n'
+        'if [[ -n "${STUB_NEEDS_SLOT:-}" ]]; then GODOT_SLOT_WAIT=0 GODOT_SLOT_KEY=tests/x.gd tools/godot_slot.sh true || status=$?; fi\n'
         'python3 tools/gate_results.py record --kind=stub --status="$status" --line="stub gate" '
         '--checks-failed=0 --named="" --phase="${GATE_PHASE:-}" > /dev/null || exit 1\n'
         'echo "end:$br" >> "$EVENT_LOG"\n'
@@ -153,6 +156,7 @@ class LandQueueOrderTest(unittest.TestCase):
             WORKTREE_READY_SKIP="1",
             LAND_EMAIL="t@t",
             EVENT_LOG=str(self.event_log),
+            NOTICES=str(self.tmp / "notices"),
             HOLD_DIR=str(self.hold_dir),
             FAIL_DIR=str(self.fail_dir),
             GIT_AUTHOR_NAME="t",
@@ -344,6 +348,113 @@ class LandQueueOrderTest(unittest.TestCase):
 
         ev = self.events()
         self.assertLess(ev.index("end:fix-a"), ev.index("start:land-p2"), ev)
+
+    def memory(self, gb):
+        fresh = self.tmp / "meminfo.new"
+        fresh.write_text(f"MemTotal:       31457280 kB\nMemAvailable:   {int(gb * 1048576)} kB\n")
+        fresh.rename(self.tmp / "meminfo")
+
+    def needs_a_slot(self, gb, poll="0.2"):
+        (self.tmp / "no-zones").mkdir()
+        self.memory(gb)
+        self.env.update(STUB_NEEDS_SLOT="1", GODOT_SLOT_MEMINFO=str(self.tmp / "meminfo"), GODOT_SLOT_MEM_GB="6", GODOT_SLOT_LOAD="0",
+                        GODOT_SLOT_THERMAL_DIR=str(self.tmp / "no-zones"), GODOT_SLOT_PRESSURE=str(self.tmp / "none"), GODOT_SLOT_PLAYER="0",
+                        LANDING_HOLD_POLL=poll)
+
+    def queued(self):
+        queue = self.storage / "landing-queue.txt"
+        return queue.read_text().splitlines() if queue.exists() else []
+
+    def notices(self):
+        path = self.tmp / "notices"
+        return path.read_text().splitlines() if path.exists() else []
+
+    def steps(self, name):
+        log = self.storage / "packages" / name / "steps.log"
+        return log.read_text() if log.exists() else ""
+
+    def ended(self, process, code):
+        out, err = process.communicate(timeout=120)
+        self.assertEqual(process.returncode, code, out + err)
+
+    def test_a_package_without_a_slot_holds_the_queue_and_all_land_once_there_is_room(self):
+        for name in "abc":
+            self.make_branch("fix/" + name, name + ".txt")
+        (self.storage / "landing-queue.txt").write_text("pb --alone fix/b\npc --alone fix/c\n")
+        self.needs_a_slot(2)
+        self.ended(self.start_package("pa", "--alone", "fix/a"), 75)
+        self.assertEqual(self.queued(), ["--resume pa", "pb --alone fix/b", "pc --alone fix/c"])
+        self.assertIn("under 6 GB of memory available", self.steps("pa"))
+        self.assertNotIn("FAILED", self.steps("pa"))
+        time.sleep(1.5)
+        self.assertEqual(self.steps("pb") + self.steps("pc"), "")
+        self.assertIn("HELD since", self.queue_package("show")[0])
+        said = [line for line in self.notices() if "NO SLOT" in line]
+        self.assertEqual(len(said), 1, self.notices())
+        self.assertIn("start --now", said[0])
+        self.memory(12)
+        wait_until(lambda: "LANDED" in self.steps("pc"), 120, "pc landed")
+        for name in ("pa", "pb"):
+            self.assertIn("LANDED", self.steps(name))
+        wait_until(lambda: not (self.storage / "landing-queue.hold").exists(), what="the hold's record is gone")
+        self.assertEqual(self.queued(), [])
+        self.assertEqual([line for line in self.notices() if "NO SLOT" in line], said)
+
+    def test_a_red_package_starts_the_next_as_before(self):
+        for name in "ab":
+            self.make_branch("fix/" + name, name + ".txt")
+        (self.storage / "landing-queue.txt").write_text("pb --alone fix/b\n")
+        (self.fail_dir / "land-pa").touch()
+        self.ended(self.start_package("pa", "--alone", "fix/a"), 1)
+        self.assertIn("FAILED: land.sh exit 1", self.steps("pa"))
+        wait_until(lambda: "LANDED" in self.steps("pb"), 120, "pb landed")
+        self.assertFalse((self.storage / "landing-queue.hold").exists())
+
+    def test_a_held_package_resumed_by_hand_runs_once_and_its_end_starts_the_next(self):
+        for name in "ab":
+            self.make_branch("fix/" + name, name + ".txt")
+        (self.storage / "landing-queue.txt").write_text("pb --alone fix/b\n")
+        self.needs_a_slot(2, poll="600")
+        self.ended(self.start_package("pa", "--alone", "fix/a"), 75)
+        self.memory(12)
+        self.ended(self.start_package("--resume", "pa"), 0)
+        wait_until(lambda: "LANDED" in self.steps("pb"), 120, "pb landed")
+        self.assertEqual(self.steps("pa").count("RESUME at"), 1)
+        self.assertEqual(self.queued(), [])
+
+    def test_a_shared_checkout_with_an_older_queue_tool_starts_nothing_and_the_notice_says_how_to_go_on(self):
+        for name in "ab":
+            self.make_branch("fix/" + name, name + ".txt")
+        (self.storage / "landing-queue.txt").write_text("pb --alone fix/b\n")
+        older = self.home / "tools/landing_queue.py"
+        older.write_text(older.read_text().replace(', "hold", "began", "watch")', ")"))
+        self.needs_a_slot(2)
+        self.ended(self.start_package("pa", "--alone", "fix/a"), 75)
+        time.sleep(1)
+        self.assertEqual(self.queued(), ["pb --alone fix/b"])
+        self.assertEqual(self.steps("pb"), "")
+        said = [line for line in self.notices() if "NO SLOT" in line]
+        self.assertEqual(len(said), 1, self.notices())
+        self.assertIn("could not be held", said[0])
+        self.assertIn("tools/land_package.sh --resume pa", said[0])
+
+    def test_a_package_whose_wait_for_the_bake_lock_ran_out_is_back_first_and_lands_once_it_is_free(self):
+        for name in "ab":
+            self.make_branch("fix/" + name, name + ".txt")
+        (self.storage / "landing-queue.txt").write_text("pa --alone fix/a\npb --alone fix/b\n")
+        self.env.update(PACKAGE_LOCK_WAIT="1", LANDING_HOLD_POLL="0.2")
+        with open(self.storage / "bake.lock", "a") as bake:
+            fcntl.flock(bake, fcntl.LOCK_EX)
+            self.queue_package("start")
+            wait_until(lambda: (self.storage / "landing-queue.hold").exists(), 60, "the hold")
+            wait_until(lambda: self.notices(), what="the notice")
+            time.sleep(1)
+            self.assertEqual(self.queued(), ["pa --alone fix/a", "pb --alone fix/b"])
+            self.assertEqual(len(self.notices()), 1)
+            self.assertIn("pa did NOT START: the bake lock was not free within 1 s", self.notices()[0])
+            self.assertEqual(self.steps("pa") + self.steps("pb"), "")
+        wait_until(lambda: "LANDED" in self.steps("pb"), 120, "pb landed")
+        self.assertIn("LANDED", self.steps("pa"))
 
     def test_landing_queue_pop_preserves_enqueue_time_across_batching(self):
         queue = self.tmp / "q.txt"

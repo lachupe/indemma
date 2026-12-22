@@ -3,13 +3,19 @@
     python3 -m unittest tests.test_landing_queue
 """
 import os
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import landing_queue  # noqa: E402
+import package_status  # noqa: E402
 
 
 class LandingQueue(unittest.TestCase):
@@ -18,13 +24,27 @@ class LandingQueue(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.queue = Path(self.tmp.name) / "landing-queue.txt"
 
-    def run_tool(self, *args, running=True):
+    def quiet(self):
+        return {"JOBS_DIR": str(Path(self.tmp.name) / "jobs"), "GODOT_SLOT_DIR": str(Path(self.tmp.name) / "slots"), "GODOT_SLOT_LOAD": "0",
+                "GODOT_SLOT_GB": "0", "GODOT_SLOT_MEM_GB": "6", "GODOT_SLOT_MEMINFO": str(Path(self.tmp.name) / "meminfo"),
+                "GODOT_SLOT_THERMAL_DIR": self.tmp.name, "GODOT_SLOT_PRESSURE": "/nonexistent", "GODOT_SLOT_PLAYER": "0",
+                "LANDING_HOLD_POLL": "0.2"}
+
+    def memory(self, gb):
+        fresh = Path(self.tmp.name) / "meminfo.new"
+        fresh.write_text(f"MemTotal: 31457280 kB\nMemAvailable: {int(gb * 1048576)} kB\n")
+        fresh.rename(Path(self.tmp.name) / "meminfo")
+
+    def hold(self, *line, **more):
+        return self.run_tool("hold", "--reason=x needs 7.5 GB", "--key=tests/x.gd", "--", *(line or ("--resume", "p")), **more)
+
+    def run_tool(self, *args, running=True, **more):
         """A package runs unless `running` is False; a start writes its arguments to started.txt instead of landing."""
         self.started = Path(self.tmp.name) / "started.txt"
         recorder = Path(self.tmp.name) / "record.sh"
         recorder.write_text(f'#!/bin/sh\necho "$@" >> {self.started}\n')
         recorder.chmod(0o755)
-        env = {**os.environ, "LANDING_QUEUE_STATUS": "true" if running else "false", "LANDING_QUEUE_START": str(recorder)}
+        env = {**os.environ, "LANDING_QUEUE_STATUS": "true" if running else "false", "LANDING_QUEUE_START": str(recorder), **self.quiet(), **more}
         done = subprocess.run([sys.executable, str(ROOT / "tools/landing_queue.py"), f"--queue={self.queue}", *args],
                               capture_output=True, text=True, env=env)
         self.assertEqual(done.returncode, 0, done.stderr)
@@ -90,6 +110,128 @@ class LandingQueue(unittest.TestCase):
         self.assertEqual(self.queue.read_text(), "--resume hand774b\n")
         self.run_tool("start", running=False)
         self.assertEqual(self.wait_started(), ["--resume hand774b"])
+
+    def test_a_held_resume_line_keeps_every_option_when_the_queue_is_written_back(self):
+        self.memory(2)
+        self.queue.write_text("m1 fix/a\n--resume p\n")
+        self.hold("--resume", "p", "--changelog-file=/x/c.md", "--spec-order=/o.txt", "--sides-probe=warn:two words", "--bake-from=6e", "--bake-manual")
+        self.run_tool("add", "m2", "fix/b")
+        first = "--resume p --changelog-file=/x/c.md --spec-order=/o.txt --sides-probe=warn:two_words --bake-from=6e --bake-manual"
+        self.assertEqual(self.queue.read_text().splitlines(), [first, "m1 fix/a fix/b"])
+
+    def test_nothing_starts_while_the_queue_is_held_until_start_now(self):
+        self.memory(2)
+        said = self.hold(running=False)
+        self.assertIn("NO SLOT at x needs 7.5 GB", said[0])
+        for command in (("add", "m1", "fix/a"), ("start",), ("resume", "q")):
+            said = self.run_tool(*command, running=False)
+            self.assertTrue(any("HELD since" in line for line in said), said)
+        self.assertEqual(self.run_tool("pop", running=False), [])
+        self.assertFalse(self.started.exists())
+        self.assertIn("asking until", self.run_tool("show")[0])
+        self.run_tool("start", "--now", running=False)
+        self.assertEqual(self.wait_started(), ["--resume q"])
+        self.assertEqual(self.run_tool("show"), ["--resume p", "m1 fix/a"])
+
+    def test_room_lifts_the_hold_and_starts_the_first_line_or_leaves_it_to_a_running_package(self):
+        self.memory(2)
+        self.hold(running=False)
+        time.sleep(1)
+        self.assertFalse(self.started.exists())
+        self.memory(12)
+        self.assertEqual(self.wait_started(), ["--resume p"])
+        self.assertEqual(self.queue.read_text(), "")
+        self.started.unlink()
+        self.hold(running=True)
+        for _ in range(100):
+            if not self.run_tool("show")[0].startswith("landing_queue: HELD"):
+                break
+            time.sleep(0.1)
+        self.assertEqual(self.run_tool("show"), ["--resume p"])
+        self.assertFalse(self.started.exists())
+        self.assertRegex(self.run_tool("pop")[0], r"^\d+ --resume p$")
+
+    def test_a_hold_whose_job_was_killed_says_so_and_start_renews_it(self):
+        self.memory(2)
+        self.hold(running=False)
+        jobs = Path(self.tmp.name) / "jobs"
+        pid = int((jobs / "landing-hold.job").read_text().split()[0])
+        os.kill(pid, signal.SIGTERM)
+        for _ in range(100):
+            if (jobs / "landing-hold.status").exists():
+                break
+            time.sleep(0.1)
+        self.assertIn("its job landing-hold is gone", self.run_tool("show")[0])
+        self.assertIn("asking until", self.run_tool("start", running=False)[0])
+        self.memory(12)
+        self.assertEqual(self.wait_started(), ["--resume p"])
+
+    def refuse(self, name="p"):
+        with mock.patch.object(landing_queue, "start_watcher"), mock.patch.object(landing_queue, "watched", return_value=True), \
+                mock.patch.object(landing_queue, "notify", lambda _queue, line: self.notices.append(line)):
+            landing_queue.hold_queue(self.queue, ["--reason=no room", "--", "--resume", name])
+        return landing_queue.load_hold(self.queue)
+
+    def asked(self, *answers, seconds=21600):
+        pending = iter(answers)
+        hold = landing_queue.load_hold(self.queue)
+        landing_queue.save_hold(self.queue, {**hold, "until": time.time() + seconds})
+        with mock.patch.object(landing_queue, "ask", side_effect=pending), mock.patch.object(landing_queue, "begin") as begin, \
+                mock.patch.object(landing_queue, "package_running", return_value=False), mock.patch.object(landing_queue, "watched", return_value=True), \
+                mock.patch.object(landing_queue, "notify", lambda _queue, line: self.notices.append(line)), \
+                mock.patch.dict(os.environ, LANDING_HOLD_POLL="0.01"):
+            code = landing_queue.watch(self.queue, hold["id"])
+        return code, list(pending), begin.call_count
+
+    def test_the_job_wants_room_twice_running_and_gives_up_with_one_notice_each_time(self):
+        yes, no, never, broken = (0, ""), (1, "2 GB available"), (3, "it has 30 GB"), (2, "no answer")
+        self.notices = []
+        self.refuse()
+        self.assertEqual(self.asked(yes, no, yes, broken, yes, yes), (0, [], 1))
+        for answers, seconds, why in (((no, never), 600, "it can never fit: it has 30 GB"), ((no, no), 0, "at last: 2 GB available"),
+                                      ((broken, broken, no, *[broken] * 5), 600, "failed 5 times: no answer")):
+            with self.subTest(why=why):
+                landing_queue.save_hold(self.queue, {})
+                self.refuse()
+                self.notices.clear()
+                self.assertEqual(self.asked(*answers, seconds=seconds)[::2], (1, 0))
+                self.assertEqual(len(self.notices), 1)
+                self.assertIn(why, self.notices[0])
+                self.assertIn("start --now", self.notices[0])
+                self.assertEqual(landing_queue.load_hold(self.queue)["state"], "stopped")
+
+    def test_the_third_refusal_running_of_one_package_stops_the_asking_and_another_ending_counts_anew(self):
+        self.notices = []
+        yes = (0, "")
+        for tries in (1, 2):
+            self.assertEqual((self.refuse()["tries"], self.asked(yes, yes)[0]), (tries, 0))
+        third = self.refuse()
+        self.assertEqual((third["tries"], third["state"]), (3, "stopped"))
+        self.assertEqual(len(self.notices), 3)
+        self.assertIn("refused 3 times running", self.notices[-1])
+        landing_queue.save_hold(self.queue, {**third, "state": "lifted"})
+        self.run_tool("pop")
+        self.assertEqual(self.refuse()["tries"], 1)
+
+    def test_a_package_that_begins_by_hand_takes_its_own_waiting_line_out(self):
+        self.notices = []
+        self.queue.write_text("m1 fix/a\n")
+        self.refuse()
+        self.run_tool("began", "other")
+        self.assertEqual(landing_queue.load_hold(self.queue)["state"], "asking")
+        self.run_tool("began", "p")
+        self.assertEqual(landing_queue.load_hold(self.queue)["state"], "lifted")
+        self.assertEqual(self.queue.read_text(), "m1 fix/a\n")
+
+    def test_the_package_status_of_a_held_package_names_the_hold(self):
+        self.notices = []
+        self.refuse()
+        folder = Path(self.tmp.name) / "packages/p"
+        folder.mkdir(parents=True)
+        (folder / "steps.log").write_text("== 10:00 merged fix/a\n== 10:02 NO SLOT: land.sh exit 75 (land.log): no room\n")
+        with mock.patch.dict(os.environ, self.quiet()):
+            said = package_status.status("p", self.tmp.name, str(Path(self.tmp.name) / "jobs"))
+        self.assertIn("the queue is HELD since", said["next"])
 
     def test_absorb_of_an_empty_queue_is_nothing(self):
         self.assertEqual(self.run_tool("absorb"), [])

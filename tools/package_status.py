@@ -26,6 +26,7 @@ import re
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared import paths  # noqa: E402
@@ -280,10 +281,14 @@ def status(name, storage=None, jobs=None, slots=None, now=None):
     out['attempts'] = attempts
     if out['state'] == 'running':
         out['waits'] = waits(name, folder, slots if slots is not None else slots_dir(), time.time() if now is None else now, attempts)
+    held = ''
+    if out['state'] == 'no-slot':
+        import landing_queue
+        held = landing_queue.hold_text(Path(storage) / 'landing-queue.txt', name)
     out['next'] = {'running': 'running: tools/wait_for.sh package-%s' % name,
                    'landed': 'landed: nothing to do',
                    'failed': 'tools/land_package.sh --resume %s [BRANCH...]  (BRANCH: the fix branches; --dry-run first shows the steps)' % name,
-                   'no-slot': 'tools/land_package.sh --resume %s  (no slot or no memory came: neither pass nor failure, every branch is kept)' % name,
+                   'no-slot': 'the queue is %s' % held if held else 'tools/land_package.sh --resume %s  (no slot or no memory came: neither pass nor failure, every branch is kept)' % name,
                    'interrupted': 'tools/land_package.sh --resume %s [BRANCH...]  (the run died without a FAILED line; no failed-phase, so it redoes from the landing step)' % name,
                    }.get(out['state'], 'unknown: no resume from here. The run may still be live where it started: ask on its host '
                          '(tools/status.py board, tools/wait_for.sh package-%s), or read %s by hand' % (name, folder))
