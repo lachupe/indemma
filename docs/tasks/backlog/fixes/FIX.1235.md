@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit worker"
 verification: {"test": "test_house_lab, test_lab_town, test_lab_far pass with no WALL_DEPTH alias and a custom-wall-depth family fixture"}
 topic_plan: "self"
 fast_check: "pytest tests/test_house_lab.py tests/test_lab_town.py tests/test_lab_far.py"
 deep_check: "tests/run_all.sh house_lab_town_smoke"
+implementers: ["House kit worker"]
+stage: "in-progress"
+branch: "fix/1235-wall-depth-1223"
+worktree: "mume3d-fix1235"
+assignment: {"session": "House kit worker", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-fix1235", "branch": "fix/1235-wall-depth-1223", "started": "2026-12-22T23:55:48Z"}
 ---
 
 # FIX.1235 — House lab: a kit's wall depth and post projection kept in two places
