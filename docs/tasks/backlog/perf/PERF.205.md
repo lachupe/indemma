@@ -10,12 +10,11 @@ verification: {"scenario": "No frame over 33 ms in the walk of 2026-12-22 comes 
 topic_plan: "self"
 fast_check: "a smoke that counts decodes after loading, red on the old behaviour"
 deep_check: "the drawn walk zz_walk_probe with probe-scopes, before and after, asked of Performance"
+implementers: ["8004668e-4546-4b5e-8a72-65a2610cf202", "Claude fixer PERF.205", "a83f15eb-1ea2-4c76-b3b5-5c170db14641", "worker-fixer-PERF.205-120894d1", "worker-fixer-PERF.205-ffc339ba"]
 stage: "in-progress"
-branch: "perf/205-no-long-step-frames"
+branch: "perf/205-first-use-pauses"
 worktree: "mume3d-worldstore"
-assignment: {"session": "worker-fixer-PERF.205-ffc339ba", "name": "Claude fixer PERF.205", "machine": "archalpha", "worktree": "mume3d-worldstore", "branch": "perf/205-no-long-step-frames", "started": "2026-12-22T06:27:27Z"}
-implementers: ["Claude fixer PERF.205", "a83f15eb-1ea2-4c76-b3b5-5c170db14641", "worker-fixer-PERF.205-ffc339ba"]
-review: {"reviewer": "fresh Opus indemma-reviewer", "model": "opus", "day": "2026-12-22", "sha": "2fe6ad6647", "verdict": "land", "check": ["body_ties_worker_smoke"], "measured": "longest pool step median 17.6 ms (max 107.9), 2.5 ms (max 14.2), headless, without the first library body", "remaining": "prop dressing, wall tiles under the body, first library body, drawn walk", "source": "branch-review-2.md of the PERF.205 fixer's scratch", "topic": {}, "recorded_by": "worker-fixer-PERF.205-ffc339ba"}
+assignment: {"session": "worker-fixer-PERF.205-120894d1", "name": "Claude fixer PERF.205", "machine": "archalpha", "worktree": "mume3d-worldstore", "branch": "perf/205-first-use-pauses", "started": "2026-12-22T09:45:13Z"}
 ---
 
 # PERF.205 — A step never holds one frame over 33 ms: creature bodies, model files read in play, wall tiles under the body, prop dressing
