@@ -35,6 +35,13 @@ and "a darker wood roof". The grey slate with curved eaves was the user's earlie
 - Look first: the buildings stay where they are; fewer, larger buildings and the valley's terraces come after the user sees it.
 - This comes before Rivendell's icon (goal A, ADR 0154's order unchanged: Rivendell is still the last city).
 
+- **The great house is a white stone shell with a wooden heart** (the user, 2026-12-22, of three pictures of its court: "Go for C then"). Outside: walls,
+  piers, arches, the balcony with its posts and balustrade are smooth white stone with carved leaves and vines; wood only in the window frames (honey oak), the
+  struts and the underside of the eaves (dark). Inside: oak and pine panels, pale unless the room's words say dark; a room whose words name stone, marble or
+  velvet keeps it. The northern part stays pavilions on raised walks with one brown stone entrance and tower. Rooms and quotes: indemma-knowledge
+  `readings/rivendell-2026-12-22` (walls.md, rules R1 to R5; pictures/c-stone-outside-wood-inside.jpg). The game takes the materials and forms, not the
+  picture's amount of carving.
+
 ## Why
 The words of Rivendell's rooms describe an airy house of white stone and wood among gardens, not a walled town; the user judged
 today's look against them.
