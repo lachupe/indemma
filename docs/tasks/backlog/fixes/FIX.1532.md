@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-22
+
+Review's points mended @ 26c8b1fabd on fix/named-openings-1532-1222, with FIX.1525 under it. Nothing run.
