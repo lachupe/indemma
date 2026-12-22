@@ -177,15 +177,16 @@ static func fence_side(catalogue: MapCatalogue, edge: String, room: String) -> i
 		return -1
 	for face: Array in faces:
 		var id := str(face[0])
-		var side := int(face[1])
+		var side := TypedRead.int_val(face[1])
 		if side < 0 or not layout.rooms.has(id) or not is_equal_approx(layout.scale_of(id), 1.0) or BakedRooms.sky(catalogue, id) != BakedRooms.OPEN:
 			return -1
 		if not ExitRule.of_room(catalogue.rooms, id, Grid.SIDES[side]).is_empty():
 			return -1
 		if id == room:
 			found = side
-	if int(faces[0][1]) != (int(faces[1][1]) + 2) % 4 \
-			or RectIndex.stretch_between(layout.rect_of(str(faces[0][0])), layout.rect_of(str(faces[1][0])), int(faces[0][1])) == Vector2.ZERO:
+	var near := TypedRead.int_val(faces[0][1])
+	if near != (TypedRead.int_val(faces[1][1]) + 2) % 4 \
+			or RectIndex.stretch_between(layout.rect_of(str(faces[0][0])), layout.rect_of(str(faces[1][0])), near) == Vector2.ZERO:
 		return -1
 	return found
 
