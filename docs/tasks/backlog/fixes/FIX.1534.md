@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request
+
+The user in play, 2026-12-22, version 0.3.0, at Under the Bridge (11595), verbatim: "Somehow I cannot "unclick" the left mouse. In high viev every mouse move panes the map" | Request | Room | Words | Picture | | --- | --- | --- | --- | | 64000360554edf060e551e2d485824b1 | 11595 | Somehow I cannot "unclick" the left mouse. In high viev every mouse move panes the map | <keep>/finds/request-pictures/64000360554edf060e551e2d485824b1.webp | Capture rooms: 11595 Done when: releasing the left button always ends the drag.
