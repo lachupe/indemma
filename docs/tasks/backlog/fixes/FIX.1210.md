@@ -1,7 +1,7 @@
 ---
 id: "FIX.1210"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"test": "tests/test_code_ran.py Spool green: a half-written spool
 topic_plan: "self"
 fast_check: "python3 -m pytest tests/test_code_ran.py -k Spool"
 deep_check: "coordinator resume of bake1217i reruns step 7s clean"
-implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
 landed: "2d07a3fd5890 2026-12-17"
-stage: "live"
-branch: "fix/1210-spool-race-1217"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
+review: {"reviewer": "fresh reviewer (not named)", "day": "2026-12-17", "sha": "2d07a3fd58", "verdict": "land", "check": ["test_code_ran.py"], "source": "status board, message 98db0a36c99a, from Coordinator 219439df2a09", "landed": "2d07a3fd5890 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1210 — The code-ran spool is read while forked workers still write it: a half-written line fails the step
@@ -53,3 +51,13 @@ Blockers / unverified: the deep check (resume of bake1217i at step 7s) is the co
 ## Independent review
 
 Reviewer: a fresh reviewer, 2026-12-17. Judged SHA: 2d07a3fd58. That is the landed commit. Verdict: LAND. Original: status board, message 98db0a36c99a, from Coordinator 219439df2a09.
+
+## Independent review 2026-12-17 · 2d07a3fd58 · fresh reviewer (not named)
+
+- reviewer: fresh reviewer (not named)
+- day: 2026-12-17
+- sha: 2d07a3fd58
+- verdict: land
+- check: test_code_ran.py
+- source: status board, message 98db0a36c99a, from Coordinator 219439df2a09
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
