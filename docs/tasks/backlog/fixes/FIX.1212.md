@@ -1,22 +1,22 @@
 ---
 id: "FIX.1212"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Big Stabilization"
+owner: "unassigned"
 worker_size: "medium"
 verification: {"test": "tests/test_land_package.py passes, with the clean-merge case red before the fix"}
 topic_plan: "self"
 fast_check: "tests/test_land_package.py: a clean merge with stale lists is regenerated, a resume merges main first"
 deep_check: "The next multi-branch package lands without a merge-artifact red"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "baking"
-branch: "fix/1212-package-merge-1221@3b1afde87d"
-worktree: "mume3d-f1212"
-stage_note: "package fix1212a"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1212", "branch": "fix/1212-package-merge-1221@3b1afde87d", "started": "2026-12-22T01:48:46Z"}
+landed: "3b1afde87d6d 2026-12-22"
+proven: "58274cf776d8 2026-12-22 test_fact_owners.py,test_land_package.py,test_tiers_declared.py"
+proof_landing: "3b1afde87d6d 2026-12-22"
+stage: "live"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1212"
 ---
 
 # FIX.1212 — A bake package merge regenerates the shared generated lists, and a resume merges origin/main first
