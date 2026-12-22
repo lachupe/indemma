@@ -72,11 +72,12 @@ Fact and owner: run `tools/facts.py who shell_facts.gd` and `who room_fill.gd`; 
 ## Handoff / resume
 
 Updated: 2026-12-22
-Commit: perf/167-wall-facts-packed @ ada369779c0ff94e6befc696d84df0fc54d2d665, pushed, on main 9bb3d5e71c; no bake needed
-Implemented: `WallColumns` and `RoomWalls`; the record a room is deleted and forbidden in the facts registry (`room_shell.facts`)
-Validation: room_tiles, structure_dial, unclaimed_strips, place_envelope and architecture smokes pass on 42ea775f0f; ada369779c after it changes only one switch's description text. No gate result: the landing gate was stopped while it waited for a token (gate freeze, 2026-12-22 02:39)
-Next action: Performance has the commits after 18430d4ec3 reviewed and sends the hand-over; the laptop's pictures and East of Bree walk go to Performance
-Blockers / unverified: the same look; `fill.ladder` on a drawn walk; the landing gate. The commit already carries `Fixes: PERF.167`: if a picture differs or the walk is slower, the ticket must not close by it
+Commit: perf/167-wall-facts-packed @ 312859c26b6376058016f608087a2b556b52b851, pushed, main 4d94045b67 merged in; no bake needed. Performance handed it to the coordinator
+Implemented: `WallColumns` and `RoomWalls`; main's `deck_ways` (FIX.752) is a kept fact in the packed rows, remade after a find by the same rule; ADR 0464 rule 16 says why a row is rewritten; the switch's text calls its 80 MB an estimate
+Validation, on 312859c26b (logs `<storage>/perf/world-store-1221/perf167/merge-1222`): import, scripts_compile, room_tiles, structure_dial, unclaimed_strips, place_envelope, doors, architecture, bridge_placeholders and bridge_deck_crowd pass. instance_cache: the first run had two failed checks (rooms not kept) while the cache shrank for lack of memory and was cut by the slot limit; the rerun passed all 53 checks; not run on main. segments (parked) fails, with the same 15 failed checks on main 4d94045b67
+Review: a fresh Opus agent on the merge 3f85e34450, by reading: LAND WITH NOTES, no fault (review.md in that folder). 312859c26b after it adds two readers to the facts registry only and was not reviewed
+Next action: the coordinator lands it; the pictures and the drawn walk stay with Performance
+Blockers / unverified: the same look; `fill.ladder` on a drawn walk; the landing gate; the heap after the merge (`deck_ways` adds about 1.4 MB by calculation); kept against made on demand for a real `deck_ways` over all rooms (the 29,987-room comparison is older than the merge, and room_tiles has no bridge). ada369779c carries `Fixes: PERF.167`, but acceptance 4 and 5 are open: no closing review is recorded, so that the ticket stays open
 
 ## Design of the changed-rooms layer, 2026-12-21
 

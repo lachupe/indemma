@@ -12,39 +12,29 @@ verification: {}
 # FIX.1468 — An overlay edit in the editor leaves the room's kept wall facts as they were
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the review of PERF.167's merge, note 4, 2026-12-22; Performance asked for the ticket the same day, citing the user's rule that a hand edit that does not count somewhere is a fault.
+Outcome: an overlay edit in the editor counts in the room's kept wall facts at once: floor, own wear, side kits and deck arms.
+Depends on: none. Related: FIX.1021, PERF.167.
+Constraints: ADR 0464 rule 16 (a changed room is rewritten in its own row); one rule for unmaking rows, no second path.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `room_shell.facts`, src/runtime/rooms/shell_facts.gd:ShellFacts; `bridge.deck_arms`, src/runtime/rooms/deck_arms.gd:ways_of
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After an overlay edit, its undo and its redo, the kept facts of the room and the rooms beside it equal `ShellFacts.of`.
+- A deck added or taken away in the editor shows its new arms without a restart.
+- Rooms the edit does not touch keep their rows.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Fast: a case in tests/room_tiles_smoke.gd that edits the overlay and compares kept facts with the ones made on demand.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Implemented: nothing yet
+Next action: reproduce it with that test case, then change the cause
+Blockers / unverified: found by reading, not reproduced
 
 ## Found 2026-12-22, by the review of PERF.167's merge (by reading, not reproduced)
 
