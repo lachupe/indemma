@@ -1,7 +1,7 @@
 ---
 id: "FIX.1282"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"test": "Opaque palette shaders declare zero instance uniforms so
 topic_plan: "self"
 fast_check: "tests/storey_rendering_smoke.gd + tests/shell_open_smoke.gd"
 deep_check: "quick_gate --landing"
-implementers: ["agy-ca702afd"]
 landed: "9b020e7974be 2026-12-19"
-stage: "live"
-branch: "fix/1282-palette-instance-uniform-overflow-1219@9b020e7974be145018fb303084fc11c04e22b89c"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 138ff072 (Antigravity subagent)", "day": "2026-12-19", "sha": "9b020e7974", "verdict": "land", "check": ["shader_compile_smoke", "storey_rendering_smoke"], "source": "reviewer's own transcript, Antigravity session 138ff072 (verdict PASS); it judged the diff of 9b020e7974, compared line by line on 2026-12-22", "landed": "9b020e7974be 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1282 — instance uniform cut_y in palette.gdshaderinc overflows Godot instance uniform buffer on cached rooms (FIX.1247 regression)
@@ -58,3 +56,13 @@ Blockers / unverified: <explicit, or none>
 ## Independent review
 
 Reviewer: indemma-reviewer, 2026-12-19. Handed over at 9b020e7974; the message names no separate SHA for the review. That is the landed commit. Verdict: LAND. The SHA is from the same coordinator's note of 10:07, which repeats the verdict. Original: status board, message db18ef2a1603, from Coordinator bb4ec49e90b1.
+
+## Independent review 2026-12-19 · 9b020e7974 · fresh reviewer 138ff072 (Antigravity subagent)
+
+- reviewer: fresh reviewer 138ff072 (Antigravity subagent)
+- day: 2026-12-19
+- sha: 9b020e7974
+- verdict: land
+- check: shader_compile_smoke, storey_rendering_smoke
+- source: reviewer's own transcript, Antigravity session 138ff072 (verdict PASS); it judged the diff of 9b020e7974, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
