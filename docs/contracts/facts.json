@@ -14167,6 +14167,26 @@
    "state": "settled"
   },
   {
+   "id": "landing.place",
+   "sees": "where an unlanded branch is on the status board: planned, handed over, in a package, named in a request to read, inside another branch or not handed over",
+   "stage": "status board",
+   "owner": "tools/status_landings.py:where",
+   "record": "",
+   "readers": [
+    "tools/status_board.py",
+    "tools/status_page.py",
+    "tools/status_overview.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_landings.py"
+   ],
+   "drawn_check": "tests/test_status_landings.py Plan.test_a_planned_branch_waits_in_one_place_only (the text board and the page show the package, its owner and the moved tip, and Waiting does not repeat it)",
+   "ticket": "FIX.1430",
+   "state": "settled"
+  },
+  {
    "id": "window.storey_rendering",
    "sees": "how drawn storeys of a multi-storey place render together: a lower-storey room under a drawn upper-storey room is clipped just below the upper room floor via cut_y (and non-palette meshes protruding above are hidden), and any room on a storey above the figure has its view faded, its kit walls faded without shadow, and its roof taken off so the figure is never hidden",
    "stage": "runtime",

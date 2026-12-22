@@ -31,6 +31,11 @@
                                       publish the current topic report
     tools/status.py resolve ID --state=done|blocked|working|superseded [TEXT]
                                       update an actionable request; acknowledgement only means read
+    tools/status.py plan NAME [--bake|--no-bake] [--window=TEXT] [--order=N] [--note=TEXT] [--add] BRANCH[@SHA]...
+    tools/status.py plan --drop NAME [BRANCH...] | plan --list
+                                      the coordinator's planned packages; a branch leaves the plan when it lands
+    tools/status.py landings [open|closed --why=TEXT --send=TEXT]
+                                      whether landings are open, why, and what a session must send (the coordinator sets it)
     tools/status.py workers status | ready --topic=NAME | limit 0..10 | queue ID --topic=NAME
     tools/status.py service install|status|start|restart|stop [--root=CHECKOUT]
                                       persistent board service, independent of agent chats
@@ -796,6 +801,22 @@ def handoff(named: dict, rest: list[str]) -> int:
     return 0
 
 
+def landings(command: str, named: dict, rest: list[str]) -> int:
+    import status_board
+    import status_landings
+    if not rest and not set(named) - {"list", "no-fetch"}:
+        data, now = status_board.collect(fetch=not named.get("no-fetch")), store.now()
+        shown = status_board.plan_lines(status_board.named_places(data, now), now) if command == "plan" else [status_landings.gate_line(data, now)]
+        print("\n".join(shown))
+        return 0
+    try:
+        written = status_landings.set_plan(named, rest) if command == "plan" else status_landings.set_gate(named, " ".join(rest))
+    except ValueError as error:
+        print(f"status: {error}", file=sys.stderr)
+        return 2
+    return 0 if written else 1
+
+
 def note(named: dict, rest: list[str]) -> int:
     text = " ".join(rest).strip()
     topic = field(named, "topic")
@@ -1032,6 +1053,8 @@ def main(argv: list[str]) -> int:
             print(f"status: {error}", file=sys.stderr)
             return 2
         return 0 if written else 1
+    if command in ("plan", "landings"):
+        return landings(command, named, rest)
     if command == "notify":
         if len(rest) != 2 or not all(rest) or set(named) - {"report"}:
             print("usage: tools/status.py notify [--report] TOPIC TEXT", file=sys.stderr)
