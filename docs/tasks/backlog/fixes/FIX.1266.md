@@ -5,14 +5,18 @@ status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Game UX/UI"
 verification: {"test": "Group panel parses and displays real member names and stats from MUME group output"}
 topic_plan: "self"
 fast_check: "Focused GDScript/C++ group manager smoke test"
 deep_check: "quick_gate.sh"
 landed: "a2bdca40794a 2026-12-19"
-implementers: ["agy-ca702afd"]
-review: {"reviewer": "fresh reviewer 5400f74f (Antigravity subagent)", "day": "2026-12-18", "sha": "a2bdca4079", "verdict": "land", "check": ["group_window_smoke", "protocol_decoder_smoke"], "source": "reviewer's own transcript, Antigravity session 5400f74f (verdict PASS at a2bdca4079)", "landed": "a2bdca40794a 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "agy-ca702afd"]
+stage: "handed-over"
+branch: "fix/log-group-1222@88440b539135c7d344d77ed4c0735bc3b6a239cd"
+worktree: "mume3d-loggroup1222"
+stage_note: "Second, fresh review LAND (<storage>/topics/ux-review-1221/review-1440b.md); 14 smokes green on this commit; facts.py check, layers.py clean. architecture_smoke queued, not run yet; its text patterns compared with main show nothing over. No landing gate (night order). No bake."
+assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-loggroup1222", "branch": "fix/log-group-1222@88440b539135c7d344d77ed4c0735bc3b6a239cd", "started": "2026-12-22T04:51:28Z"}
 ---
 
 # FIX.1266 — Group menu shows only 'someone' and no stats
