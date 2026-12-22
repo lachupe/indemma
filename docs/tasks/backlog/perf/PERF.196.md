@@ -12,36 +12,40 @@ verification: {}
 # PERF.196 — Bake steps are woken by files and pieces they never open: step 8 names 63 files and opens 26, so one door costs 84 seconds for nothing
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21, on every bake step: "does bake support jamming the fan-out? [...] Code changes -> everyone after just says, OH all changed! and recalculated the whole bake." and
+"So, can the step take a change detection protected (cheaply) input, only recalculate what is required."
+On 2026-12-22 the user gave the bake to the Bake session: "Take over, decide what you do."
+Outcome: the row of a step in `bake/recipe.py` names only the files and the kinds of pieces that the step uses. A change of anything else lets it sleep.
+Measured on step 8 in the week to 2026-12-21: 63 files named, 26 opened, 15 kinds named, 3 read. One door that swings the other way cost 84 seconds and changed nothing; four such runs cost 331 seconds.
+The same fault is known, uncounted, for 7, 7k, 8s, 8o, 8f and 8t.
+Depends on: PERF.180 (the portal shortcut), which takes the kinds that steps 7 and 8 name only for it.
+Constraints: the release's results stay the same, byte for byte. Rules 2.1 and 4.2 of docs/contracts/bake-rules.md. ADR 0459.
+Not in scope: reading only a part of a big file (PERF.173), and what a script in Godot opens (no record there; by reading the script).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The runner notes for every step with a Python entry which files of `in/` it opened, which it only looked for, and which kinds it read; a command prints what the row names and a run did not use.
+- For every such step the row names nothing that no full run uses, or the step's section of docs/current/bake-steps.md says why.
+- Step 8 stays asleep when only the edge table, the sides or the list of files changed.
+- No file of the world changes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/test_step_folders.py, tests/test_bake_rules_page.py, tests/test_bake_recipe.py. Deeper: the next normal bake. A file or a kind left out by mistake stops the step at once with its name;
+a file that a step only looks for does not, so those are read in the code one by one.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Decided by the Bake session on 2026-12-22 under the user's order above.
+- `<storage>/bake-review-1221/steps/8.md`, sections 2, 6 and 13: the list of step 8 and what it cost.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 05:00 (Europe/Berlin)
+Commit: the runner's note on `perf/196-names-what-it-opens-1222`, first commit; it rides in the 13:00 bake, so the 22:00 bake can cut with its lists
+Implemented: the note and the command; no row is cut yet
+Validation: tests/test_step_folders.py 125 OK
+Next action: after the 13:00 bake `python3 -m bake.tools.step_contract --run=<kept bake>`, then cut the rows on the state with PERF.180
+Blockers / unverified: a run that took a kept result opens less than a full one; take the lists only from steps whose code had changed
