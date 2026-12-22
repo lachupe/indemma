@@ -86,7 +86,9 @@ func _ready() -> void:
 	name = "ClientScripts"
 
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"session.scripts")
 	tick(delta)
+	FrameBudget.end(&"session.scripts")
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
