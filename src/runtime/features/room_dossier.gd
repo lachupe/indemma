@@ -518,8 +518,12 @@ static func height(sources: Sources, id: String) -> Dictionary:
 		add(found, "Climb", "%s to %s, rise %.2f, side %s (%s)" % [str(climb["kind"]), str(climb["to"]), float(climb["rise"]),
 			BakedRooms.SIDES[clampi(int(climb["side"]), 0, 3)], str(climb["lay"])], "RoomFacts.climb_of",
 			("%s: %s" % [str(climb["by"]), str(climb["why"])]).strip_edges())
-	if sources.overlay != null and sources.overlay.room_entry(id).has("elevation"):
-		add(found, "Hand override", str(sources.overlay.room_entry(id)["elevation"]), "hand",
+	var entry: Dictionary = sources.overlay.room_entry(id) if sources.overlay != null else {}
+	if entry.has("instance_grade"):
+		add(found, "Instance grade", ElevationRead.instance_grade(layout, id, entry), "hand",
+			"the overlay's `instance_grade`: the rise of the ground under the room's street and houses, added to `elevation`")
+	if entry.has("elevation"):
+		add(found, "Hand override", str(entry["elevation"]), "hand",
 			"the overlay's `elevation`; for a room of the world the bake takes it as a step and the editor shows it read-only: use a height statement")
 	story_rows(found, layout, id, sources.story)
 	return found

@@ -190,6 +190,21 @@ def refused(book, key):
     return any(" ".join(row.rsplit(" ", 2)[-2:]) in faces and verdict == "waiting" and why == UNLAID for row, verdict, why in side_receipts(book))
 
 
+def slopes(hand):
+    """{room id: {side letter: line name}} of the hand's `slope` lines in `hand` (hand_sides())."""
+    out = {}
+    for (rid, side), (kind, name) in sorted(hand.items()):
+        if kind == HAND_KINDS["slope"]:
+            out.setdefault(rid, {})[side[0]] = name
+    return out
+
+
+def slope_line(lines, a, letter, b):
+    """The hand's `slope` line on the side `letter` of room `a` toward room `b`, said from either room, or None. `lines`: slopes()."""
+    across = {"n": "s", "s": "n", "e": "w", "w": "e"}[letter]
+    return (lines.get(a) or {}).get(letter) or (lines.get(b) or {}).get(across)
+
+
 def hand_of(hand, faces):
     """(kind, line name) a hand line (hand_sides()) gives a side with `faces` [(room id, room, side)], either face, or None."""
     return next((hand[(rid, side)] for rid, _, side in faces if (rid, side) in (hand or {})), None)

@@ -88,6 +88,33 @@ func check_dry_dike() -> void:
 		holes[0].erase("dry_dike")
 		check_eq(FrameLand.floors_of(holes), holes, "Ordinary plots keep their floor")
 
+func check_over_dike() -> void:
+	var frame := {"wide": 1, "deep": 1, "west": 0, "north": 0}
+	var rect := Rect2(-8, -8, 16, 16)
+	var dike := PackedFloat32Array()
+	var kinds := PackedByteArray()
+	for row: int in 8:
+		for column: int in 8:
+			dike.append(0.6 - clampf(minf(row, 7 - row), 0, 2) * 1.8)
+			kinds.append(FrameLand.OPEN)
+	var beside := Rect2(-24, -8, 16, 16)
+	var holes: Array[Dictionary] = [{"rect": rect, "floor": 0.6, "over_dike": true}, {"rect": beside, "floor": 0.0, "socket": true}]
+	var heights := dike.duplicate()
+	FrameLand.under_floors(heights, frame, 8, Vector3i.ZERO, FrameLand.floors_of(holes), kinds)
+	check(kinds.count(FrameLand.OPEN) == 64, "The dike's banks stay open land under the bridge")
+	for k: int in 64:
+		check(is_equal_approx(heights[k], minf(dike[k], 0.6 + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND))), "The deck stands clear of its landing and no foundation fills the dike")
+	var corners := PackedFloat32Array()
+	corners.resize(81)
+	corners.fill(NAN)
+	var water := PackedByteArray()
+	water.resize(64)
+	FrameLand.join_soil(corners, heights, kinds, water, 8, 8, 2.0)
+	for row: int in range(1, 8):
+		for column: int in [1, 4, 7]:
+			var corner := corners[row * 9 + column]
+			check(row in [3, 4, 5] or not is_nan(corner), "Each bank under the bridge is one slope")
+
 func check_step_seam() -> void:
 	for axis: Vector3 in [Vector3.RIGHT, Vector3.BACK]:
 		for shared: int in 4:
@@ -239,6 +266,7 @@ func run() -> void:
 	check_plot_datum()
 	check_step_seam()
 	check_dry_dike()
+	check_over_dike()
 	var land := FrameLandFile.new()
 	check(land.from_raw(made_up()), "the made-up file decodes (%s)" % land.reason)
 	check(land.has_frame(&"f") and not land.has_frame(&"g"), "a frame has a land by the file")

@@ -135,15 +135,67 @@ class Curtain(unittest.TestCase):
         self.assertEqual(cw.parts(dict(row, turn="auto"), None, RECORDS), [], "no doors to solve a turn by: no walls")
         self.assertEqual(cw.parts(dict(row, piece="x"), None, RECORDS), [], "a row whose piece has no gem block is not walled")
 
-    def test_quays_keep_full_depth_at_corners_and_openings(self):
-        court = dict(centre=[0, 0], size=[32, 16], towers=[],
-                     open=[["north", -4, 4], ["south", -16, 16], ["west", -8, 8], ["east", -8, 8]])
-        spec = dict(kit="grey-castle", height=6, broken=1, courts=[court])
-        row = dict(id="gem.port", curtain=spec, waterway={"width": 8})
-        parts = cw.parts(row, GEM, RECORDS)
-        self.assertEqual(sorted(p["at"][0] for p in walls(parts)), [-14, -6, 6, 14])
-        self.assertEqual(len(parts), 6)
+    def ring(self, **more):
+        spec = dict(kit="grey-castle", height=6, broken=1, ring=dict(
+            outline=[[-20, 20], [0, 20], [0, 30], [20, 30], [20, -20], [-20, -20]], towers=[[3, "north"]], closed=[[0, 22, 8, 30]]))
+        way = dict(path=[[30, 0], [19, 0], [0, 0], [0, -19], [0, -30]], width=6.0,
+                   openings=[dict(vertex=1, side="east", crown=3, portal="1"), dict(vertex=3, side="south", crown=3)])
+        return dict(dict(id="gem.port", size=[40, 40], curtain=spec, waterway=way, parts=[dict(piece="gatehouse", at=[-10, 18], turn=0, scale=0.5)]), **more)
+
+    def box(self, part, records):
+        rec = records[part["piece"]]
+        w, d = rec["width"] * part["scale"] / 2, rec.get("depth", 1.0) * part["scale"] / 2
+        if part["turn"] % 180:
+            w, d = d, w
+        x, y = part["at"]
+        return x - w, y - d, x + w, y + d
+
+    def test_a_ring_closes_on_its_gates_openings_towers_and_buildings(self):
+        records = dict(RECORDS, gatehouse=dict(width=20.0, depth=8.0, height=10.0, wall_width=12.0))
+        row = self.ring()
+        parts = cw.parts(row, None, records)
         self.assertTrue(all(p["quay"] for p in parts))
+        boxes = [self.box(p, records) for p in parts] + [(0, 22, 8, 30), (-13, 16, -7, 20)]
+        openings = cw.ring_openings(row, records)
+        self.assertEqual([o["wall"]["half"] for o in openings], [3.0, 3.0])
+        gaps = []
+        for side, line, lo, hi, _a, _b in cw.ring_edges(row["curtain"]["ring"]["outline"]):
+            across = (line - 0.5) * (1 if side in ("north", "east") else -1)
+            for along in [lo + 0.25 + 0.5 * i for i in range(int((hi - lo) * 2))]:
+                x, y = (along, across) if side in ("north", "south") else (across, along)
+                if not any(w - 0.01 <= x <= e + 0.01 and s - 0.01 <= y <= n + 0.01 for w, s, e, n in boxes):
+                    gaps.append((side, along))
+        for side, along in gaps:
+            self.assertTrue(side in ("east", "south") and abs(along) < 4.0, (side, along))
+        self.assertEqual({side for side, _along in gaps}, {"east", "south"})
+        for p in walls(parts):
+            w, s, e, n = self.box(p, records)
+            self.assertFalse(e > 15 and s < 3.99 and n > -3.99, p)
+            self.assertFalse(s < -15 and w < 3.99 and e > -3.99, p)
+
+    def test_a_ring_refuses_an_opening_in_no_wall_and_a_wall_shorter_than_its_piece(self):
+        records = dict(RECORDS, gatehouse=dict(width=20.0, depth=8.0, height=10.0, wall_width=12.0))
+        row = self.ring()
+        row["waterway"]["openings"][0]["side"] = "west"
+        with self.assertRaisesRegex(ValueError, "no wall"):
+            cw.parts(row, None, records)
+        row = self.ring()
+        row["parts"].append(dict(piece="gatehouse", at=[7.5, -18], turn=180, scale=0.4))
+        with self.assertRaisesRegex(ValueError, "less than a wall piece"):
+            cw.parts(row, None, records)
+
+    def test_a_gatehouses_wall_width_is_its_measured_body(self):
+        from bake.sockets import gem_layout
+        from tools import model_doors
+        for name, record in gem_layout.pieces().items():
+            if not record.get("wall_width"):
+                continue
+            path = os.path.join(ROOT, record["path"].replace("res://", ""))
+            points = model_doors.nodes_tris(path)[1].reshape(-1, 3)
+            low, high = points[:, 1].min(), points[:, 1].max()
+            share = (points[:, 1] - low) / (high - low)
+            body = points[(share > 0.5) & (share < 0.8), 0] * record["height"] / (high - low)
+            self.assertAlmostEqual(record["wall_width"], float(body.max() - body.min()), delta=1.0, msg=name)
 
     def test_broken_walls_are_the_same_every_bake(self):
         spec = {"kit": "numenorean-ashlar", "height": 4.5, "broken": 0.5}

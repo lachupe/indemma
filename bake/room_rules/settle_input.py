@@ -15,7 +15,7 @@ F = np.float32
 KINDS = ("layout_room", "layout_storey", "layout_land", "room_fact")
 WORLD = ""
 STOREY_SECTIONS = ("storeys", "dropped", "squeezed", "occupied")
-LAND_SECTIONS = ("bridges", "decks", "under", "afloat", "over_by_hand", "frames", "spaces", "house_floors", "land",
+LAND_SECTIONS = ("bridges", "decks", "under", "afloat", "over_by_hand", "frames", "spaces", "house_floors", "built_floors", "land",
                  "way_down_reach", "way_hole_margin")
 
 
@@ -90,6 +90,7 @@ def build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path):
         "spaces": land_sections["spaces"],
         "cells": cells_of,
         "house_floors": land_sections["house_floors"],
+        "built_floors": land_sections["built_floors"],
         "deck_fronts": deck_fronts,
         "storeys": {section: storey_sections[section] for section in STOREY_SECTIONS},
         "way_down_reach": land_sections["way_down_reach"],

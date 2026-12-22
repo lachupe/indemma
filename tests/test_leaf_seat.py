@@ -1,6 +1,7 @@
 """FIX.907 (Fable, 2026-12-04): one owner for what stands on a way's face (fact face.wall, bake/side_pieces/side_pieces.py face_walls()), and the seat of a
-way with a leaf (side_stretches.seat()): the face the leaf hangs on, first that applies: (1) a model owns the face (a miniature, an instance,
-a way walked through); (2) the one face whose side closes; (3) the door's word; (4) face a. A seat whose own record closes its side and laid
+way with a leaf (side_stretches.seat()): the face the leaf hangs on, first that applies: (1) the house's own front (side_pieces.house_face(): the
+miniature's room, or the kit doorway of the house whose model the other room sees); (2) a face a model owns; (3) the one face whose side
+closes; (4) the door's word; (5) face a. A seat whose own record closes its side and laid
 nothing is T8. Rules on made maps and made stage results, no map state.
 
     python3 -m unittest tests.test_leaf_seat
@@ -71,7 +72,10 @@ class Seat(unittest.TestCase):
     def test_the_rule_in_order(self):
         self.assertEqual(st.seat({"a": "course:fence", "b": "model:space:hut"}, "a"), "b")
         self.assertEqual(st.seat({"a": "course:reed_bed", "b": "course:reed_bed"}, "a", "b"), "b")
-        self.assertEqual(st.seat({"a": "model:space:hut", "b": "course:fence"}, "b", "b"), "a")
+        self.assertEqual(st.seat({"a": "model:world", "b": "kit"}, "a", "b"), "b")
+        self.assertEqual(st.seat({"a": "model:world", "b": "none"}, "b", "b"), "a")
+        self.assertEqual(st.seat({"a": "model:world", "b": "model:space:hut"}, "b", "b"), "a")
+        self.assertEqual(st.seat({"a": "none", "b": "kit"}, "b", "a"), "a")
         self.assertEqual(st.seat({"a": "none", "b": "kit"}, "a"), "b")
         self.assertEqual(st.seat({"a": "kit", "b": "course:fence"}, "b"), "b")
         self.assertEqual(st.seat({"a": "none", "b": "none"}, None), "a")
@@ -129,6 +133,13 @@ class Owner(unittest.TestCase):
         self.assertEqual(unseated, [])
         answers, _, _ = walls(res, edges={KEY: door_way(face="b")}, miniature_rooms={"a": "space:ruin", "b": "space:ruin"})
         self.assertEqual(answers[KEY]["hinge"], "b")
+
+    def test_a_leaf_hangs_in_the_kit_doorway_of_the_house_whose_model_the_other_room_sees(self):
+        res = passes(pieces={KEY: ["kit_wall", "kit_wall", "kit_door"]}, sides={KEY: {"blocker": "kit_wall", "family": "worked"}})
+        res["inside"] = {KEY: ["b"]}
+        answers, unseated, _ = walls(res, edges={KEY: door_way(face="a")})
+        self.assertEqual([answers[KEY]["faces"][f]["wall"] for f in ("a", "b")], ["model:world", "kit"])
+        self.assertEqual((answers[KEY]["hinge"], unseated), ("b", []))
 
     def test_a_face_walked_through_is_its_models(self):
         rows = {KEY: leaf_row()}
