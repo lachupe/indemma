@@ -113,7 +113,7 @@ Taken as well:
 ## Handoff / resume
 
 Updated: 2026-12-22
-Commit: perf/168-room-table-packed @ 31f72bc438, pushed; trial merge with the 13:00 package (e545d9f894): local branch perf/168-trial-bake1300 @ c9483d36f7. Not for landing alone: it needs a coordinator bake (22:00 of 2026-12-22)
+Commit: perf/168-room-table-packed @ 31f72bc438, pushed; trial merge with the 13:00 package (e545d9f894): local branch perf/168-trial-bake1300 @ c9483d36f7. Not for landing alone: it needs a coordinator bake; the 22:00 one of 2026-12-22 is missed, because bake1300 had not landed at 19:38
 Implemented: RoomTable as packed columns; `rooms`, `cells` and `server_ids` deleted from MapCatalogue and MapLayout; every reader in src, tools, bake and tests moved; `known_outgoing` for Discovery; step 8m (`bake/rooms/map_table.py`) and the loader; the facts row `map.room_table` with its forbidden forms; docs
 Differs from the design: server ids and cells are held in Dictionaries (id or cell to number), not sorted keys, because that is faster to ask; the two packers are compared by every room's content, not number for number, because the door rule leaves unused shapes behind in the text path; an exit to a room not on the map is kept in an `absent` column
 Lesson: `table[id]` on a typed RoomTable compiles and fails only when run (review S1 hoped for a compile error); the facts row's pattern and the smokes find it
@@ -125,7 +125,7 @@ M5, decided by the session that leads the bake (board a2d3057ac6d9): the map's h
 Run on the trial at 55c8d1dc84 (`<storage>/perf/world-store-1221/perf168/run5/`): 67 of 95 jobs, 63 green. The round with `map.var` is complete and its found dry run changes nothing. Red: `architecture_smoke` (ours, fixed in 31f72bc438 by reading, not run again), `notables_smoke` (a model of the package is not in this worktree), `overlay_keys_smoke` in both rounds (parked; red before the merge too; not yet run on the package alone)
 Fresh reader on the merge: `review-trial.md`, LAND WITH CHANGES, no fault in the merged code; its points are done but for the measurement and the rest of the list
 After, with `map.var`: map stage 186 ms, heap 48.1 MB, peak 73.1 MB (two equal runs, `rt_measure.gd`, 30,057 rooms). Before: not measured
-Next action: no Godot until Performance says slots are free (freeze until bake1300 has landed). Then merge main by `merge-plan.md`, a full round of the list on that one commit in both ways, the reds on main alone, the old heap and `map` stage with `measure_old.gd` on main, hand-over to Performance by 20:00
+Next action: no Godot until Performance says slots are free (freeze until bake1300 has landed). Then merge main by `merge-plan.md`, a full round of the list on that one commit in both ways, the reds on main alone, the old heap and `map` stage with `measure_old.gd` on main, hand-over to Performance (now session 07c3dd08 on the laptop) for the next bake
 Blockers / unverified: 31f72bc438 and c9483d36f7 have not run in Godot, nor has the rest of the round without `map.var`; no gate was run. Related: FIX.1446
 
 ## Taken up again, and what it gives in speed, 2026-12-22
