@@ -32,7 +32,7 @@ func run() -> void:
 	root.add_child(notices)
 	notices.size = Vector2(400.0, 200.0)
 	var alerts: Array[String] = []
-	notices.bind(CharAffects.new(), HudIcons.new(), null, null, func(text: String) -> void: alerts.append(text))
+	notices.bind(CharAffects.new(), HudIcons.new(), null, null, func(_zone: String, text: String, _colour: String) -> void: alerts.append(text))
 	notices.follow_moments(moments)
 
 	feed(link, [

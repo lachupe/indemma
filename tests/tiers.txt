@@ -228,6 +228,7 @@ important_log_smoke fast
 line_assembly_smoke fast
 client_actions_smoke fast
 line_fates_smoke fast
+reactions_smoke fast
 room_card_smoke fast
 thing_card_smoke fast
 fixture_verbs_smoke fast

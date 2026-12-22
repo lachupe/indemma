@@ -1,19 +1,15 @@
 {
 	"_about": [
-		"Where each game message is shown (FEAT.419, ADR 0184): one table, read in one place; no view decides on its own.",
-		"places: where a message can be shown. classes: the kinds of message, each with the place its lasting state stands (state) and the side of the status line it stands on (side: good, bad, lock, neutral). rows: the place of the moment itself, per class, phase and severity; a severity 'critical' row wins over the 'any' row of the same class and phase.",
+		"Every effect the game tells of, its class and where its lasting state stands (FEAT.419, ADR 0184). Where the moment itself is shown, and with which sound, is a shipped reaction: effect.CLASS.PHASE[.NAME] and moment.NAME.PHASE in data/config/system/reactions.txt.",
+		"places: where a lasting state can stand. classes: the kinds of message, each with the place its lasting state stands (state) and the side of the status line it stands on (side: good, bad, lock, neutral).",
 		"phase: got (it starts), continuing (it goes on: a repeat, a bleed tick), refreshed (renewed), partly_cured (some of it taken away), lost (it ends).",
 		"effects: every effect name the client, MMapper or the community table (data/ui/effect_timings.json) knows, with its class. critical: the phases in which it is critical. word: its word stands beside its icon (FEAT.412's important list); word_when and critical_when for a wound name MUME's severity words. community: the community table's name when it differs. contested: the sources disagree on its timing or on the line that starts it, so no countdown is drawn (ADR 0184) until a capture settles it.",
-		"Rules, for every row: the Log and the game text always hold the line as well, and nothing else is shown twice; a continuing message updates its cell in place and never notifies again; change notices that come in a fight join into one line per effect; a reply to a command the player typed stays in the game text; no sound.",
+		"Rules, for every row: the Log and the game text always hold the line as well, and nothing else is shown twice; a continuing message updates its cell in place and never notifies again; change notices that come in a fight join into one line per effect; a reply to a command the player typed stays in the game text.",
 		"Read by MessagePlaces (src/runtime/session/message_places.gd), the one reader; checked by tests/test_message_places.py; the census tools/messages_census.py reads it too."
 	],
 	"places": {
-		"log": "the Log (src/runtime/session/important_log.gd, MMapper.Log.Line): every game message that MMapper's rules rank above 0, always",
-		"terminal": "the game text (MMapper.Terminal.Output): every line, always; the only place of a reply to a command the player typed",
 		"frame": "the row under the player's portrait (src/runtime/hud/character_effects.gd): the good effects that last, one icon each, a click casts a good spell again (ADR 0191)",
 		"status": "the troubles' column at the right edge (src/runtime/hud/effects_strip.gd; ADR 0191): what harm lasts, one row per effect, the newest at the foot, updated in place",
-		"change": "the change notices at the lower right (src/runtime/hud/effect_notices.gd): a short fading line when something starts, is renewed or ends",
-		"alert": "the alert beside the player's frame, top left (src/runtime/hud/highlight_notice.gd): what changes what the player must do now",
 		"none": "no place of its own (the Log and the game text still hold the line)"
 	},
 	"classes": {

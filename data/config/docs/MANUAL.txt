@@ -240,13 +240,22 @@ to a command; the shipped ones are in `config/system/keys.txt` and yours win ove
   a whole kind of message, by its id (`comm.tell`).
 - `#mark [>label] PATTERN=COLOUR [bold] [pulse|notice] [{$1}]` draws the matching lines in a colour (`red`, `green`,
   `yellow`, `blue`, `magenta`, `cyan`, `white`, `orange` or `#rrggbb`); `{$1}` colours only what `$1` took.
-- `#reaction KIND [level=N] [zone=log|comms|toast] [colour=C] [bold] [pulse|notice] [sound=ID|off]` changes what the
-  client does with a kind of message, and `#reaction KIND off` leaves it out.
+- `#reaction ID [level=N] [zone=ZONE] [colour=C] [bold] [pulse|notice] [sound=ID|off]` changes what the client does by
+  itself on a kind of event: a tell, a group call, a spell lost, a blow. Only the fields you name change; the rest stays
+  as shipped. `#reaction ID off` shows and sounds it nowhere, `#reaction ID on` brings it back in your file, and
+  `#unreaction ID` takes your line away.
+  The zones: `toast` (beside your frame), `change` (the fading lines at the lower right), `banner` and `line` (large and
+  small, over the fight), `float` (over the world), `card` (the event's own small card), `comms`, `info`, `log`, `none`.
+  An id also speaks for the longer ids that begin with it: `blow.hit` for `blow.hit.slash`, unless the longer one has a
+  line of its own in the same file or a later one. MUME's kinds of line (`comm.tell`) are matched as they stand.
+  `#reaction` lists the shipped ids by group, `#reaction call` shows one group, line by line.
 
 ```client
 #level >weather ^The wind blows=2
 #mark >mine ^$1 tells you=yellow bold {$1}
 #reaction comm.tell colour=cyan pulse
+#reaction call.flee zone=toast sound=ui.alert
+#reaction effect.spell.lost.bless off
 ```
 
 An action never hears a line your own command produced, and one that fires more than ten times in two seconds is
