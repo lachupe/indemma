@@ -1,15 +1,15 @@
 ---
 id: "FIX.1259"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "701b87d2aa85 2026-12-18"
-stage: "live"
-stage_note: "independent review CLOSE 2026-12-18 (<storage>/ticket-analysis-1216/review-tools3-1218.md); task_index refuses done until the formal review record (review: checks/reviewer/scope) is written"
+implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
+review: {"reviewer": "fresh reviewer (not named)", "day": "2026-12-18", "sha": "701b87d2aa", "verdict": "land", "check": ["doorway_openings_smoke", "door_leaf_kits_smoke"], "source": "<storage>/ticket-analysis-1216/review-tools3-1218.md, FIX.1259 verdict: CLOSE", "landed": "701b87d2aa85 2026-12-18", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1259 — Main red: doorway_openings_smoke (gate opening depth vs piece) and door_leaf_kits_smoke (dwarven opening 0.75 wide, pair leaf without pieces) at e2421f3947
@@ -68,3 +68,13 @@ Independent review: <storage>/ticket-analysis-1216/review-tools3-1218.md, verdic
 ## Independent review
 
 Reviewer: a fresh reviewer, 2026-12-18. Judged SHA: 701b87d2aa. That is the landed commit. Verdict: CLOSE. Original: <storage>/ticket-analysis-1216/review-tools3-1218.md.
+
+## Independent review 2026-12-18 · 701b87d2aa · fresh reviewer (not named)
+
+- reviewer: fresh reviewer (not named)
+- day: 2026-12-18
+- sha: 701b87d2aa
+- verdict: land
+- check: doorway_openings_smoke, door_leaf_kits_smoke
+- source: <storage>/ticket-analysis-1216/review-tools3-1218.md, FIX.1259 verdict: CLOSE
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
