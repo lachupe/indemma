@@ -13,6 +13,7 @@ deep_check: "quick_gate --landing + visual check"
 landed: "a54906f7a06e 2026-12-20"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 8a8836e8 (Antigravity subagent)", "day": "2026-12-19", "sha": "a54906f7a0", "verdict": "land", "check": ["test_aloft_trees_clear_below.py"], "source": "reviewer's own transcript, Antigravity session 8a8836e8 (verdict PASS); it judged the diff of a54906f7a0, compared line by line on 2026-12-22", "landed": "a54906f7a06e 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+requests: ["8374f7f73ebadac0319322d008e30b8e"]
 ---
 
 # FIX.1191 — A platform room's trees hang over the room below it (Among Long Grass 1378 under the tree room)
@@ -77,3 +78,7 @@ Reviewer: fresh reviewer 8a8836e8, 2026-12-19. Handed over at a54906f7a0; the me
 ## Note 2026-12-22
 
 Reopened 2026-12-22: request camera in request 8374f7f73ebadac0319322d008e30b8e (<keep>/finds/remote/records), room 1378, camera pose 665.82:21.36:600.54:186.7:18.6, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing a54906f7a06e 2026-12-20. The review of 2026-12-22 and its named check stand.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 8374f7f73ebadac0319322d008e30b8e)
