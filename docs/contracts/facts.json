@@ -14102,7 +14102,7 @@
   },
   {
    "id": "landing.kind",
-   "sees": "the marker on a handed-over or queued branch on the status board (needs bake, full bake (maybe), docs only, runtime code only), the bucket \"waiting for a bake\" with its ADR 0421 window, and the LANDING note of handover_check's line (FEAT.666): decided from the gate record's NEEDS BAKE, bake/bake_inputs.py's bake inputs and Godot reach, the R3 pipeline files and found's rules, and land.sh's text rule",
+   "sees": "the marker on a handed-over or queued branch on the status board (needs bake, full bake (maybe), docs only, runtime code only), the bucket \"waiting for a bake\" with its ADR 0421 window, and the LANDING note of handover_check's line (FEAT.666): decided from the gate record's NEEDS BAKE, bake/bake_inputs.py's bake inputs and Godot reach, the bake-pipeline files and found's rules, and land.sh's text rule",
    "stage": "status board",
    "owner": "tools/landing_kind.py:decide",
    "record": "",

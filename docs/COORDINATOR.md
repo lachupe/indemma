@@ -56,9 +56,13 @@ only for the specific local evidence needed.
 - **The list freezes at the first bake** (R1). A resume takes the fix commits for its reds, started within 10 minutes of
   the fix's push. A new branch joins a resume only if it is already gated, has passed the pre-bake probes, and is there
   when the fix is; never wait for one. "More in one bake" is planned before the package starts, not during it.
-- **Bake-pipeline and landing-tool branches never ride a fix package** (R3: bake/release.sh, call_cache, needs.py,
-  recipe.py, manifest.py, the bake's perf/* branches, tools/land*.sh, godot_slot.sh). Each lands alone, between packages,
-  with its own proof (for the bake: one cold and one warm release bake).
+- **Landing-tool branches never ride a package** (R3: tools/land*.sh, tools/lib/land_turns.sh, godot_slot.sh). Each lands
+  alone, between packages, with its own proof.
+- **A bake-pipeline branch rides in the next package that bakes**, once it is gated and independently reviewed (ADR 0524:
+  bake/release.sh, call_cache, needs.py, recipe.py, manifest.py, the bake's perf/* branches). Never put it in a package
+  without a bake: bake/needs.py does not wake for release.sh, needs.py, recipe.py or manifest.py, so the change would land
+  untried. It gets no proof bake of its own. Its handover names the steps that run once and the outputs that must stay the
+  same; its author compares them after the bake.
 - **A wide round lands as two builds, the no-bake one first** (R6): the tickets that need no bake in one gated package
   without a bake, then the bake tickets in one package after the pre-bake probes. Client fixes never wait behind a bake.
 - Send wide lanes' gates out only when no package is in its gate phases; gate tokens (FIX.899, `GATE_TOKENS`) hold the rest to one at a time while a package runs.
