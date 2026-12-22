@@ -29,7 +29,7 @@ The study (mume3d-knowledge readings/rivendell-2026-11-29/STUDY.md) found the gr
 - The world side follows the rooms' words, in data: the Bruinen runs downhill westward round the Ford (HS.801-808, HS.73-74),
   falls at 7136 (a `fall` fact 7135 to 6969) and steps again at the Rapids (6969 to 6945), LM.rivendell-falls. The water is
   lowered, the banks never raised (0033); the rim rooms (HS.60-72) keep their floors.
-- Depth: as deep as the water may go and still not rise downstream. The aim is about 40 units from rim to river ("several
+- (Superseded in part, the user, 2026-12-22: "The valley is too deep, is a huge cliff (shouldn't be i guess)"; the new shape is FEAT.733.) Depth: as deep as the water may go and still not rise downstream. The aim is about 40 units from rim to river ("several
   hundred feet" at the user's tenth-of-the-feet rule) at the falls, less westward. The pictures decide whether it reads.
 - From outside, Rivendell is a composed gem of installed parts (gem.rivendell-house): the Last Homely House on a numeric-level
   shelf of the north bank in the vale cell (386,-76), stairs toward the rim, an Elven arch, and the one railless pale stone
