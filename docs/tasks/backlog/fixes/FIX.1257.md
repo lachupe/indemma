@@ -1,7 +1,7 @@
 ---
 id: "FIX.1257"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"measurement": "test_bake_recipe and test_bake_import_contracts e
 topic_plan: "self"
 fast_check: "time each module alone"
 deep_check: "quick_gate.sh --landing beside another gate"
-implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
 landed: "4636baf6eae1 2026-12-20"
-stage: "live"
-branch: "fix/1257-1219"
-stage_note: "Coordinator \u00b7 measurement \u00b7 test_bake_recipe and test_bake_import_contracts each finish well inside 300 s in quick_gate.sh --landing with PYTHON_JOBS=6 under load; both pass with every assertion kept"
+implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-19", "sha": "4636baf6ea", "verdict": "land", "check": ["test_bake_recipe.py", "test_bake_import_contracts.py"], "source": "status board, message 96897a4245d4, from Coordinator 3ac391c7f578", "landed": "4636baf6eae1 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1257 — test_bake_recipe and test_bake_import_contracts pass 300 s when the gate runs Python tests in parallel under load
@@ -60,3 +58,13 @@ Blockers / unverified: whether test_godot_slot's one failure shares the cause
 ## Independent review
 
 Reviewer: indemma-reviewer, 2026-12-19. Judged SHA: 4636baf6ea. That is the landed commit. Verdict: PASS. Original: status board, message 96897a4245d4, from Coordinator 3ac391c7f578.
+
+## Independent review 2026-12-19 · 4636baf6ea · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-19
+- sha: 4636baf6ea
+- verdict: land
+- check: test_bake_recipe.py, test_bake_import_contracts.py
+- source: status board, message 96897a4245d4, from Coordinator 3ac391c7f578
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
