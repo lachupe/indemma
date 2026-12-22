@@ -13,7 +13,6 @@ deep_check: "Off-screen capture of 6321 on the Full preset after a light start, 
 landed: "63679cd25803 2026-12-17"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
 review: {"reviewer": "independent re-reviewer (not named in the file)", "day": "2026-12-17", "sha": "63679cd258", "verdict": "land", "check": ["tree_kit_switch_smoke"], "source": "<storage>/reviews/fix1201-rereview.md", "landed": "63679cd25803 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
-closed: "2026-12-22"
 requests: ["fec118245d627d5e359d44ef8d9d79e1"]
 ---
 
