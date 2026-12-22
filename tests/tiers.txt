@@ -801,3 +801,4 @@ house_furniture_smoke fast
 house_roof_detail_smoke fast
 house_parts_smoke fast
 small_town_smoke map
+client_scripts_smoke fast
