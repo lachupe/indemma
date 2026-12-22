@@ -457,6 +457,46 @@ class Runner(StepProject, unittest.TestCase):
                                                      os.path.join(self.work, "c", "out", "three.txt")])
         self.assertEqual(code, 0, self.log("c"))
 
+    def run_module(self, source):
+        code = os.path.join(self.tmp, "code")
+        os.makedirs(os.path.join(code, "foldtest"))
+        for name, text in (("__init__.py", ""), ("entry.py", source)):
+            with open(os.path.join(code, "foldtest", name), "w") as handle:
+                handle.write(text)
+        self.steps["a"] = recipe.Code(writes=("one.txt",), entry="foldtest.entry")
+        with mock.patch.dict(os.environ, {"PYTHONPATH": code + os.pathsep + ROOT}):
+            status = step_folders.run("a", self.work, [sys.executable, "-m", "foldtest.entry", os.path.join(self.work, "a", "out", "one.txt")])
+        self.assertEqual(status, 0, self.log("a"))
+
+    def test_a_step_its_workers_and_its_children_run_with_numpys_wish_for_huge_pages_off(self):
+        os.environ.pop("NUMPY_MADVISE_HUGEPAGE", None)
+        self.run_module("import json, multiprocessing, subprocess, sys\n"
+                        "import numpy\n"
+                        "ask = numpy._core.multiarray._get_madvise_hugepage\n"
+                        "def worker(_):\n    return ask()\n"
+                        "with multiprocessing.get_context('fork').Pool(1) as pool:\n    said = [ask()] + pool.map(worker, [0])\n"
+                        "child = 'import numpy; print(int(numpy._core.multiarray._get_madvise_hugepage()))'\n"
+                        "said.append(bool(int(subprocess.run([sys.executable, '-c', child], capture_output=True, text=True, check=True).stdout)))\n"
+                        "with open(sys.argv[1], 'w') as handle:\n    json.dump(said, handle)\n")
+        with open(os.path.join(self.work, "a", "out", "one.txt")) as handle:
+            self.assertEqual(json.load(handle), [False, False, False])
+
+    def test_the_log_names_the_user_and_system_seconds_of_a_step_with_its_workers(self):
+        self.run_module("import json, multiprocessing, os, sys, time\n"
+                        "def worker(_):\n"
+                        "    while time.process_time() < 0.6:\n        os.stat('/')\n"
+                        "    used = os.times()\n    return used.user, used.system\n"
+                        "with multiprocessing.get_context('fork').Pool(2) as pool:\n    used = pool.map(worker, range(2), chunksize=1)\n"
+                        "    pool.close()\n    pool.join()\n"
+                        "with open(sys.argv[1], 'w') as handle:\n    json.dump(used, handle)\n")
+        found = re.findall(r"^step seconds, child processes included: user ([0-9.]+), system ([0-9.]+)$", self.log("a"), re.M)
+        self.assertEqual(len(found), 1, self.log("a"))
+        with open(os.path.join(self.work, "a", "out", "one.txt")) as handle:
+            workers = json.load(handle)
+        for said, spent in zip(found[0], zip(*workers, strict=True), strict=True):
+            self.assertGreaterEqual(float(said) + 0.1, max(spent))
+        self.assertGreaterEqual(sum(map(float, found[0])), 0.6)
+
     def test_a_done_step_is_not_run_again_and_a_removed_one_is(self):
         self.run_all()
         self.ran()
