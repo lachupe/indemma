@@ -111,15 +111,18 @@ func compatible_plans(plans: Dictionary) -> Dictionary:
 		var rooms := TypedRead.arr(plan, "rooms")
 		if rooms.any(func(id: String) -> bool: return counts[id] != 1):
 			continue
-		if fits(anchor, rooms, TypedRead.arr(plan, "offsets")) and not TypedRead.dict(plan, "finish").is_empty():
+		if fits(anchor, rooms, TypedRead.arr(plan, "offsets"), plot_of(plan)) and not TypedRead.dict(plan, "finish").is_empty():
 			candidates[anchor] = plan
 	return candidates
 
-func fits(anchor: String, rooms: Array, offsets: Array) -> bool:
+static func plot_of(plan: Dictionary) -> Vector2:
+	var size := TypedRead.arr(plan, "size")
+	return Vector2(TypedRead.num_of(size[0]), TypedRead.num_of(size[1])) if size.size() == 2 else Vector2.ONE
+
+func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2) -> bool:
 	if catalogue == null or catalogue.layout == null or rooms.is_empty() or rooms.front() != anchor or offsets.size() != rooms.size():
 		return false
 	var layout := catalogue.layout
-	var plot := layout.dims_of(anchor)
 	for i: int in rooms.size():
 		var id: String = rooms[i]
 		var offset := TypedRead.arr_of(offsets[i])
@@ -130,7 +133,7 @@ func fits(anchor: String, rooms: Array, offsets: Array) -> bool:
 		var dx: float = offset[0]
 		var dy: float = offset[1]
 		var rect := layout.rect_of(id)
-		if rect.size != plot or not is_equal_approx(layout.scale_of(id), 1.0) or rect.get_center() - layout.centre_of(anchor) != Vector2(dx, dy) * plot:
+		if not rect.size.is_equal_approx(plot) or not is_equal_approx(layout.scale_of(id), 1.0) or not (rect.get_center() - layout.centre_of(anchor)).is_equal_approx(Vector2(dx, dy) * plot):
 			return false
 		if not is_equal_approx(layout.ground.room_floor(id), layout.ground.room_floor(anchor)):
 			return false
@@ -140,7 +143,8 @@ static func ground_windows(plan: Dictionary, offset: Array) -> Dictionary:
 	var windows: Dictionary[int, Array] = {}
 	if offset.size() != 2:
 		return windows
-	var centre := Vector3(TypedRead.num_of(offset[0]), 0, -TypedRead.num_of(offset[1])) * Grid.SIZE
+	var plot := plot_of(plan) * Grid.SIZE
+	var centre := Vector3(TypedRead.num_of(offset[0]) * plot.x, 0, -TypedRead.num_of(offset[1]) * plot.y)
 	for item: Dictionary in TypedRead.arr(plan, "miniature_ground"):
 		if TypedRead.text(item, "part") != "blind_glass":
 			continue
@@ -152,7 +156,8 @@ static func ground_windows(plan: Dictionary, offset: Array) -> Dictionary:
 		var outward := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(TypedRead.num(item, "yaw"))).round()
 		var along := local.dot(Vector3.UP.cross(outward))
 		var extent := Vector2(TypedRead.num_of(size[0]), TypedRead.num_of(size[1]))
-		if absf(local.dot(outward) - Grid.SIZE * 0.5) > 1.0 or absf(along) + extent.x * 0.5 >= Grid.SIZE * 0.5:
+		var half := Vector2(plot.x, plot.y) * 0.5 if is_zero_approx(outward.x) else Vector2(plot.y, plot.x) * 0.5
+		if absf(local.dot(outward) - half.y) > 1.0 or absf(along) + extent.x * 0.5 >= half.x:
 			continue
 		if extent.x <= 0.0 or extent.y <= 0.0:
 			continue

@@ -6,6 +6,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	_realised_model_follows_its_room()
 	_named_house_keeps_its_proportions()
+	_planned_house_stands_unstretched_on_its_room()
 	_named_house_fits_inside_its_box()
 	_named_house_model_stands_inside_its_drawn_room()
 	end_test(0)
@@ -48,6 +49,15 @@ func _named_house_keeps_its_proportions() -> void:
 		"a named house model carries no non-uniform scale from its lid: %s" % house_scale)
 	check(house.basis.is_equal_approx(Basis.IDENTITY),
 		"a named house model seats on the drawn box itself, so its lid is not stretched: %s" % house.basis)
+
+func _planned_house_stands_unstretched_on_its_room() -> void:
+	var layout := _layout()
+	var frame := layout.frame_of("7")
+	layout.rects.centres["7"] = Vector2(4.25, 0.5)
+	layout.rects.sizes["7"] = Vector2(1.5, 2.0)
+	var placed := LidPlacement.planned_transform(layout, _cluster({}), frame, Vector3i.ZERO)
+	check(placed.basis.is_equal_approx(Basis.IDENTITY), "a planned house is never stretched: %s" % placed.basis)
+	check(Vector2(placed.origin.x, -placed.origin.z).is_equal_approx(Vector2(4.25, 0.5) * Grid.SIZE), "a planned house stands on its room's middle: %s" % placed.origin)
 
 func _named_house_fits_inside_its_box() -> void:
 	var rows: Array = (JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/parity/named_fit.json")) as Dictionary)["rows"]

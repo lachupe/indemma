@@ -874,7 +874,7 @@ func fit_lid(roof: MapRoof, cluster: Dictionary) -> void:
 	var anchor: String = str(cluster["anchor"])
 	if window == null or not catalogue.layout.realised(anchor) or catalogue.layout.frame_of(anchor) != window.active_frame:
 		return
-	var placed: Transform3D = LidPlacement.lid_transform(catalogue.layout, cluster, window.active_frame, window.origin)
+	var placed: Transform3D = LidPlacement.of_house(catalogue, cluster, window.active_frame, window.origin)
 	placed.origin.y = RectIndex.room_transform(catalogue.layout, anchor, window.active_frame, window.origin).origin.y
 	roof.transform = transform.affine_inverse() * placed
 

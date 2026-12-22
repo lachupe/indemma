@@ -214,6 +214,9 @@ func glazed_bays() -> void:
 	var windows := TypedRead.arr(BuildingIndex.ground_windows(plan, [-1,0]), side)
 	check_eq(windows.size(), 1, "The design gives one window even when a pane overlays the glass")
 	check(BuildingIndex.ground_windows(plan, [0,0]).is_empty(), "A neighbouring room cannot acquire this window")
+	var wide := {"size":[1.5,1.25], "miniature_ground":[item.merged({"origin":[-10.0,2.1,10.13]}, true)]}
+	check_eq(TypedRead.arr(BuildingIndex.ground_windows(wide, [0,0]), side).size(), 1, "A larger plan keeps the window on its own wall")
+	check(BuildingIndex.ground_windows(wide.merged({"size":[1,1]}, true), [0,0]).is_empty(), "The plan's size says where its walls stand")
 	var spans := [{"kind":"wall","from":-8.0,"to":8.0}]
 	var gate := [{"kind":"wall","from":-8.0,"to":-0.8}, {"kind":"gate","from":-0.8,"to":8.0}]
 	var seats: Array[Vector3] = [Vector3(2.3,4.6,side)]

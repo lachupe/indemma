@@ -502,10 +502,23 @@ static func along_side(layout: MapLayout, id: String, side: int, line: Vector3, 
 	var rect := layout.rect_of(id)
 	var middle := RectIndex.stretch_middle(rect, side, RectIndex.side_span(rect, side)) - Vector3(tile.z * SidePieces.TILE, 0, -tile.w * SidePieces.TILE)
 	var shift := (line - middle).dot(Vector3.UP.cross(RectIndex.side_normal(side)))
-	var wide := rect.size.y if side % 2 == 0 else rect.size.x
-	if is_zero_approx(shift) and wide == 1.0:
-		return windows
-	return windows.map(func(glass: Rect2) -> Rect2: return Rect2(Vector2(glass.get_center().x * wide - shift - glass.size.x * 0.5, glass.position.y), glass.size))
+	return windows.map(func(glass: Rect2) -> Rect2: return Rect2(glass.position - Vector2(shift, 0.0), glass.size))
+
+static func frame_edge(pieces: SidePieces, catalogue: MapCatalogue, id: String, side: int) -> String:
+	var courses := BuildingIndex.resolved(catalogue, "courses")
+	var owners := BuildingIndex.resolved(catalogue, "owners")
+	for key: String in pieces.keys_along(BakedEdges.of(catalogue), catalogue.layout, id, side):
+		var alone := SidePieces.sides_of(key).all(func(face: Array) -> bool: return str(face[0]) == id or not owners.has(face[0]))
+		if alone and pieces.draws(key) and pieces.covered_rooms(catalogue, key).is_empty() \
+				and (courses.has(key) or not pieces.wall_spans(pieces.wall_layout(key)).is_empty()):
+			return key
+	return ""
+
+static func frame_centre(layout: MapLayout, id: String, side: int, tile: Vector4i) -> Vector3:
+	var rect := layout.rect_of(id)
+	var deep := (rect.size.x if side % 2 == 0 else rect.size.y) * Grid.SIZE * 0.5
+	var middle := RectIndex.stretch_middle(rect, side, RectIndex.side_span(rect, side))
+	return middle - Vector3(tile.z * SidePieces.TILE, 0, -tile.w * SidePieces.TILE) - RectIndex.side_normal(side) * (deep - PROUD)
 
 static func panel_runs(spans: Array, seats: Array[Vector3], line: Vector3, bed: float, bases: Array[AABB], tiled := true) -> Array[Transform3D]:
 	var poses: Array[Transform3D] = []
@@ -968,18 +981,16 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				framing = ["battens"]
 			if owners == 1 and seats.size() == 1:
 				var side := int(seats[0].z)
-				var window := {}
-				for face: Dictionary in faces.values():
-					if TypedRead.text(face, "room") == owner:
-						window = TypedRead.dict(face, "window")
-				timbers = HouseKitCrown.ground_frame(TypedRead.dict(finishes, owner), owner, Grid.SIDES[side], window)
+				var plan_finish := TypedRead.dict(finishes, owner)
+				var window := TypedRead.dict(HouseDoor.entry_face(catalogue, owner, Grid.SIDES[side]), "window")
+				timbers = HouseKitCrown.ground_frame(plan_finish, owner, Grid.SIDES[side], window)
 				var normal := RectIndex.side_normal(side)
 				if not timbers.is_empty():
 					framing = framing + ["planned"]
 					headers.assign(headers.map(func(box: AABB) -> AABB: return slimmed(box, normal)))
-					if along_tile(boundary, normal):
-						HouseKitCrown.stand_frame(holder, TypedRead.dict(finishes, owner), timbers,
-							Vector3(boundary.x, seats[0].x, boundary.z) - normal * (Grid.SIZE * 0.5 - PROUD + HouseKitCrown.frame_out(TypedRead.dict(finishes, owner), owner, Grid.SIDES[side])))
+					if along_tile(boundary, normal) and frame_edge(pieces, catalogue, owner, side) == edge:
+						var centre := frame_centre(catalogue.layout, owner, side, tile) - normal * HouseKitCrown.frame_out(plan_finish, owner, Grid.SIDES[side])
+						HouseKitCrown.stand_frame(holder, plan_finish, timbers, Vector3(centre.x, seats[0].x, centre.z))
 			made += planned_panels(holder, spans, seats, boundary, bed, finish, bases, framing, windows if owners == 1 else [])
 			if owners == 1:
 				var plan := TypedRead.dict(TypedRead.dict(finishes, owner), "plan")

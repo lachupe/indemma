@@ -1,5 +1,23 @@
 class_name LidPlacement
 extends RefCounted
+static func of_house(catalogue: MapCatalogue, cluster: Dictionary, active: StringName, from: Vector3i) -> Transform3D:
+	var anchor := TypedRead.text(cluster, "anchor")
+	if BuildingIndex.resolved(catalogue, "crowns").has(anchor):
+		return planned_transform(catalogue.layout, cluster, active, from)
+	return lid_transform(catalogue.layout, cluster, active, from)
+
+static func planned_transform(layout: MapLayout, cluster: Dictionary, active: StringName, from: Vector3i) -> Transform3D:
+	var anchor := TypedRead.text(cluster, "anchor")
+	var rooms := TypedRead.arr(cluster, "rooms")
+	var cell: Vector3i = TypedRead.arr(cluster, "cells")[maxi(rooms.find(anchor), 0)]
+	var placed := Transform3D(Basis.IDENTITY, RectIndex.cell_origin(layout, anchor, cell, active, from))
+	if layout.frame_of(anchor) != active:
+		return placed
+	placed = Placement.building_base(layout, rooms, placed, walls_floor(layout, cluster))
+	var moved := layout.centre_of(anchor) - Vector2(cell.x, cell.y)
+	placed.origin += Vector3(moved.x, 0.0, -moved.y) * Grid.SIZE
+	return placed
+
 static func lid_transform(layout: MapLayout, cluster: Dictionary, active: StringName, from: Vector3i) -> Transform3D:
 	var anchor: String = str(cluster["anchor"])
 	var cells: Array = cluster["cells"]

@@ -307,6 +307,7 @@ static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var anchor := roof.cells[roof.rooms.find(roof.anchor_id)]
 	var any := false
+	var plot := BuildingIndex.plot_of(TypedRead.dict(BuildingIndex.resolved(roof.map_catalogue, "crowns"), roof.anchor_id)) * Grid.SIZE
 	for i: int in roof.rooms.size():
 		var heights: PackedFloat32Array = roof.bearings.get(roof.rooms[i], PackedFloat32Array())
 		for side: int in heights.size():
@@ -319,8 +320,8 @@ static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 			var out := MapRoof.offset(step).normalized()
 			var middle := MapRoof.offset(roof.cells[i] - anchor)
 			middle.y = (roof.base + foot) * 0.5
-			middle += out * (Grid.SIZE * 0.5 - 0.18)
-			var size := Vector3(0.32, roof.base - foot, Grid.SIZE) if step.x else Vector3(Grid.SIZE, roof.base - foot, 0.32)
+			middle += out * ((plot.x if step.x else plot.y) * 0.5 - 0.18)
+			var size := Vector3(0.32, roof.base - foot, plot.y) if step.x else Vector3(plot.x, roof.base - foot, 0.32)
 			_append_box(tool, size, Transform3D(Basis.IDENTITY, middle))
 			any = true
 	return GpuReadback.made(tool) if any else null
