@@ -39,6 +39,9 @@ var near: Dictionary[String, bool] = {}
 var _reads: Array[String] = []
 var _shown_from: Dictionary[String, Array] = {}
 var _shown_for: Array = []
+var _to_look: Array[String] = []
+var _gates: Array[String] = []
+var _planned_from: String = ""
 var _line: Array[String] = []
 var _surround_ahead: Array[Array] = []
 const SURROUND_AHEAD_MOST: int = 3
@@ -76,14 +79,11 @@ func follow_reach(until: int) -> void:
 		var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 		var shown: int = policy.map_revision if policy.enabled else -1
 		reach.begin(window.catalogue, window.current, steps_most, int(reach_seconds_least * Reach.STEPS_PER_SECOND), reach_allowance(), wanted, shown)
-	if reach.searching:
-		if not reach.advance(until):
-			return
+	if reach.searching and reach.advance(until):
 		_plan_stale = true
-	if _shown_for != shown_stamp():
-		_plan_stale = true
-	if _plan_stale and look_from_near(until):
+	if _plan_stale or _planned_from != window.current or _shown_for != shown_stamp():
 		plan_ahead()
+	look_ahead(until)
 
 func reach_allowance() -> int:
 	if not reach_enabled or _reach_low:
@@ -109,6 +109,7 @@ func restart() -> void:
 func drop_plan() -> void:
 	ahead.clear()
 	near.clear()
+	_to_look.clear()
 	_reads.clear()
 	_ahead_at = 0
 
@@ -142,7 +143,7 @@ func note_step(from: String, to: String, now_msec: int) -> void:
 				_plan_stale = true
 
 func ahead_waiting() -> bool:
-	return _ahead_at < ahead.size()
+	return _ahead_at < ahead.size() or not _to_look.is_empty()
 
 func model_route(count: int) -> Array[String]:
 	var result: Array[String] = []
@@ -215,12 +216,7 @@ func shown_stamp() -> Array:
 	return [window.catalogue.get_instance_id(), window.catalogue.layout.version, window.radius, window.limit, window.regime, DrawReach.whole_storey()]
 
 func near_steps() -> Array[String]:
-	var found: Array[String] = []
-	for id: String in reach.rooms:
-		if reach.depth[id] > CRITICAL_STEPS:
-			break
-		found.append(id)
-	return found
+	return reach.beside(window.catalogue, [window.current], CRITICAL_STEPS)
 
 func along_way(id: String) -> bool:
 	var layout: MapLayout = window.catalogue.layout
@@ -261,19 +257,6 @@ func entry_gates() -> Array[String]:
 			gates.append(id)
 	return gates
 
-func look_from_near(until: int) -> bool:
-	var stamp: Array = shown_stamp()
-	if _shown_for != stamp:
-		_shown_from.clear()
-		_shown_for = stamp
-	for id: String in viewpoints() + entry_gates():
-		if _shown_from.has(id):
-			continue
-		_shown_from[id] = window.shown_from(id)
-		if until >= 0 and Time.get_ticks_usec() >= until:
-			return false
-	return true
-
 func plan_surrounds() -> void:
 	var layout: MapLayout = window.catalogue.layout
 	_reach_keys.clear()
@@ -293,34 +276,54 @@ func plan_surrounds() -> void:
 
 func plan_ahead() -> void:
 	_plan_stale = false
+	_planned_from = window.current
 	drop_plan()
 	plan_surrounds()
-	var points: Array[String] = viewpoints()
-	var gates: Array[String] = entry_gates()
-	var views: Dictionary[String, Array] = {}
-	for id: String in points + gates:
-		views[id] = _shown_from[id]
-	_shown_from = views
+	var stamp: Array = shown_stamp()
+	if _shown_for != stamp:
+		_shown_from.clear()
+		_shown_for = stamp
+	_gates = entry_gates()
 	_entry_rooms.clear()
-	for gate: String in gates:
-		for room: String in views[gate]:
-			if window.catalogue.drawn(room):
-				_entry_rooms[room] = gate
 	want_near(_line)
 	want_near(near_steps())
 	if not _line.is_empty():
 		want_near(reach.beside(window.catalogue, _line, LINE_WIDTH))
-		want_near(_entry_rooms.keys().filter(func(room: String) -> bool: return _entry_rooms[room] in _line))
-	for id: String in points:
-		want_near(views[id])
-	want_near(_entry_rooms.keys())
+	_to_look.append_array(_gates.filter(func(id: String) -> bool: return id in _line))
+	_to_look.append_array(viewpoints())
+	_to_look.append_array(_gates)
+	resting_pool.trim_resting()
+	window.reserve_rooms()
+
+func look_ahead(until: int) -> void:
+	if _to_look.is_empty():
+		return
+	var looked: int = 0
+	for id: String in _to_look:
+		var known: bool = _shown_from.has(id)
+		if not known:
+			_shown_from[id] = window.shown_from(id)
+		want_near(_shown_from[id])
+		if id in _gates:
+			for room: String in _shown_from[id]:
+				_entry_rooms[room] = id
+		looked += 1
+		if not known and until >= 0 and Time.get_ticks_usec() >= until:
+			break
+	_to_look = _to_look.slice(looked)
+	if _to_look.is_empty():
+		plan_reads()
+
+func plan_reads() -> void:
+	var used: Array[String] = viewpoints() + _gates
+	for id: String in _shown_from.keys():
+		if not id in used:
+			_shown_from.erase(id)
 	for id: String in reach.rooms:
 		if _reads.size() >= KitWarmer.LOOK_AHEAD:
 			break
 		if not near.has(id) and not stands(id):
 			_reads.append(id)
-	resting_pool.trim_resting()
-	window.reserve_rooms()
 
 func want_near(rooms: Array) -> void:
 	for id: String in rooms:
@@ -405,7 +408,7 @@ func replan_reach() -> void:
 func reach_settled() -> bool:
 	if not reach_on():
 		return true
-	return not reach.searching and reach.from == window.current and not _reach_stale and not _plan_stale and _ahead_at >= ahead.size() \
+	return not reach.searching and reach.from == window.current and not _reach_stale and not _plan_stale and not ahead_waiting() \
 		and window.plans.pending() == 0 and local_spaces.spaces_ahead.is_empty() and _surround_ahead.is_empty() and not window.surround.preparing()
 
 func settle_reach_now() -> void:

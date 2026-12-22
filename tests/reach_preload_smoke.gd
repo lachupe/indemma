@@ -54,8 +54,9 @@ func stands(id: String) -> bool:
 
 func near_missing() -> Array[String]:
 	var missing: Array[String] = []
+	var layout: MapLayout = app.catalogue.layout
 	for id: String in window.reach_preload.near:
-		if app.catalogue.drawn(id) and not stands(id):
+		if app.catalogue.drawn(id) and layout.frame_of(id) == window.active_frame and window.key_storey(id) == window.drawn_storey and not stands(id):
 			missing.append(id)
 	return missing
 

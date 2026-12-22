@@ -249,7 +249,8 @@ assumes `Reach.STEPS_PER_SECOND` = 4.
 - Order (`plan_ahead()`): the line typed ahead (`hint_moves()`, from `MoveQueue` through the navigator), the rooms
   within the near steps, then what the line shows, what the near steps in the walk's direction show, what the other near
   steps show, nearest first, and the entries. What each room shows is looked up
-  in the frame's slice (`look_from_near()`) and kept until the layout or the window's reach changes.
+  in the frame's slice (`look_ahead()`) and kept until the layout or the window's reach changes. The near steps are
+  planned as soon as the body has moved, not when the search is through.
 - Beyond it the nearest `KitWarmer.LOOK_AHEAD` = 32 rooms only have their models read (`model_route()`); the sweep of
   the whole kit reads the rest.
 - The reach waits while the start's first view is held for the shader warm-up (`reach_waits`).
