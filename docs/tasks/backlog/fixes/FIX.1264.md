@@ -13,6 +13,7 @@ deep_check: "quick_gate.sh + visual check"
 landed: "a4463354da62 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer c9693a93 (Antigravity subagent)", "day": "2026-12-18", "sha": "a4463354da", "verdict": "land", "check": ["examine_popup_smoke"], "source": "reviewer's own transcript, Antigravity session c9693a93 (verdict PASS at a4463354da)", "landed": "a4463354da62 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+requests: ["128622edb3f87a4529ffeada2b119900"]
 ---
 
 # FIX.1264 — Clicking a mob opens two examine windows and big window distorts right-side text vertically
@@ -82,3 +83,7 @@ The UX session checks from code and that evening's recording whether main fixes 
 ## Checked 2026-12-22
 
 Fixed on main by a4463354da: a click asked for the big window beside the small card. The recording of that evening shows the doubled examine. examine_popup, first_person and room_card smokes would notice a return. Not run tonight on its own; they run in every package gate.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 128622edb3f87a4529ffeada2b119900)
