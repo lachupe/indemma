@@ -557,6 +557,10 @@ func roof_ownership_rule() -> void:
 		var hill := hillside_home(town, front)
 		hillside_plot(hill, front)
 		hill.free()
+	var grown := hillside_home(hillside_town("street"), 0)
+	var reach := MapProps.extent_of(grown).end.z - Grid.SIZE * 0.5
+	check(reach > Smial.WALL_OUT and reach < Smial.WALL_OUT + 1.0, "A town garden no way runs through takes the bank, close to the wall")
+	grown.free()
 	var turf := hillside_home(town, 0)
 	check_eq(turf.turf_open.size(), 1, "The real gate stays open under the bank")
 	check(turf.turf_front.is_empty(), "A gate in the existing wall needs no second front")
@@ -585,7 +589,7 @@ func house_brow() -> void:
 	town.rooms["lane"]["exits"] = {"east": {"flags": ["EXIT"], "outgoing": ["home"], "door_name": "", "door_flags": [], "fields": {}}}
 	check_eq(SideKitDraw.brow_room(town, edge, sockets), "", "A way through stays open")
 
-func hillside_town() -> MapCatalogue:
+func hillside_town(garden := "") -> MapCatalogue:
 	var town := MapCatalogue.new()
 	var plots := {"home": [0, 0, "INDOORS", BakedRooms.ROOFED, 0.0], "lane": [-1, 0, "CITY", BakedRooms.OPEN, -0.3],
 		"hall": [0, 1, "INDOORS", BakedRooms.ROOFED, -2.3], "field": [1, 0, "FIELD", BakedRooms.OPEN, -2.0],
@@ -596,7 +600,7 @@ func hillside_town() -> MapCatalogue:
 		var plot: Array = plots[id]
 		town.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [plot[0], plot[1], 0],
 			"fields": {"terrain": [plot[2]]}, "exits": {}})
-		skies[id] = {"sky": plot[3]}
+		skies[id] = {"sky": plot[3], "roads": {"north": {"style": "paved", "width": 3.8}} if plot[2] == "CITY" and id != garden else {}}
 		floors[id] = {"f": plot[4]}
 	BakedFixture.room_rows(town, skies)
 	town.layout.take_grounds(floors)

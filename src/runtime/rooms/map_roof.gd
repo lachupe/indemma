@@ -235,7 +235,10 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 				sides.append("bank")
 				var bank := BANK if bool((eaves.get(cell, [true, true, true, true]) as Array)[side]) else BANK_TIGHT
 				if TypedRead.flag(roof_facts, "wall_entrances"):
-					bank = turf_reach(catalogue, catalogue.layout.beside(anchor_id, side), Smial.WALL_OUT + bank) - Smial.WALL_OUT
+					var beside := catalogue.layout.beside(anchor_id, side)
+					if beside.any(func(id: String) -> bool: return StreetDressing.is_street(catalogue, id)):
+						bank = BANK_TIGHT
+					bank = turf_reach(catalogue, beside, Smial.WALL_OUT + bank) - Smial.WALL_OUT
 				banks.append(bank)
 		specs.append({"rect": SmialModel.named_area(named_model, catalogue, rooms, cells, cell, anchor, Rect2(origin.x - half, origin.z - half, Grid.SIZE, Grid.SIZE)), "sides": sides, "banks": banks})
 	if TypedRead.flag(roof_facts, "wall_entrances") and turf_open.size() == 1 and specs.size() == 1:
@@ -306,7 +309,7 @@ static func turf_reach(catalogue: MapCatalogue, beside: Array, most: float) -> f
 	for other: String in beside:
 		if BakedRooms.sky(catalogue, other) != BakedRooms.OPEN:
 			return 0.0
-		if StreetDressing.is_street(catalogue, other):
+		if StreetDressing.is_street(catalogue, other) and not BakedRooms.record(catalogue, other, "roads").is_empty():
 			most = minf(most, Smial.WALL_FACE)
 	return most
 
