@@ -1,7 +1,7 @@
 """FIX.907 (Fable, 2026-12-04): one owner for what stands on a way's face (fact face.wall, bake/side_pieces/side_pieces.py face_walls()), and the seat of a
-way with a leaf (side_stretches.seat()): the face the leaf hangs on, first that applies: (1) the house's own front (side_pieces.house_face(): the
-miniature's room, or the kit doorway of the house whose model the other room sees); (2) a face a model owns; (3) the one face whose side
-closes; (4) the door's word; (5) face a. A seat whose own record closes its side and laid
+way with a leaf (side_stretches.seat()): the face the leaf hangs on, first that applies: (1) its owner (side_pieces.leaf_owner(): the
+miniature's room; the one face no cover hides, of two in one frame, FIX.1508; the kit doorway of the house whose model the other room sees);
+(2) a face a model owns; (3) the one face whose side closes; (4) the door's word; (5) face a. A seat whose own record closes its side and laid
 nothing is T8. Rules on made maps and made stage results, no map state.
 
     python3 -m unittest tests.test_leaf_seat
@@ -80,6 +80,49 @@ class Seat(unittest.TestCase):
         self.assertEqual(st.seat({"a": "kit", "b": "course:fence"}, "b"), "b")
         self.assertEqual(st.seat({"a": "none", "b": "none"}, None), "a")
         self.assertEqual(st.seat({"a": "land"}, "b"), "a")
+
+
+class SeatOfAHalfHiddenDoor(unittest.TestCase):
+    """FIX.1508: a leaf hangs once between two rooms of one frame, so a cover on that face left the room that sees the door an empty hole."""
+
+    def hinge(self, covered=(), wall_a=("kit_wall",), wall_b=("kit_wall",), minis=None, word="a", portal="", **face_b):
+        row = leaf_row()
+        for f in "ab":
+            row["faces"][f].update(covered=f in covered, secret=f in covered)
+        row["faces"]["b"].update(face_b)
+        sides = {k: {"blocker": sk.KIT, "family": "worked"} for k in ("a:east|", "b:west|")}
+        held = {"a:east|": "model"} if portal == "a" else {"b:west|": "model"} if portal == "b" else {}
+        pieces = {k: list(roles) for k, roles in (("a:east|", wall_a), ("b:west|", wall_b)) if roles and k not in held}
+        edge = dict(door_way(face=word), portal={"space": "space:hut"} if portal else {})
+        answers, unseated, _ = walls(passes(pieces=pieces, sides=sides, held=held), {KEY: row}, {KEY: edge}, miniature_rooms=minis)
+        self.assertEqual(unseated, [])
+        return answers[KEY]["hinge"]
+
+    def test_one_covered_face_leaves_the_leaf_to_the_other_whatever_the_doors_word(self):
+        for word in "ab":
+            self.assertEqual(self.hinge("a", word=word), "b")
+            self.assertEqual(self.hinge("b", word=word), "a")
+
+    def test_both_covered_or_none_keeps_the_doors_word(self):
+        for covered in ("", "ab"):
+            for word in "ab":
+                self.assertEqual(self.hinge(covered, word=word), word)
+
+    def test_two_frames_seat_a_leaf_each_and_keep_the_word(self):
+        self.assertEqual(self.hinge("a", frame="space:den"), "a")
+
+    def test_a_face_that_can_show_no_leaf_is_no_seat(self):
+        self.assertEqual(self.hinge("a", exit=False), "a")
+        self.assertEqual(self.hinge("a", leafless=True), "a")
+        self.assertEqual(self.hinge("a", falls=True), "a")
+        self.assertEqual(self.hinge("a", wall_b=()), "a")
+
+    def test_a_miniatures_own_front_keeps_the_leaf(self):
+        self.assertEqual(self.hinge("a", minis={"a": "space:hut"}), "a")
+
+    def test_the_open_face_of_a_model_seats_the_leaf_of_a_covered_kit_wall(self):
+        self.assertEqual(self.hinge("a", portal="b"), "b")
+        self.assertEqual(self.hinge("b", portal="b"), "a")
 
 
 class OpenLand(unittest.TestCase):
