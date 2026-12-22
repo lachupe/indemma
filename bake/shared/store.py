@@ -96,6 +96,19 @@ def load(data):
     return json.loads(data, object_hook=_hook)
 
 
+def _lists(d):
+    if "__set__" in d and len(d) == 1:
+        raise TypeError("a set is no list")
+    if "__tuple__" in d and len(d) == 1:
+        return d["__tuple__"]
+    return d
+
+
+def load_lists(data):
+    """load(), a tuple given back as a list, as plain JSON holds it; a set has no such form and stops."""
+    return json.loads(data, object_hook=_lists if b'"__tuple__"' in data or b'"__set__"' in data else None)
+
+
 def digest(data):
     return hashlib.sha256(data).digest()
 
@@ -412,6 +425,11 @@ class Tx:
     def all(self, kind):
         _note("r", kind)
         return {k: load(v) for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL ORDER BY key", (kind,))}
+
+    def all_lists(self, kind):
+        """all(), each value as load_lists() gives it."""
+        _note("r", kind)
+        return {k: load_lists(v) for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL ORDER BY key", (kind,))}
 
     def changed(self, kinds, since):
         """The changed-pieces queue: (kind, key) of every piece of `kinds` whose seq is past `since`, removals included."""

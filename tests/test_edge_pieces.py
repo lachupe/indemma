@@ -1,4 +1,4 @@
-"""The edge table as pieces (bake/edges/edge_pieces.py, FEAT.516, ADR 0257), on made-up tables: join(split(T)) is T's text byte for byte, for the
+"""The edge table as pieces (bake/edges/edge_pieces.py, FEAT.516, ADR 0257), on made-up tables: table_of(split(T)) has T's text byte for byte, for the
 base table and after every scripted edit (an edge's value changes, an edge removed, one inserted mid-order, a pair re-keyed into a
 one-face record plus a new pair, a door removed while its edge stays, a frame added or renamed, a room into and out of `world`, a model
 added). Piece keys are room keys (`mume:` and `mm:` both), and an id with no room key stops the split. Other edge tests import the
@@ -10,11 +10,13 @@ import copy
 import json
 import os
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import edge_pieces as ep  # noqa: E402
+from bake.shared.store import Store, load_lists, canon  # noqa: E402
 
 # MMapper id -> room key: rooms 1-4 have a server id, room 5 has none (`mm:`)
 KEYS = {1: "mume:101", 2: "mume:102", 3: "mume:103", 4: "mume:104", 5: "mm:5"}
@@ -118,7 +120,7 @@ class EdgePiecesTest(unittest.TestCase):
         for name in (None,) + tuple(EDITS):
             with self.subTest(edit=name):
                 table = base_table() if name is None else edited(name)
-                self.assertEqual(ep.join(ep.split(table, KEYS), KEYS), ep.text(table))
+                self.assertEqual(ep.text(ep.table_of(ep.split(table, KEYS), KEYS)), ep.text(table))
 
     def test_keys_are_room_keys(self):
         pieces = ep.split(base_table(), KEYS)
@@ -153,7 +155,7 @@ class EdgePiecesTest(unittest.TestCase):
         with self.assertRaises(ep.NoRoomKey):
             ep.split(base_table(), keys)
         with self.assertRaises(ep.NoRoomKey):
-            ep.join(ep.split(base_table(), KEYS), keys)
+            ep.table_of(ep.split(base_table(), KEYS), keys)
 
     def test_not_the_steps_table_stops(self):
         table = base_table()
@@ -168,7 +170,74 @@ class EdgePiecesTest(unittest.TestCase):
     def test_counts_are_no_piece(self):
         table = base_table()
         self.assertNotIn("counts", {key for _, key in ep.split(table, KEYS)})
-        self.assertEqual(json.loads(ep.join(ep.split(table, KEYS), KEYS))["counts"], {"open": 2, "opening": 1, "closed": 2, "vertical": 1})
+        self.assertEqual(ep.table_of(ep.split(table, KEYS), KEYS)["counts"], {"open": 2, "opening": 1, "closed": 2, "vertical": 1})
+
+
+CROSSED = {2: "mume:300", 9: "mume:200", 10: "mume:100"}
+
+
+def crossed_table():
+    """A table whose map ids, as text, stand in another order than its room keys, with a tuple and numbers JSON must keep apart."""
+    edges = [edge(9, "east", 10, "west", kind="opening", window=(8.0, -0.0, 8), far_off=2 ** 70), edge(2, "up", 9, "down", kind="vertical"),
+             edge(10, "north", kind="closed")]
+    faces = [face for record in edges for face in record["key"].split("|") if face]
+    table = {"schema": 1, "rooms": 3, "edges": edges, "doors": {face: {"size": 1.0, "leaf": "plank"} for face in faces},
+             "exit_doors": {face: {"secret": True, "label": "\u25c7 slab"} for face in faces}, "unplaced": [], "kit_table": {"rock": {"wall": "w", "arch": "a"}},
+             "frames": {"space:%s" % name: {"kind": "space", "rooms": {"9": [0.5, 1], "10": [1.5, 1]}} for name in "ba"},
+             "world": {room: [1.0, 2, 1.0] for room in ("9", "2", "10")}, "models": {room: "hut" for room in ("9", "2", "10")}, "models_inside": ["9", "10"],
+             "houses": [{"rooms": ["9"], "model": "hut"}], "shells": {"space:b": {"rooms": ["9"], "model": "inn"}},
+             "sides": {"schema": 2, "rows": {record["key"]: row(record) for record in edges}},
+             "land_if": {record["key"]: {"questions": ["sea|2|0|1,1"], "if": [], "base": []} for record in edges}}
+    return recount(table)
+
+
+def shape(value):
+    """`value` with the type of everything in it and the order of every dict."""
+    if isinstance(value, dict):
+        return dict, [(key, shape(item)) for key, item in value.items()]
+    if isinstance(value, (list, tuple)):
+        return type(value), [shape(item) for item in value]
+    return type(value), repr(value)
+
+
+def objects(value):
+    if isinstance(value, (dict, list)):
+        yield id(value)
+        for item in value.values() if isinstance(value, dict) else value:
+            yield from objects(item)
+
+
+class FromTheStore(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.store = Store(os.path.join(folder.name, "pieces.sqlite"))
+        self.addCleanup(self.store.close)
+        with self.store.tx() as tx:
+            for (kind, key), value in ep.split(crossed_table(), CROSSED).items():
+                tx.put(kind, key, value, "edges")
+
+    def table(self):
+        tx = self.store.reader()
+        return ep.table_of({(kind, key): value for kind in ep.KINDS for key, value in tx.all_lists(kind).items()}, CROSSED)
+
+    def test_the_table_is_the_one_its_text_gives_in_the_same_order(self):
+        table = self.table()
+        self.assertEqual(shape(table), shape(json.loads(ep.text(table))))
+        self.assertEqual(ep.text(table), ep.text(crossed_table()))
+        self.assertEqual(list(table["world"]), ["10", "2", "9"])
+
+    def test_no_two_places_and_no_two_reads_share_an_object(self):
+        first, second = self.table(), self.table()
+        held = list(objects(first))
+        self.assertEqual(len(held), len(set(held)))
+        self.assertEqual(set(held) & set(objects(second)), set())
+
+    def test_a_tuple_comes_back_a_list_and_a_set_stops(self):
+        self.assertEqual(shape(load_lists(canon({"at": (1, (2.0,)), "said": '"__tuple__"'}))), shape({"at": [1, [2.0]], "said": '"__tuple__"'}))
+        with self.assertRaises(TypeError):
+            load_lists(canon({"rooms": {"9", "10"}}))
+
 
 if __name__ == "__main__":
     unittest.main()

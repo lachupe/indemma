@@ -247,7 +247,7 @@ class Step(unittest.TestCase):
         from unittest import mock
         from bake.shared.store import Tx
         self.put(faced_table())
-        with mock.patch.object(edge_pieces, "join", side_effect=AssertionError("full table")):
+        with mock.patch.object(edge_pieces, "table_of", side_effect=AssertionError("full table")):
             self.run_step(given({FACE: True}))
             with mock.patch.object(Tx, "all", autospec=True, side_effect=Tx.all) as calls:
                 self.assertTrue(self.run_step()["read_back"])
