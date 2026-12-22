@@ -58,9 +58,11 @@ const ASK_RETRY_S: float = 1.0
 const REFUSED_WAIT_S: float = 3.0
 const LISTING_WAIT_S: float = 10.0
 const CUTS_ALLOWED: int = 2
+const ANSWER_WAIT_S: float = 5.0
+const UNSEEN_THING: String = "something"
 const GAINS: PackedStringArray = ["get", "remove", "receive"]
 const LOSSES: PackedStringArray = ["wear", "wield", "hold", "put", "drop", "give"]
-const USES_UP: PackedStringArray = ["eat", "recite"]
+const USES_UP: PackedStringArray = ["eat", "drink", "recite"]
 const BRINGS_UNNAMED: PackedStringArray = ["butcher", "scalp", "cook", "empty"]
 enum Moves {NONE, LEAVING, COMING}
 const EQUAL_KINDS: PackedStringArray = ["food", "herb"]
@@ -111,6 +113,8 @@ var _doubts: int = 0
 var _asked_at: int = -1
 var _commands: Dictionary[String, Dictionary] = {}
 var _told: Dictionary[String, int] = {}
+var _late: Dictionary[String, int] = {}
+var _late_left: float = 0.0
 var _mixed: Array[String] = []
 var asking_waits: Callable = Callable()
 
@@ -180,6 +184,7 @@ func on_inventory(payload: Dictionary) -> void:
 	inventory_received += 1
 	carried_doubted = behind
 	carried_unclear = behind
+	_late.clear()
 	_mixed.clear()
 	_wanted = false
 	inventory_changed.emit(inventory)
@@ -222,7 +227,12 @@ func on_item(event: Dictionary) -> void:
 	var item: String = _text(event.get("item"))
 	if action != "refused":
 		doubt_containers(item, _text(event.get("container")))
-	_told[action] = _told.get(action, 0) + 1
+	if _late.has(action):
+		_late[action] -= 1
+		if _late[action] <= 0:
+			_late.erase(action)
+	else:
+		_told[action] = _told.get(action, 0) + 1
 	if action in GAINS:
 		carried_gained(item)
 	elif action in LOSSES:
@@ -258,14 +268,18 @@ func follow_command(event: Dictionary) -> void:
 	var took_all: bool = TypedRead.flag(asked, "all")
 	_told[action] = 0 if took_all else maxi(0, told - 1)
 	var unseen: bool = status in UNCLEAR
-	if action in BRINGS_UNNAMED or (unseen and action in GAINS and (told == 0 or took_all)):
+	if action in BRINGS_UNNAMED:
 		carried_unknown()
+	elif unseen and action in GAINS and told == 0:
+		_late[action] = _late.get(action, 0) + 1
+		_late_left = ANSWER_WAIT_S
+		doubt_carried()
 	elif action in USES_UP or (unseen and action in LOSSES):
 		doubt_carried()
 
 func carried_gained(item: String) -> void:
 	carried_gains += 1
-	if item.is_empty():
+	if item.is_empty() or item.to_lower() == UNSEEN_THING:
 		carried_unknown()
 		return
 	if inventory_known:
@@ -339,7 +353,7 @@ func equal_kind(named: String) -> bool:
 	return str(sorted["category"]) in EQUAL_KINDS or classifier.singular(str(sorted["noun"])) in EQUAL_NOUNS
 
 func moves_under_way() -> Moves:
-	if under_way(GAINS + BRINGS_UNNAMED):
+	if not _late.is_empty() or under_way(GAINS + BRINGS_UNNAMED):
 		return Moves.COMING
 	return Moves.LEAVING if under_way(LOSSES + USES_UP) else Moves.NONE
 
@@ -395,6 +409,11 @@ func _process(delta: float) -> void:
 	FrameBudget.end(&"session.char_items")
 
 func process_frame_work(delta: float) -> void:
+	if not _late.is_empty():
+		_late_left -= delta
+		if _late_left <= 0.0:
+			_late.clear()
+			carried_doubt_changed.emit()
 	if not _asking and not carried_wanted():
 		return
 	_ask_in -= delta
@@ -428,6 +447,7 @@ func forget() -> void:
 	_cuts = 0
 	_commands.clear()
 	_told.clear()
+	_late.clear()
 	_mixed.clear()
 	containers.clear()
 	_doubted.clear()

@@ -202,8 +202,9 @@ every gain first, so each change can move a number. `CharItems` (`src/runtime/se
 list and its doubt, and `CharItems.carried_word()` is the one way a command names a carried thing. A get, wear, remove,
 drop, put, give, receive, light, eat or shop deal changes the list at once and puts it in doubt; then a thing keeps its
 word only while nothing else carried answers to it, or only its equals among potions and scrolls by those words, food and herbs ("sword",
-three red potions, never "2.helm", two flasks or two letters), and everything else has none: its command is not sent, and the window says "Reading your inventory again…". While a get is under way, and after one whose line from
-MUME was not seen, nothing has a word. `carried_doubt_changed` tells the windows when such a
+three red potions, never "2.helm", two flasks or two letters), and everything else has none: its command is not sent, and the window says "Reading your inventory again…". While a get is under way nothing has a word. Any prompt ends a
+command for MMapper, in a fight often before its answer; a get without its line is waited for until the line comes, at most
+5 s: MUME names what a get brings (counted in 364 recorded logs, FIX.1512), so without a line nothing came. `carried_doubt_changed` tells the windows when such a
 command starts and ends, since they keep the word of a drawn row; MMapper ends an unanswered command after 15 seconds. A scroll goes from the list when
 the `cast` event says it dissolved. A deal without a clear answer, and butcher, scalp, cook and empty, whose finds MUME does not name, leave nothing with a word. Only a whole `MMapper.Char.Inventory`
 ends the doubt; the answer to a quiet read asked before the latest change is passed over, and the read goes again. `CharItems.ask_carried()` is the one asker, with or
