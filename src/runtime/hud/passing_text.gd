@@ -12,6 +12,7 @@ extends RichTextLabel
 
 ## Room past a line's last letter still counted as the line's, so that a press on its last letter is not lost.
 const END_SLACK: float = 4.0
+const NEWEST: int = 3
 
 func _has_point(point: Vector2) -> bool:
 	if not Rect2(Vector2.ZERO, size).has_point(point):
@@ -48,3 +49,30 @@ func line_at_y(y: float) -> int:
 func lines_bottom() -> float:
 	var top: float = get_theme_stylebox(&"normal").get_margin(SIDE_TOP)
 	return top + float(get_content_height()) - float(get_v_scroll_bar().value)
+
+func kept_clear() -> Array[Rect2]:
+	var words: Array[Rect2] = []
+	if get_total_character_count() == 0:
+		return words
+	var top: float = get_theme_stylebox(&"normal").get_margin(SIDE_TOP) + TimeGutter.bottom_shift(self) - float(get_v_scroll_bar().value)
+	var first: float = newest_top()
+	var newest: Rect2 = Rect2(0.0, top + first, size.x, float(get_content_height()) - first).intersection(Rect2(Vector2.ZERO, size))
+	if newest.has_area():
+		words.append(get_global_transform() * newest)
+	return words
+
+func newest_top() -> float:
+	var paragraph: int = get_paragraph_count() - 1
+	var found: int = 0
+	var written: bool = false
+	for row: int in range(get_line_count() - 1, -1, -1):
+		var at: float = float(get_line_offset(row))
+		written = written or get_line_width(row) > 0
+		if paragraph >= 0 and at <= float(get_paragraph_offset(paragraph)):
+			paragraph -= 1
+			if written:
+				found += 1
+				written = false
+				if found == NEWEST:
+					return at
+	return 0.0

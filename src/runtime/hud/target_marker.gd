@@ -156,6 +156,9 @@ func draw_health(box: Rect2, steps: int) -> void:
 	if steps == 0:
 		draw_rect(Rect2(box.position, Vector2(1.0, box.size.y)), red.lightened(0.2))
 
+func kept_clear() -> Array[Rect2]:
+	return []
+
 func _draw() -> void:
 	var font: Font = get_theme_default_font()
 	var y: float = font.get_ascent(HudStyle.BODY_SIZE)
