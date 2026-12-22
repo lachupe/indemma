@@ -17,6 +17,7 @@ branch: "fix/log-group-1222@88440b539135c7d344d77ed4c0735bc3b6a239cd"
 worktree: "mume3d-loggroup1222"
 stage_note: "Second, fresh review LAND (<storage>/topics/ux-review-1221/review-1440b.md); 14 smokes green on this commit; facts.py check, layers.py clean. architecture_smoke queued, not run yet; its text patterns compared with main show nothing over. No landing gate (night order). No bake."
 assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-loggroup1222", "branch": "fix/log-group-1222@88440b539135c7d344d77ed4c0735bc3b6a239cd", "started": "2026-12-22T04:51:28Z"}
+requests: ["5e74992b9127ce35fb842c7c30eeff9d"]
 ---
 
 # FIX.1266 — Group menu shows only 'someone' and no stats
@@ -85,3 +86,7 @@ The UX session checks from code and that evening's recording whether main fixes 
 ## Checked 2026-12-22
 
 Cause fixed on main by a2bdca4079 (a number as label made the whole Group.Add drop). Gap closed on fix/log-group-1222, 6cca13d2ba: the player's own entry comes without a name and now reads 'you', not 'someone (you)'.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 5e74992b9127ce35fb842c7c30eeff9d)
