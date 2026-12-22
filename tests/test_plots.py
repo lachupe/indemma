@@ -148,9 +148,20 @@ class Table(unittest.TestCase):
         self.assertEqual(self.design([house("1")], [way("1", "south", "3", secret=True)])["1"].cells, {(0, 0): {}})
 
     def test_a_trade_front_faces_its_street_and_never_a_secret_way(self):
-        front = {"room": "1", "side": "south", "board": True}
-        self.assertEqual(self.design([house("1", kind="inn", front=front)])["1"].front, ((0, 0), "south", True))
-        self.assertEqual(self.design([house("1", kind="inn", front=front)], [way("1", "south", "3", secret=True)])["1"].front, ())
+        fronts = [{"room": "1", "side": side, "board": True} for side in ("south", "west")]
+        inn, rows = [house("1", kind="inn", fronts=fronts)], {**self.ROWS, "4": row(-1, 0, sky="open")}
+        self.assertEqual(self.design(inn)["1"].front, ((0, 0), "south", True))
+        self.assertEqual(self.design(inn, [way("1", "south", "3", secret=True)])["1"].front, ())
+        self.assertEqual(self.design(inn, [way("1", "south", "3", secret=True), way("1", "west", "4")], rows)["1"].front, ((0, 0), "west", True))
+
+    def test_every_people_has_a_roof_for_every_type_and_a_missing_one_is_named(self):
+        for people, kind in itertools.product(plot_house.table()["dresses"], plot_house.table()["types"]):
+            made = self.design([house("1", kind=kind, people=people, wall="stone")])["1"]
+            self.assertLess(made.look[0], len(plots.roofs_of(people, kind)), (people, kind))
+        self.assertNotIn("thatch", {roof[0] for people in plot_house.table()["dresses"] for roof in plots.roofs_of(people, "smithy")})
+        bare = {**plot_house.table(), "dresses": {"dunland": {"roofs": [["thatch", 52.0, "gable"]]}}}
+        with mock.patch.object(plot_house, "table", return_value=bare), self.assertRaisesRegex(plots.NoPlot, "dunland people have no roof a smithy"):
+            plots.roofs_of("dunland", "smithy")
 
     def test_a_cellar_or_a_loft_of_the_house_is_no_neighbour_of_it(self):
         rows = {**self.ROWS, "4": row(0, 0, floor=-4.6)}
@@ -175,7 +186,7 @@ class Footing(unittest.TestCase):
                                  frame_of=lambda room: FRAME, frame_rooms=lambda frame: list(views), authored_storey=lambda room: views[room].get("storey", 0),
                                  house_facing=lambda room: {})
         exits = {room: view.get("exits", {}) for room, view in views.items()}
-        catalogue = SimpleNamespace(rooms=views, targets=lambda room, side: exits[room].get(side, []), field=lambda room, name: "INDOORS")
+        catalogue = SimpleNamespace(rooms=views, keys={}, targets=lambda room, side: exits[room].get(side, []), field=lambda room, name: "INDOORS")
         return SimpleNamespace(layout=layout, catalogue=catalogue, sky=SimpleNamespace(look_sky=lambda room: (skies or {}).get(room, "roofed")),
                                people=SimpleNamespace(of=lambda room: people, kit_culture=lambda room: people))
 
@@ -235,7 +246,33 @@ class Footing(unittest.TestCase):
                                           ("inn", "", "There is no sign of life.", True), ("house", "", "A road.", None)):
             w.resolve = lambda room, state=state: {"materials": {"state": state}}
             with mock.patch("bake.room_rules.room_facts.words.room_words", return_value={"name": "", "description": street}):
-                self.assertEqual(plot_house.front_of(w, ["1"], kind, [("1", "east", "2")]).get("board"), want, (kind, state, street))
+                boards = [front["board"] for front in plot_house.fronts_of(w, ["1"], kind, [("1", "east", "2")])]
+                self.assertEqual(boards, [] if want is None else [want], (kind, state, street))
+
+    def test_the_way_the_house_faces_comes_first_and_the_others_follow(self):
+        w = self.world({"1": {}, "2": {}, "3": {}}, skies={"2": "open", "3": "open"})
+        w.resolve, w.layout.house_facing = (lambda room: {}), (lambda room: {"room": "1", "dir": "south"})
+        with mock.patch("bake.room_rules.room_facts.words.room_words", return_value={"name": "", "description": ""}):
+            fronts = plot_house.fronts_of(w, ["1"], "inn", [("1", "east", "2"), ("1", "south", "3")])
+        self.assertEqual([front["side"] for front in fronts], ["south", "east"])
+
+    def test_a_house_whose_parts_are_not_made_yet_waits_and_says_why(self):
+        w = self.world({"1": {"exits": {"east": ["2"]}}, "2": {}}, skies={"2": "open"})
+        w.catalogue.keys = {"1": "mume:made-up"}
+        with mock.patch.object(kit_house, "told_by", return_value=house_type.type_of([("A Barn", "")])), \
+                mock.patch("bake.room_rules.room_facts.words.room_words", return_value={"name": "A Barn", "description": ""}):
+            self.assertEqual(plot_house.asked(w, ["1"])["footing"], "plot")
+            with mock.patch.object(plot_house, "table", return_value={**plot_house.table(), "waits": {"mume:made-up": {"why": "open sides"}}}):
+                self.assertEqual(plot_house.asked(w, ["1"]), {})
+        self.assertTrue(all(row["why"] for row in plot_house.table()["waits"].values()))
+
+    def test_a_name_says_a_house_is_falling_down_where_nothing_was_read(self):
+        w = self.world({"1": {}})
+        for name, description, read, want in (("Decrepit Hut", "This ramshackle old hut still stands.", "", "ramshackle"), ("A Hut", "A spade is leaning against the wall.", "", "kept"),
+                                              ("Decrepit Hut", "", "well_kept", "kept"), ("Lean-to", "", "", "kept")):
+            w.resolve = lambda room, read=read: {"materials": {"state": read}}
+            with mock.patch("bake.room_rules.room_facts.words.room_words", return_value={"name": name, "description": description}):
+                self.assertEqual(kit_house.state_of(w, ["1"], "hut"), want, (name, read))
 
     def test_an_inner_room_a_road_and_a_house_with_a_platform_on_it_get_no_house(self):
         for name in ("A Bedroom", "Dark Road", "The Forgotten Tales"):

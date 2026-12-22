@@ -5,6 +5,13 @@
   "space:fornost-erain": "fornost_crowns.json draws its houses", "space:tharbad": "its own town plan is to come",
   "space:the-grey-havens": "an elven town: its one mannish guard post waits for the town's own parts"
  },
+ "waits": {
+  "mume:7709665": {"room": "9169", "why": "The roof is gone: 'many blocks of the former roof can be seen scattered'. A plot house has no broken roof yet."},
+  "mume:10743087": {"room": "120784", "why": "The upper storey is gone and its floor boards cover 'most of the first floor as a roof'. A plot house has no such roof yet."},
+  "mume:4554618": {"room": "120786", "why": "One building with 121511, where the ceiling to the east is 'completely missing'. A plot house has no broken roof yet."},
+  "mume:1598381": {"room": "119166", "why": "No walls: 'just a hitching post and a wooden roof'. A plot house has no open sides yet."},
+  "mume:5835860": {"room": "117828", "why": "No walls: a roof that 'ends at support posts'. A plot house has no open sides yet."}
+ },
  "peoples": {"": "mannish", "mannish": "mannish", "beorning": "beorning", "dunedain": "dunedain", "dunland": "dunland"},
  "forts": ["castle", "fort"],
  "windowless": ["windowless", "(?:no|without) windows"],
@@ -31,6 +38,7 @@
    "roofs": [["thatch", 52.0, "gable"], ["thatch", 50.0, "hip"], ["thatch", 50.0, "half"]],
    "accents": ["walnut", "ox_red"],
    "patterns": ["posts", "strebe"],
+   "trade_roofs": {"smithy": [["shingle", 42.0, "gable"]]},
    "walls": {"limewash": "daub", "whitewash": "daub"}
   }
  },

@@ -109,9 +109,12 @@ def read_beside(word):
 
 
 def roofs_of(people, kind):
-    held = plot_house.table()["types"][kind]
-    return [roof for roof in plot_house.table()["dresses"][people]["roofs"]
-            if roof[0] in held.get("coverings", (roof[0],)) and (not held.get("gable_front") or roof[2] == "gable")]
+    held, dress = plot_house.table()["types"][kind], plot_house.table()["dresses"][people]
+    found = [roof for roof in dress.get("trade_roofs", {}).get(kind, dress["roofs"])
+             if roof[0] in held.get("coverings", (roof[0],)) and (not held.get("gable_front") or roof[2] == "gable")]
+    if not found:
+        raise NoPlot("the %s people have no roof a %s may wear: data/house_kit/plot_houses.json dresses.%s" % (people, kind, people))
+    return found
 
 
 def looks_of(house):
@@ -193,8 +196,8 @@ def table(houses, frames, sides):
             members = house["rooms"]
             ways = ways_of([row for key, row in sorted({key: row for room in members for key, row in by_room.get(room, {}).items()}.items())], members)
             cells = cells_in(rows, members)
-            front, dark = house.get("front") or {}, house.get("windowless") or ()
-            front = front if front and front["side"] in ways.get(front["room"], {}) else {}
+            dark = house.get("windowless") or ()
+            front = next((one for one in house.get("fronts") or () if one["side"] in ways.get(one["room"], {})), {})
             plot = Plot(house["kind"], house["wall"], house["state"], house["people"], look[house["key"]], house["storeys"], tuple(rows[members[0]][2:4]),
                         {cells[room]: ways.get(room, {}) for room in members}, around[members[0]],
                         {cells[room]: set(SIDES) if room in dark else plots_beside.closed_sides(rows, room, members) for room in members},

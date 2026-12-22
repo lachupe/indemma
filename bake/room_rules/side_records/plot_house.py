@@ -77,6 +77,8 @@ def footing(w, ground):
 def asked(w, rooms):
     if not rooms or w.layout.frame_of(rooms[0]) in {WORLD, *table()["own_plans"]} or builders_of(w, rooms) not in table()["peoples"]:
         return {}
+    if any(w.catalogue.keys.get(room, "") in table()["waits"] for room in rooms):
+        return {}
     said = kit_house.told_by(w, rooms)
     if said.type not in {*table()["types"], house_type.RUIN} or not stands_alone(w, rooms, said):
         return {}
@@ -94,15 +96,15 @@ def stacked(w, rooms, ground):
     return 1 + len({storey(room) for room in lived})
 
 
-def front_of(w, rooms, kind, ways):
+def fronts_of(w, rooms, kind, ways):
     held = table()["types"][kind]
     out = [way for way in ways if w.sky.look_sky(way[2]) == OPEN]
     if not held.get("gable_front") or not out:
-        return {}
+        return []
     facing = w.layout.house_facing(rooms[0])
-    room, side, to = next((way for way in out if way[:2] == (facing.get("room"), facing.get("dir"))), out[0])
     shut = {(w.resolve(one).get("materials") or {}).get("state") for one in rooms} & set(table()["shut"])
-    return {"room": room, "side": side, "board": bool(held.get("sign")) and not shut and not kit_house.says(kit_house.said_by(w, to), table()["signed"])}
+    return [{"room": room, "side": side, "board": bool(held.get("sign")) and not shut and not kit_house.says(kit_house.said_by(w, to), table()["signed"])}
+            for room, side, to in sorted(out, key=lambda way: way[:2] != (facing.get("room"), facing.get("dir")))]
 
 
 def part(w, rooms):
@@ -115,5 +117,5 @@ def part(w, rooms):
     people = table()["peoples"][builders_of(w, rooms)]
     wall = table()["types"][said.type].get("wall") or kit_house.wall_of(w, ground, kind)
     return {"rooms": ground, "over_or_under": [room for room in rooms if room not in ground], "kind": said.type, "wall": table()["dresses"][people].get("walls", {}).get(wall, wall), "state": kit_house.state_of(w, ground, kind),
-            "people": people, "storeys": stacked(w, rooms, ground), "key": w.catalogue.keys[ground[0]], "front": front_of(w, rooms, said.type, found["ways"]),
+            "people": people, "storeys": stacked(w, rooms, ground), "key": w.catalogue.keys[ground[0]], "fronts": fronts_of(w, rooms, said.type, found["ways"]),
             "windowless": [room for room in ground if kit_house.says(kit_house.said_by(w, room), table()["windowless"])]}
