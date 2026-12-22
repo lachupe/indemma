@@ -3,7 +3,9 @@ that holds its rule and names the fault once the rule is broken.
 
     python3 -m unittest tests.test_place_checks
 """
+import inspect
 import os
+import re
 import sys
 import unittest
 from typing import ClassVar
@@ -13,10 +15,13 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
+from bake import recipe  # noqa: E402
 from bake.room_rules import model_doors  # noqa: E402
 from bake.room_rules.side_records import kit_house  # noqa: E402
 from bake.sockets import curtain_walls, waterway  # noqa: E402
+from bake.verification import checks  # noqa: E402
 from bake.verification import place_checks as pc  # noqa: E402
+from bake.ways import way_records  # noqa: E402
 
 BOX = {"west": 0, "east": 4, "south": 0, "north": 4}
 RECORDS = {"wall": {"width": 4.0, "depth": 1.0, "height": 4.0}, "tower": {"width": 3.0, "depth": 3.0, "height": 6.0},
@@ -216,6 +221,19 @@ class StandingHouse(unittest.TestCase):
         yard = {"model": None, "window": {"width": 1.4, "height": 0.67}}
         self.assertEqual(self.faults(part=(16.0, 16.0), file=self.KIT, yard=yard), [])
         self.assertEqual(len(self.faults(part=(16.0, 16.0), opening=(1.4, 2.0), file=self.KIT, yard=yard)), 3)
+
+
+class Stage(unittest.TestCase):
+    def test_each_check_is_judged_where_every_file_it_reads_is_shipped(self):
+        shipped = {checks.LAND: set(recipe.LAND_VERIFY_FILES), checks.RELEASE: {names[-1] for names in recipe.RELEASE_STEPS["10"].reads}}
+        for name, makers in (("places", (pc.verify_places, pc.water_levels)), ("standing_houses", (pc.verify_standing_houses,))):
+            source = "".join(map(inspect.getsource, makers))
+            read = set(re.findall(r'_read\(folder, "([^"]+)"\)', source))
+            if "way_records.path_in" in source:
+                read.add(os.path.basename(way_records.path_in(".")))
+            self.assertIn("surface.json", read)
+            self.assertEqual(sorted(read - shipped[checks.stage_of(name)]), [], name)
+        self.assertEqual(checks.stage_of("places"), checks.LAND)
 
 
 if __name__ == "__main__":
