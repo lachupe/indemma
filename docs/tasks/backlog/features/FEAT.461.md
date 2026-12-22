@@ -48,4 +48,4 @@ Blockers / unverified: not started with a GUI; not connected to MUME
 
 ## Refresh 2026-12-22
 
-Landed: MMapper `lachupe/mume3d` holds 4a21604908, and configuration.cpp reads the endpoint as on by default. "Next action: land with land.sh" is over. Open: one start of the fork with its window, an independent review.
+Landed: MMapper `lachupe/mume3d` holds the commit of the `MMapper:` line, and configuration.cpp reads the endpoint as on by default. "Next action: land with land.sh" is over. Open: one start of the fork with its window, an independent review.
