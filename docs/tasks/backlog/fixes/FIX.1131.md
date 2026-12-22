@@ -58,3 +58,7 @@ Look from the south at the stream.
 ## Verification 2026-12-22: failed
 
 The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (108) printed the same before and after the package (tools/room_changes.py show FIX.1131): an unchanged room cannot pass, so it is open again.
+
+## Covers, player report 2026-12-22
+
+The user in play, 2026-12-22, version 0.3.0, at Trail along the Stream (108), verbatim: "This water dripping happens in this room ALL the time. It is obviously misreading something about the stream, which is absent" | Request | Room | Words | Picture | | --- | --- | --- | --- | | 3f3244a9666dbebf1603efff0a3513cf | 108 | This water dripping happens in this room ALL the time. It is obviously misreading something about the stream, which is absent | <keep>/finds/request-pictures/3f3244a9666dbebf1603efff0a3513cf.webp |
