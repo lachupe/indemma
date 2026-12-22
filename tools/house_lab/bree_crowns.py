@@ -439,8 +439,11 @@ def with_bays(fixture: plan.Fixture, around: dict[str, dict], size: tuple[float,
         at = q(0)
         for low, high in [*[(low, high) for word, low, high in fixture.party if word == side], (long, long)]:
             ways = sorted(o.at for o in doors if o.side == side and at < o.at < low)
+            axes = bay_axes(at, low, ways)
+            if not around[side]["street"]:
+                axes = [axis for axis in axes if axis in ways] or axes[1::2] or axes
             openings += [plan.Opening(r.key, side, axis, "window", q(4), f"window:{r.key}-{side}-{float(axis):g}")
-                         for axis in bay_axes(at, low, ways) for r in fixture.rooms if r.storey or axis not in ways]
+                         for axis in axes for r in fixture.rooms if r.storey or axis not in ways]
             at = max(at, high)
     return replace(fixture, openings=tuple(openings))
 
