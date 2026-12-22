@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"test": "test_godot_reach.py, test_landing_kind.py"}
 topic_plan: "self"
 fast_check: "tests.test_godot_reach, tests.test_landing_kind"
 deep_check: "none: no step wakes"
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+stage: "in-progress"
+branch: "tmp/bake-next-1222"
+worktree: "mume3d-bakeslow"
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "tmp/bake-next-1222", "started": "2026-12-22T04:28:22Z"}
 ---
 
 # FIX.1419 — The landing kind calls a shader change runtime code only, but the bake's far step wakes on it: the Godot reach never follows shaders or their includes
