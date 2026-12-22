@@ -82,3 +82,7 @@ FIX.1479 leaves specs out of the apply because their owner states them as applie
 ## Measured preflight
 
 2026-12-22 18:29, bake1300: the whole preflight PASSED in 257 s (18:24 to 18:29) with the 26 map edits checked in one map load; the earlier passes of the same package took 1971 to 2081 s. Longest parts now, side by side: Python modules 253 s, sides 211 s, rehearsal 172 s.
+
+## Note 2026-12-22
+
+Apply half on the real map, 2026-12-22 21:46, by Bake workers: the 26 map edit files of bake1300 in one call on the merged branch: exit 0 in 841 s; 22 held already, 4 applied (bree_hill_1129, hand_20261107_barrows, mapedit_20261221_models_ui, mapedit_20261221_moria_pass). Three evidence texts of layout_hand.json moved, nothing else. Where the time goes, counted from the code, not measured per start: the layout is asked once for all files and once more after each applied file (up to 5 starts), and each applied file asks for its bases and its check on its own (the rest); at the 72 to 91 s a start of the earlier packages that is about 10 starts. The 22 held files cost no start of their own. The four are applied because the layer holds newer hand work beside their older statements, so they are applied in every landing that names them; a staying Godot process would save most of what is left. Compile and architecture smokes green (8a9ec177e5).
