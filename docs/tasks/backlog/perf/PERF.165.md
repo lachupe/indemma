@@ -10,12 +10,13 @@ verification: {"measurement": "side_land.apply in the 'clock join' line of step 
 topic_plan: "self"
 fast_check: "test_piece_runner: the count's share of the time, the pages a worker copied, what the parent wrote is no worker's, a collection in a worker; test_runner_reads"
 deep_check: "The seconds of side_land.apply in step 5's log of the next bake that grades all ways; the record of the peaks shows nothing, it keeps only larger numbers (PERF.171)"
-implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake", "mume-18"]
 stage: "handed-over"
 branch: "perf/bake-pool-memory-1221@99e80a7f6d2c62adede478c5783c441c5c4c800b"
 worktree: "mume3d-bakeslow"
 stage_note: "Gate passed, reviewed (LAND with the repair, which is in). Needs no bake: the gate says data/world is fresh, no step's key holds pool_size.py or dirty.py."
 assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/bake-pool-memory-1221@99e80a7f6d2c62adede478c5783c441c5c4c800b", "started": "2026-12-21T23:54:46Z"}
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake", "mume-18"]
+review: {"reviewer": "a fresh review agent (REVIEW-165-166)", "day": "2026-12-22", "sha": "99e80a7f6d", "verdict": "land", "check": ["test_piece_runner.py", "test_runner_reads.py"], "measured": "the count of a worker's pages: 11.57 ms an item before, 0.35 ms after", "remaining": "side_land's seconds in a real bake; a pool of one worker still notes its parent's pages (PERF.171)", "source": "<storage>/bake-review-1221/checks/review/REVIEW-165-166.md: land with the repair and two small conditions, both met in 99e80a7f6d and the ticket", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
 # PERF.165 — Bake pools: every task paid for a walk over its worker's whole memory, and every worker copied its parent's heap
@@ -78,3 +79,15 @@ The review (2026-12-22, a fresh reviewer, `<storage>/bake-review-1221/checks/rev
 
 For the coordinator: the record keeps the largest number ever seen, so side_land stays at one worker until PERF.171. Do not delete entries by hand, above all
 not edges, frame_storeys and rooms: their numbers stand three to five times over their floors.
+
+## Independent review 2026-12-22 · 99e80a7f6d · a fresh review agent (REVIEW-165-166)
+
+- reviewer: a fresh review agent (REVIEW-165-166)
+- day: 2026-12-22
+- sha: 99e80a7f6d
+- verdict: land
+- check: test_piece_runner.py, test_runner_reads.py
+- measured: the count of a worker's pages: 11.57 ms an item before, 0.35 ms after
+- remaining: side_land's seconds in a real bake; a pool of one worker still notes its parent's pages (PERF.171)
+- source: <storage>/bake-review-1221/checks/review/REVIEW-165-166.md: land with the repair and two small conditions, both met in 99e80a7f6d and the ticket
+- recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
