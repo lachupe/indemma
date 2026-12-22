@@ -12,17 +12,18 @@ verification: {}
 # PERF.206 — The forest's standing frame: 26 to 37 ms while the graphics card needs 7 to 10
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22: "I am more interested in runtime speed, ram usually is ok". Filed from the drawn walk of that day (Evidence below).
+Outcome: a settled frame within seconds after arriving, and no work in a standing frame whose inputs have not changed. Not here: long step frames (PERF.205).
+Depends on: none; PERF.205 works beside it.
+Constraints: no new time limit and no slower update as the answer; commands and text come first in every frame (ADR 0463); the room you stand in first, then outward (ADR 0476).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none found for reach_preload.gd or dial_follow.gd (`tools/facts.py who`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In a drawn run at 8778 and 6321 the frame is settled within seconds after arriving; the run reports arrival and settled apart.
+- In a settled view with unchanged inputs, the words, held sizes and rank counts are not worked out again.
+- The same rooms, words and sizes are drawn as before, and steps are no slower.
 
 ## Validation
 
