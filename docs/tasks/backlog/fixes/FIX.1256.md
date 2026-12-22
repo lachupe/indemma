@@ -15,6 +15,8 @@ landed: "4ea140c6c89f 2026-12-19"
 stage: "shots"
 branch: "fix/1256-one-sided-kit-gate-1219@4ea140c6c8"
 stage_note: "Verifier \u00b7 visual \u00b7 Kit gate at 96683 north / 96979 south has walls on both sides (LONE_PIECES_MOST == 0) \u00b7 capture --queue"
+requests: []
+dropped_requests: ["FIX.1241"]
 ---
 
 # FIX.1256 — A kit gate on a way out with wall on one side only stands as a lone arch (96683 north / 96979 south)
@@ -47,3 +49,7 @@ Filed by the Stabilize session from the FIX.1241 review (<storage>/ticket-analys
 
 Updated: 2026-12-18 Europe
 Next: a fixer, after FIX.1241's bake.
+
+## Request link 2026-12-22
+
+found by a census; no player reported 96683, FIX.1241 is named for the rule (requests none. dropped FIX.1241, which held camera in room 5621 at 4864:1.69:509:172.3:-4.6)
