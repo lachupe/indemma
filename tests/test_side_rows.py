@@ -53,7 +53,7 @@ class Rule(unittest.TestCase):
 
 class Report(unittest.TestCase):
     def test_the_check_counts_each_fault_and_fails_none(self):
-        faults = dict(HEADER, listing={"unlisted": 2, "land": 1}, open_sides=["9:north|"])
+        faults = dict(HEADER, listing={"unlisted": 2, "land": 1, "drop": 70, "eased": 6}, open_sides=["9:north|"])
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
             with open(os.path.join(folder, "side_pieces.bin"), "wb") as handle:
                 handle.write(packed(faults, [0]))
@@ -62,8 +62,8 @@ class Report(unittest.TestCase):
                 records, expect = [], mock.Mock()
                 expect.count = lambda name, value, line: records.append((name, value, checks.count_bands.check(name, value, line, checks.verify_bands())[0]))
                 checks.verify_side_rows(checks._World(folder), expect)
-        self.assertEqual({name: value for name, value, _ in records}, {"side_no_row": 1, "side_bare": 1, "side_unlisted": 2, "side_open": 1})
-        self.assertNotIn("fail", [verdict for _, _, verdict in records])
+        self.assertEqual({name: value for name, value, _ in records}, {"side_no_row": 1, "side_bare": 1, "side_unlisted": 2, "side_left": 76, "side_open": 1})
+        self.assertEqual({verdict for _, _, verdict in records}, {"warn"})
 
 
 class BakeRules(unittest.TestCase):

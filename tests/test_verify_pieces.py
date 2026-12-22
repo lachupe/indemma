@@ -483,6 +483,16 @@ class TheChecksOfAStage(Folder):
             with self.subTest(stage=stage):
                 self.assertEqual(sorted(self.asked(stage)), sorted(row.checks))
 
+    def test_the_release_fails_on_every_check_the_earlier_stages_left_no_verdict_of(self):
+        self.write("world.json", {"surface": {"x": 1}})
+        said = io.StringIO()
+        with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": os.path.join(self.tmp, "store.sqlite")}), redirect_stdout(said), \
+                mock.patch.object(checks_module, "verify_far_levels", lambda folder, expect: expect(True, "far levels")):
+            self.assertFalse(verify.verify(self.folder, stage="release"))
+        for stage, row in checks_module.STAGES.items():
+            for name in row.checks if stage != checks_module.RELEASE else ():
+                self.assertIn("FAIL: %s: no verdict of the %s verify" % (name, stage), said.getvalue())
+
     def test_a_row_no_check_answers_is_an_error(self):
         caves = checks_module.STAGES[checks_module.CAVES]
         more = {**checks_module.STAGES, checks_module.CAVES: caves._replace(checks=(*caves.checks, "nobody"))}

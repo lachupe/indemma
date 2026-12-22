@@ -172,7 +172,7 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 1t | terrain facts | Python | 2.4 s (95 s as Godot) | store `area_mask`, `layout_elevation`; the facts hand file | store `terrain_fact`, `terrain_fact_area` |
 | 3 | edges | Python | 813 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | 14 store kinds |
 | 3r | rooms | Python, forked | 45-53 s | store room, exit, cell, entry, people, `layout_room`, props | `rooms.json.gz`/`.var` **E**; store `room_fact`, `room_fact_reads` |
-| 3y | verify of the edges and the rooms | Python | not timed | store `edge`, `door`, `edge_land` | verdict pieces |
+| 3y | verify of the doors | Python | not timed | store `edge`, `door`, `edge_land` | verdict pieces |
 | 5 | land, stage 1 | Python, forked tiles | 745 s | store masks, facts, relief, settle, census, `layout_room`, `people`, `layout_stair`, edge kinds | store `land_surface.land`, land kinds, snapshot, resume |
 | 6e | edges on the land | Python (`bake/layout_py`) | ~150 s | store `land_surface.land`, edge kinds, stage-1 cells and banks, props, `people`, `layout_stair` | store `land_answer`, `land_asked` |
 | 6c | cave shell members | Python | 8 s | store answered edge kinds | store `shell_room`, `shell_frame` |

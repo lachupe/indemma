@@ -776,6 +776,9 @@ def verify_secret_faces(w, expect):
     expect(not faults, told("a door hidden from one face only has its faces laid", faults), "secret_faces", len(faults))
 
 
+SIDE_HOLDERS = frozenset(("pieces", "land", "twin", "wall", "ring", "model", "mouth", "bridge", "stretch", "knob", "over_wall"))
+
+
 def verify_side_rows(w, expect):
     """Every side the bake decided has a row in side_pieces.bin's header, every listed edge a piece or who holds it. Reports, never a red."""
     from bake.verification import world_rules
@@ -787,6 +790,8 @@ def verify_side_rows(w, expect):
     expect.count("side_bare", len(bare), told("listed edges with no piece that nothing holds", bare))
     listing = header.get("listing") or {}
     expect.count("side_unlisted", listing.get("unlisted", 0), "closed sides nothing draws and nothing says why: %d" % listing.get("unlisted", 0))
+    left = sum(n for why, n in listing.items() if why not in SIDE_HOLDERS and why != "unlisted")
+    expect.count("side_left", left, "closed sides with a reason and nothing that holds them: %d" % left)
     expect.note("side_listing", "closed sides by what holds them: %s" % ", ".join("%s %d" % row for row in sorted(listing.items())))
     gaps = sorted(header.get("open_sides") or ())
     expect.count("side_open", len(gaps), told("sides with no exit and a walkable gap", gaps))

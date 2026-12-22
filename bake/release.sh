@@ -198,8 +198,8 @@ while IFS=$'\t' read -r tag title line; do
   step "$tag" "$title" "${words[@]}"
 done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$work")
 if (( verify )); then
-  step 3y "verify of the edges and the rooms: every check whose pieces are finished" python3 -m bake.tools.verify "$(in_of 3y)" --stage=rooms
-else skip 3y "verify of the edges and the rooms" "--no-verify"; fi
+  step 3y "verify of the doors: whom each hides from, before the land" python3 -m bake.tools.verify "$(in_of 3y)" --stage=rooms
+else skip 3y "verify of the doors" "--no-verify"; fi
 bake_command 5 release-land "--out=$(out_of 5)"
 step 5 "land bake (stage 1, no ledges)" "${command[@]}"
 step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=land --ingested
