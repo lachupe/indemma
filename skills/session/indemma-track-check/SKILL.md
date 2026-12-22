@@ -23,7 +23,7 @@ Use the [session rules](../../../docs/agent-workflow.md#keeping-a-track-on-cours
    superseded and which checks remain. Use [ticket procedures](../../../docs/agents/issue-tracker.md).
    Reopen a failed outcome. Preserve independent asks when merging duplicates.
 5. Pick the next ready dependency in the agreed order. If held, check independent work on the same goal
-   ([ADR 0391](../../../docs/adr/0391-track-readiness-follows-independent-ticket-dependencies.md)).
+   ([ADR 0509](../../../docs/adr/0509-the-board-page-the-user-s-clicks-are-events-and-each-list-means-one-th.md)).
    Name one owner and the next observable result per assignment. Keep shared writes and captures serial.
 6. Return to the plan after the worker or reviewer answers. Update its current section only when the
    direction or milestone changed. Publish the [topic handover](../../../docs/manual/status-board.md#topic-handover)
