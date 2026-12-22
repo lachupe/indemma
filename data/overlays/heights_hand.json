@@ -2672,32 +2672,6 @@
 			"made": "2026-11-22"
 		},
 		{
-			"id": "HS.704",
-			"kind": "above",
-			"rooms": [
-				"4301",
-				"117838"
-			],
-			"by_at_least": -0.5,
-			"request": "MAPEDIT.721",
-			"reason": "MAPEDIT.721 (the user, 2026-11-14, at Wet Grasslands 4296: \"this whole western raising mountain (this room, SW of northern room, NW in southern room) is a mistake, it should be already the edge of the marsh\"; 4296: \"the ground ... seems to gently slope down toward the marsh\" (west), Edge of Marsh 4297: \"To the east, the land rises slightly\"): Wet Trail 117838 (\"here passes through a low area and consequently becomes very muddy. Several shallow ditches enter the marshes to the east\") stood 3.4, the top of the ramp: at most 0.5 over Muddy Ditches 4301, the marsh's edge (HS.703). Fix/ground-bumps, 2026-11-22. Undo: drop this statement",
-			"author": "the user",
-			"made": "2026-11-22"
-		},
-		{
-			"id": "HS.705",
-			"kind": "above",
-			"rooms": [
-				"4302",
-				"117839"
-			],
-			"by_at_least": -0.5,
-			"request": "MAPEDIT.721",
-			"reason": "MAPEDIT.721 (the user, 2026-11-14, at Wet Grasslands 4296: \"this whole western raising mountain (this room, SW of northern room, NW in southern room) is a mistake, it should be already the edge of the marsh\"; 4296: \"the ground ... seems to gently slope down toward the marsh\" (west), Edge of Marsh 4297: \"To the east, the land rises slightly\"): Wet Trail 117839 (\"pressed flush against the western border of the Midgewater Marshes. In many places, the reeds and sedges of the marsh actually intrude upon the trail\") at most 0.5 over Murky Lake 4302 (HS.703). Fix/ground-bumps, 2026-11-22. Undo: drop this statement",
-			"author": "the user",
-			"made": "2026-11-22"
-		},
-		{
 			"id": "HS.706",
 			"kind": "above",
 			"rooms": [
@@ -5674,6 +5648,356 @@
 			"author": "mapedit batch lhun-b",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.952"
+		},
+		{
+			"id": "HS.1023",
+			"kind": "above",
+			"rooms": ["113112", "113179"],
+			"by_at_least": 0.5,
+			"by_at_most": 3.0,
+			"reason": "MAPEDIT.232 (the user, 2026-10-31, at Sloping Ravine 113179: \"the exit north there does not look passable at all\"; acceptance 2026-11-20: \"Still quite steep way up, without any path of ledge suggesting there is a way\"): Barren Hills 113112 at most 3.0 over the ravine (it stood 4.9 over it), so the way north is a slope with the walk LW.4 on it. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.232"
+		},
+		{
+			"id": "HS.1024",
+			"kind": "above",
+			"rooms": ["113176", "112783"],
+			"by_at_least": 7.0,
+			"reason": "MAPEDIT.234 (the user, 2026-10-31, at Sloping Tower Hill 113176: \"exit north in this room looks quite passable, whilst it really isnt\"; acceptance 2026-11-15: \"still looks quite passable. sloppy slope\"): its words \"the landscape abruptly gives way to a vertical escarpment below\"; at least 7.0 over Damp Forest 112783, clear of the 6.0 from which a face is cut (it was held at 6.3, right at that line). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.234"
+		},
+		{
+			"id": "HS.1025",
+			"kind": "above",
+			"rooms": ["113174", "113176"],
+			"by_at_least": 0.3,
+			"reason": "MAPEDIT.234 (the user, 2026-10-31, at Sloping Tower Hill 113176: \"exit north in this room looks quite passable, whilst it really isnt\"; acceptance 2026-11-15: \"still looks quite passable. sloppy slope\"): the words \"the ground slopes heavily downwards from the west\": Lone Hill 113174 stays over the raised 113176. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.234"
+		},
+		{
+			"id": "HS.1026",
+			"kind": "above",
+			"rooms": ["113175", "113174"],
+			"by_at_least": -4.6,
+			"reason": "MAPEDIT.234 (the user, 2026-10-31, at Sloping Tower Hill 113176: \"exit north in this room looks quite passable, whilst it really isnt\"; acceptance 2026-11-15: \"still looks quite passable. sloppy slope\"): the Wooded Hollow 113175 at most 4.6 under Lone Hill 113174, so its only way out stays a walked slope. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.234"
+		},
+		{
+			"id": "HS.1027",
+			"kind": "above",
+			"rooms": ["120461", "120483"],
+			"by_at_least": 6.5,
+			"reason": "MAPEDIT.355 (the user, 2026-11-07, at Before a Wide Fissure 120483: \"i did not read the descriptions, but it seems like there is a HILL north, so N then it goes N W etc\"): the words \"in the nearly vertical face of a hill to the north, a wide fissure seems to lead deep into the hill\": Rugged Hills 120461 stands 6.5 over the fissure's foot, a face and not a slope (it was 4.6). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.355"
+		},
+		{
+			"id": "HS.1028",
+			"kind": "above",
+			"rooms": ["120791", "120790"],
+			"by_at_least": 1.5,
+			"reason": "MAPEDIT.366 (the user, 2026-11-07, at Scraggly Field 120790: \"there are SO many room claiming to be hills, and so many exits blocks in all directions, yet the whole area is like plain flat - Why?\"): Sloping Hill 120791 \"a single, long hill starts sloping up from west to east\": 1.5 over the field west of it (it was 0.6). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.366"
+		},
+		{
+			"id": "HS.1029",
+			"kind": "above",
+			"rooms": ["120798", "120791"],
+			"by_at_least": 2.0,
+			"reason": "MAPEDIT.366 (the user, 2026-11-07, at Scraggly Field 120790: \"there are SO many room claiming to be hills, and so many exits blocks in all directions, yet the whole area is like plain flat - Why?\"): Rocky Hill 120798 \"the peaceful slope to the west becomes a more rocky set of hills here\": the hill goes on up, 2.0 over Sloping Hill 120791 (it was 0.7). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.366"
+		},
+		{
+			"id": "HS.1030",
+			"kind": "above",
+			"rooms": ["120469", "120504"],
+			"by_at_least": -1.5,
+			"by_at_most": -0.5,
+			"reason": "MAPEDIT.769 (the user, 2026-11-14, at Greenway 120469: \"WTF happened here? The cliffs should be raising up, not this room dropping like 100m down all at once. Also room to the east is 120600 and called Deep ditch. So what is happening here with terrain?\"): the user, 2026-12-21: \"the path should \\\"react\\\" and go down some\", \"drop the height by some, but not awfully much\" (ADR 0451): the road dips 0.5 to 1.5 under Greenway 120504 south of it, no longer by the trench's whole depth (NC.3, NC.4). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.769"
+		},
+		{
+			"id": "HS.1031",
+			"kind": "set_in",
+			"rooms": ["120469"],
+			"sides": ["west"],
+			"by_at_least": 6.0,
+			"reason": "MAPEDIT.769 (the user, 2026-11-14, at Greenway 120469: \"WTF happened here? The cliffs should be raising up, not this room dropping like 100m down all at once. Also room to the east is 120600 and called Deep ditch. So what is happening here with terrain?\"): its words \"tall cliffs to the east and west sandwich the road\": Fallen Trees 120471 stands 6.0 or more over the road. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.769"
+		},
+		{
+			"id": "HS.1058",
+			"kind": "above",
+			"rooms": ["120600", "120469"],
+			"by_at_least": 3.0,
+			"reason": "MAPEDIT.769 (the user, 2026-11-14, at Greenway 120469: \"WTF happened here? The cliffs should be raising up, not this room dropping like 100m down all at once. Also room to the east is 120600 and called Deep ditch. So what is happening here with terrain?\"): the east side of the gorge: Deep Ditch 120600 stands 3.0 or more over the road, less than the west cliff, because \"A long, deep ditch hugs the Greenway\" and its ways to 120584 and 120597 are walked. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.769"
+		},
+		{
+			"id": "HS.1032",
+			"kind": "above",
+			"rooms": ["120760", "120758"],
+			"by_at_least": -6.0,
+			"by_at_most": -5.0,
+			"reason": "MAPEDIT.955 (the user, 2026-11-17, at Ancient Stone Quarry 120760: \"this is cool, that the quarry os deep. may be shouldn't be that deep. But ok. at least one side though (west) should be a bit more approachable - there got to be some entrance\"): the quarry's floor lies 5 to 6 under Remains of an Old Settlement 120758, its one way in (it lay 17 under it), with the walk LW.5 down to it. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.955"
+		},
+		{
+			"id": "HS.1033",
+			"kind": "set_in",
+			"rooms": ["120760"],
+			"sides": ["north", "east", "south"],
+			"by_at_least": 8.0,
+			"reason": "MAPEDIT.955 (the user, 2026-11-17, at Ancient Stone Quarry 120760: \"this is cool, that the quarry os deep. may be shouldn't be that deep. But ok. at least one side though (west) should be a bit more approachable - there got to be some entrance\"): its words \"On all sides are nearly sheer walls\": the land north, east and south stays 8.0 or more over the floor, so the quarry stays deep on every side but the way in. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.955"
+		},
+		{
+			"id": "HS.1034",
+			"kind": "top",
+			"rooms": ["116754"],
+			"by_at_least": 1.5,
+			"reason": "MAPEDIT.1108 (the user, 2026-11-20, at Isolated Rocky Hill 116754: \"this got to be a HILL\"): the local top, 1.5 over every room that touches it (116725 at its corner stood 1.1 over it). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1108"
+		},
+		{
+			"id": "HS.1035",
+			"kind": "above",
+			"rooms": ["112028", "112027"],
+			"by_at_least": 9.0,
+			"reason": "MAPEDIT.1341 (the user, 2026-12-01, at Bottom of a Chasm 112027: \"the paper thin canyon walls are not good. raise more height in the neighbour rooms use connector space in botrh rooms drop the height of the walls A BIT. but make it look more realistic\"): Crumbling Edge of a Chasm 112028 is the rim, 9.0 over the bottom (both lay at the bottom, with a thin fin of rock between them). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1341"
+		},
+		{
+			"id": "HS.1060",
+			"kind": "above",
+			"rooms": ["112027", "112026"],
+			"by_at_least": 0.0,
+			"by_at_most": 0.25,
+			"reason": "MAPEDIT.1341 (the user, 2026-12-01, at Bottom of a Chasm 112027: \"the paper thin canyon walls are not good. raise more height in the neighbour rooms use connector space in botrh rooms drop the height of the walls A BIT. but make it look more realistic\"): the two rooms of the chasm's bottom on one floor: 112027 comes up to 112026 (it lay 6.3 under it), so the walls round it are lower too. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1341"
+		},
+		{
+			"id": "HS.1059",
+			"kind": "above",
+			"rooms": ["4602", "4603"],
+			"by_at_least": -4.4,
+			"by_at_most": -4.2,
+			"reason": "MAPEDIT.1364 (the user, 2026-12-05, of In Front of a Big Cliff 4602: \"Yes, 4602 it was. Stupid room, but actually specifies that you stand in front of a cliff!\" and \"And our map has no cliff :(\"): the cliff's foot goes down: 4602 lies 4.2 to 4.4 under 4603 south of it, its one other way, still a walk, so the road above needs to rise less. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1364"
+		},
+		{
+			"id": "HS.1037",
+			"kind": "above",
+			"rooms": ["3431", "4602"],
+			"by_at_least": 6.0,
+			"reason": "MAPEDIT.1364 (the user, 2026-12-05, of In Front of a Big Cliff 4602: \"Yes, 4602 it was. Stupid room, but actually specifies that you stand in front of a cliff!\" and \"And our map has no cliff :(\"): its words \"In front of you stands an impressive cliff. It seems impossible to climb on it\": the Old East Road 3431 runs along the top, 6.0 over the room. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1364"
+		},
+		{
+			"id": "HS.1038",
+			"kind": "above",
+			"rooms": ["3430", "3431"],
+			"by_at_least": -2.5,
+			"reason": "MAPEDIT.1364 (the user, 2026-12-05, of In Front of a Big Cliff 4602: \"Yes, 4602 it was. Stupid room, but actually specifies that you stand in front of a cliff!\" and \"And our map has no cliff :(\"): the road west of the cliff's top climbs to it in walked steps. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1364"
+		},
+		{
+			"id": "HS.1039",
+			"kind": "above",
+			"rooms": ["3432", "3431"],
+			"by_at_least": -2.5,
+			"reason": "MAPEDIT.1364 (the user, 2026-12-05, of In Front of a Big Cliff 4602: \"Yes, 4602 it was. Stupid room, but actually specifies that you stand in front of a cliff!\" and \"And our map has no cliff :(\"): the road east of the cliff's top climbs to it in walked steps. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1364"
+		},
+		{
+			"id": "HS.1043",
+			"kind": "above",
+			"rooms": ["16436", "16266"],
+			"by_at_least": 0.5,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Climbing a Steep Ridge 16436: \"west of here it descends into a saddle\", the saddle is Atop a Low Ridge 16266 (it stood 2.1 over 16436). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1044",
+			"kind": "above",
+			"rooms": ["8885", "8799"],
+			"by_at_least": 0.5,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Corner of a Slope 8885: \"A sharp incline rises up from the flat surface of the southern fields\", the fields are 8799 (they stood 1.7 over it). Only 0.5, so that the step to 8884 west stays a walk. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1045",
+			"kind": "above",
+			"rooms": ["8981", "8885"],
+			"by_at_least": 0.5,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Corner of a Slope 8885: \"to the north it appears more treacherous and steep\": Steep Incline 8981 stays over it. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1053",
+			"kind": "above",
+			"rooms": ["8980", "8981"],
+			"by_at_least": 0.3,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Steep Incline 8981: \"declines steeply to the west, and ascends to the east\": 8980 east of it stays over the raised 8981. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1046",
+			"kind": "above",
+			"rooms": ["5928", "5911"],
+			"by_at_least": 0.5,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Bald Hills 5911: \"The ground gains altitude to the north, where a large plateau dominates the horizon\", the plateau is 5928 (it stood 3.4 under 5911). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1047",
+			"kind": "above",
+			"rooms": ["5927", "5928"],
+			"by_at_least": -4.6,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Jagged Hills 5927 at most 4.6 under the raised Dry Plateau 5928, so the way between them stays a walk. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1048",
+			"kind": "above",
+			"rooms": ["5915", "5928"],
+			"by_at_least": -4.6,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Flat Lands 5915 (\"to the west a high plateau can be reached by walking a small trail which winds upwards\") at most 4.6 under the raised Dry Plateau 5928, so the trail stays a walk. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1049",
+			"kind": "above",
+			"rooms": ["14870", "14946"],
+			"by_at_least": 1.5,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): A Crumbling Hill 14870: \"a gentle slope leading down to the track below\" (it was 0.4 over the track 14946). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1050",
+			"kind": "above",
+			"rooms": ["18437", "18446"],
+			"by_at_least": 3.0,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Valley below the Ridge 18446: \"The ridge above is steep for a dozen yards or so\" (the ridge 18437 was 1.4 over it). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1051",
+			"kind": "above",
+			"rooms": ["106282", "105937"],
+			"by_at_least": 2.5,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): A Shaded Forest 106282: \"Far below, down an uneven slope, an old forest trail can be discerned to the south\" (it was 0.3 over the road 105937); 2.5, so that the way north to 106281 stays about a walk. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1052",
+			"kind": "above",
+			"rooms": ["6156", "6157"],
+			"by_at_least": 0.5,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Forest South of a Tower 6156: \"there is a slight decline in the terrain to the east\" (it was 0.1 over 6157). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1054",
+			"kind": "level",
+			"anchor": "4353",
+			"rooms": ["4354", "4353"],
+			"reason": "MAPEDIT.720 (the user, 2026-11-14, at Trail along the Marsh 3488: \"this bump in the terrain, like S E of me, should very likely be removed. I dont mind it, but i bet its a mistake\") and MAPEDIT.721 (the user, 2026-11-14, at Wet Grasslands 4296: \"this whole western raising mountain (this room, SW of northern room, NW in southern room) is a mistake, it should be already the edge of the marsh\"): the marsh rows 4297 to 4306 and 4354 (one level by HS.703) lie level with Midgewater Marshes 4353 beside them. HS.704 and HS.705 asked the marsh to stand no more than 0.5 under the trail, which lifted it from 0.9 to 4.5. Undo: delete HS.1054 to HS.1057 and put back the two rows they replace, HS.704 {kind above, rooms [4301, 117838], by_at_least -0.5} and HS.705 {kind above, rooms [4302, 117839], by_at_least -0.5}, both request MAPEDIT.721; their whole text is in this commit's parent.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.720"
+		},
+		{
+			"id": "HS.1055",
+			"kind": "above",
+			"rooms": ["117838", "4301"],
+			"by_at_least": 0.0,
+			"by_at_most": 2.2,
+			"reason": "MAPEDIT.720 (the user, 2026-11-14, at Trail along the Marsh 3488: \"this bump in the terrain, like S E of me, should very likely be removed. I dont mind it, but i bet its a mistake\") and MAPEDIT.721 (the user, 2026-11-14, at Wet Grasslands 4296: \"this whole western raising mountain (this room, SW of northern room, NW in southern room) is a mistake, it should be already the edge of the marsh\"): Wet Trail 117838 (\"here passes through a low area\") comes down to at most 2.2 over the marsh's edge 4301, the trail graded between the marsh and 117782 and 117780, not a step of 4 to 5 at either. Undo: delete HS.1054 to HS.1057 and put back the two rows they replace, HS.704 {kind above, rooms [4301, 117838], by_at_least -0.5} and HS.705 {kind above, rooms [4302, 117839], by_at_least -0.5}, both request MAPEDIT.721; their whole text is in this commit's parent.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.720"
+		},
+		{
+			"id": "HS.1056",
+			"kind": "above",
+			"rooms": ["117839", "4302"],
+			"by_at_least": 0.0,
+			"by_at_most": 1.4,
+			"reason": "MAPEDIT.720 (the user, 2026-11-14, at Trail along the Marsh 3488: \"this bump in the terrain, like S E of me, should very likely be removed. I dont mind it, but i bet its a mistake\") and MAPEDIT.721 (the user, 2026-11-14, at Wet Grasslands 4296: \"this whole western raising mountain (this room, SW of northern room, NW in southern room) is a mistake, it should be already the edge of the marsh\"): Wet Trail 117839 (\"pressed flush against the western border of the Midgewater Marshes\") comes down to at most 1.4 over the marsh's edge 4302, still a walk from 117779 and 117914. Undo: delete HS.1054 to HS.1057 and put back the two rows they replace, HS.704 {kind above, rooms [4301, 117838], by_at_least -0.5} and HS.705 {kind above, rooms [4302, 117839], by_at_least -0.5}, both request MAPEDIT.721; their whole text is in this commit's parent.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.720"
+		},
+		{
+			"id": "HS.1057",
+			"kind": "above",
+			"rooms": ["117918", "4301"],
+			"by_at_least": 0.0,
+			"by_at_most": 2.4,
+			"reason": "MAPEDIT.720 (the user, 2026-11-14, at Trail along the Marsh 3488: \"this bump in the terrain, like S E of me, should very likely be removed. I dont mind it, but i bet its a mistake\") and MAPEDIT.721 (the user, 2026-11-14, at Wet Grasslands 4296: \"this whole western raising mountain (this room, SW of northern room, NW in southern room) is a mistake, it should be already the edge of the marsh\"): Stand of Willows 117918 (\"A small raised ridge of earth along the border of the marsh\"; 4301 calls it \"a low and muddy ridge to the north\") stays over the marsh by at most 2.4, a walked step. Undo: delete HS.1054 to HS.1057 and put back the two rows they replace, HS.704 {kind above, rooms [4301, 117838], by_at_least -0.5} and HS.705 {kind above, rooms [4302, 117839], by_at_least -0.5}, both request MAPEDIT.721; their whole text is in this commit's parent.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.720"
 		}
 	]
 }
