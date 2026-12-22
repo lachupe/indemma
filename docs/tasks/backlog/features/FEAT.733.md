@@ -61,3 +61,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-22
 
 2026-12-22 16:55: first trial joined from three readings: 19 height rows (119699 30 to 22, 7058 30.5 to 26, 7487 29 to 21, 7492 27 to 19, 7494 28 to 24 ...), every walked exit within the limits, no water or falls touched. indemma-knowledge readings/rivendell-2026-12-22/valley-trial.md. Order: bake1300 lands, second package handed over, then the preview (18 to 20 minutes) and a before and after picture for the user.
+
+## Note 2026-12-22
+
+2026-12-22: the shapers read the older side readings (sd-2) and rr-6 rises, not readings_land.json.gz's sides (review-land-readings-733.md): corrections go there, second round running, before the valley's trial.
