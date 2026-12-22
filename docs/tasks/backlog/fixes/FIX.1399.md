@@ -10,12 +10,13 @@ verification: {"scenario": "key_hints_smoke over a full fight band at 1920x1080 
 topic_plan: "self"
 fast_check: "tests/key_hints_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI"]
 stage: "in-progress"
 branch: "fix/alt-hints-1222"
 worktree: "mume3d-althints1222"
 assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-althints1222", "branch": "fix/alt-hints-1222", "started": "2026-12-21T23:46:25Z"}
 worker_size: "medium"
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI"]
+review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "70be6af995b7", "verdict": "land", "check": ["key_hints_smoke"], "source": "side-session notes, review-alt-hints-1222.md, 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
 ---
 
 # FIX.1399 — Key hints on Alt never overlap, and the lower right's icon buttons have names
@@ -90,3 +91,14 @@ Both picture sets exist: 1920x1080 and 1280x720 (<storage>/topics/ux-review-1221
 ## The user's look 2026-12-22
 
 The user, 2026-12-22, asked "Can the Alt key hints land (FIX.1399)?" with the four pictures (a fight at 1920x1080 and 1280x720, without and with Alt): "Yes, land them". Relayed by the session "Wrapping up", which asked. The hold is lifted. It lands after fix/slot-keys-1221 (FIX.1397) is on main.
+
+## Independent review 2026-12-22 · 70be6af995b7 · fresh reviewer agent (indemma-reviewer)
+
+- reviewer: fresh reviewer agent (indemma-reviewer)
+- model: opus
+- day: 2026-12-22
+- sha: 70be6af995b7
+- verdict: land
+- check: key_hints_smoke
+- source: side-session notes, review-alt-hints-1222.md, 2026-12-22
+- recorded_by: f708b176-5c50-4943-8d0a-8f53ec85d8a5
