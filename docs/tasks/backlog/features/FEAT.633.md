@@ -726,3 +726,7 @@ Broken roofs, decided by the user. 22 December, on the sketch of holed and torn 
 ## Old lab branch feat/lab-materials-1217 (280094c2c9), checked 2026-12-23
 
 Obsolete except one item: main already holds the material table (data/house_kit/materials.json), shaders (src/runtime/houses/shaders), the house_materials pack entry in packs.json and newer lab code; its static-var removal is superseded by main's caches. The one missing piece, eave marks under hull roof fields (f73a4d32b1), is ported as fix/lab-hull-eaves-1223 @ becb2a66c2. The old branch needs no landing.
+
+## Note 2026-12-23
+
+2026-12-23: the track check and settlement study text (ADR 0448, 0449) is handed to the coordinator as docs/settlement-track-check-1221 @ 0cc01f482b, text only. Main merged in, two conflicts resolved, brought in line with ADR 0521. Review: HOLD at 6c8fc89686, LAND at 0cc01f482b, by a fresh indemma-reviewer agent (ae284a9e267a9feaa). This ticket stays open: the branch is not its kit work.
