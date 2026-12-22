@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "test_house_lab, test_lab_town, test_lab_far pass with no WALL_DEPTH alias and a custom-wall-depth family fixture"}
+topic_plan: "self"
+fast_check: "pytest tests/test_house_lab.py tests/test_lab_town.py tests/test_lab_far.py"
+deep_check: "tests/run_all.sh house_lab_town_smoke"
 ---
 
 # FIX.1235 — House lab: a kit's wall depth and post projection kept in two places
