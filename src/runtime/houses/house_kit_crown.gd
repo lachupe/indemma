@@ -892,7 +892,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		roof.pieces.append(node)
 		roof.labels.append("HouseKitCrown")
 	for at: Vector3 in pour.lanterns:
-		PropLights.attach_porch(holder, at)
+		roof.glows.append(PropLights.attach_porch(holder, at))
 	if not panes.poses.is_empty():
 		roof.window_panes = panes.node()
 		holder.add_child(roof.window_panes)
