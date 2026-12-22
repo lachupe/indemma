@@ -53,3 +53,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-22
 
 2026-12-22 16:30, the user on the cause: 'After that we dramatically dropped the valley.' Checked in heights_hand.json: on 2026-12-01 the rims rose by 8 (119699 22 to 30, 7058 22.5 to 30.5) AND the river fell by 3.8 (6969 9.8 to 6.0, 8.5 since 12-21): spur to river 12.7, then 24.5, now 22. Read as: the rims round the house go back down, the sunk river keeps the falls high. Next: second read and the exact rows on paper, then one small trial bake with one before and after picture for the user, after bake1300 and the second package; nothing lands before the user's look.
+
+## Note 2026-12-22
+
+2026-12-22 16:35, the user: may the rims round the house go down again while the falls stay high? 'I guess so, if needed - assign deepseek to read the rooms around, align with the terrain readings etc'. Reading of 238 rooms with their land readings: valley-rooms-reading.md (runner).
