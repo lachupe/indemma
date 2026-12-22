@@ -17,6 +17,7 @@ from tools.house_lab import bree, bree_crowns, plan, trade_front
 from tools.house_lab import parts as P
 
 OUT = ROOT / plots.FOLDER
+LAST_WORD = "doorway sizes come from the last bake; the edge step names the final list"
 
 
 STEP = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
@@ -151,6 +152,7 @@ def main() -> None:
                 print(f"{told}: {name}")
         if missing:
             print("python3 -m tools.house_lab.plot_houses " + " ".join(sorted(missing)))
+        print(LAST_WORD)
         if stale or missing or unused or unfit:
             sys.exit(1)
 

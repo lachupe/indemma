@@ -2,8 +2,8 @@
 (data/overlays/layout_hand.json), and every way stands on the stretch its two rooms share by the edge step's own rule
 (bake/edges/way_sides.py centre_windows()). A room's storey, sky and terrain (bake/edges/frames.py row_of()) and whether a face is walked,
 secret or covered (bake/edges/step.py row_of()) are asked of the edge step again, over the rooms, readings and hand's rows as they are now.
-The rest is read from the last bake: which rooms and ways there are, a room's floor, a way's door and the size of its opening. So the
-houses are planned, audited and tested before the bake that draws them."""
+A way without a row there is left out. The rest is read from the last bake: which rooms and ways can be there, a room's floor, a way's door
+and the size of its opening. So the houses are planned, audited and tested before the bake that draws them."""
 from __future__ import annotations
 
 import copy
@@ -56,11 +56,12 @@ def row_again(rect: tuple, row: list, now: list) -> list:
 
 
 def read_again(sides: dict, held: records.Records) -> None:
-    for made in held.paired():
-        if made["key"] not in sides:
-            continue
-        now = edge_step.row_of(held, made).get("faces", {})
-        for name, face in sides[made["key"]]["faces"].items():
+    today = {made["key"]: edge_step.row_of(held, made) for made in held.paired() if made["key"] in sides}
+    for key in [key for key in sides if not today.get(key)]:
+        del sides[key]
+    for key, row in sides.items():
+        now = today[key]["faces"]
+        for name, face in row["faces"].items():
             face.update({fact: now[name][fact] for fact in READ_NOW if name in now})
 
 

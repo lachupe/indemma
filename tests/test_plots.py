@@ -1,10 +1,14 @@
+import contextlib
 import copy
+import io
 import itertools
 import json
 import os
 import sys
+import tempfile
 import unittest
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 from typing import ClassVar
 from unittest import mock
@@ -265,6 +269,14 @@ class ReadAgain(unittest.TestCase):
         self.assertEqual(self.doorways({baked["key"]: baked}), ["south"])
         self.assertEqual(self.doorways(self.read_again(baked, self.UNSAID)), [])
 
+    def test_a_way_gone_since_the_last_bake_is_no_doorway(self):
+        step = real_world({"1": {}, "3": {}}, [("1", "south", "3")])
+        sides = {baked["key"]: baked for baked in (way("1", "south", "3"), way("1", "west", "9"))}
+        self.assertEqual(self.doorways(sides), ["south", "west"])
+        laid_town.read_again(sides, records.Records(step))
+        self.assertEqual(sides, {})
+        self.assertEqual(self.doorways(sides), [])
+
     def test_a_neighbour_roofed_over_since_the_last_bake_holds_the_wall(self):
         rows = {**self.ROWS, "2": row(1, 0, sky="open")}
         for now, held in ((row(1, 0, sky="open", floor=2.0), []), (row(1, 0), [(0.0, 16.0)])):
@@ -272,6 +284,22 @@ class ReadAgain(unittest.TestCase):
             made = plots.table([house("1")], {FRAME: {"rooms": again}}, [])[0]["design"]
             self.assertEqual(plots.Plot.read(made).around["east"]["held"], held)
         self.assertEqual(laid_town.row_again((1, 0, 1, 1), rows["2"], row(1, 0, sky="open", floor=2.0)), rows["2"])
+
+
+class Check(unittest.TestCase):
+    def test_the_check_ends_on_where_its_doorway_sizes_come_from_whatever_it_found(self):
+        for asked, code in (({"made-up"}, 0), ({"made-up", "nobody-built-this"}, 1)):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as folder:
+                out, said, left = Path(folder) / "plots", io.StringIO(), 0
+                out.mkdir()
+                (out / "made-up.json").write_text("{}", encoding="utf-8")
+                with mock.patch.object(plot_houses, "OUT", out), mock.patch.object(plot_houses, "text_of", return_value="{}"), mock.patch.object(sys, "argv", ["plot_houses", "--check"]), \
+                        mock.patch.object(plot_houses, "needed", return_value=plot_houses.Needed(asked, set())), contextlib.redirect_stdout(said):
+                    try:
+                        plot_houses.main()
+                    except SystemExit as stopped:
+                        left = stopped.code
+                self.assertEqual((left, said.getvalue().splitlines()[-1]), (code, "doorway sizes come from the last bake; the edge step names the final list"))
 
 
 class Footing(unittest.TestCase):
