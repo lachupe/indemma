@@ -14,7 +14,7 @@ const SWITCHES: Array[Dictionary] = [
 		"words": "Makes every room's floors, dressing and cave shells once while the loading screen stands, and keeps them"
 			+ " in memory (about 1.1 GB); the loading screen waits for it. Takes effect at the next start."},
 	{"key": PREPARE_WALL_FACTS, "name": "Prepare the walls' facts at start", "default": true, "env": "INDEMMA_PREPARE_WALL_FACTS",
-		"words": "Works out what every room's walls are made of while the loading screen stands, and keeps it (an estimated 80 MB,"
+		"words": "Works out what every room's walls are made of while the loading screen stands, and keeps it (about 485 MB,"
 			+ " 13-22 s more loading); saves about 0.4 ms a room when it is built. Takes effect at the next start."},
 	{"key": PREPARE_PIECES, "name": "Make the side pieces at start", "default": true, "env": "INDEMMA_PREPARE_PIECES",
 		"words": "Makes every wall piece, cave formation, door leaf, door cover and cloth once while the loading screen stands,"
