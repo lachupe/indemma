@@ -1,7 +1,7 @@
 ---
 id: "FIX.1332"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,9 @@ topic_plan: "self"
 fast_check: "indemma-libs TestMumeCore"
 deep_check: "indemma-libs ctest, all suites"
 implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
+landed: "indemma-libs:8616a94ea431 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 TestMumeCore: a drop at the password prompt and a reconnect, a rent and another character, and the Log's rules after a change of character, as the acceptance says"
 ---
 
 # FIX.1332 — State of the last connection or character carries over: echo stays off, the position sync and the Log keep the old one's room and hit points
