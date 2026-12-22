@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request
+
+The user in play, 2026-12-22, version 0.3.0, at Harry's Manor (117691), verbatim: "The place where the wall contacts the ground (front wall) flickers when i move the camera around" | Request | Room | Words | Picture | | --- | --- | --- | --- | | 8aa8578ebc64da950c73547ec7ddc2be | 117691 | The place where the wall contacts the ground (front wall) flickers when i move the camera around | <keep>/finds/request-pictures/8aa8578ebc64da950c73547ec7ddc2be.webp | Capture rooms: 117691 Done when: the wall foot stays steady while the camera moves.
