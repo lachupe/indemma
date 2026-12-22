@@ -39,7 +39,7 @@ static func cave_masonry(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	return ""
 
 static func in_rock(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	if CaveRule.applies_to(catalogue.field(id, "terrain", "")) and SkyRule.on(catalogue, overlay).look_sky(id) != SkyRule.ROOFED:
+	if CaveRule.hollow_room(catalogue, overlay, id):
 		return true
 	var entry: Variant = overlay.rooms().get(id)
 	return entry is Dictionary and (str((entry as Dictionary).get("masonry", "")) in ["natural", "hewn"] or catalogue.field(id, "terrain", "") == "INDOORS" and (entry as Dictionary).get("materials") is Dictionary and str(((entry as Dictionary)["materials"] as Dictionary).get("family", "")) == "natural")
@@ -715,7 +715,7 @@ static func closed_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 static func stated_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> String:
 	var terrain: String = catalogue.field(id, "terrain", "FIELD")
 	if is_indoor(catalogue, overlay, id, layout):
-		return "rock" if terrain in ["TUNNEL", "CAVERN"] and SkyRule.on(catalogue, overlay, layout).look_sky(id) != SkyRule.ROOFED else "stone"
+		return "rock" if CaveRule.hollow_room(catalogue, overlay, id, layout) else "stone"
 	return "stone" if terrain in ["CITY", "INDOORS"] else "rock" if terrain in Vocab.terrain("rock_look") else "hedge"
 
 static func open_space_edge(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> bool:
