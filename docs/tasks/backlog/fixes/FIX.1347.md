@@ -37,7 +37,9 @@ Request, the user's words:
 
 Outcome:
 
-- Give a room's water one stated answer, "dry", that `water_room()` asks before the terrain, from the reading and from a hand line.
+- Give a room's water one stated answer, "dry", from the reading and from a hand line (the overlay field `water_dry`), decided by the owner of a
+  room's natural terrain (`Floors.natural_terrain()`). Every reader of a room's water asks it. (Corrected 2026-12-22: asked in `water_room()`
+  alone it dries the room but still gives the bridge no bank, run on a made-up ford.)
 - A bank that is dry by that answer is a bank for `deck_banks()`.
 - Which rooms become dry is a list to read before landing, not a word rule to trust blind.
 
@@ -48,7 +50,8 @@ Area: land / water. Priority: four tickets, two of them asked again.
 - 119632 Dried-up Ford on the Stream and 11897 Before a Wooden Bridge both stand in `water.json` among the reaches, rooms and bodies.
 - 119632 was wet over 50 of 64 points in the note of 2026-12-01. Its words: "this place must once have been a ford when the river was in full flow".
 - 11897 is water reach 2709, kind shallow, level 1.0439, which is its own floor. Its words: "a grassy peninsula, extending into the waters of the Hoarwell".
-- The deck of 11924 has no landing on 11897.
+- The deck of 11924 has no landing on 11897. (Corrected 2026-12-22: the deck stands at 2.03 and the room at 1.04, already within one step. What is
+  missing is dry ground, and the pair 11924-11897 in `heights.json` `deck_ends`.)
 
 ### Cause
 
@@ -84,13 +87,45 @@ before-wooden-bridge-eyes:11897:eyes:270
 
 ### Finished edits that wait for this
 
-HS.1063 raises 11897 in the tharbad-eregion batch. Until this fix it probably raises the room's water with it.
+HS.1063 (Mapedits' package) raises 11897 to 2.0 to 2.2 over 99327. The rule holds with it and without it: without it the floor stays at 1.04 and only
+the water leaves, so the user's "0.5 - 1 m HIGHER" needs that line.
+
+### The rooms that turn dry
+
+| room | laid as | its words |
+|---|---|---|
+| 11897 Before a Wooden Bridge | land | "You see a grassy peninsula, extending into the waters of the Hoarwell." |
+| 119632 Dried-up Ford on the Stream | dry bed | "this place must once have been a ford when the river was in full flow" |
+| 6787 Along a Sheer Rock Face | land | "a small shelf of dry land arcs around the waters" |
+| 110939 Moist Grassland | land | "the river used to go through these fields at some point leaving behind a low, flat area" |
+| 12595 Marshy Rise | land | "Rising above the calm surface of the surrounding water, this small island is covered with thick, green grass." |
+| 11873 Marsh | land | "Rising above the water of the Glanduin Delta, this piece of land is covered with short green grass." |
+| 104349 A Small Island in the River Lhun | land | "this little bank is formed of packed dirt, probably the result of a land shift" |
+
+7658 A Washed-out Trail was laid as land already. The height solve now sees it as land too.
+Not in this ticket: 3486 (its words name no dry ground), 14889 (parts the Sirannon; ask the user with the picture of 119632), 101614, 16649 and 11835
+(they lie under the water beside them and need a height line first).
 
 ## Handoff / resume
 
-Updated: 2026-12-21
-Commit: none
-Implemented: nothing (filed while covering all open map edits)
-Validation: none
-Next action: refine and route, then a fixer
-Blockers / unverified: see the proof levels under Cause
+Updated: 2026-12-22
+Commit: branch fix/1347-stated-dry-1222, on origin/base/stab2-1222
+Implemented: the field and its owner, the bake's land, the room facts, the game's readers, the facts rows
+Validation: Python tests by module; the Godot smokes and the bake have not run (gate freeze)
+Next action: write the layer on the merged base, run the smokes, bake, then the pictures
+Blockers / unverified: see below
+
+2026-12-22:
+
+- The layer `data/overlays/readings_water.json` is not regenerated on the branch. On a base that holds Mapedits' package run
+  `python3 tools/readings_water.py --dry-rooms-only`. Expected: `water_dry` on the seven rooms above, `water_pace` gone from those of them that had
+  one, nothing else. A plain run would also change about 200 rooms' paces and falls, because the layer is older than the stored readings.
+- MUME's terrain stays in the map (minimap, step cautions, flee risk) and in the layout, which runs before the owner. None of the seven rooms is a
+  deck, a river under a deck or shares a map cell with another room, so the layout answers the same for them.
+- What FIX.1400 may rely on: `land_trench` gets rooms whose `terrain` is the stated answer (`land_compile.dry_laid()`), so a stated-dry member has no
+  water side and no brook bank; in `bake/land` a dry room's `terrain` is its land and `dry_ground` is "land" or "bed"; `landform_field.load(dir).dry` and
+  `heights.json` `dry_ground` hold the record {room: {terrain, ground}}. The made-up case is in `tests/test_dry_ground.py`.
+- Windows where land or water may move, a sketch on the shipped floors: the Sirannon at 119632 (13094 to 13119, 13145 and 13156, down 0.1 to 0.57);
+  11898 beside 11897 (0.1); the Lhun island 104349 up to 0.10 with the trails 214, 216 and 218 beside the sea; the rooms round 6787, 110939, 12595,
+  11873 and 7658.
+- Only a bake proves: those levels, the look of the bed, the landing of the deck 11924 on 11897.
