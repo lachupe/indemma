@@ -110,3 +110,7 @@ HOLD at 258c9ead32: a mesh's transparency shows on Forward+ only, so Mobile drew
 ## Pictures, 2026-12-22
 
 The user, 2026-12-22, asked by the session Wrapping up "Take two pictures of the stealth fading this afternoon?": "Yes, take them". Two only, after the fading's review and tests, each with a solid figure beside the faded one. The fading lands only after the user's yes to them.
+
+## Fading, second look, 2026-12-22
+
+Accepted as limits of the veil, with the user's look: no shadow under a veiled figure; a hit tint, condition tint, shell or hover rim shows at about 30 % on it, and a flame or water in front of it is dimmed; silhouette creatures and the capsule stay solid; the first hide may hitch once, its materials are not in the shader warm-up. The review's one blocking point, a check that could not pass, is fixed.
