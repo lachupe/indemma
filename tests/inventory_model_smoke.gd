@@ -28,6 +28,8 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/inventory_model_smoke.gd
 
 const Model = preload("res://src/runtime/hud/inventory_model.gd")
+const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
+const CARRIED_ORDER: String = "res://tests/fixtures/carried_order.json"
 
 ## azazello.txt:474-496, as MMapper's ItemLines splits it (tests/inventory_smoke.gd's): slot, label, name.
 const EQUIPMENT: Array = [
@@ -130,6 +132,7 @@ func run() -> void:
 	check_kept_contents()
 	check_events()
 	check_event_edges()
+	check_carried_order()
 	check_find_and_forget()
 	print("inventory_model_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "all passed"])
 	end_test(1 if failed else 0)
@@ -436,7 +439,7 @@ func check_events() -> void:
 	# remove: off the body, carried, marked as not yet listed, its slot and label gone.
 	check(model.apply_event({"action": "remove", "item": "a diamond ring", "text": "You stop using a diamond ring."}), "a ring taken off moves")
 	check(model.worn_in("finger") == [13] and model.equipment.size() == EQUIPMENT.size() - 1, "it leaves its finger")
-	var moved: Dictionary = model.inventory.back()
+	var moved: Dictionary = model.inventory.front()
 	check(moved.name == "a diamond ring" and moved.guessed == true and not moved.has("slot") and not moved.has("label") and not moved.has("twoHanded"),
 		"and is carried, guessed, without the slot it had: %s" % str(moved.keys()))
 	check(model.inventory.size() == INVENTORY.size() + 1, "once")
@@ -464,7 +467,7 @@ func check_events() -> void:
 	# get: out of a container whose contents are known, a grouped line counting down.
 	check(model.apply_event({"action": "get", "item": "a flask of orkish draught", "container": "a leather backpack"}), "a flask taken out moves")
 	check(model.contents_of(BACKPACK_TAB).items[2].count == 11 and model.contents_of(BACKPACK_TAB).items.size() == 4, "the backpack's dozen is eleven")
-	moved = model.inventory.back()
+	moved = model.inventory.front()
 	check(moved.name == "a flask of orkish draught" and moved.text == "a flask of orkish draught" and moved.count == 1 and moved.guessed == true,
 		"and one flask is carried, called as the reply called it: %s" % str(moved))
 	check(model.apply_event({"action": "get", "item": "a black pair of padded boots", "container": "a leather backpack"})
@@ -472,8 +475,8 @@ func check_events() -> void:
 		"the last of a line takes the line with it: %s" % str(names(model.contents_of(BACKPACK_TAB).items)))
 	# get: from the ground, and out of a container never looked into.
 	var held_before: Dictionary = model.contents.duplicate(true)
-	check(model.apply_event({"action": "get", "item": "a metal helmet"}) and model.inventory.back().name == "a metal helmet"
-		and model.apply_event({"action": "get", "item": "a gold coin", "container": "a sable pouch"}) and model.inventory.back().name == "a gold coin"
+	check(model.apply_event({"action": "get", "item": "a metal helmet"}) and model.inventory.front().name == "a metal helmet"
+		and model.apply_event({"action": "get", "item": "a gold coin", "container": "a sable pouch"}) and model.inventory.front().name == "a gold coin"
 		and model.contents == held_before, "from the ground or from a pouch not seen into, the item is carried and no container changes")
 	# put: into a container seen, where a line of the same name counts up; into one not seen, it only leaves.
 	check(model.apply_event({"action": "put", "item": "a lembas wafer", "container": "a leather backpack"}) and model.find_in(model.inventory, "a lembas wafer") < 0
@@ -486,8 +489,8 @@ func check_events() -> void:
 	check(model.apply_event({"action": "drop", "item": "the hauberk"}) and model.find_in(model.inventory, "a sturdy chain mail hauberk") < 0,
 		"`You drop the hauberk.` finds it by its noun")
 	check(model.apply_event({"action": "give", "item": "a gold coin", "other": "Linn"}) and model.find_in(model.inventory, "a gold coin") < 0, "a coin given away is gone")
-	check(model.apply_event({"action": "receive", "item": "a loaf of bread", "other": "Linn"}) and model.inventory.back().name == "a loaf of bread"
-		and model.inventory.back().guessed == true, "a loaf received is carried, guessed")
+	check(model.apply_event({"action": "receive", "item": "a loaf of bread", "other": "Linn"}) and model.inventory.front().name == "a loaf of bread"
+		and model.inventory.front().guessed == true, "a loaf received is carried, guessed")
 	# The next listings have the last word: nothing guessed is left.
 	model.set_equipment(worn())
 	model.set_inventory(carried())
@@ -542,6 +545,62 @@ func check_event_edges() -> void:
 	# Out of a container the model knows nothing of by that name: by its keyword.
 	check(stacks.apply_event({"action": "get", "item": "a lembas wafer", "container": "the backpack"}) and stacks.contents_of("used|backpack|1").items[0].count == 2,
 		"`the backpack` in a reply is the worn backpack")
+
+func meant(listed: Array, word: String, classifier: ItemClassifier) -> int:
+	var nth: int = int(word.get_slice(".", 0)) if "." in word else 1
+	for i: int in range(listed.size()):
+		if classifier.answers(str(listed[i]), word.get_slice(".", 1) if "." in word else word):
+			nth -= 1
+			if nth == 0:
+				return i
+	return -1
+
+func check_carried_order() -> void:
+	var recorded: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CARRIED_ORDER))
+	var said: int = 0
+	for one: Dictionary in recorded["cases"]:
+		var items: CharItemsScript = CharItemsScript.new()
+		var classifier := ItemClassifier.new()
+		items.classifier = classifier
+		var model := Model.new(classifier)
+		model.char_items = items
+		items.on_inventory({"owner": "you", "peek": false, "items": carried(one["start"])})
+		model.set_inventory(items.inventory)
+		var events: Array = one["events"]
+		var taken_off: Array = events.filter(func(event: Dictionary) -> bool: return event["action"] == "remove")
+		model.set_equipment(taken_off.map(func(event: Dictionary) -> Dictionary:
+			return {"slot": "belt", "label": "worn on belt", "name": event["item"], "count": 1, "condition": null, "flags": [], "text": event["item"]}))
+		var heard: bool = true
+		var bought: bool = false
+		for event: Dictionary in events:
+			if event.get("unheard", false):
+				heard = false
+			elif event["action"] == "buy":
+				bought = true
+				items.carried_gained(str(event["item"]))
+			else:
+				items.on_item(event)
+				model.apply_event(event)
+		var listed: Array = one["listed"]
+		if heard:
+			check(names(items.inventory) == listed, "%s: the client's list is the one MUME gave next: %s" % [one["name"], names(items.inventory)])
+			check(bought or names(model.inventory) == listed, "%s: and the window's: %s" % [one["name"], names(model.inventory)])
+		check(items.carried_doubted, "%s: the list is in doubt until then" % one["name"])
+		for i: int in range(model.inventory.size()):
+			var word: String = model.selector_of({"role": "inventory", "index": i})
+			if word.is_empty():
+				continue
+			said += 1
+			var at: int = meant(listed, word, classifier)
+			check(at < 0 or str(listed[at]) == str(model.inventory[i]["name"]),
+				"%s: %s names %s and MUME takes %s" % [one["name"], word, model.inventory[i]["name"], listed[at]])
+		items.on_inventory({"owner": "you", "peek": false, "items": carried(listed)})
+		model.set_inventory(items.inventory)
+		for i: int in range(listed.size()):
+			var word: String = model.selector_of({"role": "inventory", "index": i})
+			check(meant(listed, word, classifier) == i, "%s: listed, %s names row %d" % [one["name"], word, i])
+		items.free()
+	check(said > 10, "what has a word of its own keeps it: %d" % said)
 
 func check_find_and_forget() -> void:
 	var model: Model = full()
