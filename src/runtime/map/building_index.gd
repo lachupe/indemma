@@ -51,7 +51,7 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 		var cluster := TypedRead.dict(clusters, key)
 		var outdoors: Array[String] = []
 		for room: String in TypedRead.arr(cluster, "rooms"):
-			if BakedRooms.OPEN in [BakedRooms.sky(map_data, room), BakedRooms.look_sky(map_data, room)]:
+			if BakedRooms.sky(map_data, room) == BakedRooms.OPEN:
 				outdoors.append(room)
 		var parts := planned_parts(cluster, by_cluster[key], outdoors)
 		if parts.is_empty():

@@ -6,7 +6,7 @@
   }},
   "space:bree-taphouse": {"why": "bree_crowns.json draws its houses"},
   "space:fornost-erain": {"why": "fornost_crowns.json draws the houses of whole cells", "leaves": {
-   "mume:11020068": {"room": "3892", "why": "Its plan leaves the temple out. The glade and the stair beside it are open ground."},
+   "mume:11020068": {"room": "3892", "rooms": ["mume:11020068"], "why": "Its plan leaves the temple out. The layout makes one building of it, a glade and the foot of a tower's stair; only the temple is the house (House kit, 2026-12-22)."},
    "mume:14703791": {"room": "102539", "why": "Half a cell: its plan takes whole cells only."},
    "mume:16773649": {"room": "102578", "why": "Half a cell: its plan takes whole cells only."},
    "mume:2536506": {"room": "108515", "why": "Half a cell: its plan takes whole cells only."}

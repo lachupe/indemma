@@ -11,8 +11,12 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import plots, way_sides  # noqa: E402
+from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.side_records import house_type, kit_house, plot_house  # noqa: E402
+from bake.shared import paths  # noqa: E402
 from bake.verification import place_checks  # noqa: E402
+from tests.test_edges_doors import way as real_way  # noqa: E402
+from tests.test_edges_doors import world as real_world  # noqa: E402
 from tools.house_lab import bree_crowns, plot_houses, trade_front  # noqa: E402
 
 STORED = sorted(name.removesuffix(".json") for name in os.listdir(os.path.join(ROOT, plots.FOLDER)))
@@ -124,8 +128,24 @@ class Masonry(unittest.TestCase):
     def test_a_windowless_half_house_has_no_window_and_keeps_its_door(self):
         made = plot_houses.built("inn-stone-kept-dunedain-1.0.0.0.0-s2-100x50-0.0.s110x260.xnesw.fs-s_street")
         parts = [p["part"] for p in made["miniature_ground"]]
-        self.assertNotIn("blind_glass", parts + [p["part"] for p in made["placements"]])
+        for part in ("blind_glass", "dormer_window"):
+            self.assertNotIn(part, parts + [p["part"] for p in made["placements"]])
         self.assertIn("door", parts)
+
+
+class HandRows(unittest.TestCase):
+    def test_no_hand_row_gives_an_open_look_to_a_room_the_game_calls_sunless(self):
+        catalogue = Catalogue.read(paths.map_path())
+        folder = os.path.join(ROOT, "data", "overlays")
+        for name in sorted(os.listdir(folder)):
+            if not name.endswith(".json"):
+                continue
+            with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                layer = json.load(handle)
+            rooms = layer.get("rooms") if isinstance(layer, dict) else None
+            idle = [key for key, said in (rooms.items() if isinstance(rooms, dict) else ()) if isinstance(said, dict) and said.get("look_sky") == "open"
+                    and key in catalogue.ids and catalogue.field(catalogue.ids[key], "sundeath", "") == "NO_SUNDEATH"]
+            self.assertEqual(idle, [], name + ": the sky rule passes over these rows")
 
 
 class Looks(unittest.TestCase):
@@ -295,13 +315,30 @@ class Footing(unittest.TestCase):
                 self.assertEqual(plot_house.trade_of(w, ["1"], kind), want, name)
         self.assertLessEqual({*plot_house.table()["trades"], *(kind["sign"] for kind in plot_house.table()["types"].values() if "sign" in kind)}, set(plot_house.table()["signs"]))
 
-    def test_a_room_open_to_the_sky_is_no_part_of_the_house_beside_it(self):
-        views = {"1": {"exits": {"east": ["2"]}}, "2": {"exits": {"west": ["1"], "east": ["3"]}}, "3": {"exits": {"west": ["2"]}}}
-        w = self.world(views, skies={"2": "open", "3": "open"})
-        with mock.patch.object(kit_house, "told_by", return_value=house_type.type_of([("A Temple", "")])), \
+    def test_a_look_of_open_sky_cannot_take_a_sunless_room_out_of_a_house_and_a_named_house_has_only_its_own_rooms(self):
+        exits = {"1": {"east": real_way(["2"])}, "2": {"west": real_way(["1"])}}
+        for flag, look in (("NO_SUNDEATH", "roofed"), ("", "open")):
+            step = real_world(exits, [("1", "east", "2")], hand={"2": {"look_sky": "open"}}, terrain="INDOORS")
+            step.catalogue.rooms["2"]["fields"]["sundeath"] = [flag]
+            self.assertEqual(step.sky.look_sky("2"), look, flag)
+            frame = step.layout.frame_of("1")
+            for leaves, own in (({}, ["1", "2"]), ({"mm:1": {"room": "1", "rooms": ["mm:1"]}}, ["1"])):
+                with mock.patch.object(plot_house, "table", return_value={**plot_house.table(), "own_plans": {frame: {"why": "its plan", "leaves": leaves}}}):
+                    self.assertEqual(plot_house.own_rooms(step, ["1", "2"]), own, (flag, own))
+
+    def test_a_named_house_is_laid_out_over_its_own_rooms_and_the_others_are_its_neighbours(self):
+        views = {"1": {"exits": {"south": ["3"], "east": ["2"]}}, "2": {"exits": {"west": ["1"]}}, "3": {}}
+        w = self.world(views, skies={"3": "open"})
+        w.catalogue.keys, w.resolve = {room: "mume:" + room for room in views}, (lambda room: {})
+        own = {FRAME: {"why": "its plan", "leaves": {"mume:1": {"room": "1", "rooms": ["mume:1"]}}}}
+        with mock.patch.object(plot_house, "table", return_value={**plot_house.table(), "own_plans": own}), \
+                mock.patch.object(kit_house, "told_by", return_value=house_type.type_of([("A Temple", "")])), \
                 mock.patch("bake.room_rules.room_facts.words.room_words", return_value={"name": "A Temple", "description": ""}):
-            found = plot_house.asked(w, ["1", "2", "3"])
-        self.assertEqual((found["rooms"], found["footing"], found["ways"]), (["1"], "plot", [("1", "east", "2")]))
+            made = plot_house.part(w, ["1", "2"])
+        self.assertEqual((made["rooms"], made["over_or_under"]), (["1"], []))
+        rows = {"1": row(0, 0), "2": row(1, 0), "3": row(0, -1, sky="open")}
+        plot = plots.Plot.read(plots.table([made], {FRAME: {"rooms": rows}}, [way("1", "south", "3"), way("1", "east", "2")])[0]["design"])
+        self.assertEqual((sorted(plot.cells[(0, 0)]), plot.closed), (["east", "south"], {(0, 0): {"east"}}))
 
     def test_a_house_under_a_roof_walk_gets_no_roof_of_its_own(self):
         views = {"1": {"exits": {"east": ["2"]}, "centre": (0.0, 0.0)}, "2": {"centre": (1.0, 0.0)}, "3": {"storey": 2, "centre": (0.0, 0.0)}}
