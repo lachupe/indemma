@@ -22,6 +22,7 @@ var reach_seconds_most: float = 10.0
 const REACH_SHARE: float = 0.5
 const CRITICAL_STEPS: int = 4
 const CROSS_STEPS: int = 12
+const LEAD_SECONDS: float = CRITICAL_STEPS / Reach.STEPS_PER_SECOND
 const ENTRY_VIEWS: int = 3
 const LINE_WIDTH: int = 1
 const WALK_MSEC: int = 600
@@ -42,6 +43,9 @@ var _shown_for: Array = []
 var _to_look: Array[String] = []
 var _gates: Array[String] = []
 var _planned_from: String = ""
+var _planned_lead: int = 0
+var _into: Array[String] = []
+var _pace: float = 0.0
 var _line: Array[String] = []
 var _surround_ahead: Array[Array] = []
 const SURROUND_AHEAD_MOST: int = 3
@@ -81,7 +85,7 @@ func follow_reach(until: int) -> void:
 		reach.begin(window.catalogue, window.current, steps_most, int(reach_seconds_least * Reach.STEPS_PER_SECOND), reach_allowance(), wanted, shown)
 	if reach.searching and reach.advance(until):
 		_plan_stale = true
-	if _plan_stale or _planned_from != window.current or _shown_for != shown_stamp():
+	if _plan_stale or _planned_from != window.current or _planned_lead != lead_steps() or _shown_for != shown_stamp():
 		plan_ahead()
 	look_ahead(until)
 
@@ -110,6 +114,7 @@ func drop_plan() -> void:
 	ahead.clear()
 	near.clear()
 	_to_look.clear()
+	_into.clear()
 	_reads.clear()
 	_ahead_at = 0
 
@@ -125,6 +130,7 @@ func camera_moved() -> void:
 func note_step(from: String, to: String, now_msec: int) -> void:
 	var catalogue: MapCatalogue = window.catalogue
 	var layout: MapLayout = catalogue.layout
+	_pace = 1000.0 / maxi(now_msec - _stepped_msec, 1) if walking(now_msec) else 0.0
 	_stepped_msec = now_msec
 	_steps_since_search += 1
 	_last_way = Vector2.ZERO
@@ -218,6 +224,14 @@ func shown_stamp() -> Array:
 func near_steps() -> Array[String]:
 	return reach.beside(window.catalogue, [window.current], CRITICAL_STEPS)
 
+func lead_steps() -> int:
+	if not walking(Time.get_ticks_msec()):
+		return CRITICAL_STEPS
+	return clampi(ceili(_pace * LEAD_SECONDS), CRITICAL_STEPS, CROSS_STEPS)
+
+func steps_into() -> Array[String]:
+	return _into
+
 func along_way(id: String) -> bool:
 	var layout: MapLayout = window.catalogue.layout
 	if _last_way.length_squared() <= 0.0 or layout.frame_of(id) != window.active_frame:
@@ -230,10 +244,11 @@ func along_way(id: String) -> bool:
 func viewpoints() -> Array[String]:
 	var found: Array[String] = _line.filter(func(id: String) -> bool: return window.catalogue.drawn(id))
 	var aside: Array[String] = []
-	for id: String in near_steps():
+	var near_by: Array[String] = near_steps()
+	for id: String in reach.beside(window.catalogue, [window.current], _planned_lead):
 		if along_way(id):
 			found.append(id)
-		else:
+		elif id in near_by:
 			aside.append(id)
 	found.append_array(aside)
 	return found
@@ -277,6 +292,7 @@ func plan_surrounds() -> void:
 func plan_ahead() -> void:
 	_plan_stale = false
 	_planned_from = window.current
+	_planned_lead = lead_steps()
 	drop_plan()
 	var stamp: Array = shown_stamp()
 	if _shown_for != stamp:
@@ -289,6 +305,11 @@ func plan_ahead() -> void:
 		_entry_rooms.clear()
 	want_near(_line)
 	want_near(near_steps())
+	if _line.is_empty():
+		for id: String in reach.next_of(window.current):
+			_into.append(id)
+	else:
+		_into = _line.slice(0, _planned_lead)
 	if not _line.is_empty():
 		want_near(reach.beside(window.catalogue, _line, LINE_WIDTH))
 	_to_look.append_array(_gates.filter(func(id: String) -> bool: return id in _line))

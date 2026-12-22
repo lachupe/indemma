@@ -142,6 +142,15 @@ func route_from(start: String) -> Array[String]:
 		last = before[last]
 	return route
 
+func nearest_missing() -> float:
+	var layout: MapLayout = app.catalogue.layout
+	var nearest: float = INF
+	for room: String in window.desired:
+		if not ready(room):
+			var apart: Vector2 = (layout.centre_of(room) - layout.centre_of(window.current)).abs()
+			nearest = minf(nearest, maxf(apart.x, apart.y))
+	return nearest
+
 func not_ready_at(id: String) -> int:
 	app.navigator.request_room(id, false)
 	var missing: int = 0
@@ -165,14 +174,16 @@ func walk(what: String, start: String, route: Array[String], frames: int, typed:
 	var missing: PackedInt32Array = []
 	var stood: int = 0
 	var total: int = 0
+	var nearest: float = INF
 	for id: String in route:
 		stood += int(ready(id))
 		missing.append(not_ready_at(id))
 		total += missing[-1]
+		nearest = minf(nearest, nearest_missing())
 		for frame: int in range(frames):
 			await process_frame
 	window.hint_line([])
-	print("COUNT %s: %d rooms not ready in %d steps, by step %s" % [what, total, route.size(), missing])
+	print("COUNT %s: %d rooms not ready in %d steps, the nearest %.1f cells away, by step %s" % [what, total, route.size(), nearest, missing])
 	var load: float = machine_load()
 	if whole and frames == WALK_FRAMES and load >= 0.0 and load <= LOAD_QUIET:
 		check(total == 0, "%s: every room a step shows stood before it (%d not)" % [what, total])

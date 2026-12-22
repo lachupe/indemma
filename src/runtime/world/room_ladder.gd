@@ -16,6 +16,7 @@ class Piecework:
 	var place: Callable
 	var first: bool = false
 	var ahead: bool = false
+	var into: bool = false
 	var made: bool = false
 
 class Tail:
@@ -245,7 +246,24 @@ func drop_all() -> void:
 	_building.clear()
 	_ahead.clear()
 
+func _into_job() -> Piecework:
+	if window.stepped_now():
+		return null
+	for id: String in reach_preload.steps_into():
+		for job: Piecework in _ahead:
+			if job.id == id:
+				job.into = true
+				return job
+		if reach_preload.wants_ahead(id) and reach_preload.build_ahead(id):
+			_ahead[-1].into = true
+			return _ahead[-1]
+	return null
+
 func _next_job(ahead: bool) -> Piecework:
+	if body_whole():
+		var into: Piecework = _into_job()
+		if into != null:
+			return into
 	while not window.pending.is_empty():
 		var id: String = window.pending[0]
 		if _building.has(id):
@@ -300,7 +318,7 @@ func _job_ring(job: Piecework) -> float:
 	var layout: MapLayout = window.catalogue.layout
 	var apart: Vector2 = (layout.centre_of(job.id) - layout.centre_of(window.current)).abs()
 	var ring: float = 0.0 if job.id == window.current else maxf(apart.x, apart.y)
-	return ring + (AHEAD_ORDER if job.ahead else 0.0)
+	return 1.0 if job.into else ring + (AHEAD_ORDER if job.ahead else 0.0)
 
 func _ring(view: MapRoomView) -> float:
 	var layout: MapLayout = window.catalogue.layout
