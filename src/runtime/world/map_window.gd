@@ -687,9 +687,9 @@ func stream(delta: float) -> void:
 				_space_cost = cost_after(_space_cost, Time.get_ticks_usec() - at)
 			at = charge_split(SPACES, at, left)
 		local_spaces.sweep_if_due()
-		if budget.take(&"fill.ahead") > 0 and reach_preload.ahead_waiting() and ladder.shells_waiting() == 0 and pending.is_empty() and not horizon.building \
-				and plans.pending() < PLANS_WAITING_MOST:
-			reach_preload.build_next_ahead()
+
+func queue_ahead() -> bool:
+	return pending.is_empty() and not horizon.building and plans.pending() < PLANS_WAITING_MOST and reach_preload.build_next_ahead()
 
 var mobs: RoomMobs = null
 

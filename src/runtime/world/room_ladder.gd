@@ -161,7 +161,7 @@ func step(until: int) -> Array[String]:
 
 func step_background(until: int) -> void:
 	while until < 0 or Time.get_ticks_usec() < until:
-		if not _lay(until) and not _piece(true, false):
+		if not _lay(until) and not _piece(true, false) and not window.queue_ahead():
 			return
 
 func _lay(until: int) -> bool:

@@ -609,8 +609,10 @@ func budget() -> void:
 		window.reach_preload.reach.steps, window.reach_preload.reach.rooms.size(), steps, rooms])
 	check(drawn, "and takes nothing that is drawn: %d of %d rooms" % [window.views.size(), window.desired.size()])
 	check(window.resting_pool.resting.size() <= window.resting_pool.resting_most(), "the rooms at rest are within what it gives: %d of %d" % [window.resting_pool.resting.size(), window.resting_pool.resting_most()])
-	var missing: Array[String] = near_missing()
-	check(missing.is_empty(), "what a near step shows is still built (%d rooms missing)" % missing.size())
+	var missing: int = 0
+	for id: String in window.reach_preload.near_steps():
+		missing += int(not stands(id))
+	check(missing == 0, "the rooms of the near steps are still built (%d missing)" % missing)
 	window.reach_preload._reach_low = true
 	window.reach_preload.replan_reach()
 	for index: int in range(8):
