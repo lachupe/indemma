@@ -257,8 +257,8 @@ class Records(unittest.TestCase):
         import io
         import tempfile
 
-        from bake.shared import godot_variant
         from bake.inputs import hand_receipts
+        from bake.shared import godot_variant
         from bake.shared.store import Store
         from bake.ways import way_export, way_pieces, way_receipts
         folder = tempfile.TemporaryDirectory()
