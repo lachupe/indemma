@@ -71,11 +71,11 @@ Fact and owner: run `tools/facts.py who shell_facts.gd` and `who room_fill.gd`; 
 ## Handoff / resume
 
 Updated: 2026-12-22
-Commit: branch perf/167-wall-facts-packed
-Implemented: `WallColumns` and `RoomWalls`; the record a room is deleted and forbidden in the facts registry
-Validation: room_tiles, structure_dial, unclaimed_strips, place_envelope and architecture smokes pass on 42ea775f0f
-Next action: the laptop's picture pairs and East of Bree walk (asked of pictures-and-tests, about 08:00), then PLEASE LAND
-Blockers / unverified: the same look, and `fill.ladder` on a drawn walk
+Commit: perf/167-wall-facts-packed @ ada369779c0ff94e6befc696d84df0fc54d2d665, pushed, on main 9bb3d5e71c; no bake needed
+Implemented: `WallColumns` and `RoomWalls`; the record a room is deleted and forbidden in the facts registry (`room_shell.facts`)
+Validation: room_tiles, structure_dial, unclaimed_strips, place_envelope and architecture smokes pass on 42ea775f0f; ada369779c after it changes only one switch's description text. No gate result: the landing gate was stopped while it waited for a token (gate freeze, 2026-12-22 02:39)
+Next action: Performance has the commits after 18430d4ec3 reviewed and sends the hand-over; the laptop's pictures and East of Bree walk go to Performance
+Blockers / unverified: the same look; `fill.ladder` on a drawn walk; the landing gate. The commit already carries `Fixes: PERF.167`: if a picture differs or the walk is slower, the ticket must not close by it
 
 ## Design of the changed-rooms layer, 2026-12-21
 
