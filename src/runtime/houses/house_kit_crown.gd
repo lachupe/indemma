@@ -706,7 +706,12 @@ class Sheet:
 		arrays[Mesh.ARRAY_TEX_UV2] = marks
 		arrays[Mesh.ARRAY_COLOR] = tones
 		arrays[Mesh.ARRAY_INDEX] = drawable(near)
-		levels = {MIDDLE_ERROR: drawable(middle), FAR_ERROR: drawable(far)}
+		var under := drawable(near).size()
+		for level: Array in [[MIDDLE_ERROR, drawable(middle)], [FAR_ERROR, drawable(far)]]:
+			var index: PackedInt32Array = level[1]
+			if index.size() < under:
+				levels[level[0]] = index
+				under = index.size()
 
 
 class Panes:
