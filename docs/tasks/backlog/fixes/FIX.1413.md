@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-22
+
+2026-12-22: seen in <storage>/topics/fix1395/laptop/pairs.jpg, level 3 of hazel (about 55 triangles) and juniper (65), same on main 9bb3d5e71c and on daf4739484. Shows under 25 px of screen height, about 83 m and more for a 1.4 m shrub on Balanced and Full. Read from code: NatureMeshes._far_level() adds _outline_far() after an authored last level of over 300 triangles; its hull takes the leaf sheet's UVs, so most of it is cut away. Direction: an authored far card for both, as bilberry and heather have, and no automatic hull behind authored levels.
