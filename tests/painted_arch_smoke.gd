@@ -203,11 +203,13 @@ func lamps_keep_clear() -> void:
 	forget_roofs()
 
 func run() -> void:
+	own_plans()
 	stands_in_the_middle()
 	once_over_two_tiles()
 	painted_while_shut()
 	gone_once_seen()
 	found_from_another_room()
 	lamps_keep_clear()
+	JsonFile.forget()
 	print("painted_arch_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
