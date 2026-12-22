@@ -116,7 +116,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0523 — Step 7 lays the land no second time: ledges stand on the cliff, not in the land](0523-step-7-lays-the-land-no-second-time-ledges-stand-on-the-cliff-not-in-t.md) · accepted · bake, land, ways
 - [0330 — A stair is of what its words or its rooms are built of; a stair model is the way itself](0330-a-stair-is-of-what-its-words-or-its-rooms-are-built-of-a-stair-model-i.md) · accepted · ways, models, bake
 - [0180 — A village on a slope steps with the land: each house at the hill's height under it](0180-a-village-on-a-slope-steps-with-the-land-each-house-at-the-hill-s-heig.md) · accepted · miniatures, layout, land, bake, heights
-- [0174 — Rivendell gets a house look of its own: white tile roofs, dark wood on pavilions, white stone and pale wood walls](0174-rivendell-house-kit-white-tile-roofs-and-pale-wood.md) · accepted · cities, roofs, kits, culture, elven
+- [0174 — Rivendell gets a house look of its own: white tile roofs, dark wood on pavilions, white stone and pale wood walls](0174-rivendell-house-kit-white-tile-roofs-and-pale-wood.md) · accepted, revised in part by 0530 · cities, roofs, kits, culture, elven
 - [0005 — Pandora's z is only an order between rooms; heights come from heightmaps and descriptions](0005-pandora-z-is-an-order.md) · accepted · heights, pandora, land
 - [0500 — A layout keeps exit directions first, and every arrow left is a defect](0500-a-layout-keeps-exit-directions-first-and-every-arrow-left-is-a-defect.md) · accepted · layout, exits, directions, miniatures, map-edits
 - [0017 — One baked height field; every consumer reads one ground height](0017-one-baked-height-field.md) · accepted · heights, land, bake, architecture
@@ -208,6 +208,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0425 — A named house model is scaled evenly to fit inside its drawn box](0425-a-named-house-model-is-scaled-evenly-to-fit-inside-its-drawn-box.md) · accepted · houses, models, placement, bake
 - [0432 — A lone room up a tree is one tree model from outside and its deck inside](0432-a-lone-room-up-a-tree-is-one-tree-model-from-outside-and-its-deck-insi.md) · accepted · trees, bake, models
 - [0440 — A miniature named for one tree stands in a trunk with its opening at the way](0440-a-miniature-named-for-one-tree-stands-in-a-trunk-with-its-opening-at-t.md) · accepted · trees, miniatures, bake, models
+- [0530 — Elven roofs are steep with a slight curve](0530-elven-roofs-are-steep-with-a-slight-curve.md) · accepted · cities, roofs, kits, houses, elven
 
 ## Look, view and interface
 
@@ -294,7 +295,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506
 - **ceilings**: 0186, 0190
 - **channel**: 0201
-- **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505
+- **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505, 0530
 - **client**: 0223, 0272, 0480, 0481, 0483, 0486
 - **combat**: 0264, 0268, 0275, 0463, 0528
 - **communication**: 0508
@@ -313,7 +314,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **dwarves**: 0074, 0150, 0456
 - **edges**: 0461, 0493
 - **effects**: 0264, 0268, 0275
-- **elven**: 0174
+- **elven**: 0174, 0530
 - **entrances**: 0050, 0154, 0158, 0493, 0494, 0496
 - **exits**: 0499, 0500
 - **facts**: 0231
@@ -330,13 +331,13 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **hand**: 0210, 0332, 0487
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471
 - **hills**: 0443, 0499
-- **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505
+- **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530
 - **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520
 - **icons**: 0158, 0167, 0171
 - **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520
 - **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502
 - **keys**: 0255
-- **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505
+- **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505, 0530
 - **ladders**: 0506
 - **lamps**: 0395
 - **land**: 0003, 0005, 0017, 0018, 0033, 0062, 0144, 0151, 0167, 0168, 0171, 0180, 0187, 0281, 0414, 0443, 0451, 0467, 0492, 0494, 0495, 0496, 0499, 0523
@@ -382,7 +383,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **requests**: 0438
 - **review**: 0437
 - **roads**: 0076, 0385
-- **roofs**: 0174, 0259, 0384, 0501
+- **roofs**: 0174, 0259, 0384, 0501, 0530
 - **room-info**: 0491
 - **rooms**: 0108, 0144, 0186, 0190, 0360, 0374, 0375, 0428, 0449, 0476, 0492, 0501, 0508
 - **scale**: 0069, 0091, 0479

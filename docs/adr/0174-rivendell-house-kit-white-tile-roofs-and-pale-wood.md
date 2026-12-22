@@ -1,5 +1,5 @@
 # 0174 — Rivendell gets a house look of its own: white tile roofs, dark wood on pavilions, white stone and pale wood walls
-Status: accepted
+Status: accepted, revised in part by 0530
 Date: 2026-11-29   Decided by: the user
 Tags: cities, roofs, kits, culture, elven   Tickets: FEAT.407
 
@@ -19,7 +19,8 @@ and "a darker wood roof". The grey slate with curved eaves was the user's earlie
 
 ## Decision
 - An elven place may state its roofs (`elven_roof`, OverlaySchema). Rivendell states white tile: its lids are off-white tile, and
-  a lid over a pavilion, platform or balcony there is dark wood. The elven lid's shape, curve, gables and spires stay. Every other
+  a lid over a pavilion, platform or balcony there is dark wood. The elven lid's shape, curve, gables and spires stay
+  (shape and curve revised by [0530](0530-elven-roofs-are-steep-with-a-slight-curve.md) where the house kit plans the roof). Every other
   elven land keeps the grey slate.
 - Rivendell gets a house kit of its own: white stone with pale carved wood, rounded (not church) windows, porches, balconies and
   vines, from a small Meshy set whose pictures the user approves first (FEAT.407 steps 2-3). It is chosen by a statement of the

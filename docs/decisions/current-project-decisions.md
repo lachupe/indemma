@@ -109,6 +109,8 @@ Check the ticket and later decisions before reopening an old item.
 - The Prancing Pony keeps five rooms at Bree scale and guides the Bree look (0382). City houses combine roofed models and reusable
   parts (0384); shared engine rules decide terrain, doors and house geometry, and the prototype hold stays until the user checks
   it again (0439). Track: [house kit](../plan/house-kit-track.md).
+- Elven roofs of the house kit are steep with a slight curve that eases towards the eave; gables and spires stay (0530, revising 0174
+  in part).
 - Settlement studies connect geography, buildings and travel, and show the result across views (0449).
 - Each Moria room is a dwarven hall or a cavern by its whole description and terrain (0456, revising 0150 and 0490 in part).
 - Hobbit-hole architecture belongs to the Shire (0482) or a room whose own name says it is a hobbit's home (0482); elsewhere
