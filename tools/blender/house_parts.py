@@ -457,7 +457,7 @@ PARTS = {
 }
 
 
-def object_of(part):
+def object_of(part, crisp=50.0):
     mesh = bpy.data.meshes.new(part.name)
     mesh.from_pydata([(v.x, -v.z, v.y) for v in part.verts], [], part.faces)
     for name in part.names:
@@ -474,7 +474,7 @@ def object_of(part):
     bpy.context.scene.collection.objects.link(thing)
     bpy.context.view_layer.objects.active = thing
     thing.select_set(True)
-    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(50.0))
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(crisp))
     weighted = thing.modifiers.new("weighted", "WEIGHTED_NORMAL")
     weighted.keep_sharp = True
     weighted.weight = 100
@@ -492,12 +492,12 @@ def main():
     write(args.out, args.part or list(PARTS), PARTS)
 
 
-def write(folder, names, parts):
+def write(folder, names, parts, crisp=50.0):
     os.makedirs(folder, exist_ok=True)
     for name in names:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         part = parts[name]()
-        object_of(part)
+        object_of(part, crisp)
         path = os.path.join(folder, name + ".glb")
         bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_apply=True, export_yup=True, export_materials="EXPORT",
                                   export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True, export_animations=False)
