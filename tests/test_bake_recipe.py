@@ -160,7 +160,8 @@ class ReleaseDryRun(unittest.TestCase):
         from bake import step_folders
         from bake.verification import checks
         needs = {name: files for name, files, _check in checks.SHIPPED}
-        needs.update(manifest=("manifest.json",), support=("side_pieces.bin",))
+        needs.update(manifest=("manifest.json",), support=("side_pieces.bin",),
+                     ground_ways=("layout.var", recipe.WAYS_RECORDS, "height_fine.bin", "cuts.bin", "world.json"))
         judged = set()
         for stage, row in checks.STAGES.items():
             code, linked = recipe.RELEASE_STEPS[row.tag], set(step_folders.links(row.tag))
