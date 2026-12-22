@@ -285,7 +285,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		elif place_kind != "span" and not bool(slot.get("portal", false)):
 			size = under_eaves(room, holder, size)
 		holder.scale = Vector3.ONE * size
-		if not ceiling_roots and spec.get("arranged") is bool and bool(spec["arranged"]):
+		if not ceiling_roots and ((spec.get("arranged") is bool and bool(spec["arranged"])) or bool(spec.get("to_ceiling", false))):
 			reach_ceiling(holder, room, catalogue, overlay)
 		if not place_kind in ["span", "water"] and not bool(slot.get("portal", false)) and not holder.has_meta("hung") and on_host.is_empty():
 			seat(holder, room)
@@ -466,6 +466,10 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 	var radius: float = float(spec.get("footprint", 0.5))
 	var stood: int = 0
 	for slot: Dictionary in spots:
+		var clear: Vector3 = CaveRoomField.clear_of_rock(room, slot["position"], radius)
+		if clear == Vector3.INF or (clear != slot["position"] and not PropSlots.unoccupied(clear, radius, taken)):
+			continue
+		slot["position"] = clear
 		if PropSlots.in_stairwell(room, slot["position"], radius):
 			continue
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
