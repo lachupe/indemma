@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Game UX/UI"
 verification: {"scenario": "Settings lists Developer first with every surviving entry, and the drop-down has no Developer submenu"}
 topic_plan: "self"
 fast_check: "tests/menu_smoke.gd"
 deep_check: "tests/weather_smoke.gd, tests/demo_studio_smoke.gd, tests/offline_world_smoke.gd"
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI"]
+stage: "in-progress"
+branch: "feat/developer-page-1222"
+worktree: "mume3d-devpage1222"
+assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-devpage1222", "branch": "feat/developer-page-1222", "started": "2026-12-22T01:43:33Z"}
 ---
 
 # FEAT.725 — Settings: a Developer page, first in the list, that takes over the whole Developer menu
