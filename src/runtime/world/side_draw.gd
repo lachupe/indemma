@@ -297,7 +297,8 @@ func follow_discovery() -> void:
 	var told: Array[String] = []
 	told.assign(rooms.keys())
 	var none: Array[String] = []
-	for room: String in told + BuildingIndex.houses_seen_from(catalogue, told) + DiscoveryNeighbours.behind_hidden_ways(catalogue, told, none):
+	var near := told + BuildingIndex.houses_seen_from(catalogue, told) + DiscoveryNeighbours.behind_hidden_ways(catalogue, told, none)
+	for room: String in near + HouseKitRoofs.housemates(near):
 		for tile: Vector4i in pieces.tiles_of_room(room):
 			if built.has(tile):
 				affected[tile] = true

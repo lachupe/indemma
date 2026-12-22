@@ -234,7 +234,13 @@ a made model, or on the far face of a way into another frame, the hole stays and
 
 **Under a kit roof.** The walls below an elven roof are the side step's kit pieces, not a plan's. There `ClosedBays` closes the side: the doorway and the half panels beside it go, and
 the whole bay beside them stands once more on each side, with its lining, so windows and panels keep their rhythm. That holds towards the open and between two rooms under one roof, whatever
-the wall is made of. A side too short for a whole bay beside its door takes the first of the kit's `front` bays, or its plain wall between two rooms. These houses have no painted door.
+the wall is made of. A side too short for a whole bay beside its door takes the first of the kit's `front` bays, or its plain wall between two rooms.
+
+**The painted door under a kit roof.** Where every way out of such a house is hidden, `python3 -m tools.house_lab.elven_roofs` writes `painted`, the side, on the row of the room whose wall it is, and `house`, its
+rooms, on each of them. A house is the rooms under one roof block and those a way in view joins to them. The side comes from `plots.painted_wall`, the rule of the plots, never from the hidden way. The game asks
+`house_shut` with those rooms, and `PaintedArch` opens the middle of that wall outside: the kit's arch with its own leaves shut, half panels beside it, all in the wall's own pieces. Inside, the wall stays plain. The leaves have
+the colour of a door in view, not the grey of a secret one. Lamps keep clear of it in every state. After a bake that changes which ways are hidden, run the tool again; `test_house_drawers_ratchet` tells.
+A room that lies under another room of its house has no roof plan of its own, so its hidden door keeps its cover and the house has no painted door (A Large Foyer 1649, A Book Lined Study 1765).
 
 **A fitted house with a hidden way alone** (the Inn of the Seven Stars) shows its painted shut door as it is: the model's own leaf, shut in its frame, in a wall that meets the street. It
 does not move, and has no label, exit or gap in the pavement, until the way is found. The room inside keeps the cover of its kit wall. A fitted house with a visible way as well would give its

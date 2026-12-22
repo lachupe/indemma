@@ -30,6 +30,36 @@ static func stands_on(layout: MapLayout, room: String) -> bool:
 	return layout.rooms.has(room) and is_equal_approx(layout.scale_of(room), 1.0) and fits(layout, room, plan_of(room))
 
 
+static func house_of(room: String) -> Array:
+	return TypedRead.arr(plan_of(room), "house")
+
+
+static func kit_of(room: String) -> String:
+	return TypedRead.text(plan_of(room), "family")
+
+
+static func painted_side(layout: MapLayout, room: String) -> int:
+	var side := Grid.SIDES.find(TypedRead.text(plan_of(room), "painted"))
+	return side if side >= 0 and house_of(room).all(func(one: String) -> bool: return stands_on(layout, one)) else -1
+
+
+static func arch_file(kit: String) -> String:
+	return WallKits.kit_file(TypedRead.text(TypedRead.dict(WallKits.row(kit), "files"), "gate_open"))
+
+
+static func painted_leaf(layout: MapLayout, room: String, side: int) -> float:
+	return DoorwayOpenings.clear(arch_file(kit_of(room))).x * 2.0 if painted_side(layout, room) == side else 0.0
+
+
+static func housemates(rooms: Array) -> Array[String]:
+	var found: Array[String] = []
+	for room: String in rooms:
+		for mate: String in house_of(room):
+			if not rooms.has(mate) and not found.has(mate):
+				found.append(mate)
+	return found
+
+
 static func over(roof: MapRoof) -> Array[Dictionary]:
 	var targets: Array[Dictionary] = []
 	if roof.covering != MapRoof.ELVEN_CULTURE or roof.map_catalogue == null or roof.map_catalogue.layout == null:

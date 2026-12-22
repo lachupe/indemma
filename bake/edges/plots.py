@@ -264,9 +264,12 @@ def painted_walls(plot, walls):
     return [wall for wall in walls if wall[1] != plot.dressed_front]
 
 
+def painted_wall(key, walls):
+    return walls[drawn(key, "painted", 0, len(walls))] if walls else ()
+
+
 def painted_side(key, plot, walls):
-    free = painted_walls(plot, walls)
-    return free[drawn(key, "painted", 0, len(free))] if free else ()
+    return painted_wall(key, painted_walls(plot, walls))
 
 
 def tile_of(rows, members):

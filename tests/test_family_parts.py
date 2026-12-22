@@ -329,6 +329,57 @@ class RoofsUnderFloors(unittest.TestCase):
             self.assertGreater(self.past(roofs["3"], "east"), CELL_UNITS / 2 + 0.5, shape)
 
 
+def ground(x: float, y: float, sky: str = "roofed", terrain: str = "CITY", lift: float = 0.0) -> list:
+    return [*stood(x, y, 0, sky, lift), terrain, "", ""]
+
+
+def way(room: str, side: str, to: str, back: str, hidden: bool = True) -> dict:
+    return {"faces": {f: {"room": one, "dir": facing, "exit": True, "secret": hidden, "covered": hidden} for f, one, facing in (("a", room, side), ("b", to, back))}}
+
+
+class PaintedDoors(unittest.TestCase):
+    around: ClassVar[dict[str, list]] = {"1": ground(0, 0), "12": ground(0, 1, "open"), "13": ground(1, 0, "open"), "14": ground(0, -1, "open"), "15": ground(-1, 0, "open")}
+    hidden: ClassVar[dict[str, dict]] = {side: way("1", side, to, back) for side, to, back in (("north", "12", "south"), ("east", "13", "west"), ("south", "14", "north"), ("west", "15", "east"))}
+    keys = tuple(f"mume:{at}" for at in range(30))
+
+    def painted(self, rows: dict, ways: list[dict], key: str = "mume:1", blocks: dict[str, str] | None = None) -> dict[str, str]:
+        roofs = {room: {"block": block, "frame": "space:made-up"} for room, block in (blocks or {"1": "1"}).items()}
+        made = elven_roofs.with_doors(roofs, {"space:made-up": {"rooms": rows}}, ways, {room: key for room in roofs})
+        self.assertTrue(all(("house" in roof) == any("painted" in made[mate] for mate in roof.get("house", ())) for roof in made.values()))
+        return {room: roof["painted"] for room, roof in made.items() if "painted" in roof}
+
+    def test_the_side_is_the_houses_own_wherever_the_hidden_way_is(self):
+        seen = set()
+        for key in self.keys:
+            found = {self.painted(self.around, [hidden], key)["1"] for hidden in self.hidden.values()}
+            self.assertEqual(len(found), 1, key)
+            seen |= found
+        self.assertEqual(seen, set(self.hidden), "every side is some house's, so the hidden side is too")
+
+    def test_only_a_house_whose_every_way_out_is_hidden_has_one(self):
+        seen = way("1", "west", "15", "east", hidden=False)
+        self.assertEqual(self.painted(self.around, []), {})
+        self.assertEqual(self.painted(self.around, [self.hidden["south"], seen]), {})
+
+    def test_it_faces_a_street_before_any_other_open_room(self):
+        rows = {room: row if room in ("1", "14") else [*row[:9], "FIELD", "", ""] for room, row in self.around.items()}
+        self.assertEqual({self.painted(rows, [self.hidden["north"]], key)["1"] for key in self.keys}, {"south"})
+
+    def test_it_faces_no_ground_a_storey_below(self):
+        upper = {**self.around, "1": ground(0, 0, lift=LEVEL_HEIGHT)}
+        self.assertEqual(self.painted(upper, [self.hidden["north"]]), {})
+
+    def test_rooms_under_one_roof_or_joined_by_a_visible_way_are_one_house(self):
+        rows = {**self.around, "2": ground(1, 0), "13": ground(2, 0, "open")}
+        inner, out = way("1", "east", "2", "west", hidden=False), way("2", "east", "13", "west", hidden=False)
+        apart, block = {"1": "1", "2": "2"}, {"1": "1", "2": "1"}
+        for blocks, ways in ((apart, [inner]), (block, [])):
+            self.assertEqual(len(self.painted(rows, [self.hidden["north"], *ways], blocks=blocks)), 1)
+            self.assertEqual(self.painted(rows, [self.hidden["north"], out, *ways], blocks=blocks), {}, "the other room's door is the house's")
+        self.assertEqual(set(self.painted(rows, [self.hidden["north"], out], blocks=apart)), {"1"}, "two houses that only touch")
+        self.assertEqual(set(self.painted(rows, [self.hidden["north"], out, way("1", "east", "2", "west")], blocks=apart)), {"1"}, "a hidden way joins no houses")
+
+
 class DwarvenStairs(unittest.TestCase):
     spec = L.table()
 

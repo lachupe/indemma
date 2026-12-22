@@ -12,6 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
+from bake.edges import plots, plots_beside  # noqa: E402
+from bake.shared import keys, map_seed, paths  # noqa: E402
+from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from tools.house_lab import block_roof as B  # noqa: E402
 from tools.house_lab.past_walls import NEAR, Higher, enters, higher_rooms, level_of  # noqa: E402
 
@@ -176,16 +179,54 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "") -> dict
     return out
 
 
+def houses_of(roofs: dict[str, dict], ways: list[dict]) -> list[list[str]]:
+    held = {room: {room} for room in roofs}
+    joined = [(room, roof["block"]) for room, roof in roofs.items()]
+    for faces in (list(way["faces"].values()) for way in ways):
+        rooms = [str(face["room"]) for face in faces]
+        if len(rooms) == 2 and all(room in roofs for room in rooms) and roofs[rooms[0]]["frame"] == roofs[rooms[1]]["frame"] \
+                and any(face.get("exit") for face in faces) and not plots_beside.concealed(faces):
+            joined.append((rooms[0], rooms[1]))
+    for one, other in joined:
+        if held[one] is not held[other]:
+            held[one] |= held[other]
+            for room in held[other]:
+                held[room] = held[one]
+    return [sorted(house, key=int) for house in {id(house): house for house in held.values()}.values()]
+
+
+def painted_on(rows: dict, house: list[str], key: str) -> tuple[str, str] | tuple[()]:
+    floors = [plots_beside.floor_of(rows[room]) for room in house]
+    level = {room: row for room, row in rows.items() if row and (row[8] != "open" or min(abs(plots_beside.floor_of(row) - floor) for floor in floors) < LEVEL_HEIGHT / 2)}
+    return plots.painted_wall(key, plots_beside.open_walls(level, house))
+
+
+def with_doors(roofs: dict[str, dict], frames: dict[str, dict], ways: list[dict], stable: dict[str, str]) -> dict[str, dict]:
+    out = {room: dict(roof) for room, roof in roofs.items()}
+    for house in houses_of(roofs, ways):
+        wall = painted_on(frames[roofs[house[0]]["frame"]]["rooms"], house, stable[house[0]]) if plots.shut(ways, house) else ()
+        if wall:
+            out[wall[0]]["painted"] = wall[1]
+            for room in house:
+                out[room]["house"] = house
+    return out
+
+
+def stable_keys() -> dict[str, str]:
+    return {str(room.id): keys.room_key(room.id, room.server) for room in map_seed.read_cached(paths.map_path()).rooms}
+
+
 def build(name: str = "", world=None) -> dict:
     if world is None:
         import house_drawers
         world = house_drawers.Baked()
     looks = read(LOOKS_PATH)
-    frames = read(ROOT / "data" / "world" / "edges.json.gz")["frames"]
+    edges = read(ROOT / "data" / "world" / "edges.json.gz")
+    frames, ways = edges["frames"], list(edges["sides"]["rows"].values())
     roofs: dict[str, dict] = {}
     for frame in looks["places"]:
         roofs.update(roofs_in(world, frame, frames[frame]["rooms"], looks, name))
-    return {"schema": "house-kit-roofs-1", "roofs": roofs}
+    return {"schema": "house-kit-roofs-1", "roofs": with_doors(roofs, frames, ways, stable_keys())}
 
 
 def main() -> None:

@@ -74,10 +74,25 @@ func filled(pose: Transform3D, along: float, reach: float, width: float) -> Arra
 	var basis := Basis(pose.basis.x.normalized() * span * LAPPED / width, pose.basis.y, pose.basis.z)
 	return [Transform3D(basis, pose.origin + tangent * (at - along))]
 
+func half_of(whole_name: String) -> String:
+	var file := whole_name.trim_prefix(KIT).get_slice(":", 0)
+	var half_file := file.get_base_dir() + "/wall_half" if file.begins_with(LOOKS) else ""
+	for kit: String in kits + WallKits.kits().keys():
+		var files := TypedRead.dict(WallKits.row(kit), "files")
+		var held := files.values() + WallKits.variants_of(kit, "wall_detail")
+		if half_file.is_empty() and files.has("wall_half") and held.any(func(own: Variant) -> bool: return WallKits.kit_file(str(own)) == file):
+			half_file = WallKits.kit_file(TypedRead.text(files, "wall_half"))
+	return made_as(half_file, whole_name)
+
+func made_as(file: String, like: String) -> String:
+	var finish := like.trim_prefix(KIT + like.trim_prefix(KIT).get_slice(":", 0))
+	for found: String in [KIT + file + finish, KIT + file]:
+		if meshes.has(found):
+			return found
+	return like
+
 func whole_of(half_name: String) -> String:
-	var named := half_name.trim_prefix(KIT)
-	var file := named.get_slice(":", 0)
-	var finish := named.trim_prefix(file)
+	var file := half_name.trim_prefix(KIT).get_slice(":", 0)
 	var whole := ""
 	if file.begins_with(LOOKS):
 		whole = file.get_base_dir() + "/wall"
@@ -88,10 +103,7 @@ func whole_of(half_name: String) -> String:
 				var front := TypedRead.arr(WallKits.row(kit), "front")
 				whole = WallKits.kit_file(TypedRead.text(files, str(front[0]) if outer and not front.is_empty() else "wall"))
 				break
-	for found: String in [KIT + whole + finish, KIT + whole]:
-		if meshes.has(found):
-			return found
-	return half_name
+	return made_as(whole, half_name)
 
 static func laid(row: Array, mesh_name: String, poses: Array) -> Array:
 	var made := row.duplicate()
