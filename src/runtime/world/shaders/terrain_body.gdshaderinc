@@ -647,9 +647,21 @@ float bed_tint() {
 	return floor_kind == 10 ? 0.18 : 0.35;
 }
 const float BED_CLEAR_REACH = 8.0;
+vec3 floor_ground(vec2 p, vec3 color) {
+	return color * (0.82 + noise(p * 0.11) * 0.26 + noise(p * 5.0) * 0.06);
+}
+vec3 loose_floor(vec2 p, vec3 ground, float pixel) {
+	if (floor_kind == 10) {
+		return gravel_floor(p, ground, pixel);
+	}
+	return mix(ground, mix(vec3(0.55, 0.51, 0.41), vec3(0.62, 0.58, 0.47), road_fbm(p * 2.5, pixel)), 0.5);
+}
+vec3 bed_floor(vec2 p, float pixel) {
+	return loose_floor(p, floor_ground(p, BED_SILT), pixel) * BED_WET;
+}
 vec3 built_floor(vec2 p, vec2 sp, vec3 color, float pixel, out vec3 stones_out) {
 	stones_out = vec3(0.0, 0.0, 0.6);
-	vec3 ground = color * (0.82 + noise(p * 0.11) * 0.26 + noise(p * 5.0) * 0.06);
+	vec3 ground = floor_ground(p, color);
 	if (floor_kind == 1) {
 		return mix(ground, planks(p, pixel), 0.6);
 	} else if (floor_kind == 2) {
@@ -669,12 +681,10 @@ vec3 built_floor(vec2 p, vec2 sp, vec3 color, float pixel, out vec3 stones_out) 
 		return mix(marble_ground, marble, 0.6);
 	} else if (floor_kind == 7) {
 		return rock_floor(p, ground, pixel, stones_out);
-	} else if (floor_kind == 8) {
-		return mix(ground, mix(vec3(0.55, 0.51, 0.41), vec3(0.62, 0.58, 0.47), road_fbm(p * 2.5, pixel)), 0.5);
+	} else if (floor_kind == 8 || floor_kind == 10) {
+		return loose_floor(p, ground, pixel);
 	} else if (floor_kind == 9) {
 		return broken_paving(p, sp, mix(ground, FLAG_COLOUR, 0.45), pixel, stones_out);
-	} else if (floor_kind == 10) {
-		return gravel_floor(p, ground, pixel);
 	}
 	return land(p, sp, color, 3, pixel, stones_out);
 }
@@ -1076,14 +1086,13 @@ vec3 peat_water(vec2 p, vec3 ripple) {
 	vec3 sheet = mix(bed, vec3(0.19, 0.235, 0.225), 0.6) * (0.95 + (ripple.x - 0.5) * 0.12);
 	return mix(sheet, water_sky * 0.55, 0.16);
 }
-// The water of shallows (marsh_land(), and a stream's channel over the land, stream_ground()): peaty water, and in a
-// stream's channel the pebbles of its bed barely showing through and the seams of its current (`lines`), `wet` of it open.
 vec3 stream_sheet(vec2 p, vec3 ripple, float lines, float share, float channel, float wet, float pixel) {
 	vec3 sheet = peat_water(p, ripple);
+#ifndef LAND_FLOOR
 	if (OWN_BED) {
-		vec3 bed_relief;
-		sheet = mix(built_floor(p, p, BED_SILT, pixel, bed_relief) * BED_WET, sheet, bed_tint());
+		sheet = mix(bed_floor(p, pixel), sheet, bed_tint());
 	}
+#endif
 	vec3 pebble = road_stones(p, 0.34, 0.35 * (1.0 - share) * channel, pixel);
 	sheet = mix(sheet, mix(vec3(0.25, 0.24, 0.21), vec3(0.36, 0.34, 0.30), pebble.z) * (0.8 + pebble.y * 0.3), pebble.x * 0.5);
 	return mix(sheet, vec3(0.50, 0.53, 0.52), smoothstep(0.6, 0.7, lines) * (1.0 - share) * 0.25 * wet);
@@ -1646,6 +1655,7 @@ void fragment() {
 	// A pond of shallows alone (pool): how far inside its water the point lies, for the wet earth round it.
 	float pond = -100.0;
 	vec3 own;
+#ifndef LAND_FLOOR
 	if (OWN_SHALLOWS) {
 		// The shallows: more ground than water. A marsh, the water standing in pools among the tussocks, or
 		// a stream running through in a channel from each side with water across it to the middle,
@@ -1724,7 +1734,9 @@ void fragment() {
 				stream_fade *= smoothstep(0.0, STREAM_BLEND, from_side);
 			}
 		}
-	} else if (terrain_type == 7) {
+	} else
+#endif
+	if (terrain_type == 7) {
 		// The bottom of the water: silt and sand, stones and waterweed, under the light the surface
 		// throws down, moving over everything.
 		vec3 silt = mix(vec3(0.22, 0.22, 0.18), vec3(0.30, 0.29, 0.23), noise(p * 0.5) * 0.7 + noise(p * 2.1) * 0.3);
@@ -1762,6 +1774,7 @@ void fragment() {
 	// beside a marsh was a square with a pale frame.
 	float margin = 100.0;
 	float wobble = river ? noise(p * 0.28) : 0.0;
+#ifndef LAND_FLOOR
 	if (river) {
 		for (int side = 0; side < 4; side++) {
 			float distance = side == 0 ? local_point.x + 8.0 : side == 1 ? local_point.y + 8.0 : side == 2 ? 8.0 - local_point.x : 8.0 - local_point.y;
@@ -1885,6 +1898,7 @@ void fragment() {
 	if (river && !blending && land_cells != 0 && !world_grid && room_scale == vec2(1.0)) {
 		margin = min(margin, water_shore(local_point, vec4(0.0)) - (0.15 + wobble * 1.35));
 	}
+#endif
 	// Deep in a river no land is near, and its blend is not worked out.
 	if (blend_here && (!river || margin < 0.2 || into_water < 3.4)) {
 		ground = land_blend(p, (rect_count > 0 ? real : grid_point) + warp, rect_count > 0, own, own_wet, soak, channel, flow, along,
@@ -1892,6 +1906,7 @@ void fragment() {
 	}
 	// A stream's shallows are the land round them (stream_ground()), with the stream's channel over it, as is the channel
 	// run on into a river's room across a side: the same water on both sides of it.
+#ifndef LAND_FLOOR
 	bool own_stream = OWN_SHALLOWS && marsh <= STREAM_SHARE && blending;
 	if (own_stream || (river && blending && channel > 0.001)) {
 		float stream_wet = smoothstep(0.38, 0.62, channel);
@@ -1909,6 +1924,7 @@ void fragment() {
 			own_wet = stream_wet;
 		}
 	}
+#endif
 	// The normal the land is lit by: the floor's, and on a river's bank the slope of the land across it
 	// going on down to the water, fading out over a few units, so the light runs on across the side. The bank is
 	// as steep as that slope, and shaded as that ground is at the side (bank_shades), for its bare earth, its
@@ -1990,6 +2006,7 @@ void fragment() {
 	vec3 ice = cover_ice(p, cover.z);
 	// How much of the water here is the world's sea (open_sea, sea_share()): none off the sea.
 	float sea = 0.0;
+#ifndef LAND_FLOOR
 	if (river) {
 		// A river, a lake, rapids. The bed shows through near a bank and the water darkens over the
 		// deep, rather than brightening in the shallows: that gave a lagoon, which no river in Eriador is.
@@ -2002,12 +2019,10 @@ void fragment() {
 		float depth = smoothstep(0.0, mix(mix(3.4, 5.5, marshy), BED_CLEAR_REACH, clear), margin);
 		vec3 bed = mix(vec3(0.25, 0.24, 0.185), vec3(0.32, 0.30, 0.235), noise(p * 0.62));
 		if (OWN_BED) {
-			vec3 bed_relief;
-			bed = built_floor(p, p, BED_SILT, pixel, bed_relief) * BED_WET;
+			bed = bed_floor(p, pixel);
 		}
 		vec3 deep = tint * vec3(0.50, 0.58, 0.61);
 		vec3 shallow = mix(mix(bed, tint, mix(0.55, bed_tint(), clear)), peat_water(p, swell), marshy);
-#ifndef LAND_FLOOR
 		if (open_sea > 0.5 || any(equal(sea_ring_a, vec4(1.0))) || any(equal(sea_ring_b, vec4(1.0)))) {
 			sea = sea_share(real, p);
 		}
@@ -2023,7 +2038,6 @@ void fragment() {
 			sea_tone = mix(sea_tone * sea_wave.x, SEA_CAP, sea_wave.y);
 			deep = mix(deep, sea_tone, sea);
 		}
-#endif
 		vec3 water = mix(shallow, deep, depth);
 		// The swell lifts and drops the light a little: the troughs darker, the crests lighter. The sea's own mottle
 		// does that for it.
@@ -2067,7 +2081,9 @@ void fragment() {
 	} else if (OWN_SHALLOWS) {
 		foam = smoothstep(0.6, 0.7, lines) * (1.0 - marsh) * 0.25 * own_wet;
 		water_slope = ripple.yz * 0.05 * own_wet * (1.0 - icing);
-	} else if (pooled > 0.001) {
+	} else
+#endif
+	if (pooled > 0.001) {
 		// A marsh's pools where the line gives a field the marsh's ground.
 		water_slope = flowing(p, flow, 1.3, 1.8, TIME).yz * 0.05 * pooled * (1.0 - icing);
 	}
