@@ -154,7 +154,8 @@ func build_menu() -> void:
 	ports.ui.hud.doors.read_explicit = func() -> String: return commands.engine.vars.get("door", "")
 	ports.ui.hud.doors.write_explicit = func(words: String) -> void: commands.engine.set_var("door", words)
 
-const DEVELOPER_NOTE: String = "Opens the map overlay, the sky and weather preview and the tools on this page, with their keys and commands."
+const DEVELOPER_NOTE: String = "Opens the map overlay, the sky and weather preview and the tools on this page, with their keys and commands. " \
+	+ "While it is on, a session on this computer can look into the game and act in it."
 
 func build_developer_entries(menu: EdgeMenu) -> void:
 	var entries: MenuRegistry = menu.registry
