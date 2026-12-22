@@ -1,7 +1,7 @@
 ---
 id: "FIX.1336"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,9 @@ topic_plan: "self"
 fast_check: "the ticket's own test in indemma-libs"
 deep_check: "indemma-libs ctest, all suites"
 implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
+landed: "indemma-libs:99bb65052526 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 indemma-libs readers and rules, fed the ticket's lines, give the result the acceptance names"
 ---
 
 # FIX.1336 — Small faults from the C++ review of the shared libraries
