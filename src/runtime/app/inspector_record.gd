@@ -4,6 +4,7 @@ extends RefCounted
 const KEEP_S: float = 600.0
 const ENTRIES_MOST: int = 20000
 const LETTERS_MOST: int = 32000000
+const LETTERS_KEPT: int = 28000000
 const MOMENTS_MOST: int = 3
 const VALUE_MOST: int = 300
 const ROWS_MOST: int = 60
@@ -35,7 +36,8 @@ func forget(now: float) -> void:
 	var gone: int = 0
 	for at: int in old:
 		gone += _sizes[at]
-	while old < entries.size() - 1 and (now - told_at(entries[old]) > KEEP_S or letters - gone > LETTERS_MOST):
+	var room: int = LETTERS_MOST if letters <= LETTERS_MOST else LETTERS_KEPT
+	while old < entries.size() - 1 and (now - told_at(entries[old]) > KEEP_S or letters - gone > room):
 		gone += _sizes[old]
 		old += 1
 	if old >= 256 or letters > LETTERS_MOST:

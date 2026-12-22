@@ -360,11 +360,12 @@ func reach(path: String) -> Dictionary:
 static func barred_by(at: Variant) -> String:
 	if not is_object(at):
 		return ""
-	if at is Inspector or at is InspectorAttach or at is InspectorRecord:
+	var object: Object = at
+	if object is Inspector or object is InspectorAttach or object is InspectorRecord:
 		return "the inspector itself cannot be changed from inside"
-	if at is ClientScripts:
+	if object is ClientScripts:
 		return "Player scripts are switched by the player alone"
-	if at is LineEdit and (at as LineEdit).secret:
+	if object is LineEdit and (object as LineEdit).secret:
 		return "the field is for a pass phrase"
 	return ""
 

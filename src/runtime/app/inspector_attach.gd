@@ -222,7 +222,7 @@ func answer(ask: Dictionary, here: int) -> void:
 		app.console.write_notice("· attached session: %s" % shown_as(word, rest))
 	if words.has(word) or inspector.words.has(word):
 		var work: Callable = words[word] if words.has(word) else inspector.words[word]
-		reply = inspector.masked(await within(work, rest, SHORT_S.get(word, COMMAND_S)))
+		reply = inspector.masked(await within(work, rest, TypedRead.num(SHORT_S, word, COMMAND_S)))
 	else:
 		reply = failed("unknown command `%s`; the client knows: %s" % [word, ", ".join(words.keys() + inspector.words.keys())])
 	if here != visit:
