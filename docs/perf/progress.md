@@ -1,39 +1,10 @@
-# Performance work: progress
+# Performance record, 2026-10-23 to 2026-12-07
 
-The one page for where performance stands, every load test, and every change. Raw rows: [tour-results.md](tour-results.md).
-How the tour works: PERF.1. The programme and its findings: PERF.34. Last updated 2026-11-24.
+A dated record of load tests and changes, not the state of main today. The status of a PERF ticket is in its record
+(`tools/task_index.py show ID`); how to measure is in [performance.md](../current/performance.md). Raw rows:
+[tour-results.md](tour-results.md). How the tour works: PERF.1 (the load test tour).
 
-## 1. Where we stand
-
-**Latest tour on each machine.** Road route, in a window, each machine's own settings, commit 9d6cb4ccf (2026-11-21, just
-after the new model set, PERF.35).
-
-| Machine | Settings | Walk fps | Stay fps | Worst frame | Compared with the road baseline before PERF.35 |
-|---|---|---|---|---|---|
-| arch (RTX 3060 Ti) | full, Forward+ | 24.0 | 114.9 | 611 ms | walk 26.1-26.5, stay 117.7-122.4, worst 459-461: **slower** |
-| ThinkPad (Intel iGPU) | laptop, Mobile, scale 0.7 | 10.7 | 25.3 | 610 ms | walk 11.2-11.6, stay 31.1-34.5, worst 512-579: **slower** |
-
-Read these with care:
-
-- **They are three days old.** Main has 469 more commits (not counting merges) since 9d6cb4ccf and no tour has run on any of them.
-- **Each is one kept run.** The ThinkPad's also had 921 MB in swap, and its rows are only on the unlanded branch
-  `perf/perf35-tours`, not yet in tour-results.md.
-- **arch's stay fps flatters it.** The total is pulled up by the easy Trollshaws road (278 fps standing). Standing on the
-  Bree road it is 31 fps, and in Crack-Mirkwood 35.
-
-**The main bottleneck now.**
-
-- **arch: the main thread building rooms while you walk.** In the latest run, slow frames (over 50 ms) were mostly owned by
-  `room.dressing` (23.9 s), then `map_filler` (6.4 s) and `side_draw` (5.1 s). The GPU is not the limit on the walk.
-  PERF.36's headless profile puts about half of the dressing in the woods.
-- **ThinkPad: drawing and room building together.** Slow frames: `draw` 51.6 s, `room.dressing` 30.1 s. Worst place:
-  Crack-Mirkwood, where the GPU takes 57.9 ms a frame, up from 34.8 before PERF.35 with only 7 % more triangles. The cause
-  is not yet looked at (textures, leaf cut-outs and overdraw are the suspects in the ticket).
-
-**What is next.** Finish PERF.36 (section 5), then a window tour on both machines. Separately, find why the light models
-cost the ThinkPad so much in Mirkwood.
-
-## 2. Load tests
+## 1. Load tests
 
 One row per session; repeated runs are grouped. All numbers are the tour's `total` row. **Walk, stay and worst show the
 range of the kept runs**; a run is dropped only where PERF.1 or PERF.35 records why. The file holds 11 sessions, 37 runs
@@ -74,7 +45,7 @@ Notes on the sources:
   f5aabb649.
 - PERF.1's rule: a move counts above the larger of twice the noise and 5 %, with most legs agreeing.
 
-## 3. Changes
+## 2. Changes
 
 Oldest first. **Status was checked against git on 2026-11-24**, not taken from ticket marks. "Landed" means the commit is on
 `origin/main`. Before and after are as the source measured them, usually one view on one machine, and are not tour numbers
@@ -100,17 +71,10 @@ unless they say so.
 | 11-21 | Tour refuses a stale class cache (an earlier try drew without textures) | Landed (9d6cb4ccf) | Measuring fix; the bad run's rows were never kept | PERF.35 |
 | 11-23 | FIX.622: HUD corners drawn in 4 draw calls instead of 1,024 | Landed (b96f61b31) | Hiding the whole HUD saved 0.1-1 ms of render CPU, no clear GPU change. **No tour.** `draws` drops by ~1,000 from here | FIX.622 |
 | 11-23 | FEAT.212: cave shell, baked cave rock in compressed tiles | Code on main (`poc/cave-shell-v2` merged); its ticket's hand-over is stale, and how much of it draws in the shipped world was not checked | Pilot, 69 rooms: 298 KB packed, worst tile 15.9 ms on a worker, 1.4 ms on the main thread. **No tour** | PERF.36 |
-| 11-23 | PERF.36: streamed tiles | **Branch** `perf/36-tiles`, not landed | See section 5 | PERF.36 on the branch |
+| 11-23 | PERF.36: streamed tiles | **Branch** `perf/36-tiles`, not landed | Main-thread dressing of 552 open-land rooms, headless: 13.4 -> 1.1 s; the whole walk did not measurably change | PERF.36 on the branch |
 | open | PERF.35 step 3: retire the old tree kits and code shapes, wheat, light barriers | **Not done**: main's data still names the Evolution kit | Not measured | PERF.35 |
 
-**The other PERF tickets have no code on main.** A search of main's commit messages finds code only for PERF.1 and PERF.35.
-
-- Partly done through PERF.35: PERF.6 (trees), PERF.7 (greenery), PERF.26 and 27 (walls and rocks, side pieces only),
-  PERF.29 (gate leaves).
-- Open, not started: PERF.2, 3, 4, 5, 8, 9, 10, 11, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 28, 30, 31, 32, 33.
-- Folded into others: PERF.12 (into 3), PERF.17 (into 9). PERF.34 is the overview.
-
-## 4. Discussion
+## 3. Discussion
 
 **What moved the numbers.** Before the tour existed, the big wins were on the GPU side of the land: the shader, the land
 bake, the adaptive mesh and the 70 % render scale on the ThinkPad. Those were measured view by view, so they cannot be added
@@ -134,49 +98,9 @@ FIX.597) and a new bake, so not every percent is proven to be the models.
 - A first run after a bake or import is slow and is thrown away.
 - Ignore `draws` across FIX.622.
 
-**Open questions.**
+## 4. How to add to this document
 
-- What does main measure today? Nothing has been toured since 9d6cb4ccf.
-- Why do the light models cost the ThinkPad's GPU so much in Mirkwood?
-- Does the ThinkPad's 921 MB of swap in the kept PERF.35 run change its result? PERF.2 (memory budget) is still open.
-- How much of the walk can PERF.36 win once woods are baked? This is unproven.
-- The perf35-laptop rows should land in tour-results.md. `perf/perf35-tours` holds them, plus the same 8 arch rows now
-  merged here, so that branch will overlap this file when it lands.
-
-## 5. In progress: PERF.36 streamed tiles
-
-Branch `perf/36-tiles` at a17a525b3, pushed, **not landed**.
-
-**Built.** One TileStore and one worker TileLoader. Cave rock reads through them, and the dressing of open land is baked
-and replayed (552 rooms on the Bree road).
-
-**Measured** (arch, headless, full preset, Bree road leg, two runs each side). Main-thread dressing of those rooms:
-
-| | Before | After |
-|---|---|---|
-| Total | 13.4 s | 1.1 s |
-| Median a room | 11.2 ms | 0.7 ms |
-| 99th percentile | 37.0 ms | 4.1 ms |
-| Worst | 80.7 ms | 41.4 ms |
-
-**Not proven.** The walk as a whole did not measurably change: main-thread CPU 44-47 s before and 44-45 s after; worst
-frame 396-429 ms before and 462-488 ms after, inside the noise. The rooms still planned live (woods, feature rooms) now
-dominate, at a 24.6 ms median. There is no window or GPU benchmark yet.
-
-**Remaining.** Release wiring, a bake per tree kit, woods, feature rooms, side pieces, indoor rooms, clutter, then window
-tours on both machines.
-
-**Baseline for the window tour** (agreed with the user; no fresh "before" run needed): `roads-arch-2..4`, walk 26.1-26.5,
-stay 117.7-122.4. Checked against the file: these numbers are runs 2-4. Run 1, thrown away as a warm-up, was walk 25.9 and
-stay 122.9, so the range over all four runs would be 25.9-26.5 and 117.7-122.9.
-
-This baseline predates PERF.35, so an after-run on a branch containing PERF.35 will include the model set's slowdown. To
-judge PERF.36 alone, compare with `perf35-arch-2` (walk 24.0, stay 114.9) as well, and keep in mind that main has moved on
-since then.
-
-## 6. How to add to this document
-
-- **Every load test:** add its rows to [tour-results.md](tour-results.md), and one row to the table in section 2, with its
+- **Every load test:** add its rows to [tour-results.md](tour-results.md), and one row to the table in section 1, with its
   Set letter. A new route, renderer, display, preset or machine gets a new letter. Say which runs were dropped and why.
-- **Every performance change:** add one line to section 3 with its status and its before and after, or "not measured".
-- Update section 1 when a newer trustworthy run exists. Never call two rows a gain or loss unless they share a Set letter.
+- **Every performance change:** add one line to section 2 with its status and its before and after, or "not measured".
+- Never call two rows a gain or loss unless they share a Set letter.

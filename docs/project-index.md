@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-21
 ---
 # Project navigation
 
@@ -21,7 +21,7 @@ a design's dated status before treating it as accepted. Shared working policy is
 | Bodies, animation, assets | `src/runtime/bodies/`, `src/runtime/world/`, `data/asset-provenance.json`, `tools/meshy/` | [props and figures](current/props-and-figures.md), [assets and models](current/assets-and-models.md), [model process](current/model-process.md), [asset stores](current/asset-stores.md), [animation lab](current/animation-lab.md) | relevant figure/animation smoke and pipeline tests |
 | HUD, input, inventory, combat | `src/runtime/hud/`, `src/runtime/session/`, `src/runtime/app/` | [HUD and input](current/hud-and-input.md), [HUD style](current/ui-style.md), [player guide](current/player-guide.md), [session and protocol](current/session-and-protocol.md) | named HUD/model/command smoke; replay |
 | Sessions, tickets and coordination | `tools/status.py`, `tools/task_index.py`, `tools/land_stages.py`, `tools/verify_tickets.py` | [refinement and closure](agents/issue-tracker.md), [board](manual/status-board.md), [handover](manual/landing.md#hand-over) | `test_session_brief`, `test_stage_evidence`, `test_tied_feed`, `test_status_messages` |
-| Development and tests | `tools/quick_gate.sh`, `tools/pick_tests.py`, `tools/verifier.sh`, `tests/run_all.sh`, `tests/tiers.txt` | [testing and tools](current/testing-and-tools.md), `agent-workflow.md`, `setup.md` | quick gate, Python harness tests, verifier status |
+| Development and tests | `tools/quick_gate.sh`, `tools/pick_tests.py`, `tools/verifier.sh`, `tests/run_all.sh`, `tests/tiers.txt` | [testing and tools](current/testing-and-tools.md), [GDScript style](current/gdscript-style.md), `agent-workflow.md`, `setup.md` | quick gate, Python harness tests, verifier status |
 
 ## State and records
 
@@ -38,8 +38,6 @@ a design's dated status before treating it as accepted. Shared working policy is
   HUD/powwow proposals) lives outside the repo in the archive beside the checkout (README there); old
   paths resolve at the git tag `docs-archive-2026-10-21`. The design docs that `docs/current/` replaced
   resolve at `docs-archive-d6`.
-- [Historical setup review](history/2026-10-12-project-setup.md): measured findings and proposed
-  backlog migration, architecture extractions and test improvements.
 
 Refresh structural facts with `python3 tools/project_audit.py` (`--json` for saved
 output). It reads tracked files only and runs no Godot or tests.

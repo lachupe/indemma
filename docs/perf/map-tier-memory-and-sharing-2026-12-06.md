@@ -1,6 +1,6 @@
 ---
-status: current
-checked: 2026-12-06
+status: history
+checked: 2026-12-21
 ---
 # Map tier: why a Godot test needs 10-12 GB, and how map tests can share one Godot
 
