@@ -106,7 +106,7 @@ predates this code's layout (an output this code's bake writes that the kept wor
 probe says `sides: LAYOUT CHANGED: the kept world predates X` and the preflight passes: the side rules run in the bake (ADR 0323). Any
 other false red of new code on the old world (new rooms, a frame whose land the package brings) has one recorded way out, the
 coordinator's `land_package.sh --sides-probe=warn:REASON` (a WARN in steps.log). When a bake follows, the rehearsal bake
-(`tools/rehearsal.py`, [what it runs](tests-and-gates.md), about six to seven minutes on the busy integrator, two runs beside each other; seconds when the tree passed before)
+(`tools/rehearsal.py`, [what it runs](tests-and-gates.md), three and a half minutes on a calm integrator, up to seven on a busy one, two runs beside each other; seconds when the tree passed before)
 runs the release's own steps on a made-up map. A step that stops or breaks its folder rule fails the preflight; a result that differs
 between its runs, or a step with nothing to make, is a WARN and `REHEARSAL DIFFERS` in the last line, never a red; `REHEARSAL NOT RUN (why)` says it could not run. A false red has the
 same recorded way out, `land_package.sh --rehearsal=warn:REASON`. A branch that changes the land itself can still fail only in the
