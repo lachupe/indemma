@@ -5,17 +5,18 @@ status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Tools sweep laptop"
 verification: {"test": "no retired name in use, joined tools unchanged, quick gate green"}
 topic_plan: "self"
 fast_check: "tests/test_vocab_parity.py"
 deep_check: "tools/quick_gate.sh"
 landed: "cb297ac247ed 2026-12-22"
-landed_work: "5201395f1799"
-implementers: ["9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "Scripts sweep", "mume-9e"]
 review: {"reviewer": "fresh indemma-reviewer agent a7e034ce28f1ebe59", "model": "opus", "day": "2026-12-22", "sha": "4d94045b67", "verdict": "hold", "check": ["test_model_census.py", "test_room_key_stable.py", "scripts_compile_smoke"], "remaining": "delete tools/model_usage_merge.py and its ruff_baseline row; run the release tests, test_door_fit, test_project_audit and long_frames_smoke once", "source": "side-session note FEAT.718-review-2026-12-22.md", "landed": "cb297ac247ed 2026-12-22", "holders": ["fresh indemma-reviewer agent a7e034ce28f1ebe59"], "topic": {}, "recorded_by": "72ac41ca-b99c-4a1e-ab1d-e227e0e85303"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: delete tools/model_usage_merge.py and its ruff_baseline row; run the release tests, test_door_fit, test_project_audit and long_frames_smoke once; a closing verdict (the review of 2026-12-22 by fresh indemma-reviewer agent a7e034ce28f1ebe59 says hold)"
+implementers: ["72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "Scripts sweep", "Tools sweep laptop", "mume-9e"]
+stage: "in-progress"
+branch: "fix/718-usage-merge-1222"
+worktree: "tools-sweep-718-587a29"
+assignment: {"session": "72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "name": "Tools sweep laptop", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "tools-sweep-718-587a29", "branch": "fix/718-usage-merge-1222", "started": "2026-12-22T08:33:39Z"}
 ---
 
 # FEAT.718 — Retire unused tools, join duplicate ones and remove finished proofs of concept
