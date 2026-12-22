@@ -228,8 +228,16 @@ the way rows, and its side to the house's key, which the row of such a house in 
 **A hidden way with Discovery on.** While it is not found, the game draws that side as one without a way: the whole wall with the house's own frame,
 no opening, leaf, cover or label, an unbroken pavement, and no rise of the street to the threshold. `DiscoveryPolicy.side_concealed` is the one question; it asks
 both faces of the way. A way that one side alone hides, or that the words of one room alone name, counts as known once the player was in the room that shows it. Then, and once found, the side
-is drawn as with Discovery off. The street before it (pavement, trodden entry) asks that question alone. The wall asks `HouseDoor.walled_up`, which also wants a planned house that lays a wall there: without a plan, without a course or under
+is drawn as with Discovery off. The street before it (pavement, trodden entry) asks that question alone. The wall asks `HouseDoor.walled_up`, which also wants a house that lays a wall there, planned or under a kit roof (`HouseDoor.house_on`): without one, without a course or under
 a made model, or on the far face of a way into another frame, the hole stays and keeps its cover. Props and lamps keep clear of the door in every state, so that nothing shifts when it is found (FIX.1284).
+
+**Under a kit roof.** The walls below an elven roof are the side step's kit pieces, not a plan's. There `ClosedBays` closes the side: the doorway and the half panels beside it go, and
+the whole bay beside them stands once more on each side, with its lining, so windows and panels keep their rhythm. That holds towards the open and between two rooms under one roof, whatever
+the wall is made of. A side too short for a whole bay beside its door takes the first of the kit's `front` bays, or its plain wall between two rooms. These houses have no painted door.
+
+**A fitted house with a hidden way alone** (the Inn of the Seven Stars) shows its painted shut door as it is: the model's own leaf, shut in its frame, in a wall that meets the street. It
+does not move, and has no label, exit or gap in the pavement, until the way is found. The room inside keeps the cover of its kit wall. A fitted house with a visible way as well would give its
+hidden side away by its own leaf; it needs a wall part first, as a plot has.
 
 **A house nobody entered, with Discovery on.** A house on its own plot (and of Bree and Fornost) shows its finished outside before the player was in it (ADR 0011). It takes
 its plan whatever rooms are known, and stands as soon as one of its rooms or a room beside it is drawn: `BuildingIndex.outside_stands`. Then its outer walls, roof, upper

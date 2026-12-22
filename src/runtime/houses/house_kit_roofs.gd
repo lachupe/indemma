@@ -26,6 +26,10 @@ static func fits(layout: MapLayout, room: String, plan: Dictionary) -> bool:
 	return true
 
 
+static func stands_on(layout: MapLayout, room: String) -> bool:
+	return layout.rooms.has(room) and is_equal_approx(layout.scale_of(room), 1.0) and fits(layout, room, plan_of(room))
+
+
 static func over(roof: MapRoof) -> Array[Dictionary]:
 	var targets: Array[Dictionary] = []
 	if roof.covering != MapRoof.ELVEN_CULTURE or roof.map_catalogue == null or roof.map_catalogue.layout == null:

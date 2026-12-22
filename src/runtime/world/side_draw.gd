@@ -294,7 +294,10 @@ func follow_discovery() -> void:
 		remask(built.keys())
 		return
 	var affected: Dictionary[Vector4i, bool] = {}
-	for room: String in rooms.keys() + BuildingIndex.houses_seen_from(catalogue, rooms.keys()):
+	var told: Array[String] = []
+	told.assign(rooms.keys())
+	var none: Array[String] = []
+	for room: String in told + BuildingIndex.houses_seen_from(catalogue, told) + DiscoveryNeighbours.behind_hidden_ways(catalogue, told, none):
 		for tile: Vector4i in pieces.tiles_of_room(room):
 			if built.has(tile):
 				affected[tile] = true
