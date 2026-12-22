@@ -16,7 +16,7 @@ worktree: "mume3d-farview"
 stage_note: "picked up by the laptop session Bake workers, 2026-12-22 10:35; tests run on the test machine by Bake"
 assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake workers", "machine": "archalpha", "worktree": "mume3d-farview", "branch": "perf/bake-151-cave-shell-blocks-1222", "started": "2026-12-22T09:35:38Z"}
 implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake workers"]
-review: {"reviewer": "Fresh reviewer of the laptop session", "day": "2026-12-22", "sha": "95ea5aae92", "verdict": "land", "check": ["test_cave_shell_blocks.py", "test_cave_shell.py", "test_shell_members.py"], "measured": "514 tasks and Goblin-town's mesh byte-equal; 384 to 156 CPU s; rooms of file and pieces equal (3,699); rehearsal bake passed", "remaining": "the review judged 4e73b9cbeb by reading, its two fixes in 95ea5aae92 were read by Bake; cold seconds of 7k and that 8s and 8 stay asleep after a cave change, in a normal bake", "source": "<storage>/bake-review-1221/checks/bake151/REVIEW.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
+review: {"reviewer": "Fresh reviewer of the laptop session (final branch)", "model": "opus", "day": "2026-12-22", "sha": "c33611c25b", "verdict": "land", "remaining": "by reading only; the merged branch's Python modules, rehearsal and bake follow", "source": "<storage>/bake-review-1221/checks/night/FINAL-REVIEW.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # BAKE.151 — The cave shell (7k) reads the land point by point: 345 seconds of a cold run for two minutes of work
@@ -71,3 +71,14 @@ Blockers / unverified: none
 - remaining: the review judged 4e73b9cbeb by reading, its two fixes in 95ea5aae92 were read by Bake; cold seconds of 7k and that 8s and 8 stay asleep after a cave change, in a normal bake
 - source: <storage>/bake-review-1221/checks/bake151/REVIEW.md
 - recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
+
+## Independent review 2026-12-22 · c33611c25b · Fresh reviewer of the laptop session (final branch)
+
+- reviewer: Fresh reviewer of the laptop session (final branch)
+- model: opus
+- day: 2026-12-22
+- sha: c33611c25b
+- verdict: land
+- remaining: by reading only; the merged branch's Python modules, rehearsal and bake follow
+- source: <storage>/bake-review-1221/checks/night/FINAL-REVIEW.md
+- recorded_by: unregistered
