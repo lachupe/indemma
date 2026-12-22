@@ -10,11 +10,12 @@ verification: {"test": "test_godot_reach.py, test_landing_kind.py"}
 topic_plan: "self"
 fast_check: "tests.test_godot_reach, tests.test_landing_kind"
 deep_check: "none: no step wakes"
-implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 stage: "in-progress"
 branch: "tmp/bake-next-1222"
 worktree: "mume3d-bakeslow"
 assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "tmp/bake-next-1222", "started": "2026-12-22T04:28:22Z"}
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+review: {"reviewer": "Fresh reader of the four tickets, 2026-12-22", "day": "2026-12-22", "sha": "eaf3b2be12", "verdict": "land", "check": ["test_godot_reach.py", "test_landing_kind.py"], "source": "<storage>/bake-review-1221/checks/review/REVIEW-FOUR.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
 # FIX.1419 — The landing kind calls a shader change runtime code only, but the bake's far step wakes on it: the Godot reach never follows shaders or their includes
@@ -61,3 +62,13 @@ Blockers / unverified: none
 ## Cause (Bake session, 2026-12-22)
 
 manifest.GODOT_CODE names the three Godot entry scripts by hand, beside STEP_CODE, which holds each step's scripts and the shader with its includes. godot_reach(), kind_of_path(), tools/gate_auto.py and tools/landing_kind.py read the hand-kept list. bake.needs compares the recorded code and does see the shader. Fix: godot_reach() reads STEP_CODE's rows and GODOT_CODE goes, with its readers (tools/reach_census.py and seven tests). Rule 4.4 of docs/contracts/bake-rules.md; the branch takes its line out of part 10.
+
+## Independent review 2026-12-22 · eaf3b2be12 · Fresh reader of the four tickets, 2026-12-22
+
+- reviewer: Fresh reader of the four tickets, 2026-12-22
+- day: 2026-12-22
+- sha: eaf3b2be12
+- verdict: land
+- check: test_godot_reach.py, test_landing_kind.py
+- source: <storage>/bake-review-1221/checks/review/REVIEW-FOUR.md
+- recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
