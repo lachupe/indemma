@@ -61,3 +61,7 @@ Implemented: nothing
 Validation: none
 Next action: refine and show the looks to the user once FEAT.715 step 2 (ids and `MMapper.Command.State`) stands.
 Blockers / unverified: FEAT.715 step 2.
+
+## Note 2026-12-22
+
+From the C++ session (board cd4435e1a749, 2026-12-22, K4 of FIX.1331): the core's 5 s clock stretches while a pager or a casting spinner runs, the shop's own 6 s (COSTLY_ANSWER_S, trade_state.gd process) does not. After a change of keeper in the same room the old purchase's late 'done' can then show beside the new keeper's Buy (trade_window.gd reset_footer). A misplaced message, no second purchase. Goes away when the window follows its own command's state and keeps no clock, which is this ticket.
