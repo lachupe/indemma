@@ -5,16 +5,17 @@ status: "open"
 priority: "P3"
 area: "feature"
 renamed_from: []
-owner: "mume-19"
-stage: "in-progress"
-branch: "feat/client-script-1221"
-worktree: "mume3d-client-1221"
-stage_note: "Picked up on the user's word, 2026-12-21: \"Implement builtin command to run godot script\"."
-assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "mume-19", "machine": "archalpha", "worktree": "mume3d-client-1221", "branch": "feat/client-script-1221", "started": "2026-12-21T21:55:20Z"}
+owner: "Client"
 verification: {"scenario": "Off, nothing runs; on, the manual's scripts run; an include's or import's script rule is left out"}
 topic_plan: "self"
 fast_check: "tests/client_scripts_smoke.gd"
 deep_check: "quick_gate; #script on and the manual's two scripts in a live session"
+implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client"]
+stage: "handed-over"
+branch: "feat/client-script-1221"
+worktree: "mume3d-client-1221"
+stage_note: "reviewed twice, tests green; gate follows"
+assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-client-1221", "branch": "feat/client-script-1221", "started": "2026-12-21T21:55:20Z"}
 ---
 
 # FEAT.580 — Scripting: GDScript from the player's own folder, run by a command
