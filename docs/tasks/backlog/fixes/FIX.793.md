@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "71de9c00796a 2026-12-18"
+requests: ["2e3a7c805e1a6f95ff0fca86c96a06fe", "54dfc7fff1e4ae72e65c42f198a7f8de", "e15803eac2c2ab63cc319f4c1816ffed", "9e406d9044df48739ef3f5965cf7a3de", "cfa23f1ed536e42c301cefbefeacdf40", "51087d2a39f3b01a9a19a9dd5d57f515", "cfb5f365e6d2bc422a07ea31ba706045", "6df15fc75811adb6f3284ff911a10c16", "b37e93378c46673ab796f44b93bf4900", "fec4fb2dcd695288ff52be43ff48639c"]
 ---
 
 # FIX.793 — One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; root cause 2026-12-02)
@@ -551,3 +552,7 @@ Rooms to add to the acceptance, from the map-edit wave of 2026-12-21:
 - 5047 and 5048 (MAPEDIT.683, 728): the castle walls stand by hand lines in the map-edit package of 2026-12-21.
 
 Capture lines: `pillars:109774:orbit:180:0.6:30`, `cellar:6169:eyes:180`, `walls:116335:eyes:0`, `stone-house-front:13420:side:north`, `icon-sides:13143:side:west`, `log-yard:118095:orbit:0:0.6:8`
+
+## Request link 2026-12-22
+
+the ticket's own covered reports; the intake held each request for this ticket, words and room checked (requests 2e3a7c805e1a6f95ff0fca86c96a06fe, 54dfc7fff1e4ae72e65c42f198a7f8de, e15803eac2c2ab63cc319f4c1816ffed, 9e406d9044df48739ef3f5965cf7a3de, cfa23f1ed536e42c301cefbefeacdf40, 51087d2a39f3b01a9a19a9dd5d57f515, cfb5f365e6d2bc422a07ea31ba706045, 6df15fc75811adb6f3284ff911a10c16, b37e93378c46673ab796f44b93bf4900, fec4fb2dcd695288ff52be43ff48639c)
