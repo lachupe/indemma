@@ -119,7 +119,7 @@ func names_on(map: MapCatalogue, edge: String) -> Array:
 	var tile := wall_tile(map, edge)
 	var names: Array = tile.get_child(0).get_children().map(func(piece: Node) -> String: return str(piece.name))
 	for piece: Node in tile.find_children("*", "", true, false):
-		check(piece.get_groups().is_empty() and not piece is CollisionObject3D, "%s: no piece of the wall is a door to open or stops anybody: %s" % [edge, piece.name])
+		check(opens_nor_stops(piece), "%s: no piece of the wall is a door to open or stops anybody: %s" % [edge, piece.name])
 	for piece: Node in tile.get_child(0).get_children():
 		check(Chamber.opaque_of(piece as GeometryInstance3D) != null, "%s: every piece fades with the wall: %s" % [edge, piece.name])
 	tile.free()

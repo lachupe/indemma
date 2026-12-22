@@ -97,6 +97,11 @@ func drawn(tile: Node3D, at: int) -> Array:
 		out.append([named, BatchPoses.of(layer), layer.multimesh.mesh.get_aabb()] if layer != null else [named, mesh.get_aabb() if mesh != null else AABB()])
 	return out
 
+func opens_nor_stops(piece: Node) -> bool:
+	var of_door := [WayObject.GROUP, WayObject.DOORS_GROUP, InsideOnly.LEAVES, RoomBorders.BARRIER].any(func(group: StringName) -> bool: return piece.is_in_group(group))
+	var hung := [Door.META, HouseDoor.WAY, HouseDoor.LEAF].any(func(meta: StringName) -> bool: return piece.has_meta(meta))
+	return not of_door and not hung and not (piece is WayObject or piece is CollisionObject3D or piece is CollisionShape3D)
+
 func side_of(map: MapCatalogue) -> Array:
 	var tile := built(map)
 	var out := drawn(tile, 0)
