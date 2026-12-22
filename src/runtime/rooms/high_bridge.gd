@@ -43,19 +43,19 @@ static func build(deck: Node3D, drop: float) -> void:
 				block(trim, a-0.44, a+0.44, top, top+Vector2.ONE*0.16, side*3.04, 0.52)
 	deck.set_meta(BridgeModel.PROFILE, profile)
 	deck.set_meta(ObjectBridges.WIDTH_META, 2.0 * (WIDTH-0.45))
-	add(deck, "BridgeModel", road, Color("968976"), Palette.DETAIL_PAVING)
-	add(deck, BridgeAbutment.NODE_NAME, feet, Color("958b78"), Palette.DETAIL_MASONRY)
-	add(deck, "Vault", stone, Color("867e6c"), Palette.DETAIL_MASONRY)
-	add(deck, "Coping", trim, Color("b8ad96"), Palette.DETAIL_ROCK)
+	add(deck, "BridgeModel", road, StreetDressing.edge_material("", false, Palette.HOUSE_WALL))
+	add(deck, BridgeAbutment.NODE_NAME, feet, HouseKitCrown.material_for("rubble", "82786a"))
+	add(deck, "Vault", stone, HouseKitCrown.material_for("stone", "988f7e", Palette.HOUSE_WALL))
+	add(deck, "Coping", trim, HouseKitCrown.material_for("stone", "d7d0bc", Palette.HOUSE_WALL))
 
 static func soffit(x: float) -> float:
 	return 1.62 - 4.1 * (1.0 - sqrt(maxf(0.0, 1.0 - (x / SPRING) ** 2)))
 
-static func add(deck: Node3D, label: String, tool: SurfaceTool, tint: Color, detail: int) -> void:
+static func add(deck: Node3D, label: String, tool: SurfaceTool, material: Material) -> void:
 	var part := MeshInstance3D.new()
 	part.name = label
 	part.mesh = GpuReadback.made(tool)
-	part.material_override = Palette.shade(null, tint, Palette.SATURATION, 0.0, detail)
+	part.material_override = material
 	deck.add_child(part)
 
 static func block(tool: SurfaceTool, a: float, b: float, low: Vector2, high: Vector2, z: float, width: float) -> void:

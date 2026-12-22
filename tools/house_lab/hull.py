@@ -86,6 +86,13 @@ def column(poly: list, floor: tuple, roofs: list) -> tuple[list, list]:
     return solid(spaces, (min(xs), min(ys) - 1.0, min(zs), max(xs), max(ys) + 1.0, max(zs)))
 
 
+def bridge(top: list, foot: list, open_sides: tuple = (), lid: bool = True, base: bool = True) -> tuple[list, list]:
+    count = len(top)
+    faces = ([list(top)] if lid else []) + ([list(foot)] if base else [])
+    faces += [[top[i], top[(i + 1) % count], foot[(i + 1) % count], foot[i]] for i in range(count) if i not in open_sides]
+    return _index(faces)
+
+
 def solid(spaces: list, box: tuple) -> tuple[list, list]:
     x0, y0, z0, x1, y1, z1 = box
     c = [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]

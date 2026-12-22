@@ -197,7 +197,7 @@
       "body": [
         "#alias tt=tell $target $0",
         "#action ^You are thirsty=drink water",
-        "#bind F5=kill $target",
+        "#bind F9=kill $target",
         "#gag ^You hear",
         "#action ^&1 tells you=#show notice",
         "#var -char cloak=grey cloak"
@@ -209,7 +209,7 @@
       "id": "keys_in_the_world",
       "chapter": "yours",
       "headline": "Keys for the visual game",
-      "footer": "Every key can be rebound: Game › Keys and mouse…",
+      "footer": "Every key can be rebound: Game › Client Settings…",
       "body": [
         "One key, one action: F flees, Tab takes the next target, I opens what you carry",
         "The quick action bar appears above your slots with what you can do right now",
@@ -269,9 +269,9 @@
       "id": "the_action_panel",
       "chapter": "good_to_know",
       "headline": "The quick action bar",
-      "footer": "Ctrl with a keypad direction opens the door that way: keypad 6 is east, so Ctrl+6 opens the door east. Alt closes it.",
+      "footer": "Ctrl with a keypad direction opens the door that way: keypad 6 is east, so Ctrl+6 opens the door east. Alt with the keypad closes it.",
       "body": [
-        "It appears above your slots: buttons for what you can do right now",
+        "It appears above your slots: buttons for what you can do right now. Those your rules and the game put there show their key, Alt+1 to Alt+6",
         "Near a door, its own: Open, Close, Lock, Unlock, Pick, Knock",
         "#button NAME=COMMAND adds a button of your own"
       ],
@@ -280,12 +280,12 @@
     {
       "id": "skills_at_hand",
       "chapter": "good_to_know",
-      "headline": "Twelve slots, a key for each",
+      "headline": "Twelve slots, with the keys you choose",
       "footer": "A right click on a slot chooses what it holds. From the command line: #slot 5 bash, or #slot 6 Heal=cast 'cure light' $target.",
       "body": [
         "A slot holds a skill, a spell, a command or one of your aliases",
-        "The key belongs to the slot, not to what stands in it: 1-4 and F1-F12",
-        "Change what a slot holds and its key follows"
+        "Slots come without keys. Bind any key you like: #bind 1=#slot 1, or Settings › Client Settings › Bindings",
+        "The key belongs to the slot: change what it holds and the key stays"
       ],
       "picture": "res://assets/guide/skills_at_hand.webp"
     },

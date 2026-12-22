@@ -1,4 +1,5 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
@@ -6,8 +7,6 @@ const SeedMaps = preload("res://tests/seed_maps.gd")
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 const LocalSpaces = preload("res://tests/local_spaces_maps.gd")
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
-const MapReportTool = preload("res://tools/map_report.gd")
-const MapSource = preload("res://tests/map_source.gd")
 
 var failed: bool = false
 var failures: int = 0
@@ -529,7 +528,7 @@ func converted() -> void:
 
 func real_map(map_path: String) -> void:
 	var started: int = Time.get_ticks_msec()
-	var loaded: Dictionary = MapReportTool.load_map(map_path, MapSource.stack([]))
+	var loaded: Dictionary = open_baked_parts(map_path)
 	check(not loaded.has("error"), "The real map loads: %s" % loaded.get("error", ""))
 	if loaded.has("error"):
 		return

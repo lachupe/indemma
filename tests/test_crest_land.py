@@ -184,6 +184,18 @@ class Crest(unittest.TestCase):
         self.assertTrue((ctx.owner == before).all())
         self.assertEqual(ctx.crest_report['saddles'], 1)
 
+    def test_no_held_point_lies_on_a_footprints_cell(self):
+        laid = {}
+        for name, foot in (('none', set()), ('east', {(4, 3)})):
+            ctx, _px, _py = ctx_for(saddles=[{'crossing': '2', 'top': '2', 'up': ['e'], 'seat': 'shelf'}])
+            ctx.pc.footprint_cells = foot
+            crest_planes.crest_step(ctx)
+            on = ctx.crest_part > abrupt_face.FREE
+            east = (ctx.cellx == 4) & (ctx.celly == 3)
+            laid[name] = (bool((on & east).any()), on & ~east)
+        self.assertEqual((laid['none'][0], laid['east'][0]), (True, False))
+        self.assertTrue(np.array_equal(laid['none'][1], laid['east'][1]), "the rest of the pass top as before")
+
     def test_a_pass_top_up_on_every_side_keeps_one_ridge(self):
         """A pass top whose words put the land up on all four sides lays its stubs on one axis only (the ridge whose land rises most;
         here the ridge runs north-south): the other axis stays the road's way down, so the stand is never ringed by held land."""
