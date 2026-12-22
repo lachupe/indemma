@@ -5,13 +5,8 @@ extends RefCounted
 ## words name drawn as a thicket (build_prop_thicket()). Functions of the band's ctx alone, so they may run on a worker.
 ## Moved out of RoomBands (R4 of docs/tasks/optimize/PLAN.md).
 
-## How tall a thicket's body and its fringe stand, and the tallest any piece of it stands.
 const BAND_BODY := Vector2(2.0, 3.1)
 const BAND_FRINGE := Vector2(1.0, 1.9)
-const BAND_TALLEST: float = 3.6
-## How tall the trees of a wooded slope stand, and how far down or up a hillside from the edge they and what grows under
-## them are strewn, at most (band_hillside()): past BAND_REACH only on ground that still slopes, short of the level cross.
-const BAND_TREES := Vector2(3.6, 5.4)
 const STEEP_REACH: float = 4.6
 ## The rocks a band draws on beyond the pools of its country (NatureKit.ROCK_POOLS): the big ones standing up out of it
 ## here and there; what lies on a steep slope, round and never a slab, which lay level as a shelf jutting out of it
@@ -70,7 +65,7 @@ static func band_thicket(ctx: Dictionary, wooded: bool) -> void:
 		# Now and then one stands up out of it, and now and then its top dips.
 		var roll: float = rng.randf()
 		if roll < 0.15:
-			height = minf(height * 1.2, BAND_TALLEST)
+			height = minf(height * 1.2, TreeHeights.most("side_band_thicket"))
 		elif roll > 0.82:
 			height = lerpf(1.3, 1.7, rng.randf())
 		# A hedge the words call high or tall (`side_kinds` hedge with `height`, RoomBands.style_tall(); the High Hay at
@@ -236,7 +231,7 @@ static func band_outliers(ctx: Dictionary, bodies: Array[String], fringes: Array
 		var which: int = 0 if rng.randf() < 0.5 else 1
 		var size: float = rng.randf_range(0.8, 1.25)
 		var turn: Vector3 = RoomHedges.hedge_turn(side, rng, 0.05)
-		var tall: float = rng.randf_range(2.4, 3.3)
+		var tall: float = TreeHeights.draw("side_band_outlier", rng)
 		if RoomBands.band_steep_at(ctx, along):
 			continue
 		var band: Vector2 = RoomBands.band_range(ctx, along)
@@ -280,7 +275,7 @@ static func band_outliers(ctx: Dictionary, bodies: Array[String], fringes: Array
 				edge + towards * (off + maxf(drawn.x, drawn.z) * 0.5), 0.0, 0.1 / tall, 0.3)
 
 ## One or two trees standing up out of a thicket (band_thicket()), never within 2.5 of the side's ends: a broadleaf in
-## open country, a small fir where both rooms are wooded, 3.6 to 4.6 tall, at the middle of the mass they stand in.
+## open country, a small fir where both rooms are wooded, at the middle of the mass they stand in.
 ## Drawn whole in their leaves' colour, one mesh that fades with the side: the thicket hides their trunks.
 static func band_hedge_trees(ctx: Dictionary, drawn: Array[Dictionary], wooded: bool) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -293,7 +288,7 @@ static func band_hedge_trees(ctx: Dictionary, drawn: Array[Dictionary], wooded: 
 		var roll: float = rng.randf()
 		var target: float = rng.randf_range(-5.5, 5.5)
 		var piece: String = pool[rng.randi() % pool.size()]
-		var tall: float = rng.randf_range(3.6, 4.6)
+		var tall: float = TreeHeights.draw("side_band_hedge_tree", rng)
 		var yaw: float = rng.randf_range(0.0, TAU)
 		if roll >= chance:
 			continue
@@ -547,7 +542,7 @@ static func band_steep(ctx: Dictionary, wooded: bool) -> void:
 		var along: float = rng.randf_range(-7.8, 7.8)
 		var spot := Vector2(along, band_hill_across(ctx, hill, rng, along))
 		var piece: String = kinds[0 if rng.randf() < 0.6 else 1]
-		var tall: float = rng.randf_range(BAND_TREES.x, BAND_TREES.y) if rng.randf() < 0.75 else rng.randf_range(2.4, 3.4)
+		var tall: float = TreeHeights.draw("side_band" if rng.randf() < 0.75 else "side_band_young", rng)
 		if not hedge:
 			tall *= 0.8
 		var yaw: float = rng.randf_range(0.0, TAU)

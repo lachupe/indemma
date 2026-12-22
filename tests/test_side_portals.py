@@ -13,6 +13,7 @@ import unittest
 import numpy as np
 
 from bake.coarse_plan import plan_world as pw
+from bake.shared import code_ran
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frames as sf
@@ -459,6 +460,19 @@ class OpenFramed(unittest.TestCase):
         bare = dict(e, way_kind="ford", closure_a={"kind": "none"}, closure_b={"kind": "none"})
         self.assertFalse(sf.course_way(bare, rows, rows))
         self.assertTrue(sf.course_way(dict(bare, through=False), rows, rows))
+
+
+class TheSplitsOwnCode(unittest.TestCase):
+    def test_portal_faces_do_not_depend_on_the_static_side_encoder(self):
+        edge = dict(a="first", b="second", dir_a="east", dir_b="west", kind="drawn", one_way=True, exit_a=True)
+        with code_ran.Run("split", callers=False) as run:
+            for x in (1, 3):
+                rows = {"first": [0, 0, 1, 1], "second": [x, 0, 1, 1]}
+                for check in portals.long_lone, portals.far_jump:
+                    self.assertEqual(check(edge, {}, rows), x == 3)
+        self.assertIn("bake/inputs/rect_points.py", run.code())
+        self.assertIn("bake/side_pieces/frame_rect.py", run.code())
+        self.assertNotIn("bake/side_pieces/side_frames.py", run.code())
 
 
 if __name__ == "__main__":

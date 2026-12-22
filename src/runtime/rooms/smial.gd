@@ -31,6 +31,7 @@ const RISE: float = 4.5
 ## lower than the walls, the grass sloping up from it to them, so the turf comes down over the door as a
 ## hill's does, and from before the door the hill is seen over it.
 const WALL_OUT: float = 0.9
+const WALL_FACE: float = 0.54
 const FACE_OUT: float = 1.9
 const FACE_TOP: float = 3.3
 ## Where the fieldstone under the turf over an open side starts (eaves_mesh()): just under the tops of
@@ -110,13 +111,7 @@ static func build(pieces: Array[Dictionary], door_at: Vector3, door_out: Vector3
 	GpuReadback.append(stone, ring, 0, door * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.0, DOOR_MIDDLE, 0.02)))
 	var step := ShapeLibrary.make_box(Vector3(2.2, 0.22, 0.9))
 	GpuReadback.append(stone, step, 0, door * Transform3D(Basis(), Vector3(0.0, 0.11, 0.55)))
-	var chimney_at: Vector3 = chimney_spot(pieces, edges, rng)
-	if chimney_at != Vector3.INF:
-		var stack := ShapeLibrary.make_cylinder(0.34, 0.26, 1.9, 8)
-		var top: float = height_at(Vector2(chimney_at.x, chimney_at.z), pieces, edges)
-		GpuReadback.append(stone, stack, 0, Transform3D(Basis(), Vector3(chimney_at.x, level + top + 0.5, chimney_at.z)))
-		var pot := ShapeLibrary.make_cylinder(0.24, 0.2, 0.35, 8)
-		GpuReadback.append(stone, pot, 0, Transform3D(Basis(), Vector3(chimney_at.x, level + top + 1.6, chimney_at.z)))
+	append_chimney(stone, pieces, edges, rng, level)
 	stone.generate_normals()
 	parts.append([GpuReadback.made(stone), Palette.shade(null, tint * RING_STONE, 1.0, 0.0, Palette.DETAIL_ROCK), "Stonework"])
 	# The door: a disc of planks, the planks' joints a shade darker, and the knob in its very middle.
@@ -378,8 +373,9 @@ static func hill_mesh(pieces: Array[Dictionary], edges: Array[Dictionary], level
 				var slope_x: float = (heights[(i + 1) * gz.size() + j] - heights[(i - 1) * gz.size() + j]) / (gx[i + 1] - gx[i - 1])
 				var slope_z: float = (heights[i * gz.size() + j + 1] - heights[i * gz.size() + j - 1]) / (gz[j + 1] - gz[j - 1])
 				var normal: Vector3 = Vector3(-slope_x, 1.0, -slope_z).normalized()
-				var patch: float = 0.9 + 0.14 * bump(at * 0.6 + Vector2(7.0, 3.0))
-				surface.set_color(Color(patch, patch, patch).lerp(BARE * patch, clampf((1.0 - normal.y) * 1.6 - 0.35, 0.0, 0.7)))
+				var clover := bump(at * 1.8 + Vector2(2.0, 6.0))
+				var patch: float = 0.78 + 0.24 * bump(at * 0.6 + Vector2(7.0, 3.0)) + 0.16 * clover
+				surface.set_color(Color(patch, patch, patch * (0.95 - 0.15 * clover)).lerp(BARE * patch, clampf((1.0 - normal.y) * 1.6 - 0.35, 0.0, 0.7)))
 				surface.set_normal(normal)
 				surface.add_vertex(Vector3(at.x, level + heights[i * gz.size() + j], at.y))
 		var rows: int = zs.size()
@@ -577,3 +573,118 @@ static func chimney_spot(pieces: Array[Dictionary], edges: Array[Dictionary], rn
 		if float(nearest(p, pieces, edges)[0]) > 3.0:
 			return Vector3(p.x, 0.0, p.y)
 	return Vector3.INF
+
+
+static func append_chimney(stone: SurfaceTool, pieces: Array[Dictionary], edges: Array[Dictionary],
+		rng: RandomNumberGenerator, level: float) -> bool:
+	var chimney_at: Vector3 = chimney_spot(pieces, edges, rng)
+	if chimney_at == Vector3.INF:
+		return false
+	chimney_at.y = level + height_at(Vector2(chimney_at.x, chimney_at.z), pieces, edges)
+	stack_at(stone, chimney_at)
+	return true
+
+static func stack_at(stone: SurfaceTool, at: Vector3) -> void:
+	var stack := ShapeLibrary.make_cylinder(0.34, 0.26, 1.9, 8)
+	GpuReadback.append(stone, stack, 0, Transform3D(Basis(), at + Vector3.UP * 0.5))
+	var pot := ShapeLibrary.make_cylinder(0.24, 0.2, 0.35, 8)
+	GpuReadback.append(stone, pot, 0, Transform3D(Basis(), at + Vector3.UP * 1.6))
+
+static func hillside_chimney(pieces: Array[Dictionary], edges: Array[Dictionary], seed_key: String, level: float) -> Mesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = ("smial:" + seed_key).hash()
+	var stone := SurfaceTool.new()
+	stone.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if not append_chimney(stone, pieces, edges, rng, level):
+		return null
+	stone.generate_normals()
+	return GpuReadback.made(stone)
+
+const RIDGE_STEPS := 32
+const HEM_SUNK := 0.28
+const FOLD_OUT := 1.65
+const TOE_OUT := WALL_OUT + FOLD_OUT
+
+static func ridge(front: int, ends: Array[float], beds: Dictionary, reach: Dictionary, level: float, key: String) -> Array[Mesh]:
+	var out := RectIndex.side_normal(front)
+	var across := Vector3.UP.cross(out)
+	var half := Grid.SIZE * 0.5
+	var turf := SurfaceTool.new()
+	var stone := SurfaceTool.new()
+	var stack := SurfaceTool.new()
+	for tool: SurfaceTool in [turf, stone, stack]:
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var phase := float(key.hash() % 997) * 0.031
+	var rows := RIDGE_STEPS + 3
+	var first := 0 if is_finite(ends[0]) else -3
+	var last := RIDGE_STEPS if is_finite(ends[1]) else RIDGE_STEPS + 3
+	var flue_column := (RIDGE_STEPS >> 1) + (5 if key.hash() % 2 == 0 else -5)
+	var points := PackedVector3Array()
+	for i: int in range(first, last + 1):
+		var u := 2.0 * float(i) / RIDGE_STEPS - 1.0
+		var side := 0 if u < 0.0 else 1
+		var joined := is_finite(ends[side])
+		var edge := smoothstep(0.44, 1.0, absf(u))
+		var fold := smoothstep(0.52, 0.94, absf(u))
+		var skirt := maxf(0.0, absf(u) - 1.0) * RIDGE_STEPS / 6.0
+		var x := clampf(u, -1.0, 1.0) * half + signf(u) * skirt * float(reach["ends"][side])
+		var rise := maxf(0.0, ends[side]) * edge if joined else 0.0
+		var hems: Array[float] = []
+		for run: Vector3 in [beds["front"], beds["back"]]:
+			hems.append(level + lerpf(run.y, run.x if side == 0 else run.z, edge) - HEM_SUNK)
+		var limits: Array[float] = []
+		for run: Vector3 in [reach["front"], reach["back"]]:
+			limits.append(half + lerpf(run.y, run.x if side == 0 else run.z, edge))
+		var foot := level + float(beds["ends"][side]) - HEM_SUNK
+		var brow := bump(Vector2(x * 0.8, phase)) * (1.0 - edge)
+		var lip := level + EDGE_HEIGHT + rise + 0.63 * fold + 0.48 * brow
+		var bottom := lerpf(level + EAVES_LOW, hems[0], fold)
+		var mouth := half + WALL_OUT
+		var toe := smoothstep(0.1, 1.0, skirt)
+		for j: int in range(rows):
+			var t := clampf(float(j - 1) / RIDGE_STEPS, 0.0, 1.0)
+			var depth := lerpf(mouth, -mouth, t)
+			var wave := lerpf(bump(Vector2(x * 0.68 + phase, depth * 0.74)), bump(Vector2(0.0, depth * 0.74)), edge)
+			var crest := sin(PI * pow(t, 1.18 + (wave - 0.5) * 0.32))
+			var spread := 1.0 if joined else 1.0 - 0.85 * edge
+			var y := lip + crest * spread * (5.45 + (wave - 0.5) * 1.65 * (1.0 - edge))
+			if j == 0:
+				depth += fold * FOLD_OUT
+				y = bottom
+			elif j == rows - 1:
+				depth -= MapRoof.BANK_TIGHT
+				y = hems[1]
+			else:
+				depth += (0.23 + 0.42 * brow) * (1.0 - smoothstep(0.0, 0.28, t))
+			var point := across * x + out * clampf(depth, -limits[1], limits[0]) + Vector3.UP * lerpf(y, foot, toe)
+			points.append(point)
+			if i == flue_column and j == 14:
+				stack_at(stack, point)
+			var fleck := bump(Vector2(absf(x), depth) * 2.7)
+			var tint := Color("958454").lerp(Color("61813f"), 0.3 + 0.42 * wave + 0.24 * fleck)
+			turf.set_color(tint.lightened(0.14 * fleck).lerp(BARE, toe * 0.6))
+			turf.add_vertex(point)
+			if i > first and j > 0:
+				var k := points.size() - 1
+				var a := k - rows - 1
+				if j == 1 and absf(u - 1.0 / RIDGE_STEPS) < 0.56:
+					for index: int in [a, a + 1, k, a, k, k - 1]:
+						stone.add_vertex(points[index])
+				else:
+					for index: int in [a, a + 1, k, a, k, k - 1]:
+						turf.add_index(index)
+	for side: int in range(2):
+		if not is_finite(ends[side]):
+			continue
+		var start := 0 if side == 0 else (last - first) * rows
+		for j: int in range(1, rows - 1):
+			var a := points[start + j + side]
+			var b := points[start + j + 1 - side]
+			var inset := across * (0.04 if side == 0 else -0.04)
+			var foot_a := Vector3(a.x, minf(a.y, level + EAVES_LOW), a.z) + inset
+			var foot_b := Vector3(b.x, minf(b.y, level + EAVES_LOW), b.z) + inset
+			for corner: Vector3 in [a, foot_b, b, a, foot_a, foot_b]:
+				stone.add_vertex(corner)
+	for tool: SurfaceTool in [turf, stone, stack]:
+		tool.generate_normals()
+	return [GpuReadback.made(turf), GpuReadback.made(stone), GpuReadback.made(stack)]

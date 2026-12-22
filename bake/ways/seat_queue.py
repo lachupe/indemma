@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from bake.ways import way_records
-from bake.ways.seat_pieces import ANCHOR, BY, READS, SEAT, HEIGHT, STEP, Seated, Shell, ground_of, inputs, put
+from bake.ways.seat_pieces import ANCHOR, BY, READS, SEAT, HEIGHT, STEP, Seated, ground_of, inputs, put
 
 
 def unit(ways, rid):
@@ -15,13 +15,7 @@ def unit(ways, rid):
     return own, found
 
 
-def laid_of(shell_ends, ground, done=()):
-    if isinstance(shell_ends, Shell):
-        class Anchors:
-            def get(self, rid):
-                own = ground.get(rid) if rid in done else shell_ends.tx.get(SEAT, rid)
-                return shell_ends.get(rid) | (own or {}) or None
-        return Anchors()
+def laid_of(shell_ends, ground):
     laid = {k: dict(room) for k, room in shell_ends.items()}
     for rid, own in ground.items():
         laid.setdefault(rid, {}).update(own)
@@ -34,34 +28,29 @@ def seated(tx, ways, shell_ends, whole):
     from bake.ways import placed_ways, way_pieces, way_trace
     catalogue = ways.w.catalogue
     state = tx.step(BY)
-    cells = getattr(ways, "changed_cells", None)
-    kept_all = {} if whole or cells else tx.all(READS)
-    is_whole = whole or (not cells and not kept_all)
+    kept_all = {} if whole else tx.all(READS)
+    is_whole = whole or not kept_all
     gone = set() if is_whole else set(kept_all) - set(catalogue.keys)
     kept = {rid: held for rid, held in kept_all.items() if rid in catalogue.keys}
-    ground = {} if cells else {rid: own for rid, own in tx.all(SEAT).items() if rid in catalogue.keys}
+    ground = {rid: own for rid, own in tx.all(SEAT).items() if rid in catalogue.keys}
     laid = laid_of(shell_ends, ground)
     checked = reads.Checked(dict(way_trace.sources(ways), **{ANCHOR: laid.get}))
-    decide = way_trace.woken(tx, catalogue, checked, kept, baked_layout.SEAT, state, is_whole, cells)
-    if not cells:
-        decide |= {rid for rid, _d in way_records.ground_ends(shell_ends) ^ way_records.ground_ends(ground) if rid in catalogue.keys}
+    decide = way_trace.woken(tx, catalogue, checked, kept, baked_layout.SEAT, state, is_whole)
+    decide |= {rid for rid, _d in way_records.ground_ends(shell_ends) ^ way_records.ground_ends(ground) if rid in catalogue.keys}
     decide |= {key for _kind, key in tx.changed((way_pieces.END,), state["seen"]) if key in catalogue.keys}
     found = {}
     done = set()
     while decide - done:
         for rid in placed_ways.ordered(list(decide - done)):
-            before = (tx.get(SEAT, rid) or {}) if cells else ground.pop(rid, {})
+            before = ground.pop(rid, {})
             own, found[rid] = unit(ways, rid)
             done.add(rid)
             if own:
                 ground[rid] = own
             if before != own:
                 token = checked.token(ANCHOR, rid)
-                if cells:
-                    decide.update(tx.readers(READS, (token,)))
-                else:
-                    decide |= {other for other, held in kept.items() if token in held["checked"]}
-    laid = laid_of(shell_ends, ground, done)
+                decide |= {other for other, held in kept.items() if token in held["checked"]}
+    laid = laid_of(shell_ends, ground)
     final = reads.Checked(dict(way_trace.sources(ways), **{ANCHOR: laid.get}))
     heights = {rid: rows for rid, rows in tx.all(HEIGHT).items() if rid in catalogue.keys and rid not in done} if is_whole else {}
     held = {rid: value for rid, value in kept.items() if rid not in done} if is_whole else {}
@@ -84,9 +73,7 @@ def decided(tx, ways, shell_ends, say=print, outer_run=None, land_stamp=None):
         kept = code_ran.Kept.of(tx, BY, state["code"])
         made = seated(tx, ways, shell_ends, not kept.fresh())
         before = dict(tx.puts)
-        from bake.ways import way_trace
         new = put(tx, shell_ends, made)
-        tx.refresh_index(READS, way_trace.dependencies)
         after = dict(tx.puts)
         return kept, made, before, new, after
     if outer_run is None:
@@ -123,13 +110,6 @@ def seat(store, map_folder, world, say=print):
             tx.set_step(BY, state["code"])
             say("way records: 0 rooms decided (nothing changed); pieces 0 changed, 0 the same, 0 removed")
             return tx.live_counts((SEAT,))[SEAT]
-        if ready:
-            from bake.ways import portal
-            with code_ran.step(BY) as run:
-                ways = portal.local(tx, changes, state["seen"], map_folder, world, baked_layout.SEAT, say)
-                if ways is not None:
-                    decided(tx, ways, Shell(tx), say, outer_run=run, land_stamp=stamp)
-                    return tx.live_counts((SEAT,))[SEAT]
     with code_ran.step(BY) as run:
         made = land_ways.laid_out(store, map_folder, world, say=say, stage=baked_layout.SEAT, mode=STEP)
         doc = way_records.taken(store, "shell")

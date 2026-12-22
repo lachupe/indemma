@@ -297,7 +297,8 @@ func land_side(id: String, side: int) -> int:
 func house(id: String) -> bool:
 	var map: MapLayout = layout()
 	var catalogue: MapCatalogue = map.catalogue() if map != null else null
-	return catalogue != null and catalogue.house_floors.has(id) and map.rooms.has(id) and own_ground(id)
+	return catalogue != null and catalogue.house_floors.has(id) and map.rooms.has(id) and own_ground(id) \
+		and not map.hand_built_floor(id)
 
 func own_ground(id: String) -> bool:
 	var map: MapLayout = layout()

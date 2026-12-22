@@ -136,6 +136,26 @@ func check_mouth_openings() -> void:
 	way_8567.free()
 	way_117114.free()
 
+func check_knob_leaves() -> void:
+	for word: String in ["knob", "water_rock", "free_rock"]:
+		var icon := PortalIcon.new()
+		CaveMouth.build_knob(icon, {}, word == "free_rock")
+		var rock := AABB()
+		for piece: MeshInstance3D in icon.pieces:
+			var part: AABB = piece.transform * piece.mesh.get_aabb()
+			rock = part if rock.size == Vector3.ZERO else rock.merge(part)
+		if str(icon.get_meta("frame_model", "")) in CaveMouth.FREE_FRAMES:
+			var seats: Dictionary = {"drawn": {"999:east": {"drawn": word}}, "seats": {}, "frames": {}}
+			var row: Dictionary = make_boulder_row("999", "east", [8.0, 0.0], [2.0, 3.65])
+			var open: Dictionary = WayObject.opening_of_seats(row, "a", seats)
+			var hole: Vector2 = CaveMouth.knob_opening(word)
+			check(float(open["width"]) == hole.x and float(open["height"]) == hole.y and hole.x > 0.0,
+				"%s: the leaf is as large as the rock's own hole %s (%s)" % [word, hole, open])
+			check(hole.x < rock.size.x * 0.5 and hole.y < rock.size.y * 0.75, "%s: a leaf within its rock %s (%s)" % [word, rock.size, hole])
+			var away: Dictionary = WayObject.opening_of_seats(row, "a", {"drawn": {"999:east": {"drawn": "front"}}})
+			check(float(away["width"]) == 2.0 and float(away["height"]) == 3.65, "%s: a leaf at no cave's rock keeps the row's size (%s)" % [word, away])
+		icon.free()
+
 func check_boulder_fits() -> void:
 	if not NatureKit.available():
 		return
@@ -218,6 +238,7 @@ func check_field_wall_gate() -> void:
 
 func run() -> void:
 	check_mouth_openings()
+	check_knob_leaves()
 	check_boulder_fits()
 	check_field_wall_gate()
 	print("Door leaf fit smoke: %d checks" % checks_run)

@@ -225,6 +225,17 @@ class ClosedSideBanks(unittest.TestCase):
         m = (out >= out_from) & (out <= out_to) & (lat <= lateral)
         return self.fine[m], self.label[m]
 
+    def test_a_held_channel_through_a_closed_side_is_neither_taken_nor_banked(self):
+        held = np.zeros(self.before_label.shape, bool)
+        held[:, 42:46] = True
+        channel = held & (self.before_label > 0)
+        self.assertTrue((self.label[channel] == 0).any())
+        fine, label = self.before_fine.copy(), self.before_label.copy()
+        wb.closed_side_banks(fine, label, self.doc, self.inputs, self.box, self.result["document"]["plates"], [], say=lambda m: None, held=held)
+        self.assertTrue(np.array_equal(label[held], self.before_label[held]))
+        self.assertTrue(np.array_equal(fine[held], self.before_fine[held]))
+        self.assertTrue((label[~held] != self.before_label[~held]).any())
+
     def test_the_closed_sides_are_found(self):
         """Room 1 and 3: north, south and the river's end (west, east); room 2: south only (its north has an exit): seven sides, all banked."""
         self.assertEqual(self.banks["sides"], 7)

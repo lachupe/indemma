@@ -309,7 +309,7 @@ func refresh(id: String) -> void:
 	if roofing.ceilings and StoreyRead.below_shown(layout, layout.frame_of(id)):
 		for shown: String in views:
 			var view: MapRoomView = views[shown]
-			if view != null and is_instance_valid(view) and view.sky != BakedRooms.OPEN:
+			if view != null and is_instance_valid(view) and view.ceiled:
 				view.overhead = over_head(shown)
 				view.set_ceiling(true)
 	pin_way_out()
@@ -1234,7 +1234,7 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 		view.visible = details_shown and not local_spaces.under_shell(id)
 		if view.ceiling != null:
 			view.set_ceiling(roofing.ceilings)
-		elif roofing.ceilings and view.sky != BakedRooms.OPEN:
+		elif roofing.ceilings and view.ceiled:
 			roofing.ceilings_pending.append(view.id)
 	for roof: MapRoof in roofing.roofs.values():
 		roof.visible = true
