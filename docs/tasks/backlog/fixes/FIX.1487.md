@@ -6,43 +6,40 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "the smoke fails when a hidden layer comes back within the shot's frames (tests/capture_console_smoke.gd)"}
 topic_plan: "docs/plan/shader-track.md"
+fast_check: "tests/capture_console_smoke.gd"
+deep_check: "none: a test's own robustness, no picture involved"
 ---
 
 # FIX.1487 — The capture console smoke checks #hide right after it is applied, not in the frames a shot draws
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: FIX.1478 review r2 (2026-12-22, finding R2-6, <storage>/topics/shaders-1221/1478-review-r2.md): tests/capture_console_smoke.gd checks the hidden layers right after `apply()`, with no frames in between, while a real shot draws three frames first.
+Outcome: the smoke checks what `#hide` leaves out in the frames a shot draws (through the console's own shot path or the same three frames), and that everything is back after the shot.
+Depends on: FIX.1478 (the layers and `@hide`).
+Constraints: tools only; the capture console stays the one source of truth for what a set-up line means.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none (a tool's behaviour).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The smoke fails if a hidden layer comes back within the frames a shot draws.
+- It still passes on the small made-up world the package moved it to.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/capture_console_smoke.gd. Deep: none needed (a tool check).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead from FIX.1478's review r2.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none
+Implemented: none
+Validation: none
+Next action: pick up after FIX.1478 lands.
+Blockers / unverified: none
