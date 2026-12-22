@@ -14,7 +14,7 @@ acceptance lines and the tests that cover the files involved; act on them withou
    branch, and assigns `owner`). Find why it breaks before changing anything; check
    the facts registry (`tools/facts.py who FILE|WORD`) when you change who decides a fact.
 2. Change the cause, with every caller of a changed signature or data contract in the same branch (search the
-   callers before the hand-over).
+   callers before the hand-over). GDScript follows `docs/current/gdscript-style.md`.
 3. Run the covering tests, then follow `.claude/skills/indemma-gate-and-hand-over/SKILL.md` to gate, commit, push and
    send PLEASE LAND.
 4. Report back in at most ten lines: ticket, branch @ SHA, gate result, what changed, what is unverified.

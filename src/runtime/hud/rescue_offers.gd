@@ -71,5 +71,5 @@ func tick(hud: Hud) -> void:
 	if label.is_empty():
 		hud.quick.take(hurt_label)
 	else:
-		hud.quick.put(label, "%s %s" % [RESCUE, WORST], QuickButtons.PRIORITY_MOST - 1, INF, hurt_label)
+		hud.quick.put(label, "%s %s" % [RESCUE, WORST], QuickButtons.PRIORITY_MOST - 1, INF, {}, hurt_label)
 	hurt_label = label

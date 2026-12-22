@@ -66,6 +66,8 @@ func run() -> void:
 	await settle(4)
 	app.profiles = Store.new(ROOT.path_join("profiles"), true)
 	app.main_menu.load_key_layers()
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}], ["Char.Vitals", {"hp": 100, "maxhp": 100}]])
+	await settle()
 	var hud: Hud = app.hud
 	quick = hud.quick
 	var engine: CommandEngine = app.commands.engine
@@ -145,7 +147,7 @@ func run() -> void:
 	typed("#unquick Gg")
 	typed("#quick Hh=look gg")
 	check(typed("#quick 1") == ["look gg"], "another name for the same command answers at once")
-	quick.put("Ii", "look ii", QuickButtons.PRIORITY_USUAL, INF, "Hh")
+	quick.put("Ii", "look ii", QuickButtons.PRIORITY_USUAL, INF, {}, "Hh")
 	check(quick.entry_of("Hh") == null and quick.entry_of("Ii").number == 1 and typed("#quick 1").is_empty(),
 		"a button put instead of another has its number, and rests when its command is another")
 	for label: String in ["Cc", "Dd", "Ee", "Ff", "Ii"]:

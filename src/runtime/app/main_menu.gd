@@ -415,6 +415,8 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	entries.add_separator(data, 30, "Developer tools")
 	entries.add_check(&"game.developer", data, "Developer menu", func() -> void: set_developer(not ports.ui.hud.menu.registry.developer),
 		func() -> bool: return ports.ui.hud.menu.registry.developer, 80)
+	entries.add_check(&"game.player_scripts", data, "Player scripts", func() -> void: commands.scripts.switch(not commands.scripts.allowed),
+		func() -> bool: return commands.scripts.allowed, 81)
 
 func build_places(menu: EdgeMenu) -> void:
 	ports.ui.hud.laid_out.connect(func() -> void:

@@ -9,7 +9,7 @@ description: >-
 
 # Rig and animate
 
-Runs: a fresh Sonnet worker for a briefed rig or clip job; Opus for an unknown rig fault ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
+Runs: an Opus subsession (higher effort for an unknown rig fault) ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
 
 Request row: the creature's row in docs/model-requests.md keeps its status; add the rig or clips it gained to its status cell.
 
@@ -21,4 +21,4 @@ How-to: docs/current/animation-library.md (skeletons, pools, gaps), docs/current
 4. Proportions on the same rig: `tools/blender/reproportion.py --preset ...` (or indemma-tripo-bodies `--proportions`).
 5. New clips: the source under `keep/animation-packs/`, bake `./run.sh --headless --script tools/bake_animation_packs.gd -- --only=PACK`, then `tools/animation_inventory.py` (data/animations/inventory.json) and `tools/animation_library.py --check` (every pool names a known clip; writes coverage.json); `tools/store.sh push --only=animations` and `data/store.json`, provenance, on the branch.
 6. Look: `./animlab.sh --model=NAME [--pack=...] [--fight]` (bodies, wields, clips, a demo battle) and `./demo.sh --stage=indoor|street|forest|cave|field|tunnel` (the game's explorer on a made-up map). Both open a window: ask first on someone else's screen; off-screen pictures under xvfb with `--capture=DIR` (each tool's header). Captures only as CAPTURES in `tools/machine.sh --show` allows.
-7. Tests: `./run.sh --headless --script tests/animation_lab_smoke.gd`; the gate once before hand-over (`tools/quick_gate.sh`). Hand over "PLEASE LAND branch @ SHA".
+7. Tests: `./run.sh --headless --script tests/animation_lab_smoke.gd`; then gate and hand over by [indemma-gate-and-hand-over](../../landing/indemma-gate-and-hand-over/SKILL.md) (`tools/quick_gate.sh --landing` once on the tip).
