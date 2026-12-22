@@ -55,3 +55,7 @@ Commit: none
 Implemented: nothing
 Next action: see the acceptance
 Blockers / unverified: none
+
+## Haze belongs to the choice, 2026-12-22
+
+The user, 2026-12-22, relayed by the session Shader: "I have the feeling we lost quite some quality of the terrain that we previously had. Many terrains look rather weak and bleak." Comparison of one Shire farm (1882, 2226), 24 November against 21 December: <storage>/topics/shaders-1221/terrain/farm-nov24-vs-dec21.jpg (different cameras). Since FEAT.609 (13 December) the Enhanced atmosphere veils the distance: 32 % by day on open land from 32 to 280 units past the eye's distance, 45 % inside instances from 24 to 210. AgX with white 4.5 came the same day, its share is not isolated. ADR 0114: the atmosphere never costs the user the map. The trial on feat/daylight-712 @ 0ab9e5d94c has six candidates, two of them without haze, and the farm 1882 as sixth place. Shipped values unchanged. The land's late detail is FIX.1415.
