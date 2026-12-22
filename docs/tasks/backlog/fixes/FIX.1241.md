@@ -140,3 +140,7 @@ Capture room 117667 from above, facing north: no frame on the north side; show w
 ## Independent review
 
 Reviewer: indemma-reviewer, 2026-12-18. Judged SHA: 287db6143c. It contains the landed commit 5c999d3f6f. Verdict: LAND, on condition that a ticket for 96683 north is filed and the bake follows. The ticket was filed as FIX.1256 (dwarven gate at 96683). Original: <storage>/ticket-analysis-1216/review-1241.md.
+
+## Left open by the review 2026-12-22
+
+Today's world holds 0 loose arches, but LONE_MOST in tests/test_never_a_lone_arch.py is still 90, so they could return unseen. Missing: lower it to 0; the picture of 5621 from the camera stored in request 0093f4e6. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
