@@ -1,6 +1,7 @@
 class_name PropWallArt
 extends RefCounted
 
+const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
 static func mural_item(key: String, items: Array[Dictionary]) -> Dictionary:
