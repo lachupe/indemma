@@ -158,7 +158,7 @@ func check_discovery(console: CaptureConsole) -> void:
 	check(app.discovery.discovery_enabled() and found_exits() == secrets,
 		"#discovery found: Discovery mode on and every secret exit found: %d of %d" % [found_exits(), secrets])
 	check(app.view_mode == CameraController.THIRD_PERSON and app.settings.saved(Settings.CHARACTER, {}) == kept,
-		"#discovery keeps the view and every character setting: %s" % [app.settings.saved(Settings.CHARACTER, {})])
+		"#discovery keeps the view and every character setting: %s, before %s" % [app.settings.saved(Settings.CHARACTER, {}), kept])
 	check(not "Playing as" in app.console.transcript.get_parsed_text() + app.console.status.text,
 		"#discovery writes no profile notice where a picture shows it")
 	check(bool((await console.run("#discovery off"))["ok"]) and not app.discovery.discovery_enabled(),
