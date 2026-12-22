@@ -15,6 +15,7 @@ landed: "e3e982dfa9ff 2026-12-19"
 stage: "shots"
 branch: "fix/1249-deathtrap-monolith-1219@2ba25bb87eb4a31d34f796234b3fc7a0db9bb05a"
 stage_note: "Verifier \u00b7 visual \u00b7 Deathtrap exit west of On the Edge (8548) does not render as a floating dark monolith \u00b7 capture --queue"
+requests: ["0e605525d4a720dd79e71ae260b91305"]
 ---
 
 # FIX.1249 — A deathtrap exit is drawn as a floating dark monolith beside the room (8548 On the Edge, west)
@@ -60,3 +61,7 @@ Blockers / unverified: the pictures only; nothing measured yet.
 ## Left open by the review 2026-12-22
 
 The code is right by reading and today's bake has 8548 down as arrow-only with no opening. Missing: the picture of 8548 from the camera stored in request 0e605525. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 0e605525d4a720dd79e71ae260b91305)
