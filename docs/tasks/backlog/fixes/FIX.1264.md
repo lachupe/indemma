@@ -78,3 +78,7 @@ Reopened 2026-12-22: request camera in request 128622edb3f87a4529ffeada2b119900 
 ## Taken up 2026-12-22
 
 The UX session checks from code and that evening's recording whether main fixes this, on branch fix/log-group-1222 (worktree mume3d-loggroup1222); findings in <storage>/topics/ux-review-1221/verify-1264-1266-1268.md.
+
+## Checked 2026-12-22
+
+Fixed on main by a4463354da: a click asked for the big window beside the small card. The recording of that evening shows the doubled examine. examine_popup, first_person and room_card smokes would notice a return. Not run tonight on its own; they run in every package gate.
