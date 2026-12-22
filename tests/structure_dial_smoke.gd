@@ -312,6 +312,7 @@ func house_wall_rule() -> void:
 	var limits := MapProps.extent_of(fence)
 	check(limits.position.y < -1.0 and limits.end.y > 3.6 and is_equal_approx(limits.size.z, Grid.SIZE), "The boundary spans both street grades")
 	fence.free()
+	house_brow()
 	for left: bool in [true, false]:
 		var oak := MeshInstance3D.new()
 		WayLooks.plank_detail(oak, 1.25, 2.4, left)
@@ -566,6 +567,23 @@ func roof_ownership_rule() -> void:
 	turf.free()
 	for side: int in range(4):
 		hillside_join(side)
+
+func house_brow() -> void:
+	var town := hillside_town()
+	var edge := "home:west|lane:east"
+	var sockets := {"home": Vector2(0.0, 4.6)}
+	check_eq(SideKitDraw.brow_room(town, edge, sockets), "", "A street level with the house has no brow")
+	town.layout.take_grounds({"home": {"f": 0.0}, "lane": {"f": 9.2}, "hall": {"f": 9.2}})
+	check_eq(SideKitDraw.brow_room(town, edge, sockets), "lane", "Open ground a storey over the house ends at a brow")
+	check_eq(SideKitDraw.brow_room(town, "hall:south|home:north", sockets), "", "A roofed neighbour uphill has walls of its own")
+	check_eq(SideKitDraw.brow_room(town, edge, {}), "", "Without a house on the low side the baked wall stands")
+	var holder := Node3D.new()
+	SideKitDraw.rail_brow(holder, town, edge, sockets, Vector3(0.0, 4.6, 0.0), Vector3(16.0, 0.0, -8.0), 0)
+	var rail := MapProps.extent_of(holder)
+	check(rail.position.y > 8.9 and rail.end.y < 10.6 and rail.end.x < 15.5, "The rail stands on the high ground outside the house wall")
+	holder.free()
+	town.rooms["lane"]["exits"] = {"east": {"flags": ["EXIT"], "outgoing": ["home"], "door_name": "", "door_flags": [], "fields": {}}}
+	check_eq(SideKitDraw.brow_room(town, edge, sockets), "", "A way through stays open")
 
 func hillside_town() -> MapCatalogue:
 	var town := MapCatalogue.new()

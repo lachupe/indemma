@@ -805,6 +805,36 @@ static func stand_fence(holder: Node3D, edge: String, tile: Vector4i, catalogue:
 	holder.set_meta("plane_center", centre + Vector3.UP * height * 0.5)
 	return true
 
+const BROW_DROP: float = 3.0
+const BROW_RAIL: float = 1.1
+const BROW_OUT: float = 0.66
+
+static func brow_room(catalogue: MapCatalogue, edge: String, sockets: Dictionary) -> String:
+	var above := ""
+	var house := ""
+	for face: String in edge.split("|", false):
+		var id := face.get_slice(":", 0)
+		if not catalogue.rooms.has(id) or not ExitRule.of_room(catalogue.rooms, id, face.get_slice(":", 1)).is_empty():
+			return ""
+		if sockets.has(id):
+			house = id
+		elif BakedRooms.sky(catalogue, id) == BakedRooms.OPEN:
+			above = id
+	if above.is_empty() or house.is_empty():
+		return ""
+	var ground := SpaceRead.floor_in_frame(catalogue.layout, above, catalogue.layout.frame_of(above))
+	return above if ground - (sockets[house] as Vector2).x >= BROW_DROP else ""
+
+static func rail_brow(holder: Node3D, catalogue: MapCatalogue, edge: String, sockets: Dictionary, seat: Vector3, line: Vector3, level: int) -> void:
+	var above := brow_room(catalogue, edge, sockets)
+	var normal := RectIndex.side_normal(int(seat.z))
+	var along := line.x if absf(normal.z) > 0.5 else -line.z
+	if above.is_empty() or along < 0.0 or along >= SidePieces.TILE:
+		return
+	var centre := line + normal * BROW_OUT
+	centre.y = SpaceRead.floor_in_frame(catalogue.layout, above, catalogue.layout.frame_of(above)) - level * Grid.LEVEL_HEIGHT
+	yard_fence(holder, centre, normal, BROW_RAIL, 0.0)
+
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
 	var finishes: Dictionary = BuildingIndex.resolved(catalogue, "finishes")
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
@@ -880,6 +910,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta("plane_center", boundary)
 			holder.set_meta("plane_span", [boundary - tangent * Grid.SIZE * 0.5, boundary + tangent * Grid.SIZE * 0.5])
 			holder.set_meta("plane_normal", RectIndex.side_normal(int(seats[0].z)))
+			rail_brow(holder, catalogue, edge, sockets, seats[0], boundary, tile.y)
 		elif finish != null:
 			paired = paired_panels(by_edge[edge], pieces.kit_meshes)
 		for group: String in by_edge[edge]:
