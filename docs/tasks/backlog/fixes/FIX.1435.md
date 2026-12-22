@@ -59,3 +59,7 @@ Repaired after the second review: held edits are carried over every replaced fil
 ## Note 2026-12-22
 
 fix/settings-rules-1222 does not land. Client's merge/client-1222 does not cover this ticket (line_fate_dialog.gd unchanged there). To do: a small branch on top of merge/client-1222 once it is handed over, one save per edit on its tree.save, keeping label, {$1}, off state and the rule's own file (an edit now moves a character's rule to Core). Source to carry over: rule_now, change_rules, take_back in fix/settings-rules-1222 @ 6030f60d08. Comparison: <storage>/topics/ux-review-1221/rules-overlap.md.
+
+## Reviewed 2026-12-22
+
+Two looks by one fresh reviewer: LAND at 35805080df, once line_fates_smoke, log_hookup_smoke, rule_save_smoke, config_include_smoke, client_settings_smoke and scripts_compile_smoke pass. Merged into merge/client-1222 (cd504c9ae9) and lands inside it. Tests run on that merged commit.
