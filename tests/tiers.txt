@@ -799,3 +799,5 @@ transcript_key_smoke fast
 frame_shore_smoke fast
 house_furniture_smoke fast
 house_roof_detail_smoke fast
+house_parts_smoke fast
+small_town_smoke map
