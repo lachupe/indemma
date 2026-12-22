@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "At 1280x800 and 1920x1080 the ground takes 30 to 36 percent on opening, the window reaches lower, and a split moved by hand is kept"}
+topic_plan: "self"
+fast_check: "rule test on the split"
+deep_check: "not needed: one HUD window"
 ---
 
 # FIX.1378 — Inventory window: the ground list opens too small, and the window should reach lower
