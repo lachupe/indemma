@@ -154,14 +154,10 @@ func check_dressing(map: MapCatalogue, view: MapRoomView, plain: MapRoomView) ->
 	plain.add_child(plain_props)
 	var other: Node3D = holder(plain_props, floor_at, true)
 	var rock_at := Vector3(5.0, float(ground.call(Vector3(5.0, 0.0, 5.0))) + 0.1, 5.0)
-	var batch := MultiMeshInstance3D.new()
-	batch.name = "Terrain_rock"
-	batch.multimesh = MultiMesh.new()
-	batch.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	batch.multimesh.instance_count = 1
-	batch.multimesh.set_instance_transform(0, Transform3D(Basis(), rock_at))
-	BatchPoses.keep(batch, [Transform3D(Basis(), rock_at)])
-	view.add_child(batch)
+	var batch := DrawnBatch.new()
+	batch.kind = "rock"
+	batch.rows = PackedFloat32Array([1, 0, 0, rock_at.x, 0, 1, 0, rock_at.y, 0, 0, 1, rock_at.z, 1, 1, 1, 1])
+	view.dressing.add(view, batch)
 	ZoneDressing.lay(view)
 	ZoneDressing.lay(plain)
 	var s: float = 0.4
@@ -176,7 +172,7 @@ func check_dressing(map: MapCatalogue, view: MapRoomView, plain: MapRoomView) ->
 	check(is_equal_approx(mural.position.z, mural_at.z) and is_equal_approx(mural.scale.x, s), "wall art is drawn at %.1f on its wall: %s" % [s, mural.position])
 	check(deck.scale.is_equal_approx(Vector3.ONE) and is_equal_approx(deck.position.x, 0.0), "the frame (a deck) stays full size")
 	check(other.scale.is_equal_approx(Vector3.ONE) and other.position.is_equal_approx(floor_at), "a room with no record keeps its props as laid")
-	var rock: Transform3D = BatchPoses.of(batch)[0]
+	var rock: Transform3D = batch.pose(0)
 	check(Vector2(rock.origin.x - 5.0 * s, rock.origin.z - 5.0 * s).length() < 0.001 and is_equal_approx(rock.basis.get_scale().x, s)
 		and absf(rock.origin.y - float(ground.call(rock.origin)) - 0.1 * s) < 0.001,
 		"the terrain's dressing is drawn so too: %s" % rock)

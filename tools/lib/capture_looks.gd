@@ -173,14 +173,10 @@ func dressing_counts() -> String:
 	for view: Variant in app.window.views.values():
 		if not is_instance_valid(view):
 			continue
-		for child: Node in (view as Node).get_children():
-			var batch := child as MultiMeshInstance3D
-			if batch == null or batch.multimesh == null or not batch.has_meta(DialRanks.BASE):
-				continue
-			var count: int = batch.multimesh.instance_count
-			own += int(batch.get_meta(DialRanks.BASE))
-			extra += count - int(batch.get_meta(DialRanks.BASE))
-			drawn += count if batch.multimesh.visible_instance_count < 0 else mini(batch.multimesh.visible_instance_count, count)
+		for batch: DrawnBatch in (view as MapRoomView).dressing.batches:
+			own += batch.base
+			extra += batch.count() - batch.base
+			drawn += batch.count() if batch.shown_count < 0 else mini(batch.shown_count, batch.count())
 	var filler: Node = app.window.map_filler
 	var band: String = "filler: %d own trees, %d extra ranks" % [filler.piece_count(), filler.extra_count()] if filler != null else "no filler"
 	var cover: Array[String] = []

@@ -1580,12 +1580,12 @@ func trees_in(view: MapRoomView, kit: bool) -> int:
 		for piece: Variant in NatureKit.TREES[kind]:
 			own[str(piece)] = true
 	var count: int = 0
-	for child: Node in view.get_children():
-		if not child is MultiMeshInstance3D or not str(child.name).begins_with("Terrain_"):
+	for batch: DrawnBatch in view.dressing.batches:
+		if not batch.label.begins_with(RoomDressing.TERRAIN):
 			continue
-		var piece: String = str(child.name).trim_prefix("Terrain_")
+		var piece: String = batch.kind
 		if (NatureKit.is_kit_tree(piece) if kit else own.has(piece)):
-			count += (child as MultiMeshInstance3D).multimesh.instance_count
+			count += batch.count()
 	return count
 
 func check_hung(view: MapRoomView, holder: Node3D, label: String, top: float = -1.0, overhead: bool = false) -> int:

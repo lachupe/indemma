@@ -59,12 +59,12 @@ func judge(kit: String, when: String) -> void:
 		return
 	var light_of: Dictionary = PropNames.RULES.data["model_set"]["light_of"]
 	var judged: int = 0
-	for batch: Node in (app.window.views[ROOM] as Node).find_children("Terrain_*", "MultiMeshInstance3D", true, false):
-		var kind: String = str(batch.name).trim_prefix("Terrain_")
+	for batch: DrawnBatch in app.window.views[ROOM].dressing.batches:
+		var kind: String = batch.kind
 		var entry: Dictionary = ImportedPieces.rows().get(kind, {})
 		if not light_of.has(kind) or not bool(entry.get("tree", false)):
 			continue
-		var drawn: int = triangles((batch as MultiMeshInstance3D).multimesh.mesh)
+		var drawn: int = triangles(batch.mesh)
 		var full: int = model_triangles(path_in(kind, false))
 		var light: int = model_triangles(path_in(kind, true))
 		check(full > 0 and light > 0 and full != light, "%s: %s has a full and a light model to tell apart (%d, %d)" % [when, kind, full, light])

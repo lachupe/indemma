@@ -723,18 +723,17 @@ func planted_clear(catalogue: MapCatalogue, overlay: MapOverlay, with_roads: Arr
 		var record: Dictionary = view.ground_facts.road_lines
 		if not record.is_empty():
 			rooms += 1
-			for child: Node in view.get_children():
-				if not child is MultiMeshInstance3D or not str(child.name).begins_with("Terrain_") or str(child.name).begins_with("Terrain_skirt_"):
+			for batch: DrawnBatch in view.dressing.batches:
+				var kind: String = batch.kind
+				if not batch.label.begins_with(RoomDressing.TERRAIN) or kind in TerrainPlacing.GROUND_PIECES:
 					continue
-				var kind: String = str(child.name).trim_prefix("Terrain_")
-				if kind in TerrainPlacing.GROUND_PIECES or child.has_meta("overhead"):
-					continue
-				for pose: Variant in BatchPoses.of(child):
+				for pose: Transform3D in batch.poses():
 					placed += 1
-					var at: Vector3 = (pose as Transform3D).origin
+					var at: Vector3 = pose.origin
 					if not RoadLines.clear_of_roads(record, at, 0.0, kind.begins_with("tree") or NatureKit.is_kit_tree(kind)):
-						on_road.append("%s %s at (%.1f, %.1f)" % [id, child.name, at.x, at.z])
+						on_road.append("%s %s at (%.1f, %.1f)" % [id, batch.label, at.x, at.z])
 		view.free()
+	check(rooms == 0 or placed > 0, "rooms with roads have dressing to judge")
 	check(on_road.is_empty(), "Nothing the terrain plants stands on a road: %d of %d in %d rooms do: %s" % [on_road.size(), placed,
 		rooms, on_road.slice(0, 12)])
 	roads_handed(catalogue, overlay, ids)

@@ -170,12 +170,12 @@ func list_floating(view: MapRoomView, ground: Callable) -> void:
 ## The trees of the view's dressing within 2.2 of `at` (xz), by kind and distance.
 func trunks_near(view: MapRoomView, at: Vector3) -> String:
 	var found: Array[String] = []
-	for node: Node in view.find_children("Terrain_*", "MultiMeshInstance3D", true, false):
-		var kind: String = str(node.name).trim_prefix("Terrain_")
-		if not (kind.begins_with("tree_") or NatureKit.is_kit_tree(kind)) or kind == "tree_crown":
+	for batch: DrawnBatch in view.dressing.batches:
+		var kind: String = batch.kind
+		if not (kind.begins_with("tree_") or NatureKit.is_kit_tree(kind)):
 			continue
-		for pose: Variant in BatchPoses.of(node):
-			var origin: Vector3 = (pose as Transform3D).origin
+		for pose: Transform3D in batch.poses():
+			var origin: Vector3 = pose.origin
 			var d: float = Vector2(origin.x - at.x, origin.z - at.z).length()
 			if d < 2.2:
 				found.append("%s %.2f (y %.2f)" % [kind, d, origin.y])

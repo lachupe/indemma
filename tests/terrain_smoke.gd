@@ -966,17 +966,18 @@ func check_dark_wood() -> void:
 	var tallest: float = 0.0
 	var crowned: bool = true
 	var trees: int = 0
-	for child: Node in view.get_children():
-		var batch := child as MultiMeshInstance3D
-		if batch == null or not (String(batch.name).begins_with("Terrain_tree_") or NatureKit.is_kit_tree(String(batch.name).trim_prefix("Terrain_"))):
+	var hung := view.get_node_or_null(WoodCrowns.NAME) as MultiMeshInstance3D
+	if hung != null:
+		var over := hung.multimesh.mesh.surface_get_material(0) as ShaderMaterial
+		crowned = over != null and over.shader == Palette.CANOPY_SHADER
+	for batch: DrawnBatch in view.dressing.batches:
+		if not (batch.label.begins_with("Terrain_tree_") or NatureKit.is_kit_tree(batch.kind)):
 			continue
-		var mesh: Mesh = batch.multimesh.mesh
-		for surface: int in range(mesh.get_surface_count() if String(batch.name).begins_with("Terrain_tree_") else 0):
+		var mesh: Mesh = batch.mesh
+		for surface: int in range(mesh.get_surface_count() if batch.label.begins_with("Terrain_tree_") else 0):
 			var material := mesh.surface_get_material(surface) as ShaderMaterial
 			crowned = crowned and material != null and material.shader == Palette.CANOPY_SHADER
-		if batch.name == "Terrain_tree_crown":
-			continue
-		for pose: Transform3D in BatchPoses.of(batch):
+		for pose: Transform3D in batch.poses():
 			trees += 1
 			tallest = maxf(tallest, pose.basis.get_scale().y * mesh.get_aabb().size.y)
 	check(trees >= 12, "Mirkwood's trees stand close: %d in the room" % trees)
@@ -1230,14 +1231,13 @@ func check_relief() -> void:
 				met += 1
 	check(met > 0, "At least one neighbouring hill room is shaped too, and they meet")
 	var stood: int = 0
-	for child: Node in room.get_children():
-		var batch := child as MultiMeshInstance3D
-		if batch == null or not String(batch.name).begins_with("Terrain_"):
+	for batch: DrawnBatch in room.dressing.batches:
+		if not batch.label.begins_with(RoomDressing.TERRAIN):
 			continue
-		for pose: Transform3D in BatchPoses.of(batch):
+		for pose: Transform3D in batch.poses():
 			var ground: float = DrawnGround.in_room(room, Vector3(pose.origin.x, 0.0, pose.origin.z))
-			check(pose.origin.y <= ground + 0.001, "%s does not float above the ground" % batch.name)
-			check(pose.origin.y >= ground - 1.6, "%s is not buried in it" % batch.name)
+			check(pose.origin.y <= ground + 0.001, "%s does not float above the ground" % batch.label)
+			check(pose.origin.y >= ground - 1.6, "%s is not buried in it" % batch.label)
 			stood += 1
 	check(stood > 0, "The hill room has something standing on it")
 	if room.has_node("Props"):
@@ -1558,18 +1558,18 @@ func run() -> void:
 	app.navigator.confirm_room("90", true)
 	await settle_scene()
 	var wood: String = ""
-	for child: Node in app.window.views["90"].get_children():
-		if child is MultiMeshInstance3D and (str(child.name).trim_prefix("Terrain_") in NatureKit.FOREST_TREES or NatureKit.is_kit_tree(str(child.name).trim_prefix("Terrain_"))):
-			wood = str(child.name)
+	for batch: DrawnBatch in app.window.views["90"].dressing.batches:
+		if batch.kind in NatureKit.FOREST_TREES or NatureKit.is_kit_tree(batch.kind):
+			wood = batch.label
 			break
 	check(not wood.is_empty(), "Forest has deterministic batched vegetation")
 	if wood.is_empty():
 		end_test(1)
 		return
-	var expected: Transform3D = app.window.views["90"].get_node(wood).multimesh.get_instance_transform(0)
+	var expected: Transform3D = app.window.views["90"].dressing.named(wood).pose(0)
 	app.window.reload_visuals()
 	await settle_scene()
-	check(app.window.views["90"].get_node(wood).multimesh.get_instance_transform(0).is_equal_approx(expected), "Terrain dressing stable across rebuilds")
+	check(app.window.views["90"].dressing.named(wood).pose(0).is_equal_approx(expected), "Terrain dressing stable across rebuilds")
 	var trail: Dictionary = MapPresentation.road(app.catalogue, app.overlay, "90", "south")
 	check(not trail.is_empty() and trail["classification"] == "trail", "Non-ROAD terrain with ROAD exit is a trail")
 	var styles: Dictionary[String, bool] = {}

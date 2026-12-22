@@ -67,6 +67,8 @@ func build_snapshot(map: MapCatalogue, overlay: MapOverlay, id: String) -> Dicti
 		var poses: Array[Transform3D] = []
 		poses.assign(BatchPoses.of(batch))
 		dressing[String(batch.name)] = poses
+	for batch: DrawnBatch in view.dressing.batches:
+		dressing[batch.label] = batch.poses()
 	view.free()
 	return {"area": area, "ways": ways, "props": props, "dressing": dressing}
 

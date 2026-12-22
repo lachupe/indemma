@@ -126,16 +126,17 @@ func check_standing(views: Dictionary[String, MapRoomView]) -> void:
 func check_dressing(views: Dictionary[String, MapRoomView]) -> void:
 	var low_on: int = 0
 	var low_beside: int = 0
+	var batches: int = 0
 	for id: String in views:
 		var view: MapRoomView = views[id]
 		var area: ActiveArea = RoomArea.dressing_of(view)
-		for child: Node in view.get_children():
-			var batch := child as MultiMeshInstance3D
-			if batch == null or not str(batch.name).begins_with("Terrain_") or not batch.has_meta(DialRanks.BASE):
+		batches += view.dressing.batches.size()
+		for batch: DrawnBatch in view.dressing.batches:
+			if not batch.label.begins_with(RoomDressing.TERRAIN):
 				continue
-			var kind: String = str(batch.name).trim_prefix("Terrain_")
-			var base: int = int(batch.get_meta(DialRanks.BASE))
-			var poses: Array = BatchPoses.of(batch)
+			var kind: String = batch.kind
+			var base: int = batch.base
+			var poses: Array[Transform3D] = batch.poses()
 			for i: int in range(poses.size()):
 				var pose: Transform3D = poses[i]
 				var tall: float = NatureKit.height_of(kind) * pose.basis.get_scale().y if NatureKit.has(kind) else INF
@@ -150,6 +151,7 @@ func check_dressing(views: Dictionary[String, MapRoomView]) -> void:
 				check(not on,
 					"%s: a %s %s %.2f tall stands on the active area or a way at %s" % [id, rank, kind, tall, pose.origin])
 	check(low_on <= low_beside, "low pieces on the area and its ways are thinned: %d there, %d beside" % [low_on, low_beside])
+	check(batches > 0, "the rooms have dressing to judge")
 
 func check_forests(views: Dictionary[String, MapRoomView]) -> void:
 	var data: Dictionary = ForestStand.numbers()

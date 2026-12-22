@@ -90,6 +90,8 @@ func signature(view: MapRoomView) -> Array[String]:
 		if BatchPoses.has(batch):
 			lines.append("%s|%s|%s|%s" % [describe_mesh(batch.multimesh.mesh), batch.global_transform,
 				BatchPoses.of(batch), describe_material(batch.material_override)])
+	for batch: DrawnBatch in view.dressing.batches:
+		lines.append("%s|%s|%s|%s" % [describe_mesh(batch.mesh), view.global_transform, batch.poses(), describe_material(batch.material)])
 	return lines
 
 func describe_mesh(mesh: Mesh) -> String:
@@ -561,13 +563,13 @@ func check_rocks() -> void:
 		if not by_terrain.has(terrain):
 			by_terrain[terrain] = {}
 		var room_tones: Array = []
-		for node: Node in view.find_children("Terrain_*", "MultiMeshInstance3D", true, false):
-			var kind: String = str(node.name).trim_prefix("Terrain_")
-			if not NatureKit.is_rock(kind) or not node.has_meta("tones"):
+		for batch: DrawnBatch in view.dressing.batches:
+			var kind: String = batch.kind
+			if not NatureKit.is_rock(kind) or batch.tones.is_empty():
 				continue
 			kinds[kind] = true
 			by_terrain[terrain][kind] = true
-			room_tones = node.get_meta("tones")
+			room_tones = batch.tones
 		if not room_tones.is_empty():
 			toned_rooms += 1
 			tone_pairs[str(room_tones)] = true

@@ -264,6 +264,11 @@ func rock_pieces(view: MapRoomView) -> Array:
 			var place: Transform3D = frame * (placements[i] as Transform3D)
 			var tall: float = (place.basis * Vector3(0.0, box.size.y, 0.0)).length()
 			out.append([place.origin, tall, source])
+	for batch: DrawnBatch in view.dressing.batches if view.is_visible_in_tree() else ([] as Array[DrawnBatch]):
+		if batch.tones.is_empty() or batch.mesh == null:
+			continue
+		for pose: Transform3D in batch.poses():
+			out.append([pose.origin, (pose.basis * Vector3(0.0, batch.mesh.get_aabb().size.y, 0.0)).length(), "terrain:" + batch.kind])
 	for found: Node in view.find_children("*", "MeshInstance3D", true, false):
 		var node := found as MeshInstance3D
 		if node.mesh == null or not node.is_visible_in_tree() or not rocky_name(String(node.name) + " " + node.mesh.resource_name):
@@ -284,8 +289,6 @@ func source_of(node: MultiMeshInstance3D) -> String:
 		if accent.begins_with("face_"):
 			return ""
 		return "" if not rocky_name(accent) else "barrier:" + accent
-	if node.has_meta("tones"):
-		return "terrain:" + name.trim_prefix("Terrain_")
 	if rocky_name(name):
 		return "other:" + name
 	return ""

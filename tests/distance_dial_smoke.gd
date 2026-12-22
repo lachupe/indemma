@@ -32,15 +32,12 @@ func build(map: MapCatalogue, overlay: MapOverlay, id: String, numbers: Dictiona
 
 func batches(view: MapRoomView) -> Dictionary:
 	var found: Dictionary = {}
-	for child: Node in view.get_children():
-		var batch := child as MultiMeshInstance3D
-		if batch != null and batch.multimesh != null and (str(batch.name).begins_with("Terrain_") or str(batch.name).begins_with(FeatureDressing.BATCH_PREFIX)) \
-				and batch.has_meta(DialRanks.BASE):
-			found[str(batch.name)] = batch
+	for batch: DrawnBatch in view.dressing.batches:
+		found[batch.label] = batch
 	return found
 
-func custom(batch: MultiMeshInstance3D, i: int) -> Color:
-	return DialRanks.custom_at(batch, i)
+func custom(batch: DrawnBatch, i: int) -> Color:
+	return batch.custom[i] if i < batch.custom.size() else Color(0, 0, 0, 0)
 
 func run() -> void:
 	shipped = DistanceDial.numbers()
@@ -72,7 +69,7 @@ func run() -> void:
 		var was: Dictionary = batches(before)
 		var now: Dictionary = batches(after)
 		for name: String in was:
-			if (was[name] as MultiMeshInstance3D).multimesh.use_custom_data or (was[name] as Node).has_meta(DialRanks.CUSTOM):
+			if (was[name] as DrawnBatch).stride == DressingRows.STRIDE or not (was[name] as DrawnBatch).custom.is_empty():
 				same.append("%s %s carries a class with the dial off" % [id, name])
 		var near_count: int = 0
 		var far_count: int = 0
@@ -80,19 +77,19 @@ func run() -> void:
 		counts.resize(ts.size())
 		counts.fill(0)
 		for name: String in now:
-			var batch: MultiMeshInstance3D = now[name]
-			var base: int = int(batch.get_meta(DialRanks.BASE))
+			var batch: DrawnBatch = now[name]
+			var base: int = batch.base
 			own += base
-			extras += batch.multimesh.instance_count - base
-			var old: MultiMeshInstance3D = was.get(name)
-			if old == null and base > 0 or old != null and old.multimesh.instance_count != base:
-				same.append("%s %s: %d own pieces, %d with the dial off" % [id, name, base, old.multimesh.instance_count if old != null else 0])
+			extras += batch.count() - base
+			var old: DrawnBatch = was.get(name)
+			if old == null and base > 0 or old != null and old.count() != base:
+				same.append("%s %s: %d own pieces, %d with the dial off" % [id, name, base, old.count() if old != null else 0])
 				continue
-			for i: int in range(batch.multimesh.instance_count):
+			for i: int in range(batch.count()):
 				var data: Color = custom(batch, i)
 				classes[int(data.g)] = int(classes.get(int(data.g), 0)) + 1
 				if i < base:
-					if not (BatchPoses.of(batch)[i] as Transform3D).is_equal_approx(BatchPoses.of(old)[i]) \
+					if not batch.pose(i).is_equal_approx(old.pose(i)) \
 							or not is_equal_approx(DistanceDial.size_at(shipped, 0.0, data), 1.0):
 						same.append("%s %s #%d" % [id, name, i])
 				elif DistanceDial.size_at(shipped, 0.0, data) > 0.0:
@@ -111,7 +108,7 @@ func run() -> void:
 					var most: float = 0.0
 					for t: float in ts:
 						most = maxf(most, DistanceDial.size_at(shipped, t, data))
-					var pose: Transform3D = BatchPoses.of(batch)[i]
+					var pose: Transform3D = batch.pose(i)
 					var kind: String = str(name).trim_prefix("Terrain_")
 					var foot: float = PiecePlacer.footprint(kind, pose.basis.get_scale().x) * most
 					var tree: bool = NatureKit.is_tree(kind)
@@ -130,13 +127,13 @@ func run() -> void:
 			var focus := after.global_position + Vector3(rng.randf_range(-80.0, 80.0), 0.0, rng.randf_range(-80.0, 80.0))
 			var zoom: float = [0.0, 0.0, 0.3, 0.75][trial % 4]
 			for name: String in now:
-				var batch: MultiMeshInstance3D = now[name]
-				if not batch.has_meta(DialRanks.STARTS):
+				var batch: DrawnBatch = now[name]
+				if batch.starts.is_empty():
 					continue
-				var shown: int = DialFollow.shown(shipped, batch, focus, zoom)
-				for i: int in range(shown, batch.multimesh.instance_count):
+				var shown: int = DialFollow.shown(shipped, after.global_transform * batch.feet, batch.base, batch.starts, focus, zoom)
+				for i: int in range(shown, batch.count()):
 					var moved: Vector3 = focus + Vector3(rng.randf_range(-1.0, 1.0), 0.0, rng.randf_range(-1.0, 1.0)).normalized() * DialFollow.SLACK * 0.99
-					var at: Vector3 = batch.global_transform * (BatchPoses.of(batch)[i] as Transform3D).origin
+					var at: Vector3 = after.global_transform * batch.pose(i).origin
 					if DistanceDial.size_at(shipped, DistanceDial.t_at(shipped, at, moved, zoom), custom(batch, i)) > 0.0:
 						unseen.append("%s %s #%d of %d drawn" % [id, name, i, shown])
 						break
@@ -212,10 +209,10 @@ func extras_are_a_prefix(map: MapCatalogue, overlay: MapOverlay) -> void:
 func extra_spots(map: MapCatalogue, overlay: MapOverlay, id: String, numbers: Dictionary) -> Dictionary:
 	var view: MapRoomView = build(map, overlay, id, numbers)
 	var found: Dictionary = {}
-	for batch: MultiMeshInstance3D in batches(view).values():
-		var base: int = int(batch.get_meta(DialRanks.BASE, batch.multimesh.instance_count))
-		for i: int in range(base, batch.multimesh.instance_count):
-			var at: Vector3 = (BatchPoses.of(batch)[i] as Transform3D).origin
+	for batch: DrawnBatch in batches(view).values():
+		var base: int = batch.base
+		for i: int in range(base, batch.count()):
+			var at: Vector3 = batch.pose(i).origin
 			found[Vector2i(roundi(at.x * 100.0), roundi(at.z * 100.0))] = true
 	view.free()
 	return found
@@ -223,9 +220,9 @@ func extra_spots(map: MapCatalogue, overlay: MapOverlay, id: String, numbers: Di
 func extras_by_class(map: MapCatalogue, overlay: MapOverlay, id: String, numbers: Dictionary) -> Dictionary:
 	var view: MapRoomView = build(map, overlay, id, numbers)
 	var found: Dictionary = {}
-	for batch: MultiMeshInstance3D in batches(view).values():
-		var base: int = int(batch.get_meta(DialRanks.BASE, batch.multimesh.instance_count))
-		for i: int in range(base, batch.multimesh.instance_count):
+	for batch: DrawnBatch in batches(view).values():
+		var base: int = batch.base
+		for i: int in range(base, batch.count()):
 			var kind_class: int = int(round(custom(batch, i).g))
 			found[kind_class] = int(found.get(kind_class, 0)) + 1
 	view.free()

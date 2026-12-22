@@ -506,10 +506,14 @@ func measure_meshes(catalogue: MapCatalogue, box: Array[int], dump: PackedString
 					for holder: Node in RoomGroundFrame.ground_pieces(view, side):
 						if holder.has_meta("face_toes"):
 							toes_by_side[side] = holder.get_meta("face_toes")
+				var planted_poses: Dictionary = {}
 				for child: Node in view.get_children():
-					if not child is MultiMeshInstance3D or not BatchPoses.has(child) or str(child.name).begins_with("Terrain_skirt_"):
-						continue
-					for pose: Transform3D in BatchPoses.of(child):
+					if child is MultiMeshInstance3D and BatchPoses.has(child):
+						planted_poses[str(child.name)] = BatchPoses.of(child)
+				for batch: DrawnBatch in view.dressing.batches:
+					planted_poses[batch.label] = batch.poses()
+				for planted_name: String in planted_poses:
+					for pose: Transform3D in planted_poses[planted_name]:
 						planted["placements"] = int(planted["placements"]) + 1
 						var local := Vector2(pose.origin.x, pose.origin.z)
 						var bad: String = ""
@@ -529,7 +533,7 @@ func measure_meshes(catalogue: MapCatalogue, box: Array[int], dump: PackedString
 								bad = "under the foot"
 						if not bad.is_empty():
 							planted[bad] = int(planted[bad]) + 1
-							planted_rows.append({"room": id, "at": [cell.x, cell.y], "what": str(child.name), "where": bad, "local": [snappedf(local.x, 0.01), snappedf(local.y, 0.01)], "inside": inside})
+							planted_rows.append({"room": id, "at": [cell.x, cell.y], "what": planted_name, "where": bad, "local": [snappedf(local.x, 0.01), snappedf(local.y, 0.01)], "inside": inside})
 				if has_clear:
 					var occupants := RoomOccupants.new()
 					root.add_child(occupants)

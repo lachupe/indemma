@@ -408,36 +408,37 @@ static func solid_triangles(room: MapRoomView) -> Dictionary:
 		elif shape is MultiMeshInstance3D:
 			if bool(shape.get_meta("overhead", false)) or (shape as MultiMeshInstance3D).multimesh == null:
 				continue
-			var kind: String = str(shape.name).trim_prefix("Terrain_")
-			if kind in PropSlots.GROUND_COVER_KINDS:
-				continue
 			mesh = (shape as MultiMeshInstance3D).multimesh.mesh
 			poses = BatchPoses.of(shape)
-		if mesh == null or poses.is_empty():
-			continue
-		var faces: PackedVector3Array = mesh.get_faces()
-		if faces.is_empty():
-			continue
-		var label: String = str(shape.get_parent().name) + "/" + str(shape.name)
-		for pose: Transform3D in poses:
-			var to_world: Transform3D = shape.global_transform * pose
-			for i: int in range(0, faces.size() - 2, 3):
-				var a: Vector3 = to_world * faces[i]
-				var b: Vector3 = to_world * faces[i + 1]
-				var c: Vector3 = to_world * faces[i + 2]
-				for x: int in range(floori(minf(a.x, minf(b.x, c.x))), floori(maxf(a.x, maxf(b.x, c.x))) + 1):
-					for z: int in range(floori(minf(a.z, minf(b.z, c.z))), floori(maxf(a.z, maxf(b.z, c.z))) + 1):
-						var key := Vector2i(x, z)
-						if not by_square.has(key):
-							by_square[key] = [PackedVector3Array(), PackedStringArray()]
-						var entry: Array = by_square[key]
-						var tris: PackedVector3Array = entry[0]
-						tris.append_array(PackedVector3Array([a, b, c]))
-						entry[0] = tris
-						var names: PackedStringArray = entry[1]
-						names.append(label)
-						entry[1] = names
+		add_triangles(by_square, mesh, poses, shape.global_transform, str(shape.get_parent().name) + "/" + str(shape.name))
+	var view := room as MapRoomView
+	for batch: DrawnBatch in view.dressing.batches if view != null and view.is_visible_in_tree() else ([] as Array[DrawnBatch]):
+		if not batch.kind in PropSlots.GROUND_COVER_KINDS:
+			add_triangles(by_square, batch.mesh, batch.poses(), view.global_transform, batch.label)
 	return by_square
+
+static func add_triangles(by_square: Dictionary, mesh: Mesh, poses: Array, world: Transform3D, label: String) -> void:
+	var faces: PackedVector3Array = mesh.get_faces() if mesh != null else PackedVector3Array()
+	if faces.is_empty():
+		return
+	for pose: Transform3D in poses:
+		var to_world: Transform3D = world * pose
+		for i: int in range(0, faces.size() - 2, 3):
+			var a: Vector3 = to_world * faces[i]
+			var b: Vector3 = to_world * faces[i + 1]
+			var c: Vector3 = to_world * faces[i + 2]
+			for x: int in range(floori(minf(a.x, minf(b.x, c.x))), floori(maxf(a.x, maxf(b.x, c.x))) + 1):
+				for z: int in range(floori(minf(a.z, minf(b.z, c.z))), floori(maxf(a.z, maxf(b.z, c.z))) + 1):
+					var key := Vector2i(x, z)
+					if not by_square.has(key):
+						by_square[key] = [PackedVector3Array(), PackedStringArray()]
+					var entry: Array = by_square[key]
+					var tris: PackedVector3Array = entry[0]
+					tris.append_array(PackedVector3Array([a, b, c]))
+					entry[0] = tris
+					var names: PackedStringArray = entry[1]
+					names.append(label)
+					entry[1] = names
 
 ## The name of what a body standing at `feet`, `radius` round, from `low` over them to `high`, runs into among
 ## `solids` (solid_triangles()); "" for nothing. A triangle lying flat-ish is struck where one of five upright lines of

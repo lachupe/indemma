@@ -78,14 +78,14 @@ func build(id: String) -> MapRoomView:
 	view.build_map_room(catalogue, overlay, id)
 	return view
 
-func feature_batches(view: MapRoomView) -> Array[Node]:
-	return view.find_children(FeatureDressing.BATCH_PREFIX + "*", "MultiMeshInstance3D", true, false)
+func feature_batches(view: MapRoomView) -> Array[DrawnBatch]:
+	return view.dressing.batches.filter(func(batch: DrawnBatch) -> bool: return batch.label.begins_with(FeatureDressing.BATCH_PREFIX))
 
 func placements(view: MapRoomView) -> Array[Vector3]:
 	var found: Array[Vector3] = []
-	for node: Node in feature_batches(view):
-		for pose: Variant in BatchPoses.of(node):
-			found.append((pose as Transform3D).origin)
+	for batch: DrawnBatch in feature_batches(view):
+		for pose: Transform3D in batch.poses():
+			found.append(pose.origin)
 	return found
 
 func drawn_kinds(view: MapRoomView) -> Dictionary:
@@ -104,9 +104,9 @@ func check_room(id: String, kinds: Array) -> void:
 		check_that(drawn.has(kind), "%s (%s) draws its %s (drew %s)" % [id, view.terrain, kind, str(drawn.keys())])
 	var points: Array[Vector3] = placements(view)
 	check_that(not points.is_empty(), "%s has Feature_* pieces" % id)
-	for node: Node in feature_batches(view):
-		var piece: String = str(node.name).trim_prefix(FeatureDressing.BATCH_PREFIX)
-		for pose: Variant in BatchPoses.of(node):
+	for batch: DrawnBatch in feature_batches(view):
+		var piece: String = batch.kind
+		for pose: Transform3D in batch.poses():
 			var at: Transform3D = pose
 			var tall: float = NatureKit.height_of(piece) * at.basis.get_scale().y if NatureKit.has(piece) else INF
 			check_that(tall <= ActiveArea.LOW + 0.001 or RoomArea.of(view).keeps_clear(at.origin, 0.0),
@@ -138,10 +138,10 @@ func check_side() -> void:
 		if str(record["kind"]) == "lone_tree":
 			east = str(record["side"]) == "east" and int(record["pieces"]) == 1
 	check_that(east, "20819's lone tree is drawn east: %s" % str(view.get_meta(FeatureDressing.DRAWN, [])))
-	for node: Node in feature_batches(view):
-		if str(node.name).begins_with(FeatureDressing.BATCH_PREFIX + "tree_"):
-			for pose: Variant in BatchPoses.of(node):
-				check_that((pose as Transform3D).origin.x > 0.0, "20819's lone tree stands east of the middle: %s" % str((pose as Transform3D).origin))
+	for batch: DrawnBatch in feature_batches(view):
+		if batch.label.begins_with(FeatureDressing.BATCH_PREFIX + "tree_"):
+			for pose: Transform3D in batch.poses():
+				check_that(pose.origin.x > 0.0, "20819's lone tree stands east of the middle: %s" % str(pose.origin))
 	view.free()
 
 const WAY_ROOMS: int = 6

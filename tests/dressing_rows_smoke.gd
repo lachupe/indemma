@@ -69,15 +69,16 @@ func run() -> void:
 	finish()
 
 func check_laid(view: MapRoomView, rows: DressingRows, id: String) -> void:
-	var batch := view.get_node_or_null(NodePath("Terrain_" + rows.kind)) as MultiMeshInstance3D
+	var batch: DrawnBatch = view.dressing.named(RoomDressing.TERRAIN + rows.kind)
+	check(batch != null, "%s %s: the laid rows are the room's dressing" % [id, rows.kind])
 	if batch == null:
 		return
-	var drawn: int = batch.multimesh.instance_count
+	var drawn: int = batch.count()
 	check(drawn == rows.count or drawn == rows.own, "%s %s: the batch draws the rows laid (%d of %d)" % [id, rows.kind, drawn, rows.count])
-	var poses: Array = BatchPoses.of(batch)
+	var poses: Array[Transform3D] = batch.poses()
 	var same: bool = poses.size() == drawn
 	for k: int in range(mini(poses.size(), drawn)):
-		same = same and (poses[k] as Transform3D).is_equal_approx(BatchPoses.from_rows(rows.laid, k * rows.stride))
+		same = same and poses[k].is_equal_approx(BatchPoses.from_rows(rows.laid, k * rows.stride))
 	check(same, "%s %s: the batch's poses are the laid rows" % [id, rows.kind])
 
 func check_order(rows: DressingRows, id: String) -> void:

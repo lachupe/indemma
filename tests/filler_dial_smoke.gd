@@ -74,13 +74,17 @@ func run() -> void:
 func room_trees(window: MapWindow) -> Array:
 	var found: Array = []
 	for view: Variant in window.views.values():
-		for child: Node in (view as Node).get_children():
-			var batch := child as MultiMeshInstance3D
-			if batch == null or not batch.has_meta(DialRanks.CUSTOM) or not NatureKit.is_tree(str(batch.name).trim_prefix("Terrain_")):
+		var room := view as MapRoomView
+		for batch: DrawnBatch in room.dressing.batches:
+			if batch.custom.is_empty() or not NatureKit.is_tree(batch.kind):
 				continue
-			var poses: Array = BatchPoses.of(batch)
+			for i: int in range(batch.count()):
+				found.append([room.global_transform * batch.pose(i).origin, batch.custom[i]])
+		var hung := room.get_node_or_null(WoodCrowns.NAME) as MultiMeshInstance3D
+		if hung != null and hung.has_meta(DialRanks.CUSTOM):
+			var poses: Array = BatchPoses.of(hung)
 			for i: int in range(poses.size()):
-				found.append([batch.global_transform * (poses[i] as Transform3D).origin, DialRanks.custom_at(batch, i)])
+				found.append([hung.global_transform * (poses[i] as Transform3D).origin, DialRanks.custom_at(hung, i)])
 	return found
 
 func one_wood(window: MapWindow, drawn: Array) -> void:
@@ -226,8 +230,9 @@ func crowns(window: MapWindow) -> void:
 				continue
 			if str(batch.name) == WoodCrowns.NAME:
 				crown_batch = batch
-			elif NatureKit.is_tree(str(batch.name).trim_prefix("Terrain_")):
-				trunk_class = DialRanks.custom_at(batch, 0)
+		for batch: DrawnBatch in (view as MapRoomView).dressing.batches:
+			if not batch.custom.is_empty() and NatureKit.is_tree(batch.kind):
+				trunk_class = batch.custom[0]
 		if crown_batch == null:
 			continue
 		var ground: Callable = Placement.view_ground(view)
