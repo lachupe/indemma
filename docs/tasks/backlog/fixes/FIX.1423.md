@@ -12,23 +12,16 @@ verification: {}
 # FIX.1423 — Settings: the help text of Invert vertical look (Y) describes the setting switched off
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the camera study the user asked for on 2026-12-22 ("missing settings? inverted mouse etc").
+Outcome: the help text of "Invert vertical look (Y)" and of the rows beside it says what the setting does when ticked. Text only.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With the setting ticked, pushing the mouse forward looks down in first person and in the orbit camera, and the text says so.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/travel_zoom_smoke.gd`, `tests/map_smoke.gd`, `tests/third_person_camera_smoke.gd`, `tests/examine_popup_smoke.gd`, `tests/body_scale_smoke.gd`
 
 ## Decisions and evidence
 

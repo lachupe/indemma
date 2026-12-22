@@ -20,12 +20,15 @@ assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX
 # FIX.1422 — Camera on the move: the wheel is undone while you run and spoils your resting zoom; a slow walk pumps in and out
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22: "I keep zooming out a bit, when it's queiet And i keep zooming in and constantly willing that it
+will zoom back in as soon as i start spamming. It zooms out too much."
+Outcome: in the high view the wheel on a run sets one fixed height on the move, for the session, nearer than the resting zoom if the
+player wants; at rest it sets the resting zoom; Reset view and a new framing clear the height on the move. Steps at an even pace never
+send the camera in and out.
+Not included: saving the height and the other choices in Settings (FEAT.726). Known and left: a notch after a door that cuts the
+camera, before the next step, sets the resting zoom; one height serves caves and open land.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `camera.moving_size`, `src/runtime/world/travel_zoom.gd`
 
 ## Acceptance
 
@@ -36,9 +39,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/travel_zoom_smoke.gd`, `tests/map_smoke.gd`, `tests/third_person_camera_smoke.gd`, `tests/examine_popup_smoke.gd`, `tests/body_scale_smoke.gd`
 
 ## Decisions and evidence
 
