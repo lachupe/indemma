@@ -139,11 +139,14 @@ def face_of(step, e, f, rid, door, size, scale):
         east, south = (east, -along) if direction in ("east", "west") else (along, south)
     frame = step.layout.frame_of(rid) if step.layout.of(rid) else WORLD
     secret = secret_on(e, f)
-    covered = secret and not bool(door.get("described", False))
+    leafless = bool(door) and doors.hand_open(step, rid, SIDES.index(direction))
+    covered = secret and not leafless and not bool(door.get("described", False))
     made = {"room": rid, "frame": "world" if frame == WORLD else str(frame), "dir": direction, "exit": bool(e.get("exit_" + f, False)),
             "far": far_of(e, f), "secret": secret,
             "window": {"at": [snapped(east), snapped(-south)], "width": kit_face.written(float(size[0]) * scale), "height": float(size[1])},
             "covered": covered}
+    if leafless:
+        made["leafless"] = True
     if behind_falls(step, rid, direction):
         made["falls"] = True
     return made

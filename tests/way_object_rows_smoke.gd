@@ -45,6 +45,8 @@ func run() -> void:
 		if faces.values().any(func(face: Dictionary) -> bool: return TypedRead.flag(face, "falls")):
 			continue
 		for f: String in faces:
+			if WayObject.leafless(row, f):
+				continue
 			var owners := owners_seen(catalogue, row, f)
 			if owners.is_empty():
 				bare.append("%s %s" % [key, f])

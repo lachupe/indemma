@@ -873,6 +873,7 @@ def load_from(inputs) -> Place:
                 other = b if s == "a" else a
                 place.stubs.append((k, STEP[d], way, other))
     spot_ways(place, records, hidden, index)
+    joined.update(frozenset((k, far)) for k, far, _foot, _head in place.passages)
     place.floor_models = floor_models(rooms, names, inputs["floor_rows"])
     shell = [r for r in rooms.values() if r.shell]
     for i, a in enumerate(shell):

@@ -1,0 +1,57 @@
+{
+	"name": "mapedit-20261221-lhun-b",
+	"who": "the user, 2026-12-02 and 2026-12-12 (MAPEDIT.1351, MAPEDIT.1449); mapedit batch lhun-b, 2026-12-21",
+	"rooms": [
+		{
+			"room": "map:112716",
+			"frame": "",
+			"at": [
+				93,
+				-54.5,
+				0
+			],
+			"size": [
+				1,
+				2
+			],
+			"evidence": "MAPEDIT.1351 (the user, 2026-12-02, at 112685: \"Fix the road 2w, it twists unexpectedly\"): two cells west of 112685 is the empty cell (93,-54), which the road from Inside Black Hill Village 112716 (93,-55) north to 112717 (93,-53) crosses with no room under it. 112716 takes both cells (centre 93,-54.5, 1x2), so the road runs straight through rooms; its ways north and south keep their directions. Undo: drop this line"
+		}
+	],
+	"spaces": {
+		"space:elven-village-2": {
+			"display": "instance",
+			"front": "mume:1415460 north",
+			"portals": {
+				"mume:1415460 north": {
+					"look": "none"
+				},
+				"mume:4223991 north": {
+					"look": "door"
+				},
+				"mume:1496424 north": {
+					"look": "model",
+					"model": "res://assets/props/meshy-houses/Large_Tent.glb",
+					"at": [
+						99.0,
+						-83.0
+					],
+					"facing": 180.0,
+					"sized": 11.2
+				}
+			},
+			"evidence": "MAPEDIT.1449 (the user, 2026-12-12, at Portals Entrance to the Elven Hunting Camp 1581: \"the village to the north is missing, no icon, no entrance\"): the way north from 1581 drew nothing (look none); it now ends at a tent of the hunting camp on the free cell (99,-83), its door south to 1581, after the room's words \"behind the gate is a fireplace, a couple of tents and a paddock\". The other two ways in stay as MAPEDIT.268 left them. The village icon is model request icon:elven-village. Undo: set this portal's look back to none"
+		}
+	},
+	"watch": [
+		112685,
+		112687,
+		112715,
+		112717,
+		114553,
+		1581,
+		1582,
+		1594,
+		1597,
+		1845
+	]
+}

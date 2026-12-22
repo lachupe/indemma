@@ -53,7 +53,7 @@ from bake.side_pieces import hold_proofs
 from bake.side_pieces import side_bodies as sb
 
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
-from bake.side_pieces import closer_band
+from bake.side_pieces import closer_band, side_rim
 from bake.side_pieces import support as on_land
 SIDES = ("west", "north", "east", "south")
 COURSE = "-"
@@ -714,9 +714,8 @@ def lay_storeys(base, common, jobs, memo=None):
         keyed = {job_key(job): job for job in jobs}
         common_view = side_keys.canon({"base": {k: v for k, v in base.items() if k != "rooms"}, "facts": base.get("rooms")})
         frames = {}
-        queued = {k for k, job in keyed.items() if job[0] == memo.portal} if memo.portal else None
         got = memo.by_view("frame_storeys", keyed, lambda keys: {k: storey_alone(shared, keyed[k]) for k in keys},
-                           common=common_view, view=lambda k: storey_view(shared, keyed[k], frames), queued=queued)
+                           common=common_view, view=lambda k: storey_view(shared, keyed[k], frames))
         packed = [got[job_key(job)] for job in jobs]
     results = []
     for result, looks, props, models, kits in packed:
@@ -834,7 +833,7 @@ def table_rooms(world, table, map_path, overlays_dir):
                  buildings=side_small.table_buildings(table),
                  model_paths=table.get("models") or {},
                  shells=table.get("shells") or {},
-                 hand_sides=side_hand.hand_sides(overlays_dir))
+                 hand_sides=side_hand.hand_sides(overlays_dir), hand_faces=side_rim.face_ways(overlays_dir))
     world["ring"] = city_ring.towns(table, dict(world.get("plates") or {}, **world["rooms"]), world["town_edge"])
     for rid in world["scales"]:
         if rid in (world.get("plates") or {}) and "rect" not in world["plates"][rid]:

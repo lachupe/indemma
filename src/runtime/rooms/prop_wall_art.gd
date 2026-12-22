@@ -419,6 +419,11 @@ static func free_runs(stretches: Array[Dictionary], ends: Vector2, laid: Array[V
 
 const ART_STEP: float = 0.1
 
+static func filled_with_art(catalogue: MapCatalogue, id: String, side: int) -> bool:
+	var ways: BakedEdges = BakedEdges.of(catalogue) if catalogue != null else null
+	var edge: EdgeWay = ways.record_at(id, side) if ways != null else null
+	return edge != null and TypedRead.flag(TypedRead.dict(edge.kit_facts, "kit_a" if edge.a == id else "kit_b"), "art")
+
 static func close_windows(room: MapRoomView, side: int) -> void:
 	if side >= room.wall_groups.size() or room.wall_groups[side] == null:
 		return
@@ -557,7 +562,7 @@ static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictio
 		var choices: Array[Dictionary] = art_choices(spec, art, room, catalogue, overlay, key)
 		var places: Array[Dictionary] = []
 		for side: int in ([] if choices.is_empty() else art_sides(room, sides, taken, art, walls)):
-			if str(art.get("cover", "")) in WallKits.solid_for_art():
+			if filled_with_art(catalogue, room.id, side):
 				close_windows(room, side)
 				walls[side] = wall_stretches(room, side)
 			var normal: Vector3 = room.normals[side]

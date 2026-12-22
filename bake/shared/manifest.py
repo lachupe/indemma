@@ -41,12 +41,6 @@ NO_BYTES = step_rows.runner(_DECLARED)
 _CODES = step_rows.codes(_DECLARED)
 CODE = {name: tuple(record["python"]) for name, record in _CODES.items()}
 CODE_STOP = {name: tuple(record.get("stop", ())) + ("bake.needs",) + NO_BYTES for name, record in _CODES.items()}
-GODOT_CODE = {
-    "far_tiles": ("bake/steps/far_tiles.gd",),
-    "far_rasters_produce": ("bake/steps/far_rasters.gd",),
-    "room_tiles_produce": ("bake/room_tiles/produce.gd",),
-}
-
 STOP = ("bake.needs",) + NO_BYTES
 BAKE_TOOLS = "bake/tools/"
 
@@ -603,10 +597,15 @@ def _gd_reach(scripts, root):
     return sorted(rel for rel in seen if rel not in data), sorted(data)
 
 
+def godot_scripts():
+    """{row: the scripts a Godot step runs, its shaders with their includes} of the rows of STEP_CODE that start Godot."""
+    return {name: row.godot for name, row in STEP_CODE.items() if row.godot}
+
+
 def godot_reach():
-    """Every path under the project whose change can change what the Godot steps write: _godot_step() of GODOT_CODE's scripts and the data
-    files they read (gd_data())."""
-    scripts = sorted({rel for scripts in GODOT_CODE.values() for rel in scripts})
+    """Every path under the project whose change can change what the Godot steps write: _godot_step() of godot_scripts() and the data files
+    they read (gd_data())."""
+    scripts = sorted({rel for named in godot_scripts().values() for rel in named})
     return set(_godot_step(scripts)) | set(gd_data(*scripts))
 
 

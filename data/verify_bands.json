@@ -6,6 +6,7 @@
   "gem_rings": "a ring of wall with an open stretch, a module off its line or a module in an opening is a defect",
   "hand_slopes": "a hand slope whose land falls under the lower of its two floors is a defect",
   "standing_houses": "a standing house off its door size (a scene of its own size also off its plan), on a pad in a river, or with a way down over one is a defect",
+  "way_floors": "a room under a roof with a way whose materials.floor (what the way's style reads) and room_floors.json (what the game lays) differ on a laid stone floor draws ruts on stone or a bare way on earth: a defect",
   "way_records": "an exit up or down of the map with no way record, or whose record leads to another room, is a defect",
   "way_kinds": "a way whose record holds another kind than its edge's is a defect",
   "ways_on_ground": "a way over the ground that ends off its two rooms or off the drawn land is a defect",
@@ -23,6 +24,7 @@
   "frame_water": "a frame whose water breaks the river rules is a defect",
   "hand_receipts": "a hand line with no receipt is a defect",
   "secret_faces": "a door hidden from one face only whose faces are not laid is a defect",
+  "art_walls": "a window left in a wall its room's words fill with art stands behind the picture or leaves no place for it: a defect",
   "masonry": "a cave room drawn in another form than its owner's is a defect",
   "way_in_words": "a way into a place with no word of what it draws is a defect"
  },

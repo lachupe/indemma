@@ -12,7 +12,8 @@ down over the ground, and exits drawn as trodden paths. This is the runtime half
 
 | Path | Role |
 |---|---|
-| `src/shared/map/world_surface.gd` | `WorldSurface`: reads `data/world/world.json` and the baked files on the loader thread; `fits()`, `owns()`, ledges, water, sea mask, textures |
+| `src/shared/map/world_surface.gd` | `WorldSurface`: reads `data/world/world.json` and the baked files on the loader thread; `owns()`, ledges, water, sea mask, textures |
+| `src/shared/map/map_bake.gd` | `MapBake`: the bake that belongs to a map: its folder (`of_map()`), a file in it (`in_map()`), whether a surface was baked for the map (`fits()`) |
 | `src/shared/map/height/ground_height.gd` | `GroundHeight`: the one ground-height function (`at()`), room floors (`room_floor()`, `stand_height()`), edge points, the near texture |
 | `src/runtime/rooms/ground_field.gd` | `GroundField`: the one surface query (`surface()`, `stand_y()`): ground y, water y, kind, room |
 | `src/runtime/ground/land_height.gd` | `LandHeight`: the CPU copy of the land shader's height, for the walker over free cells |
@@ -121,7 +122,7 @@ shell (`ground_side()`, `show_side()`).
 
 `WorldSurface` loads `world.json` and its files on the loader thread and makes the textures on the main thread
 (`textures()`). It is laid only under the map it was baked for: most of `world.json`'s anchors must stand at the same
-cells under the same names (`fits()`), so a made-up map keeps a flat level. It also reads the ownership mask (`owns()`),
+cells under the same names (`MapBake.fits()`), so a made-up map keeps a flat level. It also reads the ownership mask (`owns()`),
 the water (`load_water()`), the ledges (`load_ledges()`), the massifs and the sea mask. Stage by stage, the files are
 described in [bake-pipeline.md](bake-pipeline.md#outputs-and-their-readers).
 
@@ -301,7 +302,7 @@ the banks and run an UNDER path's water at river level.
    (`PathRules.Context`).
 9. Discovery hides every part of a course but a's own arm until both rooms are entered (`MapPresentation.path_shown()`,
    `PathClimbs`).
-10. The surface is laid only under the map it fits (`WorldSurface.fits()`).
+10. The surface is laid only under the map it fits (`MapBake.fits()`).
 
 ## How to verify
 

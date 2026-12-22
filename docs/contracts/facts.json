@@ -1007,10 +1007,10 @@
   },
   {
    "id": "room.floor",
-   "sees": "how high a room's floor stands; the story decides a land room's (storey 0), its frame's land a frame room's, its seat a miniature's land room's, and every later pass keeps what an earlier one guaranteed",
+   "sees": "how high a room's floor stands; the story decides a land room's (storey 0), its frame's land a frame room's, its seat a miniature's land room's, and every later pass keeps what an earlier one guaranteed; a room stacked over or under another stands a storey off the final floor of that room, seated by the story and again by the planes stage once the land is final (a room over water whose way down leads into that water, and a room with none under it, keep the ground of the story plus the storey)",
    "stage": "3 bake Python",
    "owner": "bake/land/story.py",
-   "record": "data/world/heights.json rooms[].floor; story.guarantees (every bound the story gave, read back by bake/verification/checks.py guarantee_faults())",
+   "record": "data/world/heights.json rooms[].floor; story.guarantees (every bound the story gave, read back by bake/verification/checks.py guarantee_faults()); storey_seats {over: {room: [the rooms it stands on]}, ways: [[upper, lower, step, exit]]}, which reseat_storeys() reads for the second seating",
    "readers": [
     "bake/land/fine_stage.py",
     "bake/land/hand.py",
@@ -1024,7 +1024,7 @@
    "guards": [
     "bake/verification/checks.py"
    ],
-   "drawn_check": "tests/test_floor_guarantees.py (the bake's story records its guarantees; bake/verification/checks.py reads each back from the final floors and lists the broken ones by kind)",
+   "drawn_check": "tests/test_floor_guarantees.py (the bake's story records its guarantees; bake/verification/checks.py reads each back from the final floors and lists the broken ones by kind); tests/test_storey_seats.py (bake/verification/checks.py storey_seat_faults() reads every seat back)",
    "ticket": "FIX.365 (the later passes that still write floors: keep_statements, the water's levels, the planes solve; FIX.533, FIX.607, FIX.618, FIX.366 are kinds of the read-back's list)",
    "state": "open"
   },
@@ -1164,15 +1164,15 @@
   },
   {
    "id": "side.what_stands",
-   "sees": "what stands on each side of a room (ADR 0041)",
+   "sees": "what stands on each side of a room (ADR 0041); on a side closed by a drop, whether its course stands on the rim at the upper room's floor (its own words or hand line say a standing thing shuts it: bake/side_pieces/side_rim.py wanted(), FIX.1350) or the drop stays bare",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_compose.py",
    "record": "data/world/sides.json",
-   "readers": [],
+   "readers": ["bake/side_pieces/side_pieces.py", "bake/side_pieces/side_rim.py"],
    "mirrors": [],
    "forbid": [],
-   "guards": [],
-   "drawn_check": "",
+   "guards": ["tests/test_side_rim.py"],
+   "drawn_check": "bake/tools/rim_census.py (over a world folder: the falling closed sides that read closed at eye height over their room's floor)",
    "ticket": "FIX.793 S3 (one stretch owner per side)",
    "state": "settled"
   },
@@ -1886,7 +1886,7 @@
   },
   {
    "id": "way.vertical",
-   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, the branch its pair took (a side passage through the rock between a cave's storeys: its foot and head, which the cave shell opens; a climb at the shared side where no passage is free), and what a climbed way stands against (its support: a model, a face, a tree, a deck's side, or \"hang\" for a rope or rope ladder hanging from its opening, WayRules.HANGING; or, with none, the climbed kind its words name standing free at its spot, branch \"free\", support \"none\": never stairs, a slope, a hole or a trapdoor for want of a support, ADR 0408), a deck's ladder beside it (a bridge's over its side near the bank, a waterfront deck's such as a pier over the end it runs out to, one deck rule deck_ends.deck_of() for both, FIX.1200); a way down linked to the way up of the room under it stands at that way's point of the plan, whatever the two rooms' rectangles (WayRules.column_under(); the end names the room in `column`; MAPEDIT.1379's class: 20 pairs of the trial bake had one local spot in two different room frames); an exit leading to a deathtrap from open land (or off its plate) is arrow-only and draws no solid piece or ground way across open land (ADR 0081, FIX.1249)",
+   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, the branch its pair took (a side passage through the rock between a cave's storeys, or between two cave rooms on one storey with a step between their floors, where each room's way leads to the other and neither is a door or a climb: its foot and head, which the cave shell opens, laying no rib between the two; on one storey one room draws the piece and gives the passage; a climb at the shared side where no passage is free), and what a climbed way stands against (its support: a model, a face, a tree, a deck's side, or \"hang\" for a rope or rope ladder hanging from its opening, WayRules.HANGING; or, with none, the climbed kind its words name standing free at its spot, branch \"free\", support \"none\": never stairs, a slope, a hole or a trapdoor for want of a support, ADR 0408), a deck's ladder beside it (a bridge's over its side near the bank, a waterfront deck's such as a pier over the end it runs out to, one deck rule deck_ends.deck_of() for both, FIX.1200; a deck less than 1.0 over its water has one too: the way ends on the surface, the ladder's `base` goes on under it until it is 1.0 long or on the bed, FIX.1426); a way down linked to the way up of the room under it stands at that way's point of the plan, whatever the two rooms' rectangles (WayRules.column_under(); the end names the room in `column`; MAPEDIT.1379's class: 20 pairs of the trial bake had one local spot in two different room frames); an exit leading to a deathtrap from open land (or off its plate) is arrow-only and draws no solid piece or ground way across open land (ADR 0081, FIX.1249)",
    "stage": "4 bake Godot steps",
    "owner": "bake/ways/placed_ways.py:records",
    "record": "data/world/ways.json.gz",
@@ -2302,7 +2302,7 @@
   },
   {
    "id": "way.kind",
-   "sees": "what a way up or down is: its kind (stairs, a winding stair, a ladder, a rope, a slope, a tree, a hole, water ...), where the map said it (the room's words, the terrain, a door's name, a hand's line) and what it is made of: the material the sentences naming its kind say (wood, stone, iron; the word nearest the kind's, RoomWays.said_of_kind()), else what its rooms are built of (walls of stone or rock, a stone masonry: stone; timber: wood; RoomWays.built_of(), MAPEDIT.1430: the carved stair 5614-5625 drawn wood), else its terrain's default; a model standing in for it (an imported piece's `way`, the iron spiral of 5613/5619, MAPEDIT.1433) is the way's, never a floor gem beside it (tests/test_gems.py); one derive, the same from both ends of a way (the pier 110713's way down read the water's own shore as a slope from one end, MAPEDIT.1409); \"in the ground\" is a word for a way down, and a kind marked `sided` in data/props/ways.json (the hole) is never read from a sentence that names only the other side (ADR 0426)",
+   "sees": "what a way up or down is: its kind (stairs, a winding stair, a ladder, a rope, a slope, a tree, a hole, water ...), where the map said it (the room's words, the terrain, a door's name, a hand's line) and what it is made of: the material the sentences naming its kind say (wood, stone, iron; the word nearest the kind's, RoomWays.said_of_kind()), else what its rooms are built of (walls of stone or rock, a stone masonry: stone; timber: wood; RoomWays.built_of(), MAPEDIT.1430: the carved stair 5614-5625 drawn wood), else its terrain's default; a model standing in for it (an imported piece's `way`, the iron spiral of 5613/5619, MAPEDIT.1433) is the way's, never a floor gem beside it (tests/test_gems.py); one derive, the same from both ends of a way: the evidence of both rooms is weighed together, a hand line (the lower room's first), the words, the doors' names (of two, the one matching the earlier row of `doors` in data/props/ways.json), the CLIMB flag, a deck over water, the terrain; a way whose far room's way back leads elsewhere is its own (FIX.1441; the pier 110713's way down read the water's own shore as a slope from one end, MAPEDIT.1409); \"in the ground\" is a word for a way down, and a kind marked `sided` in data/props/ways.json (the hole) is never read from a sentence that names only the other side (ADR 0426)",
    "stage": "4 bake Godot steps",
    "owner": "tools/found_gd/ways/room_ways.gd:way_of",
    "record": "the layout room piece's `ways` {up|down: {kind, material, origin, said, evidence}} (bake/layout_rooms/layout_emit.py room_of(), the first step that needs it); read from it by the edge step (data/world/edges.json.gz, a vertical record's `way`: kind, material, origin) and the rooms step (rooms.json exits `way`, `derived_kind`) through bake/room_rules/room_facts/layout.py way(), which fails the step with the room named where a way up or down has no kind; the ways step writes the same owner's answer into data/world/ways.json.gz#ends `way`",
@@ -2336,6 +2336,36 @@
    ],
    "drawn_check": "tests/stairs_smoke.gd (each kind set on a room builds that kind's way in the room's view and it fits; a hand's kind stands over the said one)",
    "ticket": "hunt/ways 2026-12-09 (MAPEDIT.1409: one owner of the way kind); before: the edges port, the way slice; FIX.1000 (\"in the ground\" a down word, the hole never read from the other side's words)",
+   "state": "settled"
+  },
+  {
+   "id": "way.style",
+   "sees": "what a way between two rooms is drawn as (trail, dirt with ruts, gravel, paved) and how wide: the hand's line first (the side's `trodden`, the room's `road_style`), then paved in a room under a roof or in rock whose words lay a stone floor (flagstones, cobbles, tiles, marble, broken: LAID_STONE), then the terrain's own; under the open sky the terrain decides, whatever the floor. Paved over laid stone shows the bare floor only because the shader says so: terrain_body.gdshaderinc floor_is_street() answers true for every kind of LAID_STONE and a paved way there draws the ground itself; a kind left out of it would lay setts on that floor (tests/test_way_style.py works the shader's own expressions out for every kind). The floor it reads is the room's resolved materials.floor, which must be the floor room_floors.json lays (verify rule way_floors)",
+   "stage": "3 bake Python",
+   "owner": "bake/room_rules/room_facts/presentation.py:way_style",
+   "record": "data/world/rooms.json.gz rooms.*.exits.*.road and rooms.*.roads (style, width, edge_width, partner_style), and its twin rooms.var",
+   "readers": [
+    "bake/room_rules/room_facts/facts.py",
+    "bake/ways/way_receipts.py",
+    "src/shared/map/known_ways.gd",
+    "src/shared/rooms/room_floor.gd",
+    "src/runtime/world/shaders/terrain_body.gdshaderinc"
+   ],
+   "mirrors": [
+    {
+     "file": "tools/found_gd/rooms/map_presentation.gd",
+     "of": "bake/room_rules/room_facts/presentation.py",
+     "parity": "tests/test_way_style.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_way_style.py",
+    "tests/way_style_smoke.gd",
+    "bake/verification/place_checks.py"
+   ],
+   "drawn_check": "tests/test_way_style.py DrawnFloor (what the shader's own expressions draw for a way of each style over each floor kind: a paved way over every laid stone is the floor, a dirt one a track); bake/verification/place_checks.py way_floor_faults() on the shipped rooms",
+   "ticket": "FIX.1408",
    "state": "settled"
   },
   {
@@ -2870,6 +2900,27 @@
    ],
    "drawn_check": "tests/test_face_cover.py TheWallAcrossTheWay (each face reads the wall and the piece from its own side); bake/ways/way_records.py set_walls() refuses a reach that is not two depths >= 0; tests/way_object_smoke.gd: a kit cover lies within [-reach, 0]",
    "ticket": "FIX.1199",
+   "state": "settled"
+  },
+  {
+   "id": "way.hand_open",
+   "sees": "whether a way's face stands open by a hand's word: the hand's entrance row for that room and side says `door` none (both faces where the two rooms are in one frame, one hole). That face has no cover, no leaf and no unfound closure; the far face keeps the way's leaf, and the way stays the secret with a door that MUME says for discovery, exits, paths and the map (way.secret) (FIX.1363)",
+   "stage": "4 edges",
+   "owner": "bake/edges/doors.py:hand_open",
+   "record": "data/overlays/instances_hand.json spaces.*.sites[].entrances[].door, read by bake/edges/hand_entrances.py; written as data/world/edges.json.gz#sides rows[].faces.a|b.leafless and the face's door look (doors.<room:dir>: leaf none, no cover, described)",
+   "readers": [
+    "bake/edges/door_look.py:of",
+    "bake/edges/way_sides.py:face_of",
+    "bake/edges/runs.py:segments",
+    "src/runtime/rooms/way_object.gd:seats"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_hand_open_entrance.py"
+   ],
+   "drawn_check": "tests/way_object_smoke.gd check_hand_open_face() (the open face draws neither leaf nor cover, found or not; the inner face keeps its leaf)",
+   "ticket": "FIX.1363",
    "state": "settled"
   },
   {
@@ -3423,7 +3474,7 @@
   },
   {
    "id": "building.front_row",
-   "sees": "which of a building front's facts reach the game: where its model stands (along, width, depth, inside, back, gap), whether it stands over the water, its model and height, a second door's `with`, no ground",
+   "sees": "which of a building front's facts reach the game: where its model stands (along, width, depth, inside, back, gap), how far its threshold stands over the floor of the room it is entered from (rise), whether it stands over the water, its model and height, a second door's `with`, no ground",
    "stage": "3 bake Python",
    "owner": "bake/planes/building_fronts.py:written",
    "record": "data/world/mouth_seats.json#buildings",
@@ -3444,6 +3495,7 @@
     "no_ground",
     "on_water",
     "piece",
+    "rise",
     "tall",
     "width",
     "with"
@@ -3863,7 +3915,8 @@
    "record": "heights.json `spaces` {space id: {\"level\"}}",
    "readers": [
     "tools/found_gd/ground/layout_land.gd:space_level",
-    "src/shared/map/world_surface.gd:load_fine"
+    "src/shared/map/world_surface.gd:load_fine",
+    "bake/edges/door_sites.py:level_of"
    ],
    "mirrors": [],
    "forbid": [
@@ -3879,9 +3932,10 @@
    ],
    "guards": [
     "tests/test_footprint_levels.py",
+    "tests/test_front_ground_room.py",
     "tests/miniature_lifts_smoke.gd"
    ],
-   "drawn_check": "tests/ground_edges_smoke.gd (a room and a footprint beside it meet as one ground or with a seam)",
+   "drawn_check": "tests/ground_edges_smoke.gd (a room and a footprint beside it meet as one ground or with a seam); tests/building_fronts_smoke.gd (a front with a `rise` stands on the ground laid at it)",
    "ticket": "FIX.971",
    "state": "settled"
   },
@@ -4120,7 +4174,7 @@
   },
   {
    "id": "room.hollow",
-   "sees": "what is over or around a tree-nest room: rock, earth, trunk or web",
+   "sees": "what is over or around a tree-nest room: rock, earth, trunk or web; and whether a cave or tunnel room is a hollow at all or a building: a hollow unless its sky is roofed, and always a hollow up a tree",
    "stage": "2 found layer",
    "owner": "",
    "record": "",
@@ -4130,13 +4184,48 @@
     "data/cave_shell_waves.json",
     "bake/cave_shell/tone.py",
     "src/runtime/rooms/room_ways_builder.gd",
-    "tools/found_gd/ways/room_ways.gd"
+    "tools/found_gd/ways/room_ways.gd",
+    "bake/room_rules/room_facts/facts.py",
+    "bake/room_rules/room_facts/wear.py",
+    "bake/room_rules/room_facts/presentation.py",
+    "bake/edges/kit_face.py",
+    "tools/found_gd/rooms/masonry_rule.gd",
+    "tools/found_gd/rooms/map_presentation.gd",
+    "tools/found_gd/rooms/room_look.gd",
+    "tools/found_gd/edges/kit_face.gd",
+    "tools/found_gd/layout/space_facts.gd",
+    "tools/found_gd/steps/found_tool.gd"
    ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [],
+   "mirrors": [
+    {
+     "file": "bake/room_rules/room_facts/look.py:hollow",
+     "of": "tools/found_gd/rooms/cave_rule.gd:hollow",
+     "parity": "tests/test_room_facts.py"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "!=\\s*(\"roofed\"|SkyRule\\.ROOFED|sky_mod\\.ROOFED)",
+     "paths": [
+      "bake/*/*.py",
+      "bake/*/*/*.py",
+      "tools/found_gd/*/*.gd"
+     ],
+     "allow": [
+      "bake/room_rules/room_facts/look.py",
+      "tools/found_gd/rooms/cave_rule.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1366 (2026-12-22: MAPEDIT.1469's test of the roofed sky, written out at each asker, moved into CaveRule.hollow() and its twin; it took the web tunnels up in the trees for houses)"
+    }
+   ],
+   "guards": [
+    "tests/masonry_rule_smoke.gd",
+    "tests/test_room_facts.py",
+    "tests/test_wall_wear.py"
+   ],
    "drawn_check": "",
-   "ticket": "FEAT.453 step 7b (owner to be decided there: one hollow.kind per room, decided once in the bake; six deciders as known copies, removed_by FEAT.453 step 7b: readings_skies sky/up_a_tree (RoomFacts.up_a_tree); readings_places look_sky; cave_shell_waves.json plus terrain TUNNEL; tone.py tree_of_text; room_ways_builder.gd lining_of terrain tuple; room_ways.gd material_for terrain tuple)",
+   "ticket": "FEAT.453 step 7b (owner to be decided there: one hollow.kind per room, decided once in the bake; seven deciders as known copies, removed_by FEAT.453 step 7b: readings_skies sky/up_a_tree (RoomFacts.up_a_tree); readings_places look_sky; cave_shell_waves.json plus terrain TUNNEL; tone.py tree_of_text; room_ways_builder.gd lining_of terrain tuple; room_ways.gd material_for terrain tuple; CaveRule.hollow() and its twin look.py hollow(), hollow or built, one owner since FIX.1366)",
    "state": "open"
   },
   {
@@ -5273,7 +5362,7 @@
   },
   {
    "id": "room.masonry",
-   "sees": "what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), the cut kit that dresses it, and who draws it: the cave shell (natural, rough or finished) or its builder's kit; whether a tunnel or cavern of a place that states its walls is a hall (keeps the kit) or a passage or mine (cut rock), and whether the shell hollows it as a chamber or a passage",
+   "sees": "what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), the cut kit that dresses it, and who draws it: the cave shell (natural, rough or finished) or its builder's kit; a cave or tunnel room up a tree is always the shell's (room.hollow); whether a tunnel or cavern of a place that states its walls is a hall (keeps the kit) or a passage or mine (cut rock), and whether the shell hollows it as a chamber or a passage",
    "stage": "overlay resolve",
    "owner": "tools/found_gd/rooms/masonry_rule.gd:of",
    "record": "data/overlays/found.json facts.masonry (tools/found_gd/steps/found_tool.gd masonries(): MasonryRule.of() as the room resolves, MasonryRule.drawer()); data/overlays/found.json facts.chamber (tools/found_gd/steps/found_tool.gd chambers(): MasonryRule.chamber())",
@@ -5813,6 +5902,25 @@
    "drawn_check": "tests/test_lone_arches_baked.py and tests/test_never_a_lone_arch.py (the made world's baked_props and the hand layers: no arch kind without a side; side_pieces.bin: no arch frame or kit doorway piece without wall course on both sides)",
    "ticket": "FIX.1241",
    "state": "settled"
+  },
+  {
+   "id": "prop.timber",
+   "sees": "wooden pillars, props and supports a reading names: timber frames (timber_supports, one frame for two posts, up to the ceiling) where the room lies under rock or earth or its words name beams over them, else a column; stone ones and likenesses of wood stay columns",
+   "stage": "props bake",
+   "owner": "bake/props/looks.py:y13_look",
+   "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props",
+   "readers": [
+    "src/shared/map/overlay_schema.gd",
+    "src/runtime/rooms/map_props.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_props_bake.py"
+   ],
+   "drawn_check": "tests/test_props_sky_layer.py (the shipped layer MapProps draws item by item: no reading's wooden support under rock is a column)",
+   "ticket": "FIX.1388",
+   "state": "open"
   },
   {
    "id": "prop.water",
@@ -7147,7 +7255,7 @@
   },
   {
    "id": "prop.wall_seat",
-   "sees": "where a thing at a wall stands in a cave shell's room: on its rock, its keep off it, or nowhere where the rock fills the wall's line (never inside the rock)",
+   "sees": "where a thing at a wall stands in a cave shell's room: on its rock, its keep off it, or nowhere where the rock fills the wall's line (never inside the rock); a set of columns the words lay out (MapProps.arrange()) is drawn back towards the room's middle until it stands clear (CaveRoomField.clear_of_rock())",
    "stage": "runtime props",
    "owner": "src/runtime/rooms/prop_slots.gd:wall_slot",
    "record": "",
@@ -8755,6 +8863,40 @@
    "state": "settled"
   },
   {
+   "id": "layout.layers",
+   "sees": "which layer files a layout run of the bake reads and in what order: the shipped layers, and the props layer after the sides' readings. A move a person gives stands in one of them, the hand layer (data/overlays/layout_hand.json). data/world_overlay.json, which the game's prop editor opens, is no layer and no step of the bake names it",
+   "stage": "3 bake Python",
+   "owner": "bake/layout_py/overlay_load.py:shipped",
+   "record": "",
+   "readers": [
+    "bake/layout_py/layout_load.py",
+    "bake/layout_rooms/solve.py",
+    "bake/layout_py/found_tool.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bworld_overlay\\b|\\b(?:game_layers|tool_layers)\\(",
+     "paths": [
+      "bake/**/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1401",
+     "sample": [
+      "GAME_OVERLAY = \"data/world_overlay.json\"",
+      "layers=game_layers(props_path if props is not None else \"\")"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_layout_layers.py"
+   ],
+   "drawn_check": "bake/tools/layout_pieces.py (the release check layout_pieces: every room, in the world or in a nested space, stands where the layout of step 8s had it)",
+   "ticket": "FIX.1401",
+   "state": "settled"
+  },
+  {
    "id": "way.side_opening",
    "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it (the leaf's form the opening's both ways, a model leaf within WayOpening.ASPECT_TOLERANCE of its own shape: WayOpening.fitted_leaf(), the one chooser; the leaf models measured into data/doorway_openings.json leaves): the door fits the opening (a way with no doorway piece: the cut the side stage made, its gap's width and its frame's or its wall's height; FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
    "stage": "4 edges",
@@ -9600,7 +9742,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "^[^#]*JsonFile\\.\\w+\\(\\s*BakeFolder\\.",
+     "pattern": "^[^#]*JsonFile\\.\\w+\\(\\s*(BakeFolder|MapBake)\\.",
      "paths": [
       "src/**/*.gd"
      ],
@@ -9676,7 +9818,7 @@
    "id": "map.bake_folder",
    "sees": "everything drawn from a map's own baked records (cave shells, ways, front stairs, mouth seats, room floors, frame lands, people, edges and side pieces, rooms, play zones, features, room notes, layout, compiled overlay): read from the bake of the map that is loaded, never the shipped bake under a made-up or other map",
    "stage": "shared map",
-   "owner": "src/shared/map/bake_folder.gd:in_map",
+   "owner": "src/shared/map/map_bake.gd:in_map",
    "record": "MapCatalogue.bake_folder: BakeFolder.folder() when the map is read from its file (MapCatalogue.load_map), the folder BakedFixture baked a made-up map into, \"\" for a map with no bake (its readers read nothing)",
    "readers": [
     "src/shared/map/tile_store.gd",
@@ -10898,6 +11040,42 @@
    "state": "settled"
   },
   {
+   "id": "bake.waking_paths",
+   "sees": "nothing in the game: whether a change of a file can change what a bake makes, and so whether the gate, the landing and the board ask for a bake. A Godot step's scripts, its shaders with their includes and the data files they name come from the step's own row (STEP_CODE), the same list that keys the step",
+   "stage": "landing",
+   "owner": "bake/shared/manifest.py:godot_reach",
+   "record": "",
+   "readers": [
+    "bake/bake_inputs.py",
+    "tools/landing_kind.py",
+    "tools/gate_auto.py",
+    "tools/folder_split_census.py",
+    "tools/rename_repos.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bGODOT_CODE\\b",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "sample": [
+      "for scripts in manifest.GODOT_CODE.values():"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_godot_reach.py",
+    "tests/test_landing_kind.py"
+   ],
+   "drawn_check": "tests/test_godot_reach.py (every script, shader and include of a step's row is a bake or a Godot path to kind_of_path()) and tests/test_landing_kind.py (a branch that changes only such an include needs a bake)",
+   "ticket": "FIX.1419",
+   "state": "settled"
+  },
+  {
    "id": "bake.code_a_piece_ran",
    "sees": "which code files a step's stored pieces were made by: the files whose functions ran and the modules they read a value of, in the step's process and in every process it forks",
    "stage": "piece store",
@@ -11276,6 +11454,33 @@
    ],
    "drawn_check": "tests/baked_layout_smoke.gd (a map laid out by the bake's pipeline, written by BakedLayout.state_of() and read back by fill() into a fresh catalogue: every room's frame, cell, rect, storey, floor and transform and every space's transform equal, LayoutPipeline.fingerprint_lines())",
    "ticket": "",
+   "state": "settled"
+  },
+  {
+   "id": "layout.shared_place",
+   "sees": "which two rooms of one frame and storey may stand in one place by design, so that the layout does not warn of it and the editor lists no clash: a bridge or a deck with any room, a river with the bridge over it, and a dry room inside a water room's rectangle, smaller than it, with a way down to it (a pier over half its shallows, FIX.1353). Dry and water are MUME's terrain of the room (map_layout.water()), never the water the land draws: a water room the readings or a hand state dry is still water here. The layout's warning also excuses a room with bridge in its name; that is the warning's own and no part of this rule",
+   "stage": "3l",
+   "owner": "bake/layout_py/land_read.py:shares_by_design",
+   "record": "",
+   "readers": [
+    "bake/layout_py/space_nesting.py:clash",
+    "tools/edit/ops_clashes.gd:find"
+   ],
+   "mirrors": [
+    {
+     "file": "tools/found_gd/layout/space_nesting.gd:shares_by_design",
+     "of": "bake/layout_py/land_read.py:shares_by_design",
+     "parity": "tests/test_layout_spaces.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_layout_spaces.py",
+    "tests/layout_order_smoke.gd",
+    "tests/clashes_smoke.gd"
+   ],
+   "drawn_check": "tests/big_places_smoke.gd (the shipped map laid out gives no layout warning, two rooms in one cell among them)",
+   "ticket": "FIX.1353",
    "state": "settled"
   },
   {
@@ -11915,7 +12120,7 @@
    "sees": "the land past the near levels (2, 8 and 32 units a texel): colour, bump and water, cover, with marsh and mountain shares in the alpha, drawn once in the bake by the land producer (everything owned, no sight, fixed light) and shipped; the kept drawn tile is the canon (a tile is drawn again only when its inputs or the code move), its alpha shares copies of the classes and country for the far pixel, not a second source near the camera",
    "stage": "3 bake GPU step",
    "owner": "bake/far/far_levels.py:build",
-   "record": "the piece store's far_levels.tile (drawn RGBA8, terminal: only far_packed reads it), far_packed.tile (BC3 by bake/shared/bc3.py), far_levels.drawn_by (the driver, read by no step); exported to far_levels.<n>.bin",
+   "record": "the piece store's far_levels.tile (drawn RGBA8, terminal: only far_packed reads it), far_packed.tile (BC3 by bake/shared/bc3.py); exported to far_levels.<n>.bin",
    "readers": [
     "src/runtime/world/far_levels_file.gd"
    ],
@@ -14206,7 +14411,7 @@
   },
   {
    "id": "wall_art.layout",
-   "sees": "where murals hang on an inside wall and how large: one picture a bay (a wall face split by its openings, posts, pilasters and piers), the picture of the set whose proportion best fits the bay, filling the bay's band or width, among equal fits the one hung least elsewhere so no picture hangs two or more times oftener than a free one that fits as well, never repeated side by side (a bay left plain when every picture it could hold hangs beside it), a large centrepiece on the wall facing the main entrance, nothing over a door, window, way, column or pilaster; the pictures are logical ids from a culture's set in data/props/rules.json kinds.mural.appearances, their proportions read from the picture files, and a bay too small for least_picture stays plain; in the game a picture the words name hangs once a wall, in the middle of it or in the bay facing the entrance, art no picture is named for draws the culture's fillers (chosen through PropLooks.faceted) by the same rule, and the free wall is what the pieces that stand there leave between windows, ways, beams and piers, on their own inner face (SidePieces.wall_parts(), a planned house's PropWallArt.house_parts()); a wall the words fill whole has no window on the room's side (the edge step's face fact `art`, kit_face.filled_with_art(), laid by side_kits.solid_panel()) and keeps its windows outside",
+   "sees": "where murals hang on an inside wall and how large: one picture a bay (a wall face split by its openings, posts, pilasters and piers), the picture of the set whose proportion best fits the bay, filling the bay's band or width, among equal fits the one hung least elsewhere so no picture hangs two or more times oftener than a free one that fits as well, never repeated side by side (a bay left plain when every picture it could hold hangs beside it), a large centrepiece on the wall facing the main entrance, nothing over a door, window, way, column or pilaster; the pictures are logical ids from a culture's set in data/props/rules.json kinds.mural.appearances, their proportions read from the picture files, and a bay too small for least_picture stays plain; a picture the words name hangs once a wall, in the middle of it or in the bay facing the entrance, art no picture is named for draws the culture's fillers (chosen through PropLooks.faceted) by the same rule, and the free wall is what the pieces that stand there leave between windows, ways, beams and piers, on their own inner face (SidePieces.wall_parts(), a planned house's PropWallArt.house_parts()); a wall the words fill whole has no window on the room's side (the edge step's face fact `art`, kit_face.filled_with_art(), laid by side_kits.solid_panel(), read by the game in PropWallArt.filled_with_art()) and keeps its windows outside",
    "stage": "shared numbers",
    "owner": "data/props/mural_layout.json",
    "record": "",
@@ -14218,10 +14423,11 @@
    "forbid": [],
    "guards": [
     "tests/test_lab_town.py",
-    "tests/murals_smoke.gd"
+    "tests/murals_smoke.gd",
+    "tests/test_art_walls.py"
    ],
-   "drawn_check": "tests/house_lab_town_smoke.gd _murals() checks every mural panel the house lab dumps is drawn in its picture's colour on the house, colonnaded hall and rock room fixtures; tools/house_lab/checks.py mural_faults() checks the laid murals against the bays recomputed from what is placed",
-   "ticket": "FEAT.633 slice 15; FIX.1231 (the game's wall art reads the same numbers)",
+   "drawn_check": "tests/murals_smoke.gd check_every_room() builds every room whose words give it wall art and checks each picture hangs on its wall, at its own shape, over no window or way and apart from its like",
+   "ticket": "FIX.1231",
    "state": "open"
   },
   {
@@ -15020,7 +15226,6 @@
    "bake/held_over_drops.py",
    "bake/land/hand.py",
    "bake/land/landform_field.py",
-   "bake/land/story.py",
    "bake/planes/mouth_setin.py",
    "bake/tools/cave_shell_census.py",
    "tools/arrow_census.py",
