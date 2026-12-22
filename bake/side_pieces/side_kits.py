@@ -676,6 +676,11 @@ def whole_file(file):
     return any(file == wall_kits.kit_file((row.get("files") or {}).get(piece, "")) for row in TABLE.values() for piece in row.get("whole") or ())
 
 
+def of_a_pair(face):
+    kit = str(face.get("kit", ""))
+    return bool(wall_kits.inside_kit(kit)) or wall_kits.is_inside(kit)
+
+
 def file_of(module, face, key, side, i, blind=None, drawn_by=None, paired=False):
     """The file a face's module is built of (RoomMaterials.dress_walls()): its walls' look's piece where it has one (dress_piece(): WallPieces), else
     its wall kit's piece where the kit stands in for the face's family (dress_in_kit(): a broken wall one of the kit's variants by the kit's share, else its
@@ -821,7 +826,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
             closed = any(f.get("under_rock") or f.get("art") for f in faces.values())
             own_at = next(j for j, item in enumerate(chosen) if item is own)
             owner_face = faces[own[1]]
-            chosen = [(k, f, rng, own[3], file_of(own[3], faces[f], g.key, own[1], i, closed, owner_face, True))
+            chosen = [(k, f, rng, own[3], file_of(own[3], faces[f], g.key, own[1], i, closed, owner_face, of_a_pair(faces[f])))
                       for k, f, rng, module, file in chosen]
             own = chosen[own_at]
         k, face, rng, module, file = own

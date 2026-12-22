@@ -633,6 +633,15 @@ class PairPieceRows(unittest.TestCase):
                 laid(rooms, edges, ground_of(lambda X, Y: np.full(X.shape, 10.0)))
         self.assertIn("wood_panel", str(caught.exception))
 
+    def test_a_cave_and_a_stated_dungeon_beside_a_pair_lay_their_own_module(self):
+        for far, pack in (({"family": "natural"}, "cavekit"), ({"family": "worked", "pack": "stated"}, "stated")):
+            with self.subTest(pack=pack):
+                rooms, edges, key = self.map_of(0)
+                edges[0] = dict(edges[0], kit_b=dict(self.pair_face("", True), kit="", face_kit="", cause="stone", **far))
+                _, result = laid(rooms, edges, ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+                self.assertTrue(result["pieces"].get(key))
+                self.assertTrue(sk.of_a_pair({"kit": "wood_panel"}) and sk.of_a_pair({"kit": "stone_house"}) and not sk.of_a_pair({"kit": ""}))
+
     def test_a_bare_outer_face_makes_both_sides_plain(self):
         sk.use({"edges": [], "kit_table": {key: {**value, "share": 1.0} for key, value in VARIANT_EDGE_TABLE.items()}})
         self.addCleanup(sk.use, {"edges": []})
