@@ -10,11 +10,12 @@ verification: {"test": "no retired name in use, joined tools unchanged, quick ga
 topic_plan: "self"
 fast_check: "tests/test_vocab_parity.py"
 deep_check: "tools/quick_gate.sh"
-implementers: ["9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "Scripts sweep", "mume-9e"]
 landed: "cb297ac247ed 2026-12-22"
 landed_work: "5201395f1799"
+implementers: ["9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "Scripts sweep", "mume-9e"]
+review: {"reviewer": "fresh indemma-reviewer agent a7e034ce28f1ebe59", "model": "opus", "day": "2026-12-22", "sha": "4d94045b67", "verdict": "hold", "check": ["test_model_census.py", "test_room_key_stable.py", "scripts_compile_smoke"], "remaining": "delete tools/model_usage_merge.py and its ruff_baseline row; run the release tests, test_door_fit, test_project_audit and long_frames_smoke once", "source": "side-session note FEAT.718-review-2026-12-22.md", "landed": "cb297ac247ed 2026-12-22", "holders": ["fresh indemma-reviewer agent a7e034ce28f1ebe59"], "topic": {}, "recorded_by": "72ac41ca-b99c-4a1e-ab1d-e227e0e85303"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
+stage_note: "Missing to close: the rest of the work: delete tools/model_usage_merge.py and its ruff_baseline row; run the release tests, test_door_fit, test_project_audit and long_frames_smoke once; a closing verdict (the review of 2026-12-22 by fresh indemma-reviewer agent a7e034ce28f1ebe59 says hold)"
 ---
 
 # FEAT.718 — Retire unused tools, join duplicate ones and remove finished proofs of concept
@@ -88,3 +89,16 @@ State: landed on main in the coordinator's prep/nobake2 package (merge 272fc9d9d
 ## Laptop use of the three uncertain tools 2026-12-22
 
 Searched this laptop's 4,066 Claude session logs (2026-09-04 to 2026-12-22) for commands that run the tools, not mentions. All three were used here, so all three stay; no new branch. - `tools/igpu_rerun.sh`: run at least ten times from 2026-09-30 to 2026-10-02 (rounds 2 to 4, the floor shader bisect and more). It is the only tool that compares commits on the Intel GPU; its ticket P.8 is superseded. - `tools/hud_probe.gd`: run on 2026-09-30 by `tools/igpu_rerun.sh` (output: stand 51.1 ms balanced, 43.9 ms performance). That script still starts it with `--hud`. - `tools/pipeline_cache_check.py`: run on 2026-10-29 on the kept cache folders and in the L6 cold and warm starts (all whole). `tests/test_pipeline_cache_check.py` covers it and the open FEAT.154 names it. No run of any of them was found after those dates. Gate record: package nobake1222i landed 4d94045b67. Its landing gate ran on c2163dabdb (4d94045b67 adds only the CHANGELOG entry) and passed: 23 of 23 Godot tests, 68 Python modules, with test_model_census.py (11 tests OK) and test_room_key_stable.py (13 tests OK). The review of 66f3e8e729 cannot be recorded for closing: 5201395f17 (a .uid file) landed after it. A fresh review of 4d94045b67 is under way.
+
+## Independent review 2026-12-22 · 4d94045b67 · fresh indemma-reviewer agent a7e034ce28f1ebe59
+
+- reviewer: fresh indemma-reviewer agent a7e034ce28f1ebe59
+- model: opus
+- day: 2026-12-22
+- sha: 4d94045b67
+- verdict: hold
+- check: test_model_census.py, test_room_key_stable.py, scripts_compile_smoke
+- remaining: delete tools/model_usage_merge.py and its ruff_baseline row; run the release tests, test_door_fit, test_project_audit and long_frames_smoke once
+- source: side-session note FEAT.718-review-2026-12-22.md
+- holders: fresh indemma-reviewer agent a7e034ce28f1ebe59
+- recorded_by: 72ac41ca-b99c-4a1e-ab1d-e227e0e85303
