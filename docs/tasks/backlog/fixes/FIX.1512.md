@@ -115,3 +115,7 @@ fix/carried-doubt-1222 on FIX.1511, by a worker and this session; not compiled o
 ## Two reviews 2026-12-22
 
 HOLD at cd849e7b17 by a fresh reviewer and by the Tests role: the two rules added after the build could name another thing (an unseen "get broad" and a sword; two pouches or helms of one name), a thing taken off was held for a whole fight, the wrong row left after a loss, a late list held everything. All mended in the next commit with the rows both asked for; both look again. MMapper always sends the full verb, by reading ItemLines.cpp. Left: Fill at a well goes away while in doubt without a word why; lists of a core without quiet reads.
+
+## Tests role, second look 2026-12-22
+
+The three earlier points are mended. One more must-fix, mended in the next commit: the windows are told when a command that moves things starts and ends (the shop kept the old word on a drawn row). The lines of a get all no longer count for a later get. MMapper ends an unanswered command as unknown after 15 s (ItemCommandTracker::expire), so nothing is held for good. Godot runs still to come.
