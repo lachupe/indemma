@@ -43,8 +43,12 @@ func both_packers(seed_folder: String) -> void:
 			check_eq(taken.room_table.leads(id, direction), told.room_table.leads(id, direction), "%s: %s %s leads" % [what, id, direction])
 	for map: MapCatalogue in [told, taken]:
 		var first: String = map.room_table.id_at(0)
-		check(is_same(map.layout.room_table, map.room_table) and map.layout.coordinate(first) == map.coordinate(first),
+		check(is_same(map.layout.room_table, map.room_table) and map.layout.mmapper_cell(first) == map.coordinate(first),
 			what + ": the layout made before the load reads the loaded table")
+		check_eq(map.layout.get(BakedLayout.WORLD_CELLS), map.room_table.cell_index(), what + ": a layout not laid out tells the map's cells")
+		var nowhere: Dictionary[Vector3i, Array] = {}
+		map.layout.set(BakedLayout.WORLD_CELLS, nowhere)
+		check(map.layout.rooms_at(MapLayout.WORLD, map.coordinate(first)).is_empty(), what + ": and one laid out tells its own")
 
 func edits() -> void:
 	check_eq(read_packed(SEEDS[2]).room_table.rooms_at(Vector3i(4, 5, 0)), ["1", "2", "4"] as Array[String], "rooms of one cell keep the map's order")
@@ -76,15 +80,17 @@ func refused_files() -> void:
 	var hash: String = MapCatalogue.seed_hash(MapSeed.read_files(SEEDS[0]))
 	refused(good, "0".repeat(64), "a file of another seed")
 	var wrong: Dictionary = read_text(SEEDS[0]).room_table.pack()
+	var right: Dictionary = wrong.duplicate()
 	wrong["targets"] = "no numbers"
-	for change: Dictionary in [{"version": RoomTable.VERSION + 1}, {"rules": RoomTable.RULES + 1}, {}, {"map_version": "", "markers": []}]:
+	for change: Dictionary in [{"version": RoomTable.VERSION + 1}, {"rules": RoomTable.RULES + 1}, {}, {"map_version": ""},
+			{"map_version": "", "markers": []}]:
 		var head: Dictionary = {"format": RoomTable.FORMAT, "version": RoomTable.VERSION, "rules": RoomTable.RULES, "seed": hash}
 		head.merge(change, true)
 		var path: String = test_path("room_table_refused.var")
 		var file := FileAccess.open_compressed(path, FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
 		file.store_var(head)
-		if change.has("markers"):
-			file.store_var(wrong)
+		if change.has("map_version"):
+			file.store_var(wrong if change.has("markers") else right)
 		file.close()
 		refused(path, hash, "a file with %s" % (str(change) if not change.is_empty() else "a head and no table"))
 	check(not RoomTable.new().take_file(good, hash).is_empty(), "and the good file is taken")

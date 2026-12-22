@@ -14,10 +14,13 @@ const NOBODY: Array = []
 const TOWN_TERRAIN: Array[String] = ["CITY", "INDOORS", "ROAD"]
 
 var room_table: RoomTable
-var _world_cells: Dictionary[Vector3i, Array] = {}:
+var _world_cells: Dictionary[Vector3i, Array]:
+	get:
+		return _laid_cells if _cells_laid else _unlaid_cells()
 	set(value):
-		_world_cells = value
+		_laid_cells = value
 		_cells_laid = true
+var _laid_cells: Dictionary[Vector3i, Array] = {}
 var _cells_laid: bool = false
 var _table_cells: Dictionary[Vector3i, Array] = {}
 var _table_cells_for: int = -1
@@ -179,7 +182,7 @@ func rooms_at(frame: StringName, cell: Vector3i) -> Array:
 	if frame == WORLD:
 		if not _cells_laid:
 			return room_table.rooms_at(cell)
-		return _world_cells[cell] if _world_cells.has(cell) else NOBODY
+		return _laid_cells[cell] if _laid_cells.has(cell) else NOBODY
 	if not frames.cells.has(frame):
 		return NOBODY
 	var here: Dictionary = frames.cells[frame]
@@ -190,7 +193,7 @@ const BESIDE_OVERLAP: float = 0.25
 
 func index_of(frame: StringName) -> Dictionary:
 	if frame == WORLD:
-		return _world_cells if _cells_laid else _unlaid_cells()
+		return _world_cells
 	return frames.cells.get(frame, {})
 
 func _unlaid_cells() -> Dictionary[Vector3i, Array]:
@@ -269,7 +272,7 @@ func is_free(rect: Rect2, frame: StringName, storey: int, except: Array = [], li
 
 func index_world_without(held: Dictionary[String, StringName]) -> void:
 	if held.is_empty():
-		_world_cells = {}
+		_laid_cells = {}
 		_cells_laid = false
 		return
 	_world_cells = room_table.cell_index()
@@ -282,9 +285,9 @@ func index_world_without(held: Dictionary[String, StringName]) -> void:
 			if not held.has(room):
 				left.append(room)
 		if left.is_empty():
-			_world_cells.erase(cell)
+			_laid_cells.erase(cell)
 		else:
-			_world_cells[cell] = left
+			_laid_cells[cell] = left
 
 func own_world_cells() -> Dictionary:
 	if not _cells_laid:
