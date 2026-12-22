@@ -256,6 +256,7 @@ def _hydrate_layout(given, land=None):
         layout_land.use_land(layout, _surface_of_doc(given["surface"]).sampler())
     elif given.get("land") and given["land"].get("rows"):
         layout_land.use_land(layout, GridSampler(given["land"]))
+    catalogue.props["dry_rooms"] = overlay_load.dry_rooms(overlay_data(given))
     overlay = overlay_load.make_overlay(overlay_data(given), found=given.get("found") or {})
     readers = layout_emit.Readers(catalogue, overlay, layout)
     emit = layout_emit.Emit(catalogue, overlay, readers)

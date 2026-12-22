@@ -48,6 +48,8 @@ const DOOR_SIZE_RANGE := Vector2(0.25, 2.0)
 const KEYED_FIELDS: Array[String] = ["boundaries", "door_leaves", "door_looks", "door_sizes", "one_sided_doors", "side_kinds", "place", "fingerprints", "portals"]
 const ITEM_KINDS: Array[String] = ["baked", "reading", "list", "hand", "seed", "exit", "spot", "slot"]
 
+const WATER_DRY: Array[String] = ["land", "bed", "water"]
+
 const TERRAINS: Array[String] = [
 	"FIELD", "FOREST", "HILLS", "WATER", "ROAD", "MOUNTAINS", "INDOORS", "CITY",
 	"BRUSH", "SHALLOW", "TUNNEL", "CAVERN", "UNDERWATER", "RAPIDS",
@@ -111,6 +113,7 @@ const FIELDS: Dictionary = {
 	"scale": "room_scale",
 	"relief_scale": "relief_scale",
 	"water_pace": "water_pace",
+	"water_dry": "water_dry",
 	"waterfall": "waterfall",
 	"mist": "mist",
 	"lamp": "lamp",
@@ -736,6 +739,13 @@ static func valid_value(kind: String, value: Variant) -> bool:
 						return false
 				value = (value as Dictionary).get("pace")
 			return finite_number(value) and float(value) >= 0.0 and float(value) <= 4.0
+		"water_dry":
+			if not value is Dictionary or not (value as Dictionary).get("ground") is String or not (value as Dictionary)["ground"] in WATER_DRY:
+				return false
+			for part: Variant in value:
+				if not part in ["ground", "origin", "evidence"] or not value[part] is String:
+					return false
+			return true
 		"landmark":
 			if not value is Dictionary or not value.get("family") is String:
 				return false

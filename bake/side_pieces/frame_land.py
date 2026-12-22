@@ -1277,7 +1277,7 @@ def main(argv=None):
     side_kits.use(table)
     ids = {rid for f in (table.get("frames") or {}).values() for rid in f["rooms"]}
     wanted = wanted_rooms(table)
-    base = pw.load_world(args.map, {rid: 0.0 for rid in ids | wanted}, args.overlays, None, landform_field.hill_of(args.world))
+    base = pw.load_world(args.map, {rid: 0.0 for rid in ids | wanted}, args.overlays, None, *landform_field.hill_and_dry(args.world))
     print(census(run(table, base["rooms"], args.world, base["rooms"], args.out, args.overlays, works=earthworks_spec.on_map(args.map, args.overlays))))
     return 0
 

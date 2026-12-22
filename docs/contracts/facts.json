@@ -4383,7 +4383,7 @@
   },
   {
    "id": "room.water",
-   "sees": "whether a room is water, and which kind: still, deep, wadeable, under (S3)",
+   "sees": "which terrains are water, and which kind: still, deep, wadeable, under (S3); whether one room keeps its water is room.floor_laid's (its water_terrain), the layout alone reads MUME's terrain for it",
    "stage": "1-2 hand and found layer",
    "owner": "data/vocab/terrain_kinds.json",
    "record": "data/vocab/terrain_kinds.json (water, water_and_under, water_still, open_water, water_deep_and_under)",
@@ -4425,6 +4425,75 @@
       "src/shared/map/space_schema.gd"
      ],
      "removed_by": "FIX.800 step 5 widened to the water tuples; a set that differs on purpose gets a named set in terrain_kinds.json (afloat, banked, shores, no_cover)"
+    },
+    {
+     "pattern": "(field\\([^()\\n]*[\"']terrain[\"'][^()\\n]*\\)|terrain_of\\([^()\\n]*\\)|[^_\\w]terrain\\(\\w+, \\w+\\))\\)? *(not in|in|==|!=) [\"']?\\(?(p\\.|RoomHedges\\.|vocab\\.terrain\\([\"']|Vocab\\.terrain\\([\"'])?(WATER|WET|HEDGE_WET|AFLOAT|BANKED|SWUM|REACH_T|SHALLOW|RAPIDS|wet\\b|water|open_water)",
+     "allow": [
+      "bake/room_rules/room_facts/floor.py",
+      "bake/room_rules/settle_input.py",
+      "tools/found_gd/rooms/place_floor.gd",
+      "bake/layout_py/map_layout.py",
+      "bake/layout_py/elevation_read.py",
+      "bake/layout_py/room_positions.py",
+      "bake/layout_py/water_flow.py",
+      "src/shared/map/map_layout.gd",
+      "src/shared/map/height/elevation_read.gd",
+      "tools/found_gd/layout/rule_settings.gd",
+      "tools/found_gd/layout/space_elevation.gd",
+      "tools/found_gd/ground/water_flow.gd",
+      "src/runtime/map/flee_risk.gd",
+      "bake/layout_py/layout_facts.py",
+      "tools/found_gd/layout/storeys.gd"
+     ],
+     "known": [
+      "bake/edges/frames.py",
+      "bake/ways/deck_ends.py",
+      "bake/ways/kinds.py",
+      "src/runtime/ground/drawn_ground.gd",
+      "tools/found_gd/ground/sea_level.gd",
+      "tools/found_gd/ways/room_ways.gd",
+      "tools/rim_rocks_census.gd",
+      "tools/room_mobs.gd",
+      "tools/sky_capture.gd",
+      "tools/water_depth_probe.gd"
+     ],
+     "removed_by": "FIX.1347 (Floors.water_terrain, PlaceFloor.water_terrain, BakedRooms.water_terrain); the layout and what the player is told of MUME's own terrain are allowed",
+     "sample": [
+      "\tif catalogue.field(id, \"terrain\", \"\") in Vocab.terrain(\"water\"):",
+      "    if terrain(w, rid) in WATERY:"
+     ]
+    },
+    {
+     "pattern": "(\\.get\\(['\"]terrain['\"][^()\\n]*\\)|\\[['\"]terrain['\"]\\]) *(not in|in|==|!=) [\"']?\\(?(p\\.|RoomHedges\\.|vocab\\.terrain\\([\"']|Vocab\\.terrain\\([\"'])?(WATER|WET|HEDGE_WET|AFLOAT|BANKED|SWUM|REACH_T|SHALLOW|RAPIDS|wet\\b|water|open_water)",
+     "paths": [
+      "bake/planes/instance_rules.py",
+      "bake/planes/side_kinds.py",
+      "bake/props/*.py",
+      "bake/inputs/*.py",
+      "bake/side_pieces/*.py",
+      "bake/side_plan/*.py",
+      "bake/coarse_plan/*.py",
+      "bake/surface/cover_stage.py",
+      "bake/water/marsh.py"
+     ],
+     "allow": [
+      "bake/planes/side_kinds.py",
+      "bake/surface/cover_stage.py",
+      "bake/water/marsh.py",
+      "bake/coarse_plan/plan_world.py",
+      "bake/coarse_plan/coarse_bodies.py",
+      "bake/side_pieces/city_ring.py",
+      "bake/side_pieces/side_rim.py"
+     ],
+     "known": [
+      "bake/inputs/readings_sides.py",
+      "bake/planes/instance_rules.py",
+      "bake/props/decide.py"
+     ],
+     "removed_by": "FIX.1347: a reader of the map file asks dry_ground.laid() for its rooms (the allowed ones do)",
+     "sample": [
+      "    if room.get('terrain') in WATER:"
+     ]
     }
    ],
    "guards": [],
@@ -13147,30 +13216,36 @@
   },
   {
    "id": "room.floor_laid",
-   "sees": "whether a room indoors stands on a laid floor or on the land (its natural terrain, a place's ground): a room whose materials name a floor look (the hand's or the reading's floor_look) stands on that laid floor in any space, never the land; else the place-floor reading (its name, its neighbours' terrain, a built space)",
-   "stage": "1 layout (GDScript)",
-   "owner": "tools/found_gd/rooms/place_floor.gd:natural_terrain",
-   "record": "data/world/rooms.json.gz rooms.*.floor_terrain, natural_terrain, natural_ground",
+   "sees": "what ground a room is laid as: a built floor, the land (its natural terrain, a place's ground), or the land beside it where MUME calls it water and its words or the hand state it dry (water_dry: land, or a river's dry bed); a room whose materials name a floor look (the hand's or the reading's floor_look) stands on that laid floor in any space, never the land; else the place-floor reading (its name, its neighbours' terrain, a built space)",
+   "stage": "3 bake Python",
+   "owner": "bake/room_rules/room_facts/floor.py:natural_terrain",
+   "record": "data/world/rooms.json.gz rooms.*.floor_terrain, natural_terrain, natural_ground; data/world/heights.json dry_ground (the dry rooms, for the bake's readers of the map file)",
    "readers": [
     "tools/found_gd/rooms/room_look.gd",
     "bake/layout_rooms/layout_emit.py",
     "bake/room_rules/settle_input.py",
     "tools/found_gd/ground/ground_choice.gd",
-    "src/runtime/rooms/map_room_view.gd"
+    "src/runtime/rooms/map_room_view.gd",
+    "src/shared/map/baked_rooms.gd",
+    "bake/shared/dry_ground.py",
+    "bake/land/fine.py",
+    "bake/surface/land_compile.py"
    ],
    "mirrors": [
     {
-     "file": "bake/room_rules/room_facts/floor.py",
-     "of": "tools/found_gd/rooms/place_floor.gd",
+     "file": "tools/found_gd/rooms/place_floor.gd",
+     "of": "bake/room_rules/room_facts/floor.py",
      "parity": "tests/test_laid_floors.py"
     }
    ],
    "forbid": [],
    "guards": [
     "tests/place_floor_smoke.gd",
-    "tests/test_laid_floors.py"
+    "tests/test_laid_floors.py",
+    "tests/test_dry_ground.py",
+    "tests/dry_ground_smoke.gd"
    ],
-   "drawn_check": "tests/place_floor_smoke.gd (builds the made-up instance rooms and reads the terrain type their floor is drawn as)",
+   "drawn_check": "tests/place_floor_smoke.gd (builds the made-up instance rooms and reads the terrain type their floor is drawn as); tests/dry_ground_smoke.gd (a stated-dry room is walked as land, the river beside it is waded)",
    "ticket": "MAPEDIT.1436",
    "state": "open"
   },

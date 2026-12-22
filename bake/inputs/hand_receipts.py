@@ -50,7 +50,7 @@ ROOM_FIELD_ANSWERS = {
                                             "palette", "saturation", "mist", "particles", "ground_cover", "looks_out", "gloom", "eyes",
                                             "cobwebs", "curated", "ceiling_rise", "ceiling_hall", "ceiling_unseen", "dome")},
     **{field: ("open", LAND) for field in ("tree_scale", "vegetation", "variant", "canopy", "tree_height", "dead_trees", "filler",
-                                           "snow", "land", "relief_scale", "scale", "water_pace", "waterfall", "waterfront",
+                                           "snow", "land", "relief_scale", "scale", "water_pace", "water_dry", "waterfall", "waterfront",
                                            "town_edge", "envelope")},
     **{field: ("open", PROPS) for field in ("props", "add", "baked_props", "remove", "accents", "place", "landmark")},
 }

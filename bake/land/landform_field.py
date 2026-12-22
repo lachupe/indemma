@@ -56,7 +56,7 @@ import json
 import os
 from typing import NamedTuple
 
-from bake.shared import solver
+from bake.shared import dry_ground, solver
 from bake.shared.common import PROJECT
 from bake.shared.grid import STEEP_MIN, STEP_MAX
 
@@ -89,6 +89,7 @@ class Land(NamedTuple):
     crests: list = []       # [{"line": [str], "rooms": {str: crest row}, ...}] (tools/land_crest.py; bake/planes/crest_planes.py lays them)
     saddles: list = []      # [{"top", "crossing" (str), "members" (the chain's room ids), "seat", "up", "down"}] (tools/land_crest.py saddles())
     perches: dict | None = None
+    dry: dict | None = None
 
 
 def _ids(xs):
@@ -107,7 +108,8 @@ def from_docs(groups, rooms):
               for c in (groups or {}).get("crest") or () if c.get("line")]
     saddles = [dict(s, top=str(s["top"]), crossing=str(s["crossing"])) for s in (groups or {}).get("saddle") or ()]
     perches = {str(k): v for k, v in ((groups or {}).get("perch") or {}).items()}
-    return Land(hills, {str(k): v for k, v in ((rooms or {}).get("rooms") or {}).items()}, canyons, crests, saddles, perches)
+    return Land(hills, {str(k): v for k, v in ((rooms or {}).get("rooms") or {}).items()}, canyons, crests, saddles, perches,
+                (groups or {}).get(dry_ground.RECORD) or {})
 
 
 def load(world_dir):
@@ -123,8 +125,9 @@ def hill_rooms(land):
     return {i for h in land.hills for i in h["members"]}
 
 
-def hill_of(world_dir):
-    return hill_rooms(load(world_dir))
+def hill_and_dry(world_dir):
+    land = load(world_dir)
+    return hill_rooms(land), land.dry or {}
 
 
 def side_forms(land):

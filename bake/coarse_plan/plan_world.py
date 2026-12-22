@@ -9,6 +9,7 @@ from collections import defaultdict
 from bake.surface import desolation
 from bake.rooms import drawn_sides
 from bake.side_plan import side_stand as sstand
+from bake.shared import dry_ground
 from bake.shared import grid
 from bake.shared import vocab
 
@@ -240,10 +241,10 @@ def both_say_hedge(rooms, a, b, side, kinds=("", "")):
     said = [bool(WORDS["hedge"].search(side_sentences(rooms[r].get("text"), d) + " " + (rooms[r].get("name") or "").lower()))
             for r, d in ((a, side), (b, opp))]
     return any(said) and all(said[i] or kinds[i] == "hedge" for i in (0, 1))
-def load_world(map_path, floors, overlays_dir, drawn, hill):
+def load_world(map_path, floors, overlays_dir, drawn, hill, dry):
     """The world of the pass from the bake's own files: the MMapper map (cells, terrain, text), `floors` (room id -> floor, and so which rooms
     stand on the world's land: bake/inputs/spaces.py land_floors()), regions.json (region by area, filler, biome), the hand's rooms (land_hand ridges,
-    massifs) and the landmarks. `hill`: the rooms of hill land (bake/land/landform_field.py hill_rooms()). `drawn`: the edge bake's `world`
+    massifs) and the landmarks. `hill`: the rooms of hill land, `dry`: the rooms of water stated dry (bake/land/landform_field.py hill_and_dry()). `drawn`: the edge bake's `world`
     (FrameGeometry.world_moved(): the world's rooms the game draws off their MMapper cell); such a room stands where it is drawn (drawn_at())."""
     from bake.shared import keyed_table, mapxml
     from bake.inputs import room_reading as rr
@@ -264,6 +265,8 @@ def load_world(map_path, floors, overlays_dir, drawn, hill):
         if rid in rooms:
             drawn_at(rooms[rid], row)
 
+    rooms = dry_ground.laid(rooms, dry)
+
     from bake.inputs import hand_layers
     hand = set()
     for ridge in hand_layers.read("land").get("ridges") or []:
@@ -278,7 +281,7 @@ def load_world(map_path, floors, overlays_dir, drawn, hill):
     world["hill"] = set(hill) & set(rooms)
     from bake.water import marsh
     world["marsh"] = marsh.marsh_rooms({rid: {"terrain": r["terrain"], "name": r["name"], "desc": r.get("text") or "", "x": r["x"], "y": r["y"],
-                                              "z": r["z"]} for rid, r in rooms.items()}) & set(rooms)
+                                              "z": r["z"], "dry_ground": r.get("dry_ground")} for rid, r in rooms.items()}) & set(rooms)
     return world
 FULL = 0.999
 def drawn_at(room, row):

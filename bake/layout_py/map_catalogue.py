@@ -298,7 +298,7 @@ class Catalogue:
         made = GodotObject("MapCatalogue", {
             "rooms": self.rooms, "server_ids": self.server_ids, "cells": self.cells, "source_path": self.source_path,
             "bake_folder": "", "xml_version": self.xml_version, "error": "", "warnings": self.warnings,
-            "load_ms": 0, "place_floors": None, "open_skies": {}, "house_floors": {}, "rock_floors": {}, "laid_floors": {},
+            "load_ms": 0, "place_floors": None, "open_skies": {}, "house_floors": {}, "rock_floors": {}, "laid_floors": {}, "dry_rooms": {},
             "place_floor_lock": native("Mutex"), "_city_streets": None, "_city_lock": native("Mutex"), "markers": self.markers,
             "mob_marks": self.mob_marks, "layout": None, "discovery": None, "discovery_lock": native("Mutex"), "maze": None,
             "lineage_state": self.lineage_state, "lineage_why": self.lineage_why, "unresolved_keys": self.unresolved_keys,
