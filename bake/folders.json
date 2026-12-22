@@ -962,6 +962,7 @@
     "bake.ways.wall_pieces",
     "bake.ways.way_encode",
     "bake.ways.way_export",
+    "bake.ways.way_receipts",
     "bake.ways.way_heights",
     "bake.ways.way_refusals",
     "bake.ways.way_records",
