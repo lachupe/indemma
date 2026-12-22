@@ -15,6 +15,7 @@ landed: "db056fd04385 2026-12-19"
 stage: "shots"
 branch: "fix/1233-down-way-floor-opening-1219@e8389c8967b9948c0f6d855c12053c3a834a090b"
 stage_note: "Verifier \u00b7 visual \u00b7 Top of an Enormous Yew (118101) and similar rooms show a visible opening in their floor for a down climb drawn below \u00b7 capture --queue"
+requests: ["11a326afc443f2b094d41791ff5dc51a", "15d0d61b64fb4cd75615dc24029e1cbb", "MAPEDIT.1407"]
 ---
 
 # FIX.1233 — A way down whose climb is drawn in the room below shows no opening in its own floor (118101 Top of an Enormous Yew, MAPEDIT.1407)
@@ -80,3 +81,7 @@ Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you 
 ## Left open by the review 2026-12-22
 
 118101 and 60219 have an opening in today's records. Missing: whether the cave shell really cuts 104838's opening (a shell-cut end, not arrow-only); the rule test over the bake's own records; pictures from the cameras stored in requests 11a326af and 15d0d61b. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
+
+## Request link 2026-12-22
+
+two requests the intake held for this ticket, and the report its request quotes (requests 11a326afc443f2b094d41791ff5dc51a, 15d0d61b64fb4cd75615dc24029e1cbb, MAPEDIT.1407)
