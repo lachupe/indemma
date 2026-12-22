@@ -65,3 +65,7 @@ Who writes warm_kinds.json's needs: the census, from each owner's warm_drawn() e
 - remaining: none of the smokes run yet (bake freeze); the census (tools/warm_kinds.sh write and --check, warm_kinds_smoke) in the same branch after PERF.126's census; the measured number: one first start per land light on the test machine, pipeline compiles counted
 - source: <storage>/topics/shaders-1221/190-review-r2.md
 - recorded_by: 6046e22c-8cfd-419c-b4c0-1a2dccc455f2
+
+## Reviews 2026-12-22
+
+Fixer a68f24ab: d9ffaef37e, fix round adcb004d3e. Review r1 (Opus high, agent a1a42f24) and r2 (Opus xhigh fresh, agent ad16e598): FIX FIRST on d9ffaef37e (warm_pick_smoke failed headless; F1 the first Graphics change after a start was released, not held, a hole for water and atmosphere since PERF.133; F3 a preset clearing the land under a held atmosphere drew the other land; A rings built unlit then swapped), LAND on adcb004d3e. Known, not blocking: N1 (r1) MapLighting lives from boot, so a Graphics change in the menu before the first map load is held and that start may compile both lands (no compile in play). Owed before hand-over: the census in this branch after PERF.126's, one run of warm_pick_smoke, lighting_smoke, variance_smoke, warm_kinds_smoke, and the measured number (one first start per land light, pipeline compiles counted). Merge onto FIX.1418: one generated-table conflict (python3 tools/facts.py table --write).
