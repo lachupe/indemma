@@ -116,8 +116,9 @@ replacing a pack is a change in one place:
   The game draws all levels with the full model's materials, so the tool puts a far card's picture on the full model's sheet,
   gives each level the full model's material names and moves the two sides of a card apart (FIX.1395). The sizes on the screen at
   which the levels change are `NatureMeshes.LEVEL_PIXELS`. The game adds nothing behind the authored levels, so the last one must
-  be light (at most 300 triangles) and show the whole plant: a few crossed cards with the plant's own picture. Hazel's and
-  juniper's cards are drawn from their own full models (FIX.1413). Look at them as the game builds them:
+  be light (at most 300 triangles) and show the whole plant, gaps included: many small single-sheet cards, each drawn from the
+  leaves it stands for and facing as they do, as for the four Tevy shrubs (FIX.1413). A few big crossed cards show dark lines
+  where they meet and a spike when seen edge-on. Look at them as the game builds them:
   `tools/bush_lineup.gd --levels=PIECE,...`, never at the raw files.
 - `TownKit` (`src/runtime/rooms/town_kit.gd`): the town pack's pieces where it is installed, dressed stone where not.
 - `WallKitRule` (`tools/found_gd/rooms/wall_kit_rule.gd`): `KITS` under `assets/wallkits/<dir>/` (dwarven, dwarven_defiled,

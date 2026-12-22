@@ -95,7 +95,8 @@ def corners(model, primitive, attribute):
 
 
 def extent(model):
-    points = [model.read(p["attributes"]["POSITION"]) for p in model.primitives()]
+    points = [model.read(primitive["attributes"]["POSITION"]) * node.get("scale", [1, 1, 1]) + node.get("translation", [0, 0, 0])
+              for node in model.doc["nodes"] if "mesh" in node for primitive in model.doc["meshes"][node["mesh"]]["primitives"]]
     return float(np.ptp(np.concatenate(points), axis=0).max())
 
 
