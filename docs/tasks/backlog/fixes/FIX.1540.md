@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-22
+
+CameraController.saved_view() writes the high view's zoom as it stands (seen: 1661.53), restore_view() clamps it to 400.0, while the rig lets the map go out to 12000 (startup_watch.gd). So a profile changed or loaded again brings the camera nearer than it was left. Seen in tests/capture_console_smoke.gd: '#discovery keeps the view and every character setting' and '#discovery off leaves the view and the character settings as they were' (red on fix/crown-dots-1346 at 8029ebd071, 2026-12-22 11:11, and on merge/client-1222; both hold prep/afterbake-1222). The clamp is from before 2026-12-01. Not known: whether the test is red on main alone, and what sets 1661 in that run. Done when saving and restoring use one limit with one owner and capture_console_smoke is green.
