@@ -32,6 +32,8 @@ static func flagged(arguments: PackedStringArray) -> String:
 				return word
 	return ""
 
-static func for_run(arguments: PackedStringArray) -> String:
+static func for_run(arguments: PackedStringArray, cfg: String = GraphicsSettings.CFG) -> String:
 	var word: String = flagged(arguments)
-	return word if not word.is_empty() else GraphicsSettings.live_anti_aliasing()
+	if not word.is_empty():
+		return word
+	return GraphicsSettings.live_anti_aliasing() if cfg == GraphicsSettings.CFG else GraphicsSettings.anti_aliasing_in(cfg)

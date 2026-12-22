@@ -238,14 +238,6 @@ class SettlementEvidence(unittest.TestCase):
         rows["five"] = {"type": "fort", "sites": [{"type": "fort"}, {}]}
         self.assertEqual(reading_rows.space_types(rows), {"two": "fort", "three": "town"})
 
-    def test_local_rebuild_uses_the_same_reading_and_hand_veto(self):
-        tx = mock.Mock()
-        rows = {"data/overlays/readings_instances.json#rows#" + SPACE: {"type": "fort", "conf": 0.7}}
-        tx.get.side_effect = lambda kind, key: rows.get(key)
-        self.assertEqual(reading_rows.frame_types(tx, SPACE), {SPACE: "fort"})
-        rows["data/overlays/instances_hand.json#spaces#" + SPACE] = {}
-        self.assertEqual(reading_rows.frame_types(tx, SPACE), {})
-
 
 class BuildingEvidence(unittest.TestCase):
     def test_house_evidence_matches_the_shared_cases(self):

@@ -857,8 +857,8 @@
 			"rooms": [
 				"6969"
 			],
-			"height": 6.0,
-			"reason": "2026-12-01: 6.0 (was 9.8). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the rapids under the great fall: 9.80 to 6.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: FIX.308 / MAPEDIT.903 step 1 (the user, 2026-11-29, Cities Icons: \"retire the model and i guess prepare the valley according to the lore\"; depth \"try to make it higher\"; the water is lowered, never the banks raised, ADR 0033 and ADR 0171): the South Fork runs downhill westward round the Ford (7181 14.3 down to 7135 13.85, 0.05 a room; the solve had it climb 7068 12.94 to 7065 14.0 and fall 3.2 at 7065->7064, one cell upstream of its fall), the great fall at the Roaring Waterfall 7136 (LM.rivendell-falls: 7135 to 6969, drop 4.0) and the Rapids a real step (6969 to 6945, drop 1.2); the rim rooms (HS.60-72) keep their floors. 6969 Rapids in the River Bruinen: 9.8, the foot of the great fall and the top of the rapids (was 10.5). Undo: put the height back to 10.5. The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 6969 Rapids in the River Bruinen (385,-76), where the river leaves the valley westward, level with the South Fork below it (6944, 10.5; baked 12.1, over it).",
+			"height": 8.5,
+			"reason": "2026-12-21: 8.5 (was 6.0). MAPEDIT.1367 (the user: \"hanging rivendell bridge and huge cliffs around. The city is quite invisile from the outside. May be the river does not have to be that low?\"; 2026-12-11: raise the river a bit): the South Fork in the gorge stands higher again, tapering to the Meeting of the Forks 6303, which keeps 4.4; every bank stays above it. Undo: put 6.0 back. Before: 2026-12-01: 6.0 (was 9.8). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the rapids under the great fall: 9.80 to 6.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: FIX.308 / MAPEDIT.903 step 1 (the user, 2026-11-29, Cities Icons: \"retire the model and i guess prepare the valley according to the lore\"; depth \"try to make it higher\"; the water is lowered, never the banks raised, ADR 0033 and ADR 0171): the South Fork runs downhill westward round the Ford (7181 14.3 down to 7135 13.85, 0.05 a room; the solve had it climb 7068 12.94 to 7065 14.0 and fall 3.2 at 7065->7064, one cell upstream of its fall), the great fall at the Roaring Waterfall 7136 (LM.rivendell-falls: 7135 to 6969, drop 4.0) and the Rapids a real step (6969 to 6945, drop 1.2); the rim rooms (HS.60-72) keep their floors. 6969 Rapids in the River Bruinen: 9.8, the foot of the great fall and the top of the rapids (was 10.5). Undo: put the height back to 10.5. The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 6969 Rapids in the River Bruinen (385,-76), where the river leaves the valley westward, level with the South Fork below it (6944, 10.5; baked 12.1, over it).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -869,8 +869,8 @@
 			"rooms": [
 				"6945"
 			],
-			"height": 4.8,
-			"reason": "2026-12-01: 4.8 (was 8.6). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: FIX.308 / MAPEDIT.903 step 1 (the user, 2026-11-29, Cities Icons: \"retire the model and i guess prepare the valley according to the lore\"; depth \"try to make it higher\"; the water is lowered, never the banks raised, ADR 0033 and ADR 0171): the South Fork runs downhill westward round the Ford (7181 14.3 down to 7135 13.85, 0.05 a room; the solve had it climb 7068 12.94 to 7065 14.0 and fall 3.2 at 7065->7064, one cell upstream of its fall), the great fall at the Roaring Waterfall 7136 (LM.rivendell-falls: 7135 to 6969, drop 4.0) and the Rapids a real step (6969 to 6945, drop 1.2); the rim rooms (HS.60-72) keep their floors. 6945 River Bruinen: 8.6, the foot of the rapids (was 10.5); the reach downstream is let down to it, over the Meeting of the Forks 6303 (8.2). Undo: put the height back to 10.5. The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 6945 River Bruinen (385,-77), below the rapids (baked 12.1, over 6944 10.5 downstream).",
+			"height": 7.3,
+			"reason": "2026-12-21: 7.3 (was 4.8). MAPEDIT.1367 (the user: \"hanging rivendell bridge and huge cliffs around. The city is quite invisile from the outside. May be the river does not have to be that low?\"; 2026-12-11: raise the river a bit): the South Fork in the gorge stands higher again, tapering to the Meeting of the Forks 6303, which keeps 4.4; every bank stays above it. Undo: put 4.8 back. Before: 2026-12-01: 4.8 (was 8.6). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: FIX.308 / MAPEDIT.903 step 1 (the user, 2026-11-29, Cities Icons: \"retire the model and i guess prepare the valley according to the lore\"; depth \"try to make it higher\"; the water is lowered, never the banks raised, ADR 0033 and ADR 0171): the South Fork runs downhill westward round the Ford (7181 14.3 down to 7135 13.85, 0.05 a room; the solve had it climb 7068 12.94 to 7065 14.0 and fall 3.2 at 7065->7064, one cell upstream of its fall), the great fall at the Roaring Waterfall 7136 (LM.rivendell-falls: 7135 to 6969, drop 4.0) and the Rapids a real step (6969 to 6945, drop 1.2); the rim rooms (HS.60-72) keep their floors. 6945 River Bruinen: 8.6, the foot of the rapids (was 10.5); the reach downstream is let down to it, over the Meeting of the Forks 6303 (8.2). Undo: put the height back to 10.5. The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 6945 River Bruinen (385,-77), below the rapids (baked 12.1, over 6944 10.5 downstream).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -2672,32 +2672,6 @@
 			"made": "2026-11-22"
 		},
 		{
-			"id": "HS.704",
-			"kind": "above",
-			"rooms": [
-				"4301",
-				"117838"
-			],
-			"by_at_least": -0.5,
-			"request": "MAPEDIT.721",
-			"reason": "MAPEDIT.721 (the user, 2026-11-14, at Wet Grasslands 4296: \"this whole western raising mountain (this room, SW of northern room, NW in southern room) is a mistake, it should be already the edge of the marsh\"; 4296: \"the ground ... seems to gently slope down toward the marsh\" (west), Edge of Marsh 4297: \"To the east, the land rises slightly\"): Wet Trail 117838 (\"here passes through a low area and consequently becomes very muddy. Several shallow ditches enter the marshes to the east\") stood 3.4, the top of the ramp: at most 0.5 over Muddy Ditches 4301, the marsh's edge (HS.703). Fix/ground-bumps, 2026-11-22. Undo: drop this statement",
-			"author": "the user",
-			"made": "2026-11-22"
-		},
-		{
-			"id": "HS.705",
-			"kind": "above",
-			"rooms": [
-				"4302",
-				"117839"
-			],
-			"by_at_least": -0.5,
-			"request": "MAPEDIT.721",
-			"reason": "MAPEDIT.721 (the user, 2026-11-14, at Wet Grasslands 4296: \"this whole western raising mountain (this room, SW of northern room, NW in southern room) is a mistake, it should be already the edge of the marsh\"; 4296: \"the ground ... seems to gently slope down toward the marsh\" (west), Edge of Marsh 4297: \"To the east, the land rises slightly\"): Wet Trail 117839 (\"pressed flush against the western border of the Midgewater Marshes. In many places, the reeds and sedges of the marsh actually intrude upon the trail\") at most 0.5 over Murky Lake 4302 (HS.703). Fix/ground-bumps, 2026-11-22. Undo: drop this statement",
-			"author": "the user",
-			"made": "2026-11-22"
-		},
-		{
 			"id": "HS.706",
 			"kind": "above",
 			"rooms": [
@@ -3638,13 +3612,15 @@
 			"request": "MAPEDIT.1208"
 		},
 		{
-			"id": "HS.822",
-			"kind": "level", "anchor": "11923",
-			"rooms": ["11897", "11923"],
-			"reason": "MAPEDIT.1106 (the user, at Before a Wooden Bridge 11897: \"to previous ticket. landing to this room, It should be lifted a bit, water removed and bdige got to lead to it.\") and MAPEDIT.1105 (at Bridge across the Mitheithel 11924: \"the bridge needs some landing into the room it goes in. Right now it just hangs there\"): the bridge 11924 runs from Trail by the Bridge 11923 (west bank, floor 2.25) to Before a Wooden Bridge 11897 (east bank, 1.05: the deck at 2.65 hung 1.6 over it). 11897's words: \"a grassy peninsula, extending into the waters of the Hoarwell. If you head west, you will shortly cross a worn wooden bridge\" (marshiness 0: dry). Both banks level, so the bridge lands on both; 11897's north half stands as a bank over the Glanduin Delta 99327 in the cell's south half (no exit between them). Check at the next bake: heights.json statements for HS.822, 11897's floor near 11923's. Undo: drop this statement and bake again. Anchor 11923 (the room that stays): chosen by UI Fixes for FIX.798 step 5 (2026-12-03) from this reason, not by the user.",
-			"author": "the user",
-			"made": "2026-12-01",
-			"request": "MAPEDIT.1106"
+			"id": "HS.1063",
+			"kind": "above",
+			"rooms": ["11897", "99327"],
+			"by_at_least": 2.0,
+			"by_at_most": 2.2,
+			"reason": "MAPEDIT.1338 (the user, 2026-12-01, at Before a Wooden Bridge 11897: \"the fence south should cover the WHOLE side. The room must be like 0.5 - 1 m HIGHER and not covered by the water\"), MAPEDIT.1106 (\"landing to this room, It should be lifted a bit, water removed and bdige got to lead to it.\") and MAPEDIT.1105 (\"The terrain of the eastern room need to be raised, then the bridge will make landing on the eastern side\"): the east bank 11897 stood at 1.04, 1.21 over the Glanduin Delta 99327 (-0.17); 2.0 to 2.2 over it is 0.8 to 1.0 higher. Replaces HS.822 (level 11897 with 11923), which left 11897 at 1.04 and brought the west bank 11923 down to it. Undo: drop this statement and put HS.822 back.",
+			"author": "map-edit package 2026-12-21, from the user's words",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1338"
 		},
 		{
 			"id": "HS.823",
@@ -3720,9 +3696,9 @@
 			"id": "HS.830",
 			"kind": "at",
 			"rooms": ["6304"],
-			"height": 4.8,
-			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
-			"author": "the user",
+			"height": 4.9,
+			"reason": "2026-12-21: 4.9 (was 4.8). MAPEDIT.1367 (the user: \"hanging rivendell bridge and huge cliffs around. The city is quite invisile from the outside. May be the river does not have to be that low?\"; 2026-12-11: raise the river a bit): the South Fork in the gorge stands higher again, tapering to the Meeting of the Forks 6303, which keeps 4.4; every bank stays above it. Undo: put 4.8 back. Before: MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user; the height of 2026-12-21 by the map-edit package, from the user's words",
 			"made": "2026-12-01",
 			"request": "MAPEDIT.903"
 		},
@@ -3840,9 +3816,9 @@
 			"id": "HS.842",
 			"kind": "at",
 			"rooms": ["6940"],
-			"height": 4.8,
-			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
-			"author": "the user",
+			"height": 5.5,
+			"reason": "2026-12-21: 5.5 (was 4.8). MAPEDIT.1367 (the user: \"hanging rivendell bridge and huge cliffs around. The city is quite invisile from the outside. May be the river does not have to be that low?\"; 2026-12-11: raise the river a bit): the South Fork in the gorge stands higher again, tapering to the Meeting of the Forks 6303, which keeps 4.4; every bank stays above it. Undo: put 4.8 back. Before: MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user; the height of 2026-12-21 by the map-edit package, from the user's words",
 			"made": "2026-12-01",
 			"request": "MAPEDIT.903"
 		},
@@ -3850,9 +3826,9 @@
 			"id": "HS.843",
 			"kind": "at",
 			"rooms": ["6941"],
-			"height": 4.8,
-			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
-			"author": "the user",
+			"height": 6.1,
+			"reason": "2026-12-21: 6.1 (was 4.8). MAPEDIT.1367 (the user: \"hanging rivendell bridge and huge cliffs around. The city is quite invisile from the outside. May be the river does not have to be that low?\"; 2026-12-11: raise the river a bit): the South Fork in the gorge stands higher again, tapering to the Meeting of the Forks 6303, which keeps 4.4; every bank stays above it. Undo: put 4.8 back. Before: MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user; the height of 2026-12-21 by the map-edit package, from the user's words",
 			"made": "2026-12-01",
 			"request": "MAPEDIT.903"
 		},
@@ -3870,9 +3846,9 @@
 			"id": "HS.845",
 			"kind": "at",
 			"rooms": ["6944"],
-			"height": 4.8,
-			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
-			"author": "the user",
+			"height": 6.7,
+			"reason": "2026-12-21: 6.7 (was 4.8). MAPEDIT.1367 (the user: \"hanging rivendell bridge and huge cliffs around. The city is quite invisile from the outside. May be the river does not have to be that low?\"; 2026-12-11: raise the river a bit): the South Fork in the gorge stands higher again, tapering to the Meeting of the Forks 6303, which keeps 4.4; every bank stays above it. Undo: put 4.8 back. Before: MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user; the height of 2026-12-21 by the map-edit package, from the user's words",
 			"made": "2026-12-01",
 			"request": "MAPEDIT.903"
 		},
@@ -5549,6 +5525,760 @@
 			"author": "Codex",
 			"made": "2026-12-20",
 			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1017",
+			"kind": "above",
+			"rooms": [
+				"8537",
+				"8552"
+			],
+			"by_at_least": 3.0,
+			"by_at_most": 4.0,
+			"storey": false,
+			"request": "MAPEDIT.1336",
+			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): the river 3 to 4 under the deck of A Creaking Bridge 8537. Was 12.2 under. Undo: delete this entry (with HS.1017-1022).",
+			"author": "map-edit package 2026-12-21, from the user's words",
+			"made": "2026-12-21"
+		},
+		{
+			"id": "HS.1018",
+			"kind": "above",
+			"rooms": [
+				"8537",
+				"8553"
+			],
+			"by_at_least": 3.5,
+			"by_at_most": 4.5,
+			"storey": false,
+			"request": "MAPEDIT.1336",
+			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): the stream follows the river up, half a unit under 8552. Was 12.7 under the deck. Undo: delete this entry (with HS.1017-1022).",
+			"author": "map-edit package 2026-12-21, from the user's words",
+			"made": "2026-12-21"
+		},
+		{
+			"id": "HS.1019",
+			"kind": "above",
+			"rooms": [
+				"8537",
+				"8554"
+			],
+			"by_at_least": 4.0,
+			"by_at_most": 5.0,
+			"storey": false,
+			"request": "MAPEDIT.1336",
+			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): the bend follows, half a unit under 8553. Was 14.7 under the deck. Undo: delete this entry (with HS.1017-1022).",
+			"author": "map-edit package 2026-12-21, from the user's words",
+			"made": "2026-12-21"
+		},
+		{
+			"id": "HS.1020",
+			"kind": "above",
+			"rooms": [
+				"8537",
+				"8555"
+			],
+			"by_at_least": 4.5,
+			"by_at_most": 5.5,
+			"storey": false,
+			"request": "MAPEDIT.1336",
+			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): the stream follows, half a unit under 8554. Was 15.3 under the deck. Undo: delete this entry (with HS.1017-1022).",
+			"author": "map-edit package 2026-12-21, from the user's words",
+			"made": "2026-12-21"
+		},
+		{
+			"id": "HS.1021",
+			"kind": "above",
+			"rooms": [
+				"8537",
+				"8556"
+			],
+			"by_at_least": 5.0,
+			"by_at_most": 6.0,
+			"storey": false,
+			"request": "MAPEDIT.1336",
+			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): Gap in the Mountain follows, half a unit under 8555. Was 21.2 under the deck. Undo: delete this entry (with HS.1017-1022).",
+			"author": "map-edit package 2026-12-21, from the user's words",
+			"made": "2026-12-21"
+		},
+		{
+			"id": "HS.1022",
+			"kind": "above",
+			"rooms": [
+				"8557",
+				"8556"
+			],
+			"by_at_least": 0.5,
+			"storey": false,
+			"request": "MAPEDIT.1336",
+			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): A Landing stays over the water it is reached from, which would otherwise stand about 9 over it. Undo: delete this entry (with HS.1017-1022).",
+			"author": "map-edit package 2026-12-21, from the user's words",
+			"made": "2026-12-21"
+		},
+		{
+			"id": "HS.1016",
+			"kind": "above",
+			"rooms": [
+				"8088",
+				"8207"
+			],
+			"by_at_least": 3.8,
+			"storey": false,
+			"reason": "The user, 2026-12-06 (MAPEDIT.1365), of 8207 Ledge under the bridge 8088: \"this shelf or ledge room should be lower, like at the middle below the bridge\". The middle is read as about half way between the deck (113.1) and the water (105.5 before this line), about 109.3, so the deck stands 3.8 over the ledge; 3.8 is our number, not the user's. HS.9 (3.0, headroom) still holds. Undo: remove this statement.",
+			"author": "map-edit package 2026-12-21, from the user's words",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1365"
+		},
+		{
+			"id": "HS.1064",
+			"kind": "level",
+			"anchor": "116657",
+			"rooms": ["116659", "116657"],
+			"request": "MAPEDIT.1322",
+			"reason": "MAPEDIT.1322 (the user, 2026-12-01, at Reedy Plains near a Hill 116659: \"there is no exit north\"): 116659 stands at 12.66 over the ruins' bed north of it (10.41), so the closed side's thickets stand down the slope with their tops at the room's own floor. Its words: \"The flat ground here is covered with a carpet of short grass\": level with Grassy Plains 116657 (11.02), the way south. Stony Hill 116642 keeps its height (HS.59). Undo: remove this statement.",
+			"author": "map editor, mapedit-20261221-sides-rest",
+			"made": "2026-12-21"
+		},
+		{
+			"id": "HS.1066",
+			"kind": "above",
+			"rooms": ["112988", "112982"],
+			"by_at_least": 3.0,
+			"reason": "MAPEDIT.952 (the user, 2026-11-17, at 112982: \"problem with this room and similar is not the entrance, but the fact, that it looks like i can go past tne cave further north\"). 112982's words: it \"butts up against a higher ridge to the north and west\"; Bending Ridgeline 112988 stands right north of it, only 0.5 higher and with no exit between them. It stands at least 3 above, so the north side reads as the higher ridge. Undo: remove this statement.",
+			"author": "mapedit batch lhun-b",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.952"
+		},
+		{
+			"id": "HS.1023",
+			"kind": "above",
+			"rooms": ["113112", "113179"],
+			"by_at_least": 0.5,
+			"by_at_most": 3.0,
+			"reason": "MAPEDIT.232 (the user, 2026-10-31, at Sloping Ravine 113179: \"the exit north there does not look passable at all\"; acceptance 2026-11-20: \"Still quite steep way up, without any path of ledge suggesting there is a way\"): Barren Hills 113112 at most 3.0 over the ravine (it stood 4.9 over it), so the way north is a slope with the walk LW.4 on it. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.232"
+		},
+		{
+			"id": "HS.1024",
+			"kind": "above",
+			"rooms": ["113176", "112783"],
+			"by_at_least": 7.0,
+			"reason": "MAPEDIT.234 (the user, 2026-10-31, at Sloping Tower Hill 113176: \"exit north in this room looks quite passable, whilst it really isnt\"; acceptance 2026-11-15: \"still looks quite passable. sloppy slope\"): its words \"the landscape abruptly gives way to a vertical escarpment below\"; at least 7.0 over Damp Forest 112783, clear of the 6.0 from which a face is cut (it was held at 6.3, right at that line). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.234"
+		},
+		{
+			"id": "HS.1025",
+			"kind": "above",
+			"rooms": ["113174", "113176"],
+			"by_at_least": 0.3,
+			"reason": "MAPEDIT.234 (the user, 2026-10-31, at Sloping Tower Hill 113176: \"exit north in this room looks quite passable, whilst it really isnt\"; acceptance 2026-11-15: \"still looks quite passable. sloppy slope\"): the words \"the ground slopes heavily downwards from the west\": Lone Hill 113174 stays over the raised 113176. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.234"
+		},
+		{
+			"id": "HS.1026",
+			"kind": "above",
+			"rooms": ["113175", "113174"],
+			"by_at_least": -4.6,
+			"reason": "MAPEDIT.234 (the user, 2026-10-31, at Sloping Tower Hill 113176: \"exit north in this room looks quite passable, whilst it really isnt\"; acceptance 2026-11-15: \"still looks quite passable. sloppy slope\"): the Wooded Hollow 113175 at most 4.6 under Lone Hill 113174, so its only way out stays a walked slope. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.234"
+		},
+		{
+			"id": "HS.1027",
+			"kind": "above",
+			"rooms": ["120461", "120483"],
+			"by_at_least": 6.5,
+			"reason": "MAPEDIT.355 (the user, 2026-11-07, at Before a Wide Fissure 120483: \"i did not read the descriptions, but it seems like there is a HILL north, so N then it goes N W etc\"): the words \"in the nearly vertical face of a hill to the north, a wide fissure seems to lead deep into the hill\": Rugged Hills 120461 stands 6.5 over the fissure's foot, a face and not a slope (it was 4.6). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.355"
+		},
+		{
+			"id": "HS.1028",
+			"kind": "above",
+			"rooms": ["120791", "120790"],
+			"by_at_least": 1.5,
+			"reason": "MAPEDIT.366 (the user, 2026-11-07, at Scraggly Field 120790: \"there are SO many room claiming to be hills, and so many exits blocks in all directions, yet the whole area is like plain flat - Why?\"): Sloping Hill 120791 \"a single, long hill starts sloping up from west to east\": 1.5 over the field west of it (it was 0.6). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.366"
+		},
+		{
+			"id": "HS.1029",
+			"kind": "above",
+			"rooms": ["120798", "120791"],
+			"by_at_least": 2.0,
+			"reason": "MAPEDIT.366 (the user, 2026-11-07, at Scraggly Field 120790: \"there are SO many room claiming to be hills, and so many exits blocks in all directions, yet the whole area is like plain flat - Why?\"): Rocky Hill 120798 \"the peaceful slope to the west becomes a more rocky set of hills here\": the hill goes on up, 2.0 over Sloping Hill 120791 (it was 0.7). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.366"
+		},
+		{
+			"id": "HS.1030",
+			"kind": "above",
+			"rooms": ["120469", "120504"],
+			"by_at_least": -1.5,
+			"by_at_most": -0.5,
+			"reason": "MAPEDIT.769 (the user, 2026-11-14, at Greenway 120469: \"WTF happened here? The cliffs should be raising up, not this room dropping like 100m down all at once. Also room to the east is 120600 and called Deep ditch. So what is happening here with terrain?\"): the user, 2026-12-21: \"the path should \\\"react\\\" and go down some\", \"drop the height by some, but not awfully much\" (ADR 0451): the road dips 0.5 to 1.5 under Greenway 120504 south of it, no longer by the trench's whole depth (NC.3, NC.4). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.769"
+		},
+		{
+			"id": "HS.1031",
+			"kind": "set_in",
+			"rooms": ["120469"],
+			"sides": ["west"],
+			"by_at_least": 6.0,
+			"reason": "MAPEDIT.769 (the user, 2026-11-14, at Greenway 120469: \"WTF happened here? The cliffs should be raising up, not this room dropping like 100m down all at once. Also room to the east is 120600 and called Deep ditch. So what is happening here with terrain?\"): its words \"tall cliffs to the east and west sandwich the road\": Fallen Trees 120471 stands 6.0 or more over the road. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.769"
+		},
+		{
+			"id": "HS.1058",
+			"kind": "above",
+			"rooms": ["120600", "120469"],
+			"by_at_least": 3.0,
+			"reason": "MAPEDIT.769 (the user, 2026-11-14, at Greenway 120469: \"WTF happened here? The cliffs should be raising up, not this room dropping like 100m down all at once. Also room to the east is 120600 and called Deep ditch. So what is happening here with terrain?\"): the east side of the gorge: Deep Ditch 120600 stands 3.0 or more over the road, less than the west cliff, because \"A long, deep ditch hugs the Greenway\" and its ways to 120584 and 120597 are walked. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.769"
+		},
+		{
+			"id": "HS.1032",
+			"kind": "above",
+			"rooms": ["120760", "120758"],
+			"by_at_least": -4.4,
+			"by_at_most": -4.0,
+			"reason": "MAPEDIT.955 (the user, 2026-11-17, at Ancient Stone Quarry 120760: \"this is cool, that the quarry os deep. may be shouldn't be that deep. But ok. at least one side though (west) should be a bit more approachable - there got to be some entrance\"): the quarry's floor lies 4 to 4.4 under Remains of an Old Settlement 120758, its one way in (it lay 17 under it), with the walk LW.5 down to it; a step over 4.6 is not walked. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.955"
+		},
+		{
+			"id": "HS.1033",
+			"kind": "set_in",
+			"rooms": ["120760"],
+			"sides": ["north", "east", "south"],
+			"by_at_least": 8.0,
+			"reason": "MAPEDIT.955 (the user, 2026-11-17, at Ancient Stone Quarry 120760: \"this is cool, that the quarry os deep. may be shouldn't be that deep. But ok. at least one side though (west) should be a bit more approachable - there got to be some entrance\"): its words \"On all sides are nearly sheer walls\": the land north, east and south stays 8.0 or more over the floor, so the quarry stays deep on every side but the way in. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.955"
+		},
+		{
+			"id": "HS.1034",
+			"kind": "top",
+			"rooms": ["116754"],
+			"by_at_least": 1.5,
+			"reason": "MAPEDIT.1108 (the user, 2026-11-20, at Isolated Rocky Hill 116754: \"this got to be a HILL\"): the local top, 1.5 over every room that touches it (116725 at its corner stood 1.1 over it). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1108"
+		},
+		{
+			"id": "HS.1035",
+			"kind": "above",
+			"rooms": ["112028", "112027"],
+			"by_at_least": 9.0,
+			"reason": "MAPEDIT.1341 (the user, 2026-12-01, at Bottom of a Chasm 112027: \"the paper thin canyon walls are not good. raise more height in the neighbour rooms use connector space in botrh rooms drop the height of the walls A BIT. but make it look more realistic\"): Crumbling Edge of a Chasm 112028 is the rim, 9.0 over the bottom (both lay at the bottom, with a thin fin of rock between them). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1341"
+		},
+		{
+			"id": "HS.1060",
+			"kind": "above",
+			"rooms": ["112027", "112026"],
+			"by_at_least": 0.0,
+			"by_at_most": 0.25,
+			"reason": "MAPEDIT.1341 (the user, 2026-12-01, at Bottom of a Chasm 112027: \"the paper thin canyon walls are not good. raise more height in the neighbour rooms use connector space in botrh rooms drop the height of the walls A BIT. but make it look more realistic\"): the two rooms of the chasm's bottom on one floor: 112027 comes up to 112026 (it lay 6.3 under it), so the walls round it are lower too. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1341"
+		},
+		{
+			"id": "HS.1059",
+			"kind": "above",
+			"rooms": ["4602", "4603"],
+			"by_at_least": -4.4,
+			"by_at_most": -4.2,
+			"reason": "MAPEDIT.1364 (the user, 2026-12-05, of In Front of a Big Cliff 4602: \"Yes, 4602 it was. Stupid room, but actually specifies that you stand in front of a cliff!\" and \"And our map has no cliff :(\"): the cliff's foot goes down: 4602 lies 4.2 to 4.4 under 4603 south of it, its one other way, still a walk, so the road above needs to rise less. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1364"
+		},
+		{
+			"id": "HS.1037",
+			"kind": "above",
+			"rooms": ["3431", "4602"],
+			"by_at_least": 6.0,
+			"reason": "MAPEDIT.1364 (the user, 2026-12-05, of In Front of a Big Cliff 4602: \"Yes, 4602 it was. Stupid room, but actually specifies that you stand in front of a cliff!\" and \"And our map has no cliff :(\"): its words \"In front of you stands an impressive cliff. It seems impossible to climb on it\": the Old East Road 3431 runs along the top, 6.0 over the room. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1364"
+		},
+		{
+			"id": "HS.1038",
+			"kind": "above",
+			"rooms": ["3430", "3431"],
+			"by_at_least": -2.5,
+			"reason": "MAPEDIT.1364 (the user, 2026-12-05, of In Front of a Big Cliff 4602: \"Yes, 4602 it was. Stupid room, but actually specifies that you stand in front of a cliff!\" and \"And our map has no cliff :(\"): the road west of the cliff's top climbs to it in walked steps. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1364"
+		},
+		{
+			"id": "HS.1039",
+			"kind": "above",
+			"rooms": ["3432", "3431"],
+			"by_at_least": -2.5,
+			"reason": "MAPEDIT.1364 (the user, 2026-12-05, of In Front of a Big Cliff 4602: \"Yes, 4602 it was. Stupid room, but actually specifies that you stand in front of a cliff!\" and \"And our map has no cliff :(\"): the road east of the cliff's top climbs to it in walked steps. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1364"
+		},
+		{
+			"id": "HS.1043",
+			"kind": "above",
+			"rooms": ["16436", "16266"],
+			"by_at_least": 0.5,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Climbing a Steep Ridge 16436: \"west of here it descends into a saddle\", the saddle is Atop a Low Ridge 16266 (it stood 2.1 over 16436). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1044",
+			"kind": "above",
+			"rooms": ["8885", "8799"],
+			"by_at_least": 0.5,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Corner of a Slope 8885: \"A sharp incline rises up from the flat surface of the southern fields\", the fields are 8799 (they stood 1.7 over it). Only 0.5, so that the step to 8884 west stays a walk. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1045",
+			"kind": "above",
+			"rooms": ["8981", "8885"],
+			"by_at_least": 0.5,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Corner of a Slope 8885: \"to the north it appears more treacherous and steep\": Steep Incline 8981 stays over it. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1053",
+			"kind": "above",
+			"rooms": ["8980", "8981"],
+			"by_at_least": 0.3,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Steep Incline 8981: \"declines steeply to the west, and ascends to the east\": 8980 east of it stays over the raised 8981. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1046",
+			"kind": "above",
+			"rooms": ["5928", "5911"],
+			"by_at_least": 0.5,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Bald Hills 5911: \"The ground gains altitude to the north, where a large plateau dominates the horizon\", the plateau is 5928 (it stood 3.4 under 5911). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1047",
+			"kind": "above",
+			"rooms": ["5927", "5928"],
+			"by_at_least": -4.6,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Jagged Hills 5927 at most 4.6 under the raised Dry Plateau 5928, so the way between them stays a walk. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1048",
+			"kind": "above",
+			"rooms": ["5915", "5928"],
+			"by_at_least": -4.6,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Flat Lands 5915 (\"to the west a high plateau can be reached by walking a small trail which winds upwards\") at most 4.6 under the raised Dry Plateau 5928, so the trail stays a walk. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1049",
+			"kind": "above",
+			"rooms": ["14870", "14946"],
+			"by_at_least": 1.5,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): A Crumbling Hill 14870: \"a gentle slope leading down to the track below\" (it was 0.4 over the track 14946). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1050",
+			"kind": "above",
+			"rooms": ["18437", "18446"],
+			"by_at_least": 3.0,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Valley below the Ridge 18446: \"The ridge above is steep for a dozen yards or so\" (the ridge 18437 was 1.4 over it). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1051",
+			"kind": "above",
+			"rooms": ["106282", "105937"],
+			"by_at_least": 2.5,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): A Shaded Forest 106282: \"Far below, down an uneven slope, an old forest trail can be discerned to the south\" (it was 0.3 over the road 105937); 2.5, so that the way north to 106281 stays about a walk. Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1052",
+			"kind": "above",
+			"rooms": ["6156", "6157"],
+			"by_at_least": 0.5,
+			"reason": "MAPEDIT.1416 (FEAT.563; the user, 2026-12-08: \"Something that helps to validate, expand and add details on the map\"; the ticket decides each pair from the rooms' words): Forest South of a Tower 6156: \"there is a slight decline in the terrain to the east\" (it was 0.1 over 6157). Undo: delete this row and bake again.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1416"
+		},
+		{
+			"id": "HS.1054",
+			"kind": "level",
+			"anchor": "4353",
+			"rooms": ["4354", "4353"],
+			"reason": "MAPEDIT.720 (the user, 2026-11-14, at Trail along the Marsh 3488: \"this bump in the terrain, like S E of me, should very likely be removed. I dont mind it, but i bet its a mistake\") and MAPEDIT.721 (the user, 2026-11-14, at Wet Grasslands 4296: \"this whole western raising mountain (this room, SW of northern room, NW in southern room) is a mistake, it should be already the edge of the marsh\"): the marsh rows 4297 to 4306 and 4354 (one level by HS.703) lie level with Midgewater Marshes 4353 beside them. HS.704 and HS.705 asked the marsh to stand no more than 0.5 under the trail, which lifted it from 0.9 to 4.5. Undo: delete HS.1054 to HS.1057 and put back the two rows they replace, HS.704 {kind above, rooms [4301, 117838], by_at_least -0.5} and HS.705 {kind above, rooms [4302, 117839], by_at_least -0.5}, both request MAPEDIT.721; their whole text is in this commit's parent.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.720"
+		},
+		{
+			"id": "HS.1055",
+			"kind": "above",
+			"rooms": ["117838", "4301"],
+			"by_at_least": 0.0,
+			"by_at_most": 2.2,
+			"reason": "MAPEDIT.720 (the user, 2026-11-14, at Trail along the Marsh 3488: \"this bump in the terrain, like S E of me, should very likely be removed. I dont mind it, but i bet its a mistake\") and MAPEDIT.721 (the user, 2026-11-14, at Wet Grasslands 4296: \"this whole western raising mountain (this room, SW of northern room, NW in southern room) is a mistake, it should be already the edge of the marsh\"): Wet Trail 117838 (\"here passes through a low area\") comes down to at most 2.2 over the marsh's edge 4301, the trail graded between the marsh and 117782 and 117780, not a step of 4 to 5 at either. Undo: delete HS.1054 to HS.1057 and put back the two rows they replace, HS.704 {kind above, rooms [4301, 117838], by_at_least -0.5} and HS.705 {kind above, rooms [4302, 117839], by_at_least -0.5}, both request MAPEDIT.721; their whole text is in this commit's parent.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.720"
+		},
+		{
+			"id": "HS.1056",
+			"kind": "above",
+			"rooms": ["117839", "4302"],
+			"by_at_least": 0.0,
+			"by_at_most": 1.4,
+			"reason": "MAPEDIT.720 (the user, 2026-11-14, at Trail along the Marsh 3488: \"this bump in the terrain, like S E of me, should very likely be removed. I dont mind it, but i bet its a mistake\") and MAPEDIT.721 (the user, 2026-11-14, at Wet Grasslands 4296: \"this whole western raising mountain (this room, SW of northern room, NW in southern room) is a mistake, it should be already the edge of the marsh\"): Wet Trail 117839 (\"pressed flush against the western border of the Midgewater Marshes\") comes down to at most 1.4 over the marsh's edge 4302, still a walk from 117779 and 117914. Undo: delete HS.1054 to HS.1057 and put back the two rows they replace, HS.704 {kind above, rooms [4301, 117838], by_at_least -0.5} and HS.705 {kind above, rooms [4302, 117839], by_at_least -0.5}, both request MAPEDIT.721; their whole text is in this commit's parent.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.720"
+		},
+		{
+			"id": "HS.1057",
+			"kind": "above",
+			"rooms": ["117918", "4301"],
+			"by_at_least": 0.0,
+			"by_at_most": 2.4,
+			"reason": "MAPEDIT.720 (the user, 2026-11-14, at Trail along the Marsh 3488: \"this bump in the terrain, like S E of me, should very likely be removed. I dont mind it, but i bet its a mistake\") and MAPEDIT.721 (the user, 2026-11-14, at Wet Grasslands 4296: \"this whole western raising mountain (this room, SW of northern room, NW in southern room) is a mistake, it should be already the edge of the marsh\"): Stand of Willows 117918 (\"A small raised ridge of earth along the border of the marsh\"; 4301 calls it \"a low and muddy ridge to the north\") stays over the marsh by at most 2.4, a walked step. Undo: delete HS.1054 to HS.1057 and put back the two rows they replace, HS.704 {kind above, rooms [4301, 117838], by_at_least -0.5} and HS.705 {kind above, rooms [4302, 117839], by_at_least -0.5}, both request MAPEDIT.721; their whole text is in this commit's parent.",
+			"author": "map-edit wave 1221, hills batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.720"
+		},
+		{
+			"id": "HS.1067",
+			"kind": "above",
+			"rooms": [
+				"115152",
+				"115254"
+			],
+			"by_at_least": 6.0,
+			"storey": false,
+			"reason": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\"; The Road to Dol Guldur 115185, beside these hills, says: \"The hills to east and south climb steeply\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.995"
+		},
+		{
+			"id": "HS.1068",
+			"kind": "above",
+			"rooms": [
+				"115152",
+				"123120"
+			],
+			"by_at_least": 4.0,
+			"storey": false,
+			"reason": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\"; The Road to Dol Guldur 115185, beside these hills, says: \"The hills to east and south climb steeply\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.995"
+		},
+		{
+			"id": "HS.1069",
+			"kind": "above",
+			"rooms": [
+				"115151",
+				"115152"
+			],
+			"by_at_least": 1.5,
+			"storey": false,
+			"reason": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\"; The Road to Dol Guldur 115185, beside these hills, says: \"The hills to east and south climb steeply\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.995"
+		},
+		{
+			"id": "HS.1070",
+			"kind": "above",
+			"rooms": [
+				"115143",
+				"115245"
+			],
+			"by_at_least": 3.0,
+			"storey": false,
+			"reason": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\"; The Road to Dol Guldur 115185, beside these hills, says: \"The hills to east and south climb steeply\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.995"
+		},
+		{
+			"id": "HS.1071",
+			"kind": "above",
+			"rooms": [
+				"115153",
+				"115246"
+			],
+			"by_at_least": 3.0,
+			"storey": false,
+			"reason": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\"; The Road to Dol Guldur 115185, beside these hills, says: \"The hills to east and south climb steeply\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.995"
+		},
+		{
+			"id": "HS.1072",
+			"kind": "above",
+			"rooms": [
+				"115145",
+				"115153"
+			],
+			"by_at_least": 1.0,
+			"storey": false,
+			"reason": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\"; The Road to Dol Guldur 115185, beside these hills, says: \"The hills to east and south climb steeply\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.995"
+		},
+		{
+			"id": "HS.1073",
+			"kind": "above",
+			"rooms": [
+				"115146",
+				"115185"
+			],
+			"by_at_least": 2.5,
+			"storey": false,
+			"reason": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\"; The Road to Dol Guldur 115185, beside these hills, says: \"The hills to east and south climb steeply\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.995"
+		},
+		{
+			"id": "HS.1075",
+			"kind": "above",
+			"rooms": [
+				"111885",
+				"111965"
+			],
+			"by_at_least": 2.5,
+			"storey": false,
+			"reason": "MAPEDIT.1086 (the user, 2026-12-01): \"My bad! This actually should be a room in the world one east and terrain wise lower then 111885\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1086"
+		},
+		{
+			"id": "HS.1076",
+			"kind": "above",
+			"rooms": [
+				"111886",
+				"111965"
+			],
+			"by_at_least": 2.5,
+			"storey": false,
+			"reason": "MAPEDIT.1086 (the user, 2026-12-01): \"My bad! This actually should be a room in the world one east and terrain wise lower then 111885\"; its words: \"On all sides, the forest slopes down to a bowl-shaped valley\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1086"
+		},
+		{
+			"id": "HS.1077",
+			"kind": "above",
+			"rooms": [
+				"111883",
+				"111965"
+			],
+			"by_at_least": 2.5,
+			"storey": false,
+			"reason": "MAPEDIT.1086 (the user, 2026-12-01): \"My bad! This actually should be a room in the world one east and terrain wise lower then 111885\"; its words: \"On all sides, the forest slopes down to a bowl-shaped valley\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1086"
+		},
+		{
+			"id": "HS.1078",
+			"kind": "above",
+			"rooms": [
+				"111948",
+				"111965"
+			],
+			"by_at_least": 2.5,
+			"storey": false,
+			"reason": "MAPEDIT.1086 (the user, 2026-12-01): \"My bad! This actually should be a room in the world one east and terrain wise lower then 111885\"; its words: \"On all sides, the forest slopes down to a bowl-shaped valley\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1086"
+		},
+		{
+			"id": "HS.1079",
+			"kind": "above",
+			"rooms": [
+				"112028",
+				"112027"
+			],
+			"by_at_least": 8.0,
+			"storey": false,
+			"reason": "MAPEDIT.1140 (the user, 2026-12-01: \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"), MAPEDIT.1139 (the user, 2026-12-08: \"Well, move it 2 rooms north then. right now the gap is too big\") and MAPEDIT.1340 (the user, 2026-12-01: \"this room could be moved east and take a whole room space\"): the block now stands beside the chasm; the chasm's words: \"framed by smooth, tall cliffs\"; 112028's: \"Solid ground ends abruptly here\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1140"
+		},
+		{
+			"id": "HS.1080",
+			"kind": "above",
+			"rooms": [
+				"112028",
+				"112026"
+			],
+			"by_at_least": 8.0,
+			"storey": false,
+			"reason": "MAPEDIT.1140 (the user, 2026-12-01: \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"), MAPEDIT.1139 (the user, 2026-12-08: \"Well, move it 2 rooms north then. right now the gap is too big\") and MAPEDIT.1340 (the user, 2026-12-01: \"this room could be moved east and take a whole room space\"): the block now stands beside the chasm; the chasm's words: \"framed by smooth, tall cliffs\"; 112028's: \"Solid ground ends abruptly here\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1140"
+		},
+		{
+			"id": "HS.1081",
+			"kind": "above",
+			"rooms": [
+				"111409",
+				"112026"
+			],
+			"by_at_least": 6.0,
+			"storey": false,
+			"reason": "MAPEDIT.1140 (the user, 2026-12-01: \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"), MAPEDIT.1139 (the user, 2026-12-08: \"Well, move it 2 rooms north then. right now the gap is too big\") and MAPEDIT.1340 (the user, 2026-12-01: \"this room could be moved east and take a whole room space\"): the block now stands beside the chasm; the chasm's words: \"framed by smooth, tall cliffs\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1140"
+		},
+		{
+			"id": "HS.1082",
+			"kind": "above",
+			"rooms": [
+				"111409",
+				"112027"
+			],
+			"by_at_least": 6.0,
+			"storey": false,
+			"reason": "MAPEDIT.1140 (the user, 2026-12-01: \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"), MAPEDIT.1139 (the user, 2026-12-08: \"Well, move it 2 rooms north then. right now the gap is too big\") and MAPEDIT.1340 (the user, 2026-12-01: \"this room could be moved east and take a whole room space\"): the block now stands beside the chasm; the chasm's words: \"framed by smooth, tall cliffs\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1140"
+		},
+		{
+			"id": "HS.1083",
+			"kind": "above",
+			"rooms": [
+				"111410",
+				"112027"
+			],
+			"by_at_least": 6.0,
+			"storey": false,
+			"reason": "MAPEDIT.1140 (the user, 2026-12-01: \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"), MAPEDIT.1139 (the user, 2026-12-08: \"Well, move it 2 rooms north then. right now the gap is too big\") and MAPEDIT.1340 (the user, 2026-12-01: \"this room could be moved east and take a whole room space\"): the block now stands beside the chasm; the chasm's words: \"framed by smooth, tall cliffs\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1140"
+		},
+		{
+			"id": "HS.1084",
+			"kind": "above",
+			"rooms": [
+				"111407",
+				"112026"
+			],
+			"by_at_least": 6.0,
+			"storey": false,
+			"reason": "MAPEDIT.1140 (the user, 2026-12-01: \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"), MAPEDIT.1139 (the user, 2026-12-08: \"Well, move it 2 rooms north then. right now the gap is too big\") and MAPEDIT.1340 (the user, 2026-12-01: \"this room could be moved east and take a whole room space\"): the block now stands beside the chasm; the chasm's words: \"framed by smooth, tall cliffs\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1140"
+		},
+		{
+			"id": "HS.1085",
+			"kind": "above",
+			"rooms": [
+				"111518",
+				"111659"
+			],
+			"by_at_least": 7.0,
+			"storey": false,
+			"reason": "MAPEDIT.1342 (the user, 2026-12-01, at Precarious Overhang 111518): \"a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?\"; the slab's words: \"hangs above a charred valley far below\". The Burned Valley 111659 and 111657 stood at 14.5 and 18.7, the slab at 18.7 (HS.748 took it 6 units down), so the valley goes down and the slab stays. The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1342"
+		},
+		{
+			"id": "HS.1086",
+			"kind": "above",
+			"rooms": [
+				"111518",
+				"111657"
+			],
+			"by_at_least": 2.5,
+			"storey": false,
+			"reason": "MAPEDIT.1342 (the user, 2026-12-01, at Precarious Overhang 111518): \"a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?\"; the slab's words: \"hangs above a charred valley far below\". The Burned Valley 111659 and 111657 stood at 14.5 and 18.7, the slab at 18.7 (HS.748 took it 6 units down), so the valley goes down and the slab stays, less here than at 111659, so the valley climbs east in walked steps. The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1342"
+		},
+		{
+			"id": "HS.1061",
+			"kind": "above",
+			"rooms": [
+				"111658",
+				"111657"
+			],
+			"by_at_least": 0.5,
+			"by_at_most": 4.6,
+			"storey": false,
+			"reason": "MAPEDIT.1342 (the user, 2026-12-01, at Precarious Overhang 111518): \"a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?\"; Forested Hill 111658 comes down with the lowered valley 111657, at most 4.6 over it, so the way between them stays a walk. The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1342"
 		}
 	]
 }

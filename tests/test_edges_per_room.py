@@ -1,7 +1,9 @@
 import copy
 import os
 import sys
+import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -10,7 +12,7 @@ import edges_per_room as tool  # noqa: E402
 from bake.edges import edge_pieces
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.edges import per_room, queued, records, transform_edges  # noqa: E402
-from bake.shared import code_ran, piece_runner, pool_size  # noqa: E402
+from bake.shared import code_ran, piece_runner, pool_size, store  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod, reads  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.room_facts.layout import Layout  # noqa: E402
@@ -821,6 +823,51 @@ class TheUnfoundClosure(AnEdit):
         self.assertFalse(self.unfound(base)["opening"])
         self.assertIsNone(self.unfound(whole))
         self.assertIn("mm:4:east|mm:5:west", only.records)
+
+
+PORTAL = {"kind": "portal", "rooms": {"a": [1, 1, 1, 1], "b": [0, 0, 1, 1]}}
+
+
+class WhatAnEditLeaves(unittest.TestCase):
+    def test_a_house_split_without_a_model_preserves_the_summary(self):
+        step = SimpleNamespace(catalogue=SimpleNamespace(keys={"a": "x", "b": "y"}),
+                               layout=SimpleNamespace(frame_of=lambda rid: "portal"))
+        row = dict(unplaced=[], house=dict(key="a", record={}, inside=[]), shell={})
+        before = {(per_room.FRAME, "portal"): PORTAL, (per_room.ROOM, "x"): row, (per_room.ROOM, "y"): row}
+        after = {(per_room.ROOM, "y"): dict(row, house=dict(row["house"], key="b"))}
+        self.assertTrue(queued.same_summary(step, before, after, ["b"]))
+        after[per_room.ROOM, "y"]["house"]["record"] = {"model": "mill"}
+        self.assertFalse(queued.same_summary(step, before, after, ["b"]))
+
+    def test_a_room_taken_under_a_miniatures_model_is_no_same_summary(self):
+        step = SimpleNamespace(catalogue=SimpleNamespace(keys={"b": "y"}), layout=SimpleNamespace(frame_of=lambda rid: "portal"))
+        row = dict(unplaced=[], house=dict(key="b", record={}, inside=[]), shell={})
+        before = {(per_room.FRAME, "portal"): PORTAL, (per_room.ROOM, "y"): row}
+        after = {(per_room.ROOM, "y"): dict(row, shell={"space": "space:inn", "model": "res://inn.glb"})}
+        self.assertFalse(queued.same_summary(step, before, after, ["b"]))
+
+    def test_retiring_fact_links_keeps_external_users_and_removes_unreachable_cycles(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        held = store.Store(os.path.join(folder.name, "pieces.sqlite"))
+        self.addCleanup(held.close)
+        keys = {rid: rid for rid in "abcde"}
+        step = SimpleNamespace(catalogue=SimpleNamespace(keys=keys, ids=keys), facts=SimpleNamespace(held={}))
+        a, b, c, d, e = (reads.fact_token(key, "sky") for key in keys)
+        with held.tx() as tx:
+            for key, dependencies in zip(keys, ([b, c, d], [a], [], [], [c]), strict=True):
+                tx.put(per_room.FACTS, key, {"sky": [True, dependencies]}, "edges")
+            tx.put(per_room.READS, "old", [a], "edges")
+            tx.put(per_room.READS, "other", [d, e], "edges")
+            tx.refresh_index(per_room.FACTS, queued.dependencies)
+            tx.refresh_index(per_room.READS, iter)
+        with held.tx() as tx, mock.patch.object(store.Tx, "all", side_effect=AssertionError):
+            previous = transform_edges.Previous(tx, True)
+            owners = {(per_room.READS, "old")}
+            updated = queued.changed_facts(step, previous, set(), {}, owners)
+            self.assertEqual(set(updated), {(per_room.FACTS, "c"), (per_room.FACTS, "d")})
+            self.assertEqual({key for kind, key in owners if kind == per_room.FACTS}, set("abcd"))
+            self.assertNotIn((per_room.READS, "other"), previous)
 
 
 if __name__ == "__main__":
