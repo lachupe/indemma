@@ -65,11 +65,14 @@
   {
    "model": "res://assets/creatures/tripo/Armoured_Stonehide_Tripo.glb",
    "mobs": [
-    "huge olog-hai troll"
+    "huge olog-hai troll",
+    "line:a young and vicious olog-hai eagerly awaits intruders"
    ],
    "notables": [
     "dark-troll",
-    "huge-olog-hai-troll"
+    "huge-olog-hai-troll",
+    "olog-hai-troll",
+    "line-a-young-and-vicious-olog-hai-eagerly-awaits-intruders"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
@@ -226,6 +229,10 @@
     "black uruk",
     "grouchy uruk",
     "uruk-moragog warrior glares around him"
+   ],
+   "notables": [
+    "orc-of-the-uruk-moragog",
+    "uruk-moragog-warrior"
    ]
   },
   {
@@ -238,7 +245,9 @@
     "officer of the uruk-tarkhnarb"
    ],
    "notables": [
-    "gumak"
+    "gumak",
+    "old-but-powerful-uruk-of-the-zaugurz-tribe",
+    "blood-drenched-commander-of-the-uruk-moragog"
    ]
   },
   {
@@ -309,7 +318,9 @@
    "on": "2026-10-28",
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
    "notables": [
-    "kormock"
+    "kormock",
+    "orc-blacksmith",
+    "grachalg-the-uruk-hai-smith"
    ],
    "settled": [
     "notable kormock: its old body Orc_Warrior_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
@@ -676,14 +687,16 @@
    "model": "res://assets/creatures/tripo/Earth_Delver_Hulk_Tripo.glb",
    "mobs": [
     "large earth troll",
-    "umuk"
+    "umuk",
+    "line:a small, mean earth troll is standing here, thinking of something hideous"
    ],
    "notables": [
     "bulky-cave-troll",
     "crusher",
     "grinder-clan-troll",
     "large-cave-troll",
-    "large-earth-troll"
+    "large-earth-troll",
+    "line-a-small-mean-earth-troll"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
@@ -935,7 +948,14 @@
    "on": "2026-10-28",
    "pack": "tripo-studio-people-2-2026-10-28",
    "notables": [
-    "great-goblin"
+    "great-goblin",
+    "strong-heavy-set-goblin",
+    "goblin-warrior",
+    "goblin-raider",
+    "bulky-goblin-warrior",
+    "rigorous-goblin-patrol-leader",
+    "vehement-goblin-chieftain",
+    "huge-fierce-goblin"
    ],
    "settled": [
     "notable great-goblin: its old body Goblin_Leader_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
@@ -1579,7 +1599,14 @@
    "model": "res://assets/creatures/tripo/Mountain_Troll_Hulk_Tripo.glb",
    "notables": [
     "grey-skinned-mountain-troll",
-    "noc-mountain-troll"
+    "noc-mountain-troll",
+    "green-skinned-hill-troll",
+    "grimy-hill-troll",
+    "strong-hill-troll",
+    "dreadful-hill-troll",
+    "dreadful-warty-hill-troll",
+    "massive-hill-troll",
+    "large-troll"
    ],
    "on": "2026-11-19",
    "pack": "tripo-studio-mobs-e-2026-11-19",
@@ -1660,13 +1687,19 @@
    "model": "res://assets/creatures/tripo/Ohurk_Uai_Grunt_Tripo.glb",
    "mobs": [
     "bulag",
-    "heavily-scarred orc",
     "ohurk-uai soldier",
     "orkish warg-rider",
     "zaugurz soldier"
    ],
    "on": "2026-10-28",
-   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
+   "notables": [
+    "orc-soldier-of-the-ohurk-uai",
+    "morgundul-wolf-rider",
+    "orkish-wolf-rider",
+    "ohurk-uai-warg-rider",
+    "orkish-warg-rider-on-a-warg"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Old_Treefolk_Tripo.glb",
@@ -1683,7 +1716,11 @@
     "zaugurz officer"
    ],
    "on": "2026-10-28",
-   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
+   "notables": [
+    "great-black-orc",
+    "hardened-orkish-bodyguard"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Ork_Cave_Guard_Tripo.glb",
@@ -1692,12 +1729,15 @@
     "elite durbuk-hai guard",
     "elite orc-guard",
     "orc-guard",
-    "takhr the orkish warden"
+    "takhr the orkish warden",
+    "line:a strong, tall orc-guard is looking for enemies here"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
    "notables": [
-    "takhr"
+    "takhr",
+    "morgundul-orc-guard",
+    "strong-tall-orc-guard"
    ],
    "settled": [
     "notable takhr: its old body Orc_Warrior_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
@@ -1724,7 +1764,10 @@
     "orc-guard of the morgundul"
    ],
    "on": "2026-10-28",
-   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
+   "notables": [
+    "morgundul-orc"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Ork_Slavemaster_Tripo.glb",
@@ -1733,7 +1776,10 @@
     "orc slavemaster"
    ],
    "on": "2026-10-28",
-   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
+   "notables": [
+    "malicious-orc-torturer"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Ork_Warleader_Tripo.glb",
@@ -1743,12 +1789,22 @@
     "lurg leader",
     "murog",
     "very strong orkish leader",
-    "very strong orkish patrol-leader"
+    "very strong orkish patrol-leader",
+    "line:a very strong, orkish patrol-leader is looking for enemies here"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
    "record": [
     "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
+   ],
+   "notables": [
+    "cruel-orkish-captain",
+    "orkish-captain",
+    "blistered-commander-of-the-durbuk-hai",
+    "bulky-orc-commander",
+    "orkish-patrol-leader",
+    "orc-patrol-leader-of-the-ohurk-uai",
+    "ohurk-uai-orc-chief"
    ]
   },
   {
@@ -2544,7 +2600,10 @@
    ],
    "notables": [
     "infant-troll",
-    "young-troll"
+    "young-troll",
+    "troll-infant",
+    "small-troll",
+    "young-cave-troll"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
@@ -2856,7 +2915,10 @@
     "bloodthirsty orc"
    ],
    "said": "About the old bodies, use them somewhere, but prefer new tripo models",
-   "said_on": "2026-12-22"
+   "said_on": "2026-12-22",
+   "notables": [
+    "uruk-hai"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Female_Tripo.glb",
@@ -2878,6 +2940,97 @@
    ],
    "said": "About the old bodies, use them somewhere, but prefer new tripo models",
    "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Troll_Warrior_Female_2_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "notables": [
+    "troll-bitch",
+    "troll-mother"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_2_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "notables": [
+    "squat-and-filthy-troll",
+    "reeking-boil-infested-troll",
+    "misshapen-troll"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Orc_Thief_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "notables": [
+    "gaunt-filthy-orc",
+    "wiry-and-furtive-looking-orc",
+    "bald-orc",
+    "soot-covered-orc",
+    "foul-malformed-orc",
+    "orkish-cook",
+    "orkish-undertaker",
+    "uruk-tarkhnarb-slave",
+    "small-suspicious-orc"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "notables": [
+    "squat-orkish-female",
+    "orkish-nurse"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_2_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "notables": [
+    "deft-durbuk-hai-slinger"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "notables": [
+    "warrior-of-the-urughash",
+    "orkish-warrior-of-the-tarkhnarb-tribe",
+    "bedraggled-orkish-warrior-of-the-morruhk",
+    "harsh-orkish-veteran",
+    "veteran-of-the-durbuk-hai",
+    "heavily-scarred-orc",
+    "strong-orc",
+    "brutish-grim-faced-orc-warrior"
+   ],
+   "mobs": [
+    "heavily-scarred orc"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Orc_Warrior_Shaman_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "notables": [
+    "lithe-devious-looking-durbuk-hai-shaman",
+    "cunning-durbuk-hai-shaman",
+    "skull-clad-shaman-of-the-ohurk-uai",
+    "brolg-shaman-of-the-ohurk-uai",
+    "orc-shaman",
+    "orkish-shaman-of-obvious-power"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Uruk_Warrior_Male_2_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "notables": [
+    "powerful-uruk-of-the-zaugurz-tribe"
+   ]
   }
  ],
  "waiting": [

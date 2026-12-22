@@ -4528,7 +4528,8 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-27",
-    "by": "hand"
+    "by": "hand",
+    "height": 2.45
    },
    "names": [
     "A brutish forest troll"
@@ -19057,7 +19058,8 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand"
+    "by": "hand",
+    "height": 1.65
    }
   },
   "heidi the stable-hand": {
@@ -20605,7 +20607,8 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-28",
-    "by": "hand"
+    "by": "hand",
+    "height": 2.9
    },
    "names": [
     "A huge olog-hai troll"
@@ -20684,7 +20687,8 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-28",
-    "by": "hand"
+    "by": "hand",
+    "height": 2.9
    },
    "names": [
     "A huge stone troll looms overhead"
@@ -20767,7 +20771,8 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-27",
-    "by": "hand"
+    "by": "hand",
+    "height": 2.9
    },
    "names": [
     "A huge troll",
@@ -22199,7 +22204,8 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-28",
-    "by": "hand"
+    "by": "hand",
+    "height": 2.6
    },
    "names": [
     "A large earth troll"
@@ -22431,7 +22437,8 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-27",
-    "by": "hand"
+    "by": "hand",
+    "height": 2.6
    },
    "names": [
     "A large mean-looking troll"
@@ -24100,6 +24107,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "troll",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.95
    }
   },
   "line:a small, muscled man sneaks by, measuring you with a quick glance": {
@@ -24200,6 +24213,12 @@
      "race": "hand",
      "side": "hand"
     }
+   },
+   "model": {
+    "archetype": "orc",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.7
    }
   },
   "line:a sturdy old dwarf wonders if you want something": {
@@ -24415,6 +24434,12 @@
      "race": "hand",
      "side": "hand"
     }
+   },
+   "model": {
+    "archetype": "orc",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.7
    }
   },
   "line:a weary slave who has lost all hope sits here staring into space": {
@@ -24482,6 +24507,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "troll",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.2
    }
   },
   "line:an ancient she-troll awaits her next meal": {
@@ -38825,7 +38856,8 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-28",
-    "by": "hand"
+    "by": "hand",
+    "height": 2.2
    },
    "names": [
     "An ugly forest troll"
@@ -42080,7 +42112,8 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-28",
-    "by": "hand"
+    "by": "hand",
+    "height": 1.9
    },
    "names": [
     "A young troll"
