@@ -14,7 +14,7 @@ implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 stage: "in-progress"
 branch: "fix/1416-mobile-mip-1222"
 worktree: "mume3d-mobile-mip-1416"
-assignment: {"session": "Shaders track", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-mobile-mip-1416", "branch": "fix/1416-mobile-mip-1222", "started": "2026-12-22T02:16:38Z"}
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-mobile-mip-1416", "branch": "fix/1416-mobile-mip-1222", "started": "2026-12-22T02:17:42Z"}
 ---
 
 # FIX.1416 — Mobile: from frame 11 on, every frame asks mip 6 of a 6-mip buffer, and a framebuffer, a pipeline and a draw fail
