@@ -588,7 +588,12 @@ func measure_room() -> void:
 	rows.append(["shadow_map_2048", func() -> void: RenderingServer.directional_shadow_atlas_set_size(2048, true),
 		func() -> void: RenderingServer.directional_shadow_atlas_set_size(
 			int(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size")), true)])
-	rows.append(["half_resolution", func() -> void: RenderScale.choose(root, 0.5), func() -> void: RenderScale.choose(root, 1.0)])
+	var drawn_scale: float = root.scaling_3d_scale
+	var pixels: float = root.mesh_lod_threshold
+	for repeat: int in 3:
+		rows.append(["half_resolution", func() -> void: RenderScale.choose(root, drawn_scale * 0.5), func() -> void: RenderScale.choose(root, drawn_scale)])
+		rows.append(["coarse_levels", func() -> void: RenderingServer.viewport_set_mesh_lod_threshold(vp, 64.0),
+			func() -> void: RenderingServer.viewport_set_mesh_lod_threshold(vp, pixels)])
 	rows.append(["ring0_hidden", land_rings.bind(true, false), land_rings.bind(true, true)])
 	# --mesh-rows: Land mesh switched for a row, to 4x4 and to 2x2, from the --land-mesh the run has (adaptive: the tiles),
 	# so the cuts compare under one GPU clock; each switch waits for the tiles and, with --bake, the bake again.
