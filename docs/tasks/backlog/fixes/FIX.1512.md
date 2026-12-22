@@ -42,3 +42,7 @@ Updated: 2026-12-22 (CET)
 Commit: none
 Implemented: nothing
 Next action: build after FIX.1511 is on main
+
+## From the C++ and testing side, 2026-12-22
+
+By reading, nothing run. (1) On fix/shop-one-selection-1222 @ 874cbeb1df doubt_carried() asks for a listing only while the shop window is visible, and on_inventory_cut() returns when it is not: after a sale from the inventory window with the shop closed nobody reads again, and a refusal while `_carried_moved` would never end. (2) Proposal: the doubt lives in CharItems, set by a deal or an operation that may have gone through, cleared only by a whole listing; one place asks. (3) Ask by QuietRead: the core turns the pages of a long list. A visible `inventory` stops at the pager, and a listing cut there leaves the old rows, so the doubt must stay. (4) Drop, give and wear send item events and the model follows; after a sale they use the same old words until the listing. (5) The play server has no keeper, no `sell`, no `2.helm` and no pager; inventory_actions_smoke is the place for the proof, with the shop open and closed.
