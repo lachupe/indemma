@@ -5,16 +5,17 @@ status: "open"
 priority: "P2"
 area: "presentation/graphics"
 renamed_from: []
-owner: "Graphics review"
+owner: "Graphics"
 verification: {"visual": "Edges are smooth at rest and in motion, night sky without bands, HUD and text as sharp as before", "scenario": "The row applies, survives a restart, follows the presets and shows what is really drawn"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "graphics_settings_smoke"
 deep_check: "Pictures and GPU time per choice on Forward+ and Mobile, at 100 and 75 percent, still and in motion, on desktop and laptop"
-implementers: ["3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics review"]
-stage: "in-progress"
-branch: "feat/anti-aliasing-706"
+implementers: ["3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics", "Graphics review"]
+stage: "handed-over"
+branch: "feat/anti-aliasing-706@22f9d28a2d"
 worktree: "mume3d-aa706"
-assignment: {"session": "3b786bc1-5468-50ca-bf93-782cf7ba770d", "name": "Graphics review", "machine": "archalpha", "worktree": "mume3d-aa706", "branch": "feat/anti-aliasing-706", "started": "2026-12-21T20:37:00Z"}
+stage_note: "Reviewed LAND, two smokes green, no bake. Stays open after landing for the night-sky picture and a quiet GPU measurement"
+assignment: {"session": "3b786bc1-5468-50ca-bf93-782cf7ba770d", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-aa706", "branch": "feat/anti-aliasing-706@22f9d28a2d", "started": "2026-12-22T03:33:38Z"}
 ---
 
 # FEAT.706 — Smooth edges: an anti-aliasing row in Graphics and debanding, the default per renderer chosen by pictures
