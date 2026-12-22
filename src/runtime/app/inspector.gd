@@ -13,7 +13,8 @@ const PHRASE_LEAST: int = 4
 const NAME_LEAST: int = 3
 const QUOTED_DEEP: int = 4
 const FOLDER: String = "user://inspector"
-const NAME: String = "^[a-z0-9_-]{1,40}$"
+const NAME_LETTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789_-"
+const NAME_MOST: int = 40
 const PASS_PHRASE: String = "<pass phrase>"
 const ACCOUNT: String = "<account>"
 const REFLECTING: PackedStringArray = ["set", "set_deferred", "set_indexed", "set_script", "call", "callv", "call_deferred", "call_deferred_thread_group",
@@ -235,10 +236,24 @@ static func parsed(text: String) -> Variant:
 static func replaced(text: String, secret: String, instead: String) -> String:
 	if instead == PASS_PHRASE:
 		return text.replacen(secret, instead)
-	var escaped: String = secret
-	for special: String in "\\.^$|?*+()[]{}":
-		escaped = escaped.replace(special, "\\" + special)
-	return RegEx.create_from_string("(?i)(?:(?<!\\w)|(?<=\\\\[nrt]))%s(?!\\w)" % escaped).sub(text, instead, true)
+	var clean: String = ""
+	var from: int = 0
+	var at: int = text.findn(secret)
+	while at >= 0:
+		var end: int = at + secret.length()
+		if starts_word(text, at) and (end >= text.length() or not in_word(text[end])):
+			clean += text.substr(from, at - from) + instead
+			from = end
+			at = text.findn(secret, end)
+		else:
+			at = text.findn(secret, at + 1)
+	return clean + text.substr(from)
+
+static func in_word(letter: String) -> bool:
+	return letter == "_" or letter.is_valid_int() or letter.to_lower() != letter.to_upper()
+
+static func starts_word(text: String, at: int) -> bool:
+	return at == 0 or not in_word(text[at - 1]) or (at >= 2 and text[at - 2] == "\\" and text[at - 1] in "nrt")
 
 func about() -> Dictionary:
 	return {
@@ -286,29 +301,41 @@ func find_named(wanted: String) -> Dictionary:
 			await root.get_tree().process_frame
 	return {"found": found, "nodes_seen": seen, "all_seen": waiting.is_empty()}
 
+static func is_bare(label: String) -> bool:
+	return not label.is_empty() and label.length() <= NAME_MOST and Array(label.split("")).all(func(letter: String) -> bool: return letter in NAME_LETTERS)
+
 func keep_moment(label: String) -> Dictionary:
-	if RegEx.create_from_string(NAME).search(label) == null:
+	if not is_bare(label):
 		return failed("moment NAME: small letters, digits, - and _")
 	return {"moment": label, "entries": record.keep(label), "recording": recording}
 
 func save(label: String) -> Dictionary:
-	if RegEx.create_from_string(NAME).search(label) == null:
+	if not is_bare(label):
 		return failed("save NAME: small letters, digits, - and _")
 	var folder: String = FOLDER.path_join(label)
 	if DirAccess.dir_exists_absolute(folder):
 		return failed("%s is taken" % label)
 	DirAccess.make_dir_recursive_absolute(folder)
-	var kept: Array = record.moments.get(label, record.entries)
+	var moment: Array = record.moments.get(label, record.entries)
+	var kept: Array = moment.duplicate()
+	var told: Dictionary[String, Dictionary] = {}
+	for word: String in ["about", "state", "errors", "frames", "dialogs"]:
+		told[word] = await ask(word)
+	var writing: IoJob = IoQueue.run(write_moment.bind(folder, kept, told), folder)
+	while writing.is_alive():
+		await root.get_tree().process_frame
+	if not bool(writing.wait_to_finish()):
+		return failed("the moment cannot be written to %s" % folder)
+	return {"saved": ProjectSettings.globalize_path(folder), "entries": kept.size()}
+
+static func write_moment(folder: String, kept: Array, told: Dictionary[String, Dictionary]) -> bool:
 	var lines: PackedStringArray = []
 	for entry: Dictionary in kept:
 		lines.append(JSON.stringify(entry))
-	var wrong: Error = AtomicFile.write_text(folder.path_join("wire.jsonl"), "\n".join(lines) + "\n")
-	for word: String in ["about", "state", "errors", "frames", "dialogs"]:
-		if wrong == OK:
-			wrong = JsonFile.write(folder.path_join(word + ".json"), await ask(word), JsonFile.Style.TAB)
-	if wrong != OK:
-		return failed("the moment cannot be written (error %d)" % wrong)
-	return {"saved": ProjectSettings.globalize_path(folder), "entries": kept.size()}
+	var written: bool = IoQueue.write_replace(folder.path_join("wire.jsonl"), "\n".join(lines) + "\n")
+	for word: String in told:
+		written = written and IoQueue.write_replace(folder.path_join(word + ".json"), JsonFile.text(told[word], JsonFile.Style.TAB, false))
+	return written
 
 func state() -> Dictionary:
 	var readers: SessionReaders = ports.session.readers

@@ -172,6 +172,7 @@ func run() -> void:
 	check(not all_heard.contains("Zanzibar"), "the account name is in no answer")
 	check(not JSON.stringify(app.inspector.masked({"text": "Characters:\nZanzibar\tzanzibar"})).containsn("zanzibar"), "nor after a line break")
 	check(JSON.stringify(app.inspector.masked({"text": "Zanzibars"})).contains("Zanzibars"), "a longer word stays")
+	check(Inspector.replaced("Zanzibar, my zanzibar.", "Zanzibar", "X") == "X, my X.", "every whole word is masked, in any case")
 	app.inspector.keep_private("zanzibar-rest", true)
 	check(not JSON.stringify(app.inspector.masked({"text": "zanzibar-rest"})).contains("rest"), "a phrase that holds the account's name is masked whole")
 	link.feed([[Protocol.MMAPPER_ACCOUNT_CHARS, {"account": "Quillon", "characters": []}]])
