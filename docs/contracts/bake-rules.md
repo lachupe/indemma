@@ -357,7 +357,6 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 1.7 | `8f` saves its tiles only after all of them are drawn. Whether a cold run still takes longer than five minutes, the next bake tells | PERF.174 |
 | 2.1 4.1 | After a bake that kept its rooms, `8t` watches one of the 91 model parts it uses, so a changed part does not wake it | BAKE.149 |
 | 2.4 | Seven switches are read past the door: `MUME_CUTS`, `MUME_PLANES_IN_PROCESS`, `RING_DEBUG`, `SHAPE_LAND_ONLY`, `SIDE_CLOSURE_LIST`, `BAKE_PIECE_CHECK` and `BAKE_PIECE_WORKERS` | FEAT.586 |
-| 2.5 | `land_keep.stamp` and `land_keep.surface` of `5` hold the list of the files that were read when they were made | FEAT.586 |
 | 2.5 | `world.json` and its piece `world_meta` hold the hash of the map and the sum of `found.json` | FEAT.586 |
 | 2.5 | `mountain_block` of `5` holds two clocks, and three pieces of `5` (`solve_regions.land.*.window`) list files that change with the number of workers; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdicts of `7y` and `10` hold such positions and full paths | FEAT.586 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sums of the scripts that made it | BAKE.104 |
@@ -378,6 +377,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 4.4 | The list by which the gate and the landing know what wakes the bake is kept by hand and misses most tables that only a step's row names | FIX.1461 |
 | 4.6 | The height data, the floor shifts, the bake calls and the surface state have caches with rules of their own | FEAT.586 |
 | 4.8 | Kinds that nobody writes any more stay in the store | BAKE.139 |
+| 4.9 | The kept ground of Arda (`bake/land/arda_cache.py`) records only the code of its making. The one table it takes stands in its key, so nothing old comes back today | BAKE.159 |
 | 5.1 | The library module `story_cache` imports `bake_inputs`, which belongs to the runner | FEAT.586 |
 | 5.3 | Two modules still import a tool; the test names them | FEAT.586 |
 | 5.4 | Five modules still edit the search path; the test names them | FEAT.586 |
