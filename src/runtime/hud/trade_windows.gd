@@ -199,6 +199,7 @@ func open_shop(keeper: String) -> void:
 		state.reset_shop()
 	room_key = here
 	_inventory_cuts = 0
+	_listing_wait = 2.0 * REDRAW_S
 	var flags: Array = room_flags()
 	target.open_for(keeper, trade_of(flags), "WEAPON_SHOP" in flags or "ARMOUR_SHOP" in flags)
 	on_top(target)
@@ -535,7 +536,8 @@ func on_inventory_cut() -> void:
 	if inventory_known() or shop == null or not shop.visible:
 		return
 	_inventory_cuts += 1
-	if _inventory_cuts == 1 and ask_carried():
+	if _inventory_cuts == 1:
+		ask_carried()
 		return
 	_inventory_cuts = 2
 	shop.refresh()
@@ -592,7 +594,7 @@ func process_frame_work(delta: float) -> void:
 		shop.update_receipts()
 		shop.update_purse()
 		_listing_wait -= REDRAW_S
-		if _carried_moved and _listing_wait <= 0.0 and _inventory_cuts < 2:
+		if shop.visible and char_items != null and not inventory_known() and _listing_wait <= 0.0 and _inventory_cuts < 2:
 			ask_carried()
 
 func _unhandled_key_input(event: InputEvent) -> void:
