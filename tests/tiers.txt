@@ -104,6 +104,7 @@ shop_window_smoke fast
 shop_mend_smoke fast
 trade_windows_smoke fast
 travel_zoom_smoke map
+# parked 2026-11-05 (the user): map camera at a place edge, run by name when the camera changes (FEAT.181)
 unit_frame_smoke fast
 weapon_assets_smoke fast
 weapons_smoke fast
