@@ -6,6 +6,7 @@ priority: "P3"
 area: "hud/input"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FIX.699 — Key names: accept Keypad5, Keypad_5 and Kp5 as well as 'Keypad 5'

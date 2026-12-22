@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.593 — Verifier red: Hand layers no longer hold: hand picks and positions lost, shipped spaces warn (big_places, local_spaces, hand_edits_hold, hand_lines_fresh, catacomb_entrance)

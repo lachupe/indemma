@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "5236f7b8c618 2026-12-02"
+closed: "2026-12-03"
 ---
 
 # FIX.765 — Map tier: sides and walls reds (town_sides lids and open sides, side_one_drawer 117986, ground_edges a-lonely-hill, ceilings hall crown, fornost gate, great gates terrace)

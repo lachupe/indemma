@@ -6,6 +6,7 @@ priority: "P2"
 area: "spaces/found"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.664 — found rule gives family house to natural shelters and graves

@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-20"
 ---
 
 # FIX.552 — Trees vanish when zooming out in third person: no tree is hidden by the camera's distance

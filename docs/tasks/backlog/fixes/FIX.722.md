@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.722 — land.sh --mmapper pushed a branch without the GUI onto the user's MMapper Indemma

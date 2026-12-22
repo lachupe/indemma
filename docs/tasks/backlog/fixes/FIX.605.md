@@ -9,6 +9,7 @@ owner: "unassigned"
 landed: "6e76cb42b40c 2026-12-17"
 implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
 review: {"reviewer": "independent reviewer (not named)", "day": "2026-12-17", "sha": "6e76cb42b4", "verdict": "land", "check": ["test_provenance_store.py"], "source": "<storage>/ticket-analysis-1216/oldbugs-9-review.md", "landed": "6e76cb42b40c 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+closed: "2026-12-22"
 ---
 
 # FIX.605 — Store files differ from asset-provenance.json hashes: 17 installed files (ruined wall kits and others) not pushed or not recorded

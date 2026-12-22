@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 # FIX.681 — place_by_hand: a spec naming a space with only remove+evidence replaces the space's whole record
 

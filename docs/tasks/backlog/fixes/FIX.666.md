@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.793"
 superseded_by: "FIX.793"
+closed: "2026-12-12"
 ---
 
 # FIX.666 — Small-room courses laid along a multi-cell run, far past their own side (side_small.lay; Fornost A077, MAPEDIT.615)

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.735 — 518: a ragged lip over a way-down shaft cut in the land

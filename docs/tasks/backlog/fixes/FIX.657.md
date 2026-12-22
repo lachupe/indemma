@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.657 — Trollshaws cave (the Warrens, from 109641 Rocky Shelter) drawn with no walls and no cave shell; cave PackedByteArray out-of-bounds error

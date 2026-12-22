@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verified_before: "2026-12-02"
+closed: "2026-12-03"
 ---
 
 # FIX.609 — demo_studio_smoke named Tom Bombadil's old Meshy body; read his body from the named-mob table

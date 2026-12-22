@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.668 — House socket pad is a green square plate instead of the land flattened: the pad must be the area's own surface (grass, city ground...) levelled, sized to the model

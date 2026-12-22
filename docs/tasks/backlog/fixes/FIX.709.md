@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.709 — containers_smoke: chests stand outside their room and the room menu no longer opens on a chest or corpse

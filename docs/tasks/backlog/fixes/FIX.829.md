@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "c06568b7c648 2026-12-11"
+closed: "2026-12-12"
 ---
 
 # FIX.829 — Items lying in a room (loot, a corpse's contents) float above the ground

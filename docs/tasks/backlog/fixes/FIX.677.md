@@ -6,6 +6,7 @@ priority: "P2"
 area: "ui/input"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.677 — Dialogs in first and third person keep the pointer held; no key frees it but Escape

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.701 — Chests in 707 (A Hunting Cabin) and 21923 (On a Flet) not seen in off-screen pictures: drawn at run time, need an in-game check route

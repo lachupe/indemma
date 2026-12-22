@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # FIX.551 — Rooms named for a hill, mountain or cliff stand on flat land: 46 cave entrances there have nothing to be set into

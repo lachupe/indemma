@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.566 — The land under a portal piece standing between two rooms goes transparent (the farm by Fallow Fields 117421/117432)

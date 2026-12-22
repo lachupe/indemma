@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 proven: "272b8c6a953d 2026-12-02 rules_build_smoke"
 landed: "eeb4383bc675 2026-12-04"
+closed: "2026-12-08"
 ---
 
 # FIX.647 — A Small Water Cave: its stairwell head drawn standing in the Green River (rules_build_smoke, portal on water)

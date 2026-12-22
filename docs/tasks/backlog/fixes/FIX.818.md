@@ -9,6 +9,7 @@ owner: "unassigned"
 landed: "27796cedc0d9 2026-12-03"
 prove_by: "equipment_doll_smoke,test_layout_signals_contract.py"
 asked_user: "2026-12-08 27796cedc0d9 131b538c37501afc the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
+closed: "2026-12-08"
 ---
 
 # FIX.818 — Crash (signal 11) in EquipmentDoll.place_cells on opening the inventory after looting

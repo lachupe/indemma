@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "6e83d66f0 2026-12-01"
+closed: "2026-12-12"
 ---
 
 # FIX.783 — Launcher Go back timing and the automatic-update toggle mid-run (review 2026-12-01 F6-F8)

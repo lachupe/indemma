@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-30"
 ---
 
 # FIX.714 — No automatic command during a fight or right after one

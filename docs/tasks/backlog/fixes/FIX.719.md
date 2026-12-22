@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 parent: "FIX.716"
+closed: "2026-12-12"
 ---
 
 # FIX.719 — Stacked storey plates flicker: an up/down pair laid on one footprint draws two plates at one floor (122 rooms, 48 clusters, B8 census plate_vs_plate)

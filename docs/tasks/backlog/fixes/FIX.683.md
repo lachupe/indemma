@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.683 — verify_tickets room picker reads a file:line number as a room (FIX.317 'world_terrain.gdshader:646' -> room 646)

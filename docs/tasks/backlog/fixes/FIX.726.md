@@ -6,6 +6,7 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.726 — 113239 S: its closed side is keyed on 113238's line 3 cells away (a one-way far jump), so no wall stands at the room

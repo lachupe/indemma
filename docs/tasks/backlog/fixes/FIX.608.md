@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verified_before: "2026-12-02"
+closed: "2026-12-12"
 ---
 
 # FIX.608 — Riders on the Tripo steeds sit on the withers: the saddle finder took the rig's Chest bone (rider_combat_smoke red)

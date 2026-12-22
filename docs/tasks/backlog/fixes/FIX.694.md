@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.694 — Paint: a full-size field room's plate centre and its rect may disagree (2219 at c 134,-89 painted only up to its centre row and column)

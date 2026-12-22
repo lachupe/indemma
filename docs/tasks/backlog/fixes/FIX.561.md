@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.561 — A building model's footprint shows a flat plate where the model does not cover it (mansion 4771 yards)

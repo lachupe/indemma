@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "758a55f056de 2026-12-09"
+closed: "2026-12-12"
 ---
 
 # FIX.672 — See-through lens: smaller, clears only what stands between camera and player

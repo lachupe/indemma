@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.603 — Palisade ring: the runs beside a gate are squeezed short pieces, thinner and denser than the ring

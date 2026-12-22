@@ -6,6 +6,7 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-02"
 ---
 
 # FIX.636 — Dark block standing in the Glanduin river at A High Clifftop 12773

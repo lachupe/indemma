@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.792"
 superseded_by: "FIX.792"
+closed: "2026-12-12"
 ---
 
 # FIX.596 — Verifier red: Ground and heights disagree: room_ground() against resolve(), piers off the grid, water floors, road steps, hulls on nan ground, miniatures off the land

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "5c5d8727619d 2026-12-04"
+closed: "2026-12-12"
 ---
 
 # FIX.615 — 5245 south: a level step with a cut face in place of the walkable scree slope

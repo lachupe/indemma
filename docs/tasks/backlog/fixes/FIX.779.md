@@ -8,6 +8,7 @@ renamed_from: []
 superseded_by: "FIX.796"
 owner: "unassigned"
 covered_by: "FIX.796"
+closed: "2026-12-12"
 ---
 
 # FIX.779 — Grey gap at a corner of the cave ceiling (Troll Warrens lair 6858)

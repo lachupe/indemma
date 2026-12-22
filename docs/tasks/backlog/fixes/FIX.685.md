@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.685 — Prompts that ask for low-poly or Kenney-like art are refused where they leave the tools

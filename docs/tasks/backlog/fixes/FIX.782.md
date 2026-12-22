@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0e49b9910 2026-12-01"
+closed: "2026-12-12"
 ---
 
 # FIX.782 — Launcher install safety: a running game, the lock, power loss, needless rewrites, journal holes (review 2026-12-01 F3-F5, F9, F13)

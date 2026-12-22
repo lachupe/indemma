@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FIX.625 — Room panel shows only two lines of the description at default width

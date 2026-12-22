@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.658 — Keys dialog: binding F5 to Open door fails; F5 not taken and the Press a key button does nothing

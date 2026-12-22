@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.766 — Map tier: materials reds (readings_places Escape Route masonry, lava over its floor 116600)

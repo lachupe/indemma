@@ -6,6 +6,7 @@ priority: "P1"
 area: "tools/captures"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FIX.697 — tools/hud_capture.gd --settings types sample rules into the player's real Core profile (eat bread, F5/F6, $door=gate)

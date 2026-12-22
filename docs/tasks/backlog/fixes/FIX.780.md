@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.795"
 superseded_by: "FIX.795"
+closed: "2026-12-12"
 ---
 
 # FIX.780 — Cave way-down openings drawn as flat dark straight-edged rectangles on the floor (Troll Warrens hall 6860)

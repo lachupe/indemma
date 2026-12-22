@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "6062bac68dcc 2026-12-04"
+closed: "2026-12-12"
 ---
 
 # FIX.833 — Every exit of the map is one way record naming its far room (649 exits with none of their own)

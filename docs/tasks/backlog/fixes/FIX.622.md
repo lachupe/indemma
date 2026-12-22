@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FIX.622 — HUD corner grounds make about 1,000 draw calls: one batch per ground

@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.792 — One support surface: nothing stands on a number, everything stands on drawn ground (flying rocks; root cause 2026-12-02)

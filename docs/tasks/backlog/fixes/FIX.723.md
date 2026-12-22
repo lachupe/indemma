@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.723 — A worktree's setup takes a new store pack from a main checkout that has not pulled it (emaceart, 0 of 431)

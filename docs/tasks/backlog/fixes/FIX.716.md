@@ -7,6 +7,7 @@ parent: "FEAT.272"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.716 — Ways up and down that climb nothing or go the wrong way (S1 census: 76 under 1 unit, 17 reversed)

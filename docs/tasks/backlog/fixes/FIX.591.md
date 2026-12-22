@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.591 — Verifier red: graphics_settings_smoke: SCRIPT ERROR `Nonexistent 'float' constructor`, the laptop preset's render scale is no row of the picker

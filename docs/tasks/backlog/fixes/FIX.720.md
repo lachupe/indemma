@@ -6,6 +6,7 @@ priority: "P2"
 area: "release"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-30"
 ---
 
 # FIX.720 — Release build: the shader cache folder cannot be made on the first start (user:// in the release's own folder)

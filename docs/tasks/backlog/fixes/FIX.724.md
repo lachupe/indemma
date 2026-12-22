@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "b1114585f423 2026-12-04"
 asked_user: "2026-12-08 b1114585f423 ee8b10611251ae3f the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+closed: "2026-12-12"
 ---
 
 # FIX.724 — An instance's way-out ground plate is laid on every storey (instance_surround way_out ignores the entrance's storey)

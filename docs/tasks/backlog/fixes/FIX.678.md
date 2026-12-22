@@ -6,6 +6,7 @@ priority: "P2"
 area: "ui/settings"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.678 — Settings > Log and Transcript tab shows empty

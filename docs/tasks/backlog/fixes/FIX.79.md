@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1683-1695"
+closed: "2026-10-29"
 ---
 
 # FIX.79 Stepping out of the Small Hut (7730): the body lands under the ground of Base of a Cliff (7623), no soil under the hut

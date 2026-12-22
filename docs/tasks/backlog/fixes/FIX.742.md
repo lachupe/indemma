@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-30"
 ---
 
 # FIX.742 — action_rules_smoke red on main: the mood buttons have no action rule

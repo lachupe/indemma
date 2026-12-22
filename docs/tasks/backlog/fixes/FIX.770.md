@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "9c8a5ee23 2026-12-01"
+closed: "2026-12-12"
 ---
 
 # FIX.770 — indemma-libs Debug build does not link: _GLIBCXX_DEBUG only in mumecore, not mumetext/mumesync

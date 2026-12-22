@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "cd78c7bed111 2026-12-03"
 proven: "2bf649aadea6 2026-12-07 architecture_smoke,net_fuzz_smoke,protocol_decoder_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.839 — Link edge: every field a package reader reads typed in the decoder's shape table, raw casts ratcheted (audit A8)

@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.572 — Land shader takes 10+ min (or never) to compile on Intel: street-stone code inlined 15-45 times

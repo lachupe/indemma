@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.592 — Verifier red: found.json behind the rules: space:dead-end-in-a-narrowing-tunnel not stored, space:dense-tangled-bushes differs

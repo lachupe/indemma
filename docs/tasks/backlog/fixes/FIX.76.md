@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1738-1748"
+closed: "2026-11-02"
 ---
 
 # FIX.76 The Dwarven Guard Tower by End of the Worn Trail (87): up is up, the tower east, the Stables squeezed, the Blue Mountains as a city

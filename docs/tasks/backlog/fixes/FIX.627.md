@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-25"
 ---
 
 # FIX.627 — Durin's Tower 38004 draws as a dark box room in a void

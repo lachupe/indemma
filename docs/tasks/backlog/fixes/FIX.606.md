@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.606 — A room with a way down gets a plate that holds its opening (HOLE_REACH + HOLE_MARGIN = 2.65 radius)

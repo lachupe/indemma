@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "e869397a2377 2026-12-03"
 proven: "8876c97b1b79 2026-12-07 live_capture_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.837 — A pattern that does not compile prints a Godot ERROR beside its own named problem (live_capture.gd:230); show_error off where the caller reports

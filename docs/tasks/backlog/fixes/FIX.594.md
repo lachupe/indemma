@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.594 — Verifier red: vertical_entrance_smoke: 5 SCRIPT ERRORs after the spaces are laid out again in place

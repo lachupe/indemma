@@ -6,6 +6,7 @@ priority: "P2"
 area: "tools/bake"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.543 — preview_bake bakes room moves against the stale shipped found.json

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.739 — Windows fit the free region beside the room panel: size classes, reflow before clamp, a strict region smoke

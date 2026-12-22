@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FIX.771 — MMapper marks 12 rooms changed right after a plain map load (a save would rewrite the map)

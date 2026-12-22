@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.733 — Side land: a notch cuts a third room's stand its way's strip crosses (97983 ground seam, s1130h)

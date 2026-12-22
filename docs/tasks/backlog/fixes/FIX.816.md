@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "a73e244b86fa 2026-12-04"
+closed: "2026-12-12"
 ---
 
 # FIX.816 — Hewn rooms drawn as the owner says: straight lines, rough flat floor, rough ceiling; one wall per side

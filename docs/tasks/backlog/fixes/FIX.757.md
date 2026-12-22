@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 proven: "2ee3a12a30ec 2026-12-02 badges_smoke"
+closed: "2026-12-03"
 ---
 
 # FIX.757 — badges_smoke red on main: it still expects the mood pill's one-click swap that FEAT.409 replaced by the menu

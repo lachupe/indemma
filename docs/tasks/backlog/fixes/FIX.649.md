@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 proven: "470966baa114 2026-12-11 rules_build_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.649 — Fish Farm 17240 on the River by its words: a building its words put on the water (design; rules_build_smoke, portal on water)

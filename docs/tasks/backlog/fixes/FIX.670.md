@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.670 — Course-gate door and described secret doors read the previous bake's table: a side may get a door on one bake and not the next

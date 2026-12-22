@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.567 — place_by_hand.py apply on arrows.json drops 257 other arrow lines from layout_hand.json

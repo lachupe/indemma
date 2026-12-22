@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "b5d85a693a3c 2026-12-04"
+closed: "2026-12-12"
 ---
 
 # FIX.754 — Scattered bones, skulls and armour drawn as props do not change with zoom (the amount rule rises only for cover kinds on the dial)

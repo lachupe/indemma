@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "92afcfbd3324 2026-12-10"
 prove_by: "test_release_closure.py,test_release_set.py,test_store_check.py,test_store_pack_push.py"
+closed: "2026-12-12"
 ---
 
 # FIX.769 — store.sh pull leaves files a new pack version dropped: take them away (kept set first)

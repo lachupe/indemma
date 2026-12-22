@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.746 — Map tier red on main: 36 tests fail with every file present (found by the FEAT.440 release-checkout run, 2026-11-30)

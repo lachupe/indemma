@@ -6,6 +6,7 @@ priority: "P1"
 area: "tests/terrain"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # FIX.549 — terrain_smoke is red on main: corner bands (FIELD, HILLS) and the missing-exit boundary

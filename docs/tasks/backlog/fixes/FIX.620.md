@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FIX.796"
+closed: "2026-12-17"
 ---
 
 # FIX.620 — Flicker: two surfaces drawn on one place (A3)

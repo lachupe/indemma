@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-21"
 ---
 
 # FIX.571 — Props flush with the floor fight it: flower beds, fountain and pool, door leaf sills, chessboard squares (the rooms round 105219, MAPEDIT.860)

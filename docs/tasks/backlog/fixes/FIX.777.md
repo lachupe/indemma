@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.777 — Cave ice is stretched and streaked, with hard seams across walls and floor (ABR glacier ice cave 119321)

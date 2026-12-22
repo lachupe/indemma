@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 proven: "272b8c6a953d 2026-12-02 buildings_smoke,smial_roofs_smoke"
+closed: "2026-12-03"
 ---
 
 # FIX.642 — buildings_smoke red on main: the stair model in 106593 reaches 0.48 into the building's lid

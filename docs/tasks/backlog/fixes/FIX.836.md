@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "e869397a2377 2026-12-03"
 proven: "fa86f0f1d26a 2026-12-04 test_facts_merge.py"
+closed: "2026-12-04"
 ---
 
 # FIX.836 — facts.py merge: two merge bases give a virtual base with conflict markers; fall back to a real merge base

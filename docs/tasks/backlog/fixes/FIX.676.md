@@ -7,6 +7,7 @@ area: "water/land"
 renamed_from: []
 owner: "unassigned"
 proven: "272b8c6a953d 2026-12-02 sea_colour_smoke"
+closed: "2026-12-03"
 ---
 
 # FIX.676 — sea_colour_smoke: the sea beside the Lhun's rooms read through the rooms, Arda's coast accepted (red on main)

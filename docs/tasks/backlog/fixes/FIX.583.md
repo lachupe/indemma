@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FIX.631"
+closed: "2026-12-12"
 ---
 
 # FIX.583 — Snow pieces at 7649 stand as flat bright-white blocks

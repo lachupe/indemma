@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.796"
 superseded_by: "FIX.796"
+closed: "2026-12-12"
 ---
 
 # FIX.778 — Cave wall shows a long straight ledge band (Troll Warrens lair 6858)

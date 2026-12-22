@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.744 — exit_lines_smoke red on main: a SCRIPT ERROR in MapCatalogue._field_body on a room id the catalogue lacks

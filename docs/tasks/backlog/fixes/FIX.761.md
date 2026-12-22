@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FIX.761 — Instance cache: a window built ahead by the reach and then shown keeps its sides hidden (instance_cache_smoke cached != fresh)

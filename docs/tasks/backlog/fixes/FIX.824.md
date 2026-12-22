@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "acdd4bccd32d 2026-12-03"
 proven: "2bf649aadea6 2026-12-07 link_frame_size_smoke,link_transports_smoke,offline_link_smoke,protocol_decoder_smoke,protocol_smoke,session_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.824 — ADR 0223 slice 3: a frame budget and size caps on the WebSocket and core transports

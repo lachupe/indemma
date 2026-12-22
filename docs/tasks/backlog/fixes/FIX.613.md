@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.613 — Verifier red stairs_smoke: a way down under a stair model shows the void through the well's corners

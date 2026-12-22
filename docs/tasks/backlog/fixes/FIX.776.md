@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "bc015aba6 2026-12-02"
+closed: "2026-12-12"
 ---
 
 # FIX.776 — UI review (Fable 2026-12-01): the medium and low findings, one place: start window, login, log off, character select, profiles, services, room details, cards

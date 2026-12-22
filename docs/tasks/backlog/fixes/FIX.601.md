@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.601 — Verifier red: Body size and the instance cache: piles and nested miniatures off the room's size, cached space differs from fresh at Bree

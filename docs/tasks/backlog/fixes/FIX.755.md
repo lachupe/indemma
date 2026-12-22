@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.755 — readings_light.json has no freshness guard: its tints went stale against the region palettes (126 rooms)

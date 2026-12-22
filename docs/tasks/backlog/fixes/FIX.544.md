@@ -6,6 +6,7 @@ priority: "P1"
 area: "bake/sides"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # FIX.544 — Light-green torn-ground ribbons along steep land steps

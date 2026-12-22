@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "fe40a011620a 2026-12-04"
+closed: "2026-12-12"
 ---
 
 # FIX.807 — A deck over water: the bake asks the room's reading, not a name regex

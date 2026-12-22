@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "530540787089 2026-12-17"
+closed: "2026-12-19"
 ---
 
 # FIX.673 — Sea texels of the coast classes show as water through dry rooms (1122 Harlond East Gate, 1365)

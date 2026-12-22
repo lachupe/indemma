@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-03"
 ---
 
 # FIX.830 — Tharbad: the cave under the bridge (11595 N, secret, to 113524) draws no mouth

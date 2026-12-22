@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.588 — Verifier red: python_unittests: desolation model pictures break the import rule; the stand-in catalogue names removed portal_icon functions

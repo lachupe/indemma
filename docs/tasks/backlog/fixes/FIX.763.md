@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.763 — Map tier: footing reds on the land (placement_contract boulders sunk on slopes, room_mobs, redhorn steps, terrain mask, forest band)

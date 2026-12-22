@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.585 — land_stages.py moves a ticket already at stage user back to shots when a landing's commit message names it

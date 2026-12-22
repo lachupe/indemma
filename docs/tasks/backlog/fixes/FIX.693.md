@@ -6,6 +6,7 @@ priority: "P2"
 area: "hud/style"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.693 — The window close x slightly bigger everywhere

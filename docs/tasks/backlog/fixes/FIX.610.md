@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verified_before: "2026-12-02"
+closed: "2026-12-03"
 ---
 
 # FIX.610 — Parked Farmer.glb lost its last mobs to Tripo bodies without a parked_unused reason (profiles_smoke red)

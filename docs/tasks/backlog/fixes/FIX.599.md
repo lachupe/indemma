@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.599 — Verifier red: Door looks on the made-up maps: a plain outdoor door now reads fence, hidden doors are no flush leaf (outdoor_doors, door_words)

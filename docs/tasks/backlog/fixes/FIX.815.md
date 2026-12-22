@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "d83d0bf61b9b 2026-12-04"
 proven: "8876c97b1b79 2026-12-07 collector_perf_smoke,collector_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.815 — collector_perf_smoke red on main: Collector.new() without a classifier calls noun() on null

@@ -6,6 +6,7 @@ priority: "P2"
 area: "bake/sides"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # FIX.547 — Rocks in the marshes

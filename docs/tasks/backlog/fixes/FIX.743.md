@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-30"
 ---
 
 # FIX.743 — input_routing_smoke red on main: the quiet level request waits for the FIX.714 gate the test never opens

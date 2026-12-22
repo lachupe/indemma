@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.797"
 superseded_by: "FIX.797"
+closed: "2026-12-12"
 ---
 
 # FIX.736 — Layout hand house models never take the newer model house_waves gives (24 rooms)

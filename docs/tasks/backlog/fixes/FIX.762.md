@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.762 — found.json behind the rules: 40 spaces differ (found_equivalence, found_fresh, found_live_area red on main)

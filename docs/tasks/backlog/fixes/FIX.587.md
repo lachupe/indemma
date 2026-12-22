@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.587 — Verifier red: the new ruined wall kits break the kit rules (mannish_ruined leafless, ruined modules off, plain wall listed as a variant)

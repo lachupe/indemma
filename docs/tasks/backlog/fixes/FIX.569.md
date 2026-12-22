@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-28"
 ---
 
 # FIX.569 — A village's field gate drawn as a big stone triumph arch: Birch Gate 10332 east (trellised white-birch gate)

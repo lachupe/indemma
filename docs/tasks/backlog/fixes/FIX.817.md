@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "f8a007b0c32c 2026-12-03"
 proven: "2bf649aadea6 2026-12-07 account_pager_smoke,account_profiles_smoke,account_screen_smoke,account_select_smoke,offline_start_smoke,startup_monitor_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.817 — Character select: the loading panel covers it (wider, shorter); the window too narrow (last login, retired lost); the character's info to the right, not below

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.600 — Verifier red: Ways, stairs and bridges: stairs not a storey, ways placed in the south half, a stair into a building's lid, bridge decks not their stand-ins

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.590 — Verifier red: Engine error `Dictionary is in read-only state` from LayoutPipeline.drop_no_exits() on every map load

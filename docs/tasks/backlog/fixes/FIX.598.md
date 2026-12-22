@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.598 — Verifier red: Readings not drawn: rooms the layers call hewn drawn natural, orcs' caves lose their walls

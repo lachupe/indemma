@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "15cf0003580f 2026-12-04"
+closed: "2026-12-12"
 ---
 
 # FIX.689 — Miniature buildings beside house fronts stand on a pale green 'built' city-ground plate (14379, 98914)

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.617 — Verifier reds at 49bddaab8: stand-in owner, relocation spot, Redhorn pass order, found bake lag, sea-cliff drawer

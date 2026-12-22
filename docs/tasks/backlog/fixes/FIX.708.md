@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 proven: "470966baa114 2026-12-11 entrances_smoke,rules_build_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.708 — Four portal fronts float 0.60-0.86 over the ground: 109989 N, 10341 W, 110813 S, 118302 N (entrances_smoke on main)

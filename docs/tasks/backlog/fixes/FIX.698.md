@@ -6,6 +6,7 @@ priority: "P2"
 area: "hud"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FIX.698 — A received tell shows twice: near the avatar and above the action bar; keep only the lower one

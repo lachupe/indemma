@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.732 — Dark grey boxes float over 110560's yard: leftover hole boxes (MapWindow.build_mass) of rooms the world draws off their cell

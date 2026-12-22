@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.797"
 superseded_by: "FIX.797"
+closed: "2026-12-12"
 ---
 
 # FIX.702 — Houses: 5 house fronts draw no model (release verify 'houses on the land, no_model'): 18265 W, 21446 E, 5284 N, 7816 E, 972 W - three different causes, no seat outside or inside

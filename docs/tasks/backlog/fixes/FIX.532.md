@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # FIX.532 — Walls of towns and places: nothing beside a town, kit walls cut for another room's way

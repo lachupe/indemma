@@ -9,6 +9,7 @@ owner: "unassigned"
 covered_by: "FIX.795"
 landed: "79f450773333 2026-12-10"
 proven: "470966baa114 2026-12-11 door_ways_down_smoke,stairs_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.725 — stairs_smoke red on main: ways up in tunnels and caverns reach about 5, not a storey (105740, 105370, 100835)

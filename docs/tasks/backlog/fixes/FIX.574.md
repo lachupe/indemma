@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.574 — A passed stale probe is not remembered: every landing after a Godot-code change re-runs it (a trial bake, ~15 min)

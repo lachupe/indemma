@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "fd895d71ed7d 2026-12-04"
 proven: "8876c97b1b79 2026-12-07 room_mobs_smoke,test_fact_owners.py"
+closed: "2026-12-07"
 ---
 
 # FIX.805 — How big a figure is: one size table, not two size-word tables and five height literals

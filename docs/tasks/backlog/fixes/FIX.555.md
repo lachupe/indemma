@@ -6,6 +6,7 @@ priority: "P1"
 area: "bake/mouths"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.555 — A cave mouth a hand placed elsewhere in the room: the bake lays its pocket at the side's middle, not at the hand place (5706 west)

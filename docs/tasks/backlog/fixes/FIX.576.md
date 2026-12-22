@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.576 — At rest the reach preload builds a room every frame whatever the budget (laptop: 55 ms of main thread a frame)

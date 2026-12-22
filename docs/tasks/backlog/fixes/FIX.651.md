@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 proven: "272b8c6a953d 2026-12-02 local_spaces_smoke"
 landed: "b1114585f423 2026-12-04"
+closed: "2026-12-08"
 ---
 
 # FIX.651 — Bree: the displaced rule's 191 rooms not as the smoke expects for a walled town (local_spaces_smoke)

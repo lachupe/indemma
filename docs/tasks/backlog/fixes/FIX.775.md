@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.775 — One-sided secret door in a kit wall never shows: the bake runs the kit wall whole on both faces

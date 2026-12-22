@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.674 — buildings_smoke lid survey pairs an instance-drawn building with its unlaid map neighbours (12035 Inside the Shed vs 11365)

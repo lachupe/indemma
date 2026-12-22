@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FIX.619 — Fall rooms are air: no walls, no land at the height they are jumped from (Durin's summit)

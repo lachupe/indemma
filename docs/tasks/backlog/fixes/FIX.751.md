@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 proven: "2ee3a12a30ec 2026-12-02 auto_gate_smoke,hud_lower_right_smoke,input_routing_smoke,log_off_smoke,quiet_looks_smoke"
+closed: "2026-12-03"
 ---
 
 # FIX.751 — quiet_looks_smoke red on main: its automatic commands wait on FIX.714's quiet gate that the smoke never lets pass

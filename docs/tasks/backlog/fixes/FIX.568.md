@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.568 — White boulder rings: rock side bands and high-country groups strew pale low-poly boulders (22650 On Top of the Huge Rock)

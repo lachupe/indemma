@@ -7,6 +7,7 @@ area: "presentation/houses"
 renamed_from: []
 owner: "unassigned"
 landed: "62ba87491e16 2026-12-09"
+closed: "2026-12-12"
 ---
 
 # FIX.768 — A neighbour house room seen from inside draws its house model inside the room's white walls: the house drawn twice (110566, 110630)

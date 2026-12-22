@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.793"
 superseded_by: "FIX.793"
+closed: "2026-12-12"
 ---
 
 # FIX.663 — Miniature wall remainders after batch D4b: Rushey 3176 kit wall across a portal way, Grey Havens 1616, secret-faced doors with no course beside them, Moria/Savage Garden/Hobbiton door sides

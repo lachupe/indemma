@@ -6,6 +6,7 @@ priority: "P1"
 area: "hud/log"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FIX.700 — Raw [hlpulse ...] markup shows in the Log around a highlighted line that spans two lines

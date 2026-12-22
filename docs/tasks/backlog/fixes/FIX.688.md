@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FIX.688 — A gem bed's side that drops more than the land between can ease is a sheer, unowned face painted earth: make it an owned rock face

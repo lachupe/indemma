@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "fe9b90e92cbe 2026-12-03"
 proven: "fa86f0f1d26a 2026-12-04 test_bake_stale.py"
+closed: "2026-12-04"
 ---
 
 # FIX.814 — test_bake_stale takes ~200 s and times out at py_tests.sh's 300 s whenever gates share the test machine

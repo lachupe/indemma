@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.573 — Land bake warm-up gives up after 90 s and freezes the frame on an unready pipeline (laptop bake)

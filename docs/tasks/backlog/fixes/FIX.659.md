@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verified_before: "2026-12-02"
+closed: "2026-12-03"
 ---
 
 # FIX.659 — House models of FEAT.271 step 3 on water or in the air: Shelter 1152 and A Small Hut 973 on water, Hideout inside a Tree 109988 floats 0.7 (rules_build_smoke)

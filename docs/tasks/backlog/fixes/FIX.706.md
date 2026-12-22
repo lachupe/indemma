@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "1239ca067089 2026-12-04"
+closed: "2026-12-08"
 ---
 
 # FIX.706 — Zaugurz crack 8594 north no longer a plain hand way (entrances_smoke: the way reads {} on main)

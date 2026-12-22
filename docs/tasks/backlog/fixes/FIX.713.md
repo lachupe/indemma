@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.713 — godot_slot.sh: an outside --exclusive waiter held the head of the queue while a package ran (50-min deadlock, 2026-11-29 21:43-22:33)

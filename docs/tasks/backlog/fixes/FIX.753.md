@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.753 — Ways flagged NO_MATCH with no room at their end are drawn as real ways (the user overrode four)

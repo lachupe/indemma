@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.803 — A room's masonry has one owner: MasonryRule.of(); proven caves dressed as caves, no share limit

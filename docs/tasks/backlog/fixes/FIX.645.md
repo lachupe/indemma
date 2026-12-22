@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "62ba87491e16 2026-12-09"
+closed: "2026-12-12"
 ---
 
 # FIX.645 — Cave entered up out of a river: cut its mouth seat into the bank's cliff face (12721)

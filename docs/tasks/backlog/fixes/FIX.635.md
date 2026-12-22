@@ -6,6 +6,7 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-02"
 ---
 
 # FIX.635 — Roofed dark arch standing over water at 16026

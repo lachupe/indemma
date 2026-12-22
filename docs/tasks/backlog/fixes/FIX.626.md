@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-02"
 ---
 
 # FIX.626 — Underground lakes, streams and some caves still drawn as old box rooms

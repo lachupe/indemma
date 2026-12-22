@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "adbfbb82cf9e 2026-12-03"
+closed: "2026-12-08"
 ---
 
 # FIX.820 — Inventory: the character figure (equipment doll) must always be there; dragging onto it to wear and off it to the inventory

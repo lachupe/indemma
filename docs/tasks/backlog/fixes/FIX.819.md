@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "de598bd2ce9e 2026-12-03"
 proven: "8876c97b1b79 2026-12-07 inventory_actions_smoke,inventory_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.819 — Looting did not work (live, 2026-12-03)

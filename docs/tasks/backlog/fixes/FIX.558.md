@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-20"
 ---
 
 # FIX.558 — Third-person camera: free tilt and close zoom (cannot look up a slope, cannot zoom in near the figure)

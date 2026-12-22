@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "906d10c92585 2026-12-03"
 proven: "fa86f0f1d26a 2026-12-04 test_play_no_core_dump.py"
+closed: "2026-12-04"
 ---
 
 # FIX.826 — A crashed game closes at once: no core dump for the play game (ulimit -c 0 in the launcher and run.sh's play path)

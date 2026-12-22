@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 proven: "272b8c6a953d 2026-12-02 rules_build_smoke"
 landed: "62b5b10ea82d 2026-12-04"
+closed: "2026-12-08"
 ---
 
 # FIX.648 — Entranceway (space:entranceway-home): its portal model floats 1.1 over its ground (rules_build_smoke)

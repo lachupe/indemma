@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.616 — Buildings without walls: every building room walled on its sides with no exit (census + roofless buildings)

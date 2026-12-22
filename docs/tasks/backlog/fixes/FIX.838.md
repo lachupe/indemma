@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "cd78c7bed111 2026-12-03"
 proven: "2bf649aadea6 2026-12-07 net_fuzz_smoke,protocol_decoder_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.838 — Link edge: invalid UTF-8 on the WebSocket decoded without engine noise, dropped and counted (audit A3)

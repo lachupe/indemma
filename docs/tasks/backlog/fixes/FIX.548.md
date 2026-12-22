@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "dab29d520c54 2026-12-02"
+closed: "2026-12-03"
 ---
 
 # FIX.548 — Laid cave mouths that look wrong: boxy mound alone on flat land, liner standing proud, boulder in the opening, see-through shell (118575, 118877, 13045, 880, 5300)

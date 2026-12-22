@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.597 — Verifier red: Sides drawn wrong: towns' open sides, the sea cliff's face, faces laid alone, no wall courses, props on sides with no wall

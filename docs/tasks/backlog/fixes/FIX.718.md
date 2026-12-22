@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FIX.812"
+closed: "2026-12-12"
 ---
 
 # FIX.718 — MMapper TestClient::defaultCharacterEncodingIsUtf8 reads the user's real config

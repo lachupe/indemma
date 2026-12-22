@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/ground"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.662 — A miniature's ground covers its bounding box: empty cells show a wall-less slab

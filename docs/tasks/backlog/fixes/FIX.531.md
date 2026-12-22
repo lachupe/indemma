@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-20"
 ---
 
 # FIX.531 — Entrance pieces stand in the middle of the parent room or outside it: one census, the root causes

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.801 — #ungag and switching a gag off cannot reach the shipped or include-file gags #gag lists

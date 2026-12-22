@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FIX.365"
+closed: "2026-12-12"
 ---
 
 # FIX.533 — The ledges' notch is lost to the planes stage's later passes: 38 of 55 shipped courses not on their land

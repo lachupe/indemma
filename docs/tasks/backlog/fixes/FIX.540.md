@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.540 — Town gates: the gate room is the gate; Tharbad north and south gates, a new Fornost south gate

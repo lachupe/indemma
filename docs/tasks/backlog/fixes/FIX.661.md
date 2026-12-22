@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.661 — Height solve not deterministic: two identical runs differ on 61 rooms (Midgewater 4297-4306 by 1.62)

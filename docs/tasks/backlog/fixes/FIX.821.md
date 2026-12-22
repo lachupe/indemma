@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.821 — The game takes 13.9 GB at the character select (no rooms cached), swapping a 30 GB machine

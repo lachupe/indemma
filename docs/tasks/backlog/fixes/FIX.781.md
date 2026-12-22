@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "5de338f27 2026-12-01"
+closed: "2026-12-12"
 ---
 
 # FIX.781 — Launcher: no older signed release, a half-done switch is undone, Windows file names (review 2026-12-01 F1, F2, F14)

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.704 — Kits outside: legend_home ways into homes get kit doorways (137 of 158; 50 with the room outside on open land or water), against ADR 0134 no kit walls outside

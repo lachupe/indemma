@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1916-1937"
+closed: "2026-11-02"
 ---
 
 # FIX.74 The White Ship at the Grey Havens is drawn as rooms, not a ship

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-02"
 ---
 
 # FIX.691 — One ceiling over an open space: rooms open onto a hall share its ceiling (Gabil Felak's mixed ceilings)

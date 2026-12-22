@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.559 — Four fast-tier smokes red on main, uncached: wall_kits, door_words, outdoor_doors, unit_frame

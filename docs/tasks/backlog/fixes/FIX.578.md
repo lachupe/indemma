@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.578 — Trees draw at full detail in woods (64 % of the GPU frame): batches too wide for LOD; old kit, warm-up, Trees row

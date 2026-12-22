@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.580 — After leaving an instance the land draws its full unbaked shader until the bake is ready: 88 % of the GPU frame, ~20 s at 2 fps

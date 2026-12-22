@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 proven: "2ee3a12a30ec 2026-12-02 auto_gate_smoke,keeper_card_smoke,trade_windows_smoke"
+closed: "2026-12-03"
 ---
 
 # FIX.759 — keeper_card_smoke red on main: a click while a trade runs says 'the room is not quiet (trade running)' instead of naming what MMapper is finishing

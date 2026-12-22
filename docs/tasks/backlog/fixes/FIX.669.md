@@ -9,6 +9,7 @@ owner: "unassigned"
 landed: "b1114585f423 2026-12-04"
 prove_by: "town_sides_smoke"
 asked_user: "2026-12-08 b1114585f423 8f417523680feda1 the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
+closed: "2026-12-08"
 ---
 
 # FIX.669 — town_sides_smoke: lids missing or wrong at 11905, 1983, 2044, 1389

@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-17"
 ---
 
 # FIX.536 — The ring always: every town, village and camp, its kind from the words

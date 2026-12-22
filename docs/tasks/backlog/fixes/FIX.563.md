@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.563 — found refresh on the ThinkPad: written_layers reads a gzipped layer as text; refusal over the last found.json commits

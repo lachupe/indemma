@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # FIX.787 — ceilings_smoke hall crowns and shell rounds (FIX.764 ceilings (b))

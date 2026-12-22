@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.614 — Verifier red portal_icons_smoke: a shrunk building front's row is its padded box less the pad (Cosy Smial 1 unit wide)

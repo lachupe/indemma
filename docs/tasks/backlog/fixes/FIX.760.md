@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.760 — Launcher on Windows: check renaming the running launcher and its pack, the aside window, the working folder, sharing modes

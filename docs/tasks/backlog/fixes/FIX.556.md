@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-20"
 ---
 
 # FIX.556 — Speed probes measure an empty view while the shader warm-up holds

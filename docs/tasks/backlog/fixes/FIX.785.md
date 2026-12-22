@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.797"
 superseded_by: "FIX.797"
+closed: "2026-12-12"
 ---
 
 # FIX.785 — A house with no seat gets no model: the bake drops a hand-named house model silently (7 rows: 21446 the elven boathouse, 972, 1151, 18265, 5284, 7816, 110813)

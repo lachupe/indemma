@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # FIX.539 — Squeeze-in: a place with no free land beyond its side takes a third of the parent room, its entrance at the edge

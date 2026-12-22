@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 proven: "470966baa114 2026-12-11 reach_preload_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.611 — reach_preload_smoke kept a red mark from 2026-10-09: nightly tests are never rerun by the verifier, so it never clears

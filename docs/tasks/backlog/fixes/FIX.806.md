@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "fd895d71ed7d 2026-12-04"
 proven: "8876c97b1b79 2026-12-07 keeper_in_view_smoke,room_mobs_smoke,test_fact_owners.py"
+closed: "2026-12-07"
 ---
 
 # FIX.806 — Where a mob or keeper stands: one floor rule and one keeper spot, not two placers

@@ -6,6 +6,7 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.630 — Flat grey creature textures: Durin's Bane, Fell Beast, Fell Drake, Great Eagle

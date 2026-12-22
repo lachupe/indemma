@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "d87dd699b719 2026-12-03"
+closed: "2026-12-12"
 ---
 
 # FIX.799 — Cave mouth holds: 266 lines held 'mouth' with no piece, prove them by spans (T4)

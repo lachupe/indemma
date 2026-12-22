@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # FIX.542 — 2718 west: the dwarven tunnel portal sits 3.0 high on the Scary hilltop as a stone box

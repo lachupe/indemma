@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "301d1ceb2fe5 2026-12-04"
 proven: "8876c97b1b79 2026-12-07 log_off_smoke"
+closed: "2026-12-07"
 ---
 
 # FIX.741 — log_off_smoke red on main: the innkeeper ask waits for FIX.714 gate the test never opens

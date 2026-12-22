@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.731 — B10a follow-up: a plate grows to hold its way-down opening only where the land already lies at its floor (growth removed 11-30: it cut the land, seams)

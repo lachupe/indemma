@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0b2620ad8 2026-12-02"
+closed: "2026-12-12"
 ---
 
 # FIX.772 — UI review (Fable 2026-12-01): the high findings: confirm targets, login hint, hotkeys in service windows, guild count, log off and exit safety, character select keys

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "d1adfe1fc6bb 2026-12-04"
 proven: "470966baa114 2026-12-11 entrances_smoke"
+closed: "2026-12-12"
 ---
 
 # FIX.707 — Hand portals with no model: escape-passage 107213 east, jasper-s-tavern 11964 west (entrances_smoke on main)

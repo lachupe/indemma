@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-01"
 ---
 
 # FIX.728 — handover_check refuses a NEEDS BAKE branch whose only red is a test main does not have yet

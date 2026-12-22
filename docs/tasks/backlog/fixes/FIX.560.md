@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 proven: "2ee3a12a30ec 2026-12-02 test_place_by_hand.py"
+closed: "2026-12-03"
 ---
 
 # FIX.560 — A package's forced spec apply lets an older spec overwrite newer hand lines (castle keep, tent camp, small elven tower lost)

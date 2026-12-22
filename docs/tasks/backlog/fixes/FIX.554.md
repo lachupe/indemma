@@ -7,6 +7,7 @@ area: "tests/side-draw"
 renamed_from: []
 owner: "unassigned"
 proven: "272b8c6a953d 2026-12-02 side_draw_smoke"
+closed: "2026-12-03"
 ---
 
 # FIX.554 — side_draw_smoke red on main: 7 forest trees 'visibility range, no cone' and 2 kit:look/timber/wall:box checks

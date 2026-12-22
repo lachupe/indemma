@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 proven: "2ee3a12a30ec 2026-12-02 test_godot_slot.py"
+closed: "2026-12-03"
 ---
 
 # FIX.758 — godot_slot admits Godots by count x GODOT_SLOT_GB; capture Godots grow to ~7 GB; 2026-12-01 four parallel captures OOM-wedged arch 80 min

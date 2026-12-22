@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.602 — Verifier red: HUD and menu: the corner buttons reach over the minimap, the player's frame out of its layer order, the menu document misses 40 entries

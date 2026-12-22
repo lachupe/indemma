@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FIX.365"
+closed: "2026-12-12"
 ---
 
 # FIX.618 — Ground peaks: planes solve mechanism faults (A9)

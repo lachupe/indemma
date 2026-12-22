@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.589 — Verifier red: Meshy furniture of models-1119 off the body's size (dwarven bench 1.99 long, bed, table, chair)

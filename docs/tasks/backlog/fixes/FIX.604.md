@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.604 — Gem gates hang no door leaf: the Dunlending village's hidden door stands open, 1089's doors have none

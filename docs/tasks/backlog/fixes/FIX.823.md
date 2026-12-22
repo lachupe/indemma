@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "1b2807aedcd8 2026-12-04"
 proven: "2bf649aadea6 2026-12-07 core_guard_smoke,link_transports_smoke,mumecore_godot_smoke,position_sync_smoke,protocol_decoder_smoke,test_native_guards.py"
+closed: "2026-12-07"
 ---
 
 # FIX.823 — ADR 0223 slice 1: native crash guards: a catch-all on every MumeCoreGodot method, MCCP's throw and the TTABLE-IS abort made safe in the libs

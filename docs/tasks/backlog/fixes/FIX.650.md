@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "74d5415af23f 2026-12-17"
 proven: "92509267f451 2026-12-17 big_places_smoke"
+closed: "2026-12-17"
 ---
 
 # FIX.650 — The tower's way down into Moria and Moria's way up out to it not paired both ways at 38942 (big_places_smoke)

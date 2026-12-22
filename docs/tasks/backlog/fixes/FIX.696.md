@@ -6,6 +6,7 @@ priority: "P3"
 area: "hud/style"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-29"
 ---
 
 # FIX.696 — The close x glyph a bit bigger inside its 28 px target

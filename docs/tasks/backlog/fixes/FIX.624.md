@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-25"
 ---
 
 # FIX.624 — See-through dome on the Peak of Zirakzigil 38005

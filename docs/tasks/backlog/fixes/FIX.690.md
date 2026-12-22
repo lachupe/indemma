@@ -6,6 +6,7 @@ priority: "P2"
 area: "rooms/doors"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.690 — doors_smoke: three lid/slab checks fail on main (cloth lid at 120, seamless door 140, one-sided secret 160)

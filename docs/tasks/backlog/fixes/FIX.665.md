@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verified_before: "2026-12-02"
+closed: "2026-12-03"
 ---
 
 # FIX.665 — Doors under the land: the 12861 hut stood beyond its side in the camp's cell, the rivendell-2 side door at 7488 W on a cross slope

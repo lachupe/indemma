@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FIX.974"
+closed: "2026-12-21"
 ---
 
 # FIX.682 — Ruined rooms on a storey the cave shell does not draw look into the void (120784, 60832, 119035)

@@ -6,6 +6,7 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # FIX.652 — A house model from another layer shows through the Last Bridge Fortress's underground rooms; a house laid where no house is

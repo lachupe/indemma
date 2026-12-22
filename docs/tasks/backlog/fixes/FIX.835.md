@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # FIX.835 — A building front slid along its side leaves its room's door threshold unlevelled (118427 W, w7 release verify)

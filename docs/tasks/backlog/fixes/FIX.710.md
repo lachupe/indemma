@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FIX.1087"
+closed: "2026-12-12"
 ---
 
 # FIX.710 — A squeezed house's lid floats over its walls: the lid keeps the row's eave height while its scaled walls stand lower

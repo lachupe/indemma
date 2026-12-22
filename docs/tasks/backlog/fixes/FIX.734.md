@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-12"
 ---
 
 # FIX.734 — Smeared elven house models: regenerate the elven cottage and house above 6k, new pictures

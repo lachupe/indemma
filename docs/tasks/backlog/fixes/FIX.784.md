@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0e49b9910 2026-12-01"
+closed: "2026-12-12"
 ---
 
 # FIX.784 — Launcher hardening: base 404 offline, one read deadline, failed writes, the spare key (review 2026-12-01 F10-F12, F15)

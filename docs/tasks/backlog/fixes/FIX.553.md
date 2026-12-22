@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-02"
 ---
 
 # FIX.553 — Trail rooms draw a crossroads: every side exit of a trail room is painted as trail (13709 runs N-S)
