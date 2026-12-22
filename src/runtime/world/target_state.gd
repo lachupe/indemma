@@ -59,9 +59,11 @@ func attackers() -> int:
 	return count
 
 func select(id: int, by_user: bool = true) -> void:
-	if by_user or id < 0:
-		lost = false
-	own_pick = by_user and id >= 0
+	_pick(id, by_user and id >= 0, lost and not by_user and id >= 0)
+
+func _pick(id: int, own: bool, now_lost: bool) -> void:
+	lost = now_lost
+	own_pick = own
 	if id == selected:
 		return
 	var old: int = selected
@@ -77,9 +79,7 @@ func shown_id() -> int:
 	return shown if shown >= 0 and chars != null and chars.occupants.has(shown) else -1
 
 func drop_pick() -> void:
-	var was_own: bool = own_pick
-	select(-1, false)
-	lost = was_own
+	_pick(-1, false, own_pick)
 
 func settle_pick() -> void:
 	if not lost:

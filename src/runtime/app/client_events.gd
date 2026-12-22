@@ -55,7 +55,7 @@ func on_position(payload: Dictionary) -> void:
 
 func on_target(_old: int, _id: int) -> void:
 	if engine.wants_event(EventNames.TARGET):
-		raised.emit(EventNames.TARGET, {"word": targets.target_word(), "name": targets.target_title()})
+		raised.emit(EventNames.TARGET, {"word": targets.target_word(), "name": targets.title_of(targets.target_id())})
 
 func on_line(verdict: Dictionary) -> void:
 	var kind: String = TypedRead.text(verdict, "kind_id")

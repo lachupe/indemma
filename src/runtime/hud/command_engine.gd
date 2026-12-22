@@ -169,6 +169,7 @@ var _by_key: Dictionary[String, Dictionary] = {}
 var _built: Array[Dictionary] = []
 var _events: Dictionary[String, Array] = {}
 var _waiting: Array[Dictionary] = []
+var _in_event: bool = false
 var withheld: String = ""
 var _fresh: bool = false
 ## How many times the effective actions were built (a test counts them: once per change, never per line).
@@ -1604,7 +1605,7 @@ func wants_event(event: String) -> bool:
 	return _events.has(event)
 
 func hear_event(event: String, payload: Variant) -> int:
-	if not wants_event(event) or rule.begins_with(EVENT_SOURCE) or not _hears_event(event):
+	if not wants_event(event) or _in_event or not _hears_event(event):
 		return 0
 	var context: Dictionary = GmcpValues.flat(EventNames.ROOT, payload)
 	if _running > 0:
@@ -1634,6 +1635,7 @@ func _run_waiting() -> void:
 func _run_event(event: String, context: Dictionary) -> int:
 	var fired: int = 0
 	var outer: String = withheld
+	_in_event = true
 	withheld = EventNames.NO_SENDS if EventNames.outside_play(event) else ""
 	for action: Dictionary in _events[event]:
 		if _tripped.has(str(action["key"])) or not _may_fire(action):
@@ -1642,6 +1644,7 @@ func _run_event(event: String, context: Dictionary) -> int:
 		var label: String = str(action["label"])
 		run_rule(EVENT_SOURCE + (label if not label.is_empty() else event), str(action["commands"]), context)
 	withheld = outer
+	_in_event = false
 	return fired
 
 func _may_fire(action: Dictionary) -> bool:

@@ -54,8 +54,21 @@ func fields() -> void:
 	check_eq(sent, ["say Balin 7 true"], "a list is read by its index, a nested field with dots")
 	typed(made, "#event Char.Name={say [$event.door$event.nothing]}")
 	made.hear_event("Char.Name", {"door": {"a": 1}, "nothing": null})
-	check(sent == ["say []"] and notes.size() == 3, "a field that is no scalar reads empty with a notice, as in $gmcp: %s %s" % [sent, notes])
+	check(sent == ["say []"] and bad.is_empty(), "a field that is no scalar reads empty: %s %s" % [sent, notes])
+	check_eq(GmcpValues.flat("event", {"hp": null, "moves": 9}), {"event.moves": "9"}, "a field without a value is absent")
 	check_eq(GmcpValues.flat("event", {"a": [1.5, {"b": "x"}]}), {"event.a.0": "1.5", "event.a.1.b": "x"}, "one flattening")
+
+func hostile_values() -> void:
+	var made: CommandEngine = engine()
+	typed(made, "#event room={say $event.name}")
+	for name: String in ["Bree;drop all", "#target troll", "{drop all}", "a} ;#target troll;{", "$1 $target ${event.id}"]:
+		clear()
+		made.hear_event("room", {"id": "5", "name": name})
+		check(sent == ["say " + name] and targeted.is_empty() and bad.is_empty(), "a value stays text: %s gave %s %s" % [name, sent, notes])
+	typed(made, "#event room={$event.name}")
+	clear()
+	made.hear_event("room", {"name": "#target troll"})
+	check(targeted.is_empty() and sent.is_empty(), "nor is a value alone a client command: %s %s" % [sent, targeted])
 
 func names() -> void:
 	var made: CommandEngine = engine()
@@ -115,6 +128,13 @@ func loops() -> void:
 	typed(made, "#action ^Go=#target bear")
 	made.hear("Go")
 	check_eq(sent, ["say now bear"], "an action's command raises the event too")
+	made.handlers["script"] = func(args: String, _context: Dictionary) -> void:
+		current.as_rule("script " + args, current.run.bind("#target " + args))
+	typed(made, "#event target={#script bear}")
+	clear()
+	made.hear_event("target", {"word": "orc"})
+	check(targeted == ["bear"] and bad.is_empty(), "nor does what a script started by the rule does: %s %s" % [targeted, bad])
+	made.handlers.erase("script")
 	made.run("#target orc;say $nothing")
 	check(made.stopped(), "what waited leaves the line's own end as it was")
 	now += 100.0
@@ -234,6 +254,22 @@ func from_the_link() -> void:
 	link.feed([["Room.Chars.Set", [{"id": 3, "name": "an orc", "type": "npc"}]]])
 	events.targets.select(3)
 	check(sent.size() == 1 and sent[0] == "say " + chars.exact_for(3) and not chars.exact_for(3).is_empty(), "a target picked carries its word: %s" % [sent])
+	var vitals := CharVitals.new()
+	events.targets.vitals = vitals
+	link.feed([["Room.Chars.Set", [{"id": 3, "name": "an orc", "type": "npc"}, {"id": 16, "name": "a warg", "type": "npc", "fighting": "you"}]]])
+	vitals.receive("Char.Vitals", {"opponent": "a warg"})
+	check_eq(events.targets.opponent_id(), 16, "the warg fights the player")
+	typed(made, "#event target={#print [$event.word] [$event.name]}")
+	events.targets.select(-1)
+	events.targets.select(3)
+	clear()
+	events.targets.drop_pick()
+	check_eq(notes, ["[] []"], "the player's own pick lost in a fight: the event names nobody, never the opponent")
+	events.targets.select(3)
+	clear()
+	events.targets.select(-1)
+	check_eq(notes, ["[%s] [%s]" % [events.targets.target_word(), events.targets.target_title()]], "cleared in a fight: the opponent, as $target")
+	check(not events.targets.target_word().is_empty(), "which has a word")
 	typed(made, "#event comm.tell={#print $event.who/$event.said/$event.level}")
 	clear()
 	lines.incoming.emit({"kind_id": "comm.tell", "cleaned": "Balin tells you 'come here'", "level": 7})
@@ -253,11 +289,86 @@ func from_the_link() -> void:
 	link.feed([["Char.Vitals", {"hp": 4}]])
 	lines.free()
 	chars.free()
+	vitals.free()
 	link.free()
+
+func the_session() -> void:
+	var app_root: String = ROOT.path_join("app")
+	var folder: String = ConfigTree.folder(app_root).path_join(ClientScripts.FOLDER)
+	DirAccess.make_dir_recursive_absolute(folder)
+	var file := FileAccess.open(folder.path_join("waits.gd"), FileAccess.WRITE)
+	file.store_string("func run():\n\tshow(\"started\")\n\tawait wait(5.0)\n\tshow(\"never\")\n")
+	file.close()
+	var app: Node3D = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	var link := OfflineLink.new()
+	app.link.free()
+	app.link = link
+	app.commands.root = app_root
+	root.add_child(app)
+	await settle(4)
+	var made: CommandEngine = app.commands.engine
+	made.said.connect(func(text: String, _bad: bool) -> void: notes.append(text))
+	var scripts: ClientScripts = app.commands.scripts
+	scripts.allowed = true
+	for line: String in ["#event connected={#print is up;say up}", "#event playing={#print is in;say here}",
+			"#event left={#print is out;say gone}", "#event disconnected=#script waits"]:
+		made.run_typed(line)
+	clear()
+	link.sent.clear()
+	link.set_state("connected")
+	check(notes.count("is up") == 1 and not link.sent.has("say up"), "the link up runs its rule, with nothing sent: %s %s" % [notes, link.sent])
+	var session: Dictionary = {"role": "driving", "upstream": "connected", "echo": true, "log": 1, "game": "playing"}
+	link.feed([["MMapper.Session.State", session], ["Char.Vitals", {"hp": 50, "maxhp": 60}], ["Char.Vitals", {"hp": 51}]])
+	check(notes.count("is in") == 1 and link.sent.count("say here") == 1, "in the game its rule runs once and sends: %s %s" % [notes, link.sent])
+	lost_in_a_fight(app, link)
+	clear()
+	session["game"] = "rented"
+	link.feed([["MMapper.Session.State", session]])
+	check(notes.count("is out") == 1 and not link.sent.has("say gone"), "the rent runs its rule, with nothing sent: %s %s" % [notes, link.sent])
+	clear()
+	link.close()
+	var at: int = notes.find("started")
+	check(at >= 0 and scripts.runs.is_empty(), "the link down starts the script, and stops it as it waits: %s" % [notes])
+	check(notes.slice(at + 1).any(func(said: String) -> bool: return said.contains("waits") and said.contains("the link dropped")), "and says so: %s" % [notes])
+	scripts.tick(10.0)
+	check("never" not in notes, "nothing of it runs later")
+
+func kills(link: OfflineLink) -> Array[String]:
+	var found: Array[String] = []
+	for line: String in link.sent:
+		if line.begins_with("kill"):
+			found.append(line)
+	return found
+
+func lost_in_a_fight(app: Node3D, link: OfflineLink) -> void:
+	var made: CommandEngine = app.commands.engine
+	var targets: TargetState = app.combat.targets
+	targets.occupants = null
+	link.feed([["Room.Chars.Set", [{"id": 2, "name": "an orc", "type": "npc"}, {"id": 16, "name": "a warg", "type": "npc", "fighting": "you"}]]])
+	targets.select(2)
+	link.feed([["Char.Vitals", {"opponent": "a warg"}]])
+	check(targets.selected == 2 and targets.opponent_id() == 16, "the orc is picked, the warg fights: %d %d" % [targets.selected, targets.opponent_id()])
+	made.run_typed("#event target=kill $target")
+	link.sent.clear()
+	link.feed([["Room.Chars.Remove", 2]])
+	check(targets.lost and kills(link).is_empty(), "the player's own pick gone, the rule attacks nobody: %s" % [link.sent])
+	made.run_typed("#unevent target")
+	targets.select(-1)
+	link.feed([["Room.Chars.Add", {"id": 2, "name": "an orc", "type": "npc"}]])
+	targets.select(2, false)
+	made.run_typed("#event target=kill $target")
+	link.sent.clear()
+	link.feed([["Room.Chars.Remove", 2]])
+	check_eq(kills(link), ["kill " + targets.target_word()], "a pick that was not the player's own gives way to the opponent")
+	check(not targets.target_word().is_empty(), "who has a word")
+	made.run_typed("#unevent target")
 
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(ROOT)
 	fields()
+	hostile_values()
 	names()
 	labels()
 	layers()
@@ -267,6 +378,7 @@ func run() -> void:
 	written_and_read()
 	nothing_shipped()
 	from_the_link()
+	await the_session()
 	if not failed:
 		print("PASS: event rules")
 	end_test(1 if failed else 0)
