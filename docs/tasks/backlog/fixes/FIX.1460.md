@@ -23,7 +23,9 @@ Fact and owner: no registry fact (process tools); the owners are tools/request_c
 - land_stages.py and ticket_review.py, started as commands, find a linked request's camera.
 - After --drop-request of a ticket the record names none of that ticket's requests.
 - A named check indemma-libs:TestName counts only when that suite is registered on indemma-libs' main, and a landing there only when the commit is on that main.
-- Without the libraries' checkout the answer is unknown and the ticket stays open.
+- A ticket with work here (a working stage or a landing in this repository) never lands by the libraries, and their suite counts for a landing here only beside a check from here.
+- The landing holds the newest commit on their main that names the ticket.
+- Without the libraries' checkout or a fetch the answer is unknown and the ticket stays open.
 
 ## Validation
 
@@ -33,5 +35,5 @@ test_closing_tools.py, test_closing_rule.py, test_request_cameras.py
 
 Updated: 2026-12-22 CET
 Commit: branch fix/closing-tools-1222
-Next action: an independent review, then the landing. Then land_stages.py libs for FIX.1330, 1332, 1333, 1335, 1336, 1406, 1440 as their work reaches the libraries' main.
-Blockers / unverified: none known
+Next action: an independent review, then the landing. Then, as their work reaches the libraries' main, land_stages.py libs for the tickets among FIX.1330, 1332, 1333, 1335, 1336 and 1406 that have no work here, after a release. FIX.1331 has landed here and needs a review naming both checks; FIX.1440 is a client ticket.
+Blockers / unverified: a ticket whose request stores a camera stays open when it landed only in the libraries, because its pictures are compared with this repository's main.

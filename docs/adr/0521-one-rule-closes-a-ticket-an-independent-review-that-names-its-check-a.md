@@ -39,8 +39,10 @@ at hand-over and again at landing. The user's own word did not count anywhere ou
      The record names the builder, so the review can be seen to be independent, and who entered the review.
    - A HOLD stands through pickup, hand-over and landing. Only the reviewer who gave it, or a recorded answer to it, lifts it.
    - The check is a `test_*.py` or `*_smoke` that is on main.
-   - Decided by the coordinator (Orga), 2026-12-22, not by the user: for work in the shared C++ libraries the check may be a Qt suite
-     of theirs (`indemma-libs:TestName`) and the landing a commit of theirs, both held to exist on indemma-libs' main.
+   - Decided by the coordinator (Orga), 2026-12-22, not by the user: for work done only in the shared C++ libraries the check may be a
+     Qt suite of theirs (`indemma-libs:TestName`) and the landing a commit of theirs that holds the newest one naming the ticket,
+     both on indemma-libs' main. A ticket with work in this repository too lands and is reviewed here; the library suite then
+     only stands beside a check from here.
 3. Pictures are taken only when the original request stored a camera. There the passed picture check stands for the named check.
    The camera counts wherever the request is kept (the record, the ticket it comes from, the kept find), and where the link is only
    guessed from the text or the find cannot be read, the ticket stays open and says so.
