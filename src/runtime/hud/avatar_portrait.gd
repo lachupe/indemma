@@ -11,6 +11,9 @@ var avatar_id: String = ""
 var catalogue := Catalogue.new()
 var _image := TextureRect.new()
 
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"shader": CIRCLE_SHADER.resource_path, "warmed": "its material is made with each portrait (MaterialLibrary.shaded), the unit frame's at the HUD's start"}]
+
 func _init() -> void:
 	name = "Portrait"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

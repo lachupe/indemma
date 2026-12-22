@@ -418,6 +418,17 @@ func frame_material(paint: String = "") -> ShaderMaterial:
 		_materials[key] = HouseKitCrown.material_for("timber", paint, Palette.HOUSE_WALL) as ShaderMaterial
 	return _materials[key]
 
+static func warm_drawn() -> Array[Dictionary]:
+	var kit := SideKitDraw.new()
+	var holder := Node3D.new()
+	var finish := HouseKitCrown.material_for("plaster", "", Palette.HOUSE_WALL)
+	for glass: Rect2 in [Rect2(), Rect2(-0.5, 1.0, 1.0, 1.2)]:
+		var poses: Array[Transform3D] = [Transform3D.IDENTITY]
+		kit.panel_batch(holder, poses, 1, finish, [], glass)
+	HouseKitCrown.add_course(holder, "HouseFrame", [AABB(Vector3.ZERO, Vector3.ONE)], kit.frame_material())
+	return [{"piece": holder}, {"material": finish, "on": [Palette.SHADER.resource_path]},
+		{"material": Palette.faded(finish as ShaderMaterial), "on": [Palette.HOUSE_WALL.resource_path]}]
+
 static func site_facts(catalogue: MapCatalogue, sockets: Dictionary) -> Dictionary:
 	var beds: Dictionary[String, float] = {}
 	for id: String in sockets:

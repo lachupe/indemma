@@ -130,7 +130,7 @@ func run() -> void:
 
 func setup(stage: Node3D) -> void:
 	var lighting := MapLighting.new()
-	lighting.warm_materials = WarmMaterials.all
+	lighting.warm_materials = func() -> Array[Material]: return WarmMaterials.made(ShaderCatalogue.spatial())
 	stage.add_child(lighting)
 	lighting.snap(SkyRule.OPEN)
 

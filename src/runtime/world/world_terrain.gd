@@ -206,13 +206,14 @@ static func ring_mesh(index: int, sub: int) -> ArrayMesh:
 
 static func warm_drawn() -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
-	var looks: Array[ShaderMaterial] = [MaterialLibrary.shaded(SHADER), LandBakeScript.VARIANT_MATERIALS["LAND_SAMPLED LAND_LIT"]]
+	var looks: Dictionary[ShaderMaterial, Dictionary] = {MaterialLibrary.shaded(SHADER): {"heavy": true},
+		LandBakeScript.VARIANT_MATERIALS["LAND_SAMPLED LAND_LIT"]: {"heavy": true, "device": true}}
 	for material: ShaderMaterial in looks:
 		for index: int in [0, LandRingsScript.LEVELS - 1]:
 			var ring := MeshInstance3D.new()
 			ring.mesh = ring_mesh(index, RING0_SUB)
 			ring.material_override = material
-			drawn.append({"piece": ring, "needs": {"heavy": true}})
+			drawn.append({"piece": ring, "needs": looks[material]})
 	return drawn
 
 static func ring0_arrays(grid: int, spacing: float, sub: int = RING0_SUB) -> Array:

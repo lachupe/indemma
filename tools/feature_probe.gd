@@ -152,7 +152,8 @@ func run() -> void:
 	if at == "view":
 		seen_by_view(feature)
 	await settle("empty", 30, 600)
-	var materials: Array[Material] = WarmMaterials.all()
+	var materials: Array[Material] = WarmMaterials.made(ShaderCatalogue.spatial())
+	materials.append(MaterialLibrary.standard(Color(0.6, 0.6, 0.6), 0.85))
 	pieces(world, materials, 0.0)
 	await settle("pieces", 60, 20000)
 	if at == "late_view" or at == "late_blind":

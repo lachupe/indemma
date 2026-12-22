@@ -48,6 +48,7 @@ const BREE_ROOM: String = "mume:5449420"
 const MORIA_ROOM: String = "mume:14605767"
 ## The shaders of the project's the shipped list must have.
 const SHADERS: Array[String] = ["terrain", "palette", "water_surface", "horizon"]
+const FOLDER: String = "res://src/runtime/world/shaders"
 ## The most one frame of the pass may take its own script (ms), by the wall clock on a busy machine.
 const SCRIPT_MS: float = 250.0
 ## The most kinds the walks may meet that the shipped list lacks, and the most pipelines they may ask for after the
@@ -88,13 +89,13 @@ func shipped_list() -> void:
 		skinned += int(bool(kind["i"]))
 	var missing: Array[String] = []
 	for shader: String in SHADERS:
-		if not materials.has("%s/%s.gdshader" % [ShaderWarmup.SHADER_FOLDER, shader]):
+		if not materials.has("%s/%s.gdshader" % [FOLDER, shader]):
 			missing.append(shader)
 	check(missing.is_empty(), "among them the project's own shaders (missing: %s)" % [missing])
 	check(plain > 0 and skinned > 0, "plain materials' (%d) and skinned figures' (%d)" % [plain, skinned])
 	# Every one can be made again.
 	var given: Dictionary[String, bool] = {}
-	for material: Material in WarmMaterials.all():
+	for material: Material in WarmMaterials.made(ShaderCatalogue.spatial()):
 		given[ShaderWarmup.id_of(material)] = true
 	var unmade: Array[String] = []
 	var meshes: Dictionary[String, bool] = {}
@@ -357,9 +358,9 @@ func pass_spreads() -> void:
 		plain_format | Mesh.ARRAY_FORMAT_TEX_UV | Mesh.ARRAY_FORMAT_BONES | Mesh.ARRAY_FORMAT_WEIGHTS]
 	var lines: PackedStringArray = []
 	for shader: String in SHADERS + ["fire", "eyes", "spirit"]:
-		check(ResourceLoader.exists("%s/%s.gdshader" % [ShaderWarmup.SHADER_FOLDER, shader]), "the set's shader %s is a shipped file" % shader)
+		check(ResourceLoader.exists("%s/%s.gdshader" % [FOLDER, shader]), "the set's shader %s is a shipped file" % shader)
 		for format: int in formats.slice(0, 3):
-			lines.append(JSON.stringify({"m": "%s/%s.gdshader" % [ShaderWarmup.SHADER_FOLDER, shader], "f": format, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}))
+			lines.append(JSON.stringify({"m": "%s/%s.gdshader" % [FOLDER, shader], "f": format, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}))
 	for format: int in formats:
 		lines.append(JSON.stringify({"m": plain, "f": format, "p": Mesh.PRIMITIVE_TRIANGLES, "i": (format & Mesh.ARRAY_FORMAT_BONES) != 0}))
 	lines.append(JSON.stringify({"m": "node:Label3D|1|0|1|0|0|0|0|3", "f": 0, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}))
@@ -374,7 +375,7 @@ func pass_spreads() -> void:
 	check(not warmup.holding_load() and not warmup.progress()["active"], "before it begins nothing is held")
 	var journal := GameLog.made(folder)
 	OS.add_logger(journal)
-	var sampled := ShaderWarmup.SHADER_FOLDER + "/world_terrain_sampled.gdshader"
+	var sampled := FOLDER + "/world_terrain_sampled.gdshader"
 	ShaderWarmup.report_shader("apply_bind", "kind=" + sampled, sampled)
 	warmup.begin(true)
 	# The shipped, their twins (the see-through plain ones, the palette's faded), less the one that cannot be made.
@@ -399,7 +400,7 @@ func pass_spreads() -> void:
 	var lines_logged := log_text.split("\n")
 	for index: int in lines_logged.size():
 		var entry := lines_logged[index]
-		if entry.contains("kind=%s/terrain.gdshader#%d#" % [ShaderWarmup.SHADER_FOLDER, formats[0]]):
+		if entry.contains("kind=%s/terrain.gdshader#%d#" % [FOLDER, formats[0]]):
 			if entry.contains("SHADER phase=bind "):
 				first_bind = index
 			if entry.contains("SHADER phase=show "):

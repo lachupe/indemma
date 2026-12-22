@@ -145,8 +145,6 @@ const SPRITE_PROPERTIES: PackedStringArray = ["billboard", "shaded", "double_sid
 	"alpha_cut", "alpha_antialiasing_mode", "texture_filter", "transparent"]
 const PALETTE: String = "res://src/runtime/world/shaders/palette.gdshader"
 const PALETTE_FADE: String = "res://src/runtime/world/shaders/palette_fade.gdshader"
-const SHADER_FOLDER: String = WarmMaterials.FOLDER
-const SHADER_FOLDERS: PackedStringArray = WarmMaterials.FOLDERS
 const SENTINEL_FRAMES: int = 120
 ## The pipeline cache's chunk on an Intel adapter while a start lasts (default_chunk()): what the round of 2026-10-07
 ## ran with. ANV's pipelines are about 0.4 MB each and the cache 135 to 168 MB there.
@@ -209,7 +207,7 @@ var stamp_stale: bool = false
 var shipped_path: String = SHIPPED
 var needs: Dictionary = {}
 var features_on: PackedStringArray = []
-var shader_paths: Callable = WarmMaterials.shader_paths
+var shader_paths: Callable = ShaderCatalogue.spatial
 var dropped: int = 0
 var _heavy_made: Dictionary[String, bool] = {}
 ## The modes (the header), as the command line gives them (_init()) over the adapter's defaults (adopt_device()); a
@@ -970,7 +968,7 @@ func begin(force: bool = false) -> void:
 	features_on = FeatureGroups.live_chosen()
 	report_shader("start", "%s %s device=%s groups=%s" % [graphics_context(), flags(), sentinel_key, ",".join(feature_groups)])
 	_enter_pass()
-	var parts: Array = pick(drawn_kinds(), needs, features_on)
+	var parts: Array = pick(drawn_kinds(), needs, features_on, RenderingServer.get_rendering_device() != null)
 	_queue = parts[0]
 	dropped = int(parts[1])
 	total = _queue.size()
@@ -1018,10 +1016,11 @@ func _begin_warm() -> void:
 	else:
 		stage = Stage.AWAIT_VIEW
 
-static func pick(drawable: Array[Dictionary], table: Dictionary, given: PackedStringArray) -> Array:
+static func pick(drawable: Array[Dictionary], table: Dictionary, given: PackedStringArray, device: bool) -> Array:
 	var wanted: Array[Dictionary] = []
 	for kind: Dictionary in drawable:
-		if feature_on(need_of(kind, table), given):
+		var need: Dictionary = need_of(kind, table)
+		if feature_on(need, given) and (device or not bool(need.get("device", false))):
 			wanted.append(kind)
 	return [by_cost(wanted, table), drawable.size() - wanted.size()]
 
@@ -1887,7 +1886,6 @@ static func _short(id: String) -> String:
 		return "shader made in code"
 	return id.get_file().get_basename()
 
-## Puts a kind on the stage, hidden: null where it cannot be made (counted in `skipped`).
 func _make_piece(kind: Dictionary) -> Node3D:
 	report_kind("bind", kind, _made + 1)
 	var id: String = str(kind["m"])
@@ -1912,6 +1910,7 @@ func _make_piece(kind: Dictionary) -> Node3D:
 		skipped += 1
 		return null
 	piece.visible = false
+	WarmMaterials.compile_only(piece as GeometryInstance3D)
 	piece.set_meta(&"warm_kind", kind)
 	if piece.get_parent() == null:
 		_stage_root.add_child(piece)

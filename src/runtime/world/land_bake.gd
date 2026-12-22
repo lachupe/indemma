@@ -237,7 +237,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	var piece := MeshInstance3D.new()
 	piece.mesh = LandBind.pass_quad(float(CHUNK), 2)
 	piece.material_override = VARIANT_MATERIALS["LAND_BAKE"]
-	return [{"piece": piece, "needs": {"heavy": true}}]
+	return [{"piece": piece, "needs": {"heavy": true, "device": true}}]
 
 func warmed() -> bool:
 	return not stopped and warm_stage >= 2 and not levels.is_empty() and levels.all(func(level: Level) -> bool:

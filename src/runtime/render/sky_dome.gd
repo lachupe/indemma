@@ -101,6 +101,10 @@ func attach(environment: Environment) -> void:
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 
+static func warm_drawn() -> Array[Dictionary]:
+	var how: String = "the chosen clouds' sky is the world's sky from the load's first frame; another choice compiles in FeatureWarm (MapLighting.hold_choices) before it shows"
+	return [{"shader": SHADER.resource_path, "warmed": how}, {"shader": VOLUME_SHADER.resource_path, "warmed": how}]
+
 ## The clouds' texture: tiling simplex noise, made once and shared.
 static func noise() -> Texture2D:
 	if _noise != null:
