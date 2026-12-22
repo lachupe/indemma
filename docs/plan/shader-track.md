@@ -86,6 +86,26 @@ is no proof that compiling has ended, only a wait of up to 5 s; an exact proof (
 - Measured by the shader code audit (<storage>/topics/shader-audit-1222/): the land bake, both floors and both sampled lands are the bad
   ones. Dead code in them goes first, because no picture can change.
 
+## The user's go of 2026-12-22 (relayed by the session "Shader")
+
+Verbatim: "Are volumetric clouds even working? I didn't like the way they looked. Lets disable and retire volumentric clouds for
+now." / "55 noise calculations per pixel. Mmmm, may this be simplified or pre-calculated somehow?" / "If needed run highest effort
+levels, if needed ultracode - make sure you eradicate silly, stupid, unnecessary and slow things out of our shaders. Make sure to
+analyse them from two perspectives - slow, minimal settings laptops and normal big desktops. May be we need two versions of shaders,
+if needed. And then put them all together to be warmed up and precompiled properly!"
+
+| Job | Ticket | Picture change | Order |
+|---|---|---|---|
+| Code that can never run out of the ground shaders (land bake snapping, terrain_land branches, terrain's 67 stone copies) | PERF.179 | none | after FIX.1415's code round |
+| Retire volumetric clouds | FEAT.723 (closes FEAT.378) | none for the flat sky | from PERF.126's tip |
+| Release bakes our shaders, not 305 unused standard materials; the release check fails on a missing one | FIX.1418 | none | from PERF.126's tip |
+| Rock floor from a precomputed layer | PERF.181 | 5615, the user's look | after PERF.179's floor part |
+| House walls, with the House kit | PERF.183 | the House kit's views | after PERF.179, on the House kit's parts branch |
+| Lean and full versions where numbers earn them | PERF.182 | lean looks shown | with the audit's laptop numbers |
+
+Measuring: the session "Shader code audit" (<storage>/topics/shader-audit-1222/) and its scripts. One laptop batch for everything
+ready at the time.
+
 ## Waiting for the user
 
 1. The anti-aliasing default per renderer, by pictures in step 2. Proposal: SMAA on Forward+, FXAA on Mobile, none on
