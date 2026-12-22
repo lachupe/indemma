@@ -189,8 +189,11 @@ def look_row(look):
     return part("look_leaves").get(look, {})
 
 
-def leaf_of(kit, name=""):
+def leaf_of(kit, name="", gate=""):
     held = row(kit)
+    made_for = held.get("gate_leaves", {}).get(gate)
+    if made_for:
+        return leaf_from(made_for)
     said = name.lower()
     if said:
         for entry in held.get("named_leaves", []):

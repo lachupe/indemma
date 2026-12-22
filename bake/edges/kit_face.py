@@ -30,6 +30,7 @@ WALL_DOORS = ("wall", "furniture", "cloth")
 LOOK_DOORS = ("cloth", "barred")
 CLOSURES = ("closure_a", "closure_b")
 TABLE_PIECES = ("wall", "wall_half", "wall_detail", "corner", "gate", "gate_hewn", "gate_open")
+WIDENED = ("gate", "gate_open")
 WALLED_KINDS = ("closed", "void", "opening", "open", "drawn")
 WAY_KINDS = ("opening", "open", "drawn")
 NARROW_KINDS = ("open", "opening")
@@ -339,7 +340,7 @@ def owner_first(record):
 
 
 def clear_gate(record, faces, kit, piece):
-    if piece != "gate" or not wall_kits.has_piece(kit, "gate_hewn"):
+    if piece not in WIDENED or not wall_kits.has_piece(kit, "gate_hewn"):
         return piece
     open_way = record.get("kind", "") in WAY_KINDS and not record.get("door")
     return "gate_hewn" if any(face.get("hewn", False) for face in faces) or (open_way and wall_kits.part("wide_open_ways")) else piece

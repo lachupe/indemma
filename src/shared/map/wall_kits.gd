@@ -152,8 +152,11 @@ static func stone_leaf(kit: String) -> bool:
 
 const LOOK_PILLARS: Dictionary = {"timber": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"}}
 
-static func leaf_of(kit: String, name: String = "") -> WallKits.Leaf:
+static func leaf_of(kit: String, name: String = "", gate: String = "") -> WallKits.Leaf:
 	var held: Dictionary = row(kit)
+	var made_for: Dictionary = TypedRead.dict(held, "gate_leaves")
+	if made_for.has(gate):
+		return WallKits.leaf_from(made_for[gate])
 	var said: String = name.to_lower()
 	if not said.is_empty():
 		for entry: Variant in held.get("named_leaves", []):
