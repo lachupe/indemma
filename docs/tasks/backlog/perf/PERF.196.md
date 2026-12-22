@@ -10,12 +10,13 @@ verification: {"measurement": "step_contract.py --run on a full bake names no fi
 topic_plan: "self"
 fast_check: "tests/test_step_folders.py, tests/test_bake_rules_page.py, tests/test_bake_recipe.py"
 deep_check: "the next normal bake: same bytes"
-implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 stage: "in-progress"
 branch: "perf/196-names-what-it-opens-1222"
 worktree: "mume3d-bakeslow"
 stage_note: "the runner notes what a step uses; the rows are cut after the 13:00 bake"
 assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/196-names-what-it-opens-1222", "started": "2026-12-22T03:53:54Z"}
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+review: {"reviewer": "Fresh reader of the four tickets, 2026-12-22", "day": "2026-12-22", "sha": "4beac1d5da", "verdict": "land", "check": ["test_step_folders.py"], "measured": "the note costs at most 0.3 s in a whole bake; step 8 opened 26 of 63 files it is woken by, before and after", "remaining": "no row is cut yet: the lists come from the next bake of the real map", "source": "<storage>/bake-review-1221/checks/review/REVIEW-FOUR.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
 # PERF.196 — Bake steps are woken by files and pieces they never open: step 8 names 63 files and opens 26, so one door costs 84 seconds for nothing
@@ -58,3 +59,15 @@ Implemented: the note and the command; no row is cut yet
 Validation: tests/test_step_folders.py 125 OK
 Next action: after the 13:00 bake `python3 -m bake.tools.step_contract --run=<kept bake>`, then cut the rows on the state with PERF.180
 Blockers / unverified: a run that took a kept result opens less than a full one; take the lists only from steps whose code had changed
+
+## Independent review 2026-12-22 · 4beac1d5da · Fresh reader of the four tickets, 2026-12-22
+
+- reviewer: Fresh reader of the four tickets, 2026-12-22
+- day: 2026-12-22
+- sha: 4beac1d5da
+- verdict: land
+- check: test_step_folders.py
+- measured: the note costs at most 0.3 s in a whole bake; step 8 opened 26 of 63 files it is woken by, before and after
+- remaining: no row is cut yet: the lists come from the next bake of the real map
+- source: <storage>/bake-review-1221/checks/review/REVIEW-FOUR.md
+- recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
