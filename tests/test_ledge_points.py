@@ -214,7 +214,7 @@ class LedgePoints(unittest.TestCase):
                 continue
             course = [tuple(p) for p in case["course"]]
             for _along, _room, points in ledge_walk.cuts(course, case["legs"]):
-                self.assertGreater(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1])), 0.0, case["name"])
+                self.assertGreater(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1], strict=True)), 0.0, case["name"])
             _out, found = ledge_walk.facets(course, case["legs"])
             seen, wrong, bare = ledge_walk.judged(course, case["legs"], found)
             self.assertGreater(seen, 0, case["name"])
@@ -246,7 +246,7 @@ class LedgePoints(unittest.TestCase):
             course = [tuple(p) for p in case["course"]]
             ends = {i for i, corners, _points in ledge_walk.facets(course, case["legs"])[1] if len({ring for ring, _corner in corners}) == 1} if course else ()
             for points in (ledge_walk.cuts(course, case["legs"])[i][2] for i in ends):
-                area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1]))
+                area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1], strict=True))
                 laid = 0.0
                 for a, b, c in (tuple(points[k] for k in ear) for ear in ledge_walk.ears(points)):
                     laid += abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))

@@ -7,6 +7,7 @@ a leg it can not be cut clear of comes in from beside the lane's end, or is refu
 first start has none, planned() starts the lanes elsewhere: the other side first, the middle moved along the band, more and shorter lanes."""
 from __future__ import annotations
 
+import itertools
 import math
 
 from bake.room_rules.model_pool import godot_hash
@@ -206,13 +207,13 @@ def ledge_whole(course):
 
 
 def even(course):
-    return all(_apart(a, b) <= JUT_MOST for a, b in zip(course[1:-2], course[2:-1]))
+    return all(_apart(a, b) <= JUT_MOST for a, b in itertools.pairwise(course[1:-1]))
 
 
 def walked_shelf(course):
     outs = ledge_shelf.outs(course)
     points = [(course[1], outs[0])] if outs else []
-    for a, b, near, far in zip(course[1:-2], course[2:-1], outs, outs[1:]):
+    for a, b, near, far in zip(course[1:-2], course[2:-1], outs[:-1], outs[1:], strict=True):
         count = max(int(math.ceil(_apart(a, b) / SAMPLE - NEAR)), 1)
         points += [(v.lerp(a, b, k / count), near + (far - near) * k / count) for k in range(1, count)] + [(b, far)]
     return points
@@ -267,7 +268,7 @@ def leg_of(height_at, course, side, up_line, out):
 def leg_walks(height_at, course, leg, end, slack=0.0):
     if not leg:
         return False
-    for a, b in zip(leg, leg[1:]):
+    for a, b in itertools.pairwise(leg):
         level = _apart(a, b)
         if level > SAMPLE + ON_LAND or abs(b[1] - a[1]) > FACE_GRADE * max(level, 0.05) + slack:
             return False

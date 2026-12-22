@@ -5,6 +5,7 @@ Two lanes meet at a turn. There the lower one stands out, so the upper one's roc
 where the upper lane is over HEAD_ROOM up, the lower one goes back under it and the upper one's underside thins to keep that room."""
 from __future__ import annotations
 
+import itertools
 import math
 
 LANE_GRADE = 0.5
@@ -75,7 +76,7 @@ def outs(course):
 
 def _walked(points):
     found = list(points[:1])
-    for a, b in zip(points, points[1:]):
+    for a, b in itertools.pairwise(points):
         count = max(int(math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / WALK_STEP - SAME)), 1)
         found += [tuple(a[n] + (b[n] - a[n]) * k / count for n in range(3)) for k in range(1, count + 1)]
     return found
@@ -84,7 +85,7 @@ def _walked(points):
 def _met(points, stands, walk):
     """Where the body of whoever stands at a point of `walk` is over the rock between two treads: (tread, the height of the rock's tread
     over the feet at the body's near and far side, how far out of the two treads the body stands, the feet)."""
-    for k, (a, b) in enumerate(zip(points, points[1:])):
+    for k, (a, b) in enumerate(itertools.pairwise(points)):
         wide = b[0] - a[0]
         low, high = min(a[0], b[0]) - BODY - SAME, max(a[0], b[0]) + BODY + SAME
         back = BACK + max(stands[k], stands[k + 1])
