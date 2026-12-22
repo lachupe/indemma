@@ -62,3 +62,7 @@ GPU kit on the weak chip (radeonsi), 05:00-05:15, tip 76d710a063 against 984a432
 ## Note 2026-12-22
 
 2026-12-22 05:38, lead: glbench at 1280x720, 20 draws, caches off. Base is PERF.179's tip 984a432a76 and the branch is 76d710a063. Scenes: the audit's rooms.json for terrain_land; river, river bed and lake for terrain. Weak chip, ns per pixel: grass 5.49 -> 2.87 (-48 %), grass far 5.23 -> 2.87, grass with a road 10.17 -> 8.15 (-20 %), rock 19.25 -> 16.64 (-14 %), cobbles 17.22 -> 16.42, street flags 18.49 -> 17.70, river 21.56 -> 19.25 (-11 %), river bed 25.20 -> 22.95 (-9 %), still lake 21.55 -> 16.42 (-24 %). RTX: grass 0.24 -> 0.16 (-33 %), lake 1.20 -> 0.97, rock 0.70 -> 0.61, river 1.20 -> 1.09, river bed 1.41 -> 1.31, street 0.78 -> 0.72. No scene for ice or marsh. Compile proxy (GL link, 9 programs): within noise (weak 52 vs 55 s, RTX 89 vs 87 s). Files: <storage>/topics/shaders-1221/191/bench_weak.jsonl, bench_nv.jsonl, compile/make.sh. count_ref is in 191/counts.md. The same picture is judged by the track's rule ('The same picture with a branch', the session Shader's threshold); the capture C after the bake, with the rapids judged by their largest step.
+
+## Note 2026-12-22
+
+2026-12-22 05:43, lead: count_ref, 984a432a76 -> 76d710a063. Instructions left after spirv-opt: terrain 60,733 -> 60,768, terrain_land 36,076 -> 36,099 (+0.06 %). Texture reads unchanged; the other 58 shaders are unchanged. File: <storage>/topics/shaders-1221/191/counts.md.
