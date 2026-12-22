@@ -5638,6 +5638,20 @@
 			"reason": "MAPEDIT.1336 (the user, 2026-12-01, at Mountain River 8552: \"this valley does not have to be that deep down\"): A Landing stays over the water it is reached from, which would otherwise stand about 9 over it. Undo: delete this entry (with HS.1017-1022).",
 			"author": "the user",
 			"made": "2026-12-21"
+		},
+		{
+			"id": "HS.1016",
+			"kind": "above",
+			"rooms": [
+				"8088",
+				"8207"
+			],
+			"by_at_least": 3.8,
+			"storey": false,
+			"reason": "The user, 2026-12-06 (MAPEDIT.1365), of 8207 Ledge under the bridge 8088: \"this shelf or ledge room should be lower, like at the middle below the bridge\". The middle is read as about half way between the deck (113.1) and the water (105.5 before this line), about 109.3, so the deck stands 3.8 over the ledge; 3.8 is our number, not the user's. HS.9 (3.0, headroom) still holds. Undo: remove this statement.",
+			"author": "the user",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1365"
 		}
 	]
 }
