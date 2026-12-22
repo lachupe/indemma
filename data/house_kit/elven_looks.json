@@ -1,7 +1,7 @@
 {
   "schema": "house-kit-elven-2",
   "places": ["space:the-grey-havens", "space:rivendell-2"],
-  "shape": "slender",
+  "shape": "curved",
   "shapes": {
     "slender": {
       "profile": {"wall_top": 4.15, "rise": 0.8, "sag": 0.0, "lift": 0.0, "eave": 1.3, "verge": 0.8, "thick": 0.12, "lap": 0.008, "gable": 0.5, "foot": 0.4},

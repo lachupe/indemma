@@ -12,10 +12,9 @@ from bake.edges import doorway_openings
 from bake.room_rules import wall_kits
 from bake.shared.grid import CELL_UNITS
 from tools.house_lab import block_roof as B
-from tools.house_lab import elven_roofs
+from tools.house_lab import elven_roofs, part_mesh
 from tools.house_lab import flight as L
 from tools.house_lab import hull as H
-from tools.house_lab import part_mesh
 
 ROOT = Path(__file__).resolve().parents[1]
 CAP = 2600
@@ -190,13 +189,13 @@ class BlockRoofs(unittest.TestCase):
             for row in rows:
                 if row["shape"] in ("box", "profile") and row["part"] not in plain:
                     low, high = takes[row["part"]]["size"]
-                    self.assertTrue(all(a - 1e-3 <= v <= b + 1e-3 for a, v, b in zip(low, row["size"], high)), row)
+                    self.assertTrue(all(a - 1e-3 <= v <= b + 1e-3 for a, v, b in zip(low, row["size"], high, strict=True)), row)
 
     def test_a_curve_never_strays_from_its_chords(self):
         half = CELL_UNITS / 2
         stops = [s * half for s in B.STEPS] + [half + 1.3]
         for profile, _ in SHAPES.values():
-            for a, b in zip(stops, stops[1:]):
+            for a, b in itertools.pairwise(stops):
                 for k in range(1, 8):
                     t = a + (b - a) * k / 8
                     chord = profile.height(a, half) + (profile.height(b, half) - profile.height(a, half)) * k / 8
@@ -213,7 +212,7 @@ class DwarvenStairs(unittest.TestCase):
                 steps = [r for r in L.rows(rise, wide, 15.0, self.spec) if r["part"] == "step"]
                 heights = sorted({r["origin"][1] for r in steps})
                 self.assertAlmostEqual(heights[-1], rise, places=3)
-                gaps = [b - a for a, b in zip([0.0] + heights, heights)]
+                gaps = [b - a for a, b in zip([0.0] + heights[:-1], heights, strict=True)]
                 self.assertTrue(all(abs(g - self.spec["step"]["rise"]) < 0.011 for g in gaps), gaps)
                 for height in heights:
                     self.assertAlmostEqual(sum(r["size"][0] for r in steps if r["origin"][1] == height), wide, places=2)
@@ -237,8 +236,8 @@ class DwarvenStairs(unittest.TestCase):
             mesh = part_mesh.read(ROOT / "assets" / "house_parts" / "dwarven" / (self.spec["parts"][part] + ".glb"))
             self.assertEqual((part_mesh.open_edges(mesh), part_mesh.turned_away(mesh)), (0, 0), part)
             self.assertLessEqual(part_mesh.triangles(mesh), 300, part)
-            for found, wanted in zip(part_mesh.bounds(mesh), (low, high)):
-                for a, b in zip(found, wanted):
+            for found, wanted in zip(part_mesh.bounds(mesh), (low, high), strict=True):
+                for a, b in zip(found, wanted, strict=True):
                     if b is not None:
                         self.assertAlmostEqual(float(a), b, delta=0.01, msg=part)
 

@@ -7,6 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 import house_drawers  # noqa: E402
+
 from tools.house_lab import elven_roofs  # noqa: E402
 
 RECORD = os.path.join(ROOT, "tests", "house_drawers_ratchet.json")

@@ -46,7 +46,7 @@ def roofed_rooms(world, rows: dict) -> dict[str, dict]:
             continue
         if any(open_kind.search(world.words(room)[0]) for room in cluster["rooms"]):
             continue
-        many, capped = collections.Counter(cluster["rooms"]), dict(zip(cluster["rooms"], cluster["capped"]))
+        many, capped = collections.Counter(cluster["rooms"]), dict(zip(cluster["rooms"], cluster["capped"], strict=True))
         for room, count in many.items():
             if count == 1:
                 out[str(room)] = {"look": str(roof.get("elven_roof", "")), "house": str(key), "capped": bool(capped.get(room, False))}
@@ -62,7 +62,7 @@ def level_of(row: list) -> float:
 
 
 def touching(one: list, other: list) -> str:
-    gap = [b - a for a, b in zip(middle(one), middle(other))]
+    gap = [b - a for a, b in zip(middle(one), middle(other), strict=True)]
     reach = [(one[2 + i] + other[2 + i]) / 2 for i in (0, 1)]
     share = [abs(gap[i]) / reach[i] for i in (0, 1)]
     i = 0 if share[0] > share[1] else 1
