@@ -5,17 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Play server"
+owner: "MUME Testing"
 verification: {"scenario": "a headless client that reads models on demand finishes its start and logs in (tools/play_server.py check)"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "room_tiles_smoke"
 deep_check: "tools/play_server.py check"
-implementers: ["Play server", "f7d77709-2335-5778-a06a-3cdd0d7d5def"]
-stage: "in-progress"
+implementers: ["MUME Testing", "Play server", "f7d77709-2335-5778-a06a-3cdd0d7d5def"]
+stage: "handed-over"
 branch: "feat/707-play-server"
 worktree: "mume3d-play707"
-assignment: {"session": "f7d77709-2335-5778-a06a-3cdd0d7d5def", "name": "Play server", "machine": "archalpha", "worktree": "mume3d-play707", "branch": "feat/707-play-server", "started": "2026-12-21T21:25:09Z"}
+assignment: {"session": "f7d77709-2335-5778-a06a-3cdd0d7d5def", "name": "MUME Testing", "machine": "archalpha", "worktree": "mume3d-play707", "branch": "feat/707-play-server", "started": "2026-12-21T21:25:09Z"}
 ---
 
 # FIX.1340 — A start whose models are read on demand never ends: the room fill waits for a models step that was skipped, and Log in stays refused
