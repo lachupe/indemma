@@ -24,8 +24,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Between two storeys of one building the outer wall is closed all round, in the building's own stone or plaster.
+- `room_plinths.gd` `terrace_gap()` is the one place that decides it; no list of rooms.
+- Balconies, stairs and open galleries stay open.
+
+Found by the review of the elven roofs, older than that branch: `<storage>/topics/feat-633/review-43/claude-1221/review-families.md`.
 
 ## Validation
 
