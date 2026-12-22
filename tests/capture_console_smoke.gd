@@ -1,16 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The capture console (FEAT.355) driven through its inbox, on the small world: one command file of twelve commands
-# (tools/lib/capture_inbox.gd), its replies read back from NNN.reply and the command file renamed NNN.done.
-# Checked: one JSON reply a command, in order, each with its id, ok and duration; the goto's events in a sane order
-# (goto_done before rooms_ready, with the counts of the rooms built), every readiness event fired from the engine's state
-# (no wait counts frames or seconds); an unknown command answered with an error, not a stop; #hour holding the world's
-# hour and its moon while frames pass (FIX.1474); and the shot: a picture written under the output folder where the run
-# draws, or a plain error where it is headless.
-#
-#   ./run.sh --headless --script tests/capture_console_smoke.gd
-
 const SmallWorld = preload("res://tests/small_world.gd")
 const COMMANDS: Array[String] = ["#echo hello", "#goto 7", "#wait rooms_ready", "#cam orbit 0 0.8 40", "#hour 21",
 	"#bogus", "#shot smoke-shot", "#open settings graphics", "#feed FEED", "#open program", "#close all", "#mobs off",
