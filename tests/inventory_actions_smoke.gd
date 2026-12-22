@@ -746,7 +746,8 @@ func check_counted_anew() -> void:
 		cases.append(["%s a helm" % action, mume_takes.bind(action, "a great helm"), sword_and_pot, sword_and_pot])
 	cases.append(["one helm for another", swap_helms, sword, sword])
 	cases.append(["a helm typed for", type_get.bind("observed"), sword, sword])
-	cases.append(["a get nobody saw answered", type_get.bind("unknown"), none, none])
+	cases.append(["a get nobody saw answered", type_get.bind("unknown"), sword, sword])
+	cases.append(["a sword perhaps got", perhaps_a_sword, none, none])
 	cases.append(["a helm bought", deal.bind("buy", "a steel helm"), sword, sword])
 	cases.append(["a helm sold", deal.bind("sell", "a great helm"), sword, sword_and_pot])
 	cases.append(["one of two sold", sell_two.bind("refused", false), sword, sword_and_great])
@@ -781,6 +782,10 @@ func type_get(status: String) -> void:
 	if status == "observed":
 		replies.append({"action": "get", "item": "a steel helm", "text": "You get a steel helm."})
 	answer("get helm", status, replies)
+
+func perhaps_a_sword() -> void:
+	mume.push_front("a broad sword")
+	answer("get sword", "unknown", [])
 
 func sell_two(status: String, unanswered: bool) -> void:
 	trade.sell_carried(["2.helm", "helm"])

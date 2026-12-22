@@ -273,7 +273,7 @@ func doubt_checks() -> void:
 		check(not each.carried_doubted, "%s does not" % action)
 		each.free()
 	for case: Array in [["eat", "done", true, false], ["butcher", "done", true, true], ["scalp", "done", true, true], ["cook", "done", true, true],
-			["empty", "done", true, true], ["get", "unknown", true, true], ["put", "ambiguous", true, true], ["get", "refused", false, false],
+			["empty", "done", true, true], ["get", "unknown", true, false], ["put", "ambiguous", true, false], ["get", "refused", false, false],
 			["butcher", "refused", false, false], ["examine", "unknown", false, false], ["look", "done", false, false]]:
 		var each: CharItems = carrying(names)
 		each.on_command({"id": "c1", "command": "%s it" % case[0], "action": case[0], "status": "pending"})
@@ -311,11 +311,24 @@ func word_checks() -> void:
 	items.on_item({"action": "drop", "item": "a pot helm", "text": "You drop a pot helm."})
 	check(words_of(items) == ["helm", "sword"], "the last helm has the word for itself: %s" % [words_of(items)])
 	check(items.carried_note() == CharItems.READING, "and the list is still being read again")
+	items.on_command({"id": "c7", "command": "get 2.swo corpse", "action": "get", "status": "unknown"})
+	check(words_of(items) == ["helm", ""], "a sword perhaps got, its answer unseen: no sword has a sure name, the helm has: %s" % [words_of(items)])
+	items.on_command({"id": "c8", "command": "get all corpse", "action": "get", "status": "ambiguous"})
+	check(words_of(items) == ["", ""], "all of a corpse perhaps got: nothing has: %s" % [words_of(items)])
 	items.carried_unknown()
 	check(words_of(items) == ["", ""], "where nobody knows what changed, nothing has a sure name: %s" % [words_of(items)])
 	items.on_inventory(listed(names))
 	check(words_of(items) == ["helm", "sword", "2.helm"], "until the listing: %s" % [words_of(items)])
 	items.free()
+	var potions: CharItems = carrying(["a red potion", "a red potion", "a long sword"])
+	potions.on_item({"action": "get", "item": "a pot helm", "text": "You get a pot helm."})
+	check(words_of(potions) == ["helm", "potion", "potion", "sword"], "of things all alike any is the one meant: %s" % [words_of(potions)])
+	potions.on_item({"action": "get", "item": "a blue potion", "text": "You get a blue potion."})
+	check(words_of(potions) == ["", "helm", "", "", "sword"], "until one that is not alike shares the word: %s" % [words_of(potions)])
+	potions.inventory[2]["condition"] = "cracked"
+	potions.on_item({"action": "drop", "item": "a blue potion", "text": "You drop a blue potion."})
+	check(words_of(potions) == ["helm", "", "", "sword"], "a cracked one and a whole one are not alike: %s" % [words_of(potions)])
+	potions.free()
 
 func asking_checks() -> void:
 	var items: CharItems = CharItems.new()

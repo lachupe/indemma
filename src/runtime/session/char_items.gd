@@ -106,7 +106,8 @@ var _ask_in: float = 0.0
 var _cuts: int = 0
 var _doubts: int = 0
 var _asked_at: int = -1
-var _commands: Dictionary = {}
+var _commands: Dictionary[String, Dictionary] = {}
+var _perhaps: Array[String] = []
 
 func ask_through(reader: QuietRead, commands: CommandSink) -> void:
 	quiet = reader
@@ -166,6 +167,8 @@ func on_inventory(payload: Dictionary) -> void:
 	inventory_received += 1
 	carried_doubted = behind
 	carried_unclear = behind
+	if not behind:
+		_perhaps.clear()
 	_wanted = false
 	_asking = false
 	_asked_at = -1
@@ -225,19 +228,34 @@ func on_command(event: Dictionary) -> void:
 	var action: String = _text(event.get("action"))
 	if action.is_empty():
 		action = _text(event.get("command")).strip_edges().get_slice(" ", 0).to_lower()
+	var word: String = word_asked(_text(event.get("command")))
+	var asked: Dictionary = _commands.get(id, {})
 	if action.is_empty():
-		action = _text(_commands.get(id))
+		action = _text(asked.get("action"))
+	if word.is_empty():
+		word = _text(asked.get("word"))
 	if status == "pending":
 		if not id.is_empty():
-			_commands[id] = action
+			_commands[id] = {"action": action, "word": word}
 		return
 	_commands.erase(id)
 	if status == "refused":
 		return
-	if action in BRINGS_UNNAMED or (status in UNCLEAR and (action in GAINS or action in LOSSES)):
+	var unseen: bool = status in UNCLEAR
+	if action in BRINGS_UNNAMED or (unseen and action in GAINS and word in ["", "all"]):
 		carried_unknown()
-	elif action in USES_UP:
+	elif unseen and action in GAINS:
+		_perhaps.append(word)
 		doubt_carried()
+	elif action in USES_UP or (unseen and action in LOSSES):
+		doubt_carried()
+
+static func word_asked(command: String) -> String:
+	for part: String in command.strip_edges().to_lower().split(" ", false).slice(1):
+		var word: String = part.get_slice(".", part.get_slice_count(".") - 1)
+		if not word.is_valid_int():
+			return word
+	return ""
 
 func carried_gained(item: String) -> void:
 	carried_gains += 1
@@ -284,10 +302,15 @@ func carried_word(items: Array, index: int, moving: bool = false) -> String:
 		return ""
 	var item: Dictionary = items[index]
 	var word: String = classifier.keyword(_text(item.get("name")), TypedRead.int_of(item, "count", 1))
-	return word if answering(items, word) == 1 and answering(inventory, word) <= 1 else ""
+	for own: String in classifier.answer_words(_text(item.get("name"))):
+		if _perhaps.any(func(asked: String) -> bool: return own.begins_with(asked)):
+			return ""
+	return word if only_alike(items, word, item) and only_alike(inventory, word, item) else ""
 
-func answering(items: Array, word: String) -> int:
-	return classifier.nth_in(items, items.size(), word) - 1
+func only_alike(items: Array, word: String, item: Dictionary) -> bool:
+	return items.all(func(other: Dictionary) -> bool:
+		return not classifier.answers(_text(other.get("name")), word) \
+			or (other.get("name") == item.get("name") and _text(other.get("condition")) == _text(item.get("condition"))))
 
 func carried_note() -> String:
 	if carried_given_up():
@@ -367,6 +390,7 @@ func forget() -> void:
 	_asked_at = -1
 	_cuts = 0
 	_commands.clear()
+	_perhaps.clear()
 	containers.clear()
 	_doubted.clear()
 	others.clear()
