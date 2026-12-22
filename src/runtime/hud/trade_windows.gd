@@ -42,6 +42,7 @@ var _purse_doubted: bool = false
 const PAYING_DEALS: PackedStringArray = ["buy", "sell", "mend", "resize"]
 ## How often an open shop redraws its receipts' countdowns and the purse, in seconds.
 const REDRAW_S: float = 1.0
+const LISTING_WAIT_S: float = 10.0
 
 ## What is read of the explorer, typed; set by its add_feature() through bind_contexts(), before
 ## _ready(). Null for windows standing on their own, which then ask nothing of the explorer.
@@ -65,6 +66,8 @@ var room_key: String = ""
 ## Who asked an item's question (offer(), repair()), by the request's id: told the keeper's words.
 var _answers: Dictionary = {}
 var _inventory_cuts: int = 0
+var _carried_moved: bool = false
+var _listing_wait: float = 0.0
 var _session: int = 0
 ## MMapper's room flags of a shop (as the minimap and the map's labels read them).
 const SHOP_FLAGS: PackedStringArray = ["SHOP", "FOOD_SHOP", "WEAPON_SHOP", "ARMOUR_SHOP", "PET_SHOP"]
@@ -112,6 +115,8 @@ func _ready() -> void:
 	if char_items != null:
 		char_items.inventory_changed.connect(func(_items: Array) -> void:
 			state.values.clear()
+			_carried_moved = false
+			_inventory_cuts = 0
 			if shop != null and shop.visible:
 				shop.refresh())
 		char_items.inventory_cut.connect(on_inventory_cut)
@@ -351,7 +356,7 @@ func purse_state() -> String:
 ## of naming it: "2.helm"), its place in the listing and what the classifier makes of it.
 func carried() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if char_items == null:
+	if char_items == null or _carried_moved:
 		return result
 	if classifier == null:
 		classifier = SessionReaders.bare_classifier()
@@ -444,6 +449,8 @@ func show_item(number: int, on_text: Callable) -> bool:
 func on_answer_ended(op: Dictionary) -> void:
 	var id: String = str(op.get("id", ""))
 	var how: String = str(op.get("status", ""))
+	if str(op.get("action", "")).begins_with("shop.") and TradeState.may_have_gone_through(op):
+		doubt_carried()
 	if not _answers.has(id) or how in ["sent", "running", "done"]:
 		return
 	var reason: String = TradeState.reason_words(op).trim_suffix(".")
@@ -465,20 +472,26 @@ func on_deal(deal: Dictionary) -> void:
 	if _answers.has(asked):
 		(_answers[asked] as Callable).call(ShopWindowScript.deal_words(deal))
 		_answers.erase(asked)
-	if str(deal.get("kind", "")) in PAYING_DEALS and sheet != null:
+	var kind: String = str(deal.get("kind", ""))
+	if not kind in PAYING_DEALS:
+		return
+	if kind in ["buy", "sell"] or int(deal.get("amount_copper", -1)) >= 0:
+		doubt_carried()
+	if sheet != null:
 		_purse_doubted = true
 		sheet.mark_stale("", PURSE_KEYS)
-		reread_after_deal()
+		read_purse(1.0)
 
-## After a buy, a sale or a mend the carried list and the purse are asked of MUME again (FIX.350: a sold shield stayed in
-## Yours and the purse stayed "(stale)" for good, since nothing asked). The inventory by the same auto line the inventory
-## window uses. The purse stays in doubt: neither the list (no purse line) nor a typed `info` states it again, and a quiet
-## `info` read was refused here; FIX.350 stays open for it. Only where a request may go (the gate's tests).
-func reread_after_deal() -> void:
-	if ctx == null or not gate().is_empty():
-		return
-	ctx.sink().send_auto("inventory", AutoCommands.SOURCE_INVENTORY, "inventory")
-	read_purse(1.0)
+func doubt_carried() -> void:
+	_carried_moved = true
+	_listing_wait = 0.0
+	if shop != null and shop.visible:
+		shop.refresh_carried()
+	ask_carried()
+
+func ask_carried() -> void:
+	if ctx != null and gate().is_empty() and ctx.sink().send_auto("inventory", AutoCommands.SOURCE_INVENTORY, "inventory"):
+		_listing_wait = LISTING_WAIT_S
 
 ## What a shop needs and a fresh login lacks (FIX.356): the carried list and the purse, read before the shop speaks. Only what is
 ## not known; the purse by a quiet `info` (the character sheet's own read).
@@ -495,8 +508,8 @@ func read_unknowns() -> bool:
 	if ctx == null or not gate().is_empty():
 		return false
 	var asked: bool = false
-	if char_items != null and not char_items.inventory_known:
-		ctx.sink().send_auto("inventory", AutoCommands.SOURCE_INVENTORY, "inventory")
+	if char_items != null and not inventory_known():
+		ask_carried()
 		asked = true
 	if purse_copper() < 0:
 		read_purse()
@@ -504,7 +517,7 @@ func read_unknowns() -> bool:
 	return asked
 
 func inventory_known() -> bool:
-	return char_items != null and char_items.inventory_known
+	return char_items != null and char_items.inventory_known and not _carried_moved
 
 func on_inventory_cut() -> void:
 	if inventory_known() or shop == null or not shop.visible:
@@ -566,6 +579,9 @@ func process_frame_work(delta: float) -> void:
 		_since_redraw = 0.0
 		shop.update_receipts()
 		shop.update_purse()
+		_listing_wait -= REDRAW_S
+		if _carried_moved and _listing_wait <= 0.0 and _inventory_cuts < 2:
+			ask_carried()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey

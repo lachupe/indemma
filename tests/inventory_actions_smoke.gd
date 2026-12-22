@@ -577,6 +577,7 @@ func check_shop() -> void:
 	check(window.status.text == "No clear answer. It may have been mended. Check your purse and inventory.", "an unclear mend too: %s" % window.status.text)
 	# The shop window's Offer is the same request, its words in the status line, never in the row (a general shop buys a helm).
 	body_room = "market"
+	carry([thing("a great helm"), thing("a loaf of bread", 3)])
 	trade.open_shop("Angdil")
 	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.list", "status": "done"})
 	trade.shop.show_tab("yours")

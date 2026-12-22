@@ -413,14 +413,17 @@ func show_tab(id: String) -> void:
 	refresh()
 
 func refresh() -> void:
+	rebuild_stock()
+	refresh_carried()
+	update_purse()
+
+func refresh_carried() -> void:
 	confirm.visible = false
 	_pending_sale = []
 	mend_confirm.visible = false
 	_pending_repair = {}
-	rebuild_stock()
 	rebuild_yours()
 	rebuild_mend()
-	update_purse()
 	update_buttons()
 
 

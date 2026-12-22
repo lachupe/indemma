@@ -775,7 +775,13 @@ func tick_of(target: String) -> CheckBox:
 func one_selection() -> void:
 	carry(["a long sword", "a silver ring", {"name": "a lembas wafer", "count": 2}, "a reinforced leather helm with a very long name"])
 	tick_of("sword").button_pressed = true
-	check(row_of("sword").is_picked and shop.sell_ticked.text == "Sell long sword", "a tick lights its row and names the item: %s" % shop.sell_ticked.text)
+	row_of("ring").click()
+	var straight: int = mark()
+	shop.sell_ticked.pressed.emit()
+	check(requests(straight) == [{"action": "shop.sell", "items": ["ring"]}], "one ticked, another clicked: Sell sells the clicked one: %s" % str(requests(straight)))
+	finish()
+	row_of("sword").click()
+	check(row_of("sword").is_picked and shop.sell_ticked.text == "Sell long sword", "a click lights its row and names the item: %s" % shop.sell_ticked.text)
 	row_of("ring").click()
 	check(shop.selected() == ["ring"] and tick_of("ring").button_pressed and not tick_of("sword").button_pressed and not row_of("sword").is_picked,
 		"a click on another row makes it the only selection: %s" % [shop.selected()])
@@ -812,6 +818,50 @@ func one_selection() -> void:
 	finish()
 	shop.show_tab("yours")
 	check(shop.selected().is_empty() and shop.sell_ticked.text == "Sell", "so does another visit to a shop")
+	row_of("ring").click()
+	shop.show_tab("sale")
+	shop.show_tab("yours")
+	check(shop.selected().is_empty(), "and a look at another tab")
+	after_a_deal()
+
+func after_a_deal() -> void:
+	carry(["a great helm", "a pot helm", "a steel helm"])
+	row_of("helm").click()
+	shop.sell_ticked.pressed.emit()
+	var sink := CommandSink.over(link)
+	var busy: Array[String] = ["trade running"]
+	sink.auto_wait = func() -> String: return busy[0]
+	feature.ctx.commands.sink = sink
+	var sent: int = link.sent.size()
+	feed("MMapper.Shop.Deal", {"kind": "sell", "keeper": "Angdil", "amount_copper": 136, "items": ["a great helm"], "said": "Here you are."})
+	finish()
+	var before: int = mark()
+	check(shop.yours_controls.is_empty() and shop.sell_ticked.disabled and (shop.yours_rows.get_child(0) as Label).text == "Asking what you carry…",
+		"sold: the other helms have new names, so nothing is offered until the next listing: %s" % [shop.yours_controls.keys()])
+	shop.sell_ticked.pressed.emit()
+	check(requests(before).is_empty() and shop.sell_receipt.text.begins_with("Sold"), "a second press sells nothing, and the sale is still told: %s" % shop.sell_receipt.text)
+	check(link.sent.size() == sent, "the listing waits while the trade runs")
+	feature.process_frame_work(TradeWindowsScript.REDRAW_S)
+	busy[0] = ""
+	feature.process_frame_work(TradeWindowsScript.REDRAW_S)
+	feature.process_frame_work(TradeWindowsScript.REDRAW_S)
+	check(link.sent.slice(sent) == ["inventory"], "and is asked for once it may be: %s" % [link.sent.slice(sent)])
+	feature.ctx.commands.sink = null
+	carry(["a pot helm", {"name": "a lembas wafer", "count": 2}])
+	check(offered() == ["helm", "wafer"] and shop.selected().is_empty(), "the new listing is offered, nothing selected: %s" % [offered()])
+	row_of("wafer").click()
+	shop.sell_ticked.pressed.emit()
+	check(shop.confirm.visible, "a question waits")
+	feed("MMapper.Shop.Deal", {"kind": "sell", "keeper": "Angdil", "amount_copper": 5})
+	before = mark()
+	shop.confirm_yes.pressed.emit()
+	check(not shop.confirm.visible and requests(before).is_empty(), "a sale made elsewhere puts it away")
+	carry(["a pot helm", "a steel helm"])
+	row_of("helm").click()
+	shop.sell_ticked.pressed.emit()
+	finish("stopped", {"step": 1, "steps": 1, "reason": "no clear answer", "unanswered": true})
+	check(shop.yours_controls.is_empty(), "a sale that may have gone through leaves no old row to press")
+	carry(["a pot helm"])
 
 # -- The keeper's replies ---------------------------------------------------------------------------
 
@@ -853,6 +903,7 @@ func check_replies() -> void:
 		"does not have it: a reply that names no keeper is the window's: %s" % shop.words.text)
 	check(shop.buy_receipt.text == "Buy: refused — no such thing", "the status line: %s" % shop.buy_receipt.text)
 	# Selling something the keeper does not want.
+	carry(["a great helm"])
 	shop.show_tab("yours")
 	sell_row("helm")
 	feed("MMapper.Shop.Deal", {"kind": "refused", "keeper": "Angdil", "said": "I don't buy such things."})
@@ -910,6 +961,7 @@ func check_replies() -> void:
 	check(shop.words.text == "A grocer: 'Sorry, we are closed. We will open in a couple of hours.'" and colour_of(shop.words) == HudStyle.ink(null, &"warning"),
 		"the closed line as the keeper said it: %s" % shop.words.text)
 	check(shop.status.text == "The shop is closed: buying and selling wait until it opens.", "and the status line: %s" % shop.status.text)
+	carry(["a great helm"])
 	shop.show_tab("yours")
 	shop.pick_yours("helm")
 	check(shop.sell_ticked.disabled and shop.offer_button.disabled, "Sell and Offer off: an Offer asks the keeper, who is closed")
