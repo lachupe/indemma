@@ -138,7 +138,7 @@ const SHAPES: Dictionary = {
 		"lines": LIST, "raw": LIST, "reasons": LIST, "room": NUMBER | TEXT, "text": TEXT, "uncertain": BOOL},
 	Protocol.MMAPPER_ROOM_SOCIAL: {"actor": TEXT, "form": TEXT, "social": TEXT, "target": TEXT, "text": TEXT},
 	Protocol.MMAPPER_SESSION_ERROR: {"code": TEXT, "message": TEXT},
-	Protocol.MMAPPER_SESSION_STATE: {"echo": BOOL, "game": TEXT, "hidden": NUMBER, "itemCommands": NUMBER,
+	Protocol.MMAPPER_SESSION_STATE: {"commandState": NUMBER, "echo": BOOL, "game": TEXT, "hidden": NUMBER, "itemCommands": NUMBER,
 		"log": NUMBER, "packages": LIST, "quiet": NUMBER, "role": TEXT, "trade": NUMBER, "upstream": TEXT, "viewer": TEXT},
 	Protocol.MMAPPER_SHOP_LIST: {"complete": FLAG, "paged": FLAG, "rows": [LIST, {}, {"price_exact": FLAG}, 0]},
 	Protocol.MMAPPER_TERMINAL_OUTPUT: {"text": TEXT, "source": TEXT, "goAhead": BOOL, "format": TEXT,

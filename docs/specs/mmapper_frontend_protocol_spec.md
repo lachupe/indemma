@@ -636,6 +636,9 @@ A frontend that wants MUME's answer to a command without the player seeing eithe
 `MMapper.Input.Quiet` instead (section 36): MMapper sends the line, keeps the reply out of the
 terminal and returns it as `MMapper.Input.Reply`.
 
+A frontend may name the line it sends (`id`, `sender`, `source`) and be told what became of it with
+`MMapper.Command.State`: section 38.
+
 MMapper should route this through the same command/input handling path used by the integrated client or downstream client where practical.
 
 It should **not** simply write arbitrary bytes directly to the upstream socket if doing so would bypass:
@@ -735,8 +738,10 @@ MMapper.Session.State {
 
   When `game` becomes `rented`, `quit` or `menu`, MMapper forgets what it would replay to a
   frontend that subscribes later (the GMCP state MUME described, `MMapper.Weather.Ground`,
-  `MMapper.Room.Contents`, `MMapper.Char.Equipment`, `.Inventory` and `.Container`), as it does
-  when the MUME connection opens: none of it describes a character in the game any more. It
+  `MMapper.Room.Contents`, `MMapper.Char.Equipment`, `.Inventory` and `.Container`, and the core's
+  `MMapper.Map.Position` with its sync), as it does when the MUME connection opens: none of it
+  describes a character in the game any more. When the connection closes, it forgets the position, what lay in the room and
+  what was carried. It
   keeps `MMapper.Account.Menu` and `MMapper.Account.Chars` (section 35), which describe the
   account, not the character, and are what a frontend shows while `game` is not `playing`. A
   frontend should do the same with what it shows -- the character's figure, the people in the
@@ -832,6 +837,8 @@ MMapper.Session.State {
   `quiet.command` and `char.level`; 2 (FEAT.679): the filter `stat` as well. Absent from an MMapper
   without them. An MMapper with 1 ignores `stat` (a key it does not know), so a frontend sends it only
   where `hidden` >= 2.
+- `commandState` is the version of the list of commands (`MMapper.Command.State`, section 38); it is 1 today and absent
+  from an MMapper without the list.
 - `packages` (ARCH.8 part 2) is the list of the packages, and package fields, this MMapper sends that a client can stop
   parsing MUME's text for, named without the `MMapper.` prefix; a field is `Package.field`. One name is added per
   package or field, when MMapper starts sending it, from one constant list (`g_sentPackages`,
@@ -2056,6 +2063,11 @@ prompt after a reply that changed what is known of a container there. `seen` is 
 display could not show the room (darkness, dense fog), and the list is then empty without meaning
 the room is. It is state, so the latest one is replayed to a frontend that subscribes, after
 `MMapper.Map.Position`.
+
+A listing may come cut short (FIX.1333): `MMapper.Room.Container`, `MMapper.Char.Equipment`, `.Inventory`, `.Container`,
+`.Stat`, `.Score` and `.Languages` then carry `"complete": false`. The key is there only then, never as `true`. It says that
+the reply ended at MUME's pager, or that a page was shown twice, so that rows may be missing or counted twice. A frontend
+may add and update from such a listing. It must not conclude from it that something is gone or that the list is now known.
 
 `MMapper.Room.Container` is one reply to a container command, paired with the command:
 
@@ -3665,6 +3677,14 @@ frontend may send.
 `unsupported` no longer covers `MMapper.Input.Quiet`, which the driving frontend may send, nor
 `MMapper.Terminal.Filter`, which any frontend may send.
 
+### `unknown-command` (2026-12-22)
+
+| `code` | Sent when |
+|---|---|
+| `unknown-command` | an `MMapper.Command.Drop` names no line that is in the list (section 38) |
+
+An observing frontend's `MMapper.Command.Drop` is answered with `read-only`.
+
 ## 24. Logging and developer diagnostics
 
 Add a debug category that can log:
@@ -4249,7 +4269,8 @@ present.
 
   An accepted operation gets exactly one final status. A step that costs or gives something ends
   at most 5 seconds after its command left; a paged list can take longer. An answer that comes
-  after it is published only as its reader's package, a `Shop.Deal` without `request`.
+  after it is published as its reader's package, a `Shop.Deal` without `request`, and corrects the
+  line's `MMapper.Command.State` (section 38); the operation's final status stays as it was.
 - `text` is what MUME said during the last step, as plain lines (at most 32 lines of at most
   1024 characters), for `refused` after a step, `stopped` and `failed`; empty otherwise. The
   readers' own packages carry the full replies.
@@ -4266,8 +4287,8 @@ What a frontend does with it:
 - An older core sends no `unanswered`. For such an action every `failed` and `cancelled`, and
   every `stopped` other than by MUME's refusal, may then have gone through.
 
-What each step wants. MMapper waits for the prompts owed before the step's command, then for an
-answer the readers recognise; another line with a prompt does not end the step:
+What each step wants. MMapper waits for the step's own words (section 38); another line with a
+prompt does not end the step, though the line's `MMapper.Command.State` may say `unclear` meanwhile:
 
 - `shop.list`: `MMapper.Shop.List`, or the shop's miss (an empty result, `done`).
 - `shop.buy`, `shop.sell`: `MMapper.Shop.Deal` of kind buy or sell; its miss, closed or refused
@@ -4285,13 +4306,14 @@ answer the readers recognise; another line with a prompt does not end the step:
 - `char.trophies`: `MMapper.Char.Trophies`.
 
 A real prompt that comes before any line of the reply (MUME's prompt already on its way) is
-not judged; the step waits for the next.
+not judged; the step waits for the next. What a player, a mob or the world says meanwhile is no answer: only a `<tell>`
+by somebody `Room.Chars` lists as an npc is read as a keeper's words (FIX.1330).
 
 #### How MMapper runs them
 
 - Commands go through the same path as the driving frontend's `MMapper.Input.Command`, so
-  mapper commands, `MMapper.Char.Command` and the readers see them. MMapper keeps a list of
-  what it sent and matches it, in order, against the lines that reach MUME. Any other line
+  mapper commands, `MMapper.Char.Command` and the readers see them. MMapper keeps one list of
+  what it sent (section 38). Any other line
   going out while an operation runs stops it (`stopped`, `overlapping command`): the client
   must hold its own refreshes sent through `MMapper.Input.Command` (inventory, `info`) until the
   operation ends. A quiet command (section 36) is refused as `busy` meanwhile.
@@ -4302,8 +4324,9 @@ not judged; the step waits for the next.
   (MUME shows the same percentage again after other output; that is not answered), or when a
   whole page of new lines came with the same percentage. After 20 pages it answers `q` and
   stops (`too many pages`). A pager in a reply the player asked for is the player's.
-- Each step has 5 seconds from its command (and from each pager answer), a hidden read 4; then it
-  ends as the table above says, answering a pager it holds with `q`. Nothing is retried.
+- Each step has 5 seconds from its command (and from each pager answer), a hidden read too; then it
+  ends as the table above says, answering a pager it holds with `q`. The clock stands still while MUME's
+  spinner turns. Nothing is retried.
 - A lost link, the session released, the character leaving the game (except the rent that
   `inn.rent` and `inn.retire` want) and a change of echo stop the operation; what has not gone
   out is not sent.
@@ -4532,8 +4555,8 @@ Reply:
 | `refused` | `not connected`, `not in the game`, `echo off` | as for `MMapper.Trade.Request` (section 34.4) |
 | `refused` | `busy` | a trade operation or another quiet command is running or waiting: one thing at a time |
 | `refused` | `pager open` | MUME's pager is showing a reply of the player's: the command would answer it |
-| `refused` | `not idle` | MUME was not idle (below) for eight seconds; nothing was sent |
-| `failed` | `timeout` | no reply within four seconds of the command reaching MUME, or of the last pager answer; or the line never reached MUME (MMapper kept or rewrote it on the way) |
+| `refused` | `not idle` | MUME was not idle (36.2); refused at once, nothing was sent |
+| `failed` | `timeout` | no reply within five seconds of the command reaching MUME, or of the last pager answer; or the line never reached MUME (MMapper kept or rewrote it on the way) |
 | `failed` | `no reply` | the window closed with no line of a reply (another line went to MUME, and the next prompt came bare) |
 | `failed` | `overlapping command` | another line reached MUME between MMapper's sending the command and its reaching MUME; nothing was hidden, MUME's answer is in the terminal |
 | `stopped` | `player input` | the player sent a line while MMapper held the reply's pager: MMapper quit the pager first |
@@ -4556,39 +4579,45 @@ command is the command's:
 
 - no trade operation and no other quiet command (else `busy`), and MUME's pager not showing
   (`pager open`); and
-- MUME **idle**: its last output was a real prompt that came after the last line sent to it by
-  anyone, as many real prompts have come as lines were sent (the answer to a pager is not
-  counted as a line), and half a second has passed since the last line was sent; or nothing has
-  been sent and MUME has said nothing for three seconds, whatever the count.
+- MUME **idle** (else `not idle`): no line of the list (section 38) waits for its answer, MUME's last output was a real
+  prompt, and half a second has passed since the last line was sent; or nothing was sent and nothing came for five
+  seconds.
 
-Until then the request waits, MMapper looking four times a second and at every real prompt. After
-eight seconds it is `refused` as `not idle`. A player's line sent while it waits goes at once, as
-always, and the wait starts again.
+Nothing waits inside MMapper: a request that cannot go is refused at once, and the frontend asks again when it likes.
 
 ### 36.3 What is hidden
 
 MUME does not bracket its output by command, so MMapper tells the reply from the stream. The
 **window** opens when the command has reached MUME and closes at the first real prompt after a
-line of the reply. Inside it, each chunk is judged by what it is, with MUME's XML mode saying
-which lines are other traffic:
+line of the reply. The text between two prompts is one **block**. It is held until its prompt (or pager) and then judged
+as a whole (FIX.1406):
+
+- A command whose answer has words of its own (`stat`, `score`, `info`, `practice`, `list`, `trophy`, `inventory`,
+  `equipment`, the `info MMXP` and `info MMAB` lines, the languages) takes only the lines its reader knows, all lines of
+  the listing. Any other text in the block is shown, and the window stays open until the answer comes or the time is over.
+- For the others (`look`, `examine`, `exits`, `time`, `who`, `show`, and `info` or `equipment` with a format) a block that
+  begins with an empty line is unasked: it is shown and the window stays open. Any other block of plain text is the answer.
+
+Within a block each chunk is judged by what it is, with MUME's XML mode saying which lines are other traffic:
 
 | Chunk | Terminal | In `lines` |
 |---|---|---|
-| a line of plain text, outside every element that marks other traffic (emphasis elements such as `<highlight>` do not) | hidden | yes |
+| a line of plain text that belongs to the answer (above), outside every element that marks other traffic (emphasis elements such as `<highlight>` do not) | hidden | yes |
+| a line of plain text that does not | shown | no |
 | a blank line, outside such elements | hidden | yes (those before the first and after the last line of the reply are left out) |
 | a line of a room display (`<room>`, `<name>`, `<description>`, `<exits>`, ...), or inside or wholly covered by `<tell>`, `<say>`, `<narrate>`, `<shout>`, `<yell>`, `<song>`, `<pray>`, `<emote>`, `<social>`, `<movement>`, `<move_in>`, `<move_out>`, `<hit>`, `<damage>`, `<avoid_damage>`, `<miss>`, `<magic>`, `<weather>` or `<achievement>`; a tell that wraps is covered on each of its lines | shown | no |
-| a line that cannot be told: the fight reader made an event of it and no element marks it; an element of other traffic covers only part of it; it is in `<status>`, an entity element (`<character>`, `<object>`, ...) or an element MMapper does not know | shown | yes |
+| a line that cannot be told: the fight reader made an event of it and no element marks it, or an element of other traffic covers only part of it | as the answer's text once the answer has begun, else shown | likewise |
 | MUME's pager, once a line of the reply has come | hidden; MMapper answers it with Return | no |
 | MUME's pager before any line of the reply | shown; not answered (it cuts somebody else's reply) | no |
 | a real prompt before any line of the reply | shown; the window stays open (the prompt of other traffic) | no |
 | the real prompt after a line of the reply | hidden, unless a line or a pager was shown since the last prompt that was shown; closes the window | no |
-| a twiddler | shown | no |
+| a twiddler (MUME's spinner) | shown | no |
 
 Nothing else is ever kept from the terminal. When MMapper cannot tell, the line is shown.
 
-Once another line has gone to MUME after the command (the player's, an alias's), the next real
-prompt closes the window in any case, with or without a line of the reply: MUME answers in order,
-so that line's reply comes after the command's prompt, and is never in the window.
+Once another line has gone to MUME after the command (the player's, an alias's), the next real prompt after a block of
+plain text that does not begin with an empty line closes the window, with or without a line of the reply: MUME answers in
+order, so that line's reply comes after the command's prompt, and is never in the window.
 
 The `MMXP` line (the reply to `info MMXP ...`, section 14) is kept from every terminal whoever
 asked, and no reader is given it. When a quiet command asked for it, it is a line of that
@@ -4614,13 +4643,12 @@ lines; only the terminal text is not. GMCP is unaffected.
   prompt and is shown. Only while MMapper holds the hidden pager would the player's line answer
   it: MMapper then answers the pager with `q` first, ends the request as `stopped` (`player
   input`) with what had come, and closes the window at once.
-- **Trade operations** (section 34.4) and quiet commands are one runner: while either runs or
-  waits, a request for the other is `refused` as `busy`. `MMapper.Trade.Cancel` does not reach a
-  quiet command.
-- **Time**: four seconds from the command reaching MUME, and from each pager answer; then
+- **Trade operations** (section 34.4) and quiet commands are one runner: while either runs, a request for
+  the other is `refused` as `busy`. `MMapper.Trade.Cancel` does not reach a quiet command.
+- **Time**: five seconds from the command reaching MUME, and from each pager answer; then
   `failed` `timeout`, answering a pager it holds with `q`. The window is closed the moment the
   request is over, however it ended, so a reply that never comes cannot keep the player's text
-  out for longer than that (MMapper looks four times a second: 4.25 seconds at most). Nothing is
+  out for longer than that (MMapper looks four times a second: 5.25 seconds at most). Nothing is
   retried.
 - No rate limit: each request is one line to MUME, one at a time, and a frontend can already send
   lines without one.
@@ -4629,22 +4657,16 @@ lines; only the terminal text is not. GMCP is unaffected.
 
 Hidden wrongly, and returned in `lines` as if of the reply:
 
-- **Plain text MUME sends unasked and unmarked while the window is open**: a line of the world's
-  that no element wraps. The window is open for one round trip to MUME, and one more for each
-  page; at most four seconds when no reply comes. If such a line comes before the reply with its
-  own prompt, the window closes there: the request is `done` with that line, and the real reply
-  is then shown in the terminal and read as usual.
-- **A reply of the player's own that was still to come when the command was sent.** MMapper waits
-  for MUME to be idle to rule this out; it is fooled only when a prompt of other traffic arrives
-  while the player's command is unanswered (so the count of prompts is right too early), nothing
-  is sent for half a second, and the player's reply comes later than that (lag, or a delayed
-  action with MUME's spinner turned off); or when the result of a delayed action comes after
-  three seconds of complete silence.
+- **Plain text MUME sends unasked and unmarked while the window is open**, for a command without words of its own
+  (`look`, `examine`, `exits`, `time`, `who`, `show`) and only when the text does not begin with an empty line. The window
+  closes there: the request is `done` with that line, and the real reply is then shown in the terminal and read as usual.
+- **A reply of the player's own that was still to come when the command was sent.** MMapper waits for MUME to be idle to
+  rule this out; it is fooled only when the reply comes later than five seconds.
 
 Shown, though it was the reply's (the request then ends as `failed` or with fewer `lines`):
 a reply MUME wraps in an element of other traffic (so `look`, `exits` and whatever else prints a
 room are not for this request); a line that cannot be told; a reply that comes after its window
-closed; and everything while a request is waiting, refused or over.
+closed; a listing in words its reader does not know; and everything when a request is refused or over.
 
 ### 36.6 Unverified
 
@@ -4677,14 +4699,15 @@ by MUME's help as read on 2026-10-02 (below) commands that read and change nothi
 | `examine` | `exa`, `exam`, ... `examine` | allowed (the thing) | a description, a container's contents |
 | `look` | `l`, `lo`, `loo`, `look` | allowed (`look in pack`, `look north`, `look 2.map`) | the room, a thing, a side |
 | `list` | `li`, `lis`, `list` | allowed (the filter) | a shop's stock |
-| `value` | `value` only (the help gives no shorter form) | allowed (the item) | what a shopkeeper would pay for a carried thing, without selling it (help sell.txt / value.txt; added 2026-10-17 for Indemma FEAT.32's Offer) |
+| `show` | `show` | allowed | what MUME shows of the thing named |
+| `change language` | `cha lang` to `change language` | **none**: with a language it changes the one spoken | the languages known |
 
 - The line is trimmed, and its **first word** is looked up without regard to case. It must be the
   command's full word or the word cut short, no shorter than MUME's help gives for that command
   (`pr(actice)`, `sc(ore)`, `inf(o)`, `stat`, `eq(uipment)`, `i(nventory)`, `ti(me)`, `wh(o)`,
-  `tro(phy)`, `ex(its)`, `exa(mine)`, `l(ook)`, `li(st)`, `value`). A shorter form is another command to
+  `tro(phy)`, `ex(its)`, `exa(mine)`, `l(ook)`, `li(st)`, `show`). A shorter form is another command to
   MUME (`s` is south, `sta` stand, `e` east, `whe` where) and is refused; MMapper matches against
-  these thirteen words only, never against MUME's whole command list, which it does not know.
+  these words only, never against MUME's whole command list, which it does not know.
 - **What was read.** The spellings and the shortest forms are from
   https://mume.org/help/commands. What each command does is from its own page,
   `https://mume.org/help/<word>`, read on 2026-10-02 for twelve of the thirteen: `practice`,
@@ -4699,6 +4722,7 @@ by MUME's help as read on 2026-10-02 (below) commands that read and change nothi
   container). `practice`, `score`, `stat`, `time`, `exits` and `inventory` must stand alone:
   the first two act with an argument, and for the other four the help has none, so none can be
   confirmed to be harmless.
+- `value` is not in the table: a keeper is asked with `shop.value` (section 34.4), which the player sees.
 - Refused as `not allowed`, whole and with nothing sent: every other first word (`drop`, `say`,
   `kill`, `north`, `cast`, `rent`, `buy`, ...); an empty line; a line with a line break or any
   other control character; a line with a `;` anywhere in it. MMapper's frontend input path sends a
@@ -4825,3 +4849,137 @@ Made by `indemma/tools/research/log_rules_seed.py` into `src/resources/log/rules
 above (tag rules), `storage/logs-survey/situation-rules.json` (priority kept; states mapped to `when`,
 rules needing states MMapper lacks loaded inactive) and the triage's "do not show" lines (priority 0)
 and "must have" lines (priority 3, route `screen` where the triage said so), as templates.
+
+## 38. The list of commands (`MMapper.Command`)
+
+Added 2026-12-22 (FEAT.715 step 2, ADR 0520; `CommandList.cpp` in mumeproto, `CommandWords.cpp` in mumetext).
+
+MMapper keeps one list of every line that goes to MUME. The frontend names a line when it sends it and is told each change of its state.
+It subscribes with `MMapper.Command 1`; `MMapper.Session.State` says `commandState: 1` where the list exists. Without it, nothing changes.
+
+### 38.1 `MMapper.Input.Command`, the optional fields
+```json
+{"text": "buy 3", "id": "c-17", "sender": "button", "source": "shop"}
+```
+- `text` as before. The three others are optional; a client that sends only `text` works as today.
+- `id`: a string of 1 to 128 characters, made at the press. Missing, empty, too long, or still in the list: the core makes its own. The line
+  is sent in every case.
+- `sender`: `typed` (also when missing or unknown), `button`, `alias`, `action`, `script`, `dialog`, `read`. `source`: free name of the window or script.
+- Line breaks in `text` make several lines, each with its own state. The first has `id`, the next `id#2`, `id#3`. The core does not split at `;`.
+- An empty line and the answer to a pager are sent but are not in the list.
+- The line leaves at once, in the order given. Nothing here holds or reorders it.
+
+### 38.2 `MMapper.Command.State`, event, sent to a frontend that attaches for each line still listed
+```json
+{"id": "c-17", "text": "buy 3", "sender": "button", "source": "shop", "costs": true,
+ "state": "unclear", "reason": "no answer", "mayHaveHappened": true, "ground": "",
+ "answer": [], "ageMs": 5012, "sentMs": 3}
+```
+| Field | Meaning |
+|---|---|
+| `id`, `text`, `sender`, `source` | as given. Two more senders come from the core: `core` (its own settings) and `other` (another program on the same core) |
+| `costs` | the core's table: buy, sell, mend, resize, rent, practise with a name, give, drop, quit, with MUME's abbreviations |
+| `state`, `reason` | the table below |
+| `mayHaveHappened` | whether MUME may have done it: true for sent, done, unclear |
+| `ground` | for done: `words`, `state` (the character left the game) or `order` (only "it was answered", not "it worked"). For refused: `words`. Otherwise empty |
+| `answer` | the lines taken as its answer, without colour, at most 32 of at most 1024 characters. Words heard before stay: a price after `rent`, unknown words before the real answer |
+| `answerCut` | true, only when the answer had more lines than that |
+| `ageMs` | how long ago it was asked for, when this was sent |
+| `sentMs`, `answeredMs` | time from asking to leaving, and to the answer; absent until then |
+| `operation` | only for a line of a trade request: `{"id", "action", "step", "steps", "done", "refused", "unclear"}`. `id` is the request's, the line's own id is `<request id>#<step>`; `steps` is 0 when practising up to the limit. The three counts are lines of this request by state now |
+
+A hidden read (`MMapper.Input.Quiet`) is in the list with the request's id and the sender `read`.
+
+| State | Reasons | Ends? |
+|---|---|---|
+| `waiting` | `leaving` (inside the core, not at the border yet; normally 0 ms), `earlier command` (a later step of a dialog) | no |
+| `sent` | empty, or `busy` while MUME's spinner turns | no |
+| `done` | empty; `quote` (`value` and `offer`: only a price was named, nothing was traded); `partly refused` (`get all`: some taken, some not) | yes |
+| `refused` | `no such thing`, `closed`, `refused`, `asks to repeat` (the first `rent retire`) | yes |
+| `dropped` | `never left` (it cannot come to the border any more; said after 5 s), `taken back`, `cancelled` (its dialog ended), `answered the pager` (the pager ate it), `list full` (a line of the core's own, not sent), or an end below | yes |
+| `unclear` | `unknown answer` (its turn, but no known words: they are in `answer`), `fits two commands` (see Corrections), `no answer` (5 s), `passed over` (a later line was answered first), `list full`, or an end below | may be corrected |
+
+The ends: `disconnected`, `left the game`, `echo changed` (a password is being typed), `session released`. They turn `sent` into `unclear`
+and `waiting` into `dropped`, or into `unclear` if the core cannot prove that the line stays back. `rent` and the second `rent retire`
+are `done` by `state` only when MUME says that the character was put up, `quit` only at MUME's goodbye. A death says neither: they become
+`unclear`, `left the game`. A first `rent retire` is forgotten after one minute or a change of room.
+
+**The border: `sent` and `dropped`.** A line is `sent` from the moment the proxy puts its bytes into the core's outgoing buffer, which
+the host empties with `takeToMud()`. Nothing is taken back from there: a slow, blocked or lost connection makes it `unclear` with
+`mayHaveHappened` true, even if the host never wrote it. `dropped` means that the bytes did not reach MUME as a command and never will: a later step still held, a line refused
+or kept before the border, or one eaten by a pager. The core never sends a line after it said `dropped`. While anything is still
+between the list and the border, no line there is called `dropped`.
+
+**When it is sent.** Once when the line enters the list, at every change of `state` or `reason`, and when an `unknown answer` gets more words. Only that line is sent, whole.
+
+**Corrections.** A line that is `unclear` keeps listening for its own words, for 5 s after its clock ran out or its last change. A late answer then turns
+it into `done` or `refused` with the same `id`, also after its `Trade.Operation` has ended. So a client must accept a change after
+`unclear`; after `done`, `refused` and `dropped` nothing more comes. After an end nothing corrects a line any more.
+If the words fit an older `unclear` line that costs and a newer line too, the older one stays `unclear`. A newer line that costs becomes
+`unclear`, `fits two commands`, with the words in `answer`; a newer one that costs nothing takes the answer.
+
+**Dialogs.** `unclear` does not end a step at once. The step listens until its own words come (the dialog goes on, the list is corrected)
+or its 5 s are over; only then `Trade.Operation` says `no clear answer` and the later steps are `dropped`. Exception: at unknown words of the keeper
+to `mend` or `resize` the operation is `done` with those words, while the line stays `unclear`. A series stops at the first refusal; the later steps
+are `dropped`, `cancelled`. Only the first `rent retire`, `refused` with `asks to repeat`, goes on (and counts in `refused`).
+
+**A client that attaches or subscribes later** gets one `Command.State` for each line still in the list, oldest first. A line leaves the list 5 s
+after its last change, without a message.
+
+**Never in the list:** what is typed before the character is in the game (name, password, account menu) and while MUME hides the typing.
+Those lines are sent, and no `Command.State` comes for them, whatever id they had. A client must not wait for one there.
+
+`MMapper.Char.Command` now carries the same `id` as the line's `Command.State`; for a line that is not in the list it is not sent.
+
+### 38.3 `MMapper.Command.Drop`, sent by the driving frontend
+```json
+{"id": "shop-4#3"}
+```
+Takes back a line that is still `waiting` for an `earlier command`: it becomes `dropped`, `taken back`, and its dialog stops there. Any other
+line cannot be taken back; the asker gets its `Command.State` again as it stands. An id that is not in the list gives `Session.Error`
+`unknown-command`; from a client that only watches, `read-only`.
+
+### 38.4 How an answer finds its line
+At each prompt the text since the last one is judged. 1. Known words of an open line, the oldest first (`rent` hears a price and stays open). 2. A block that begins with
+an empty line is unasked. 3. Otherwise it is the turn of the oldest sent line: cheap and without known words `done` by order, any
+other `unclear`. A bare prompt answers only `look <direction>`, `flee`, `change`, `dismount`, `kill`, `bash`, `roll`. Lines with their own mark (tells, fights, movement,
+weather) answer nothing, except when they begin with "You" or are a room's text and the line has no known words (`say`, `north`, `kill`).
+"Ok." is no answer to a shop, inn, guild or reading command. The clock is 5 s from leaving; it stands still while the spinner turns or
+the player reads a pager.
+
+Known words in this step: list, buy, sell, value, mend, resize, prac, offer, rent, trophy, stat, score, info, inventory, equipment, get, put, drop,
+give, wear, remove, wield, hold, light, eat, drink, butcher, open, close, and refusals of the other item commands. `mend` and `resize` are `done` only when
+the keeper named money. All others are by order.
+
+### 38.5 Examples (only what changes is repeated)
+**1. Typed `look`**
+```
+> Input.Command {"text":"look","id":"t-1","sender":"typed"}
+< Command.State {"id":"t-1","text":"look","sender":"typed","source":"","costs":false,"state":"waiting","reason":"leaving",
+                 "mayHaveHappened":false,"ground":"","answer":[],"ageMs":0}
+< Command.State {... "state":"sent","reason":"","mayHaveHappened":true,"ageMs":1,"sentMs":1}
+< Command.State {... "state":"done","ground":"order","answer":["The Common Room", ...],"ageMs":95,"sentMs":1,"answeredMs":95}
+```
+**2. Buy, answered late** (trade request `shop-4`)
+```
+> Trade.Request   {"id":"shop-4","action":"shop.buy","number":3}
+< Trade.Operation {"id":"shop-4","status":"running","step":1,"steps":1, ...}
+< Command.State   {"id":"shop-4#1","text":"buy 3","sender":"dialog","source":"shop","costs":true,"state":"waiting","reason":"leaving",
+                   "operation":{"id":"shop-4","action":"shop.buy","step":1,"steps":1,"done":0,"refused":0,"unclear":0}, ...}
+< Command.State   {... "state":"sent", ...}
+  5 s without an answer
+< Command.State   {... "state":"unclear","reason":"no answer","operation":{... "done":0,"unclear":1}}
+< Trade.Operation {"id":"shop-4","status":"stopped","reason":"no clear answer","unanswered":true, ...}
+  1 s later: An armourer tells you 'That will be 2 gold.' / You now have a helmet.
+< Command.State   {... "state":"done","ground":"words","answer":[both lines],"operation":{... "done":1,"unclear":0}}
+```
+**3. A hidden `prac`, the lamp-lighter first**
+```
+> Input.Quiet     {"id":"q-9","text":"prac"}
+< Command.State   {"id":"q-9","text":"prac","sender":"read","costs":false,"state":"waiting","reason":"leaving", ...}
+< Command.State   {... "state":"sent", ...}
+  (empty line) / The lamp-lighter lights the lamp. / prompt:   shown in the terminal, no Command.State
+  the table / prompt
+< Command.State   {... "state":"done","ground":"words", ...}
+< Input.Reply     {"id":"q-9","status":"done","lines":[the table], ...}
+```
