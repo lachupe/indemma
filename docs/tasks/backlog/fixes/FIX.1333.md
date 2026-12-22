@@ -1,7 +1,7 @@
 ---
 id: "FIX.1333"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "the ticket's own test in indemma-libs"
 deep_check: "indemma-libs ctest, all suites"
-implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
 landed: "d63f5da32b70 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 indemma-libs readers and rules, fed the ticket's lines, give the result the acceptance names"
+implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
+review: {"reviewer": "indemma-reviewer, fresh subagent of 2026-12-22", "day": "2026-12-22", "sha": "c5a55d0882", "verdict": "land", "check": ["indemma-libs:TestPager", "shop_window_smoke", "char_items_smoke", "inventory_actions_smoke"], "source": "<storage>/topics/feat-715/review-second-look.md", "landed": "d63f5da32b70 2026-12-22", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
+closed: "2026-12-22"
 ---
 
 # FIX.1333 — A listing cut by MUME's pager is published as complete and its rest is dropped (equipment, stat)
@@ -73,3 +73,13 @@ Client docs/command-list-protocol-1222 @ d63f5da32b: a listing marked complete f
 ## Second review 2026-12-22
 
 Independent second look at client c5a55d0882 and ffd87fb596 with libraries c3cade6f and 3b9f3ba4: LAND, by reading only; tests run after the quiet hour. Review: storage/topics/feat-715/review-second-look.md. Known limits, all low, not fixed: a bag's tab can stay 'Contents not loaded' when a new listing shows other bags and the next look is cut; after an item event and a cut second look a client that attaches late gets the bag's list from before the move; two bags of one keyword are doubted together; a cut stat leaves the figures of the last whole one for a late client.
+
+## Independent review 2026-12-22 · c5a55d0882 · indemma-reviewer, fresh subagent of 2026-12-22
+
+- reviewer: indemma-reviewer, fresh subagent of 2026-12-22
+- day: 2026-12-22
+- sha: c5a55d0882
+- verdict: land
+- check: indemma-libs:TestPager, shop_window_smoke, char_items_smoke, inventory_actions_smoke
+- source: <storage>/topics/feat-715/review-second-look.md
+- recorded_by: 930ca363-2328-486c-9f19-35345df82498
