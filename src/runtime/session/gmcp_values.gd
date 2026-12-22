@@ -49,9 +49,11 @@ func value(name: String) -> Variant:
 	for cut: int in range(parts.size(), 0, -1):
 		var package: String = ".".join(parts.slice(0, cut))
 		if holders.has(package) or last.has(package):
-			var held: Variant = holders[package].call() if holders.has(package) else last[package]
-			return scalar(walk(held, parts.slice(cut)))
+			return scalar(walk(held(package), parts.slice(cut)))
 	return null
+
+func held(package: String) -> Variant:
+	return holders[package].call() if holders.has(package) else last.get(package)
 
 ## `held` followed down `path`: a dictionary by key, a list by index; null where the path leaves it.
 static func walk(held: Variant, path: PackedStringArray) -> Variant:

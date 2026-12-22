@@ -183,7 +183,7 @@ func watch_holds() -> void:
 
 ## #aim COMMAND, from a held key: while it is down a left click escapes towards the room clicked; at its end COMMAND
 ## runs, unless a click came or the hold was cut off. Says what was wrong, "" when it aims.
-func aim(args: String, hold: HeldKeys.Hold) -> String:
+func aim(args: String, hold: HeldKeys.Hold, values: Dictionary = {}) -> String:
 	if hold == null:
 		return "bind it to a held key (hold:Space=#aim flee)"
 	_aiming = true
@@ -192,7 +192,7 @@ func aim(args: String, hold: HeldKeys.Hold) -> String:
 	hold.on_end(func(ended: HeldKeys.Hold) -> void:
 		_aiming = false
 		if not ended.cancelled and not _aim_clicked and not command.is_empty():
-			commands.run_bound(command))
+			commands.run_bound(command, values))
 	return ""
 
 ## The one resolver of keys and clicks (the HUD's).

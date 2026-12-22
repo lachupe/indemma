@@ -6,6 +6,24 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-22 — A landing no longer pushes an unbaked world when main moves by a bake input together with a file the branch touches, and a landing or package merge regenerates the shared test and facts lists and merges main first on a resume.
+
+## 2026-12-22 — `#script` and `#gd` run your own GDScript (off until you switch it on); what others say can no longer slip commands into a `#quick` button; `#gag +label`, `#unbind`, `#help COMMAND` and others do what they say.
+
+## 2026-12-22 — A plain `rg` in the ticket records skips tickets closed more than 30 days ago; `rg -uu`, `tools/task_index.py find` and `show` still reach them.
+
+## 2026-12-22 — The skills and working rules name the current gate, bake windows and records branch; work runs in Opus subsessions and Codex only makes images.
+
+## 2026-12-22 — The status page opens at a fraction of its size: old messages load on demand with a search, cards are short, and what waits on you comes first.
+
+## 2026-12-22 — Bilberry and heather bushes in the distance look like small bushes again, not like a few giant leaves.
+
+## 2026-12-22 — New Installing.md; the README and the player guide are rewritten to match the released game.
+
+## 2026-12-22 — The guides describe the baked layout as the game reads it; finished plans, old handovers and raw dumps are removed.
+
+## 2026-12-22 — Agents now have one GDScript style page: the official guide, Indemma's exceptions and the checks behind each rule.
+
 ## 2026-12-21 — The data collection program and the map request guide now say that a request's picture shows the whole screen, chat and log included, and that members also send the items, exits and mobs they learn.
 
 ## 2026-12-21 — Field foliage no longer touches the material cache from the barrier loader's thread.
@@ -279,21 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-20 — Faster startup by building rarely opened HUD windows only when first opened
 
 ## 2026-12-20 — A board worker run that ended without changes, or was marked reviewed, no longer keeps its ticket assigned, so the ticket can be queued again.
-
-## 2026-12-20 — The group's leader is now known from MUME's own group sentences, and the haste, second wind, heightened senses and dark aura after-effects show as effects of their own when the first one ends.
-
-## 2026-12-20 — Stone-roofed temples, towers, and fortresses now display stone parapet roofs with their domes instead of normal village house roofs.
-
-## 2026-12-20 — All start-up performance preparation options are now enabled by default and can be toggled under Performance options in the launcher's Graphics settings
-
-## 2026-12-20 — Replace dynamic Python gate picker with fixed quick (tests/quick_tests.txt) and land (tests/land_tests.txt) test lists
-
-## 2026-12-19 — The status board's event logs no longer collect git conflict markers, and a damaged line no longer stops the waiter.
-
-## 2026-12-19 — Track, locate and scout replies now go to their own window beside the Log instead of filling the Log; it stays under tells and other pop-ups. Board and news texts are left out of the transcript by default, and the transcript settings are kept per character.
-
-## 2026-12-19 — The Communications window's channels are now on/off chips: show several at once, All brings every channel back, the choice is kept per character, and each chip is a #comms command you can bind to a key.
-
-## 2026-12-19 — The Communications window's channels are now on/off chips: show several at once, All brings every channel back, the choice is kept per character, and each chip is a #comms command you can bind to a key.
-
-## 2026-12-19 — The Communications window's channels are now on/off chips: show several at once, All brings every channel back, the choice is kept per character, and each chip is a #comms command you can bind to a key.

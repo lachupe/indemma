@@ -24,6 +24,7 @@ var held_back: bool = false:
 class Entry:
 	var label: String = ""
 	var command: String = ""
+	var values: Dictionary = {}
 	var priority: int = PRIORITY_USUAL
 	var made: int = 0
 	var left: float = INF
@@ -84,13 +85,14 @@ func entry_of(label: String) -> Entry:
 			return entry
 	return null
 
-func put(label: String, command: String, priority: int = PRIORITY_USUAL, seconds: float = INF) -> bool:
+func put(label: String, command: String, priority: int = PRIORITY_USUAL, seconds: float = INF, values: Dictionary = {}) -> bool:
 	var old: Entry = entry_of(label)
 	if old != null:
 		entries.erase(old)
 	var entry := Entry.new()
 	entry.label = label
 	entry.command = command
+	entry.values = values
 	entry.priority = clampi(priority, PRIORITY_LEAST, PRIORITY_MOST)
 	entry.left = seconds
 	_made += 1
@@ -131,7 +133,7 @@ func advance(delta: float) -> void:
 func press(label: String) -> void:
 	var entry: Entry = entry_of(label)
 	if entry != null and run.is_valid():
-		run.call(entry.command)
+		run.call(entry.command, entry.values)
 
 func press_slot(slot: int) -> void:
 	var stood: Array[Entry] = standing()
@@ -147,7 +149,7 @@ func rebuild() -> void:
 		var button := Button.new()
 		HudStyle.soft_button(button, entry.label, HudStyle.TINY_SIZE)
 		button.name = "Quick_%d" % entry.made
-		KeyHints.set_hint(button, KeyHints.worded("", entry.command))
+		KeyHints.set_hint(button, KeyHints.worded("", shown(entry)))
 		button.pressed.connect(press.bind(entry.label))
 		row.add_child(button)
 		buttons.append(button)
@@ -175,7 +177,10 @@ static func valid_label(label: String) -> bool:
 	return not label.is_empty() and label.length() <= LABEL_LETTERS \
 		and not ("=" in label or "{" in label or "}" in label or ";" in label)
 
-func quick_command(args: String) -> Reply:
+static func shown(entry: Entry) -> String:
+	return str(entry.values.get(CommandEngine.KEPT_TEXT, entry.command))
+
+func quick_command(args: String, values: Dictionary = {}) -> Reply:
 	var rest: String = args.strip_edges()
 	if rest.is_empty():
 		return Reply.new(listing(), false)
@@ -208,7 +213,7 @@ func quick_command(args: String) -> Reply:
 		return Reply.new("#quick wants LABEL=COMMAND (#unquick LABEL takes it away).", true)
 	if not valid_label(parts[0]):
 		return Reply.new("#quick: %s is no label (at most %d letters, no = ; or braces)." % [parts[0], LABEL_LETTERS], true)
-	if not put(parts[0], parts[1], priority, seconds):
+	if not put(parts[0], parts[1], priority, seconds, values):
 		return Reply.new("#quick: %s is not shown: %d buttons of a higher priority stand." % [parts[0], MOST], false)
 	return Reply.new("", false)
 
@@ -223,6 +228,6 @@ func unquick_command(args: String) -> Reply:
 func listing() -> String:
 	var lines: PackedStringArray = []
 	for entry: Entry in standing():
-		lines.append("%s=%s (priority %d%s)" % [entry.label, entry.command, entry.priority,
+		lines.append("%s=%s (priority %d%s)" % [entry.label, shown(entry), entry.priority,
 			"" if is_inf(entry.left) else ", %d s left" % ceili(entry.left)])
 	return "Quick buttons: " + ("none" if lines.is_empty() else "\n".join(lines))
