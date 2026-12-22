@@ -61,3 +61,7 @@ Shrunk by ADR 0302 item 4 (the user: "a bit more minimalistic client for now"): 
 ## Refresh 2026-12-22
 
 The block is over: FEAT.457 is superseded, and ADR 0302 item 4 left only the windows (`#window` over one registry). The title still promises every setting. Next action as written, for the windows alone.
+
+## New lead 2026-12-22
+
+Taken over from the session "Client" by the session "UX & UI track: finish and land" (edit machine), at the word of the user. The work is on merge/client-1222 @ cd504c9ae9, not final; 407759b05b is not to be landed. Fresh reviews per ticket run now; the full Godot run follows about 16:00.
