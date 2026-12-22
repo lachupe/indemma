@@ -69,3 +69,7 @@ Blockers / unverified: the picture on a real drawn screen is not seen yet (live 
 - RequestPictureDialog words: say the picture shows the whole screen, windows and chat included.
 - tests/request_picture_smoke.gd: its "no HUD in the grab" check turns into "HUD in the grab"; finds_share comment and
   FEAT.363's design line updated.
+
+## Left open by the review 2026-12-22
+
+The user's request pictures of 2026-12-20 18:22 to 18:24 UTC (MAPEDIT.1517, 1518, 1519), about 19 hours after the landing, show no HUD; which build he ran is not recorded. Missing: one #createticket on a drawn screen of today's main with the HUD in the picture. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
