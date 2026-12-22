@@ -30,6 +30,8 @@ Fact and owner: the shader's own file.
 
 Fast: shader_compile_smoke. Deep: one cave wall picture pair.
 
+Capture rooms: 34296
+
 ## Decisions and evidence
 
 - 2026-12-22: filed by the Shaders track lead from the shader audit (the user asleep).
