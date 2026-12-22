@@ -13,36 +13,38 @@ topic_plan: "docs/plan/bake-track.md"
 # FIX.1419 — The landing kind calls a shader change runtime code only, but the bake's far step wakes on it: the Godot reach never follows shaders or their includes
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the Shaders track's review of PERF.179 (2026-12-22, <storage>/topics/shaders-1221/179-review-r1.md, finding 1).
+The Bake session had said that a change of src/shared/world/shaders/land_vertex.gdshaderinc wakes step 8f (far_levels), while
+`tools/landing_kind.py` called the same branch "runtime code only, no bake input".
+Outcome: the landing kind and the bake's own code keys agree. A change to any file in a step's code key (its Python, its Godot
+scripts, and the shaders and includes of `shader_reach` in bake/folders.json) makes the landing a bake landing.
+Cause: `bake_inputs.godot_reach()` (bake/shared/manifest.py, `godot_reach`) follows only .gd/.c/.tscn/.tres loads
+(`_GD_LOAD`, `_GD_RES`), so it never reaches a shader or its `#include`s. Step 8f's code key does: `STEP_CODE` adds
+`shader_reach()` of folders.json's `far_levels.shader_reach` (manifest.py, the loop after `shader_reach`). `kind_of_path()`
+therefore answers "not" for land_vertex.gdshaderinc, and landing_kind.py labels the branch runtime.
+Risk: the coordinator lands a shader change as runtime; the next bake then redraws all 678 far tiles unplanned (8-10 min), or a
+release ships far tiles drawn by old shader code.
+Constraints: one owner of "which paths can change a bake" (the code keys); the landing kind reads it, never a second list.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `tools/facts.py who bake_inputs` (none yet: no row names godot_reach or landing_kind; new row with the fix).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `tools/landing_kind.py` on a branch that changes only land_vertex.gdshaderinc (PERF.179's cut 1) says the bake wakes.
+- A test: every path in any `STEP_CODE[...].godot` (shader reach included) is a bake or Godot path to `kind_of_path()`.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: the new test with the bake's Python tests. No bake needed.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: cause read by the PERF.179 reviewer and checked by the Shaders track in bake/shared/manifest.py and
+  bake/bake_inputs.py on main 9bb3d5e71c. Filed by the Shaders track for the Bake session; PERF.179 itself lands as a
+  bake-waking landing whatever this tool says.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Next action: the Bake session picks it up.
+Blockers / unverified: none
