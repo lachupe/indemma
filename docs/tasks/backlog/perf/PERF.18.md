@@ -13,6 +13,10 @@ worktree: "mume3d-warm-counter-18"
 stage_note: "1b-i (step1-plan items 1, 4, 5, 7) code only, stacked on PERF.190's tip adcb004d3e (on PERF.126); no Godot until after bake1300 lands; 1b-ii after the held set is regenerated"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-warm-counter-18", "branch": "perf/18-counter-1222", "started": "2026-12-22T16:09:25Z"}
 worker_size: "medium"
+verification: {"measurement": "the warm-cache Bree tour after the start: DRAW pipeline compiles 0, SURFACE rises no waiting piece explains 0 in long frames, before and after (the counter of step1-plan 1b item 1)"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "the counter's smoke and shader_warmup_smoke (the fixer names the new smoke)"
+deep_check: "the warm-cache Bree tour on the test machine (the release check rule, item 5), then the laptop batch"
 ---
 
 # PERF.18 — shader compiles in play: close the warm-up's gaps
