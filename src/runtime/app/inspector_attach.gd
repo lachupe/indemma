@@ -73,6 +73,9 @@ func _ready() -> void:
 	app.hud.add_overlay(notice)
 	developer_set(registry.developer)
 
+func allowed() -> bool:
+	return own_client or app.hud.menu.registry.developer
+
 func developer_set(on: bool) -> void:
 	set_process(on or own_client)
 	if not on and not own_client:
@@ -118,7 +121,7 @@ func dial(port: int, token: String) -> bool:
 	while caller.get_status() == StreamPeerTCP.STATUS_CONNECTING and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
 		caller.poll()
-	if caller.get_status() != StreamPeerTCP.STATUS_CONNECTED or server != null or not inspector.recording:
+	if caller.get_status() != StreamPeerTCP.STATUS_CONNECTED or server != null or not allowed():
 		caller.disconnect_from_host()
 		return false
 	server = caller
