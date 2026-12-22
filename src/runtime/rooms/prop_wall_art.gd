@@ -767,7 +767,7 @@ static func art_choices(spec: Dictionary, art: Dictionary, room: MapRoomView, ca
 		overlay: MapOverlay = null, key: String = "") -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for picture: Variant in [art.get("picture", "")] + Array(art.get("also", [])):
-		var named: String = str(picture)
+		var named: String = str(picture).trim_prefix("mural_")
 		for name: String in ["mural_" + named, named, named.replace("-", "_") + "_relief", named.replace("-", "_")]:
 			if not named.is_empty() and NatureKit.has(name):
 				result.append({"piece": name, "picture": named, "aspect": picture_aspect(name), "once": true})
