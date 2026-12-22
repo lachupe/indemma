@@ -45,8 +45,8 @@ Fact and owner: `way.side_drawn` (`src/runtime/rooms/way_object.gd:filling`), `f
 ## Handoff / resume
 
 Updated: 2026-12-22
-Commit: `fix/leaf-stays-open-side-1513-1222` @ 73aa92bafe
+Commit: `fix/leaf-stays-open-side-1513-1222` @ 73aa92bafe, merged into `feat/house-everywhere-1222` as ddb47d543a; there also e6f25c9b94 (the new smoke's `.uid`) and bf914dbbed (`LEAF_KIND` in place of `get_meta("leaf")`, architecture rule `room_meta`)
 Implemented: the game rule, the bake rule without the list, a new smoke, facts and the rendering page.
 Validation: independent review of 73aa92bafe passed, by reading and counting. No test, Godot or bake was run on it by the author or the reviewer.
-Next action: the test machine imports once and commits the new smoke's `.uid`, then runs the checks above; then the pictures.
+Next action: the test machine runs the checks above; then the pictures.
 Blockers / unverified: all smokes and Python tests, all pictures, the time the pressing takes when a room is built, and the next bake's rows. The ticket stays open until the checks and the pictures.
