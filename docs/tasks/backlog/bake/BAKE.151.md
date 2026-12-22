@@ -10,11 +10,12 @@ verification: {"measurement": "seconds of a cold run of 7k and its longest task,
 topic_plan: "self"
 fast_check: "tests/test_cave_shell.py"
 deep_check: "old against new on a store copy, rehearsal bake, next normal bake"
-implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "Bake workers"]
+implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake workers"]
 stage: "in-progress"
 branch: "perf/bake-151-cave-shell-blocks-1222"
-worktree: "mume3d-bake151"
-assignment: {"session": "1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "name": "Bake workers", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bake151", "branch": "perf/bake-151-cave-shell-blocks-1222", "started": "2026-12-22T09:35:08Z"}
+worktree: "mume3d-farview"
+stage_note: "picked up by the laptop session Bake workers, 2026-12-22 10:35; tests run on the test machine by Bake"
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake workers", "machine": "archalpha", "worktree": "mume3d-farview", "branch": "perf/bake-151-cave-shell-blocks-1222", "started": "2026-12-22T09:35:38Z"}
 ---
 
 # BAKE.151 — The cave shell (7k) reads the land point by point: 345 seconds of a cold run for two minutes of work
