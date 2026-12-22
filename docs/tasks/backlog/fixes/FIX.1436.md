@@ -56,3 +56,7 @@ Worker's tip 8f929fcfd4 on fix/1436-cave-second-stone-1222, on top of PERF.192 2
 ## Note 2026-12-22
 
 Fresh review r1 (storage topics/shaders-1221/192-review-r1.md): LAND AFTER FIXES. F3: rooms 34296, 34297 and 34285 are not cave-shell rooms (no shell_room piece in either bake store), so they would show nothing of this fix. The look rooms are now 109506 Marble Wall against 109507 Rubble-strewn Grotto (space:the-troll-warrens), 109641 Rocky Shelter against 109642 Limestone Corridor (space:the-trollshaws), and the one-stone wall 773 for the first stone's change (F5). F4: the kit's textures are magnified, so its FIX-against-PERF report cannot see texture() against textureGrad until the pixel spacing grows. F5: the gradients are right for every projection, and textureGrad for both stones is the right choice (one API). The first stone may move by more than rounding (fine against coarse derivatives), so the look includes a one-stone wall and the bench times the cost on the weak chip. The second stone's branch covers broad areas near a room of another stone, not only a seam line.
+
+## Note 2026-12-22
+
+2026-12-22 05:31, lead: glbench at 1280x720, 20 draws, caches off. c60d6d465b against PERF.192 d16e58bda9: +0.05-0.06 ns per pixel (+1 %) in every scene on the weak chip (textureGrad for both stones); RTX within noise. File: <storage>/topics/shaders-1221/192/bench_weak.jsonl (side f).
