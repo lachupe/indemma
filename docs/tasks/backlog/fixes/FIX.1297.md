@@ -13,10 +13,9 @@ fast_check: "tests/test_way_receipts.py"
 deep_check: "tests/test_hand_receipts_baked.py after a bake, tests/hand_edits_hold_smoke.gd"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 stage: "handed-over"
-branch: "prep/stabilize-c-1222@516e10dfbc"
+branch: "prep/stabilize-c-1222@b110c66bd3"
 worktree: "mume3d-f1297"
-stage_note: "Handed over 2026-12-22 by Big Stabilization; reviews REVIEW-1..7.md in <storage>/topics/stabilize-1221"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1297", "branch": "prep/stabilize-c-1222@516e10dfbc", "started": "2026-12-22T01:49:22Z"}
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1297", "branch": "prep/stabilize-c-1222@b110c66bd3", "started": "2026-12-22T02:05:03Z"}
 ---
 
 # FIX.1297 — Way fields answer in the receipt book: way_models, ways, climb, path_course, trodden, road_style, streets, up_a_tree (FIX.832 child 4)
