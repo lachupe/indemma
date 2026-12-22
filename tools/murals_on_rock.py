@@ -2,19 +2,19 @@
 """Each picture of assets/murals prepared for a cave's rock (FEAT.212; the user, 2026-11-24: "murals need special place, more flat surface and prepared
 mural, for this wall with background"): <name>_rock.png beside it, which CaveWallArt projects onto a shell's prepared face.
 
-    tools/murals_on_rock.py [NAME ...]   (NAMEs only those pictures; none, every picture)
+    tools/murals_on_rock.py [NAME ...]   (NAMEs these pictures, and names each in its piece's row; none, every picture a row names)
 
 The painted frame is cropped off, the colours muted towards the stone's, and the edges fade out into the rock (alpha), so the picture reads as cut and
 painted into the wall, not as a board laid on it. A frieze (its shape in tools/murals/install.py ART) keeps its ornament
 borders: nothing cropped and a short fade at its top and foot. Then the pack goes to the store (tools/store.sh push --only=murals)."""
-import glob, os, sys
+import glob, json, os, sys
 
 import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared import paths  # noqa: E402
-from tools.murals.install import ART  # noqa: E402
+from tools.murals.install import ART, PIECES  # noqa: E402
 
 HUE = 0.6
 EDGES = {"frieze": (0.0, 0.16, 0.06)}
@@ -45,6 +45,10 @@ def prepared(path, edges=PAINTED):
 def main(names):
     folder = os.path.join(paths.ROOT, "assets/murals")
     found = sorted(glob.glob(os.path.join(folder, "*.jpg")))
+    with open(PIECES, encoding="utf-8") as handle:
+        doc = json.load(handle)
+    rows = doc["pieces"]
+    names = names or [name for name in ART if "on_rock" in rows.get("mural_" + name, {})]
     if names:
         missing = sorted(set(names) - {os.path.basename(p)[:-4] for p in found})
         if missing:
@@ -52,6 +56,10 @@ def main(names):
         found = [p for p in found if os.path.basename(p)[:-4] in names]
     for path in found:
         prepared(path, edges_of(os.path.basename(path)[:-4])).save(path[:-4] + "_rock.png")
+        rows["mural_" + os.path.basename(path)[:-4]]["on_rock"] = "res://assets/murals/%s_rock.png" % os.path.basename(path)[:-4]
+    with open(PIECES, "w", encoding="utf-8") as handle:
+        json.dump(doc, handle, indent="\t", ensure_ascii=False)
+        handle.write("\n")
     print(f"{len(found)} pictures prepared in {folder}")
 
 

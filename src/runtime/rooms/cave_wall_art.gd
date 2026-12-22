@@ -31,14 +31,17 @@ static func project(holder: Node3D, middle_local: Vector3, size: Vector2, textur
 	decal.size = Vector3(size.x, REACH * 2.0, size.y)
 	decal.transform = seated if seated != null else Transform3D(Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN), middle_local)
 	holder.add_child(decal)
-	var prepared: String = texture.resource_path.get_basename() + "_rock.png"
-	if not texture.resource_path.begins_with("res://assets/murals/") or not ResourceLoader.exists(prepared):
+	var prepared: String = prepared_for(texture)
+	if prepared.is_empty():
 		decal.texture_albedo = texture
 		return true
 	KitLoad.late(prepared, func(rock: Resource) -> void:
 		if is_instance_valid(decal):
 			decal.texture_albedo = rock as Texture2D if rock is Texture2D else texture)
 	return true
+
+static func prepared_for(texture: Texture2D) -> String:
+	return str(NatureKit.entry_of("mural_" + texture.resource_path.get_file().get_basename()).get("on_rock", ""))
 
 static func shell_pose(holder: Node3D, middle_local: Vector3) -> Variant:
 	var room: Node3D = holder

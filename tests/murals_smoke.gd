@@ -334,6 +334,9 @@ func check_every_room(catalogue: MapCatalogue, overlay: MapOverlay, keys: Dictio
 					picture_kept(id, catalogue, Vector2((basis.x * quad.size.x).length(), (basis.y * quad.size.y).length()), texture, least)
 			for decal: Node in child.find_children("ArtOnRock", "Decal", true, false):
 				counts["rock"] += 1
+				var picture: String = str(child.get_meta("picture", ""))
+				check(not str(NatureKit.entry_of("mural_" + picture).get("on_rock", "")).is_empty(),
+					"%s (%s): %s on rock has its prepared picture (tools/murals_on_rock.py %s)" % [id, name_of(catalogue, id), picture, picture])
 				var on_rock := decal as Decal
 				var frame: Basis = on_rock.global_basis
 				picture_kept(id, catalogue, Vector2((frame.x * on_rock.size.x).length(), (frame.z * on_rock.size.z).length()), on_rock.texture_albedo, least)

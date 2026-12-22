@@ -381,7 +381,7 @@ def main(names):
             file.write(scene(name, width, height, centre))
         pieces["mural_" + name] = {"path": "res://assets/murals/%s.tscn" % name, "width": width, "depth": 0.08,
                                    "height": round(centre + height / 2, 3), "kit": KIT, "what": what,
-                                   "picture": ident}
+                                   "picture": ident, **{key: held for key, held in pieces.get("mural_" + name, {}).items() if key == "on_rock"}}
     for name, (job, what) in MODELS.items():
         if names:
             break

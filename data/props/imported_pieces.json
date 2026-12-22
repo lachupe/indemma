@@ -5433,7 +5433,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "an elven fresco of robed Noldor among silver-leaved trees (E2)",
-			"picture": "elven/murals/noldor-frieze"
+			"picture": "elven/murals/noldor-frieze",
+			"on_rock": "res://assets/murals/noldor-frieze_rock.png"
 		},
 		"mural_sea-fresco": {
 			"path": "res://assets/murals/sea-fresco.tscn",
@@ -5442,7 +5443,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "an elven fresco of swan-ships on a dusk sea (E1)",
-			"picture": "elven/murals/sea-fresco-b"
+			"picture": "elven/murals/sea-fresco-b",
+			"on_rock": "res://assets/murals/sea-fresco_rock.png"
 		},
 		"mural_lorien-forest": {
 			"path": "res://assets/murals/lorien-forest.tscn",
@@ -5451,7 +5453,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "an elven mural of silver-barked, gold-leaved trees (E3a)",
-			"picture": "elven/murals/lorien-forest"
+			"picture": "elven/murals/lorien-forest",
+			"on_rock": "res://assets/murals/lorien-forest_rock.png"
 		},
 		"mural_mirkwood-forest": {
 			"path": "res://assets/murals/mirkwood-forest.tscn",
@@ -5460,7 +5463,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "an elven mural of beech and oak woodland (E3b)",
-			"picture": "elven/murals/mirkwood-forest"
+			"picture": "elven/murals/mirkwood-forest",
+			"on_rock": "res://assets/murals/mirkwood-forest_rock.png"
 		},
 		"mural_leaf-arch-frieze": {
 			"path": "res://assets/murals/leaf-arch-frieze.tscn",
@@ -5469,7 +5473,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "an elven carved frieze of leaf arches and a vine band (R7)",
-			"picture": "elven/murals/leaf-arch-frieze"
+			"picture": "elven/murals/leaf-arch-frieze",
+			"on_rock": "res://assets/murals/leaf-arch-frieze_rock.png"
 		},
 		"mural_osse-temple": {
 			"path": "res://assets/murals/osse-temple.tscn",
@@ -5478,7 +5483,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "Osse's Temple's frescoes of gentle ripples and storm swells (1773, P1)",
-			"picture": "elven/murals/osse-temple-1773"
+			"picture": "elven/murals/osse-temple-1773",
+			"on_rock": "res://assets/murals/osse-temple_rock.png"
 		},
 		"mural_mirdain-court": {
 			"path": "res://assets/murals/mirdain-court.tscn",
@@ -5487,7 +5493,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "the Court of the Mirdain's engraved panels (13355, P3)",
-			"picture": "elven/murals/mirdain-court-13355"
+			"picture": "elven/murals/mirdain-court-13355",
+			"on_rock": "res://assets/murals/mirdain-court_rock.png"
 		},
 		"mural_arnor-battle": {
 			"path": "res://assets/murals/arnor-battle.tscn",
@@ -5496,7 +5503,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "a fresco of Dunedain of Arnor against orcs and hillmen (M1)",
-			"picture": "men/murals/arnor-battle"
+			"picture": "men/murals/arnor-battle",
+			"on_rock": "res://assets/murals/arnor-battle_rock.png"
 		},
 		"mural_arnor-kings": {
 			"path": "res://assets/murals/arnor-kings.tscn",
@@ -5505,7 +5513,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "a fresco of star-browed kings of Arnor (M2)",
-			"picture": "men/murals/arnor-kings"
+			"picture": "men/murals/arnor-kings",
+			"on_rock": "res://assets/murals/arnor-kings_rock.png"
 		},
 		"mural_dunland-cave-painting": {
 			"path": "res://assets/murals/dunland-cave-painting.tscn",
@@ -5514,7 +5523,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "a Dunland cave painting in coal and red argillite (M3)",
-			"picture": "men/murals/dunland-cave-painting"
+			"picture": "men/murals/dunland-cave-painting",
+			"on_rock": "res://assets/murals/dunland-cave-painting_rock.png"
 		},
 		"mural_early-men-frieze": {
 			"path": "res://assets/murals/early-men-frieze.tscn",
@@ -5523,7 +5533,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "a frieze of early Men hunting and making fire (5120, R5)",
-			"picture": "men/murals/early-men-frieze-5120"
+			"picture": "men/murals/early-men-frieze-5120",
+			"on_rock": "res://assets/murals/early-men-frieze_rock.png"
 		},
 		"mural_fornost-citadel-frieze": {
 			"path": "res://assets/murals/fornost-citadel-frieze.tscn",
@@ -5532,7 +5543,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "a frieze of the Citadel of Fornost (79993, R6)",
-			"picture": "men/murals/fornost-citadel-frieze"
+			"picture": "men/murals/fornost-citadel-frieze",
+			"on_rock": "res://assets/murals/fornost-citadel-frieze_rock.png"
 		},
 		"mural_weathertop-entombment": {
 			"path": "res://assets/murals/weathertop-entombment.tscn",
@@ -5541,7 +5553,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "grave paintings of a lord's entombment (5122, P9)",
-			"picture": "men/murals/weathertop-entombment-5122"
+			"picture": "men/murals/weathertop-entombment-5122",
+			"on_rock": "res://assets/murals/weathertop-entombment_rock.png"
 		},
 		"mural_burial-mound-battle": {
 			"path": "res://assets/murals/burial-mound-battle.tscn",
@@ -5550,7 +5563,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "the burial mound's battle fresco (17279, P10)",
-			"picture": "men/murals/burial-mound-battle-17279"
+			"picture": "men/murals/burial-mound-battle-17279",
+			"on_rock": "res://assets/murals/burial-mound-battle_rock.png"
 		},
 		"mural_celepharn-hall": {
 			"path": "res://assets/murals/celepharn-hall.tscn",
@@ -5559,7 +5573,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "carved scenes of the Dunedain lords (80001, L1)",
-			"picture": "men/murals/celepharn-hall-80001"
+			"picture": "men/murals/celepharn-hall-80001",
+			"on_rock": "res://assets/murals/celepharn-hall_rock.png"
 		},
 		"mural_forge-relief": {
 			"path": "res://assets/murals/forge-relief.tscn",
@@ -5568,7 +5583,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "a dwarven relief of smiths at the anvil (D1)",
-			"picture": "dwarven/murals/forge-relief-b"
+			"picture": "dwarven/murals/forge-relief-b",
+			"on_rock": "res://assets/murals/forge-relief_rock.png"
 		},
 		"mural_durin-mosaic": {
 			"path": "res://assets/murals/durin-mosaic.tscn",
@@ -5577,7 +5593,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "a dwarven mosaic with crown, hammer and seven stars (D2)",
-			"picture": "dwarven/murals/durin-mosaic"
+			"picture": "dwarven/murals/durin-mosaic",
+			"on_rock": "res://assets/murals/durin-mosaic_rock.png"
 		},
 		"mural_dwarven-host": {
 			"path": "res://assets/murals/dwarven-host.tscn",
@@ -5586,7 +5603,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "a dwarven fresco of a host marching from a gate (D3)",
-			"picture": "dwarven/murals/dwarven-host"
+			"picture": "dwarven/murals/dwarven-host",
+			"on_rock": "res://assets/murals/dwarven-host_rock.png"
 		},
 		"mural_rune-band": {
 			"path": "res://assets/murals/rune-band.tscn",
@@ -5595,7 +5613,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "a dwarven band of rune-like strokes (R3)",
-			"picture": "dwarven/murals/rune-band"
+			"picture": "dwarven/murals/rune-band",
+			"on_rock": "res://assets/murals/rune-band_rock.png"
 		},
 		"mural_king-relief": {
 			"path": "res://assets/murals/king-relief.tscn",
@@ -5604,7 +5623,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "a dwarven relief of a king with his foot on an orc (37979, R1)",
-			"picture": "dwarven/murals/king-relief"
+			"picture": "dwarven/murals/king-relief",
+			"on_rock": "res://assets/murals/king-relief_rock.png"
 		},
 		"mural_aule-weeping": {
 			"path": "res://assets/murals/aule-weeping.tscn",
@@ -5613,7 +5633,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "Aule weeping before the Seven Fathers (37460, P4)",
-			"picture": "dwarven/murals/aule-weeping-37460"
+			"picture": "dwarven/murals/aule-weeping-37460",
+			"on_rock": "res://assets/murals/aule-weeping_rock.png"
 		},
 		"mural_hall-of-flame-wyrm": {
 			"path": "res://assets/murals/hall-of-flame-wyrm.tscn",
@@ -5622,7 +5643,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "a smoke-stained painting of a wyrm felled by dwarves (96670, P11)",
-			"picture": "dwarven/murals/hall-of-flame-wyrm-96670"
+			"picture": "dwarven/murals/hall-of-flame-wyrm-96670",
+			"on_rock": "res://assets/murals/hall-of-flame-wyrm_rock.png"
 		},
 		"mural_graven-throne-arch": {
 			"path": "res://assets/murals/graven-throne-arch.tscn",
@@ -5631,7 +5653,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "jade engraved with dwarves mining and forging (96694, L3)",
-			"picture": "dwarven/murals/graven-throne-arch-96694"
+			"picture": "dwarven/murals/graven-throne-arch-96694",
+			"on_rock": "res://assets/murals/graven-throne-arch_rock.png"
 		},
 		"mural_sage-plaque": {
 			"path": "res://assets/murals/sage-plaque.tscn",
@@ -5640,7 +5663,8 @@
 			"height": 2.1,
 			"kit": "feat17-murals",
 			"what": "the sage's golden plaque of rune-like marks (15298, S1)",
-			"picture": "dwarven/murals/sage-plaque-15298"
+			"picture": "dwarven/murals/sage-plaque-15298",
+			"on_rock": "res://assets/murals/sage-plaque_rock.png"
 		},
 		"mural_red-eye-daub": {
 			"path": "res://assets/murals/red-eye-daub.tscn",
@@ -5649,7 +5673,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "an orcish Red Eye daubed in blood red and soot (O1)",
-			"picture": "orcish/murals/red-eye-daub-b"
+			"picture": "orcish/murals/red-eye-daub-b",
+			"on_rock": "res://assets/murals/red-eye-daub_rock.png"
 		},
 		"mural_soot-scrawls": {
 			"path": "res://assets/murals/soot-scrawls.tscn",
@@ -5658,7 +5683,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "orcish soot and chalk scrawls (O2)",
-			"picture": "orcish/murals/soot-scrawls"
+			"picture": "orcish/murals/soot-scrawls",
+			"on_rock": "res://assets/murals/soot-scrawls_rock.png"
 		},
 		"mural_defaced-dwarven-relief": {
 			"path": "res://assets/murals/defaced-dwarven-relief.tscn",
@@ -5667,7 +5693,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "a dwarven relief with its faces hacked off (O3)",
-			"picture": "orcish/murals/defaced-dwarven-relief"
+			"picture": "orcish/murals/defaced-dwarven-relief",
+			"on_rock": "res://assets/murals/defaced-dwarven-relief_rock.png"
 		},
 		"mural_troll-soot-rock": {
 			"path": "res://assets/murals/troll-soot-rock.tscn",
@@ -5676,7 +5703,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "soot-blackened red-brown rock with charcoal marks (T1, BBT)",
-			"picture": "troll/murals/soot-rock"
+			"picture": "troll/murals/soot-rock",
+			"on_rock": "res://assets/murals/troll-soot-rock_rock.png"
 		},
 		"mural_troll-gouged-figures": {
 			"path": "res://assets/murals/troll-gouged-figures.tscn",
@@ -5685,7 +5713,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "huge crude figures gouged into rock (T2)",
-			"picture": "troll/murals/gouged-figures"
+			"picture": "troll/murals/gouged-figures",
+			"on_rock": "res://assets/murals/troll-gouged-figures_rock.png"
 		},
 		"mural_troll-crude-murals": {
 			"path": "res://assets/murals/troll-crude-murals.tscn",
@@ -5694,7 +5723,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "crude dark red troll murals (T3)",
-			"picture": "troll/murals/crude-murals"
+			"picture": "troll/murals/crude-murals",
+			"on_rock": "res://assets/murals/troll-crude-murals_rock.png"
 		},
 		"mural_muranog-hangings": {
 			"path": "res://assets/murals/muranog-hangings.tscn",
@@ -5703,7 +5733,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "sable and purple hangings (37989, L2)",
-			"picture": "evil/murals/muranog-hangings-37989"
+			"picture": "evil/murals/muranog-hangings-37989",
+			"on_rock": "res://assets/murals/muranog-hangings_rock.png"
 		},
 		"aule_fathers_relief": {
 			"path": "res://assets/murals/models/aule_fathers_relief.glb",
@@ -12368,7 +12399,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "the crypt's polished west wall, its mineral veins glowing a weak blue (5608)",
-			"picture": "evil/murals/east-temple-blue-veins"
+			"picture": "evil/murals/east-temple-blue-veins",
+			"on_rock": "res://assets/murals/east-temple-blue-veins_rock.png"
 		},
 		"mural_east-temple-bell-window": {
 			"path": "res://assets/murals/east-temple-bell-window.tscn",
@@ -12758,7 +12790,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "a faded dwarven fresco band of smiths, miners, a king and a feast, gouged by orcs",
-			"picture": "dwarven/murals/dw-frieze-defaced-fresco"
+			"picture": "dwarven/murals/dw-frieze-defaced-fresco",
+			"on_rock": "res://assets/murals/dw-frieze-defaced-fresco_rock.png"
 		},
 		"mural_dw-centre-golden-pictures": {
 			"path": "res://assets/murals/dw-centre-golden-pictures.tscn",
@@ -12767,7 +12800,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "a gold-leaf painting of a dwarven king's life on dark stone",
-			"picture": "dwarven/murals/dw-centre-golden-pictures"
+			"picture": "dwarven/murals/dw-centre-golden-pictures",
+			"on_rock": "res://assets/murals/dw-centre-golden-pictures_rock.png"
 		},
 		"mural_angmar-frieze-angular-runes": {
 			"path": "res://assets/murals/angmar-frieze-angular-runes.tscn",
@@ -12776,7 +12810,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "evil: rows of cruel angular marks of a long forgotten tongue running round the stone",
-			"picture": "evil/murals/angmar-frieze-angular-runes"
+			"picture": "evil/murals/angmar-frieze-angular-runes",
+			"on_rock": "res://assets/murals/angmar-frieze-angular-runes_rock.png"
 		},
 		"mural_angmar-frieze-phantasms": {
 			"path": "res://assets/murals/angmar-frieze-phantasms.tscn",
@@ -12803,7 +12838,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "mannish: Arnor painted on stone plaster, noble and solemn, deep blue, silver, white and dark red, of the white city of",
-			"picture": "men/murals/arnor-centre-annuminas"
+			"picture": "men/murals/arnor-centre-annuminas",
+			"on_rock": "res://assets/murals/arnor-centre-annuminas_rock.png"
 		},
 		"mural_arnor-centre-black-ship": {
 			"path": "res://assets/murals/arnor-centre-black-ship.tscn",
@@ -12956,7 +12992,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "mannish: a great bear standing up, a man turning into a bear, hunters, bees and honeycombs around them",
-			"picture": "men/murals/beorning-centre-bear-carving"
+			"picture": "men/murals/beorning-centre-bear-carving",
+			"on_rock": "res://assets/murals/beorning-centre-bear-carving_rock.png"
 		},
 		"mural_bree-centre-bree-village": {
 			"path": "res://assets/murals/bree-centre-bree-village.tscn",
@@ -13100,7 +13137,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "dunlending: bold spirals and stylised animals, of strange worn rune-like marks among painted figures of hunters and",
-			"picture": "men/murals/dunland-frieze-tomb-runes"
+			"picture": "men/murals/dunland-frieze-tomb-runes",
+			"on_rock": "res://assets/murals/dunland-frieze-tomb-runes_rock.png"
 		},
 		"mural_dunland-tall-red-handprints": {
 			"path": "res://assets/murals/dunland-tall-red-handprints.tscn",
@@ -13109,7 +13147,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "dunlending: a cave wall, the bumps and cracks of the stone visible everywhere under the paint, red and yellow ochre,",
-			"picture": "men/murals/dunland-tall-red-handprints"
+			"picture": "men/murals/dunland-tall-red-handprints",
+			"on_rock": "res://assets/murals/dunland-tall-red-handprints_rock.png"
 		},
 		"mural_dunland-tall-spear-warrior": {
 			"path": "res://assets/murals/dunland-tall-spear-warrior.tscn",
@@ -13145,7 +13184,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "dwarven: an ancient battlefield after a victory: dwarves in mail standing and kneeling in grief around the bodies of",
-			"picture": "dwarven/murals/dw-centre-relief-mourning"
+			"picture": "dwarven/murals/dw-centre-relief-mourning",
+			"on_rock": "res://assets/murals/dw-centre-relief-mourning_rock.png"
 		},
 		"mural_dw-centre-silver-lace-heart": {
 			"path": "res://assets/murals/dw-centre-silver-lace-heart.tscn",
@@ -13199,7 +13239,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "dwarven: faint gold and silver inlay in the chisel lines, cool stone greys and warm lamplight ochre, of a great",
-			"picture": "dwarven/murals/dw-frieze-relief-great-battle"
+			"picture": "dwarven/murals/dw-frieze-relief-great-battle",
+			"on_rock": "res://assets/murals/dw-frieze-relief-great-battle_rock.png"
 		},
 		"mural_dw-frieze-relief-masks": {
 			"path": "res://assets/murals/dw-frieze-relief-masks.tscn",
@@ -13298,7 +13339,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "dwarven: faint gold and silver inlay in the chisel lines, cool stone greys and warm lamplight ochre, of a sturdy stone",
-			"picture": "dwarven/murals/dw-tall-pillar-knotwork"
+			"picture": "dwarven/murals/dw-tall-pillar-knotwork",
+			"on_rock": "res://assets/murals/dw-tall-pillar-knotwork_rock.png"
 		},
 		"mural_dw-tall-relief-axe-hero": {
 			"path": "res://assets/murals/dw-tall-relief-axe-hero.tscn",
@@ -13370,7 +13412,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "elven_wood: elven smiths forging a crystal phial that shines white and pierces the darkness around it; the mural around",
-			"picture": "elven/murals/elf-centre-phial-forging"
+			"picture": "elven/murals/elf-centre-phial-forging",
+			"on_rock": "res://assets/murals/elf-centre-phial-forging_rock.png"
 		},
 		"mural_elf-centre-rivendell-valley": {
 			"path": "res://assets/murals/elf-centre-rivendell-valley.tscn",
@@ -13406,7 +13449,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "elven: a band of deep flowing marks like elvish script in tight rows, as around a doorway",
-			"picture": "elven/murals/elf-frieze-carved-runes"
+			"picture": "elven/murals/elf-frieze-carved-runes",
+			"on_rock": "res://assets/murals/elf-frieze-carved-runes_rock.png"
 		},
 		"mural_elf-frieze-defaced-rune-band": {
 			"path": "res://assets/murals/elf-frieze-defaced-rune-band.tscn",
@@ -13424,7 +13468,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "elven: silver leaf, of four great ships in a row, each with a white tree on every sail; most of the carving has been",
-			"picture": "elven/murals/elf-frieze-defaced-ships"
+			"picture": "elven/murals/elf-frieze-defaced-ships",
+			"on_rock": "res://assets/murals/elf-frieze-defaced-ships_rock.png"
 		},
 		"mural_elf-frieze-flower-moulding": {
 			"path": "res://assets/murals/elf-frieze-flower-moulding.tscn",
@@ -13442,7 +13487,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "elven: a band of painted motifs: holly leaves, eight-rayed stars, flowing tendrils and small birds",
-			"picture": "elven/murals/elf-frieze-red-motifs"
+			"picture": "elven/murals/elf-frieze-red-motifs",
+			"on_rock": "res://assets/murals/elf-frieze-red-motifs_rock.png"
 		},
 		"mural_elf-tall-laurelin": {
 			"path": "res://assets/murals/elf-tall-laurelin.tscn",
@@ -13469,7 +13515,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "elven: silver leaf, of a decaying pillar with a floral etching of twining stems, leaves and small flowers whose",
-			"picture": "elven/murals/elf-tall-pillar-runes"
+			"picture": "elven/murals/elf-tall-pillar-runes",
+			"on_rock": "res://assets/murals/elf-tall-pillar-runes_rock.png"
 		},
 		"mural_elf-tall-portrait-elf-lady": {
 			"path": "res://assets/murals/elf-tall-portrait-elf-lady.tscn",
@@ -13541,7 +13588,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "evil: rows of arcane marks and sigils filling the rock",
-			"picture": "evil/murals/goblin-frieze-glowing-runes"
+			"picture": "evil/murals/goblin-frieze-glowing-runes",
+			"on_rock": "res://assets/murals/goblin-frieze-glowing-runes_rock.png"
 		},
 		"mural_hills-tall-foreign-carving-a": {
 			"path": "res://assets/murals/hills-tall-foreign-carving-a.tscn",
@@ -13550,7 +13598,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "cave: weathered carved figures and ornament in an unknown foreign style: a tall stiff figure with a staff, spirals",
-			"picture": "cave/murals/hills-tall-foreign-carving-a"
+			"picture": "cave/murals/hills-tall-foreign-carving-a",
+			"on_rock": "res://assets/murals/hills-tall-foreign-carving-a_rock.png"
 		},
 		"mural_hills-tall-foreign-carving-b": {
 			"path": "res://assets/murals/hills-tall-foreign-carving-b.tscn",
@@ -13559,7 +13608,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "cave: weathered carved figures and small etched signs in an unknown ancient style: a ring of small figures round a",
-			"picture": "cave/murals/hills-tall-foreign-carving-b"
+			"picture": "cave/murals/hills-tall-foreign-carving-b",
+			"on_rock": "res://assets/murals/hills-tall-foreign-carving-b_rock.png"
 		},
 		"mural_khazad-centre-dimrill-dale": {
 			"path": "res://assets/murals/khazad-centre-dimrill-dale.tscn",
@@ -13595,7 +13645,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "other: great care long ago, of the valley of the river Lhun: a wide river below blue mountains, elves and dwarves",
-			"picture": "other/murals/lhun-centre-valley-scenes"
+			"picture": "other/murals/lhun-centre-valley-scenes",
+			"on_rock": "res://assets/murals/lhun-centre-valley-scenes_rock.png"
 		},
 		"mural_lhun-frieze-stories-of-old": {
 			"path": "res://assets/murals/lhun-frieze-stories-of-old.tscn",
@@ -13604,7 +13655,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "other: great care long ago, of stories from the past side by side: a host of elves walking west under stars, dwarves",
-			"picture": "other/murals/lhun-frieze-stories-of-old"
+			"picture": "other/murals/lhun-frieze-stories-of-old",
+			"on_rock": "res://assets/murals/lhun-frieze-stories-of-old_rock.png"
 		},
 		"mural_man-centre-adventurers": {
 			"path": "res://assets/murals/man-centre-adventurers.tscn",
@@ -13721,7 +13773,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "mannish: the Dunedain, rich deep colours, dark blue, crimson, silver and gold, noble and solemn, of a long battle:",
-			"picture": "men/murals/man-frieze-battle-line"
+			"picture": "men/murals/man-frieze-battle-line",
+			"on_rock": "res://assets/murals/man-frieze-battle-line_rock.png"
 		},
 		"mural_man-frieze-friends-feast": {
 			"path": "res://assets/murals/man-frieze-friends-feast.tscn",
@@ -13730,7 +13783,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "house: joyful scenes of many close friends: feasting, dancing, singing and laughing together at long tables",
-			"picture": "men/murals/man-frieze-friends-feast"
+			"picture": "men/murals/man-frieze-friends-feast",
+			"on_rock": "res://assets/murals/man-frieze-friends-feast_rock.png"
 		},
 		"mural_man-tall-crude-high-tower": {
 			"path": "res://assets/murals/man-tall-crude-high-tower.tscn",
@@ -13901,7 +13955,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "orcish: blunt tools, deep uneven grooves, grime and soot, of an intricate morbid carving of skulls and bones woven",
-			"picture": "orcish/murals/orc-centre-skull-carving"
+			"picture": "orcish/murals/orc-centre-skull-carving",
+			"on_rock": "res://assets/murals/orc-centre-skull-carving_rock.png"
 		},
 		"mural_orc-frieze-crimson-runes": {
 			"path": "res://assets/murals/orc-frieze-crimson-runes.tscn",
@@ -13919,7 +13974,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "orcish: blunt tools, deep uneven grooves, grime and soot, of goblins worshipping their leaders: chieftains enthroned",
-			"picture": "orcish/murals/orc-frieze-goblin-chieftains"
+			"picture": "orcish/murals/orc-frieze-goblin-chieftains",
+			"on_rock": "res://assets/murals/orc-frieze-goblin-chieftains_rock.png"
 		},
 		"mural_orc-frieze-warg-riders": {
 			"path": "res://assets/murals/orc-frieze-warg-riders.tscn",
@@ -13964,7 +14020,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "elven: Eregion on stone, many scenes side by side, large flakes of paint fallen away, faded blue, green and gold, of",
-			"picture": "elven/murals/other-centre-flaked-ancient-mural"
+			"picture": "elven/murals/other-centre-flaked-ancient-mural",
+			"on_rock": "res://assets/murals/other-centre-flaked-ancient-mural_rock.png"
 		},
 		"mural_other-centre-giants-filthied": {
 			"path": "res://assets/murals/other-centre-giants-filthied.tscn",
@@ -13973,7 +14030,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "other: mud, soot and grease, of the sea and mountains seen at dusk, a stag on a ridge",
-			"picture": "other/murals/other-centre-giants-filthied"
+			"picture": "other/murals/other-centre-giants-filthied",
+			"on_rock": "res://assets/murals/other-centre-giants-filthied_rock.png"
 		},
 		"mural_other-centre-yavanna-two-trees": {
 			"path": "res://assets/murals/other-centre-yavanna-two-trees.tscn",
@@ -14018,7 +14076,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "cave: old dark paint, of squat human-like figures, faces and animals cut crudely one above the other",
-			"picture": "cave/murals/other-tall-crude-carved-figures"
+			"picture": "cave/murals/other-tall-crude-carved-figures",
+			"on_rock": "res://assets/murals/other-tall-crude-carved-figures_rock.png"
 		},
 		"mural_other-tall-elf-thunderstorm": {
 			"path": "res://assets/murals/other-tall-elf-thunderstorm.tscn",
@@ -14054,7 +14113,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "mannish: carved battle scenes: tall warriors and wild hillmen fighting with swords and axes, the faces glaring outward",
-			"picture": "men/murals/rhudaur-frieze-crypt-battle"
+			"picture": "men/murals/rhudaur-frieze-crypt-battle",
+			"on_rock": "res://assets/murals/rhudaur-frieze-crypt-battle_rock.png"
 		},
 		"mural_shire-centre-bullroarer": {
 			"path": "res://assets/murals/shire-centre-bullroarer.tscn",
@@ -14225,7 +14285,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "tharbad: rows of carved letter-like marks running up the pillar, worn away by water and time until nothing can be",
-			"picture": "men/murals/tharbad-tall-worn-pillar-letters"
+			"picture": "men/murals/tharbad-tall-worn-pillar-letters",
+			"on_rock": "res://assets/murals/tharbad-tall-worn-pillar-letters_rock.png"
 		},
 		"mural_troll-centre-smashing-house": {
 			"path": "res://assets/murals/troll-centre-smashing-house.tscn",
@@ -14261,7 +14322,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "trollish: fingers and clubs, charcoal black, dirty red, earth brown and bone white, enormous clumsy shapes, of crude",
-			"picture": "troll/murals/troll-frieze-mutton-hunt"
+			"picture": "troll/murals/troll-frieze-mutton-hunt",
+			"on_rock": "res://assets/murals/troll-frieze-mutton-hunt_rock.png"
 		},
 		"mural_troll-tall-stacked-handprints": {
 			"path": "res://assets/murals/troll-tall-stacked-handprints.tscn",
@@ -14288,7 +14350,8 @@
 			"height": 3.05,
 			"kit": "feat17-murals",
 			"what": "cave: a faint decorative carving almost faded to nothing: traces of figures and borders barely visible",
-			"picture": "cave/murals/worn-frieze-faint-carving"
+			"picture": "cave/murals/worn-frieze-faint-carving",
+			"on_rock": "res://assets/murals/worn-frieze-faint-carving_rock.png"
 		}
 	}
 }
