@@ -493,7 +493,7 @@ class GemRing(unittest.TestCase):
         from bake.side_pieces import side_pieces as sp
         from bake.sockets import socket_fit
         for turn, scale, width in ((0.0, 1.0, 1.2), (0.0, 1.0, 3.5), (90.0, 1.0, 1.2), (30.0, 1.0, 1.2), (0.0, 0.8, 1.2)):
-            row = dict(self.ROW, half=[8.0, 8.0], level=10.0, turn=turn, scale=scale, ditch={"side": ["west", "south"], "width": width, "depth": 2.0})
+            row = dict(self.ROW, half=[8.0 * scale, 8.0 * scale], rooms={"7": "away"}, level=10.0, turn=turn, scale=scale, ditch={"side": ["west", "south"], "width": width, "depth": 2.0})
             fine = np.full((64, 64), 10.0)
             socket_fit.hold_beds([row], fine, -2, 4, 8)
             ground = sp.Ground(fine.astype(np.float32), -2, 4, 8, 8, 8)
