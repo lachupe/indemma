@@ -160,7 +160,6 @@ class Wakes(unittest.TestCase):
         with open(os.path.join(self.world, "water.json"), "w") as handle:
             json.dump({"reaches": [], "rooms": {}}, handle)
         self.store = store_mod.Store(os.path.join(t, "p.sqlite"))
-        self.n = 0
 
     def tearDown(self):
         self.store.close()
@@ -175,17 +174,15 @@ class Wakes(unittest.TestCase):
         return base
 
     def keep(self, inputs, planes=None):
-        self.n += 1
         pc = PlanesContext(world=self.world, mapxml="")
         pc.global_planes.update(planes or {"1": (1.0, 0.0, 0.0), "2": (2.0, 0.0, 0.0)})
         whole = {"up_land": types.SimpleNamespace(coarse=inputs["coarse"])}
         today = np.zeros(SHAPE, "<f2"), {}, np.zeros(1, np.float32), np.zeros((0, 4), "<i4")
-        return planes_keep.PieceKeep("planes.land", os.path.join(self.tmp.name, "s%d" % self.n), TILES, BOX, lambda m: None,
+        return planes_keep.PieceKeep("planes.land", TILES, BOX, lambda m: None,
                                      pc, inputs, {}, self.world, whole, today, store=self.store)
 
     def make(self, kept, k, seen="the land"):
-        kept.save(k, planes_keep.outcome_bytes({"k": k}, plane_tiles_sample.blank(TILES[k], BOX)), {"key": "block %d" % k})
-        self.assertEqual(kept.take(k, seen), {"key": "block %d" % k})
+        kept.take(k, seen, planes_keep.outcome_bytes({"k": k}, plane_tiles_sample.blank(TILES[k], BOX)), planes_keep.block_bytes({"key": "block %d" % k}))
 
     def solve_all(self, kept):
         for k in range(len(TILES)):
@@ -254,8 +251,7 @@ class Wakes(unittest.TestCase):
         for k in range(len(TILES)):
             self.assertTrue(kept.stands(k, "the land"))
             if k == 1:
-                kept.save(k, None, {"key": "another"})
-                kept.take(k, "the land")
+                kept.take(k, "the land", None, planes_keep.block_bytes({"key": "another"}))
             else:
                 kept.pasted(k, "the land")
         kept.finish()

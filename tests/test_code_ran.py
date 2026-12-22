@@ -965,9 +965,13 @@ class ImportData(Fixture):
         pieces = store.Store(os.path.join(self.root, "pieces.sqlite"))
         self.addCleanup(pieces.close)
         with pieces.tx() as tx:
-            state = code_ran.Kept(tx, "changed", None).settle(tx, run)
+            with unittest.mock.patch("builtins.print") as said:
+                state = code_ran.Kept(tx, "changed", None).settle(tx, run)
             self.assertEqual(state.partition("|")[0], "")
             self.assertEqual(tx.keys("changed.code"), [])
+        line, = (call.args[0] for call in said.call_args_list)
+        self.assertIn("changed: NO CODE SET KEPT", line)
+        self.assertIn("table.json", line)
 
     def test_fork_handoff_preserves_the_read_time_sum(self):
         loader = self.write_loader()

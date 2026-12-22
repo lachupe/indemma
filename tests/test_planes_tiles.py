@@ -88,7 +88,7 @@ class Watched(dict):
 
 
 class TileReport(unittest.TestCase):
-    def run_stage(self, root, tick, jobs):
+    def run_stage(self, root, tick, jobs, keep=None):
         root.mkdir()
         map_path = root / "map"
         rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FIELD", "f": 12.0, "name": "Field"},
@@ -129,7 +129,6 @@ class TileReport(unittest.TestCase):
         ticks = itertools.count(time.time(), tick)
         with (mock.patch.dict("os.environ", knobs),
               mock.patch.object(sys, "path", sys.path.copy()),
-              mock.patch.dict(sys.modules, {"side_kinds": side_kinds}),
               mock.patch.object(side_kinds, "stage"),
               mock.patch.object(paths, "scratch", return_value=str(scratch)),
               mock.patch.object(time, "time", lambda: next(ticks)),
@@ -139,7 +138,7 @@ class TileReport(unittest.TestCase):
               mock.patch.object(people_pieces, "stored_ids", return_value={}),
               mock.patch.object(stair_pieces, "stored_ids", return_value={})):
             planes_faces_stage.run_in(str(root), inputs_path, str(map_path), (1, 2, 1, 1), 1, logs.append,
-                                       None, str(scratch), statements=str(statements))
+                                       None, str(scratch), statements=str(statements), keep=keep)
         return (root / "planes_faces.json").read_bytes(), logs
 
     def test_the_written_report_is_equal_when_the_clock_ticks_at_different_rates(self):
@@ -195,12 +194,12 @@ class TileReport(unittest.TestCase):
         kept = root / "outcomes"
         kept.mkdir(parents=True)
 
-        def handed(kept_, k, result, block):
+        def handed(kept_, k, seen, result, block):
             (kept / ("%d.result" % k)).write_bytes(result)
-            (kept / ("%d.block" % k)).write_bytes(planes_keep.block_bytes(block))
-            save(kept_, k, result, block)
-        save = planes_keep.NoKeep.save
-        with mock.patch.object(planes_keep.NoKeep, "save", handed):
+            (kept / ("%d.block" % k)).write_bytes(block)
+            take(kept_, k, seen, result, block)
+        take = planes_keep.NoKeep.take
+        with mock.patch.object(planes_keep.NoKeep, "take", handed):
             self.run_stage(root / "world", 1.0, jobs)
         return {path.name: path.read_bytes() for path in sorted(kept.iterdir())}
 
@@ -210,6 +209,19 @@ class TileReport(unittest.TestCase):
         self.assertEqual(sorted(one), ["0.block", "0.result", "1.block", "1.result"])
         self.assertEqual(two, one)
         self.assertEqual(nine, one)
+
+    def test_a_second_stage_with_nothing_changed_solves_and_lays_nothing(self):
+        with tempfile.TemporaryDirectory() as root:
+            for jobs in (1, 2):
+                store = Path(root) / ("%d.sqlite" % jobs)
+                with mock.patch.dict("os.environ", {paths.STORE_ENV: str(store)}):
+                    (first, first_log), (second, second_log) = (self.run_stage(Path(root) / ("%s-%d" % (name, jobs)), 1.0, jobs, {"store": "planes.land"})
+                                                               for name in ("first", "second"))
+                self.assertIn("planes and faces: 2 tiles laid here, 2 of them solved, 0 kept blocks pasted, 0 failed", first_log)
+                self.assertIn("planes and faces: 0 tiles laid here, 0 of them solved, 2 kept blocks pasted, 0 failed", second_log)
+                self.assertEqual(json.loads(second)["tiles"], json.loads(first)["tiles"])
+                for name in ("height_fine.bin", "cuts.bin", "classes.bin", "rock.bin", "water.bin", "water.json", "heights.json", "surface.json"):
+                    self.assertEqual(*((Path(root) / ("%s-%d" % (run, jobs)) / name).read_bytes() for run in ("second", "first")), name)
 
     def test_a_result_holds_nothing_that_nobody_reads(self):
         def watched(res):
@@ -251,6 +263,7 @@ class TileReport(unittest.TestCase):
             one = self.code_of(Path(root) / "one", 1)
             two = self.code_of(Path(root) / "two", 2)
         self.assertIn("bake/planes/blade_census.py", one)
+        self.assertIn("bake/planes/planes_context.py", one)
         self.assertEqual(sorted(one - two), [])
         self.assertLessEqual(two - one, {"bake/shared/dirty.py"})
 

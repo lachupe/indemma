@@ -21,7 +21,7 @@ from tests import plane_tiles_sample as sample
 
 R = pf.READ_CELLS
 FIRST, EAST, FAR_EAST = (0, 15, 16, 31), (16, 31, 16, 31), (48, 63, 16, 31)
-CORNER, BY_THE_LINE = "103", "111"
+CORNER, BY_THE_LINE, OVER_THE_LINE = "103", "111", "901"
 CHAIN_FROM = 40.0
 
 
@@ -74,6 +74,15 @@ class Runs(unittest.TestCase):
         self.assertEqual((got.dirty, got.solved, got.laid), (set(), set(), set()))
         self.same(got, self.base)
         self.assertEqual(got.pieces, self.base.pieces)
+
+    def test_a_second_run_in_any_number_of_processes_solves_and_lays_nothing(self):
+        for first, second in ((3, 3), (3, 1), (1, 3)):
+            bakes = self.bakes(kept=False)
+            bakes.run(sample.rooms(), jobs=first)
+            got = bakes.run(sample.rooms(), jobs=second)
+            self.assertEqual((got.dirty, got.solved, got.laid), (set(), set(), set()), (first, second))
+            self.same(got, self.base)
+            self.assertEqual(got.pieces, self.base.pieces)
 
     def test_a_tile_solved_to_the_same_result_wakes_no_other(self):
         got = self.bakes().run(sample.edited(CORNER, note="another word"))
@@ -173,7 +182,7 @@ class Runs(unittest.TestCase):
             self.assertLess(len(got.solved), len(got.cells), rid)
 
     def test_a_reach_smaller_than_the_reads_is_caught(self):
-        of = sample.edited(BY_THE_LINE, f=19.0)
+        of = sample.edited(OVER_THE_LINE, f=4.0)
         with mock.patch.object(planes_keep, "READ_CELLS", 0):
             bakes = self.bakes(kept=False)
             bakes.run(sample.rooms())

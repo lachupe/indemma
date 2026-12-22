@@ -227,9 +227,9 @@ class TilesRun:
         return True
 
     def work(self, k):
-        """Tile k solved, unless its kept result stands, and laid on the land as it stands: ("laid", its run timings), or ("failed", the error, its
-        trace) with nothing of it in the grids. The grids are written last. A read no key names is no failed tile: it stops the stage."""
-        from bake.planes.planes_keep import TileReadError, outcome_bytes
+        """Tile k solved, unless its kept result stands, and laid on the land as it stands: ("laid", its run timings, its result's bytes or None where
+        the kept one stands, its block's bytes), or ("failed", the error, its trace) with nothing of it in the grids. The grids are written last. A read no key names is no failed tile: it stops the stage."""
+        from bake.planes.planes_keep import TileReadError, block_bytes, outcome_bytes
         try:
             if k in self.standing:
                 result, (_rep, res), timing = self.kept.results[k], self.kept.outcome(k), {}
@@ -241,7 +241,7 @@ class TilesRun:
             self.ground.check(k, block)
             timing["lay"] = time.time() - began
             began = time.time()
-            self.kept.save(k, None if k in self.standing else result, block)
+            made = None if k in self.standing else result, block_bytes(block)
             timing["keep"] = time.time() - began
         except TileReadError:
             raise
@@ -249,10 +249,11 @@ class TilesRun:
             import traceback
             return "failed", repr(e), traceback.format_exc()[-1500:]
         self.ground.paste(k, block)
-        return "laid", timing
+        return "laid", timing, *made
 
     def take(self, k, outcome, started, seconds):
         """What tile k's process made, taken into the stage; the time from its start to here is logged."""
+        from bake.planes.planes_keep import block_of
         if outcome[0] == "failed":
             self.failures[k] = outcome[1:]
             self.ground.fail(k)
@@ -260,7 +261,8 @@ class TilesRun:
             self.say("  tile T%03d %s failed: %s" % (k, self.tiles[k][0], outcome[1][:200]))
         else:
             waited = max(0.0, time.time() - started - seconds)
-            self.ground.take(k, self.kept.take(k, self.seen[k]))
+            self.kept.take(k, self.seen[k], *outcome[2:])
+            self.ground.take(k, block_of(outcome[3]))
             self.clocks[k] = seconds, outcome[1]
             self.say("planes and faces:" + durations_line("tile T%03d" % k, {
                 "process": seconds, "wait": waited, **{"step " + name: spent for name, spent in outcome[1].items()}}, time.time() - started))
@@ -607,9 +609,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     places = [c for c, _n in tiles]
     ground = tile_laying.Land(world, places, earlier_near(places, pf.READ_CELLS), pc.sea, pc.aprons)
     if (keep or {}).get("store"):
-        kept = PieceKeep(keep["store"], scratch, places, ground.box, say, pc, inputs, descs, world, whole, ground.surface())
+        kept = PieceKeep(keep["store"], places, ground.box, say, pc, inputs, descs, world, whole, ground.surface())
     else:
-        kept = NoKeep(scratch, places)
+        kept = NoKeep(places)
     lap("tiles, their land and keys read")
     held_faces = []
     jobs = bake_jobs() if len(tiles) > 1 else 1

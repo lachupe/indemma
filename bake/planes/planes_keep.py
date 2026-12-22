@@ -13,7 +13,6 @@ import collections.abc
 import json
 import os
 import pickle
-import shutil
 import zlib
 
 import numpy as np
@@ -23,14 +22,11 @@ from bake.planes.planes_faces import COURSE_READ, MARGIN, READ_CELLS, runs_in, w
 
 
 class NoKeep:
-    """The stage without the store, and how a tile's process hands its outcome to the stage: as files in `scratch` (save() there, take() here).
-    `results` {tile: its result's bytes}, `solved` and `laid` the tiles solved and laid in this run."""
+    """The stage without the store. `results` {tile: its result's bytes}, `solved` and `laid` the tiles solved and laid in this run. What a tile's
+    process made comes back as its return value, as in every pool of the bake, never through a file: a file that the stage reads is an input of it."""
 
-    def __init__(self, scratch, cells):
+    def __init__(self, cells):
         self.keys = [tile_key(c) for c in cells]
-        self.folder = os.path.join(scratch, "tiles")
-        shutil.rmtree(self.folder, ignore_errors=True)
-        os.makedirs(self.folder)
         self.reuse, self.results, self.solved, self.laid = set(), {}, set(), set()
 
     def stands(self, k, seen):
@@ -41,31 +37,14 @@ class NoKeep:
         """Tile k's kept block, or None."""
         return None
 
-    def save(self, k, result, block):
-        """In the tile's process: its result's bytes (None: the kept one stands) and its block, for take()."""
-        for end, data in (("result", result), ("block", block_bytes(block))):
-            if data is not None:
-                with open(os.path.join(self.folder, "%s.%s" % (self.keys[k], end)), "wb") as handle:
-                    handle.write(data)
-
-    def take(self, k, seen):
-        """In the stage's process, once tile k's own says it is laid: its block. A result that was not solved again stays as it is."""
-        result, block = (self._handed(k, end) for end in ("result", "block"))
+    def take(self, k, seen, result, block):
+        """In the stage's process: what tile k's own made, its result's bytes (None: it was not solved again, the kept one stands) and its block's
+        (block_bytes())."""
         if result is not None:
             self.results[k] = result
             self.solved.add(k)
         self.laid.add(k)
         self._put(k, seen, result, block)
-        return block_of(block)
-
-    def _handed(self, k, end):
-        path = os.path.join(self.folder, "%s.%s" % (self.keys[k], end))
-        if not os.path.exists(path):
-            return None
-        with open(path, "rb") as handle:
-            data = handle.read()
-        os.remove(path)
-        return data
 
     def _put(self, k, seen, result, block):
         pass
@@ -361,11 +340,11 @@ class PieceKeep(NoKeep):
     `step` the step's name ("planes.land"), `whole` the whole map's parts the windows take (surface_bake.whole_map_of()), its filled land keyed as a
     grid; `surface` the surface's land and water before any tile (Land.surface())."""
 
-    def __init__(self, step, scratch, cells, box, say, pc, inputs, descs, world, whole, surface, store=None):
+    def __init__(self, step, cells, box, say, pc, inputs, descs, world, whole, surface, store=None):
         import time
         from bake.shared import tile_pieces, touched
         began = time.time()
-        super().__init__(scratch, cells)
+        super().__init__(cells)
         self.say, self.box, self.cells = say, box, [tuple(c) for c in cells]
         self.seen_of = {}
         self.rec = tile_pieces.TileRecords(step, store=store, beside=("block",))

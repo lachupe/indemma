@@ -233,7 +233,7 @@ class Bakes:
             if cells[k] in refuse:
                 raise ValueError("made to be refused")
         try:
-            kept = planes_keep.PieceKeep("planes.land", os.path.join(self.folder, "scratch-%d" % self.runs), cells, BOX, lambda line: None, pc, inputs, {},
+            kept = planes_keep.PieceKeep("planes.land", cells, BOX, lambda line: None, pc, inputs, {},
                                          world, {"up_land": types.SimpleNamespace(coarse=coarse)}, laid_on.surface(), store=store)
             taken, laid_on.check = laid_on.check, check
             made = pfs.TilesRun([(c, 1) for c in cells], laid_on, kept, solved, lambda line: None)
