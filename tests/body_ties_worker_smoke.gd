@@ -32,6 +32,7 @@ func check_direct(holder: Node3D) -> void:
 	holder.add_child(rig)
 	check(rig.build(DIRECT), "a body is built directly")
 	check(since(before, "main_ties") > 0, "a direct build ties its head on the main thread, and is counted")
+	check(since(before, "main_reads") > 0, "and reads its model's vertices there, and is counted")
 	rig.free()
 
 func check_pooled(holder: Node3D) -> void:
@@ -67,11 +68,11 @@ func check_closed(holder: Node3D) -> void:
 		var pool: RigPool = pool_in(holder)
 		pool.want(path)
 		var steps: int = 0
-		while not pool._making.has("task") and pool.busy() and steps < FRAMES_MOST:
+		while not pool.tying() and pool.busy() and steps < FRAMES_MOST:
 			pool.step(false)
 			steps += 1
 			await process_frame
-		var running: bool = pool._making.has("task")
+		var running: bool = pool.tying()
 		pool.close()
 		if running:
 			check(not pool.busy() and pool.held() == 0, "a pool closed while a head is being tied keeps nothing")

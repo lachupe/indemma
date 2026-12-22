@@ -93,13 +93,7 @@ static func _forget(mesh: Mesh, surface: int) -> void:
 		boxes[surface] = null
 		mesh.set_meta(BOXES, boxes)
 
-## Surface `surface` of `mesh`, as surface_get_arrays() gives it: the arrays kept on it (made with add_surface(), or
-## read back once before), a deep copy (a packed array is shared by reference, and callers write theirs); else, for a
-## model's mesh read back in an earlier run, from the disk (DISK_DIR); else read back from the GPU, kept on the mesh and
-## on the disk, so that a model's mesh is read back once a model version, not once a run or once a call. Kept arrays
-## whose vertex count is no longer the surface's (the mesh made again in place) are read again.
 static func arrays(mesh: Mesh, surface: int) -> Array:
-	# A primitive (a SphereMesh, a BoxMesh) makes its one surface's arrays on the CPU.
 	if mesh is PrimitiveMesh and surface == 0:
 		return (mesh as PrimitiveMesh).get_mesh_arrays()
 	var held: Variant = mesh.get_meta(KEPT) if mesh.has_meta(KEPT) else null
@@ -337,7 +331,6 @@ static func image(texture: Texture2D) -> Image:
 	if held is Image:
 		var held_image: Image = held
 		return held_image.duplicate() as Image
-	# A picture made at run time and kept (keep_image()).
 	var made_picture: Variant = texture.get_meta(HELD_IMAGE) if texture.has_meta(HELD_IMAGE) and OS.get_environment(HELD_ENV) != "0" else null
 	if made_picture is Image:
 		_counted(12)
@@ -347,7 +340,6 @@ static func image(texture: Texture2D) -> Image:
 		texture.remove_meta(HELD_IMAGE)
 		var made_image: Image = made_picture
 		return made_image.duplicate() as Image
-	# An imported picture: from its .ctex file, the data the GPU texture was made from (ImportedSource), no GPU.
 	if OS.get_environment(SOURCE_ENV) != "0":
 		FrameBudget.begin(&"readback.source")
 		var source: Image = ImportedSource.image(texture)
@@ -583,6 +575,23 @@ static func surfaces_of(source: ArrayMesh) -> Array:
 		source.set_meta(SURFACES, surfaces)
 	var listed: Array = surfaces
 	return listed
+
+static func read_source(path: String, lengths: PackedInt32Array, into: Array[Array]) -> Array:
+	if OS.get_environment(SOURCE_ENV) == "0":
+		return []
+	_note_main_read()
+	FrameBudget.begin(&"readback.source")
+	var raw: Array = ImportedSource.surfaces_at(path, lengths)
+	for surface: int in range(raw.size()):
+		var data: Dictionary = raw[surface]
+		var decoded: Array = ImportedSource.decode(data)
+		if decoded.is_empty():
+			into.clear()
+			raw = []
+			break
+		into.append(decoded)
+	FrameBudget.end(&"readback.source")
+	return raw
 
 static func put_surfaces(mesh: ArrayMesh, surfaces: Array) -> void:
 	_name_surfaces(mesh, surfaces)

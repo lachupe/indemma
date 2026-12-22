@@ -1018,11 +1018,6 @@ static func turn_upright(skeleton: Skeleton3D, carried: Transform3D) -> Transfor
 	skeleton.set_meta(REST_TURN, turn)
 	return carried * turn.affine_inverse()
 
-## Moves the body's hips by the library's hip motion, scaled from the mannequin's hip height
-## to the body's. The retarget copies rotation only, so without this every lying pose hung
-## 0.4 to 0.48 of the body's height off the floor and a sitting figure sat on air. Up and down
-## is kept whole; the sideways travel is clamped, because a fall that carried the hips a
-## body's length back would slide a mob out of its place in the room.
 func add_hip_motion(model_path: String, later_skin: bool = false) -> void:
 	var source_hips: int = source_skeleton.find_bone("Hips")
 	var target_hips: int = target_skeleton.find_bone("Hips")
@@ -1038,9 +1033,6 @@ func add_hip_motion(model_path: String, later_skin: bool = false) -> void:
 	motion.target_hips = target_hips
 	motion.source_rest = source_skeleton.get_bone_global_rest(source_hips).origin
 	motion.rest_position = target_skeleton.get_bone_rest(target_hips).origin
-	# The target sits under the modifier, under the source skeleton, so its own transform is
-	# its placement in the source's space. Only the turn is taken from it: the ratio of hip
-	# heights, each in its own skeleton's units, already covers the difference in size.
 	var into_target: Basis = target_skeleton.transform.basis.orthonormalized().inverse()
 	motion.into_target = into_target * (target_height / source_height)
 	var parent: int = target_skeleton.get_bone_parent(target_hips)

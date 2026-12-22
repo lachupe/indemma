@@ -35,15 +35,7 @@ class Part extends RefCounted:
 		lengths = ImportedSource.lengths_of(of_mesh)
 
 	func read() -> bool:
-		if OS.get_environment(GpuReadback.SOURCE_ENV) == "0":
-			return false
-		surfaces = ImportedSource.surfaces_at(path, lengths)
-		for surface: int in range(surfaces.size()):
-			var data: Dictionary = surfaces[surface]
-			var found: Array = ImportedSource.decode(data)
-			if found.is_empty():
-				return false
-			arrays.append(found)
+		surfaces = GpuReadback.read_source(path, lengths, arrays)
 		return not surfaces.is_empty()
 
 	func read_kept() -> void:

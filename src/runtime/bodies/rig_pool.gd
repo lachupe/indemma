@@ -301,6 +301,9 @@ func spare(path: String) -> void:
 func busy() -> bool:
 	return not _making.is_empty() or not _wanted.is_empty() or not _spares_wanted.is_empty()
 
+func tying() -> bool:
+	return _making.has("task")
+
 func step(idle: bool, quiet: bool = true) -> void:
 	if _closed or holder == null or not holder.is_inside_tree():
 		return
