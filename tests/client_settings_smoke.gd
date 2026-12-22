@@ -204,7 +204,25 @@ func run() -> void:
 	queue.flush_and_wait()
 	await settle()
 	check(read_again.size() == 1 and app.commands.engine.core.aliases.has("waits"), "and still says so when a silent one waited first: %s" % [read_again])
+	DirAccess.remove_absolute(CharConfigCopy.backup_path(core_path).path_join("in the way"))
+	DirAccess.remove_absolute(CharConfigCopy.backup_path(core_path))
+	told.clear()
+	app.commands.reset_bindings(func(words: String) -> void: told.append(words))
+	app.commands.run_typed("#bind -core F10=score")
+	for _step: int in range(2):
+		queue.flush_and_wait()
+		await settle()
+	var left: Dictionary = app.commands.engine.core.bindings
+	check(told.size() == 1 and told[0].contains("core.txt.bak") and not left.has("play|F9"), "a reset names the files it kept: %s" % [told])
+	check(left.get("play|F10", "") == "score" and ConfigTree.text_at(core_path).contains("#bind F10=score")
+		and not ConfigTree.text_at(CharConfigCopy.backup_path(core_path)).contains("F10"),
+		"a key bound while the files are kept is not in them, so it stays: %s" % [left])
 	queue.close()
+	for path: String in [core_path, ConfigTree.character_path(ROOT, app.commands.engine.character.character)]:
+		DirAccess.remove_absolute(path)
+	told.clear()
+	app.commands.reset_bindings(func(words: String) -> void: told.append(words))
+	check(told.size() == 1 and told[0].contains("there was no file to keep") and not told[0].contains(".bak"), "with no file there, none is said to be kept: %s" % [told])
 	settings.close()
 	app.queue_free()
 	await settle(2)

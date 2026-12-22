@@ -1602,10 +1602,11 @@ func rules_file_changed(character: String, _words: String) -> void:
 		dialog.refresh()
 
 func reset_bindings(then: Callable = Callable()) -> void:
-	var paths: PackedStringArray = []
+	var stood: Dictionary[String, Dictionary] = {}
 	for layer: InputProfile in owned_layers():
-		paths.append(engine.tree.own_path(layer))
-	IoQueue.ask(CharConfigCopy.keep_all.bind(paths), ConfigTree.folder(root), clear_bindings.bind(paths, then))
+		stood[engine.tree.own_path(layer)] = layer.bindings.duplicate()
+	var paths := PackedStringArray(stood.keys())
+	IoQueue.ask(CharConfigCopy.keep_all.bind(paths), ConfigTree.folder(root), clear_bindings.bind(stood, then))
 
 func owned_layers() -> Array[InputProfile]:
 	var owned: Array[InputProfile] = [engine.core]
@@ -1613,17 +1614,26 @@ func owned_layers() -> Array[InputProfile]:
 		owned.append(engine.character)
 	return owned
 
-func clear_bindings(why: String, kept: PackedStringArray, then: Callable) -> void:
-	var words: String = "Keys and clicks back to their defaults; the files before are kept as .bak."
-	if not why.is_empty():
-		words = "Nothing was reset: %s." % why
+func clear_bindings(made: CharConfigCopy.Outcome, stood: Dictionary[String, Dictionary], then: Callable) -> void:
+	var names: PackedStringArray = []
+	for path: String in made.files:
+		names.append(path.get_file())
+	var words: String = "Keys and clicks back to their defaults; %s." % (
+		"there was no file to keep" if names.is_empty() else "kept as it was before: %s" % ", ".join(names))
+	if not made.why.is_empty():
+		words = made.refused("Nothing was reset")
 	else:
 		for layer: InputProfile in owned_layers():
-			if engine.tree.own_path(layer) in kept:
-				layer.bindings.clear()
-				engine.tree.save(layer)
+			var path: String = engine.tree.own_path(layer)
+			if not stood.has(path):
+				continue
+			for key: String in stood[path]:
+				var command: String = stood[path][key]
+				if layer.bindings.has(key) and layer.bindings[key] == command:
+					layer.bindings.erase(key)
+			engine.tree.save(layer)
 		engine.restack()
 		main_menu.lay_keys(main_menu.key_profile())
-	engine.said.emit(words, not why.is_empty())
+	engine.said.emit(words, not made.why.is_empty())
 	if then.is_valid():
 		then.call(words)

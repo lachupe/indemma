@@ -370,6 +370,7 @@ func table() -> void:
 	check(made.set_key_on("reaction map.zone.found", false) and made.reactions.answer("map.zone.found").off, "its On box switches a shipped one off")
 	check(made.set_key_on("reaction map.zone.found", true) and made.reactions.answer("map.zone.found").zone == "card", "and on")
 	set_back_over_core(made, rules)
+	edited_off(made, rules)
 	rules.free()
 
 func set_back_over_core(made: CommandEngine, rules: LogRulesTable) -> void:
@@ -391,6 +392,24 @@ func set_back_over_core(made: CommandEngine, rules: LogRulesTable) -> void:
 	typed(made, "#reaction call.flee zone=toast")
 	save_as(rules, "call.flee.leader", "zone=banner")
 	check_eq(made.reactions.answer("call.flee.leader").zone, "banner", "over a line for a shorter id in the same file too")
+
+func edited_off(made: CommandEngine, rules: LogRulesTable) -> void:
+	typed(made, "#reaction >-quiet call.assist zone=toast")
+	rules.refresh()
+	for fields: String in ["zone=banner", "zone=toast"]:
+		var at: int = rules.rows().find_custom(func(row: Dictionary) -> bool: return str(row["label"]) == "quiet")
+		check(at >= 0, "a reaction that is off is listed")
+		if at < 0:
+			return
+		rules.edit_reaction(rules.rows()[at])
+		rules.editor_field.text = fields
+		rules.save_reaction()
+		var kept: Dictionary = made.core.actions.get(">quiet", {})
+		check(kept.get("on") == false and "zone=" + str(kept.get("zone")) == fields, "an edit of a reaction that is off leaves it off: %s" % [kept])
+	typed(made, "#reaction >- moment.death.got zone=toast")
+	save_as(rules, "moment.death.got", "zone=banner")
+	var plain: Dictionary = made.core.actions.get("reaction moment.death.got", {})
+	check(plain.get("on") == false and plain.get("zone") == "banner", "one without a label too: %s" % [plain])
 
 func save_as(rules: LogRulesTable, id: String, fields: String) -> void:
 	rules.edit_reaction(row_of(rules, id))

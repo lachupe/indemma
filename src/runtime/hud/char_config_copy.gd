@@ -7,9 +7,13 @@ const NOT_HERE: String = "the files cannot be written here"
 class Outcome extends RefCounted:
 	var files: PackedStringArray = []
 	var why: String = ""
+	var stuck: PackedStringArray = []
 
 	func _init(reason: String = "") -> void:
 		why = reason
+
+	func refused(nothing: String) -> String:
+		return "%s: %s." % [nothing, why] if stuck.is_empty() else "Only a part was written: %s; %s." % [why, "; ".join(stuck)]
 
 static func backup_path(path: String) -> String:
 	return path + BACKUP
@@ -48,12 +52,16 @@ static func keep_lost(path: String, known: String) -> String:
 	return "%s holds no rule any more: %s" % [path.get_file(),
 		"the file as it stood before is kept as %s" % kept_as(path, known) if why.is_empty() else why]
 
-static func keep_all(paths: PackedStringArray) -> String:
+static func keep_all(paths: PackedStringArray) -> Outcome:
+	var made := Outcome.new()
 	for path: String in paths:
+		if not FileAccess.file_exists(path):
+			continue
 		var why: String = keep(path)
 		if not why.is_empty():
-			return why
-	return ""
+			return Outcome.new(why)
+		made.files.append(backup_path(path))
+	return made
 
 static func unwritten(path: String) -> String:
 	return "%s cannot be written" % path.get_file()
@@ -70,12 +78,13 @@ static func replace_all(texts: Dictionary[String, String]) -> Outcome:
 	var done: PackedStringArray = []
 	for path: String in texts:
 		if not ConfigTree.wrote(path, texts[path]):
+			var refused := Outcome.new(unwritten(path))
 			for back: String in done:
-				if before.has(back):
-					ConfigTree.wrote(back, before[back])
-				else:
-					DirAccess.remove_absolute(back)
-			return Outcome.new(unwritten(path))
+				if before.has(back) and not ConfigTree.wrote(back, before[back]):
+					refused.stuck.append("%s could not be put back, the file before is %s" % [back.get_file(), kept_as(back, before[back])])
+				elif not before.has(back) and DirAccess.remove_absolute(back) != OK:
+					refused.stuck.append("%s is new and could not be taken away again" % back.get_file())
+			return refused
 		done.append(path)
 		if before.has(path):
 			made.files.append(backup_path(path))

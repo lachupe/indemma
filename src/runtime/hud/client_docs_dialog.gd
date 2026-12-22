@@ -287,7 +287,7 @@ func import_answered(made: CharConfigCopy.Outcome, written: PackedStringArray, d
 	_importing = false
 	import_apply.disabled = _rules_found == 0
 	if not made.why.is_empty():
-		import_status.text = "Nothing was imported: %s." % made.why
+		import_status.text = made.refused("Nothing was imported")
 		HudStyle.tint(import_status, &"warning")
 		return
 	import_status.text = "Imported %s and reloaded rules.%s" % [", ".join(written) if written.size() <= FILES_NAMED else "%d files" % written.size(),

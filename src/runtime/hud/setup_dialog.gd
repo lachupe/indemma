@@ -76,7 +76,7 @@ func write() -> void:
 func written(made: CharConfigCopy.Outcome) -> void:
 	page.wait(false)
 	if not made.why.is_empty():
-		page.say("Nothing changed: %s." % made.why)
+		page.say(made.refused("Nothing changed"))
 		return
 	var names: PackedStringArray = []
 	for path: String in made.files:

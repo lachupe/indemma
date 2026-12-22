@@ -57,6 +57,25 @@ func backup_fails() -> void:
 	blocked(rules.path_join("in the way"))
 	check(CharConfigCopy.replace_all(texts).files.is_empty() and ConfigTree.text_at(core) == "#alias mine=say mine\n", "a set of files is replaced whole or not at all")
 
+func put_back_fails() -> void:
+	var rules: String = test_path("char_copy_reset_stuck")
+	var core: String = ConfigTree.core_path(rules)
+	write(core, "#alias mine=say mine\n")
+	var too_long: String = (core + ".tmp").path_join("x".repeat(300))
+	var texts: Dictionary[String, String] = {core: "#alias new=say new\n", too_long: "x"}
+	var made: CharConfigCopy.Outcome = CharConfigCopy.replace_all(texts)
+	var words: String = made.refused("Nothing was imported")
+	check(ConfigTree.text_at(core) == "#alias new=say new\n" and ConfigTree.text_at(CharConfigCopy.backup_path(core)) == "#alias mine=say mine\n",
+		"the first file cannot be put back: %s" % ConfigTree.text_at(core))
+	check(not words.contains("Nothing was imported") and words.contains("core.txt could not be put back") and words.contains("core.txt.bak"),
+		"and that is said with the file and its .bak: %s" % words)
+	DirAccess.remove_absolute(core + ".tmp")
+	write(rules.path_join("blocked/in the way"), "x")
+	texts = {core: "#alias newer=say newer\n", rules.path_join("blocked"): "x"}
+	made = CharConfigCopy.replace_all(texts)
+	check(made.refused("Nothing was imported").begins_with("Nothing was imported: blocked") and ConfigTree.text_at(core) == "#alias new=say new\n",
+		"where it can, nothing was: %s" % made.refused("Nothing was imported"))
+
 func joined_with_outside() -> void:
 	var rules: String = test_path("char_copy_reset_outside")
 	var core: String = ConfigTree.core_path(rules)
@@ -127,6 +146,7 @@ func run() -> void:
 	check(CharConfigCopy.restart(rules, "", class_id).files.is_empty(), "no character, nothing written")
 
 	backup_fails()
+	put_back_fails()
 	joined_with_outside()
 
 	var dialog := CharCopyResetDialog.new()
@@ -151,7 +171,8 @@ func run() -> void:
 	dialog.bindings_reset_asked.connect(func() -> void: resets.append(true))
 	dialog.open(rules, "Idwar", "", "", "")
 	dialog.reset_keys_button.pressed.emit()
-	check(dialog.question.visible and resets.is_empty() and dialog.question_label.text.contains("idwar.txt"), "Reset bindings asks first, naming the files")
+	check(dialog.question.visible and resets.is_empty() and dialog.question_label.text.contains("idwar.txt")
+		and dialog.question_label.text.contains("core.txt belong to all your characters"), "Reset bindings asks first, naming the files and whose keys go")
 	dialog.keep_button.pressed.emit()
 	check(not dialog.question.visible and resets.is_empty(), "Keep them resets nothing")
 	dialog.reset_keys_button.pressed.emit()

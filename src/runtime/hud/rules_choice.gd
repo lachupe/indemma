@@ -182,7 +182,7 @@ func replaced(made: CharConfigCopy.Outcome, of_character: String, named: String,
 		wait(false)
 	if not made.why.is_empty():
 		if here:
-			say("Nothing changed: %s." % made.why)
+			say(made.refused("Nothing changed"))
 		return
 	var told: String = "%s now has: %s.%s" % [named, words,
 		" The file before is kept as %s." % made.files[0].get_file() if made.files[0].ends_with(CharConfigCopy.BACKUP) else ""]

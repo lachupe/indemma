@@ -89,8 +89,9 @@ func open(user_root: String, played: String, display_label: String, class_id: St
 	DialogStack.present(self)
 
 func ask_reset() -> void:
-	question_label.text = "Every key and click of your own goes out of core.txt%s. Reset them? Each file is kept beside itself as .bak." % (
-		" and %s" % ConfigTree.character_path(rules.root, rules.character).get_file() if not rules.character.is_empty() else "")
+	var own: String = " and %s" % ConfigTree.character_path(rules.root, rules.character).get_file() if not rules.character.is_empty() else ""
+	question_label.text = ("Every key and click of your own goes out of core.txt%s. Those in core.txt belong to all your characters and go "
+		+ "for every one of them. Reset them? Each file is kept beside itself as .bak.") % own
 	question.visible = true
 
 func reset() -> void:
