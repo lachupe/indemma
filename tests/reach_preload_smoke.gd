@@ -332,6 +332,7 @@ func walk() -> void:
 	var steps: int = 0
 	var in_step_frames: int = 0
 	var stood: int = 0
+	var not_built: Array[String] = []
 	var switched: int = 0
 	var times: PackedFloat64Array = []
 	var lined: int = 0
@@ -344,6 +345,8 @@ func walk() -> void:
 		for id: String in leg:
 			steps += 1
 			stood += int(stands(id))
+			if not stands(id):
+				not_built.append("%d:%s@%s" % [steps, id, app.catalogue.layout.frame_of(id)])
 			var frame: StringName = window.active_frame
 			var before: int = built()
 			var began: int = Time.get_ticks_usec()
@@ -360,7 +363,7 @@ func walk() -> void:
 	check(lined == 2 and window.reach_preload._line.is_empty() and app.navigator.moves.directions.is_empty(),
 		"each leg typed ahead was the window's line (%d of 2), and is walked off" % lined)
 	check(in_step_frames == 0, "no room is built in a step's frame (%d in %d steps; %d built between them)" % [in_step_frames, steps, built() - built0])
-	check(stood == steps, "the room stepped into stood before every step (%d of %d)" % [stood, steps])
+	check(stood == steps, "the room stepped into stood before every step (%d of %d, not %s)" % [stood, steps, not_built])
 	check(switched >= 1, "the walk went into another frame (%d switches)" % switched)
 	check_clock(times[times.size() / 2] < STEP_MS and times[0] < STEP_FASTEST_MS,
 		"the step's own time: median %.1f ms (under %.0f), fastest %.1f (under %.0f), slowest %.1f" % [times[times.size() / 2], STEP_MS, times[0],
