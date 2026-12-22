@@ -15,6 +15,7 @@ landed: "8aef7e3ef02f 2026-12-19"
 stage: "shots"
 branch: "fix/1276-down-exit-terrain-tear-1219@8aef7e3ef02f8b717aa24f6956398f55326f0535"
 stage_note: "Verifier \u00b7 visual \u00b7 Down exit at On the Shore of a Lake (606) does not tear surrounding terrain \u00b7 capture --queue"
+requests: ["7dd80c4008089f029b1670287a8704ee"]
 ---
 
 # FIX.1276 — Down exit tears terrain at On the Shore of a Lake (606)
@@ -65,3 +66,7 @@ Blockers / unverified: <explicit, or none>
 ## Pictures read 2026-12-22
 
 A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabilize-nobake-1219/laptop and its two retake folders; full text in <storage>/topics/stabilize-1221/VERDICTS-1222.md). Reading: retake: the torn ground wall and the pit stand in the picture of 2026-12-19, but main changed the room below since (01bdd0946b). View wanted: 606:orbit:30:0.65:26. Not applied as a verdict: tools/verify_tickets.py takes only its own capture as evidence, and these were custom views, so stage and status stay. Retake ordered 2026-12-22 (board 51ff0b5d986d).
+
+## Request link 2026-12-22
+
+the torn-terrain half of the request is this ticket; the instance half was filed as MAPEDIT.1474 (requests 7dd80c4008089f029b1670287a8704ee)
