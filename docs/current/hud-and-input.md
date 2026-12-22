@@ -471,8 +471,8 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
   switch on. A click on a row selects the figure as a click in the scene does (`InputController.select_figure()`); the row marked is the selection.
 - **Room details** (`RoomDetailsWindow`, the card's Details icon): the room's name as its title, then the description,
   the exits, who is here and the features and services, the other short fields in columns, the note and saved
-  contents; "Drawn here" (Drawn, Missing, Read, not drawn) folded with its counts on the head; with the developer
-  switch on, the developer's part under its own fold, open to begin with. The head: Pin room (Pinned while pinned)
+  contents; with the developer switch on, the developer's part under its own fold, open to begin with, "Drawn here"
+  (Drawn, Missing, Read, not drawn) in it and in the copies. The head: Pin room (Pinned while pinned)
   and one Copy menu (as text; as JSON with the developer switch on).
 - **Thing card** (`ThingCard`): a small card beside one figure or thing with the hover card's lines (name and
   condition first), MUME's sentence after them, and its verbs as buttons: the first that may be pressed alone on the
