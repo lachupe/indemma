@@ -13865,7 +13865,7 @@
       "src/runtime/render/figure_stage.gd",
       "src/shared/map/land_bind.gd"
      ],
-     "removed_by": "to file (Shaders track, PERF.176 follow-up, adviser A7): the figure and land SubViewports take MSAA from the project's anti-aliasing setting through GraphicsSettings, warmed under each value"
+     "removed_by": "PERF.201 (adviser A7): the figure and land SubViewports take MSAA from the project's anti-aliasing setting through GraphicsSettings, warmed under each value"
     },
     {
      "pattern": "^[^#]*\\bProjectSettings\\.set(_setting)?\\(\\s*&?[\\\"']rendering/",
@@ -13924,7 +13924,7 @@
      "known": [
       "src/runtime/render/map_lighting.gd"
      ],
-     "removed_by": "to file (Shaders track, PERF.176 follow-up): the sun's shadow switch (MapLighting.set_sun_shadows, live_shadows at start) moves into GraphicsSettings with a FeatureGroups group FeatureWarm compiles"
+     "removed_by": "PERF.200: the sun's shadow switch (MapLighting.set_sun_shadows, live_shadows at start) moves into GraphicsSettings with a FeatureGroups group FeatureWarm compiles"
     },
     {
      "pattern": "^[^#]*\\b(positional_soft_shadow_filter_set_quality|directional_soft_shadow_filter_set_quality|decals_set_filter|light_projectors_set_filter|lightmaps_set_bicubic_filter|material_set_use_debanding|sub_surface_scattering_set_quality)\\(",
