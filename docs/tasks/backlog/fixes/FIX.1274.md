@@ -1,7 +1,7 @@
 ---
 id: "FIX.1274"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"visual": "No unwanted crystal clusters appear in Felak Barazinkh
 topic_plan: "self"
 fast_check: "Focused prop/crystal placement rule test"
 deep_check: "quick_gate.sh + bake + visual check"
-implementers: ["agy-ca702afd"]
 landed: "9e300a2672d2 2026-12-19"
-stage: "shots"
-branch: "fix/1274-felak-crystals-1219@9e300a2672d20434da4501037f3158c86f0806db"
-stage_note: "Verifier \u00b7 visual \u00b7 No unwanted crystal clusters appear in Felak Barazinkheled (33) or similar dwarf halls \u00b7 capture --queue"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 3e661500 (Antigravity subagent)", "day": "2026-12-19", "sha": "9e300a2672", "verdict": "land", "check": ["test_props_bake.py", "test_props_sky_layer.py"], "source": "reviewer's own transcript, Antigravity session 3e661500 (verdict PASS); it judged the diff of 9e300a2672, compared line by line on 2026-12-22", "landed": "9e300a2672d2 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1274 — Crystal clusters still appear on floor in Felak Barazinkheled (33)
@@ -61,3 +59,13 @@ Blockers / unverified: <explicit, or none>
 ## Request picture
 
 - `<keep>/finds/request-pictures/c53e824b44415fe14dcfbf107497ad16.webp` (Felak Barazinkheled (33))
+
+## Independent review 2026-12-19 · 9e300a2672 · fresh reviewer 3e661500 (Antigravity subagent)
+
+- reviewer: fresh reviewer 3e661500 (Antigravity subagent)
+- day: 2026-12-19
+- sha: 9e300a2672
+- verdict: land
+- check: test_props_bake.py, test_props_sky_layer.py
+- source: reviewer's own transcript, Antigravity session 3e661500 (verdict PASS); it judged the diff of 9e300a2672, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
