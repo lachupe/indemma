@@ -1158,7 +1158,7 @@ class DataReads(unittest.TestCase):
 
 class FarTilesReach(unittest.TestCase):
     HARNESS = "bake/steps/far_tiles.gd"
-    DRAW_A_TILE = {
+    DRAW_A_TILE = frozenset({
         "bake/steps/bake_step.gd",
         HARNESS,
         "src/shared/core/grid.gd",
@@ -1176,7 +1176,7 @@ class FarTilesReach(unittest.TestCase):
         "src/shared/map/world_pack.gd",
         "src/shared/map/world_rows.gd",
         "src/shared/map/world_surface.gd",
-    }
+    })
 
     def test_only_the_scripts_that_draw_a_far_tile_are_in_its_reach(self):
         reach = {path for path in manifest.gd_files(self.HARNESS) if not path.endswith(".gdextension")}

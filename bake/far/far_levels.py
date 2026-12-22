@@ -333,7 +333,9 @@ def draw_step(reads, keys, draw, folder, store=None, say=print, plan_only=False)
         outcomes.update({names[k]: None if record.source == STEP else kept[names[k]] for k in replayed})
         for k in drawn:
             record.new["tile_in"][names[k]]["field"] = files.digests[k]
+        started = time.monotonic()
         record.finish(outcomes)
+        say("  far levels: %d drawn tiles kept in the store in %.1f s" % (len(drawn), time.monotonic() - started))
         if failure or missing:
             raise RuntimeError("far levels: the harness drew %d of %d tiles and failed (%s); the %d drawn on %s are kept, a rerun draws the %d left"
                                % (len(drawn), len(todo), failure or "no reason given", len(drawn), driver, len(missing)))

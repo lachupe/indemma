@@ -15,7 +15,7 @@ import numpy as np  # noqa: E402
 import shader_inputs  # noqa: E402
 from bake.surface import cover_field as cf, land_table
 from bake.far import far_levels as fl, far_levels_file as flf, far_packed
-from bake.shared import keyed_table, manifest, pool_size  # noqa: E402
+from bake.shared import keyed_table, manifest, pool_size, tile_pieces  # noqa: E402
 from test_cover_field import made_up  # noqa: E402
 from far_draw_fake import Drawer, packet  # noqa: E402
 
@@ -189,7 +189,7 @@ class FarLevels(unittest.TestCase):
         count = len(fl.tiles_of(all_land()))
         blobs, pieces, alone = self.made_on(1)
         self.assertEqual(len(blobs), count)
-        self.assertEqual({name: set(pids) for name, pids in alone.items()}, dict.fromkeys(alone, {os.getpid()}))
+        self.assertEqual({name: set(pids) for name, pids in alone.items()}, {name: {os.getpid()} for name in alone})
         pooled_blobs, pooled_pieces, makers = self.made_on(2)
         self.assertEqual(pooled_blobs, blobs)
         self.assertEqual(pooled_pieces, pieces)
@@ -224,11 +224,13 @@ class FarLevels(unittest.TestCase):
         draw = taking(5000.0, drawer)
         draw.driver = drawer.driver
         count = len(fl.tiles_of(all_land()))
-        parts = {"named the driver": 7000.0, "cover fields": 1.0 * count, "Godot and the card": 5000.0, "compressed": 0.5 * count, "tiles packed": 2.0 * count}
+        parts = {"named the driver": 7000.0, "cover fields": 1.0 * count, "Godot and the card": 5000.0, "compressed": 0.5 * count,
+                 "drawn tiles kept": 300.0, "tiles packed": 2.0 * count, "packed tiles kept": 300.0}
         said, timed = [], SimpleNamespace(monotonic=lambda: clock[0])
         with mock.patch.object(fl, "time", timed), mock.patch.object(far_packed, "time", timed), \
                 mock.patch.object(fl, "cover_pictures", taking(1.0, fl.cover_pictures)), \
                 mock.patch.object(fl.TileFiles, "compressed", taking(0.5, fl.TileFiles.compressed)), \
+                mock.patch.object(tile_pieces.TileRecords, "finish", taking(300.0, tile_pieces.TileRecords.finish)), \
                 mock.patch.object(far_packed, "pack_drawn", taking(2.0, far_packed.pack_drawn)):
             fl.build(World(self.window).reads(), draw, store=self.store, say=said.append)
         seconds = {line: float(found.group(1)) for line in said for found in [re.search(r" in ([0-9.]+) s\b", line)] if found}
