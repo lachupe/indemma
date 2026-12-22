@@ -1085,12 +1085,12 @@ func check_leaving() -> void:
 	shop.choose(636)
 	shop.buy_button.pressed.emit()
 	var id: String = trade.current
-	var before: int = mark()
+	var leaving_from: int = mark()
 	app.room_chars.occupant_removed.emit(7, {"name": "Angdil"})
 	check(not shop.visible and not feature.any_open(), "the keeper leaving closes the shop")
-	var cancels: Array = link.frames.slice(before).filter(func(frame: Array) -> bool: return frame[0] == TradeState.CANCEL)
-	check(cancels == [[TradeState.CANCEL, {"id": id}]] and requests(before).is_empty(),
-		"what was on its way is cancelled, once: %s" % str(link.frames.slice(before)))
+	var cancels: Array = link.frames.slice(leaving_from).filter(func(frame: Array) -> bool: return frame[0] == TradeState.CANCEL)
+	check(cancels == [[TradeState.CANCEL, {"id": id}]] and requests(leaving_from).is_empty(),
+		"what was on its way is cancelled, once: %s" % str(link.frames.slice(leaving_from)))
 	check(trade.operation(id)["status"] == "cancelled" and not trade.busy(), "and, never answered, given up at once")
 	# A late answer changes nothing drawn, and breaks nothing.
 	var drawn_before: Array = drawn()
