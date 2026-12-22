@@ -27,12 +27,10 @@ const BACKDROP_SHARE: float = 0.5
 ## (it was 0.03 against the old 0.14; now about 0.03 against 0.043).
 const VOID_SHARE: float = 0.7
 const UNSEEN_SHARE: float = 0.28
-## The carried light under rock: its strength (MapLighting.SKIES' UNDERGROUND `lantern`) and how far its pool reaches (the omni's
-## attenuation there: lower is a flatter, wider pool). MAPEDIT.1257 ("the light of the lantern should be stronger", 101448) is a
-## tuning wish set with the user in one look, since lantern, fill and backdrop only read right together: the proposal is 0.6 -> 1.1,
-## a pool of about three body lengths. Until that look they stay as they were.
-const LANTERN: float = 0.6
-const LANTERN_FALLOFF: float = 0.55
+const LANTERN: float = 1.1
+const LANTERN_POOL: float = 3.0
+const LANTERN_HANG: float = 2.0
+const LANTERN_FALLOFF: float = log(2.0) / log(sqrt(pow(LANTERN_POOL * EntityView.MANNEQUIN_HEIGHT, 2.0) + LANTERN_HANG * LANTERN_HANG) / LANTERN_HANG)
 
 ## What is behind the rooms under rock and under a roof, and the haze the far walls fade into: derived(BACKDROP_SHARE).
 const BACKDROP: Color = Color(0.0433, 0.0407, 0.0432)

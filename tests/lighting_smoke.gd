@@ -649,11 +649,31 @@ func dark_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOve
 		"dark: the light's share is whole under the open sky at noon")
 	var rock_share: float = CaveLight.light_share(float(under["sun"]), under["sun_color"], float(under["ambient"]), under["ambient_color"], open)
 	check(rock_share > 0.0 and rock_share < 0.3, "dark: and a small share under rock: %.2f" % rock_share)
+	lantern_pool_checks(lighting, catalogue, overlay)
 	check(not MapLighting.sees_outside(BakedRooms.UNDERGROUND, 0.0, false, catalogue, "4"), "dark: deep under rock the outside is not seen")
 	check(MapLighting.sees_outside(BakedRooms.UNDERGROUND, MapLighting.MOUTH_SHARE, false, catalogue, "4"), "dark: at a cave's mouth it is")
 	check(not MapLighting.sees_outside(BakedRooms.ROOFED, 0.0, false, catalogue, "3"), "dark: nor from a shop with no way out to the open sky")
 	check(MapLighting.sees_outside(BakedRooms.ROOFED, 0.0, false, catalogue, "20"), "dark: but from a house with a door out to it")
 	lighting.in_instance = false
+
+func lantern_on_floor(lighting: MapLighting, energy: float, falloff: float, away: float) -> float:
+	var reach: float = Vector2(away, CaveLight.LANTERN_HANG).length()
+	return energy * pow(1.0 - pow(reach / lighting.lantern.omni_range, 4.0), 2.0) * pow(reach, -falloff) * CaveLight.LANTERN_HANG / reach
+
+func lantern_pool_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	lighting.enter(catalogue, overlay, "4", true)
+	lighting.snap(lighting.sky)
+	var energy: float = lighting.lantern.light_energy
+	var falloff: float = lighting.lantern.omni_attenuation
+	check(is_equal_approx(energy, CaveLight.LANTERN), "lantern: under rock it burns at its one strength: %.2f" % energy)
+	for bodies: float in [0.0, 1.0, 2.0, 3.0, 5.0]:
+		var away: float = bodies * EntityView.MANNEQUIN_HEIGHT
+		var now: float = lantern_on_floor(lighting, energy, falloff, away)
+		var before: float = lantern_on_floor(lighting, 0.6, 0.55, away)
+		check(now > before * 1.2, "lantern: the floor %.0f body lengths away is clearly lighter than it was: %.3f, was %.3f" % [bodies, now, before])
+	var edge: float = Vector2(CaveLight.LANTERN_POOL * EntityView.MANNEQUIN_HEIGHT, CaveLight.LANTERN_HANG).length()
+	check(absf(pow(edge / CaveLight.LANTERN_HANG, -falloff) - 0.5) < 0.01,
+		"lantern: at the pool's edge its light has fallen to half of that at the feet: %.3f" % pow(edge / CaveLight.LANTERN_HANG, -falloff))
 
 func dark_sight_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	lighting.enter(catalogue, overlay, "4", true)

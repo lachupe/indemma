@@ -924,7 +924,7 @@ func shadow_for_height() -> void:
 		sun.shadow_opacity = opacity
 
 func carry(point: Vector3) -> void:
-	lantern.position = point + Vector3.UP * 2.0
+	lantern.position = point + Vector3.UP * CaveLight.LANTERN_HANG
 	lantern_spot.position = lantern.position
 	_bearer = point
 
