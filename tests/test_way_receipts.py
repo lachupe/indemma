@@ -11,7 +11,6 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from typing import ClassVar
 from unittest import mock
 
 from bake.inputs import hand_receipts as hr
@@ -87,25 +86,27 @@ class Ways(unittest.TestCase):
         self.assertIn("up", why)
 
 
-class WayModels(unittest.TestCase):
-    LINE: ClassVar[dict] = {"up": "some_stair"}
+STAIR_LINE = {"up": "some_stair"}
 
+
+class WayModels(unittest.TestCase):
     def test_taken_moved(self):
-        carries = room("1", {"way_models": self.LINE})
-        self.assertEqual(told("way_models", self.LINE, carries, {"up": end()})[0], "taken")
-        self.assertEqual(told("way_models", self.LINE, carries, {"up": end(arrow=True, piece="model", model="some_stair")})[0], "taken")
-        self.assertEqual(told("way_models", self.LINE, carries, {"up": end(arrow=True)})[0], "moved")
-        self.assertEqual(told("way_models", self.LINE, carries, {})[0], "moved")
-        self.assertEqual(told("way_models", self.LINE, room("1", {"way_models": {"up": "other"}}), {"up": end()})[0], "moved")
+        carries = room("1", {"way_models": STAIR_LINE})
+        self.assertEqual(told("way_models", STAIR_LINE, carries, {"up": end()})[0], "taken")
+        self.assertEqual(told("way_models", STAIR_LINE, carries, {"up": end(arrow=True, piece="model", model="some_stair")})[0], "taken")
+        self.assertEqual(told("way_models", STAIR_LINE, carries, {"up": end(arrow=True)})[0], "moved")
+        self.assertEqual(told("way_models", STAIR_LINE, carries, {})[0], "moved")
+        self.assertEqual(told("way_models", STAIR_LINE, room("1", {"way_models": {"up": "other"}}), {"up": end()})[0], "moved")
+
+
+PATH_CELLS = [[1, 0], [2, 0]]
 
 
 class Paths(unittest.TestCase):
-    CELLS: ClassVar[list] = [[1, 0], [2, 0]]
-
     def test_cells(self):
-        line = {"east": self.CELLS}
-        self.assertEqual(told("path_course", line, room("1"), paths={"1|east": path("1", self.CELLS)})[0], "taken")
-        self.assertEqual(told("path_course", line, room("1"), paths={"1|east": path("2", self.CELLS[::-1])})[0], "taken")
+        line = {"east": PATH_CELLS}
+        self.assertEqual(told("path_course", line, room("1"), paths={"1|east": path("1", PATH_CELLS)})[0], "taken")
+        self.assertEqual(told("path_course", line, room("1"), paths={"1|east": path("2", PATH_CELLS[::-1])})[0], "taken")
         self.assertEqual(told("path_course", line, room("1"), paths={"1|east": path("1", [[1, 1]])})[0], "moved")
         self.assertEqual(told("path_course", line, room("1"))[0], "waiting")
 

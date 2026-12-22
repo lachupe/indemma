@@ -4807,6 +4807,40 @@
    "state": "settled"
   },
   {
+   "id": "render.anti_aliasing",
+   "sees": "how the edges of the main view are smoothed (Graphics > Anti-aliasing: Auto, Off, FXAA or SMAA, set by the presets) and that its gradients are debanded",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/anti_aliasing.gd:lay",
+   "record": "",
+   "readers": [
+    "src/runtime/render/graphics_settings.gd",
+    "src/runtime/render/render_snapshot.gd",
+    "src/runtime/render/shader_warmup.gd",
+    "src/runtime/hud/graphics_dialog.gd",
+    "src/runtime/app/map_explorer.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(screen_space_aa|use_debanding)\\s*=[^=]",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/render/anti_aliasing.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.706"
+    }
+   ],
+   "guards": [
+    "tests/graphics_settings_smoke.gd"
+   ],
+   "drawn_check": "tests/graphics_settings_smoke.gd check_anti_aliasing() (a view's smoothing and debanding for each choice and renderer)",
+   "ticket": "FEAT.706",
+   "state": "settled"
+  },
+  {
    "id": "sun.cascades",
    "sees": "how many cascades the sun's shadow map is split into (Graphics > Shadow cascades: 2 or 4, set by the presets; the perf tours always 2)",
    "stage": "game runtime",
@@ -4846,6 +4880,7 @@
    "record": "",
    "readers": [
     "src/runtime/world/room_occupants_floor.gd",
+    "src/runtime/world/room_occupants_fight.gd",
     "src/runtime/world/room_mobs.gd",
     "src/runtime/features/notable_mobs.gd",
     "tools/found_gd/layout/room_layout.gd"
@@ -4873,10 +4908,11 @@
    ],
    "guards": [
     "tests/room_mobs_smoke.gd",
+    "tests/fight_wells_smoke.gd",
     "tests/keeper_in_view_smoke.gd",
     "tests/notables_smoke.gd"
    ],
-   "drawn_check": "tests/room_mobs_smoke.gd (each theory mob as drawn passes FigureFloor.allows and the keeper stands at RoomLayout.counter_spot, where the live keeper does); tests/keeper_in_view_smoke.gd (the live innkeeper as drawn keeps off the only way in)",
+   "drawn_check": "tests/fight_wells_smoke.gd (each fighter's place, found by RoomOccupantsFight.stand_by asking RoomOccupantsFloor.in_well, lies in no well); tests/room_mobs_smoke.gd (each theory mob as drawn passes FigureFloor.allows and the keeper stands at RoomLayout.counter_spot, where the live keeper does); tests/keeper_in_view_smoke.gd (the live innkeeper as drawn keeps off the only way in)",
    "ticket": "FIX.806",
    "state": "settled"
   },
@@ -11475,7 +11511,7 @@
   },
   {
    "id": "hud.quick_buttons",
-   "sees": "the session buttons of the quick action bar (the band over the cells, beside the fight line): which stand, in what order (priority, then newest), at most six, how long each stays, and what a click runs; put by `#quick`, never saved, gone with the link",
+   "sees": "the session buttons of the quick action bar (the band over the cells, beside the fight line): which stand, in what order (priority, then newest), at most six, how long each stays, the number (1 to 6) each keeps while it stands and `#quick N` presses, and what a click runs; put by `#quick`, never saved, gone with the link",
    "stage": "game runtime",
    "owner": "src/runtime/hud/quick_buttons.gd:put",
    "record": "",

@@ -68,8 +68,8 @@ func tick(hud: Hud) -> void:
 	var label: String = "" if one.is_empty() else HURT % str(one["title"])
 	if label == hurt_label and (label.is_empty() or hud.quick.entry_of(label) != null):
 		return
-	if not hurt_label.is_empty():
+	if label.is_empty():
 		hud.quick.take(hurt_label)
-	if not label.is_empty():
-		hud.quick.put(label, "%s %s" % [RESCUE, WORST], QuickButtons.PRIORITY_MOST - 1)
+	else:
+		hud.quick.put(label, "%s %s" % [RESCUE, WORST], QuickButtons.PRIORITY_MOST - 1, INF, {}, hurt_label)
 	hurt_label = label
