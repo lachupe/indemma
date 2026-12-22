@@ -488,9 +488,13 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 ### 8m: the room table
 
 - **8m** (`bake/rooms/map_table.py`): `map.var`, the seed as the columns the game's `RoomTable` holds
-  (`src/shared/map/room_table.gd`), read through `bake/layout_py/map_catalogue.py`. It reads the seed and nothing else, and no other step
-  reads it or a room's number in it, so it wakes nothing. The head holds the seed's hash and the rules' version: the game takes the
-  file only where both match, else it reads the seed's text (an edited checkout, the bake's own Godot steps).
+  (`src/shared/map/room_table.gd`), read through `bake/layout_py/map_catalogue.py`. It reads the seed and `map_lineage.json`.
+  Only 9, 10 and 11 read its file, so it wakes no calculation. The head holds the seed's hash and the rules' version: the
+  game takes the file only where both match, else it reads the seed's text (an edited checkout, the bake's own Godot steps).
+- **Redo**: whole map after any edit of the seed or of `map_lineage.json`, 4.4 s (one run by hand on a busy machine), of which
+  the parse of the seed alone takes 2.0 s. The whole map is needed because the answer is one file: rooms share their records,
+  exit sets and names by number, and a new or dropped record moves the numbers of the rooms after it. Equal bytes are not
+  written again.
 - **Tickets**: PERF.168.
 
 ### 9, 10, 11, 12: manifest, verify, place, push

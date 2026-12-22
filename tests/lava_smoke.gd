@@ -26,9 +26,9 @@ func run() -> void:
 	for id: String in given:
 		names.room_table.add(room_record(id, given[id]))
 	for id: String in ["1", "2", "5", "6"]:
-		check(LavaPool.named(names, id), "%s is lava by its name" % names.rooms[id]["name"])
+		check(LavaPool.named(names, id), "%s is lava by its name" % names.room_table.name_of(id))
 	for id: String in ["3", "4", "7"]:
-		check(not LavaPool.named(names, id), "%s is not lava by its name" % names.rooms[id]["name"])
+		check(not LavaPool.named(names, id), "%s is not lava by its name" % names.room_table.name_of(id))
 	var shader: Shader = LavaPool.LavaShader
 	check(shader != null, "The lava has a shader")
 	var warmed: bool = false

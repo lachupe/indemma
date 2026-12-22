@@ -12,6 +12,7 @@ overlay_compiled_smoke    overlay_merge
 test_agent_skills.py            any
 test_hud_style_contract.py      gd
 test_found_gd_outside_bake.py   gd,bake
+test_room_table_readers.py      gd
 test_code_map.py                py
 test_no_shadowed_imports.py     py
 test_undefined_names.py         py

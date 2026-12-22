@@ -9369,6 +9369,7 @@
    ],
    "guards": [
     "tests/test_map_table.py",
+    "tests/test_room_table_readers.py",
     "tests/room_table_parts_smoke.gd",
     "tests/room_table_smoke.gd",
     "tests/secret_owner_smoke.gd"

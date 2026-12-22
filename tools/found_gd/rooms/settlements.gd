@@ -56,7 +56,7 @@ static func ring_inside(catalogue: MapCatalogue, overlay: MapOverlay, laid: MapL
 	var front: Dictionary = laid.front_way(space)
 	var side: int = Grid.SIDES.find(str(front.get("dir", "")))
 	var into: String = str(front.get("to", ""))
-	var gate: String = Grid.SIDES[(side + 2) % 4] if side >= 0 and laid.rooms.has(into) else ""
+	var gate: String = Grid.SIDES[(side + 2) % 4] if side >= 0 and laid.room_table.has(into) else ""
 	return {"rect": bounds.grow(0.5), "gate": gate, "at": laid.rect_of(into).get_center() if not gate.is_empty() else Vector2.ZERO,
 		"room": into if not gate.is_empty() else anchor}
 
