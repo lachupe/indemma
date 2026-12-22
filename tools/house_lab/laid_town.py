@@ -2,9 +2,8 @@
 (data/overlays/layout_hand.json), and every way stands on the stretch its two rooms share by the edge step's own rule
 (bake/edges/way_sides.py centre_windows()). A room's storey, sky and terrain (bake/edges/frames.py row_of()) and whether a face is walked,
 secret or covered (bake/edges/step.py row_of()) are asked of the edge step again, over the rooms, readings and hand's rows as they are now.
-A way without a row there is left out. A room is of the town the layout holds it in now, whichever frame the last bake gave it
-(rows_in()). The rest is read from the last bake: which rooms and ways can be there, a room's floor, a way's door and the size of its
-opening. So the houses are planned, audited and tested before the bake that draws them."""
+A way without a row there is left out. The rest is read from the last bake: which rooms and ways can be there, a room's floor, a way's door
+and the size of its opening. So the houses are planned, audited and tested before the bake that draws them."""
 from __future__ import annotations
 
 import copy
