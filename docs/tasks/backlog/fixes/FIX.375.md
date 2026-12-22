@@ -107,3 +107,7 @@ Branch fix/375-closed-sides-1222 @ fdd8ead07a, not in the 13:00 bake of 2026-12-
 ## Paused 2026-12-22, how to go on
 
 Branch fix/375-closed-sides-1222 @ ac1c69a586, not handed over; out of the 22:00 bake of 2026-12-22. It merges without conflict with everything in bake1300 (one shared file, side_small.py, separate places); test_side_holds and test_side_pieces pass on that merge, test_side_small and test_side_frames need the models of the test machine. Next, once bake1300 is on main: merge main, run wave3/fix375/work2/later.sh on the new land (10 min), side_draw_smoke and the side tests, then PLEASE LAND with the three lists of REPORT-4 part 4.
+
+## On the new main, 2026-12-22
+
+Branch fix/375-closed-sides-main-1222 @ 44d0599d3a, one commit on main 89cca6448a; it replaces fix/375-closed-sides-1222. Side stage on the land of bake1300: 0 failures, sides open at eye height 12420 to 4782 of 14360. Python tests and side_draw_smoke (960 checks) pass. Fresh review: nothing wrong in the code, one number in the way: d_soft_closed's lower limit 3000 in tests/doors_census_ratchet.json, the count falls to about 2402; asked the user for 2000. Not cured: 11435 south, 117141 west. Reports: <storage>/mapedit-batch/1221/wave3/fix375/REPORT-5.md, REVIEW-5.md.
