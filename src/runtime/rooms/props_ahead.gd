@@ -8,8 +8,8 @@ var instances: int = 0
 var _kinds_seen: Dictionary[String, bool] = {}
 var _models: Dictionary[String, bool] = {}
 var _to_model: PackedStringArray = []
-var _towns: Dictionary[String, bool] = {}
-var _to_town: PackedStringArray = []
+var _houses: Dictionary[String, Callable] = {}
+var _to_house: Array[Callable] = []
 var models_made: int = 0
 var _catalogue: WeakRef = null
 var _overlay: MapOverlay = null
@@ -21,7 +21,7 @@ func plan(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	_overlay = overlay
 
 func planning() -> bool:
-	return not _rooms.is_empty() or not _to_make.is_empty() or not _to_model.is_empty() or not _to_town.is_empty()
+	return not _rooms.is_empty() or not _to_make.is_empty() or not _to_model.is_empty() or not _to_house.is_empty()
 
 func prepare_some(until: int) -> bool:
 	var held: Object = _catalogue.get_ref() if _catalogue != null else null
@@ -61,10 +61,9 @@ func prepare_some(until: int) -> bool:
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			prefabs.preparing = false
 			return false
-	while not _to_town.is_empty():
-		var town: String = _to_town[_to_town.size() - 1]
-		_to_town.resize(_to_town.size() - 1)
-		FloorClear.tops(TownKit.mesh(town))
+	while not _to_house.is_empty():
+		var house: Callable = _to_house.pop_back()
+		house.call()
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			prefabs.preparing = false
 			return false
@@ -80,7 +79,7 @@ func gather() -> void:
 		_to_make.append(_wanted[key])
 	_to_make.reverse()
 	_to_model = PackedStringArray(_models.keys())
-	_to_town = PackedStringArray(_towns.keys())
+	_to_house = _houses.values()
 
 func want(kind: String, spec: Dictionary, looks: Array[String]) -> void:
 	if not _kinds_seen.has(kind):
@@ -123,7 +122,9 @@ func _name_models(value: Variant) -> void:
 			if str(key) == "piece" and found[key] is String and NatureKit.has(str(found[key])):
 				_models[str(found[key])] = true
 			elif str(key) == "town" and found[key] is String:
-				_towns[str(found[key])] = true
+				_houses["town|" + str(found[key])] = _ready_town.bind(str(found[key]))
+			elif str(key) == "smial" and found[key] is String:
+				_houses["smial|" + str(found[key])] = _ready_smial.bind(str(found[key]))
 			elif str(key) == "any" and found[key] is Array:
 				for model: Variant in TypedRead.arr_of(found[key]):
 					var named: String = PropLooks.model_name(model)
@@ -134,6 +135,13 @@ func _name_models(value: Variant) -> void:
 	elif value is Array:
 		for each: Variant in TypedRead.arr_of(value):
 			_name_models(each)
+
+static func _ready_town(piece: String) -> void:
+	FloorClear.tops(TownKit.mesh(piece))
+
+static func _ready_smial(model: String) -> void:
+	for part: Array in SmialModel.parts(model):
+		FloorClear.tops(part[0])
 
 static func procedural_of(spec: Dictionary, appearance: String) -> Array[String]:
 	var swaps: Dictionary = TypedRead.dict_of(TypedRead.dict_of(spec.get("appearances", {})).get(appearance, {}))

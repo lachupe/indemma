@@ -105,14 +105,15 @@ static func make_ready(node: Node3D) -> void:
 	for drawn: MeshInstance3D in drawn_under(node):
 		tops(drawn.mesh)
 
-## `node` itself where it draws, and every mesh under it.
-static func drawn_under(node: Node3D) -> Array[MeshInstance3D]:
+static func drawn_under(node: Node) -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []
-	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
-		out.append(node)
-	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
-		if (child as MeshInstance3D).mesh != null:
-			out.append(child)
+	if node is FireView:
+		return out
+	var drawn := node as MeshInstance3D
+	if drawn != null and drawn.mesh != null:
+		out.append(drawn)
+	for child: Node in node.get_children():
+		out.append_array(drawn_under(child))
 	return out
 
 ## The transform of `drawn` in `node`'s own frame (the identity for `node` itself); works out of the tree.
