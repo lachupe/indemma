@@ -4,7 +4,7 @@
 # and its bake: a red that needs no bake fails the package in about a minute (s1126a, 2026-11-26: two such reds cost two resumes and a
 # rebake). It runs on the tree as it stands; anyone may run it by hand.
 #
-#   tools/preflight.sh [--out=DIR] [--map=PATH] [--dry-run] [--sides-probe=warn] [SPEC ...]
+#   tools/preflight.sh [--out=DIR] [--map=PATH] [--dry-run] [--sides-probe=warn] [--rehearsal=warn] [SPEC ...]
 #
 # Together, in about the slowest module's time:
 #   1. the preflight tier's Python modules (tools/preflight.py modules: by rule, those that read committed data and no baked file),
@@ -23,20 +23,24 @@
 #      a release keep), the last line says "SIDES PROBE NOT RUN (why)": the bake is unprobed. --sides-probe=warn (the coordinator's
 #      recorded override, tools/land_package.sh --sides-probe=warn:REASON) turns its red into a WARN line;
 #   6. when a bake follows, the rehearsal bake (tools/rehearsal.py): the release's own steps on a made-up map of a few rooms, in a scratch
-#      folder: a first run, one told to run again, an edited one and a cold one. A step that stops, or gives other results, fails here by
-#      its name. Where it cannot run (no bwrap) the last line says "REHEARSAL NOT RUN (why)".
+#      folder: a first run, one told to run again, an edited one and a cold one. A step that stops, breaks its folder rule or makes nothing
+#      fails here by its name; --rehearsal=warn (the coordinator's recorded override, tools/land_package.sh --rehearsal=warn:REASON) turns
+#      that red into a WARN line. Results that differ between the runs are a WARN line and "REHEARSAL DIFFERS" in the last one, never a
+#      red. Where it cannot run (no bwrap) the last line says "REHEARSAL NOT RUN (why)". A tree that passed before runs nothing. A stopped
+#      preflight stops it.
 # --dry-run prints what it would run and runs nothing. Logs in DIR (default $TMPDIR/indemma-preflight-PID); the last line says PASSED or
 # FAILED and the folder. Exit 0 passed, 1 failed, 5 usage.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source tools/machine.sh   # NICE, SCRATCH (TMPDIR), PYTHON_JOBS
-out="" map="" dry=0 specs=() sides_warn=0
+out="" map="" dry=0 specs=() sides_warn=0 rehearsal_warn=0
 for argument in "$@"; do
   case "$argument" in
     --out=*) out="${argument#--out=}" ;;
     --map=*) map="${argument#--map=}" ;;
     --dry-run) dry=1 ;;
     --sides-probe=warn) sides_warn=1 ;;
+    --rehearsal=warn) rehearsal_warn=1 ;;
     -*) echo "preflight.sh: unknown argument $argument" >&2; exit 5 ;;
     *) [[ -f "$argument" ]] || { echo "preflight.sh: no spec $argument" >&2; exit 5; }; specs+=("$argument") ;;
   esac
@@ -54,7 +58,7 @@ if (( dry )); then
   else echo "preflight:   3. no spec applied: no place_by_hand check"; fi
   echo "preflight:   4. python3 tools/input_guards.py (the bake's input guards)"
   echo "preflight:   5. tools/preflight.py sides (the side rules T0-T10 with this code on the kept release's world) when bake/needs.py says a bake follows$( (( sides_warn )) && echo "; red held as a WARN (--sides-probe=warn)")"
-  echo "preflight:   6. python3 tools/rehearsal.py (the release's steps on a made-up map) when bake/needs.py says a bake follows"
+  echo "preflight:   6. python3 tools/rehearsal.py (the release's steps on a made-up map) when bake/needs.py says a bake follows$( (( rehearsal_warn )) && echo "; red held as a WARN (--rehearsal=warn)")"
   exit 0
 fi
 out="${out:-$TMPDIR/indemma-preflight-$$}"
@@ -63,13 +67,17 @@ status=0
 tools/py_tests.sh "$out/python" "${modules[@]}" > "$out/python-runner.log" 2>&1 &
 python_pid=$!
 sides_pid="" rehearsal_pid=""
+trap '[[ -z "$rehearsal_pid" ]] || kill "$rehearsal_pid" 2>/dev/null' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 printf '%s\n' "$needs" > "$out/needs.log"
 if (( bake_follows == 0 )); then
   echo "preflight: sides: no bake needed, data/world is the bake of this tree (bake/needs.py): probe not run"
 else
   nice -n "$NICE" python3 tools/preflight.py sides ${map:+"--map=$map"} "--scratch=$out/sides" > "$out/sides.log" 2>&1 &
   sides_pid=$!
-  nice -n "$NICE" python3 tools/rehearsal.py "--out=$out/rehearsal" > "$out/rehearsal.log" 2>&1 &
+  nice -n "$NICE" python3 tools/rehearsal.py > "$out/rehearsal.log" 2>&1 &
   rehearsal_pid=$!
 fi
 if python3 tools/input_guards.py ${map:+"--map=$map"} > "$out/input-guards.log" 2>&1; then
@@ -121,18 +129,31 @@ else
   echo "preflight: FAILED: the side rules with this code on the kept world ($out/sides.log):"
   grep -v '^sides: note' "$out/sides.log" | tail -n 10 | sed 's/^/preflight:   /'
 fi
-rehearsal_code=0 rehearsal_not_run=""
-[[ -z "$rehearsal_pid" ]] || { wait "$rehearsal_pid"; rehearsal_code=$?; }
-if [[ -z "$rehearsal_pid" ]]; then :
+rehearsal_code=0 rehearsal_said=""
+rehearsed="$rehearsal_pid"
+[[ -z "$rehearsed" ]] || { wait "$rehearsed"; rehearsal_code=$?; rehearsal_pid=""; }
+rehearsal_lines() { grep -vE '^rehearsal: (known|note|not reached)' "$out/rehearsal.log" | tail -n 14 | sed 's/^/preflight:   /'; }
+[[ -z "$rehearsed" ]] || grep '^rehearsal: note: ' "$out/rehearsal.log" | sed 's/^/preflight: /'
+if [[ -z "$rehearsed" ]]; then :
 elif (( rehearsal_code == 0 )); then
-  echo "preflight: $(tail -n 1 "$out/rehearsal.log")"
+  echo "preflight: $(grep '^rehearsal: passed' "$out/rehearsal.log" | tail -n 1)"
 elif (( rehearsal_code == 3 )); then
-  rehearsal_not_run="$(sed -n 's/^rehearsal: NOT RUN: //p' "$out/rehearsal.log" | head -n 1)"
-  echo "preflight: REHEARSAL NOT RUN: $rehearsal_not_run"
+  rehearsal_said="$(sed -n 's/^rehearsal: NOT RUN: //p' "$out/rehearsal.log" | head -n 1)"
+  echo "preflight: REHEARSAL NOT RUN: $rehearsal_said"
+  rehearsal_said="REHEARSAL NOT RUN ($rehearsal_said)"
+elif (( rehearsal_code == 4 )); then
+  held="$( (( rehearsal_warn )) && echo ", known to the coordinator (--rehearsal=warn)")"
+  rehearsal_said="REHEARSAL DIFFERS$held"
+  echo "preflight: WARN: REHEARSAL DIFFERS: every step ran, and a step gives other results on another run$held ($out/rehearsal.log):"
+  rehearsal_lines
+elif (( rehearsal_warn )); then
+  rehearsal_said="REHEARSAL FAILED, held as a warning"
+  echo "preflight: WARN: REHEARSAL FAILED, held as a warning (--rehearsal=warn, the coordinator's override; $out/rehearsal.log):"
+  rehearsal_lines
 else
   status=1
   echo "preflight: FAILED: the rehearsal bake ($out/rehearsal.log):"
-  grep -vE '^rehearsal: (known|note): ' "$out/rehearsal.log" | tail -n 14 | sed 's/^/preflight:   /'
+  rehearsal_lines
 fi
 if wait "$python_pid"; then
   echo "preflight: python: ${#modules[@]} modules passed ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
@@ -145,6 +166,6 @@ else
   tail -n 1 "$out/python-runner.log" | sed 's/^/preflight:   /'
 fi
 wall=$(( $(date +%s) - began ))
-notice="${sides_not_run:+; SIDES PROBE NOT RUN ($sides_not_run)}${sides_layout:+; sides: $sides_layout}${rehearsal_not_run:+; REHEARSAL NOT RUN ($rehearsal_not_run)}"
+notice="${sides_not_run:+; SIDES PROBE NOT RUN ($sides_not_run)}${sides_layout:+; sides: $sides_layout}${rehearsal_said:+; $rehearsal_said}"
 if (( status == 0 )); then echo "preflight: PASSED in $wall s$notice; logs in $out"; else echo "preflight: FAILED in $wall s$notice; logs in $out"; fi
 exit "$status"
