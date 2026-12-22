@@ -65,3 +65,7 @@ The Log level is set by `#level` (ADR 0304 items 1-2); `#reaction` keeps zone, c
 ## Refresh 2026-12-22
 
 The block is over. FEAT.457 (its slice 3) is superseded by ADR 0302, and FEAT.541 (event rules) is no condition for listing the shipped reactions. The "Next action" can start as written. It would also carry FEAT.395 (heard group calls as a shipped action), whose code still sits in group_calls.gd.
+
+## New lead 2026-12-22
+
+Taken over from the session "Client" by the session "UX & UI track: finish and land" (edit machine), at the word of the user. The work is on merge/client-1222 @ cd504c9ae9, not final; 407759b05b is not to be landed. Fresh reviews per ticket run now; the full Godot run follows about 16:00.
