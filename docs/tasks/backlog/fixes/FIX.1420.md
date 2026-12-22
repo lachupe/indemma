@@ -68,3 +68,7 @@ fix/settings-rules-1222 @ 08ca1b662a: saving is one job on the writer thread (Ru
 ## Second look 2026-12-22
 
 One fault left: a rule changed while a save runs can be lost when the rules are read again meanwhile (review-1420b.md, finding 2). In repair.
+
+## Note 2026-12-22
+
+Repaired after the second review: held edits are carried over every replaced file, a restored file is a byte copy, Edit asks the engine for the rule as it is now. Branch fix/settings-rules-1222 @ 6030f60d08, two reviews done, tests queued.
