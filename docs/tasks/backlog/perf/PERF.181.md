@@ -6,10 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "see the ticket's acceptance"}
 topic_plan: "docs/plan/shader-track.md"
-fast_check: "see the ticket"
-deep_check: "the Shaders track's laptop batch"
+verification: {"visual": "The rock floor of room 5615 before and after, the same view, for the user's look; ns per pixel of the rock floor on the weak chip and the RTX before and after"}
+fast_check: "shader_compile_smoke on the three renderers"
+deep_check: "5615 picture pair for the user's look; glbench before and after"
 ---
 
 # PERF.181 — Rock floor: 55 noises a pixel replaced by a precomputed tiling layer in the ground arrays
@@ -35,6 +35,8 @@ Fact and owner: `tools/facts.py who rock_floor` (the floor shaders and the groun
 ## Validation
 
 Fast: ground array tests, shader_compile_smoke. Deep: 5615 pictures and GPU time in the Shaders track's laptop batch.
+
+Capture rooms: 5615
 
 ## Decisions and evidence
 
