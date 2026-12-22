@@ -15,36 +15,36 @@ deep_check: "the ticket, landing, board, acceptance and records tests, and a dry
 # FEAT.721 — Ticket kind BAKE for bake speed and bake quality, and a rename that keeps the old ids working
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22, in the Bake session: "I'd say, rename all bake performance tickets to BAKE, and tell orga session to add one moreticket category to the board. Everything that is only concerned with bake speed and bake quality, not runtime."
+Outcome: the kind `bake` in every ticket tool, one owner of the kinds and the id pattern, one resolver of former ids, and the command `task_index.py rename`.
+Excluded: the renaming itself (the Bake session, list <storage>/bake-review-1221/BAKE-TICKETS.md) and the draft names BAKE.1 to BAKE.22 in code.
+Depends on: FIX.1412 (the closing rule; the branch starts from it)
+Constraints: ADR 0522, ADR 0521 (closing), ADR 0519 (records on ledger, tools write every state).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: no registry fact (process tool); the owner is tools/ticket_ids.py.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `new --kind=bake` gives BAKE.101 or higher; the board, the acceptance page and the release notes draft show the kind.
+- BAKE.1 to BAKE.22 are read as tickets nowhere.
+- A renamed ticket is found by its old id in every command, in a `Fixes:` trailer at the landing and on the board, with its events.
+- `rename` publishes one commit or nothing; its dry run writes and reserves nothing and shows each line.
+- Quotes, dated lines, decisions and finished tickets keep the old id.
+- A BAKE ticket closes on its measured number or its named check, else says what is missing.
+- A record of an unknown kind stops no command.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_ticket_ids.py, test_task_index.py, test_closing_rule.py, test_fixes_trailer.py, test_status_board.py, test_records.py
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Trap for older checkouts, tried on a scratch copy with the tools of main 9bb3d5e71c and 59 renamed records: every command that loads tickets stops with "invalid task metadata"; the board's counts stop with KeyError 'bake'; `records.py` still syncs and publishes but rebuilds no views.
+- The 59 renames took 58 s there, one commit, 12 other records changed.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 CET
+Commit: branch feat/bake-kind-1222 (it contains feat/closing-rule-1222)
+Next action: an independent review, the landing, then the order for the switch in <storage>/orga-audit-1221/do-bakekind.md.
+Blockers / unverified: none known

@@ -86,7 +86,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0513 — Three fixed test lists: quick while working, land before hand-over, full at night](0513-three-fixed-test-lists-quick-while-working-land-before-hand-over-full.md) · accepted · tests, landing, verifier, process
 - [0515 — Sessions code, one coordinator bakes and lands in batches, bakes run at 13:00 and 22:00](0515-sessions-code-one-coordinator-bakes-and-lands-in-batches-bakes-run-at.md) · accepted · process, landing, bake
 - [0511 — A ticket names its proof first, is judged on the whole room, reviewed by a fresh agent and closed on evidence](0511-a-ticket-names-its-proof-first-is-judged-on-the-whole-room-reviewed-by.md) · accepted, revised in part by 0521 · tickets, verify, acceptance, process, agents
-- [0521 — One rule closes a ticket: an independent review that names its check, a PERF number, or the user's own dated words](0521-one-rule-closes-a-ticket-an-independent-review-that-names-its-check-a.md) · accepted · tickets, verify, acceptance, process, tooling
+- [0521 — One rule closes a ticket: an independent review that names its check, a PERF number, or the user's own dated words](0521-one-rule-closes-a-ticket-an-independent-review-that-names-its-check-a.md) · accepted, revised in part by 0522 · tickets, verify, acceptance, process, tooling
+- [0522 — A ticket about how the bake runs is a BAKE ticket, and a former id finds the ticket that holds it now](0522-a-ticket-about-how-the-bake-runs-is-a-bake-ticket-and-a-former-id-find.md) · accepted · tickets, bake, process, tooling
 - [0507 — Fresh agents by job, defined once as typed workers, loading only what the job needs](0507-fresh-agents-by-job-defined-once-as-typed-workers-loading-only-what-th.md) · accepted · process, agents, skills, sessions, tooling
 - [0519 — Records live on the ledger branch, tools write every state, and pickup names who is working](0519-records-live-on-the-ledger-branch-tools-write-every-state-and-pickup-n.md) · accepted · process, tickets, sessions, landing, tooling
 - [0516 — Every project message goes on the board, to one session, and wakes its reader](0516-every-project-message-goes-on-the-board-to-one-session-and-wakes-its-r.md) · accepted · process, sessions, tooling
@@ -340,7 +341,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498
 - **assets**: 0181, 0208, 0254, 0274, 0341, 0457, 0485, 0489
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0041, 0049, 0050, 0051, 0070, 0080, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0421, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518
+- **bake**: 0017, 0033, 0041, 0049, 0050, 0051, 0070, 0080, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0421, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522
 - **blue-mountains**: 0087, 0479, 0490
 - **bridges**: 0332, 0506
 - **bugs**: 0019
@@ -424,7 +425,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **pictures**: 0070
 - **placement**: 0133, 0151, 0163, 0210, 0425, 0498
 - **privacy**: 0250, 0296, 0438
-- **process**: 0019, 0021, 0022, 0025, 0027, 0029, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0137, 0139, 0140, 0143, 0149, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0285, 0290, 0294, 0306, 0340, 0345, 0353, 0358, 0365, 0366, 0367, 0371, 0374, 0378, 0379, 0386, 0390, 0391, 0392, 0400, 0409, 0411, 0412, 0418, 0421, 0436, 0437, 0441, 0442, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521
+- **process**: 0019, 0021, 0022, 0025, 0027, 0029, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0137, 0139, 0140, 0143, 0149, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0285, 0290, 0294, 0306, 0340, 0345, 0353, 0358, 0365, 0366, 0367, 0371, 0374, 0378, 0379, 0386, 0390, 0391, 0392, 0400, 0409, 0411, 0412, 0418, 0421, 0436, 0437, 0441, 0442, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521, 0522
 - **profile**: 0319, 0486
 - **project**: 0192
 - **props**: 0055, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395
@@ -466,8 +467,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **terrain**: 0439
 - **tests**: 0021, 0025, 0032, 0037, 0049, 0063, 0070, 0080, 0137, 0149, 0173, 0212, 0223, 0285, 0290, 0371, 0378, 0409, 0436, 0450, 0471, 0490, 0513, 0518
 - **theme**: 0301, 0341, 0342, 0489
-- **tickets**: 0222, 0294, 0296, 0306, 0345, 0358, 0365, 0370, 0371, 0379, 0400, 0441, 0448, 0509, 0511, 0519, 0521
-- **tooling**: 0022, 0143, 0173, 0193, 0196, 0197, 0198, 0366, 0390, 0391, 0392, 0400, 0411, 0412, 0418, 0437, 0441, 0442, 0457, 0474, 0475, 0477, 0507, 0509, 0510, 0512, 0516, 0517, 0519, 0521
+- **tickets**: 0222, 0294, 0296, 0306, 0345, 0358, 0365, 0370, 0371, 0379, 0400, 0441, 0448, 0509, 0511, 0519, 0521, 0522
+- **tooling**: 0022, 0143, 0173, 0193, 0196, 0197, 0198, 0366, 0390, 0391, 0392, 0400, 0411, 0412, 0418, 0437, 0441, 0442, 0457, 0474, 0475, 0477, 0507, 0509, 0510, 0512, 0516, 0517, 0519, 0521, 0522
 - **tools**: 0220
 - **transcript**: 0433
 - **trees**: 0432, 0440, 0503

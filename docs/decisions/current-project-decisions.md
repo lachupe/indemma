@@ -18,6 +18,7 @@ Check the ticket and later decisions before reopening an old item.
   tickets waiting on pictures; the user looks at the doubtful ones in batches (0417).
 - A landed ticket closes on one independent review from before the landing and the check it names, with pictures only where
   the request stored a camera, a PERF ticket on its number. The user's own dated word closes any ticket (0521).
+- How the bake runs (speed, steps, checks, faults) is ticket kind BAKE, from BAKE.101 on; a former id finds its renamed ticket (0522).
 - Discussion stays with the topic lead, who keeps one ledger plan with the outcome and next proof and checks it at resume,
   steering, dispatch, landing and review (0448).
 - Who bakes and lands, and when: 0515. Gates and test lists: 0513. Package mechanics: 0517. What a test may
