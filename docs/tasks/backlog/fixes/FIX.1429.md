@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding 2026-12-22 (read only, nothing run)
+
+Found by the session "Wrapping up", which reports that it asked the user "May a session read the wiki and MumeDB importer scripts for FIX.1429?" and that the user answered on 2026-12-22: "Yes, read only". It read them on origin/main. Entered here by the FEAT.718 session, which did not read the importers itself. - `tools/import_item_stats.py` line 61 (the wiki importer) puts the project's personal email address into `USER_AGENT`, and `fetch_wiki()` sends it to docs.mume.org for the pages Armour and Weapon. It goes out only with `--wiki` when a page is not in the cache, or with `--refresh`. - `tools/import_mumedb.py` names no address and no person. `tools/import_mobs.py`, `tools/finds.py` and `tools/release/publish.py` are clean too. - Fix proposed, not made: a generic client name without an address, as in `tools/import_mobs.py`. It waits on the user's answer. - Until then do not run `import_item_stats.py --wiki`: neither machine has its default cache folder, so it would send the address.
