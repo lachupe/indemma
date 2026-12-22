@@ -188,7 +188,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | store `world_edges.world`, way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
 | 8s | ways seated | Python (`bake/layout_py`) | ~290 s | the final world files; store answered edge kinds, `people`, `layout_stair`, rooms, shell, props, stage kinds | store `seat.baked_*`, `way_ground_seat`, `way_height` |
 | 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, 7s's receipt book | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
-| 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file but `cave_shell.bin`, 8w, 2p/3l files; props, `shell_room` | `found_land.json`, `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
+| 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file but 7k's, 8w, 2p/3l files; props, `shell_room` | `found_land.json`, `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
 | 8o | ground owners | Python | 5 s | world files; store `world_edges.world`, baked layout | `ground_owners.json.gz` **E** |
 | 8i | land inputs | Python | 10-13 s | world files; store baked layout | `land_inputs.bin` **E**; store tiles |
 | 8x | layout export | Python | 8-10 s | store baked layout | `layout.var`, `room_rows.bin` **E**; store `baked_export` |

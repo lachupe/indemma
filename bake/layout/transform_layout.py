@@ -86,7 +86,7 @@ def run_step(store, map_path, input_dir, out, say=print, state=None):
             props = pieces.rooms_of(tx)
             people = people_pieces.doc_of(tx)
             front = stair_pieces.ids_of(tx, ids)
-            shell = shell_members.record_of(tx)["rooms"]
+            shell = shell_members.rooms_of(tx)
         state = produce(map_path, input_dir, out, props, people, front, shell)
     counts = put(store, state)
     say("layout: %d pieces of %d rooms; %d changed, %d the same, %d removed" % (

@@ -181,7 +181,7 @@ def laid_out(store, map_folder, land, edges=None, say=print, stage=baked_layout.
         props = pieces.rooms_of(tx)
         people = people_pieces.doc_of(tx)
         front = stair_pieces.ids_of(tx, {k: str(i) for i, k in keys_mod.overlay_keys(room_reading.load(map_folder)).items()})
-        shell = shell_members.record_of(tx)["rooms"]
+        shell = shell_members.rooms_of(tx)
     made = solve.land_step(mode, map_folder, land, props, people, front, edges=edges, shell=shell)
     state = baked_ways(made)
     counts = put(store, state, stage)
