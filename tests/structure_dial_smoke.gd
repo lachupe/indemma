@@ -19,6 +19,20 @@ extends "res://tests/test_support.gd"
 
 var failed: bool = false
 
+class NorthInTwoParts extends SidePieces:
+	const WAY: String = "home:north|lane:south"
+	const PAST: String = "rest:north/home#0"
+
+	func _init() -> void:
+		loaded = true
+		edges = [WAY, PAST]
+		edge_index = {WAY: 0, PAST: 1}
+		closed = PackedByteArray([1, 1])
+		rests = {PAST: [1.5, 2.5]}
+
+	func key_of(_ways: BakedEdges, id: String, side: int) -> String:
+		return WAY if id == "home" and side == 1 else ""
+
 func run() -> void:
 	class_rule()
 	size_rule(DistanceDial.numbers())
@@ -30,6 +44,7 @@ func run() -> void:
 	await khuzur_portal_rule()
 	house_wall_rule()
 	wall_tile_rule()
+	ground_frame_rule()
 	glazed_bays()
 	sentry_box()
 	house_skirt_rule()
@@ -275,6 +290,30 @@ func wall_tile_rule() -> void:
 					reference = actual
 					frame = headers
 				check(actual == reference and headers == frame, edge + " grade and adjacent room type cannot move either face or its doorway")
+
+func ground_frame_rule() -> void:
+	var town := hillside_town()
+	town.layout.take_grounds({"home": {"f": 0.0}, "lane": {"f": 0.0}})
+	town.layout.rects.sizes["home"] = Vector2(2.0, 1.0)
+	town.layout.rects.centres["home"] = Vector2(1.5, 0.0)
+	town.layout.rects.centres["lane"] = Vector2(1.0, 1.0)
+	town.set_meta(BakedEdges.HELD, BakedEdges.new())
+	town.set_meta(&"way_records", WayRecords.new())
+	var wall := {"spans": [{"kind": "wall", "from": -8.0, "to": 8.0}], "way": {}}
+	var beam := {"key": "north/rail", "part": "sill_beam", "shape": "box", "role": "exterior", "origin": [0.0, 1.0, 0.0], "size": [30.0, 0.3, 0.3], "material": "timber"}
+	var plan := {"family": "timber_house", "miniature_ground": [beam], "frames": {"home": {"north": {"way": [], "out": 0.0, "rows": [0]}}}}
+	town.derived_set(BuildingIndex.PLANS, &"current", {"owners": {"home": "home"}, "sockets": {"home": Vector2(0.0, 4.6)},
+		"finishes": {"home": {"material": "plank", "lining": "plaster", "colour": "4e8a4e", "offset": [0.0, 0.0], "plan": plan}},
+		"courses": {NorthInTwoParts.WAY: wall, NorthInTwoParts.PAST: wall}})
+	var tile := Node3D.new()
+	SideKitDraw.new().build(NorthInTwoParts.new(), tile, {"groups": {NorthInTwoParts.WAY: {}, NorthInTwoParts.PAST: {}}, "lines": {}, "locals": {}}, town)
+	check_eq(tile.get_child_count(), 2, "Both parts of the side have their wall")
+	var framed: Array[Node] = tile.get_children().filter(func(holder: Node) -> bool: return holder.has_node("GroundFrame"))
+	check_eq(framed.size(), 1, "A side in two parts has one ground frame")
+	if not framed.is_empty():
+		var frame := framed[0].get_node("GroundFrame") as MeshInstance3D
+		check(absf(frame.get_aabb().get_center().x - 1.5 * Grid.SIZE) < 0.01, "The ground frame stands on the middle of the house, not of the part that holds it")
+	tile.free()
 
 func board_rule() -> void:
 	var tool := SurfaceTool.new()
