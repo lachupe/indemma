@@ -5,7 +5,7 @@ from bake.land.arda import heights_of
 from bake.land.room_heights import exit_edges, flat_clusters, main_body
 from bake.land.story import STORY_CAP
 from bake.shared import snapshots, stage_clocks
-from bake.shared.common import env, log
+from bake.shared.common import log
 from bake.side_plan import side_hand
 from bake.sockets import gem_nodes
 
@@ -77,8 +77,6 @@ def solve_stage(ctx):
         height_report["story"] = story_solved
         log("  the story's solve, by window: %s; %d rooms stopped at the cap (%.1f)" % (", ".join(
             "%s %d moved" % (name, row["moved"]) for name, row in story_solved["by_window"].items()), len(story_solved["capped"]), STORY_CAP))
-        if env("BAKE_STOP_AFTER") == "story":
-            return 0
     log("  %d rooms, steps median %.2f p99 %.2f (%.0fs)" % (height_report["rooms"], height_report["steps"]["median"],
                                                           height_report["steps"]["p99"], time.time() - started))
     log("baking the textures")
@@ -100,7 +98,7 @@ def solve_stage(ctx):
         follow_share=heights.get("follow_share", 0.97), grid=grid, small=small_pixels, sea=sea, curve=curve)
     mark("solve")
     (ctx.heights, ctx.curve, ctx.prior, ctx.shaping, ctx.body, ctx.left_out, ctx.in_spaces, ctx.layer, ctx.story,
-     ctx.id_of_key, ctx.height, ctx.neighbours, ctx.height_report, ctx.solve, ctx.texels, ctx.width, ctx.rows, ctx.spaces,
+     ctx.height, ctx.neighbours, ctx.height_report, ctx.solve, ctx.texels, ctx.width, ctx.rows, ctx.spaces,
      ctx.land_inputs) = (
-        heights, curve, prior, shaping, body, solve_out, begun.in_spaces, layer, story, begun.id_of_key, height, neighbours,
+        heights, curve, prior, shaping, body, solve_out, begun.in_spaces, layer, story, height, neighbours,
         height_report, solve, texels, width, rows, spaces, land_inputs)

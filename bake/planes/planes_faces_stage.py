@@ -911,7 +911,7 @@ def contract(pf, world, keep=None, say=print):
             "water_rooms_bed_over_their_water": sorted(dry_over, key=lambda row: -row[1])}
 
 
-def in_a_process(args, planes_dump, footprints, readings_path):
+def in_a_process(args, planes_dump, footprints):
     """The planes stage (planes_faces_stage.main(--bake)) in a fresh Python process, as `--from-stage planes` runs it (FEAT.107): its
     tiles' forked processes and its passes ran about half as fast again inside the bake's own process, which holds every stage's
     arrays and objects by then. It reads only the world folder, the surface's inputs and these arguments; this bake's snapshot run
@@ -928,9 +928,7 @@ def in_a_process(args, planes_dump, footprints, readings_path):
             env["MUME_BAKE_SNAPSHOT_RUN"] = snapshots.ACTIVE.path
         from bake.shared import step_record
         command = step_record.command("bake.planes.planes_faces_stage", args.out, "--inputs", planes_dump, "--map", args.map,
-                                      "--block", "misty" if args.planes_faces == "misty" else "all", "--bake", "--footprints", foot)
-        command += ["--readings", readings_path] if readings_path else []
-        command += ["--statements", args.statements]
+                                      "--block", "misty" if args.planes_faces == "misty" else "all", "--bake", "--footprints", foot, "--readings", "store")
         command += tile_keep.planes_flags(args)
         sys.stdout.flush()
         sys.stderr.flush()

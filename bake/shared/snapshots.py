@@ -4,7 +4,7 @@ a fix loop reruns only the stages after the one it changes, and a land fault is 
 `world_bake.py --snapshots` writes, into <storage>/bake-runs/<when>-<label>/ (MUME_BAKE_RUNS moves it):
 - run.json: the command line, the commit, the inputs' sums (bake/shared/manifest.py), the snapshots in order;
 - NN-<stage>/ after each stage: summary.json (stage, seconds, the fields it set and their sizes, the height field's shape and range),
-  height.npz (the stage's height field: Arda's level after fit, the prior after solve, the coarse land after land, the fine grid
+  height.npz (the stage's height field: Arda's level after fit, the coarse land after heights, the fine grid
   after fine_field, write and planes) and ctx.pkl (the BakeContext without its args and fine grid; not after planes). The write
   snapshot also keeps world/, the written folder as the planes stage found it; the fine_field one the surface's inputs
   (surface_inputs.pkl), which the planes stage reads;
@@ -33,7 +33,7 @@ import numpy as np
 from bake.shared import paths as store_paths
 
 # the stages world_bake.py runs, in order (STAGES); --from-stage takes any but the first
-ORDER = ("read", "fit", "solve", "land", "fine_field", "write", "planes")
+ORDER = ("read", "fit", "heights", "fine_field", "write", "planes")
 SKIP_FIELDS = ("args", "fine", "planes_dump")
 ACTIVE = None                       # the run of this process (probe() writes into it)
 
@@ -122,7 +122,7 @@ def _array(value, rows=None, width=None):
 
 
 def field_of(ctx, stage):
-    """(key, array) of the height field `stage` left: the fine grid where there is one, else the coarse land, the prior, Arda's level."""
+    """(key, array) of the height field `stage` left: the fine grid where there is one, else the coarse land, Arda's level."""
     if stage == "planes":
         from bake.shared.world_io import WorldFolder
         return "fine", WorldFolder(ctx.args.out).fine
@@ -130,8 +130,6 @@ def field_of(ctx, stage):
         return "fine", np.asarray(ctx.fine)
     if getattr(ctx, "surface", None) is not None:
         return "land", _array(ctx.surface, ctx.rows, ctx.width).astype(np.float32)
-    if getattr(ctx, "prior", None) is not None:
-        return "prior", _array(ctx.prior, ctx.rows, ctx.width).astype(np.float32)
     if getattr(ctx, "arda", None) is not None and isinstance(ctx.arda, dict) and ctx.arda.get("level") is not None:
         return "arda_level", _array(ctx.arda["level"])
     return None, None
@@ -309,7 +307,7 @@ def probe_world(name, world, note=None):
     ACTIVE.probe(name, as_folder(world).fine, note)
 
 
-RUN_FLAGS = ("--snapshots", "--snapshot-label", "--out", "--from-stage", "--snapshot-run", "--surface-dump", "--preview")
+RUN_FLAGS = ("--snapshots", "--snapshot-label", "--out", "--from-stage", "--snapshot-run", "--surface-dump")
 
 
 def same_flags(argv):

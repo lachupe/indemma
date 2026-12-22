@@ -10,6 +10,8 @@ class Held(dict):
     any dict; a key outside `reach` was left out, and asking for it in any way stops the run. Walking it and its length give what it holds;
     `dict(held)` is a plain dict, a copy is a Held."""
 
+    left_out = "the problem of a height window holds nothing of %s in its %s: it was left out"
+
     def __init__(self, what, source, reach):
         super().__init__((key, value) for key, value in source.items() if key in reach)
         self.what = what
@@ -23,7 +25,7 @@ class Held(dict):
             return True
         if key in self.absent:
             return False
-        raise NotHeld("the problem of a height window holds nothing of %s in its %s: it was left out" % (key, self.what))
+        raise NotHeld(self.left_out % (key, self.what))
 
     def __contains__(self, key):
         return self._asked(key)
@@ -44,10 +46,19 @@ class Held(dict):
         return _held_again, (type(self), self.what, {key: value for key, value in self.entries()}, self.absent)
 
     def _refuse(self, *_args, **_kwargs):
-        raise TypeError("the %s of a height window's problem are not to be changed" % self.what)
+        raise TypeError("the %s are not to be changed" % self.what)
 
     __setitem__ = __delitem__ = __ior__ = __or__ = __ror__ = _refuse
     pop = popitem = setdefault = update = clear = _refuse
+
+
+class HandedOn(Held):
+    """A Held of what step 5h hands on to step 5 (bake/land/heights_pieces.py): asking for a part it does not hand on stops step 5 with its name."""
+
+    left_out = "step 5h hands on no %s in its %s: put it in bake/land/heights_pieces.py"
+
+    def __init__(self, what, source, reach=None):
+        super().__init__(what, source, source.keys() if reach is None else reach)
 
 
 class Asked(Held):

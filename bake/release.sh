@@ -206,6 +206,8 @@ while IFS=$'\t' read -r tag title line; do
   case "$tag" in 2|2p|props|3l|3|3r) words+=(--no-ingest) ;; esac
   step "$tag" "$title" "${words[@]}"
 done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$work")
+mapfile -t command < <(python3 -m bake.recipe heights "--map=$map" "--arda=$arda" "--out=$(out_of 5h)")
+step 5h "the heights of the rooms and the coarse land" "${command[@]}"
 bake_command 5 release-land "--out=$(out_of 5)"
 step 5 "the land, laid once, and the pieces later steps read of it" "${command[@]}"
 step 6e "edges on the land (the edge table's land-dependent sides answered)" python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=land --ingested

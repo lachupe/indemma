@@ -2,7 +2,7 @@
 window (the block grown by HALO_CELLS), so an edit moves only the blocks whose windows hold the edited room.
 
 A bake solves the windows once a pass (the story's trial passes, then the real one), each pass on other values, so each pass keeps its
-windows as pieces of its own step (step_of(): `solve_regions.land.<pass>`, the pass named by land_pieces.pass_of(), kind
+windows as pieces of its own step (step_of(): `solve_regions.heights.<pass>`, the pass named by heights_pieces.PASSES, kind
 `<step>.window`, key the block): a pass reads back what the same pass of the bake before left, never another pass's piece. What a kept window
 hangs on, and what is read back, is bake/land/window_pieces.py's. Each window names the code set of its own solve (kind `<step>.code`,
 bake/shared/code_ran.py keep()); one read back hands that code and its files to the records running.
@@ -18,9 +18,9 @@ import os
 import weakref
 
 from bake.inputs.rect_points import drawn_cell
-from bake.land import land_pieces, window_pieces
+from bake.land import heights_pieces, window_pieces
 from bake.land.window_solve import STORY_PER_ROOM
-from bake.shared import code_ran, tile_keep
+from bake.shared import code_ran
 
 REGION_CELLS = 128
 HALO_CELLS = 64
@@ -53,9 +53,9 @@ def window_body(rooms, body, block):
 RUNNER = "solve_regions"
 
 
-def step_of(args):
-    """The store step of this pass's windows, or None (no --tile-pieces: every window solved, none kept)."""
-    return "%s.%s.%s" % (RUNNER, tile_keep.STAGE, land_pieces.pass_of(args)) if getattr(args, "tile_pieces", False) else None
+def step_of(pass_name):
+    """The store step of the windows of the pass `pass_name` of step 5h, or None for a pass that keeps no pieces (every window solved)."""
+    return heights_pieces.WINDOWS_STEP % pass_name if pass_name else None
 
 
 def kind_of(step):
@@ -135,8 +135,8 @@ class Regions:
 
 
 def begun(ctx, rooms, body, prepare, completed):
-    """This pass's Regions; with --tile-pieces its windows are pieces of the bake store."""
-    step = step_of(ctx.args)
+    """This pass's Regions; those of a named pass keep their windows as pieces of the bake store."""
+    step = step_of(ctx.pass_name)
     if step is None:
         return Regions(prepare, completed, ctx, rooms, body)
     from bake.shared.store import Store, store_path

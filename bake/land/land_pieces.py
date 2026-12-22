@@ -6,27 +6,18 @@ The user (2026-12-05): "Transformers shall be allowed to read inputs they need a
 start clean, from clean inputs."
 
 StepPieces(step) is surface_pieces.Pieces' interface (kept, live_key, put, done) for any step, its kinds `<step>.<name>`:
-  - the coarse land stage (bake.land.land_stage): step `land.land.<pass>` (pass `real`, or `trial-a` / `trial-b` for the story's trial passes
+  - the coarse land stage (bake.land.land_stage): step `land.heights.<pass>` (pass `real`, or `trial-a` / `trial-b` for the story's trial passes
     without and with the shifts of one before, so the passes never take each other's pieces away), kind `<step>.area`, key the relief area's name (relief_land.relief_land_kept()). The stage itself is computed in every
     pass and keeps no result (ADR 0289).
   - water_verdict.sheet_beds(pieces=StepPieces(...)): its tiles as kind `<step>.sheet` (a step of its own, as the planes join's).
 """
 from __future__ import annotations
 
-from bake.shared import tile_keep
+from bake.land import heights_pieces
 
-
-def pass_of(args):
-    """Which pass of a bake this is: `real`, or the story's trial pass without (`trial-a`) or with (`trial-b`) the shifts of one before.
-    Every step that runs once a pass names its pieces by it (step_of() here, solve_regions.step_of())."""
-    if getattr(args, "story_shifts_only", False):
-        return "trial-b" if getattr(args, "story_shifts", None) else "trial-a"
-    return "real"
-
-
-def step_of(args):
-    """The coarse land stage's step for this pass, or None (no --tile-pieces: every part computed)."""
-    return "land.%s.%s" % (tile_keep.STAGE, pass_of(args)) if getattr(args, "tile_pieces", False) else None
+def step_of(pass_name):
+    """The coarse land stage's step for the pass `pass_name` of step 5h (heights_pieces.PASSES), or None for a pass that keeps no pieces."""
+    return heights_pieces.AREAS_STEP % pass_name if pass_name else None
 
 
 class StepPieces:
@@ -84,7 +75,7 @@ class StepPieces:
         return counts
 
 
-def of(args, store=None):
+def of(pass_name, store=None):
     """The coarse land stage's StepPieces for this pass, or None."""
-    step = step_of(args)
+    step = step_of(pass_name)
     return StepPieces(step, store) if step else None

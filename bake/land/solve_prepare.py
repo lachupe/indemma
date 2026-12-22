@@ -2,18 +2,16 @@ from __future__ import annotations
 
 import collections
 import dataclasses
-import json
 import math
 import os
-import sys
 
 from bake.inputs.rect_points import drawn_at, drawn_cell
 from bake.inputs.way_in import way_in_of
 from bake.land import house_solve, land_lay, landform_field, settle_rows, solve_regions, water_falls
 from bake.land.area_solve import drops_across
 from bake.land.held import Asked, Held, LeftOut
-from bake.land.knowledge import LAYER_DEFAULTS, load_layer
-from bake.land.readings import READINGS_DEFAULTS, load_reading_facts, off_the_land, readings_settings
+from bake.land.knowledge import load_layer
+from bake.land.readings import load_reading_facts, off_the_land, readings_settings
 from bake.land.room_heights import occupied_cells
 from bake.land.story import overlay_ids, story_begin
 from bake.land.window_solve import Problem
@@ -22,6 +20,7 @@ from bake.shared.common import PROJECT, WATERY, log
 from bake.side_plan import side_hand
 from bake.sockets import gem_nodes
 
+PANDORA_AREAS = os.path.join(PROJECT, "data", "world", "pandora_areas.json")
 AROUND = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
 ROOM_FIELDS = ("x", "y", "z", "rect", "terrain", "natural", "name", "desc", "area", "exits")
 STATEMENT_FIELDS = ("id", "kind", "rooms", "union", "anchor", "by_at_most")
@@ -41,7 +40,6 @@ class Begun:
     beds: dict
     stand_in: dict
     solve_body: set
-    id_of_key: dict | None
     story: dict | None
     readings: dict | None
     land: landform_field.Land
@@ -65,24 +63,13 @@ class Beside:
 def begin(ctx, body, clock):
     """Everything the heights of `body` are solved from (Begun). Puts the gems' beds into `ctx.rooms` and moves a house's roof and cellar rooms there."""
     args, recipe, rooms, spaces = ctx.args, ctx.recipe, ctx.rooms, ctx.spaces
-    if spaces is None:
-        sys.exit("cannot read the spaces of %s (--spaces FILE)" % args.spaces)
     left_out = set()
     for space in spaces.values():
         left_out |= space["rooms"]
     log("  %d spaces stand in the world, holding %d rooms" % (len(spaces), len(left_out)))
     log("solving room heights")
-    wanted = None if args.areas is None else [name for name in args.areas.split(",") if name and name != "none"]
-    for item in args.set:
-        name, _, value = item.partition("=")
-        area_name, _, setting = name.partition(".")
-        if setting not in LAYER_DEFAULTS:
-            sys.exit("--set: the knowledge layer has no setting %r" % setting)
-        recipe.setdefault("facts", {}).setdefault("areas", {}).setdefault(area_name, {})[setting] = _value(value)
-    layer = load_layer(rooms, args.map, wanted, {"areas": args.pandora_areas, "hand": args.facts_hand}, recipe)
-    drafts = [area["name"] for area in layer["areas"] if area["draft"]]
-    if drafts and os.path.realpath(args.out) == os.path.realpath(os.path.join(PROJECT, "data", "world")):
-        sys.exit("%s is a draft: its land is never written into data/world; name another --out" % ", ".join(drafts))
+    facts_hand = hand_layer_files.path_of("facts")
+    layer = load_layer(rooms, args.map, None, {"areas": PANDORA_AREAS, "hand": facts_hand}, recipe)
     in_spaces = set(left_out)
     left_out |= layer["absent"]
     keys_of = overlay_ids(rooms, args.map)
@@ -90,54 +77,35 @@ def begin(ctx, body, clock):
     way_in = way_in_of(solve_spaces)
     beds, stand_in, solve_body = gem_nodes.enter(rooms, solve_spaces, body, solve_out, log)
     clock.lap("layer")
-    land = landform_field.load(args.out)
-    story = None
-    if not args.no_story:
-        settled = settle_rows.solve_part(getattr(ctx, "settle", None))
-        falls = [(f["top"], f["foot"], f["drop"], f["basis"]) for f in water_falls.bake_water_falls(rooms, keys_of)]
-        story = story_begin(rooms, solve_body, solve_out, args.statements, hand_layer_files.OVERLAYS, keys_of, settled.get("decided"),
-                            settled.get("fall_cells") or [], falls, [t["members"] for t in land.canyons], stand_in=stand_in, way_in=way_in,
-                            under_rivers=settled.get("under_rivers") or set())
-        if settled:
-            story["settle_floors"] = settled["floors"]
-        log("  the story: %d ways up and down in the world frame (%d stacked), %d rooms off storey 0 for a reason, %d put on storey 0, "
-            "%d statements, %d chasm edges, %d waterfall edges, %d elevation steps (%d unpaired); %d rooms squeezed into halves, %d kept for an occupied cell" % (
-                len(story["links"]), story["stacked_links"], len(story["storeys"]), len(story["dropped"]), len(story["statements"]),
-                story["fall_edges"], len(story["water_fall_edges"]), story["clues"],
-                len(story["unpaired"]), len(story["squeezed"]), len(story["occupied"])))
+    land = landform_field.load(ctx.objects)
+    settled = settle_rows.solve_part(getattr(ctx, "settle", None))
+    falls = [(f["top"], f["foot"], f["drop"], f["basis"]) for f in water_falls.bake_water_falls(rooms, keys_of)]
+    story = story_begin(rooms, solve_body, solve_out, hand_layer_files.path_of("heights"), hand_layer_files.OVERLAYS, keys_of, settled.get("decided"),
+                        settled.get("fall_cells") or [], falls, [t["members"] for t in land.canyons], stand_in=stand_in, way_in=way_in,
+                        under_rivers=settled.get("under_rivers") or set())
+    if settled:
+        story["settle_floors"] = settled["floors"]
+    log("  the story: %d ways up and down in the world frame (%d stacked), %d rooms off storey 0 for a reason, %d put on storey 0, "
+        "%d statements, %d chasm edges, %d waterfall edges, %d elevation steps (%d unpaired); %d rooms squeezed into halves, %d kept for an occupied cell" % (
+            len(story["links"]), story["stacked_links"], len(story["storeys"]), len(story["dropped"]), len(story["statements"]),
+            story["fall_edges"], len(story["water_fall_edges"]), story["clues"],
+            len(story["unpaired"]), len(story["squeezed"]), len(story["occupied"])))
     log("  the knowledge layer: %s%s" % (", ".join("%s (%s%s)" % (area["name"], area["kind"], ", a draft" if area["draft"] else "")
                                                    for area in layer["areas"]) or "no area applied",
                                          "; not applied: " + ", ".join(sorted(layer["report"]["not_applied"])) if layer["report"]["not_applied"] else ""))
     clock.lap("story_begin")
-    readings = _readings(args, recipe["heights"], rooms, stand_in)
+    readings = _readings(args.map, recipe["heights"], rooms, stand_in, facts_hand)
     clock.lap("readings_load")
     return Begun(layer=layer, in_spaces=in_spaces, house_rooms=house_rooms, spaces=solve_spaces, solve_out=solve_out, way_in=way_in,
-                 beds=beds, stand_in=stand_in, solve_body=solve_body, id_of_key=None if args.no_story else keys_of, story=story,
+                 beds=beds, stand_in=stand_in, solve_body=solve_body, story=story,
                  readings=readings, land=land)
 
 
-def _value(text):
-    try:
-        return json.loads(text)
-    except ValueError:
-        return text
-
-
-def _readings(args, heights, rooms, stand_in):
-    overrides = {}
-    for item in args.readings_set:
-        key, _, value = item.partition("=")
-        if key not in READINGS_DEFAULTS:
-            sys.exit("--readings-set: heights.readings has no setting %r" % key)
-        overrides[key] = _value(value)
-    options = readings_settings(heights, overrides)
-    if args.readings == "off":
-        return None
-    if options["mode"] == "off" and "mode" not in overrides:
-        options["mode"] = "soft"
+def _readings(map_path, heights, rooms, stand_in, facts_hand):
+    options = readings_settings(heights, {})
     if options["mode"] == "off":
-        return None
-    readings = gem_nodes.rekey_facts(load_reading_facts(rooms, args.map, None, args.facts_hand, options), stand_in)
+        options["mode"] = "soft"
+    readings = gem_nodes.rekey_facts(load_reading_facts(rooms, map_path, None, facts_hand, options), stand_in)
     log("  the readings' heights in the first solve: %d facts of %s, mode %s, weight %g, anchor %g, cap %g" % (
         len(readings["facts"]), readings["report"]["file"], options["mode"], options["weight"], options["anchor"], options["cap"]))
     return readings

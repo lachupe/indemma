@@ -933,10 +933,21 @@ def ground_at(fine, box, east, north):
     return float((block[0, 0] * (1 - tx) + block[0, 1] * tx) * (1 - ty) + (block[1, 0] * (1 - tx) + block[1, 1] * tx) * ty)
 
 
-def story_floors(story, rooms, fine, fine_rooms, box, fixed=None):
+def stamped_floors(fine_rooms, fixed=None):
+    """{room: floor} of the rooms the stamp stood on the grid (`fine_rooms`) and of those it fixed over it."""
     floors = {i: float(entry["floor"]) for i, entry in fine_rooms.items()}
     for i, entry in (fixed or {}).items():
         floors[i] = float(entry["floor"])
+    return floors
+
+
+def floor_shifts(solved, floors):
+    """{room: its floor minus its solved height} where the land moved it by more than 0.01: what the next pass's inequalities allow for."""
+    return {r: round(floors[r] - solved[r], 3) for r in solved if r in floors and abs(floors[r] - solved[r]) > 0.01}
+
+
+def story_floors(story, rooms, fine, fine_rooms, box, fixed=None):
+    floors = stamped_floors(fine_rooms, fixed)
     for i, entry in story["storeys"].items():
         west, south, wide, deep = rect_of(rooms[i])
         floors[i] = ground_at(fine, box, west + wide / 2.0, south + deep / 2.0) + entry["storey"] * STORY_STOREY
@@ -1174,7 +1185,6 @@ def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
                "statements_held": sum(1 for s in statements if s["held"]), "clues": story["clues"],
                "elevation_unpaired": len(story["unpaired"]), "elevation_zero": story["elevation_zero"],
                "storey_ways_moved": len(storey_moved), "guarantees": story.get("guarantees") or []}
-    shifts = {r: round(floors[r] - story["solved"][r], 3) for r in story.get("solved", {}) if r in floors and abs(floors[r] - story["solved"][r]) > 0.01}
     # FIX.832: each `elevation` line and each `set_in` statement answered (bake/inputs/hand_receipts.py, the one writer of the receipts)
     book = hand_receipts.new_book()
     hand_receipts.elevation_receipts(book, story.get("elevation_outcomes") or [], floors)
@@ -1185,5 +1195,5 @@ def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
     lines, refused = side_hand.face_lines(hand_layer_files.OVERLAYS)          # (where room_heights() reads them for the bound)
     side_hand.face_line_receipts(book, "sides_hand.json", lines, refused, rooms, floors)
     summary["hand_receipts"] = hand_receipts.counts(book)
-    return {"shifts": shifts, "floors": floors, "seats": seats, "unmet": unmet, "statements": statements, "unstacked": unstacked_pairs(rooms, story["links"]),
+    return {"floors": floors, "seats": seats, "unmet": unmet, "statements": statements, "unstacked": unstacked_pairs(rooms, story["links"]),
             "summary": summary, "receipts": book}

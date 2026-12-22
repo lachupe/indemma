@@ -111,7 +111,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
                         by_id[bank].setdefault("ramp", {})[opposite[direction][0]] = float(np.float16(surf[bridge]))
         settled = {"settled_rooms": len(settling.ids), "touched_by_the_rules": len(result["touched"]), "fixed_floors": len(extra["fixed"])}
     # The hand's statements after the settle (keep_statements()), before the rivers' let-down, which keeps the water from rising downstream of a
-    # river room a statement takes down; not in the trial passes of --story-passes (as the `at` floors below)
+    # river room a statement takes down; not in the trial passes of step 5h (as the `at` floors below)
     kept_rows = []
     if (solved or {}).get("hand", True) and ((solved or {}).get("statement_edges") or (solved or {}).get("unions")):
         at_rows, _ = read_at_statements((solved or {}).get("statements") or hand_layer_files.path_of("heights"), rooms)
@@ -136,7 +136,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     if flows:
         settled["flow_floors_lowered"] = flows_let_down(specs, flows)
     clock.lap("flows_let_down")
-    # not in the trial passes of --story-passes (they only write the floor shifts: the hand's floors would count as the land's doing there)
+    # not in the trial passes of step 5h (they only write the floor shifts: the hand's floors would count as the land's doing there)
     hand_rows = hand_floors(specs, rooms, (solved or {}).get("statements") or hand_layer_files.path_of("heights"), (solved or {}).get("land_extras") or {"lakes": []}) if (solved or {}).get("hand", True) else []
     hand_rows = hand_rows + kept_rows
     clock.lap("hand_floors")

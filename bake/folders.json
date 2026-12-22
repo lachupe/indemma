@@ -616,6 +616,9 @@
     "bake.land.fine_stage",
     "bake.land.fit_stage",
     "bake.land.hand",
+    "bake.land.heights_pieces",
+    "bake.land.heights_report",
+    "bake.land.heights_step",
     "bake.land.held",
     "bake.land.horn_rule",
     "bake.land.horns",
@@ -674,6 +677,11 @@
       "bake.planes.planes_faces_stage"
      ]
     },
+    "heights": {
+     "python": [
+      "bake.land.heights_step"
+     ]
+    },
     "relief": {
      "python": [
       "bake.land.relief"
@@ -682,13 +690,13 @@
    },
    "rows": {
     "land": {
-     "code": "world",
+     "code": "heights",
      "data": [
       "data/props/way_shapes.json"
      ]
     },
     "solve_regions": {
-     "code": "world",
+     "code": "heights",
      "data": [
       "data/props/way_shapes.json"
      ]
@@ -699,6 +707,7 @@
    },
    "entry": [
     "bake.world_bake",
+    "bake.land.heights_step",
     "bake.land.relief"
    ]
   },

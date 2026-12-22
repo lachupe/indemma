@@ -1163,8 +1163,6 @@ def run(tag, work, command, manual_from=None, recalculate=False):
     env = dict(os.environ, BAKE_STEP_SCRATCH=tmp, MUME_MAP=_selected_map(command, work))
     if recalculate:
         env["MUME_BAKE_CALL_CACHE"] = "off"
-        if code.entry == recipe.WORLD_BAKE:
-            command = [*command, "--story-cache=off"]
     if tag not in OUTSIDE:
         env["TMPDIR"] = tmp
         env["SCRATCH"] = tmp
