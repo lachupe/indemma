@@ -17,6 +17,7 @@ branch: "perf/126-held-tree-1221"
 worktree: "mume3d-shaders-1221"
 stage_note: "Reopened 2026-12-21 (Shaders track step 1): the 5 house shaders are held on no format and the check could not see them (W1: WarmMaterials.FOLDERS is a hand list; warm_kinds_smoke only warns). Scope: every drawn shader held from the tree, a gate that fails, a run-time guard, OpenGL warms only what it draws (W4). Design: <storage>/topics/shaders-1221/step1-design.md"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-shaders-1221", "branch": "perf/126-held-tree-1221", "started": "2026-12-22T00:25:21Z"}
+worker_size: "large"
 ---
 
 # PERF.126 — Warm-up held set: hold the 17 unheld shader files, expire walk kinds, stop the per-machine record feeding
