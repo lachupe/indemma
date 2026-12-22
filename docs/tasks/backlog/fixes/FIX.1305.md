@@ -115,3 +115,7 @@ Branch fix/1305-ledge-notch-1221 at e1e17e9ccd, pushed, not gated, not handed ov
 ## Handoff 2026-12-22 (part a, the turns closed)
 
 Branch fix/1305-ledge-notch-1221 at f8721ac8ce, pushed, not gated, not handed over; this answers the open point of the note before. ledge() closes the section at every turn and at both ends with facets that lie in the section itself, so the rock holds no more than before. World4, 108 ledges, 426 ends: of 271,000 looks along the lanes and from below 15,828 met a back first and 12,191 no front at all; now 0 and 0 (a front within 0.005 of a back counts as met). The walk measure is the same on every part. With the ends counted as walls of 0.001 one reading moves: 8490|8492, step on, 0.1 units of the body's side touch an end at 0.32 over the feet, the step height. Python only; the builder, check_winding and check_hollow have not run in Godot. Pictures must be taken from this commit; the preview stays world4 and no more bake steps wake.
+
+## The user's answer 2026-12-22
+
+Asked: do you like the look of the rock shelves, pictures ready in the morning? The user: "1 yes". Given before the before/after pictures existed (they are being taken from f8721ac8ce), so it settles the question whether ledges may be rock shelves out of the face; the pictures are still shown to the user before the bake, and anything that differs from what was described is named.
