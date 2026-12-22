@@ -73,3 +73,7 @@ A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabili
 - check: lighting_smoke
 - source: reviewer's own transcript, Antigravity session d1ee9da6 (verdict PASS at 1f02f842c2)
 - recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
+
+## Note 2026-12-22
+
+Reopened 2026-12-22: request camera in request b4cbf15e11c68b5846249a9bccc636b4 (<keep>/finds/remote/records), room 120219, camera pose 3532.31:16.69:1284.39:1.9:38.1, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing 1f02f842c234 2026-12-19. The review of 2026-12-22 and its named check stand.
