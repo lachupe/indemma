@@ -78,3 +78,7 @@ REVIEW-4 hold fixed on fix/1310-slot-memory-1221b @ d231ce4975: a start refused 
 ## The user's answer 2026-12-22
 
 Asked: on the laptop, keep 8 GB free for the game only while it runs, or always? The user: "2 only when play". So PLAYER_RESERVE_GB counts only while the player's game is running. The known cost was named to the user: a game started in the middle of a test can lag until that test ends. This replaces the adviser's 'always' (ADVICE.md).
+
+## Decision 2026-12-22: the reserve only while the user plays
+
+Built on fix/1310-slot-memory-1221b @ 4c9522d6ae. The user: "only when play". tools/lib/machine.sh player_reserve is the one answer (PLAYER_RESERVE_GB while player_playing, else 0); godot_slot.sh and the work slice's MemoryHigh use it. A charge is impossible only above MemTotal; one refused only for the running game waits (a package's own job still at most 600 s). The slice's limit follows the game at the next start, not at once. The bake pools keep their own 3 GB (bake/shared/pool_size.py RESERVE_MB), which is not the player's reserve. Replaces the acceptance line on PLAYER_RESERVE_GB for a game started in the middle of a test: it can lag until that test ends, which the user accepted. test_godot_slot, test_slot_charge, test_piece_runner and test_runner_reads exit 0. Not done: the gate and the laptop's map run.
