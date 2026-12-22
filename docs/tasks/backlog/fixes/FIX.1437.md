@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence 2026-12-22
+
+Found with FIX.1381 by rays through the shipped cave shell at tilt 0.8, distances 18, 30 and 52: 17 of 325 ways down, for example 8144 (ladder, 3 of 24 turns) and 112166 (slope, 2). The rock's height blocks the view, not a lean. A sight-line rule would sit in seat() in bake/cave_shell/ways.py; it moves way columns and needs a bake. List: <storage>/topics/stabilize-1221/plans3/FIX.1381.md. No player has reported it.
