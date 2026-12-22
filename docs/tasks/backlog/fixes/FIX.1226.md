@@ -1,7 +1,7 @@
 ---
 id: "FIX.1226"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,13 +10,11 @@ verification: {"test": "Packages yield to gate landings queued before them"}
 topic_plan: "self"
 fast_check: "tests/test_land_queue.py"
 deep_check: "none: landing scheduler rule"
-implementers: ["agy-ca702afd"]
 landed: "4e7fba48855c 2026-12-20"
 proven: "9f2a4f675b50 2026-12-20 test_land_queue.py"
 proof_landing: "4e7fba48855c 2026-12-20"
-stage: "live"
-branch: "fix/1226-gate-landings-starve-packages-1220"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1226"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 190cd574 (Antigravity subagent)", "day": "2026-12-20", "sha": "4e7fba4885", "verdict": "land", "check": ["test_land_queue.py"], "source": "reviewer's own transcript, Antigravity session 190cd574 (verdict PASS); it judged the diff of 4e7fba4885, compared line by line on 2026-12-22", "landed": "4e7fba48855c 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1226 — Gate landings starve behind back-to-back packages
@@ -63,3 +61,13 @@ Blockers / unverified: none
 ## Independent review
 
 Reviewer: fresh reviewer 190cd574, 2026-12-20. Handed over at 4e7fba4885; the message names no separate SHA for the review. That is the landed commit. Verdict: PASS. Original: status board, message 727543997815, from agy-ca702afd.
+
+## Independent review 2026-12-20 · 4e7fba4885 · fresh reviewer 190cd574 (Antigravity subagent)
+
+- reviewer: fresh reviewer 190cd574 (Antigravity subagent)
+- day: 2026-12-20
+- sha: 4e7fba4885
+- verdict: land
+- check: test_land_queue.py
+- source: reviewer's own transcript, Antigravity session 190cd574 (verdict PASS); it judged the diff of 4e7fba4885, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
