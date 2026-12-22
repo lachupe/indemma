@@ -682,7 +682,7 @@ func stream(delta: float) -> void:
 				surround.prepare(catalogue, overlay, self, next[0], int(next[1]))
 			surround.prepare_some(at + left)
 			at = charge_split(ReachPreload.SURROUND_AHEAD, at, left)
-		if not local_spaces.spaces_ahead.is_empty() and local_spaces.spaces_waiting.is_empty() and pending.is_empty():
+		if local_spaces.ahead_waiting() and local_spaces.spaces_waiting.is_empty() and pending.is_empty():
 			left = budget.take(SPACES, PRIORITY_FILL)
 			if left > 0 and local_spaces.build_space_ahead():
 				_space_cost = cost_after(_space_cost, Time.get_ticks_usec() - at)

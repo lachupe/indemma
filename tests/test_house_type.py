@@ -21,7 +21,7 @@ class Words(unittest.TestCase):
 
     def test_the_last_noun_of_the_name_is_what_stands_there(self):
         for name, kind in (("The Inn's Stables", "barn"), ("A Hunter's Cabin", "cabin"), ("Storage Shed Beside the Barn", "shed"), ("Inside a Large Barn", "barn"),
-                           ("A Lean-to Behind a Farmhouse", "shed"), ("The Tavern's Kitchen", "room"), ("A Wooden Cottage Under the Three Trees", "cottage"), ("Under the Wagon", "below")):
+                           ("A Lean-to Behind a Farmhouse", "shed"), ("The Tavern's Kitchen", "room"), ("A Wooden Cottage Under the Three Trees", "cottage"), ("Under the Wagon", "below"), ("Arch under the Mound", "open")):
             self.assertEqual(said(name).type, kind, name)
 
     def test_a_room_of_a_named_building_says_the_building(self):

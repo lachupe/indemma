@@ -47,6 +47,7 @@ func every_plot_stands(map: MapCatalogue) -> void:
 		if not accepted.has(rooms[0]) or not rooms.all(func(room: Variant) -> bool: return owners.get(room) == rooms[0]):
 			refused.append(str(rooms[0]))
 	print("plot houses: %d, refused: %d" % [plots.size(), refused.size()])
+	check(not plots.is_empty() or not BakedEdges.plans_plots(map), "a world whose bake plans plot houses has some")
 	check(refused.is_empty(), "every house the bake plans on its plot stands: refused %s" % [refused])
 
 func town_rules(map: MapCatalogue, row: Dictionary) -> void:

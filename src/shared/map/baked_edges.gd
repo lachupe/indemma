@@ -218,6 +218,10 @@ static func model_on(catalogue: MapCatalogue, room: String) -> String:
 	var ways: BakedEdges = of(catalogue)
 	return str(TypedRead.dict_of(ways.rows.head("models")).get(room, "")) if ways != null and ways.rows != null else ""
 
+static func plans_plots(catalogue: MapCatalogue) -> bool:
+	var ways: BakedEdges = of(catalogue)
+	return ways != null and ways.rows != null and ways.rows.has_head("plots")
+
 static func plots_on(catalogue: MapCatalogue) -> Array:
 	if catalogue == null or not (catalogue.has_meta(HELD) or WorldPack.exists(BakeFolder.in_map(catalogue, NAME))):
 		return []

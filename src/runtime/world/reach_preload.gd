@@ -374,7 +374,7 @@ func reach_settled() -> bool:
 	if not reach_on():
 		return true
 	return not reach.searching and reach.from == window.current and not _reach_stale and not _plan_stale and _ahead_at >= ahead.size() \
-		and window.plans.pending() == 0 and local_spaces.spaces_ahead.is_empty() and _surround_ahead.is_empty() and not window.surround.preparing()
+		and window.plans.pending() == 0 and not local_spaces.ahead_waiting() and _surround_ahead.is_empty() and not window.surround.preparing()
 
 func settle_reach_now() -> void:
 	window.settle_now()

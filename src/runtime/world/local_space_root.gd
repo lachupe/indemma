@@ -873,6 +873,14 @@ func stand_lid(key: String) -> void:
 		drop_lid(key)
 	add_lid_for(id)
 
+func take_over(old: LocalSpaceRoot) -> void:
+	for key: String in old.roofs.keys():
+		if lids_waiting.has(key) and not roofs.has(key):
+			var lid: MapRoof = old.roofs[key]
+			old.roofs.erase(key)
+			lid.reparent(self, false)
+			roofs[key] = lid
+
 func settle_lids() -> void:
 	for key: String in lids_waiting.keys():
 		stand_lid(key)

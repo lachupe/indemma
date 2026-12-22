@@ -110,8 +110,6 @@ func stand_lid(key: String) -> void:
 	var one: Dictionary[String, bool] = {key: true}
 	sync_roofs_near(one)
 	note_lid(key, Time.get_ticks_usec() - began)
-	if not roofs.has(key):
-		lidless[key] = true
 	var rooms: Array[String] = []
 	rooms.assign(TypedRead.arr(window.buildings.building(key), "rooms"))
 	window.horizon.sync_rooms(window.shown_near(), rooms)
@@ -125,6 +123,9 @@ func stand_space_lid(root: LocalSpaceRoot, key: String) -> void:
 		window.horizon.sync_spaces(window.shown_spaces())
 
 var lidless: Dictionary[String, bool] = {}
+
+func stands(key: String) -> bool:
+	return roofs.has(key) or lidless.has(key)
 
 func note_lid(key: String, usec: int) -> void:
 	if usec > longest_lid_usec:
@@ -146,14 +147,12 @@ func lidded(views: Dictionary[String, MapRoomView]) -> Dictionary[String, MapRoo
 	var whole: Dictionary[String, MapRoomView] = {}
 	for id: String in views:
 		var key: String = "" if window.catalogue.layout.realised(id) else window.buildings.key_of(id)
-		if not roofs_dirty.has(key) or roofs.has(key) or lidless.has(key):
+		if key.is_empty() or stands(key):
 			whole[id] = views[id]
 	return whole
 
 func sync_roofs(keep_old: bool = false) -> void:
 	roof_changes += 1
-	if not keep_old:
-		lidless.clear()
 	var wanted: Dictionary[String, bool] = keys_of(window.far_rooms)
 	wanted.merge(keys_of(window.views))
 	for key: String in roofs.keys():
@@ -294,6 +293,10 @@ func sync_roofs_near(keys: Dictionary[String, bool]) -> void:
 			roofs.erase(key)
 		if roofs.has(key):
 			roofs[key].fit(window.views, window.catalogue)
+		if resident and not roofs.has(key):
+			lidless[key] = true
+		else:
+			lidless.erase(key)
 
 ## Fits the lids of the miniatures (LocalSpaceRoot.roofs, add_lid_for()) over any of the rooms `ids` as they are built: a
 ## miniature's lid was measured only when the body's storey changed (LocalSpaceRoot.follow()), before its rooms were built,
@@ -394,6 +397,7 @@ var roof_changes: int = 0
 
 ## The lids changed (another frame drawn, the lids made again): what WallFade looked at them for is stale.
 func lids_changed() -> void:
+	lidless.clear()
 	roof_changes += 1
 
 func update_roofs(camera: Camera3D, focus: Vector3) -> void:

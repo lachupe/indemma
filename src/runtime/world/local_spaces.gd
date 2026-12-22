@@ -167,7 +167,7 @@ func renew_root(root: LocalSpaceRoot) -> bool:
 	if door.is_empty():
 		var made: LocalSpaceRoot = build_space(key, root.drawn_signature)
 		made.follow(window.current)
-		made.settle_lids()
+		made.take_over(root)
 	else:
 		build_side_door(key, door, int(str(key).get_slice("|", 2)), window.active_frame, true)
 	window.remove_child(root)
@@ -265,7 +265,18 @@ func note_spaces_ahead(id: String, frame: StringName, storey: int) -> void:
 		if not waits:
 			spaces_ahead.append([key, frame, storey])
 
+var _ahead: LocalSpaceRoot = null
+
+func ahead_waiting() -> bool:
+	return not spaces_ahead.is_empty() or lids_ahead()
+
+func lids_ahead() -> bool:
+	return is_instance_valid(_ahead) and not _ahead.is_queued_for_deletion() and not _ahead.lids_waiting.is_empty()
+
 func build_space_ahead() -> bool:
+	if lids_ahead():
+		_ahead.stand_lid(_ahead.lids_waiting.keys()[0])
+		return true
 	while not spaces_ahead.is_empty():
 		var next: Array = spaces_ahead.pop_front()
 		var key: StringName = next[0]
@@ -302,7 +313,7 @@ func build_space_ahead() -> bool:
 			root.configure(window.catalogue, window.overlay, key, window.buildings, window.origin, frame)
 			MaterialLibrary.keep_under(root)
 			root.follow(window.current)
-			root.settle_lids()
+			_ahead = root
 			spaces_built += 1
 			if here:
 				resting_spaces[key] = root
