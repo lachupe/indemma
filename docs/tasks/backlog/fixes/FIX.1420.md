@@ -64,3 +64,7 @@ Fix first (<storage>/topics/ux-review-1221/review-1420.md): the save waited on t
 ## Reworked 2026-12-22
 
 fix/settings-rules-1222 @ 08ca1b662a: saving is one job on the writer thread (RulesWriter), nothing waits on the main thread but the quit; the last three backups per file stay. Never compiled or run. Next: second look, then tests.
+
+## Second look 2026-12-22
+
+One fault left: a rule changed while a save runs can be lost when the rules are read again meanwhile (review-1420b.md, finding 2). In repair.
