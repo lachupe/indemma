@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: fighters round a target in a room with a stairwell never stand in the well, at 1, 3 and 10 fighters, on the map and from the eyes.
+- A room whose free places are all wells puts nobody in a well: the rule for that case is stated and tested.
+- Two figures never get the same place through the search.
+- A crowd at rest and party places stay as they are.
 
 ## Validation
 

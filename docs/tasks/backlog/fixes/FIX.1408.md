@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a way between two rooms with a laid indoor floor draws no trodden path, and an outdoor path stays.
+- 37253 Hall of Lore and the rooms in view of it show no ruts on their flagstones and tiles.
+- The list of every room that loses or keeps a trodden path indoors is in the ticket; a hand's trodden line still wins.
 
 ## Validation
 

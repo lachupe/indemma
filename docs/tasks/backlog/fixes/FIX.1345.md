@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A package whose gate ends with 75 stops as "no slot", names the reason the slot gave, keeps every branch and its bake, and can be resumed. It is never reported as failed tests.
+- The next queued package does not start into the same shortage: the queue holds until a slot can be had, and says so once.
+- A real test failure is reported and handled as today.
 
 ## Validation
 
