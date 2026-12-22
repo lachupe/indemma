@@ -322,15 +322,18 @@ func wall_tile_rule() -> void:
 				var actual: Array[Transform3D] = []
 				var bases: Array[AABB] = []
 				var headers: Array[AABB] = []
+				var wall_foot := NAN
 				for line: Vector3 in [Vector3.ZERO, slide]:
 					for pose: Transform3D in SideKitDraw.panel_runs(spans, seats, line, bed, bases):
+						wall_foot = pose.origin.y
 						actual.append(pose.translated(-line))
 					SideKitDraw.doorway(spans, seats[0], line, window, bed, bases, headers)
 				check_eq(actual.size(), 4, edge + " four bays across two tiles")
 				check_eq(headers.size(), 3, edge + " one door frame across two tiles")
 				check_eq(bases.size(), 5, edge + " one footing for each bay and the threshold")
+				check(is_equal_approx(wall_foot, floor_y - SurfaceRank.STEP), edge + " the wall foot stands one step below the floor")
 				for base: AABB in bases:
-					check(is_equal_approx(base.position.y, bed) and is_equal_approx(base.end.y, floor_y), edge + " only the foot extends downhill")
+					check(is_equal_approx(base.position.y, bed) and is_equal_approx(base.end.y, floor_y - SurfaceRank.STEP), edge + " the foundation fills the gap to ground and stops one step under the floor")
 				if reference.is_empty():
 					reference = actual
 					frame = headers
@@ -390,10 +393,13 @@ func house_wall_rule() -> void:
 				var blocks: Array[AABB] = []
 				var posts: Array[AABB] = []
 				SideKitDraw.corner_blocks(Vector3.ZERO, outward, 3.0, 1.4, timber, blocks, posts)
+				check(is_equal_approx(blocks[0].end.y, -SurfaceRank.STEP), "The corner foundation stops one step under the floor")
 				var solids := blocks + posts
 				for y: float in [-1.39, -0.02, 0.1, 1.5, 2.98]:
 					var point := outward * 0.49 + Vector3.UP * y
 					check(solids.any(func(box: AABB) -> bool: return box.has_point(point)), "Corner closes the outer quarter down to grade")
+				var foot_point := outward * 0.49 + Vector3.UP * (-SurfaceRank.STEP + 0.005)
+				check(solids.any(func(box: AABB) -> bool: return box.has_point(foot_point)), "The corner's foot meets its foundation with no gap")
 				check(posts.is_empty() != timber and not solids.any(func(box: AABB) -> bool: return box.has_point(-outward * 0.5 + Vector3.UP)), "Corner keeps the inside lining clear")
 	var fence := Node3D.new()
 	SideKitDraw.yard_fence(fence, Vector3.ZERO, Vector3.RIGHT, 3.65, 1.0)
@@ -464,9 +470,9 @@ func house_wall_rule() -> void:
 			var box := placed * unit
 			check(is_zero_approx(box.get_center().z), "A raised terrain tier cannot push the wall outside the plot")
 			check(box.end.x <= -2.0 or box.position.x >= 2.0, "The wall leaves the passage free")
-			check(is_equal_approx(box.position.y, 2.3) and is_equal_approx(box.end.y, 6.9), "The uphill wall and downhill wall have one floor and ceiling")
+			check(is_equal_approx(box.position.y, 2.3 - SurfaceRank.STEP) and is_equal_approx(box.end.y, 6.9), "The uphill wall and downhill wall have one foot and ceiling")
 	check_eq(bases.size(), 4, "Only exposed foundations get masonry")
-	check(is_equal_approx(bases[0].position.y, -1.0) and is_equal_approx(bases[0].end.y, 2.3), "The foundation fills the gap to the downhill ground")
+	check(is_equal_approx(bases[0].position.y, -1.0) and is_equal_approx(bases[0].end.y, 2.3 - SurfaceRank.STEP), "The foundation fills the gap to the downhill ground and stops one step under the floor")
 	var doorway := {"room":"a","window":{"at":[0,-8],"width":2.75,"height":3.4}}
 	var side_record := {"drawer":"way_object","faces":{"a":doorway}}
 	var course := SideKitDraw.course_spans(side_record, "a")
@@ -482,7 +488,8 @@ func house_wall_rule() -> void:
 	check_eq(frame_boxes.size(), 3, "The way makes two jambs and one lintel")
 	check(is_equal_approx(frame_boxes[0].position.x, 1.375) and is_equal_approx(frame_boxes[1].end.x, -1.375), "The recorded passage is clear")
 	check(is_equal_approx(frame_boxes[2].position.y, 5.7) and is_equal_approx(frame_boxes[2].end.y, 6.9), "The lintel spans from the clear height to the planned ceiling")
-	check(is_equal_approx(bases.back().end.y, 2.3), "The door stands on its storey foundation")
+	check(is_equal_approx(bases.back().position.y, 1.0) and is_equal_approx(bases.back().end.y, 2.3 - SurfaceRank.STEP), "The door stands on its storey foundation one step under the floor")
+	check(is_equal_approx(frame_boxes[0].position.y, 2.3 - SurfaceRank.STEP) and is_equal_approx(frame_boxes[1].position.y, 2.3 - SurfaceRank.STEP), "The door jambs meet the sill with no gap")
 	sockets["b"] = Vector2(4.0, 4.6)
 	var split := SideKitDraw.panel_runs(panel_spans, SideKitDraw.wall_seats("a:north|b:south", sockets, 0), Vector3.ZERO, 0.0, bases, false)
 	check_eq(split.size(), 8, "Adjoining houses at different levels retain their own inside faces")
