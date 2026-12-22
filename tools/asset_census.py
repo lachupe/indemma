@@ -135,26 +135,51 @@ SUFFIX = re.compile(r"^[_\-][A-Za-z0-9_\-]*\.[a-z0-9]{2,5}$")
 # ------------------------------------------------------------------------------------------------------------------------------
 # strings
 # ------------------------------------------------------------------------------------------------------------------------------
+def model_document(full):
+    """A glTF model's JSON: a .gltf's own, a .glb's JSON chunk; {} when it cannot be read."""
+    import struct
+    try:
+        with open(full, "rb") as handle:
+            if full.lower().endswith(".gltf"):
+                return json.loads(handle.read())
+            head = handle.read(20)
+            if head[:4] == b"glTF" and len(head) == 20:
+                return json.loads(handle.read(struct.unpack("<I", head[12:16])[0]))
+    except (OSError, ValueError):
+        pass
+    return {}
+
+
+def model_images(full):
+    return [image for image in model_document(full).get("images", []) or [] if isinstance(image, dict)]
+
+
+def own_pictures(full, stem, names):
+    """Of `names`, the pictures Godot took out of the model at import (its stem, _, the embedded picture's name), when every
+    embedded picture has its file there; else None. A model made anew under its old name leaves the old one's pictures in
+    the library: they share the stem and are not its own (FEAT.662)."""
+    inside = [(str(image.get("name", "")).lower(), str(image.get("mimeType", ""))) for image in model_images(full)
+              if "bufferView" in image]
+    kinds = {"image/png": (".png",), "image/jpeg": (".jpg", ".jpeg"), "image/webp": (".webp",)}
+    if not inside or not all(name and kind in kinds for name, kind in inside):
+        return None
+    by_name = {n.lower(): n for n in names}
+    own = set()
+    for name, kind in inside:
+        found = [by_name[w] for w in ("%s_%s%s" % (stem, name, end) for end in kinds[kind]) if w in by_name]
+        if not found:
+            return None
+        own.update(found)
+    return own
+
+
 def model_image_uris(full):
     """The external images a glTF model names (images[].uri, data: URIs left out): a .gltf's JSON, a .glb's JSON chunk.
     A model's texture can sit in another folder (Kenney's kits: Textures/colormap.png beside the models; the release split
     of 2026-11-30 missed six of them), so these are followed by their own relative path, not by the model's folder."""
-    import struct
     import urllib.parse
-    try:
-        with open(full, "rb") as handle:
-            data = handle.read()
-        if full.lower().endswith(".gltf"):
-            doc = json.loads(data)
-        elif data[:4] == b"glTF" and len(data) >= 20:
-            size = struct.unpack("<I", data[12:16])[0]
-            doc = json.loads(data[20:20 + size])
-        else:
-            return []
-    except (OSError, ValueError):
-        return []
-    return [urllib.parse.unquote(image["uri"]) for image in doc.get("images", []) or []
-            if isinstance(image, dict) and isinstance(image.get("uri"), str) and not image["uri"].startswith("data:")]
+    return [urllib.parse.unquote(image["uri"]) for image in model_images(full)
+            if isinstance(image.get("uri"), str) and not image["uri"].startswith("data:")]
 
 
 def norm(text):
@@ -519,11 +544,14 @@ class Census:
                         blob = handle.read()
                 except OSError:
                     pass
+            pictures = [name for name in (os.path.basename(other) for other in self.folders.get(folder, ()))
+                        if name.lower().startswith(stem + "_") and name.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))]
+            own = own_pictures(full, stem, pictures) if pictures and low.endswith(".glb") else None
             for other in self.folders.get(folder, ()):
                 if other == rel or other.endswith(".import") or other.lower().endswith(MODEL_EXTS):
                     continue
                 name = os.path.basename(other)
-                if name.lower().startswith(stem + "_"):
+                if name.lower().startswith(stem + "_") and (own is None or name not in pictures or name in own):
                     self.use(other, rel, "texture of the model (%s_*)" % stem)
                 elif blob and name.encode() in blob:
                     self.use(other, rel, "named inside the model")

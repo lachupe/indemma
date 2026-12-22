@@ -8,6 +8,12 @@
         at once in data/mobs/made_for.json; NAME defaults to the first one's name (tools/made_for.py model_name:
         "swarm of blow-flies" -> Swarm_Of_Blow_Flies), and without --mob or --notable SLUG must be a mob's key in
         slug form (grey-wolf).
+    python3 tools/images/tripo_install.py body BATCH SLUG NAME --glb BATCH/finished/SLUG.glb --notable KEY
+        the same from a rigged GLB mended in Blender (its path under keep/tripo-studio) in place of Tripo's zip.
+    python3 tools/images/tripo_install.py beast NAME BATCH/finished/SLUG.glb --mob KEY [--mob KEY ...]
+        a beast finished with its own clips (tools/blender/tripo_quadruped_retarget.py, tripo_body_clips.py; the path
+        under keep/tripo-studio) as assets/creatures/tripo/NAME_Tripo.glb, with no texture tiers, bound to its mobs; a NAME
+        already installed is replaced with the pictures Godot took out of it, and keeps its name even with a pool word in it (Fell_Drake).
     python3 tools/images/tripo_install.py body BATCH SLUG NAME --recolour 70:170=215 [--recolour 15:40=0] [--sat X]
         the same body with its texture's hues moved (tools/blender/recolour_texture.py): a variant of a shared body
         under its own NAME, the mesh and rig unchanged (a guard in grey for the prison, the elf in Galadhrim grey).
@@ -43,6 +49,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -123,6 +130,46 @@ def body(args):
     bad = clashes(args.name)
     if bad and not args.pool:
         sys.exit("tripo_install.py: %s holds the pool word(s) %s; choose another name" % (args.name, ", ".join(bad)))
+    converted, bones = rigged(args)
+    source, changes = reshaped(args, converted)
+    full = os.path.join(store_paths.scratch(), "%s_full.glb" % args.name)
+    turn = args.turn
+    if turn is None:
+        facing = blender("facing.py", "FACING", "--input", converted)
+        if "error" in facing or facing.get("left_on_left") is False:
+            sys.exit("tripo_install.py: %s: cannot tell which way it faces (%s); give --turn" % (args.slug, facing))
+        turn = facing["turn"]
+    finished = blender("meshy_finish.py", "MESHY", "--input", source, "--output", full, "--smooth", "--texture", "4096",
+                       "--turn", str(turn))
+    path = TRIPO % args.name
+    subprocess.run([sys.executable, os.path.join(HERE, "..", "meshy", "character_tiers.py"), "install", "--master", full,
+                    "--model", path, "--class", args.cls, "--canonical", "--source",
+                    os.path.relpath(converted, store_paths.keep()), "--finish=--smooth --turn %s" % turn], check=True, cwd=ROOT)
+    os.remove(full)
+    if source != converted:
+        os.remove(source)
+    made_for.bind(ROOT, "res://" + path, mobs=keys, notables=nkeys, said=args.said or "", pack=args.pack or "",
+                  request=args.request or "")
+    print("BODY " + json.dumps({"slug": args.slug, "model": path, "bones": bones, "turn": turn,
+                                "tris": finished.get("tris"),
+                                "made_for": keys + ["notable " + k for k in nkeys], **changes}))
+
+
+def studio_file(relative):
+    path = os.path.join(store_paths.keep(), "tripo-studio", relative)
+    if not os.path.exists(path):
+        sys.exit("tripo_install.py: no %s" % path)
+    return path
+
+
+def rigged(args):
+    """The body's rigged GLB and its bone count: --glb as it is, else the batch's zip unpacked and converted."""
+    if args.glb:
+        path = studio_file(args.glb)
+        with open(path, "rb") as f:
+            head = f.read(20)
+            joints = json.loads(f.read(int.from_bytes(head[12:16], "little")))["skins"][0]["joints"]
+        return path, len(joints)
     archive = os.path.join(store_paths.keep(), "tripo-studio", args.batch, args.slug, "%s-rigged.zip" % args.slug)
     if not os.path.exists(archive):
         sys.exit("tripo_install.py: no %s (tripo_sort.py file first)" % archive)
@@ -136,20 +183,26 @@ def body(args):
     found = blender("fbx_to_glb.py", "FBX", "--input", fbx[0], "--output", converted)
     if not found["bones"]:
         sys.exit("tripo_install.py: %s has no rig (0 bones): download it again with the rig" % archive)
-    source, changes = reshaped(args, converted)
-    full = os.path.join(store_paths.scratch(), "%s_full.glb" % args.name)
-    finished = blender("meshy_finish.py", "MESHY", "--input", source, "--output", full, "--smooth", "--texture", "4096")
+    return converted, found["bones"]
+
+
+def beast(args):
+    args.slug = args.name
+    keys, nkeys = target(args)
+    bad = clashes(args.name)
+    if bad and not os.path.exists(os.path.join(ROOT, TRIPO % args.name)):
+        sys.exit("tripo_install.py: %s holds the pool word(s) %s; choose another name" % (args.name, ", ".join(bad)))
+    source = studio_file(args.source)
     path = TRIPO % args.name
-    subprocess.run([sys.executable, os.path.join(HERE, "..", "meshy", "character_tiers.py"), "install", "--master", full,
-                    "--model", path, "--class", args.cls, "--canonical", "--source",
-                    os.path.relpath(converted, store_paths.keep()), "--finish=--smooth"], check=True, cwd=ROOT)
-    os.remove(full)
-    if source != converted:
-        os.remove(source)
+    whole = os.path.join(ROOT, path)
+    for picture in glob.glob(glob.escape(os.path.splitext(whole)[0]) + "_*"):
+        os.remove(picture)
+    shutil.copyfile(source, whole + ".new")
+    os.replace(whole + ".new", whole)
+    compress_pictures(pathlib.Path(whole))
     made_for.bind(ROOT, "res://" + path, mobs=keys, notables=nkeys, said=args.said or "", pack=args.pack or "",
                   request=args.request or "")
-    print("BODY " + json.dumps({"slug": args.slug, "model": path, "bones": found["bones"], "tris": finished.get("tris"),
-                                "made_for": keys + ["notable " + k for k in nkeys], **changes}))
+    print("BEAST " + json.dumps({"from": args.source, "model": path, "made_for": keys + ["notable " + k for k in nkeys]}))
 
 
 def reshaped(args, source):
@@ -243,6 +296,16 @@ def main():
     one.add_argument("--request", help="the request row's thing id (docs/model-requests.md), e.g. mob:blow-fly")
     one.add_argument("--class", dest="cls", default="big", choices=["big", "player"])
     one.add_argument("--pool", action="store_true", help="the pool words in NAME are wanted: the body joins that pool")
+    one.add_argument("--glb", help="a rigged GLB mended in Blender, its path under keep/tripo-studio, instead of the zip")
+    one.add_argument("--turn", type=float, help="degrees about the vertical, for a rig without feet facing.py can read")
+    four = sub.add_parser("beast")
+    four.add_argument("name", help="the file's stem before _Tripo.glb, free of pool words")
+    four.add_argument("source", help="the finished GLB, its path under keep/tripo-studio")
+    four.add_argument("--mob", dest="mobs", action="append", help="a mob key it was made for (repeatable)")
+    four.add_argument("--notable", dest="notables", action="append", help="a notable key it was made for (repeatable)")
+    four.add_argument("--said", help="the user's words naming what the model is for (made_for.json `said`)")
+    four.add_argument("--pack", help="the provenance pack id (data/asset-provenance.json)")
+    four.add_argument("--request", help="the request row's thing id (docs/model-requests.md)")
     three = sub.add_parser("variant")
     three.add_argument("source", help="an installed body, assets/creatures/...glb")
     three.add_argument("name", help="the variant's stem before _Tripo.glb, free of pool words")
@@ -265,7 +328,7 @@ def main():
     two.add_argument("--wear", action="append", choices=["staff", "hat", "light", "crown", "circlet", "cloak"],
                      help="an accessory (repeatable)")
     args = p.parse_args()
-    {"body": body, "variant": variant, "pin": pin}[args.command](args)
+    {"body": body, "beast": beast, "variant": variant, "pin": pin}[args.command](args)
 
 
 if __name__ == "__main__":

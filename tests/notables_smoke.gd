@@ -94,8 +94,7 @@ func table_checks() -> void:
 		check(notables.look_of(key).get("model") == proposals.look_of(key).get("model"), "%s wears its proposed body" % key)
 	proposals.free()
 	var broghha: Dictionary = notables.look_of(notables.match_key(npc("Broghha the Dunlending chieftain")))
-	check(str(broghha.get("model", "")).get_file().begins_with("Dunlending_"), "Broghha is a Dunlending: " + str(broghha.get("model", "")))
-	check(is_equal_approx(float(broghha.get("girth", 1.0)), 1.4), "and enormously fat: girth " + str(broghha.get("girth")))
+	check(str(broghha.get("model", "")).get_file().begins_with("Broghha"), "Broghha wears the body made for him: " + str(broghha.get("model", "")))
 	check(notables.match_key(npc("Mithnaur the Dragon")) == "mithnaur", "Mithnaur keeps his row, now with the dragon's look")
 
 	var cases: Dictionary = {
