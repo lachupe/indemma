@@ -5,7 +5,6 @@ const BASE: StringName = &"dial_base"
 const STARTS: StringName = &"dial_starts"
 const CUSTOM: StringName = &"dial_custom"
 const FEET: StringName = &"dial_feet"
-const BATCHES: StringName = &"dial_batches"
 const FIXED: StringName = &"dial_fixed"
 const COUNTED: StringName = &"dial_counted"
 
@@ -64,15 +63,8 @@ static func floor_share(room: Node3D, kind: String, point: Vector3) -> float:
 static func on_dial(room: MapRoomView, catalogue: MapCatalogue) -> bool:
 	return DressingSite.dialled(catalogue, room.id, DistanceDial.numbers(catalogue), room.miniature, room.terrain)
 
-static func keep(room: Node3D, batch: MultiMeshInstance3D, custom: PackedColorArray, ranks: PackedFloat32Array, feet: AABB) -> void:
+static func keep(batch: MultiMeshInstance3D, custom: PackedColorArray) -> void:
 	batch.set_meta(CUSTOM, custom)
-	if ranks.is_empty():
-		return
-	batch.set_meta(STARTS, ranks)
-	batch.set_meta(FEET, feet)
-	var kept: Array = room.get_meta(BATCHES, [])
-	kept.append(weakref(batch))
-	room.set_meta(BATCHES, kept)
 
 static func custom_at(batch: MultiMeshInstance3D, i: int) -> Color:
 	var held: PackedColorArray = batch.get_meta(CUSTOM, PackedColorArray())

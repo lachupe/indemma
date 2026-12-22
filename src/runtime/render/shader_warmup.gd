@@ -579,6 +579,7 @@ func _ready() -> void:
 	_last_usec = Time.get_ticks_usec()
 	_asked_seen = CompileWait.pipelines_asked()
 	get_tree().node_added.connect(_node_added)
+	DrawnBatch.watch = _batch_drawn
 	if known.is_empty():
 		read_kinds()
 
@@ -835,6 +836,10 @@ func kinds_of(piece: GeometryInstance3D) -> Array[Dictionary]:
 		mesh = batch.mesh if batch != null else null
 	elif piece is CPUParticles3D:
 		mesh = (piece as CPUParticles3D).mesh
+	return surface_kinds(mesh, moved, piece.material_override, piece.material_overlay, instance)
+
+func surface_kinds(mesh: Mesh, moved: bool, override: Material, overlay: Material, instance: MeshInstance3D = null) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
 	if mesh == null:
 		return found
 	var array := mesh as ArrayMesh
@@ -855,13 +860,13 @@ func kinds_of(piece: GeometryInstance3D) -> Array[Dictionary]:
 		elif (mesh as PrimitiveMesh).add_uv2:
 			format |= Mesh.ARRAY_FORMAT_TEX_UV2
 		var instanced: bool = (moved and (format & Mesh.ARRAY_FORMAT_BONES) != 0) or (array != null and array.get_blend_shape_count() > 0)
-		var material: Material = piece.material_override
+		var material: Material = override
 		if material == null and instance != null:
 			material = instance.get_surface_override_material(surface)
 		if material == null:
 			material = mesh.surface_get_material(surface)
 		var passes: int = 0
-		for drawn: Material in [material, piece.material_overlay]:
+		for drawn: Material in [material, overlay]:
 			while drawn != null and passes < 8:
 				passes += 1
 				var id: String = material_id(drawn)
@@ -876,6 +881,11 @@ func _node_added(node: Node) -> void:
 	_pending.append(node.get_instance_id())
 	_pending_frame.append(_frame)
 
+func _batch_drawn(batch: DrawnBatch) -> void:
+	if not _building:
+		_pending.append(batch.get_instance_id())
+		_pending_frame.append(_frame)
+
 func _examine() -> void:
 	var asked: int = CompileWait.pipelines_asked()
 	if asked > _asked_seen:
@@ -889,7 +899,12 @@ func _examine() -> void:
 	var done: int = 0
 	while done < _pending.size() and _pending_frame[done] <= _frame - 3:
 		if record_all or _rise_frame >= _pending_frame[done]:
-			var piece := instance_from_id(_pending[done]) as GeometryInstance3D
+			var met_now: Object = instance_from_id(_pending[done])
+			if met_now is DrawnBatch:
+				var batch := met_now as DrawnBatch
+				for kind: Dictionary in surface_kinds(batch.mesh, false, batch.material, batch.overlay):
+					note(kind)
+			var piece := met_now as GeometryInstance3D
 			if piece != null and piece.is_inside_tree():
 				for kind: Dictionary in kinds_of(piece):
 					note(kind)

@@ -384,9 +384,17 @@ static func keep_under(node: Node) -> void:
 			var batch := piece as MultiMeshInstance3D
 			if batch != null and batch.multimesh != null:
 				mesh = batch.multimesh.mesh
-		if mesh != null and _first_sight(mesh):
-			for surface: int in range(mesh.get_surface_count()):
-				_keep_once(mesh.surface_get_material(surface))
+		keep_mesh(mesh)
+
+static func keep_batch(batch: DrawnBatch) -> void:
+	if keeping():
+		_keep_once(batch.material)
+		keep_mesh(batch.mesh)
+
+static func keep_mesh(mesh: Mesh) -> void:
+	if mesh != null and _first_sight(mesh):
+		for surface: int in range(mesh.get_surface_count()):
+			_keep_once(mesh.surface_get_material(surface))
 
 ## keep(), unless this very material was looked at before.
 static func _keep_once(material: Material) -> void:

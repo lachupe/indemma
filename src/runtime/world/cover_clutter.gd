@@ -454,7 +454,8 @@ func count_shown(window: MapWindow) -> void:
 		for child: Node in node.get_children():
 			var batch := child as MultiMeshInstance3D
 			if batch != null and batch.has_meta(DialRanks.STARTS):
-				batch.multimesh.visible_instance_count = DialFollow.shown(dial, batch, focus, zoom)
+				batch.multimesh.visible_instance_count = DialFollow.shown(dial, batch.global_transform * (batch.get_meta(DialRanks.FEET, AABB()) as AABB),
+					int(batch.get_meta(DialRanks.BASE, 0)), batch.get_meta(DialRanks.STARTS, PackedFloat32Array()), focus, zoom)
 
 func free_chunk(chunk: Vector2i) -> void:
 	if not chunks.has(chunk):

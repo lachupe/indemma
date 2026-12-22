@@ -77,7 +77,7 @@ static func hang(room: MapRoomView, catalogue: MapCatalogue, placements: Array[T
 	batch.set_meta("overhead", true)
 	DrawReach.levels(batch, FarLevels.bias_of(kept))
 	if on:
-		DialRanks.keep(room, batch, PackedColorArray(custom), PackedFloat32Array(), AABB())
+		DialRanks.keep(batch, PackedColorArray(custom))
 		var bounds: AABB = instances.get_aabb()
 		for foot: Vector3 in feet:
 			bounds = bounds.expand(foot)
@@ -117,12 +117,12 @@ static func trunk_under(trees: Array[Dictionary], middle: Vector3) -> Dictionary
 ## The colour `kind`'s leaves are drawn in `room`: the mean of its model's upper part through the very tint, saturation and lift
 ## of its batch (Palette.drawn(), in sRGB as every colour of the shader; an instance's colour multiplies it as it is).
 static func leaf_colour(room: MapRoomView, kind: String) -> Color:
-	var batch := room.get_node_or_null("Terrain_" + kind) as MultiMeshInstance3D
+	var batch: DrawnBatch = room.dressing.named(RoomDressing.TERRAIN + kind)
 	var mesh: Mesh = TerrainDressing.mesh_for(kind)
 	var leaf: Array = leaf_texel(mesh)
 	var material: ShaderMaterial = null
 	if batch != null:
-		material = (batch.material_override if batch.material_override != null else batch.multimesh.mesh.surface_get_material(int(leaf[0]))) as ShaderMaterial
+		material = (batch.material if batch.material != null else batch.mesh.surface_get_material(int(leaf[0]))) as ShaderMaterial
 	if material == null:
 		return Color(leaf[1])
 	var drawn: Color = Palette.drawn(leaf[1], material.get_shader_parameter("tint"), float(material.get_shader_parameter("saturation")))

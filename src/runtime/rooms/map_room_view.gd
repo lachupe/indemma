@@ -83,6 +83,7 @@ var band_depths: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var band_ends: Array[Vector2] = [Vector2(-INF, INF), Vector2(-INF, INF), Vector2(-INF, INF), Vector2(-INF, INF)]
 var phases: RoomPhases
 var plans: RoomPlans
+var dressing := RoomDressing.new()
 var soil_near: Variant = null
 var plan_pending: bool = false
 var rung: int = RoomRung.NONE
@@ -516,6 +517,8 @@ func build_vault_fill(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 func mark_rock() -> void:
 	if sky == BakedRooms.UNDERGROUND:
 		RenderLayers.set_rock(self, true)
+		for batch: DrawnBatch in dressing.batches:
+			batch.on_layers(RenderLayers.ROCK_LAYER)
 
 static func envelope_place(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> String:
 	var envelope: Variant = overlay.resolve(catalogue, room).get("envelope")
@@ -646,6 +649,8 @@ static func pick_varied(rng: RandomNumberGenerator, pool: Array[String], last: S
 	return pool[index]
 
 func _notification(what: int) -> void:
+	if dressing != null:
+		dressing.follow(self, what)
 	if what == NOTIFICATION_PREDELETE and edge_layer != null and is_instance_valid(edge_layer):
 		edge_layer.release(self)
 

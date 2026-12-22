@@ -80,6 +80,14 @@ static func lay(view: MapRoomView) -> void:
 				feet = AABB((moved[i] as Transform3D).origin, Vector3.ZERO) if i == 0 else feet.expand((moved[i] as Transform3D).origin)
 			batch.set_meta(DialRanks.FEET, feet)
 		batch.set_meta(META, s)
+	for batch: DrawnBatch in view.dressing.batches:
+		var feet := AABB()
+		for i: int in range(batch.count()):
+			var pose: Transform3D = batch.pose(i)
+			pose = in_place(pose, s, ground) if at_face(faces, pose.origin) else drawn(pose, s, stand, ground)
+			batch.move(i, pose)
+			feet = AABB(pose.origin, Vector3.ZERO) if i == 0 else feet.expand(pose.origin)
+		batch.feet = feet
 	# The landmark is drawn by the dial at a share of its size as built (DialRanks.size_landmark()): as built is now the zone's.
 	var mark: Array = view.get_meta(DialRanks.LANDMARK, [])
 	if not mark.is_empty() and (mark[0] as WeakRef).get_ref() != null:

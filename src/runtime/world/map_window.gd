@@ -1575,6 +1575,8 @@ func props_piece(view: MapRoomView, stage: StringName) -> void:
 				timer.lap(RoomPhases.FINISH)
 		&"room.materials":
 			MaterialLibrary.keep_under(view)
+			for batch: DrawnBatch in view.dressing.batches:
+				MaterialLibrary.keep_batch(batch)
 			if timer != null:
 				timer.lap(RoomPhases.KEEP)
 				timer.note(id)

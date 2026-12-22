@@ -84,6 +84,8 @@ static func coat(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		return
 	view.set_meta(META, amount)
 	_coat_under(view, material(amount))
+	for batch: DrawnBatch in view.dressing.batches:
+		batch.coat(material(amount))
 
 const MOBS_GROUP: String = "Mobs"
 

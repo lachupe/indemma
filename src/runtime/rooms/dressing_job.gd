@@ -54,7 +54,7 @@ func lay(view: MapRoomView, _shift: int) -> int:
 	var feature_looks: Array = [] if feature_plan == null else looks.get(DressingStore.FEATURES, []) if not looks.is_empty() else DressingJob.looks_of(feature_plan, tone, false, ground_tint)
 	FrameBudget.end(&"dress.lay.mesh")
 	for k: int in plan.rows.size():
-		lay_rows(view, plan.rows[k], own_looks[k], "Terrain_", site.on_dial)
+		lay_rows(view, plan.rows[k], own_looks[k], RoomDressing.TERRAIN, site.on_dial)
 	if feature_plan != null:
 		for k: int in feature_plan.rows.size():
 			lay_rows(view, feature_plan.rows[k], feature_looks[k], FeatureDressing.BATCH_PREFIX, false)
@@ -106,45 +106,38 @@ func reset(_kit: Dictionary) -> PlanJob:
 	return again
 
 func lay_rows(view: MapRoomView, rows: DressingRows, look: Array, prefix: String, dial: bool) -> void:
-	var kind: String = rows.kind
-	var shown: Mesh = look[DressingLook.SHOWN]
-	var material: Material = look[DressingLook.MATERIAL]
 	var on: bool = dial and bool(look[DressingLook.PALETTE])
-	var count: int = rows.count if on else rows.own
-	var instances := MultiMesh.new()
-	instances.transform_format = MultiMesh.TRANSFORM_3D
-	instances.use_colors = true
-	instances.use_custom_data = dial
-	instances.mesh = shown
-	instances.instance_count = count
-	var laid: PackedFloat32Array = rows.laid if count == rows.count else rows.laid.slice(0, count * rows.stride)
-	if count > 0:
-		if packed_plan and view.surfaced and prefix == "Terrain_" and NatureKit.is_plant(kind, site.light):
-			laid = laid.duplicate()
-			var layout: MapLayout = catalogue.layout
-			var ground: Callable = LandPoints.ground_through(layout, Vector3i.ZERO, RectIndex.room_transform(layout, view.id))
-			for offset: int in range(0, laid.size(), rows.stride):
-				var at := Vector3(laid[offset + 3], laid[offset + 7], laid[offset + 11])
-				var height: float = ground.call(at)
-				if roundi(height * TileStore.QUANTUM) == roundi(at.y * TileStore.QUANTUM):
-					laid[offset + 7] = height
-		instances.buffer = laid
-	var batch := MultiMeshInstance3D.new()
-	batch.name = prefix + kind
-	batch.multimesh = instances
-	batch.material_override = material
-	batch.set_meta("decorative", true)
-	BatchPoses.keep_rows(batch, laid, rows.stride)
-	DrawReach.levels(batch, rows.bias if on else rows.own_bias)
-	batch.set_meta(DialRanks.BASE, rows.own)
-	if on: DialRanks.keep(view, batch, rows.custom, rows.starts, rows.feet)
-	if NatureKit.is_rock(kind, site.light):
-		batch.set_meta("tones", TerrainPlacing.rock_tone(site.terrain, tone_rng()))
-	if NatureKit.is_kit_tree(kind, site.light) and not kind.begins_with("tree_") and not on:
-		DrawReach.decor(batch, shown.get_aabb().size.y if shown != null else 0.0)
-	if NatureKit.is_tree(kind, site.light):
-		DrawReach.tree(batch)
-	view.add_child(batch)
+	var batch := DrawnBatch.new()
+	batch.label = prefix + rows.kind
+	batch.kind = rows.kind
+	batch.mesh = look[DressingLook.SHOWN]
+	batch.material = look[DressingLook.MATERIAL]
+	batch.stride = rows.stride
+	batch.base = rows.own
+	batch.rows = rows.laid if on or rows.own == rows.count else rows.laid.slice(0, rows.own * rows.stride)
+	if packed_plan and view.surfaced and prefix == RoomDressing.TERRAIN and NatureKit.is_plant(rows.kind, site.light):
+		on_drawn_ground(view, batch)
+	batch.lod_bias = rows.bias if on else rows.own_bias
+	if on:
+		batch.custom = rows.custom
+		batch.starts = rows.starts
+		batch.feet = rows.feet
+	if NatureKit.is_rock(rows.kind, site.light):
+		batch.tones = TerrainPlacing.rock_tone(site.terrain, tone_rng())
+	if NatureKit.is_kit_tree(rows.kind, site.light) and not rows.kind.begins_with("tree_") and not on:
+		batch.decor(batch.mesh.get_aabb().size.y if batch.mesh != null else 0.0)
+	if NatureKit.is_tree(rows.kind, site.light):
+		batch.tree()
+	view.dressing.add(view, batch)
+
+func on_drawn_ground(view: MapRoomView, batch: DrawnBatch) -> void:
+	var layout: MapLayout = catalogue.layout
+	var ground: Callable = LandPoints.ground_through(layout, Vector3i.ZERO, RectIndex.room_transform(layout, view.id))
+	for i: int in range(batch.count()):
+		var pose: Transform3D = batch.pose(i)
+		var height: float = ground.call(pose.origin)
+		if roundi(height * TileStore.QUANTUM) == roundi(pose.origin.y * TileStore.QUANTUM):
+			batch.move(i, Transform3D(pose.basis, Vector3(pose.origin.x, height, pose.origin.z)))
 
 func tone_rng() -> RandomNumberGenerator:
 	var made := RandomNumberGenerator.new()

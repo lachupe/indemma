@@ -66,7 +66,7 @@ static func solids(view: MapRoomView) -> Array[AABB]:
 			continue
 		if shape is MultiMeshInstance3D:
 			var batch := shape as MultiMeshInstance3D
-			if batch.multimesh == null or batch.multimesh.mesh == null or name.trim_prefix("Terrain_") in PropSlots.GROUND_COVER_KINDS:
+			if batch.multimesh == null or batch.multimesh.mesh == null or name.trim_prefix(RoomDressing.TERRAIN) in PropSlots.GROUND_COVER_KINDS:
 				continue
 			var size: AABB = batch.multimesh.mesh.get_aabb()
 			for pose: Variant in BatchPoses.of(batch):
@@ -74,6 +74,11 @@ static func solids(view: MapRoomView) -> Array[AABB]:
 					keep(boxes, batch.global_transform * (pose as Transform3D) * size)
 		elif shape is MeshInstance3D and (shape as MeshInstance3D).mesh != null:
 			keep(boxes, shape.global_transform * (shape as MeshInstance3D).get_aabb())
+	for batch: DrawnBatch in view.dressing.batches if view.is_visible_in_tree() else ([] as Array[DrawnBatch]):
+		if batch.mesh == null or batch.kind in PropSlots.GROUND_COVER_KINDS:
+			continue
+		for i: int in range(batch.count()):
+			keep(boxes, view.global_transform * batch.pose(i) * batch.mesh.get_aabb())
 	view.set_meta(META, [view.id, boxes])
 	return boxes
 

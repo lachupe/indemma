@@ -26,7 +26,10 @@ func step(until: int) -> void:
 		if node is MapRoomView and (node as MapRoomView).rung < RoomRung.PROPS:
 			unfinished.append(id)
 		elif node != null and node.is_inside_tree():
-			KitLoad.when_in(ModelMeshes.under(node, false), _arrived.bind(id))
+			var paths: PackedStringArray = ModelMeshes.under(node, false)
+			if node is MapRoomView:
+				paths.append_array((node as MapRoomView).dressing.stand_ins())
+			KitLoad.when_in(paths, _arrived.bind(id))
 	_waiting.append_array(unfinished)
 	for index: int in _unheld.size():
 		if until >= 0 and Time.get_ticks_usec() >= until:

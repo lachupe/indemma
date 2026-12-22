@@ -674,6 +674,8 @@ static func unstretch_by(view: MapRoomView, stretch: Vector2, scale: float = 1.0
 			if source.use_custom_data:
 				plants.set_instance_custom_data(i, source.get_instance_custom_data(i))
 		patch.multimesh = plants
+	for batch: DrawnBatch in view.dressing.batches:
+		batch.turn(back)
 
 func room_placement(id: String) -> Transform3D:
 	return RectIndex.authored_placement(catalogue.layout, id)

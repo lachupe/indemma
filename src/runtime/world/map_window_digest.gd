@@ -40,9 +40,9 @@ static func frame_digest(window: MapWindow, parts: Dictionary = {}) -> String:
 				lights += 1
 		var census: Array = [0, Vector3.ZERO]
 		count_nodes(view, census, view.ceiling)
-		var line: String = "room %s at %s shown %d nodes %d boxes %s walls %s labels %d ceiling %d lights %d doors %s" % [id,
+		var line: String = "room %s at %s shown %d nodes %d boxes %s walls %s labels %d ceiling %d lights %d doors %s dressing %d" % [id,
 			transform_text(view.transform), int(view.visible), int(census[0]) - lights, (census[1] as Vector3).snappedf(0.01),
-			",".join(shown), labels, int(view.ceiling != null and view.ceiling.visible), lights, ",".join(open)]
+			",".join(shown), labels, int(view.ceiling != null and view.ceiling.visible), lights, ",".join(open), view.dressing.batches.size()]
 		lines.append(line)
 		parts["room " + id] = line
 	var keys: Array = window.lids_drawn().keys()

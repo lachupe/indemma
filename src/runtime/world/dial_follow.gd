@@ -139,24 +139,15 @@ static func holds_here(window: MapWindow) -> bool:
 	var room := window.views.get(window.current) as MapRoomView
 	return room != null and DialRanks.on_dial(room, window.catalogue)
 
-## Sets the counts of `room`'s batches for the figure at `focus` and a zoom of at most `zoom`.
 static func count(dial: Dictionary, room: Node3D, focus: Vector3, zoom: float) -> void:
-	var live: Array = []
-	for held: Variant in room.get_meta(DialRanks.BATCHES, []):
-		var batch := (held as WeakRef).get_ref() as MultiMeshInstance3D
-		if batch == null or batch.multimesh == null:
-			continue
-		live.append(held)
-		if batch.is_inside_tree():
-			batch.multimesh.visible_instance_count = shown(dial, batch, focus, zoom)
-	room.set_meta(DialRanks.BATCHES, live)
+	var view := room as MapRoomView
+	if view == null:
+		return
+	for batch: DrawnBatch in view.dressing.batches:
+		if not batch.starts.is_empty():
+			batch.show_first(shown(dial, view.global_transform * batch.feet, batch.base, batch.starts, focus, zoom))
 
-## How many of `batch`'s pieces can show before the next count: its own, and the extras whose start lies under the largest t
-## any of its pieces can have.
-static func shown(dial: Dictionary, batch: MultiMeshInstance3D, focus: Vector3, zoom: float) -> int:
-	var box: AABB = batch.global_transform * (batch.get_meta(DialRanks.FEET, AABB()) as AABB)
+static func shown(dial: Dictionary, box: AABB, base: int, starts: PackedFloat32Array, focus: Vector3, zoom: float) -> int:
 	var across := Vector2(maxf(absf(focus.x - box.position.x), absf(focus.x - box.end.x)),
 		maxf(absf(focus.z - box.position.z), absf(focus.z - box.end.z)))
-	var most: float = maxf(DistanceDial.t_of(dial, across.length() + SLACK), zoom)
-	var starts: PackedFloat32Array = batch.get_meta(DialRanks.STARTS, PackedFloat32Array())
-	return int(batch.get_meta(DialRanks.BASE, 0)) + starts.bsearch(most, true)
+	return base + starts.bsearch(maxf(DistanceDial.t_of(dial, across.length() + SLACK), zoom), true)

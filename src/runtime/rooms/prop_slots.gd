@@ -162,9 +162,6 @@ static func spaced_spots(id: String, catalogue: MapCatalogue, overlay: MapOverla
 			taken.append_array(footprints(spec, slot))
 	return result
 
-static func scatter_kind(batch: Node) -> String:
-	return String(batch.name).trim_prefix("Terrain_").trim_prefix(FeatureDressing.BATCH_PREFIX)
-
 static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 	var result: Array[Vector3] = CaveFormations.footprints(room) if scatter else ([] as Array[Vector3])
 	for child: Node in room.get_children():
@@ -173,20 +170,20 @@ static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 			continue
 		if bool(batch.get_meta("overhead", false)):
 			continue
-		var kind: String = scatter_kind(batch)
-		if kind in GROUND_COVER_KINDS:
+		var reach: float = 1.3 if batch.name == "CavePillars" else 1.0
+		for pose: Transform3D in BatchPoses.of(batch):
+			var radius: float = reach * pose.basis.get_scale().x
+			if radius >= GROUND_COVER:
+				result.append(Vector3(pose.origin.x, pose.origin.z, radius))
+	for batch: DrawnBatch in room.dressing.batches if scatter else ([] as Array[DrawnBatch]):
+		if batch.kind in GROUND_COVER_KINDS:
 			continue
-		var reach: float = 1.0
-		if NatureKit.has(kind):
-			reach = NatureKit.radius_of(kind)
-		elif batch.name == "CavePillars":
-			reach = 1.3
-		var placements: Array = BatchPoses.of(batch)
-		for pose: Transform3D in placements.slice(0, int(batch.get_meta(DialRanks.BASE, placements.size()))):
-			var radius: float = reach * pose.basis.get_scale().x * DialRanks.floor_share(room, kind, pose.origin)
-			if radius < GROUND_COVER:
-				continue
-			result.append(Vector3(pose.origin.x, pose.origin.z, radius))
+		var reach: float = NatureKit.radius_of(batch.kind) if NatureKit.has(batch.kind) else 1.0
+		for i: int in range(mini(batch.base, batch.count())):
+			var pose: Transform3D = batch.pose(i)
+			var radius: float = reach * pose.basis.get_scale().x * DialRanks.floor_share(room, batch.kind, pose.origin)
+			if radius >= GROUND_COVER:
+				result.append(Vector3(pose.origin.x, pose.origin.z, radius))
 	for plot: Rect2 in RoomTown.alley_plots(room):
 		result.append_array(rect_footprints(plot))
 	for group_name: String in ["Frontage", "TownProps"]:
@@ -216,21 +213,32 @@ static func clear_scatter(room: MapRoomView, circles: Array[Vector3]) -> void:
 		var batch := child as MultiMeshInstance3D
 		if batch == null or not bool(batch.get_meta("decorative", false)) or bool(batch.get_meta("overhead", false)):
 			continue
-		var kind: String = scatter_kind(batch)
-		var reach: float = NatureKit.radius_of(kind) if NatureKit.has(kind) else 1.0
 		var placements: Array = BatchPoses.of(batch)
 		for i: int in range(placements.size()):
 			var pose: Transform3D = placements[i]
-			var radius: float = reach * pose.basis.get_scale().x * DialRanks.floor_share(room, kind, pose.origin)
-			if radius <= 0.0:
-				continue
-			for circle: Vector3 in circles:
-				if Vector2(pose.origin.x, pose.origin.z).distance_to(Vector2(circle.x, circle.y)) < radius + circle.z:
-					placements[i] = Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), pose.origin)
-					if batch.multimesh != null and i < batch.multimesh.instance_count:
-						batch.multimesh.set_instance_transform(i, placements[i])
-					if NatureKit.is_tree(kind): WoodCrowns.drop_on(room, pose.origin)
-					break
+			if in_circles(pose, pose.basis.get_scale().x, circles):
+				placements[i] = gone(pose)
+				if batch.multimesh != null and i < batch.multimesh.instance_count:
+					batch.multimesh.set_instance_transform(i, placements[i])
+	for batch: DrawnBatch in room.dressing.batches:
+		var reach: float = NatureKit.radius_of(batch.kind) if NatureKit.has(batch.kind) else 1.0
+		for i: int in range(batch.count()):
+			var pose: Transform3D = batch.pose(i)
+			if in_circles(pose, reach * pose.basis.get_scale().x * DialRanks.floor_share(room, batch.kind, pose.origin), circles):
+				batch.move(i, gone(pose))
+				if NatureKit.is_tree(batch.kind):
+					WoodCrowns.drop_on(room, pose.origin)
+
+static func gone(pose: Transform3D) -> Transform3D:
+	return Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), pose.origin)
+
+static func in_circles(pose: Transform3D, radius: float, circles: Array[Vector3]) -> bool:
+	if radius <= 0.0:
+		return false
+	for circle: Vector3 in circles:
+		if Vector2(pose.origin.x, pose.origin.z).distance_to(Vector2(circle.x, circle.y)) < radius + circle.z:
+			return true
+	return false
 
 static func rect_footprints(rect: Rect2) -> Array[Vector3]:
 	var result: Array[Vector3] = []
