@@ -136,6 +136,7 @@ if (( show )); then
 fi
 # Only the designated integrator lands (ROLE in machine.conf, AGENTS.md "Integrate"): exit 5 before any git step.
 (( dry )) || require_integrator land.sh
+[[ ! -f bake/look_ahead.py ]] || python3 -m bake.look_ahead stop || echo "land.sh: the look-ahead of the last bake still runs beside this landing" >&2
 
 [[ -z "$after_package_min" || "$after_package_min" =~ ^[0-9]+$ ]] || { echo "land.sh: --after-package=MIN takes whole minutes" >&2; exit 5; }
 

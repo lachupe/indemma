@@ -57,6 +57,7 @@ def sides_of(table):
 
 
 def checked(ways, ends, say=print, project=None):
+    from bake.shared import fault
     from bake.ways import way_refusals
     catalogue = ways.w.catalogue
     refused = way_refusals.refused(ends, catalogue.exits_of, catalogue.rooms)
@@ -67,8 +68,10 @@ def checked(ways, ends, say=print, project=None):
     for line in nowhere:
         say("ways on the land: no plate holds it: %s" % line)
     if len(nowhere) > most:
-        raise Refused("%d ways down fit on no spot of their plate, not even a trapdoor's opening, more than the %d of %s (grow the plate or "
-                      "move the way by hand)" % (len(nowhere), most, way_refusals.RATCHET))
+        words = ("%d ways down fit on no spot of their plate, not even a trapdoor's opening, more than the %d of %s (grow the plate or "
+                 "move the way by hand)" % (len(nowhere), most, way_refusals.RATCHET))
+        if not fault.tell([words, *nowhere]):
+            raise Refused(words)
     return ends
 
 

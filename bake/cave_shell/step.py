@@ -20,7 +20,7 @@ FORK_SAFE = "numpy" not in sys.modules or os.environ.get("OMP_NUM_THREADS") == "
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
-from bake.shared import call_cache, code_ran
+from bake.shared import call_cache, code_ran, fault
 from bake.cave_shell import formations, mesh, packing, ways, rooms as room_data, secrets, surface, tone, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
@@ -476,10 +476,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
         raw = packing.pack_fields(maps, formations.INDEX)
         row["fields"] = put(pack.compress(raw), len(raw))
         header["frames"][frame] = row
-    if sum(len(v) for v in loose.values()) > LOOSE_MOST:
-        raise ValueError("cave_shell: the hollow stands open (FIX.796 step 3, mesh.loose_edges()): %d loose edges in %d frames, the most in %s" % (
-            sum(len(v) for v in loose.values()), len(loose), "; ".join("%s %d (first at %s)" % (k, len(v), v[0])
-                                                                     for k, v in sorted(loose.items(), key=lambda kv: -len(kv[1]))[:5])))
+    hollow_closed(loose)
     path = os.path.join(out, "cave_shell.bin")
     header_bytes = pack.write_store(path, header, blob)
     zones.write(out, standing)
@@ -493,6 +490,17 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
         len(header["frames"]), rooms, triangles, folds, tiles, os.path.getsize(path) // 1024, header_bytes // 1024, raw_total // 1024, largest // 1024,
         count, time.perf_counter() - started, bake.slowest[0][0] if bake.slowest else 0.0, bake.slowest[0][1] if bake.slowest else "",
         "no task store" if store is None else "%d tasks read back from the store, %d baked" % (bake.read_back, bake.baked)) + long_tasks(bake.long)
+
+
+def hollow_closed(loose):
+    """`loose` {frame: [edge, ...]}, the hollow's loose edges (mesh.loose_edges()), held to LOOSE_MOST."""
+    count = sum(len(v) for v in loose.values())
+    if count <= LOOSE_MOST:
+        return
+    words = "cave_shell: the hollow stands open (FIX.796 step 3, mesh.loose_edges()): %d loose edges in %d frames, the most in %s" % (
+        count, len(loose), "; ".join("%s %d (first at %s)" % (k, len(v), v[0]) for k, v in sorted(loose.items(), key=lambda kv: -len(kv[1]))[:5]))
+    if not fault.tell(words):
+        raise ValueError(words)
 
 
 def long_tasks(rows):

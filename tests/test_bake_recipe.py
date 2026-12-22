@@ -234,6 +234,7 @@ class StubRelease(unittest.TestCase):
             "bake/layout_py/found_fresh.py": "",
             "bake/stub.py": STUB,
             "bake/recipe.py": STUB_RECIPE,
+            "bake/look_ahead.py": "import os, sys\nwith open(os.environ['STUB_TRACE'] + '.look', 'a') as handle:\n    handle.write(' '.join(sys.argv[1:]) + '\\n')\n",
         })
         for tag in STUB_TAGS:
             module = STUB_MODULES.get(tag, "bake.s_" + tag)
@@ -262,6 +263,10 @@ class StubRelease(unittest.TestCase):
         return subprocess.run(["bash", os.path.join(self.project, "bake/release.sh"), "--run", *more],
                               capture_output=True, text=True, env=env, timeout=120)
 
+    def looked(self):
+        path = self.trace + ".look"
+        return Path(path).read_text().splitlines() if os.path.exists(path) else []
+
     def traced(self):
         if not os.path.exists(self.trace):
             return []
@@ -278,6 +283,29 @@ class StubRelease(unittest.TestCase):
 
     def scratch_left(self):
         return [n for n in os.listdir(self.scratch) if n.startswith("release-bake.")]
+
+
+class ReleaseLookAhead(StubRelease):
+    """BAKE.173: a red step ends the bake as ever; then, and only then, a look-ahead starts on the kept run, and the next bake stops it first."""
+
+    def test_a_red_step_starts_one_and_every_bake_stops_the_last_first(self):
+        done = self.release(fail="7y")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(self.looked(), ["stop", "start --kept=%s --tag=7y --map=data/map" % self.kept()[0]])
+        self.assertNotIn("7s", self.traced(), "the bake itself went on past the red step")
+
+    def test_a_good_bake_and_a_trial_start_none(self):
+        self.assertEqual(self.release().returncode, 0)
+        self.assertEqual(self.looked(), ["stop"])
+        self.assertEqual(self.release("--out=" + os.path.join(self.tmp, "trial"), fail="7y").returncode, 1)
+        self.assertEqual(self.looked(), ["stop", "stop"])
+
+    def test_the_look_aheads_own_switch_is_refused(self):
+        with mock.patch.dict(os.environ, {"BAKE_LOOK_AHEAD": "/nowhere"}):
+            done = self.release()
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("BAKE_LOOK_AHEAD", done.stderr)
+        self.assertEqual(self.looked(), [])
 
 
 class ReleaseScratchAndLogs(StubRelease):

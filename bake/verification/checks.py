@@ -285,6 +285,51 @@ class Judged(Verdicts):
         self.d.close()
 
 
+class Present(Judged):
+    """The checks of a folder that lacks the files `absent` and the piece kinds `unwritten` (their steps crashed in a look-ahead). A check runs
+    and is judged only when it asked for none of them; the others are named. A check that breaks by itself fails. Nothing is kept."""
+
+    def __init__(self, absent, unwritten, **named):
+        super().__init__(**named)
+        self.absent, self.unwritten = set(absent), set(unwritten)
+
+    def run(self, name, fn, records, code=""):
+        import contextlib
+        import io
+        import traceback
+        from bake.shared import store
+        first, said, broke = len(records), io.StringIO(), ""
+        with store.recording() as kinds:
+            try:
+                with surface_resume.making(name) as (made, _record), contextlib.redirect_stdout(said):
+                    fn()
+            except Exception:
+                broke = traceback.format_exc()
+        asked = {os.path.relpath(path, self.folder) for _kind, path in made.reads} if self.folder else set()
+        lost = sorted((asked & self.absent) | (kinds.read & self.unwritten))
+        if lost:
+            del records[first:]
+            say("      %s: not judged, no step made %s" % (name, " ".join(lost)))
+            self.reused.append(name)
+            return
+        sys.stdout.write(said.getvalue() + broke)
+        if broke:
+            line = "%s: the check broke: %s" % (name, broke.splitlines()[-1])
+            say("FAIL: " + line)
+            records.append({"check": name, "ok": False, "count": None, "line": line})
+        self.ran.append(name)
+
+
+def asked_present(folder, absent, unwritten=(), exported=False):
+    """The release checks of `folder` that need none of `absent` and `unwritten` (Present); True when all of them hold."""
+    pieces = Present(absent, unwritten, stage=RELEASE)
+    rows = verify_fine(folder, pieces=pieces, exported=exported)
+    pieces.run("support", lambda: rows.append(pieces_on_support(folder)), rows)
+    pieces.done()
+    say("      verify of what is there: %d checks judged, %d not: %s" % (len(pieces.ran), len(pieces.reused), " ".join(pieces.reused)))
+    return all(row["ok"] for row in rows)
+
+
 def verify_fine(folder, quiet=False, pieces=None, exported=False):
     """A bake's fine grid in `folder` read back as the client will. The file's sha256 and size; its round trip to the
     box's dimensions; height.bin equal to the mean of the points under each texel; every stamped room's flat core flat
