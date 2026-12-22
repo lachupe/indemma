@@ -482,7 +482,7 @@ def trunk(tree, build, nodes, sides):
         turns = np.arange(sides) * 2 * np.pi / sides
         out = np.stack([np.cos(turns), np.sin(turns), np.zeros(sides)], 1)
         rings.append((middle + out * np.array(radius)[:, None], out, z))
-    for low, high in zip(rings, rings[1:]):
+    for low, high in itertools.pairwise(rings):
         inside = (centres[:, 2] >= low[2]) & (centres[:, 2] <= high[2])
         colour = np.average(colours[inside], axis=0, weights=areas[inside])
         build.tube(low, high, colour)
