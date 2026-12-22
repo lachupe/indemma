@@ -66,3 +66,7 @@ fix/alt-hints-1222 @ e0f49d2219 on fix/slot-keys-1221 feff8d1d32 (lands after FI
 ## Second look 2026-12-22
 
 Fix first (<storage>/topics/ux-review-1221/review-1399b.md): under 20 frames a second the layout can restart for ever in a fight, so the hints never show. It will restart at most once. Four capture tools must finish the layout before a picture.
+
+## Repaired 2026-12-22
+
+fix/alt-hints-1222 @ 965b6ca351: a layout restarts at most once and then finishes; running seconds change the words in place without a new search. Model: 66 hints are up 0.22 s after the hold at 60 frames a second, 1.13 s at 15. KeyHints.settle() finishes the layout before a capture tool's picture. Tests queued, logs in <storage>/topics/ux-review-1221/tests-1399/. Then one picture of a fight with Alt held for the user, before landing.
