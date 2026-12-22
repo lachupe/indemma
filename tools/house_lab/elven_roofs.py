@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import dataclasses
 import gzip
 import json
 import re
@@ -19,6 +20,7 @@ OUT_PATH = ROOT / "data" / "house_kit" / "elven_roofs.json"
 WORDS_PATH = ROOT / "data" / "vocab" / "room_words.json"
 PEOPLE = ("elven", "silvan")
 EAVE_SIDES = ("west", "north", "east", "south")
+NEAR = 0.01
 
 
 def read(path: Path):
@@ -97,6 +99,35 @@ def risen(rows: dict, under: dict[str, B.Cover], cells: list[B.Cell], profile: B
     return out
 
 
+def eave_under(rows: dict, cover: B.Cover, fall: str, profile: B.Profile) -> set[str]:
+    cell, own = cover.cell, rows[cover.cell.key]
+    out: set[str] = set()
+    for row in rows.values():
+        rise = level_of(row) - level_of(own) if row else 0.0
+        if rise <= profile.wall_top:
+            continue
+        above = roof_cell("", row)
+        gap = {side: ((above.x - cell.x) * dx - (above.y - cell.y) * dz) * B.CELL_UNITS for side, (dx, dz) in B.SIDES.items()}
+        near = max(gap[fall] - above.reach(fall), cell.reach(fall))
+        if near >= min(cell.reach(fall) + profile.eave, gap[fall] + above.reach(fall)) - NEAR:
+            continue
+        if profile.height(near, min(cell.reach("east"), cell.reach("north"))) <= rise:
+            continue
+        for half in B.ACROSS["z" if fall in ("north", "south") else "x"]:
+            low, reach = gap[half] - above.reach(half), cell.reach(half)
+            if gap[half] >= 0.0 and low < reach - NEAR:
+                out.add(fall)
+            elif gap[half] > 0.0 and half in cover.over and low < reach + (profile.verge if half in cover.gables else profile.eave) - NEAR:
+                out |= {half} if half in cover.gables else {fall} & {"north", "south"}
+    return out
+
+
+def clear_of_floors(rows: dict, cover: B.Cover, profile: B.Profile) -> B.Cover:
+    met = {fall: eave_under(rows, cover, fall, profile) for fall in cover.over if fall not in cover.gables}
+    return dataclasses.replace(cover, over=tuple(side for side in cover.over if side not in met.get(side, ())),
+                               short=tuple((fall, half) for fall, found in met.items() if fall not in found for half in sorted(found)))
+
+
 def blocks_of(covers: list[B.Cover]) -> dict[str, str]:
     at = {(c.cell.x, c.cell.y): c for c in covers if c.cell.whole}
     out: dict[str, str] = {}
@@ -140,6 +171,7 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "") -> dict
         met = risen(rows, under, cells, profile)
         covers = B.covers(cells, stops(rows, stands, held, cells) | met, axes, houses, met)
         covers = B.covers(cells, stops(rows, stands, held, cells) | {(c.cell.key, side) for c in covers for side in c.met if side not in c.gables}, axes, houses, met)
+        covers = [clear_of_floors(rows, cover, profile) for cover in covers]
         inner, blocks = B.inner_corners(covers), blocks_of(covers)
         finish = finish_of(looks, shape, look)
         for cover in covers:
