@@ -1,0 +1,135 @@
+{
+  "name": "mapedit-20261221-moria-pass",
+  "who": "the user, 2026-10-05 to 2026-12-08 (map-edit batch 1221 wave 2, moria-pass: MAPEDIT.9, 325, 937, 1005, 1350)",
+  "rooms": [
+    {
+      "room": "map:15161",
+      "frame": "",
+      "fields": {
+        "hand": [
+          {
+            "prop": "boulder",
+            "pieces": [
+              "m1121_boulder"
+            ],
+            "anchor": "floor",
+            "at": [
+              -5.2,
+              -5.0
+            ],
+            "facing": 40.0,
+            "height": 1.28,
+            "tint": "none",
+            "evidence": "MAPEDIT.9 (the user, 2026-10-05, screenshot at The Redhorn Pass 15161; its words: \"a steep slope covered by fallen boulders blocks your way south\"): a fallen boulder at the head of the south slope. Undo: drop this prop."
+          },
+          {
+            "prop": "boulder",
+            "pieces": [
+              "m1121_rock_angular"
+            ],
+            "anchor": "floor",
+            "at": [
+              -1.8,
+              -5.5
+            ],
+            "facing": 115.0,
+            "height": 1.6,
+            "tint": "none",
+            "evidence": "MAPEDIT.9 (the user, 2026-10-05, screenshot at The Redhorn Pass 15161; its words: \"a steep slope covered by fallen boulders blocks your way south\"): a fallen boulder at the head of the south slope. Undo: drop this prop."
+          },
+          {
+            "prop": "boulder",
+            "pieces": [
+              "single_boulder_granite_cracked"
+            ],
+            "anchor": "floor",
+            "at": [
+              1.8,
+              -5.0
+            ],
+            "facing": 200.0,
+            "height": 1.28,
+            "tint": "none",
+            "evidence": "MAPEDIT.9 (the user, 2026-10-05, screenshot at The Redhorn Pass 15161; its words: \"a steep slope covered by fallen boulders blocks your way south\"): a fallen boulder at the head of the south slope. Undo: drop this prop."
+          },
+          {
+            "prop": "boulder",
+            "pieces": [
+              "m1121_boulder"
+            ],
+            "anchor": "floor",
+            "at": [
+              4.0,
+              -3.8
+            ],
+            "facing": 300.0,
+            "height": 1.44,
+            "tint": "none",
+            "evidence": "MAPEDIT.9 (the user, 2026-10-05, screenshot at The Redhorn Pass 15161; its words: \"a steep slope covered by fallen boulders blocks your way south\"): a fallen boulder at the head of the south slope. Undo: drop this prop."
+          }
+        ]
+      },
+      "evidence": "MAPEDIT.9 (the user, 2026-10-05, screenshot at The Redhorn Pass 15161; the wish written from its words, \"a steep slope covered by fallen boulders blocks your way south\"): four fallen boulders along the south edge, clear of the trail, which runs north and west; with the side line mapedit9-15161-south-boulders. The room, its heights and its ways stay. Undo: drop this line."
+    }
+  ],
+  "spaces": {
+    "space:moria": {
+      "portals": {
+        "mume:1399634 east": {
+          "evidence": "MAPEDIT.77 (c) (the user, 2026-10-24, of the West-gate east of 14967 Under a Grey Stone Cliff: \"It's a hidden, just rock type of exit ... Lets just add a grayed out sort of \"picture\" on the wall for now\"): no cave model at the main way; the side is a smooth rock face with the inlaid picture (14967's door_looks east \"inlay\", InlayDoor). Undo: drop this key (and 14967's door_looks/boundaries east, tools/place_by_hand/mapedit77_festering_lake.json)",
+          "look": "none"
+        },
+        "mume:15422782 west": {
+          "evidence": "MAPEDIT.13, 2026-10-16 (the user, 2026-10-15, in The Great Gates: \"The stair also stands on a quadratic placement and hangs above the staircase leading downstairs. I guess the gate itself should just sit a little bit deeper ... gate deepened inside and down ... The gate should be the floor of the room\"): `sink` 0.71, the height of the model's own platform (0.76 at size 11) less 0.05, so that its porch's paving is the terrace's floor and its front steps lie under it; `front` 0.58 (was 0.7), the model 1.3 deeper into the mountain, its front 0.6 inside the terrace's east edge, where the marble stair's head is, and not over the stair; its doors at the terrace's west side. Undo: `front` 0.7 and no `sink`. Before: 2026-10-10, the falls package: 0.7 of its depth inside the Great Gates (17903), not 0.3, so that its leaves (at the side before, about 5801) stand out of the cliff of 16435, whose face stood 1 to 2 into the terrace (to about 5802) and hid them from the road; the user, 2026-10-10: the gate 11 across and high, its top about 77 under the rock of 16435 at about 79 (docs/great-gates.md); the user, 2026-10-09: \"The east gate of moria needs lots of improvement ... the gate itself needs a proper generated icon / model. Its one of the greatest things in the game\": The Great Gates (17903), Moria's east way in by its west door, drawn as the gate's own model 14 across in the mountain's face (docs/great-gates.md) MAPEDIT.711 (the user: \"scale down the stair and the gate by 30%\"; decided by Fable, 2026-11-14): the gate 30% smaller, `sized` 11.0 -> 7.7 and `sink` 0.71 -> 0.48 (the model's own platform 0.76 at 11, scaled, less 0.05), `sized_front` 0.58 -> 0.8 so the front stays on the stair's head (the smaller model is less deep, its middle stays put); the stair is left (it has no scale field, a way model's scale is code). Undo: sized 11.0, sink 0.71 and tests/great_gates_smoke.gd GATE_SIZE 11.0 MAPEDIT.325 (the user, 2026-11-20, at the East Gate of Moria: \"Its ok, model is ok. room behind is also nice and high, could be even lower now. Now the gate does not touch the wall behind it. Move it a bit deeper into the mountain west\"): the gate 2.0 units deeper west, `sized_front` 0.8 to 0.54 (7.7 x 0.26). This later word goes over the old place, the front on the stair's head (the user, 2026-10-15, MAPEDIT.13: \"I guess the gate itself should just sit a little bit deeper\"). Size, sink and height stay as accepted. Its back stood at x 6215.2 with air between it and the rock of 16435; it now stands at 6213.2, in the rock, which is 78.8 high at x 6213. Its front at 6219.5 leaves about 2.5 units of terrace before the stair. 16435 and the stair are not touched. Undo: `sized_front` 0.8, and tests/great_gates_smoke.gd's `edge - 3.0` back to `edge - 1.0`.",
+          "icon": "gate",
+          "look": "model",
+          "model": "res://assets/props/meshy-moria-gate/Moria_Great_Gates.glb",
+          "sink": 0.48,
+          "sized": 7.7,
+          "sized_front": 0.54
+        }
+      },
+      "evidence": "MAPEDIT.325 (the user, 2026-11-20, at the East Gate of Moria: \"Its ok, model is ok. room behind is also nice and high, could be even lower now. Now the gate does not touch the wall behind it. Move it a bit deeper into the mountain west\"): the gate 2.0 units deeper west, `sized_front` 0.8 to 0.54 (7.7 x 0.26). This later word goes over the old place, the front on the stair's head (the user, 2026-10-15, MAPEDIT.13: \"I guess the gate itself should just sit a little bit deeper\"). Size, sink and height stay as accepted. Its back stood at x 6215.2 with air between it and the rock of 16435; it now stands at 6213.2, in the rock, which is 78.8 high at x 6213. Its front at 6219.5 leaves about 2.5 units of terrace before the stair. 16435 and the stair are not touched. Undo: `sized_front` 0.8, and tests/great_gates_smoke.gd's `edge - 3.0` back to `edge - 1.0`."
+    },
+    "space:rimy-cave": {
+      "display": "instance",
+      "front": "map:14960 east",
+      "icon": "cave",
+      "model": "res://assets/props/meshy-entrances/Rock_Entrance_Free_Dark.glb",
+      "evidence": "MAPEDIT.1005 (the user, 2026-11-18, at Icy Ledge 14960: \"this cave to the east could be a bit bigger\"; 2026-12-01: \"The entrance to the cave - the cave itself is quite small. Just scale it up a bit\"): the mouth stated as the free rock entrance, which is then drawn at its own size, 7.5 wide and 5.2 high with an opening 2.7 high. The bake could lay no mouth in the land here (mouth_seats.json: \"would tear the land\"), so the game drew the same rock shrunk to 0.7, 5.2 wide and 3.6 high, its opening 1.9 high; the mouth grows by about 1.4. Nothing else of the place changes. Undo: drop this entry."
+    },
+    "space:hidden-valley-2": {
+      "model": "res://assets/props/meshy-entrances/Rock_Entrance_Free_Dark.glb",
+      "evidence": "MAPEDIT.937 (the user, 2026-11-17, at Road through the Lower Pass 8301: \"the entrance north is not great. almost unrecognizable\"; 2026-11-20: \"Nope, totally unrecognisable and nothing opens on open exit\"): the way north stated as the free rock entrance at its own size, 7.5 wide and 5.2 high with an opening 2.7 high (was drawn at 0.7: 5.2 wide and 3.6 high, no taller than the boulder of 2.4 x 3.5 that closes it, its opening 1 wide and 1.9 high). The portal's hand place (`at` 464.0, -57.6875, `size` 0.375, `facing` 180) is dropped, so the bake seats the mouth at the side itself; read, not seen: at the hand place the rock's front lay about 4.9 north of the room's middle while the boulder leaf is at 8.0, inside the closed rock. The hidden boulder stays. Undo: drop `model` and this evidence, and give the portal its `at`, `size` and `facing` back.",
+      "portals": {
+        "mume:543206 north": {
+          "icon": "cave",
+          "evidence": "MAPEDIT.937 (the user, 2026-11-17, at Road through the Lower Pass 8301: \"the entrance north is not great. almost unrecognizable\"; 2026-11-20: \"Nope, totally unrecognisable and nothing opens on open exit\"): the cave's mouth at the side, where the boulder closes it, no hand place. Undo: `at` [464.0, -57.6875], `size` [0.375, 0.375], `facing` 180."
+        }
+      }
+    },
+    "space:entering-a-damp-chamber": {
+      "display": "instance",
+      "front": "map:101581 north",
+      "icon": "tower",
+      "evidence": "MAPEDIT.1350 (the user, 2026-12-02, at Entering a Damp Chamber 101674: \"this, 1n, 1u is an instance. a tower apparentlz\"; 2026-12-08, at 101581 south of it: \"This exit north is broken. Should be an instance with icon with exit s\"): 101674, Filthy Living Quarters 101675 north and A Crude Watchtower 101676 up are one instance, entered north from Concealed Camp at the Anduin 101581 and drawn there as a tower. Undo: drop this entry."
+    }
+  },
+  "watch": [
+    15161,
+    15158,
+    15162,
+    17903,
+    16350,
+    16435,
+    14960,
+    14961,
+    8301,
+    8348,
+    101581,
+    101674,
+    101675,
+    101676,
+    15279
+  ]
+}

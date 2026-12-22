@@ -606,6 +606,32 @@
    ],
    "origin": "hand",
    "evidence": "MAPEDIT.1144 (the user, 2026-11-20, at 13235: \"north is still missing a wall\") and MAPEDIT.1145 (from 13233: \"north west (two rooms to the north) is still missing a wall\"): a stone wall on the corral's own north line, in line with 13236's; no palisade, because MAPEDIT.764 turned down a double one. Undo: drop this line"
+  },
+  "mapedit9-15161-south-boulders": {
+   "kind": "rock",
+   "sides": [
+    "15161 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.9 (the user, 2026-10-05, screenshot at The Redhorn Pass 15161; its words: \"a steep slope covered by fallen boulders blocks your way south\"): the closed south side is a field of boulders. Undo: drop this line."
+  },
+  "mapedit792-animal-pen-granite": {
+   "kind": "rock",
+   "sides": [
+    "8343 east",
+    "8343 south",
+    "8343 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.792 (the user, 2026-11-17, at Animal Pen 8343: \"why is there this row of trees in the first place? Desc of this room says - only granite\"; and \"Fading works. But why are there trees in the first place?\") and MAPEDIT.941 (the user: \"make this rooms floor more even and if possible, as description suggests \\\"enclosed ingranite\\\"\"): the pen's three closed sides are rock; the south one was a row of 16 bushes up to 3.6 high, with more west and east. The north side, with the gate, is not in this line: the bake lays 21 thickets, 3 tufts and 2 posts there. Undo: drop this line."
+  },
+  "mapedit753-15279-north-rock": {
+   "kind": "rock",
+   "sides": [
+    "15279 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.753 (the user, 2026-11-14, at Mountain Trail 15279: \"There are walls on the west. City walls. or house walls, hanging in the air. This needs to be fixed and removed\"; its words: \"There is no vegetation around, just the rock walls rising high to the west and north\"): the closed north side, with no room across, is rock; it carried 13 dressed wall blocks. The west side has none. Undo: drop this line."
   }
  }
 }

@@ -1099,6 +1099,33 @@
    "made": "2026-12-01",
    "request": "MAPEDIT.1169",
    "status": "draft"
+  },
+  {
+   "id": "LM.nimrodel-fall",
+   "name": "The fall of the Nimrodel",
+   "tier": 2,
+   "kind": "falls",
+   "rooms": [
+    "16426",
+    "16444"
+   ],
+   "facts": [
+    {
+     "kind": "fall",
+     "top": "16426",
+     "foot": "16444",
+     "drop": 3.6
+    }
+   ],
+   "evidence": {
+    "request": "MAPEDIT.320 (2026-11-04, at A Pool beneath the Waterfall 16444: \"The door reads as an opening onto the pool at the right height, or stays under water if the text says it is\"): the pool and At the Top of a Waterfall 16426 stood both at 43.47 (heights.json unmet: 16426 down 16444 needs 3.6, got 0), so the crack behind the fall had no fall over it",
+    "drop": "no feet are given: 16426 \"an almost vertical drop-off\", 16444 \"Although the drop is not especially high\"; 3.6, the least step of the climb between the two rooms. The pool stays over The Narrows 16285 east of it (39.1). Undo: drop this landmark"
+   },
+   "reason": "a waterfall of two world rooms drawn with no drop",
+   "author": "the map-edit worker (MAPEDIT.320), drop chosen from the climb",
+   "made": "2026-12-21",
+   "request": "MAPEDIT.320",
+   "status": "draft"
   }
  ]
 }
