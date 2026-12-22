@@ -430,7 +430,10 @@
    },
    "rows": {
     "map_table": {
-     "code": "map_table"
+     "code": "map_table",
+     "data": [
+      "data/props/way_shapes.json"
+     ]
     },
     "rooms": {
      "code": "rooms",

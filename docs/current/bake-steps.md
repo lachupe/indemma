@@ -523,10 +523,10 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
   reads the seed also feeds later steps, and a file written there would tie the two reasons to run together.
   The head holds the format's number and the seed's hash: the game takes the file only where both match, else it reads the
   seed's text (an edited checkout, the bake's own Godot steps).
-- **Redo**: whole map after any edit of the seed or of `map_lineage.json`, 4.4 s (one run by hand on a busy machine), of which
-  the parse of the seed alone takes 2.0 s. The whole map is needed because the answer is one file: rooms share their records,
-  exit sets and names by number, and a new or dropped record moves the numbers of the rooms after it. Equal bytes are not
-  written again.
+- **Redo**: whole map after any edit of the seed, of `map_lineage.json` or of `way_shapes.json` (its reader stands in the code
+  8m imports), 4.4 s (one run by hand on a busy machine), of which the parse of the seed alone takes 2.0 s. The whole map is
+  needed because the answer is one file: rooms share their records, exit sets and names by number, and a new or dropped record
+  moves the numbers of the rooms after it. Equal bytes are not written again.
 - **Tickets**: PERF.168.
 
 ### 9, 10, 11, 12: manifest, verify, place, push

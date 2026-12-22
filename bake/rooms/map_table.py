@@ -112,9 +112,13 @@ def table_of(folder, project):
             "markers": [marker_of(marker) for marker in catalogue.markers]}, packed(catalogue.rooms)
 
 
+def bytes_of(values):
+    encoded = [game_file.encode(value, native=True) for value in values]
+    return godot_bytes.compressed_file(b"".join(struct.pack("<I", len(value)) + value for value in encoded))
+
+
 def file_of(folder, project):
-    values = [game_file.encode(value, native=True) for value in table_of(folder, project)]
-    return godot_bytes.compressed_file(b"".join(struct.pack("<I", len(value)) + value for value in values))
+    return bytes_of(table_of(folder, project))
 
 
 def read_file(path):

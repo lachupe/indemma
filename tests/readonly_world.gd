@@ -82,4 +82,3 @@ static func _hold(result: BakedMapLoad.Loaded, key: Array) -> void:
 	_held = result
 	_held_key = key
 	_held_seal = _seal(result)
-

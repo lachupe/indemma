@@ -329,7 +329,6 @@ static func finish_exit(room: Dictionary, direction: String, entry: Dictionary) 
 	ExitRule.finish_flags(entry["flags"])
 	room["exits"][direction] = entry
 
-
 func field(id: String, key: String, fallback: String = "") -> String:
 	if not BuildClock.on:
 		return room_table.field(id, key, fallback)

@@ -3,6 +3,9 @@ extends "res://tests/test_support.gd"
 
 const SEEDS: Array[String] = ["res://tests/fixtures/parity/map_seed", "res://tests/fixtures/parity/exit_rule",
 	"res://tests/fixtures/parity/shared_cell"]
+const REFUSED_FOLDER: String = "res://tests/fixtures/parity/map_table_refused"
+const REFUSED: Dictionary[String, String] = {"version": "another format number", "no_table": "a head and no table",
+	"no_markers": "a head without its markers", "wrong_kind": "a column of the wrong kind"}
 
 var failed: bool = false
 
@@ -79,20 +82,10 @@ func refused_files() -> void:
 	var good: String = SEEDS[0] + ".var"
 	var hash: String = MapCatalogue.seed_hash(MapSeed.read_files(SEEDS[0]))
 	refused(good, "0".repeat(64), "a file of another seed")
-	var wrong: Dictionary = read_text(SEEDS[0]).room_table.pack()
-	var right: Dictionary = wrong.duplicate()
-	wrong["targets"] = "no numbers"
-	for change: Dictionary in [{"version": RoomTable.VERSION + 1}, {}, {"map_version": ""},
-			{"map_version": "", "markers": []}]:
-		var head: Dictionary = {"format": RoomTable.FORMAT, "version": RoomTable.VERSION, "seed": hash}
-		head.merge(change, true)
-		var path: String = test_path("room_table_refused.var")
-		var file := FileAccess.open_compressed(path, FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
-		file.store_var(head)
-		if change.has("map_version"):
-			file.store_var(wrong if change.has("markers") else right)
-		file.close()
-		refused(path, hash, "a file with %s" % (str(change) if not change.is_empty() else "a head and no table"))
+	for name: String in REFUSED:
+		var path: String = REFUSED_FOLDER.path_join(name + ".var")
+		check(FileAccess.file_exists(path), path + " is there")
+		refused(path, hash, "a file with %s" % REFUSED[name])
 	check(not RoomTable.new().take_file(good, hash).is_empty(), "and the good file is taken")
 
 func refused(path: String, hash: String, what: String) -> void:

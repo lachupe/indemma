@@ -10,9 +10,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.layout_py import map_catalogue  # noqa: E402
 from bake.rooms import map_table  # noqa: E402
-from bake.shared import exit_rule  # noqa: E402
+from bake.shared import exit_rule, godot_bytes  # noqa: E402
 
 FIXTURES = [os.path.join(ROOT, "tests", "fixtures", "parity", name) for name in ("map_seed", "exit_rule", "shared_cell")]
+REFUSED = os.path.join(ROOT, "tests", "fixtures", "parity", "map_table_refused")
 
 
 def text(table, number):
@@ -42,6 +43,23 @@ def plain(room):
                             if key in entry} for way, entry in room["exits"].items()}}
 
 
+def refused_files():
+    head, table = map_table.table_of(FIXTURES[0], ROOT)
+    bare = {key: head[key] for key in ("format", "version", "seed")}
+    return {"version": map_table.bytes_of([dict(head, version=map_table.VERSION + 1), table]),
+            "no_table": map_table.bytes_of([head]),
+            "no_markers": map_table.bytes_of([dict(bare, map_version=""), table]),
+            "wrong_kind": map_table.bytes_of([head, dict(table, targets="no numbers")])}
+
+
+def write_fixtures():
+    for folder in FIXTURES:
+        godot_bytes.write_file(folder + ".var", map_table.file_of(folder, ROOT))
+    os.makedirs(REFUSED, exist_ok=True)
+    for name, data in refused_files().items():
+        godot_bytes.write_file(os.path.join(REFUSED, name + ".var"), data)
+
+
 class MapTable(unittest.TestCase):
     def setUp(self):
         self.out = tempfile.mkdtemp()
@@ -58,7 +76,14 @@ class MapTable(unittest.TestCase):
                 self.assertEqual(room_of(table, number), plain(room))
             self.assertEqual(len(held["markers"]), len(catalogue.markers))
             self.assertEqual(map_table.read_file(folder + ".var"), [held, table],
-                             "tests/room_table_parts_smoke.gd reads this file: python3 -m bake.rooms.map_table --map=%s --out=DIR" % folder)
+                             "tests/room_table_parts_smoke.gd reads this file: python3 tests/test_map_table.py --write")
+
+    def test_the_files_the_game_must_refuse_are_the_packers(self):
+        for name, data in refused_files().items():
+            kept, made = os.path.join(REFUSED, name + ".var"), os.path.join(self.out, name + ".var")
+            godot_bytes.write_file(made, data)
+            self.assertEqual(map_table.read_file(kept), map_table.read_file(made),
+                             "tests/room_table_parts_smoke.gd reads %s: python3 tests/test_map_table.py --write" % kept)
 
     def test_an_edit_of_the_seed_moves_the_hash_and_an_unchanged_seed_writes_nothing(self):
         seed = os.path.join(self.out, "seed")
@@ -72,4 +97,7 @@ class MapTable(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    if sys.argv[1:] == ["--write"]:
+        write_fixtures()
+    else:
+        unittest.main()
