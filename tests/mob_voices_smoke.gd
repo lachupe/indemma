@@ -42,7 +42,7 @@ func fallback_checks() -> void:
 		"wolf.attack": {"files": ["a.ogg"]},
 		"beast.attack": {"files": ["b.ogg"]},
 		"beast.death": {"files": ["c.ogg"]},
-	}, SoundCatalogue.FILES, Reactions.of_text("#reaction mob.attack.beast.wolf sound=wolf.attack\n#reaction mob.attack.beast sound=beast.attack\n#reaction mob.death.beast sound=beast.death"))
+	}, SoundCatalogue.FILES, ReactionRules.of_text("#reaction mob.attack.beast.wolf sound=wolf.attack\n#reaction mob.attack.beast sound=beast.attack\n#reaction mob.death.beast sound=beast.death"))
 	var voices: MobVoices = made()
 	check(sounds.heard_on(voices.said(MobVoices.ATTACK, "a grey wolf", 0.0)) == "wolf.attack", "a voice's own cry plays")
 	check(sounds.heard_on(voices.said(MobVoices.ATTACK, "a brown bear", 0.0)) == "beast.attack", "a voice without one takes its kind's")
@@ -51,7 +51,7 @@ func fallback_checks() -> void:
 	sounds = SoundCatalogue.new({
 		"wolf.hurt": {"files": ["a.ogg"]},
 		"bear.hurt.heavy": {"files": ["b.ogg"]},
-	}, SoundCatalogue.FILES, Reactions.of_text("#reaction mob.hurt.beast.wolf sound=wolf.hurt\n#reaction mob.hurt.beast.bear.heavy sound=bear.hurt.heavy"))
+	}, SoundCatalogue.FILES, ReactionRules.of_text("#reaction mob.hurt.beast.wolf sound=wolf.hurt\n#reaction mob.hurt.beast.bear.heavy sound=bear.hurt.heavy"))
 	check(sounds.heard_on(MobVoices.resolve_event(sounds, voices.said(MobVoices.HURT, "a grey wolf", 0.0, true))) == "wolf.hurt",
 		"a voice with no heavy cry gives its hurt cry")
 	check(sounds.heard_on(MobVoices.resolve_event(sounds, voices.said(MobVoices.HURT, "a brown bear", 0.0, true))) == "bear.hurt.heavy",
@@ -60,7 +60,7 @@ func fallback_checks() -> void:
 		"wolf.hurt": {"files": ["a.ogg"]},
 		"beast.hurt.heavy": {"files": ["b.ogg"]},
 		"bear.hurt.heavy": {"files": ["c.ogg"]},
-	}, SoundCatalogue.FILES, Reactions.of_text("#reaction mob.hurt.beast.wolf sound=wolf.hurt\n#reaction mob.hurt.beast.heavy sound=beast.hurt.heavy\n#reaction mob.hurt.beast.bear.heavy sound=bear.hurt.heavy"))
+	}, SoundCatalogue.FILES, ReactionRules.of_text("#reaction mob.hurt.beast.wolf sound=wolf.hurt\n#reaction mob.hurt.beast.heavy sound=beast.hurt.heavy\n#reaction mob.hurt.beast.bear.heavy sound=bear.hurt.heavy"))
 	check(sounds.heard_on(MobVoices.resolve_event(sounds, voices.said(MobVoices.HURT, "a grey wolf", 0.0, true))) == "beast.hurt.heavy",
 		"a voiced mob reaches its kind's heavy cry before its own non-heavy cry")
 	check(sounds.heard_on(MobVoices.resolve_event(sounds, voices.said(MobVoices.HURT, "a brown bear", 0.0, true))) == "bear.hurt.heavy",
@@ -97,7 +97,7 @@ func shot_checks() -> void:
 	var kind_shots := ShotVoices.new(engine, SoundCatalogue.new({
 		"wolf.hurt": {"files": ["a.ogg"]},
 		"beast.hurt.heavy": {"files": ["b.ogg"]},
-	}, SoundCatalogue.FILES, Reactions.of_text("#reaction mob.hurt.beast.wolf sound=wolf.hurt\n#reaction mob.hurt.beast.heavy sound=beast.hurt.heavy")))
+	}, SoundCatalogue.FILES, ReactionRules.of_text("#reaction mob.hurt.beast.wolf sound=wolf.hurt\n#reaction mob.hurt.beast.heavy sound=beast.hurt.heavy")))
 	engine.add_child(kind_shots)
 	kind_shots.set_process(false)
 	var kind_fights := FightSounds.new(kind_shots)
@@ -111,7 +111,7 @@ func shot_checks() -> void:
 		"a voiced mob hits a kind-level heavy row without adding the fallback heavy boost")
 	var no_heavy_shots := ShotVoices.new(engine, SoundCatalogue.new({
 		"wolf.hurt": {"files": ["a.ogg"]},
-	}, SoundCatalogue.FILES, Reactions.of_text("#reaction mob.hurt.beast.wolf sound=wolf.hurt")))
+	}, SoundCatalogue.FILES, ReactionRules.of_text("#reaction mob.hurt.beast.wolf sound=wolf.hurt")))
 	engine.add_child(no_heavy_shots)
 	no_heavy_shots.set_process(false)
 	var no_heavy_fights := FightSounds.new(no_heavy_shots)

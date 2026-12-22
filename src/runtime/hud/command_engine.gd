@@ -1313,7 +1313,7 @@ func _actions_built() -> Array[Dictionary]:
 	if _fresh:
 		return _built
 	var laid: Array[InputProfile] = layers()
-	var rows: Array[Dictionary] = Reactions.rows_of(laid)
+	var rows: Array[Dictionary] = ReactionRules.rows_of(laid)
 	var kept: Dictionary[String, Dictionary] = {}
 	for row: Dictionary in rows:
 		kept["%d %s" % [row["rank"], row["key"]]] = row
@@ -1429,7 +1429,7 @@ func _rule(verb: String, args: String) -> void:
 	if _switched(verb, text):
 		return
 	if verb == "reaction" and not text.contains(" "):
-		var page: String = reactions.page(text)
+		var page: String = ReactionRules.page(reactions, text)
 		if not page.is_empty():
 			said.emit(page, false)
 			return
@@ -1571,7 +1571,7 @@ func reactions_without(layer: InputProfile, key: String) -> Reactions:
 		laid.append(rest)
 		break
 	var made := Reactions.new()
-	made.lay(Reactions.rows_of(laid))
+	made.lay(ReactionRules.rows_of(laid))
 	return made
 
 func remove_rule_of(action: Dictionary) -> void:

@@ -14,7 +14,7 @@ var map: ZoneMap = null
 var texture: ImageTexture = null
 var card := ZoneCard.new()
 var notice := ZoneNotice.new()
-var unbound: Reactions = Reactions.shipped()
+var unbound: Reactions = ReactionRules.shipped()
 ## The Zone's name by the pointer: small, shadowed, never in the pointer's way.
 var tip := HudStyle.label("", HudStyle.SMALL_SIZE, &"text")
 ## The Zone under the pointer, "" for none.

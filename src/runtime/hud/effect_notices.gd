@@ -22,7 +22,7 @@ var moments: CharMoments
 var combat: CombatFeed
 var gate: SessionGate
 var elsewhere: Callable = Callable()
-var reactions: Reactions = Reactions.shipped()
+var reactions: Reactions = ReactionRules.shipped()
 var lines: Array[Dictionary] = []
 var _seen: Dictionary[String, Dictionary] = {}
 var _live_effects: Dictionary[String, bool] = {}

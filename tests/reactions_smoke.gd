@@ -61,7 +61,7 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func shipped_values() -> void:
-	var made: Reactions = Reactions.shipped()
+	var made: Reactions = ReactionRules.shipped()
 	var census: Dictionary = TypedRead.dict_of(JsonFile.fixed(CENSUS))
 	var sounds: Dictionary = TypedRead.dict(census, "sounds")
 	for event: String in sounds:
@@ -100,13 +100,13 @@ func shipped_values() -> void:
 func before_binding() -> void:
 	var hud := Hud.new()
 	root.add_child(hud)
-	var feed := CommsFeed.new()
+	var feed := CommsFeed.new(ReactionRules.shipped())
 	root.add_child(feed)
 	var catalogue: SoundCatalogue = SoundCatalogue.shipped()
 	var zones := ZoneController.new(null, ZoneBook.load_from())
 	check(hud.notices.reactions == hud.reactions and hud.messages.reactions == hud.reactions, "a HUD hands its one table on")
 	for table_now: Reactions in [hud.reactions, feed.reactions, catalogue.reactions, zones.unbound]:
-		check(table_now.waits, "an owner made reads no rules before it is asked")
+		check(table_now.waits(), "an owner made reads no rules before it is asked")
 	check(hud.reactions.home_of("comm.tell") == "comms" and hud.reactions.home_of("t.g2") == "log", "asked unbound, it knows the shipped places")
 	check(feed.reactions.answer("comm.say").zone == "comms" and catalogue.heard_on("blow.hit.slash") == "fight.hit.slash"
 		and zones.unbound.answer("map.zone.found").zone == "card", "as every owner does")
@@ -136,7 +136,7 @@ func overrides() -> void:
 	check_eq(table_now.answer("moment.death.got").zone, "float", "the character's file wins over the core's")
 	made.character = InputProfile.new("")
 	check_eq(table_now.answer("moment.death.got").zone, "banner", "another character does not inherit it")
-	check_eq(Reactions.shipped().answer("moment.death.got").zone, "change", "the shipped answers are left as they are")
+	check_eq(ReactionRules.shipped().answer("moment.death.got").zone, "change", "the shipped answers are left as they are")
 
 func switched_off() -> void:
 	var made: CommandEngine = engine()
@@ -165,7 +165,7 @@ func layers_of_rows() -> void:
 	check_eq(made.reactions.answer("call.go.leader").zone, "banner", "switched off, the shipped one stands")
 	typed(made, "#reaction +mine")
 	check_eq(made.reactions.answer("call.go.leader").zone, "toast", "and on again")
-	var known: Reactions = Reactions.of_text("#reaction a.b zone=toast sound=x\n#reaction a.b.c sound=off")
+	var known: Reactions = ReactionRules.of_text("#reaction a.b zone=toast sound=x\n#reaction a.b.c sound=off")
 	check(known.answer("a.b.c").zone == "toast" and known.answer("a.b.c").sound.is_empty(), "a longer id changes only what it names")
 	check(known.answer("a.bc").zone == "none" and known.answer("a").zone == "none" and known.answer("").zone == "none",
 		"a word that only begins alike, a shorter and an empty id have no answer")
@@ -290,7 +290,7 @@ func spoken(tag: String, text: String) -> Dictionary:
 
 func speech() -> void:
 	var made: CommandEngine = engine()
-	var feed := CommsFeed.new()
+	var feed := CommsFeed.new(ReactionRules.shipped())
 	root.add_child(feed)
 	feed.reactions = made.reactions
 	feed.on_speech(spoken("say", "Kili says 'one'"))

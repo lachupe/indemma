@@ -22,7 +22,7 @@ const TELL: StringName = &"title"
 
 ## The line -> seconds it has been shown.
 var ages: Dictionary = {}
-var reactions: Reactions = Reactions.shipped()
+var reactions: Reactions = ReactionRules.shipped()
 
 func _init() -> void:
 	name = "FloatingMessages"

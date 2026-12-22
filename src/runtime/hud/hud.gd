@@ -130,7 +130,7 @@ func line_sent(text: String) -> void:
 var notices := EffectNotices.new()
 var highlight_notice := HighlightNotice.new()
 var reaction_places := ReactionPlaces.new()
-var reactions: Reactions = Reactions.shipped():
+var reactions: Reactions = ReactionRules.shipped():
 	set(value):
 		reactions = value
 		notices.reactions = value
