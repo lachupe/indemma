@@ -825,7 +825,7 @@ func front_walks() -> void:
 	var dirt := StreetDressing.section(street, Vector3.ZERO, Vector3.RIGHT, true)
 	check(dirt[3].y < dirt[1].y and dirt[4] == dirt[5], "Packed earth tapers to the road without a stone curb")
 	street.shell_facts.floor["floor"] = "gravel"
-	check(StreetDressing.surface_of(street) == "gravel", "Hill Road's gravel takes precedence over town-wide earth")
+	check(StreetDressing.paving_of(street) == "gravel", "Hill Road's gravel takes precedence over town-wide earth")
 	var gravel := StreetDressing.section(street, Vector3.ZERO, Vector3.RIGHT, true)
 	check(gravel[3].y > gravel[1].y and gravel[4].y > gravel[5].y, "Stone edge blocks stand above the gravel")
 	var stone := StreetDressing.edge_material("gravel", true) as ShaderMaterial

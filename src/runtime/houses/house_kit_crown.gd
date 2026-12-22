@@ -11,6 +11,7 @@ const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
 const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_relief.gdshader")
+const BOARDS: Dictionary[String, Texture2D] = {"prancing_pony": preload("res://assets/house_parts/sign-prancing-pony.webp")}
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.webp"
 const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
@@ -180,8 +181,8 @@ static func material_for(kind: String, painted: String = "", shader: Shader = RE
 			mat.set_shader_parameter("bump", _as_float(entry.get("bump", 1.0), 1.0))
 			mat.set_shader_parameter("painted_coat", _as_float(entry.get("coat")) if not painted.is_empty() else 0.0)
 			return mat
-	if entry.has("picture"):
-		return MaterialLibrary.textured(kind, load(str(entry["picture"])) as Texture2D)
+	if BOARDS.has(kind):
+		return MaterialLibrary.textured(kind, BOARDS[kind])
 	var col_str: String = painted if not painted.is_empty() else str(entry.get("colour", entry.get("tint", "8a857c")))
 	return MaterialLibrary.standard(Color(col_str), _as_float(entry.get("rough", 1.0), 1.0), 0, _as_float(entry.get("metal", 0.0)))
 

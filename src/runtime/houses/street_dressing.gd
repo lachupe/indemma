@@ -46,7 +46,7 @@ static func section(view: MapRoomView, at: Vector3, inward: Vector3, raised: boo
 	lip.y = DrawnGround.in_room(view, lip)
 	toe.y = DrawnGround.in_room(view, toe)
 	# Loose road edges wear down towards the wheel tracks without a stone lip.
-	if raised and surface_of(view) in ["earth", "sand"]:
+	if raised and paving_of(view) in ["earth", "sand"]:
 		return PackedVector3Array([at, at + Vector3.UP * 0.075, lip + Vector3.UP * 0.05, lip + Vector3.UP * 0.05, toe, toe])
 	var slab := Vector3.UP * (SIDEWALK_HEIGHT if raised else 0.0)
 	var curb := Vector3.UP * (CURB_HEIGHT if raised else 0.0)
@@ -72,7 +72,7 @@ static func laid_run(view: MapRoomView, walk: SurfaceTool, curb: SurfaceTool, st
 	if is_equal_approx(length, Grid.SIZE) and HouseKitCrown.street_widths(view.id).y > 0.0:
 		blocks += blocks % 2
 	var previous := section(view, start, start_dir, true)
-	var loose := surface_of(view) in ["earth", "sand"]
+	var loose := paving_of(view) in ["earth", "sand"]
 	var seed := (view.id + str(start)).hash()
 	for i: int in range(blocks):
 		var tone := 0.81 + 0.19 * float(hash(seed + i) & 255) / 255.0
@@ -139,7 +139,7 @@ static func _incoming(catalogue: MapCatalogue, id: String, across: int, along: i
 
 # The shell and its street edge read the same resolved floor. A room's
 # floor takes precedence over the street inherited from its area.
-static func surface_of(view: MapRoomView) -> String:
+static func paving_of(view: MapRoomView) -> String:
 	if view.shell_facts == null:
 		return ""
 	var look := view.shell_facts.floor
@@ -257,7 +257,7 @@ static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, sp
 	var target: Vector3 = preferred.get("position", Vector3.ZERO)
 	var nearest := INF
 	var result := {}
-	var level := 0.06 if view != null and surface_of(view) in ["earth", "sand"] else SIDEWALK_HEIGHT
+	var level := 0.06 if view != null and paving_of(view) in ["earth", "sand"] else SIDEWALK_HEIGHT
 	for side: int in range(4):
 		var normal: Vector3 = RectIndex.side_normal(side)
 		var tangent: Vector3 = RectIndex.side_normal(3 - side % 2)
@@ -319,7 +319,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var holder := Node3D.new()
 	holder.name = "StreetDressing"
 	view.add_child(holder)
-	var surface := surface_of(view)
+	var surface := paving_of(view)
 	var walk_mesh: ArrayMesh = GpuReadback.made(walk_st)
 	if walk_mesh.get_surface_count() > 0:
 		var walk := MeshInstance3D.new()

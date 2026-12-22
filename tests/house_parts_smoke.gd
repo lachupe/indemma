@@ -221,7 +221,9 @@ func bays_round_ways() -> void:
 
 func hung_signs() -> void:
 	var spec := {"pieces": [{"procedural": "trade_sign"}]}
-	var painting := HouseKitCrown.material_for("prancing_pony")
+	var painting := HouseKitCrown.material_for("prancing_pony") as StandardMaterial3D
+	check_eq(painting.albedo_texture.resource_path, TypedRead.text(TypedRead.dict(TypedRead.dict(JsonFile.fixed(HouseKitCrown.MATERIALS_PATH), "materials"), "prancing_pony"), "picture"),
+		"The board's picture is the one the table names")
 	for time: String in ["first", "second"]:
 		var holder := Node3D.new()
 		MapProps.dress(holder, spec, "prancing_pony", {"position": Vector3.ZERO}, null, false)
