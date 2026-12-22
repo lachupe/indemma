@@ -33027,8 +33027,8 @@
 		},
 		{
 			"id": "house-parts-elven-gate",
-			"name": "The elven family's wide doorway",
-			"author": "modelled by the project with tools/blender/elven_gates.py (Blender), in the picture of the project's own Meshy doorway assets/wallkits/elven/gate-open.glb",
+			"name": "The elven family's wide doorway and its door leaf",
+			"author": "modelled by the project with tools/blender/elven_gates.py and elven_leaves.py (Blender), in the picture of the project's own Meshy doorway assets/wallkits/elven/gate-open.glb",
 			"url": "https://www.meshy.ai",
 			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
 			"attribution_required": false,
@@ -33040,7 +33040,7 @@
 			],
 			"added": "2026-12-22",
 			"notes": [
-				"The ashlar, the frieze and the vine are laid out of the picture of gate-open.glb; gate-wide_stone.jpg is that picture as Godot takes it out of the model. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/elven_gates.py -- --out assets/house_parts/elven"
+				"The ashlar, the frieze and the vine are laid out of the picture of gate-open.glb; gate-wide_stone.jpg and gate-wide-leaf_stone.jpg are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/elven_gates.py -- --out assets/house_parts/elven ; the leaf the same way with elven_leaves.py"
 			]
 		},
 		{

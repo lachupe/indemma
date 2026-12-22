@@ -144,7 +144,12 @@ def hewn(point, across):
     return point, ("face", ASHLAR[0] + ASHLAR[1] * (z + DEEP) / (2 * DEEP), length)
 
 
-def sides(front):
+def reveal(a, b):
+    across = "side" if abs(a[0]) == abs(b[0]) == END else "level" if a[1] == b[1] and a[1] in (0.0, TOP) else "arch"
+    return lambda point: hewn(point, across)
+
+
+def sides(front, edge):
     levels, opened = defaultdict(set), open_edges(front)
     for face in front:
         for point, _ in face:
@@ -164,8 +169,7 @@ def sides(front):
             if partner:
                 made = [((*here, z), corner[1]) for z in held]
             else:
-                across = "side" if abs(a[0]) == abs(b[0]) == END else "level" if a[1] == b[1] and a[1] in (0.0, TOP) else "arch"
-                made = [hewn((*here, z), across) for z in held]
+                made = [edge(a, b)((*here, z)) for z in held]
             chains.append([(abs(z - start) / max(abs(end - start), 1e-9), point) for z, point in zip(held, made, strict=True)])
         (steps if partner else through).extend(strip(*chains))
     return steps + mirrored(steps, 2) + through
@@ -174,7 +178,7 @@ def sides(front):
 def shell():
     half = ring() + field() + plinth()
     front = half + mirrored(half, 0)
-    return front + mirrored(front, 2) + sides(front)
+    return front + mirrored(front, 2) + sides(front, reveal)
 
 
 def taken(sheet, x, y):
@@ -215,19 +219,19 @@ def sheet_of(folder):
     return sheet
 
 
-def pictured(places, coords):
+def pictured(places, coords, size=(END, TOP)):
     kind, across, up = coords
     x, y, wide, high = places[kind][0]
     if kind == "face":
-        across, up = across / END, up / TOP
+        across, up = across / size[0], up / size[1]
     return (x + across * wide) / G.SIDE, 1.0 - (y + (1.0 - up) * high) / G.SIDE
 
 
-def meshed(faces, places):
+def meshed(faces, places, size=(END, TOP)):
     index, rings, uvs = {}, [], []
     for face in faces:
         rings.append([index.setdefault(spot(point), len(index)) for point, _ in face])
-        uvs.append([pictured(places, coords) for _, coords in face])
+        uvs.append([pictured(places, coords, size) for _, coords in face])
     return list(index), rings, uvs
 
 

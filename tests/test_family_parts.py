@@ -19,6 +19,7 @@ from tools.house_lab import hull as H
 
 ROOT = Path(__file__).resolve().parents[1]
 CAP = 2600
+LEAF_CAP = 600
 ROCK = "cavekit/gate"
 
 
@@ -63,6 +64,30 @@ class WideDoorways(unittest.TestCase):
             self.assertLessEqual(part_mesh.triangles(mesh), CAP, file)
             for each in mesh:
                 self.assertTrue(np.allclose(np.linalg.norm(each["normals"], axis=1), 1.0, atol=1e-3), file)
+
+
+class LeavesOfWideDoorways(unittest.TestCase):
+    def made_for(self):
+        rows = {(kit, gate): leaf for kit in wall_kits.kits() for gate, leaf in wall_kits.row(kit).get("gate_leaves", {}).items()}
+        self.assertTrue(rows)
+        return rows
+
+    def test_a_leaf_made_for_a_gate_fills_it_unstretched(self):
+        for (kit, gate), leaf in self.made_for().items():
+            hung = 2 if leaf["pair"] else 1
+            for file in gates(kit, gate):
+                opening = doorway_openings.of(file)
+                self.assertAlmostEqual(leaf["size"][0] * hung, opening["width"], delta=0.02, msg=file)
+                self.assertAlmostEqual(leaf["size"][1], opening["height"], delta=0.02, msg=file)
+
+    def test_its_model_is_closed_outward_as_large_as_its_row_and_light(self):
+        for leaf in self.made_for().values():
+            mesh = part_mesh.read(ROOT / "assets" / (wall_kits.kit_file(leaf["file"]) + ".glb"))
+            low, high = part_mesh.bounds(mesh)
+            self.assertTrue(np.allclose(high - low, leaf["size"], atol=0.01), leaf["file"])
+            self.assertAlmostEqual(float(low[1]), 0.0, delta=0.005, msg=leaf["file"])
+            self.assertEqual((part_mesh.open_edges(mesh), part_mesh.turned_away(mesh)), (0, 0), leaf["file"])
+            self.assertLessEqual(part_mesh.triangles(mesh), LEAF_CAP, leaf["file"])
 
 
 LOOKS = json.loads((ROOT / "data" / "house_kit" / "elven_looks.json").read_text(encoding="utf-8"))

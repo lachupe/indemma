@@ -154,7 +154,7 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
 		_:
 			# A secret's leaf is the kit's own plain one (no name's), else the leaf the row names.
-			own = WallKits.leaf_of(kit, "") if secret and not kit.is_empty() else leaf_of_row(model)
+			own = WallKits.leaf_of(kit, "", TypedRead.text(model, "gate")) if secret and not kit.is_empty() else leaf_of_row(model)
 			mesh = CaveKit.loaded("%s/leaf/%s" % [kit, own.path.get_file()], own.path) if own != null else null
 	if own != null and mesh != null:
 		WayLid.hang_own_leaf(view, holder, turn, secret, clear, own, mesh)

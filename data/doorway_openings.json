@@ -7,6 +7,12 @@
    "shape": "arch",
    "width": 3.0
   },
+  "house_parts/elven/gate-wide-leaf": {
+   "depth": 0.12,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 1.4
+  },
   "wallkits/dwarven/door-leaf": {
    "depth": 0.25,
    "height": 2.69,

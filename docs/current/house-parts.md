@@ -92,8 +92,10 @@ in for that too, and the way stays an open arch.
 heights of the wall's courses, their top at the wall's 4.15. `tools/blender/dwarven_gates.py` models them and cuts their stone out of the pictures of the kit's own walls.
 
 `assets/house_parts/elven/gate-wide.glb` is the elven one: 4.4 x 4.15 x 1.4, a pointed arch 2.8 x 3.6 m clear, one closed surface alike on both faces. `tools/blender/elven_gates.py` models it; the ashlar,
-the frieze and the vine round the arch are laid out of the picture of the kit's own `gate-open`. The elven leaf pair is made for 1.7 m and does not hang in it: the plain arched leaf does
-(`fitted_leaf()` in `bake/edges/way_opening.py`).
+the frieze and the vine round the arch are laid out of the picture of the kit's own `gate-open`.
+`gate-wide-leaf.glb` is its leaf, half of the pointed opening, 1.4 x 3.6 x 0.12, both faces carved: the right one of a pair, hinged on its +X edge and mirrored for the left.
+`tools/blender/elven_leaves.py` models it from the same curve, so the pair closes the arch without a gap and is never stretched. The kit's own pair, made for 1.7 m, stays in the kit's other gates.
+`gate_leaves` in `data/props/wall_kits.json` names the leaf made for one of a kit's gates. It goes before the leaf a door's name asks for, since no other leaf has that opening's form.
 
 ## Dwarven stairs
 

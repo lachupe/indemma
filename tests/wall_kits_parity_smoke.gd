@@ -71,7 +71,7 @@ func answer(ask: String, of: Array) -> Variant:
 		"stone_leaf":
 			return WallKits.stone_leaf(of[0])
 		"leaf_of":
-			return leaf(WallKits.leaf_of(of[0], of[1]))
+			return leaf(WallKits.leaf_of(of[0], of[1], of[2] if of.size() > 2 else ""))
 		"hangs_leaf":
 			return WallKits.hangs_leaf(of[0])
 		"leaf_path":
