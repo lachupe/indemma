@@ -81,8 +81,8 @@ def triangulated(outer, holes=()):
 
 
 class Solid:
-    def __init__(self, kind="stone", grain="y"):
-        self.kind, self.grain = kind, grain
+    def __init__(self, kind="stone", wide=WIDE):
+        self.kind, self.wide = kind, wide
         self.faces = []
 
     def coords(self, corners, tones):
@@ -94,7 +94,7 @@ class Solid:
         flat = int(np.abs(np.cross(b - a, c - a)).argmax())
         across, up = ((2, 1), (0, 2), (0, 1))[flat]
         lift = 0.0 if up == 1 else WIDE / 2
-        return [(self.kind, corner[across] / WIDE + 0.5, (corner[up] + lift) / HIGH) for corner in corners]
+        return [(self.kind, corner[across] / self.wide + 0.5, (corner[up] + lift) / HIGH) for corner in corners]
 
     def face(self, corners, tones=(1.0, 1.0, 1.0), coords=None):
         if len({E.spot(corner) for corner in corners}) == 3:

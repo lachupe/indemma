@@ -113,6 +113,9 @@ arch are laid out of the kit's own `gate-open`, lightened to the white of the st
 | `pier` | 0.6 x 0.6 x 4.15 | on its own axis, on every joint of the 4 m grid. Above 2.20 a core that the arches cover, seen only at corners and ends |
 | `arch` | 4.0 x 2.32 x 0.6, from 1.83 to 4.15 high | on its own axis, from pier to pier. Clear 2.8, springing at 2.20 on corbels, crown at 3.60 |
 | `balustrade-run`, `balustrade-post` | 2.0 x 1.0 x 0.3; 0.4 x 0.4 x 1.15 | two runs a bay, a post over each joint of the 4 m grid; it covers the last 0.2 of the runs beside it |
+| `bay-half`, `panel-half` | 2.0 x 4.15 x 0.6; 2.0 x 4.15 x 0.15 | beside a way, half with half. Same profile and same stone at the joints as the whole bay |
+| `band`, `band-corner` | 4.0 x 0.3 x 0.08; 0.08 x 0.3 x 0.08 | the carved leaves of the upper floor line, back on Z = 0 against the bay's flat top or the arch's face, foot at 3.85. The pattern repeats each 4 m. In an inner corner two bands cut into each other as a mitre; round an outer corner the corner piece closes the gap |
+| `eave-strut` | 0.14 x 1.75 x 0.9 | dark wood on the joints of the 4 m grid, back on Z = 0 against the wall, Y = 0 at the wall's top. Its tip meets the underside of the elven eave 1.16 from the wall's line |
 
 ## Dwarven stairs
 

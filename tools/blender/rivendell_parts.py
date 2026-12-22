@@ -26,6 +26,10 @@ SKIRT = ((0.0, 0.0), (0.2, 0.0), (0.225, BOARD))
 RAIL = ((0.86, BOARD), (0.872, -0.004), (0.9, 0.0), (0.955, 0.0), (0.98, BOARD))
 CROWN = ((3.72, BOARD), (3.74, -0.012), (3.86, -0.012), (3.9, 0.0), (TOP, 0.0))
 PITCH, STILE = 1.0, 0.22
+QUARTER = HALF / 2
+LEDGE = ((0.0, 0.0), (0.0, 0.03), (0.018, 0.05), (0.034, 0.05), (0.046, 0.026), (0.234, 0.026), (0.246, 0.055), (0.262, 0.08), (0.3, 0.08), (0.3, 0.0))
+FIELD = 4
+STRUT = ((0.045, -1.3), (0.06, -1.05), (0.1, -0.8), (0.17, -0.555), (0.27, -0.33), (0.4, -0.135), (0.55, 0.02), (0.71, 0.14), (0.86, 0.225))
 
 ARCH, RISE, WIDE = 1.4, 2.2, 0.3
 SHRINK = WIDE / E.WIDE
@@ -41,8 +45,11 @@ JAMB = (-1.222, 0.224, 0.44, 1.55)
 PALM = (-0.14, 0.28, 3.725, 0.38)
 LEAF = ((0.0, 0.0), (0.05, 0.085), (0.098, 0.13), (0.127, 0.225), (0.06, 0.183), (0.037, 0.14), (0.043, 0.23), (0.022, 0.315), (0.0, 0.365))
 LIGHT, CARVED = 0.765, 0.62
+FRIEZE = (-1.222, 0.224, 0.44, 1.176)
+TILE = 1.0
 WHITE = (0.9, 0.89, 0.868)
 HONEY, PALE, PANE = (0.69, 0.485, 0.245), (0.77, 0.655, 0.49), (0.71, 0.75, 0.71)
+STAINED = (0.335, 0.24, 0.165)
 
 
 def about(depth):
@@ -88,6 +95,13 @@ def wood(colour, wide, high, streaks, seed, sideways=False):
     return np.clip(np.array(colour) * (1.0 + 0.0075 * out[..., None]), 0.0, 1.0)
 
 
+def halved(picture):
+    middle = picture.shape[1] // 2
+    share = np.linspace(0.0, 1.0, middle)
+    share = (share * share * (3.0 - 2.0 * share))[:, None]
+    return picture[:, :middle] * (1.0 - share) + picture[:, -middle:] * share
+
+
 def shade(colour, wide=128, high=64):
     tone = (1.0 - (np.arange(high) + 0.5) / high)[:, None, None]
     return np.clip(np.array(colour) * np.repeat(tone, wide, 1), 0.0, 1.0)
@@ -111,13 +125,15 @@ def ribbon(vine):
     return np.clip(out, 0.0, 1.0)
 
 
-def stone_sheet(gate, carved=(), fine=150):
+def stone_sheet(gate, carved=(), fine=150, half=False):
     sheet = G.Sheet()
     vine = region(gate, JAMB, 430) if carved else None
-    drawn = {"vine": lambda: vine, "ribbon": lambda: ribbon(vine), "palm": lambda: region(gate, PALM, 430), "arch": lambda: whitened(E.patches(gate)[1])}
+    drawn = {"vine": lambda: vine, "ribbon": lambda: ribbon(vine), "palm": lambda: region(gate, PALM, 430), "arch": lambda: whitened(E.patches(gate)[1]),
+             "frieze": lambda: region(gate, FRIEZE, 430)}
     for kind in carved:
         sheet.put(kind, drawn[kind]())
-    sheet.put("stone", stone(gate, round(C.WIDE * fine), round(C.HIGH * fine)))
+    plain = stone(gate, round(C.WIDE * fine), round(C.HIGH * fine))
+    sheet.put("stone", halved(plain) if half else plain)
     sheet.put("stone-shade", shade(WHITE))
     return sheet
 
@@ -132,11 +148,18 @@ def window_sheet(gate):
     return sheet
 
 
-def panel_sheet(_gate):
-    sheet = G.Sheet()
-    sheet.put("board", wood(PALE, 880, 913, 260, 3))
+def panel_sheet(_gate, half=False):
+    sheet, boards = G.Sheet(), wood(PALE, 880, 913, 260, 3)
+    sheet.put("board", boards[:, :440] if half else boards)
     sheet.put("board-shade", shade(PALE))
     sheet.put("rail", wood(PALE, 640, 64, 30, 4, True))
+    return sheet
+
+
+def strut_sheet(_gate):
+    sheet = G.Sheet()
+    sheet.put("stained", wood(STAINED, 256, 512, 40, 5))
+    sheet.put("stained-shade", shade(STAINED))
     return sheet
 
 
@@ -148,39 +171,43 @@ def bends(count):
     return [math.pi * i / count for i in range(count + 1)]
 
 
-def strips(solid, profile, known=(), tones=None, kind=""):
+def strips(solid, profile, known=(), tones=None, kind="", half=HALF):
     for i, ((low, z0), (high, z1)) in enumerate(pairwise(profile)):
-        rows = [[(x, (x, y, z)) for x in sorted({-HALF, HALF} | {x for x, own in known if abs(own - y) < 1e-6})] for y, z in ((low, z0), (high, z1))]
+        rows = [[(x, (x, y, z)) for x in sorted({-half, half} | {x for x, own in known if abs(own - y) < 1e-6})] for y, z in ((low, z0), (high, z1))]
         if kind and min(tones[i:i + 2]) >= C.PLAIN:
-            solid.pictured(*([(x, (point, (kind, x / C.WIDE + 0.5, float(up)))) for x, point in row] for up, row in enumerate(rows)))
+            solid.pictured(*([(x, (point, (kind, x / (2 * half) + 0.5, float(up)))) for x, point in row] for up, row in enumerate(rows)))
         else:
             solid.band(*rows, tones[i:i + 2] if tones else (1.0, 1.0))
 
 
-def ends(solid, profile, depth):
+def ends(solid, profile, depth, half=HALF):
     ring = [*((z, y) for y, z in profile), (-depth, TOP), (-depth, 0.0)]
-    for x in (-HALF, HALF):
+    for x in (-half, half):
         solid.fill(ring, lambda z, y, x=x: (x, y, z))
     for y, z in (profile[0], profile[-1]):
-        solid.band([(0, (-HALF, y, z)), (1, (HALF, y, z))], [(0, (-HALF, y, -depth)), (1, (HALF, y, -depth))])
+        solid.band([(0, (-half, y, z)), (1, (half, y, z))], [(0, (-half, y, -depth)), (1, (half, y, -depth))])
 
 
-def back(solid, depth, hole=None):
-    solid.fill([(-HALF, 0.0), (HALF, 0.0), (HALF, TOP), (-HALF, TOP)], lambda x, y: (x, y, -depth), [hole] if hole else [])
+def back(solid, depth, hole=None, half=HALF):
+    solid.fill([(-half, 0.0), (half, 0.0), (half, TOP), (-half, TOP)], lambda x, y: (x, y, -depth), [hole] if hole else [])
 
 
-def masonry(seat=None, hole=None):
-    solid = C.Solid()
-    strips(solid, FOOT, (), (0.94, 1.0, 1.0, 0.92, 0.95, 0.88))
-    strips(solid, HEAD, (), (0.86, 1.0, 1.0, 0.95, 1.0))
-    solid.fill([(-HALF, FOOT[-1][0]), (HALF, FOOT[-1][0]), (HALF, HEAD[0][0]), (-HALF, HEAD[0][0])], lambda x, y: (x, y, FACE), [seat] if seat else [])
-    ends(solid, [*FOOT, *HEAD], DEEP)
-    back(solid, DEEP, hole)
+def masonry(seat=None, hole=None, half=HALF):
+    solid = C.Solid(wide=2 * half)
+    strips(solid, FOOT, (), (0.94, 1.0, 1.0, 0.92, 0.95, 0.88), half=half)
+    strips(solid, HEAD, (), (0.86, 1.0, 1.0, 0.95, 1.0), half=half)
+    solid.fill([(-half, FOOT[-1][0]), (half, FOOT[-1][0]), (half, HEAD[0][0]), (-half, HEAD[0][0])], lambda x, y: (x, y, FACE), [seat] if seat else [])
+    ends(solid, [*FOOT, *HEAD], DEEP, half)
+    back(solid, DEEP, hole, half)
     return solid
 
 
 def bay_plain(part):
     C.laid(part, masonry(), about(DEEP))
+
+
+def bay_half(part):
+    C.laid(part, masonry(half=QUARTER), about(DEEP))
 
 
 def bay_window(part):
@@ -322,19 +349,19 @@ def balustrade_run(part):
         C.laid(part, palmette(root, turn, size))
 
 
-def panelled(solid, low, high, round_head, notch=False):
+def panelled(solid, low, high, round_head, notch=False, half=HALF):
     pitch = PITCH if round_head else 2 * PITCH
     wide = pitch - STILE
     rims = []
-    for i in range(round(2 * HALF / pitch)):
-        x = -HALF + pitch * (i + 0.5)
+    for i in range(round(2 * half / pitch)):
+        x = -half + pitch * (i + 0.5)
         if notch and abs(x) < 1.0:
             continue
 
         def shape(by, x=x):
-            half = wide / 2 - by
-            head = [(x + half * math.cos(t), high - wide / 2 + half * math.sin(t)) for t in bends(8)] if round_head else [(x + half, high - by), (x - half, high - by)]
-            return [(x - half, low + by), (x + half, low + by), *head]
+            reach = wide / 2 - by
+            head = [(x + reach * math.cos(t), high - wide / 2 + reach * math.sin(t)) for t in bends(8)] if round_head else [(x + reach, high - by), (x - reach, high - by)]
+            return [(x - reach, low + by), (x + reach, low + by), *head]
 
         rims.append(shape(0.0))
         rings = [[(*p, BOARD + z) for p in shape(by)] for by, z in ((0.0, 0.0), (0.03, -0.03), (0.12, -0.012))]
@@ -343,31 +370,85 @@ def panelled(solid, low, high, round_head, notch=False):
     return rims
 
 
-def panelling(part, window):
-    solid = C.Solid("board")
+def panelling(part, window, half=HALF):
+    solid = C.Solid("board", 2 * half)
     turns = bends(ROUND)
     seat = arched(CLEAR + RIM, RAIL[-1][0], turns) if window else []
     known = seat[:2]
     for profile in (SKIRT, RAIL, CROWN):
-        strips(solid, profile, known, tuple(0.88 if z == BOARD else 1.0 for _, z in profile), "rail")
+        strips(solid, profile, known, tuple(0.88 if z == BOARD else 1.0 for _, z in profile), "rail", half)
     flat = lambda x, y: (x, y, BOARD)
-    low = panelled(solid, SKIRT[-1][0] + 0.09, RAIL[0][0] - 0.09, False)
-    solid.fill([(-HALF, SKIRT[-1][0]), (HALF, SKIRT[-1][0]), (HALF, RAIL[0][0]), (-HALF, RAIL[0][0])], flat, low)
-    tall = panelled(solid, RAIL[-1][0] + 0.12, CROWN[0][0] - 0.12, True, window)
+    low = panelled(solid, SKIRT[-1][0] + 0.09, RAIL[0][0] - 0.09, False, half=half)
+    solid.fill([(-half, SKIRT[-1][0]), (half, SKIRT[-1][0]), (half, RAIL[0][0]), (-half, RAIL[0][0])], flat, low)
+    tall = panelled(solid, RAIL[-1][0] + 0.12, CROWN[0][0] - 0.12, True, window, half)
     notch = [seat[0], *seat[:1:-1], seat[1]] if window else []
-    solid.fill([(-HALF, RAIL[-1][0]), *notch, (HALF, RAIL[-1][0]), (HALF, CROWN[0][0]), (-HALF, CROWN[0][0])], flat, tall)
+    solid.fill([(-half, RAIL[-1][0]), *notch, (half, RAIL[-1][0]), (half, CROWN[0][0]), (-half, CROWN[0][0])], flat, tall)
     if window:
-        ring = lambda half, foot, z: [(x, y, z) for x, y in arched(half, foot, turns)]
+        ring = lambda reach, foot, z: [(x, y, z) for x, y in arched(reach, foot, turns)]
         solid.loops([ring(CLEAR + RIM, SILL - RIM, BOARD), ring(CLEAR, SILL, 0.0), ring(CLEAR, SILL, -LINING)], (0.84, 1.0, 0.85))
-    ends(solid, [*SKIRT, *RAIL, *CROWN], LINING)
-    back(solid, LINING, arched(CLEAR, SILL, turns) if window else None)
+    ends(solid, [*SKIRT, *RAIL, *CROWN], LINING, half)
+    back(solid, LINING, arched(CLEAR, SILL, turns) if window else None, half)
     C.laid(part, solid, about(LINING))
+
+
+def ledge_tones(at):
+    return tuple(0.8 if z == LEDGE[FIELD][1] else 1.0 for _, z in LEDGE[at:at + 2])
+
+
+def band(part):
+    solid = C.Solid()
+    marks = [-HALF + TILE * i for i in range(round(2 * HALF / TILE) + 1)]
+    for at, pair in enumerate(pairwise(LEDGE)):
+        if at == FIELD:
+            for i, (left, right) in enumerate(pairwise(marks)):
+                rows = [[(x, ((x, y, z), ("frieze", across, float((x == right) ^ (i % 2 == 1))))) for x in (left, right)] for across, (y, z) in enumerate(pair)]
+                solid.pictured(*rows)
+        else:
+            solid.band(*([(x, (x, y, z)) for x in marks] for y, z in pair), ledge_tones(at))
+    solid.band(*([(x, (x, y, 0.0)) for x in marks] for y in (0.0, LEDGE[-1][0])))
+    for x in (-HALF, HALF):
+        solid.fill([(z, y) for y, z in LEDGE], lambda z, y, x=x: (x, y, z))
+    C.laid(part, solid, about(0.0))
+
+
+def band_corner(part):
+    solid = C.Solid()
+    for at, ((y0, z0), (y1, z1)) in enumerate(pairwise(LEDGE)):
+        for turn in (lambda along, y, out: (along, y, out), lambda along, y, out: (out, y, along)):
+            solid.band([(0, turn(0.0, y0, z0)), (1, (z0, y0, z0))], [(0, turn(0.0, y1, z1)), (1, (z1, y1, z1))], ledge_tones(at))
+    for turn in (lambda z, y: (0.0, y, z), lambda z, y: (z, y, 0.0)):
+        solid.fill([(z, y) for y, z in LEDGE], turn)
+    C.laid(part, solid, about(0.0))
+
+
+def eave_strut(part, half=0.06, lift=1.5):
+    solid, rows = C.Solid("stained"), []
+    last = len(STRUT) - 1
+    for i, (out, y) in enumerate(STRUT):
+        before, after = STRUT[max(i - 1, 0)], STRUT[min(i + 1, last)]
+        thick = 0.11 - 0.035 * math.sin(math.pi * i / last)
+        across = ((after[1] - before[1]) / math.dist(before, after) * thick / 2, -(after[0] - before[0]) / math.dist(before, after) * thick / 2)
+        across = (thick / 2, 0.0) if i == 0 else (0.0, -thick / 2) if i == last else across
+        rows.append([(side * half * (1.0 - 0.2 * i / last), y + turn * across[1] + lift, out + turn * across[0]) for side, turn in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    solid.loops(rows, [1.0] * len(rows))
+    for a, b, c, d in (rows[0], rows[-1]):
+        solid.face((a, b, c))
+        solid.face((a, c, d))
+    narrow = lambda p: (p[0] * (0.5 if p[1] < 0.05 else 1.0), p[1], p[2] * (0.3 if p[1] < 0.05 and p[2] > 0 else 1.0))
+    post = C.box((-0.07, lift - 1.36, -0.02), (0.07, lift + 0.05, 0.1), "stained")
+    foot = C.box((-0.055, lift - 1.47, -0.02), (0.055, lift - 1.36, 0.08), "stained", taper=narrow)
+    pad = C.box((-0.065, lift + 0.2, 0.66), (0.065, lift + 0.25, 0.88), "stained")
+    down = about(0.0)
+    for each in (solid, post, foot, pad):
+        C.laid(part, each, lambda point: down((point[0], point[1] - lift, point[2])))
 
 
 PARTS = {"bay-plain": (bay_plain, lambda gate: stone_sheet(gate, fine=200)), "bay-window": (bay_window, window_sheet),
          "pier": (pier, lambda gate: stone_sheet(gate, ("vine",))), "arch": (arch, lambda gate: stone_sheet(gate, ("arch",))),
          "balustrade-run": (balustrade_run, lambda gate: stone_sheet(gate, ("ribbon", "palm"))), "balustrade-post": (balustrade_post, lambda gate: stone_sheet(gate, ("vine",))),
-         "panel": (lambda part: panelling(part, False), panel_sheet), "panel-window": (lambda part: panelling(part, True), panel_sheet)}
+         "panel": (lambda part: panelling(part, False), panel_sheet), "panel-window": (lambda part: panelling(part, True), panel_sheet),
+         "bay-half": (bay_half, lambda gate: stone_sheet(gate, fine=200, half=True)), "panel-half": (lambda part: panelling(part, False, QUARTER), lambda gate: panel_sheet(gate, True)),
+         "band": (band, lambda gate: stone_sheet(gate, ("frieze",))), "band-corner": (band_corner, lambda gate: stone_sheet(gate, fine=60)), "eave-strut": (eave_strut, strut_sheet)}
 
 
 def modelled(name, sheet):

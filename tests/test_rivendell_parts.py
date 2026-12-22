@@ -11,14 +11,17 @@ import numpy as np
 from tools.house_lab import part_mesh
 
 FOLDER = Path(__file__).resolve().parents[1] / "assets" / "house_parts" / "rivendell"
-CAPS = {"bay-plain": 400, "bay-window": 900, "pier": 600, "arch": 1400, "balustrade-run": 600, "balustrade-post": 600, "panel": 400, "panel-window": 400}
+CAPS = {"bay-plain": 400, "bay-window": 900, "pier": 600, "arch": 1400, "balustrade-run": 600, "balustrade-post": 600, "panel": 400, "panel-window": 400,
+        "bay-half": 400, "panel-half": 400, "band": 600, "band-corner": 200, "eave-strut": 300}
 BOXES = {
     "bay-plain": ((-2.0, 0.0, -0.6), (2.0, 4.15, 0.0)), "bay-window": ((-2.0, 0.0, -0.6), (2.0, 4.15, 0.0)),
     "panel": ((-2.0, 0.0, -0.15), (2.0, 4.15, 0.0)), "panel-window": ((-2.0, 0.0, -0.15), (2.0, 4.15, 0.0)),
     "pier": ((-0.3, 0.0, -0.3), (0.3, 4.15, 0.3)), "arch": ((-2.0, 1.83, -0.3), (2.0, 4.15, 0.3)),
     "balustrade-run": ((-1.0, 0.0, -0.15), (1.0, 1.0, 0.15)), "balustrade-post": ((-0.2, 0.0, -0.2), (0.2, 1.15, 0.2)),
+    "bay-half": ((-1.0, 0.0, -0.6), (1.0, 4.15, 0.0)), "panel-half": ((-1.0, 0.0, -0.15), (1.0, 4.15, 0.0)),
+    "band": ((-2.0, 0.0, -0.08), (2.0, 0.3, 0.0)), "band-corner": ((-0.08, 0.0, -0.08), (0.0, 0.3, 0.0)), "eave-strut": ((-0.07, -1.47, -0.88), (0.07, 0.28, 0.02)),
 }
-FAMILIES = (("bay-plain", "bay-window"), ("panel", "panel-window"))
+FAMILIES = (("bay-plain", "bay-window", "bay-half"), ("panel", "panel-window", "panel-half"), ("band",))
 OPENINGS = {"bay-window": (-0.41, -0.26), "panel-window": None}
 HALF, SILL, SPRING = 0.9, 1.1, 2.2
 
