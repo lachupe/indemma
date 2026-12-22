@@ -1,45 +1,83 @@
-"""ARCH.11 item 2 ratchet: bake/ is a library. No module in it imports a module of tools/ top level (a CLI),
-and none edits sys.path or sys.modules. Imports of a CLI: none. The path-hack ceilings are what is left per file; they only go down, target 0."""
+# guards: bake/*.py tools/*.py
 import ast
-import glob
 import os
 import unittest
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-TOOLS = os.path.join(HERE, "..", "tools")
-BAKE = os.path.join(HERE, "..", "bake")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# file -> allowed count of path hacks (remove an entry when it reaches 0). bake/ imports no tools/ module at all: no ceiling.
-HACK_CEILING = {'face_kinds.py': 1, 'held_over_drops.py': 1, 'paint_stage.py': 1, 'pits.py': 1, 'straight_faces.py': 1, 'touched.py': 1, 'water_verdict.py': 1}
+TOOL_IMPORTS_LEFT = {
+    ("bake/surface/land_compile.py", "tools.land_calib"),
+    ("bake/surface/land_compile.py", "tools.land_report"),
+    ("bake/verification/checks.py", "tools.pieces_hang"),
+}
+PATH_EDITS_LEFT = {
+    "bake/held_over_drops.py",
+    "bake/paint/paint_stage.py",
+    "bake/shared/touched.py",
+    "bake/straight_faces.py",
+    "bake/water/water_verdict.py",
+}
+STARTS_A_FILE_AS_PYTHON_DOES = "bake/shared/step_record.py"
 
 
-def tops():
-    return {os.path.basename(p)[:-3] for p in glob.glob(os.path.join(TOOLS, "*.py"))}
+def bake_files():
+    for folder, dirs, files in os.walk(os.path.join(ROOT, "bake")):
+        dirs[:] = sorted(name for name in dirs if name != "__pycache__")
+        for name in sorted(files):
+            if name.endswith(".py"):
+                yield os.path.join(folder, name)
 
 
-def scan(path, top):
-    imports, hacks = 0, 0
-    tree = ast.parse(open(path, encoding="utf-8").read())
-    for n in ast.walk(tree):
-        if isinstance(n, ast.Import):
-            imports += sum(a.name.split(".")[0] in top for a in n.names)
-        elif isinstance(n, ast.ImportFrom) and n.level == 0 and n.module:
-            imports += n.module.split(".")[0] in top
-        elif isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute):
-            text = ast.unparse(n.func)
-            if text in ("sys.path.insert", "sys.modules.setdefault"):
-                hacks += 1
-    return imports, hacks
+def tool_modules():
+    return {name[:-3] for name in os.listdir(os.path.join(ROOT, "tools")) if name.endswith(".py")} - {"bake", "__init__"}
+
+
+def scan(source, tools):
+    imports, edits = set(), 0
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            named = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            named = [node.module + "." + alias.name for alias in node.names]
+        else:
+            named = []
+            edits += isinstance(node, ast.Call) and ast.unparse(node.func) in ("sys.path.insert", "sys.path.append", "sys.path.extend", "sys.modules.setdefault")
+            edits += isinstance(node, (ast.Assign, ast.AugAssign)) and ast.unparse(node).startswith(("sys.path =", "sys.path +=", "sys.path[", "sys.modules["))
+        imports.update(name for name in named if name.split(".")[0] == "tools" or name.split(".")[0] in tools)
+    return imports, edits
 
 
 class BakeLayering(unittest.TestCase):
-    def test_bake_imports_no_cli(self):
-        top = tops() - {"bake"}
-        for path in sorted(glob.glob(os.path.join(BAKE, "*.py"))):
-            name = os.path.basename(path)
-            imports, hacks = scan(path, top)
-            self.assertEqual(imports, 0, f"{name} imports a tools/ top-level module")
-            self.assertLessEqual(hacks, HACK_CEILING.get(name, 0), f"{name} edits sys.path / sys.modules")
+    @classmethod
+    def setUpClass(cls):
+        tools = tool_modules()
+        cls.found = {}
+        for path in bake_files():
+            with open(path, encoding="utf-8") as handle:
+                cls.found[os.path.relpath(path, ROOT).replace(os.sep, "/")] = scan(handle.read(), tools)
+
+    def test_it_reads_the_code_of_every_step(self):
+        folders = {rel.split("/")[1] for rel in self.found if rel.count("/") > 1}
+        self.assertLessEqual({"edges", "planes", "shared", "side_pieces", "surface", "ways"}, folders)
+
+    def test_bake_code_imports_no_tool(self):
+        found = {(rel, name) for rel, (imports, _) in self.found.items() for name in imports}
+        self.assertEqual(sorted(found - TOOL_IMPORTS_LEFT), [], "rule 5.3: move what the bake needs into bake/")
+        self.assertEqual(sorted(TOOL_IMPORTS_LEFT - found), [], "gone: take it out of TOOL_IMPORTS_LEFT")
+
+    def test_bake_code_leaves_the_search_path_alone(self):
+        found = {rel for rel, (_, edits) in self.found.items() if edits} - {STARTS_A_FILE_AS_PYTHON_DOES}
+        self.assertEqual(sorted(found - PATH_EDITS_LEFT), [], "rule 5.4: start it with python3 -m, so that nothing has to edit sys.path")
+        self.assertEqual(sorted(PATH_EDITS_LEFT - found), [], "gone: take it out of PATH_EDITS_LEFT")
+
+    def test_the_scan_sees_each_way_to_import_a_tool_or_edit_the_path(self):
+        tools = {"facts"}
+        self.assertEqual(scan("from tools import facts, land", tools)[0], {"tools.facts", "tools.land"})
+        self.assertEqual(scan("def f():\n    import facts", tools)[0], {"facts"})
+        self.assertEqual(scan("from tools.facts import who", tools)[0], {"tools.facts.who"})
+        self.assertEqual(scan("from bake import facts", tools)[0], set())
+        for line in ("sys.path.insert(0, 'x')", "sys.path.append('x')", "sys.path += ['x']", "sys.path[0:0] = ['x']", "sys.modules['x'] = y"):
+            self.assertEqual(scan("import sys\n" + line, tools)[1], 1, line)
 
 
 if __name__ == "__main__":

@@ -10,11 +10,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 import finds
 import land_stages
+import request_cameras
 import task_index
 import ticket_review
 import verification_routes as routes
 import verify_tickets
 from tests.test_accept import write_record
+
+
+CAMERA = '\n```json\n{"context": {"viewed_room": "123"}, "picture": {"camera": {"position": [1, 2, 3], "heading_degrees": 0, "looking_down_degrees": 30}}}\n```\n'
 
 
 class Verification(unittest.TestCase):
@@ -24,6 +28,9 @@ class Verification(unittest.TestCase):
         self.root = Path(folder.name)
         self.enterContext(mock.patch.dict(os.environ, {"MUME_STORAGE": folder.name, "INDEMMA_SESSION_ID": "worker"}))
         self.enterContext(mock.patch("status_store.session", side_effect=lambda: {"session": os.environ["INDEMMA_SESSION_ID"]}))
+        (self.root / "tests").mkdir()
+        for name in ("test_step.py", "test_new.py", "door_smoke.gd"):
+            (self.root / "tests" / name).write_text("")
         self.topic = self.root / "docs" / "plan" / "test.md"
         self.topic.parent.mkdir(parents=True)
         self.topic.write_text("## Topic acceptance\n\n- Steps exchange pieces through the store.\n- Unchanged runs write nothing.\n")
@@ -84,10 +91,11 @@ class Verification(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Acceptance"):
             task_index.set_stage(self.root, self.get(), "gate")
 
-    def test_multi_method_waits_for_evidence_then_queues_only_visual(self):
+    def test_planned_observations_are_recorded_in_order_while_only_a_camera_asks_for_pictures(self):
         self.plan({"measurement": "latency", "scenario": "open", "visual": "no crack"}, extra="Capture rooms: 123")
         row = self.land()
         self.assertEqual(row["stage"], "live")
+        self.assertIn("open", row["stage_note"])
         with self.assertRaises(ValueError):
             ticket_review.observe(self.root, row, "scenario", "old", "unrelated", False)
         with self.assertRaises(ValueError):
@@ -95,10 +103,10 @@ class Verification(unittest.TestCase):
         ticket_review.observe(self.root, row, "scenario", "abcdef123456", "walked through", False)
         self.assertEqual(self.get()["stage"], "live")
         ticket_review.observe(self.root, self.get(), "measurement", "abcdef123456", "8ms", False)
-        self.assertEqual(self.get()["stage"], "shots")
-        self.assertEqual(verify_tickets.next_landing(self.root)[1], ["FIX.1"])
-        with self.assertRaises(ValueError):
-            ticket_review.prepare(self.root, self.get())
+        self.assertEqual(self.get()["stage"], "live")
+        self.assertIsNone(verify_tickets.next_landing(self.root))
+        self.apply({"FIX.1": self.result()})
+        self.assertEqual(self.get()["status"], "done")
 
     def test_gated_tool_still_requires_fresh_complete_review(self):
         self.plan({"test": "check step"})
@@ -115,7 +123,6 @@ class Verification(unittest.TestCase):
             self.apply(batch)
         self.apply({"FIX.1": self.result()})
         self.assertEqual(self.get()["status"], "done")
-        self.assertTrue(routes.reviewed(self.root, self.get()))
         self.topic.write_text(self.topic.read_text() + "- Future scope.\n")
         self.assertFalse(task_index.problems(task_index.load(self.root), self.root))
 
@@ -129,11 +136,19 @@ class Verification(unittest.TestCase):
     def test_a_failed_second_review_revokes_prior_approval(self):
         self.plan({"judgement": "feel"})
         self.land()
-        self.apply({"FIX.1": self.result()})
+        self.apply({"FIX.1": {**self.result(), "named_check": []}})
         changed = self.result()
         changed["checks"]["regression"]["verdict"] = "fail"
         self.apply({"FIX.1": changed})
-        self.assertFalse(routes.reviewed(self.root, self.get()))
+        self.assertEqual(self.get()["review"]["verdict"], "hold")
+        self.assertEqual(self.get()["status"], "open")
+        self.land()
+        self.assertEqual(self.get()["review"]["verdict"], "hold")
+        batch = {"FIX.1": self.result()}
+        with self.assertRaises(ValueError):
+            self.apply(batch, "another")
+        self.apply(batch)
+        self.assertEqual(self.get()["status"], "done")
 
     def test_batch_checks_scope_before_mutation_and_verdicts_are_per_ticket(self):
         for ident in ("FIX.1", "FIX.2"):
@@ -146,6 +161,7 @@ class Verification(unittest.TestCase):
             self.apply(batch)
         self.assertNotIn("review", self.get())
         batch["FIX.2"]["checks"]["regression"]["evidence"] = "breaks previous install"
+        batch["FIX.1"]["named_check"] = []
         self.apply(batch)
         self.assertNotIn("stage", self.get("FIX.2"))
         self.assertEqual(self.get()["stage"], "live")
@@ -175,7 +191,7 @@ class Verification(unittest.TestCase):
         self.assertIn("FIX.1/123-overview.png", files)
         self.assertNotIn("FIX.1/456-player.png", files)
         self.assertIn(":123:pose:1.5:2:3:45:32", (out / "views.txt").read_text())
-        self.assertEqual(verify_tickets.player_pose({**request["picture"]["camera"], "position": ["nan", 2, 3]}), "")
+        self.assertEqual(request_cameras.player_pose({**request["picture"]["camera"], "position": ["nan", 2, 3]}), "")
         queued = land_stages.queue_landing(["FIX.1"], "abcdef123456", "2026-12-15")
         verify_tickets.mark_captured(queued, out)
         first["head"] = "abcdef123456"
@@ -198,7 +214,7 @@ class Verification(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "stale"):
                 self.apply({"FIX.1": previous})
         self.apply({"FIX.1": self.result()})
-        self.assertTrue(routes.reviewed(self.root, self.get()))
+        self.assertEqual(self.get()["status"], "done")
 
     def test_feedback_does_not_assign_the_reviewer_but_rework_records_each_builder(self):
         self.plan({"test": "API behaviour"})
@@ -207,7 +223,7 @@ class Verification(unittest.TestCase):
         rejected["checks"]["regression"]["verdict"] = "fail"
         self.apply({"FIX.1": rejected})
         self.assertEqual(self.get()["implementers"], ["worker"])
-        self.assertFalse(routes.review_ready(self.get()))
+        self.assertNotIn("proven", self.get())
         self.assertNotIn("proof_landing", self.get())
         with mock.patch.dict(os.environ, {"INDEMMA_SESSION_ID": "second-builder"}):
             task_index.set_stage(self.root, self.get(), "fixing")
@@ -222,6 +238,7 @@ class Verification(unittest.TestCase):
     def test_far_retake_without_saved_pose_is_wider_and_cannot_be_silently_truncated(self):
         self.plan({"visual": "door fits"}, extra="Capture rooms: 123")
         self.land()
+        task_index.set_field(self.root, self.get(), "stage", "shots")
         out = self.root / "out"
         first = verify_tickets.plan_capture(["FIX.1"], None, out, self.root)
         first["head"] = "abcdef123456"
@@ -237,7 +254,7 @@ class Verification(unittest.TestCase):
             verify_tickets.plan_capture(["FIX.1"], None, out, self.root)
 
     def test_same_day_visual_pass_keeps_current_bytes_and_historical_proof(self):
-        path = self.plan({"visual": "door fits"}, extra="Capture rooms: 123")
+        path = self.plan({"visual": "door fits"}, extra="Capture rooms: 123\n" + CAMERA)
         self.land()
         keep = self.root / "keep"
         kept = keep / finds.AFTER_DIR
@@ -281,13 +298,18 @@ class Verification(unittest.TestCase):
         self.assertNotIn("branch", self.get())
         self.assertIn("Expected --- Actual", (self.root / self.get()["path"]).read_text())
 
-    def test_visual_pass_needs_actual_capture_and_review_before_acceptance(self):
-        self.plan({"visual": "door fits"}, extra="Capture rooms: 123")
-        self.land()
-        out = self.root / "out"
-        index = verify_tickets.plan_capture(["FIX.1"], None, out, self.root)
+    def test_visual_pass_needs_actual_capture_and_review_before_closing(self):
+        for number, plan in enumerate(({"visual": "door fits"}, {"scenario": "door opens"}), 1):
+            with self.subTest(plan):
+                self.pictures_then_review(plan, f"FIX.{number}")
+
+    def pictures_then_review(self, plan, ident):
+        self.plan(plan, ident, extra="Capture rooms: 123\n" + CAMERA)
+        self.land(ident)
+        out = self.root / f"out-{ident}"
+        index = verify_tickets.plan_capture([ident], None, out, self.root)
         file = out / "verdicts.json"
-        file.write_text(json.dumps({"FIX.1": {"verdict": "pass", "reason": "yes, frame fits"}}))
+        file.write_text(json.dumps({ident: {"verdict": "pass", "reason": "yes, frame fits"}}))
         self.assertIn("REFUSED", verify_tickets.apply_verdicts(file, self.root)[0])
         index["head"] = "abcdef123456"
         (out / "index.json").write_text(json.dumps(index))
@@ -295,20 +317,19 @@ class Verification(unittest.TestCase):
             self.assertIn("REFUSED", verify_tickets.apply_verdicts(file, self.root)[0])
             for pic in index["tickets"][0]["pictures"]:
                 (out / pic).write_bytes(b"x" * verify_tickets.BLANK_BYTES)
-            path = self.root / self.get()["path"]
+            path = self.root / self.get(ident)["path"]
             original = path.read_text()
             path.write_text(original.replace("rooms: 123", "rooms: 999"))
             self.assertIn("REFUSED", verify_tickets.apply_verdicts(file, self.root)[0])
             path.write_text(original)
             verify_tickets.apply_verdicts(file, self.root)
-            self.assertEqual(self.get()["stage"], "live")
-            self.apply({"FIX.1": self.result()})
-            self.assertEqual(self.get()["stage"], "user")
+            self.assertEqual(self.get(ident)["stage"], "live")
+            self.apply({ident: self.result(ident)})
+            self.assertEqual(self.get(ident)["status"], "done")
 
     def test_landing_routes_new_tickets_and_preserves_legacy(self):
         self.plan({"measurement": "time"})
-        camera = '\n```json\n{"picture": {"camera": {"position": [1, 2, 3], "fov_degrees": 40}}}\n```\n'
-        write_record(self.root, "FIX.2", "fix", body=camera)
+        write_record(self.root, "FIX.2", "fix", body=CAMERA)
         with mock.patch.object(land_stages, "fixes", return_value={"FIX.1": "abcdef1", "FIX.2": "abcdef2"}), \
              mock.patch.object(land_stages, "git", return_value="abc1234"):
             land_stages.move(self.root, "base")
@@ -330,4 +351,4 @@ class Verification(unittest.TestCase):
         os.environ["INDEMMA_SESSION_ID"] = "independent"
         ticket_review.apply(self.root, {"FIX.1": self.get()}, batch, "chatgpt-instant", reviewer="external:chatgpt-instant")
         self.assertEqual(self.get()["review"]["reviewer"], "external:chatgpt-instant")
-        self.assertTrue(routes.reviewed(self.root, self.get()))
+        self.assertEqual(self.get()["status"], "done")
