@@ -22,7 +22,7 @@ FEAT.633, ADR 0384): a building model here is made for and installed through the
 - The wish list: [docs/model-requests.md](../model-requests.md) (one row per wanted model; skill indemma-request-model).
 - Making models: skills indemma-create-models (Meshy), indemma-tripo-bodies (bodies and creatures),
   indemma-picture-batches (pictures), indemma-import-meshy-kit (install), indemma-place-assets (wiring).
-- Process and rules: docs/current/model-process.md; the look: stylised, richly detailed, hand-painted, never low-poly;
+- Process and rules: docs/current/model-process.md; the look: close to reality, muted and worn, not photorealistic, never low-poly (ADR 0454);
   models never cut (goal about 3k, cap 4k; buildings 6k); price first, spend only on the user's word.
 
 ## State (measured 2026-12-20 from docs/model-requests.md and the records)
