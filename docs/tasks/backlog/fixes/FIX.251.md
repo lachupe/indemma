@@ -1,14 +1,14 @@
 ---
 id: "FIX.251"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.251"
 owner: "unassigned"
 landed: "32a7395d4a1d 2026-12-17"
-stage: "shots"
-stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
+review: {"reviewer": "independent reviewer (not named)", "day": "2026-12-17", "sha": "32a7395d4a", "verdict": "land", "check": ["offline_avatar_smoke"], "source": "<storage>/ticket-analysis-1216/oldbugs-2-review.md, FIX.251 @ 32a7395d4a: LAND", "landed": "32a7395d4a1d 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.251 — offline_avatar_smoke aborts the shared runner's Godot at exit (exit 134)
@@ -46,3 +46,13 @@ Blockers / unverified: none.
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: 32a7395d4a. That is the landed commit. Verdict: LAND. Original: <storage>/ticket-analysis-1216/oldbugs-2-review.md.
+
+## Independent review 2026-12-17 · 32a7395d4a · independent reviewer (not named)
+
+- reviewer: independent reviewer (not named)
+- day: 2026-12-17
+- sha: 32a7395d4a
+- verdict: land
+- check: offline_avatar_smoke
+- source: <storage>/ticket-analysis-1216/oldbugs-2-review.md, FIX.251 @ 32a7395d4a: LAND
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
