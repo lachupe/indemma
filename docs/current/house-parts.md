@@ -37,6 +37,13 @@ without a file, a size out of its range, or a bay holding a row the table does n
 | `stacks` | chimney: head, courses stretched to fill the shaft, foot | the shaft's row. The foot stands on the roof at the `chimney_foot` row |
 | `families` | per family, and in it per state (`ruined`), the fields of a slot that differ | the plan's `family` and `state` |
 
+A piece may name `surfaces` as a bay does; one it does not name takes the row's own material. A piece whose row is an anchor has no box to fall back on, so it
+keeps its bold form at the far level too. `lantern` is a point of a piece where a night light burns.
+
+**Inn signs.** `inn_sign` is an iron bracket with a lantern and a board any inn can use. A house asks for it in `bree_looks.json` (`own`, `sign`: room, side,
+picture); the picture is a row of `materials.json` with `picture`. The exporter hangs it beside the one door of that side and refuses a side without room
+for it. The same board hangs from the post of a square that is named after the inn (`SignKit.PAINTED`, chosen by the bake from "sign of the ...").
+
 A building may own any number of rooms and cells: slots belong to the plan, never to a room.
 
 ## The socket contract
@@ -79,7 +86,15 @@ words of `data/house_kit/ceilings.json`:
 
 `data/house_kit/bree_looks.json` holds the paints, patterns, roofs, windows and accents of Bree. A house without a plan of its own takes
 each by a hash of its room, so a new room beside it changes nothing. Walls are lime plaster or weathered boards. Strong colour sits on
-shutters; a wall has it only where the room's words name it. `own` holds what one house takes from its words.
+shutters; a wall has it only where the room's words name it. `own` holds what one house takes from its words, or keeps because the user accepted it.
+
+## Materials
+
+`data/house_kit/materials.json` holds them, `assets/house_materials/README.md` the pictures and how each is made. A row says its layer, metres a tile, tint,
+roughness, relief and `coat`: how much of the picture a paint hides (0.35 leaves the boards or the stains to be seen). `courses` lays a covering along its
+roof. `shades` darkens the foot and the head of a wall part by its height in its storey, on the corners the box has already. `variation.house` is how much lighter or darker one house is than the next.
+
+A roof has a cap over its ridge and, in thatch, a roll under its eaves, both of combed straw; the reed between them has no courses.
 
 ## The timber frame
 
@@ -92,6 +107,11 @@ collars, posts and one window. `checks.timber_faults` asks that every timber end
 A live ground floor stands on the ways of the map, not on the plan's own door: the export of Bree gives the plan the recorded
 opening of each side, and `frames` in a crown names the rows of `miniature_ground` that frame that side. `SideKitDraw` lays them
 through the parts table on its wall. When the way's opening is no longer the exported one, the side keeps its older panels.
+
+**The upper storey never stands behind the ground floor.** The live ground wall stands 0.46 m outside its cell (`SideKitDraw.PROUD`), so the
+exporter (`stood_out`) builds the whole plan that much larger on every side of the building that no roofed room touches, and a frame says how far it stands
+out (`out`). On a side with a street before it a house of two storeys or more also gets a jetty of 0.3 m, when wall, jetty and eave of two such houses leave
+the lane open to the sky. The plan's own depths alone say how proud a timber stands. A single house is planned at its room's own size (`size`, in cells).
 
 ## Named, not modelled yet
 
