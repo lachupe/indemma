@@ -1,21 +1,20 @@
 ---
 id: "FEAT.713"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Orga"
+owner: "unassigned"
 verification: {"test": "The page holds recent and unread threads, lists every thread once and finds the rest by search"}
 topic_plan: "self"
 fast_check: "tests/test_status_page.py"
 deep_check: "tests/test_status_priority.py, test_status_topic.py, test_status_board.py, test_status_accept.py, test_status_messages.py"
 implementers: ["Orga", "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"]
-stage: "baking"
-branch: "feat/status-page-calm-1221@071d3a5337"
-worktree: "mume3d-boardcalm"
-stage_note: "package nobake1222a"
-assignment: {"session": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17", "name": "Orga", "machine": "archalpha", "worktree": "mume3d-boardcalm", "branch": "feat/status-page-calm-1221@071d3a5337", "started": "2026-12-21T22:50:41Z"}
+landed: "071d3a53379c 2026-12-22"
+stage: "shots"
+stage_note: "landed 2026-12-22, test-only: python3 tools/verify_tickets.py prove FEAT.713 (no pictures)"
+prove_by: "test_status_accept.py,test_status_board.py,test_status_messages.py,test_status_page.py,test_status_priority.py,test_status_topic.py"
 ---
 
 # FEAT.713 — Status page: short texts, a light page and a calm layout

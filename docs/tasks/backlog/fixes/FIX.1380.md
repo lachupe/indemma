@@ -1,21 +1,19 @@
 ---
 id: "FIX.1380"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Client"
+owner: "unassigned"
 verification: {"scenario": "Each listed command does what its help says; no # line reaches MUME"}
 topic_plan: "self"
 fast_check: "tests/command_engine_smoke.gd and tests/client_verbs_smoke.gd"
 deep_check: "quick_gate; a live session typing the listed lines"
 implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client", "mume-19"]
-stage: "baking"
-branch: "feat/client-script-1221"
-worktree: "mume3d-client-1221"
-stage_note: "package nobake1222a"
-assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-client-1221", "branch": "feat/client-script-1221", "started": "2026-12-21T21:56:01Z"}
+landed: "89e996d09242 2026-12-22"
+stage: "live"
+stage_note: "Coordinator \u00b7 scenario \u00b7 Each listed command does what its help says; no # line reaches MUME"
 ---
 
 # FIX.1380 — Client language: commands and rules that did other than written (review 2026-12-21)

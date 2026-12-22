@@ -1,21 +1,19 @@
 ---
 id: "FEAT.580"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "feature"
 renamed_from: []
-owner: "Client"
+owner: "unassigned"
 verification: {"scenario": "Off, nothing runs; on, the manual's scripts run; an include's or import's script rule is left out"}
 topic_plan: "self"
 fast_check: "tests/client_scripts_smoke.gd"
 deep_check: "quick_gate; #script on and the manual's two scripts in a live session"
 implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client"]
-stage: "baking"
-branch: "feat/client-script-1221"
-worktree: "mume3d-client-1221"
-stage_note: "package nobake1222a"
-assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-client-1221", "branch": "feat/client-script-1221", "started": "2026-12-21T21:55:20Z"}
+landed: "89e996d09242 2026-12-22"
+stage: "live"
+stage_note: "Coordinator \u00b7 scenario \u00b7 Off, nothing runs; on, the manual's scripts run; an include's or import's script rule is left out"
 ---
 
 # FEAT.580 — Scripting: GDScript from the player's own folder, run by a command
