@@ -246,7 +246,8 @@ class Footing(unittest.TestCase):
     def test_a_room_nobody_is_known_to_have_built_is_of_the_people_of_its_place(self):
         w = self.world({"1": {}, "2": {}, "3": {}})
         for others, want in ((("", "orc"), "orc"), (("", ""), "")):
-            w.people = SimpleNamespace(of=lambda room, held=dict(zip(("2", "3"), others, strict=True)): held.get(room, ""), kit_culture=lambda room: "")
+            held = dict(zip(("2", "3"), others, strict=True))
+            w.people = SimpleNamespace(of=lambda room, held=held: held.get(room, ""), kit_culture=lambda room: "")
             with mock.patch.object(kit_house, "people_of", return_value=""):
                 self.assertEqual(plot_house.builders_of(w, ["1"]), want)
 
