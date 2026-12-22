@@ -111,3 +111,7 @@ Asked "Build the agreed inventory fix (FIX.1512)?", the user answered on 2026-12
 ## Built 2026-12-22
 
 fix/carried-doubt-1222 on FIX.1511, by a worker and this session; not compiled or run. The exceptions have a rule: MUME always lists the newest first (1746 of 1750 listings once every way of gaining is counted). Containers: a rare left-over case, to get its own ticket. Beyond the ticket: things all alike in name and condition keep their word (potions in a fight); a get whose answer was not seen holds only the word it asked for; Fill at a well uses the same words. As built the wait is about 5 s or more, since the read waits for the gate of automatic commands, and in a fight it does not go.
+
+## Two reviews 2026-12-22
+
+HOLD at cd849e7b17 by a fresh reviewer and by the Tests role: the two rules added after the build could name another thing (an unseen "get broad" and a sword; two pouches or helms of one name), a thing taken off was held for a whole fight, the wrong row left after a loss, a late list held everything. All mended in the next commit with the rows both asked for; both look again. MMapper always sends the full verb, by reading ItemLines.cpp. Left: Fill at a well goes away while in doubt without a word why; lists of a core without quiet reads.
