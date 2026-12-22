@@ -1,7 +1,7 @@
 ---
 id: "FIX.1290"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"test": "window_region_smoke passes at 1280x800 and all sizes"}
 topic_plan: "self"
 fast_check: "tests/window_region_smoke.gd"
 deep_check: "none: pure layout smoke test"
-implementers: ["agy-ca702afd"]
 landed: "696b6804f7ef 2026-12-20"
-stage: "live"
-branch: "fix/1290-window-region-global-reader-1220"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 3b445730 (Antigravity subagent)", "day": "2026-12-20", "sha": "696b6804f7", "verdict": "land", "check": ["window_region_smoke"], "source": "reviewer's own transcript, Antigravity session 3b445730 (verdict PASS); it judged the diff of 696b6804f7, compared line by line on 2026-12-22", "landed": "696b6804f7ef 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1290 — window_region_smoke red on main: the Global Reader stands over the top bar at 1280x800
@@ -37,3 +35,13 @@ Outcome: find which landing changed the region or the full-height rule and make 
 ## Independent review
 
 Reviewer: fresh reviewer 3b445730, 2026-12-20. Handed over at 696b6804f7; the message names no separate SHA for the review. That is the landed commit. Verdict: PASS. Original: status board, message 508d54902bdd, from agy-ca702afd.
+
+## Independent review 2026-12-20 · 696b6804f7 · fresh reviewer 3b445730 (Antigravity subagent)
+
+- reviewer: fresh reviewer 3b445730 (Antigravity subagent)
+- day: 2026-12-20
+- sha: 696b6804f7
+- verdict: land
+- check: window_region_smoke
+- source: reviewer's own transcript, Antigravity session 3b445730 (verdict PASS); it judged the diff of 696b6804f7, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
