@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "settled_rooms() runs without a script error and reports a room off its level"}
+topic_plan: "self"
+fast_check: "ground_audit_smoke on the placed world"
+deep_check: "none: one test file"
 ---
 
 # FIX.1462 — tests/ground_audit_smoke.gd reads layout._surface, which MapLayout does not have
