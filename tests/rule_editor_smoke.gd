@@ -96,7 +96,11 @@ func listed() -> void:
 	check(over >= 0, "Show overridden lists the other one too")
 	if over >= 0:
 		var item: TreeItem = item_at(over)
-		check(item.get_text(2).contains("overridden") and item.get_cell_mode(0) == TreeItem.CELL_MODE_CUSTOM, "struck through, and said: %s" % item.get_text(2))
+		check(item.get_text(0) == "gg" and not item.get_text(1).is_empty(), "with its name and what it does: %s, %s" % [item.get_text(0), item.get_text(1)])
+		check(item.get_cell_mode(0) == TreeItem.CELL_MODE_CUSTOM and item.get_tooltip_text(2).contains("wins"), "struck through, and what wins is said: %s" % item.get_tooltip_text(2))
+		var standing: int = dialog.shown.filter(func(row: Array) -> bool: return str(row[RuleRows.INFO]["over"]).is_empty()).size()
+		check(dialog.count_label.text.contains("Showing %d effective" % standing) and dialog.count_label.text.contains("%d overridden" % (dialog.shown.size() - standing)),
+			"the count tells the two apart: %s" % dialog.count_label.text)
 	var by_name: Array[String] = names()
 	var sorted: Array[String] = by_name.duplicate()
 	sorted.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)

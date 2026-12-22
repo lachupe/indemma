@@ -84,6 +84,7 @@ func at_a_time() -> void:
 	today = 8 * 3600
 	typed("#at boat (08:00:10) say boat")
 	typed("#at past (07:59:59) say past")
+	check(timers.listing(RuleTimers.AT).contains("\nboat at 08:00:10: say boat"), "#at lists the clock time, one timer a line: %s" % timers.listing(RuleTimers.AT))
 	wait(11.0)
 	check(sent == ["say boat"], "at its time, and one past today waits for tomorrow: %s" % [sent])
 	wait(float(RuleTimers.DAY_S))

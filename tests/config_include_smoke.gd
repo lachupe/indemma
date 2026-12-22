@@ -429,6 +429,8 @@ func shipped_files() -> void:
 		DirAccess.remove_absolute(ConfigTree.own_include_path(ROOT, name.trim_suffix(".txt")))
 
 func template_shape() -> void:
+	var told: Array[Dictionary] = ConfigText.sections("# --- Keys\n# Copy this:\n# #bind L=look\n# or that.\n")
+	check(told.size() == 1 and str(told[0]["words"]) == "Copy this:\n#bind L=look\nor that.", "a section's example is told on its own line: %s" % [told])
 	var core_text: String = FileAccess.get_file_as_string(ConfigTree.TEMPLATES.path_join("core.txt"))
 	var backticked := RegEx.create_from_string("`([^`]+)`")
 	var shipped: Array[Array] = []

@@ -20,16 +20,21 @@ static func headings(text: String) -> PackedStringArray:
 static func sections(text: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var explaining: bool = false
+	var after_example: bool = false
 	for chunk: Dictionary in InputProfile.chunks(text):
 		var row: String = str(chunk["text"]).strip_edges()
 		var heading: String = heading_of(row) if not bool(chunk["statement"]) else ""
 		if not heading.is_empty():
 			out.append({"title": heading, "words": ""})
 			explaining = true
+			after_example = false
 		elif bool(chunk["statement"]) or row.is_empty():
 			explaining = false
-		elif explaining and row.begins_with("# ") and not row.begins_with("# #"):
-			out[-1]["words"] = (str(out[-1]["words"]) + " " + row.trim_prefix("# ")).strip_edges()
+		elif explaining and row.begins_with("# "):
+			var example: bool = row.begins_with("# #")
+			var joint: String = "\n" if example or after_example else " "
+			out[-1]["words"] = (str(out[-1]["words"]) + joint + row.trim_prefix("# ")).strip_edges()
+			after_example = example
 	return out
 
 static func key_at(chunk: Dictionary) -> String:

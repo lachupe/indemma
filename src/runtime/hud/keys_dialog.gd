@@ -582,8 +582,10 @@ func fill_table() -> void:
 	var by: String = order_shown()
 	var in_order: Dictionary = places()
 	var kind_words: String = KIND_WORDS[tab]
-	count_label.text = "Showing %d effective %s%s (system < core < character)" % [shown.size(), kind_words,
-		"" if shown.size() == 1 else ("es" if kind_words.ends_with("s") else "s")]
+	var replaced: int = shown.filter(func(row: Array) -> bool: return not str(row[RuleRows.INFO]["over"]).is_empty()).size()
+	var standing: int = shown.size() - replaced
+	count_label.text = "Showing %d effective %s%s%s (system < core < character)" % [standing, kind_words,
+		"" if standing == 1 else ("es" if kind_words.ends_with("s") else "s"), ", %d overridden" % replaced if replaced > 0 else ""]
 	if shown.is_empty():
 		var none: TreeItem = head_item(top, "None yet: + New adds one." if filter.text.strip_edges().is_empty() and layer_filter == RuleRows.ALL else "Nothing matches the filter.")
 		none.set_custom_color(0, HudStyle.ink(list, &"text_dim"))
@@ -613,19 +615,20 @@ func fill_table() -> void:
 			parent = heads[context]
 		var item: TreeItem = list.create_item(parent)
 		item.set_metadata(0, index)
+		if not over.is_empty():
+			for at: int in range(2):
+				item.set_cell_mode(at, TreeItem.CELL_MODE_CUSTOM)
+				item.set_custom_draw_callback(at, strike.bind(at))
 		item.set_text(0, str(row[0]))
 		var command: String = str(row[2])
 		var action: Dictionary = row[4] if row.size() > 4 and row[4] is Dictionary else {}
 		var off: bool = not action.is_empty() and not bool(action.get("on", true))
 		item.set_text(1, summary(command) if not command.is_empty() or tab != "bindings" else "(unbound)")
-		item.set_text(2, shown_source(str(row[3])) + (" (overridden)" if not over.is_empty() else ""))
+		item.set_text(2, shown_source(str(row[3])))
 		item.set_tooltip_text(0, str(row[0]))
 		item.set_tooltip_text(1, "\n".join(lines_of(command)))
 		if not over.is_empty():
 			item.set_tooltip_text(2, "%s's line for it wins" % shown_source(over))
-			for at: int in range(2):
-				item.set_cell_mode(at, TreeItem.CELL_MODE_CUSTOM)
-				item.set_custom_draw_callback(at, strike.bind(at))
 		elif not str(action.get("label", "")).is_empty():
 			item.set_cell_mode(ON_COLUMN, TreeItem.CELL_MODE_CHECK)
 			item.set_checked(ON_COLUMN, not off)

@@ -186,9 +186,11 @@ func listing(kind: String) -> String:
 	for key: String in timers:
 		if timers[key].kind == kind:
 			lines.append(line_of(timers[key]))
-	return "Timers (#%s): %s" % [kind, "none" if lines.is_empty() else "\n".join(lines)]
+	return "Timers (#%s): %s" % [kind, "none" if lines.is_empty() else "\n" + "\n".join(lines)]
 
 func line_of(one: Timed) -> String:
+	if one.kind == AT:
+		return "%s at %s: %s" % [one.label, Time.get_time_string_from_unix_time(posmod(roundi(one.due), DAY_S)), one.command]
 	return "%s in %s s: %s" % [one.label, RuleExpression.written(snappedf(maxf(left(one), 0.0), 0.1)), one.command]
 
 func _about(kind: String) -> String:
