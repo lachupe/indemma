@@ -8905,7 +8905,7 @@
   },
   {
    "id": "house.kit_design",
-   "sees": "which house of kit parts stands where no made model has a doorway on every side the rooms have a way out: its type (cabin, hut, cottage, farmhouse, barn, tower, shed, ruin, and a Dunlending's roundhouse, hall, byre), walls, state (kept, old, ramshackle by its words, a ruin with part of its roof), rooms, doorways, the part open to the air and a ruin's gaps, all in the design's name (FIX.1396, FEAT.271); a house a room calls a ruin is a ruin, and the people of the place (door_models.py builders()) decide the type before the asked model's look",
+   "sees": "which house of kit parts stands where no made model has a doorway on every side the rooms have a way out: its type (cabin, hut, cottage, farmhouse, barn, tower, shed, ruin, and a Dunlending's roundhouse, hall, byre), walls, state (kept, old, ramshackle by its words, a ruin with part of its roof), rooms, doorways, the part open to the air and a ruin's gaps, all in the design's name (FIX.1396, FEAT.271); a house a room calls a ruin (by its name or its own fallen roof, fact house.ruin) is a ruin, and the people of the place (door_models.py builders()) decide the type before the asked model's look",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/side_records/kit_house.py:design_of",
    "record": "data/world/edges.json.gz#houses `model` res://data/house_kit/plain/<design>.json, built from the name by tools/house_lab/plain_houses.py over data/house_kit/plain_houses.json (types, sizes, walls, words); size, doorways and leaves in data/model_doors.json",
@@ -8923,6 +8923,28 @@
    "drawn_check": "tests/test_kit_house.py (a leaf in the outer wall on every way that shuts, turning clear of its jambs)",
    "ticket": "FIX.1396",
    "state": "settled"
+  },
+  {
+   "id": "house.ruin",
+   "sees": "whether a house is a named ruin: a room's name says ruin, ruins, ruined or roofless, or a roofed room's own description says its own roof has fallen in (has, have or had fallen or fell in, down or through, or caved in; data/vocab/room_words.json kit_house.ROOF_FALLEN), never a roof of another building seen from the room, a tunnel, a past ruin before its ruin or a negation. A named ruin's building cluster and lid are dropped and its walls stay, and a house model keeps its inside; the room's sky, indoors, rain, light and sound facts keep their own owners (roofed, indoor true, roofed light and weather, room acoustics)",
+   "stage": "bake (the buildings' roof facts and kit house design)",
+   "owner": "bake/room_rules/side_records/kit_house.py:named_ruin",
+   "record": "data/world/layout.var buildings.keys (a ruin has no cluster key) and data/world/edges.json.gz#houses (a ruin's kit design)",
+   "readers": [
+    "bake/layout_py/map_buildings.py:key_of",
+    "bake/layout_py/map_buildings.py:keeps_inside",
+    "bake/layout_py/map_buildings.py:housed",
+    "bake/room_rules/side_records/kit_house.py:told_by",
+    "bake/room_rules/side_records/plot_house.py:asked"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_kit_house.py"
+   ],
+   "drawn_check": "tests/test_kit_house.py (18841's roofed text is a ruin while 7229's seen hut, 6903's tunnel, a past ruin and a negation are not)",
+   "ticket": "FIX.1526",
+   "state": "open"
   },
   {
    "id": "building.drawn_together",

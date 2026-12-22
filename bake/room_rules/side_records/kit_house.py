@@ -10,6 +10,7 @@ import re
 from dataclasses import dataclass, field
 
 from bake.room_rules import model_doors
+from bake.room_rules.room_facts import sky as room_sky
 from bake.room_rules.room_facts import words
 from bake.room_rules.room_facts.layout import WORLD
 from bake.room_rules.side_records import house_type
@@ -66,8 +67,34 @@ class Design:
         return max(x for x, _ in self.cells) + 1, max(z for _, z in self.cells) + 1
 
 
+def own_roof_fall(sentence, earlier, found):
+    before = sentence[:found.start()]
+    if words.rx("kit_house.ROOF_NEGATED").search(re.split(r"[,;:]", before)[-1]):
+        return False
+    if words.rx("kit_house.ROOF_UNDER").search(before):
+        return False
+    if words.rx("kit_house.ROOF_ELSEWHERE").search(before):
+        return False
+    return not earlier or words.rx("kit_house.ROOF_ELSEWHERE").search(earlier) is None
+
+
+def roof_fallen(w, room):
+    if w.sky.look_sky(room) != room_sky.ROOFED:
+        return False
+    name = words.room_words(w.catalogue, room)["name"]
+    if words.rx("kit_house.ROOF_OUTSIDE").search(name):
+        return False
+    sentences = house_type.SENTENCE.split(said_by(w, room))
+    for at, sentence in enumerate(sentences):
+        earlier = sentences[at - 1] if at else ""
+        if any(own_roof_fall(sentence, earlier, found) for found in words.rx("kit_house.ROOF_FALLEN").finditer(sentence)):
+            return True
+    return False
+
+
 def named_ruin(w, rooms):
-    return any(words.names_word(words.room_words(w.catalogue, room)["name"].lower(), RUIN_NAMES) for room in rooms if room in w.catalogue.rooms)
+    return any(words.names_word(words.room_words(w.catalogue, room)["name"].lower(), RUIN_NAMES) or roof_fallen(w, room)
+               for room in rooms if room in w.catalogue.rooms)
 
 
 def exit_ways(w, rooms):

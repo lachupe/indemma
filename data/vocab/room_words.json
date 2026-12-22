@@ -226,5 +226,10 @@
 	"terrain_placing.BRUSH_DRY": "\\b(?:dry\\b|dried|wither|parched|brittle|scorch|dead (?:bush|brush|shrub))",
 	"terrain_placing.BRUSH_GREEN": "\\b(?:green\\b|greener|lush|leaf|herb|sage\\b|shade\\b|shady|blossom|flower|berr|fern)",
 	"terrain_placing.AMOUNT_DENSE": "\\b(?:thick|dense|abundan|impass|impenetrable|tangle|choked|overgrown)",
-	"terrain_placing.AMOUNT_SPARSE": "\\b(?:sparse|scattered|patchy|scraggly|a few\\b|here and there|thins\\b|thinly|thin\\b)"
+	"terrain_placing.AMOUNT_SPARSE": "\\b(?:sparse|scattered|patchy|scraggly|a few\\b|here and there|thins\\b|thinly|thin\\b)",
+	"kit_house.ROOF_FALLEN": "\\b(?:roofs?|ceilings?)\\b(?:\\s+(?:has|have|had|is|was|were|been|being|having|already|now|then|once|still|partly|partially|mostly|completely|entirely|slightly|nearly|almost|all|half|much|some|the|its|their|a|an))*\\s+(?:(?:fallen|fell)\\s+(?:in|down|through)|caved\\s+in)\\b",
+	"kit_house.ROOF_NEGATED": "\\b(?:not|never|no|nothing|none|nobody|nor|neither|without)\\b|n't",
+	"kit_house.ROOF_ELSEWHERE": "\\b(?:you (?:can )?see [^.!?]*\\b(?:hut|houses?|buildings?|farms?|barns?|cottages?|shacks?|structures?|towers?|inns?|taverns?|mills?|sheds?|dwellings?|halls?|ruins?)\\b|(?:north|south|east|west) of here|to the (?:north|south|east|west))\\b",
+	"kit_house.ROOF_UNDER": "\\b(?:to|onto|on|over|under|above|below|from|into|toward|towards|against|around|round|beside|near|behind|past|through)\\s+(?:the|a|an|its|their|this|that|his|her|my|your)\\s*$",
+	"kit_house.ROOF_OUTSIDE": "\\b(?:outside|in front of|beyond|opposite|overlooking|view of)\\b"
 }
