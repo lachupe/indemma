@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "capture_console_smoke: after a #graphics change to an uncompiled feature, shaders_ready stays false until FeatureWarm is done and no choice is held"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "tests/capture_console_smoke.gd"
+deep_check: "none"
 ---
 
 # FIX.1507 — A capture's shaders_ready waits for neither FeatureWarm nor a held Graphics choice, so a #shot after a #graphics change can show the old look
