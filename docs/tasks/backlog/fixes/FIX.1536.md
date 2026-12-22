@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request
+
+The user in play, 2026-12-22, version 0.3.0, at Before the North Gate of Forlond (146), verbatim: "Gotta fix this archway and small city icon behind it#" | Request | Room | Words | Picture | | --- | --- | --- | --- | | bd7daf15984b6efde911a4b98b24f72e | 146 | Gotta fix this archway and small city icon behind it# | <keep>/finds/request-pictures/bd7daf15984b6efde911a4b98b24f72e.webp | Capture rooms: 146 Done when: the gate at 146 reads as the city gate and the city icon behind it fits it.
