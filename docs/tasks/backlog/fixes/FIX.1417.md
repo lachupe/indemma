@@ -24,8 +24,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `crossing_shift()` measures both rooms in one frame, so a way between two frames stands on its path.
+- Exits on sides that do not face each other are settled by a stated rule, not left up to 8 m off.
+- The five portals set by hand stay where they are.
+
+List and causes: `<storage>/topics/feat-633/review-43/claude-1221/review-goal1-r2.md`, point 5 of the third pass, 22 December 2026.
 
 ## Validation
 
