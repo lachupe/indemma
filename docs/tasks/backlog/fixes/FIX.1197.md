@@ -1,15 +1,15 @@
 ---
 id: "FIX.1197"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "presentation/rooms"
 renamed_from: []
 owner: "unassigned"
 verification: {"visual": "The Prancing Pony's five inn rooms show one plank floor in the cutaway", "scenario": "A silent room of a building takes the floor its building states; a room whose own words name a floor keeps it"}
 landed: "f4d2e4e3c240 2026-12-17"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1197 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 visual verification needs a reported room or a Capture rooms: line"
+implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+review: {"reviewer": "fresh reviewer (not named)", "day": "2026-12-16", "sha": "4c097828b8", "verdict": "land", "check": ["test_readings_materials.py"], "source": "<storage>/reviews/claude/fix-1197-building-floors.md, Recheck 4c097828b8: VERDICT LAND", "landed": "f4d2e4e3c240 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1197 — A building's rooms take the floor its words state when their own words name none
@@ -65,3 +65,13 @@ Blockers / unverified: none
 ## Independent review
 
 Reviewer: a fresh reviewer, 2026-12-16. Judged SHA: 4c097828b8. It contains the landed commit f4d2e4e3c2. Verdict: LAND, after a HOLD at f4d2e4e3c2. Original: <storage>/reviews/claude/fix-1197-building-floors.md.
+
+## Independent review 2026-12-16 · 4c097828b8 · fresh reviewer (not named)
+
+- reviewer: fresh reviewer (not named)
+- day: 2026-12-16
+- sha: 4c097828b8
+- verdict: land
+- check: test_readings_materials.py
+- source: <storage>/reviews/claude/fix-1197-building-floors.md, Recheck 4c097828b8: VERDICT LAND
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
