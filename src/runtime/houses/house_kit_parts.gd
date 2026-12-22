@@ -4,6 +4,7 @@ extends RefCounted
 const PATH: String = "res://data/house_kit/parts.json"
 const SHAPES: StringName = &"house_part_shapes"
 const LEAST: float = 0.001
+const FLUSH: float = 0.95
 
 enum Level { BOTH, FAR, RELIEF }
 
@@ -169,6 +170,35 @@ static func lay(shape: Dictionary, pose: Transform3D, made: Vector3, hold: Vecto
 	return out
 
 
+static func bare(shape: Dictionary, hides: Dictionary, part: String) -> Dictionary:
+	var back := TypedRead.arr(hides, "back").has(part)
+	var ends := TypedRead.arr(hides, "ends").has(part)
+	if not back and not ends:
+		return shape
+	var held := "bare_%s_%s" % [back, ends]
+	if not shape.has(held):
+		var out := shape.duplicate()
+		out["index"] = in_sight(shape, "index", back, ends)
+		out["bold"] = in_sight(shape, "bold", back, ends)
+		shape[held] = out
+	return TypedRead.dict_of(shape[held])
+
+
+static func in_sight(shape: Dictionary, field: String, back: bool, ends: bool) -> PackedInt32Array:
+	var vertices: PackedVector3Array = shape["vertices"]
+	var normals: PackedVector3Array = shape["normals"]
+	var index: PackedInt32Array = shape[field]
+	var kept := PackedInt32Array()
+	for i: int in range(0, index.size(), 3):
+		var from := vertices[index[i]]
+		var way := (vertices[index[i + 1]] - from).cross(vertices[index[i + 2]] - from).normalized()
+		if way.dot(normals[index[i]]) < 0.0:
+			way = -way
+		if not (back and way.z < -FLUSH) and not (ends and absf(way.x) > FLUSH):
+			kept.append_array(index.slice(i, i + 3))
+	return kept
+
+
 static func within(size: Vector3, limits: Array) -> bool:
 	if limits.size() != 2:
 		return false
@@ -329,7 +359,7 @@ static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary) ->
 	if spec.has("lantern"):
 		out.lanterns.append(pose * triple(TypedRead.arr(spec, "lantern")))
 	for shape: Dictionary in parts:
-		var laid := lay(shape, pose, triple(TypedRead.arr(spec, "made")), hold, size, TypedRead.flag(spec, "along"))
+		var laid := lay(bare(shape, TypedRead.dict(spec, "hides"), TypedRead.text(row, "part")), pose, triple(TypedRead.arr(spec, "made")), hold, size, TypedRead.flag(spec, "along"))
 		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
 		laid.alone = TypedRead.text(row, "shape") == "anchor"
 		out.keep(laid, given)

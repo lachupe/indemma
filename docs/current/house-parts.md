@@ -37,6 +37,10 @@ without a file, a size out of its range, or a bay holding a row the table does n
 | `stacks` | chimney: head, courses stretched to fill the shaft, foot | the shaft's row. The foot stands on the roof at the `chimney_foot` row |
 | `families` | per family, and in it per state (`ruined`), the fields of a slot that differ | the plan's `family` and `state` |
 
+`hides` names the plan parts whose `back` (-Z) or `ends` (both X) no eye reaches, and those faces are not poured. It is a claim about every exported plan:
+`tests/test_house_framing.py` looks for something solid behind each such face. A sill beam's back, the end of a rail (1 cm proud of the stud it meets) and the back of a
+ground window are seen, so they stay.
+
 A piece may name `surfaces` as a bay does; one it does not name takes the row's own material. A piece whose row is an anchor has no box to fall back on, so it
 keeps its bold form at the far level too. `lantern` is a point of a piece where a night light burns.
 
