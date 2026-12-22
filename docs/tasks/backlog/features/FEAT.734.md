@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "test_deepseek_price.py"
 deep_check: "tools/deepseek_price.py against the official page"
 implementers: ["a804f28d-134f-5392-b6d0-40084d737db1"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/deepseek-price"
 worktree: "mume3d-deepseek-price"
 assignment: {"session": "a804f28d-134f-5392-b6d0-40084d737db1", "name": "a804f28d-134f-5392-b6d0-40084d737db1", "machine": "archalpha", "worktree": "mume3d-deepseek-price", "branch": "feat/deepseek-price", "started": "2026-12-22T17:18:30Z"}
