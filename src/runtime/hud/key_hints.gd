@@ -166,7 +166,7 @@ class Layout:
 		tests += near.size()
 		for other: Rect2 in near:
 			if other.intersects(box):
-				box.position.y = floorf(other.position.y - box.size.y) if up else ceilf(other.end.y)
+				box.position = Vector2(box.position.x, floorf(other.position.y - box.size.y) if up else ceilf(other.end.y))
 		return box if room.encloses(box) else Rect2()
 
 	func opened(bubble: Bubble, known: Rect2) -> Wide:
