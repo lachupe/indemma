@@ -12,36 +12,32 @@ verification: {}
 # FIX.1445 — Implicit derivatives read after a per-pixel discard are undefined: the cave shell discards before its derivative reads
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the PERF.192 worker's report-only finding of 2026-12-22, judged real by the fresh review (`<storage>/topics/shaders-1221/192-review-r1.md`, F9): cave_shell_top.gdshader (about lines 130-147) discards per pixel (the cut-away dither inside 2x2 blocks, the floor-hole and secret-cut edges) and only then takes derivatives: the parallax fwidth, the stone texture reads, surface_detail's fwidth and palette_albedo's texture(). GLSL 4.60, section 6.4: after a discard in non-uniform control flow, implicit and explicit derivatives are undefined. The track's acceptance (docs/plan/shader-track.md): "The GLSL standard is kept: no undefined operation".
+Outcome: no derivative and no implicit-derivative read after a per-pixel discard. The shader decides its discard first and discards at the end of fragment() (or every derivative read moves before the first discard). The other shaders of the tree are checked for the same order (the class), and a check that forbids a discard before a derivative read is added if it can be expressed without reading a file's wording.
+Depends on: none. Same shader as PERF.192 and FIX.1436: take it after them.
+Constraints: the picture changes only at dithered and cut edges, where today's result is undefined; show a before/after to the user (no look change without the user's look).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the shaders' own files.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- cave_shell_top reads no derivative after a per-pixel discard.
+- Every other shader of the tree is checked for a discard before a derivative read; each is fixed or listed with its ticket.
+- One cut-away cave edge, before and after, shown to the user.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: shader_compile_smoke on the three renderers. Deep: one cut-away cave edge picture pair.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead from the PERF.192 worker's report and its fresh review (F9: "real, worth a P3 ticket"). Not verified on hardware.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none
+Implemented: none
+Validation: none
+Next action: one worker after PERF.192 and FIX.1436 land.
+Blockers / unverified: none

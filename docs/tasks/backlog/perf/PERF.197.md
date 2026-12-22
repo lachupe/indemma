@@ -12,36 +12,32 @@ verification: {}
 # PERF.197 — The cave shell's top_two scans the 16 stone weights twice for every pixel
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the PERF.192 worker's report-only finding of 2026-12-22, judged real by the fresh review (`<storage>/topics/shaders-1221/192-review-r1.md`, F9: "real, a small P3 ticket, and can stay bit-identical"): top_two() in cave_shell_top.gdshader scans the 16 stone weights twice for every pixel, once for the largest and once for the second.
+Outcome: one scan that keeps the two largest weights, with the same result bit for bit, ties included (the same index wins as today).
+Depends on: none. Same shader as PERF.192, FIX.1436 and FIX.1445: take it with one of them.
+Constraints: the same picture, bit for bit.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the shader's own file.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- top_two() reads the 16 weights in one pass; ties pick the same index as today.
+- Pixel difference 0 against main at a wall where two stones meet (GPU kit and one view).
+- ns per pixel on the weak stand-in before and after.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: shader_compile_smoke. Deep: the GPU kit's two-stone case and glbench.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead from the PERF.192 worker's report and its fresh review.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none
+Implemented: none
+Validation: none
+Next action: one worker with the next cave shell change.
+Blockers / unverified: none
