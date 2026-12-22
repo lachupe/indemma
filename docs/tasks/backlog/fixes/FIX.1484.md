@@ -10,12 +10,13 @@ verification: {"measurement": "two captures of one list on one commit (pinA, pin
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/capture_console_smoke.gd"
 deep_check: "pinA/pinA2 capture pair on the test machine"
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "FIX.1484 fixer", "Shaders track"]
 stage: "in-progress"
 branch: "fix/1484-capture-settle-1222"
 worktree: "mume3d-capture-settle-1484"
 stage_note: "capture settle gate: one building predicate, exit-line and land-cut fades"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-capture-settle-1484", "branch": "fix/1484-capture-settle-1222", "started": "2026-12-22T08:57:35Z"}
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "FIX.1484 fixer", "Shaders track"]
+review: {"reviewer": "agent af22a97f (fresh, second look)", "model": "opus xhigh", "day": "2026-12-22", "sha": "7498fc826f", "verdict": "land", "check": ["capture_console_smoke"], "remaining": "capture_console_smoke not yet run (its new steps: settle checks at rooms_ready/camera_settled, the exit-line ease, #cam cut on/off); ticket-3 pinA/pinA2 capture pair on the GPU", "source": "<storage>/topics/shaders-1221/1484-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2"}
 ---
 
 # FIX.1484 — Captures shoot before the map's hooks finish building and inside the exit-line and land-cut fades
@@ -50,3 +51,15 @@ Implemented: worker on fix/1484-capture-settle-1222 (brief <storage>/topics/shad
 Validation: none yet
 Next action: worker READY, then reviews r1 (high) and r2 (fresh xhigh), then the smoke.
 Blockers / unverified: none
+
+## Independent review 2026-12-22 · 7498fc826f · agent af22a97f (fresh, second look)
+
+- reviewer: agent af22a97f (fresh, second look)
+- model: opus xhigh
+- day: 2026-12-22
+- sha: 7498fc826f
+- verdict: land
+- check: capture_console_smoke
+- remaining: capture_console_smoke not yet run (its new steps: settle checks at rooms_ready/camera_settled, the exit-line ease, #cam cut on/off); ticket-3 pinA/pinA2 capture pair on the GPU
+- source: <storage>/topics/shaders-1221/1484-review-r2.md
+- recorded_by: 6046e22c-8cfd-419c-b4c0-1a2dccc455f2
