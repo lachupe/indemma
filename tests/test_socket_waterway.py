@@ -31,7 +31,7 @@ class Course(unittest.TestCase):
         self.row, self.socket = row(), dict(id="river-town", waterway=spec())
         self.courses = waterway.settle([self.socket], [self.row], {"1": 3.0, "2": 2.0})
 
-    def carve(self, win=WIN, courses=None, land=5.0):
+    def carve(self, win=WIN, courses=None, land=5.0, keep_off=(None, None)):
         j0, j1, i0, i1 = win
         shape = (j1 - j0, i1 - i0)
         owner = np.full((48, 48), -1)
@@ -43,7 +43,7 @@ class Course(unittest.TestCase):
         return planes_faces.carve_and_fill(
             high, win, made, ["1", "2"], plates, {"1": (3.0, 0, 0), "2": (2.0, 0, 0)}, {"1": "water", "2": "water"},
             owner[j0:j1, i0:i1], np.zeros(shape, bool), context, {}, high, np.full((48, 48), land), None, np.zeros(1), BOX,
-            waterways=self.courses if courses is None else courses)
+            keep_off=keep_off, waterways=self.courses if courses is None else courses)
 
     def test_the_final_land_is_wet_and_cut_from_inlet_to_outlet_and_nowhere_else(self):
         dry = self.carve(courses=[])
@@ -60,6 +60,16 @@ class Course(unittest.TestCase):
     def test_the_channel_wins_over_a_dry_rooms_land(self):
         channel, _level = waterway.window(self.courses[0], WIN, BOX["west"], BOX["north"], 8)
         self.assertTrue(self.carve(land=20.0)[1][channel].all())
+
+    def test_the_channel_runs_on_where_a_dry_core_keeps_a_rooms_own_water_off(self):
+        near = np.zeros((48, 48), bool)
+        near[:, 10:12] = True
+        channel, level = waterway.window(self.courses[0], WIN, BOX["west"], BOX["north"], 8)
+        self.assertTrue((channel & near).any())
+        out, wet, _level, _info = self.carve(keep_off=(None, near))
+        self.assertTrue(wet[channel].all())
+        self.assertTrue((out[channel] <= level[channel] - waterway.BED_DEPTH + 1e-6).all())
+        self.assertFalse(wet[near & ~channel].any())
 
     def test_two_windows_draw_one_course(self):
         whole, part = self.carve(), self.carve((8, 40, 16, 40))

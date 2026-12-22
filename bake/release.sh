@@ -59,7 +59,10 @@ done
 trial=0
 if [[ -n "$out" && "$(realpath -m "$out")" != "$(realpath -m data/world)" ]]; then trial=1 push=0; fi
 common="$(python3 tools/store_paths.py common)"
-(( trial )) || [[ -z "$common" ]] || export BAKE_POOL_PEAKS="$common/bake-pools/worker-peaks.json"
+if (( ! trial )) && [[ -n "$common" ]]; then
+  export BAKE_POOL_PEAKS="$common/bake-pools/worker-peaks.json"
+  (( ! run )) || mkdir -p "$common/bake-pools"
+fi
 (( verify || trial )) || { echo "release.sh: --no-verify is for a trial (--out=DIR); a release always verifies" >&2; exit 5; }
 [[ -z "$manual" ]] || [[ -n "$resume" && -n "$from" ]] || { echo "release.sh: --manual goes with --resume=DIR --from=TAG" >&2; exit 5; }
 [[ -z "$from" || -n "$resume" ]] || { echo "release.sh: --from=TAG goes with --resume=DIR" >&2; exit 5; }
