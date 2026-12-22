@@ -78,3 +78,7 @@ FIX.1479 leaves specs out of the apply because their owner states them as applie
 ## First real run
 
 2026-12-22 18:24, preflight of bake1300: the 26 map edit files asked in one map load, all reports written at 18:27:02; before, 26 loads took about 31 minutes. The 26 summary lines (stale, lost, clashing, exits that do not meet) are the same as in the two preflights before. The apply half has not run on the real map yet.
+
+## Measured preflight
+
+2026-12-22 18:29, bake1300: the whole preflight PASSED in 257 s (18:24 to 18:29) with the 26 map edits checked in one map load; the earlier passes of the same package took 1971 to 2081 s. Longest parts now, side by side: Python modules 253 s, sides 211 s, rehearsal 172 s.
