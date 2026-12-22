@@ -619,13 +619,14 @@ func panel_batch(holder: Node3D, poses: Array[Transform3D], seats: int, finish: 
 		var pose := poses[i].scaled_local(Vector3(0.25, 0.25, 1.0))
 		poses[i] = pose
 		multi.set_instance_transform(i, pose)
-	var layer: MultiMeshInstance3D = DrawReach.batch(multi, FarLevels.bias_of(poses))
+	var scale: float = FarLevels.bias_of(poses)
+	var layer: MultiMeshInstance3D = DrawReach.batch(multi, scale)
 	layer.name = "HousePanels"
 	layer.material_override = finish
 	layer.set_meta("opaque_material", finish)
 	layer.set_meta("house_panels", seats)
 	BatchPoses.keep(layer, poses)
-	DrawReach.far(layer, FarLevels.bias_of(poses), FarLevels.plan_of(poses))
+	DrawReach.far(layer, scale, FarLevels.plan_of(poses))
 	DrawReach.cast(layer)
 	layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	holder.add_child(layer)

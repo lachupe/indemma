@@ -4662,6 +4662,12 @@
    "record": "",
    "readers": [
     "src/runtime/render/far_levels.gd",
+    "src/runtime/rooms/terrain_dressing.gd",
+    "src/runtime/rooms/room_windows.gd",
+    "src/runtime/rooms/model_windows.gd",
+    "src/runtime/houses/house_kit_crown.gd",
+    "src/runtime/world/chimney_depths.gd",
+    "src/runtime/world/place_envelope.gd",
     "src/runtime/rooms/dressing_job.gd",
     "src/runtime/rooms/barrier_batch.gd",
     "src/runtime/rooms/band_kit.gd",
