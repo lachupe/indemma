@@ -10,6 +10,7 @@ verification: {}
 landed: "bca573bbb597 2026-12-17"
 implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
 review: {"reviewer": "separate reviewer (not named)", "day": "2026-12-16", "sha": "bca573bbb5", "verdict": "land", "check": ["room_windows_smoke"], "source": "status board, message de36e42c19a3, from mume-bf: VERDICT LAND on bca573bbb5", "landed": "bca573bbb597 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+requests: ["dae8fc8d4622eb3b28845310017992e3"]
 ---
 
 # FIX.1203 — A window is a finish of the wall it sits in: RoomWindows places windows on the room's grid side, so they hang in the open beside smaller or squeezed houses
@@ -63,3 +64,7 @@ Reviewer: a separate reviewer, 2026-12-16. Judged SHA: bca573bbb5. That is the l
 ## Note 2026-12-22
 
 Reopened 2026-12-22: request camera in request dae8fc8d4622eb3b28845310017992e3 (<keep>/finds/remote/records), room 707, camera pose 285.37:34.6:156.85:241.5:14.3, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing bca573bbb597 2026-12-17. The review of 2026-12-22 and its named check stand.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests dae8fc8d4622eb3b28845310017992e3)
