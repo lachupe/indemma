@@ -5,16 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Graphics review"
+owner: "Graphics"
 verification: {"visual": "The user picks the light from before and after pictures of five places"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "lighting_smoke"
 deep_check: "Five places by day, dusk and night on Forward+ and Mobile"
-implementers: ["3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics review"]
+implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics", "Graphics review"]
 stage: "in-progress"
-branch: "feat/daylight-712"
-worktree: "mume3d-light712"
-assignment: {"session": "3b786bc1-5468-50ca-bf93-782cf7ba770d", "name": "Graphics review", "machine": "archalpha", "worktree": "mume3d-light712", "branch": "feat/daylight-712", "started": "2026-12-21T21:57:25Z"}
+branch: "feat/daylight-half-712"
+worktree: "mume3d-daylight712"
+stage_note: "Built on feat/daylight-half-712 @ d3cf1ab49b. The first review said HOLD: moon, dusk and rain grew brighter, and rock at a cave's mouth jumped. Both are fixed: the gains start above what moon, dusk and rain reach and are whole at a clear noon. Review again, then lighting_smoke and graphics_settings_smoke. The world seen from a house stays darker than standing in it, an older fault with its own ticket."
+assignment: {"session": "20fc4e28-ddee-4260-b159-8c08b483f308", "name": "Graphics", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-daylight712", "branch": "feat/daylight-half-712", "started": "2026-12-22T09:00:54Z"}
 ---
 
 # FEAT.712 — Daylight uses its full brightness range: sun, fill, land and water recalibrated together, judged from five places
