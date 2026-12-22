@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Every piece with authored levels draws those levels and no other, and each level covers the full model's outline", "visual": "Hazel and juniper at their last level show whole shrubs from the front, turned round and from 40 degrees above"}
+topic_plan: "self"
+fast_check: "test_plant_levels.py: every installed level covers at least 80 % of the full model's outline"
+deep_check: "far_levels_smoke builds each piece with authored levels; the line-up in the game's renderer"
 ---
 
 # FIX.1413 — Hazel and juniper shrubs fall apart into loose shards in the far distance: the automatic outline level draws a hull through a see-through leaf sheet
