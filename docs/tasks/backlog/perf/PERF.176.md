@@ -50,3 +50,18 @@ The shader catalogue covers res://src only. Add forbid rows for: a .gdshader out
 ## Note 2026-12-22
 
 2026-12-22 06:20, lead: worker READY @ 8d137a736e, then the lead's 6649d17f76 names the follow-ups PERF.200 (the sun's shadow switch) and PERF.201 (SubViewport MSAA, adviser A7) in the known entries. Three rows: render.base_materials, render.global_features, render.shader_sources (the F11 scope; its owner is warm_materials.gd until PERF.126 lands, then shader_catalogue.gd:files or folded into render.shader_files). tools/facts.py: a forbid may name files patterns over the tree, and allow patterns. The facts check takes 82 s on the busy test machine (main's checker 90 s on the same tree). Plants: 16 of 16 red, green once removed (<storage>/topics/shaders-1221/176-notes.md). The plan's coverage table names the three rows. Fresh review next.
+
+## Evidence 2026-12-22 (branch perf/176-forbid-rows-1222 @ 6d45eed82b)
+
+- Reviews: r1 fresh, high (<storage>/topics/shaders-1221/176-review-r1.md): LAND AFTER FIXES, F1-F10. r2 fresh, xhigh (<storage>/topics/shaders-1221/176-review-r2.md): HOLD until C1 (the scene forbid read gitignored store packs: 47 red in every set-up checkout), M1 (Sprite3D transparent), M2 (Light3D set_shadow, Viewport set_use_own_world_3d). All fixed in 6d45eed82b: `files` forbids read what git would commit (`git ls-files -co --exclude-standard`, a walk only outside a git work tree); on a set-up checkout of main with the packs, 47 red before, 0 after.
+- Known: render.base_materials 15 files until PERF.143 and 9 label/sprite draw-flag writers until PERF.202; render.global_features figure_stage.gd and land_bind.gd until PERF.201 (MSAA, own world and environment), map_lighting.gd until PERF.200; render.shader_sources none.
+- Plant tree (a clone of 6d45eed82b in a temporary folder, 23 plants): 22 red, each naming file, line and row; a plant in the gitignored assets/murals stays green; all green once removed:
+
+```
+render.base_materials: src/runtime/world/plant_a.gd line 4  (and plant_b, _t, _u, _c, _q; assets/plant_w.tscn line 3)
+render.global_features: src/runtime/world/plant_d.gd line 4  (and plant_e, _s, _f, _g, _h, _r, _i, _j, _k, _l)
+render.shader_sources: assets/plant_m.gdshader line 2; data/plant_n.tres line 3; src/runtime/world/plant_o.tscn line 3; src/runtime/world/plant_p.gd line 3
+removed: no problem
+```
+
+- What text cannot stop is listed in the step-1 coverage table (<storage>/topics/shaders-1221/step1-plan.md, "Coverage"); the 1b tour (PERF.18) is the net for those.
