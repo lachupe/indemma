@@ -1,11 +1,12 @@
-"""The verify (release step 10): a bake folder read back as the client will, check by check (verify_fine(), then pieces_on_support()).
+"""The verify (the steps of bake/verification/checks.py STAGES): a bake folder read back as the client will, check by check (verify_fine()).
 It calls the bake's readers; no step of the bake imports it (tests/test_step_code.py). Each check's verdict is a piece of the store
 (Verdicts), reused where the recorded calculation and every file it read are unchanged.
 
-    python3 -m bake.tools.verify DIR [--ledges] [--layout-exported] [--stage=land|release] [--out OUT]
+    python3 -m bake.tools.verify DIR [--ledges] [--layout-exported] [--stage=STAGE] [--out OUT]
 
-The release judges in two steps: 7y (--stage=land) every check whose files steps 7 to 7c have finished, so that a bad land stops the bake before
-the side pieces, the cave shell and the far levels; 10 (--stage=release) the rest, with 7y's verdicts read back. Without --stage every check runs.
+The release judges in six steps, each behind the last writer of what its checks read, so that a fault stops the bake there: 3y (rooms) after the
+edges and the rooms, 7y (land), 7sy (sides), 7ky (caves), 8y (pieces: the ways, the hand receipts, the layout) before the first Godot step, and
+10 (release) the far levels and the manifest, with the verdicts of all the others read back. Without --stage every check runs.
 
 Exit 0 when every check holds, 1 when one fails. With --out, a pass stamps DIR as verified into OUT/verified.json (tools/store_check.py
 verified, its own process: the stamp's writer is no code of the verify)."""
@@ -16,7 +17,7 @@ import sys
 
 from bake.shared.common import PROJECT, log
 from bake.verification.checks import (
-    EDGE_TOPOLOGY, LAND, MOUTHS_HAND_MOST, RELEASE, STAGES, Verdicts, _plain, checked, count_bands, gem_rim_faults, guarantee_faults,
+    EDGE_TOPOLOGY, MOUTHS_HAND_MOST, RELEASE, STAGES, Verdicts, _plain, checked, count_bands, gem_rim_faults, guarantee_faults,
     house_pad_faults, ledge_faults, ledges_code, mouth_rims, mouths_excepted, pieces_on_support,
     planned_courses, reads, refused_statements, statement_faults, under_bed, verify_fine,
     verify_house_pads, verify_mouth_land, verify_planes_tiles, wayin_unrecorded,
@@ -25,7 +26,8 @@ from bake.verification.checks import (
 
 def verify(folder, ledges=False, exported=False, stage=None):
     """The checks of `stage` (None: every one) on `folder`, their verdicts kept in the store; True when all hold."""
-    passed, reused, ran = checked(folder, ledges, exported, (stage,) if stage else STAGES, (LAND,) if stage == RELEASE else ())
+    judged = tuple(name for name in STAGES if name != RELEASE) if stage == RELEASE else ()
+    passed, reused, ran = checked(folder, ledges, exported, (stage,) if stage else tuple(STAGES), judged)
     log("  verify: %d checks' verdicts reused (every file they read unchanged), %d ran: %s" % (len(reused), len(ran), ran))
     return passed
 
@@ -37,11 +39,12 @@ def main(argv=None):
     parser.add_argument("--ledges", action="store_true", help="hold the ledges shipped against the ledge_course pieces of the bake's store too (release step 6w's)")
     parser.add_argument("--layout-exported", action="store_true",
                         help="the bake has just exported DIR's layout.var from the store (bake/release.sh): a folder that is not that export fails")
-    parser.add_argument("--stage", choices=STAGES, default=None, help="land: release step 7y's checks; release: step 10's, with 7y's verdicts read back")
+    parser.add_argument("--stage", choices=tuple(STAGES), default=None,
+                        help="the checks of one step (%s); release reads the verdicts of the others back" % ", ".join("%s %s" % (name, row.tag) for name, row in STAGES.items()))
     parser.add_argument("--out", default=None, metavar="OUT", help="release step 10: when every check holds, OUT/verified.json stamps DIR's world")
     args = parser.parse_args(argv)
-    if args.stage == LAND and args.out:
-        parser.error("--stage=land stamps nothing: the stamp is of the whole world")
+    if args.stage not in (None, RELEASE) and args.out:
+        parser.error("--stage=%s stamps nothing: the stamp is of the whole world" % args.stage)
     if not verify(args.folder, args.ledges, args.layout_exported, args.stage):
         return 1
     if args.out:

@@ -293,8 +293,8 @@ class SheetRecord(Folder):
 
 
 class Stages(Folder):
-    LAND_CHECKS: ClassVar = [("floors", ["a.json"]), ("doors", ["b.json", "?c.json", "hand"])]
-    REST: ClassVar = [("support", ["a.json"])]
+    LAND_CHECKS: ClassVar = [("pits", ["a.json"]), ("doors", ["b.json", "?c.json", "hand"])]
+    REST: ClassVar = [("masonry", ["a.json"])]
 
     def staged(self, stage, checks, judged=False):
         with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
@@ -310,21 +310,21 @@ class Stages(Folder):
 
     def release(self):
         judged, back = self.staged("land", self.LAND_CHECKS, judged=True)
-        rest, _pieces = self.staged("release", self.REST)
+        rest, _pieces = self.staged("caves", self.REST)
         return judged + rest, back
 
     def test_the_release_reads_the_lands_verdicts_back_and_runs_none_of_them(self):
         land, _pieces = self.staged("land", self.LAND_CHECKS)
         rows, back = self.release()
         self.assertEqual(rows[:2], land)
-        self.assertEqual((back.reused, back.ran), (["floors", "doors"], []))
-        self.assertEqual(self.calls, {"floors": 1, "doors": 1, "support": 1})
+        self.assertEqual((back.reused, back.ran), (["pits", "doors"], []))
+        self.assertEqual(self.calls, {"pits": 1, "doors": 1, "masonry": 1})
         self.assertTrue(all(row["ok"] for row in rows))
 
     def test_a_release_without_the_lands_verdicts_fails(self):
         rows, _back = self.release()
         self.assertEqual([row["ok"] for row in rows], [False, False, True])
-        self.assertNotIn("floors", self.calls)
+        self.assertNotIn("pits", self.calls)
 
     def test_a_file_changed_after_the_lands_verify_fails_the_checks_that_read_it(self):
         self.staged("land", self.LAND_CHECKS)
@@ -342,11 +342,72 @@ class Stages(Folder):
         self.assertEqual([row["ok"] for row in land], [False, True])
         self.assertFalse(self.release()[0][0]["ok"])
 
-    def test_the_lands_verdicts_and_the_releases_are_two_kinds(self):
-        self.assertEqual(len(set(checks_module.VERDICTS.values())), len(checks_module.STAGES))
-        self.assertEqual(len(set(checks_module.STEPS.values())), len(checks_module.STAGES))
-        self.assertEqual({checks_module.stage_of(name) for name in checks_module.RELEASE_CHECKS}, {checks_module.RELEASE})
-        self.assertLessEqual(set(verify.EDGE_TOPOLOGY) & set(checks_module.RELEASE_CHECKS), set())
+    def test_a_stage_that_reads_nothing_outside_the_folder_is_reused(self):
+        self.staged("caves", self.REST)
+        _rows, again = self.staged("caves", self.REST)
+        self.assertEqual((again.reused, again.ran), (["masonry"], []))
+
+
+class Table(unittest.TestCase):
+    def test_every_check_stands_in_one_stage(self):
+        names = [name for row in checks_module.STAGES.values() for name in row.checks]
+        self.assertEqual(sorted(names), sorted(set(names)))
+        for stage, row in checks_module.STAGES.items():
+            self.assertTrue(row.checks, stage)
+            self.assertEqual({checks_module.stage_of(name) for name in row.checks}, {stage})
+
+    def test_a_check_no_stage_names_is_an_error(self):
+        with self.assertRaises(ValueError):
+            checks_module.stage_of("a check nobody placed")
+
+    def test_a_check_in_two_stages_is_an_error(self):
+        twice = {**checks_module.STAGES, "again": checks_module.Stage("9y", "again", "verify.again", ("masonry",))}
+        with mock.patch.object(checks_module, "STAGES", twice), self.assertRaises(ValueError):
+            checks_module.stage_of("masonry")
+
+    def test_each_stage_has_a_step_a_kind_and_a_store_name_of_its_own(self):
+        rows = checks_module.STAGES.values()
+        for column in ("tag", "kind", "step"):
+            self.assertEqual(len({getattr(row, column) for row in rows}), len(rows), column)
+
+    def test_the_verdicts_that_outlive_a_portal_change_are_of_the_land(self):
+        self.assertLessEqual(set(verify.EDGE_TOPOLOGY), set(checks_module.STAGES[checks_module.LAND].checks))
+
+
+class Asked:
+    """The stand-in of Verdicts: what a stage asks for, nothing judged."""
+
+    def __init__(self, stage, store=None):
+        self.stage, self.asked, self.d = stage, [], mock.Mock()
+
+    def run(self, name, fn, records, code=""):
+        self.asked.append(name)
+
+    def args(self, **named):
+        pass
+
+    def done(self):
+        pass
+
+
+class TheChecksOfAStage(Folder):
+    def asked(self, stage):
+        self.write("world.json", {"surface": {"x": 1}})
+        pieces = Asked(stage)
+        with mock.patch.object(checks_module, "ledges_code", return_value=""), mock.patch.object(checks_module, "pieces_code", return_value=""):
+            checks_module._verify_fine(self.folder, False, pieces)
+        return pieces.asked
+
+    def test_each_stage_asks_for_its_row_and_nothing_else(self):
+        for stage, row in checks_module.STAGES.items():
+            with self.subTest(stage=stage):
+                self.assertEqual(sorted(self.asked(stage)), sorted(row.checks))
+
+    def test_a_row_no_check_answers_is_an_error(self):
+        caves = checks_module.STAGES[checks_module.CAVES]
+        more = {**checks_module.STAGES, checks_module.CAVES: caves._replace(checks=(*caves.checks, "nobody"))}
+        with mock.patch.object(checks_module, "STAGES", more), self.assertRaises(ValueError):
+            self.asked(checks_module.CAVES)
 
 
 if __name__ == "__main__":

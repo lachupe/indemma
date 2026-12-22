@@ -49,6 +49,15 @@ def secret_door_faults(edges, doors):
     return out
 
 
+def secret_piece_faults(key, records, doors):
+    """secret_door_faults() of an edge's `records` by the store's pieces: `key` the edge's own ("face|face" by room key), `doors` {face by room key: door}."""
+    out = []
+    for edge in records:
+        named = {face: doors[own] for (_side, face), own in zip(faces_of(edge), key.split("|"), strict=False) if own in doors}
+        out += secret_door_faults([edge], named)
+    return out
+
+
 def second_piece_faults(edges):
     """A way up or down into a place from a room where the place already stands a piece, that is not that piece's own door."""
     def entered(edge):
