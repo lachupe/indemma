@@ -15067,6 +15067,8 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
+    "tests/ground_height_smoke.gd",
+    "tests/test_layout_land_ground.py",
     "tests/test_place_checks.py",
     "tests/test_way_plate_fit.py"
    ],
