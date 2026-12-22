@@ -146,6 +146,22 @@ class PlantLevels(unittest.TestCase):
                 self.assertEqual((place / ("Heath_%s.png" % image["name"])).read_bytes(), full.image_bytes(number))
             self.assertEqual((place / "Heath_heath_levels_color.png.import").read_text(), "kept")
 
+    def test_a_picture_is_named_as_godot_reads_it_or_refused(self):
+        def named(*pictures):
+            model = plant_levels.Model(glb("heath", leaves(64), flat(32)))
+            for image, given in zip(model.doc["images"], pictures, strict=True):
+                image.clear()
+                image.update(given, bufferView=2)
+            return model
+        jpeg, picture = {"mimeType": "image/jpeg"}, {"name": "n", "mimeType": "image/png"}
+        self.assertEqual(set(named({"name": "c", **jpeg}, picture).picture_files()), {"c.jpg", "n.png"})
+        for name in ("", "Material.001", "sheets/c", "sheets\\c", "c:1", "n"):
+            with self.assertRaises(plant_levels.Refused, msg=name):
+                named({"name": name, **jpeg}, picture).picture_files()
+        for other in (jpeg, {"name": "c", "mimeType": "image/webp"}):
+            with self.assertRaises(plant_levels.Refused):
+                named(other, picture).picture_files()
+
     def test_the_sides_of_a_card_move_apart_each_to_its_own_side(self):
         _full, far = self.packed(glb("heath", leaves(64), flat(32)), glb("heath_far", card(64), flat(32), both_sides=True, double_sided=False))
         depth = far.read(0)[:, 2]

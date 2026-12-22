@@ -43,6 +43,7 @@ TYPES = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: n
 WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 SHEETS = ("color", "normal")
 PICTURE_SUFFIXES = {"image/png": ".png", "image/jpeg": ".jpg"}
+PICTURE_NAME = re.compile(r"[^./\\:]+")
 OTHER_SHEETS = ("occlusionTexture", "emissiveTexture")
 
 
@@ -112,11 +113,13 @@ class Model:
 
     def picture_files(self):
         images = self.doc.get("images", [])
-        names = [image.get("name", "") + PICTURE_SUFFIXES.get(image.get("mimeType"), "") for image in images]
-        if len(set(names)) != len(names) or any(name in ("", *PICTURE_SUFFIXES.values()) or not name.endswith(tuple(PICTURE_SUFFIXES.values()))
-                                                for name in names):
-            raise Refused("its pictures need a name each and must be PNG or JPEG: %s" % names)
-        return {name: self.image_bytes(index) for index, name in enumerate(names)}
+        names = [image.get("name", "") for image in images]
+        if len(set(names)) != len(names) or not all(PICTURE_NAME.fullmatch(name) for name in names):
+            raise Refused("its pictures need a name each, without a dot (Godot drops what follows it), slash or colon: %s" % names)
+        if any(image["mimeType"] not in PICTURE_SUFFIXES for image in images):
+            raise Refused("its pictures must be PNG or JPEG: %s" % [image["mimeType"] for image in images])
+        return {name + PICTURE_SUFFIXES[image["mimeType"]]: self.image_bytes(index)
+                for index, (name, image) in enumerate(zip(names, images, strict=True))}
 
     def drop_pictures(self):
         for material in self.doc["materials"]:
