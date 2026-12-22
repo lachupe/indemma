@@ -127,7 +127,8 @@ func on_container(event: Dictionary) -> void:
 	var index: int = _id(event.get("index"))
 	var action: String = str(event.get("action", ""))
 	var result: String = str(event.get("result", ""))
-	if index >= 0:
+	var held: bool = Protocol.cut_short(event) and looked.has(index)
+	if index >= 0 and not (held and action == "look"):
 		if action == "look" and result in ["contents", "empty"]:
 			var items: Array[Dictionary] = _listed(event.get("items"))
 			# The same look may have come as MMapper.Char.Container first, which says how MUME laid it out.
@@ -153,7 +154,7 @@ func on_char_container(payload: Dictionary) -> void:
 	if bool(payload.get("closed", false)) or payload.get("contentsKnown") == false:
 		looked.erase(index)
 		return
-	if where.is_empty():
+	if where.is_empty() or (Protocol.cut_short(payload) and looked.has(index)):
 		return
 	looked[index] = {"items": _listed(payload.get("items")),
 		"listingMode": str(payload.get("listingMode", "unknown")), "target": target}
