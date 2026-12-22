@@ -16,7 +16,7 @@ implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "UX & UI tr
 stage: "handed-over"
 branch: "fix/alt-hints-1222@9a821e1bf09277ad5504cf07541be79e6859cf3f"
 worktree: "ux-ui-track-5f190c"
-stage_note: "One line more after the hand-over of 3002a0ed37: the hints forget their sizes through HudStyle.on_theme (test_hud_style_contract). Also in fix/package-h-text-reds-1222. Godot run waits behind package afterbake2."
+stage_note: "quick_gate --landing passed at this SHA (8 Godot, 16 Python); PLEASE LAND sent 2026-12-22 21:45."
 assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "fix/alt-hints-1222@9a821e1bf09277ad5504cf07541be79e6859cf3f", "started": "2026-12-22T20:05:04Z"}
 ---
 
