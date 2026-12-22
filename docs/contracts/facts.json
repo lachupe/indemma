@@ -5585,6 +5585,24 @@
    "state": "settled"
   },
   {
+   "id": "prop.arrangement",
+   "sees": "how several columns, torches or shelves the words name stand (along the walls, in rows, in the corners, in a ring, in the middle): by the place words of their own clause, never of another thing in the sentence",
+   "stage": "runtime props",
+   "owner": "src/runtime/rooms/prop_arrangement.gd:read",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_props.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/props_smoke.gd"
+   ],
+   "drawn_check": "tests/props_smoke.gd check_columns() (the columns MapProps stood for a made-up room's words are in the places the arrangement names, read from the drawn nodes)",
+   "ticket": "FIX.1389",
+   "state": "settled"
+  },
+  {
    "id": "prop.on",
    "sees": "the room's prop a thing stands on (a lantern on the cart, a candle on the table): the host its words name, never hung or set along the walls instead",
    "stage": "props bake",
