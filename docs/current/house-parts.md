@@ -37,12 +37,17 @@ without a file, a size out of its range, or a bay holding a row the table does n
 | `stacks` | chimney: head, courses stretched to fill the shaft, foot | the shaft's row. The foot stands on the roof at the `chimney_foot` row |
 | `families` | per family, and in it per state (`ruined`), the fields of a slot that differ | the plan's `family` and `state` |
 
+`hides` names the plan parts whose `back` (-Z) or `ends` (both X) no eye reaches, and those faces are not poured. It is a claim about every exported plan:
+`tests/test_house_framing.py` looks for something solid behind each such face. A sill beam's back, the end of a rail (1 cm proud of the stud it meets) and the back of a
+ground window are seen, so they stay.
+
 A piece may name `surfaces` as a bay does; one it does not name takes the row's own material. A piece whose row is an anchor has no box to fall back on, so it
 keeps its bold form at the far level too. `lantern` is a point of a piece where a night light burns.
 
 **Inn signs.** `inn_sign` is an iron bracket with a lantern and a board any inn can use. A house asks for it in `bree_looks.json` (`own`, `sign`: room, side,
 picture); the picture is a row of `materials.json` with `picture`. The exporter hangs it beside the one door of that side and refuses a side without room
-for it. The same board hangs from the post of a square that is named after the inn (`SignKit.PAINTED`, chosen by the bake from "sign of the ...").
+for it. The same board hangs from the post where a room's name, description or contents speak of the inn and of its board (`SignKit.PAINTED`, chosen in
+the bake by `bake/props/looks.py`).
 
 A building may own any number of rooms and cells: slots belong to the plan, never to a room.
 
@@ -94,7 +99,8 @@ shutters; a wall has it only where the room's words name it. `own` holds what on
 roughness, relief and `coat`: how much of the picture a paint hides (0.35 leaves the boards or the stains to be seen). `courses` lays a covering along its
 roof. `shades` darkens the foot and the head of a wall part by its height in its storey, on the corners the box has already. `variation.house` is how much lighter or darker one house is than the next.
 
-A roof has a cap over its ridge and, in thatch, a roll under its eaves, both of combed straw; the reed between them has no courses.
+A roof has a cap over its ridge. Thatch has cut straw blocks there, scalloped along their lower edge and held by hazel spars, and a cut lip under its eaves, all of
+the straw of its field. A thatched ridge never sags. The city seen small keeps plain rolls (`outer_crowns.json`).
 
 ## The timber frame
 
@@ -110,7 +116,8 @@ through the parts table on its wall. When the way's opening is no longer the exp
 
 **The upper storey never stands behind the ground floor.** The live ground wall stands 0.46 m outside its cell (`SideKitDraw.PROUD`), so the
 exporter (`stood_out`) builds the whole plan that much larger on every side of the building that no roofed room touches, and a frame says how far it stands
-out (`out`). On a side with a street before it a house of two storeys or more also gets a jetty of 0.3 m, when wall, jetty and eave of two such houses leave
+out (`out`). Where two houses meet at a corner only, `standing` lets both step out along one axis and neither along the other, so that no wall enters another
+house's space; it gives up the sides without a street first. On a side with a street before it a house of two storeys or more also gets a jetty of 0.3 m, when wall, jetty and eave of two such houses leave
 the lane open to the sky. The plan's own depths alone say how proud a timber stands. A single house is planned at its room's own size (`size`, in cells).
 
 ## Named, not modelled yet

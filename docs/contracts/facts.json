@@ -487,6 +487,11 @@
      "parity": "tests/test_hand_parity.py"
     },
     {
+     "file": "bake/inputs/waterway_spec.py:fault",
+     "of": "src/runtime/map/gem_schema.gd",
+     "parity": "tests/test_hand_parity.py"
+    },
+    {
      "file": "tools/place_envelopes.py:valid_envelope",
      "of": "src/shared/map/overlay_schema.gd",
      "parity": "tests/test_hand_parity.py"
@@ -3698,7 +3703,7 @@
   },
   {
    "id": "space.level",
-   "sees": "how high a space or a lifted room stands",
+   "sees": "how high a space or a lifted room stands, including an instance grade beneath local elevation",
    "stage": "2-4",
    "owner": "tools/found_gd/layout/space_elevation.gd",
    "record": "found.json bake.levels `lift` and bake.inputs.spaces `relief_at` (FIX.914: no relief of the last baked world)",
@@ -7943,6 +7948,35 @@
    "drawn_check": "tests/test_frame_water_baked.py (after the bake: every frame of frame_land.bin keeps the five rule checks, frame_land.water_faults())",
    "ticket": "FIX.908",
    "state": "settled"
+  },
+  {
+   "id": "town.dike",
+   "sees": "where a town's dike runs, how deep, and which bridge spans it: the one line its space states, dug in the town's own land clear of its rooms and whole under a road out, and on the sides of its picture from outside that the line closes, the hedge there on its inner lip; its hedges stand no green ditch mounds of their own",
+   "stage": "1 the hand",
+   "owner": "bake/inputs/earthworks_spec.py",
+   "record": "data/overlays/layout_hand.json#spaces.earthworks",
+   "readers": [
+    "bake/side_pieces/city_ring.py:lay_side",
+    "bake/side_pieces/frame_earthworks.py:lay",
+    "bake/side_pieces/frame_land.py:dike_faults",
+    "bake/side_pieces/frame_land.py:make",
+    "bake/side_pieces/side_frames.py:flat_ground",
+    "bake/side_pieces/side_frames.py:lay_storey",
+    "bake/sockets/socket_bed.py:resolve",
+    "bake/sockets/socket_fit.py:ring_lines",
+    "src/runtime/world/instance_surround.gd:gather_some",
+    "src/runtime/world/surround_mesh.gd:earthworks_of",
+    "src/shared/map/frame_land_file.gd:land_under_deck"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_city_ring.py",
+    "tests/test_earthworks.py"
+   ],
+   "drawn_check": "tools/bree_houses_probe.gd (the bridge's bed lies in the drawn dike)",
+   "ticket": "MAPEDIT.1493 (the wall and fosse of a space that states a bank too are still src/runtime's SurroundMesh, which no frame with a land draws)",
+   "state": "open"
   },
   {
    "id": "frame.land_height",
@@ -14382,7 +14416,7 @@
   },
   {
    "id": "land.hill_face",
-   "sees": "Only closed hill sides without a horizontal exit in either direction, a named barrier or a local gentle slope qualify for a forced cliff. The full-strength band holds its profile through the solve and join outside stands, openings, ledges and water.",
+   "sees": "Only closed hill sides without a horizontal exit in either direction, a named barrier, a local gentle slope or a hand slope line qualify for a forced cliff; a hand slope line leaves the hill its height and lays a slope. The full-strength band holds its profile through the solve and join outside stands, openings, ledges and water.",
    "stage": "3 bake Python",
    "owner": "bake/planes/abrupt_face.py:hill_points",
    "record": "height_fine.bin",
@@ -14419,6 +14453,64 @@
    "drawn_check": "tests/test_room_fallbacks.py",
    "ticket": "FEAT.275",
    "state": "open"
+  },
+  {
+   "id": "water.waterway",
+   "sees": "the river led through a composed place (Tharbad's Greyflood): where its channel runs, its water's level on each stretch and its bed",
+   "stage": "3 bake Python",
+   "owner": "bake/sockets/waterway.py:window",
+   "record": "data/world/surface.json sockets[].waterway.levels; water.bin and height_fine.bin",
+   "readers": [
+    "bake/planes/planes_faces.py",
+    "bake/planes/planes_faces_stage.py",
+    "bake/planes/planes_join.py",
+    "bake/sockets/bed_outline.py",
+    "src/runtime/world/gem_stand.gd",
+    "src/runtime/world/model_footing.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bwaterway\\.join\\(",
+     "allow": [],
+     "known": [],
+     "removed_by": "MAPEDIT.1505 (the surface stage drew the channel and the planes stage lost it)",
+     "sample": [
+      "            waterway.join(row, C.box, h, final, reaches, reach_of)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_socket_waterway.py",
+    "tests/test_water_bake.py"
+   ],
+   "drawn_check": "bake/verification/place_checks.py channel_faults(): every point of a drawn channel read back from water.bin and height_fine.bin, wet at its own level and cut to its bed (count_bands gem_channels)",
+   "ticket": "MAPEDIT.1505",
+   "state": "settled"
+  },
+  {
+   "id": "water.slab",
+   "sees": "a house whose floor is a slab over a place's river: its floor is not the land under it, and its way down opens on dry ground",
+   "stage": "3 bake Python",
+   "owner": "bake/sockets/waterway.py:mark",
+   "record": "data/world/surface.json plates[].channel (the river under the room) and plates[].slab (its floor is built: layout_hand.json built_floor, settle_input `built_floors`)",
+   "readers": [
+    "bake/planes/planes_faces_stage.py",
+    "bake/water/water_verdict.py",
+    "bake/ways/plate_fit.py",
+    "bake/verification/checks.py",
+    "bake/shape_checks.py",
+    "tools/height_invariants.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_place_checks.py",
+    "tests/test_way_plate_fit.py"
+   ],
+   "drawn_check": "bake/verification/checks.py surface_floors(): every plate's floor is the land at its centre unless waterway.on_slab(); bake/verification/place_checks.py standing_house_faults(): no way down over the river",
+   "ticket": "MAPEDIT.1505",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

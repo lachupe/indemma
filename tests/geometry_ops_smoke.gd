@@ -343,6 +343,34 @@ func check_stale() -> void:
 	check(written(step("mstale drop", true)), "a dead line is dropped")
 	relayout()
 
+func check_graded_height(house: StringName) -> void:
+	var space_before: Dictionary = overlay.space_entry(str(house)).duplicate(true)
+	var room_before: Dictionary = overlay.room_entry("40").duplicate(true)
+	var chosen: EditSelection = sel
+	step("sdraw instance", true)
+	relayout()
+	step("mselect mume:5040")
+	for grade: float in [2.0, -2.0]:
+		overlay.set_room_entry("40", {"instance_grade": grade, "server_id": "5040"})
+		for height: float in [3.0, 9.2, -9.2]:
+			var entry: Dictionary = after_of(step("mraise %s" % height), "rooms", "40")
+			check(is_equal_approx(float(entry.get("elevation", 0.0)) + float(entry.get("instance_grade", 0.0)), height),
+				"mraise %s over ground graded %s stands the room there: %s" % [height, grade, entry])
+			check(OverlaySchema.valid_value("elevation", entry.get("elevation")), "and writes a height the overlay holds: %s" % [entry])
+	var tall: Dictionary = {}
+	check(OpsRooms.stand_at(ops, "40", tall, 9.8) and is_equal_approx(float(tall["elevation"]) + float(tall["instance_grade"]), 9.8),
+		"a height over the elevation's reach is kept whole: %s" % [tall])
+	var brim: Dictionary = {}
+	check(OpsRooms.stand_at(ops, "40", brim, 13.8) and OverlaySchema.valid_value("elevation", brim["elevation"])
+		and OverlaySchema.valid_value("instance_grade", brim["instance_grade"]), "both fields filled to their limits are still held: %s" % [brim])
+	check(not OpsRooms.stand_at(ops, "40", {}, 13.82), "a hundredth or two over both is not")
+	check(not OpsRooms.stand_at(ops, "40", {}, 20.0), "one over both fields is refused, not cut")
+	check(not OpsRooms.stand_at(ops, "3", {}, 9.8), "and so is one where the ground takes no grade")
+	overlay.set_space_entry(str(house), space_before)
+	overlay.set_room_entry("40", room_before)
+	relayout()
+	sel = chosen
+
 ## The space verbs.
 func check_spaces() -> void:
 	var house: StringName = map.layout.space_of("40")
@@ -358,6 +386,7 @@ func check_spaces() -> void:
 	check(step("sselect " + str(house)).ok and sel.space == house, "sselect")
 	check(after_of(step("sname The Little House"), "spaces", str(house)).get("name") == "The Little House", "sname")
 	check(after_of(step("sdraw instance"), "spaces", str(house)).get("display") == "instance", "sdraw instance")
+	check_graded_height(house)
 	refused("sdraw sideways", &"bad_args")
 	check(after_of(step("smodel hut"), "spaces", str(house)).get("icon") == "hut", "smodel hut")
 	refused("smodel castle", &"bad_args")

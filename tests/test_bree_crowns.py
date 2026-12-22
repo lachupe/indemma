@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import colorsys
 import gzip
+import itertools
 import json
+import math
 import os
 import unittest
 
@@ -22,6 +24,55 @@ class BreeCrownsTest(unittest.TestCase):
         for bad in ({"1": ["1", "3"]}, {"1": ["1", "4"]}, {"1": ["1", "2"], "2": ["2"]}):
             with self.assertRaises(ValueError):
                 bree_crowns.building_plots(plots, bad)
+
+    def test_houses_that_touch_at_a_corner_leave_it_to_one_of_them(self):
+        def house(x, y, height=1.0):
+            return [x, y, 1.0, 1.0, 0, height, 1, "", "roofed", "INDOORS"]
+        for near in itertools.product((-1, 1), repeat=2):
+            rows = {"a": house(0, 0), "b": house(*near), "far": house(5 * near[0], 0)}
+            found = bree_crowns.standing(rows, [["a"], ["b"], ["far"]])
+            self.assertFalse(bree_crowns._met(*(bree_crowns._spread(rows, [room], room, found[room]) for room in "ab")))
+            self.assertEqual([sum(side["out"] for side in found[room].values()) for room in ("a", "b", "far")], [3, 3, 4])
+            alone = bree_crowns.standing(rows, [["a"]])["a"]
+            self.assertFalse(bree_crowns._met(bree_crowns._spread(rows, ["a"], "a", alone), dict(zip(("west", "east", "south", "north"), (
+                near[0] - 0.5, near[0] + 0.5, near[1] - 0.5, near[1] + 0.5)))))
+
+    def test_no_wall_enters_another_houses_space(self):
+        with open(CROWNS_PATH, encoding="utf-8") as handle:
+            crowns = json.load(handle)["crowns"]
+        with gzip.open(bree_crowns.EDGES_PATH, "rt", encoding="utf-8") as handle:
+            rows = bree_crowns.plan_plots(json.load(handle)["frames"])
+        size, relief = float(plan.P.CELL), 0.05
+
+        def plot(room):
+            x, y, wide, deep = rows[room][:4]
+            return ((x - wide / 2) * size, (-y - deep / 2) * size, (x + wide / 2) * size, (-y + deep / 2) * size)
+
+        def walls(anchor):
+            for p in crowns[anchor]["placements"] + crowns[anchor]["miniature_ground"]:
+                if p["part"] in ("wall", "wall_half", "plain_end", "backing", "joist_end") or p["part"].startswith("post_"):
+                    turn = math.radians(p["yaw"])
+                    along, across = abs(math.cos(turn)), abs(math.sin(turn))
+                    half = [(along * p["size"][i] + across * p["size"][2 - i]) / 2 for i in (0, 2)]
+                    x, z = (o + m * size for o, m in zip((p["origin"][0], p["origin"][2]), (rows[anchor][0], -rows[anchor][1])))
+                    yield p["key"], (x - half[0], z - half[1], x + half[0], z + half[1])
+
+        def shared(a, b):
+            return min(min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1]))
+        held = {room: anchor for anchor, crown in crowns.items() for room in crown["rooms"]}
+        built = {anchor: list(walls(anchor)) for anchor in crowns}
+        bounds = {anchor: tuple(pick(box[i] for _, box in boxes) for i, pick in enumerate((min, min, max, max))) for anchor, boxes in built.items()}
+        checked = 0
+        for anchor, crown in crowns.items():
+            others = [room for room, row in rows.items() if row[8] == "roofed" and row[4] == rows[anchor][4] and held.get(room, room) != anchor
+                      and all(shared(plot(room), plot(mine)) < 1e-6 for mine in crown["rooms"])]
+            spaces = [(room, plot(room)) for room in others if any(shared(plot(room), plot(mine)) > -2 for mine in crown["rooms"])]
+            for room in {held[room] for room, _ in spaces if room in held}:
+                spaces += [box for box in built[room] if shared(bounds[anchor], box[1]) > 0]
+            for (key, box), (theirs, space) in itertools.product(built[anchor], spaces):
+                checked += 1
+                self.assertLess(shared(box, space), relief, (anchor, key, theirs))
+        self.assertGreater(checked, 1000)
 
     def test_shared_roof_uses_the_measured_rooms(self) -> None:
         plots = {"a": [2, 4, 1, 1, 0, 0.6], "b": [1, 4, 1, 1, 0, 0.6]}

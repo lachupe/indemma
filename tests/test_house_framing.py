@@ -1,13 +1,19 @@
 # tier: unit
 from __future__ import annotations
 
+import itertools
 import json
+import math
 import random
 import unittest
 from dataclasses import replace
 
+import numpy as np
+
 from tools.house_lab import bree, bree_crowns, checks, framing, plan
 from tools.house_lab import parts as P
+
+PIECES = json.loads((bree_crowns.ROOT / "data" / "house_kit" / "parts.json").read_text(encoding="utf-8"))["pieces"]
 
 
 def faults(fixture: plan.Fixture) -> list[str]:
@@ -55,6 +61,43 @@ class Framing(unittest.TestCase):
                         self.assertFalse([g for g in gaps if _crosses(member, g)], f"{pattern} {member}")
 
 
+def drawn(p: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    pitch, yaw, roll = (math.radians(p.get(name) or 0.0) for name in ("pitch", "yaw", "roll"))
+    (cp, sp), (cy, sy), (cr, sr) = ((math.cos(a), math.sin(a)) for a in (pitch, yaw, roll))
+    turn = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]]) @ np.array([[cr, -sr, 0], [sr, cr, 0], [0, 0, 1]])
+    size = np.array(p["size"], float)
+    deep = PIECES["beam"]["deep"].get(p["part"], size[2])
+    origin = np.array(p["origin"], float) + turn @ np.array([0, 0, (deep - size[2]) / 2])
+    return turn, origin, np.array([size[0], size[1], deep]) / 2
+
+
+def solid_of(p: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    turn, origin, half = drawn(p)
+    if p["shape"] == "box":
+        ways = np.concatenate([np.eye(3), -np.eye(3)]) @ turn.T
+        corners = np.array(list(itertools.product((-1, 1), repeat=3))) * half @ turn.T + origin
+        return corners, ways, ways @ origin + np.tile(half, 2)
+    corners = np.array(p["points"]) @ turn.T + origin
+    ways = [np.cross(corners[f[1]] - corners[f[0]], corners[f[2]] - corners[f[0]]) for f in p["faces"]]
+    ways = np.array([w / np.linalg.norm(w) * (1 if w @ (corners[f[0]] - corners.mean(axis=0)) > 0 else -1) for w, f in zip(ways, p["faces"])])
+    return corners, ways, np.array([w @ corners[f[0]] for w, f in zip(ways, p["faces"])])
+
+
+def hidden_spots(p: dict) -> list[np.ndarray]:
+    turn, origin, half = drawn(p)
+    along = 0 if half[0] >= half[1] else 1
+    found = []
+    for spec in PIECES.values():
+        hides = spec.get("hides", {})
+        if p["part"] in hides.get("back", []):
+            found.append(np.array([(x * half[0], y * half[1], -half[2] - 0.01) for x in np.linspace(-0.9, 0.9, 7) for y in (-0.8, 0.0, 0.8)]))
+        if p["part"] in hides.get("ends", []):
+            for end in (-1, 1):
+                spots = np.array([(end * (half[along] + 0.01), v * half[1 - along], z * half[2]) for v in (-0.9, 0.0, 0.9) for z in (-0.9, 0.0, 0.9)])
+                found.append(spots if along == 0 else spots[:, [1, 0, 2]])
+    return [spots @ turn.T + origin for spots in found]
+
+
 def exported(crown: dict) -> dict:
     rows = crown["miniature_ground"] + crown["placements"]
     return {"placements": [dict(p, roll=p.get("roll", 0.0), local={"origin": p["origin"], "yaw": p["yaw"]}) for p in rows]}
@@ -81,6 +124,17 @@ class ExportedFraming(unittest.TestCase):
                         if p["part"] in framing.TIMBERS:
                             back = hand * (p["origin"][axis] - 2 * half * middle) - half - p["size"][2] / 2
                             self.assertAlmostEqual(back, frame["out"], delta=0.011, msg=f"{anchor} {side} {p['key']}")
+
+    def test_a_hidden_face_has_something_solid_behind_it(self) -> None:
+        for anchor, crown in self.crowns.items():
+            rows = crown["miniature_ground"] + crown["placements"]
+            solids = [solid_of(p) for p in rows if p["shape"] in ("box", "hull") and p.get("material") != "glass"]
+            low, high = (np.array([edge(s[0], axis=0) for s in solids]) for edge in (np.min, np.max))
+            for at, p in enumerate(q for q in rows if q["shape"] in ("box", "hull") and q.get("material") != "glass"):
+                for spots in hidden_spots(p):
+                    near = np.nonzero(((low <= spots.max(axis=0) + 0.05) & (high >= spots.min(axis=0) - 0.05)).all(axis=1))[0]
+                    held = [np.all(spots @ solids[i][1].T <= solids[i][2] + 0.02, axis=1) for i in near if i != at]
+                    self.assertTrue(held and np.any(held, axis=0).all(), f"{anchor} {p['key']}")
 
     def test_a_ground_row_belongs_to_one_side(self) -> None:
         for anchor, crown in self.crowns.items():

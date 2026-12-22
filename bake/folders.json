@@ -98,6 +98,7 @@
     "bake.inputs.core_claims",
     "bake.inputs.curtain_spec",
     "bake.inputs.ditch_spec",
+    "bake.inputs.earthworks_spec",
     "bake.inputs.drawn_rooms",
     "bake.inputs.folk",
     "bake.inputs.hand_layers",
@@ -124,7 +125,8 @@
     "bake.inputs.space_records",
     "bake.inputs.spaces",
     "bake.inputs.transform",
-    "bake.inputs.tree_flag"
+    "bake.inputs.tree_flag",
+    "bake.inputs.waterway_spec"
    ]
   },
   {
@@ -1176,6 +1178,7 @@
     "bake.side_pieces.city_ring",
     "bake.side_pieces.closer_band",
     "bake.side_pieces.entrance_stretch",
+    "bake.side_pieces.frame_earthworks",
     "bake.side_pieces.frame_land",
     "bake.side_pieces.frame_land_file",
     "bake.side_pieces.frame_rect",
@@ -1798,6 +1801,7 @@
   "bake.tools.two_surfaces_census",
   "bake.tools.verify",
   "bake.verification.checks",
+  "bake.verification.place_checks",
   "bake.tools.vertical_ways_census",
   "bake.tools.walk_depth",
   "bake.tools.wall_owners_census",
