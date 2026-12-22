@@ -36,6 +36,10 @@ def panes(plot: plots.Plot, fixture: plan.Fixture, at: int, side: str, count: in
     return found
 
 
+def windowless(plot: plots.Plot) -> bool:
+    return all(set(plots.SIDES) <= set(plot.closed.get(cell, ())) for cell in plot.cells)
+
+
 def fixture_of(plot: plots.Plot) -> tuple[plan.Fixture, tuple[float, float]]:
     table = plot_house.table()
     dress, wall, kind = table["dresses"][plot.people], table["walls"][plot.wall], table["types"][plot.kind]
@@ -50,7 +54,7 @@ def fixture_of(plot: plots.Plot) -> tuple[plan.Fixture, tuple[float, float]]:
                      windows=kind["windows"] or "plain", accent=dress["accents"][accent])
     fixture, anchor = bree_crowns._multi_room_fixture(plot.name, cells, plot.storeys, axis, covering, pitch, face, ends, kind["chimney"])
     fixture = replace(fixture, openings=tuple(o for side in wall_sides(cells) for o in panes(plot, fixture, *side, kind["panes"])))
-    return replace(fixture, old=plot.state != "kept", dormers=kind.get("dormers", 0) if ends == "gable" else 0), anchor
+    return replace(fixture, old=plot.state != "kept", dormers=kind.get("dormers", 0) if ends == "gable" and not windowless(plot) else 0), anchor
 
 
 def beside_as_built(plot: plots.Plot) -> dict[str, dict]:
