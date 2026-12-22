@@ -202,7 +202,7 @@ class Service(unittest.TestCase):
         self.git(self.root, "checkout", "-qb", "work")
         self.path = write_record(self.root, "FIX.1", "fix")
         copy_status_tools(self.root / "tools")
-        for tool in ("task_index.py", "verification_routes.py", "request_cameras.py"):
+        for tool in ("task_index.py", "verification_routes.py", "request_cameras.py", "indemma_libs.py"):
             shutil.copy(ROOT / "tools" / tool, self.root / "tools")
         (self.root / ".git/info/exclude").write_text("tools/\n")
         self.commit()

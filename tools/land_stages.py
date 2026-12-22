@@ -35,6 +35,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import indemma_libs
 import records
 import task_index
 import ticket_ids
@@ -81,7 +82,7 @@ def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, 
               proven: str = "", work: str = "") -> bool:
     row = task_index.fresh(root, row)
     previous = row.get("landed")
-    value = previous if str(previous or "").split(" ")[0] == sha[:12] else f"{sha[:12]} {day}"
+    value = previous if str(previous or "").split(" ")[0] == indemma_libs.short(sha) else f"{indemma_libs.short(sha)} {day}"
     if previous != value:
         for field in routes.outdated(row, () if routes.review_of(row).get("landed") else ("review",)):
             if field in row:
@@ -539,6 +540,8 @@ def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["feed"]:
         return main_feed(argv[1:])
+    if argv[:1] == ["libs"]:
+        return main_libs(argv[1:])
     if argv[:1] == ["mark"]:
         return main_mark(argv[1:])
     if argv[:1] == ["unknown"]:
@@ -571,6 +574,44 @@ def main(argv: list[str] | None = None) -> int:
                     print(row["id"], row["path"], "released")
             except (OSError, ValueError, KeyError) as error:
                 print(f"Assignment sync deferred: {error}", file=sys.stderr)
+    return 0
+
+
+def libs_landing(root: Path, ids: list[str], commit: str, day: str) -> None:
+    rows = task_index.by_id(task_index.load(root))
+    wrong = [i for i in ids if i not in rows or rows[i]["status"] in task_index.FINAL]
+    if wrong:
+        raise ValueError(f"no active record: {', '.join(wrong)}")
+    sha = indemma_libs.PREFIX + indemma_libs.bare(commit)
+    if not re.fullmatch(indemma_libs.COMMIT, sha):
+        raise ValueError(f"{commit} is no commit id")
+    if indemma_libs.repo() is None:
+        raise ValueError("no indemma-libs checkout on this machine (INDEMMA_LIBS_DIR), so its main is unknown")
+    if not indemma_libs.is_ancestor(sha, indemma_libs.MAIN):
+        raise ValueError(f"{commit} is not on indemma-libs' main")
+    for ident in ids:
+        stage_one(root, rows[ident], sha, day, "shots", "")
+
+
+def main_libs(argv: list[str]) -> int:
+    """`libs ID... --commit=SHA`: the work of these tickets landed on indemma-libs' main, not here."""
+    parser = argparse.ArgumentParser(prog="land_stages.py libs")
+    parser.add_argument("ids", nargs="+")
+    parser.add_argument("--commit", required=True)
+    parser.add_argument("--root", default=str(task_index.ROOT), help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    root = Path(args.root)
+    if indemma_libs.repo():
+        indemma_libs.git(indemma_libs.repo(), "fetch", "-q", "origin")
+    try:
+        with records.write(f"Pipeline: {', '.join(args.ids)} landed in indemma-libs {args.commit[:20]}"[:200], root):
+            libs_landing(root, args.ids, args.commit, datetime.date.today().isoformat())
+    except ValueError as error:
+        print(f"land_stages: {error}", file=sys.stderr)
+        return 1
+    for row in task_index.load(root):
+        if row["id"] in args.ids:
+            print(row["id"], row["status"], row.get("stage_note", ""))
     return 0
 
 
