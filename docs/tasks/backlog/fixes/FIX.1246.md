@@ -15,6 +15,7 @@ landed: "b4e26aec7bac 2026-12-19"
 stage: "shots"
 branch: "fix/1246-trees-in-animal-pen-1219@6fd4e4c115acde7ef7f6a783beb1d543a7938d53"
 stage_note: "Verifier \u00b7 visual \u00b7 No trees stand inside Animal Pen (8343) or fenced enclosures \u00b7 capture --queue"
+requests: ["4e198dc3f702d9722f7f5a0d24384d49"]
 ---
 
 # FIX.1246 — Trees stand inside Animal Pen (8343)
@@ -60,3 +61,7 @@ Blockers / unverified: the pictures only; nothing measured yet.
 ## Left open by the review 2026-12-22
 
 The code is right by reading. Missing: the picture of 8343 from the camera stored in request 4e198dc3 (keep/finds records), showing no tree in the pen; no test yet for the second acceptance line as worded. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 4e198dc3f702d9722f7f5a0d24384d49)
