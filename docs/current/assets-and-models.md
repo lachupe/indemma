@@ -113,6 +113,7 @@ replacing a pack is a change in one place:
   (`FieldFoliage`); `reduced` entries and Barrier detail Light start at the middle one (FEAT.113).
 - **Plants with authored levels** (a row's `lod`, the levels from near to far): install them with
   `python3 tools/plant_levels.py FULL.glb LEVEL1.glb LEVEL2.glb --to=assets/props/<kit>/<Name>`, never by copying the files.
+  A tree's levels are made with the call in its kit row (`lod_made_with`), which takes `--input FULL.glb --output-stem STEM` besides.
   The game draws all levels with the full model's materials, so the tool puts a far card's picture on the full model's sheet,
   gives each level the full model's material names and moves the two sides of a card apart (FIX.1395). The sizes on the screen at
   which the levels change are `NatureMeshes.LEVEL_PIXELS`. Look at them as the game builds them:

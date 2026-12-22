@@ -28980,12 +28980,12 @@
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Leaning_LOD1.glb",
 					"bytes": 123560,
-					"sha256": "2680d7c0fab7ee358623796dee234cc56a71125e1bb7f07db61c5b817d1af6b2"
+					"sha256": "de54a5872baf311e6e822e1391b925085021543129f29057992f4c242827081f"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Leaning_LOD2.glb",
-					"bytes": 31352,
-					"sha256": "289b9094527421c19866367b606db3dd20a0de2ace12338ca116eb809aa5a23e"
+					"bytes": 30944,
+					"sha256": "697fbb28701dfee43d866d47bb60c32256571dcd8b912527f714b58d737043e9"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Leaning_Image_0.jpg",
@@ -29000,12 +29000,12 @@
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Snag_LOD1.glb",
 					"bytes": 92844,
-					"sha256": "fc7a3df04bb0328ff2aad3a083a893bc3bad7dddd26f7d8c76115fbbda4e17b7"
+					"sha256": "9af04ec5d4e2e03b333b6c5347232242c512b315da22ce56f35c48f6773eb489"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Snag_LOD2.glb",
 					"bytes": 31356,
-					"sha256": "b088c4c53de16f502d880070126c699e506e8de58570e44e2f95e8d842b59f5b"
+					"sha256": "68901ceef1160c068a3254dd76fc50a6e4f4508a0cd568b225cb45bac2bde589"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Snag_Image_0.jpg",
@@ -29019,13 +29019,13 @@
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Spreading_LOD1.glb",
-					"bytes": 117856,
-					"sha256": "fda5cf3c9b3c385da589ad7b88c18e6f8b942fc78082c3bfef7005c0041772cb"
+					"bytes": 161600,
+					"sha256": "86646c86b18727caf4a2bf8097d5c3de48518e5e7bb0ff0f4e8dfa94ea4c1ec3"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Spreading_LOD2.glb",
-					"bytes": 27988,
-					"sha256": "1f7424df55302f60dbe9befa9c3956b5b7969de2b140b6c1c9800cb004d78995"
+					"bytes": 27488,
+					"sha256": "70493cecec95b853d173a569760ea5fb04cee7b04ea412d4ac6762729af490af"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Spreading_Image_0.jpg",
@@ -29039,13 +29039,13 @@
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_LOD1.glb",
-					"bytes": 110280,
-					"sha256": "354fed64601ed002a337d31a56b9fe2f10a747cd56322e9ba96fc12d307e5714"
+					"bytes": 138552,
+					"sha256": "8532c93666de50360a3864b7bb6efdf7a18306e22953ee5e4f575974879755dc"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_LOD2.glb",
-					"bytes": 27296,
-					"sha256": "7933d707514c29ee342077ad54da10a00499b217dea8a7f5c9b9743aa491903d"
+					"bytes": 27840,
+					"sha256": "93e17e5dc905760ef162c4acb00927829b73555a1978211419cc5ff4427d01e5"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Tree_Dead_Tall_Bare_Image_0.jpg",
