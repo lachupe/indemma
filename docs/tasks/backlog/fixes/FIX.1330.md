@@ -1,7 +1,7 @@
 ---
 id: "FIX.1330"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "indemma-libs parser test for speech"
 deep_check: "indemma-libs ctest, all suites"
-implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
 landed: "indemma-libs:0a87f1540912 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 the parser of indemma-libs, given each faked line inside its speech element, publishes no fact; the same bare line does; a keeper's own answer still gives the price"
+implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
+review: {"reviewer": "indemma-reviewer, fresh subagent of 2026-12-22", "day": "2026-12-22", "sha": "indemma-libs:0a87f1540912", "verdict": "land", "check": ["indemma-libs:TestSpeech"], "source": "<storage>/topics/feat-715/review-1331-1406-1330.md", "landed": "indemma-libs:0a87f1540912 2026-12-22", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
+closed: "2026-12-22"
 ---
 
 # FIX.1330 — Emotes, says and tells are read as game facts: another player can fake a rent, a death, a door, an item or a price
@@ -69,3 +69,13 @@ The user: "emotes, says and tells should be at least coloured or packed into XML
 ## Fixed and reviewed 2026-12-22
 
 Branch fix/1330-speech-is-no-fact-1222 @ 0a87f15409124bf464a34ef467344cacb579eafb, on FIX.1406's 72c4300d. Speech goes to no fact reader; the trade reader gets it only from a <tell> whose teller Room.Chars lists here as npc and no player of that name is here. Worker's run: ctest 33 of 33; the new TestSpeech drives the real parser, 96 of its 191 checks fail on the old code. Read in full by this session, which did not write it: no fault found; Log tags of keepers' lines are unchanged. Open, live: a keeper with a proper name (Angdil, Barliman) must be listed in Room.Chars under the name the line uses, else his price is shown as text but not read; a keeper is not read when the player is blind or in the dark; that MUME sends a raised hand as <social>. The MMapper fork needs the same calls in its parser. Lands after FIX.1331 and FIX.1406.
+
+## Independent review 2026-12-22 · indemma-libs:0a87f1540912 · indemma-reviewer, fresh subagent of 2026-12-22
+
+- reviewer: indemma-reviewer, fresh subagent of 2026-12-22
+- day: 2026-12-22
+- sha: indemma-libs:0a87f1540912
+- verdict: land
+- check: indemma-libs:TestSpeech
+- source: <storage>/topics/feat-715/review-1331-1406-1330.md
+- recorded_by: 930ca363-2328-486c-9f19-35345df82498
