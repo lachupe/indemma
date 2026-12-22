@@ -103,3 +103,7 @@ Searched this laptop's 4,066 Claude session logs (2026-09-04 to 2026-12-22) for 
 - source: side-session note FEAT.718-review-2026-12-22.md
 - holders: fresh indemma-reviewer agent a7e034ce28f1ebe59
 - recorded_by: 72ac41ca-b99c-4a1e-ab1d-e227e0e85303
+
+## Repair and gate 2026-12-22
+
+Second review round (same reviewer): LAND for fix/718-usage-merge-1222 @ 9c78b588ca, which deletes the leftover tools/model_usage_merge.py. The four release tests, test_door_fit, test_model_census and test_project_audit are green on it on the test machine. long_frames_smoke is red on it and equally red on 9bb3d5e71c, the commit before this ticket's work, so this ticket did not cause it: FIX.1498. The landing gate counts as failed because that smoke was added to it by hand; the 14 Python modules passed. Next: after bake1300 has landed, the plain landing gate on 9c78b588ca, record the review, PLEASE LAND.
