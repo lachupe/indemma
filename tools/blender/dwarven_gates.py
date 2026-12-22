@@ -24,10 +24,10 @@ GRANITE = (0.15, 2.0, 0.74, 1.4)
 LIGHT_FROM = {"gate": (0.18, 3.53, 0.85, 0.18), "gate-ruined": (0.15, 3.4, 0.85, 0.2)}
 
 
-def picture(name, folder):
+def picture(name, folder, kit=KIT):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    bpy.ops.import_scene.gltf(filepath=os.path.join(KIT, name + ".glb"))
+    bpy.ops.import_scene.gltf(filepath=os.path.join(kit, name + ".glb"))
     scene.render.engine = "BLENDER_WORKBENCH"
     scene.display.shading.light, scene.display.shading.color_type = "FLAT", "TEXTURE"
     scene.render.resolution_x = scene.render.resolution_y = PIXELS
@@ -300,6 +300,19 @@ def gate(name, sheet, ruined):
     return made
 
 
+def write(name, sheet, folder, out, build):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    image = bpy.data.images.new(name, SIDE, SIDE)
+    image.pixels.foreach_set(np.concatenate([sheet.pixels[::-1], np.ones((SIDE, SIDE, 1), np.float32)], 2).astype(np.float32).ravel())
+    image.filepath_raw, image.file_format = os.path.join(folder, "stone.png"), "PNG"
+    image.save()
+    made = build(sheet)
+    made.object(bpy.data.images.load(image.filepath_raw))
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out, name + ".glb"), export_format="GLB", export_apply=True, export_yup=True,
+                              export_image_format="JPEG", export_image_quality=90, export_animations=False)
+    return made
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description="Models the dwarven kit's wide doorways in the stone of its own walls (docs/current/house-parts.md)")
@@ -308,16 +321,7 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     for name, ruined in (("gate-wide", False), ("gate-wide-ruined", True)):
         with tempfile.TemporaryDirectory() as folder:
-            sheet = sheet_of(ruined, folder)
-            bpy.ops.wm.read_factory_settings(use_empty=True)
-            image = bpy.data.images.new(name, SIDE, SIDE)
-            image.pixels.foreach_set(np.concatenate([sheet.pixels[::-1], np.ones((SIDE, SIDE, 1), np.float32)], 2).astype(np.float32).ravel())
-            image.filepath_raw, image.file_format = os.path.join(folder, "stone.png"), "PNG"
-            image.save()
-            made = gate(name, sheet, ruined)
-            made.object(bpy.data.images.load(image.filepath_raw))
-            bpy.ops.export_scene.gltf(filepath=os.path.join(args.out, name + ".glb"), export_format="GLB", export_apply=True, export_yup=True,
-                                      export_image_format="JPEG", export_image_quality=90, export_animations=False)
+            made = write(name, sheet_of(ruined, folder), folder, args.out, lambda sheet, name=name, ruined=ruined: gate(name, sheet, ruined))
             print("dwarven_gates: %s %d triangles" % (name, sum(len(face) - 2 for face in made.faces)))
 
 

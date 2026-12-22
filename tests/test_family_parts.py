@@ -35,7 +35,7 @@ def own_gates() -> list[str]:
     return sorted({file for kit in hewn_kits() for file in gates(kit, "gate_hewn")})
 
 
-class DwarvenDoorways(unittest.TestCase):
+class WideDoorways(unittest.TestCase):
     def test_a_hall_that_gets_carved_walls_keeps_the_width_of_its_rock_doorways(self):
         rock = doorway_openings.of(ROCK)
         for kit in hewn_kits():

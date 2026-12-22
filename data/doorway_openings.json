@@ -87,6 +87,12 @@
    "shape": "arch",
    "width": 2.8
   },
+  "house_parts/elven/gate-wide": {
+   "depth": 1.2,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 2.8
+  },
   "props/meshy-desolation-models/Ruin_Doorway_Mannish": {
    "depth": 0.8,
    "height": 3.55,
