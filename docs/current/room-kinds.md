@@ -172,7 +172,7 @@ numenorean->numenorean_ruined, mannish->mannish_ruined; ROOFED_KITS picks elven_
 | hewn | x | x | - | - | - | - | wall-band | |
 | troll | x | x | - | - | x | - | - | wall-gouged, wall-sockets |
 | elven_ruined | x | half-ruined | corner (broken) | - | gate (cracked arch) | pillar-stump | - | wall-b |
-| elven_house | x | x | - | - | - | - | - | wall-plain (roofed houses) |
+| elven_house | x | x | elven/corner | - | - | - | - | wall-plain (roofed houses), windows by `front` |
 | elven_house_ruined | wall-ruined | - | - | - | - | - | - | wall-window-empty |
 | low_walls | - | - | - | - | - | - | - | earth-wall-crest, low-wall-elven, parapet-elven, parapet-mannish (parapets) |
 | eaves | - | - | - | - | - | - | - | eaves-hide, -shingle, -slate, -thatch, -turf (roof edges) |

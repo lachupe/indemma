@@ -584,21 +584,9 @@ func standing() -> Dictionary[String, String]:
 
 
 func pose_of(crown: Dictionary) -> Transform3D:
-	var rooms := TypedRead.arr(crown, "rooms")
-	var offsets := TypedRead.arr(crown, "offsets")
-	var first: String = rooms[0]
-	var bounds := held[first].rect
-	var cells := Rect2()
-	for i: int in rooms.size():
-		var room: String = rooms[i]
-		var offset := TypedRead.arr_of(offsets[i])
-		var cell := Rect2(TypedRead.num_of(offset[0]) - 0.5, -TypedRead.num_of(offset[1]) - 0.5, 1.0, 1.0)
-		bounds = bounds.merge(held[room].rect)
-		cells = cell if i == 0 else cells.merge(cell)
-	var stretch := bounds.size / (cells.size * Grid.SIZE)
-	var foot := bounds.position - cells.position * Grid.SIZE * stretch
-	return Transform3D(Basis.from_scale(Vector3(stretch.x * scale, scale * STEEP, stretch.y * scale)),
-		at(foot.x, stand_at(held[first].floor), foot.y))
+	var anchor := held[TypedRead.text_of(TypedRead.arr(crown, "rooms")[0])]
+	var middle := anchor.rect.get_center()
+	return Transform3D(Basis.from_scale(Vector3(scale, scale * STEEP, scale)), at(middle.x, stand_at(anchor.floor), middle.y))
 
 
 func add_houses(made: Form) -> void:

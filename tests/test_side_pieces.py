@@ -262,7 +262,7 @@ class OneSeat(unittest.TestCase):
     def test_a_kit_piece_is_drawn_down_to_the_support_under_its_length(self):
         g = self.geo()
         slope = land(lambda X, Y: np.where(X > 8.0, 2.0, 1.0))         # a step under the module's far end
-        p = sk.piece(sp, g, "kit:x", "kit_wall", 8.0, 0.0, 2.0, 3.0, g.dir, 0, 0, 2.0, False)
+        p = sk.piece(sp, g, "kit:x", "kit_wall", 8.0, 0.0, 2.0, 3.0, g.dir, 0, 0, 2.0, False, 0.5)
         sk.seat({"k": [p]}, slope)
         self.assertAlmostEqual(p.z, 1.0)
         self.assertAlmostEqual(p.h, 4.0, msg="as much taller: its top stays")

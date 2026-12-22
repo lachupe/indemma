@@ -22,6 +22,7 @@ import re
 from collections import Counter, defaultdict
 
 from bake.side_pieces import side_one_wall, side_pieces_file, side_small
+from bake.shared import side_key
 from bake.shared.paths import ROOT
 
 MODEL_PATH = re.compile(rb"res://[A-Za-z0-9_./ -]+?\.(?:glb|tscn|gltf)")
@@ -30,10 +31,6 @@ MODEL_PATH = re.compile(rb"res://[A-Za-z0-9_./ -]+?\.(?:glb|tscn|gltf)")
 def table_of(world):
     with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         return json.load(handle)
-
-
-def room_of(half):
-    return half.split(":")[0] if half else ""
 
 
 def two_kits(head, rec):
@@ -64,8 +61,7 @@ def doubles(world, table):
     for i, key in enumerate(head["edges"]):
         if not laid.get(i):
             continue
-        a, _, b = key.partition("|")
-        standing = {house_of[r] for r in (room_of(a), room_of(b)) if r in house_of}
+        standing = {house_of[r] for r in side_key.rooms_of(key) if r in house_of}
         if not standing:
             continue
         if key not in inside:

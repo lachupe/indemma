@@ -23,25 +23,31 @@ static func _quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vect
 	_triangle(tool, a, b, c, out)
 	_triangle(tool, a, c, d, out)
 
+static func breadth(catalogue: MapCatalogue, id: String) -> Vector2:
+	return RectIndex.room_units(catalogue.layout, id) if catalogue != null and catalogue.layout != null and catalogue.rooms.has(id) else Vector2.ONE
+
 # Return to the ordinary curb at a square. Matching street ends use the
 # same width from either room. Keep the centre line free at the tightest point.
-static func lane_edge(profile: Vector4, along: float) -> float:
+static func lane_edge(profile: Vector4, along: float, across: float = 1.0) -> float:
 	var end := profile.x if along < 0 else profile.z
 	var t := clampf(absf(along) / HALF, 0.0, 1.0)
 	if end > 0.0:
 		return lerpf(profile.y, end, t) * 0.5
-	return lerpf(profile.y * 0.5, HALF - SIDEWALK_WIDTH - CURB_WIDTH * 0.5, smoothstep(0.0, 1.0, t))
+	return lerpf(profile.y * 0.5, maxf(profile.y * 0.5, HALF * across - SIDEWALK_WIDTH - CURB_WIDTH * 0.5), smoothstep(0.0, 1.0, t))
 
 static func section(view: MapRoomView, at: Vector3, inward: Vector3, raised: bool) -> PackedVector3Array:
-	var lip := at + inward * (SIDEWALK_WIDTH - CURB_WIDTH * 0.5)
-	var toe := at + inward * (SIDEWALK_WIDTH + CURB_WIDTH * 0.5)
+	var plot := breadth(view.catalogue_of(), view.id)
+	var within := inward / Vector3(plot.x, 1.0, plot.y)
+	var lip := at + within * (SIDEWALK_WIDTH - CURB_WIDTH * 0.5)
+	var toe := at + within * (SIDEWALK_WIDTH + CURB_WIDTH * 0.5)
 	var lane := HouseKitCrown.street_widths(view.id)
 	if lane.y > 0.0 and not flank_is_open(view, lane, at):
 		var across := 2 if lane.w > 0.5 else 0
 		if is_equal_approx(absf(at[across]), HALF) and absf(inward[across]) > 0.99:
-			var edge := lane_edge(lane, at[2 - across])
-			toe[across] = signf(at[across]) * edge
-			lip[across] = signf(at[across]) * (edge + CURB_WIDTH)
+			var wide := plot.y if across == 2 else plot.x
+			var edge := lane_edge(lane, at[2 - across], wide)
+			toe[across] = signf(at[across]) * edge / wide
+			lip[across] = signf(at[across]) * (edge + CURB_WIDTH) / wide
 	at.y = DrawnGround.in_room(view, at)
 	lip.y = DrawnGround.in_room(view, lip)
 	toe.y = DrawnGround.in_room(view, toe)
@@ -65,11 +71,12 @@ static func strip(walk: SurfaceTool, curb: SurfaceTool, a: PackedVector3Array, b
 
 static func laid_run(view: MapRoomView, walk: SurfaceTool, curb: SurfaceTool, start: Vector3, finish: Vector3,
 		start_dir: Vector3, end_dir: Vector3) -> void:
-	var length := start.distance_to(finish)
+	var plot := breadth(view.catalogue_of(), view.id)
+	var length := ((finish - start) * Vector3(plot.x, 1.0, plot.y)).length()
 	var blocks := maxi(1, roundi(length / 1.45))
 	# A complete run needs a vertex at its narrowest point, even when
 	# the nominal slab length would leave one slab across the middle.
-	if is_equal_approx(length, Grid.SIZE) and HouseKitCrown.street_widths(view.id).y > 0.0:
+	if is_equal_approx(start.distance_to(finish), Grid.SIZE) and HouseKitCrown.street_widths(view.id).y > 0.0:
 		blocks += blocks % 2
 	var previous := section(view, start, start_dir, true)
 	var loose := paving_of(view) in ["earth", "sand"]
@@ -93,16 +100,17 @@ static func laid_run(view: MapRoomView, walk: SurfaceTool, curb: SurfaceTool, st
 			strip(walk, curb, joint, previous, 0.65)
 
 
-static func front_runs(face: Dictionary, tangent: Vector3) -> Array[Vector2]:
+static func front_runs(face: Dictionary, tangent: Vector3, long: float = 1.0) -> Array[Vector2]:
 	var half := Grid.SIZE * 0.5
 	if face.is_empty():
 		return [Vector2(-half, half)]
 	var middle := WayObject.window_transform(face).origin.dot(tangent)
 	var clearance := TypedRead.num(TypedRead.dict(face, "window"), "width") * 0.5 + CURB_WIDTH
+	clearance /= long
 	var runs: Array[Vector2] = []
-	if middle - clearance > -half + RUN_MIN:
+	if middle - clearance > -half + RUN_MIN / long:
 		runs.append(Vector2(-half, middle - clearance))
-	if middle + clearance < half - RUN_MIN:
+	if middle + clearance < half - RUN_MIN / long:
 		runs.append(Vector2(middle + clearance, half))
 	return runs
 
@@ -117,7 +125,7 @@ static func _runs(catalogue: MapCatalogue, id: String, side: int) -> Array[Vecto
 			return []
 		if catalogue.layout.frame_of(far) != catalogue.layout.frame_of(id):
 			return []
-	return front_runs(face, Vector3.RIGHT if side % 2 else Vector3.BACK)
+	return front_runs(face, Vector3.RIGHT if side % 2 else Vector3.BACK, breadth(catalogue, id)[1 - side % 2])
 
 static func is_street(catalogue: MapCatalogue, id: String) -> bool:
 	return catalogue.layout.terrain_of(id) == "CITY" and BakedRooms.sky(catalogue, id) == BakedRooms.OPEN \
@@ -163,26 +171,23 @@ const FENCES := "res://data/house_kit/street_fences.json"
 # Both the side renderer and the prop pass must accept the same boundary.
 static func fence_side(catalogue: MapCatalogue, edge: String, room: String) -> int:
 	var layout := catalogue.layout
-	var centre := Vector3.INF
 	var found := -1
-	var faces := edge.split("|", false)
+	var faces := SidePieces.sides_of(edge)
 	if faces.size() != 2:
 		return -1
-	for face: String in faces:
-		var id := face.get_slice(":", 0)
-		var direction := face.get_slice(":", 1)
-		var side := Grid.SIDES.find(direction)
-		if side < 0 or not layout.rooms.has(id) or layout.rect_of(id).size != Vector2.ONE or BakedRooms.sky(catalogue, id) != BakedRooms.OPEN:
+	for face: Array in faces:
+		var id := str(face[0])
+		var side := TypedRead.int_val(face[1])
+		if side < 0 or not layout.rooms.has(id) or not is_equal_approx(layout.scale_of(id), 1.0) or BakedRooms.sky(catalogue, id) != BakedRooms.OPEN:
 			return -1
-		if not ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
+		if not ExitRule.of_room(catalogue.rooms, id, Grid.SIDES[side]).is_empty():
 			return -1
-		var at := RectIndex.units(layout.cell_of(id)) + RectIndex.side_normal(side) * HALF
-		at.y = 0.0
-		if centre.is_finite() and not centre.is_equal_approx(at):
-			return -1
-		centre = at
 		if id == room:
 			found = side
+	var near := TypedRead.int_val(faces[0][1])
+	if near != (TypedRead.int_val(faces[1][1]) + 2) % 4 \
+			or RectIndex.stretch_between(layout.rect_of(str(faces[0][0])), layout.rect_of(str(faces[1][0])), near) == Vector2.ZERO:
+		return -1
 	return found
 
 static func fenced(catalogue: MapCatalogue, room: String, side: int) -> bool:
@@ -194,7 +199,10 @@ static func fenced(catalogue: MapCatalogue, room: String, side: int) -> bool:
 static func replaces_fence(catalogue: MapCatalogue, room: String, at: Vector3) -> bool:
 	for edge: String in JsonFile.fixed(FENCES):
 		var side := fence_side(catalogue, edge, room)
-		if side >= 0 and at.dot(RectIndex.side_normal(side)) >= HALF - SIDEWALK_WIDTH - CURB_WIDTH:
+		if side < 0:
+			continue
+		var across := breadth(catalogue, room)[side % 2]
+		if at.dot(RectIndex.side_normal(side)) >= HALF - SIDEWALK_WIDTH / across - CURB_WIDTH / across:
 			return true
 	return false
 
@@ -206,10 +214,10 @@ static func flank_is_open(view: MapRoomView, lane: Vector4, at: Vector3) -> bool
 	var first := 1 if lane.w > 0.5 else 0
 	return pavement_runs(view.id, catalogue)[first if at[across] < 0.0 else first + 2].is_empty()
 
-static func open_edge(profile: Vector4, side: int) -> float:
+static func open_edge(profile: Vector4, side: int, across: float = 1.0) -> float:
 	if profile.y <= 0.0:
-		return HALF - SIDEWALK_WIDTH - CURB_WIDTH * 0.5
-	return lane_edge(profile, HALF if side >= 2 else -HALF)
+		return HALF * across - SIDEWALK_WIDTH - CURB_WIDTH * 0.5
+	return lane_edge(profile, HALF if side >= 2 else -HALF, across)
 
 static func way_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	var face := HouseDoor.entry_face(catalogue, id, Grid.SIDES[side])
@@ -220,7 +228,7 @@ static func way_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary
 	if beyond.y > 0.0 and side % 2 == int(beyond.w):
 		return face
 	var window := TypedRead.dict(face, "window").duplicate()
-	window["width"] = maxf(TypedRead.num(window, "width"), open_edge(beyond, (side + 2) % 4) * 2.0)
+	window["width"] = maxf(TypedRead.num(window, "width"), open_edge(beyond, (side + 2) % 4, breadth(catalogue, far)[1 - side % 2]) * 2.0)
 	var whole := face.duplicate()
 	whole["window"] = window
 	return whole
@@ -232,16 +240,16 @@ static func pavement_runs(id: String, catalogue: MapCatalogue) -> Array[Array]:
 		if lane.y > 0.0 and side % 2 == int(lane.w):
 			var face := way_on(catalogue, id, side)
 			if not face.is_empty() and not TypedRead.flag(face, "secret"):
-				runs.append(front_runs(face, Vector3.RIGHT if side % 2 else Vector3.BACK))
+				runs.append(front_runs(face, Vector3.RIGHT if side % 2 else Vector3.BACK, breadth(catalogue, id)[1 - side % 2]))
 				continue
 		runs.append(_runs(catalogue, id, side))
 	return runs
 
 # Reserve the post's whole foot on the flat part of the walk. Avoid
 # ramps, corner mitres and the central path to each doorway.
-static func lamp_sites(run: Vector2, radius: float) -> Array[float]:
-	var low := maxf(-HALF + RUN_MIN, run.x + DROP_LENGTH + radius)
-	var high := minf(HALF - RUN_MIN, run.y - DROP_LENGTH - radius)
+static func lamp_sites(run: Vector2, radius: float, long: float = 1.0) -> Array[float]:
+	var low := maxf(-HALF + RUN_MIN / long, run.x + DROP_LENGTH / long + radius / long)
+	var high := minf(HALF - RUN_MIN / long, run.y - DROP_LENGTH / long - radius / long)
 	var sites: Array[float] = []
 	if low > high or 2.0 * radius > SIDEWALK_WIDTH - CURB_WIDTH * 0.5:
 		return sites
@@ -253,6 +261,7 @@ static func lamp_sites(run: Vector2, radius: float) -> Array[float]:
 static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, spec: Dictionary, taken: Array[Vector3], preferred: Dictionary) -> Dictionary:
 	var runs := pavement_runs(id, catalogue)
 	var lane := HouseKitCrown.street_widths(id)
+	var plot := breadth(catalogue, id)
 	var radius := TypedRead.num(spec, "footprint")
 	var target: Vector3 = preferred.get("position", Vector3.ZERO)
 	var nearest := INF
@@ -261,15 +270,17 @@ static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, sp
 	for side: int in range(4):
 		var normal: Vector3 = RectIndex.side_normal(side)
 		var tangent: Vector3 = RectIndex.side_normal(3 - side % 2)
+		var long := plot[1 - side % 2]
+		var across := HALF * plot[side % 2]
 		for run: Vector2 in runs[side]:
-			for along: float in lamp_sites(run, radius):
-				var edge := HALF - SIDEWALK_WIDTH - CURB_WIDTH * 0.5
+			for along: float in lamp_sites(run, radius, long):
+				var edge := across - SIDEWALK_WIDTH - CURB_WIDTH * 0.5
 				if lane.y > 0.0 and side % 2 == int(lane.w):
-					edge = maxf(lane_edge(lane, along - radius), lane_edge(lane, along + radius))
-				var reach := maxf(HALF - 1.1, edge + CURB_WIDTH + radius + 0.08)
-				if reach + radius > HALF - 0.5:
+					edge = maxf(lane_edge(lane, along - radius / long, plot[side % 2]), lane_edge(lane, along + radius / long, plot[side % 2]))
+				var reach := maxf(across - 1.1, edge + CURB_WIDTH + radius + 0.08)
+				if reach + radius > across - 0.5:
 					continue
-				var at := normal * reach + tangent * along + Vector3.UP * level
+				var at := normal * reach / plot[side % 2] + tangent * along + Vector3.UP * level
 				var distance := target.distance_squared_to(at)
 				var slot := {"position": at, "yaw": PropSlots.facing(-normal), "side": side}
 				if distance >= nearest or not PropSlots.unoccupied(at, radius, taken):
@@ -287,23 +298,25 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var curb_st := SurfaceTool.new()
 	curb_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var any := false
+	var plot := breadth(catalogue, view.id)
 	var runs := pavement_runs(view.id, catalogue)
 	for side: int in range(4):
 		var n: Vector3 = view.normals[side]
 		var first := 1 - side % 2
 		var last := first + 2
 		var t: Vector3 = view.normals[last]
+		var drop := t * DROP_LENGTH / plot[1 - side % 2]
 		for run: Vector2 in runs[side]:
 			var start := n * HALF + t * run.x
 			var finish := n * HALF + t * run.y
 			var start_dir := t - n if run.x == -HALF and reaches(runs[first], side) else -n
 			var end_dir := -t - n if run.y == HALF and reaches(runs[last], side) else -n
 			if run.x > -HALF:
-				strip(walk_st, curb_st, section(view, start, -n, false), section(view, start + t * DROP_LENGTH, -n, true))
-				start += t * DROP_LENGTH
+				strip(walk_st, curb_st, section(view, start, -n, false), section(view, start + drop, -n, true))
+				start += drop
 			if run.y < HALF:
-				strip(walk_st, curb_st, section(view, finish - t * DROP_LENGTH, -n, true), section(view, finish, -n, false))
-				finish -= t * DROP_LENGTH
+				strip(walk_st, curb_st, section(view, finish - drop, -n, true), section(view, finish, -n, false))
+				finish -= drop
 			laid_run(view, walk_st, curb_st, start, finish, start_dir, end_dir)
 			any = true
 		var adjacent := (side + 1) % 4

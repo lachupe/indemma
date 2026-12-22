@@ -42,6 +42,7 @@ room whatever its roof does with the room's own walls: the building keeps its ki
 """
 from __future__ import annotations
 
+import functools
 import math
 import os
 import re
@@ -507,7 +508,7 @@ def place(P, g, file, role, X, Y, out, size, foot):
     mx = mid[0] * math.cos(turn) + mid[2] * math.sin(turn)
     mz = -mid[0] * math.sin(turn) + mid[2] * math.cos(turn)
     u, v = g.uv(X, Y)
-    p = sk.piece(P, g, sk.mesh_name(file), role, u, v, size[0], size[1], turn, sk.look_of(LOOK), SHADE, foot + mid[1], False)
+    p = sk.piece(P, g, sk.mesh_name(file), role, u, v, size[0], size[1], turn, sk.look_of(LOOK), SHADE, foot + mid[1], False, scale[2])
     p.x, p.y = X + mx, Y - mz
     return p
 
@@ -536,11 +537,12 @@ def course_cut(pieces, wide):
     return {"width": round(float(wide), 2), "height": round(tall, 2), "shape": "open"} if tall > 0.0 else None
 
 
-def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_rooms=1, chain=(), roofs=frozenset()):
+def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_rooms=1, chain=(), roofs=frozenset(), ceded=()):
     """The ring's pieces of one side of the outline (`row`: plan()'s) on side frame `g`. `ends`: ends_of()'s
     pair; `ways`: the corridors near (side_pieces.corridors_near()); `chain`: the gate's room and the rooms inward along its way, `roofs` the
-    roofed rooms (a gatehouse keeps clear of the eaves of the room behind it)."""
-    from bake.side_pieces import way_clear
+    roofed rooms (a gatehouse keeps clear of the eaves of the room behind it); `ceded` [(u0, u1)] the stretches of the side another key owns: the
+    modules tile up to each, one that reaches the side's end takes the ring's corner there with it."""
+    from bake.side_pieces import side_stretches as stretches, way_clear
     import numpy as np
     register()
     k = P.sm.scale_of(world, e)
@@ -595,6 +597,8 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
             X, Y = g.xy(at, -row["out"] * (CELL * k * 1.5 - trim / 2.0) if gate_rooms > 1 else off - row["out"] * (deep - MODULE[STONE][3]) / 2.0)
             pieces.append(place(P, g, GATEHOUSE[0], "kit_door", X, Y, out, (wide, wide * GATEHOUSE[2] / GATEHOUSE[1], deep), foot))
             row["tower"] = (X, Y, g.dx, g.dy, g.nx, g.ny, wide, deep, pieces[-1], gate_rooms)
+    others = stretches.merged([(lo if a <= 1e-6 else a, hi if b >= g.L - 1e-6 else b) for a, b in ceded])
+
     def course(p0, p1, facing, tag=""):
         """The ring's modules from world point p0 to p1, their backs to `facing`."""
         length = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
@@ -618,10 +622,11 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
     if row.get("front"):
         far = row["out"] * (OUT * k + row["front"][2])
         course(g.xy(lo, off), g.xy(lo, far), (-g.dx, -g.dy), "<")
-        course(g.xy(lo, far), g.xy(hi, far), out, "^")
+        for a, b in stretches.minus([(lo, hi)], others):
+            course(g.xy(a, far), g.xy(b, far), out, "^")
         course(g.xy(hi, far), g.xy(hi, off), (g.dx, g.dy), ">")
         return clear(pieces, ways, ground)
-    for a, b in spans:
+    for a, b in stretches.minus(spans, others):
         course(g.xy(a, off), g.xy(b, off), out)
     return clear(pieces, ways, ground)
 
@@ -781,7 +786,7 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
     gem_pieces, gem_geos = {}, {}
     result["gems"] = lay_gems(P, world, gem_pieces, gem_geos, ground, index, counts)
     R = {"result": result, "stones": {}, "towers": [], "gate_side": set(), "tower_rooms": {}, "gate_yield": set(), "rows": rows, "by_key": by_key,
-         "edges": edges, "gem_pieces": gem_pieces, "gem_geos": gem_geos, "segs": []}
+         "edges": edges, "gem_pieces": gem_pieces, "gem_geos": gem_geos, "segs": [], "lay": {}}
     if not rows:
         return R
     gates = (world.get("ring") or {}).get("gates") or {}
@@ -863,8 +868,10 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
         chain = [row["room"]]
         while row["gate"] and len(chain) < 4 and across.get((chain[-1], pw.OPPOSITE[row["side"]])):
             chain.append(across[(chain[-1], pw.OPPOSITE[row["side"]])])
-        ps = lay_side(P, world, e, row, g, ends[key], ground, ways, model[1] if row["gate"] and model[0] == row["side"] else None,
-                      gate_rooms(world, row, across) if row["gate"] else 1, chain, roofs)
+        given = (g, ends[key], ground, ways, model[1] if row["gate"] and model[0] == row["side"] else None,
+                 gate_rooms(world, row, across) if row["gate"] else 1, chain, roofs)
+        ps = lay_side(P, world, e, row, *given)
+        R["lay"][key] = functools.partial(lay_side, P, world, e, dict(row), *given)
         tw = []
         for (cx, cy), o, eaves in towers.get(key, ()):
             k = P.sm.scale_of(world, e)
@@ -912,6 +919,14 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
         counts["stones_unrested"] += fell
         R["stones"][key] = (ps, keep, g)
     return R
+
+
+def laid_round(R, key, ceded):
+    """The ring's pieces of side `key` (plan_ring()'s R) round the stretches `ceded` [(u0, u1)] of it another key owns: the modules laid again up to
+    them (lay_side()), none in a gate tower; a corner's tower stands unless its middle lies in one."""
+    _, stood, _ = R["stones"][key]
+    laid = [p for p in R["lay"][key](ceded=ceded) if not any(in_tower(p, t[0], key in t[2]) for t in R["towers"])]
+    return laid + [p for p in stood if p.role == "kit_post" and not any(a - 1e-6 <= p.u <= b + 1e-6 for a, b in ceded)]
 
 
 def in_tower(p, tower, gate_side, margin=None):

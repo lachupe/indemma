@@ -1,0 +1,9 @@
+{
+  "schema": "house-kit-stairs-1",
+  "step": {"rise": 0.2, "tread": 0.3, "unit": 2.0},
+  "landing": {"unit": 2.0, "thick": 0.25},
+  "cheek": {"unit": 1.0, "over": 0.35, "wide": 0.32},
+  "widths": {"narrow": 1.6, "ordinary": 4.0, "whole": 0.0},
+  "words": {"narrow": "narrow", "steep": "narrow", "small": "narrow", "broad": "whole", "wide": "whole", "grand": "whole", "great": "whole"},
+  "parts": {"step": "stair-step", "broken": "stair-step-broken", "cheek": "stair-cheek", "newel": "stair-newel", "landing": "stair-landing"}
+}

@@ -28,7 +28,7 @@ LOOK_CAUSES = ("cave", "building", "")
 WALL_DOORS = ("wall", "furniture", "cloth")
 LOOK_DOORS = ("cloth", "barred")
 CLOSURES = ("closure_a", "closure_b")
-TABLE_PIECES = ("wall", "wall_half", "wall_detail", "corner", "gate", "gate_open")
+TABLE_PIECES = ("wall", "wall_half", "wall_detail", "corner", "gate", "gate_hewn", "gate_open")
 WALLED_KINDS = ("closed", "void", "opening", "open", "drawn")
 WAY_KINDS = ("opening", "open", "drawn")
 NARROW_KINDS = ("open", "opening")
@@ -36,6 +36,7 @@ NARROW_TERRAINS = ["CAVERN", "TUNNEL"]
 STANDS = "stands"
 OWNERS = (("hand", "hand"), ("rock", "cave"), ("walled", "building"), ("says", "stated"))
 WORN = ("family", "hewn", "kit", "look", "tint", "walls", "culture", "palette", "saturation")
+LOWERED = ("low", "crest")
 
 
 def pack_of(family):
@@ -121,11 +122,15 @@ def taken_off(step, rid):
     return step.facts.of(UNDER_MODEL, rid, lambda: houses.under_model(step, rid))
 
 
+def cut_in_rock(patch):
+    return bool(patch.get("hewn", False)) or bool(patch.get("dressed", False))
+
+
 def model_face(step, rid):
     patch = step.resolve(rid)
     wears = room_wear.of(step, rid, patch, MODEL_FAMILY)
     tint = tint_of(step.resolve(wears["from"]).get("materials"), step.people.read_culture(wears["from"]))
-    face = {"cause": "building", "family": MODEL_FAMILY, "hewn": bool(patch.get("hewn", False)),
+    face = {"cause": "building", "family": MODEL_FAMILY, "hewn": cut_in_rock(patch),
             "plain": not wears["kit"] and not wears["look"] and tuple(tint) == look.WHITE, "built": True, "kit": wears["kit"],
             "roofed": wears["roofed"], "look": wears["look"], "tint": rgb(tint), "palette": str(patch.get("palette", "")),
             "saturation": float(patch.get("saturation", -1.0))}
@@ -187,7 +192,7 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
     if cause == "cave" and layout.frame_of(rid) == WORLD:
         return model_face(step, rid) if taken_off(step, rid) else {}
     tint = tint_of(step.resolve(wears["from"]).get("materials"), step.people.read_culture(wears["from"]))
-    face = {"cause": cause, "family": family, "hewn": bool(patch.get("hewn", False)),
+    face = {"cause": cause, "family": family, "hewn": cut_in_rock(patch),
             "plain": not wears["kit"] and not wears["look"] and tuple(tint) == look.WHITE, "built": built, "kit": wears["kit"],
             "roofed": wears["roofed"], "look": wears["look"], "tint": rgb(tint), "palette": str(patch.get("palette", "")),
             "saturation": float(patch.get("saturation", -1.0))}
@@ -244,6 +249,8 @@ def read_owner(face, owner, outside):
         kit = wall_kits.under_roof(kit)
     wall = str(owner.get("look", ""))
     if outside:
+        for name in LOWERED:
+            face.pop(name, None)
         kit = wall_kits.outside_kit(kit)
         wall = "" if kit else wall
     for name in WORN:
@@ -331,6 +338,13 @@ def owner_first(record):
     return faces[::-1] if owned.get("room") and owned["room"] == str(record.get("b", "")) else faces
 
 
+def clear_gate(record, faces, kit, piece):
+    if piece != "gate" or not wall_kits.has_piece(kit, "gate_hewn"):
+        return piece
+    open_way = record.get("kind", "") in WAY_KINDS and not record.get("door")
+    return "gate_hewn" if any(face.get("hewn", False) for face in faces) or (open_way and wall_kits.part("wide_open_ways")) else piece
+
+
 def way_piece(record, family, piece):
     both = owner_first(record)
     faces = both[:1] if record.get("owned_by") else both
@@ -341,7 +355,8 @@ def way_piece(record, family, piece):
     for wanted in ((piece, "gate") if piece == "gate_rock" else (piece,)):
         for kit in kits:
             if kit and wall_kits.base(kit) == family and wall_kits.has_piece(kit, wanted):
-                return {"file": model_file(wall_kits.path_of(kit, wanted)), "kit": kit, "own": True, "piece": wanted}
+                stands = clear_gate(record, faces, kit, wanted)
+                return {"file": model_file(wall_kits.path_of(kit, stands)), "kit": kit, "own": True, "piece": stands}
     if piece == "gate_open":
         return no_piece(piece)
     if piece == "gate":
