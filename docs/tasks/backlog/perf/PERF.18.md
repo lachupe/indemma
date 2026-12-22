@@ -1,7 +1,7 @@
 ---
 id: "PERF.18"
 kind: "perf"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.346"]
@@ -13,9 +13,6 @@ fast_check: "the counter's smoke and shader_warmup_smoke (the fixer names the ne
 deep_check: "the warm-cache Bree tour on the test machine (the release check rule, item 5), then the laptop batch"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "33a40aa45e51 2026-12-23"
-landed_work: "4fc79a2a1eaa"
-stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 the warm-cache Bree tour after the start: DRAW pipeline compiles 0, SURFACE rises no waiting piece explains 0 in long frames, before and after (the counter of step1-plan 1b item 1)"
 ---
 
 # PERF.18 — shader compiles in play: close the warm-up's gaps
@@ -201,3 +198,7 @@ confirms; perf/143-shared-materials-1219 makes a skipped warm-up show in the log
 ## Note 2026-12-22
 
 2026-12-22 18:02 lead: step 1b-i (step1-plan items 1, 4, 5, 7: the counter, Mobile's sticky views, the tour's warm rule, the canvas warm-up) READY @ 33a40aa45e on perf/18-counter-1222 (on PERF.190 adcb004d3e, PERF.126 46e03efc1f). Reviews: r1 a289a69a (Opus high) and r2 a7dc4486 (Opus xhigh, fresh) both LAND after two fix rounds (explained = the warm-up only until 1b-ii's guard; an RD gpu tour whose counter never ran is red as unmeasured; per-frame read and wiring tested; long frame = FrameBudget.long_frame_usec(), now static). Files: <storage>/topics/shaders-1221/18-review-r1.md, 18-review-r2.md, 18-notes.md. Not run in Godot. For 1b-ii: the counter starts only with a begun warm-up (decide), the TOUR_WARM field list in world-streaming.md lacks draw_ms/surface_ms, facts.json render.first_draws drawn_check says 'before the pass' (before the first kind), F3 DRAW in the warm tail to watch on the GPU tour; MODELS_LATE drop is FIX.1523.
+
+## Verification 2026-12-23: failed
+
+The landing 76c289aa2671 names it in a `Fixes:` trailer, but its rooms (284) printed the same before and after the package (tools/room_changes.py show PERF.18): an unchanged room cannot pass, so it is open again.
