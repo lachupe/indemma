@@ -75,3 +75,7 @@ With the C++ session: the listing after a deal goes as a quiet read, so a list l
 ## Library 2026-12-22
 
 The quiet listing is only fully sure with indemma-libs 3b9f3ba4 (an older core can end a hidden read on somebody else's line). At 13:25 that commit is not on the libraries' origin/main (516bdb8); the C++ session has it with the coordinator. No hold for this ticket: other quiet reads live with the same limit today, a cut list keeps the rows held back, and the listing is asked for again. Look again at the hand-over.
+
+## Third look 2026-12-22
+
+LAND at 11e0bd0986, once the smokes are green. Its one medium point (the asking stopped for a refused first list and for a cut one) is mended in the next commit with a test; that commit needs a short look with the test results. Left as they are: a possible Info line "not read (MUME busy)" at the first ask, and a second Buy pressed within a moment may be refused as busy, with nothing sent. A list longer than a page is whole only with indemma-libs 3b9f3ba4; until then Yours shows its first page, with right words. Open: the picture of the long Sell button.
