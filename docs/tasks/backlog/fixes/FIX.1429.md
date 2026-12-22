@@ -48,9 +48,12 @@ Fact and owner: none (tooling, decides no game fact)
 
 Updated: 2026-12-22
 Implemented: branch `fix/1429-client-name-1222`
-Validation: tests on the test machine pending
-Next action: tests, landing gate, independent review, hand over
-Blockers / unverified: none
+Commit: ff8580cf45
+Validation: on the test machine at ff8580cf45: test_tools_conventions.py (17) and test_import_item_stats.py (13) OK; the first is red with the
+old line restored. Landing gate passed in 56 s, 14 Python modules with test_tools_conventions.py; test_import_item_stats.py is not in
+its list and was run by itself.
+Next action: the coordinator lands it
+Blockers / unverified: importer not run. The guard misses an address built from parts, read from config or imported, and code outside tools/ and bake/.
 
 ## Finding 2026-12-22 (read only, nothing run)
 
