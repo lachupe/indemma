@@ -34,8 +34,10 @@ at hand-over and again at landing. The user's own word did not count anywhere ou
 2. A ticket closes at landing when its record holds that review and that check. Otherwise it stays open and says what is missing.
    - The review names the reviewer (who did not implement the ticket), the day, the commit judged, the verdict and its source.
      It holds for one landing. New work on the ticket and another landing each need a new one.
-     The commit judged holds the work the landing names; only merges and text (`.md`) may follow it up to the landing.
+     The commit judged holds the work the landing names; only merges and text (`.md`) may follow it up to the
+     tip of the branch that lands.
      The record names the builder, so the review can be seen to be independent, and who entered the review.
+   - A HOLD stands through pickup, hand-over and landing. Only the reviewer who gave it, or a recorded answer to it, lifts it.
    - The check is a `test_*.py` or `*_smoke` that is on main.
 3. Pictures are taken only when the original request stored a camera. There the passed picture check stands for the named check.
 4. A PERF ticket closes on its measured number in place of a named test.
@@ -64,6 +66,8 @@ the named check keep a second pair of eyes and something that turns red when the
   the verifier's pictures and its review.
 - Revises ADR 0511, which carries 0370 and 0371, in the same points; its note on 2026-12-22 is read as in point 6. A passed picture
   check no longer sends older tickets to the acceptance page: it closes a reviewed ticket, else the ticket waits for the review.
+- Known limits: a side branch merged into the branch after the review looks like a merge of main and is not noticed. Code after the
+  `Fixes:` commit is noticed only while the record names the branch and its tip is known.
 - ADR 0294 stays: a ticket goes to the acceptance page without pictures only by the user's word.
 - A ticket whose work never lands on this repository's main (a decision, another repository, bought models) closes by the
   user's word or as superseded.
