@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Two imports in a row keep the first rules in a backup; a failing backup changes nothing"}
+topic_plan: "self"
+fast_check: "the ticket's new headless test"
+deep_check: "tests/client_settings_smoke.gd"
 ---
 
 # FIX.1434 — The import of an assistant's rules overwrites whole files without checking the backup, and a second import destroys the good one
