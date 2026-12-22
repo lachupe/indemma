@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_vocab_parity.py"
 deep_check: "tools/quick_gate.sh"
 implementers: ["9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "Scripts sweep", "mume-9e"]
-stage: "handed-over"
+stage: "baking"
 branch: "tools/retire-unused-1222@5201395f17"
 worktree: "mume3d-toolsweep"
-stage_note: "Handed over without the full gate under the coordinator's freeze; Godot tests not run; no bake needed"
+stage_note: "package nobake1222b"
 assignment: {"session": "9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "name": "mume-9e", "machine": "archalpha", "worktree": "mume3d-toolsweep", "branch": "tools/retire-unused-1222@5201395f17", "started": "2026-12-22T01:48:12Z"}
 ---
 
