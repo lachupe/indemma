@@ -20,7 +20,6 @@ import chatgpt_review
 import ext_review
 import land_stages
 import task_index
-import verification_routes as routes
 from tests.test_accept import write_record
 
 
@@ -33,6 +32,8 @@ class ChatGptReviewTests(unittest.TestCase):
         self.enterContext(mock.patch("status_store.session", side_effect=lambda: {"session": os.environ["INDEMMA_SESSION_ID"]}))
         self.enterContext(mock.patch.object(ext_review.records, "fresh", return_value=None))
         self.enterContext(mock.patch.object(ext_review.records, "write", side_effect=lambda *a, **k: contextlib.nullcontext()))
+        (self.root / "tests").mkdir()
+        (self.root / "tests/test_step.py").write_text("")
         self.topic = self.root / "docs" / "plan" / "test.md"
         self.topic.parent.mkdir(parents=True)
         self.topic.write_text("## Topic acceptance\n\n- Steps exchange pieces cleanly.\n", encoding="utf-8")
@@ -199,7 +200,6 @@ class ChatGptReviewTests(unittest.TestCase):
             rc_yes = chatgpt_review.finish_ingest(self.root, out_dir, run_id, "dl", raw, "chatgpt-instant", "external:chatgpt-instant", input_fn=lambda _: "y")
         self.assertEqual(rc_yes, 0)
         self.assertEqual(self.get("FIX.1")["status"], "done")
-        self.assertTrue(routes.reviewed(self.root, self.get("FIX.1")))
 
         adv_raw = '<!-- INDEMMA-REVIEW-BEGIN:adv-1 -->\n{"summary":"ok","verdict":"comment","findings":[]}\n<!-- INDEMMA-REVIEW-END:adv-1 -->\n'
         prompt_called = []

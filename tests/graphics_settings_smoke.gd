@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const SKULL_POLE: String = "res://assets/props/meshy-singles-c/Deathtrap_Skull_Pole.glb"
+const RETIRED_CLOUDS_KEY: String = "sky_clouds"
 
 var PATH: String = test_path("graphics-settings-smoke.cfg")
 
@@ -134,7 +135,7 @@ func check_presets() -> void:
 	check(GraphicsSettings.PRESETS.values().all(func(each: Dictionary) -> bool: return float(each["scale"]) in RendererChoice.SCALE_CHOICES),
 		"every preset's render scale is a row of the picker (FIX.591)")
 	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
-		"tree_shadows": "off", "land": "low", "land_mesh": "2", "fine": false, "water": "plain", "clouds": "flat",
+		"tree_shadows": "off", "land": "low", "land_mesh": "2", "fine": false, "water": "plain",
 		"atmosphere": "classic", "cascades": 2, "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
 		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, land mesh 2x2, no fine ground, plain water, classic atmosphere, 2 cascades, low model textures, dynamic scale on, a 4 GB room cache (ADR 0404's floor)")
 	check(GraphicsSettings.store_preset("laptop", PATH), "laptop preset stored for dynamic scale check")
@@ -147,13 +148,13 @@ func check_presets() -> void:
 		and GraphicsSettings.model_textures_in(PATH) == GraphicsSettings.TEXTURES_DEFAULT,
 		"switching from Laptop to Balanced resets dynamic_scale, land_mesh and model_textures to defaults")
 	check(GraphicsSettings.PRESETS["balanced"] == {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full",
-		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "clouds": "flat", "atmosphere": "enhanced",
+		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "atmosphere": "enhanced",
 		"cascades": 2, "cache_max": 0},
 		"Balanced: 75 %, 60 fps, shadows, props normal, the full level, tree shadows near, land medium, fine ground, water low, enhanced atmosphere, 2 cascades")
 	check(GraphicsSettings.PRESETS["full"] == {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full",
-		"tree_shadows": "all", "land": "high", "fine": true, "water": "high", "clouds": "volumetric", "atmosphere": "enhanced",
+		"tree_shadows": "all", "land": "high", "fine": true, "water": "high", "atmosphere": "enhanced",
 		"cascades": 4, "cache_max": 0},
-		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land high, fine ground, water high, volumetric clouds, enhanced atmosphere, 4 cascades")
+		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land high, fine ground, water high, enhanced atmosphere, 4 cascades")
 	for name: String in GraphicsSettings.PRESETS:
 		check(GraphicsSettings.store_preset(name, PATH), "%s is written" % name)
 		var rows: Dictionary = GraphicsSettings.preset_rows(PATH)
@@ -161,14 +162,15 @@ func check_presets() -> void:
 		check(is_equal_approx(float(rows["scale"]), float(preset["scale"])) and rows["fps"] == preset["fps"]
 			and rows["shadows"] == preset["shadows"] and rows["props"] == preset["props"] and rows["trees"] == preset["trees"]
 			and rows["tree_shadows"] == preset["tree_shadows"] and rows["land"] == preset["land"] and rows["fine"] == preset["fine"]
-			and rows["water"] == preset["water"] and rows["clouds"] == preset["clouds"] and rows["atmosphere"] == preset["atmosphere"]
+			and rows["water"] == preset["water"] and rows["atmosphere"] == preset["atmosphere"]
 			and rows["cascades"] == preset["cascades"] and rows["cache_max"] == preset["cache_max"],
 			"%s sets its rows: %s" % [name, str(rows)])
 		check(GraphicsSettings.preset_of(rows) == name, "and the rows read as %s" % name)
+		check(GraphicsSettings.store(RETIRED_CLOUDS_KEY, "volumetric", PATH) and GraphicsSettings.preset_of(GraphicsSettings.preset_rows(PATH)) == name,
+			"FEAT.723: a file still holding the retired sky clouds word reads as %s; nothing reads that word" % name)
 	GraphicsSettings.write_prop_detail("near", PATH)
 	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(PATH)) == "custom", "a row changed after Full reads Custom")
-	for row: Array in [["trees", "light"], ["tree_shadows", "all"], ["fine", false], ["water", "high"], ["clouds", "volumetric"],
-			["cascades", 4]]:
+	for row: Array in [["trees", "light"], ["tree_shadows", "all"], ["fine", false], ["water", "high"], ["cascades", 4]]:
 		GraphicsSettings.store_preset("balanced", PATH)
 		if row[0] == "cascades":
 			GraphicsSettings.write_cascades(int(row[1]), PATH)
@@ -178,8 +180,6 @@ func check_presets() -> void:
 			GraphicsSettings.write_ground_fine(bool(row[1]), PATH)
 		elif row[0] == "water":
 			GraphicsSettings.write_water(str(row[1]), PATH)
-		elif row[0] == "clouds":
-			GraphicsSettings.write_sky_clouds(str(row[1]), PATH)
 		else:
 			GraphicsSettings.write_tree_shadows(str(row[1]), PATH)
 		check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(PATH)) == "custom", "%s changed after Balanced reads Custom" % row[0])
@@ -206,8 +206,6 @@ func check_minimum_is_lowest() -> void:
 			"Minimum's land detail is not above %s's" % name)
 		check(GraphicsSettings.WATER_CHOICES.find(minimum["water"]) <= GraphicsSettings.WATER_CHOICES.find(other["water"]),
 			"Minimum's water is not above %s's" % name)
-		check(GraphicsSettings.SKY_CLOUDS_CHOICES.find(minimum["clouds"]) <= GraphicsSettings.SKY_CLOUDS_CHOICES.find(other["clouds"]),
-			"Minimum's clouds are not above %s's" % name)
 		check(int(minimum["cascades"]) <= int(other["cascades"]), "Minimum's cascades are not above %s's" % name)
 	check(minimum["land"] == GraphicsSettings.LAND_DETAIL_CHOICES[0] and not minimum.has("warm_up")
 		and minimum["model_textures"] == GraphicsSettings.TEXTURE_CHOICES.back() and minimum["character_textures"] == GraphicsSettings.CHARACTER_TEXTURE_CHOICES[0]
@@ -584,7 +582,7 @@ func check_menu() -> void:
 	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "vsync", "dim", "scale", "dynamic_scale",
 		"textures", "characters", "full_textures", "warm", "atmosphere", "land_light", "shadows", "cascades", "tree_shadows",
 		"ssao", "ssr", "ssil", "sdfgi", "sdfgi_occlusion", "sdfgi_sky", "sdfgi_energy", "ambient_fill",
-		"props", "trees", "clouds", "water", "features", "barrier", "land", "land_mesh", "fine", "atlas"],
+		"props", "trees", "water", "features", "barrier", "land", "land_mesh", "fine", "atlas"],
 		"its rows: %s" % str(dialog.pickers.keys()))
 	dialog.path = PATH
 	dialog.running.clear()
@@ -641,13 +639,6 @@ func check_menu() -> void:
 	dialog.picked("barrier", (dialog.values["barrier"] as Array).find("light"))
 	check(GraphicsSettings.barrier_detail_in(PATH) == "light", "barrier detail Light is stored")
 	dialog.picked("barrier", (dialog.values["barrier"] as Array).find("auto"))
-	check(GraphicsSettings.sky_clouds_in(PATH + ".none") == "flat", "sky clouds are flat where nothing was chosen")
-	dialog.picked("clouds", (dialog.values["clouds"] as Array).find("volumetric"))
-	check(GraphicsSettings.sky_clouds_in(PATH) == "volumetric", "sky clouds Volumetric is stored")
-	check(GraphicsSettings.sky_clouds_for("volumetric", "gl_compatibility") == "flat"
-		and GraphicsSettings.sky_clouds_for("volumetric", "forward_plus") == "volumetric"
-		and GraphicsSettings.sky_clouds_for("flat", "mobile") == "flat", "volumetric clouds draw flat on Compatibility; a choice holds elsewhere")
-	dialog.picked("clouds", (dialog.values["clouds"] as Array).find("flat"))
 	check(GraphicsSettings.land_light_in(PATH + ".none") == "natural", "the default Enhanced profile lights terrain naturally")
 	dialog.picked("land_light", (dialog.values["land_light"] as Array).find("natural"))
 	check(GraphicsSettings.land_light_in(PATH) == "natural", "land light Natural is stored")

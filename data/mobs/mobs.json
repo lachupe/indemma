@@ -1154,6 +1154,26 @@
       "pb": "GO"
      }
     ]
+   },
+   "model": {
+    "archetype": "beast",
+    "at": "2026-12-21",
+    "by": "hand",
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 1.0
    }
   },
   "assassin": {
@@ -4409,6 +4429,12 @@
       "trophy": "A brushman"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-21",
+    "by": "hand",
+    "height": 1.2
    }
   },
   "brutish forest troll": {
@@ -19992,6 +20018,12 @@
       "trophy": "A hobwill"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-21",
+    "by": "hand",
+    "height": 1.1
    }
   },
   "horse": {
@@ -20512,9 +20544,9 @@
    },
    "model": {
     "archetype": "dragon",
-    "at": "2026-10-29",
+    "at": "2026-12-21",
     "by": "hand",
-    "height": 1.5
+    "height": 2.2
    }
   },
   "huge, black wolf": {
@@ -21533,12 +21565,13 @@
   "kraken": {
    "model": {
     "archetype": "beast",
-    "at": "2026-10-06",
+    "at": "2026-12-21",
     "by": "hand",
     "clips": {
      "attack_bash": "Slam",
      "attack_heavy": "Slam"
-    }
+    },
+    "height": 1.2
    },
    "names": [
     "Kraken"
@@ -22697,6 +22730,18 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "bird",
+    "at": "2026-12-21",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle",
+     "walk": "Walk",
+     "run": "Walk",
+     "die": "Death"
+    },
+    "height": 1.0
    }
   },
   "line:a great wolf with a sable coat glares around with red eyes": {
@@ -26552,7 +26597,7 @@
   "mithnaur the dragon": {
    "model": {
     "archetype": "dragon",
-    "at": "2026-10-06",
+    "at": "2026-12-21",
     "by": "hand",
     "clips": {
      "attack_bash": "TailSweep",
@@ -26561,7 +26606,8 @@
      "cast_start": "FireBreathStart",
      "get_up": "GetUp",
      "sleep": "Sleep"
-    }
+    },
+    "height": 6.0
    },
    "names": [
     "Mithnaur the Dragon"
@@ -32510,14 +32556,15 @@
   "scaly beast": {
    "model": {
     "archetype": "beast",
-    "at": "2026-10-06",
+    "at": "2026-12-21",
     "by": "hand",
     "clips": {
      "attack_bash": "TailSlap",
      "attack_heavy": "ClawRake",
      "attack_slash": "ClawRake",
      "fidget": "Hiss"
-    }
+    },
+    "height": 1.8
    },
    "names": [
     "The scaly beast",
@@ -32720,6 +32767,21 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "falcon",
+    "at": "2026-12-21",
+    "by": "hand",
+    "clips": {
+     "attack": "Fly",
+     "attack_unarmed": "Fly",
+     "die": "Death",
+     "fly": "Fly",
+     "idle": "Fly",
+     "run": "Fly",
+     "walk": "Fly"
+    },
+    "height": 0.178
    }
   },
   "secretary": {
@@ -34355,6 +34417,12 @@
       "name_from": "guessed from the line"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-21",
+    "by": "hand",
+    "height": 0.6
    }
   },
   "small, red-spotted spider": {
@@ -36482,10 +36550,10 @@
     ]
    },
    "model": {
-    "archetype": "orc",
-    "at": "2026-11-19",
+    "archetype": "uruk",
+    "at": "2026-12-21",
     "by": "hand",
-    "height": 1.75
+    "height": 1.9
    }
   },
   "tall scots pine": {
@@ -36788,6 +36856,26 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "beast",
+    "at": "2026-12-21",
+    "by": "hand",
+    "clips": {
+     "attack": "Attack_Headbutt",
+     "attack_unarmed": "Attack_Kick",
+     "die": "Death",
+     "dodge": "Jump_toIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_Headlow",
+     "walk": "Walk"
+    },
+    "height": 1.5
    }
   },
   "theddin the foreman": {
@@ -38788,9 +38876,9 @@
    },
    "model": {
     "archetype": "dragon",
-    "at": "2026-10-29",
+    "at": "2026-12-21",
     "by": "hand",
-    "height": 0.8
+    "height": 1.15
    }
   },
   "watersnake": {
@@ -39118,6 +39206,18 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "bird",
+    "at": "2026-12-21",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle",
+     "walk": "Walk",
+     "run": "Walk",
+     "die": "Death"
+    },
+    "height": 0.4
    }
   },
   "white centipede": {

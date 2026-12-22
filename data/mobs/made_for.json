@@ -57,6 +57,22 @@
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
   },
   {
+   "model": "res://assets/creatures/tripo/Arwen_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "notables": [
+    "arwen"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Ashen_Aberration_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "mobs": [
+    "ashen aberration"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Barded_Destrier_Tripo.glb",
    "mobs": [
     "large warhorse"
@@ -164,7 +180,6 @@
     "line:a large extending poplar tree with dark branches grows here",
     "line:an imposing beech tree sways gently in the wind",
     "line:an old, wise tree with penetrating green eyes stands here",
-    "line:the embodied shape of a linden tree stands shiftlessly here",
     "mature linden tree",
     "menacing looking tree",
     "tall birch",
@@ -219,12 +234,20 @@
    "pack": "tripo-studio-people-2-2026-10-28"
   },
   {
+   "model": "res://assets/creatures/tripo/Broghha_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "notables": [
+    "broghha"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Brood_Mother_Tripo.glb",
    "notables": [
     "great brood mother"
    ],
-   "on": "2026-10-06",
-   "pack": "tripo-trial-2026-10-06"
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21"
   },
   {
    "model": "res://assets/creatures/tripo/Brownhide_Ork_Tripo.glb",
@@ -242,6 +265,14 @@
    ],
    "settled": [
     "notable kormock: its old body Orc_Warrior_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Brushman_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "mobs": [
+    "brushman"
    ]
   },
   {
@@ -453,6 +484,14 @@
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
   },
   {
+   "model": "res://assets/creatures/tripo/Eblees_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "notables": [
+    "eblees"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Eldar_Lord_Tripo.glb",
    "mobs": [
     "elven priest",
@@ -483,16 +522,16 @@
    "notables": [
     "fell beast"
    ],
-   "on": "2026-10-06",
-   "pack": "tripo-trial-2026-10-06"
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21"
   },
   {
    "model": "res://assets/creatures/tripo/Fell_Drake_Tripo.glb",
    "notables": [
     "fell drake"
    ],
-   "on": "2026-10-06",
-   "pack": "tripo-trial-2026-10-06"
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21"
   },
   {
    "model": "res://assets/creatures/tripo/Feral_Canid_Tripo.glb",
@@ -545,8 +584,8 @@
    "notables": [
     "kraken"
    ],
-   "on": "2026-10-06",
-   "pack": "tripo-trial-2026-10-06",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
    "request": "mob:tentacled-beast"
   },
   {
@@ -563,8 +602,16 @@
    "notables": [
     "frychra"
    ],
-   "on": "2026-10-06",
-   "pack": "tripo-trial-2026-10-06"
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Galadriel_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "notables": [
+    "galadriel"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Gallus_Speckled_Tripo.glb",
@@ -643,6 +690,22 @@
    "settled": [
     "mob huge troll: an old hand pin (Troll_Warrior_Male_Meshy.glb) drew over the made-for notable; the made-for model wins (FEAT.507 seed)",
     "mob large mean-looking troll: an old hand pin (Troll_Warrior_Male_Meshy.glb) drew over the made-for notable; the made-for model wins (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Great_Bustard_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "mobs": [
+    "line:a great bustard strides over the grass"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Great_Dark_Weaver_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "notables": [
+    "theddins-mines-spider"
    ]
   },
   {
@@ -812,6 +875,14 @@
    "said_on": "2026-12-04"
   },
   {
+   "model": "res://assets/creatures/tripo/Hobwill_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "mobs": [
+    "hobwill"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb",
    "mobs": [
     "alert young dwarf",
@@ -928,6 +999,14 @@
    "request": "mob:karcarak"
   },
   {
+   "model": "res://assets/creatures/tripo/Linden_Spirit_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "mobs": [
+    "line:the embodied shape of a linden tree stands shiftlessly here"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Linen_Haunt_Tripo.glb",
    "mobs": [
     "haunt"
@@ -1027,8 +1106,8 @@
    "notables": [
     "mithnaur"
    ],
-   "on": "2026-10-06",
-   "pack": "tripo-trial-2026-10-06"
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21"
   },
   {
    "model": "res://assets/creatures/tripo/Morgundul_Uruk_Tripo.glb",
@@ -1157,6 +1236,14 @@
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
   },
   {
+   "model": "res://assets/creatures/tripo/Old_Treefolk_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "notables": [
+    "huorn"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Ork_Bodyguard_Tripo.glb",
    "mobs": [
     "huge orc bodyguard",
@@ -1199,17 +1286,10 @@
     "agile durbuk-hai spear-guard",
     "dark-skinned orkish veteran guard",
     "orc sentry",
-    "orc-guard of the morgundul",
-    "tall orc"
+    "orc-guard of the morgundul"
    ],
    "on": "2026-10-28",
-   "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
-   "notables": [
-    "tall-orc"
-   ],
-   "settled": [
-    "notable tall-orc: its old body Uruk_Captain_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
-   ]
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
   },
   {
    "model": "res://assets/creatures/tripo/Ork_Slavemaster_Tripo.glb",
@@ -1421,8 +1501,16 @@
    "notables": [
     "scaly-beast"
    ],
-   "on": "2026-10-06",
-   "pack": "tripo-trial-2026-10-06"
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Seagull_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "mobs": [
+    "seagull"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Shackled_Silvan_Tripo.glb",
@@ -1589,6 +1677,14 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Small_Wood_Sprite_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "mobs": [
+    "small wood sprite"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Spelaean_Ursus_Tripo.glb",
    "mobs": [
     "big, brown, angry-looking bear",
@@ -1650,6 +1746,14 @@
    ],
    "on": "2026-10-27",
    "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Tentacledbeast_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "mobs": [
+    "tentacled beast"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Termite_Bug_Tripo.glb",
@@ -1747,6 +1851,25 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Whimbrel_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "mobs": [
+    "whimbrel"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/White_Hand_Captain_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "notables": [
+    "tall-orc"
+   ],
+   "mobs": [
+    "tall orc"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Wild_Ox_Tripo.glb",
    "mobs": [
     "wild ox"
@@ -1762,6 +1885,22 @@
    ],
    "on": "2026-10-27",
    "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Wuda_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "notables": [
+    "wuda"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Wyrdda_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "notables": [
+    "wyrdda"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Young_Stonehide_Tripo.glb",

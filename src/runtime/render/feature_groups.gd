@@ -9,27 +9,21 @@ const SCOPES: Array[String] = ["minimum", "laptop", "full"]
 const AT_START_ONLY: Array[String] = [SDFGI]
 const WATER_PLAIN: String = "water_plain"
 const WATER_SSR: String = "water_ssr"
-const CLOUDS_FLAT: String = "clouds_flat"
-const CLOUDS_VOLUMETRIC: String = "clouds_volumetric"
 const ATMOSPHERE_CLASSIC: String = "atmosphere_classic"
 const ATMOSPHERE_ENHANCED: String = "atmosphere_enhanced"
 const CHOICES: Dictionary[String, Dictionary] = {
 	GraphicsSettings.WATER_KEY: {"plain": WATER_PLAIN, "low": WATER_SSR, "high": WATER_SSR},
-	GraphicsSettings.SKY_CLOUDS_KEY: {"flat": CLOUDS_FLAT, "volumetric": CLOUDS_VOLUMETRIC},
 	GraphicsSettings.ATMOSPHERE_KEY: {"classic": ATMOSPHERE_CLASSIC, "enhanced": ATMOSPHERE_ENHANCED},
 }
 const DEFAULTS: Dictionary[String, String] = {
 	GraphicsSettings.WATER_KEY: GraphicsSettings.WATER_DEFAULT,
-	GraphicsSettings.SKY_CLOUDS_KEY: GraphicsSettings.SKY_CLOUDS_DEFAULT,
 	GraphicsSettings.ATMOSPHERE_KEY: GraphicsSettings.ATMOSPHERE_DEFAULT,
 }
 const CHOICE_ROWS: Dictionary[String, String] = {
-	GraphicsSettings.WATER_KEY: "water", GraphicsSettings.SKY_CLOUDS_KEY: "clouds",
-	GraphicsSettings.ATMOSPHERE_KEY: "atmosphere",
+	GraphicsSettings.WATER_KEY: "water", GraphicsSettings.ATMOSPHERE_KEY: "atmosphere",
 }
 const CHOICE_NAMES: Dictionary[String, String] = {
-	GraphicsSettings.WATER_KEY: "the water", GraphicsSettings.SKY_CLOUDS_KEY: "the clouds",
-	GraphicsSettings.ATMOSPHERE_KEY: "the atmosphere",
+	GraphicsSettings.WATER_KEY: "the water", GraphicsSettings.ATMOSPHERE_KEY: "the atmosphere",
 }
 
 
@@ -63,8 +57,6 @@ static func shown_word(key: String, word: String, method: String) -> String:
 	match key:
 		GraphicsSettings.WATER_KEY:
 			return word if GraphicsSettings.water_ssr_steps(word, method) > 0 else "plain"
-		GraphicsSettings.SKY_CLOUDS_KEY:
-			return GraphicsSettings.sky_clouds_for(word, method)
 		GraphicsSettings.ATMOSPHERE_KEY:
 			return GraphicsSettings.atmosphere_for(word, method)
 	return word

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Route landed tickets to their requested verification. Legacy records retain the original workflow.
+"""Close landed tickets, or stage them for what they still miss.
 
     python3 tools/land_stages.py --base=REV [--head=HEAD] [--stage=shots] [--dry-run]
 
@@ -18,9 +18,10 @@ commit carries no `Fixes:` and so can never land a ticket (on 2026-12-01, 32 tic
 because the commit that FILED them, or a spec named by a date, matched their number).
 
 Each active record a trailer names gets `landed: "<sha> <day>"` (the commit carrying the trailer, an ancestor of main once
-pushed; the latest landing wins) and, when it has not reached the stage yet, the stage (task_index.STAGES order: a record
-already at or past it, live or user, keeps its stage, FIX.585). An open record becomes needs-verification. Done and
-superseded records are left. Prints one line `ID path` per changed record (nothing when none), so the caller can stage them.
+pushed; the latest landing wins), a review recorded before the landing is bound to it, and task_index.settle() asks the one
+closing rule (verification_routes.missing(), ADR 0521): done when nothing is missing, `shots` when the request's camera waits for
+pictures, else `live` with what is missing in its note. Done and superseded records are left. Prints one line `ID path` per
+changed record (nothing when none), so the caller can stage them.
 """
 from __future__ import annotations
 
@@ -69,70 +70,42 @@ def landed(rows: list[dict], fixed: dict[str, str]) -> list[dict]:
     return [row for row in rows if row["id"] in fixed and row["status"] not in task_index.FINAL]
 
 
-def has_request_camera(text: str) -> bool:
-    for match in re.finditer(r"```json\s*(\{.*?\})\s*```", text, re.S):
-        try:
-            block = json.loads(match.group(1))
-        except ValueError:
-            continue
-        pic = block.get("picture") if isinstance(block, dict) else None
-        cam = pic.get("camera") if isinstance(pic, dict) else None
-        if isinstance(cam, dict) and cam.get("position"):
-            return True
-    return False
-
-
-def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, proof: bool = False) -> bool:
+def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, tests: list[str] | tuple = (),
+              proven: str = "", work: str = "") -> bool:
+    row = task_index.fresh(root, row)
     previous = row.get("landed")
-    if "verification" in row and previous != f"{sha[:12]} {day}":
-        for field in routes.EVIDENCE_FIELDS:
+    value = previous if str(previous or "").split(" ")[0] == sha[:12] else f"{sha[:12]} {day}"
+    if previous != value:
+        for field in routes.outdated(row, () if routes.review_of(row).get("landed") else ("review",)):
             if field in row:
                 task_index.unset_field(root, row, field)
     if row.get(PROVE_FIELD):
         task_index.unset_field(root, row, PROVE_FIELD)
-    task_index.set_landed(root, row, f"{sha[:12]} {day}")
-    row = next(r for r in task_index.load(root) if r["id"] == row["id"])
-    if stage == "shots":
-        text = (root / row["path"]).read_text()
-        camera = row.get("kind") in ("fix", "mapedit") and has_request_camera(text)
-        if "verification" in row:
-            if previous == row["landed"] and row.get("stage") == "user":
-                return False
-            if not camera and not proof and row.get("blocked_on") != "user":
-                try:
-                    task_index.set_status(root, row, "done")
-                except task_index.StageRefused:
-                    pass
-                else:
-                    return False
-            target, target_note = "shots", note
-            if not proof:
-                issue = routes.readiness(root, row, text)
-                target, target_note = ("live", f"Coordinator · blocked · {issue}") if issue else routes.destination(row)
-                if target == "shots" and not camera:
-                    target_note = "Coordinator · manual visual check without request camera · independent review required"
-            if not row.get("implementers"):
-                target_note = f"Coordinator · identify builder with ticket_review.py attribute {row['id']} --session=ID · {target_note}"
-            task_index.set_stage(root, row, target, note=target_note)
-            if row["status"] in ("open", "in-progress"):
-                task_index.set_status(root, row, "needs-verification")
-            return target == "shots" and camera and not proof
-        if row.get("stage") in ("live", "user") and (not camera or previous == row["landed"]):
-            return False
-        if camera:
-            task_index.set_stage(root, row, "shots", note=note)
-            if row["status"] in ("open", "in-progress"):
-                task_index.set_status(root, row, "needs-verification")
-            return True
-        if row["status"] in ("open", "in-progress", "needs-verification"):
-            task_index.set_status(root, row, "done")
-        task_index.set_stage(root, row, "none")
-        return False
+    task_index.set_landed(root, row, value)
+    if work:
+        task_index.set_field(root, row, "landed_work", work[:12])
+    row = task_index.fresh(root, row)
+    if routes.review_of(row) and not row["review"].get("landed"):
+        task_index.set_field(root, row, "review", {**row["review"], "landed": value})
     if row["status"] in ("open", "in-progress"):
         task_index.set_status(root, row, "needs-verification")
-    if before(row.get("stage", ""), stage):
-        task_index.set_stage(root, row, stage, note=note)
-    return False
+    if stage != "shots":
+        if before(row.get("stage", ""), stage):
+            task_index.set_stage(root, row, stage, note=note)
+        return False
+    camera = routes.has_request_camera((root / row["path"]).read_text())
+    if row.get("stage") == "user" and (previous == value or not camera):
+        return False
+    if proven:
+        task_index.set_proven(root, row, proven)
+    task_index.set_stage(root, row, "none")
+    gaps = task_index.settle(root, row, note)
+    row = task_index.fresh(root, row)
+    if gaps and tests and not proven and routes.PICTURES not in gaps and row.get("stage") == "live":
+        task_index.set_stage(root, row, "shots", note=f"test-only: python3 tools/verify_tickets.py prove {row['id']} · "
+                             + routes.to_close(row, gaps))
+        task_index.set_field(root, row, PROVE_FIELD, ",".join(tests))
+    return routes.PICTURES in gaps and row.get("stage") == "shots"
 
 
 HEIGHTS = Path("data") / "world" / "heights.json"
@@ -160,6 +133,15 @@ def queue_quietly(ids: list[str], sha: str, day: str) -> None:
         print(f"land_stages: the verify queue was not written ({error})", file=sys.stderr)
 
 
+def branch_tip(root: Path, row: dict, sha: str, head: str, remote: str = "origin") -> str:
+    name, _, handed = str(row.get("branch") or "").partition("@")
+    for rev in (f"refs/remotes/{remote}/{name}" if name else "", handed):
+        tip = _commit(root, rev) if rev else ""
+        if tip and task_index.is_ancestor(root, sha, tip) and task_index.is_ancestor(root, tip, head):
+            return tip
+    return ""
+
+
 def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: bool = False,
          day: str | None = None) -> list[dict]:
     rows = task_index.load(root)
@@ -172,26 +154,15 @@ def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: b
         for row in chosen:
             try:
                 tests = test_only(root, row, base, fixed[row["id"]])
-                if tests and stage == "shots":
-                    gate = gate_proof(root, head, fixed[row["id"]], tests)
-                    if gate:
-                        task_index.set_landed(root, row, f"{fixed[row['id']][:12]} {day}")
-                        task_index.close_proven(root, next(r for r in task_index.load(root) if r["id"] == row["id"]),
-                                                f"{gate[:12]} {day} {','.join(tests)}")
-                        continue
-                    stage_one(root, row, fixed[row["id"]], day, stage,
-                              f"landed {day}, test-only: python3 tools/verify_tickets.py prove {row['id']} (no pictures)", proof=True)
-                    staged = next(r for r in task_index.load(root) if r["id"] == row["id"])
-                    if staged["status"] not in task_index.FINAL:
-                        task_index.set_field(root, staged, PROVE_FIELD, ",".join(tests))
-                    continue
-                asks = unheld_asks(root, row["id"]) if stage == "shots" else []
+                gate = gate_proof(root, head, fixed[row["id"]], tests) if tests else ""
+                asks = unheld_asks(root, row["id"]) if stage == "shots" and not tests else []
                 if asks:
                     task_index.set_landed(root, row, f"{fixed[row['id']][:12]} {day}")
                     evidence = f"\n## Verification {day}: failed\n\nBake {fixed[row['id']][:12]} did not hold these statements. " + " / ".join(asks) + "\n"
                     task_index.return_to_backlog(root, row, evidence)
                     continue
-                if stage_one(root, row, fixed[row["id"]], day, stage, note):
+                if stage_one(root, row, fixed[row["id"]], day, stage, note, tests,
+                             f"{gate[:12]} {day} {','.join(tests)}" if gate else "", branch_tip(root, row, fixed[row["id"]], head)):
                     pictured.append(row["id"])
             except task_index.StageRefused as error:
                 task_index.set_landed(root, next(r for r in task_index.load(root) if r["id"] == row["id"]),
@@ -348,7 +319,7 @@ def feed(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool =
                             task_index.set_field(root, row, "implementers", sorted(authors | set(row.get("implementers", []))))
                     note = (f"landed {day}: its rooms changed in the package of {entry.get('root', '?')} (tied feed); "
                             "next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply")
-                    if stage_one(root, row, sha, day, "shots", note):
+                    if stage_one(root, row, sha, day, "shots", note, work=str(entry.get("tip") or "")):
                         pictured.append(ident)
                 except task_index.StageRefused as error:
                     task_index.set_landed(root, next(r for r in task_index.load(root) if r["id"] == ident),

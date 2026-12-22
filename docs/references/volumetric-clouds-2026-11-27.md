@@ -1,3 +1,5 @@
+Retired by ADR 0527 (FEAT.723): the game no longer draws volumetric clouds; this study is kept as history.
+
 # Volumetric sky clouds: three candidates compared (study, 2026-11-27)
 
 Study, then built as FEAT.378 (branch `feat/378-volumetric-clouds`; see "Built" at the end). Written beside FEAT.375 (sky look, branch `feat/375-sky`), which

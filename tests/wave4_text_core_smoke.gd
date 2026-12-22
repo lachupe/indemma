@@ -7,6 +7,7 @@ func run() -> void:
 	check_text_feed()
 	check_reader_state()
 	check_comms_feed()
+	check_comms_copies()
 	check_skill_intel()
 	end_test(1 if failed else 0)
 
@@ -333,6 +334,99 @@ func check_comms_feed() -> void:
 	check(comms.shown == PackedStringArray(["song", "pray"]), "a session reset keeps the chips")
 	comms.restore_shown({})
 	check(comms.all_shown(), "a profile with no chips kept shows every channel")
+	comms.free()
+
+func check_comms_copies() -> void:
+	var comms := CommsFeed.new()
+	var now: Array[float] = [1734115200.0]
+	comms.clock = func() -> float: return now[0]
+	var spoken: Array[Array] = [
+		["tell", "tells", "tell", "Fredegar", "Fredegar tells you 'don't go'"],
+		["say", "says", "room", "an Orc", "an Orc says 'Fresh meat!'"],
+		["narrate", "tales", "narrate", "Gandalf", "Gandalf narrates 'hail'"],
+		["song", "songs", "song", "Bilbo", "Bilbo sings 'the road goes on'"],
+		["yell", "yells", "yell", "Sam", "Sam yells 'help'"],
+		["pray", "prayers", "pray", "Beren", "Beren prays 'mercy'"],
+		["tell", "whispers", "tell", "Olly", "Olly whispers to you 'this way'"],
+		["say", "says", "room", "Sam's gardener", "Sam's gardener says 'it's 'quoted''"],
+		["emote", "emotes", "room", "Barliman", "Barliman nods solemnly."],
+		["social", "socials", "room", "Barliman", "Barliman smiles at you."],
+	]
+	for channel_first: bool in [false, true]:
+		for row: Array in spoken:
+			now[0] += 10.0
+			var before: int = comms.feed.count()
+			var markup: Dictionary = {"tag": row[0], "category": "communication", "text": row[4],
+				"children": [{"tag": "character", "text": row[3]}]}
+			var channel: Dictionary = {"channel": row[1], "talker": row[3], "text": "\u001b[32m" + str(row[4]) + "\u001b[0m"}
+			if channel_first:
+				comms.on_channel_text(channel)
+				comms.on_speech(markup)
+			else:
+				comms.on_speech(markup)
+				comms.on_channel_text(channel)
+			var entry: Dictionary = comms.feed.entries[-1]
+			check(comms.feed.count() == before + 1 and str(entry["channel"]) == row[2] and str(entry["plain"]) == row[4]
+				and bool(entry["emote"]) == (row[0] in ["emote", "social"]),
+				"%s heard as markup and on its channel is one line of %s (channel first: %s): %s" % [row[0], row[2], channel_first, entry])
+	now[0] += 10.0
+	var start: int = comms.feed.count()
+	var again: Dictionary = {"tag": "say", "category": "communication", "text": "Sam says 'hi'", "children": [{"tag": "character", "text": "Sam"}]}
+	var again_channel: Dictionary = {"channel": "says", "talker": "Sam", "text": "Sam says 'hi'"}
+	comms.on_speech(again)
+	comms.on_speech(again)
+	comms.on_channel_text(again_channel)
+	comms.on_channel_text(again_channel)
+	check(comms.feed.count() == start + 2, "the same words said twice are two lines, each heard twice")
+	comms.on_channel_text({"channel": "says", "talker": "Pippin", "text": "Pippin says 'hi'"})
+	check(comms.feed.count() == start + 3, "the same words from another speaker are another line")
+	for said: String in ["Coming.", "it's 'quoted' so", "you coming?", "don\u2019t \u2013 wait"]:
+		for channel_first: bool in [false, true]:
+			for whole: bool in [false, true]:
+				now[0] += 10.0
+				var before: int = comms.feed.count()
+				var markup: Dictionary = {"tag": "tell", "category": "communication", "text": AnsiText.folded("You tell Beren '%s'" % said)}
+				var channel: Dictionary = {"channel": "tells", "talker": "you", "destination": "Beren",
+					"text": "You tell Beren '%s'" % said if whole else said}
+				if channel_first:
+					comms.on_channel_text(channel)
+					comms.on_speech(markup)
+				else:
+					comms.on_speech(markup)
+					comms.on_channel_text(channel)
+				check(comms.feed.count() == before + 1, "the player's own tell <%s> is one line (channel first: %s, whole: %s): %s"
+					% [said, channel_first, whole, comms.feed.entries[-1]])
+	now[0] += 10.0
+	var wrapped: int = comms.feed.count()
+	comms.on_speech({"tag": "tell", "category": "communication", "text": "Olly tells you 'a long way\r\n   to go'", "children": [{"tag": "character", "text": "Olly"}]})
+	comms.on_channel_text({"channel": "tells", "talker": "Olly", "text": "Olly tells you 'a long way to go'"})
+	check(comms.feed.count() == wrapped + 1, "a line MUME wrapped and its channel copy are one line")
+	now[0] += 10.0
+	var group_start: int = comms.feed.count()
+	comms.on_group_tell_sent("it's ready")
+	comms.on_group_tell({"speaker": "you", "text": "it's ready"})
+	comms.on_speech({"tag": "tell", "category": "communication", "text": "You tell the group 'it's ready'"})
+	check(comms.feed.count() == group_start + 1, "the player's own group tell is one line from its echo, its package and its markup")
+	now[0] += 10.0
+	comms.on_group_tell_sent("help")
+	comms.on_speech({"tag": "yell", "category": "communication", "text": "You yell 'help'"})
+	comms.on_channel_text({"channel": "yells", "talker": "you", "text": "help"})
+	check(comms.feed.count() == group_start + 3 and str(comms.feed.entries[-1]["channel"]) == "yell",
+		"a yell with the words of a group tell just sent is its own line: %s" % comms.feed.entries[-1])
+	now[0] += 10.0
+	comms.on_group_tell_sent("ready")
+	comms.on_channel_text({"channel": "says", "talker": "you", "text": "ready"})
+	comms.on_speech({"tag": "say", "category": "communication", "text": "You say 'ready'"})
+	comms.on_channel_text({"channel": "tells", "talker": "you", "destination": "group", "text": "ready"})
+	comms.on_speech({"tag": "tell", "category": "communication", "text": "You tell the group 'ready'"})
+	comms.on_group_tell({"speaker": "you", "text": "ready"})
+	check(comms.feed.count() == group_start + 5, "the same words said and told to the group are one line each")
+	comms.on_channel_text({"channel": "questions", "talker": "Olly", "text": "Olly asks you 'where?'"})
+	check(str(comms.feed.entries[-1]["channel"]) == "tell", "a question goes with the tells")
+	group_start = comms.feed.count() - 1
+	comms.on_watch_line("Olly", {"text": "Olly says 'hm'"})
+	comms.on_speech({"tag": "say", "category": "communication", "text": "Olly says 'hm'", "children": [{"tag": "character", "text": "Olly"}]})
+	check(comms.feed.count() == group_start + 3, "a watched line and the same line in the room are two lines")
 	comms.free()
 
 func check_skill_intel() -> void:
