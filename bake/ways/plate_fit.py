@@ -9,7 +9,8 @@ from bake.shared import native, plate_rim
 from bake.shared import way_shape as ws
 from bake.shared.way_shape import F, snapped
 from bake.sockets import waterway
-from bake.ways import room_clear, room_slots as rs
+from bake.ways import room_clear
+from bake.ways import room_slots as rs
 
 HOLE_STEP = 0.1
 NOWHERE = "nowhere"

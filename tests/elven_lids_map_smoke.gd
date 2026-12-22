@@ -1,4 +1,5 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 var failed: bool = false

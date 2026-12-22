@@ -152,9 +152,13 @@ class FarLevels(unittest.TestCase):
         want = cf.at_points(self.window, np.full(side, middle[3]), rows, land_table.FAR_FADE)
         self.assertTrue(np.array_equal(got[:, :, 3, :].transpose(1, 0, 2).reshape(side, cf.DRAWN_BYTES), want[:, :cf.DRAWN_BYTES]))
 
+    def packets(self, world, keys):
+        reads = world.reads()
+        return {k: packet(reads, k) for k in keys}
+
     def expected(self, before, after, keys):
-        a, b = before.reads(), after.reads()
-        return sorted(k for k in keys if not same_packet(packet(a, k), packet(b, k)))
+        a, b = self.packets(before, keys), self.packets(after, keys)
+        return sorted(k for k in keys if not same_packet(a[k], b[k]))
 
     def edits(self, world):
         x, y = BOX["west"] + 3 + 5 * 7, BOX["north"] - 2 - 5 * 5
@@ -204,10 +208,12 @@ class FarLevels(unittest.TestCase):
         fl.build(world.reads(), first, store=self.store, say=lambda line: None)
         self.assertEqual(sorted(first.calls[0]), sorted(keys))
         self.assertEqual(self.redrawn(world), [])
+        shown = self.packets(world, keys)
         for name, edit, visible in self.edits(world):
             after = world.copy()
             edit(after)
-            want = self.expected(world, after, keys)
+            was, shown = shown, self.packets(after, keys)
+            want = sorted(k for k in keys if not same_packet(was[k], shown[k]))
             if visible is None:
                 self.assertNotIn(self.unsampled, want, name)
             else:

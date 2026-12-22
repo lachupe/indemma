@@ -5,6 +5,21 @@ extends "res://tests/test_support.gd"
 # client's bare words are only the offline door and step (ClientVerbs.ALLOWED) and never reach MUME; every other line,
 # the old m-/s- words and `socials`/`collect`/`scouting` included, goes to MUME (the client's commands are `#` commands).
 
+const OPENS_OUTSIDE: Array[String] = ["rules", "createticket", "loadmap"]
+const COMMAND_ARGS: Dictionary[String, Array] = {
+	"comms": ["tell", "all", "only group", "nope"], "window": ["map", "inventory", "sheet", "skills", "keys", "keymap", "settings", "group", "grid", "line", "transcript", "nope"],
+	"walk": ["forward", "north", "nope"], "ghost": ["forward", "north", "home", "nope"], "aim": ["flee"], "peek": ["reveal", "times", "keys", "stat", "exits", "nope"],
+	"camera": ["zoom-in", "zoom-out", "orbit"], "edit": ["earlier", "later", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down", "nope"],
+	"cycle": ["view", "mood", "cast", "alert", "nope"], "mode": ["world", "log", "transcript", "world", "nope"], "view": ["next", "prev", "first", "third", "high", "oblique", "reset", "nope"],
+	"turn": ["left", "right", "nope"], "select": ["orc", "2.orc"], "target": ["next", "prev", "ally", "friend", "kind", "label", "a", "clear", "orc"],
+	"change": ["mood wimpy", "mood next", "cast fast", "cast next", "alert next", "alert prev", "wimpy 50", "wimpy x", "nope 1"], "rescue": ["worst", "Bob"], "dev": ["editor", "mobs", "collector", "nope"],
+	"prompt": ["tell: tell $0", "-pick=tellers tell: tell $0", "-bad x: y", "nolabel"], "send": ["raw text"], "card": ["orc"], "take": ["sword"], "examine": ["sword"], "way": ["toggle n", "menu n", "toggle", "nope"],
+	"import": ["nofile.txt"], "export": ["probe-export.txt", "scripts/probe.gd"], "goto": ["1", "nope"], "travel": ["1", "nope"], "socials": ["on", "quiet", "off", "nope"],
+	"collect": ["status", "on", "off", "nope"], "scouting": ["status", "missing", "stop"], "slot": ["1", "99", "3 bash", "14 Look=look", "14 -ask what: Say=say $0", "14 =", "x"],
+	"unslot": ["3", "14", "99"], "quick": ["Look=look", "-for 5 -pri 2 Hi=say hi", "nope"], "unquick": ["Look", "nope"], "show": ["log hi", "comms hi", "combat hi", "group hi", "info hi", "notice hi", "banner hi", "status hi", "nope hi"],
+	"audio": ["list", "play nope", "loop nope", "stop all", "volume master 50", "volume master x", "mute all", "unmute all", "reload", "nope"],
+}
+
 var failed: bool = false
 var app: Node
 var link: OfflineLink
@@ -23,6 +38,7 @@ func run() -> void:
 	app.link = link
 	send_checks()
 	verb_checks()
+	await command_checks()
 	app.queue_free()
 	await process_frame
 	end_test(1 if failed else 0)
@@ -64,3 +80,37 @@ func verb_checks() -> void:
 	link.sent.clear()
 	session.run_line("n")
 	check(link.sent == ["n"], "a step with a character in the game goes to MUME: %s" % [link.sent])
+
+func command_checks() -> void:
+	var engine: CommandEngine = app.commands.engine
+	var said: Array[String] = []
+	engine.said.connect(func(text: String, bad: bool) -> void: said.append(("! " if bad else "") + text))
+	engine.run_typed("#help")
+	var page: String = "\n".join(said)
+	var manual: String = ClientDocs.manual()
+	var names: Array[String] = []
+	names.assign(engine.handlers.keys() + CommandEngine.BUILT_INS.keys())
+	for command: String in names:
+		check(("#" + command) in page, "#%s is on #help's page (group %s)" % [command, engine.groups.get(command, "Rules")])
+		check(("`#%s`" % command) in manual, "#%s is in the manual's list" % command)
+	for listed: RegExMatch in RegEx.create_from_string("`#([a-z]+)`").search_all(manual.get_slice("## 14.", 1).get_slice("## 15.", 0)):
+		check(listed.get_string(1) in names, "the manual's #%s is a command" % listed.get_string(1))
+	for command: String in names:
+		if command in OPENS_OUTSIDE:
+			continue
+		for args: String in [""] + Array(COMMAND_ARGS.get(command, ["nope"])):
+			var line: String = ("#%s %s" % [command, args]).strip_edges()
+			said.clear()
+			link.sent.clear()
+			var errors: int = _script_errors.count
+			engine.run_typed(line)
+			await process_frame
+			check(_script_errors.count == errors, "%s runs with no script error" % line)
+			_script_errors.count = errors
+			check(not link.sent.any(func(text: String) -> bool: return text.begins_with("#")), "%s sends no client command to MUME: %s" % [line, link.sent])
+			if args == "scripts/probe.gd":
+				check(said.size() == 1 and said[0].begins_with("! "), "rules are never written as a script: %s" % [said])
+			if args == "nope":
+				check(link.sent.is_empty(), "%s, a word it does not know, sends nothing: %s" % [line, link.sent])
+				if command in ["way", "edit"]:
+					check(said.size() == 1 and said[0].begins_with("! "), "%s says so: %s" % [line, said])

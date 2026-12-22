@@ -489,6 +489,7 @@ class GemRing(unittest.TestCase):
 
     def test_a_towns_ring_stands_no_mounds_where_its_dike_is_stated(self):
         import numpy as np
+
         from bake.side_pieces import side_pieces as sp
         ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
         line = sp.Geo("a:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course("a:north|", 1, 3.2))
@@ -498,6 +499,7 @@ class GemRing(unittest.TestCase):
 
     def test_a_hedge_stands_on_the_inner_lip_of_its_ditch(self):
         import numpy as np
+
         from bake.side_pieces import side_pieces as sp
         from bake.sockets import socket_fit
         for turn, scale, width in ((0.0, 1.0, 1.2), (0.0, 1.0, 3.5), (90.0, 1.0, 1.2), (30.0, 1.0, 1.2), (0.0, 0.8, 1.2)):
@@ -512,7 +514,7 @@ class GemRing(unittest.TestCase):
                 self.assertLess(lines[side], plain[side])
                 out = ring.GEM_SIDES[side]
 
-                def level(distance, along):
+                def level(distance, along, out=out, to_world=to_world, ground=ground):
                     x, y = to_world(out[0] * distance - out[1] * along, out[1] * distance + out[0] * along)
                     return float(ground.at(np.array([x]), np.array([y]))[0])
                 for along in (-2.0, 0.0, 3.0):

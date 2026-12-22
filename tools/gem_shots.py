@@ -167,14 +167,13 @@ def perimeter(row, plates, pair):
             raise ValueError(f"{room} needs one approach and its matching opening")
         gate = gates[0]
         sides = ditch.get("side", [])
-        if gate["side"] in ([sides] if isinstance(sides, str) else sides):
-            if not any(side == gate["side"] and lo < gate["offset"] < hi for side, lo, hi in ditch.get("gaps", [])):
-                raise ValueError(f"{room} has no crossing at its opening")
+        if gate["side"] in ([sides] if isinstance(sides, str) else sides) and not any(side == gate["side"] and lo < gate["offset"] < hi for side, lo, hi in ditch.get("gaps", [])):
+            raise ValueError(f"{room} has no crossing at its opening")
         middle = plates.get(room, {}).get("middle")
         if not middle:
             raise ValueError(f"{room} has no measured approach position")
         points.append(middle)
-    if math.dist([(x + y) / 2 for x, y in zip(*points)], row["centre"]) >= .05:
+    if math.dist([(x + y) / 2 for x, y in zip(*points, strict=False)], row["centre"]) >= .05:
         raise ValueError("approaches do not centre the orbit on this exterior")
     size = 2 * max(row["half"]) + 8
     return [f"ring-{angle}:{a}:orbit:{angle}:0.52:{size:.1f}:{b}@0.5" for angle in (0, 90, 180, 270)]

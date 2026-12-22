@@ -803,7 +803,7 @@ static func yard_fence(holder: Node3D, centre: Vector3, normal: Vector3, height:
 			for level: float in [0.17, 0.78, 1.0]:
 				rails.append(Transform3D(face, (top + last) * 0.5 + Vector3.UP * height * level))
 		last = top
-	HouseKitCrown.add_course(holder, "FenceBoards", pales, HouseKitCrown.material_for("boards", "987854"))
+	HouseKitCrown.add_course(holder, "FenceBoards", HouseKitCrown.lapped(pales, normal), HouseKitCrown.material_for("boards", "987854"))
 	HouseKitCrown.add_course(holder, "FencePosts", posts, HouseKitCrown.material_for("oak", "664932"))
 	HouseKitCrown.add_beams(holder, "FenceRails", rails, HouseKitCrown.material_for("oak", "664932"))
 

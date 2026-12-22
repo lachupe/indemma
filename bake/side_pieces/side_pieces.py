@@ -34,7 +34,7 @@ from collections import Counter
 
 import numpy as np
 
-from bake.land import course_heights
+from bake.shared import course_heights
 from bake.inputs import hand_receipts
 from bake.ways import wall_pieces, way_records
 from bake.room_rules import model_doors
@@ -51,6 +51,7 @@ from bake.side_pieces import walk_step
 from bake.side_pieces import way_clear
 from bake.side_pieces.way_clear import NONBLOCK_ROLES
 from bake.side_pieces import support
+from bake.side_pieces import tree_heights
 from bake.side_pieces import side_census as census
 from bake.side_pieces.side_census import exempt_spans
 from bake.side_pieces import side_bodies as sb
@@ -97,15 +98,15 @@ SPEC = {
     "ice": ("ice", 1.4, 1.4, 0.2, 0.5, False, 0xd2d8d6, "ice", 0.5, 0.3, 0.6),
     "snow": ("rock", 1.8, 0.9, 0.2, 0.6, False, 0xa9adb0, "stone", 0.5, 0.3, 0.4),
     "ridge": ("rock", 1.5, 1.0, 0.2, 0.5, False, 0x857f74, "tuft", 0.8, 0.3, 0.8),
-    "steep_hillside": ("thicket", 1.6, 1.2, 0.1, 0.5, False, 0x4d6a3a, "tree", 0.8, 5.0, 0.35),
+    "steep_hillside": ("thicket", 1.6, 1.2, 0.1, 0.5, False, 0x4d6a3a, "tree", 0.8, tree_heights.usual("side_piece_hillside"), 0.35),
     "bank": ("mound", 2.0, 0.7, 0.1, 0.5, False, 0x6b5a45, "tuft", 0.7, 0.3, 0.8),
     "gully": ("mound", 1.8, 0.7, 0.1, 0.5, False, 0x6b5a45, "stone", 0.5, 0.3, 0.7),
     "ditch": ("mound", 1.8, 0.65, 0.1, 0.5, False, 0x6b5a45, "reed", 0.6, 0.35, 0.8),
     "stream_bed": ("stone", 0.9, 0.6, 0.1, 0.5, False, 0x8c8679, "reed", 0.6, 0.4, 0.8),
-    "forest_edge": ("thicket", 1.8, 1.4, 0.1, 0.5, False, 0x3f6232, "tree", 0.8, 5.5, 0.4),
+    "forest_edge": ("thicket", 1.8, 1.4, 0.1, 0.5, False, 0x3f6232, "tree", 0.8, tree_heights.usual("side_piece_wood_edge"), 0.4),
     "deadfall": ("log", 2.8, 0.9, 0.1, 0.3, True, 0x6a5238, "mound", 1.2, 0.4, 0.5),
     "bramble": ("thicket", 1.8, 1.6, 0.1, 0.5, False, 0x4a5a2c, "tuft", 0.7, 0.3, 0.6),
-    "lone_tree": ("tree", 1.0, 7.0, 0.05, 0.3, False, 0x5a4a30, "mound", 1.4, 0.8, 1.2),
+    "lone_tree": ("tree", 1.0, tree_heights.usual("side_piece_lone"), 0.05, 0.3, False, 0x5a4a30, "mound", 1.4, 0.8, 1.2),
     "reed_bed": ("reed", 1.3, 1.9, 0.1, 0.5, False, REED_GREEN, "tuft", 0.6, 0.3, 0.6),
     "marsh_pool": ("reed", 1.3, 1.9, 0.1, 0.5, False, REED_GREEN, "tuft", 0.6, 0.3, 0.6),
     "tussock": ("tuft", 1.1, 0.4, 0.1, 0.5, False, SEDGE, "tuft", 0.5, 0.25, 0.3),
@@ -385,7 +386,7 @@ def lay_course(g, rng, kind, u0, u1, role="core", raw=False):
     if kind == "lone_tree":
         uc = (u0 + u1) / 2.0
         tree = make(g, rng, kind, "hero", uc, 1.0, g.centre(uc))
-        tree.h = rng.uniform(6.0, 10.0)
+        tree.h = tree_heights.draw("side_piece_lone", rng)
         out.append(tree)
         for i in range(4):
             out.extend([make(g, rng, "bramble", "small", max(0.4, min(g.L - 0.4, uc + rng.uniform(-1.8, 1.8))), 1.3, g.centre(uc) + rng.uniform(-1.0, 1.0))])
@@ -2096,8 +2097,8 @@ def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False, 
 
 def release(map_path, in_dir, out_dir, overlays_dir, stage_name, log=print):
     """Release step 7s: the side stage over the world in `in_dir` and world.json, surface.json and the edge table from the piece store (world_io.given_of(); extras(), its checks stop the step), the keys from the piece store, the way
-    walls put there; side_pieces.bin, side_ways.json.gz and frame_land.bin written into `out_dir`, and hand_receipts.json: the world bake's
-    receipt book (hand_receipts.book_of()) with the hand lines' sides answered in it; each tile's pieces put in the store
+    walls put there; side_pieces.bin, side_ways.json.gz and frame_land.bin written into `out_dir`; the world bake's receipt book
+    (hand_receipts.book_of()) with the hand lines' sides answered in it put for step 8w; each tile's pieces put in the store
     (bake/side_pieces/tile_pieces.py, what step 8c reads)."""
     from bake.side_pieces import side_keys, tile_pieces
     from bake.shared import world_io
@@ -2110,9 +2111,9 @@ def release(map_path, in_dir, out_dir, overlays_dir, stage_name, log=print):
         given = world_io.given_of(reader, stage_name, (world_io.META, world_io.SURFACE, world_io.EDGES))
         text, written = extras(map_path, in_dir, overlays_dir, book, memo, path, into=out_dir, given=given)
         tile_pieces.put(memo.store, written, tile_pieces.Land.of_folder(world_io.WorldFolder(in_dir, given=given)))
+        hand_receipts.put_book(memo.store, book, hand_receipts.SIDES)
     finally:
         memo.store.close()
-    hand_receipts.write(out_dir, book)
     log("side pieces: " + text.splitlines()[2] + "\nside pieces (pieces): " + memo.report_line())
 
 

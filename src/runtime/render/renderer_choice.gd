@@ -431,6 +431,7 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 		Engine.max_fps = settle_fps(RenderingServer.get_video_adapter_type())
 	if flagged <= 0.0:
 		RenderScale.choose(host.get_viewport(), settle_scale(RenderingServer.get_video_adapter_type()))
+	AntiAliasing.lay(host.get_viewport(), AntiAliasing.for_run(OS.get_cmdline_user_args()))
 	var method: String = decide(choice, CFG, HELD if saved == "auto" and choice in METHODS else "")
 	if method.is_empty():
 		StartLadder.watch(seen)

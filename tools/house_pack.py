@@ -47,7 +47,7 @@ def differences(want, have):
     mine, theirs = want["layers"], have.get("layers", [])
     if len(mine) != len(theirs):
         out.append("the table has %d layers, the pack %d" % (len(mine), len(theirs)))
-    for at, (a, b) in enumerate(zip(mine, theirs)):
+    for at, (a, b) in enumerate(zip(mine, theirs, strict=False)):
         if a.split()[0] != b.split()[0]:
             out.append("layer %d: the table says %s, the pack %s" % (at, a.split()[0], b.split()[0]))
         elif a != b:

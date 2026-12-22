@@ -377,6 +377,13 @@ static func stand(slot: String, own: String) -> MeshInstance3D:
 	return node
 
 
+static func hang_sign(post: Node3D, emblem: String) -> MeshInstance3D:
+	var board := stand("inn_sign", emblem)
+	board.position = Vector3(0, SignKit.INN_POST_HEIGHT - 0.3, SignKit.POST_WIDTH * 0.5)
+	post.add_child(board)
+	return board
+
+
 static func size_in(row: Dictionary, spec: Dictionary) -> Vector3:
 	var size := point(row, "size")
 	var made := triple(TypedRead.arr(spec, "made"))

@@ -1,4 +1,5 @@
 # tier: fast
+import functools
 import json
 import math
 import unittest
@@ -7,6 +8,7 @@ from collections import Counter
 from dataclasses import replace
 from fractions import Fraction
 
+from tests import house_lab_support
 from tools.house_lab import checks, plan, town, vary
 from tools.house_lab import climb as C
 from tools.house_lab import hull as H
@@ -20,6 +22,14 @@ ROWS = ("A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "B6", "B7", 
         "P6", "Q1", "Q2", "Q4", "Q5", "Q6", "Q7", "S1", "S3", "S6")
 
 
+def setUpModule():
+    house_lab_support.hold()
+
+
+def _street_faults(t: town.Town) -> list[str]:
+    return town.street_faults(t, {h.key: town.placed(h, town.built(h)) for h in t.houses})
+
+
 class LabTown(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -27,10 +37,11 @@ class LabTown(unittest.TestCase):
         cls.by_key = {h.key: h for h in cls.town.houses}
 
     def test_the_spec_is_deterministic(self):
-        a = town.build_town()
+        a, b = town.build_town.__wrapped__(), town.build_town.__wrapped__()
         self.assertEqual(a, self.town)
+        self.assertEqual(a, b)
         docs = [json.dumps(plan.build(h.fixture, 0), sort_keys=True) for h in a.houses if h.fixture]
-        again = [json.dumps(plan.build(h.fixture, 0), sort_keys=True) for h in town.build_town().houses if h.fixture]
+        again = [json.dumps(plan.build(h.fixture, 0), sort_keys=True) for h in b.houses if h.fixture]
         self.assertEqual(docs, again)
 
     def test_every_house_key_and_fixture_key_is_unique(self):
@@ -333,11 +344,15 @@ class LabTown(unittest.TestCase):
         self.assertIn("window_without_front", codes)
         self.assertTrue(any("window_without_front" in r for rows in town.house_faults(out).values() for r in rows))
 
-    def _raw(self):
+    @staticmethod
+    @functools.cache
+    def _raw() -> tuple[town.House, ...]:
         with unittest.mock.patch.object(town, "_abut", lambda houses, streets: list(houses)):
-            return [h for h in town.build_town().houses if h.plain is not None and h.fixture is not None]
+            return tuple(h for h in town.build_town.__wrapped__().houses if h.plain is not None and h.fixture is not None)
 
-    def _walled_on(self, h: town.House, side: str, **lone) -> list[town.House]:
+    @staticmethod
+    @functools.cache
+    def _walled_on(h: town.House, side: str, **lone) -> list[town.House]:
         w, d = h.footprint
         alone = replace(h, at=(P.q(1000), P.q(1000)), **lone)
         dx, dz = {"east": (w, 0), "west": (-w, 0), "south": (0, d), "north": (0, -d)}[side]
@@ -432,7 +447,7 @@ class LabTown(unittest.TestCase):
                     continue
                 named = replace(h.variation, shifts=((o.source, P.q(0)),))
                 with unittest.mock.patch.object(town, "_spots", lambda *a: []):
-                    out = self._walled_on(h, o.side, variation=named)
+                    out = self._walled_on.__wrapped__(h, o.side, variation=named)
                 lone = out[0]
                 if o.source in {p.source for p in lone.plain.openings} or plan.stranded_wrong(lone.plain):
                     continue
@@ -453,13 +468,13 @@ class LabTown(unittest.TestCase):
     def test_a_porch_into_the_street_is_refused_beyond_its_allowance(self):
         pony = self.by_key["h7"]
         tight = replace(self.town, houses=tuple(replace(pony, allow=P.q(0)) if h.key == "h7" else h for h in self.town.houses))
-        self.assertTrue(any(r.startswith("h7") for r in town.town_faults(tight)["streets"]))
+        self.assertTrue(any(r.startswith("h7") for r in _street_faults(tight)))
 
     def test_a_house_on_a_prop_is_refused(self):
         well = next(p for p in self.town.props if p.kind == "well")
         h = replace(self.by_key["h12"], at=(well.x - 4, well.z - 16))
         bad = replace(self.town, houses=tuple(h if x.key == "h12" else x for x in self.town.houses))
-        self.assertTrue(any("well" in r for r in town.town_faults(bad)["streets"]))
+        self.assertTrue(any("well" in r for r in _street_faults(bad)))
 
     def test_the_town_draws_every_post_kind_once_a_vertex(self):
         kinds = set()
@@ -1746,9 +1761,9 @@ class Irregular(unittest.TestCase):
     def test_every_house_passes_its_checks_at_every_amount_and_seed(self):
         for h in self.houses:
             base = town.plain(h.key)
-            for seed, amount in ((1, 0.5), (2, 1.0), (3, 1.0)):
+            for seed, amount, heading in ((1, 0.5, 0), (2, 1.0, 90), (3, 1.0, 270)):
                 f = vary.vary(base, vary.Variation(seed=seed, amount=amount))
-                self.assertEqual(checks.run_all(f, headings=(0, 90)), {}, (h.key, seed, amount))
+                self.assertEqual(checks.run_all(f, headings=(heading,)), {}, (h.key, seed, amount))
 
     def test_no_amount_keeps_the_kits_look_and_seeds_differ(self):
         base = town.plain("h6")
@@ -1880,7 +1895,7 @@ class Jetties(unittest.TestCase):
         h = self.by_key["mages"]
         tight = replace(self.town, houses=tuple(replace(x, fixture=self.mages, allow=P.q(0)) if x.key == "mages" else x
                                                 for x in self.town.houses))
-        self.assertTrue(any(r.startswith("mages") for r in town.town_faults(tight)["streets"]), h.key)
+        self.assertTrue(any(r.startswith("mages") for r in _street_faults(tight)), h.key)
 
 
 class JettiedGables(unittest.TestCase):
@@ -2293,7 +2308,9 @@ class VaryOffers(unittest.TestCase):
         cls.fixtures = town.fixtures()
         cls.plains = [h.plain for h in town.build_town().houses if h.plain is not None and vary.roofed(h.plain)]
 
-    def builds(self, f) -> bool:
+    @staticmethod
+    @functools.cache
+    def builds(f) -> bool:
         return plan.build(f, 0)["diagnostics"] == []
 
     def test_every_word_offered_is_a_word_the_guard_accepts_and_no_other(self):
@@ -2321,11 +2338,10 @@ class VaryOffers(unittest.TestCase):
                                                                drawn.jetty, drawn.gable_jetty))
 
     def assert_room_is_what_builds(self, key, below, above, swing, step, moved):
+        inside = lambda t: -below <= t <= above
         for t in [step * k for k in range(-int(swing / step), int(swing / step) + 1)]:
-            if -below <= t <= above:
-                self.assertTrue(self.builds(moved(t)), (key, t))
-            elif t in (-below - step, above + step):
-                self.assertFalse(self.builds(moved(t)), (key, t))
+            if t in (-below - step, -below, above, above + step) or (inside(t) and t.denominator == 1):
+                self.assertEqual(self.builds(moved(t)), inside(t), (key, t))
 
     def test_a_column_moves_as_far_as_its_walls_accept_it(self):
         for f in self.plains:

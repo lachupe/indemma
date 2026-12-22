@@ -274,12 +274,17 @@ func seat_mouth_of(mouth: Dictionary, dims: Vector2 = Vector2.ONE) -> bool:
 	position = Vector3(position.x + shift.x / maxf(dims.x, 0.01), -float(mouth.get("sink", 0.0)), position.z + shift.z / maxf(dims.y, 0.01))
 	return true
 
+static func mouth_word(seats: Variant, face_row: Dictionary) -> String:
+	if not seats is Dictionary:
+		return ""
+	var key: String = "%s:%s" % [TypedRead.text(face_row, "room"), TypedRead.text(face_row, "dir")]
+	return TypedRead.text(TypedRead.dict(TypedRead.dict(seats as Dictionary, CaveMouth.DRAWN), key), "drawn")
+
 static func mouth_of_seats(seats: Variant, face_row: Dictionary) -> Dictionary:
 	if not seats is Dictionary:
 		return {}
 	var key: String = "%s:%s" % [str(face_row.get("room", "")), str(face_row.get("dir", ""))]
-	var drawn_row: Variant = ((seats as Dictionary).get(CaveMouth.DRAWN, {}) as Dictionary).get(key)
-	if not drawn_row is Dictionary or str((drawn_row as Dictionary).get("drawn", "")) != "pocket":
+	if mouth_word(seats, face_row) != "pocket":
 		return {}
 	var frame_row: Variant = ((seats as Dictionary).get("frames", {}) as Dictionary).get(key)
 	if not frame_row is Dictionary:
@@ -319,6 +324,10 @@ static func opening_of_seats(row_in: Dictionary, f: String, seats: Variant) -> D
 	var said: Array = leaf.get("size", []) if leaf.get("size") is Array else []
 	var width: float = float(said[0]) if said.size() == 2 else float(window.get("width", 1.4))
 	var height: float = float(said[1]) if said.size() == 2 else float(window.get("height", 2.4))
+	var hole: Vector2 = CaveMouth.knob_opening(mouth_word(seats, face_row))
+	if hole != Vector2.ZERO:
+		width = hole.x
+		height = hole.y
 	var course_h: float = course_height(face_row)
 	if not is_nan(course_h):
 		height = minf(height, course_h)

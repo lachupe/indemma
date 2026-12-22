@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/combat_smoke.gd"
 
 var PATH: String = test_path("step-sounds-smoke.cfg")

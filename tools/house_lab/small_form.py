@@ -53,7 +53,7 @@ def _solid(row: dict) -> list[list[list[float]]]:
     for face in faces:
         corners = []
         for at in face:
-            if not corners or max(abs(a - b) for a, b in zip(placed[at], corners[-1])) > 1e-6:
+            if not corners or max(abs(a - b) for a, b in zip(placed[at], corners[-1], strict=False)) > 1e-6:
                 corners.append(placed[at])
         if len(corners) > 2 and corners[0] == corners[-1]:
             corners.pop()

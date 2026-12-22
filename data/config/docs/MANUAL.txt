@@ -3,8 +3,9 @@
 This is the player's manual for the client's own rule language: the aliases, keys, variables, actions and buttons that
 you write in plain text files. Every example fenced as `client` (a file's lines) or `typed` (lines typed into the
 command line, followed by a `sent` fence with what goes to MUME) is run by a test of the game, so what you read here is
-what the client does. Fences marked `text` are notes, output or plans and are not run. In the game, `#help` lists the
-client commands and `#help GROUP` shows one group.
+what the client does. Fences marked `script` are GDScript files and are run too (section 12). Fences marked `text` are
+notes, output or plans and are not run. In the game, `#help` lists the client commands, `#help GROUP` shows one group
+and `#help COMMAND` one command. Section 14 names them all.
 
 ## 1. Where the rules live
 
@@ -17,6 +18,7 @@ config/
   core.txt           yours: what holds for all your characters
   characters/NAME.txt  yours: one character's own lines
   include/NAME.txt   yours: pieces you share between files, if any
+  scripts/NAME.gd    yours: GDScript run by #script NAME, if you switch scripts on (section 12)
   MANUAL.md  CONVERT.md   this manual and the prompt that lets an AI convert another client's config
 ```
 
@@ -38,7 +40,7 @@ copied once when you set a character up, and from then on the copy is yours.
 ## 2. The shape of a file
 
 - One rule a line, in the order you like. A rule starts with `#`, a verb, a space: `#alias`, `#bind`, `#var`,
-  `#action`, `#gag`, `#button`, `#list`, `#include`.
+  `#action`, `#gag`, `#level`, `#mark`, `#reaction`, `#button`, `#list`, `#include`.
 - A comment is a line that starts with `# ` (hash, space) or is only `#`; a blank line is ignored. A rule line starts
   `#` directly followed by the verb, so `#alias` is a rule and `# alias` is a comment.
 - Sections are comment headings you write yourself (`# --- Fight`). The client never reorders them.
@@ -58,7 +60,8 @@ copied once when you set a character up, and from then on the copy is yours.
 A line you type, or the body of a rule, is a list of commands:
 
 - `;` separates commands: `say a;say b` sends two commands. `\;` is a literal semicolon.
-- A word that does not start with `#` is sent to MUME. A word that starts with `#` is a client command.
+- A word that does not start with `#` is sent to MUME. A word that starts with `#` is a client command and never goes
+  to MUME: one the client does not know stops the line with a notice, and a typed `# comment` does nothing.
 - `{ ... }` groups text so that a `;` inside it does not split it, and so that a client command keeps what it was
   given as written. Braces nest. `\{` and `\}` are literal braces.
 - A rule runs at most 64 commands from one line and nests at most 16 deep; more stops with a notice.
@@ -136,7 +139,8 @@ How the editors treat a block, and what the file keeps:
 - A `{` that is never closed is reported (`never closed`) with the row it starts on, and the file is read as before:
   that row alone is the rule and the rows below it are read as their own rules.
 
-Conditions, loops and timers inside a block are planned (section 12); a block's body is passed on as written.
+Conditions, loops and timers inside a block are planned (section 13); a block's body is passed on as written. A script
+(section 12) has all three today.
 
 ## 5. Aliases
 
@@ -188,7 +192,7 @@ as written until it is run.
 to a command; the shipped ones are in `config/system/keys.txt` and yours win over them.
 
 ```client
-#bind F1=#slot 1
+#bind 1=#slot 1
 #bind line:Ctrl+K=#edit clear
 #bind Mouse 4=#camera pan
 #bind Double Left on mob=#target $mob
@@ -207,7 +211,8 @@ to a command; the shipped ones are in `config/system/keys.txt` and yours win ove
   You can bind `#camera zoom-in` and `#camera zoom-out` to keys as well as the wheel.
 - `press:KEY`, `release:KEY` and `hold:KEY` say when it runs. Without a prefix, a key runs on press, or on release
   when a combo such as `W+E` names it.
-- `#unbind INPUT` silences the input even if it has a shipped default. An empty binding does the same.
+- `#unbind INPUT` silences the input even if it has a shipped default, in the character's file where the character
+  binds it, else in core.txt. An empty binding does the same.
 
 ## 8. Actions and gags
 
@@ -217,7 +222,8 @@ to a command; the shipped ones are in `config/system/keys.txt` and yours win ove
 - `^` first in the pattern means the line must start with it; without it the pattern may stand anywhere in the line.
 - `\x` is the character x itself (`\$1`, `\&`, `\^`, `\\`, and `\=` for an equals sign in the pattern).
 - `$0` is the whole line. Everything else is the text itself, case and all.
-- `>label` names the action: `>-label` writes it switched off, `#action +label` and `#action -label` switch it.
+- `>label` names the action: `>-label` writes it switched off, `#action +label` and `#action -label` switch it. A rule
+  with no label is written switched off with `>-` alone: `#action >- PATTERN=COMMANDS`.
 
 ```client
 #action >hunger ^You are hungry.=eat bread
@@ -227,10 +233,25 @@ to a command; the shipped ones are in `config/system/keys.txt` and yours win ove
 ```
 
 `#gag [>label] PATTERN` keeps the matching lines out of the Log (the Transcript keeps them). `#action` alone and
-`#gag` alone list them; `#unaction LABEL|PATTERN` and `#ungag LABEL|PATTERN|N` remove them.
+`#gag` alone list them; `#unaction LABEL|PATTERN` and `#ungag LABEL|PATTERN|N` remove them. `#gag +label` and
+`#gag -label` switch a gag, and the three rules below switch the same way.
+
+- `#level [>label] PATTERN=N` gives the matching lines a Log level from 0 to 10 (0 is a gag). `#level KIND=N` does so for
+  a whole kind of message, by its id (`comm.tell`).
+- `#mark [>label] PATTERN=COLOUR [bold] [pulse|notice] [{$1}]` draws the matching lines in a colour (`red`, `green`,
+  `yellow`, `blue`, `magenta`, `cyan`, `white`, `orange` or `#rrggbb`); `{$1}` colours only what `$1` took.
+- `#reaction KIND [level=N] [zone=log|comms|toast] [colour=C] [bold] [pulse|notice] [sound=ID|off]` changes what the
+  client does with a kind of message, and `#reaction KIND off` leaves it out.
+
+```client
+#level >weather ^The wind blows=2
+#mark >mine ^$1 tells you=yellow bold {$1}
+#reaction comm.tell colour=cyan pulse
+```
 
 An action never hears a line your own command produced, and one that fires more than ten times in two seconds is
-switched off for the session (a loop through MUME's reply). Actions and timers run only while you play.
+switched off for the session (a loop through MUME's reply). Actions run only while you play: nothing at the login or
+the account menu fires one.
 
 ## 9. Buttons, lists and slots
 
@@ -246,14 +267,17 @@ switched off for the session (a loop through MUME's reply). Actions and timers r
   Ctrl with a letter sets a variable or a mode (Ctrl+T the target, Ctrl+D the door, Ctrl+W the wimpy, Ctrl+M the mood,
   Ctrl+L the view).
 - `#slot N` presses cell N of the action bar; `#slot N SKILL` or `#slot N NAME=COMMAND` puts a skill, a spell or a
-  command line there; `#unslot N` empties it. The system binds `F1` to `#slot 1`, and your keys follow a cell's content.
+  command line there; `#unslot N` empties it. The slots ship with no key: bind the ones
+  you want (`#bind 1=#slot 1`), and the key stays with the cell whatever you put in it.
+- `#quick LABEL=COMMAND` puts a button on the quick action bar over the slots. It stays until the session ends, or for
+  SECONDS with `-for SECONDS`. Each shows its key; Alt+1 to Alt+6 press them (`#bind Alt+1=#quick 1` as shipped).
 
 ```client
 #button Flee=flee
 #button -icon none Look=look
 #list view=world, log, transcript
 #bind Ctrl+L=#cycle view
-#bind F6=#slot 6
+#bind 6=#slot 6
 ```
 
 ## 10. Importing and exporting
@@ -270,8 +294,8 @@ switched off for the session (a loop through MUME's reply). Actions and timers r
 
 The client has these natively, so a converted setup leaves them out:
 
-- Walking keys (keypad by compass, W A S D by the camera), run/sneak toggles, flee, look and score keys, the action bar's
-  keys (1 to 4, F1 to F10 and F12), the map and its automatic doors (`oe n`, `ce n` and the
+- Walking keys (keypad by compass, W A S D by the camera), run/sneak toggles, flee, look and score keys, F1 to hit
+  the target, F5 to F8 for the current door, the map and its automatic doors (`oe n`, `ce n` and the
   Ctrl+keypad door keys; `$map.door.*` names the doors by the Discovery setting).
 - Targeting: Tab, a click on a figure and `#target` set `$target`; the figures, group, health and mood bars, the
   prompt's numbers and the character sheet are read from MUME's own data and shown by windows.
@@ -281,7 +305,73 @@ The client has these natively, so a converted setup leaves them out:
   script is not converted.
 - The system aliases `oe` and `ce` open and close a door. A new core adds `gt` for group chat.
 
-## 12. Planned, not built yet
+## 12. Scripts
+
+What the rules cannot say, a script can: `#script NAME ARGS` runs the file `config/scripts/NAME.gd`, written in GDScript,
+the language of the Godot engine the game is made with. `#gd EXPRESSION` runs one line at once and shows its value.
+
+**A script can do anything your account can do on this computer**: read and delete files, open programs, reach the
+network. So scripts are off until you switch them on, by typing `#script on` or with Settings > Profiles & Data >
+Player scripts. Run only what you wrote or have read. No key, alias, action or file can switch them on, and an include
+file, a file read with `#import` and an imported AI reply may not hold `#script` or `#gd` at all: such a rule is left
+out with a notice. Your own core.txt and character files may (`#bind F9=#script greet $target`).
+
+```script
+func run(args):
+	send("say Hello, " + args[0])
+	show("Hit points: " + value("gmcp.Char.Vitals.hp"))
+```
+
+`run` is called with the words after the name; `func run():` takes none. A file that names nothing to extend extends
+`ClientScript`, which gives it:
+
+```text
+send(TEXT)               a line to MUME, as it is
+command(LINE)            a line as you would type it: aliases, # commands, ;
+show(WHAT)               a line for you alone
+value(NAME)              a variable as text: "target", "gmcp.Char.Vitals.hp", "map.door.north" ("" when unknown)
+set_value(NAME, VALUE)   sets a variable, for this session
+gmcp(PACKAGE)            a whole package of the game's data: gmcp("Room.Info")["name"] (null when none came)
+on_line(FUNC)            FUNC(line) for every line of MUME's
+on_gmcp(PACKAGE, FUNC)   FUNC(data) each time the package comes
+after(SECONDS, FUNC)     FUNC() once, later
+every(SECONDS, FUNC)     FUNC() again and again
+await wait(SECONDS)      goes on after that time
+tree()                   Godot's scene tree: the whole running game
+stop()                   ends the script
+```
+
+```script
+func run():
+	on_line(heard)
+	on_gmcp("Char.Vitals", hurt)
+	every(60.0, remind)
+	await wait(2.0)
+	show("Watching.")
+
+func heard(line):
+	if line.begins_with("You are hungry"):
+		show("Eat something.")
+
+func hurt(vitals):
+	if int(vitals.get("hp", 100)) < 20:
+		command("#show banner Low on hit points!")
+
+func remind():
+	show("Another minute.")
+```
+
+- A script that listens or waits goes on until `#script stop NAME`, `#script stop` (all of them), `#script off` or the
+  end of the connection. Started again, it replaces itself, read afresh from its file.
+- `#script` alone lists your scripts and which run. What goes wrong is shown with its file and line, and a script that
+  fails is stopped.
+- Scripts together send at most 20 lines and commands a second; more stops the one that sent them. A script that never gives back
+  control (`while true` with no `await`) freezes the game.
+- `#gd` keeps its text as written: use `value("target")`, not `$target`. Several statements go in braces:
+  `#gd {var n = 3; send("say %d" % n)}`.
+- MUME's own rules on automation hold for scripts as for actions: keeping to them is up to you.
+
+## 13. Planned, not built yet
 
 These are designed and not part of the client yet; do not rely on them, and do not write them in a file:
 
@@ -289,15 +379,30 @@ These are designed and not part of the client yet; do not rely on them, and do n
 #if (EXPR) COMMAND / #else COMMAND     conditions, and (EXPR) as a value: #var n=($n + 1)
 #in LABEL (MS) COMMAND, #at LABEL (HH:MM:SS) COMMAND     timers
 #event >label NAME=COMMANDS            rules for typed events and GMCP packages, fields as $event.FIELD
-#level PATTERN=N, #mark PATTERN=COLOUR, #reaction ID ...   Log levels, highlights, shipped reactions as rule lines
 ```
 
 When they land, a block (section 4) will hold them; the multi-line reader already takes the braces of any such rule.
-Until then the way to say "only when" is a separate action or alias per case.
+Until then the way to say "only when" is a separate action or alias per case, or a script.
 
-## 13. Limits to remember
+## 14. Every client command
+
+`#help COMMAND` says how each is written (`#help #rules` where a page has the same name).
+
+- **Rules:** `#alias` `#unalias` `#var` `#unvar` `#bind` `#unbind` `#list` `#button` `#unbutton` `#action` `#unaction`
+  `#gag` `#ungag` `#level` `#unlevel` `#mark` `#unmark` `#reaction` `#unreaction` `#include` `#uninclude` `#import`
+  `#export` `#reload` `#rules` `#help`
+- **Text:** `#print` `#show` `#prompt` `#send` `#edit` `#complete` `#socials`
+- **Things:** `#select` `#target` `#card` `#examine` `#take` `#way` `#assist` `#rescue` `#change` `#cycle` `#stat`
+- **Moving:** `#walk` `#ghost` `#aim` `#goto` `#travel`
+- **Camera:** `#view` `#turn` `#camera` `#pointer`
+- **Windows:** `#window` `#mode` `#comms` `#peek` `#menu` `#dismiss` `#leave` `#back`
+- **Slots and group:** `#slot` `#unslot` `#quick` `#unquick` `#calls`
+- **Sound, scripts, project:** `#audio` `#script` `#gd` `#createticket`
+- **For the developers:** `#dev` `#collect` `#scouting` `#loadmap` `#savemobs`
+
+## 15. Limits to remember
 
 - One rule a line, or one balanced `{ ... }` block.
-- Names: letters, digits, `_`, `.`, `-`; a label is at most 16 letters and has none of `= { } ;`.
-- Include file names are small letters, digits, `-` and `_`, and start with a letter.
-- The client never runs a script from a file: a file holds rules only.
+- Names: letters, digits, `_`, `.`, `-`; a button's label is at most 16 letters and has none of `= { } ;`.
+- Include file names are small letters, digits, `-` and `_`, and start with a letter. Script names too.
+- A rules file holds rules only. A script is its own file, started by you.

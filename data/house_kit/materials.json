@@ -17,13 +17,13 @@
     {"id": "old_planks_02", "mean": "968a7c", "from": "polyhaven", "url": "https://polyhaven.com/a/old_planks_02", "fetched": "2026-12-22", "make": {"contrast": 1.3, "saturation": 0.8, "mean": "968a7c", "rough": [0.5, 1.0]}},
     {"id": "weathered_brown_planks", "mean": "cfc9c0", "from": "polyhaven", "url": "https://polyhaven.com/a/weathered_brown_planks", "fetched": "2026-12-22", "make": {"contrast": 0.8, "saturation": 0.4, "mean": "cfc9c0", "rough": [0.6, 1.0]}},
     {"id": "Planks037A", "mean": "513f2f", "from": "ambientcg", "url": "https://ambientcg.com/view?id=Planks037A", "fetched": "2026-12-22", "make": {"rough": [0.4, 1.0]}},
-    {"id": "roof_slates_02", "mean": "857564", "from": "polyhaven", "url": "https://polyhaven.com/a/roof_slates_02", "fetched": "2026-12-22", "make": {"mean": "857564", "rough": [0.6, 1.0]}},
+    {"id": "roof_slates_02", "mean": "857564", "from": "polyhaven", "url": "https://polyhaven.com/a/roof_slates_02", "fetched": "2026-12-22", "make": {"joints": 0.15, "heal": [[0.25, 0.975, 0.06, 0.62, 0.5904]], "even": 1.0, "hue": 0.7, "patch": 0.03, "contrast": 0.8, "mean": "857564", "rough": [0.6, 1.0]}},
     {"id": "roof_slates_03", "mean": "706e68", "from": "polyhaven", "url": "https://polyhaven.com/a/roof_slates_03", "fetched": "2026-12-22", "make": {"top": 0.0654, "rough": [0.5, 1.0]}},
     {"id": "medieval_blocks_03", "mean": "aaa69c", "from": "polyhaven", "url": "https://polyhaven.com/a/medieval_blocks_03", "fetched": "2026-12-22", "make": {"saturation": 0.6, "mean": "aaa69c", "rough": [0.7, 1.0]}},
-    {"id": "castle_wall_slates", "mean": "98948c", "from": "polyhaven", "url": "https://polyhaven.com/a/castle_wall_slates", "fetched": "2026-12-22", "make": {"contrast": 0.85, "saturation": 0.45, "mean": "98948c", "rough": [0.7, 1.0]}},
+    {"id": "castle_wall_slates", "mean": "80766a", "from": "polyhaven", "url": "https://polyhaven.com/a/castle_wall_slates", "fetched": "2026-12-22", "make": {"even": 0.8, "patch": 0.05, "joints": 0.12, "open": 0.88, "contrast": 0.7, "saturation": 0.8, "mean": "80766a", "rough": [0.7, 1.0]}},
     {"id": "medieval_red_brick", "mean": "7f6859", "from": "polyhaven", "url": "https://polyhaven.com/a/medieval_red_brick", "fetched": "2026-12-22", "make": {"saturation": 0.8, "rough": [0.7, 1.0]}},
     {"id": "clay_roof_tiles_03", "mean": "835c4c", "from": "polyhaven", "url": "https://polyhaven.com/a/clay_roof_tiles_03", "fetched": "2026-12-22", "make": {"saturation": 0.65, "rough": [0.6, 1.0]}},
-    {"id": "Rock022", "mean": "666663", "from": "ambientcg", "url": "https://ambientcg.com/view?id=Rock022", "fetched": "2026-12-22", "make": {"rough": [0.6, 1.0]}},
+    {"id": "Rock022", "mean": "847b6e", "from": "ambientcg", "url": "https://ambientcg.com/view?id=Rock022", "fetched": "2026-12-22", "make": {"even": 0.9, "open": 0.88, "contrast": 0.8, "mean": "847b6e", "rough": [0.6, 1.0]}},
     {"id": "Ground103", "mean": "7c6a53", "from": "ambientcg", "url": "https://ambientcg.com/view?id=Ground103", "fetched": "2026-12-22"},
     {"id": "ThatchedRoof002A", "mean": "7b6f5b", "from": "ambientcg", "url": "https://ambientcg.com/view?id=ThatchedRoof002A", "fetched": "2026-12-22", "make": {"joints": 0.04, "heal": [[0.375, 0.24, 0.13, 0.6, 0.83], [0.881, 0.563, 0.07, 0.7, 0.68]], "even": 1.0, "hue": 1.0, "patch": 0.015, "contrast": 2.6, "saturation": 0.8, "mean": "7c6f5a", "rough": [0.8, 1.0]}}
   ],
@@ -41,7 +41,7 @@
     "tile": {"layer": "clay_roof_tiles_03", "metres": 2.6, "tint": "e8dcd0", "rough": 0.9, "bump": 1.1, "coat": 0.4, "courses": true},
     "thatch": {"layer": "ThatchedRoof002A", "metres": 3.4, "tint": "ffffff", "rough": 1.0, "bump": 0.8, "coat": 0.4, "courses": true},
     "thatch_comb": {"layer": "ThatchedRoof002A", "metres": 2.6, "tint": "f4ecdc", "rough": 1.0, "bump": 0.9, "coat": 0.4, "courses": true},
-    "rock": {"layer": "Rock022", "metres": 3.0, "tint": "b8b4ac", "rough": 0.95, "bump": 1.4, "coat": 0.5},
+    "rock": {"layer": "Rock022", "metres": 3.0, "tint": "f0ece4", "rough": 0.95, "bump": 1.4, "coat": 0.5},
     "earth": {"layer": "Ground103", "metres": 3.0, "tint": "ffffff", "rough": 1.0, "bump": 0.8, "coat": 0.72},
     "clay": {"layer": "worn_mossy_plasterwall", "metres": 2.6, "tint": "d8c298", "rough": 0.96, "bump": 0.9, "coat": 0.35},
     "mud_brick": {"layer": "medieval_red_brick", "metres": 2.0, "tint": "d8c0a0", "rough": 0.95, "bump": 1.1, "coat": 0.4},
@@ -58,7 +58,7 @@
   },
   "variation": {"house": 0.07},
   "shades": {
-    "wall": [1.0, 0.76], "wall_half": [1.0, 0.76], "plain_end": [1.0, 0.76], "plinth": [0.6, 0.94], "storey_course": [0.9, 0.74]
+    "wall": [1.0, 0.76], "wall_half": [1.0, 0.76], "plain_end": [1.0, 0.76], "plinth": [0.78, 0.94], "storey_course": [0.9, 0.74]
   },
   "marks": {
     "sill_streak": {"kind": "streak", "colour": "3a3228", "strength": 0.45},

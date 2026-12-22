@@ -189,7 +189,7 @@ class ModelFaces(unittest.TestCase):
             {"rooms": ["7"], "model": self.CABIN, "front": {"room": "7", "dir": "west", "to": "9", "door": True}}]})
         west = faces.of("7:west|9:east", {"room": "7", "dir": "west"})
         north = faces.of("7:north|6:south", {"room": "7", "dir": "north"})
-        self.assertEqual((west["face"], north["face"]), ("front", "right"), "the record's front, the model's +X to its east")
+        self.assertEqual((west["face"], north["face"]), ("front", "left"), "the record's front; with +Z turned west the model's +X points south")
         self.assertEqual((west["leaf"], north["leaf"]), (True, False), "the cabin's leaf is on its front only (measured)")
         self.assertEqual(faces.of("7:west|9:east", {"room": "9", "dir": "east"})["face"], "front", "the far face meets the same model face")
 

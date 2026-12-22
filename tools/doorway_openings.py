@@ -53,15 +53,14 @@ def patterns():
     return tuple("%s/%s.glb" % (pack, file) for pack in wall_kits.packs().values() for file in wall_kits.way_files().values()) + KIT_PATTERNS
 
 
-def triangles(path, only=""):
-    """Every triangle of the .glb at `path`, in the model's own frame, [n, 3, 3]; of the node named `only` (and its children) where given,
-    in that node's own frame."""
+def reader(path):
+    """The glTF document of the .glb at `path`, its accessor reader and its node-transform reader."""
     with open(path, "rb") as handle:
         data = handle.read()
     size = struct.unpack_from("<I", data, 12)[0]
     doc = json.loads(data[20:20 + size])
     at = 20 + size
-    blob = data[at + 8: at + 8 + struct.unpack_from("<I", data, at)[0]]
+    blob = data[at + 8: at + 8 + struct.unpack_from("<I", data, at)[0]] if len(data) > at + 8 else b""
 
     def accessor(i, comps):
         acc = doc["accessors"][i]
@@ -85,6 +84,13 @@ def triangles(path, only=""):
         out[:3, 3] = node.get("translation", [0.0, 0.0, 0.0])
         return out
 
+    return doc, accessor, local
+
+
+def triangles(path, only=""):
+    """Every triangle of the .glb at `path`, in the model's own frame, [n, 3, 3]; of the node named `only` (and its children) where given,
+    in that node's own frame."""
+    doc, accessor, local = reader(path)
     out = []
     stack = [(i, np.eye(4)) for i in doc["scenes"][doc.get("scene", 0)]["nodes"]]
     if only:

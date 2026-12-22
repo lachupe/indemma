@@ -29,7 +29,6 @@ from __future__ import annotations
 
 import argparse
 import collections
-import datetime
 import gzip
 import json
 import os
@@ -276,7 +275,7 @@ def build(map_path, edges=None, hand=None, mm=None, reading=None):
             sites[rec["space"]] = got
         else:
             undecided[rec["space"]] = guess
-    document = {"schema": 1, "made": datetime.date.today().isoformat(), "tool": "bake/planes/sites.py",
+    document = {"schema": 1, "tool": "bake/planes/sites.py",
                 "what": "per space with a way in, its sites (hand > reading > rule); `undecided`: the rule's doubtful rows no hand "
                         "or reading settles",
                 "census": census(sites, undecided), "hand_problems": problems,

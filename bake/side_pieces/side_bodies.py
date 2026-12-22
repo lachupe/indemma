@@ -19,11 +19,12 @@ import math
 import random
 import re
 
-from bake.land import course_heights
+from bake.shared import course_heights
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.inputs import sky as room_sky
 from bake.side_pieces import gap_rule
+from bake.side_pieces import tree_heights
 from bake.side_pieces import walk_step
 from bake.shared import code_ran
 
@@ -120,7 +121,7 @@ def trees(sp, g, rng, band_lo, band_hi, per_area=TREE_AREA):
         u = rng.uniform(0.4, g.L - 0.4)
         v = rng.uniform(band_lo, band_hi)
         t = sp.make(g, rng, "lone_tree", "small", u, 1.0, v)
-        t.h = rng.uniform(5.5, 9.0)
+        t.h = tree_heights.draw("side_piece_wood", rng)
         out.append(t)
     return out
 

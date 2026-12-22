@@ -127,6 +127,24 @@ class Tier(unittest.TestCase):
                          "machinery: quick_gate.sh")
         self.assertEqual(preflight.classify("def test_sum(self): self.assertEqual(1 + 1, 2)", names), "no data")
 
+    def test_before_a_bake_every_module_without_a_baked_world_runs(self):
+        wide = set(preflight.modules(names=self.names, bake=True))
+        self.assertLessEqual(set(self.tier), wide)
+        for module, why in preflight.classes(names=self.names).items():
+            with open(os.path.join(ROOT, "tests", module), encoding="utf-8") as handle:
+                world = "# reads: world" in handle.read().splitlines()
+            self.assertFalse(world and module in wide, module)
+            if why == "no data" or (why.startswith("baked: ") and not world):
+                self.assertIn(module, wide)
+
+    def test_no_module_waits_for_a_baked_world_it_never_names(self):
+        self.assertEqual(preflight.declared_in_vain(names=self.names), [], "take `# reads: world` out: the module then runs before the bake")
+        with tempfile.TemporaryDirectory() as folder:
+            for name, body in (("test_reads.py", "PATH = 'data/world/ways.json.gz'\n"), ("test_vain.py", "TOTAL = 2\n")):
+                with open(os.path.join(folder, name), "w", encoding="utf-8") as handle:
+                    handle.write("# reads: world\n" + body)
+            self.assertEqual(preflight.declared_in_vain(folder, self.names), ["test_vain.py"])
+
     def test_the_baked_names_come_from_the_bake_manifest(self):
         from bake.shared import manifest
         self.assertLessEqual(set(manifest.OUTPUTS), set(self.names))

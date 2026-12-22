@@ -506,9 +506,6 @@ const INN_POST_HEIGHT: float = 3.6
 static func trade_sign(view: RoomObjectView, emblem_name: String) -> void:
 	if emblem_name in PAINTED:
 		post(view, INN_POST_HEIGHT)
-		var hung := HouseKitParts.stand("inn_sign", emblem_name)
-		hung.position = Vector3(0, INN_POST_HEIGHT - 0.3, POST_WIDTH * 0.5)
-		view.add_child(hung)
 		view.set_meta("emblem", emblem_name)
 		return
 	post(view, TRADE_POST_HEIGHT)

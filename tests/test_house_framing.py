@@ -50,7 +50,7 @@ class Framing(unittest.TestCase):
                 posts, fields = framing.posts_and_fields(low, high, gaps, framing.STYLES[pattern].panel)
                 self.assertEqual([posts[0], posts[-1]], [low, high])
                 self.assertEqual(len([f for f in fields if f.gap]), len(gaps))
-                for a, b in zip(posts, posts[1:]):
+                for a, b in itertools.pairwise(posts):
                     self.assertLessEqual(a.end, b.start + 1e-6)
                 for gap in gaps:
                     self.assertFalse([p for p in posts if p.start < gap.end - 1e-6 and p.end > gap.start + 1e-6])
@@ -79,8 +79,8 @@ def solid_of(p: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         return corners, ways, ways @ origin + np.tile(half, 2)
     corners = np.array(p["points"]) @ turn.T + origin
     ways = [np.cross(corners[f[1]] - corners[f[0]], corners[f[2]] - corners[f[0]]) for f in p["faces"]]
-    ways = np.array([w / np.linalg.norm(w) * (1 if w @ (corners[f[0]] - corners.mean(axis=0)) > 0 else -1) for w, f in zip(ways, p["faces"])])
-    return corners, ways, np.array([w @ corners[f[0]] for w, f in zip(ways, p["faces"])])
+    ways = np.array([w / np.linalg.norm(w) * (1 if w @ (corners[f[0]] - corners.mean(axis=0)) > 0 else -1) for w, f in zip(ways, p["faces"], strict=False)])
+    return corners, ways, np.array([w @ corners[f[0]] for w, f in zip(ways, p["faces"], strict=False)])
 
 
 def hidden_spots(p: dict) -> list[np.ndarray]:
@@ -149,8 +149,8 @@ class ExportedFraming(unittest.TestCase):
             face, edge = float(bree_crowns.WALL_FACE), size[0] * float(P.CELL) / 2
             walls = [p for p in crown["placements"] if p["part"] in ("wall", "plain_end")]
             spans = [(p["size"][0], p["size"][2]) if p["yaw"] % 180 == 0 else (p["size"][2], p["size"][0]) for p in walls]
-            reach = {"east": max(p["origin"][0] + wide / 2 for p, (wide, _) in zip(walls, spans)), "west": min(p["origin"][0] - wide / 2 for p, (wide, _) in zip(walls, spans)),
-                     "south": max(p["origin"][2] + deep / 2 for p, (_, deep) in zip(walls, spans)), "north": min(p["origin"][2] - deep / 2 for p, (_, deep) in zip(walls, spans))}
+            reach = {"east": max(p["origin"][0] + wide / 2 for p, (wide, _) in zip(walls, spans, strict=False)), "west": min(p["origin"][0] - wide / 2 for p, (wide, _) in zip(walls, spans, strict=False)),
+                     "south": max(p["origin"][2] + deep / 2 for p, (_, deep) in zip(walls, spans, strict=False)), "north": min(p["origin"][2] - deep / 2 for p, (_, deep) in zip(walls, spans, strict=False))}
             self.assertAlmostEqual(reach["east"], edge, places=2)
             self.assertAlmostEqual(reach["west"], -edge - face, places=2)
             self.assertAlmostEqual(reach["south"], 8 + face + float(P.TIMBER_HOUSE.jetty[0]), places=2)

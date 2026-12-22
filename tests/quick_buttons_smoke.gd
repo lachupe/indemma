@@ -20,10 +20,30 @@ func typed(line: String) -> Array[String]:
 
 func clicked(label: String) -> Array[String]:
 	link.sent.clear()
-	for button: Button in quick.buttons:
-		if button.text == label:
-			button.pressed.emit()
+	var at: int = quick.labels().find(label)
+	if at >= 0:
+		quick.buttons[at].pressed.emit()
 	return link.sent.duplicate()
+
+func pressed(chord: String) -> Array[String]:
+	link.sent.clear()
+	var down: InputEventKey = InputBindings.parse_chord(chord).event()
+	Input.parse_input_event(down)
+	await settle(2)
+	var up: InputEventKey = down.duplicate()
+	up.pressed = false
+	Input.parse_input_event(up)
+	await settle(1)
+	return link.sent.duplicate()
+
+func rebind(keys: Dictionary) -> void:
+	var layer := InputProfile.new()
+	for key: String in keys:
+		layer.bindings[key] = str(keys[key])
+	app.hud.bindings.lay_one(layer)
+
+func text_of(label: String) -> String:
+	return quick.buttons[quick.labels().find(label)].text
 
 func files_under(folder: String) -> Dictionary:
 	var found: Dictionary = {}
@@ -46,6 +66,8 @@ func run() -> void:
 	await settle(4)
 	app.profiles = Store.new(ROOT.path_join("profiles"), true)
 	app.main_menu.load_key_layers()
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}], ["Char.Vitals", {"hp": 100, "maxhp": 100}]])
+	await settle()
 	var hud: Hud = app.hud
 	quick = hud.quick
 	var engine: CommandEngine = app.commands.engine
@@ -92,9 +114,46 @@ func run() -> void:
 	typed("#quick -room 5 Lever=pull lever")
 	check(quick.labels().is_empty(), "a line that is no LABEL=COMMAND, a priority off 0 to 9, a time that is no number and the saved forms put no button")
 
+	quick.advance(QuickButtons.TAKEOVER_REST + 0.1)
 	typed("#quick Aa=look a")
 	typed("#quick Bb=look b")
-	check(typed("#quick 1") == ["look b"] and typed("#quick 2") == ["look a"], "#quick N presses the Nth standing button, as a click does: %s" % [quick.labels()])
+	check(quick.labels() == ["Bb", "Aa"], "the newer stands first: %s" % [quick.labels()])
+	check(typed("#quick 1") == ["look a"] and typed("#quick 2") == ["look b"], "#quick N presses button number N, which it keeps when a newer stands before it")
+	check(text_of("Aa") == "Alt+1 · Aa" and text_of("Bb") == "Alt+2 · Bb", "each button shows its key: %s / %s" % [text_of("Aa"), text_of("Bb")])
+	check(await pressed("Alt+1") == ["look a"] and await pressed("Alt+2") == ["look b"], "Alt with its number presses it")
+	rebind({"play|F9": "#quick 2", "play|Alt+2": ""})
+	await settle()
+	check(text_of("Bb") == "F9 · Bb", "a rebound key shows on the button at once: %s" % text_of("Bb"))
+	rebind({"play|F9": "", "play|Alt+2": "#quick 2"})
+	typed("#unquick Aa")
+	check(typed("#quick 2") == ["look b"], "a button keeps its number when another leaves")
+	typed("#quick Cc=look c")
+	check(typed("#quick 1").is_empty() and typed("#quick 3") == ["look c"], "a new button takes a number no other has just left, and answers at once")
+	for label: String in ["Dd", "Ee", "Ff", "Gg"]:
+		typed("#quick %s=look %s" % [label, label.to_lower()])
+	check(quick.entry_of("Gg").number == 1 and typed("#quick 1").is_empty(), "with no other free, a number just taken over sends nothing at first: %d" % quick.entry_of("Gg").number)
+	quick.advance(0.2)
+	typed("#unquick Gg")
+	quick.advance(0.1)
+	typed("#quick Gg=look gg")
+	check(typed("#quick 1").is_empty(), "leaving and coming back does not cut the rest short")
+	quick.advance(QuickButtons.TAKEOVER_REST - 0.4)
+	check(typed("#quick 1").is_empty(), "the rest lasts its whole second")
+	quick.advance(0.2)
+	check(typed("#quick 1") == ["look gg"], "and the number answers for the new one after it")
+	typed("#unquick Gg")
+	typed("#quick Gg=look gg")
+	check(typed("#quick 1") == ["look gg"], "the same button back at once has its number and answers")
+	typed("#unquick Gg")
+	typed("#quick Hh=look gg")
+	check(typed("#quick 1") == ["look gg"], "another name for the same command answers at once")
+	quick.put("Ii", "look ii", QuickButtons.PRIORITY_USUAL, INF, {}, "Hh")
+	check(quick.entry_of("Hh") == null and quick.entry_of("Ii").number == 1 and typed("#quick 1").is_empty(),
+		"a button put instead of another has its number, and rests when its command is another")
+	for label: String in ["Cc", "Dd", "Ee", "Ff", "Ii"]:
+		typed("#unquick %s" % label)
+	quick.advance(QuickButtons.TAKEOVER_REST + 0.1)
+	typed("#quick Aa=look a")
 	check(typed("#quick 3").is_empty() and typed("#quick 7").is_empty() and typed("#quick 0").is_empty(), "a slot with no button, or past the sixth, sends nothing")
 	typed("#unquick Aa")
 	typed("#unquick Bb")

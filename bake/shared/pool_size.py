@@ -21,6 +21,7 @@ import json
 import math
 import os
 import tempfile
+import time
 
 from bake.shared import paths
 
@@ -43,6 +44,8 @@ GODOT_SLOT_GB = 8
 ENV = "BAKE_PIECE_WORKERS"
 RECORD_ENV = "BAKE_POOL_PEAKS"
 SLOTS = "godot-slots"
+COUNT_SHARE = 0.02
+_SHARED = {}
 
 
 def mem_available_mb():
@@ -57,16 +60,23 @@ def mem_available_mb():
 
 
 def worker_peak_mb():
-    """The most this process held of its own pages, MB: its private memory now and what it held at its resident high-water mark beyond
-    what it holds now (VmHWM less VmRSS: pages it freed since)."""
+    """The most this process held of its own pages, MB: its resident high-water mark less the pages it shares, its parent's above all. A pool's
+    worker asks after every task, however short, and counting the shared pages walks every page it holds: they are counted again only when
+    COUNT_SHARE of the time since the last count pays for it, and what the worker copied from its parent since then is missing until it is.
+    Never ask as a pool ends: a page the parent wrote since the fork is held by the workers alone, and the last of them alive would count it
+    as its own."""
+    pid, began = os.getpid(), time.monotonic()
+    shared_kb, due = _SHARED.get(pid, (0, began))
     try:
-        with open("/proc/self/smaps_rollup") as f:
-            private = sum(int(line.split()[1]) for line in f if line.startswith(("Private_Clean:", "Private_Dirty:")))
+        if began >= due:
+            with open("/proc/self/smaps_rollup") as f:
+                shared_kb = sum(int(line.split()[1]) for line in f if line.startswith(("Shared_Clean:", "Shared_Dirty:")))
+            _SHARED[pid] = shared_kb, began + (time.monotonic() - began) / COUNT_SHARE
         with open("/proc/self/status") as f:
-            status = {line.split(":")[0]: int(line.split()[1]) for line in f if line.startswith(("VmHWM:", "VmRSS:"))}
-    except (OSError, ValueError, IndexError):
+            most = next(int(line.split()[1]) for line in f if line.startswith("VmHWM:"))
+    except (OSError, ValueError, StopIteration):
         return 0
-    return (private + max(0, status.get("VmHWM", 0) - status.get("VmRSS", 0))) // 1024
+    return max(0, most - shared_kb) // 1024
 
 
 def jobs():

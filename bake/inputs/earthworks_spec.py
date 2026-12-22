@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+from itertools import pairwise
 
 from bake.inputs import ditch_spec
 from bake.shared import hand_layer_files, keys, mapxml
@@ -48,10 +49,10 @@ def dike_sides(works):
     line = [(float(x), float(y)) for x, y in (works.get("fosse") or {}).get("line") or []]
     if len(line) < 3:
         return []
-    round_way = 1.0 if sum(ax * by - bx * ay for (ax, ay), (bx, by) in zip(line, line[1:] + line[:1])) > 0.0 else -1.0
+    round_way = 1.0 if sum(ax * by - bx * ay for (ax, ay), (bx, by) in zip(line, line[1:] + line[:1], strict=False)) > 0.0 else -1.0
     wide, deep = (max(p[k] for p in line) - min(p[k] for p in line) for k in (0, 1))
     faced = dict.fromkeys(SIDES, 0.0)
-    for (ax, ay), (bx, by) in zip(line, line[1:]):
+    for (ax, ay), (bx, by) in pairwise(line):
         east, north = (by - ay) * round_way, (ax - bx) * round_way
         if abs(east) > abs(north):
             faced["east" if east > 0.0 else "west"] += abs(east) / deep

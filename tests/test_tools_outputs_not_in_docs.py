@@ -1,5 +1,4 @@
 """D2b (docs/tasks/optimize/PLAN.md): tools read their inputs from data/ and write their reports to storage, never docs/."""
-# reads: world
 import os
 import sys
 import tempfile
@@ -32,9 +31,9 @@ class Reports(unittest.TestCase):
             self.assertTrue(os.path.isdir(os.path.join(tmp, "reports", "special-places")))
 
     def test_report_defaults_are_not_in_docs(self):
-        import place_readings_apply, readings_dryrun_common
+        import place_readings_apply
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"MUME_STORAGE": tmp}):
-            for path in (place_readings_apply.OUT_DOC, readings_dryrun_common.DISAGREEMENTS):
+            for path in (place_readings_apply.OUT_DOC,):
                 self.assertNotIn(os.sep + "docs" + os.sep, os.path.abspath(path) + os.sep, path)
                 self.assertIn(os.sep + "reports" + os.sep, path)
 
