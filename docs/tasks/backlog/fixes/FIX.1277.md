@@ -1,7 +1,7 @@
 ---
 id: "FIX.1277"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"test": "LauncherRun.notes keeps release notes after restart or o
 topic_plan: "self"
 fast_check: "tests/launcher_run_smoke.gd, tests/launcher_install_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["side-tickets-f34ea953"]
 landed: "9c5f16425aa6 2026-12-19"
-stage: "live"
-branch: "fix/1277-launcher-notes-after-restart"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["side-tickets-f34ea953"]
+review: {"reviewer": "fresh reviewer ff23f5da (Antigravity subagent)", "day": "2026-12-19", "sha": "9c5f16425a", "verdict": "land", "check": ["launcher_run_smoke"], "source": "reviewer's own transcript, Antigravity session ff23f5da (verdict LAND at 9c5f16425a)", "landed": "9c5f16425aa6 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1277 — Launcher: release notes do not appear after restarting the launcher
@@ -55,3 +53,13 @@ Blockers / unverified: none
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-19. Handed over at 9c5f16425a; the message names no separate SHA for the review. That is the landed commit. Verdict: LAND. Original: status board, message 9d6edf668283, from side-tickets-f34ea953.
+
+## Independent review 2026-12-19 · 9c5f16425a · fresh reviewer ff23f5da (Antigravity subagent)
+
+- reviewer: fresh reviewer ff23f5da (Antigravity subagent)
+- day: 2026-12-19
+- sha: 9c5f16425a
+- verdict: land
+- check: launcher_run_smoke
+- source: reviewer's own transcript, Antigravity session ff23f5da (verdict LAND at 9c5f16425a)
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
