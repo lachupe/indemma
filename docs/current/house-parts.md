@@ -145,6 +145,7 @@ shutters; a wall has it only where the room's words name it. `own` holds what on
 ## Houses in the villages
 
 `data/house_kit/house_types.json` holds the words that say what a building is; `house_type.py` reads the names first, then the first sentence.
+Where the words mislead or say only "a building", its `decided` row names the type and quotes the text it rests on, by the room's stable key.
 A building seen from open ground takes one of two footings (`plot_house.py`):
 
 - **Plot**: rooms of a whole or half cell at full scale on one floor. The house is as large as its rooms and its walls are their walls, so on entering only
@@ -152,9 +153,24 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   and `HouseKitCrown.wall_plans()` stands it on its rooms like a house of Bree. A design nobody built stops the step with that command.
 - **Fitted**: squeezed rooms, ruins, and houses on the open land. One whole house at one scale inside the room (`data/house_kit/plain/`).
 
-`data/house_kit/plot_houses.json` holds the looks by people and wall, and `frames`: the places where the rule acts. A new place is a new line there, then the
-designs the step asks for. An inner room, a road, and a house with a platform on its roof get no house. The release check `standing_houses` holds each plot
-house to its rooms' rectangles, floors and ways, and each room to one house.
+The rule acts in every place. `data/house_kit/plot_houses.json` holds the looks by people and wall, and `own_plans`: the towns that draw their houses from a plan
+of their own, each with its reason. A new place needs only the designs the step asks for. No house: an inner room, a road, a tent, a tower, a room of a castle or
+fort, a room narrower than half a cell, a house with a platform on its roof, and a place of a people whose parts are not made yet. A room nobody is known to have
+built is of the people of its place. The release check `standing_houses` holds each plot house to its rooms' rectangles, floors and ways, and each room to one house.
+
+The house stands on the storey of its way out. A loft, bedroom or cellar drawn at the same cell is another storey (`authored_storey`), never a neighbour; a bedroom
+above gives the house a second storey, a loft does not. A room whose text says it has no windows gets none.
+
+Inn, shop and smithy have a front (`tools/house_lab/trade_front.py`): a gable to the street, and
+
+| Trade | Body | Sign |
+|---|---|---|
+| inn | two dormers, windows of many panes | tankard |
+| shop | a counter under each front window and its shutter propped up over it | sack |
+| smithy | stone walls, never thatch, the front shutters propped up | anvil |
+
+The front faces the first open way that is no secret one. The sign hangs beside its door. None hangs on an abandoned or ruined house, or where the words of the
+street already name a sign, since that one stands in the street.
 
 ## Materials
 

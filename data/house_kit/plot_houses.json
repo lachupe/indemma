@@ -1,8 +1,16 @@
 {
  "schema": "plot-houses-1",
- "frames": ["space:homestead-road", "space:overgrown-cart-path", "space:green-street"],
- "peoples": {"mannish": "mannish", "beorning": "beorning"},
- "roof_rooms": ["loft", "attic", "hay loft"],
+ "own_plans": {
+  "space:bree": "bree_crowns.json draws its houses", "space:bree-taphouse": "bree_crowns.json draws its houses",
+  "space:fornost-erain": "fornost_crowns.json draws its houses", "space:tharbad": "its own town plan is to come",
+  "space:the-grey-havens": "an elven town: its one mannish guard post waits for the town's own parts"
+ },
+ "peoples": {"": "mannish", "mannish": "mannish", "beorning": "beorning", "dunedain": "dunedain", "dunland": "dunland"},
+ "forts": ["castle", "fort"],
+ "windowless": ["windowless", "(?:no|without) windows"],
+ "signed": ["sign(?:post|board)s?", "an? (?:[\\w-]+,? ){0,3}sign(?! of)"],
+ "shut": ["abandoned", "ruined"],
+ "roof_rooms": ["loft", "attic", "hay ?loft"],
  "dresses": {
   "mannish": {
    "roofs": [["thatch", 50.0, "gable"], ["shingle", 42.0, "half"], ["thatch", 50.0, "hip"], ["shingle", 40.0, "gable"]],
@@ -13,6 +21,17 @@
    "roofs": [["thatch", 50.0, "gable"], ["thatch", 50.0, "hip"], ["shingle", 42.0, "gable"], ["thatch", 50.0, "half"]],
    "accents": ["walnut", "ox_red", "leaf_green", "slate_blue"],
    "patterns": ["posts", "square_grid", "strebe"]
+  },
+  "dunedain": {
+   "roofs": [["slate", 44.0, "gable"], ["slate", 42.0, "hip"], ["shingle", 42.0, "gable"], ["slate", 44.0, "half"]],
+   "accents": ["slate_blue", "walnut", "leaf_green", "ox_red"],
+   "patterns": ["square_grid", "posts", "double_rail"]
+  },
+  "dunland": {
+   "roofs": [["thatch", 52.0, "gable"], ["thatch", 50.0, "hip"], ["thatch", 50.0, "half"]],
+   "accents": ["walnut", "ox_red"],
+   "patterns": ["posts", "strebe"],
+   "walls": {"limewash": "daub", "whitewash": "daub"}
   }
  },
  "walls": {
@@ -24,19 +43,25 @@
   "brick": {"infill": "red_brick", "lining": "plaster", "paints": [""]},
   "sod": {"infill": "clay", "lining": "clay", "paints": ["", "lime_clay"]}
  },
+ "signs": {
+  "tankard": [["paint", "b8863a", -0.05, -0.04, 0.32, 0.42], ["plaster", "efe6d2", -0.05, 0.2, 0.36, 0.09], ["iron", "", -0.05, 0.08, 0.35, 0.04], ["iron", "", -0.05, -0.17, 0.35, 0.04],
+   ["iron", "", 0.17, 0.08, 0.12, 0.045], ["iron", "", 0.17, -0.12, 0.12, 0.045], ["iron", "", 0.215, -0.02, 0.045, 0.245]],
+  "sack": [["paint", "c6b083", 0.0, -0.09, 0.42, 0.4], ["paint", "c6b083", 0.0, 0.15, 0.16, 0.12], ["paint", "c6b083", 0.0, 0.24, 0.26, 0.08], ["iron", "", 0.0, 0.13, 0.19, 0.04]],
+  "anvil": [["iron", "", 0.04, 0.13, 0.5, 0.12], ["iron", "", -0.28, 0.15, 0.18, 0.06], ["iron", "", 0.03, 0.0, 0.2, 0.18], ["iron", "", 0.03, -0.15, 0.42, 0.13]]
+ },
  "types": {
   "house": {"panes": 2, "windows": "shuttered", "chimney": true},
   "farmhouse": {"panes": 2, "windows": "shuttered", "chimney": true},
   "cottage": {"panes": 2, "windows": "shuttered", "chimney": true},
   "cabin": {"panes": 1, "windows": "plain", "chimney": true},
   "hut": {"panes": 1, "windows": "plain", "chimney": false},
-  "inn": {"panes": 2, "windows": "multipane", "chimney": true},
-  "shop": {"panes": 2, "windows": "bay", "chimney": true},
-  "smithy": {"panes": 1, "windows": "plain", "chimney": true, "wall": "stone"},
+  "inn": {"panes": 2, "windows": "multipane", "chimney": true, "gable_front": true, "dormers": 2, "sign": "tankard"},
+  "shop": {"panes": 2, "windows": "plain", "chimney": true, "gable_front": true, "front": "stall", "sign": "sack"},
+  "smithy": {"panes": 2, "windows": "plain", "chimney": true, "wall": "stone", "coverings": ["shingle", "slate"], "gable_front": true, "front": "hatch", "sign": "anvil"},
+  "store": {"panes": 1, "windows": "plain", "chimney": false},
   "barracks": {"panes": 2, "windows": "plain", "chimney": true},
   "temple": {"panes": 1, "windows": "plain", "chimney": false},
   "mill": {"panes": 1, "windows": "plain", "chimney": false},
-  "tower": {"panes": 1, "windows": "plain", "chimney": false},
   "barn": {"panes": 0, "windows": "", "chimney": false},
   "shed": {"panes": 0, "windows": "", "chimney": false}
  }
