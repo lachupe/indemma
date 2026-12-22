@@ -14485,7 +14485,6 @@
       "src/runtime/editor/selection_marker.gd",
       "src/runtime/features/container_view.gd",
       "src/runtime/ground/palette.gd",
-      "src/runtime/render/warm_materials.gd",
       "src/runtime/render/weather_view.gd",
       "src/runtime/rooms/terrain_dressing.gd",
       "src/runtime/rooms/town_kit.gd",

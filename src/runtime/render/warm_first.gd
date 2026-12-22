@@ -43,7 +43,7 @@ func add_view(scale: float) -> void:
 	var view := SubViewport.new()
 	view.size = VIEW_SIDE
 	view.render_target_update_mode = SubViewport.UPDATE_ONCE
-	view.scaling_3d_scale = scale
+	RenderScale.choose(view, scale)
 	var camera := Camera3D.new()
 	camera.cull_mask = 0
 	camera.environment = Environment.new()
