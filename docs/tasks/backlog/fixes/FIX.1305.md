@@ -49,7 +49,7 @@ Part a (ledges as rock shelves; the outcome is "against the face", no longer "on
 - The land itself stands over the route, between its points 0.5 apart, by up to 0.51 on top legs: 16429|16442 0.51, 111907|111925 0.43, 15574|15585 0.42; no
   other top leg over 0.32.
 - A ledge's rock is closed where a lane turns or stops: a look along the lanes or from below meets a front first (`ledge_walk.hollow`, `check_hollow` of ledge_points_smoke).
-- Every facet between a ledge's sections faces away from its rock (`ledge_walk.wrong_way`, and `check_winding` of ledge_points_smoke on the drawn mesh).
+- Every facet between a ledge's sections faces away from its rock (`ledge_walk.judged`, and `check_winding` of ledge_points_smoke on the drawn mesh).
 - The whole walk is free of the rock a ledge draws, door to door: the rock ends beside the walker, over the head (2.0), or at most a step over the feet
   (`ledge_shelf.room`, twin `LedgeShelf`). A figure's body (1.7 tall, 0.37 to each side) swept along the route (`tests/ledge_walk.py`, on the shared fixture in
   both languages) has its middle line in no rock on the legs and the two steps, and there no rock over 0.45 above the feet. No rock comes out behind a crest by
@@ -127,3 +127,7 @@ The user on step 7's second land pass: "And I guess I agree - get rid of it." (A
 ## Part b moves to PERF.177, 2026-12-22
 
 The user on step 7's second land pass: "And I guess I agree - get rid of it." (ADR 0523, board 1f0209b257dc). The session Bake takes the notch, 6w's ledge_course pieces and ledges.json into PERF.177, after part a has landed. This ticket ends with part a.
+
+## Handoff 2026-12-22 (part a, the smoke's guards)
+
+Branch fix/1305-ledge-notch-1221 at 972869b8db, pushed, not gated, not handed over. Tests only; the ledges and the preview are as at f8721ac8ce. The first Godot run of ledge_points_smoke at f8721ac8ce had one red check of 158, a count of facets that fell short where corners of a narrow section coincide. check_winding now asks for a judged facet on every edge that has a length, in every strip, and check_hollow for a look at the middle of each section looked at to meet rock from every side; `ledge_walk.judged` and `ledge_walk.hollow` ask the same. A Python port of the smoke is green on the 8 fixture ledges and the 108 of world4. The changed smoke has not run in Godot.
