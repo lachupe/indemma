@@ -7006,6 +7006,26 @@
    "state": "settled"
   },
   {
+   "id": "figure.veil",
+   "sees": "how a figure at stealth is drawn: a little see-through, its name whole and never harder to find than that; the player's own while Char.Modes says hidden, another's from its sneaking arrival or departure until that walk ends or it leaves its hiding place; the dead are whole; beside a figure's coming into sight and going out of it, never in place of it (Forward+ and Mobile; the Compatibility renderer draws figures whole)",
+   "stage": "6 game",
+   "owner": "src/runtime/bodies/body_fade.gd:veil_to",
+   "record": "",
+   "readers": [
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/world/skill_acts.gd",
+    "src/runtime/bodies/entity_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/skill_acts_smoke.gd"
+   ],
+   "drawn_check": "tests/skill_acts_smoke.gd (veil_checks reads the transparency of the body's own meshes and of what it takes in hand: hidden, found, dead, faded at a door, a new body)",
+   "ticket": "FEAT.524",
+   "state": "settled"
+  },
+  {
    "id": "figure.gait",
    "sees": "a figure's gait while it moves (sneak, walk, jog, run clip and its pace) and its pose again once the walk ends, a rider's mount walking for it",
    "stage": "6 game",

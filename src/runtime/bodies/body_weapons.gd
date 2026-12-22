@@ -163,6 +163,7 @@ func hang_weapons() -> void:
 	if view.marks.overlaid():
 		view.marks.lift_overlay()
 		view.marks.refresh_overlay()
+	view.fader.dress(view.skeleton)
 
 ## Whether both hands hold the two-hander now (WeaponProps.GripReach asks each frame). They do in every clip a
 ## figure on its feet plays -- standing, on guard, walking, swinging, parrying, struck, dodging -- but where two

@@ -547,8 +547,11 @@ var held: String = ""
 var fidget_at: float = 0.0
 ## Pose and base the figure was in before this set_pose, to pick a transition.
 var _previous_pose: String = "idle"
-## Held on the last frame of its death: nothing resumes a dead figure's idle.
-var dead: bool = false
+var dead: bool = false:
+	set(value):
+		dead = value
+		_show_veil()
+var veiled: bool = false
 ## The pose MUME last gave, as a POSES value: what the figure should be showing once nothing else
 ## is under way. _pose keeps the older, coarser name (resting is "sit" there), which tests read.
 var _want: String = "idle"
@@ -1087,6 +1090,13 @@ func set_hiding(on: bool) -> void:
 		hiding = on
 		_show_stance()
 
+func set_veiled(on: bool) -> void:
+	veiled = on
+	_show_veil()
+
+func _show_veil() -> void:
+	fader.veil_to(BodyFade.VEIL if veiled and not dead else 0.0)
+
 func set_held_pose(pose: String) -> void:
 	if held != pose:
 		held = pose
@@ -1174,6 +1184,7 @@ func hang_accessory(kind: String, params: Dictionary = {}) -> Node3D:
 		return actions.acting.is_empty() and target() == "idle" and not moving() and (animator == null or animator.current_animation_position >= BLEND_SECONDS))
 	if prop != null:
 		_worn.append({"kind": kind, "params": params})
+		fader.dress(prop)
 	return prop
 
 func holds_torch_up() -> bool:

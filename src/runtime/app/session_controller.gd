@@ -573,7 +573,9 @@ func update_facts() -> void:
 
 func show_stealth(_key: String = "") -> void:
 	actor.set_sneaking(char_modes.sneak_state() == "on")
-	actor.set_hiding(char_modes.flag("hidden") == 1)
+	var hidden: bool = char_modes.flag("hidden") == 1
+	actor.set_hiding(hidden)
+	actor.set_veiled(hidden)
 
 func door_named(object: String) -> String:
 	var only: String = ""

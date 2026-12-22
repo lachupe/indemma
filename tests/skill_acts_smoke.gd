@@ -14,6 +14,8 @@ func run() -> void:
 	await work_checks()
 	await rite_checks()
 	await sneak_checks()
+	await veil_checks()
+	await others_veil_checks()
 	await fought_checks()
 	await home_checks()
 	await cut_checks()
@@ -304,6 +306,58 @@ func avoided_checks() -> void:
 	feed = room["feed"]
 	feed.receive(EVENT, {"kind": "backstab", "phase": "failed", "detail": "avoided", "actor": "an experienced trapper", "target": "you"})
 	check(await until(func() -> bool: return actor.actions.acting == "dodge"), "the player dodges one from behind too")
+	await end_room(room)
+
+func body_through(view: EntityView) -> float:
+	var most: float = 0.0
+	for node: Node in view.model.find_children("*", "MeshInstance3D", true, false):
+		most = maxf(most, (node as MeshInstance3D).transparency)
+	return most
+
+func veil_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var actor: EntityView = room["actor"]
+	actor.set_veiled(true)
+	check(await until(func() -> bool: return is_equal_approx(body_through(actor), BodyFade.VEIL)), "one hidden is a little see-through")
+	check(BodyFade.VEIL <= 0.4 and is_equal_approx(actor.plate.shown, 1.0), "but easy to find, its name whole")
+	actor.fader.fade_to(1.0, 0.0)
+	check(is_equal_approx(body_through(actor), 1.0), "going out of sight still takes all of it")
+	actor.fader.fade_to(0.0, 0.0)
+	check(is_equal_approx(body_through(actor), BodyFade.VEIL), "and back it is veiled as before")
+	actor.fader.refresh()
+	check(is_equal_approx(body_through(actor), BodyFade.VEIL), "a new body is veiled as the old one")
+	var light: Node3D = actor.hang_accessory("light", {"at": "hand"})
+	check(light != null, "a light is taken in hand")
+	for part: Node in light.find_children("*", "MeshInstance3D", true, false) if light != null else []:
+		check(is_equal_approx((part as MeshInstance3D).transparency, BodyFade.VEIL), "what it takes in hand is veiled with it")
+	actor.dead = true
+	check(await until(func() -> bool: return is_zero_approx(body_through(actor))), "the dead are whole")
+	actor.dead = false
+	check(await until(func() -> bool: return is_equal_approx(body_through(actor), BodyFade.VEIL)), "alive again and still hidden")
+	actor.set_veiled(false)
+	check(await until(func() -> bool: return is_zero_approx(body_through(actor))), "found, it is whole")
+	await end_room(room)
+
+func others_veil_checks() -> void:
+	var room: Dictionary = await fight_room(["a thief", "a thief"])
+	var occupants: RoomOccupants = room["occupants"]
+	var chars: RoomChars = room["chars"]
+	var director: CombatDirector = room["director"]
+	var first: EntityView = occupants.views[10]
+	var second: EntityView = occupants.views[11]
+	director.acts.on_stealth("sneak-arrive", "a thief", "west")
+	check(second.sneaking and second.veiled and not first.veiled, "the one who came last is the one who sneaked in")
+	director.acts.step(CombatBlows.now_seconds(director) + 60.0)
+	check(not second.sneaking and not second.veiled, "standing there it is whole again")
+	chars.apply_remove(10)
+	director.acts.on_stealth("sneak-move", "a thief", "west")
+	check(first.sneaking and first.veiled and not second.veiled, "one already out of Room.Chars is the one who sneaks off")
+	director.acts.on_stealth("sneak-arrive", "a thief", "west")
+	director.acts.on_stealth("hide-leave", "a thief", "")
+	check(not second.veiled, "leaving a hiding place shows it whole")
+	director.acts.on_stealth("sneak-arrive", "a thief", "west")
+	director.acts.forget()
+	check(not second.veiled and not second.sneaking, "and so does the session's end")
 	await end_room(room)
 
 func absorbed_checks() -> void:

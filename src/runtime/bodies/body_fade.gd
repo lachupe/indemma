@@ -1,19 +1,8 @@
 class_name BodyFade
 extends RefCounted
-# A figure coming into sight and going out of it, and one whose body has no clip to lie down by falling over instead.
-# One per figure (EntityView.fader), holding the fall and the fade under way; the figure's own `fade` is what is drawn.
-#
-# Fading (TODO FIX.26): a figure walking in at a door comes into sight there, and one walking out goes out of sight
-# at it; one whose way nobody said comes or goes where it stands. It is the meshes' own `transparency`, which
-# multiplies what their materials have and leaves their shadows alone until the figure is gone; the nameplate fades
-# with them. A body handed back to the pool (RigPool) is put back as it was built, its transparency included. The
-# Compatibility renderer (the OpenGL fallback, the web) ignores `transparency` on a mesh: there the figure stays
-# drawn until it is taken away, as before.
-#
-# Falling over (TODO FIX.28): a rooster drawn as the fowl's silhouette, or any body with no death clip and no clip
-# to lie on the floor by, stood on through "is incapacitated" and "is dead! R.I.P." as if nothing had happened. It
-# is rolled onto its side about its feet, and stood up again when MUME gets it up.
 
+const VEIL: float = 0.3
+const VEIL_SECONDS: float = 0.5
 ## How long a fall onto the side takes, and how far over it rolls (radians): a little short of flat, so that a
 ## figure lying on uneven ground does not sink into it.
 const TOPPLE_SECONDS: float = 0.45
@@ -25,6 +14,9 @@ const FALLEN_POSES: PackedStringArray = ["die", "down", "bashed"]
 ## The figure this fades and fells.
 var view: EntityView
 var _fading: Tween
+var veil: float = 0.0
+var _veil_goal: float = 0.0
+var _veiling: Tween
 ## The body's roll onto its side where it has no clip to lie down by, in radians, the roll it is going to, and the
 ## fall under way (topple()).
 var _toppled: float = 0.0
@@ -49,14 +41,38 @@ func fade_to(gone: float, seconds: float, delay: float = 0.0) -> void:
 		_fading.tween_interval(delay)
 	_fading.tween_method(apply, view.fade, gone, maxf(seconds, 0.001))
 
-## Draws the figure `gone` see-through: every mesh of it, its rings and what it carries, and its nameplate.
 func apply(gone: float) -> void:
 	view.fade = clampf(gone, 0.0, 1.0)
-	for node: Node in view.find_children("*", "GeometryInstance3D", true, false):
-		if node is Label3D:
-			continue
-		(node as GeometryInstance3D).transparency = view.fade
+	_draw()
+
+func veil_to(share: float) -> void:
+	if is_equal_approx(_veil_goal, share):
+		return
+	_veil_goal = share
+	if _veiling != null and _veiling.is_valid():
+		_veiling.kill()
+	_veiling = null
+	if not view.is_inside_tree():
+		_set_veil(share)
+		return
+	_veiling = view.create_tween()
+	_veiling.tween_method(_set_veil, veil, share, VEIL_SECONDS)
+
+func _set_veil(share: float) -> void:
+	veil = share
+	_draw()
+
+func see_through() -> float:
+	return 1.0 - (1.0 - view.fade) * (1.0 - veil)
+
+func _draw() -> void:
+	dress(view)
 	view.plate.shown = 1.0 - view.fade
+
+func dress(under: Node) -> void:
+	for node: Node in under.find_children("*", "GeometryInstance3D", true, false):
+		if not node is Label3D:
+			(node as GeometryInstance3D).transparency = see_through()
 
 ## Whether the body has a clip that shows `pose` lying on the floor: a death clip for "die", any clip at all the
 ## pose resolves to for the others (bind_clips() has followed POSE_FALLBACK already).
