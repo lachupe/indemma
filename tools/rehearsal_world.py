@@ -81,9 +81,8 @@ class World:
     def edited(self):
         """The map after one edit: a room moved, an exit given a door, a room gone."""
         rooms = dict(self.rooms)
-        for room in (OAKS, BRANCHES):
-            name, area, terrain, (x, y, z), words = rooms[room]
-            rooms[room] = (name, area, terrain, (x, y + 1, z), words)
+        name, area, terrain, (x, y, z), words = rooms[TOR]
+        rooms[TOR] = (name, area, terrain, (x, y + 1, z), words)
         del rooms[PIT]
         ways = [(a, d, b, {"door": "gate"} if (a, b) == (LANE, FIELD) else more) for a, d, b, more in self.ways if PIT not in (a, b)]
         return World(rooms, ways)

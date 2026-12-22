@@ -2,7 +2,7 @@
 """The rehearsal bake (FEAT.708): the release's own steps, by its own runner (bake/step_folders.py), on the made-up map of tools/rehearsal_world.py.
 
     python3 tools/rehearsal.py [--out=DIR] [--workers=N] [--keep]    every run, then what differs; exit 0 passed, 1 a step failed or a result differs, 3 not run
-    python3 tools/rehearsal.py one DIR RUN TAG [--workers=N]         one step of one run in the kept folder DIR (made when it is not there)
+    python3 tools/rehearsal.py one DIR RUN TAG [LAST] [--workers=N]  steps TAG to LAST of one run in the kept folder DIR (made when it is not there)
     python3 tools/rehearsal.py verdict DIR                           what differs in DIR
 
 The runs, each every step of RELEASE_STEPS but the ones of LEFT_OUT, in the recipe's order:
@@ -343,7 +343,7 @@ def main(argv=None):
             folder, name, tag = os.path.abspath(a.rest[0]), a.rest[1], a.rest[2]
             if not os.path.isdir(folder):
                 make(folder)
-            child = driver(folder, name, tag, tag, a.workers)
+            child = driver(folder, name, tag, a.rest[-1], a.workers)
             print(child.communicate()[0], end="")
             return child.returncode
         return whole(a)
