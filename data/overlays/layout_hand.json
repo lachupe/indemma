@@ -157,6 +157,14 @@
 		"mm:11588": {
 			"local": {"at": [216.0, -188.0, 3.0], "evidence": "MAPEDIT.567: Off the Tower-roof 11588 (north of the Tower-Roof 11586) moves with it, one south-west, so the way north still meets. Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:tharbad", "was": [217.0, -182.0, 1.0]}
 		},
+		"mm:116183": {
+			"look_sky": "open",
+			"note": "Dreary Glade 116183: \"This glade is surrounded by large gnarled trees blocking out most of the natural light\". House kit's decision for J8, 2026-12-22 (board 0c92ba24b9c0): \"temple 3892 alone: yes, a glade and a stair have no roof\". Direct hand edit, branch feat/town-houses-692-1222 (FEAT.692). Undo: drop this line"
+		},
+		"mm:116184": {
+			"look_sky": "open",
+			"note": "Ascending Stairway 116184: \"The base of the tower here has a small landing with a narrow set of grey stone stairs\". House kit's decision for J8, 2026-12-22 (board 0c92ba24b9c0): \"temple 3892 alone: yes, a glade and a stair have no roof\". Direct hand edit, branch feat/town-houses-692-1222 (FEAT.692). Undo: drop this line"
+		},
 		"mm:116555": {
 			"local": {"at": [242.0, -187.5, -1.0], "evidence": "MAPEDIT.1103 (the user, 2026-11-19, at A Flooded Shaft 116556: \"make it the same instance as D, move it above the room\"): Between Two Hulls runs one cell further south, out from under The Captain's Cabin 116553, so that the shaft has a free cell over it; its north side still meets In the Hold of an Ancient Wreck 116554. D read as the room its exit down leads to, Between Two Hulls 116555 (the lead's reading, not the user's). Undo: drop this line (the user, 2026-11-19 (MAPEDIT.1102, 1103)) (tools/place_by_hand.py, mapedit-20261221-tree-village)", "origin": "hand", "space": "space:the-river-bottom", "was": [242.0, -187.0, -1.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "MAPEDIT.1103 (the user, 2026-11-19, at A Flooded Shaft 116556; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-tree-village)", "in": "local", "origin": "hand"}

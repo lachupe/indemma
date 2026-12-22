@@ -295,6 +295,14 @@ class Footing(unittest.TestCase):
                 self.assertEqual(plot_house.trade_of(w, ["1"], kind), want, name)
         self.assertLessEqual({*plot_house.table()["trades"], *(kind["sign"] for kind in plot_house.table()["types"].values() if "sign" in kind)}, set(plot_house.table()["signs"]))
 
+    def test_a_room_open_to_the_sky_is_no_part_of_the_house_beside_it(self):
+        views = {"1": {"exits": {"east": ["2"]}}, "2": {"exits": {"west": ["1"], "east": ["3"]}}, "3": {"exits": {"west": ["2"]}}}
+        w = self.world(views, skies={"2": "open", "3": "open"})
+        with mock.patch.object(kit_house, "told_by", return_value=house_type.type_of([("A Temple", "")])), \
+                mock.patch("bake.room_rules.room_facts.words.room_words", return_value={"name": "A Temple", "description": ""}):
+            found = plot_house.asked(w, ["1", "2", "3"])
+        self.assertEqual((found["rooms"], found["footing"], found["ways"]), (["1"], "plot", [("1", "east", "2")]))
+
     def test_a_house_under_a_roof_walk_gets_no_roof_of_its_own(self):
         views = {"1": {"exits": {"east": ["2"]}, "centre": (0.0, 0.0)}, "2": {"centre": (1.0, 0.0)}, "3": {"storey": 2, "centre": (0.0, 0.0)}}
         self.assertEqual(self.asked("A Hovel", views=views, skies={"3": "open"}), "")

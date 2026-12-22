@@ -91,7 +91,12 @@ def left_out(w, rooms):
     return next((leaves[key] for key in (w.catalogue.keys.get(room, "") for room in rooms) if key in leaves), {})
 
 
+def under_roof(w, rooms):
+    return [room for room in rooms if room not in w.catalogue.rooms or w.sky.look_sky(room) != OPEN]
+
+
 def asked(w, rooms):
+    rooms = under_roof(w, rooms)
     if not rooms or w.layout.frame_of(rooms[0]) == WORLD or (w.layout.frame_of(rooms[0]) in table()["own_plans"] and not left_out(w, rooms)):
         return {}
     if builders_of(w, rooms) not in table()["peoples"]:
@@ -136,6 +141,7 @@ def fronts_of(w, rooms, kind, ways):
 
 
 def part(w, rooms):
+    rooms = under_roof(w, rooms)
     found = asked(w, rooms)
     if found.get("footing") != PLOT:
         return {}

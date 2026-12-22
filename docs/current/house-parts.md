@@ -161,7 +161,7 @@ fort, a room narrower than half a cell, a house with a platform on its roof or a
 built is of the people of its place. The release check `standing_houses` holds each plot house to its rooms' rectangles, floors and ways, and each room to one house.
 
 The house stands on the storey of its way out. A loft, bedroom or cellar drawn at the same cell is another storey (`authored_storey`), never a neighbour; a bedroom
-above gives the house a second storey, a loft does not. A room whose text says it has no windows gets none.
+above gives the house a second storey, a loft does not. A room of the building that looks open to the sky (`look_sky`) is no part of the house and has no lid. A room whose text says it has no windows gets none.
 
 Inn, shop and smithy have a front (`tools/house_lab/trade_front.py`): a gable to the street, and
 
