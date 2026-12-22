@@ -25,7 +25,7 @@ each other.
 4. Sneaking on, the player's figure walks crouched and a step takes up to 0.6 s in place of 0.33 s; hidden, it stays crouched. No fidget breaks a held pose.
    Hidden, the player's figure is 30 % see-through, and so is another while its sneaking walk in or out runs (the ticket's scope; the user,
    2026-12-22, asked whether to build it: "Do it now"). Never more: nobody may be hard to find, so the name stays whole. Another standing in
-   hiding is told only by "(hidden)" in the room's text, which is not read: it is drawn whole. The Compatibility renderer draws all whole.
+   hiding is told only by "(hidden)" in the room's text, which is not read: it is drawn whole. Drawn with materials, so every renderer shows it.
 5. Corrupt and create focus play in stages, each starting at MUME's own line, never on a clock of the client's. Another's
    corrupt shows from the lightning on: the gesture that opens it opens a focus too (log of 2006-04-19). A stage that names nobody is drawn on nobody.
 6. The player's own action that turns the spinner for 2 s with no prompt and no line known is `busy`: the figure looks about. In the logs
