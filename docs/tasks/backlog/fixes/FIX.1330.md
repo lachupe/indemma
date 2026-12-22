@@ -6,7 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the parser of indemma-libs, given each faked line inside its speech element, publishes no fact; the same bare line does; a keeper's own answer still gives the price"}
+worker_size: "medium"
+topic_plan: "self"
+fast_check: "indemma-libs parser test for speech"
+deep_check: "indemma-libs ctest, all suites"
 ---
 
 # FIX.1330 — Emotes, says and tells are read as game facts: another player can fake a rent, a death, a door, an item or a price
