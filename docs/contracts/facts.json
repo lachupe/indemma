@@ -7952,20 +7952,27 @@
   },
   {
    "id": "town.dike",
-   "sees": "where a town's dike runs, how deep, and which bridge spans it: the one line its space states, dug in the town's own land clear of its rooms and whole under a road out, and on the sides of its picture from outside that the line closes",
+   "sees": "where a town's dike runs, how deep, and which bridge spans it: the one line its space states, dug in the town's own land clear of its rooms and whole under a road out, and on the sides of its picture from outside that the line closes, the hedge there on its inner lip; its hedges stand no green ditch mounds of their own",
    "stage": "1 the hand",
    "owner": "bake/inputs/earthworks_spec.py",
    "record": "data/overlays/layout_hand.json#spaces.earthworks",
    "readers": [
+    "bake/side_pieces/city_ring.py:lay_side",
     "bake/side_pieces/frame_earthworks.py:lay",
+    "bake/side_pieces/frame_land.py:dike_faults",
     "bake/side_pieces/frame_land.py:make",
     "bake/side_pieces/side_frames.py:flat_ground",
+    "bake/side_pieces/side_frames.py:lay_storey",
     "bake/sockets/socket_bed.py:resolve",
+    "bake/sockets/socket_fit.py:ring_lines",
+    "src/runtime/world/instance_surround.gd:gather_some",
+    "src/runtime/world/surround_mesh.gd:earthworks_of",
     "src/shared/map/frame_land_file.gd:land_under_deck"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
+    "tests/test_city_ring.py",
     "tests/test_earthworks.py"
    ],
    "drawn_check": "tools/bree_houses_probe.gd (the bridge's bed lies in the drawn dike)",
