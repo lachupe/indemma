@@ -131,6 +131,7 @@ func run() -> void:
 	check_behind_falls(rows)
 	check_covers()
 	check_kit_fronts()
+	check_leaf_by_the_jamb()
 	check_both_secret()
 	check_course_halves()
 	check_no_board(rows)
@@ -392,6 +393,16 @@ func check_kit_fronts() -> void:
 			check(not behind or box.end.z <= leaf_face + 0.001, "a %s kit cover stops before the other face's curtain at %.2f: %s" % [name, leaf_face, box])
 			check(share >= 0.95, "a %s kit cover shows the wall's front to the face's own room over the whole opening: %.1f%%" % [name, share * 100.0])
 	print("kit cover depths and fronts: ", ", ".join(said))
+
+func check_leaf_by_the_jamb() -> void:
+	check(is_equal_approx(WayLooks.seat_depth({"near": -0.1, "opening": {"depth": 1.3}}), -0.2) and is_equal_approx(WayLooks.seat_depth({"opening": {"depth": 1.3}}), 1.3),
+			"a leaf stands where the baked jamb of its face is, by its opening's half depth where the bake measured none")
+	var row: Dictionary = WayFixture.row_between("45", 1, "46", {"kind": "plank", "material": "timber", "hinge": "b"}, true, 2.7, 3.4, 0.6)
+	for near: float in [-0.1, 0.02, 0.43]:
+		row["faces"]["b"]["window"]["near"] = near
+		var span: Vector2 = WayObject.cover_span(row, "a", 0.5)
+		check(span.y <= 0.0 and span.y <= near - WayObject.thickness_of(row, "b") and span.x <= span.y - WayObject.COVER_THIN + 0.001,
+				"a cover ends before the leaf hung %.2f into the other room: %s" % [near, span])
 
 func check_both_secret() -> void:
 	var holder := Node3D.new()

@@ -166,6 +166,8 @@ static func town_material(view: MapRoomView) -> ShaderMaterial:
 	return Palette.shade(TownKit.source_material(), view.kit_tint.lerp(Color.WHITE, 0.55),
 		maxf(view.kit_saturation, 0.55), 0.03)
 
+const PLOT_COVER := 0.02
+
 # Only sealed scenery, never a playable building or a substitute for one.
 static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var plots: Dictionary = JsonFile.fixed("res://data/house_kit/street_plots.json")
@@ -190,6 +192,7 @@ static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var land := FrameLandFile.of(catalogue)
 	var floor_y := SpaceRead.floor_in_frame(layout, view.id, frame)
 	var bottom := floor_y
+	var top := floor_y + StreetDressing.SIDEWALK_HEIGHT
 	var per := TypedRead.int_of(land.header, "per", 8)
 	for y: int in per:
 		for x: int in per:
@@ -198,8 +201,9 @@ static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 			if not is_finite(ground) or not land.body_at(frame, sample).is_empty() or ground > floor_y + 0.35:
 				return
 			bottom = minf(bottom, ground)
-	var centre := normal * Grid.SIZE
-	var size := Vector3(Grid.SIZE * 0.86, floor_y - bottom + 0.35, Grid.SIZE * 0.86)
+			top = maxf(top, ground + PLOT_COVER)
+	var centre := normal * Grid.SIZE + Vector3.UP * (top - floor_y)
+	var size := Vector3(Grid.SIZE, top - bottom + 0.35, Grid.SIZE)
 	var base := AABB(centre - size * 0.5 - Vector3.UP * size.y * 0.5, size)
-	HouseKitCrown.add_course(view, "PlotBase", [base], HouseKitCrown.material_for("stone"))
+	HouseKitCrown.add_course(view, "PlotBase", [base], StreetDressing.edge_material(StreetDressing.paving_of(view), false))
 	HouseKitCrown.stand_house(view, TypedRead.text(plot, "design"), centre, view.id)

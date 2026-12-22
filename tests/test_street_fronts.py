@@ -66,7 +66,7 @@ class Fronts(unittest.TestCase):
         self.assertEqual(["FIX.52" in row["evidence"] for row in rows], [True, False])
 
     def test_sides_are_opposed(self):
-        self.assertEqual([sum(step) for step in zip(*OFFSETS.values())], [0, 0])
+        self.assertEqual([sum(step) for step in zip(*OFFSETS.values(), strict=False)], [0, 0])
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 
     python3 -m unittest tests.test_side_frames
 """
+import itertools
 import json
 import math
 import struct
@@ -457,7 +458,7 @@ class SideIndex(unittest.TestCase):
                 for way in (None, [0, 2.4, "door", "kit_gate"], [0, 2.4, "door", "-"]):
                     spans = sf.wall_spans(kit, way, length)
                     self.assertEqual((spans[0]["from"], spans[-1]["to"]), (-length / 2, length / 2))
-                    for one, two in zip(spans, spans[1:]):
+                    for one, two in itertools.pairwise(spans):
                         self.assertAlmostEqual(one["to"], two["from"], 5)
                     self.assertEqual({s["face"] for s in spans}, {CELL / 2 - sk.FACE_DEPTH})
 

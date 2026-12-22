@@ -9,9 +9,12 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
 if not __package__:
-    sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from bake.shared import paths as store_paths  # noqa: E402
+
+ROOT = Path(store_paths.ROOT)
 
 UNIT = 8
 LANE = 4
@@ -146,7 +149,7 @@ class Town:
             for axis, sides in enumerate((("west", "east"), ("south", "north"))):
                 walk = [side for side in self.exits[room] if side not in sides and self.beside[room][side] not in self.houses]
                 along = profile is not None and (profile["axis"] == "ew") == (axis == 1)
-                if along or walk and any(self.beside[room][side] in self.houses for side in sides):
+                if along or (walk and any(self.beside[room][side] in self.houses for side in sides)):
                     found.append((room, axis, ALLEY if along and profile["centre"] <= ALLEY_CENTRE else LANE, 3 if profile else 1))
         return found
 
@@ -229,9 +232,8 @@ class Town:
 def dry_layout():
     from bake.layout_py import layout_load
     from bake.layout_rooms import solve
-    from bake.shared import paths
     people = json.loads((ROOT / "data/world/people.json").read_text(encoding="utf-8"))
-    return solve.place(layout_load.load(paths.map_path(), str(ROOT), people, bake_folder=str(ROOT / "data/world")))
+    return solve.place(layout_load.load(store_paths.map_path(), str(ROOT), people, bake_folder=str(ROOT / "data/world")))
 
 
 def own_rooms(name: str) -> set:
@@ -245,7 +247,7 @@ def town_of(state, facts: dict, frame: str, own: set, keep: set) -> Town:
     plans = json.loads(CROWNS.read_text(encoding="utf-8"))["crowns"].values()
     single = {plan["rooms"][0] for plan in plans if len(plan["rooms"]) == 1}
     cells, taken = {}, {}
-    for room, row in facts.items():
+    for room in facts:
         if ml.frame_of(layout, room) != frame or ml.storey_of(layout, room) != 0:
             continue
         cell = ml.cell_of(layout, room)

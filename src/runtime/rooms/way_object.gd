@@ -106,6 +106,13 @@ static func frames_of(row_in: Dictionary) -> Array[String]:
 			out.append(frame)
 	return out
 
+static func face_rooms(row_in: Dictionary) -> Array:
+	return TypedRead.dict(row_in, "faces").values().map(func(side: Variant) -> String: return TypedRead.text(TypedRead.dict_of(side), "room"))
+
+static func in_planned_wall(catalogue: MapCatalogue, rooms: Array) -> bool:
+	var sockets := BuildingIndex.resolved(catalogue, "sockets")
+	return rooms.any(func(id: String) -> bool: return (sockets.get(id, Vector2.ZERO) as Vector2).y > 0.0)
+
 static func model_face(row_in: Dictionary) -> String:
 	var space := model_space(row_in)
 	if space.is_empty():
@@ -274,12 +281,17 @@ func seat_mouth_of(mouth: Dictionary, dims: Vector2 = Vector2.ONE) -> bool:
 	position = Vector3(position.x + shift.x / maxf(dims.x, 0.01), -float(mouth.get("sink", 0.0)), position.z + shift.z / maxf(dims.y, 0.01))
 	return true
 
+static func mouth_word(seats: Variant, face_row: Dictionary) -> String:
+	if not seats is Dictionary:
+		return ""
+	var key: String = "%s:%s" % [TypedRead.text(face_row, "room"), TypedRead.text(face_row, "dir")]
+	return TypedRead.text(TypedRead.dict(TypedRead.dict(seats as Dictionary, CaveMouth.DRAWN), key), "drawn")
+
 static func mouth_of_seats(seats: Variant, face_row: Dictionary) -> Dictionary:
 	if not seats is Dictionary:
 		return {}
 	var key: String = "%s:%s" % [str(face_row.get("room", "")), str(face_row.get("dir", ""))]
-	var drawn_row: Variant = ((seats as Dictionary).get(CaveMouth.DRAWN, {}) as Dictionary).get(key)
-	if not drawn_row is Dictionary or str((drawn_row as Dictionary).get("drawn", "")) != "pocket":
+	if mouth_word(seats, face_row) != "pocket":
 		return {}
 	var frame_row: Variant = ((seats as Dictionary).get("frames", {}) as Dictionary).get(key)
 	if not frame_row is Dictionary:
@@ -319,6 +331,10 @@ static func opening_of_seats(row_in: Dictionary, f: String, seats: Variant) -> D
 	var said: Array = leaf.get("size", []) if leaf.get("size") is Array else []
 	var width: float = float(said[0]) if said.size() == 2 else float(window.get("width", 1.4))
 	var height: float = float(said[1]) if said.size() == 2 else float(window.get("height", 2.4))
+	var hole: Vector2 = CaveMouth.knob_opening(mouth_word(seats, face_row))
+	if hole != Vector2.ZERO:
+		width = hole.x
+		height = hole.y
 	var course_h: float = course_height(face_row)
 	if not is_nan(course_h):
 		height = minf(height, course_h)
@@ -812,9 +828,15 @@ static func cover_span(row_in: Dictionary, f: String, half: float) -> Vector2:
 	var back: float = 0.0
 	for seat: String in seats(row_in):
 		if seat != f and hangs_leaf(row_in, seat) and not covered(row_in, seat):
-			var depth: float = float(((row_in["faces"][seat] as Dictionary).get("window", {}) as Dictionary).get("depth", 0.0))
-			back = minf(back, -(depth + thickness_of(row_in, seat)) * 0.5 - COVER_CLEAR)
+			back = minf(back, -past_line(row_in, seat) - COVER_CLEAR)
 	return Vector2(minf(-half, back - COVER_THIN), back)
+
+static func past_line(row_in: Dictionary, seat: String) -> float:
+	var window := TypedRead.dict(TypedRead.dict(TypedRead.dict(row_in, "faces"), seat), "window")
+	var thick := thickness_of(row_in, seat)
+	if window.has("near") and TypedRead.text(seated_leaf(row_in, seat), "kind") in WayLooks.HUNG_BY_THE_JAMB:
+		return thick - TypedRead.num(window, "near")
+	return (TypedRead.num(window, "depth") + thick) * 0.5
 
 const WINDOW_PLANES: Array[Vector2i] = [Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, -1), Vector2i(1, 1)]
 
@@ -905,6 +927,9 @@ func leaf_node() -> Node3D:
 	var size: Vector3 = window_size()
 	var leaf: Dictionary = seated_leaf(row, face)
 	var kind: String = leaf_kind()
+	var window := TypedRead.dict(TypedRead.dict(TypedRead.dict(row, "faces"), face), "window")
+	if window.has("near") and not in_planned_wall(_catalogue, face_rooms(row)):
+		leaf["near"] = window["near"]
 	if kind == "iron_gate" and not secret_way():
 		var model := HouseKitCrown.gate_model(str(row.get("key", "")))
 		if not model.is_empty():

@@ -53,6 +53,7 @@ from bake.shared import mapxml, vocab  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
 from bake.props import released as props_released  # noqa: E402
 from bake.inputs.side_readings import load_sides
+from bake.side_pieces import tree_heights  # noqa: E402
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
@@ -80,7 +81,7 @@ KINDS = {
     "scree": ("dressing", {"w": 8.0}), "cave_mouth": ("dressing", {"h": 2.5, "w": 2.5}),
     "ruined_wall": ("dressing", {"h": 1.5, "w": 8.0}), "standing_stones": ("dressing", {"h": 2.0, "w": 1.0}),
     "door": ("dressing", {"h": 2.2, "w": 1.2}), "secret_exit": ("dressing", {"h": 2.0, "w": 1.0}),
-    "thicket": ("dressing", {"h": 2.0, "w": 6.0}), "lone_tree": ("dressing", {"h": 8.0}),
+    "thicket": ("dressing", {"h": 2.0, "w": 6.0}), "lone_tree": ("dressing", {"h": tree_heights.usual("lone_in_catalogue")}),
 }
 # kinds a dressing mesh hangs on a face (the drawer needs the bake's cliff there, or the room's cave wall)
 NEEDS_FACE = {"overhang", "cave_mouth", "arch", "ledge"}

@@ -10866,7 +10866,7 @@
 		},
 		"space:blacktoe-s-beautiful-retreat": {
 			"display": "instance",
-			"evidence": "MAPEDIT.287 (the user, 2026-10-31, at Blacktoe's Beautiful Retreat 108549: \"legendhome\"): Blacktoe's Beautiful Retreat 108549 a legend home, 1 room (Blacktoe's Beautiful Retreat 108549), entered from The Path to Sarn Ford 108548 (field) by its east way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes)",
+			"evidence": "MAPEDIT.287 (the user, 2026-10-31, at Blacktoe's Beautiful Retreat 108549: \"legendhome\"): Blacktoe's Beautiful Retreat 108549 a legend home, 1 room (Blacktoe's Beautiful Retreat 108549), entered from The Path to Sarn Ford 108548 (field) by its east way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes). House kit lead, 2026-12-22: the hut stands smaller in the north-east corner, because the Mayor's Office 2217 beside it is a whole house on a level pad now (FIX.1396)",
 			"family": "legend",
 			"front": "mume:1627173 east",
 			"house_apart": true,
@@ -10874,7 +10874,7 @@
 			"icon": "hut",
 			"name": "Blacktoe's Beautiful Retreat",
 			"origin": "hand",
-			"portals": {"mume:1627173 east": {"at": [133.296, -88.0], "size": [0.346, 0.45]}},
+			"portals": {"mume:1627173 east": {"at": [133.296, -87.641], "size": [0.216, 0.281]}},
 			"rooms": ["mm:108549"]
 		},
 		"space:bottom-of-the-well-17874": {

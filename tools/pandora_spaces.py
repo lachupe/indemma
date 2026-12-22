@@ -10,7 +10,7 @@ lacks, before any of them is made an area of its own for tools/pandora_place.py.
 `--hold` is the rule of the layout regression of 2026-10-02 as a check before a placement is made (hold()): a placed
 area must be one whole space of the client's, anchored where the client anchors it, or rooms outside the area move.
 
-`--spaces` is the client's own list (tools/found.gd bake-input --out=FILE; tools/spaces.gd rooms until R.4's landing 8): which spaces there are, the rooms each holds and the
+`--spaces` is the client's own list (tools/found.gd bake-input --out=FILE): which spaces there are, the rooms each holds and the
 room of the frame outside it is anchored at. The list says no room's place INSIDE its space, so the tool lays each
 space out as the client does, in Python (client_layout(): LayoutPlacement.lay_out() and Storeys.storey_misfit(),
 storey_level() and free_offset() ported, and lay_out_perch() for a perch): the rooms joined along the ground are a
@@ -609,7 +609,7 @@ def main(argv=None):
     ap.add_argument('--match', default=os.path.join(ROOT, 'data/world/pandora_match.json'))
     ap.add_argument('--areas', default=os.path.join(ROOT, 'data/world/pandora_areas.json'))
     ap.add_argument('--area')
-    ap.add_argument('--spaces', help="the client's own list (tools/spaces.gd rooms)")
+    ap.add_argument('--spaces', help="the client's own list (tools/found.gd bake-input --out=FILE)")
     ap.add_argument('--md', help='write the table as Markdown')
     ap.add_argument('--json', help='write the rows as JSON')
     ap.add_argument('--layouts', help="write each space's three layouts as JSON into this folder")

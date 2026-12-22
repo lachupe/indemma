@@ -158,12 +158,13 @@ class MemoComputesWhatChanged(unittest.TestCase):
         rows["w"] = 400
         rows["h"] = 300
         rows["z"] = -250
-        sizes = [(2., 3., 0.), (4., 3., .5)]
+        sizes = [(2., 3.), (4., 3.)]
+        deep = np.array([2., 2., 2., .5, 0.])
         tiles = [[0, 0, 0, 3, 0, 0], [1, 0, 3, 1, 0, 0], [2, 0, 4, 1, 0, 0]]
 
         def run(changed):
             memo = side_keys.Memo(self.store)
-            args = tiles, rows, [""], 1, sizes, sp.TILE
+            args = tiles, rows, deep, [""], 1, sizes, sp.TILE
             result = kit_batches.encode(*args, memo)
             self.assertEqual(result, kit_batches.encode(*args))
             self.assertEqual(int(memo.report["by_view"]["side_batches"].split()[0]), changed)
@@ -185,7 +186,7 @@ class MemoComputesWhatChanged(unittest.TestCase):
         moved = run(1)
         self.assertNotEqual(moved, cold)
         self.assertEqual(moved[184:], cold[184:])
-        sizes[1] = (5., 3., .5)
+        sizes[1] = (5., 3.)
         resized = run(1)
         self.assertNotEqual(moved, resized)
         self.assertEqual(resized[:184], moved[:184])

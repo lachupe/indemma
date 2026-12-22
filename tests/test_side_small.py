@@ -96,6 +96,16 @@ class Scaled(unittest.TestCase):
             self.assertLessEqual(abs(p.z - float(ground.at(p.x, p.y))), p.h + 1e-6, "every piece stands on the real land")
         self.assertAlmostEqual(max(p.h for p in ps), widest * s)
 
+    def test_a_kit_module_shrinks_alike_along_up_and_across(self):
+        g, s = side(), 0.167
+        gv = sm.virtual(sp, g, s)
+        whole = [sk.piece(sp, gv, "kit:cavekit/template-wall", role, u, 0.0, 4.0, 4.1, gv.dir, 0, 1, 10.0, False, deep)
+                 for role, u, deep in (("kit_wall", 2.0, sk.FACE_DEPTH), ("kit_lining", 6.0, 1.0), ("kit_door", 8.0, 0.7))]
+        before = [(p.wr, p.h, p.deep) for p in whole]
+        for p, was in zip(sm.shrink(g, whole, s, 10.0), before, strict=True):
+            for now, full in zip((p.wr, p.h, p.deep), was, strict=True):
+                self.assertAlmostEqual(now, full * s, msg=p.role)
+
     def test_a_side_over_a_drawn_floor_stands_on_the_land_that_holds_it(self):
         # B5, FIX.792: a small room's walls stand on the floor its plate is drawn at (117951's walls stood at the lower neighbour's 0, under its
         # 3.45): the planes hold the land at that floor, and the support surface (bake/side_pieces/support.py) is the land
@@ -525,7 +535,7 @@ class ShellRooms(unittest.TestCase):
         shell = {"model": "res://tower.glb", "rooms": ["door", "hall", "loft"], "at": [0.5, 0.5], "fit": [32.0, 32.0],
                  "facing": 180.0, "model_height": 24.0, "model_shift": [4.0, 0.0]}
         box = sm.shell_footprint(shell, (1.0, 2.0, 1.0))
-        for got, want in zip(box, (6.0, -8.0, 18.0, 4.0)):
+        for got, want in zip(box, (6.0, -8.0, 18.0, 4.0), strict=True):
             self.assertAlmostEqual(got, want, places=6)
         over = sm.model_rooms({"shells": {"space:tower": shell}},
                               [{"a": "door", "dir_a": "up", "b": "loft", "dir_b": "down"}])
@@ -708,6 +718,41 @@ class Front(unittest.TestCase):
         short = sm.front_width(world, self.edge("window"), 2.4, 2.0)                                       # a short side keeps wall either side
         self.assertLessEqual(short / 3, sm.FRONT_MOST * 2.0 + 1e-6)
         self.assertEqual(sm.front_width({"scales": {"m": 1 / 3, "n": 0.5}}, self.edge("window"), 2.4, 8.0), round(2.4 * 0.5 * 3, 2))  # the larger face's
+
+    def way_out(self, minis, look="door", **more):
+        rooms = {"f": tk.room(0, 0, "CITY"), "n": tk.room(0, 1, "CITY"), "m": tk.room(0, 0, "CITY")}
+        pw.drawn_at(rooms["m"], [-0.5, -0.5, 1.0, 1.0, 0, 1 / 3])
+        rooms["m"]["text"], rooms["n"]["text"] = more.pop("text", ""), ""
+        way = dict(self.edge(look), **more)
+        edges = [way, tk.closed("f", "north", "n", "south"), tk.closed("m", "east")]
+        world = pw.make_world(rooms)
+        world["plates"], world["scales"], world["mini_rooms"] = {}, {"m": 1 / 3}, minis
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, edges, doc, tk.ground_of(lambda X, Y: np.full(X.shape, 10.0))), world, edges, doc, tk.ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+        return composed["sides"], result
+
+    def test_an_open_way_out_of_a_miniature_has_nothing_built_or_planted_beside_it(self):
+        key = "m:north|n:south"
+        for look in ("door", "window"):
+            sides, result = self.way_out({"m": "space:m"}, look)
+            self.assertFalse(sc.is_land(sides[key]["enclosure"]["kind"]))
+            self.assertFalse(result["pieces"].get(key), look)
+            self.assertFalse([f for f in result["failures"]["T8"] if f[0] == key])
+            self.assertTrue(result["pieces"].get("m:east|"), "the miniature's closed side keeps its course")
+            self.assertFalse(sides["m:east|"].get("joins"), "no end of a course that is not there")
+
+    def test_every_other_way_keeps_its_course(self):
+        key = "m:north|n:south"
+        door = {"door": {"leaf": "plank", "material": "timber"}, "way_kind": "door"}
+        for why, minis, more in (("within one miniature", {"m": "space:m", "n": "space:m"}, {}), ("no miniature", {}, {}), ("a door", {"m": "space:m"}, door),
+                                 ("a secret", {"m": "space:m"}, {"discovery": {"secret": True}})):
+            _, result = self.way_out(minis, **more)
+            self.assertTrue(result["pieces"].get(key), why)
+
+    def test_the_lands_own_shape_stays_beside_the_way(self):
+        self.assertTrue(all(sc.is_land(k) for k in ("cliff_face", "steep_hillside", "bank", "shore", "boulder_field")))
+        self.assertFalse(any(sc.is_land(k) for k in sc.BUILT + ("building_back", "forest_edge", "bramble", "palisade", "field_fence", "broken_wall")))
 
     def test_nothing_closes_the_fronts_opening(self):
         def laid(look):

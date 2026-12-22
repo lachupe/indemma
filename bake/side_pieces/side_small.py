@@ -810,8 +810,9 @@ def grown(g, gv, w, s):
 
 def shrink(g, ps, s, z0):
     """Pieces laid on the room-unit side of `g` (virtual(), on Scaled land), shrunk by the scale `s` onto `g` itself about its middle and the land's
-    height `z0` there: places and sizes, heights, lifts and the height each stands at."""
+    height `z0` there: places and sizes, heights, depths, lifts and the height each stands at."""
     for p in ps:
+        p.deep *= s
         p.u, p.v, p.r, p.wr, p.ar, p.h, p.lift = p.u * s, p.v * s, p.r * s, p.wr * s, p.ar * s, p.h * s, p.lift * s
         p.z, p.cap = z0 + (p.z - z0) * s, p.cap * s
         p.x, p.y = g.xy(p.u, p.v)
@@ -880,7 +881,8 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
     ps, _ = P.stand_across(gv, land, ps, counts)
     ps, _ = P.clear_ways(ps, own, land)
     ps, _ = sw.out_of_water(ps, land)
-    ps, left = P.close_side(gv, rng, main, ps, land, own, counts, sw.wet_spans(gv, land) if main not in sw.HAND_WET_KINDS else [], rec.get("by") == "hand")
+    ps, left = (ps, 0.0) if fr.free_arch(rec) else \
+        P.close_side(gv, rng, main, ps, land, own, counts, sw.wet_spans(gv, land) if main not in sw.HAND_WET_KINDS else [], rec.get("by") == "hand")
     ps = P.stack_walls(gv, ps)
     ps, _ = sw.out_of_water(ps, land)
     if gaps is not None:

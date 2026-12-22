@@ -57,7 +57,7 @@ class BreeCrownsTest(unittest.TestCase):
             self.assertEqual([sum(side["out"] for side in found[room].values()) for room in ("a", "b", "far")], [3, 3, 4])
             alone = bree_crowns.standing(rows, [["a"]])["a"]
             self.assertFalse(bree_crowns._met(bree_crowns._spread(rows, ["a"], "a", alone), dict(zip(("west", "east", "south", "north"), (
-                near[0], near[0] + 1, near[1], near[1] + 1)))))
+                near[0], near[0] + 1, near[1], near[1] + 1), strict=True))))
 
     def test_every_house_is_planned_for_the_room_the_layout_gives_it(self):
         with open(CROWNS_PATH, encoding="utf-8") as handle:
@@ -289,7 +289,7 @@ class HousesOfAnySize(unittest.TestCase):
             ways = random_ways(dice, rows)
             docs = []
             real = plan.build
-            with mock.patch.object(bree_crowns.plan, "build", lambda *given: docs.append(real(*given)) or docs[-1]):
+            with mock.patch.object(bree_crowns.plan, "build", lambda *given, docs=docs, real=real: docs.append(real(*given)) or docs[-1]):
                 crown = bree_crowns._extract_crown(bree_crowns._auto_single_fixture(str(117600 + number)), (8.0, 8.0), ["house"], [(0, 0)], ways, rows)
             pieces = {p["key"]: p for p in crown["placements"]}
             framed = {side: [pieces[key] for key in frame["rows"] if key in pieces] for side, frame in crown["frames"].get("house", {}).items()}
@@ -352,7 +352,7 @@ class HousesOfAnySize(unittest.TestCase):
             doors = [q(round(dice.uniform(3.5, long - 3.5), 2))] if dice.random() < 0.6 else []
             axes = bree_crowns.bay_axes(q(0), q(long), doors)
             self.assertLessEqual(set(doors), set(axes))
-            apart = [b - a for a, b in zip(axes, axes[1:])]
+            apart = [b - a for a, b in itertools.pairwise(axes)]
             self.assertTrue(all(bree_crowns.BESIDE_DOOR <= gap < 2 * bree_crowns.BESIDE_DOOR for gap in apart), (long, doors, axes))
             self.assertTrue(all(bree_crowns.CORNER_LEAST <= axis <= q(long) - bree_crowns.CORNER_LEAST for axis in axes), (long, doors, axes))
             for corner in (axes[0], q(long) - axes[-1]):

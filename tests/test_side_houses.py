@@ -101,10 +101,10 @@ class Decide(unittest.TestCase):
         self.assertEqual([sh.people_of(world, r) for r in "hesdm"], ["mannish", "elven", "hobbit", "dunland", "mannish"])     # ADR 0126: hobbits by the Shire only; elves their own (FIX.734)
 
     def test_slots_fit_the_side_and_leave_busy_ends(self):
-        self.assertEqual(len(sh.slots(16.0)), 2)
-        self.assertEqual(len(sh.slots(16.0, 7.5)), 1)
-        self.assertEqual(sh.slots(5.0), [])
-        for u in sh.slots(16.0):
+        self.assertEqual(len(sh.slots(0.0, 16.0)), 2)
+        self.assertEqual(len(sh.slots(7.5, 16.0)), 1)
+        self.assertEqual(sh.slots(0.0, 5.0), [])
+        for u in sh.slots(0.0, 16.0):
             self.assertTrue(sh.WIDTH / 2.0 <= u <= 16.0 - sh.WIDTH / 2.0)
 
 

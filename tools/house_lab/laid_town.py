@@ -15,7 +15,6 @@ from bake.edges import way_sides
 from bake.layout_py import map_layout
 from bake.room_rules.room_facts.layout import Layout
 from bake.ways import way_records
-
 from tools import street_fronts
 
 WORLD = Path(__file__).resolve().parents[2] / "data" / "world"

@@ -10,13 +10,11 @@ static func planned_transform(layout: MapLayout, cluster: Dictionary, active: St
 	var anchor := TypedRead.text(cluster, "anchor")
 	var rooms := TypedRead.arr(cluster, "rooms")
 	var cell: Vector3i = TypedRead.arr(cluster, "cells")[maxi(rooms.find(anchor), 0)]
-	var placed := Transform3D(Basis.IDENTITY, RectIndex.cell_origin(layout, anchor, cell, active, from))
+	var moved := layout.centre_of(anchor) - Vector2(cell.x, cell.y)
+	var placed := Transform3D(Basis.IDENTITY, RectIndex.cell_origin(layout, anchor, cell, active, from) + Vector3(moved.x, 0.0, -moved.y) * Grid.SIZE)
 	if layout.frame_of(anchor) != active:
 		return placed
-	placed = Placement.building_base(layout, rooms, placed, walls_floor(layout, cluster))
-	var moved := layout.centre_of(anchor) - Vector2(cell.x, cell.y)
-	placed.origin += Vector3(moved.x, 0.0, -moved.y) * Grid.SIZE
-	return placed
+	return Placement.building_base(layout, rooms, placed, walls_floor(layout, cluster))
 
 static func lid_transform(layout: MapLayout, cluster: Dictionary, active: StringName, from: Vector3i) -> Transform3D:
 	var anchor: String = str(cluster["anchor"])

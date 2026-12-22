@@ -545,10 +545,10 @@ func buildings_and_neighbours() -> void:
 	overlay.set_room_entry("39", {"materials": {"walls": "timber", "roof": "timber", "how": {"walls": "stated", "roof": "implied"}}})
 	bake_made_up(map, overlay)
 
-	var built_of: Dictionary = {"40": RoomCeiling.VAULT, "41": RoomCeiling.VAULT, "43": RoomCeiling.TIMBER,
-		"44": RoomCeiling.VAULT, "49": RoomCeiling.TIMBER, "39": RoomCeiling.TIMBER}
-	var reasons: Dictionary = {"40": "its words say its walls are stone", "41": "a room of its building says its roof is stone",
-		"43": "it is a hut", "44": "its area's roofed rooms say stone", "49": "nothing says otherwise",
+	var built_of: Dictionary = {"40": RoomCeiling.TIMBER, "41": RoomCeiling.TIMBER, "42": RoomCeiling.VAULT, "43": RoomCeiling.TIMBER,
+		"44": RoomCeiling.TIMBER, "49": RoomCeiling.TIMBER, "39": RoomCeiling.TIMBER}
+	var reasons: Dictionary = {"40": "stone walls alone make no vault", "41": "the vault next door is that room's own", "42": "its own words say vaulted",
+		"43": "it is a hut", "44": "an area of stone walls makes no vault", "49": "nothing says otherwise",
 		"39": "its walls are timber, whatever is beside it"}
 	for id: String in built_of:
 		check(RoomCeiling.ceiling_kind(map, overlay, id) == built_of[id], "Room %s is roofed with %s, as %s: %s"

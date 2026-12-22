@@ -332,7 +332,7 @@ static func _finish(laid: Laid, row: Dictionary) -> void:
 
 
 static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary) -> void:
-	if TypedRead.text(row, "shape") not in ["box", "anchor"]:
+	if TypedRead.text(row, "shape") not in ["box", "anchor", "profile"]:
 		return
 	var spec := piece_for(row, kit)
 	if spec.is_empty() or TypedRead.flag(spec, "hung"):
@@ -375,6 +375,13 @@ static func stand(slot: String, own: String) -> MeshInstance3D:
 		var finish := TypedRead.dict(TypedRead.dict(spec, "surfaces"), given.resource_name if given != null else "")
 		node.set_surface_override_material(surface, HouseKitCrown.material_for(TypedRead.text(finish, "material", own)))
 	return node
+
+
+static func hang_sign(post: Node3D, emblem: String) -> MeshInstance3D:
+	var board := stand("inn_sign", emblem)
+	board.position = Vector3(0, SignKit.INN_POST_HEIGHT - 0.3, SignKit.POST_WIDTH * 0.5)
+	post.add_child(board)
+	return board
 
 
 static func size_in(row: Dictionary, spec: Dictionary) -> Vector3:

@@ -26,7 +26,7 @@ ORDER = (FULL, BAKE, RUNTIME, DOCS)
 LABELS = {FULL: "full bake (maybe)", BAKE: "needs bake", RUNTIME: "runtime code only", DOCS: "docs only"}
 BAKING = (FULL, BAKE)
 PIPELINE = ("bake/release.sh", "bake/shared/call_cache.py", "bake/needs.py", "bake/recipe.py", "bake/shared/manifest.py")
-LANDING_TOOLS = ("tools/land*.sh", "tools/lib/land_turns.sh", "tools/godot_slot.sh")
+LANDING_TOOLS = ("tools/land*.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/godot_slot.sh")
 TEXT = re.compile(r"(\.md$|^docs/)")
 LINK = "120000"
 CUTOFFS = (13, 22)
@@ -100,16 +100,16 @@ def decide(rows: list[tuple[str, bool]], needs_bake: str = "", branch: str = "",
         pipeline.append(f"{branch} (a perf branch of the bake)")
     baked = [path for path in code if bake_kind(path) in ("bake", "godot") or path.startswith("bake/")]
     if pipeline:
-        kind, why = FULL, f"bake pipeline or found's rules: {', '.join(pipeline[:3])}"
+        kind, why = FULL, f"bake pipeline or found's rules (rides once reviewed, ADR 0524): {', '.join(pipeline[:3])}"
     elif needs_bake or baked:
         kind, why = BAKE, f"NEEDS BAKE ({needs_bake})" if needs_bake else f"bake input: {', '.join(baked[:3])}"
     elif code:
         kind, why = RUNTIME, f"code, no bake input: {', '.join(code[:3])}"
     else:
         kind, why = DOCS, "text only"
-    if alone and kind != FULL:
+    if alone:
         why += f"; landing tool, lands alone (R3): {', '.join(alone[:3])}"
-    return {"kind": kind, "label": LABELS[kind], "why": why, "alone": kind == FULL or bool(alone), "bake": kind in BAKING}
+    return {"kind": kind, "label": LABELS[kind], "why": why, "alone": bool(alone), "bake": kind in BAKING}
 
 
 def gate_needs(root: Path, sha: str) -> str:

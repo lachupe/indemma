@@ -386,7 +386,8 @@ func lid_fit_checks(map_path: String) -> void:
 				apart += 1
 			var anchor: String = str(cluster["anchor"])
 			var frame: StringName = layout.frame_of(anchor)
-			var placed: Transform3D = LidPlacement.lid_transform(layout, cluster, frame, Vector3i.ZERO)
+			var placed: Transform3D = LidPlacement.of_house(laid.catalogue, cluster, frame, Vector3i.ZERO)
+			var plot := BuildingIndex.plot_of(TypedRead.dict(BuildingIndex.resolved(laid.catalogue, "crowns"), anchor))
 			var anchor_cell: Vector3i = cluster["cells"][maxi((cluster["rooms"] as Array).find(anchor), 0)]
 			var base: Vector3 = RectIndex.cell_origin(layout, anchor, anchor_cell, frame)
 			var cells := Rect2()
@@ -394,7 +395,7 @@ func lid_fit_checks(map_path: String) -> void:
 			var rects: Array[Rect2] = []
 			for i: int in range((cluster["cells"] as Array).size()):
 				var cell: Vector3i = cluster["cells"][i]
-				var square := Rect2(Vector2(cell.x - 0.5, cell.y - 0.5), Vector2.ONE)
+				var square := Rect2(Vector2(cell.x, cell.y) - plot * 0.5, plot)
 				cells = square if i == 0 else cells.merge(square)
 				var rect: Rect2 = layout.rect_of(str(cluster["rooms"][i]))
 				drawn = rect if i == 0 else drawn.merge(rect)

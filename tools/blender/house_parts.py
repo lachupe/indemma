@@ -3,6 +3,7 @@ import math
 import os
 import random
 import sys
+from itertools import pairwise
 
 import bmesh
 import bpy
@@ -53,7 +54,7 @@ class Part:
 def block(low, high, chamfer=0.0, edges="long", grain="x", taper=None):
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
-    size, mid = [b - a for a, b in zip(low, high)], [(a + b) / 2 for a, b in zip(low, high)]
+    size, mid = [b - a for a, b in zip(low, high, strict=False)], [(a + b) / 2 for a, b in zip(low, high, strict=False)]
     for v in bm.verts:
         v.co = Vector([v.co[i] * size[i] + mid[i] for i in range(3)])
     if chamfer:
@@ -84,7 +85,7 @@ def lathe(rings, sides, centre):
     for radius, y in rings:
         loops.append([bm.verts.new(Vector((centre[0] + radius * math.cos(math.tau * i / sides), y,
                                            centre[1] + radius * math.sin(math.tau * i / sides)))) for i in range(sides)])
-    for below, above in zip(loops, loops[1:]):
+    for below, above in pairwise(loops):
         for i in range(sides):
             bm.faces.new((below[i], below[(i + 1) % sides], above[(i + 1) % sides], above[i]))
     bm.faces.new(loops[0])
@@ -113,7 +114,7 @@ def bar(name, seed, length=2.0, high=0.18, deep=0.1):
         outline = [(-h + down, 0.0), (h - up, 0.0), (h - up, deep - out - cut), (h - up - cut, deep - out),
                    (-h + down + cut, deep - out), (-h + down, deep - out - cut)]
         loops.append([bm.verts.new(Vector((at * length / 2, y, z - deep / 2))) for y, z in outline])
-    for a, b in zip(loops, loops[1:]):
+    for a, b in pairwise(loops):
         for i in range(6):
             j = (i + 1) % 6
             bm.faces.new((a[i], a[j], b[j], b[i]))
@@ -136,7 +137,7 @@ def post():
             pair = [(x, z - sz * cut), (x - sx * cut, z)]
             loop += pair if sx * sz > 0 else pair[::-1]
         loops.append([bm.verts.new(Vector((x, y, z))) for x, z in loop])
-    for a, b in zip(loops, loops[1:]):
+    for a, b in pairwise(loops):
         for i in range(8):
             j = (i + 1) % 8
             bm.faces.new((a[i], a[j], b[j], b[i]))
@@ -208,7 +209,7 @@ def shutter(hinge):
         return co
 
     edges = [-w, -0.2, 0.005, 0.18, w]
-    for a, b in zip(edges, edges[1:]):
+    for a, b in pairwise(edges):
         drop = rng.uniform(0.0, 0.007)
         part.add(block((a + 0.0025, -h + drop, 0.0), (b - 0.0025, h - rng.uniform(0.0, 0.007), 0.027 - rng.uniform(0, 0.004)), 0.007, "face", "y"),
                  "body", "y", rng.uniform(0.86, 1.0), move=leaning)
@@ -271,7 +272,7 @@ def door_leaf(hinge, w=0.6, h=1.3, boards=5, name="door-leaf"):
     rng = part.rng
     step = 2 * w / boards
     cuts = [-w] + [-w + step * i + rng.uniform(-0.16, 0.16) * step for i in range(1, boards)] + [w]
-    for i, (a, b) in enumerate(zip(cuts, cuts[1:])):
+    for i, (a, b) in enumerate(pairwise(cuts)):
         short = rng.uniform(0, 0.008) * (i > 0)
         part.add(block((a + 0.002, -h + short, -0.03), (b - 0.002, h - short / 2, 0.03 - rng.uniform(0, 0.005)), 0.01, "long", "y"),
                  "body", "y", rng.uniform(0.84, 1.0))
@@ -330,7 +331,7 @@ def chimney_course():
     part = Part("chimney-course")
     part.add(block((-0.57, -1.0, -0.445), (0.57, 1.0, 0.445)), "body", tone=0.5)
     heights = [-1.0, -0.62, -0.18, 0.2, 0.63, 1.0]
-    for i, (a, b) in enumerate(zip(heights, heights[1:])):
+    for i, (a, b) in enumerate(pairwise(heights)):
         stones(part, a, b, (0.585, 0.46), i % 2, 0.02)
     return part
 
@@ -377,7 +378,7 @@ def forged(points, wide, thick):
         up = Vector((-ahead.y, ahead.x)).normalized() * thick / 2
         loops.append([bm.verts.new(Vector((x, at[1] + hand * up.y, at[0] + hand * up.x)))
                       for x, hand in ((-wide / 2, -1), (wide / 2, -1), (wide / 2, 1), (-wide / 2, 1))])
-    for a, b in zip(loops, loops[1:]):
+    for a, b in pairwise(loops):
         for i in range(4):
             j = (i + 1) % 4
             bm.faces.new((a[i], a[j], b[j], b[i]))
@@ -423,7 +424,7 @@ def inn_sign():
         face = [swing.inverted() @ part.verts[i] for i in part.faces[at]]
         hand = 0 if max(v.x for v in face) - min(v.x for v in face) > 0.01 else 1 if face[0].x > 0 else -1
         across = [(v.z - near - 0.07) / (far - near - 0.14) for v in face]
-        part.uvs[at] = [((1.0 - u if hand > 0 else u) * 0.98 + 0.01 if hand else 0.02, ((v.y - low - 0.07) / (top - low - 0.14)) * 0.98 + 0.01) for u, v in zip(across, face)]
+        part.uvs[at] = [((1.0 - u if hand > 0 else u) * 0.98 + 0.01 if hand else 0.02, ((v.y - low - 0.07) / (top - low - 0.14)) * 0.98 + 0.01) for u, v in zip(across, face, strict=False)]
         part.tones[at] = [1.0] * len(face)
     x = -0.62
     part.add(forged([(0.0, 0.02), (0.18, 0.05), (0.3, 0.03), (0.32, -0.02)], 0.022, 0.02), "body", tone=iron, move=lambda co: co + Vector((x, 0, 0)))
@@ -463,9 +464,9 @@ def object_of(part):
         mesh.materials.append(bpy.data.materials.get(name) or bpy.data.materials.new(name))
     layer = mesh.uv_layers.new(name="UVMap")
     colour = mesh.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
-    for face, slot, uvs, tones, fine in zip(mesh.polygons, part.slots, part.uvs, part.tones, part.fine):
+    for face, slot, uvs, tones, fine in zip(mesh.polygons, part.slots, part.uvs, part.tones, part.fine, strict=False):
         face.material_index = slot
-        for loop, uv, tone in zip(face.loop_indices, uvs, tones):
+        for loop, uv, tone in zip(face.loop_indices, uvs, tones, strict=False):
             layer.data[loop].uv = uv
             colour.data[loop].color = (tone, tone, tone, 0.0 if fine else 1.0)
     mesh.validate(verbose=False)
@@ -488,12 +489,16 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--part", action="append", choices=sorted(PARTS))
     args = parser.parse_args(argv)
-    os.makedirs(args.out, exist_ok=True)
-    for name in args.part or PARTS:
+    write(args.out, args.part or list(PARTS), PARTS)
+
+
+def write(folder, names, parts):
+    os.makedirs(folder, exist_ok=True)
+    for name in names:
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        part = PARTS[name]()
+        part = parts[name]()
         object_of(part)
-        path = os.path.join(args.out, name + ".glb")
+        path = os.path.join(folder, name + ".glb")
         bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_apply=True, export_yup=True, export_materials="EXPORT",
                                   export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True, export_animations=False)
         print("house_parts: %s %d triangles" % (name, part.triangles()))

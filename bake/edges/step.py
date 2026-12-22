@@ -186,7 +186,7 @@ def kit_table():
         files = {piece: str(row["files"][piece]) for piece in kit_face.TABLE_PIECES if wall_kits.has_piece(kit, piece)}
         variants = {piece: wall_kits.variants_of(kit, piece) for piece in kit_face.TABLE_PIECES if wall_kits.variants_of(kit, piece)}
         share = kit_face.written(float(row.get("detail_share", wall_kits.table()["varied_share"])) / wall_kits.table()["varied_share"])
-        out[kit] = {"base": wall_kits.base(kit), "files": files, "variants": variants,
+        out[kit] = {"base": wall_kits.base(kit), "files": files, "variants": variants, **({"front": row["front"]} if "front" in row else {}),
                     "whole": [piece for piece, file in files.items() if file.startswith(whole_at)], "share": share,
                     "own": kit_face.rgb(wall_kits.tint_of(kit)) if wall_kits.own_colour(kit) else None}
     return out

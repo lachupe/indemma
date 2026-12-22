@@ -262,7 +262,7 @@ def plank_pieces(world, room, side, facts, key):
     out = []
     for lo, hi, foot, tall in ((0.0, mid - PLANK_GAP, 0.0, PLANK_WALL[1]), (mid + PLANK_GAP, g.L, 0.0, PLANK_WALL[1]),
                                (mid - PLANK_GAP, mid + PLANK_GAP, PLANK_OVER, PLANK_WALL[1] - PLANK_OVER)):
-        out.append(sk.piece(sp, g, mesh, sk.PLAIN, (lo + hi) / 2.0, 0.0, hi - lo, tall, yaw, look, 1, floor + foot, foot > 0.0))
+        out.append(sk.piece(sp, g, mesh, sk.PLAIN, (lo + hi) / 2.0, 0.0, hi - lo, tall, yaw, look, 1, floor + foot, foot > 0.0, PLANK_WALL[0]))
     return out, sp.line_span(g, 1.0)
 
 
@@ -333,7 +333,7 @@ def rest_edge(key, line, low, high, faces_left):
     faces a and b."""
     (k, place), rest = line, {"key": key, "kind": "closed", "kind_by": "the room's own wall past its ways (FIX.417)"}
     rest["stretch"] = [[low, place], [high, place]] if k == 1 else [[place, low], [place, high]]
-    for to, (room, side, face) in zip("ab", faces_left):
+    for to, (room, side, face) in zip("ab", faces_left, strict=False):
         f = "a" if face.get("a") == room and face.get("dir_a") == side else "b"
         rest.update({to: room, "dir_" + to: side})
         for name in ("kit", "closure", "outdoors"):
@@ -1207,7 +1207,7 @@ def encode(result, framed=(), memo=None):
         if not p:
             continue
         cols["edge"].append(c["edge"] + len(keys))
-        for name in ("x", "y", "z", "wr", "h", "yaw", "tint", "role", "closes"):
+        for name in ("x", "y", "z", "wr", "h", "yaw", "tint", "role", "closes", "deep"):
             cols[name].append(c[name])
         cols["frame"].append(np.full(len(p), numbers[frame], np.int64))
         cols["storey"].append(np.full(len(p), storey, np.int64))
@@ -1250,7 +1250,7 @@ def encode(result, framed=(), memo=None):
     kit_names = sk.names(ps)
     kits = sk.table(kit_names)
     sizes = [kit_batches.kit_size(kits["meshes"][name]) for name in kit_names]
-    buffers = kit_batches.encode(tiles, rec, names, len(sp.MESHES), sizes, sp.TILE, memo)
+    buffers = kit_batches.encode(tiles, rec, c["deep"][order] if n else np.zeros(0), names, len(sp.MESHES), sizes, sp.TILE, memo)
     head = json.dumps({"schema": sp.SCHEMA, "what": "side pieces by frame, storey and tile (bake/side_pieces/side_pieces.py, bake/side_pieces/side_frames.py)", "tile": sp.TILE,
                        "plan_shift": sp.PLAN_SHIFT, "meshes": sp.MESHES + kit_names, "kits": kits, "roles": sp.ROLES, "frames": names,
                        "edges": edges, "side_index": index, "interface": interface, "land": land, "held": held, "room_drawn": list(hold_proofs.ROOM_DRAWN), "listing": result.get("listing") or {},

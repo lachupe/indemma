@@ -13,6 +13,7 @@ The rules, one function each, read by the side pass (bake/side_pieces/side_compo
                bodies' sides of its rooms, laid at full size on the cell lines through its footprint. Its words, closure and a hand's line
                (bake/side_plan/side_hand.py hand_of(): side_compose reads them for every room it composes, the frames' storeys too, side_frames.py)
                decide it as any room's.
+  open_out()   a way out of an in-place miniature: where it stands open nothing built or planted is laid beside its gap (FIX.1193).
   held_keys()  a land side (no face a miniature's room, laid at the land's scale) whose line touches an IN-PLACE miniature's footprint at all
                (touches(): a point of it on a footprint cell, or the line running along the outline) lays nothing (held `miniature`; a frame's
                icon has no sides on the land, its lines are held by spans, FEAT.271 plot): ONE OWNER PER LINE, the land meets
@@ -118,6 +119,15 @@ def own_side(world, e):
     """The in-place miniature whose own side edge `e` is (a face is one of its rooms), else ''."""
     rooms = world.get("mini_rooms") or {}
     return next((rooms[r] for r in faces(e) if r in rooms), "")
+
+
+def open_out(world, e):
+    """Whether way `e` goes out of an in-place miniature: its two rooms are not of one miniature, and it is no gate of the land's course
+    (course_gate()). Such a way that stands open has nothing built or planted across it, neither side of its gap (side_compose.plan_openings();
+    the user, MAPEDIT.1403: "9209 should not draw any walls for open exit at all. This should be almost default rule for miniatures open exit to
+    the big world side"); the land's own shape stays."""
+    rooms = world.get("mini_rooms") or {}
+    return len(faces(e)) == 2 and len({rooms.get(r, "") for r in faces(e)}) == 2 and not course_gate(e)
 
 
 def unbodied(world, edges):

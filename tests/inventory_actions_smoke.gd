@@ -548,8 +548,8 @@ func check_shop() -> void:
 	var sold: Array = trade_requests().slice(before)
 	check(sold.size() == 1 and (sold[0][1] as Dictionary).get("action") == "shop.sell" and (sold[0][1] as Dictionary).get("items") == ["bread"],
 		"Sell from the menu sells one: %s" % [sold])
-	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "done", "text": "You sell a loaf of bread."})
-	check(window.status.text == "You sell a loaf of bread.", "the sale's line is said: %s" % window.status.text)
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "done", "text": []})
+	check(window.status.text == "Sold.", "the sale is said: %s" % window.status.text)
 	window.sell_cell.visible = true
 	check(window.can_transfer(drag_of("inventory", 1), window.sell_cell.target()), "the Sell target takes what is carried")
 	check(not window.can_transfer(drag_of("equipment", 0), window.sell_cell.target()), "not what is worn")
@@ -558,7 +558,19 @@ func check_shop() -> void:
 	sold = trade_requests().slice(before)
 	check(sold.size() == 1 and (sold[0][1] as Dictionary).get("items") == ["bread", "bread", "bread"], "a stack on Sell is sold whole: %s" % [sold])
 	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "refused", "reason": "busy"})
-	check(window.status.text.contains("busy"), "a refused sale says why: %s" % window.status.text)
+	check(window.status.text == "Sell: busy", "a refused sale says why: %s" % window.status.text)
+	window.transfer(drag_of("inventory", 1), window.sell_cell.target())
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "refused", "step": 1, "steps": 3, "reason": "refused",
+		"text": ["Angdil tells you 'I don't buy such things.'"], "unanswered": false})
+	check(window.status.text == "Sell: Angdil tells you 'I don't buy such things.'", "MUME's words for a refused sale: %s" % window.status.text)
+	window.transfer(drag_of("inventory", 1), window.sell_cell.target())
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "stopped", "step": 2, "steps": 3, "reason": "no clear answer",
+		"text": ["A troll has arrived."], "unanswered": true})
+	check(window.status.text == "1 of 3 sold. No clear answer for the next one. It may have been sold. Check your purse and inventory.",
+		"an unclear sale says so: %s" % window.status.text)
+	inventory.ask_keeper("mend", drag_of("inventory", 0))
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.mend", "status": "cancelled", "step": 1, "steps": 1, "reason": "cancelled", "unanswered": true})
+	check(window.status.text == "No clear answer. It may have been mended. Check your purse and inventory.", "an unclear mend too: %s" % window.status.text)
 	# The shop window's Offer is the same request, its words in the status line, never in the row (a general shop buys a helm).
 	body_room = "market"
 	trade.open_shop("Angdil")

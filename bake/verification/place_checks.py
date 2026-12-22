@@ -3,7 +3,7 @@ layer is laid and drawn (no old drawing in its stead), a river led through a pla
 levels, a ring of wall is whole and leaves its openings clear, a hand slope lies between its two floors, and a standing house has its model's
 plan, one door size, its stated floor and a dry way down.
 
-Each *_faults() is pure and names what is wrong; verify_places() reads the files and reports (data/count_bands.json, rules at 0)."""
+Each *_faults() is pure and names what is wrong; verify_places() (the land) and verify_standing_houses() (the release) read the files and report (data/count_bands.json, rules at 0)."""
 from __future__ import annotations
 
 import gzip
@@ -13,8 +13,8 @@ import os
 import numpy as np
 
 from bake.inputs.curtain_spec import WALL_KITS
-from bake.shared.grid import CELL_UNITS, FINE
 from bake.layout_py import map_layout
+from bake.shared.grid import CELL_UNITS, FINE
 from bake.sockets import curtain_walls, waterway
 from bake.ways import room_clear, way_records
 
@@ -116,7 +116,7 @@ def ring_faults(row, spec, records):
         lies = side in ("north", "south")
         band = (lo, hi, near, far) if lies else (near, far, lo, hi)
         bands.append((min(band[0], band[0] - thick), band[1] + thick, band[2], band[3]) if lies else (band[0], band[1], band[2] - thick, band[3] + thick))
-        def corner(end):
+        def corner(end, near=near, far=far, lies=lies):
             cell = (end, end, near, far) if lies else (near, far, end, end)
             return (cell[0] - thick, cell[1] + thick, cell[2], cell[3]) if lies else (cell[0], cell[1], cell[2] - thick, cell[3] + thick)
         met = [s for s in walls + closing if _overlap(s, band) > 0.0]
@@ -166,18 +166,20 @@ def slope_faults(lines, rooms, plates, fine):
 
 
 def standing_house_faults(houses, plates, pads, ways, ends, rows):
-    """[(room, why)] of the houses that stand as a scene of their own size (`houses` {room id: model file}): the room's rectangle is not the
-    model's plan, the plan fills more than PLOT_SHARE of its cell, a way through it has another opening than its door, the land is levelled
-    under it across a place's river (`pads`: surface.json `house_pads.list`), or a way down opens over that river (`rows`)."""
+    """[(room, why)] of the houses with a doorway of their own (`houses` {room id: model file}): a way through it has another opening than its
+    door, or, of a scene that stands at its own size (a kit house is fitted to its room), the room's rectangle is not the model's plan or the
+    plan fills more than PLOT_SHARE of its cell; the land is levelled under it across a place's river (`pads`: surface.json `house_pads.list`), or a way down opens over that river (`rows`)."""
     from bake.room_rules import model_doors
+    from bake.room_rules.side_records import kit_house
     out = []
     rivers = [r for r in rows if r.get("waterway") and r.get("drawn")]
     for rid, file in sorted(houses.items()):
         size, plate = model_doors.standing_house(file)["size"], plates.get(rid) or {}
         plan = plate.get("part") or [0.0, 0.0]
-        if max(abs(a - b) for a, b in zip(sorted(plan), sorted((size[0], size[2])), strict=True)) > SIZE_OFF:
+        own_size = not file.startswith(kit_house.FOLDER)
+        if own_size and max(abs(a - b) for a, b in zip(sorted(plan), sorted((size[0], size[2])), strict=True)) > SIZE_OFF:
             out.append((rid, "plan %s, model %s by %s" % (plan, size[0], size[2])))
-        if plan[0] * plan[1] > PLOT_SHARE * CELL_UNITS * CELL_UNITS:
+        if own_size and plan[0] * plan[1] > PLOT_SHARE * CELL_UNITS * CELL_UNITS:
             out.append((rid, "its plan covers %d%% of its cell" % round(100.0 * plan[0] * plan[1] / CELL_UNITS / CELL_UNITS)))
         for pad in pads:
             if pad.get("laid") and rid in map(str, pad.get("rooms") or ()):
@@ -189,8 +191,10 @@ def standing_house_faults(houses, plates, pads, ways, ends, rows):
                 if rid not in key.replace("|", ":").split(":") or model.get("file") != file:
                     continue
                 door = model_doors.standing_opening(model)
+                if not door:
+                    continue
                 for name, got in [("way", way.get("opening")), ("leaf", (way.get("leaf") or {}).get("opening")),
-                                  *(("window", f["window"]) for f in way["faces"].values() if f and f.get("window"))]:
+                                  *(("window", f["window"]) for f in way["faces"].values() if f and f.get("model") and f.get("window"))]:
                     if got and max(abs(got[k] - door[k]) for k in ("width", "height")) > SIZE_OFF:
                         out.append((rid, "%s: the %s is %.2f by %.2f, the door %.2f by %.2f" % (key, name, got["width"], got["height"], door["width"], door["height"])))
         down = (ends.get(rid) or {}).get("down")
@@ -224,7 +228,6 @@ def _read(folder, name):
 
 def verify_places(folder, fine, world, expect):
     from bake.inputs import hand_layers
-    from bake.room_rules import model_doors
     from bake.shared import hand_layer_files
     from bake.side_plan import side_hand
     from bake.sockets import gem_layout
@@ -242,6 +245,12 @@ def verify_places(folder, fine, world, expect):
     lines = side_hand.slopes(side_hand.hand_sides(hand_layer_files.OVERLAYS))
     faults = slope_faults(lines, _read(folder, "heights.json")["rooms"], surface["plates"], fine)
     expect(not faults, "the hand's slopes lie between their two floors: %d not %s" % (len(faults), faults[:4]), "hand_slopes", len(faults))
+
+
+def verify_standing_houses(folder, expect):
+    from bake.room_rules import model_doors
+    surface = _read(folder, "surface.json")
+    rows = (surface.get("sockets") or {}).get("list") or []
     rooms = _read(folder, "rooms.json.gz")["rooms"]
     houses = {k: r["house_model"] for k, r in rooms.items() if model_doors.standing_house(r.get("house_model"))}
     ways = way_records.read(way_records.path_in(folder))

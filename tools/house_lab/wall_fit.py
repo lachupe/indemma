@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
+from itertools import pairwise
 
 from tools.house_lab.parts import DEFAULT_FAMILY, KITS, MEASURES, PARTS, folk_door_fits, q, surround_for
 
@@ -164,7 +165,7 @@ def fit_run(run: str, length, apertures: list[Aperture], ends=(True, True), fami
         if not first and not last:
             from_end = False
         stops = [a, *sorted(at for at in breaks if a < at < b), b]
-        for part, (start, end) in enumerate(zip(stops, stops[1:])):
+        for part, (start, end) in enumerate(pairwise(stops)):
             segments.extend(_pack(start, end, from_end, f"{run}/free{index}" + (f".{part}" if len(stops) > 2 else ""), family))
     segments.extend(reserved)
     segments.sort(key=lambda s: s.start)

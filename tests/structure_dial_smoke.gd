@@ -476,7 +476,9 @@ func house_wall_rule() -> void:
 	white["house"]["frame_colour"] = "e8e4da"
 	var beams := draw.wall_finish("street:north|house:south", white)
 	check(beams != street and beams.get_shader_parameter("frame_tint") == Color("e8e4da"), "Painted frames have a separate cached finish")
-	check_eq(Palette.faded(beams).get_shader_parameter("frame_paint"), 0.72, "Whitewashed beams survive fading")
+	var beam_paint := float(beams.get_shader_parameter("frame_paint"))
+	check(beam_paint > 0.0, "Whitewashed beams are painted")
+	check_eq(Palette.faded(beams).get_shader_parameter("frame_paint"), beam_paint, "Whitewashed beams survive fading")
 	white["neighbour"] = {"lining": "plaster"}
 	var common := draw.wall_finish("house:south|neighbour:north", white)
 	check_eq(common.get_shader_parameter("plank_siding"), false, "Interior partitions stay dry")
@@ -525,6 +527,8 @@ func house_wall_rule() -> void:
 	check_eq(flat[Mesh.ARRAY_VERTEX], PackedVector3Array([Vector3(1, 3.4, -7.5), Vector3(3, -0.25, -7.5)]), "Keep ground and crest heights at the measured inside face")
 	check_eq(flat[Mesh.ARRAY_NORMAL][0], Vector3.BACK, "The retaining face looks downhill")
 	check(arrays[Mesh.ARRAY_NORMAL][0] == Vector3.UP, "Cached terrain stays unchanged")
+	check_eq(RoomFaces.retaining_line({"stretches":[{"face":7.5}]}, true), Grid.SIZE * 0.5, "The bank under a fence stands on the fence's line")
+	check_eq(RoomFaces.retaining_line({"stretches":[{"face":7.5}]}, false), 7.5, "A walled bank stands at its wall's face")
 	spans[1]["from"] = 1.0
 	check_eq(RoomFaces.retaining_lining(baked, finish), "", "A partial wall cannot paint the whole bank")
 	check(not RoomFaces.full_wall(baked, true), "A beam cannot cross an unplanned opening")
@@ -564,6 +568,19 @@ func house_wall_rule() -> void:
 	check_eq(roof.bearing.position.y, 0.0, "The beam foot stays on the wall as new rooms arrive")
 	check_eq(roof.pieces.size(), 2, "One mesh for the entire stepped perimeter")
 	roof.free()
+	var pale := MapRoof.new()
+	pale.anchor_id = "a"
+	pale.rooms.assign(["a"])
+	pale.cells.assign([Vector3i.ZERO])
+	var plan := {"wall_top": 4.0, "wall_head": {"material": "white_plaster", "colour": "f0ede6"}, "placements": []}
+	HouseKitCrown.draw_plans(pale, "a", [{"crown": plan, "shift": Vector3.ZERO}])
+	pale.bearings["a"] = PackedFloat32Array([0.0, 5.0, 3.0, 5.0])
+	pale.seat_on(5.0, 3.0)
+	var wall := HouseKitCrown.material_for("white_plaster", "f0ede6") as ShaderMaterial
+	var head := pale.bearing.material_override as ShaderMaterial
+	for field: String in ["layer", "tint"]:
+		check_eq(head.get_shader_parameter(field), wall.get_shader_parameter(field), "A lower wall is closed in the wall its plan names")
+	pale.free()
 
 func roof_ownership_rule() -> void:
 	var cells: Array[Vector3i] = [Vector3i.ZERO, Vector3i.RIGHT, Vector3i(2, 0, 0)]
@@ -834,6 +851,15 @@ func front_walks() -> void:
 	check(runs[0].x == -8 and runs[1].y == 8, "Each pavement meets the neighbouring frontage")
 	face["window"] = {"at": [-8, 6], "width": 2.0}
 	check(StreetDressing.front_runs(face, Vector3.BACK).size() == 1, "No detached sliver between corner and jamb")
+	var mouth := StreetDressing.open_edge(Vector4.ZERO, 0)
+	face["window"] = {"at": [-8, 0], "width": mouth * 2.0}
+	check(StreetDressing.front_runs(face, Vector3.BACK).is_empty(), "No kerb crosses the mouth of a street that goes on")
+	for metres: float in [4.0, 8.0, 16.0]:
+		var opened := StreetDressing.open_edge(Vector4.ZERO, 0, metres / Grid.SIZE)
+		check(opened > 0.0 and is_equal_approx(metres * 0.5 - opened, 8.0 - mouth), "A lane of %d m opens the kerb between its own two walks" % metres)
+	var narrow := Vector4(2.4, 4.0, 3.4, 1)
+	check(is_equal_approx(StreetDressing.open_edge(narrow, 0), 1.2) and is_equal_approx(StreetDressing.open_edge(narrow, 2), 1.7),
+		"A lane that joins from the side keeps its own width at that end")
 	check(StreetDressing.reaches(runs, 1) and StreetDressing.reaches(runs, 3), "The two approach walks span both corners")
 	var street := MapRoomView.new()
 	for side: int in range(4):
@@ -861,7 +887,7 @@ func front_walks() -> void:
 	var dirt := StreetDressing.section(street, Vector3.ZERO, Vector3.RIGHT, true)
 	check(dirt[3].y < dirt[1].y and dirt[4] == dirt[5], "Packed earth tapers to the road without a stone curb")
 	street.shell_facts.floor["floor"] = "gravel"
-	check(StreetDressing.surface_of(street) == "gravel", "Hill Road's gravel takes precedence over town-wide earth")
+	check(StreetDressing.paving_of(street) == "gravel", "Hill Road's gravel takes precedence over town-wide earth")
 	var gravel := StreetDressing.section(street, Vector3.ZERO, Vector3.RIGHT, true)
 	check(gravel[3].y > gravel[1].y and gravel[4].y > gravel[5].y, "Stone edge blocks stand above the gravel")
 	var stone := StreetDressing.edge_material("gravel", true) as ShaderMaterial

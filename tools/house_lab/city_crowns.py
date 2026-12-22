@@ -23,8 +23,7 @@ CROWN_PARTS = frozenset((
     "roof_parapet", "roof_plane", "ridge",
 ))
 EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway", "anchor"))
-STONE_PARTS = frozenset(("base_course", "quoin", "gable", "roof_parapet", "window_hood", "window_sill"))
-GROUND_EXPAND = 0.06
+STONE_PARTS = frozenset(("base_course", "storey_course", "quoin", "gable", "roof_parapet", "window_hood", "window_sill"))
 DIR_DELTA = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 
 q = P.q
@@ -138,33 +137,18 @@ def _build_fixture(
     return fix, (ax, az)
 
 
-def _nudge_ground_outward(o: list[float], w: float, d: float) -> tuple[float, float]:
-    x, z = o[0], o[2]
-    if abs(x) < 1.0:
-        x -= GROUND_EXPAND
-    elif abs(x - w) < 1.0:
-        x += GROUND_EXPAND
-    if abs(z) < 1.0:
-        z -= GROUND_EXPAND
-    elif abs(z - d) < 1.0:
-        z += GROUND_EXPAND
-    return x, z
-
-
 def _compact_placement(
     p: dict,
     ox: float,
     oy: float,
     oz: float,
     is_ground: bool,
-    w: float,
-    d: float,
     stone_colour: str = "",
     roof_colour: str = "",
     shutter_colour: str = "",
 ) -> dict:
     o = p["origin"]
-    gx, gz = _nudge_ground_outward(o, w, d) if is_ground else (o[0], o[2])
+    gx, gz = o[0], o[2]
     mat = p.get("material", "")
     part = p["part"]
     yaw_deg = round(float(p["yaw"]), 2)
@@ -242,7 +226,7 @@ def _extract_crown(
         st = int(p.get("storey", 0))
         sealed_floor = not member_rooms and p["part"] == "ceiling"
         if is_roof or st >= 1 or sealed_floor:
-            cp = _compact_placement(p, ox, oy, oz, False, w, d, stone_colour, roof_colour, shutter_colour)
+            cp = _compact_placement(p, ox, oy, oz, False, stone_colour, roof_colour, shutter_colour)
             kept.append(cp)
             key = str(p.get("key", ""))
             if p["part"] == "blind_glass" and key.endswith("/glass"):
@@ -252,7 +236,7 @@ def _extract_crown(
             elif p["part"] == "window_sill" and key.endswith("/sill-ledge"):
                 win_ledges[key[:-11]] = cp
         elif _is_ground_exterior(p, w, d):
-            cp = _compact_placement(p, ox, oy, oz, True, w, d, stone_colour, roof_colour, shutter_colour)
+            cp = _compact_placement(p, ox, oy, oz, True, stone_colour, roof_colour, shutter_colour)
             kept.append(cp)
             key = str(p.get("key", ""))
             if p["part"] == "window" and p["role"] != "anchor":

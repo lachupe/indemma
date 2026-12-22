@@ -297,9 +297,8 @@ def hints_fault(row):
     if "curtain" in row:
         if curtain_spec.fault(row["curtain"]):
             return curtain_spec.fault(row["curtain"])
-    if "waterway" in row:
-        if waterway_spec.fault(row):
-            return waterway_spec.fault(row)
+    if "waterway" in row and waterway_spec.fault(row):
+        return waterway_spec.fault(row)
     if "ditch" in row:
         if ditch_spec.ditch_fault(row["ditch"]):
             return ditch_spec.ditch_fault(row["ditch"])

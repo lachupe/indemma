@@ -8,6 +8,7 @@ dike runs on under it from side to side, ROOM_CLEAR off the rooms along those si
 from __future__ import annotations
 
 import math
+from itertools import pairwise
 
 import numpy as np
 
@@ -35,7 +36,7 @@ def lattice(line):
 def line_distance(line, gx, gy):
     """Each point's distance, in units, to the line of lattice points `line`."""
     out = np.full(np.shape(gx), np.inf)
-    for (ax, ay), (bx, by) in zip(line, line[1:]):
+    for (ax, ay), (bx, by) in pairwise(line):
         dx, dy = bx - ax, by - ay
         length = dx * dx + dy * dy
         t = np.clip(((gx - ax) * dx + (gy - ay) * dy) / length, 0.0, 1.0) if length else 0.0
@@ -111,7 +112,7 @@ def breaks(works, drop, rects, ways, px, py):
     ramp = FOSSE_HALF + depth / STEEP
     boxes = causeways(rects, ways)
     points = []
-    for (ax, ay), (bx, by) in zip(line, line[1:]):
+    for (ax, ay), (bx, by) in pairwise(line):
         steps = max(1, int(math.ceil(math.hypot(bx - ax, by - ay) * CELL)))
         points += [(ax + (bx - ax) * k / steps, ay + (by - ay) * k / steps) for k in range(steps)]
     points.append(line[-1])

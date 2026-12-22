@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from itertools import pairwise
 
 from tools.house_lab import parts as P
 
@@ -166,11 +167,11 @@ def field_work(name: str, field: Field, word: str, index: int, foot: float, rail
 
 def plates(low: Post, high: Post, posts: list[Post], y: float, wide: float) -> list[Member]:
     joints = [low.start if low.own else low.end]
-    for post, after in zip(posts[1:], posts[2:]):
+    for post, after in pairwise(posts[1:]):
         if after.middle - joints[-1] > LONGEST_PLATE:
             joints.append(post.middle)
     joints.append(high.end if high.own else high.start)
-    return [Member(f"top-rail-{i}", "top_rail", (a, y), (c, y), wide) for i, (a, c) in enumerate(zip(joints, joints[1:]))]
+    return [Member(f"top-rail-{i}", "top_rail", (a, y), (c, y), wide) for i, (a, c) in enumerate(pairwise(joints))]
 
 
 def wall(low: Post, high: Post, foot: float, plate: float, top: float, gaps: list[Gap], pattern: str) -> list[Member]:
@@ -238,7 +239,7 @@ def gable(half: float, base: float, peak: float, knee: float, window: Gap | None
         levels.append(crown)
     for k, y in enumerate(levels[1:], 1):
         out.append(Member(f"collar-{k}", "gable_beam", (-out_at(y), y), (out_at(y), y), RAIL))
-    for k, (lo, hi) in enumerate(zip(levels, levels[1:])):
+    for k, (lo, hi) in enumerate(pairwise(levels)):
         room = out_at(hi)
         if k == 0 and window is not None:
             inner = window.end + CASING + POST / 2

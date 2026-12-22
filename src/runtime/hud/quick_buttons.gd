@@ -6,10 +6,11 @@ const PRIORITY_LEAST: int = 0
 const PRIORITY_MOST: int = 9
 const PRIORITY_USUAL: int = 5
 const LABEL_LETTERS: int = 24
+const TAKEOVER_REST: float = 1.0
 const FOR_OPTION: String = "-for"
 const PRIORITY_OPTION: String = "-pri"
 const SAVED_OPTIONS: PackedStringArray = ["-room", "-mob", "-item"]
-const QUICK_HELP: String = "#quick N (1 to 6): press the Nth button of the quick action bar, as a click does; a key is bound to it with #bind. #quick [-for SECONDS] [-pri N] LABEL=COMMAND: a button on the quick action bar (over the cells, beside the door" \
+const QUICK_HELP: String = "#quick N (1 to 6): press the quick action bar's button number N, as a click does; Alt+1 to Alt+6 as shipped, and each button shows its key. #quick [-for SECONDS] [-pri N] LABEL=COMMAND: a button on the quick action bar (over the cells, beside the door" \
 	+ " buttons) for this session; a click runs COMMAND. -for: it leaves by itself after SECONDS, the polite form: without it the" \
 	+ " button stays until #unquick, the link's end, or until others push it out. -pri N, 0 to 9 (5 where none): the higher stands" \
 	+ " first, the newer first among equals. At most %d stand: one more pushes out the lowest priority, the oldest among equals." % MOST \
@@ -24,8 +25,10 @@ var held_back: bool = false:
 class Entry:
 	var label: String = ""
 	var command: String = ""
+	var values: Dictionary = {}
 	var priority: int = PRIORITY_USUAL
 	var made: int = 0
+	var number: int = 0
 	var left: float = INF
 
 class Reply:
@@ -41,6 +44,13 @@ var entries: Array[Entry] = []
 var row := HBoxContainer.new()
 var buttons: Array[Button] = []
 var _made: int = 0
+var bindings: InputBindings = null
+var _laid: int = -1
+var _clock: float = 0.0
+var _last_number: Dictionary[String, int] = {}
+var _freed_at: Dictionary[int, float] = {}
+var _freed_by: Dictionary[int, Entry] = {}
+var _rest_until: Dictionary[int, float] = {}
 
 func _init() -> void:
 	name = "QuickButtons"
@@ -55,6 +65,8 @@ func _init() -> void:
 func _process(delta: float) -> void:
 	FrameBudget.begin(&"hud.quick_buttons")
 	advance(delta)
+	if bindings != null and bindings.laid != _laid:
+		rebuild()
 	FrameBudget.end(&"hud.quick_buttons")
 
 static func stands_before(one: Entry, other: Entry) -> bool:
@@ -73,10 +85,45 @@ func labels() -> Array[String]:
 
 func drawn_labels() -> Array[String]:
 	var out: Array[String] = []
-	for button: Button in buttons:
-		if button.visible:
-			out.append(button.text)
+	var order: Array[Entry] = standing()
+	for index: int in range(buttons.size()):
+		if buttons[index].visible:
+			out.append(order[index].label)
 	return out
+
+static func number_command(number: int) -> String:
+	return "#quick %d" % number
+
+func key_of(entry: Entry) -> String:
+	return bindings.hint(number_command(entry.number)) if bindings != null else ""
+
+func number_for(label: String) -> int:
+	var free: Array[int] = []
+	for number: int in range(1, MOST + 1):
+		if not entries.any(func(entry: Entry) -> bool: return entry.number == number):
+			free.append(number)
+	var before: int = _last_number.get(label, 0)
+	if before in free:
+		return before
+	for number: int in free:
+		if _clock - float(_freed_at.get(number, -INF)) >= TAKEOVER_REST:
+			return number
+	return free[0]
+
+func seat(entry: Entry, number: int) -> void:
+	entry.number = number
+	_last_number[entry.label] = number
+	var before: Entry = _freed_by.get(number)
+	if before != null and before.label != entry.label and shown(before) != shown(entry):
+		_rest_until[number] = maxf(float(_rest_until.get(number, -INF)), float(_freed_at[number]) + TAKEOVER_REST)
+
+func resting(number: int) -> bool:
+	return _clock < float(_rest_until.get(number, -INF))
+
+func drop(entry: Entry) -> void:
+	entries.erase(entry)
+	_freed_at[entry.number] = _clock
+	_freed_by[entry.number] = entry
 
 func entry_of(label: String) -> Entry:
 	for entry: Entry in entries:
@@ -84,70 +131,87 @@ func entry_of(label: String) -> Entry:
 			return entry
 	return null
 
-func put(label: String, command: String, priority: int = PRIORITY_USUAL, seconds: float = INF) -> bool:
+func put(label: String, command: String, priority: int = PRIORITY_USUAL, seconds: float = INF, values: Dictionary = {}, instead_of: String = "") -> bool:
 	var old: Entry = entry_of(label)
+	if old == null and not instead_of.is_empty():
+		old = entry_of(instead_of)
 	if old != null:
-		entries.erase(old)
+		drop(old)
 	var entry := Entry.new()
 	entry.label = label
 	entry.command = command
+	entry.values = values
 	entry.priority = clampi(priority, PRIORITY_LEAST, PRIORITY_MOST)
 	entry.left = seconds
 	_made += 1
 	entry.made = _made
 	entries.append(entry)
-	var stays: bool = true
 	if entries.size() > MOST:
 		var last: Entry = standing()[-1]
-		entries.erase(last)
-		stays = last != entry
+		if last == entry:
+			entries.erase(entry)
+			return false
+		drop(last)
+	seat(entry, old.number if old != null else number_for(label))
 	rebuild()
-	return stays
+	return true
 
 func take(label: String) -> bool:
 	var entry: Entry = entry_of(label)
 	if entry == null:
 		return false
-	entries.erase(entry)
+	drop(entry)
 	rebuild()
 	return true
 
 func clear() -> void:
+	_last_number.clear()
+	_freed_at.clear()
+	_freed_by.clear()
+	_rest_until.clear()
 	if entries.is_empty():
 		return
 	entries.clear()
 	rebuild()
 
 func advance(delta: float) -> void:
-	var kept: Array[Entry] = []
+	_clock += delta
+	var over: Array[Entry] = []
 	for entry: Entry in entries:
 		entry.left -= delta
-		if entry.left > 0.0:
-			kept.append(entry)
-	if kept.size() != entries.size():
-		entries = kept
+		if entry.left <= 0.0:
+			over.append(entry)
+	for entry: Entry in over:
+		drop(entry)
+	if not over.is_empty():
 		rebuild()
 
 func press(label: String) -> void:
 	var entry: Entry = entry_of(label)
 	if entry != null and run.is_valid():
-		run.call(entry.command)
+		run.call(entry.command, entry.values)
 
-func press_slot(slot: int) -> void:
-	var stood: Array[Entry] = standing()
-	if slot >= 1 and slot <= stood.size():
-		press(stood[slot - 1].label)
+func press_number(number: int) -> void:
+	if not visible or resting(number):
+		return
+	var order: Array[Entry] = standing()
+	for index: int in range(buttons.size()):
+		var entry: Entry = order[index]
+		if entry.number == number and buttons[index].visible:
+			press(entry.label)
+			return
 
 func rebuild() -> void:
 	for button: Button in buttons:
 		row.remove_child(button)
 		button.queue_free()
 	buttons.clear()
+	_laid = bindings.laid if bindings != null else -1
 	for entry: Entry in standing():
 		var button := Button.new()
-		HudStyle.soft_button(button, entry.label, HudStyle.TINY_SIZE)
+		HudStyle.soft_button(button, KeyHints.worded(key_of(entry), entry.label), HudStyle.TINY_SIZE)
 		button.name = "Quick_%d" % entry.made
-		KeyHints.set_hint(button, KeyHints.worded("", entry.command))
+		KeyHints.set_hint(button, KeyHints.worded("", shown(entry)))
 		button.pressed.connect(press.bind(entry.label))
 		row.add_child(button)
 		buttons.append(button)
@@ -175,12 +239,15 @@ static func valid_label(label: String) -> bool:
 	return not label.is_empty() and label.length() <= LABEL_LETTERS \
 		and not ("=" in label or "{" in label or "}" in label or ";" in label)
 
-func quick_command(args: String) -> Reply:
+static func shown(entry: Entry) -> String:
+	return str(entry.values.get(CommandEngine.KEPT_TEXT, entry.command))
+
+func quick_command(args: String, values: Dictionary = {}) -> Reply:
 	var rest: String = args.strip_edges()
 	if rest.is_empty():
 		return Reply.new(listing(), false)
 	if rest.is_valid_int():
-		press_slot(rest.to_int())
+		press_number(rest.to_int())
 		return Reply.new()
 	var seconds: float = INF
 	var priority: int = PRIORITY_USUAL
@@ -208,7 +275,7 @@ func quick_command(args: String) -> Reply:
 		return Reply.new("#quick wants LABEL=COMMAND (#unquick LABEL takes it away).", true)
 	if not valid_label(parts[0]):
 		return Reply.new("#quick: %s is no label (at most %d letters, no = ; or braces)." % [parts[0], LABEL_LETTERS], true)
-	if not put(parts[0], parts[1], priority, seconds):
+	if not put(parts[0], parts[1], priority, seconds, values):
 		return Reply.new("#quick: %s is not shown: %d buttons of a higher priority stand." % [parts[0], MOST], false)
 	return Reply.new("", false)
 
@@ -223,6 +290,6 @@ func unquick_command(args: String) -> Reply:
 func listing() -> String:
 	var lines: PackedStringArray = []
 	for entry: Entry in standing():
-		lines.append("%s=%s (priority %d%s)" % [entry.label, entry.command, entry.priority,
+		lines.append("%d: %s=%s (priority %d%s)" % [entry.number, entry.label, shown(entry), entry.priority,
 			"" if is_inf(entry.left) else ", %d s left" % ceili(entry.left)])
 	return "Quick buttons: " + ("none" if lines.is_empty() else "\n".join(lines))

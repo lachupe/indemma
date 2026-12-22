@@ -1,4 +1,5 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
 var failed: bool = false
@@ -23,6 +24,8 @@ func run() -> void:
 	root.add_child(holder)
 	var seen: Dictionary = {}
 	var elven_buildings: int = 0
+	var plans: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitRoofs.PATH)), "roofs")
+	var drawn: Dictionary[String, bool] = {}
 	var wrong: Array[String] = []
 	for id: String in laid.catalogue.rooms:
 		var key: String = index.key_of(id)
@@ -47,11 +50,16 @@ func run() -> void:
 		if roof.covering != "elven" and roof.covering != "turf":
 			wrong.append("%s (anchor %s %s, area %s): %s" % [key, building["anchor"],
 				laid.catalogue.rooms[str(building["anchor"])].get("name", ""), laid.catalogue.field(str(building["anchor"]), "area", ""), roof.covering])
+		if not HouseKitRoofs.over(roof).is_empty():
+			for cell: Vector3i in roof.covered_cells:
+				drawn[roof.rooms[roof.cells.find(cell)]] = true
 		roof.queue_free()
 	print("elven buildings: %d; not elven: %d" % [elven_buildings, wrong.size()])
 	for line: String in wrong:
 		print("  " + line)
 	check(elven_buildings > 0, "the map has buildings in elven places")
 	check(wrong.is_empty(), "every lid over a building in an elven place is elven: %d are not" % wrong.size())
+	var missed: Array = plans.keys().filter(func(room: String) -> bool: return not drawn.has(room))
+	check(not plans.is_empty() and missed.is_empty(), "every room with a planned roof draws it: %d of %d do not: %s" % [missed.size(), plans.size(), missed])
 	holder.queue_free()
 	end_test(1 if failed else 0)
