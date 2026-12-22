@@ -89,7 +89,7 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
     rectangle, so that deck's walls stand on their own floor (FEAT.67 S3.4 C1b: 110120's walls over 119851 in Rivendell stood on the lower floor).
     Its `closed` (side_water.WATER, PIT; FIX.418) marks, under the room that wins there, a water room (SURFACE_WATER) and a deathtrap
     (never drawn: a hole with no floor, the falls among them): the map's facts, as the land's water sheet and chasms are, so T9 and the footing
-    keep a frame's pieces dry and off the drop."""
+    keep a frame's pieces dry and off the drop. A town's fosse (Land.dug_points()) is such a drop, under a bridge's room too."""
     from bake.side_pieces import side_pieces as sp
     from bake.side_pieces import side_water as sw
     xs = [r["rect"][0] for r in rooms.values()] + [r["rect"][2] for r in rooms.values()]
@@ -124,7 +124,11 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
         near = np.fmin.reduce([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]])
         grid = np.where(np.isnan(grid), near, grid)
     if land is not None:
-        grid = np.where(np.isnan(grid), land.at_points(west, north, grid.shape) - storey * LEVEL_HEIGHT, grid)
+        lies = land.at_points(west, north, grid.shape) - storey * LEVEL_HEIGHT
+        grid = np.where(np.isnan(grid), lies, grid)
+        dug = land.dug_points(west, north, grid.shape) & (grid >= lies)
+        grid = np.where(dug, lies, grid)
+        closed[dug] = sw.PIT
     low = min(r["floor"] for r in rooms.values())
     grid = np.where(np.isnan(grid), low, grid)
     ground = sp.Ground(grid.astype(np.float32), west, north, wide, deep, PER)
@@ -573,8 +577,9 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)
     lands = None
     if land is not None:
+        from bake.inputs import earthworks_spec
         from bake.side_pieces import frame_land
-        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo, shell)
+        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo, shell, earthworks_spec.on_map(map_path, overlays_dir))
     return lay_frames(base, table, city, edges, lands, memo)
 
 
