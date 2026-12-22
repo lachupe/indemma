@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.shared import walk_opening
+from bake.shared import gate_tower, walk_opening
 from bake.room_rules import wall_kits
 from bake.inputs import folk
 from bake.edges import door_look, doors, kit_face, portal_look, portals, way_opening
@@ -261,7 +261,9 @@ def leaf_details(step, leaf, door, e, by):
 def frame_of(e, portal, by, disagree):
     doorway, arch, prop, door = part(e, "doorway"), part(e, "arch"), part(e, "doorway_prop"), part(e, "door")
     named = []
-    if str(doorway.get("piece", "")).startswith(GATE_PIECES):
+    if doorway.get("piece") == gate_tower.KIND:
+        named.append((gate_tower.frame(gate_tower.held_by(e)), "the gate tower over the way (bake/shared/gate_tower.py)"))
+    elif str(doorway.get("piece", "")).startswith(GATE_PIECES):
         named.append(({"kind": "kit_gate", "file": str(doorway.get("file", "")), "piece": str(doorway["piece"])}, "the kit's doorway (edge.doorway)"))
     if arch or bool(prop.get("loose_arch", False)):
         named.append(({"kind": "arch", "file": "", "piece": str(arch.get("kind", prop.get("kind", "")))},

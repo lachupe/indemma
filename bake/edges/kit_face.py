@@ -5,7 +5,7 @@ import os
 
 import numpy as np
 
-from bake.shared import keyed_table, walk_opening
+from bake.shared import gate_tower, keyed_table, walk_opening
 from bake.room_rules import wall_kits
 from bake.edges import doors, doorway_openings, houses
 from bake.room_rules.room_facts import look, wear as room_wear
@@ -629,7 +629,15 @@ def width_of(way):
     return float((way.get("opening") or {}).get("width", 0.0))
 
 
+def tower_leaf():
+    return doorway_openings.leaves()[model_file(wall_kits.leaf_path(wall_kits.leaf_from({"leaf": gate_tower.LEAF})))]
+
+
 def doorway(record):
+    if record.get("holds"):
+        leaf = tower_leaf()
+        return {"piece": gate_tower.KIND, "holds": record["holds"], "file": "", "family": family_of(record), "kit": "", "arch": "", "of": "", "drawn": "",
+                "opening": {"width": 2.0 * leaf["width"], "height": leaf["height"], "depth": leaf["depth"], "shape": leaf["shape"]}}
     ways = [doorway_in(record, family) for family in [family_of(record)] + [face["across"] for face in owner_first(record) if face.get("across")]]
     return max(ways, key=width_of)
 
@@ -725,9 +733,9 @@ def wear(step, record, narrowing):
     return True
 
 
-def stand(record, narrowing):
+def stand(record, narrowing, holds=""):
     if record["kind"] not in ("closed", "void"):
-        record["doorway"] = doorway({**record, "narrows": narrowing})
+        record["doorway"] = doorway({**record, "narrows": narrowing, "holds": holds})
     elif void_way(record):
         record["doorway"] = doorway({**record, "kind": "opening", "narrows": narrowing})
     blind_arch = blind(record)
@@ -741,4 +749,4 @@ def annotate(step, record):
         return
     narrowing = narrows(step, record)
     if wear(step, record, narrowing):
-        stand(record, narrowing)
+        stand(record, narrowing, gate_tower.holder(record, step.catalogue.keys))

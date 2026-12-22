@@ -1185,7 +1185,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 			for name_part: String in FADE_OVER:
 				if str(row[0]).contains(name_part):
-					layer.set_meta("fades_over", true)
+					layer.set_meta("fades_over", FADE_OVER[name_part])
 					BatchPoses.keep(layer, poses_of(rows))
 			holder.add_child(layer)
 			made += Vector2i(count, 1)
@@ -1272,9 +1272,31 @@ static func follow_inside(built: Dictionary, room: String) -> void:
 			if holder.has_meta(InsideOnly.META):
 				(holder as Node3D).visible = inside_shows(holder, room)
 
-const FADE_OVER: PackedStringArray = ["Tharbad_Gate_Tower"]
+const FADE_OVER: Dictionary[String, Array] = {"Tharbad_Gate_Tower": [Vector3(0.74, 1.0, 1.0), Vector3(1.0, 0.46, 0.32)]}
 
-static func fade_over(built: Dictionary, subject: Vector3) -> void:
+const FADE_BODY: float = 1.0
+const FADE_ORTHO: float = 200.0
+
+static func stands_before(box: AABB, subject: Vector3, body: Vector3, eye: Vector3) -> bool:
+	if subject.x >= box.position.x and subject.x <= box.end.x and subject.z >= box.position.z and subject.z <= box.end.z and subject.y <= box.end.y:
+		return true
+	return eye.is_finite() and (box.has_point(eye) or box.intersects_segment(eye, body) != null)
+
+static func parts_of(box: AABB, shares: Array) -> Array[AABB]:
+	var parts: Array[AABB] = []
+	for share: Vector3 in shares:
+		var size: Vector3 = box.size * share
+		parts.append(AABB(box.position + Vector3((box.size.x - size.x) * 0.5, 0.0, (box.size.z - size.z) * 0.5), size))
+	return parts
+
+static func eye_of(camera: Camera3D, body: Vector3) -> Vector3:
+	if camera == null:
+		return Vector3.INF
+	return body + camera.global_basis.z * FADE_ORTHO if camera.projection == Camera3D.PROJECTION_ORTHOGONAL else camera.global_position
+
+static func fade_over(built: Dictionary, subject: Vector3, camera: Camera3D = null) -> void:
+	var body := subject + Vector3.UP * FADE_BODY
+	var eye := eye_of(camera, body)
 	for tile: Variant in built:
 		var node: Node3D = built[tile]
 		if not node.visible:
@@ -1287,11 +1309,12 @@ static func fade_over(built: Dictionary, subject: Vector3) -> void:
 				var inside: bool = false
 				var multi: MultiMesh = layer.multimesh if layer != null else null
 				var box: AABB = multi.mesh.get_aabb() if multi != null and multi.mesh != null else AABB()
+				var parts: Array[AABB] = parts_of(box, TypedRead.arr_of(child.get_meta("fades_over")))
 				for pose: Transform3D in BatchPoses.of(layer):
-					var at: Vector3 = (layer.global_transform * pose).affine_inverse() * subject
-					if at.x >= box.position.x and at.x <= box.end.x and at.z >= box.position.z and at.z <= box.end.z and at.y <= box.end.y:
-						inside = true
-						break
+					var into: Transform3D = (layer.global_transform * pose).affine_inverse()
+					var seen: Vector3 = into * eye if eye.is_finite() else eye
+					for part: AABB in parts:
+						inside = inside or stands_before(part, into * subject, into * body, seen)
 				if inside == bool(layer.get_meta("over_faded", false)):
 					continue
 				layer.set_meta("over_faded", inside)
