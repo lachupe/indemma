@@ -92,3 +92,7 @@ The audit's first driver times were wall times on an overloaded machine, the bak
 ## Note 2026-12-22
 
 cut 4 (ring 0 snapping as loops) pushed @ 81452eab3e; notes <storage>/topics/shaders-1221/179-cut4-notes.md; next: r2 fixes
+
+## Note 2026-12-22
+
+cut 4 @ 81452eab3e + r2 fixes @ 365ac2655a pushed, READY FOR REVIEW; proofs in <storage>/topics/shaders-1221/179-cut4-notes.md
