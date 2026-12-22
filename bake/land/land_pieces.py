@@ -13,16 +13,7 @@ StepPieces(step) is surface_pieces.Pieces' interface (kept, live_key, put, done)
 """
 from __future__ import annotations
 
-import sys
-
-import numpy as np
-import PIL
-
 from bake.shared import tile_keep
-
-
-def libraries():
-    return {"python": "%d.%d" % tuple(sys.version_info[:2]), "numpy": np.__version__, "pillow": PIL.__version__}
 
 
 def pass_of(args):

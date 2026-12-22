@@ -15,6 +15,9 @@ class Held(dict):
         self.what = what
         self.absent = frozenset(key for key in reach if key not in source)
 
+    def entries(self):
+        return dict.items(self)
+
     def _asked(self, key):
         if dict.__contains__(self, key):
             return True
@@ -38,7 +41,7 @@ class Held(dict):
     __copy__ = copy
 
     def __reduce__(self):
-        return _held_again, (self.what, dict(self), self.absent)
+        return _held_again, (type(self), self.what, {key: value for key, value in self.entries()}, self.absent)
 
     def _refuse(self, *_args, **_kwargs):
         raise TypeError("the %s of a height window's problem are not to be changed" % self.what)
@@ -47,5 +50,15 @@ class Held(dict):
     pop = popitem = setdefault = update = clear = _refuse
 
 
-def _held_again(what, values, absent):
-    return Held(what, values, values.keys() | absent)
+class Asked(Held):
+    """A Held that answers by key alone. Walking it stops the run, so the order it was filled in reaches no result and counts in no sum of it
+    (bake/land/window_pieces.py value_bytes())."""
+
+    def _refuse_walk(self, *_args, **_kwargs):
+        raise NotHeld("the %s of a height window's problem are asked by key: their order is not held" % self.what)
+
+    __iter__ = __reversed__ = keys = values = items = _refuse_walk
+
+
+def _held_again(kind, what, values, absent):
+    return kind(what, values, values.keys() | absent)

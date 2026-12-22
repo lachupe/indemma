@@ -11,18 +11,19 @@ from bake.inputs.rect_points import drawn_at, drawn_cell
 from bake.inputs.spaces import way_in_of
 from bake.land import house_solve, land_lay, landform_field, settle_rows, solve_regions, water_falls
 from bake.land.area_solve import drops_across
-from bake.land.held import Held
+from bake.land.held import Asked, Held
 from bake.land.knowledge import LAYER_DEFAULTS, load_layer
 from bake.land.readings import READINGS_DEFAULTS, load_reading_facts, off_the_land, readings_settings
 from bake.land.room_heights import occupied_cells
 from bake.land.story import overlay_ids, story_begin
-from bake.land.window_solve import Problem, solve
+from bake.land.window_solve import Problem
 from bake.shared import hand_layer_files, native, snapshots, solver, stage_clocks
 from bake.shared.common import PROJECT, WATERY, log
 from bake.side_plan import side_hand
 from bake.sockets import gem_nodes
 
 AROUND = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
+ROOM_FIELDS = ("x", "y", "z", "rect", "terrain", "natural", "name", "desc", "area", "exits")
 STORY_NAMED = ("id", "kind", "rooms", "union", "anchor", "by_at_most")
 
 
@@ -141,12 +142,6 @@ def _readings(args, heights, rooms, stand_in):
     return readings
 
 
-def solved_window(ctx, body, block):
-    """The payload of the window of `block`, solved from its own problem. `body`: the map's main body."""
-    problem, beside = prepare(ctx, body, block)
-    return completed(solve(problem), beside)
-
-
 def prepare(ctx, body, block):
     """(the Problem of the window of `block`, what its payload tells of the map beside it: completed()). The story's C kernel is built and loaded
     here, so that the solve opens no file for it either."""
@@ -163,7 +158,8 @@ def prepare(ctx, body, block):
 
 
 def cut(rooms, begun, heights, prior_of, shifts=None, face_lines=(), cliffs=()):
-    """(Problem, Beside) of the rooms `begun` was begun for, out of the map's `rooms`."""
+    """(Problem, Beside) of the rooms `begun` was begun for, out of the map's `rooms`. Of a room the problem holds ROOM_FIELDS: a solve that asks for
+    another field stops, so a field it comes to read is held here first."""
     absent = begun.layer["absent"]
     stood = frozenset(i for i in begun.solve_body if i in rooms and i not in begun.solve_out)
     ids = [i for i, room in rooms.items() if i in stood and room["z"] == 0]
@@ -174,11 +170,13 @@ def cut(rooms, begun, heights, prior_of, shifts=None, face_lines=(), cliffs=()):
     named |= {room for fact in (readings or {}).get("facts") or () for room in (fact["a"], fact["b"])}
     occupied, prior = _places(rooms, ids, absent, layer, prior_of)
     story = _story(begun.story, stood) if begun.story is not None else None
+    reach = stood | targets | named
+    records = {i: Asked("fields of a room", room, ROOM_FIELDS) for i, room in rooms.items() if i in reach}
     problem = Problem(
-        rooms=Held("rooms", rooms, stood | targets | named), stood=stood, body=stood.difference(begun.beds), heights=heights, prior=prior, occupied=occupied,
-        seen=gem_nodes.seen_table(rooms, ids, begun.stand_in), way_in=Held("ways into a space", begun.way_in, targets), layer=layer,
+        rooms=Held("rooms", records, reach), stood=stood, body=stood.difference(begun.beds), heights=heights, prior=prior, occupied=occupied,
+        seen=gem_nodes.seen_table(rooms, ids, begun.stand_in), way_in=Asked("ways into a space", begun.way_in, targets), layer=layer,
         readings=readings, land=_land(begun.land, members, story), faces_across=side_hand.faces_across(face_lines, rooms, members), story=story,
-        spaces=_spaces(begun.spaces, stood), shifts=None if shifts is None else {i: v for i, v in shifts.items() if i in stood},
+        spaces=_spaces(begun.spaces, stood), shifts=None if shifts is None else Asked("floor shifts", shifts, stood),
         sea_cliffs=frozenset(c for c in cliffs if c[0] in stood), sea_level=float(heights["height_curve"][0][1]))
     beside = Beside(
         prior={i: prior_of(*drawn_cell(room)) for i, room in rooms.items() if room["z"] == 0 and i not in members and i not in absent},
@@ -203,7 +201,7 @@ def _areas(layer, rooms, members):
         surface.append({"name": area["name"], "kind": "surface", "draft": False, "mask": frozenset(), "facts": [], "pins": {}, "veto": frozenset(),
                         "settings": {"prior": None, "drops": drops}})
         away.append(area)
-    return {"surface": surface, "key_of": Held("room keys", layer["key_of"], members)}, away, named
+    return {"surface": surface, "key_of": Asked("room keys", layer["key_of"], members)}, away, named
 
 
 def _ring(area):
@@ -243,7 +241,7 @@ def _places(rooms, ids, absent, layer, prior_of):
                 x, y = rooms[i]["x"], rooms[i]["y"]
                 asked.update((x + dx, y + dy) for dx in range(-far, far + 1) for dy in range(-far, far + 1))
     prior = {place: prior_of(*place) for place in sorted(asked)}
-    return frozenset(beside & everywhere), Held("prior", prior, prior.keys())
+    return frozenset(beside & everywhere), Asked("prior", prior, prior.keys())
 
 
 def _story(story, stood):

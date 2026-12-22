@@ -11,8 +11,6 @@ import tempfile
 import unittest
 from unittest import mock
 
-from PIL import Image
-
 TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, TESTS)
@@ -21,23 +19,23 @@ sys.path.insert(0, ROOT)
 import test_warm_read_back as warm  # noqa: E402
 
 from bake.inputs.spaces import way_in_of  # noqa: E402
-from bake.land import arda_cache, landform_field, solve_prepare, solve_regions, story, window_solve  # noqa: E402
-from bake.land.held import Held, NotHeld  # noqa: E402
+from bake.land import landform_field, solve_prepare, solve_regions, story, window_pieces, window_solve  # noqa: E402
+from bake.land.held import Asked, Held, NotHeld  # noqa: E402
 from bake.land.knowledge import LAYER_DEFAULTS  # noqa: E402
-from bake.land.land_lay import SMALL_METRES, prior_at  # noqa: E402
+from bake.land.land_lay import prior_at  # noqa: E402
 from bake.land.readings import readings_settings  # noqa: E402
-from bake.land.room_heights import main_body, occupied_cells  # noqa: E402
-from bake.land.warp import DEM_LEFT, DEM_TOP  # noqa: E402
+from bake.land.room_heights import occupied_cells  # noqa: E402
 from bake.shared import code_ran, native, reads, snapshots, solver, stage_clocks  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from bake.side_plan import side_hand  # noqa: E402
 from bake.sockets import gem_nodes  # noqa: E402
 
 WIDE, DEEP, EDGE = 16, 5, 8
-PREPARING = ("bake/sockets/", "bake/side_plan/", "bake/world_bake.py", "bake/land/solve_prepare.py", "bake/land/solve_stage.py")
 
 
 def said(value):
+    if isinstance(value, Asked):
+        return ["asked", sorted(repr([said(k), said(v)]) for k, v in value.entries())]
     if isinstance(value, dict):
         return ["dict", [[said(k), said(v)] for k, v in value.items()]]
     if isinstance(value, (set, frozenset)):
@@ -222,7 +220,7 @@ class CutFromTheWhole(unittest.TestCase):
         _payload, read, ran = solved_and_watched(self.problem)
         self.assertEqual(read, [])
         self.assertIn("bake/land/window_solve.py", ran)
-        self.assertEqual([path for path in ran if path.startswith(PREPARING)], [])
+        self.assertEqual([path for path in ran if path.startswith(warm.PREPARING)], [])
 
     def test_a_second_solve_of_the_problem_is_the_first_and_leaves_it_as_it_was(self):
         before = said(self.problem)
@@ -235,6 +233,42 @@ class CutFromTheWhole(unittest.TestCase):
         self.assertEqual(said(again), said(self.problem))
         with self.assertRaises(NotHeld):
             again.rooms.get(at(13, 3))
+
+    def test_every_field_of_the_problem_moves_its_own_sum_and_no_other(self):
+        before = window_pieces.problem_sums(self.problem)
+        for field in dataclasses.fields(self.problem):
+            after = window_pieces.problem_sums(dataclasses.replace(self.problem, **{field.name: ["another value"]} if field.name not in window_pieces.BY_PART
+                                                                   else {field.name: {"another": "value"}}))
+            moved = {name for name in before.keys() | after.keys() if before.get(name) != after.get(name)}
+            self.assertIn(field.name, moved)
+            self.assertEqual({name.split(".")[0] for name in moved}, {field.name})
+
+    def test_a_moved_part_of_a_field_is_named(self):
+        story_ = dict(self.problem.story, unions=[*self.problem.story["unions"], [at(1, 1), at(2, 1)]])
+        before, after = (window_pieces.problem_sums(problem) for problem in (self.problem, dataclasses.replace(self.problem, story=story_)))
+        self.assertEqual({name for name in before if before[name] != after[name]}, {"story.unions"})
+
+    def test_the_sums_are_taken_before_the_solve_and_stand_after_it(self):
+        before = window_pieces.window_sums(self.problem)
+        window_pieces.recorded_solve(self.problem)
+        self.assertEqual(window_pieces.window_sums(self.problem), before)
+
+    def test_a_second_solve_in_the_same_process_names_the_same_code_and_files(self):
+        window_pieces.window_sums(self.problem)
+        first, second = window_pieces.recorded_solve(self.problem), window_pieces.recorded_solve(self.problem)
+        self.assertEqual(first, second)
+        _solved, code, seen = first
+        self.assertEqual([path for path in code if path.startswith(warm.PREPARING)], [])
+        self.assertIn("bake/shared/story_sweeps.c" if native.kernel_status("story_sweeps")["kernel"] == "c" else "bake/shared/solver.py", code)
+        self.assertTrue(seen)
+        self.assertEqual([row[1] for row in seen if not row[1].startswith(warm.WORD_LISTS) and row[1] != warm.RECIPE], [])
+
+    def test_a_field_of_a_room_the_problem_leaves_out_stops_the_solve(self):
+        room = self.problem.rooms[at(1, 1)]
+        self.assertEqual((room["terrain"], room.get("natural")), ("FIELD", None))
+        for ask in (lambda: room["server"], lambda: room.get("server"), lambda: "server" in room, lambda: list(room), lambda: dict(room)):
+            with self.assertRaises(NotHeld):
+                ask()
 
     def test_a_room_left_out_stops_the_solve(self):
         short = Held("rooms", self.made.rooms, self.problem.stood)
@@ -273,31 +307,27 @@ class HeldKeys(unittest.TestCase):
                 with self.assertRaises(NotHeld):
                     ask(held)
 
+    def test_what_is_asked_by_key_alone_cannot_be_walked(self):
+        asked = Asked("prior", {"1": "a", "2": "b"}, {"1", "9"})
+        for held in (asked, copy.copy(asked), copy.deepcopy(asked), pickle.loads(pickle.dumps(asked))):
+            self.assertEqual((held["1"], held.get("9"), len(held)), ("a", None, 1))
+            for walk in (iter, list, sorted, dict, reversed, lambda h: h.keys(), lambda h: h.values(), lambda h: h.items(), lambda h: h.get("2")):
+                with self.assertRaises(NotHeld):
+                    walk(held)
+
     def test_it_is_not_to_be_changed(self):
         for change in (lambda h: h.update({"2": 1}), lambda h: h.setdefault("2", 1), lambda h: h.pop("1"), lambda h: h.__setitem__("1", 2)):
             with self.assertRaises(TypeError):
                 change(self.held)
 
 
-class Slope(warm.FlatGrid):
-    def __call__(self, x, y):
-        return (DEM_LEFT + (1000 + x) * SMALL_METRES) / 1000.0, (DEM_TOP - (1000 + y) * SMALL_METRES) / 1000.0
-
-
-def make_slope(rooms, recipe, dem_path, gis_root, margin, pictures):
-    small = Image.linear_gradient("L").resize((2000, 2000)).transpose(Image.Transpose.ROTATE_90)
-    return {"fit_report": {"named": [], "curve_points": 0}, "grid": Slope(), "small": small}
-
-
-def solve_and_compare(ctx, block):
+def compare(payload, held):
+    ctx, body, block, beside = held
     heights, small = ctx.recipe["heights"], snapshots.Pixels(ctx.arda["small"])
-    body, _groups = main_body(ctx.rooms, heights["displaced_cut"])
-    problem, beside = solve_prepare.prepare(ctx, body, block)
-    payload, read, ran = solved_and_watched(problem)
     begun = solve_prepare.begin(ctx, solve_regions.window_body(ctx.rooms, body, block), stage_clocks.Laps())
     whole = uncut(ctx.rooms, begun, heights, lambda x, y: prior_at(ctx.grid, small, heights["sea_value"], heights["height_curve"], x, y),
                   ctx.story_shifts, [], set())
-    return {"read": read, "ran": ran, "solved": len(problem.stood), "cut": comparable(solve_prepare.completed(payload, beside)),
+    return {"solved": len(payload["neighbours"]), "cut": comparable(solve_prepare.completed(payload, beside)),
             "whole": comparable(with_the_map_beside(window_solve.solve(whole), beside))}
 
 
@@ -308,23 +338,31 @@ class ThroughTheBake(warm.Fixture, unittest.TestCase):
     def setUpClass(cls):
         cls.start()
         cls.write_map({2: "HILLS", 3: "HILLS", 10: "WATER", 11: "WATER", 30: "TUNNEL", 31: "TUNNEL", 45: "MOUNTAINS"})
-        with (mock.patch.object(arda_cache, "make", make_slope), mock.patch.object(warm, "solve_window", solve_and_compare),
-              mock.patch.object(solve_prepare, "log", lambda *a: None)):
-            cls.baked = cls.bake(extra=("--areas", "none"))
+        real = solve_prepare.prepare
 
-    def windows(self):
-        return [(name, block, row) for name in warm.PASSES for block, row in self.baked[name][1].items()]
+        def prepare(ctx, body, block):
+            clean = copy.copy(ctx)
+            clean.rooms = {i: dict(room) for i, room in ctx.rooms.items()}
+            problem, beside = real(ctx, body, block)
+            return problem, (clean, body, block, beside)
+        with mock.patch.object(solve_prepare, "prepare", prepare), mock.patch.object(solve_prepare, "completed", cls.compared()):
+            cls.baked = cls.bake()
+
+    @staticmethod
+    def compared():
+        real = solve_prepare.completed
+
+        def completed(payload, held):
+            with mock.patch.object(solve_prepare, "completed", real):
+                return compare(payload, held)
+        return completed
 
     def test_every_window_from_its_cut_problem_is_the_one_from_the_whole_map(self):
-        self.assertGreater(len(self.windows()), len(warm.PASSES))
-        for name, block, row in self.windows():
-            self.assertGreater(row["solved"], 0, (name, block))
-            self.assertEqual(row["cut"], row["whole"], (name, block))
-
-    def test_no_windows_solve_reads_a_file(self):
-        for name, block, row in self.windows():
-            self.assertEqual(row["read"], [], (name, block))
-            self.assertEqual([path for path in row["ran"] if path.startswith(PREPARING)], [], (name, block))
+        for name in warm.PASSES:
+            self.assertGreater(len(self.baked[name][1]), 1, name)
+            for block, row in self.baked[name][1].items():
+                self.assertGreater(row["solved"], 0, (name, block))
+                self.assertEqual(row["cut"], row["whole"], (name, block))
 
 
 if __name__ == "__main__":

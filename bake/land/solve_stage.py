@@ -4,7 +4,6 @@ from bake.land import land_lay, sea_cliffs, solve_prepare, solve_regions
 from bake.land.arda import heights_of
 from bake.land.room_heights import exit_edges, flat_clusters, main_body
 from bake.land.story import STORY_CAP
-from bake.land.window_regions import window_regions
 from bake.shared import snapshots, stage_clocks
 from bake.shared.common import env, log
 from bake.side_plan import side_hand
@@ -14,8 +13,9 @@ from bake.sockets import gem_nodes
 def solve_stage(ctx):
     """The rooms' heights: the main body, what they are solved from (solve_prepare.begin(): the knowledge layer, the story begun, the readings), and
     the record that land_lay's laid() and blended() lay them on the land with. Every room of the main body takes its heights from its block's
-    window (bake/land/solve_regions.py), a problem of its own rooms solved in a forked worker (solve_prepare.solved_window()), so an edit moves no
-    room outside the blocks round it; the stage puts the windows together and hands on what the later stages take."""
+    window (bake/land/solve_regions.py), a problem of its own rooms prepared in a forked worker (solve_prepare.prepare()) and solved there or read
+    back (bake/land/window_pieces.py), so an edit moves no room outside the blocks round it; the stage puts the windows together and hands on
+    what the later stages take."""
     (args, started, recipe, rooms, spaces_source, paths, moved, shaped, arda, box, grid, mark) = (
         ctx.args, ctx.started, ctx.recipe, ctx.rooms, ctx.spaces_source, ctx.paths, ctx.moved, ctx.shaped, ctx.arda, ctx.box, ctx.grid, ctx.mark)
     clock = stage_clocks.Laps()
@@ -26,7 +26,7 @@ def solve_stage(ctx):
     small_pixels = snapshots.Pixels(arda["small"])
     body, groups = main_body(rooms, heights["displaced_cut"])
     log("  the map's main body: %d of %d rooms; %d patches drawn away from it" % (len(body), len(rooms), groups - 1))
-    regions = window_regions(ctx, rooms, body, lambda mine, block: solve_prepare.solved_window(mine, body, block))
+    regions = solve_regions.begun(ctx, rooms, body, lambda mine, block: solve_prepare.prepare(mine, body, block), solve_prepare.completed)
     clock.lap("main_body")
     all_spaces = ctx.spaces
     begun = solve_prepare.begin(ctx, body, clock)
@@ -68,8 +68,6 @@ def solve_stage(ctx):
     if layer["absent"]:
         height_report["rooms_of_local_space_areas"] = len(layer["absent"])
     clock.lap("regions")
-    log("  the heights by regions (blocks of %d cells, windows %d cells wider each side): %d blocks, %d solved, %d read back" % (
-        solve_regions.REGION_CELLS, solve_regions.HALO_CELLS, len(regions.blocks), len(regions.solving), len(regions.reused)))
     height_report["groups"] = groups; height_report["hills"] = solve["hills"]; height_report["canyons"] = solve["canyons"]
     solve["beds"] = gem_nodes.strip(begun.beds, rooms, height, neighbours, solve, story)
     solve["house_rooms"], solve["house_spaces"] = begun.house_rooms, all_spaces

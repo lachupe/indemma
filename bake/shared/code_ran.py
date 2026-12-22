@@ -535,9 +535,10 @@ def step(name, root=ROOTS, *, calculation=None):
     return Run(name, root, boundary=True, calculation=calculation)
 
 
-def span(name, root=ROOTS, release=False):
-    """A record that is not a step (a story pass, a cache's making): it takes the files of every step and span running inside it."""
-    return Run(name, root, release=release)
+def span(name, root=ROOTS, release=False, callers=True):
+    """A record that is not a step (a story pass, a cache's making): it takes the files of every step and span running inside it, and, but for
+    `callers` False, those of the functions on the stack when it begins."""
+    return Run(name, root, release=release, callers=callers)
 
 
 def current():

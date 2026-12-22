@@ -5,9 +5,10 @@ import dataclasses
 from bake.land.held import Held
 from bake.land.landform_field import Land
 from bake.land.room_heights import room_heights
-from bake.land.solve_regions import STORY_PER_ROOM
 from bake.land.story import story_enforce
 from bake.shared import solver
+
+STORY_PER_ROOM = ("held_why", "solved", "cluster_of")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -15,7 +16,7 @@ class Problem:
     """All that solve() takes of a height window (bake/land/solve_prepare.py prepare()): values only, none of them changed by it.
 
     `rooms`: the rooms the window solves (`stood`: the map's `body` and the gems' beds), those their exits lead to, and those a touched area's
-    climbs, drops and readings name; `prior`: {place: the heightmap's height} of every place the solve asks for; `occupied`: the cells round its
+    climbs, drops and readings name, of each only solve_prepare.ROOM_FIELDS; `prior`: {place: the heightmap's height} of every place the solve asks for; `occupied`: the cells round its
     water rooms where a room of the map stands; `seen`: {room: {target: the bed that stands for it}}; `way_in`: {target: its space's front
     room}; `layer`: the touched areas whole, the others as a name (None: no knowledge layer asked); `story`: what story_enforce() reads of
     story_begin()'s; `shifts`: the earlier pass's floor shifts (None: none handed)."""

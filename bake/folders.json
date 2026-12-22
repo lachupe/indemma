@@ -616,7 +616,6 @@
     "bake.land.fine_stage",
     "bake.land.fit_stage",
     "bake.land.hand",
-    "bake.land.handed_paths",
     "bake.land.held",
     "bake.land.horn_rule",
     "bake.land.horns",
@@ -631,7 +630,6 @@
     "bake.land.pits",
     "bake.land.read_stage",
     "bake.land.readings",
-    "bake.land.reads_before_windows",
     "bake.land.relief",
     "bake.land.relief_land",
     "bake.land.room_heights",
@@ -654,9 +652,7 @@
     "bake.land.water_levels",
     "bake.land.water_links",
     "bake.land.water_rules",
-    "bake.land.window_leave",
-    "bake.land.window_regions",
-    "bake.land.window_shared",
+    "bake.land.window_pieces",
     "bake.land.window_solve"
    ],
    "imports": {

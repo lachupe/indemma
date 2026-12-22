@@ -753,7 +753,6 @@ CONTAINERS = ("Dict", "List", "Set")
 MUTATORS = {"setdefault", "append", "update", "add", "extend", "clear", "pop", "popitem", "insert", "remove", "discard"}
 STATE_NOT_MEMOS = {
     ("bake/land/arda_cache.py", "_MEMORY"): "the Arda cache's pickled entries, each with the code set of its making, checked on a hit (arda_cache._fetch)",
-    ("bake/land/reads_before_windows.py", "_BEFORE_WINDOWS"): "the frozen reads of one context, replaced when the context changes",
     ("bake/room_rules/room_facts/reads.py", "_STACK"): "the stack of the room whose facts are read",
     ("bake/surface/cover_field.py", "SOLVING"): "the window handed to the tile jobs",
     ("bake/side_pieces/side_kits.py", "LOOKS"): "the look rows of one run",
