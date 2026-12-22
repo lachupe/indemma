@@ -543,6 +543,23 @@
 			"author": "the user",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1349"
+		},
+		{
+			"id": "LH.73",
+			"at": [
+				60.0,
+				-45.3
+			],
+			"height": 14.0,
+			"radius": 0.8,
+			"steep": {
+				"toward": 90.0,
+				"radius": 0.5
+			},
+			"reason": "MAPEDIT.1422 (the user, 2026-12-10, at 200: \"the cave to the south may be much more impressive - there is a whole room for that on the map . raise a hill add the entrance\"): a hill on the empty cells south of 200 (60,-45 and 60,-46), steepest toward the room, so the mouth of the Dark Alcove stands in a hillside (\"giant boulders tower over you blocking your passage to the south\"). The rooms round it keep their floors. The height is a first estimate. Shows only after the next bake. Undo: drop this summit.",
+			"author": "mapedit batch lhun-b",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1422"
 		}
 	],
 	"lakes": [

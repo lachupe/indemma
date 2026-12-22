@@ -5664,6 +5664,16 @@
 			"reason": "MAPEDIT.1322 (the user, 2026-12-01, at Reedy Plains near a Hill 116659: \"there is no exit north\"): 116659 stands at 12.66 over the ruins' bed north of it (10.41), so the closed side's thickets stand down the slope with their tops at the room's own floor. Its words: \"The flat ground here is covered with a carpet of short grass\": level with Grassy Plains 116657 (11.02), the way south. Stony Hill 116642 keeps its height (HS.59). Undo: remove this statement.",
 			"author": "map editor, mapedit-20261221-sides-rest",
 			"made": "2026-12-21"
+		},
+		{
+			"id": "HS.1066",
+			"kind": "above",
+			"rooms": ["112988", "112982"],
+			"by_at_least": 3.0,
+			"reason": "MAPEDIT.952 (the user, 2026-11-17, at 112982: \"problem with this room and similar is not the entrance, but the fact, that it looks like i can go past tne cave further north\"). 112982's words: it \"butts up against a higher ridge to the north and west\"; Bending Ridgeline 112988 stands right north of it, only 0.5 higher and with no exit between them. It stands at least 3 above, so the north side reads as the higher ridge. Undo: remove this statement.",
+			"author": "mapedit batch lhun-b",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.952"
 		}
 	]
 }
