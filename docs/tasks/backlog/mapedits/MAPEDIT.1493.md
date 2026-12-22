@@ -145,3 +145,7 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 ## Note 2026-12-21
 
 Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and by an independent reviewer. PART: two pits beside the bridge that end abruptly, no continuous dike. To goal 2.
+
+## Note 2026-12-22
+
+Built on fix/dike-review-1222 @ d9e06ab38b and reviewed twice (review-dike.md): one dry dike along the hedge, under the whole bridge 117068, inside and outside. Missing: the run west of 117067 that its words describe. No single row of the layout solves it; five rooms (117067 and the stack 117644 to 117647) at another width would, with a new line for the dike. The user decides after seeing it.
