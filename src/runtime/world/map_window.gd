@@ -398,6 +398,7 @@ func refresh(id: String) -> void:
 		resume_boundaries(changed)
 	else:
 		update_boundaries_near(changed, true)
+	roofing.follow_covers()
 	budget.close()
 	if switched:
 		pin_way_out()

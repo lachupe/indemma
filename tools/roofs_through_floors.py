@@ -12,7 +12,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
 import house_drawers  # noqa: E402
 
-from bake.shared import game_file  # noqa: E402
+from bake.shared import game_file, mapxml  # noqa: E402
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT  # noqa: E402
 
 ROOF_CODE = ROOT / "src" / "runtime" / "rooms" / "map_roof.gd"
@@ -39,7 +39,7 @@ class Drawn:
         self.world = house_drawers.Baked(str(root))
         world = root / "data" / "world"
         tables = game_file.read_file(world / "layout.var")["tables"]
-        names = {name: f"layout/{name}" for name in ("rects", "places")}
+        names = {name: f"layout/{name}" for name in ("rects", "places", "frames")}
         fields = house_drawers.dict_rows(tables["fields"], set(names.values()))
         ids = {name: str(next(iter(fields[path].values()))["@"]) for name, path in names.items()}
         objects = house_drawers.dict_rows(tables["objects"], set(ids.values()))
@@ -51,6 +51,9 @@ class Drawn:
                 if row:
                     self.put(frame, room, [*row[:4], row[4] * LEVEL_HEIGHT + row[5], row[6]])
         cells = {str(room): cell for cluster in self.world.clusters.values() for room, cell in zip(cluster["rooms"], cluster["cells"], strict=True)}
+        inside = objects[ids["frames"]]["frame_of"]
+        land = {str(room.id): (room.x, room.y, room.z) for room in mapxml.rooms_of(mapxml.default_map()) if str(room.id) not in inside}
+        cells = {**land, **cells}
         left = [room for room in {*cells, *self.rects["realised"], *self.local} if room not in self.frame_of]
         grounds = house_drawers.dict_rows(tables["grounds"], set(left))
         for room in left:
