@@ -13,6 +13,13 @@ The user, 2026-12-21, of MAPEDIT.1484, 1485, 1487, 1489 and 1513:
 
 > The 5 don't need a review, this was the review, close them
 
+(In the House Kit chat, 2026-12-21, 16:21 local time.)
+
+The user, 2026-12-22, to the Documentation session:
+
+> Well, closing today - close as much, if you are sure. Or have a screenshot etc. But todays closing is an alerted
+> situation. WE have to do that, due to time
+
 The user, 2026-12-22, "1-2 yes" to Orga's first question: "Closing rule: use it, and change the tool so your own word also
 closes a ticket?" The rule below stood in that question, with its drawback: some visible fixes close without anyone
 looking at them.
@@ -27,13 +34,17 @@ at hand-over and again at landing. The user's own word did not count anywhere ou
 2. A ticket closes at landing when its record holds that review and that check. Otherwise it stays open and says what is missing.
    - The review names the reviewer (who did not implement the ticket), the day, the commit judged, the verdict and its source.
      It holds for one landing. New work on the ticket and another landing each need a new one.
+     The commit judged holds the work the landing names; only merges and text (`.md`) may follow it up to the landing.
+     The record names the builder, so the review can be seen to be independent, and who entered the review.
    - The check is a `test_*.py` or `*_smoke` that is on main.
 3. Pictures are taken only when the original request stored a camera. There the passed picture check stands for the named check.
 4. A PERF ticket closes on its measured number in place of a named test.
 5. An open question to the user, a failed check or an answer of the user newer than the review, a hold, and work that goes
-   on or landed only in part keep a ticket open.
+   on, has not landed or landed only in part keep a ticket open. A ticket the user was asked to judge waits for his verdict.
 6. The user's own dated word about a ticket closes it, whatever else is missing. The record keeps the exact quote, the day and the
-   source. A session's opinion, or its reading of a general permission, is never the user's word on a ticket.
+   source. It counts at the moment of closing only: a ticket reopened later needs a new word. A session's opinion is never the
+   user's word. His general word for 2026-12-22 (above) does not close a ticket by itself: it means that day is spent
+   confirming evidence, and every ticket that has it, or a passed screenshot, is closed.
 7. The rule holds for tickets that landed earlier too, with or without a `verification` plan.
 
 One function answers the question, `missing()` in tools/verification_routes.py. The landing, `task_index.py set ID done`,
@@ -51,8 +62,8 @@ the named check keep a second pair of eyes and something that turns red when the
   ticket that has none. Planned scenarios, measurements and live checks are recorded but do not hold a closing by themselves.
 - Revises ADR 0417 step 3: a visible fix without a stored camera closes on its review and named check. One with a camera closes on
   the verifier's pictures and its review.
-- Revises ADR 0511, which carries 0370 and 0371, in the same points. Its exception for 2026-12-22 is a general permission
-  and closes nothing by itself.
+- Revises ADR 0511, which carries 0370 and 0371, in the same points; its note on 2026-12-22 is read as in point 6. A passed picture
+  check no longer sends older tickets to the acceptance page: it closes a reviewed ticket, else the ticket waits for the review.
 - ADR 0294 stays: a ticket goes to the acceptance page without pictures only by the user's word.
 - A ticket whose work never lands on this repository's main (a decision, another repository, bought models) closes by the
   user's word or as superseded.
