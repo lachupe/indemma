@@ -159,3 +159,7 @@ Steps 1 (FIX.1406) and 2 are built and with the coordinator. Step 6 is FEAT.719 
 ## The user's answers, 2026-12-22
 
 On the live test with their character: "later". No date, still open; do not run it and do not ask again for now. On the author name in the public indemma-libs: "ok" to `lachupe` for new commits only; set in the checkouts on both machines, history and 3b9f3ba4 unchanged.
+
+## Step 5 and the client's stale list (FIX.1512), 2026-12-22
+
+Border, so that the refresh has one owner: step 5 checks only costly commands whose answer was unclear, by reading `info` and `inventory` in the core; the result reaches the client as an ordinary MMapper.Char.Inventory. That the rows of a window are out of date after a deal is the client`s fact, and after a clear deal the client asks for the listing. When step 5 is built, the client`s own ask for the unclear case goes. The read should be a quiet one: the core turns the pages of a long list itself, while a visible `inventory` leaves the pager open and every trade is refused meanwhile. Sent to the UX session, which leads FIX.1512.
