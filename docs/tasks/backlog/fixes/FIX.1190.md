@@ -15,6 +15,7 @@ landed: "f3768fcbd35d 2026-12-19"
 stage: "shots"
 branch: "main"
 stage_note: "Verifier \u00b7 visual \u00b7 Entering an instance draws its walls with its floor, never a bare floor \u00b7 capture --queue"
+requests: ["6fcf809765c418fcd728598e81e095dd"]
 ---
 
 # FIX.1190 — An instance's walls are not drawn for 15 seconds or more after entering (A Nice Garden 102596)
@@ -76,3 +77,7 @@ Look from the south at the garden's walls on arrival.
 ## Left open by the review 2026-12-22
 
 The code and the smoke are right by reading. Missing: the picture of 102596 on arrival from the camera stored in request 6fcf8097. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 6fcf809765c418fcd728598e81e095dd)
