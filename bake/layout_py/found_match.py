@@ -1,4 +1,4 @@
-"""FoundMatch (tools/found_gd/layout/found_match.gd), the part the found tool's land verb and a load read: a space's placement answer as found_land.json
+"""FoundMatch (tools/found_gd/layout/found_match.gd), the part step 8 reads: a space's placement answer as its search
 keeps it (placements: the fit beside its anchor, the place it was searched at) and whether a stored answer still holds for the space a load
 lays out (placed_holds). match_ids and same_family (the found tool's run, FEAT.605's steps 1/1s) are not ported yet: they belong here."""
 from __future__ import annotations

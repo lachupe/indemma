@@ -348,7 +348,7 @@ class Stamps(Folder):
             laid.append(overlay)
             raise Stop()
         with mock.patch.object(layout_load, "load", side_effect=load), self.assertRaises(Stop):
-            found_tool.land("map.xml", self.project, {}, self.path, "", "", None, None)
+            found_tool.land("map.xml", self.project, {}, self.path, "", None, None)
         props = laid[0].props
         self.assertEqual(props["_found_stamps"], found_layer.stamps(FOUND))
         self.assertEqual(space_rules_load.check(props["found"], props["_found_stamps"], "rules-1")["state"], "fresh")

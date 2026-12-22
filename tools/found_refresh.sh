@@ -11,8 +11,8 @@
 #   run -> every entry of the diff grouped by space, with the hand entry or layer change that explains it -> accept
 #   (only when every entry is explained and the rules are as found.json was made with) -> bake-input -> status.
 # ORDER (BAKE.16 step 1): this refresh -> the world bake -> step 8 (found land). found.json holds only what does not depend on the baked
-# land, so a bake never makes it stale and there is no second refresh. The placement answers (the fits), which read
-# the land, are found_land.json in the bake's folder, written once after the bake by step 8 (bake/layout_py/found_tool.py).
+# land, so a bake never makes it stale and there is no second refresh. Step 8 (bake/layout_py/found_tool.py) searches
+# the placement answers (the fits), which read the land, for itself.
 # Exit 0: found.json is fresh (changed or byte for byte as it was; commit it by name). Exit 1: refused or failed, the
 # unexplained entries listed and found.json as it was (found_review keep / put-back): `python3 -m bake.layout_py.found_review review`, then accept or reject there by hand, `bake-input`,
 # `status`. Exit 2: usage. Exit 75: no Godot slot came, run it again. --dry-run writes nothing.

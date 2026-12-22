@@ -35,9 +35,8 @@ def baked(made):
 
 
 def produce(map_path, input_dir, out, props, people, front, shell, project=PROJECT):
-    """The found tool's `land` verb on the step's in/ folder (found_tool.land): the placement answers searched on its land, checked,
-    written as found_land.json with overlay.var into `out`; the game's load laid out on the land through the seat (lay_out), its records
-    filled and encoded (baked()). Returns the baked state."""
+    """The layout on the step's in/ folder (found_tool.land): the placement answers searched on its land, overlay.var written into `out`, the
+    game's load laid out on the land through the seat (lay_out), its records filled and encoded (baked()). Returns the baked state."""
     from bake.layout_py import found_tool, land_input, layout_land, overlay_load
     from bake.layout_rooms import solve
     from bake.ways import way_records
@@ -62,7 +61,7 @@ def produce(map_path, input_dir, out, props, people, front, shell, project=PROJE
         result["state"] = baked(solve.lay_out(map_path, land.people, props, solve.PROPS_LAYER, project, land, state))
         return state
 
-    found_tool.land(map_path, project, land.people, found_path, input_dir, out, relayout, load, props, solve.PROPS_LAYER, land)
+    found_tool.land(map_path, project, land.people, found_path, out, relayout, load, props, solve.PROPS_LAYER, land)
     return result["state"]
 
 
@@ -150,10 +149,10 @@ def main(argv=None):
                                      description="The baked layout: the found land's layout into the piece store, and the game's "
                                      "layout.var from the pieces (FEAT.586).")
     sub = parser.add_subparsers(dest="what", required=True)
-    step = sub.add_parser("step", help="the placement answers and the game's layout on the step's land, the layout put as pieces")
+    step = sub.add_parser("step", help="the game's layout on the step's land, put as pieces, and overlay.var")
     step.add_argument("--map", default=None)
     step.add_argument("--in", dest="input_dir", required=True, help="the step's in/ folder the layout is laid out on, read only")
-    step.add_argument("--out", required=True, help="the folder found_land.json and overlay.var are written into")
+    step.add_argument("--out", required=True, help="the folder overlay.var is written into")
     step.add_argument("--store", default=None)
     out = sub.add_parser("export", help="layout.var, the game's row file of the pieces (bake/layout/layout_rows.py), and room_rows.bin, into --out")
     out.add_argument("--out", required=True)
@@ -167,7 +166,7 @@ def main(argv=None):
     if a.what == "pack":
         pack(a.emit, a.out)
         return 0
-    from bake.layout_py import found_tool, layout_found, world_surface
+    from bake.layout_py import layout_found, world_surface
     from bake.props import pieces
     from bake.shared import paths
     from bake.shared.store import Store, store_path
@@ -178,7 +177,7 @@ def main(argv=None):
             run_step(store, a.map or paths.map_path(), a.input_dir, a.out)
         else:
             export(store, a.out)
-    except (NoLandHere, world_surface.NoLand, way_records.WrongRecords, found_tool.PlacementCheckFailed, layout_found.NotAFoundLayer, pieces.NoProps,
+    except (NoLandHere, world_surface.NoLand, way_records.WrongRecords, layout_found.NotAFoundLayer, pieces.NoProps,
             baked_layout.NotALayout, game_file.NotDecoded, layout_rows.NotNative, LookupError) as error:
         print("layout: %s; nothing put, no file written" % error, file=sys.stderr)
         return getattr(error, "code", 1)

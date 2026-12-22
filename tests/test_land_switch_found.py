@@ -1,6 +1,5 @@
-"""The found land of step 8 in Python (bake/layout_py/found_tool.py land, run by bake/layout/transform_layout.py): the placement answers
-searched on the step's land are kept only when the map laid out again from them, read back from the stored form, gives every fit to the
-bit; otherwise the step stops before it writes found_land.json or overlay.var and never lays out the game's load.
+"""Step 8's two layouts (bake/layout_py/found_tool.py land, run by bake/layout/transform_layout.py): the placement answers the first searches
+for the spaces found.json holds are the ones the game's load is laid out on, and without a found layer nothing is laid out or written.
 
     python3 -m unittest tests.test_land_switch_found
 """
@@ -12,60 +11,40 @@ from unittest import mock
 
 from bake.layout_py import found_tool
 
-STORED = {"spaces": {"space:a": {}}}
-
-
-def state(placed):
-    return SimpleNamespace(catalogue=None, overlay=SimpleNamespace(props={"data": {}}), extra={"placed": placed})
-
-
-def laid(fits):
-    return SimpleNamespace(layout=SimpleNamespace(fit_answers=fits))
-
 
 class FoundLand(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.out = os.path.join(self.tmp.name, "out")
-        os.makedirs(self.out)
-        self.loaded = []
-        self.overlays = []
+    def test_the_games_load_is_laid_out_on_the_answers_of_the_spaces_found_json_holds(self):
+        search = SimpleNamespace(catalogue="the map")
+        game = SimpleNamespace(catalogue="the map", overlay="the overlay")
+        order = []
 
-    def run_land(self, searched, checked, placed):
-        states = iter([state({"state": "searched"}), state(placed)])
-        fits = iter([searched, checked])
-        with mock.patch.object(found_tool.layout_found, "read", return_value=STORED), \
-                mock.patch.object(found_tool.found_layer, "load", return_value={"rules": "", "layers": {}, "bake": ""}), \
-                mock.patch.object(found_tool, "tool_state", side_effect=lambda *a, **k: next(states)), \
-                mock.patch.object(found_tool, "land_file", return_value={"fits": dict(searched)}), \
-                mock.patch.object(found_tool, "game_state", side_effect=lambda *a: state({"state": "stored"})), \
-                mock.patch.object(found_tool.overlay_bake, "write", side_effect=lambda *a: self.overlays.append(a)):
-            return found_tool.land("map", "project", {}, "found.json", "land", self.out, lambda _s: laid(next(fits)),
-                                   lambda s: self.loaded.append(s) or s)
+        def load(*_args, **handed):
+            order.append(handed)
+            return game if "fits" in handed else search
 
-    def written(self):
-        return sorted(os.listdir(self.out))
+        def relayout(state):
+            self.assertIs(state, search)
+            return SimpleNamespace(layout="searched")
 
-    def test_a_fit_that_moves_on_reading_back_stops_the_step_before_it_writes(self):
-        with self.assertRaises(found_tool.PlacementCheckFailed) as caught:
-            self.run_land({"space:a": [1.0, 2.0]}, {"space:a": [1.0, 2.5]}, {"state": "stored"})
-        self.assertIn("space:a", "\n".join(caught.exception.differences))
-        self.assertEqual((self.written(), self.loaded, self.overlays), ([], [], []))
-
-    def test_answers_not_read_back_from_the_stored_form_stop_the_step(self):
-        with self.assertRaises(found_tool.PlacementCheckFailed):
-            self.run_land({"space:a": [1.0, 2.0]}, {"space:a": [1.0, 2.0]}, {"state": "computed", "why": "found_land.json not read"})
-        self.assertEqual((self.written(), self.loaded, self.overlays), ([], [], []))
-
-    def test_answers_that_hold_are_written_and_the_games_load_laid_out_on_them(self):
-        self.run_land({"space:a": [1.0, 2.0]}, {"space:a": [1.0, 2.0]}, {"state": "stored"})
-        self.assertIn("found_land.json", self.written())
-        self.assertEqual((len(self.loaded), len(self.overlays)), (1, 1))
+        def lay(state):
+            order.append("laid")
+            return state
+        answers = {"space:a": {"by": "fit", "fit": [0, 1, 2, 3]}, "space:unheld": {"by": "fit", "fit": []}}
+        with mock.patch.object(found_tool.layout_found, "read", return_value={"spaces": {"space:a": {}}}), \
+                mock.patch.object(found_tool.found_layer, "load", return_value={}), \
+                mock.patch.object(found_tool.found_match, "placements", return_value=answers), \
+                mock.patch("bake.layout_py.layout_load.load", side_effect=load), \
+                mock.patch.object(found_tool.overlay_bake, "write", side_effect=lambda *a: order.append(a)):
+            laid = found_tool.land("map", "project", {}, "found.json", "out", relayout, lay, inputs="the land")
+        self.assertIs(laid, game)
+        self.assertEqual(sorted(order[0]), ["found", "found_stamps"])
+        self.assertEqual(order[1:], [{"land": "the land", "fits": {"space:a": answers["space:a"]}}, "laid", ("the overlay", "the map", "out", "")])
 
     def test_no_found_layer_is_refused(self):
-        with self.assertRaises(found_tool.layout_found.NotAFoundLayer):
-            found_tool.land("map", "project", {}, os.path.join(self.tmp.name, "found.json"), "land", self.out, None, None)
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(found_tool.layout_found.NotAFoundLayer):
+                found_tool.land("map", "project", {}, os.path.join(folder, "found.json"), folder, None, None)
+            self.assertEqual(os.listdir(folder), [])
 
 
 if __name__ == "__main__":

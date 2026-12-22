@@ -1,5 +1,5 @@
 """Step 8's found land in Python (bake/layout_py/found_tool.py, found_match.py, layout_found.py, overlay_bake.py): the rules of the
-placement answers, their file, the read-back check and the game's overlay file, on made-up layouts and files.
+placement answers and the game's overlay file, on made-up layouts and files.
 
     python3 -m pytest -q tests/test_layout_found_land.py
 """
@@ -110,55 +110,20 @@ class Placements(unittest.TestCase):
         answers = found_tool.land_answers(layout, {"spaces": {"house:mm:2": {}}}, Keys(layout.rooms))
         self.assertEqual(list(answers), ["house:mm:2"])
 
+    def test_the_answers_come_back_under_the_ids_of_this_map(self):
+        answer = {"by": "fit", "fit": [0, 1, 2, 3], "scale": 0.333}
+        fits = layout_found.placed_fits({"house:mm:7": answer}, Keys({"7": {}}))
+        self.assertEqual([(type(space), str(space), placed) for space, placed in fits.items()], [(game_file.Name, "house:7", answer)])
 
-class TheFile(unittest.TestCase):
-    def test_found_land_is_sorted_one_space_of_indent_whole_numbers_as_ints(self):
-        file = layout_found.land_file({"s:b": {"by": "fit", "fit": [0, 1, 2, 3], "scale": 1.0}, "s:a": {"by": "fit", "fit": []}}, "f0", "2f")
-        self.assertEqual(layout_found.land_text(file), '{\n "format": 1,\n "land": "2f",\n "placements": "f0",\n "spaces": {\n  "s:a": {\n'
-                         '   "by": "fit",\n   "fit": []\n  },\n  "s:b": {\n   "by": "fit",\n   "fit": [\n    0,\n    1,\n    2,\n    3\n   ],\n'
-                         '   "scale": 1\n  }\n }\n}\n')
 
-    def test_the_land_stamp_is_the_land_files_md5s_and_none_without_them(self):
-        with tempfile.TemporaryDirectory() as folder:
-            self.assertEqual(layout_found.land_stamp(folder), "none")
-            with open(os.path.join(folder, "notes.txt"), "w") as handle:
-                handle.write("x")
-            self.assertEqual(layout_found.land_stamp(folder), "none")
-            with open(os.path.join(folder, "height.bin"), "wb") as handle:
-                handle.write(b"\x01")
-            first = layout_found.land_stamp(folder)
-            with open(os.path.join(folder, "height.bin"), "wb") as handle:
-                handle.write(b"\x02")
-            self.assertNotEqual(layout_found.land_stamp(folder), first)
-            self.assertEqual(len(first), 12)
-
-    def test_a_written_file_is_read_back_bound_and_one_of_another_format_is_none(self):
-        keys = Keys({"7": {}})
-        with tempfile.TemporaryDirectory() as folder:
-            layout_found.write_land(folder, layout_found.land_file({"house:mm:7": {"by": "fit", "fit": []}}, "a", "b"))
-            read = layout_found.read_found_land(keys, folder)
-            self.assertEqual(list(read["spaces"]), ["house:7"])
-            self.assertEqual(read["format"], 1.0)
-            layout_found.write_land(folder, dict(layout_found.land_file({}, "a", "b"), format=2))
-            self.assertEqual(layout_found.read_found_land(keys, folder), {})
-
+class TheFoundText(unittest.TestCase):
     def test_the_found_layer_text_spreads_its_sections_and_inlines_the_rest(self):
         written = {"world": "mume", "schema": 4.0, "found": {"format": 1.0}, "spaces": {"b": {"z": [1.0, 2.5], "a": True}}, "facts": {"sky": {"1": "open"}}}
         self.assertEqual(layout_found.layout_text(written), '{\n\t"facts": {\n\t\t"sky": {\n\t\t\t"1": "open"\n\t\t}\n\t},\n'
                          '\t"found": {"format": 1},\n\t"schema": 4,\n\t"spaces": {\n\t\t"b": {"a": true, "z": [1, 2.5]}\n\t},\n\t"world": "mume"\n}\n')
 
 
-class TheCheck(unittest.TestCase):
-    def test_the_check_passes_only_on_the_same_fits_read_back_from_the_stored_form(self):
-        searched = GodotObject("MapLayout", {"fit_answers": {"a": {"fit": [0, 1, 2, 3], "scale": 0.5}, "b": {"fit": [], "scale": 0.0}}})
-        same = GodotObject("MapLayout", {"fit_answers": {"b": {"fit": [], "scale": 0.0}, "a": {"fit": [0, 1, 2, 3], "scale": 0.5}}})
-        self.assertEqual(found_tool.land_check(searched, same, {"state": "stored"}), [])
-        self.assertEqual(found_tool.land_check(searched, same, {"state": "computed"})[0][:39], "the placements are not read back from t")
-        other = GodotObject("MapLayout", {"fit_answers": {"a": {"fit": [0, 1, 2, 2], "scale": 0.5}}})
-        lines = found_tool.land_check(searched, other, {"state": "stored"})
-        self.assertEqual(lines[0], "the fit answers differ")
-        self.assertEqual(len(lines), 3)
-
+class TheStep(unittest.TestCase):
     def test_step_8_refuses_missing_way_records(self):
         from bake.layout import transform_layout
         with tempfile.TemporaryDirectory() as folder:
@@ -169,7 +134,7 @@ class TheCheck(unittest.TestCase):
 class TheGameOverlay(unittest.TestCase):
     def test_overlay_var_is_godots_file_typed_room_ids_four_kib_blocks_and_the_magic_at_the_end(self):
         overlay = GodotObject("MapOverlay", {"data": {"rooms": {}}, "sources": ["/x/props.json.gz", "res://a.json"], "found": {},
-                                             "found_land": {"format": 1, "spaces": {}}, "unplaced": {}, "warnings": [],
+                                             "unplaced": {}, "warnings": [],
                                              "provenance_index": {"rooms": {"1": gv.PackedInt32Array([0, 2])}}, "provenance_paths": ["", "/x/props.json.gz"]})
         data = overlay_bake.file_bytes(overlay, catalogue(room("2", 0, 0), room("10", 1, 0)), "/x/props.json.gz")
         self.assertEqual(data[:4], b"GCPF")

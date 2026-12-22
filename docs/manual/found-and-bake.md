@@ -6,8 +6,8 @@ checked: 2026-10-30
 
 Background: [map knowledge](../current/map-knowledge.md) ("The found layer"), [bake pipeline](../current/bake-pipeline.md).
 `data/overlays/found.json` has ONE designated writer; nobody else commits it. Order of a release (BAKE.16 step 1): **found
-refresh -> world bake -> `found land`** (found.json holds nothing that depends on the baked land; the placement answers
-are `found_land.json`, written by release.sh into the bake's folder after the bake; there is no refresh after the bake).
+refresh -> world bake -> `found land`** (found.json holds nothing that depends on the baked land; step 8
+searches the placement answers on its own land; there is no refresh after the bake).
 
 ## The rules stamp
 
@@ -34,7 +34,7 @@ unexplained entries listed, found.json untouched. Exit 2: usage, or a merge in p
 
 **Once per change**: run it before the bake to settle the spaces; a bake never makes it stale. **Traps**: needs `--map`
 (an existing XML); never hand-merge found.json (take either side, refresh). A change to the code that seats a way or fits a
-space changes found_land.json only: the next release (or `python3 -m bake.layout.transform_layout step --map=MAP --in=LAND_DIR --out=DIR`) rewrites it.
+space does not touch found.json: the next release lays the map out with it.
 
 ## found.gd (the steps by hand)
 

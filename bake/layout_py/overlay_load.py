@@ -235,9 +235,9 @@ def lay_found(overlay, found, stamps, catalogue):
     overlay.props["_found_stamps"] = stamps
 
 
-def load_files(catalogue, project, props=None, props_path="", found_land=None, layers=None):
+def load_files(catalogue, project, props=None, props_path="", layers=None):
     """OverlayMerge.load_files() over `layers` (MapOverlay.shipped() where None), every layer under the edited one (a bake's load names
-    none edited, the game's overlay included): the MapOverlay object. `found_land` the bound found_land.json (layout_found.read_found_land), kept where found.json is."""
+    none edited, the game's overlay included): the MapOverlay object."""
     table_doc = load_json(os.path.join(project, SPACE_IDS))
     table = table_doc["ids"] if isinstance(table_doc, dict) and isinstance(table_doc.get("ids"), dict) else {}
     merged, loaded, found, stamps, unplaced, warnings = empty(), [], {}, {}, {}, []
@@ -272,17 +272,16 @@ def load_files(catalogue, project, props=None, props_path="", found_land=None, l
         loaded.append(path)
     revalidate(merged, catalogue, warnings)
     return make_overlay(merged, base=copy.deepcopy(merged), warnings=warnings, unplaced=unplaced, sources=loaded,
-                        found=found, found_land=(found_land or {}) if found else {},
+                        found=found,
                         provenance_index=index_of, provenance_paths=paths, found_stamps=stamps)
 
 
-def make_overlay(data, base=None, warnings=None, unplaced=None, sources=None, found=None, found_land=None,
+def make_overlay(data, base=None, warnings=None, unplaced=None, sources=None, found=None,
                  provenance_index=None, provenance_paths=None, found_stamps=None):
     return GodotObject("MapOverlay", {
         "space_ids": None, "data": data, "base": data if base is None else base, "error": "",
         "warnings": [] if warnings is None else warnings, "unplaced": {} if unplaced is None else unplaced, "compiled": "",
         "sources": [] if sources is None else sources, "found": {} if found is None else found,
-        "found_land": {} if found_land is None else found_land,
         "provenance_index": {} if provenance_index is None else provenance_index,
         "provenance_paths": [] if provenance_paths is None else provenance_paths,
         "_resolved": {}, "forgotten": 1, "_resolved_for": 0,

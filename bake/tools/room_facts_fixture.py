@@ -346,7 +346,7 @@ def write_overlay(state_path, folder):
         decoded = _decode_encoded(json.load(handle))
     overlay = overlay_load.make_overlay(
         decoded["data"], warnings=decoded["warnings"], unplaced=decoded["unplaced"], sources=decoded["sources"],
-        found=decoded["found"], found_land=decoded["found_land"],
+        found=decoded["found"],
         provenance_index=decoded["provenance_index"], provenance_paths=decoded["provenance_paths"],
     )
     catalogue = map_catalogue.Catalogue.of_rooms({str(rid): {} for rid in decoded["room_ids"]}).godot({})
