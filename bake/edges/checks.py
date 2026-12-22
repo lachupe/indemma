@@ -5,6 +5,7 @@ import json
 from bake.edges import kinds, portals
 from bake.room_rules.room_facts import presentation as p
 from bake.room_rules.room_facts.catalogue import DIRECTIONS, SIDES
+from bake.shared import gate_tower
 
 KINDS = (kinds.CLOSED, kinds.OPEN, kinds.OPENING, kinds.DRAWN, kinds.VERTICAL, kinds.VOID)
 SHOWN = 40
@@ -148,12 +149,30 @@ def doorway_problems(records):
     return found
 
 
+def gate_problems(catalogue, made, records):
+    if catalogue.lineage() != "same":
+        return []
+    lines, gates = [], {}
+    for key, side in gate_tower.GATES.items():
+        room = catalogue.room_of_key(key)
+        if room:
+            gates[(room, side)] = key
+        else:
+            lines.append("%s:%s: the gate tower's room is not on the map" % (key, side))
+    for edge, record in zip(made, records):
+        for face in faces_of(edge):
+            if face in gates and gate_tower.held_by(record) != face[0]:
+                lines.append("%s: the gate tower of %s stands over no gate" % (edge["key"], gates[face]))
+    return lines
+
+
 def found(catalogue, made, records, clashes, rooms=None):
     lines = []
     if rooms is None or rooms:
         lines.extend(problems(made, list(catalogue.rooms) if rooms is None else rooms, catalogue))
     lines.extend(clashes)
     lines.extend(doorway_problems(records))
+    lines.extend(gate_problems(catalogue, made, records))
     return lines
 
 

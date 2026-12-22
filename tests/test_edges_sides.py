@@ -483,10 +483,14 @@ class TheFrame(MadeUpSides):
     def test_a_gate_under_a_gate_tower_is_one_pair_of_leaves_at_their_own_size_in_the_towers_frame(self):
         from bake.edges import kit_face
         from bake.shared import gate_tower
-        with mock.patch.object(gate_tower, "GATES", {"1": "east"}):
-            made = {"doorway": kit_face.doorway(edge(way_kind="door", door=door(leaf=gate_tower.LEAF)))}
-            row = self.row(way_kind="door", door=door(leaf=gate_tower.LEAF), **made)
-            self.assertEqual(kit_face.doorway(edge(way_kind="open"))["piece"] == gate_tower.KIND, False)
+        gate = edge(way_kind="door", door=door(leaf=gate_tower.LEAF))
+        with mock.patch.object(gate_tower, "GATES", {"mume:9": "east"}):
+            self.assertEqual(gate_tower.holder(gate, {"1": "mume:9"}), "1")
+            self.assertEqual(gate_tower.holder(gate, {"1": "mm:1"}), "")
+            self.assertEqual(gate_tower.holder(edge(way_kind="open"), {"1": "mume:9"}), "")
+        made = {"doorway": kit_face.doorway(dict(gate, holds="1"))}
+        row = self.row(way_kind="door", door=door(leaf=gate_tower.LEAF), **made)
+        self.assertEqual((gate_tower.held_by(made), row["frame"]["room"]), ("1", "1"))
         leaf = LEAVES["wallkits/shared/timber-leaf"]
         self.assertEqual((row["frame"]["kind"], row["drawer"]), (gate_tower.KIND, "way_object"))
         self.assertEqual(row["leaf"]["size"], [2.0 * leaf["width"], leaf["height"]])

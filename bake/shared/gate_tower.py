@@ -1,23 +1,35 @@
 from __future__ import annotations
 
-GATES = {"11543": "north"}
+from bake.shared.grid import CELL_UNITS, RING_OUT
+
+GATES = {"mume:3443327": "north"}
 KIND = "gate_tower"
 LEAF = "timber_gate"
-FOOT = ((10.6, 9.6), (15.1, 3.3))
-LEGS = {"inner": 3.2, "outer": 11.4, "deep": 12.0}
+STUB = 3.13
+WALL_FACE = 0.5
+WALL_HALF = 0.7
+SEAT = round(CELL_UNITS - RING_OUT - WALL_FACE - STUB, 2)
+FOOT = ((10.6, -9.6, SEAT + RING_OUT + WALL_HALF), (15.1, -3.3, 3.3))
+LEGS = {"inner": 3.2, "outer": 11.4, "deep": 12.0, "back": SEAT}
 PASSAGE = {"half": 3.6, "soffit": [[0.0, 9.19], [1.0, 9.08], [2.0, 8.6], [2.5, 8.15], [3.0, 7.55], [3.4, 6.4]]}
 
 
-def holds(room, side):
-    return GATES.get(str(room)) == side
+def holder(record, keys):
+    if record.get("door"):
+        for face in ("a", "b"):
+            room = str(record.get(face, ""))
+            if room and GATES.get(keys.get(room, "")) == str(record.get("dir_" + face, "")):
+                return room
+    return ""
 
 
-def way(record):
-    return bool(record.get("door")) and any(holds(record.get(f, ""), str(record.get("dir_" + f, ""))) for f in ("a", "b"))
+def held_by(edge):
+    doorway = (edge or {}).get("doorway") or {}
+    return str(doorway.get("holds", "")) if doorway.get("piece") == KIND else ""
 
 
-def frame():
-    return {"kind": KIND, "file": "", "piece": KIND, "passage": {"half": PASSAGE["half"], "soffit": [list(p) for p in PASSAGE["soffit"]]}, "legs": dict(LEGS)}
+def frame(room):
+    return {"kind": KIND, "file": "", "piece": KIND, "room": room, "passage": {"half": PASSAGE["half"], "soffit": [list(p) for p in PASSAGE["soffit"]]}, "legs": dict(LEGS)}
 
 
 def covered(tower, x, y, dx, dy):
@@ -25,14 +37,14 @@ def covered(tower, x, y, dx, dy):
     start = ((x - X) * along_x + (y - Y) * along_y, (x - X) * out_x + (y - Y) * out_y)
     step = (dx * along_x + dy * along_y, dx * out_x + dy * out_y)
     spans = []
-    for halves in FOOT:
+    for half, inner, outer in FOOT:
         lo, hi = float("-inf"), float("inf")
-        for at, move, half in zip(start, step, halves):
+        for at, move, near, far in zip(start, step, (-half, inner), (half, outer)):
             if abs(move) < 1e-9:
-                if abs(at) >= half:
+                if at <= near or at >= far:
                     lo, hi = 1.0, 0.0
                 continue
-            ends = sorted(((-half - at) / move, (half - at) / move))
+            ends = sorted(((near - at) / move, (far - at) / move))
             lo, hi = max(lo, ends[0]), min(hi, ends[1])
         if hi - lo > 1e-6:
             spans.append((lo, hi))

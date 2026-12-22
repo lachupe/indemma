@@ -41,7 +41,7 @@ from bake.room_rules import model_doors
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.common import PROJECT
-from bake.shared import walk_opening
+from bake.shared import gate_tower, walk_opening
 from bake.side_pieces import closer_band
 from bake.side_pieces import entrance_stretch
 from bake.side_pieces import hold_proofs
@@ -2047,7 +2047,8 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         hinge = None
         if leaf_row(row):
             word = ((edges_by_key.get(key) or {}).get("door") or {}).get("face")
-            hinge = stretches.seat(walls, word, leaf_owner(faces, walls, miniature_rooms or {}))
+            holder = gate_tower.held_by(edges_by_key.get(key)) if key in tower_gate else ""
+            hinge = next((f for f, face in faces.items() if holder and str(face.get("room", "")) == holder), None) or stretches.seat(walls, word, leaf_owner(faces, walls, miniature_rooms or {}))
             if walls[hinge] == "none":
                 unseated.append((key, hinge))
                 rec = recs.get(own[hinge] or "") or {}
@@ -2168,10 +2169,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
                                                                     model_doors.Faces(table), world.get("mini_rooms"), set((shell or {}).get("rooms") or ()))
     result["seat_unlaid"] = unlaid
-    mapped = set(table.get("world") or ()) | {rid for f in (table.get("frames") or {}).values() for rid in f["rooms"]}
-    missed = city_ring.towerless([(r.get("ring") or {}).get("plan") or {} for r in [result] + [f["result"] for f in framed]], mapped)
-    result["failures"]["T0"] += [row for row in missed if row[0].split(":")[0] in mapped]
-    result["towerless"] = missed
+    result["failures"]["T0"] += city_ring.towerless([(r.get("ring") or {}).get("plan") or {} for r in [result] + [f["result"] for f in framed]], table["edges"])
     result["failures"]["T8"] += unlaid
     result["held"].update(sf.held_rows(result, framed, edges, dropped, sf.ringed_sides(table)))
     result["listing"] = sf.listing_of(result, framed, edges, doc, sf.ringed_sides(table))
@@ -2250,8 +2248,7 @@ def hand_lines(result, framed, overlays_dir, book):
 def whole_report(result, framed, table):
     """The stage's report, the one assembly (extras() and main()): the land's pass, the frames', the holds with no proof (FIX.799 E4), the hand lines."""
     from bake.side_pieces import side_frames as sf
-    towers = "".join("gate tower %s: %s\n" % row for row in result.get("towerless") or ())
-    return report_text(result) + towers + sf.report_text(framed, table) + sf.holds_report(result, framed, table["edges"]) + hand_report(result["receipts"])
+    return report_text(result) + sf.report_text(framed, table) + sf.holds_report(result, framed, table["edges"]) + hand_report(result["receipts"])
 
 
 def hand_report(book):

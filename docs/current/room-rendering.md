@@ -129,12 +129,18 @@ the line, a way into a place of the town); `lay()` stands the kind's modules 2.2
 say the wall is broken, the village palisade), the runs meeting where the ring turns outwards, a tower there on a stone ring, a gate
 where the town's way leaves (the course's own opening, a palisaded settlement's own gate, or the gate tower of a side that
 `bake/shared/gate_tower.py` `GATES` names: Tharbad's north gate, MAPEDIT.1522), any other way's corridor left clear. A gate tower stands at
-its model's own size, its middle on the gate's line and its passage along the way; the ring and the walls of the two rooms the gate joins
-end in its body (`covered()`), no side piece stands on the gate's side, the timber leaves and the planks and bars round them are the way
-object's (`WayObject.TowerGate`), props and figures keep out of its two legs (`KeptClear.tower_legs()`), and it is see-through while the
-character stands in its footprint or behind it for the camera (`SideKitDraw.fade_over()`). A named side whose room has no gate in a stone
-ring is a T0 failure of the side stage (`city_ring.towerless()`), so the bake stops; a room that is not on the map is told in the
-stage's report. The pieces
+its model's own size (30.83 wide, 23.94 deep, 17.5 high) with its passage along the way. Its middle lies `gate_tower.SEAT` = 10.17 m behind the
+gate's line, in the room that holds it: that room stands one cell out before the town's wall, so the wall's line is a cell less 2.2 m
+(`grid.RING_OUT`) behind the gate, and SEAT is that less the wall's inner half to its deepest face (0.5) and the stub's half where it is
+thinnest (3.13), so the stubs bite the wall at every height. The gate and its leaves stay on the side's line, 1.8 m inside the outer mouth;
+past 10.25 they would leave the vault. The wall ends in the tower's body (`covered()`), so no wall leads from the town out to the gate; every
+other side the footprint crosses lays round it; no side piece stands on the gate's side, and a room outside the gate that is no room of the
+town keeps no wall of its own. The timber leaves and the planks and bars round them are the way object's (`WayObject.TowerGate`) and hang on
+the face of the room that holds the tower, so Discovery shows tower and gate together. Props and figures of every room under it keep out of
+its two legs (`KeptClear.tower_legs()`), and it is see-through while the character stands in its body or a stub or behind one for the camera
+(`SideKitDraw.fade_over()`). `GATES` names the room by its stable key; the edge step writes the room into the gate's record (`doorway.holds`)
+and stops the bake when the game's map lacks the room or its door (`checks.gate_problems()`), and a gate in no stone ring is a T0 failure
+of the side stage (`city_ring.towerless()`). The pieces
 are the side's own: an open street's side gets the ring in place of FIX.530's room-high town wall, a building's keeps its wall with the
 ring behind it; a way the city keeps has its flanks under `ring:town/<room>#n`. Deleted: the rectangle palisade ring
 (`side_frames.ring_pieces()`), the stated town wall as the game's own builders' side (`side_city.own_keys()`'s wall branch,

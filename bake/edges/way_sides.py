@@ -262,7 +262,7 @@ def frame_of(e, portal, by, disagree):
     doorway, arch, prop, door = part(e, "doorway"), part(e, "arch"), part(e, "doorway_prop"), part(e, "door")
     named = []
     if doorway.get("piece") == gate_tower.KIND:
-        named.append((gate_tower.frame(), "the gate tower over the way (bake/shared/gate_tower.py)"))
+        named.append((gate_tower.frame(gate_tower.held_by(e)), "the gate tower over the way (bake/shared/gate_tower.py)"))
     elif str(doorway.get("piece", "")).startswith(GATE_PIECES):
         named.append(({"kind": "kit_gate", "file": str(doorway.get("file", "")), "piece": str(doorway["piece"])}, "the kit's doorway (edge.doorway)"))
     if arch or bool(prop.get("loose_arch", False)):

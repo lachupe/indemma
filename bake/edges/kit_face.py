@@ -634,9 +634,9 @@ def tower_leaf():
 
 
 def doorway(record):
-    if gate_tower.way(record):
+    if record.get("holds"):
         leaf = tower_leaf()
-        return {"piece": gate_tower.KIND, "file": "", "family": family_of(record), "kit": "", "arch": "", "of": "", "drawn": "",
+        return {"piece": gate_tower.KIND, "holds": record["holds"], "file": "", "family": family_of(record), "kit": "", "arch": "", "of": "", "drawn": "",
                 "opening": {"width": 2.0 * leaf["width"], "height": leaf["height"], "depth": leaf["depth"], "shape": leaf["shape"]}}
     ways = [doorway_in(record, family) for family in [family_of(record)] + [face["across"] for face in owner_first(record) if face.get("across")]]
     return max(ways, key=width_of)
@@ -733,9 +733,9 @@ def wear(step, record, narrowing):
     return True
 
 
-def stand(record, narrowing):
+def stand(record, narrowing, holds=""):
     if record["kind"] not in ("closed", "void"):
-        record["doorway"] = doorway({**record, "narrows": narrowing})
+        record["doorway"] = doorway({**record, "narrows": narrowing, "holds": holds})
     elif void_way(record):
         record["doorway"] = doorway({**record, "kind": "opening", "narrows": narrowing})
     blind_arch = blind(record)
@@ -749,4 +749,4 @@ def annotate(step, record):
         return
     narrowing = narrows(step, record)
     if wear(step, record, narrowing):
-        stand(record, narrowing)
+        stand(record, narrowing, gate_tower.holder(record, step.catalogue.keys))

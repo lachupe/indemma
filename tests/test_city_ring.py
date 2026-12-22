@@ -306,8 +306,6 @@ class Gap(unittest.TestCase):
 
 
 class GateTower(unittest.TestCase):
-    """MAPEDIT.1522 (the user, 2026-12-22, of the gate tower at its own size over Tharbad's north gate: "Yes, big tower"): the tower stands on the
-    ring's gate whatever the rooms before it are called, at its own size, the ring runs into its body, nothing else stands on the gate's side."""
     CELLS = {"in": (1, 1), "out": (1, 2), "back": (1, 0), "west": (0, 0), "east": (2, 0)}
     BODY = ([-15.415, 0.0, -11.97], [15.415, 17.5, 11.97])
     GATE = "in:north|out:south"
@@ -317,8 +315,7 @@ class GateTower(unittest.TestCase):
         from bake.side_pieces import side_kits
         self.tower = gate_tower
         box = side_kits.box
-        for held in (mock.patch.object(gate_tower, "GATES", {"in": "north"}),
-                     mock.patch.object(side_kits, "box", lambda file: self.BODY if file == ring.GATEHOUSE else ([-2.0, 0.0, -0.7], [2.0, 6.0, 0.7])),
+        for held in (mock.patch.object(side_kits, "box", lambda file: self.BODY if file == ring.GATEHOUSE else ([-2.0, 0.0, -0.7], [2.0, 6.0, 0.7])),
                      mock.patch.dict(side_kits.PROPS)):
             held.start()
             self.addCleanup(held.stop)
@@ -333,7 +330,7 @@ class GateTower(unittest.TestCase):
         world["ring"] = ring.towns({"frames": {"space:town": {"rooms": rows}}, "edges": []}, world["rooms"], None)
         for e in edges:
             if e["key"] == self.GATE:
-                e["kind"] = kind
+                e.update(kind=kind, doorway={"piece": self.tower.KIND, "holds": "in"})
         by_key = {e["key"]: e for e in edges}
         ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
         course = {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 0.0}
@@ -344,6 +341,7 @@ class GateTower(unittest.TestCase):
                 geos[e["key"]] = sp.Geo(e["key"], seg[0], seg[1], ring.pw.SIDES[e["dir_a"]], -3.0, 3.0, course)
         R = ring.plan_ring(sp, world, edges, by_key, geos, ground, {}, {}, Counter())
         laid = ring.place_rings(sp, R, lambda key: (), world, frozenset(), {}, {}, Counter(), {})
+        self.edges = edges
         return world, R, laid, geos
 
     def test_a_room_called_outside_the_gate_still_has_its_tower(self):
@@ -352,9 +350,9 @@ class GateTower(unittest.TestCase):
         towers = [p for ps in laid["pieces"].values() for p in ps if ring.GATEHOUSE in p.mesh]
         self.assertEqual(len(towers), 1)
         self.assertEqual([key for _, key in R["towers"]], [self.GATE])
-        self.assertEqual(ring.towerless([R["rows"]], world["rooms"]), [])
+        self.assertEqual(ring.towerless([R["rows"]], self.edges), [])
 
-    def test_the_tower_stands_at_its_own_size_with_its_middle_on_the_gates_line(self):
+    def test_the_tower_stands_at_its_own_size_its_middle_behind_the_gates_line(self):
         _, R, laid, geos = self.lay()
         tower = next(p for ps in laid["pieces"].values() for p in ps if ring.GATEHOUSE in p.mesh)
         lo, hi = self.BODY
@@ -362,46 +360,60 @@ class GateTower(unittest.TestCase):
         self.assertAlmostEqual(tower.h, hi[1] - lo[1], places=3)
         from bake.side_pieces import side_kits
         self.assertEqual(side_kits.PROPS[ring.GATEHOUSE], 1.0)
-        self.assertEqual((round(tower.x, 3), round(tower.y, 3)), tuple(round(v, 3) for v in geos[self.GATE].xy(8.0, 0.0)))
+        x, y = geos[self.GATE].xy(8.0, 0.0)
+        self.assertAlmostEqual(tower.x, x, places=3)
+        self.assertAlmostEqual(tower.y, y - self.tower.SEAT, places=3)
+        self.assertLess(self.tower.SEAT, hi[2], "the gate's line lies inside the passage")
 
-    def test_the_ring_runs_into_the_towers_body_and_never_into_its_passage(self):
-        _, R, laid, geos = self.lay()
+    def test_the_towns_wall_meets_the_stubs_and_ends_in_the_body(self):
+        _, R, laid, _ = self.lay()
         (X, Y, *_), _ = R["towers"][0]
         modules = [p for ps in laid["pieces"].values() for p in ps if p.role == "kit_wall"]
-        self.assertTrue(modules)
         for p in modules:
             self.assertFalse(abs(p.x - X) < 8.0 and abs(p.y - Y) < 12.0, "a module stands in the passage: %.1f, %.1f" % (p.x - X, p.y - Y))
-        half, deep = self.tower.FOOT[0]
+        half = self.tower.FOOT[0][0]
         for hand in (-1, 1):
-            beside = [p for p in modules if abs(p.x - X - hand * (8.0 + ring.OUT)) < 0.01 and abs(p.y - Y) < 16.0]
-            self.assertTrue(beside, "the ring joins the tower on each side")
-            self.assertGreaterEqual(max(p.y + p.wr for p in beside), Y - deep, "no gap between the ring's last module and the body")
-            self.assertLess(8.0 + ring.OUT, half)
-        self.assertFalse(any(p.role == "kit_wall" for p in laid["pieces"].get(self.GATE, ())))
+            beside = [p for p in modules if half - 1.0 < hand * (p.x - X) < 15.0 and abs(p.y - Y) < 12.0]
+            self.assertTrue(beside, "the wall joins the tower on each side")
+            for p in beside:
+                off = Y - p.y
+                self.assertLessEqual(off - self.tower.WALL_FACE, self.tower.STUB + 1e-6, "no gap between the stub and the wall's face")
+                self.assertGreater(off + self.tower.WALL_HALF, self.tower.FOOT[1][2], "the wall's other face stands clear of the stub's")
+            self.assertLessEqual(min(hand * (p.x - X) - p.wr for p in beside), half + 0.01, "no gap between the wall's end and the body")
 
-    def test_the_rooms_on_both_sides_lay_round_the_footprint(self):
+    def test_no_wall_leads_from_the_town_to_the_gate_beside_the_tower(self):
+        _, R, laid, geos = self.lay()
+        for key in (self.GATE, "in:east|", "in:west|"):
+            self.assertFalse(any(p.role == "kit_wall" for p in laid["pieces"].get(key, ())), key)
+        spans = ring.tower_spans(R, geos)
+        for key in ("in:east|", "in:west|"):
+            self.assertAlmostEqual(sum(b - a for a, b in spans[key]), ring.CELL, places=3)
+
+    def test_the_room_outside_the_gate_keeps_no_wall_of_its_own(self):
+        _, R, _, _ = self.lay()
+        self.assertEqual(R["gate_side"], {self.GATE, "out:east|", "out:west|", "out:north|"})
+        self.assertEqual(R["result"]["tower_gate"], [self.GATE])
+
+    def test_every_side_the_footprint_crosses_lays_round_it(self):
         _, R, _, geos = self.lay()
         spans = ring.tower_spans(R, geos)
-        for room in ("in", "out"):
-            for side in ("east", "west"):
-                key = "%s:%s|" % (room, side)
-                self.assertAlmostEqual(sum(b - a for a, b in spans[key]), self.tower.FOOT[0][1], places=3)
-        self.assertEqual(R["gate_side"], {self.GATE})
+        into = self.tower.SEAT - self.tower.FOOT[0][1] - ring.CELL
+        for key in ("back:east|east:west", "back:west|west:east"):
+            self.assertAlmostEqual(sum(b - a for a, b in spans[key]), into, places=3)
+        self.assertAlmostEqual(sum(b - a for a, b in spans["back:north|in:south"]), ring.CELL, places=3)
+        self.assertNotIn("back:south|", spans)
 
     def test_a_tower_that_finds_no_gate_is_told(self):
-        world, R, _, _ = self.lay(kind="closed")
+        _, R, _, _ = self.lay(kind="closed")
         self.assertEqual(R["towers"], [])
-        told = ring.towerless([R["rows"]], world["rooms"])
-        self.assertEqual([room for room, _ in told], ["in:north"])
-        self.assertIn("no gate", told[0][1])
-        self.assertIn("not on the map", ring.towerless([{}], {})[0][1])
+        self.assertEqual([key for key, _ in ring.towerless([R["rows"]], self.edges)], [self.GATE])
 
     def test_the_footprint_along_a_line(self):
         tower = (0.0, 0.0, 1.0, 0.0, 0.0, 1.0)
-        (half, deep), (stub, thick) = self.tower.FOOT
+        (half, inner, outer), (stub, back, front) = self.tower.FOOT
         self.assertEqual(self.tower.covered(tower, 0.0, 0.0, 1.0, 0.0), [(-stub, stub)])
-        self.assertEqual(self.tower.covered(tower, half - 1.0, 0.0, 0.0, 1.0), [(-deep, deep)])
-        self.assertEqual(self.tower.covered(tower, half + 1.0, 0.0, 0.0, 1.0), [(-thick, thick)])
+        self.assertEqual(self.tower.covered(tower, half - 1.0, 0.0, 0.0, 1.0), [(inner, outer)])
+        self.assertEqual(self.tower.covered(tower, half + 1.0, 0.0, 0.0, 1.0), [(back, front)])
         self.assertEqual(self.tower.covered(tower, stub + 1.0, 0.0, 0.0, 1.0), [])
 
 

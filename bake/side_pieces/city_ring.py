@@ -71,7 +71,7 @@ ELVEN = re.compile(r"\b(?:elven|elvish|elves|elf)\b", re.I)
 HEDGE_SAID = re.compile(r"\bhedges?\b|\bhedgerows?\b", re.I)
 FENCE_SAID = re.compile(r"\bfences?\b|\bfenced\b", re.I)
 CITY = "CITY"
-OUT = 2.2
+from bake.shared.grid import RING_OUT as OUT  # noqa: E402
 INWARD_MOST = 1.5
 from bake.shared.grid import RING_SINK as SINK  # noqa: E402
 GATE_EDGE = 0.1
@@ -531,25 +531,22 @@ def course_cut(pieces, wide):
 
 
 def stand_tower(P, world, e, row, g, ways, ground):
-    """The gate tower (bake/shared/gate_tower.py GATES) of gate row `row` on side frame `g`: the model at its own size, its middle on the side's line
-    where the way crosses it, its passage along the way, its foot on the ground of the passage. `row["tower"]`: (X, Y, along x, along y, out x, out y)."""
     import numpy as np
     register()
     own = [w for w in ways if w.get("key") == e["key"]]
     at = own[0]["u"] if own and "u" in own[0] else g.L / 2.0
-    X, Y = g.xy(at, 0.0)
+    middle = -gate_tower.SEAT * row["out"]
+    X, Y = g.xy(at, middle)
     lo, hi = sk.box(GATEHOUSE)
-    foot = float(np.min(ground.at(*zip(*[g.xy(at, t * gate_tower.LEGS["deep"]) for t in (-0.8, -0.4, 0.0, 0.4, 0.8)])))) - SINK
-    row["tower"] = (X, Y, g.dx, g.dy, g.nx, g.ny)
-    return place(P, g, GATEHOUSE, "kit_door", X, Y, (g.nx * row["out"], g.ny * row["out"]), [h - l for l, h in zip(lo, hi)], foot)
+    foot = float(np.min(ground.at(*zip(*[g.xy(at, middle + t * gate_tower.LEGS["deep"]) for t in (-0.8, -0.4, 0.0, 0.4, 0.8)])))) - SINK
+    out = (g.nx * row["out"], g.ny * row["out"])
+    row["tower"] = (X, Y, g.dx, g.dy, *out)
+    return place(P, g, GATEHOUSE, "kit_door", X, Y, out, [h - l for l, h in zip(lo, hi)], foot)
 
 
-def towerless(plans, mapped):
-    """[(room:side, why)] of every gate tower (gate_tower.GATES) that stands in none of `plans` (plan()'s rows of every pass); `mapped`: the rooms the
-    edge table places."""
-    stood = {(row["room"], row["side"]) for rows in plans for row in rows.values() if row.get("tower")}
-    return [("%s:%s" % (room, side), "its gate tower found no gate of a stone ring" if room in mapped else "its gate tower's room is not on the map")
-            for room, side in sorted(gate_tower.GATES.items()) if (room, side) not in stood]
+def towerless(plans, edges):
+    stood = {row["room"] for rows in plans for row in rows.values() if row.get("tower")}
+    return [(e["key"], "its gate tower found no gate of a stone ring") for e in edges if gate_tower.held_by(e) and gate_tower.held_by(e) not in stood]
 
 
 def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=()):
@@ -762,7 +759,7 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
     or written here. Returns the ring's plan R: {"result": {"plan": plan(), "laid": [], "flanks": [], "apart": {}, ...}, "stones": {key:
     (ps before the towers, the ring's stones, g)}, "towers", "gate_side" (the keys on a gate tower's side: its footprint is the tower's, the
     side lays nothing), "cover" (the stretches of each ring side's line a tower's own footprint covers, gate_tower.covered(): the
-    ring runs into the tower there), "tower_rooms" (the other sides of the two rooms the tower's gate joins: the footprint a span they lay round,
+    ring runs into the tower there), "tower_rooms" (every other side the tower's footprint crosses: a span they lay round,
     tower_spans()), "gate_yield" (a stone ring's gate side: the side lays no enclosure course under the ring's gate)}. place() then decides,
     with the sides' candidates, which ring stands where; tower_spans() gives the footprint as spans. `held`: sides another drawer shows before
     laying (a bridge, a mouth: no ring)."""
@@ -842,7 +839,7 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
     lines, stood = {key: side_of(key) for key in sorted(segs)}, {}
     for key, g in lines.items():
         row = rows[key]
-        if row["gate"] and row["kind"] == STONE and gate_tower.holds(row["room"], row["side"]) and row["room"] not in {rows[k]["room"] for k in stood}:
+        if row["gate"] and row["kind"] == STONE and gate_tower.held_by(by_key[key]) == row["room"] and row["room"] not in {rows[k]["room"] for k in stood}:
             stood[key] = stand_tower(P, world, by_key[key], row, g, P.corridors_near(index, *P.box_of(g)), ground)
     for key, g in lines.items():
         off = OUT * P.sm.scale_of(world, by_key[key])
@@ -880,14 +877,18 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
         for r in (e.get("a"), e.get("b")):
             if r:
                 of_rooms.setdefault(r, set()).add(e["key"])
+    members, result["tower_gate"] = (world.get("ring") or {}).get("kind") or {}, []
     for key in stood:
         room, side = rows[key]["room"], rows[key]["side"]
         gate = {key} | {k for k in of_rooms[room] if (room, side) in ((by_key[k].get("a"), by_key[k].get("dir_a")), (by_key[k].get("b"), by_key[k].get("dir_b")))}
         R["towers"].append((rows[key]["tower"], key))
-        R["gate_side"] |= gate
-        for k in set().union(*(of_rooms.get(r, set()) for r in (room, across.get((room, side))) if r)) - gate:
-            R["tower_rooms"].setdefault(k, []).append(rows[key]["tower"])
-    result["tower_gate"] = sorted(R["gate_side"])
+        result["tower_gate"] = sorted(gate.union(result["tower_gate"]))
+        outer = across.get((room, side))
+        R["gate_side"] |= gate | (of_rooms[outer] if outer and outer not in members else set())
+    for key in sorted(set(geos) - R["gate_side"]):
+        crossed = [tower for tower, _ in R["towers"] if geos[key] is not None and covered_on(geos[key], [tower])]
+        if crossed:
+            R["tower_rooms"][key] = crossed
     for key, (ps, g) in list(R["stones"].items()):
         keep = [p for p in ps if p.role != "kit_post" or not any(gate_tower.inside(t, p.x, p.y) for t, _ in R["towers"])]
         counts["ring_tower_cleared"] += len(ps) - len(keep)
@@ -906,7 +907,7 @@ def laid_round(P, R, key, ceded):
 
 
 def tower_spans(R, geos):
-    """{key: [(u0, u1)]}: the stretches of the sides of the two rooms a gate tower's gate joins (R["tower_rooms"]) that its own footprint covers
+    """{key: [(u0, u1)]}: the stretches of the sides a gate tower crosses (R["tower_rooms"]) that its own footprint covers
     (gate_tower.covered()), known before laying (plan_ring()): those sides lay round it as round a plot's model (side_pieces.candidates(), `taken`'s
     path), the tower their wall there; the gate side's own keys (R["gate_side"]) lay nothing (candidates())."""
     out = {}
@@ -921,7 +922,6 @@ def tower_spans(R, geos):
 
 
 def covered_on(g, towers, v=0.0, past=0.0):
-    """The stretches (u0, u1) of side `g`'s line, `v` out of it and `past` beyond both its ends, inside the footprint of any of `towers`."""
     spans = [span for tower in towers for span in gate_tower.covered(tower, *g.xy(0.0, v), g.dx, g.dy)]
     return [(max(-past, a), min(g.L + past, b)) for a, b in spans if min(g.L + past, b) - max(-past, a) > 1e-6]
 
