@@ -260,6 +260,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0481 — Every input runs a command line in powwow's form, and one line engine decides what a MUME line does](0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md) · accepted · input, ui, log, client, architecture, doors, discovery
 - [0491 — Windows keep the player's room and controls in view, fit their content, move and resize, and use one type step over the HUD at one UI scale](0491-windows-keep-the-player-s-room-and-controls-in-view-fit-their-content.md) · accepted · hud, ui, windows, layout, settings, room-info
 - [0520 — One queue to MUME, owned by the core; an answer is matched by its words, then the empty line, then the order](0520-one-queue-to-mume-owned-by-the-core-an-answer-is-matched-by-its-words.md) · accepted · protocol, mmapper, input, hud
+- [0528 — A delayed skill is played on its figure from one table](0528-a-delayed-skill-is-played-on-its-figure-from-one-table.md) · accepted · skills, combat, animations, sound
 
 ## Proposals
 
@@ -277,6 +278,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **agents**: 0206, 0253, 0437, 0455, 0507, 0511
 - **alpha**: 0417
 - **animation**: 0208
+- **animations**: 0528
 - **architecture**: 0002, 0010, 0017, 0019, 0041, 0060, 0173, 0175, 0183, 0212, 0213, 0255, 0265, 0266, 0272, 0300, 0458, 0459, 0460, 0461, 0462, 0463, 0464, 0468, 0470, 0472, 0473, 0474, 0481, 0526
 - **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498
 - **assets**: 0208, 0254, 0274, 0457, 0485, 0489
@@ -293,7 +295,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **channel**: 0201
 - **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505
 - **client**: 0223, 0272, 0480, 0481, 0483, 0486
-- **combat**: 0264, 0268, 0275, 0463
+- **combat**: 0264, 0268, 0275, 0463, 0528
 - **communication**: 0508
 - **culture**: 0074, 0150, 0174, 0231, 0456, 0482, 0490, 0496
 - **data**: 0047, 0055, 0060, 0120, 0175
@@ -391,10 +393,10 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **sheet**: 0246
 - **sides**: 0003, 0041, 0050, 0135, 0311, 0331, 0499, 0505
 - **sight**: 0311
-- **skills**: 0161, 0253, 0507
+- **skills**: 0161, 0253, 0507, 0528
 - **sky**: 0527
 - **solver**: 0466
-- **sound**: 0275, 0380
+- **sound**: 0275, 0380, 0528
 - **spaces**: 0002, 0144, 0495, 0502
 - **special-places**: 0083, 0093, 0103, 0129, 0171, 0484, 0496, 0505
 - **spending**: 0484, 0485
