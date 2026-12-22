@@ -21,12 +21,15 @@
   "most_cells": 2,
   "why": "Rooms under one roof only in a town and only by a row here (ADR 0501). The user, 2026-12-22: 'in a city this makes more sense then outside. Outside a house coverind 2-3 rooms will look too big'. Two cells are House kit's limit.",
   "houses": [
+   {"rooms": ["mume:6085130", "mume:7731901"], "room": "3906, 103261", "source": "The user, 2026-12-22: 'IF it works, sure, join them. Unless the house will look too big'; chosen by House kit.", "why": "Olly's Tavern and its 'Cluttered Back Room', where 'idle customers' sit. The back room's only way is into the tavern. Together one cell."},
+   {"rooms": ["mume:13131583", "mume:15795058"], "room": "3926, 102616", "source": "The user, 2026-12-22: 'IF it works, sure, join them. Unless the house will look too big'; chosen by House kit.", "why": "The Crown of Arnor and the 'Dining Hall of the Crown': 'the room extends further east, where food and drinks are being served'. Together one cell."},
+   {"rooms": ["mume:1641130", "mume:11932947", "mume:3695638"], "room": "3917, 3916, 95679", "source": "House kit's decision, 2026-12-22, under the user's 'IF it works, sure, join them'.", "why": "The library's entrance, its writing room with 'the scholars in here' and the alchemist's workroom. No word calls the workroom the library; its only way is through the writing room. Together one cell."}
   ]
  },
  "kept": {
+  "mume:6157068": {"room": "11534", "ridge": "x", "storeys": 1, "source": "The user, 2026-12-20: 'The way you placed stable is ok, btw ... keep it as you did it'; 2026-12-22: it stays in its place.", "why": "'A big stable with many small stalls'. It stays as large as it stood: one storey under a ridge along the street south of it."}
  },
  "waits": {
-  "mume:6157068": {"room": "11534", "why": "The user, 2026-12-20: 'The way you placed stable is ok, btw. There was a ticket to pull it in into the southern room - keep it as you did it'."},
   "mume:4289277": {"room": "11532", "why": "The Thirsty Ranger, one house with 11533: it waits for the walkable roofs over it and for the joining of side rooms."},
   "mume:93037": {"room": "11533", "why": "The entrance of the Thirsty Ranger, one house with 11532."},
   "mume:13947197": {"room": "11558", "why": "The Golden Knife, four rooms on two storeys: it waits for House kit's limit on joined houses."},
