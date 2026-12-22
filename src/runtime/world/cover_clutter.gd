@@ -424,7 +424,6 @@ func batch_of(key: String, poses: Array) -> MultiMeshInstance3D:
 	var base: int = 0
 	var feet := AABB()
 	var customs := PackedColorArray()
-	var stand: float = 1.0
 	for k: int in range(kept.size()):
 		var pose: Transform3D = kept[k][0]
 		multi.set_instance_transform(k, pose)
@@ -433,15 +432,12 @@ func batch_of(key: String, poses: Array) -> MultiMeshInstance3D:
 			var custom: Color = kept[k][1]
 			multi.set_instance_custom_data(k, custom)
 			customs.append(custom)
-			var size: Vector3 = pose.basis.get_scale()
-			stand = maxf(stand, maxf(size.x, maxf(size.y, size.z)))
 			if custom.r > 0.0:
 				ranks.append(custom.r)
 			else:
 				base += 1
-	var batch := MultiMeshInstance3D.new()
+	var batch: MultiMeshInstance3D = DrawReach.batch(multi, FarLevels.bias_of(kept.map(func(e: Array) -> Transform3D: return e[0])))
 	batch.name = key.replace("|", "_")
-	batch.multimesh = multi
 	DrawReach.none(batch)
 	batch.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	DrawReach.within(batch, reach() + chunk_size() * Grid.SIZE)
@@ -451,7 +447,7 @@ func batch_of(key: String, poses: Array) -> MultiMeshInstance3D:
 		batch.set_meta(DialRanks.BASE, base)
 		batch.set_meta(DialRanks.STARTS, ranks)
 	batch.set_meta(DialRanks.FEET, feet)
-	DialLevels.keep(batch, DialLevels.far_of(customs), stand)
+	DialLevels.keep(batch, DialLevels.far_of(customs))
 	return batch
 
 func count_shown(window: MapWindow) -> void:

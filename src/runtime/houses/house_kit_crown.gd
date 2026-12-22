@@ -706,9 +706,8 @@ class Panes:
 				b.x.z, b.y.z, b.z.z, pose.origin.z,
 				seen.r, seen.g, seen.b, seen.a]))
 		batch.buffer = rows
-		var view := MultiMeshInstance3D.new()
+		var view: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(poses))
 		view.name = "HouseKitWindowPanes"
-		view.multimesh = batch
 		view.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
 		return view
 
