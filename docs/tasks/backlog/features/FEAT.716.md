@@ -69,3 +69,7 @@ Blockers / unverified: no picture taken, no GPU time measured, Mobile and Forwar
 ## Order of landing 2026-12-22
 
 PERF.179, then PERF.191 (hand-over for the 22:00 bake, 76d710a063), then this branch merges main. Conflicts expected in soak, ice and shoulder: keep PERF.191's soak. built_floor and bed_floor keep the same ground in rooms of water. Before landing also: cheaper wall search per room (median 0.35 ms against 0.14, worst 7 ms on a loaded machine).
+
+## Handover 2026-12-22
+
+03c3a2e0ae reviewed and reworked, no picture taken (the user: "skip more screenshots for now"). Waits for PERF.179 and PERF.191, then merge main and a cheaper wall search. The look by the user is still owed before landing.
