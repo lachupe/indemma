@@ -12,10 +12,11 @@ topic_plan: "self"
 fast_check: "tests/test_land_package.py: a clean merge with stale lists is regenerated, a resume merges main first"
 deep_check: "The next multi-branch package lands without a merge-artifact red"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "in-progress"
-branch: "fix/1212-package-merge-1221"
+stage: "handed-over"
+branch: "fix/1212-package-merge-1221@3b1afde87d"
 worktree: "mume3d-f1212"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1212", "branch": "fix/1212-package-merge-1221", "started": "2026-12-21T20:38:54Z"}
+stage_note: "Handed over 2026-12-22 by Big Stabilization; reviews REVIEW-1..7.md in <storage>/topics/stabilize-1221"
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1212", "branch": "fix/1212-package-merge-1221@3b1afde87d", "started": "2026-12-22T01:48:46Z"}
 ---
 
 # FIX.1212 — A bake package merge regenerates the shared generated lists, and a resume merges origin/main first
