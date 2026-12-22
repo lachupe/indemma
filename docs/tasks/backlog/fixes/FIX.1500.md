@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "On every Small props setting a drawn bush changes level at its stated height in pixels, and on Balanced and Full where it did before"}
+topic_plan: "self"
+fast_check: "far_levels_smoke"
+deep_check: "cover_plan_smoke"
 ---
 
 # FIX.1500 — Laptop setting: drawn bushes fall to their coarsest shape about 8 m away, with huge flat leaves
