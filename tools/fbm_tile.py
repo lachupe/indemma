@@ -2,7 +2,7 @@
 """The prepared noise tile the floors read instead of a noise worked out per pixel (PERF.181): assets/noise/fbm_tile.png and its
 shader include src/shared/world/shaders/fbm_tile.gdshaderinc, both written here.
 
-The tile is UNITS x UNITS units at TEXELS texels a unit and repeats seamlessly. Its value noise is the floors' own: smoothstep cells
+The tile is SPAN x SPAN units at TEXELS texels a unit and repeats seamlessly. Its value noise is the floors' own: smoothstep cells
 over the shared lattice hash (bake/shared/noise.py cell_hash, the shader's lattice_hash), octaves at half the weight each, summed
 over five as road_fbm() sums them; the fifth, finer than the tile holds, stands at its mean. Each octave is turned and grown by the
 whole-number matrix TURN, so every octave repeats with the tile and never inside it (its corners wrapped on its own lattice).
@@ -34,7 +34,7 @@ from bake.shared import noise  # noqa: E402
 
 PICTURE = "assets/noise/fbm_tile.png"
 INCLUDE = "src/shared/world/shaders/fbm_tile.gdshaderinc"
-UNITS = 16
+SPAN = 16
 TEXELS = 32
 OCTAVES = 4
 SUMMED = 5
@@ -59,7 +59,7 @@ def octave(yx, yy, turn, corner_shift):
     sx, sy = tx * tx * (3.0 - 2.0 * tx), ty * ty * (3.0 - 2.0 * ty)
     dsx, dsy = 6.0 * tx * (1.0 - tx), 6.0 * ty * (1.0 - ty)
     ix, iy = fx.astype(np.int64), fy.astype(np.int64)
-    period = UNITS * turn
+    period = SPAN * turn
     h = {}
     for a in (0, 1):
         for b in (0, 1):
@@ -71,7 +71,7 @@ def octave(yx, yy, turn, corner_shift):
 
 
 def fbm(corner_shift):
-    middles = (np.arange(UNITS * TEXELS) + 0.5) / TEXELS
+    middles = (np.arange(SPAN * TEXELS) + 0.5) / TEXELS
     x, y = np.meshgrid(middles, middles)
     total = sum(0.5 ** (k + 1) for k in range(SUMMED))
     value, gx, gy = np.zeros_like(x), np.zeros_like(x), np.zeros_like(x)
@@ -106,7 +106,7 @@ def include() -> str:
         "#ifndef FBM_TILE_INCLUDED",
         "#define FBM_TILE_INCLUDED",
         "global uniform sampler2D fbm_tile : filter_linear_mipmap, repeat_enable;",
-        "const float FBM_TILE_UNITS = %.1f;" % UNITS,
+        "const float FBM_TILE_UNITS = %.1f;" % SPAN,
         "const float FBM_TILE_TEXELS = %.1f;" % TEXELS,
         "const float FBM_TILE_GRADIENT = %.2f;" % GRADIENT,
         "const float FBM_TILE_BIAS = %.2f;" % BIAS,

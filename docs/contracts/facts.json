@@ -13059,6 +13059,32 @@
    "state": "settled"
   },
   {
+   "id": "ground.rock_floor",
+   "sees": "how a rock floor looks (terrain_type 2, floor_kind 7): its plates and seams, broad tone, strata, grit and the slope of its relief, read from the prepared noise tile",
+   "stage": "runtime: ground",
+   "owner": "src/runtime/world/shaders/terrain_body.gdshaderinc:rock_floor",
+   "record": "assets/noise/fbm_tile.png (built by tools/fbm_tile.py from the shared lattice hash), the project default of the shader global fbm_tile",
+   "readers": [
+    "src/runtime/world/shaders/terrain_land.gdshader",
+    "src/runtime/world/shaders/terrain.gdshader"
+   ],
+   "mirrors": [
+    {
+     "file": "tools/fbm_tile.py",
+     "of": "src/shared/world/shaders/hash_noise.gdshaderinc:cell_hash",
+     "parity": "tests/test_fbm_tile.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/rock_floor_detail_smoke.gd",
+    "tests/test_fbm_tile.py"
+   ],
+   "drawn_check": "tests/rock_floor_detail_smoke.gd (the rock floor shows crisp local detail and tonal relief with ground_fine off)",
+   "ticket": "PERF.181",
+   "state": "settled"
+  },
+  {
    "id": "camera.atlas_amount",
    "sees": "how far the distant terrain palette blends in for the visible world frame at the effective zoom",
    "stage": "runtime: camera",
