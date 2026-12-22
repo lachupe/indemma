@@ -8,6 +8,10 @@ The user to Orga, 2026-12-21:
 
 > do not use codex for reviews. only image generation
 
+The user in the Documentation session, 2026-12-22 (00:21), on "Codex doesn't run the coordinator: only image generation":
+
+> This is temporary, just now
+
 The user to all main sessions, night of 2026-12-21/22:
 
 > Do work in subsessions, do not use deepseek right now. For subsessions use opus 5.6 likely medium, unless you need high
@@ -23,7 +27,8 @@ offered Codex as a reviewer.
   subsessions.
 - A subsession runs on Opus at medium effort, higher only for hard refinement. It gets one bounded job. It may start
   quick Sonnet workers whenever it needs them.
-- Codex only generates images. It does no reviews, coding, reading or coordination.
+- Codex only generates images. It does no reviews, coding, reading or coordination. This holds for now and is
+  temporary; the user says when it ends.
 - DeepSeek is not used for now, until the user says otherwise.
 
 ## Why
