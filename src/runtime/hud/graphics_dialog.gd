@@ -443,7 +443,8 @@ func picked(key: String, index: int) -> void:
 			said.emit("Dynamic resolution: %s" % pickers[key].get_item_text(index))
 		"anti_aliasing":
 			GraphicsSettings.write_anti_aliasing(str(value), path)
-			AntiAliasing.lay(get_viewport(), str(value))
+			if AntiAliasing.flagged(OS.get_cmdline_user_args()).is_empty():
+				AntiAliasing.lay(get_viewport(), str(value))
 			said.emit("Anti-aliasing: %s" % pickers[key].get_item_text(index))
 		"warm":
 			GraphicsSettings.write_warm_up(str(value), path)

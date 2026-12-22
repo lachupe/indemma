@@ -585,6 +585,9 @@ func check_anti_aliasing() -> void:
 		"a choice is kept")
 	check(not GraphicsSettings.write_anti_aliasing("msaa", PATH) and GraphicsSettings.anti_aliasing_in(PATH) == "fxaa",
 		"a choice not offered is refused")
+	var start: String = FileAccess.get_file_as_string("res://src/runtime/render/renderer_choice.gd").get_slice("static func check_at_start(", 1)
+	check(start.find("StartLadder.settle(") > 0 and start.find("AntiAliasing.lay(") > start.find("StartLadder.settle("),
+		"the start lays the smoothing again after the first start's pick and the ladder have stored theirs")
 	check(AntiAliasing.for_run(PackedStringArray(["--anti-aliasing=off"])) == "off"
 		and AntiAliasing.for_run(PackedStringArray(["--anti-aliasing=msaa"])) == GraphicsSettings.live_anti_aliasing(),
 		"--anti-aliasing= wins for the run, an unknown word does not")
