@@ -77,3 +77,7 @@ Blockers / unverified: Godot slots busy with the v0.3.0 release build
 ## Independent review 2026-12-22
 
 Fresh reviewer, tools/retire-unused-1222 @ 66f3e8e729: land once the import and quick gate are green. The earlier hold (447cbd1c5b) is resolved in 2b12396126. Not blocking: tools/research/log_rules_seed.py reads stored logs-survey results; remaking those needs the retired log tools from git history. tools/exits_today.gd names tools/readings_dryrun_today.gd, gone before this branch. Limits: read-only; 150 of 237 lines of the bare-name search were read.
+
+## Defect found by the combined gate 2026-12-22
+
+tools/perf_tour.gd extends tools/long_frames_probe.gd and still called pipelines(), which this branch moved to tools/lib/probe_route.gd. The author and the review both missed the inheritance. The coordinator repaired it in prep/nobake3-1222. Checked at 7e948ada1c: no other script inherits from a changed probe, and no bare call of a moved function is left in tools/ or tests/.
