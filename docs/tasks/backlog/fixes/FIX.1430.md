@@ -50,11 +50,15 @@ First independent review 2026-12-22: FIX FIRST. The order "whatever the words ar
 and in-package decided by commit, rewritten commits, the count of older branches, one package per branch, the bake label
 of the commit taken, option errors, and the skill line (it says when and what to send, never which checks).
 
+Second review 2026-12-22: FIX FIRST. Orga's principle: nothing is guessed away and nothing is silent. A waiting or planned
+row says "later message names it, read ID" and a waiting one "has a condition, read ID"; the parser no longer drops a
+hand-over for its words, only for a negated or announced PLEASE LAND.
+
 ## Handoff / resume
 
 Updated: 2026-12-22 CET
-Commit: branch fix/board-shows-queue-1222 @ a750816bbc
+Commit: branch fix/board-shows-queue-1222 @ 34b75e20df
 Implemented: tools/status_landings.py, the commands plan and landings, terminal, page, manual, skills
 Validation: the Python tests above, test_status_topic, test_status_followup, test_fact_owners and test_handover_check pass; live data read-only
-Next action: second independent review, then the landing; restart the board service and enter the plan afterwards
+Next action: third independent review, then the landing; restart the board service and enter the plan afterwards
 Blockers / unverified: no landing gate (frozen), no browser look at the page
