@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 verification: {"scenario": "see the ticket's acceptance"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "see the ticket"
 deep_check: "the Shaders track's laptop batch"
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+stage: "in-progress"
+branch: "fix/1418-release-bakes-ours-1222"
+worktree: "mume3d-bake-ours-1418"
+assignment: {"session": "Shaders track", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-bake-ours-1418", "branch": "fix/1418-release-bakes-ours-1222", "started": "2026-12-22T02:16:27Z"}
 ---
 
 # FIX.1418 — Release 0.3.0 bakes none of our floors, palette or house walls and about 305 copies of the standard material; the release check must fail on a drawn shader missing from the bake
