@@ -370,7 +370,11 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
   floors after the solve; the planes tiles depend on their neighbours, so they run nearly as a chain; the whole must be
   byte-reproducible for any worker count (fixed tile order, solved in float64 and rounded to float16 once, `PYTHONHASHSEED=0`).
 - **Redo**: every stage runs; inside, surface, mountain, planes and paint tiles are read back where their input hash is
-  unchanged; the story passes are read back from the story cache (`bake/shared/story_cache.py`). Global solves always run.
+  unchanged; the story passes are read back from the story cache (`bake/shared/story_cache.py`). The rooms' heights are solved in windows
+  (`bake/land/solve_regions.py`), three passes: every window prepares its problem from this bake's inputs, and is solved again only where a
+  value of the problem, the code that ran inside its solve, or a file that solve used (word lists and `bake.json`) moved
+  (`bake/land/window_pieces.py`). The log says per pass how many windows were prepared, solved and read back, and for each solved one the
+  field that moved or the file of code. The other global solves always run.
 - **Traps**: it lays the land by the edge table before the land's answers and by its own side plan. Both leave its folder at the end:
   the release's are 7's, with the answers. `world.json` leaves too (7c writes the final pair), and `corridors.bin` (7p writes it).
 

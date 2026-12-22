@@ -195,7 +195,7 @@ said yes `reads.hand_on()` follows (`bake/shared/reads.py`). Two callers do all 
 The runner compares the files of a whole step (`bake/step_folders.py`) and the verdicts those of a check by their own digest
 (`bake/verification/checks.py`); no kept result lies around either, so they hand nothing on.
 *Held by* `test_bake_rules_page.KeptResults`, `test_bake_replay_keeps.KeyHoldsEveryInput`,
-`test_solve_regions.ReadsKeepTheWindows`, `test_story_cache`. *From* 0459, 0525.
+`test_window_pieces.FilesAndCode`, `test_story_cache`. *From* 0459, 0525.
 
 ## 5. Bake code
 
@@ -359,7 +359,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 2.4 | Seven switches are read past the door: `MUME_CUTS`, `MUME_PLANES_IN_PROCESS`, `RING_DEBUG`, `SHAPE_LAND_ONLY`, `SIDE_CLOSURE_LIST`, `BAKE_PIECE_CHECK` and `BAKE_PIECE_WORKERS` | FEAT.586 |
 | 2.5 | `land_keep.stamp` and `land_keep.surface` of `5` hold the list of the files that were read when they were made | FEAT.586 |
 | 2.5 | `world.json` and its piece `world_meta` hold the hash of the map and the sum of `found.json` | FEAT.586 |
-| 2.5 | `mountain_block` of `5` holds two clocks, and three pieces of `5` (`solve_regions.land.*.window`) list files that change with the number of workers; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdicts of `7y` and `10` hold such positions and full paths | FEAT.586 |
+| 2.5 | `mountain_block` of `5` holds two clocks; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdicts of `7y` and `10` hold such positions and full paths | FEAT.586 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sums of the scripts that made it | BAKE.104 |
 | 2.6 | Ten steps from `7p` to `8t` read files of other steps | FEAT.586 |
 | 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g` and `8t` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |

@@ -11019,24 +11019,21 @@
   },
   {
    "id": "bake.height_window_key",
-   "sees": "nothing in the game directly: whether a bake reads a height window's solve back from the store or solves it again. A window's key holds, per room drawn in it, exactly the values its solve takes (the room's record, its landform row, its floor shift, its hand readings' elevation, waterfall and side_kinds and the waterfalls of the rooms its exits lead to), plus what every window takes whole; no whole file and no provenance (ADR 0291). A height read back under a key that misses a value is a stale floor in the game",
+   "sees": "nothing in the game directly: whether a bake reads a height window's solve back from the store or solves it again. Every window prepares its problem; its sums hold every value its solve can read, field by field (a room, a fact, a prior or a field of a room the problem leaves out stops the solve), and beside them the versions, the switches and the kernel; the code that ran inside the solve and the files it used stand in the piece. A height read back under sums that miss a value is a stale floor in the game",
    "stage": "3-4 bake",
-   "owner": "bake/land/solve_regions.py:window_keys",
+   "owner": "bake/land/window_pieces.py:window_sums",
    "record": "the bake store's pieces of kind solve_regions.<stage>.<pass>.window; no shipped file",
    "readers": [
-    "bake/world_bake.py",
-    "bake/inputs/hand_layers.py",
-    "bake/land/story.py",
-    "bake/land/water_falls.py",
-    "bake/side_plan/side_hand.py"
+    "bake/land/solve_regions.py"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_warm_read_back.py",
-    "tests/test_solve_regions.py"
+    "tests/test_window_pieces.py",
+    "tests/test_window_problem.py"
    ],
-   "drawn_check": "tests/test_warm_read_back.py KeyedByValue (on a made-up map baked warm: a readings.json `materials` entry and a found.json header change read every window back; an `elevation`, a hand `waterfall`, a sea cliff's `side_kinds` and a room moved in found.json's `bake` solve the windows holding that room and no other)",
+   "drawn_check": "tests/test_warm_read_back.py KeyedByValue, MovedBed (on a made-up map baked warm: a readings.json `materials` entry and a found.json header change read every window back; a statement, a sea cliff's `side_kinds`, a room moved in found.json's `bake` and a gem's moved bed solve the windows holding that room and no other, and leave the pieces of a cold bake)",
    "ticket": "FIX.995",
    "state": "open"
   },

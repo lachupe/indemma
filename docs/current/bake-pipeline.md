@@ -29,7 +29,8 @@ and that one disagree, that one was checked against the code last (2026-12-13; i
 | `bake/inputs/spaces.py` | The client's spaces, rectangles and trodden paths from found.json's `bake` section (`found_bake`, `client_spaces`) |
 | `bake/land/room_heights.py` | The map-wide room-height solve (`room_heights()`), word cues, rivers, flat clusters, corridors |
 | `bake/land/knowledge.py`, `bake/land/area_solve.py`, `bake/land/relief_land.py` | The knowledge layer per area: facts into the solve, an area solved again, the land of a relief area |
-| `bake/land/solve_prepare.py`, `bake/land/window_solve.py`, `bake/land/held.py` | A height window's problem: all its solve takes, cut from the map (`prepare()`), solved from that alone (`solve()`), a room left out stops it (`Held`) |
+| `bake/land/solve_prepare.py`, `bake/land/window_solve.py`, `bake/land/held.py` | A height window's problem: all its solve takes, cut from the map (`prepare()`), solved from that alone (`solve()`), a room or a room's field left out stops it (`Held`, `Asked`) |
+| `bake/land/solve_regions.py`, `bake/land/window_pieces.py` | The windows of a pass in forked workers and their merge; a window kept with one sum per field of its problem, the code and the files of its solve, and read back while all of them hold |
 | `bake/land/readings.py` | The room readings' heights in the first solve (`reading_pass`) |
 | `bake/land/story.py` | The story: ups and downs, storeys, hand statements, the squeeze (`story_begin`, `story_enforce`, `story_finish`) |
 | `bake/land/hand.py` | Hand layers: rivers, summits, ledges, land extras, statements; `carve_rivers`, `rivers_rising` |
