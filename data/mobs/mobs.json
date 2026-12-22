@@ -38981,7 +38981,7 @@
     "archetype": "troll",
     "at": "2026-12-22",
     "by": "hand",
-    "height": 2.6
+    "height": 3.0
    }
   },
   "undead chieftain": {
@@ -39131,7 +39131,7 @@
     "archetype": "troll",
     "at": "2026-12-22",
     "by": "hand",
-    "height": 2.6
+    "height": 2.9
    }
   },
   "uruk of the morgundul tribe": {
@@ -39260,7 +39260,8 @@
    "model": {
     "archetype": "orc",
     "at": "2026-10-28",
-    "by": "hand"
+    "by": "hand",
+    "height": 1.7
    },
    "names": [
     "A very strong orkish leader"

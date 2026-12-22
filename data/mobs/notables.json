@@ -2229,6 +2229,31 @@
 			"height": 2.25,
 			"evidence": "Room line: 'A troll bitch sits on the cave floor, engrossed with a square rock.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
 		},
+		"stone-troll-mother": {
+			"names": [
+				"stone troll mother"
+			],
+			"role": "notable",
+			"archetype": "troll",
+			"height": 2.6,
+			"evidence": "Room lines: 'A stone troll mother is here, trying to keep her family safe.', 'A stone troll mother, ancient and gnarled, rises from her throne.' Ranked with the stone trolls (FEAT.662)."
+		},
+		"shadow-of": {
+			"names": [
+				"shadow of"
+			],
+			"role": "notable",
+			"archetype": "wraith",
+			"evidence": "Room lines: 'The shadow of an olog-hai troll is floating here.', 'The shadow of a troll mother is floating here.' A ghost of a creature is drawn as a wraith, never as the creature its name goes on to say (FEAT.662)."
+		},
+		"statue-of-a-troll-mother": {
+			"names": [
+				"statue of a troll mother"
+			],
+			"role": "notable",
+			"archetype": "construct",
+			"evidence": "Room line: 'A statue of a troll mother is here, clutching her infant in a stony embrace.' A statue, not the troll (FEAT.662)."
+		},
 		"troll-mother": {
 			"names": [
 				"troll mother"
