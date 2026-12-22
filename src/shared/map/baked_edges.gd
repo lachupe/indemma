@@ -223,7 +223,7 @@ static func plans_plots(catalogue: MapCatalogue) -> bool:
 	return ways != null and ways.rows != null and ways.rows.has_head("plots")
 
 static func plots_on(catalogue: MapCatalogue) -> Array:
-	if catalogue == null or not (catalogue.has_meta(HELD) or WorldPack.exists(BakeFolder.in_map(catalogue, NAME))):
+	if catalogue == null or not (catalogue.has_meta(HELD) or WorldPack.exists(MapBake.in_map(catalogue, NAME))):
 		return []
 	var ways: BakedEdges = of(catalogue)
 	return TypedRead.arr_of(ways.rows.head("plots")) if ways.rows != null and ways.rows.has_head("plots") else []
