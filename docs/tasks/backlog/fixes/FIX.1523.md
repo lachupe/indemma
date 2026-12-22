@@ -12,28 +12,33 @@ verification: {}
 # FIX.1523 — A model read after Play never fails a tour: perf_tour.sh keeps a hand list of line kinds that leaves out MODELS_LATE
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by PERF.18 review r1 (2026-12-22, <storage>/topics/shaders-1221/18-review-r1.md) and checked by the Shaders
+track lead: tools/perf_tour.sh:81 copies only `ENV|START|PRESET|STAMP|TOUR|TOUR_LAND` lines into tour.txt, while
+`perf_tour.py add` refuses a run on the `MODELS_LATE` line (tools/perf_tour.py:66, printed by tools/perf_tour.gd:72). So the
+refusal that FIX.1198 / PERF.127 made (56496e7b81, 2026-12-17: "every model read after Play counted and failing a tour") never
+fires through the script; it fires only when `add` is fed a raw log.
+Outcome: one owner of the tour's line kinds (perf_tour.py names the kinds it reads, or reads the whole log), the shell's hand
+list deleted, so a line `add` reads can never be filtered out before it.
+Depends on: none. PERF.18 (branch perf/18-counter-1222) adds `TOUR_WARM` to the same grep line: whichever lands second takes
+the one owner.
+Constraints: AGENTS.md principle 1 (one owner, the old path deleted); tests guard rules, not file text.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the tour's red rules, tools/perf_tour.py (`add`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A tour whose log holds `MODELS_LATE ... read_after_play=N` with N > 0 is refused by `perf_tour.py add` when run through
+  tools/perf_tour.sh, as it is when `add` reads the raw log.
+- No second list of line kinds remains in tools/perf_tour.sh.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/test_perf_tour.py (a log with a late model read, through the script's filter and `add`, is refused; one with
+read_after_play=0 is kept). Deep: one perf tour on the test machine whose log holds a late model read is refused.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead from PERF.18 review r1's finding.
 
 ## Handoff / resume
 
