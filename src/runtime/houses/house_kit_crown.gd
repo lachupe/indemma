@@ -1018,6 +1018,11 @@ static func warm_drawn() -> Array[Dictionary]:
 			leaf.material_override = material
 			leaves.add_child(leaf)
 	drawn.append({"piece": leaves})
+	var portal := PortalIcon.new()
+	for space_id: String in _outer_spaces():
+		build_portal(portal, space_id)
+	portal.set_faded(true)
+	drawn.append({"piece": portal})
 	return drawn
 
 
