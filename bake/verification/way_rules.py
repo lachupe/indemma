@@ -6,6 +6,7 @@ import math
 
 import numpy as np
 
+from bake.room_rules import model_doors
 from bake.shared import exit_rule, way_shape
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 from bake.ways import way_records
@@ -292,16 +293,23 @@ def yard_gated(decided, carried):
     """Whether `carried` differs from `decided` only by the side stage's field gate in a yard's low course (way_records.yard_gate())."""
     if not str((carried.get("by") or {}).get("leaf", "")).endswith(way_records.YARD_GATE_BY):
         return False
+    was, now = yardless(decided), yardless(carried)
+    return plain(was) == plain(now) or gem_drawn(was, now)
 
-    def strip(row):
-        out = json.loads(json.dumps(plain(row)))
-        for field in ("kind", "material", "size", "opening", "per_face", "plain"):
-            (out.get("leaf") or {}).pop(field, None)
-        (out.get("opening") or {}).pop("height", None)
-        for face in (out.get("faces") or {}).values():
-            (face.get("window") or {}).pop("height", None)
-        return out
-    return strip(decided) == strip(carried)
+
+def yardless(row):
+    out = json.loads(json.dumps(row))
+    for field in ("kind", "material", "size", "opening", "per_face", "plain"):
+        (out.get("leaf") or {}).pop(field, None)
+    (out.get("opening") or {}).pop("height", None)
+    for face in (out.get("faces") or {}).values():
+        (face.get("window") or {}).pop("height", None)
+    return out
+
+
+def house_cut(carried):
+    """Whether a face meets a standing house's own doorway: way_records.set_walls() gives the way that doorway's opening."""
+    return any(model_doors.standing_opening(face["model"]) for face in (carried.get("faces") or {}).values() if face.get("model"))
 
 
 def cut_of(decided):
@@ -348,7 +356,7 @@ def drifted(decided, carried, shells=()):
     for key in a.keys() & b.keys():
         if a[key] == b[key]:
             continue
-        cut, free = cut_of(a[key]), free_framed(b[key])
+        cut, free = cut_of(a[key]) or house_cut(b[key]), free_framed(b[key])
         was, now = unstaged(a[key], cut, shells, free), unstaged(b[key], cut, shells, free)
         if plain(was) != plain(now) and not gem_drawn(was, now) and not yard_gated(was, now):
             out.append(key)

@@ -37,8 +37,9 @@ from bake.surface import surface_plates
 from bake.surface import surface_bake as sb
 from bake.water import marsh as marsh_rule
 from bake.land import landform_field
+from bake.sockets import waterway
 from bake.land import house_solve
-from bake.side_plan import closed_sides, side_record  # noqa: E402
+from bake.side_plan import closed_sides, side_hand, side_record  # noqa: E402
 from bake import shape_checks  # noqa: E402
 from bake.shared import code_ran, paths as store_paths  # noqa: E402
 from bake.shared.land_samples import load_fine  # noqa: E402
@@ -452,7 +453,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     hill_faces = landform_field.face_pairs(land)     # FEAT.226: held at the side by the planes, drawn as rock cliffs
     canyon_walls = landform_field.canyon_pairs(land)     # FEAT.227 R2: the canyons' walls, the same (rim, member, depth)
     pc.hill_exclusions.update({frozenset((i, j)): why for i, j, why in landform_field.hill_boundaries(land) if why})
-    pc.abrupt_faces.update(abrupt_face.faces_of(hill_faces, "hill"))
+    pc.hand_slopes.update(side_hand.slopes(side_hand.hand_sides(hand_layer_files.OVERLAYS)))
+    pc.abrupt_faces.update(abrupt_face.hill_faces(land, pc.hand_slopes))
     pc.abrupt_faces.update(abrupt_face.canyon_faces(land.canyons, canyon_walls))      # (inside a member's cell too: its walls stand there)
     pc.canyons[:] = land.canyons
     pc.crests[:], pc.saddles[:] = land.crests, land.saddles       # FEAT.227 Ridges B: the crests before the canyons (crest_planes.py)
@@ -469,11 +471,13 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     surface_now = json.load(open(os.path.join(world, "surface.json")))      # a `level: "way"` pad takes its way's solved floor (socket_fit.pads_follow_ways())
     followed = socket_fit.pads_follow_ways(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [],
                                            surface_now["plates"], pc.global_planes)
-    if followed:
+    pc.waterways[:] = waterway.settle(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [], water_today)
+    if followed or pc.waterways:
         with open(os.path.join(world, "surface.json"), "w", encoding="utf-8") as handle:
             handle.write(json.dumps(surface_now, separators=(",", ":")) + "\n")
         kept_inputs = pickle.load(open(inputs_path, "rb"))          # (the later stages lay the beds again from this file)
         socket_fit.pads_follow_ways(kept_inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [], {}, pc.global_planes)
+        waterway.settle(kept_inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [], water_today)
         with open(inputs_path, "wb") as handle:
             pickle.dump(kept_inputs, handle, protocol=4)
         say("planes and faces: pads at their ways' floors: %s" % ", ".join("%s %.2f" % kv for kv in sorted(followed.items())))
@@ -865,7 +869,7 @@ def contract(pf, world, keep=None, say=print, map_path=None):
     for key, plate in plates.items():
         if plate.get("kind") in ("bridge", "built"):
             continue
-        if "water" in plate or is_deck(plate):
+        if "water" in plate or is_deck(plate) or waterway.bed_at_centre(plate):
             continue
         value = read(plate["c"])
         if value is None:

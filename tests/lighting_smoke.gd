@@ -74,6 +74,7 @@ func run() -> void:
 
 	lighting.enter(catalogue, overlay, "4", true)
 	check(lighting.sky == BakedRooms.UNDERGROUND, "Relocation enters the room's sky")
+	refused_house_checks(catalogue, overlay, lighting)
 	check(is_zero_approx(lighting.sun.light_energy) and lighting.sun.shadow_caster_mask == 0, "No sun underground, and no shadow pass for it")
 	check(lighting.darkness() == 1.0, "The distant map goes out underground")
 	check(lighting.lantern.visible and lighting.lantern.light_energy > 0.3 and lighting.lantern.light_energy < 1.2,
@@ -300,6 +301,25 @@ func steady_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapO
 	for frame: int in range(10):
 		lighting.advance(1.0 / 60.0)
 	check(lighting.applied == count + 10, "a step's easing is applied every frame: %d of 10" % (lighting.applied - count))
+
+func refused_house_checks(catalogue: MapCatalogue, overlay: MapOverlay, lighting: MapLighting) -> void:
+	var held: Dictionary = catalogue.layout.buildings
+	for refused: bool in [false, true]:
+		catalogue.layout.buildings = {"keys": {"3": "3"}, "clusters": {"3": {"rooms": ["3"], "roof": {"unwalled": refused}}}}
+		var wanted: String = BakedRooms.OPEN if refused else BakedRooms.ROOFED
+		lighting.enter(catalogue, overlay, "3", true)
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(catalogue, overlay, "3")
+		check(lighting.sky == wanted and view.ceiled != refused and BuildingIndex.unwalled(catalogue, "3") == refused,
+			"A house with no walls (%s) is lit, ceiled and lidded by one answer: %s" % [refused, lighting.sky])
+		view.free()
+	catalogue.derived_set(BuildingIndex.PLANS, &"current", {"owners": {"3": "3"}})
+	check(not BuildingIndex.unwalled(catalogue, "3") and BuildingIndex.sky_over(catalogue, "3") == BakedRooms.ROOFED,
+		"A house of the kit walls the room its model was refused for")
+	catalogue.derived_drop(BuildingIndex.PLANS)
+	catalogue.layout.buildings = held
+	lighting.enter(catalogue, overlay, "4", true)
 
 func enclosure_checks() -> void:
 	var catalogue := MapCatalogue.new()

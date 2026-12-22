@@ -439,7 +439,8 @@ def own_ground(layout, rid):
 
 
 def house(catalogue, layout, rid):
-    return catalogue is not None and rid in catalogue.house_floors and rid in layout.rooms and own_ground(layout, rid)
+    return catalogue is not None and rid in catalogue.house_floors and rid in layout.rooms and own_ground(layout, rid) \
+        and not map_layout.hand_built_floor(layout, rid)
 
 
 def _floors(layout):

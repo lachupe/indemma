@@ -39,6 +39,7 @@ import numpy as np
 
 from bake.shared import exit_rule  # noqa: E402
 from bake.planes import abrupt_face, canyon_planes
+from bake.sockets import waterway
 from bake.surface import surface_window
 from bake.surface import surface_plates
 from bake.surface import surface_cuts
@@ -875,11 +876,11 @@ def course_levels(pts, win, runs_today, levels_today, fine_today, water_near, ce
     return np.minimum.accumulate(np.minimum(vals, ceiling))
 
 
-def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_bridge, C, descs, today_land, fine_today, runs_today, levels_today, box, keep_off=(None, None), waded=(), walls=None):
+def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_bridge, C, descs, today_land, fine_today, runs_today, levels_today, box, keep_off=(None, None), waded=(), walls=None, waterways=()):
     (j0, j1, i0, i1), (H, W) = win, h.shape
     walls = np.zeros((H, W), bool) if walls is None else np.asarray(walls, bool)
     water_ids = [i for i in win_ids if klass[i] == "water"]
-    if not water_ids and not C.rivers:
+    if not water_ids and not C.rivers and not waterways:
         return h, np.zeros(h.shape, bool), np.full(h.shape, np.nan), {"rooms": 0}
     lvl = {i: planes[i][0] for i in water_ids}
     canyon_room = {i for i in water_ids if CANYON_WORDS.search(descs.get(i, ("", ""))[1] or "") or i in (getattr(C, "canyon_members", None) or ())}
@@ -1111,6 +1112,17 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         nc = keep_off[1] & water_owner
         out = np.where(nc, wl_room, out)
         wet &= ~nc
+    channel = np.zeros((H, W), bool)
+    channel_key = {}
+    for course in waterways:
+        run, run_level = waterway.window(course, win, box["west"], box["north"], FINE)
+        run &= ~water_owner
+        channel |= run
+        out = np.where(run, run_level - waterway.BED_DEPTH, out)
+        lev = np.where(run, run_level, lev)
+        wet |= run
+        channel_key.update({(j, i): ("course", course["id"], float(run_level[j, i])) for j, i in zip(*np.nonzero(run), strict=False)})
+    land_held = land_held & ~channel
     union = UnionFind(key=int)
     for i in water_ids:
         union.find(i)
@@ -1130,6 +1142,9 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         return key_idx[k] + 1
     wj, wi = np.nonzero(wet)
     for j, i in zip(wj.tolist(), wi.tolist()):
+        if channel[j, i]:
+            label[j, i] = kid(channel_key[(j, i)])
+            continue
         o = owner[j, i]
         if o not in pid_room and disc_of[j, i] >= 0:
             o = int(disc_of[j, i])
@@ -1179,6 +1194,9 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
             for k in keys:
                 if k[0] == "course" and k[1] == tag[0]:
                     flows[k] += d
+    for course in waterways:
+        for level, run in waterway.flows(course).items():
+            flows[("course", course["id"], level)] += run
     reaches = []
     for n_k, k in enumerate(keys):
         m = label == n_k + 1

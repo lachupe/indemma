@@ -28,6 +28,8 @@ from bake.inputs import hand_receipts
 from bake.inputs.hand_readers import read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.planes.mouth_faults import mouth_faults
+from bake.sockets import waterway
+from bake.verification.place_checks import verify_places
 from bake.land.settle import DECK_UNDERSIDE, deck_end_gap, passage_floor
 from bake.land.story import ground_at
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT
@@ -447,7 +449,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
             for key, plate in plates.items():
                 if plate.get("kind") == "bridge" or key in skip:
                     continue
-                if "water" in plate or is_deck(plate):
+                if "water" in plate or is_deck(plate) or waterway.on_slab(plate):
                     continue
                 fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
                 fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5
@@ -565,6 +567,8 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     run("house_pads", lambda: verify_house_pads(folder, expect))
     run("dry_plates_sea", lambda: verify_dry_plates_sea(folder, expect))
     run("gem_rims", lambda: verify_gem_rims(folder, expect))
+    if w.world().get("surface"):
+        run("places", lambda: verify_places(folder, w.fine(), w.world(), expect))
     run("landmarks", lambda: verify_landmarks(folder, expect))
     for name, files, check in SHIPPED:
         if all(os.path.exists(os.path.join(folder, file)) for file in files):

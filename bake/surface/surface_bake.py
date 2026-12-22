@@ -60,7 +60,7 @@ from bake.surface.surface_features import (drop_kind, open_sides_sets, open_wate
                                    summit_features, water_areas)
 from bake.surface import canyon_gorge  # noqa: E402
 from bake.surface import house_pads
-from bake.sockets import socket_bed, socket_fit  # noqa: E402
+from bake.sockets import socket_bed, socket_fit, waterway  # noqa: E402
 from bake.surface.surface_window import (BAND_OFF_WALK, COVER_LOOK, JOIN_FLOORS, JOIN_REACH, bilinear_pts, cut_cover, cut_joins,  # noqa: E402,F401
                                  objects_for_window, raster_areas, raster_corridors, raster_cuts, raster_plates, raster_summits,
                                  river_distance, strip_coords, tension_window, tile_weight, window_B, window_of)
@@ -784,6 +784,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     for rid in water["document"].get("vessels", []):
         if rid in doc["plates"]:
             doc["plates"][rid]["afloat"] = True
+    waterway.mark(getattr(C, "sockets", []), C.rooms, doc["plates"])
     say("  surface: %s solved in %.1fs (%d tiles, %d of them from the tile cache; the tiles' seconds summed %.1f%s)" % (
         mode, timing["total"], len(stats), timing["tiles_cached"], timing["tile_seconds_sum"],
         "; conjugate gradient %.1f iterations a tile, residual at most %g" % (timing["cg_iterations_mean"], timing["cg_residual_max"])
