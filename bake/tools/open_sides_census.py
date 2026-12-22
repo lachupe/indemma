@@ -58,8 +58,8 @@ def width_of(places, scales, head, rec, key):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="The sides side_pieces.bin lists as open (`open_sides`), each with the width the bake wrote and the width this code "
-                                                 "measures on the same pieces on flat land with no way across. Bakes nothing.")
+    parser = argparse.ArgumentParser(description="The sides side_pieces.bin lists as open (`open_sides`), and whether this code finds each closed by its own pieces "
+                                                 "alone. The width is the bake's: only the bake knows the land and the ways across. Bakes nothing.")
     parser.add_argument("--world", default=os.path.join(ROOT, "data", "world"))
     parser.add_argument("--map", default="")
     args = parser.parse_args(argv)
@@ -71,9 +71,10 @@ def main(argv=None):
     head, rec = side_pieces_file.read(os.path.join(args.world, "side_pieces.bin"))
     listed = head.get("open_sides") or {}
     now = {key: width_of(places, scales, head, rec, key) for key in sorted(listed)}
-    print("open sides the bake lists: %d; this code measures open: %d" % (len(listed), sum(width >= gap_rule.GAP_MOST for width in now.values())))
+    print("open sides the bake lists: %d; not closed by their own pieces: %d" % (len(listed), sum(width >= gap_rule.GAP_MOST for width in now.values())))
     for key, width in now.items():
-        print("  %s  %.2f then, %.2f now" % (key, listed[key], width))
+        verdict = "not closed by its own pieces" if width >= gap_rule.GAP_MOST else "closed by its own pieces, %.2f the widest gap left" % width
+        print("  %s  %.2f in the bake; %s" % (key, listed[key], verdict))
     return 0
 
 
