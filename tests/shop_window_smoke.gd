@@ -718,7 +718,7 @@ func check_yours() -> void:
 	check(shop.sell_ticked.text == "Sell 3" and shop.sell_quote.visible and shop.sell_quote.text == "offered %s for 1 of 3" % TradeState.money(136),
 		"Sell counts the ticked pieces and names the part quoted: %s, %s" % [shop.sell_ticked.text, shop.sell_quote.text])
 	(shop.yours_controls["wafer"]["tick"] as CheckBox).button_pressed = false
-	check(shop.sell_ticked.text == "Sell 1 · %s" % TradeState.money(136) and not shop.sell_quote.visible,
+	check(shop.sell_ticked.text == "Sell pot helm · %s" % TradeState.money(136) and not shop.sell_quote.visible,
 		"all quoted: Sell named for its outcome, the sum on it (guide 5.5): %s" % shop.sell_ticked.text)
 	(shop.yours_controls["2.helm"]["tick"] as CheckBox).button_pressed = false
 	shop.pick_yours("")
@@ -736,6 +736,7 @@ func check_yours() -> void:
 	sell_row(shop.yours_controls.keys()[1])
 	check(requests(before) == [{"action": "shop.sell", "items": ["2.helm"]}], "and that is what is sold: %s" % str(requests(before)))
 	finish()
+	one_selection()
 	# What a trade buys: the classifier's categories, and anything it cannot name.
 	var sorter := ItemClassifier.new()
 	check(sorter.classify("a long sword").category == "weapon" and sorter.classify("a great helm").category == "armour"
@@ -764,6 +765,53 @@ func check_yours() -> void:
 	carry([])
 	check(shop.yours_controls.is_empty(), "an empty inventory offers nothing")
 	feature.close_all()
+
+func row_of(target: String) -> ListRow:
+	return shop.yours_controls[target]["row"]
+
+func tick_of(target: String) -> CheckBox:
+	return shop.yours_controls[target]["tick"]
+
+func one_selection() -> void:
+	carry(["a long sword", "a silver ring", {"name": "a lembas wafer", "count": 2}, "a reinforced leather helm with a very long name"])
+	tick_of("sword").button_pressed = true
+	check(row_of("sword").is_picked and shop.sell_ticked.text == "Sell long sword", "a tick lights its row and names the item: %s" % shop.sell_ticked.text)
+	row_of("ring").click()
+	check(shop.selected() == ["ring"] and tick_of("ring").button_pressed and not tick_of("sword").button_pressed and not row_of("sword").is_picked,
+		"a click on another row makes it the only selection: %s" % [shop.selected()])
+	var before: int = mark()
+	shop.offer_button.pressed.emit()
+	check(requests(before) == [{"action": "shop.value", "item": "ring"}], "Offer asks about it: %s" % str(requests(before)))
+	feed("MMapper.Shop.Deal", {"kind": "value", "amount_copper": 136, "item": "ring", "request": trade.current, "said": "One silver and thirty-six copper."})
+	finish()
+	check(shop.selected() == ["ring"] and shop.sell_ticked.text == "Sell silver ring · %s" % TradeState.money(136),
+		"the keeper's answer leaves the selection and puts the price on Sell: %s" % shop.sell_ticked.text)
+	before = mark()
+	shop.sell_ticked.pressed.emit()
+	check(requests(before) == [{"action": "shop.sell", "items": ["ring"]}] and not shop.confirm.visible, "and Sell sells it, not the one ticked before: %s" % str(requests(before)))
+	finish()
+	tick_of("wafer").button_pressed = true
+	check(shop.selected() == ["ring", "wafer"] and shop.sell_ticked.text == "Sell 3" and shop.offer_button.disabled,
+		"a tick adds one; Offer asks about one item and waits: %s" % shop.sell_ticked.text)
+	before = mark()
+	shop.sell_ticked.pressed.emit()
+	check(shop.confirm.visible and requests(before).is_empty(), "several ask first")
+	row_of("sword").click()
+	check(not shop.confirm.visible and shop.sell_ticked.is_visible_in_tree(), "another selection puts the question away")
+	shop.confirm_yes.pressed.emit()
+	check(requests(before).is_empty(), "and its Sell sells nothing")
+	row_of("wafer").click()
+	check(shop.sell_ticked.text == "Sell lembas wafer ×2", "a stack says its count: %s" % shop.sell_ticked.text)
+	row_of("helm").click()
+	check(shop.sell_ticked.text.ends_with("…") and shop.sell_ticked.text.length() <= 5 + ShopWindowScript.SELL_LETTERS, "a long name is cut: %s" % shop.sell_ticked.text)
+	carry(["a silver ring", "a pot helm"])
+	check(shop.selected().is_empty() and shop.sell_ticked.disabled and shop.offer_button.disabled and not row_of("helm").is_picked,
+		"a new listing starts with nothing selected, also where the same word now means another thing")
+	row_of("ring").click()
+	feature.open_shop("Angdil")
+	finish()
+	shop.show_tab("yours")
+	check(shop.selected().is_empty() and shop.sell_ticked.text == "Sell", "so does another visit to a shop")
 
 # -- The keeper's replies ---------------------------------------------------------------------------
 

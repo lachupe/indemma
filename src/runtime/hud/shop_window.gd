@@ -79,13 +79,13 @@ var sell_receipt: ActionReceipt = add_receipt(["shop.sell", "shop.value"])
 var _deal_at_ask: Dictionary = {}
 var _showing: bool = false
 var yours_controls: Dictionary = {}
-var yours_picked: String = ""
 var mend_picked: String = ""
 var _chip_buttons: Array[Button] = []
 var _pending_sale: Array = []
 var _rebuilding: bool = false
 var _dimmed_for: int = -1
 const WIDE: float = 720.0
+const SELL_LETTERS: int = 32
 const YOURS_COLUMNS: Array[Dictionary] = [
 	{"title": "", "width": 24.0, "align": HORIZONTAL_ALIGNMENT_LEFT},
 	{"title": "", "width": 24.0, "align": HORIZONTAL_ALIGNMENT_LEFT},
@@ -235,9 +235,9 @@ func _init() -> void:
 	yours_scroll.add_child(yours_rows)
 	yours_pane.add_child(yours_scroll)
 	offer_button.name = "OfferButton"
-	offer_button.pressed.connect(func() -> void: offer(yours_picked))
+	offer_button.pressed.connect(offer_selected)
 	sell_ticked.name = "SellTickedButton"
-	sell_ticked.pressed.connect(sell_rows_ticked)
+	sell_ticked.pressed.connect(func() -> void: sell(rows_to_sell()))
 	sell_quote.name = "SellQuote"
 	sell_quote.visible = false
 	confirm.name = "SellConfirm"
@@ -791,14 +791,12 @@ func rebuild_yours() -> void:
 	if items.is_empty():
 		yours_rows.add_child(HudStyle.text("Nothing carried that this shop would buy" if feature != null
 			and feature.inventory_known() else feature.unknown_note() if feature != null else "Asking what you carry…", HudStyle.SMALL_SIZE, &"text_dim"))
-	var found: bool = false
 	for at: int in items.size():
 		var item: Dictionary = items[at]
 		var target: String = item["target"]
 		var tick := CheckBox.new()
 		tick.name = "Tick"
 		HudStyle.keep_keys_away(tick)
-		tick.toggled.connect(func(_on: bool) -> void: update_buttons())
 		var value := MoneyView.new()
 		value.name = "OfferMoney"
 		value.tone = HudStyle.ink(null, &"text_dim")
@@ -809,24 +807,45 @@ func rebuild_yours() -> void:
 		row.name = "Yours_%d" % at
 		row.index = at
 		row.custom_minimum_size.y = HudStyle.LIST_ROW_PICTURE
-		row.set_picked(target == yours_picked)
-		found = found or target == yours_picked
+		tick.toggled.connect(func(on: bool) -> void:
+			row.set_picked(on)
+			selection_changed())
 		row.picked.connect(func(_row: ListRow) -> void: pick_yours(target))
 		row.activated.connect(func(_row: ListRow) -> void:
 			pick_yours(target)
 			offer(target))
 		yours_rows.add_child(row)
 		yours_controls[target] = {"tick": tick, "value": value, "row": row, "item": item}
-	if not found:
-		yours_picked = ""
 	update_buttons()
 
 func pick_yours(target: String) -> void:
-	yours_picked = target
 	for key: String in yours_controls:
-		if yours_controls[key].has("row"):
-			(yours_controls[key]["row"] as ListRow).set_picked(key == target)
+		var controls: Dictionary = yours_controls[key]
+		if controls.has("tick"):
+			(controls["tick"] as CheckBox).set_pressed_no_signal(key == target)
+			(controls["row"] as ListRow).set_picked(key == target)
+	selection_changed()
+
+func selection_changed() -> void:
+	confirm.visible = false
+	_pending_sale = []
 	update_buttons()
+
+func selected() -> Array[String]:
+	var targets: Array[String] = []
+	for target: String in yours_controls:
+		var controls: Dictionary = yours_controls[target]
+		if controls.has("tick") and (controls["tick"] as CheckBox).button_pressed:
+			targets.append(target)
+	return targets
+
+func show_offers() -> void:
+	for target: String in yours_controls:
+		var controls: Dictionary = yours_controls[target]
+		if controls.has("value"):
+			var value: MoneyView = controls["value"]
+			value.set_copper(offer_copper(target))
+			value.visible = offer_copper(target) >= 0
 
 func pick_mend(target: String) -> void:
 	mend_picked = target
@@ -834,6 +853,11 @@ func pick_mend(target: String) -> void:
 		if yours_controls[key].has("mend_row"):
 			(yours_controls[key]["mend_row"] as ListRow).set_picked(key == target)
 	update_buttons()
+
+func offer_selected() -> void:
+	var targets: Array[String] = selected()
+	if targets.size() == 1:
+		offer(targets[0])
 
 func offer(target: String) -> String:
 	return ask("shop.value", {"item": target})
@@ -844,18 +868,22 @@ func offer_copper(target: String) -> int:
 func mend_copper(target: String) -> int:
 	return int((state.values.get(target, {}) as Dictionary).get("mend_copper", -1)) if state != null else -1
 
-func sell_rows_ticked() -> void:
-	sell(rows_to_sell())
-
 func rows_to_sell() -> Array:
-	var items: Array = []
-	for target: String in yours_controls:
-		var controls: Dictionary = yours_controls[target]
-		if controls.has("tick") and (controls["tick"] as CheckBox).button_pressed:
-			items.append(controls["item"])
-	if items.is_empty() and yours_controls.has(yours_picked) and yours_controls[yours_picked].has("tick"):
-		items.append(yours_controls[yours_picked]["item"])
-	return items
+	return selected().map(func(target: String) -> Dictionary: return yours_controls[target]["item"])
+
+func sell_words(quoted: Dictionary) -> String:
+	var targets: Array[String] = selected()
+	if targets.is_empty():
+		return "Sell"
+	var pieces: int = int(quoted["pieces"])
+	var what: String = str(pieces)
+	if targets.size() == 1:
+		what = RoomChars.bare_name(yours_controls[targets[0]]["item"])
+		if what.length() > SELL_LETTERS:
+			what = what.left(SELL_LETTERS - 1).strip_edges() + "…"
+		if pieces > 1:
+			what += " ×%d" % pieces
+	return "Sell %s · %s" % [what, TradeState.money(int(quoted["copper"]))] if int(quoted["known"]) == pieces else "Sell " + what
 
 func sell(items: Array, confirmed: bool = false) -> String:
 	if items.is_empty():
@@ -957,11 +985,8 @@ func ticked_quote() -> Dictionary:
 	var pieces: int = 0
 	var known: int = 0
 	var copper: int = 0
-	for target: String in yours_controls:
-		var controls: Dictionary = yours_controls[target]
-		if not controls.has("tick") or not controls["item"] in rows_to_sell():
-			continue
-		var many: int = maxi(1, int((controls["item"] as Dictionary).get("count", 1)))
+	for target: String in selected():
+		var many: int = maxi(1, int((yours_controls[target]["item"] as Dictionary).get("count", 1)))
 		pieces += many
 		var each: int = offer_copper(target)
 		if each >= 0:
@@ -1032,7 +1057,7 @@ func on_deal(deal: Dictionary) -> void:
 	else:
 		keeper_said(who, said, kind in ["refused", "miss"])
 	if kind in ["value", "mend", "resize"]:
-		rebuild_yours()
+		show_offers()
 		rebuild_mend()
 	update_purse()
 	update_buttons()
@@ -1078,15 +1103,13 @@ func update_buttons() -> void:
 		var controls: Dictionary = yours_controls[target]
 		if controls.has("tick"):
 			(controls["tick"] as CheckBox).disabled = state != null and not state.supported
-	var to_sell: Array = rows_to_sell()
-	enable(sell_ticked, "shop.sell", not to_sell.is_empty() and open_shop)
-	enable(offer_button, "shop.value", not yours_picked.is_empty() and open_shop)
+	var chosen_yours: int = selected().size()
+	enable(sell_ticked, "shop.sell", chosen_yours > 0 and open_shop)
+	enable(offer_button, "shop.value", chosen_yours == 1 and open_shop)
 	var quoted: Dictionary = ticked_quote()
 	var pieces: int = int(quoted["pieces"])
-	var all_known: bool = pieces > 0 and int(quoted["known"]) == pieces
-	sell_ticked.text = ("Sell %d · %s" % [pieces, TradeState.money(int(quoted["copper"]))] if all_known
-		else "Sell %d" % pieces) if pieces > 0 else "Sell"
-	sell_quote.visible = int(quoted["known"]) > 0 and not all_known
+	sell_ticked.text = sell_words(quoted)
+	sell_quote.visible = int(quoted["known"]) > 0 and int(quoted["known"]) < pieces
 	sell_quote.text = "offered %s for %d of %d" % [TradeState.money(int(quoted["copper"])), int(quoted["known"]), pieces]
 	var verbs: Array = (yours_controls.get(mend_picked, {}) as Dictionary).get("verbs", [])
 	enable(mend_button, "shop.mend", "mend" in verbs and open_shop)
