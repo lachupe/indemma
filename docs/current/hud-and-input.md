@@ -618,7 +618,8 @@ them. Under the carried items the ground takes a third of the height until the p
 kept in `user://inventory_ui.cfg`. A drag becomes the MUME command it means: onto a slot `wear`/`wield`/`hold`, off one `remove`, into a
 container `put`, out of one `get`, onto the drop area `drop`; a drag of a two-mode weapon onto both Hands is
 `wield X 2`. `InventoryModel` keeps the state: `MMapper.Char` listings (`src/runtime/session/char_items.gd`) replace it
-whole. `inventory_operations.gd` serializes moves and advances them only on bridge outcomes. Nothing is forbidden in
+whole, and between them a gain stands first, as MUME lists it; what a carried thing is called in a command is
+`CharItems.carried_word()`'s answer ([What is carried, and its words](session-and-protocol.md#transcript-filter-and-quiet-reads)). `inventory_operations.gd` serializes moves and advances them only on bridge outcomes. Nothing is forbidden in
 advance: MUME's Refusal is shown. The window sends only while this client drives, its own reads wait out a fight
 and password entry, and the letters do not walk while it is open (the keypad and the keys bound to `#window` still work). `EquipmentDoll` is the
 player's own 3D body turned 25° with a slot per wear place and two Hands (R, L); the same module shows an examined

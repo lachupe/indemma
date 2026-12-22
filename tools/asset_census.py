@@ -185,6 +185,18 @@ def model_image_uris(full):
             if isinstance(image.get("uri"), str) and not image["uri"].startswith("data:")]
 
 
+def names_in(full, names):
+    if not names:
+        return set()
+    try:
+        with open(full, "rb") as handle:
+            blob = handle.read()
+    except OSError:
+        return set()
+    held = {end: end in blob for end in {os.path.splitext(name)[1] for name in names}}
+    return {name for name in names if held[os.path.splitext(name)[1]] and name in blob}
+
+
 def norm(text):
     """A string as a lookup key: lower case, no res://, no ./, no .import/.remap, no trailing /."""
     s = text.strip().replace("\\/", "/").lower()
@@ -250,15 +262,25 @@ def cut_comment(line):
 def json_strings(node, out):
     """Every key and string value of parsed JSON as a key of the dict `out`, the values under RECORD_KEYS left out."""
     if isinstance(node, dict):
-        for k, v in node.items():
-            name = str(k)
+        for name, v in node.items():
             out[name] = None
-            if isinstance(v, (dict, list, str)) and name not in RECORD_KEYS and not name.startswith("_comment"):
-                json_strings(v, out)
+            kind = type(v)
+            if (kind is str or kind is dict or kind is list) and name not in RECORD_KEYS and not name.startswith("_comment"):
+                if kind is str:
+                    out[v] = None
+                elif v:
+                    json_strings(v, out)
     elif isinstance(node, list):
-        for v in node:
-            if isinstance(v, (dict, list, str)):
-                json_strings(v, out)
+        kinds = set(map(type, node))
+        if kinds == {str}:
+            out.update(dict.fromkeys(node))
+        elif not kinds.isdisjoint((str, dict, list)):
+            for v in node:
+                kind = type(v)
+                if kind is str:
+                    out[v] = None
+                elif kind is dict or kind is list:
+                    json_strings(v, out)
     elif isinstance(node, str):
         out[node] = None
     return out
@@ -300,7 +322,9 @@ def candidates(string):
     whole = norm(string)
     out = [(whole, True)] if whole else []
     if " " in string or "," in string or ";" in string:
-        for tok in PATH_TOKEN.findall(string):
+        for tok in PATH_TOKEN.findall(string) if "/" in string or "." in string else ():
+            if "/" not in tok and "." not in tok:
+                continue
             t = norm(tok.strip(".:"))
             if t and t != whole and ("/" in t or FILE_EXT.search(t)):
                 out.append((t, False))
@@ -542,23 +566,23 @@ class Census:
                         for target in self.lookup(norm(path), True):
                             self.use(target, rel, "named by the model's .import")
             stem = os.path.splitext(os.path.basename(low))[0]
-            blob = b""
-            if not low.endswith(".gltf"):
-                try:
-                    with open(full, "rb") as handle:
-                        blob = handle.read()
-                except OSError:
-                    pass
             pictures = [name for name in (os.path.basename(other) for other in self.folders.get(folder, ()))
                         if name.lower().startswith(stem + "_") and name.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))]
             own = own_pictures(full, stem, pictures) if pictures and low.endswith(".glb") else None
+            inside = []
             for other in self.folders.get(folder, ()):
                 if other in self.parent or other == rel or other.endswith(".import") or other.lower().endswith(MODEL_EXTS):
                     continue
                 name = os.path.basename(other)
                 if name.lower().startswith(stem + "_") and (own is None or name not in pictures or name in own):
+                    inside.append((other, None))
+                else:
+                    inside.append((other, name.encode()))
+            carried = names_in(full, [name for _other, name in inside if name]) if not low.endswith(".gltf") else ()
+            for other, name in inside:
+                if name is None:
                     self.use(other, rel, "texture of the model (%s_*)" % stem)
-                elif blob and name.encode() in blob:
+                elif name in carried:
                     self.use(other, rel, "named inside the model")
         if low.endswith(BINARY_RES_EXTS):
             try:

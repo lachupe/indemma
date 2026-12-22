@@ -197,6 +197,21 @@ command is dropped and asked again by its window's own schedule.
 public reply stream. FIX.1064 routes the figure menu and card's Examine replies through the quiet request back to
 the details dialog.
 
+**What is carried, and its words (FIX.1512).** MUME counts namesakes by their place in its own list ("2.helm") and puts
+every gain first, so each change can move a number. `CharItems` (`src/runtime/session/char_items.gd`) owns the carried
+list and its doubt, and `CharItems.carried_word()` is the one way a command names a carried thing. A get, wear, remove,
+drop, put, give, receive, light, eat or shop deal changes the list at once and puts it in doubt; then a thing keeps its
+word only while nothing else carried answers to it, or only its equals among potions and scrolls by those words, food and herbs ("sword",
+three red potions, never "2.helm", two flasks or two letters), and everything else has none: its command is not sent, and the window says "Reading your inventory again…". While a get is under way nothing has a word. Any prompt ends a
+command for MMapper, in a fight often before its answer; a get without its line is waited for until the line comes, at most
+8 s (the slowest recorded answer took 5.5 s). MUME names what a get brings but for a dozen gems and cranks pulled out of a
+wall in 364 logs (FIX.1512), so without a line nothing came; the doubt stays until the listing. `carried_doubt_changed` tells the windows when such a
+command starts and ends, since they keep the word of a drawn row; MMapper ends an unanswered command after 15 seconds. A scroll goes from the list when
+the `cast` event says it dissolved. A deal without a clear answer, and butcher, scalp, cook and empty, whose finds MUME does not name, leave nothing with a word. Only a whole `MMapper.Char.Inventory`
+ends the doubt; the answer to a quiet read asked before the latest change is passed over, and the read goes again. `CharItems.ask_carried()` is the one asker, with or
+without an open window: 3 s after the change, once the gate for automatic commands is open, as a quiet read (`quiet` >= 1)
+or a plain `inventory`; after two listings cut short it stops, and the window says to type `inventory`.
+
 ## Gags and Highlights
 
 The Log is MMapper's ranked feed (`ImportantLog`, `MMapper.Log.Line`, [spec §37](../specs/mmapper_frontend_protocol_spec.md#37-the-prioritised-log-mmapperlog));
@@ -264,8 +279,11 @@ MUME gave them.
 
 **Delayed skills** (ADR 0528). `skill` goes to `SkillActs` (`CombatDirector.acts`), which holds the pose, walks the figure to its corpse or
 door and plays a rite's stages from `data/skills/acts.json`; a new skill is a parser line and a row there. `backstab` and
-`backstab_setup` go there too: the way round the victim, the thrust from behind, the turn after it. `Char.Modes`' sneak and
-hidden set `EntityView.sneaking` and `hiding`; `RoomEventFeed.stealth` does it for others. Sounds: `skill.use.<name>` and, where
+`backstab_setup` go there too: the way round the victim, the thrust from behind, the turn after it. `Char.Vitals`' sneak and
+hidden set `EntityView.sneaking` and `hiding`; `RoomEventFeed.stealth` does it for others. Both set `EntityView.veiled`: `BodyFade.veil()` draws the figure 30 %
+see-through with `MaterialLibrary.see_through()` twins of its materials (`nearest`, so no far part shows through; a cut-out card without), beside
+the fade at a door, its nameplate whole. Not the meshes' `transparency`: only Forward+ draws that. A veiled
+figure casts no shadow, and a tint, shell or rim on it shows weaker; silhouette creatures (a shader material) and the capsule stay solid. MUME marks others standing in hiding only in the room's text ("(hidden)"), which is not read. Sounds: `skill.use.<name>` and, where
 `data/config/system/reactions.txt` has a row, `skill.use.<name>.<stage>` (`SkillSounds.told_event()`).
 
 ## The fight on the figures
@@ -546,7 +564,8 @@ sends a MUME command or answers a pager itself.
 Chips and search are MUME's `list` filters (one `shop.list` per choice, never while typing); a local search narrows
 what is listed. Rows keep MUME's number, singular name, count, condition, age and price ceiling; unaffordable rows
 are dimmed. Multi-piece rows open on `shop.pieces`. Buy (`shop.buy`, 1-20), Show (`shop.show`). Yours lists carried
-items the shop may buy; Offer sends `value <item>` as a quiet read; Sell is one `shop.sell`. The closed line
+items the shop may buy; Offer sends `value <item>` as a quiet read; Sell is one `shop.sell`. A row without a word of its
+own (`CharItems.carried_word()`) is held in Yours and Mend until the inventory is read again. The closed line
 disables Buy, Sell and Mend. The purse is `CharSheet`'s, marked stale after a deal.
 
 ### The guild window

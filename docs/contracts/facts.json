@@ -5592,6 +5592,38 @@
    "state": "settled"
   },
   {
+   "id": "carried.word",
+   "sees": "the word a carried thing is named by in every command the client sends (\"helm\", \"2.helm\"), and whether there is one: after any change MUME counts anew, so until the inventory is listed again only a thing whose word no other carried thing answers to keeps it, and the inventory and shop windows say \"Reading your inventory again…\" for the rest",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/char_items.gd:carried_word",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory_model.gd",
+    "src/runtime/hud/trade_windows.gd",
+    "src/runtime/hud/fixture_verbs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "target_in\\((model\\.|char_items\\.)?inventory\\b",
+     "allow": [
+      "src/runtime/hud/inventory_model.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1512"
+    }
+   ],
+   "guards": [
+    "tests/char_items_smoke.gd",
+    "tests/inventory_actions_smoke.gd",
+    "tests/inventory_model_smoke.gd",
+    "tests/shop_window_smoke.gd"
+   ],
+   "drawn_check": "tests/inventory_actions_smoke.gd check_counted_anew() (every button that names a carried thing, pressed after each kind of change, against a small MUME that counts for itself)",
+   "ticket": "FIX.1512",
+   "state": "settled"
+  },
+  {
    "id": "link.edge_limits",
    "sees": "how much of the network one frame of the game takes (packages and bytes per frame, bytes from MUME per read), the largest message, the queues' caps, the deepest body, and which packages a flood never drops (ADR 0223, FIX.824)",
    "stage": "game runtime",
@@ -7464,6 +7496,26 @@
     "tests/skill_acts_smoke.gd"
    ],
    "drawn_check": "tests/skill_acts_smoke.gd (events through the feed: the player circles to the victim's back in the crouched walk, stabs before the victim turns, one killed falls after the stab, and is back in place)",
+   "ticket": "FEAT.524",
+   "state": "settled"
+  },
+  {
+   "id": "figure.veil",
+   "sees": "how a figure at stealth is drawn: a little see-through, its name whole and never harder to find than that; the player's own while Char.Vitals says hidden, another's from its sneaking arrival or departure until that walk ends or it leaves its hiding place; the dead are whole; beside a figure's coming into sight and going out of it, never in place of it",
+   "stage": "6 game",
+   "owner": "src/runtime/bodies/body_fade.gd:veil",
+   "record": "",
+   "readers": [
+    "src/runtime/world/skill_acts.gd",
+    "src/runtime/bodies/entity_view.gd",
+    "src/runtime/bodies/body_marks.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/skill_acts_smoke.gd"
+   ],
+   "drawn_check": "tests/skill_acts_smoke.gd (veil_checks reads the opacity of every material the body draws with: hidden, found, dead, a new body, what it takes in hand, a lost link)",
    "ticket": "FEAT.524",
    "state": "settled"
   },

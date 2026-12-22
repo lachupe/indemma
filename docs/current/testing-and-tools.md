@@ -332,7 +332,7 @@ A landing that claims "no change of behaviour" cites a before/after check.
   (a seeded 400, or all with `--build`) the sides' steps, the boxes and the room signature. Run
   `./run.sh --headless --script tools/land_signatures.gd -- --map=MAP --out=BEFORE [--build] [--level=all]`, then
   the same with `--out=AFTER --against=BEFORE`. It exits 1 and names each room that differs.
-  `tests/land_signatures_smoke.gd` (map) keeps it from going vacuous.
+  `tests/land_signatures_smoke.gd` (fast) holds its reading and comparing on made-up rows.
 - `LayoutPipeline.fingerprint()` names a whole layout; `tests/layout_pipeline_smoke.gd` compares them.
 - None of these sees a picture: shader and mesh looks need captures.
 
