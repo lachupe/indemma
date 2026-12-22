@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "dbfbb860bea3 2026-12-18"
 requests: []
-dropped_requests: ["FIX.795"]
+dropped_requests: ["FIX.795", "e0fd7808c8cf245a9ca3bfb38bb7e9c2", "3925be6ecc236f9aabc01ba5dfaaca13", "e9451e932eb7d7e928cb48a6c2714c34", "5c88f053f3fc4794da95432597304f9a", "4ad587c2ed0017f777df79cb4b65fe29", "c44b79f8b34377b1386d708d722aef56", "0519b5c828b94f9ce95bf83ab9c8594e", "bfd96b2fce2929586317050f92b83700", "dbdede51c5e55b3a5f5d7d8ae894a0fc", "d09a279d1c0deb157eab54bb755dccbc", "1079f41023c977bc8387ff3fa70a82e1"]
 ---
 
 # FIX.1024 — Two ways on the real map point the wrong way at their ends (aim_bad 2, ruled 0)
@@ -88,3 +88,7 @@ Landed 2026-12-11 and 2026-12-12: bbc42442a4, 13366101c3, 9a80923a78. The sectio
 ## Request link 2026-12-22
 
 found by ways_ends_smoke after a bake; FIX.795 is named as related only (requests none. dropped FIX.795, which held camera unclear: the text of FIX.795 names request e0fd7808c8cf245a9ca3bfb38bb7e9c2, request 3925be6ecc236f9aabc01ba5dfaaca13, request e9451e932eb7d7e928cb48a6c2714c34, request 5c88f053f3fc4794da95432597304f9a, request 4ad587c2ed0017f777df79cb4b65fe29, request c44b79f8b34377b1386d708d722aef56, request 0519b5c828b94f9ce95bf83ab9c8594e, request bfd96b2fce2929586317050f92b83700, request dbdede51c5e55b3a5f5d7d8ae894a0fc, request d09a279d1c0deb157eab54bb755dccbc, request 1079f41023c977bc8387ff3fa70a82e1; say whose request it is with task_index.py set FIX.795 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
+
+## Request link 2026-12-22
+
+these requests belong to FIX.795; only the note of the first drop brought their ids into this record (requests none. dropped e0fd7808c8cf245a9ca3bfb38bb7e9c2, which held camera in room 5594 at 4768.68:15.57:578.28:285.5:56.8. dropped 3925be6ecc236f9aabc01ba5dfaaca13, which held camera in room 14554 at 5014.2:28.1:2149.94:48.9:71.8. dropped e9451e932eb7d7e928cb48a6c2714c34, which held camera in room 11426 at 3356.33:31.86:2222.3:4.5:31.2. dropped 5c88f053f3fc4794da95432597304f9a, which held camera in room 109292 at 7824:-7.8:576:174.9:-24.8. dropped 4ad587c2ed0017f777df79cb4b65fe29, which held camera in room 106813 at 8410.54:22.89:792.08:356.9:50.3. dropped c44b79f8b34377b1386d708d722aef56, which held camera in room 107213 at 8556.29:29.3:806.56:356.9:50.3. dropped 0519b5c828b94f9ce95bf83ab9c8594e, which held camera in room 107213 at 8563.5:29.29:797.2:356.9:50.3. dropped bfd96b2fce2929586317050f92b83700, which held camera in room 7211 at 6140.45:36.34:661.98:29.7:43.7. dropped dbdede51c5e55b3a5f5d7d8ae894a0fc, which held camera in room 119261 at 5670.77:4.86:1452.78:260.5:38.5. dropped d09a279d1c0deb157eab54bb755dccbc, which held camera in room 14640 at 5193.34:60.24:2205.04:27.6:40.8. dropped 1079f41023c977bc8387ff3fa70a82e1, which held camera in room 8536 at 6881.5:127.17:217.38:352.3:56.1)
