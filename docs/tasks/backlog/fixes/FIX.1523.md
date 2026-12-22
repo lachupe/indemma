@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_perf_tour.py refuses a late model read passed through perf_tour.sh's filter"}
+topic_plan: "self"
+fast_check: "tests/test_perf_tour.py"
+deep_check: "one perf tour on the test machine whose log holds a late model read is refused"
 ---
 
 # FIX.1523 — A model read after Play never fails a tour: perf_tour.sh keeps a hand list of line kinds that leaves out MODELS_LATE
