@@ -37,6 +37,7 @@ Fact and owner: `way.kit_stair`, `src/runtime/rooms/kit_stair.gd:draws`; beside 
 House kit reports the Python tests green on the merged branch. No smoke has been run, no picture taken, no frame time measured.
 Smokes to run: `kit_stair_smoke`, `stairs_smoke`, `way_kit_smoke`, `ways_ends_smoke`, `way_mouth_smoke`, `ways_on_ground_smoke`, `open_air_climb_smoke`, `arrow_way_smoke`,
 `barrier_preload_smoke`, `architecture_smoke`.
+Capture rooms: 18058, 36309, 37590
 Pictures to take: 18058 up, 36309 up, 37590 up, and one climb of two storeys.
 Not covered by a test: that `RoomWaysBuilder.build()` hangs the parts in a room and that a hand's choice wins there (by reading only).
 
