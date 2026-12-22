@@ -15,6 +15,7 @@ landed: "5c999d3f6f05 2026-12-18"
 stage: "live"
 branch: "fix/1241-no-single-arch-1217"
 stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+requests: ["0093f4e6a524eeb6219f54fd97c0b2bd"]
 ---
 
 # FIX.1241 — Never a single archway: a lone archway frame stands free in a room, on no wall (5621 Dark Hallway; the user's hard rule)
@@ -144,3 +145,7 @@ Reviewer: indemma-reviewer, 2026-12-18. Judged SHA: 287db6143c. It contains the 
 ## Left open by the review 2026-12-22
 
 Today's world holds 0 loose arches, but LONE_MOST in tests/test_never_a_lone_arch.py is still 90, so they could return unseen. Missing: lower it to 0; the picture of 5621 from the camera stored in request 0093f4e6. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 0093f4e6a524eeb6219f54fd97c0b2bd)
