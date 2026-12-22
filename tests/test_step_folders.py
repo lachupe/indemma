@@ -475,7 +475,8 @@ class Runner(StepProject, unittest.TestCase):
         self.assertEqual(step_folders._done_record(self.work, "c")["touched"], {"opened": ["one.txt"], "asked": ["two.txt"], "kinds": ["room"]})
         self.assertNotIn("touched", step_folders._done_record(self.work, "b"))
         said = step_contract.held_against("c", self.work)
-        for line in ("files it never opened: spare.txt", "files it only looked for: two.txt", "pieces it never read: exit"):
+        for line in ("files it never opened: spare.txt", "files it only looked for: two.txt", "pieces it never read: exit",
+                     "cut a row only by a run that worked everything out"):
             self.assertIn(line, said)
         self.assertIn("kept no list", step_contract.held_against("b", self.work))
         self.assertRegex(step_contract.use_overview(self.work), r"^c +Python +opened +1 of +3 files, read +1 of +2 kinds of pieces$")

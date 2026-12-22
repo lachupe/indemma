@@ -147,7 +147,7 @@ the recipe, the versions of Python and numpy, and for a step with Godot the engi
 **4.2 Nothing else wakes it.** Not a comment, not a file that was only imported, not a row of a table that the unit does not use. Code counts by
 file: a file counts as soon as one of its functions ran. So a file holds one subject, and a helper for many steps stays small. A step's row
 names no file and no kind that the step does not use: `python3 -m bake.tools.step_contract TAG --run=FOLDER` prints what a finished bake
-did not use.
+did not use. A row is cut only by a run that worked everything out: one that took kept results opens less.
 *Held in part by* `test_step_ran_keys.RanKeys.test_an_edit_of_a_file_the_step_imported_and_never_ran_keeps_it_done`,
 `test_code_ran.Sums`; the size of a file and what a row names, by review. *From* 0459, 0525.
 

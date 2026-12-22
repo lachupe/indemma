@@ -129,6 +129,8 @@ def held_against(tag, work):
     out = ["What its row names and the run at %s did not use" % work]
     for label, names in unused(tag, held):
         out += lines_of(label, names) if names else []
+    if len(out) > 1:
+        out.append("  a run that took kept results opens less than a run from nothing: cut a row only by a run that worked everything out")
     if recipe.GODOT_RUN in recipe.RELEASE_STEPS[tag].files:
         out.append("  what its scripts in Godot opened is not in the list")
     return "\n".join(out if len(out) > 1 else out + ["  nothing"])
