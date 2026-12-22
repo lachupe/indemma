@@ -6,8 +6,10 @@ priority: "P3"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 topic_plan: "docs/plan/shader-track.md"
+verification: {"measurement": "pixel difference 0 against main at a bare cave wall, a wall with each overlay (moss, dirt, slime, fungus, crust, crystal) and a cave floor, in game views and the GPU kit; ns per pixel before and after on the weak stand-in and the RTX (glbench)"}
+fast_check: "shader_compile_smoke on the three renderers; count_ref.py --compare"
+deep_check: "the pixel-difference views and glbench"
 ---
 
 # PERF.192 — Cave walls work out moss, slime, fungus, crust and crystal noise where there is none
