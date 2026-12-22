@@ -65,8 +65,8 @@ Follow-up in the game: frame cost and picture at the same camera with the dial's
 ## Handoff / resume
 
 Updated: 2026-12-22
-Commit: none yet
-Implemented: in progress
-Validation: none yet
-Next action: implement and hand to the Vegetation session for the gate
-Blockers / unverified: everything in the game
+Commit: 9f4fe07c0b210ae41f38304e429d1b2978c6972b on perf/dial-lod-1222
+Implemented: rooms, crowns, forest band and ground cover; `DialLevels`, `ChunkLevels`, `DrawReach.settle()`
+Validation: Python checks and gdlint only (facts, dial classes, file sizes, tiers); no smoke and no gate has run
+Next action: the gate, then the same-camera comparison with `--dial-levels=on|off`
+Blockers / unverified: everything in the engine; the triangle numbers are calculated
