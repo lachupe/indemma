@@ -15,6 +15,7 @@ landed: "8a0d7eb5ef5d 2026-12-19"
 stage: "shots"
 branch: "fix/1245-great-gates-green-sheet-1219@8a0d7eb5ef5d6a7ca5b1f1a3cc9d3ee7cf7a78f0"
 stage_note: "Verifier \u00b7 visual \u00b7 No green sheet appears beside the stair at The Great Gates (17903) \u00b7 capture --queue"
+requests: ["f0a14e9202c065148853bf92ec2593f6"]
 ---
 
 # FIX.1245 — The green sheet next to the stair at The Great Gates (17903) is back
@@ -56,3 +57,7 @@ Implemented: nothing
 Validation: none
 Next action: find the writer of the fact named above and confirm the cause on today's bake.
 Blockers / unverified: the pictures only; nothing measured yet.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests f0a14e9202c065148853bf92ec2593f6)
