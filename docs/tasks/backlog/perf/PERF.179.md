@@ -97,3 +97,7 @@ cut 4 (ring 0 snapping as loops) pushed @ 81452eab3e; notes <storage>/topics/sha
 ## Note 2026-12-22
 
 cut 4 @ 81452eab3e + r2 fixes @ 365ac2655a pushed, READY FOR REVIEW; proofs in <storage>/topics/shaders-1221/179-cut4-notes.md
+
+## Note 2026-12-22
+
+2026-12-22 04:14, C2 (c) GREEN, run by the lead with the coordinator's leave as this session's one heavy process: the GPU check of cut 4 (<storage>/topics/shaders-1221/179-measure/c4/gpu, 96 programs at 448x448, old and new ring0_snap per vertex, ring 0, its edge and the ring 1 band). Small AMD chip (radeonsi, ACO): 'pairs 96, pairs with any differing pixel 0', 192 dumps, 3 min. RTX 3060 Ti: the same, 192 dumps; the first run stopped at 65 of 96 at its 600 s limit (NVIDIA compiles each program in about 9 s with the disk cache off), the other 31 run after. Not run: the optional ring0_step 2.0 rerun; land_mesh 1 is covered by the in-game views.
