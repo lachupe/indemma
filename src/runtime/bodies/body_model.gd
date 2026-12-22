@@ -47,9 +47,6 @@ static func build_model(view: EntityView, path: String, height: float) -> bool:
 		body = scene.instantiate() as Node3D
 		if body == null:
 			return false
-		# A rigged body that ships no animations -- every Standout 7 pack -- would stand in its
-		# export pose for ever. It is animated from the library instead, through the same retarget
-		# tools/retarget_demo.gd proves out.
 		if RetargetedBody.wants_library(body) and ResourceLoader.exists(path):
 			body.free()
 			var rig := RetargetedBody.new()

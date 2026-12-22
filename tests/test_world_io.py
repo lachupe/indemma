@@ -150,10 +150,9 @@ class OneDecoder(unittest.TestCase):
     def test_no_hand_decoder_left(self):
         files = subprocess.run(["git", "ls-files", "tools/*.py", "tools/**/*.py", "bake/*.py"], cwd=ROOT, capture_output=True, text=True).stdout.split()
         pattern = re.compile(r"frombuffer\(\s*zlib\.decompress|frombuffer\(\s*_inflate|frombuffer\(\s*read_deflated")
-        study = ("tools/block_texts_study.py", "tools/one_place/")
         bad = []
         for rel in files:
-            if rel in ("bake/shared/world_io.py", "bake/shared/fineio.py") or rel.startswith(study):
+            if rel in ("bake/shared/world_io.py", "bake/shared/fineio.py"):
                 continue
             with open(os.path.join(ROOT, rel)) as handle:
                 for number, line in enumerate(handle, 1):

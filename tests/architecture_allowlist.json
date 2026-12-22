@@ -146,7 +146,6 @@
 			"res://src/runtime/rooms/town_kit.gd": 1,
 			"res://src/runtime/render/weather_view.gd": 3,
 			"res://src/runtime/world/world_terrain.gd": 1,
-			"res://tools/blender/capture_clips.gd": 1,
 			"res://tools/import/pack_import.gd": 1,
 			"res://tools/see_through_probe.gd": 1
 		},
@@ -197,8 +196,7 @@
 			"res://src/runtime/bodies/retargeted_body.gd": 1,
 			"res://src/runtime/world/room_occupants_floor.gd": 1,
 			"res://src/runtime/bodies/weapon_props.gd": 1,
-			"res://tools/animlab/lab_figure.gd": 1,
-			"res://tools/blender/capture_clips.gd": 1
+			"res://tools/animlab/lab_figure.gd": 1
 		},
 		"height_source": {
 			"res://src/runtime/world/world_terrain.gd": 1
@@ -793,8 +791,7 @@
 			"res://src/runtime/bodies/retargeted_body.gd": "Animation: a pose's hips raised.",
 			"res://src/runtime/world/room_occupants_floor.gd": "A Rect2's middle, not a placement.",
 			"res://src/runtime/bodies/weapon_props.gd": "Model-local: a weapon in its holder's hand.",
-			"res://tools/animlab/lab_figure.gd": "Model-local: the animation lab's body over its own origin, sized as BodyModel.build_model() does, on the lab's flat floor.",
-			"res://tools/blender/capture_clips.gd": "A capture tool's camera; ships nothing."
+			"res://tools/animlab/lab_figure.gd": "Model-local: the animation lab's body over its own origin, sized as BodyModel.build_model() does, on the lab's flat floor."
 		},
 		"forwarder": {},
 		"model_read": {

@@ -112,7 +112,6 @@ CITE_EXEMPT = (
     # Report strings that reach storage reports or are printed.
     ("tools/proofreading_rules.py", "docs/room-reading.md"),
     ("tools/proofreading_rules.py", "docs/readings-overview.md"),
-    ("tools/readings_stats.py", "docs/readings-analysis.md"),
     ("tools/relief_show.py", "docs/relief-reading.md"),
     ("tools/relief_show.py", "docs/ledge-design.md"),
     ("tools/special_places.py", "docs/durins-chimney-and-tower.md"),       # an ELSEWHERE report string

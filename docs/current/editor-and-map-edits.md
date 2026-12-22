@@ -26,13 +26,10 @@ What the overlay's sections mean is in `docs/current/map-layout.md`.
 | `tools/found_gd/layout/overlay_positions.gd` | `OverlayPositions.dead_positions()` |
 | `tools/found_gd/layout/room_positions.gd` | Why a hand position is not applied (`frame_reason()`, `stale_entry()`) |
 | `tools/geo.gd`, `tools/geo_tool.gd` | The headless tool: its door, and its logic (`main()`, `run()`) |
-| `tools/spaces.gd`, `tools/elevation.gd` | Retired doors: each prints the geo command to use and edits nothing |
-| `tools/rekey_overlay.gd` | Deprecated wrapper kept for its command line |
 | `tools/finds.py`, `tools/mapedit_inbox.py` | The Worker's request queue; writing MAPEDIT task records |
 | `data/lost_places_known.json` | The lost hand places the shipped layers held when FEAT.79 was built; it only shrinks |
 | `tools/place_by_hand.py`, `tools/place_by_hand/*.json` | Writes a spec of hand placements into `data/overlays/layout_hand.json` |
 | `tools/rooms_where.gd`, `tools/rooms_where_diff.py` | Where rooms stand, before and after a placement |
-| `tools/geometry_check.py` | Compares two `tools/arrow_census.gd` census files |
 | `data/world_overlay.json` | The user's overlay, the default file the editor opens and saves (never written from a worktree) |
 | `data/overlays/layout_hand.json` | The shipped hand layer (`geo --shipped`, `place_by_hand.py`) |
 | `user://share/outbox/` | Requests and play updates waiting to upload to the Worker |
@@ -345,8 +342,7 @@ the next bake.
 
 Exit codes: 0 done, 1 refused or failed, 2 usage or load error. Scripts name rooms with their prefix. The journal is
 `user://geo-journal/<unix time>-<n>.json` with the script, the entries before and after, the file written, its
-whole text before and its md5 after. `tools/spaces.gd` and `tools/elevation.gd` print the geo command to use on
-stderr, exit 2 and edit nothing; `tools/rekey_overlay.gd` calls geo's re-keying.
+whole text before and its md5 after.
 
 ## Map-edit requests
 
@@ -368,8 +364,6 @@ task records once per request id and deletes each on the Worker once processed (
   room's rectangle, frame, stale, lost and clashing lines and exits whose rooms do not meet, exit 1 where any is found.
 - `tools/rooms_where.gd --out=FILE [--rooms=...|--box=...|--spaces=...]` writes where rooms stand with the shipped
   layers; `tools/rooms_where_diff.py` compares two runs.
-- `tools/geometry_check.py BEFORE AFTER` compares two census files of `tools/arrow_census.gd` room by room and fails
-  on any change of frame, space, rect, scale or position, or on more arrows.
 
 ## Rules
 

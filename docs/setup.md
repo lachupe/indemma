@@ -119,13 +119,10 @@ The desktop: `GODOT_SLOTS=12`, `NICE=0`, `STAGGER=0`, `SCRATCH=<storage>/tmp`. T
    and `origin` for upstream. A direct clone of the fork calls the fork `origin`.
    Check the pinned library with `git -C ../MMapper submodule status external/indemma-libs`.
    Read the mapper's own build instructions.
-7. For the Blender body builder (docs/current/assets-and-models.md, tools/blender/): Blender 5.2.2 LTS
+7. For the Blender tools (docs/current/assets-and-models.md, tools/blender/): Blender 5.2.2 LTS
    tarball from https://download.blender.org/release/Blender5.2/blender-5.2.2-linux-x64.tar.xz
    (sha256 84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168) unpacked to
-   `~/opt/blender`; then `~/opt/blender/blender -b --online-mode --command extension install
-   -s -e mpfb`; the MakeHuman system assets (CC0, 281 MB) from
-   https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
-   installed with `tools/blender/install_assets.py`.
+   `~/opt/blender`.
 8. p7zip for the .7z archives: `sudo apt install p7zip-full`.
 9. For making models with Meshy or Tripo, or importing a kit: the key, the source folders (`keep/meshy`, `keep/images`,
    `keep/tripo` beside the main checkout, and `manual_downloads`: `tools/store_paths.py` prints
