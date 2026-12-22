@@ -31646,7 +31646,7 @@
 				"data/players/body-plan.json names each body's source zip, pictures, turn and the body it replaces; the raw zips and pictures are in keep/ (keep/README.md).",
 				"2026-12-20 (FIX.1311): 24 bodies remade with the side views in the right Tripo slots; the earlier models had a second face on the back of the head.",
 				"2026-12-22 (FEAT.687): pb29 remade with visible tusks from four views; the front and side pictures were edited with the Codex CLI's image tool. Repainted by Tripo at 8K from a front with the sharper head of the 2026-10 picture. Six faces inside the mouth painted dark by hand. Pictures, Tripo task ids and slot check: keep/tripo-studio/player-bodies/pb29/notes-tusks.md.",
-				"2026-12-22 (FEAT.687): pb04 and pb34 repainted by Tripo at 8K on the same mesh and rig, from their December fronts with the face detail of the 2026-10 pictures. Their eyes repaired by hand in the texture, in the pictures' own colours. Task ids: keep/tripo-studio/player-bodies/notes-repaint-2026-12-22.md."
+				"2026-12-23 (FEAT.687): pb01-pb12, pb14-pb18, pb20, pb23-pb28 and pb30-pb35 repainted by Tripo at 8K on the same mesh and rig, from their December fronts with the face detail of the 2026-10 pictures. Their eyes, but for pb10's, repaired by hand in the texture, in the pictures' own colours. The skin of pb26 and pb30 calmed with the texture they had before. Task ids: keep/tripo-studio/player-bodies/notes-repaint-2026-12-22.md."
 			],
 			"files": [
 				{
@@ -31711,33 +31711,33 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Mage_Female_Tripo.glb",
-					"bytes": 1915232,
-					"sha256": "9ec452580126accbf90f7a5c4e7a918f9a37287adbb25b2803393364c38a4d0f"
+					"bytes": 1920780,
+					"sha256": "428d119ed7e1e31b12631dddc8b6411495b1ce1c15b4ae0cdf736591958484b0"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Mage_Female_Tripo_Image_0.jpg",
-					"bytes": 290849,
-					"sha256": "2c715d71d54c8f2c1b030353c7a15dcef23a755359deefdabae2d9bffbae6c4c"
+					"bytes": 296398,
+					"sha256": "884cc13083aab6956a759f430e3402f8f8bc2a9da18911207bef016ad971a3c0"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Mage_Male_Tripo.glb",
-					"bytes": 1628944,
-					"sha256": "106e5f44ed251a298ab4b50ee52db9da93eb9fd27803afb07441254de29731c3"
+					"bytes": 1666544,
+					"sha256": "bcc543e70b2b3bc6ece17be471a6f6416d4bb3b88fbc832096e4eefcb8c4a761"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Mage_Male_Tripo_Image_0.jpg",
-					"bytes": 298330,
-					"sha256": "2978794f86401c9e2caf26f15b74ac232b069c8c810c4f76f2a192c8afdd8823"
+					"bytes": 335931,
+					"sha256": "49626b54b90a38c231f66247e1270717818ab60d186f24a2cd90c30cec345230"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Scout_Female_2_Tripo.glb",
-					"bytes": 1947268,
-					"sha256": "5fc205adba1d6fcf6748b0f2c435aab56342715b6afec65cd61427c3af8d7b2b"
+					"bytes": 2007892,
+					"sha256": "2e2f3a722d9d77d9b29082928e97ec88f56068a770fabdf3a07bd3ac3db13026"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Scout_Female_2_Tripo_Image_0.jpg",
-					"bytes": 213580,
-					"sha256": "99a4dcea0f48922683303b80c5980530f643a5653b33cf8167bc598a61dc36b4"
+					"bytes": 274202,
+					"sha256": "7bcc74bf58c968601ff3a725f097eb8373131c1f3544492adfe28697cf6cfeaf"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb",
@@ -31751,23 +31751,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo.glb",
-					"bytes": 1899568,
-					"sha256": "5cf51b0a6a884e41a839863de9c495193954094f830ba9103a6d905c2f028428"
+					"bytes": 1925500,
+					"sha256": "9714ee31fb3730c3a1bada967d3d3e9f6a1ee35e0fa17d0e66061a197858c8dc"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo_Image_0.jpg",
-					"bytes": 281457,
-					"sha256": "2200babfdbdb7179978ab55f00286f2d3c82ee6ff176417e1d46d50543858c34"
+					"bytes": 307390,
+					"sha256": "3373587cdfab6044040786b3c5d39e18d9bc3e56f986941186e4eed8f1e9a1f7"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb",
-					"bytes": 2105540,
-					"sha256": "f788950ac19430473dcf7e68d0f9631d5f4e5026310ed26a17bf1164906145fe"
+					"bytes": 2151288,
+					"sha256": "a6c6760af56bcc2d532c19a683260954fe84dc978685f46f4f956eb9e9886558"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo_Image_0.jpg",
-					"bytes": 301540,
-					"sha256": "8b98e73df61cf5d1ef482f85cca192baf61dce8103071f155bbf427661a29670"
+					"bytes": 347286,
+					"sha256": "9d3786fd22e56fddc9070074917638008426e20d6914d634980a46ca11b5f743"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Scout_Female_Tripo.glb",
@@ -31791,23 +31791,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Warrior_Mage_Female_Tripo.glb",
-					"bytes": 2078660,
-					"sha256": "1fc90d9d15b859446c3ea1a412b7325987bf074d4910df65d6b2a5def3be9262"
+					"bytes": 2088212,
+					"sha256": "e7b2fc5c454fcfd0b0b5f0fc56367157b2458af0b03be64ad4b4dbbb0652fb15"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Warrior_Mage_Female_Tripo_Image_0.jpg",
-					"bytes": 323286,
-					"sha256": "a4d419aa0a250f6ffbab01cbe9ea064ce4b282a69dc576f3e6d33c74cbd3ccdf"
+					"bytes": 332837,
+					"sha256": "5f4f3f34157ea27356cc8203a25c150224189f19053bf1caf39f53fe20ba319b"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Warrior_Male_2_Tripo.glb",
-					"bytes": 2239836,
-					"sha256": "893427e9edf7eb19af2e1d994974da2531fc097c95aadc3034ec336c3a656eb8"
+					"bytes": 2264004,
+					"sha256": "7619a1c4cd7471fd948f6db2fed0c7e0008079b092d3e61c9a6128a3591eda3c"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Warrior_Male_2_Tripo_Image_0.jpg",
-					"bytes": 341651,
-					"sha256": "b849be3d1bc40b132041406d2a1f94aa7f36d59c129b378ce0c8e9f369c63a85"
+					"bytes": 365820,
+					"sha256": "2226582b73f1d5e573282d693dcbff892e9900f1329f2eb1a44af706981153af"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Warrior_Male_Tripo.glb",
@@ -31831,23 +31831,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Cleric_Male_Tripo.glb",
-					"bytes": 1795020,
-					"sha256": "fe771dc75d43e4f720fd6b2a548ef0ac39db9cf79f346ade0926d2967ad2c9aa"
+					"bytes": 1825780,
+					"sha256": "faf4e7f5ae0a00c391f0985b9c0984215f7d7b32b842a92c504c5e77911965d2"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Cleric_Male_Tripo_Image_0.jpg",
-					"bytes": 312179,
-					"sha256": "73cdd3ca57c651ab584e2ee05727f86ec755a5f090f925cb723dd2b0bf860c63"
+					"bytes": 342937,
+					"sha256": "4d4b069c504c396740228b38c66893759c482fbeb48347e0e518c1bbb035db8b"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Scout_Male_2_Tripo.glb",
-					"bytes": 1876516,
-					"sha256": "3e46313c831ebfc78aab79e8fcdd287a7749f00f75ef82ba086f0c0d3ef700ed"
+					"bytes": 1914336,
+					"sha256": "4c2986ffdb70e3159db9f9b2810f356e1063332c49da237e5d85fc76cb825b45"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Scout_Male_2_Tripo_Image_0.jpg",
-					"bytes": 276375,
-					"sha256": "9755f4beee041ad9c319effca44af365448f64b12752570384c5965f220abc3e"
+					"bytes": 314193,
+					"sha256": "360e054f4922770da077f691b5b12bc454942a0962d5e35857f1ceb2b3fbf665"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Scout_Male_Tripo.glb",
@@ -31871,13 +31871,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Female_2_Tripo.glb",
-					"bytes": 1997388,
-					"sha256": "d4dee10a0c1bc3e1ff4ac5967ec4d308b7686e449a8f6b17ad0d6c14d81a034e"
+					"bytes": 2052932,
+					"sha256": "cf63664cdc896114b5659ed65aa61d88a2c42edec0f3ad8b9abb6bb95cd8dd65"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Female_2_Tripo_Image_0.jpg",
-					"bytes": 325907,
-					"sha256": "1132c8d338b405e52a966c9abead02006b5505179fdd2cec23f195457390ff11"
+					"bytes": 381451,
+					"sha256": "171c6505437c7b5992aca344a93e42c7fed4ba0ad505dab964281458394b0a7d"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb",
@@ -31891,13 +31891,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb",
-					"bytes": 1928276,
-					"sha256": "51f4ce0a546c7b498a1153ed12956ee5ba1029bd5af85ef1774316126d77d799"
+					"bytes": 1966364,
+					"sha256": "7b5e9d3adb08271381e642230a095a22da97235a135ad618f9a0b70f5c38baba"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Male_2_Tripo_Image_0.jpg",
-					"bytes": 284506,
-					"sha256": "e2ea62fbab528bf21e4a1ec000021ddebe6c9c95a6fd503e032a3180623a0f85"
+					"bytes": 322596,
+					"sha256": "1c79e383fbda26d4dffd3290f66ed29035798ecdb4df0c8b334460d2da08283d"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb",
@@ -31911,13 +31911,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Scout_Female_2_Tripo.glb",
-					"bytes": 1956740,
-					"sha256": "b8cbc7e16416cbf969d164216d1c5e092334d398a03b0d16773c2c3d1b23416a"
+					"bytes": 1981404,
+					"sha256": "2c7584f8a6ec1855a34d8bd11e2d01a6431929ec34ea644406d715a90b3ece9b"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Scout_Female_2_Tripo_Image_0.jpg",
-					"bytes": 302182,
-					"sha256": "39f65dfa68c142ce1c80f6b678de1693a89e600d018bc130b97007b20621b98f"
+					"bytes": 326848,
+					"sha256": "a7e3eaf4d6e5bd9579ecbcaf56bc53a4c7d841865b017103321586618f0af705"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Scout_Female_Tripo.glb",
@@ -31971,13 +31971,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Hobbit_Warrior_Male_2_Tripo.glb",
-					"bytes": 1948856,
-					"sha256": "2c843549680a665dea7ce2ac060766a358bc04d8c57cff1482ad6b0cf22756e7"
+					"bytes": 1959456,
+					"sha256": "39addb11583c7c9ccdd5f82f7e680166b6176425e10e1c17607ab8dfbe2da5bc"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Hobbit_Warrior_Male_2_Tripo_Image_0.jpg",
-					"bytes": 299313,
-					"sha256": "711bf77abeb3a30bae8ead7f5da52caa62f8f0834a3e77b68571c198180df8ef"
+					"bytes": 309915,
+					"sha256": "7d496875fccb1cc5e4712b36081df6c06566934e3220e0a6c85d491362bd103e"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Hobbit_Warrior_Male_Tripo.glb",
@@ -32011,13 +32011,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Cleric_Male_Tripo.glb",
-					"bytes": 1797932,
-					"sha256": "6752863da00332202fd36f8fc3389329dc8b0830db2fc83cf241b3b15ee29bc7"
+					"bytes": 1818472,
+					"sha256": "2d098bc012a6b15f7b0dde9cde4b3c2281c90fc7f084119b2b6445ad1b2d74c7"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Cleric_Male_Tripo_Image_0.jpg",
-					"bytes": 304002,
-					"sha256": "f6d766085e80a26057bb50fdda1980f82f26b8476e0fa90322bc087538a1ff65"
+					"bytes": 324542,
+					"sha256": "309c6d51b526fe3f81167284007f8383a6675cb06c19fcef5d30c057eff8b67e"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Mage_Female_Tripo.glb",
@@ -32051,13 +32051,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Thief_Male_Tripo.glb",
-					"bytes": 1990760,
-					"sha256": "e787b4fbe1bde9baa56266a006f258d68515694dfe48515a6d3e4ca1f80f5671"
+					"bytes": 2033696,
+					"sha256": "826308ca000308e5428cb46dc798e0e88d5cda2fccb785a92e9d4cfa902c6c0f"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Thief_Male_Tripo_Image_0.jpg",
-					"bytes": 264025,
-					"sha256": "3ea8d395a522c970dd62f9f0bc28d4248159f481f144eaebc838da7099024728"
+					"bytes": 306962,
+					"sha256": "f438fd84e5191592226e847d6fa75274da8aa7a51999efc5526bb9eda0b01353"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Warrior_Caster_Female_Tripo.glb",
@@ -32081,23 +32081,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Warrior_Mage_Female_Tripo.glb",
-					"bytes": 1848756,
-					"sha256": "bc9b01d6392ddc691e3bac29a5c7a0e74fe23e69dd6ac20cf6b25eef6220780d"
+					"bytes": 1890116,
+					"sha256": "a5b9033dbecb409bab67143d380b2050dbcf7d2825c042543b9bf0dbd7953542"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Warrior_Mage_Female_Tripo_Image_0.jpg",
-					"bytes": 293208,
-					"sha256": "cb6c675245b7fd4cef9865c9d902e2c62e33576083672a83d7d79eb7186a53b3"
+					"bytes": 334565,
+					"sha256": "bdf3a740a1c4296b6a10de65e626f132fe1e081f5babe9b5d22baf938e3de3dd"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Warrior_Mage_Male_Tripo.glb",
-					"bytes": 1912320,
-					"sha256": "ba124bf5b844ee7af15b286d3a86fb9519e4004e2a95f34644058aedd50e48d8"
+					"bytes": 1987344,
+					"sha256": "e36830d20210b1ef486f043cc6a26f81bde27917f4c52055c9050982438ed243"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Warrior_Mage_Male_Tripo_Image_0.jpg",
-					"bytes": 272924,
-					"sha256": "6bb4057237518f55cd46dccf8485e6e432415e2397152a5b7fce04a8a35c8214"
+					"bytes": 347946,
+					"sha256": "afb7c2ff59cb483a156a6dfb2232a27a07d4862b169459b151b392dccfbe8faa"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Caster_Female_Tripo.glb",
@@ -32111,13 +32111,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo.glb",
-					"bytes": 2393292,
-					"sha256": "dc70c86b546a491dfd35398f486e3ef6a415bf0e961210e67ecc178860870457"
+					"bytes": 2434060,
+					"sha256": "b5eb6449b1abd6485acf972a3a7b2a69bd237f1dc3d5245c0e581209cbc91d4c"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo_Image_0.jpg",
-					"bytes": 313931,
-					"sha256": "c059d07989dc2a9656400564e9f3ffce1f10eac48d0f7de70d72d19dc213dd62"
+					"bytes": 354698,
+					"sha256": "d7126b247904182bc11e3e238e98e9bfd8ab4e1f9970a469fc3fe693a5cf65d9"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Scout_Male_Tripo.glb",
@@ -32141,13 +32141,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Thief_Male_Tripo.glb",
-					"bytes": 2275120,
-					"sha256": "9e20bd96dd8e18dfbc010703b94f34ada8dc3f8910cee565e72be16c394de2ff"
+					"bytes": 2286364,
+					"sha256": "152054ab1b55e561e13edc0679d2b478a5eb2ee18e6aa33271ef8a87bfd74915"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Thief_Male_Tripo_Image_0.jpg",
-					"bytes": 307484,
-					"sha256": "be78fac98a14f0985e7e47d55ae347e13a84435ec986355c872d3ea0084e1b1f"
+					"bytes": 318725,
+					"sha256": "317023dbdcf197217771a7d4807aef551a9733cabd0f3a9e7b19841557c9e593"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb",
@@ -32181,23 +32181,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Warrior_Shaman_Female_Tripo.glb",
-					"bytes": 2058728,
-					"sha256": "7f07e77336115b59903edcda3d1ebb7a4f775d03cac7865c11bbe7853a2b193c"
+					"bytes": 2098308,
+					"sha256": "08ff1747c2e3615e8d3c115194ed817996504753089a42149a3e33024df49549"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Warrior_Shaman_Female_Tripo_Image_0.jpg",
-					"bytes": 291381,
-					"sha256": "0f8f88283cae9c94932afd54e781ffdb751957d81e8007d1a3ae96693c9e05c3"
+					"bytes": 330964,
+					"sha256": "f7d6621ca7fb3b9d4246d1f161b50fb2e965dc81fbb1d7b16ddb94ce61394c9d"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Warrior_Shaman_Male_Tripo.glb",
-					"bytes": 2365072,
-					"sha256": "87cf0ebe25610bcefb5e1d8cce2f08c02a8ef228acc9327f2eddc4b551223f52"
+					"bytes": 2375984,
+					"sha256": "597b4f183908e112d765502c371ae782d6ede4217646ab22535033c38dfddbbc"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Warrior_Shaman_Male_Tripo_Image_0.jpg",
-					"bytes": 296618,
-					"sha256": "5c2555c898a6b3b2c1160b9b5f2a72bbc5f572635596e6fd0cc3711a1ca1f554"
+					"bytes": 307529,
+					"sha256": "336491e911f060bb7d0ac9021a64e60d70aa0d53b0b9fd3da5b21d9969e8a821"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Cave_Warrior_Male_10k_Tripo.glb",
@@ -32211,13 +32211,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Cave_Warrior_Male_2_Tripo.glb",
-					"bytes": 2337628,
-					"sha256": "ee53853010be74e4fa41b1b149fb019a1407d6e6e33748ee2ef2789129a0806b"
+					"bytes": 2375768,
+					"sha256": "b79283585de3e19ee69984e5c88eb765c4b49a62cc45d3807bd9bf8954d1f6af"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Cave_Warrior_Male_2_Tripo_Image_0.jpg",
-					"bytes": 300719,
-					"sha256": "a793f84dc21c951964c9d77603f96f039681086bf9f98086ca09ea05e60e9d14"
+					"bytes": 338858,
+					"sha256": "4d250b3948cdfd4125ce07743b02369caaffe1bec6975b5a3283a5dd47b1d4ce"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Cave_Warrior_Male_Tripo.glb",
@@ -32251,13 +32251,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_2_Tripo.glb",
-					"bytes": 1877636,
-					"sha256": "739a1d03ff4380b1101eefe74d75d583ee97948096759e60343922a7a1288add"
+					"bytes": 1889704,
+					"sha256": "5d108c44d50a80df8c82c354abaa5f348fc0d5b76ed3bbc2d7e449a8adde1161"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_2_Tripo_Image_0.jpg",
-					"bytes": 298197,
-					"sha256": "52ce922fd10dad1a53d48375de2d24bcc70710cc07fd1ea233727104f2af336f"
+					"bytes": 310265,
+					"sha256": "f38e7ea08b6d168e91133556a9dcd4dc03bee50a90d69deeec89ac845b657bc2"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_Tripo.glb",
@@ -32291,33 +32291,33 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Shaman_Female_Tripo.glb",
-					"bytes": 2389752,
-					"sha256": "e64b8418b64fe7df495b7cea661fb7a1d312da056e0d29922af44d48e4e70a80"
+					"bytes": 2404476,
+					"sha256": "3bb82db3999c9182a1804ec226efafb4550abd56c7b874e81276a8186e51845b"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Shaman_Female_Tripo_Image_0.jpg",
-					"bytes": 295318,
-					"sha256": "e5736d5e6233137837121a19f62caec07c7138aec4e2be547c6420f17120ebad"
+					"bytes": 310044,
+					"sha256": "12da46000b2ad7ddd00f45ae26dfaa63649fb235fb49aedfc31e35e1594f82e3"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Shaman_Male_Tripo.glb",
-					"bytes": 2536848,
-					"sha256": "137ebef6ea248e3886553631e01043e7908658ad193d9d00edf36028bff7148b"
+					"bytes": 2560636,
+					"sha256": "8c58e14b908507c3cfcf3ee9270faf5821dd17fcb417df1d8c9fbef6cb52ed9f"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Shaman_Male_Tripo_Image_0.jpg",
-					"bytes": 307934,
-					"sha256": "6cd1190c9f1112b6a6c4629b3eb94a2a59c314df4bb5810809400e6515a51ae2"
+					"bytes": 331723,
+					"sha256": "b55123b3d2f0f85d2b976f69c4925522e421c9b5609460058333d2b18ccd5b69"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Warrior_Male_2_Tripo.glb",
-					"bytes": 2189748,
-					"sha256": "1ec2d6e79bcc3a740c3fce277d4a3058b65fe05a09953168068314bfa5f48822"
+					"bytes": 2223044,
+					"sha256": "8be04c8ca61a344c9e9acb4350d11cae379d2a1c2cca0030a0bdb704a04e1a08"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Warrior_Male_2_Tripo_Image_0.jpg",
-					"bytes": 284740,
-					"sha256": "e0330046ba38e69d9bdd92561cc1acfadb25e85cdb9853ac2f86114b12156473"
+					"bytes": 318035,
+					"sha256": "d9c7e2b78dc3a73fc3c8185d930095c6c91fd065a70f1290092ad56f1ca66098"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Warrior_Male_Tripo.glb",
@@ -32331,13 +32331,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Zaugurz_Warrior_Female_2_Tripo.glb",
-					"bytes": 2436252,
-					"sha256": "88d0999a9bd2b3fded174ee73f9b4180b72956cdb7ae14ac5b709e91804369c8"
+					"bytes": 2489260,
+					"sha256": "d439f676bddca9ce28b520fa70d14b0d5f6287f06decd7a1d3d00aaf5d88b496"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Zaugurz_Warrior_Female_2_Tripo_Image_0.jpg",
-					"bytes": 321792,
-					"sha256": "60a0cf918c54e47d62839376a3829458bbde7a92e6c9bb83f119d9d7126f8ef0"
+					"bytes": 374798,
+					"sha256": "d877e2b94ef6092c73ec6c92f935ce94c39e7dd428de37f3e7a9b7db669a115d"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Zaugurz_Warrior_Female_Tripo.glb",
@@ -32351,13 +32351,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Zaugurz_Warrior_Male_2_Tripo.glb",
-					"bytes": 2293616,
-					"sha256": "28e4b8d660048fd1c07bb9cd6b1a79a8c0c6c09e33361570ccba20adde1f48d5"
+					"bytes": 2320552,
+					"sha256": "afd9bad625649138266406d0509a8b5b694b962304c8555222212de26267fdfb"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Zaugurz_Warrior_Male_2_Tripo_Image_0.jpg",
-					"bytes": 324290,
-					"sha256": "4f96a6d479b94d3a5de86139490b933e85a8d0d390cd1f7995009a7b4a96cd48"
+					"bytes": 351226,
+					"sha256": "104a62b072c75ef0c86ca4043d65bee778a8c037ec80933baf397d82dc509acd"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb",
