@@ -10,6 +10,7 @@ import numpy as np
 from bake.edges import doorway_openings
 from bake.room_rules import wall_kits
 from tools.house_lab import block_roof as B
+from tools.house_lab import flight as L
 from tools.house_lab import hull as H
 from tools.house_lab import part_mesh
 
@@ -153,6 +154,46 @@ class BlockRoofs(unittest.TestCase):
                 t = a + (b - a) * k / 8
                 chord = PROFILE.height(a, half) + (PROFILE.height(b, half) - PROFILE.height(a, half)) * k / 8
                 self.assertLess(math.fabs(chord - PROFILE.height(t, half)), 0.05)
+
+
+class DwarvenStairs(unittest.TestCase):
+    spec = L.table()
+
+    def test_a_flight_climbs_to_its_floor_by_even_steps_on_treads_of_one_depth(self):
+        for rise in (2.3, 4.6, 9.2):
+            for width in self.spec["widths"].values():
+                wide = width or 12.0
+                steps = [r for r in L.rows(rise, wide, 15.0, self.spec) if r["part"] == "step"]
+                heights = sorted({r["origin"][1] for r in steps})
+                self.assertAlmostEqual(heights[-1], rise, places=3)
+                gaps = [b - a for a, b in zip([0.0] + heights, heights)]
+                self.assertTrue(all(abs(g - self.spec["step"]["rise"]) < 0.011 for g in gaps), gaps)
+                for height in heights:
+                    self.assertAlmostEqual(sum(r["size"][0] for r in steps if r["origin"][1] == height), wide, places=2)
+
+    def test_a_run_longer_than_the_room_turns_on_a_landing_and_never_grows_steeper(self):
+        turned = L.rows(4.6, 1.6, 6.0, self.spec)
+        self.assertTrue(any(r["part"] == "landing" for r in turned))
+        self.assertEqual({r["size"][2] for r in turned if r["part"] == "step"}, {self.spec["step"]["tread"]})
+        reach = [r["origin"][2] for r in turned if r["part"] in ("step", "landing")]
+        self.assertLessEqual(max(reach) - min(reach), 6.0)
+        with self.assertRaises(ValueError):
+            L.rows(4.6, 1.6, 3.0, self.spec)
+
+    def test_the_words_give_the_width(self):
+        self.assertEqual([L.width_of(words, 12.0, self.spec) for words in ("a narrow stair", "Dark Stairs", "these wide stairs", "The Grand Stair")], [1.6, 4.0, 12.0, 12.0])
+        self.assertEqual(L.width_of("Dark Stairs", 3.0, self.spec), 3.0)
+
+    def test_the_parts_have_the_size_the_flight_lays(self):
+        for part, (low, high) in {"step": ((-1.0, -0.2, None), (1.0, 0.0, None)), "landing": ((-1.0, -0.25, -1.0), (1.0, 0.0, 1.0)), "cheek": ((-0.5, -0.55, -0.16), (0.5, 0.13, 0.16)),
+                                  "newel": ((-0.25, 0.0, -0.25), (0.25, 1.16, 0.25)), "broken": ((-1.0, -0.2, None), (None, 0.0, None))}.items():
+            mesh = part_mesh.read(ROOT / "assets" / "house_parts" / "dwarven" / (self.spec["parts"][part] + ".glb"))
+            self.assertEqual((part_mesh.open_edges(mesh), part_mesh.turned_away(mesh)), (0, 0), part)
+            self.assertLessEqual(part_mesh.triangles(mesh), 300, part)
+            for found, wanted in zip(part_mesh.bounds(mesh), (low, high)):
+                for a, b in zip(found, wanted):
+                    if b is not None:
+                        self.assertAlmostEqual(float(a), b, delta=0.01, msg=part)
 
 
 if __name__ == "__main__":

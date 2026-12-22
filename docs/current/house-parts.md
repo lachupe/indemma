@@ -75,6 +75,13 @@ A building may own any number of rooms and cells: slots belong to the plan, neve
 They leave 2.8 x 3.4 m clear, no less than the rock arch of a cave, so a hall keeps the width of its ways when it gets carved walls. Their joints stand at the
 heights of the wall's courses, their top at the wall's 4.15. `tools/blender/dwarven_gates.py` models them and cuts their stone out of the pictures of the kit's own walls.
 
+## Dwarven stairs
+
+`assets/house_parts/dwarven/stair-*.glb` (`tools/blender/dwarven_stairs.py`, the stone of the kit's walls): step 2.0 wide, 0.20 x 0.30, its pivot in the middle of the tread's
+top; broken step; cheek 1.0 along the flight; newel; landing 2 x 2. `data/house_kit/dwarven_stairs.json` holds the step, the widths (1.6 narrow, 4.0 ordinary, 0 = the whole side)
+and the words that ask for one. `tools/house_lab/flight.py` lays a flight from rise, width and run: even steps, joints that alternate, and a landing with a turn where the run
+is longer than the room, never a steeper stair. No room draws them yet: the way's record has to carry the flight first.
+
 ## Elven roofs
 
 One roof lies over all elven houses that touch, not one lid over each 16 m cell. `data/house_kit/elven_looks.json` names the places, the profile (rise per metre of half
@@ -142,6 +149,6 @@ Each is a piece slot unless said otherwise, and draws nothing until its row and 
 | `porch` 4.0 x 2.0, `bracket` | the door bay's foot, face line | the wall plan |
 | `ceiling_bay` 4.0 x 4.0, `beam_head`, `skylight` | the middle of the board plane | the room's ceiling |
 | `rib` 1.0 along the arc, `springer` | as a run | the room's ceiling |
-| `stair_step`, `stair_cheek` 1.0, `landing` 2.0 x 2.0, `rail` 2.0 | the middle of the tread, of the flight's line | the way's record, one per way |
+| `rail` 2.0 of a stair | the flight's line | the way's record, one per way |
 | `arch_front` (hobbit), `quoin`, `parapet` | the way record's radius, a stone corner, a battlement run | the wall plan |
 
