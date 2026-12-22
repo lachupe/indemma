@@ -270,6 +270,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 		turf_colour = catalogue.layout.ground.ground_colour(outside)
 	if model_over and (turf_open.is_empty() or not named_model.is_empty()) and build_turf_model(specs, normal, level):
 		adopt_door(catalogue, door_side)
+		adopt_ways(catalogue, covered, anchor)
 		return
 	for part: Array in Smial.build(specs, door_at, normal, shown, anchor_id, level):
 		var material: Material = part[1]
@@ -303,13 +304,19 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 	var start: int = absi(anchor_id.hash()) % pool.size()
 	for i: int in range(pool.size()):
 		var name: String = pool[(start + i) % pool.size()]
-		var parts: Array[Array] = SmialModel.parts(name) if named_model.is_empty() else file_parts(name)
+		var plan: Dictionary = JsonFile.fixed(name) if HouseKitCrown.is_plan(name) else {}
+		var panes := HouseKitCrown.Panes.new(anchor_id, false)
+		var parts: Array[Array] = HouseKitCrown.plan_parts(plan, panes) if not plan.is_empty() \
+			else SmialModel.parts(name) if named_model.is_empty() else file_parts(name)
 		var low: Vector3
 		var high: Vector3
 		if named_model.is_empty():
 			var entry: Dictionary = SmialModel.models().get(name, {})
 			low = SmialModel.as_vector(entry.get("low", []))
 			high = SmialModel.as_vector(entry.get("high", []))
+		elif not plan.is_empty():
+			low = HouseKitCrown.plan_box(plan).position
+			high = HouseKitCrown.plan_box(plan).end
 		else:
 			var bounds := AABB()
 			for part: Array in parts:
@@ -340,6 +347,14 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 			view.transform = seat * (part[1] as Transform3D)
 			if part.size() > 3 and not str(part[3]).is_empty():
 				view.set_meta(HouseDoor.LEAF, str(part[3]))
+			if part.size() > 5:
+				view.set_meta(HouseDoor.AXIS, part[4])
+				view.set_meta(HouseDoor.OUT, (seat.basis * (part[5] as Vector3)).normalized())
+			if not plan.is_empty():
+				DrawReach.cast(view)
+				view.set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(anchor_id))
+				if TypedRead.flag(plan, "old"):
+					view.set_instance_shader_parameter("house_age", 0.55)
 			var box: AABB = view.transform * (part[0] as Mesh).get_aabb()
 			turf_extent = box if turf_extent.size.is_zero_approx() else turf_extent.merge(box)
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
@@ -349,7 +364,13 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		if apron: add_mesh(Smial.worn_mesh(turf_extent, normal, level, anchor_id), Palette.shade(null, Smial.WORN, 1.0, 0.0,
 			Palette.DETAIL_NONE), "TurfWorn")
 		set_meta("turf_model", name)
-		dress_windows(seat)
+		if not panes.poses.is_empty():
+			window_panes = panes.node()
+			window_panes.transform = seat
+			add_child(window_panes)
+			show_windows()
+		if plan.is_empty():
+			dress_windows(seat)
 		return true
 	return false
 
@@ -379,6 +400,30 @@ func adopt_door(catalogue: MapCatalogue, door_side: Array) -> void:
 		return
 	var into: String = BakedRooms.SIDES[(int(door_side[1]) + 2) % 4]
 	HouseDoor.adopt(catalogue, self, str(door_side[2]), into, drop_piece)
+
+func adopt_ways(catalogue: MapCatalogue, covered: Array[Vector3i], anchor: Vector3i) -> void:
+	if catalogue == null:
+		return
+	var ways := BuildingIndex.ways_out(roof_facts, covered)
+	var own: Dictionary[int, Array] = {}
+	for piece: MeshInstance3D in pieces:
+		if not piece.has_meta(HouseDoor.OUT):
+			continue
+		var out: Vector3 = piece.get_meta(HouseDoor.OUT)
+		var nearest := -1
+		var reach := INF
+		for at: int in ways.size():
+			var way: Array = ways[at]
+			var gap := (piece.position - offset((way[0] as Vector3i) - anchor)).length()
+			if RectIndex.side_normal(int(way[1])).dot(out) > 0.9 and gap < reach:
+				nearest = at
+				reach = gap
+		if nearest >= 0:
+			own.get_or_add(nearest, []).append(piece)
+	for at: int in own:
+		var leaves: Array[MeshInstance3D] = []
+		leaves.assign(own[at])
+		HouseDoor.adopt_leaves(catalogue, self, str(ways[at][2]), BakedRooms.SIDES[(int(ways[at][1]) + 2) % 4], drop_piece, leaves)
 
 func drop_piece(piece: MeshInstance3D) -> void:
 	var at: int = pieces.find(piece)

@@ -6,6 +6,7 @@ const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
+const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
 const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
@@ -902,9 +903,17 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 
 
 static func portal_leaf(icon: PortalIcon, src: Dictionary, piece: Dictionary, size: Vector3, pose: Transform3D) -> void:
+	for part: Array in leaf_parts(src, piece, size, pose):
+		var leaf := icon.add_piece(part[0], part[1], part[2], "HouseKitDoor")
+		leaf.set_meta(HouseDoor.LEAF, part[3])
+		leaf.set_meta(HouseDoor.AXIS, part[4])
+
+
+static func leaf_parts(src: Dictionary, piece: Dictionary, size: Vector3, pose: Transform3D) -> Array[Array]:
+	var made: Array[Array] = []
 	var kind := TypedRead.text(src, "leaf_kind")
 	if kind in ["", "none"]:
-		return
+		return made
 	var count := DoorwayOpenings.leaves(kind, size.x)
 	var hinge := _as_vec3(piece.get("pivot"))
 	var axis := _as_float(piece["axis"])
@@ -913,10 +922,40 @@ static func portal_leaf(icon: PortalIcon, src: Dictionary, piece: Dictionary, si
 	for i: int in count:
 		var pivot := hinge if i == 0 else hinge + across * size.x
 		var centre := pose.origin + across * size.x * ((float(i) + 0.5) / count - 0.5)
-		var leaf := icon.add_piece(_leaf_mesh(src, piece, Vector3(size.x / count, size.y, size.z), (axis > 0.0) == (i == 0),
-			Transform3D(pose.basis, centre - pivot)), Transform3D(Basis.IDENTITY, pivot), material, "HouseKitDoor")
-		leaf.set_meta(HouseDoor.LEAF, piece["key"])
-		leaf.set_meta(HouseDoor.AXIS, Vector3.UP * (axis if i == 0 else -axis))
+		var mesh := _leaf_mesh(src, piece, Vector3(size.x / count, size.y, size.z), (axis > 0.0) == (i == 0),
+			Transform3D(pose.basis, centre - pivot))
+		made.append([mesh, Transform3D(Basis.IDENTITY, pivot), material, str(piece["key"]), Vector3.UP * (axis if i == 0 else -axis),
+			pose.basis.z])
+	return made
+
+
+static func is_plan(path: String) -> bool:
+	return path.begins_with(PLAIN_FOLDER)
+
+
+static func plan_box(plan: Dictionary) -> AABB:
+	return AABB(_as_vec3(plan.get("low")), _as_vec3(plan.get("size")))
+
+
+static func plan_parts(plan: Dictionary, panes: Panes) -> Array[Array]:
+	var made: Array[Array] = []
+	var walls := plan.duplicate()
+	var rows: Array = []
+	for row_v: Variant in TypedRead.arr(plan, "placements"):
+		var row := TypedRead.dict_of(row_v)
+		if TypedRead.text(row, "part") == "door_leaf":
+			var turn := Basis(Vector3.UP, deg_to_rad(_as_float(row.get("yaw"))))
+			made.append_array(leaf_parts(plan, row, _as_vec3(row.get("size")), Transform3D(turn, _as_vec3(row.get("origin")))))
+		else:
+			rows.append(row)
+	walls["placements"] = rows
+	var pour := Pour.new(true)
+	_append_plan(walls, Vector3.ZERO, pour, pour, panes)
+	for key: String in pour.materials:
+		var mesh := pour.mesh_of(key)
+		if mesh.get_surface_count() > 0:
+			made.append([mesh, Transform3D.IDENTITY, pour.materials[key], ""])
+	return made
 
 
 static func _leaf_mesh(src: Dictionary, piece: Dictionary, size: Vector3, hinge_left: bool, pose: Transform3D) -> ArrayMesh:
