@@ -5,15 +5,16 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits batch processing"
+owner: "Mapedits"
 request_id: "0bb29a953856e9b73168ec617e9bed62"
 requested_at: "2026-11-18T22:42:17Z"
 covered_by: "FIX.791"
-stage: "in-progress"
-branch: "mapedit/1221-pkg-1221"
+implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+stage: "handed-over"
+branch: "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061"
 worktree: "mume3d-me1221pkg"
-stage_note: "Map-edit package 2026-12-21: edit written and reviewed, applied after 0.3.0, rides in the next shared bake"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221", "started": "2026-12-21T21:59:20Z"}
+stage_note: "map-edit package 2026-12-21, reviewed LAND"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061", "started": "2026-12-22T07:59:19Z"}
 ---
 
 # MAPEDIT.1005 — this cave to the east could be a bit bigger
