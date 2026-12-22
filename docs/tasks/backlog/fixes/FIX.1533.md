@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request
+
+The user in play, 2026-12-22, version 0.3.0, at Under the Bridge (11595), verbatim: "The exit north disappeared, it is covered bz the bridge" | Request | Room | Words | Picture | | --- | --- | --- | --- | | fcedda06da91aff3b030b51f07eef0e8 | 11595 | The exit north disappeared, it is covered bz the bridge | <keep>/finds/request-pictures/fcedda06da91aff3b030b51f07eef0e8.webp | Capture rooms: 11595 Done when: the north exit is visible and passable under the bridge.
