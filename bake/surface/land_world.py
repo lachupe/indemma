@@ -51,6 +51,7 @@ class Room(NamedTuple):
     desc: str = ''                 # the room's description (a bridge's words name the gorge under it: bake/surface/canyon_gorge.py)
     land: dict | None = None       # the land reading's (lc-3) entry, None for a room it never read
     sky: str = ''                  # the sky over the room (bake/inputs/sky.py: open, roofed, underground); '' for a room a test builds by hand
+    climbs: frozenset = frozenset()
 
 
 def verdict(room, field, default=None):
@@ -177,7 +178,8 @@ def load(map_path=None, readings_dir=READINGS):
         side = sides.get(key)
         rooms[i] = Room(i, key, raw['name'], raw['area'], raw['z'], {d: ts for d, ts in exs.items() if ts},
                         readings.get(key), side['sides'] if side else None, heights.get(key), raw.get('terrain'),
-                        raw.get('x'), raw.get('y'), raw.get('desc') or '', land.get(key), raw.get('sky') or '')
+                        raw.get('x'), raw.get('y'), raw.get('desc') or '', land.get(key), raw.get('sky') or '',
+                        frozenset(d for d in exs if 'CLIMB' in raw['xf'].get(d, ())))
     return rooms
 
 

@@ -345,6 +345,12 @@ class CanyonWall(unittest.TestCase):
         self.assertEqual(cs.canyon_wall_sides(rooms, self.member({"w": "wall"}, depth=cs.LAND_STEP), {}), {})
         self.assertEqual(cs.canyon_wall_sides(rooms, self.member({"w": "none", "s": "water"}), {}), {})
 
+    def test_a_crossings_bank_closes_its_side_over_lower_land(self):
+        rooms = {"1": room(1, 2, floor=0.0), "2": room(2, 2, floor=0.4)}
+        canyons = self.member({"e": "wall"})
+        canyons["1"][1]["crossing"] = [8, 9]
+        self.assertEqual(cs.canyon_wall_sides(rooms, canyons, {"1": {"e": {"2"}}}), {"1": {"e"}})
+
     def test_the_wall_closes_both_rooms_on_land_that_reads_flat_at_the_edge(self):
         rooms = {"1": room(1, 2, sides="STSS"), "2": room(2, 2, floor=6.0, sides="SSST")}
         rooms["1"]["side_facts"] = {"e": ["up", 10.0, -0.7]}        # the probe on the lip against the lip: not held

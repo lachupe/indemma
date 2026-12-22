@@ -29,6 +29,10 @@ falls    a fall cell in no chain is no body (FIX.493, the user, 2026-11-13: "The
          a whole room behind it. If there is a DROP in height right after room edge in that direction - this is enough!"), nor is a
          chain whose members are all deathtraps: a deathtrap draws no bed, no walls, no plate; the room stepping into it owns the drop
          (bake/side_plan/side_facts.py death_facts()). A deathtrap stays a fall cell of a chain that has rooms of its own (the Canyon 6587).
+crossing `crossing` of a member's row: the rooms outside the body a walked path goes on to (FIX.1400, ADR 0451), where the path comes in
+         and leaves again: two or more ways of its own, or one each in a body of exactly two rooms that walk to each other. A way is a
+         compass exit open both ways, no climb, to a dry room on the land. A river member, a fall cell, a one-way drop is none. The
+         solve (landform_field.canyon_sinks()) and the planes (canyon_planes) read it.
 gorge    a memberless body (gorges()): a deck spanning no member whose words name a cut or a river under it is a gorge of its own,
          its axis across the span (bake/surface/canyon_gorge.py: the surface places it, the planes draw its walls, the river runs on its bed).
 """
@@ -219,6 +223,27 @@ def _walls(room, chain, rooms, at, verdict_only, bank=None, opens=()):
     return out
 
 
+def _walked(room):
+    return {t for letter in STEP if letter not in room.climbs for t in room.exs.get(letter, ())}
+
+
+def _dry(room):
+    return room.terrain not in WATER_TERRAINS and not _deathtrap(room)
+
+
+def crossings(chain, falls, rooms, surface=None):
+    def way(a, b):
+        return b in _walked(rooms[a]) and b in rooms and a in _walked(rooms[b])
+
+    inside = set(chain)
+    ways = {i: sorted(b for b in _walked(rooms[i]) if b not in inside and way(i, b) and b not in falls and _dry(rooms[b])
+                      and (surface is None or str(b) in surface))
+            for i in chain if i not in falls and _dry(rooms[i])}
+    if len(chain) == 2 and all(ways.get(i) for i in chain) and way(*chain) and len(set().union(*ways.values())) >= 2:
+        return ways
+    return {i: found for i, found in ways.items() if len(found) >= 2}
+
+
 def trenches(rooms, facts, h_rel, bridges=(), surface=None, open_sides=None, not_canyon=()):
     """[{"members", "floors", "rims", "rim_sides", "axis", "ends", "rooms", "depth_m", "bridges"}] ordered by first room. `members`
     includes the floors (the fall cells). `bridges` (the rooms drawn as a bridge or a deck): never a member or a fall cell, whatever its
@@ -306,6 +331,7 @@ def trenches(rooms, facts, h_rel, bridges=(), surface=None, open_sides=None, not
                     axis.append([a, b])
                     queue.append(b)
         per = {}
+        crossed = crossings(chain, floors, rooms, surface)
         for i in chain:
             room, fall = rooms[i], i in floors
             form = _form(facts, room)
@@ -318,6 +344,8 @@ def trenches(rooms, facts, h_rel, bridges=(), surface=None, open_sides=None, not
                            'overhang': bool(lexicon.canyon_word('overhang').search(words_of(room))),
                            'material': 'earth' if bank == 'earth' else land_rock(room) or 'rock',
                            'bank': bank}
+            if i in crossed:
+                per[str(i)]['crossing'] = crossed[i]
         rim_sides = {}
         for i in rim:
             r = rooms[i]

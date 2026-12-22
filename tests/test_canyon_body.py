@@ -286,6 +286,154 @@ class Solve(unittest.TestCase):
         self.assertIn(('f2', 'c2', 4.6, lf.FACE_WEIGHT), lf.canyon_rows(pairs, height))
 
 
+class CrossingWays(unittest.TestCase):
+    def rows(self, rooms, member, **settings):
+        return {i: row.get('crossing') for i, row in body_of(land_compile.compile_world(rooms, **settings), member)['rooms'].items()}
+
+    def path(self, extra=None, links=((1, 'n', 2), (2, 'n', 3))):
+        return world({1: ('Greenway', 'plain', 0, 0), 2: ('Greenway in a Gorge', 'ravine', 0, 1), 3: ('Greenway', 'plain', 0, 2)}, list(links), extra)
+
+    def test_a_path_in_and_out_is_a_crossing(self):
+        self.assertEqual(self.rows(self.path(), 2), {'2': [1, 3]})
+
+    def test_one_way_in_is_a_destination(self):
+        self.assertEqual(self.rows(self.path(links=[(1, 'n', 2)]), 2), {'2': None})
+
+    def test_a_one_way_drop_and_a_climb_are_no_way(self):
+        rooms = self.path()
+        rooms[2] = rooms[2]._replace(exs={'s': (1,)})
+        self.assertEqual(self.rows(rooms, 2), {'2': None})
+        for climbing, letter in ((2, 'n'), (3, 's')):
+            rooms = self.path()
+            rooms[climbing] = rooms[climbing]._replace(climbs=frozenset(letter))
+            self.assertEqual(self.rows(rooms, 2), {'2': None})
+
+    def test_water_and_rooms_off_the_land_are_no_way(self):
+        self.assertEqual(self.rows(self.path({3: {'terrain': 'WATER'}}), 2), {'2': None})
+        self.assertEqual(self.rows(self.path({3: {'deathtrap': True}}), 2), {'2': None})
+        self.assertEqual(self.rows(self.path(), 2, surface={'1', '2'}), {'2': None})
+
+    def test_a_river_member_is_no_crossing_and_a_stated_dry_one_is(self):
+        rooms = self.path({2: {'terrain': 'SHALLOW'}})
+        self.assertEqual(self.rows(rooms, 2), {'2': None})
+        laid, record = land_compile.dry_laid(rooms, {'natural': {'2': 'FIELD'}, 'dry_beds': ['2']})
+        self.assertIn('2', record)
+        self.assertEqual(self.rows(laid, 2), {'2': [1, 3]})
+
+    def test_two_rooms_with_a_way_each_are_crossed_together(self):
+        rooms = world({1: ('Road', 'plain', 0, 0), 2: ('Road in a Gully', 'ravine', 1, 0), 3: ('Road in a Gully', 'ravine', 2, 0),
+                       4: ('Road', 'plain', 3, 0)}, [(1, 'e', 2), (2, 'e', 3), (3, 'e', 4)])
+        self.assertEqual(self.rows(rooms, 2), {'2': [1], '3': [4]})
+
+    def test_a_path_along_a_longer_canyon_is_no_crossing(self):
+        rooms = world({i: ('Road' if i in (1, 5) else 'Road in a Canyon', 'plain' if i in (1, 5) else 'ravine', i, 0) for i in range(1, 6)},
+                      [(i, 'e', i + 1) for i in range(1, 5)])
+        self.assertEqual(self.rows(rooms, 3), {'2': None, '3': None, '4': None})
+
+
+class CrossingDip(unittest.TestCase):
+    def made(self, count, ways, depth=10.0, rim=10.0):
+        members = ['%d' % (100 + k) for k in range(count)]
+        rooms, edges, height, limits = {}, {}, {}, []
+        for k, c in enumerate(members):
+            rooms[c] = {'depth': depth, 'walls': {'n': 'wall', 's': 'wall'}}
+            edges[c] = {'n': {'edge': 'face', 'nb': '2' + c}, 's': {'edge': 'face', 'nb': '3' + c}}
+            for letter, step in (('w', -1), ('e', 1)):
+                if 0 <= k + step < count:
+                    edges[c][letter] = {'edge': 'walk', 'to': [members[k + step]]}
+            height.update({c: rim, '2' + c: rim, '3' + c: rim})
+            if k:
+                limits.append((members[k - 1], c, STEP_MAX))
+        for c, outside in ways.items():
+            if outside:
+                rooms[c]['crossing'] = sorted(outside)
+            for j, level in outside.items():
+                height[j] = level
+                limits.append((c, j, STEP_MAX))
+        return land([{'members': members, 'floors': [], 'rooms': rooms}], edges), height, limits
+
+    def sunk(self, the_land, height, limits, least=None, rises=()):
+        before = dict(height)
+
+        def clamp(_more):
+            solver.clamp_steps(height, lf.canyon_clamps(limits, the_land, lambda a, b: (False, False)))
+        lf.sink_canyons(height, the_land, set(height), set(), clamp, least, rises=rises, limits=limits)
+        for i in set(height) - set(lf.canyon_rooms(the_land)):
+            self.assertEqual(height[i], before[i])
+        self.assertEqual(lf.walks_broken(before, height, the_land, limits), [])
+        self.assertEqual(lf.crossings_deepest(height, the_land), [])
+        return height
+
+    def test_one_room_dips_by_the_set_amount(self):
+        height = self.sunk(*self.made(1, {'100': {'8': 10.0, '9': 10.0}}))
+        self.assertAlmostEqual(height['100'], 10.0 - lf.CROSSING_DIP)
+
+    def test_two_rooms_dip_together(self):
+        height = self.sunk(*self.made(2, {'100': {'8': 10.0}, '101': {'9': 10.0}}))
+        self.assertAlmostEqual(height['100'], 10.0 - lf.CROSSING_DIP)
+        self.assertAlmostEqual(height['101'], 10.0 - lf.CROSSING_DIP)
+
+    def test_a_longer_canyon_ramps_down_from_its_crossing_to_its_depth(self):
+        the_land, height, limits = self.made(6, {'100': {'8': 10.0, '9': 10.0}})
+        self.sunk(the_land, height, limits)
+        self.assertAlmostEqual(height['100'], 10.0 - lf.CROSSING_DIP)
+        self.assertLessEqual(height['105'], 0.0 + lf.CANYON_TOLERANCE)
+        for a, b, limit in limits:
+            self.assertLessEqual(abs(height[a] - height[b]), limit + 0.01)
+
+    def test_both_walks_keep_their_limit_where_the_path_climbs_through(self):
+        height = self.sunk(*self.made(1, {'100': {'8': 12.2, '9': 8.0}}))
+        self.assertAlmostEqual(height['100'], 12.2 - STEP_MAX)
+
+    def test_a_quarry_with_one_way_in_keeps_its_depth(self):
+        the_land, height, limits = self.made(1, {'100': {}})
+        height['8'] = 10.0
+        self.sunk(the_land, height, limits + [('100', '8', STEP_MAX)])
+        self.assertAlmostEqual(height['100'], 0.0)
+
+    def test_a_shallow_canyon_is_never_shallower_than_its_crossing(self):
+        height = self.sunk(*self.made(3, {'100': {'8': 10.0, '9': 10.0}}, depth=0.5))
+        self.assertGreaterEqual(height['100'], min(height['101'], height['102']) - 1e-6)
+
+    def test_words_of_a_lower_room_do_not_pull_the_crossing_under_it(self):
+        the_land, height, limits = self.made(3, {'100': {'8': 10.0, '9': 10.0}})
+        self.sunk(the_land, height, limits, rises=[('100', '101')])
+        self.assertAlmostEqual(height['100'], 10.0 - lf.CROSSING_DIP)
+
+    def test_it_never_sinks_under_the_water_beside_it(self):
+        height = self.sunk(*self.made(1, {'100': {'8': 10.0, '9': 10.0}}), least={'100': 9.6})
+        self.assertAlmostEqual(height['100'], 9.6)
+
+    def test_a_deck_over_it_wins_over_the_dip(self):
+        from bake.land.settle import BRIDGE_CLEARANCE
+        the_land, height, limits = self.made(1, {'100': {'8': 10.0, '9': 10.0}})
+        the_land.canyons[0].update(spans={'7': ['100']}, banks={'7': ['2100', '3100']})
+        height['7'] = 10.0
+        self.sunk(the_land, height, limits)
+        self.assertLessEqual(height['100'], 10.0 - BRIDGE_CLEARANCE + 1e-6)
+
+    def test_a_body_with_no_wall_sinks_nothing(self):
+        the_land, height, limits = self.made(1, {'100': {'8': 10.0, '9': 10.0}})
+        the_land.canyons[0]['rooms']['100']['walls'] = {'n': 'none', 's': 'none'}
+        self.sunk(the_land, height, limits)
+        self.assertEqual(height['100'], 10.0)
+
+    def test_a_walk_pushed_over_its_limit_fails_the_bake(self):
+        from bake.verification.checks import verify_canyon_walks
+        the_land, height, limits = self.made(1, {'100': {'8': 10.0, '9': 10.0}})
+        before = dict(height)
+        height['100'] = 5.0
+        broken = lf.walks_broken(before, height, the_land, limits)
+        self.assertEqual({(a, b) for a, b, *_ in broken}, {('100', '8'), ('100', '9')})
+        verdicts = []
+
+        def expect(ok, line, check, count=None):
+            verdicts.append((ok, check, count))
+        for rows in ([], broken):
+            verify_canyon_walks({'heights': {'canyons': {'by_window': {'a': {'walks_broken': rows, 'crossings_deepest': []}}}}}, expect)
+        self.assertEqual(verdicts, [(True, 'canyon_walks', 0), (False, 'canyon_walks', 2)])
+
+
 class SlopeWords(unittest.TestCase):
     # bake/land/room_heights.py slope_cues(): a sentence naming one direction says its slope; one naming more under a slope's verb is read
     # clause by clause; a view (SEEN) says nothing of the ground

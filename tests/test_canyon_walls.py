@@ -195,6 +195,36 @@ class CanyonStep(unittest.TestCase):
         along = cp._tube(ctx.C.corridor_records[1]["seg"], 0, 0, ctx.H, ctx.W)
         self.assertTrue(np.all(np.isin(ctx.canyon_part[along & held], (af.BED,))))
 
+    def crossed(self, across_floor, depth=6.0, crossing=("8", "9")):
+        rows = {"1": dict(row(depth, 2.0, {"n": "exit", "e": "wall", "w": "wall", "s": "exit"}), **({"crossing": list(crossing)} if crossing else {}))}
+        ctx = window({"1": (2, 7, 10.0)}, {"8": (2, 8, 11.0), "9": (2, 6, 11.0), "10": (3, 7, across_floor)}, rows, [])
+        c, r = point(2, 7)
+        half = FINE // 2 - 2
+        k = ctx.C.plate_index["1"]
+        ctx.owner[r - half:r + half + 1, c - half:c + half + 1] = k
+        ctx.core_all = ctx.owner == k
+        ctx.core_room = {"1": ctx.owner == k}
+        ctx.core_box = {"1": (c - half, c + half + 1, r - half, r + half + 1)}
+        cp.canyon_step(ctx)
+        v, p = across(ctx, 7)
+        return ctx, [v[k] for k in range(c, len(p)) if p[k] == af.LIP and ctx.cellx[0, k] == 2]
+
+    def test_a_crossing_has_a_storey_of_bank_over_lower_land_across(self):
+        from bake.shared.grid import STEEP_MIN
+        self.assertTrue(np.allclose(self.crossed(11.0)[1], 10.0 + STEEP_MIN))
+        self.assertTrue(np.allclose(self.crossed(20.0)[1], 20.0))
+        self.assertTrue(np.allclose(self.crossed(11.0, depth=3.0)[1], 13.0))
+        self.assertTrue(np.allclose(self.crossed(11.0, crossing=())[1], 11.0))
+
+    def test_no_stand_or_core_of_a_crossing_lies_in_its_bank(self):
+        ctx, _lips = self.crossed(11.0)
+        c0, c1, r0, r1 = ctx.core_box["1"]
+        self.assertGreaterEqual(min(c1 - c0, r1 - r0), 2)
+        self.assertTrue(np.all(ctx.canyon_part[r0:r1, c0:c1] <= af.BED))
+        for held in (ctx.owner == ctx.C.plate_index["1"], ctx.core_all, ctx.core_room["1"]):
+            self.assertTrue(held.any())
+            self.assertFalse((held & (ctx.canyon_part > af.BED)).any())
+
     def test_a_gorge_under_a_deck_has_a_bed_walls_to_the_land_and_free_ends(self):
         # a body with no members (bake/surface/canyon_gorge.py): the deck 9 at (2, 7) between its banks 10 and 11, the gorge's axis across the
         # span from (2, 8.5) to (2, 5.5), its bed at 10, the land at 20

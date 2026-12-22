@@ -41,11 +41,20 @@ The canyons (FEAT.227 round R1; storage-notes canyons/canyon-design-2026-11-12.m
   - never under the water beside it (`least`: the solve's water rooms beside the member), at most CANYON_SINK_MOST x its depth
     (counted: canyons_beyond); a river member of the channel takes no sink (the water is the bed, cut after the sink);
   - a deck spans its member (the body's `spans`, a deck over the member's cell): the member stands at least settle.BRIDGE_CLEARANCE
-    under the deck (where the solve stands it, else under its banks, where the settle stands it); the deck never moves for it.
+    under the deck (where the solve stands it, else under its banks, where the settle stands it); the deck never moves for it;
+  - a crossing (the member row's `crossing`, land_trench.crossings(): a walked path comes in and leaves again) of a body with a wall goes
+    down some, not by the canyon's depth (the user, ADR 0451: "drop the height by some, but not awfully much"; "It shouldn't be the
+    deepest room of the canyon for sure"): CROSSING_DIP under its lowest way, never so far that a walk out of it passes its limit,
+    never under the lowest other member nor the water beside it; no wall, join or slope word sinks it further, a deck over it does.
+    It ramps to its ways, and the canyon's other members ramp down from it. The body's other rooms stay as deep as their words;
+  - no walk within its limit before the sink stands over it after, but a walk out of a walled member that is no crossing
+    (walks_broken(), the bake's check canyon_walks).
     lf.canyon_rooms(land)                # {room id: (body index, member row)} of every canyon member (fall cells included)
     lf.canyon_inputs(land)               # the surface's {"canyon_members", "canyon_gorges"}
     lf.canyon_sinks(height, land, members=ids, skip=channel, solved=solved, least=least)    # {room id: sink >= 0}
     lf.sink_canyons(height, land, ids, skip, clamp, least)   # room_heights(): sink, clamp (the outside held), sink again
+    lf.crossings(land)                   # {room id: [its ways]} of the crossings that dip
+    lf.canyon_rim(across, bed, depth, crossing)   # the level a wall stands to (canyon_planes draws it, closed_sides reads it)
     lf.canyon_pairs(land, members)       # [(rim, member, depth)] of the walled sides to a room across (the story's rows)
     lf.canyon_rows(pairs, height)        # the story's inequalities keeping each standing canyon wall standing
     lf.canyons_short(height, land, members)   # [(rim | None, member, asked, got)] of walls standing less than their depth
@@ -55,6 +64,8 @@ import gzip
 import json
 import os
 from typing import NamedTuple
+
+import numpy as np
 
 from bake.shared import dry_ground, solver
 from bake.shared.common import PROJECT
@@ -79,6 +90,7 @@ TOP_ROLES = ("summit",)
 
 CANYON_SINK_MOST = 2.0      # a member sinks at most twice its depth under the solve (the words and the terrain map disagree: counted)
 CANYON_TOLERANCE = 0.05     # a wall within this of its depth stands
+CROSSING_DIP = 1.0
 SLOPE_LEAST = 0.5           # units a canyon member its words say stands lower than the next along the line sinks under it at least
 
 
@@ -365,6 +377,21 @@ def fall_cells(land):
     return {i for t in land.canyons for i in t["floors"]}
 
 
+def _walled(row):
+    return float((row or {}).get("depth") or 0.0) > 0 and "wall" in ((row or {}).get("walls") or {}).values()
+
+
+def crossings(land):
+    return {i: _ids(row["crossing"]) for t in land.canyons if any(map(_walled, (t.get("rooms") or {}).values()))
+            for i, row in (t.get("rooms") or {}).items() if row.get("crossing")}
+
+
+def canyon_rim(across, bed, depth, crossing):
+    if across is None:
+        return bed + depth
+    return np.maximum(across, bed + np.minimum(depth, STEEP_MIN)) if crossing else across
+
+
 def canyon_inputs(land):
     """The surface's inputs of the canyons (world_bake.py; FEAT.227 R2): `canyon_members` (their water a canyon's, their fall cells
     among them) and `canyon_gorges` (the memberless bodies under a deck: bake/surface/canyon_gorge.py places them)."""
@@ -408,14 +435,26 @@ def _canyon_rules(land, known, skip):
     return out
 
 
-def canyon_sinks(height, land, members=None, skip=(), step_max=STEP_MAX, sink_most=CANYON_SINK_MOST, solved=None, least=None, rises=()):
+def _ways_out(land, limits):
+    inside, falls = canyon_rooms(land), fall_cells(land)
+    out = {}
+    for a, b, limit in limits:
+        if (a in inside) != (b in inside) and a not in falls and b not in falls:
+            member, outside = (a, b) if a in inside else (b, a)
+            out.setdefault(member, []).append((outside, limit))
+    return out
+
+
+def canyon_sinks(height, land, members=None, skip=(), step_max=STEP_MAX, sink_most=CANYON_SINK_MOST, solved=None, least=None, rises=(),
+                 limits=()):
     """{room id: sink >= 0} that makes every canyon follow the rules of the module text over `height` ({room id: height}). `members`:
     the rooms the solve stands; `skip`: rooms that take no sink (the river channel); `solved`: the solve before any sink (the free
     sides' land and CANYON_SINK_MOST are measured from it); `least` {room: lowest height} (the water beside a member). A deck over a
     member (the body's `spans`) stands at least settle.BRIDGE_CLEARANCE over it: the member sinks under it, the deck stays. `rises`
     [(lower, upper)]: the exits whose words or flags say which end stands higher (the solve's wanted steps, slope_rises()): between two
     members joined along the line the lower sinks to at least SLOPE_LEAST under the upper (each member's own depth under its rim must
-    never turn the canyon's floor against its words: 115325 "slopes up to the north and down to the south")."""
+    never turn the canyon's floor against its words: 115325 "slopes up to the north and down to the south").
+    `limits` [(a, b, limit)]: the solve's walks, which a crossing's dip keeps."""
     from bake.land.settle import BRIDGE_CLEARANCE
     known = set(height) if members is None else set(members) & set(height)
     skip = set(skip)
@@ -425,25 +464,44 @@ def canyon_sinks(height, land, members=None, skip=(), step_max=STEP_MAX, sink_mo
     rules = _canyon_rules(land, known, skip)
     along = {frozenset(p) for _walls, joins, _decks in rules for p in joins}
     rises = [(lo, hi) for lo, hi in rises if frozenset((lo, hi)) in along and lo not in skip]
-    rises = [(lo, hi) for lo, hi in rises if (hi, lo) not in set(rises)]       # words both ways say nothing
+    rises = [(lo, hi) for lo, hi in rises if (hi, lo) not in set(rises)]
+    ways = {i: [j for j in js if j in height] for i, js in crossings(land).items() if i in known and i not in skip}
+    rises = [(lo, hi) for lo, hi in rises if lo not in ways or hi in ways]
+    walks = _ways_out(land, limits) if ways else {}
+    others = {i: [m for m in t["members"] if m in known and m not in ways] for t in land.canyons for i in t["members"] if i in ways}
+
+    def lowest(i):
+        low = least.get(i, -1e9)
+        if i not in ways:
+            return low
+        return max([low, min((h[m] for m in others[i]), default=-1e9)] + [height[j] - limit for j, limit in walks.get(i, ()) if j in height])
+
     for _ in range(ROUNDS):
         moved = False
         for walls, joins, decks in rules:
-            for at, i in decks:                      # the deck's clearance: the member under it, never the deck over it
+            for at, i in decks:
                 need = max(min(height[d] for d in at) - BRIDGE_CLEARANCE, least.get(i, -1e9))
                 if h[i] > need + 1e-9:
                     h[i], moved = need, True
-            for i, j, depth in walls:                # the wall: the member its depth under the rim (the room across, else its own land)
+            for i, j, depth in walls:
+                if i in ways:
+                    continue
                 rim = height[j] if j is not None else solved.get(i, height[i])
-                need = max(rim - depth, solved.get(i, height[i]) - sink_most * depth, least.get(i, -1e9))
+                need = max(rim - depth, solved.get(i, height[i]) - sink_most * depth, lowest(i))
                 if h[i] > need + 1e-9:
                     h[i], moved = need, True
-            for a, b in joins:                       # smooth inside: no step steeper than the solve's or than STEP_MAX
-                need = max(h[b] + max(step_max, solved.get(a, height[a]) - solved.get(b, height[b])), least.get(a, -1e9))
+            for a, b in joins:
+                if a in ways and b not in ways:
+                    continue
+                need = max(h[b] + max(step_max, solved.get(a, height[a]) - solved.get(b, height[b])), lowest(a))
                 if h[a] > need + 1e-9:
                     h[a], moved = need, True
-        for lo, hi in rises:                         # the floor slopes the way its words say along the line (lowered, never raised)
-            need = max(h[hi] - SLOPE_LEAST, least.get(lo, -1e9))
+        for i, outside in ways.items():
+            need = max(min((height[j] for j in outside), default=h[i]) - CROSSING_DIP, lowest(i))
+            if outside and h[i] > need + 1e-9:
+                h[i], moved = need, True
+        for lo, hi in rises:
+            need = max(h[hi] - SLOPE_LEAST, lowest(lo))
             if h[lo] > need + 1e-9:
                 h[lo], moved = need, True
         if not moved:
@@ -457,19 +515,19 @@ def slope_rises(neighbours, inside):
     return sorted({(i, j) if t > 0 else (j, i) for i, row in neighbours.items() if i in inside for j, t, _w in row if j in inside and t})
 
 
-def sink_canyons(height, land, members, skip, clamp, least=None, rounds=FACE_ROUNDS, rises=()):
+def sink_canyons(height, land, members, skip, clamp, least=None, rounds=FACE_ROUNDS, rises=(), limits=()):
     """The canyons sunk into `height` (in place) and held by `clamp(sinks)` (which holds the rooms outside the bodies and clamps the walks
     to their limits: the bed ramps up to an exit, the plain stays): sunk again over what the clamps left, until nothing more sinks.
     Returns {room id: the sink in all}."""
     solved, total = dict(height), {}
     for k in range(rounds + 1):
-        more = canyon_sinks(height, land, members=members, skip=skip, solved=solved, least=least, rises=rises)
+        more = canyon_sinks(height, land, members=members, skip=skip, solved=solved, least=least, rises=rises, limits=limits)
         if k and not more:
             break
         for i, amount in more.items():
             height[i] -= amount
         clamp(more)
-        for i, low in (least or {}).items():           # the clamps between two members never take one under its water
+        for i, low in (least or {}).items():
             if i in height and height[i] < low:
                 height[i] = low
     inside = canyon_rooms(land)
@@ -480,20 +538,22 @@ def sink_canyons(height, land, members, skip, clamp, least=None, rounds=FACE_ROU
 
 
 def walled_members(land):
-    """{room id} of every canyon member with a walled side (its depth > 0): the members whose depth the words give and the solve keeps."""
-    return {i for t in land.canyons for i in t["members"]
-            if float(((t.get("rooms") or {}).get(i) or {}).get("depth") or 0.0) > 0
-            and any(kind == "wall" for kind in ((((t.get("rooms") or {}).get(i) or {}).get("walls")) or {}).values())}
+    """{room id} of every canyon member with a walled side (its depth > 0) that is no crossing: the members whose depth the words give and the
+    solve keeps. A crossing under a deck is one: the deck's clearance keeps it down."""
+    spanned = {i for t in land.canyons for under in (t.get("spans") or {}).values() for i in under}
+    dipping = set(crossings(land)) - spanned
+    return {i for t in land.canyons for i in t["members"] if _walled((t.get("rooms") or {}).get(i)) and i not in dipping}
 
 
 def canyon_clamps(limits, land, held):
     """The solve's clamps [(a, b, limit, held_a, held_b)] for the canyons: a step between a canyon member and a room outside holds the room
     outside (the plain stays); where the member is walled it holds the member too (the canyon wins, the user 2026-11-12: a canyon is as
-    deep as its words, the exit becomes a notch or steps cut in the wall: canyon_steps() counts them), a member with no wall ramps up to
-    it; a step into a fall cell (a deathtrap) is no walk and has no clamp; a step between two members keeps `held(a, b)`'s (held_a,
-    held_b). A step with no member at either end is no canyon's: never clamped again here (the sink moves only its members; a re-clamp of
+    deep as its words, the exit becomes a notch or steps cut in the wall: canyon_steps() counts them), a member with no wall, and a crossing,
+    ramps up to it; a step into a fall cell (a deathtrap) is no walk and has no clamp; a step between two members keeps `held(a, b)`'s (held_a,
+    held_b), and a crossing is held against a member that is none, which ramps down from it. A step with no member at either end is no
+    canyon's: never clamped again here (the sink moves only its members; a re-clamp of
     every walk of the map with the canyon's holds let the hills' lifts go: the Dangerous Climb massif 8250-8257 fell 20 to 24, HS.2)."""
-    inside, falls, walled = canyon_rooms(land), fall_cells(land), walled_members(land)
+    inside, falls, walled, crossed = canyon_rooms(land), fall_cells(land), walled_members(land), crossings(land)
     out = []
     for a, b, limit in limits:
         if (a in falls) != (b in falls):
@@ -504,7 +564,8 @@ def canyon_clamps(limits, land, held):
         if ia != ib:
             out.append((a, b, limit, not ia or a in walled, not ib or b in walled))
         else:
-            out.append((a, b, limit) + tuple(held(a, b)))
+            held_a, held_b = held(a, b)
+            out.append((a, b, limit, held_a or (a in crossed and b not in crossed), held_b or (b in crossed and a not in crossed)))
     return out
 
 
@@ -520,6 +581,30 @@ def canyon_steps(height, land, limits):
         if member in walled and abs(height[a] - height[b]) > limit + 0.01:
             out.append((member, outside, round(height[outside] - height[member], 2), limit))
     return out
+
+
+def walks_broken(before, height, land, limits):
+    inside, falls, crossed = canyon_rooms(land), fall_cells(land), crossings(land)
+    kept_deep = {frozenset(row[:2]) for row in canyon_steps(height, land, limits)}
+    bodies = {inside[i][0] for i in crossed}
+    out = []
+    for a, b, limit in limits:
+        if a not in before or b not in before or not (a in inside or b in inside) or (a in falls) != (b in falls) or frozenset((a, b)) in kept_deep:
+            continue
+        was, now = abs(before[a] - before[b]), abs(height[a] - height[b])
+        if was <= limit + 0.01 < now:
+            out.append((a, b, round(was, 2), round(now, 2), limit, any(i in inside and inside[i][0] in bodies for i in (a, b))))
+    return out
+
+
+def crossings_deepest(height, land):
+    crossed = crossings(land)
+    out = []
+    for i in crossed:
+        others = [height[m] for t in land.canyons if i in t["members"] for m in t["members"] if m in height and m not in crossed]
+        if i in height and others and height[i] < min(others) - 0.01:
+            out.append(i)
+    return sorted(out, key=int)
 
 
 def canyon_pairs(land, members=None):
@@ -538,12 +623,14 @@ def canyon_rows(pairs, height, weight=FACE_WEIGHT, tolerance=CANYON_TOLERANCE):
 
 def canyons_short(height, land, members=None, solved=None, tolerance=CANYON_TOLERANCE):
     """[(rim | None, member, depth asked, depth got)] of every canyon wall standing less than its depth in `height` (a free side measured
-    against `solved`, the member's own floor before the sink)."""
+    against `solved`, the member's own floor before the sink); a crossing's walls ask no depth of its floor."""
     known = set(height) if members is None else set(members) & set(height)
-    solved = solved or {}
+    solved, crossed = solved or {}, crossings(land)
     out = []
     for walls, *_ in _canyon_rules(land, known, ()):
         for i, j, d in walls:
+            if i in crossed:
+                continue
             rim = height[j] if j is not None else solved.get(i)
             if rim is not None and rim - height[i] < d - tolerance:
                 out.append((j, i, d, round(rim - height[i], 2)))
@@ -556,16 +643,17 @@ def room_canyons(height, land, ids, watery, neighbours, limits, held, skip, clam
     `limits` with `held(a, b)` for the steps outside, run by `clamp_steps(clamps)`. Returns the state canyon_census() reports."""
     inside = canyon_rooms(land)
     if not inside:
-        return {"sinks": {}, "least": {}, "before": {}, "steps": []}
+        return {"sinks": {}, "least": {}, "before": {}, "steps": [], "broken": []}
     before = dict(height)
     least = {i: max(height[j] for j, _, _ in neighbours[i] if watery.get(j)) for i in inside
              if i in height and any(watery.get(j) for j, _, _ in neighbours.get(i, ()))}
     sinks = sink_canyons(height, land, ids, skip, lambda _more: clamp_steps(canyon_clamps(limits, land, held)), least,
-                         rises=slope_rises(neighbours, inside))
-    for i in (first or {}):          # the first solve's copy (the land outside the knowledge layer's areas) takes the same move
+                         rises=slope_rises(neighbours, inside), limits=limits)
+    for i in (first or {}):
         if i in before and i in height:
             first[i] += height[i] - before[i]
-    return {"sinks": sinks, "least": least, "before": before, "steps": canyon_steps(height, land, limits)}
+    return {"sinks": sinks, "least": least, "before": before, "steps": canyon_steps(height, land, limits),
+            "broken": walks_broken(before, height, land, limits)}
 
 
 def canyon_census(state, height, land, ids, channel):
@@ -575,12 +663,14 @@ def canyon_census(state, height, land, ids, channel):
     members = set(ids)
     short = canyons_short(height, land, members=ids, solved=state["before"])
     sinks = sorted(state["sinks"].values())
-    least, steps = state["least"], state.get("steps") or []
+    least, steps, broken = state["least"], state.get("steps") or [], state.get("broken") or []
+    crossed = [i for i in crossings(land) if i in members]
     state.clear()
     state.update({"bodies": len(land.canyons), "members": sum(1 for i in inside if i in members), "sunk": len(sinks),
                   "sink": {"median": round(sinks[len(sinks) // 2], 2) if sinks else 0, "max": round(sinks[-1], 2) if sinks else 0},
                   "in_the_channel": sum(1 for i in inside if i in channel), "by_water": len(least), "walls_short": len(short),
-                  "short": short[:200], "exit_steps": len(steps), "steps": steps[:200]})
+                  "short": short[:200], "exit_steps": len(steps), "steps": steps[:200],
+                  "crossings": len(crossed), "crossings_deepest": crossings_deepest(height, land), "walks_broken": broken})
     return state
 
 

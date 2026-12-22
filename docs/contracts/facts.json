@@ -9334,6 +9334,29 @@
    "state": "open"
   },
   {
+   "id": "land.canyon_floor",
+   "sees": "how deep a canyon's room lies: as deep as its words under its rim, but a room where a walked path crosses goes down some only (one unit under the path's lower room, CROSSING_DIP, to be seen by the user), is never the canyon's deepest room, and has a bank of a storey beside it where the land across is lower",
+   "stage": "3 bake Python",
+   "owner": "bake/land/landform_field.py:canyon_sinks",
+   "record": "landform_groups.json trench[].rooms[].crossing (the path's rooms outside, bake/surface/land_trench.py crossings()) and depth; world.json heights.canyons walks_broken; heights.json rooms[].floor",
+   "readers": [
+    "bake/land/room_heights.py:room_heights",
+    "bake/planes/canyon_planes.py:canyon_step",
+    "bake/side_plan/closed_sides.py:canyon_wall_sides",
+    "bake/verification/checks.py:verify_canyon_walks"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_canyon_body.py",
+    "tests/test_canyon_walls.py",
+    "tests/test_closed_sides.py"
+   ],
+   "drawn_check": "bake/verification/checks.py canyon_walks (no walk of a crossed canyon stands over its limit that was within it before the sink). After baking look at 120469 and at 6246 with 6247.",
+   "ticket": "FIX.1400; ADR 0451 (the user, 2026-12-21: \"drop the height by some, but not awfully much\")",
+   "state": "open"
+  },
+  {
    "id": "world.gzip",
    "sees": "the same world JSON text gives the same gzip bytes from a given writer. The header has zero modification time and no filename. Python writers use the shared gzip writer. Godot's gzip compression already uses zlib's zero-time, nameless header.",
    "stage": "world files",
