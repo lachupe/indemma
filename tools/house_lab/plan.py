@@ -86,6 +86,7 @@ class Fixture:
     roof_form: str = "gable"
     roof_high: str = ""
     roof_span: Fraction = P.CELL
+    roof_bands: tuple[Fraction, ...] = ()
     porch: str = ""
     chimney: tuple[Fraction, Fraction] | None = None
     detail: tuple[str, Fraction] | None = None
@@ -199,6 +200,14 @@ def jetty_steps(fixture: Fixture) -> dict[int, Fraction]:
         total += P.jetty_size(m, word)
         out[storey] = total
     return out
+
+
+BAY_REACH = P.q("0.3")
+
+
+def _bay_room(fixture: Fixture) -> bool:
+    steps = jetty_steps(fixture)
+    return not steps or all(allow >= max(steps.values()) + BAY_REACH + 1 for _, allow in fixture.reach)
 
 
 def jettied(fixture: Fixture) -> tuple[Room, ...]:
@@ -654,7 +663,7 @@ def _window_dressing(b: Builder, line, key: str, t0: float, t1: float, c0: float
     elif style == "bay":
         w = c1 - c0
         h = head - sill
-        out = 0.24 if not touching and not any(w_ != "none" for w_ in b.fixture.jetty) else 0.08
+        out = 0.24 if not touching and _bay_room(b.fixture) else 0.08
         if not touching and out > 0.1:
             b.box_on_run(line, f"{key}/bay-sill", "window_sill", "detail", "walls", src, c0 - 0.12, c1 + 0.12,
                          0.0, out + 0.04, base + max(0.0, sill - 0.18), base + sill, storey=storey, material="timber", colour=fcol)

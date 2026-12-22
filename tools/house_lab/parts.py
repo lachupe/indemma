@@ -96,6 +96,7 @@ COVERINGS: dict[str, Covering] = {
     "thatch": Covering("thatch", (50.0, 60.0), q("0.45"), (q("0.6"), q("0.9")), "thatch", q("0.75"), 52.0),
     "shingle": Covering("shingle", (20.0, 62.0), q("0.3"), (q("0.5"), q("0.8")), "shingle", q("0.8"), 50.0),
     "slate": Covering("slate", (15.0, 50.0), q("0.3"), (q("0.3"), q("0.8")), "slate", q("0.55"), 50.0),
+    "tile": Covering("tile", (38.0, 60.0), q("0.3"), (q("0.3"), q("0.8")), "tile", q("0.55"), 50.0),
     "slab": Covering("slab", (0.0, 3.0), q("0.3"), (q(0), q(0)), "stone", q(0), 1.5),
 }
 ROOF_FORMS: dict[str, tuple[float, float]] = {"gable": (38.0, 62.0), "low": (15.0, 25.0), "mono": (18.0, 45.0),
@@ -154,6 +155,8 @@ RIDGE_SIZE, LEAF, COURSE, RISER, TREAD, PLINTH, HEADER = (SHARED.ridge, SHARED.l
                                                          SHARED.plinth, SHARED.header)
 LEAN_MIN_PITCH = SHARED.lean_min_pitch
 ROOF_STAND_IN = SHARED.roof
+RIDGE_CAPS = {"thatch": (q("0.75"), q("0.16"))}
+RIDGE_CAP = (q("0.3"), q("0.06"))
 
 
 @dataclass(frozen=True)
@@ -310,7 +313,7 @@ MATERIALS: dict[str, str] = {
     "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "sill_beam": "timber", "storey_course": "plaster", "joist_end": "timber", "joist_head": "timber", "jetty_bracket": "timber", "soffit": "plank", "hatch": "plank",
     "stud": "timber", "top_rail": "timber", "mid_rail": "timber", "brace": "timber", "shutter": "shutter", "mullion": "timber", "window_board": "plank", "window_pane": "glass",
     "dormer_wall": "plaster", "dormer_roof": "shingle", "dormer_window": "glass", "gable_beam": "timber", "gable_post": "timber", "bargeboard": "timber",
-    "window_sill": "stone", "window_hood": "timber", "portcullis": "iron", "chimney_pot": "red_brick", "thatch_eave": "thatch", "thatch_ridge": "thatch",
+    "window_sill": "stone", "window_hood": "timber", "portcullis": "iron", "chimney_pot": "red_brick", "thatch_eave": "thatch_comb", "thatch_ridge": "thatch_comb",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
     "post_tee": "timber", "post_cross": "timber",

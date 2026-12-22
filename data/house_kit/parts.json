@@ -17,6 +17,10 @@
   }
  },
  "pieces": {
+  "inn_sign": {
+   "files": ["inn-sign"], "made": [1.0, 1.0, 1.0], "hold": [0.1, 0.1, 0.1], "size": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "takes": ["inn_sign"],
+   "surfaces": {"body": {"material": "iron"}, "trim": {"material": "timber"}}, "lantern": [-0.62, -0.23, 0.32]
+  },
   "beam": {
    "files": ["beam-a", "beam-b", "beam-c"], "made": [2.0, 0.18, 0.1], "hold": [0.15, 0.04, 0.02], "along": true,
    "roles": ["detail", "exterior", "frame", "solid"], "size": [[0.32, 0.1, 0.02], [17.0, 0.35, 0.35]],

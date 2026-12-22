@@ -74,7 +74,8 @@ def _height_at(rooms: list[Room], frame: Frame, u: Fraction, v: Fraction) -> int
     return best
 
 
-def derive_ranges(rooms: list[Room], axis: str, span: Fraction | None, plot: list[Room]) -> tuple[Frame, list[Range]]:
+def derive_ranges(rooms: list[Room], axis: str, span: Fraction | None, plot: list[Room],
+                  bands: tuple[Fraction, ...] = ()) -> tuple[Frame, list[Range]]:
     frame = Frame(axis)
     us, vs = set(), set()
     for r in rooms:
@@ -82,23 +83,23 @@ def derive_ranges(rooms: list[Room], axis: str, span: Fraction | None, plot: lis
         us |= {u0, u1}
         vs |= {v0, v1}
     lo, hi = min(frame.rect(r)[2] for r in plot), max(frame.rect(r)[3] for r in plot)
-    lines = set()
-    t = lo + span if span else hi
+    lines = set(bands) if span else set()
+    t = lo + span if span and not bands else hi
     while t < hi:
         lines.add(t)
         t += span
     vs |= lines
     us, vs = sorted(us), sorted(vs)
-    bands: list[list] = []
+    strips: list[list] = []
     for v0, v1 in zip(vs, vs[1:]):
         vm = (v0 + v1) / 2
         profile = tuple(_height_at(rooms, frame, (u0 + u1) / 2, vm) for u0, u1 in zip(us, us[1:]))
-        if bands and bands[-1][2] == profile and v0 not in lines:
-            bands[-1][1] = v1
+        if strips and strips[-1][2] == profile and v0 not in lines:
+            strips[-1][1] = v1
         else:
-            bands.append([v0, v1, profile])
+            strips.append([v0, v1, profile])
     out: list[Range] = []
-    for v0, v1, profile in bands:
+    for v0, v1, profile in strips:
         cur: Range | None = None
         for (u0, u1), h in zip(zip(us, us[1:]), profile):
             if cur is not None and h == cur.height and cur.u1 == u0:
@@ -140,7 +141,7 @@ class RoofBuilder:
         self.fixture = fixture
         self.rooms = rooms
         self.form = form
-        self.frame, self.ranges = derive_ranges(rooms, axis, span if form in ("gable", "low") else None, list(fixture.rooms))
+        self.frame, self.ranges = derive_ranges(rooms, axis, span if form in ("gable", "low") else None, list(fixture.rooms), fixture.roof_bands)
         self.chimney = chimney
         self.fields: list[dict] = []
         self.valleys: list[dict] = []
@@ -414,11 +415,13 @@ class RoofBuilder:
                                (seg, float(P.RIDGE_SIZE), float(P.RIDGE_SIZE)),
                                yaw=self.frame.turn, roll=tilt, storey=storey, group="lid")
                 else:
-                    rpart = "thatch_ridge" if self.cover.key == "thatch" else "ridge"
-                    rsize = 0.65 if self.cover.key == "thatch" else float(P.RIDGE_SIZE)
-                    self.place(f"roof/{r.key}/ridge", rpart, "box", {"rule": "ridge caps the peak", "range": r.key},
-                               (ua + ub) / 2, hr + rsize / 2, vr,
-                               (ub - ua, rsize, rsize), storey=storey)
+                    wide, lift = (float(v) for v in P.RIDGE_CAPS.get(self.cover.key, P.RIDGE_CAP))
+                    crest = hr + self.thick * math.sqrt(1 + tan * tan)
+                    caps = [self.plane(crest + lift + s * vr * tan, 0.0, -s * tan) for s in (-1, 1)]
+                    self.b.add_hull(f"roof/{r.key}/ridge", "thatch_ridge" if self.cover.key == "thatch" else "ridge", "cutaway", "roof",
+                                    {"rule": "ridge caps the peak", "range": r.key},
+                                    H.column(self.poly(ua + 0.04, ub - 0.04, vr - wide, vr + wide), (crest - wide * tan - 0.05, 0.0, 0.0), caps),
+                                    storey=storey, group="lid")
         span = float(r.v1 - r.v0)
         rise = (hr - r.top)
         for idx, u in ((0, float(r.u0)), (1, float(r.u1))):
@@ -467,15 +470,15 @@ class RoofBuilder:
             for side in (-1, 1):
                 if eaves[side] <= 0.1:
                     continue
-                edge = float(r.v1 if side > 0 else r.v0) + side * (eaves[side] - 0.16)
-                ey = hr - abs(edge - vr) * tan
+                edge = float(r.v1 if side > 0 else r.v0) + side * (eaves[side] - 0.24)
+                ey = hr - abs(edge - vr) * tan + 0.06
                 for a, c, kind in self.pieces(r, side):
-                    aa, cc = max(a, float(r.u0) + 0.05), min(c, float(r.u1) - 0.05)
+                    aa, cc = a + 0.02, c - 0.02
                     if kind == "eave" and cc - aa > 0.6:
                         cx, cz = self.frame.xz((aa + cc) / 2, edge)
                         self.b.add(f"roof/{r.key}/thatch-eave-{'s' if side > 0 else 'n'}-{aa:g}", "thatch_eave", "box",
                                    "detail", "roof", {"rule": "rolled thatch eave", "range": r.key},
-                                   (cx, ey + 0.12, cz), (cc - aa, 0.34, 0.32), yaw=self.frame.turn,
+                                   (cx, ey, cz), (cc - aa, 0.5, 0.46), yaw=self.frame.turn,
                                    storey=storey, group="lid")
         if r.free:
             self.high_wall(r, hr, tan, storey)
@@ -533,8 +536,10 @@ class RoofBuilder:
         for idx in (0, 1):
             if r.ends[idx] in ("free", "lower"):
                 inward = 1 if idx == 0 else -1
-                edges.append((f"u{idx}", float(r.u0 if idx == 0 else r.u1) + inward * depth / 2, float(r.v0 + r.v1) / 2,
-                              (depth, top - r.top, float(r.v1 - r.v0))))
+                at = r.u0 if idx == 0 else r.u1
+                low, high = (float(v) - side * depth * any(at in span for span in self.spans(r, side, lambda h: h < r.height))
+                             for side, v in ((-1, r.v0), (1, r.v1)))
+                edges.append((f"u{idx}", float(at) + inward * depth / 2, (low + high) / 2, (depth, top - r.top, high - low)))
         for edge, u, v, size in edges:
             key = f"roof/{r.key}/parapet-{edge}"
             self.place(key, "roof_parapet", "box", {"rule": "a parapet stands round the flat roof", "range": r.key,

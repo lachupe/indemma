@@ -166,10 +166,12 @@ static func material_for(kind: String, painted: String = "", shader: Shader = RE
 			mat.set_shader_parameter("tint", tint)
 			mat.set_shader_parameter("rough", _as_float(entry.get("rough", 0.9), 0.9))
 			mat.set_shader_parameter("bump", _as_float(entry.get("bump", 1.0), 1.0))
-			mat.set_shader_parameter("painted_coat", 0.72 if not painted.is_empty() else 0.0)
+			mat.set_shader_parameter("painted_coat", _as_float(entry.get("coat")) if not painted.is_empty() else 0.0)
 			return mat
+	if entry.has("picture"):
+		return MaterialLibrary.textured(kind, load(str(entry["picture"])) as Texture2D)
 	var col_str: String = painted if not painted.is_empty() else str(entry.get("colour", entry.get("tint", "8a857c")))
-	return MaterialLibrary.standard(Color(col_str))
+	return MaterialLibrary.standard(Color(col_str), _as_float(entry.get("rough", 1.0), 1.0), 0, _as_float(entry.get("metal", 0.0)))
 
 
 static func mean_tone(kind: String, painted: String = "") -> Color:
@@ -351,6 +353,29 @@ static func _append_box(tool: SurfaceTool, size: Vector3, xform: Transform3D) ->
 	_emit_quad(tool, c0, c1, c5, c4, -ny)
 
 
+static func storey_shade(shade: Array, y: float) -> Color:
+	var up := fposmod(y + 0.001, Grid.LEVEL_HEIGHT) / Grid.LEVEL_HEIGHT
+	var tone := lerpf(_as_float(shade[0]), _as_float(shade[1]), up)
+	return Color(tone, tone, tone)
+
+
+static func _append_shaded(tool: SurfaceTool, size: Vector3, pose: Transform3D, shade: Array) -> void:
+	var half := size * 0.5
+	for axis: int in 3:
+		for hand: float in [-1.0, 1.0]:
+			var out := Vector3.ZERO
+			out[axis] = hand
+			var u := Vector3.ZERO
+			u[(axis + 1) % 3] = 1.0
+			var v := out.cross(u)
+			for corner: Vector2 in [Vector2(-1, -1), Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+				var at := pose * ((out + u * corner.x + v * corner.y) * half)
+				tool.set_color(storey_shade(shade, at.y))
+				tool.set_normal((pose.basis * out).normalized())
+				tool.add_vertex(at)
+	tool.set_color(Color.WHITE)
+
+
 static func _pane_mesh() -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -443,9 +468,14 @@ static func owned_in(room_ids: PackedStringArray) -> PackedStringArray:
 	return out
 
 
+static func shade_of(house: String) -> float:
+	var spread := TypedRead.num(TypedRead.dict(_spec_doc(), "variation"), "house")
+	return spread * (float(house.hash() % 1000) / 499.5 - 1.0)
+
+
 static func _crown_material(kind: String, colour: String) -> Material:
 	var mat := material_for(kind, colour)
-	if kind in ["shingle", "thatch", "slate", "ridge"] and mat is ShaderMaterial:
+	if TypedRead.flag(TypedRead.dict(TypedRead.dict(_spec_doc(), "materials"), kind), "courses") and mat is ShaderMaterial:
 		(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
 	return mat
 
@@ -454,7 +484,11 @@ static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: St
 	if kind == "box" and part in ["thatch_eave", "thatch_ridge", "ridge"]:
 		_roof_cap(tool, sz, xform, part != "ridge")
 	elif kind == "box":
-		_append_box(tool, sz, xform)
+		var shades := TypedRead.dict(_spec_doc(), "shades")
+		if shades.has(part):
+			_append_shaded(tool, sz, xform, TypedRead.arr(shades, part))
+		else:
+			_append_box(tool, sz, xform)
 	elif kind == "hull":
 		_append_hull(tool, p.get("points"), p.get("faces"), xform)
 	else:
@@ -471,6 +505,7 @@ class Pour:
 	var parts: Dictionary[String, Array] = {}
 	var materials: Dictionary[String, Material] = {}
 	var waits := PackedStringArray()
+	var lanterns := PackedVector3Array()
 	var only_shown: bool = false
 
 	func _init(shown: bool = false) -> void:
@@ -488,6 +523,7 @@ class Pour:
 			var tool := SurfaceTool.new()
 			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 			tool.set_uv2(Vector2.ZERO)
+			tool.set_color(Color.WHITE)
 			held[key] = tool
 		return held[key]
 
@@ -545,9 +581,7 @@ class Sheet:
 				normals.append_array(facing)
 				marks.append_array(courses)
 				coords.resize(vertices.size())
-				tones.resize(vertices.size())
-				for at: int in range(from, vertices.size()):
-					tones[at] = Color.WHITE
+				tones.append_array(arrays[Mesh.ARRAY_COLOR])
 		return PackedInt32Array(range(from, vertices.size()))
 
 	static func drawable(index: PackedInt32Array) -> PackedInt32Array:
@@ -568,6 +602,8 @@ class Sheet:
 				near.append(from + at)
 			for at: int in laid.bold:
 				middle.append(from + at)
+				if laid.alone:
+					far.append(from + at)
 		marks.resize(vertices.size())
 		var simple := boxes(pour.plain, key)
 		middle.append_array(simple)
@@ -639,6 +675,8 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 	var filled := HouseKitParts.fill(src)
 	body.waits.append_array(filled.waits)
 	foot.waits.append_array(filled.waits)
+	for at: Vector3 in filled.lanterns:
+		body.lanterns.append(at + shift)
 	for laid: HouseKitParts.Laid in filled.laid:
 		laid.vertices = Transform3D(Basis.IDENTITY, shift) * laid.vertices
 		body.lay(laid)
@@ -795,9 +833,17 @@ static func _vertical_span(p: Dictionary, origin: Vector3) -> Vector2:
 	return Vector2(origin.y - size.y * 0.5, origin.y + size.y * 0.5)
 
 
+static func frame_of(finish: Dictionary, room: String, side: String) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict(TypedRead.dict(TypedRead.dict(finish, "plan"), "frames"), room), side)
+
+
+static func frame_out(finish: Dictionary, room: String, side: String) -> float:
+	return TypedRead.num(frame_of(finish, room, side), "out")
+
+
 static func ground_frame(finish: Dictionary, room: String, side: String, window: Dictionary) -> Array:
 	var plan := TypedRead.dict(finish, "plan")
-	var frame := TypedRead.dict(TypedRead.dict(TypedRead.dict(plan, "frames"), room), side)
+	var frame := frame_of(finish, room, side)
 	var planned := TypedRead.arr(frame, "way")
 	var way: Array = [] if window.is_empty() else TypedRead.arr(window, "at") + [window.get("width"), window.get("height")]
 	if frame.is_empty() or way.size() != planned.size():
@@ -850,12 +896,15 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	for node: MeshInstance3D in pour.nodes():
 		if is_old:
 			node.set_instance_shader_parameter("house_age", 0.55)
+		node.set_instance_shader_parameter("house_shade", shade_of(anchor_id))
 		holder.add_child(node)
 		var b: AABB = node.get_aabb()
 		bounds = b if first else bounds.merge(b)
 		first = false
 		roof.pieces.append(node)
 		roof.labels.append("HouseKitCrown")
+	for at: Vector3 in pour.lanterns:
+		PropLights.attach_porch(holder, at)
 	if not panes.poses.is_empty():
 		roof.window_panes = panes.node()
 		holder.add_child(roof.window_panes)

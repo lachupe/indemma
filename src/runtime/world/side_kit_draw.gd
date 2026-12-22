@@ -900,8 +900,13 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 					headers.assign(headers.map(func(box: AABB) -> AABB: return slimmed(box, normal)))
 					if along_tile(boundary, normal):
 						HouseKitCrown.stand_frame(holder, TypedRead.dict(finishes, owner), timbers,
-							Vector3(boundary.x, seats[0].x, boundary.z) - normal * (Grid.SIZE * 0.5 - PROUD))
+							Vector3(boundary.x, seats[0].x, boundary.z) - normal * (Grid.SIZE * 0.5 - PROUD + HouseKitCrown.frame_out(TypedRead.dict(finishes, owner), owner, Grid.SIDES[side])))
 			made += planned_panels(holder, spans, seats, boundary, bed, finish, bases, framing, windows if owners == 1 else [])
+			if owners == 1:
+				var plan := TypedRead.dict(TypedRead.dict(finishes, owner), "plan")
+				for piece: Node in holder.get_children():
+					if piece is GeometryInstance3D and TypedRead.arr(plan, "rooms").size() > 0:
+						(piece as GeometryInstance3D).set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(str(TypedRead.arr(plan, "rooms")[0])))
 			var tangent := Vector3.UP.cross(RectIndex.side_normal(int(seats[0].z)))
 			boundary.y = seats[0].x + seats[0].y * 0.5
 			holder.set_meta("plane_center", boundary)

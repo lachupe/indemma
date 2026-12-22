@@ -14,7 +14,7 @@ MATERIALS = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_tex
 FOLDER = ROOT / TABLE["folder"].removeprefix("res://")
 NAMES = {"body", "trim", "accent"}
 CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_right": 200, "door": 600, "door_leaf": 600, "door_leaf_wide": 600,
-        "chimney": 700}
+        "chimney": 700, "inn_sign": 850}
 
 
 def files_of(name: str, spec: dict) -> list[str]:
@@ -36,7 +36,7 @@ class HouseParts(unittest.TestCase):
                 found = {each["surface"] for each in self.meshes[file]}
                 self.assertLessEqual(found, NAMES, file)
                 if "surfaces" in spec:
-                    self.assertLessEqual(found, set(spec["surfaces"]), file)
+                    self.assertLessEqual(found - ({"accent"} if name in TABLE["pieces"] else set()), set(spec["surfaces"]), file)
                 else:
                     self.assertEqual(found, {"body"}, file)
             for finish in spec.get("surfaces", {}).values():

@@ -20,6 +20,7 @@ class Laid:
 	var index := PackedInt32Array()
 	var bold := PackedInt32Array()
 	var rows := PackedInt32Array()
+	var alone: bool = false
 
 
 class Fill:
@@ -28,6 +29,7 @@ class Fill:
 	var taken: Dictionary[int, Level] = {}
 	var panes: Dictionary[int, Transform3D] = {}
 	var laid: Array[Laid] = []
+	var lanterns := PackedVector3Array()
 	var waits := PackedStringArray()
 
 	func take(rows: PackedInt32Array, parts: Array[Dictionary], flat: bool = false) -> void:
@@ -39,7 +41,7 @@ class Fill:
 
 	func keep(part: Laid, rows: PackedInt32Array) -> void:
 		part.rows = rows
-		if taken[rows[0]] != Level.FAR:
+		if taken[rows[0]] != Level.FAR and not part.alone:
 			part.bold = PackedInt32Array()
 		laid.append(part)
 
@@ -320,10 +322,26 @@ static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary) ->
 		return
 	var given := PackedInt32Array([at])
 	out.take(given, parts, TypedRead.flag(spec, "along") and TypedRead.text(row, "role") == "detail")
+	var surfaces := TypedRead.dict(spec, "surfaces")
+	if spec.has("lantern"):
+		out.lanterns.append(pose * triple(TypedRead.arr(spec, "lantern")))
 	for shape: Dictionary in parts:
 		var laid := lay(shape, pose, triple(TypedRead.arr(spec, "made")), hold, size, TypedRead.flag(spec, "along"))
-		_finish(laid, row)
+		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
+		laid.alone = TypedRead.text(row, "shape") == "anchor"
 		out.keep(laid, given)
+
+
+static func stand(slot: String, own: String) -> MeshInstance3D:
+	var spec := TypedRead.dict(TypedRead.dict(table(), "pieces"), slot)
+	var file := TypedRead.text_of(TypedRead.arr(spec, "files").front())
+	var node := MeshInstance3D.new()
+	node.mesh = CaveKit.loaded("house_parts/" + file, TypedRead.text(table(), "folder") + file + ".glb")
+	for surface: int in node.mesh.get_surface_count() if node.mesh != null else 0:
+		var given := node.mesh.surface_get_material(surface)
+		var finish := TypedRead.dict(TypedRead.dict(spec, "surfaces"), given.resource_name if given != null else "")
+		node.set_surface_override_material(surface, HouseKitCrown.material_for(TypedRead.text(finish, "material", own)))
+	return node
 
 
 static func size_in(row: Dictionary, spec: Dictionary) -> Vector3:

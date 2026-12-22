@@ -369,6 +369,73 @@ def chimney_base():
     return part
 
 
+def forged(points, wide, thick):
+    bm = bmesh.new()
+    loops = []
+    for i, at in enumerate(points):
+        ahead = Vector(points[min(i + 1, len(points) - 1)]) - Vector(points[max(i - 1, 0)])
+        up = Vector((-ahead.y, ahead.x)).normalized() * thick / 2
+        loops.append([bm.verts.new(Vector((x, at[1] + hand * up.y, at[0] + hand * up.x)))
+                      for x, hand in ((-wide / 2, -1), (wide / 2, -1), (wide / 2, 1), (-wide / 2, 1))])
+    for a, b in zip(loops, loops[1:]):
+        for i in range(4):
+            j = (i + 1) % 4
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+    bm.faces.new(loops[0])
+    bm.faces.new(loops[-1])
+    return bm
+
+
+def curl(centre, radius, start, turns, steps, tight=0.25):
+    out = []
+    for i in range(steps + 1):
+        share = i / steps
+        angle = start + math.tau * turns * share
+        r = radius * (1.0 - (1.0 - tight) * share)
+        out.append((centre[0] + r * math.cos(angle), centre[1] + r * math.sin(angle)))
+    return out
+
+
+def inn_sign():
+    part = Part("inn-sign")
+    swing = Matrix.Rotation(math.radians(52.0), 4, "Y")
+    out = lambda co: swing @ co
+    iron = 0.75
+    part.add(block((-0.05, -0.62, 0.0), (0.05, 0.12, 0.018), 0.006, "front", "y"), "body", "y", iron)
+    for y in (-0.55, -0.12, 0.06):
+        part.add(peg((0.0, y), 0.016, 0.03), "body", tone=0.6, fine=True)
+    part.add(forged([(0.0, 0.0), (0.5, 0.012), (1.0, 0.012), (1.46, 0.0), (1.54, 0.03), (1.57, 0.09), (1.53, 0.14), (1.47, 0.12)], 0.034, 0.03), "body", tone=iron, move=out)
+    part.add(forged([(0.01, -0.54), (0.2, -0.5), (0.42, -0.36), (0.58, -0.16), (0.68, -0.005)], 0.026, 0.024), "body", tone=iron, move=out)
+    part.add(forged(curl((0.17, -0.17), 0.14, -2.4, 1.35, 13), 0.018, 0.016), "body", tone=iron, move=out, fine=True)
+    part.add(forged(curl((0.86, 0.1), 0.088, -1.57, 1.2, 11), 0.016, 0.014), "body", tone=iron, move=out, fine=True)
+    near, far, top, low = 0.42, 1.38, -0.16, -1.42
+    for z in (near + 0.16, far - 0.16):
+        part.add(forged([(z, 0.0), (z + 0.02, -0.05), (z, -0.09), (z - 0.02, -0.05), (z, 0.0)][:4], 0.012, 0.012), "body", tone=iron, move=out, fine=True)
+        part.add(block((-0.034, top - 0.09, z - 0.02), (0.034, top + 0.075, z + 0.02), 0.0), "body", "y", iron, move=out)
+    for z0, z1 in ((near, near + 0.075), (far - 0.075, far)):
+        part.add(block((-0.045, low, z0), (0.045, top, z1), 0.012, "all", "y"), "trim", "y", move=out)
+    for y0, y1 in ((low, low + 0.075), (top - 0.075, top)):
+        part.add(block((-0.041, y0, near + 0.07), (0.041, y1, far - 0.07), 0.0, "all", "z"), "trim", "z", move=out)
+    part.add(block((-0.06, top - 0.004, near - 0.03), (0.06, top + 0.03, far + 0.03), 0.01, "all", "z"), "trim", "z", 0.85, move=out)
+    first = len(part.faces)
+    part.add(block((-0.022, low + 0.07, near + 0.07), (0.022, top - 0.07, far - 0.07)), "accent", "y", move=out)
+    for at in range(first, len(part.faces)):
+        face = [swing.inverted() @ part.verts[i] for i in part.faces[at]]
+        hand = 0 if max(v.x for v in face) - min(v.x for v in face) > 0.01 else 1 if face[0].x > 0 else -1
+        across = [(v.z - near - 0.07) / (far - near - 0.14) for v in face]
+        part.uvs[at] = [((1.0 - u if hand > 0 else u) * 0.98 + 0.01 if hand else 0.02, ((v.y - low - 0.07) / (top - low - 0.14)) * 0.98 + 0.01) for u, v in zip(across, face)]
+        part.tones[at] = [1.0] * len(face)
+    x = -0.62
+    part.add(forged([(0.0, 0.02), (0.18, 0.05), (0.3, 0.03), (0.32, -0.02)], 0.022, 0.02), "body", tone=iron, move=lambda co: co + Vector((x, 0, 0)))
+    part.add(block((x - 0.03, -0.1, 0.0), (x + 0.03, 0.1, 0.014)), "body", "y", iron)
+    for dx in (-0.065, 0.065):
+        for dz in (-0.065, 0.065):
+            part.add(block((x + dx - 0.008, -0.36, 0.32 + dz - 0.008), (x + dx + 0.008, -0.1, 0.32 + dz + 0.008)), "body", "y", iron)
+    part.add(lathe([(0.115, -0.39), (0.115, -0.36)], 8, (x, 0.32)), "body", tone=iron)
+    part.add(lathe([(0.13, -0.11), (0.03, -0.02), (0.02, 0.0)], 8, (x, 0.32)), "body", tone=iron)
+    return part
+
+
 PARTS = {
     "beam-a": lambda: bar("beam-a", 1),
     "beam-b": lambda: bar("beam-b", 2),
@@ -385,6 +452,7 @@ PARTS = {
     "chimney-base": chimney_base,
     "chimney-course": chimney_course,
     "chimney-head": chimney_head,
+    "inn-sign": inn_sign,
 }
 
 
