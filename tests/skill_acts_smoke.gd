@@ -17,6 +17,7 @@ func run() -> void:
 	await fought_checks()
 	await home_checks()
 	await cut_checks()
+	await avoided_checks()
 	end_test(0)
 
 func table_checks() -> void:
@@ -276,6 +277,24 @@ func cut_checks() -> void:
 	check(await until(func() -> bool: return not actor.moving()), "the player leaves before the thrust")
 	await seconds(0.3)
 	check(actor.actions.acting != "stab" and actor.position.distance_to(Vector3(5.0, 0.0, 5.0)) < 0.01, "which stays behind")
+	await end_room(room)
+
+func avoided_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var actor: EntityView = room["actor"]
+	var feed: CombatFeed = room["feed"]
+	var orc: EntityView = (room["occupants"] as RoomOccupants).views[10]
+	feed.receive(EVENT, {"kind": "backstab", "phase": "failed", "detail": "avoided", "actor": "you", "target": "a burly orc"})
+	check(await until(func() -> bool: return actor.actions.acting == "stab"), "a stab that is avoided is still a stab")
+	check(await until(func() -> bool: return orc.actions.acting == "dodge"), "which the victim dodges")
+	check(await until(func() -> bool: return behindness(actor, orc) < -0.8), "and turns on the player")
+	check(await until(func() -> bool: return orc.actions.acting.is_empty()) and not orc.affects.has("bleeding"), "unhurt")
+	await end_room(room)
+	room = await fight_room(["an experienced trapper"])
+	actor = room["actor"]
+	feed = room["feed"]
+	feed.receive(EVENT, {"kind": "backstab", "phase": "failed", "detail": "avoided", "actor": "an experienced trapper", "target": "you"})
+	check(await until(func() -> bool: return actor.actions.acting == "dodge"), "the player dodges one from behind too")
 	await end_room(room)
 
 func sneak_checks() -> void:

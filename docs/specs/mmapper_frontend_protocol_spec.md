@@ -1767,6 +1767,7 @@ sent empty:
   | `attempt` | You begin to move silently to the back of your victim... | you / | |
   | `attempt` | X tries to sneak behind you! / X tries to sneak behind Y... | X / you or Y | |
   | `failed` | Oops, your victim seems to have sensed a danger! / Oops, your victim caught you by surprise! | you / | `sensed` / `caught` |
+  | `failed` | X easily avoids your backstab. / X tried to sneak up and backstab you, but you avoid it easily. | you / X, or X / you | `avoided` |
   | `refused` | You can't backstab a fighting person, too alert! / Backstab whom? / For a successful backstab you need to be wielding a suitable weapon. | you / | `fighting` / `no-target` / `weapon` |
 
   The player's own `attempt` carries as `target` the word typed after `backstab` (`2.orc`), since the line names nobody.

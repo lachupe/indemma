@@ -244,6 +244,9 @@ static func on_backstab_setup(dir: CombatDirector, phase: String, attacker: Stri
 				CombatBlows.say(dir, view, "Sneaks", CombatDirector.INCOMING if CombatFeed.is_you(target) else CombatDirector.BYSTANDER)
 		"failed":
 			var detail: String = str(event.get("detail", ""))
+			if detail == "avoided":
+				dir.acts.on_stab(dir.figure(attacker, target), dir.figure(target, attacker), dir.figure_id_of(attacker, target), true)
+				return
 			dir.acts.on_noticed(detail)
 			CombatBlows.say(dir, dir.actor, "Caught" if detail == "caught" else "Noticed", CombatDirector.INCOMING)
 
