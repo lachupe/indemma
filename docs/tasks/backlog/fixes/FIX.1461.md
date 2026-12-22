@@ -37,7 +37,7 @@ Fact and owner: "whether a change of a file can change what a bake makes" in `do
 
 ## Validation
 
-Fast: tests.test_landing_kind, tests.test_godot_reach, tests.test_bake_inputs_contract. Deeper: the gate of the next landing.
+Fast: `tests/test_landing_kind.py`, `tests/test_godot_reach.py`, `tests/test_bake_inputs_contract.py`. Deeper: the gate of the next landing.
 
 ## Decisions and evidence
 
