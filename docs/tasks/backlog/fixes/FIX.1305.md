@@ -123,3 +123,7 @@ Asked: do you like the look of the rock shelves, pictures ready in the morning? 
 ## Part b answered 2026-12-22
 
 The user on step 7's second land pass: "And I guess I agree - get rid of it." (ADR 0523). Part b (the notch, step 6w's ledge_course pieces, ledges.json) moves to PERF.177 (second land pass) of the Bake session and goes in one branch with the pass, after part a has landed. This ticket ends with part a.
+
+## Part b moves to PERF.177, 2026-12-22
+
+The user on step 7's second land pass: "And I guess I agree - get rid of it." (ADR 0523, board 1f0209b257dc). The session Bake takes the notch, 6w's ledge_course pieces and ledges.json into PERF.177, after part a has landed. This ticket ends with part a.
