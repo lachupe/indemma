@@ -111,3 +111,7 @@ Branch fix/375-closed-sides-1222 @ ac1c69a586, not handed over; out of the 22:00
 ## On the new main, 2026-12-22
 
 Branch fix/375-closed-sides-main-1222 @ 44d0599d3a, one commit on main 89cca6448a; it replaces fix/375-closed-sides-1222. Side stage on the land of bake1300: 0 failures, sides open at eye height 12420 to 4782 of 14360. Python tests and side_draw_smoke (960 checks) pass. Fresh review: nothing wrong in the code, one number in the way: d_soft_closed's lower limit 3000 in tests/doors_census_ratchet.json, the count falls to about 2402; asked the user for 2000. Not cured: 11435 south, 117141 west. Reports: <storage>/mapedit-batch/1221/wave3/fix375/REPORT-5.md, REVIEW-5.md.
+
+## The user's answer, 2026-12-22
+
+Asked whether the lower limit of low closed sides (d_soft_closed in tests/doors_census_ratchet.json) may go from 3,000 to 2,000, the user said: "Yes, 2,000". Done on fix/375-closed-sides-main-1222.
