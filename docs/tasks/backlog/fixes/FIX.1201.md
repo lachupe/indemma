@@ -152,3 +152,7 @@ Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: 63679cd25
 - check: tree_kit_switch_smoke
 - source: <storage>/reviews/fix1201-rereview.md
 - recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
+
+## Note 2026-12-22
+
+Reopened 2026-12-22: request camera in request fec118245d627d5e359d44ef8d9d79e1 (<keep>/finds/remote/records), room 6321, camera pose 5350.09:11.79:632.85:321.6:14.6, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing 63679cd25803 2026-12-17. The review of 2026-12-22 and its named check stand.
