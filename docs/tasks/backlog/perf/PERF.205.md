@@ -88,3 +88,7 @@ Opus review: GO WITH CHANGES for part 1, all taken: the worker gets plain values
 ## Open: a wait for the disk in play, 2026-12-22
 
 The forest frame of branch-warm (354 ms: crowd 226, readback.source 83) is not explained by vertices: its long-frame line says the main thread ran 67 ms and was blocked 287 ms, 263 ms of it in folio_wait_bit_common (the disk). Files read on the main thread while a body is made; which ones is not known. A different fault from the vertex loops. The worker of part 1 takes the model file's read for the ties off the main thread; whether that was this one is not proved.
+
+## Which run counts, 2026-12-22
+
+Two C++ builds ran beside the walk from 07:16 to 07:26: the end of branch cold and both warm runs were disturbed. The undisturbed run is main cold. Its worst frames: crowd 39 (Bree) and 43 (forest), readback.source 40 and 48, x.prop_dress 37, side_draw.under_body 44, cave_shell 44 ms. The higher figures in the evidence are the same causes on a busy machine.
