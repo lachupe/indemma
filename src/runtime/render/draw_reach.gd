@@ -167,6 +167,12 @@ static func shadow_only(node: GeometryInstance3D) -> void:
 static func put_back(node: GeometryInstance3D, setting: Variant) -> void:
 	node.cast_shadow = int(setting) as GeometryInstance3D.ShadowCastingSetting
 
+static func batch(instances: MultiMesh, largest_scale: float) -> MultiMeshInstance3D:
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = instances
+	levels(node, largest_scale)
+	return node
+
 static func tree(node: GeometryInstance3D, mode: String = "") -> void:
 	if mode.is_empty():
 		mode = GraphicsSettings.live_tree_shadows()
@@ -178,9 +184,7 @@ static func tree(node: GeometryInstance3D, mode: String = "") -> void:
 		return
 	var twin: GeometryInstance3D
 	if node is MultiMeshInstance3D:
-		var many := MultiMeshInstance3D.new()
-		many.multimesh = (node as MultiMeshInstance3D).multimesh
-		twin = many
+		twin = batch((node as MultiMeshInstance3D).multimesh, node.lod_bias)
 	elif node is MeshInstance3D:
 		var one := MeshInstance3D.new()
 		one.mesh = (node as MeshInstance3D).mesh

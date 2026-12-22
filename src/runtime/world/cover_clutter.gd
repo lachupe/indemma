@@ -434,9 +434,8 @@ func batch_of(key: String, poses: Array) -> MultiMeshInstance3D:
 				ranks.append(custom.r)
 			else:
 				base += 1
-	var batch := MultiMeshInstance3D.new()
+	var batch: MultiMeshInstance3D = DrawReach.batch(multi, FarLevels.bias_of(kept.map(func(e: Array) -> Transform3D: return e[0])))
 	batch.name = key.replace("|", "_")
-	batch.multimesh = multi
 	DrawReach.none(batch)
 	batch.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	DrawReach.within(batch, reach() + chunk_size() * Grid.SIZE)

@@ -701,9 +701,8 @@ func _add_layer(tile: Vector4i, node: Node3D, key: String, layer_facts: Dictiona
 	piece_multi.mesh = mesh
 	piece_multi.instance_count = int(row[1])
 	piece_multi.buffer = masked(row[0], row[4], masks[tile], stride)
-	var layer := MultiMeshInstance3D.new()
+	var layer: MultiMeshInstance3D = DrawReach.batch(piece_multi, TypedRead.num_of(row[2]))
 	layer.name = "Side_" + key.replace(":", "_").replace(VARIANT, "_v")
-	layer.multimesh = piece_multi
 	layer.set_meta(META_ROW, row)
 	layer.set_meta(META_STRIDE, stride)
 	var plan: Rect2 = row[3]
@@ -924,9 +923,8 @@ func course_stones(stones: Array) -> Node3D:
 			reach = (placed[i] as Transform3D) * mesh.get_aabb() if i == 0 else reach.merge((placed[i] as Transform3D) * mesh.get_aabb())
 			if not own:
 				multi.set_instance_color(i, tints[i] as Color)
-		var layer := MultiMeshInstance3D.new()
+		var layer: MultiMeshInstance3D = DrawReach.batch(multi, FarLevels.bias_of(placed))
 		layer.name = "Side_" + drawn.replace(VARIANT, "_v")
-		layer.multimesh = multi
 		var look: Material = layer_material(drawn, mesh, own, false)
 		if look != null:
 			layer.material_override = look

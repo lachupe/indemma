@@ -272,6 +272,9 @@ No kit calls `FarLevels.with_levels()` itself (facts row `mesh.levels` forbids i
   the importer's simplifier stops early on Meshy's split, open meshes.
 - **Copies**: `GpuReadback.copy()` carries the levels; a copy with moved vertices (turned, mirrored, stretched) gets
   its own when it passes the memo. A mesh is given levels once (the meta `far_levels`), whatever keys name it.
+- **A batch is born with its scale** (facts row `batch.scale`, FIX.1502): `DrawReach.batch(instances, largest_scale)` is the
+  one maker of a `MultiMeshInstance3D`, with `FarLevels.bias_of(poses)` as the scale; the registry forbids another, and a bare
+  number outside the few drawers of sheets and marks without levels. Small pieces of a batch take its largest piece's level.
 - **Cost**: clustering runs where the mesh is made (a worker for what is made ahead, else the main thread, once a mesh).
   A mesh with no heavy surface is told by its counts, without reading its arrays. The memo never reads a mesh back from
   the GPU for levels (`GpuReadback.at_hand()`): a mesh handed straight to the renderer stays as it is.

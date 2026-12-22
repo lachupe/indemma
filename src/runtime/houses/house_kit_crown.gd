@@ -657,9 +657,8 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 				b.x.z, b.y.z, b.z.z, pose.origin.z,
 				data.r, data.g, data.b, data.a]))
 		batch.buffer = rows
-		var panes := MultiMeshInstance3D.new()
+		var panes: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(pane_xforms))
 		panes.name = "HouseKitWindowPanes"
-		panes.multimesh = batch
 		panes.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
 		holder.add_child(panes)
 		roof.window_panes = panes
@@ -812,9 +811,8 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		for i: int in range(pane_xforms.size()):
 			batch.set_instance_transform(i, pane_xforms[i])
 			batch.set_instance_custom_data(i, pane_data[i])
-		var panes := MultiMeshInstance3D.new()
+		var panes: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(pane_xforms))
 		panes.name = "HouseKitWindowPanes"
-		panes.multimesh = batch
 		panes.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
 		icon.add_child(panes)
 	if src.has("door_foot"):

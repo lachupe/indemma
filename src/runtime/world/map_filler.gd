@@ -484,7 +484,7 @@ func _renew_chunk(chunk: Vector2i, id: int) -> void:
 	took(pose_now(chunk, wanted), chunk)
 
 func add_layer(node: Node3D, key: String, made: Array, on: bool) -> void:
-	var layer := make_layer(key, on)
+	var layer := make_layer(key, TypedRead.num_of(made[3]), on)
 	layer.multimesh.instance_count = int(made[1])
 	layer.multimesh.buffer = made[0]
 	layer.set_meta(DialRanks.BASE, int(made[2]))
@@ -515,15 +515,14 @@ func cover_beyond(window: MapWindow) -> void:
 func _detail_word() -> String:
 	return detail if DETAIL.has(detail) else GraphicsSettings.live_prop_detail()
 
-func make_layer(key: String, dial: bool = false) -> MultiMeshInstance3D:
+func make_layer(key: String, largest_scale: float, dial: bool = false) -> MultiMeshInstance3D:
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.use_custom_data = dial
 	multi.use_colors = dial
 	multi.mesh = mesh_for(key)
-	var layer := MultiMeshInstance3D.new()
+	var layer: MultiMeshInstance3D = DrawReach.batch(multi, largest_scale)
 	layer.name = "Filler_" + key.get_slice("|", 1)
-	layer.multimesh = multi
 	if _shadows != "all":
 		DrawReach.none(layer)
 	elif NatureKit.is_tree(key.get_slice("|", 1)):
@@ -581,14 +580,17 @@ func lay_shadows(cells: int) -> void:
 			shadow_layers[key].multimesh.instance_count = 0
 			shadow_layers[key].visible = false
 	for key: String in by_key:
+		var poses: Array = by_key[key]
+		var largest_scale: float = FarLevels.bias_of(poses.map(func(row: Array) -> Transform3D: return row[0]))
 		var layer: MultiMeshInstance3D = shadow_layers.get(key)
 		if layer == null:
-			layer = make_layer(key, DistanceDial.on(_dial) and DialRanks.palette_drawn(mesh_for(key), null))
+			layer = make_layer(key, largest_scale, DistanceDial.on(_dial) and DialRanks.palette_drawn(mesh_for(key), null))
 			layer.name = "Shadows_" + key.get_slice("|", 1)
 			DrawReach.shadow_only(layer)
 			add_child(layer)
 			shadow_layers[key] = layer
-		var poses: Array = by_key[key]
+		else:
+			DrawReach.levels(layer, largest_scale)
 		layer.multimesh.instance_count = poses.size()
 		for k: int in range(poses.size()):
 			layer.multimesh.set_instance_transform(k, poses[k][0])

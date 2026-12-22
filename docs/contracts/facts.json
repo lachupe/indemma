@@ -4520,6 +4520,70 @@
    "state": "settled"
   },
   {
+   "id": "batch.scale",
+   "sees": "how large a batch's pieces (a MultiMesh: bushes, tufts, trees, stones, panes) stand against their own mesh, which Godot does not see when it picks their level of detail: every batch is born with its largest piece's scale, so a bush drawn twenty times its file's size changes shape at the size it is seen at",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/draw_reach.gd:batch",
+   "record": "",
+   "readers": [
+    "src/runtime/render/far_levels.gd",
+    "src/runtime/rooms/dressing_job.gd",
+    "src/runtime/rooms/barrier_batch.gd",
+    "src/runtime/rooms/band_kit.gd",
+    "src/runtime/rooms/room_marks.gd",
+    "src/runtime/rooms/wood_crowns.gd",
+    "src/runtime/world/cover_clutter.gd",
+    "src/runtime/world/surround_cover.gd",
+    "src/runtime/world/map_filler.gd",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/side_kit_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bMultiMeshInstance3D\\.new\\b",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/render/draw_reach.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1502",
+     "sample": [
+      "var batch := MultiMeshInstance3D.new()"
+     ]
+    },
+    {
+     "pattern": "DrawReach\\.batch\\(.*,\\s*[0-9.]+\\s*\\)",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/bodies/social_billboard.gd",
+      "src/runtime/render/map_lighting.gd",
+      "src/runtime/rooms/bridge_abutment.gd",
+      "src/runtime/rooms/terrain_dressing.gd",
+      "src/runtime/world/instance_surround.gd",
+      "src/runtime/world/map_horizon.gd",
+      "src/runtime/world/place_cover.gd",
+      "src/runtime/world/window_guides.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1502",
+     "sample": [
+      "var batch: MultiMeshInstance3D = DrawReach.batch(instances, 1.0)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/far_levels_smoke.gd"
+   ],
+   "drawn_check": "tests/far_levels_smoke.gd check_batches() (the ground cover's and the surround's batches carry the scale of their largest piece, once, and so does a tree's shadow twin)",
+   "ticket": "FIX.1502",
+   "state": "settled"
+  },
+  {
    "id": "mesh.levels",
    "sees": "which drawn meshes carry lighter levels for the distance (Godot's levels of detail, FarLevels' vertex clustering): every mesh made of a model file, as the memo hands it out (of(), keep(), derived(), adopt(), and a worker's own hand-over through leveled()), a copy keeping its source's levels (GpuReadback.copy()) or getting its own (a turned, mirrored or stretched one); never at the cost of a GPU read back (GpuReadback.at_hand()), never for a stand-in. What has none, and why, is FarLevels.WITHOUT, told for a mesh by FarLevels.without()",
    "stage": "game runtime",

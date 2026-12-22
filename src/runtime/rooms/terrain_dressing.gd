@@ -112,9 +112,8 @@ static func batch(room: MapRoomView, label: String, mesh: Mesh, placements: Arra
 	instances.instance_count = placements.size()
 	for i: int in range(placements.size()):
 		instances.set_instance_transform(i, placements[i])
-	var node := MultiMeshInstance3D.new()
+	var node: MultiMeshInstance3D = DrawReach.batch(instances, FarLevels.bias_of(placements))
 	node.name = label
-	node.multimesh = instances
 	node.material_override = material
 	node.set_meta("decorative", true)
 	BatchPoses.keep(node, placements)
@@ -284,9 +283,8 @@ static func hang_webs(room: MapRoomView, rng: RandomNumberGenerator, groups: Dic
 	instances.instance_count = placements.size()
 	for i: int in range(placements.size()):
 		instances.set_instance_transform(i, placements[i])
-	var batch := MultiMeshInstance3D.new()
+	var batch: MultiMeshInstance3D = DrawReach.batch(instances, FarLevels.bias_of(placements))
 	batch.name = "Terrain_webs"
-	batch.multimesh = instances
 	BatchPoses.keep(batch, placements)
 	DrawReach.none(batch)
 	batch.set_meta("decorative", true)
@@ -398,9 +396,8 @@ static func eye_batch(count: int) -> MultiMeshInstance3D:
 		_eye_material.shader = EYES_SHADER
 	instances.mesh = _eye_mesh
 	instances.instance_count = count
-	var batch := MultiMeshInstance3D.new()
+	var batch: MultiMeshInstance3D = DrawReach.batch(instances, 1.0)
 	batch.name = "Terrain_eyes"
-	batch.multimesh = instances
 	batch.material_override = _eye_material
 	return batch
 
