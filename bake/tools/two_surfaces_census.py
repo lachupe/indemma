@@ -45,7 +45,7 @@ from bake.shared.world_io import WorldFolder, runs_labels
 CLASSES = ("deck_vs_land", "deck_vs_water", "deck_vs_deck", "plate_vs_deck", "plate_vs_plate", "plate_vs_land", "plate_vs_water",
            "pad_vs_plate", "water_vs_land", "frame_water_vs_land", "frame_room_vs_water", "frame_deck_vs_water", "frame_room_vs_room")
 
-GAP = 0.032                # two float16 steps of the land at 16-32 (0.0156 each) over 0.03, tools/deck_surfaces_probe.gd's two faces; flicker_census.gd's CLEAR is 0.02 (see --gap)
+GAP = 0.032                # two float16 steps of the land at 16-32 (0.0156 each) over 0.03; flicker_census.gd's CLEAR is 0.02 (see --gap)
 MIN_POINTS = 4             # fine points (a quarter of 1/16 cell squared... a sliver at a seam does not read as a flicker): fewer is no hit
 MIN_AREA = 0.02            # cells squared two room rectangles must share (flicker_census's frame check)
 from bake.shared.grid import CELL_UNITS as GRID

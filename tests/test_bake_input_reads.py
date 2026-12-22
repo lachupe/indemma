@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import ast
+import atexit
 import fnmatch
+import functools
+import gc
 import inspect
 import os
 import sys
@@ -142,17 +145,25 @@ def step_entries():
     return entries
 
 
+@functools.cache
+def tree_of(path):
+    with open(path, encoding="utf-8") as handle:
+        return ast.parse(handle.read())
+
+
+@functools.cache
 def walked():
     """The bake's code as its steps' import closures hold it: ({file: the entry that holds it}, {file: {symbol: True}}) with every def and class of a module
     reached but its command line main()."""
+    gc.disable()
+    atexit.register(gc.freeze)
     stages, symbols = {}, {}
     for entry in step_entries():
         for path in manifest.code_files(entry, stop=manifest.STOP):
             if path in stages or not path.endswith(".py"):
                 continue
             stages[path] = entry
-            with open(path, encoding="utf-8") as handle:
-                names = {node.name: True for node in ast.parse(handle.read()).body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name != "main"}
+            names = {node.name: True for node in tree_of(path).body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name != "main"}
             symbols[path] = dict(names, **{TOP: True})
     return stages, symbols
 
@@ -165,8 +176,7 @@ class BakeInputReads(unittest.TestCase):
             if not path.endswith(".py"):
                 continue
             rel_module = os.path.relpath(path, PROJECT).replace(os.sep, "/")
-            with open(path, encoding="utf-8") as handle:
-                names = named_paths(reached_statements(ast.parse(handle.read()), symbols.get(path, {})))
+            names = named_paths(reached_statements(tree_of(path), symbols.get(path, {})))
             for rel in sorted(names):
                 if rel.startswith("data/world/") or "*" in rel or os.path.isdir(os.path.join(PROJECT, rel)):
                     continue
@@ -182,8 +192,7 @@ class BakeInputReads(unittest.TestCase):
             if not path.endswith(".py"):
                 continue
             rel_module = os.path.relpath(path, PROJECT).replace(os.sep, "/")
-            with open(path, encoding="utf-8") as handle:
-                tree = ast.parse(handle.read())
+            tree = tree_of(path)
             values = [s for s in tree.body if isinstance(s, (ast.Assign, ast.AnnAssign))]
             local = imported(tree)
             for statement in tree.body:

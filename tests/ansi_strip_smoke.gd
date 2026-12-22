@@ -40,6 +40,14 @@ func run() -> void:
 	check(AnsiText.plain(ESC + "[2J" + ESC + "[10;5Hhere" + ESC + "[K") == "here", "cursor moves and erases go")
 	check(AnsiText.plain(ESC + "]0;a title" + char(7) + "after") == "after", "an OSC ended by the bell goes")
 	check(AnsiText.plain(ESC + "]0;a title" + ESC + "\\after") == "after", "an OSC ended by ESC \\ goes")
+	for ending: String in [char(7), ESC + "\\"]:
+		var link: String = "see " + ESC + "[34m" + ESC + "]8;;https://mume.org/help" + ending + "the help" + ESC + "]8;;" + ending + ESC + "[0m now"
+		check(AnsiText.strip(link) == "see the help now", "strip() takes a hyperlink's address out: %s" % AnsiText.strip(link))
+		check(AnsiText.plain(link) == "see the help now", "plain() takes a hyperlink's address out: %s" % AnsiText.plain(link))
+		check(AnsiText.new().to_bbcode(link) == "see [color=%s]the help[/color] now" % AnsiText.NORMAL[4],
+			"the terminal shows a hyperlink's words in their colour: %s" % AnsiText.new().to_bbcode(link))
+		check(AnsiText.strip(AnsiText.trim(" " + link + " ")) == "see the help now", "trim() keeps a hyperlink whole")
+	check(AnsiText.folded("\u201cdon\u2019t\u201d \u2013 caf\u00e9") == "\"don't\" - caf\u00e9", "folded() turns typography into ASCII and keeps letters")
 	check(AnsiText.plain("a" + ESC + "b" + ESC) == "ab", "a lone ESC goes, the text after it stays")
 	check(AnsiText.plain(ESC + "(Bword") == "word", "a character set goes")
 	check(AnsiText.plain("two\nlines " + ESC + "[33mhere") == "two\nlines here", "line breaks stay")

@@ -1,0 +1,33 @@
+{
+ "_doc": "The checks only the release verify makes (bake/verification/checks.py), in the form of data/count_bands.json. No baking step reads this file, so a new check here bakes nothing again; count_bands.json is an input of steps 5 and 7.",
+ "rule": {
+  "gems_drawn": "a place built from parts that the bake did not lay and draw falls back to its old drawing: a defect",
+  "gem_channels": "a river led through a place that is dry, at another level or not cut to its bed anywhere is a defect",
+  "gem_rings": "a ring of wall with an open stretch, a module off its line or a module in an opening is a defect",
+  "hand_slopes": "a hand slope whose land falls under the lower of its two floors is a defect",
+  "standing_houses": "a standing house off its door size (a scene of its own size also off its plan), on a pad in a river, or with a way down over one is a defect",
+  "way_floors": "a room under a roof with a way whose materials.floor (what the way's style reads) and room_floors.json (what the game lays) differ on a laid stone floor draws ruts on stone or a bare way on earth: a defect",
+  "way_records": "an exit up or down of the map with no way record, or whose record leads to another room, is a defect",
+  "way_kinds": "a way whose record holds another kind than its edge's is a defect",
+  "ways_on_ground": "a way over the ground that ends off its two rooms or off the drawn land is a defect",
+  "ways_stand": "a way drawn past its room's line, or with no foot and reach on a storey, is a defect",
+  "ways_arrive": "a traveller arriving off the floor, in a way or far from the mouth is a defect",
+  "way_columns": "a way down off the column of the way up it is linked to is a defect",
+  "ways_lean": "a climbed way with nothing to lean on that does not stand free is a defect",
+  "way_sides": "a way through a side the ways file carries otherwise than the edge step decided it is a defect",
+  "edge_table": "a shipped edge that breaks the edge step's own rules is a defect",
+  "door_secrets": "a door secret on a face its edge does not hide, or the other way, is a defect",
+  "second_pieces": "a second piece of one place in one room is a defect",
+  "side_letters": "a final side letter against the exits rule, or a face of no form, is a defect",
+  "way_in_walks": "a walked way into a miniature steeper than a walk is a defect",
+  "footprint_levels": "a world footprint with no level is a defect",
+  "frame_water": "a frame whose water breaks the river rules is a defect",
+  "hand_receipts": "a hand line with no receipt is a defect",
+  "secret_faces": "a door hidden from one face only whose faces are not laid is a defect",
+  "masonry": "a cave room drawn in another form than its owner's is a defect",
+  "way_in_words": "a way into a place with no word of what it draws is a defect"
+ },
+ "counting": {
+  "water_spikes": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": 5, "why": "points of water_sheet.bin standing 2.5 or more over the water beside them they run into (bake/verification/world_rules.py sheet_spikes()): 0 on 2026-12-21; fails past 5, the limit tests/test_water_spikes.py held over the map before"}
+ }
+}

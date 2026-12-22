@@ -19,7 +19,7 @@ Runs: this session ([agent workflow, "Fresh agents and models"](../../../docs/ag
    Never sleep longer than five minutes. Check `tools/status.py inbox --brief` at entry, after waits and before
    stopping. Full `inbox` expands older broadcasts. See docs/manual/status-board.md and ADR 0353.
 2. Address one receiver with `tools/status.py say --to=WHO --about=ID "TEXT"`. A handover goes to
-   `--to=coordinator` with PLEASE LAND, branch, SHA and gate evidence (indemma-gate-and-hand-over).
+   `--request --to=coordinator` with PLEASE LAND, `BRANCH @ SHA` and gate evidence (indemma-gate-and-hand-over).
    Use `--request` for a new actionable request. A read acknowledgement is not completion; use `resolve ID --state=done` after verifying the result. Wait for LANDED. Report readiness or blockers once. Recheck the board if the recipient is unknown.
 3. Use `ask --to=WHO --options="recommended|alternative" "QUESTION"`, `answer ID "TEXT"` or
    `reply ID "TEXT"` under `tools/status.py`. Answer closes the question. Acknowledge read messages with

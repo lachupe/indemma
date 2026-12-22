@@ -20,6 +20,7 @@ import urllib.parse
 import agent_efficiency
 import status_accept
 import status_board
+import status_landings
 import status_work
 import status_worker_ui
 import status_usage
@@ -608,7 +609,7 @@ def tickets_widget(board: dict) -> str:
            '<th scope="col" class="number">Open</th><th scope="col" class="number">In progress</th>'
            '<th scope="col" class="number">Handed over</th><th scope="col" class="number">Landing</th>'
            '<th scope="col" class="number">Verify</th><th scope="col" class="number">Closed</th></tr></thead><tbody>']
-    for kind in ("fix", "mapedit", "feature"):
+    for kind in ("fix", "mapedit", "feature", "bake"):
         out.append(ticket_split_row(kind, counted[kind], len(starts[kind])))
     out.append("</tbody></table></div></section>")
     return "".join(out)
@@ -1034,7 +1035,7 @@ def timing(one: dict, part: str) -> str:
 
 def work_row(board: dict, one: dict, part: str) -> str:
     verb = one.get("activity") or one["kind"].capitalize()
-    head = f'<b>{e(verb)}</b>' + (f' {e(one["detail"])}' if one.get("detail") else "")
+    head = f'<b>{e(verb)}</b>' + "".join(f' {e(one[bit])}' for bit in ("detail", "moved") if one.get(bit))
     if one.get("landing"):
         head += (f' <span class="landing-kind {e(one["landing"]["kind"].replace(" ", "-"))}" title="{e(one["landing"].get("why", ""))}">'
                  f'{e(status_board.landing_mark(one["landing"]))}</span>')
@@ -1054,9 +1055,10 @@ def work_row(board: dict, one: dict, part: str) -> str:
 
 
 def ticket_page(board: dict, ident: str, read=None) -> bytes | None:
-    row = next((r for r in board.get("records", []) if r["id"] == ident), None)
+    row = status_board.task_index.by_id(board.get("records", [])).get(ident)
     if not row:
         return None
+    ident = row["id"]
     text = read(row) if read else ""
     events = [one for one in board.get("events", []) if ident in (one.get("ticket"), one.get("about"))
               or ident in str(one.get("text", ""))][-30:]
@@ -1084,10 +1086,9 @@ def ticket_page(board: dict, ident: str, read=None) -> bytes | None:
 
 
 def glass(board: dict, now: datetime.datetime) -> str:
-    found = status_board.queue(board, now)
-    out = ['<section id="landing"><div class="section-head"><h2>Landings and queue</h2></div>']
-    out.append('<p class="dim">Waiting lists finished handovers that need no bake; waiting for a bake lists those the next bake '
-               'window takes (ADR 0421). Once a package starts, follow it in progress. Compute waits appear in the job queue.</p>')
+    found, places = status_board.queue(board, now), status_board.named_places(board, now)
+    out = ['<section id="landing"><div class="section-head"><h2>Landings and queue</h2></div>',
+           f'<p class="landing-gate">{linked(status_landings.gate_line(board, now))}</p>', planned(places, now)]
     for part, entries in found.items():
         if part == "job queue" and not entries:
             continue
@@ -1099,8 +1100,34 @@ def glass(board: dict, now: datetime.datetime) -> str:
             out.append(work_row(board, one, part))
         out.append('</tbody></table></div>' if entries else '<p class="dim">None</p>')
         out.append("</div>")
-    out.append("</section>")
-    return "".join(out)
+    return "".join(out) + named_in_requests(places) + not_handed_over(places, now) + "</section>"
+
+
+def place_line(one: dict, now: datetime.datetime) -> str:
+    return (f'<div class="busy-line"><b>{e(one["branch"])}</b> <code>{e(one["sha"][:10])}</code> '
+            f'<span class="dim">{linked(" · ".join(status_board.place_bits(one, now)))}</span></div>')
+
+
+def planned(places: dict, now: datetime.datetime) -> str:
+    out = [f'<div class="queue-group"><h3>planned <span class="dim">· {len(places["plan"])}</span></h3>']
+    for package in places["plan"]:
+        out.append(f'<details id="{key("plan", package["package"])}"><summary>{linked(status_board.plan_head(package))}</summary>'
+                   + "".join(place_line(one, now) for one in package["rows"]) + "</details>")
+    return "".join(out) + ("" if places["plan"] else '<p class="dim">None</p>') + "</div>"
+
+
+def named_in_requests(places: dict) -> str:
+    return (f'<details id="named-in-requests"><summary>Named in a request, read it · {len(places["named"])}</summary>'
+            + "".join(f'<div class="busy-line"><b>{e(one["branch"])}</b> <code>{e(one["sha"][:10])}</code> '
+                      f'<span class="dim">{e(one["by"])} · {e(one["request"].get("id", ""))} · {linked(one["excerpt"])}</span></div>' for one in places["named"]) + "</details>")
+
+
+def not_handed_over(places: dict, now: datetime.datetime) -> str:
+    left, inside = places["not handed over"], status_board.inside_lines(places)
+    return (f'<details id="not-handed-over"><summary>Not handed over · {len(left)}</summary>'
+            + "".join(place_line(one, now) for one in left)
+            + (f'<p class="dim">and {places["older"]} older</p>' if places["older"] else "")
+            + "".join(f'<p class="dim">{e(line)}</p>' for line in inside) + "</details>")
 
 
 LABELS = {"question": "Question", "reply": "Reply", "answer": "Answer", "note": "Note", "message": "Message",

@@ -3,7 +3,6 @@
 
     python3 -m unittest tests.test_preview_bake
 """
-# reads: world
 import fcntl
 import os
 import subprocess
@@ -156,6 +155,12 @@ class PreviewBake(unittest.TestCase):
         code, said = self.run_tool("--verify", f"--out={out}")
         self.assertEqual(code, 5, said)
         self.assertIn("baked at 0000000", said)
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        (out / "preview.stamp").write_text(f"head={head}\nstate=x\nsteps=sides\n")
+        code, said = self.run_tool("--verify", f"--out={out}")
+        self.assertEqual(code, 5, said)
+        self.assertIn("tracked files changed since the bake", said)
+        self.assertEqual({p.name for p in out.iterdir()}, {"preview.stamp", "logs", "store"}, "refused before data/world is linked")
 
     def hold_package(self):
         live = open(self.slots / "package.live", "a")

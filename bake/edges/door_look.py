@@ -240,6 +240,9 @@ def leaf_of(facts, by):
     if facts.get("city_gate", False):
         by["leaf"] = "a way into a town or village drawn as its model: the city draws its own gate (bake/planes/building_fronts.py), no leaf of the side's"
         return {"leaf": "none"}
+    if facts.get("hand_open", False):
+        by["leaf"] = "a hand's entrance states no door (instances_hand `door` none): the mouth stands open, the way is walked through"
+        return {"leaf": "none"}
     if facts.get("stated_open", False):
         by["leaf"] = "a hand states the hidden door's side open (`boundaries` none): no leaf, the way is walked through"
         return {"leaf": "none"}
@@ -386,6 +389,9 @@ def material_of(facts, leaf, by):
 def described_openly(facts, by):
     if not facts.get("door", {}).get("secret", False) or str(facts.get("vertical", "")):
         return False
+    if facts.get("hand_open", False):
+        by["described"] = "ADR 0504: a hand's entrance states no door: drawn open from the start, unfound in every other respect"
+        return True
     if facts.get("seen_gate", False):
         by["described"] = "ADR 0145: a hand says the gate is in plain sight (MapPresentation.seen_gate())"
         return True
@@ -463,7 +469,7 @@ def of(facts):
     look["walled"] = kit_walled(facts)
     by["walled"] = "KitFace.of() of the face: %s" % (str(facts.get("kit", {}).get("cause", "")) if look["walled"] else "no kit wall")
     cover = str(door.get("cover", ""))
-    if not cover or facts.get("city_gate", False):
+    if not cover or facts.get("city_gate", False) or facts.get("hand_open", False):
         look["cover"] = ""
     else:
         by["cover"] = "EdgeRules.cover_of() of the hidden door's look and name%s" % (
@@ -474,7 +480,7 @@ def of(facts):
     by["hidden"] = "HIDDEN in the door's flags"
     look["hidden"] = "HIDDEN" in door.get("flags", ())
     look["described"] = described_openly(facts, by)
-    found = found_of(facts, leaf, by)
+    found = {} if facts.get("hand_open", False) else found_of(facts, leaf, by)
     look["found_leaf"] = str(found.get("leaf", ""))
     look["found_material"] = str(found.get("material", ""))
     look["palisade"] = int(facts.get("palisade", 0))

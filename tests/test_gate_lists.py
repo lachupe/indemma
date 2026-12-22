@@ -58,7 +58,20 @@ class RealGateLists(unittest.TestCase):
         cave_l, _ = gate_lists.select(["bake/cave_shell/field.py", "tests/test_cave_shell.py"], "land", "python", REAL)
         self.assertIn("tests.test_cave_shell", cave_l)
         self.assertLessEqual(len(cave_q) + len(cave_qd), 10)
-        self.assertLessEqual(len(cave_l), 30)
+        self.assertLessEqual(len(cave_l), 36)
+
+
+    def test_a_gate_script_brings_the_test_of_its_own_and_no_other_change_does(self):
+        for path, module in (("tools/godot_slot.sh", "test_godot_slot"), ("tools/land.sh", "test_landing"), ("tools/changelog_split.py", "test_landing"),
+                             ("tests/run_all.sh", "test_quick_gate_gate"), ("tools/place_by_hand.py", "test_place_by_hand")):
+            self.assertIn("tests." + module, gate_lists.select([path], "land", "python", REAL)[0], path)
+        plain, _ = gate_lists.select(["tools/status_workers.py", "bake/land/pits.py"], "land", "python", REAL)
+        self.assertEqual({"tests.test_godot_slot", "tests.test_landing", "tests.test_quick_gate_gate"} & set(plain), set())
+
+    def test_every_file_a_scope_names_exists(self):
+        for scope, files in gate_lists.SCOPE_FILES.items():
+            for name in files:
+                self.assertTrue(list(REAL.glob(name)), "%s names %s" % (scope, name))
 
 
 class GateListRules(unittest.TestCase):

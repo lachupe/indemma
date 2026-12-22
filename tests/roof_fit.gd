@@ -96,7 +96,7 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 		_check_panes(roof, panes, grounded, faults)
 	var gap: float = NAN
 	if grounded:
-		var measured: Dictionary = _measure_crown(roof, placements, faults)
+		var measured: Dictionary = _measure_crown(roof, authored, faults)
 		var wall_local: float = float(measured.get("wall_top", -INF))
 		var junction_local: float = _roof_junction(measured)
 		if wall_local == -INF:
@@ -162,20 +162,24 @@ static func _authored(catalogue: MapCatalogue, roof: MapRoof) -> Dictionary:
 					used[member] = true
 				var delta: Vector3i = roof.cells[i] - anchor_cell
 				var shift := Vector3(float(delta.x) * Grid.SIZE, 0.0, -float(delta.y) * Grid.SIZE)
-				targets.append(HouseKitCrown.storey_plan(crown, shift, HouseKitCrown.storey_openings(catalogue, rid)))
+				targets.append(HouseKitCrown.storey_target(catalogue, crown, rid, shift))
 		elif outside.has(roof.anchor_id):
-			targets.append(HouseKitCrown.storey_plan(TypedRead.dict(outside, roof.anchor_id), Vector3.ZERO,
-				HouseKitCrown.storey_openings(catalogue, roof.anchor_id)))
+			targets.append(HouseKitCrown.storey_target(catalogue, TypedRead.dict(outside, roof.anchor_id), roof.anchor_id, Vector3.ZERO))
 	var placements: Array = []
 	var panes: Array = []
 	var grounded: bool = false
+	var fills: Array[HouseKitParts.Fill] = []
 	for entry: Dictionary in targets:
 		var src: Dictionary = entry["crown"]
 		var shift: Vector3 = entry["shift"]
+		var filled := HouseKitParts.fill(src)
+		fills.append(filled)
 		var list: Variant = src.get("placements")
 		if not list is Array:
 			continue
-		for item: Variant in list:
+		var rows: Array = list
+		for at: int in range(rows.size()):
+			var item: Variant = rows[at]
 			if not item is Dictionary:
 				continue
 			var p: Dictionary = item
@@ -187,21 +191,57 @@ static func _authored(catalogue: MapCatalogue, roof: MapRoof) -> Dictionary:
 				continue
 			var part: String = str(p.get("part", ""))
 			var mat_name: String = str(p.get("material", "plaster"))
-			if part == "mid_rail" and mat_name == "plaster":
-				mat_name = "timber"
 			var pos: Vector3 = _v3(p.get("origin")) + shift
 			var rot := Vector3(deg_to_rad(_f(p.get("pitch", 0.0))), deg_to_rad(_f(p.get("yaw", 0.0))),
 				deg_to_rad(_f(p.get("roll", 0.0))))
 			if part == "window_pane" or part == "blind_glass" or mat_name == "glass":
 				var scale_v := Vector3(maxf(sz.x, 0.08), maxf(sz.y, 0.08), maxf(sz.z, 0.08))
 				var pane := Transform3D(Basis.from_euler(rot) * Basis.from_scale(scale_v), pos)
+				if filled.panes.has(at):
+					pane = Transform3D(Basis.IDENTITY, shift) * filled.panes[at]
 				panes.append(pane)
 				placements.append({"pane": true, "transform": pane})
 				continue
 			placements.append({"pane": false, "p": p, "part": part, "kind": kind, "size": sz,
 				"xform": Transform3D(Basis.from_euler(rot), pos), "layer": str(p.get("layer", "")),
 				"ground": bool(p.get("ground", false))})
-	return {"placements": placements, "panes": panes, "grounded": grounded}
+	return {"placements": placements, "panes": panes, "grounded": grounded, "off": parts_off(targets, fills), "drawn": drawn_by(fills)}
+
+const SLOT_SLACK: float = 0.25
+
+static func drawn_by(fills: Array[HouseKitParts.Fill]) -> int:
+	var count: int = 0
+	for filled: HouseKitParts.Fill in fills:
+		for laid: HouseKitParts.Laid in filled.laid:
+			count += laid.vertices.size()
+	return count
+
+static func parts_off(targets: Array[Dictionary], fills: Array[HouseKitParts.Fill]) -> PackedStringArray:
+	var off := PackedStringArray()
+	for i: int in range(targets.size()):
+		var rows := TypedRead.arr(TypedRead.dict(targets[i], "crown"), "placements")
+		var sets: Dictionary[PackedInt32Array, AABB] = {}
+		for laid: HouseKitParts.Laid in fills[i].laid:
+			var box := AABB(laid.vertices[0], Vector3.ZERO)
+			for vertex: Vector3 in laid.vertices:
+				box = box.expand(vertex)
+			sets[laid.rows] = box if not sets.has(laid.rows) else sets[laid.rows].merge(box)
+		for held: PackedInt32Array in sets:
+			var slot := AABB()
+			for at: int in held:
+				var row := TypedRead.dict_of(rows[at])
+				var size := HouseKitParts.point(row, "size")
+				var box := Transform3D(HouseKitParts.turn_of(row), HouseKitParts.point(row, "origin")) * AABB(-size * 0.5, size)
+				slot = box if slot.size == Vector3.ZERO else slot.merge(box)
+			var drawn: AABB = sets[held]
+			var stands: bool = TypedRead.text(TypedRead.dict_of(rows[held[0]]), "part") == "chimney"
+			if not slot.grow(SLOT_SLACK).encloses(drawn) or not drawn.grow(SLOT_SLACK).encloses(top_of(slot, drawn) if stands else slot):
+				off.append(TypedRead.text(TypedRead.dict_of(rows[held[0]]), "key"))
+	return off
+
+static func top_of(slot: AABB, drawn: AABB) -> AABB:
+	var low := maxf(slot.position.y, drawn.position.y)
+	return AABB(Vector3(slot.position.x, low, slot.position.z), Vector3(slot.size.x, slot.end.y - low, slot.size.z))
 
 static func _f(v: Variant, fallback: float = 0.0) -> float:
 	if v is float:
@@ -346,7 +386,9 @@ static func _match(table: Dictionary, at: Vector3) -> Vector3i:
 					return near
 	return MISSING
 
-static func _measure_crown(roof: MapRoof, placements: Array, faults: Array[String]) -> Dictionary:
+static func _measure_crown(roof: MapRoof, authored: Dictionary, faults: Array[String]) -> Dictionary:
+	var placements: Array = authored["placements"]
+	var drawn: int = 0
 	var expected: Dictionary = {}
 	var has_plinth: bool = false
 	for place_v: Variant in placements:
@@ -378,14 +420,21 @@ static func _measure_crown(roof: MapRoof, placements: Array, faults: Array[Strin
 			continue
 		var local: Transform3D = inverse * piece.global_transform
 		for surface: int in range(piece.mesh.get_surface_count()):
-			var arrays: Array = GpuReadback.arrays(piece.mesh, surface)
+			var arrays: Array = piece.mesh.surface_get_arrays(surface) if GpuReadback.is_shown(piece.mesh) else GpuReadback.arrays(piece.mesh, surface)
 			if arrays.size() <= Mesh.ARRAY_VERTEX:
 				continue
 			var verts_v: Variant = arrays[Mesh.ARRAY_VERTEX]
 			if not verts_v is PackedVector3Array:
 				continue
 			var verts: PackedVector3Array = verts_v
-			for vertex: Vector3 in verts:
+			var tones := PackedColorArray()
+			if arrays[Mesh.ARRAY_COLOR] is PackedColorArray:
+				tones = arrays[Mesh.ARRAY_COLOR]
+			for each: int in range(verts.size()):
+				if each < tones.size() and tones[each].a < 0.5:
+					drawn += 1
+					continue
+				var vertex: Vector3 = verts[each]
 				var at: Vector3 = local * vertex
 				var key: Vector3i = _match(expected, at)
 				if key == MISSING:
@@ -408,6 +457,10 @@ static func _measure_crown(roof: MapRoof, placements: Array, faults: Array[Strin
 					plane_min = minf(plane_min, at.y)
 	if extra:
 		faults.append("crown off authored")
+	if drawn != TypedRead.int_of(authored, "drawn"):
+		faults.append("crown parts %d of %d vertices" % [drawn, TypedRead.int_of(authored, "drawn")])
+	for key: String in authored["off"]:
+		faults.append("part off its slot %s" % key)
 	if seen.size() < expected.size():
 		faults.append("crown missing")
 	return {"wall_top": wall_top, "ground_min": ground_min, "plinth_min": plinth_min, "plinth_max": plinth_max,

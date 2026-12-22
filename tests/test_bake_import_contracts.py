@@ -6,6 +6,8 @@ library opens a project data file at import before bake.shared.code_ran is loade
 
     python3 -m unittest tests/test_bake_import_contracts.py
 """
+import atexit
+import gc
 import os
 import shutil
 import sys
@@ -27,6 +29,8 @@ STARTS_OWN_REASON = {
 }
 LIBRARY = {"bake/x.py": "TABLE = {}\nREG = []\ndef register(fn):\n    REG.append(fn)\n    return fn\n", "bake/__init__.py": "",
            "bake/shared/__init__.py": "", "bake/shared/reads.py": "SEEN = set()\ndef note(fn):\n    SEEN.add(fn)\n    return fn\n"}
+gc.disable()
+atexit.register(gc.freeze)
 SOURCES = support.load(ROOT, manifest.NO_BYTES)
 REACH = support.steps_reach(ROOT, manifest)
 
@@ -334,7 +338,7 @@ class ImportReads(unittest.TestCase):
 
     def test_bake_and_the_tools_libraries_have_none(self):
         bake = support.modules_under(ROOT)
-        said = support.import_reads(ROOT, bake + support.tools_libraries(ROOT), support.outside_imports(SOURCES))
+        said = support.import_reads(ROOT, bake + support.tools_libraries(ROOT, SOURCES), support.outside_imports(SOURCES))
         self.assertEqual({name: held["read"] for name, held in said.items() if held["read"]}, {})
         self.assertEqual({name: held["failed"] for name, held in said.items() if held["failed"]}, {})
 

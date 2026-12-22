@@ -40,6 +40,10 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	loaded.overlay.seeding = opts.seeding
 	var catalogue: MapCatalogue = loaded.catalogue
 	var at: int = _begin(progress, "map")
+	var heights: String = TreeHeights.refused()
+	if not heights.is_empty():
+		push_error(heights)
+		return _failed(loaded, progress, "map", heights)
 	var counter: Callable = Callable()
 	if progress != null:
 		counter = func(read: int) -> void: progress.count("map", read)

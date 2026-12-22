@@ -203,7 +203,7 @@ bottom edge until MUME answers or `PENDING_SECONDS` pass; the control is not pre
 a state by itself: the state changes when MUME says so.
 
 6.2 **The outcome is said beside the action** by `ActionReceipt`, one line, left of the button it reports on:
-done `good`, a quote `accent`, partial `partial`, refused MUME's own words in `warning`. It stays 4 s, or until the
+done `good`, a quote `accent`, partial and unclear `partial`, refused MUME's own words in `warning`. It stays 4 s, or until the
 next action. Nothing is reported only in the Log.
 
 6.3 **A local action** (sort, filter, tab, tick, copy) takes effect in the same frame and needs no receipt; Copy
@@ -455,7 +455,8 @@ line beside the action it reports on (left of Grab all in the loot foot, in give
 ticked, in the inn's action foot). Pending is dim and disables the buttons it guards until an answer comes (or it is
 given up after `PENDING_SECONDS`, nothing resent); done is `good`; a quote (the inn's offer, a keeper's value) is
 `accent` and never "done"; partial is `partial` and the window marks the rows it names ("left"); refused carries MUME's
-words in `warning`. An empty list is one short line with its frame hidden (`ActionReceipt.show_empty()`). A selection
+words in `warning`; unclear (the action may have gone through, its answer was not read) is `partial` and says what to
+check. In the trade windows the request, not `PENDING_SECONDS`, ends the pending state. An empty list is one short line with its frame hidden (`ActionReceipt.show_empty()`). A selection
 stays as it was while its action is pending. tests/action_receipt_smoke.gd holds the rules.
 
 **Laid out by task** (FEAT.434, the dialogs review page 4; FIX.820): the inventory's doll always stands beside the
