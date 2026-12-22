@@ -6,12 +6,13 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Client"
-implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client"]
 stage: "handed-over"
 branch: "feat/client-language-1222@407759b05b"
 worktree: "mume3d-c578"
 stage_note: "One branch for all seven; lands after the bake of 2026-12-22 13:00. Tests and limits in the PLEASE LAND, storage/client-1222/land.txt"
 assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-c578", "branch": "feat/client-language-1222@407759b05b", "started": "2026-12-22T07:48:30Z"}
+implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client", "Client session"]
+review: {"reviewer": "fresh reviewer agents (indemma-reviewer), several rounds", "model": "opus,sonnet", "day": "2026-12-23", "sha": "ae736ceacd5a", "verdict": "land", "check": ["slot_switch_smoke"], "source": "side-session notes 2026-12-22 and 23: review-final-ux-1222.md, review-deltas-1222.md", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
 ---
 
 # FEAT.578 — Slots hold a command, an alias, a skill or an action switch; a key bound to a slot runs what stands there
@@ -70,3 +71,14 @@ Taken over from the session "Client" by the session "UX & UI track: finish and l
 ## Note 2026-12-23
 
 The user looked at the seven Client pictures (New profile form, setup page, aliases list, place buttons, event rules, timers, long Sell button) and was asked whether the Client branch may land with this look once its tests are green. Answer, relayed by the session Wrapping up in the night of 2026-12-22 to 23: "Yes, land it". Pictures: <storage>/client-1222/pictures/1222-2325 and 1222-2110.
+
+## Independent review 2026-12-23 · ae736ceacd5a · fresh reviewer agents (indemma-reviewer), several rounds
+
+- reviewer: fresh reviewer agents (indemma-reviewer), several rounds
+- model: opus,sonnet
+- day: 2026-12-23
+- sha: ae736ceacd5a
+- verdict: land
+- check: slot_switch_smoke
+- source: side-session notes 2026-12-22 and 23: review-final-ux-1222.md, review-deltas-1222.md
+- recorded_by: f708b176-5c50-4943-8d0a-8f53ec85d8a5
