@@ -98,8 +98,8 @@ a minute with no bake ahead; with one two to four, and about seven when the rehe
 committed data and no file the bake writes; `--why` gives every module's class; when `bake/needs.py` says a bake follows,
 `modules --bake`: every module that needs no baked world, but those of the landing machinery and the change-only ones), every map-bound file checked against the map
 (`tools/preflight.py map-bound`: the stamped files, `relief.json` through the bake's own refusal, the room-keyed files, and the tier's
-modules that check the rest), and `place_by_hand.py check` of the specs the package applied (a stale, lost or clashing line fails;
-exits that do not meet are counted), and two pre-bake probes (Fable's exits3 review R4): the bake's input guards
+modules that check the rest), and `place_by_hand.py check` of the specs the package applied (a stale, lost or clashing line fails,
+and a hand space that binds no room; exits that do not meet are counted), and two pre-bake probes (Fable's exits3 review R4): the bake's input guards
 (`python3 tools/input_guards.py`, a second: every stage's refusal of an input, such as found.json without `facts.masonry`) and the side
 rules T0-T10 with the package's code on the kept release's world (`tools/preflight.py sides`, about 140 s beside the Python tier; the
 bake-only files come by their recorded sums from `<storage>/preflight-sides/<key>/`, which release.sh writes after a verified release). The probe runs only when `bake/needs.py` says data/world is not the bake of this tree (a bake
