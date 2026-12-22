@@ -15,36 +15,37 @@ deep_check: "two captures of one list on one commit (A, A'): every view max 0 or
 # FIX.1474 — Captures pin the world hour at every shot: the clock ran on after #hour, so each run lit each view at another hour
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21 (workspace instructions, "Machine time"): "Turn of events, we have tokens, we dont have time or machine time. Not much at least. Be tripple careful with teh screenshots." Found by the second fresh review of the same-picture shader branches (<storage>/topics/shaders-1221/same-picture-review-r2.md, R1, 2026-12-22), checked by the Shaders track lead on run A's pictures.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+What happens: tools/capture_console.gd runs `#hour 12.5` once after boot (tools/lib/capture_console.gd `_hour()` -> WorldClock.set_preview()). src/runtime/session/world_clock.gd `advance()` keeps the clock running in preview (60 s a game hour). At each shot under a fixed step (tools/lib/capture_console.gd, the shot after the 240-frame alignment) only the frame is pinned (shader TIME), then `lighting.advance(30)` x3 and `snap()` light the picture at whatever hour the clock has reached (MapLighting: the sun's direction from `clock.sun_arc()`, daylight, warmth, water light). The frame count at `#hour` and at each shot depends on boot and settle speed, which depends on machine load. Evidence, run A of PERF.179 (<storage>/topics/shaders-1221/179-shots/A, 2026-12-22 07:37, 34 views): shot frames 14400 to 28080; views 1-25 by day (mean luminance 56-125 of 255), 26-28 at sunset, 29-34 at night (mean 4-17): view 1 at about 12.9 h, view 34 at about 20.5 h.
+
+Why it matters: a before/after capture compares two runs. Each run reaches each shot at another hour; by day the sun turns about 14 degrees an hour (one 240-frame step = 8 game minutes = about 1.8 degrees), so shading moves a step or two over broad areas and shadow edges move. Every "same picture" judgment at a 1-step threshold (the Shader session's rule of 2026-12-22) is then decided by load, not by the branch, and long lists end at night, where no 1-step change can show.
+
+Outcome: a capture's light is a function of its set-up lines only. Under a fixed step, the console keeps the last `#hour` (and the moon it set) and pins the clock to it at every shot, after the frame alignment and before the light is advanced and snapped. A capture that wants time to pass sets `#hour` per view.
+
+Constraints: tools only (the capture console); the game's clock in play is untouched. FEAT.381 (fixed-frame captures) stays whole. No change to what a picture shows at its set hour.
+
+Fact and owner: the capture's world state at a shot (tools/lib/capture_console.gd); the clock stays src/runtime/session/world_clock.gd.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Under a fixed step, every shot is lit at the last `#hour` set (its reply names the hour it was taken at).
+- Two captures of the same list on one commit agree: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0).
+- A list longer than an hour of game time stays in daylight when `#hour` is a daylight hour.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: a capture of two views with a 240-frame wait between them logs the same hour at both shots. Deep: two captures of one list on one commit (A and A'): every view max 0 or a scattered 1 step.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead from the review's R1. PERF.179's, PERF.185's, PERF.191's and PERF.192's same-picture captures wait for it (cherry-picked onto their capture checkouts); capture B was held back unrun. Big Stabilization's ledge pictures are judged by eye (their reply), so they are not blocked.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none
+Implemented: none
+Validation: none
+Next action: one worker (Opus, medium): the change in tools/lib/capture_console.gd, two reviews, then the A/A' proof on the test machine.
+Blockers / unverified: whether set_preview() also pins the moon and season as the shot needs.
