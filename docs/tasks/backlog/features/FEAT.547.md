@@ -69,3 +69,7 @@ The block is over. FEAT.457 (its slice 3) is superseded by ADR 0302, and FEAT.54
 ## New lead 2026-12-22
 
 Taken over from the session "Client" by the session "UX & UI track: finish and land" (edit machine), at the word of the user. The work is on merge/client-1222 @ cd504c9ae9, not final; 407759b05b is not to be landed. Fresh reviews per ticket run now; the full Godot run follows about 16:00.
+
+## Exception 2026-12-22
+
+#reaction link.lost off keeps the Transcript line "Disconnected.": a lost link is always said. Told in reactions.txt and the manual, tested in reactions_smoke and log_hookup_smoke. It is the one exception to "a reaction switched off shows and sounds nowhere".
