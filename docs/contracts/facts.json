@@ -4691,7 +4691,7 @@
   },
   {
    "id": "level.bias",
-   "sees": "how fine a mesh level a drawn thing gets for the size it is really drawn at: its own scale x the largest size the distance dial can draw one of its pieces at before the next count x the far ring's factor; with the dial off, through the eyes and beside the figure its own scale alone",
+   "sees": "how fine a mesh level a drawn thing gets for the size it is really drawn at: its own scale x the largest size the distance dial can draw one of its pieces at before the next count x the far ring's factor; with the dial off, through the eyes and beside the figure the dial takes no part and it is its own scale x the far ring's factor",
    "stage": "game runtime",
    "owner": "src/runtime/render/draw_reach.gd:settle",
    "record": "",
@@ -4727,7 +4727,7 @@
     "tests/filler_dial_smoke.gd",
     "tests/graphics_settings_smoke.gd"
    ],
-   "drawn_check": "tests/filler_dial_smoke.gd levels_follow_size() (every layer of the forest band carries its own scale x the dial's share x the ring's, the share never under the size its trees are drawn at) and tests/distance_dial_smoke.gd levels_of_room() (the same for the rooms' batches, no level back and forth over one border)",
+   "drawn_check": "tests/filler_dial_smoke.gd levels_follow_size() (every layer of the forest band carries its own scale x the dial's share x the ring's, the share never under the size its trees are drawn at) and tests/distance_dial_smoke.gd levels_of_room() (the same for the rooms' batches, no level back and forth over one border of the zoom or of the figure, line and unclassed pieces at 1)",
    "ticket": "PERF.178",
    "state": "settled"
   },

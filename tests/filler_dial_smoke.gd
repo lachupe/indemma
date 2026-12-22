@@ -299,11 +299,67 @@ func levels_follow_size(window: MapWindow, filler: Node) -> void:
 	follow.follow(window, middle, 300.0, false)
 	filler.build_all(window)
 	check(not unsized(window, layers), "and out of them the size's")
-	DistanceDial.use(window.catalogue, DistanceDial.with("levels", false))
+	var builds: int = filler.chunk_builds
+	var digest: String = RoomTileKeys.dial_digest(window.catalogue)
+	follow.levels_wanted = false
 	follow.follow(window, middle, 300.0, false)
-	check(unsized(window, []), "With the dial's levels off every room's batch has its own level")
+	filler.build_all(window)
+	check(unsized(window, layers), "With the dial's levels off every batch has its own level")
+	check(filler.chunk_builds == builds and RoomTileKeys.dial_digest(window.catalogue) == digest, "and neither the band nor the stored dressing is made anew for it")
+	follow.levels_wanted = true
+	follow.follow(window, middle, 300.0, false)
+	check(not unsized(window, []), "and on again the size's")
+	DistanceDial.use(window.catalogue, DistanceDial.with("saving", false))
+	follow.follow(window, middle, 300.0, false)
+	check(unsized(window, []) and every_rank_drawn(window), "With the dial's saving switched off every room's batch has its own level and draws every rank")
 	DistanceDial.use(window.catalogue, dial)
+	woken_rooms(window, follow, middle)
 	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.PROPS_KEY], word_own)
+
+func woken_rooms(window: MapWindow, follow: DialFollow, middle: Vector3) -> void:
+	follow.follow(window, middle + Vector3(1000.0, 0.0, 0.0), 300.0, false)
+	var rested: Array[String] = []
+	for id: String in window.views.keys():
+		if id != window.current:
+			window.resting_pool.rest(window.views[id])
+			window.erase_view(id)
+			rested.append(id)
+	follow.follow(window, middle, 36.0, false)
+	var zoom: float = DistanceDial.zoom_of(dial, 36.0, false)
+	var stale: int = 0
+	var coarse: Array[String] = []
+	for id: String in rested:
+		var view: MapRoomView = window.resting_pool.resting[id]
+		var before: Dictionary = {}
+		for batch: MultiMeshInstance3D in dialled(view):
+			before[batch] = float(batch.get_meta(DrawReach.META_DIAL_SHARE, 1.0))
+		window.resting_pool.wake(id)
+		for batch: MultiMeshInstance3D in before:
+			var most: float = 0.0
+			var poses: Array = BatchPoses.of(batch)
+			for i: int in range(poses.size()):
+				var data: Color = DialRanks.custom_at(batch, i)
+				var foot: Vector3 = batch.global_transform * ((poses[i] as Transform3D) * DistanceDial.pivot_of(data))
+				most = maxf(most, DistanceDial.size_at(dial, DistanceDial.t_at(dial, foot, middle, zoom), data))
+			stale += 1 if float(before[batch]) < most - 0.0005 else 0
+			if float(batch.get_meta(DrawReach.META_DIAL_SHARE, 1.0)) < most - 0.0005:
+				coarse.append("%s of %s: for a size of %.3f" % [batch.name, id, most])
+	check(stale > 0 and coarse.is_empty(), "A room woken from rest has the level of the size it is drawn at before the next count (%d batches rested coarser): %s" \
+		% [stale, coarse.slice(0, 6)])
+
+func dialled(view: Node) -> Array[MultiMeshInstance3D]:
+	var batches: Array[MultiMeshInstance3D] = []
+	for child: Node in view.get_children():
+		if child is MultiMeshInstance3D and child.has_meta(DialRanks.CUSTOM):
+			batches.append(child as MultiMeshInstance3D)
+	return batches
+
+func every_rank_drawn(window: MapWindow) -> bool:
+	for view: Variant in window.views.values():
+		for batch: MultiMeshInstance3D in dialled(view as Node):
+			if batch.multimesh.visible_instance_count >= 0:
+				return false
+	return true
 
 func layers_of(filler: Node) -> Array[MultiMeshInstance3D]:
 	var layers: Array[MultiMeshInstance3D] = []
@@ -318,9 +374,7 @@ func spot_of(at: Vector3) -> Vector3i:
 func unsized(window: MapWindow, layers: Array) -> bool:
 	var batches: Array = layers.duplicate()
 	for view: Variant in window.views.values():
-		for child: Node in (view as Node).get_children():
-			if child is MultiMeshInstance3D and child.has_meta(DialRanks.CUSTOM):
-				batches.append(child)
+		batches.append_array(dialled(view as Node))
 	return batches.all(func(batch: Node) -> bool: return is_equal_approx(float(batch.get_meta(DrawReach.META_DIAL_SHARE, 1.0)), 1.0))
 
 func over_ground_min(batch: MultiMeshInstance3D, ground: Callable) -> float:

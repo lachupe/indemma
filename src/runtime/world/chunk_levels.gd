@@ -3,23 +3,25 @@ extends RefCounted
 
 const CELL: float = 32.0
 const STAND_STEP: float = 0.125
-const PLAN: int = 0
-const FAR: int = 1
-const STAND: int = 2
-const SHARE: int = 3
-const BATCHES: int = 4
+const PLAN: int = 2
+const GROUPS: int = 3
+const FAR: int = 0
+const STAND: int = 1
+const SHARE: int = 2
+const BATCHES: int = 3
 
-var _groups: Dictionary[int, Array] = {}
+var _cells: Dictionary[int, Array] = {}
 var _plans: Dictionary[int, Rect2] = {}
 var _flat: Dictionary[int, float] = {}
 var _fresh: Dictionary[int, bool] = {}
+var _dial: Dictionary = {}
 var _focus := Vector3(INF, INF, INF)
 var _zoom: float = 0.0
 var _on: bool = false
 var _place: Array = []
 
 func take(chunk: Node3D) -> void:
-	var by_key: Dictionary[Array, Array] = {}
+	var by_cell: Dictionary[Vector2i, Array] = {}
 	var whole := Rect2()
 	for child: Node in chunk.get_children():
 		var batch := child as MultiMeshInstance3D
@@ -29,24 +31,26 @@ func take(chunk: Node3D) -> void:
 		var middle: Vector2 = plan.get_center() / CELL
 		var stand: float = ceilf(float(batch.get_meta(DialLevels.STAND, 1.0)) / STAND_STEP) * STAND_STEP
 		var far: float = batch.get_meta(DialLevels.FAR)
-		var key: Array = [floori(middle.x), floori(middle.y), far, stand]
-		whole = plan if by_key.is_empty() else whole.merge(plan)
-		if not by_key.has(key):
-			by_key[key] = [plan, far, stand, 1.0, []]
-		var group: Array = by_key[key]
-		group[PLAN] = (group[PLAN] as Rect2).merge(plan)
+		var key := Vector2i(floori(middle.x), floori(middle.y))
+		whole = plan if by_cell.is_empty() else whole.merge(plan)
+		if not by_cell.has(key):
+			by_cell[key] = DialLevels.fresh() + [plan, {}]
+		var cell: Array = by_cell[key]
+		cell[PLAN] = (cell[PLAN] as Rect2).merge(plan)
+		var groups: Dictionary = cell[GROUPS]
+		var group: Array = groups.get_or_add([far, stand], [far, stand, 1.0, []])
 		(group[BATCHES] as Array).append(batch)
-	if by_key.is_empty():
+	if by_cell.is_empty():
 		return
 	var id: int = chunk.get_instance_id()
-	_groups[id] = by_key.values()
+	_cells[id] = by_cell.values()
 	_plans[id] = whole
 	_flat[id] = -1.0
 	_fresh[id] = true
 
 func drop(chunk: Node3D) -> void:
 	var id: int = chunk.get_instance_id()
-	_groups.erase(id)
+	_cells.erase(id)
 	_plans.erase(id)
 	_flat.erase(id)
 	_fresh.erase(id)
@@ -58,12 +62,14 @@ func follow(window: MapWindow, dial: Dictionary) -> void:
 	var on: bool = window.get_meta(DialFollow.LEVELS_META, false)
 	var zoom: float = DialLevels.least_zoom(float(window.get_meta(DialFollow.ZOOM_META, 0.0)))
 	var place: Array = [window.origin, window.global_position]
-	if on != _on or zoom != _zoom or place != _place or Vector2(focus.x - _focus.x, focus.z - _focus.z).length() >= DialFollow.SLACK * 0.5:
+	if on != _on or zoom != _zoom or place != _place or not is_same(dial, _dial) \
+			or Vector2(focus.x - _focus.x, focus.z - _focus.z).length() >= DialLevels.SLACK * 0.5:
+		_dial = dial
 		_on = on
 		_zoom = zoom
 		_place = place
 		_focus = focus
-		for id: int in _groups:
+		for id: int in _cells:
 			size_chunk(dial, id)
 	else:
 		for id: int in _fresh:
@@ -84,15 +90,18 @@ func size_chunk(dial: Dictionary, id: int) -> void:
 	if flat >= 0.0 and _flat[id] == flat:
 		return
 	_flat[id] = flat
-	for group: Array in _groups[id]:
+	for cell: Array in _cells[id]:
 		var t: float = flat
 		if t < 0.0:
-			var part: Rect2 = group[PLAN]
+			var part: Rect2 = cell[PLAN]
 			t = DialLevels.least_t(dial, DialLevels.nearest(Rect2(part.position + at, part.size), _focus), _zoom)
-		var next: float = DialLevels.held(group[SHARE], DialLevels.largest(group[FAR], t, group[STAND]))
-		if next == float(group[SHARE]):
+		if not DialLevels.moves(dial, cell, t):
 			continue
-		group[SHARE] = next
-		for batch: Variant in group[BATCHES]:
-			if is_instance_valid(batch):
-				DrawReach.set_share(batch as GeometryInstance3D, DrawReach.META_DIAL_SHARE, next)
+		for group: Array in (cell[GROUPS] as Dictionary).values():
+			var share: float = DialLevels.largest(group[FAR], cell[DialLevels.NOW], group[STAND])
+			if share == float(group[SHARE]):
+				continue
+			group[SHARE] = share
+			for batch: Variant in group[BATCHES]:
+				if is_instance_valid(batch):
+					DrawReach.set_share(batch as GeometryInstance3D, DrawReach.META_DIAL_SHARE, share)

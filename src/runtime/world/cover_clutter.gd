@@ -456,8 +456,9 @@ func batch_of(key: String, poses: Array) -> MultiMeshInstance3D:
 
 func count_shown(window: MapWindow) -> void:
 	var dial: Dictionary = dial_of(window)
-	if not DistanceDial.saving(dial) or not is_inside_tree():
+	if not is_inside_tree():
 		return
+	var saving: bool = DistanceDial.saving(dial)
 	var focus: Vector3 = window.get_meta(DialFollow.FOCUS_META, Vector3(INF, INF, INF))
 	if not focus.is_finite():
 		return
@@ -466,7 +467,7 @@ func count_shown(window: MapWindow) -> void:
 		for child: Node in node.get_children():
 			var batch := child as MultiMeshInstance3D
 			if batch != null and batch.has_meta(DialRanks.STARTS):
-				batch.multimesh.visible_instance_count = DialFollow.shown(dial, batch, focus, zoom)
+				batch.multimesh.visible_instance_count = DialFollow.shown(dial, batch, focus, zoom) if saving else -1
 
 func free_chunk(chunk: Vector2i) -> void:
 	if not chunks.has(chunk):

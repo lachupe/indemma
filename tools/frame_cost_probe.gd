@@ -68,6 +68,7 @@ func run() -> void:
 		return
 	app.set("auto_load", false)
 	app.set("persist_settings", false)
+	app.dial.levels_wanted = HeadlessWorld.argument("dial-levels", "on") != "off"
 	root.add_child(app)
 	current_scene = app
 	var map_path: String = HeadlessWorld.require()
@@ -86,9 +87,7 @@ func run() -> void:
 		print("FC done")
 		quit(3)
 		return
-	if HeadlessWorld.argument("dial-levels", "on") == "off":
-		DistanceDial.use(app.catalogue, DistanceDial.with("levels", false))
-	print("FC dial levels %s" % HeadlessWorld.argument("dial-levels", "on"))
+	print("FC dial levels %s" % ("on" if app.dial.levels_wanted else "off"))
 	app.world_clock.set_preview(12.5, 0.0)
 	app.weather.set_preview(HeadlessWorld.argument("sky", "clear"), "none", "none")
 	var settle_s: float = float(HeadlessWorld.argument("settle", "4"))

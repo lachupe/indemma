@@ -69,10 +69,12 @@ static func keep(room: Node3D, batch: MultiMeshInstance3D, custom: PackedColorAr
 	var sized: bool = DialLevels.keep(batch, DialLevels.far_of(custom))
 	if ranks.is_empty() and not sized:
 		return
-	if not ranks.is_empty():
-		batch.set_meta(STARTS, ranks)
 	batch.set_meta(FEET, feet)
-	DialLevels.forget(room)
+	if sized:
+		DialLevels.enlist(room, batch)
+	if ranks.is_empty():
+		return
+	batch.set_meta(STARTS, ranks)
 	var kept: Array = room.get_meta(BATCHES, [])
 	kept.append(weakref(batch))
 	room.set_meta(BATCHES, kept)

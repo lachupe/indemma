@@ -122,9 +122,14 @@ loaded but unused. Either way the rooms stay flat.
   a dialled batch carries the largest size one of its pieces can have before the next count (`DialLevels`) as a share of
   its level bias. `DrawReach.settle()` is the one writer: own scale x dial share x ring share (facts row `level.bias`).
   Rooms are sized with the ranks' count (`DialFollow.count()`), the forest band's and the ground cover's chunks by
-  `ChunkLevels`, when the figure moved `SLACK` / 2 or the zoom entered another band. A coarser level is taken only past
-  `DialLevels.HOLD`, a finer one at once. Off with the dial, through the eyes, beside the figure, and for pieces that
-  keep a full length (line classes). `#dial levels-off` and `frame_cost_probe.gd --dial-levels=off` draw without it.
+  `ChunkLevels`, when the figure moved `SLACK` / 2, the zoom entered another band or the numbers changed; a room that
+  joins the window (`wake()`, `show_frame()`, `create_room()`) is counted alone, for the place the others were counted
+  for (`DialFollow.arrive()`). A room or cell holds one place on the dial (`DialLevels.moves()`): nearer it is taken at
+  once, rounded towards the figure by `STEP`; farther only past `border()`, the most one count's border can change it by
+  (a zoom band or `SLACK`, from the dial's own numbers), so no level goes back and forth. While that place holds, no
+  batch is walked. Off with the dial, through the eyes, beside the figure, and for pieces that keep a full length (line
+  classes). `#dial levels-off` and `frame_cost_probe.gd --dial-levels=off` draw without it (`DialFollow.levels_wanted`,
+  no number of the dial: the stored dressing and the forest band stay as they are).
 - **The grid guides** (`WindowGuides`): one MultiMesh under the window while the grid is on, filled from the owner pass
   (`update_owners()` records which sides show a guide); none while it is off.
 - **The rooms at rest** (`resting`): rooms built and hidden that left the window or were built ahead. `wake()` takes
