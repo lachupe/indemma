@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-22 (Big Stabilization)
+
+ADVICE2.md on FIX.1349; also land_lay lays a footprint at the coarse height. Wakes 14 bake steps, so it rides with another land bake.
