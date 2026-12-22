@@ -14,6 +14,7 @@ landed: "63679cd25803 2026-12-17"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
 review: {"reviewer": "independent re-reviewer (not named in the file)", "day": "2026-12-17", "sha": "63679cd258", "verdict": "land", "check": ["tree_kit_switch_smoke"], "source": "<storage>/reviews/fix1201-rereview.md", "landed": "63679cd25803 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 closed: "2026-12-22"
+requests: ["fec118245d627d5e359d44ef8d9d79e1"]
 ---
 
 # FIX.1201 — Full trees chosen mid-game: the rooms already drawn (and cached) keep the light low-poly trees
@@ -156,3 +157,7 @@ Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: 63679cd25
 ## Note 2026-12-22
 
 Reopened 2026-12-22: request camera in request fec118245d627d5e359d44ef8d9d79e1 (<keep>/finds/remote/records), room 6321, camera pose 5350.09:11.79:632.85:321.6:14.6, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing 63679cd25803 2026-12-17. The review of 2026-12-22 and its named check stand.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests fec118245d627d5e359d44ef8d9d79e1)
