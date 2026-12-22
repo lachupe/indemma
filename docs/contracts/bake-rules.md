@@ -73,8 +73,8 @@ bytes of every committed file it opens are noted, and a change of one wakes the 
 **2.2 The map and the hand layers are declared.** They are big and change every day, so they do not count as whole files. The step reads
 them as pieces of the bake's begin (`room`, `exit`, `entry`), or its row names the file, or `<file>#<part>` when it uses few fields
 of it. The step that opens the file declares it, not a step that profits from it.
-*Held in part by* the runner, which does not stop: it writes a line into the step's log, and only when the step's row has no `sources`.
-*From* 0460.
+*Held in part by* the runner: it stops a step that opened the map or a layer it does not declare, and names the file. That a declared part
+holds every field its readers take, by `test_layer_parts.Readers`; what a script in Godot opens, by review. *From* 0460.
 
 **2.3 It writes three things.** `out/` with exactly the files its row names, `tmp/` for scratch, and the kinds its row names. Nothing under
 `data/`, nothing in another step's folder. Only step 11 writes into `data/world/`.
@@ -89,7 +89,8 @@ limit of the machine is no switch: it comes from `bake/shared/paths.py` or `mach
 **2.5 A result holds no trace of its run and no stamp of its inputs.** No time, folder, machine, process or number of workers. No hash of the
 map, no sum of an input file, no change number. Only `manifest.json` of step `9` says what the release was made from, and only
 `verified.json` of step `10` says when it was checked.
-*Held in part by* `test_bake_manifest.RecipeInputOnly.test_world_json_has_no_clock`, `test_stored_input_stamps.StoredInputStamps`.
+*Held in part by* `test_bake_rules_page.Days`, `test_bake_manifest.RecipeInputOnly.test_world_json_has_no_clock`,
+`test_stored_input_stamps.StoredInputStamps`.
 *From* 0472.
 
 **2.6 Between steps, results are pieces.** Files are made for the game, in a binary form it can load whole or in parts, and an exporter whose
@@ -245,7 +246,7 @@ check never keeps its own copy of a rule or a number.
 *Held by* review. *From* 0526.
 
 **7.3 A kept verdict follows part 4,** like every other result.
-*Held by* review until FIX.1403 lands. *From* 0472.
+*Held by* `test_verify_pieces.Verdicts`, `test_verify_pieces.SheetRecord`, `test_verify_pieces.Stages`. *From* 0472.
 
 **7.4 No exception for a whole kind** of room, space or side. An exception is a row with a room and a reason, and the check counts and names what it
 leaves out.
@@ -294,6 +295,7 @@ takes the whole map.
 | `7p` | paints the paths and the wet ground | tile |
 | `7v` | decides which ways have a gate | way |
 | `7c` | decides which ground and plants lie where | tile |
+| `7y` | judges the finished land and stops the bake on a fault | check |
 | `7s` | places every wall, fence, front and cliff side | side |
 | `7k` | makes the cave shells and the play zones | cave |
 | `8s` | seats every way on the finished land and fixes its heights | room |
@@ -323,14 +325,13 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 |---|---|---|
 | 1.1 | `5` also decides houses and sides, `7p` the last heights of the walks and `7c` the ground field; `7s` also writes the rooms' own land | FEAT.586 |
 | 1.3 1.4 1.5 | Step 7 lays the whole land a second time and writes 44 files of step 5 again, so nobody reads the first ones | PERF.177 |
-| 1.3 1.5 | `7p`, `7c`, `7s`, `7k` and `9` write seven files of step 5 again, so nobody reads the first ones | FEAT.586 |
+| 1.3 1.5 | `7p`, `7c`, `7k` and `9` write six files of step 5 again, so nobody reads the first ones | FEAT.586 |
 | 1.4 | The layout is laid seven times in one bake: once each in `3l`, `6e`, `6w` and `8s`, three times in `8` | FEAT.599 |
 | 1.4 | Steps from `5` on take the rooms' places from a copy that a Godot tool lays out before the bake (`bake` in `found.json`) | FEAT.615 |
 | 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, and `masses.json`, `unstacked_ups.json` and `paint_classes.bin` of `7` | FEAT.586 |
 | 1.6 | `8t` builds the rooms in Godot, although no shader draws there | FEAT.586 |
 | 1.7 | `8f` saves no tile before the plant cover of all tiles is worked out, 352 seconds of a cold run | PERF.174 |
 | 2.1 4.1 | After a bake that kept its rooms, `8t` watches one of the 91 model parts it uses, so a changed part does not wake it | FIX.1404 |
-| 2.2 | `7k`, `7c`, `7s`, `8f` and `10` open hand layers that nothing watches; for `7k`, `7c` and `7s` the log does not name them either | FIX.1402 |
 | 2.4 | Seven switches are read past the door: `MUME_CUTS`, `MUME_PLANES_IN_PROCESS`, `RING_DEBUG`, `SHAPE_LAND_ONLY`, `SIDE_CLOSURE_LIST`, `BAKE_PIECE_CHECK` and `BAKE_PIECE_WORKERS` | FEAT.586 |
 | 2.5 | Pieces of step 7 hold the name of a work folder and a time | PERF.177 |
 | 2.5 | `world.json` and its piece `world_meta` hold the hash of the map and the sum of `found.json` | FEAT.586 |
@@ -345,11 +346,10 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 4.2 | `8t` makes rooms again whose data did not change | FIX.1404 |
 | 4.2 | Shaders and `run.sh` count by their bytes: a comment in a shader wakes `8f`, one in `run.sh` wakes `8g`, `8f` and `8t` | FEAT.586 |
 | 4.2 | One sum over 14 tables, the box and the land's shape stands in every side of `7s`: a change of one makes all sides again | FEAT.586 |
-| 4.2 | `8` is woken by 64 files and opens 26 of them | FEAT.586 |
+| 4.2 | `8` is woken by 63 files and opens 26 of them | FEAT.586 |
 | 4.2 4.4 | 61 scripts count for the far view where 17 draw it, and the test does not see them | PERF.174 |
-| 4.3 | Eight older keys still hold a number raised by hand beside the check of their code. It decides nothing; the test names them | FEAT.586 |
+| 4.3 | Six older keys still hold a number raised by hand beside the check of their code. It decides nothing; the test names them | FEAT.586 |
 | 4.3 | One index of the store, of what a way read, is made again after a change of its code only when somebody raises its `index_version`; the test names it | FEAT.586 |
-| 4.4 | Tiles that a worker of the planes stage makes lose a part of their code record, and three steps take the surface's objects without a check of the surface's code | FIX.1180 |
 | 4.4 | The tools that sort a branch for the gate and the landing do not see a changed shader, although it wakes `8f` | FIX.1419 |
 | 4.6 | The height data, the floor shifts, the bake calls and the surface state have caches with rules of their own | FEAT.586 |
 | 4.8 | Kinds that nobody writes any more stay in the store | FIX.1096 |
@@ -360,8 +360,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 6.1 | Only the last layout run reads the file of the retired editor, where one move and two tree sizes still stand alone; the release check leaves nested spaces out | FIX.1401 |
 | 6.1 | Three readers of floors and ground kinds pass over the hand layer | FIX.1348 |
 | 6.3 | A single moved portal has a way of its own through the runner and seven modules | PERF.180 |
-| 7.2 | All checks run at the end, in step 10 | FEAT.709 |
-| 7.3 | The release check keeps old verdicts when its own rules change | FIX.1403 |
+| 7.2 | `7y` judges the land; the checks of rooms, sides, caves, ways and pictures still run at the end, in step `10` | FEAT.709 |
 | 7.5 | 18 counts still stop `10` when they pass a number, and one stops `props` | FIX.737 |
 
 ## Decisions behind the rules

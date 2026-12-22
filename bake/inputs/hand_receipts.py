@@ -1,8 +1,8 @@
 """A hand row's receipt (FIX.832, Fable H2, registry row `hand.receipt`): every hand row ends each bake with exactly one answer.
 
     note(book, file, row, field, verdict, why="")    # the one writer: a reader of a hand row calls it where it uses the row
-    write(folder, book) / read(folder)                # data/world/hand_receipts.json (the bake's write stage, or release steps 7s and 8w)
-    put_book(store, book, stage) / book_of(reader, stage)   # the story's book as a piece, world bake to release step 7s
+    write(folder, book)                               # hand_receipts.json: in a release step 8w alone, else the world bake's write stage
+    put_book(store, book, stage) / book_of(reader, stage)   # the book as a piece: the story's for release step 7s, then its own (SIDES) for 8w
     elevation_receipts(book, entries, floors)         # the rooms' `elevation` lines, after the story's floors are read back
     set_in_receipts(book, raw, results)               # the heights' `set_in` statements
     ROOM_FIELD_ANSWERS / room_field_rows(layers, field)   # how each room field of a hand line is answered (FIX.1294), and its lines
@@ -21,7 +21,6 @@ Slice a (UI Fixes): the rooms' `elevation` (layout_hand.json, readings.json) and
 """
 from __future__ import annotations
 
-import datetime
 import json
 import os
 
@@ -29,6 +28,7 @@ from bake.shared import hand_layer_files
 
 VERDICTS = ("taken", "moved", "waiting", "dropped")
 FILE = "hand_receipts.json"
+SIDES = "sides"
 ANSWER_KINDS = ("receipt", "held", "words", "open")
 ROOM_LAYERS = ("layout", "readings")
 HOLD_SMOKE = "tests/hand_edits_hold_smoke.gd"
@@ -91,21 +91,11 @@ def write(folder, book):
     """`folder`/hand_receipts.json: every receipt of the bake and the counts by field and verdict."""
     path = os.path.join(folder, FILE)
     with open(path, "w", encoding="utf-8") as handle:
-        json.dump({"schema": 1, "made": datetime.date.today().isoformat(), "tool": "bake/inputs/hand_receipts.py",
+        json.dump({"schema": 1, "tool": "bake/inputs/hand_receipts.py",
                    "what": "FIX.832: every hand row's answer in this bake, (file, row, field) -> verdict (taken, moved, waiting, dropped) and why",
                    "counts": counts(book), "receipts": receipts(book)}, handle, separators=(",", ":"))
         handle.write("\n")
     return path
-
-
-def read(folder):
-    """The book `folder`/hand_receipts.json holds: write() of it gives the same receipts."""
-    with open(os.path.join(folder, FILE), encoding="utf-8") as handle:
-        rows = json.load(handle)["receipts"]
-    book = new_book()
-    for row in rows:
-        note(book, row["file"], row["row"], row["field"], row["verdict"], row["why"])
-    return book
 
 
 def book_kind(stage):
@@ -113,7 +103,8 @@ def book_kind(stage):
 
 
 def put_book(store, book, stage):
-    """The story's book of world bake stage `stage` as one piece (release step 7s answers the hand lines' sides in it and writes the file)."""
+    """The book as one piece, for the step that answers the next lines in it: the story's of world bake stage `stage` for release step 7s, the
+    one with the sides answered (SIDES) for step 8w, which answers the ways and writes the file."""
     with store.tx() as tx:
         tx.put(book_kind(stage), "book", book, "land." + stage)
 
@@ -121,7 +112,7 @@ def put_book(store, book, stage):
 def book_of(reader, stage):
     book = reader.get(book_kind(stage), "book")
     if book is None:
-        raise LookupError("no %s piece in the store: the world bake of stage %s has not put its receipt book" % (book_kind(stage), stage))
+        raise LookupError("no %s piece in the store: the step before has not put its receipt book" % book_kind(stage))
     return book
 
 

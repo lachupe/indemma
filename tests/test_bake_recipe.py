@@ -111,7 +111,7 @@ class ReleaseDryRun(unittest.TestCase):
         ways = [words for words in self.every[6] if "bake.ways.land_ways" in words]
         self.assertEqual(ways, [["python3", "-m", "bake.ways.land_ways", "--map=" + MAP]])
         self.assertEqual(self.every[8][0], ["python3", "-m", "bake.ways.seat_pieces", "--map=" + MAP, "--world=" + into("8s")])
-        self.assertEqual(self.every[8][1], ["python3", "-m", "bake.ways.way_export", "export", "--in=" + into("8w"), "--out=" + out_of("8w")])
+        self.assertEqual(self.every[8][1], ["python3", "-m", "bake.ways.way_export", "export", "--out=" + out_of("8w")])
 
     def test_the_layout_runs_before_the_edges_and_the_edges_before_the_rooms(self):
         order = [title.split(":")[0] for _, title, _ in recipe.inputs(MAP, WORK)]
@@ -144,12 +144,12 @@ class ReleaseDryRun(unittest.TestCase):
                 if name in held.WORLD_FILES and source in ["7"] + tail:
                     self.assertEqual((source, name), held.world_file(name), tag)
 
-    def test_the_hand_receipts_are_placed_once_from_8w_and_the_layout_does_not_read_them(self):
+    def test_the_hand_receipts_are_written_and_placed_from_8w_alone_and_the_layout_does_not_read_them(self):
         from bake import recipe as held, step_folders
         from bake.inputs import hand_receipts
         name = hand_receipts.FILE
         self.assertEqual([row for row in held.RELEASE_FILES if row[1] == name], [("8w", name)])
-        self.assertEqual(step_folders.links("8w").get(name), "7s")
+        self.assertEqual([tag for tag in step_folders.order() if name in step_folders.file_writes(tag)], ["8w"])
         self.assertNotIn(name, step_folders.links("8"))
         self.assertLessEqual(set(held.ROOM_HAND), set(held.RELEASE_STEPS["8w"].data))
 
