@@ -3618,7 +3618,7 @@
 			"by_at_least": 2.0,
 			"by_at_most": 2.2,
 			"reason": "MAPEDIT.1338 (the user, 2026-12-01, at Before a Wooden Bridge 11897: \"the fence south should cover the WHOLE side. The room must be like 0.5 - 1 m HIGHER and not covered by the water\"), MAPEDIT.1106 (\"landing to this room, It should be lifted a bit, water removed and bdige got to lead to it.\") and MAPEDIT.1105 (\"The terrain of the eastern room need to be raised, then the bridge will make landing on the eastern side\"): the east bank 11897 stood at 1.04, 1.21 over the Glanduin Delta 99327 (-0.17); 2.0 to 2.2 over it is 0.8 to 1.0 higher. Replaces HS.822 (level 11897 with 11923), which left 11897 at 1.04 and brought the west bank 11923 down to it. Undo: drop this statement and put HS.822 back.",
-			"author": "the user",
+			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1338"
 		},
