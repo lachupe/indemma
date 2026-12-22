@@ -6,6 +6,7 @@ import argparse
 import array
 import hashlib
 import os
+import struct
 import sys
 
 from bake.layout_py import map_catalogue
@@ -106,12 +107,28 @@ def table_of(folder, project):
     catalogue = map_catalogue.Catalogue(project)
     catalogue.load_map(folder)
     return {"format": FORMAT, "version": VERSION, "rules": RULES, "seed": seed_hash(folder), "map_version": catalogue.xml_version,
-            "markers": [marker_of(marker) for marker in catalogue.markers], "table": packed(catalogue.rooms)}
+            "markers": [marker_of(marker) for marker in catalogue.markers]}, packed(catalogue.rooms)
+
+
+def file_of(folder, project):
+    values = [game_file.encode(value, native=True) for value in table_of(folder, project)]
+    return godot_bytes.compressed_file(b"".join(struct.pack("<I", len(value)) + value for value in values))
+
+
+def read_file(path):
+    with open(path, "rb") as handle:
+        payload = game_file.payload_of(handle.read())
+    values, at = [], 0
+    while at < len(payload):
+        (length,) = struct.unpack_from("<I", payload, at)
+        values.append(game_file.decode(payload[at + 4:at + 4 + length]))
+        at += 4 + length
+    return values
 
 
 def export(folder, out_folder, project, say=print):
     out = os.path.join(out_folder, OUT)
-    data = godot_bytes.stored(game_file.encode(table_of(folder, project), native=True))
+    data = file_of(folder, project)
     if os.path.isfile(out):
         with open(out, "rb") as handle:
             if handle.read() == data:

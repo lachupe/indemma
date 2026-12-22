@@ -334,13 +334,7 @@ func add(room: Dictionary) -> void:
 	var at: Array = room["map_position_enu"]
 	var cell := Vector3i(at[0], at[1], at[2])
 	_places.append(Vector3(cell))
-	var last: int = _at_cell.get(cell, NONE)
-	if last < 0:
-		_at_cell[cell] = number
-	else:
-		while _next_in_cell.has(last):
-			last = _next_in_cell[last]
-		_next_in_cell[last] = number
+	_stand(number, cell)
 	_name_of.append(_name_number(str(room.get("name", ""))))
 	var texts := PackedInt32Array([NONE, NONE, NONE, NONE])
 	var short: Dictionary = {}
@@ -433,7 +427,7 @@ func settle() -> void:
 
 func seal() -> void:
 	_sealed = true
-	_known.clear()
+	forget_pools()
 
 
 func is_sealed() -> bool:
@@ -447,7 +441,7 @@ func pack() -> Dictionary:
 		"text_of": _text_of}
 
 
-static func read_file(path: String, seed: String) -> Dictionary:
+func take_file(path: String, seed: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)
@@ -455,50 +449,64 @@ static func read_file(path: String, seed: String) -> Dictionary:
 	if not held is Dictionary or (held as Dictionary).get("format") != FORMAT:
 		push_error("%s is no room table: the next bake's step 8m writes it" % path)
 		return {}
-	if held["version"] != VERSION or held["rules"] != RULES or held["seed"] != seed:
+	var head: Dictionary = held
+	if head.get("version") != VERSION or head.get("rules") != RULES or head.get("seed") != seed:
 		return {}
-	return held
+	var columns: Variant = file.get_var()
+	if not columns is Dictionary or not (columns as Dictionary).has_all(pack().keys()):
+		push_error("%s is a damaged room table: the next bake's step 8m writes it" % path)
+		return {}
+	take(columns)
+	return head
 
 
-static func unpack(held: Dictionary) -> RoomTable:
-	var made := RoomTable.new()
-	made._ids = held["ids"]
-	made._servers = held["servers"]
-	made._places = held["places"]
-	made._names = held["names"]
-	made._name_of = held["name_of"]
-	made._records.assign(held["records"])
-	made._record_of = held["record_of"]
-	made._shapes.assign(held["shapes"])
-	made._set_of = held["set_of"]
-	made._first_target = held["first_target"]
-	made._targets = held["targets"]
-	made._absent = held["absent"]
-	for at: int in made._absent.size():
-		made._absent_number[made._absent[at]] = -at - 1
-	made._text_bytes = held["text_bytes"]
-	made._text_starts = held["text_starts"]
-	made._text_of = held["text_of"]
-	for shared: Dictionary in made._records + made._shapes:
+func take(held: Dictionary) -> void:
+	assert(is_empty() and not _sealed, "a packed table is taken into an empty one")
+	_ids = held["ids"]
+	_servers = held["servers"]
+	_places = held["places"]
+	_names = held["names"]
+	_name_of = held["name_of"]
+	_records.assign(held["records"])
+	_record_of = held["record_of"]
+	_shapes.assign(held["shapes"])
+	_set_of = held["set_of"]
+	_first_target = held["first_target"]
+	_targets = held["targets"]
+	_absent = held["absent"]
+	_text_bytes = held["text_bytes"]
+	_text_starts = held["text_starts"]
+	_text_of = held["text_of"]
+	for at: int in _absent.size():
+		_absent_number[_absent[at]] = -at - 1
+	for shared: Dictionary in _records + _shapes:
 		_freeze(shared)
 	var ways: Array = held["set_ways"]
 	var shapes: Array = held["set_shapes"]
 	var counts: Array = held["set_counts"]
 	for at: int in ways.size():
-		made._keep_set(ways[at], shapes[at], counts[at])
-	for number: int in made._ids.size():
-		made._numbers[made._ids[number]] = number
-		if not made._servers[number].is_empty():
-			made._of_server[made._servers[number]] = number
-		var cell := Vector3i(made._places[number])
-		var last: int = made._at_cell.get(cell, NONE)
-		if last < 0:
-			made._at_cell[cell] = number
-			continue
-		while made._next_in_cell.has(last):
-			last = made._next_in_cell[last]
-		made._next_in_cell[last] = number
-	return made
+		_keep_set(ways[at], shapes[at], counts[at])
+	for number: int in _ids.size():
+		_numbers[_ids[number]] = number
+		if not _servers[number].is_empty():
+			_of_server[_servers[number]] = number
+		_stand(number, Vector3i(_places[number]))
+	forget_pools()
+	revision += 1
+
+
+func forget_pools() -> void:
+	_known.clear()
+
+
+func _stand(number: int, cell: Vector3i) -> void:
+	var last: int = _at_cell.get(cell, NONE)
+	if last < 0:
+		_at_cell[cell] = number
+		return
+	while _next_in_cell.has(last):
+		last = _next_in_cell[last]
+	_next_in_cell[last] = number
 
 
 static func _freeze(value: Variant) -> void:

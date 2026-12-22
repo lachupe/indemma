@@ -10,13 +10,16 @@ func run() -> void:
 	if map_path.is_empty():
 		return
 	var told := MapCatalogue.new()
-	check(told._read_text(map_path, Callable(), true), "The seed's text reads: " + told.error)
-	var again: RoomTable = RoomTable.unpack(told.room_table.pack())
+	check(told._read_text(MapSeed.read_files(map_path), Callable(), true), "The seed's text reads: " + told.error)
+	var again := RoomTable.new()
+	again.take(told.room_table.pack())
 	same_rooms(told.room_table, again, "a table packed and unpacked")
 	again.seal()
 	check(again.is_sealed(), "a sealed table says so")
 	var map := MapCatalogue.new()
 	check(map.load_map(map_path), "The map loads: " + map.error)
+	check(is_same(map.layout.room_table, map.room_table) and map.layout.room_table.size() == told.room_table.size(),
+		"the layout reads the loaded table, read from %s" % map.loaded_from)
 	if not FileAccess.file_exists(map.bake_folder.path_join(BakeFolder.MAP_TABLE)):
 		skip("no %s in %s: the next bake's step 8m writes it" % [BakeFolder.MAP_TABLE, map.bake_folder])
 		return

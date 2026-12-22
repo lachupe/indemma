@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.layout_py import map_catalogue  # noqa: E402
 from bake.rooms import map_table  # noqa: E402
-from bake.shared import exit_rule, game_file  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
 
 FIXTURES = [os.path.join(ROOT, "tests", "fixtures", "parity", name) for name in ("map_seed", "exit_rule")]
 
@@ -52,12 +52,13 @@ class MapTable(unittest.TestCase):
             catalogue = map_catalogue.Catalogue(ROOT)
             catalogue.load_map(folder)
             map_table.export(folder, self.out, ROOT, say=lambda _line: None)
-            held = game_file.read_file(os.path.join(self.out, map_table.OUT))
-            table = held["table"]
+            held, table = map_table.read_file(os.path.join(self.out, map_table.OUT))
             self.assertEqual(list(table["ids"]), list(catalogue.rooms))
             for number, room in enumerate(catalogue.rooms.values()):
                 self.assertEqual(room_of(table, number), plain(room))
             self.assertEqual(len(held["markers"]), len(catalogue.markers))
+            self.assertEqual(map_table.read_file(folder + ".var"), [held, table],
+                             "tests/room_table_parts_smoke.gd reads this file: python3 -m bake.rooms.map_table --map=%s --out=DIR" % folder)
 
     def test_an_edit_of_the_seed_moves_the_hash_and_an_unchanged_seed_writes_nothing(self):
         seed = os.path.join(self.out, "seed")

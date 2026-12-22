@@ -9331,7 +9331,7 @@
    ],
    "forbid": [
     {
-     "pattern": "^[^#]*\\b(map|catalogue|layout|_catalogue|_map|_layout|catalogue_data)\\.(rooms|cells|server_ids)\\b(?!\\()",
+     "pattern": "^[^#]*\\b(map|catalogue|layout|_catalogue|_map|_layout|catalogue_data)(\\(\\))?\\.(rooms|cells|server_ids)\\b(?!\\()|^[^#]*\\broom_table\\s*\\[",
      "paths": [
       "src/**/*.gd",
       "tools/**/*.gd",
@@ -9343,7 +9343,9 @@
      "removed_by": "PERF.168",
      "sample": [
       "\tvar terrain: String = str(catalogue.rooms[id][\"fields\"][\"terrain\"][0])",
-      "\tfor id: String in layout.cells.get(cell, []):"
+      "\tfor id: String in layout.cells.get(cell, []):",
+      "\tvar room: Dictionary = ports.map.catalogue().rooms[id]",
+      "\tvar room: Dictionary = catalogue.room_table[id]"
      ]
     },
     {
@@ -9367,6 +9369,7 @@
    ],
    "guards": [
     "tests/test_map_table.py",
+    "tests/room_table_parts_smoke.gd",
     "tests/room_table_smoke.gd",
     "tests/secret_owner_smoke.gd"
    ],

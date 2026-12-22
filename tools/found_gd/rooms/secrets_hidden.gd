@@ -38,3 +38,8 @@ func known_targets(map: MapCatalogue, id: String, direction: String) -> Array[St
 	if way_unknown(map, id, direction):
 		return []
 	return map.room_table.leads(id, direction)
+
+func known_outgoing(map: MapCatalogue, id: String, direction: String) -> Array[String]:
+	if way_unknown(map, id, direction):
+		return []
+	return map.room_table.outgoing(id, direction)

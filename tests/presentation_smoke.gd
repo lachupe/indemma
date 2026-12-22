@@ -93,7 +93,7 @@ func run() -> void:
 	BakedFixture.rooms(map, overlay)
 	check(ExitSigns.warning(map, "5", "east") == "DEATH", "Death warning takes priority over one way")
 	add_room(map, "12", Vector3i(9, 9, 0))
-	map.room_table.outgoing("7", "west").push_front("12")
+	map.room_table.change_exit("7", "west", {"outgoing": ["12", "6"]})
 	check(MapPresentation.ranked_targets(map, "7", "west") == ["6", "12"], "The room with a way back comes first")
 	check(MapPresentation.step_target(map, "7", "west") == "6" and not MapPresentation.step_tied(map, "7", "west"),
 		"and a step takes it without asking")

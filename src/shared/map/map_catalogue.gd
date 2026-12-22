@@ -179,9 +179,10 @@ func load_map(path: String, counter: Callable = Callable(), parallel: bool = tru
 	bake_folder = BakeFolder.folder()
 	if not MapSeed.is_seed(path):
 		return fail("Cannot open map: " + path)
-	source_hash = seed_hash(path)
+	var files: Dictionary[String, PackedByteArray] = MapSeed.read_files(path)
+	source_hash = seed_hash(files)
 	loaded_from = PACKED if _take_packed(bake_folder.path_join(BakeFolder.MAP_TABLE)) else TEXT
-	if loaded_from == TEXT and not _read_text(path, counter, parallel):
+	if loaded_from == TEXT and not _read_text(files, counter, parallel):
 		return false
 	if counter.is_valid():
 		counter.call(room_table.size())
@@ -189,60 +190,61 @@ func load_map(path: String, counter: Callable = Callable(), parallel: bool = tru
 	index_fingerprints()
 	check_lineage()
 	load_ms = Time.get_ticks_msec() - started
+	print("Map: %d rooms from %s in %d ms" % [room_table.size(), loaded_from, load_ms])
 	return true
 
-static func seed_hash(path: String) -> String:
+static func seed_hash(files: Dictionary[String, PackedByteArray]) -> String:
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
-	_hash_file(hashing, MapSeed.MAP_FILE, FileAccess.get_file_as_bytes(path.path_join(MapSeed.MAP_FILE)))
-	var markers_path: String = path.path_join(MapSeed.MARKERS_FILE)
-	if FileAccess.file_exists(markers_path):
-		_hash_file(hashing, MapSeed.MARKERS_FILE, FileAccess.get_file_as_bytes(markers_path))
-	for file: String in MapSeed.room_files(path):
-		_hash_file(hashing, MapSeed.ROOMS_FOLDER + "/" + file.get_file(), FileAccess.get_file_as_bytes(file))
+	for name: String in files:
+		_hash_file(hashing, name, files[name])
 	return hashing.finish().hex_encode()
 
 func _take_packed(path: String) -> bool:
-	var held: Dictionary = RoomTable.read_file(path, source_hash)
-	if held.is_empty():
+	var head: Dictionary = room_table.take_file(path, source_hash)
+	if head.is_empty():
 		return false
-	room_table = RoomTable.unpack(held["table"])
-	xml_version = held["map_version"]
-	markers.assign(held["markers"])
+	xml_version = head["map_version"]
+	markers.assign(head["markers"])
 	for number: int in room_table.size():
 		_note_room(number)
 	return true
 
-func _read_text(path: String, counter: Callable, parallel: bool) -> bool:
-	var head: MapSeed.Parsed = MapSeed.parse_items(FileAccess.get_file_as_string(path.path_join(MapSeed.MAP_FILE)), MapSeed.MAP_FILE)
+func _read_text(files: Dictionary[String, PackedByteArray], counter: Callable, parallel: bool) -> bool:
+	var head: MapSeed.Parsed = MapSeed.parse_items(files[MapSeed.MAP_FILE].get_string_from_utf8(), MapSeed.MAP_FILE)
 	if not head.error.is_empty():
 		return fail(head.error)
 	for item: Array in head.items:
 		if item[0] == "version":
 			xml_version = item[1]
-	var markers_path: String = path.path_join(MapSeed.MARKERS_FILE)
-	if FileAccess.file_exists(markers_path):
-		var marks: MapSeed.Parsed = MapSeed.parse_markers(FileAccess.get_file_as_string(markers_path), MapSeed.MARKERS_FILE)
+	if files.has(MapSeed.MARKERS_FILE):
+		var marks: MapSeed.Parsed = MapSeed.parse_markers(files[MapSeed.MARKERS_FILE].get_string_from_utf8(), MapSeed.MARKERS_FILE)
 		if not marks.error.is_empty():
 			return fail(marks.error)
 		markers.assign(marks.items)
-	var files: PackedStringArray = MapSeed.room_files(path)
-	for start: int in range(0, files.size(), FILES_AT_ONCE):
-		var batch: PackedStringArray = files.slice(start, start + FILES_AT_ONCE)
+	files.erase(MapSeed.MAP_FILE)
+	files.erase(MapSeed.MARKERS_FILE)
+	while not files.is_empty():
+		var names: PackedStringArray = PackedStringArray(files.keys().slice(0, FILES_AT_ONCE))
+		var texts: Array[PackedByteArray] = []
+		for name: String in names:
+			texts.append(files[name])
+			files.erase(name)
 		var parsed: Array[MapSeed.Parsed] = []
-		parsed.resize(batch.size())
+		parsed.resize(names.size())
 		if parallel:
-			FanOut.run(MapCatalogue._parse_file.bind(batch, parsed), batch.size(), "MapCatalogue seed files")
+			FanOut.run(MapCatalogue._parse_file.bind(names, texts, parsed), names.size(), "MapCatalogue seed files")
 		else:
-			for k: int in batch.size():
-				_parse_file(k, batch, parsed)
-		for k: int in batch.size():
-			if not _index_file(batch[k], parsed[k], counter):
+			for k: int in names.size():
+				_parse_file(k, names, texts, parsed)
+		for k: int in names.size():
+			if not _index_file(names[k], parsed[k], counter):
 				return false
 	if room_table.is_empty():
 		return fail("The map seed holds no room: " + path)
 	room_table.settle()
 	ExitRule.finish_doors(room_table)
+	room_table.forget_pools()
 	return true
 
 func _index_file(file: String, parsed: MapSeed.Parsed, counter: Callable) -> bool:
@@ -261,8 +263,8 @@ func _index_file(file: String, parsed: MapSeed.Parsed, counter: Callable) -> boo
 			counter.call(room_table.size())
 	return true
 
-static func _parse_file(index: int, files: PackedStringArray, parsed: Array[MapSeed.Parsed]) -> void:
-	parsed[index] = MapSeed.parse_rooms(FileAccess.get_file_as_string(files[index]), MapSeed.ROOMS_FOLDER + "/" + files[index].get_file())
+static func _parse_file(index: int, names: PackedStringArray, texts: Array[PackedByteArray], parsed: Array[MapSeed.Parsed]) -> void:
+	parsed[index] = MapSeed.parse_rooms(texts[index].get_string_from_utf8(), names[index])
 
 static func _hash_file(hashing: HashingContext, name: String, bytes: PackedByteArray) -> void:
 	hashing.update((name + "\n" + str(bytes.size()) + "\n").to_utf8_buffer())
