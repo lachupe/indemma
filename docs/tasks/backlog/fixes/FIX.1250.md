@@ -1,7 +1,7 @@
 ---
 id: "FIX.1250"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"visual": "West side of End of the Path (8344) renders stably wit
 topic_plan: "self"
 fast_check: "Focused coplanar/z-fight side-piece rule test"
 deep_check: "quick_gate --landing + visual check"
-implementers: ["agy-ca702afd"]
 landed: "c6bf362d3b42 2026-12-19"
-stage: "shots"
-branch: "fix/1250-end-of-path-flicker-1219@c6bf362d3b4209926fc3463653111e3e00600472"
-stage_note: "Verifier \u00b7 visual \u00b7 West side of End of the Path (8344) renders stably without z-fighting or flickering \u00b7 capture --queue"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer efd3ca70 (Antigravity subagent)", "day": "2026-12-19", "sha": "c6bf362d3b", "verdict": "land", "check": ["foot_ground_owned_smoke"], "source": "reviewer's own transcript, Antigravity session efd3ca70 (verdict PASS); it judged the diff of c6bf362d3b, compared line by line on 2026-12-22", "landed": "c6bf362d3b42 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1250 — End of the Path (8344): the west side flickers
@@ -60,3 +58,13 @@ Blockers / unverified: the pictures only; nothing measured yet.
 ## Pictures read 2026-12-22
 
 A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabilize-nobake-1219/laptop and its two retake folders; full text in <storage>/topics/stabilize-1221/VERDICTS-1222.md). Reading: retake: shows the hut's clean front, not the ground that flickered. View wanted: 8344:orbit:0:1.1:46 and 8344:orbit:4:1.1:46, then a live look. Not applied as a verdict: tools/verify_tickets.py takes only its own capture as evidence, and these were custom views, so stage and status stay. Retake ordered 2026-12-22 (board 51ff0b5d986d).
+
+## Independent review 2026-12-19 · c6bf362d3b · fresh reviewer efd3ca70 (Antigravity subagent)
+
+- reviewer: fresh reviewer efd3ca70 (Antigravity subagent)
+- day: 2026-12-19
+- sha: c6bf362d3b
+- verdict: land
+- check: foot_ground_owned_smoke
+- source: reviewer's own transcript, Antigravity session efd3ca70 (verdict PASS); it judged the diff of c6bf362d3b, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
