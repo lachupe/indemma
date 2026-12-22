@@ -319,6 +319,7 @@ path_marker_drape_smoke fast
 inside_front_smoke fast
 opening_record_smoke fast
 mouth_approach_smoke fast
+gate_tower_smoke fast
 placement_contract_smoke map own timeout=2400 -- --random=10
 placement_contract_smoke@full nightly timeout=2400 -- --random=300
 borders_smoke map timeout=1200

@@ -764,6 +764,61 @@ class StoneGatehouse:
 			node.add_child(piece)
 		return node
 
+class TowerGate:
+	const JAMB: float = 0.24
+	const LINTEL: float = 0.4
+	const PLANKS: int = 5
+	const BANDS: Array[float] = [0.5, 1.7, 2.9]
+	const BARS: Array[float] = [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.3]
+	const RAILS: Array[Vector2] = [Vector2(5.4, 3.5), Vector2(7.1, 3.3)]
+	const BITE: float = 0.12
+	const OPAQUE: StringName = &"opaque_material"
+
+	static func soffit(passage: Dictionary, x: float) -> float:
+		var last := Vector2.ZERO
+		for point: Variant in TypedRead.arr(passage, "soffit"):
+			var pair: Array = TypedRead.arr_of(point)
+			var next := Vector2(TypedRead.num_of(pair[0]), TypedRead.num_of(pair[1]))
+			if absf(x) <= next.x:
+				return next.y if next.x <= last.x else remap(absf(x), last.x, next.x, last.y, next.y)
+			last = next
+		return last.y
+
+	static func build(opening: Vector2, passage: Dictionary) -> Node3D:
+		var oak := SurfaceTool.new()
+		var iron := SurfaceTool.new()
+		oak.begin(Mesh.PRIMITIVE_TRIANGLES)
+		iron.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var half := opening.x * 0.5
+		var reach := TypedRead.num(passage, "half")
+		var broad := (reach - half - JAMB) / PLANKS
+		var block := func(tool: SurfaceTool, at: Vector3, size: Vector3) -> void:
+			HouseKitCrown._append_box(tool, size, Transform3D(Basis.IDENTITY, at))
+		for hand: float in [-1.0, 1.0]:
+			block.call(oak, Vector3(hand * (half + JAMB * 0.5), opening.y * 0.5, 0.0), Vector3(JAMB, opening.y, 0.32))
+			for i: int in PLANKS:
+				block.call(oak, Vector3(hand * (half + JAMB + broad * (i + 0.5)), opening.y * 0.5, 0.0), Vector3(broad, opening.y, 0.16 + 0.05 * (i % 2)))
+			for y: float in BANDS:
+				block.call(iron, Vector3(hand * (half + JAMB + reach) * 0.5, y, 0.0), Vector3(reach - half - JAMB, 0.14, 0.27))
+			for x: float in BARS:
+				if x == 0.0 and hand < 0.0:
+					continue
+				var foot := opening.y + LINTEL
+				var top := soffit(passage, x) + BITE
+				block.call(iron, Vector3(hand * x, (foot + top) * 0.5, 0.0), Vector3(0.1, top - foot, 0.1))
+		block.call(oak, Vector3(0.0, opening.y + LINTEL * 0.5, 0.0), Vector3(reach * 2.0, LINTEL, 0.36))
+		for rail: Vector2 in RAILS:
+			block.call(iron, Vector3(0.0, rail.x, 0.0), Vector3(rail.y * 2.0, 0.12, 0.14))
+		var node := Node3D.new()
+		var tools: Dictionary[String, SurfaceTool] = {"oak": oak, "iron": iron}
+		for kind: String in tools:
+			var piece := MeshInstance3D.new()
+			piece.mesh = GpuReadback.made(tools[kind])
+			piece.material_override = HouseKitCrown.material_for(kind)
+			piece.set_meta(OPAQUE, piece.material_override)
+			node.add_child(piece)
+		return node
+
 const GATE_TOWER: float = 6.5
 const GATE_TOWER_OUT: float = 2.6
 
@@ -777,6 +832,13 @@ func frame_node(ground: Callable) -> void:
 		var opening := leaf_size()
 		if radius > opening.x * 0.5 and opening.y + radius < 4.6:
 			var gate := StoneGatehouse.new().build(opening, radius)
+			gate.name = FRAME_NODE
+			add_child(gate)
+			fade_with_side(gate)
+		return
+	if str(frame.get("kind", "")) == KeptClear.GATE_TOWER:
+		if hangs_leaf(row, face) and not covered(row, face):
+			var gate := TowerGate.build(leaf_size(), TypedRead.dict(frame, "passage"))
 			gate.name = FRAME_NODE
 			add_child(gate)
 			fade_with_side(gate)

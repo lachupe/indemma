@@ -41,7 +41,7 @@ from bake.room_rules import model_doors
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.common import PROJECT
-from bake.shared import walk_opening
+from bake.shared import gate_tower, walk_opening
 from bake.side_pieces import closer_band
 from bake.side_pieces import entrance_stretch
 from bake.side_pieces import hold_proofs
@@ -1072,7 +1072,7 @@ def candidates(c, key, given=()):
     counts, failures, by_kind, by_role, why, held, landed, made_fine = (out[k] for k in ("counts", "failures", "by_kind", "by_role", "why", "held", "landed", "made_fine"))
     yielded = list(given) + list(c.towered.get(key, ()))
     retried = False
-    while True:
+    while key not in c.tower_gate:
         rec, g = out["rec"], out["g"]
         edge = c.rims.get(key)
         small = None if key in trimmed or key in taken or edge else sm.lay(sys.modules[__name__], world, by_key.get(key) or {"key": key, "a": key.split(":")[0]}, g, rec, c.support, corridors_near(index, *box_of(g)), counts, failures, world.get("models") or frozenset(), kit_clear := [], out["small_gaps"], out["over_ways"], yielded)
@@ -1221,12 +1221,6 @@ def candidates(c, key, given=()):
             why.update({} if sb.face_shown(g, ground) or beside else {key: "foot_unlaid"})
         out["stones"] = ps
         break
-    if key in c.tower_gate:
-        kept = [p for p in out["stones"] if p.role == "kit_door"]
-        counts["ring_tower_cleared"] += len(out["stones"]) - len(kept)
-        if out["stones"] and not kept:
-            why.setdefault(key, "gate tower")
-        out["stones"] = kept
     out["stones"], fell = ss.unrested(out["stones"])
     counts["stones_unrested"] += fell
     out["ways_on"] = exempt_spans(out["g"], [w for w in corridors_near(index, *box_of(out["g"])) if w.get("key") != key])
@@ -1985,6 +1979,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
     through = through or {}
     pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, home, shown = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}, {}
+    tower_gate = {k for r in passes for k in (r.get("ring") or {}).get("tower_gate") or ()}
     for r in passes:
         for k, rooms in (r.get("inside") or {}).items():
             shown.setdefault(k, set()).update(str(x) for x in rooms)
@@ -2013,6 +2008,8 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         if fk in through:
             far = ((row.get("faces") or {}).get(other) or {}).get("frame") or face.get("frame") or "world"
             return "model:" + str(far), "worked", None
+        if row["key"] in tower_gate:
+            return "course:city", "worked", None
         portal = str(((edges_by_key.get(row["key"]) or {}).get("portal") or {}).get("space") or "")
         model = "model:" + (portal or str(face.get("frame") or "world")), "worked", None
         if any(held.get(k) in MODEL_HELD for k in keys):
@@ -2050,14 +2047,15 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         hinge = None
         if leaf_row(row):
             word = ((edges_by_key.get(key) or {}).get("door") or {}).get("face")
-            hinge = stretches.seat(walls, word, leaf_owner(faces, walls, miniature_rooms or {}))
+            holder = gate_tower.held_by(edges_by_key.get(key)) if key in tower_gate else ""
+            hinge = next((f for f, face in faces.items() if holder and str(face.get("room", "")) == holder), None) or stretches.seat(walls, word, leaf_owner(faces, walls, miniature_rooms or {}))
             if walls[hinge] == "none":
                 unseated.append((key, hinge))
                 rec = recs.get(own[hinge] or "") or {}
                 if own[hinge] and not any(over.get(k) for k in (key, own[hinge])) and ("blocker" in rec or "enclosure" in rec or sb.body_of(rec)) and not rec.get("same_as"):
                     unlaid.append((own[hinge], "seat unlaid"))
         flanked, framed, lower = {}, False, {}
-        if leaf_row(row):
+        if leaf_row(row) and key not in tower_gate:
             for f, face in faces.items():
                 fk = "%s:%s|" % (face.get("room", ""), face.get("dir", ""))
                 keys = [key, fk] if not key.endswith("|") else [key]
@@ -2171,6 +2169,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
                                                                     model_doors.Faces(table), world.get("mini_rooms"), set((shell or {}).get("rooms") or ()))
     result["seat_unlaid"] = unlaid
+    result["failures"]["T0"] += city_ring.towerless([(r.get("ring") or {}).get("plan") or {} for r in [result] + [f["result"] for f in framed]], table["edges"])
     result["failures"]["T8"] += unlaid
     result["held"].update(sf.held_rows(result, framed, edges, dropped, sf.ringed_sides(table)))
     result["listing"] = sf.listing_of(result, framed, edges, doc, sf.ringed_sides(table))

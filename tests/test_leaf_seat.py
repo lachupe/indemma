@@ -22,6 +22,7 @@ from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_stretches as st
 from bake.ways import way_records
+from bake.shared import gate_tower
 from tools import door_fit
 from tests import way_windows  # noqa: F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
@@ -189,6 +190,20 @@ class Owner(unittest.TestCase):
         answers, unseated, _ = walls(res, edges={KEY: door_way(face="a")})
         self.assertEqual([answers[KEY]["faces"][f]["wall"] for f in ("a", "b")], ["model:world", "kit"])
         self.assertEqual((answers[KEY]["hinge"], unseated), ("b", []))
+
+    def test_a_gate_under_a_gate_tower_hangs_its_leaf_though_no_side_lays_a_piece_there(self):
+        bare = passes(sides={KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}})
+        self.assertEqual(walls(bare)[1], [(KEY, "a")])
+        answers, unseated, unlaid = walls(dict(bare, ring={"tower_gate": [KEY]}))
+        self.assertEqual({f: face["wall"] for f, face in answers[KEY]["faces"].items()}, {"a": "course:city", "b": "course:city"})
+        self.assertEqual((unseated, unlaid), ([], []))
+
+    def test_a_gate_under_a_gate_tower_hangs_in_the_room_that_holds_the_tower(self):
+        res = dict(passes(), ring={"tower_gate": [KEY]})
+        for holds in ("a", "b"):
+            for face in ("a", "b"):
+                answers, unseated, _ = walls(res, edges={KEY: dict(door_way(face=face), doorway={"piece": gate_tower.KIND, "holds": holds})})
+                self.assertEqual((answers[KEY]["hinge"], unseated), (holds, []), "the door names face %s" % face)
 
     def test_a_face_walked_through_is_its_models(self):
         rows = {KEY: leaf_row()}
