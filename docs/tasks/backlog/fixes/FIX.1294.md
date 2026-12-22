@@ -1,7 +1,7 @@
 ---
 id: "FIX.1294"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,9 @@ verification: {"test": "tests/test_hand_field_answers.py and tests/test_hand_rec
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_hand_field_answers"
 deep_check: "tests/test_hand_receipts_baked.py after the package bake"
-implementers: ["271a8595-c646-4a59-a1d8-00c451cfea9f", "FIX.832: every hand row gets a receipt", "fix-832-hand-receipts"]
 landed: "95364cdfc9d7 2026-12-20"
-stage: "live"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["271a8595-c646-4a59-a1d8-00c451cfea9f", "FIX.832: every hand row gets a receipt", "fix-832-hand-receipts"]
+review: {"reviewer": "Orga reviewer subsession 2026-12-22 (Claude)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "95364cdfc9", "verdict": "land", "check": ["test_hand_field_answers.py", "test_hand_receipts_baked.py"], "source": "<storage>/orga-audit-1221/review-30.md", "landed": "95364cdfc9d7 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1294 — Every hand room field names its answer: receipt, held check, words or the open ticket (FIX.832 child 1)
@@ -48,3 +47,14 @@ Implemented: bake/inputs/hand_receipts.py ROOM_FIELD_ANSWERS (77 room fields: 1 
 Validation: quick_gate PASSED (1896 s, mostly waiting for a token); handover_check ok; test_hand_field_answers and test_hand_receipts pass. test_hand_receipts_baked runs at landing (no baked receipts on the laptop).
 Next action: the coordinator lands it with the package bake.
 Blockers / unverified: the after-bake test on the package's output (runs at landing).
+
+## Independent review 2026-12-22 · 95364cdfc9 · Orga reviewer subsession 2026-12-22 (Claude)
+
+- reviewer: Orga reviewer subsession 2026-12-22 (Claude)
+- model: claude-opus-5-6
+- day: 2026-12-22
+- sha: 95364cdfc9
+- verdict: land
+- check: test_hand_field_answers.py, test_hand_receipts_baked.py
+- source: <storage>/orga-audit-1221/review-30.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
