@@ -28,7 +28,7 @@ Not in it: Discovery off, sides whose neighbour is known, sides with a way the p
 Depends on: FEAT.692 (its branch), an export of data/house_kit/elven_roofs.json (House kit runs it).
 Constraints: ADR 0011 (an unknown room leaves no trace; the outside of an unknown house on its own plot may show), ADR 0504, ADR 0530.
 
-Fact and owner: new: house.untold_side, src/runtime/houses/house_kit_roofs.gd:untold_sides; the plans: house.roof_plan's tool, tools/house_lab/elven_roofs.py.
+Fact and owner: new: house.untold_side, src/runtime/houses/house_kit_roofs.gd:untold_sides, and house.untold_walls, src/runtime/world/untold_walls.gd:over; the plans: building.elven_roof_plan, tools/house_lab/elven_roofs.py:build.
 
 ## Acceptance
 
@@ -46,7 +46,7 @@ tests/untold_sides_smoke.gd, tests/test_family_parts.py (UntoldSides), tests/joi
 - Known is: drawn, or the outside stands. Unknown elven houses show nothing outside today.
 - A way the player can see keeps the side as it is: the door already tells of the room. A hidden way counts only once found.
 - The game cannot add an eave to a plan (hips, slopes and ends change with it), so the tool writes a plan for each set of such sides.
-- 42 of 70 planned rooms have such a side (28 Grey Havens, 14 Rivendell), counted on the local map of 2026-12-21.
+- 44 of 70 planned rooms have such a side (28 Grey Havens, 16 Rivendell), counted on the local map of 2026-12-21.
 - Notes: <storage>/house-kit-1222/missing-eave/notes.md
 
 ## Handoff / resume
