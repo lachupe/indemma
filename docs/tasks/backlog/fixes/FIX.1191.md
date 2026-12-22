@@ -73,3 +73,7 @@ Reviewer: fresh reviewer 8a8836e8, 2026-12-19. Handed over at a54906f7a0; the me
 - check: test_aloft_trees_clear_below.py
 - source: reviewer's own transcript, Antigravity session 8a8836e8 (verdict PASS); it judged the diff of a54906f7a0, compared line by line on 2026-12-22
 - recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
+
+## Note 2026-12-22
+
+Reopened 2026-12-22: request camera in request 8374f7f73ebadac0319322d008e30b8e (<keep>/finds/remote/records), room 1378, camera pose 665.82:21.36:600.54:186.7:18.6, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing a54906f7a06e 2026-12-20. The review of 2026-12-22 and its named check stand.
