@@ -1786,6 +1786,7 @@
   },
   "mume:12723649": {
    "masonry": "worked",
+   "dressed": true,
    "note": "place reading (tools/readings_places.py, batch U1): sleeping-chambers-10872425, pr-1 Master Bedroom: under_rock, hewn; context \"terrain:TUNNEL\"; walls worked"
   },
   "mume:12765698": {
@@ -1938,6 +1939,7 @@
   },
   "mume:13002148": {
    "masonry": "worked",
+   "dressed": true,
    "note": "place reading (tools/readings_places.py, batch U1): sleeping-chambers-10872425, pr-1 Dwarven Armoury: under_rock, hewn; context \"terrain:TUNNEL\"; walls worked"
   },
   "mume:13002414": {
@@ -2558,6 +2560,7 @@
   },
   "mume:145625": {
    "masonry": "worked",
+   "dressed": true,
    "note": "place reading (tools/readings_places.py, batch P1): sleeping-chambers-10872425, pr-1 Watchpost above the Mountaingate: under_rock, hewn; stated \"this part of the caves\"; walls worked"
   },
   "mume:14569836": {
@@ -2876,6 +2879,7 @@
   },
   "mume:15323863": {
    "masonry": "worked",
+   "dressed": true,
    "note": "place reading (tools/readings_places.py, batch P1): sleeping-chambers-10872425, pr-1 Sleeping Chambers: under_rock, hewn; stated \"The chamber itself is rather crude\"; walls worked"
   },
   "mume:15331877": {
@@ -3259,6 +3263,7 @@
   },
   "mume:16174769": {
    "masonry": "worked",
+   "dressed": true,
    "note": "place reading (tools/readings_places.py, batch U1): sleeping-chambers-10872425, pr-1 Sleeping Chambers: under_rock, hewn; context \"terrain:TUNNEL\"; walls worked"
   },
   "mume:16195003": {
@@ -3275,6 +3280,7 @@
   },
   "mume:16244617": {
    "masonry": "worked",
+   "dressed": true,
    "note": "place reading (tools/readings_places.py, batch P1): sleeping-chambers-10872425, pr-1 Gathering Hall inside the Mountain: under_rock, hewn; stated \"Gathering Hall inside the Mountain\"; walls worked"
   },
   "mume:16245025": {
@@ -3771,6 +3777,7 @@
   },
   "mume:2304742": {
    "masonry": "worked",
+   "dressed": true,
    "note": "place reading (tools/readings_places.py, batch P1): sleeping-chambers-10872425, pr-1 Corridor of the Dwarven Lords: under_rock, hewn; stated \"the emptiness of this old corridor\"; walls worked"
   },
   "mume:2304897": {
@@ -4873,6 +4880,7 @@
   },
   "mume:480071": {
    "masonry": "worked",
+   "dressed": true,
    "note": "place reading (tools/readings_places.py, batch P1): sleeping-chambers-10872425, pr-1 Chamber of the Mountaingate: under_rock, hewn; stated \"smooth walls and well-cut floor\"; walls worked"
   },
   "mume:4802593": {
@@ -5004,6 +5012,7 @@
   },
   "mume:5191383": {
    "masonry": "worked",
+   "dressed": true,
    "note": "place reading (tools/readings_places.py, batch P1): sleeping-chambers-10872425, pr-1 Mountain Throne: under_rock, hewn; stated \"Thrain's folk left these halls\"; walls worked"
   },
   "mume:5193093": {
@@ -5934,6 +5943,7 @@
   },
   "mume:7271683": {
    "masonry": "worked",
+   "dressed": true,
    "note": "place reading (tools/readings_places.py, batch P1): sleeping-chambers-10872425, pr-1 Domed Hallway: under_rock, hewn; stated \"this narrow, domed hallway\"; walls worked"
   },
   "mume:7274279": {
@@ -6339,6 +6349,7 @@
   },
   "mume:8353253": {
    "masonry": "worked",
+   "dressed": true,
    "note": "place reading (tools/readings_places.py, batch U1): sleeping-chambers-10872425, pr-1 Chamber of Preparation and Storage: under_rock, hewn; context \"near:Gathering Hall inside the Mountain\"; walls worked"
   },
   "mume:8376307": {
@@ -6554,6 +6565,7 @@
   },
   "mume:8989417": {
    "masonry": "worked",
+   "dressed": true,
    "note": "place reading (tools/readings_places.py, batch P1): sleeping-chambers-10872425, pr-1 Elaborate Tunnel: under_rock, hewn; stated \"A smooth, finely wrought tunnel\"; walls worked"
   },
   "mume:9008205": {

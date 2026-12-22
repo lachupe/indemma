@@ -76,8 +76,13 @@ A building may own any number of rooms and cells: slots belong to the plan, neve
 
 ## Dwarven doorways
 
-`assets/house_parts/dwarven/gate-wide.glb` and `gate-wide-ruined.glb` are the doorway of the kits `dwarven` and `dwarven_ruined` (`data/props/wall_kits.json`).
-They leave 2.8 x 3.4 m clear, no less than the rock arch of a cave, so a hall keeps the width of its ways when it gets carved walls. Their joints stand at the
+A way's opening is a fact of the way. It neither shrinks nor grows because its wall gets another family. The kits `dwarven` and `dwarven_ruined` (`data/props/wall_kits.json`)
+keep their own `gate`, 1.5 m wide, for halls that were always walled. A second piece, `gate_hewn`, stands where the room that owns the wall is cut in living rock, so a hall keeps the
+width of its rock doorways when it gets carved walls. A room is cut in rock when its masonry is `hewn`, or when its reading says so and its place is dressed: `tools/readings_places.py`
+then writes `dressed` beside `worked`. `dressed` changes no wall, ceiling, pillar or stair, only `cut_in_rock()` in `bake/edges/kit_face.py` reads it.
+`wide_open_ways` in the same file gives the wide arch to every open way without a door as well. It is off.
+
+`assets/house_parts/dwarven/gate-wide.glb` and `gate-wide-ruined.glb` are the wide pieces. They leave 2.8 x 3.4 m clear, no less than the rock arch of a cave. Their joints stand at the
 heights of the wall's courses, their top at the wall's 4.15. `tools/blender/dwarven_gates.py` models them and cuts their stone out of the pictures of the kit's own walls.
 
 ## Dwarven stairs

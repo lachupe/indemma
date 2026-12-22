@@ -20,29 +20,33 @@ CAP = 2600
 ROCK = "cavekit/gate"
 
 
-def gates(kit: str) -> list[str]:
+def gates(kit: str, piece: str) -> list[str]:
     row = wall_kits.row(kit)
-    return sorted({wall_kits.kit_file(own) for own in [row["files"]["gate"], *row.get("variants", {}).get("gate", [])]})
+    return sorted({wall_kits.kit_file(own) for own in [row["files"][piece], *row.get("variants", {}).get(piece, [])]})
+
+
+def hewn_kits() -> list[str]:
+    return [kit for kit in wall_kits.kits() if wall_kits.has_piece(kit, "gate_hewn")]
 
 
 def own_gates() -> list[str]:
-    return sorted({file for kit in wall_kits.kits() if wall_kits.has_piece(kit, "gate") for file in gates(kit) if file.startswith("house_parts/")})
+    return sorted({file for kit in hewn_kits() for file in gates(kit, "gate_hewn")})
 
 
 class DwarvenDoorways(unittest.TestCase):
     def test_a_hall_that_gets_carved_walls_keeps_the_width_of_its_rock_doorways(self):
         rock = doorway_openings.of(ROCK)
-        for kit in ("dwarven", "dwarven_ruined"):
-            for file in gates(kit):
+        for kit in hewn_kits():
+            for file in gates(kit, "gate_hewn"):
                 opening = doorway_openings.of(file)
                 self.assertGreaterEqual(opening["width"], rock["width"], file)
                 self.assertGreaterEqual(opening["height"], rock["height"], file)
                 self.assertEqual(opening["shape"], rock["shape"], file)
 
     def test_a_doorway_stands_as_high_as_the_wall_beside_it(self):
-        for kit in ("dwarven", "dwarven_ruined"):
+        for kit in hewn_kits():
             _, wall = part_mesh.bounds(part_mesh.read(ROOT / "assets" / (wall_kits.kit_file(wall_kits.row(kit)["files"]["wall"]) + ".glb")))
-            for file in gates(kit):
+            for file in gates(kit, "gate_hewn"):
                 low, high = part_mesh.bounds(part_mesh.read(ROOT / "assets" / (file + ".glb")))
                 self.assertAlmostEqual(float(high[1]), float(wall[1]), delta=0.02, msg=file)
                 self.assertAlmostEqual(float(low[1]), 0.0, delta=0.005, msg=file)

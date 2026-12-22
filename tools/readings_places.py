@@ -7,8 +7,8 @@ reading says it (tools/place_reading.py's SKY: under_rock underground, indoors r
 row adds (`with`: `building`, `masonry`), and a `note` that is its provenance: the place, the prompt's version, the
 reading's setting and making, its basis and its quote. A row with `"line": "masonry"` writes no sky but the stone the
 room's walls are (stone_of(): a natural room `natural`, a hewn one `hewn`, a built one `worked`; in a place of the
-list's `dressed`, {"place", "batch", "why"}, a hewn room is its people's finished stonework, `worked`, unless its own words
-say living rock), for a room the reading puts under rock: what a cave is drawn in, living rock, cut rock or laid stone.
+list's `dressed`, {"place", "batch", "why"}, a hewn room is its people's finished stonework, `worked` with `dressed`: true
+(the rock under the stonework is hewn, so its ways keep the rock's width, bake/edges/kit_face.py), unless its own words say living rock), for a room the reading puts under rock: what a cave is drawn in, living rock, cut rock or laid stone.
 
 The accept list is the decision, a row a room and a line: {"place", "key", "batch", "line"? (`sky`, the default, or
 `masonry` or `look_sky`: the reading's sky for the look alone, LOOK_NOTE), "with"?, "over_skies"?, "over_materials"?,
@@ -148,6 +148,8 @@ def plan(accept, readings, hand, skies, held, stone=None, materials=None, dresse
             else:
                 entry = rooms.setdefault(key, {})
                 entry['masonry'] = family
+                if family != STONE[room['made']]:
+                    entry['dressed'] = True
                 said = note_of(row, place, reading, room, '; walls %s' % family)
                 entry['note'] = '%s | %s' % (entry['note'], said) if entry.get('note') else said
                 done.add((key, line))
