@@ -22,6 +22,7 @@ class Records:
 var _ids := PackedInt32Array()
 var _side_at := PackedInt32Array()
 var _toward := PackedVector3Array()
+var _deck_ways := PackedVector3Array()
 var _floor_at := PackedInt32Array()
 var _own_at := PackedInt32Array()
 var _sides := Records.new()
@@ -36,6 +37,7 @@ func lay_out(rooms: Dictionary) -> void:
 	_ids.sort()
 	_side_at.resize(_ids.size() * SIDES)
 	_toward.resize(_ids.size() * SIDES)
+	_deck_ways.resize(_ids.size() * SIDES)
 	_floor_at.resize(_ids.size())
 	_own_at.resize(_ids.size())
 	forget_all()
@@ -53,6 +55,7 @@ func walls(id: String) -> RoomWalls:
 	for side: int in SIDES:
 		out.sides.append(_sides.held[_side_at[first + side]])
 	out.toward = _toward.slice(first, first + SIDES)
+	out.deck_ways = _deck_ways.slice(first, first + SIDES)
 	out.floor = _floors.held[_floor_at[row]]
 	out.own = _owns.held[_own_at[row]]
 	return out
@@ -64,6 +67,7 @@ func keep(id: String, made: RoomWalls) -> void:
 	for side: int in SIDES:
 		_side_at[row * SIDES + side] = _sides.number_of(made.sides[side])
 		_toward[row * SIDES + side] = made.toward[side]
+		_deck_ways[row * SIDES + side] = made.deck_ways[side]
 	_floor_at[row] = _floors.number_of(made.floor)
 	_own_at[row] = _owns.number_of(made.own)
 

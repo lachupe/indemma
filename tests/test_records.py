@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import land_stages  # noqa: E402
 import records  # noqa: E402
+import request_cameras  # noqa: E402
 import task_index  # noqa: E402
 
 ENV = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t",
@@ -59,7 +60,7 @@ class RecordsBranchTest(unittest.TestCase):
         records.seed(seed, "HEAD")
         self.main_sha = git(seed, "rev-parse", "HEAD")
         git(seed, "rm", "-rq", "docs")
-        (seed / ".gitignore").write_text("".join(f"/{name}\n" for name in (*records.LINKS, ".records*")))
+        (seed / ".gitignore").write_text("".join(f"/{name}\n" for name in (*records.LINKS, ".records*", ".rgignore")))
         git(seed, "add", ".gitignore")
         git(seed, "commit", "-qm", "records leave main")
         git(seed, "push", "-q", "origin", "main")
@@ -410,11 +411,12 @@ class RecordsBranchTest(unittest.TestCase):
         git(self.a, "push", "-q", "origin", "HEAD:main")
         self.assertEqual(land_stages.main([f"--base={base}", f"--root={self.a}"]), 0)
         text = self.on_branch("docs/tasks/backlog/fixes/FIX.2.md")
-        self.assertIn('status: "done"', text)
+        self.assertIn('status: "needs-verification"', text)
+        self.assertIn('stage: "live"', text)
         self.assertIn(f'landed: "{git(self.a, "rev-parse", "HEAD")[:12]}', text)
         self.assertNotIn("docs/tasks", git(self.a, "ls-tree", "-r", "--name-only", "origin/main"))
 
-    def test_camera_bearing_fix_stages_shots_while_non_camera_and_feature_close_done(self):
+    def test_a_request_camera_of_any_kind_stages_shots_and_nothing_closes_without_a_review(self):
         cam_body = '\n```json\n{"picture": {"camera": {"position": [1, 2, 3], "fov_degrees": 40}}}\n```\n'
         with records.write("camera fixtures", self.a):
             (self.a / "docs/tasks/backlog/fixes/FIX.1.md").write_text(record("FIX.1", status="open").replace('owner: "unassigned"', 'owner: "unassigned"\nstage: "in-progress"') + cam_body)
@@ -422,8 +424,8 @@ class RecordsBranchTest(unittest.TestCase):
             (self.a / "docs/tasks/backlog/features").mkdir(parents=True, exist_ok=True)
             feat = record("FEAT.9", status="open").replace('kind: "fix"', 'kind: "feature"') + cam_body
             (self.a / "docs/tasks/backlog/features/FEAT.9.md").write_text(feat)
-        self.assertTrue(land_stages.has_request_camera(cam_body))
-        self.assertFalse(land_stages.has_request_camera("no camera here"))
+        self.assertTrue(request_cameras.of_blocks(cam_body, "FIX.1"))
+        self.assertFalse(request_cameras.of_blocks("no camera here", "FIX.1"))
         base = git(self.a, "rev-parse", "HEAD")
         (self.a / "code.txt").write_text("camera test\n")
         git(self.a, "commit", "-qam", "land all three\n\nFixes: FIX.1, FIX.2, FEAT.9")
@@ -434,8 +436,8 @@ class RecordsBranchTest(unittest.TestCase):
         feat9 = self.on_branch("docs/tasks/backlog/features/FEAT.9.md")
         self.assertIn('status: "needs-verification"', fix1)
         self.assertIn('stage: "shots"', fix1)
-        self.assertIn('status: "done"', fix2)
-        self.assertIn('status: "done"', feat9)
+        self.assertIn('stage: "live"', fix2)
+        self.assertIn('stage: "shots"', feat9)
 
     def test_mark_advances_open_tickets_to_baking_without_setting_landed(self):
         head_sha = git(self.a, "rev-parse", "HEAD")[:12]

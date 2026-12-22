@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-15
+checked: 2026-12-21
 ---
 # Setting up Indemma on another machine
 
@@ -81,7 +81,7 @@ Python tools call `store_paths.machine(KEY)`. An environment variable of the sam
 | `VERIFY_TIMEOUT` | seconds the one Godot of `tools/verify_capture.sh` may run (a slow laptop: 1500) | 600 |
 | `STAGGER` | seconds between two Godot starts (heat guard) | 0 |
 | `NICE` | niceness of tests, probes, builds, bakes (PLAYER_NICE takes over while the user's game runs) | 0 |
-| `PLAYER_RESERVE_GB` | GB kept for the user's game and desktop: the work slice's MemoryHigh is MemTotal less this, and beside a busy slot another Godot starts only while MemAvailable less this holds one (FIX.827) | 8 |
+| `PLAYER_RESERVE_GB` | GB kept free for the user's game, only while it runs: the work slice's MemoryHigh is then MemTotal less this, and a Godot starts only while MemAvailable less this holds its charge; a test already running when the game starts goes on to its end (FIX.827, FIX.1310) | 8 |
 | `PRESSURE_MAX` | no new Godot while `/proc/pressure/memory` `some avg10` is over this percent (0: off) | 10 |
 | `WORK_SLICE` | 1: tests, gates and jobs run in the systemd user slice `indemma-work.slice` (`tools/godot_slot.sh`, `tools/job.sh`) | 1 |
 | `WORK_CPU_WEIGHT`, `WORK_IO_WEIGHT` | the slice's CPUWeight and IOWeight (the desktop's: 100) | 20 |
@@ -119,13 +119,10 @@ The desktop: `GODOT_SLOTS=12`, `NICE=0`, `STAGGER=0`, `SCRATCH=<storage>/tmp`. T
    and `origin` for upstream. A direct clone of the fork calls the fork `origin`.
    Check the pinned library with `git -C ../MMapper submodule status external/indemma-libs`.
    Read the mapper's own build instructions.
-7. For the Blender body builder (docs/current/assets-and-models.md, tools/blender/): Blender 5.2.2 LTS
+7. For the Blender tools (docs/current/assets-and-models.md, tools/blender/): Blender 5.2.2 LTS
    tarball from https://download.blender.org/release/Blender5.2/blender-5.2.2-linux-x64.tar.xz
    (sha256 84098912789dc450e95697c4184fb8a90acbe5111c2ba4aede3fecb57806a168) unpacked to
-   `~/opt/blender`; then `~/opt/blender/blender -b --online-mode --command extension install
-   -s -e mpfb`; the MakeHuman system assets (CC0, 281 MB) from
-   https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
-   installed with `tools/blender/install_assets.py`. See tools/blender/PROOF-2026-09-29.md.
+   `~/opt/blender`.
 8. p7zip for the .7z archives: `sudo apt install p7zip-full`.
 9. For making models with Meshy or Tripo, or importing a kit: the key, the source folders (`keep/meshy`, `keep/images`,
    `keep/tripo` beside the main checkout, and `manual_downloads`: `tools/store_paths.py` prints

@@ -45,6 +45,8 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, in
 	made.whole = MapLayout.unit_room(catalogue.layout, room_id)
 	made.known = KnownWays.side_facts(catalogue, room_id, policy)
 	var walls := RoomWalls.new()
+	if made.bridge:
+		walls.deck_ways = DeckArms.ways_of(catalogue, overlay, room_id, made.known)
 	walls.floor = RoomMaterials.floor_look(catalogue, overlay, room_id)
 	walls.own = RoomMaterials.own_wear(catalogue, overlay, room_id, made.wall_kit, made.walls_roofed)
 	var exits: Dictionary = catalogue.exits_of(room_id)

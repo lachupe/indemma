@@ -255,7 +255,7 @@ func switch_env(key: String, word: String) -> void:
 	OS.set_environment(str(PerformanceSwitches.row(key)["env"]), word)
 
 func flat_facts(walls: RoomWalls) -> String:
-	return var_to_str([walls.sides, walls.floor, walls.own, walls.toward])
+	return var_to_str([walls.sides, walls.floor, walls.own, walls.toward, walls.deck_ways])
 
 func walls_answer(fill: RoomFill, ids: Array, when: String, map: MapCatalogue = catalogue) -> void:
 	for id: String in ids:
@@ -338,6 +338,7 @@ func some_walls(kind: String, across: String) -> RoomWalls:
 	for side: int in 4:
 		made.sides.append({ShellFacts.SEGMENTED: true, ShellFacts.PIECES: [{ShellFacts.KIND: kind, "rooms": [across]}]})
 		made.toward.append(Vector3(side, 0.0, across.to_int()))
+		made.deck_ways[side] = Vector3(side, across.to_int(), 1.0)
 	made.floor = {"floor": kind}
 	return made
 

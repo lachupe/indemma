@@ -2,8 +2,7 @@
 
 "Fast rooms" controls the following features
 - the C++ band body (below) and room tile mesh unpacking (ADR 0361)
-- two plan workers;
-- the room data cache (RoomDataCache, MapLayout.data_cache).
+- two plan workers.
 
 It is on by default since 2026-10-10 (the user: "make fast rooms on by default, also use in tests where lots of data
 loading is being done"); it landed off by default the same morning (merge 532cd276).
@@ -23,17 +22,16 @@ each build in that cache.
 - It is on unless `./run.sh --no-fast-rooms` or `INDEMMA_FAST_ROOMS=0` (also `off`, `false`) says otherwise.
   `--fast-rooms` / `INDEMMA_FAST_ROOMS=1` still say on, and the flag wins over the environment.
 - The start log has one line saying what is on, for example
-  `fast rooms on: band bodies C++, plan workers 2, room data cache on`.
+  `fast rooms on: band bodies C++, plan workers 2`.
 - Each part keeps its own switch, and an explicit one wins over the bundle, on or off:
   - `--native-bands` / `INDEMMA_NATIVE_BANDS=0|1`;
-  - `--plan-workers=N` / `INDEMMA_PLAN_WORKERS=N`;
-  - `--room-data-cache` / `INDEMMA_ROOM_DATA_CACHE=0|1`.
+  - `--plan-workers=N` / `INDEMMA_PLAN_WORKERS=N`.
 
 ## Where the library does not load
 
 - No `.so`, another OS or CPU (only Linux x86_64 is built), or a web export: the bands' bodies stay GDScript's, which
   are the same bit for bit. Nothing warns; the start line says why, for example
-  `band bodies GDScript (res://native/band_body.gdextension is missing)`. The workers and the cache still apply.
+  `band bodies GDScript (res://native/band_body.gdextension is missing)`. The workers still apply.
 - The Web export preset leaves `native/` out (export_presets.cfg), and BandBodies does not try to load it on the web.
 - `INDEMMA_NATIVE_LIBRARY=res://...` loads another `.gdextension` instead; a path that is not there is the missing
   library. `tests/native_fallback_smoke.gd` (fast tier) uses it.
@@ -44,7 +42,7 @@ each build in that cache.
   switches it off there too.
 - A test that needs GDScript's path calls `fast_rooms_off()` (tests/test_support.gd) first: the serial tests whose time
   budgets were set without it (combat_timing, creature_entrances, instance_cache, instance_surround, local_spaces).
-  `native_bands_smoke` compares both bodies itself, and `room_data_cache_smoke` switches the cache off to set it by hand.
+  `native_bands_smoke` compares both bodies itself.
 
 ## What to compare in a window
 
