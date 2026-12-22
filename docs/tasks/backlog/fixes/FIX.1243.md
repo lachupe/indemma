@@ -64,3 +64,7 @@ Blockers / unverified: the pictures only; nothing measured yet.
 - check: way_object_rows_smoke, way_object_smoke
 - source: reviewer's own transcript, Antigravity session 3c01a9e4 (verdict PASS); it judged the diff of 9e386b9f3c, compared line by line on 2026-12-22
 - recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
+
+## Note 2026-12-22
+
+Reopened 2026-12-22: request camera in request 07a002b3eb12eb93254720d296a07abb (<keep>/finds/remote/records), room 103155, camera pose 4835:1.69:512:273.1:-3.6, field of view 72. Picture missing: no passed picture of the whole room from this camera on or after the landing 9e386b9f3cf5 2026-12-19. The review of 2026-12-22 and its named check stand.
