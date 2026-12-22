@@ -6,43 +6,38 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Fewer drawn primitives in the same views with pictures that look the same"}
 topic_plan: "docs/plan/performance-track.md"
+fast_check: "Level distances on made-up meshes"
+deep_check: "Drawn primitives before and after in one process"
 ---
 
 # PERF.172 — FarLevels' first level comes in far beyond the normal view: its cells follow the mesh's size, not its triangles
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "Check all models, their LODs, if the are efficient enough and make sense."
+Found by the Vegetation session, 2026-12-22 (board c366b264fcbd), from code and a calculation, not measured in the game: `FarLevels` keys its first level at 1/64 of the mesh's longest side; at 1080p and a threshold of 1 pixel the broad oak's first level (7,985 of 11,459 triangles) starts at about 633 m, the next at 1,266 m. So a mesh may draw whole over the normal view. The distance dial's shrink is not in `lod_bias`.
+Outcome: every mesh `FarLevels` serves takes a lighter level at a distance the player sees, with no visible change.
+Out of scope: plants' own levels and `nature_meshes.gd` (FEAT.321, the Vegetation session).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `mesh.levels`, owner `src/runtime/render/model_meshes.gd:leveled`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- For the meshes in view at Bree and one hall: the distance each level starts at, computed and checked against drawn primitives in one run.
+- Fewer drawn primitives in the same views; matched pictures look the same.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Fast: a test of the levels' distances on made-up meshes.
+- Deep: drawn primitives before and after in one process, one matched picture batch.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: check the calculation against `draw_reach.gd`'s threshold per preset (Laptop uses 6 pixels), then design
+Blockers / unverified: the finding itself is not measured
