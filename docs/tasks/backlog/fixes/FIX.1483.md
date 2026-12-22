@@ -12,36 +12,35 @@ verification: {}
 # FIX.1483 — Three gaps in tests: the bulwarks' expected sides, a ship's lower storeys, and the made-up world's folder after a failed bake
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "Review all tests in the project ... Optimize, retire, find uncovered places (check bugreports from before)". Left open by that review; on 2026-12-22 the user asked for the Tests session "only wrap up and land", so nothing here is built yet.
+Outcome: two rules of `tests/waterfront_smoke.gd` can no longer pass empty, and `tests/small_world.gd` leaves no folder behind after a failed bake.
+Depends on: branch tools/test-review-1221 on main (13:00 package of 2026-12-22).
+Constraints: ADR 0021 (rules, not map state): ask for at least one, never for today's number.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With `water_sides` missing from the baked waterfront records the test is red. Today it is green: the expected bulwarks come from the same record the drawer reads, so none is expected and none is drawn.
+- The test is red when no ship has a member off storey 0. Today the rule for the lower storeys is then empty and green.
+- After a failed bake of the made-up world its `-PID` folder is gone, as `tools/lib/baked_fixture.gd` already does with its own.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`waterfront_smoke` with each fault planted once; a test that uses `tests/small_world.gd` with a bake that fails.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Findings 1 to 3 of the second review of tools/test-review-1221 @ 1afca21e5d (test machine, `<storage>/test-review-1221/work/review-1222b.md`), all of the lowest rank. Read again at 76264ed361 on 2026-12-22, all three still stand:
+- `check_deck` part, tests/waterfront_smoke.gd:345-352: `railed` is made of `BakedRooms.record(..., "waterfront").water_sides` and `ExitRule`. Cure: some deck and the ferry must have at least one bulwark.
+- `check_ships`, tests/waterfront_smoke.gd:380-382: loops over the ship's members. Cure: count members off storey 0 and ask for at least one over all ships.
+- `made()`, tests/small_world.gd:75-76: returns the error without removing `making`. Such a folder is never read as whole, so it is litter only.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: any worker, about three small edits and one Godot run
+Blockers / unverified: none

@@ -59,3 +59,12 @@ Blockers / unverified: none
 ## Third run: an edit (Bake session, 2026-12-22)
 
 Rule 3.7 of docs/contracts/bake-rules.md: one edit on a kept store leaves the same pieces, byte for byte, as a cold run of the edited map. A third run of the rehearsal can prove it for every step at once: a moved room, a changed exit, a removed room. Read test by test on 2026-12-22, these steps have no such proof of their own: 6e, 6c, 7p, 7c, 7s, 8i, 8t, 8tp, 8c. Their tests count what was made again, or there is none. When the third run stands, its branch takes line 3.7 out of part 10 of the page.
+
+## What is still open (Tests, 2026-12-22)
+
+The branch lands with the 13:00 package. Two lines of the acceptance are NOT met, so this ticket stays open after the landing:
+
+1. Under two minutes. Measured whole runs on the test machine: 202 s (283 s of processor, the best so far), 352 to 537 s at load 18 to 27. The longest path is `first`, then `edited`: about 152 s of processor. Known waste: `code_ran.source_cache()` lives in one process, so every step process parses the bake's sources again (about 11 of step 5's 25 s in a profile; a real bake pays it too).
+2. Two code trees on a list of real tiles, saying which pieces differ and by how much. Not begun, by order. A trap found on the way: pieces hold absolute paths (`solve_regions.*.window`, `land_keep.*`, `verify_land_verdict`, `land_snapshot`), so two trees at different paths differ everywhere. The rehearsal mounts every side at one path (`driver()`), which the compare needs too.
+
+Notes: `<storage>/test-review-1221/work/rehearsal-708.md`. Two faults of the tool have their own ticket, FIX.1482. Until that is fixed, any kept or red rehearsal in the same `--out` folder removes the one kept before.

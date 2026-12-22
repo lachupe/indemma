@@ -12,36 +12,38 @@ verification: {}
 # FIX.1482 — A kept or failed rehearsal deletes the folder another session kept, and a checkout without its models reads as a failed bake step
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "Review all tests in the project ... Optimize, retire, find uncovered places (check bugreports from before)". Left open by that review; on 2026-12-22 the user asked for the Tests session "only wrap up and land", so nothing here is built yet.
+Outcome: two faults of `tools/rehearsal.py` are gone. (1) A rehearsal never removes a folder another session kept. (2) A checkout that lacks models a step opens ends "not run" (exit 3) and names them, not "a step failed" (exit 1).
+Depends on: FEAT.708 on main (13:00 package of 2026-12-22).
+Constraints: ADR 0140 (the rehearsal writes only its scratch folder); the disk of the test machine is about 90 % full and one folder is up to 1 GB, so kept folders may not pile up without a limit either.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Two rehearsals in one `--out` folder, each kept, by two sessions: both folders are there afterwards. The same when the second one fails or differs without `--keep`.
+- A session's own older kept folder still goes when it keeps a newer one, and folders of killed runs are still swept.
+- In a checkout without one of the models a step opens, `python3 tools/rehearsal.py` ends with exit 3 before the first step and names the missing files.
+- `tools/preflight.sh` shows that as not run, not as a red.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/test_rehearsal.py`: two kept folders with different owners; a made-up checkout with one model taken away.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read in the code at 76264ed361 (`tools/rehearsal.py`), 2026-12-22:
+- `keep(folder)` removes every other folder in the same root whose owner.json says `kept`. The root is `<storage>/rehearsal` by default, one for the whole machine. owner.json of a kept folder is `{"kept": true}`: the maker's name is gone, so nobody can tell whose it is.
+- `whole()` calls `keep()` with `--keep`, and also after every FAILED or DIFFERS. So a red preflight of one package deletes the folder another session kept to study.
+- `refused()` looks only at bwrap. The made-up checkout links to the `assets/` of the checkout it was made from, and models there are git-ignored (seen missing in a fresh worktree: `assets/wallkits/dwarven/wall.glb`). Which steps open which models is not listed yet: that is the first thing to find out, from the steps' own records of what they read.
+Proposal, not decided: write the session or worktree into owner.json and remove only one's own older folder, with a limit in number or size for all.
+Until then: keep with an `--out=DIR` of your own, or copy the folder away. The warning stands on the status board (2026-12-22).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: refine and fix once FEAT.708 is on main
+Blockers / unverified: the list of models the steps open
