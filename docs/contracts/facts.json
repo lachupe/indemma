@@ -3340,7 +3340,7 @@
   },
   {
    "id": "building.front_row",
-   "sees": "which of a building front's facts reach the game: where its model stands (along, width, depth, inside, back, gap), whether it stands over the water, its model and height, a second door's `with`, no ground",
+   "sees": "which of a building front's facts reach the game: where its model stands (along, width, depth, inside, back, gap), how far its threshold stands over the floor of the room it is entered from (rise), whether it stands over the water, its model and height, a second door's `with`, no ground",
    "stage": "3 bake Python",
    "owner": "bake/planes/building_fronts.py:written",
    "record": "data/world/mouth_seats.json#buildings",
@@ -3361,6 +3361,7 @@
     "no_ground",
     "on_water",
     "piece",
+    "rise",
     "tall",
     "width",
     "with"
@@ -3779,7 +3780,8 @@
    "record": "heights.json `spaces` {space id: {\"level\"}}",
    "readers": [
     "tools/found_gd/ground/layout_land.gd:space_level",
-    "src/shared/map/world_surface.gd:load_fine"
+    "src/shared/map/world_surface.gd:load_fine",
+    "bake/edges/door_sites.py:level_of"
    ],
    "mirrors": [],
    "forbid": [
@@ -3795,9 +3797,10 @@
    ],
    "guards": [
     "tests/test_footprint_levels.py",
+    "tests/test_front_ground_room.py",
     "tests/miniature_lifts_smoke.gd"
    ],
-   "drawn_check": "tests/ground_edges_smoke.gd (a room and a footprint beside it meet as one ground or with a seam)",
+   "drawn_check": "tests/ground_edges_smoke.gd (a room and a footprint beside it meet as one ground or with a seam); tests/building_fronts_smoke.gd (a front with a `rise` stands on the ground laid at it)",
    "ticket": "FIX.971",
    "state": "settled"
   },
