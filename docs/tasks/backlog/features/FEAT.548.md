@@ -5,7 +5,11 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Client"
+stage: "in-progress"
+branch: "feat/548-windows-1222"
+worktree: "mume3d-c548"
+assignment: {"session": "8cebbf57-8189-506f-ad28-233e17b8a30d", "name": "Client", "machine": "archalpha", "worktree": "mume3d-c548", "branch": "feat/548-windows-1222", "started": "2026-12-22T01:31:55Z"}
 ---
 
 # FEAT.548 — Every window and setting is a command
