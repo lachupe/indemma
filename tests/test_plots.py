@@ -622,6 +622,11 @@ class ReadAgain(unittest.TestCase):
         self.assertEqual(sides, {})
         self.assertEqual(self.doorways(sides), [])
 
+    def test_a_house_that_joined_the_town_since_the_last_bake_is_planned_there(self):
+        table = {FRAME: {"rooms": dict(self.ROWS)}, "space:own": {"rooms": {"2": row(1, 0), "4": row(9, 9)}}}
+        now = {"1": FRAME, "2": FRAME, "3": "", "4": "space:own"}
+        self.assertEqual(laid_town.rows_in(table, now.get, (FRAME,)), {FRAME: {"1": self.ROWS["1"], "2": row(1, 0)}})
+
     def test_a_neighbour_roofed_over_since_the_last_bake_holds_the_wall(self):
         rows = {**self.ROWS, "2": row(1, 0, sky="open")}
         for now, held in ((row(1, 0, sky="open", floor=2.0), []), (row(1, 0), [(0.0, 16.0)])):

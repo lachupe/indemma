@@ -134,6 +134,7 @@ LININGS = {
     "117649": {"lining": "boards", "inside_colour": "665043"},
     "117653": {"lining": "red_brick"},
     "117655": {"lining": "plaster", "inside_colour": "589aca"},
+    "117659": {"lining": "plaster", "faces": {"south": {"lining": "plank"}}},
     "117681": {"lining": "stone"},
     "117682": {"lining": "plank", "inside_colour": "eac45c", "faces": {"north": {"lining": "stone"}}},
     "117684": {"lining": "boards"},

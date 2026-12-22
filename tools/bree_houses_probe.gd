@@ -8,6 +8,7 @@ const VISITS := [
 	["117081", "117613", "north"],
 	["117672", "117696", "north"], ["117696", "117696", "south"], ["117672", "117696", "north"],
 	["117673", "117697", "north"], ["117697", "117697", "south"], ["117673", "117697", "north"],
+	["117087", "117659", "north"], ["117659", "117659", "south"], ["117087", "117659", "north"],
 	["117710", "119462", "east"], ["119462", "119462", "west"], ["117710", "119462", "east"],
 	["117661"], ["117660"], ["117661"], ["120219"], ["117068"],
 ]
@@ -87,7 +88,7 @@ func check_hill_route() -> void:
 		var next_y := SpaceRead.floor_in_frame(layout, room, layout.frame_of(room))
 		check(is_finite(next_y) and next_y > floor_y, room + " must continue the climb toward the playground")
 		floor_y = next_y
-	for pair: Array in [["117672", "117696"], ["117673", "117697"]]:
+	for pair: Array in [["117672", "117696"], ["117673", "117697"], ["117087", "117659"]]:
 		var frame := layout.frame_of(pair[0])
 		var step := SpaceRead.floor_in_frame(layout, pair[1], frame) - SpaceRead.floor_in_frame(layout, pair[0], frame)
 		check(step > 0.0 and step < 0.4, str(pair[1]) + " has an uphill doorstep within one step")
