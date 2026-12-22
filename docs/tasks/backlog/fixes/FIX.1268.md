@@ -17,6 +17,7 @@ branch: "fix/log-group-1222@88440b539135c7d344d77ed4c0735bc3b6a239cd"
 worktree: "mume3d-loggroup1222"
 stage_note: "Second, fresh review LAND (<storage>/topics/ux-review-1221/review-1440b.md); 14 smokes green on this commit; facts.py check, layers.py clean. architecture_smoke queued, not run yet; its text patterns compared with main show nothing over. No landing gate (night order). No bake."
 assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-loggroup1222", "branch": "fix/log-group-1222@88440b539135c7d344d77ed4c0735bc3b6a239cd", "started": "2026-12-22T04:51:34Z"}
+requests: ["369f64885e955f6e9b420192bdb87190", "851f8fdb845ef97698936dbf56345700"]
 ---
 
 # FIX.1268 — Group tells do not appear in log or communications group tab
@@ -93,3 +94,7 @@ Fixed on main by 4ffa659708 (MUME does not echo the own group tell). Gap closed 
 ## Left 2026-12-22
 
 The own group tell is shown even when MUME refuses it (no group): no recording holds the refusal line. Needs one recorded 'tell group x' sent without a group; the user's own character only, so not at night.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 369f64885e955f6e9b420192bdb87190, 851f8fdb845ef97698936dbf56345700)
