@@ -80,6 +80,10 @@ func rope() -> void:
 	var timber: MeshInstance3D = timber_of(deck)
 	var colours: Dictionary = colours_of(timber.mesh) if timber != null else {}
 	check(colours.has(wood) and colours.has(rope_colour), "ROPE: a rope ladder off a deck is rope with wooden rungs: %s" % [colours.keys()])
+	var low: Dictionary = {"head": Vector3(0.0, 0.5, 0.0), "foot": Vector3.ZERO, "base": Vector3(0.0, -0.5, 0.0)}
+	timber = timber_of(GroundWayBuilder.build(holder, WayBuilder.sunk_ladder(low), "rope", []))
+	var bounds: AABB = timber.mesh.get_aabb() if timber != null else AABB()
+	check(bounds.position.y < -0.4 and bounds.end.y > 0.4, "ROPE: a low deck's ladder goes on under the water: %s" % [bounds])
 	var points := PackedVector3Array([Vector3(0.0, 0.0, 3.0), Vector3(0.0, 0.0, 0.8), Vector3(0.0, 6.0, 0.6), Vector3(0.0, 6.0, -2.0)])
 	var face_rock: ShaderMaterial = Palette.shade(null, Color(0.55, 0.53, 0.5), 0.2, 0.0, Palette.DETAIL_ROCK)
 	var climb: Node3D = GroundWayBuilder.build(holder, points, "ladder", [[1, 2]], WayShape.width(), PackedVector3Array(), face_rock, [], "rope")

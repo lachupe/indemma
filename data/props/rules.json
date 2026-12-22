@@ -1931,10 +1931,13 @@
 			]
 		},
 		"timber_supports": {
-			"_comment": "Crude troll shoring, two barely trimmed trunks under a wedged beam: 6858 \"Crude wooden supports hold up a massive ceiling of hard dirt and roots\". (the Troll Warrens (FEAT.285 method, data/props/meshy_kits/troll-warrens-1130.json)). By hand lines; the words' rule later.",
+			"_comment": "Crude troll shoring, two barely trimmed trunks under a wedged beam: 6858 \"Crude wooden supports hold up a massive ceiling of hard dirt and roots\". (the Troll Warrens (FEAT.285 method, data/props/meshy_kits/troll-warrens-1130.json)). Wooden pillars, props and supports of a reading draw it where the room lies under rock or earth or its words name beams over them (bake/props/looks.py y13_look()); one frame is two posts (posts_each), and it reaches the ceiling (to_ceiling).",
 			"place": "quadrant",
 			"footprint": 1.6,
 			"max": 3,
+			"scatter_max": 3,
+			"posts_each": 2,
+			"to_ceiling": true,
 			"pieces": [
 				{
 					"piece": "trw_timber_supports",

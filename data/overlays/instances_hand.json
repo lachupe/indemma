@@ -44,17 +44,17 @@
    ]
   },
   "space:tharbad": {
-   "why": "A walled city: two great wooden gates north and south, and two river gates of iron bars in the city wall where the river runs through. The city draws its own walls (its sides); the gates are set in them.",
+   "why": "A walled city: two great wooden gates north and south, and the river running in through an open arch in the city wall. Its iron gates are one room further in. The city draws its own walls (its sides); the gates are set in them.",
    "source": "the user (R1b answer 3); gri-3b reading",
    "by": "entrances session", "date": "2026-11-12",
    "type": "city", "culture": "dunedain", "state": "ruined", "recipe": "walled",
    "entrances": [
     {"room": 11214, "side": "s", "kind": "gate", "set_into": "wall", "door": "leaf", "leaf": "wood", "frame": "stone", "size": "gate", "why": "the north gate"},
     {"room": 11603, "side": "n", "kind": "gate", "set_into": "wall", "door": "leaf", "leaf": "wood", "frame": "stone", "size": "gate", "why": "the south gate"},
-    {"room": 11262, "side": "e", "kind": "water_gate", "set_into": "wall", "door": "leaf", "leaf": "grate", "frame": "stone", "size": "wide", "closed_side": true,
-     "why": "the west river gate: iron bars in the city wall at the water"},
-    {"room": 11846, "side": "w", "kind": "water_gate", "set_into": "wall", "door": "leaf", "leaf": "grate", "frame": "stone", "size": "wide", "closed_side": true,
-     "why": "the east river gate: iron bars in the city wall at the water"}
+    {"room": 11262, "side": "e", "kind": "cave_mouth", "set_into": "bank", "door": "none", "leaf": "", "frame": "none", "size": "wide", "closed_side": true, "mouth": "bank",
+     "why": "the river's way out: an open, dark mouth in the bank (MAPEDIT.1505); the iron gate is one room further in, at 11599"},
+    {"room": 11846, "side": "w", "kind": "archway", "set_into": "wall", "door": "none", "leaf": "", "frame": "stone", "size": "wide", "closed_side": true,
+     "why": "the river's way in: an open, dark arch in the city wall (MAPEDIT.1505); the iron gate is one room further in, at 11591"}
    ]
   },
   "space:the-dungeons-of-tharbad": {
@@ -179,8 +179,8 @@
     {"name": "the crack into the Flooded Basement", "type": "cellar", "recipe": "rock_mouth", "land": "rock",
      "why": "the river's way into the castle's Flooded Basement 116952",
      "entrances": [
-      {"room": 116953, "side": "w", "kind": "cave_mouth", "set_into": "cliff", "door": "hidden", "leaf": "", "frame": "rock", "size": "narrow", "closed_side": true,
-       "mouth": "fissure", "why": "the hidden crack west of the river (\"The rocky walls of the ravine are crumbled and cracked\"; the basement: \"the sounds of a river are audible through the cracks in the eastern wall\"), in the river room's north-west corner. Undo: drop this row"}
+      {"room": 116953, "side": "w", "kind": "cave_mouth", "set_into": "cliff", "door": "none", "leaf": "", "frame": "rock", "size": "narrow", "closed_side": true,
+       "mouth": "fissure", "why": "the hidden crack west of the river (\"The rocky walls of the ravine are crumbled and cracked\"; the basement: \"the sounds of a river are audible through the cracks in the eastern wall\"), in the river room's north-west corner. It stands open (the user, 2026-11-20: \"Open cave.\"); the exit stays hidden on the map. Undo: drop this row"}
      ]}
    ]
   },
@@ -214,6 +214,7 @@
      ]}
    ]
   },
-  "space:the-old-castle-of-the-lone-lands": {"why": "The whole place is one ruined castle of Numenorean make: the shattered portcullis before the gate, the half-open rusty iron gate, the dusty yard, the walls up from it and the tower. Its way in is the castle gate from Before the Castle Gate.", "source": "the user, MAPEDIT.683 (2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin\"); the batch-5 outcome's row (2026-11-14)", "by": "pack-1119 helper B (laptop)", "date": "2026-11-19", "type": "fort", "culture": "dunedain", "state": "ruined", "recipe": "walled", "entrances": [{"room": 5049, "side": "s", "kind": "gate", "set_into": "wall", "door": "leaf", "leaf": "grate", "frame": "stone", "size": "gate", "why": "Before the Castle Gate 5049: \"the rusty old portcullis lies shattered on the ground in three pieces. The castle wall is full of holes\"; Old Castle Gate 5048 inside: \"A large iron gate hangs here halfway open\" (the reading's grate). Undo: drop this row"}]}
+  "space:the-old-castle-of-the-lone-lands": {"why": "The whole place is one ruined castle of Numenorean make: the shattered portcullis before the gate, the half-open rusty iron gate, the dusty yard, the walls up from it and the tower. Its way in is the castle gate from Before the Castle Gate.", "source": "the user, MAPEDIT.683 (2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin\"); the batch-5 outcome's row (2026-11-14)", "by": "pack-1119 helper B (laptop)", "date": "2026-11-19", "type": "fort", "culture": "dunedain", "state": "ruined", "recipe": "walled", "entrances": [{"room": 5049, "side": "s", "kind": "gate", "set_into": "wall", "door": "leaf", "leaf": "grate", "frame": "stone", "size": "gate", "why": "Before the Castle Gate 5049: \"the rusty old portcullis lies shattered on the ground in three pieces. The castle wall is full of holes\"; Old Castle Gate 5048 inside: \"A large iron gate hangs here halfway open\" (the reading's grate). Undo: drop this row"}]},
+  "space:dark-alcove": {"why": "MAPEDIT.1422: the cave south of 200 is a mouth in a rock face under a raised hill (land_hand LH.73), not a narrow hole in an earth hump. Undo: drop this row.", "source": "the user, MAPEDIT.1422 (2026-12-10, at 200: \"the cave to the south may be much more impressive - there is a whole room for that on the map . raise a hill add the entrance\"); 200's words: \"giant boulders tower over you blocking your passage to the south\"", "by": "mapedit batch lhun-b", "date": "2026-12-21", "name": "Dark Alcove", "type": "lair", "culture": "natural", "state": "intact", "recipe": "rock_mouth", "icon": "cave", "land": "rock", "entrances": [{"room": 200, "side": "s", "kind": "cave_mouth", "set_into": "cliff", "door": "hidden", "leaf": "rock", "frame": "rock", "size": "wide", "closed_side": true, "mouth": "rock_face", "why": "the hidden way south among the giant boulders of 200 into the Dark Alcove 891, in the face of the raised hill"}]}
  }
 }

@@ -1,0 +1,26 @@
+{
+ "cases": [
+  {"terrain": "TUNNEL", "sky": "open", "up_a_tree": false, "hollow": true},
+  {"terrain": "TUNNEL", "sky": "open", "up_a_tree": true, "hollow": true},
+  {"terrain": "TUNNEL", "sky": "roofed", "up_a_tree": false, "hollow": false},
+  {"terrain": "TUNNEL", "sky": "roofed", "up_a_tree": true, "hollow": true},
+  {"terrain": "TUNNEL", "sky": "underground", "up_a_tree": false, "hollow": true},
+  {"terrain": "TUNNEL", "sky": "underground", "up_a_tree": true, "hollow": true},
+  {"terrain": "TUNNEL", "sky": "", "up_a_tree": false, "hollow": true},
+  {"terrain": "TUNNEL", "sky": "", "up_a_tree": true, "hollow": true},
+  {"terrain": "CAVERN", "sky": "open", "up_a_tree": false, "hollow": true},
+  {"terrain": "CAVERN", "sky": "open", "up_a_tree": true, "hollow": true},
+  {"terrain": "CAVERN", "sky": "roofed", "up_a_tree": false, "hollow": false},
+  {"terrain": "CAVERN", "sky": "roofed", "up_a_tree": true, "hollow": true},
+  {"terrain": "CAVERN", "sky": "underground", "up_a_tree": false, "hollow": true},
+  {"terrain": "CAVERN", "sky": "underground", "up_a_tree": true, "hollow": true},
+  {"terrain": "CAVERN", "sky": "", "up_a_tree": false, "hollow": true},
+  {"terrain": "CAVERN", "sky": "", "up_a_tree": true, "hollow": true},
+  {"terrain": "FOREST", "sky": "open", "up_a_tree": true, "hollow": false},
+  {"terrain": "FOREST", "sky": "underground", "up_a_tree": false, "hollow": false},
+  {"terrain": "INDOORS", "sky": "open", "up_a_tree": true, "hollow": false},
+  {"terrain": "INDOORS", "sky": "underground", "up_a_tree": false, "hollow": false},
+  {"terrain": "WATER", "sky": "open", "up_a_tree": true, "hollow": false},
+  {"terrain": "WATER", "sky": "underground", "up_a_tree": false, "hollow": false}
+ ]
+}

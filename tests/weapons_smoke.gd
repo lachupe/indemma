@@ -25,6 +25,7 @@ extends "res://tests/test_support.gd"
 #   side and Men, Elves and every player none; an orc in the room holds the demonic model, a soldier with the same
 #   weapon and an orc player the kit's.
 
+const SideBySide = preload("res://tests/side_by_side.gd")
 const WeaponKinds = preload("res://src/runtime/data/weapon_kinds.gd")
 const WeaponProps = preload("res://src/runtime/bodies/weapon_props.gd")
 const BodyProps = preload("res://src/runtime/bodies/body_props.gd")
@@ -152,8 +153,7 @@ func check(condition: bool, message: String) -> void:
 
 func run() -> void:
 	name_checks()
-	await body_checks(HUNTER, "Meshy scout")
-	await body_checks(WOMAN, "Modular Medieval Woman")
+	await SideBySide.play(self, [body_checks.bind(HUNTER, "Meshy scout"), body_checks.bind(WOMAN, "Modular Medieval Woman")] as Array[Callable])
 	await odd_body_checks()
 	await equipment_checks()
 	await room_checks()

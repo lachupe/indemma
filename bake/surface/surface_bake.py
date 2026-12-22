@@ -60,7 +60,7 @@ from bake.surface.surface_features import (drop_kind, open_sides_sets, open_wate
                                    summit_features, water_areas)
 from bake.surface import canyon_gorge  # noqa: E402
 from bake.surface import house_pads
-from bake.sockets import socket_bed, socket_fit  # noqa: E402
+from bake.sockets import socket_bed, socket_fit, waterway  # noqa: E402
 from bake.surface.surface_window import (BAND_OFF_WALK, COVER_LOOK, JOIN_FLOORS, JOIN_REACH, bilinear_pts, cut_cover, cut_joins,  # noqa: E402,F401
                                  objects_for_window, raster_areas, raster_corridors, raster_cuts, raster_plates, raster_summits,
                                  river_distance, strip_coords, tension_window, tile_weight, window_B, window_of)
@@ -71,7 +71,7 @@ from bake.surface.surface_blades import (BLADE_BANK, BLADE_PLATE_SKIRT, BLADE_WA
                                  GLOBAL_BLADE_WIDTH, NOTCH_BACK, NOTCH_FLAT, NOTCH_OUT, NOTCH_SIDE, NOTCH_UNDER,
                                  NOTCH_WALL, WATER_FIN_DROP, _keep_job, blade_skirt, crag_all, held_points, notch_ledges, unblade,
                                  unblade_all)
-from bake.surface.surface_tile import VERSION, encode_tile, tile_digest, tile_job, tile_key  # noqa: E402,F401
+from bake.surface.surface_tile import encode_tile, tile_digest, tile_job, tile_key  # noqa: E402,F401
 from bake.shared import surface_pieces  # noqa: E402
 from bake.surface import constraint_pieces  # noqa: E402
 from bake.shared.solver import GRID, on_grid  # noqa: E402
@@ -231,7 +231,7 @@ def fill_coarse(C, inputs, covers_rooms, pieces=None):
         y0, y1, x0, x1 = hole_window(hole, known.shape)
         sub_known = known[y0:y1, x0:x1]
         key = "%d/%d" % first
-        stamps[key] = hashlib.sha256(repr((VERSION, "fill", FILL_MARGIN, (y0, y1, x0, x1))).encode() + sub_known.tobytes()
+        stamps[key] = hashlib.sha256(repr(("fill", FILL_MARGIN, (y0, y1, x0, x1))).encode() + sub_known.tobytes()
                                      + np.where(sub_known, coarse[y0:y1, x0:x1], 0.0).tobytes()).hexdigest()
     got = constraint_pieces.take(pieces, constraint_pieces.FILL, stamps)
     for first, hole in holes:
@@ -613,7 +613,7 @@ def blend_blocks(C, results, old, pieces, say):
         ob = old[j0:j1, i0:i1].astype(np.float32)
         stamp = None
         if pieces is not None:
-            stamp = hashlib.sha256(repr((VERSION, "land_block", ctx.CORE, ctx.OVERLAP, GRID, (j0, j1, i0, i1),
+            stamp = hashlib.sha256(repr(("land_block", ctx.CORE, ctx.OVERLAP, GRID, (j0, j1, i0, i1),
                                          [(k, results[k][2]) for k in over])).encode() + ob.tobytes()).hexdigest()
             if key in kept and stamps.get(key) == stamp.encode() and all(results[k][2] for k in over):
                 out[j0:j1, i0:i1] = decode_block(kept[key])
@@ -784,6 +784,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     for rid in water["document"].get("vessels", []):
         if rid in doc["plates"]:
             doc["plates"][rid]["afloat"] = True
+    waterway.mark(getattr(C, "sockets", []), C.rooms, doc["plates"])
     say("  surface: %s solved in %.1fs (%d tiles, %d of them from the tile cache; the tiles' seconds summed %.1f%s)" % (
         mode, timing["total"], len(stats), timing["tiles_cached"], timing["tile_seconds_sum"],
         "; conjugate gradient %.1f iterations a tile, residual at most %g" % (timing["cg_iterations_mean"], timing["cg_residual_max"])

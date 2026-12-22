@@ -1,0 +1,34 @@
+{
+	"name": "mapedit-20261221-dark-well",
+	"who": "the user, 2026-12-08 (MAPEDIT.1224's answer; MAPEDIT.1225 asked 2026-11-25; batch 1221)",
+	"rooms": [],
+	"spaces": {
+		"space:inside-the-dark-well": {
+			"name": "Inside the Dark Well",
+			"rooms": ["map:7316", "map:7315", "map:7314"],
+			"display": "instance",
+			"icon": "shaft",
+			"kind": "shaft",
+			"front": "map:7318 down",
+			"into": "map:7316",
+			"evidence": "MAPEDIT.1224 (the user, 2026-11-25, at Inside the Dark Well 7316: \"this 3 rooms -> instance\"; asked which three, the user, 2026-12-08: \"7316, 7315, 7314\"): the well's bottom (7316), the Damp Passage north of it (7315) and A Small Foxhole north of that (7314) one instance, entered down the rope from At the Withered Well (7318); the foxhole's way up leads out to Vast Plains (7291), whose way down leads in. The icon is a shaft, as Bottom of the Well 17874's (7318: \"a pitch black hole extending deep into the ground\"). It takes the place of space:a-small-foxhole-7314, the foxhole's own instance. Undo: drop this entry and the rejection of space:a-small-foxhole-7314"
+		},
+		"space:a-small-foxhole-7314": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.1224 (the user, 2026-12-08: \"7316, 7315, 7314\"): the foxhole's one-room instance gives way to space:inside-the-dark-well, which holds all three rooms. Undo: drop this line"
+		},
+		"space:a-lonely-hill": {
+			"name": "A Lonely Hill",
+			"rooms": ["map:99972", "map:99973"],
+			"display": "instance",
+			"front": "map:7285 east",
+			"into": "map:99972",
+			"evidence": "MAPEDIT.1225 (the user, 2026-11-25, at Narrow Tunnel 99972: \"make this and eastern rooms an instance\"): the Narrow Tunnel (99972) and A Lonely Hill (99973), the one room its only exit, east, leads to, one instance. The hill is \"not reachable from any direction except the small tunnel to the west\", and its only other exit, south by the hidden rock, comes out in the open Dense Grove (7268), which has no way back, so no room beyond belongs to it. Entered east from Vast Plains (7285) by the hidden bush, a way in only. It takes the place of space:narrow-tunnel-99972, the tunnel's own instance. Undo: drop this entry and the rejection of space:narrow-tunnel-99972"
+		},
+		"space:narrow-tunnel-99972": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.1225 (the user, 2026-11-25: \"make this and eastern rooms an instance\"): the tunnel's one-room instance gives way to space:a-lonely-hill, which holds the tunnel and the hill east of it. Undo: drop this line"
+		}
+	},
+	"watch": [7291, 7314, 7315, 7316, 7318, 7268, 7285, 99972, 99973]
+}
