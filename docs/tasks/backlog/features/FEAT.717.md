@@ -13,10 +13,10 @@ deep_check: "Laptop pictures of the named rooms on Forward+ and Mobile"
 review: {"reviewer": "Named trees with the bake cuts, merge review 2026-12-22", "model": "sonnet", "day": "2026-12-22", "sha": "676f2931cb84", "verdict": "land", "check": ["named_trees_smoke"], "remaining": "Judges the merge with perf/bake-cuts-2200-1222 only, by reading. scripts_compile_smoke and named_trees_smoke NOT yet run on this commit (Godot freeze on arch). The look: no picture taken. 21988, 21462. bake/props/decide.py turns a row none into a tree (6972, 99113).", "source": "<storage>/topics/bree-finish/trees-merge-cuts-review.md", "topic": {}, "recorded_by": "20fc4e28-ddee-4260-b159-8c08b483f308"}
 implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics"]
 stage: "handed-over"
-branch: "feat/named-trees-717-cuts@676f2931cb"
+branch: "feat/named-trees-717-cuts@a74562f68b"
 worktree: "mume3d-trees717"
-stage_note: "For the next bake, NEEDS BAKE (8t). Merged with Bake's cuts, review LAND on this SHA; scripts_compile, named_trees and room_tiles smokes pass on it. No landing gate, no picture."
-assignment: {"session": "20fc4e28-ddee-4260-b159-8c08b483f308", "name": "Graphics", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trees717", "branch": "feat/named-trees-717-cuts@676f2931cb", "started": "2026-12-22T20:30:06Z"}
+stage_note: "For the next bake, NEEDS BAKE (8t). Review LAND on 676f2931cb, then only main merged. Gate red with four reds of other branches, none in its files; told the coordinator and Bake. No picture."
+assignment: {"session": "20fc4e28-ddee-4260-b159-8c08b483f308", "name": "Graphics", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trees717", "branch": "feat/named-trees-717-cuts@a74562f68b", "started": "2026-12-22T20:52:16Z"}
 ---
 
 # FEAT.717 — Trees named in a room's text get the size, place and kind the words give
