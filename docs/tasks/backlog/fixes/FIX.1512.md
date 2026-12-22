@@ -98,3 +98,7 @@ Answers to carried-numbers-1222.md, by reading on libraries 3b9f3ba4. The client
 ## Play server follow-up, 2026-12-22
 
 Filed as FEAT.732: keeper with sell, numbered things and a pager in the stand-in. Its first point (order and numbers) may be built with this ticket.
+
+## The user's yes 2026-12-22
+
+Asked "Build the agreed inventory fix (FIX.1512)?", the user answered on 2026-12-22: "Yes, build it" (relayed by the session "Wrapping up"). Told what will be noticed: things that share a word are held back for a moment and the window says it reads the inventory again; things with a word of their own keep working, also in a fight; the list is read again in the background, whether a shop is open or not. A build that differs from this is reported before it lands.
