@@ -6,42 +6,41 @@ priority: "P3"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "an area in the second window is reported with its rooms, or the report is gone"}
+topic_plan: "self"
+fast_check: "tests/test_solve_regions.py"
+deep_check: "next normal bake"
 ---
 
 # BAKE.162 — The land report of an area comes from the first window, which may hold none of its rooms: redhorn and misty-block report nothing
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the worker of BAKE.156 on 2026-12-22 and checked by the session Bake workers; the user's order for the whole work: "Is the calculation efficient? Is it workin in parallel? May it be simplified, trimmed down?"
+Outcome: the report of an area in world.json comes from the window that solved its rooms, or the report goes, if nobody reads it.
+Depends on: BAKE.156, which changes the same functions.
+Constraints: no height changes.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `heights.layer.areas` of world.json counts the rooms an area has on the land, and `heights.consumed_exits` lists its ways, or both are gone with the code that makes them.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `tests/test_solve_regions.py`, an area whose rooms lie in the second window. Deeper: the next normal bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- `bake/land/solve_regions.py` `merged()`: `solve["areas"].setdefault(name, row)` keeps the first window's row of an area. Every window reports every area, also one it holds no room of.
+- The shipped world.json of 2026-12-22 on the test machine: redhorn `on_the_land` 0 of 251 rooms, misty-block 0 of 1248, no fact applied, `consumed_exits` empty.
+- No reader found: a search of the repository for `consumed_exits` finds the code that writes it, a test, bake.json and world.json itself. So nothing in the game is known to be wrong. Deleting the report may be the better cure.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (Europe/Berlin)
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: after BAKE.156 has landed, decide between repairing and deleting the report
+Blockers / unverified: that nobody reads the report by another name
