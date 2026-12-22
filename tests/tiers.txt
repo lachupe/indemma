@@ -700,6 +700,7 @@ ui_sounds_smoke fast
 place_bed_smoke fast
 mob_voices_smoke fast
 skill_sounds_smoke fast
+skill_acts_smoke fast
 spell_touches_smoke fast
 window_reach_smoke fast
 far_ring_smoke fast

@@ -1129,6 +1129,119 @@
    "unit_size": 4.0,
    "max_distance": 30.0
   },
+  "skill.cut": {
+   "what": "butchering, scalping or bleeding a corpse: a short wet cut",
+   "loop": false,
+   "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "fight/slash_1.ogg",
+    "fight/slash_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 2,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.06,
+   "gain_db": -14.0,
+   "cooldown_s": 0.5,
+   "max_instances": 2,
+   "source": "the takes of fight.hit.slash, reused",
+   "unit_size": 4.0,
+   "max_distance": 30.0
+  },
+  "skill.push": {
+   "what": "a heavy stone door put in motion: stone on stone",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "points/rockfall_1.ogg",
+    "points/rockfall_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 2,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.06,
+   "gain_db": -12.0,
+   "cooldown_s": 0.5,
+   "max_instances": 2,
+   "source": "the takes of pt.rockfall, reused",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 30.0
+  },
+  "skill.dark_rite": {
+   "what": "corrupt begins, and is done: a low, dark swell",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/shadow_1.ogg",
+    "spell/shadow_2.ogg",
+    "spell/shadow_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.06,
+   "gain_db": -6.0,
+   "cooldown_s": 0.5,
+   "max_instances": 2,
+   "source": "the takes of spell.shadow, reused",
+   "unit_size": 4.0,
+   "max_distance": 30.0
+  },
+  "skill.rite_lightning": {
+   "what": "the lightning between altar, circlet and caster",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/lightning_1.ogg",
+    "spell/lightning_2.ogg",
+    "spell/lightning_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.06,
+   "gain_db": -6.0,
+   "cooldown_s": 0.5,
+   "max_instances": 2,
+   "source": "the takes of spell.lightning, reused",
+   "unit_size": 4.0,
+   "max_distance": 30.0
+  },
+  "skill.rite_light": {
+   "what": "the white light that ends the shadows of a focus",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/light_1.ogg",
+    "spell/light_2.ogg",
+    "spell/light_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.06,
+   "gain_db": -6.0,
+   "cooldown_s": 0.5,
+   "max_instances": 2,
+   "source": "the takes of spell.light, reused",
+   "unit_size": 4.0,
+   "max_distance": 30.0
+  },
   "voice.man.cry": {
    "what": "your character, a man of any race, cries out at a hit",
    "loop": false,
@@ -4283,5 +4396,5 @@
  "_points": "FEAT.531: a pt.* id sounds from a place: `emitter` nearest (a loop, one voice per id at the source nearest the listener, six at most, the quietest at the listener dropped) or calls (one-shots at a random bearing 6 to 14 from the listener every `interval_s` [min, max] seconds while the body's room or a next room has the row, two at once); `unit_size` and `max_distance` in world units, both doubled for a row the words call loud. Drawn sources (fire, torch, lava, waterfall, drips, spray, leaves) sound where their node is (SoundMarks); the rest from data/audio/room_sounds.json.gz `points` (tools/readings_sound.py), placed by the reading's side. All on the Ambience bus: the ambience toggle and slider act on them (Fable, S4).",
  "_places": "FEAT.564: place.* is the bed of what a place is, played over the land bed (BedPlayer's Place layer, PlaceBed): whole in the place, at three tenths one exit away; `night_db` is added by the dark. Which room plays which: `places` in data/audio/room_sounds.json.gz (tools/readings_sound.py place_of): the reading's place kind and the words of the room's name first, else the room's MUME flags in the map seed (RENT an inn; SHOP, FOOD_SHOP, WEAPON_SHOP, ARMOUR_SHOP a shop; STABLE, PET_SHOP a stable; the guild flags a guild; FERRY a quay). A wanted place with no file is silent in its room until its recording comes.",
  "_mobs": "FEAT.551: mob.<voice>.<moment> is a mob's cry on its swing (attack), when a blow lands on it (hurt) and when it dies (death), played at the mob by FightSounds; the voice comes from the mob's race (data/audio/mob_cries.json, MobVoices); a voice without a moment of its own takes its kind's by the event's prefix (mob.death.beast.bear plays mob.beast.death). A blow at the hard-blow threshold is a heavy hurt, mob.hurt.<voice>.heavy: the voice's hurt cry, louder, lower and never resting, until a voice has a heavy take of its own.",
- "_skills": "FEAT.584: skill.* is a skill used in sight, played by SkillSounds from the typed fight events (bash, a dodged bash, backstab, rescue, flee, a missile weapon made ready, any skill started as skill.use.<name>, with its own row for hide and track); the player's own with no place, another's at its figure."
+ "_skills": "FEAT.584: skill.* is a skill used in sight, played by SkillSounds from the typed fight events (bash, a dodged bash, backstab, rescue, flee, a missile weapon made ready, any skill started as skill.use.<name>, with its own row for hide, track, butcher, scalp, drain, push, corrupt and focus; a stage of one, or its end, as skill.use.<name>.<stage> and only where a row names it); the player's own with no place, another's at its figure."
 }

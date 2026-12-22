@@ -191,8 +191,18 @@
 #reaction skill.shoot.load sound=skill.shoot_load
 #reaction skill.shoot.nock sound=skill.shoot_draw
 #reaction skill.use sound=skill.use
+#reaction skill.use.butcher sound=skill.cut
+#reaction skill.use.corrupt sound=skill.dark_rite
+#reaction skill.use.corrupt.done sound=skill.dark_rite
+#reaction skill.use.corrupt.lightning sound=skill.rite_lightning
+#reaction skill.use.drain sound=skill.cut
+#reaction skill.use.focus sound=skill.dark_rite
+#reaction skill.use.focus.done sound=skill.rite_light
+#reaction skill.use.focus.light sound=skill.rite_light
 #reaction skill.use.hide sound=skill.hide
 #reaction skill.use.pick sound=skill.pick
+#reaction skill.use.push sound=skill.push
+#reaction skill.use.scalp sound=skill.cut
 #reaction skill.use.track sound=skill.track
 
 # Casting (sound only).
