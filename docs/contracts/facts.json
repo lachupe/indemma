@@ -3474,7 +3474,7 @@
    "owner": "data/course_heights.json",
    "record": "data/course_heights.json",
    "readers": [
-    "bake/land/course_heights.py",
+    "bake/shared/course_heights.py",
     "src/runtime/rooms/course_heights.gd",
     "bake/side_pieces/side_pieces.py",
     "bake/side_pieces/side_bodies.py",

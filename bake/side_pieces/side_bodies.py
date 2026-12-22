@@ -19,7 +19,7 @@ import math
 import random
 import re
 
-from bake.land import course_heights
+from bake.shared import course_heights
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.inputs import sky as room_sky

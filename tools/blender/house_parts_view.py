@@ -4,10 +4,13 @@ import math
 import os
 import sys
 
-import bpy
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+import bpy  # noqa: E402
 from mathutils import Euler, Matrix, Vector
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.shared import paths as store_paths  # noqa: E402
+
+ROOT = store_paths.ROOT
 PACK = os.path.join(ROOT, "assets", "house_materials")
 TABLE = os.path.join(ROOT, "data", "house_kit", "materials.json")
 
@@ -128,7 +131,9 @@ def game(matrix):
     return turn @ matrix @ turn.inverted()
 
 
-def load(path, kinds, look, pose=Matrix()):
+def load(path, kinds, look, pose=None):
+    if pose is None:
+        pose = Matrix()
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
     for thing in set(bpy.data.objects) - before:
@@ -136,7 +141,7 @@ def load(path, kinds, look, pose=Matrix()):
             continue
         thing.data.transform(thing.matrix_world)
         thing.matrix_world = game(pose)
-        for i, slot in enumerate(thing.material_slots):
+        for slot in thing.material_slots:
             kind = kinds.get(slot.material.name.split(".")[0], "timber")
             slot.material = look.material(*(kind if isinstance(kind, (list, tuple)) else (kind,)))
 
@@ -191,8 +196,8 @@ def main():
     corners = [thing.matrix_world @ Vector(corner) for thing in bpy.data.objects if thing.type == "MESH" for corner in thing.bound_box]
     low = [min(c[i] for c in corners) for i in range(3)]
     high = [max(c[i] for c in corners) for i in range(3)]
-    middle = [(a + b) / 2 for a, b in zip(low, high)]
-    studio((middle[0], middle[2], -middle[1]), max(b - a for a, b in zip(low, high)), math.radians(args.turn), math.radians(args.lift), args.out, (640, 560))
+    middle = [(a + b) / 2 for a, b in zip(low, high, strict=False)]
+    studio((middle[0], middle[2], -middle[1]), max(b - a for a, b in zip(low, high, strict=False)), math.radians(args.turn), math.radians(args.lift), args.out, (640, 560))
 
 
 if __name__ == "__main__":

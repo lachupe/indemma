@@ -1,6 +1,7 @@
 import os
 import sys
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -198,7 +199,7 @@ class WhichModelStands(Made):
 
 
 class AModelThatDoesNotStand(Made):
-    PLACES = {"the land": map_buildings.ml.WORLD, "a frame": "space:made-up"}
+    PLACES: ClassVar[dict] = {"the land": map_buildings.ml.WORLD, "a frame": "space:made-up"}
 
     def roof(self, model, name="", place="the land", said=None):
         line = {"house_model": model, **(said or {})} if model else dict(said or {})
@@ -206,12 +207,12 @@ class AModelThatDoesNotStand(Made):
         way_out = [(0, 0, 0), 2, "3", True, "2"]
         plan = {"rooms": ["2"], "front": way_out}
         layout = mock.Mock(rooms=step.catalogue.rooms)
-        with mock.patch.object(map_buildings, "ways_out", lambda *given: [way_out]), \
-                mock.patch.object(map_buildings, "house_plan", lambda *given: plan), \
-                mock.patch.object(map_buildings.ml, "space_of", lambda *given: self.PLACES[place]), \
-                mock.patch.object(map_buildings, "domes", lambda *given: []), \
-                mock.patch.object(map_buildings.presentation, "is_smial", lambda *given: False), \
-                mock.patch.object(map_buildings.presentation, "nearest_named", lambda *given: ""):
+        with mock.patch.object(map_buildings, "ways_out", return_value=[way_out]), \
+                mock.patch.object(map_buildings, "house_plan", return_value=plan), \
+                mock.patch.object(map_buildings.ml, "space_of", return_value=self.PLACES[place]), \
+                mock.patch.object(map_buildings, "domes", return_value=[]), \
+                mock.patch.object(map_buildings.presentation, "is_smial", return_value=False), \
+                mock.patch.object(map_buildings.presentation, "nearest_named", return_value=""):
             roof = map_buildings.roof_facts(step, layout.rooms, ["2"], [(0, 0, 0)], ["2"])
             return {**roof, "unwalled": map_buildings.unwalled(step, layout, ["2"], roof)}
 
