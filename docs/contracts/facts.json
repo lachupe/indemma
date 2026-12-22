@@ -7799,7 +7799,7 @@
   },
   {
    "id": "room.readiness",
-   "sees": "how finished a room near the body is drawn: the far ring (level 1), its shell (2a: ground, sides, walls, doors, exit marks, the plans' floor and cover laid) or its props (2c); built in pieces from one queue ordered rung first, then the walk's distance, the body's room first; once the body's room is whole, a space's model whose files are read (nearest first, built or not the room its way leads in from) is placed before any other room's piece (ADR 0329); a room that leaves the window is cancelled before it is finished (ADR 0313)",
+   "sees": "how finished a room near the body is drawn: the far ring (level 1), its shell (2a: ground, sides, walls, doors, exit marks, the plans' floor and cover laid) or its props (2c); built in pieces from one queue ordered rung first, then the walk's distance, the body's room first; the rooms stepped into next pass that queue up to their shell once the body's room is whole (ADR 0532); once the body's room is whole, a space's model whose files are read (nearest first, built or not the room its way leads in from) is placed before any other room's piece (ADR 0329); a room that leaves the window is cancelled before it is finished (ADR 0313)",
    "stage": "game runtime",
    "owner": "src/runtime/world/room_ladder.gd:rung_of",
    "record": "user://logs/frames.jsonl (fill.ladder in the owners; ladder.over pieces by room:rung past 4 ms)",

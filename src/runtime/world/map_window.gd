@@ -374,9 +374,7 @@ func refresh(id: String) -> void:
 		reach_preload.order_along()
 		beside_first()
 	reach_preload.into_first()
-	if pending.has(id):
-		pending.erase(id)
-		pending.push_front(id)
+	ladder.lead(id)
 	if not walking and overlay != null:
 		warmer.follow(catalogue, overlay)
 		warmer.arrive(pending.slice(0, ARRIVAL_ROOMS))

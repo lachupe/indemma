@@ -254,8 +254,11 @@ assumes `Reach.STEPS_PER_SECOND` = 4.
   (`MapWindow.queue_ahead()`) when the window's rooms are built and the frame's slice is not spent.
 - Reach by time: while the body walks faster than 4 steps a second, the steps in its direction count as near as far as it
   gets in `LEAD_SECONDS` = 1 (`lead_steps()`, at most 12). Standing still keeps the small set.
-- The rooms stepped into next (`steps_into()`: the typed line, else every exit) are built right after the body's room,
-  before every other room, inside the window or outside it: an exit can lead many cells away.
+- The body's room goes first through every rung: nothing is begun out of turn until it is whole (`body_whole()`), its
+  plan leads the workers' queue and is laid first, and made again it leads the queue again (`lead()`).
+- Then the rooms stepped into next (`steps_into()`: the typed line, else every exit), and only they, pass the window's
+  queue, inside the window or outside it: an exit can lead many cells away. They pass up to their shell; the props of
+  one outside the window wait for the whole window.
 - Beyond it the nearest `KitWarmer.LOOK_AHEAD` = 32 rooms only have their models read (`model_route()`); the sweep of
   the whole kit reads the rest.
 - The reach waits while the start's first view is held for the shader warm-up (`reach_waits`).

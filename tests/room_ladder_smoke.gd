@@ -15,6 +15,7 @@ func run() -> void:
 	await check_order(window)
 	await check_cancel(window)
 	check_rungs(window)
+	check_steps_into(window)
 	set_word("")
 	window.queue_free()
 	await process_frame
@@ -91,6 +92,89 @@ func check_cancel(window: MapWindow) -> void:
 		"a room that left the window is cancelled before it is finished: %s (cancelled %d)" % [left, window.ladder.cancelled - before])
 	var calm: bool = await await_frames_until(window.settled, 60.0)
 	check(calm, "the window settles after the cancelled build")
+
+func begun(window: MapWindow) -> Array[String]:
+	var found: Array[String] = []
+	for id: String in window.pending:
+		if window.ladder.building(id):
+			found.append(id)
+	for id: String in window.resting_pool.resting:
+		found.append(id)
+	for job: RoomLadder.Piecework in window.ladder._ahead:
+		found.append(job.id)
+	for id: String in window.views:
+		if not window.stale(id):
+			found.append(id)
+	return found
+
+func newly_begun(window: MapWindow, known: Dictionary[String, bool]) -> Array[String]:
+	var found: Array[String] = begun(window).filter(func(id: String) -> bool: return not known.has(id))
+	for id: String in found:
+		known[id] = true
+	return found
+
+func one_piece(window: MapWindow) -> bool:
+	window.plans.finish_all()
+	window.resting_pool.wake_some(-1)
+	return window.ladder._piece(true, false) or window.queue_ahead()
+
+func check_steps_into(window: MapWindow) -> void:
+	var body: String = at(Vector2i(6, -6))
+	var outside: String = at(Vector2i(-1, -6))
+	window.refresh(body)
+	window.ladder.drop_all()
+	window.resting_pool.flush_resting()
+	window.refresh(body)
+	window._refreshed_frame = -1
+	var inside: String = window.pending.back()
+	check(window.pending.size() > 8 and window.pending[0] == body and inside != body and not window.desired.has(outside),
+		"a relocation waits for %d rooms, the body's first, the first step's last, the second step's outside the window" % window.pending.size())
+	window.hint_line([inside, outside])
+	window.reach_preload.plan_ahead()
+	window.reach_preload.look_ahead(-1)
+	var known: Dictionary[String, bool] = {}
+	var order: Array[String] = newly_begun(window, known)
+	window.plans.hold(true)
+	for piece: int in range(400):
+		window.ladder._piece(true, false)
+		order.append_array(newly_begun(window, known))
+		if order.size() > 3:
+			break
+	check(order.size() > 3 and order[0] == body and not outside in order,
+		"while the body's room waits for its plan no room of the next steps passes the window's queue: %s" % [order])
+	window.plans.finish_all()
+	window.plans.hold(false)
+	while window.ladder.rung_of(body) < RoomRung.PROPS and one_piece(window):
+		var early: Array[String] = newly_begun(window, known)
+		check(early.is_empty(), "the body's room keeps every rung first: no room is begun before it is whole: %s" % [early])
+	check(window.ladder.rung_of(body) == RoomRung.PROPS and window.ladder.body_whole(), "the body's room is whole")
+	var next: Array[String] = []
+	while next.size() < 2 and one_piece(window):
+		next.append_array(newly_begun(window, known))
+	check(next == ([inside, outside] as Array[String]),
+		"then the rooms the next steps go into pass the window's queue, in the order of the walk: %s, not %s" % [[inside, outside], next])
+	while not window.resting_pool.resting.has(outside) and one_piece(window):
+		pass
+	window.renew_stand_ins(window.views[body])
+	check(window.pending.size() > 2 and window.pending.back() == body, "the body's room is to be made again and stands last in the queue")
+	newly_begun(window, known)
+	while not window.ladder.building(body) and one_piece(window):
+		var passed: Array[String] = newly_begun(window, known)
+		passed.erase(body)
+		check(passed.is_empty(), "the body's room made again goes before every other room: %s" % [passed])
+	var propped: bool = false
+	var ahead_early: Array[String] = []
+	while not (window.pending.is_empty() and window.ladder.window_whole() and window.resting_pool.waking.is_empty()) and one_piece(window):
+		var view: MapRoomView = window.resting_pool.resting.get(outside)
+		propped = propped or view == null or view.rung >= RoomRung.PROPS or window.ladder._props_step.get(view.get_instance_id(), 0) > 0
+		if not window.pending.is_empty():
+			for id: String in newly_begun(window, known):
+				if not window.desired.has(id):
+					ahead_early.append(id)
+	check(not propped, "the room stepped into outside the window passes it up to its shell: its props wait for the whole window")
+	check(ahead_early.is_empty(), "no other room outside the window passes the window's queue: %s" % [ahead_early])
+	window.hint_line([])
+	window.settle_now()
 
 func check_rungs(window: MapWindow) -> void:
 	var wrong: Array[String] = []

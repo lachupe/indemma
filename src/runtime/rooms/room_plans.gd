@@ -56,6 +56,15 @@ func raise(view: MapRoomView, first: bool) -> void:
 	if _open.has(id):
 		_open[id]["urgent"] = true
 		_open[id]["first"] = first
+	elif first and waiting.has(id):
+		waiting[id]["first"] = true
+		if ready.has(id):
+			ready.erase(id)
+			ready.push_front(id)
+		elif _urgent.has(id) or _queued.has(id):
+			_urgent.erase(id)
+			_queued.erase(id)
+			_urgent.push_front(id)
 
 func enter(view: MapRoomView) -> void:
 	deferring = true
@@ -208,7 +217,10 @@ func _taken_up(_result: Variant, ids: PackedInt64Array, serials: PackedInt64Arra
 		var none: Array[PlanJob] = []
 		entry["sent"] = none
 		entry["done"] = true
-		ready.append(ids[index])
+		if bool(entry["first"]):
+			ready.push_front(ids[index])
+		else:
+			ready.append(ids[index])
 	_start_batch()
 
 func poll(most: int = 8) -> void:

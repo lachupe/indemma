@@ -263,8 +263,7 @@ func next_into() -> String:
 		return ""
 	while not _into.is_empty():
 		if _into[0] in window.pending and not window.views.has(_into[0]):
-			window.pending.erase(_into[0])
-			window.pending.push_front(_into[0])
+			window.ladder.lead(_into[0])
 			return ""
 		var id: String = _into.pop_front()
 		if wants_ahead(id):

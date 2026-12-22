@@ -239,11 +239,25 @@ func follow_wanted(wanted: Dictionary[String, bool]) -> void:
 				continue
 			job.ahead = false
 			job.into = false
-			job.first = job.id == window.current
 			job.place = window.rest_made
-			window.plans.raise(job.view, job.first)
+			window.plans.raise(job.view, false)
 			reach_preload.ahead_count -= 1
 			_building[job.id] = job
+	_body_first()
+
+func _body_first() -> void:
+	var view: MapRoomView = resting_pool.resting.get(window.current)
+	var job: Piecework = _building.get(window.current)
+	if job != null:
+		job.first = true
+		view = job.view
+	if view != null:
+		window.plans.raise(view, true)
+
+func lead(id: String) -> void:
+	if window.pending.has(id) and window.pending[0] != id:
+		window.pending.erase(id)
+		window.pending.push_front(id)
 
 func cancel(job: Piecework) -> void:
 	if job.view != null and is_instance_valid(job.view):
@@ -284,6 +298,7 @@ func _into_job() -> Piecework:
 	return null
 
 func _next_job(ahead: bool) -> Piecework:
+	lead(window.current)
 	if body_whole():
 		var into: Piecework = _into_job()
 		if into != null:
@@ -333,7 +348,7 @@ func _piece(ahead: bool, window_only: bool) -> bool:
 	return true
 
 func body_whole() -> bool:
-	if _building.has(window.current) or window.pending.has(window.current):
+	if _building.has(window.current) or window.pending.has(window.current) or resting_pool.waking.has(window.current):
 		return false
 	var body: MapRoomView = window.views.get(window.current)
 	return body == null or body.rung >= RoomRung.PROPS
