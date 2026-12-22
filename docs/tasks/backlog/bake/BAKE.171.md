@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "minutes of a resumed package's preflight, before and after"}
+topic_plan: "self"
+fast_check: "tests/test_preflight.py"
+deep_check: "the next resumed package's steps.log"
 ---
 
 # BAKE.171 — A merged repair runs the whole preflight again: parts whose inputs did not change are asked once more, 121 of the 300 minutes of the 13:00 package on 22 December
@@ -21,7 +24,12 @@ Fact and owner: none changes.
 
 ## Acceptance
 
-a part is left out only on a proof that nothing it read has moved, never by a list kept by hand; a red or cut-off part is always asked again; the log says for every part 'asked' or 'held from HH:MM'; a repair that touches no map edit file and no layout code asks for no layout; a changed test module or a file it read asks that module again. Tests with a made-up tree for each. BAKE.158 makes one map question of the many; this ticket leaves out the repeats.
+- A part is left out only on a proof that nothing it read has moved, never by a list kept by hand.
+- A red or cut-off part is always asked again.
+- The log says for every part 'asked' or 'held from HH:MM'.
+- A repair that touches no map edit file and no layout code asks for no layout.
+- A changed test module or a file it read asks that module again. Tests with a made-up tree for each. BAKE.158 makes one map question of the many.
+- This ticket leaves out the repeats.
 
 ## Validation
 
