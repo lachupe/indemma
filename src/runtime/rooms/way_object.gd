@@ -10,6 +10,7 @@ const MARKER_NODE: String = "WayMarker"
 const COVER_WHOLE: float = 0.75
 const COVER_NODE: String = "WayCover"
 const LEAF_NODE: String = "WayLeaf"
+const LEAF_KIND: StringName = &"leaf"
 const FRAME_NODE: String = "WayFrame"
 const HOLDER: String = "Ways"
 const LEAF_DEPTH: float = 0.12
@@ -449,7 +450,7 @@ func draw_state(open: bool, found: bool) -> void:
 
 func hung_kind() -> String:
 	var node: Node = get_node_or_null(LEAF_NODE)
-	return str(node.get_meta("leaf")) if node != null else ""
+	return str(node.get_meta(LEAF_KIND)) if node != null else ""
 
 func stands_open() -> bool:
 	var leaves: Array[MeshInstance3D] = hung_leaves(self)
@@ -1074,7 +1075,7 @@ func leaf_node() -> Node3D:
 			leaf["model"] = model
 	var node := Node3D.new()
 	node.name = LEAF_NODE
-	node.set_meta("leaf", kind)
+	node.set_meta(LEAF_KIND, kind)
 	add_child(node)
 	var pivot: String = str(leaf.get("pivot", "left"))
 	var side_pivot: String = pivot if face == "a" else ("right" if pivot == "left" else "left")
