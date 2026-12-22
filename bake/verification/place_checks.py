@@ -191,8 +191,10 @@ def standing_house_faults(houses, plates, pads, ways, ends, rows):
                 if rid not in key.replace("|", ":").split(":") or model.get("file") != file:
                     continue
                 door = model_doors.standing_opening(model)
+                if not door:
+                    continue
                 for name, got in [("way", way.get("opening")), ("leaf", (way.get("leaf") or {}).get("opening")),
-                                  *(("window", f["window"]) for f in way["faces"].values() if f and f.get("window"))]:
+                                  *(("window", f["window"]) for f in way["faces"].values() if f and f.get("model") and f.get("window"))]:
                     if got and max(abs(got[k] - door[k]) for k in ("width", "height")) > SIZE_OFF:
                         out.append((rid, "%s: the %s is %.2f by %.2f, the door %.2f by %.2f" % (key, name, got["width"], got["height"], door["width"], door["height"])))
         down = (ends.get(rid) or {}).get("down")

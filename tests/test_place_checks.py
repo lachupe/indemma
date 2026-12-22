@@ -172,9 +172,9 @@ class StandingHouse(unittest.TestCase):
 
     KIT = kit_house.FOLDER + "hut.json"
 
-    def faults(self, part=(10.0, 8.0), pads=(), opening=(1.4, 2.6), down=(-4.0, 6.5), rows=(), file=FILE):
+    def faults(self, part=(10.0, 8.0), pads=(), opening=(1.4, 2.6), down=(-4.0, 6.5), rows=(), file=FILE, face="front", yard=None):
         cut = {"width": opening[0], "height": opening[1]}
-        ways = {"8:east|9:west": {"faces": {"a": {"model": {"file": file, "face": "front"}, "window": cut}, "b": None}, "opening": cut, "leaf": {"opening": cut}}}
+        ways = {"8:east|9:west": {"faces": {"a": {"model": {"file": file, "face": face}, "window": cut}, "b": yard}, "opening": cut, "leaf": {"opening": cut}}}
         with mock.patch.object(model_doors, "table", return_value=dict(self.TABLE, **{file: self.TABLE[self.FILE]})):
             return pc.standing_house_faults({"9": file}, {"9": {"part": list(part), "middle": [2.0, 2.0]}}, pads, ways,
                                             {"9": {"down": {"way": "trapdoor", "at": list(down), "size": [2.0, 2.0], "facing": 0.0}}}, rows)
@@ -193,6 +193,12 @@ class StandingHouse(unittest.TestCase):
         self.assertEqual(self.faults(part=(16.0, 16.0), file=self.KIT), [])
         self.assertEqual(len(self.faults(part=(16.0, 16.0), opening=(1.1, 2.6), file=self.KIT)), 3)
         self.assertEqual(len(self.faults(rows=[river()], down=(0.0, -4.0), file=self.KIT)), 1)
+
+    def test_a_way_inside_a_house_and_a_yard_gate_opposite_its_door_are_no_fault(self):
+        self.assertEqual(self.faults(opening=(1.1, 2.0), file=self.KIT, face="inside"), [])
+        yard = {"model": None, "window": {"width": 1.4, "height": 0.67}}
+        self.assertEqual(self.faults(part=(16.0, 16.0), file=self.KIT, yard=yard), [])
+        self.assertEqual(len(self.faults(part=(16.0, 16.0), opening=(1.4, 2.0), file=self.KIT, yard=yard)), 3)
 
 
 if __name__ == "__main__":
