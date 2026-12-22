@@ -16,6 +16,7 @@ landed: "43dd80cfeb61 2026-12-22"
 landed_work: "1565c3f21482"
 stage: "live"
 stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1289 names MAPEDIT.1390, MAPEDIT.1471; say whose request it is with task_index.py set FIX.1289 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it)"
+requests: ["MAPEDIT.1390", "MAPEDIT.1471"]
 ---
 
 # FIX.1289 — Instance huts: the hut rooms' square cells show as dark slate ground round the round house models (Dunlending village, MAPEDIT.1390, MAPEDIT.1471)
@@ -71,3 +72,7 @@ Nine settled pictures of main f8f05de054 (<storage>/topics/stabilize-1221/shots/
 ## The user's answer 2026-12-22
 
 Asked with shots/FIX.1289/sheet-retakes.jpg (main f8f05de054): is the ground in the hut villages right now? The user: "3 looks good". Accepted. Left: the smoke's Godot run and its landing.
+
+## Request link 2026-12-22
+
+both of the user's reports are the ticket's request (requests MAPEDIT.1390, MAPEDIT.1471)
