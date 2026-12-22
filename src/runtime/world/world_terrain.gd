@@ -314,7 +314,8 @@ func _process(_delta: float) -> void:
 	process_frame_work(_delta)
 	FrameBudget.end()
 
-func process_frame_work(_delta: float) -> void:
+func process_frame_work(delta: float) -> void:
+	step_land_clock(delta)
 	stats["mask_frame_most_us"] = maxi(int(stats.get("mask_frame_most_us", 0)), takeup._frame_work_us)
 	takeup._frame_work_us = 0
 	var budget: FrameBudget = FrameBudget.shared()
@@ -364,13 +365,14 @@ func process_frame_work(_delta: float) -> void:
 static func ring0_sub_of(cut: String) -> int:
 	return 1 if cut == "adaptive" else int(cut)
 
-func follow_land_clock() -> void:
+func step_land_clock(step: float) -> void:
 	var rollover: float = float(ProjectSettings.get_setting("rendering/limits/time/time_rollover_secs", 3600.0))
-	var step: float = get_process_delta_time()
 	var frames: int = Engine.get_process_frames() + 1
 	while _land_clock_frames < frames:
 		_land_clock_frames += 1
 		_land_clock = fmod(_land_clock + step, rollover)
+
+func bind_land_clock() -> void:
 	LandBind.clock(_land_clock)
 
 func ring0_cut_frame() -> void:

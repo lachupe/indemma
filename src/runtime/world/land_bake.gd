@@ -151,7 +151,7 @@ static func way_out(catalogue: MapCatalogue, id: String, most: int = 4000) -> St
 static func frame(terrain: Node3D, hidden: bool) -> void:
 	if terrain.rings.is_empty():
 		return
-	terrain.follow_land_clock()
+	terrain.bind_land_clock()
 	Prof.begin("terrain.ring0_cut")
 	terrain.ring0_cut_frame()
 	Prof.end("terrain.ring0_cut")
