@@ -529,6 +529,7 @@ func take(name: String, crop: bool = true, band: bool = false, frames: int = 24,
 		(bar as VitalBar).settle()
 	for i: int in range(6):
 		await process_frame
+	app.hud.hints.settle()
 	await RenderingServer.frame_post_draw
 	var image: Image = root.get_texture().get_image()
 	image.save_png(out.path_join(name + ".png"))

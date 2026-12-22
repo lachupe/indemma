@@ -442,9 +442,39 @@ With the Developer menu off no file name, id or internal word shows in the room 
 
 ### Key hints
 
-No HUD control carries a key in its words and play has no tooltips beyond the stat cards and zone hover. Each
-control's owner sets a hint (`KeyHints.set_hint()`); `hud.hints` draws them as bubbles only while Alt alone is held for
+Play has no tooltips beyond the stat cards and zone hover. Each control's owner sets a hint (`KeyHints.set_hint()`): the
+key bound now, what a click does, or both. Slot cells show their key in the corner and quick action buttons before their
+words, so their hints give only the command. `hud.hints` draws the hints as bubbles only while Alt alone is held for
 `hold_seconds` (Settings › Interface › Key hints: 1, 3, 5 s, always, never; saved as `hint_hold`).
+
+One layout places every bubble of the HUD (`KeyHints.look_up()`, `KeyHints.Layout`), and runs only while the hints show. It
+first collects the rectangles that must stay readable: hinted controls, labels, texts, buttons, tabs, fields, bars and
+controls that draw themselves. A bubble that has a place keeps it while its control has not moved and the place is still
+free, so what comes and goes in a fight moves only the bubbles it touches; those that keep their place are taken space
+before any other is placed. Then, from the top left on, each other bubble takes the nearest free place over, beside or
+under its control, or, where that would be further than `FAR`, the nearest free place on the screen. So no bubble can
+cover another or a control's words, and one is left out only if no free place is left. A bubble that stands further
+off has a thin line to its control.
+
+A control whose words are not its whole rectangle says which are (`kept_clear() -> Array[Rect2]`, global). The log and
+the transcript keep their newest three written lines clear, with their times (`PassingText`, `TimeGutter`); bubbles may
+cover older lines. The large map and the opponent's marker over its figure (`TargetMarker`, which moves every frame)
+give way to the hints. `hold_seconds` 0 (always) walks the HUD's controls five times a second, as no signal tells that
+some control moved or changed its words; the layout itself runs again only when one did.
+
+The layout is spread over frames: `lay_out()` does at most `TESTS_A_FRAME` rectangle tests a frame, and a frame that
+walks the controls lays nothing out. The time is booked under `hud.key_hints.layout`; the hints do not ask `FrameBudget`
+for a share, as a fight online can leave none. The bubbles show together when every one has its place, so none moves after
+it is seen; until then the finished layout before it stays. Letting Alt go drops the layout under way, another window
+size also hides the old bubbles at once, and a panel that opens is seen at the next walk, which starts again and keeps
+the places still free. A layout starts again at most once and then runs to its end, as in a fight nearly every walk can
+find a change; the walk after it sees what changed since. The finished layout is kept with what it was made from
+(window, rectangles, sizes of the bubbles), and the next hold shows it at once if a walk finds the same. A bubble's size
+takes every digit as a 0, so seconds that run change its words in place. A tool that takes a picture calls
+`hud.hints.settle()` first.
+
+The icons at the lower right (`SystemButtons`) have their name and the key bound now as their hint, or the name alone
+where nothing is bound. (`tests/key_hints_smoke.gd`.)
 
 ## Dialogs and the dialog stack
 
