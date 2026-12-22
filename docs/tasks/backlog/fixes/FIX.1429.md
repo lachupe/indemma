@@ -10,11 +10,12 @@ verification: {"test": "no script that names a User-Agent holds an email address
 topic_plan: "self"
 fast_check: "tests/test_tools_conventions.py"
 deep_check: "none: one string changed, no other code reads it"
-implementers: ["72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "Scripts", "Tools sweep laptop"]
 stage: "handed-over"
 branch: "fix/1429-client-name-1222@ff8580cf45774c29ae2ae82d4bc576d3379f7602"
 worktree: "fix-1429-client-name"
 assignment: {"session": "72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "name": "Scripts", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1429-client-name", "branch": "fix/1429-client-name-1222@ff8580cf45774c29ae2ae82d4bc576d3379f7602", "started": "2026-12-22T08:36:26Z"}
+implementers: ["72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "Scripts", "Tools sweep laptop"]
+review: {"reviewer": "fresh indemma-reviewer agent a7e034ce28f1ebe59", "model": "opus", "day": "2026-12-22", "sha": "ff8580cf4577", "verdict": "land", "check": ["test_tools_conventions.py"], "source": "side-session note FIX.1429-review-2026-12-22.md; its condition: gate green, and test_import_item_stats.py green in a separate run on the same commit", "topic": {}, "recorded_by": "72ac41ca-b99c-4a1e-ab1d-e227e0e85303"}
 ---
 
 # FIX.1429 — Check whether a wiki or MumeDB importer sends a personal email address as its client name
@@ -58,3 +59,14 @@ Blockers / unverified: importer not run. The guard misses an address built from 
 ## Finding 2026-12-22 (read only, nothing run)
 
 Found by the session "Wrapping up", which reports that it asked the user "May a session read the wiki and MumeDB importer scripts for FIX.1429?" and that the user answered on 2026-12-22: "Yes, read only". It read them on origin/main. Entered here by the FEAT.718 session, which did not read the importers itself. - `tools/import_item_stats.py` line 61 (the wiki importer) puts the project's personal email address into `USER_AGENT`, and `fetch_wiki()` sends it to docs.mume.org for the pages Armour and Weapon. It goes out only with `--wiki` when a page is not in the cache, or with `--refresh`. - `tools/import_mumedb.py` names no address and no person. `tools/import_mobs.py`, `tools/finds.py` and `tools/release/publish.py` are clean too. - Fix proposed, not made: a generic client name without an address, as in `tools/import_mobs.py`. It waits on the user's answer. - Until then do not run `import_item_stats.py --wiki`: neither machine has its default cache folder, so it would send the address.
+
+## Independent review 2026-12-22 · ff8580cf4577 · fresh indemma-reviewer agent a7e034ce28f1ebe59
+
+- reviewer: fresh indemma-reviewer agent a7e034ce28f1ebe59
+- model: opus
+- day: 2026-12-22
+- sha: ff8580cf4577
+- verdict: land
+- check: test_tools_conventions.py
+- source: side-session note FIX.1429-review-2026-12-22.md; its condition: gate green, and test_import_item_stats.py green in a separate run on the same commit
+- recorded_by: 72ac41ca-b99c-4a1e-ab1d-e227e0e85303
