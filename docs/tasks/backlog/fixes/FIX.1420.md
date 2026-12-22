@@ -12,36 +12,35 @@ verification: {}
 # FIX.1420 — Copy / Reset rules: Reset bindings asks first and keeps a backup of every file it clears
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22: "Review all older dialogs, look for bad design, UI style not compatible with, for example Settings." Found by that review, by reading.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+`CommandRunner.reset_bindings()` clears the player's own bindings in Core, shared by all characters, and in the character's file, and saves
+both at one press. It asks nothing and writes no backup, while the window's intro says that the previous file is saved as .bak (FEAT.597
+asked for a backup always). Copy, Reset and Wipe also act on one press.
+
+Outcome: each destructive action in this window is confirmed inside the window (guide 8.6) with a line that names what goes and for whom, and
+no file is cleared without its backup, Core included. Reset bindings uses the same backup path as Copy, Reset and Wipe.
+Out of scope: the window's redesign.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After Reset bindings, Core's and the character's earlier rules stand in their backups, and the window names them.
+- One press never clears anything; the question says that Core's keys belong to all characters.
+- Where a backup cannot be written, nothing is cleared and the window says so.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A headless test with rules in Core and in a character: press, confirm, read the backups; and a backup that fails.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+`<storage>/topics/ux-review-1221/dialogs-review.md`, section 4; checked again in the code at f8f05de054 by the UX session.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 Europe/Berlin
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: build
+Blockers / unverified: none

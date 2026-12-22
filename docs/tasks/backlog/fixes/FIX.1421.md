@@ -12,36 +12,32 @@ verification: {}
 # FIX.1421 — Line fate: an edit writes the new rule before the old one goes
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22: "Review all older dialogs, look for bad design, UI style not compatible with, for example Settings." Found by that review, by reading.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+`LineFateDialog.save()` drops the rule being edited before the new one is written. When writing fails, the player reads "Not saved" and
+the old rule is gone too.
+
+Outcome: a failed save leaves the old rule as it was. The new rule is written first, or both changes go in one write.
+Out of scope: the window's redesign.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With a save that fails, at the first line or a later one, the earlier rule still stands and works.
+- A successful edit leaves one rule, not two.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A headless test whose save_rule fails at the first and at the second line.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+`<storage>/topics/ux-review-1221/dialogs-review.md`, section 4; checked again in the code at f8f05de054 by the UX session.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 Europe/Berlin
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: build
+Blockers / unverified: none
