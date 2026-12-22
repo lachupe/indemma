@@ -1,11 +1,20 @@
 ---
 status: current
-checked: 2026-12-21
+checked: 2026-12-22
 ---
 # Performance track plan (2026-12-19)
 
 Active plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
 [room-build-track.md](room-build-track.md), and [shader-track.md](shader-track.md).
+
+## Order since 2026-12-22
+
+The user: "I am more interested in runtime speed, ram usually is ok", then "Go on with your plan." Speed comes first, memory where it stalls play:
+
+1. **One laptop measurement of main**, standing and walking, with every frame's owners (ordered 2026-12-22, `<storage>/perf/trace-1222/`). Older laptop figures predate PERF.147 and the minimap fix, or ran with the graphics clock at 140 to 370 MHz.
+2. What it names first: rooms built while walking (FEAT.664 slice 5), the standing frame's scripts (PERF.92), or triangles and overdraw (PERF.172, FEAT.321, PERF.178).
+3. **Levels of detail**: plants are the Vegetation session's, ordinary houses the House kit's (proposed), models that stay PERF.172.
+4. **Memory**: PERF.167 is built and lands. PERF.168 waits after its reviewed design, with PERF.169.
 
 ## Current checkpoint (2026-12-21)
 
