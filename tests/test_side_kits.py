@@ -490,6 +490,20 @@ class Buildings(unittest.TestCase):
         _, result = self.flat(house_map("elven_house"))
         self.assertFalse([p for ps in result["pieces"].values() for p in ps if p.role == "kit_post"])
 
+    def test_a_front_lays_its_kits_bays_from_both_corners_and_an_inner_wall_does_not(self):
+        rooms, edges = house_map("elven_house")
+        plain, windowed = (wall_kits.kit_file(KIT_TABLE["elven_house"]["files"][piece]) for piece in ("wall", "wall_detail"))
+        for front, wanted in ((["wall_detail"], [windowed] * 4), (["wall", "wall_detail"], [plain, windowed, windowed, plain])):
+            table = dict(KIT_TABLE, elven_house=dict(KIT_TABLE["elven_house"], front=front))
+            sk.use({"edges": [], "kit_table": table})
+            _, result = self.flat((rooms, edges))
+            for key in ("h:north|", "f:east|h:west"):
+                walls = sorted((p for p in result["pieces"][key] if p.role == sk.KIT and "elven_house" in p.mesh), key=lambda p: (p.x, p.y))
+                self.assertEqual([p.mesh[4:].partition(":")[0] for p in walls], wanted, (key, front))
+        inner = dict(edges[0], kit_a=edges[0]["kit_b"])
+        self.assertNotIn("front", sk.record(pw.make_world(rooms), inner))
+        self.assertTrue(sk.record(pw.make_world(rooms), edges[0])["front"])
+
     def test_a_stone_side_between_open_rooms_is_a_field_wall(self):
         rooms = {"f": room(0, 0), "g": room(1, 0)}
         edges = [closed("f", "east", "g", "west", kit_a=stone(), kit_b=stone())] + [closed(r, s) for r in rooms for s in ("north", "south")]

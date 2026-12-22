@@ -353,11 +353,12 @@ def record(world, e):
             faces[k] = outer_face(faces[o], e.get("outside_kit") if o == "a" and "outside_kit" in e else faces[o]["kit"], bool(e.get("outside_bare")) if o == "a" else False)
     deep = round(FACE_DEPTH * 2.2, 2)
     room = world["rooms"].get(e["a"], {})
+    front = any((TABLE.get(f["kit"]) or {}).get("front") for f in faces.values()) and not (len(given) == 2 and all(f.get("roofed") for f in given.values()))
     return {"blocker": KIT, "family": owner_family(e, given), "by": "kit", "closing": True, "land": False, "plate": False, "fallback": False, "low": min(lows) if lows else 0.0,
             "hewn": any(f.get("hewn") for f in given.values()), "faces": faces, "post": str(e.get("side_kit") or ""), "storey": room.get("z", 0),
             "run": None, "i": 0, "at": [0.0, sc.CELL], "forward": True, "secondary": [],
             "depth": {"total": deep, "a": deep / 2.0, "b": deep / 2.0, "beyond": 0.0}, "seed": sc.seed_of(e["key"], KIT),
-            **({"blind": dict(e["blind"])} if e.get("blind") else {})}
+            **({"front": True} if front else {}), **({"blind": dict(e["blind"])} if e.get("blind") else {})}
 
 
 def outer_face(face, outside, bare):
@@ -724,6 +725,11 @@ def own_module(module, face, key, side):
     raise NoKit("FIX.793 T2: the %s face of edge %s is worked with no kit, no look and no stated dungeon (KitFace.room_kit())" % (side, key))
 
 
+def front_module(rec, face, u, length):
+    bays = (TABLE.get(face["kit"]) or {}).get("front") if rec.get("front") else None
+    return {"wall": WALL, "wall_detail": DETAIL}[bays[int(min(u, length - u) // SEGMENT) % len(bays)]] if bays else ""
+
+
 def owner_of(chosen, rec):
     """The face (a modules() choice (k, face, rng, module, file)) whose module stands in a slot: a whole file's, else the face the way's piece is
     built for (chosen_face()), else the one there is."""
@@ -768,6 +774,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
                 continue
             rng = random.Random(sc.seed_of(g.key, face, i))
             module = DETAIL if slot == WALL and not (hewn and rock[face]) and rng.random() < DETAIL_SHARE else slot
+            module = front_module(rec, faces[face], u, g.L) or module if slot == WALL else module
             chosen.append((k, face, rng, module, file_of(module, faces[face], g.key, face, i)))
         if not chosen:
             continue

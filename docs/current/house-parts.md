@@ -109,6 +109,10 @@ share of the block, so entering one house opens only its part.
 The parts are `assets/house_parts/elven/` (`tools/blender/elven_parts.py`): eave run with a ribbed cove that starts on the wall's top and reaches the lip, so no gap is left between
 wall and roof, its mitred corner, ridge, hip, valley, verge with its curled foot, spire and gable window.
 
+The walls below are the kit `elven_house` of `data/props/wall_kits.json`. `front` names the piece of each 4 m bay of a side that looks at the open, counted from
+both corners inward and begun again when the list ends; a wall between two roofed rooms keeps the kit's ordinary mix. `corner` is the carved pier where two sides meet.
+A windowed bay left beside a way stays a half panel, and a room under the rock keeps its solid wall. Any kit can state both. They need a bake.
+
 ## Ceilings
 
 A roofed room of worked stone gets boards on joists only where something says house. `RoomCeiling.timber_frame` asks in this order, with the
