@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding 2026-12-22
+
+The user, 2026-12-22: 'I keep zooming out a bit, when it's queiet And i keep zooming in and constantly willing that it will zoom back in as soon as i start spamming.' Cause 1, camera_controller.gd:735-736: a wheel notch during a run is divided by the pace's scale into the base; travel_zoom.gd goal_of() then goes back out to the same cap (68.6), so the notch vanishes on screen but the resting zoom has shrunk (computed: five notches, 21 to 12.4), and it can fall under OrbitRig.CLOSEST (8). Cause 2, travel_zoom.gd moving(): steps up to 2.6 s apart (STEADY_GAP_MS) count as steady but the hold is 1.2 s (HOLD_MS), so a step every 1.3 to 2.6 s sends the camera out and in each time, in third person too. Read and computed, not tried in the game: write a rule test that shows each before the repair. Same branch as the high view setting. Study: <storage>/topics/ux-review-1221/camera-study.md
