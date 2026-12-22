@@ -6,7 +6,11 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "play server: spam and trade plans pass with the real client; ctest covers the list and its states"}
+worker_size: "large"
+topic_plan: "self"
+fast_check: "indemma-libs test of the command list"
+deep_check: "play server plans with the real client"
 ---
 
 # FEAT.715 — One owner for the channel to MUME: who may send, in what order, and which reply answers which command
