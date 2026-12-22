@@ -6,10 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Vegetation"
-stage: "in-progress"
-branch: "fix/810-tree-sizes-1222"
+implementers: ["Vegetation", "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24"]
+stage: "handed-over"
+branch: "fix/810-tree-sizes-1222@9c3bb752d8"
 worktree: "mume3d-treesize"
-assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-treesize", "branch": "fix/810-tree-sizes-1222", "started": "2026-12-22T02:33:17Z"}
+stage_note: "In the 13:00 bake branch prep/bake1300-1222; before/after pictures of the named rooms still owed"
+assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-treesize", "branch": "fix/810-tree-sizes-1222@9c3bb752d8", "started": "2026-12-22T08:15:01Z"}
 ---
 
 # FIX.810 — How tall a tree stands: one size table per growth class, not six ranges
