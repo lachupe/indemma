@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "waterfront_smoke is red with water_sides taken out of the baked records and with no ship member off storey 0; a failed made-up bake leaves no folder"}
+topic_plan: "self"
+fast_check: "waterfront_smoke"
+deep_check: "none: test code only, the planted faults are the proof"
 ---
 
 # FIX.1483 — Three gaps in tests: the bulwarks' expected sides, a ship's lower storeys, and the made-up world's folder after a failed bake
