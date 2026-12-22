@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import functools
 import gzip
 import json
 import os
@@ -53,7 +54,7 @@ def dict_rows(table, only=None):
 class Baked:
     def __init__(self, root=ROOT):
         world = os.path.join(root, "data", "world")
-        kit = os.path.join(root, "data", "house_kit")
+        self.kit = kit = os.path.join(root, "data", "house_kit")
         self.rooms = self.read(os.path.join(world, "rooms.json.gz"))["rooms"]
         edges = self.read(os.path.join(world, "edges.json.gz"))
         self.edges = edges["edges"]
@@ -72,7 +73,6 @@ class Baked:
         self.bree = self.read(os.path.join(kit, "bree_crowns.json"))["crowns"]
         self.fornost = self.read(os.path.join(kit, "fornost_crowns.json"))["crowns"]
         self.outer = self.read(os.path.join(kit, "outer_crowns.json"))["spaces"]
-        self.lids = self.read(os.path.join(kit, "elven_roofs.json"))["roofs"]
         self.settlements = {row["space"] for row in hand_layers.gems() if row.get("settlement")}
         self.plots = self.read(os.path.join(kit, "street_plots.json"))
         self.lanes = self.read(os.path.join(kit, "street_widths.json"))
@@ -80,6 +80,10 @@ class Baked:
         head, record = walls.read_pieces(os.path.join(world, "side_pieces.bin"))
         self.ring = head["ring_houses"]
         self.pieces = collections.Counter(str(head["meshes"][at]) for at in record["mesh"])
+
+    @functools.cached_property
+    def lids(self):
+        return self.read(os.path.join(self.kit, "elven_roofs.json"))["roofs"]
 
     @staticmethod
     def read(path):
@@ -117,13 +121,19 @@ def drawn(cluster):
     return bool((cluster["roof"].get("house") or {}).get("model")) or len(capped) < len(cluster["cells"]) or not all(capped)
 
 
+def lidded(cluster, lids):
+    capped = cluster.get("capped") or []
+    under_sky = [room for i, room in enumerate(cluster["rooms"]) if i >= len(capped) or not capped[i]]
+    return bool(under_sky) and all(room in lids for room in under_sky)
+
+
 def row(drawer, place, rooms, world, people, frame, cells=0, reason=""):
     return {"reason": reason, "drawer": drawer, "place": place, "rooms": rooms, "people": people or "unknown", "frame": str(frame), "type": building_type(world, rooms),
             "ruined": ruined(world, rooms), "cells": cells or len(rooms)}
 
 
 def roofs(world):
-    kit = {room for crowns in (world.bree, world.fornost) for crown in crowns.values() for room in crown["rooms"]} | set(world.lids)
+    kit = {room for crowns in (world.bree, world.fornost) for crown in crowns.values() for room in crown["rooms"]}
     planned = {room for plan in world.outer.values() if plan.get("way") for room in plan["rooms"]}
     found = []
     for key, cluster in world.clusters.items():
@@ -133,7 +143,7 @@ def roofs(world):
         roof = cluster["roof"]
         people = roof["culture_around"]
         frame = world.frame_of.get(key, "")
-        for drawer, rooms in split(world, members, roof, people, kit, planned):
+        for drawer, rooms in split(world, members, roof, people, kit | set(members) if lidded(cluster, world.lids) else kit, planned):
             sites = {cell for room, cell in zip(cluster["rooms"], cluster["cells"]) if room in rooms}
             found.append(row(drawer, rooms[0], rooms, world, people, frame, len(sites), stay_reason(world, "", rooms, people) if drawer == "roof_stays" else ""))
     return found

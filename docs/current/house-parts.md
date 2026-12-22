@@ -101,7 +101,8 @@ gutter. Every quarter of a cell is a slope, a hip or a valley, so a corner never
 Where the next room belongs to another house, each house closes its own half with a wall under the tiles: whoever enters one house never sees the attic of the next.
 Only rooms with nothing above them get a roof; a room under another storey has none. A lower roof whose gable would stand in an upper storey's wall ends there.
 An eave is a `profile` row: the model near by, and from about 30 m its own outline (`points`, `faces`), which stays under the tiles.
-`python3 -m tools.house_lab.elven_roofs` writes `elven_roofs.json`, one row list a room with the rooms its ridge runs on to; run it after a bake that moves those houses.
+`python3 -m tools.house_lab.elven_roofs` writes `elven_roofs.json`, one row list a room with the rooms its ridge runs on to. Run it after a bake that moves
+those houses: `test_house_drawers_ratchet` plans them anew and names every room whose rows are older than the map or the looks.
 `HouseKitRoofs.over()` draws a lid from it when every open room of the building stands in the plan's `frame`, with the plan's size and neighbours, and leaves the older lid otherwise. Each building draws its own
 share of the block, so entering one house opens only its part.
 

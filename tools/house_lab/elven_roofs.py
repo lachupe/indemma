@@ -115,7 +115,7 @@ def finish_of(looks: dict, shape: dict, look: str) -> dict:
     return {**looks["looks"][look], **{key: value for key, value in shape.items() if key != "profile"}}
 
 
-def cell_of(room: str, row: list) -> B.Cell:
+def roof_cell(room: str, row: list) -> B.Cell:
     return B.Cell(room, *middle(row), row[2], row[3])
 
 
@@ -123,7 +123,7 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "") -> dict
     held = {room: said for room, said in roofed_rooms(world, rows).items() if rows.get(room) and rows[room][8] == "roofed" and float(rows[room][6]) == 1.0}
     levels = collections.defaultdict(list)
     for room in sorted(held, key=int):
-        levels[(level_of(rows[room]), held[room]["look"])].append(cell_of(room, rows[room]))
+        levels[(level_of(rows[room]), held[room]["look"])].append(roof_cell(room, rows[room]))
     stands = {room: bool(world.rooms[room].get("stops_eave")) for room in rows if room in world.rooms}
     shape, houses = shape_of(looks, name), {room: said["house"] for room, said in held.items()}
     profile = B.Profile(**shape["profile"])
@@ -148,10 +148,11 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "") -> dict
     return out
 
 
-def build(name: str = "") -> dict:
-    import house_drawers
+def build(name: str = "", world=None) -> dict:
+    if world is None:
+        import house_drawers
+        world = house_drawers.Baked()
     looks = read(LOOKS_PATH)
-    world = house_drawers.Baked()
     frames = read(ROOT / "data" / "world" / "edges.json.gz")["frames"]
     roofs: dict[str, dict] = {}
     for frame in looks["places"]:
