@@ -132,3 +132,7 @@ The user on step 7's second land pass: "And I guess I agree - get rid of it." (A
 ## Handoff 2026-12-22 (part a, the smoke's guards)
 
 Branch fix/1305-ledge-notch-1221 at 972869b8db, pushed, not gated, not handed over. Tests only; the ledges and the preview are as at f8721ac8ce. The first Godot run of ledge_points_smoke at f8721ac8ce had one red check of 158, a count of facets that fell short where corners of a narrow section coincide. check_winding now asks for a judged facet on every edge that has a length, in every strip, and check_hollow for a look at the middle of each section looked at to meet rock from every side; `ledge_walk.judged` and `ledge_walk.hollow` ask the same. A Python port of the smoke is green on the 8 fixture ledges and the 108 of world4. The changed smoke has not run in Godot.
+
+## The user, 2026-12-22 (chat)
+
+"Ledges are probably ok, skip more screenshots for now". So no picture is needed before its bake; the capture with the new rock colour (runs/1305-rock-shots.sh) was cancelled. Not seen by anybody yet: the new rock colour. The user had the sheet before-after.jpg named to him, whose 'after' side has the old olive rock. Not a closing word: ask again when it is in the game.
