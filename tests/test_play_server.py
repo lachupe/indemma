@@ -66,7 +66,7 @@ class Client:
                         self.last[name] = json.loads(payload or "null")
         try:
             await asyncio.wait_for(read(), seconds)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             raise AssertionError("never got %r; got %r" % (words, self.text)) from None
         return self.text
 
@@ -458,6 +458,16 @@ class Plans(unittest.TestCase):
         self.assertNotIn("never", asked)
         self.assertIn("mark failed x | two: `is a b`: it is c", asked)
         self.assertEqual(asked[-1], "mark ended x | 1 of 3 steps passed")
+
+    def test_a_plan_of_separate_cases_goes_on_after_a_failure_but_not_after_its_first_step(self):
+        text = "asks: a?\nworld: either\ntouches: nothing\nfailure: goes on\none\n  %s\ntwo\n  is a b\nthree\n  wait 1\n"
+
+        def ask(command):
+            return {"ok": not command.startswith("is"), "error": "it is c"}
+        self.assertEqual([ok for _, ok, _ in plans.run(plans.parse("x", text % "ready"), ask)], [True, False, True])
+        self.assertEqual([ok for _, ok, _ in plans.run(plans.parse("x", text % "is a b"), ask)], [False])
+        with self.assertRaises(plans.PlanError):
+            plans.parse("x", (text % "ready").replace("goes on", "maybe"))
 
     def test_on_the_real_mume_a_reaction_only_watches(self):
         live = reactions.Reactions(live=True)

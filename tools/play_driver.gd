@@ -73,4 +73,3 @@ func log_in(_rest: String) -> Dictionary:
 	if not dialog.kind.is_empty():
 		return attach.failed("MUME refused the login: %s" % dialog.notice.text)
 	return {}
-

@@ -53,7 +53,8 @@ tools/play_server.py do "watch from=mume holds=Room.Info limit=5" "stop"
 
 A test is one file in `tools/play_tests/`. It says what it `asks:`, which `world:` it plays in (`stand-in`, `mume`, `either`) and
 what it `touches:`; then each step is a line of words with its commands indented below. `check NAME` runs it, stops at the
-first step that fails and says why; the steps also go into the log. Try the commands with `do` first, then write them down.
+first step that fails and says why; the steps also go into the log. With `failure: goes on` in its head the steps are separate
+cases: a failed one does not stop the rest, only a failed first step does. Try the commands with `do` first, then write them down.
 
 ## The data flow, from MUME to the engine
 
