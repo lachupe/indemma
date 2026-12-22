@@ -398,7 +398,7 @@
 			],
 			"archetype": "dog",
 			"models": [
-				"res://assets/creatures/quaternius/animals/Husky.gltf"
+				"res://assets/creatures/tripo/Feral_Canid_Tripo.glb"
 			],
 			"height": 1.0,
 			"body_tint": "#8a8a86",
@@ -427,7 +427,7 @@
 			],
 			"archetype": "horse",
 			"models": [
-				"res://assets/creatures/quaternius/animals/Horse_White.gltf"
+				"res://assets/creatures/tripo/Shaggy_Equus_Tripo.glb"
 			],
 			"height": 1.3,
 			"verified": true,
@@ -455,7 +455,7 @@
 			],
 			"archetype": "horse",
 			"models": [
-				"res://assets/creatures/quaternius/animals/Horse.gltf"
+				"res://assets/creatures/tripo/Chestnut_Riding_Steed_Tripo.glb"
 			],
 			"height": 1.6,
 			"verified": true,
