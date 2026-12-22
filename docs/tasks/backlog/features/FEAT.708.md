@@ -29,7 +29,7 @@ Fact and owner: none new; every fact keeps its owner, the rehearsal only runs th
 
 ## Validation
 
-A new test module that plants the three faults on the scratch recipe; `tools/preflight.sh --dry-run`; quick gate.
+`tests/test_rehearsal.py` (test only, no picture: nothing changes in the game): the made-up map twice, then one edit against a cold run, and the three planted faults; `tools/preflight.sh --dry-run`; quick gate.
 
 ## Decisions and evidence
 
