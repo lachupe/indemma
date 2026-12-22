@@ -22,8 +22,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(PROJECT, "tools"))
 
-from bake import world_bake  # noqa: E402
 from bake.land import land_lay
+from bake.land import land_pieces
 from bake.land import knowledge
 from bake.land import horns
 from bake.land import land_stage
@@ -89,7 +89,7 @@ def made_up(seed, relief=True, kept=True):
                 "coast": {"carve": [{"room": ids[2]}]}},
         areas=[area], height=height, area_reports={"plains": {"rooms": 2}, "hills": {"rooms": 5, "raises": "the solve's"}},
         first={ids[0]: 1.5, ids[4]: 2.25}, owner={i: "hills" for i in ids[:12]}, flows=[[ids[0], ids[1]], [ids[1], ids[2]]], flagged=[[ids[1], ids[2]]],
-        step=world_bake.land_pieces.step_of(argparse.Namespace(tile_pieces=kept)), falls=[],
+        step=land_pieces.step_of("real" if kept else None), falls=[],
         hand_courses=[{"id": "course", "points": [(2.0, 3.0), (9.0, 12.5)], "width": 0.5}],
         hand_summits=[{"id": "summit", "at": (15.0, 15.0), "height": 80.0, "radius": 1.5, "steep": None}], hand_horns=[horn])
     return inputs, beside
@@ -111,7 +111,7 @@ class Context:
     def __init__(self, inputs, beside, kept=True, trial=False):
         self.land_inputs, self.arda, self.recipe, self.layer, self.height = inputs, beside.arda, beside.recipe, {"surface": beside.areas}, beside.height
         self.solve = {"areas": beside.area_reports, "first": beside.first, "owner": beside.owner, "flows": beside.flows, "flagged": beside.flagged}
-        self.args = argparse.Namespace(tile_pieces=kept, story_shifts_only=trial, story_shifts=None, settle=None)
+        self.pass_name = ("trial-a" if trial else "real") if kept else None
         self.height_report = {"table": [1, 2], "corridor_cells": "the solve's", "rivers": {"flow_exits": 2}, "steps": {"over": 0}}
         self.fit_report, self.started, self.marks, self.area_reports = beside.arda["fit_report"], time.time(), [], None
         self.hand = {"rivers": beside.hand_courses, "summits": beside.hand_summits, "horns": beside.hand_horns}

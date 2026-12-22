@@ -61,10 +61,10 @@ class Snapshots(unittest.TestCase):
         ctx = Ctx(args=Args(), rows=2, width=3, prior=[0.0] * 6)
         ctx.land_inputs = {"prior": ctx.prior, "texels": 2}
         ctx.fine = np.arange(12, dtype=np.float32).reshape(3, 4)
-        ctx.stage_marks.append(("solve", ctx.stage_marks[0][1] + 5.0))
+        ctx.stage_marks.append(("heights", ctx.stage_marks[0][1] + 5.0))
         run = snapshots.Run.new(["--out", "x"], "t")
-        run.stage(ctx, "solve", 5.0)
-        back = snapshots.load_ctx(Ctx, Args(), run.folder("solve"))
+        run.stage(ctx, "heights", 5.0)
+        back = snapshots.load_ctx(Ctx, Args(), run.folder("heights"))
         self.assertEqual(back.land_inputs, {"prior": [0.0] * 6, "texels": 2})
         self.assertIs(back.land_inputs["prior"], back.prior)
         self.assertTrue(np.array_equal(back.fine, ctx.fine))
@@ -74,8 +74,8 @@ class Snapshots(unittest.TestCase):
     def test_context_leaves_the_scratch(self):
         ctx = Ctx(args=Args(), planes_dump="scratch/surface_inputs.pkl")
         run = snapshots.Run.new(["--out", "x"], "t")
-        run.stage(ctx, "solve", 1.0)
-        back = snapshots.load_ctx(Ctx, Args(), run.folder("solve"))
+        run.stage(ctx, "heights", 1.0)
+        back = snapshots.load_ctx(Ctx, Args(), run.folder("heights"))
         self.assertIsNone(back.planes_dump)
 
     def test_pixels_keep_their_image(self):
@@ -93,25 +93,25 @@ class Snapshots(unittest.TestCase):
             ctx.land_inputs = {"made": local}
             run = snapshots.Run.new([], "t")
             with self.assertRaises(Exception):
-                run.stage(ctx, "solve", 0.0)
+                run.stage(ctx, "heights", 0.0)
 
     def test_from_stage_links_parent(self):
         ctx = Ctx(args=Args(), rows=1, width=2, prior=[1.0, 2.0])
         parent = snapshots.Run.new([], "parent")
-        for name in ("read", "fit", "solve"):
+        for name in ("read", "fit", "heights"):
             parent.stage(ctx, name, 0.0)
-        snapshots.probe("solve.point", np.zeros((2, 2)))            # no active run: nothing
+        snapshots.probe("heights.point", np.zeros((2, 2)))            # no active run: nothing
         self.assertEqual(len(parent.record["snapshots"]), 3)
         child = snapshots.Run.new([], "child", parent, "fit")
         self.assertEqual([e["name"] for e in child.record["snapshots"]], ["read", "fit"])
         self.assertTrue(os.path.islink(os.path.join(child.path, "01-fit")))
         snapshots.ACTIVE = child
         try:
-            snapshots.probe("solve.point", np.ones((2, 2)))
+            snapshots.probe("heights.point", np.ones((2, 2)))
         finally:
             snapshots.ACTIVE = None
-        self.assertEqual(child.record["snapshots"][-1]["folder"], "02-solve.point")
-        self.assertEqual(snapshots.find("solve").path, parent.path)
+        self.assertEqual(child.record["snapshots"][-1]["folder"], "02-heights.point")
+        self.assertEqual(snapshots.find("heights").path, parent.path)
 
     def test_from_stage_names_the_child_before_its_first_snapshot(self):
         source = Path(self.dir.name, "source")

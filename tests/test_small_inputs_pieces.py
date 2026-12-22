@@ -140,30 +140,25 @@ class SmallInputsPieces(unittest.TestCase):
                 knowledge.load_relief("hills", {"mume:1": "1"}, rooms)
 
     def test_story_cache_base_parts_moves_when_the_settle_input_moves(self):
-        import argparse
         from unittest import mock
         from bake.room_rules.room_facts.catalogue import Catalogue
         from bake.shared import story_cache
-        args = argparse.Namespace(story_passes=2, no_settle=False, map="map")
         with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}), \
                 mock.patch.object(Catalogue, "read", return_value=self.catalogue()):
             self.put_settle_inputs("HILLS")
-            first = story_cache.base_parts(args, {}, settle=settle_input.document("map", self.path))
+            first = story_cache.base_parts(2, {}, settle_input.document("map", self.path))
             self.put_settle_inputs("FIELD")
-            second = story_cache.base_parts(args, {}, settle=settle_input.document("map", self.path))
+            second = story_cache.base_parts(2, {}, settle_input.document("map", self.path))
             self.assertNotEqual(first, second)
 
-    def test_readings_and_world_bake_refuse_missing_or_unrun_store_pieces(self):
-        import argparse
+    def test_readings_and_the_land_refuse_missing_or_unrun_store_pieces(self):
         from unittest import mock
-        from bake.land import readings
-        from bake import world_bake
+        from bake.land import read_stage, readings
         with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}):
             with self.assertRaisesRegex(SystemExit, "step 2"):
                 readings.read_reading_facts("map")
             with self.assertRaisesRegex(SystemExit, "step 3l"):
-                world_bake.settle_of(argparse.Namespace(no_settle=False, map="map"))
-            self.assertIsNone(world_bake.settle_of(argparse.Namespace(no_settle=True)))
+                read_stage.settle_of("map")
         with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path + ".missing"}):
             with self.assertRaisesRegex(SystemExit, "step 2"):
                 readings.read_reading_facts("map")

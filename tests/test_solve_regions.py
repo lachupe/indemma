@@ -1,8 +1,8 @@
 """bake/land/solve_regions.py: a room belongs to one block and is drawn in the windows round it; the merge takes each room from its own block's
 window; each pass of a bake names a step of its own for its windows (tests/test_window_pieces.py: what is kept and read back)."""
-import argparse
 import unittest
 
+from bake.land import heights_pieces
 from bake.land import solve_regions as sr
 
 
@@ -12,11 +12,8 @@ def room(x, y, terrain="FIELD"):
 
 class Passes(unittest.TestCase):
     def test_every_pass_has_a_step_of_its_own(self):
-        def step(only, shifts, kept=True):
-            return sr.step_of(argparse.Namespace(tile_pieces=kept, story_shifts_only=only, story_shifts=shifts))
-        steps = [step(True, None), step(True, "a.json"), step(False, "b.json")]
-        self.assertEqual(len({sr.kind_of(name) for name in steps}), 3)
-        self.assertIsNone(step(False, None, kept=False))
+        self.assertEqual(len({sr.kind_of(sr.step_of(name)) for name in heights_pieces.PASSES}), 3)
+        self.assertIsNone(sr.step_of(None))
 
 
 class Blocks(unittest.TestCase):

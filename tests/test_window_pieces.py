@@ -205,7 +205,7 @@ class KeptWindows(Fixture):
         with mock.patch.object(code_ran, "interpreter", return_value="another python"):
             self.assert_solved_all(self.run_pass()[0], "python and numpy")
         self.run_pass()
-        with mock.patch.dict(os.environ, {"BAKE_STOP_AFTER": "story"}):
+        with mock.patch.dict(os.environ, {"PYTHONHASHSEED": "7"}):
             self.assert_solved_all(self.run_pass()[0], "switches")
         self.run_pass()
         with mock.patch.dict(os.environ, {"MUME_BAKE_NATIVE": "off"}):

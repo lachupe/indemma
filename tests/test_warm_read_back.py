@@ -1,8 +1,8 @@
 # preflight: change-only
-"""A bake solves again only the height windows whose problem, solving code or files moved: world_bake.main() run on a small made-up map, each run in
-a scratch folder of its own as bake/release.sh makes one, the three story passes in one process. The run is the bake's own up to the windows and
-through them (land_compile, hold_people, read_stage, fit_stage with arda_cache.prepared, solve_stage, solve_prepare, window_solve, window_pieces,
-Regions, the store, the forked workers, the process's reads), on a found layer of the test's own (--found) and hand layers in a folder of its own
+"""A bake solves again only the height windows whose problem, solving code or files moved: heights_step.main() run on a small made-up map, each run in
+a scratch folder of its own as bake/release.sh makes one, the two trial passes and the real one in one process. The run is the bake's own up to the windows and
+through them (land_compile, read_stage, fit_stage with arda_cache.prepared, solve_stage, solve_prepare, window_solve, window_pieces,
+Regions, the store, the forked workers, the process's reads), on a found layer of the test's own and hand layers in a folder of its own
 (hand_layer_files.OVERLAYS). One thing is a small stand-in: what an Arda entry holds (arda_cache.make and make_pictures need the ME-DEM heightmap and
 the ME-GIS shapefiles) is a slope."""
 import copy
@@ -25,11 +25,11 @@ ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
 from bake.surface import land_world
-from bake.inputs import sky
+from bake.inputs import sky, spaces
 from bake.room_rules import settle_input
 from bake.land import solve_regions
 from bake.land import arda_cache
-from bake.land import fit_stage, land_stage, read_stage, solve_prepare, solve_stage
+from bake.land import fit_stage, heights_step, land_stage, read_stage, solve_prepare, solve_stage
 from bake.land.land_lay import SMALL_METRES
 from bake.land.warp import DEM_LEFT, DEM_TOP
 from bake.land.window_pieces import value_bytes
@@ -37,12 +37,11 @@ from bake.sockets import gem_nodes, socket_bed
 from bake.shared import hand_layer_files
 from bake.shared import code_ran, common, piece_runner, reads  # noqa: E402
 from bake.shared.store import ENV as STORE_ENV, Store  # noqa: E402
-from bake import world_bake  # noqa: E402
 
 ROOMS = 60
 PASSES = ("trial-a", "trial-b", "real")
 WORD_LISTS, RECIPE = "checkout/data/vocab/", "checkout/data/world/bake.json"
-PREPARING = ("bake/sockets/", "bake/side_plan/", "bake/world_bake.py", "bake/land/solve_prepare.py", "bake/land/solve_stage.py",
+PREPARING = ("bake/sockets/", "bake/side_plan/", "bake/world_bake.py", "bake/land/heights_step.py", "bake/land/solve_prepare.py", "bake/land/solve_stage.py",
              "bake/land/solve_regions.py", "bake/land/window_pieces.py", "bake/inputs/spaces.py", "bake/shared/found_layer.py")
 
 
@@ -108,7 +107,7 @@ class Fixture:
         write_json(os.path.join(cls.overlays, "heights_hand.json"), {"statements": cls.statements})
         shutil.copy(hand_layer_files.path_of("land"), os.path.join(cls.overlays, "land_hand.json"))
         reading_land = os.path.join(cls.overlays, "readings_land.json.gz")
-        cls.real_begun, cls.real_main = staticmethod(solve_regions.begun), world_bake.main
+        cls.real_begun, cls.real_main = staticmethod(solve_regions.begun), staticmethod(heights_step.main)
         for patch in (mock.patch.dict(os.environ, {"MUME_CACHE": os.path.join(home, "cache"), STORE_ENV: os.path.join(home, "pieces.sqlite"),
                                                    "SCRATCH": cls.scratch, "MUME_BAKE_ARDA_CACHE": "on"}),
                       mock.patch.object(land_world, "load", partial(land_world.load, readings_dir=cls.overlays)),
@@ -116,8 +115,9 @@ class Fixture:
                       mock.patch.object(land_world, "CEILINGS", os.path.join(cls.overlays, "readings_ceilings.json")),
                       mock.patch.object(land_world, "PLACES", os.path.join(cls.overlays, "readings_places.json")),
                       mock.patch.object(arda_cache, "make", make), mock.patch.object(arda_cache, "make_pictures", make_pictures),
-                      mock.patch.object(solve_regions, "begun", cls.begun), mock.patch.object(world_bake, "main", cls.main),
-                      mock.patch.object(world_bake, "log", lambda *a: None), mock.patch.object(arda_cache, "log", lambda *a: None),
+                      mock.patch.object(solve_regions, "begun", cls.begun), mock.patch.object(heights_step, "trial", cls.trial),
+                      mock.patch.object(heights_step, "log", lambda *a: None), mock.patch.object(solve_prepare, "_readings", lambda *a: None),
+                      mock.patch.object(arda_cache, "log", lambda *a: None),
                       *(mock.patch.object(stage, "log", lambda *a: None) for stage in (read_stage, fit_stage, solve_stage, solve_prepare, land_stage, common)),
                       mock.patch.object(hand_layer_files, "OVERLAYS", cls.overlays),
                       mock.patch.object(gem_nodes, "socket_bed", types.SimpleNamespace(
@@ -146,20 +146,26 @@ class Fixture:
         regions = cls.real_begun(ctx, rooms, body, prepare, completed)
         results = regions.take()
         regions.store.close()
-        if ctx.args.story_shifts_out:
-            write_json(ctx.args.story_shifts_out, {"shifts": {"1": 0.25 * (1 + len(cls.seen))}})
-        cls.seen.append((solve_regions.step_of(ctx.args), regions, results))
+        cls.seen.append((solve_regions.step_of(ctx.pass_name), regions, results))
         raise WindowsBegun()
 
     @classmethod
-    def main(cls, argv=None):
+    def trial(cls, args, objects, settle, pass_name, shifts):
+        try:
+            heights_step.solved(args, objects, settle, pass_name, shifts)
+        except WindowsBegun:
+            return {"1": 0.25 * len(cls.seen)}
+        raise AssertionError("the pass %s ended without its windows" % pass_name)
+
+    @classmethod
+    def main(cls, argv):
         try:
             return cls.real_main(argv)
         except WindowsBegun:
             return 0
 
     @classmethod
-    def bake(cls, story_cache="off", passes=PASSES, extra=()):
+    def bake(cls, call_cache="off", passes=PASSES):
         """One bake as a process of its own would run it: a new scratch folder, nothing held in memory, the reads from the start."""
         work = tempfile.mkdtemp(prefix="release-bake.", dir=cls.scratch)
         found = os.path.join(work, "found.json")
@@ -178,19 +184,18 @@ class Fixture:
         finally:
             store.close()
         write_json(found, cls.found)
-        argv = ["--map", cls.map, "--arda", cls.arda, "--found", found, "--story-passes", str(len(PASSES)),
-                "--tile-pieces", "--areas", "none",
-                "--readings", "off", "--story-cache", story_cache, "--out", os.path.join(work, "land"), *extra]
+        argv = ["--map", cls.map, "--arda", cls.arda, "--out", os.path.join(work, "land")]
         arda_cache._MEMORY.clear()
         cls.seen = []
         process_reads = reads.start()
         try:
-            with mock.patch.object(sky, "stamp", partial(sky.stamp, found_path=found)):
-                code = world_bake.main(argv)
+            with mock.patch.object(sky, "stamp", partial(sky.stamp, found_path=found)), mock.patch.object(read_stage, "FOUND_PATH", found), \
+                    mock.patch.object(spaces, "FOUND_PATH", found), mock.patch.dict(os.environ, {"MUME_BAKE_CALL_CACHE": call_cache}):
+                code = cls.main(argv)
         finally:
             reads.stop(process_reads)
             shutil.rmtree(work)
-        if code or [step for step, _, _ in cls.seen] != ["solve_regions.land." + name for name in passes]:
+        if code or [step for step, _, _ in cls.seen] != ["solve_regions.heights." + name for name in passes]:
             raise AssertionError("the bake ended with %r after the passes %r" % (code, [step for step, _, _ in cls.seen]))
         return {step.rsplit(".", 1)[1]: (regions, results) for step, regions, results in cls.seen}
 
@@ -206,7 +211,7 @@ class Fixture:
         try:
             tx = store.reader()
             for name in PASSES:
-                step = "solve_regions.land." + name
+                step = "solve_regions.heights." + name
                 kind = solve_regions.kind_of(step)
                 held = {key: pickle.loads(tx.get_bytes(kind, key)) for key in tx.keys(kind)}
                 out[name] = {key: (piece, code_ran.load(tx, step, piece["code_set"])) for key, piece in held.items()}
@@ -219,7 +224,7 @@ class Fixture:
         store = Store(os.environ[STORE_ENV])
         try:
             tx = store.reader()
-            kinds = [kind for name in PASSES for kind in (solve_regions.kind_of("solve_regions.land." + name), "solve_regions.land.%s.code" % name)]
+            kinds = [kind for name in PASSES for kind in (solve_regions.kind_of("solve_regions.heights." + name), "solve_regions.heights.%s.code" % name)]
             return {(kind, key): tx.get_bytes(kind, key) for kind in kinds for key in tx.keys(kind)}
         finally:
             store.close()
@@ -324,8 +329,8 @@ class Replay(Fixture, unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.start()
-        cls.cold = cls.bake(story_cache="")
-        cls.warm = cls.bake(story_cache="", passes=("real",))
+        cls.cold = cls.bake(call_cache="on")
+        cls.warm = cls.bake(call_cache="on", passes=("real",))
 
     def test_the_cold_bake_solves_and_the_replay_solves_nothing(self):
         self.assertEqual(self.cold["real"][0].solving, self.cold["real"][0].blocks)
