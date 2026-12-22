@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "lines of the bake's code and declared kinds of steps 7, 7k, 8 and 8t before and after; the files of the next bake equal but for what other branches explain"}
 topic_plan: "self"
 fast_check: "tests/test_step_folders.py"
 deep_check: "rehearsal bake and the next normal bake"
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+stage: "in-progress"
+branch: "perf/180-no-portal-shortcut-1222"
+worktree: "mume3d-farview"
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-farview", "branch": "perf/180-no-portal-shortcut-1222", "started": "2026-12-22T06:06:10Z"}
 ---
 
 # PERF.180 — The bake's shortcut for one moved portal goes: about 900 lines that no release bake used
