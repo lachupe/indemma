@@ -147,6 +147,7 @@ class LandQueueOrderTest(unittest.TestCase):
             BAKE_LOCK=str(self.storage / "bake.lock"),
             GODOT_SLOT_DIR=str(self.slots_dir),
             GODOT_SLOT_POLL="0.05",
+            GODOT_SLOT_GB="0",
             LAND_TURN_DIR=str(self.turn_dir),
             LAND_TURN_POLL="0.05",
             WORKTREE_READY_SKIP="1",

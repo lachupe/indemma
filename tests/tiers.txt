@@ -282,6 +282,7 @@ overlay_layers_smoke fast
 lift_put_smoke fast
 space_shell_smoke map
 catacomb_entrance_smoke map
+room_entrances_smoke map
 smial_roofs_smoke map
 readings_places_smoke map
 console_lines_smoke map
@@ -800,3 +801,4 @@ frame_shore_smoke fast
 house_furniture_smoke fast
 house_roof_detail_smoke fast
 client_scripts_smoke fast
+crowd_wells_smoke fast
