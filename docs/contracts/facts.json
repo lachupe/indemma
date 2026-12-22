@@ -5595,7 +5595,8 @@
    "record": "",
    "readers": [
     "src/runtime/hud/inventory_model.gd",
-    "src/runtime/hud/trade_windows.gd"
+    "src/runtime/hud/trade_windows.gd",
+    "src/runtime/hud/fixture_verbs.gd"
    ],
    "mirrors": [],
    "forbid": [
