@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "cover_plan_smoke checks that drawn leaves carry only neutral tones and the material the colour"
 deep_check: "graphics_settings_smoke, barrier_preload_smoke, gpu_readback_smoke and meshy_looks_smoke build the plants on each preset"
 implementers: ["Vegetation", "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24"]
-stage: "in-progress"
-branch: "fix/lime-bushes-1222"
+stage: "handed-over"
+branch: "fix/lime-bushes-1222@0fd216aff3"
 worktree: "mume3d-lime"
-assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-lime", "branch": "fix/lime-bushes-1222", "started": "2026-12-22T00:43:46Z"}
+stage_note: "Pictures seen and good; lands in the coordinator's no-bake package after the 13:00 bake"
+assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-lime", "branch": "fix/lime-bushes-1222@0fd216aff3", "started": "2026-12-22T08:14:55Z"}
 ---
 
 # FIX.1414 — Bushes and hedges draw bright lime beside near-black trees: the drawn leaves carry a saturated green the room's muting never reaches
