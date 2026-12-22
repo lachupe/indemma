@@ -1,14 +1,14 @@
 ---
 id: "FIX.361"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "protocol"
 renamed_from: []
 owner: "unassigned"
 landed: "6376a6786cdd 2026-12-17"
-stage: "shots"
-stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+implementers: ["mume-bf (db542ac0-5eb8-5e4d-b6e7-e5644d9a611e)"]
+review: {"reviewer": "Orga reviewer subsession 2026-12-22 (Claude)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "7fa7b7a97e", "verdict": "land", "check": ["test_social_lines.py"], "source": "<storage>/orga-audit-1221/review-30.md", "landed": "6376a6786cdd 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.361 — No test keeps the mapper's social lines in step with data/socials/socials.json
@@ -52,3 +52,14 @@ Blockers / unverified: none
 ## Independent review
 
 Reviewer: a fresh reviewer, 2026-12-17. Judged SHA: 6376a6786c. That is the landed commit. Verdict: LAND. Original: <storage>/ticket-analysis-1216/oldbugs-3-review.md.
+
+## Independent review 2026-12-22 · 7fa7b7a97e · Orga reviewer subsession 2026-12-22 (Claude)
+
+- reviewer: Orga reviewer subsession 2026-12-22 (Claude)
+- model: claude-opus-5-6
+- day: 2026-12-22
+- sha: 7fa7b7a97e
+- verdict: land
+- check: test_social_lines.py
+- source: <storage>/orga-audit-1221/review-30.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
