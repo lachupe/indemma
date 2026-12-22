@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Goal and acceptance
+
+Outcome: when a repair is merged into a stopped package, the preflight asks again only the parts whose inputs moved. Measured in bake1300 (<storage>/packages/bake1300/steps.log): five preflights, four of them whole, 33 to 35 minutes each. bake1300 merged its last repair (three files: step_folders.py, release.sh, one test) at 16:53 and asked 697 Python modules, the side probe, the rehearsal bake and 26 map edit files again. Today only the rehearsal bake knows a tree that passed. In scope: the parts of tools/preflight.sh (Python modules, map-bound files, map edit files, input guards, side probe) and the phases sync, specs, found, bands of tools/land_package.sh, which all start again when the merge brings a commit. Acceptance: a part is left out only on a proof that nothing it read has moved, never by a list kept by hand; a red or cut-off part is always asked again; the log says for every part 'asked' or 'held from HH:MM'; a repair that touches no map edit file and no layout code asks for no layout; a changed test module or a file it read asks that module again. Tests with a made-up tree for each. BAKE.158 makes one map question of the many; this ticket leaves out the repeats.
