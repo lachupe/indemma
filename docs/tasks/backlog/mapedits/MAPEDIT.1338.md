@@ -5,14 +5,9 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits batch processing"
+owner: "unassigned"
 request_id: "b0348d768d82289d882fe09efe722244"
 requested_at: "2026-12-01T21:30:56Z"
-stage: "in-progress"
-branch: "mapedit/1221-pkg-1221"
-worktree: "mume3d-me1221pkg"
-stage_note: "Map-edit package 2026-12-21: edit written and reviewed, applied after 0.3.0, rides in the next shared bake"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221", "started": "2026-12-21T21:59:25Z"}
 ---
 
 # MAPEDIT.1338 — the fence south should cover the WHOLE side. The room must be like 0.5 - 1 m HIGHER and not covered 
