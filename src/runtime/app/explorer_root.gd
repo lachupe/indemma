@@ -226,6 +226,11 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	link_session.discovery = explorer.discovery
 	link_session.camera_controller = explorer.camera_controller
 	link_session.profiles_controller = explorer.profiles_controller
+	explorer.inspector.root = explorer
+	explorer.inspector.error_ring = explorer.error_ring
+	explorer.inspector_attach.root = explorer
+	explorer.inspector_attach.session_controller = explorer.session_controller
+	explorer.inspector_attach.commands = explorer.commands
 	var map: Contexts.MapContext = explorer.contexts.map
 	map.host_map_path = func() -> String: return explorer.map_path
 	map.host_overlay_path = func() -> String: return explorer.overlay_path

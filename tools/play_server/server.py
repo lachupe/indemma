@@ -12,18 +12,20 @@ import time
 
 from bake.shared import paths
 from tools import play_story
-from tools.play_server import attendance, stand_in, wire
+from tools.play_server import attendance, joined, stand_in, wire
 from tools.play_server.reactions import Reactions
 from tools.play_server.relay import Relay
 
 ROOT = paths.ROOT
 WORLDS = ("stand-in", "mume")
+JOINED = "joined"
 IDLE_S = 1800
 CLIENT_LIMIT_S = 900
 READY_S = 3600
+CALL_S = 60
 COMMAND_S = 240
 LINE_LIMIT = 1 << 26
-READING = ("state", "look", "engine", "log", "read", "reads", "placed", "lands", "is", "isnt", "has", "above", "buttons", "windows", "find", "shot", "wait", "follow", "unfollow")
+READING = ("state", "look", "engine", "log", "read", "reads", "placed", "lands", "is", "isnt", "has", "above", "buttons", "windows", "find", "shot", "wait", "follow", "unfollow", "about", "errors", "frames", "dialogs", "story", "moment", "save", "rooms")
 NOBODY = "nobody attends: the player types `tools/play_server.py attend --character=NAME` in their own terminal first"
 
 
@@ -40,13 +42,13 @@ class PlayServer:
         self.name, self.folder, self.pictures, self.size, self.client = name, folder, pictures, size, client
         self.world = world
         self.login_file = login_file
-        self.token = secrets.token_hex(16)
+        self.token, self.answer_token = secrets.token_hex(16), secrets.token_hex(16)
         self.record = wire.Record(os.path.join(folder, "wire.jsonl"))
-        self.upstream = upstream or (Relay(session=name) if world == "mume" else stand_in.StandIn(os.path.join(ROOT, "data", "map")))
+        self.upstream = upstream or (Relay(session=name) if world == "mume" else joined.Joined(self.token) if world == JOINED else stand_in.StandIn(os.path.join(ROOT, "data", "map")))
         self.process, self.driver, self.waiting, self.number = None, None, {}, 0
         self.ready, self.stopped = asyncio.Event(), asyncio.Event()
         self.problem = ""
-        self.reactions = Reactions(live=world == "mume")
+        self.reactions = Reactions(live=world != "stand-in")
         self.heard, self.last_heard = {}, 0
         self.record.listener = self.hear
         self.mark, self.touched, self.asked_to_end = 0, time.monotonic(), False
@@ -64,9 +66,22 @@ class PlayServer:
         os.chmod(path, 0o600)
         self.game_port = self.game.sockets[0].getsockname()[1]
         self.drive_port = self.drive.sockets[0].getsockname()[1]
-        if self.client:
+        if self.world == JOINED:
+            try:
+                joined.call(self.drive_port, self.token, self.answer_token)
+            except OSError:
+                joined.take_back(self.token)
+                raise
+            self.spawn(self.watch_call())
+        elif self.client:
             await self.launch()
         self.spawn(self.watch_idle())
+
+    async def watch_call(self):
+        await asyncio.sleep(CALL_S)
+        if not self.ready.is_set():
+            self.record.add("server", {"stopped": "no game took the call within %d s" % CALL_S})
+            await self.stop()
 
     def spawn(self, work):
         task = asyncio.create_task(work)
@@ -87,6 +102,13 @@ class PlayServer:
         self.record.add("reaction", {"reaction": name, **answer})
 
     def flowed(self, told):
+        who = told.pop("from", "core")
+        told.pop("n", None)
+        told.pop("t", None)
+        if who in ("client", "frame") or self.world == JOINED:
+            if who != "client" or self.world == JOINED:
+                self.record.add(who, told)
+            return
         if not told.get("package"):
             self.record.add("core" if "why" in told else "engine", told)
             return
@@ -163,7 +185,13 @@ class PlayServer:
             hello = json.loads(await reader.readline() or b"{}")
             if not isinstance(hello, dict) or not secrets.compare_digest(str(hello.get("token", "")), self.token):
                 return
+            if self.driver is not None:
+                return
             self.driver = writer
+            if self.world == JOINED:
+                joined.take_back(self.token)
+                writer.write(self.answer_token.encode("ascii") + b"\n")
+                await writer.drain()
             while True:
                 line = await reader.readline()
                 if not line:
@@ -182,6 +210,12 @@ class PlayServer:
         except (ConnectionError, ValueError):
             return
         finally:
+            if self.driver is writer and self.world == JOINED:
+                self.record.add("server", {"game": "left"})
+                self.driver = None
+                for future in self.waiting.values():
+                    if not future.done():
+                        future.set_result({"ok": False, "error": "the game ended the visit"})
             writer.close()
 
     async def on_control(self, reader, writer):
@@ -266,6 +300,8 @@ class PlayServer:
             await self.wait_until_ready(int(rest) if rest.isdigit() else READY_S)
             return {}
         present = self.present()
+        if word in ("login", "enter") and self.world == JOINED:
+            raise PlayError("the player logs in, not a session that joined their game")
         if word in ("login", "enter") and self.world == "mume" and present is None:
             raise PlayError(NOBODY)
         async with self.turn:
@@ -295,9 +331,10 @@ class PlayServer:
         try:
             await asyncio.wait_for(self.ready.wait(), seconds)
         except TimeoutError:
-            raise PlayError("the client was not ready within %d s: %s" % (seconds, self.last_client_line())) from None
+            raise PlayError("no game took the call within %d s: is one running with the developer options on?" % seconds if self.world == JOINED else
+                            "the client was not ready within %d s: %s" % (seconds, self.last_client_line())) from None
         if self.driver is None:
-            raise PlayError("the client is not running: %s" % self.last_client_line())
+            raise PlayError("the game ended the visit" if self.world == JOINED else "the client is not running: %s" % self.last_client_line())
         if self.problem:
             raise PlayError(self.problem)
 
@@ -322,7 +359,7 @@ class PlayServer:
     async def drive_client(self, word, rest):
         await self.wait_until_ready(READY_S)
         if word == "shot":
-            if not self.pictures:
+            if not self.pictures and self.world != JOINED:
                 raise PlayError("this session draws nothing: start it with --pictures")
             if not re.fullmatch(r"[A-Za-z0-9_-]{1,60}", rest):
                 raise PlayError("shot NAME: letters, digits, - and _")
