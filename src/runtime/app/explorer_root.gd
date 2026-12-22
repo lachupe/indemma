@@ -15,11 +15,11 @@ static func add_features(explorer: MapExplorer) -> void:
 	var keepers: NotableMobsScript = NotableMobsScript.new()
 	explorer.keepers = keepers
 	explorer.add_feature(keepers)
-	explorer.add_feature(explorer.contexts.ui.sound)
 	var sound: SoundEngine = explorer.contexts.ui.sound
 	var reactions: Reactions = explorer.commands.engine.reactions
-	sound.notes.bind(explorer.commands.engine.fates)
 	sound.catalogue().reactions = reactions
+	explorer.add_feature(sound)
+	sound.notes.bind(explorer.commands.engine.fates)
 	reactions.rang.connect(sound.notice)
 	explorer.add_feature(preload("res://src/runtime/features/fight_hooks.gd").new())
 	explorer.thing_card.containers = preload("res://src/runtime/features/container_view.gd").new()

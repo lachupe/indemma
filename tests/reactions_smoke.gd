@@ -43,6 +43,7 @@ func said() -> String:
 
 func run() -> void:
 	shipped_values()
+	before_binding()
 	overrides()
 	switched_off()
 	layers_of_rows()
@@ -95,6 +96,29 @@ func shipped_values() -> void:
 	for id: String in seen:
 		var sound: String = made.sound_of(id)
 		check(sound.is_empty() or catalogue.heard_on(id) == sound, "a sound the catalogue has: %s %s" % [id, sound])
+
+func before_binding() -> void:
+	var hud := Hud.new()
+	root.add_child(hud)
+	var feed := CommsFeed.new()
+	root.add_child(feed)
+	var catalogue: SoundCatalogue = SoundCatalogue.shipped()
+	var zones := ZoneController.new(null, ZoneBook.load_from())
+	check(hud.notices.reactions == hud.reactions and hud.messages.reactions == hud.reactions, "a HUD hands its one table on")
+	for table_now: Reactions in [hud.reactions, feed.reactions, catalogue.reactions, zones.unbound]:
+		check(table_now.waits, "an owner made reads no rules before it is asked")
+	check(hud.reactions.home_of("comm.tell") == "comms" and hud.reactions.home_of("t.g2") == "log", "asked unbound, it knows the shipped places")
+	check(feed.reactions.answer("comm.say").zone == "comms" and catalogue.heard_on("blow.hit.slash") == "fight.hit.slash"
+		and zones.unbound.answer("map.zone.found").zone == "card", "as every owner does")
+	var made: CommandEngine = engine()
+	typed(made, "#reaction comm.tell zone=toast")
+	hud.bind_reactions(made.reactions, null, feed)
+	check(hud.notices.reactions == made.reactions and hud.messages.reactions == made.reactions and feed.reactions == made.reactions,
+		"bound, all ask the engine's")
+	check(hud.reactions.answer("comm.tell").zone == "toast" and hud.reactions.home_of("comm.tell") == "comms", "a moved line keeps its home")
+	hud.queue_free()
+	feed.queue_free()
+	zones.notice.free()
 
 func overrides() -> void:
 	var made: CommandEngine = engine()

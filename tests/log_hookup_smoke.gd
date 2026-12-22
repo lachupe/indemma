@@ -64,6 +64,9 @@ func log_line(seq: int, plain: String, rule: String, route: String = "log") -> v
 
 func moved_lines() -> void:
 	var rules: CommandEngine = app.commands.engine
+	for owner_table: Reactions in [app.hud.reactions, app.hud.notices.reactions, app.hud.messages.reactions, app.readers.comms_feed.reactions,
+			app.contexts.ui.sound.catalogue().reactions]:
+		check(owner_table == rules.reactions, "every owner asks the engine's table")
 	var seq: int = 100
 	log_line(seq, "Omen shipped.", "d.t.g2")
 	only_in(["log"], "Omen shipped.")
