@@ -162,3 +162,7 @@ The block fits; 3233 comes to (197,-76), one cell south of 1940. Of two layouts 
 - remaining: Pictures after the bake at 1940 and 3233, 3248, 17330 and the rooms named in the layout note
 - source: arch: storage/mapedit-batch/1221/bake1300-fix/REVIEW.md
 - recorded_by: c6c9811a-82aa-45a9-bad3-5069b77dd55f
+
+## Bake 2026-12-22, two repairs
+
+Step 7y stopped on 3248: 17330 Inside of an Ancient Tree kept its map cell when its house moved and lay on the hilltop. fix/bake1300-two-heights-1222 @ b38fc745f3: a house's inside rooms follow its moved front room (17330, 17336, 3304), and a cave mouth's face is judged on the stored land (118049 south). Land check green on step 5's output. Left, found by the review: solve_stage.py takes main_body() before held() moves the rooms, so 17336 and 3304 get no solved floor of their own; their front rooms 3273 and 3275 stand at 6.20 and 5.70. Look at both houses in the pictures.
