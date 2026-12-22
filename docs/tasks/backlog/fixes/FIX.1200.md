@@ -14,6 +14,7 @@ implementers: ["2691da9c-74d4-4681-98fd-2d00a39d7eb3", "fix-1008-wtf-pack"]
 landed: "25a9a192a484 2026-12-20"
 stage: "shots"
 stage_note: "Verifier \u00b7 visual \u00b7 110713 shows a ladder beside the pier, no stair well under it into the water \u00b7 capture --queue"
+requests: ["MAPEDIT.1409"]
 ---
 
 # FIX.1200 — A pier's way down is the ladder its words name beside the deck, never a stair well hanging under it into the water
@@ -96,3 +97,7 @@ after); way tests (test_way_kinds, test_way_placement, test_land_ways, test_way_
 test_vertical_ways_census, test_fact_owners, test_cut_off_ways, test_story_storey_ways: 132 OK); quick_gate on the branch.
 Not measured: how many other one-way vertical pairs change; the landing bake's way diff shows it.
 Needs the landing package's bake. Then 110713: the ladder past the pier's west end, no stairs.
+
+## Request link 2026-12-22
+
+the user's report about this pier is the ticket's request (requests MAPEDIT.1409)
