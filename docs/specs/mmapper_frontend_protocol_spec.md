@@ -1720,7 +1720,8 @@ sent empty:
   cast's ring (the user, 2026-12-05). The player's own end is the first prompt after its start,
   as for a cast (`done`, `actor` `you`, empty `text`), but for `focus`, whose middle lines come with prompts. A lost
   concentration ("Argh! You cannot concentrate any more...") during a skill is that skill `broken`, not a cast. Somebody
-  else's end is told only where the table has one.
+  else's end is told only where the table has one. A line that names nobody and is not the player's own rite comes
+  without `actor`: a client draws it on nobody.
 
   | `detail` | `started` | `broken` (and others' `done`) |
   |---|---|---|
@@ -1737,7 +1738,7 @@ sent empty:
   | `pyre` | You gather wood and prepare a pyre. ; X gathers wood and prepares a pyre. | (`done`: Flames rise quickly as X sets fire to the corpse.) |
   | `crush`, `mix` | You start crushing the plant. ; You start mixing the contents of a herbal kit. ; and X's | You stop mixing the contents of a herbal kit. |
   | `push` | You put all your weight against the rock, trying to open it. ; You try to help the rock open. ; and X's | |
-  | `corrupt` | With a powerful magical gesture, ... ; X makes a powerful magical gesture. `step`: `aura`, `resist`, `lightning`, `contest` | (`done`: With a thundering noise, a mithril circlet is twisted into ... ; X cackles as ...) |
+  | `corrupt` | With a powerful magical gesture, ... `step` (X's first told is `lightning`: the gesture opens a focus too): `aura`, `resist`, `lightning`, `contest` | (`done`: With a thundering noise, a mithril circlet is twisted into ... ; X cackles as ...) |
   | `focus` | A nucleus of pure energy coalesces in front of you... `step`: `collapse`, `light` | (`done`: You extract the matter from the Void and create your focus.) |
   | `backstab` | (kind `backstab`, `attempt`) | (`done` at a prompt that brought no result: the victim left) |
   | `busy` | no line: the player's own spinner turned 8 times (2 s) with no prompt, no cast, no skill above and no `shoot` or `load` command under way | |

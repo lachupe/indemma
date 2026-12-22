@@ -722,6 +722,7 @@ func on_cast(event: Dictionary) -> void:
 		"started":
 			if own:
 				_strained = CombatFeed.strained(event)
+			acts.give_way(view)
 			view.set_casting(true)
 			_casts[key] = [view, clock.call() + CastRing.CAST_TIMEOUT]
 			start_ring(view)

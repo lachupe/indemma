@@ -273,7 +273,7 @@ var ground_view: MapRoomView = null
 ## Who fights whom by the text before Room.Chars says so (hint_engaged()): id to the room's id of
 ## the other, or RoomChars.PLAYER. Room.Chars' `fighting` wins as soon as it names anyone.
 var _hint_foe: Dictionary[int, int] = {}
-var _kept: Dictionary[int, bool] = {}
+var _kept: Dictionary[int, int] = {}
 ## Until when (msec) changes to the keepers' spots are walked rather than put (set_spots()): just
 ## after the room was laid out again for the other view (relay_view()).
 var _walk_until: int = 0
@@ -1571,10 +1571,16 @@ func face_foe(id: int) -> void:
 
 func keep_still(id: int) -> void:
 	if views.has(id):
-		_kept[id] = true
+		_kept[id] = int(_kept.get(id, 0)) + 1
 
 func let_go(id: int) -> void:
-	if not _kept.erase(id) or not views.has(id) or _dead.has(id) or views[id].is_down():
+	if not _kept.has(id):
+		return
+	_kept[id] -= 1
+	if _kept[id] > 0:
+		return
+	_kept.erase(id)
+	if not views.has(id) or _dead.has(id) or views[id].is_down():
 		return
 	var view: EntityView = views[id]
 	if view.saddle.mount != null or view == own_mount_view():

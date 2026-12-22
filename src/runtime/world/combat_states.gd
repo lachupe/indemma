@@ -230,7 +230,8 @@ static func on_backstab(dir: CombatDirector, event: Dictionary) -> void:
 	var target_name: String = str(event.get("target", ""))
 	if target_name.is_empty():
 		target_name = "you"
-	dir.acts.on_stab(dir.figure(attacker_name, target_name), dir.figure(target_name, attacker_name),
+	var attacker: EntityView = dir.figure(attacker_name, target_name)
+	dir.acts.on_stab(attacker, dir.acts.stabbed_by(attacker, target_name, dir.figure(target_name, attacker_name)),
 		dir.figure_id_of(attacker_name, target_name))
 
 static func on_backstab_setup(dir: CombatDirector, phase: String, attacker: String, target: String, event: Dictionary) -> void:
@@ -245,7 +246,9 @@ static func on_backstab_setup(dir: CombatDirector, phase: String, attacker: Stri
 		"failed":
 			var detail: String = str(event.get("detail", ""))
 			if detail in SkillActs.UNHURT:
-				dir.acts.on_stab(dir.figure(attacker, target), dir.figure(target, attacker), dir.figure_id_of(attacker, target), detail)
+				var stabber: EntityView = dir.figure(attacker, target)
+				dir.acts.on_stab(stabber, dir.acts.stabbed_by(stabber, target, dir.figure(target, attacker)),
+					dir.figure_id_of(attacker, target), detail)
 				return
 			dir.acts.on_noticed(detail)
 			CombatBlows.say(dir, dir.actor, "Caught" if detail == "caught" else "Noticed", CombatDirector.INCOMING)

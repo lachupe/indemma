@@ -236,8 +236,9 @@ func receive(_package: String, payload: Variant) -> void:
 				_: unrouted += 1
 		Protocol.COMBAT_KIND_SKILL:
 			match phase:
-				"started", "step", "done", "broken": skill.emit(phase, actor if not actor.is_empty() else "you",
-					str(event.get("detail", "")), event)
+				"started", "step", "done", "broken":
+					if not actor.is_empty():
+						skill.emit(phase, actor, str(event.get("detail", "")), event)
 				_: unrouted += 1
 		_: unrouted += 1
 

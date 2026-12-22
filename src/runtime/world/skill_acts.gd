@@ -31,6 +31,7 @@ class Act:
 	var facing: Vector3 = Vector3.ZERO
 	var away: bool = false
 	var victim: EntityView = null
+	var victim_name: String = ""
 	var kept: int = -1
 	var beat: Dictionary = {}
 	var next_fx: float = INF
@@ -233,6 +234,7 @@ func on_stalk(attacker_name: String, target_name: String) -> void:
 	if victim == null or victim == attacker:
 		return
 	act.victim = victim
+	act.victim_name = RoomOccupants.who(dir.occupants.mob_of(dir.occupants.id_of(victim))) if dir.occupants != null else ""
 	if not can_travel(attacker):
 		return
 	act.away = true
@@ -264,6 +266,12 @@ static func arc_behind(from: Vector3, victim: Vector3, ahead: Vector3, reach: fl
 		points.append(victim + Vector3(sin(start + turn * share), 0.0, cos(start + turn * share)) * out)
 	return points
 
+func stabbed_by(attacker: EntityView, target_name: String, found: EntityView) -> EntityView:
+	var act: Act = act_of(attacker)
+	if act == null or act.skill != BACKSTAB or act.victim_here() == null or act.victim_name.is_empty():
+		return found
+	return act.victim if act.victim_name == RoomOccupants.match_name(target_name) else found
+
 func on_stab(attacker: EntityView, victim: EntityView, attacker_id: int, unhurt: String = "") -> void:
 	var wait: float = 0.0
 	var act: Act = null
@@ -281,6 +289,9 @@ func on_stab(attacker: EntityView, victim: EntityView, attacker_id: int, unhurt:
 				wait = RUSH_SECONDS
 		act.until = _now() + wait + LATE_SECONDS + STAY_SECONDS
 		_keep(act, victim)
+	elif attacker != null and skill_of(attacker) == BACKSTAB:
+		act = act_of(attacker)
+		act.until = _now() + LATE_SECONDS + STAY_SECONDS
 	if victim != null and unhurt.is_empty():
 		var lead: float = attacker.actions.impact_seconds("stab") if attacker != null else 0.0
 		_falls[victim.get_instance_id()] = _now() + wait + lead + FALL_DELAY
@@ -443,6 +454,11 @@ func end(view: EntityView) -> void:
 	var act: Act = act_of(view)
 	if act != null:
 		_drop(act)
+
+func give_way(view: EntityView) -> void:
+	var act: Act = act_of(view)
+	if act != null:
+		_release(act)
 
 func left_room() -> void:
 	_returning = null
