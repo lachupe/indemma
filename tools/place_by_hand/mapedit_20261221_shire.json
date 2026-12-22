@@ -1,0 +1,32 @@
+{
+ "name": "mapedit-20261221-shire",
+ "who": "the user, 2026-11-16 to 2026-12-17 (MAPEDIT.842, MAPEDIT.1414; batch 2026-12-21, shire)",
+ "rooms": [
+  {
+   "room": "map:108027",
+   "frame": "space:a-space-in-the-old-forest-road-2",
+   "at": [
+    555,
+    -74,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.842 (the user, 2026-11-16: \"108027 is a speacial case - this is a hollow trunk and we need a model of hollow trunk lying on the ground and its opened ends in two rooms this and 3w one to the east\"): the trunk's east end 108027 By a Huge, Fallen Oak Trunk one cell north, against Twisting Roots 108020 north of it and Small Hill 108035 east of it, and drawn on the row of the trunk's west end 109115 (0.28 cell off, was 1.28); the layout half only, the log itself is FEAT.657's outside. Undo: drop this line"
+  }
+ ],
+ "spaces": {
+  "space:farthing-lane": {
+   "model": "res://assets/props/meshy-openings/Grown_Arch_Living.glb",
+   "portals": {
+    "map:2423 west": {
+     "look": "model",
+     "evidence": "MAPEDIT.1414 (the user, 2026-12-17: \"Yes, removed. But SOME instance entrance is needed.\"): the way west from Hobbiton Village 2423 into Farthing Lane is a small arch of two living trees grown together (Grown_Arch_Living), after the lane's own words \"Neatly tended hedgerows frame the lane\"; the old village icon the user called ugly on 2026-12-08 stays gone. Undo: look none"
+    }
+   },
+   "evidence": "MAPEDIT.1414 (the user, 2026-12-17: \"Yes, removed. But SOME instance entrance is needed.\"): the lane's way in is a living hedge arch (`model`), no village icon. Undo: drop `model` and set the portal's look to none"
+  }
+ }
+}

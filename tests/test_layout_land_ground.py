@@ -79,6 +79,14 @@ class OnLand(unittest.TestCase):
         self.assertEqual(heights, [HIGH] * 9)
         self.assertEqual(ground_choice.lattice(layout, (16.0 * 80, 0.0), 4.0, 2), [0.0] * 4)
 
+    def test_a_house_model_stands_on_the_land_unless_its_floor_is_stated_built(self):
+        catalogue, layout = self.laid({"a": room("a", 2, 0, "INDOORS"), "b": room("b", 3, 0, "INDOORS")}, owned=[(2, 0), (3, 0)])
+        catalogue.props["house_floors"] = {"a": "res://a.tscn", "b": "res://b.tscn"}
+        layout.places.hand["b"] = {"built_floor": True}
+        self.assertEqual([ground_choice.house(catalogue, layout, r) for r in "ab"], [True, False])
+        self.assertEqual([ground_choice.built(layout, r) for r in "ab"], [False, True])
+        self.assertEqual([ground_choice.land_holds(layout, r) for r in "ab"], [True, False])
+
     def test_a_room_the_land_holds_stands_on_it_unless_built(self):
         _, layout = self.laid({"a": room("a", 2, 0, "FIELD"), "b": room("b", 3, 0, "INDOORS"), "c": room("c", 4, 0, "FIELD")},
                               owned=[(2, 0), (3, 0)])

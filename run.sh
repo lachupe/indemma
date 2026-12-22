@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 source tools/machine.sh   # NICE, SCRATCH (TMPDIR): tools/machine.sh
+source tools/lib/tool_user.sh
 # --quiet (T2): the whole engine log goes to a file, INDEMMA_QUIET_LOGS ($TMPDIR/indemma-quiet) / NAME-TIME-PID.log,
 # and only test_support's verdict lines, the FAILED CHECK and SKIPPED lines and the log's path are shown; when the run
 # fails, also up to 8 of the engine's SCRIPT ERROR / ERROR lines. The exit code is the engine's.
@@ -168,6 +169,9 @@ elif (( test_script )) && [[ -z "${XDG_DATA_HOME:-}" ]]; then
   done
   export XDG_DATA_HOME="$test_users/$$" INDEMMA_OWN_USER=1
 fi
+if [[ -z "${XDG_DATA_HOME:-}" ]] && (( ! test_script )) && draws_as_tool "$@"; then
+  enter_tool_user
+fi
 # Every worktree's tests share that user://, and so the space rules' cache in it, whose key hashes only the rules' own
 # scripts: a test read a result another worktree's code had made (TODO T.15). A test's cache lies in a folder named by
 # the hash of every script and shader under src/ (SpaceRulesLoad.CODE_KEY, about 50 ms); the shader caches stay shared.
@@ -190,16 +194,9 @@ for argument in "$@"; do
     --) break ;;
   esac
 done
-# Everything but the game runs uncapped: the frame cap in the game's user://renderer.cfg (Game > Frame rate cap, 30
-# by default on an integrated GPU) would otherwise slow the tools that share the game's user://. A --max-fps given
-# here comes later and wins.
 # A script or an import is killed after INDEMMA_TIMEOUT seconds (900 by default; 0 for none), and 30 s later for good if
 # it ignores that: Godot 4.7.2 can hang in quit(), and a script without _initialize() never runs at all, and one such
 # run held a session for hours (archive: reviews/2026-10-01-tests-and-process.md (git tag docs-archive-2026-10-21)). Exit 124 means it was timed out.
-# A tool, a capture or an import shares the game's user:// but not its log: Godot would rotate and overwrite
-# user://logs/godot.log, and on 2026-10-01 a capture did so just after the game had died out of memory, so nobody
-# could read why. Their log goes to INDEMMA_TOOL_LOGS (~/.local/share/indemma-tools/logs by default), a file per run,
-# kept a week. A test has its own user:// and keeps its log there; a --log-file given on the command line wins.
 if (( ! game )); then
   log=()
   if (( ! test_script )); then

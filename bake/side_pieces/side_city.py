@@ -12,6 +12,7 @@ import json
 import math
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
+from bake.sockets import waterway
 CITY_TERRAIN = "CITY"
 CITY_LANDMARKS = ("settlement", "fortress")
 TOWN_ICONS = ("town", "village")
@@ -180,6 +181,7 @@ def footprints(world, out_dir):
     world["town_cells"] = town_cells(world_io.as_folder(out_dir).meta)
     sockets = ((world_io.surface_of(out_dir) or {}).get("sockets") or {}).get("list") or ()
     world["gem_sides"] = gem_sides(sockets)
+    world["gem_openings"] = waterway.portal_sides(sockets)
     world["gem_rings"] = gem_rings(sockets)
 
 
@@ -207,7 +209,8 @@ def gem_keys(world, edges):
     outside it, and from inside nothing else closes it (93651, Tharbad's sentry box, south onto the Swanfleet cabin's gem: open to the land,
     2026-11-30)."""
     from bake.coarse_plan import plan_world as pw
-    out = set()
+    openings = world.get("gem_openings") or ()
+    out = {e["key"] for e in edges if openings and any((str(e.get(k)), e.get("dir_" + k)) in openings for k in ("a", "b"))}
     gems = world.get("gem_sides") or ()
     if not gems:
         return out

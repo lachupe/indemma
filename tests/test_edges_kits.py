@@ -7,6 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.edges import kit_face  # noqa: E402
+from bake.room_rules.room_facts.catalogue import SIDES  # noqa: E402
 from tests.test_edges_doors import PAIR, way, world  # noqa: E402
 
 KITS = {
@@ -117,6 +118,34 @@ class OneWallASide(MadeUpKits):
         self.assertEqual(record["owned_by"]["room"], "2")
         self.assertTrue(tunnel["inner"])
         self.assertEqual(tunnel["family"], "natural")
+
+    def side_by_a_cave(self, hall, cave, hall_terrain="INDOORS"):
+        step = world(OPEN_PAIR, PAIR, terrain=hall_terrain)
+        patches = {"1": hall, "2": cave}
+        with mock.patch.object(step, "resolve", side_effect=patches.get), mock.patch.object(kit_face, "available", return_value=True), \
+                mock.patch.object(step.layout, "frame_of", return_value="space:under"), \
+                mock.patch.object(kit_face.p, "in_rock", side_effect=lambda held, rid: rid == "2"), \
+                mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": "stone"}):
+            return kit_face.room_face(step, "1", SIDES.index("east"), False)
+
+    def test_a_built_room_beside_a_cave_is_built_as_its_own_words_say(self):
+        for own, across in (("worked", "natural"), ("natural", "worked")):
+            with self.subTest(own=own, across=across):
+                got = self.side_by_a_cave({"masonry": own}, {"masonry": across})
+                self.assertEqual((got["family"], got["cause"]), (own, "cave"))
+
+    def test_a_way_towards_rock_is_never_narrower_than_the_rocks_own(self):
+        rock, hall = "rockpack/arch", wall_kits.kit_file("hall/gate")
+        for narrow, wide, laid in ((1.5, 2.7, rock), (2.7, 2.7, hall), (3.0, 2.7, hall)):
+            with self.subTest(hall=narrow, rock=wide), mock.patch.object(kit_face, "pack_has", return_value=True), \
+                    mock.patch.object(kit_face.doorway_openings, "of", side_effect={hall: {"width": narrow}, rock: {"width": wide}}.get):
+                got = self.worn(side("open", doorway_prop={"kind": "archway"}), {"1": face(kit="hall", cause="cave", **stands(across="natural", walled=True))})
+                self.assertEqual(got["doorway"]["file"], laid)
+                self.assertEqual((got["kit_a"]["family"], got["kit_a"]["kit"]), ("worked", "hall"))
+
+    def test_open_ground_beside_a_cave_meets_the_caves_own_rock(self):
+        got = self.side_by_a_cave({"masonry": "worked"}, {"masonry": "natural"}, hall_terrain="FIELD")
+        self.assertEqual((got["family"], got["cause"]), ("natural", "cave"))
 
     def test_an_explicit_uncut_inside_keeps_rock_on_a_worked_shared_wall(self):
         for walls, source, description, keep in (("earth", "desc", "Cold earthen walls.", True),

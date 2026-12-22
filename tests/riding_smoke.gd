@@ -1,17 +1,17 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # Riders and their mounts: a rider sits on its mount's back and stays there through a move, the two
 # come in and go out together through the same side, the pair keeps one place on the floor, and the
 # player's own mount stands under the player, walks with them, comes along into the next room's Set,
-# is skipped when cycling targets, stumbles when it refuses, and lets the player down again. With a
-# map, the explorer's own step (confirm_room and walk_into) carries the player on the mount, and the
+# is skipped when cycling targets, stumbles when it refuses, and lets the player down again. In the
+# small world, the explorer's own step (confirm_room and walk_into) carries the player on the mount, and the
 # relocation after the player's death gives the figure its pose from Char.Vitals again. MUME's own words
 # (mume_words_checks(), MAPEDIT.1356): the pairs come from the room lines Room.Chars carries as `desc`.
 #
-#   ./run.sh --headless --script tests/riding_smoke.gd [-- --map=/path/to/arda.xml]
+#   ./run.sh --headless --script tests/riding_smoke.gd
 
-const MapSource = preload("res://tests/map_source.gd")
+const SmallWorld = preload("res://tests/small_world.gd")
 
 func _initialize() -> void:
 	# A departure's timer once called into freed occupants (room_occupants_departure.gd): fail on that kind of error.
@@ -26,13 +26,7 @@ func run() -> void:
 	await crowd_checks()
 	await own_mount_checks()
 	await mume_words_checks()
-	var mapped: bool = false
-	for argument: String in OS.get_cmdline_user_args():
-		mapped = mapped or argument.begins_with("--map=")
-	if mapped:
-		await map_checks()
-	else:
-		print("riding smoke: no --map given, the explorer's own step was not checked")
+	await map_checks()
 	print("riding smoke OK")
 	end_test(1 if failed else 0)
 
@@ -337,18 +331,15 @@ func own_mount_checks() -> void:
 	chars.free()
 	await process_frame
 
-## With a map: the explorer's own step carries the player on their mount, and the relocation after
+## In the small world: the explorer's own step carries the player on their mount, and the relocation after
 ## the player's death gives the figure its pose from Char.Vitals again.
 func map_checks() -> void:
-	var map_path: String = MapSource.require()
-	check(not map_path.is_empty(), "the map is there")
 	var app: Node3D = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)
 	await process_frame
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
+	if not await SmallWorld.load_into(self, app):
 		return
 	app.navigator.confirm_room("1", true)
 	for frame: int in range(5):

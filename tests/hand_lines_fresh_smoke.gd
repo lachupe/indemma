@@ -1,7 +1,7 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
 
-const MapSource = preload("res://tests/map_source.gd")
 
 var failed: bool = false
 
@@ -9,7 +9,7 @@ func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	var result: BakedMapLoad.Loaded = MapSource.HeadlessWorld.load(map_path, MapSource.layers(), "")
+	var result: BakedMapLoad.Loaded = open_baked_map(map_path)
 	check(result.error.is_empty(), "the map and the shipped layers lay out: " + result.error)
 	if not result.error.is_empty():
 		end_test(1)

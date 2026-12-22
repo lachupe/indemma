@@ -86,10 +86,11 @@ func mouth_checks(anchor: Dictionary) -> void:
 func deck_ladder_checks() -> void:
 	var deck_anchor: Dictionary = {"at": [3.8, -3.5, 0.0], "facing": 270.0, "size": [1.6, 2.0], "way": "rope_ladder",
 		"placed_by": "ground", "beside_deck": true, "facing_way": "arrow", "drawn_here": false,
-		"ground_way": {"piece": "rope"}, "support": {"kind": "deck", "normal": [1.0, 0.0]}}
+		"ground_way": {"piece": "rope", "deck_ladder": {"base": Vector3(3.8, -0.5, 3.5)}}, "support": {"kind": "deck", "normal": [1.0, 0.0]}}
 	var record: Dictionary = WayRecords.encode("down", deck_anchor)
 	check(record.has(WayRecords.ARRIVE_OFF) and record.has("arrow_off"), "A deck ladder down end records its arrival and arrow on the deck")
 	var back: Dictionary = WayRecords.decode(JSON.parse_string(JSON.stringify(record)), "down")
+	check((back["ground_way"] as Dictionary)["deck_ladder"]["base"] == Vector3(3.8, -0.5, 3.5), "A low deck ladder's base under the water comes back")
 	var arrived: Vector3 = WayShape.in_room("down", back, WayShape.arrive(back))
 	check(absf(arrived.x) < WayShape.deck_width() * 0.5 and is_equal_approx(arrived.z, 3.5),
 		"Arriving up a deck ladder lands inside the bridge deck: %s" % [arrived])

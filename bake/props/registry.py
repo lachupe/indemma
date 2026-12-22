@@ -96,6 +96,16 @@ def drawn_kinds(row):
     return [row['kind']] if 'kind' in row else list(row.get('kinds') or [])
 
 
+def worded_kind(row, text):
+    """The client kind of the row's `by_word` ({client kind: pattern}) the words `text` name first, '' where they name none."""
+    return next((kind for kind, words in row.get('by_word', {}).items() if re.search(r'\b(?:%s)\b' % words, text)), '')
+
+
+def harvested(row, answer):
+    """Whether the reread's `answer` row is the goods (`goods`) of what the reading's `row` says grows (`grows`): the plant is drawn."""
+    return bool(row.get('grows') and answer and answer.get('goods'))
+
+
 def problems(reg, client):
     """Rule violations of the registry itself (not of any reading)."""
     bad = []
@@ -107,6 +117,9 @@ def problems(reg, client):
             kinds = drawn_kinds(row)
             if not kinds or any(k not in client for k in kinds):
                 bad.append('%s: draw names %r, not a kind of rules.json' % (key, kinds))
+            for k in row.get('by_word', {}):
+                if k not in client:
+                    bad.append('%s: by_word names %r, not a kind of rules.json' % (key, k))
             if row.get('builder') not in BUILDERS:
                 bad.append('%s: draw with builder %r' % (key, row.get('builder')))
         elif d == 'alias':

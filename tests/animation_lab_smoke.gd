@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # The animation lab (tools/animation_lab.gd, ./animlab.sh; docs/current/animation-lab.md), headless:

@@ -29,7 +29,7 @@ UNDER = "under"
 FALLS = "falls"
 BRIDGE = "bridge"
 SHORE_BAND = 1.0
-OVERLAYS = ("data/overlays/readings_water.json", "data/overlays/readings.json", "data/world_overlay.json")
+OVERLAYS = ("data/overlays/readings_water.json", "data/overlays/readings.json")
 
 
 def own_class(edge, face):
