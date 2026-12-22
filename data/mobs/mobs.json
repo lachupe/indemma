@@ -5483,6 +5483,12 @@
       ]
      }
     ]
+   },
+   "model": {
+    "archetype": "brigand",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "chief of the stoor village": {
@@ -7214,10 +7220,10 @@
   },
   "dead knight": {
    "model": {
-    "archetype": "undead",
-    "at": "2026-10-06",
+    "archetype": "wraith",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Azure_Crest_Knight_Meshy.glb"
+    "height": 2.0
    },
    "names": [
     "Dead Knight"
@@ -7334,10 +7340,10 @@
   },
   "death knight": {
    "model": {
-    "archetype": "undead",
-    "at": "2026-10-06",
+    "archetype": "wraith",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Azure_Crest_Knight_Meshy.glb"
+    "height": 1.9
    },
    "names": [
     "Death Knight"
@@ -9549,6 +9555,12 @@
       ]
      }
     ]
+   },
+   "model": {
+    "archetype": "construct",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.0
    }
   },
   "dwarven steward": {
@@ -9966,6 +9978,12 @@
       ]
      }
     ]
+   },
+   "model": {
+    "archetype": "wizard",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.85
    }
   },
   "eblees": {
@@ -13929,6 +13947,12 @@
      "race": "logs",
      "side": "logs"
     }
+   },
+   "model": {
+    "archetype": "wizard",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.85
    }
   },
   "experienced dwarven captain": {
@@ -27178,6 +27202,12 @@
       ]
      }
     ]
+   },
+   "model": {
+    "archetype": "brigand",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "mosquito swarm": {
@@ -27956,6 +27986,18 @@
        "gear",
        "pve"
       ]
+     }
+    ]
+   },
+   "model": {
+    "archetype": "wizard",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.9,
+    "accessories": [
+     {
+      "kind": "staff",
+      "tint": "#1a1a1c"
      }
     ]
    }
@@ -29032,9 +29074,9 @@
   "old wight": {
    "model": {
     "archetype": "undead",
-    "at": "2026-10-06",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Grim_Reaper_Meshy.glb"
+    "height": 1.85
    },
    "names": [
     "The old wight"
@@ -38676,6 +38718,12 @@
       "pb": "BA"
      }
     ]
+   },
+   "model": {
+    "archetype": "wraith",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.8
    }
   },
   "unqalome the great dark": {
@@ -38702,6 +38750,12 @@
       ]
      }
     ]
+   },
+   "model": {
+    "archetype": "wraith",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.8
    }
   },
   "urgorl": {
@@ -39790,6 +39844,12 @@
       "pb": "FA"
      }
     ]
+   },
+   "model": {
+    "archetype": "undead",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "wight captain": {
@@ -39850,6 +39910,12 @@
       ]
      }
     ]
+   },
+   "model": {
+    "archetype": "undead",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.85
    }
   },
   "wight lord": {
@@ -39924,6 +39990,12 @@
       "pb": "FA"
      }
     ]
+   },
+   "model": {
+    "archetype": "undead",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.85
    }
   },
   "wight- lord": {
@@ -39989,6 +40061,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "undead",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "wild bull": {
@@ -40258,6 +40336,12 @@
       ]
      }
     ]
+   },
+   "model": {
+    "archetype": "wraith",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.9
    }
   },
   "wise old hobbit": {

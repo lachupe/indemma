@@ -314,6 +314,12 @@
 			"source": "tripo-studio/supermobs-1119/amanrandil/amanrandil-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Angmar_Faceless_Warden_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Angmar_Faceless_Warden_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E04-angmar-wraith.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Armoured_Stonehide_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Armoured_Stonehide_Tripo.glb",
@@ -404,6 +410,12 @@
 			"source": "tripo-studio/tc1221/finished/029-brushman.glb",
 			"finish": "--smooth --turn -90.0"
 		},
+		"res://assets/creatures/tripo/Celepharn_Champion_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Celepharn_Champion_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E02-dead-knight.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Cirdan_Shipwright_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Cirdan_Shipwright_Tripo.glb",
@@ -427,6 +439,12 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Cutpurse_Sly_Tripo.glb",
 			"source": "tripo-studio/people-1/thief/thief-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Dark_Cult_Priest_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dark_Cult_Priest_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E09-evil-priest.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Dark_Ork_Archer_Tripo.glb": {
 			"class": "big",
@@ -662,17 +680,35 @@
 			"source": "tripo-studio/mobs-e-1119/011-uruk-morgundul/011-uruk-morgundul-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Morthan_Blacksoul_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Morthan_Blacksoul_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E07-morthan.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb",
 			"source": "tripo-studio/orcs-trolls-1/ugly-forest-troll/ugly-forest-troll-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Mound_Captain_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Mound_Captain_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E05-wight-captain.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Mountain_Troll_Hulk_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Mountain_Troll_Hulk_Tripo.glb",
 			"source": "tripo-studio/mobs-e-1119/016-mountain-troll/016-mountain-troll-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Nagash_The_Dark_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Nagash_The_Dark_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E03-nagash.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Nagrorh_Abomination_Tripo.glb": {
 			"class": "big",
@@ -903,6 +939,12 @@
 			"source": "tripo-studio/people-2/farmer/farmer-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Tharbad_Chief_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Tharbad_Chief_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E08-chief-of-tharbad.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Thorin_Oakenshield_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Thorin_Oakenshield_Tripo.glb",
@@ -914,6 +956,12 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Tom_Stoneskin_Tripo.glb",
 			"source": "tripo-studio/mobs-e-1119/002-tom-troll/002-tom-troll-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Tomb_Guardian_Of_Stone_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Tomb_Guardian_Of_Stone_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E06-dwarven-statue.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Town_Clerk_Tripo.glb": {
 			"class": "big",
@@ -927,6 +975,12 @@
 			"source": "tripo-studio/people-1/guard/guard-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Unqalome_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Unqalome_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E01-unqalome.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Wandering_Recluse_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Wandering_Recluse_Tripo.glb",
@@ -937,6 +991,12 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/White_Hand_Captain_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/044-tall-orc.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Willow_Soul_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Willow_Soul_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E10-willow-soul.glb",
 			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Wuda_Tripo.glb": {
