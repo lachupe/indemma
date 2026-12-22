@@ -70,6 +70,7 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 		var refused: String = loaded.land_inputs.read_in(surface.bake_dir)
 		if not refused.is_empty():
 			return _failed(loaded, progress, "land", refused)
+		catalogue.land_inputs = loaded.land_inputs
 	at = _begin(progress, "layout")
 	var why: String = BakedWorld.lay(catalogue, loaded.overlay, surface)
 	if why.is_empty():
