@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "With a named test gone, a step without its line, or a Godot step the page does not name, tests.test_bake_rules_page turns red (tried by the reviewer); the command prints the contract of all 36 steps", "judgement": "A fresh reviewer holds every rule against the code and the cited decision"}
+topic_plan: "self"
+fast_check: "tests.test_bake_rules_page"
+deep_check: "fresh review of the whole page"
 ---
 
 # FEAT.724 — The rules for bake steps and bake code stand on one page, each with what holds it
