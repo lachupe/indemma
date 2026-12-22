@@ -1232,18 +1232,23 @@ def behind_instance(c, key):
     user, 2026-12-03: "there might be a miniature or instance logo behind. In this case the miniatore or instance should always take ownership
     though"): a miniature's land side (side_miniature.held_keys(), its building's kit wall or canopy laid), a frame miniature's plot round its
     icon or model (side_miniature.icon_keys()), a gem's line (side_city.gem_keys()), a miniature's open front (side_small.is_front()), a way-in
-    model (side_bodies.model_of()) or a portal into a space. The first rank of side_stretches.plan(): it owns its stretch whatever else lays there."""
+    model (side_bodies.model_of(), a portal's look "model"). The first rank of side_stretches.plan(): it owns its stretch whatever else lays there. Any other portal
+    into a space is a door in a wall: owners_before() ranks it first where it hangs."""
     e = c.by_key.get(key) or {}
-    return key in c.seated or key in c.plots or key in c.gems or sm.is_front(e) or bool((e.get("portal") or {}).get("space")) \
+    return key in c.seated or key in c.plots or key in c.gems or sm.is_front(e) or into_space(e) and e["portal"].get("look") == "model" \
         or bool(sb.model_of(key, c.world.get("models") or frozenset()))
+
+
+def into_space(e):
+    return bool((e.get("portal") or {}).get("space"))
 
 
 def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras=None):
     """FIX.793 S4b, option (A) (Fable's review; the coordinator's call 2026-12-03; ADR 0234): the owner of every stretch two keys would lay,
     decided before anything is laid, on the keys' candidate stones (candidates(), `stones` {key: stones}: their standing cover, after footing,
     water, the ways and the mouth's and plots' spans) and records (`recs`, the records they laid by): side_stretches.plan(), a miniature or
-    instance behind first (behind_instance()), then the ring where it is a line's closure (`ringed`, city_ring.place_rings()), then
-    plan_rank(). A key owns nothing where its candidates stand nothing (side_stretches.bare()). Returns (ceded {key: plan()'s rows (lo, hi, owner)}, given
+    instance behind first (behind_instance()), or its door where it hangs, then the ring where it is a line's closure (`ringed`,
+    city_ring.place_rings()), then a way with a leaf where it hangs (side_stretches.holds_way()), then plan_rank(). A key owns nothing where its candidates stand nothing (side_stretches.bare()). Returns (ceded {key: plan()'s rows (lo, hi, owner)}, given
     {key: side spans (u0, u1) it lays round: candidates(c, key, given)}, whole {keys ceded their whole stretch: not laid, held `stretch`}).
     `quiet`: the keys whose candidates stand nothing and name no drawer (every stone fell: emptied, no foot rock, no leaf): where the other
     keys' candidates close the line (covered() at COVER_MOST) such a key is held `stretch` too, never left on a reason no drawer proves.
@@ -1259,7 +1264,13 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
     c.joined = joined = stretches.one_lines(rooms, eo, stones)
     lines = stretches.Lines(rooms, eo, joined)
     counts = c.counts; counts["thin_lines_joined"] += len(joined)
-    rows = stretches.plan(rooms, eo, planned, built, spared, together, lambda k: (behind_instance(c, k), k in ringed, leaf_way(c.world, eo[k]), k in c.rims), outside, joined)
+    places = {k: stretches.way_place(rooms, eo[k], c.ways.get(k), sc.ENTRANCE_RUN_LEAST * sm.scale_of(c.world, eo[k]))
+              for k in planned if into_space(eo[k]) or leaf_way(c.world, eo[k])}
+
+    def first(k, a, b):
+        here = stretches.holds_way(places.get(k), a, b)
+        return behind_instance(c, k) or here and into_space(eo[k]), k in ringed, here and leaf_way(c.world, eo[k]), k in c.rims
+    rows = stretches.plan(rooms, eo, planned, built, spared, together, first, outside, joined)
     given, whole, extras = {}, set(), extras or {}
 
     def own(key):
