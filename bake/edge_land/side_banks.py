@@ -7,8 +7,8 @@ keyed MADE saying the stage was made. The edge step reads those pieces; the worl
 folder's side_banks.json {"schema", "banks": {room id: [w, n, e, s]}} and its row file (bake/shared/game_rows.py), which the game reads, are
 exported from the stage's pieces by the planes stage.
 
-    python3 -m bake.edge_land.side_banks --map=M --land=DIR --stage=S [--store=P]         (the pieces only: no file is written)
-    run(folder, map_path, stage, store=None, export=True) -> rooms with a bank
+    python3 -m bake.edge_land.side_banks --land=DIR --stage=S [--store=P]         (the pieces only: no file is written)
+    run(folder, stage, store=None, export=True) -> rooms with a bank
 """
 from __future__ import annotations
 
@@ -95,9 +95,8 @@ def pieces(stage, store=None):
     return Dirty(kind(stage), INPUTS, store=store)
 
 
-def run(folder, map_path, stage, store=None, say=print, export=True):
-    """The banks of the land in `folder`, put as the stage's pieces. `map_path` is not read: the planes stage hands it over, and a change of
-    that file's code solves every plane tile again."""
+def run(folder, stage, store=None, say=print, export=True):
+    """The banks of the land in `folder`, put as the stage's pieces."""
     world = as_folder(folder)
     d = pieces(stage, store)
     try:
@@ -148,7 +147,6 @@ def write(world, made):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="The river banks of each room as `side_bank` pieces (FEAT.586).")
-    parser.add_argument("--map", required=True)
     parser.add_argument("--land", required=True, help="the land folder whose surface.json holds borders.banks")
     parser.add_argument("--stage", required=True, help="the name of the pieces: land (the release's, step 5)")
     parser.add_argument("--store", default=None)
@@ -156,7 +154,7 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
-        run(a.land, a.map, a.stage, store, export=False)
+        run(a.land, a.stage, store, export=False)
     except (NoLayout, NoRoom, room_ids.NoRooms) as error:
         print("side_banks: %s; nothing put" % error, file=sys.stderr)
         return 1

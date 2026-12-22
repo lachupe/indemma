@@ -20,9 +20,8 @@ def ids_of(reader):
     return {ids[key]: ends for key, ends in reader.all(STAIR).items()}
 
 
-def stored_ids(map_path, path=None):
-    """ids_of() read from the bake's piece store (`path`, else the checkout's). `map_path` is not read: the planes stage hands it over,
-    and a change of that file's code solves every plane tile again."""
+def stored_ids(path=None):
+    """ids_of() read from the bake's piece store (`path`, else the checkout's)."""
     from bake.shared import paths
     from bake.shared.store import Store
     store = Store(path or paths.bake_store(), create=False)

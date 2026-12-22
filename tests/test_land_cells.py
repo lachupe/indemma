@@ -178,7 +178,7 @@ class BankStep(unittest.TestCase):
                 tx.put(side_banks.LAYOUT, key, {"beside": [[], [], [], []]}, "layout_rooms")
 
     def run_step(self, **kw):
-        return side_banks.run(self.land, self.map, "land", self.store, say=lambda *_: None, **kw)
+        return side_banks.run(self.land, "land", self.store, say=lambda *_: None, **kw)
 
     def rows(self):
         return side_banks.rows_of(side_banks.pieces("land", self.store).all_bytes(side_banks.kind("land")))

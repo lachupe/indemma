@@ -370,7 +370,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     pc.aprons = pf.load_aprons(pc.keep)
     from bake.ways import way_records
     from bake.layout_rooms import stair_pieces
-    stored = stair_pieces.stored_ids(map_path, store_paths.bake_store())
+    stored = stair_pieces.stored_ids(store_paths.bake_store())
     pc.front_stairs = way_records.front_stair_boxes(world, stored)
     pc.front_stairs_at_face = way_records.front_stair_boxes(world, stored, at_face=True)
     say("planes and faces: the front stairs of %d rooms, the layout step's pieces: their plates are made where they stand" % len(pc.front_stairs))
@@ -750,7 +750,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     levelled = folder.load("heights.json")
     room_planes.write_levels(levelled["rooms"], solved["levels"])
     folder.dump("heights.json", levelled)
-    report["contract"] = contract(pf, folder, keep, say, map_path)
+    report["contract"] = contract(pf, folder, keep, say)
     final = measure("contract")
     lap("contract")
     report["side_facts_final"] = {"by_pass": by_pass, "lost": final["rows"]}
@@ -831,7 +831,7 @@ def faced(side_facts):
     return {rid: {letter: str(f.get("way") or "") for letter, f in sorted(by.items())} for rid, by in sorted(side_facts.items()) if by}
 
 
-def contract(pf, world, keep=None, say=print, map_path=None):
+def contract(pf, world, keep=None, say=print):
     """The world's own contract after the tiles (bake/tools/verify.py): every plate's floor is what the land reads at its middle (within
     0.05); the changed files' sha256 and size in world.json (bake.json is the recipe, input only: BAKE.3 step 3). The paint and
     corridors.bin stand on the plates and the land as they end, so they are made after this stage (bake/paint/paint_stage.py, BAKE.3 step 2b): no
@@ -912,7 +912,7 @@ def contract(pf, world, keep=None, say=print, map_path=None):
     write_sea_mask(world, meta["classes"])
     stage = tile_keep.stage_name(keep)
     meta["land_cells"] = land_cells_step.run(world, stage, say=say)
-    side_banks.run(world, map_path, stage, say=say)
+    side_banks.run(world, stage, say=say)
     world.dump("world.json", meta, indent="\t", ensure_ascii=False)
     return {"plates_refloored": refloored, "stepped_refloored": stepped, "plates_of_water": watered,
             "water_rooms_bed_over_their_water": sorted(dry_over, key=lambda row: -row[1])}
