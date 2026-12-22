@@ -923,7 +923,8 @@ func day_strength_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay
 	lighting.enter(catalogue, overlay, "30", true)
 	check(absf(lighting.sun.light_energy - day) < 0.01,
 		"day: from a cave's mouth the world outside is as bright as standing in it: %.2f of %.2f" % [lighting.sun.light_energy, day])
-	for way: Array in [["31", "33"], ["33", "31"], ["31", "3"], ["3", "31"]]:
+	for way: Array in [["31", "33"], ["33", "31"], ["31", "3"], ["3", "31"],
+			["31", "30"], ["30", "31"], ["30", "3"], ["3", "30"]]:
 		lighting.enter(catalogue, overlay, str(way[0]), true)
 		lighting.enter(catalogue, overlay, str(way[1]))
 		var sun: float = lighting.sun.light_energy

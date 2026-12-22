@@ -137,6 +137,7 @@ var _daylight: float = 1.0
 var _daylight_color := Color(0.95, 0.93, 0.86)
 var _under: float = 0.0
 var _outside_sun: float = 0.74
+var _outside_open: float = 1.0
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -392,6 +393,7 @@ func snap(wanted: String) -> void:
 	follow_daylight(open_now)
 	current = target(sky, open_now).duplicate()
 	_outside_sun = outside_sun(open_now, current)
+	_outside_open = 1.0 if open_sun_outside() else 0.0
 	_outside_share = 1.0 if outside_seen else 0.0
 	_lamp_weight = 1.0
 	apply()
@@ -481,6 +483,9 @@ static func through_mouth(open_now: Dictionary, share: float) -> Dictionary:
 	lit["mist"] = lerpf(float(rock["mist"]), float(open_now["mist"]), share)
 	return lit
 
+func open_sun_outside() -> bool:
+	return sky == BakedRooms.OPEN or (sky == BakedRooms.UNDERGROUND and mouth > 0.0)
+
 func outside_sun(open_now: Dictionary, wanted: Dictionary) -> float:
 	if sky == BakedRooms.UNDERGROUND and mouth > 0.0:
 		return float(open_now["sun"])
@@ -511,6 +516,7 @@ func advance(delta: float) -> void:
 	follow_daylight(open_now)
 	_under = lerpf(_under, 0.0 if sky == BakedRooms.OPEN else 1.0, weight)
 	_outside_sun = lerpf(_outside_sun, outside_sun(open_now, wanted), weight)
+	_outside_open = lerpf(_outside_open, 1.0 if open_sun_outside() else 0.0, weight)
 	_outside_share = lerpf(_outside_share, 1.0 if outside_seen else 0.0, weight)
 	for key: String in wanted:
 		if not current.has(key):
@@ -1040,7 +1046,7 @@ func apply() -> void:
 	var rock: float = float(shown["sun"])
 	var split: bool = absf(outside - rock) > 0.02
 	var open_gain: float = lerpf(1.0, ENHANCED_SUN_DAY, _daylight) if atmosphere_enhanced else 1.0
-	outside *= open_gain
+	outside *= lerpf(1.0, open_gain, _outside_open)
 	rock *= lerpf(open_gain, 1.0, _under)
 	sun.light_energy = ((outside if split else rock) + FLASH_SUN * burst) * RenderPath.sun_gain()
 	sun.light_color = (shown.get("sun_color", SKIES[BakedRooms.OPEN]["sun_color"]) as Color).lerp(SkyModel.FLASH_COLOR, clampf(burst, 0.0, 1.0))
