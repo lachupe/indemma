@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Cave rooms on one storey with a floor step between them have an open passage"}
+topic_plan: "self"
+fast_check: "The made-up case of the acceptance as a rule test"
+deep_check: "The ticket's rooms after the bake or in play"
 ---
 
 # FIX.1355 — Cave rooms on one storey with a floor step between them get a rock rib instead of an open passage
