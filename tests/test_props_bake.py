@@ -737,13 +737,15 @@ class Reread(unittest.TestCase):
         self.assertEqual(pr.final(REG, 'platform').get('kind'), 'timber_outlook')
 
 
+GOODS = {'kind': 'produce', 'n': 10, 'amount': 'many', 'size': 'small', 'state': 'worn', 'place': 'west', 'verdict': 'right'}
+
+
 class Harvest(unittest.TestCase):
     """FIX.1386: the fruit, berries and roots the reread reads off a growing plant are the plant's; goods stand where they are sold or stored."""
-    GOODS = {'kind': 'produce', 'n': 10, 'amount': 'many', 'size': 'small', 'state': 'worn', 'place': 'west', 'verdict': 'right'}
 
     def drawn(self, sub, what, quote, more=(), **room):
         row = ['forage', sub, what, 'stated', quote]
-        return bake(features=[*more, row], desc=quote, rr7_items={'f%d' % len(more): dict(self.GOODS)}, **room)[0]['baked_props']
+        return bake(features=[*more, row], desc=quote, rr7_items={'f%d' % len(more): dict(GOODS)}, **room)[0]['baked_props']
 
     def test_gathered_berries_draw_one_bush_not_ten(self):
         items = self.drawn('berries', 'blackberries', 'ten piles of blackberries')
@@ -764,7 +766,7 @@ class Harvest(unittest.TestCase):
 
     def test_grapes_named_as_a_crop_are_vines(self):
         quote = 'three piles of juicy grapes'
-        for said in (self.GOODS, dict(self.GOODS, kind='crops')):
+        for said in (GOODS, dict(GOODS, kind='crops')):
             items = bake(features=[['vegetation', 'crops', 'grapes', 'stated', quote]], desc=quote, rr7_items={'f0': said})[0]['baked_props']
             self.assertEqual([i['prop'].split('@')[0] for i in items], ['vine'])
 
