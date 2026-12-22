@@ -223,6 +223,8 @@ without `log` >= 1 the Log shows the full stream. Client Line rules apply on top
   copies from different sources by channel, sender and message for two seconds, up to 64 recent messages.
   `LastTeller.is_group_tell` alone says which line is a group tell (FIX.1440): it plays the group's sound only,
   whichever way it arrives, and leaves `$tell`, `$tellers` and the reply key as they were.
+  A tell, private or to the group, floats over the world from its markup (`FloatingMessages.speech`); its Log line,
+  routed to the screen or not, does not float again.
   Distinct messages may sound together within the voice limits. Redrawing the Log and evaluating an
   existing entry in the rule editor never trigger playback.
 - **Line start**: a prompt glued to the front of a line (`![ CW HP:Hurt>No way! ...`) is removed before the rules read

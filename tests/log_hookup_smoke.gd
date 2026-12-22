@@ -59,7 +59,7 @@ func run() -> void:
 		"the Log holds the ranked lines only: %s" % shown)
 	check("\n".join(console.lines_of("main")).contains("big orc"), "and Main keeps the full transcript")
 	check(console.log_entries.size() == 2 and int(console.log_entries[1]["seq"]) == 2, "each line keeps its entry for the rule editor")
-	check(app.hud.messages.lines().has("Kili tells the group 'heal'"), "a line routed to the screen floats over the world: %s" % [app.hud.messages.lines()])
+	check(not app.hud.messages.lines().has("Kili tells the group 'heal'"), "a group tell is not floated by the Log, as a private one is not: %s" % [app.hud.messages.lines()])
 	check(not app.hud.messages.lines().has("Gandalf narrates 'Anyone near Fornost?'"), "a line routed to the Log only does not")
 	link.feed([["MMapper.Log.Line", line(3, "Sam tells you 'hi'", 10, "screen", ["comm", "comm.tell"])]])
 	await settle(1)
@@ -108,8 +108,14 @@ func run() -> void:
 	link.feed([["MMapper.Log.Line", line(4, "You tell the group 'on my way'", 10, "screen", ["comm", "comm.gtell"])]])
 	link.feed([[Protocol.MMAPPER_XML_ELEMENT, {"tag": "tell", "category": "communication",
 		"text": "Thorin tells the group 'works'", "children": [{"tag": "player", "text": "Thorin"}]}]])
-	link.feed([ProtocolFrames.comm_group("Thorin", "works")])
+	link.feed([ProtocolFrames.comm_group("\u001b[32;1mThorin\u001b[0;32m", "works")])
+	link.feed([["MMapper.Log.Line", line(5, "Thorin tells the group 'works'", 10, "screen", ["comm", "comm.gtell"])]])
+	link.feed([["MMapper.Log.Line", line(6, "The ground shakes.", 10, "screen", ["room"])]])
 	await settle(1)
+	var floated: PackedStringArray = app.hud.messages.lines()
+	check(floated.count("Thorin tells the group 'works'") == 1, "a group tell that comes as markup, package and Log line floats once: %s" % [floated])
+	check(floated.count("The ground shakes.") == 1, "another line routed to the screen floats over the world: %s" % [floated])
+	check(not "\n".join(floated).contains("You tell the group"), "the player's own group tell does not float: %s" % [floated])
 	var log_matches: int = 0
 	for log_line: String in console.lines_of("log"):
 		if log_line.contains("You tell the group 'on my way'"):

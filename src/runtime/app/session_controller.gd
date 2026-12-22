@@ -930,12 +930,10 @@ func note_group_tell_sent(text: String) -> void:
 func on_log_line(entry: Dictionary) -> void:
 	if str(entry.get("route", "log")) != "screen":
 		return
-	var tags: Variant = entry.get("tags", [])
-	var tag_list: Array = TypedRead.arr_of(tags)
-	if tags is Array and "comm.tell" in tag_list:
-		return
 	var text: String = str(entry.get("text", entry.get("plain", "")))
 	if text.strip_edges().is_empty():
+		return
+	if LastTeller.DIRECT in TypedRead.arr_of(entry.get("tags", [])) or LastTeller.is_group_tell(AnsiText.plain(text)):
 		return
 	hud.messages.add_marked(AnsiText.coloured(AnsiText.trim(text.replace("\r", ""))))
 

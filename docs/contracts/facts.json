@@ -6398,7 +6398,7 @@
   },
   {
    "id": "comm.group_tell",
-   "sees": "which line is a group tell and which a private tell: the words before the first quote end in \" tells the group\", or are \"You tell the group\"; Communications' Group tab, the group's sound, the reply key and the group's calls all ask this",
+   "sees": "which line is a group tell and which a private tell: the words before the first quote end in \" tells the group\", or are \"You tell the group\"; Communications' Group tab, the group's sound, the reply key, the group's calls and the lines floating over the world all ask this",
    "stage": "6 game",
    "owner": "src/runtime/session/last_teller.gd:is_group_tell",
    "record": "",
