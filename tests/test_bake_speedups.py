@@ -4,6 +4,7 @@ copies (bake/land/arda_cache.py); the planes tiles side by side (FEAT.107, plane
 import inspect
 import json
 import os
+import pathlib
 import random
 import shutil
 import sys
@@ -174,6 +175,22 @@ class ArdaCache(unittest.TestCase):
                 fourth, source = arda_cache.prepared({}, {}, "", "", 24)          # another warp over the same pictures
                 self.assertEqual(source, "made")
             self.assertEqual(calls, ["pictures", "warp", "warp"])
+
+    def test_an_entry_names_the_code_of_its_making_and_not_the_program_that_asked(self):
+        """Step 5h fills the cache and step 5 takes from it: an edit of the one program must not run the other."""
+        asked = {}
+        exec(compile("def ask(prepared):\n    return prepared({}, {}, '', '', 24)\n", os.path.join(ROOT, "bake", "land", "fit_stage.py"), "exec"), asked)
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"MUME_CACHE": folder}), \
+                mock.patch.object(arda_cache, "make", lambda *_args: {}), mock.patch.object(arda_cache, "make_pictures", lambda *_args: {}), \
+                mock.patch.object(arda_cache, "key_pictures", lambda *_args: "p" * 64), mock.patch.object(arda_cache, "key_of", lambda *_args: "a" * 64):
+            arda_cache._MEMORY.clear()
+            asked["ask"](arda_cache.prepared)
+            entries = [path for path in pathlib.Path(folder).rglob("*.code.json")]
+            self.assertEqual(len(entries), 2)
+            for path in entries:
+                held = json.loads(path.read_text(encoding="utf-8"))
+                self.assertIn("bake/land/arda_cache.py", held)
+                self.assertNotIn("bake/land/fit_stage.py", held)
 
     def test_the_fit_shuffles_on_a_local_random(self):
         curve = list(range(40))
