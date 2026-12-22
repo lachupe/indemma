@@ -280,7 +280,8 @@ the account menu fires one.
 `$event.FIELD`, only inside that rule. `#help events` lists every name:
 
 - the client's own: `connected`, `disconnected`, `playing` (your character is in the game), `left` (it left the game),
-  `room` (`$event.id`, `$event.name`) and `target` (`$event.word`, empty when the target is cleared, and `$event.name`);
+  `room` (`$event.id`, `$event.name`) and `target` (`$event.word`, what `$target` holds at that moment, and `$event.name`):
+  both are empty when the target you chose died or left; with none chosen, the one fighting you is the target;
 - the packages of MUME and MMapper, written as in `$gmcp` (`Char.Vitals`, `Group.Update`). Their fields are named as in
   `$gmcp` too: `$event.hp`, `$event.0.name`, `${event.next-level-xp}`. Many packages carry only what changed: a field
   that is not in this one reads empty, and `$gmcp.Char.Vitals.hp` always holds the last value;
@@ -300,9 +301,11 @@ kind never runs. Labels, `#event +label`, `#event -label`, `#event` alone and `#
 A rule with no label replaces the one before it for the same event: give two rules two labels.
 
 Event rules run only while you play. `connected`, `disconnected` and `left` run then too, but client commands only: a
-line for MUME is refused in them. What an event rule's own commands cause raises no event, so a `target` rule may use
-`#target`. An event that comes while a typed line or a key runs waits until that line is done. A rule that fires more
-than ten times in two seconds is switched off for the session, as an action is: some packages come that fast in a fight.
+line for MUME is refused in them. A script that `disconnected` starts runs, but one that waits is stopped at once, as the
+end of the connection stops every script. What an event rule's own commands cause raises no event, nor what a script it
+starts does before its first wait, so a `target` rule may use `#target`. An event that comes while a typed line or a key
+runs waits until that line is done. A rule that fires more than ten times in two seconds is switched off for the session,
+as an action is: some packages come that fast in a fight.
 
 ## 9. Buttons, lists and slots
 
