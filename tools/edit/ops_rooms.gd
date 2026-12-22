@@ -216,16 +216,21 @@ static func reset_rooms(ops: GeometryOps, group: Array[String], keep: bool, sel:
 	# the lines typed after it wait for its layout (note_entry()).
 	return ops.written(("Keep %s where the map has it" if keep else "Put %s back") % ops.label_of(group), entries, {}, sel)
 
+static func snapped_within(value: float, limit: float) -> float:
+	var step: float = snappedf(value, 0.01)
+	var held: float = clampf(step, -limit, limit)
+	return held if is_equal_approx(step, held) else step
+
 static func stand_at(ops: GeometryOps, room: String, entry: Dictionary, height: float) -> bool:
 	var grade: float = ElevationRead.instance_grade(ops.layout, room, entry)
-	var step: float = snappedf(height - grade, 0.01)
+	var step: float = snapped_within(height - grade, MapElevation.HAND_REACH)
 	var over: float = step - signf(step) * minf(absf(step), MapElevation.HAND_REACH)
 	if not is_zero_approx(over):
-		grade = snappedf(grade + over, 0.01)
+		grade = snapped_within(grade + over, Grid.LEVEL_HEIGHT)
 		if not ElevationRead.takes_grade(ops.layout, room) or not OverlaySchema.valid_value("instance_grade", grade):
 			return false
 		entry["instance_grade"] = grade
-		step = snappedf(step - over, 0.01)
+		step = snapped_within(step - over, MapElevation.HAND_REACH)
 	entry["elevation"] = step
 	return true
 

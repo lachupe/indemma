@@ -360,6 +360,10 @@ func check_graded_height(house: StringName) -> void:
 	var tall: Dictionary = {}
 	check(OpsRooms.stand_at(ops, "40", tall, 9.8) and is_equal_approx(float(tall["elevation"]) + float(tall["instance_grade"]), 9.8),
 		"a height over the elevation's reach is kept whole: %s" % [tall])
+	var brim: Dictionary = {}
+	check(OpsRooms.stand_at(ops, "40", brim, 13.8) and OverlaySchema.valid_value("elevation", brim["elevation"])
+		and OverlaySchema.valid_value("instance_grade", brim["instance_grade"]), "both fields filled to their limits are still held: %s" % [brim])
+	check(not OpsRooms.stand_at(ops, "40", {}, 13.82), "a hundredth or two over both is not")
 	check(not OpsRooms.stand_at(ops, "40", {}, 20.0), "one over both fields is refused, not cut")
 	check(not OpsRooms.stand_at(ops, "3", {}, 9.8), "and so is one where the ground takes no grade")
 	overlay.set_space_entry(str(house), space_before)
