@@ -75,3 +75,7 @@ Implemented: nothing yet
 Validation: none
 Next action: refine, then fix; a fresh reviewer checks the record first (ADR 0371)
 Blockers / unverified: see the evidence
+
+## The user's word 2026-12-22, and both open calls decided
+
+The user, told that the hobbit hole's garden stands two cells beside the place its ways were decided for: "So, i moved it in the layour editor? WHy isn't this move applied where all other moves are?? This should have been the case right after! This is the idea!" The move is rooms mume:13286071 (A Pretty Garden) in data/world_overlay.json, there since 2026-09-26 (47ae04118b), made in the game's old editor. Every other hand move stands in data/overlays/layout_hand.json, which all layout runs read; the browser layout editor (FEAT.562) exports there too. ADR 0010 already says the edited file is last, for every reader. Decided (Bake session, from the user's words): one function gives every layout run of a bake (3l, 6e, 6w, 8s, 8 and its search and check runs) the same list, the edited file last; the second list is deleted; the file's room and space lines are inputs of those steps line by line like any other layer's, so a saved move counts everywhere in the next bake. Decided for cause 1: the ways follow the place the release draws (steps/3l.md part 12), so nothing drawn moves for the one-way spaces. The release check's exception for nested spaces goes in the same branch (agreed with the Tests session).
