@@ -15,6 +15,7 @@ landed: "3d2243f89ab0 2026-12-19"
 stage: "shots"
 branch: "fix/1242-5615-floor-detail-1219@3d2243f89ab0b97f4b9cf7bca2454dbfc3cf1d56"
 stage_note: "Verifier \u00b7 visual \u00b7 Floors and land display full-detail textures (5615, 5702) without staying washed-out or flat \u00b7 capture --queue"
+requests: ["320238a85ceaa446f84804f3d600b319", "8fd101c9e770c3b83f271262373a474c"]
 ---
 
 # FIX.1242 — Floor and land textures never show: a room's floor stays a washed-out blur as if loading and the land is flat colour (5615 On a Landing, 5702 Forested Slope)
@@ -64,3 +65,7 @@ Blockers / unverified: the pictures only; nothing measured yet.
 ## Pictures read 2026-12-22
 
 A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabilize-nobake-1219/laptop and its two retake folders; full text in <storage>/topics/stabilize-1221/VERDICTS-1222.md). Reading: retake: 5615 is shown fixed; 5702 only from high up. View wanted: 5702:orbit:30:0.3:20. Not applied as a verdict: tools/verify_tickets.py takes only its own capture as evidence, and these were custom views, so stage and status stay. Retake ordered 2026-12-22 (board 51ff0b5d986d).
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 320238a85ceaa446f84804f3d600b319, 8fd101c9e770c3b83f271262373a474c)
