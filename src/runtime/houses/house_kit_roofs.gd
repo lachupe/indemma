@@ -30,17 +30,38 @@ static func stands_on(layout: MapLayout, room: String) -> bool:
 	return layout.rooms.has(room) and is_equal_approx(layout.scale_of(room), 1.0) and fits(layout, room, plan_of(room))
 
 
+static func lies_under(layout: MapLayout, room: String, top: String) -> bool:
+	var frame := layout.frame_of(room)
+	return top != room and layout.frame_of(top) == frame and stands_on(layout, top) \
+			and SpaceRead.floor_in_frame(layout, top, frame) - SpaceRead.floor_in_frame(layout, room, frame) > Grid.LEVEL_HEIGHT * 0.5 \
+			and layout.rect_of(top).grow(NEAR).encloses(layout.rect_of(room))
+
+
+static func roofed(layout: MapLayout, room: String) -> bool:
+	if stands_on(layout, room):
+		return true
+	var building := TypedRead.text(TypedRead.dict(layout.buildings, "keys"), room)
+	if building.is_empty() or not layout.rooms.has(room) or not is_equal_approx(layout.scale_of(room), 1.0):
+		return false
+	var own := TypedRead.dict(TypedRead.dict(layout.buildings, "clusters"), building)
+	return TypedRead.arr(own, "rooms").any(func(top: Variant) -> bool: return lies_under(layout, room, str(top)))
+
+
+static func shut_house(room: String) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PATH)), "houses"), room)
+
+
 static func house_of(room: String) -> Array:
-	return TypedRead.arr(plan_of(room), "house")
+	return TypedRead.arr(shut_house(room), "rooms")
 
 
 static func kit_of(room: String) -> String:
-	return TypedRead.text(plan_of(room), "family")
+	return TypedRead.text(shut_house(room), "family")
 
 
 static func painted_side(layout: MapLayout, room: String) -> int:
-	var side := Grid.SIDES.find(TypedRead.text(plan_of(room), "painted"))
-	return side if side >= 0 and house_of(room).all(func(one: String) -> bool: return stands_on(layout, one)) else -1
+	var side := Grid.SIDES.find(TypedRead.text(shut_house(room), "painted"))
+	return side if side >= 0 and house_of(room).all(func(one: String) -> bool: return roofed(layout, one)) else -1
 
 
 static func arch_file(kit: String) -> String:

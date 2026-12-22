@@ -26,7 +26,7 @@ static func facts() -> Dictionary:
 	return rows
 
 func own_plans() -> void:
-	JsonFile._kept["fixed:" + HouseKitRoofs.PATH] = [0, 0, {"roofs": {}}]
+	JsonFile._kept["fixed:" + HouseKitRoofs.PATH] = [0, 0, {"roofs": {}, "houses": {}}]
 
 func roofs() -> Dictionary:
 	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitRoofs.PATH)), "roofs")
@@ -116,7 +116,8 @@ func closed_like_a_side_without_a_way() -> void:
 				check_eq(walls.map(func(piece: Array) -> Array: return [piece[1], piece[2]]), whole.map(func(piece: Array) -> Array: return [piece[1], piece[2]]),
 					said + ": its bays stand where those of a side without a way do%s" % (", the linings too" if lining else ""))
 				var bay := WHOLE if length > 8.0 else PLAIN_BAY
-				check(walls.all(func(piece: Array) -> bool: return str(piece[0]).trim_suffix(":lining") == bay), said + ": each is %s" % ("the bay beside it" if length > 8.0 else "the whole piece of its half panels"))
+				var named := "the bay beside it" if length > 8.0 else "the whole piece of its half panels"
+				check(walls.all(func(piece: Array) -> bool: return str(piece[0]).trim_suffix(":lining") == bay), said + ": each is %s" % named)
 
 func closed_in_two_tiles() -> void:
 	for length: float in [8.0, 12.0, 16.0]:
@@ -250,6 +251,31 @@ func named_by_one_room() -> void:
 	shows_way(map, true, "named in the street alone, the street visited")
 	roofs().erase("home")
 
+func with_loft(at: Array, own: bool) -> MapCatalogue:
+	var map := elven_town("covered", "covered")
+	map.index_room({"room_id": "loft", "server_id": "", "name": "loft", "attributes": {}, "map_position_enu": at, "fields": {"terrain": ["INDOORS"]}, "exits": {}})
+	var keys := {"home": "home", "loft": "home" if own else "loft"}
+	map.layout.buildings = {"keys": keys, "clusters": {"home": {"rooms": ["home", "loft"] if own else ["home"]}, "loft": {"rooms": ["loft"]}}}
+	roofed(map, "loft")
+	DiscoveryPolicy.of(map).configure(map, {}, true)
+	return map
+
+func ground_room_under_its_upper_room() -> void:
+	var over := [1, 0, 1]
+	var map := with_loft(over, true)
+	check(HouseDoor.house_on(map.layout, "home"), "a ground room under its house's roofed upper room stands in that house")
+	shows_way(map, false, "a hidden way out of the ground room, not found")
+	DiscoveryPolicy.of(map).learn("lane", "south")
+	shows_way(map, true, "a hidden way out of the ground room, found")
+	check(not HouseDoor.house_on(map.layout, "lane"), "the street beside it is no house")
+	roofs().erase("loft")
+	check(not HouseDoor.house_on(map.layout, "home"), "no roof of the kit over the upper room, none over the ground room")
+	for said: Array in [[over, false, "under another house's roof"], [[2, 0, 1], true, "with the upper room beside it, not over it"], [[2, 0, 0], true, "beside a roofed room of its own floor"]]:
+		var apart := with_loft(said[0], said[1])
+		check(not HouseDoor.house_on(apart.layout, "home"), "a room %s has no roof of the kit" % said[2])
+		check(halved(apart), "a room %s keeps its doorway and cover" % said[2])
+		roofs().erase("loft")
+
 func other_walls_keep_their_cover() -> void:
 	var map := elven_town("covered", "covered")
 	DiscoveryPolicy.of(map).configure(map, {}, true)
@@ -288,6 +314,7 @@ func run() -> void:
 	short_side_by_the_sky_beyond()
 	states_under_a_roof()
 	named_by_one_room()
+	ground_room_under_its_upper_room()
 	other_walls_keep_their_cover()
 	told_from_another_tile()
 	JsonFile.forget()

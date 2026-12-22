@@ -179,12 +179,27 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "") -> dict
     return out
 
 
-def houses_of(roofs: dict[str, dict], ways: list[dict]) -> list[list[str]]:
-    held = {room: {room} for room in roofs}
-    joined = [(room, roof["block"]) for room, roof in roofs.items()]
+def lies_under(low: list, top: list) -> bool:
+    inside = all(top[i] - plots_beside.SEAM <= low[i] and low[i] + low[i + 2] <= top[i] + top[i + 2] + plots_beside.SEAM for i in (0, 1))
+    return inside and float(low[6]) == 1.0 and plots_beside.floor_of(top) - plots_beside.floor_of(low) > LEVEL_HEIGHT / 2
+
+
+def columns_of(clusters: list[list[str]], roofs: dict[str, dict], frames: dict[str, dict]) -> dict[str, str]:
+    under = {}
+    for rooms in clusters:
+        for top in (room for room in rooms if room in roofs):
+            rows = frames[roofs[top]["frame"]]["rooms"]
+            under.update({room: top for room in rooms if room not in roofs and rows.get(room) and lies_under(rows[room], rows[top])})
+    return under
+
+
+def houses_of(roofs: dict[str, dict], under: dict[str, str], ways: list[dict]) -> list[list[str]]:
+    held = {room: {room} for room in [*roofs, *under]}
+    frame = {room: roofs[under.get(room, room)]["frame"] for room in held}
+    joined = [*((room, roof["block"]) for room, roof in roofs.items()), *under.items()]
     for faces in (list(way["faces"].values()) for way in ways):
         rooms = [str(face["room"]) for face in faces]
-        if len(rooms) == 2 and all(room in roofs for room in rooms) and roofs[rooms[0]]["frame"] == roofs[rooms[1]]["frame"] \
+        if len(rooms) == 2 and all(room in held for room in rooms) and frame[rooms[0]] == frame[rooms[1]] \
                 and any(face.get("exit") for face in faces) and not plots_beside.concealed(faces):
             joined.append((rooms[0], rooms[1]))
     for one, other in joined:
@@ -196,19 +211,25 @@ def houses_of(roofs: dict[str, dict], ways: list[dict]) -> list[list[str]]:
 
 
 def painted_on(rows: dict, house: list[str], key: str) -> tuple[str, str] | tuple[()]:
-    floors = [plots_beside.floor_of(rows[room]) for room in house]
-    level = {room: row for room, row in rows.items() if row and (row[8] != "open" or min(abs(plots_beside.floor_of(row) - floor) for floor in floors) < LEVEL_HEIGHT / 2)}
-    return plots.painted_wall(key, plots_beside.open_walls(level, house))
-
-
-def with_doors(roofs: dict[str, dict], frames: dict[str, dict], ways: list[dict], stable: dict[str, str]) -> dict[str, dict]:
-    out = {room: dict(roof) for room, roof in roofs.items()}
-    for house in houses_of(roofs, ways):
-        wall = painted_on(frames[roofs[house[0]]["frame"]]["rooms"], house, stable[house[0]]) if plots.shut(ways, house) else ()
+    floors, left = {room: plots_beside.floor_of(row) for room, row in rows.items() if row}, list(house)
+    while left:
+        lowest = min(floors[room] for room in left)
+        storey = [room for room in left if floors[room] - lowest < LEVEL_HEIGHT / 2]
+        left = [room for room in left if room not in storey]
+        beside = {room: rows[room] for room, floor in floors.items() if room in storey or (room not in house and (rows[room][8] != "open" or abs(floor - lowest) < LEVEL_HEIGHT / 2))}
+        wall = plots.painted_wall(key, plots_beside.open_walls(beside, storey))
         if wall:
-            out[wall[0]]["painted"] = wall[1]
-            for room in house:
-                out[room]["house"] = house
+            return wall
+    return ()
+
+
+def shut_houses(roofs: dict[str, dict], under: dict[str, str], frames: dict[str, dict], ways: list[dict], stable: dict[str, str]) -> dict[str, dict]:
+    out = {}
+    for house in houses_of(roofs, under, ways):
+        roof = roofs[under.get(house[0], house[0])]
+        wall = painted_on(frames[roof["frame"]]["rooms"], house, stable[house[0]]) if plots.shut(ways, house) else ()
+        if wall:
+            out.update({room: {"family": roof["family"], "rooms": house, **({"painted": wall[1]} if room == wall[0] else {})} for room in house})
     return out
 
 
@@ -226,7 +247,8 @@ def build(name: str = "", world=None) -> dict:
     roofs: dict[str, dict] = {}
     for frame in looks["places"]:
         roofs.update(roofs_in(world, frame, frames[frame]["rooms"], looks, name))
-    return {"schema": "house-kit-roofs-1", "roofs": with_doors(roofs, frames, ways, stable_keys())}
+    under = columns_of([list(map(str, cluster["rooms"])) for cluster in world.clusters.values()], roofs, frames)
+    return {"schema": "house-kit-roofs-1", "roofs": roofs, "houses": shut_houses(roofs, under, frames, ways, stable_keys())}
 
 
 def main() -> None:

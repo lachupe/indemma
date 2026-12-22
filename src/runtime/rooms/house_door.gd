@@ -25,7 +25,7 @@ static func known_face(catalogue: MapCatalogue, room: String, direction: String)
 	return {} if WayRecords.side_concealed(catalogue, room, direction) else entry_face(catalogue, room, direction)
 
 static func house_on(layout: MapLayout, id: String) -> bool:
-	return layout.ground.building_sockets.has(id) or HouseKitRoofs.stands_on(layout, id)
+	return layout.ground.building_sockets.has(id) or HouseKitRoofs.roofed(layout, id)
 
 static func in_house_wall(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
 	if catalogue == null or catalogue.layout == null:

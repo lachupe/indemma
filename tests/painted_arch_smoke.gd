@@ -83,6 +83,9 @@ func once_over_two_tiles() -> void:
 			found += made_rows(arch.over(two_faced(part, arch.middle, Vector3.BACK))).size()
 		check_eq(found, 3, "a side of %d over the seam of two tiles has one doorway and its leaves" % int(length))
 
+func houses() -> Dictionary:
+	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitRoofs.PATH)), "houses")
+
 func painted_town(side: String, row: Dictionary, rooms: Array = ["home"]) -> MapCatalogue:
 	var map := elven_town("covered", "covered")
 	var file := WayRecords.new()
@@ -93,13 +96,14 @@ func painted_town(side: String, row: Dictionary, rooms: Array = ["home"]) -> Map
 		if not map.rooms.has(room):
 			map.index_room({"room_id": room, "server_id": "", "name": room, "attributes": {}, "map_position_enu": [2, 0, 0], "fields": {"terrain": ["INDOORS"]}, "exits": {}})
 		roofed(map, room)
-		(roofs()[room] as Dictionary).merge({"family": "elven", "house": rooms})
-	roofs()["home"]["painted"] = side
+		houses()[room] = {"family": "elven", "rooms": rooms}
+	TypedRead.dict(houses(), "home")["painted"] = side
 	return map
 
 func forget_roofs() -> void:
 	for room: String in ["home", "annex", "lane"]:
 		roofs().erase(room)
+		houses().erase(room)
 
 func wall_tile(map: MapCatalogue, edge: String) -> Node3D:
 	var pieces := BakedEdges.of(map).bake_pieces as SidePieces

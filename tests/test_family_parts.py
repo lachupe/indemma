@@ -342,11 +342,13 @@ class PaintedDoors(unittest.TestCase):
     hidden: ClassVar[dict[str, dict]] = {side: way("1", side, to, back) for side, to, back in (("north", "12", "south"), ("east", "13", "west"), ("south", "14", "north"), ("west", "15", "east"))}
     keys = tuple(f"mume:{at}" for at in range(30))
 
-    def painted(self, rows: dict, ways: list[dict], key: str = "mume:1", blocks: dict[str, str] | None = None) -> dict[str, str]:
-        roofs = {room: {"block": block, "frame": "space:made-up"} for room, block in (blocks or {"1": "1"}).items()}
-        made = elven_roofs.with_doors(roofs, {"space:made-up": {"rooms": rows}}, ways, {room: key for room in roofs})
-        self.assertTrue(all(("house" in roof) == any("painted" in made[mate] for mate in roof.get("house", ())) for roof in made.values()))
-        return {room: roof["painted"] for room, roof in made.items() if "painted" in roof}
+    def painted(self, rows: dict, ways: list[dict], key: str = "mume:1", blocks: dict[str, str] | None = None, clusters: tuple = ()) -> dict[str, str]:
+        frames = {"space:made-up": {"rooms": rows}}
+        roofs = {room: {"family": "elven", "block": block, "frame": "space:made-up"} for room, block in (blocks or {"1": "1"}).items()}
+        made = elven_roofs.shut_houses(roofs, elven_roofs.columns_of(list(clusters), roofs, frames), frames, ways, dict.fromkeys(rows, key))
+        for house in made.values():
+            self.assertEqual(sum("painted" in made[room] for room in house["rooms"]), 1)
+        return {room: house["painted"] for room, house in made.items() if "painted" in house}
 
     def test_the_side_is_the_houses_own_wherever_the_hidden_way_is(self):
         seen = set()
@@ -368,6 +370,15 @@ class PaintedDoors(unittest.TestCase):
     def test_it_faces_no_ground_a_storey_below(self):
         upper = {**self.around, "1": ground(0, 0, lift=LEVEL_HEIGHT)}
         self.assertEqual(self.painted(upper, [self.hidden["north"]]), {})
+
+    def test_a_ground_room_under_its_roofed_upper_room_has_one_and_never_the_room_upstairs(self):
+        rows = {**self.around, "2": ground(0, 0, lift=LEVEL_HEIGHT), "3": ground(0, 0, lift=-LEVEL_HEIGHT)}
+        for key in self.keys:
+            self.assertEqual(set(self.painted(rows, [self.hidden["north"]], key, {"2": "2"}, (["1", "2", "3"],))), {"1"}, key)
+        seen = way("1", "west", "15", "east", hidden=False)
+        self.assertEqual(self.painted(rows, [self.hidden["north"], seen], blocks={"2": "2"}, clusters=(["1", "2", "3"],)), {})
+        self.assertEqual(self.painted(rows, [self.hidden["north"]], blocks={"2": "2"}, clusters=(["1"], ["2"])), {}, "another house's roof")
+        self.assertEqual(self.painted({**rows, "2": ground(5, 0, lift=LEVEL_HEIGHT)}, [self.hidden["north"]], blocks={"2": "2"}, clusters=(["1", "2"],)), {}, "an upper room that is not over it")
 
     def test_rooms_under_one_roof_or_joined_by_a_visible_way_are_one_house(self):
         rows = {**self.around, "2": ground(1, 0), "13": ground(2, 0, "open")}
