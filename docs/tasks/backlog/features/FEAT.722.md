@@ -6,7 +6,10 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "#inspect shows what the attach shows, link up or down"}
+topic_plan: "self"
+fast_check: "tests/client_verbs_smoke.gd"
+deep_check: "quick_gate with the inspector's stand-in test"
 ---
 
 # FEAT.722 — #inspect: read the game's inspector from the built-in client, and #gd's value for the attach
