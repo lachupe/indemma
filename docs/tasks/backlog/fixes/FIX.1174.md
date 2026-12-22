@@ -1,7 +1,7 @@
 ---
 id: "FIX.1174"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"visual": "No interior walls visible from the street before entry
 topic_plan: "self"
 fast_check: "Inspect actual interior wall visibility outside, inside and back outside in space_shell_smoke"
 deep_check: "Check fading, reload and a second model-covered miniature with a visible street wall"
-implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "48486dd6a13f 2026-12-17"
-stage: "live"
-branch: "fix/1174-miniature-walls"
-stage_note: "Coordinator \u00b7 scenario \u00b7 Interior walls appear on entry and remain available between rooms"
+implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+review: {"reviewer": "fresh Claude (Sonnet) reviewer", "day": "2026-12-17", "sha": "0cc4c6f2e2", "verdict": "land", "check": ["space_shell_smoke"], "source": "<storage>/reviews/claude/fix-1174-miniature-walls.md, last delta b82821a18b..0cc4c6f2e2: VERDICT LAND", "landed": "48486dd6a13f 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1174 — Hide miniature interior walls outside, reveal on entry and hide again on exit
@@ -104,3 +102,13 @@ Read the whole diff of fix/1174-miniature-walls at fd62c86c60. One owner decides
 ## Independent review
 
 Reviewer: a fresh reviewer, 2026-12-17. Judged SHA: 48486dd6a1. That is the landed commit. Verdict: LAND. Original: <storage>/reviews/claude/fix-1174-miniature-walls.md.
+
+## Independent review 2026-12-17 · 0cc4c6f2e2 · fresh Claude (Sonnet) reviewer
+
+- reviewer: fresh Claude (Sonnet) reviewer
+- day: 2026-12-17
+- sha: 0cc4c6f2e2
+- verdict: land
+- check: space_shell_smoke
+- source: <storage>/reviews/claude/fix-1174-miniature-walls.md, last delta b82821a18b..0cc4c6f2e2: VERDICT LAND
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
