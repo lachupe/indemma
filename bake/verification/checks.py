@@ -29,7 +29,7 @@ from bake.inputs.hand_readers import read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.planes.mouth_faults import mouth_faults
 from bake.sockets import waterway
-from bake.verification.place_checks import verify_places
+from bake.verification.place_checks import verify_places, verify_standing_houses
 from bake.land.settle import DECK_UNDERSIDE, deck_end_gap, passage_floor
 from bake.land.story import ground_at
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT
@@ -41,7 +41,7 @@ OWN_BANDS = os.path.join(PROJECT, "data", "verify_bands.json")
 LAND, RELEASE = "land", "release"
 STAGES = (LAND, RELEASE)
 RELEASE_CHECKS = ("fine_file", "far_levels", "ground_ways", "layout_pieces", "support", "way_records", "way_sides",
-                  "frame_water", "hand_receipts", "secret_faces", "masonry", "water_spikes", "places")
+                  "frame_water", "hand_receipts", "secret_faces", "masonry", "water_spikes", "standing_houses")
 
 
 def verify_bands():
@@ -569,6 +569,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     run("gem_rims", lambda: verify_gem_rims(folder, expect))
     if w.world().get("surface"):
         run("places", lambda: verify_places(folder, w.fine(), w.world(), expect))
+        run("standing_houses", lambda: verify_standing_houses(folder, expect))
     run("landmarks", lambda: verify_landmarks(folder, expect))
     for name, files, check in SHIPPED:
         if all(os.path.exists(os.path.join(folder, file)) for file in files):

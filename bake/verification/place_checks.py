@@ -3,7 +3,7 @@ layer is laid and drawn (no old drawing in its stead), a river led through a pla
 levels, a ring of wall is whole and leaves its openings clear, a hand slope lies between its two floors, and a standing house has its model's
 plan, one door size, its stated floor and a dry way down.
 
-Each *_faults() is pure and names what is wrong; verify_places() reads the files and reports (data/count_bands.json, rules at 0)."""
+Each *_faults() is pure and names what is wrong; verify_places() (the land) and verify_standing_houses() (the release) read the files and report (data/count_bands.json, rules at 0)."""
 from __future__ import annotations
 
 import gzip
@@ -228,7 +228,6 @@ def _read(folder, name):
 
 def verify_places(folder, fine, world, expect):
     from bake.inputs import hand_layers
-    from bake.room_rules import model_doors
     from bake.shared import hand_layer_files
     from bake.side_plan import side_hand
     from bake.sockets import gem_layout
@@ -246,6 +245,12 @@ def verify_places(folder, fine, world, expect):
     lines = side_hand.slopes(side_hand.hand_sides(hand_layer_files.OVERLAYS))
     faults = slope_faults(lines, _read(folder, "heights.json")["rooms"], surface["plates"], fine)
     expect(not faults, "the hand's slopes lie between their two floors: %d not %s" % (len(faults), faults[:4]), "hand_slopes", len(faults))
+
+
+def verify_standing_houses(folder, expect):
+    from bake.room_rules import model_doors
+    surface = _read(folder, "surface.json")
+    rows = (surface.get("sockets") or {}).get("list") or []
     rooms = _read(folder, "rooms.json.gz")["rooms"]
     houses = {k: r["house_model"] for k, r in rooms.items() if model_doors.standing_house(r.get("house_model"))}
     ways = way_records.read(way_records.path_in(folder))
