@@ -12,36 +12,40 @@ verification: {}
 # FIX.1522 — A hand's rock door between two rooms of the land has no rock face: 4602 In Front of a Big Cliff
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-05, of 4602 In Front of a Big Cliff (MAPEDIT.1364): "Yes, 4602 it was. Stupid room, but actually specifies that you stand in front of a cliff!" and "And our map has no cliff :(".
+The wish that the hidden way north is a door in the rock and not a thicket is MAPEDIT.1364's own reading of the words, not the user's.
+Outcome: a hand's `door_looks` "rockdoor" (or "inlay") on a way between two rooms of the land shows a door in the cliff at the cliff's foot, with the cliff closed beside it.
+The three rock doors that work (113001, 14967, 15279) all lead into a cave; this is the first between two rooms of the land.
+Depends on: MAPEDIT.1364 (the cliff itself, in the 13:00 bake of 2026-12-22 without the rock door).
+Constraints: no wall check is loosened (T8 "seat unlaid", FIX.907); one answer about one door.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new; the door's look and leaf are `bake/edges/door_look.py`'s.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a way between two rooms of the land with a stone side, a door named for growth and a hand's look "rockdoor" has the leaf "rockdoor", not a thicket.
+- Made-up case: the front of that way belongs to the lower room, the cliff's foot.
+- The side stage finds the rock face as the wall the leaf sits in: no T8, no ordinary wall beside it.
+- 4602's `door_looks` row goes back in, and its north shows a door in the rock.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Named checks: `test_edges_door_look.py`, `test_leaf_seat.py`, and a test of `building_fronts.fronts_of()` for the foot. The room on a picture from the south after the bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22, Bake session: found when T8 stopped the 13:00 bake at 7s. Three causes, read in the code and seen in that bake's files:
+  1. `door_look.py` `made_of()` reads the door's word ("bushes", growth) before the hand's look where the side is stone, so the leaf stays a thicket;
+  2. `building_fronts.fronts_of()` takes the door's `face`, here a = 3431, the top of the cliff, not 4602 at its foot;
+  3. no rock face was seated in the land for the way (`mouth_seats.json` names 113001, 14967 and 15279 only), while `beyond()` already calls the way a model's, so the plan lays no wall beside it.
+- The row was taken out of `layout_hand.json` for that bake (1bc7c073af); the cliff's height rows stay.
+- Evidence: `<storage>/bake-review-1221/checks/red7s/` (`probe1.txt` with the row, `probe2.txt` without).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 15:40 (Europe/Berlin)
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: whether more than these three places need a change
