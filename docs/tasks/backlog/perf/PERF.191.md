@@ -11,7 +11,7 @@ verification: {"measurement": "pixel difference 0 against PERF.179's tip at gras
 fast_check: "shader_compile_smoke on the three renderers; count_ref.py --compare"
 deep_check: "the pixel-difference views and glbench"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "perf/191-room-land-weights-1222"
 worktree: "mume3d-roomland-191"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-roomland-191", "branch": "perf/191-room-land-weights-1222", "started": "2026-12-22T03:11:56Z"}
