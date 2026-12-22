@@ -204,7 +204,7 @@ class PlantLevels(unittest.TestCase):
         for name in ("", "Material.001", "sheets/c", "sheets\\c", "c:1", "n"):
             with self.assertRaises(plant_levels.Refused, msg=name):
                 named({"name": name, **jpeg}, picture).picture_files()
-        for other in (jpeg, {"name": "c", "mimeType": "image/webp"}):
+        for other in (jpeg, {"name": "c"}, {"name": "c", "mimeType": "image/webp"}):
             with self.assertRaises(plant_levels.Refused):
                 named(other, picture).picture_files()
 
