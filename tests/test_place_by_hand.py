@@ -177,15 +177,60 @@ class MadeUpLayer(unittest.TestCase):
 
     def test_check_accepts_float_and_string_watch_ids(self):
         self.assertEqual([pbh.room_id(value) for value in (8172, 8172.0, "8172", "8172.0", "map:8172")], ["8172"] * 5)
+        self.assertEqual(pbh.rooms_checked({"rooms": [], "watch": [8172.0, "9", 3]}), {"8172", "9", "3"})
+
+    def specs_and_layout(self):
+        specs = {"one": {"rooms": [{"room": "map:1"}], "watch": [2]},
+                 "two": {"spaces": {"space:b": {"rooms": ["map:3", "mume:77"]}}},
+                 "three": {"watch": [2, 4]}}
+        paths = []
+        for name, spec in specs.items():
+            paths.append(os.path.join(self.dir.name, name + ".json"))
+            with open(paths[-1], "w") as handle:
+                json.dump(spec, handle)
+        room = {"name": "A Room", "at": [1, 2], "size": [1, 1], "frame": "world", "space": "world", "sub_storey": None,
+                "exits": [], "clashes": [], "stale": [], "lost": []}
+        rooms = {"1": dict(room, frame="space:a", space="space:a", clashes=["1 and 9"]), "2": dict(room, stale=["its frame is gone"]),
+                 "3": dict(room, frame="space:b", space="space:b",
+                           exits=[{"dir": "east", "to": "9", "name": "B Room", "at": [5, 5], "frame": "world", "meets": False}]),
+                 "4": {"error": "no such room"}}
         asked = []
-        saved = pbh.probe
-        pbh.probe = lambda ids: (asked.append(ids), {"rooms": {}, "spaces": {}, "warnings": []})[1]
-        try:
-            with self.assertRaises(KeyError):
-                pbh.check({"rooms": [], "watch": [8172.0, "9", 3]}, "")
-        finally:
-            pbh.probe = saved
-        self.assertEqual(asked, [{"8172", "9", "3"}])
+
+        def layout(ids):
+            asked.append(set(ids))
+            return {"rooms": {id: rooms[id] for id in ids},
+                    "spaces": {rooms[id]["space"]: "a record" for id in ids if rooms[id].get("space", "world") != "world"},
+                    "warnings": ["Space c says something"], "unbound": ["space:gone"]}
+        pbh.probe = layout
+        return paths, asked
+
+    def test_many_specs_ask_for_one_layout_and_report_as_each_alone(self):
+        paths, asked = self.specs_and_layout()
+        alone, problems = {}, 0
+        for path in paths:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                problems += pbh.check_files([path])
+            alone[os.path.basename(path)[:-len(".json")]] = out.getvalue()
+        self.assertEqual(asked, [{"1", "2"}, {"3"}, {"2", "4"}])
+        asked.clear()
+        logs = os.path.join(self.dir.name, "logs")
+        self.assertEqual(pbh.check_files(paths, logs), problems)
+        self.assertEqual(asked, [{"1", "2", "3", "4"}])
+        together = {}
+        for name in alone:
+            with open(os.path.join(logs, "check-%s.log" % name)) as handle:
+                together[name] = handle.read()
+        self.assertEqual(together, alone)
+        self.assertEqual(len(os.listdir(logs)), len(paths))
+
+    def test_a_layout_that_fails_leaves_no_report(self):
+        paths, _asked = self.specs_and_layout()
+        pbh.probe = lambda ids: sys.exit("the probe failed")
+        logs = os.path.join(self.dir.name, "logs")
+        with self.assertRaises(SystemExit):
+            pbh.check_files(paths, logs)
+        self.assertFalse(os.path.exists(logs) and os.listdir(logs))
 
     # One rule for which lost line counts (pbh.known_lost()): check() says a known lost place (data/lost_places_known.json) and
     # does not count it, as apply's guard() does; a new lost line, a stale line and a clash count (bake1204b's preflight, 37926).
@@ -202,12 +247,13 @@ class MadeUpLayer(unittest.TestCase):
                  "73": dict(room, key="mume:73", stale=["its place was made in space:b"], lost=[]),
                  "74": dict(room, key="mume:74", stale=[], lost=[], clashes=["A Room and B at 1, 2, 0"])}
         saved = (pbh.KNOWN_LOST, pbh.probe)
+        spec = {"rooms": [], "watch": [70, 71, 72, 73, 74]}
         pbh.KNOWN_LOST = known
         pbh.probe = lambda ids: {"rooms": {id: rooms[id] for id in ids}, "spaces": {}, "warnings": []}
         out = io.StringIO()
         try:
             with contextlib.redirect_stdout(out):
-                bad = pbh.check({"rooms": [], "watch": [70, 71, 72, 73, 74]}, "")
+                bad = pbh.check(spec, pbh.probe(pbh.rooms_checked(spec)))
             guarded = self.saved[4]({"rooms": [{"room": "map:" + id} for id in rooms]})  # the real guard(); setUp stubs it
         finally:
             pbh.KNOWN_LOST, pbh.probe = saved
