@@ -9410,7 +9410,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "^[^#]*JsonFile\\.\\w+\\(\\s*BakeFolder\\.",
+     "pattern": "^[^#]*JsonFile\\.\\w+\\(\\s*(BakeFolder|MapBake)\\.",
      "paths": [
       "src/**/*.gd"
      ],
@@ -11683,7 +11683,7 @@
    "sees": "the land past the near levels (2, 8 and 32 units a texel): colour, bump and water, cover, with marsh and mountain shares in the alpha, drawn once in the bake by the land producer (everything owned, no sight, fixed light) and shipped; the kept drawn tile is the canon (a tile is drawn again only when its inputs or the code move), its alpha shares copies of the classes and country for the far pixel, not a second source near the camera",
    "stage": "3 bake GPU step",
    "owner": "bake/far/far_levels.py:build",
-   "record": "the piece store's far_levels.tile (drawn RGBA8, terminal: only far_packed reads it), far_packed.tile (BC3 by bake/shared/bc3.py), far_levels.drawn_by (the driver, read by no step); exported to far_levels.<n>.bin",
+   "record": "the piece store's far_levels.tile (drawn RGBA8, terminal: only far_packed reads it), far_packed.tile (BC3 by bake/shared/bc3.py); exported to far_levels.<n>.bin",
    "readers": [
     "src/runtime/world/far_levels_file.gd"
    ],
