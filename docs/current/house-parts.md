@@ -94,8 +94,10 @@ is longer than the room, never a steeper stair. No room draws them yet: the way'
 
 ## Elven roofs
 
-One roof lies over all elven houses that touch, not one lid over each 16 m cell. `data/house_kit/elven_looks.json` names the places, the profile (rise per metre of half
-width, sag, lift at the eave, overhangs) and the covering and paint of each look: grey slate, and white tile where the place reads `white_tile`. Colour and size are data there.
+One roof lies over all elven houses that touch, not one lid over each 16 m cell. `data/house_kit/elven_looks.json` names the places, the
+shapes and the covering and paint of each look: grey slate, and white tile where the place reads `white_tile`. A shape is a profile (rise per metre of half width, sag, lift at
+the eave, overhangs), its parts, sizes and gable windows. `shape` names the one in use: `slender` (steep and straight, plain verge boards, a triple window in the gable, a tall spire) or
+`curved` (low and swept, with knobs on the ridge and curled verge feet). To compare, export the other one with `--shape curved --out FILE`; to change, edit `shape` and export.
 `tools/house_lab/block_roof.py` plans a block of any outline: the longest runs of cells carry the ridges, a run that ends on another joins it, runs side by side share a
 gutter. Every quarter of a cell is a slope, a hip or a valley, so a corner never gets a pyramid. The curve is laid as strips, 5 cm from it at most.
 Where the next room belongs to another house, each house closes its own half with a wall under the tiles: whoever enters one house never sees the attic of the next.

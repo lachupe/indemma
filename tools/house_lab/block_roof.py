@@ -381,10 +381,11 @@ class Rows:
                 self.chord(f"verge/{side}-{fall}-{i}", part, *ends, self.look["seat"]["verge_run"], size[1], size[2],
                            out=d, extra=0.06)
         if side in self.cover.over and self.cell.whole and side not in self.cover.met:
-            size = self.look["sizes"]["gable_light"]
-            t = self.cell.reach(side) + self.profile.gable / 2 + size[2] / 2 - 0.15
-            self.piece(f"light/{side}", "gable_light", (d[0] * t, self.profile.wall_top + self.look["seat"]["gable_light"], d[1] * t),
-                       tuple(size), math.degrees(math.atan2(d[0], d[1])))
+            wide, deep = self.look["sizes"]["gable_light"]
+            t = self.cell.reach(side) + self.profile.gable / 2 + deep / 2 - 0.15
+            for i, (along, up, high) in enumerate(self.look["lights"]):
+                self.piece(f"light/{side}-{i}", "gable_light", (d[0] * t + abs(d[1]) * along, self.profile.wall_top + up, d[1] * t + abs(d[0]) * along),
+                           (wide, high, deep), math.degrees(math.atan2(d[0], d[1])))
         if side in self.cover.over:
             size = self.look["sizes"]["spire"]
             back = at - size[2] / 2
