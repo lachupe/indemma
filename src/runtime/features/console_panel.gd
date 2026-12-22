@@ -979,6 +979,9 @@ func now() -> float:
 func times_of(tab: String) -> PackedFloat64Array:
 	return _store[tab].times if _store.has(tab) else PackedFloat64Array()
 
+func tab_names() -> PackedStringArray:
+	return PackedStringArray(_store.keys())
+
 func store_of(tab: String) -> ConsoleLines:
 	return _store.get(tab)
 
