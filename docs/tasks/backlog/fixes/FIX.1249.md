@@ -56,3 +56,7 @@ Implemented: nothing
 Validation: none
 Next action: find the writer of the fact named above and confirm the cause on today's bake.
 Blockers / unverified: the pictures only; nothing measured yet.
+
+## Left open by the review 2026-12-22
+
+The code is right by reading and today's bake has 8548 down as arrow-only with no opening. Missing: the picture of 8548 from the camera stored in request 0e605525. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
