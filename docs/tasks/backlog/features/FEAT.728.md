@@ -42,19 +42,46 @@ Deep: `tree_kit_switch_smoke` (a drawn room, kit switched in place and while awa
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Approach (e3c9d3d216, runtime code only): `NatureMeshes.light_from_own_levels()` picks the own model where the light kit has a stand-in for a piece and the piece has a `lod`; `making_entry()` marks it `light`, `starts_reduced()` (drawn bushes and authored levels alike) starts it at the middle level. No preset name in the mesh code.
+
+1. **Placement, bake.** Nothing moves and no bake is needed. The room tiles hold the trees once per kit; the light kit's poses are scales of the stand-in's row (height, radius). They stay, and a tree's levels are scaled to the stand-in's row height when the mesh is made (factor 0.75 for the elm to 4.67 for the young fir). `kinds.code_stamp()` of the branch: 0 of the 118 scripts stamped in the shipped `room_tiles.bin` differ, and no table row changed against FEAT.321. Crowns keep their own proportions, own width against the stand-in's at equal height: beech 0.58, poplar 0.62, ash 0.65, elm and snag 0.85, eleven trees 0.90 to 1.11, yew 1.32, leaning dead tree 1.36, young fir 1.50. Reading the real rows instead would move every light-kit tree and needs a bake.
+2. **Memory.** ADR 0469 item 1 already reads and keeps every model file for the session on every preset: the full trees, their sheets, the stand-ins and (from FEAT.321) the level files. So the near geometry of the full trees stays in GPU memory today and after this change; only the models list can drop it, which needs a decision, and switching Trees in the dialog would then read files in play. This change copies no near geometry into the made mesh. For the 19 trees, calculated from the files (28 bytes a vertex, 2 an index):
+
+| | before (stand-ins) | after (middle and far) | full model |
+|---|---|---|---|
+| triangles near, one of each | 11,791 | 32,926 | 167,004 |
+| made meshes | 19 | 19 | 19 |
+| geometry of the made meshes | 0.57 MB | 2.74 MB | 8.53 MB |
+| sheets sampled (BC1 with mipmaps) | 11 of 512 px, 1.92 MB | 19 of 1024 px, 13.28 MB | the same 19 |
+
+   Memory held grows by about 2.2 MB (the made meshes); the 13.28 MB are held already, only now sampled. None of the 19 has a low picture in `meshy_texture_variants.json`, so Model textures Low changes nothing here; 512 px copies would sample about 3.3 MB.
+3. **Tests.** `tree_kit_switch_smoke` and `graphics_settings_smoke` held the swap. The first now expects the middle level where a tree has levels; the second checks the swap on pieces without levels. New in `far_levels_smoke`: for every piece the light kit swaps, start level, far level, material, height and foot.
+4. **Switch distances** (from the code; Laptop has Small props Near, so a level comes in once its error is under 6 px of the output, 1080 high). Nothing is finer than the middle level, so it holds however close the eye is. The far level comes in at 3.75 x the stand-in's height from the map camera and 1.88 x from the character's eyes, measured to the nearest point of the room's batch, further where an instance is scaled over 1, at a quarter of that outside the near window:
+
+| stand-in height | trees | map camera | eyes |
+|---|---|---|---|
+| 7 m | holly, yew | 26 m | 13 m |
+| 10 m | willow | 37 m | 19 m |
+| 12 m | oak, beech, elm, ash | 45 m | 23 m |
+| 14 m | birch, poplar, firs | 52 m | 26 m |
+| 24 m | mallorn | 90 m | 45 m |
+
+   The camera stands 29 m off at zoom 21, 55 m at zoom 40, 151 m at zoom 110. So zoom 40 and 110 draw almost only far levels; the middle level's cost shows at zoom 21 and from the eyes. At that switch a 12 m oak is still 396 px tall. PERF.178's zoom rule multiplies the same bias by the dial's share, so shrunken trees switch nearer.
+
+Weighted by the 128,964 trees placed in the light kit: stand-in 668 triangles, middle 1,879 (2.8 times), far 294 (0.44 times). Stand-ins also get coarser made levels far off, so 0.44 is an upper bound of the gain there.
+
+Stand-ins no longer drawn, for removal if the trial stays (their rows still give the light kit's heights, so rows and files go only together with a bake): Light_Tree_Broadleaf, _Slender, _Fir, _Round_Dark, _Mallorn, _Pine, _Willow, _Dead_Spreading, _Dead_Tall, _Young. Light_Tree_Ancient_Giant stays: Tree_Ancient_Giant has no levels.
+
+Before any run or trial: 36 of the 38 level files are not in the store (the props pack at FEAT.321's tip holds the oak's two). Where a level file is missing the light kit draws the full model of 5,400 to 11,600 triangles.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22, before any Godot run
+Commit: e3c9d3d216 on feat/728-laptop-trees-1222 (on d004b39c97)
+Implemented: the light kit's start at the middle level, the two loaders, tests, docs and the facts row
+Validation: test_fact_owners, test_plant_levels, test_data_not_code pass; facts check clean; merges clean with main and perf/dial-lod-1222. No Godot test, parse check, gate, picture or measurement yet
+Next action: after the bake, copy the level files, import, run the smokes named under Validation, then the quick gate
+Blockers / unverified: looks and FPS on the laptop; wider crowns of yew, leaning dead tree and young fir; thinner woods of beech and ash
 
 ## Request and decision 2026-12-22
 
