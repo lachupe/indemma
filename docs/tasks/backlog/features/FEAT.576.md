@@ -101,3 +101,7 @@ The user asked whether the profile creation form was reworked, as a screenshot l
 ## Confirmed by the user 2026-12-22
 
 The user confirmed that the profile form of 2026-12-13 is the good one: "Yes, the screenshot on the left looked ok." What surprised was the place of the form (the map around it), its position and its stretch, all from the capture tool. The retaken picture must show the form in its own window, centred, with nothing of the HUD over it. This is not a verdict on the new setup page.
+
+## Note 2026-12-23
+
+The user looked at the seven Client pictures (New profile form, setup page, aliases list, place buttons, event rules, timers, long Sell button) and was asked whether the Client branch may land with this look once its tests are green. Answer, relayed by the session Wrapping up in the night of 2026-12-22 to 23: "Yes, land it". Pictures: <storage>/client-1222/pictures/1222-2325 and 1222-2110.
