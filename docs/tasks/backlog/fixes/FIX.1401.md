@@ -10,11 +10,12 @@ verification: {"scenario": "Every nested space both layouts hold has the same fr
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_layout_layers tests.test_layout_seat tests.test_layout_as_drawn"
 deep_check: "After the bake: checks/spaces_two_places2.py prints 0 differing spaces and the release check layout_pieces 0; pictures of the eleven places"
-implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 stage: "in-progress"
 branch: "fix/1401-one-layer-list-1222"
 worktree: "mume3d-bakelayers"
 assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakelayers", "branch": "fix/1401-one-layer-list-1222", "started": "2026-12-22T02:18:50Z"}
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+review: {"reviewer": "a fresh review agent (REVIEW-1401)", "day": "2026-12-22", "sha": "c431bd3cc3", "verdict": "land", "check": ["test_layout_layers.py", "test_layout_seat.py", "test_layout_as_drawn.py", "test_specs_apply.py", "test_bake_recipe.py"], "remaining": "after the bake: spaces_two_places2.py prints 0, and the eleven places are looked at in the game", "source": "<storage>/bake-review-1221/checks/review/REVIEW-1401.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
 # FIX.1401 — Eleven nested spaces stand in the game where the bake did not decide their ways: step 8 lays the map out by other rules than 8s
@@ -95,3 +96,14 @@ The note before says the edited file's lines become inputs line by line. Not nee
 ## One hand file 2026-12-22
 
 Replaces the plan of the two notes before (the edited file last, for every reader; it stays a table). Decided by the Bake session after checking who reads and writes the file, ADR 0529: one hand file. The layout editor that wrote data/world_overlay.json was retired on 2026-11-27 (FEAT.364), nothing in the game can write the file since ADR 0183, and 15 of its 16 rooms stand in data/overlays/layout_hand.json already. Only two things stand nowhere else: the garden mume:13286071 at [178, -69, 0] and two tree sizes of a terrain. So the garden goes to the hand layer through a spec (tools/place_by_hand/), the tree sizes to data/overlays/regions.json, and no step of the bake names or opens the old file. Rejected, although built and proven on the branch: reading the old file last in every step. Its lines would win over later map edits of the same rooms, and the first new line in it would stop the bake, because found.json is made without it. Stays from the first build: a front room without that exit has no way there (cause 1), and the check compares rooms inside nested spaces (cause 3). The old file itself is not emptied; that needs the user's word. With the next branch that redraws the far view anyway, its name goes from overlay_schema.gd too.
+
+## Independent review 2026-12-22 · c431bd3cc3 · a fresh review agent (REVIEW-1401)
+
+- reviewer: a fresh review agent (REVIEW-1401)
+- day: 2026-12-22
+- sha: c431bd3cc3
+- verdict: land
+- check: test_layout_layers.py, test_layout_seat.py, test_layout_as_drawn.py, test_specs_apply.py, test_bake_recipe.py
+- remaining: after the bake: spaces_two_places2.py prints 0, and the eleven places are looked at in the game
+- source: <storage>/bake-review-1221/checks/review/REVIEW-1401.md
+- recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
