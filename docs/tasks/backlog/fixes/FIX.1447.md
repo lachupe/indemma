@@ -12,17 +12,13 @@ verification: {}
 # FIX.1447 — The open side census measures a house on a side as a thin line: 2746 east and 1927 north count as open
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found while fixing FIX.1206, 2026-12-22 (House kit).
+Outcome: `open_sides` counts a side as open although a house stands there, because the census takes a house's thin line instead of its body. At 2746 east nothing is missing. Notes: storage topics/feat-633/review-43/claude-1221/wall-depth.md, step D.
+Depends on: FIX.1206 on fix/kit-wall-depth-1222
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 2746 east is no open side in the census, and a side with a real gap still is.
 
 ## Validation
 
