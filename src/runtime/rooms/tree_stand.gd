@@ -18,6 +18,7 @@ var sides: Array[Dictionary] = []
 var trees: Array[Vector3] = []
 var pair: Array[Vector3] = []
 var site: DressingSite = null
+var failed: Dictionary[Array, bool] = {}
 
 func _init(view: MapRoomView, map: MapCatalogue, layers: MapOverlay) -> void:
 	room = view
@@ -104,7 +105,7 @@ func otherwise(spec: Dictionary, firm: Array[Vector3], seeded_with: int, toward:
 	if spec[NamedTrees.STATE] == TreeWords.LYING:
 		for share: float in (TreeWords.table()["lying"] as Dictionary)["shares"]:
 			var shorter: Dictionary = NamedTrees.shorter(spec, share)
-			var lies: Dictionary = searched(shorter, firm, seeded_with, toward)
+			var lies: Dictionary = searched(shorter, firm, seeded(seeded_with), toward)
 			if not lies.is_empty():
 				return {"slot": lies, "spec": shorter}
 		return {}
@@ -113,24 +114,35 @@ func otherwise(spec: Dictionary, firm: Array[Vector3], seeded_with: int, toward:
 		places.append(place)
 	for index: int in range(places.size()):
 		var tried: Dictionary = spec if index == 0 else NamedTrees.standing_at(spec, places[index])
-		var slot: Dictionary = searched(tried, firm, seeded_with, toward)
+		var slot: Dictionary = searched(tried, firm, seeded(seeded_with), toward)
 		if not slot.is_empty():
 			return {"slot": slot, "spec": tried}
 	return {}
 
-func searched(spec: Dictionary, firm: Array[Vector3], seeded_with: int, toward: String) -> Dictionary:
+static func seeded(with: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seeded_with
-	return PropSlots.find_slot(room, sides, spec, around(firm, spec), rng, -1, toward)
+	rng.seed = with
+	return rng
 
-static func moved_from(asked: Dictionary, given: Dictionary, slot: Dictionary, toward: String, flanks: bool) -> String:
-	if flanks and str(given["place"]) != PAIR:
+func searched(spec: Dictionary, firm: Array[Vector3], rng: RandomNumberGenerator, toward: String) -> Dictionary:
+	var search: Array = [spec["place"], spec["size"], spec["footprint"], spec.get("length", 0.0), toward]
+	if failed.has(search):
+		return {}
+	var slot: Dictionary = PropSlots.find_slot(room, sides, spec, around(firm, spec), rng, -1, toward)
+	if slot.is_empty():
+		failed[search] = true
+	return slot
+
+func moved_from(asked: Dictionary, given: Dictionary, slot: Dictionary, toward: String, flanks: bool) -> String:
+	if flanks and (str(given["place"]) != PAIR or not pair.has(slot["position"])):
 		return "no two free places beside what stands between the trees"
 	if not PropSlots.on_named_side(slot, toward):
 		return "no free place on the %s side" % toward
 	var place: String = str(asked["place"])
 	if place in NamedTrees.PLACES and str(given["place"]) != place and str(given["place"]) != PAIR:
 		return "no free place where its words put it (%s), it stands at %s" % [place, given["place"]]
+	if float(given.get("length", 0.0)) < float(asked.get("length", 0.0)):
+		return "no free place for its whole length, it lies %.1f long and not %.1f" % [given["length"], asked["length"]]
 	return ""
 
 func fitted(spec: Dictionary, slot: Dictionary, size: float, turns: bool) -> Dictionary:

@@ -268,8 +268,9 @@ static func placement(spec: Dictionary, sides: Array[Dictionary], area: ActiveAr
 	var place: String = str(spec.get("place", "edge"))
 	var radius: float = float(spec.get("footprint", 0.5))
 	var choices: Array[Dictionary] = []
+	var unchecked: bool = place == NamedTrees.MIDDLE
 	if place in NamedTrees.PLACES:
-		choices = NamedTrees.slots(place, spec, area, sides, rng)
+		choices = NamedTrees.slots(place, spec, area, sides, rng, not unchecked)
 	elif place == "wall":
 		choices = wall_order(ActiveArea.SIDE_NORMALS, 0, sides, rng, bool(spec.get("closed_only", false)))
 	else:
@@ -277,6 +278,8 @@ static func placement(spec: Dictionary, sides: Array[Dictionary], area: ActiveAr
 	var blocked: Array[Vector3] = []
 	var lane: bool = place in NamedTrees.PLACES
 	for slot: Dictionary in choices:
+		if unchecked and not NamedTrees.stands_clear(area, sides, slot["position"], radius):
+			continue
 		var allowed: bool = true
 		for circle: Vector3 in footprints(spec, slot):
 			var point := Vector3(circle.x, 0.0, circle.y)

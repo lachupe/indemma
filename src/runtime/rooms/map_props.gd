@@ -223,8 +223,10 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				slot = PropSlots.water_slot(room, catalogue, spec, taken, rng)
 			elif item.has("strewn"):
 				slot = PropAmounts.strewn_slot(room, spec, taken, item, key, spaced_memo)
+			elif centred:
+				slot = stand.searched(spec, firm, rng, toward)
 			else:
-				slot = PropSlots.spaced_slot(room.id, catalogue, overlay, room, sides, kind, spec, stand.around(firm if centred else taken, spec), rng, PropPlan.slot_seed(key, item), side, toward, spaced_memo)
+				slot = PropSlots.spaced_slot(room.id, catalogue, overlay, room, sides, kind, spec, stand.around(taken, spec), rng, PropPlan.slot_seed(key, item), side, toward, spaced_memo)
 			if centred and not slot.is_empty():
 				PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
 			if tree and slot.is_empty():

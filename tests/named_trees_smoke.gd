@@ -47,6 +47,11 @@ func check_words() -> void:
 	for wooded: bool in [true, false]:
 		var told: Array[Dictionary] = PropAmounts.expand(NamedTrees.told(plural, known, func() -> bool: return wooded), "mume:1", 1.0)
 		check(told.size() == 1 if wooded else told.size() >= 2, "Trees in the plural are several, but where the wood already grows them: %d" % told.size())
+	for amount: String in ["one", "few", "many"]:
+		var line: Array[Dictionary] = [tree({"amount": amount, "where": "both sides of the road", "evidence": "reading: tree \"tall oaks line the road\" [rr-7]"})]
+		var row: Array[Dictionary] = PropAmounts.expand(NamedTrees.told(line, known, func() -> bool: return false), "mume:1", 1.0)
+		check(row.size() == int(NamedTrees.size_row("large")["row"]) and not row.any(func(one: Dictionary) -> bool: return one.has(PropAmounts.DIAL_END)),
+			"The trees of a row stand near and far alike (%s): %d" % [amount, row.size()])
 	var statue: Dictionary = {"id": "s", "prop": "statue", "origin": "reading", "evidence": "", "where": "between the two trees"}
 	var pair: Array[Dictionary] = PropAmounts.expand(NamedTrees.told([statue, tree({})] as Array[Dictionary], known, func() -> bool: return true), "mume:1", 1.0)
 	check(pair.size() == 3 and pair[1]["flank"] == 0 and pair[2]["flank"] == 1, "What stands between two trees has a pair of them: %d" % pair.size())
@@ -58,6 +63,8 @@ func check_states() -> void:
 	for words: String in ["tree \"a dead tree stands toward\" (a dead tree; middle)", "tree \"branches are devoid of leaves\"", "tree \"a few charred trees\"",
 			"tree \"a gigantic tree, at least\" (a gigantic leafless tree; centre)"]:
 		check(told_as(words)["state"] == TreeWords.DEAD, "A dead or leafless tree is bare: %s" % words)
+	for case: Array in [["a pine tree, five feet thick, is blocking the path to the north", TreeWords.LYING], ["a pine tree stands where a boulder is blocking the path to the north", TreeWords.LIVING]]:
+		check(TreeWords.read(tree({"evidence": "reading: log \"blocking the path to the north\" (a huge pine trunk) [rr-7]"}), case[0])["state"] == case[1], "A tree that blocks the path has fallen: %s" % case[0])
 	check(told_as("tree \"the burnt stump of an oak\"")["state"] == TreeWords.STUMP, "A stump is no tree")
 	for words: String in ["row:vegetation.trees none \"not a copse or a solitary tree\"", "row:vegetation.trees hazel \"the hazels grow high\""]:
 		check(told_as(words)["state"] == TreeWords.NONE, "Words that name no tree draw none: %s" % words)
@@ -76,11 +83,10 @@ func check_states() -> void:
 	var far: Dictionary = read({"prop": "tree@east", "size": "massive", "where": "east", "evidence": "reading: row:vegetation.trees monstrous trees shading a small street \"shaded by monstrous trees\""})
 	for case: Array in [[told_as("tree \"a mighty oak\""), false], [far, true]]:
 		check(NamedTrees.spec_of(base, case[0], [] as Array[Dictionary], 1.0, case[1])["size"] == TreeWords.NORMAL, "A tree off the room's own ground is not enlarged")
-	var oak: Dictionary = tree({"size": "massive", "evidence": "reading: row:vegetation.trees oak \"massive oak\" [rr-7: tree]"})
-	for room_name: String in ["high up in a massive oak tree", "tree balcony", "platform in a treetop", "on some thick branches in an oak tree"]:
-		check(not TreeWords.read(oak, "", room_name)["here"], "The tree that carries the room does not stand on its floor: %s" % room_name)
-	for room_name: String in ["beneath a large oak", "in the oak grove", "a tree in the grass", "within the golden wood", "inside a dark pine brake"]:
-		check(TreeWords.read(oak, "", room_name)["here"], "A tree beside the player stands on the floor: %s" % room_name)
+	for case: Array in [["\"a large tree on the south\"", "you spot a large tree on the south side of the road", true], ["\"foot of a large tree\"", "at the foot of a large tree on the south side, tall grass seems to conceal something", true],
+			["\"large pines grow\"", "large pines grow to the south, at the foot of the mountains", false], ["\"large trees\"", "in the distance large trees stand on the south side of the valley", false]]:
+		var sided: Dictionary = TreeWords.read(tree({"prop": "tree@south", "size": "large", "where": "south", "evidence": "reading: tree %s [rr-7]" % case[0]}), case[1])
+		check(sided["here"] == case[2], "A tree told on a side stands in the room only where its sentence puts it there: %s" % case[1])
 
 func check_places() -> void:
 	var sides: Array[Dictionary] = []
@@ -198,6 +204,10 @@ func check_drawn() -> void:
 		if not stood.is_empty():
 			stood[0].get_parent().get_parent().queue_free()
 
+	var carried := func(id: String, _item: Dictionary) -> bool:
+		return BakedRooms.flag(catalogue, id, "aloft")
+	for id: String in matched("a named tree that carries its room", carried):
+		check(not NamedTrees.on_open_ground(catalogue, id), "%s: a room up in a tree is no open ground for a great one" % id)
 	var under_wood := func(id: String, _item: Dictionary) -> bool:
 		return only_living(id) and TreeStand.new(view_of(id), catalogue, overlay).opens_from_above()
 	for id: String in matched("a named tree under a wood's roof", under_wood):

@@ -4993,12 +4993,14 @@
     "src/runtime/rooms/tree_stand.gd",
     "src/runtime/rooms/prop_amounts.gd",
     "src/runtime/rooms/prop_slots.gd",
-    "src/runtime/rooms/map_props.gd"
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/props_ahead.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/room_tiles_smoke.gd"
+    "tests/room_tiles_smoke.gd",
+    "tests/named_trees_smoke.gd"
    ],
    "drawn_check": "tests/named_trees_smoke.gd (the great oaks, the fallen trees and the trees in the plural of the baked map, as their rooms draw them)",
    "ticket": "FEAT.717",

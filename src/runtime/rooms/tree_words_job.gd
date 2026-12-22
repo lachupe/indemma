@@ -8,16 +8,13 @@ var made: bool = false
 
 static func plan(view: MapRoomView, map: MapCatalogue, look: Dictionary) -> void:
 	var listed: Array = look.get("baked_props", [])
-	if not listed.any(TreeWords.is_one):
+	if not listed.any(TreeWords.is_one) or listed.all(func(item: Dictionary) -> bool: return TreeWords.known(map, view.id, item)):
 		return
 	var job := TreeWordsJob.new()
 	job.catalogue = map
 	job.id = view.id
 	job.items = listed
 	RoomPlans.plan(view, job)
-
-func deferrable(_plans: RoomPlans) -> bool:
-	return not items.all(func(item: Dictionary) -> bool: return TreeWords.known(catalogue, id, item))
 
 func compute(_frozen: bool) -> void:
 	for item: Dictionary in items:

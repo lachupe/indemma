@@ -27,7 +27,7 @@ static func on_open_ground(catalogue: MapCatalogue, id: String) -> bool:
 		and str(catalogue.layout.elevation_record(id).get("kind", "")) != "tree"
 
 static func up_a_tree(catalogue: MapCatalogue, id: String) -> bool:
-	return BakedRooms.flag(catalogue, id, "aloft") or TreeWords.says("carries", RoomWords.name_of(catalogue, id))
+	return BakedRooms.flag(catalogue, id, "aloft") or TypedRead.flag(BakedRooms.record(catalogue, id, "look"), "up_a_tree")
 
 static func leads(item: Dictionary, read: Callable) -> bool:
 	return TreeWords.is_one(item) and not item.has("at") and str((read.call(item) as Dictionary)["place"]) == MIDDLE
@@ -168,7 +168,7 @@ static func standing_at(spec: Dictionary, place: String) -> Dictionary:
 	result["footprint"] = float(spec["trunk"])
 	return result
 
-static func slots(place: String, spec: Dictionary, area: ActiveArea, sides: Array[Dictionary], rng: RandomNumberGenerator) -> Array[Dictionary]:
+static func slots(place: String, spec: Dictionary, area: ActiveArea, sides: Array[Dictionary], rng: RandomNumberGenerator, checked: bool = true) -> Array[Dictionary]:
 	var radius: float = float(spec["footprint"])
 	if place == FALLEN:
 		return lying_slots(spec, area, sides, rng)
@@ -183,7 +183,7 @@ static func slots(place: String, spec: Dictionary, area: ActiveArea, sides: Arra
 			points = front_points(sides, row, radius, rng)
 	var result: Array[Dictionary] = []
 	for point: Vector3 in points:
-		if stands_clear(area, sides, point, radius):
+		if not checked or stands_clear(area, sides, point, radius):
 			result.append(slot_at(point))
 	return result
 

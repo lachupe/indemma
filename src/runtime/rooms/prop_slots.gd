@@ -341,13 +341,14 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 			return (saved["slot"] as Dictionary).duplicate()
 	if room != null:
 		BuildClock.lap(&"props.search", clock)
+	var unchecked: bool = place == NamedTrees.MIDDLE and toward_direction(toward).is_zero_approx()
 	match place:
 		"wall":
 			candidates = wall_slots(room, sides, rng, bool(spec.get("closed_only", false)))
 		"middle":
 			candidates = PropMiddle.slots(room, sides, radius, place, rng)
 		NamedTrees.MIDDLE, NamedTrees.ROWS, NamedTrees.FRONT, NamedTrees.FALLEN:
-			candidates = NamedTrees.slots(place, spec, RoomArea.dressing_of(room), sides, rng)
+			candidates = NamedTrees.slots(place, spec, RoomArea.dressing_of(room), sides, rng, not unchecked)
 		_:
 			candidates = floor_order(place, spec, radius, sides, room.anchors if room != null else {}, rng)
 	if not toward_direction(toward).is_zero_approx():
@@ -357,6 +358,8 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 	var hung: bool = hangs(spec)
 	var deck: Dictionary = span_slot(room) if room != null and room.bridge and room.deck_front.is_empty() else {}
 	for candidate: Dictionary in candidates:
+		if unchecked and not NamedTrees.stands_clear(RoomArea.dressing_of(room), sides, candidate["position"], radius):
+			continue
 		if place == "wall" and not hung:
 			candidate["position"] = furniture_position(room, candidate, radius)
 		if (hung or place == "wall") and not clear_of_opening(room, sides, candidate, radius):

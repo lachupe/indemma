@@ -53,12 +53,21 @@ static func known(catalogue: MapCatalogue, id: String, item: Dictionary) -> bool
 static func of(catalogue: MapCatalogue, id: String, item: Dictionary) -> Dictionary:
 	var key: String = key_of(id, item)
 	var kept: Variant = catalogue.derived_get(MEMO, key)
-	return kept if kept != null else catalogue.derived_keep(MEMO, key, read(item, RoomWords.description_of(catalogue, id), RoomWords.name_of(catalogue, id)))
+	return kept if kept != null else catalogue.derived_keep(MEMO, key, read(item, RoomWords.description_of(catalogue, id)))
+
+static func warm() -> float:
+	var catalogue := MapCatalogue.new()
+	catalogue.rooms["warm"] = {"name": "", "fields": {}}
+	var sum: float = 0.0
+	for turn: int in range(2):
+		for words: String in ["tree \"a tall, old oak\"", "tree \"a dead tree\" (a dead tree; middle)"]:
+			sum += float(of(catalogue, "warm", {"prop": KIND, "evidence": "reading: %s [rr-7]" % words}).size())
+	return sum
 
 static func reader(catalogue: MapCatalogue, id: String) -> Callable:
 	return func(item: Dictionary) -> Dictionary: return TreeWords.of(catalogue, id, item)
 
-static func read(item: Dictionary, description: String, room_name: String = "") -> Dictionary:
+static func read(item: Dictionary, description: String) -> Dictionary:
 	if not is_one(item):
 		return {"between": stands_between(item)}
 	var evidence: String = str(item.get("evidence", ""))
@@ -66,7 +75,7 @@ static func read(item: Dictionary, description: String, room_name: String = "") 
 	var words: String = words_of(evidence)
 	var sentence: String = sentence_of(evidence, description)
 	return {"state": state_of(layers, words, sentence), "size": size_of(str(item.get("size", "")), layers, words), "species": species_of(layers, sentence),
-		"place": place_of(item, words), "here": stands_here(item, words, sentence) and not says("carries", room_name) and not says("carried", description), "plural": said(str(table()["plural"]), words)}
+		"place": place_of(item, words), "here": stands_here(item, words, sentence), "plural": said(str(table()["plural"]), words)}
 
 static func words_of(evidence: String) -> String:
 	var text: String = RoomWords.normalize(evidence).trim_prefix("reading: ")
@@ -202,7 +211,8 @@ static func stands_here(item: Dictionary, words: String, sentence: String) -> bo
 	var told: String = "%s . %s" % [words, RoomWords.normalize(str(item.get("where", "")))]
 	if PropNames.side_of(str(item["prop"])).is_empty():
 		return not says("away", told)
-	return says("here", told) and not says("away", told + " . " + sentence)
+	var whole: String = told + " . " + sentence
+	return (says("here", told) or says("beside", whole)) and not says("away", whole)
 
 static func stands_between(item: Dictionary) -> bool:
 	return str(item.get("origin", "")) != "seeded" and PropNames.kind_of(str(item["prop"])) != KIND \

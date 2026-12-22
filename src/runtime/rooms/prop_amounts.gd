@@ -34,7 +34,7 @@ static func expand(items: Array[Dictionary], key: String, cells: float) -> Array
 		if how["class"] == PiecePlacer.LITTERED and not strewn:
 			how = PiecePlacer.amount(PiecePlacer.MANY)
 		if item.has("stand"):
-			how = PiecePlacer.amount(PiecePlacer.MANY)
+			how = PiecePlacer.amount(PiecePlacer.FEW)
 		var pieces: int = int(item["stand"]) if item.has("stand") else PiecePlacer.pieces(how, int(spec.get("scatter_max", 1)), cells, seed_of(key, item))
 		var ends: PackedFloat32Array = PiecePlacer.thinning(how, pieces)
 		var voiced: bool = pieces > 1 and TreeWords.is_one(item)
