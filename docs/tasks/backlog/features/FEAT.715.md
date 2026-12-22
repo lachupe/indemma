@@ -139,3 +139,7 @@ indemma-libs fix/1332-new-session-1222 @ 8616a94ea431fc6ea462a616a0384b0c87b3793
 ## Note 2026-12-22
 
 UI half: build on indemma-libs fix/1332-new-session-1222 @ 8616a94e and the client branch docs/command-list-protocol-1222 @ d63f5da32b (name list, Session.State frames, commandState in the decoder, protocol text section 38; do not make them again).
+
+## Note 2026-12-22
+
+The libraries' tip is now indemma-libs fix/1406-coloured-tell-1222 @ 3b9f3ba4 (replaces 8616a94e and 057e8ef9); the client side is docs/command-list-protocol-1222 @ ffd87fb596. The UI half starts on these once Client's bundle has landed.
