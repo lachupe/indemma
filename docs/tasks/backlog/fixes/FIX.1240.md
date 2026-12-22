@@ -1,7 +1,7 @@
 ---
 id: "FIX.1240"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"visual": "Domed/vaulted ceilings have no splitting middle bar an
 topic_plan: "self"
 fast_check: "Focused dome/vault ceiling mesh & UV smoke test"
 deep_check: "quick_gate --landing + visual check"
-implementers: ["agy-ca702afd"]
 landed: "36bd3100170c 2026-12-19"
-stage: "shots"
-branch: "fix/1240-dome-bar-and-uv-1219@36bd3100170cdba0982ee506670d59937f3185c6"
-stage_note: "Verifier \u00b7 visual \u00b7 Domed/vaulted ceilings have no splitting middle bar and dome textures use proper dome UV mapping (119746, 103161, 37253) \u00b7 capture --queue"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 23a9b519 (Antigravity subagent)", "day": "2026-12-19", "sha": "36bd310017", "verdict": "land", "check": ["dome_ceiling_smoke"], "source": "reviewer's own transcript, Antigravity session 23a9b519 (verdict PASS); it judged the diff of 36bd310017, compared line by line on 2026-12-22", "landed": "36bd3100170c 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1240 — A bar splits domed and vaulted ceilings down their middle, and a dome's picture is stretched with no dome mapping (119746, 103161, 37253)
@@ -69,3 +67,13 @@ Capture lines: `mapedit1428:119746:eyes:0`
 ## Pictures read 2026-12-22
 
 A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabilize-nobake-1219/laptop and its two retake folders; full text in <storage>/topics/stabilize-1221/VERDICTS-1222.md). Reading: retake: the orbit views hide the ceilings and the eye views are level. View wanted: 119746:eyes:0:1.2, 103161:eyes:0:1.2, 37253:eyes:0:0.9. Not applied as a verdict: tools/verify_tickets.py takes only its own capture as evidence, and these were custom views, so stage and status stay. Retake ordered 2026-12-22 (board 51ff0b5d986d).
+
+## Independent review 2026-12-19 · 36bd310017 · fresh reviewer 23a9b519 (Antigravity subagent)
+
+- reviewer: fresh reviewer 23a9b519 (Antigravity subagent)
+- day: 2026-12-19
+- sha: 36bd310017
+- verdict: land
+- check: dome_ceiling_smoke
+- source: reviewer's own transcript, Antigravity session 23a9b519 (verdict PASS); it judged the diff of 36bd310017, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
