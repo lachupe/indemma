@@ -2870,6 +2870,7 @@
    "readers": [
     "bake/planes/entrance_fronts.py:drawn_word",
     "src/runtime/rooms/cave_mouth.gd:look_of",
+    "src/runtime/rooms/way_object.gd:mouth_word",
     "bake/side_pieces/side_small.py:mouth_knobs_of",
     "tools/entrance_position_census.gd"
    ],
