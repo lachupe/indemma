@@ -48,8 +48,8 @@ The class rule, decided here and only here (the game draws what it is given):
   (standing_plate()): the row's `rise` is how far its threshold lies over the floor of the room it is entered from (negative: under it);
 - no front's land lies on another portal's door threshold (lay_all(): the doors' whole thresholds are held for every front but the door's own);
 - a tower's model is picked here too, by the culture and state the reading gave its site (sites.json; TOWER_LOOK), as
-  bake/planes/mouth_frames.py picks a cave's frame; none where no installed model fits (the game's look then); a gate's by its culture, the
-  city's gate pick (GATE_LOOK: a gate in a wall, never towers; FIX.522), where its way takes no look of its own.
+  bake/planes/mouth_frames.py picks a cave's frame; none where no installed model fits (the game's look then); a gate's by its culture
+  (GATE_LOOK: a gate in a wall, never towers; FIX.522), where its way takes no look of its own.
 
 - the ways the game drew a Meshy model at by its own pick (the portal's `entrance_model` look) stand here too (B3 step 2b-2,
   bake/planes/entrance_fronts.py): the bake picks the look's piece by the game's rule, sizes it by its own bounds and seats it as any front; the
@@ -57,7 +57,7 @@ The class rule, decided here and only here (the game draws what it is given):
   (EntranceModels.chosen() is deleted). A way with a hand's `model` is drawn by the game as it always was.
 
 Written into the land stage's own file (mouth_land.SEATS, mouth_seats.json): `buildings` {"room:side": {along, width, depth, piece,
-slid?, with?, steps?, rise?, inside?, back?, outside?, model?, gate?, tall?, laid, why?, no_ground?}} and each laid footprint in `laid` (held from then on, as a mouth's: mouth_land.Held; the side bake holds that
+slid?, with?, steps?, rise?, inside?, back?, outside?, model?, tall?, laid, why?, no_ground?}} and each laid footprint in `laid` (held from then on, as a mouth's: mouth_land.Held; the side bake holds that
 side). The game: BuildingFront (src/runtime/world/building_front.gd) stands the model there; ModelFooting raises no foot under it."""
 from __future__ import annotations
 
@@ -123,7 +123,8 @@ BURNED_LOOK = "front_burned_house"
 BURNED_TALL = 3.73
 STATE_OF = {"razed": "ruined"}
 CITY = "town"
-GATE_SIZE = (8.0, 3.0)
+CITY_SIZE = (8.0, 3.0)
+CITY_LAND = "a city stands on its own land, its gate in its own wall"
 GATE_TALL = 8.0
 GATE_LOOK = {"elven": "city_gate_elven", "dunedain": "city_gate_dunedain", "mannish": "city_gate_mannish", "": "city_gate_mannish"}
 LETTER = vocab.letters(4)
@@ -218,7 +219,7 @@ def size_of(m):
 
 def hand_model_of(portal):
     """The model file a portal way (an edge row's `portal`) is given by its place or a hand, stood by the game at that way (PortalIcon.build()),
-    "" for none: a course gate, a city's gate pick and side_small's built shape are no model of the way's own. A front with one stands it,
+    "" for none: a course gate, a city's own model and side_small's built shape are no model of the way's own. A front with one stands it,
     never a door of another front's house (one_house(), ADR 0216: "We should never drop hand crafted models, unless hand-dropped"; FIX.707,
     the stables model at Jasper's Tavern 11964 W stood nowhere, a `with` door of the tavern at 11969 E). Pure."""
     model = str(portal.get("model") or "")
@@ -430,7 +431,7 @@ def pick_house(piece, culture, state, key="", storeys=0):
 
 
 def look_of(piece, culture, state, look=""):
-    """The look a tower (TOWER_LOOK, by its site's culture and state) or a city's gate (GATE_LOOK, by its culture: a gate in a wall, never
+    """The look a tower (TOWER_LOOK, by its site's culture and state) or a gate (GATE_LOOK, by its culture: a gate in a wall, never
     towers; FIX.522) is drawn as, where its way takes no look of its own (`look`, the portal's `entrance_model`: a skull gate, a ruin, a guard
     post keep theirs); "" for none (and for any other building). Pure."""
     culture = folk.people_word(culture)
@@ -444,7 +445,7 @@ def look_of(piece, culture, state, look=""):
 
 
 def pick(piece, culture, state, look="", key="", storeys=0):
-    """The installed model of a tower or a city's gate: model_pool.pick() of look_of() by the front's `key`, of the pieces that fit its
+    """The installed model of a tower or a gate: model_pool.pick() of look_of() by the front's `key`, of the pieces that fit its
     place's `storeys` (model_pool.fitting(), the rule DoorLook.portal_of() picks a way in's piece by; 0: not known), "" for none."""
     return model_pool.pick(look_of(piece, culture, state, look), key, storeys=storeys)
 
@@ -914,10 +915,8 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
             rows.append(dict(m, along=0.0, width=w, depth=d, unlaid="one house: its model stands at " + drawn_at[space], **{"with": drawn_at[space]}))
             continue
         if m["piece"] == CITY:
-            culture, state = people_of_front(people, m), state_of(sites, m["key"])
-            gate = pick("gate", culture, "", "", m["key"], m.get("storeys", 0))
-            rows.append(dict(m, along=0.0, width=GATE_SIZE[0], depth=GATE_SIZE[1], gate=gate, tall=GATE_TALL, culture=culture, state=state,
-                             unlaid="a city's gate stands on the city's own land"))
+            rows.append(dict(m, along=0.0, width=CITY_SIZE[0], depth=CITY_SIZE[1], culture=people_of_front(people, m), state=state_of(sites, m["key"]),
+                             unlaid=CITY_LAND))
             continue
         said_drop = (m.get("hand") or {}).get("drop")
         if said_drop:
@@ -1110,9 +1109,9 @@ def census(rows):
             "leaned": sum(1 for r in rows if r.get("lean")),
             "shrunk": sorted("%s:%s" % (r["room"], r["side"]) for r in rows if r.get("piece") in HOUSES and r.get("footprint")
                              and "width" in (r.get("hand") or {}) and float(r["width"]) < float(r["hand"]["width"]) - 0.01),
-            "storeys_fallback": sorted("%s:%s %s" % (r["room"], r["side"], r.get("model") or r.get("gate")) for r in rows
-                                       if int(r.get("storeys") or 0) > 0 and (r.get("model") or r.get("gate"))
-                                       and model_pool.piece_storeys(r.get("model") or r.get("gate")) > int(r["storeys"]))}
+            "storeys_fallback": sorted("%s:%s %s" % (r["room"], r["side"], r["model"]) for r in rows
+                                       if int(r.get("storeys") or 0) > 0 and r.get("model")
+                                       and model_pool.piece_storeys(r["model"]) > int(r["storeys"]))}
 
 
 def on_water_words(text):
