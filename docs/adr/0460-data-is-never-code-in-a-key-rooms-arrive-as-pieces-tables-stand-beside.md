@@ -1,5 +1,5 @@
 # 0460 — Data is never code in a key: rooms arrive as pieces, tables stand beside the code, reads carry their read-time sum
-Status: accepted
+Status: accepted, revised in part by 0529
 Date: 2026-12-21   Decided by: the user (2026-12-14, relayed)
 Tags: bake, perf, architecture   Tickets: MAPEDIT.1330
 
@@ -21,7 +21,8 @@ key beside the code key; ratchet at 0 (no data/ path in a code key, no overlay l
    these inputs, because their results cover the whole call.
 3. **Tables** are every other data file a step reads, declared or recorded (`manifest.step_data()`, `table_sums()`): the step's data key
    beside its code key. A table change runs the step with its code current, and its line says "data: FILES". Room tiles keep a stamp only
-   where code and tables are both the same. `data/world_overlay.json` stays a table of the layout rows.
+   where code and tables are both the same. The sentence on `data/world_overlay.json` as a table of the layout rows is replaced by 0529: the file
+   is no layer and no table of the bake.
 
 **The record** (from 0357)
 4. A `code_ran.Run` has separate `files` and `data` channels. The import closure returns code only; the import data of selected modules joins

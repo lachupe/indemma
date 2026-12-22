@@ -1,5 +1,5 @@
 # 0183 — No build writes the checkout; every file a run makes lives in the user folder
-Status: accepted
+Status: accepted, revised in part by 0529
 Date: 2026-11-30   Decided by: the user via the coordinator
 Tags: release, architecture   Tickets: FEAT.418, FEAT.421
 
@@ -20,7 +20,8 @@ an ADR; it lived in data_root.gd's header. Since then play knowledge arrives as 
 - No build writes the checkout, a release and a run from the checkout alike. What the game ships under `res://` is
   read only; every file a run makes is this machine's own, under `user://`.
 - `DataRoot`, `--data-root=` and `MUME3D_DATA_ROOT` are gone. The game's own overlay path has one home,
-  `OverlaySchema.GAME_OVERLAY` (`res://data/world_overlay.json`), a shipped read-only layer.
+  `OverlaySchema.GAME_OVERLAY` (`res://data/world_overlay.json`), a shipped read-only layer (0529: the file the
+  game's prop editor opens by default; no layer of the bake).
 - The props editor still edits the overlay; a save of a project file goes to `user://overlays/<name>`
   (`OverlayDocument.save_target()`), which is then the open overlay. The geometry editor was retired before (FEAT.364).
 - Live captures and map-edit requests reach the project only through the Worker: map-edit requests already do

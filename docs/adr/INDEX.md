@@ -68,7 +68,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0175 — The client never writes tracked data; play knowledge arrives as reviewed updates](0175-the-client-never-writes-tracked-data-play-knowledge-arrives-as-reviewed-updates.md) · accepted · data, architecture, protocol
 - [0474 — A release is one build of versioned packs in one manifest; only the engine is per platform](0474-a-release-is-one-build-of-versioned-packs-in-one-manifest-only-the-eng.md) · accepted · release, architecture, native, tooling
 - [0468 — The launcher owns the install folder, takes only signed releases and never goes backwards by accident](0468-the-launcher-owns-the-install-folder-takes-only-signed-releases-and-ne.md) · accepted · release, launcher, architecture, security
-- [0183 — No build writes the checkout; every file a run makes lives in the user folder](0183-no-build-writes-the-checkout-every-file-a-run-makes-lives-in-the-user-folder.md) · accepted · release, architecture
+- [0183 — No build writes the checkout; every file a run makes lives in the user folder](0183-no-build-writes-the-checkout-every-file-a-run-makes-lives-in-the-user-folder.md) · accepted, revised in part by 0529 · release, architecture
 - [0186 — Dwarven halls take their floor, pillars and ceiling by the kind of hall, from their words](0186-dwarven-halls-take-floors-pillars-and-ceilings-by-hall-kind.md) · accepted · rooms, floors, ceilings, dwarven
 - [0190 — One hall has one floor and one ceiling; a painted ceiling is a smooth vault between stone ribs](0190-one-hall-has-one-floor-and-one-ceiling-a-painted-ceiling-is-a-smooth-v.md) · accepted · rooms, floors, ceilings, dwarven
 - [0192 — The project is named Indemma](0192-the-project-is-named-indemma.md) · accepted · project, naming
@@ -99,12 +99,13 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0312 — The far levels ship from the bake as BC3 tiles in parts under 100 MB](0312-the-far-levels-ship-from-the-bake-as-bc3-tiles-in-parts-under-100-mb.md) · accepted · bake, release, shaders, perf, store
 - [0476 — The room you stand in is built whole first, then rooms outward, in small pieces](0476-the-room-you-stand-in-is-built-whole-first-then-rooms-outward-in-small.md) · accepted · perf, streaming, rooms
 - [0459 — Each bake step owns a code folder, and a kept result is keyed by the code that ran for it](0459-each-bake-step-owns-a-code-folder-and-a-kept-result-is-keyed-by-the-co.md) · accepted · bake, store, perf, architecture
+- [0529 — A place given by hand stands in one file, the hand layer; the retired layout editor's file is no layer](0529-a-place-given-by-hand-stands-in-one-file-the-hand-layer-the-retired-la.md) · accepted · overlays, map-edits, bake
 - [0526 — The rules for bake steps and bake code stand on one page, each with its check](0526-the-rules-for-bake-steps-and-bake-code-stand-on-one-page-each-with-its.md) · accepted · bake, architecture, process
 - [0525 — A kept bake result is renewed by the code and data that make it, never by a number or a sample](0525-a-kept-bake-result-is-renewed-by-the-code-and-data-that-make-it-never.md) · accepted · bake, perf
 - [0458 — The bake is a chain of single Python steps, each in its own folder, told by the step before it what changed](0458-the-bake-is-a-chain-of-single-python-steps-each-in-its-own-folder-told.md) · accepted · bake, architecture, store, perf, process
 - [0350 — The far tiles redraw only where the bytes their shader samples changed](0350-the-far-tiles-redraw-only-where-the-bytes-their-shader-samples-changed.md) · accepted · bake, shaders, perf, store
 - [0462 — found.json is authored before the bake, read through one accessor and keyed by the data the bake reads](0462-found-json-is-authored-before-the-bake-read-through-one-accessor-and-k.md) · accepted · bake, architecture
-- [0460 — Data is never code in a key: rooms arrive as pieces, tables stand beside the code, reads carry their read-time sum](0460-data-is-never-code-in-a-key-rooms-arrive-as-pieces-tables-stand-beside.md) · accepted · bake, perf, architecture
+- [0460 — Data is never code in a key: rooms arrive as pieces, tables stand beside the code, reads carry their read-time sum](0460-data-is-never-code-in-a-key-rooms-arrive-as-pieces-tables-stand-beside.md) · accepted, revised in part by 0529 · bake, perf, architecture
 - [0360 — Start moving static room work into the bake alongside the bake split](0360-start-moving-static-room-work-into-the-bake-alongside-the-bake-split.md) · accepted · bake, perf, rooms
 - [0361 — Try native unpacking for room tile meshes](0361-try-native-unpacking-for-room-tile-meshes.md) · accepted · perf, native
 - [0428 — Rooms become baked chunks: every room's static parts made once, kept in RAM, a ring handed to the renderer; the live layer stays nodes](0428-rooms-become-baked-chunks-every-room-s-static-parts-made-once-kept-in.md) · accepted · bake, perf, streaming, rooms
@@ -283,7 +284,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498
 - **assets**: 0208, 0254, 0274, 0457, 0485, 0489
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526
+- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529
 - **blue-mountains**: 0087, 0479, 0490
 - **bridges**: 0332, 0506
 - **bugs**: 0019
@@ -347,7 +348,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **log**: 0125, 0213, 0433, 0481
 - **lore**: 0124
 - **map**: 0265, 0396
-- **map-edits**: 0010, 0187, 0281, 0500, 0502, 0508
+- **map-edits**: 0010, 0187, 0281, 0500, 0502, 0508, 0529
 - **memory**: 0464, 0469
 - **menus**: 0165
 - **meshy**: 0484, 0485
@@ -359,7 +360,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **native**: 0361, 0470, 0474
 - **network**: 0223
 - **openings**: 0493
-- **overlays**: 0010, 0255, 0471, 0487
+- **overlays**: 0010, 0255, 0471, 0487, 0529
 - **palette**: 0489
 - **pandora**: 0005, 0471
 - **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527

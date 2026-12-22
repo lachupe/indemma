@@ -43,7 +43,8 @@ Check the ticket and later decisions before reopening an old item.
 - A room is a rectangle in its authoring frame. Schema 3 `position.at` is its **centre** in floating-point cells; `size.cells` is
   the rectangle. Contents scale is separate (here; [rectangles](../current/map-layout.md#rooms-as-rectangles)).
 - Edits are reversible overlay entries with origin and evidence. Later layers win field by field in the order of
-  `MapOverlay.DEFAULTS` (0010); the edited file is last and saves its differences from the base. Keep the reason a prop exists:
+  `MapOverlay.DEFAULTS` (0010). A place a person gives stands in one file, `data/overlays/layout_hand.json`, written from a spec or an
+  export of the browser editor; the retired layout editor's `data/world_overlay.json` is no layer (0529). Keep the reason a prop exists:
   seeded, read, hand placed or observed live (here). An accepted correction above the hand layer keeps its evidence. A single odd place gets a hand
   entry, not a global rule (here).
 - Panel, commands and headless tools share the geometry operations. Scripted edits can be planned and checked; apply and undo keep
