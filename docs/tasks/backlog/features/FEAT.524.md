@@ -1,18 +1,17 @@
 ---
 id: "FEAT.524"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Skills and animations"
-review: {"reviewer": "indemma-reviewer-medium (fresh subagent)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "534f7033d7cb", "verdict": "land", "check": ["skill_acts_smoke"], "remaining": "others' sneaking faded and the hidden player's own translucency are not built; the user's look is outstanding", "source": "feat524-review-2.md in the side-session notes; libraries judged at b5dabeb1fb, checks TestCombatLines", "topic": {}, "recorded_by": "02a725fe-e164-4782-b5b4-03d9faa32d39"}
+owner: "unassigned"
 implementers: ["02a725fe-e164-4782-b5b4-03d9faa32d39", "Skills and animations"]
-stage: "baking"
-branch: "feat/skill-acts-524-1222"
-worktree: "skill-acts-524-7f3b3c"
-stage_note: "package nb2"
-assignment: {"session": "02a725fe-e164-4782-b5b4-03d9faa32d39", "name": "Skills and animations", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "skill-acts-524-7f3b3c", "branch": "feat/skill-acts-524-1222", "started": "2026-12-22T08:32:20Z"}
+landed: "534f7033d7cb 2026-12-22"
+landed_work: "1c5f756f9393"
+review: {"reviewer": "indemma-reviewer-medium (fresh subagent)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "534f7033d7cb", "verdict": "land", "check": ["skill_acts_smoke"], "remaining": "others' sneaking faded and the hidden player's own translucency are not built; the user's look is outstanding", "source": "feat524-review-2.md in the side-session notes; libraries judged at b5dabeb1fb, checks TestCombatLines", "topic": {}, "recorded_by": "02a725fe-e164-4782-b5b4-03d9faa32d39", "landed": "534f7033d7cb 2026-12-22"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: others' sneaking faded and the hidden player's own translucency are not built; the user's look is outstanding"
 ---
 
 # FEAT.524 — Skills through animation-library clips, and stealth
