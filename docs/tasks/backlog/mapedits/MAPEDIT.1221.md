@@ -5,14 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits batch processing"
+owner: "Mapedits"
 request_id: "80f96177bd880b31842554711280fc63"
 requested_at: "2026-11-25T23:31:58Z"
-stage: "in-progress"
-branch: "mapedit/1221-pkg-1221"
+implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+stage: "handed-over"
+branch: "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061"
 worktree: "mume3d-me1221pkg"
-stage_note: "Map-edit package 2026-12-21: edit written and reviewed, applied after 0.3.0, rides in the next shared bake"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221", "started": "2026-12-21T21:59:13Z"}
+stage_note: "map-edit package 2026-12-21, reviewed LAND"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061", "started": "2026-12-22T08:00:20Z"}
 ---
 
 # MAPEDIT.1221 — place where it belongs, below up exit
