@@ -3,6 +3,7 @@ import os
 import sys
 import unittest
 from types import SimpleNamespace
+from typing import ClassVar
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -436,8 +437,8 @@ class TheFrontAndTheLeaf(unittest.TestCase):
 
 
 class TheDoorOfAHobbitsHouse(unittest.TestCase):
-    COURSE = {"of": "course", "kind": "forest_edge", "mesh": "thicket", "piece": 1.0, "colour": "3f6232", "stones": []}
-    KIT = {"of": "kit", "family": "worked", "kit": "", "reach": [0.35, 0.35]}
+    COURSE: ClassVar = {"of": "course", "kind": "forest_edge", "mesh": "thicket", "piece": 1.0, "colour": "3f6232", "stones": []}
+    KIT: ClassVar = {"of": "kit", "family": "worked", "kit": "", "reach": [0.35, 0.35]}
 
     def side_row(self, leaf="plank", hidden="", **said):
         way_in = row(**said)
