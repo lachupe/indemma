@@ -6,42 +6,52 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "after a changed swing in the map or by hand neither 6w nor 8s runs"}
+topic_plan: "self"
+fast_check: "tests/test_land_ways.py"
+deep_check: "rehearsal bake with a changed swing"
 ---
 
 # BAKE.160 — A door changed in the map or by hand lays the whole map out twice, though only its swing or name changed
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "Small change in the code. One door swings in the other direction. [...] Code changes -> everyone after just says, OH all changed! and recalculated the whole bake." and
+"So, can the step take a change detection protected (cheaply) input, only recalculate what is required."
+Found by the laptop session Bake workers on 2026-12-22 while it built BAKE.103 (`<storage>/bake-review-1221/checks/layoutcuts/FINDINGS.md`, section 10).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+With BAKE.103 a door that comes out of step 3 differently wakes neither `6w` nor `8s`, the two steps that lay out the map. A door that is changed in the map itself (its `exit` piece) or by a line of the
+hand layer (its `entry` piece) still wakes both, and each lays out the whole map. Part of that is right: the layout asks whether an exit has a door at all (`bake/layout_py/map_buildings.py`, `space_doors.py`,
+`bake/ways/kinds.py`). It does not ask for the way the door swings, or for its name.
+
+Outcome: a change of a door's swing, name or look, in the map or by hand, lays out no map. A door that comes or goes still does.
+To find out first: every field of an `exit` and an `entry` piece that the layout reads, by the record of a run and not by reading alone.
+Not in scope: laying out only the rooms around a changed door (BAKE.109).
+
+Depends on: BAKE.103. Constraints: ADR 0458 (a step takes what it reads), rules 2.1, 3.1, 4.2 and 4.4 of `docs/contracts/bake-rules.md` (no list of fields kept by hand).
+
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After a changed swing, once in the map and once in the hand layer, `6w` and `8s` do not run; the door is right in the game's files.
+- After a door added or taken away both run.
+- The fields the layout reads are held by the code that hands them over, not by a list beside it.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Named checks: `test_land_ways.py` and `test_way_seat.py`, one changed field each; the rehearsal bake with a changed swing.
+Measured: seconds of a bake after one changed swing, before and after.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22, Bake session: a ticket of its own, BAKE.103 stays as it is.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 11:33 (Europe/Berlin)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: after BAKE.103 has landed
+Blockers / unverified: that swing and name are not read is by reading only
