@@ -434,8 +434,8 @@ def run(world, inputs_path, map_path, block=MISTY_BLOCK, size=TILE_CELLS, say=pr
 
 def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, statements=None, keep=None, footprints=None):
     """The stage over `block` (cells x0, x1, y0, y1; None: every room's cell) of the world folder `world`, in place. `readings`: the
-    reading facts whose orders the rooms' planes hold (the bake's --readings FILE; None: none). `statements`: the hand's height
-    statements (the bake's --statements FILE; None: the shipped layer, bake.shared.hand_layer_files.path_of("heights")). The front
+    reading facts whose orders the rooms' planes hold (the store's; None: none). `statements`: the hand's height
+    statements (None: the shipped layer, bake.shared.hand_layer_files.path_of("heights")). The front
     stairs from the layout step's pieces (stair_pieces.stored_ids()), the people from the people step's (people_pieces.stored_ids())."""
     from bake.inputs import hand_layers
     from bake.shared import hand_layer_files
@@ -947,7 +947,7 @@ def main(argv):
     ap.add_argument("--block", default="misty", help="x0,x1,y0,y1 in cells, 'misty' (the Misty block) or 'all'")
     ap.add_argument("--tile", type=int, default=TILE_CELLS)
     ap.add_argument("--readings", default=None, choices=("store", "off"), help="the reading facts whose orders the planes hold ('store' or 'off')")
-    ap.add_argument("--statements", default=None, help="the hand's height statements (the bake's --statements FILE; default the shipped layer)")
+    ap.add_argument("--statements", default=None, help="the hand's height statements (default the shipped layer)")
     ap.add_argument("--footprints", default=None, help="a JSON list of the spaces' footprint cells [x, y] (PlanesContext.footprint_cells)")
     ap.add_argument("--tiles-store", default=None, metavar="STEP", help="the tiles' outcomes as pieces of STEP in the piece store (bake/planes/planes_keep.py "
                     "PieceKeep, FEAT.517): solved again where an input piece a tile reads changed")

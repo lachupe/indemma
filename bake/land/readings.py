@@ -39,7 +39,7 @@ READING_MODE_RANK = {"off": 0, "stated": 1, "soft": 2}
 
 
 def readings_settings(heights, overrides=None):
-    """bake.json heights.readings over the defaults, then a run's overrides (--readings-set KEY=VALUE)."""
+    """bake.json heights.readings over the defaults, then `overrides` (a test's)."""
     merged = dict(READINGS_DEFAULTS)
     merged.update({k: v for k, v in (heights.get("readings") or {}).items() if k in READINGS_DEFAULTS})
     merged.update(overrides or {})
@@ -60,7 +60,7 @@ def read_reading_facts(map_path, facts=None, hand_path=None):
         try:
             loaded = step_pieces.reading_facts(require_step=True)
         except (NoStore, LookupError) as error:
-            sys.exit("no reading facts (%s): release step 2 writes them (or pass --readings=off)" % error)
+            sys.exit("no reading facts (%s): release step 2 writes them" % error)
         data = {"facts": loaded}
     else:
         data = {"facts": list(facts)}

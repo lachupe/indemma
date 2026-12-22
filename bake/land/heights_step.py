@@ -134,7 +134,7 @@ def argument_parser():
 def bake(args, objects):
     from bake.shared.store import Store
     settle = settle_of(args.map)
-    log("  land objects: %s" % land_compile.compile_into(args.map, objects, settle, None, map_spaces.FOUND_PATH, False))
+    log("  land objects: %s" % land_compile.compile_into(args.map, objects, settle, map_spaces.FOUND_PATH))
     named = {"map": args.map, "arda": args.arda or store_paths.arda()}
     shifts = story_cache.kept_shifts(named, settle, heights_pieces.TRIALS, lambda name, before: trial(args, objects, settle, name, before), log)
     last = solved(args, objects, settle, heights_pieces.REAL, shifts)
