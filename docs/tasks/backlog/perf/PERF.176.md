@@ -10,13 +10,13 @@ verification: {"scenario": "A plant of each forbidden pattern turns the contract
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tools/facts.py check; tests/test_fact_owners.py"
 deep_check: "none: static rows; the release tour of PERF.18 catches what slips"
-stage: "in-progress"
-branch: "perf/176-forbid-rows-1222"
-worktree: "mume3d-contracts-176"
-stage_note: "Step 1c contracts; worker Opus medium; no Godot"
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-contracts-176", "branch": "perf/176-forbid-rows-1222", "started": "2026-12-22T04:46:19Z"}
-implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 review: {"reviewer": "fresh reviewer aee8a0e7 (Claude Opus, xhigh, clean context, not the builder)", "model": "opus", "day": "2026-12-22", "sha": "6d45eed82bf9", "verdict": "land", "check": ["test_fact_owners.py"], "measured": "new makers caught before landing: 0 of 22 plants before (no rows on main), 22 of 22 after; main and set-up checkouts with store packs: 0 red (466 rows); facts check 48 s, as main's", "source": "<storage>/topics/shaders-1221/176-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2"}
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+stage: "handed-over"
+branch: "perf/176-forbid-rows-1222@7f76e780b702501e63d5c341bd6e9310d73f9b7f"
+worktree: "mume3d-contracts-176"
+stage_note: "PLEASE LAND sent; no bake (runtime code only: tools/facts.py, tests, facts.json)"
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-contracts-176", "branch": "perf/176-forbid-rows-1222@7f76e780b702501e63d5c341bd6e9310d73f9b7f", "started": "2026-12-22T06:30:49Z"}
 ---
 
 # PERF.176 — Contracts keep shader compiles out of play: base materials only from MaterialLibrary, global pipeline features only from their owners
