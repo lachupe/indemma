@@ -362,7 +362,7 @@ class StepKey(unittest.TestCase):
     HELD = ("bake/edges/land_ask.py", "bake/edges/land_if.py", "bake/edges/checks.py", "bake/room_rules/wall_kits.py")
     FOLDERS = ("bake/room_rules/side_records/", "bake/room_rules/room_facts/")
     DATA = ("data/props/wall_kits.json", "data/door_models.json", "data/door_reads.json", "data/doorway_openings.json", "data/props/ways.json",
-            "data/props/rules.json", "data/vocab/room_words.json", "data/world/rule_settings.json")
+            "data/vocab/room_words.json", "data/world/rule_settings.json")
 
     def test_the_key_holds_the_python_graph_and_its_data_and_no_godot(self):
         row = manifest.STEP_CODE[transform_edges.NAME]
@@ -374,7 +374,8 @@ class StepKey(unittest.TestCase):
         self.assertEqual(row.godot, ())
         for rel in self.DATA:
             self.assertIn(rel, row.data)
-        self.assertNotIn(keyed_table.PIECES, row.data, "a table file is keyed by the parts the step's record read, never whole")
+        for rel in keyed_table.TABLES:
+            self.assertNotIn(rel, row.data, "a table file is keyed by the parts the step's record read, never whole")
         self.assertEqual([rel for rel in row.data if not os.path.isfile(os.path.join(ROOT, rel))], [])
 
 

@@ -7,6 +7,8 @@ import ast
 import hashlib
 import json
 import os
+import pathlib
+import re
 import shutil
 import sys
 import tempfile
@@ -607,6 +609,31 @@ class GodotParts(unittest.TestCase):
     def test_no_godot_step_declares_a_recorded_table_whole(self):
         for step, scripts in manifest.godot_scripts().items():
             self.assertFalse(set(manifest.gd_data(*scripts)) & set(keyed_table.RECORDERS), step)
+
+    def test_no_row_of_a_step_names_a_table_file_whole(self):
+        """A file a row names whole wins over the parts a run recorded, so the step would wake for every edit of it."""
+        with open(os.path.join(ROOT, "bake", "folders.json"), encoding="utf-8") as handle:
+            rows = json.load(handle)["steps"]
+        self.assertEqual([(name, rel) for name, row in rows.items() for rel in row.get("data", ()) if rel in keyed_table.TABLES], [])
+        self.assertEqual([(name, rel) for name in manifest.STEP_CODE for rel in manifest.step_tables(name) if rel in keyed_table.TABLES], [])
+
+    def test_only_the_recorder_script_holds_a_table(self):
+        """A ratchet at 0: the parsed table is a private constant of its recorder, so no script of the bake's reach reads it past the recorder."""
+        texts = {}
+        for top in ("src", "bake", "tools", "tests"):
+            for path in pathlib.Path(ROOT, top).rglob("*.gd"):
+                texts[path.relative_to(ROOT).as_posix()] = path.read_text(encoding="utf-8")
+        for rel, script in keyed_table.RECORDERS.items():
+            with self.subTest(rel):
+                holding = [line for line in texts[script].splitlines() if "res://" + rel in line]
+                self.assertEqual(len(holding), 1)
+                held = re.fullmatch(r"const (_[A-Z_]+): JSON = preload\(.*\)", holding[0]).group(1)
+                self.assertNotIn(held.lstrip("_"), re.findall(r"const (\w+)", texts[script]))
+                owner = re.search(r"^class_name (\w+)", texts[script], re.M).group(1)
+                past = re.compile(r"\b%s\.(?:_\w+|kinds\(|RULES|HELD|PATH)" % owner)
+                self.assertEqual([other for other, text in texts.items() if past.search(text)], [])
+                self.assertEqual([other for other in manifest.gd_files(*{s for row in manifest.godot_scripts().values() for s in row})
+                                  if other != script and '"res://%s"' % rel in texts.get(other, "")], [])
 
 
 if __name__ == "__main__":

@@ -116,7 +116,7 @@ class Reach(unittest.TestCase):
         reach = manifest.godot_reach()
         for rel in ("bake/room_tiles/produce.gd", "bake/steps/far_tiles.gd", "project.godot"):
             self.assertIn(rel, reach)
-        for rel in ("data/vocab/room_words.json", "data/props/rules.json", way_shape.TABLE):
+        for rel in ("data/vocab/room_words.json", way_shape.TABLE):
             self.assertIn(rel, reach, "the room tiles and far steps read it")
         self.assertGreater(len(reach), 100, "the one-level rule found 44; the full reach is the layout's whole closure")
         self.assertFalse([r for r in reach if r.startswith("tests/")], "the bake must not reach a test script")

@@ -35,16 +35,37 @@ static func name_of(record: Dictionary) -> String:
 		name += "@" + side
 	return name
 
-const RULES_PATH: String = "res://data/props/rules.json"
-
-const RULES: JSON = preload("res://data/props/rules.json")
+const _RULES: JSON = preload("res://data/props/rules.json")
+const FILE: String = "data/props/rules.json#"
+const KINDS: String = FILE + "kinds"
 const DEFAULT_LIMITS: Dictionary = {"max_props": 6, "max_same": 2}
 
-static func kinds() -> Dictionary:
-	return (RULES.data as Dictionary).get("kinds", {})
+static func _held(section: String) -> Dictionary:
+	return (_RULES.data as Dictionary).get(section, {})
+
+static func kind_names() -> Array:
+	return TableParts.names(KINDS, _held("kinds"))
+
+static func has_kind(kind: String) -> bool:
+	return TableParts.has(KINDS, _held("kinds"), kind)
+
+static func kind_row(kind: String) -> Dictionary:
+	return TableParts.row(KINDS, _held("kinds"), kind)
+
+static func kind_value(kind: String, field: String, default: Variant = null) -> Variant:
+	return TableParts.value(KINDS, _held("kinds"), kind, field, default)
+
+static func kind_column(field: String) -> Dictionary:
+	return TableParts.column(KINDS, _held("kinds"), field)
+
+static func kind_rows() -> Dictionary:
+	return TableParts.whole(KINDS, _held("kinds"))
 
 static func unlit_states() -> Array:
-	return (RULES.data as Dictionary).get("unlit_states", [])
+	return TableParts.whole(FILE + "unlit_states", (_RULES.data as Dictionary).get("unlit_states", []))
 
 static func limits() -> Dictionary:
-	return DEFAULT_LIMITS.merged((RULES.data as Dictionary).get("limits", {}), true)
+	return DEFAULT_LIMITS.merged(TableParts.whole(FILE + "limits", _held("limits")), true)
+
+static func model_set() -> Dictionary:
+	return TableParts.whole(FILE + "model_set", _held("model_set"))
