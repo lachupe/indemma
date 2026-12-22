@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "A peak hour exits 3 and proposes something else; off-peak exits 0"}
+topic_plan: "self"
+fast_check: "test_deepseek_price.py"
+deep_check: "tools/deepseek_price.py against the official page"
 ---
 
 # FEAT.734 — DeepSeek runs check the peak price first and propose something else
