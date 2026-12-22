@@ -120,6 +120,11 @@
       "name_from": "guessed from the line"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "aldereon": {
@@ -1664,6 +1669,11 @@
       "url": "https://mumedb.org/mob/barliman/"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "barliman butterbur": {
@@ -3493,6 +3503,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "bree gateguard": {
@@ -3838,6 +3853,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "broad orc works here": {
@@ -5331,6 +5351,11 @@
       "url": "https://mumedb.org/mob/cerbus/"
      }
     ]
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "chief guard of bree": {
@@ -6829,6 +6854,11 @@
      "race": "hand",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "undergrowth",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "dark iridescent dragonfly": {
@@ -6935,6 +6965,11 @@
       "name_from": "guessed from the line"
      }
     ]
+   },
+   "model": {
+    "archetype": "wraith",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "dark troll": {
@@ -7544,6 +7579,11 @@
       "url": "https://mumedb.org/mob/dolbeth+the+seer/"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "doorwarden": {
@@ -21253,6 +21293,11 @@
       "name_from": "guessed from the line"
      }
     ]
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "janice the guide": {
@@ -21322,6 +21367,11 @@
       "url": "https://mumedb.org/mob/jari+the+animal-trainer/"
      }
     ]
+   },
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "jhadur the southron": {
@@ -22601,6 +22651,11 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "line:a big, brown, angry-looking bear is here": {
@@ -22942,6 +22997,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "bird",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "line:a haggard man dressed in tattered robes is here, willing to teach his art": {
@@ -23337,6 +23397,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "bird",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "line:a majestic, white stag stands here, eyeing the surroundings carefully": {
@@ -23408,6 +23473,11 @@
       "warning": "Packrat!"
      }
     ]
+   },
+   "model": {
+    "archetype": "rodent",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "line:a partridge attempts to hide in the undergrowth": {
@@ -23721,6 +23791,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "bird",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "line:a small grasshopper clings to a blade of grass, ready to spring": {
@@ -24207,6 +24282,11 @@
     "mobs.yml": [
      {}
     ]
+   },
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "line:an eerie spectyre hovers over a sarcophagus": {
@@ -25105,6 +25185,11 @@
       "url": "https://mumedb.org/mob/lobelia+sackville/"
      }
     ]
+   },
+   "model": {
+    "archetype": "hobbit",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "lonely elf": {
@@ -26723,6 +26808,11 @@
       "pb": "SP"
      }
     ]
+   },
+   "model": {
+    "archetype": "bear",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "middle-aged woman": {
@@ -27778,6 +27868,11 @@
       "name_from": "guessed from the line"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "muranog": {
@@ -27835,6 +27930,11 @@
       "name_from": "guessed from the line"
      }
     ]
+   },
+   "model": {
+    "archetype": "orc",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "nagash the dark": {
@@ -28123,6 +28223,11 @@
       "url": "https://mumedb.org/mob/a+neekerbreeker/"
      }
     ]
+   },
+   "model": {
+    "archetype": "insect",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "neglectful hobbit farmer": {
@@ -28309,6 +28414,11 @@
       "url": "https://mumedb.org/mob/nob/"
      }
     ]
+   },
+   "model": {
+    "archetype": "hobbit",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "nob the hobbit": {
@@ -28969,6 +29079,11 @@
      "do_not_anger": "flags",
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "old woman": {
@@ -29740,6 +29855,11 @@
       "pb": "FA"
      }
     ]
+   },
+   "model": {
+    "archetype": "snake",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "orophin": {
@@ -29843,6 +29963,11 @@
       "url": "https://mumedb.org/mob/otho+sackville/"
      }
     ]
+   },
+   "model": {
+    "archetype": "hobbit",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "otter": {
@@ -32592,6 +32717,11 @@
       "url": "https://mumedb.org/mob/ruhnor+the+lumberjack/"
      }
     ]
+   },
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "rumil the master bard of lothlórien": {
@@ -36235,6 +36365,11 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "suspicious innkeeper": {
@@ -38698,6 +38833,11 @@
       "pb": "VG"
      }
     ]
+   },
+   "model": {
+    "archetype": "boar",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "venerable elven priest": {
@@ -41540,6 +41680,11 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "young troll": {

@@ -87,7 +87,13 @@
    ],
    "on": "2026-11-19",
    "pack": "tripo-studio-mobs-e-2026-11-19",
-   "request": "mob:barliman-butterbur"
+   "request": "mob:barliman-butterbur",
+   "mobs": [
+    "barliman"
+   ],
+   "record": [
+    "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Barrow_King_Tripo.glb",
@@ -776,10 +782,14 @@
    "mobs": [
     "giant rat",
     "great rat",
+    "line:a pair of tiny eyes gleam at you from the shadows",
     "vicious rat"
    ],
    "on": "2026-10-27",
-   "pack": "tripo-studio-beasts-1-2026-10-27"
+   "pack": "tripo-studio-beasts-1-2026-10-27",
+   "record": [
+    "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Great_Warg_Tripo.glb",
@@ -962,8 +972,10 @@
     "dwarven peasant",
     "dwarven potter",
     "dwarven steward",
+    "jari the animal-trainer",
     "line:a dwarven peasant runs like crazy to keep his house clean",
     "line:a dwarven stablehand checks on the horses",
+    "line:an apprentice scurries about the room",
     "rumpled-looking dwarf",
     "vubur the innkeeper"
    ],
@@ -974,6 +986,9 @@
    ],
    "settled": [
     "notable vubur: its old body Townsfolk_Blacksmith_Male_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
+   ],
+   "record": [
+    "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
    ]
   },
   {
@@ -1374,11 +1389,15 @@
     "grizzled durbuk-scarazot",
     "khorg the ohurk-gothai",
     "lurg leader",
+    "murog",
     "very strong orkish leader",
     "very strong orkish patrol-leader"
    ],
    "on": "2026-10-28",
-   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
+   "record": [
+    "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Pale_Birch_Tripo.glb",
@@ -1427,15 +1446,21 @@
    "model": "res://assets/creatures/tripo/Plain_Townswoman_Tripo.glb",
    "mobs": [
     "farmer's wife",
+    "line:a beggar begs you for money. you graciously let her peep at your fortune",
     "line:a simple servant goes quietly about her duties",
+    "mrs. brown",
     "old woman",
     "servant",
     "simple servant quietly",
+    "surly housekeeper",
     "wife",
     "woman"
    ],
    "on": "2026-10-28",
-   "pack": "tripo-studio-people-1-2026-10-28"
+   "pack": "tripo-studio-people-1-2026-10-28",
+   "record": [
+    "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Quickbeam_Rowan_Tripo.glb",
@@ -1567,6 +1592,7 @@
    "mobs": [
     "broomrape plant",
     "clump of roots",
+    "dark",
     "massive tangle of roots",
     "small tangle of roots"
    ],
@@ -1577,7 +1603,8 @@
    "said_on": "2026-12-05",
    "record": [
     "indemma-knowledge generations/image-batches/2026-11-19-mobs-b.md #14: Creature: Root tangle (`clump of roots` 54, `massive tangle of roots` 35; also `broomrape plant` 15 and other vine and root mobs)",
-    "the user, 2026-12-05: \"decisions - all as recommended\" (question 4: the vines stay on Vines_Meshy)"
+    "the user, 2026-12-05: \"decisions - all as recommended\" (question 4: the vines stay on Vines_Meshy)",
+    "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
    ]
   },
   {
@@ -1630,10 +1657,14 @@
    "mobs": [
     "busy hobbit female",
     "hobbit female",
-    "hobbit maiden"
+    "hobbit maiden",
+    "lobelia sackville"
    ],
    "on": "2026-10-28",
-   "pack": "tripo-studio-people-2-2026-10-28"
+   "pack": "tripo-studio-people-2-2026-10-28",
+   "record": [
+    "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb",
@@ -1654,14 +1685,19 @@
     "line:a well-fed hobbit has set up an inn here, renting out rooms",
     "mr. mugwort",
     "neglectful hobbit farmer",
+    "nob",
     "old hobbit",
+    "otho sackville",
     "small hobbit bartender",
     "wealthy hobbit merchant",
     "wise old hobbit",
     "wise old hobbit sage"
    ],
    "on": "2026-10-28",
-   "pack": "tripo-studio-people-2-2026-10-28"
+   "pack": "tripo-studio-people-2-2026-10-28",
+   "record": [
+    "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Shire_Watchman_Tripo.glb",
@@ -1745,6 +1781,7 @@
    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb",
    "mobs": [
     "angdil the elven smith",
+    "cerbus",
     "elf",
     "elven baker",
     "elven bartender",
@@ -1763,7 +1800,8 @@
     "line:a lonely, sad-looking elf is sitting here in deep thoughts",
     "lonely elf",
     "somber elf moves about here",
-    "studious elf"
+    "studious elf",
+    "young stable hand"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-2-2026-10-28",
@@ -1772,6 +1810,9 @@
    ],
    "settled": [
     "notable angdil: its old body Elf_Noble_Male_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
+   ],
+   "record": [
+    "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
    ]
   },
   {
@@ -1790,6 +1831,18 @@
    "pack": "tripo-creatures-2026-12-21",
    "mobs": [
     "small wood sprite"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Songbird_Tripo.glb",
+   "on": "2026-12-22",
+   "mobs": [
+    "line:a grey bird with a bright orange-red belly sits here, singing a melodic tune",
+    "line:a long-tailed bird watches you from the vegetation",
+    "line:a small black bird with red markings on its beak is here"
+   ],
+   "record": [
+    "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
    ]
   },
   {
@@ -1825,10 +1878,14 @@
     "dwarven prospector",
     "dwarven smith",
     "dwarven surveyor",
-    "ruhnor the dwarven lumberjack"
+    "ruhnor the dwarven lumberjack",
+    "ruhnor the lumberjack"
    ],
    "on": "2026-10-28",
-   "pack": "tripo-studio-people-2-2026-10-28"
+   "pack": "tripo-studio-people-2-2026-10-28",
+   "record": [
+    "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Stoor_Riverfolk_Tripo.glb",
@@ -1927,17 +1984,23 @@
   {
    "model": "res://assets/creatures/tripo/Town_Watch_Tripo.glb",
    "mobs": [
+    "bree cityguard",
+    "bree guard's quartermaster",
     "elite bree guard",
     "gatekeeper",
     "guard",
     "guard of bree",
     "harry the bree gatekeeper",
+    "jack",
     "one of the strong town gatekeepers",
     "prison guard",
     "tall and strong guard"
    ],
    "on": "2026-10-28",
-   "pack": "tripo-studio-people-1-2026-10-28"
+   "pack": "tripo-studio-people-1-2026-10-28",
+   "record": [
+    "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Vulpes_Brown_Tripo.glb",
@@ -1950,11 +2013,17 @@
   {
    "model": "res://assets/creatures/tripo/Wandering_Recluse_Tripo.glb",
    "mobs": [
+    "alchemist",
+    "dolbeth the seer",
+    "old wise druid",
     "solitary hermit",
     "yerik the sage"
    ],
    "on": "2026-10-28",
-   "pack": "tripo-studio-people-2-2026-10-28"
+   "pack": "tripo-studio-people-2-2026-10-28",
+   "record": [
+    "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Werewolf_Tripo.glb",
@@ -1999,10 +2068,14 @@
    "model": "res://assets/creatures/tripo/Wild_Sus_Tripo.glb",
    "mobs": [
     "boar",
-    "tusky boar"
+    "tusky boar",
+    "ushurg"
    ],
    "on": "2026-10-27",
-   "pack": "tripo-studio-beasts-1-2026-10-27"
+   "pack": "tripo-studio-beasts-1-2026-10-27",
+   "record": [
+    "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Wuda_Tripo.glb",
