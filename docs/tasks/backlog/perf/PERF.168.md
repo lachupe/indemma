@@ -10,6 +10,7 @@ verification: {"measurement": "Heap and map stage before and after, every room e
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "A test over every room of the shipped map"
 deep_check: "The next shared bake and the map tests"
+worker_size: "large"
 ---
 
 # PERF.168 — The room table as one packed file behind the typed readers (ADR world store, step 2)
