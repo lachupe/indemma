@@ -135,3 +135,6 @@ The user, 2026-12-17 (verbatim): "Partly done, work left: ... * Five sound-conte
   review; push the sounds pack to the store; hand over. Do not land before that.
 - Still without a trigger: eating and drinking, locks, mobs noticing you and idling, arrows in flight, thunder. Takes are
   on the same page. Still without a recording: the deathtrap scream, a horse's snort, an owl, frogs.
+- Before review: merge main and follow `docs/current/gdscript-style.md` (signals and calls by reference, never by name).
+  `thing_sounds.gd` still connects `item_event` and `swung` and calls `local_of` by name; make them typed references.
+  The page is built by `<storage>/sounds-1222/page.py`, the extra takes by `candidates.py` beside it.
