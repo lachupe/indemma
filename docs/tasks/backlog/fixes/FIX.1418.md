@@ -12,7 +12,7 @@ fast_check: "see the ticket"
 deep_check: "the Shaders track's laptop batch"
 worker_size: "medium"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/1418-release-bakes-ours-1222"
 worktree: "mume3d-bake-ours-1418"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-bake-ours-1418", "branch": "fix/1418-release-bakes-ours-1222", "started": "2026-12-22T02:17:44Z"}
