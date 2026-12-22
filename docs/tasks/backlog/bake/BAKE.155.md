@@ -6,8 +6,8 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "pending"}
-topic_plan: "self"
+verification: {"test": "map.var holds no hash; an unchanged seed takes the file, an edited one the text"}
+topic_plan: "docs/plan/bake-track.md"
 fast_check: "test_map_table and room_table_parts_smoke: an edited seed is read from its text"
 deep_check: "room_table_smoke with the placed file after its bake"
 ---
