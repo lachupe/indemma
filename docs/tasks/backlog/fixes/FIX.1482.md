@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_rehearsal.py: two sessions' kept folders both stay, also after a red run; a checkout without a model ends with exit 3 and names it"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_rehearsal"
+deep_check: "tools/preflight.sh in a checkout without its models says not run"
 ---
 
 # FIX.1482 — A kept or failed rehearsal deletes the folder another session kept, and a checkout without its models reads as a failed bake step
