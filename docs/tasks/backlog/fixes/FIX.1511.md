@@ -10,11 +10,12 @@ verification: {"scenario": "One item ticked, another clicked: Offer and Sell bot
 topic_plan: "self"
 fast_check: "tests/shop_window_smoke.gd"
 deep_check: "tests/trade_windows_smoke.gd, tests/inventory_actions_smoke.gd"
-implementers: ["UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
 stage: "in-progress"
 branch: "fix/shop-one-selection-1222"
 worktree: "ux-ui-track-5f190c"
 assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "fix/shop-one-selection-1222", "started": "2026-12-22T11:55:39Z"}
+implementers: ["UX & UI track session", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
+review: {"reviewer": "fresh reviewer agents (indemma-reviewer), several rounds", "model": "opus,sonnet", "day": "2026-12-23", "sha": "ae736ceacd5a", "verdict": "land", "check": ["shop_window_smoke"], "source": "side-session notes 2026-12-22 and 23: review-final-ux-1222.md, review-deltas-1222.md", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
 ---
 
 # FIX.1511 — Shop, Yours tab: one selection for Offer and Sell, and Sell names the item
@@ -83,3 +84,14 @@ LAND at 11e0bd0986, once the smokes are green. Its one medium point (the asking 
 ## Note 2026-12-23
 
 The user looked at the seven Client pictures (New profile form, setup page, aliases list, place buttons, event rules, timers, long Sell button) and was asked whether the Client branch may land with this look once its tests are green. Answer, relayed by the session Wrapping up in the night of 2026-12-22 to 23: "Yes, land it". Pictures: <storage>/client-1222/pictures/1222-2325 and 1222-2110.
+
+## Independent review 2026-12-23 · ae736ceacd5a · fresh reviewer agents (indemma-reviewer), several rounds
+
+- reviewer: fresh reviewer agents (indemma-reviewer), several rounds
+- model: opus,sonnet
+- day: 2026-12-23
+- sha: ae736ceacd5a
+- verdict: land
+- check: shop_window_smoke
+- source: side-session notes 2026-12-22 and 23: review-final-ux-1222.md, review-deltas-1222.md
+- recorded_by: f708b176-5c50-4943-8d0a-8f53ec85d8a5
