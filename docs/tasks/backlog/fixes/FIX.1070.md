@@ -67,3 +67,7 @@ Pictures:
 ## Refresh 2026-12-22
 
 Landed 2026-12-18: 1d18760072, 254501893a, 487f159f15 (a frame's land under a house model's room waits for its floor). The handoff ("nothing (filed)") and "nothing started" in the check of 2026-12-17 are older than that. Reviewed before landing (the record did not say so): LAND (<storage>/ticket-analysis-1216/review-1070.md). Open: the named check (tests/instance_surround_smoke.gd).
+
+## Check 2026-12-22 (House kit)
+
+Checked at f2ebdd82b3: fixed in code and baked data, nothing seen in the game yet. Closes after one look on the landed build (view in the House kit capture list).
