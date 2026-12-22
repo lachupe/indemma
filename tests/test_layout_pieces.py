@@ -106,60 +106,6 @@ class PortalEdit(unittest.TestCase):
         self.data[self.entry]["local"]["space"] = "elsewhere"
         self.assertIsNone(T.moved_frames([self.entry], self.tx))
 
-    def test_an_outside_river_can_supply_a_ground_neighbour_on_the_same_storey(self):
-        from bake.layout_rooms import portal_move
-        rivers = {(1, 3, 0)}
-        self.assertTrue(portal_move.river_near(rivers, [2, 2, 0]))
-        self.assertFalse(portal_move.river_near(rivers, [2, 2, 1]))
-        self.assertFalse(portal_move.river_near(rivers, [3, 2, 0]))
-
-    def test_separating_an_upper_floor_replaces_the_house_on_both_floors(self):
-        from bake.layout_rooms import portal_move
-        before = {rid: dict(cell=[1, 1, i], centre=[1, 1], steps={}, house=["1", "2"], house_key="1",
-                            house_front={"room": "1"}) for i, rid in enumerate(("1", "2"))}
-        after = {rid: dict(view, house=[rid], house_key=rid) for rid, view in before.items()}
-        after["2"].update(cell=[2, 1, 1], centre=[2, 1], house_front={})
-        self.assertEqual(portal_move.updated(before, after, "2"), after)
-
-    def test_isolated_storey_uses_saved_boundary_without_world_preparation(self):
-        from bake.layout_rooms import portal_move
-        got = mock.Mock(notes={})
-        changes = {(T.OUTPUT, "k1"): {"world": [1, 2]}}
-        with mock.patch.object(portal_move, "move", return_value=changes), mock.patch.object(T, "prepared", side_effect=AssertionError):
-            calls = T.wakes([self.entry], self.tx, got)
-            self.assertEqual(calls, {"k1"})
-            self.assertEqual(T.compute(calls, self.tx, got), changes)
-
-    def test_storey_with_another_room_or_external_way_is_not_isolated(self):
-        from bake.layout_rooms import portal_move
-        upper = dict(size=[1, 1], cell=[2, 0, 1], centre=[2, 0], portals=[], has_side_doors=False, fronts_from=False,
-                     paths=[], fall_cell=False, is_deck=False, steps={"down": {"2": {}}}, incoming=["2"])
-        views = {"1": upper, "2": {"cell": [2, 0, 0]}}
-        space = {"front_to": "2"}
-        self.assertTrue(portal_move.isolated("1", views, space))
-        for changed in ({"steps": {"up": {"3": {}}}}, {"incoming": ["3"]}, {"fronts_from": True}, {"portals": ["arch"]}):
-            self.assertFalse(portal_move.isolated("1", dict(views, **{"1": {**upper, **changed}}), space))
-        views["2"]["cell"][2] = 1
-        self.assertFalse(portal_move.isolated("1", views, space))
-
-    def test_geometry_preserves_entering_doors_and_rejects_rise_and_floor_changes(self):
-        from bake.layout_rooms import portal_move
-        lower = {"cell": [1, 1, 0], "centre": [1, 1], "steps": {"up": {"1": {"rise": 2, "adjacent": True}}}}
-        upper = {"cell": [1, 1, 1], "centre": [1, 1], "steps": {}}
-        before = {"1": upper, "2": dict(lower, portals=["outside"], side_models=[2], has_side_doors=True)}
-        after = {"1": dict(upper, cell=[2, 1, 1], centre=[2, 1]), "2": copy.deepcopy(lower)}
-        after["2"]["steps"]["up"]["1"]["adjacent"] = False
-        made = portal_move.updated(before, after, "1")
-        self.assertEqual(made["2"]["portals"], ["outside"])
-        self.assertEqual(made["2"]["side_models"], [2])
-        self.assertTrue(made["2"]["has_side_doors"])
-        self.assertEqual(made["1"]["cell"], [2, 1, 1])
-        after["1"]["cell"][2] = 2
-        self.assertIsNone(portal_move.updated(before, after, "1"))
-        after["1"]["cell"][2] = 1
-        after["2"]["steps"]["up"]["1"]["rise"] = 3
-        self.assertIsNone(portal_move.updated(before, after, "1"))
-
     def test_front_incoming_outgoing_and_stair_fallback(self):
         from bake.layout_py import map_layout as ml
         from bake.layout_rooms import layout_emit

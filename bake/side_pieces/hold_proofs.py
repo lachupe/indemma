@@ -49,6 +49,14 @@ def open_air(terrain, sky=None):
     return (sky if sky is not None else "roofed" if terrain in BUILT_TERRAIN else "open") == "open" and terrain not in BUILT_TERRAIN
 
 
+def bare_in_air(e, rid, terrain):
+    """Whether edge `e`'s side of room `rid` is the open land's with no wall of its own: the room is natural ground (open_air() of its `terrain`), or
+    the edge bake calls the face outdoors (`outdoors_a`/`outdoors_b`, KitFace.outdoors(): a room MMapper calls INDOORS that no building
+    walls in) and gives it no kit facts. The one answer the model hold asks (side_small.model_unseen())."""
+    face = "a" if rid == e.get("a") else "b"
+    return open_air(terrain) or (bool(e.get("outdoors_" + face)) and not e.get("kit_" + face))
+
+
 def model_shown(kind, beside=False):
     """Whether a model is shown to a body in a room of side_small.model_rooms() kind `kind`: a model that is the room's inside ("inside", ADR
     0093: Durin's Tower) stays; one that is the room's outside is taken off with the body inside (TAKEN_OFF); a room under no model (None)

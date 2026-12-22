@@ -220,7 +220,7 @@ func finish_load(result: Dictionary) -> void:
 	FrameBudget.end(&"view.horizon")
 	var loaded_surface: WorldSurfaceScript = result.get("surface")
 	ports.map.set_world_surface(loaded_surface)
-	var fitting: WorldSurfaceScript = ports.map.world_surface() if ports.map.world_surface() != null and ports.map.world_surface().fits(ports.map.catalogue()) else null
+	var fitting: WorldSurfaceScript = ports.map.world_surface() if ports.map.world_surface() != null and MapBake.fits(ports.map.world_surface(), ports.map.catalogue()) else null
 	ports.map.terrain.take_pictures(TypedRead.dict(result, "land_pictures"))
 	FrameBudget.begin(&"view.terrain")
 	ports.map.terrain.configure(fitting, ports.map.window(), [ports.map.window().horizon.material, ports.map.horizon_view.material])
@@ -380,7 +380,7 @@ func watch_startup() -> void:
 	startup.poll()
 
 func mask_skipped() -> String:
-	if ports.map.world_surface() == null or not ports.map.world_surface().loaded or ports.map.catalogue() == null or not ports.map.world_surface().fits(ports.map.catalogue()):
+	if ports.map.world_surface() == null or not ports.map.world_surface().loaded or ports.map.catalogue() == null or not MapBake.fits(ports.map.world_surface(), ports.map.catalogue()):
 		return "no land under this map"
 	if ports.map.terrain.visible:
 		return "the land in view works its mask out as it is drawn"

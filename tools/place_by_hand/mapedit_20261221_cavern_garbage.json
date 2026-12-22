@@ -1,0 +1,23 @@
+{
+ "name": "mapedit-20261221-cavern-garbage",
+ "who": "the user, 2026-12-01 (MAPEDIT.1332, map-edit batch 1221)",
+ "rooms": [
+  {
+   "room": "map:114101",
+   "frame": "space:hidden-orkish-outpost",
+   "at": [
+    481.0,
+    -154.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1332 (the user, 2026-12-01, at Giant Pile of Garbage 114101: \"move the room next to its western room. also it must be in the same instance as western room\"): Giant Pile of Garbage 114101 one cell east of Labour Yard 114102 (480,-154), its way west, in the same instance (Hidden Orkish Outpost); it stood three cells east and one south of the yard, at 483,-155. Its door north to Falling Ridge 114098 stays the outpost's second way in. Undo: drop this line"
+  }
+ ],
+ "spaces": {},
+ "watch": [
+  114102,
+  114116,
+  114098,
+  114027
+ ]
+}

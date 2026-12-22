@@ -8788,6 +8788,40 @@
    "state": "settled"
   },
   {
+   "id": "layout.layers",
+   "sees": "which layer files a layout run of the bake reads and in what order: the shipped layers, and the props layer after the sides' readings. A move a person gives stands in one of them, the hand layer (data/overlays/layout_hand.json). data/world_overlay.json, which the game's prop editor opens, is no layer and no step of the bake names it",
+   "stage": "3 bake Python",
+   "owner": "bake/layout_py/overlay_load.py:shipped",
+   "record": "",
+   "readers": [
+    "bake/layout_py/layout_load.py",
+    "bake/layout_rooms/solve.py",
+    "bake/layout_py/found_tool.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bworld_overlay\\b|\\b(?:game_layers|tool_layers)\\(",
+     "paths": [
+      "bake/**/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1401",
+     "sample": [
+      "GAME_OVERLAY = \"data/world_overlay.json\"",
+      "layers=game_layers(props_path if props is not None else \"\")"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_layout_layers.py"
+   ],
+   "drawn_check": "bake/tools/layout_pieces.py (the release check layout_pieces: every room, in the world or in a nested space, stands where the layout of step 8s had it)",
+   "ticket": "FIX.1401",
+   "state": "settled"
+  },
+  {
    "id": "way.side_opening",
    "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it (the leaf's form the opening's both ways, a model leaf within WayOpening.ASPECT_TOLERANCE of its own shape: WayOpening.fitted_leaf(), the one chooser; the leaf models measured into data/doorway_openings.json leaves): the door fits the opening (a way with no doorway piece: the cut the side stage made, its gap's width and its frame's or its wall's height; FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
    "stage": "4 edges",
@@ -9633,7 +9667,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "^[^#]*JsonFile\\.\\w+\\(\\s*BakeFolder\\.",
+     "pattern": "^[^#]*JsonFile\\.\\w+\\(\\s*(BakeFolder|MapBake)\\.",
      "paths": [
       "src/**/*.gd"
      ],
@@ -9709,7 +9743,7 @@
    "id": "map.bake_folder",
    "sees": "everything drawn from a map's own baked records (cave shells, ways, front stairs, mouth seats, room floors, frame lands, people, edges and side pieces, rooms, play zones, features, room notes, layout, compiled overlay): read from the bake of the map that is loaded, never the shipped bake under a made-up or other map",
    "stage": "shared map",
-   "owner": "src/shared/map/bake_folder.gd:in_map",
+   "owner": "src/shared/map/map_bake.gd:in_map",
    "record": "MapCatalogue.bake_folder: BakeFolder.folder() when the map is read from its file (MapCatalogue.load_map), the folder BakedFixture baked a made-up map into, \"\" for a map with no bake (its readers read nothing)",
    "readers": [
     "src/shared/map/tile_store.gd",
@@ -10897,6 +10931,42 @@
    "state": "settled"
   },
   {
+   "id": "bake.waking_paths",
+   "sees": "nothing in the game: whether a change of a file can change what a bake makes, and so whether the gate, the landing and the board ask for a bake. A Godot step's scripts, its shaders with their includes and the data files they name come from the step's own row (STEP_CODE), the same list that keys the step",
+   "stage": "landing",
+   "owner": "bake/shared/manifest.py:godot_reach",
+   "record": "",
+   "readers": [
+    "bake/bake_inputs.py",
+    "tools/landing_kind.py",
+    "tools/gate_auto.py",
+    "tools/folder_split_census.py",
+    "tools/rename_repos.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bGODOT_CODE\\b",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "sample": [
+      "for scripts in manifest.GODOT_CODE.values():"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_godot_reach.py",
+    "tests/test_landing_kind.py"
+   ],
+   "drawn_check": "tests/test_godot_reach.py (every script, shader and include of a step's row is a bake or a Godot path to kind_of_path()) and tests/test_landing_kind.py (a branch that changes only such an include needs a bake)",
+   "ticket": "FIX.1419",
+   "state": "settled"
+  },
+  {
    "id": "bake.code_a_piece_ran",
    "sees": "which code files a step's stored pieces were made by: the files whose functions ran and the modules they read a value of, in the step's process and in every process it forks",
    "stage": "piece store",
@@ -11929,7 +11999,7 @@
    "sees": "the land past the near levels (2, 8 and 32 units a texel): colour, bump and water, cover, with marsh and mountain shares in the alpha, drawn once in the bake by the land producer (everything owned, no sight, fixed light) and shipped; the kept drawn tile is the canon (a tile is drawn again only when its inputs or the code move), its alpha shares copies of the classes and country for the far pixel, not a second source near the camera",
    "stage": "3 bake GPU step",
    "owner": "bake/far/far_levels.py:build",
-   "record": "the piece store's far_levels.tile (drawn RGBA8, terminal: only far_packed reads it), far_packed.tile (BC3 by bake/shared/bc3.py), far_levels.drawn_by (the driver, read by no step); exported to far_levels.<n>.bin",
+   "record": "the piece store's far_levels.tile (drawn RGBA8, terminal: only far_packed reads it), far_packed.tile (BC3 by bake/shared/bc3.py); exported to far_levels.<n>.bin",
    "readers": [
     "src/runtime/world/far_levels_file.gd"
    ],

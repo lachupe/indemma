@@ -120,8 +120,14 @@ class Reach(unittest.TestCase):
             self.assertIn(rel, reach, "the room tiles and far steps read it")
         self.assertGreater(len(reach), 100, "the one-level rule found 44; the full reach is the layout's whole closure")
         self.assertFalse([r for r in reach if r.startswith("tests/")], "the bake must not reach a test script")
-        direct = set(manifest.GODOT_CODE["room_tiles_produce"])
-        self.assertTrue(reach - direct)
+        self.assertTrue(reach - set(manifest.STEP_CODE["room_tiles"].godot))
+
+    def test_every_script_shader_and_include_of_a_step_wakes_the_bake(self):
+        triggers, reach = bake_inputs.trigger_paths(), manifest.godot_reach()
+        named = {rel for row in manifest.STEP_CODE.values() for rel in row.godot}
+        self.assertTrue({rel for rel in named if rel.endswith(".gdshaderinc")}, "a step draws with a shader and its includes")
+        self.assertEqual(sorted(rel for rel in named if bake_inputs.kind_of_path(rel, triggers, reach) == "not"), [],
+                         "the step runs again when one of these changes, and the gate and the landing would not say so")
 
     def test_the_kinds_are_apart(self):
         self.assertEqual(bake_inputs.kind_of_path("bake/room_tiles/room_emit.gd"), "godot")
