@@ -88,3 +88,7 @@ feat/developer-page-1222 @ f86e62e781, nothing run yet (machine frozen). Correct
 ## Reviewed and repaired 2026-12-22
 
 Fresh review of f86e62e781: land after tests, no blocker (<storage>/topics/ux-review-1221/review-725.md). Its five findings are repaired and the branch is rebased on main ea460cbaac: feat/developer-page-1222 @ eea250d6fb. 'Player scripts' stays in Profiles & Data under the heading Scripts. Switching the options off ends a sky, weather or ground preview chosen on the page; offline and studio previews stay. Tests queued one at a time, logs in <storage>/topics/ux-review-1221/tests-725/. Then two pictures (Orga has them on its list) and the user's look before landing.
+
+## Note 2026-12-22
+
+All 8 tests picked for the merged tip 6bfd10b48e are green. demo_studio_smoke was red before only because the creature models of FEAT.662 were missing on disk; green after tools/store.sh pull --local. Waits for the user's look at the pictures (job ux-pictures, storage/topics/ux-review-1221/pictures/developer-page).
