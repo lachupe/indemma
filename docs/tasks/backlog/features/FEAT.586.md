@@ -231,3 +231,7 @@ read on write). Each owner moved here deletes its rows from `bake/far_levels.py`
 - `water.bin`: `bake/planes_faces.py`; `water_sheet.bin`: `bake/water_verdict.py`.
 - `cover.bin`: `bake/cover_stage.py`; `surface_mask.bin`: `bake/surface_io.py`.
 - `world.json` (the box and those files' specs) leaves the table last, with the last of them.
+
+## The user, 2026-12-22
+
+Asked by Orga whether the Bake session should take this ticket over in the order of its study (close holes, remove repeated work, then convert the remaining Godot steps where that helps), the user answered: "Let bake session decide". The pause of 2026-12-15 no longer blocks it; the Bake session decides on taking it and on the order.
