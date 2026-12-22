@@ -2,6 +2,7 @@
 "about": "Carried lists of recorded play, the lines between two of them and the list MUME gave next: a gain stands first. `unheard`: a line MMapper does not read.",
 "cases": [
  {"name": "got one, bought two",
+  "source": "log-2006.03.20-09.28.28.txt",
   "start": ["a thin pair of leather gloves", "a forest green cloak", "a sable pouch", "a strange set of lock picks"],
   "events": [
    {"action": "put", "item": "a strange set of lock picks"},
@@ -10,6 +11,7 @@
    {"action": "buy", "item": "a pair of plate greaves"}],
   "listed": ["a pair of plate greaves", "a pair of plate vambraces", "a pair of snowshoes", "a thin pair of leather gloves", "a forest green cloak", "a sable pouch"]},
  {"name": "weapons changed again and again",
+  "source": "log-2005.12.24-02.05.16.txt",
   "start": ["a great warsword", "an ornate, steel-shafted warhammer"],
   "events": [
    {"action": "get", "item": "a smelly piece of worm hide"},
@@ -29,6 +31,7 @@
    {"action": "wield", "item": "a great warsword"}],
   "listed": ["an ornate, steel-shafted warhammer", "a smelly piece of worm hide", "an engraved broadsword"]},
  {"name": "five bought, a belt taken off with what hung on it",
+  "source": "log-2006.02.13-04.44.05.txt",
   "start": ["an engraved broadsword"],
   "events": [
    {"action": "buy", "item": "a lembas wafer"},
@@ -44,16 +47,19 @@
    {"action": "remove", "item": "a fragrant-smelling bag"}],
   "listed": ["a fragrant-smelling bag", "a hunting knife", "a water skin", "a sable pouch", "a gleaming belt", "a gleaming belt", "a lembas wafer", "a lembas wafer", "a lembas wafer", "a lembas wafer", "a lembas wafer", "an engraved broadsword"]},
  {"name": "a flask more than five",
+  "source": "recorded play, file not noted",
   "start": ["an engraved broadsword", "a small metal flask", "a small metal flask", "a small metal flask", "a small metal flask", "a small metal flask"],
   "events": [
    {"action": "get", "item": "a small metal flask"}],
   "listed": ["a small metal flask", "an engraved broadsword", "a small metal flask", "a small metal flask", "a small metal flask", "a small metal flask", "a small metal flask"]},
  {"name": "a second of the same name",
+  "source": "recorded play, file not noted",
   "start": ["an icy ring", "a twisted rock fragment", "a forest green cloak", "a small steel key", "a small copper key"],
   "events": [
    {"action": "get", "item": "a twisted rock fragment"}],
   "listed": ["a twisted rock fragment", "an icy ring", "a twisted rock fragment", "a forest green cloak", "a small steel key", "a small copper key"]},
  {"name": "a pouch gone without a line",
+  "source": "recorded play, file not noted",
   "start": ["a sable pouch", "a black runed dagger"],
   "events": [
    {"action": "drop", "item": "a sable pouch", "unheard": true},
@@ -62,6 +68,7 @@
    {"action": "wield", "item": "a black runed dagger"}],
   "listed": ["an engraved broadsword", "a small metal flask"]},
  {"name": "a torch found by a search",
+  "source": "log-2006.02.09-00.15.52.txt",
   "start": ["a warm blanket", "a small wooden shield", "a dagger", "a plain leather belt"],
   "events": [
    {"action": "wear", "item": "a plain leather belt"},

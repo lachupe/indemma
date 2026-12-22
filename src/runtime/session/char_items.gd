@@ -62,6 +62,7 @@ const GAINS: PackedStringArray = ["get", "remove", "receive"]
 const LOSSES: PackedStringArray = ["wear", "wield", "hold", "put", "drop", "give"]
 const USES_UP: PackedStringArray = ["eat"]
 const BRINGS_UNNAMED: PackedStringArray = ["butcher", "scalp", "cook", "empty"]
+const EQUAL_KINDS: PackedStringArray = ["potion", "scroll", "food", "herb"]
 const UNCLEAR: PackedStringArray = ["unknown", "ambiguous"]
 const READING: String = "Reading your inventory again…"
 const ASKING: String = "Asking what you carry…"
@@ -107,7 +108,9 @@ var _cuts: int = 0
 var _doubts: int = 0
 var _asked_at: int = -1
 var _commands: Dictionary[String, Dictionary] = {}
-var _perhaps: Array[String] = []
+var _told: Dictionary[String, int] = {}
+var _mixed: Array[String] = []
+var asking_waits: Callable = Callable()
 
 func ask_through(reader: QuietRead, commands: CommandSink) -> void:
 	quiet = reader
@@ -162,18 +165,19 @@ func on_inventory(payload: Dictionary) -> void:
 		on_carried_cut()
 		return
 	var behind: bool = _asked_at >= 0 and _asked_at != _doubts
+	_asking = false
+	_asked_at = -1
+	_cuts = 0
+	_ask_in = ASK_RETRY_S
+	if behind and inventory_known:
+		return
 	inventory = items
 	inventory_known = true
 	inventory_received += 1
 	carried_doubted = behind
 	carried_unclear = behind
-	if not behind:
-		_perhaps.clear()
+	_mixed.clear()
 	_wanted = false
-	_asking = false
-	_asked_at = -1
-	_cuts = 0
-	_ask_in = ASK_RETRY_S
 	inventory_changed.emit(inventory)
 
 func on_carried_cut() -> void:
@@ -214,6 +218,7 @@ func on_item(event: Dictionary) -> void:
 	var item: String = _text(event.get("item"))
 	if action != "refused":
 		doubt_containers(item, _text(event.get("container")))
+	_told[action] = _told.get(action, 0) + 1
 	if action in GAINS:
 		carried_gained(item)
 	elif action in LOSSES:
@@ -225,37 +230,27 @@ func on_item(event: Dictionary) -> void:
 func on_command(event: Dictionary) -> void:
 	var id: String = _text(event.get("id"))
 	var status: String = _text(event.get("status"))
+	var command: String = _text(event.get("command")).strip_edges().to_lower()
+	var asked: Dictionary = _commands.get(id, {})
 	var action: String = _text(event.get("action"))
 	if action.is_empty():
-		action = _text(event.get("command")).strip_edges().get_slice(" ", 0).to_lower()
-	var word: String = word_asked(_text(event.get("command")))
-	var asked: Dictionary = _commands.get(id, {})
-	if action.is_empty():
-		action = _text(asked.get("action"))
-	if word.is_empty():
-		word = _text(asked.get("word"))
+		action = _text(asked.get("action")) if command.is_empty() else command.get_slice(" ", 0)
 	if status == "pending":
+		if _commands.is_empty():
+			_told.clear()
 		if not id.is_empty():
-			_commands[id] = {"action": action, "word": word}
+			_commands[id] = {"action": action, "all": command.contains(" all")}
 		return
 	_commands.erase(id)
 	if status == "refused":
 		return
+	var told: int = _told.get(action, 0)
+	_told[action] = maxi(0, told - 1)
 	var unseen: bool = status in UNCLEAR
-	if action in BRINGS_UNNAMED or (unseen and action in GAINS and word in ["", "all"]):
+	if action in BRINGS_UNNAMED or (unseen and action in GAINS and (told == 0 or TypedRead.flag(asked, "all"))):
 		carried_unknown()
-	elif unseen and action in GAINS:
-		_perhaps.append(word)
-		doubt_carried()
 	elif action in USES_UP or (unseen and action in LOSSES):
 		doubt_carried()
-
-static func word_asked(command: String) -> String:
-	for part: String in command.strip_edges().to_lower().split(" ", false).slice(1):
-		var word: String = part.get_slice(".", part.get_slice_count(".") - 1)
-		if not word.is_valid_int():
-			return word
-	return ""
 
 func carried_gained(item: String) -> void:
 	carried_gains += 1
@@ -268,14 +263,18 @@ func carried_gained(item: String) -> void:
 
 func carried_lost(item: String) -> void:
 	var name_lost: String = item.strip_edges().to_lower()
+	var rows: Array[int] = []
 	for i: int in range(inventory.size()):
 		if str(inventory[i]["name"]).to_lower() == name_lost:
-			var left: int = int(inventory[i]["count"]) - 1
-			if left > 0:
-				inventory[i]["count"] = left
-			else:
-				inventory.remove_at(i)
-			break
+			rows.append(i)
+	if rows.size() > 1 and not equal_kind(item):
+		_mixed.append(name_lost)
+	if not rows.is_empty():
+		var left: int = int(inventory[rows[0]]["count"]) - 1
+		if left > 0:
+			inventory[rows[0]]["count"] = left
+		else:
+			inventory.remove_at(rows[0])
 	doubt_carried()
 
 func carried_unknown() -> void:
@@ -296,28 +295,33 @@ func doubt_carried() -> void:
 func carried_word(items: Array, index: int, moving: bool = false) -> String:
 	if classifier == null or not inventory_known or index < 0 or index >= items.size():
 		return ""
-	if not carried_doubted and not moving:
+	if not carried_doubted and not moving and not under_way(GAINS + LOSSES + USES_UP + BRINGS_UNNAMED):
 		return classifier.target_in(items, index)
-	if carried_unclear:
+	if carried_unclear or under_way(GAINS + BRINGS_UNNAMED):
 		return ""
 	var item: Dictionary = items[index]
-	var word: String = classifier.keyword(_text(item.get("name")), TypedRead.int_of(item, "count", 1))
-	for own: String in classifier.answer_words(_text(item.get("name"))):
-		if _perhaps.any(func(asked: String) -> bool: return own.begins_with(asked)):
-			return ""
-	return word if only_alike(items, word, item) and only_alike(inventory, word, item) else ""
+	var named: String = _text(item.get("name"))
+	if named.to_lower() in _mixed:
+		return ""
+	var word: String = classifier.keyword(named, TypedRead.int_of(item, "count", 1))
+	return word if only_one(items, word, named) and only_one(inventory, word, named) else ""
 
-func only_alike(items: Array, word: String, item: Dictionary) -> bool:
-	return items.all(func(other: Dictionary) -> bool:
-		return not classifier.answers(_text(other.get("name")), word) \
-			or (other.get("name") == item.get("name") and _text(other.get("condition")) == _text(item.get("condition"))))
+func only_one(items: Array, word: String, named: String) -> bool:
+	var rows: Array = items.filter(func(other: Dictionary) -> bool: return classifier.answers(_text(other.get("name")), word))
+	return rows.size() <= 1 or (equal_kind(named) and rows.all(func(other: Dictionary) -> bool: return other.get("name") == named))
+
+func equal_kind(named: String) -> bool:
+	return classifier != null and str(classifier.classify(named)["category"]) in EQUAL_KINDS
+
+func under_way(actions: PackedStringArray) -> bool:
+	return _commands.values().any(func(asked: Dictionary) -> bool: return _text(asked.get("action")) in actions)
 
 func carried_note() -> String:
 	if carried_given_up():
 		return PARTLY
 	if not inventory_known:
 		return ASKING
-	return READING if carried_doubted else ""
+	return READING if carried_doubted or under_way(GAINS + LOSSES + USES_UP + BRINGS_UNNAMED) else ""
 
 func carried_wanted() -> bool:
 	return (_wanted or carried_doubted) and not carried_given_up()
@@ -366,6 +370,9 @@ func process_frame_work(delta: float) -> void:
 	_ask_in -= delta
 	if _ask_in > 0.0:
 		return
+	if (_asking and quiet != null and quiet.waiting_for("inventory")) or (asking_waits.is_valid() and bool(asking_waits.call())):
+		_ask_in = ASK_RETRY_S
+		return
 	_asking = false
 	_asked_at = -1
 	if carried_wanted() and not ask_carried():
@@ -390,7 +397,8 @@ func forget() -> void:
 	_asked_at = -1
 	_cuts = 0
 	_commands.clear()
-	_perhaps.clear()
+	_told.clear()
+	_mixed.clear()
 	containers.clear()
 	_doubted.clear()
 	others.clear()

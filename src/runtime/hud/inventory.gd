@@ -211,6 +211,7 @@ func _ready() -> void:
 	if ctx.session.link != null:
 		char_items.listen(ctx.session.link)
 	char_items.ask_through(ctx.session.quiet, ctx.sink())
+	char_items.asking_waits = func() -> bool: return is_inside_tree() and window.visible and choosing_items()
 	bind(char_items)
 	bind_room()
 	# What examining an item showed is on its card in the window (ItemTooltip).

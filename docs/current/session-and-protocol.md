@@ -201,10 +201,10 @@ the details dialog.
 every gain first, so each change can move a number. `CharItems` (`src/runtime/session/char_items.gd`) owns the carried
 list and its doubt, and `CharItems.carried_word()` is the one way a command names a carried thing. A get, wear, remove,
 drop, put, give, receive, light, eat or shop deal changes the list at once and puts it in doubt; then a thing keeps its
-word only while nothing else carried answers to it, or only things alike in name and condition ("sword", three red potions,
-never "2.helm"), and everything else has none: its command is not sent, and the window says "Reading your inventory again…". A get or remove whose answer was not seen takes the word
-it asked for away too, "get all" every word. A deal without a clear answer, and butcher, scalp, cook and empty, whose finds MUME does not name, leave nothing with a word. Only a whole `MMapper.Char.Inventory`
-ends the doubt; the answer to a quiet read asked before the latest change does not, and the read goes again. `CharItems.ask_carried()` is the one asker, with or
+word only while nothing else carried answers to it, or only its equals of a kind with neither contents nor condition ("sword", three red
+potions, never "2.helm"), and everything else has none: its command is not sent, and the window says "Reading your inventory again…". While a get is under way, and after one whose line from
+MUME was not seen, nothing has a word. A deal without a clear answer, and butcher, scalp, cook and empty, whose finds MUME does not name, leave nothing with a word. Only a whole `MMapper.Char.Inventory`
+ends the doubt; the answer to a quiet read asked before the latest change is passed over, and the read goes again. `CharItems.ask_carried()` is the one asker, with or
 without an open window: 3 s after the change, once the gate for automatic commands is open, as a quiet read (`quiet` >= 1)
 or a plain `inventory`; after two listings cut short it stops, and the window says to type `inventory`.
 

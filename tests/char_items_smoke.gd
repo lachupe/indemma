@@ -273,7 +273,7 @@ func doubt_checks() -> void:
 		check(not each.carried_doubted, "%s does not" % action)
 		each.free()
 	for case: Array in [["eat", "done", true, false], ["butcher", "done", true, true], ["scalp", "done", true, true], ["cook", "done", true, true],
-			["empty", "done", true, true], ["get", "unknown", true, false], ["put", "ambiguous", true, false], ["get", "refused", false, false],
+			["empty", "done", true, true], ["get", "unknown", true, true], ["put", "ambiguous", true, false], ["get", "refused", false, false],
 			["butcher", "refused", false, false], ["examine", "unknown", false, false], ["look", "done", false, false]]:
 		var each: CharItems = carrying(names)
 		each.on_command({"id": "c1", "command": "%s it" % case[0], "action": case[0], "status": "pending"})
@@ -311,24 +311,60 @@ func word_checks() -> void:
 	items.on_item({"action": "drop", "item": "a pot helm", "text": "You drop a pot helm."})
 	check(words_of(items) == ["helm", "sword"], "the last helm has the word for itself: %s" % [words_of(items)])
 	check(items.carried_note() == CharItems.READING, "and the list is still being read again")
-	items.on_command({"id": "c7", "command": "get 2.swo corpse", "action": "get", "status": "unknown"})
-	check(words_of(items) == ["helm", ""], "a sword perhaps got, its answer unseen: no sword has a sure name, the helm has: %s" % [words_of(items)])
-	items.on_command({"id": "c8", "command": "get all corpse", "action": "get", "status": "ambiguous"})
-	check(words_of(items) == ["", ""], "all of a corpse perhaps got: nothing has: %s" % [words_of(items)])
 	items.carried_unknown()
 	check(words_of(items) == ["", ""], "where nobody knows what changed, nothing has a sure name: %s" % [words_of(items)])
 	items.on_inventory(listed(names))
 	check(words_of(items) == ["helm", "sword", "2.helm"], "until the listing: %s" % [words_of(items)])
 	items.free()
-	var potions: CharItems = carrying(["a red potion", "a red potion", "a long sword"])
-	potions.on_item({"action": "get", "item": "a pot helm", "text": "You get a pot helm."})
-	check(words_of(potions) == ["helm", "potion", "potion", "sword"], "of things all alike any is the one meant: %s" % [words_of(potions)])
-	potions.on_item({"action": "get", "item": "a blue potion", "text": "You get a blue potion."})
-	check(words_of(potions) == ["", "helm", "", "", "sword"], "until one that is not alike shares the word: %s" % [words_of(potions)])
-	potions.inventory[2]["condition"] = "cracked"
-	potions.on_item({"action": "drop", "item": "a blue potion", "text": "You drop a blue potion."})
-	check(words_of(potions) == ["helm", "", "", "sword"], "a cracked one and a whole one are not alike: %s" % [words_of(potions)])
-	potions.free()
+	equal_things()
+	unseen_answers()
+
+func equal_things() -> void:
+	var items: CharItems = carrying(["a red potion", "a red potion", "a long sword"])
+	items.on_item({"action": "get", "item": "a pot helm", "text": "You get a pot helm."})
+	check(words_of(items) == ["helm", "potion", "potion", "sword"], "of potions all alike any is the one meant: %s" % [words_of(items)])
+	items.on_item({"action": "get", "item": "a blue potion", "text": "You get a blue potion."})
+	check(words_of(items) == ["", "helm", "", "", "sword"], "until another kind shares the word: %s" % [words_of(items)])
+	items.free()
+	items = carrying(["a sable pouch", "a sable pouch", "a great helm"])
+	items.on_item({"action": "receive", "item": "a great helm", "text": "Bill gives you a great helm."})
+	check(words_of(items) == ["", "", "", ""], "two pouches may hold different things, two helms be of different condition: %s" % [words_of(items)])
+	items.free()
+	items = carrying(["a great helm", "a great helm", "a long sword"])
+	items.inventory[1]["condition"] = "worn"
+	items.on_item({"action": "drop", "item": "a great helm", "text": "You drop a great helm."})
+	check(words_of(items) == ["", "sword"], "one of two dropped: which one is left is not known: %s" % [words_of(items)])
+	items.free()
+	items = carrying(["a long sword"])
+	items.on_item({"action": "remove", "item": "a dwarven shield", "text": "You remove a dwarven shield."})
+	var shown: Array[Dictionary] = [{"name": "a dwarven shield", "count": 1, "condition": "flawless", "flags": []}]
+	check(items.carried_word(shown, 0) == "shield", "a shield taken off has its word, whatever its condition")
+	items.free()
+
+func unseen_answers() -> void:
+	var fight: Dictionary = {"id": "c1", "command": "get broad corpse", "action": "get", "status": "pending"}
+	var items: CharItems = carrying(["a great helm", "a long sword"])
+	items.on_command(fight)
+	check(words_of(items) == ["", ""], "while a get is under way nothing has a sure name: %s" % [words_of(items)])
+	items.on_command({"id": "c1", "status": "ambiguous"})
+	check(words_of(items) == ["", ""], "a get whose answer nobody saw may have brought a broad sword: %s" % [words_of(items)])
+	items.free()
+	items = carrying(["a great helm", "a long sword"])
+	items.on_command(fight)
+	items.on_item({"action": "get", "item": "a broad sword", "text": "You get a broad sword."})
+	items.on_command({"id": "c1", "status": "ambiguous"})
+	check(words_of(items) == ["", "helm", ""], "its line seen, only the swords wait, however many commands went at once: %s" % [words_of(items)])
+	items.on_command({"id": "c2", "command": "get all corpse", "action": "get", "status": "pending"})
+	items.on_item({"action": "get", "item": "a loaf of bread", "text": "You get a loaf of bread."})
+	items.on_command({"id": "c2", "status": "ambiguous"})
+	check(words_of(items).all(func(word: String) -> bool: return word.is_empty()), "of all that was got a line may be missing: %s" % [words_of(items)])
+	items.free()
+	items = carrying(["a great helm", "a pot helm", "a long sword"])
+	items.on_command({"id": "c3", "command": "drop helm", "action": "drop", "status": "pending"})
+	check(words_of(items) == ["", "", "sword"], "while a typed drop is under way no helm is counted: %s" % [words_of(items)])
+	items.on_command({"id": "c3", "status": "refused"})
+	check(words_of(items) == ["helm", "2.helm", "sword"], "refused, they are again: %s" % [words_of(items)])
+	items.free()
 
 func asking_checks() -> void:
 	var items: CharItems = CharItems.new()
@@ -359,8 +395,14 @@ func asking_checks() -> void:
 	check(asked.size() == 2, "refused, it is asked for again: %d" % asked.size())
 	items.on_item({"action": "get", "item": "a pot helm", "text": "You get a pot helm."})
 	items.on_inventory(listed(names))
-	check(items.carried_doubted, "a list asked for before the last change may be older than it, so it settles nothing")
+	check(items.carried_doubted and names_of(items)[0] == "a pot helm" and words_of(items).back() == "sword",
+		"a list asked for before the last change may be older than it: it is passed over, and what was sure stays so: %s" % [words_of(items)])
 	reader.receive("MMapper.Input.Reply", {"id": asked[1]["id"], "text": "inventory", "status": "done"})
+	var choosing: Array[bool] = [true]
+	items.asking_waits = func() -> bool: return choosing[0]
+	items.process_frame_work(CharItems.ASK_RETRY_S)
+	check(asked.size() == 2, "not while the player chooses from a menu")
+	choosing[0] = false
 	items.process_frame_work(CharItems.ASK_RETRY_S)
 	check(asked.size() == 3, "and another is asked for: %d" % asked.size())
 	for _cut: int in range(CharItems.CUTS_ALLOWED):

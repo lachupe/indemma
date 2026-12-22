@@ -659,6 +659,11 @@ func meant(selector: String) -> String:
 func mume_lists() -> void:
 	carry(mume.map(func(named: String) -> Dictionary: return thing(named)))
 
+func mume_lists_again() -> void:
+	mume_lists()
+	if items.carried_doubted:
+		mume_lists()
+
 func mume_gives(action: String, named: String) -> void:
 	mume.push_front(named)
 	feed("MMapper.Char.Item", {"action": action, "item": named, "text": "Ok."})
@@ -731,7 +736,7 @@ func check_counted_anew() -> void:
 	inventory.window.sell_cell.visible = true
 	wear([worn("a sable pouch", "belt", "worn on belt")])
 	mume.assign(LISTED)
-	mume_lists()
+	mume_lists_again()
 	trade.open_shop("Angdil")
 	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.list", "status": "done"})
 	trade.shop.show_tab("yours")
@@ -746,8 +751,7 @@ func check_counted_anew() -> void:
 		cases.append(["%s a helm" % action, mume_takes.bind(action, "a great helm"), sword_and_pot, sword_and_pot])
 	cases.append(["one helm for another", swap_helms, sword, sword])
 	cases.append(["a helm typed for", type_get.bind("observed"), sword, sword])
-	cases.append(["a get nobody saw answered", type_get.bind("unknown"), sword, sword])
-	cases.append(["a sword perhaps got", perhaps_a_sword, none, none])
+	cases.append(["a get nobody saw answered", type_get.bind("unknown"), none, none])
 	cases.append(["a helm bought", deal.bind("buy", "a steel helm"), sword, sword])
 	cases.append(["a helm sold", deal.bind("sell", "a great helm"), sword, sword_and_pot])
 	cases.append(["one of two sold", sell_two.bind("refused", false), sword, sword_and_great])
@@ -756,7 +760,7 @@ func check_counted_anew() -> void:
 	for one: Array in cases:
 		wear([worn("a sable pouch", "belt", "worn on belt"), worn("a steel helm", "head", "worn on head")])
 		mume.assign(LISTED)
-		mume_lists()
+		mume_lists_again()
 		var change: Callable = one[1]
 		var sure: Array[String] = one[2]
 		var sure_in_shop: Array[String] = one[3]
@@ -764,7 +768,7 @@ func check_counted_anew() -> void:
 		press_all(str(one[0]), sure, sure_in_shop)
 		check(items.carried_doubted and inventory.window.container_note.text == CharItemsScript.READING,
 			"%s: the window says that it reads the list again: %s" % [one[0], inventory.window.container_note.text])
-	mume_lists()
+	mume_lists_again()
 	press_all("the list again", mume, mume)
 	one_sale_at_a_time()
 	trade.close_all()
@@ -783,10 +787,6 @@ func type_get(status: String) -> void:
 		replies.append({"action": "get", "item": "a steel helm", "text": "You get a steel helm."})
 	answer("get helm", status, replies)
 
-func perhaps_a_sword() -> void:
-	mume.push_front("a broad sword")
-	answer("get sword", "unknown", [])
-
 func sell_two(status: String, unanswered: bool) -> void:
 	trade.sell_carried(["2.helm", "helm"])
 	var id: String = trade.state.current
@@ -796,7 +796,7 @@ func sell_two(status: String, unanswered: bool) -> void:
 
 func one_sale_at_a_time() -> void:
 	mume.assign(LISTED)
-	mume_lists()
+	mume_lists_again()
 	var before: int = trade_requests().size()
 	inventory.sell_item(drag_of("inventory", 0))
 	inventory.sell_item(drag_of("inventory", 0))
@@ -807,7 +807,7 @@ func one_sale_at_a_time() -> void:
 	feed("MMapper.Trade.Operation", {"id": id, "action": "shop.sell", "status": "done", "text": []})
 	inventory.sell_item(drag_of("inventory", 0))
 	check(trade_requests().size() == before + 1, "nor does one for the helm that is gone, though another helm answers to its word")
-	mume_lists()
+	mume_lists_again()
 
 func a_gain_between_two_copies() -> void:
 	state(5)
