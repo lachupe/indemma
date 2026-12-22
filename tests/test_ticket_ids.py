@@ -236,6 +236,22 @@ Steps FIX.3-5.
         self.assertTrue(path.exists())
         self.assertEqual(git(self.clone / ".records", "status", "--short").stdout, "")
 
+    def test_an_interrupt_right_after_the_files_changed_puts_the_copy_back(self):
+        path = self.clone / "docs/tasks/backlog/fixes/FIX.4.md"
+        real, calls = records.dirty, []
+
+        def interrupted(copy):
+            calls.append(copy)
+            if len(calls) == 2:
+                raise KeyboardInterrupt
+            return real(copy)
+        with (mock.patch.object(records, "dirty", side_effect=interrupted), self.assertRaises(KeyboardInterrupt),
+              records.write("rename", self.clone, whole=True)):
+            path.unlink()
+            (path.parent / "FIX.40.md").write_text("new")
+        self.assertTrue(path.exists())
+        self.assertEqual(git(self.clone / ".records", "status", "--short").stdout, "")
+
     def test_an_unpublished_edit_in_a_file_of_the_rename_stops_it(self):
         path = self.clone / PLAN
         path.write_text(path.read_text() + "mine\n")
