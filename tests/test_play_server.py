@@ -322,6 +322,17 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         self.assertTrue((await one.answer({"command": "line rent"}))["ok"])
         self.assertTrue((await one.answer({"command": "expect 2s Account>"}))["ok"])
 
+    async def test_a_session_with_a_command_under_way_is_not_idle(self):
+        one = await self.run_server("i", "stand-in", small_world())
+        with mock.patch.object(server, "IDLE_S", 0.2):
+            waiting = asyncio.create_task(one.answer({"command": "expect 1s never said"}))
+            await asyncio.sleep(0.5)
+            self.assertFalse(one.idle())
+            await waiting
+            self.assertFalse(one.idle())
+            await asyncio.sleep(0.3)
+            self.assertTrue(one.idle())
+
     async def test_a_wrong_word_gets_an_answer(self):
         one = await self.run_server("w", "stand-in", small_world())
         for command in ("watch limit=many", "world raw zz", "refused look"):

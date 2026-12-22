@@ -48,6 +48,7 @@ class PlayServer:
         self.heard, self.last_heard = {}, 0
         self.record.listener = self.hear
         self.mark, self.touched, self.asked_to_end = 0, time.monotonic(), False
+        self.answering = 0
         self.turn = asyncio.Lock()
         self.tasks = set()
 
@@ -131,12 +132,17 @@ class PlayServer:
             if not future.done():
                 future.set_result({"ok": False, "error": "the client ended (exit %d), see client.log" % code})
 
+    def idle(self):
+        if self.answering or self.in_the_game() or self.waiting_for_a_slot():
+            self.touched = time.monotonic()
+        return time.monotonic() - self.touched > IDLE_S
+
     async def watch_idle(self):
         while not self.stopped.is_set():
             await asyncio.sleep(5)
             if not self.in_the_game():
                 self.asked_to_end = False
-            if not self.in_the_game() and not self.waiting_for_a_slot() and time.monotonic() - self.touched > IDLE_S:
+            if self.idle():
                 self.record.add("server", {"stopped": "no command for %d minutes" % (IDLE_S // 60)})
                 await self.stop()
 
@@ -198,11 +204,13 @@ class PlayServer:
             except ValueError as error:
                 return {"ok": False, "command": command, "error": str(error)}
         self.touched = time.monotonic()
+        self.answering += 1
         try:
             return {"ok": True, "command": command, **await self.do(command, by_reaction)}
         except (PlayError, ValueError) as error:
             return {"ok": False, "command": command, "error": str(error)}
         finally:
+            self.answering -= 1
             self.touched = time.monotonic()
 
     async def do(self, command, by_reaction=False):
