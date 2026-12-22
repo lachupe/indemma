@@ -6,7 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "pending"}
+topic_plan: "self"
+fast_check: "tests/distance_dial_smoke.gd"
+deep_check: "tests/filler_dial_smoke.gd and tests/graphics_settings_smoke.gd"
 ---
 
 # PERF.178 — The detail level of dialled plants follows the size the distance dial draws them at: Godot takes a tree shrunk to 0.35 for a full-sized one and keeps up to three times too much detail
