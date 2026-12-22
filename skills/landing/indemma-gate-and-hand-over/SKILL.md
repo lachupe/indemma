@@ -18,10 +18,13 @@ For skill changes, check both `.claude/skills/<name>` and `.agents/skills/indemm
 Check the diff against the original request, current ADRs and recorded acceptance checks before handover.
 Report any unmet clause explicitly. Never name an incomplete ticket in a Fixes trailer.
 
-Run **one** independent code review before requesting `PLEASE LAND` (another model, a clean context of the same model,
-or ask the user for an instant review). Once landed, tickets without a request screenshot + camera settings close as
-`done` directly; only `FIX` and `MAPEDIT` tickets that carry an original request screenshot and camera settings stay at
-`shots` for batched multi-ticket screenshot comparison.
+Get **one** independent review before `PLEASE LAND` (skill indemma-review: a clean context, never the builder, never Codex). It
+names the check that proves the fix. Record it for each ticket in the `Fixes:` trailer (ADR 0521):
+`python3 tools/ticket_review.py record ID --reviewer=WHO --sha=JUDGED --verdict=land --check=test_x.py --source="its file or message"`,
+for a PERF ticket `--measured="before, after"`. With it the ticket closes at landing. Without it the ticket stays open and says
+what is missing. A ticket whose request stores a camera waits at `shots` for its pictures.
+Pickup drops an older review, so record it after the last pickup. Never amend or rebase the reviewed commit: the review counts only while
+it is part of what lands.
 
 1. Worktree: `git worktree add ... -b BRANCH origin/main`, `tools/worktree_setup.sh` (`--check`: exit 0 ready, needed before Godot), `tools/store.sh pull` after a merge moved `data/store.json`, `./run.sh --headless --import` after a merge brought assets. At pickup, register the session (`tools/status.py hello`) and use `indemma-task-records` to pick up the ticket (`python3 tools/task_index.py pickup ID --branch=BRANCH`, which sets `in-progress`, records session name, worktree basename and branch, and assigns `owner`). Never stash, reset, `git add -A` or touch another session's worktree.
 2. Tests for a file: `tools/pick_tests.py --covers=FILE` (take two or three from the top); `--explain` shows Godot suggestions. Gate selection uses fixed lists (`tests/quick_tests.txt` for quick feedback, `tests/land_tests.txt` for `--landing` hand-over) via `tools/gate_lists.py`. Check what a diff selects with `tools/gate_lists.py --mode=quick|land --kind=python|godot --files=PATH`. A worker pass qualifies for handover only (ADR 0378).

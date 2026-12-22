@@ -4,11 +4,12 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 from pathlib import Path
 
 METHODS = ("test", "scenario", "measurement", "live", "visual", "judgement")
 OBSERVED = ("scenario", "measurement", "live")
-EVIDENCE_FIELDS = ("review", "visual_proof", "checked", "proven", "proof_landing")
+EVIDENCE_FIELDS = ("review", "user_word", "visual_proof", "checked", "proven", "proof_landing")
 READY = ("in-progress", "handed-over", "fixing", "gate", "package", "baking", "shots", "user")
 
 
@@ -61,19 +62,6 @@ def pending(row: dict) -> list[str]:
                  and passed.get(method, {}).get("condition") == plan[method] and passed[method].get("evidence"))]
 
 
-def destination(row: dict) -> tuple[str, str]:
-    waiting = pending(row)
-    if not waiting or waiting == ["judgement"]:
-        return "live", await_review(row)
-    method = waiting[0]
-    condition = row["verification"][method]
-    if method == "visual":
-        return "shots", f"Verifier · visual · {condition} · capture --queue"
-    if method == "test":
-        return "live", "Coordinator · test-only proof unavailable, check scope and named tests in Validation"
-    return "live", f"Coordinator · {method} · {condition}"
-
-
 def waiting(rows: list[dict]) -> list[dict]:
     return [r for r in rows if "verification" in r and r.get("stage") in ("shots", "live")
             and r["status"] not in ("done", "superseded")]
@@ -96,7 +84,7 @@ def requirements(root, row: dict, text: str) -> dict[str, str]:
     plan = row.get("topic_plan", "")
     if plan != "self":
         if row.get("status") == "done" and row.get("review"):
-            result.update(row["review"]["topic"])
+            result.update(row["review"].get("topic", {}))
         else:
             file = Path(os.path.normpath(Path(root).absolute() / plan))
             if not file.is_relative_to(Path(root).absolute() / "docs") or file.suffix != ".md" or not file.is_file():
@@ -142,48 +130,166 @@ def visual_scope(text: str) -> str:
     return hashlib.sha256(source.strip().encode()).hexdigest()
 
 
-def proof_matches(root, row: dict) -> bool:
-    if not review_ready(row):
-        return False
+def proof_problem(root, row: dict) -> str:
     text = (root / row["path"]).read_text()
-    if "visual" in row["verification"]:
+    if row.get("visual_proof"):
         import finds
         kept = [f"<keep>/{name}" for name in finds.kept_names(text)["after"]]
-        return row["visual_proof"].get("scope") == visual_scope(text) and row["visual_proof"]["pictures"] == kept
-    if "test" in row["verification"]:
-        import task_index
+        proof = row["visual_proof"]
+        if proof.get("landed") != row.get("landed") or proof.get("scope") != visual_scope(text) or proof.get("pictures") != kept:
+            return "missing proof: the pictures do not show this landing and request"
+    if row.get("proven") and "test" in (row.get("verification") or {}):
         import land_stages
+        import task_index
         match = task_index.PROVEN_FIELD.fullmatch(row["proven"])
-        return bool(match and task_index.proven(root, row) and match[3] == ",".join(land_stages.tests_of(text))
-                    and task_index.is_ancestor(root, row["landed"].split()[0], match[1]) is not False)
-    return True
+        if not match or match[3] != ",".join(land_stages.tests_of(text)):
+            return "missing proof: the named tests changed since they ran"
+    return ""
 
 
-def reviewed(root, row: dict) -> bool:
+PICTURES = "the picture check (the request stores a camera)"
+CHECK_NAME = re.compile(r"(?:test_[a-z0-9_]+\.py|[a-z0-9_]+_smoke)")
+WORKING = ("in-progress", "handed-over", "package", "baking")
+FINDING = re.compile(r"^## (?:(?P<failed>Verification)\b[^\n]*\bfailed\b|(?P<broken>Acceptance)\b[^\n]*: broken\b|(?P<answer>Answer)\b)[^\n]*$", re.M)
+DAY = re.compile(r"\b20\d\d-\d\d-\d\d\b")
+
+
+def has_request_camera(text: str) -> bool:
+    for match in re.finditer(r"```json\s*(\{.*?\})\s*```", text, re.S):
+        try:
+            block = json.loads(match.group(1))
+        except ValueError:
+            continue
+        pic = block.get("picture") if isinstance(block, dict) else None
+        cam = pic.get("camera") if isinstance(pic, dict) else None
+        if isinstance(cam, dict) and cam.get("position"):
+            return True
+    return False
+
+
+def pictured(row: dict, text: str) -> bool:
+    return "verification" not in row or "visual" in row["verification"] or has_request_camera(text)
+
+
+def main_ref(root) -> str:
+    done = subprocess.run(["git", "-C", str(root), "rev-parse", "-q", "--verify", "origin/main^{commit}"], capture_output=True)
+    return "origin/main" if done.returncode == 0 else "HEAD"
+
+
+def check_on_main(root, name: str) -> bool:
+    path = f"tests/{name}" if name.endswith(".py") else f"tests/{name}.gd"
+    inside = subprocess.run(["git", "-C", str(root), "rev-parse", "-q", "--verify", "HEAD"], capture_output=True)
+    if inside.returncode:
+        return (Path(root) / path).is_file()
+    return subprocess.run(["git", "-C", str(root), "cat-file", "-e", f"{main_ref(root)}:{path}"], capture_output=True).returncode == 0
+
+
+def user_word(row: dict) -> bool:
+    word = row.get("user_word")
+    return isinstance(word, dict) and all(str(word.get(k) or "").strip() for k in ("quote", "day", "source"))
+
+
+def has_number(text: str) -> bool:
+    return bool(re.search(r"\d", re.sub(r"\b(?:20\d\d-\d\d-\d\d|[0-9a-f]{7,40}|[A-Z]+\.\d+)\b", "", text or "")))
+
+
+def measured(row: dict) -> bool:
+    seen = (row.get("checked") or {}).get("measurement") or {}
+    current = row.get("landed") and seen.get("landed") == row["landed"]
+    return has_number((row.get("review") or {}).get("measured", "")) or bool(current and has_number(seen.get("evidence", "")))
+
+
+def implemented_by(row: dict, reviewer: str) -> bool:
+    builders = {str(v).casefold() for v in row.get("implementers") or []}
+    return reviewer.casefold() in builders or bool(builders.intersection(re.findall(r"[\w-]+", reviewer.casefold())))
+
+
+def review_problem(root, row: dict) -> str:
+    import task_index
+    review = row.get("review")
+    if not isinstance(review, dict) or not all(review.get(k) for k in ("reviewer", "day", "sha", "verdict")):
+        return "an independent review"
+    if implemented_by(row, review["reviewer"]):
+        return "a review by someone who did not implement it"
+    if review["verdict"] != "land":
+        return f"a closing verdict (the review of {review['day']} says {review['verdict']})"
+    if review.get("landed") != row.get("landed"):
+        return f"a review of this landing (the last one, of {review['day']}, judged another round)"
+    ref = main_ref(root)
+    landed = str(row.get("landed") or "").split(" ")[0]
+    related = not landed or any(task_index.is_ancestor(root, a, b) is not False
+                                for a, b in ((review["sha"], landed), (landed, review["sha"])))
+    if task_index.is_ancestor(root, review["sha"], ref) is False or not related:
+        return f"a review of what landed (it judged {review['sha']})"
+    return ""
+
+
+def newer_findings(row: dict, text: str) -> list[str]:
     review = row.get("review") or {}
-    try:
-        expected = requirements(root, row, (root / row["path"]).read_text())
-        checks = review.get("checks", {})
-        return bool(proof_matches(root, row) and row.get("implementers") and review.get("model")
-                    and set(checks) == set(expected) and all(c[0] == "pass" and c[1] for c in checks.values())
-                    and row.get("landed") and review.get("reviewer") and review.get("reviewer") not in row.get("implementers", [])
-                    and review.get("scope") == fingerprint(root, row))
-    except (ValueError, TypeError, IndexError, KeyError, AttributeError):
-        return False
+    since = review.get("day") or str(row.get("landed") or "").partition(" ")[2]
+    last = max((m.start() for m in re.finditer(r"^## Independent review\b", text, re.M)), default=-1) if review else -1
+    found = []
+    for match in FINDING.finditer(text):
+        day = DAY.search(match[0])
+        if (day and day[0] < since) or ((not day or day[0] == since) and match.start() < last):
+            continue
+        if match["answer"]:
+            if review and day:
+                found.append(f"a review that knows the user's answer of {day[0]}")
+        else:
+            found.append(f"an answer to the failed check{' of ' + day[0] if day else ''}")
+    return list(dict.fromkeys(found))
 
 
-def review_ready(row: dict) -> bool:
-    waiting = pending(row)
-    if any(k in waiting for k in OBSERVED):
-        return False
-    if "visual" in waiting:
+def missing(root, row: dict) -> list[str]:
+    import task_index
+    if user_word(row):
+        return []
+    text = (Path(root) / row["path"]).read_text()
+    review = row.get("review") or {}
+    found = []
+    stage = task_index.canonical_stage(row.get("stage"))
+    if row.get("blocked_on") or section(text, "Question for the user"):
+        found.append("the answer to its open question")
+    if row.get("hold"):
+        found.append("the end of its hold")
+    if stage in WORKING:
+        found.append(f"the end of the work (stage {stage})")
+    elif row["status"] != "needs-verification":
+        found.append(f"finished work (status {row['status']})")
+    if review.get("remaining"):
+        found.append(f"the rest of the work: {review['remaining']}")
+    ref = main_ref(root)
+    reviewed = review_problem(root, row)
+    if row.get("landed") or reviewed:
+        problem = task_index.landed_problem(root, row, ref)
+        if problem:
+            found.append(f"a landing ({problem.split(' (')[0]})")
+    if reviewed:
+        found.append(reviewed)
+    if has_request_camera(text):
         proof = row.get("visual_proof") or {}
-        return bool(proof.get("pictures") and row.get("landed") and proof.get("landed") == row["landed"]
-                    and proof.get("condition") == row["verification"]["visual"])
-    if "test" in waiting:
-        return bool(row.get("proven") and row.get("proof_landing") == row.get("landed") and row.get("landed"))
-    return True
+        if not proof.get("pictures") or not row.get("landed") or proof.get("landed") != row["landed"]:
+            found.append(PICTURES)
+    elif row["kind"] == "perf":
+        if not measured(row):
+            found.append("the measured number")
+    else:
+        proven = task_index.PROVEN_FIELD.match(str(row.get("proven", "")))
+        names = review.get("check") or (proven[3].split(",") if proven else [])
+        gone = [n for n in names if not check_on_main(root, n)]
+        if not names:
+            found.append("a named check (a test_*.py or *_smoke that proves it)")
+        elif gone:
+            found.append(f"the named check on main ({', '.join(gone)})")
+    return found + newer_findings(row, text)
 
 
-def await_review(row: dict) -> str:
-    return f"Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare {row['id']}"
+def to_close(row: dict, gaps: list[str]) -> str:
+    planned = [f"{m} · {row['verification'][m]}" for m in pending(row) if m in OBSERVED]
+    note = "Missing to close: " + "; ".join(gaps)
+    if planned:
+        note += " · planned: " + "; ".join(planned)
+    if "verification" in row and not row.get("implementers") and not row.get("review"):
+        note += f" · name the builder with ticket_review.py attribute {row['id']} --session=ID"
+    return note

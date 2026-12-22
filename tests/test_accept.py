@@ -32,6 +32,14 @@ def write_record(root: Path, ident: str, kind: str, status="open", stage=None, b
     return path
 
 
+def approve(root: Path, ident: str, check=("props_smoke",), sha: str | None = None, **more) -> dict:
+    row = next(r for r in task_index.load(root) if r["id"] == ident)
+    review = {"reviewer": "fresh reviewer", "day": "2026-12-01", "sha": sha or str(row.get("landed") or "abc1234").split()[0],
+              "verdict": "land", "check": list(check), "source": "reviews/one.md", **more}
+    task_index.set_field(root, row, "review", review)
+    return review
+
+
 class Records(unittest.TestCase):
     def setUp(self):
         patcher = mock.patch("status_messages.notify")

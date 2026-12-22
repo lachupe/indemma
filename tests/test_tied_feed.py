@@ -23,7 +23,7 @@ import land_stages  # noqa: E402
 import room_changes  # noqa: E402
 import task_index  # noqa: E402
 import verify_tickets  # noqa: E402
-from test_accept import write_record  # noqa: E402
+from test_accept import approve, write_record  # noqa: E402
 
 accept.map_names = dict
 def git(root, *args):
@@ -110,11 +110,12 @@ class TiedFeed(Scratch):
         self.assertEqual(land_stages.feed(self.root, judged, sha, day="2026-12-03")["already"], ["MAPEDIT.1"],
                          "a second feed never moves it again")
 
-    def test_a_changed_tied_ticket_without_a_request_camera_closes_done(self):
+    def test_a_changed_tied_ticket_without_a_request_camera_closes_on_its_review_and_check(self):
+        sha = self.commit("landed", tests__props_smoke_gd="extends SceneTree\n")
+        approve(self.root, "MAPEDIT.2", sha=sha)
         tied = {"MAPEDIT.2": {"root": "FIX.795", "rooms": ["1002"], "tip": "t1"}}
         judged = room_changes.judge_tied(tied, {"1002": ["room 1002"]}, {"1002": ["room 1002", "way down"]},
                                          "abc123def456", self.changes, "w9", landed_tips={"t1"})
-        sha = self.commit("landed")
         result = land_stages.feed(self.root, judged, sha, day="2026-12-03")
         self.assertEqual(result["staged"], ["MAPEDIT.2"])
         row = self.record("MAPEDIT.2")
@@ -168,7 +169,7 @@ class UnchangedFixes(Scratch):
         write_record(self.root, "MAPEDIT.5", "mapedit", body="Room 1005 one west.\n" + CAMERA)
         write_record(self.root, "MAPEDIT.6", "mapedit", body="Room 1006 one north.\n" + CAMERA)
         write_record(self.root, "MAPEDIT.7", "mapedit", stage="user", body="Room 1007.\n" + CAMERA)
-        write_record(self.root, "FIX.8", "fix", body="props_smoke reads the cave field. Room 1008.\n" + CAMERA)
+        write_record(self.root, "FIX.8", "fix", body="props_smoke reads the cave field. Room 1008.\n")
         self.base = self.commit("records")
         self.commit("check\n\nFixes: FIX.8", tests__props_smoke_gd="extends SceneTree\n")
         moves = self.commit("moves\n\nFixes: MAPEDIT.5, MAPEDIT.6, MAPEDIT.7", data__layout="rows\n")
@@ -253,7 +254,7 @@ class VerificationPolicy(Scratch):
         self.assertEqual(feat["landed"], f"{fixed[:12]} 2026-12-21")
         self.assertNotEqual(feat["status"], "done")
         self.assertNotIn("review", feat)
-        self.assertEqual(feat["stage"], "shots")
+        self.assertEqual(feat["stage"], "live")
         with self.assertRaisesRegex(task_index.StageRefused, "independent review"):
             task_index.set_status(self.root, feat, "done")
         fix = self.record("FIX.10")
@@ -363,7 +364,7 @@ class TestOnly(Scratch):
     def setUp(self):
         super().setUp()
         write_record(self.root, "FIX.786", "fix",
-                     body="props_smoke red on main: the check reads the cave field. Room 116785.\n" + CAMERA)
+                     body="props_smoke red on main: the check reads the cave field. Room 116785.\n")
         write_record(self.root, "FIX.787", "fix", body="The lamp in props_smoke: the drawer changed.\n" + CAMERA)
         self.base = self.commit("records")
 
@@ -393,7 +394,8 @@ class TestOnly(Scratch):
         ticket.write_text(ticket.read_text().replace("test_agent_types", "test_other"))
         self.assertEqual(land_stages.test_only(self.root, row, self.base, tip), [])
 
-    def test_a_test_only_ticket_is_proven_by_its_gate_and_closes_without_pictures(self):
+    def test_a_reviewed_test_only_ticket_is_proven_by_its_gate_and_closes_without_pictures(self):
+        approve(self.root, "FIX.786", sha=self.base[:12])
         self.commit("the check reads the field\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
         self.commit("the drawer\n\nFixes: FIX.787", src__lamp_gd="extends Node\n")
         gated = git(self.root, "rev-parse", "HEAD")
@@ -428,7 +430,7 @@ class TestOnly(Scratch):
         self.assertEqual(passed, {"test_cached.py", "test_tool.py"})
         self.gate(fixed, passed=passed)
         land_stages.move(self.root, self.base, day="2026-12-03")
-        self.assertEqual(self.record("FIX.786")["status"], "done")
+        self.assertEqual(self.record("FIX.786")["proven"], f"{fixed[:12]} 2026-12-03 test_cached.py,test_tool.py")
 
     def test_only_validation_names_are_proof_when_the_ticket_has_a_validation_section(self):
         text = "Other issue: unrelated_smoke\n## Validation\nRun test_actual.py\n## Handoff\nold_smoke"
@@ -436,14 +438,16 @@ class TestOnly(Scratch):
 
     def test_recording_an_earlier_fix_does_not_make_it_test_only(self):
         path = self.root / self.record("FIX.786")["path"]
-        path.write_text(path.read_text() + "Previously landed.\n")
+        path.write_text(path.read_text() + "Previously landed.\n" + CAMERA)
         self.commit("record earlier client work\n\nFixes: FIX.786")
         land_stages.move(self.root, self.base, day="2026-12-03")
         row = self.record("FIX.786")
         self.assertEqual(row["stage"], "shots")
         self.assertNotIn(land_stages.PROVE_FIELD, row)
 
-    def test_a_non_screenshot_fix_closes_done_on_landing(self):
+    def test_a_reviewed_fix_without_a_camera_closes_on_landing(self):
+        self.commit("the smoke", tests__props_smoke_gd="extends SceneTree\n")
+        approve(self.root, "FIX.787", sha=self.base[:12])
         path = self.root / self.record("FIX.787")["path"]
         path.write_text(path.read_text().replace(CAMERA, ""))
         self.commit("the drawer\n\nFixes: FIX.787", src__lamp_gd="extends Node\n")
@@ -482,8 +486,7 @@ class TestOnly(Scratch):
         self.assertEqual(index["tickets"], [], "no picture and no room for a test-only ticket")
 
     def test_a_test_only_fix_without_camera_closes_without_stale_prove_by(self):
-        path = self.root / self.record("FIX.786")["path"]
-        path.write_text(path.read_text().replace(CAMERA, ""))
+        approve(self.root, "FIX.786", sha=self.base[:12])
         self.commit("the check reads the field\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
         land_stages.move(self.root, self.base, day="2026-12-03")
         row = self.record("FIX.786")

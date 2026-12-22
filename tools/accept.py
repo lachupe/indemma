@@ -622,6 +622,7 @@ def apply(results_file: Path, root: Path = task_index.ROOT) -> list[str]:
             continue
         if verdict == "done":
             if record["status"] != "done":
+                task_index.set_user_word(root, record, comment or "Done", day, f"tools/accept.py, {results_file.name}")
                 task_index.set_status(root, record, "done")
                 changes.append(f"{ident}: status done")
             current = reload(root, ident)

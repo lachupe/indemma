@@ -520,7 +520,10 @@ class PipelineStageTest(unittest.TestCase):
 
     def test_set_done_and_superseded_strip_stage_fields_and_check_catches_bad_records(self):
         self.tool("pickup", "FIX.1", "--session=s1", "--name=Worker", "--branch=fix/1", "--worktree=wt-1")
-        self.tool("set", "FIX.1", "done")
+        self.assertEqual(self.tool("set", "FIX.1", "done", check=False).returncode, 1)
+        self.assertEqual(self.tool("close", "FIX.1", "--quote=close it", check=False).returncode, 1)
+        self.assertEqual(task_index.load(self.root)[0]["status"], "open")
+        self.tool("close", "FIX.1", "--quote=close it", "--day=2026-12-21", "--source=chat")
         row = task_index.load(self.root)[0]
         self.assertEqual((row["status"], row["owner"]), ("done", "unassigned"))
         self.assertFalse(set(task_index.STAGE_FIELDS) & set(row))

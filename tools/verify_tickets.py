@@ -329,7 +329,7 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
         print(f"capture: test-only, no pictures (python3 tools/verify_tickets.py prove {' '.join(skipped)})", file=sys.stderr)
     chosen = [r for r in chosen if not r.get(land_stages.PROVE_FIELD)]
     for row in chosen:
-        if "verification" in row and routes.pending(row)[:1] != ["visual"]:
+        if not routes.pictured(row, (root / row["path"]).read_text()):
             raise ValueError(f"{row['id']}: not ready for visual verification")
     out.mkdir(parents=True, exist_ok=True)
     tickets, specs = [], []
@@ -616,11 +616,11 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
         if "verification" in record:
             brief = next((t for t in index["tickets"] if t.get("id") == ident), {})
             head = index.get("head")
-            if (record.get("stage") != "shots" or routes.pending(record)[:1] != ["visual"]
+            if (record.get("stage") != "shots" or not routes.pictured(record, path.read_text())
                     or (only is None and (not head or brief.get("landed") != record.get("landed")
                         or not task_index.is_ancestor(root, record["landed"].split()[0], head)))
                     or brief.get("scope") != routes.visual_scope(path.read_text())
-                    or brief.get("condition") != record["verification"]["visual"]):
+                    or brief.get("condition") != record["verification"].get("visual")):
                 changes.append(f"{ident}: REFUSED, stale or mismatched visual evidence")
                 continue
             if kind == "pass" and (not files.get(ident) or not all(shown(f) for f in files[ident])):
@@ -652,21 +652,28 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
                 changes.append(f"{ident}: pass REFUSED, ask(s) not answered yes in `clauses`: {'; '.join(missing)} "
                                "(answer each, or write fail)")
                 continue
+            import finds  # noqa: PLC0415  (the owner of a ticket's kept pictures)
             if "verification" in record:
-                import finds
                 kept = finds.keep_after_pictures(root, record, files[ident], day)
                 task_index.set_field(root, record, "visual_proof", {"landed": record["landed"], "pictures": kept,
                                      "scope": brief["scope"], "condition": brief["condition"],
                                      "head": head, "reason": str(v.get("reason", ""))})
-                task_index.set_stage(root, record, "live", note=routes.await_review(record))
-                changes.append(f"{ident}: visual check passed, independent review required")
+                gaps = task_index.settle(root, record)
+                changes.append(f"{ident}: visual check passed, " + ("done" if not gaps else routes.to_close(record, gaps)))
+                continue
+            if record.get("landed") and files.get(ident) and not routes.missing(root, {**record, "visual_proof":
+                    {"landed": record["landed"], "pictures": pictures[ident]}}):
+                kept = finds.keep_after_pictures(root, record, files[ident], day)
+                task_index.set_field(root, record, "visual_proof", {"landed": record["landed"], "pictures": kept,
+                                                                    "reason": str(v.get("reason", ""))})
+                task_index.set_status(root, record, "done")
+                changes.append(f"{ident}: visual check passed, done")
                 continue
             if record.get("stage") != "user":
                 try:
                     task_index.set_stage(root, record, "user", pictures=pictures.get(ident, []),
                                          note=f"verified by shots {day}: {' '.join(str(v.get('reason', '')).split())[:160]}")
                     changes.append(f"{ident}: stage user")
-                    import finds  # noqa: PLC0415  (the owner of a ticket's kept pictures)
                     kept = finds.keep_after_pictures(root, reload_row(root, ident), files.get(ident, []), day)
                     if kept:
                         changes.append(f"{ident}: kept {len(kept)} picture(s) with the ticket")
@@ -742,9 +749,9 @@ def prove(ident: str, root: Path = ROOT, runner=run_test, day: str | None = None
     with write(f"verify_tickets.py prove {ident}", root):
         record, _ = provable(root, ident, head, tests)
         task_index.close_proven(root, record, f"{head[:12]} {day} {','.join(tests)}")
-    if "verification" in record:
-        return f"{ident}: proven on {head[:12]}, independent review required"
-    return f"{ident}: proven by {', '.join(tests)} on {head[:12]}; done (ADR 0222: no acceptance page)"
+    record = reload_row(root, ident)
+    outcome = "done" if record["status"] == "done" else routes.to_close(record, routes.missing(root, record))
+    return f"{ident}: proven by {', '.join(tests)} on {head[:12]}; {outcome}"
 
 
 def main() -> int:

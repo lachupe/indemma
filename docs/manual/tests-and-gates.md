@@ -76,7 +76,7 @@ Likewise ruff on the changed `.py` files against `tools/ruff_baseline.json`, wit
 **Traps**: run it once per hand-over (a batch gets one); it leaves a record for HEAD that `tools/handover_check.sh`
 reads, so commit first. Offline: `--no-fetch`. A test unknown to you: `ls tests/*_smoke.gd`. Text-only changes skip the gate and handover check (ADR 0057).
 
-For test-only closure (ADR 0222), a clean full gate records passing smoke names and completed Python
+For the proof of test-only tickets (ADR 0222), a clean full gate records passing smoke names and completed Python
 modules, including preflight results reused on that tree. Missing or failed checks never count.
 A commit that only updates ticket history lacks implementation evidence. See [ticket routing](../agents/issue-tracker.md#evidence-and-closure).
 
