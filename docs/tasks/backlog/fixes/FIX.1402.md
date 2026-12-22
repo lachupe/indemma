@@ -10,12 +10,13 @@ verification: {"scenario": "A value one of the four steps reads in a hand layer 
 topic_plan: "self"
 fast_check: "test_step_folders: a made-up step that opens a layer undeclared stops with its name, one that declares it wakes when the part it reads changes and only then"
 deep_check: "The next bake: the done.json of 7k, 7c, 7s and 8f name the layers they open, and no step of the recipe is stopped"
-implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 stage: "handed-over"
 branch: "fix/1402-unwatched-layers-1222@5bb3dc15cb"
 worktree: "mume3d-bakeholes"
 stage_note: "gate passed on this SHA; reviewed; for the 13:00 bake with the other bake fixes"
 assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeholes", "branch": "fix/1402-unwatched-layers-1222@5bb3dc15cb", "started": "2026-12-22T01:54:04Z"}
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+review: {"reviewer": "a fresh review agent (REVIEW-1402, REVIEW-1401)", "day": "2026-12-22", "sha": "5bb3dc15cb", "verdict": "land", "check": ["test_layer_parts.py", "test_step_folders.py"], "source": "<storage>/bake-review-1221/checks/review/REVIEW-1402.md: land with one change, made in 5bb3dc15cb and confirmed in REVIEW-1401.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
 # FIX.1402 — A changed cave ceiling, road material or town edge can stay out of the world: steps 7k, 7c, 7s and 8f open hand layers nothing watches
@@ -78,3 +79,13 @@ Blockers / unverified: no bake has run with it (the deeper check); what a Godot 
 ## Review 2026-12-22 and one repair round
 
 Fresh review of b6856a9038: land with changes (<storage>/bake-review-1221/checks/review/REVIEW-1402.md). No healthy bake is stopped, no field is read today outside its declared part, only 7c, 7s, 7k, 8f, 9 and 10 run again (about 2.6 minutes at best; 8f took 18 to 405 s in kept bakes). Repair in work: a recording test that fails when a reader asks for a field its part does not hold (sea_cliffs, town_edges, load_world and desolation.record had none), and the stop message names the field parts. Known and left: a side_kinds entry with neither kind nor cliff overrides a lower layer in sea_cliffs() and does not count in the part's sum; none of the 3,261 entries is like that. The hand-typed field lists (bake_inputs.FIELD_PARTS) go with PERF.173. Merge with tools/test-review-1221: two places in bake/recipe.py, ours at 7s, theirs at 7y and 10.
+
+## Independent review 2026-12-22 · 5bb3dc15cb · a fresh review agent (REVIEW-1402, REVIEW-1401)
+
+- reviewer: a fresh review agent (REVIEW-1402, REVIEW-1401)
+- day: 2026-12-22
+- sha: 5bb3dc15cb
+- verdict: land
+- check: test_layer_parts.py, test_step_folders.py
+- source: <storage>/bake-review-1221/checks/review/REVIEW-1402.md: land with one change, made in 5bb3dc15cb and confirmed in REVIEW-1401.md
+- recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
