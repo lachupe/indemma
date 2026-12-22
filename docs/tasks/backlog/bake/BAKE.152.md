@@ -12,36 +12,34 @@ verification: {}
 # BAKE.152 — The room step (3r) packs every row a second time on one core
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21, on the study of every bake step: "Is the calculation efficient? Is it workin in parallel? May it be simplified, trimmed down?"
+On 2026-12-22 the user gave the bake to the Bake session: "Take over, decide what you do."
+Outcome: step 3r, which decides what each room looks like and holds, gives finished rows out of its workers. Today `update_rows()` (`bake/rooms/transform_rooms.py:165-176`) reads the JSON of every room back, parses it, writes the same JSON again,
+drops the defaults, walks each value in Python and deflates it, on one core, at every change of code: 11 to 14 of 38 seconds.
+The workers return the packed bytes; the parent only compares and puts. `update_rows()` goes.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Constraints: rules 3.4 and 3.5 of `docs/contracts/bake-rules.md`. Only 3r and 9 have the file in their key.
+
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `rooms.var` and every row keep their bytes with one worker and with four.
+- The seconds of a full run of 3r, before and after, stand here.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `tests/test_room_facts.py`. Deeper: the rehearsal bake, the next normal bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- `<storage>/bake-review-1221/steps/3r.md`, sections 7, 8 and 13 (the seconds are estimates from the bake's log and one trial).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (Europe/Berlin)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: a worker; about 50 lines in two files
+Blockers / unverified: none

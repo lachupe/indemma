@@ -130,3 +130,12 @@ found_tool, layout_facts, baked_layout). Deleted bake_ways.gd, edge_land.gd and 
 ## Refresh 2026-12-22
 
 Landed 2026-12-13: a58b640626. The steps 3l, 6e, 6w, 8s and 8 run on bake/layout_py; the "Next action" lines above are done work. It is part of every release bake since. Left: the shared proof of FEAT.586 (a bake without Godot): a cold bake compared, a one-room edit against a clean bake. Reviewed before landing (the record did not say so): step 3l PASS with warnings; land steps HOLD, answered in aef9c09724, no second verdict (<storage>/bake-split/neon/REVIEW-layout-switch-c.md, <storage>/bake-split/neon/REVIEW-land-switch-codex6.md).
+
+## From the study of every step, 2026-12-22
+
+Two parts are left of this ticket, both without a change of the world's bytes:
+
+1. Step 8 lays the map out three times: once for `found_land.json`, once for the game, once more on the way out. One layout serves all (order for a worker: `<storage>/bake-review-1221/checks/layoutcuts/JOB-2.md`), about 32 minutes a week.
+   It stands on BAKE.103 (no edge table in the layout).
+2. Every layout (3l, 6e, 6w, 8s, 8) answers who stands beside whom again and again while it writes its rows: for each room a rectangle is worked out 43 times (`bake/layout_py/map_layout.py:218`) and `beside` runs 15 times (`:496`).
+   Keeping the answers of `rect_of`, `beside` and `edge_cells` while the rows are written: about ten lines, the same bytes in the trial (`<storage>/bake-review-1221/steps/3l-trial.py`), about 10 s in each full layout.

@@ -259,17 +259,26 @@ Breaches of the bake rules that end with this ticket (docs/contracts/bake-rules.
 - 2.5: world.json and its piece world_meta hold the hash of the map and the sum of found.json (bake/world_bake.py:667-669).
 - 2.5, found by the rehearsal bake (FEAT.708): mountain_block of 5 holds two clocks (clearance_seconds, unpit_seconds); edge_land.inputs of 6e, baked_export of 8x, room_tiles.export of
   8te and side_chunk.export of 8ce hold positions in the store's journal, so a forced run writes another piece for equal files. Only 10 reads one of them (baked_export).
-  land_snapshot and land_keep.* hold a command line, read lists and clocks; they end with PERF.177.
+  land_snapshot and land_keep.* hold a command line, read lists and clocks; they end with BAKE.102.
 - 2.6: ten steps from 7p to 8t read files of other steps; the numbers in tests/test_bake_rules_page.py only fall.
 - 3.3: world_edges, surface_doc, world_meta and surface_inputs are whole documents in one piece (3 to 284 MB); world_edges changed in 25 of 47 bakes and woke 26 runs.
 - 4.2: shaders and run.sh count by their bytes, so a comment wakes 8f, 8g and 8t (bake/shared/manifest.py `file_sha()`, `code_sha()` knows .py and .gd only).
 - 4.2: `side_view:global` (bake/side_pieces/side_keys.py:325) is one sum over 14 tables, the box and the land's shape: 7s makes all sides again when one of them changes.
 - 4.2: step 8 is woken by 63 files and opens 26 of them: PERF.196, which looks at every step.
-- 4.3: six keys still hold a number raised by hand that decides nothing (HAND_KEPT in the page's test). One number decides something: `index_version` of the
-  index of what a way read (bake/ways/way_trace.py:117; land_ways.py:141 and seat_queue.py:89 pass no `rebuild`).
+- 4.3: five keys still hold a number raised by hand that decides nothing (HAND_KEPT in the page's test). One number decides something: `index_version` of the
+  index of the rooms in a space and in a frame (bake/inputs/layout_members.py:14; transform_rooms.py:56, stored_layout.py:46 and input_view.py:50 pass no `rebuild`).
+  The index of what a way read went with PERF.180; its rows stay in a kept store until BAKE.139 (kinds and indexes that nobody writes) sweeps them.
+- 1.7: 8f installs no stop handler. A stop ends it at once: the drawing under way is lost and its temporary folder stays, up to 1.5 GB (found by the review of PERF.174).
 - 4.6: the height data, the floor shifts, the bake calls and the surface state have caches with rules of their own.
 - 4.7, speed: every step's own process parses the bake's source files again for their sums, 2.3 s in 5 and in 7, about 15 s over all steps (measured 2026-12-22 on the files of a kept bake).
   The runner has the sums in <work>/source-sums.json (`code_ran.source_cache()`); the step's process may read them, never write them.
 - 5.1, 5.3, 5.4: bake/shared/story_cache.py imports the runner's bake_inputs; two modules import a tool; five modules edit the search path.
 
 Rule changes this ticket has to follow: a step that can run longer than five minutes saves finished units on the way (1.7); every step that calculates by unit has the test that an edit equals a cold run (3.7, FEAT.708).
+
+## Measured and not built: a key by function instead of by file, 2026-12-22
+
+Would the steps wake less often if a kept result named the functions that ran, not the files they stand in? Measured on the 44 releases of the week of 15 December with the functions that ran in the bake of 21 December
+(`<storage>/bake-review-1221/checks/byfunction/RESULT.md`): by file 360 step runs were woken by code, 957 minutes; by function with each module's own level whole 323 runs, 887 minutes; by function and by the names each function reads
+239 runs, 689 minutes. That is at most 12 % of all step time, and steps 5 and 7 would still run in 23 and 22 of 28 cases. Decided by the Bake session: not built. Smaller shared files, a list of code for each part of the land step and
+cheap cold runs bring more for less (rule 4.2: a file holds one subject).
