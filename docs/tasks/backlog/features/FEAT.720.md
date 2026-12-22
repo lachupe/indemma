@@ -85,3 +85,7 @@ Branch @ 80224d2bd2. Found and fixed: with the developer options off the record 
 ## Third review and its fixes, 2026-12-22
 
 Fresh review of 80224d2bd2: FIX FIRST (`<storage>/play-server/review/findings-720-third.md`). Fixed on 468d3da0a0, not run yet (job play707-chain: import, five smokes, join, cost): the save did not compile; a line sent while MUME hides what is typed is kept as a phrase, whoever sends it; a saved moment is masked again as it is written; a name after a colour code is masked. Known and meant: the account name stays in memory for the run, options off too, so that older terminal lines can be masked when the options go on; it is never written or answered. An account named like a JSON word (true, null) makes answers fail closed.
+
+## Green, and the cost, 2026-12-22
+
+On 18d5702a1d, job play707-chain2 on the test machine: the import has no parse error; inspector_smoke, client_scripts_smoke, protocol_decoder_smoke, quiet_read_smoke and architecture_smoke pass; a second running game was joined, refused what it must, and was joined again. The record`s cost with the developer options on, headless on the stand-in, about four lines and packages of a fight a second for a minute and a half, machine loaded: 0.376 ms a frame, worst 10.99 ms (1341 frames, 2171 entries, 1.76 million letters kept). Nearly idle: 0.065 to 0.114 ms a frame. With the options off it does not run.
