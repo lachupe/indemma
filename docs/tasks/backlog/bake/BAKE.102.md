@@ -10,11 +10,12 @@ verification: {"measurement": "seconds of steps 5 and 7 and of the whole bake be
 topic_plan: "self"
 fast_check: "tests/test_bake_recipe.py"
 deep_check: "the small step against the kept bake's pieces, rehearsal bake, next normal bake"
-implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 stage: "in-progress"
 branch: "perf/bake-102-land-once-1222"
 worktree: "mume3d-bakeholes"
 assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeholes", "branch": "perf/bake-102-land-once-1222", "started": "2026-12-22T05:25:51Z"}
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+review: {"reviewer": "Fresh reader of the land laid once", "day": "2026-12-22", "sha": "47c3e158bf", "verdict": "land", "check": ["test_step_folders.py", "test_answered_sides.py", "test_land_hand_over.py", "found_equivalence_smoke"], "measured": "2 of 2 conditions met: merged with FIX.1305 with both red tests repaired, and every named Godot smoke green, found_equivalence last (732 s, 910aeb59db)", "remaining": "step 5 whole on the real map: its time and memory at the hand-over", "source": "<storage>/bake-review-1221/checks/review/REVIEW-102.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # BAKE.102 — Step 7 lays the whole land a second time: the pass goes, a small step keeps what it really gives
@@ -67,3 +68,15 @@ Blockers / unverified: FIX.1305 part a needs a bake first
 ## From FIX.1305's owner, 2026-12-22
 
 Agreed that part b moves here, no code exists for it. (1) tools/world_bake.py:357,370,380 use --ledges also as the switch of stage two that picks the answered edges: the switch needs its own name or goes with the pass. (2) Left over from part a: the ground_ways wording in data/count_bands.json, the unused plan_ledges, LandLayout.ledge() and ledges_shipped(). (3) Step 6w shares part a's planner, so its cuts move outward until they are removed, and the number of ledges (107 on today's land) can shift once more: run tests/ledge_walk.py on the result.
+
+## Independent review 2026-12-22 · 47c3e158bf · Fresh reader of the land laid once
+
+- reviewer: Fresh reader of the land laid once
+- day: 2026-12-22
+- sha: 47c3e158bf
+- verdict: land
+- check: test_step_folders.py, test_answered_sides.py, test_land_hand_over.py, found_equivalence_smoke
+- measured: 2 of 2 conditions met: merged with FIX.1305 with both red tests repaired, and every named Godot smoke green, found_equivalence last (732 s, 910aeb59db)
+- remaining: step 5 whole on the real map: its time and memory at the hand-over
+- source: <storage>/bake-review-1221/checks/review/REVIEW-102.md
+- recorded_by: unregistered
