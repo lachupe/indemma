@@ -61,3 +61,7 @@ Blockers / unverified: the look in the game
 ## Note 2026-12-22
 
 Branch fix/elven-eave-tell-1222 @ c31ba69da6 (on feat/elven-joins-692-1222). Nothing run. Waits for an independent review, then the export and the tests.
+
+## Note 2026-12-22
+
+Tip now 3645d011e8: House kit's points on FIX.1524 and the joins in one commit on top. Nothing run. Reviewed together, then the export and the tests.
