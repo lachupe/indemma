@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Standing in 707 and inside it, the house round the player keeps its walls and floor when it fades"}
+topic_plan: "self"
+fast_check: "house roof smoke"
+deep_check: "picture of 707 after landing"
 ---
 
 # FIX.1360 — A house drawn round the player fades out whole, so its inside looks like an open floor
