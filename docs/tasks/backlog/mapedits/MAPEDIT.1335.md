@@ -127,3 +127,7 @@ The count of baked cave pairs that stand side by side on one storey is 17, not 1
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1355 (Cave rooms on one storey with a floor step between them get a rock rib instead of an open passage), and this ticket waits for it.
+
+## After bake1300, 2026-12-22
+
+FIX.1355 and the bake of 13:00 are on main (89cca6448a). The edit itself is not started: 109292 to (515,-71), storey -1, elevation -2.0 in space:entrance-to-a-tunnel; 109291 to 109292 opens by the rule, 109290 to 109292 has no way back on the map and needs a hand side line. For a later bake.
