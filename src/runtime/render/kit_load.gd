@@ -199,6 +199,7 @@ class State:
 	var refused: bool = false
 	var retried: Dictionary[String, bool] = {}
 	var rowless: Dictionary[String, bool] = {}
+	var missing: Dictionary[String, bool] = {}
 	var late: Dictionary[String, Array] = {}
 	var late_since: Dictionary[String, int] = {}
 	var arrived: Array[String] = []
@@ -648,6 +649,11 @@ static func _row_mesh(path: String) -> Mesh:
 			push_error("KitLoad: %s has no row in %s (tools/model_stand_ins.gd): nothing stands in while it loads" % [path, RECORD])
 		return ArrayMesh.new()
 	return fitted_mesh(str(row[0]), _vector(row[1]), _vector(row[2]))
+
+static func missing(piece: String) -> void:
+	if not _s.missing.has(piece):
+		_s.missing[piece] = true
+		push_error("KitLoad: the model %s is not installed (tools/store.sh pull): a plain shape stands in its place" % piece)
 
 static func paths_of(resource: Resource) -> PackedStringArray:
 	if resource == null or not resource.has_meta(STAND_IN):

@@ -200,7 +200,8 @@ static func has_signs(catalogue: MapCatalogue, id: String, direction: String) ->
 	return not sign_kinds(catalogue, id, direction).is_empty()
 
 const POST_HEIGHT: float = 1.4
-const POST_ASIDE: float = 1.0
+const SIGN_CLEAR: float = 0.63
+const POST_ASIDE: float = SIGN_CLEAR + SignKit.BOARD_WIDTH * 0.5
 const POST_INSET: float = 0.6
 const POST_FROM_MOUTH: float = 1.3
 const POST_NAME: String = "DeathPost"
@@ -245,7 +246,10 @@ static func on_floor(view: MapRoomView, at: Vector3) -> Vector3:
 	return spot
 
 static func death_post(seed: int = 0) -> Node3D:
-	return SignKit.warning_sign(SignKit.DEATH, seed)
+	return warning(SignKit.DEATH, seed)
+
+static func warning(kind: String, seed: int) -> Node3D:
+	return SignKit.warning_sign(kind, seed, NatureMeshes.installed(SignKit.WARNING_MODEL))
 
 const SIGN_CLIMB: String = SignKit.CLIMB
 const SIGN_NO_RIDE: String = SignKit.NO_RIDE
@@ -256,8 +260,9 @@ const SIGN_SUNDEATH: String = SignKit.SUNDEATH
 const SIGN_NO_PORTAL: String = SignKit.NO_PORTAL
 const SIGN_PREFIX: String = "Sign_"
 const SIGN_INSET: float = 1.0
-const SIGN_ASIDE: float = 1.0
-const SIGN_SPACING: float = 0.8
+const SIGN_ASIDE: float = SIGN_CLEAR + SignKit.BOARD_WIDTH * 0.5
+const SIGN_GAP: float = 0.1
+const SIGN_SPACING: float = SignKit.BOARD_WIDTH + SIGN_GAP
 
 static func stand_signs(view: MapRoomView, marks: Node3D, direction: String, point: Vector3, signs: PackedStringArray) -> void:
 	var side: int = Grid.SIDES.find(direction)
@@ -281,7 +286,7 @@ static func stand_signs(view: MapRoomView, marks: Node3D, direction: String, poi
 				dx = POST_FROM_MOUTH + SIGN_SPACING * (i + 1)
 			at = mouth + Vector3(dx, 0.0, 0.0)
 			inward = Vector3.RIGHT if dx > 0.0 else Vector3.LEFT
-		var road: Node3D = SignKit.warning_sign(signs[i], (view.id + ":" + direction + ":" + signs[i]).hash())
+		var road: Node3D = warning(signs[i], (view.id + ":" + direction + ":" + signs[i]).hash())
 		road.name = SIGN_PREFIX + signs[i]
 		road.set_meta("sign", signs[i])
 		road.position = at + Vector3.UP * DrawnGround.in_room(view, at)
