@@ -1274,7 +1274,22 @@ static func follow_inside(built: Dictionary, room: String) -> void:
 
 const FADE_OVER: PackedStringArray = ["Tharbad_Gate_Tower"]
 
-static func fade_over(built: Dictionary, subject: Vector3) -> void:
+const FADE_BODY: float = 1.0
+const FADE_ORTHO: float = 200.0
+
+static func stands_before(box: AABB, subject: Vector3, body: Vector3, eye: Vector3) -> bool:
+	if subject.x >= box.position.x and subject.x <= box.end.x and subject.z >= box.position.z and subject.z <= box.end.z and subject.y <= box.end.y:
+		return true
+	return eye.is_finite() and (box.has_point(eye) or box.intersects_segment(eye, body) != null)
+
+static func eye_of(camera: Camera3D, body: Vector3) -> Vector3:
+	if camera == null:
+		return Vector3.INF
+	return body + camera.global_basis.z * FADE_ORTHO if camera.projection == Camera3D.PROJECTION_ORTHOGONAL else camera.global_position
+
+static func fade_over(built: Dictionary, subject: Vector3, camera: Camera3D = null) -> void:
+	var body := subject + Vector3.UP * FADE_BODY
+	var eye := eye_of(camera, body)
 	for tile: Variant in built:
 		var node: Node3D = built[tile]
 		if not node.visible:
@@ -1288,8 +1303,8 @@ static func fade_over(built: Dictionary, subject: Vector3) -> void:
 				var multi: MultiMesh = layer.multimesh if layer != null else null
 				var box: AABB = multi.mesh.get_aabb() if multi != null and multi.mesh != null else AABB()
 				for pose: Transform3D in BatchPoses.of(layer):
-					var at: Vector3 = (layer.global_transform * pose).affine_inverse() * subject
-					if at.x >= box.position.x and at.x <= box.end.x and at.z >= box.position.z and at.z <= box.end.z and at.y <= box.end.y:
+					var into: Transform3D = (layer.global_transform * pose).affine_inverse()
+					if stands_before(box, into * subject, into * body, into * eye if eye.is_finite() else eye):
 						inside = true
 						break
 				if inside == bool(layer.get_meta("over_faded", false)):

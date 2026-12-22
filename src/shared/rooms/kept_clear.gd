@@ -33,9 +33,10 @@ static func wells(vertical_exits: Array[String], anchors: Dictionary, kept: Arra
 const CUT_MARGIN: float = 3.0
 
 static func of(catalogue: MapCatalogue, id: String, miniature: bool, vertical_exits: Array[String], anchors: Dictionary) -> Array[Rect2]:
-	var kept: Array[Rect2] = []
+	var kept: Array[Rect2] = tower_legs(catalogue, id)
 	if miniature:
-		return of_buildings(catalogue, id)
+		kept.append_array(of_buildings(catalogue, id))
+		return kept
 	kept.append_array(of_ways(vertical_exits, anchors))
 	for side: int in range(4):
 		var inner: Dictionary = SpaceRead.inner_footprint(catalogue.layout, id, side)
@@ -62,6 +63,26 @@ static func of(catalogue: MapCatalogue, id: String, miniature: bool, vertical_ex
 		for foot: Rect2 in FootRead.cut_feet_near(layout, home):
 			var near := Rect2(Vector2((foot.position.x - home.x) * Grid.SIZE, -(foot.end.y - home.y) * Grid.SIZE), foot.size * Grid.SIZE)
 			kept.append(near.grow(CUT_MARGIN))
+	return kept
+
+const GATE_TOWER: String = "gate_tower"
+
+static func tower_legs(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
+	var kept: Array[Rect2] = []
+	var layout: MapLayout = catalogue.layout
+	if not layout.rooms.has(id) or not WayRecords.held(catalogue):
+		return kept
+	for side: int in range(4):
+		var frame: Dictionary = TypedRead.dict(WayRecords.side_row(catalogue, id, Grid.SIDES[side]), "frame")
+		if TypedRead.text(frame, "kind") != GATE_TOWER:
+			continue
+		var legs: Dictionary = TypedRead.dict(frame, "legs")
+		var inner: float = TypedRead.num(legs, "inner")
+		var outer: float = TypedRead.num(legs, "outer")
+		var deep: float = TypedRead.num(legs, "deep")
+		var placed: Transform3D = RectIndex.room_transform(layout, id, layout.frame_of(id))
+		for hand: float in [-1.0, 1.0]:
+			kept.append(strip_in(placed, side, hand * (inner + outer) * 0.5, -deep, deep * 2.0, outer - inner))
 	return kept
 
 static func inside_fronts(layout: MapLayout, room: String) -> Array[Rect2]:

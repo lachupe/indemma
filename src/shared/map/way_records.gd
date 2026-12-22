@@ -9,6 +9,7 @@ const PLAIN: Array[String] = ["at", "facing", "size", "way", "placed_by"]
 
 const LAID_MAP: StringName = &"way_records_map"
 const LAID_METAS: Array[StringName] = [LAID_MAP]
+const HELD: StringName = &"way_records"
 const OURS: StringName = &"way_records_ours"
 
 static func mark_laid(catalogue: Object) -> void:
@@ -55,9 +56,9 @@ static func ends(catalogue: MapCatalogue, id: String, asked: Array[String] = [])
 static func of(catalogue: Object) -> WayRecords:
 	if catalogue == null:
 		return WayRecords.new()
-	if not catalogue.has_meta(&"way_records"):
-		catalogue.set_meta(&"way_records", read(MapBake.in_map(catalogue, NAME)))
-	return catalogue.get_meta(&"way_records") as WayRecords
+	if not catalogue.has_meta(HELD):
+		catalogue.set_meta(HELD, read(MapBake.in_map(catalogue, NAME)))
+	return catalogue.get_meta(HELD) as WayRecords
 
 static func sides(catalogue: Object) -> Dictionary:
 	return of(catalogue).side_rows
@@ -81,8 +82,8 @@ static func shuts(row: Dictionary) -> bool:
 	return "closed" in TypedRead.arr(row, "states")
 
 static func forget(catalogue: Object) -> void:
-	if catalogue != null and catalogue.has_meta(&"way_records"):
-		catalogue.remove_meta(&"way_records")
+	if catalogue != null and catalogue.has_meta(HELD):
+		catalogue.remove_meta(HELD)
 
 static func read(named: String) -> WayRecords:
 	var file := WayRecords.new()
@@ -99,6 +100,9 @@ static func read(named: String) -> WayRecords:
 	file.side_rows = (sides as Dictionary).get("rows", {}) if sides is Dictionary else {}
 	file.found = true
 	return file
+
+static func held(catalogue: MapCatalogue) -> bool:
+	return catalogue != null and (catalogue.has_meta(HELD) or present(MapBake.of_map(catalogue)))
 
 static func present(bake: String) -> bool:
 	return WorldPack.exists(bake.path_join(NAME))

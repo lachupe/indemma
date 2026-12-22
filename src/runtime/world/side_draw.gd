@@ -159,7 +159,7 @@ func _process(_delta: float) -> void:
 					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms, window.catalogue.layout, over_rooms, cut_rooms):
 						fade.kit_walls_changed()
 				if window.catalogue.rooms.has(window.current):
-					SideKitDraw.fade_over(built, window.to_global(here))
+					SideKitDraw.fade_over(built, window.to_global(here), camera if window.transparent_walls else null)
 			FrameBudget.end(&"side_draw.fade")
 	FrameBudget.end(&"side_draw")
 
