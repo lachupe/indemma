@@ -443,7 +443,8 @@ committed reading, checked by the rooms it names), each declaring its sources (`
 of `done.json`, so a map edit runs them again); 1t, 1r, 5 and 7 read the masks from the store, steps 5 and 7 the facts (`terrain_fact` pieces) and the relief from the store. 1t refuses a store
 whose 3l did not stamp the producer schema in its `layout_room` meta piece. The facts are pieces of the store, no file, and are not committed. A successful run moves its scratch folder under `<scratch>/bake-kept`. A failed one is kept for its resume
 (below), and never places or pushes. Every step's log is kept in `<storage>/bake-logs/<stamp>-<target>/` (the newest five), on success
-and failure; a run the kernel killed leaves its scratch folder, which the next release removes under the bake lock before it starts.
+and failure, its last line the step's user and system seconds, workers included (`bake/shared/step_record.py`, which also turns off numpy's wish
+for huge pages for every step, PERF.170); a run the kernel killed leaves its scratch folder, which the next release removes under the bake lock before it starts.
 
 ### Resume of a failed bake
 
