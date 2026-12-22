@@ -1095,7 +1095,7 @@ func set_veiled(on: bool) -> void:
 	_show_veil()
 
 func _show_veil() -> void:
-	fader.veil_to(BodyFade.VEIL if veiled and not dead else 0.0)
+	fader.veil(veiled and not dead)
 
 func set_held_pose(pose: String) -> void:
 	if held != pose:
@@ -1184,7 +1184,7 @@ func hang_accessory(kind: String, params: Dictionary = {}) -> Node3D:
 		return actions.acting.is_empty() and target() == "idle" and not moving() and (animator == null or animator.current_animation_position >= BLEND_SECONDS))
 	if prop != null:
 		_worn.append({"kind": kind, "params": params})
-		fader.dress(prop)
+		fader.refresh()
 	return prop
 
 func holds_torch_up() -> bool:

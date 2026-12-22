@@ -391,6 +391,12 @@ func on_noticed(detail: String) -> void:
 	act.view.actions.act("flinch" if detail == "caught" else "shake")
 	act.until = _now() + STAY_SECONDS
 
+static func wear(actor: EntityView, modes: CharModes) -> void:
+	var hidden: bool = modes.flag("hidden") == 1
+	actor.set_sneaking(modes.sneak_state() == "on")
+	actor.set_hiding(hidden)
+	actor.set_veiled(hidden)
+
 func on_stealth(phase: String, who: String, _detail: String) -> void:
 	if CombatFeed.is_you(who) or dir.occupants == null:
 		return
