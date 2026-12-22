@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding 2026-12-22
+
+input_settings_page.gd:36 says 'Push mouse forward to look up'; first_person_view.gd:86-88 does that with invert OFF. With it on, forward looks down. Put it on the branch of FIX.1422 (camera on the move).
