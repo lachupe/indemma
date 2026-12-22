@@ -150,7 +150,7 @@ MUME Testing: the client asked for prac in the same instant as the reply to its 
 
 ## Handover to the laptop, 2026-12-22 09:25
 
-The user moves this session from arch to the laptop. Full handover: ssh arch cat /home/aza/mume/storage/topics/feat-715/HANDOVER.md. Landing with Orga after the bake, in this order: client ffd87fb596, indemma-libs 3b9f3ba4, MMapper d7b464aa. Then record the reviews, close the tickets, and go on with steps 3, 4, 5 and 7. All work is pushed.
+The user moves this session from arch to the laptop. Full handover: `<storage>/topics/feat-715/HANDOVER.md` on the test machine. Landing with Orga after the bake, in this order: client ffd87fb596, indemma-libs 3b9f3ba4, MMapper d7b464aa. Then record the reviews, close the tickets, and go on with steps 3, 4, 5 and 7. All work is pushed.
 
 ## Remaining steps, 2026-12-22
 
