@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "tools/play_server.py check with the play-through plan passes with nobody present, and names the step when a window keeps the state of the session before"}
+topic_plan: "self"
+fast_check: "the play-through plan against the stand-in"
+deep_check: "the same plan with a planted window that keeps its old list"
 ---
 
 # FEAT.731 — Play-through test: log in, trade, rent and log in again, with every window in the right state
