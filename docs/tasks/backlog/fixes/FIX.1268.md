@@ -77,3 +77,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-22
 
 Reopened 2026-12-22: request camera in request 369f64885e955f6e9b420192bdb87190 (<keep>/finds/remote/records), room 117080, camera pose 3486.24:17.32:1194.52:4.3:35.2, field of view 40; request 851f8fdb845ef97698936dbf56345700 (<keep>/finds/remote/records), room 117705, camera pose 3504.03:14.07:1156.15:359.9:35.4, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing 4ffa6597089f 2026-12-19. The review of 2026-12-22 and its named check stand.
+
+## Taken up 2026-12-22
+
+The UX session checks from code and that evening's recording whether main fixes this, on branch fix/log-group-1222 (worktree mume3d-loggroup1222); findings in <storage>/topics/ux-review-1221/verify-1264-1266-1268.md.
