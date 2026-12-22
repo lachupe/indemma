@@ -134,6 +134,15 @@ class OneWallASide(MadeUpKits):
                 got = self.side_by_a_cave({"masonry": own}, {"masonry": across})
                 self.assertEqual((got["family"], got["cause"]), (own, "cave"))
 
+    def test_a_way_towards_rock_is_never_narrower_than_the_rocks_own(self):
+        rock, hall = "rockpack/arch", wall_kits.kit_file("hall/gate")
+        for narrow, wide, laid in ((1.5, 2.7, rock), (2.7, 2.7, hall), (3.0, 2.7, hall)):
+            with self.subTest(hall=narrow, rock=wide), mock.patch.object(kit_face, "pack_has", return_value=True), \
+                    mock.patch.object(kit_face.doorway_openings, "of", side_effect={hall: {"width": narrow}, rock: {"width": wide}}.get):
+                got = self.worn(side("open", doorway_prop={"kind": "archway"}), {"1": face(kit="hall", cause="cave", **stands(across="natural", walled=True))})
+                self.assertEqual(got["doorway"]["file"], laid)
+                self.assertEqual((got["kit_a"]["family"], got["kit_a"]["kit"]), ("worked", "hall"))
+
     def test_open_ground_beside_a_cave_meets_the_caves_own_rock(self):
         got = self.side_by_a_cave({"masonry": "worked"}, {"masonry": "natural"}, hall_terrain="FIELD")
         self.assertEqual((got["family"], got["cause"]), ("natural", "cave"))
