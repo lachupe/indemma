@@ -16,14 +16,14 @@ Request: none of the user's; split from FIX.1323 on 2026-12-22 (topics/stabilize
 Outcome: the player arriving in 17109, 4770 or 98277 stands clear of the wells of the ways up and down.
 The spot is walker.gd's (spot_in_room(), player_spot()), held by House kit.
 Depends on: none
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Constraints: where a well is, RoomExits.in_stairwell() says; it is asked, not copied.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the player's arrival spot, src/runtime/app/walker.gd; its row in facts.json is still to be looked up
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Arriving in 17109, 4770 and 98277 by each of their ways, the player's feet are 0.2 or more off every well.
+- An arrival spot that is clear today does not move.
 
 ## Validation
 
