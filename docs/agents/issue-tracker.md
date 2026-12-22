@@ -136,8 +136,8 @@ One rule for every kind and age of ticket ([ADR 0521](../adr/0521-one-rule-close
   ([ADR 0522](../adr/0522-a-ticket-about-how-the-bake-runs-is-a-bake-ticket-and-a-former-id-find.md)). A ticket whose
   request stores a camera needs the passed picture check instead, one picture for each camera;
 - it is clear whose request it is. Intake writes `request_id`. A ticket filed by hand names its player request or the ticket it
-  comes from with `new --request=ID`, later `tools/task_index.py set ID --request=ID` (`none` with `--note=WHY` for a request
-  that is only quoted). A request only named in the text, or a kept find this machine cannot read, keeps the ticket open;
+  comes from with `new --request=ID`, later `tools/task_index.py set ID --request=ID`, which adds. A request that is only
+  quoted, or a wrong link, goes with `set ID --drop-request=ID --note=WHY`, which names the camera it gives up. A request only named in the text, or a kept find this machine cannot read, keeps the ticket open;
 - nothing is open: no question to the user, no hold, no verdict the user was asked for, no failed check or words
   of the user newer than the review.
 

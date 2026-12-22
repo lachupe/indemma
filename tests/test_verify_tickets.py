@@ -347,9 +347,21 @@ class ApplyTest(Records):
             index.write_text(shot)
         self.assertIn("visual check passed", verify_tickets.apply_verdicts(file, self.root, day="2026-12-20")[0])
 
+    def test_a_late_verdict_on_a_planned_ticket_at_the_user_is_refused(self):
+        file = self.verdicts({})
+        row = self.record("MAPEDIT.1")
+        task_index.set_field(self.root, row, "verification", {"visual": "The tower is smaller"})
+        task_index.set_field(self.root, row, "stage", "user")
+        text = (self.root / row["path"]).read_text()
+        for verdict in ("retake", "fail", "pass"):
+            with self.subTest(verdict):
+                file.write_text(json.dumps({"MAPEDIT.1": {"verdict": verdict, "reason": "no", "look_at": "east"}}))
+                self.assertIn("REFUSED", verify_tickets.apply_verdicts(file, self.root, day="2026-12-02")[0])
+                self.assertEqual((self.root / row["path"]).read_text(), text)
+
     def test_pictures_that_passed_before_the_review_close_the_ticket_with_it(self):
         path = self.root / self.record("MAPEDIT.1")["path"]
-        path.write_text(path.read_text() + '\n```json\n{"picture": {"camera": {"position": [1, 2, 3]}}}\n```\n')
+        path.write_text(path.read_text() + '\n```json\n{"context": {"viewed_room": "117141"}, "picture": {"camera": {"position": [1, 2, 3], "heading_degrees": 0, "looking_down_degrees": 30}}}\n```\n')
         file = self.verdicts({"MAPEDIT.1": {"verdict": "pass", "reason": "yes"}})
         verify_tickets.apply_verdicts(file, self.root, day="2026-12-02")
         self.assertEqual(self.record("MAPEDIT.1")["stage"], "live")

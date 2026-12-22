@@ -167,7 +167,7 @@ def unproven_cameras(row: dict, cameras: list) -> list:
     proof = row.get("visual_proof") or {}
     if not proof.get("pictures") or not row.get("landed") or proof.get("landed") != row["landed"]:
         return cameras
-    return [c for c in cameras if (c.key not in proof["cameras"] if "cameras" in proof else c.source != row["id"])]
+    return [c for c in cameras if not (c.pose and c.room) or (c.key not in proof["cameras"] if "cameras" in proof else c.source != row["id"])]
 
 
 def main_ref(root) -> str:

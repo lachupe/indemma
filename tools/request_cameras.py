@@ -1,8 +1,9 @@
 """The cameras stored with the requests a ticket comes from: the one reader (ADR 0521).
 
 A ticket's own requests are its JSON block, its `request_id` (the intake writes it) and its `requests` field
-(task_index.py new/set --request). A request or ticket only named in the text is a guess: it is reported as unclear, never
-decided. The kept finds lie on one machine; where they cannot be read the answer is unknown, never none.
+(task_index.py new/set --request), whose tickets are followed to the end. A request or ticket only named in the text is a
+guess: it is reported as unclear, never decided, until it is linked or stands in `dropped_requests` (set --drop-request).
+The kept finds lie on one machine; what cannot be read is unknown, never none.
 """
 from __future__ import annotations
 
@@ -78,7 +79,7 @@ def finds_dir() -> Path:
 def _payloads(files: tuple[tuple[str, int], ...]) -> dict[str, dict]:
     found = {}
     for name, _changed in files:
-        for line in Path(name).read_text().splitlines():
+        for line in Path(name).read_text(errors="replace").splitlines():
             try:
                 entry = json.loads(line)
             except ValueError:
@@ -96,8 +97,25 @@ def payloads() -> dict[str, dict] | None:
         return None
 
 
+def same(one: str, other: str) -> bool:
+    if ticket_ids.TICKET.fullmatch(one) or ticket_ids.TICKET.fullmatch(other):
+        return one == other
+    return one.startswith(other) or other.startswith(one)
+
+
+def answers(text: str, ident: str) -> bool:
+    for match in BLOCK.finditer(text):
+        try:
+            asked = json.loads(match[1])
+        except ValueError:
+            continue
+        if str(asked.get("request_id") or "").startswith(ident):
+            return True
+    return False
+
+
 def of_find(root: Path, ident: str) -> list[Camera] | None:
-    """The cameras of one request; None when neither the kept finds nor a filed ticket holds it here."""
+    """The cameras of one request; None when neither the kept finds nor a filed ticket's own block holds it here."""
     held = payloads()
     if held is not None:
         full = [i for i in held if i.startswith(ident)]
@@ -105,67 +123,80 @@ def of_find(root: Path, ident: str) -> list[Camera] | None:
             return of_request(held[full[0]], full[0])
     import task_index
     filed = [r for r in task_index.load(root) if str(r.get("request_id") or "").startswith(ident)]
-    if len(filed) == 1 and "```json" in (text := (root / filed[0]["path"]).read_text()):
+    if len(filed) == 1 and answers(text := (root / filed[0]["path"]).read_text(), ident):
         return of_blocks(text, filed[0]["id"])
     return None
 
 
-def ticket_row(root: Path, ident: str) -> dict | None:
+def ticket_text(root: Path, ident: str) -> tuple[dict, str] | None:
     import task_index
     for kind in ticket_ids.KINDS.values():
         path = root / "docs/tasks/backlog" / kind.folder / f"{ident}.md"
         if path.is_file():
-            return {**task_index.front_of(path.read_text()), "path": path.relative_to(root).as_posix()}
-    return task_index.by_id(task_index.load(root)).get(ident)
+            text = path.read_text()
+            return {**task_index.front_of(text), "path": path.relative_to(root).as_posix()}, text
+    row = task_index.by_id(task_index.load(root)).get(ident)
+    return (row, (root / row["path"]).read_text()) if row else None
 
 
-def of_links(root: Path, row: dict, text: str, follow: bool) -> Cameras:
-    cameras, unclear = of_blocks(text, row["id"]), []
-    links = [str(i) for i in row.get("requests") or []]
-    if row.get("request_id") and "```json" not in text:
-        links.append(str(row["request_id"]))
-    for link in links:
-        if REQUEST.fullmatch(link):
-            found = of_find(root, link)
-            if found is None:
-                unclear.append(f"camera unknown: request {link} cannot be read on this machine")
-            cameras += found or []
-        elif follow and (other := ticket_row(root, link)):
-            theirs = of_links(root, other, (root / other["path"]).read_text(), False)
-            cameras += theirs.cameras
-            unclear += theirs.unclear
-        elif follow:
-            unclear.append(f"camera unknown: no record {link}")
-    return Cameras(list({c.key: c for c in reversed(cameras)}.values())[::-1], unclear)
-
-
-def named_only(root: Path, row: dict, text: str) -> list[str]:
-    import verification_routes as routes
-    guesses = {}
-    for ident in [*REQUEST_IN_TEXT.findall(text), *SHORT_REQUEST.findall(text)]:
-        if any(known.startswith(ident) for known in guesses):
-            continue
+def of_name(root: Path, ident: str, seen: set[str]) -> Cameras:
+    if not ticket_ids.TICKET.fullmatch(ident):
         found = of_find(root, ident)
-        if found or (found is None and re.search(rf"(?:requests?(?: id)?\s+`?|request-pictures/){ident}", text, re.I)):
-            guesses[ident] = f"request {ident}"
+        return Cameras(found or [], [] if found is not None else [f"camera unknown: request {ident} cannot be read on this machine"])
+    if not (other := ticket_text(root, ident)):
+        return Cameras([], [f"camera unknown: no record {ident}"])
+    if other[0]["id"] in seen:
+        return Cameras([], [])
+    return of_ticket(root, *other, seen)
+
+
+def named_in(root: Path, row: dict, text: str) -> list[str]:
+    import task_index
+    import verification_routes as routes
+    names = []
+    for ident in [*REQUEST_IN_TEXT.findall(text), *SHORT_REQUEST.findall(text)]:
+        asked = re.search(rf"(?:requests?(?: id)?\s+`?|request-pictures/){ident}", text, re.I)
+        if not any(name.startswith(ident) for name in names) and (asked or of_find(root, ident)):
+            names.append(ident)
     asked = routes.section(text, "Goal and scope") or routes.section(text, "Request")
     asked = re.split(r"^(?:Outcome|Depends on|Constraints|Fact and owner):", asked, maxsplit=1, flags=re.M)[0]
     pictures = PICTURE_IN_TEXT.findall(text)
-    for ident in dict.fromkeys(ticket_ids.TICKET.findall(" ".join([str(row.get("title") or ""), asked, *pictures]))):
-        other = ticket_row(root, ident) if ident != row["id"] else None
-        if other:
-            theirs = of_links(root, other, (root / other["path"]).read_text(), False)
-            if theirs.cameras or theirs.unclear:
-                guesses[ident] = ident
-    if not guesses and row["id"] in pictures:
-        guesses[row["id"]] = "a kept request picture whose request is not named"
-    return [f"camera unclear: the text names {', '.join(guesses.values())}; say whose request it is with "
-            f"task_index.py set {row['id']} --request=ID or --request=none --note=WHY"] if guesses else []
+    names += [i for i in ticket_ids.TICKET.findall(" ".join([task_index.read_title(text), asked, *pictures])) if i != row["id"]]
+    if row["id"] in pictures and not names and not row.get("requests"):
+        names.append(row["id"])
+    return list(dict.fromkeys(names))
+
+
+def of_ticket(root: Path, row: dict, text: str, seen: set[str]) -> Cameras:
+    seen.add(row["id"])
+    cameras, unclear = of_blocks(text, row["id"]), []
+    links = [str(i) for i in row.get("requests") or [] if str(i) != row["id"]]
+    own = str(row.get("request_id") or "")
+    if own and not answers(text, own):
+        links.append(own)
+    for link in links:
+        theirs = of_name(root, link, seen)
+        cameras += theirs.cameras
+        unclear += [f"through {link}: {u}" if ticket_ids.TICKET.fullmatch(link) else u for u in theirs.unclear]
+    known = {c.key for c in cameras}
+    dropped = [str(i) for i in row.get("dropped_requests") or []]
+    guesses = []
+    for name in named_in(root, row, text) if not own else []:
+        if any(same(name, i) for i in [*links, *dropped]):
+            continue
+        theirs = of_name(root, name, seen)
+        if name == row["id"]:
+            guesses.append("a kept request picture whose request is not named")
+        elif theirs.unclear or any(c.key not in known for c in theirs.cameras):
+            guesses.append(name if ticket_ids.TICKET.fullmatch(name) else f"request {name}")
+    if guesses:
+        unclear.append(f"camera unclear: the text of {row['id']} names {', '.join(guesses)}; say whose request it is with "
+                       f"task_index.py set {row['id']} --request=ID, or --drop-request=ID --note=WHY where it is only quoted")
+    return Cameras(list({c.key: c for c in reversed(cameras)}.values())[::-1], unclear)
 
 
 def request_cameras(root, row: dict, text: str) -> Cameras:
-    root = Path(root)
-    found = of_links(root, row, text, True)
-    if found.cameras or found.unclear or row.get("request_id") or isinstance(row.get("requests"), list):
-        return found
-    return Cameras([], named_only(root, row, text))
+    try:
+        return of_ticket(Path(root), row, text, set())
+    except (ValueError, KeyError, TypeError, AttributeError, OSError, RecursionError) as error:
+        return Cameras([], [f"camera unknown: a request behind {row['id']} cannot be read ({type(error).__name__}: {error})"])

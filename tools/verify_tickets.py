@@ -602,7 +602,7 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
         path = root / record["path"]
         kind = kind_of(v)
         planned = "verification" in record
-        if record.get("stage") != "user" and (planned or kind == "pass"):
+        if planned or (kind == "pass" and record.get("stage") != "user"):
             brief = next((t for t in index["tickets"] if t.get("id") == ident), {})
             head = index.get("head")
             if ((planned and (record.get("stage") != "shots" or not routes.pictured(root, record, path.read_text())))
@@ -655,7 +655,7 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
             kept = finds.keep_after_pictures(root, record, seen, day)
             proof = {"landed": record["landed"], "scope": routes.visual_scope(path.read_text()),
                      "cameras": [c["key"] for c in brief.get("cameras", [])
-                                 if all(shown(verdicts_file.parent / name) for name in c["pictures"])],
+                                 if c["pictures"] and all(shown(verdicts_file.parent / name) for name in c["pictures"])],
                      "pictures": kept, "condition": brief.get("condition"),
                      "head": index.get("head"), "reason": str(v.get("reason", ""))}
             if proof == record.get("visual_proof"):

@@ -16,7 +16,7 @@ import verification_routes as routes
 
 from tests.test_accept import approve, write_record
 
-CAMERA = '\n```json\n{"picture": {"camera": {"position": [1, 2, 3], "fov_degrees": 40}}}\n```\n'
+CAMERA = '\n```json\n{"context": {"viewed_room": "123"}, "picture": {"camera": {"position": [1, 2, 3], "heading_degrees": 0, "looking_down_degrees": 30}}}\n```\n'
 PLAN = {"verification": {"scenario": "The door opens"}, "topic_plan": "self", "fast_check": "one", "deep_check": "two",
         "implementers": ["builder"]}
 
