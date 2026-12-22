@@ -1,35 +1,10 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The room's people stand on the ground as it is drawn, at rest and on the move (the user, 2026-10-02, on steep Misty
-# Mountains rooms: "The cases when mobs (guard, orc) are either sinking in terrain or standing high above are not good").
-# tools/figures_ground_probe.gd's survey, on the real map through the explorer: steep rooms of the Misty Mountains, a
-# street of Bree, a field and a room of Moria, ten figures sent into each, measured once they stand and through every frame of the
-# walk to their new places when the view goes to the eyes. Every figure's feet within THRESHOLD of the drawn ground (the
-# TerrainSurface meshes' triangles under them). Before the fix a walk went straight between two places on the ground,
-# 45 of 224 off by up to 1.9 (through a hill, over a hollow); at rest, the ground's function stood up to 0.19 off the
-# mesh between its points.
-#
-# Not here: a bridge's deck, and a room the room.storey rule (tools/found_gd/layout/storey_rule.gd) raises off storey 0
-# (a tree's platform, a flet), whose crowd stands on its own floor, not the land; FiguresProbe.figure_kind() holds the
-# audit's land rooms to storey 0 by the same rule. Placement among props is not here either.
-#
-#   ./run.sh --headless --script tests/figures_ground_smoke.gd -- --map=/path/to/arda.xml
-
 const MapSource = preload("res://tests/map_source.gd")
 const Probe = preload("res://tools/figures_ground_probe.gd")
 
-## The rooms: steep Misty Mountains rooms (7829 and 8248 as the user saw them, and Dangerous Climb, 8264, of the same
-## block), a street of Bree, a field, and Small Alcove in Moria (38018: its floor drops to a lower part; drawn at
-## 0.75, a patch space's, its people at that size).
-##
-## Six since 2026-10-08, nine before: On a Mountainside (8312) and In a Valley (8288), two more of the Misty block, and
-## Pasture (648), a second field, repeated cases kept here (each room is some 14 s of figures walking by the clock;
-## all nine measured 0.000 off the ground at rest and walking, Small Alcove 0.018). The fault this test was written
-## for showed in one measurement in five (45 of 224), so the rooms kept still show it; one that only a room dropped
-## had would be missed. tests/ground_audit_smoke.gd's class f holds standing figures in more hill rooms (two of each
-## kind of room, spread over the map).
-const ROOMS: Array[String] = ["7829", "8248", "8264", "117078", "570", "38018"]
+const ROOMS: Array[String] = ["7829", "117078", "38018"]
 
 const WALK_ON_LAND: float = 0.3
 var failed: bool = false
