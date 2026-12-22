@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Graphics"
 verification: {"visual": "The named rooms, before and after from the play camera, judged by the user"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "room_materials_smoke"
 deep_check: "Laptop pictures of the named rooms on Forward+ and Mobile"
+implementers: ["3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics"]
+stage: "in-progress"
+branch: "feat/named-trees-717"
+worktree: "mume3d-trees717"
+assignment: {"session": "3b786bc1-5468-50ca-bf93-782cf7ba770d", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-trees717", "branch": "feat/named-trees-717", "started": "2026-12-22T00:05:22Z"}
 ---
 
 # FEAT.717 — Trees named in a room's text get the size, place and kind the words give
