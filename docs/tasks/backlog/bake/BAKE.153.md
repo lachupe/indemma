@@ -66,9 +66,9 @@ Fast: the tests of `bake/land`, `bake/surface`, `bake/planes`, `tests/test_bake_
 
 ## Handoff / resume
 
-Updated: 2026-12-22 (Europe/Berlin)
+Updated: 2026-12-22 06:58 (Europe/Berlin)
 Commit: none
 Implemented: nothing yet
 Validation: none
-Next action: the order for `5h` stands in `<storage>/bake-review-1221/checks/bake153/JOB-5h.md`; a worker starts it when BAKE.102 has its review
+Next action: first BAKE.156 (a height window hangs on its problem only) and BAKE.102 (the land laid once); then the order for the row `5h` is written on their state, because both change what it cuts
 Blockers / unverified: BAKE.102
