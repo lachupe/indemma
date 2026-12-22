@@ -635,11 +635,9 @@ func buried_way(frame: Node3D) -> bool:
 const TREE_CROWN: float = 4.4
 
 func face_material(leaves: bool = false, cliff: bool = false) -> ShaderMaterial:
-	var stone: Mesh = NatureMeshes.mesh(NatureKit.BANK_ROCKS[0]) if not leaves and NatureKit.available() else null
-	if stone != null:
-		return shaded_material(stone, 2, NatureKit.ROCK_TONES["cliff" if cliff else "neutral"], cliff)
-	return Palette.shade(null, kit_tint * (FACE_LEAVES if leaves else FACE_ROCK), kit_saturation, 0.0,
-		Palette.DETAIL_NONE if leaves else Palette.DETAIL_ROCK)
+	if leaves:
+		return Palette.shade(null, kit_tint * FACE_LEAVES, kit_saturation, 0.0, Palette.DETAIL_NONE)
+	return LandRock.material(self, NatureKit.ROCK_TONES["cliff" if cliff else "neutral"], cliff)
 
 static func pick_varied(rng: RandomNumberGenerator, pool: Array[String], last: String) -> String:
 	var index: int = rng.randi() % pool.size()

@@ -1,5 +1,5 @@
 """The edges on the land (FEAT.517, FEAT.586): the edge table with each record that asked the land (the edge step's `land_if`,
-bake/edges/edge_pieces.py kind edge_land) answered by THIS bake's stage-1 land, stored as `land_answer` pieces for the steps after stage 1.
+bake/edges/edge_pieces.py kind edge_land) answered by THIS bake's land, stored as `land_answer` pieces for the steps after the land's.
 
     python3 -m bake.edge_land.transform_edge_land --map=M --stage=S [--store=P]
 
@@ -44,7 +44,7 @@ class AnswersFailed(Exception):
 
 
 def faces_of(questions, map_path, land, props, people, front):
-    """{question: answer} of the face questions on stage 1's land `land`: the 6e layout on it (solve.land_step) asked
+    """{question: answer} of the face questions on the land `land`: the 6e layout on it (solve.land_step) asked
     whether each side shows a raised face (answers.faces)."""
     if not questions:
         return {}
@@ -211,9 +211,9 @@ def run_step(store, map_path, stage, say=print, ask=None, *, ingested=False):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="The edge table answered by this bake's stage-1 land (FEAT.517).")
+    parser = argparse.ArgumentParser(description="The edge table answered by this bake's land (FEAT.517).")
     parser.add_argument("--map", required=True)
-    parser.add_argument("--stage", required=True, help="the stage of the land's pieces: land (stage 1's), world (the shipped land's)")
+    parser.add_argument("--stage", required=True, help="the name of the land's pieces: land (the release's, step 5)")
     parser.add_argument("--store", default=None)
     parser.add_argument("--ingested", action="store_true", help="use the release ingestion cursor for the map and overlay layers")
     from bake.layout_rooms import solve

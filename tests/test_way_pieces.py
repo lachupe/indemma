@@ -89,7 +89,7 @@ class Folder:
     def bake(self, answers=ANSWERS, seated=SEATED, widths=WIDTHS, crossings=CROSSINGS):
         moved = {}
         with self.store.tx() as tx:
-            way_pieces.put(tx, copy.deepcopy(self.base["ends"]), copy.deepcopy(self.base["sides"]["rows"]), {})
+            way_pieces.put(tx, copy.deepcopy(self.base["ends"]), copy.deepcopy(self.base["sides"]["rows"]))
             tx.set_step(way_pieces.BY, "ran")
         gate_pieces.step(self.store, copy.deepcopy(SOCKETS), say=lambda _m: None)
         with self.store.tx() as tx:
@@ -136,7 +136,7 @@ class Pieces(unittest.TestCase):
         base["ends"] = {}
         folder = Folder(self, base)
         with folder.store.tx() as tx:
-            way_pieces.put(tx, {}, copy.deepcopy(base["sides"]["rows"]), {})
+            way_pieces.put(tx, {}, copy.deepcopy(base["sides"]["rows"]))
             tx.set_step(way_pieces.BY, "ran")
         doc = way_records.taken(folder.store)
         self.assertIsNotNone(doc, "the way bake ran: its records are the store's, never another map's")

@@ -96,7 +96,7 @@ def lower_lone_tops(h, band, relief=2.0):
 
 
 def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_list=(), inputs=None, falls=(), map_path=None, held_faces=(),
-               people=None, store=None, store_base=None, levels=None):
+               people=None, store=None, levels=None):
     """The tiles' water joined: the steps between reaches side by side that no tile made (a river running from one tile into the next),
     and the bed let down under the water's sheet over the whole map once (water_verdict.sheet_beds()); then the portals' doors' thresholds
     at their rooms' floors (bake/edges/door_sites.py hold(), the water never raised), the last change to the land. `world`: a WorldFolder (the
@@ -104,10 +104,9 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     beds, walls and lips), put back after every pass up to the banks (abrupt_face.Guard), the doors' thresholds let go.
 
     `people`: {MMapper id: people} of the people step's file (the building fronts' cultures, mouth_land.apply()).
-    `store`: the stage's step in the piece store (planes_faces_stage keep["store"]: planes.land, planes.world), None for none. With it the
+    `store`: the stage's step in the piece store (planes_faces_stage keep["store"]: planes.land), None for none. With it the
     passes' objects are pieces (bake/planes/join_pieces.py, kinds `<store>.join.<pass>`; objects in, patches out): an object whose input is
-    byte-equal lays its stored patch, else it is computed. `store_base`: the step read where this one has no equal piece (stage 2: stage 1's,
-    the same land wherever no notch lies)."""
+    byte-equal lays its stored patch, else it is computed."""
     import json
     import numpy as np
     from bake.planes import abrupt_face
@@ -124,7 +123,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
         """The pass `name`'s objects as pieces (join_pieces.Patches), all put when the join ends; None without a store."""
         if store is None:
             return None
-        got = join_pieces.Patches(None if store is None else store + ".join", name, None if store_base is None else store_base + ".join")
+        got = join_pieces.Patches(store + ".join", name)
         opened.append((name, got))
         return got
     world = as_folder(world)

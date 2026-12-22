@@ -36,6 +36,7 @@ import numpy as np
 
 from bake.shared import course_heights
 from bake.inputs import hand_receipts
+from bake.land import landform_field
 from bake.ways import wall_pieces, way_records
 from bake.room_rules import model_doors
 from bake.coarse_plan import plan_world as pw
@@ -1977,7 +1978,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     sk.use(table)
     from bake.sockets import gem_fronts
     gem_fronts.after_fit(table["edges"], world_io.surface_of(folder))
-    world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), out_dir)
+    world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), landform_field.hill_of(out_dir))
     world["plates"] = sc.load_plates(map_path, world)
     world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}
     world["way_sides"] = way_records.sides(table)
@@ -2091,23 +2092,13 @@ def hand_report(book):
                                             "".join("\n  %s: %s %s" % row for row in sorted(rows) if row[1] != side_hand.TAKEN))
 
 
-def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False, ways_store=None):
-    """world_bake.planes_stage's call, after the last write of the land: the pieces when the folder has a plan (sides.json), else nothing.
-    `book`: the bake's hand receipt book, which world_bake writes after (hand_receipts.write()). `pieces` (FEAT.517, world_bake
-    --tile-pieces, every release stage): each key from the piece store (bake/shared/store.py store_path()) where nothing it reads changed."""
+def after_planes(map_path, out_dir, overlays_dir, log, book=None, ways_store=None):
+    """world_bake.planes_stage's call in a baseline, after the last write of the land: the pieces when the folder has a plan (sides.json), else
+    nothing. `book`: the bake's hand receipt book, which world_bake writes after (hand_receipts.write()). The release's sides are step 7s
+    (release())."""
     if not os.path.exists(os.path.join(out_dir, "sides.json")):
         return
-    memo = None
-    if pieces:
-        from bake.side_pieces import side_keys
-        from bake.shared.store import Store, store_path
-        memo = side_keys.Memo(Store(store_path()))
-    try:
-        text = extras(map_path, out_dir, overlays_dir, book, memo, ways_store)[0]
-    finally:
-        if memo is not None:
-            memo.store.close()
-    log("  side pieces: " + text.splitlines()[2] + ("" if memo is None else "\n  side pieces (pieces): " + memo.report_line()))
+    log("  side pieces: " + extras(map_path, out_dir, overlays_dir, book, None, ways_store)[0].splitlines()[2])
 
 
 def release(map_path, in_dir, out_dir, overlays_dir, stage_name, log=print):

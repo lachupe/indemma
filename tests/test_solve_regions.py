@@ -20,8 +20,8 @@ def room(x, y, terrain="FIELD"):
     return {"x": x, "y": y, "z": 0, "terrain": terrain, "exits": []}
 
 
-def pass_args(only=False, shifts=None, stage="land"):
-    return argparse.Namespace(tile_pieces=stage, story_shifts_only=only, story_shifts=shifts)
+def pass_args(only=False, shifts=None, kept=True):
+    return argparse.Namespace(tile_pieces=kept, story_shifts_only=only, story_shifts=shifts)
 
 
 STEP = sr.step_of(pass_args())
@@ -172,8 +172,7 @@ class PassesKeepTheirOwnWindows(unittest.TestCase):
         steps = [sr.step_of(args) for args, _ in PASSES.values()]
         self.assertEqual(len(set(steps)), len(PASSES))
         self.assertEqual(len({sr.kind_of(step) for step in steps}), len(PASSES))
-        self.assertNotEqual(sr.step_of(pass_args(stage="land")), sr.step_of(pass_args(stage="world")))
-        self.assertIsNone(sr.step_of(pass_args(stage=None)))
+        self.assertIsNone(sr.step_of(pass_args(kept=False)))
 
     def test_a_second_bake_of_the_same_inputs_solves_no_window(self):
         first = self.bake()

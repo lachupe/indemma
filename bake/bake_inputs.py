@@ -230,17 +230,13 @@ def write(out, arguments, say=None, project=PROJECT):
 
 @code_ran.for_caller
 def write_release(release, out, say=None, project=PROJECT):
-    """Release step 9: OUT/manifest.json of the release whose files RELEASE holds (the release steps' files, the world bake's manifest.json
-    among them): OUT holds manifest.json alone, the twins are the steps' own. Its inputs
-    are the world bake's manifest's, the bake that read them; its code is every earlier step's record of the code it ran (RELEASE/done/,
-    bake/step_folders.py ran_of()); the knobs and every output's sum are this run's."""
-    path = os.path.join(release, "manifest.json")
-    if not os.path.isfile(path):
-        raise FileNotFoundError("%s: no manifest.json of the world bake (release step 7)" % release)
-    with open(path) as handle:
-        inputs = json.load(handle)["inputs"]
-    from bake import step_folders
-    return _write(out, inputs, step_folders.ran_records(os.path.join(release, step_folders.DONE_LINKS)), [release, out], say, project)
+    """Release step 9: OUT/manifest.json of the release whose files RELEASE holds; OUT holds manifest.json alone, the twins are the steps' own.
+    Its inputs are the land step's, summed when it ended (bake/step_folders.py sources_of()); its code is every earlier step's record of the
+    code it ran (ran_of()), both from RELEASE/done/; the knobs and every output's sum are this run's."""
+    from bake import recipe, step_folders
+    done = os.path.join(release, step_folders.DONE_LINKS)
+    code = step_folders.ran_records(done)
+    return _write(out, step_folders.sources_of(done, recipe.LAND_STEP), code, [release, out], say, project)
 
 
 @code_ran.for_caller

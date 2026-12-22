@@ -5,7 +5,7 @@ A window's stored solve is reused when its key (the values it is handed, per roo
 equal and every file the solve read (bake/shared/reads.py: the parent's reads before the fork and the worker's own) holds what it held.
 
 A bake solves the windows once a pass (the story's trial passes, then the real one), each pass on other values, so each pass keeps its
-windows as pieces of its own step (step_of(): `solve_regions.<stage>.<pass>`, the pass named by land_pieces.pass_of(), kind
+windows as pieces of its own step (step_of(): `solve_regions.land.<pass>`, the pass named by land_pieces.pass_of(), kind
 `<step>.window`, key the block): a pass reads back what the same pass of the bake before left, never another pass's piece. A window
 read back ran no solve: its piece names the code set of the run that made it (`code_set`, kind `<step>.code`, bake/shared/code_ran.py keep()), checked
 on the read back (code_ran.unchanged()) and handed to the records running (code_ran.saw_set()) so that a pass that read one back is kept like one
@@ -25,7 +25,7 @@ import weakref
 
 from bake.land import land_pieces, settle_rows
 from bake.land.window_shared import WITHHELD, Withheld
-from bake.shared import code_ran, reads, surface_resume
+from bake.shared import code_ran, reads, surface_resume, tile_keep
 from bake.inputs.rect_points import drawn_cell
 
 REGION_CELLS = 128
@@ -61,8 +61,7 @@ RUNNER = "solve_regions"
 
 def step_of(args):
     """The store step of this pass's windows, or None (no --tile-pieces: every window solved, none kept)."""
-    stage = getattr(args, "tile_pieces", None)
-    return "%s.%s.%s" % (RUNNER, stage, land_pieces.pass_of(args)) if stage else None
+    return "%s.%s.%s" % (RUNNER, tile_keep.STAGE, land_pieces.pass_of(args)) if getattr(args, "tile_pieces", False) else None
 
 
 def kind_of(step):

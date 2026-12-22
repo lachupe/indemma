@@ -284,7 +284,7 @@ def write_sea_mask(world, cspec):
 
 
 JOIN_ARGS_FILE = "join_args.pkl"
-JOIN_RUN_ARGS = ("store", "store_base")
+JOIN_RUN_ARGS = ("store",)
 
 
 def join_args(waded, descs, rooms_seen, reaches_before, door_list, inputs, falls, map_path, held_faces, people, keep=None, levels=None):
@@ -292,7 +292,7 @@ def join_args(waded, descs, rooms_seen, reaches_before, door_list, inputs, falls
     the call and for a join case (write_join_case()). JOIN_RUN_ARGS are this run's store, no part of a case."""
     return {"waded": waded, "descs": descs, "rooms_seen": rooms_seen, "reaches_before": reaches_before, "door_list": door_list,
             "inputs": inputs, "falls": falls, "map_path": map_path, "held_faces": held_faces, "people": people, "levels": levels,
-            "store": (keep or {}).get("store"), "store_base": (keep or {}).get("base")}
+            "store": (keep or {}).get("store")}
 
 
 def join_case_folder():
@@ -521,7 +521,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     whole = sb.whole_map_of(tile_inputs)
     if (keep or {}).get("store"):
         from bake.planes.planes_keep import PieceKeep
-        kept = PieceKeep(keep["store"], keep.get("base"), scratch, [c for c, _n in tiles], json.load(open(os.path.join(world, "world.json")))["box"],
+        kept = PieceKeep(keep["store"], scratch, [c for c, _n in tiles], json.load(open(os.path.join(world, "world.json")))["box"],
                          say, pc, inputs, descs, world, whole)
     else:
         from bake.planes.planes_keep import NoKeep
@@ -960,7 +960,6 @@ def main(argv):
     ap.add_argument("--footprints", default=None, help="a JSON list of the spaces' footprint cells [x, y] (PlanesContext.footprint_cells)")
     ap.add_argument("--tiles-store", default=None, metavar="STEP", help="the tiles' outcomes as pieces of STEP in the piece store (bake/planes/planes_keep.py "
                     "PieceKeep, FEAT.517): solved again where an input piece a tile reads changed")
-    ap.add_argument("--tiles-store-base", default=None, metavar="STEP", help="the step whose pieces stand for the last run where STEP has none (stage 2: planes.land)")
     ap.add_argument("--bake", action="store_true", help="the stage of a bake (in_a_process()): its log, its snapshot "
                     "run (MUME_BAKE_SNAPSHOT_RUN), exit 0 with failed tiles (the report lists them)")
     a = ap.parse_args(argv)
@@ -976,7 +975,7 @@ def main(argv):
         if env("MUME_BAKE_SNAPSHOT_RUN"):
             snapshots.ACTIVE = snapshots.Run.open(env("MUME_BAKE_SNAPSHOT_RUN"))
     rep = run(a.world, a.inputs, a.map, block, a.tile, say=say, readings=a.readings, statements=a.statements,
-              keep={"store": a.tiles_store, "base": a.tiles_store_base} if a.tiles_store else None, footprints=footprints)
+              keep={"store": a.tiles_store} if a.tiles_store else None, footprints=footprints)
     return 0 if a.bake else 1 if rep["failed"] else 0
 
 

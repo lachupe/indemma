@@ -176,15 +176,15 @@ class Readers(unittest.TestCase):
         solve_rows, asked = hand_layers.solve_rows, set()
         self.patch(hand_layers, "solve_rows", lambda path: Asked(solve_rows(path), asked, ("rooms",)))
         self.assertEqual(side_hand.sea_cliffs("map", "overlays"), {("1", "west")})
-        self.assert_held("7s", besides=SOLVE_ROWS_PICKS_UP_AND_SEA_CLIFFS_THROWS_AWAY)
+        self.assert_held("7", "7s", besides=SOLVE_ROWS_PICKS_UP_AND_SEA_CLIFFS_THROWS_AWAY)
         self.note = {layer: asked for layer in self.docs}
-        self.assert_held("7s")
+        self.assert_held("7", "7s")
 
     def test_the_towns_stated_edges(self):
         self.docs = {"regions.json": REGIONS}
         self.map_of({1: room("CITY")})
         self.assertEqual(side_city.town_edges("map", hand_layer_files.OVERLAYS), ({"1": "A"}, {"A": "hedge"}))
-        self.assert_held("7s")
+        self.assert_held("7", "7s")
 
     def test_the_world_of_the_coarse_plan(self):
         self.docs = {"regions.json": REGIONS}
@@ -192,11 +192,9 @@ class Readers(unittest.TestCase):
         self.patch(sky, "stamp", lambda _rooms: {})
         self.patch(plan_world, "massif_rooms", lambda _overlays: [])
         self.patch(plan_world.desolation, "record", lambda _map: ({}, {}))
-        self.patch(plan_world.landform_field, "load", lambda _land: None)
-        self.patch(plan_world.landform_field, "hill_rooms", lambda _field: set())
-        world = plan_world.load_world("map", {"1": 0.0}, hand_layer_files.OVERLAYS, None, "land")
+        world = plan_world.load_world("map", {"1": 0.0}, hand_layer_files.OVERLAYS, None, set())
         self.assertEqual((world["rooms"]["1"]["region"], dict(world["filler"]["r"]), world["biomes"]), ("r", {"kind": "k"}, {"r": "b", "s": "", "t": ""}))
-        self.assert_held("7s")
+        self.assert_held("7", "7s")
 
     def test_the_desolation_record(self):
         self.docs = {"readings_materials.json": {"rooms": {"k1": {"materials": dict(MATERIALS, state="ruined"), "quote": "q"}, "k2": BARE}}}
@@ -204,7 +202,7 @@ class Readers(unittest.TestCase):
         self.patch(cover_stage, "load_readings", lambda *_path: {})
         records, _census = desolation._record(desolation.input_files("map"))
         self.assertEqual((records["1"]["state"], records["1"]["basis"]), ("ruined", "materials"))
-        self.assert_held("7s", "7c")
+        self.assert_held("7", "7s", "7c")
 
     def test_the_roads(self):
         self.docs = {"readings_materials.json": {"rooms": {"k1": {"materials": dict(MATERIALS, culture="dwarven")}, "k2": {"materials": MATERIALS}, "k3": {"materials": BARE}, "k4": BARE}}}

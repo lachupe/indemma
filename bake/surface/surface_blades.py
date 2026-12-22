@@ -1,4 +1,4 @@
-"""The surface's whole-grid passes: blades and fins, the held points, notched ledges, crags, distance helpers.
+"""The surface's whole-grid passes: blades and fins, the held points, crags, distance helpers.
 
 Moved verbatim from tools/surface_bake.py (docs/tasks/optimize/PLAN.md B5), which re-exports every name."""
 from __future__ import annotations
@@ -258,76 +258,6 @@ def _fins(h, keep, wet, lev, j0, j1):
 
 
 WATER_FIN_DROP = 1.5
-
-NOTCH_FLAT = 2.0
-NOTCH_BACK = 2.0
-NOTCH_WALL = 4.0
-NOTCH_UNDER = 0.1
-NOTCH_SIDE = 0.6
-NOTCH_OUT = 0.6
-
-
-def notch_ledges(C, h, ledges, held, label, say):
-    """NOTCH_*: in place, each ledge's notch over all its lanes as one land_mask.write(); returns the points lowered."""
-    if not ledges:
-        return 0
-    t = time.time()
-    box = C.box
-    rows, columns = h.shape
-    lowered = 0
-    for ledge in ledges:
-        course = np.asarray(ledge.get("course", []), np.float64)
-        if len(course) < 4:
-            continue
-        foot, top = course[0], course[-1]
-        out = np.array([foot[0] - top[0], foot[2] - top[2]])
-        n = float(np.hypot(*out))
-        out = out / n if n > 0.01 else np.array([0.0, 1.0])
-        lanes = course[1:-1]
-        cuts = []
-        for a, b in zip(lanes[:-1], lanes[1:]):
-            pa, pb = np.array([a[0], a[2]]), np.array([b[0], b[2]])
-            lo = np.minimum(pa, pb) - (NOTCH_FLAT + NOTCH_BACK + NOTCH_SIDE)
-            hi = np.maximum(pa, pb) + (NOTCH_FLAT + NOTCH_BACK + NOTCH_SIDE)
-            i0 = max(int(math.floor((lo[0] / 16.0 - (box["west"] - 0.5)) * FINE - 0.5)), 0)
-            i1 = min(int(math.ceil((hi[0] / 16.0 - (box["west"] - 0.5)) * FINE - 0.5)) + 1, columns)
-            j0 = max(int(math.floor(((box["north"] + 0.5) + lo[1] / 16.0) * FINE - 0.5)), 0)
-            j1 = min(int(math.ceil(((box["north"] + 0.5) + hi[1] / 16.0) * FINE - 0.5)) + 1, rows)
-            if i0 >= i1 or j0 >= j1:
-                continue
-            x = east_units(box, np.arange(i0, i1))[None, :]
-            z = -north_units(box, np.arange(j0, j1))[:, None]
-            seg = pb - pa
-            L2 = max(float(seg @ seg), 1e-9)
-            u = ((x - pa[0]) * seg[0] + (z - pa[1]) * seg[1]) / L2
-            uc = np.clip(u, 0.0, 1.0)
-            cx, cz = pa[0] + uc * seg[0], pa[1] + uc * seg[1]
-            vx, vz = x - cx, z - cz
-            into = -(vx * out[0] + vz * out[1])
-            beyond = np.hypot(vx + into * out[0], vz + into * out[1])
-            tread = a[1] + uc * (b[1] - a[1]) - NOTCH_UNDER
-            want = tread + np.where(into <= NOTCH_FLAT, 0.0, (into - NOTCH_FLAT) * NOTCH_WALL)
-            side = 1.0 - smoothstep(0.0, NOTCH_SIDE, beyond)
-            inside = (into >= -NOTCH_OUT) & (into <= NOTCH_FLAT + NOTCH_BACK) & (side > 0.0)
-            block = h[j0:j1, i0:i1]
-            cuts.append(((j0, j1, i0, i1), block + (want - block) * side, inside))
-        if not cuts:
-            continue
-        J0, J1 = min(c[0][0] for c in cuts), max(c[0][1] for c in cuts)
-        I0, I1 = min(c[0][2] for c in cuts), max(c[0][3] for c in cuts)
-        block = h[J0:J1, I0:I1]
-        target = np.full(block.shape, np.inf)
-        for (j0, j1, i0, i1), cut, inside in cuts:
-            part = target[j0 - J0:j1 - J0, i0 - I0:i1 - I0]
-            part[inside] = np.minimum(part[inside], cut[inside])
-        fixed = held[J0:J1, I0:I1] == 1
-        if label is not None:
-            fixed |= label[J0:J1, I0:I1] != 0
-        free = (target < block - 1e-3) & ~fixed
-        lowered += land_mask.write(h, np.where(free, target, block), free, win=(J0, J1, I0, I1), keep=fixed)["written"]
-    say("  ledges: %d notched (%d points cut under their lanes) in %.1fs" % (len(ledges), lowered, time.time() - t))
-    return lowered
-
 
 CRAG_MOST = 4.0
 CRAG_HIGH_MOST = 14.0
