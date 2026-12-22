@@ -70,3 +70,7 @@ Fix first (<storage>/topics/ux-review-1221/review-1399b.md): under 20 frames a s
 ## Repaired 2026-12-22
 
 fix/alt-hints-1222 @ 965b6ca351: a layout restarts at most once and then finishes; running seconds change the words in place without a new search. Model: 66 hints are up 0.22 s after the hold at 60 frames a second, 1.13 s at 15. KeyHints.settle() finishes the layout before a capture tool's picture. Tests queued, logs in <storage>/topics/ux-review-1221/tests-1399/. Then one picture of a fight with Alt held for the user, before landing.
+
+## Note 2026-12-22
+
+Ready for the user's look: fix/alt-hints-1222 @ 851e7c077f5250c52f92382268b8a013cf75c602, pushed, 13 smokes green; waits for four pictures (fight, Alt up and down, 1920x1080 and 1280x720), then for the user, and lands after FIX.1397.
