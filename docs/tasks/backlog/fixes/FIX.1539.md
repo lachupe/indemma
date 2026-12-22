@@ -57,3 +57,7 @@ The user in play, 2026-12-22, version 0.3.0, at Tranquil Grassy Park (117087), v
 Capture rooms: 117087
 
 Done when: the house north of 117087 has a believable size and its door sits in its front wall.
+
+## Size of the home, decided 2026-12-22
+
+The user, asked whether the home becomes a hill one room wide: "May we, if needed, put a smaller house on a 1 room hill? I dont know the situation too much. Up to you". Decided by Claude, the user left it open: a grassy hill house one room wide, as 117696 and 117697. The full hill fits, so no smaller house. For this home only it replaces the user's words of 2026-10-07 ("some very small very cozy model"), which answered a mound of grey rock; the cap on hobbit houses elsewhere stays. Built on `feat/park-hill-1539-1222`; not baked, not seen in the game.
