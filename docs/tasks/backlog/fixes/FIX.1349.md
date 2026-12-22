@@ -82,3 +82,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Handoff 2026-12-22, implemented
+
+Branch fix/1349-opening-ground-1222 @ 3251b88f36. No bake, no Godot run. - One opening of the world changes: 103154 east, 4.56 to 7.20. 5567 east (same space, no cells on the footprint), 11262 east and 93651 west keep theirs. One pass top's stub leaves a footprint: 5718 west. - Run on the baked tile with the real opening, crest, hold() and lay() (runs/fix1349/impl/sim.py in the topic folder): the cell 7.15 to 7.20 whole, the climb inside 103154 4.5, 5.85, 7.15 over 4 units, the chapel seated at 7.15 (row's rise 2.6377), no door fault. The tile solve, the banks and the pits were not run. - hold() and lay() over the whole baked map, old code against new without a ground room: equal land and rows. With it: 118 points, all in x 324 to 326, y -75 to -73. - Pictures decide the east and south-east edge of the pad over 5718 and 5706 (2.5 to 5 down). - Say to the user with the picture: chapel and courtyard are level at 7.15; if the hill still reads as a second layer, 5705 and the chapel come down together by a hand line (about 1.0). - Left alone, a small ticket of its own (editing spaces.py wakes about 14 steps): bake/inputs/spaces.py picks the first stated ground room in spaces_of() and the last in space_levels; land_lay.py lays the footprint at the ground room's coarse height (6.2) before the planes end it at 7.15.
