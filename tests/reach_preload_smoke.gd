@@ -360,6 +360,10 @@ func walk() -> void:
 				await process_frame
 	times.sort()
 	check(steps == 40, "the walk is 40 steps: 20 east and 20 south (%d)" % steps)
+	if await settle_reach("the window settling after the walk"):
+		var undrawn: Array[String] = window.desired.filter(func(id: String) -> bool: return not window.views.has(id))
+		check(undrawn.is_empty(), "after the walk every room the window wants is drawn (not %s)" % [undrawn])
+		failed = failed or not undrawn.is_empty()
 	check(lined == 2 and window.reach_preload._line.is_empty() and app.navigator.moves.directions.is_empty(),
 		"each leg typed ahead was the window's line (%d of 2), and is walked off" % lined)
 	check(in_step_frames == 0, "no room is built in a step's frame (%d in %d steps; %d built between them)" % [in_step_frames, steps, built() - built0])
@@ -619,6 +623,7 @@ func budget() -> void:
 		others += int(not window.reach_preload.near.has(id))
 	check(missing.is_empty() or others == 0, "no room rests that no near step shows while one a near step shows is missing (%d missing, %d others)" % [
 		missing.size(), others])
+	failed = failed or not (missing.is_empty() or others == 0)
 	window.reach_preload._reach_low = true
 	window.reach_preload.replan_reach()
 	for index: int in range(8):

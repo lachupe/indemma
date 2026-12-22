@@ -185,6 +185,13 @@ func walk(what: String, start: String, route: Array[String], frames: int, typed:
 	window.hint_line([])
 	print("COUNT %s: %d rooms not ready in %d steps, the nearest %.1f cells away, by step %s" % [what, total, route.size(), nearest, missing])
 	var load: float = machine_load()
-	if whole and frames == WALK_FRAMES and load >= 0.0 and load <= LOAD_QUIET:
-		check(total == 0, "%s: every room a step shows stood before it (%d not)" % [what, total])
+	if whole and frames == WALK_FRAMES:
+		if load >= 0.0 and load <= LOAD_QUIET:
+			check(total == 0, "%s: every room a step shows stood before it (%d not)" % [what, total])
+		else:
+			print("  (not held, the machine's load is %.1f: %d rooms not ready)" % [load, total])
+	if not await settle_reach():
+		return
+	var undrawn: Array[String] = window.desired.filter(func(id: String) -> bool: return not window.views.has(id))
+	check(undrawn.is_empty(), "%s: once settled every room the window wants is drawn (not %s)" % [what, undrawn])
 	check(stood == route.size(), "%s: the room stepped into stood before every step (%d of %d)" % [what, stood, route.size()])

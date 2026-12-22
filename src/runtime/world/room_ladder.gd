@@ -231,6 +231,16 @@ func follow_wanted(wanted: Dictionary[String, bool]) -> void:
 		if not wanted.has(id):
 			cancel(_building[id])
 			_building.erase(id)
+	for job: Piecework in _ahead.duplicate():
+		if wanted.has(job.id) and job.frame == window.active_frame:
+			_ahead.erase(job)
+			if job.view == null or _building.has(job.id):
+				cancel(job)
+				continue
+			job.ahead = false
+			job.into = false
+			job.place = window.rest_made
+			_building[job.id] = job
 
 func cancel(job: Piecework) -> void:
 	if job.view != null and is_instance_valid(job.view):
@@ -249,14 +259,23 @@ func drop_all() -> void:
 func _into_job() -> Piecework:
 	if window.stepped_now():
 		return null
-	for id: String in reach_preload.steps_into():
+	for job: Piecework in _ahead.duplicate():
+		if not job.into:
+			continue
+		if job.view != null or reach_preload.wants_ahead(job.id):
+			return job
+		_ahead.erase(job)
+		cancelled += 1
+	var id: String = reach_preload.next_into()
+	while not id.is_empty():
 		for job: Piecework in _ahead:
 			if job.id == id:
 				job.into = true
 				return job
-		if reach_preload.wants_ahead(id) and reach_preload.build_ahead(id):
+		if reach_preload.build_ahead(id):
 			_ahead[-1].into = true
 			return _ahead[-1]
+		id = reach_preload.next_into()
 	return null
 
 func _next_job(ahead: bool) -> Piecework:
@@ -356,7 +375,7 @@ func _make(job: Piecework, collect: bool) -> void:
 	job.view = view
 	if collect:
 		view.soil_near = resting_pool.soil_shared()
-		window.plans.begin(view, not job.ahead, job.first)
+		window.plans.begin(view, not job.ahead or job.into, job.first)
 		window.plans.enter(view)
 	view.begin_build(window.catalogue, window.overlay, job.id, window.buildings)
 	if collect:

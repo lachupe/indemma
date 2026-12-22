@@ -230,7 +230,32 @@ func lead_steps() -> int:
 	return clampi(ceili(_pace * LEAD_SECONDS), CRITICAL_STEPS, CROSS_STEPS)
 
 func steps_into() -> Array[String]:
-	return _into
+	if not _line.is_empty():
+		return _line.slice(0, lead_steps())
+	var found: Array[String] = []
+	if reach_on():
+		found = reach.beside(window.catalogue, [window.current], 1)
+		found.erase(window.current)
+	return found
+
+func into_first() -> void:
+	var first: Array[String] = []
+	for id: String in steps_into():
+		if id in window.pending and not id in first:
+			first.append(id)
+	for id: String in first:
+		window.pending.erase(id)
+	first.append_array(window.pending)
+	window.pending = first
+
+func next_into() -> String:
+	if resting_pool.full() and not near_known():
+		return ""
+	while not _into.is_empty():
+		var id: String = _into.pop_front()
+		if wants_ahead(id):
+			return id
+	return ""
 
 func along_way(id: String) -> bool:
 	var layout: MapLayout = window.catalogue.layout
@@ -305,11 +330,7 @@ func plan_ahead() -> void:
 		_entry_rooms.clear()
 	want_near(_line)
 	want_near(near_steps())
-	if _line.is_empty():
-		for id: String in reach.next_of(window.current):
-			_into.append(id)
-	else:
-		_into = _line.slice(0, _planned_lead)
+	_into = steps_into()
 	if not _line.is_empty():
 		want_near(reach.beside(window.catalogue, _line, LINE_WIDTH))
 	_to_look.append_array(_gates.filter(func(id: String) -> bool: return id in _line))
