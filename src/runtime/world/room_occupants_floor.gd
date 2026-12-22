@@ -14,13 +14,10 @@ static func on_floor(occ: RoomOccupants, at: Vector3) -> bool:
 			return true
 	return false
 
-## The free place on the floor nearest `target`; with `prefer` 1, one to the right of `bearing`
-## (bearing_of()) before any other, with -1 one to its left. NAN where the floor has none free.
-static func nearest_free(occ: RoomOccupants, target: Vector3, taken: Array[Vector3], room: float, prefer: int = 0, bearing: float = 0.0) -> Vector3:
+static func nearest_free(occ: RoomOccupants, target: Vector3, taken: Array[Vector3], room: float, prefer: int = 0, bearing: float = 0.0,
+		fits: Callable = Callable()) -> Vector3:
 	var best := Vector3(NAN, NAN, NAN)
 	var best_score: float = INF
-	# As room_free() has it, from what fold_taken() keeps: free where nothing taken is nearer than `room` or than
-	# its own.
 	RoomOccupantsCrowd.fold_taken(occ, taken)
 	var least: float = room - 0.001
 	for at: int in range(occ._spots.size()):
@@ -30,7 +27,7 @@ static func nearest_free(occ: RoomOccupants, target: Vector3, taken: Array[Vecto
 		var score: float = RoomOccupants.flat_distance(spot, target)
 		if prefer != 0 and (bearing_of(occ, spot) - bearing) * float(prefer) <= 0.0:
 			score += 3.0 * RoomOccupants.SPOT_PITCH * occ.spacing()
-		if score < best_score - 0.0001:
+		if score < best_score - 0.0001 and (not fits.is_valid() or fits.call(spot)):
 			best_score = score
 			best = spot
 	return best
@@ -205,20 +202,21 @@ static func spare_spots(occ: RoomOccupants, lattice: Array[Vector3]) -> PackedVe
 		return RoomOccupants.flat_distance(a, occ.viewer) < RoomOccupants.flat_distance(b, occ.viewer))
 	return PackedVector3Array(found)
 
-## Whether someone standing at `point` is seen, as the room is looked at now: no nearer the player
-## than a keeper stands; from the eyes, within EYES_LIMIT of where they look, less half a body's
-## breadth at that distance; on the map, ahead of the player within MAP_LIMIT and MAP_AHEAD, and not
-## where it would hide the player from the camera (CAMERA_SHADOW).
 static func seen(occ: RoomOccupants, point: Vector3) -> bool:
 	var s: float = occ.room_scale
 	var towards := Vector3(point.x - occ.viewer.x, 0.0, point.z - occ.viewer.z)
-	var distance: float = towards.length()
-	if distance < RoomSpots.KEEPER_NEAREST * s:
+	if towards.length() < RoomSpots.KEEPER_NEAREST * s:
 		return false
+	if not occ.eyes and (towards.angle_to(occ.viewer_facing) > RoomOccupants.MAP_LIMIT or towards.dot(occ.viewer_facing) < RoomOccupants.MAP_AHEAD * s):
+		return false
+	return in_sight(occ, point)
+
+static func in_sight(occ: RoomOccupants, point: Vector3) -> bool:
+	var s: float = occ.room_scale
+	var towards := Vector3(point.x - occ.viewer.x, 0.0, point.z - occ.viewer.z)
+	var distance: float = towards.length()
 	if occ.eyes:
 		return towards.angle_to(occ.look) <= RoomOccupants.EYES_LIMIT - atan2(RoomOccupants.BODY_HALF_WIDTH * s, distance)
-	if towards.angle_to(occ.viewer_facing) > RoomOccupants.MAP_LIMIT or towards.dot(occ.viewer_facing) < RoomOccupants.MAP_AHEAD * s:
-		return false
 	if large_floor(occ) and not in_map_frame(occ, towards):
 		return false
 	return not (distance < RoomOccupants.CAMERA_SHADOW_REACH * s and towards.angle_to(-occ.look) < RoomOccupants.CAMERA_SHADOW)
@@ -294,25 +292,64 @@ static func built_view(occ: RoomOccupants) -> MapRoomView:
 	var view: MapRoomView = occ.ground_view
 	return view if view != null and is_instance_valid(view) and view.is_inside_tree() else null
 
-## Whether `point` is in the well of a way up or down, or on a space's footprint inside the room, which the room's props
-## keep off already (RoomExits.in_stairwell()); the crowd stood in one at the Nen-i-Sul bridge
-## (docs/current/props-and-figures.md, "The room's people"). False with no room built (a test's floor).
-static func in_well(occ: RoomOccupants, point: Vector3) -> bool:
-	var view: MapRoomView = built_view(occ)
-	return view != null and RoomExits.in_stairwell(view, view.to_local(point), body_radius(occ))
+const FEET_RADIUS: float = 0.2
+const WELL_RADII: Array[float] = [RoomOccupants.PROP_CLEARANCE, FEET_RADIUS]
+const GRID_STEP: float = 0.5
+const GRID_MOST: float = 32.0
 
-## `point`, or where it falls in a well (in_well()) the nearest place of the floor's lattice out of every well. Every
-## place a figure is given outside the floor's free places (the rows ahead, the rings round a hand's spot) goes through
-## here: on Dangerous Climb (8264) the ladder's route keeps most of the floor clear, the crowd ran out of free places and
-## the rows stood an elf on the route.
-static func out_of_wells(occ: RoomOccupants, point: Vector3) -> Vector3:
+static func in_well(occ: RoomOccupants, point: Vector3, radius: float = RoomOccupants.PROP_CLEARANCE) -> bool:
+	var view: MapRoomView = built_view(occ)
+	return view != null and RoomExits.in_stairwell(view, view.to_local(point), radius * occ.room_scale)
+
+static func floor_grid(occ: RoomOccupants) -> Array[Vector3]:
+	var inner: Rect2 = floor_inner(occ)
+	var step: float = maxf(GRID_STEP * occ.room_scale, maxf(inner.size.x, inner.size.y) / GRID_MOST)
+	var columns: int = int(floor(inner.size.x / step + 0.001))
+	var rows: int = int(floor(inner.size.y / step + 0.001))
+	var from: Vector2 = inner.get_center() - Vector2(float(columns), float(rows)) * step * 0.5
+	var found: Array[Vector3] = []
+	for row: int in range(rows + 1):
+		for column: int in range(columns + 1):
+			found.append(from_floor(occ, Vector3(from.x + float(column) * step, occ.viewer.y, from.y + float(row) * step)))
+	return found
+
+static func nearest_fitting(places: Array[Vector3], near: Vector3, fits: Callable) -> Vector3:
+	var best := Vector3(NAN, NAN, NAN)
+	var best_distance: float = INF
+	for place: Vector3 in places:
+		var distance: float = RoomOccupants.flat_distance(place, near)
+		if distance < best_distance and fits.call(place):
+			best_distance = distance
+			best = Vector3(place.x, near.y, place.z)
+	return best
+
+static func roomiest_out_of_wells(occ: RoomOccupants, places: Array[Vector3], radius: float, taken: Array[Vector3]) -> Vector3:
+	var best := Vector3(NAN, NAN, NAN)
+	var best_room: float = 0.0
+	for place: Vector3 in places:
+		var room: float = INF
+		for other: Vector3 in taken:
+			room = minf(room, Vector2(place.x - other.x, place.z - other.y).length())
+		if room > best_room and not in_well(occ, place, radius):
+			best_room = room
+			best = place
+	return best
+
+static func out_of_wells(occ: RoomOccupants, point: Vector3, taken: Array[Vector3] = []) -> Vector3:
 	if not in_well(occ, point):
 		return point
-	var best: Vector3 = point
-	var best_distance: float = INF
-	for spot: Vector3 in floor_lattice(occ):
-		var distance: float = RoomOccupants.flat_distance(spot, point)
-		if distance < best_distance and not in_well(occ, spot):
-			best_distance = distance
-			best = Vector3(spot.x, point.y, spot.z)
-	return best
+	var others: Array[Vector3] = taken.duplicate()
+	others.append(Vector3(occ.viewer.x, occ.viewer.z, occ.person_room()))
+	var lattice: Array[Vector3] = floor_lattice(occ)
+	var grid: Array[Vector3] = floor_grid(occ)
+	for radius: float in WELL_RADII:
+		var free: Callable = func(at: Vector3) -> bool:
+			return RoomOccupants.room_free(at, others, occ.person_room()) and not in_well(occ, at, radius)
+		for places: Array[Vector3] in [lattice, grid] as Array[Array]:
+			var found: Vector3 = nearest_fitting(places, point, free)
+			if found.is_finite():
+				return found
+		var roomiest: Vector3 = roomiest_out_of_wells(occ, grid, radius, others)
+		if roomiest.is_finite():
+			return Vector3(roomiest.x, point.y, roomiest.z)
+	return Vector3(occ.viewer.x, point.y, occ.viewer.z)

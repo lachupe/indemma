@@ -4,12 +4,6 @@ extends RefCounted
 # The crowd on the floor: everyone's place, handed out group by group, and the spots the places taken so far leave
 # free. Moved out of room_occupants.gd as a group; the state stays on the RoomOccupants it is handed.
 
-## Gives everyone in `laid` (MUME's order, grouped by keyword) a place on the floor: first whoever
-## fights (fight_places()); then everyone who has a place keeps it while it is still free and on the
-## floor; then each group's newcomers take the free place nearest the group's own spot
-## (group_centre()), and the group's places are handed out left to right in MUME's order, so that
-## `2.orc` is the second orc from the left. Nobody is stood within reach of a corpse or of someone
-## else, a mount taking more room. Those the floor has no place left for stand in the rows ahead.
 static func lay_floor(occ: RoomOccupants, laid: Array[int]) -> void:
 	fit_pitch(occ, laid.size())
 	var taken: Array[Vector3] = []
@@ -34,7 +28,6 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int]) -> void:
 	for kind: String in occ._kind_centre.keys():
 		if not by_kind.has(kind):
 			occ._kind_centre.erase(kind)
-	# Whoever has a place keeps it while nothing else stands there.
 	for kind: String in occ._kind_order:
 		for value: Variant in by_kind.get(kind, []):
 			var id: int = int(value)
@@ -69,8 +62,6 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int]) -> void:
 			if occ._spot_of.has(id):
 				places.append(occ._spot_of[id])
 				continue
-			# A newcomer after all who stay is to their right, one before them all to their left, so that
-			# the group does not have to change places to keep MUME's order.
 			var prefer: int = 1 if not kept.is_empty() and index > last_kept else (-1 if not kept.is_empty() and index < first_kept else 0)
 			var room: float = RoomOccupantsFight.room_for(occ, id)
 			var spot: Vector3 = RoomOccupantsFloor.nearest_free(occ, centre, taken, room, prefer, kept.max() if prefer > 0 else (kept.min() if prefer < 0 else 0.0))
@@ -86,8 +77,6 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int]) -> void:
 			else:
 				occ._spot_of.erase(id)
 				left_over.append(id)
-	# Whoever the view has no place left for stands on the floor beside it (spare_spots()), on the place it had
-	# there while that is free; only where the floor has none either, in the rows.
 	var rows: Array[int] = []
 	var beside: Dictionary[int, Vector3] = {}
 	for id: int in left_over:
@@ -107,8 +96,24 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int]) -> void:
 		occ._spot_of[id] = spot
 		beside[id] = spot
 	occ._spare_of = beside
+	stand_in_rows(occ, rows, taken)
+
+static func stand_in_rows(occ: RoomOccupants, rows: Array[int], taken: Array[Vector3]) -> void:
+	var places: Dictionary[int, Vector3] = {}
+	var in_wells: Array[int] = []
 	for index: int in range(rows.size()):
-		occ._overflow[rows[index]] = RoomOccupants.row_of(index, rows.size())
+		var row: Vector3i = RoomOccupants.row_of(index, rows.size())
+		var at: Vector3 = occ.ordered_point(row.x, row.y, row.z)
+		places[rows[index]] = at
+		if RoomOccupantsFloor.in_well(occ, at):
+			in_wells.append(rows[index])
+		else:
+			taken.append(Vector3(at.x, at.z, occ.person_room()))
+	for id: int in in_wells:
+		var at: Vector3 = RoomOccupantsFloor.out_of_wells(occ, places[id], taken)
+		places[id] = at
+		taken.append(Vector3(at.x, at.z, occ.person_room()))
+	occ._overflow = places
 
 static func fit_pitch(occ: RoomOccupants, count: int) -> void:
 	if not occ.claim_pitch_count(count):
