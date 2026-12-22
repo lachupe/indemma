@@ -898,13 +898,17 @@ func settle_light(lighting: MapLighting) -> void:
 		lighting.advance(0.5)
 
 
+func rock_light(lighting: MapLighting) -> float:
+	return lighting.sun.light_energy if lighting.sun.light_cull_mask & RenderLayers.ROCK_LAYER else lighting.rock_sun.light_energy
+
+
 func day_strength_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var plain: float = float(MapLighting.SKIES[BakedRooms.OPEN]["sun"]) * RenderPath.sun_gain()
 	GraphicsSettings.set_live_atmosphere("enhanced")
 	lighting.refresh_lighting()
 	var clock := WorldClock.new()
 	lighting.bind(clock, null)
-	clock.set_preview(0.0, 0.0)
+	clock.set_preview(0.0, 1.0)
 	lighting.enter(catalogue, overlay, "31", true)
 	settle_light(lighting)
 	var night: float = lighting.sun.light_energy
@@ -914,11 +918,23 @@ func day_strength_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay
 	var day: float = lighting.sun.light_energy
 	var fill: float = lighting.environment.ambient_light_energy
 	check(day > plain * 1.2, "day: the enhanced sun at noon is stronger than the plain one: %.2f of %.2f" % [day, plain])
-	check(night < day * 0.5, "day: and midnight stays far below it: %.2f" % night)
 	lighting.hours = night_hours
 	lighting.enter(catalogue, overlay, "31", true)
 	check(absf(lighting.sun.light_energy - night) < 0.01,
 		"day: a relocation shows the hour's own strength in its first frame: %.3f of %.3f" % [lighting.sun.light_energy, night])
+	var clear_sky: Dictionary = lighting.mix.duplicate()
+	for dim: Array in [["a full moon", 0.0, 1.0, 0.0], ["dusk", 0.5, 0.0, 0.0], ["rain at noon", 1.0, 0.0, 0.8]]:
+		lighting.hours["daylight"] = dim[1]
+		lighting.hours["moon"] = dim[2]
+		lighting.mix["cloud"] = dim[3]
+		lighting.enter(catalogue, overlay, "31", true)
+		var own: float = float(lighting.current["sun"]) * RenderPath.sun_gain()
+		var own_fill: float = float(lighting.current["ambient"]) * lighting._ambient_scale \
+			* lerpf(MapLighting.ENHANCED_AMBIENT_DUSK, MapLighting.ENHANCED_AMBIENT_DAY, lighting._daylight)
+		check(own > 0.1 and absf(lighting.sun.light_energy - own) < 0.01 and absf(lighting.environment.ambient_light_energy - own_fill) < 0.01,
+			"day: %s takes nothing of the clear day's strength: %.2f of %.2f, fill %.2f of %.2f" % [dim[0], lighting.sun.light_energy, own,
+				lighting.environment.ambient_light_energy, own_fill])
+	lighting.mix = clear_sky
 	settle_light(lighting)
 	lighting.enter(catalogue, overlay, "30", true)
 	check(absf(lighting.sun.light_energy - day) < 0.01,
@@ -929,16 +945,20 @@ func day_strength_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay
 		lighting.enter(catalogue, overlay, str(way[1]))
 		var sun: float = lighting.sun.light_energy
 		var ambient: float = lighting.environment.ambient_light_energy
+		var rock: float = rock_light(lighting)
 		var sun_step: float = 0.0
+		var rock_step: float = 0.0
 		var fill_step: float = 0.0
 		for frame: int in range(120):
 			lighting.advance(1.0 / 60.0)
 			sun_step = maxf(sun_step, absf(lighting.sun.light_energy - sun))
+			rock_step = maxf(rock_step, absf(rock_light(lighting) - rock))
 			fill_step = maxf(fill_step, absf(lighting.environment.ambient_light_energy - ambient))
 			sun = lighting.sun.light_energy
+			rock = rock_light(lighting)
 			ambient = lighting.environment.ambient_light_energy
-		check(sun_step < day * 0.1 and fill_step < fill * 0.1,
-			"day: walking from %s to %s the light eases and never jumps: %.3f of %.2f, %.3f of %.2f" % [way[0], way[1], sun_step, day, fill_step, fill])
+		check(sun_step < day * 0.1 and rock_step < day * 0.1 and fill_step < fill * 0.1,
+			"day: walking from %s to %s the light eases and never jumps: sun %.3f and rock %.3f of %.2f, fill %.3f of %.2f" % [way[0], way[1], sun_step, rock_step, day, fill_step, fill])
 	lighting.bind(null, null)
 	clock.free()
 	GraphicsSettings.set_live_atmosphere("classic")

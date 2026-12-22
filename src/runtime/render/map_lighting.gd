@@ -311,8 +311,10 @@ const ENHANCED_SKY_SHARE_DAY: float = 0.45
 const ENHANCED_SKY_SHARE_NIGHT: float = 0.22
 const CLASSIC_LANTERN_COLOR := Color(1.0, 0.83, 0.60)
 const ENHANCED_LANTERN_COLOR := Color(1.0, 0.74, 0.42)
-const ENHANCED_SUN_DAY: float = 1.60
-const ENHANCED_AMBIENT_DAY: float = 0.90
+const ENHANCED_SUN_CLEAR: float = 1.60
+const ENHANCED_AMBIENT_DAY: float = 0.80
+const ENHANCED_AMBIENT_CLEAR: float = 0.90
+const CLEAR_DAY_FROM: float = 0.65
 const ENHANCED_AMBIENT_DUSK: float = 1.00
 const ENHANCED_LANTERN_BOOST: float = 1.55
 const ENHANCED_HAZE_AERIAL: float = 0.72
@@ -1045,7 +1047,8 @@ func apply() -> void:
 	var outside: float = _outside_sun
 	var rock: float = float(shown["sun"])
 	var split: bool = absf(outside - rock) > 0.02
-	var open_gain: float = lerpf(1.0, ENHANCED_SUN_DAY, _daylight) if atmosphere_enhanced else 1.0
+	var clear_day: float = smoothstep(CLEAR_DAY_FROM, 1.0, _daylight)
+	var open_gain: float = lerpf(1.0, ENHANCED_SUN_CLEAR, clear_day) if atmosphere_enhanced else 1.0
 	outside *= lerpf(1.0, open_gain, _outside_open)
 	rock *= lerpf(open_gain, 1.0, _under)
 	sun.light_energy = ((outside if split else rock) + FLASH_SUN * burst) * RenderPath.sun_gain()
@@ -1062,12 +1065,13 @@ func apply() -> void:
 	var up: Vector3 = Vector3.UP if absf(direction.y) < 0.98 else Vector3.FORWARD
 	sun.basis = Basis.looking_at(-direction, up)
 	shadow_for_height()
-	rock_sun.light_energy = rock if split and rock > 0.01 else 0.0
+	rock_sun.light_energy = rock * RenderPath.sun_gain() if split and rock > 0.01 else 0.0
 	rock_sun.light_color = sun.light_color
 	rock_sun.basis = sun.basis
 	apply_outside(outside if split else rock, open_gain)
 	environment.ambient_light_color = shown["ambient_color"]
-	var ambient_factor: float = lerpf(lerpf(ENHANCED_AMBIENT_DUSK, ENHANCED_AMBIENT_DAY, _daylight), 1.0, _under) if atmosphere_enhanced else 1.0
+	var open_fill: float = lerpf(lerpf(ENHANCED_AMBIENT_DUSK, ENHANCED_AMBIENT_DAY, _daylight), ENHANCED_AMBIENT_CLEAR, clear_day)
+	var ambient_factor: float = lerpf(open_fill, 1.0, _under) if atmosphere_enhanced else 1.0
 	environment.ambient_light_energy = float(shown["ambient"]) * _ambient_scale * ambient_factor + FLASH_AMBIENT * burst
 	environment.background_color = (shown["background"] as Color).lerp(SkyModel.FLASH_BACKGROUND, 0.5 * burst)
 	apply_land_light()
