@@ -510,6 +510,31 @@ class Step(unittest.TestCase):
         run_rooms(os.path.join(self.tmp, "cold.sqlite"), edit, project, os.path.join(self.tmp, "c", "rooms.json.gz"))
         self.assertEqual(self.bytes_of(os.path.join(self.tmp, "b", "rooms.json.gz")), self.bytes_of(os.path.join(self.tmp, "c", "rooms.json.gz")))
 
+    def test_a_room_off_the_map_leaves_when_every_room_is_asked(self):
+        more, less, project, plain = os.path.join(self.tmp, "more"), os.path.join(self.tmp, "less"), os.path.join(self.tmp, "project"), layout_views
+        write_map(more, edited())
+        write_map(less, BASE)
+        for cause in ("a changed area", "a changed head of the layout"):
+            with self.subTest(cause):
+                store = os.path.join(self.tmp, cause + ".sqlite")
+                run_rooms(store, more, project, os.path.join(self.tmp, cause, "a", "rooms.json.gz"))
+                views = plain
+                if cause == "a changed area":
+                    with open(os.path.join(project, "data/overlays/regions.json"), "w", encoding="utf-8") as handle:
+                        json.dump({"schema": 4, "world": "mume", "areas": {"Bree": {"region": "bree"}, "Moria": {"region": "eregion"}}}, handle)
+                else:
+                    views = lambda catalogue: dict(plain(catalogue), meta={"paths_drawn": False})  # noqa: E731
+                with mock.patch.dict(globals(), layout_views=views):
+                    counts = run_rooms(store, less, project, os.path.join(self.tmp, cause, "b", "rooms.json.gz"))
+                    run_rooms(os.path.join(self.tmp, cause + " cold.sqlite"), less, project, os.path.join(self.tmp, cause, "c", "rooms.json.gz"))
+                self.assertGreaterEqual(counts["woken"], len(BASE))
+                held = Store(store)
+                self.addCleanup(held.close)
+                for kind in (transform_rooms.OUTPUT, transform_rooms.READS, transform_rooms.ROW):
+                    self.assertNotIn("mume:110", held.reader().keys(kind))
+                for name in ("rooms.json.gz", "rooms.var"):
+                    self.assertEqual(self.bytes_of(os.path.join(self.tmp, cause, "b", name)), self.bytes_of(os.path.join(self.tmp, cause, "c", name)))
+
     def test_one_worker_and_twelve_make_the_same_bytes(self):
         base = os.path.join(self.tmp, "base")
         write_map(base, BASE)
