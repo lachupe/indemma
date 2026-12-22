@@ -6,6 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+verification: {"measurement": "the clocks of the land step's log (room planes, side_land, join, windows) in the next cold bake against 24, 42 and 118 seconds before, with the same bytes of every land file in a replay of the join"}
+topic_plan: "self"
+fast_check: "the Python tests of the touched modules"
+deep_check: "a replay of the join on a real case, then the next normal bake"
 ---
 
 # PERF.77 — Planes and faces: the whole-map passes after the tiles run per piece on the pool, not on one core
