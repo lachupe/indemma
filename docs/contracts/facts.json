@@ -5008,7 +5008,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "const (MAX_TREE_HEIGHT|LONE_TALL|BAND_TREES|BAND_TALLEST)\\b|\"tree_height\",\\s*\\[\\s*[\\d.]|\"tree_h\":|\"pines\",\\s*Vector2i\\([^)]*\\),\\s*Vector2\\(|spec\\.get\\(\"height\",\\s*\\[|Canopy\\.[A-Z]+:\\s*Vector2\\(\\s*[\\d.]",
+     "pattern": "\\b(MAX_TREE_HEIGHT|LONE_TALL|BAND_TREES(_[XY])?|BAND_TALLEST)\\b|\"tree_height\",\\s*\\[\\s*[\\d.]|\"tree_h\":|\"pines\",\\s*Vector2i\\([^)]*\\),\\s*Vector2\\(|spec\\.get\\(\"height\",\\s*\\[|Canopy\\.[A-Z]+:\\s*Vector2\\(\\s*[\\d.]",
      "allow": [],
      "known": [],
      "removed_by": "FIX.810",
@@ -5021,18 +5021,25 @@
       "\tvar tall: Array = patch.get(\"tree_height\", [9.5, 14.0])",
       "\tvar tall: Array = spec.get(\"height\", [5.0, 8.0])",
       "\"trees\": Vector2(3.6, 5.2), \"tree_h\": Vector2(5.0, 7.0),",
-      "[\"pine\", \"pines\", Vector2i(1, 2), Vector2(6.0, 9.0), \"green\"]"
+      "[\"pine\", \"pines\", Vector2i(1, 2), Vector2(6.0, 9.0), \"green\"]",
+      "constexpr double BAND_TALLEST = 3.6;",
+      "const double BAND_TREES_X = f32(3.6), BAND_TREES_Y = f32(5.4);"
      ]
     },
     {
-     "pattern": "\\btall: float = .*randf_range\\(\\s*[2-9]\\.\\d+,|draws\\.randf_range\\(\\s*[\\d.]|scale_for\\(kind, .*randf_range\\(\\s*[\\d.]|Vector3\\.ONE \\* rng\\.randf_range\\(\\s*[2-9]\\.\\d+,",
+     "pattern": "\\b(?:tall: float|double tall) = .*randf_range\\(\\s*(?:[2-9]|1\\d)(?:\\.\\d+)?,|\\b(?:height: float|double height) = .*randf_range\\(\\s*(?:[3-9]|1\\d)(?:\\.\\d+)?,|draws\\.randf_range\\(\\s*[\\d.]|scale_for\\(kind, .*randf_range\\(\\s*[\\d.]|stand_tall\\(.*randf_range\\(\\s*(?:[2-9]|1\\d)(?:\\.\\d+)?,|Vector3\\.ONE \\* rng\\.randf_range\\(\\s*(?:[2-9]|1\\d)(?:\\.\\d+)?,|\\b(?:minf|gmin)\\(height(?: \\* [\\d.]+)?,\\s*(?:[2-9]|1\\d)(?:\\.\\d+)?\\)|\\b(?:lerpf|glerp)\\(\\s*(?:[3-9]|1\\d)(?:\\.\\d+)?,\\s*(?:[3-9]|1\\d)(?:\\.\\d+)?,|size_of\\(entry, \"h\",.*,\\s*(?:[6-9]|1\\d)(?:\\.\\d+)?\\)",
      "paths": [
       "src/runtime/rooms/band_growth.gd",
+      "src/runtime/rooms/side_kind_bands.gd",
       "src/runtime/rooms/room_hedges.gd",
       "src/runtime/rooms/growth_barrier.gd",
+      "src/runtime/rooms/terrain_dressing.gd",
+      "src/runtime/world/forest_band.gd",
       "src/shared/rooms/terrain_placing.gd",
       "src/shared/rooms/side_dressing.gd",
-      "src/shared/rooms/canopy_stand.gd"
+      "src/shared/rooms/canopy_stand.gd",
+      "src/shared/rooms/feature_dressing.gd",
+      "native/band_body/src/*.cpp"
      ],
      "allow": [],
      "known": [],
@@ -5042,7 +5049,17 @@
       "\t\tvar tall: float = rng.randf_range(BAND_TREES.x, BAND_TREES.y) if rng.randf() < 0.75 else rng.randf_range(2.4, 3.4)",
       "\t\treturn draws.randf_range(3.0, 4.6) * tree_scale",
       "NatureKit.scale_for(kind, minf(rng.randf_range(3.0, 4.4), TerrainPlacing.MAX_TREE_HEIGHT)",
-      "Basis.from_scale(Vector3.ONE * rng.randf_range(3.5, 4.0)"
+      "Basis.from_scale(Vector3.ONE * rng.randf_range(3.5, 4.0)",
+      "\t\t\tvar height: float = size_of(entry, \"h\", 6.0, 3.0, 7.5)",
+      "\t\t\theight = minf(height * 1.2, 3.6)",
+      "\t\tvar height: float = lerpf(3.6, 5.4, rng.randf()) * tall",
+      "\t\tvar tall: float = minf(height, 7.5) * rng.randf_range(0.85, 1.1)",
+      "\t\tvar height: float = rng.randf_range(9.0, 13.0)",
+      "\t\tif TerrainPlacing.stand_tall(groups, site, kind, place, rng.randf_range(11.0, 14.0), yaw):",
+      "\t\tdouble tall = rng.randf_range(2.4, 3.3);",
+      "\t\tdouble tall = rng.randf() < 0.75 ? rng.randf_range(BAND_TREES_X, BAND_TREES_Y) : rng.randf_range(2.4, 3.4);",
+      "\t\t\theight = gmin(height * 1.2, 3.6);",
+      "\t\tdouble height = glerp(3.6, 5.4, rng.randf()) * tall;"
      ]
     },
     {
