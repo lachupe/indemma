@@ -1756,9 +1756,12 @@ def one_framed(faces):
     return len({str((face or {}).get("frame", "")) for face in faces.values()}) == 1
 
 
-def open_face(faces, walls):
+DOORWAY_LEAVES = ("plank", "kit", "timber_gate", "iron_gate", "portcullis", "field_gate", "palisade_gate", "curtain")
+
+
+def open_face(faces, walls, kind):
     covered = [f for f in sorted(faces) if faces[f].get("covered")]
-    if len(faces) != 2 or len(covered) != 1 or not one_framed(faces):
+    if kind not in DOORWAY_LEAVES or len(faces) != 2 or len(covered) != 1 or not one_framed(faces):
         return None
     shown = "b" if covered[0] == "a" else "a"
     face = faces[shown]
@@ -1766,11 +1769,11 @@ def open_face(faces, walls):
     return shown if hangs else None
 
 
-def leaf_owner(faces, walls, miniature_rooms):
+def leaf_owner(faces, walls, miniature_rooms, kind):
     owned = [f for f, face in sorted(faces.items()) if str((face or {}).get("room", "")) in miniature_rooms]
     if len(owned) == 1:
         return owned[0]
-    shown = open_face(faces, walls)
+    shown = open_face(faces, walls, kind)
     if shown:
         return shown
     kits = [f for f in sorted(faces) if walls[f] == "kit"]
@@ -1926,7 +1929,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         hinge = None
         if leaf_row(row):
             word = ((edges_by_key.get(key) or {}).get("door") or {}).get("face")
-            hinge = stretches.seat(walls, word, leaf_owner(faces, walls, miniature_rooms or {}))
+            hinge = stretches.seat(walls, word, leaf_owner(faces, walls, miniature_rooms or {}, row["leaf"]["kind"]))
             if walls[hinge] == "none":
                 unseated.append((key, hinge))
                 rec = recs.get(own[hinge] or "") or {}

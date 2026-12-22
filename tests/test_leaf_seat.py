@@ -85,15 +85,15 @@ class Seat(unittest.TestCase):
 class SeatOfAHalfHiddenDoor(unittest.TestCase):
     """FIX.1508: a leaf hangs once between two rooms of one frame, so a cover on that face left the room that sees the door an empty hole."""
 
-    def hinge(self, covered=(), wall_a=("kit_wall",), wall_b=("kit_wall",), minis=None, word="a", portal="", **face_b):
-        row = leaf_row()
+    def hinge(self, covered=(), wall_a=("kit_wall",), wall_b=("kit_wall",), minis=None, word="a", portal="", leaf="field_gate", **face_b):
+        row = leaf_row(leaf=leaf)
         for f in "ab":
             row["faces"][f].update(covered=f in covered, secret=f in covered)
         row["faces"]["b"].update(face_b)
         sides = {k: {"blocker": sk.KIT, "family": "worked"} for k in ("a:east|", "b:west|")}
         held = {"a:east|": "model"} if portal == "a" else {"b:west|": "model"} if portal == "b" else {}
         pieces = {k: list(roles) for k, roles in (("a:east|", wall_a), ("b:west|", wall_b)) if roles and k not in held}
-        edge = dict(door_way(face=word), portal={"space": "space:hut"} if portal else {})
+        edge = dict(door_way(leaf, word), portal={"space": "space:hut"} if portal else {})
         answers, unseated, _ = walls(passes(pieces=pieces, sides=sides, held=held), {KEY: row}, {KEY: edge}, miniature_rooms=minis)
         self.assertEqual(unseated, [])
         return answers[KEY]["hinge"]
@@ -102,6 +102,17 @@ class SeatOfAHalfHiddenDoor(unittest.TestCase):
         for word in "ab":
             self.assertEqual(self.hinge("a", word=word), "b")
             self.assertEqual(self.hinge("b", word=word), "a")
+
+    def test_a_leaf_that_stays_in_its_doorway_moves_to_the_open_face(self):
+        for leaf in ("plank", "kit", "timber_gate", "iron_gate", "portcullis", "field_gate", "palisade_gate", "curtain"):
+            with self.subTest(leaf=leaf):
+                self.assertEqual((self.hinge("a", leaf=leaf), self.hinge("b", word="b", leaf=leaf)), ("b", "a"))
+
+    def test_a_leaf_drawn_into_both_rooms_keeps_its_seat(self):
+        """The stopgap of FIX.1508 until FIX.1513: on the open face these would stand in the room the door is secret from."""
+        for leaf in ("cloth", "furniture", "boulder", "heap", "slab", "plug", "thicket", "branches", "burrow", "inlay", "rockdoor"):
+            with self.subTest(leaf=leaf):
+                self.assertEqual((self.hinge("a", leaf=leaf), self.hinge("b", word="b", leaf=leaf)), ("a", "b"))
 
     def test_both_covered_or_none_keeps_the_doors_word(self):
         for covered in ("", "ab"):
