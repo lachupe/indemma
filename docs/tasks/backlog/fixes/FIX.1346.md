@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Crown dots"
+owner: "Graphics"
 verification: {"visual": "No dot grid in Mirkwood, still and moving"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "graphics_settings_smoke"
 deep_check: "Forest pictures and a slow sweep at 100 and 75 percent"
-stage: "in-progress"
-branch: "fix/crown-dots-1346"
-worktree: "mume3d-crown1346"
-assignment: {"session": "3b786bc1-5468-50ca-bf93-782cf7ba770d", "name": "Crown dots", "machine": "archalpha", "worktree": "mume3d-crown1346", "branch": "fix/crown-dots-1346", "started": "2026-12-21T23:04:16Z"}
-implementers: ["3b786bc1-5468-50ca-bf93-782cf7ba770d", "Crown dots"]
 review: {"reviewer": "Crown review 2026-12-22", "model": "opus", "day": "2026-12-22", "sha": "81b788b1ad", "verdict": "land", "check": ["shader_compile_smoke", "foliage_clear_rules_smoke", "closer_sight_smoke"], "remaining": "Not looked at: a climb, Mobile. Trunks, walls and props keep the old pattern in the sight cone.", "source": "<storage>/topics/bree-finish/crown-review.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-782cf7ba770d", "Crown dots", "Graphics"]
+stage: "handed-over"
+branch: "fix/crown-dots-1346@41d0abe10a"
+worktree: "mume3d-daylight712"
+stage_note: "Gate passed on 41d0abe10a, crown smokes passed on the merged tip. Trunks, walls and props with the old pattern: FIX.1489."
+assignment: {"session": "20fc4e28-ddee-4260-b159-8c08b483f308", "name": "Graphics", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-daylight712", "branch": "fix/crown-dots-1346@41d0abe10a", "started": "2026-12-22T09:04:34Z"}
 ---
 
 # FIX.1346 — Opened tree crowns show as a dot grid in forests instead of fading out
