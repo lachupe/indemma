@@ -141,8 +141,12 @@ func masked(told: Dictionary) -> Dictionary:
 				found = true
 	if not found:
 		return told
-	var clean: Variant = JSON.parse_string(text)
+	var clean: Variant = parsed(text)
 	return clean if clean is Dictionary else failed("the answer held a secret and could not be cleaned")
+
+static func parsed(text: String) -> Variant:
+	var json := JSON.new()
+	return json.data if json.parse(text) == OK else null
 
 static func replaced(text: String, secret: String, instead: String) -> String:
 	if instead == PASS_PHRASE:
@@ -210,14 +214,12 @@ func save(label: String) -> Dictionary:
 	var lines: PackedStringArray = []
 	for entry: Dictionary in kept:
 		lines.append(JSON.stringify(entry))
-	var parts: Dictionary[String, String] = {"wire.jsonl": "\n".join(lines) + "\n"}
+	var wrong: Error = AtomicFile.write_text(folder.path_join("wire.jsonl"), "\n".join(lines) + "\n")
 	for word: String in ["about", "state", "errors", "frames", "dialogs"]:
-		parts[word + ".json"] = JSON.stringify(await ask(word), "\t")
-	for file: String in parts:
-		var out: FileAccess = FileAccess.open(folder.path_join(file), FileAccess.WRITE)
-		if out == null:
-			return failed("%s cannot be written (error %d)" % [file, FileAccess.get_open_error()])
-		out.store_string(parts[file])
+		if wrong == OK:
+			wrong = JsonFile.write(folder.path_join(word + ".json"), await ask(word), JsonFile.Style.TAB)
+	if wrong != OK:
+		return failed("the moment cannot be written (error %d)" % wrong)
 	return {"saved": ProjectSettings.globalize_path(folder), "entries": kept.size()}
 
 func state() -> Dictionary:

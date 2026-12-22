@@ -106,9 +106,8 @@ func _process(delta: float) -> void:
 func look_for_a_call() -> void:
 	if not FileAccess.file_exists(join_file):
 		return
-	var call_text: String = FileAccess.get_file_as_string(join_file)
+	var asked: Variant = JsonFile.read_quiet(join_file)
 	DirAccess.remove_absolute(join_file)
-	var asked: Variant = JSON.parse_string(call_text)
 	if asked is Dictionary:
 		var fields: Dictionary = asked
 		dial(int(str(fields.get("port", "0"))), str(fields.get("token", "")))
@@ -164,7 +163,7 @@ func listen() -> bool:
 		received.append_array(bytes)
 	var end: int = received.find(10)
 	while end >= 0:
-		var ask: Variant = JSON.parse_string(received.slice(0, end).get_string_from_utf8())
+		var ask: Variant = Inspector.parsed(received.slice(0, end).get_string_from_utf8())
 		received = received.slice(end + 1)
 		if ask is Dictionary:
 			var fields: Dictionary = ask

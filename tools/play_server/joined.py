@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 
@@ -26,10 +27,8 @@ def call(port, token):
 
 def take_back():
     for folder in folders():
-        try:
+        with contextlib.suppress(FileNotFoundError):
             os.remove(os.path.join(folder, "join.json"))
-        except FileNotFoundError:
-            pass
 
 
 class Joined:
