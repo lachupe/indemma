@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
+from pathlib import Path
 
 from bake.inputs import folk
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
@@ -51,10 +53,11 @@ class Measures:
     jetty: tuple[Fraction, Fraction] | None = None
     joist: tuple[Fraction, Fraction, Fraction] = (q(1), q("0.25"), q("0.2"))
     bracket: tuple[Fraction, Fraction] = (q(4), q("0.2"))
+    between: Fraction | None = None
 
     @property
     def surround_gap(self) -> Fraction:
-        return self.corner
+        return self.between or self.corner
 
 
 TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), proud=q("0.3"), column=q("1.3"),
@@ -62,10 +65,10 @@ TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), proud=q
                         course=q("0.5"), riser=q("0.25"), tread=q("0.35"), plinth=q("0.3"), header=q("0.4"),
                         lean_min_pitch=10.0, roof=RoofStandIn(verge=q("0.5"),
                                                               owner="roof.numbers"), trim=q("0.3"), face=q("0.4"),
-                        jetty=(q("0.3"), q("0.6")))
-DWARVEN_HALL = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), trim=None, face=None, jetty=None)
+                        jetty=(q("0.3"), q("0.6")), between=q("0.5"))
+DWARVEN_HALL = replace(TIMBER_HOUSE, between=None, corner=TIMBER_HOUSE.wall_depth, proud=q(0), trim=None, face=None, jetty=None)
 CASTLE_WALL = replace(DWARVEN_HALL)
-NARROW_HOUSE = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), column=TIMBER_HOUSE.wall_depth,
+NARROW_HOUSE = replace(TIMBER_HOUSE, between=None, corner=TIMBER_HOUSE.wall_depth, proud=q(0), column=TIMBER_HOUSE.wall_depth,
                        plot=(q(5), q(8)), trim=q("0.3"), face=q("0.3"))
 DEFAULT_FAMILY = "timber_house"
 NARROW_FAMILY = "narrow_house"
@@ -101,6 +104,7 @@ FORM_PITCH: dict[str, float] = {"gable": 50.0, "low": 20.0, "mono": 22.0, "flat"
 DEFAULT_COVERING = "shingle"
 WALK_PITCH = 25.0
 ROOF_PARAPET = STOREY / 4
+PARAPET_BACK = q("0.01")
 ROOF_ENDS = ("gable", "half", "hip")
 HALF_HIP_KNEE = 0.6
 SOFFIT_BOARD = q("0.05")
@@ -118,8 +122,8 @@ PAINTS: dict[str, str] = {
     "grime": "4e4842", "weathered": "7c7264", "white": "e8e4da", "dark_timber": "32241a",
     "terracotta": "a85640", "warm_grey": "8a857c", "sage": "8c9e7e", "warm_cream": "dfd2b8",
 }
+PAINTS.update(json.loads((Path(__file__).resolve().parents[2] / "data" / "house_kit" / "bree_looks.json").read_text(encoding="utf-8"))["paints"])
 FACE_RELIEF = 0.04
-FACE_BEAM = 0.16
 
 
 def pitch_range(form: str, covering: str) -> tuple[float, float] | None:
@@ -303,8 +307,8 @@ MATERIALS: dict[str, str] = {
     "vault_rib": "stone", "vault_block": "stone", "slab_ceiling": "stone", "corbel_course": "stone",
     "vault_web": "stone", "flagstones": "stone", "stone_step": "stone",
     "stair_landing": "stone", "stair_arch": "stone",
-    "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "sill_beam": "timber", "joist_end": "timber", "jetty_bracket": "timber", "soffit": "plank", "hatch": "plank",
-    "stud": "timber", "top_rail": "timber", "brace": "timber", "shutter": "shutter", "mullion": "timber", "window_board": "plank", "window_pane": "glass",
+    "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "sill_beam": "timber", "storey_course": "plaster", "joist_end": "timber", "joist_head": "timber", "jetty_bracket": "timber", "soffit": "plank", "hatch": "plank",
+    "stud": "timber", "top_rail": "timber", "mid_rail": "timber", "brace": "timber", "shutter": "shutter", "mullion": "timber", "window_board": "plank", "window_pane": "glass",
     "dormer_wall": "plaster", "dormer_roof": "shingle", "dormer_window": "glass", "gable_beam": "timber", "gable_post": "timber", "bargeboard": "timber",
     "window_sill": "stone", "window_hood": "timber", "portcullis": "iron", "chimney_pot": "red_brick", "thatch_eave": "thatch", "thatch_ridge": "thatch",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",

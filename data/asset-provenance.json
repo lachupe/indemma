@@ -32783,6 +32783,24 @@
 					"sha256": "a9e2524f7f2eb1b4daba9174e0999e5fac6d5cd92e6f2aaff8a5ad4d9ca0b6fa"
 				}
 			]
+		},
+		{
+			"id": "house-parts",
+			"name": "House kit parts",
+			"author": "modelled by the project with tools/blender/house_parts.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-21",
+			"notes": [
+				"Geometry, coordinates and vertex shade only, no picture. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/house_parts.py -- --out assets/house_parts",
+				"The user, 2026-12-21, on parts modelled in Blender: \"YES, please. At least as standins, this for sure works better then procedural parts.\""
+			]
 		}
 	],
 	"_staged": {

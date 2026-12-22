@@ -189,6 +189,8 @@ func resolve(candidates: Dictionary) -> Dictionary:
 			var finish := TypedRead.dict(plan, "finish").merged(lining, true)
 			var offsets := TypedRead.arr(plan, "offsets")
 			if offsets.size() == members.size():
+				finish["plan"] = plan
+				finish["offset"] = offsets[members.find(room)]
 				finish["windows"] = ground_windows(plan, TypedRead.arr_of(offsets[members.find(room)]))
 			finishes[room] = finish
 			if height > 0.0:

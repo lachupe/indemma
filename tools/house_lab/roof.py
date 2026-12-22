@@ -4,6 +4,7 @@ import math
 from dataclasses import dataclass, field
 from fractions import Fraction
 
+from tools.house_lab import framing as F
 from tools.house_lab import hull as H
 from tools.house_lab import parts as P
 from tools.house_lab.footprint import EPS, Room
@@ -327,6 +328,13 @@ class RoofBuilder:
                         H.column(poly, plane, [(plane[0] + up, plane[1], plane[2])]), storey=storey, group="lid",
                         material=self.cover.material)
 
+    def within_parapet(self, r: Range, poly: list) -> list:
+        if self.form != "flat":
+            return poly
+        (u0, u1), back = self.extent(r), float(P.PARAPET_BACK)
+        inside = [self.frame.uv(x, z) for x, z in poly]
+        return [self.frame.xz(min(max(u, u0 + back), u1 - back), min(max(v, float(r.v0) + back), float(r.v1) - back)) for u, v in inside]
+
     def field_row(self, key: str, r: Range, poly: list, frame: Frame, plane: tuple, ridge: float, ridge_y: float,
                   tan: float, kind: str, edge_at: float, seat: float) -> dict:
         poly = [(round(x, 6), round(z, 6)) for x, z in poly]
@@ -358,7 +366,7 @@ class RoofBuilder:
                 if not poly:
                     continue
                 key = f"roof/{r.key}/{'s' if side > 0 else 'n'}-{a:g}-{c:g}"
-                self.plates.append((key, poly, plane, storey, dict(source, side=side, edge=kind)))
+                self.plates.append((key, self.within_parapet(r, poly), plane, storey, dict(source, side=side, edge=kind)))
                 self.fields.append(self.field_row(key, r, poly, self.frame, plane, vr, hr, tan, kind, edge, r.top))
         cross = Frame("z" if self.frame.axis == "x" else "x")
         for idx in (0, 1):
@@ -420,12 +428,19 @@ class RoofBuilder:
                 step = self.gable_step(r, idx)
                 outer = u - inward * step
                 band = sorted((outer, outer + inward * float(P.WALL_DEPTH)))
-                self.b.add_hull(key, "gable", "cutaway", "roof", {"rule": "gable closes the end", "range": r.key},
-                                H.column(self.poly(band[0], band[1], float(r.v0), float(r.v1)), (r.top, 0.0, 0.0),
-                                         list(planes.values())), storey=storey, group="lid", material=self.wall_material(r))
-                if (self.b.m.trim is not None and r.kind == "gable" and self.end(r, idx) == "gable"
-                        and self.fixture.face.pattern in ("posts", "braces", "cross") and not self.flush("u", idx, u)):
-                    self.frame_gable(r, idx, outer, inward, vr, hr, span, rise, storey)
+                window = self.gable_window(r, idx, hr)
+                v0, v1 = float(r.v0), float(r.v1)
+                parts = [("", v0, v1, r.top, None)] if window is None else [
+                    ("", v0, vr + window.start, r.top, None), ("/right", vr + window.end, v1, r.top, None),
+                    ("/below", vr + window.start, vr + window.end, r.top, window.sill),
+                    ("/above", vr + window.start, vr + window.end, window.head, None)]
+                for tail, a, c, floor, lid in parts:
+                    self.b.add_hull(key + tail, "gable", "cutaway", "roof", {"rule": "gable closes the end", "range": r.key},
+                                    H.column(self.poly(band[0], band[1], a, c), (floor, 0.0, 0.0),
+                                             [(lid, 0.0, 0.0)] if lid is not None else list(planes.values())), storey=storey, group="lid",
+                                    material=self.wall_material(r))
+                if F.framed(self.b) and r.kind == "gable" and self.end(r, idx) != "hip" and not self.flush("u", idx, u):
+                    self.frame_gable(r, idx, outer, inward, vr, hr, window, storey)
                 x, z = self.frame.xz(u, float(r.v0) + span / 2)
                 self.gables.append({"key": key, "range": r.key, "line": "u", "at": u, "base": r.top,
                                     "rise": rise if self.end(r, idx) == "gable" else self.knee(r, idx, hr),
@@ -579,6 +594,8 @@ class RoofBuilder:
         storey = f["height"] - 1
         self.b.sockets.append({"key": "roof/chimney", "purpose": "chimney", "at": self.b.world(x, roof_y, z),
                                "source": {"rule": "chimney socket on the roof field", "field": f["key"]}})
+        self.b.add("roof/chimney/anchor", "chimney_foot", "anchor", "anchor", "roof", {"rule": "the chimney leaves the roof here"},
+                   (x, roof_y, z), (0.0, 0.0, 0.0), storey=storey)
         self.b.add("roof/chimney", "chimney", "box", "cutaway", "roof", {"rule": "chimney stands on its socket",
                    "socket": "roof/chimney"}, (x, (low + high) / 2, z), (1.2, high - low, 1.2), storey=storey,
                    group="lid", parent=f["key"])
@@ -587,44 +604,46 @@ class RoofBuilder:
         self.b.add("roof/chimney/pot", "chimney_pot", "cylinder", "detail", "roof", {"rule": "clay pot on the chimney"},
                    (x, high + 0.52, z), (0.45, 0.64, 0.45), storey=storey, group="lid", parent="roof/chimney")
 
-    def frame_gable(self, r: Range, idx: int, outer: float, inward: int, vr: float, hr: float, span: float, rise: float,
+    def gable_face(self, u: float, v: float, inward: int) -> F.Plane:
+        x, z = self.frame.xz(u, v)
+        x2, z2 = self.frame.xz(u - inward, v)
+        return F.Plane((x, z), math.degrees(math.atan2(x2 - x, z2 - z)) % 360)
+
+    def gable_window(self, r: Range, idx: int, hr: float) -> F.Gap | None:
+        if not (F.framed(self.b) and self.fixture.face.windows and r.kind == "gable" and self.end(r, idx) != "hip" and r.ends[idx] == "free"):
+            return None
+        if self.flush("u", idx, r.u0 if idx == 0 else r.u1) or hr - r.top < 5.0:
+            return None
+        return F.Gap(-0.5, 0.5, r.top + 1.0, r.top + 2.3)
+
+    def frame_gable(self, r: Range, idx: int, outer: float, inward: int, vr: float, hr: float, window: F.Gap | None,
                     storey: int) -> None:
-        if rise < 1.2 or span < 3.0:
+        half, knee = float(r.v1 - r.v0) / 2, self.knee(r, idx, hr)
+        if hr - r.top < 1.2 or half < 1.5:
             return
-        beam = P.FACE_BEAM
-        relief = P.FACE_RELIEF
-        face_u = outer - inward * relief / 2
-        fcol = self.b.frame_colour()
-        src = {"rule": "timber framing on the gable end", "range": r.key}
-        mid_y = r.top + rise * 0.45
-        collar_span = max(0.0, span * 0.55 - 0.2)
-        tag = "lo" if idx == 0 else "hi"
-        if collar_span > 0.6:
-            cx, cz = self.frame.xz(face_u, vr)
-            self.b.add(f"roof/{r.key}/gable-{tag}/collar", "gable_beam", "box", "detail", "roof", src,
-                       (cx, mid_y, cz), (relief, beam, collar_span), yaw=self.frame.turn, storey=storey,
-                       group="lid", colour=fcol)
-        king_h = hr - mid_y - 0.15
-        if king_h > 0.4:
-            cx, cz = self.frame.xz(face_u, vr)
-            self.b.add(f"roof/{r.key}/gable-{tag}/king", "gable_post", "box", "detail", "roof", src,
-                       (cx, mid_y + king_h / 2, cz), (relief, king_h, beam), yaw=self.frame.turn, storey=storey,
-                       group="lid", colour=fcol)
-        if span >= 6.0:
-            low_h = mid_y - r.top
-            for k, dv in enumerate((-span * 0.22, span * 0.22)):
-                cx, cz = self.frame.xz(face_u, vr + dv)
-                self.b.add(f"roof/{r.key}/gable-{tag}/stud-{k}", "gable_post", "box", "detail", "roof", src,
-                           (cx, r.top + low_h / 2, cz), (relief, low_h, beam), yaw=self.frame.turn, storey=storey,
-                           group="lid", colour=fcol)
-        half = span / 2
-        slope_len = math.hypot(half, rise)
-        slope_ang = math.degrees(math.atan2(rise, half))
-        for k, s in enumerate((-1, 1)):
-            cx, cz = self.frame.xz(face_u, vr + s * half / 2)
-            self.b.add(f"roof/{r.key}/gable-{tag}/barge-{k}", "bargeboard", "box", "detail", "roof", src,
-                       (cx, r.top + rise / 2, cz), (relief, beam * 1.1, max(0.2, slope_len - 0.55)), yaw=self.frame.turn,
-                       pitch=s * slope_ang, storey=storey, group="lid", colour=fcol)
+        face = self.gable_face(outer, vr, inward)
+        key = f"roof/{r.key}/gable-{'lo' if idx == 0 else 'hi'}"
+        side = self.frame.name(("u", idx))
+        alone = bool(self.gable_step(r, idx)) or F.sill_top(self.b, r.top - float(P.STOREY), r.top) is None or any(word == side for word, _, _ in self.fixture.touch)
+        members = F.gable(half, r.top, hr, r.top + knee if knee else hr, window, alone, self.fixture.face.pattern)
+        F.lay(self.b, face, key, members, {"rule": "timber framing on the gable end", "range": r.key}, storey, "roof", "lid")
+        if window is None:
+            return
+        source = {"rule": "a window lights the roof", "range": r.key}
+        x, z = F.point(face, 0.0, 0.0)
+        self.b.add(f"{key}/window/anchor", "window", "anchor", "anchor", "roof", source, (x, r.top, z), (4.0, 0.0, 0.0), face.yaw,
+                   storey=storey, group="lid")
+        trim, col = 0.2, self.b.frame_colour()
+        for name, t0, t1, y0, y1 in (("lintel", window.start, window.end, window.head, window.head + trim),
+                                     ("sill", window.start, window.end, window.sill - trim, window.sill),
+                                     ("jamb-left", window.start - trim, window.start, window.sill - trim, window.head + trim),
+                                     ("jamb-right", window.end, window.end + trim, window.sill - trim, window.head + trim)):
+            x, z = F.point(face, (t0 + t1) / 2, -0.05)
+            self.b.add(f"{key}/window/{name}", "window", "box", "detail", "roof", source, (x, (y0 + y1) / 2, z), (t1 - t0, y1 - y0, 0.3),
+                       face.yaw, storey=storey, group="lid", colour=col)
+        x, z = F.point(face, 0.0, -0.2)
+        self.b.add(f"{key}/window/glass", "blind_glass", "box", "detail", "roof", source, (x, (window.sill + window.head) / 2, z),
+                   (window.end - window.start, window.head - window.sill, 0.1), face.yaw, storey=storey, group="lid")
 
     def place_dormers(self) -> None:
         want = min(self.fixture.dormers, 2)

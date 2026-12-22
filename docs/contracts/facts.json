@@ -11608,7 +11608,7 @@
    "sees": "what hangs over a room seen from inside it and where it ends: its kind (rock, cut, hewn vault, vault, timber, the dark when out of sight), its edge, lift and rise under the room over it, its sides (a wall, open into a neighbour's ceiling, or a mouth onto nothing roofed), and at every mouth a face up from the ceiling's edge over the whole side outside a way's opening, the flat dark too (FIX.1019: Durin's Chimney's dark and The Endless Stair's vault hung over their open sides); the ceiling follows the room's floor lift",
    "stage": "game: room build",
    "owner": "src/runtime/rooms/room_ceiling.gd:plan_for",
-   "record": "",
+   "record": "data/house_kit/ceilings.json (the words that say stone or boards over a roofed room)",
    "readers": [
     "src/runtime/rooms/room_sides.gd",
     "src/runtime/rooms/map_room_view.gd"
@@ -13897,6 +13897,25 @@
    "drawn_check": "tests/house_lab_looks_smoke.gd fills every lab town house in look c: every mesh has a material and every mark names its rule with a positive size",
    "ticket": "FEAT.633 slice 19",
    "state": "open"
+  },
+  {
+   "id": "building.kit_part_mesh",
+   "sees": "which authored mesh stands at a house plan's window, door, beam, post, shutter, leaf and chimney, how far it stretches and which rows of the plan it replaces; a slot with no fitting file keeps the plan's boxes",
+   "stage": "drawing",
+   "owner": "src/runtime/houses/house_kit_parts.gd:fill",
+   "record": "data/house_kit/parts.json",
+   "readers": [
+    "src/runtime/houses/house_kit_crown.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_house_parts.py",
+    "tests/house_parts_smoke.gd"
+   ],
+   "drawn_check": "tests/house_parts_smoke.gd fills a window bay, a chimney and a stud: the mesh surrounds the clear opening, only its own boxes give way, a bay with an unknown row and a miniature keep theirs",
+   "ticket": "FEAT.633",
+   "state": "settled"
   },
   {
    "id": "lab.house_adjacency",
