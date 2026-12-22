@@ -89,3 +89,7 @@ Next action: the rest of the per-key reader only if a measured start still shows
 The first layout change merged in `08b2228942`. Measure layout memory after the heap work in PERF.2 before deciding which remaining tables to read by key.
 
 2026-12-17 audit: still open; only the story table left the layout (slice 1, merged 08b2228942); frames, places, doors etc. are still decoded whole in BakedLayout.fill(), so the acceptance is not met.
+
+## Neighbours of a side, 2026-12-22
+
+MapLayout.beside() works a side's neighbours out on every call: about 31 calls and 0.33 ms a room built, the largest share of all timed map reads. Evidence: 2,997 rooms built with every read timed, 2026-12-11 (<storage>/perf/tiles-1210/s6c/probe2-4.log, BuildClock): room table reads (catalogue.field, exits_of) 0.15 to 0.21 % of the build time, layout reads (beside, cell_of, frame_of) 2.6 to 2.8 %, the ground piece 70 to 71 %. Only the wrapped accessors are timed, direct reads of rooms[...] are not. As a packed list by ADR 0453's rules (a range a side) it becomes an array read. This is where faster map reads help the building of rooms most.
