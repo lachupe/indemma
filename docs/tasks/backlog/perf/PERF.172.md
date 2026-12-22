@@ -41,3 +41,7 @@ Implemented: nothing
 Validation: none
 Next action: check the calculation against `draw_reach.gd`'s threshold per preset (Laptop uses 6 pixels), then design
 Blockers / unverified: the finding itself is not measured
+
+## Lost levels, 2026-12-22
+
+The Vegetation session's read-only check (<storage>/topics/vegetation-1221/lost-levels.md, from code and lods.jsonl, no game run): with_levels() does not recognise the importer's levels and replaces them, by calculation as light or lighter from 60 m on except for rocks on Balanced. The larger gap is meshes with no level at any distance: 34 of 68 houses, icons and hobbit holes (several surfaces), everything draped to the ground, room wall slices, gate and palisade leaves, ships, cave-shell formations, towers and roofs made in code. How many are drawn, and how far off, is not counted: count that first. PERF.65 covers part of the same meshes.
