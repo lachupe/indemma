@@ -46,6 +46,7 @@ func run() -> void:
 	macros_never_rough()
 	footprints_still_refuse()
 	editor_and_shell()
+	pier_over_its_water()
 	for path: String in scratch:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -54,8 +55,8 @@ func run() -> void:
 
 # --- A fresh map, overlay and ops (as lift_put_smoke's) --------------------------------------------------------------
 
-func fresh(rough: bool) -> Dictionary:
-	var map: MapCatalogue = made_up_catalogue(ROOMS)
+func fresh(rough: bool, rooms: Dictionary = ROOMS) -> Dictionary:
+	var map: MapCatalogue = made_up_catalogue(rooms)
 	var edited: String = scratch_file({"schema": 3, "world": "mume", "rooms": {}, "spaces": {}})
 	var overlay := MapOverlay.new()
 	var files: Array[String] = [edited]
@@ -199,3 +200,20 @@ func editor_and_shell() -> void:
 	tool.ops = world["ops"]
 	var open: Dictionary = tool.run(PackedStringArray(["clashes"]), PackedStringArray(["--json"]))
 	check(int(open["code"]) == GeoTool.REFUSED and "mume:1031" in str(open["out"]), "geo clashes is refused while one stands, the rooms by key: %s %s" % [open["code"], open["out"]])
+
+const PIER_ROOMS: Dictionary = {
+	"50": {"cell": Vector3i(0, 0, 0), "name": "Shallows", "terrain": "WATER", "exits": {}},
+	"51": {"cell": Vector3i(5, 0, 0), "name": "Pier", "terrain": "CITY", "exits": {"down": "50"}},
+	"52": {"cell": Vector3i(8, 0, 0), "name": "Shed", "terrain": "CITY", "exits": {}},
+}
+
+func pier_over_its_water() -> void:
+	for given: Array in [["51", [1.0, 0.5], ""], ["51", [1.0, 1.0], "50 51"], ["52", [1.0, 0.5], "50 52"]]:
+		var room: String = given[0]
+		var size: Array = given[1]
+		var world: Dictionary = fresh(true, PIER_ROOMS)
+		var overlay: MapOverlay = world["overlay"]
+		var at: Array = [0.0, (float(size[1]) - 1.0) * 0.5, 0.0]
+		overlay.data["rooms"][room] = {"position": {"at": at, "origin": "hand"}, "size": {"cells": size, "origin": "hand"}}
+		relayout(world)
+		check(pairs(world["ops"]) == str(given[2]), "%s of %s on the shallows clashes as '%s': '%s'" % [room, size, given[2], pairs(world["ops"])])

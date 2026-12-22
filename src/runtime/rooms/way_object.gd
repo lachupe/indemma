@@ -356,7 +356,7 @@ static func seats(row_in: Dictionary) -> Array[String]:
 		var seated: Array[String] = []
 		for f: String in faces:
 			var frame := TypedRead.text(TypedRead.dict(faces, f), "frame")
-			if draws_face(row_in, f) and not frame in seated:
+			if draws_face(row_in, f) and not leafless(row_in, f) and not frame in seated:
 				seated.append(frame)
 				out.append(f)
 		return out
@@ -365,9 +365,12 @@ static func seats(row_in: Dictionary) -> Array[String]:
 		return out
 	var drawn_in: String = str((faces[hinge] as Dictionary).get("frame", ""))
 	for f: String in faces:
-		if f == hinge or str((faces[f] as Dictionary).get("frame", "")) != drawn_in:
+		if not leafless(row_in, f) and (f == hinge or str((faces[f] as Dictionary).get("frame", "")) != drawn_in):
 			out.append(f)
 	return out
+
+static func leafless(row_in: Dictionary, f: String) -> bool:
+	return TypedRead.flag(TypedRead.dict(TypedRead.dict(row_in, "faces"), f), "leafless")
 
 static func hinge_of(row_in: Dictionary) -> String:
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}

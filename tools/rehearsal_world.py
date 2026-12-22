@@ -17,14 +17,14 @@ import time
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT)
 
-from bake.shared import paths  # noqa: E402
+from bake.shared import hand_layer_files, paths  # noqa: E402
 
 OWN = ("bake", "data", "tools")
 UNREAD = ("docs", "tests")
 SHELL = ("PATH", "HOME", "USER", "LOGNAME", "LANG", "LANGUAGE", "TZ")
 LAID = ("data/map", "data/world", "data/overlays")
 WORLD_KEPT = ("rule_settings.json",)
-WORLD_EMPTIED = ("features.json.gz", "features_hand.json", "massifs.json", "mouths_hand.json", "terrain_facts_hand.json", "map_lineage.json")
+WORLD_EMPTIED = ("features.json.gz", "features_hand.json", "massifs.json", "mouths_hand.json", hand_layer_files.LAYERS["facts"][0], "map_lineage.json")
 VALE, HOLLOW = "the Made-up Vale", "the Made-up Hollow"
 HEIGHTS = "made-up-heights"
 CAVE, HOUSE, TREE = "space:made-up-hollow", "space:a-cosy-kitchen", "space:a-stand-of-oaks"
@@ -258,7 +258,8 @@ def massifs():
                                       "made": "2026-12-22"}]}
 
 
-LAID_DOWN = {"data/world/bake.json": recipe, "data/world/pandora_areas.json": areas, "data/overlays/massifs.json": massifs, "data/overlays/heights_hand.json": heights,
+LAID_DOWN = {"data/world/bake.json": recipe, "data/world/pandora_areas.json": areas, "data/overlays/massifs.json": massifs,
+             os.path.relpath(hand_layer_files.path_of("heights"), PROJECT): heights,
              "data/count_bands.json": bands, "data/cave_shell_waves.json": shell_waves, "data/cave_shell_pilot.json": shell_hand}
 
 

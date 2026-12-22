@@ -93,10 +93,13 @@ class Declared(unittest.TestCase):
                 if producer != step_folders.DATA:
                     self.assertLess(steps.index(producer), steps.index(tag), "step %s reads %s before step %s writes it" % (tag, name, producer))
 
-    def test_the_manifest_step_links_the_done_record_of_every_earlier_step(self):
+    def test_the_manifest_step_links_the_done_record_of_every_earlier_step_but_the_verifies(self):
+        """`release.sh --no-verify` leaves the verifies out: step 9 must not wait for their records."""
         steps = step_folders.order()
         linked = {producer for name, producer in step_folders.links("9").items() if name.startswith(step_folders.DONE_LINKS + "/")}
-        self.assertEqual(linked, {tag for tag in steps[:steps.index("9")] if tag not in step_folders.OUTSIDE})
+        verifies = {tag for tag in steps if recipe.RELEASE_STEPS[tag].entry == "bake.tools.verify"}
+        self.assertLessEqual({"7y", "10"}, verifies)
+        self.assertEqual(linked, {tag for tag in steps[:steps.index("9")] if tag not in step_folders.OUTSIDE} - verifies)
         self.assertEqual(sorted(step_folders.recorded_steps()), sorted(linked))
 
     def test_every_release_output_has_one_last_writer_and_the_place_step_links_it(self):
