@@ -5554,7 +5554,7 @@
    "guards": [
     "tests/test_props_bake.py"
    ],
-   "drawn_check": "none: shown on pictures of 101110, 115542 and 118621 after the bake (FIX.1388)",
+   "drawn_check": "tests/test_props_sky_layer.py (the shipped layer MapProps draws item by item: no reading's wooden support under rock is a column)",
    "ticket": "FIX.1388",
    "state": "open"
   },
