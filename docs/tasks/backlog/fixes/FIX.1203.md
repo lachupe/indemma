@@ -14,6 +14,8 @@ verification: {"visual": "707 A Hunting Cabin shows no window outside its walls"
 topic_plan: "self"
 fast_check: "room_windows_smoke"
 deep_check: "a picture of 707 after landing, from the request's camera"
+stage: "shots"
+stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
 ---
 
 # FIX.1203 — A window is a finish of the wall it sits in: RoomWindows places windows on the room's grid side, so they hang in the open beside smaller or squeezed houses
