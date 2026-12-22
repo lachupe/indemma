@@ -72,7 +72,7 @@ class PresentOnly(Folder):
                 for name, fn in checks:
                     pieces.run(name, lambda fn=fn: fn(records), records)
             pieces.done()
-            kept = store.reader().all(checks_module.VERDICTS[checks_module.RELEASE])
+            kept = store.reader().all(checks_module.STAGES[checks_module.RELEASE].kind)
         self.assertEqual(dict(kept), {})
         return records, said.getvalue(), pieces
 
