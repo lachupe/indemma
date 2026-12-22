@@ -70,7 +70,7 @@ def land_closed(ground, E_points, steps_u, steps_v, least=CLOSE_H):
     H = ground.at(X, Y)
     cut = ground.cut_at(X, Y) if hasattr(ground, "cut_at") else np.zeros(H.shape, bool)
     bad = (climbs(np.diff(H, axis=1), cut[:, 1:] | cut[:, :-1]) >= least).any(axis=1) if H.shape[1] > 1 else np.zeros(len(steps_u), bool)
-    along = climbs(np.diff(H, axis=0).T, (cut[1:] | cut[:-1]).T).T >= least if H.shape[0] > 1 else np.zeros((0, H.shape[1]), bool)
+    along = least <= climbs(np.diff(H, axis=0).T, (cut[1:] | cut[:-1]).T).T if H.shape[0] > 1 else np.zeros((0, H.shape[1]), bool)
     bad |= sheer(ground, X, Y, least).any(axis=1)
     bad |= (np.pad(along, ((0, 1), (0, 0))) | np.pad(along, ((1, 0), (0, 0)))).all(axis=1) if len(along) else False
     half = (steps_u[1] - steps_u[0]) / 2.0 if len(steps_u) > 1 else 0.25

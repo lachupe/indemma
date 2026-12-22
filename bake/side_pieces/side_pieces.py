@@ -390,7 +390,7 @@ def stack_walls(g, ps):
 def lay_course(g, rng, kind, u0, u1, role="core", raw=False):
     """Clusters along [u0, u1] of the side, then a cover row behind every gap. Returns the pieces (core, cover, dressing). A see-through or low kind is
     closed by its closer with its own look as dressing (bake/side_pieces/side_sparse.py, FIX.496b, FIX.375) unless `raw` (a marsh's pools behind its closing line)."""
-    if not raw and (kind in sparse.KINDS or kind in sparse.LOW and role != "small"):
+    if not raw and (kind in sparse.KINDS or (kind in sparse.LOW and role != "small")):
         return sparse.lay(sys.modules[__name__], g, rng, kind, u0, u1, role)
     if not raw and role != "small" and rise.screened(g, kind):
         return rise.lay_screened(sys.modules[__name__], g, rng, kind, u0, u1, role)
@@ -827,7 +827,7 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, su
         if not wide and not bridge:
             return ps, left
         counts["filler_clusters"] += len(wide) + bool(bridge)
-        fk = kind if attempt < 2 or SPEC[kind][5] is False or kind == "ruined_wall" and attempt < FILL_ROUNDS - 2 else DEFAULT_KIND
+        fk = kind if attempt < 2 or SPEC[kind][5] is False or (kind == "ruined_wall" and attempt < FILL_ROUNDS - 2) else DEFAULT_KIND
         add = [off_ways(g, ground, clear, make(g, rng, fk if fk not in WALL_BOX_KINDS else DEFAULT_KIND, "filler", u, max(0.5, small), sw.dry_v(g, ground, u, v))) for u, v in bridge]
         for piece in add:
             piece.h = max(piece.h, FILL_H)

@@ -154,11 +154,11 @@ def bases(g, ps, ground, floor):
 def raised(sp, g, ps, ground, floor=None, k=1.0):
     """The standing pieces `ps` of side `g`, each that closes the side made tall enough to close it at eye height, never lower than it was."""
     up = [p for p in ps if p.lift <= 0 and p.mesh not in sp.sparse.MESHES and not (p.mesh == "block" and p.cap <= 0) and p.h > way_clear.CLEAR_H * k
-          and (p.role in ROLES and stout(sp, p, k) or p.role in ROLES + ("small",) and sp.closes(p, k))]
+          and ((p.role in ROLES and stout(sp, p, k)) or (p.role in ROLES + ("small",) and sp.closes(p, k)))]
     if not up or g.floor is not None:
         return ps
     feet, base = bases(g, up, ground, floor)
-    for p, foot, b in zip(up, feet, base):
+    for p, foot, b in zip(up, feet, base, strict=True):
         lo, hi = OVER[p.kind in sp.STRAIGHT_KINDS]
         top = float(b) + (gap_rule.CLOSE_H + random.Random("%s:%.2f:%.2f" % (g.key, p.u, p.v)).uniform(lo, hi)) * k
         top = min(top, float(foot) + p.most)

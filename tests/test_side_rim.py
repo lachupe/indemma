@@ -4,11 +4,10 @@ import unittest
 import numpy as np
 
 from bake.coarse_plan import plan_world as pw
-from bake.side_pieces import gap_rule, side_keys
+from bake.side_pieces import gap_rule, side_keys, side_rise
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_rim as rim
-from bake.side_pieces import side_rise
 from tests.test_side_pieces import land, side_geo
 
 FLOOR = 10.0

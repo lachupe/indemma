@@ -1,5 +1,5 @@
-import math
 import copy
+import math
 import random
 import unittest
 from collections import Counter
@@ -9,12 +9,9 @@ import numpy as np
 
 from bake.coarse_plan import plan_world as pw
 from bake.shared import course_heights
-from bake.side_pieces import gap_rule
-from bake.side_pieces import piece_footing
+from bake.side_pieces import gap_rule, piece_footing, side_rise, side_sparse
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_pieces as sp
-from bake.side_pieces import side_rise
-from bake.side_pieces import side_sparse
 from tests.test_side_pieces import border, closed, flat_ground, land, opening, pieces_of, room, side_geo
 
 FLOOR = 10.0
