@@ -8,6 +8,8 @@ extends "res://tests/test_support.gd"
 # Headless, so only state: the energies, colours and fog settings MapLighting hands the
 # renderer, what the particles are told, and the menu. How any of it looks needs a drawn frame.
 
+const RETIRED_CLOUDS_KEY: String = "sky_clouds"
+
 var failed: bool = false
 
 func _initialize() -> void: call_deferred("run")
@@ -597,12 +599,21 @@ func sky_dome() -> void:
 	lighting.on_weather_event({"kind": "lightning", "level": "none", "text": "The lightning has stopped."})
 	check(seen.size() == 1, "but its stopping is not")
 	check(SkyDome.noise() != null and SkyDome.noise() == SkyDome.noise(), "The clouds' texture is made once")
-	ProjectSettings.set_setting("%s/sky_clouds" % GraphicsSettings.SECTION, "volumetric")
+	var uniforms_before: Array = uniform_names(lighting.dome.material)
+	var values_before: Array = lighting.dome.values.keys()
+	var told: Array[String] = []
+	lighting.said.connect(func(text: String) -> void: told.append(text))
+	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, RETIRED_CLOUDS_KEY], "volumetric")
 	run_for(lighting, clock, 1.0)
-	check(lighting.dome.material.shader == SkyDome.SHADER, "FEAT.723: a stored retired sky clouds word draws the one sky")
-	ProjectSettings.set_setting("%s/sky_clouds" % GraphicsSettings.SECTION, null)
+	check(lighting.dome.material.shader == SkyDome.SHADER and uniform_names(lighting.dome.material) == uniforms_before
+		and lighting.dome.values.keys() == values_before and told.is_empty(),
+		"FEAT.723: a stored retired sky clouds word changes neither the sky's shader, its uniforms nor its values, and says nothing: %s" % str(told))
+	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, RETIRED_CLOUDS_KEY], null)
 	for node: Node in made: node.queue_free()
 	await process_frame
+
+func uniform_names(material: ShaderMaterial) -> Array:
+	return material.shader.get_shader_uniform_list().map(func(each: Dictionary) -> String: return str(each["name"]))
 
 ## A strip of open rooms, x 0 to 5, with floors that take `cover`, and one under a roof.
 func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "The Shire", roof_at: Array = [1, 1, 0]) -> Array:

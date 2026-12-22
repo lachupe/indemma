@@ -1,5 +1,3 @@
-// Every colour here is authored in sRGB, as the Compatibility renderer runs a sky shader, and turned linear once
-// at the end on Forward+ and Mobile, which read the sky's COLOR as linear (colour_space.gdshaderinc).
 #define COLOUR_SPACE_SKY
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
@@ -252,7 +250,6 @@ void sky() {
 	col = mix(col, face, disc * sun_disc);
 	col += srgb_in(sun_color) * sun_disc * (pow(max(sc, 0.0), 800.0) * 0.5 + pow(max(sc, 0.0), 24.0) * 0.12);
 
-	// The clouds' plane, seen from under it.
 	vec2 uv = d.xz / (height + 0.1);
 	if (cloud_cover > 0.001) {
 		vec2 a = uv * 0.5 + cloud_offset;

@@ -13643,7 +13643,19 @@
     "src/runtime/app/startup_watch.gd"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "sky_volumetric|VOLUMETRIC_CLOUDS|VOLUME_SHADER|CLOUDS_VOLUMETRIC|CLOUDS_FLAT|SKY_CLOUDS_|sky_clouds|cloud_detail",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.723 (volumetric sky clouds retired by the user, ADR 0527: one sky shader, no clouds setting or feature; a later feature lifts this)",
+     "sample": [
+      "const VOLUME_SHADER: Shader = preload(\"res://src/runtime/world/shaders/sky_volumetric.gdshader\")",
+      "GraphicsSettings.SKY_CLOUDS_KEY: {\"flat\": CLOUDS_FLAT, \"volumetric\": CLOUDS_VOLUMETRIC},",
+      "material.set_shader_parameter(\"cloud_detail\", detail())"
+     ]
+    }
+   ],
    "guards": [
     "tests/graphics_settings_smoke.gd",
     "tests/lighting_smoke.gd"

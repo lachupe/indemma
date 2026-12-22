@@ -191,6 +191,16 @@ does.
     FEAT.378 was retired by the user (ADR 0527); a stored `sky_clouds` word is ignored.
   - Under a roof or rock the flat backdrop takes over.
   - The shader keeps no clock of its own: every value comes from the game, so a capture shows the game's frame.
+  - `SkyDome.update(delta, state)` takes, each optional: `shown` (MapLighting's applied light: zenith, horizon,
+    background, fog_color, mist, exposure, sun_color), `closeness` (1 unless given; MapLighting gives none since
+    2026-10-02), `sun` and `moon` (true directions from `SkyModel`), `daylight`, `warmth`, `moon_light`,
+    `moon_fullness`, `star_turn`, `cloud`, `storm`, `snow`, `darkness` (MapLighting.mix) and `flash`. Only a value
+    that changed is sent to the material: once the light has arrived only the drift and the stars' turn move.
+  - The colours are authored in sRGB, as Compatibility runs the sky shader, and turned linear once at the end on
+    Forward+ and Mobile (`colour_space.gdshaderinc`). The shader applies the weather's fog itself as `haze`
+    (`render_mode disable_fog`), so a roof's or rock's haze leaves the plain backdrop below the horizon unchanged.
+  - Nothing is lit or reflected by the sky (the ambient light is MapLighting's own colour), so its radiance map is
+    the smallest (32) and redrawn only when something changes.
 - `SkyPreview` (the Sky menu) takes over the clock, weather or ground until "Follow the game". Whatever MUME says
   meanwhile is kept.
 

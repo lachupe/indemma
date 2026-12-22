@@ -813,6 +813,8 @@ func choice_hold_checks(lighting: MapLighting) -> void:
 				switched[key] = word
 				lighting.feature_warm.seen.erase(feature)
 				ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, key], word)
+	check(not switched.is_empty() or method == "gl_compatibility",
+		"PERF.133: the water row switches to a feature not yet compiled, so the checks below run (Compatibility draws one water)")
 	lighting.refresh_lighting()
 	dialog.show_feature_notes()
 	for key: String in switched:

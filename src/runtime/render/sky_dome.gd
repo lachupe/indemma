@@ -1,31 +1,6 @@
 class_name SkyDome
 extends RefCounted
 
-# The sky itself, over open ground: the dome a view looking out along the ground sees, from the
-# character's own eyes most of all.
-#
-# The backdrop used to be one flat colour, which was all a camera looking down at the map ever
-# showed. It still is below the horizon, so that view has not changed; above it is the sky of
-# MUME's hour and weather where the body is. The sun stands where the hour puts it, rising in
-# the east and highest in the south, at its true height -- the light it casts keeps its minimum
-# height, for the shadows' sake. The moon stands where MMapper's model puts it, lit on the side
-# that faces the sun, which is all its phase is. Stars come out as the light goes and turn about
-# the pole through the night. Clouds cover as much of it as MUME's weather says; the
-# Necromancer's Darkness rolls a shroud of its own over everything; lightning lights the clouds
-# from inside, and a storm somewhere else lights the horizon on its side.
-#
-# The colours above stay MapLighting's hand-picked zenith and horizon; a scattering model (after Sky3D, MIT,
-# credited in the shader) only shapes them around the sun -- brighter and whiter towards it, a warm band under a
-# low sun, dimmer opposite -- and the clouds are lit at their edges and shaded in their bodies by the sun, or at
-# night faintly by the moon.
-#
-# Under a roof or rock the dome gives way to the flat backdrop, eased as the light is, and so
-# does a view pulled back to read the map: nothing here may cost the map its readability.
-#
-# Nothing in the shader runs on its own clock. The clouds' drift and every value are set from
-# here, so what is drawn follows the game and a preview alike, and a captured frame shows what
-# the game did.
-
 const SHADER: Shader = preload("res://src/runtime/world/shaders/sky.gdshader")
 ## The cloud texture's size, in pixels. It tiles, and is sampled at three scales.
 const NOISE_SIZE: int = 256
@@ -67,8 +42,6 @@ func _init() -> void:
 	material.shader = SHADER
 	material.set_shader_parameter("cloud_noise", noise())
 	sky.sky_material = material
-	# Nothing is lit or reflected by the sky -- the ambient light is MapLighting's own colour --
-	# so the smallest radiance map will do, and it is only redrawn when something changes.
 	sky.radiance_size = Sky.RADIANCE_SIZE_32
 	sky.process_mode = Sky.PROCESS_MODE_QUALITY
 
@@ -104,16 +77,6 @@ func distant_strike(side: String, strength: float = 1.0) -> void:
 	distant_bearing = BEARINGS[side]
 	distant_flash = maxf(distant_flash, clampf(strength, 0.0, 1.0))
 
-## One frame of the dome. `state` carries, each optional:
-##
-##   shown        MapLighting's light as applied: zenith, horizon, background, fog_color,
-##                mist, exposure, sun_color
-##   closeness    1 unless given: how much of the dome a view keeps. MapLighting gives none since
-##                2026-10-02, the zoom having no say in the sky's colour
-##   sun, moon    true directions, from SkyModel.true_sun_vector() and moon_sky_vector()
-##   daylight, warmth, moon_light, moon_fullness, star_turn
-##   cloud, storm, snow, darkness   MapLighting.mix
-##   flash        the flash as shown
 func update(delta: float, state: Dictionary) -> void:
 	delta = maxf(delta, 0.0)
 	var shown: Dictionary = state.get("shown", {})
@@ -142,7 +105,6 @@ func update(delta: float, state: Dictionary) -> void:
 	darkness_offset = (darkness_offset + DARKNESS_DRIFT * delta).posmod(1.0)
 	distant_flash *= exp(-DISTANT_DECAY * delta)
 
-	# What is open sky at all: a roof or rock takes it (and `closeness`, when a caller gives one).
 	var exposure: float = clampf(float(shown.get("exposure", 1.0)), 0.0, 1.0)
 	var presence: float = smoothstep(0.25, 1.0, exposure) * closeness
 
@@ -197,8 +159,6 @@ func update(delta: float, state: Dictionary) -> void:
 		"darkness": darkness, "darkness_offset": darkness_offset,
 		"flash": flash, "distant_flash": distant_flash * closeness, "distant_bearing": distant_bearing,
 	}
-	# Only what changed: once the light has arrived, the drift and the stars' turn are all that move, and the thirty
-	# parameters sent every frame were part of the lighting's cost (MapLighting, "Applying only what changed").
 	for key: String in values:
 		var value: Variant = values[key]
 		if not _sent.has(key) or _sent[key] != value:
