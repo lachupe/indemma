@@ -1054,9 +1054,10 @@ if __name__ == "__main__":
 
 class Pools(unittest.TestCase):
     """A forked worker's code reaches its step's record only when the worker settles it (code_ran.settle()): bake/shared/piece_runner.py does for
-    every part, and the cave shell's own pool through call_cache.recorded(). No other pool in the bake."""
+    every part, the cave shell's own pool through call_cache.recorded(), and the planes' tile and window processes themselves
+    (tests/test_planes_tiles.py TileCode). No other pool or fork in the bake."""
 
-    OWN = {"bake/shared/piece_runner.py", "bake/cave_shell/step.py"}
+    OWN = {"bake/shared/piece_runner.py", "bake/cave_shell/step.py", "bake/planes/planes_faces_stage.py"}
 
     def test_no_fork_pool_outside_the_piece_runner(self):
         found = []
@@ -1073,7 +1074,7 @@ class Pools(unittest.TestCase):
                     for node in ast.walk(tree):
                         if isinstance(node, ast.Call):
                             called = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
-                            if called in ("Pool", "ProcessPoolExecutor", "Thread", "ThreadPoolExecutor", "ThreadPool"):
+                            if called in ("Pool", "ProcessPoolExecutor", "Thread", "ThreadPoolExecutor", "ThreadPool", "Process", "fork"):
                                 found.append("%s:%d" % (rel, node.lineno))
         self.assertEqual(found, [], "run the pieces through bake/shared/piece_runner.py imap()")
 

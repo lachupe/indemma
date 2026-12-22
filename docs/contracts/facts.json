@@ -10431,6 +10431,30 @@
    "state": "settled"
   },
   {
+   "id": "bake.code_a_piece_ran",
+   "sees": "which code files a step's stored pieces were made by: the files whose functions ran and the modules they read a value of, in the step's process and in every process it forks",
+   "stage": "piece store",
+   "owner": "bake/shared/code_ran.py:hand_up",
+   "record": "store kind <step>.code, named by the step row; a changed file or table makes Kept.fresh() false and the step reads none of its pieces back",
+   "readers": [
+    "bake/shared/dirty.py",
+    "bake/shared/piece_runner.py",
+    "bake/planes/planes_faces_stage.py",
+    "bake/surface/constraint_pieces.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_code_ran.py",
+    "tests/test_piece_code.py",
+    "tests/test_planes_tiles.py",
+    "tests/test_constraint_pieces.py"
+   ],
+   "drawn_check": "tests/test_planes_tiles.py (two tile processes record the code one process records) and tests/test_piece_code.py (a changed helper remakes every piece, an unrelated edit none)",
+   "ticket": "FIX.1180",
+   "state": "settled"
+  },
+  {
    "id": "bake.height_window_key",
    "sees": "nothing in the game directly: whether a bake reads a height window's solve back from the store or solves it again. A window's key holds, per room drawn in it, exactly the values its solve takes (the room's record, its landform row, its floor shift, its hand readings' elevation, waterfall and side_kinds and the waterfalls of the rooms its exits lead to), plus what every window takes whole; no whole file and no provenance (ADR 0291). A height read back under a key that misses a value is a stale floor in the game",
    "stage": "3-4 bake",
