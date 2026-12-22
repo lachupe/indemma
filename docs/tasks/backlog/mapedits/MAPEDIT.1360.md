@@ -5,13 +5,15 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits batch processing"
+owner: "Mapedits"
 request_id: "731b20dd713dac6b60f24a00bcaa8828"
 requested_at: "2026-12-05T01:18:12Z"
-stage: "in-progress"
-branch: "mapedit/1221-dark-dip"
+implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+stage: "handed-over"
+branch: "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061"
 worktree: "mume3d-me1221a"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221a", "branch": "mapedit/1221-dark-dip", "started": "2026-12-21T20:18:01Z"}
+stage_note: "map-edit package 2026-12-21, reviewed LAND"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-me1221a", "branch": "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061", "started": "2026-12-22T08:01:09Z"}
 ---
 
 # MAPEDIT.1360 — and this room should be part of the instance 1n of it
