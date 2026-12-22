@@ -10,11 +10,12 @@ verification: {"measurement": "steps woken by a changed footprint, comment and l
 topic_plan: "self"
 fast_check: "tests/test_keyed_table.py"
 deep_check: "Godot batch of the changed readers, next normal bake with an edited table"
-implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 stage: "in-progress"
 branch: "perf/bake-105-table-parts-1222"
 worktree: "mume3d-bakeslow"
 assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/bake-105-table-parts-1222", "started": "2026-12-22T08:35:39Z"}
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+review: {"reviewer": "Fresh reviewer of the laptop session (final branch)", "model": "opus", "day": "2026-12-22", "sha": "c33611c25b", "verdict": "land", "remaining": "by reading only; the merged branch's Python modules, rehearsal and bake follow", "source": "<storage>/bake-review-1221/checks/night/FINAL-REVIEW.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # BAKE.105 — One number in the prop rules wakes eleven bake steps: every reader is keyed by the whole file
@@ -73,3 +74,14 @@ Blockers / unverified: whether 8t can tell a room's kinds apart without a larger
 ## Also with this ticket: the hand layers' declared fields
 
 FIX.1402 (unwatched layers) declares parts of hand layers as <file>#<part> with their fields typed by hand (bake_inputs.FIELD_PARTS, 8 entries, picked()), and a test compares them with what the readers ask for. When bake/shared/keyed_table.py learns documents with several sections (rules.json needs that anyway), the readers of those parts take the adapter too: it records exactly what was read, so the list, picked() and that test are deleted. Readers: side_hand.sea_cliffs(), side_city.town_edges(), plan_world.load_world(), desolation.record(), road_surfaces, cave_shell space and rooms, land_inputs.palette(), regions.land_of_room(). It changes files of steps 5 and 7, so it rides in a bake that wakes the land anyway.
+
+## Independent review 2026-12-22 · c33611c25b · Fresh reviewer of the laptop session (final branch)
+
+- reviewer: Fresh reviewer of the laptop session (final branch)
+- model: opus
+- day: 2026-12-22
+- sha: c33611c25b
+- verdict: land
+- remaining: by reading only; the merged branch's Python modules, rehearsal and bake follow
+- source: <storage>/bake-review-1221/checks/night/FINAL-REVIEW.md
+- recorded_by: unregistered
