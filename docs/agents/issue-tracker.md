@@ -134,7 +134,10 @@ One rule for every kind and age of ticket ([ADR 0521](../adr/0521-one-rule-close
   holds the work that landed; only merges and `.md` changes may follow it up to the tip of the landed branch;
 - the review names a `test_*.py` or `*_smoke` that is on main. A PERF ticket needs its measured number instead, a BAKE ticket one of the two
   ([ADR 0522](../adr/0522-a-ticket-about-how-the-bake-runs-is-a-bake-ticket-and-a-former-id-find.md)). A ticket whose
-  request stores a camera needs the passed picture check instead;
+  request stores a camera needs the passed picture check instead, one picture for each camera;
+- it is clear whose request it is. Intake writes `request_id`. A ticket filed by hand names its player request or the ticket it
+  comes from with `new --request=ID`, later `tools/task_index.py set ID --request=ID` (`none` with `--note=WHY` for a request
+  that is only quoted). A request only named in the text, or a kept find this machine cannot read, keeps the ticket open;
 - nothing is open: no question to the user, no hold, no verdict the user was asked for, no failed check or words
   of the user newer than the review.
 

@@ -7,6 +7,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from request_cameras import request_cameras
+
 METHODS = ("test", "scenario", "measurement", "live", "visual", "judgement")
 OBSERVED = ("scenario", "measurement", "live")
 EVIDENCE_FIELDS = ("review", "user_word", "visual_proof", "checked", "proven", "proof_landing", "landed_work")
@@ -157,21 +159,15 @@ QUESTION = re.compile(r"^## (?:Open )?Questions?\b(?![^\n]*\banswered\b)[^\n]*\n
 DAY = re.compile(r"\b20\d\d-\d\d-\d\d\b")
 
 
-def has_request_camera(text: str) -> bool:
-    for match in re.finditer(r"```json\s*(\{.*?\})\s*```", text, re.S):
-        try:
-            block = json.loads(match.group(1))
-        except ValueError:
-            continue
-        pic = block.get("picture") if isinstance(block, dict) else None
-        cam = pic.get("camera") if isinstance(pic, dict) else None
-        if isinstance(cam, dict) and cam.get("position"):
-            return True
-    return False
+def pictured(root, row: dict, text: str) -> bool:
+    return "verification" not in row or "visual" in row["verification"] or bool(request_cameras(root, row, text).cameras)
 
 
-def pictured(row: dict, text: str) -> bool:
-    return "verification" not in row or "visual" in row["verification"] or has_request_camera(text)
+def unproven_cameras(row: dict, cameras: list) -> list:
+    proof = row.get("visual_proof") or {}
+    if not proof.get("pictures") or not row.get("landed") or proof.get("landed") != row["landed"]:
+        return cameras
+    return [c for c in cameras if (c.key not in proof["cameras"] if "cameras" in proof else c.source != row["id"])]
 
 
 def main_ref(root) -> str:
@@ -318,9 +314,10 @@ def missing(root, row: dict) -> list[str]:
         found.append(reviewed)
     if review and not builders(row):
         found.append(f"the builder's name, to know the review is independent (ticket_review.py attribute {row['id']} --session=NAME)")
-    if has_request_camera(text):
-        proof = row.get("visual_proof") or {}
-        if not proof.get("pictures") or not row.get("landed") or proof.get("landed") != row["landed"]:
+    stored = request_cameras(root, row, text)
+    found += stored.unclear
+    if stored.cameras:
+        if unproven_cameras(row, stored.cameras):
             found.append(PICTURES)
     elif row["kind"] in MEASURED and measured(row):
         pass

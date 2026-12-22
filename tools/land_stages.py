@@ -100,7 +100,7 @@ def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, 
         if before(row.get("stage", ""), stage):
             task_index.set_stage(root, row, stage, note=note)
         return False
-    camera = routes.has_request_camera((root / row["path"]).read_text())
+    camera = bool(routes.request_cameras(root, row, (root / row["path"]).read_text()).cameras)
     if row.get("stage") == "user" and (previous == value or not camera):
         return False
     if proven:

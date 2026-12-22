@@ -25,7 +25,7 @@ def git(root, *args):
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout.strip()
 
 
-class Closing(unittest.TestCase):
+class Ground(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -86,6 +86,8 @@ class Closing(unittest.TestCase):
             task_index.set_status(self.root, self.get(ident), "done")
         self.assertNotEqual(self.get(ident)["status"], "done")
 
+
+class Closing(Ground):
     def test_a_review_recorded_before_the_hand_over_closes_the_ticket_at_landing(self):
         for ident, plan in (("FIX.1", False), ("FIX.2", True)):
             with self.subTest(plan=plan):

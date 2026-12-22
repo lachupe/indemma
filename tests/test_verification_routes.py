@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 import finds
 import land_stages
+import request_cameras
 import task_index
 import ticket_review
 import verification_routes as routes
@@ -190,7 +191,7 @@ class Verification(unittest.TestCase):
         self.assertIn("FIX.1/123-overview.png", files)
         self.assertNotIn("FIX.1/456-player.png", files)
         self.assertIn(":123:pose:1.5:2:3:45:32", (out / "views.txt").read_text())
-        self.assertEqual(verify_tickets.player_pose({**request["picture"]["camera"], "position": ["nan", 2, 3]}), "")
+        self.assertEqual(request_cameras.player_pose({**request["picture"]["camera"], "position": ["nan", 2, 3]}), "")
         queued = land_stages.queue_landing(["FIX.1"], "abcdef123456", "2026-12-15")
         verify_tickets.mark_captured(queued, out)
         first["head"] = "abcdef123456"

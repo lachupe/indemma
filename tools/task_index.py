@@ -1002,6 +1002,9 @@ def main() -> None:
     parser.add_argument("--deep", help="thorough check, or why one is unnecessary")
     parser.add_argument("--verify", action="append", default=[], metavar="METHOD=RESULT",
                         help="new or route ID: repeat for combined verification, " + ", ".join(routes.METHODS))
+    parser.add_argument("--request", action="append", default=[], metavar="ID|none",
+                        help="new or set: the player request (32 hex digits) or the ticket this one comes from; repeat for"
+                             " several, `none` with --note=WHY when a request named in the text is only quoted")
     parser.add_argument("--worker-size", help="new, route or set: estimated worker size (small, medium, large)")
     parser.add_argument("--strict", action="store_true", help="check: every record, not only those edited by hand and not published")
     args = parser.parse_args()
@@ -1017,6 +1020,17 @@ def main() -> None:
     else:
         records.fresh(ROOT)
         run(parser, args, load())
+
+
+def own_requests(given: list[str], rows: list[dict]) -> list[str]:
+    wanted = [part for item in given for part in re.split(r"[,\s]+", item) if part]
+    if wanted == ["none"]:
+        return []
+    held = by_id(rows)
+    wrong = [i for i in wanted if not re.fullmatch(r"[0-9a-f]{32}", i) and i not in held]
+    if wrong:
+        raise ValueError(f"--request takes a request's 32 hex digits, a ticket that exists or `none`, not {', '.join(wrong)}")
+    return list(dict.fromkeys(wanted))
 
 
 WRITERS = ("new", "route", "set", "stage", "pickup", "handover", "release", "close", "supersede", "note", "block", "unblock")
@@ -1059,7 +1073,25 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
             if "---" in value or "\n" in value:
                 parser.error(f"invalid {key}")
             refinement[key] = value.strip()
-    if args.command == "route":
+    if args.request:
+        try:
+            requests = own_requests(args.request, rows)
+        except ValueError as error:
+            parser.error(str(error))
+        if args.command not in ("new", "set") or (args.command == "set" and (args.value or args.priority or args.worker_size)):
+            parser.error("--request requires new, or set ID with no other change")
+        if not requests and not (args.note or "").strip():
+            parser.error("--request=none needs --note=WHY")
+        refinement["requests"] = requests
+    if args.command == "set" and args.request:
+        row = next((r for r in rows if r["id"] == args.id), None)
+        if not row or row["status"] in FINAL:
+            parser.error("set ID --request=ID requires one active ticket")
+        set_field(ROOT, row, "requests", refinement["requests"])
+        if args.note:
+            append_note(ROOT, row, args.note, f"Request link {time.strftime('%Y-%m-%d')}")
+        print(f"{args.id}: requests {', '.join(refinement['requests']) or 'none'}")
+    elif args.command == "route":
         row = next((r for r in rows if r["id"] == args.id), None)
         if not row or not plan or row["status"] in FINAL or row.get("stage") in LANDED_STAGES:
             parser.error("route ID --verify METHOD=RESULT requires an active ticket before landing")
@@ -1091,6 +1123,8 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
         path.parent.mkdir(exist_ok=True)
         with path.open("x") as file:
             file.write(front + f"# {ident} — {args.title.strip()}\n" + body)
+        if args.request and args.note:
+            append_note(ROOT, {"path": path.relative_to(ROOT).as_posix()}, args.note, f"Request link {time.strftime('%Y-%m-%d')}")
         status_store.append("ticket", {"ticket": ident, "title": args.title.strip()}, root=ROOT)
         print(path.relative_to(ROOT))
     elif args.command == "set" and args.worker_size:
