@@ -798,3 +798,4 @@ plot_house_smoke fast
 village_lids_smoke fast
 lids_ahead_smoke fast
 covered_house_lids_smoke map
+kit_stair_smoke fast
