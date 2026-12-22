@@ -395,7 +395,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 7p | the paint on the final plates, the walks' ends on the final land | Python | 7; store (surface's inputs, constraints) | paint.bin, paint_ways.bin, corridors.bin; paint.world kinds | |
 | 7v | the ways through a gem's ring gate | Python | 7 (surface.json); store (way ends, sides) | way_gate | |
 | 7c | the cover map, the ground field and the final world.json (the paint's fields merged) | Python | 7; store (paint.world.entry) | cover.bin/json, ground_field.bin, world.json/var; cover_field.world kinds | |
-| 7y | verify the land: every check whose files are finished here; a fault stops the bake | Python | 3 7 7p 7c; store (ledges) | verdict pieces | 53 s |
+| 7y | verify the land: every check whose files are finished here; a fault stops the bake | Python | 3 7 7p 7c; store (ledges); the hand's places and side lines | verdict pieces | 53 s |
 | 7s | the side pieces, the frames' land, the way walls, the hand lines' sides in the receipt book | Python | 7; store (shell, receipt book) | side_pieces.bin, side_ways.json.gz, frame_land.bin; side kinds, way_wall, receipt book | |
 | 7sy | verify the sides: the frames' water, the hidden doors, what stands on the land; counts of the sides nothing holds | Python | 7 7c 7s | verdict pieces | not timed; its checks take 13 s one by one |
 | 7k | the cave shell and the play zones | Python, parallel | 7 (edges.json.gz); store (way ends, sides, gates, walls) | cave_shell.bin, play_zones(_cave).json, play_zones.var; shell way kinds | |
@@ -467,12 +467,6 @@ each tag with the code its command runs and what it reads and writes.
   Supply `--to=TAG` to stop there. Use the same checkout, piece store, map and work directory to resume.
   A new empty work directory inherits the last successful run of that store if available. Each step still
   checks its own inputs and outputs. A directory with any prior progress keeps its own records.
-- **A portal room moved.** Steps 5 and 7 can keep their solved terrain when the queue proves that one
-  placement changed in a portal, the room stayed off the surface on the same floor and only its frame
-  coordinates and closed wall finishes need exporting. The exporter checks the frame and uses the binary
-  edge index to replace the affected rows. It rewrites the compressed edge file and the manifest. The
-  receipt keeps the dependencies of the original solve as well as the export. Missing field history,
-  changed geometry, a changed solver or an explicit recalculation requires the ordinary calculation.
 - **Recalculate one step.** Use `python3 -m bake.step_folders recalculate --work=DIR --step=3` for edges.
   Only that step loses its completion and transformer records. Downstream records remain, and the next
   ordinary resume compares the outputs each consumer uses. A stale prerequisite stops the command before
@@ -491,8 +485,7 @@ each tag with the code its command runs and what it reads and writes.
 - **Resumed.** `bake/release.sh --run --resume=DIR [the same options]` runs the steps of DIR again, each skipped when done.
   `--from=TAG` removes TAG's folder and the later folders. The store keeps its transformer cursors. `--from=TAG --manual` (the operator's override) also takes every step before TAG that finished in DIR as it is, printing the
   reason it would run again.
-- **Try one step.** `python3 -m bake.step_folders try TAG --work=DIR [--from-run=KEPT]` runs one step as release.sh would, its in/ from
-  DIR's earlier steps or, for a first try, from a run kept in the old layout (its `inputs/`, `land/`, `world/`).
+- **Try one step.** `python3 -m bake.step_folders try TAG --work=DIR` runs one step as release.sh would, its in/ from DIR's earlier steps.
 
 `tools/land.sh --bake --bake-resume=DIR [--bake-from=TAG [--bake-manual]]` passes the resume on, `--bake-record=FILE` the record;
 `tools/land_package.sh --resume [--bake-from=TAG [--bake-manual]]` uses both (docs/manual/landing.md, "Resume").

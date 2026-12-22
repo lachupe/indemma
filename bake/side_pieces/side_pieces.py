@@ -1381,7 +1381,7 @@ def open_gaps(c, ground, memo=None):
         out = gaps({k: c.geos[k] for k in keys})
         return {k: out.get(k) for k in keys}
     got = memo.by_view("side_census", c.geos, measure, common=memo.box_view(ground), part=CENSUS_PART,
-                       view=lambda k: census_view(c, k, c.geos[k], ground, memo.land_sign), queued=set())
+                       view=lambda k: census_view(c, k, c.geos[k], ground, memo.land_sign))
     return {k: got[k] for k in c.geos if got[k] is not None}
 
 

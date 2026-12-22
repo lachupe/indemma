@@ -6,19 +6,14 @@ const GROUND: String = "ground"
 const TREES: String = "trees."
 const PROPS: String = "props"
 
-static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, knowledge: RecordingKnowledge, stored: Dictionary, plans: Dictionary = {}) -> Dictionary:
+static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, knowledge: RecordingKnowledge, stored: Dictionary) -> Dictionary:
 	knowledge.take()
 	var own: PackedByteArray = RoomTileKeys.overlay_digest(catalogue, overlay, id)
 	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, id, knowledge)
 	var families: Dictionary = {}
-	var poses: PackedByteArray
-	if plans.has(id):
-		poses = plans[id]
-	else:
-		var plan: Dictionary = prop_plan(catalogue, overlay, id, ground)
-		if not plan.is_empty():
-			poses = var_to_bytes(plan)
-	if not poses.is_empty():
+	var plan: Dictionary = prop_plan(catalogue, overlay, id, ground)
+	if not plan.is_empty():
+		var poses: PackedByteArray = var_to_bytes(plan)
 		var hash_poses := HashingContext.new()
 		hash_poses.start(HashingContext.HASH_SHA256)
 		hash_poses.update(poses)

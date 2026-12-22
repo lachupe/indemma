@@ -2,7 +2,6 @@ class_name LandRead
 extends RefCounted
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
-const SIDE_BANKS: String = "side_banks.json"
 const BANKS: String = "banks"
 
 static func land_kind(layout: MapLayout, cell: Vector3i) -> Color:

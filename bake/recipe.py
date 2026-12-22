@@ -34,7 +34,7 @@ from bake.edges import edge_pieces, transform_edges
 from bake.facts import transform_facts
 from bake.inputs import hand_receipts
 from bake.land import landform_field
-from bake.layout import baked_layout, portal_export
+from bake.layout import baked_layout
 from bake.layout_rooms import transform_layout_rooms
 from bake.edge_land import transform_edge_land
 from bake.people import transform_people
@@ -167,6 +167,8 @@ LAND_VERIFY_FILES = ("classes.bin", "cuts.bin", "edges.json.gz", "faces.bin", "h
 SIDES_VERIFY_FILES = ("cuts.bin", "edges.json.gz", "frame_land.bin", "height_fine.bin", "side_pieces.bin", "water_sheet.bin", "world.json")
 PIECES_VERIFY_FILES = ("cave_shell.bin", "cuts.bin", "edges.json.gz", "height_fine.bin", "heights.json", "ledges.json", "surface.json", "world.json")
 EDGE_PIECES = tuple(("store", kind) for kind in ("door", "edge", "edge_land"))
+LAYOUT_PIECES = tuple(("store", kind) for kind in (*LAYOUT_KINDS, "baked_export", *(baked_layout.kind_of(kind, baked_layout.SEAT) for kind in (
+    baked_layout.FIELD, baked_layout.ROOM, baked_layout.SPACE))))
 
 
 def verdicts(stage):
@@ -249,7 +251,7 @@ RELEASE_STEPS = {
                writes=tuple(("store", baked_layout.kind_of(kind, baked_layout.LAND)) for kind in baked_layout.KINDS)
                + tuple(("store", kind) for kind in way_pieces.KINDS + (way_pieces.READS, code_ran.kind_of(way_pieces.BY)))),
     "7": Code(sources=True, entry=WORLD_BAKE,
-              reads=BAKE_READS + EDGE_LAND_READS + tuple(("store", kind) for kind in (snapshots.STORE_KIND,) + surface_resume.STORE_KINDS + ("shell_room", "shell_frame", way_pieces.LEDGE, way_pieces.END, way_pieces.SIDE))
+              reads=BAKE_READS + EDGE_LAND_READS + tuple(("store", kind) for kind in (snapshots.STORE_KIND,) + surface_resume.STORE_KINDS + (way_pieces.LEDGE,))
               + tuple(("store", kind) for kind in ("layout_room",) + CONSTRAINT_KINDS + tuple("planes.land." + part for part in PLANES_KINDS)),
               writes=STAGE_TWO_FILES + tuple(("store", kind) for kind in WORLD_KINDS)),
     "7p": Code(sources=MAP, rows=("paint",), entry="bake.paint.paint_stage",
@@ -272,7 +274,7 @@ RELEASE_STEPS = {
                writes=TAIL_FILES["7s"] + tuple(("store", kind) for kind in SIDE_KINDS + (wall_pieces.KIND, hand_receipts.book_kind(hand_receipts.SIDES)))),
     "7sy": Code(data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(SIDES_VERIFY_FILES), writes=verdicts("sides")),
     "7k": Code(sources=MASONRY + CAVE_LAYERS, rows=("cave_shell_ways",), entry="bake.cave_shell.step",
-               reads=(WORLD_EDGES, ("store", "shell_frame"), ("store", "frame")) + tuple(("store", kind) for kind in (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND)),
+               reads=(WORLD_EDGES,) + tuple(("store", kind) for kind in (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND)),
                writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in shell_pieces.KINDS)),
     "7ky": Code(sources=MASONRY, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(("cave_shell.bin",)), writes=verdicts("caves")),
     "8s": Code(sources=MAP, rows=("way_seat",), entry="bake.ways.seat_pieces", queued=True,
@@ -285,8 +287,8 @@ RELEASE_STEPS = {
                reads=tuple(("store", kind) for kind in WAY_STAGE_KINDS + seat_pieces.KINDS + way_receipts.INPUTS),
                writes=(WAYS_RECORDS, "ways.var", hand_receipts.FILE)),
     "8": Code(sources=PLACEMENT, rows=("layout",), entry="bake.layout.transform_layout",
-              reads=world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("store", "props_room"), ("store", "people"), ("store", "layout_stair"))
-              + tuple(("store", kind) for kind in portal_export.INPUTS),
+              reads=world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("store", "entry"), ("store", "props_room"), ("store", "people"),
+                                               ("store", "layout_stair")),
               writes=("found_land.json", "overlay.var") + tuple(("store", kind) for kind in LAYOUT_KINDS)),
     "8o": Code(
         entry="bake.ground_owners.ground_owners",
@@ -302,7 +304,7 @@ RELEASE_STEPS = {
                writes=("layout.var", "room_rows.bin", ("store", "baked_export"))),
     "8y": Code(sources=True, data=VERIFY_DATA, entry="bake.tools.verify",
                reads=world_files(PIECES_VERIFY_FILES) + (("3r", "rooms.json.gz"), ("8w", WAYS_RECORDS), ("8w", hand_receipts.FILE), ("8x", "layout.var"), ("8x", "room_rows.bin"))
-               + tuple(("store", kind) for kind in LAYOUT_KINDS + ("baked_export",)),
+               + LAYOUT_PIECES,
                writes=verdicts("pieces")),
     "8g": Code(rows=("far_rasters",), files=(GODOT_RUN,), entry="bake.far.far_rasters",
                reads=FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS),
@@ -327,7 +329,7 @@ RELEASE_STEPS = {
     "9": Code(files=("bake/shared/manifest.py",), entry="bake.bake_inputs",
               reads=RELEASE_FILES + (("done", "*"),), writes=("manifest.json",)),
     "10": Code(sources=True, data=VERIFY_DATA, files=("tools/store_check.py", "bake/shared/manifest.py"), entry="bake.tools.verify",
-               reads=RELEASE_FILES + (("9", "*"), ("store", way_pieces.LEDGE), ("store", "far_packed.tile")) + EDGE_PIECES + EARLIER_VERDICTS,
+               reads=RELEASE_FILES + (("9", "*"), ("store", way_pieces.LEDGE), ("store", "far_packed.tile")) + EDGE_PIECES + LAYOUT_PIECES + EARLIER_VERDICTS,
                writes=("verified.json",) + tuple(("store", kind) for kind in ("verify.code", "verify_verdict"))),
     "11": Code(always="writes data/world, outside the release", reads=RELEASE_FILES + (("9", "*"), ("10", "verified.json"))),
     "12": Code(files=("tools/store.sh",), always="pushes to the store, outside the release"),
