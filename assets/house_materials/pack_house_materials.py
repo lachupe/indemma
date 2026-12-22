@@ -24,6 +24,7 @@ NAMES = {
     "rough": ("%s_1K-JPG_Roughness.jpg", "%s_rough_1k.jpg"),
 }
 JOINT, FACE = 0.05, 0.65
+PATCH = 0.07
 
 
 def channel(folders, ident, name, mode, size, flat):
@@ -50,6 +51,17 @@ def windowed(picture, top, blend):
     return kept[low] * (1.0 - share) + kept[(low + 1) % len(kept)] * share
 
 
+def healed(picture, spots):
+    size = len(picture)
+    rows, columns = np.mgrid[0:size, 0:size] / size
+    for x, y, reach, from_x, from_y in spots:
+        apart = np.hypot((columns - x + 0.5) % 1.0 - 0.5, (rows - y + 0.5) % 1.0 - 0.5)
+        share = np.clip((reach - apart) / (reach * 0.35), 0.0, 1.0)[:, :, None]
+        moved = np.roll(picture, (round((y - from_y) * size), round((x - from_x) * size)), (0, 1))
+        picture = picture * (1.0 - share) + moved * share
+    return picture
+
+
 def linear(values):
     return np.where(values <= 0.04045, values / 12.92, ((values + 0.055) / 1.055) ** 2.4)
 
@@ -68,8 +80,12 @@ def blurred(plane, share):
 def graded(colour, make):
     light = linear(colour)
     if "even" in make:
-        broad = np.maximum(blurred(light @ np.array([0.2126, 0.7152, 0.0722]), 0.07), 1e-3)
+        broad = np.maximum(blurred(light @ np.array([0.2126, 0.7152, 0.0722]), make.get("patch", PATCH)), 1e-3)
         light = light * ((broad.mean() / broad) ** make["even"])[:, :, None]
+    if "hue" in make:
+        broad = np.dstack([np.maximum(blurred(light[:, :, i], make.get("patch", PATCH)), 1e-3) for i in range(3)])
+        tone = broad / broad.mean(2, keepdims=True)
+        light = light * (tone.mean((0, 1)) / tone) ** make["hue"]
     middle = light.mean((0, 1))
     light = middle * (np.maximum(light, 1e-5) / middle) ** make.get("contrast", 1.0)
     grey = light @ np.array([0.2126, 0.7152, 0.0722])
@@ -80,8 +96,8 @@ def graded(colour, make):
     return screen(light)
 
 
-def flattened(plane, share):
-    broad = blurred(plane[:, :, 0], 0.07)
+def flattened(plane, share, patch):
+    broad = blurred(plane[:, :, 0], patch)
     return plane - share * (broad - broad.mean())[:, :, None]
 
 
@@ -110,9 +126,10 @@ def main():
         sheets = [channel(source, ident, *want, size, flat) for want, flat in (
             (("color", "RGB"), None), (("height", "L"), (128,)), (("normal", "RGB"), (128, 128, 255)),
             (("occlusion", "L"), (255,)), (("rough", "L"), (200,)))]
-        colour, height, normal, occlusion, rough = [windowed(s, make.get("top", 0.0), make.get("blend", 0.0)) for s in sheets]
+        colour, height, normal, occlusion, rough = [
+            healed(windowed(s, make.get("top", 0.0), make.get("blend", 0.0)), make.get("heal", ())) for s in sheets]
         colour = graded(colour, make)
-        height, occlusion = (np.clip(flattened(s, make.get("even", 0.0)), 0.0, 1.0) for s in (height, occlusion))
+        height, occlusion = (np.clip(flattened(s, make.get("even", 0.0), make.get("patch", PATCH)), 0.0, 1.0) for s in (height, occlusion))
         low, high = make.get("rough", (0.0, 1.0))
         rough = low + rough * (high - low)
         albedo.append(np.round(np.dstack([colour, levelled(height, make.get("joints", 0.35))]) * 255).astype(np.uint8))
