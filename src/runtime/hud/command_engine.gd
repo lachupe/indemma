@@ -36,7 +36,6 @@ extends RefCounted
 
 ## Says something to the player: a notice line, `bad` for an error.
 signal said(text: String, bad: bool)
-## The rules changed ("aliases", "bindings", "vars", "buttons", "actions"): the runner lays the keys again and saves.
 signal changed(kind: String, layer: InputProfile)
 signal line_heard(line: String)
 
@@ -80,7 +79,7 @@ const BUILT_INS: Dictionary[String, String] = {
 	"unbutton": "#unbutton [-char] label",
 	"print": "#print TEXT: a line for the player alone, its variables filled in (#print --[ Cloak: $cloak); never sent",
 	"action": "#action [-char] [>label] PATTERN={COMMANDS}: run COMMANDS when a line of MUME's matches"
-		+ " ($1..$9 one word, &1..&9 any text, ^ at the start; $0 the line) · #action +label / -label: on, off · #action lists them",
+		+ " ($1..$9 one word, &1..&9 any text, ^ at the start; $0 the line) · #action +label / -label: on, off, !label: the other way · #action lists them",
 	"unaction": "#unaction [-char] label|PATTERN",
 	"gag": "#gag [-char] [>label] PATTERN: lines that match are kept out of the Log (the Transcript keeps them) · #gag lists them",
 	"ungag": "#ungag [-char] label|PATTERN|N (N from #gag's list)",
@@ -1143,11 +1142,7 @@ func _action(args: String) -> void:
 	if text.is_empty():
 		said.emit(_listing("action"), false)
 		return
-	# `#action +label` / `-label`: switched on or off where it stands.
-	if (text.begins_with("+") or text.begins_with("-")) and not text.contains(" ") and not text.contains("="):
-		var label: String = text.substr(1)
-		if not set_action_on(label, text.begins_with("+"), "action"):
-			_fail("#action: no action labelled %s." % label)
+	if _switched("action", text):
 		return
 	var action: Dictionary = InputProfile.parse_action(text)
 	if action.has("error"):
@@ -1178,9 +1173,7 @@ func _rule(verb: String, args: String) -> void:
 	if text.is_empty():
 		said.emit(_listing(verb), false)
 		return
-	if (text.begins_with("+") or text.begins_with("-")) and not text.contains(" ") and not text.contains("="):
-		if not set_action_on(text.substr(1), text.begins_with("+"), verb):
-			_fail("#%s: no %s labelled %s." % [verb, verb, text.substr(1)])
+	if _switched(verb, text):
 		return
 	var rule: Dictionary = InputProfile.parse_rule(verb, text)
 	if rule.has("error"):
@@ -1227,6 +1220,32 @@ func _unaction(args: String, rule: String) -> void:
 	said.emit("%s %s removed (%s)%s." % [what, word, layer.name,
 		"; the one in %s applies again" % under.name if under != null else ""], false)
 	changed.emit("actions", layer)
+
+static func switch_of(command: String) -> Array[String]:
+	var client: Array[String] = split_client(command.strip_edges())
+	if client.size() < 2 or not RULE_NAMES.has(client[0]) or client[1].length() < 2 or not client[1].begins_with("!"):
+		return []
+	for other: String in [" ", "=", ";"]:
+		if client[1].contains(other):
+			return []
+	return [client[0], client[1].substr(1)]
+
+func switch_state(verb: String, label: String) -> String:
+	_actions_built()
+	for key: String in [">" + label.trim_prefix(">"), ("" if verb == "action" else verb + " ") + label]:
+		var action: Dictionary = _by_key.get(key, {})
+		if not action.is_empty() and InputProfile.rule_of(action) == verb:
+			return "on" if bool(action["on"]) and not _tripped.has(key) else "off"
+	return ""
+
+func _switched(verb: String, text: String) -> bool:
+	if text.length() < 2 or not text[0] in "+-!" or text.contains(" ") or text.contains("="):
+		return false
+	var label: String = text.substr(1)
+	var on: bool = text[0] == "+" or (text[0] == "!" and switch_state(verb, label) != "on")
+	if not set_action_on(label, on, verb):
+		_fail("#%s: no %s labelled %s." % [verb, verb, label])
+	return true
 
 ## Switches the action or Gag named `label` (a label, a pattern) on or off where _locate() finds it (Character first);
 ## false where none is. One of an include file or a shipped layer (read only) is copied into the profile above it and
@@ -1362,6 +1381,7 @@ func _may_fire(action: Dictionary) -> bool:
 		said.emit("Action %s fired %d times in %d seconds: off for this session (#action +%s to switch it on again)." % [
 			action["label"] if not str(action["label"]).is_empty() else action["pattern"], FIRE_LIMIT, int(FIRE_WINDOW_S),
 			action["label"] if not str(action["label"]).is_empty() else "LABEL"], true)
+		changed.emit("tripped", character)
 		return false
 	kept.append(now)
 	_fired[key] = kept

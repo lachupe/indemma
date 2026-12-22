@@ -34,6 +34,7 @@ class Face extends Control:
 	const INSET: float = 8.0
 	var _light: StyleBoxFlat = HudStyle.soft_panel(HudStyle.fade(1.0), HudStyle.ROUND, 0.0, 0.0)
 	var hint: String = ""
+	var mark: String = ""
 	var corner: bool = false
 	var lit: float = 0.0
 	var state: String = ""
@@ -75,6 +76,11 @@ class Face extends Control:
 			var at := Vector2(size.x - width - 3.0, size.y - 3.0)
 			draw_string_outline(font, at, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE, 3, Color(0.0, 0.0, 0.0, 0.6))
 			draw_string(font, at, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE, Color(HudStyle.ink(null, &"text_dim"), 0.85))
+		if corner and not mark.is_empty():
+			var letters: Font = get_theme_default_font()
+			var top := Vector2(3.0, 1.0 + letters.get_ascent(HINT_SIZE))
+			draw_string_outline(letters, top, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE, 3, Color(0.0, 0.0, 0.0, 0.6))
+			draw_string(letters, top, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE, HudStyle.ink(null, &"text" if mark == "on" else &"text_dim"))
 
 var kind: String = "skills"
 var entries: Array = []
@@ -97,6 +103,10 @@ var bindings: InputBindings:
 	set(value):
 		bindings = value
 		touched()
+var engine: CommandEngine:
+	set(value):
+		engine = value
+		touched()
 var slots: Dictionary = {}
 var casting_slot: bool = false:
 	set(value):
@@ -114,6 +124,8 @@ var defaults: Array = []
 var store: ProfileStore = null
 var profile: Dictionary = {}
 var _unkept: Dictionary = {}
+var exchanged: Dictionary = {}
+var _under: Dictionary = {}
 var _shown_for: String = ""
 var inputs: HudInputs
 var add: Button
@@ -389,6 +401,7 @@ func _init(which: String = "skills") -> void:
 	inputs.follow_fight(func() -> Object: return targets)
 	inputs.follow(func() -> Object: return model, ["changed"])
 	inputs.follow(func() -> Object: return known, ["changed"])
+	inputs.follow(func() -> Object: return engine, ["changed"])
 	inputs.fact(playing)
 	inputs.fact(character)
 	inputs.fact(func() -> int: return model.revision if model != null else -1)
@@ -436,6 +449,7 @@ func load_entries(list: Array) -> void:
 	dimmed = false
 	answers = {}
 	_asked = ""
+	_under = {}
 	entries = []
 	for item: Variant in list:
 		if not item is Dictionary or str((item as Dictionary).get("name", "")).is_empty():
@@ -540,8 +554,29 @@ func entry_in_slot(number: int) -> Dictionary:
 	return {}
 
 func hint_of(entry_name: String) -> String:
-	var number: int = int(slots.get(entry_name, 0))
-	return bindings.hint(FightKeys.slot_command(number)) if bindings != null and number > 0 else ""
+	return key_in(bindings, entry_named(entry_name), int(slots.get(entry_name, 0)))
+
+static func key_in(keys: InputBindings, entry: Dictionary, number: int) -> String:
+	if keys == null:
+		return ""
+	var own: String = keys.hint(str(entry["command"])) if is_command(entry) else ""
+	if not own.is_empty() or number <= 0:
+		return own
+	return keys.hint(FightKeys.slot_command(number))
+
+func mark_of(entry: Dictionary) -> String:
+	var switch: Array[String] = CommandEngine.switch_of(str(entry["command"]) if is_command(entry) else "")
+	if switch.is_empty() or engine == null:
+		return ""
+	var state: String = engine.switch_state(switch[0], switch[1])
+	return state if not state.is_empty() else "gone"
+
+func state_words(entry: Dictionary) -> String:
+	var mark: String = mark_of(entry)
+	if mark.is_empty():
+		return ""
+	var switch: Array[String] = CommandEngine.switch_of(str(entry["command"]))
+	return "no %s labelled %s" % switch if mark == "gone" else "%s %s is %s" % [switch[0], switch[1], mark]
 
 func busy() -> String:
 	return "busy" if casting_slot else ""
@@ -681,6 +716,7 @@ func refresh() -> void:
 		if not is_equal_approx(button.modulate.a, alpha):
 			button.modulate.a = alpha
 		var hint: String = hint_of(entry_name)
+		var mark: String = mark_of(entry_named(entry_name))
 		var lit: float = clampf(float(_lit.get(entry_name, 0.0)) / PRESS_SECONDS, 0.0, 1.0)
 		var progress: float = ring_progress() if not state.is_empty() else 0.0
 		var finish: float = 0.0
@@ -688,8 +724,9 @@ func refresh() -> void:
 			finish = clampf(float(ring["ending"]) / ending_seconds(state), 0.0, 1.0)
 		KeyHints.set_hint(button, describe(entry_named(entry_name)))
 		face.corner = cells
-		if face.hint != hint or face.lit != lit or face.state != state or face.progress != progress or face.finish != finish:
+		if face.hint != hint or face.mark != mark or face.lit != lit or face.state != state or face.progress != progress or face.finish != finish:
 			face.hint = hint
+			face.mark = mark
 			face.lit = lit
 			face.state = state
 			face.progress = progress
@@ -725,6 +762,12 @@ func describe(entry: Dictionary) -> String:
 	parts.append(command_for(entry, aim_of(entry)))
 	if not str(entry.get("ask", "")).is_empty():
 		parts.append("asks " + str(entry["ask"]))
+	var values: Dictionary = entry.get("values", {})
+	for named: String in values:
+		parts.append("$%s = %s" % [named, values[named]])
+	var state: String = state_words(entry)
+	if not state.is_empty():
+		parts.append(state)
 	var how: Variant = entry.get("knowledge")
 	if how is String and not (how as String).is_empty():
 		parts.append(how)
@@ -794,7 +837,7 @@ func use_command(entry: Dictionary) -> void:
 	if line.is_empty():
 		return
 	if run_cell.is_valid():
-		run_cell.call(line, str(entry.get("ask", "")))
+		run_cell.call(line, str(entry.get("ask", "")), entry.get("values", {}))
 	elif run.is_valid():
 		run.call(line)
 	elif send.is_valid() and playing():
@@ -949,6 +992,9 @@ func entry_of_item(item: Variant) -> Dictionary:
 			entry["icon"] = str((item as Dictionary)["icon"])
 		if not str((item as Dictionary).get("ask", "")).strip_edges().is_empty():
 			entry["ask"] = str((item as Dictionary)["ask"]).strip_edges()
+		var values: Dictionary = (item as Dictionary).get("values", {})
+		if not values.is_empty():
+			entry["values"] = values
 		return entry
 	return entry_of(str(item)) if not str(item).is_empty() else {}
 
@@ -964,10 +1010,15 @@ static func saved_of(entry: Dictionary) -> Variant:
 
 func saved_items() -> Array:
 	var items: Array = []
-	items.resize(end_place())
+	var end: int = end_place()
+	for place: int in _under:
+		end = maxi(end, place + 1)
+	items.resize(end)
 	items.fill("")
 	for entry: Dictionary in entries:
 		items[place_of(entry)] = saved_of(entry)
+	for place: int in _under:
+		items[place] = _under[place]
 	return items
 
 static func trimmed(names: Array) -> Array:
@@ -981,16 +1032,75 @@ static func command_label(command: String) -> String:
 	return "" if words.is_empty() else (words[0] if words[0].length() <= WHOLE_LETTERS else words[0].left(CUT_LETTERS)).capitalize()
 
 func unique_label(label: String, place: int) -> String:
-	var taken: Array = []
-	for entry: Dictionary in entries:
-		if place_of(entry) != place:
-			taken.append(str(entry["name"]))
+	var names: Array = saved_items()
+	var taken: PackedStringArray = []
+	for at: int in range(names.size()):
+		if at != place:
+			taken.append(str(entry_of_item(names[at]).get("name", "")))
+	return free_label(label, taken)
+
+static func free_label(label: String, taken: PackedStringArray) -> String:
 	var found: String = label
 	var number: int = 2
 	while found in taken:
 		found = "%s %d" % [label, number]
 		number += 1
 	return found
+
+func exchange(place: int, item: Variant) -> void:
+	if not cells or place < 0 or place >= places:
+		return
+	var who: String = character()
+	var mine: Dictionary = exchanged.get(who, {})
+	if mine.has(place) and JSON.stringify(mine[place]) == JSON.stringify(item):
+		return
+	if item is String and not str(item).is_empty():
+		for entry: Dictionary in entries:
+			if is_command(entry) or str(entry["name"]) != str(item):
+				continue
+			var was: int = place_of(entry)
+			if was == place:
+				return
+			var saved: Array = saved_items()
+			mine[was] = mine[place] if mine.has(place) else saved[place] if place < saved.size() else ""
+			break
+	mine[place] = item
+	exchanged[who] = mine
+	rebuild()
+
+func forget_exchange(place: int) -> bool:
+	var mine: Dictionary = exchanged.get(character(), {})
+	return mine.erase(place)
+
+func lay_exchanged(names: Array) -> Dictionary:
+	var laid: Dictionary = (exchanged.get(character(), {}) as Dictionary).duplicate()
+	while true:
+		var under: Dictionary = {}
+		var shown: Array = names.duplicate()
+		for place: int in laid:
+			while shown.size() <= place:
+				shown.append("")
+			under[place] = shown[place]
+			shown[place] = laid[place]
+		var twice: int = -1
+		for place: int in laid:
+			if laid[place] is String and not str(laid[place]).is_empty() and shown.count(laid[place]) > 1:
+				twice = place
+		if twice < 0:
+			names.assign(shown)
+			return under
+		laid.erase(twice)
+	return {}
+
+func load_kept(list: Array) -> void:
+	var ringing: Dictionary = ring
+	var lights: Dictionary = _lit.duplicate()
+	load_entries(list)
+	if buttons.has(str(ringing.get("name", ""))):
+		ring = ringing
+	for entry_name: String in lights:
+		if buttons.has(entry_name):
+			_lit[entry_name] = lights[entry_name]
 
 func rebuild() -> void:
 	if known == null and not cells:
@@ -1009,16 +1119,28 @@ func rebuild() -> void:
 		names = starter_names()
 	var list: Array = []
 	var cut: Array = names.slice(0, places)
+	var under: Dictionary = lay_exchanged(cut) if cells else {}
 	for index: int in range(cut.size()):
 		var entry: Dictionary = entry_of_item(cut[index])
 		if not entry.is_empty():
 			entry["place"] = index if cells else list.size()
+			if under.has(index):
+				entry["session"] = true
 			list.append(entry)
+	for entry: Dictionary in list:
+		if is_command(entry) and entry.has("session"):
+			var taken: PackedStringArray = []
+			for other: Dictionary in list:
+				if int(other["place"]) != int(entry["place"]):
+					taken.append(str(other["name"]))
+			entry["name"] = free_label(str(entry["name"]), taken)
+			entry["short"] = entry["name"]
 	if JSON.stringify(list) != JSON.stringify(entries):
-		load_entries(list)
+		load_kept(list)
 	else:
 		_asked = ""
 		place_add()
+	_under = under
 
 func offered() -> PackedStringArray:
 	var found: PackedStringArray = []
@@ -1110,6 +1232,7 @@ func open_slot(place: int) -> void:
 		edit_slot.call(first_slot + place)
 
 func put(place: int, entry_name: String) -> void:
+	var forgot: bool = forget_exchange(place)
 	var names: Array = saved_items()
 	if entry_name.is_empty():
 		if place >= 0 and place < names.size():
@@ -1119,15 +1242,14 @@ func put(place: int, entry_name: String) -> void:
 				names.remove_at(place)
 		set_choice(names)
 		return
-	var was: int = -1
-	for entry: Dictionary in entries:
-		if str(entry["name"]) == entry_name and not is_command(entry):
-			was = place_of(entry)
+	var was: int = names.find(entry_name)
 	var at: int = target_place(place, names)
 	if at < 0:
 		return
 	if was >= 0:
 		if was == at:
+			if forgot:
+				rebuild()
 			return
 		while names.size() <= at:
 			names.append("")
@@ -1154,6 +1276,7 @@ func put_command(place: int, label: String, command: String, icon: String = "", 
 	var at: int = target_place(place, names)
 	if at < 0 or at >= places:
 		return false
+	forget_exchange(at)
 	var item: Dictionary = {"label": unique_label(label.strip_edges() if not label.strip_edges().is_empty() else command_label(command), at),
 		"command": command.strip_edges()}
 	if not icon.is_empty():
