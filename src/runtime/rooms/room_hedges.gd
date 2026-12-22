@@ -144,7 +144,7 @@ static func build_hedge_tree(view: MapRoomView, batch: BarrierBatch, side: int, 
 	var axis: Vector3 = Vector3.RIGHT if side % 2 == 1 else Vector3.BACK
 	var across_axis: Vector3 = Vector3.BACK if side % 2 == 1 else Vector3.RIGHT
 	var bounds: AABB = mesh.get_aabb()
-	var shape := Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(Vector3.ONE * rng.randf_range(3.5, 4.0)
+	var shape := Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(Vector3.ONE * TreeHeights.draw("hedge_tree", rng)
 		/ maxf(bounds.size.y, 0.01))
 	var turned: AABB = Transform3D(shape, Vector3.ZERO) * bounds
 	var across: float = clampf(float(host["across"]), -HEDGE_REACH - turned.position.dot(across_axis),
@@ -214,7 +214,7 @@ static func hedge_lean(view: MapRoomView, side: int, across_axis: Vector3) -> fl
 	var water: Variant = shader.get_shader_parameter("water_edges") if shader != null else null
 	if water is Vector4 and (water as Vector4)[side] > 0.5:
 		return into
-	if view.segment == Transform3D.IDENTITY and side < view.sides_known.size() and (view.sides_known[side].get("beside", [view.id]) as Array).is_empty():
+	if view.segment == Transform3D.IDENTITY and view.shell_facts != null and bool(view.shell_facts.sides[side][ShellFacts.NOBODY]):
 		return into
 	return 0.0
 

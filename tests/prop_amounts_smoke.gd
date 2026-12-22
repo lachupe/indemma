@@ -61,6 +61,11 @@ func check_cave_pocket_and_fates() -> void:
 		old.free()
 	var field: CaveRoomField = pocket_field(5.5)
 	CaveRoomField.attach(view, field)
+	for corner: Vector3 in [Vector3(4.4, 0.0, 4.4), Vector3(6.7, 0.0, 0.0), Vector3(-5.4, 0.0, 4.0)]:
+		var clear: Vector3 = CaveRoomField.clear_of_rock(view, corner, 0.8)
+		check(clear != Vector3.INF and not CaveRoomField.in_rock(view, clear, 0.8), "A set-out pillar stands clear of the rock: %s" % clear)
+	check(CaveRoomField.clear_of_rock(view, Vector3(2.0, 0.0, 1.0), 0.8) == Vector3(2.0, 0.0, 1.0), "A pillar already clear stays put")
+	check(CaveRoomField.clear_of_rock(view, Vector3(4.4, 0.0, 0.0), 6.0) == Vector3.INF, "Where the rock leaves no room no pillar stands")
 	view.play_zone = {
 		"scale": 1.0,
 		"zone": [[-5.0, -5.0], [5.0, -5.0], [5.0, 5.0], [-5.0, 5.0]],

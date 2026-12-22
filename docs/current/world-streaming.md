@@ -44,8 +44,8 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 
 `run.sh` passes the seed directory from `map.conf` (or `MUME_MAP`). `MapExplorer` uses the shipped
 `res://data/map` if the saved path is not a seed. An explicit `--map=` overrides the selection.
-The overlay defaults to `data/world_overlay.json`
-(`OverlaySchema.GAME_OVERLAY`), read from `res://`.
+The file the prop editor opens defaults to `data/world_overlay.json`
+(`OverlaySchema.GAME_OVERLAY`), read from `res://`; it is no layer of the baked world.
 
 `StartupWatch.begin_load()` builds `BakedMapLoad.Options` on the main thread and runs `BakedMapLoad.open_map()` on a
 `Thread`. The stages, in order, each reported to `StartupMonitor` with its id:
@@ -65,7 +65,7 @@ left out.
 `finish_load()` runs on the main thread when the loader returns. It configures Discovery, calls
 `BakedMapLoad.commit()` and makes a new `MapWindow`. Then it hands the ground to `MapHorizon.take_ground()`
 and calls `window.configure()`. It builds the horizon (meshes on a worker) and configures `WorldTerrain` with the
-surface (only where `surface.fits(catalogue)`). Last it calls `navigator.confirm_room(first, true)`. Then the
+surface (only where `MapBake.fits(surface, catalogue)`). Last it calls `navigator.confirm_room(first, true)`. Then the
 settling stages run over frames: `minimap`, `rooms`, `tiles`, `models`, `distant`, `mask`, `graphics`, `horizon` and
 `renderer`. Each start and end is a line in `user://logs/startup.jsonl`, which keeps 200 runs and holds a final
 `settled` line.
@@ -92,7 +92,7 @@ That pack is not in git: `tools/store.sh pull` puts the version named in `data/s
 | `paint.bin`, `paint_classes.bin`, `paint_ways.bin` | `LandPaint.take()` | when the land is configured |
 | `exits.json`, `features.json.gz`, `rule_settings.json` | `ExitDatabase`, `FeatureLayer`, `RuleSettings` | on their first use |
 
-Without the files the surface is not loaded ("no land: …"); for a map it does not fit (`WorldSurface.fits()`) it is
+Without the files the surface is not loaded ("no land: …"); for a map it does not fit (`MapBake.fits()`) it is
 loaded but unused. Either way the rooms stay flat.
 
 ## The window
@@ -121,6 +121,18 @@ loaded but unused. Either way the rooms stay flat.
   `DrawReach.far_bias()` (`follow_window()`): it keeps the layers in a field of 32-unit cells by their plan when they
   enter the tree and, when the square moves, writes `lod_bias` only on the layers of the cells the old or the new square
   crosses, and only where the value changes; on Full (bias 1.0) it does nothing (scope `far.bias`).
+- **The dial's sizes and the mesh levels** (PERF.178): Godot sees neither an instance's scale nor the shader's shrink, so
+  a dialled batch carries the largest size one of its pieces can have before the next count (`DialLevels`) as a share of
+  its level bias. `DrawReach.settle()` is the one writer: own scale x dial share x ring share (facts row `level.bias`).
+  Rooms are sized with the ranks' count (`DialFollow.count()`), the forest band's and the ground cover's chunks by
+  `ChunkLevels`, when the figure moved `SLACK` / 2, the zoom entered another band or the numbers changed; a room that
+  joins the window (`wake()`, `show_frame()`, `create_room()`) is counted alone, for the place the others were counted
+  for (`DialFollow.arrive()`). A room or cell holds one place on the dial (`DialLevels.moves()`): nearer it is taken at
+  once, rounded towards the figure by `STEP`; farther only past `border()`, the most one count's border can change it by
+  (a zoom band or `SLACK`, from the dial's own numbers), so no level goes back and forth. While that place holds, no
+  batch is walked. Off with the dial, through the eyes, beside the figure, and for pieces that keep a full length (line
+  classes). `#dial levels-off` and `frame_cost_probe.gd --dial-levels=off` draw without it (`DialFollow.levels_wanted`,
+  no number of the dial: the stored dressing and the forest band stay as they are).
 - **The grid guides** (`WindowGuides`): one MultiMesh under the window while the grid is on, filled from the owner pass
   (`update_owners()` records which sides show a guide); none while it is off.
 - **The rooms at rest** (`resting`): rooms built and hidden that left the window or were built ahead. `wake()` takes

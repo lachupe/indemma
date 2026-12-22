@@ -239,7 +239,7 @@ func take_filled() -> void:
 	_ring_dirty = true
 
 func start_fill(near: Vector2, frame: int, keep_drawn: bool = false) -> void:
-	_fill.start(BakeFolder.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, keep_drawn)
+	_fill.start(MapBake.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, keep_drawn)
 
 func fill_now(near: Vector2 = Vector2.ZERO, frame: int = 0) -> void:
 	follow_fill(near, frame)
@@ -1098,11 +1098,12 @@ static func fit_of(mesh_name: String, shape: Mesh) -> Vector2:
 	return Vector2(1.0 / maxf(length, 0.001), 1.0 / maxf(float(facts["height"]), 0.001))
 
 static func leaves(source: Mesh, closes: bool = false) -> Mesh:
+	var colours: Array = Palette.for_room({})
 	var copy: Mesh = GpuReadback.copy(source)
 	for surface: int in range(copy.get_surface_count()):
 		var own: Material = source.surface_get_material(surface)
 		if own is StandardMaterial3D:
-			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(Palette.shade(own as StandardMaterial3D, Color.WHITE, 1.0), closes), source, surface))
+			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(Palette.shade(own as StandardMaterial3D, colours[0], float(colours[1])), closes), source, surface))
 		elif own is ShaderMaterial:
 			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(own as ShaderMaterial, closes), source, surface))
 	return copy
@@ -1122,14 +1123,7 @@ static func in_palette(source: Mesh, tone: Array = []) -> Mesh:
 	return copy
 
 static func tree_mesh(kind: String) -> Mesh:
-	var source: Mesh = TerrainDressing.mesh_for(kind)
-	var colours: Array = Palette.for_room({})
-	var copy: Mesh = GpuReadback.copy(source)
-	for surface: int in range(copy.get_surface_count()):
-		var own := source.surface_get_material(surface) as StandardMaterial3D
-		if own != null:
-			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(Palette.shade(own, colours[0], float(colours[1]))), source, surface))
-	return copy
+	return leaves(TerrainDressing.mesh_for(kind))
 
 static func tree_of(x: float, y: float) -> String:
 	var n: int = int(floor(x * 8.0)) * 73856093 ^ int(floor(y * 8.0)) * 19349663

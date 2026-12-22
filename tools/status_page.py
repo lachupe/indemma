@@ -29,6 +29,7 @@ import status_workers
 import status_topic
 import status_runs
 import status_messages
+import status_play
 import status_priority
 import status_store
 import status_transcript
@@ -1447,7 +1448,7 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
         badge = f' <span class="count">{counts[name]}</span>' if counts.get(name) else ""
         out.append(f'<a role="tab" href="#{name}" data-tab="{name}">{e(label)}{badge}</a>')
     if token:
-        out.append('<a href="/usage">Token usage</a>')
+        out.append('<a href="/usage">Token usage</a><a href="/play">Play tests</a>')
     out.append('</nav></div></header><main class="shell">')
     notes = ['<div data-part id="notes">' + "".join(f'<p class="note">{e(note)}</p>' for note in board["notes"]) + "</div>"]
     out.append(panel("overview", [status_overview.pulse(board, now, waiting + len(for_user)), *notes,
@@ -1720,6 +1721,12 @@ def handler(source: Source) -> type:
                         '<a href="/#operations">Machines and tickets</a><h1>Agent efficiency</h1>'
                         f'<pre>{e(text)}</pre>')
                 self.reply(200, body.encode())
+                return
+            if (path == "/play" or path.startswith("/play/")) and source.token:
+                if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
+                    self.send_error(403)
+                    return
+                self.reply(*status_play.answer(status_play.place(), path, query))
                 return
             if path == "/messages" and source.token:
                 if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):

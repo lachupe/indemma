@@ -15,13 +15,14 @@ import os
 import re
 import sys
 import unittest
+from unittest import mock
 
 import numpy as np
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake.shared import land_mask as lm  # noqa: E402
-from bake.shared.needles import spikes  # noqa: E402
+from bake.shared.needles import spikes, spikes_at  # noqa: E402
 
 RATCHET = os.path.join(ROOT, "tests", "land_mask_ratchet.json")
 RAW = re.compile(r"\b(h|hb|fine|land\.fine|land)\[(?![\"\'])[^\]]*\]\s*(=|\+=|-=)(?!=)|\b(h|fine)\s*(\+=|-=)|np\.copyto\((h|fine)\b|\bblock\[[a-z_]+\]\s*=(?!=)")
@@ -138,6 +139,46 @@ class Write(unittest.TestCase):
         out[10:40, 12:44] = False
         self.assertTrue((h[out] == land[out]).all())
         self.assertEqual(new_spikes(land, h), (0, 0))
+
+    def test_a_bound_is_read_at_its_own_point_of_the_window(self):
+        for name, value in (("floor", 0.8), ("ceiling", 0.2)):
+            h, new, bound = np.zeros((12, 12), np.float32), np.zeros((6, 6), np.float32), np.full((6, 6), np.nan, np.float32)
+            new[2, 2], bound[2, 2] = 5.0, value
+            lm.write(h, new, None, win=(3, 9, 4, 10), **{name: bound})
+            self.assertAlmostEqual(float(h[5, 6]), value, places=5, msg=name)
+
+    def test_the_settling_looks_only_at_the_points_changed_and_those_beside_them(self):
+        land, asked = steep_land(), []
+
+        def seen(h, j, i):
+            asked.append(len(j))
+            return spikes_at(h, j, i)
+        mask = np.zeros(land.shape, bool)
+        with mock.patch.object(lm, "spikes_at", seen):
+            lm.write(land.copy(), land - 5.0, mask)
+            mask[20:22, 20] = mask[40, 50:52] = True
+            lm.write(land.copy(), land, mask)
+            self.assertEqual(asked, [], "nothing changed: nothing to look at")
+            h = land.copy()
+            self.assertEqual(lm.write(h, land - 5.0, mask)["written"], 4)
+        self.assertLessEqual(max(asked), 4 * 9)
+        self.assertEqual(new_spikes(land, h), (0, 0))
+
+
+class Needles(unittest.TestCase):
+    def test_the_points_asked_one_by_one_are_the_whole_grid_s(self):
+        for seed in range(8):
+            rng = np.random.default_rng(seed)
+            land = rng.normal(0.0, 1.5, (50, 40)).astype(np.float32)
+            land[rng.random(land.shape) < 0.02] = np.nan
+            for reach in (1, 2):
+                asked = np.zeros(land.shape, bool)
+                asked[reach:-reach, reach:-reach] = rng.random((50 - 2 * reach, 40 - 2 * reach)) < 0.4
+                j, i = np.nonzero(asked)
+                whole = spikes(land, reach)
+                self.assertGreater(whole[0].sum() + whole[1].sum(), 0)
+                for some, every in zip(spikes_at(land, j, i, reach), whole, strict=True):
+                    self.assertTrue((some == every[j, i]).all())
 
 
 class Passes(unittest.TestCase):

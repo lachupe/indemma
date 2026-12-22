@@ -33,6 +33,7 @@ def _source(rel):
 
 
 GENERATED_INPUTS = ("data/overlays/readings_sides.json",)
+OVERLAY_READER = "src/shared/map/map_overlay.gd"
 
 
 # BAKE.16 step 1: found.json holds no `placed` answer and no `layers.land` stamp any more (they are found_land.json, a bake output),
@@ -115,11 +116,13 @@ class InputsAreNotOutputs(unittest.TestCase):
         for rel in ("data/sides/barrier_words.json", "data/overlays/sides_hand.json"):    # what the stage reads, declared
             self.assertIn(rel, bake_inputs.INPUTS)
 
-    def test_a_layer_built_before_the_bake_is_an_input_every_godot_step_holds(self):
+    def test_every_godot_step_that_reaches_the_overlay_holds_the_layers_built_before_the_bake(self):
+        reaching = {step: row.godot for step, row in manifest.STEP_CODE.items() if row.godot and OVERLAY_READER in manifest.gd_files(*row.godot)}
+        self.assertTrue(reaching, "no Godot step reaches %s, so this test holds nothing" % OVERLAY_READER)
         for rel in GENERATED_INPUTS:
             self.assertIn(rel, bake_inputs.INPUTS)
             self.assertNotIn(rel, bake_inputs.NOT_READ)
-            for step, scripts in manifest.GODOT_CODE.items():
+            for step, scripts in reaching.items():
                 self.assertIn(rel, manifest.gd_data(*scripts), step)
 
 

@@ -1,10 +1,13 @@
 extends "res://tools/lib/tool_base.gd"
 
+const START := "14062611"
 const VISITS := [
 	["117093", "117690", "north"], ["117690", "117690", "south"], ["117093", "117690", "north"],
 	["117078", "117079", "north"], ["117079", "117079", "south"], ["117078", "117079", "north"],
 	["117081", "117613", "north"], ["117613", "117613", "north"], ["117614", "117613", "south"],
 	["117081", "117613", "north"],
+	["117672", "117696", "north"], ["117696", "117696", "south"], ["117672", "117696", "north"],
+	["117673", "117697", "north"], ["117697", "117697", "south"], ["117673", "117697", "north"],
 	["117710", "119462", "east"], ["119462", "119462", "west"], ["117710", "119462", "east"],
 	["117661"], ["117660"], ["117661"], ["120219"], ["117068"],
 ]
@@ -23,10 +26,12 @@ func run() -> void:
 	app.persist_settings = false
 	root.add_child(app)
 	current_scene = app
+	app.initial_reference = START
 	app.startup_watch.begin_load(path, _World.OVERLAY)
 	if not await await_until(func() -> bool: return not app.loading, 240.0, "map"):
 		return
 	check_plans()
+	check_hill_route()
 	var stops := VISITS.duplicate()
 	if "--all-plans" in OS.get_cmdline_user_args():
 		for member: String in BuildingIndex.resolved(app.catalogue, "sockets"):
@@ -73,6 +78,19 @@ func run() -> void:
 	app.queue_free()
 	await process_frame
 	end_test()
+
+func check_hill_route() -> void:
+	var layout := app.catalogue.layout
+	var route := ["117090", "117663", "117664", "117665", "117672", "117673"]
+	var floor_y := -INF
+	for room: String in route:
+		var next_y := SpaceRead.floor_in_frame(layout, room, layout.frame_of(room))
+		check(is_finite(next_y) and next_y > floor_y, room + " must continue the climb toward the playground")
+		floor_y = next_y
+	for pair: Array in [["117672", "117696"], ["117673", "117697"]]:
+		var frame := layout.frame_of(pair[0])
+		var step := SpaceRead.floor_in_frame(layout, pair[1], frame) - SpaceRead.floor_in_frame(layout, pair[0], frame)
+		check(step > 0.0 and step < 0.4, str(pair[1]) + " has an uphill doorstep within one step")
 
 func check_plans() -> void:
 	var index := app.window.buildings
@@ -170,11 +188,15 @@ func visit(room: String, house: String, direction: String) -> void:
 				check(delta.length() < 0.03, label + " opposite threshold offset " + str(delta))
 				var leaves := int(way.shown == WayObject.LEAF) + int(peer.shown == WayObject.LEAF)
 				check(leaves <= 1 and (WayRecords.shuts(way.row) or leaves == 0), label + " unexpected leaves " + str(leaves))
-				if house == "119462":
+				if BakedRooms.flag(app.catalogue, house, "home"):
 					check(leaves == 1, label + " missing hillside door")
 		check(mates == 1, label + " expected one opposite face, found " + str(mates))
 	check(count == 1, label + " expected one way, found " + str(count))
-	if house == "119462":
+	if BakedRooms.flag(app.catalogue, house, "home"):
+		check(roof.has_node("Turf") and roof.has_node("SmialChimney"), label + " missing hillside roof or chimney")
+		if house in ["117696", "117697"]:
+			var other := "117697" if house == "117696" else "117696"
+			check(TypedRead.dict(roof.roof_facts, "hillside_joins").values().has(other), label + " detached from neighbouring hillside")
 		for mesh: Node in roof.find_children("*", "MeshInstance3D", true, false):
 			check(not mesh.has_meta(HouseDoor.LEAF), label + " duplicate model door")
 	elif house in ["117079", "117613"]:
@@ -293,7 +315,8 @@ func check_bridge() -> void:
 	var wide := int(e["wide"]) * per
 	var deck := bridge.position.y
 	var bed := heights[z * wide + x]
-	check(absf(deck - bed - RoomFloor.DRY_BRIDGE_DROP) < 0.05, "117068 frame covers the dry bed at %.2f" % bed)
+	check(FrameLandFile.land_under_deck(app.window.catalogue.layout, bridge.id), "117068 stands over no dike of its town")
+	check(deck - bed > Grid.LEVEL_HEIGHT * 0.5, "117068 frame covers the dry bed at %.2f" % bed)
 	for end: float in [-1.0, 1.0]:
 		var iz := floori((rect.get_center().y + (rect.size.y - step) * 0.5 * end - FrameLand.window_z(e, per, origin, 0)) / step)
 		var bank := heights[iz * wide + x]

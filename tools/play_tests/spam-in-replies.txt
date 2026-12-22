@@ -1,0 +1,50 @@
+asks: when the client reads the practice table by itself, does the player still see everything else, and nothing of the table?
+world: stand-in
+touches: nothing outside this machine
+
+the character is in the game
+  ready
+  login
+  enter
+  is 20s session.playing true
+  wait 6
+someone arrives before the answer
+  world before prac A <character>little dog</character> has arrived from the south.
+  call readers.skills.ask
+  lands 5s main little dog
+  lands 2s nowhere Parry
+someone acts before the answer
+  wait 5
+  world before prac The <character>lamp-lighter</character> snuffs a <object>lit street-lamp</object>.
+  call readers.skills.ask
+  lands 5s main lamp-lighter
+  lands 2s nowhere Parry
+someone acts in the answer's own block, ahead of it
+  wait 5
+  world ahead prac The <character>lamp-lighter</character> snuffs a <object>lit street-lamp</object>.
+  call readers.skills.ask
+  lands 5s main lamp-lighter
+  lands 2s nowhere Parry
+someone acts in the answer's own block, behind it
+  wait 5
+  world behind prac The <character>lamp-lighter</character> snuffs a <object>lit street-lamp</object>.
+  call readers.skills.ask
+  lands 5s main lamp-lighter
+  lands 2s nowhere Parry
+hunger speaks before the answer
+  wait 5
+  world before prac You are hungry.
+  call readers.skills.ask
+  lands 5s main hungry
+  lands 2s nowhere Parry
+someone acts between two reads of the client's own
+  wait 5
+  world before stat The <character>lamp-lighter</character> snuffs a <object>lit street-lamp</object>.
+  call readers.skills.ask
+  call readers.quiet.ask ["stat"]
+  lands 6s main lamp-lighter
+  lands 2s nowhere Wimpy
+the first line of the answer stays hidden too
+  wait 5
+  call readers.skills.ask
+  lands 4s nowhere practice sessions left

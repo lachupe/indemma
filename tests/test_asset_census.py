@@ -117,6 +117,18 @@ class ScratchTree(unittest.TestCase):
         self.assertEqual(statuses["assets/p/Drake_Image_0.jpg"], "unreferenced")
         self.assertEqual(statuses["assets/p/Wolf_0.jpg"], "used", "no picture bears the embedded name: the stem decides")
 
+    def test_a_model_without_a_picture_owns_none(self):
+        """FIX.1395: a far level drawn with the near model's pictures; its old ones in the library are not in use."""
+        doc = json.dumps({"meshes": []}).encode()
+        self.put("src/a.gd", 'const A: String = "res://assets/p/Bush_LOD1.glb"\nconst B: String = "res://assets/p/Torn.glb"\n', True)
+        self.put("assets/p/Bush_LOD1.glb", b"glTF" + struct.pack("<IIII", 2, 20 + len(doc), len(doc), 0x4E4F534A) + doc)
+        self.put("assets/p/Bush_LOD1_leaves.png", b"old")
+        self.put("assets/p/Torn.glb", b"glTF")
+        self.put("assets/p/Torn_leaves.png", b"")
+        statuses, _ = self.census()
+        self.assertEqual(statuses["assets/p/Bush_LOD1_leaves.png"], "unreferenced")
+        self.assertEqual(statuses["assets/p/Torn_leaves.png"], "used", "a model nobody can read: the stem decides")
+
     def test_a_material_the_models_import_names_is_used(self):
         """ADR 0196: a used model ships what its .import names (use_external/path), not only what its glb names."""
         self.put("src/a.gd", 'const MODEL: String = "res://assets/p/Axe.glb"\n', True)

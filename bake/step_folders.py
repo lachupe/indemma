@@ -7,28 +7,26 @@ step ... They NEVER read outside of them, they NEVER write outside of them"). Th
     <work>/<tag>/tmp/      the step's scratch (BAKE_STEP_SCRATCH, bake/shared/paths.py scratch()), removed when the step is checked
     <work>/<tag>/step.log  the step's output;  <work>/<tag>/done.json  written last, by rename, when the step held to its folder
 
-prepare() empties the step's folder and links its in/; check() fails, naming the file, when the step changed anything under <work> outside
-its folder or anything under data/, left an undeclared name in out/ or missed a declared one, wrote a piece kind it does not declare
-(the store's journal since prepare), or (a Python step, from its record, bake/shared/step_record.py) read a file of <work> outside its
-folder or a release output under data/world. done() says whether a step's done.json still holds: the code it ran (its record's per-file
-sums, ADR 0355) and what no run records (static_sums(): its Godot reach, its files) have their sums, every data/ and assets/ file it read
-its bytes, its knobs are today's, its arguments the same, the steps it reads are the runs it read, the piece kinds it read are at the
-seqs it read, its sources
-(Code.sources: bake_inputs.INPUTS, the inputs its command names and the map; Code.data: more files) the bytes it read. A step done is not run
-again; --from=TAG removes TAG's folder and every later one (forget()); the store keeps what those steps' transformers recorded, so their next run
-reuses every piece whose inputs did not change; --cold forgets that too (a cold rebuild). Steps 11 and 12 are outside the rule (OUTSIDE): they
-place the release (11, the one copy) or push the store (12); they run in their folder, unchecked.
+prepare() empties the step's folder and links its in/; check() fails, naming the file, when the step changed anything under <work> outside its
+folder or anything under data/, left an undeclared name in out/ or missed a declared one, wrote a piece kind it does not declare (the store's
+journal since prepare), or (a Python step, from its record, bake/shared/step_record.py) opened the map or a hand layer that nothing it declares
+watches (watches()), or read a file of <work> outside its folder or a release output under data/world. done() says whether a step's done.json still
+holds: the code it ran (its record's per-file sums, ADR 0355) and what no run records (static_sums(): its Godot reach, its files) have their sums,
+every data/ and assets/ file it read its bytes, its knobs are today's, its arguments the same, the steps it reads are the runs it read, the piece
+kinds it read are at the seqs it read, its sources (Code.sources: bake_inputs.INPUTS, the inputs its command names and the map; Code.data: more
+files) the bytes it read. A step done is not run again; --from=TAG removes TAG's folder and every later one (forget()); the store keeps what those
+steps' transformers recorded, so their next run reuses every piece whose inputs did not change; --cold forgets that too (a cold rebuild). Steps 11
+and 12 are outside the rule (OUTSIDE): they place the release (11, the one copy) or push the store (12); they run in their folder, unchecked.
 
-    python3 -m bake.step_folders run TAG --work=DIR [--from-run=KEPT] -- COMMAND...    one step as bake/release.sh runs it
+    python3 -m bake.step_folders run TAG --work=DIR -- COMMAND...                     one step as bake/release.sh runs it
     python3 -m bake.step_folders recalculate --work=DIR (--step TAG | --from TAG) [--map=MAP]
-    python3 -m bake.step_folders try TAG --work=DIR [--from-run=KEPT] [--map=MAP]     one step alone, its command release.sh's
+    python3 -m bake.step_folders try TAG --work=DIR [--map=MAP]                       one step alone, its command release.sh's
     python3 -m bake.step_folders try-all --work=DIR [--map=MAP] [--from=TAG [--cold]] [--to=TAG]    the steps in recipe order, done ones kept, stop at the first failure
     python3 -m bake.step_folders forget --work=DIR --from=TAG [--cold]                TAG's folder and every later one removed
     python3 -m bake.step_folders keep --work=DIR --tag=T --title=S --label=L [--record=FILE] -- ARGV...
     python3 -m bake.step_folders sweep [--except=DIR]
 
-`try` takes the step's command from `bake/release.sh --dry-run --work=DIR`; in/ links come from DIR's earlier steps or, for a first try,
-from the files of the same name in a run kept in the old layout (KEPT/inputs, KEPT/land, KEPT/world)."""
+`try` takes the step's command from `bake/release.sh --dry-run --work=DIR`; in/ links come from DIR's earlier steps."""
 from __future__ import annotations
 
 import argparse
@@ -46,25 +44,24 @@ import shutil
 import subprocess
 import sys
 import time
-import tempfile
 
 from bake import recipe
-from bake.shared import common, found_layer, manifest, paths, reads
-from bake.shared.data_sums import parted
+from bake.shared import common, found_layer, manifest, overlay_defaults, paths, reads
 
 STORE = "store"
 DATA = "data"
+MAP = "map"
 DONE_SOURCE = "done"
 DONE_LINKS = "done"
 FORMAT = 3
 RAN = ("code", "static", "data", "reads")
 OUTSIDE = ("11", "12")
+VERIFY = "bake.tools.verify"
 DONE = "done.json"
 BEFORE = ".before.json"
 LOG = "step.log"
 RECORD = "record.json"
 FAILED = "failed.json"
-OLD_LAYOUT = ("inputs", "land", "world")
 LAUNCHER = ["-m", "bake.shared.step_record"]
 KEEP_DAYS = 3
 KEEP_RUNS = 3
@@ -110,8 +107,9 @@ def kind_writes(tag):
 
 
 def _done_producers(tag):
+    """The steps before `tag` that make a part of the release: a verify step only judges it, and `release.sh --no-verify` leaves it out."""
     steps = order()
-    return [step for step in steps[:steps.index(tag)] if step not in OUTSIDE]
+    return [step for step in steps[:steps.index(tag)] if step not in OUTSIDE and _code(step).entry != VERIFY]
 
 
 def recorded_steps():
@@ -124,7 +122,7 @@ def recorded_steps():
 
 def links(tag):
     """{name: producer tag} of step `tag`'s in/: its file reads, a name a glob over the producer's declared file writes; a later entry wins
-    a name. A (DONE_SOURCE, ...) read links every earlier step's done.json as DONE_LINKS/<tag>.json."""
+    a name. A (DONE_SOURCE, ...) read links the done.json of every step of _done_producers() as DONE_LINKS/<tag>.json."""
     steps = order()
     out = {}
     for source, pattern in _code(tag).reads:
@@ -307,18 +305,6 @@ def remove(work, tag):
         shutil.rmtree(base)
 
 
-def _old_file(from_run, name):
-    for part in OLD_LAYOUT:
-        top = os.path.join(from_run, part)
-        if os.path.lexists(os.path.join(top, name)):
-            return os.path.join(top, name)
-        for base, dirs, files in os.walk(top):
-            dirs.sort()
-            if name in files or name in dirs:
-                return os.path.join(base, name)
-    return None
-
-
 def _store_listing(store_file, skip=None):
     store_dir = os.path.dirname(store_file)
     if not os.path.isdir(store_dir):
@@ -412,23 +398,15 @@ def _cache_listing(cache_dirs):
     return out
 
 
-def prepare(work, tag, argv=(), from_run=None, *, reuse=False):
-    """Step `tag`'s folder made anew: out/, tmp/, in/ linked (read-only), and what the work folder, data/, the store folder and any watched
-    inputs hold now, for check(). A step outside the rule (the place) links nothing of a step release.sh left out (the verify of a trial --no-verify)."""
+def prepare(work, tag, argv=()):
+    """Step `tag`'s folder made anew: out/, tmp/, in/ linked (read-only), and what the work folder, data/ and the store folder hold now,
+    for check(). A step outside the rule (the place) links nothing of a step release.sh left out (the verify of a trial --no-verify)."""
     work = os.path.abspath(work)
     base = folder(work, tag)
     into = os.path.join(base, "in")
-    with tempfile.TemporaryDirectory(dir=work) if reuse else contextlib.nullcontext() as saved:
-        if reuse:
-            _writable(os.path.join(base, "out"))
-            os.rename(os.path.join(base, "out"), os.path.join(saved, "out"))
-        remove(work, tag)
-        for name in ("out", "tmp", "in"):
-            os.makedirs(os.path.join(base, name))
-        if reuse:
-            previous = os.path.join(base, "tmp", "previous")
-            os.rename(os.path.join(saved, "out"), previous)
-    watched = []
+    remove(work, tag)
+    for name in ("out", "tmp", "in"):
+        os.makedirs(os.path.join(base, name))
     committed = data_links(tag)
     for name, producer in sorted(links(tag).items()):
         if producer == DATA:
@@ -437,9 +415,6 @@ def prepare(work, tag, argv=(), from_run=None, *, reuse=False):
             target = os.path.join(work, producer, DONE)
         else:
             target = os.path.join(work, producer, "out", name)
-        if not os.path.lexists(target) and from_run:
-            target = _old_file(from_run, name) or target
-            watched.append(target)
         if not os.path.lexists(target) and tag in OUTSIDE and not os.path.isdir(folder(work, producer)):
             continue
         if not os.path.lexists(target):
@@ -472,9 +447,7 @@ def prepare(work, tag, argv=(), from_run=None, *, reuse=False):
     listing.update(_store_listing(store_file, skip=base))
     listing.update(_godot_listing(godot_dir, strict=not godot))
     listing.update(_cache_listing(cache_dirs))
-    for path in watched:
-        listing.update(_listing(path))
-    before = {"argv": _normalized(argv, work), "seq": _store_seq(), "listing": listing, "watched": watched,
+    before = {"argv": _normalized(argv, work), "seq": _store_seq(), "listing": listing,
               "store": store_file, "godot": godot_dir, "godot_strict": not godot, "caches": cache_dirs}
     with open(os.path.join(base, BEFORE), "w") as handle:
         json.dump(before, handle)
@@ -485,37 +458,34 @@ def _moved(before, now):
     return sorted(path for path in set(before) | set(now) if before.get(path) != now.get(path))
 
 
-def _covered_by_inputs(rel):
-    from bake import bake_inputs
-    for held in bake_inputs.INPUTS:
-        if held.endswith("/") and (rel.startswith(held) or rel == held[:-1]):
-            return True
-        if "*" in held and fnmatch.fnmatchcase(rel, held):
-            return True
-        if rel == held:
-            return True
-    return False
-
-
 def step_data(tag):
     """The data files step `tag` names: its Code.data and the data of its code rows (bake/folders.json), the one list of each row."""
     code = _code(tag)
     return tuple(code.data) + tuple(rel for name in code.rows for rel in manifest.step_row(name).data)
 
 
-def undeclared_data_reads(tag, record):
-    """The data/ files the step's record says it read that neither its `Code.data` nor (with `Code.sources`) the bake's INPUTS name."""
-    code = _code(tag)
-    found = []
-    for _kind, name, _seen in record.get("reads", ()):
-        if not isinstance(name, str) or parted(name) or not name.startswith("data/") or name in found:
-            continue
-        if code.sources and (name == "data/map" or name.startswith("data/map/")):
-            continue
-        named = any(name == held or (held.endswith("/") and (name.startswith(held) or name == held[:-1])) for held in step_data(tag))
-        if not named and not (code.sources and _covered_by_inputs(name)):
-            found.append(name)
-    return sorted(found)
+def opened_layers(record, selected_map=None):
+    """The per-room inputs (manifest.per_room_data()) the step's record says it read, itself or through a kept result: a hand layer by its
+    file, the map as MAP."""
+    names = [row[1] for row in record.get("reads", ())] + list(record.get("layers", ()))
+    return sorted({name if name in overlay_defaults.DEFAULTS else MAP for name in dict.fromkeys(names)
+                   if name == MAP or manifest.per_room_data(name, selected_map=selected_map)})
+
+
+def watches(tag, layer):
+    """Whether step `tag` declares the per-room input `layer` (opened_layers()) in a way that wakes it when it changes: by the ingest's pieces,
+    a file read, its Code.data or its Code.sources, which _sources() sums, but not for a transformer. No done.json row holds such a file."""
+    from bake import bake_inputs
+    from bake.inputs import ingest
+    code, kinds = _code(tag), set(kind_reads(tag))
+    if kinds.intersection(ingest.MAP_KINDS if layer == MAP else ("entry",)):
+        return True
+    if layer in code.data or (DATA, layer) in code.reads:
+        return True
+    if not code.sources or code.entry in recipe.TRANSFORMERS:
+        return False
+    named = code.sources if isinstance(code.sources, tuple) else bake_inputs.INPUTS
+    return layer == MAP or layer in {name.partition(bake_inputs.PART)[0] for name in named}
 
 
 def _record_problems(tag, record):
@@ -526,6 +496,18 @@ def _record_problems(tag, record):
         if name.startswith("data/world/") and name[len("data/world/"):] in manifest.OUTPUTS:
             problems.append("read the last release's %s (a release output: read it from in/)" % name)
     return problems
+
+
+def touched(tag, record):
+    """What of its row one run of step `tag` used, by its Python record: {"opened": files of in/, "asked": files of in/ it only looked for,
+    "kinds": piece kinds it read}. A script in Godot leaves no record, and a result kept from an earlier run opens nothing."""
+    inside, seen = "work/%s/in/" % tag, {}
+    for how, name, _sum in record.get("reads", ()):
+        if name.startswith(inside):
+            seen.setdefault(name[len(inside):], set()).add(how)
+    named = [name for name in sorted(seen) if name in links(tag)]
+    return {"opened": [name for name in named if seen[name] != {"s"}], "asked": [name for name in named if seen[name] == {"s"}],
+            "kinds": sorted(set(record.get("kinds", {})) & set(kind_reads(tag)))}
 
 
 def _outside_problems(work, tag, record=None):
@@ -540,8 +522,6 @@ def _outside_problems(work, tag, record=None):
         now.update(_store_listing(before["store"], skip=base))
     now.update(_godot_listing(before.get("godot"), strict=before.get("godot_strict", False)))
     now.update(_cache_listing(before.get("caches", ())))
-    for path in before["watched"]:
-        now.update(_listing(path))
     problems = ["changed %s, outside its folder" % path for path in _moved(before["listing"], now)]
     written = _kinds_since(before["seq"])
     wrote = set(written) | set((record or {}).get("written", ()))
@@ -564,31 +544,26 @@ def check(work, tag, record=None, ran=None):
     written = sorted(set(journal) | set(kind_writes(tag)))
     transformers = sorted((record or {}).get("transformers", ()))
     read_kinds = set(kind_reads(tag))
+    selected_map = _selected_map(before["argv"], work)
+    layers = opened_layers(record, selected_map) if record is not None else []
+    problems += ["opened %s, which nothing it declares watches: a change of it would leave the step asleep (bake/recipe.py: `entry` or map pieces, "
+                 "Code.sources or Code.data, or <file>#<part> with its fields in bake_inputs.FIELD_PARTS)" % ("the map" if layer == MAP else layer) for layer in layers if not watches(tag, layer)]
     if record is not None:
         problems += _record_problems(tag, record)
         problems += ["read piece kind %s, which it does not declare" % kind for kind in sorted(set(record.get("kinds", {})) - set(written) - read_kinds)]
-    loose = undeclared_data_reads(tag, record) if record is not None else []
-    if loose:
-        say("step %s read data files its Code.data and sources do not name: %s" % (tag, " ".join(loose[:12])))
     if problems:
         raise Broke("step %s broke its folder rule:\n  %s" % (tag, "\n  ".join(problems)))
     _read_only(out)
     shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
-    selected_map = _selected_map(before["argv"], work)
     done = {"format": FORMAT, "tag": tag, "store": _store_id(work), "code": (record or {}).get("code", {}), "static": static_sums(tag),
             "data": dict(static_data(tag), **(record or {}).get("data", {})), "knobs": manifest.knobs(),
-            "argv": before["argv"], "sources": _sources(tag, before["argv"], work), "undeclared_data_reads": loose, "inputs": _inputs(work, tag),
+            "argv": before["argv"], "sources": _sources(tag, before["argv"], work), "layers": layers, "inputs": _inputs(work, tag),
             "kinds": _seqs(sorted(read_kinds), _code(tag).single_keys), "single_keys": dict(_code(tag).single_keys),
             "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
             "reads": [row for row in (record or {}).get("reads", ()) if row[1].split("/", 1)[0] in READ_ROOTS and not manifest.per_room_data(row[1], selected_map=selected_map)], "out": _tree_sums(out)}
-    if record and record.get("portal_change"):
-        change = record["portal_change"]
-        if tag == "8":
-            change["after"] = dict(done["written"])
-            change["after"].update(_seqs([recipe.WORLD_EDGES[1]]))
-            change["frame_after"] = done["inputs"]["7s:frame_land.bin"]
-        done["portal_change"] = change
     done["output_files"] = _output_files(out, done["out"])
+    if record is not None:
+        done["touched"] = touched(tag, record)
     if ran is not None:
         done["ran_s"] = round(ran, 1)
     done["key"] = hashlib.sha256(json.dumps({"out": done["out"], "written": done["written"]}, sort_keys=True).encode()).hexdigest()
@@ -655,7 +630,7 @@ def _selected_map(argv, work):
     return _in_project(_flags(argv, work, ("map",)).get("map") or paths.map_path())
 
 
-def _sources(tag, argv, work, previous=None):
+def _sources(tag, argv, work):
     """One sum of what a step with `Code.sources` reads outside the store and its in/ (_command_arguments() and bake_inputs.INPUTS but the
     keyed tables its record holds by the parts it read, bake_inputs.VIEWED) and of its Code.data (None for a step with neither)."""
     code = _code(tag)
@@ -673,8 +648,6 @@ def _sources(tag, argv, work, previous=None):
             sums["data:" + rel] = hashlib.sha256(json.dumps(_tree_sums(path), sort_keys=True).encode()).hexdigest()
         else:
             sums["data:" + rel] = file_sha(path) if os.path.isfile(path) else "missing"
-    if previous:
-        sums.update(previous)
     return hashlib.sha256(json.dumps(sums, sort_keys=True).encode()).hexdigest()
 
 
@@ -827,7 +800,7 @@ def why_not(work, tag, argv=None, *, consume=False):
     return problem
 
 
-def _reuse_problem(work, tag, held, *, pieces=True, advance=None):
+def _reuse_problem(work, tag, held, *, advance=None):
     moved = ran_moved(tag, held)
     if moved:
         return moved
@@ -837,7 +810,7 @@ def _reuse_problem(work, tag, held, *, pieces=True, advance=None):
     wrote = _seqs(sorted(held["written"]))
     if held["written"] != wrote:
         return "piece kinds it wrote changed: %s" % ", ".join(sorted(k for k in wrote if wrote[k] != held["written"][k])[:4])
-    moved = _changed_inputs(tag, held["kinds"], advance) if pieces else []
+    moved = _changed_inputs(tag, held["kinds"], advance)
     if moved:
         return "piece kinds it read changed: %s" % ", ".join(moved[:4])
     return _output_change(work, tag, held)
@@ -1147,112 +1120,7 @@ def wait_stopping(child, ready=None):
         raise
 
 
-def _export_change(work, tag):
-    from bake import land_exports
-    from bake.shared.store import Store
-    held = _done_record(work, tag)
-    if tag == "8":
-        from bake.layout import portal_export
-        change = (_done_record(work, "7") or {}).get("portal_change")
-        if not change or held["sources"] != _sources(tag, held["argv"], work, {land_exports.HAND: change["previous"]}):
-            return None
-        now = _inputs(work, tag)
-        if any(now.get(k) != held["inputs"].get(k) for k in (now.keys() | held["inputs"].keys()) - portal_export.PACKS):
-            return None
-        if _reuse_problem(work, tag, dict(held, inputs=now), pieces=False):
-            return None
-        with contextlib.closing(Store(paths.bake_store(), create=False)) as store:
-            plan = portal_export.plan(store.reader(), held, change)
-        if plan:
-            plan["before"] = dict(held["written"])
-            plan["before"].update(change["before"])
-            plan["frame_before"] = held["inputs"]["7s:frame_land.bin"]
-            return held, plan
-        return None
-    if _reuse_problem(work, tag, held, pieces=False):
-        return None
-    with open(os.path.join(folder(work, tag), "out", "manifest.json")) as handle:
-        hand = json.load(handle)["inputs"].get(land_exports.HAND)
-    if not hand or held["sources"] != _sources(tag, held["argv"], work, {land_exports.HAND: hand}):
-        return None
-    with contextlib.closing(Store(paths.bake_store(), create=False)) as store:
-        plan = land_exports.plan(store.reader(), held, hand)
-        if plan and tag == "7":
-            kind = recipe.WORLD_EDGES[1]
-            plan["before"] = {kind: held["written"][kind]}
-            plan["previous_edges"] = held["out"]["edges.json.gz"]
-    return (held, plan) if plan else None
-
-
-def _portal_sides(work, tag):
-    from bake import land_exports
-    from bake.shared.store import Store
-    from bake.ways import way_pieces
-    world = _done_record(work, "7") or {}
-    change = world.get("portal_change")
-    if not change:
-        return None
-    held = _done_record(work, tag)
-    edges = recipe.WORLD_EDGES[1]
-    if held["kinds"][edges] != change["before"][edges] or _reuse_problem(work, tag, held, pieces=False):
-        return None
-    with contextlib.closing(Store(paths.bake_store(), create=False)) as store:
-        tx = store.reader()
-        cursors = tx.seqs(held["kinds"])
-        if cursors[edges] != world["written"][edges]:
-            return None
-        moved = {k for k, seq in held["kinds"].items() if cursors[k] != seq}
-        if tag == "7s":
-            if moved != {edges} or held["sources"] != _sources(tag, held["argv"], work, {land_exports.HAND: change["previous"]}):
-                return None
-            return held, change
-        frame = change["frame"]
-        if moved - {edges, "frame", way_pieces.END} or tx.get("shell_frame", frame) is not None:
-            return None
-        if tx.moved("frame", held["kinds"]["frame"], cursors["frame"]) != [frame]:
-            return None
-        members = tx.get("frame", frame)["rooms"]
-        ways = tx.moved(way_pieces.END, held["kinds"][way_pieces.END], cursors[way_pieces.END])
-        if any(room not in members for room in ways):
-            return None
-        return dict(held, kinds=cursors), change
-
-
-def _portal_reader(work, tag):
-    """Match both ends of a local layout change to this reader's cursor, including the previous edge table."""
-    change = (_done_record(work, "8") or {}).get("portal_change")
-    if not change or "after" not in change:
-        return None
-    held = _done_record(work, tag)
-    now = _inputs(work, tag)
-    kinds = _seqs(sorted(held["kinds"]), held.get("single_keys", ()))
-    for kind, cursor in held["kinds"].items():
-        if kind in change["before"]:
-            if cursor != change["before"][kind] or kinds[kind] != change["after"][kind]:
-                return None
-        elif cursor != kinds[kind]:
-            return None
-    previous = dict(held["inputs"])
-    frames = "7s:frame_land.bin"
-    if frames in previous:
-        if previous[frames] != change["frame_before"]:
-            return None
-        previous[frames] = change["frame_after"]
-    if previous != now or _reuse_problem(work, tag, dict(held, kinds=kinds, inputs=now)):
-        return None
-    return dict(held, kinds=kinds, inputs=now), change
-
-
-def _include_previous(record, held):
-    from bake.shared import step_record
-    for name in ("code", "data"):
-        step_record._merged_code(record[name], held[name])
-    distinct = dict.fromkeys(map(tuple, record["reads"] + held["reads"]))
-    record["reads"] = [list(row) for row in distinct]
-    record["transformers"] = sorted(set(record["transformers"]) | set(held["transformers"]))
-
-
-def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
+def run(tag, work, command, manual_from=None, recalculate=False):
     """Step `tag` in `work`: nothing when it is done, else prepare(), its command (its output into step.log), check(). The exit code.
     `manual_from` (release.sh --manual): a step before it that finished in this folder is taken as it is, the reason it would run printed."""
     work = os.path.abspath(work)
@@ -1274,41 +1142,14 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
             log.write(message + "\n")
         say(message)
         return 1
-    update = None
-    sides = None
-    if not (recalculate or from_run):
-        if tag == "7s" and why.startswith("its sources changed"):
-            sides = _portal_sides(work, tag)
-        if tag == "7k" and why.startswith("piece kinds it read changed"):
-            shell = _portal_sides(work, tag)
-            if shell:
-                paths.write_json(os.path.join(folder(work, tag), DONE), shell[0], sort_keys=True)
-                say("changed portal and its ways are outside the cave shell")
-                return 0
-    if tag in ("5", "7", "8") and not (recalculate or from_run) and why.startswith("its sources changed"):
-        update = _export_change(work, tag)
-    if tag in ("8o", "8i", "8g", "8f", "8x") and not (recalculate or from_run) and why.startswith(("a step it reads ran again", "piece kinds it read changed")):
-        update = _portal_reader(work, tag)
-        if update and tag not in ("8o", "8x"):
-            paths.write_json(os.path.join(folder(work, tag), DONE), update[0], sort_keys=True)
-            say("portal move kept the surface and room rows, advanced the input cursor")
-            return 0
     try:
-        prepare(work, tag, command, from_run, reuse=bool(update))
+        prepare(work, tag, command)
     except Broke as error:
         say(str(error))
         return 1
     base = folder(work, tag)
     tmp = os.path.join(base, "tmp")
     env = dict(os.environ, BAKE_STEP_SCRATCH=tmp, MUME_MAP=_selected_map(command, work))
-    if sides:
-        paths.write_json(os.path.join(tmp, "portal_change.json"), sides[1])
-    if tag == "10" and not (recalculate or from_run):
-        world = _done_record(work, "7") or {}
-        change = world.get("portal_change") or {}
-        if change.get("world") and change.get("previous_edges"):
-            paths.write_json(os.path.join(tmp, "portal_change.json"),
-                             {"before": change["previous_edges"], "after": world["out"]["edges.json.gz"]})
     if recalculate:
         env["MUME_BAKE_CALL_CACHE"] = "off"
         if code.entry == recipe.WORLD_BAKE:
@@ -1320,7 +1161,7 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
     from bake.shared import step_record
     env.pop(step_record.PARENT, None)
     env.pop(step_record.INPUT_SUMS, None)
-    if code.entry and tag not in OUTSIDE and not from_run:
+    if code.entry and tag not in OUTSIDE:
         sums = linked_sums(work, tag)
         if sums is not None:
             env[step_record.INPUT_SUMS] = json.dumps(sums, sort_keys=True)
@@ -1337,13 +1178,7 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
             os.makedirs(slots, exist_ok=True)
             env["GODOT_SLOT_DIR"] = slots
     if code.entry and tag not in OUTSIDE:
-        if update:
-            original = command
-            entry = {"8": "bake.layout.portal_export", "8o": "bake.ground_owners.portal_export",
-                     "8x": "bake.layout.portal_rows"}.get(tag, "bake.land_exports")
-            command = step_record.command(entry, base, json.dumps(update[1]))
-        else:
-            command = launched(command, code.entry)
+        command = launched(command, code.entry)
         env[step_record.ENV] = record_file
         env[step_record.NAMES] = json.dumps(step_names(work))
     if godot:
@@ -1359,9 +1194,6 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
     with open(os.path.join(base, LOG), "w") as log:
         returncode = wait_stopping(start_step(command, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=manifest.PROJECT))
     ran = time.time() - began
-    if update and returncode == 76:
-        say("export requires the full calculation")
-        return run(tag, work, original)
     if returncode != 0:
         if tag not in OUTSIDE and os.path.isfile(os.path.join(base, BEFORE)):
             problems, _before = _outside_problems(work, tag)
@@ -1381,11 +1213,6 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
             return 1
         with open(record_file) as handle:
             record = json.load(handle)
-        if sides:
-            _include_previous(record, sides[0])
-        if update:
-            _include_previous(record, update[0])
-            record["portal_change"] = update[1]
     try:
         check(work, tag, record, ran)
     except Broke as error:
@@ -1536,7 +1363,7 @@ def try_all(work, command_of=None, start=None, stop=None, map_path=None, cold=Fa
         return 1
 
 
-def try_step(tag, work, from_run=None, map_path=None):
+def try_step(tag, work, map_path=None):
     from bake.shared import code_ran
     try:
         with bake_lock(), code_ran.source_cache(work):
@@ -1545,7 +1372,7 @@ def try_step(tag, work, from_run=None, map_path=None):
             work = os.path.abspath(work)
             _begin(work, map_path)
             command = release_command(tag, work, map_path)
-            code = run(tag, work, command, from_run)
+            code = run(tag, work, command)
             say("step %s: exit %d; its log: %s" % (tag, code, os.path.join(folder(work, tag), LOG)))
             return code
     except Broke as error:
@@ -1695,7 +1522,6 @@ def main(argv=None):
         one = sub.add_parser(verb)
         one.add_argument("tag", choices=order())
         one.add_argument("--work", required=True)
-        one.add_argument("--from-run", default=None)
         one.add_argument("--map", default=None)
         one.add_argument("--manual-from", default=None)
     again = sub.add_parser("recalculate")
@@ -1731,9 +1557,9 @@ def main(argv=None):
     if a.what == "run":
         from bake.shared import code_ran
         with code_ran.source_cache(a.work):
-            return run(a.tag, a.work, rest, a.from_run, a.manual_from)
+            return run(a.tag, a.work, rest, a.manual_from)
     if a.what == "try":
-        return try_step(a.tag, a.work, a.from_run, a.map)
+        return try_step(a.tag, a.work, a.map)
     if a.what == "try-all":
         return try_all(a.work, start=a.start, stop=a.stop, map_path=a.map, cold=a.cold)
     if a.what == "forget":

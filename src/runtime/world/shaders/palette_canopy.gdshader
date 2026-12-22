@@ -5,16 +5,13 @@ render_mode cull_back, diffuse_burley;
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
+#include "res://src/runtime/world/shaders/sight_cone.gdshaderinc"
 
 uniform vec3 backlight : source_color = vec3(0.30, 0.32, 0.20);
 uniform bool from_above = true;
 uniform float in_the_way : hint_range(0.0, 1.0) = 0.0;
 
 global uniform float canopy_open;
-global uniform vec4 foliage_line;
-
-const float FOLIAGE_AT_EYE = 0.15;
-const float FOLIAGE_CORE = 0.6;
 
 const float OPEN_NEAR = 1.0;
 const float OPEN_FAR = 0.45;
@@ -26,22 +23,6 @@ const float LEAF_GROWTH = 2.5;
 const float LEAF_FINE = 0.35;
 const float LEAF_PIXEL = 0.05;
 const float LEAF_SPREAD = 0.47;
-
-float foliage_amount(vec3 world) {
-	float radius = foliage_line.w;
-	vec3 line = sight_figure - foliage_line.xyz;
-	float len = length(line);
-	if (radius <= 0.0 || len < 0.001) {
-		return 0.0;
-	}
-	float along = dot(world - foliage_line.xyz, line) / len;
-	if (along <= 0.0 || along >= len) {
-		return 0.0;
-	}
-	float reach = radius * (FOLIAGE_AT_EYE + along / len);
-	float off = length(world - (foliage_line.xyz + line * (along / len)));
-	return 1.0 - smoothstep(FOLIAGE_CORE * reach, reach, off);
-}
 
 float open_amount(vec3 world) {
 	if (!from_above || canopy_open <= 0.001) {
