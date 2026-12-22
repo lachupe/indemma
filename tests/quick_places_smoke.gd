@@ -13,8 +13,15 @@ var engine: CommandEngine
 var here: String = ""
 var said: Array[String] = []
 
+signal never
+
 func _initialize() -> void:
 	call_deferred("run")
+
+func settle(frames: int = 3) -> void:
+	await super.settle(frames)
+	if _ended_by_script_error:
+		await never
 
 func typed(line: String) -> Array[String]:
 	link.sent.clear()
@@ -25,7 +32,7 @@ func typed(line: String) -> Array[String]:
 func clicked(label: String) -> Array[String]:
 	link.sent.clear()
 	var at: int = quick.labels().find(label)
-	if at >= 0:
+	if at >= 0 and at < quick.buttons.size():
 		quick.buttons[at].pressed.emit()
 	return link.sent.duplicate()
 
@@ -83,13 +90,12 @@ func run() -> void:
 	engine = app.commands.engine
 	engine.said.connect(func(text: String, _bad: bool) -> void: said.append(text))
 	app.commands.places.names_of = names_of
-	await the_room()
-	await the_mob()
-	await the_item()
-	await a_shipped_one()
-	await the_limits()
-	await the_import()
-	await the_end()
+	for stage: Callable in [the_room, the_mob, the_item, from_a_rule, a_shipped_one, one_of_an_include, the_limits, the_numbers, the_import, the_end]:
+		await stage.call()
+		if failed:
+			break
+	quick = null
+	engine = null
 	app.queue_free()
 	await settle(2)
 	if not failed:
@@ -107,8 +113,11 @@ func the_lines() -> void:
 	check_eq(again.all_text(), made.all_text(), "an export reads back the same")
 	check(again.quicks["-mob guard Say it"].priority == 7 and again.quicks["-item chest Open up"].is_off(), "the priority and the off come back")
 	for bad: String in ["#quick Look=look", "#quick -room Look=look", "#quick -room here Look=look", "#quick -char -room 5 Look=look", "#quick -for 5 -mob orc Look=look",
-			"#quick -mob =look", "#quick -mob big.orc Look=look", "#quick -room 5 -mob orc Look=look", "#quick -room 5 -pri 12 Look=look", "#quick -room 5"]:
+			"#quick -mob =look", "#quick -mob big.orc Look=look", "#quick -room 5 -mob orc Look=look", "#quick -room 5 -pri 12 Look=look", "#quick -room 5",
+			"#quick -mob orc Hi=say hi $1", "#quick -mob orc Hi={look;tell ${2} hi}", "#quick -mob orc Hi=#in 5 say $0", "#quick -mob orc Hi=open ${map.door.$1}"]:
 		check(not InputProfile.new().define(bad).is_empty(), "a rules file refuses %s" % bad)
+	for good: String in ["#quick -mob orc Hi=#prompt who: tell $0 hi", "#quick -mob orc Hi=say $$1", "#quick -mob orc Hi=open $map.door", "#quick -mob orc Hi=#alias greet=say hi $1"]:
+		check(InputProfile.new().define(good).is_empty(), "a rules file takes %s" % good)
 	var foreign: InputProfile = profile_of("#quick -mob orc Run=#script run x\n#quick -mob orc Hit=hit orc\n")
 	check(foreign.refuse_scripts("x.txt").size() == 1 and foreign.quicks.keys() == ["-mob orc Hit"], "an include or an import keeps no quick button that runs a script")
 
@@ -163,9 +172,6 @@ func the_mob() -> void:
 	check(quick.labels() == ["Pass"], "two guards, one button")
 	await mobs([])
 	check(quick.labels().is_empty(), "it leaves with the last of them")
-	var before: String = file_text()
-	engine.run_rule("test", "#quick -mob $1 Bad=look", {"1": "orc x=flee"})
-	check_eq(file_text(), before, "a word from the game cannot write a label and a command")
 	typed("#unquick -mob guard Pass")
 	check(not "Pass" in file_text(), "#unquick -mob removes it")
 
@@ -176,6 +182,88 @@ func the_item() -> void:
 	await lying(PackedStringArray(["a torch"]))
 	check(quick.labels().is_empty(), "and takes it along")
 	typed("#unquick -item chest Open it")
+
+func from_a_rule() -> void:
+	await enter("1")
+	typed("#quick -room Stays=look")
+	var before: String = file_text()
+	check("Stays" in before, "a saved button to begin with")
+	for asked: Array in [["#quick -mob $1 Bad=look", "orc x=flee"], ["#quick -mob orc Bad=say hi $1", "Gandalf"], ["#quick -mob orc Bad=look", ""],
+			["#quick -char -room Bad=look", ""], ["#quick $1=look", "-room here Bad"], ["#quick $1 Bad=look", "-room here"], ["#unquick -room Stays", ""],
+			["#unquick $1", "-room here Stays"]]:
+		said.clear()
+		engine.run_rule("test", str(asked[0]), {"1": str(asked[1])})
+		check(file_text() == before and "Bad" not in quick.labels() and not said.is_empty(), "a rule's %s with %s changes no file and says so: %s" % [asked[0], asked[1], said])
+	for option: String in ["-room here Trap", "-mob wolf Trap", "-char -room 1 Trap", "-for 5 Trap", "-pri 9 Trap", "-- Trap"]:
+		options_in_a_value("#quick $1=look", option, before)
+	options_in_a_value("#quick $1 Trap=look", "-for 5", before)
+	options_in_a_value("#quick -for $1 Trap=look", "5 -room here", before)
+	options_in_a_value("#quick -room $1 Trap=look", "-char", before)
+	engine.set_var("heard", "-room here Stays")
+	said.clear()
+	typed("#unquick $heard")
+	check(quick_lines(file_text()) == quick_lines(before) and not said.is_empty(), "MUME's text in a variable names no saved button to remove: %s" % [said])
+	engine.set_var("heard", "9")
+	typed("#quick -for $heard -pri 8 -- Timed=look")
+	var timed: QuickButtons.Entry = quick.entry_of("Timed")
+	check(timed != null and timed.priority == 8 and not is_inf(timed.left), "a value of a written option may be a variable: %s" % [quick.labels()])
+	quick.take("Timed")
+	typed("#unvar heard")
+	before = file_text()
+	engine.run_rule("test", "#quick -for 5 Hi $1=say hi $1", {"1": "Bob"})
+	check("Hi Bob" in quick.labels() and clicked("Hi Bob") == ["say hi Bob"] and file_text() == before, "a rule still puts a session button with its value: %s" % [quick.labels()])
+	quick.take("Hi Bob")
+	typed("#alias greet=#quick -mob orc Hi=say hi $1")
+	before = file_text()
+	said.clear()
+	typed("greet Bob")
+	check(file_text() == before and "$1" in "\n".join(said), "an alias's value is not saved raw: %s" % [said])
+	typed("#unalias greet")
+	typed("#unquick -room Stays")
+
+func options_in_a_value(command: String, value: String, before: String) -> void:
+	engine.set_var("heard", value)
+	var kept: String = quick_lines(file_text())
+	said.clear()
+	typed(command.replace("$1", "$heard"))
+	check(quick_lines(file_text()) == kept and "Trap" not in quick.labels() and not said.is_empty(), "typed, %s with %s takes no option from the value: %s" % [command, value, said])
+	typed("#unvar heard")
+	said.clear()
+	engine.run_rule("test", command, {"1": value})
+	check(quick_lines(file_text()) == quick_lines(before) and "Trap" not in quick.labels() and not said.is_empty(), "a rule's %s with %s takes none either: %s" % [command, value, said])
+
+func quick_lines(text: String) -> String:
+	return "\n".join(Array(text.split("\n")).filter(func(one: String) -> bool: return one.begins_with("#quick")))
+
+func one_of_an_include() -> void:
+	var included: String = ConfigTree.own_include_path(ROOT, "mine")
+	var own: String = ConfigTree.character_path(ROOT, "tester")
+	for path: String in [included, own]:
+		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	AtomicFile.write_text(included, "#quick -room mume:3 Chest=open chest\n")
+	AtomicFile.write_text(own, "#include core\n#include mine\n")
+	app.commands.load_rules("tester")
+	app.commands.places.read()
+	await enter("3")
+	check(quick.labels() == ["Chest"], "a character's include brings its button: %s" % [quick.labels()])
+	typed("#unquick -room Chest")
+	await settle(2)
+	check(quick.labels().is_empty() and "#quick -room mume:3 Chest=\n" in IoQueue.read_text(own) and not "Chest" in file_text(),
+		"#unquick switches it off in the character's file, which wins over the include: %s" % IoQueue.read_text(own))
+	engine.character.quicks.clear()
+	engine.changed.emit("quicks", engine.character)
+	typed("#quick -room Chest=close chest")
+	await settle(2)
+	check(quick.labels() == ["Chest"] and clicked("Chest") == ["close chest"] and "Chest=close chest" in IoQueue.read_text(own),
+		"a new one of that place and name is written where it takes effect: %s" % [quick.labels()])
+	said.clear()
+	typed("#quick -core -room Chest=kick chest")
+	check("stands over it" in "\n".join(said) and clicked("Chest") == ["close chest"], "one asked for under it is said to be hidden: %s" % [said])
+	typed("#unquick -core -room Chest")
+	check(not "Chest" in file_text(), "-core takes away the core file's alone, and leaves no line that does nothing")
+	app.commands.load_rules("")
+	app.commands.places.read()
+	await settle(2)
 
 func a_shipped_one() -> void:
 	var shipped: InputProfile = profile_of("#quick -room mume:2 Handle=pull handle\n")
@@ -229,6 +317,28 @@ func the_limits() -> void:
 	await enter("1")
 	check(quick.present[0].number == number, "back in the room it has its number again")
 	typed("#unquick Zz")
+
+func the_numbers() -> void:
+	await enter("1")
+	typed("#quick -room Lever=pull lever")
+	for label: String in ["Aa", "Bb", "Cc", "Dd", "Ee", "Ff"]:
+		typed("#quick -pri 6 %s=look %s" % [label, label.to_lower()])
+	for gone: String in ["Ff", "Aa", "Cc"]:
+		typed("#unquick %s" % gone)
+		var numbers: Array[int] = []
+		for entry: QuickButtons.Entry in quick.entries:
+			if entry.number in numbers or entry.number < 1 or entry.number > QuickButtons.MOST:
+				check(false, "%s has the number %d of another" % [entry.label, entry.number])
+			numbers.append(entry.number)
+		check("Lever" in quick.labels() and quick.buttons.size() == quick.entries.size(), "let back in beside %d others, each with its own number" % (numbers.size() - 1))
+		typed("#quick -pri 6 %s=look %s" % [gone, gone.to_lower()])
+		check("Lever" not in quick.labels() and quick.labels().size() == QuickButtons.MOST, "pushed out again by %s" % gone)
+	for label: String in ["Aa", "Bb", "Cc", "Dd", "Ee", "Ff"]:
+		typed("#unquick %s" % label)
+	quick.advance(QuickButtons.TAKEOVER_REST + 0.1)
+	var number: int = quick.present[0].number
+	check(typed("#quick %d" % number) == ["pull lever"], "alone again its number presses it")
+	typed("#unquick -room Lever")
 
 func the_import() -> void:
 	AtomicFile.write_text(ConfigTree.folder(ROOT).path_join("import.txt"), "#quick -room mume:3 Bell=ring bell\n#quick -room mume:3 Bad=#gd OS.crash()\n")

@@ -483,6 +483,8 @@ func _run_one(part: String, context: Dictionary, depth: int, strict: bool, befor
 		if KEEPS_COMMANDS.has(client[0]):
 			context = context.duplicate()
 			args = _kept(client[0], args, context, strict)
+		elif client[0] == "unquick":
+			args = _quick_head(client[0], args, context, strict)
 		elif client[0] not in RAW:
 			args = substitute(args, context, strict)
 		if _stopped or not _allowed(client[0]):
@@ -658,7 +660,9 @@ func _kept(verb: String, args: String, context: Dictionary, strict: bool) -> Str
 	var head: String = args.left(maxi(equals, 0))
 	var command: String = args.substr(equals + 1)
 	if KEEPS_COMMANDS[verb]:
-		head = substitute(args if equals < 0 else head, context, strict)
+		head = _quick_head(verb, args if equals < 0 else head, context, strict)
+		if _stopped:
+			return ""
 		if "=" in head:
 			_fail("#%s: a label holds no =." % verb)
 			return ""
@@ -667,6 +671,24 @@ func _kept(verb: String, args: String, context: Dictionary, strict: bool) -> Str
 	values[KEPT_TEXT] = unbrace(substitute(command, context, strict, values).strip_edges())
 	context[KEPT] = values
 	return command if equals < 0 else "%s=%s" % [head, command]
+
+func _quick_head(verb: String, head: String, context: Dictionary, strict: bool) -> String:
+	var written: PackedStringArray = QuickLine.written_words(head)
+	var label: String = substitute(written[-1], context, strict).strip_edges()
+	written.remove_at(written.size() - 1)
+	for n: int in written.size():
+		var value: String = substitute(written[n], context, strict)
+		if _stopped:
+			return ""
+		if value != written[n] and (words_of(value) != PackedStringArray([value]) or (written[n - 1] == QuickLine.ROOM and not QuickLine.is_room(value))):
+			_fail("#%s %s: %s is %s, no %s." % [verb, written[n - 1], written[n], "empty" if value.is_empty() else value.left(60),
+				"room" if written[n - 1] == QuickLine.ROOM else "single word"])
+			return ""
+		written[n] = value
+	if label.begins_with("-"):
+		written.append(QuickLine.END_OF_OPTIONS)
+	written.append(label)
+	return " ".join(written)
 
 func _allowed(verb: String = "") -> bool:
 	if allowance.is_valid():

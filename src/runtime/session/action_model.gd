@@ -149,11 +149,8 @@ var report_prefix: String = "[action-rules]"
 var ranking: Array[Dictionary] = []
 var flat_words: String = "{state} · nothing to do"
 var flat_states: Dictionary = {}
-## How long an armed action stays armed, how many may be at once, from when its seconds are counted down on its
-## pill, and for how long a lit one pulses.
 var armed_seconds: float = 60.0
 var armed_most: int = 3
-var armed_countdown: float = 10.0
 var lit_seconds: float = 2.0
 ## The armed actions, oldest first: {key, row, do, words, name, figure, room, at, lit_at (-1 while not lit)}.
 var _armed: Array[Dictionary] = []
@@ -864,7 +861,6 @@ func load_ranking_data(data: Dictionary) -> void:
 	var limits: Dictionary = data.get("armed", {}) as Dictionary
 	armed_seconds = float(limits.get("seconds", armed_seconds))
 	armed_most = int(limits.get("most", armed_most))
-	armed_countdown = float(limits.get("countdown", armed_countdown))
 	lit_seconds = float(limits.get("lit_seconds", lit_seconds))
 	revision += 1
 
@@ -1019,7 +1015,6 @@ func offer_of(row: Dictionary, facts: ActionFacts, context: Dictionary, words: D
 	return {"row": str(row["id"]), "do": str(row.get("do", "")), "action": action, "words": said, "short": short, "why": why,
 		"state": state, "flat": false, "inert": inert, "must": bool(row.get("must", false)), "alt": bool(row.get("alt", false)),
 		"aggressive": bool(row.get("aggressive", false)), "victim": bool(row.get("victim", false)), "about": about, "name": name, "figure": figure,
-		"alt_why": bool(row.get("alt_why", false)),
 		"key": arm_key(str(row["id"]), name, figure),
 		"answer": state_of(StringName(action), facts, about) if not action.is_empty() else {}}
 
@@ -1106,11 +1101,6 @@ func armed_entry(key: String) -> Dictionary:
 ## The armed actions, oldest first.
 func armed() -> Array[Dictionary]:
 	return _armed
-
-## The seconds an armed action still has.
-func armed_left(key: String) -> float:
-	var entry: Dictionary = armed_entry(key)
-	return maxf(0.0, armed_seconds - (now() - float(entry["at"]))) if not entry.is_empty() else 0.0
 
 ## The armed actions against the offers of ranked(): one whose target is gone ends (`present`: {"ids": the room's
 ## figures, "names": the names there, lower case}; a key left out is not checked); one whose offer is open now, and

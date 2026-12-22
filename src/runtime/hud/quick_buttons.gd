@@ -14,7 +14,8 @@ const QUICK_HELP: String = "#quick N (1 to 6): press the quick action bar's butt
 		+ " first, the newer first among equals. At most %d stand: one more pushes out the lowest priority, the oldest among equals." % MOST \
 		+ " The same LABEL again replaces the button and starts its time anew. #quick [-char] -room [ID]|-mob WORD|-item WORD [-pri N]" \
 		+ " LABEL=COMMAND: a saved button, there only while you stand in that room (no ID: this one; an ID as #goto takes it), or while a" \
-		+ " mob or a thing on the ground answers to WORD; -char keeps it for this character alone. #quick lists them all"
+		+ " mob or a thing on the ground answers to WORD; -char keeps it for this character alone. An action, a timer or a script saves none, and a saved COMMAND" \
+		+ " holds no $0 to $9. #quick lists them all"
 const UNQUICK_HELP: String = "#unquick LABEL: take a #quick button off the quick action bar. #unquick [-char] -room [ID]|-mob WORD|-item WORD LABEL:" \
 		+ " remove that saved button, or switch off a shipped one"
 
@@ -160,14 +161,14 @@ func put(label: String, command: String, priority: int = PRIORITY_USUAL, seconds
 	return true
 
 func admit(entry: Entry, old: Entry = null) -> bool:
-	entries.append(entry)
-	if entries.size() > MOST:
+	if entries.size() >= MOST:
 		var last: Entry = standing()[-1]
-		if last == entry:
-			entries.erase(entry)
+		if stands_before(last, entry):
 			return false
 		drop(last)
-	seat(entry, old.number if old != null else number_for(entry.key))
+	var number: int = old.number if old != null else number_for(entry.key)
+	entries.append(entry)
+	seat(entry, number)
 	return true
 
 func show_present(found: Array[Entry]) -> void:
@@ -294,7 +295,7 @@ func fit(room: float) -> void:
 
 static func valid_label(label: String) -> bool:
 	return not label.is_empty() and label.length() <= LABEL_LETTERS \
-		and not ("=" in label or "{" in label or "}" in label or ";" in label)
+		and not ("=" in label or "{" in label or "}" in label or ";" in label) and not QuickLine.is_option(label.get_slice(" ", 0))
 
 static func shown(entry: Entry) -> String:
 	return str(entry.values.get(CommandEngine.KEPT_TEXT, entry.command))
@@ -316,7 +317,7 @@ func quick_command(args: String, values: Dictionary = {}) -> Reply:
 	return Reply.new("", false)
 
 func unquick_command(args: String) -> Reply:
-	var label: String = args.strip_edges()
+	var label: String = QuickLine.head_of(args).rest
 	if label.is_empty():
 		return Reply.new("#unquick wants a LABEL (#quick lists them).", true)
 	if not take(label):
