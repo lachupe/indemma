@@ -38,6 +38,7 @@ from bake.surface import surface_bake as sb
 from bake.water import marsh as marsh_rule
 from bake.land import landform_field
 from bake.sockets import waterway
+from bake.shared import channel
 from bake.land import house_solve
 from bake.side_plan import closed_sides, side_hand, side_record  # noqa: E402
 from bake import shape_checks  # noqa: E402
@@ -872,7 +873,7 @@ def contract(pf, world, keep=None, say=print, map_path=None):
     for key, plate in plates.items():
         if plate.get("kind") in ("bridge", "built"):
             continue
-        if "water" in plate or is_deck(plate) or waterway.bed_at_centre(plate):
+        if "water" in plate or is_deck(plate) or channel.bed_at_centre(plate):
             continue
         value = read(plate["c"])
         if value is None:

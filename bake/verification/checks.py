@@ -28,7 +28,7 @@ from bake.inputs import hand_receipts
 from bake.inputs.hand_readers import read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.planes.mouth_faults import mouth_faults
-from bake.sockets import waterway
+from bake.shared import channel
 from bake.verification.place_checks import verify_places, verify_standing_houses
 from bake.land.settle import DECK_UNDERSIDE, deck_end_gap, passage_floor
 from bake.land.story import STORY_CAP, ground_at, stacked_storeys, storey_seat
@@ -436,7 +436,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
             for key, plate in plates.items():
                 if plate.get("kind") == "bridge" or key in skip:
                     continue
-                if "water" in plate or is_deck(plate) or waterway.on_slab(plate):
+                if "water" in plate or is_deck(plate) or channel.on_slab(plate):
                     continue
                 fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
                 fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5

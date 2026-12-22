@@ -36,7 +36,7 @@ if __package__ in (None, ""):
 from bake.shared import exit_rule  # noqa: E402
 from bake.water import water_model
 from bake.side_plan import side_record
-from bake.sockets import waterway
+from bake.shared import channel
 from bake.shared import land_codecs, land_mask, solver, vocab  # noqa: E402
 from bake.shared.common import UnionFind, f16_down, is_deck  # noqa: E402
 from bake.shared.grid import FINE, STEP_MAX, UNIT, east_cells, north_cells  # noqa: E402
@@ -439,7 +439,7 @@ def plate_faults(land, box, plates, heights, tol=0.05):
     rows, columns = land.shape
     out = []
     for rid, p in plates.items():
-        if p.get("kind") == "bridge" or rid in losers or "water" in p or is_deck(p) or p.get("afloat") or waterway.on_slab(p):
+        if p.get("kind") == "bridge" or rid in losers or "water" in p or is_deck(p) or p.get("afloat") or channel.on_slab(p):
             continue
         fx = (p["c"][0] - box["west"] + 0.5) * FINE - 0.5
         fy = (box["north"] + 0.5 - p["c"][1]) * FINE - 0.5

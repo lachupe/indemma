@@ -3,7 +3,7 @@ from itertools import pairwise
 
 import numpy as np
 
-from bake.shared import exit_rule, grid
+from bake.shared import channel, exit_rule, grid
 
 OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
 NORMAL = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
@@ -121,18 +121,6 @@ def approach_faults(exits, rooms, approaches):
     return out
 
 
-def nearest(spec, x, y):
-    distance = np.full(np.broadcast(x, y).shape, np.inf)
-    segment = np.zeros_like(distance, dtype=int)
-    for i, ((ax, ay), (bx, by)) in enumerate(pairwise(spec["path"])):
-        dx, dy = bx - ax, by - ay
-        t = np.clip(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
-        here = np.hypot(x - ax - t * dx, y - ay - t * dy)
-        segment = np.where(here < distance, i, segment)
-        distance = np.minimum(distance, here)
-    return distance, segment
-
-
 def levels(spec, high, low):
     """The water's level on each stretch of the path: the inlet's before the first opening, the outlet's past the last, even steps between."""
     if high < low:
@@ -158,7 +146,7 @@ def settle(sockets, rows, water_levels):
 
 
 def _on_water(part, row, spec):
-    _distance, segment = nearest(spec, np.array([part["at"][0]]), np.array([part["at"][1]]))
+    _distance, segment = channel.nearest(spec, np.array([part["at"][0]]), np.array([part["at"][1]]))
     return dict(part, rise=round(spec["levels"][int(segment[0])] + float(part["over_water"]) - float(row["level"]), 3))
 
 
@@ -168,7 +156,7 @@ def window(course, win, west, north, per):
     centre = course["centre"]
     x = ((np.arange(i0, i1) + 0.5) / per + west - 0.5 - centre[0]) * grid.CELL_UNITS
     y = (north + 0.5 - (np.arange(j0, j1) + 0.5) / per - centre[1]) * grid.CELL_UNITS
-    distance, segment = nearest(course, x[None, :], y[:, None])
+    distance, segment = channel.nearest(course, x[None, :], y[:, None])
     return distance <= course["width"] / 2, np.asarray(course["levels"], float)[segment]
 
 
@@ -214,21 +202,6 @@ def mark(rows, rooms, plates):
                 plates[rid]["channel"] = course
                 if room.get("built_floor"):
                     plates[rid]["slab"] = True
-
-
-def bed_at_centre(plate, per=grid.FINE):
-    """Whether the land read at the plate's centre (its four fine points) is the channel's bed."""
-    course = plate.get("channel")
-    if not course:
-        return False
-    x, y = (np.floor((c + 0.5) * per - 0.5) + np.arange(2) for c in plate["c"])
-    east, north = (((v + 0.5) / per - 0.5 - centre) * grid.CELL_UNITS for v, centre in zip((x, y), course["centre"], strict=True))
-    return bool((nearest(course, east[None, :], north[:, None])[0] <= course["width"] / 2).any())
-
-
-def on_slab(plate):
-    """Whether the plate's floor is a slab over the river, so that the land at its centre is the bed and never the floor."""
-    return bool(plate.get("slab")) and bed_at_centre(plate)
 
 
 class Held:
