@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-22 (Big Stabilization)
+
+The words say marsh or wet ground, the water plan gives an open river. From FIX.1347's advice; owner: marshiness in the water plan. Rooms dry by their words are FIX.1347's.
