@@ -77,3 +77,7 @@ Bake session: go ahead; no decision by hand (ADR 0525, being written: a kept pic
 ## Corrected compile times (audit, 2026-12-22 02:26)
 
 The audit's first driver times were wall times on an overloaded machine, the bake about 7 times too high. Same release file, RTX 3060 Ti, processor time: land bake colour pipeline 15.2 s CPU (20.8 s wall), not 110 s; sampled colour 6.0 s CPU (8.5 s wall), not 14.5-22.8 s. Instruction counts stand (bake vertex 91,024, snap_quad 87 %); the lands are still the dearest compiles by far, the other 52 shaders 0.07-1.2 s. Before/after tool: <storage>/topics/shader-audit-1222/scripts/pipestat2, field cpu_ms (not pipestat).
+
+## Note 2026-12-22
+
+2026-12-22 (Fable, the user away; Graphics had not answered): the floor cuts 2 and 3 go on this branch from main, not on FEAT.716's branch, whose look is still pending. They change no picture (a pixel diff in the laptop batch proves it), so FEAT.716's pictures stay valid. Whichever lands second resolves the overlap: land(), land_blend, and fragment() at main lines 1747-1750, 1891 and 1990 (board message f1119235fa9d to Graphics). Cut 1 (land_vertex, a bake input) makes the whole branch land with Bake's package (13:00 window or PERF.174's).
