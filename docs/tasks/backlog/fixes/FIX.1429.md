@@ -70,3 +70,7 @@ Found by the session "Wrapping up", which reports that it asked the user "May a 
 - check: test_tools_conventions.py
 - source: side-session note FIX.1429-review-2026-12-22.md; its condition: gate green, and test_import_item_stats.py green in a separate run on the same commit
 - recorded_by: 72ac41ca-b99c-4a1e-ab1d-e227e0e85303
+
+## Note 2026-12-22
+
+Paused 2026-12-22 about 17:25 on the user's word, relayed by the session Wrapping up, which watches the board and wakes this session for a fault. State: ff8580cf45 is with the coordinator (message 5cc79a281215), review LAND recorded, not on main yet. After the pause: check that the ticket closes, remove the worktrees fix-1429-client-name (laptop) and mume3d-fix1429 (test machine).
