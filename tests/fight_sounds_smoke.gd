@@ -252,7 +252,7 @@ func voice_checks() -> void:
 	check(not Array(ids_of(sounding(engine))).any(func(id: String) -> bool: return id.begins_with("voice.")), "your own blows make no cry")
 	engine.shots.stop_all()
 	var shipped: Reactions = fights.sounds.reactions
-	fights.sounds.reactions = ReactionRules.of_text(FileAccess.get_file_as_string("res://data/config/system/reactions.txt") + "\n#reaction blow.hit off\n")
+	fights.sounds.reactions = ReactionRules.of_text(FileAccess.get_file_as_string("res://data/config/system/reactions.txt") + "\n#reaction blow.hit.slash off\n")
 	fights.cried = -INF
 	fights.on_contact(blow, orc, room["actor"], false)
 	var hushed: PackedStringArray = ids_of(sounding(engine))
