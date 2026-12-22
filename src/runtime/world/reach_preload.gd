@@ -252,6 +252,8 @@ func next_into() -> String:
 	if resting_pool.full() and not near_known():
 		return ""
 	while not _into.is_empty():
+		if _into[0] in window.pending:
+			return ""
 		var id: String = _into.pop_front()
 		if wants_ahead(id):
 			return id

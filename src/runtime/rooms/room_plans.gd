@@ -51,6 +51,12 @@ func begin(view: MapRoomView, urgent: bool = false, first: bool = false) -> void
 	var jobs: Array[PlanJob] = []
 	_open[view.get_instance_id()] = {"view": view, "jobs": jobs, "urgent": urgent, "first": first}
 
+func raise(view: MapRoomView, first: bool) -> void:
+	var id: int = view.get_instance_id()
+	if _open.has(id):
+		_open[id]["urgent"] = true
+		_open[id]["first"] = first
+
 func enter(view: MapRoomView) -> void:
 	deferring = true
 	_collecting = _open[view.get_instance_id()]

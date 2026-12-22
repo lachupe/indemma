@@ -239,7 +239,10 @@ func follow_wanted(wanted: Dictionary[String, bool]) -> void:
 				continue
 			job.ahead = false
 			job.into = false
+			job.first = job.id == window.current
 			job.place = window.rest_made
+			window.plans.raise(job.view, job.first)
+			reach_preload.ahead_count -= 1
 			_building[job.id] = job
 
 func cancel(job: Piecework) -> void:
@@ -271,6 +274,8 @@ func _into_job() -> Piecework:
 		for job: Piecework in _ahead:
 			if job.id == id:
 				job.into = true
+				if job.view != null:
+					window.plans.raise(job.view, false)
 				return job
 		if reach_preload.build_ahead(id):
 			_ahead[-1].into = true
