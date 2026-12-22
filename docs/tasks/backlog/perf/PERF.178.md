@@ -74,3 +74,7 @@ Blockers / unverified: everything in the engine; the triangle numbers are calcul
 ## Note 2026-12-22
 
 2026-12-22: repaired after review and merged with main, 7235ea9c105b09794b04bdbc437cbdba44e3ed35. Second fresh review: ready for its first run. Handed over for the combined gate; landing waits for the measurement of cost and gain.
+
+## Measured on arch 2026-12-22
+
+Full preset, Old Forest room 8778, levels on against off inside one run: GPU 15.64 to 12.15 ms at zoom 300, 14.36 to 13.75 ms at zoom 110, unchanged at zoom 40. Room 117089 (open land) and the Laptop preset: no gain beyond noise. Pictures on and off differ in under 0.04 % of pixels. Worst recount frame no worse than with levels off. Logs: <storage>/topics/vegetation-1221/dial-measure.
