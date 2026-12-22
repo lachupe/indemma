@@ -93,6 +93,8 @@ queue it normally with `--bake`.
 
 ## 4. The status board
 
+- The plan is on the board, not in a private file: `tools/status.py plan` for the packages to come, `tools/status.py
+  landings` for open or closed, why and what to send ([Landings](manual/status-board.md#landings)).
 - Use indemma-channel for all project messages including PLEASE LAND and LANDED. The tools send
   package alerts, slot interventions, main failures and acceptance submissions to the coordinator on the board.
 - The other machine's agent takes the user's yes from the user, or passed on by a session of the user's with the

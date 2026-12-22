@@ -55,6 +55,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import records  # noqa: E402
 import task_index  # noqa: E402
+import ticket_ids  # noqa: E402
 from bake.shared import code_ran  # noqa: E402
 
 TEMPLATE = ROOT / "tools/accept/page.html"
@@ -63,7 +64,7 @@ PAGE_STAGE = "user"
 NO_ROOM_BEFORE = r"(?<![\w.#/:-])"
 ROOM_WORD = re.compile(NO_ROOM_BEFORE + r"(?:rooms? (\d{3,6})\b|(\d{3,6}) ((?:[A-Z][\w',-]*)(?: (?:of|the|in|on|near|under|by|a|an|"
                        r"and|[A-Z][\w',-]*))*))")
-GROUPS = {"mapedit": "Map edits", "fix": "Fixes", "feature": "Features", "perf": "Performance"}
+GROUPS = {name: kind.group for name, kind in ticket_ids.KINDS.items()}
 
 
 
@@ -290,11 +291,11 @@ def picture_files(questions: list[dict], storage: Path | None) -> dict[str, Path
 
 def select(records: list[dict], ids: list[str], stage: str | None) -> list[dict]:
     """The named records, then (with `stage`) every active record at that stage; ValueError naming unknown ids."""
-    by_id = {r["id"]: r for r in records}
+    by_id = task_index.by_id(records)
     unknown = [i for i in ids if i not in by_id]
     if unknown:
         raise ValueError("unknown ticket ids: " + ", ".join(unknown))
-    chosen = [by_id[i] for i in dict.fromkeys(ids)]
+    chosen = [by_id[i] for i in by_id.all_current(ids)]
     if stage:
         chosen += [r for r in records if r.get("stage") == stage and r["status"] not in task_index.FINAL
                    and r not in chosen]
@@ -570,14 +571,14 @@ def drop_question(text: str, question: str) -> str:
 
 def reload(root: Path, ident: str) -> dict:
     """The record as it is on disk now (after an earlier write of this run)."""
-    return next(r for r in task_index.load(root) if r["id"] == ident)
+    return task_index.by_id(task_index.load(root))[ident]
 
 
 def apply(results_file: Path, root: Path = task_index.ROOT) -> list[str]:
     """Hand a results file to the records; return one line per change. ValueError (nothing changed) on unknown ids."""
     data = json.loads(results_file.read_text())
     results = data["results"]
-    by_id = {r["id"]: r for r in task_index.load(root)}
+    by_id = task_index.by_id(task_index.load(root))
     unknown = [r["id"] for r in results if r["id"] not in by_id]
     if unknown:
         raise ValueError("unknown ticket ids, nothing applied: " + ", ".join(unknown))

@@ -10,7 +10,7 @@ from bake.ways.ground_piece import HAND_PIECES
 ROOM_FACT = "room_fact"
 SEAT_FIELD = baked_layout.kind_of(baked_layout.FIELD, baked_layout.SEAT)
 PATHS = "layout/paths"
-INPUTS = (ROOM_FACT, SEAT_FIELD)
+INPUTS = (ROOM_FACT, SEAT_FIELD, hand_receipts.book_kind(hand_receipts.SIDES))
 STREET, PAVED, COBBLES, STRAIGHT = "CITY", "paved", "cobbles", "straight"
 TAKEN = ("taken", "")
 MODEL_TAKEN = ("taken", "the way stands and carries the line; whether its model is drawn is the game's choice")
@@ -158,8 +158,8 @@ def paths_of(tx):
     return baked_layout.plain(held)
 
 
-def carry(tx, ends, source, out):
+def carry(tx, ends, out):
     layers = hand_receipts.room_layers()
     wanted = {key for field in FIELDS for _name, key in hand_receipts.room_field_rows(layers, field)}
-    book = note_lines(hand_receipts.read(source), layers, rooms_of(tx, wanted), ends, paths_of(tx))
+    book = note_lines(hand_receipts.book_of(tx, hand_receipts.SIDES), layers, rooms_of(tx, wanted), ends, paths_of(tx))
     return hand_receipts.write(out, book)

@@ -60,9 +60,3 @@ static func rows(room: MapRoomView, yaw: float) -> Array[Vector3]:
 		var along: float = (unturn * Vector3(way.x, 0.0, way.z)).x
 		result.append(Vector3(along - half, along + half, signf(out.z) * way.y))
 	return result
-
-static func build(parent: Node3D, look: String, openings: Array, width: float) -> void:
-	for arm: Rect2 in PropSlots.deck_rects(0, openings, width).slice(1):
-		var at: Vector2 = arm.get_center()
-		ObjectBridges.build_arm(parent, str(ObjectBridges.TURN_LOOKS.get(look, look)), Vector3(at.x, 0.0, at.y),
-			-signf(at.y) * PI / 2.0, arm.size.y / ObjectBridges.DECK_LENGTH, [], width)

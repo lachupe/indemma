@@ -89,7 +89,8 @@ Unconfirmed reports age after 30 minutes. A job can confirm activity; registrati
 topic states also include done. `handoff` remains the explicit change-of-lead/pause record. `brief --topic=NAME`
 shows the handover and any newer current report. Tool reports cannot replace an agent's handover.
 
-For an actionable message, use `say --request --to=coordinator "PLEASE LAND …"`. `ack ID` means read.
+For an actionable message, use `say --request --to=coordinator "…"`; a hand-over says `PLEASE LAND BRANCH @ SHA` ([Landings](#landings)).
+`ack ID` means read.
 `resolve ID --state=working|blocked|done|superseded "Evidence"` updates its handling separately. The user can mark a
 request handled on the page. Only the sender, recipient, designated coordinator or user can resolve it. Older messages
 retain their meaning and history; the tool does not guess whether their text promises completion.
@@ -178,10 +179,11 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
 - **waits on you** includes questions from sessions addressed to `user` or `all`, tickets with open questions,
   tickets at stage `user`, and tickets with `needs-decision` or an explicit `blocked_on: user` marker. A ticket
   question section with only `None.` is empty.
-- **tickets**: map edits, fixes, features and perf tickets by pipeline stage; *Open* counts only records with status `open` and no stage, *Set aside* (terminal `aside`) the stage-less ones that are parked, blocked or wait on review or verification, and under the table *Open tickets* lists the open tickets by priority (40 a kind, a priority choice on each row); in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
+- **tickets**: map edits, fixes, features, perf and bake tickets by pipeline stage; *Open* counts only records with status `open` and no stage, *Set aside* (terminal `aside`) the stage-less ones that are parked, blocked or wait on review or verification, and under the table *Open tickets* lists the open tickets by priority (40 a kind, a priority choice on each row); in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
   `package` means gated, `user` awaits acceptance, and `closed` includes proven and superseded records.
 - **machines**: each machine's last snapshot (its place, memory, disk, the running package, the queue, the recorded jobs).
-- **Landings and queue** shows *Waiting* for finished handovers until package pickup, longest first.
+- **Landings and queue** starts with the coordinator's line and the planned packages ([Landings](#landings)).
+  *Waiting* shows handed-over branches in no plan and no package, longest first.
   Handovers that need a bake wait apart, under *Waiting for a bake*, with the next bake window (ADR 0421: 13:00 or
   22:00). Each handed-over or queued branch carries its landing kind: *needs bake*, *full bake (maybe)* (the bake
   pipeline or found's rules), *docs only* or *runtime code only*. `tools/landing_kind.py [BRANCH...]`
@@ -353,8 +355,6 @@ results included. Long runs go through `tools/job.sh start status-page -- ...`.
 
 | Line | Rule |
 |---|---|
-| ready, not taken | an actionable landing request names the current tip for over 2 hours, and no queue line or package names the branch since |
-| silent branches | an unlanded branch on origin with no commit and no event for 24 hours, in no queue or package; those older than 30 days are only counted |
 | tickets adrift | a ticket at stage `fixing` or `gate` that names no branch, or whose branch is landed or gone from origin, or silent for 3 days |
 | dirty worktrees | a worktree with uncommitted tracked files whose last commit is over 24 hours old |
 | silent machine | a machine whose last snapshot is over 30 minutes old |
@@ -540,8 +540,7 @@ Expand Worktrees with tracked edits for live machine snapshots. Check for untrac
 The scheduler reserves all configured slots for exclusive imports. Python bake steps can run with all Godot slots open.
 A package reports its last confirmed step from the package logs. Passing the Godot checks can leave
 Python checks running. The package command allows a bake when needed and does not prove one ran.
-A successful handover check alone never creates a landing request. Use `say --request --to=coordinator` with
-`PLEASE LAND branch @ SHA` or `LAND PLEASE branch @ SHA` for the current pushed revision. Blocked, superseded and completed requests leave Waiting. Acknowledgement keeps them there.
+A successful handover check alone never creates a landing request ([Landings](#landings)).
 An open slot can still have a queue because of memory limits or package priority. Waits are time already
 spent in line. Expand Background services for idle queue watchers and status listeners. A package and its
 launcher appear as one job.
@@ -556,6 +555,46 @@ and interrupted work stay in review. Inspect the preserved checkout before archi
 The coordinator arranges review, gate and integration. Archiving leaves files intact.
 **Journal** collects recent worker reports, topic progress, decisions and landings. Internal request history stays in Messages.
 A board request is not an operating-system interrupt. Check the inbox between stages.
+
+## Landings
+
+`tools/status_landings.py` alone decides where an unlanded branch is; the terminal and the page show the same answer.
+
+`tools/status.py landings` says whether landings are open, why, what runs, the next bake window and what a session
+must send. Read it before a hand-over. The coordinator sets it:
+`tools/status.py landings open|closed --why="…" --send="…"`.
+
+**Hand over** with `tools/status.py say --request --to=coordinator "PLEASE LAND BRANCH @ SHA …"`. The push comes first.
+
+- Only `PLEASE LAND` or `LAND PLEASE` with the branch and a commit of it counts, not a negated one ("not a PLEASE LAND",
+  "I will send PLEASE LAND"). Several branches: `A @ SHA and B @ SHA`, or a list below the words with one `BRANCH @ SHA` at each item's start.
+- Any other request that names a branch and a commit of it stands under *Named in a request, read it* with an excerpt.
+  It does not wait to land. The coordinator reads it and resolves it.
+- "has a condition, read ID" marks a hand-over with after, once, when, wait, until, hold, not yet or only if in its
+  sentence or the two after it, so put a condition there.
+  "later message names it, read ID" marks a waiting or planned branch that a later message to the coordinator, or by its
+  owner, names without being a newer hand-over. The coordinator reads the message; planning the branch again with its
+  SHA clears the second mark.
+- A later `PLEASE LAND` with a newer commit replaces the earlier one. An older commit changes nothing.
+- `WITHDRAW BRANCH @ SHA` takes back that commit and the older ones. A request resolved as blocked, done or superseded
+  leaves Waiting; an acknowledgement does not. In the plan the branch then says "withdrawn by X" or "request blocked".
+- When origin has a newer tip the board says "tip moved since". Only the named commit is handed over. After a rebase it
+  says "handed-over commit rewritten, send the new SHA".
+- A failed package gives its branches back to Waiting. A newer commit handed over while a package runs waits.
+
+**Plan** (the coordinator only):
+
+    tools/status.py plan NAME --bake --window=13:00 [--order=N] [--note=TEXT] BRANCH@SHA BRANCH@SHA
+    tools/status.py plan NAME --add BRANCH@SHA    # one more branch, or a newer commit of one
+    tools/status.py plan --drop NAME [BRANCH...]  # the package, or some of its branches
+    tools/status.py plan --list
+
+`plan NAME BRANCH@SHA...` replaces the package's branches; without branches it changes only the options given. A branch
+without a commit is pinned to origin's tip and stands in one package only. A branch leaves the plan by itself once its commit is on main.
+
+**Not handed over** folds the branches with commits in the last 48 hours that are in no plan, package or hand-over, with
+owner, age and commit count, and counts the older ones. Branches of the board's host that are not on origin say "not pushed". A branch whose tip is
+already in a planned or handed-over commit is listed as "inside" that branch.
 
 ## Where the state lives
 
@@ -576,6 +615,8 @@ it failed. A machine writes only its own files, so a rebase on another machine's
 | `handover` | `tools/handover_check.sh` | ok or refused, on which commit |
 | `stage`, `status`, `ticket` | `tools/task_index.py stage`, `set`, `new` | the ticket and its new stage or status |
 | `queue` | `tools/landing_queue.py add`, and when it starts a package | the package and its branches |
+| `plan` | `tools/status.py plan`, the coordinator | a planned package: branches at their commits, order, bake or not, window, note |
+| `landings` | `tools/status.py landings open` or `closed`, the coordinator | whether landings are open, why, and what to send |
 | `package` | `tools/land_package.sh`, each step | the package, the step, its branches |
 | `landed` | `tools/land.sh` | the commit on main and the branch |
 | `message` | `say`, `ask`, `answer`, `reply`, tool notices and the page's Communication tab (as the user) | receiver, text and ID, plus a question's options or a response's parent ID |

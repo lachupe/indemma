@@ -199,7 +199,7 @@ The archive goes beside the main checkout, not into the repo. `tools/changelog_a
 
 ## Task records
 
-**For**: one canonical Markdown record per task in `docs/tasks/backlog/{mapedits,fixes,features,perf}/`; `TODO.md` and the
+**For**: one canonical Markdown record per task in `docs/tasks/backlog/{mapedits,fixes,features,perf,bake}/`; `TODO.md` and the
 indexes are generated. See [refinement and closure](../agents/issue-tracker.md).
 
 ```
@@ -212,6 +212,7 @@ python3 tools/task_index.py close FIX.12 --quote="WORDS" --day=2026-12-21 --sour
 python3 tools/ticket_review.py closing                         # read only: every landed ticket still open, `closes` or what is missing
 python3 tools/accept.py [IDS...]                               # the user's Done/Broken/Skip page (stage `user` only); then `accept.py apply RESULTS.json` (written on the records branch at once); a ticket with a `## Cases to check` table opens at any stage and lists its rooms
 python3 tools/accept.py --questions                    # only the open `## Question for the user` sections (also listed above the tickets on the plain page); answers land under `## Answer DATE` with apply
+python3 tools/task_index.py rename PERF.48 --kind=bake --dry-run   # a new id of another kind; shows each line that changes, then without --dry-run one commit
 python3 tools/records.py commit -m MSG PATH...                 # publish records edited by hand (docs/tasks, docs/adr, docs/plan, docs/decisions)
 python3 tools/task_index.py check                              # "Records checked: N records", else what breaks a rule (hand edits first)
 ```
@@ -225,6 +226,10 @@ python3 tools/task_index.py check                              # "Records checke
   lines changed twice are refused (sync and write again), never lost. `TODO.md` and the pipeline view are written into
   the copy after each sync and write, never committed.
 - `new` reserves its number through origin (`refs/tickets/<ID>`, one push, refused if taken). Offline it refuses.
+- `rename` keeps the old id in `renamed_from`. Every command, the board and a `Fixes:` trailer resolve it to the ticket that
+  holds it now, so branches and commits with the old id need no change (ADR 0522). Quotes, dated lines, decisions and finished tickets keep it.
+- A ticket of a kind added later (its kind, id prefix and folder are all unknown to the checkout) is left out and counted; merge
+  origin/main there. An unknown kind beside a known prefix or folder is a damaged record and stops the command.
 - A branch for main carries no records (`tools/handover_check.sh` refuses one); its commits name the ticket they close
   with a `Fixes: ID` trailer, and land.sh refuses a trailer naming a ticket no record holds.
 - A branch handed over for a ticket must name it in a `Fixes:` or `Root:` trailer (FIX.1189). A record claims the branch

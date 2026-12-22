@@ -8,7 +8,7 @@ extends PanelContainer
 # buttons, the primary rightmost (add_footer()). Each window names its size class (WindowPlace.fit(), guide 8.2). The
 # status line is an ActionReceipt (FEAT.433), and a window may stand a receipt of its own beside an action
 # (add_receipt(): the shop's Buy and Sell, the inn's foot): a request's pending, done, quote, partial or refused state
-# goes to its action's receipt, else to the status line; every asking button waits while one is pending. A window asks
+# goes to its action's receipt, else to the status line; only that action's button waits. A window asks
 # through ask(), which is TradeState.request(); it never sends a
 # MUME command itself, never runs steps and never answers a pager -- MMapper does. Nothing here
 # takes the keyboard (HudStyle.keep_keys_away) except the search fields, which must be typed in.
@@ -43,6 +43,7 @@ var head_row: HBoxContainer
 var words_reserved: bool = false
 ## The ids of the requests this window made.
 var mine: Dictionary = {}
+var _newest: Dictionary[ActionReceipt, int] = {}
 var _asking: bool = false
 ## The window's foot (add_footer()): the status line at the left, Cancel and the window's buttons at the right.
 var foot: HBoxContainer = null
@@ -99,10 +100,8 @@ func update_buttons() -> void:
 ## Why an asking control is off while MMapper does not trade (its tooltip, guide 7.2 c).
 const NO_TRADE: String = "MMapper does not trade yet"
 
-## Keeps `button` in its place, enabled when `ok`, MMapper runs `action` and no request of this window is pending; off
-## with the reason as its tooltip while MMapper does not trade.
 func enable(button: Button, action: String, ok: bool = true) -> void:
-	button.disabled = not ok or state == null or not state.offers(action) or pending()
+	button.disabled = not ok or state == null or not state.offers(action) or pending(action)
 	button.tooltip_text = NO_TRADE if state != null and not state.supported else ""
 
 func _notification(what: int) -> void:
@@ -128,14 +127,12 @@ func add_receipt(actions: PackedStringArray, size: int = HudStyle.TINY_SIZE) -> 
 func receipt_for(action: String) -> ActionReceipt:
 	return receipts.get(action, status)
 
-## Whether a request of this window waits for its answer.
-func pending() -> bool:
-	if status.is_pending():
-		return true
-	for action: String in receipts:
-		if receipts[action].is_pending():
-			return true
-	return false
+func pending(action: String = "") -> bool:
+	return state != null and state.busy() and mine.has(state.current) \
+		and (action.is_empty() or str(state.operation(state.current)["action"]) == action)
+
+func show_cancel() -> void:
+	cancel_button.visible = pending() and not bool(state.operation(state.current).get("cancelling", false))
 
 ## What the status line says on opening while MMapper does not trade.
 func say_support() -> void:
@@ -149,40 +146,54 @@ func ask(action: String, args: Dictionary = {}, auto_source: String = "", said: 
 	_asking = true
 	var id: String = state.request(action, args, auto_source, said)
 	_asking = false
-	if not id.is_empty():
-		mine[id] = true
 	return id
 
 func on_operation(op: Dictionary) -> void:
 	var id: String = str(op.get("id", ""))
-	# While this window asks, what TradeState announces is its own: a refusal made here (no id), and the request
-	# just sent, whose id ask() files under `mine` only after request() returned.
 	if not (mine.has(id) or _asking):
 		return
 	var action: String = str(op.get("action", ""))
 	var what: String = TradeState.label_of(action)
 	what = what.left(1).to_upper() + what.substr(1)
 	var how: String = str(op.get("status", ""))
-	if how in TradeState.FINISHED:
+	var over: bool = how in TradeState.FINISHED
+	if over and not bool(op.get("given_up", false)):
 		mine.erase(id)
-	var reason: String = str(op.get("reason", "")) if op.get("reason") != null else ""
-	# MUME's own words for a refusal or a stop, where MMapper sent them: the last line it said.
-	var lines: Variant = op.get("text", [])
-	var mume_said: String = str((lines as Array).back()).strip_edges() if lines is Array and not (lines as Array).is_empty() else ""
+	elif not id.is_empty():
+		mine[id] = true
 	var receipt: ActionReceipt = receipt_for(action)
-	var step: int = TradeState.whole(op.get("step", -1))
-	var steps: int = TradeState.whole(op.get("steps", -1))
 	if bool(op.get("local", false)):
-		# Refused here before anything was sent: beside its action, unless a request of that action is pending, which
-		# keeps its receipt; the reason then goes on the status line.
-		(status if receipt.is_pending() else receipt).refused(reason)
+		(status if receipt.is_pending() else receipt).refused(TradeState.reason_of(op))
 		update_buttons()
 		return
+	if not op.has("args"):
+		mine.erase(id)
+		return
+	var serial: int = int(op["serial"])
+	if how == "sent":
+		_newest[receipt] = serial
+	elif serial < int(_newest.get(receipt, 0)):
+		receipt = status
+	elif over and TradeState.never_sent(op):
+		_newest.erase(receipt)
+	if serial >= int(_newest.get(receipt, 0)) or not receipt.is_pending():
+		report(op, receipt, what)
+	show_cancel()
+	if how == "done" and not bool(op.get("cancelling", false)):
+		operation_done(op)
+	update_buttons()
+
+func report(op: Dictionary, receipt: ActionReceipt, what: String) -> void:
+	var how: String = "unclear" if TradeState.may_have_gone_through(op) else str(op["status"])
+	var step: int = TradeState.whole(op.get("step", -1))
+	var steps: int = TradeState.whole(op.get("steps", -1))
 	match how:
+		"unclear":
+			receipt.unclear(TradeState.unclear_words(op))
 		"sent":
-			receipt.pending("%s: asked MMapper…" % what)
+			receipt.pending("%s: asked MMapper…" % what, false)
 		"running":
-			receipt.pending("%s: running%s…" % [what, (" (step %d of %d)" % [step, steps]) if step > 0 and steps > 1 else ""])
+			receipt.pending("%s: running%s…" % [what, (" (step %d of %d)" % [step, steps]) if step > 0 and steps > 1 else ""], false)
 		"done":
 			report_done(op, receipt, what)
 		"cancelled":
@@ -190,17 +201,13 @@ func on_operation(op: Dictionary) -> void:
 		"refused" when TradeState.is_unsupported(op):
 			receipt.refused("%s: not yet — MMapper does not do it yet." % what)
 		_:
-			var why: String = mume_said if not mume_said.is_empty() else reason
+			var why: String = TradeState.why(op)
 			var line: String = "%s: %s%s" % [what, how, (" — " + why) if not why.is_empty() else "."]
-			# A stop after some steps went is a partial result, named as such (FEAT.433).
-			if step > 1 and steps > 1:
-				receipt.partial("%s: %d of %d went; stopped%s" % [what, step - 1, steps, (" — " + why) if not why.is_empty() else "."])
+			var went: String = TradeState.partial_words(op)
+			if not went.is_empty():
+				receipt.partial("%s: %s" % [what, went])
 			else:
 				receipt.refused(line)
-	cancel_button.visible = how in ["sent", "running"] and not bool(op.get("cancelling", false))
-	if how == "done" and not bool(op.get("cancelling", false)):
-		operation_done(op)
-	update_buttons()
 
 ## A finished request on its receipt: a quote stays a quote (QUOTES); a window may name what it did (the shop's deal).
 func report_done(op: Dictionary, receipt: ActionReceipt, what: String) -> void:
@@ -235,7 +242,7 @@ func reset_footer() -> void:
 	say("")
 	for action: String in receipts:
 		receipts[action].clear()
-	cancel_button.visible = false
+	show_cancel()
 
 ## A button in the window's look (HudStyle.window_button()).
 static func small_button(text: String, size: int = HudStyle.SMALL_SIZE, role: StringName = &"") -> Button:

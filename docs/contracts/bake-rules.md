@@ -89,7 +89,8 @@ limit of the machine is no switch: it comes from `bake/shared/paths.py` or `mach
 **2.5 A result holds no trace of its run and no stamp of its inputs.** No time, folder, machine, process or number of workers. No hash of the
 map, no sum of an input file, no change number. Only `manifest.json` of step `9` says what the release was made from, and only
 `verified.json` of step `10` says when it was checked.
-*Held in part by* `test_bake_manifest.RecipeInputOnly.test_world_json_has_no_clock`, `test_stored_input_stamps.StoredInputStamps`.
+*Held in part by* `test_bake_rules_page.Days`, `test_bake_manifest.RecipeInputOnly.test_world_json_has_no_clock`,
+`test_stored_input_stamps.StoredInputStamps`.
 *From* 0472.
 
 **2.6 Between steps, results are pieces.** Files are made for the game, in a binary form it can load whole or in parts, and an exporter whose
@@ -325,7 +326,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 |---|---|---|
 | 1.1 | `5` also decides houses and sides, `7p` the last heights of the walks and `7c` the ground field; `7s` also writes the rooms' own land | FEAT.586 |
 | 1.3 1.4 1.5 | Step 7 lays the whole land a second time and writes 44 files of step 5 again, so nobody reads the first ones | PERF.177 |
-| 1.3 1.5 | `7p`, `7c`, `7s`, `7k`, `8w` and `9` write seven files of step 5 again, so nobody reads the first ones | FEAT.586 |
+| 1.3 1.5 | `7p`, `7c`, `7k` and `9` write six files of step 5 again, so nobody reads the first ones | FEAT.586 |
 | 1.4 | The layout is laid seven times in one bake: once each in `3l`, `6e`, `6w` and `8s`, three times in `8` | FEAT.599 |
 | 1.4 | Steps from `5` on take the rooms' places from a copy that a Godot tool lays out before the bake (`bake` in `found.json`) | FEAT.615 |
 | 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, and `masses.json`, `unstacked_ups.json` and `paint_classes.bin` of `7` | FEAT.586 |
@@ -335,7 +336,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 2.4 | Seven switches are read past the door: `MUME_CUTS`, `MUME_PLANES_IN_PROCESS`, `RING_DEBUG`, `SHAPE_LAND_ONLY`, `SIDE_CLOSURE_LIST`, `BAKE_PIECE_CHECK` and `BAKE_PIECE_WORKERS` | FEAT.586 |
 | 2.5 | Pieces of step 7 hold the name of a work folder and a time | PERF.177 |
 | 2.5 | `world.json` and its piece `world_meta` hold the hash of the map and the sum of `found.json` | FEAT.586 |
-| 2.6 | Eleven steps from `7p` to `8t` read files of other steps | FEAT.586 |
+| 2.6 | Ten steps from `7p` to `8t` read files of other steps | FEAT.586 |
 | 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g` and `8t` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | PERF.79 |
 | 3.3 | `world_edges`, `surface_doc`, `world_meta` and `surface_inputs` are documents about the whole map, each in one piece | FEAT.586 |
 | 3.5 | Plant cover of the far view is worked out on one core | PERF.174 |

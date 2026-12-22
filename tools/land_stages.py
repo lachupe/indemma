@@ -37,10 +37,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import records
 import task_index
+import ticket_ids
 import verification_routes as routes
 import trailers  # noqa: E402
 
-IDS = re.compile(r"(?<![\w.-])((?:MAPEDIT|FIX|FEAT|PERF)\.\d+)\b")
+IDS = ticket_ids.IN_TRAILER
 
 
 def git(root: Path, *args: str) -> str:
@@ -49,12 +50,18 @@ def git(root: Path, *args: str) -> str:
 
 def fixes(root: Path, base: str, head: str = "HEAD", key: str = "Fixes") -> dict[str, str]:
     """Per ticket id: the newest commit of base..head whose `Fixes:` trailer (or `key`'s) names it (tools/trailers.py: every
-    trailing trailer paragraph, not only git's last one)."""
+    trailing trailer paragraph, not only git's last one). A trailer that names a former id names the ticket that holds it."""
     found: dict[str, str] = {}
     for sha, values in trailers.log(root, f"{base}..{head}", key):
         for ident in IDS.findall(" ".join(values)):
             found.setdefault(ident, sha)
-    return found
+    if not found:
+        return found
+    held = task_index.by_id(task_index.load(root))
+    current: dict[str, str] = {}
+    for ident, sha in found.items():
+        current.setdefault(held.current(ident), sha)
+    return current
 
 
 def before(current: str, stage: str) -> bool:
@@ -93,7 +100,7 @@ def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, 
         if before(row.get("stage", ""), stage):
             task_index.set_stage(root, row, stage, note=note)
         return False
-    camera = routes.has_request_camera((root / row["path"]).read_text())
+    camera = bool(routes.request_cameras(root, row, (root / row["path"]).read_text()).cameras)
     if row.get("stage") == "user" and (previous == value or not camera):
         return False
     if proven:
@@ -111,8 +118,8 @@ def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, 
 HEIGHTS = Path("data") / "world" / "heights.json"
 
 
-def unheld_asks(root: Path, ticket: str) -> list[str]:
-    """['HS.n: why', ...] of the hand's height statements whose `request` names `ticket` and that the bake in `root` (its
+def unheld_asks(root: Path, ticket: str, former: list[str] | tuple = ()) -> list[str]:
+    """['HS.n: why', ...] of the hand's height statements whose `request` names `ticket` (or a former id of it) and that the bake in `root` (its
     data/world/heights.json) did not hold; [] where every one holds or the bake wrote no file."""
     path = root / HEIGHTS
     if not path.exists():
@@ -121,7 +128,7 @@ def unheld_asks(root: Path, ticket: str) -> list[str]:
         data = json.load(handle)
     out = {}
     for row in (data.get("statements") or []) + (data.get("hand_floors") or []):
-        if row.get("held") is False and ticket in IDS.findall(str(row.get("request") or "")):
+        if row.get("held") is False and {ticket, *former}.intersection(IDS.findall(str(row.get("request") or ""))):
             out.setdefault(str(row.get("id") or "?"), str(row.get("why") or "not held"))
     return ["%s: %s" % (ident, why) for ident, why in sorted(out.items())]
 
@@ -155,7 +162,7 @@ def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: b
             try:
                 tests = test_only(root, row, base, fixed[row["id"]])
                 gate = gate_proof(root, head, fixed[row["id"]], tests) if tests else ""
-                asks = unheld_asks(root, row["id"]) if stage == "shots" and not tests else []
+                asks = unheld_asks(root, row["id"], ticket_ids.former(row)) if stage == "shots" and not tests else []
                 if asks:
                     task_index.set_landed(root, row, f"{fixed[row['id']][:12]} {day}")
                     evidence = f"\n## Verification {day}: failed\n\nBake {fixed[row['id']][:12]} did not hold these statements. " + " / ".join(asks) + "\n"
@@ -258,7 +265,7 @@ def gate_proof(root: Path, head: str, fixed: str, tests: list[str]) -> str:
     return str(record.get("head") or "")
 
 
-COVERED_LINE = re.compile(r"^Covered by ((?:MAPEDIT|FIX|FEAT|PERF)\.\d+)\b", re.M)
+COVERED_LINE = re.compile(rf"^Covered by ({ticket_ids.ID})\b", re.M)
 
 
 def covered_by(row: dict, text: str) -> list[str]:
@@ -283,11 +290,12 @@ def roots(root: Path, base: str, ref: str, branch: str, rows: list[dict]) -> lis
 def tied(root: Path, rows: list[dict], root_ids: list[str]) -> dict[str, str]:
     """Active ticket id -> the first of `root_ids` its record is covered by (a root itself is not tied to another)."""
     wanted = set(root_ids)
+    held = task_index.by_id(rows)
     out: dict[str, str] = {}
     for row in rows:
         if row["status"] in task_index.FINAL or row["id"] in wanted:
             continue
-        hits = [r for r in covered_by(row, (root / row["path"]).read_text()) if r in wanted]
+        hits = [r for r in held.all_current(covered_by(row, (root / row["path"]).read_text())) if r in wanted]
         if hits:
             out[row["id"]] = sorted(hits, key=root_ids.index)[0]
     return out
@@ -298,7 +306,7 @@ def feed(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool =
     "changed"}): a changed one gets `landed: <sha> <day>` and stage shots (stage_one(); never backwards) and is queued for
     pictures; an unchanged one stays where it is and is listed. {"staged", "already", "unchanged", "gone"}."""
     day = day or datetime.date.today().isoformat()
-    rows = {r["id"]: r for r in task_index.load(root)}
+    rows = task_index.by_id(task_index.load(root))
     out: dict[str, list[str]] = {"staged": [], "already": [], "unchanged": [], "gone": []}
     pictured = []
     for ident, entry in sorted(judged.items()):
@@ -320,9 +328,9 @@ def feed(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool =
                     note = (f"landed {day}: its rooms changed in the package of {entry.get('root', '?')} (tied feed); "
                             "next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply")
                     if stage_one(root, row, sha, day, "shots", note, work=str(entry.get("tip") or "")):
-                        pictured.append(ident)
+                        pictured.append(row["id"])
                 except task_index.StageRefused as error:
-                    task_index.set_landed(root, next(r for r in task_index.load(root) if r["id"] == ident),
+                    task_index.set_landed(root, next(r for r in task_index.load(root) if r["id"] == row["id"]),
                                           f"{sha[:12]} {day}")
                     print(f"land_stages: {error}", file=sys.stderr)
     if pictured:
@@ -336,7 +344,7 @@ def hold_unchanged(root: Path, judged: dict, sha: str, day: str | None = None, d
     pictures that apply must refuse. A record at user, one proven by its tests (prove_by) or a closed one is left, and so
     is one whose `landed:` commit is not in `sha`: a newer landing staged it, and a replayed feed never undoes that."""
     day = day or datetime.date.today().isoformat()
-    rows = {r["id"]: r for r in task_index.load(root)}
+    rows = task_index.by_id(task_index.load(root))
     held = []
     for ident, entry in sorted(judged.items()):
         row = rows.get(ident)
@@ -392,9 +400,12 @@ def queue_landing(ids: list[str], sha: str, day: str, folder: Path | None = None
 
 
 def unknown(root: Path, base: str, head: str = "HEAD") -> list[str]:
-    """The ids a `Fixes:` trailer of base..head names that no record holds: such a landing is refused."""
+    """The ids a `Fixes:` trailer of base..head names that no record holds, a number no ticket can have (BAKE.5) included:
+    such a landing is refused."""
     known = {r["id"] for r in task_index.load(root)}
-    return sorted(i for i in fixes(root, base, head) if i not in known)
+    slips = {word for _, values in trailers.log(root, f"{base}..{head}", "Fixes")
+             for word in ticket_ids.WRITTEN.findall(" ".join(values)) if not IDS.fullmatch(word)}
+    return sorted(slips.union(i for i in fixes(root, base, head) if i not in known))
 
 
 CLAIMING_STAGES = ("handed-over", "gate", "package", "baking")

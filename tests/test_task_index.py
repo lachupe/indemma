@@ -184,8 +184,8 @@ class Scratch:
     """A bare origin whose main carries the tools and whose records branch (tools/records.py) carries
     one record; the seed clone holds a records copy."""
 
-    TOOLS = ("task_index.py", "status_store.py", "verification_routes.py", "accept.py", "records.py", "adr_index.py",
-             "move_paths.py")
+    TOOLS = ("task_index.py", "status_store.py", "verification_routes.py", "request_cameras.py", "accept.py", "records.py", "adr_index.py",
+             "move_paths.py", "ticket_rename.py")
 
     def __init__(self, tmp):
         self.tmp = Path(tmp)

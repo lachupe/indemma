@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
 import land_stages  # noqa: E402
+import request_cameras  # noqa: E402
 import task_index  # noqa: E402
 import verify_tickets  # noqa: E402
 import accept  # noqa: E402
@@ -118,13 +119,14 @@ class PlanTest(Records):
 
     def test_the_players_recorded_camera_is_the_first_view_of_the_viewed_room(self):
         camera = {"position": [3481.07, 14.26, 1200.4], "heading_degrees": 0, "looking_down_degrees": 45.8, "fov_degrees": 40}
-        views = verify_tickets.views_for("MAPEDIT.9", "117079", ["east"], camera)
-        self.assertEqual(views[0], ("117079-player", "MAPEDIT_9__117079-player:117079:pose:3481.07:14.26:1200.4:0:45.8"))
-        self.assertEqual(len(views), len(verify_tickets.views_for("MAPEDIT.9", "117079", ["east"])) + 1)
+        write_record(self.root, "MAPEDIT.9", "mapedit", status="needs-verification", stage="shots", body="```json\n" + json.dumps(
+            {"context": {"viewed_room": "117079"}, "picture": {"camera": camera}}) + "\n```\n")
+        index = verify_tickets.plan_capture(["MAPEDIT.9"], None, self.out, self.root)
+        self.assertEqual(index["tickets"][0]["pictures"][0], "MAPEDIT.9/117079-player.png")
+        self.assertIn("MAPEDIT_9__117079-player:117079:pose:3481.07:14.26:1200.4:0:45.8", (self.out / "views.txt").read_text())
         for broken in (None, {}, {"position": [1, 2], "heading_degrees": 0, "looking_down_degrees": 1},
                        {"position": [1, 2, 3], "heading_degrees": "x", "looking_down_degrees": 1}):
-            self.assertEqual(verify_tickets.player_pose(broken), "")
-            self.assertEqual(verify_tickets.views_for("MAPEDIT.9", "117079", [], broken)[0][0], "117079-play-north")
+            self.assertEqual(request_cameras.player_pose(broken), "")
 
     def test_rooms_words_sides_and_views(self):
         index = verify_tickets.plan_capture(["MAPEDIT.1", "FIX.2"], None, self.out, self.root)
@@ -345,9 +347,21 @@ class ApplyTest(Records):
             index.write_text(shot)
         self.assertIn("visual check passed", verify_tickets.apply_verdicts(file, self.root, day="2026-12-20")[0])
 
+    def test_a_late_verdict_on_a_planned_ticket_at_the_user_is_refused(self):
+        file = self.verdicts({})
+        row = self.record("MAPEDIT.1")
+        task_index.set_field(self.root, row, "verification", {"visual": "The tower is smaller"})
+        task_index.set_field(self.root, row, "stage", "user")
+        text = (self.root / row["path"]).read_text()
+        for verdict in ("retake", "fail", "pass"):
+            with self.subTest(verdict):
+                file.write_text(json.dumps({"MAPEDIT.1": {"verdict": verdict, "reason": "no", "look_at": "east"}}))
+                self.assertIn("REFUSED", verify_tickets.apply_verdicts(file, self.root, day="2026-12-02")[0])
+                self.assertEqual((self.root / row["path"]).read_text(), text)
+
     def test_pictures_that_passed_before_the_review_close_the_ticket_with_it(self):
         path = self.root / self.record("MAPEDIT.1")["path"]
-        path.write_text(path.read_text() + '\n```json\n{"picture": {"camera": {"position": [1, 2, 3]}}}\n```\n')
+        path.write_text(path.read_text() + '\n```json\n{"context": {"viewed_room": "117141"}, "picture": {"camera": {"position": [1, 2, 3], "heading_degrees": 0, "looking_down_degrees": 30}}}\n```\n')
         file = self.verdicts({"MAPEDIT.1": {"verdict": "pass", "reason": "yes"}})
         verify_tickets.apply_verdicts(file, self.root, day="2026-12-02")
         self.assertEqual(self.record("MAPEDIT.1")["stage"], "live")

@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
 import re
 import subprocess
@@ -210,33 +209,11 @@ def request_picture(text: str) -> str:
     return str(found) if found else ""
 
 
-def player_pose(camera: dict | None) -> str:
-    """The `pose` view fields (X:Y:Z:HEADING:DOWN) of the camera the client recorded with the player's request
-    (src/runtime/features/request_picture.gd camera_facts); '' when the request holds no complete one."""
-    if not isinstance(camera, dict):
-        return ""
-    position = camera.get("position")
-    if not isinstance(position, list):
-        return ""
-    try:
-        x, y, z = (float(v) for v in position)
-        heading, down = float(camera["heading_degrees"]), float(camera["looking_down_degrees"])
-    except (TypeError, ValueError, KeyError, OverflowError):
-        return ""
-    if not all(math.isfinite(v) for v in (x, y, z, heading, down)) or not -90 <= down <= 90:
-        return ""
-    return f"{x:g}:{y:g}:{z:g}:{heading:g}:{down:g}"
-
-
-def views_for(ident: str, room: str, sides: list[str], camera: dict | None = None) -> list[tuple[str, str]]:
-    """(picture stem, #view spec) for one room: the player's own camera first when the request recorded one, play
-    view(s), eyes on each named side, overview, close."""
+def views_for(ident: str, room: str, sides: list[str]) -> list[tuple[str, str]]:
+    """(picture stem, #view spec) for one room: play view(s), eyes on each named side, overview, close."""
     flat = [s for s in sides if s in BEARINGS][:2]
     tag = ident.replace(".", "_")
     out = []
-    pose = player_pose(camera)
-    if pose:
-        out.append((f"{room}-player", f"{tag}__{room}-player:{room}:pose:{pose}"))
     for side in flat or ["north", "south"]:
         out.append((f"{room}-play-{side}", f"{tag}__{room}-play-{side}:{room}:orbit:{BEARINGS[side]}:0.7:46"))
     for side in flat:
@@ -317,11 +294,11 @@ def ticket_md(brief: dict, pictures: list[str]) -> str:
 def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT) -> dict:
     """DIR/views.txt (one --view spec a line), DIR/<ID>/ticket.md and DIR/index.json for the chosen tickets."""
     records = task_index.load(root)
-    by_id = {r["id"]: r for r in records}
+    by_id = task_index.by_id(records)
     unknown = [i for i in ids if i not in by_id]
     if unknown:
         raise ValueError("unknown ticket ids: " + ", ".join(unknown))
-    chosen = [by_id[i] for i in dict.fromkeys(ids)]
+    chosen = [by_id[i] for i in by_id.all_current(ids)]
     if stage:
         chosen += [r for r in records if r.get("stage") == stage and r["status"] not in task_index.FINAL and r not in chosen]
     skipped = [r["id"] for r in chosen if r.get(land_stages.PROVE_FIELD)]
@@ -329,7 +306,7 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
         print(f"capture: test-only, no pictures (python3 tools/verify_tickets.py prove {' '.join(skipped)})", file=sys.stderr)
     chosen = [r for r in chosen if not r.get(land_stages.PROVE_FIELD)]
     for row in chosen:
-        if not routes.pictured(row, (root / row["path"]).read_text()):
+        if not routes.pictured(root, row, (root / row["path"]).read_text()):
             raise ValueError(f"{row['id']}: not ready for visual verification")
     out.mkdir(parents=True, exist_ok=True)
     tickets, specs = [], []
@@ -338,8 +315,9 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
         brief = ticket_brief(row, text)
         named = accept.named_rooms(text)
         brief["scope"] = routes.visual_scope(text)
+        stored = routes.request_cameras(root, row, text).cameras
         if "verification" in row:
-            brief["rooms"] = routes.visual_rooms(text)
+            brief["rooms"] = routes.visual_rooms(text) or list(dict.fromkeys(c.room for c in stored if c.room))
             if not brief["rooms"]:
                 raise ValueError(f"{row['id']}: missing capture room")
         elif named:
@@ -349,12 +327,16 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
         own = record_views(row["id"], text)
         only = bool(own) and bool(ONLY_LINE.search(text))
         brief["asked"] = [stem for stem, _ in own]
-        views = []
+        views, taken, tag = [], {}, row["id"].replace(".", "_")
+        for camera in stored:
+            if camera.pose and camera.room:
+                number = sum(stem.startswith(f"{camera.room}-player") for stem in taken.values()) + 1
+                taken[camera.key] = f"{camera.room}-player{number if number > 1 else ''}"
+                own.append((taken[camera.key], f"{tag}__{taken[camera.key]}:{camera.room}:pose:{camera.pose}"))
         for room in brief["rooms"] if not only else []:
-            camera = brief["camera"] if room == brief["camera_room"] else None
-            options = views_for(row["id"], room, brief["sides"], camera)
-            if "verification" in row and player_pose(camera) and not brief["retake"]:
-                options = [v for v in options if v[0].endswith(("-player", "-overview", "-up", "-down", "-far"))
+            options = views_for(row["id"], room, brief["sides"])
+            if "verification" in row and any(stem.startswith(f"{room}-player") for stem in taken.values()) and not brief["retake"]:
+                options = [v for v in options if v[0].endswith(("-overview", "-up", "-down", "-far"))
                            or "-side-" in v[0]]
             views.extend(options)
         if MAX_VIEWS:
@@ -370,10 +352,14 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
                 not any(stem == f"{room}-far" for stem, _ in views) for room in brief["rooms"]):
             raise ValueError(f"{row['id']}: raise --max-views to include the requested far view")
         brief["pictures"] = []
+        brief["cameras"] = [{"key": c.key, "pictures": []} for c in stored]
         for number, setup in enumerate(setups, 1):
             mark = f"-s{number}" if len(setups) > 1 else ""
             passed = [(stem.replace("-", mark + "-", 1), spec.replace("-", mark + "-", 1)) for stem, spec in views]
             brief["pictures"] += [f"{row['id']}/{stem}.png" for stem, _ in passed]
+            for camera in brief["cameras"]:
+                stem = taken.get(camera["key"], "").replace("-", mark + "-", 1)
+                camera["pictures"] += [f"{row['id']}/{stem}.png"] if stem else []
             if passed:
                 specs += ["@" + line.lstrip("#") for line in setup]
                 specs += [spec for _, spec in passed]
@@ -512,7 +498,7 @@ def changed_of(index: dict, ident: str) -> bool | None:
 
 
 def reload_row(root: Path, ident: str) -> dict:
-    return next(r for r in task_index.load(root) if r["id"] == ident)
+    return task_index.by_id(task_index.load(root))[ident]
 
 
 DEBT_LANDINGS = 3
@@ -534,11 +520,13 @@ def waiting_landings(folder: Path | None = None) -> list[Path]:
 
 def next_landing(root: Path = ROOT, folder: Path | None = None) -> tuple[Path, list[str]] | None:
     """(queue file, its ids still at shots) of the oldest waiting landing with any left; an emptied one is marked done."""
-    at_shots = {r["id"] for r in task_index.load(root) if r.get("stage") == "shots" and r["status"] not in task_index.FINAL
+    rows = task_index.load(root)
+    held = task_index.by_id(rows)
+    at_shots = {r["id"] for r in rows if r.get("stage") == "shots" and r["status"] not in task_index.FINAL
                 and not r.get(land_stages.PROVE_FIELD)}
     for path in waiting_landings(folder):
         entry = json.loads(path.read_text())
-        ids = [i for i in entry["ids"] if i in at_shots]
+        ids = [i for i in held.all_current(entry["ids"]) if i in at_shots]
         if ids:
             return path, ids
         entry["captured"] = "nothing left at shots"
@@ -593,7 +581,7 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
     index = json.loads(index_file.read_text()) if index_file.exists() else {"tickets": []}
     files = {t["id"]: [verdicts_file.parent / p for p in t["pictures"]] for t in index["tickets"]}
     pictures = {ident: [storage_path(f) for f in found] for ident, found in files.items()}
-    by_id = {r["id"]: r for r in task_index.load(root)}
+    by_id = task_index.by_id(task_index.load(root))
     unknown = [i for i in verdicts if i not in by_id]
     if unknown:
         raise ValueError("unknown ticket ids, nothing applied: " + ", ".join(unknown))
@@ -614,10 +602,10 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
         path = root / record["path"]
         kind = kind_of(v)
         planned = "verification" in record
-        if record.get("stage") != "user" and (planned or kind == "pass"):
+        if planned or (kind == "pass" and record.get("stage") != "user"):
             brief = next((t for t in index["tickets"] if t.get("id") == ident), {})
             head = index.get("head")
-            if ((planned and (record.get("stage") != "shots" or not routes.pictured(record, path.read_text())))
+            if ((planned and (record.get("stage") != "shots" or not routes.pictured(root, record, path.read_text())))
                     or not record.get("landed")
                     or (only is None and (not head or brief.get("landed") != record.get("landed")
                         or task_index.is_ancestor(root, record["landed"].split()[0], head) is False))
@@ -666,6 +654,8 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
                 continue
             kept = finds.keep_after_pictures(root, record, seen, day)
             proof = {"landed": record["landed"], "scope": routes.visual_scope(path.read_text()),
+                     "cameras": [c["key"] for c in brief.get("cameras", [])
+                                 if c["pictures"] and all(shown(verdicts_file.parent / name) for name in c["pictures"])],
                      "pictures": kept, "condition": brief.get("condition"),
                      "head": index.get("head"), "reason": str(v.get("reason", ""))}
             if proof == record.get("visual_proof"):
@@ -699,7 +689,7 @@ def run_test(name: str, root: Path = ROOT) -> bool:
 def provable(root: Path, ident: str, head: str, tests: list[str] | None = None) -> tuple[dict, list[str]]:
     """The active record of `ident` and its tests, when it is a landed test-only ticket at shots whose prove_by names them
     (`tests`, when given, must be those); ValueError otherwise."""
-    record = next((r for r in task_index.load(root) if r["id"] == ident), None)
+    record = task_index.by_id(task_index.load(root)).get(ident)
     if record is None or record["status"] in task_index.FINAL:
         raise ValueError(f"{ident}: no active record")
     if record["kind"] == "mapedit":

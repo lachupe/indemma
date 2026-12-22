@@ -45,7 +45,6 @@ import argparse
 import collections
 import copy
 import dataclasses
-import datetime
 import json
 import os
 import shutil
@@ -230,7 +229,7 @@ def argument_parser():
     parser.add_argument("--allow-stale-bake", action="store_true", help="only warn where found.json's `bake` is stamped for other layers than its header's")
     parser.add_argument("--ledges", action="store_true", help="stage 2: notch the land under the whole ledge courses of the bake's store (the "
                         "ledge_course pieces release step 6w put, bake/ways/ledge_courses.py) and ship them (surface_bake.notch_ledges())")
-    parser.add_argument("--lean-land", action="store_true", help="release stage 1 (FEAT.223 J3): leave out paint_after_planes and side_pieces.after_planes, whose files "
+    parser.add_argument("--lean-land", action="store_true", help="release stage 1 (FEAT.223 J3): leave out paint_after_planes, side_pieces.after_planes and hand_receipts.json, whose files "
                         "and checks nothing reads before stage 2 does them again on its own land (sides.json is still written)")
     parser.add_argument("--tail-steps", action="store_true", help="release stage 2 (FEAT.604): the paint, the ring gates, the cover map, the side "
                         "pieces and the cave shell run as their own release steps (7p 7v 7c 7s 7k): none here, no play_zones.json and no "
@@ -593,11 +592,11 @@ def write_stage(ctx):
         json.dump(document, handle, separators=(",", ":"))
         handle.write("\n")
     mark("write_fine")
-    if finished and not args.tail_steps:
+    if finished and not (args.tail_steps or args.lean_land):
         hand_receipts.write(args.out, finished.get("receipts") or {})
     if finished:
         with open(os.path.join(args.out, "unstacked_ups.json"), "w") as handle:
-            json.dump({"schema": 1, "made": datetime.date.today().isoformat(), "tool": "tools/world_bake.py",
+            json.dump({"schema": 1, "tool": "tools/world_bake.py",
                        "what": "SPEC section 4: every way up or down between two rooms of the world frame that is not stacked (the two rects share "
                                "no area), nearest first: the room the exit leaves (a), where it leads (b), the exit, the distance of the rects' "
                                "centres in cells, the bearing from the lower room to the upper (8-way) and whether the rects touch. Input of the "

@@ -395,10 +395,10 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 7v | the ways through a gem's ring gate | Python | 7 (surface.json); store (way ends, sides) | way_gate | |
 | 7c | the cover map, the ground field and the final world.json (the paint's fields merged) | Python | 7; store (paint.world.entry) | cover.bin/json, ground_field.bin, world.json/var; cover_field.world kinds | |
 | 7y | verify the land: every check whose files are finished here; a fault stops the bake | Python | 3 7 7p 7c; store (ledges) | verdict pieces | 53 s |
-| 7s | the side pieces, the frames' land, the way walls, hand_receipts.json | Python | 7; store (shell, receipt book) | side_pieces.bin, side_ways.json.gz, frame_land.bin, hand_receipts.json; side kinds, way_wall | |
+| 7s | the side pieces, the frames' land, the way walls, the hand lines' sides in the receipt book | Python | 7; store (shell, receipt book) | side_pieces.bin, side_ways.json.gz, frame_land.bin; side kinds, way_wall, receipt book | |
 | 7k | the cave shell and the play zones | Python, parallel | 7 (edges.json.gz); store (way ends, sides, gates, walls) | cave_shell.bin, play_zones(_cave).json, play_zones.var; shell way kinds | |
 | 8s | the ground ways seated on the final land, every way's heights | Python | 2p 3l 3r 6e 7; store 17 | 8 kinds | 201.0 s as Godot |
-| 8w | the game's way records from the pieces, the way lines' hand receipts | Python | 7s; store 11 | ways.json.gz/var, hand_receipts.json | 5.7 s |
+| 8w | the game's way records from the pieces, the way lines' hand receipts | Python | store 12 | ways.json.gz/var, hand_receipts.json | 5.7 s |
 | 8 | found land: the layout into the store | Python | 2p 3l 3r 7 8w | found_land.json, overlay.var, 4 kinds | 102.1 s as Godot |
 | 8o | who draws the ground at every point | Python | 7; store 4 | ground_owners.json.gz | 4.6 s |
 | 8i | the land's inputs: country, regions' rock, owned cells, palette | Python | 7; store 4 | land_inputs.bin, 6 kinds | 10.3 s |
