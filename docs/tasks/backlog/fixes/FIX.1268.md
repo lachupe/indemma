@@ -11,13 +11,13 @@ topic_plan: "self"
 fast_check: "Focused GDScript comms/group-tell routing smoke test"
 deep_check: "quick_gate.sh"
 landed: "4ffa6597089f 2026-12-19"
+requests: ["369f64885e955f6e9b420192bdb87190", "851f8fdb845ef97698936dbf56345700"]
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "agy-ca702afd"]
 stage: "handed-over"
-branch: "fix/log-group-1222@88440b539135c7d344d77ed4c0735bc3b6a239cd"
+branch: "fix/log-group-1222@7c984eceeaa71cf2b331872861912635c1ae1305"
 worktree: "mume3d-loggroup1222"
-stage_note: "Second, fresh review LAND (<storage>/topics/ux-review-1221/review-1440b.md); 14 smokes green on this commit; facts.py check, layers.py clean. architecture_smoke queued, not run yet; its text patterns compared with main show nothing over. No landing gate (night order). No bake."
-assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-loggroup1222", "branch": "fix/log-group-1222@88440b539135c7d344d77ed4c0735bc3b6a239cd", "started": "2026-12-22T04:51:34Z"}
-requests: ["369f64885e955f6e9b420192bdb87190", "851f8fdb845ef97698936dbf56345700"]
+stage_note: "Merged with main 4d94045b67, one owner LastTeller.first_copy(); merge reviewed LAND by a fresh reviewer (<storage>/topics/ux-review-1221/review-1440c.md); 15 smokes green on this commit, architecture_smoke among them; facts.py, layers.py, test_frame_scopes, test_fact_owners green. No landing gate (night order). No bake."
+assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-loggroup1222", "branch": "fix/log-group-1222@7c984eceeaa71cf2b331872861912635c1ae1305", "started": "2026-12-22T06:39:26Z"}
 ---
 
 # FIX.1268 — Group tells do not appear in log or communications group tab
