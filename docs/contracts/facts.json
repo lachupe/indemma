@@ -7951,6 +7951,35 @@
    "state": "settled"
   },
   {
+   "id": "town.outside",
+   "sees": "what a town looks like from outside its hedge: its own houses, in their form, paint and roofs, at their rooms' places and heights, the ground between them as turf, its roads to the gates and its hillside homes; never house models beside them",
+   "stage": "game runtime",
+   "owner": "src/runtime/houses/small_town.gd",
+   "record": "data/house_kit/bree_crowns.json#crowns.small",
+   "readers": [
+    "src/runtime/world/gem_stand.gd:stand"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(seat_city|_build_city_miniature|town_parts)\\s*\\(",
+     "allow": [],
+     "known": [],
+     "removed_by": "MAPEDIT.1477",
+     "sample": [
+      "def seat_city(plan, half_width, half_depth, road_half):",
+      "\tvar parts := town_parts(holder, row)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_small_form.py"
+   ],
+   "drawn_check": "tests/small_town_smoke.gd (every house of the streets stands on the drawn ground within a course, inside the hedge, in two draws)",
+   "ticket": "MAPEDIT.1477",
+   "state": "open"
+  },
+  {
    "id": "town.dike",
    "sees": "where a town's dike runs, how deep, and which bridge spans it: the one line its space states, dug in the town's own land clear of its rooms and whole under a road out, and on the sides of its picture from outside that the line closes",
    "stage": "1 the hand",

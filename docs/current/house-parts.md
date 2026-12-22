@@ -81,6 +81,22 @@ words of `data/house_kit/ceilings.json`:
 each by a hash of its room, so a new room beside it changes nothing. Walls are lime plaster or weathered boards. Strong colour sits on
 shutters; a wall has it only where the room's words name it. `own` holds what one house takes from its words.
 
+## The town from outside
+
+A hand row of `gems_hand.json` with `settlement: true` draws its space from outside as the town itself (`SmallTown`, stood by
+`GemStand`). Nothing is exported for it: places, sizes and floors come from the baked layout, houses from the crowns the streets use.
+
+| Part | Rule |
+|---|---|
+| House | `small` of its crown: the coarse form of the crown's own rows, written by the same export (`tools/house_lab/small_form.py`). It stretches to its rooms' rectangles and stands on its room's floor |
+| Colour | one vertex colour a face: the mean of the material's picture (`mean` in `materials.json`) under the house's tint or paint |
+| Ground | the floors of the rooms, with turf relaxed between them down to the hedge. No plinth |
+| Hillside home | a room the bake marks `home`, as in the street: turf over it, a round door on its way's side |
+| Cost | one mesh and one batch of windows, planned once a map |
+| Refused | a part that stands inside the hedge of a settlement row, so no icon can stand among the houses |
+
+`tools/blender/small_town_view.py` renders the same plan without the game.
+
 ## The timber frame
 
 `tools/house_lab/framing.py` frames every outer wall and gable of a plan, one rule for all storeys: corner posts, a post on both
