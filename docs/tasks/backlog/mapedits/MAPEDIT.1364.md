@@ -96,3 +96,7 @@ Blockers / unverified: none
 ## The rock door is its own ticket
 
 2026-12-22, Bake session: the cliff rides in the 13:00 bake without the rock door (row door_looks taken out, 1bc7c073af), because the rock door took the wall beside the way. The rock door is FIX.1522.
+
+## The door in the cliff, 2026-12-22
+
+The user asked for the cliff ("And our map has no cliff :("). It is in the 13:00 bake of 2026-12-22: 3431 stands 6.0 over 4602. That the hidden way north is a door in the rock was our own reading, not the user's words. Its row door_looks north=rockdoor on 4602 is taken out again (1bc7c073af), because step 7s stopped on it (T8, seat unlaid). Bake's explanation: the leaf stays a thicket, because the door's word "bushes" is read before the hand's look; the door's front was taken as 3431, the cliff's top, not 4602 at its foot; and no rock face is seated in the land for a way between two outdoor rooms. That needs code and is FIX.1522. So this ticket does NOT stay open for the door: it waits only for the landing and for pictures that show the cliff from 4602.
