@@ -140,23 +140,14 @@ func process_frame_work(delta: float) -> void:
 		if ready:
 			_waiting = false
 			rebuild()
-	var wanted: float = wanted_strength()
+	var wanted: float = 0.0
+	if shown and window.details_shown and not lines.is_empty():
+		wanted = camera_strength(get_viewport().get_camera_3d() if is_inside_tree() else null)
 	if absf(wanted - strength) < 0.01:
 		strength = wanted
 	else:
 		strength = lerpf(strength, wanted, 1.0 - exp(-FADE_RATE * delta))
 	apply_strength()
-
-func wanted_strength() -> float:
-	if not shown or attached == null or not attached.details_shown or lines.is_empty():
-		return 0.0
-	return camera_strength(get_viewport().get_camera_3d() if is_inside_tree() else null)
-
-func at_rest() -> bool:
-	return strength == wanted_strength()
-
-func building() -> bool:
-	return _waiting
 
 static func camera_strength(camera: Camera3D) -> float:
 	if camera == null:
