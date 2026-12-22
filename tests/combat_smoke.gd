@@ -1538,7 +1538,7 @@ func fix16_checks() -> void:
 	await until_acting(man, "cast_break")
 	check(man.actions.acting == "cast_break", "the release ends in the cast's exit: %s" % man.actions.acting)
 	await all_idle(everyone)
-	cast_end_checks(feed, actor, man)
+	await cast_end_checks(feed, actor, man)
 	await all_idle(everyone)
 
 	# A tickle is a short flinch, in smaller words; a shatter a stagger, in larger ones, and short too.
@@ -1585,12 +1585,12 @@ func fix16_checks() -> void:
 	check(not doing(orc, "hit_body"), "and the first does not hit itself: %s" % orc.actions.acting)
 	await all_idle(everyone)
 
-	# A backstab: the stabber lunges, and the two face each other.
 	feed.receive("MMapper.Combat.Event", {"kind": "backstab", "actor": "a tall man", "target": "you"})
 	check(man.has_action("stab"), "the body of `man` has the clip stab")
+	await create_timer(SkillActs.RUSH_SECONDS + 0.1).timeout
 	check(doing(man, "stab"), "a backstab lunges: %s" % man.actions.acting)
-	check(doing(actor, "hit_body"), "and the player takes it")
-	await create_timer(EntityView.TURN_SECONDS + 0.15).timeout
+	await impact(director)
+	await create_timer(EntityView.TURN_SECONDS + 0.05).timeout
 	check(facing(man, actor) > 0.9 and facing(actor, man) > 0.9,
 		"and the two face each other: %.2f, %.2f" % [facing(man, actor), facing(actor, man)])
 	await all_idle(everyone)
@@ -2041,10 +2041,9 @@ func fix16_step3_checks() -> void:
 	feed.receive("MMapper.Combat.Event", {"kind": "flee", "phase": "disengaged", "actor": "a burly orc"})
 	check(not orc.engaged and words_of(director).is_empty(), "disengage lowers the guard quietly")
 
-	# The backstab set: a word over whoever sneaks behind the player, and over the player when noticed.
 	await clear_words(director)
 	feed.receive("MMapper.Combat.Event", {"kind": "backstab", "phase": "attempt", "actor": "a tall man", "target": "you"})
-	check("Sneaks" in words_of(director) and man.actions.acting.is_empty(), "sneaking behind is a word, no clip: %s"
+	check("Sneaks" in words_of(director) and director.acts.skill_of(man) == SkillActs.BACKSTAB, "sneaking behind is a word and a stalk: %s"
 		% str(words_of(director)))
 	await clear_words(director)
 	feed.receive("MMapper.Combat.Event", {"kind": "backstab", "phase": "attempt", "actor": "you"})

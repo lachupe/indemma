@@ -37,8 +37,10 @@ func bind(combat: CombatDirector) -> void:
 	feed.flee.connect(func(event: Dictionary) -> void: sound(flee_event(TypedRead.text(event, "phase")), TypedRead.text(event, "actor"), ""))
 	feed.ranged_ready.connect(func(how: String, shooter: String, _target: String, _weapon: String, _event: Dictionary) -> void:
 		sound(SHOOT + SoundCatalogue.PART + how, shooter, ""))
-	feed.skill.connect(func(phase: String, who: String, skill_name: String, _event: Dictionary) -> void:
-		sound(use_event(phase, skill_name), who, ""))
+	feed.backstab_setup.connect(func(phase: String, attacker: String, target: String, _event: Dictionary) -> void:
+		sound(use_event("started", "hide") if phase == "attempt" else "", attacker, target))
+	feed.skill.connect(func(phase: String, who: String, skill_name: String, event: Dictionary) -> void:
+		sound(told_event(phase, skill_name, TypedRead.text(event, "quality")), who, ""))
 
 static func rescue_event(phase: String) -> String:
 	return RESCUE if phase.is_empty() else ""
@@ -48,6 +50,12 @@ static func flee_event(phase: String) -> String:
 
 static func use_event(phase: String, skill_name: String) -> String:
 	return USE + SoundCatalogue.PART + skill_name if phase == "started" and not skill_name.is_empty() else ""
+
+func told_event(phase: String, skill_name: String, stage: String) -> String:
+	if phase == "started":
+		return use_event(phase, skill_name)
+	var event: String = USE + SoundCatalogue.PART + skill_name + SoundCatalogue.PART + (stage if phase == "step" else phase)
+	return event if sounds.reactions.names(event) else ""
 
 func skill_shot(event: String, who: String, figure: EntityView, sounding: int) -> ShotVoices.Shot:
 	var id: String = sounds.heard_on(event) if not event.is_empty() else ""
