@@ -515,7 +515,7 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=
     half over the owner's course (FIX.793 C2: a module kept by its centre outside the span reached 1.4 into 120171's wall in Bree)."""
     if rec.get("row"):
         from bake.side_pieces import side_houses
-        return side_houses.lay(P, g, rec, ground, index)
+        return side_houses.lay(P, g, rec, ground, index, yielded)
     plan = layout(P, g, rec, ground, index, shared, apart, yielded)
     if plan is None:
         return []
@@ -527,12 +527,6 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=
     if gaps and over is not None and not rec.get("doorway"):
         over.setdefault("twin", {})[g.key] = sorted(gaps)
     return out
-
-
-def tiled_roles(rec):
-    """The roles of the pieces lay() tiles round its `yielded` spans for kit edge `rec` (modules(): a wall's modules, their linings, a parapet's
-    courses): they stand as laid, any other piece yields by side_pieces.off_given()'s rule. A house row's (side_houses.lay()) tiles none."""
-    return () if rec.get("row") else TILED
 
 
 def stands(P, g, rec, ground, index=None, shared=None, apart=None):

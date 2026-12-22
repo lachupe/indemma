@@ -216,20 +216,26 @@ def is_row_piece(p):
     return any(str(p.mesh) == "kit:" + f for files in PICKS.values() for f in files)
 
 
-def lay(P, g, rec, ground, index=None):
-    """The pieces of ROW record `rec` on side frame `g` (side_kits.lay() hands them here): each town face's row of houses (houses()); none in an
-    exit's way (city_ring.clear())."""
-    from bake.side_pieces import city_ring as cr
-    row = rec["row"]
-    ps = [p for face in row["faces"] for p in houses(P, g, face, ground)]
+def lay(P, g, rec, ground, index=None, yielded=()):
+    """The pieces of ROW record `rec` on side frame `g` (side_kits.lay() hands them here): each town face's row of houses (houses()), none in an
+    exit's way (city_ring.clear()) and none on a stretch another key owns (`yielded` [(u0, u1)]: the row stands in what is left, as a kit wall's
+    modules do); and a yard fence (FENCE, city_ring.lay_course()) along every other stretch of the line no house closes: a corner left to a
+    perpendicular row (busy()), a place a way or an owner takes a house's room."""
+    from bake.side_pieces import city_ring as cr, gap_rule, side_stretches as stretches
+    row, taken = rec["row"], stretches.merged(yielded)
     ways = [w for w in (P.corridors_near(index, *P.box_of(g)) if index is not None else ()) if w["key"] != g.key]
-    return cr.clear(ps, ways, ground)
+    ps = cr.clear([p for face in row["faces"] for p in houses(P, g, face, ground, taken)], ways, ground)
+    closed = stretches.merged(taken + [(p.u - WIDTH / 2.0, p.u + WIDTH / 2.0) for p in ps])
+    fence = [p for a, b in stretches.minus([(0.0, g.L)], closed) if b - a >= gap_rule.GAP_MOST
+             for p in cr.lay_course(P, {}, g, FENCE, front_of(g, row["faces"][0]), 0.0, ground, (g.xy(a, 0.0), g.xy(b, 0.0)))]
+    for p in fence:
+        p.u, p.v = g.uv(p.x, p.y)
+    return ps + cr.clear(fence, ways, ground)
 
 
-def slots(length, lo_busy=0.0, hi_busy=0.0):
-    """The middles along a side `length` long of the houses of a row (WIDTH each, GAP between, GAP / 2 at the ends), within the span the busy ends
-    leave: as many as fit, centred in it. Pure."""
-    lo, hi = lo_busy, length - hi_busy
+def slots(lo, hi):
+    """The middles of the houses of a row along the stretch `lo` to `hi` of a side (WIDTH each, GAP between, GAP / 2 at the ends): as many as fit,
+    centred in it. Pure."""
     n = int((hi - lo + 1e-6) // (WIDTH + GAP))
     if n < 1:
         return []
@@ -237,27 +243,30 @@ def slots(length, lo_busy=0.0, hi_busy=0.0):
     return [first + i * (WIDTH + GAP) for i in range(n)]
 
 
-def houses(P, g, face, ground):
-    """One town face's row: each house WIDTH along the side at its slot, its back BACK short of the line and its front (the model's +Z, its door) to
-    the room, its foot under the lowest ground of its footprint and its origin (SINK; side_checks T1: no air under it); a busy end (busy()) leaves
-    the corner to the perpendicular row and closes the line there with a yard fence (FENCE, city_ring.lay_course())."""
-    import numpy as np
-    from bake.side_pieces import city_ring as cr, side_kits as sk
+def front_of(g, face):
+    """The way the houses of town face `face` look: into its room."""
     into = -1.0 if face["face"] == "a" else 1.0
-    front = (g.nx * into, g.ny * into)
-    depth = max(scale_of(f)[1][2] for f in face["files"])
-    ends = {"lo": depth + GAP / 2.0 if "lo" in face["busy"] else 0.0, "hi": depth + GAP / 2.0 if "hi" in face["busy"] else 0.0}
+    return g.nx * into, g.ny * into
+
+
+def houses(P, g, face, ground, taken=()):
+    """One town face's row on what the spans `taken` leave of the side: each house WIDTH along the side at its slot, its back BACK short of the line
+    and its front (the model's +Z, its door) to the room, its foot under the lowest ground of its footprint and its origin (SINK; side_checks T1:
+    no air under it); a busy end (busy()) leaves the corner to the perpendicular row."""
+    import numpy as np
+    from bake.side_pieces import city_ring as cr, side_kits as sk, side_stretches as stretches
+    into = -1.0 if face["face"] == "a" else 1.0
+    corner = max(scale_of(f)[1][2] for f in face["files"]) + GAP / 2.0
+    ends = [(0.0, corner)] * ("lo" in face["busy"]) + [(g.L - corner, g.L)] * ("hi" in face["busy"])
+    free = stretches.minus([(0.0, g.L)], stretches.merged(list(taken) + ends))
     ps = []
-    for i, u in enumerate(slots(g.L, ends["lo"], ends["hi"])):
+    for i, u in enumerate(u for lo, hi in free for u in slots(lo, hi)):
         file = face["files"][i % len(face["files"])]
         s, (w, h, d) = scale_of(file)
         sk.PROPS[file] = round(s, 4)
         X, Y = g.xy(u, into * (BACK + d / 2.0))
-        p = cr.place(P, g, file, "kit_wall", X, Y, front, (w, h, d), 0.0)
+        p = cr.place(P, g, file, "kit_wall", X, Y, front_of(g, face), (w, h, d), 0.0)
         pts = [g.xy(u + a * w / 2.0, into * (BACK + b * d)) for a in (-1.0, -0.5, 0.0, 0.5, 1.0) for b in (0.0, 0.5, 1.0)] + [(p.x, p.y)]
         p.z = round(p.z + float(np.min(np.asarray(ground.at([q[0] for q in pts], [q[1] for q in pts]), float))) - SINK, 3)
         ps.append(p)
-    for end, (a, b) in (("lo", (0.0, ends["lo"])), ("hi", (g.L - ends["hi"], g.L))):
-        if ends[end]:
-            ps += cr.lay_course(P, {}, g, FENCE, front, 0.0, ground, (g.xy(a, 0.0), g.xy(b, 0.0)))
     return ps
