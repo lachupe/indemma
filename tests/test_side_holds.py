@@ -161,6 +161,17 @@ class Stage(unittest.TestCase):
         world = self.world({"top": "storey"}, {"top": "MOUNTAINS"})
         self.assertEqual(sm.model_unseen(world, {"key": "top:east|", "a": "top"}, world["over"]), [])
 
+    def test_an_open_sheds_side_with_no_wall_is_the_lands_and_keeps_the_hold(self):
+        world = self.world({"hut": "building"})
+        side = {"key": "hut:east|", "a": "hut", "dir_a": "east", "kind": "closed", "outdoors_a": True}
+        self.assertEqual(sm.model_unseen(world, side, world["over"]), [])
+        walled = dict(side, kit_a=tk.stone("building", "dwarven", roofed=True))
+        self.assertEqual(sm.model_unseen(world, walled, world["over"]), ["hut"])
+        roofed = {k: v for k, v in side.items() if k != "outdoors_a"}
+        self.assertEqual(sm.model_unseen(world, roofed, world["over"]), ["hut"])
+        far = {"key": "yard:west|hut:east", "a": "yard", "dir_a": "west", "b": "hut", "dir_b": "east", "kind": "closed", "outdoors_a": True}
+        self.assertEqual(sm.model_unseen(world, far, world["over"]), ["hut"])
+
     def test_a_twin_under_the_rooms_floor_is_laid_as_its_own(self):
         world = self.world({})
         world["rooms"]["top"]["floor"] = 3.45
