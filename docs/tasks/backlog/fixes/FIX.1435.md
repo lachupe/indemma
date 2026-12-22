@@ -43,3 +43,7 @@ Implemented: nothing
 Validation: none
 Next action: build on fix/settings-rules-1222, after its reworked replace_files()
 Blockers / unverified: none
+
+## Reworked 2026-12-22
+
+fix/settings-rules-1222 @ 08ca1b662a: saving is one job on the writer thread (RulesWriter), nothing waits on the main thread but the quit; the last three backups per file stay. Never compiled or run. Next: second look, then tests.
