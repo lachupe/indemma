@@ -1,7 +1,6 @@
 extends RefCounted
 
-const BAKE_RECIPES: Array[String] = ["res://bake/release.sh", "res://bake/baseline.sh", "res://tools/found_refresh.sh",
-	"res://tools/height_quick_world.sh"]
+const BAKE_RECIPES: Array[String] = ["res://bake/release.sh", "res://bake/baseline.sh", "res://tools/found_refresh.sh"]
 static func on_tests() -> PackedStringArray:
 	var named := RegEx.create_from_string("(?:tools|bake)/[A-Za-z0-9_/]+\\.gd")
 	var preloads := RegEx.create_from_string("preload\\(\"(res://[^\"]+\\.gd)\"\\)")

@@ -6826,8 +6826,7 @@
    ],
    "guards": [
     "tests/test_room_tiles.py",
-    "tests/room_tiles_smoke.gd",
-    "tests/room_tiles_map_smoke.gd"
+    "tests/room_tiles_smoke.gd"
    ],
    "drawn_check": "tests/room_tiles_smoke.gd checks actual PropSlots.find_slot results after a room tile round trip, with occupied space, an edited corner and a changed opening",
    "ticket": "PERF.36",
@@ -10479,10 +10478,11 @@
     }
    ],
    "guards": [
-    "tests/sloping_runs_smoke.gd",
+    "tests/elevation_frames_smoke.gd",
+    "tests/instance_surround_smoke.gd",
     "tests/test_cave_shell.py"
    ],
-   "drawn_check": "tests/sloping_runs_smoke.gd (the floors of two rooms joined by a slope meet at their side, where both are open floor)",
+   "drawn_check": "tests/elevation_frames_smoke.gd (two rooms the relief draws meet halfway, and beside a room the cave shell draws the ground comes up to its floor)",
    "ticket": "FIX.970",
    "state": "settled"
   },
@@ -10498,10 +10498,9 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_cave_shell.py",
-    "tests/sloping_runs_smoke.gd"
+    "tests/test_cave_shell.py"
    ],
-   "drawn_check": "tests/sloping_runs_smoke.gd (the floors of two rooms joined by a slope meet at their side)",
+   "drawn_check": "tests/test_cave_shell.py (the floor between two linked shell rooms is never steeper than the walk)",
    "ticket": "FIX.970",
    "state": "settled"
   },
@@ -11910,10 +11909,9 @@
    ],
    "guards": [
     "tests/test_room_tiles.py",
-    "tests/room_tiles_smoke.gd",
-    "tests/room_tiles_map_smoke.gd"
+    "tests/room_tiles_smoke.gd"
    ],
-   "drawn_check": "tests/room_tiles_map_smoke.gd (real rooms of every kind of ground: the producer's ground put, packed and exported by the room tiles steps (tests/room_tiles_sample.py), read back through RoomTiles, attached and compared with the producer's own: points within the 1/64 step, normals, triangles, shades, the material's shader and parameters, the node's place, visibility and height grid)",
+   "drawn_check": "tests/room_tiles_smoke.gd (made-up rooms of every kind of ground: the producer's ground put, packed and exported by the room tiles steps (tests/room_tiles_sample.py), read back through RoomTiles, attached and compared with the producer's own: points within the 1/64 step, normals, triangles, shades, the material's shader and parameters, the node's place, visibility and height grid)",
    "ticket": "PERF.36 session 3",
    "state": "open"
   },

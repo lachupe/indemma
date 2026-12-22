@@ -529,10 +529,10 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
    `--keep/--kept`, the snapshot runs, `--from-stage`, the second planes pass and the `planes.land`/`planes.world` split.
    Why: about 415 s of a cold release and the hardest hand-offs (pickles of a whole `BakeContext`). Effort: large; needs the
    6w port first. Risk: high (6e's answers and 6c come from stage 1's land; their order must be rethought).
-3. **Retire the non-release paths of `world_bake.py`.** The `baseline-*` and `quick` tiers, `--surface quick|off`,
+3. **Retire the non-release paths of `world_bake.py`.** The `baseline-*` tiers, `--surface quick|off`,
    `--planes-faces misty|off`, `--surface-cache`, the in-process tail without `--tail-steps`, the scratch ways store. Why:
-   two systems side by side (AGENTS principle 1); only the release path is the product. Effort: medium (`bake/baseline.sh`,
-   `tools/height_quick_world.sh` and the `@quick` tests move to `release.sh --out` or go). Risk: low to medium.
+   two systems side by side (AGENTS principle 1); only the release path is the product. Effort: medium (`bake/baseline.sh`
+   moves to `release.sh --out` or goes). Risk: low to medium.
 4. **The file caches into the store.** The story cache, the Arda cache, the surface keep, the snapshot runs, the
    `bake-calls`/`bake-tasks` call caches: each has its own key and its own folder. Why: ADR 0328 decision 3; each is a place
    a stale result can hide. Effort: medium; in progress on the FEAT.586 branches. Risk: medium (resume must stay byte-equal).

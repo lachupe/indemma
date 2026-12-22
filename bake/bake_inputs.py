@@ -2,7 +2,7 @@
 gate's kind of a path (BAKE.2). The code keys, knobs and outputs it is built on are bake/shared/manifest.py.
 
     python3 -m bake.bake_inputs kind PATH...      bake / godot / not: is PATH a bake input or code, or in the Godot reach (tools/gate_auto.py)
-    python3 -m bake.bake_inputs stamp [--map M] [FILE...]   one key over every input and the code (height_quick_world.sh)
+    python3 -m bake.bake_inputs stamp [--map M] [FILE...]   one key over every input and the code
     python3 -m bake.bake_inputs files            the inputs, the code and the outputs, one a line
     python3 -m bake.bake_inputs commits          the files a release commits (bake/release.sh)
     python3 -m bake.bake_inputs release DIR --out=OUT   release step 9: OUT/manifest.json and the game's files of the release in DIR

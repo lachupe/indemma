@@ -211,7 +211,7 @@ class MainRedAlarm(GateRepository, unittest.TestCase):
 
 def made_record(**fields):
     record = {"head": "a" * 40, "status": 0, "full_gate": True, "dirty": False, "main": "b" * 40, "main_known": True, "recorded": 100,
-              "reds": ["sloping_runs_smoke"], "new_reds": [], "shared_reds": ["sloping_runs_smoke"], "checks_failed": False}
+              "reds": ["waterfalls_smoke"], "new_reds": [], "shared_reds": ["waterfalls_smoke"], "checks_failed": False}
     record.update(fields)
     return record
 
@@ -245,7 +245,7 @@ class AGateOfMainsOwnRedsLands(unittest.TestCase):
         self.assertNotIn("ACCEPTED", done.stdout)
 
     def test_main_unknown_stops(self):
-        done = self.accept(made_record(main_known=False, shared_reds=[], new_reds=["sloping_runs_smoke"]))
+        done = self.accept(made_record(main_known=False, shared_reds=[], new_reds=["waterfalls_smoke"]))
         self.assertEqual(done.returncode, 1)
         self.assertIn("no stored result of main", done.stdout)
 

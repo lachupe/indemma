@@ -1,5 +1,5 @@
-"""One recipe in code (BAKE.7): release.sh's dry run prints what bake/recipe.py returns, the baseline and the quick world
-take their commands from it, and the Arda inputs have one resolver (store_paths.arda())."""
+"""One recipe in code (BAKE.7): release.sh's dry run prints what bake/recipe.py returns, the baseline
+takes its command from it, and the Arda inputs have one resolver (store_paths.arda())."""
 # reads: world
 import json
 import os
@@ -329,7 +329,8 @@ class ReleaseScratchAndLogs(StubRelease):
 
 class ReleaseResume(StubRelease):
     """A failed release keeps its folder with failed.json and never places or pushes; --resume runs again only the steps whose done.json does
-    not hold (bake/step_folders.py); --from=TAG removes that step's folder and every later one first; --manual takes the steps before TAG."""
+    not hold (bake/step_folders.py); a run that ends well keeps its folder in bake-kept and names it in the kept record; --from=TAG
+    removes that step's folder and every later one first; --manual takes the steps before TAG."""
 
     @classmethod
     def setUpClass(cls):
@@ -374,41 +375,46 @@ class ReleaseResume(StubRelease):
 
     def test_resume_runs_from_the_failed_step_and_success_keeps_the_folder_in_bake_kept(self):
         folder, record = self.fail_at_8o()
-        done = self.release("--resume=" + folder)
+        done = self.release("--resume=" + folder, "--kept-record=" + record)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(self.traced(), ["8o", "8i", "8x", "8g", "8f", "8t", "8tp", "8te", "8c", "8ce", "9", "10", "11", "12"])
         self.assertFalse(os.path.exists(folder))
+        self.assertEqual(self.scratch_left(), [])
+        self.assertEqual(self.kept(), [])
+        kept = os.listdir(os.path.join(self.scratch, "bake-kept"))
+        self.assertEqual(len(kept), 1)
+        with open(record) as handle:
+            self.assertEqual(handle.read().strip(), os.path.join(self.scratch, "bake-kept", kept[0]))
 
     def test_resume_from_an_earlier_step(self):
         folder, _ = self.fail_at_8o()
-        done = self.release("--resume=" + folder, "--from=6e")
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(self.traced()[:4], ["6e", "6c", "6w", "7"])
-        self.assertNotIn("5", self.traced())
+        done = self.release("--resume=" + folder, "--from=6e", fail="7")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(self.traced(), ["6e", "6c", "6w", "7"])
 
     def test_a_resume_that_fails_again_updates_failed_json_in_place(self):
         folder, _ = self.fail_at_8o()
-        done = self.release("--resume=" + folder, fail="10")
+        done = self.release("--resume=" + folder, fail="8i")
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertEqual(self.kept(), [folder])
-        self.assertEqual(self.failed(folder)["tag"], "10")
-        self.assertNotIn("11", self.traced())
+        self.assertEqual(self.failed(folder)["tag"], "8i")
+        self.assertEqual(self.traced(), ["8o", "8i"])
 
     def test_a_changed_early_file_runs_that_step_again(self):
         folder, _ = self.fail_at_8o()
         with open(os.path.join(self.project, "bake/s_3.py"), "a") as handle:
             handle.write("changed = 1\n")
-        done = self.release("--resume=" + folder)
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(self.traced()[:2], ["3", "8o"])
+        done = self.release("--resume=" + folder, fail="8i")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(self.traced(), ["3", "8o", "8i"])
 
     def test_manual_takes_the_steps_before_its_start_as_the_folder_holds_them(self):
         folder, _ = self.fail_at_8o()
         with open(os.path.join(self.project, "bake/s_3.py"), "a") as handle:
             handle.write("changed = 1\n")
-        done = self.release("--resume=" + folder, "--from=8o", "--manual")
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(self.traced()[0], "8o")
+        done = self.release("--resume=" + folder, "--from=8o", "--manual", fail="8i")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(self.traced(), ["8o", "8i"])
         self.assertIn("--manual", done.stdout)
 
     def test_manual_goes_with_from(self):
@@ -416,24 +422,6 @@ class ReleaseResume(StubRelease):
         done = self.release("--resume=" + folder, "--manual")
         self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
 
-
-
-class ReleaseSuccess(StubRelease):
-    """A release that succeeds keeps its folder in bake-kept and names it in the kept record."""
-
-    def test_success_keeps_the_folder_in_bake_kept_and_names_it_in_the_record(self):
-        record = os.path.join(self.tmp, "bake-kept")
-        with open(record, "w") as handle:
-            handle.write("an old run\n")
-        done = self.release("--kept-record=" + record)
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(self.traced()[-2:], ["11", "12"])
-        self.assertEqual(self.scratch_left(), [])
-        self.assertEqual(self.kept(), [])
-        kept = os.listdir(os.path.join(self.tmp, "scratch", "bake-kept"))
-        self.assertEqual(len(kept), 1)
-        with open(record) as handle:
-            self.assertEqual(handle.read().strip(), os.path.join(self.tmp, "scratch", "bake-kept", kept[0]))
 
 
 class Tiers(unittest.TestCase):
@@ -460,10 +448,6 @@ class Tiers(unittest.TestCase):
         self.assertEqual(full[full.index("--surface") + 1], "release")
         self.assertIn("--planes-faces=all", full)
         self.assertNotIn("--ledges", full)
-
-    def test_quick_runs_with_quick_surface(self):
-        quick = recipe.command("quick", MAP, "/o", **self.steps)
-        self.assertEqual(quick[quick.index("--surface") + 1], "quick")
 
     def test_no_tier_hands_the_bake_a_step_file_it_reads_from_the_store(self):
         for tier in recipe.TIERS:
@@ -515,7 +499,7 @@ class OneResolver(unittest.TestCase):
                 self.assertEqual(store_paths.arda(), os.path.join(tmp, "pulled"), "the store holds none: where pull copies them")
 
     def test_the_scripts_do_not_find_the_arda_or_beside_themselves(self):
-        for name in ("bake/release.sh", "bake/baseline.sh", "tools/height_quick_world.sh", "map.conf"):
+        for name in ("bake/release.sh", "bake/baseline.sh", "map.conf"):
             with open(os.path.join(ROOT, name), encoding="utf-8") as handle:
                 text = handle.read()
             for needle in ("default_root", "git-common-dir"):

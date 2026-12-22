@@ -7,6 +7,7 @@ const WEST: int = 0
 const NORTH: int = 1
 const EAST: int = 2
 const SOUTH: int = 3
+const VESSELS_EACH: int = 2
 
 var app: Node
 var failed: bool = false
@@ -40,6 +41,7 @@ func run() -> void:
 	await check_quay(map, overlay)
 	await check_wharves(map, overlay)
 	await check_water_decks(map)
+	await check_vessels(map)
 	await check_inside_landings(map, overlay)
 	end_test(1 if failed else 0)
 
@@ -68,6 +70,8 @@ func check_schema() -> void:
 		and not OverlaySchema.valid_value("side_kinds", {"west": {"kind": "sea_edge", "height": true}}),
 		"A part whose value is of another type than its words is refused, cleanly")
 	check(not OverlaySchema.valid_value("boundaries", {"west": 3}), "A boundary that is no word is refused")
+	check(OverlaySchema.valid_value("waterfront", {"kind": "vessel", "hull": "ferry"})
+		and not OverlaySchema.valid_value("waterfront", {"kind": "vessel", "hull": "raft"}), "A vessel's hull is a ship's or a ferry's")
 	check(schema_errors() == 0, "and the refusals raise no engine error: %d" % schema_errors())
 	check("side_kinds" in OverlaySchema.KEYED_FIELDS, "Side kinds are merged side by side across the layers")
 	OS.remove_logger(typed_errors)
@@ -280,7 +284,9 @@ func check_wharves(map: MapCatalogue, overlay: MapOverlay) -> void:
 func check_water_decks(map: MapCatalogue) -> void:
 	check(PropLooks.deck_look({"deck": "planks"}) == "pier" and PropLooks.deck_look({"deck": "stone"}) == "jetty"
 		and PropLooks.deck_look({"deck": "logs", "ruined": true}) == "pier_log_ruined"
-		and PropLooks.deck_look({"deck": "planks", "ruined": true}) == "pier_ruined", "A deck's look follows its deck and ruin")
+		and PropLooks.deck_look({"deck": "planks", "ruined": true}) == "pier_ruined"
+		and PropLooks.deck_look({"kind": "vessel", "deck": "planks"}) == "ship_deck" and PropLooks.deck_look({"kind": "pier", "deck": "planks"}) == "pier"
+		and PropLooks.deck_look({"kind": "vessel", "deck": "planks", "hull": "ferry"}) == "ferry_hull", "A deck's look follows its deck, its ruin and its vessel")
 	var whole: int = -1
 	for pin: Array in [["1618", "elven_pier"], ["17143", "pier"], ["113467", "elven_pier"], ["118302", "pier"], ["105885", "pier_log_ruined"],
 			["105294", "pier_log_ruined"], ["13144", "pier_ruined"]]:
@@ -311,6 +317,35 @@ func check_water_decks(map: MapCatalogue) -> void:
 			whole = pieces
 		elif str(pin[1]) == "pier_ruined":
 			check(whole < 0 or pieces < whole, "A Disused Dock (13144) has gaps in its deck (%d pieces, a whole pier %d)" % [pieces, whole])
+
+func vessel_looks(map: MapCatalogue) -> Dictionary[String, Array]:
+	var found: Dictionary[String, Array] = {}
+	for id: String in map.rooms:
+		var front: Dictionary = BakedRooms.record(map, id, "waterfront")
+		if str(front.get("kind", "")) != BakedRooms.VESSEL or not map.drawn(id) or not MapLayout.unit_room(map.layout, id):
+			continue
+		var of_look: Array = found.get_or_add(PropLooks.deck_look(front), [])
+		if of_look.size() < VESSELS_EACH:
+			of_look.append(id)
+	return found
+
+func check_vessels(map: MapCatalogue) -> void:
+	var looks: Dictionary[String, Array] = vessel_looks(map)
+	check(looks.has("ship_deck") and looks.has("ferry_hull"), "The map has ships' decks and a ferry: %s" % looks)
+	for look: String in looks:
+		for id: String in looks[look]:
+			await show(id)
+			var view: MapRoomView = app.window.view_of(id)
+			if view == null:
+				check(false, "The vessel %s is built" % id)
+				continue
+			var deck: Node3D = view.get_node_or_null("Props/bridge") as Node3D
+			check(view.bridge and deck != null and str(deck.get_meta("appearance", "")) == look, "%s is built as a %s (%s)" % [id, look, deck])
+			var water: Array = BakedRooms.record(map, id, "waterfront").get("water_sides", [])
+			for side: int in range(4):
+				var railed: bool = Grid.SIDES[side] in water and ExitRule.of_room(map.rooms, id, Grid.SIDES[side]).is_empty()
+				check((view.get_node_or_null("Bulwark_" + Grid.SIDES[side]) != null) == railed,
+					"%s has a bulwark on a water side no way leaves by, and nowhere else (%s, want %s)" % [id, Grid.SIDES[side], railed])
 
 func deck_pieces(deck: Node3D) -> int:
 	if deck == null:

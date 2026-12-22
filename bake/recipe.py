@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The bake's recipes in one place (BAKE.7): the argv of every `world_bake.py` run the release, the baseline and the quick
-world make, and the Godot input steps they run before it. bake/release.sh, bake/baseline.sh and
-tools/height_quick_world.sh run what this returns (and `release.sh --dry-run` prints it), so a flag added to the shipped
+"""The bake's recipes in one place (BAKE.7): the argv of every `world_bake.py` run the release and the baseline
+make, and the Godot input steps they run before it. bake/release.sh and bake/baseline.sh
+run what this returns (and `release.sh --dry-run` prints it), so a flag added to the shipped
 recipe is added here once; docs/current/bake-pipeline.md points at `release.sh --dry-run`.
 
 Tiers of command():
@@ -11,7 +11,6 @@ Tiers of command():
   baseline-fast  bake/baseline.sh fast: --surface quick, one story pass, no planes/faces stage
   baseline-full  baseline.sh full: the release's settings in ONE stage (no --ledges: the baseline's reference was made so;
                  the shipped two-stage recipe is release-land + release-world, which no check runs yet)
-  quick          tools/height_quick_world.sh: the release's settings with --surface quick
 
 From a shell, one argument per line (read with `mapfile -t`), and the input steps one shell-quoted command per line:
   python3 -m bake.recipe command TIER --map MAP --out OUT [--arda A] [--settle S] [--census C] [--readings R]
@@ -55,7 +54,7 @@ from bake.ways import gate_pieces, land_ways, seat_pieces, shell_pieces, wall_pi
 
 PYTHON = "python3"
 WORLD_BAKE = "bake.world_bake"
-TIERS = ("release-land", "release-world", "baseline-fast", "baseline-full", "quick")
+TIERS = ("release-land", "release-world", "baseline-fast", "baseline-full")
 STORY_PASSES = "3"
 
 
@@ -328,9 +327,6 @@ def command(tier, map, out, *, arda=None,
                  else ["--surface", "release", "--story-passes", STORY_PASSES, "--planes-faces=all"])
         return argv + ["--out", out]
     argv += ["--story-passes", STORY_PASSES]
-    if tier == "quick":
-        argv += ["--arda", arda, "--surface", "quick", "--planes-faces=all"]
-        return argv + ["--out", out]
     argv += ["--planes-faces=all", "--arda", arda]
     argv += ["--tile-pieces", "land" if tier == "release-land" else "world"]
     if tier == "release-land":

@@ -65,7 +65,6 @@ and that one disagree, that one was checked against the code last (2026-12-13; i
 | `bake/planes/room_planes.py` | Every natural room's plane `(h, gx, gy)` solved map-wide before the tiles |
 | `tools/side_facts.py`, `bake/planes/land_features.py`, `bake/planes/massifs.py`, `bake/planes/word_cliffs.py` | Side facts from words, catalogue land features, hand massifs and up/down steps, word cliffs: the stage's extra terms |
 | `bake/land/sea.py`, `bake/planes/side_kinds.py`, `tools/readings_sides.py` | Stages of the planes stage on the bake's own land (BAKE.12, BAKE.16): the sea mask from this bake's classes, the side kinds (`side_kinds.json` in the out folder, the faces' families and the rock barrier masses read it) ; `readings_sides.json` is an input built from clean inputs alone (the readings, the hand layers, the found layer's skies; no land) before the bake, at release step 1 or by `tools/readings_sides.py` on a branch: every layout reads it |
-| `tools/height_quick_world.sh` | The quick bake beside `data/world`, for the `@quick` test variants |
 | `bake/room_rules/settle_input.py` | the settle input steps 5 and 7 make in process from step `3l` and `3r` pieces (no step between) |
 | `bake/room_tiles/` (`step.py`, `produce.gd`, `rooms.py`) | The room tiles step (8t, PERF.36): each drawn room's ground by the game's producer, stamped, packed into `room_tiles.bin` |
 | `tools/bake_probe.gd` | Measures room building (not a bake step) |
@@ -269,11 +268,10 @@ The bake's outputs above (but `world.json`, `massifs.json` and `steps.json`) are
    more than `RIVER_TOLERANCE` after the stage are measured and logged (`relist_rising()`), not refused.
 7. `data/overlays/readings_sides.json` is built from clean inputs before the bake (release step 1 after the found pass, or by hand on a
    branch) and read by every layout; `tests/test_readings_sides.py` `OnTheShippedInputs` holds it fresh.
-8. The quick bake's floors equal the release's but for at most 50 rooms, none by more than 0.5 (`tools/height_quick_world.sh`).
-9. The sea mask matches the classes it was made from; a stale mask is not used (`WorldSurface.sea_mask_current`).
-10. Every portal door's threshold lies at its room's floor (`doors.hold()`), applied as the last land write (the write stage and the
+8. The sea mask matches the classes it was made from; a stale mask is not used (`WorldSurface.sea_mask_current`).
+9. Every portal door's threshold lies at its room's floor (`doors.hold()`), applied as the last land write (the write stage and the
     planes stage's join); `world.json` `doors` lists the doors and the verify checks them (`doors.faults()`).
-11. A bake ships the ledges it planned less those left to ladders, each one accounted for in `world.json` `ledges` (`planned`,
+10. A bake ships the ledges it planned less those left to ladders, each one accounted for in `world.json` `ledges` (`planned`,
     `count`, `left_to_ladders`); the verify checks it (`ledge_faults()`), and the release's verify with `--ledges` checks the
     bake read the store's `ledge_course` pieces.
 
@@ -553,13 +551,7 @@ stage 1, ledges, stage 2, found land, manifest):
 So a land preview is 18-20 minutes whatever the edit, plus the look (a capture about a minute, a smoke seconds) and any wait for a
 landing package's Godot. The heights-only path saves only about 2 minutes: the edge step, most of stage 1 and stage 2 stay map-wide.
 
-### The quick bake
-
-`tools/height_quick_world.sh [--dir=DIR] [--force] [--check]` makes the same bake with `--surface quick --planes-faces=all`
-into the git common directory's `height-quick-world/` (or `MUME_QUICK_WORLD`). It rebakes only when its stamp (sha256 of
-`heights.json`, the bake's code, `features.json.gz`, `readings.json` and the map) changed. Tests read it with
-`-- --bake=quick` (`MUME_WORLD_FINE`): the `@quick` nightly variants in `tests/tiers.txt`. `tests/run_all.sh` makes it
-current first.
+### A trial bake's folder
 
 A bake is one folder (`src/shared/map/bake_folder.gd`): under `MUME_WORLD_FINE=DIR` every bake file (world.json, the files it
 names, heights.json for the floors and the story, ledges.json, massifs.json, sea_mask.json) is read from DIR, never some from
@@ -623,7 +615,6 @@ Measured in B0 (`docs/tasks/optimize/B0.md`) at nice 19 with 8 surface workers.
 | freeze (terrain facts + 2 headless Godot runs) | 28 s |
 | fast bake | 165-166 s |
 | full (release) bake | 668-675 s, the planes stage about 6 of the 11 minutes (61 tiles) |
-| quick world (`height_quick_world.sh`, its header) | about 10 minutes |
 
 Two runs of each tier gave identical bytes (fast: 18 files, full: 25).
 
@@ -691,7 +682,7 @@ the file. The planes stage now: tiles about 124 s, word cliffs 19 s, room planes
 |---|---|
 | `python3 -m unittest tests.test_bake_rules tests.test_world_bake tests.test_world_bake_found tests.test_water_bake tests.test_bake_compare tests.test_room_heights tests.test_updown_steps tests.test_massifs tests.test_word_cliffs tests.test_land_features tests.test_water_spikes tests.test_face_line` | `python_unittests` (fast tier, verifier; gate picks by changed tool) |
 | `tests/test_readings_sides.py` (`OnTheShippedInputs`) | `python_unittests` |
-| `height_invariants_smoke`, `ways_ends_smoke`, `elevation_frames_smoke`, `placement_contract_smoke` | map tier; nightly variants `@quick` (height_invariants, ways_ends) and `@full` (placement_contract) |
+| `height_invariants_smoke`, `ways_ends_smoke`, `elevation_frames_smoke`, `placement_contract_smoke` | map tier; nightly variant `@full` (placement_contract) |
 | `tools/shape_checks.py CENSUS --world=DIR [--compare=OTHER]` | By hand after a rebake |
 | `bake/baseline.sh check fast\|full` | Before and after a bake refactor |
 | `python3 -m unittest tests.test_bake_snapshots` | `python_unittests` |
