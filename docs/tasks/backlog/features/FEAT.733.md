@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-22
 
 2026-12-22 16:35, the user: may the rims round the house go down again while the falls stay high? 'I guess so, if needed - assign deepseek to read the rooms around, align with the terrain readings etc'. Reading of 238 rooms with their land readings: valley-rooms-reading.md (runner).
+
+## Note 2026-12-22
+
+2026-12-22 16:55: first trial joined from three readings: 19 height rows (119699 30 to 22, 7058 30.5 to 26, 7487 29 to 21, 7492 27 to 19, 7494 28 to 24 ...), every walked exit within the limits, no water or falls touched. indemma-knowledge readings/rivendell-2026-12-22/valley-trial.md. Order: bake1300 lands, second package handed over, then the preview (18 to 20 minutes) and a before and after picture for the user.
