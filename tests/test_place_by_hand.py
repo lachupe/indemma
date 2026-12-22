@@ -9,7 +9,9 @@ import json
 import os
 import sys
 import tempfile
+import types
 import unittest
+from unittest import mock
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -119,12 +121,67 @@ class MadeUpLayer(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             pbh.apply_files(paths, "", False, True)
-        self.assertEqual(calls, [{"1", "2"}])
+        self.assertEqual(calls, [{"1", "2"}, {"2"}], "asked again only because the first was applied")
         self.assertIn("%s: applied" % paths[0], out.getvalue())
         self.assertIn("%s: held already" % paths[1], out.getvalue())
         after = layer_of(self.path)
         self.assertEqual(after["rooms"]["mume:1"]["local"]["was"], [9.0, 3.0, 0.0])
         self.assertEqual(after["rooms"]["mume:2"], before["rooms"]["mume:2"])
+
+    def one_by_one(self, paths):
+        with contextlib.redirect_stdout(io.StringIO()):
+            for path in paths:
+                with open(path) as handle:
+                    pbh.apply(json.load(handle), "", False, True)
+
+    def test_a_held_spec_is_judged_after_the_ones_before_it_moved_its_base(self):
+        held = self.room_spec("held", 1)
+        self.apply_spec(held, force=True)
+        with open(self.path, "rb") as handle:
+            initial = handle.read()
+        house = {"name": "house", "who": "the user", "spaces": {"space:house": {"rooms": ["map:8"], "display": "miniature", "evidence": "H: a house"}}}
+        paths = self.write_specs(house, held)
+        asked = []
+
+        def layout(ids):
+            asked.append(set(ids))
+            base = [9, 3, 0] if "space:house" in layer_of(pbh.LAYER)["spaces"] else [2, 3, 0]
+            return {"rooms": {id: {"key": "mume:" + id, "base": base, "base_frame": "space:s", "at": [0.0, 0.0, 0.0], "lost": [], "clashes": [], "dead": []}
+                              for id in ids}}
+        pbh.probe = layout
+        pbh.bases = lambda ids: {id: {"base": room["base"], "frame": room["base_frame"]} for id, room in layout(ids)["rooms"].items()}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            pbh.apply_files(paths, "", False, True)
+        self.assertIn("%s: applied" % paths[1], out.getvalue())
+        self.assertEqual(layer_of(self.path)["rooms"]["mume:1"]["local"]["was"], [9.0, 3.0, 0.0])
+        with open(self.path, "rb") as handle:
+            batch = handle.read()
+        with open(self.path, "wb") as handle:
+            handle.write(initial)
+        self.one_by_one(paths)
+        with open(self.path, "rb") as handle:
+            self.assertEqual(handle.read(), batch)
+
+    def test_a_spec_is_applied_where_its_room_stands_wrong_or_no_record_holds_it(self):
+        spec = self.room_spec("one", 1)
+        self.apply_spec(spec, force=True)
+        room = {"key": "mume:1", "base": [2, 3, 0], "base_frame": "space:s", "at": [0.0, 0.0, 0.0], "lost": [], "clashes": [], "dead": []}
+        self.assertEqual(pbh.why_not_held(spec, "", lambda: {"rooms": {"1": room}}), "")
+        for other in ({"base": [3, 3, 0]}, {"base_frame": "space:other"}, {"lost": ["its base moved"]}, {"clashes": ["1 and 9"]}, {"error": "no such room"}):
+            self.assertIn("another base or frame", pbh.why_not_held(spec, "", lambda other=other: {"rooms": {"1": dict(room, **other)}}), other)
+        self.assertIn("not judged: the probe failed", pbh.why_not_held(spec, "", lambda: sys.exit("the probe failed")))
+        with self.assertRaises(SystemExit):
+            pbh.why_not_held(spec, "", lambda: sys.exit(143))
+        os.unlink(os.path.join(pbh.APPLIED, "one.json"))
+        self.assertIn("not all of it was applied", pbh.why_not_held(spec, "", lambda: {"rooms": {"1": room}}))
+
+    def test_the_keys_come_from_the_map_and_a_missing_room_stops(self):
+        real, seed = self.saved[1], types.SimpleNamespace(rooms=[types.SimpleNamespace(id=1, key="mume:77"), types.SimpleNamespace(id=2, key="mm:2")])
+        with mock.patch.object(pbh.map_seed, "read_cached", return_value=seed):
+            self.assertEqual(real({"1", "2"}), {"1": "mume:77", "2": "mm:2"})
+            with self.assertRaisesRegex(SystemExit, "No room 3 in this map"):
+                real({"1", "3"})
 
     def test_the_order_stays_and_the_layer_bytes_equal_the_old_loop(self):
         specs = [self.room_spec("one", 1), self.room_spec("two", 2), self.room_spec("three", 3), self.room_spec("four", 4)]
@@ -144,10 +201,7 @@ class MadeUpLayer(unittest.TestCase):
             batch = handle.read()
         with open(self.path, "wb") as handle:
             handle.write(initial)
-        with contextlib.redirect_stdout(io.StringIO()):
-            for path in order:
-                with open(path) as handle:
-                    pbh.apply(json.load(handle), "", False, True)
+        self.one_by_one(order)
         with open(self.path, "rb") as handle:
             self.assertEqual(handle.read(), batch)
 

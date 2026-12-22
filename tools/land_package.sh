@@ -417,11 +417,14 @@ phase_specs() {
   for order in "${orders[@]+"${orders[@]}"}"; do while read -r s; do
     [[ -n "$s" && " ${really[*]} " == *" tools/place_by_hand/$s "* ]] && specs+=("tools/place_by_hand/$s"); done < "$order"; done
   for s in "${really[@]+"${really[@]}"}"; do [[ " ${specs[*]} " == *" $s "* ]] || specs+=("$s"); done
-  printf '%s\n' "${specs[@]+"${specs[@]}"}" | grep . > "$log_dir/specs-applied"
+  python3 tools/place_by_hand.py changed "$base" HEAD > "$log_dir/specs-applied" 2>> "$log_dir/apply.log" \
+    || fail "which specs the package holds (place_by_hand.py changed, apply.log)"
   (( ${#specs[@]} )) || return 0
   step "apply ${#specs[@]} specs --force"
   apply_from=$(( $(wc -l < "$log_dir/apply.log" 2>/dev/null || echo 0) + 1 ))
-  python3 tools/place_by_hand.py apply --force "${specs[@]}" >> "$log_dir/apply.log" 2>&1 || fail "apply (apply.log)"
+  python3 tools/place_by_hand.py apply --force "${specs[@]}" >> "$log_dir/apply.log" 2>&1 \
+    || fail "apply $(tail -n "+$apply_from" "$log_dir/apply.log" | grep -oE '^[^ ]+: applying' | tail -n 1 | sed 's/: applying$//') (apply.log)"
+  step "specs held already: $(tail -n "+$apply_from" "$log_dir/apply.log" | grep -c ': held already$' || true), applied: $(tail -n "+$apply_from" "$log_dir/apply.log" | grep -c ': applied$' || true) (apply.log)"
   kept="$(tail -n "+$apply_from" "$log_dir/apply.log" | grep -c '(newer: ' || true)"
   (( kept == 0 )) || step "kept $kept newer hand lines an older spec would have taken (apply.log, '(newer: ')"
   git add data/overlays/layout_hand.json tools/place_by_hand/applied && git -c user.email=lachupe@gmail.com commit -q -m "Apply the package's map edits to the hand layer ($name)" || step "hand layer unchanged"

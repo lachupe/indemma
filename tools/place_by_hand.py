@@ -34,7 +34,7 @@ The spec (JSON; tools/place_by_hand/grey_havens.json is a whole one):
      "watch": [1747]}                             # more rooms `check` looks at
 
 `map:<adra id>` anywhere (a room, an anchor, inside a space's or a frame's id) is written as the key the overlay files
-use: mume:<server id>, else fp:<fingerprint> (tools/place_by_hand_probe.gd --keys). A room's `at` is the middle of its
+use: mume:<server id>, else mm:<id> (stable_keys()). A room's `at` is the middle of its
 rectangle in cells of the frame, and its storey; `size` its width east and depth north (the layer is schema 2, which
 grows a sized room east and north from its `at`: the tool writes the `at` that gives the middle asked for). A spec
 needs no `was` nor `queries` (FIX.501; older specs still state them, and they are ignored with a note): `was` is the room's base, read from the layout (tools/place_by_hand_probe.gd `base`:
@@ -46,7 +46,7 @@ reads the bases; once written, a room of the spec left lost (OpsWhere.lost(), bu
 or in a clash (OpsClashes.find()) puts the layer back as it was and exits 1 (tests/hand_edits_hold_smoke.gd's rule); so
 does a line that separates two rooms whose exit met on the map where the layer did not already keep them apart
 (guard(), tools/hand_exits_meet.py, MAPEDIT.1432: move the neighbour with them).
-`check` (tools/place_by_hand_probe.gd --probe, the shipped layers alone) prints each room's rectangle, frame, the space
+`check` (tools/place_by_hand_probe.gd, the shipped layers alone) prints each room's rectangle, frame, the space
 and storey of it it is in, its stale and lost lines (a place data/lost_places_known.json names is said as KNOWN LOST and
 not counted, as apply's guard does), and every exit whose two rooms do not meet across the side or over and
 under, and every hand space entry of the shipped layers that binds no room of the map (UNBOUND, FIX.660: one asking for
@@ -490,7 +490,7 @@ def strip_own(layer, spec):
 
 
 def bases(ids):
-    """{map id: the room's base and the frame its lines are read in} (tools/place_by_hand_probe.gd --probe `base`,
+    """{map id: the room's base and the frame its lines are read in} (tools/place_by_hand_probe.gd `base`,
     `base_frame`: RoomPositions.base_cell(), the base the editor writes and the layout checks a line against)."""
     answer = probe(ids)
     return {id: {"base": room["base"], "frame": room["base_frame"]} for id, room in answer["rooms"].items() if "error" not in room}
@@ -636,14 +636,14 @@ def named(value, found):
 
 
 def stable_keys(ids):
-    """{map id: the key the overlay files name it by} (tools/place_by_hand_probe.gd)."""
+    """{map id: the key the overlay files name it by} (bake/shared/map_seed.py)."""
     if not ids:
         return {}
     rooms = {str(room.id): room.key for room in map_seed.read_cached(MAP).rooms}
     found = {}
     for id in sorted(ids, key=int):
         if id not in rooms:
-            sys.exit("place_by_hand_probe failed: No room %s in this map." % id)
+            sys.exit("No room %s in this map." % id)
         found[id] = rooms[id]
     return found
 
@@ -961,9 +961,9 @@ def key_id(key, keys):
 
 
 def probe(ids):
-    """The layout of the shipped layers for these rooms (tools/place_by_hand_probe.gd --probe)."""
+    """The layout of the shipped layers for these rooms (tools/place_by_hand_probe.gd)."""
     command = ["nice", "-n", store_paths.nice(), os.path.join(ROOT, "run.sh"), "--headless", "--no-header", "--script",
-               "tools/place_by_hand_probe.gd", "--", "--map=" + MAP, "--probe"] + sorted(ids, key=int)
+               "tools/place_by_hand_probe.gd", "--", "--map=" + MAP] + sorted(ids, key=int)
     done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
     if done.returncode != 0:
         sys.exit("place_by_hand_probe failed: %s" % done.stderr[-2000:])
@@ -1222,88 +1222,54 @@ def changed_specs(base, head="HEAD", root=ROOT):
     return out
 
 
-def spec_marks(spec, keys):
-    marks = set()
-    for move in spec.get("rooms", []):
-        if "room" in move:
-            marks.update(named(move["room"], set()))
-    for id, entry in spec.get("spaces", {}).items():
-        marks.add(space_id(id, keys))
-        for field in ("rooms", "add", "front", "anchor"):
-            marks.update(named(entry.get(field), set()))
-    return marks
-
-
-def spec_dependencies(spec, keys):
-    marks = spec_marks(spec, keys)
-    for move in spec.get("rooms", []):
-        if move.get("frame"):
-            marks.add(space_id(move["frame"], keys))
-    return marks
+def why_not_held(spec, overlay, layout):
+    """"" where the layer holds all `spec` states, on the places its rooms have now, so that an apply would write nothing; else the reason.
+    `layout()` is what the probe says of the layer as it stands. A fault while judging is a reason too: the file is applied, and stops there if it must."""
+    try:
+        with contextlib.redirect_stderr(io.StringIO()):
+            if not stated(spec) <= (written_by(spec) or set()):
+                return "not all of it was applied before"
+            asked = placing_rooms(spec)
+            found = [] if asked else drift(copy.deepcopy(spec), overlay)
+            if not found and asked:
+                found = drift(copy.deepcopy(spec), overlay, layout())
+            if found:
+                return "%d entries of the layer differ, first %s %s %s" % (len(found), *found[0][1:])
+            if not held_ok(spec, load_layer(), stable_keys(spec_references(spec)), layout()):
+                return "a room it names has another base or frame now, or a lost or clashing line"
+    except (SystemExit, Exception) as stop:
+        if isinstance(stop, SystemExit) and isinstance(stop.code, int) and stop.code >= 128:
+            raise
+        return "not judged: %s" % (str(stop).split("\n")[0][:200] or type(stop).__name__)
+    return ""
 
 
 def apply_files(paths, overlay="", dry_run=False, force=False):
-    if dry_run:
-        for path in paths:
-            with open(path) as handle:
-                apply(json.load(handle), overlay, True, force)
-        return
-    restore_backup()
+    """Applies the specs in their order. Each is judged in its turn, on the layer the ones before it left: one the layer holds already is not written.
+    The layout is asked once for all specs still to come, and again only after a spec was applied."""
     loaded = []
     for path in paths:
         with open(path) as handle:
             loaded.append((path, json.load(handle)))
-    with open(LAYER) as handle:
-        layer_text = handle.read()
-    held = set()
-    pending = []
-    probe_ids = set()
-    for index, (_, spec) in enumerate(loaded):
-        places = placing_rooms(spec)
-        if not places:
-            try:
-                with contextlib.redirect_stderr(io.StringIO()):
-                    found = drift(spec, overlay)
-                if found:
-                    continue
-            except (SystemExit, Exception) as stop:
-                if isinstance(stop, SystemExit) and isinstance(stop.code, int) and stop.code >= 128:
-                    raise
-                continue
-            held.add(index)
-            probe_ids |= guard_rooms(spec)
-        elif tag_of(spec) in layer_text:
-            pending.append(index)
-            probe_ids |= guard_rooms(spec) | places
-    answer = probe(probe_ids) if held or pending else {"rooms": {}}
-    for index in pending:
-        _path, spec = loaded[index]
-        try:
-            with contextlib.redirect_stderr(io.StringIO()):
-                found = drift(spec, overlay, answer)
-            if not found:
-                held.add(index)
-        except (SystemExit, Exception) as stop:
-            if isinstance(stop, SystemExit) and isinstance(stop.code, int) and stop.code >= 128:
-                raise
-            continue
-    layer = load_layer()
-    verified = {}
-    for index in list(held):
-        _path, spec = loaded[index]
-        keys = stable_keys(spec_references(spec))
-        if held_ok(spec, layer, keys, answer):
-            verified[index] = keys
-    marks = set()
+    if dry_run:
+        for _path, spec in loaded:
+            apply(spec, overlay, True, force)
+        return
+    restore_backup()
+    said = {}
     for index, (path, spec) in enumerate(loaded):
-        if index in verified:
-            own = spec_dependencies(spec, verified[index])
-            if not own & marks:
-                print("%s: held already" % path)
-                continue
+        def layout(rest=loaded[index:]):
+            if "answer" not in said:
+                said["answer"] = probe(set().union(*(guard_rooms(spec) | placing_rooms(spec) for _path, spec in rest)))
+            return said["answer"]
+        why = why_not_held(spec, overlay, layout)
+        if not why:
+            print("%s: held already" % path, flush=True)
+            continue
+        print("%s: applying (%s)" % (path, why), flush=True)
         apply(spec, overlay, False, force)
-        print("%s: applied" % path)
-        marks |= spec_marks(spec, stable_keys(spec_references(spec)))
+        said.clear()
+        print("%s: applied" % path, flush=True)
 
 
 def main(arguments):
