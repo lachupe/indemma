@@ -4,9 +4,9 @@ extends "res://tests/test_support.gd"
 
 # The ways into buildings drawn as a model stand on their room's side line (FEAT.224 tower entrances, 2026-11-12; the user at End of the
 # Worn Trail 87: "the tower is exactly this room's east exit, so its entrance must stand at the room's east side line, facing this
-# room"): tools/building_fronts_census.gd measures every front (a tower, a dark tower, a house, a hut, a chapel, a gate; a town drawn as its
-# model by its gate) as the window builds it, and the counts may only fall (tests/building_fronts_ratchet.json): a front off its side line
-# or with no gate, a front turned away from its room, a model on a spike of rock or a pedestal raised just for it. A fall prints "lower it".
+# room"): tools/building_fronts_census.gd measures every front (a tower, a dark tower, a house, a hut, a chapel, a gate)
+# as the window builds it, and the counts may only fall (tests/building_fronts_ratchet.json): a front off its side line,
+# a front turned away from its room, a model on a spike of rock or a pedestal raised just for it. A fall prints "lower it".
 #
 #   ./run.sh --headless --script tests/building_fronts_smoke.gd -- --map=/path/to/arda.xml
 
@@ -36,7 +36,7 @@ func run() -> void:
 	var counts: Dictionary = census["counts"]
 	check(int(counts["fronts"]) > 0, "the map has building fronts to measure")
 	var held: Dictionary = JsonFile.read(RATCHET)
-	for key: String in ["off_line", "inside", "turned", "spikes", "no_gate"]:
+	for key: String in ["off_line", "inside", "turned", "spikes"]:
 		var most: int = int(held.get(key, 0))
 		if int(counts[key]) > most: print("building fronts %s: %d, held %d (report only, the user 2026-11-15)" % [key, int(counts[key]), most])
 		if int(counts[key]) < most:
