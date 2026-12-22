@@ -33,6 +33,14 @@ func mine() -> String:
 func core() -> String:
 	return ConfigTree.core_path(engine.tree.root)
 
+func with_writer_held(body: Callable) -> void:
+	var let_go := Semaphore.new()
+	var slow: IoJob = IoQueue.run(held_until.bind(let_go))
+	body.call()
+	let_go.post()
+	var free: bool = slow.wait_to_finish()
+	check(free, "the writer was held until the file was changed outside")
+
 func written() -> void:
 	queue.flush_and_wait()
 	await settle()
@@ -83,8 +91,9 @@ func hundred() -> void:
 	check(not engine.tree.saving() and engine.character.seen == text and said.is_empty(), "and the layer knows the file as it is: %s" % [said])
 
 func outside() -> void:
-	engine.run_typed("#alias -core cc=say cc")
-	write(core(), "# Mine\n# by hand\n#alias aa=say outside\n#alias dd=say dd\n")
+	with_writer_held(func() -> void:
+		engine.run_typed("#alias -core cc=say cc")
+		write(core(), "# Mine\n# by hand\n#alias aa=say outside\n#alias dd=say dd\n"))
 	check(not engine.core.aliases.has("dd"), "the change outside is not known yet")
 	var stood: String = engine.core.seen
 	await written()
@@ -98,8 +107,9 @@ func outside() -> void:
 	said.clear()
 
 func outside_twice() -> void:
-	engine.run_typed("#alias -core ee=say 1")
-	write(core(), on_disk(core()) + "#alias ff=say ff\n")
+	with_writer_held(func() -> void:
+		engine.run_typed("#alias -core ee=say 1")
+		write(core(), on_disk(core()) + "#alias ff=say ff\n"))
 	queue.flush_and_wait()
 	engine.run_typed("#alias -core ee=say 2")
 	await written()
@@ -108,8 +118,9 @@ func outside_twice() -> void:
 	check(engine.core.aliases.has("ff") and engine.core.aliases["ee"] == "say 2" and said.is_empty(), "with no clash with itself: %s" % [said])
 
 func clash() -> void:
-	engine.run_typed("#alias -core aa=say client")
-	write(core(), "#alias aa=say other\n")
+	with_writer_held(func() -> void:
+		engine.run_typed("#alias -core aa=say client")
+		write(core(), "#alias aa=say other\n"))
 	await written()
 	check(said.size() == 2 and said[0].contains("core.txt.bak-") and said[1].contains("core.txt.bak ("),
 		"the same line changed on both sides is told, and the lines gone: %s" % [said])

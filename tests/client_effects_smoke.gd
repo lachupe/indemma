@@ -67,6 +67,8 @@ func play() -> void:
 	map = MapCatalogue.new()
 	add_room("1", Vector3i(0, 0, 0), "Old East Road", {"east": {"flags": ["EXIT"], "outgoing": ["2"]}})
 	add_room("2", Vector3i(1, 0, 0), "A Quiet Lane", {"west": {"flags": ["EXIT"], "outgoing": ["1"]}})
+	var overlay := MapOverlay.new()
+	bake_made_up(map, overlay)
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -81,7 +83,7 @@ func play() -> void:
 	app.profiles = Store.new(ROOT.path_join("profiles"), true)
 	app.mob_db.local_path = ROOT.path_join("mobs.json")
 	app.catalogue = map
-	app.overlay = MapOverlay.new()
+	app.overlay = overlay
 	app.window.configure(map, app.overlay, "1")
 	app.main_menu.load_key_layers()
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}]])
