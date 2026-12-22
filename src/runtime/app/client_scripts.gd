@@ -107,6 +107,7 @@ func _notification(what: int) -> void:
 func release() -> void:
 	for one: Run in runs:
 		one.close()
+		ClientScript.Pause.let_go(one.answered)
 	runs.clear()
 	if _faults != null:
 		OS.remove_logger(_faults)
