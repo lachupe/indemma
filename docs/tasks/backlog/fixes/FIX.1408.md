@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No trodden path is drawn on a laid indoor floor"}
+topic_plan: "self"
+fast_check: "The made-up case of the acceptance as a rule test"
+deep_check: "The ticket's rooms in play or a real package"
 ---
 
 # FIX.1408 — Muddy cart ruts run across paved indoor halls (37253, Hall of Lore, and the rooms round it): a trodden path is drawn on a laid floor
