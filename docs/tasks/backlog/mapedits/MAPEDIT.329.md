@@ -1,11 +1,13 @@
 ---
 id: "MAPEDIT.329"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close it", "day": "2026-12-22", "source": "the map-edit session, asked whether the Old Castle is fine like this", "recorded_by": "f2e52c7c-4b4f-5760-984a-1531eee40cce"}
+closed: "2026-12-22"
 ---
 
 # MAPEDIT.329 — Fornost (a-space-in-fornost-1): the castle's plate floats over a hill cut vertically by the hand hold LH.6; ease the hill to it
@@ -116,3 +118,9 @@ Audit 2026-12-17: still open: the Fornost castle was reworked (rock crag, FIX.68
 ## Note 2026-12-22
 
 2026-12-22: accepted by the user as it stands in 0.3.0 (picture from 116704 looking east). Known and accepted: the rock's west face stays a cliff of about 9 m to the ruins, not the ease over 1.5 cells the ticket asked for; one cell between ruins and town leaves no room for it.
+
+## Closed by the user, 2026-12-22
+
+> Close it
+
+Source: the map-edit session, asked whether the Old Castle is fine like this. Recorded by f2e52c7c-4b4f-5760-984a-1531eee40cce.
