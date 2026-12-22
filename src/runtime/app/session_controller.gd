@@ -333,9 +333,9 @@ func setup_link() -> void:
 	ports.ui.account_screen().portrait.ring_tint = ProfilesController.PLAYER_RING
 	ports.ui.account_screen().pins_changed.connect(ports.ui.remember_settings)
 	ports.ui.account_screen().manage_requested.connect(profiles_controller.manage_character)
-	ports.ui.account_screen().settings_requested.connect(func() -> void: main_menu.open_settings(""))
+	ports.ui.account_screen().settings_requested.connect(hud.menu.windows.open.bind("settings"))
 	ports.ui.account_screen().restore_available.connect(hud.characters_button.set_visible)
-	hud.characters_button.pressed.connect(ports.ui.account_screen().reopen)
+	hud.characters_button.pressed.connect(hud.menu.windows.open.bind("characters"))
 	hud.add_popup(ports.ui.account_screen())
 	lifecycle.on_link_state(SessionLifecycle.Stage.CONTROL, on_link_state)
 	lifecycle.on_session_state(SessionLifecycle.Stage.CONTROL, on_session_state)

@@ -14370,6 +14370,40 @@
    "drawn_check": "tests/test_room_fallbacks.py",
    "ticket": "FEAT.275",
    "state": "open"
+  },
+  {
+   "id": "window.name",
+   "sees": "which windows a player can open by name, what each is called, whether it is open and why it does not open: the same answer for a key, a button, a menu entry, #window, its help and its completion",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/window_registry.gd:run",
+   "record": "",
+   "readers": [
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/app/main_menu.gd",
+    "src/runtime/features/console_panel.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\btoggle_(news|reader|comms|intel|trophies|large_map)\\(",
+     "paths": [
+      "src/runtime/*/*.gd",
+      "src/runtime/*/*/*.gd"
+     ],
+     "allow": [],
+     "sample": [
+      "text_dialogs.toggle_news()"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/window_registry_smoke.gd"
+   ],
+   "drawn_check": "tests/window_registry_smoke.gd (opens and closes every name in a headless client, nothing open after)",
+   "ticket": "FEAT.548",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

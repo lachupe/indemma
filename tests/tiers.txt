@@ -793,6 +793,7 @@ trunk_outside_smoke fast
 unbaked_read_smoke fast
 group_manage_smoke fast
 lazy_hud_windows_smoke fast
+window_registry_smoke fast
 offline_world_smoke fast
 run_report_smoke fast
 transcript_key_smoke fast

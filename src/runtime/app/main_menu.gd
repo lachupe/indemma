@@ -544,7 +544,7 @@ func ensure_settings() -> SettingsWindow:
 	connection_page = ConnectionPage.new()
 	connection_page.bind(ports.session)
 	settings.add_page(SettingsWindow.CONNECTION, connection_page)
-	settings.copy_reset_asked.connect(commands.open_copy_reset)
+	settings.copy_reset_asked.connect(menu.windows.open.bind("copyreset"))
 	settings.tab_shown.connect(func(tab: String) -> void:
 		if tab == SettingsWindow.GRAPHICS:
 			graphics.open(ports.ui.renderer_choice())
@@ -567,7 +567,7 @@ func open_keymap() -> void:
 	if keymap == null:
 		keymap = KeymapOverlay.new()
 		keymap.bindings = ports.ui.hud.bindings
-		keymap.edit_requested.connect(func() -> void: open_settings(SettingsWindow.CLIENT))
+		keymap.edit_requested.connect(ports.ui.hud.menu.windows.open.bind("keys"))
 		ports.ui.hud.add_popup(keymap)
 		DialogStack.join(keymap, keymap.close)
 	keymap.open()

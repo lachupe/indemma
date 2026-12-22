@@ -116,6 +116,10 @@ three lines keep no header. The command row stays at the bottom in both modes.
 
 ## Menus and the menu registry
 
+Every window that opens on its own has a name in `WindowRegistry` (`Hud.menu.windows`, FEAT.548): its owner registers the
+name, the title and how it opens, closes and reads as open, without building it. Keys, buttons, menu entries, `#window`,
+its help and its completion all go through that entry. A window that opens on a thing (a shop, a card, a container) has no name.
+
 In a drop-down the label, the key and the tick each stand in their own column: the key is drawn in the menu's key
 column as a switched-off shortcut, so the menu never acts on it (`EdgeMenu.show_key()`). A menu opened at the pointer
 (the room's, the group frames', the inventory's) opens through `WindowPlace.menu_at()`: flipped left or up at the
@@ -282,7 +286,7 @@ has no place yet. A zone only shows.
 | Things | `#select [X]` (what cards and dialogs show), `#target X\|next\|prev\|ally\|friend\|kind\|label\|a\|b\|c\|clear` (whom fight commands hit), `#assist`, `#rescue [worst]`, `#card [X]`, `#take`, `#examine [X]` (a figure opens its details dialog, a thing is examined as typed) |
 | Moving | `#walk forward\|back\|left\|right\|up\|down` (camera words; compass words never turn), `#ghost DIR`, `#goto ROOM` |
 | Camera | `#view next\|prev\|first\|third\|high`, `#turn left\|right` |
-| Windows | `#mode world\|log`, `#peek NAME`, `#window map\|inventory\|sheet\|skills\|keys\|settings\|grid\|line`, `#comms [CHANNEL\|all\|only CHANNEL]`, `#dismiss`, `#leave`, `#back`, `#menu` |
+| Windows | `#mode world\|log`, `#peek NAME`, `#window [NAME [on\|off]]` (alone, the list of names; also `grid` and `line`), `#comms [CHANNEL\|all\|only CHANNEL]`, `#dismiss`, `#leave`, `#back`, `#menu` |
 | Text | `#print`, `#show ZONE [TEXT]`, `#prompt`, `#send`, `#socials` |
 | Scripts | `#script [NAME [ARGS]\|stop [NAME]\|on\|off]`, `#gd EXPRESSION` |
 | Rules | `#alias`, `#action`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
