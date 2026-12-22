@@ -3,6 +3,10 @@
 
     python3 tools/gem_shots.py ID [--world DIR] [--out DIR] [--checkout DIR] [--plan-only]
 
+For a two-road enclosure add --perimeter WEST_ROOM EAST_ROOM (or north and south).
+This requires the baked openings and adds four lower views around the footprint.
+For Bree use --perimeter 117097 117063.
+
 ID is the gem's row in data/world/surface.json `sockets.list` (`gem.blackened-outpost`, or the part after `gem.`). The plan is
 a VIEWS file for tools/verify_capture.sh (one #view spec a line, tools/lib/capture_console.gd), taken from the row alone (and the
 plates, to know where each entering room stands):
@@ -146,6 +150,35 @@ def plan(row, plates=None):
     return lines
 
 
+def perimeter(row, plates, pair):
+    """Require both actual approaches before pictures can count as a two-road review."""
+    if not row.get("drawn") or not row.get("laid"):
+        raise ValueError("the exterior is not seated and drawn")
+    a, b = map(str, pair)
+    if a == b:
+        raise ValueError("two different approach rooms required")
+    enclosure = row.get("enclosure") or {}
+    ditch = row.get("ditch") or {}
+    points = []
+    for room in (a, b):
+        approaches = [ap for ap in row.get("approaches", []) if str(ap["room"]) == room]
+        gates = [g for g in enclosure.get("gates", []) if str(g["room"]) == room]
+        if len(approaches) != 1 or len(gates) != 1 or gates[0]["side"] != approaches[0]["side"]:
+            raise ValueError(f"{room} needs one approach and its matching opening")
+        gate = gates[0]
+        sides = ditch.get("side", [])
+        if gate["side"] in ([sides] if isinstance(sides, str) else sides) and not any(side == gate["side"] and lo < gate["offset"] < hi for side, lo, hi in ditch.get("gaps", [])):
+            raise ValueError(f"{room} has no crossing at its opening")
+        middle = plates.get(room, {}).get("middle")
+        if not middle:
+            raise ValueError(f"{room} has no measured approach position")
+        points.append(middle)
+    if math.dist([(x + y) / 2 for x, y in zip(*points, strict=False)], row["centre"]) >= .05:
+        raise ValueError("approaches do not centre the orbit on this exterior")
+    size = 2 * max(row["half"]) + 8
+    return [f"ring-{angle}:{a}:orbit:{angle}:0.52:{size:.1f}:{b}@0.5" for angle in (0, 90, 180, 270)]
+
+
 def vlines(lines):
     return "".join(line + "\n" for line in lines)
 
@@ -185,6 +218,7 @@ def run(argv=None):
     ap.add_argument("--out", help="where the pictures are copied (default <storage>/tmp/gem-shots/ID)")
     ap.add_argument("--checkout", help="the test machine's checkout whose world is drawn (default %s)" % REMOTE_DIR)
     ap.add_argument("--plan-only", action="store_true")
+    ap.add_argument("--perimeter", nargs=2, metavar=("ROOM_A", "ROOM_B"))
     args = ap.parse_args(argv)
     host = machine("TEST_HOST")
     default = remote_checkout(host) if host else REMOTE_DIR
@@ -192,6 +226,11 @@ def run(argv=None):
     sockets, plates = load_world(args.world, host, checkout)
     row = find_row(sockets, args.id)
     lines = plan(row, plates)
+    if args.perimeter:
+        try:
+            lines.extend(perimeter(row, plates, args.perimeter))
+        except ValueError as exc:
+            ap.error(str(exc))
     if args.plan_only:
         sys.stdout.write(vlines(lines))
         return 0

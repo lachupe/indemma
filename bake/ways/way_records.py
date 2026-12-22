@@ -22,6 +22,7 @@ import json
 import math
 import os
 
+from bake.room_rules import model_doors
 from bake.shared import vec32 as v32, walk_opening
 from bake.side_pieces.leaf_frame import FIELD_GATE_H, FRAME_POST_H, UNFRAMED_LEAVES
 from bake.side_pieces.yard_kinds import YARD_KINDS
@@ -508,7 +509,8 @@ def set_walls(doc, answers):
         if own and isinstance(leaf, dict) and leaf.get("kind", "none") != "none" and row.get("drawer", "way_object") == "way_object":
             row["drawer"] = own
             row.setdefault("by", {})["drawer"] = MODEL_LEAF_BY
-        cut = ans.get("opening")
+        cut = next((c for face in faces.values() if face.get("model") and (c := model_doors.standing_opening(face["model"]))), None) \
+            or ans.get("opening")
         if cut:
             if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in CUT_SHAPES):
                 raise ValueError("%s: opening %r is not way.side_opening's shape" % (key, cut))

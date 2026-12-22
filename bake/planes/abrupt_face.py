@@ -27,7 +27,7 @@ cliff the words name) and from it:
     small flat top (Celebdil's, for Durin's Tower). bake/land/horns.py lays it on the land and holds it.
 
     from bake.planes import abrupt_face as af
-    af.faces_of(landform_field.face_pairs(land), "hill")   # {frozenset({a, b}): owner} (PlanesContext.abrupt_faces)
+    af.hill_faces(land, side_hand.slopes(hand))   # {frozenset({a, b}): owner} (PlanesContext.abrupt_faces)
     af.angle(owner, ang, why)            # (angle, why): at least the owner's least
     af.side_strip(pair, box, win, valid_of), af.pair_points(...)    # the zone (planes_region.face_bands_step())
     af.band(drop, gap, ang), af.profile(o, drop, width, foot)       # the band's width and offset; the land across it
@@ -76,6 +76,15 @@ def faces_of(pairs, owner):
     """{frozenset({a, b}): owner} of the pairs [(a, b)] (landform_field.face_pairs() for the hills)."""
     assert owner in OWNERS, owner
     return {frozenset(p): owner for p in pairs}
+
+
+def hill_faces(land, lines):
+    """{frozenset({a, b}): "hill"} of the hills' faces (landform_field.face_pairs()) that no hand `slope` line gentles (`lines`:
+    side_hand.slopes()). The hill keeps its height over the room across: only the face's angle and rock are the hand's to take."""
+    from bake.land import landform_field
+    from bake.side_plan import side_hand
+    return faces_of([(i, j) for i, j in landform_field.face_pairs(land)
+                     if not side_hand.slope_line(lines, i, landform_field.side_toward(land, i, j), j)], "hill")
 
 
 def canyon_faces(canyons, walls):

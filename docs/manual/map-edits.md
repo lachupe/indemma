@@ -8,6 +8,19 @@ Policy and the batch routine: [agent-workflow.md](../agent-workflow.md#small-map
 [editor and map edits](../current/editor-and-map-edits.md). The hand layer is `data/overlays/layout_hand.json` (that
 page still says `spaces.json`; the scripts' `LAYER` is `layout_hand.json`).
 
+## Raising a hillside in an instance
+
+Use `instance_grade` in the room's hand fields for the rise of the surrounding ground, in metres up to
+one storey either way. The instance solver adds the local `elevation` to that ground before fitting ways.
+An omitted offset is zero. An explicit `elevation: null` keeps the room at its original level.
+The outdoor world ignores this field. So does a building entered as its own frame inside a town: the whole frame, every
+storey of it, stands on the floor of the street at its front. State its rooms' `elevation` over that street, not over the
+town's gates. A miniature drawn in the town reads both fields over the town, as its streets do. Give the same rise to a street and its doorways to preserve the step.
+Check all horizontal ways using the combined heights and check vertical neighbours for clearance after baking.
+
+Bree's road and plot offsets are in `tools/place_by_hand/bree_hill_1129.json`. Its broader rise is in
+`tools/place_by_hand/bree_hill_grade.json`. Apply both to reproduce the hillside.
+
 ## place_by_hand.py
 
 **For**: write the user's hand placements (room positions, sizes, spaces) from a JSON spec into the shipped hand layer,

@@ -243,6 +243,15 @@ static func knob_frame(seed: int, free: bool = false, hand: String = "") -> Dict
 	var frame: Dictionary = {"model": picked, "scale": [fit, fit, fit if closed else minf(fit, most.z / size.z)]}
 	return frame
 
+static func knob_opening(word: String) -> Vector2:
+	if not str(LOOK_OF_WORD.get(word, NONE)) in [KNOB_LOOK, BANK]:
+		return Vector2.ZERO
+	var frame: Dictionary = knob_frame(0, word == "free_rock")
+	if not TypedRead.text(frame, "model") in FREE_FRAMES:
+		return Vector2.ZERO
+	var opening: Dictionary = MouthFrame.opening_of(frame)
+	return Vector2(TypedRead.num(opening, "clear"), TypedRead.num(opening, "height"))
+
 ## The mouth of a cave the bake laid no pocket for (look_of() KNOB, or BankMouth's rock), on `icon`: the crawl opening between its two rough rocks under its
 ## slabs (PortalIcon.build_inset(crawl)), in a knob of the country's rock heaped behind and beside it, so that it reads as a rock with a
 ## hole in it and never as a doorway standing on open grass (5717 N, re-check 2026-11-12). Small (KNOB_ROCK): it needs no land of its

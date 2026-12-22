@@ -505,6 +505,23 @@ class RereadAnswerTests(unittest.TestCase):
             self.assertEqual(rr7.check(), [])
 
 
+class InnBoards(unittest.TestCase):
+    LINE = 'A brightly-painted signboard hangs from the street-lamp.'
+
+    def board(self, name, desc, what='painted signboard'):
+        entry, _, _ = bake([prop('signpost', 'hangs from the street-lamp', what=what)], desc=desc, terrain='CITY', room={'name': name},
+                           rr7_items={'p0': {'kind': 'sign_trade', 'n': 1, 'place': 'here', 'verdict': 'right'}})
+        return names(entry)
+
+    def test_a_board_shows_the_inn_its_places_name_or_words_speak_of(self):
+        for name, desc in (('Sign of the Prancing Pony Inn', 'A sign hangs from the street-lamp.'), ('Square', self.LINE + ' The Prancing Pony lies north.')):
+            self.assertEqual([each.split('@')[0] for each in self.board(name, desc)], ['sign_trade:prancing_pony'], name)
+
+    def test_another_houses_board_and_a_mere_mention_stay_plain(self):
+        for name, desc in (('Fish Shop', self.LINE), ('Sign of the Green Dragon', self.LINE), ('Old Road', 'A sign hangs from the street-lamp near the Prancing Pony.')):
+            self.assertEqual([each.split('@')[0] for each in self.board(name, desc)], ['sign_trade'], name)
+
+
 class Houses(unittest.TestCase):
     """A house the words see (FEAT.126 stage 4b fixes, 2026-11-01): one the reread saw far off is neither in the room nor
     beside it; in the Shire it is a hobbit-hole whoever the words say built it, never a Man's cottage."""

@@ -35,7 +35,7 @@ def made_for(catalogue_ids, stairs=None):
             "settle": {
                 "storeys": {"storeys": {}, "dropped": {}, "squeezed": [], "occupied": []},
                 "land": {"bridges": [], "decks": {}, "under": [], "afloat": [], "over_by_hand": [],
-                         "frames": {}, "spaces": {}, "house_floors": [], "land": {},
+                         "frames": {}, "spaces": {}, "house_floors": [], "built_floors": [], "land": {},
                          "way_down_reach": 1.7, "way_hole_margin": 0.5},
             },
             "elevation": [{"lower": "1", "upper": "9", "group_kind": "terrain", "word": "cliff", "step": 3.0,

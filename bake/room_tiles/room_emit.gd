@@ -99,7 +99,7 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 					vertical.append(direction)
 			var anchors: Dictionary = RoomAnchors.resolve(catalogue, overlay, id, vertical)
 			area = ActiveArea.of_room(PlayZone.of(catalogue, id), anchors, ground.facts.road_lines, BakedRooms.all_side_facts(catalogue, id),
-				ground.indoor and ground.terrain == "INDOORS").laid()
+				ground.indoor and ground.terrain == "INDOORS", catalogue, id).laid()
 		if sides.is_empty() and place in ["approach", "wall"]:
 			for side: int in range(4):
 				sides.append(BakedEdges.closure_on(catalogue, id, side))
