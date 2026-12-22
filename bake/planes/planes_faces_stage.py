@@ -860,7 +860,7 @@ def contract(pf, world, keep=None, say=print, map_path=None):
     for key, plate in plates.items():
         if plate.get("kind") in ("bridge", "built"):
             continue
-        if "water" in plate or is_deck(plate):
+        if "water" in plate or is_deck(plate) or waterway.bed_at_centre(plate):
             continue
         value = read(plate["c"])
         if value is None:

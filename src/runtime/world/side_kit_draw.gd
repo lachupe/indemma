@@ -777,26 +777,35 @@ static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mes
 
 # Closed outdoor boundaries can have a surveyed fence instead of house
 # panels. Seat the two faces together, including the drop on the low side.
-static func yard_fence(holder: Node3D, centre: Vector3, normal: Vector3, height: float, drop: float) -> void:
+static func yard_fence(holder: Node3D, centre: Vector3, normal: Vector3, height: float, drop: float, ground: Callable = Callable()) -> void:
 	var tangent := Vector3.UP.cross(normal)
 	var pales: Array[AABB] = []
-	var rails: Array[AABB] = []
+	var posts: Array[AABB] = []
+	var rails: Array[Transform3D] = []
+	var stand := func(along: float) -> Vector3:
+		var point := centre + tangent * along
+		return point + Vector3.UP * float(ground.call(point)) if ground.is_valid() else point
 	var depth := height + drop + 0.22
-	var foot := centre - Vector3.UP * (drop + 0.22)
+	var sunk := Vector3.UP * (drop + 0.22)
 	for i: int in 64:
 		var tall := depth + 0.045 * sin(i * 7.4)
 		var size := tangent.abs() * 0.242 + normal.abs() * 0.13 + Vector3.UP * tall
-		var point := foot + tangent * ((i + 0.5) * 0.25 - 8.0)
+		var point: Vector3 = stand.call((i + 0.5) * 0.25 - 8.0) - sunk
 		pales.append(AABB(point - size * 0.5 + Vector3.UP * tall * 0.5, size))
+	var last := Vector3.ZERO
 	for i: int in 6:
 		var size := Vector3(0.30, depth + 0.11, 0.30)
-		var point := foot + tangent * lerpf(-7.85, 7.85, i / 5.0)
-		rails.append(AABB(point - size * 0.5 + Vector3.UP * size.y * 0.5, size))
-	for level: float in [0.17, 0.78, 1.0]:
-		var size := tangent.abs() * Grid.SIZE + normal.abs() * 0.24 + Vector3.UP * 0.14
-		rails.append(AABB(centre + Vector3.UP * height * level - size * 0.5, size))
+		var top: Vector3 = stand.call(lerpf(-7.85, 7.85, i / 5.0))
+		posts.append(AABB(top - sunk - size * 0.5 + Vector3.UP * size.y * 0.5, size))
+		if i > 0:
+			var span := top - last
+			var face := Basis(span, normal.cross(span.normalized()) * 0.14, normal * 0.24)
+			for level: float in [0.17, 0.78, 1.0]:
+				rails.append(Transform3D(face, (top + last) * 0.5 + Vector3.UP * height * level))
+		last = top
 	HouseKitCrown.add_course(holder, "FenceBoards", pales, HouseKitCrown.material_for("boards", "987854"))
-	HouseKitCrown.add_course(holder, "FenceRails", rails, HouseKitCrown.material_for("oak", "664932"))
+	HouseKitCrown.add_course(holder, "FencePosts", posts, HouseKitCrown.material_for("oak", "664932"))
+	HouseKitCrown.add_beams(holder, "FenceRails", rails, HouseKitCrown.material_for("oak", "664932"))
 
 static func stand_fence(holder: Node3D, edge: String, tile: Vector4i, catalogue: MapCatalogue, height: float) -> bool:
 	if catalogue == null:
@@ -816,6 +825,39 @@ static func stand_fence(holder: Node3D, edge: String, tile: Vector4i, catalogue:
 	yard_fence(holder, centre, normal, height, absf(levels[0] - levels[1]))
 	holder.set_meta("plane_center", centre + Vector3.UP * height * 0.5)
 	return true
+
+const BROW_DROP: float = 3.0
+const BROW_RAIL: float = 1.1
+const BROW_OUT: float = 0.16
+
+static func brow_room(catalogue: MapCatalogue, edge: String, sockets: Dictionary) -> String:
+	var above := ""
+	var house := ""
+	for face: String in edge.split("|", false):
+		var id := face.get_slice(":", 0)
+		if not catalogue.rooms.has(id) or not ExitRule.of_room(catalogue.rooms, id, face.get_slice(":", 1)).is_empty():
+			return ""
+		if sockets.has(id):
+			house = id
+		elif BakedRooms.sky(catalogue, id) == BakedRooms.OPEN:
+			above = id
+	if above.is_empty() or house.is_empty():
+		return ""
+	var ground := SpaceRead.floor_in_frame(catalogue.layout, above, catalogue.layout.frame_of(above))
+	return above if ground - (sockets[house] as Vector2).x >= BROW_DROP else ""
+
+static func rail_brow(holder: Node3D, catalogue: MapCatalogue, edge: String, sockets: Dictionary, seat: Vector3, line: Vector3, tile: Vector4i) -> void:
+	var above := brow_room(catalogue, edge, sockets)
+	var normal := RectIndex.side_normal(int(seat.z))
+	var along := line.x if absf(normal.z) > 0.5 else -line.z
+	if above.is_empty() or along < 0.0 or along >= SidePieces.TILE:
+		return
+	var centre := line + normal * BROW_OUT
+	var layout := catalogue.layout
+	var placed := RectIndex.room_transform(layout, above, layout.frame_of(above))
+	centre.y = placed.origin.y - tile.y * Grid.LEVEL_HEIGHT
+	var into := placed.affine_inverse() * Transform3D(Basis.IDENTITY, Vector3(tile.z * SidePieces.TILE, 0.0, -tile.w * SidePieces.TILE))
+	yard_fence(holder, centre, normal, BROW_RAIL, 0.0, func(point: Vector3) -> float: return layout.ground.drawn_floor(above, into * point))
 
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
 	var finishes: Dictionary = BuildingIndex.resolved(catalogue, "finishes")
@@ -912,6 +954,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta("plane_center", boundary)
 			holder.set_meta("plane_span", [boundary - tangent * Grid.SIZE * 0.5, boundary + tangent * Grid.SIZE * 0.5])
 			holder.set_meta("plane_normal", RectIndex.side_normal(int(seats[0].z)))
+			rail_brow(holder, catalogue, edge, sockets, seats[0], boundary, tile)
 		elif finish != null:
 			paired = paired_panels(by_edge[edge], pieces.kit_meshes)
 		for group: String in by_edge[edge]:

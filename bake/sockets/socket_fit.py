@@ -47,7 +47,7 @@ import math
 
 from bake.shared import exit_rule
 from bake.land import course_heights
-from bake.sockets import bed_outline, waterway
+from bake.sockets import bed_outline
 from bake.inputs.ditch_spec import BEARING, ditch_fault, ditch_sides
 from bake.shared.surface_math import rim_radius
 from bake.shared.surface_recipe import NEED_PAD
@@ -643,8 +643,6 @@ def bed_mask(rows, shape, west, north, per, water=None):
         if got is not None:
             j0, i0, inside, _ditch = got
             mask[j0:j0 + inside.shape[0], i0:i0 + inside.shape[1]] |= inside
-        if row.get("waterway"):
-            mask |= waterway.mask_of(row, shape, west, north, per)
     return mask & ~water if water is not None else mask
 
 
@@ -673,8 +671,6 @@ def hold_beds(rows, fine, west, north, per, wet=None, water=None):
         window[inside] = float(row["level"])
         if ditch.any():
             window[ditch] = float(row["level"]) - float(row["ditch"]["depth"])      # the dike before its gate (ditch_part())
-        if row.get("waterway"):
-            waterway.hold(row, fine, west, north, per)
         out[str(row["id"])] = int(inside.sum())
     return out
 

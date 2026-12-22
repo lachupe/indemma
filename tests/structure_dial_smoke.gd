@@ -313,6 +313,7 @@ func house_wall_rule() -> void:
 	var limits := MapProps.extent_of(fence)
 	check(limits.position.y < -1.0 and limits.end.y > 3.6 and is_equal_approx(limits.size.z, Grid.SIZE), "The boundary spans both street grades")
 	fence.free()
+	house_brow()
 	for left: bool in [true, false]:
 		var oak := MeshInstance3D.new()
 		WayLooks.plank_detail(oak, 1.25, 2.4, left)
@@ -552,12 +553,16 @@ func roof_ownership_rule() -> void:
 	single["y"]["roof"]["model_over"] = true
 	check(BuildingIndex.join_planned_rooms(["a", "b"], keys, single).is_empty(), "Existing models keep their own roofs")
 
-	var turf := MapRoof.new()
-	turf.roof_facts = {"wall_entrances": true, "ways": [[cells[0], 0, "lane", true, "home"]]}
-	var covered: Array[Vector3i] = [cells[0]]
-	var present: Dictionary[Vector3i, bool] = {cells[0]: true}
-	var eaves: Dictionary[Vector3i, Array] = {}
-	turf.build_turf(covered, present, eaves, cells[0], {}, null)
+	var town := hillside_town()
+	for front: int in range(4):
+		var hill := hillside_home(town, front)
+		hillside_plot(hill, front)
+		hill.free()
+	var grown := hillside_home(hillside_town("street"), 0)
+	var reach := MapProps.extent_of(grown).end.z - Grid.SIZE * 0.5
+	check(reach > Smial.WALL_OUT and reach < Smial.WALL_OUT + 1.0, "A town garden no way runs through takes the bank, close to the wall")
+	grown.free()
+	var turf := hillside_home(town, 0)
 	check_eq(turf.turf_open.size(), 1, "The real gate stays open under the bank")
 	check(turf.turf_front.is_empty(), "A gate in the existing wall needs no second front")
 	check(turf.labels.has("Eaves") and turf.labels.has("Turf"), "Earth and stone cover the wall above the entrance")
@@ -568,14 +573,103 @@ func roof_ownership_rule() -> void:
 	for side: int in range(4):
 		hillside_join(side)
 
+func house_brow() -> void:
+	var town := hillside_town()
+	var edge := "home:west|lane:east"
+	var sockets := {"home": Vector2(0.0, 4.6)}
+	check_eq(SideKitDraw.brow_room(town, edge, sockets), "", "A street level with the house has no brow")
+	town.layout.take_grounds({"home": {"f": 0.0}, "lane": {"f": 9.2}, "hall": {"f": 9.2}})
+	check_eq(SideKitDraw.brow_room(town, edge, sockets), "lane", "Open ground a storey over the house ends at a brow")
+	check_eq(SideKitDraw.brow_room(town, "hall:south|home:north", sockets), "", "A roofed neighbour uphill has walls of its own")
+	check_eq(SideKitDraw.brow_room(town, edge, {}), "", "Without a house on the low side the baked wall stands")
+	var holder := Node3D.new()
+	var tile := Vector4i(0, 0, -1, 0)
+	SideKitDraw.rail_brow(holder, town, edge, sockets, Vector3(0.0, 4.6, 0.0), SideKitDraw.wall_line(edge, sockets, town.layout, tile), tile)
+	var rail := MapProps.extent_of(holder)
+	check(rail.position.y > 8.9 and rail.end.y < 10.6, "The rail stands on the high ground")
+	check(rail.position.x > 55.5 and rail.end.x < 56.0, "It keeps to the wall's own depth on that side and leaves the walk clear")
+	holder.free()
+	brow_slope(town, edge, sockets)
+	town.rooms["lane"]["exits"] = {"east": {"flags": ["EXIT"], "outgoing": ["home"], "door_name": "", "door_flags": [], "fields": {}}}
+	check_eq(SideKitDraw.brow_room(town, edge, sockets), "", "A way through stays open")
+
+func brow_slope(town: MapCatalogue, edge: String, sockets: Dictionary) -> void:
+	var slope := PackedFloat32Array()
+	slope.resize(ReliefMaths.GRID_SIZE)
+	for row: int in ReliefMaths.GRID_COUNT:
+		for column: int in ReliefMaths.GRID_COUNT:
+			slope[ReliefMaths.GRID_AT + row * ReliefMaths.GRID_COUNT + column] = -0.25 * maxf(0.0, row - ReliefMaths.GRID_REACH)
+	town.layout.take_grounds({"home": {"f": 0.0}, "lane": {"f": 9.2, "rl": [0.0], "ed": slope}, "hall": {"f": 9.2}})
+	var holder := Node3D.new()
+	var tile := Vector4i(0, 0, -1, 0)
+	SideKitDraw.rail_brow(holder, town, edge, sockets, Vector3(0.0, 4.6, 0.0), SideKitDraw.wall_line(edge, sockets, town.layout, tile), tile)
+	var feet: Dictionary[int, Vector2] = {}
+	for course: Node in holder.get_children():
+		if course.name == "FenceRails":
+			continue
+		for point: Vector3 in GpuReadback.arrays((course as MeshInstance3D).mesh, 0)[Mesh.ARRAY_VERTEX]:
+			var bay := floori(point.z * 4.0)
+			var span: Vector2 = feet.get(bay, Vector2(INF, -INF))
+			feet[bay] = Vector2(minf(span.x, point.y), maxf(span.y, point.y))
+	for bay: int in feet:
+		var ground := 9.2 + town.layout.ground.drawn_floor("lane", Vector3(7.8, 0.0, (bay + 0.5) * 0.25))
+		check(feet[bay].x < ground and feet[bay].y > ground + 0.9, "The rail follows falling ground at %d" % bay)
+	holder.free()
+
+func hillside_town(garden := "") -> MapCatalogue:
+	var town := MapCatalogue.new()
+	var plots := {"home": [0, 0, "INDOORS", BakedRooms.ROOFED, 0.0], "lane": [-1, 0, "CITY", BakedRooms.OPEN, -0.3],
+		"hall": [0, 1, "INDOORS", BakedRooms.ROOFED, -2.3], "field": [1, 0, "FIELD", BakedRooms.OPEN, -2.0],
+		"street": [0, -1, "CITY", BakedRooms.OPEN, -1.0], "shed": [1, -1, "INDOORS", BakedRooms.ROOFED, -2.0]}
+	var skies := {}
+	var floors := {}
+	for id: String in plots:
+		var plot: Array = plots[id]
+		town.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [plot[0], plot[1], 0],
+			"fields": {"terrain": [plot[2]]}, "exits": {}})
+		skies[id] = {"sky": plot[3], "roads": {"north": {"style": "paved", "width": 3.8}} if plot[2] == "CITY" and id != garden else {}}
+		floors[id] = {"f": plot[4]}
+	BakedFixture.room_rows(town, skies)
+	town.layout.take_grounds(floors)
+	return town
+
+func hillside_home(town: MapCatalogue, front: int) -> MapRoof:
+	var home := MapRoof.new()
+	var cell := Vector3i.ZERO
+	home.anchor_id = "home"
+	home.roof_facts = {"wall_entrances": true, "ways": [[cell, front, "", true, "home"]]}
+	var covered: Array[Vector3i] = [cell]
+	var present: Dictionary[Vector3i, bool] = {cell: true}
+	var eaves: Dictionary[Vector3i, Array] = {}
+	home.build_turf(covered, present, eaves, cell, {}, town)
+	return home
+
+func hillside_plot(home: MapRoof, front: int) -> void:
+	var half := Grid.SIZE * 0.5
+	var out := [0.0, 0.0, 0.0, 0.0]
+	var in_shed := false
+	var layer := home.get_node_or_null("Turf") as MeshInstance3D
+	check(layer != null, "A home fronting side %d has its turf" % front)
+	if layer == null:
+		return
+	for point: Vector3 in GpuReadback.arrays(layer.mesh, 0)[Mesh.ARRAY_VERTEX]:
+		for side: int in range(4):
+			out[side] = maxf(out[side], point.dot(RectIndex.side_normal(side)) - half)
+		in_shed = in_shed or minf(point.x, point.z) > half + 0.001
+	check(out[1] < 0.001, "Turf stops at the wall of a roofed neighbour, front %d" % front)
+	check(not in_shed, "Turf stays out of a roofed room at its corner, front %d" % front)
+	check(maxf(out[0], out[3]) < 0.6, "The walk and its posts stay clear, front %d" % front)
+	check(out[2] > Smial.WALL_OUT, "Turf runs out over open ground, front %d" % front)
+
 func hillside_join(side: int) -> void:
 	var out := RectIndex.side_normal(side)
 	var across := Vector3.UP.cross(out)
-	var banks := [0.8, 0.8, 0.8, 0.8]
+	var free := Vector3.ONE * Smial.TOE_OUT
+	var reach := {"front": free, "back": Vector3.ONE * 1.7, "ends": [1.7, 1.7]}
 	var west_beds := {"front": Vector3(-0.3, -0.3, -0.7), "back": Vector3(0.0, 0.0, -2.0), "ends": [-4.2, -0.4]}
 	var east_beds := {"front": Vector3(-0.3, -0.3, -0.3), "back": Vector3(-1.6, -1.6, -1.6), "ends": [0.0, -1.0]}
-	var west := Smial.ridge(side, [INF, -0.4], west_beds, banks, 0.0, "upper")
-	var east := Smial.ridge(side, [0.4, INF], east_beds, banks, 0.0, "lower")
+	var west := Smial.ridge(side, [INF, -0.4], west_beds, reach, 0.0, "upper")
+	var east := Smial.ridge(side, [0.4, INF], east_beds, reach, 0.0, "lower")
 	for hill: Array in [[west, -1.0, -4.2], [east, 1.0, -1.0]]:
 		var toe := INF
 		for point: Vector3 in GpuReadback.arrays(hill[0][0], 0)[Mesh.ARRAY_VERTEX]:

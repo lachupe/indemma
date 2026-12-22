@@ -326,10 +326,16 @@ static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 
 
 static func add_course(holder: Node3D, label: String, boxes: Array[AABB], material: Material) -> void:
+	var beams: Array[Transform3D] = []
+	for box: AABB in boxes:
+		beams.append(Transform3D(Basis.from_scale(box.size), box.get_center()))
+	add_beams(holder, label, beams, material)
+
+static func add_beams(holder: Node3D, label: String, beams: Array[Transform3D], material: Material) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for box: AABB in boxes:
-		_append_box(tool, box.size, Transform3D(Basis.IDENTITY, box.get_center()))
+	for beam: Transform3D in beams:
+		_append_box(tool, Vector3.ONE, beam)
 	var course := MeshInstance3D.new()
 	course.name = label
 	course.mesh = GpuReadback.made(tool)
