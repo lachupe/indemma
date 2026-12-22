@@ -2952,7 +2952,7 @@
   },
   {
    "id": "face.covered",
-   "sees": "whether a face of a way with a secret door hides it from its room until it is found: the face is secret and its OWN room's words or a hand do not describe the door openly (ADR 0504: \"a HIDDEN door whose own room's words describe the gate or door openly\"). Each face asks for itself, so of a door hidden from both rooms the one that names it shows it and the other keeps its cover (FIX.1508). In the game DiscoveryPolicy.face_conceals() alone answers it. A house front is one piece: a way covered on either face is a hidden way of its design, and is drawn on both sides of the wall once found or once the room that shows it was visited (house.side_concealed). A face that is not covered stays a secret for exits, labels, paths and the map until found (way.secret)",
+   "sees": "whether a face of a way with a secret door hides it from its room until it is found: the face is secret and its OWN room's words or a hand do not describe the door openly (ADR 0504: \"a HIDDEN door whose own room's words describe the gate or door openly\"). An opening the room's own words state is described openly too, on a hidden door without a name only: a reading of kind doorway or curtain, said `stated`; a gap, an archway or a word only inferred does not count. Then the leaf is the opening itself (none for a doorway, a hanging for a curtain or a doorway whose words say curtain, flap or drapery), except where the far face has a door of its own: a plain door that is no secret, or one its room's words state. That door keeps its leaf, and the hidden face is only uncovered and shows it (door_look.named_opening(), opening_leaf(), FIX.1532). Each face asks for itself, so of a door hidden from both rooms the one that names it shows it and the other keeps its cover (FIX.1508). In the game DiscoveryPolicy.face_conceals() alone answers it. A house front is one piece: a way covered on either face is a hidden way of its design, and is drawn on both sides of the wall once found or once the room that shows it was visited (house.side_concealed). A face that is not covered stays a secret for exits, labels, paths and the map until found (way.secret)",
    "stage": "4 edges",
    "owner": "bake/edges/doors.py:covers",
    "record": "data/world/edges.json.gz#edges[].discovery.covered_a|covered_b (written by bake/edges/step.py:emitted), carried as #sides rows[].faces.a|b.covered",
@@ -8841,7 +8841,7 @@
   },
   {
    "id": "house.painted_side",
-   "sees": "on which wall of a plot house a painted shut door stands, when every way out of the house is hidden: one of its outer walls that meet a street in their middle (none: any open room), by a hash of the house's stable key. The hidden way is never asked, so the two may share a wall by chance, and do where one wall alone meets an open room. Never a wall a neighbour's house or a room of its own touches, nor one with a trade's open counter; no such wall, no painted door. The door has one size for a wall of a cell or more and one for a shorter wall, in the middle of its room's wall. The gable of an inn, shop or smithy whose doors are all hidden turns to it, for good. Street lamps keep clear of it whatever the player knows",
+   "sees": "on which wall of a house on its plot a painted shut door stands, when every way out of the house is hidden: one of its outer walls that meet a street in their middle (none: any open room), by a hash of the house's stable key. The hidden way is never asked, so the two may share a wall by chance, and do where one wall alone meets an open room. Never a wall a neighbour's house or a room of its own touches, nor one with a trade's open counter; no such wall, no painted door. The door has one size for a wall of a cell or more and one for a shorter wall, in the middle of its room's wall. The gable of an inn, shop or smithy whose doors are all hidden turns to it, for good. Street lamps keep clear of it whatever the player knows. An elven house under a roof of the kit has its own row, house.painted_arch_side",
    "stage": "3 bake Python",
    "owner": "bake/edges/plots.py:painted_side",
    "record": "data/world/edges.json.gz#plots design: the mark p and the side's letter in the room's word, and `key`, the house's stable key; data/house_kit/plots/<design>.json `painted` {side, ways, out, ground, frames, front, hung}, built by tools/house_lab/plot_houses.py:painted_part",
@@ -8850,7 +8850,8 @@
     "bake/verification/place_checks.py",
     "src/runtime/houses/house_kit_crown.gd",
     "src/runtime/houses/house_ways.gd",
-    "src/runtime/houses/street_dressing.gd"
+    "src/runtime/houses/street_dressing.gd",
+    "tools/house_lab/elven_roofs.py"
    ],
    "mirrors": [],
    "forbid": [],
@@ -8863,8 +8864,29 @@
    "state": "settled"
   },
   {
+   "id": "house.painted_arch_side",
+   "sees": "whether an elven house under a roof of the kit has a painted shut door, and on which wall: when every way out of it is hidden and its own words name none of them. An elven house is the rooms under one roof block, those of the same building straight below them, those a way in view joins to them and those a hand joined. The wall is on the lowest storey that meets open ground, chosen by the rule of the plots (house.painted_side) with the house's stable key, never by the hidden way; only an open room a storey off counts for nothing. The door has one size, the kit's 4 m bay in the middle of its room's wall; a shorter wall has none (house.painted_arch). In the game it stands while every way out is still unfound. A joined house the player does not know as one yet (house.one_house) is asked as the room by itself, with the rooms no hand joined to it, so nothing found at the other room moves it",
+   "stage": "house kit export",
+   "owner": "tools/house_lab/elven_roofs.py:house_table",
+   "record": "data/house_kit/elven_roofs.json `houses`: each room of such a house with `rooms`, the house's, and on the room whose wall it is `painted`, the side",
+   "readers": [
+    "src/runtime/houses/house_kit_roofs.gd",
+    "src/runtime/world/painted_arch.gd",
+    "src/runtime/houses/street_dressing.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_family_parts.py",
+    "tests/painted_arch_smoke.gd"
+   ],
+   "drawn_check": "tests/painted_arch_smoke.gd (the wall that has it and the others; Discovery off, shut, found, a joined house half known)",
+   "ticket": "FIX.1524 (ADR 0504)",
+   "state": "settled"
+  },
+  {
    "id": "house.plot_design",
-   "sees": "which house stands on the walls of its own rooms: its type, walls, state, people, look (roof, paint, accent, pattern, ridge by the room's stable key, no two neighbours alike), storeys, size, rooms, doorways and the sides a neighbour touches, all in the design's name; whether a house stands on its plot or is fitted into it is the footing (whole or half cells at full scale on one floor are a plot), and every place takes the rule but the towns with a plan of their own, data/house_kit/plot_houses.json `own_plans` (a house such a plan leaves out is named in its `leaves`), and the houses that wait, `waits`; in a town a row of `joined` makes rooms of one house, at most two cells that fill one rectangle, each room with its own rectangle in the design, and is the only thing that does; in a town the wall, state and storeys nobody read come from `towns`; an inn, shop or smithy also has the side its front faces and whether a sign hangs there (FEAT.692); a hidden way has a mark of its own in the name and never changes another word of it, and a house with hidden ways alone has the side of its painted door (house.painted_side, FIX.1503)",
+   "sees": "which house stands on the walls of its own rooms: its type, walls, state, people, look (roof, paint, accent, pattern, ridge by the room's stable key, no two neighbours alike), storeys, size, rooms, doorways and the sides a neighbour touches, all in the design's name; whether a house stands on its plot or is fitted into it is the footing (whole or half cells at full scale on one floor are a plot), and every place takes the rule but the towns with a plan of their own, data/house_kit/plot_houses.json `own_plans` (a house such a plan leaves out is named in its `leaves`), and the houses that wait, `waits`; in a town a row of `joined` makes rooms of one house, at most two cells that fill one rectangle, each room with its own rectangle in the design, and is the only thing that does (an elven house takes the row too, but no plot: building.elven_roof_plan, house.one_house); in a town the wall, state and storeys nobody read come from `towns`; an inn, shop or smithy also has the side its front faces and whether a sign hangs there (FEAT.692); a hidden way has a mark of its own in the name and never changes another word of it, and a house with hidden ways alone has the side of its painted door (house.painted_side, FIX.1503)",
    "stage": "3 bake Python",
    "owner": "bake/edges/plots.py:table",
    "record": "data/world/edges.json.gz#plots {rooms, design} and the head of edges.var; data/house_kit/plots/<design>.json, built from the name by tools/house_lab/plot_houses.py over data/house_kit/plot_houses.json",
@@ -11991,23 +12013,141 @@
    "record": "none stored; asked of the way rows of the house's rooms (data/world/ways.json.gz#sides) and the profile's finds and visits",
    "readers": [
     "src/shared/map/map_catalogue.gd",
-    "src/runtime/houses/house_ways.gd"
+    "src/runtime/houses/house_ways.gd",
+    "src/runtime/world/painted_arch.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/house_ways_smoke.gd"
+    "tests/house_ways_smoke.gd",
+    "tests/painted_arch_smoke.gd"
    ],
    "drawn_check": "tests/house_ways_smoke.gd (painted while shut, found the walls of Discovery off, painted again for another profile)",
-   "ticket": "FIX.1503 (ADR 0504)",
+   "ticket": "FIX.1503, FIX.1524 (ADR 0504)",
+   "state": "settled"
+  },
+  {
+   "id": "house.closed_bays",
+   "sees": "what stands in a wall of kit pieces over a hidden way the player does not know, in a house under a roof of the kit: no doorway and no half panel, but the whole bay that stands beside them on each side, once more, with its lining. A side too short for a whole bay beside its door takes its half panels' whole piece: the first of the kit's `front` bays where it looks at the open, else the plain wall. So the bays stand where the side step lays those of a side without a way",
+   "stage": "6 game",
+   "owner": "src/runtime/world/closed_bays.gd:over",
+   "record": "none stored; made from the side's own pieces (data/world/side_pieces.bin kit batches), its doorway's mesh (`entrances`) and data/props/wall_kits.json `front`",
+   "readers": [
+    "src/runtime/world/side_kit_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/closed_bays_smoke.gd"
+   ],
+   "drawn_check": "tests/closed_bays_smoke.gd (sides of four lengths: the bays stand where those of the side without a way do, also over the seam of two tiles)",
+   "ticket": "FIX.1514 (ADR 0504)",
+   "state": "settled"
+  },
+  {
+   "id": "house.painted_arch",
+   "sees": "how the painted shut door of an elven house stands in its wall of kit pieces: outside, the bays in the middle of that side give way to the kit's open arch with half panels beside it, as at a working door, and the kit's own leaves shut the arch in the colour of any leaf that is no secret; inside, the plain wall stays. It is part of the wall, drawn, faded and built again with it: no way, label, exit, hover, sound or collider, and no gap in the pavement. A wall that carries no doorway's width round the middle of its room's side has none",
+   "stage": "6 game",
+   "owner": "src/runtime/world/painted_arch.gd:over",
+   "record": "none stored; made from the side's own pieces (after house.closed_bays), data/props/wall_kits.json `gate_open`, `own_leaf` and data/doorway_openings.json",
+   "readers": [
+    "src/runtime/world/side_kit_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/painted_arch_smoke.gd"
+   ],
+   "drawn_check": "tests/painted_arch_smoke.gd (sides of four lengths: outside the bays of a side with a door, inside those of one without)",
+   "ticket": "FIX.1524 (ADR 0504)",
+   "state": "settled"
+  },
+  {
+   "id": "house.one_house",
+   "sees": "whether the elven rooms a hand joined stand as one house for the player: each lies under a roof of the kit that fits it (its own or that of the upper room of its house), every one is drawn, and no hidden way between them is unfound. Then they draw one roof (building.elven_roof_plan) and one house's walls (house.joined_walls); until then each keeps the roof, the inner wall and the corner piers of a room nobody joined, so the outside never tells of a room or a door the player does not know. With Discovery off always",
+   "stage": "6 game",
+   "owner": "src/runtime/houses/house_kit_roofs.gd:one_house",
+   "record": "none stored; data/house_kit/elven_roofs.json `houses` joined, and the profile's visits, sights and finds (DiscoveryPolicy.house_parted() over data/world/ways.json.gz#sides)",
+   "readers": [
+    "src/runtime/world/joined_walls.gd",
+    "src/runtime/world/window_roofs.gd",
+    "src/shared/map/map_catalogue.gd",
+    "src/runtime/profile/discovery_policy.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/joined_walls_smoke.gd"
+   ],
+   "drawn_check": "tests/joined_walls_smoke.gd (Discovery off, nothing, one room and both rooms known, a hidden door between them unfound and found)",
+   "ticket": "FEAT.692 (ADR 0501, 0504, 0011)",
+   "state": "settled"
+  },
+  {
+   "id": "house.joined_walls",
+   "sees": "how the kit walls of a joined elven house differ from those of its rooms alone, while it stands as one house (house.one_house): the wall between two of its rooms has only the kit's plain bays, each where the baked bay stood, and keeps its ways; on an outer wall the pier between two of its rooms is left out where the wall runs on (`runs_on`), and stays where a wall of another room meets the house there",
+   "stage": "6 game",
+   "owner": "src/runtime/world/joined_walls.gd:over",
+   "record": "none stored; made from the side's own pieces (after house.closed_bays and house.painted_arch), data/props/wall_kits.json and data/house_kit/elven_roofs.json `houses` runs_on",
+   "readers": [
+    "src/runtime/world/side_kit_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/joined_walls_smoke.gd",
+    "tests/test_family_parts.py"
+   ],
+   "drawn_check": "tests/joined_walls_smoke.gd (sides of four lengths with and without a way; every kit's pier and plain wall)",
+   "ticket": "FEAT.692",
+   "state": "settled"
+  },
+  {
+   "id": "house.untold_side",
+   "sees": "on which sides a known elven room is drawn as if nothing stood beside it, with Discovery on: every room its roof stops, meets or runs on to there is unknown (neither drawn nor standing with its outside), and no way the player can see leads through that side; a hidden way counts once it is found. There the roof has the eave, or the gable with its boards, of an open side (building.elven_roof_plan) and the wall its front bays (house.untold_walls), so the outside never tells of a room the player does not know. Once one of those rooms is known, roof and wall are as with Discovery off. A ground room under its own house's roof has the same answer for its wall. Limits: a corner of an eave cut by an unknown room round the corner stays cut; the whole block's shape in Rivendell still follows rooms further off than the ones beside; a room under another house's upper room keeps its ordinary wall. When the neighbour becomes known, the ridge of a square house may turn towards it",
+   "stage": "6 game",
+   "owner": "src/runtime/houses/house_kit_roofs.gd:untold_sides",
+   "record": "none stored; data/house_kit/elven_roofs.json `roofs` tells and, for a ground room, `walls`: the rooms by side (a file without them tells of none), and the profile's visits, sights and finds over data/world/ways.json.gz#sides",
+   "readers": [
+    "src/runtime/app/startup_watch.gd",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/untold_walls.gd",
+    "src/runtime/world/window_roofs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/untold_sides_smoke.gd",
+    "tests/known_house_smoke.gd"
+   ],
+   "drawn_check": "tests/untold_sides_smoke.gd (Discovery off, nothing known, the room beyond unknown and known, a way in view, a hidden one unfound and found, none, a house that shows its outside); tests/known_house_smoke.gd (the drawn eave and wall together over a find, a visit, the Discovery switch and new windows)",
+   "ticket": "FIX.1525 (ADR 0011, 0504)",
+   "state": "settled"
+  },
+  {
+   "id": "house.untold_walls",
+   "sees": "how the kit wall of an elven room looks on a side drawn as if nothing stood beside it (house.untold_side): outside, each whole bay is the kit's `front` bay for its place, counted from both corners inward as the bake lays an open side; inside, the wall stays as it is. Limits: where the unknown room's side is finished in timber (8055|8056) the front bays outside are timber too; the inner face keeps its ordinary mix of windows, not one a bay",
+   "stage": "6 game",
+   "owner": "src/runtime/world/untold_walls.gd:over",
+   "record": "none stored; made from the side's own pieces (after house.closed_bays, house.painted_arch and house.joined_walls) and data/props/wall_kits.json `front`",
+   "readers": [
+    "src/runtime/world/side_kit_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/untold_sides_smoke.gd"
+   ],
+   "drawn_check": "tests/untold_sides_smoke.gd (sides of four lengths and four directions, either face outside; every kit's front)",
+   "ticket": "FIX.1525",
    "state": "settled"
   },
   {
    "id": "house.side_concealed",
-   "sees": "how the side of a hidden way looks before the player knows it: with Discovery on, a way some face of which is secret and covered, not found from either face, and not seen (no room was visited whose own face is an exit that shows it), counts as no way. The street follows every such way, at a house or not: an unbroken pavement, no trodden entry, no rise to a threshold. The wall follows it only where a planned house lays one: whole wall, the house's own frame, no opening, leaf, cover or label (a painted door may stand on it: house.shut); any other wall keeps its cover. Props keep clear of the door in every state (FIX.1284)",
+   "sees": "how the side of a hidden way looks before the player knows it: with Discovery on, a way some face of which is secret and covered, not found from either face, and not seen (no room was visited whose own face is an exit that shows it), counts as no way. The street follows every such way, at a house or not: an unbroken pavement, no trodden entry, no rise to a threshold. The wall follows it only where a house stands (HouseDoor.house_on(): a planned house, or a room under a roof of the kit that fits it, its own or that of the upper room of its house straight over it: HouseKitRoofs.roofed()) and lays one: whole wall, a planned house's own frame, under a kit roof the bays beside the way (house.closed_bays), no opening, leaf, cover or label (a painted door may stand on it: house.shut); any other wall keeps its cover. Props keep clear of the door in every state (FIX.1284)",
    "stage": "6 game",
    "owner": "src/runtime/profile/discovery_policy.gd:side_concealed",
-   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret, covered, exit; WayRecords.side_concealed() asks it for the street, HouseDoor.walled_up() for a wall the planned house really lays",
+   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret, covered, exit; WayRecords.side_concealed() asks it for the street, HouseDoor.walled_up() for a wall that a planned house, or a house under a fitting roof of the kit (data/house_kit/elven_roofs.json), really lays",
    "readers": [
     "src/shared/map/map_catalogue.gd",
     "src/shared/map/way_records.gd",
@@ -12025,7 +12165,8 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/hidden_house_side_smoke.gd"
+    "tests/hidden_house_side_smoke.gd",
+    "tests/closed_bays_smoke.gd"
    ],
    "drawn_check": "tests/hidden_house_side_smoke.gd (the pieces of a hidden side are those of the same house without the way, and with the way found those of Discovery off)",
    "ticket": "FIX.1503 (ADR 0504)",
@@ -14969,10 +15110,10 @@
   },
   {
    "id": "building.elven_roof_plan",
-   "sees": "the roof over an elven house of the Grey Havens and Rivendell: one roof over all houses that touch, with its ridges, hips, valleys, gables and eaves, its curve, and whether it is grey slate or white tile",
+   "sees": "the roof over an elven house of the Grey Havens and Rivendell: one roof over all houses that touch, with its ridges, hips, valleys, gables and eaves, its curve, and whether it is grey slate or white tile; for the rooms a hand joined also their shares of one roof over their rectangle, its ridge along the longer side, drawn only while they stand as one house (house.one_house); and for a side where only unknown rooms stand the roof of a house that never had them, planned from the rooms that are left (a known neighbour's own roof stays: where the ridge would then join it, the house ends in gables), drawn while house.untold_side says so",
    "stage": "house kit export",
    "owner": "tools/house_lab/elven_roofs.py:build",
-   "record": "data/house_kit/elven_roofs.json",
+   "record": "data/house_kit/elven_roofs.json `roofs`: each room's own roof, and `joined`, what differs in its share of the joined house's, `tells`, the rooms each side's edge tells of, and `untold`, what differs in the roof for each set of those sides; `walls`: the same rooms by side for the ground rooms under a planned roof; `houses`: `joined`, the rooms of a hand's row in plot_houses.json, and `runs_on`, the corners where their outer wall passes from room to room and no other wall meets it",
    "readers": [
     "src/runtime/houses/house_kit_roofs.gd",
     "tools/house_drawers.py"
@@ -14980,10 +15121,12 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_family_parts.py"
+    "tests/elven_lids_map_smoke.gd",
+    "tests/test_family_parts.py",
+    "tests/test_house_drawers_ratchet.py"
    ],
    "drawn_check": "tests/test_family_parts.py lays blocks of every shape and asks that each spot lies under one sheet, that sheets meet at the same height over a party line, and that every outer side is closed down to the wall's top",
-   "ticket": "FEAT.633",
+   "ticket": "FEAT.633, FEAT.692, FIX.1525",
    "state": "settled"
   },
   {

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import pairwise
 
 from bake.shared.grid import CELL_UNITS
@@ -14,6 +14,7 @@ CORNER_YAW = {("east", "south"): 0.0, ("east", "north"): 90.0, ("north", "west")
 STEPS = (0.0, 0.18, 0.36, 0.53, 0.68, 0.8, 0.9, 1.0)
 RUN = 2.0
 ROUND = 4
+NEAR = 0.01
 
 
 @dataclass(frozen=True)
@@ -61,6 +62,10 @@ class Cover:
     party: tuple[str, ...] = ()
     met: tuple[str, ...] = ()
     short: tuple[tuple[str, str], ...] = ()
+
+    @property
+    def half(self) -> float:
+        return min(self.cell.reach("north" if side in ACROSS["z"] else "east") for side in self.ridge + self.gables or SIDES)
 
 
 def runs_of(cells: list[Cell]) -> list[tuple[str, list[Cell]]]:
@@ -144,12 +149,45 @@ def covers(cells: list[Cell], stopped: set[tuple[str, str]], axes: dict[str, str
     return out
 
 
+def row_of(cells: list[Cell]) -> tuple[str, list[Cell]] | None:
+    for axis, along in (("x", 0), ("z", 1)):
+        spans = sorted(((cell.x, cell.y)[along], (cell.wide, cell.deep)[along], (cell.x, cell.y)[1 - along], (cell.wide, cell.deep)[1 - along], cell.key) for cell in cells)
+        in_line = all(abs(one[2] - spans[0][2]) < NEAR and abs(one[3] - spans[0][3]) < NEAR for one in spans)
+        touch = all(abs(b[0] - a[0] - (a[1] + b[1]) / 2.0) < NEAR for a, b in pairwise(spans))
+        if in_line and touch and sum(one[1] for one in spans) > spans[0][3] - NEAR:
+            named = {cell.key: cell for cell in cells}
+            return axis, [named[one[4]] for one in spans]
+    return None
+
+
+def row_covers(row: tuple[str, list[Cell]], stopped: set[tuple[str, str]], houses: dict[str, str] | None = None) -> list[Cover]:
+    (axis, cells), house = row, houses or {}
+    low, high = ("west", "east") if axis == "x" else ("south", "north")
+    out = []
+    for at, cell in enumerate(cells):
+        mates = {**({low: cells[at - 1]} if at else {}), **({high: cells[at + 1]} if at + 1 < len(cells) else {})}
+        ridge = tuple(side for side in SIDES if side in mates)
+        out.append(Cover(cell, ridge, tuple(side for side in SIDES if side in (low, high) and side not in mates),
+                         tuple(side for side in SIDES if side not in mates and (cell.key, side) not in stopped), (),
+                         tuple(side for side in ridge if house.get(cell.key, "") != house.get(mates[side].key, ""))))
+    return out
+
+
+def apart(cover: Cover, freed: tuple[str, ...]) -> Cover:
+    ridge, axis = tuple(side for side in cover.ridge if side not in freed), "x" if cover.cell.wide >= cover.cell.deep else "z"
+    ends = () if len(ridge) > 1 else tuple(FACING[side] for side in ridge) or tuple(side for side in SIDES if side not in ACROSS[axis])
+    gutters = tuple(side for side in cover.gutters if side not in freed and side not in ends)
+    met = tuple(side for side in cover.met if side not in freed)
+    over = tuple(side for side in SIDES if (side in cover.over or side in freed) and (side not in met or side in ends))
+    return replace(cover, ridge=ridge, gables=ends, over=over, gutters=gutters, party=tuple(side for side in cover.party if side in ridge + gutters), met=met)
+
+
 class Rows:
     def __init__(self, cover: Cover, profile: Profile, look: dict, inner: frozenset):
         self.cover, self.profile, self.look, self.inner = cover, profile, look, inner
         self.cell = cover.cell
         self.run = set(cover.ridge) | set(cover.gables)
-        self.half = min(self.cell.reach("east"), self.cell.reach("north"))
+        self.half = cover.half
         self.breaks = [s * self.half for s in STEPS]
         self.rows: list[dict] = []
 
@@ -398,7 +436,7 @@ class Rows:
                 part = self.look.get("verge") or (foot if t1 > self.half + 1e-6 else "verge_run")
                 self.chord(f"verge/{side}-{fall}-{i}", part, *ends, self.look["seat"]["verge_run"], size[1], size[2],
                            out=d, extra=0.06)
-        if side in self.cover.over and self.cell.whole and side not in self.cover.met:
+        if side in self.cover.over and self.half == CELL_UNITS / 2.0 and side not in self.cover.met:
             wide, deep = self.look["sizes"]["gable_light"]
             t = self.cell.reach(side) + self.profile.gable / 2 + deep / 2 - 0.15
             for i, (along, up, high) in enumerate(self.look["lights"]):

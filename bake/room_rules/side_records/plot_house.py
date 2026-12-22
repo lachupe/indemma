@@ -4,6 +4,7 @@ import collections
 import itertools
 import json
 import os
+from typing import NamedTuple
 
 from bake.room_rules.room_facts import words
 from bake.room_rules.room_facts.layout import WORLD
@@ -20,6 +21,14 @@ TOWN = "town"
 
 class BadJoin(ValueError):
     pass
+
+
+class Ground(NamedTuple):
+    room: str
+    frame: str
+    rect: tuple
+    scale: float
+    floor: float
 
 
 @code_ran.memo()
@@ -89,18 +98,22 @@ def fill_one_rectangle(rects):
 def ground_of(w, room):
     view = w.layout.of(room)
     (x, y), (wide, deep) = view["centre"], view.get("size", (FULL, FULL))
-    return (x - wide / 2, y - deep / 2, wide, deep)
+    return Ground(room, w.layout.frame_of(room), (x - wide / 2, y - deep / 2, wide, deep), w.layout.scale_of(room), w.layout.floor(room))
+
+
+def one_footing(grounds):
+    return all(abs(ground.scale - FULL) <= LEVEL and abs(ground.floor - grounds[0].floor) <= LEVEL for ground in grounds) and fill_one_rectangle([ground.rect for ground in grounds])
 
 
 def footing(w, ground, joined=False):
     layout = w.layout
+    if joined and len(ground) > 1:
+        return PLOT if one_footing([ground_of(w, room) for room in ground]) else FITTED
     sizes = [layout.of(room).get("size", (FULL, FULL)) for room in ground]
     if any(abs(layout.scale_of(room) - FULL) > LEVEL or abs(layout.floor(room) - layout.floor(ground[0])) > LEVEL for room in ground):
         return FITTED
     if len(ground) == 1:
         return PLOT if min(sizes[0]) >= HALF else FITTED
-    if joined:
-        return PLOT if fill_one_rectangle([ground_of(w, room) for room in ground]) else FITTED
     placed = kit_house.cells_of(w, ground)
     whole = all(abs(v - FULL) < LEVEL for size in sizes for v in size)
     return PLOT if whole and len(set(placed.values())) == len(ground) else FITTED
@@ -116,18 +129,22 @@ def joined_row(w, rooms):
     return next((row for row in table()["joined"]["houses"] if keys & set(row["rooms"])), {})
 
 
-def joined_rooms(w, row):
-    unknown = [key for key in row["rooms"] if key not in w.catalogue.ids]
-    if unknown or len(set(row["rooms"])) < 2 or not row.get("source") or not row.get("why"):
+def rooms_of_join(row, ids, ground_at, icon_of):
+    if any(key not in ids for key in row["rooms"]) or len(set(row["rooms"])) < 2 or not row.get("source") or not row.get("why"):
         raise BadJoin("a joined house names two rooms or more of the map, its source and its reason: %s" % row)
-    named = [w.catalogue.ids[key] for key in row["rooms"]]
-    frames = {w.layout.frame_of(room) for room in named}
-    if len(frames) != 1 or w.layout.space(*frames).get("icon") != TOWN:
+    grounds = [ground_at(ids[key]) for key in row["rooms"]]
+    named, frames, most = [ground.room for ground in grounds], {ground.frame for ground in grounds}, table()["joined"]["most_cells"]
+    if len(frames) != 1 or icon_of(*frames) != TOWN:
         raise BadJoin("the rooms %s are joined outside a town" % ", ".join(named))
-    if sum(rect[2] * rect[3] for rect in (ground_of(w, room) for room in named)) > table()["joined"]["most_cells"] + LEVEL:
-        raise BadJoin("the rooms %s joined cover more than %s cells" % (", ".join(named), table()["joined"]["most_cells"]))
-    if footing(w, named, joined=True) != PLOT:
+    if sum(ground.rect[2] * ground.rect[3] for ground in grounds) > most + LEVEL:
+        raise BadJoin("the rooms %s joined cover more than %s cells" % (", ".join(named), most))
+    if not one_footing(grounds):
         raise BadJoin("the rooms %s do not fill one rectangle at full scale on one floor" % ", ".join(named))
+    return named
+
+
+def joined_rooms(w, row):
+    named = rooms_of_join(row, w.catalogue.ids, lambda room: ground_of(w, room), lambda frame: w.layout.space(frame).get("icon"))
     return [*named, *dict.fromkeys(other for room in named for other in w.layout.house(room) if other not in named)]
 
 

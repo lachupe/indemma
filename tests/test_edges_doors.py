@@ -212,6 +212,17 @@ class SecretFaces(unittest.TestCase):
     def test_the_leaf_of_a_door_hidden_from_both_has_the_look_of_the_one_room_that_names_it(self):
         self.assertEqual([self.told(named)[0]["door"]["face"] for named in ("1", "2", "12", "")], ["a", "b", "a", "a"])
 
+    def test_an_opening_a_hidden_face_names_never_takes_the_leaf_of_a_plain_door_on_the_other(self):
+        hidden, plain = (lambda to: door([to], "", ["HIDDEN"])), (lambda to: door([to]))
+        for named, ways in (("1", lambda far: {"1": {"east": hidden("2")}, "2": {"west": far("1")}}), ("2", lambda far: {"1": {"east": far("2")}, "2": {"west": hidden("1")}})):
+            words = {named: {"kind": "doorway", "look": "", "material": "", "said": "stated"}}
+            for far, leafless in ((plain, False), (hidden, True)):
+                with self.subTest(named=named, leafless=leafless), mock.patch.object(doors, "door_read", side_effect=lambda _step, rid, _direction, words=words: words.get(rid, {})):
+                    step = world(ways(far), PAIR)
+                    row = way_sides.row(step, emitted(step)["1:east|2:west"])
+                    self.assertEqual(row["leaf"]["kind"] in ("", "none"), leafless)
+                    self.assertFalse(next(face for face in row["faces"].values() if face["room"] == named)["covered"])
+
     def test_a_house_takes_a_door_one_room_alone_names_for_a_hidden_way(self):
         for named, hidden in (("1", True), ("2", True), ("12", False), ("", True)):
             with self.subTest(named=named):

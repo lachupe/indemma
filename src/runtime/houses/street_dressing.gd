@@ -134,6 +134,8 @@ static func painted_before(catalogue: MapCatalogue, id: String, side: int) -> Di
 	var finishes := BuildingIndex.resolved(catalogue, "finishes")
 	for other: String in catalogue.layout.beside(id, side):
 		var wide := HouseWays.painted_leaf(TypedRead.dict(TypedRead.dict(finishes, other), "plan"), other, (side + 2) % 4)
+		if wide <= 0.0:
+			wide = HouseKitRoofs.painted_leaf(catalogue.layout, other, (side + 2) % 4)
 		if wide > 0.0:
 			var apart := (catalogue.layout.centre_of(other) - catalogue.layout.centre_of(id)) * Grid.SIZE / breadth(catalogue, id)
 			return {"window": {"at": [apart.x, apart.y], "width": wide}}

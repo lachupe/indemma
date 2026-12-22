@@ -274,6 +274,17 @@ func _changed_rooms() -> Array[String]:
 				rooms.append(room)
 	return rooms
 
+func house_parted(map: MapCatalogue, rooms: Array) -> bool:
+	if not enabled or map == null:
+		return false
+	for room: String in rooms:
+		for pair: Array in WayRecords.sides_of(map, room):
+			var row := TypedRead.dict(WayRecords.sides(map), str(pair[0]))
+			var ends := TypedRead.dict(row, "faces").values()
+			if ends.all(func(face: Dictionary) -> bool: return rooms.has(TypedRead.text(face, "room"))) and side_concealed(row):
+				return true
+	return false
+
 func house_shut(map: MapCatalogue, rooms: Array) -> bool:
 	if not enabled or map == null:
 		return false
