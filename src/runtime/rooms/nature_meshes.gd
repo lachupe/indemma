@@ -156,7 +156,7 @@ const BUSH_LOD_ERROR: float = 0.012
 const FAR: StringName = &"far_copy"
 const GROWN: StringName = &"grown"
 const LEVEL_PIXELS: Array[float] = [200.0, 66.0, 25.0]
-const PIXELS_FROM_MIDDLE: Array[float] = [130.0]
+const PIXELS_FROM_MIDDLE: Array[float] = [130.0, 50.0]
 
 static func _is_field_source(source: String) -> bool:
 	if source == FieldFoliage.TUSSOCK_FILE or source == FieldFoliage.LARGE_TUFT_FILE \
@@ -169,7 +169,7 @@ static func starts_reduced(entry: Dictionary) -> bool:
 
 static func light_from_own_levels(piece: String) -> bool:
 	var levels: Array[String] = lod_paths_of(entry_of(piece, false))
-	return not levels.is_empty() and path_of(piece) != path_of(piece, false) \
+	return not levels.is_empty() and GraphicsSettings.room_build()["trees"] == "light" \
 		and levels.all(func(path: String) -> bool: return ResourceLoader.exists(path))
 
 static func _grown(piece: String) -> float:
