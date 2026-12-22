@@ -164,6 +164,16 @@ func cut_checks() -> void:
 	check(changes.is_empty() and items.equipment.size() == 3 and items.inventory.size() == 2
 		and (items.container("backpack", "used")["items"] as Array).size() == 2,
 		"and takes nothing away from a whole one")
+	items.classifier = ItemClassifier.new()
+	var put: String = 'MMapper.Char.Item {"action":"%s","item":"a lembas wafer","container":"%s","text":"Ok."}'
+	link.receive(put % ["put", "a sable pouch"])
+	link.receive(put % ["refused", "a leather backpack"])
+	link.receive(cut_pack)
+	check(changes.is_empty(), "nor after something went into another container or was refused")
+	link.receive(put % ["put", "a leather backpack"])
+	link.receive(cut_pack)
+	check(changes == ["container"] and (items.container("backpack", "used")["items"] as Array).size() == 1,
+		"once something went into it, a cut look tells more than the old one")
 	items.free()
 	link.free()
 

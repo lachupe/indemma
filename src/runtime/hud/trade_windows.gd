@@ -60,6 +60,7 @@ var classifier: ItemClassifier = null
 var room_key: String = ""
 ## Who asked an item's question (offer(), repair()), by the request's id: told the keeper's words.
 var _answers: Dictionary = {}
+var _inventory_cuts: int = 0
 var _session: int = 0
 ## MMapper's room flags of a shop (as the minimap and the map's labels read them).
 const SHOP_FLAGS: PackedStringArray = ["SHOP", "FOOD_SHOP", "WEAPON_SHOP", "ARMOUR_SHOP", "PET_SHOP"]
@@ -109,6 +110,7 @@ func _ready() -> void:
 			state.values.clear()
 			if shop != null and shop.visible:
 				shop.refresh())
+		char_items.inventory_cut.connect(on_inventory_cut)
 	var chars: RoomChars = ctx.session.room_chars
 	if chars != null:
 		chars.occupant_removed.connect(on_someone_left)
@@ -186,6 +188,7 @@ func open_shop(keeper: String) -> void:
 	if here != room_key or keeper != target.keeper:
 		state.reset_shop()
 	room_key = here
+	_inventory_cuts = 0
 	var flags: Array = room_flags()
 	target.open_for(keeper, trade_of(flags), "WEAPON_SHOP" in flags or "ARMOUR_SHOP" in flags)
 	on_top(target)
@@ -500,6 +503,18 @@ func read_unknowns() -> bool:
 
 func inventory_known() -> bool:
 	return char_items != null and char_items.inventory_known
+
+func on_inventory_cut() -> void:
+	if inventory_known() or shop == null or not shop.visible:
+		return
+	_inventory_cuts += 1
+	if _inventory_cuts == 1 and gate().is_empty() and ctx.sink().send_auto("inventory", AutoCommands.SOURCE_INVENTORY, "inventory"):
+		return
+	_inventory_cuts = 2
+	shop.refresh()
+
+func unknown_note() -> String:
+	return "Only part of what you carry was listed. Type inventory to list it all." if _inventory_cuts > 1 else "Asking what you carry…"
 
 ## The purse by a quiet `info`, `after` seconds from now: MMapper's quiet reads wait while a trade operation runs (QuietRead.allowed()),
 ## so after a deal the read comes when it has finished.

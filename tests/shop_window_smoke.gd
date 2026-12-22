@@ -618,6 +618,16 @@ func check_yours() -> void:
 	check(shop.yours_controls.is_empty() and (shop.yours_rows.get_child(0) as Label).text == "Asking what you carry…",
 		"before a listing, Yours says so")
 	check(shop.sell_ticked.disabled, "and Sell is off")
+	var cut: Dictionary = {"owner": "you", "peek": false, "complete": false,
+		"items": [{"name": "a great helm", "count": 1, "condition": null, "flags": []}]}
+	var asked: int = link.sent.size()
+	feed("MMapper.Char.Inventory", cut)
+	check(link.sent.slice(asked) == ["inventory"] and (shop.yours_rows.get_child(0) as Label).text == "Asking what you carry…",
+		"a list cut at the pager is asked for once more: %s" % [link.sent.slice(asked)])
+	feed("MMapper.Char.Inventory", cut)
+	check(link.sent.size() == asked + 1 and shop.yours_controls.is_empty()
+		and (shop.yours_rows.get_child(0) as Label).text.begins_with("Only part of what you carry was listed."),
+		"cut again, Yours says so and asks no more: %s" % (shop.yours_rows.get_child(0) as Label).text)
 	# What is carried: namesakes numbered, a stack, an unknown thing.
 	carry(["a great helm", {"name": "a lembas wafer", "count": 2, "condition": null, "flags": []}, "a pot helm",
 		"a long sword", "a zxqv of thrumbling"])

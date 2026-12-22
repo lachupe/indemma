@@ -37,6 +37,7 @@ signal equipment_changed(items: Array)
 ## MMapper.Char.Inventory for the player arrived: every item, shaped as in equipment_changed
 ## without slot and label.
 signal inventory_changed(items: Array)
+signal inventory_cut
 ## MMapper.Char.Container arrived: `key` is "keyword|where" (see container_key()), and
 ## `listing` has keyword, where (empty when unknown), closed and items.
 signal container_changed(key: String, listing: Dictionary)
@@ -78,7 +79,10 @@ var inventory_received: int = 0
 var containers_received: int = 0
 var events_received: int = 0
 
+var classifier: ItemClassifier = null
+
 var _link: MumeLink = null
+var _doubted: Dictionary = {}
 
 func listen(link: MumeLink) -> void:
 	if _link == link:
@@ -125,6 +129,7 @@ func on_inventory(payload: Dictionary) -> void:
 		show_peek(_text(payload.get("owner")), items)
 		return
 	if Protocol.cut_short(payload):
+		inventory_cut.emit()
 		return
 	inventory = items
 	inventory_known = true
@@ -144,8 +149,9 @@ func on_container(payload: Dictionary) -> void:
 		if payload.has(field):
 			listing[field] = payload[field]
 	var key: String = str(payload.target) if payload.has("target") else container_key(keyword, where)
-	if Protocol.cut_short(payload) and containers.has(key):
+	if Protocol.cut_short(payload) and containers.has(key) and not _doubted.has(key):
 		return
+	_doubted.erase(key)
 	_keep(containers, key, listing, CONTAINERS_KEPT)
 	containers_received += 1
 	container_changed.emit(key, listing)
@@ -153,7 +159,15 @@ func on_container(payload: Dictionary) -> void:
 func on_item(event: Dictionary) -> void:
 	last_event = event
 	events_received += 1
+	if str(event.get("action", "")) != "refused":
+		doubt_containers(_text(event.get("item")), _text(event.get("container")))
 	item_event.emit(event)
+
+func doubt_containers(item: String, container_name: String) -> void:
+	var moved: bool = classifier == null or bool(classifier.classify(item).container)
+	for key: String in containers:
+		if moved or classifier.answers(container_name, str(containers[key]["keyword"])):
+			_doubted[key] = true
 
 ## The link went away: nothing observed outlives it.
 func forget() -> void:
@@ -162,6 +176,7 @@ func forget() -> void:
 	equipment_known = false
 	inventory_known = false
 	containers.clear()
+	_doubted.clear()
 	others.clear()
 	last_event = {}
 

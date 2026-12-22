@@ -4497,7 +4497,7 @@ A character-select screen subscribes to `MMapper.Account`, sends `list` itself w
 
 ## 36. Quiet commands
 
-Added 2026-10-02 (`src/parser/QuietCapture.*`, `src/frontend/TradeOperations.*`).
+Added 2026-10-02 (indemma-libs: `mumetext/QuietCapture.*`, `mumeproto/CommandRunner.*`).
 
 Some things MUME says only in answer to a command: the practice table (`prac`), the figures of
 `stat` and `info`. A frontend that wants them without the player asking sends the command as a
@@ -4682,7 +4682,7 @@ and the runner the way it does.
 ### 36.7 Which commands
 
 A hidden command that acted would be an action the player never saw. So MMapper lets through only
-the commands of one table (`g_quietWords`, `src/parser/QuietCapture.cpp`; `quietCommandAllowed()`),
+the commands of one table (`g_quietWords`, indemma-libs `mumetext/QuietCapture.cpp`; `quietCommandAllowed()`),
 by MUME's help as read on 2026-10-02 (below) commands that read and change nothing:
 
 | Command | Accepted spellings | Arguments | What it reads |
@@ -4711,7 +4711,7 @@ by MUME's help as read on 2026-10-02 (below) commands that read and change nothi
   these words only, never against MUME's whole command list, which it does not know.
 - **What was read.** The spellings and the shortest forms are from
   https://mume.org/help/commands. What each command does is from its own page,
-  `https://mume.org/help/<word>`, read on 2026-10-02 for twelve of the thirteen: `practice`,
+  `https://mume.org/help/<word>`, read on 2026-10-02 for these twelve: `practice`,
   `score`, `info`, `stat`, `equipment`, `time`, `who`, `trophy`, `exits`, `examine`, `look` and
   `list`; each says the command only shows something, with the two exceptions the table names
   (`practice <skill>`, `score report`). **`inventory` has no page of its own**: what its address
