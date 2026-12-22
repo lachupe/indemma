@@ -61,3 +61,7 @@ Blockers / unverified: nothing seen in a running game yet
 ## Note 2026-12-22
 
 Capture rooms: 117063
+
+## Note 2026-12-22
+
+2026-12-22: fresh review on 5455abf53b: FIX FIRST. Thicket sides (side_draw.gd leaves()) are drawn at saturation 1.0, so the brown twigs would turn green there (<storage>/topics/vegetation-1221/review-fix1414.md). Gate stopped, correction under way.
