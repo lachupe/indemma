@@ -349,7 +349,8 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 				view.set_meta(HouseDoor.LEAF, str(part[3]))
 			if part.size() > 5:
 				view.set_meta(HouseDoor.AXIS, part[4])
-				view.set_meta(HouseDoor.OUT, (seat.basis * (part[5] as Vector3)).normalized())
+				var out: Vector3 = part[5]
+				view.set_meta(HouseDoor.OUT, (seat.basis * out).normalized())
 			if not plan.is_empty():
 				DrawReach.cast(view)
 				view.set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(anchor_id))
@@ -413,17 +414,20 @@ func adopt_ways(catalogue: MapCatalogue, covered: Array[Vector3i], anchor: Vecto
 		var nearest := -1
 		var reach := INF
 		for at: int in ways.size():
-			var way: Array = ways[at]
-			var gap := (piece.position - offset((way[0] as Vector3i) - anchor)).length()
-			if RectIndex.side_normal(int(way[1])).dot(out) > 0.9 and gap < reach:
+			var cell: Vector3i = ways[at][0]
+			var side := TypedRead.int_val(ways[at][1])
+			var gap := (piece.position - offset(cell - anchor)).length()
+			if RectIndex.side_normal(side).dot(out) > 0.9 and gap < reach:
 				nearest = at
 				reach = gap
 		if nearest >= 0:
-			own.get_or_add(nearest, []).append(piece)
+			var held: Array = own.get_or_add(nearest, [])
+			held.append(piece)
 	for at: int in own:
 		var leaves: Array[MeshInstance3D] = []
 		leaves.assign(own[at])
-		HouseDoor.adopt_leaves(catalogue, self, str(ways[at][2]), BakedRooms.SIDES[(int(ways[at][1]) + 2) % 4], drop_piece, leaves)
+		var into: String = BakedRooms.SIDES[(TypedRead.int_val(ways[at][1]) + 2) % 4]
+		HouseDoor.adopt_leaves(catalogue, self, TypedRead.text_of(ways[at][2]), into, drop_piece, leaves)
 
 func drop_piece(piece: MeshInstance3D) -> void:
 	var at: int = pieces.find(piece)

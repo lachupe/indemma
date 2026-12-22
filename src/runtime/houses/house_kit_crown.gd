@@ -904,7 +904,10 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 
 static func portal_leaf(icon: PortalIcon, src: Dictionary, piece: Dictionary, size: Vector3, pose: Transform3D) -> void:
 	for part: Array in leaf_parts(src, piece, size, pose):
-		var leaf := icon.add_piece(part[0], part[1], part[2], "HouseKitDoor")
+		var mesh: Mesh = part[0]
+		var hung: Transform3D = part[1]
+		var material: Material = part[2]
+		var leaf := icon.add_piece(mesh, hung, material, "HouseKitDoor")
 		leaf.set_meta(HouseDoor.LEAF, part[3])
 		leaf.set_meta(HouseDoor.AXIS, part[4])
 
