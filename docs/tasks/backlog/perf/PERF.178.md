@@ -70,3 +70,7 @@ Implemented: rooms, crowns, forest band and ground cover; `DialLevels`, `ChunkLe
 Validation: Python checks and gdlint only (facts, dial classes, file sizes, tiers); no smoke and no gate has run
 Next action: the gate, then the same-camera comparison with `--dial-levels=on|off`
 Blockers / unverified: everything in the engine; the triangle numbers are calculated
+
+## Note 2026-12-22
+
+2026-12-22: repaired after review and merged with main, 7235ea9c105b09794b04bdbc437cbdba44e3ed35. Second fresh review: ready for its first run. Handed over for the combined gate; landing waits for the measurement of cost and gain.
