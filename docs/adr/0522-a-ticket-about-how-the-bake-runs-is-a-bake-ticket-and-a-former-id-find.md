@@ -28,7 +28,8 @@ know stops every ticket command of their checkout ("invalid task metadata").
 5. A former id finds the ticket that holds it now, everywhere: commands, `Fixes:` and `Root:` trailers, "Covered by" lines, plans, the
    board and its events. A live id wins, and an id two records claim finds nothing.
 6. One file owns the kinds and the id pattern, tools/ticket_ids.py. No other tool or test keeps a list.
-7. A checkout that meets a kind it does not know leaves those tickets out and says so once. It refuses nothing.
+7. A checkout leaves out a ticket whose kind, id prefix and folder are all unknown to it, and `check` and the board count them. An
+   unknown kind beside a known prefix or folder is a damaged record and is refused.
 
 ## Why
 Resolving old ids in one place spares every branch, commit and document a change at the moment of a rename.

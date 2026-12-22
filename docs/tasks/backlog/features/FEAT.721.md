@@ -37,7 +37,8 @@ Fact and owner: no registry fact (process tool); the owner is tools/ticket_ids.p
 - `rename` publishes one commit or nothing; its dry run writes and reserves nothing and shows each line.
 - Quotes, dated lines, decisions and finished tickets keep the old id.
 - A BAKE ticket closes on its measured number or its named check, else says what is missing.
-- A record of an unknown kind stops no command.
+- A ticket of a kind added later stops no command and is counted; a damaged record is refused.
+- After any failure or interrupt of a rename the records copy is as it was.
 
 ## Validation
 
