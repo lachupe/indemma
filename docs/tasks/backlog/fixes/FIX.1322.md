@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "tests/test_shared_statics.py"
 deep_check: "The fast tier in one shared runner"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/1322-rules-mode-1222"
 worktree: "mume3d-f1310"
 assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1310", "branch": "fix/1322-rules-mode-1222", "started": "2026-12-22T02:37:15Z"}
