@@ -130,11 +130,12 @@ static func attach(holder: Node3D, laid: Array[String], extent: AABB, room: MapR
 		energy *= UNDERGROUND_ENERGY_SCALE
 	add_prop_lamp(holder, at + Vector3.UP * 0.12, spec["color"] as Color, energy, float(spec["range"]), float(spec["attenuation"]), night_only)
 
-static func attach_porch(parent: Node3D, at: Vector3) -> void:
+static func attach_porch(parent: Node3D, at: Vector3) -> MeshInstance3D:
 	if parent == null:
-		return
-	add_glow_orb(parent, at, 0.11, COLOR_PORCH, true, 1.0)
+		return null
+	var orb := add_glow_orb(parent, at, 0.11, COLOR_PORCH, true, 1.0)
 	add_prop_lamp(parent, at + Vector3.DOWN * 0.1, COLOR_PORCH, 1.8, 9.5, 1.65, true)
+	return orb
 
 static func warm_drawn() -> Array[Dictionary]:
 	var holder := Node3D.new()

@@ -111,6 +111,7 @@ var labels: Array[String] = []
 var faded: bool = false
 var taken_inside: bool = false
 var window_panes: MultiMeshInstance3D = null
+var glows: Array[MeshInstance3D] = []
 var roof_facts: Dictionary = {}
 
 func build(cluster: Dictionary, look: Dictionary) -> void:
@@ -434,6 +435,8 @@ func dress_windows(seat: Transform3D) -> void:
 	show_windows()
 
 func show_windows() -> void:
+	for glow: MeshInstance3D in glows:
+		glow.visible = not taken_inside and not faded
 	if window_panes != null:
 		if window_panes.material_override is ShaderMaterial and (window_panes.material_override as ShaderMaterial).shader == HouseKitCrown.WINDOW_SHADER:
 			window_panes.visible = not taken_inside

@@ -151,7 +151,7 @@ static func ground_windows(plan: Dictionary, offset: Array) -> Dictionary:
 		var outward := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(TypedRead.num(item, "yaw"))).round()
 		var along := local.dot(Vector3.UP.cross(outward))
 		var extent := Vector2(TypedRead.num_of(size[0]), TypedRead.num_of(size[1]))
-		if absf(local.dot(outward) - Grid.SIZE * 0.5) > 0.5 or absf(along) + extent.x * 0.5 >= Grid.SIZE * 0.5:
+		if absf(local.dot(outward) - Grid.SIZE * 0.5) > 1.0 or absf(along) + extent.x * 0.5 >= Grid.SIZE * 0.5:
 			continue
 		if extent.x <= 0.0 or extent.y <= 0.0:
 			continue
@@ -189,6 +189,8 @@ func resolve(candidates: Dictionary) -> Dictionary:
 			var finish := TypedRead.dict(plan, "finish").merged(lining, true)
 			var offsets := TypedRead.arr(plan, "offsets")
 			if offsets.size() == members.size():
+				finish["plan"] = plan
+				finish["offset"] = offsets[members.find(room)]
 				finish["windows"] = ground_windows(plan, TypedRead.arr_of(offsets[members.find(room)]))
 			finishes[room] = finish
 			if height > 0.0:

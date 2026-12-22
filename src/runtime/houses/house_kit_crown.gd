@@ -13,6 +13,7 @@ const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_re
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.webp"
 const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
+const GOLDEN: float = 0.6180339887498949
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -166,10 +167,12 @@ static func material_for(kind: String, painted: String = "", shader: Shader = RE
 			mat.set_shader_parameter("tint", tint)
 			mat.set_shader_parameter("rough", _as_float(entry.get("rough", 0.9), 0.9))
 			mat.set_shader_parameter("bump", _as_float(entry.get("bump", 1.0), 1.0))
-			mat.set_shader_parameter("painted_coat", 0.72 if not painted.is_empty() else 0.0)
+			mat.set_shader_parameter("painted_coat", _as_float(entry.get("coat")) if not painted.is_empty() else 0.0)
 			return mat
+	if entry.has("picture"):
+		return MaterialLibrary.textured(kind, load(str(entry["picture"])) as Texture2D)
 	var col_str: String = painted if not painted.is_empty() else str(entry.get("colour", entry.get("tint", "8a857c")))
-	return MaterialLibrary.standard(Color(col_str))
+	return MaterialLibrary.standard(Color(col_str), _as_float(entry.get("rough", 1.0), 1.0), 0, _as_float(entry.get("metal", 0.0)))
 
 
 static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw: bool) -> void:
@@ -343,6 +346,29 @@ static func _append_box(tool: SurfaceTool, size: Vector3, xform: Transform3D) ->
 	_emit_quad(tool, c0, c1, c5, c4, -ny)
 
 
+static func storey_shade(shade: Array, y: float) -> Color:
+	var up := fposmod(y + 0.001, Grid.LEVEL_HEIGHT) / Grid.LEVEL_HEIGHT
+	var tone := lerpf(_as_float(shade[0]), _as_float(shade[1]), up)
+	return Color(tone, tone, tone)
+
+
+static func _append_shaded(tool: SurfaceTool, size: Vector3, pose: Transform3D, shade: Array) -> void:
+	var half := size * 0.5
+	for axis: int in 3:
+		for hand: float in [-1.0, 1.0]:
+			var out := Vector3.ZERO
+			out[axis] = hand
+			var u := Vector3.ZERO
+			u[(axis + 1) % 3] = 1.0
+			var v := out.cross(u)
+			for corner: Vector2 in [Vector2(-1, -1), Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+				var at := pose * ((out + u * corner.x + v * corner.y) * half)
+				tool.set_color(storey_shade(shade, at.y))
+				tool.set_normal((pose.basis * out).normalized())
+				tool.add_vertex(at)
+	tool.set_color(Color.WHITE)
+
+
 static func _pane_mesh() -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -435,9 +461,14 @@ static func owned_in(room_ids: PackedStringArray) -> PackedStringArray:
 	return out
 
 
+static func shade_of(house: String) -> float:
+	var spread := TypedRead.num(TypedRead.dict(_spec_doc(), "variation"), "house")
+	return spread * (2.0 * fposmod(house.hash() * GOLDEN, 1.0) - 1.0)
+
+
 static func _crown_material(kind: String, colour: String) -> Material:
 	var mat := material_for(kind, colour)
-	if kind in ["shingle", "thatch", "slate", "ridge"] and mat is ShaderMaterial:
+	if TypedRead.flag(TypedRead.dict(TypedRead.dict(_spec_doc(), "materials"), kind), "courses") and mat is ShaderMaterial:
 		(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
 	return mat
 
@@ -446,24 +477,205 @@ static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: St
 	if kind == "box" and part in ["thatch_eave", "thatch_ridge", "ridge"]:
 		_roof_cap(tool, sz, xform, part != "ridge")
 	elif kind == "box":
-		_append_box(tool, sz, xform)
+		var shades := TypedRead.dict(_spec_doc(), "shades")
+		if shades.has(part):
+			_append_shaded(tool, sz, xform, TypedRead.arr(shades, part))
+		else:
+			_append_box(tool, sz, xform)
 	elif kind == "hull":
 		_append_hull(tool, p.get("points"), p.get("faces"), xform)
 	else:
 		_append_primitive(tool, _primitive_mesh(p, sz), xform)
 
 
-static func _append_crown(src: Dictionary, shift: Vector3, builders: Dictionary[String, SurfaceTool],
-		key_mats: Dictionary[String, Material], pane_xforms: Array[Transform3D],
-		pane_data: Array[Color], rng: RandomNumberGenerator) -> void:
-	var placements_v: Variant = src.get("placements")
-	if not placements_v is Array:
-		return
-	var placements: Array = placements_v
-	for item: Variant in placements:
-		if not item is Dictionary:
-			continue
-		var p: Dictionary = item
+class Pour:
+	extends RefCounted
+
+	var tools: Dictionary[String, SurfaceTool] = {}
+	var plain: Dictionary[String, SurfaceTool] = {}
+	var middle: Dictionary[String, SurfaceTool] = {}
+	var far: Dictionary[String, SurfaceTool] = {}
+	var parts: Dictionary[String, Array] = {}
+	var materials: Dictionary[String, Material] = {}
+	var waits := PackedStringArray()
+	var lanterns := PackedVector3Array()
+	var only_shown: bool = false
+
+	func _init(shown: bool = false) -> void:
+		only_shown = shown
+
+	func key_of(kind: String, colour: String) -> String:
+		var key := kind + "|" + colour
+		if not materials.has(key):
+			materials[key] = HouseKitCrown._crown_material(kind, colour)
+		return key
+
+	func tool_of(kind: String, colour: String, held: Dictionary[String, SurfaceTool] = tools) -> SurfaceTool:
+		var key := key_of(kind, colour)
+		if not held.has(key):
+			var tool := SurfaceTool.new()
+			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+			tool.set_uv2(Vector2.ZERO)
+			tool.set_color(Color.WHITE)
+			held[key] = tool
+		return held[key]
+
+	func lay(laid: HouseKitParts.Laid) -> void:
+		var key := key_of(laid.material, laid.colour)
+		if not parts.has(key):
+			parts[key] = []
+		parts[key].append(laid)
+
+	func mesh_of(key: String) -> ArrayMesh:
+		var mesh: ArrayMesh
+		if tools.has(key) and not (parts.has(key) or plain.has(key) or middle.has(key) or far.has(key)):
+			mesh = GpuReadback.shown(tools[key]) if only_shown else GpuReadback.made(tools[key])
+		else:
+			mesh = Sheet.new().made(self, key)
+		ModelMeshes.mark(mesh, waits)
+		return mesh
+
+	func nodes() -> Array[MeshInstance3D]:
+		var made: Array[MeshInstance3D] = []
+		for key: String in materials:
+			var mesh := mesh_of(key)
+			if mesh.get_surface_count() == 0:
+				continue
+			var node := MeshInstance3D.new()
+			node.mesh = mesh
+			node.material_override = materials[key]
+			node.set_meta("opaque_material", materials[key])
+			DrawReach.cast(node)
+			made.append(node)
+		return made
+
+
+class Sheet:
+	extends RefCounted
+
+	const MIDDLE_ERROR: float = 0.02
+	const FAR_ERROR: float = 0.045
+
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var coords := PackedVector2Array()
+	var marks := PackedVector2Array()
+	var tones := PackedColorArray()
+
+	func boxes(held: Dictionary[String, SurfaceTool], key: String) -> PackedInt32Array:
+		var from := vertices.size()
+		if held.has(key):
+			var arrays: Array = held[key].commit_to_arrays()
+			if arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+				var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var facing: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+				var courses: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+				var painted: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+				vertices.append_array(points)
+				normals.append_array(facing)
+				marks.append_array(courses)
+				coords.resize(vertices.size())
+				tones.append_array(painted)
+		return PackedInt32Array(range(from, vertices.size()))
+
+	static func drawable(index: PackedInt32Array) -> PackedInt32Array:
+		return PackedInt32Array([0, 0, 0]) if index.is_empty() else index
+
+	func made(pour: Pour, key: String) -> ArrayMesh:
+		var near := boxes(pour.tools, key)
+		var middle := near.duplicate()
+		var far := near.duplicate()
+		var held: Array = pour.parts.get(key, [])
+		for laid: HouseKitParts.Laid in held:
+			var from := vertices.size()
+			vertices.append_array(laid.vertices)
+			normals.append_array(laid.normals)
+			coords.append_array(laid.coords)
+			tones.append_array(laid.tones)
+			for at: int in laid.index:
+				near.append(from + at)
+			for at: int in laid.bold:
+				middle.append(from + at)
+				if laid.alone:
+					far.append(from + at)
+		marks.resize(vertices.size())
+		var simple := boxes(pour.plain, key)
+		middle.append_array(simple)
+		middle.append_array(boxes(pour.middle, key))
+		far.append_array(simple)
+		far.append_array(boxes(pour.far, key))
+		if vertices.is_empty():
+			return ArrayMesh.new()
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		arrays[Mesh.ARRAY_TEX_UV] = coords
+		arrays[Mesh.ARRAY_TEX_UV2] = marks
+		arrays[Mesh.ARRAY_COLOR] = tones
+		arrays[Mesh.ARRAY_INDEX] = drawable(near)
+		var mesh := ArrayMesh.new()
+		var levels := {MIDDLE_ERROR: drawable(middle), FAR_ERROR: drawable(far)}
+		if pour.only_shown:
+			GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
+		else:
+			GpuReadback.add_surface(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
+		return mesh
+
+
+class Panes:
+	extends RefCounted
+
+	var poses: Array[Transform3D] = []
+	var data: Array[Color] = []
+	var rng := RandomNumberGenerator.new()
+	var all_lit: bool = false
+
+	func _init(name: String, lit: bool) -> void:
+		rng.seed = (name + "|kitwin").hash()
+		all_lit = lit
+
+	func add(pose: Transform3D) -> void:
+		poses.append(pose)
+		var lit := 1.0 if all_lit or rng.randf() <= 0.85 else 0.0
+		data.append(Color(lit, rng.randf(), 0.0, 0.0))
+
+	func node() -> MultiMeshInstance3D:
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.use_custom_data = true
+		batch.mesh = HouseKitCrown._pane_mesh()
+		batch.instance_count = poses.size()
+		var rows := PackedFloat32Array()
+		for i: int in poses.size():
+			var pose := poses[i]
+			var seen := data[i]
+			var b := pose.basis
+			rows.append_array(PackedFloat32Array([
+				b.x.x, b.y.x, b.z.x, pose.origin.x,
+				b.x.y, b.y.y, b.z.y, pose.origin.y,
+				b.x.z, b.y.z, b.z.z, pose.origin.z,
+				seen.r, seen.g, seen.b, seen.a]))
+		batch.buffer = rows
+		var view := MultiMeshInstance3D.new()
+		view.name = "HouseKitWindowPanes"
+		view.multimesh = batch
+		view.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
+		return view
+
+
+static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour, panes: Panes, icon: PortalIcon = null) -> void:
+	var placements := TypedRead.arr(src, "placements")
+	var filled := HouseKitParts.fill(src)
+	body.waits.append_array(filled.waits)
+	foot.waits.append_array(filled.waits)
+	for at: Vector3 in filled.lanterns:
+		body.lanterns.append(at + shift)
+	for laid: HouseKitParts.Laid in filled.laid:
+		laid.vertices = Transform3D(Basis.IDENTITY, shift) * laid.vertices
+		body.lay(laid)
+	for at: int in placements.size():
+		var p := TypedRead.dict_of(placements[at])
 		var sz: Vector3 = _as_vec3(p.get("size"))
 		var kind: String = str(p.get("shape", "box"))
 		if kind != "hull" and (sz.x <= 0.001 or sz.y <= 0.001 or sz.z <= 0.001):
@@ -475,34 +687,52 @@ static func _append_crown(src: Dictionary, shift: Vector3, builders: Dictionary[
 			deg_to_rad(_as_float(p.get("roll", 0.0))),
 		)
 		var pos: Vector3 = _as_vec3(p.get("origin")) + shift
-		var mat_name: String = str(p.get("material", "plaster"))
-		if part == "mid_rail" and mat_name == "plaster":
-			mat_name = "timber"
-		if part == "window_pane" or part == "blind_glass" or mat_name == "glass":
-			var scale_v := Vector3(maxf(sz.x, 0.08), maxf(sz.y, 0.08), maxf(sz.z, 0.08))
-			var basis := Basis.from_euler(rot) * Basis.from_scale(scale_v)
-			pane_xforms.append(Transform3D(basis, pos))
-			var lit: float = 1.0 if rng.randf() <= 0.85 else 0.0
-			pane_data.append(Color(lit, rng.randf(), 0.0, 0.0))
+		if part == "door_leaf" and icon != null:
+			portal_leaf(icon, src, p, sz, Transform3D(Basis.from_euler(rot), pos))
 			continue
-		var colour: String = str(p.get("colour", ""))
-		var mkey: String = mat_name + "|" + colour
-		var tool: SurfaceTool
-		if builders.has(mkey):
-			tool = builders[mkey]
-		else:
-			tool = SurfaceTool.new()
-			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-			tool.set_uv2(Vector2.ZERO)
-			builders[mkey] = tool
-			key_mats[mkey] = _crown_material(mat_name, colour)
-		var xform := Transform3D(Basis.from_euler(rot), pos)
-		_emit_piece(tool, p, part, kind, sz, xform)
+		var mat_name: String = str(p.get("material", "plaster"))
+		if HouseKitParts.is_pane(p):
+			if filled.panes.has(at):
+				panes.add(Transform3D(Basis.IDENTITY, shift) * filled.panes[at])
+				continue
+			var scale_v := Vector3(maxf(sz.x, 0.08), maxf(sz.y, 0.08), maxf(sz.z, 0.08))
+			panes.add(Transform3D(Basis.from_euler(rot) * Basis.from_scale(scale_v), pos))
+			continue
+		var pour := foot if part == "plinth" else body
+		var held := pour.tools
+		var colour := str(p.get("colour", ""))
+		var pose := Transform3D(Basis.from_euler(rot), pos)
+		if filled.taken.has(at):
+			if filled.taken[at] == HouseKitParts.Level.RELIEF:
+				_append_relief(pour.tool_of(mat_name, colour, pour.middle), sz, pose, true)
+				_append_relief(pour.tool_of(mat_name, colour, pour.far), sz, pose, false)
+				continue
+			held = pour.far if filled.taken[at] == HouseKitParts.Level.FAR else pour.plain
+		_emit_piece(pour.tool_of(mat_name, colour, held), p, part, kind, sz, pose)
+
+
+static func _append_relief(tool: SurfaceTool, size: Vector3, pose: Transform3D, sides: bool) -> void:
+	var half := size * 0.5
+	var back := -half.z if sides else half.z
+	var corners: Array[Vector3] = []
+	for at: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		corners.append(pose * Vector3(at.x * half.x, at.y * half.y, half.z))
+	_emit_quad(tool, corners[0], corners[1], corners[2], corners[3], pose.basis.z.normalized())
+	if not sides:
+		return
+	var deep := pose.basis.z * (back - half.z)
+	var upright := size.y > size.x
+	for i: int in ([1, 3] if upright else [0, 2]):
+		var a := corners[i]
+		var b := corners[(i + 1) % 4]
+		var facing := (pose.basis.x if upright else -pose.basis.y) * (1.0 if i < 2 else -1.0)
+		_emit_quad(tool, a + deep, b + deep, b, a, facing.normalized())
 
 
 static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB]) -> Dictionary:
 	var skin := crown.duplicate()
 	var pieces: Array = []
+	var broken: Dictionary[String, bool] = {}
 	for piece: Dictionary in TypedRead.arr(crown, "placements"):
 		if TypedRead.flag(piece, "ground") and not openings.is_empty():
 			var size := _as_vec3(piece.get("size"))
@@ -510,9 +740,11 @@ static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB
 			var centre := _as_vec3(piece.get("origin")) + Vector3.UP * Grid.LEVEL_HEIGHT
 			var box := Transform3D(turn, centre) * AABB(-size * 0.5, size)
 			if openings.any(func(gap: AABB) -> bool: return gap.intersects(box)):
+				broken[TypedRead.text(piece, "key").get_base_dir()] = true
 				continue
 		pieces.append(piece)
-	skin["placements"] = pieces
+	skin["placements"] = pieces.filter(func(piece: Dictionary) -> bool:
+		return TypedRead.text(piece, "shape") != "anchor" or not broken.has(TypedRead.text(piece, "key").get_base_dir()))
 	return {"crown": skin, "shift": offset + Vector3.UP * Grid.LEVEL_HEIGHT}
 
 
@@ -595,16 +827,44 @@ static func _vertical_span(p: Dictionary, origin: Vector3) -> Vector2:
 	return Vector2(origin.y - size.y * 0.5, origin.y + size.y * 0.5)
 
 
+static func frame_of(finish: Dictionary, room: String, side: String) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict(TypedRead.dict(TypedRead.dict(finish, "plan"), "frames"), room), side)
+
+
+static func frame_out(finish: Dictionary, room: String, side: String) -> float:
+	return TypedRead.num(frame_of(finish, room, side), "out")
+
+
+static func ground_frame(finish: Dictionary, room: String, side: String, window: Dictionary) -> Array:
+	var plan := TypedRead.dict(finish, "plan")
+	var frame := frame_of(finish, room, side)
+	var planned := TypedRead.arr(frame, "way")
+	var way: Array = [] if window.is_empty() else TypedRead.arr(window, "at") + [window.get("width"), window.get("height")]
+	if frame.is_empty() or way.size() != planned.size():
+		return []
+	for i: int in way.size():
+		if absf(TypedRead.num_of(way[i]) - TypedRead.num_of(planned[i])) > 0.01:
+			return []
+	var ground := TypedRead.arr(plan, "miniature_ground")
+	return TypedRead.arr(frame, "rows").map(func(at: Variant) -> Dictionary: return TypedRead.dict_of(ground[_as_int(at)]))
+
+
+static func stand_frame(holder: Node3D, finish: Dictionary, rows: Array, centre: Vector3) -> void:
+	var offset := TypedRead.arr(finish, "offset")
+	var pour := Pour.new(true)
+	var shift := centre - Vector3(_as_float(offset[0]), 0.0, -_as_float(offset[1])) * Grid.SIZE
+	_append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false))
+	for node: MeshInstance3D in pour.nodes():
+		node.name = "GroundFrame"
+		holder.add_child(node)
+
+
 static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictionary]) -> bool:
 	var holder := Node3D.new()
 	holder.name = "HouseKitCrown"
 	roof.add_child(holder)
-	var builders: Dictionary[String, SurfaceTool] = {}
-	var key_mats: Dictionary[String, Material] = {}
-	var pane_xforms: Array[Transform3D] = []
-	var pane_data: Array[Color] = []
-	var rng := RandomNumberGenerator.new()
-	rng.seed = (anchor_id + "|kitwin").hash()
+	var pour := Pour.new(true)
+	var panes := Panes.new(anchor_id, false)
 	var is_old: bool = false
 	var wall_top: float = 0.0
 	var grounded: bool = false
@@ -624,51 +884,24 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 			var part: String = str(piece.get("part", ""))
 			if part in ["wall", "wall_half", "base_course"]:
 				wall_top = maxf(wall_top, _vertical_span(piece, _as_vec3(piece.get("origin")) + shift).y)
-		_append_crown(src, shift, builders, key_mats, pane_xforms, pane_data, rng)
+		_append_plan(src, shift, pour, pour, panes)
 	var bounds := AABB()
 	var first: bool = true
-	for mkey: String in builders.keys():
-		var tool: SurfaceTool = builders[mkey]
-		var mesh: ArrayMesh = GpuReadback.made(tool)
-		if mesh.get_surface_count() == 0:
-			continue
-		var mat: Material = key_mats[mkey]
-		var node := MeshInstance3D.new()
-		node.mesh = mesh
-		node.material_override = mat
-		node.set_meta("opaque_material", mat)
+	for node: MeshInstance3D in pour.nodes():
 		if is_old:
 			node.set_instance_shader_parameter("house_age", 0.55)
-		DrawReach.cast(node)
+		node.set_instance_shader_parameter("house_shade", shade_of(anchor_id))
 		holder.add_child(node)
 		var b: AABB = node.get_aabb()
 		bounds = b if first else bounds.merge(b)
 		first = false
 		roof.pieces.append(node)
 		roof.labels.append("HouseKitCrown")
-	if not pane_xforms.is_empty():
-		var batch := MultiMesh.new()
-		batch.transform_format = MultiMesh.TRANSFORM_3D
-		batch.use_custom_data = true
-		batch.mesh = _pane_mesh()
-		batch.instance_count = pane_xforms.size()
-		var rows := PackedFloat32Array()
-		for i: int in range(pane_xforms.size()):
-			var pose := pane_xforms[i]
-			var data := pane_data[i]
-			var b := pose.basis
-			rows.append_array(PackedFloat32Array([
-				b.x.x, b.y.x, b.z.x, pose.origin.x,
-				b.x.y, b.y.y, b.z.y, pose.origin.y,
-				b.x.z, b.y.z, b.z.z, pose.origin.z,
-				data.r, data.g, data.b, data.a]))
-		batch.buffer = rows
-		var panes := MultiMeshInstance3D.new()
-		panes.name = "HouseKitWindowPanes"
-		panes.multimesh = batch
-		panes.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
-		holder.add_child(panes)
-		roof.window_panes = panes
+	for at: Vector3 in pour.lanterns:
+		roof.glows.append(PropLights.attach_porch(holder, at))
+	if not panes.poses.is_empty():
+		roof.window_panes = panes.node()
+		holder.add_child(roof.window_panes)
 	roof.extent = bounds
 	if wall_top > 0.0:
 		roof.base = wall_top
@@ -688,63 +921,29 @@ static func portal_leaf(icon: PortalIcon, src: Dictionary, piece: Dictionary, si
 	for i: int in count:
 		var pivot := hinge if i == 0 else hinge + across * size.x
 		var centre := pose.origin + across * size.x * ((float(i) + 0.5) / count - 0.5)
-		var tool := SurfaceTool.new()
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		_append_box(tool, Vector3(size.x / count, size.y, size.z), Transform3D(pose.basis, centre - pivot))
-		var leaf := icon.add_piece(GpuReadback.made(tool), Transform3D(Basis.IDENTITY, pivot), material, "HouseKitDoor")
+		var leaf := icon.add_piece(_leaf_mesh(src, piece, Vector3(size.x / count, size.y, size.z), (axis > 0.0) == (i == 0),
+			Transform3D(pose.basis, centre - pivot)), Transform3D(Basis.IDENTITY, pivot), material, "HouseKitDoor")
 		leaf.set_meta(HouseDoor.LEAF, piece["key"])
 		leaf.set_meta(HouseDoor.AXIS, Vector3.UP * (axis if i == 0 else -axis))
 
 
-static func _append_portal_crown(icon: PortalIcon, src: Dictionary, body_builders: Dictionary[String, SurfaceTool],
-		foot_builders: Dictionary[String, SurfaceTool], key_mats: Dictionary[String, Material],
-		pane_xforms: Array[Transform3D], pane_data: Array[Color], rng: RandomNumberGenerator) -> void:
-	var placements_v: Variant = src.get("placements")
-	if not placements_v is Array:
-		return
-	var placements: Array = placements_v
-	for item: Variant in placements:
-		if not item is Dictionary:
-			continue
-		var p: Dictionary = item
-		var sz: Vector3 = _as_vec3(p.get("size"))
-		var kind: String = str(p.get("shape", "box"))
-		if kind != "hull" and (sz.x <= 0.001 or sz.y <= 0.001 or sz.z <= 0.001):
-			continue
-		var part: String = str(p.get("part", ""))
-		var rot := Vector3(
-			deg_to_rad(_as_float(p.get("pitch", 0.0))),
-			deg_to_rad(_as_float(p.get("yaw", 0.0))),
-			deg_to_rad(_as_float(p.get("roll", 0.0))),
-		)
-		var pos: Vector3 = _as_vec3(p.get("origin"))
-		if part == "door_leaf":
-			portal_leaf(icon, src, p, sz, Transform3D(Basis.from_euler(rot), pos))
-			continue
-		var mat_name: String = str(p.get("material", "plaster"))
-		if part == "mid_rail" and mat_name == "plaster":
-			mat_name = "timber"
-		if part == "window_pane" or part == "blind_glass" or mat_name == "glass":
-			var scale_v := Vector3(maxf(sz.x, 0.08), maxf(sz.y, 0.08), maxf(sz.z, 0.08))
-			var basis := Basis.from_euler(rot) * Basis.from_scale(scale_v)
-			pane_xforms.append(Transform3D(basis, pos))
-			pane_data.append(Color(1.0, rng.randf(), 0.0, 0.0))
-			continue
-		var colour: String = str(p.get("colour", ""))
-		var mkey: String = mat_name + "|" + colour
-		var bucket: Dictionary[String, SurfaceTool] = foot_builders if part == "plinth" else body_builders
-		var tool: SurfaceTool
-		if bucket.has(mkey):
-			tool = bucket[mkey]
-		else:
-			tool = SurfaceTool.new()
-			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-			tool.set_uv2(Vector2.ZERO)
-			bucket[mkey] = tool
-		if not key_mats.has(mkey):
-			key_mats[mkey] = _crown_material(mat_name, colour)
-		var xform := Transform3D(Basis.from_euler(rot), pos)
-		_emit_piece(tool, p, part, kind, sz, xform)
+static func _leaf_mesh(src: Dictionary, piece: Dictionary, size: Vector3, hinge_left: bool, pose: Transform3D) -> ArrayMesh:
+	var pour := Pour.new()
+	var kind := TypedRead.text(piece, "material")
+	var colour := TypedRead.text(piece, "colour")
+	KitLoad.open_scope()
+	var laid := HouseKitParts.leaf(piece, size, hinge_left, HouseKitParts.kit_of(src))
+	pour.waits = KitLoad.close_scope()
+	if laid == null:
+		_append_box(pour.tool_of(kind, colour), size, pose)
+	else:
+		laid.vertices = pose * laid.vertices
+		laid.normals = Transform3D(pose.basis, Vector3.ZERO) * laid.normals
+		laid.material = kind
+		laid.colour = colour
+		pour.lay(laid)
+		_append_box(pour.tool_of(kind, colour, pour.far), size, pose)
+	return pour.mesh_of(pour.key_of(kind, colour))
 
 
 static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, catalogue: MapCatalogue) -> bool:
@@ -776,53 +975,37 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		var row := WayRecords.side_row(icon.catalogue_of(), icon.outside_room(), TypedRead.text(icon.way_in(), "dir"))
 		if not portal_fits(src, row, space_id, icon.catalogue_of()):
 			return false
-	var body_builders: Dictionary[String, SurfaceTool] = {}
-	var foot_builders: Dictionary[String, SurfaceTool] = {}
-	var key_mats: Dictionary[String, Material] = {}
-	var pane_xforms: Array[Transform3D] = []
-	var pane_data: Array[Color] = []
-	var rng := RandomNumberGenerator.new()
-	rng.seed = (space_id + "|kitwin").hash()
-	_append_portal_crown(icon, src, body_builders, foot_builders, key_mats, pane_xforms, pane_data, rng)
-	if body_builders.is_empty():
+	var body := Pour.new()
+	var foot := Pour.new()
+	var panes := Panes.new(space_id, true)
+	_append_plan(src, Vector3.ZERO, body, foot, panes, icon)
+	if body.materials.is_empty():
 		return false
 	var is_old: bool = src.get("old", false) == true
-	for mkey: String in body_builders.keys():
-		var mesh: ArrayMesh = GpuReadback.made(body_builders[mkey])
+	for mkey: String in body.materials:
+		var mesh := body.mesh_of(mkey)
 		if mesh.get_surface_count() == 0:
 			continue
-		var node: MeshInstance3D = icon.add_piece(mesh, Transform3D.IDENTITY, key_mats[mkey], "HouseKit")
+		var node: MeshInstance3D = icon.add_piece(mesh, Transform3D.IDENTITY, body.materials[mkey], "HouseKit")
 		DrawReach.cast(node)
 		if is_old:
 			node.set_instance_shader_parameter("house_age", 0.55)
-	for mkey: String in foot_builders.keys():
-		var mesh: ArrayMesh = GpuReadback.made(foot_builders[mkey])
+	for mkey: String in foot.materials:
+		var mesh := foot.mesh_of(mkey)
 		if mesh.get_surface_count() == 0:
 			continue
 		var plinth := MeshInstance3D.new()
 		plinth.name = Placement.FOOT
 		plinth.mesh = mesh
-		plinth.material_override = key_mats[mkey]
-		plinth.set_meta("opaque_material", key_mats[mkey])
+		plinth.material_override = foot.materials[mkey]
+		plinth.set_meta("opaque_material", foot.materials[mkey])
 		plinth.set_meta("label", Placement.FOOT)
 		DrawReach.cast(plinth)
 		if is_old:
 			plinth.set_instance_shader_parameter("house_age", 0.55)
 		icon.add_child(plinth)
-	if not pane_xforms.is_empty():
-		var batch := MultiMesh.new()
-		batch.transform_format = MultiMesh.TRANSFORM_3D
-		batch.use_custom_data = true
-		batch.mesh = _pane_mesh()
-		batch.instance_count = pane_xforms.size()
-		for i: int in range(pane_xforms.size()):
-			batch.set_instance_transform(i, pane_xforms[i])
-			batch.set_instance_custom_data(i, pane_data[i])
-		var panes := MultiMeshInstance3D.new()
-		panes.name = "HouseKitWindowPanes"
-		panes.multimesh = batch
-		panes.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
-		icon.add_child(panes)
+	if not panes.poses.is_empty():
+		icon.add_child(panes.node())
 	if src.has("door_foot"):
 		icon.set_meta(DOOR_SIDE_META, TypedRead.text(src, "door_side"))
 		icon.set_meta(DOOR_FOOT_META, _as_vec3(src.get("door_foot")))
