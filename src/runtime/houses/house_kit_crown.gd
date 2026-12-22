@@ -13,6 +13,7 @@ const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_re
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.webp"
 const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
+const GOLDEN: float = 0.6180339887498949
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -456,7 +457,7 @@ static func owned_in(room_ids: PackedStringArray) -> PackedStringArray:
 
 static func shade_of(house: String) -> float:
 	var spread := TypedRead.num(TypedRead.dict(_spec_doc(), "variation"), "house")
-	return spread * (float(house.hash() % 1000) / 499.5 - 1.0)
+	return spread * (2.0 * fposmod(house.hash() * GOLDEN, 1.0) - 1.0)
 
 
 static func _crown_material(kind: String, colour: String) -> Material:
