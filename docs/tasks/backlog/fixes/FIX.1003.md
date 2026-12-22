@@ -74,3 +74,7 @@ call_cache.in_checkout() and load() resolves them in the asking checkout (from_c
 handed to code_ran. The code a task ran was already named by its path in the project (bake/shared/code_ran.py), so it
 needed no change. kept() keeps the checkout in its key, as decided above. Tests: tests/test_call_cache.py
 TaskStorePortableTest. Left: the coordinator's bake in a second worktree reads back the cave shell's tasks.
+
+## Left open by the review 2026-12-22
+
+The unit tests are right. Missing: acceptance 1, one step7k.log from a second worktree that says the cave shell's tasks were read back; all kept bake logs come from one worktree. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
