@@ -253,8 +253,6 @@ def baked_floor(layout, rid):
         return float(surface.water_decks[rid])
     storey = map_layout.storey_of(layout, rid)
     if storey == 0:
-        if surface is not None and surface.plates.get(rid, {}).get("slab"):
-            return float(surface.plates[rid]["f"])
         level = reach_level(layout, rid)
         if not math.isnan(level):
             return level

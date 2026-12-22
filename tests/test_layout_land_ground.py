@@ -115,12 +115,6 @@ class OnLand(unittest.TestCase):
         self.assertEqual(ground_choice.baked_floor(layout, "7"), 1.75)
         self.assertTrue(ground_choice.waded(layout, "7"))
 
-    def test_a_slab_over_a_river_is_the_floor_and_the_bed_under_it_is_not(self):
-        _, layout = self.laid({"93651": room("93651", 2, 0, "INDOORS"), "b": room("b", 3, 0, "INDOORS")}, owned=[(2, 0), (3, 0)])
-        layout.land.surface.plates.update({"93651": {"f": 2.1016, "slab": True}, "b": {"f": 2.1016}})
-        self.assertEqual([ground_choice.baked_floor(layout, r) for r in ("93651", "b")], [2.1016, 0.0])
-        self.assertEqual(ground_choice.room_floor(layout, "93651"), 2.1016)
-
     def test_a_realised_room_not_baked_on_land_has_no_fine_floor(self):
         heights = {"rooms": {"a": {"floor": 2.0, "land": True}}, "fixed": {}, "spaces": {}}
         _, layout = self.laid({"a": room("a", 2, 0, "FIELD"), "b": room("b", 2, 1, "FIELD")}, heights=heights)
