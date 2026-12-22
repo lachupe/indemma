@@ -8,6 +8,7 @@ const REST_LINES: float = 1080.0
 const REST_UNITS: float = 20.0
 const REST_PITCH: float = 0.8
 const LEAST_PIXELS: float = 4.0
+const PLAN_SECONDS: float = 60.0
 
 var failed: bool = false
 
@@ -32,6 +33,7 @@ func run() -> void:
 		return
 	for row: Dictionary in towns:
 		town_rules(map, row)
+		await late_arrival(map, row)
 	end_test(1 if failed else 0)
 
 func town_rules(map: MapCatalogue, row: Dictionary) -> void:
@@ -105,3 +107,30 @@ func touches_alone(town: SmallTown, plot: SmallTown.Plot, point: Vector2) -> boo
 		if other != plot and other.kind != SmallTown.OPEN and other.rect.grow(SmallTown.APRON).has_point(point):
 			return false
 	return not town.roads.any(func(road: SmallTown.Road) -> bool: return road.rect.grow(SmallTown.FINEST).has_point(point))
+
+func late_arrival(map: MapCatalogue, row: Dictionary) -> void:
+	var name := TypedRead.text(row, "id")
+	var asked := row.duplicate()
+	asked["id"] = name + " late"
+	var draws: Array[Callable] = []
+	var left := waiting_room(draws)
+	var stayed := waiting_room(draws)
+	left.add_child(SmallTown.stand(map, asked, left))
+	var holder := SmallTown.stand(map, asked, stayed)
+	stayed.add_child(holder)
+	check(holder.get_child_count() == 0 and draws.is_empty(), "%s stands empty until its plan is ready" % name)
+	left.free()
+	var plan := SmallTown.plan_of(map, asked)
+	var ready: bool = await await_frames_until(plan.ready, PLAN_SECONDS)
+	check(ready and draws.size() == 2, "%s: the plan ends though a room that asked for it is gone, and answers each once (%d)" % [name, draws.size()])
+	var filled: Array = draws.map(func(draw: Callable) -> bool: return draw.call(stayed))
+	check(filled == [false, true], "%s is drawn for the room that stayed and not for the one that is gone: %s" % [name, filled])
+	var parts := holder.get_child_count()
+	check(parts > 0, "%s stands in the room that waited" % name)
+	check(draws.all(func(draw: Callable) -> bool: return not draw.call(stayed)) and holder.get_child_count() == parts, "%s is drawn once however often it arrives" % name)
+	stayed.free()
+
+func waiting_room(draws: Array[Callable]) -> MapRoomView:
+	var room := MapRoomView.new()
+	room.queue_prop = func(draw: Callable) -> void: draws.append(draw)
+	return room
