@@ -347,12 +347,13 @@ func setup_link() -> void:
 		if source in ["mmapper", "simulated-output"]:
 			console.write_to("info", text)
 		collector.capture.output_received(text, source, go_ahead)
-		hear_text(text)
+		var readable: String = AnsiText.folded(text)
+		hear_text(readable)
 		if source in ["mud", "simulated-output"]:
 			if readers != null:
-				readers.feed_terminal(text, go_ahead)
+				readers.feed_terminal(readable, go_ahead)
 			if commands != null:
-				commands.engine.hear_output(text, go_ahead)
+				commands.engine.hear_output(readable, go_ahead)
 	)
 	if commands != null:
 		commands.engine.listening = gate.playing
@@ -919,7 +920,7 @@ func note_group_tell_sent(text: String) -> void:
 	if body.is_empty():
 		return
 	if readers != null and readers.comms_feed != null:
-		readers.comms_feed.on_group_tell({"speaker": "you", "text": body}, LastTeller.Source.SENT)
+		readers.comms_feed.on_group_tell_sent(body)
 	var line: String = "You tell the group '%s'" % body
 	if important_log != null:
 		important_log.add_local_group_tell(line)

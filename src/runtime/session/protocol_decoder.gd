@@ -83,7 +83,7 @@ const SHAPES: Dictionary = {
 	Protocol.CHAR_NAME: {"name": TEXT},
 	Protocol.CHAR_STATUS_VARS: OBJECT,
 	Protocol.CHAR_VITALS: OBJECT,
-	Protocol.COMM_CHANNEL_TEXT: {"talker": ANY | COLOURLESS, "text": ANY | COLOURLESS, "destination": ANY | COLOURLESS},
+	Protocol.COMM_CHANNEL_TEXT: {"talker": ANY | COLOURLESS, "text": ANY, "destination": ANY | COLOURLESS},
 	Protocol.EVENT_DARKNESS: OBJECT,
 	Protocol.EVENT_MOON: {"what": TEXT},
 	Protocol.EVENT_SUN: {"what": TEXT},

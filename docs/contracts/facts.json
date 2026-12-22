@@ -1007,6 +1007,28 @@
    "state": "open"
   },
   {
+   "id": "bridge.deck_arms",
+   "sees": "which sides across a straight deck's span get an arm of the deck out to the room's side, with the rail open at its mouth: a known way there onto dry ground that is no deathtrap (a hidden door's once it is found), off a level road (a deck that arches, or one whose model has no look for arms in DeckArms.MODEL_LOOKS, gets none); the rectangles of a deck (its span, an L's two, its arms) are DeckSpans.deck_rects() alone",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/deck_arms.gd:ways_of",
+   "record": "ShellFacts.deck_ways; the deck slot's `openings` rows Vector3(from, to, z): the sign of z is the deck's edge; |z| of 1 (DeckSpans.RAIL_ONLY_REACH) opens the rail only, for a way down beside the deck; |z| over 1 is an arm and its reach from the deck's middle (DeckSpans.is_arm())",
+   "readers": [
+    "src/runtime/rooms/shell_facts.gd",
+    "src/runtime/rooms/prop_slots.gd",
+    "src/runtime/bodies/object_bridges.gd",
+    "src/runtime/rooms/bridge_model.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/bridge_deck_crowd_smoke.gd",
+    "tests/bridge_placeholders_smoke.gd"
+   ],
+   "drawn_check": "tests/bridge_deck_crowd_smoke.gd (in the game: every known dry way out of a level deck on the real map is reached by the deck or an arm, no other side has an arm, a hidden door's arm is built once the door is found, and 11530 is drawn with no arm, fence or wall west and east and with both its arrows); tests/bridge_placeholders_smoke.gd check_made_up_decks() (one made-up deck per reason a side stays bare, its answer stated by hand)",
+   "ticket": "FIX.752",
+   "state": "open"
+  },
+  {
    "id": "bridge.arch",
    "sees": "how far a held bridge's deck over a river rises in its middle (its bank cannot rise to it): toward BRIDGE_CLEARANCE over the water's surface (its reach's level), a low arc of its span at most, and at least to bridge.passage's floor; a deck its banks rise to does not arch (it stands level at its passage)",
    "stage": "3 bake Python",
@@ -6428,6 +6450,37 @@
    ],
    "drawn_check": "tests/log_hookup_smoke.gd (the Communications Group tab shows both own and incoming group tells)",
    "ticket": "FIX.1440",
+   "state": "settled"
+  },
+  {
+   "id": "comm.copies",
+   "sees": "which lines are the same words heard again from another source (marked-up text, channel, group package, Log, the player's own command) within two seconds, and so stand once in Communications and sound once; the same words from the same source are said again; wrapping and typographic quotes do not count, an unknown speaker matches any but the player",
+   "stage": "6 game",
+   "owner": "src/runtime/session/last_teller.gd:first_copy",
+   "record": "",
+   "readers": [
+    "src/runtime/session/comms_feed.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "COPY_REACH|\"sources\": \\[heard\\.source\\]|_is_recent_duplicate",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1268: CommsFeed's own search through its last entries deleted, LastTeller.first_copy decides",
+     "sample": [
+      "\"sources\": [heard.source],",
+      "if _is_recent_duplicate(\"group\", plain, speaker):"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/last_teller_smoke.gd",
+    "tests/wave4_text_core_smoke.gd"
+   ],
+   "drawn_check": "tests/log_hookup_smoke.gd (the Communications Group tab shows both own and incoming group tells)",
+   "ticket": "FIX.1268",
    "state": "settled"
   },
   {
@@ -13705,7 +13758,7 @@
   },
   {
    "id": "render.warm_features",
-   "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it; a Graphics row's choice (water, clouds, atmosphere) is a feature too: the chosen one compiles at start on every scope, another is held at the old word until FeatureWarm has compiled its kinds (ADR 0420)",
+   "sees": "which screen-wide lighting features (the normal-roughness group of SSAO, SSR and SSIL; SDFGI) have their pipelines compiled before the main view draws them: the warm-up's scope (minimum, laptop or full), decided once from the first start's preset, and a feature switched on later kept off until FeatureWarm has compiled it; a Graphics row's choice (water, atmosphere) is a feature too: the chosen one compiles at start on every scope, another is held at the old word until FeatureWarm has compiled its kinds (ADR 0420)",
    "stage": "game runtime",
    "owner": "src/runtime/render/feature_groups.gd:FeatureGroups",
    "record": "user graphics settings: warm_scope",
@@ -13718,7 +13771,19 @@
     "src/runtime/app/startup_watch.gd"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "sky_volumetric|VOLUMETRIC_CLOUDS|VOLUME_SHADER|CLOUDS_VOLUMETRIC|CLOUDS_FLAT|SKY_CLOUDS_|sky_clouds|cloud_detail",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.723 (volumetric sky clouds retired by the user, ADR 0527: one sky shader, no clouds setting or feature; a later feature lifts this)",
+     "sample": [
+      "const VOLUME_SHADER: Shader = preload(\"res://src/runtime/world/shaders/sky_volumetric.gdshader\")",
+      "GraphicsSettings.SKY_CLOUDS_KEY: {\"flat\": CLOUDS_FLAT, \"volumetric\": CLOUDS_VOLUMETRIC},",
+      "material.set_shader_parameter(\"cloud_detail\", detail())"
+     ]
+    }
+   ],
    "guards": [
     "tests/graphics_settings_smoke.gd",
     "tests/lighting_smoke.gd"
@@ -14136,7 +14201,7 @@
   },
   {
    "id": "landing.kind",
-   "sees": "the marker on a handed-over or queued branch on the status board (needs bake, full bake (maybe), docs only, runtime code only), the bucket \"waiting for a bake\" with its ADR 0421 window, and the LANDING note of handover_check's line (FEAT.666): decided from the gate record's NEEDS BAKE, bake/bake_inputs.py's bake inputs and Godot reach, the R3 pipeline files and found's rules, and land.sh's text rule",
+   "sees": "the marker on a handed-over or queued branch on the status board (needs bake, full bake (maybe), docs only, runtime code only), the bucket \"waiting for a bake\" with its ADR 0421 window, and the LANDING note of handover_check's line (FEAT.666): decided from the gate record's NEEDS BAKE, bake/bake_inputs.py's bake inputs and Godot reach, the bake-pipeline files and found's rules, and land.sh's text rule",
    "stage": "status board",
    "owner": "tools/landing_kind.py:decide",
    "record": "",
@@ -14160,6 +14225,26 @@
    ],
    "drawn_check": "tests/test_landing_kind.py Board.test_bake_branches_wait_in_their_own_bucket_with_the_window (four handed-over branches, one of each kind: the text board, the page and the pulse show the two buckets, the markers and the window)",
    "ticket": "FEAT.666",
+   "state": "settled"
+  },
+  {
+   "id": "landing.place",
+   "sees": "where an unlanded branch is on the status board: planned, handed over, in a package, named in a request to read, inside another branch or not handed over",
+   "stage": "status board",
+   "owner": "tools/status_landings.py:where",
+   "record": "",
+   "readers": [
+    "tools/status_board.py",
+    "tools/status_page.py",
+    "tools/status_overview.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_landings.py"
+   ],
+   "drawn_check": "tests/test_status_landings.py Plan.test_a_planned_branch_waits_in_one_place_only (the text board and the page show the package, its owner and the moved tip, and Waiting does not repeat it)",
+   "ticket": "FIX.1430",
    "state": "settled"
   },
   {

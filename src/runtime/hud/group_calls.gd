@@ -299,7 +299,7 @@ func speech(element: Dictionary) -> void:
 func channel_text(payload: Dictionary) -> void:
 	if str(payload.get("channel", "")).to_lower() in CHANNELS_LEFT_OUT:
 		return
-	heard(str(payload.get("text", "")), str(payload.get("talker", "")))
+	heard(AnsiText.plain(str(payload.get("text", ""))), str(payload.get("talker", "")))
 
 ## Reads MMapper.Comm.Group from `router`: a group tell is read from that package alone, not from the speech markup or GMCP
 ## text (ARCH.8 slice 6).

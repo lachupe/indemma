@@ -139,8 +139,8 @@ func decoder_checks() -> void:
 	link.receive(Protocol.MMAPPER_COMM_GROUP + ' {"speaker": "\\u001b[32;1mKili\\u001b[0;32m", "text": "[1] works\\u001b[0m", "line": "\\u001b[32;1mKili\\u001b[0;32m tells the group \'[1] works\'\\u001b[0m"}')
 	link.receive(Protocol.COMM_CHANNEL_TEXT + ' {"channel": "tells", "talker": "\\u001b[32;1mKili\\u001b[0;32m", "text": "\\u001b[32mhi\\u001b[0m", "destination": 7}')
 	check(spoken == [{"speaker": "Kili", "text": "[1] works", "line": "Kili tells the group '[1] works'"},
-			{"channel": "tells", "talker": "Kili", "text": "hi", "destination": 7.0}],
-		"the colour codes of what was said are gone before any reader, brackets stay and an odd type goes through: %s" % str(spoken))
+			{"channel": "tells", "talker": "Kili", "text": "\u001b[32mhi\u001b[0m", "destination": 7.0}],
+		"no name carries colour codes, nor does a group tell; a channel's text keeps its colour for the feed, brackets stay and an odd type goes through: %s" % str(spoken))
 	check(link.decoder.knows(Protocol.MMAPPER_LOG_LINE) and not link.decoder.knows(Protocol.SUBSCRIBE_CHAR),
 		"Protocol's package names are known, its subscriptions are not names")
 	utf8_checks(link.decoder)

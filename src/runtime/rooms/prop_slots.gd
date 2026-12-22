@@ -540,20 +540,14 @@ static func span_slot(room: MapRoomView, side: int = -1) -> Dictionary:
 	var corner: Dictionary = turn_slot(room) if side < 0 else {}
 	if not corner.is_empty():
 		return corner
-	return {"position": Vector3.ZERO, "yaw": yaw, "side": side, "lane_ok": true, "openings": deck_openings(room, yaw)}
+	var openings: Array[Vector3] = deck_openings(room, yaw)
+	openings.append_array(DeckArms.rows(room, yaw))
+	return {"position": Vector3.ZERO, "yaw": yaw, "side": side, "lane_ok": true, "openings": openings}
 
 static func on_deck(room: MapRoomView, deck: Dictionary, candidate: Dictionary, radius: float) -> bool:
-	var width: float = WayShape.deck_width()
 	var at: Vector3 = Basis(Vector3.UP, -float(deck["yaw"])) * (candidate["position"] as Vector3)
 	var point := Vector2(at.x, at.z)
-	var half: float = width / 2.0
-	var length: float = ObjectBridges.DECK_LENGTH / 2.0
-	var arms: Array[Rect2] = [Rect2(-length, -half, 2.0 * length, width)]
-	var turn: int = int(deck.get("turn", 0))
-	if turn != 0:
-		arms = [Rect2(-length, -half, length + half, width),
-			Rect2(-half, half if turn > 0 else -length, width, length - half)]
-	for arm: Rect2 in arms:
+	for arm: Rect2 in DeckSpans.deck_rects(int(deck.get("turn", 0)), TypedRead.arr(deck, "openings"), WayShape.deck_width()):
 		var inner: Rect2 = arm.grow(-radius)
 		if inner.size.x > 0.0 and inner.size.y > 0.0 and inner.has_point(point):
 			return true

@@ -14,7 +14,9 @@ const OWN_GROUP_TELL: String = "You tell the group"
 const ARTICLES: PackedStringArray = ["a", "an", "the", "some"]
 
 class Receipt:
-	var key: String
+	var kind: String
+	var speaker: String
+	var words: String
 	var stamp: float
 	var sources: Array[Source] = []
 
@@ -23,13 +25,17 @@ var _recent: Array[Receipt] = []
 func first_copy(kind: String, speaker: String, words: String, source: Source, now: float) -> bool:
 	while not _recent.is_empty() and now - _recent[0].stamp > COPY_WINDOW:
 		_recent.pop_front()
-	var key: String = kind + "\n" + speaker.to_lower() + "\n" + words.strip_edges()
+	var said: String = comparable(words)
 	for receipt: Receipt in _recent:
-		if receipt.key == key and source not in receipt.sources:
+		if receipt.kind == kind and receipt.words == said and source not in receipt.sources and same_speaker(receipt.speaker, speaker):
 			receipt.sources.append(source)
+			if receipt.speaker.is_empty():
+				receipt.speaker = speaker
 			return false
 	var fresh := Receipt.new()
-	fresh.key = key
+	fresh.kind = kind
+	fresh.speaker = speaker
+	fresh.words = said
 	fresh.stamp = now
 	fresh.sources.append(source)
 	_recent.append(fresh)
@@ -37,11 +43,21 @@ func first_copy(kind: String, speaker: String, words: String, source: Source, no
 		_recent.pop_front()
 	return true
 
+static func comparable(words: String) -> String:
+	return " ".join(AnsiText.folded(words).replace("\r", "").replace("\n", " ").replace("\t", " ").split(" ", false))
+
+static func same_speaker(one: String, other: String) -> bool:
+	var first: String = one.to_lower()
+	var second: String = other.to_lower()
+	if first == second:
+		return true
+	return "you" not in [first, second] and (first.is_empty() or second.is_empty())
+
 func forget() -> void:
 	_recent.clear()
 
 static func is_group_tell(line: String) -> bool:
-	var plain: String = line.strip_edges()
+	var plain: String = AnsiText.folded(line).strip_edges()
 	var head: String = plain.left(maxi(plain.find(" '"), 0))
 	return head == OWN_GROUP_TELL or head.ends_with(TELLS_GROUP)
 
@@ -68,7 +84,7 @@ static func from_speech(element: Dictionary, kind: String = DIRECT) -> String:
 	return ""
 
 static func from_channel(payload: Dictionary, kind: String = DIRECT) -> String:
-	var line: String = str(payload.get("text", "")).strip_edges()
+	var line: String = AnsiText.plain(str(payload.get("text", ""))).strip_edges()
 	if kind_of(str(payload.get("channel", "")).to_lower(), line) != kind or line.begins_with("You "):
 		return ""
 	return teller(str(payload.get("talker", "")).strip_edges())
