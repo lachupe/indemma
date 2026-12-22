@@ -13,6 +13,7 @@ deep_check: "quick_gate --landing + visual check"
 landed: "c6bf362d3b42 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer efd3ca70 (Antigravity subagent)", "day": "2026-12-19", "sha": "c6bf362d3b", "verdict": "land", "check": ["foot_ground_owned_smoke"], "source": "reviewer's own transcript, Antigravity session efd3ca70 (verdict PASS); it judged the diff of c6bf362d3b, compared line by line on 2026-12-22", "landed": "c6bf362d3b42 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+requests: ["cb052f8805159900282258f4cb780567"]
 ---
 
 # FIX.1250 — End of the Path (8344): the west side flickers
@@ -72,3 +73,7 @@ A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabili
 ## Note 2026-12-22
 
 Reopened 2026-12-22: request camera in request cb052f8805159900282258f4cb780567 (<keep>/finds/remote/records), room 8344, camera pose 6986.01:122.58:401.02:348.7:48.5, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing c6bf362d3b42 2026-12-19. The review of 2026-12-22 and its named check stand.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests cb052f8805159900282258f4cb780567)
