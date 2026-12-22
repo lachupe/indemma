@@ -173,7 +173,7 @@ class Rows:
                 self.shut(fall)
             if fall in self.cover.gutters and fall in ("east", "south"):
                 self.gutter(fall)
-        for side in self.run:
+        for side in (s for s in SIDES if s in self.run):
             self.ridge(side)
         for one in ("east", "west"):
             for other in ("north", "south"):
