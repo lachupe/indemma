@@ -2,7 +2,7 @@
 
 Rules on made-up records, not map state: `taken` where the record carries the line, `moved` with what stands, `waiting` where the line applies
 to nothing; a ground way is judged by its piece and its own chosen_by, whatever that word is, from both ends; a second run over the same
-records gives the same book, and the receipts of the stages before stay in the file.
+records gives the same file, and the receipts of the stages before stay in it.
 
     python3 -m unittest tests.test_way_receipts
 """
@@ -10,6 +10,7 @@ import json
 import os
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from bake.inputs import hand_receipts as hr
@@ -187,22 +188,19 @@ class TheBook(unittest.TestCase):
                 encoder = baked_layout.Encoder()
                 tx.put(wr.SEAT_FIELD, wr.PATHS, encoder.field("paths", {}, None), "test")
             ends = {"1": {"up": end("stairs", "hand")}}
-            source, first, second = (os.path.join(folder, name) for name in ("in", "one", "two"))
-            for each in (source, first, second):
+            folders = [os.path.join(folder, name) for name in ("one", "two")]
+            for each in folders:
                 os.makedirs(each)
             before = hr.new_book()
             hr.note(before, "f", "r", "elevation", "moved", "by 0.3")
-            hr.write(source, before)
+            hr.put_book(store, before, hr.SIDES)
             with mock.patch.object(hr, "room_layers", return_value=layers):
-                wr.carry(store.reader(), ends, source, first)
-                wr.carry(store.reader(), ends, first, second)
-            book = hr.read(first)
-            self.assertEqual(book, hr.read(second))
-            self.assertEqual({(r["file"], r["row"], r["field"]): r["verdict"] for r in hr.receipts(book)}, {
+                texts = [Path(wr.carry(store.reader(), ends, each)).read_text(encoding="utf-8") for each in folders]
+            self.assertEqual(texts[0], texts[1])
+            self.assertEqual(hr.receipts(hr.book_of(store.reader(), hr.SIDES)), hr.receipts(before))
+            self.assertEqual({(r["file"], r["row"], r["field"]): r["verdict"] for r in json.loads(texts[0])["receipts"]}, {
                 ("f", "r", "elevation"): "moved", (HAND, "mume:a", "ways"): "taken", (HAND, "mume:a", "road_style"): "taken",
                 (HAND, "mm:2", "trodden"): "taken", (READ, "mume:a", "ways"): "taken", (READ, "mume:gone", "streets"): "waiting"})
-            with open(os.path.join(first, hr.FILE), encoding="utf-8") as handle:
-                self.assertEqual(len(json.load(handle)["receipts"]), len(book))
 
 
 if __name__ == "__main__":

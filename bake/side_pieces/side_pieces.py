@@ -2088,8 +2088,8 @@ def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False, 
 
 def release(map_path, in_dir, out_dir, overlays_dir, stage_name, log=print):
     """Release step 7s: the side stage over the world in `in_dir` and world.json, surface.json and the edge table from the piece store (world_io.given_of(); extras(), its checks stop the step), the keys from the piece store, the way
-    walls put there; side_pieces.bin, side_ways.json.gz and frame_land.bin written into `out_dir`, and hand_receipts.json: the world bake's
-    receipt book (hand_receipts.book_of()) with the hand lines' sides answered in it; each tile's pieces put in the store
+    walls put there; side_pieces.bin, side_ways.json.gz and frame_land.bin written into `out_dir`; the world bake's receipt book
+    (hand_receipts.book_of()) with the hand lines' sides answered in it put for step 8w; each tile's pieces put in the store
     (bake/side_pieces/tile_pieces.py, what step 8c reads)."""
     from bake.side_pieces import side_keys, tile_pieces
     from bake.shared import world_io
@@ -2102,9 +2102,9 @@ def release(map_path, in_dir, out_dir, overlays_dir, stage_name, log=print):
         given = world_io.given_of(reader, stage_name, (world_io.META, world_io.SURFACE, world_io.EDGES))
         text, written = extras(map_path, in_dir, overlays_dir, book, memo, path, into=out_dir, given=given)
         tile_pieces.put(memo.store, written, tile_pieces.Land.of_folder(world_io.WorldFolder(in_dir, given=given)))
+        hand_receipts.put_book(memo.store, book, hand_receipts.SIDES)
     finally:
         memo.store.close()
-    hand_receipts.write(out_dir, book)
     log("side pieces: " + text.splitlines()[2] + "\nside pieces (pieces): " + memo.report_line())
 
 

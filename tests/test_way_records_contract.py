@@ -249,7 +249,7 @@ class Records(unittest.TestCase):
         self.assertFalse(hasattr(way_records, "last_world"))
         out_dir = os.path.join(folder.name, "out")
         with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(way_records.NoWayBake):
-            way_export.main(["export", "--in=" + folder.name, "--out=" + out_dir, "--store=" + store_path])
+            way_export.main(["export", "--out=" + out_dir, "--store=" + store_path])
         self.assertFalse(os.path.exists(way_records.path_in(out_dir)))
 
     def test_way_export_cli_writes_into_out_folder(self):
@@ -270,10 +270,10 @@ class Records(unittest.TestCase):
             way_pieces.put(tx, {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}}, {}, {})
             tx.set_step(way_pieces.BY, "ran")
             tx.put(way_receipts.SEAT_FIELD, way_receipts.PATHS, {}, "test")
-        hand_receipts.write(folder.name, hand_receipts.new_book())
+        hand_receipts.put_book(store, hand_receipts.new_book(), hand_receipts.SIDES)
         out_dir = os.path.join(folder.name, "out")
         with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(way_export.main(["export", "--in=" + folder.name, "--out=" + out_dir, "--store=" + store_path]), 0)
+            self.assertEqual(way_export.main(["export", "--out=" + out_dir, "--store=" + store_path]), 0)
         written = way_records.path_in(out_dir)
         self.assertTrue(os.path.isfile(written))
         self.assertTrue(godot_variant.twin_holds(written))

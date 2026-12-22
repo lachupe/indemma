@@ -78,7 +78,7 @@ TILE_PARTS = ("room", "ctx", "tile_in", "tile", "order", "code")
 TAIL_FILES = {
     "7p": ("paint.bin", "paint_ways.bin", "corridors.bin"),
     "7c": ("cover.bin", "cover.json", "ground_field.bin", "world.json", "world.var"),
-    "7s": ("side_pieces.bin", "side_ways.json.gz", "frame_land.bin", hand_receipts.FILE),
+    "7s": ("side_pieces.bin", "side_ways.json.gz", "frame_land.bin"),
     "7k": ("cave_shell.bin", "play_zones_cave.json", "play_zones.json", "play_zones.var"),
 }
 WORLD_OWNER = {name: tag for tag, names in TAIL_FILES.items() for name in names}
@@ -111,7 +111,7 @@ EDGE_READS = tuple(("store", kind) for kind in edge_pieces.KINDS)
 EDGE_LAND_READS = EDGE_READS + (("store", "land_answer"), ("store", "land_asked"))
 ROOM_HAND = tuple(os.path.relpath(hand_layer_files.path_of(layer), PROJECT) for layer in hand_receipts.ROOM_LAYERS)
 FACTS_HAND = os.path.relpath(hand_layer_files.path_of("facts"), PROJECT)
-LAND_FILES = ("classes.bin", "corridors.bin", "cuts.bin", "edges.json.gz", "edges.var", "faces.bin", "far_rivers.bin", "ground.bin", hand_receipts.FILE,
+LAND_FILES = ("classes.bin", "corridors.bin", "cuts.bin", "edges.json.gz", "edges.var", "faces.bin", "far_rivers.bin", "ground.bin",
         "height.bin", "height_fine.bin", "heights.json", "heights.var", "land_cells.bin", "landform_groups.json", "manifest.json", "masses.json",
         "massifs.json", "massifs.var", "mouth_seats.json", "mouth_seats.var", "paint_classes.bin", "planes_faces.json", "play_zones.json",
         "play_zones.var", "rock.bin", "room_floors.json", "room_floors.var", "room_land.json.gz", "sea_mask.bin", "sea_mask.json", "sea_mask.var",
@@ -124,7 +124,6 @@ WAY_BASE_KINDS = land_ways.WAY_BASE_KINDS
 WAY_STAGE_KINDS = seat_pieces.stage_kinds()
 WORLD_FILES = LAND_FILES + ("cave_shell.bin", "cover.bin", "cover.json", "frame_land.bin", "ground_field.bin", "ledges.json", "ledges.var", "paint.bin",
                 "paint_ways.bin", "play_zones_cave.json", "side_pieces.bin", "side_ways.json.gz")
-LAID_FILES = tuple(name for name in WORLD_FILES if name != hand_receipts.FILE)
 STAGE_TWO_FILES = tuple(name for name in WORLD_FILES if name not in WORLD_OWNER)
 BAKE_KINDS = ("land_block", "land_block_stamp", "mountain.code", "mountain_block",
               "surface.code", "surface_blade_band", "surface_border", "surface_corridor", "surface_crag_band", "surface_drain", "surface_fill_hole",
@@ -159,7 +158,7 @@ COVER_KINDS = tuple("cover_field.world." + part for part in FIELD_PARTS)
 SIDE_READS = ("height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water_sheet.bin", "heights.json", "sides.json",
               "mouth_seats.json", "planes_faces.json", "side_land.json", "water.json", "sea_mask.bin", landform_field.GROUPS, landform_field.ROOMS)
 RELEASE_FILES = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
-                 ("3l", "front_stairs.var")) + world_files(LAID_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("8w", hand_receipts.FILE), ("8", "*"), ("8o", "*"),
+                 ("3l", "front_stairs.var")) + world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("8w", hand_receipts.FILE), ("8", "*"), ("8o", "*"),
                  ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8te", "room_tiles.bin"), ("8ce", side_chunks_kinds.OUT))
 LAND_VERIFY_FILES = ("classes.bin", "cuts.bin", "edges.json.gz", "faces.bin", "height.bin", "height_fine.bin", "heights.json", "landform_groups.json",
                      "ledges.json", "mouth_seats.json", "paint.bin", "paint_classes.bin", "paint_ways.bin", "planes_faces.json", "rock.bin",
@@ -259,7 +258,7 @@ RELEASE_STEPS = {
     "7s": Code(sources=PLACEMENT + SIDE_LAYERS, rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET, "data/props/side_families.json"),
                reads=tuple(("7", name) for name in SIDE_READS) + (WORLD_META, WORLD_SURFACE, WORLD_EDGES, ("store", "people"))
                + tuple(("store", kind) for kind in ("shell_room", "shell_frame", hand_receipts.book_kind("world")) + SIDE_KINDS),
-               writes=TAIL_FILES["7s"] + tuple(("store", kind) for kind in SIDE_KINDS + (wall_pieces.KIND,))),
+               writes=TAIL_FILES["7s"] + tuple(("store", kind) for kind in SIDE_KINDS + (wall_pieces.KIND, hand_receipts.book_kind(hand_receipts.SIDES)))),
     "7k": Code(sources=MASONRY + CAVE_LAYERS, rows=("cave_shell_ways",), entry="bake.cave_shell.step",
                reads=(WORLD_EDGES, ("store", "shell_frame"), ("store", "frame")) + tuple(("store", kind) for kind in (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND)),
                writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in shell_pieces.KINDS)),
@@ -270,10 +269,10 @@ RELEASE_STEPS = {
                writes=tuple(("store", baked_layout.kind_of(kind, baked_layout.SEAT)) for kind in baked_layout.KINDS)
                + tuple(("store", kind) for kind in seat_pieces.KINDS + (seat_pieces.READS, code_ran.kind_of(seat_pieces.BY)))),
     "8w": Code(rows=("way_export",), entry="bake.ways.way_export", data=ROOM_HAND,
-               reads=(world_file(hand_receipts.FILE),) + tuple(("store", kind) for kind in WAY_STAGE_KINDS + seat_pieces.KINDS + way_receipts.INPUTS),
+               reads=tuple(("store", kind) for kind in WAY_STAGE_KINDS + seat_pieces.KINDS + way_receipts.INPUTS),
                writes=(WAYS_RECORDS, "ways.var", hand_receipts.FILE)),
     "8": Code(sources=PLACEMENT, rows=("layout",), entry="bake.layout.transform_layout",
-              reads=world_files(LAID_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("store", "props_room"), ("store", "people"), ("store", "layout_stair"))
+              reads=world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("store", "props_room"), ("store", "people"), ("store", "layout_stair"))
               + tuple(("store", kind) for kind in portal_export.INPUTS),
               writes=("found_land.json", "overlay.var") + tuple(("store", kind) for kind in LAYOUT_KINDS)),
     "8o": Code(
