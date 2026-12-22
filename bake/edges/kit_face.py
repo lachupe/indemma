@@ -36,6 +36,7 @@ NARROW_TERRAINS = ["CAVERN", "TUNNEL"]
 STANDS = "stands"
 OWNERS = (("hand", "hand"), ("rock", "cave"), ("walled", "building"), ("says", "stated"))
 WORN = ("family", "hewn", "kit", "look", "tint", "walls", "culture", "palette", "saturation")
+LOWERED = ("low", "crest")
 
 
 def pack_of(family):
@@ -248,6 +249,8 @@ def read_owner(face, owner, outside):
         kit = wall_kits.under_roof(kit)
     wall = str(owner.get("look", ""))
     if outside:
+        for name in LOWERED:
+            face.pop(name, None)
         kit = wall_kits.outside_kit(kit)
         wall = "" if kit else wall
     for name in WORN:
