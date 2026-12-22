@@ -15,7 +15,7 @@ stays the place to see mobs walk in and out of rooms at game size. Task: FEAT.90
 ```
 
 It opens a window (ask first when that is someone else's screen). Arguments choose what it opens with, e.g.
-`./animlab.sh --model=Orc_Warrior_Meshy --opponent=Man_Warrior_Male_Meshy --pack=kevin_melee --weapon="engraved broadsword" --fight`;
+`./animlab.sh --model=Orc_Warrior_Meshy --opponent=Man_Warrior_Male_Fists_Meshy --pack=kevin_melee --weapon="engraved broadsword" --fight`;
 `tools/animation_lab.gd`'s header lists them, and how to take off-screen pictures under xvfb (`--capture=DIR`).
 
 ## Using it

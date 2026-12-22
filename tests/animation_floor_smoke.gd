@@ -19,9 +19,9 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	# On the library's own people (Quaternius's Farmer and Medieval Woman): the Meshy bodies lie and sit a few centimetres
+	# On the library's own people (Quaternius's Traveller and Medieval Woman): the Meshy bodies lie and sit a few centimetres
 	# off the floor (2026-10-10, when Standout 7's left; a fix of their own), which this test is not the place to hide.
-	await floor_checks([FARMER, WOMAN])
+	await floor_checks([TRAVELLER, WOMAN])
 	await bash_checks()
 	await dodge_checks()
 	await gait_checks()
@@ -30,7 +30,7 @@ func run() -> void:
 # -- A bash ----------------------------------------------------------------------------
 
 func bash_checks() -> void:
-	var view: EntityView = build({"model": FARMER})
+	var view: EntityView = build({"model": TRAVELLER})
 	watch(view)
 	seen["skin"] = true
 	await create_timer(0.3).timeout
@@ -100,7 +100,7 @@ func bash_checks() -> void:
 # -- Gaits -----------------------------------------------------------------------------
 
 func dodge_checks() -> void:
-	var view: EntityView = build({"model": FARMER})
+	var view: EntityView = build({"model": TRAVELLER})
 	watch(view)
 	await create_timer(0.3).timeout
 	var standing: float = float(seen.get("hips", 0.0))
@@ -162,7 +162,7 @@ func dodge_checks() -> void:
 	view.queue_free()
 
 func gait_checks() -> void:
-	var view: EntityView = build({"model": FARMER})
+	var view: EntityView = build({"model": TRAVELLER})
 	await create_timer(0.3).timeout
 	# A step from room to room: sixteen across in a third of a second (MovementTiming.STEP_SECONDS).
 	view.move_to(view.position + Vector3(16.0, 0.0, 0.0), MovementTiming.STEP_SECONDS)

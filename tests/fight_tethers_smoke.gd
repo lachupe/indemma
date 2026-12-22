@@ -92,7 +92,7 @@ func build() -> void:
 		root.add_child(node)
 	actor = EntityView.new()
 	root.add_child(actor)
-	actor.configure_creature({"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb", "height": 1.7}, "")
+	actor.configure_creature({"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb", "height": 1.7}, "")
 	actor.snap(Vector3(0.0, 0.0, 2.0))
 	occupants.bind(chars)
 	occupants.set_viewer(Vector3(0.0, 0.0, 3.0), Vector3(0.0, 0.0, -1.0), true, Rect2(-8.0, -8.0, 16.0, 16.0))

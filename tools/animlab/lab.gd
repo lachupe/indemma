@@ -20,7 +20,7 @@ const FONT_SIZE: int = 13
 const FLOOR: Color = Color(0.36, 0.34, 0.29)
 const BACKGROUND: Color = Color(0.25, 0.26, 0.25)
 ## The figure a lab starts with, where it is installed (a Tripo finger body, else the first humanoid).
-const FIRST_MODELS: PackedStringArray = ["Elf_Fingers_Tripo", "Man_Fingers_Tripo", "Man_Warrior_Male_Meshy"]
+const FIRST_MODELS: PackedStringArray = ["Elf_Fingers_Tripo", "Man_Fingers_Tripo", "Man_Warrior_Male_Fists_Meshy"]
 
 var models := LabModels.new()
 var packs := LabPacks.new()

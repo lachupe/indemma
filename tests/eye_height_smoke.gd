@@ -7,7 +7,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/eye_height_smoke.gd
 
-const HUNTER: String = "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb"
+const HUNTER: String = "res://assets/creatures/meshy/Man_Ranger_Male_Meshy.glb"
 const ORC: String = "res://assets/creatures/meshy/Orc_Warrior_Meshy.glb"
 
 var failed: bool = false

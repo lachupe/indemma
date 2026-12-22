@@ -473,6 +473,12 @@
       "pb": "FA"
      }
     ]
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "ancient oak": {
@@ -1870,6 +1876,12 @@
       "pb": "GO"
      }
     ]
+   },
+   "model": {
+    "archetype": "troll",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.6
    }
   },
   "beagle": {
@@ -3001,9 +3013,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb"
+    "height": 1.65
    }
   },
   "bloodwight": {
@@ -5220,8 +5232,9 @@
   "celebrindal": {
    "model": {
     "archetype": "elf",
-    "at": "2026-09-25",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    },
    "names": [
     "Celebrindal"
@@ -6116,9 +6129,10 @@
   "cowled sorcerer": {
    "model": {
     "archetype": "wizard",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Black_Numenorean_Caster_Male_Meshy.glb"
+    "body_tint": "#b4b0b4",
+    "height": 1.8
    },
    "names": [
     "A cowled sorcerer"
@@ -6324,9 +6338,10 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb"
+    "girth": 0.92,
+    "height": 1.45
    }
   },
   "crooked man": {
@@ -6357,9 +6372,10 @@
   "crudely armed durbuk-hai warrior": {
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb"
+    "body_tint": "#cfc8bd",
+    "height": 1.55
    },
    "names": [
     "A crudely armed Durbuk-hai warrior"
@@ -6480,6 +6496,12 @@
       "url": "https://mumedb.org/mob/curifil/"
      }
     ]
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "curifil the elven guide": {
@@ -6501,6 +6523,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "cute little girl": {
@@ -7063,6 +7091,12 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "dark-maned lion": {
@@ -8383,9 +8417,9 @@
   "durbuk-hai warrior": {
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb"
+    "height": 1.55
    },
    "names": [
     "A Durbuk-hai warrior"
@@ -9165,9 +9199,9 @@
    "do_not_anger": true,
    "model": {
     "archetype": "dwarf",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
+    "height": 1.25
    },
    "names": [
     "A dwarven sergeant",
@@ -11737,6 +11771,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.9
    }
   },
   "elven girl": {
@@ -12033,9 +12073,9 @@
    "do_not_anger": true,
    "model": {
     "archetype": "elf",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb"
+    "height": 1.85
    },
    "names": [
     "An elven herbalist",
@@ -12499,9 +12539,9 @@
   "elven lady": {
    "model": {
     "archetype": "elf",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Elf_Warrior_Female_Meshy.glb"
+    "height": 1.75
    },
    "names": [
     "An elven lady"
@@ -12692,6 +12732,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "elven lieutenant": {
@@ -12801,9 +12847,9 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Elf_Warrior_Male_Meshy.glb"
+    "height": 1.85
    }
   },
   "elven maid": {
@@ -13277,9 +13323,9 @@
   "elven scout": {
    "model": {
     "archetype": "elf",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb"
+    "height": 1.8
    },
    "names": [
     "An elven scout"
@@ -14558,9 +14604,9 @@
   "female dwarf": {
    "model": {
     "archetype": "dwarf",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Dwarf_Caster_Female_Meshy.glb"
+    "height": 1.25
    },
    "names": [
     "A female dwarf"
@@ -14608,9 +14654,9 @@
   "female orc": {
    "model": {
     "archetype": "orc",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Warrior_Female_Meshy.glb"
+    "height": 1.55
    },
    "names": [
     "A female orc"
@@ -15163,6 +15209,12 @@
       "name_from": "guessed from the line"
      }
     ]
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "foot-soldier of rohan": {
@@ -16492,9 +16544,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb"
+    "height": 1.35
    }
   },
   "goat": {
@@ -17533,9 +17585,9 @@
   "grey-cloaked man": {
    "model": {
     "archetype": "man",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Man_Caster_Male_Meshy.glb"
+    "height": 1.7
    },
    "names": [
     "A grey-cloaked man"
@@ -18835,6 +18887,12 @@
       "url": "https://mumedb.org/mob/heidi+the+stable-hand/"
      }
     ]
+   },
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.2
    }
   },
   "helpful elven citizen": {
@@ -19532,9 +19590,9 @@
    "do_not_anger": true,
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Hobbit_Warrior_Male_Meshy.glb"
+    "height": 1.1
    },
    "names": [
     "A hobbit guard"
@@ -19716,9 +19774,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Hobbit_Scout_Female_Meshy.glb"
+    "height": 1.05
    }
   },
   "hobbit merchant": {
@@ -19888,6 +19946,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "hobbit",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.1
    }
   },
   "hobbit stable-lad": {
@@ -20858,9 +20922,9 @@
   "hunter": {
    "model": {
     "archetype": "civilian",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb"
+    "height": 1.8
    },
    "names": [
     "a hunter"
@@ -21727,6 +21791,12 @@
       "url": "https://mumedb.org/mob/lairesur/"
      }
     ]
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.13
    }
   },
   "lamp-lighter": {
@@ -22378,10 +22448,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "height": 1.6,
-    "model": "res://assets/creatures/meshy/players/Orc_Warrior_Female_Meshy.glb"
+    "height": 1.6
    }
   },
   "lean and well-travelled hobbit": {
@@ -22429,6 +22498,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "civilian",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.7
    }
   },
   "liche": {
@@ -23103,6 +23178,13 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand",
+    "body_tint": "#d8d0c6",
+    "height": 1.85
    }
   },
   "line:a large, yellow crab is crawling around here": {
@@ -23290,9 +23372,9 @@
    },
    "model": {
     "archetype": "man",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Black_Numenorean_Scout_Male_Meshy.glb"
+    "height": 1.75
    }
   },
   "line:a mass of low-spreading shrub quivers on the ground": {
@@ -23556,6 +23638,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "line:a slobbering giant greedily lumbers towards you": {
@@ -24102,6 +24190,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "troll",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.3
    }
   },
   "line:an apprentice scurries about the room": {
@@ -24491,6 +24585,12 @@
     "mobs.yml": [
      {}
     ]
+   },
+   "model": {
+    "archetype": "civilian",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.7
    }
   },
   "line:you catch sight of the lithe form of kraksh, the scoutmaster": {
@@ -24648,9 +24748,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"
+    "height": 1.55
    }
   },
   "little boy": {
@@ -25201,9 +25301,9 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Elf_Scout_Female_Meshy.glb"
+    "height": 1.7
    }
   },
   "loyal shepherd's dog": {
@@ -26435,9 +26535,9 @@
   "mercenary-guard": {
    "model": {
     "archetype": "soldier",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb"
+    "height": 1.6
    },
    "names": [
     "A mercenary-guard",
@@ -26628,9 +26728,9 @@
   "middle-aged woman": {
    "model": {
     "archetype": "man",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Man_Caster_Female_Meshy.glb"
+    "height": 1.68
    },
    "names": [
     "A middle-aged woman"
@@ -27660,9 +27760,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb"
+    "height": 1.5
    }
   },
   "mrs. brown": {
@@ -27837,9 +27937,9 @@
   "nasty troll female crouches here": {
    "model": {
     "archetype": "troll",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Female_Meshy.glb"
+    "height": 2.2
    },
    "names": [
     "A nasty troll female crouches here"
@@ -29098,9 +29198,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb"
+    "height": 1.5
    }
   },
   "orc apprentice": {
@@ -29125,10 +29225,10 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "height": 1.45,
-    "model": "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"
+    "body_tint": "#cdbfae",
+    "height": 1.45
    }
   },
   "orc assassin": {
@@ -29217,9 +29317,9 @@
    "do_not_anger": true,
    "model": {
     "archetype": "orc",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb"
+    "height": 1.55
    },
    "names": [
     "An orc soldier"
@@ -29306,9 +29406,9 @@
   "orcish shaman": {
    "model": {
     "archetype": "orc",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb"
+    "height": 1.55
    },
    "names": [
     "An orcish shaman"
@@ -29414,9 +29514,9 @@
   "orkish female": {
    "model": {
     "archetype": "orc",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Caster_Female_Meshy.glb"
+    "height": 1.5
    },
    "names": [
     "An orkish female"
@@ -29460,9 +29560,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb"
+    "height": 1.55
    }
   },
   "orkish scout": {
@@ -29495,9 +29595,9 @@
   "orkish shaman": {
    "model": {
     "archetype": "orc",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb"
+    "height": 1.55
    },
    "names": [
     "orkish shaman"
@@ -29522,9 +29622,10 @@
    "do_not_anger": true,
    "model": {
     "archetype": "orc",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"
+    "body_tint": "#d6cec4",
+    "height": 1.55
    },
    "names": [
     "An orkish soldier"
@@ -29596,9 +29697,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb"
+    "height": 1.55
    }
   },
   "orm": {
@@ -32338,9 +32439,9 @@
   "rugged-looking man": {
    "model": {
     "archetype": "man",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb"
+    "height": 1.75
    },
    "names": [
     "A rugged-looking man"
@@ -32574,9 +32675,9 @@
   "sage": {
    "model": {
     "archetype": "civilian",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Man_Caster_Male_Meshy.glb"
+    "height": 1.7
    },
    "names": [
     "Sage"
@@ -32802,10 +32903,11 @@
   "scrawny durbuk-hai orc": {
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "height": 1.4,
-    "model": "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"
+    "body_tint": "#d8d2c4",
+    "girth": 0.9,
+    "height": 1.4
    },
    "names": [
     "A scrawny Durbuk-hai orc"
@@ -33828,6 +33930,12 @@
       "url": "https://mumedb.org/mob/a+skilled+fletcher/"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.72
    }
   },
   "skunk": {
@@ -33874,9 +33982,10 @@
    },
    "model": {
     "archetype": "dwarf",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Dwarf_Warrior_Female_Meshy.glb"
+    "girth": 0.88,
+    "height": 1.25
    }
   },
   "slender hornbeam": {
@@ -33949,9 +34058,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"
+    "height": 1.5
    }
   },
   "slithering snake": {
@@ -34732,10 +34841,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "height": 1.35,
-    "model": "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"
+    "height": 1.35
    }
   },
   "snowy-white egret": {
@@ -34872,9 +34980,9 @@
    "do_not_anger": true,
    "model": {
     "archetype": "wizard",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Black_Numenorean_Caster_Male_Meshy.glb"
+    "height": 1.8
    },
    "names": [
     "A sorcerer",
@@ -36562,9 +36670,9 @@
   "tall and strong hunter": {
    "model": {
     "archetype": "civilian",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb"
+    "height": 1.8
    },
    "names": [
     "A tall and strong hunter"
@@ -37146,6 +37254,12 @@
       "pb": "BA"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.7
    }
   },
   "thick tangle of dark vines": {
@@ -38264,9 +38378,9 @@
   "ugly troll mother": {
    "model": {
     "archetype": "troll",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb"
+    "height": 2.3
    },
    "names": [
     "The ugly troll mother"
@@ -38308,6 +38422,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "umuk": {
@@ -38350,6 +38470,12 @@
       "pb": "VG"
      }
     ]
+   },
+   "model": {
+    "archetype": "troll",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.6
    }
   },
   "undead chieftain": {
@@ -38482,6 +38608,12 @@
       "pb": "GO"
      }
     ]
+   },
+   "model": {
+    "archetype": "troll",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.6
    }
   },
   "uruk of the morgundul tribe": {
@@ -38571,9 +38703,9 @@
   "venerable elven priest": {
    "model": {
     "archetype": "elf",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb"
+    "height": 1.8
    },
    "names": [
     "A venerable elven priest"
@@ -39301,6 +39433,12 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "well-fed cow": {
@@ -40121,9 +40259,9 @@
   "witch": {
    "model": {
     "archetype": "wizard",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Black_Numenorean_Caster_Female_Meshy.glb"
+    "height": 1.7
    },
    "names": [
     "The witch"
@@ -41460,10 +41598,9 @@
   "young, eager durbuk-hai warrior": {
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "height": 1.45,
-    "model": "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"
+    "height": 1.45
    },
    "names": [
     "A young, eager Durbuk-hai warrior"

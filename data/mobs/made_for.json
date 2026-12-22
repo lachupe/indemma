@@ -109,7 +109,8 @@
   {
    "model": "res://assets/creatures/tripo/Bearded_Matron_Tripo.glb",
    "mobs": [
-    "dwarven female"
+    "dwarven female",
+    "female dwarf"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-2-2026-10-28"
@@ -252,7 +253,8 @@
     "brown-skinned orc",
     "dark-skinned orc",
     "kormock the orkish armourer",
-    "reckless durbuk-hai warrior"
+    "reckless durbuk-hai warrior",
+    "young, eager durbuk-hai warrior"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
@@ -513,7 +515,8 @@
   {
    "model": "res://assets/creatures/tripo/Earth_Delver_Hulk_Tripo.glb",
    "mobs": [
-    "large earth troll"
+    "large earth troll",
+    "umuk"
    ],
    "notables": [
     "bulky-cave-troll",
@@ -703,6 +706,7 @@
    "model": "res://assets/creatures/tripo/Golden_Wood_Warden_Tripo.glb",
    "mobs": [
     "elf of the galadhrim",
+    "elven scout",
     "haldir the elf",
     "orophin",
     "rumil the master bard of lothlórien"
@@ -914,7 +918,8 @@
    "model": "res://assets/creatures/tripo/Hired_Sword_Tripo.glb",
    "mobs": [
     "citizen mercenary",
-    "mercenary"
+    "mercenary",
+    "mercenary-guard"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-1-2026-10-28"
@@ -1334,9 +1339,11 @@
   {
    "model": "res://assets/creatures/tripo/Ork_Hooded_Scout_Tripo.glb",
    "mobs": [
+    "lithe orc",
     "orc assassin",
     "orkish scout",
-    "shadowy and lithe orc"
+    "shadowy and lithe orc",
+    "sleuthing orc"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
@@ -1622,7 +1629,8 @@
    "model": "res://assets/creatures/tripo/Shire_Goodwife_Tripo.glb",
    "mobs": [
     "busy hobbit female",
-    "hobbit female"
+    "hobbit female",
+    "hobbit maiden"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-2-2026-10-28"
@@ -1658,6 +1666,7 @@
   {
    "model": "res://assets/creatures/tripo/Shire_Watchman_Tripo.glb",
    "mobs": [
+    "hobbit guard",
     "shirriff"
    ],
    "on": "2026-10-28",
@@ -1681,6 +1690,7 @@
    "model": "res://assets/creatures/tripo/Silent_Knife_Tripo.glb",
    "mobs": [
     "assassin",
+    "grey-cloaked man",
     "master assassin"
    ],
    "on": "2026-10-28",
@@ -1695,6 +1705,8 @@
   {
    "model": "res://assets/creatures/tripo/Silvan_Hunter_Tripo.glb",
    "mobs": [
+    "curifil",
+    "curifil the elven guide",
     "elven archer",
     "elven archer dressed in green",
     "elven hunter",
@@ -1711,8 +1723,10 @@
    "model": "res://assets/creatures/tripo/Silvan_Maiden_Tripo.glb",
    "mobs": [
     "elven girl",
+    "elven lady",
     "elven maid",
     "elven woman",
+    "lovely elven maid",
     "pretty elven girl"
    ],
    "on": "2026-10-28",
@@ -2017,6 +2031,336 @@
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Female_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "witch"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "cowled sorcerer",
+    "sorcerer"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Scout_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "line:a man dressed in dark clothes eyes his surroundings warily"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "thena shadowstalker"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Dwarf_Scout_Female_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "heidi the stable-hand"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Dwarf_Warrior_Caster_Female_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "slender dwarf"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Dwarf_Warrior_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "dwarven sergeant"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Elf_Caster_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "elven herbalist",
+    "elven librarian",
+    "venerable elven priest"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Elf_Warrior_Defender_Female_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "celebrindal"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "line:a slim elven ranger casts her gaze over the forest"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "elven garrison commander",
+    "elven lieutenant",
+    "lairesur"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Elf_Warrior_Scout_Female_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "anarwen"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Hobbit_Warrior_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "hobbit smuggler"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Man_Caster_Female_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "middle-aged woman"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Man_Caster_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "librarian of fornost",
+    "line:the village priest welcomes you to his simple temple",
+    "sage"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "hunter",
+    "line:a large, weather-beaten man is here",
+    "rugged-looking man",
+    "tall and strong hunter",
+    "weather-beaten man"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Man_Warrior_Caster_Female_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "skilled fletcher",
+    "uiniel half-elven"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Man_Warrior_Caster_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "dark-haired warrior",
+    "follower"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Orc_Caster_Female_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "orkish female"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Orc_Scout_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "crippled orc",
+    "gnarled and crouching old orc",
+    "orc",
+    "orc apprentice",
+    "scrawny durbuk-hai orc",
+    "snaga orc"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "female orc"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "mrak the orkish shaman",
+    "orcish shaman",
+    "orkish shaman"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Orc_Warrior_Defender_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "orc soldier",
+    "orkish soldier",
+    "orkish warrior of the durghash"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "urgorl"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "line:an ancient she-troll awaits her next meal",
+    "nasty troll female crouches here",
+    "ugly troll mother"
+   ],
+   "notables": [
+    "line-an-ancient-she-troll-awaits-her-next-meal",
+    "nasty-troll-female-crouches-here",
+    "ugly-troll-mother"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "bathmhurz the ancient"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Uruk_Caster_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "orkish loremaster"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Uruk_Warrior_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "bloodthirsty orc"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Female_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "lazrria the orkish commander"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-player-bodies-2026-12",
+   "mobs": [
+    "crudely armed durbuk-hai warrior",
+    "durbuk-hai warrior"
+   ],
+   "said": "About the old bodies, use them somewhere, but prefer new tripo models",
+   "said_on": "2026-12-22"
   }
  ],
  "waiting": [

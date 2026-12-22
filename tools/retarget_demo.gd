@@ -57,8 +57,8 @@ const MUME_POSES: Array[Array] = [
 const HELD_AT_START: PackedStringArray = []
 
 const BODIES: PackedStringArray = [
-	"res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb",
-	"res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb",
+	"res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb",
+	"res://assets/creatures/meshy/Elf_Soldier_Guard_Male_Meshy.glb",
 	"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb",
 	"res://assets/creatures/meshy/Orc_Shaman_Meshy.glb",
 	"res://assets/creatures/meshy/Skeleton_Warrior_Meshy.glb",

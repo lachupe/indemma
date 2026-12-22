@@ -15,7 +15,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/carried_light_smoke.gd
 
 const CarriedLight = preload("res://src/runtime/bodies/carried_light.gd")
-const BODY: String = "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb"
+const BODY: String = "res://assets/creatures/meshy/Man_Ranger_Male_Meshy.glb"
 
 func _initialize() -> void: call_deferred("run")
 
