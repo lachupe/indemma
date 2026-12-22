@@ -142,7 +142,7 @@ func lay(rows: Array[Dictionary]) -> void:
 
 func _renew() -> void:
 	if waits:
-		lay(rows_of(ConfigTree.system()))
+		lay(rows_of(ConfigTree.read_system()))
 	elif refresh.is_valid():
 		refresh.call()
 

@@ -64,7 +64,7 @@ func run() -> void:
 	engine.tree.root = rules
 	engine.core = engine.tree.read_core()
 	engine.character = engine.tree.read_character("idwar")
-	engine.shipped = ConfigTree.system()
+	engine.shipped = engine.tree.system()
 	engine.restack()
 	engine.changed.connect(func(_kind: String, layer: InputProfile) -> void: engine.tree.save(layer))
 	dialog = KeysDialog.new()

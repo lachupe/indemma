@@ -186,6 +186,7 @@ var _taken: Array[Dictionary] = []
 ## The lists `#cycle` steps through and the cycle being held (FEAT.478 slice 2): their options are laid here from the
 ## `#list` lines, a later layer's list taking the name; their owners register on it (KeyCycles.own()).
 var cycles := KeyCycles.new()
+var shipped: Array[InputProfile] = []
 static func as_shipped() -> InputBindings:
 	var made := InputBindings.new()
 	made.lay([])
@@ -198,7 +199,9 @@ func lay(own: Array) -> PackedStringArray:
 	_refused = []
 	_taken.clear()
 	cycles.lists.clear()
-	for layer: InputProfile in ConfigTree.system():
+	if shipped.is_empty():
+		shipped = ConfigTree.read_system()
+	for layer: InputProfile in shipped:
 		lay_one(layer)
 	for layer: Variant in own:
 		if layer is InputProfile:

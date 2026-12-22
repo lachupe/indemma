@@ -17,10 +17,16 @@ const MAX_DEPTH: int = 8
 const MIRROR_HEADER: String = "# A copy of what this release ships, here to read and compare. The game never reads this file and writes it\n" \
 	+ "# again when the release changes: an edit here is lost. Your own lines go in core.txt and characters/NAME.txt.\n"
 
-static var _system: Array[InputProfile] = []
-
-var root: String = ""
+var root: String = "":
+	set(value):
+		if value != root:
+			root = value
+			forget()
 var notices: PackedStringArray = []
+var _shipped: Array[InputProfile] = []
+var _kept: Dictionary[String, InputProfile] = {}
+var _faults: Dictionary[String, PackedStringArray] = {}
+var _asked: Dictionary[String, bool] = {}
 var _saves: Dictionary[String, RuleSave] = {}
 
 func _init(user_root: String = "") -> void:
@@ -100,14 +106,25 @@ static func files_under(base: String, inside: String = "") -> PackedStringArray:
 		out.append_array(files_under(base, inside.path_join(name) if not inside.is_empty() else name))
 	return out
 
-static func system() -> Array[InputProfile]:
-	if _system.is_empty():
-		_system = _read_system()
+func system() -> Array[InputProfile]:
+	if _shipped.is_empty():
+		_shipped = read_system()
 	var out: Array[InputProfile] = []
-	out.assign(_system)
+	out.assign(_shipped)
 	return out
 
-static func _read_system() -> Array[InputProfile]:
+func forget() -> void:
+	_kept.clear()
+	_faults.clear()
+
+func missing_paths() -> PackedStringArray:
+	var out: PackedStringArray = []
+	for name: String in _kept:
+		if _kept[name] == null and not root.is_empty():
+			out.append(own_include_path(root, name))
+	return out
+
+static func read_system() -> Array[InputProfile]:
 	var layer := InputProfile.new()
 	layer.name = Reactions.SYSTEM_LAYER
 	layer.path = SYSTEM
@@ -124,6 +141,7 @@ static func _read_system() -> Array[InputProfile]:
 	return out
 
 func read_core() -> InputProfile:
+	forget()
 	var layer := InputProfile.new()
 	_read(layer, core_path(root))
 	return layer
@@ -152,7 +170,13 @@ func laid(core: InputProfile, character: InputProfile) -> Array[InputProfile]:
 		if layer.name.begins_with("include:"):
 			seen[layer.name.trim_prefix("include:")] = true
 	var top: InputProfile = core if character == null or character.character.is_empty() else character
-	return nested(top, core, [], seen)
+	_asked.clear()
+	var out: Array[InputProfile] = nested(top, core, [], seen)
+	for name: String in _kept.keys():
+		if not _asked.has(name):
+			_kept.erase(name)
+			_faults.erase(name)
+	return out
 
 func nested(file: InputProfile, core: InputProfile, chain: Array[String], seen: Dictionary[String, bool]) -> Array[InputProfile]:
 	var out: Array[InputProfile] = []
@@ -191,19 +215,30 @@ func _included(file: InputProfile, name: String, core: InputProfile, chain: Arra
 	if name == CORE and core != null:
 		seen[name] = true
 		return core
-	var path: String = include_path(name)
-	if path.is_empty():
+	_asked[name] = true
+	if not _kept.has(name):
+		_kept[name] = _read_include(name)
+	var made: InputProfile = _kept[name]
+	if made == null:
 		notices.append("%s: #include %s: no include file of that name (%s), skipped" % [file.name, name,
 			own_include_path(root, name) if not root.is_empty() else "-"])
 		return null
 	seen[name] = true
+	made.under = file.under if not file.under.is_empty() else file.name
+	notices.append_array(_faults[name])
+	return made
+
+func _read_include(name: String) -> InputProfile:
+	var path: String = include_path(name)
+	if path.is_empty():
+		return null
 	var made := InputProfile.new()
 	made.name = "include:" + name
-	made.under = file.under if not file.under.is_empty() else file.name
 	made.path = path
 	made.seen = text_at(path)
-	notices.append_array(made.read_text(made.seen, path.get_file()))
-	notices.append_array(made.refuse_scripts(path.get_file()))
+	var faults: PackedStringArray = made.read_text(made.seen, path.get_file())
+	faults.append_array(made.refuse_scripts(path.get_file()))
+	_faults[name] = faults
 	return made
 
 func save(layer: InputProfile) -> void:

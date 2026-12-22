@@ -47,7 +47,11 @@ const REDRAW_S: float = 1.0
 ## _ready(). Null for windows standing on their own, which then ask nothing of the explorer.
 var ctx: Contexts = null
 ## The key table: the HUD's, or the defaults where there is no HUD (a test's bare explorer).
-var bindings: InputBindings = InputBindings.as_shipped()
+var bindings: InputBindings:
+	get:
+		if bindings == null:
+			bindings = InputBindings.as_shipped()
+		return bindings
 var state: TradeState = null
 var shop: ShopWindowScript = null
 var guild: GuildWindowScript = null

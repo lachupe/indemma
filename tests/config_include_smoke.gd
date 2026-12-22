@@ -119,7 +119,96 @@ func switched(engine: CommandEngine, verb: String, label: String, what: String) 
 	check(rows.size() == 1 and engine.set_key_on(str(rows[0]["key"]), false) and engine.switch_state(verb, label) == "off",
 		"%s: and so does the settings editor" % what)
 
+func in_effect(engine: CommandEngine, key: String) -> String:
+	var id: String = key.substr(key.find("|") + 1)
+	var out: String = ""
+	if key.begins_with("button|"):
+		for row: Array in engine.effective_buttons():
+			if str(row[0]) == id:
+				out = str(row[1])
+		return out
+	for layer: InputProfile in engine.layers():
+		if layer.has_line(key):
+			out = str(layer.held(key)[id])
+	return out
+
+func every_kind_goes_there(verb: String, named: String, key: String, words: PackedStringArray) -> void:
+	var line: String = "#%s %s=%%s\n" % [verb, named]
+	write("victor", line % words[1])
+	var core: CommandEngine = engine_of(line % words[0] + "#include victor\n")
+	check_eq(in_effect(core, key), words[1], "#%s: the include wins over the line before it" % verb)
+	core.run_typed((line % words[2]).strip_edges())
+	check(in_effect(core, key) == words[2] and core.core.has_line(key), "#%s: a changed line wins over the include" % verb)
+	if verb != "list":
+		core.run_typed("#un%s %s" % [verb, named])
+		check_eq(in_effect(core, key), "" if verb == "bind" else words[1], "#un%s takes core's line away" % verb)
+		check(core.core.has_line(key) == (verb == "bind"), "#un%s: only an unbound key leaves a line" % verb)
+	var bob_text: String = line % words[3] + "#include core\n"
+	var bob: CommandEngine = engine_of(line % words[0], bob_text)
+	bob.run_typed("#%s -char %s=%s" % [verb, named, words[2]])
+	check(in_effect(bob, key) == words[2] and str(bob.core.held(key).values()[0]) == words[0],
+		"#%s -char wins over a core included after it, and core keeps its own" % verb)
+	var shared: CommandEngine = engine_of(line % words[0], bob_text)
+	shared.run_typed((line % words[2]).strip_edges())
+	check(str(shared.core.held(key).values()[0]) == words[2] and str(shared.character.held(key).values()[0]) == words[3],
+		"#%s with no option changes core's line" % verb)
+	check_eq(in_effect(shared, key), words[3] if verb == "button" else words[2], "#%s: the copy laid over the character is the new line" % verb)
+	if verb in ["alias", "bind"]:
+		shared.run_typed("#un%s %s" % [verb, named])
+		check_eq(in_effect(shared, key), "" if verb == "bind" else words[3], "#un%s takes away the line that answers" % verb)
+		check_eq(str(shared.character.held(key).values()[0]), words[3], "#un%s leaves the character's line under it" % verb)
+
+func kinds_saved() -> void:
+	var root: String = ROOT.path_join("kinds")
+	var lines: String = "#alias k=say %s\n#bind F9=say %s\n#button Btn=say %s\n"
+	put(root, "config/core.txt", lines % ["core", "core", "core"] + "#include victor\n")
+	put(root, "config/include/victor.txt", lines % ["victor", "victor", "victor"])
+	var engine: CommandEngine = engine_at(root)
+	var writer: ConfigTree = engine.tree
+	engine.changed.connect(func(_kind: String, layer: InputProfile) -> void: writer.save(layer))
+	for line: String in ["#alias k=say mine", "#bind F9=say mine", "#button -icon flee Btn=say mine"]:
+		engine.run_typed(line)
+	var again: CommandEngine = engine_at(root)
+	for key: String in ["alias|k", "bind|play|F9", "button|Btn"]:
+		check(in_effect(engine, key) == "say mine" and in_effect(again, key) == "say mine",
+			"%s is saved where it takes effect: %s" % [key, read(root, "config/core.txt")])
+	check_eq(str(again.effective_buttons()[0][3]), "flee", "the button's icon goes with it")
+	again.run_typed("#unbutton Btn")
+	check(again.core.button_icons.is_empty() and str(again.effective_buttons()[0][3]).is_empty(), "and is gone with it")
+	var notes: Array[String] = []
+	again.said.connect(func(text: String, _bad: bool) -> void: notes.append(text))
+	again.run_typed("#unalias k")
+	again.run_typed("#unalias k")
+	check(again.alias_of("k") == "say victor" and notes.size() == 2 and notes[0].contains("still one in include:victor")
+		and notes[1].contains("it stands in include:victor"), "a read only include's line stays, and is named: %s" % [notes])
+	again.reset_binding("play|F9")
+	check_eq(again.binding("play", "F9"), "say victor", "a key set back answers as the include says")
+
+func read_once() -> void:
+	var root: String = ROOT.path_join("once")
+	put(root, "config/core.txt", "#include kept\n#include absent\n")
+	put(root, "config/include/kept.txt", "#alias kk=old\nno rule at all\n")
+	var engine: CommandEngine = engine_at(root)
+	var said: PackedStringArray = engine.restack()
+	put(root, "config/include/kept.txt", "#alias kk=new\n")
+	put(root, "config/include/absent.txt", "#alias late=here\n")
+	check_eq(engine.restack(), said, "a restack says the same of the files it holds")
+	engine.run_typed("#alias other=look")
+	check(engine.alias_of("kk") == "old" and not engine.has_alias("late"), "a changed rule reads no include file again")
+	check_eq(engine.tree.missing_paths(), PackedStringArray([ConfigTree.own_include_path(root, "absent")]), "the file not found is known")
+	engine.run_typed("#uninclude kept")
+	check(not engine.has_alias("kk"), "a file no longer named is laid no more")
+	engine.run_typed("#include kept")
+	check(engine.alias_of("kk") == "new" and not engine.has_alias("late"), "a new #include reads its file, and no other")
+	engine.core = engine.tree.read_core()
+	check(engine.restack().is_empty() and engine.alias_of("late") == "here" and engine.tree.missing_paths().is_empty(), "a reload reads them all")
+
 func where_a_change_goes() -> void:
+	every_kind_goes_there("alias", "k", "alias|k", ["say core", "say victor", "say mine", "say bob"])
+	every_kind_goes_there("bind", "F9", "bind|play|F9", ["say core", "say victor", "say mine", "say bob"])
+	every_kind_goes_there("list", "ways", "list|ways", ["one, two", "three, four", "five, six", "seven, eight"])
+	every_kind_goes_there("button", "Btn", "button|Btn", ["say core", "say victor", "say mine", "say bob"])
+	kinds_saved()
 	write("winner", "#action >hi Hello=say winner\n#gag >noise You hear a noise\n#level >low You see dust=3\n#mark >red You see blood=red\n")
 	var core_first: String = "#action >hi Hello=say core\n#gag >noise A core noise\n#level >low Core dust=2\n#mark >red Core blood=green\n#include winner\n"
 	for pair: Array in [["action", "hi"], ["gag", "noise"], ["level", "low"], ["mark", "red"]]:
@@ -323,7 +412,7 @@ func new_character() -> void:
 		"a class with no template starts with core alone")
 
 func shipped_files() -> void:
-	for layer: InputProfile in ConfigTree.system():
+	for layer: InputProfile in ConfigTree.read_system():
 		check(not layer.is_empty(), "the shipped %s holds lines" % layer.name)
 	var folder: String = ConfigTree.SYSTEM.path_join(ConfigTree.INCLUDES)
 	for name: String in ConfigTree.files_under(folder):
@@ -391,6 +480,7 @@ func run() -> void:
 	levels()
 	where_it_stands()
 	where_a_change_goes()
+	read_once()
 	faults()
 	writing_back()
 	mirror()
