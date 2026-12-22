@@ -1,23 +1,22 @@
 ---
 id: "FIX.1399"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "UX & UI track: finish and land"
+owner: "unassigned"
 verification: {"scenario": "key_hints_smoke over a full fight band at 1920x1080 and 1280x720: no two hints overlap, every icon button named with its current key"}
 topic_plan: "self"
 fast_check: "tests/key_hints_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
 worker_size: "medium"
-review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "70be6af995b7", "verdict": "land", "check": ["key_hints_smoke"], "source": "side-session notes, review-alt-hints-1222.md, 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "UX & UI track: finish and land", "f708b176-5c50-4943-8d0a-8f53ec85d8a5"]
-stage: "baking"
-branch: "fix/alt-hints-1222@9a821e1bf09277ad5504cf07541be79e6859cf3f"
-worktree: "ux-ui-track-5f190c"
-stage_note: "package nb1"
-assignment: {"session": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "name": "UX & UI track: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ux-ui-track-5f190c", "branch": "fix/alt-hints-1222@9a821e1bf09277ad5504cf07541be79e6859cf3f", "started": "2026-12-22T20:05:04Z"}
+landed: "851e7c077f52 2026-12-22"
+landed_work: "9a821e1bf092"
+review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "70be6af995b7", "verdict": "land", "check": ["key_hints_smoke"], "source": "side-session notes, review-alt-hints-1222.md, 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "landed": "851e7c077f52 2026-12-22"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 70be6af995b7) \u00b7 planned: scenario \u00b7 key_hints_smoke over a full fight band at 1920x1080 and 1280x720: no two hints overlap, every icon button named with its current key"
 ---
 
 # FIX.1399 — Key hints on Alt never overlap, and the lower right's icon buttons have names
