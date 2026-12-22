@@ -1028,6 +1028,31 @@
 			"reason": "The Entrance Hall 5704: the columns nearest the open south arch still standing, the rest broken (\"the heavy granite columns that supported the roof have been broken to pieces\"; inferred: its dome still stands). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
 			"author": "the user",
 			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.orkish-outpost",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "building:orc-war-camp-gem",
+			"piece": "icons_orc_war_camp",
+			"space": "space:orkish-outpost",
+			"rooms": {"mume:6148728": "away", "mume:1712698": "away", "mume:13483383": "away"},
+			"cells": [[577, -81]],
+			"turn": "auto",
+			"scale": "auto",
+			"base": "pad",
+			"share": "auto",
+			"replaces": ["sides"],
+			"exits": [
+				{"key": "111338 west", "side": "E", "way": "gate", "size": "large", "leaf": "double", "main": true},
+				{"key": "112245 east", "side": "W", "way": "gate", "size": "large", "leaf": "double"},
+				{"key": "111596 south", "side": "N", "way": "opening", "size": "large", "leaf": "none"}
+			],
+			"plug": [{"door": "left gap", "tint": "#7a6a5a"}],
+			"reason": "MAPEDIT.1071 (the user, 2026-11-19, at Shrouded Forest 112245: \"east needs one proper icon, ocish camp icon likely\"; 2026-12-17: \"It has to be a camp. This specifically is a wooden gate. Or the eastern one\"): the Orkish Outpost, entered from three sides of cell (577,-81), is the orc war camp of the Blackened Outpost (gem.blackened-outpost): its front gate to At a Wooden Gate 111338 east, its back gate to 112245 west, its right gap to Vine-covered Forest 111596 north, the gap no way uses plugged. It takes the place of the skull gate at 112245. Undo: delete this row.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1071"
 		}
 	]
 }

@@ -75,6 +75,10 @@
 			"local": {"at": [184.0, -131.25, 1.0], "evidence": "MAPEDIT.809 (the user, 2026-11-14, at The Hatch in the Tunnel 110062: \"place this room closer to its room below. I mean, real close.\"): the Hatch stands in the half cell directly over The Tunnel 110064 (its way down, 184,-131.75), a storey up, and In the Well 110063 north of it (the Hatch's way north) with it; they stood at 186,-130 and 186,-129, two cells away. Undo: drop this line (the user, 2026-11-14/15 (mapedit requests 809 at the Catacombs; batch mapedit-1115)) (tools/place_by_hand.py, hand-20261115-catacombs-hatch)", "origin": "hand", "space": "space:the-catacombs", "was": [186.0, -129.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.809 (the user, 2026-11-14, at The Hatch in the Tunnel 110062; the size its position's evidence gives (tools/place_by_hand.py, hand-20261115-catacombs-hatch)", "in": "local", "origin": "hand"}
 		},
+		"mm:112028": {
+			"position": {"at": [601.25, -75.0, 0.0], "evidence": "MAPEDIT.1340 (the user, 2026-12-01, at Bottom of a Chasm 112027, carried by MAPEDIT.1140): \"this room could be moved east and take a whole room space\": Crumbling Edge of a Chasm 112028 keeps the east half of its cell, under Chasm Edge 111686, its way north. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -75.0, 0.0]},
+			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1340 (the user, 2026-12-01, at Bottom of a Chasm 112027, carried by MAPEDIT.1140); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand"}
+		},
 		"mm:112237": {
 			"position": {"at": [584.0, -70.25, 0.0], "evidence": "MAPEDIT.1085 (the user, 2026-11-18, at Looming Oaks 111455: \"this room may be place next to eastern room\"): Entrance to a Broad Valley 112237 in the south half of its cell, still meeting Undulating Forest 111453 south and Rugged Forest 111458 west. Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-emyn-nu-fuin)", "origin": "hand", "was": [584.0, -70.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1085 (the user, 2026-11-18, at Looming Oaks 111455; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-emyn-nu-fuin)", "origin": "hand"}
@@ -637,7 +641,7 @@
 			"note": "from ways reading S02 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:10100901": {
-			"local": {"at": [517.0, -138.0, 0.0], "evidence": "MAPEDIT.997 (as above): Vast Dragon's Hoard 116215 with the block, two cells south (517,-138). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)", "origin": "hand", "space": "space:dol-guldur", "was": [517.0, -136.0, 0.0]}
+			"local": {"at": [506.0, -170.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Vast Dragon's Hoard 116215. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [517.0, -136.0, 0.0]}
 		},
 		"mume:1010612": {
 			"position": {"at": [383.25, -73.0, 0.0], "evidence": "MAPEDIT.153 (\"The two eastern rooms (1e and 1s 1e) should be squeezed in\"): Gravelly River Bank 6974 squeezed to half a cell between the river 6762 and the cliff 6975 (\"a cliff that slopes very steeply up to the east\"). Undo: drop this line (tools/place_by_hand/mapedit150_158.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit150-158)", "origin": "hand", "was": [383.0, -73.0, 0.0]},
@@ -720,6 +724,9 @@
 		"mume:10221596": {
 			"elevation": -1.0
 		},
+		"mume:10223843": {
+			"position": {"at": [602.0, -80.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Corrugated Wooded Terrain 111828 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [602.0, -82.0, 0.0]}
+		},
 		"mume:10234769": {
 			"elevation": -2.999,
 			"local": {"at": [107.0, -189.5, -2.0], "evidence": "from ways reading S34 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S34 (flat today): \"sloping upward as it runs from south\" (stated: up gentle, mume:146026 east mume:10234769) | the run scaled to 75% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (107, -189.5) at -9.2 to (107, -189.5) at -12.2, units over the main floor; Pandora's line: pandora:mume2015:13301]", "origin": "reading", "space": "space:moria", "was": [107.0, -189.5, -2.0]},
@@ -788,6 +795,9 @@
 		"mume:10345447": {
 			"elevation": 4.6,
 			"local": {"at": [126.0, -220.0, -9.0], "evidence": "from ways reading U043 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U043 (mume:10151646 up mume:13991451): The upper Stairwell (13991451) is plain: where its steps disappear the sheer drop from its landing is about thirty yards, as tall as its 90-foot ceiling, yet Pandora puts the lower Stairwell only one storey under it while the stair above climbs 3.5 storeys (item 23); the drop should be about as large as the climb. Fix: Lower the Stairwell (10151646) with Dining Hall west of it from Pandora z -107 to about -112, and the Stairwell under it (10345447) from -109 to about -114, keeping their cells, so that the drop below the hall (7 half-storeys) matches the climb above it to Mustering Stairs; the hall's other ways stay as they are. [from (126, -220) at -25.3 to (126, -220) at -36.8, units over the main floor; Pandora's line: pandora:mume2015:19507]", "origin": "reading", "space": "space:moria", "was": [126.0, -220.0, -6.0]}
+		},
+		"mume:10348441": {
+			"position": {"at": [602.0, -77.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Depths of Mirkwood 111415 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [602.0, -79.0, 0.0]}
 		},
 		"mume:10358126": {
 			"position": {"at": [377.25, -214.0, 0.0], "evidence": "arrow census A013 (2026-10-10): 21364 squashed into the west half of 20985's cell [377, -214, 0] (as 7515/7516 share (398,-62)) [arrow:A013, squash; removes 4 arrows (20984 east->21364, 20985 west->21364, 21364 east->20985, 21364 west->20984); undo: take the lines tagged arrow:A013 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [377.0, -214.0, 0.0]},
@@ -1077,6 +1087,9 @@
 		"mume:10906842": {
 			"local": {"at": [384.0, -125.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [383.0, -125.0, -1.0]}
 		},
+		"mume:10910337": {
+			"position": {"at": [602.0, -79.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Crags above Mirkwood 111814 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [602.0, -81.0, 0.0]}
+		},
 		"mume:10913207": {
 			"local": {"at": [392.0, -30.0, -2.0], "evidence": "7991 The Bakery 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [396.0, -30.0, -2.0]}
 		},
@@ -1121,6 +1134,9 @@
 		"mume:10979848": {
 			"local": {"at": [333.0, -162.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Burned Workshop 13405 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-160) to (333,-162), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [332.0, -160.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"}
+		},
+		"mume:10992192": {
+			"position": {"at": [602.0, -83.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Narrow Old Forest Road 111836 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [602.0, -85.0, 0.0]}
 		},
 		"mume:10998261": {
 			"local": {"at": [28.0, -44.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [26.0, -44.0, 0.0]}
@@ -1340,8 +1356,11 @@
 			"local": {"at": [22.5, -38.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Zirakzigil 119449 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [23.0, -40.0, -1.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
+		"mume:11345623": {
+			"position": {"at": [601.0, -77.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Black Forest 111414 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -79.0, 0.0]}
+		},
 		"mume:11351350": {
-			"local": {"at": [571.0, -77.0, 0.0], "evidence": "MAPEDIT.63 item 4 (the user, 2026-10-18: \"108657 should be south of 107274 and this whole zone can properly fit into its place\"): An Old Overgrown Path directly south of 107274 (its north [door]) (the user, 2026-10-18 (MAPEDIT.63, the Mirkwood batch)) (tools/place_by_hand.py, mapedit63-mirkwood)", "origin": "hand", "space": "space:secret-clearing", "was": [572.0, -74.0, 0.0]}
+			"position": {"at": [571.0, -77.0, 0.0], "evidence": "MAPEDIT.1070 (the user, 2026-11-19): \"this area shoud fit well into the world, i mean from here to there E E S S S, all rooms\"; 2026-11-20: \"Still outside. it does fit\": An Old Overgrown Path 108657 south of 107274's row in the free cell (571,-77). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [572.0, -74.0, 0.0]}
 		},
 		"mume:11355745": {
 			"position": {"at": [384.0, -80.75, 0.0], "evidence": "arrow census A063 (2026-10-10): 6964 squashed into the north half of 6961's cell [384, -81, 0] (as 7515/7516 share (398,-62)) [arrow:A063, squash; removes 2 arrows (6962 south->6964, 6964 north->6962); undo: take the lines tagged arrow:A063 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [384.0, -80.0, -1.0]},
@@ -1363,7 +1382,7 @@
 			"local": {"at": [357.0, -188.0, -2.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Underwater Cavern (MMapper 60184): east again: as today", "origin": "hand", "space": "space:dunland"}
 		},
 		"mume:11397908": {
-			"local": {"at": [516.0, -139.0, 0.0], "evidence": "MAPEDIT.997 (as above): Dragon's Hoard 116211 with the block, two cells south (516,-139). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)", "origin": "hand", "space": "space:dol-guldur", "was": [516.0, -137.0, 0.0]}
+			"local": {"at": [505.0, -171.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Dragon's Hoard 116211. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [516.0, -137.0, 0.0]}
 		},
 		"mume:11414570": {
 			"position": {"at": [254.0, -168.25, 0.0], "evidence": "MAPEDIT.527 (the user, 2026-11-15, acceptance: \"Squeezed, but in wrong order and layout: 11897 north, 99327 south in one room; 11898 north, 99326 south; the first pair in the first room, the second pair in the second to the right\"): the Glanduin Delta 99327 in the south half of the first cell (254,-168), Before a Wooden Bridge 11897 in its north half. Undo: drop this line (spec hand-20261109-tharbad-eregion) (the user, 2026-11-09 (storage-notes/coordinator/USER-LOOK-2026-11-09.md item 10; mapedit requests 526-530)) (tools/place_by_hand.py, hand-20261109-tharbad-eregion)", "origin": "hand", "was": [252.0, -168.0, -1.0]},
@@ -1410,6 +1429,9 @@
 		},
 		"mume:11450314": {
 			"position": {"at": [456.0, -58.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On Top of a Mountain (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [456.0, -62.0, 0.0]}
+		},
+		"mume:11459050": {
+			"local": {"at": [584.0, -60.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Roughly-hewn Tunnel 111728 moves with it so that every way of the tunnel still meets. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [586.0, -60.0, -1.0]}
 		},
 		"mume:11468609": {
 			"position": {"at": [454.0, -60.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Rockfall (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75: the gully under the High Pass one cell south with it; at 1 north the High Pass island's 8273 and 8338 stood in the cells of 8764 and 8762)", "origin": "hand", "was": [453.0, -62.0, 0.0]}
@@ -1522,6 +1544,9 @@
 			"elevation": 2.3,
 			"local": {"at": [110.0, -206.0, -1.0], "evidence": "from ways reading C037 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C037 (mume:12415759 east mume:1474402), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Put Bend in the Sloping Passage a cell west of Sloping Passage and half a storey under it: Pandora (315.5,-61.5,-102) to (313,-75,-99); its south way to Steep Bend in the Sloping Passage and its west door to End of the Twisting Tunnel then carry the distance; or move Sloping Passage with End of the Sloping Passage the other way, to about (316.5,-61.5,-101). [from (113.5, -192.5) at -9.2 to (110, -206) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:16280]", "origin": "reading", "space": "space:moria", "was": [113.5, -192.5, -2.0]}
 		},
+		"mume:11614881": {
+			"local": {"at": [500.0, -175.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Tunnel Entrance 115328. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [511.0, -143.0, 0.0]}
+		},
 		"mume:11617171": {
 			"local": {"at": [393.0, -25.0, -1.0], "evidence": "8061 The Council Chamber 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [397.0, -25.0, -1.0]}
 		},
@@ -1589,6 +1614,9 @@
 		},
 		"mume:11713779": {
 			"position": {"at": [248.0, -77.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The High Forest 5376 one north (248,-78) to (248,-77), in the block south-west of 3443 from 3433 and 4602 to 3443; carried along because the cell north of it is the block's (the High Forest rooms above the High Path, the Small Trail above 3443): without it they would share a cell; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [248.0, -78.0, 0.0]}
+		},
+		"mume:11718414": {
+			"position": {"at": [601.0, -79.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Sloping Black Forest 111815 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -81.0, 0.0]}
 		},
 		"mume:11728031": {
 			"position": {"at": [592.0, -68.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Foot of a Ridge 111517 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [610.0, -72.0, 0.0]}
@@ -1884,6 +1912,9 @@
 		"mume:12163230": {
 			"note": "Winding Valley between Dark Hills (115432), by hand, 2026-11-05: its way down to the Long-forgotten Dungeon, the ruined catacomb, moved from the steep bank at its north-west corner (the land under it fell 4.8) to the level ground on its west side, where the catacomb sits in the land (the user: \"Move them by hand\"). Undo: drop this entry.",
 			"place": {"exit:down": {"at": [-5.0, -1.0]}}
+		},
+		"mume:1216836": {
+			"position": {"at": [599.0, -81.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Along a Forest Escarpment 111825 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [599.0, -83.0, 0.0]}
 		},
 		"mume:12182403": {
 			"local": {"at": [515.0, -71.0, -2.0], "evidence": "MAPEDIT.1048 (the user, 2026-11-18, at Submerged Cavern 109292: \"correction place in N D of the 109291\"): Submerged Cavern 109292 a cell north of End of a Tunnel 109291 and a storey under it (it stood a cell west and a cell south). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "space": "space:entrance-to-a-tunnel", "was": [514.0, -73.0, -2.0]}
@@ -2243,11 +2274,17 @@
 			"position": {"at": [183.0, -68.0, 0.0], "evidence": "MAPEDIT.886 (the user, 2026-11-16, at A Hidden Trail 17719: \"this and 3 western rooms may be placed into the world outside, they fit.\"): the Hidden Trail 2722 in the world at its MMapper cell. Undo: drop this line (the user, 2026-11-16 (mapedit request 886 at A Hidden Trail 17719; batch mapedit-1116)) (tools/place_by_hand.py, hand-20261116-hidden-trail)", "origin": "hand", "was": [183.0, -68.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.886 (the user, 2026-11-16, at A Hidden Trail 17719; the size its position's evidence gives (tools/place_by_hand.py, hand-20261116-hidden-trail)", "origin": "hand"}
 		},
+		"mume:12683104": {
+			"position": {"at": [510.0, -155.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Choked Underbrush 115153 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [508.0, -160.0, 0.0]}
+		},
 		"mume:12691907": {
 			"materials": {"evidence": "5593 Damp Tunnel, the same hewn granite as the passage east of it (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "walls": "stated"}, "tone": "dark", "walls": "hewn_rock"}
 		},
 		"mume:12701170": {
 			"local": {"at": [383.0, -135.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -135.0, 0.0]}
+		},
+		"mume:12717767": {
+			"position": {"at": [509.0, -154.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Naked Hillside 116022 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [507.0, -159.0, 0.0]}
 		},
 		"mume:12718401": {
 			"elevation": -9.2,
@@ -2296,6 +2333,9 @@
 		},
 		"mume:12790158": {
 			"local": {"at": [391.0, -25.0, -1.0], "evidence": "8059 Kitchen 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [395.0, -25.0, -1.0]}
+		},
+		"mume:12793130": {
+			"local": {"at": [500.0, -173.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Black Tunnel 115332. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [511.0, -141.0, 0.0]}
 		},
 		"mume:12794585": {
 			"elevation": 4.6,
@@ -2521,7 +2561,7 @@
 			"local": {"at": [95.0, -196.5, -2.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (95, -196.5) at -9.2 to (95, -196.5) at -4.6, units over the main floor; Pandora's line: pandora:mume2015:22195]", "origin": "reading", "space": "space:moria", "was": [95.0, -196.5, -2.0]}
 		},
 		"mume:13149498": {
-			"local": {"at": [516.0, -138.0, 0.0], "evidence": "MAPEDIT.997 (as above): Vast Dragon's Hoard 116212 with the block, two cells south (516,-138). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)", "origin": "hand", "space": "space:dol-guldur", "was": [516.0, -136.0, 0.0]}
+			"local": {"at": [505.0, -170.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Vast Dragon's Hoard 116212. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [516.0, -136.0, 0.0]}
 		},
 		"mume:13159286": {
 			"local": {"at": [29.0, -40.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak-Narag 15 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [27.0, -41.0, -2.0]},
@@ -2548,7 +2588,7 @@
 			"local": {"at": [455.0, -63.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Dark Cave (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "space": "space:dark-cave-2", "was": [455.0, -67.0, 0.0]}
 		},
 		"mume:13180900": {
-			"local": {"at": [513.0, -140.0, 0.0], "evidence": "MAPEDIT.997 (as above): Narrow Passage 116190 with the block, two cells south (513,-140). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)", "origin": "hand", "space": "space:dol-guldur", "was": [513.0, -138.0, 0.0]}
+			"local": {"at": [502.0, -172.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Narrow Passage 116190. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [513.0, -138.0, 0.0]}
 		},
 		"mume:13185265": {
 			"elevation": 6.9,
@@ -2603,6 +2643,9 @@
 		},
 		"mume:13292363": {
 			"position": {"at": [404.0, -61.0, 0.0], "evidence": "Trail to the Misty Mountains (7683) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [405.0, -61.0, 0.0]}
+		},
+		"mume:13302730": {
+			"local": {"at": [501.0, -174.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Decaying Mineshaft 115334. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [512.0, -142.0, 0.0]}
 		},
 		"mume:13312517": {
 			"local": {"at": [22.5, -42.0, -1.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Top of a Spiral Staircase 48 from storey 0 to -1: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); the place of MAPEDIT.569 (the user, 2026-11-02) kept; its \"two storeys, two levels\" now street over cavern, not a lifted stair top over the street; then 2 x 1 cells over its base 18059, which the stretch round Gabil Felak widened, so the stair stays one shaft (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [23.0, -43.0, -1.0]},
@@ -2738,6 +2781,9 @@
 			"local": {"at": [555.0, -74.0, 0.0], "evidence": "MAPEDIT.842 (the user, 2026-11-16: \"108027 is a speacial case - this is a hollow trunk and we need a model of hollow trunk lying on the ground and its opened ends in two rooms this and 3w one to the east\"): the trunk's east end 108027 By a Huge, Fallen Oak Trunk one cell north, against Twisting Roots 108020 north of it and Small Hill 108035 east of it, and drawn on the row of the trunk's west end 109115 (0.28 cell off, was 1.28); the layout half only, the log itself is FEAT.657's outside. Undo: drop this line (the user, 2026-11-16 to 2026-12-17 (MAPEDIT.842, MAPEDIT.1414; batch 2026-12-21, shire)) (tools/place_by_hand.py, mapedit-20261221-shire)", "origin": "hand", "space": "space:a-space-in-the-old-forest-road-2", "was": [555.0, -75.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.842 (the user, 2026-11-16; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-shire)", "in": "local", "origin": "hand"}
 		},
+		"mume:13626326": {
+			"position": {"at": [599.0, -76.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Black Brook in a Dark Mountainous Grove 111408 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [599.0, -78.0, 0.0]}
+		},
 		"mume:13626600": {
 			"position": {"at": [459.0, -56.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Rocky Path (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [459.0, -57.0, 0.0]}
 		},
@@ -2864,6 +2910,9 @@
 		"mume:1385883": {
 			"position": {"at": [399.0, -54.0, 0.0], "evidence": "Icy Plain (7567) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [400.0, -54.0, 0.0]}
 		},
+		"mume:13873352": {
+			"position": {"at": [600.0, -81.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Woods upon an Escarpment 111823 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [600.0, -83.0, 0.0]}
+		},
 		"mume:13874884": {
 			"position": {"at": [252.0, -80.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Path Going Down 4622 one north (252,-81) to (252,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [252.0, -81.0, 0.0]}
 		},
@@ -2875,6 +2924,9 @@
 		},
 		"mume:13894212": {
 			"local": {"at": [214.0, -197.0, 0.0], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [214.0, -198.0, 0.0]}
+		},
+		"mume:1391571": {
+			"position": {"at": [600.0, -83.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Obstruction in the Old Forest Road 111837 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [600.0, -85.0, 0.0]}
 		},
 		"mume:13915972": {
 			"position": {"at": [234.0, -167.0, 0.0], "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): Deep in the Forest 99270 moves (+4,+4) from its MMapper cell (230,-171) to (234,-167), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line (the user, 2026-11-30 (MAPEDIT.1298 follow-up: \"Why is the forest patch and the castle NOT moved east, close to the entrance\")) (tools/place_by_hand.py, hand-mapedit.1298-castle-island-east)", "origin": "hand", "was": [230.0, -171.0, 0.0]},
@@ -2984,6 +3036,9 @@
 		"mume:14091629": {
 			"position": {"at": [543.0, -76.0, 0.0], "evidence": "MAPEDIT.1064 (the user, 2026-11-18, at At the Bottom of a Ravine 107792: \"unsqueeze and move this room 1n\"): At the Bottom of a Ravine 107793 the whole cell south of it (543,-76), taking the half 107792 left, so the two still meet (their way north and south) and 107793 meets In a Narrow Ravine 107795 south. Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "was": [543.0, -73.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1064 (the user, 2026-11-18, at At the Bottom of a Ravine 107792; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand"}
+		},
+		"mume:14094351": {
+			"position": {"at": [600.0, -76.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Boulder-strewn Forested Mountainside 111409 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [600.0, -78.0, 0.0]}
 		},
 		"mume:14097573": {
 			"position": {"at": [450, -51.25, 0.0], "evidence": "MAPEDIT.57 L10 (the user, 2026-10-17, K10 the lake shore): \"8490 lake shore (storey -1, 31.5 down to 8489): to storey 0 next to the lakes, north of 8489 (8489 n -> 8490): its own cell north of 8489 if free, else squeezed into 8489's cell (north half).\" The cell north of 8489, (450,-50), is held by Trail 8459 and Trail through the Mountains 8462: A Mountain Lake 8489 the south half of its cell (450,-51) (the user, 2026-10-17 (the layout batch of the height-field walk)) (tools/place_by_hand.py, layout-batch)", "origin": "hand", "was": [450.0, -53.0, 0.0]},
@@ -3136,9 +3191,15 @@
 			"local": {"at": [102.5, -205.5, -1.0], "evidence": "from ways reading U017 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U017 (mume:16122717 up mume:14377907): A narrow stair spiralling round a circular shaft stacks in one column, but both maps set the top Hidden Stairwell 1.4 cells off the foot; how high the shaft rises is open, so the 3 storeys can stay; a small thing. Fix: Put the top Hidden Stairwell (14377907) over the foot: Pandora (305,-78,-98) to (306,-77,-98); its north door to Durin's Way stretches by 1.4 cells. [from (102, -206) at +0.0 to (102.5, -205.5) at -4.6, units over the main floor; Pandora's line: pandora:mume2015:16428]", "origin": "reading", "space": "space:moria", "was": [102.0, -206.0, 0.0]},
 			"note": "from ways reading U017 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:14378587": {
+			"position": {"at": [511.0, -153.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Rocky Hills 115147 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [509.0, -158.0, 0.0]}
+		},
 		"mume:14384241": {
 			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
 			"note": "MAPEDIT.807 (the user: \"make this and all rooms W N E and instance\"; the shots after m1115au: \"a plain green block east of the east room\"): the Waterside Inn (17236, with the Inn's Rooms 17237) is a hobbit house under turf with no model; the Shire's thatched hobbit house stands for the village's only inn. Undo: drop this line (tools/place_by_hand.py, hand_20261116_fix)"
+		},
+		"mume:14384783": {
+			"position": {"at": [600.0, -80.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Ascent of Trees 111820 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [600.0, -82.0, 0.0]}
 		},
 		"mume:14392795": {
 			"local": {"at": [390.0, -29.0, -1.0], "evidence": "104122 A Graceful Terrace 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -29.0, -1.0]}
@@ -3163,6 +3224,9 @@
 		},
 		"mume:14405000": {
 			"local": {"at": [220.0, -5.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Guild Street (3895), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918) (+0, -4 from MMapper's cell) (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [220.0, -1.0, 0.0]}
+		},
+		"mume:14407312": {
+			"local": {"at": [583.0, -57.0, 0.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Collapsed Dead-end 111839 moves with it so that every way of the tunnel still meets. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [585.0, -57.0, 0.0]}
 		},
 		"mume:14409953": {
 			"local": {"at": [212.0, -192.0, -1.0], "evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [217.0, -200.0, 0.0]}
@@ -3264,6 +3328,9 @@
 		"mume:14532873": {
 			"local": {"at": [385.0, -126.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [384.0, -126.0, -1.0]}
 		},
+		"mume:14533718": {
+			"local": {"at": [583.0, -59.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Cramped Storage Cave 112338 moves with it so that every way of the tunnel still meets. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [585.0, -59.0, -1.0]}
+		},
 		"mume:14535130": {
 			"local": {"at": [219.75, -6, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): Among the Bookshelves (17890) one storey over the library's entrance. Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [220.0, -2.0, 1.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
@@ -3316,6 +3383,9 @@
 			"local": {"at": [106.0, -189.5, -2.0], "evidence": "from ways reading S34 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S34 (flat today): \"sloping upward as it runs from south\" (stated: up gentle, mume:146026 east mume:10234769) | the run scaled to 75% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (106, -189.5) at -9.2 to (106, -189.5) at -12.9, units over the main floor; Pandora's line: pandora:mume2015:13302]", "origin": "reading", "space": "space:moria", "was": [106.0, -189.5, -2.0]},
 			"note": "from ways reading S34 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:14608658": {
+			"position": {"at": [509.0, -155.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Blood-dripping Spines 115143 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [507.0, -160.0, 0.0]}
+		},
 		"mume:14610018": {
 			"local": {"at": [222.0, -5.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): The Small, Well-tended Gardens (3893), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918) (+0, -4 from MMapper's cell) (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [222.0, -1.0, 0.0]}
 		},
@@ -3337,6 +3407,9 @@
 		"mume:14627220": {
 			"local": {"at": [393.0, -29.0, -2.0], "evidence": "8013 The Courtyard 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [397.0, -29.0, -2.0]}
 		},
+		"mume:14636891": {
+			"position": {"at": [601.0, -81.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Between Cliff and Bark 111826 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -83.0, 0.0]}
+		},
 		"mume:14640314": {
 			"local": {"at": [44.25, -84.667, 0.0], "evidence": "FIX.78: the Small Library keeps the north third of the east half of its cell, against Small Cobblestone Street (1637) east of it, its only way; the Starlight Garden and its house take the rest of the cell (the user, 2026-10-04) (tools/place_by_hand.py, grey-havens-city)", "origin": "hand", "space": "space:the-grey-havens", "was": [44.0, -85.0, 0.0]},
 			"size": {"cells": [0.5, 0.33333], "evidence": "FIX.78; the size its position's evidence gives (tools/place_by_hand.py, grey-havens-city)", "in": "local", "origin": "hand"}
@@ -3346,6 +3419,9 @@
 		},
 		"mume:14667159": {
 			"local": {"at": [384.0, -125.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [383.0, -125.0, -2.0]}
+		},
+		"mume:14674440": {
+			"local": {"at": [499.0, -174.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Old Mineshaft 115330. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [510.0, -142.0, 0.0]}
 		},
 		"mume:14675025": {
 			"position": {"at": [543.0, -75.0, 0.0], "evidence": "MAPEDIT.1064 (the user, 2026-11-18, at At the Bottom of a Ravine 107792: \"unsqueeze and move this room 1n\"): At the Bottom of a Ravine 107792 a whole cell, half a cell north (543,-75), west of In a Narrow Ravine 107791 (its way east). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "was": [543.0, -72.0, 0.0]},
@@ -3395,6 +3471,9 @@
 		"mume:14754600": {
 			"local": {"at": [214.0, -16.0, 0.0], "evidence": "FIX.64 (the user, 2026-10-04: close the jump inside A Long Hallway by squeezes, not by stretching): Graug's Bedroom (102534), with the kitchen's wing moved two rows south, so that the Kitchen stands straight north of A Long Hallway (102530), which MMapper drew three rows apart; north of the Training Room (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:a-long-hallway", "was": [214.0, -14.0, 0.0]}
 		},
+		"mume:14758150": {
+			"local": {"at": [501.0, -174.0, -1.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Bottom of an Old Mine Shaft 115335. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [512.0, -142.0, -1.0]}
+		},
 		"mume:1476025": {
 			"local": {"at": [17.75, -44.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Dum Khazdul 97326 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); its place one row north (MAPEDIT.798, the user, 2026-11-14) kept, only the storey changes; then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [21.0, -44.0, -1.0]},
 			"size": {"cells": [2.5, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
@@ -3411,6 +3490,9 @@
 		},
 		"mume:14774662": {
 			"local": {"at": [383.0, -135.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -135.0, -2.0]}
+		},
+		"mume:14775058": {
+			"position": {"at": [510.0, -154.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Carved Boulders 115145 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [508.0, -159.0, 0.0]}
 		},
 		"mume:14783506": {
 			"local": {"at": [372.0, -129.0, -3.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [373.0, -129.0, -3.0]}
@@ -3498,6 +3580,9 @@
 		"mume:14919711": {
 			"local": {"at": [385.0, -115.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [384.0, -118.0, -1.0]}
 		},
+		"mume:14924874": {
+			"position": {"at": [599.0, -80.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": High Forest 111824 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [599.0, -82.0, 0.0]}
+		},
 		"mume:14926900": {
 			"local": {"at": [339.0, -201.0, -1.0], "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Dust-filled Chamber 13757 south of Cracked Dome, middle level; its way east comes down to Smooth Black Tunnel 13749. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.965, 966, 967, 968; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misty-mine)", "origin": "hand", "space": "space:deep-corridor-within-the-mine", "was": [336.0, -199.0, 0.0]}
 		},
@@ -3574,9 +3659,6 @@
 			"elevation": -2.999,
 			"local": {"at": [107.0, -190.5, -2.0], "evidence": "from ways reading S34 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S34 (flat today): \"sloping upward as it runs from south\" (stated: up gentle, mume:146026 east mume:10234769) | the run scaled to 75% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (107, -190.5) at -9.2 to (107, -190.5) at -12.2, units over the main floor; Pandora's line: pandora:mume2015:13300]", "origin": "reading", "space": "space:moria", "was": [107.0, -190.5, -2.0]},
 			"note": "from ways reading S34 (readings_ways.json, retired 2026-10-24): elevation"
-		},
-		"mume:15046790": {
-			"local": {"at": [571.0, -77.0, -1.0], "evidence": "MAPEDIT.63 item 4 (the user, 2026-10-18: \"108657 should be south of 107274 and this whole zone can properly fit into its place\"): Narrow Tunnel a storey under 108657 (its south [door] behind \"a rock covered in moss\"; \"No light comes in through the exit from the north ... The ceiling is high above\"): the tunnel under the forest hill (the user, 2026-10-18 (MAPEDIT.63, the Mirkwood batch)) (tools/place_by_hand.py, mapedit63-mirkwood)", "origin": "hand", "space": "space:secret-clearing", "was": [572.0, -75.0, 0.0]}
 		},
 		"mume:15049292": {
 			"local": {"at": [386.0, -126.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [385.0, -126.0, -1.0]}
@@ -3797,6 +3879,9 @@
 		"mume:15410579": {
 			"elevation": -0.5
 		},
+		"mume:15413060": {
+			"local": {"at": [501.0, -176.0, -1.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Craggy Tunnel 115337. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [512.0, -144.0, -1.0]}
+		},
 		"mume:15418117": {
 			"local": {"at": [419.025, -144, 1.0], "evidence": "FIX.212: On the Wall (22522) on its own cell of the city's ring (MMapper's 419,-144), a storey up on the green earth wall, not stacked over the city room under it; its rectangle reaches 0.05 of a cell over the side of 21968 below, which reaches as far under it, so its way down meets that room under it (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [420.0, -144.0, 1.0]},
 			"size": {"cells": [1.05, 1.0], "evidence": "FIX.212; the size its position's evidence gives (tools/place_by_hand.py, caras-galadhon-wall)", "in": "local", "origin": "hand"}
@@ -3862,6 +3947,9 @@
 		},
 		"mume:15488434": {
 			"position": {"at": [245.0, -82.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4608 one north (245,-83) to (245,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [245.0, -83.0, 0.0]}
+		},
+		"mume:15491885": {
+			"position": {"at": [601.0, -82.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Depression in the Forest 111833 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -84.0, 0.0]}
 		},
 		"mume:15496063": {
 			"elevation": 2.0
@@ -3955,7 +4043,7 @@
 			"position": {"at": [547.0, -74.0, 0.0], "evidence": "MAPEDIT.64: the user, 2026-10-18, \"we need place reading of 107788 and its rooms. this subarea starts at 107778, 107805, 107493, 106369 ... It needs reading and attempt to lay it out correctly, as descriptions suggest. Goal - integrate it into the main landmass of the forest south\", the reading docs/tasks/backlog/mapedits/MAPEDIT.64-reading.json; Cocoons Hanging in the Dark, the north-east corner; storey 0 (outdoor: heights by land, not storeys) (the user, 2026-10-18 (MAPEDIT.64)) (tools/place_by_hand.py, mapedit64-windswept-hills)", "origin": "hand", "was": [548.0, -69.0, 0.0]}
 		},
 		"mume:15663627": {
-			"local": {"at": [514.0, -140.0, 0.0], "evidence": "MAPEDIT.997 (as above): Narrow Passage 116192 with the block, two cells south (514,-140). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)", "origin": "hand", "space": "space:dol-guldur", "was": [514.0, -138.0, 0.0]}
+			"local": {"at": [503.0, -172.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Narrow Passage 116192. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [514.0, -138.0, 0.0]}
 		},
 		"mume:15664197": {
 			"elevation": 2.3,
@@ -4057,6 +4145,9 @@
 			"elevation": 2.3,
 			"local": {"at": [111.0, -206.0, -1.0], "evidence": "from ways reading C037 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C037 (mume:12415759 east mume:1474402), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Put Bend in the Sloping Passage a cell west of Sloping Passage and half a storey under it: Pandora (315.5,-61.5,-102) to (313,-75,-99); its south way to Steep Bend in the Sloping Passage and its west door to End of the Twisting Tunnel then carry the distance; or move Sloping Passage with End of the Sloping Passage the other way, to about (316.5,-61.5,-101). [from (114.5, -192.5) at -9.2 to (111, -206) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:16283]", "origin": "reading", "space": "space:moria", "was": [114.5, -192.5, -2.0]},
 			"note": "from ways reading C037 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:15816807": {
+			"position": {"at": [512.0, -153.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Heinous Rising 115148 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [510.0, -158.0, 0.0]}
 		},
 		"mume:15828468": {
 			"local": {"at": [364.0, -132.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [365.0, -132.0, -1.0]}
@@ -4180,6 +4271,9 @@
 		},
 		"mume:1602759": {
 			"position": {"at": [458.0, -54.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Crossing of the Paths (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [458.0, -55.0, 0.0]}
+		},
+		"mume:160301": {
+			"position": {"at": [510.0, -153.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Barren Hillocks 115146 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [508.0, -158.0, 0.0]}
 		},
 		"mume:1605287": {
 			"local": {"at": [350.0, -188.0, -1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Entrance to a Small Cavern (MMapper 60193): west of the Pathway: \"to the west the entrance of a small natural cavern\" (as today)", "origin": "hand", "space": "space:dunland"}
@@ -4342,6 +4436,9 @@
 		},
 		"mume:16329179": {
 			"position": {"at": [405.0, -55.0, 0.0], "evidence": "Some Woods (7733) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [406.0, -55.0, 0.0]}
+		},
+		"mume:16359843": {
+			"local": {"at": [584.0, -59.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Roughly-hewn Tunnel 111729 moves with it so that every way of the tunnel still meets. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [586.0, -59.0, -1.0]}
 		},
 		"mume:16368415": {
 			"local": {"at": [424.0, -140.0, 1.0], "evidence": "FIX.212: A Beautiful Flet (22033) straight over 21998, the room its way down leads to, inside the city's wall: the layout's fallback had put the flets a storey up north of the Northern Wall's old cells, outside the wall where the fosse lies (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [424.0, -137.0, 1.0]}
@@ -4664,6 +4761,9 @@
 		"mume:1799422": {
 			"local": {"at": [388.0, -25.0, -2.0], "evidence": "MAPEDIT.72 street: the residency street 101336..101335 (the world's rooms between its legend homes' doors) three cells east and four rows south, from row -21 to row -25 (rows -22..-24 held only its homes); one row in a line as before (the user, 2026-10-18: \"Ok, get rid of all of them, hide them and then try to shrink the geometry of the city in all 3 dimensions.\") (tools/place_by_hand.py, rivendell-compact)", "origin": "hand", "space": "space:rivendell-2", "was": [385.0, -21.0, -2.0]}
 		},
+		"mume:1808338": {
+			"position": {"at": [601.0, -76.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Massive Forlorn Tree 111410 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -78.0, 0.0]}
+		},
 		"mume:1810333": {
 			"local": {"at": [236.0, -81.0, 0.0], "evidence": "MAPEDIT.725 (the user, 2026-11-14, at Crypts of a Citadel 4599: \"move this room E N, together with rooms E and E N of it\"): Deep inside the Crypts 4601, east and north of 4599, moved with it one cell east and one north (235,-82 to 236,-81). Undo: drop this line (the user, 2026-11-14 (mapedit request 725 at the Cellar of a Citadel; batch mreq-1114)) (tools/place_by_hand.py, hand-20261114-mreq-citadel-crypts)", "origin": "hand", "space": "space:cellar-of-a-citadel", "was": [235.0, -82.0, 0.0]}
 		},
@@ -4934,6 +5034,9 @@
 		"mume:2336283": {
 			"position": {"at": [296.0, -81.0, 0.0], "evidence": "MAPEDIT.695 (the user, 2026-11-13, at Rocky Slope 5412: \"i think it should be possible to move this room and all rooms to the west (plus on to the north) where they belong, next to the eastern room\"): A Small Levee 5407, the room on to the north of A Wide Plateau 5408 (its way north); its hidden way north into the pool 5406 of the cave's instance; the chain keeps MMapper's shape, shifted 2 west and 3 north into the cells the cave's rooms left when the cave became an instance (MAPEDIT.693) Undo: drop this line (spec hand-20261114-hollow-ridge) (the user, 2026-11-13 (mapedit batch 6 of 2026-11-14, caves and the stoor village)) (tools/place_by_hand.py, hand-20261114-hollow-ridge)", "origin": "hand", "was": [298.0, -84.0, 0.0]}
 		},
+		"mume:2345053": {
+			"position": {"at": [512.0, -154.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Merciless Outcroppings 115150 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [510.0, -159.0, 0.0]}
+		},
 		"mume:2351831": {
 			"position": {"at": [213.0, -75.75, 0.0], "evidence": "FIX.308 step 2, Bree-hill (the user, 2026-10-28: \"the 118088 may accomodate the \"north of bree hill\" squeezed in\"): Light, Sloped Forest (118088) keeps the north half of its own cell (213,-76), 118170 squeezed into the south half (and the north quarter of its own cell). Undo: drop the lines tagged bree-hill-field from data/overlays/layout_hand.json (tools/place_by_hand/bree_hill_field.json) (the user, 2026-10-28) (tools/place_by_hand.py, bree-hill-field)", "origin": "hand", "was": [213.0, -76.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "FIX.308 step 2, Bree-hill (the user, 2026-10-28; the size its position's evidence gives (tools/place_by_hand.py, bree-hill-field)", "origin": "hand"}
@@ -5084,10 +5187,10 @@
 			"note": "from the ways reading (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:2662158": {
-			"local": {"at": [517.0, -139.0, 0.0], "evidence": "MAPEDIT.997 (as above): Treasure-filled Part of a Dragon's Hoard 116216 with the block, two cells south (517,-139). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)", "origin": "hand", "space": "space:dol-guldur", "was": [517.0, -137.0, 0.0]}
+			"local": {"at": [506.0, -171.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Treasure-filled Part of a Dragon's Hoard 116216. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [517.0, -137.0, 0.0]}
 		},
-		"mume:2664708": {
-			"local": {"at": [570.0, -77.0, -1.0], "evidence": "MAPEDIT.63 item 4 (the user, 2026-10-18: \"108657 should be south of 107274 and this whole zone can properly fit into its place\"): Rocky Tunnel west of 111069 on its storey, under 108658 (the user, 2026-10-18 (MAPEDIT.63, the Mirkwood batch)) (tools/place_by_hand.py, mapedit63-mirkwood)", "origin": "hand", "space": "space:secret-clearing", "was": [571.0, -75.0, 0.0]}
+		"mume:2665528": {
+			"local": {"at": [584.0, -60.0, 0.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Dark Burrow 111727 next to its parent. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [586.0, -60.0, 0.0]}
 		},
 		"mume:2669676": {
 			"position": {"at": [405.0, -46.0, 0.0], "evidence": "Broken Forest (7981) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [406.0, -46.0, 0.0]}
@@ -5317,6 +5420,9 @@
 			"position": {"at": [451, -47.25, 0.0], "evidence": "MAPEDIT.54 L2 (the user, 2026-10-17, of the cliff below the ledge): \"8571 to 8570 must stay on the same side of the valley. Squeeze into the same room, the 8571. 8569 and 8551 take the free space to the east, one room. The ledge room then naturally has exit down leading to the room northwards to 8563.\": North of a Huge Rock 8571 the south half of its cell (451,-47) (the user, 2026-10-17 (the layout batch of the height-field walk)) (tools/place_by_hand.py, layout-batch)", "origin": "hand", "was": [451.0, -47.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.54 L2 (the user, 2026-10-17, of the cliff below the ledge); the size its position's evidence gives (tools/place_by_hand.py, layout-batch)", "origin": "hand"}
 		},
+		"mume:3095660": {
+			"position": {"at": [600.0, -82.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Edge of the Deep Forest 111834 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [600.0, -84.0, 0.0]}
+		},
 		"mume:3102938": {
 			"local": {"at": [396.0, -28.5, -1.0], "evidence": "18146 Balcony of the Sunrise: the Balcony of the Sunrise four west, two cells deep: south on 18145, north on 18147; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [400.0, -29.0, -1.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "18146 Balcony of the Sunrise; the size its position's evidence gives (tools/place_by_hand.py, mapedit854-rivendell-shift)", "in": "local", "origin": "hand"}
@@ -5385,6 +5491,9 @@
 		"mume:3212914": {
 			"local": {"at": [215.0, -192.0, -1.0], "evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [220.0, -200.0, 0.0]}
 		},
+		"mume:3221776": {
+			"local": {"at": [583.0, -58.0, 0.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Damp Cave 111838 moves with it so that every way of the tunnel still meets. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [585.0, -58.0, 0.0]}
+		},
 		"mume:3225070": {
 			"position": {"at": [234.0, -169.0, 0.0], "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): Deep in the Forest 99268 moves (+4,+4) from its MMapper cell (230,-173) to (234,-169), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line (the user, 2026-11-30 (MAPEDIT.1298 follow-up: \"Why is the forest patch and the castle NOT moved east, close to the entrance\")) (tools/place_by_hand.py, hand-mapedit.1298-castle-island-east)", "origin": "hand", "was": [230.0, -173.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1298-castle-island-east)", "origin": "hand"}
@@ -5398,7 +5507,7 @@
 			"local": {"at": [384.0, -132.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [383.0, -132.0, -2.0]}
 		},
 		"mume:323452": {
-			"local": {"at": [512.0, -140.0, 0.0], "evidence": "MAPEDIT.997 (the user, 2026-11-18, at Narrow Passage 116189: \"add to the souther instance and place next to souther room (all rooms i mean, move the block)\"): the block of the Narrow Passage and the dragon's hoard (12 rooms, 116189-116193, 116210-116216) two cells south in the Dol Guldur caves' frame, so Narrow Passage 116189 stands just north of Dirty Tunnel 115333, its way south (a two-cell gap before); with MAPEDIT.996 they are rooms of the one instance. Narrow Passage 116189 (512,-140). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)", "origin": "hand", "space": "space:dol-guldur", "was": [512.0, -138.0, 0.0]}
+			"local": {"at": [501.0, -172.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Narrow Passage 116189. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [512.0, -138.0, 0.0]}
 		},
 		"mume:3241593": {
 			"local": {"at": [523.0, -92.0, 0.0], "evidence": "MAPEDIT.1055 (the user, 2026-11-18, at Bend around a Massive Trunk 112317: \"move this room 1e\"): Bend around a Massive Trunk 112317 a cell east, beside Webs among the Trees 106512, its way east (the web across the tunnel). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "space": "space:inside-a-dark-trunk", "was": [522.0, -92.0, 0.0]}
@@ -5445,6 +5554,9 @@
 		},
 		"mume:3343384": {
 			"local": {"at": [312.0, -249.0, 0.0], "evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): The Metalworks, moved with the quarter (+0, -1) (the user, 2026-10-04) (tools/place_by_hand.py, dunland-tents)", "origin": "hand", "space": "space:between-the-gates", "was": [312.0, -248.0, 0.0]}
+		},
+		"mume:3344840": {
+			"position": {"at": [600.0, -79.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Boulders in the Forest 111819 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [600.0, -81.0, 0.0]}
 		},
 		"mume:3345983": {
 			"local": {"at": [419.0, -143.0, 1.0], "evidence": "FIX.212: the Western Wall (22523) on its own cell of the city's ring (MMapper's 419,-143), a storey up on the green earth wall, not stacked over the city room under it (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [420.0, -143.0, 1.0]}
@@ -5514,6 +5626,9 @@
 		"mume:3441889": {
 			"elevation": 0.0
 		},
+		"mume:3442357": {
+			"position": {"at": [602.0, -81.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Dark Forest Slope 111829 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [602.0, -83.0, 0.0]}
+		},
 		"mume:3458460": {
 			"elevation": 2.3,
 			"local": {"at": [105.0, -211.0, -1.0], "evidence": "from ways reading C037 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C037 (mume:12415759 east mume:1474402), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Put Bend in the Sloping Passage a cell west of Sloping Passage and half a storey under it: Pandora (315.5,-61.5,-102) to (313,-75,-99); its south way to Steep Bend in the Sloping Passage and its west door to End of the Twisting Tunnel then carry the distance; or move Sloping Passage with End of the Sloping Passage the other way, to about (316.5,-61.5,-101). [from (108.5, -197.5) at -9.2 to (105, -211) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:21015]", "origin": "reading", "space": "space:moria", "was": [108.5, -197.5, -2.0]},
@@ -5538,6 +5653,9 @@
 		"mume:3494122": {
 			"elevation": -4.6,
 			"local": {"at": [124.75, -201.0, -9.0], "evidence": "from ways reading C071 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C071 (mume:15120786 north mume:3494122): The Great Hall (15120786) is plain that the molten lava gurgles under the platform with a sheer drop at its edge, but both maps put Pool of Lava (3494122) level with it; a deathtrap, not drawn, so only the death mark is at stake. Fix: Lower Pool of Lava (3494122) from Pandora (328,-73,-116) to -118, a storey under the platforms; nothing drawn moves, since Pool of Lava is a deathtrap. | C072 (mume:3494122 north mume:6049793): The Great Hall (6049793) speaks of the magma below it, so the platform stands over Pool of Lava (3494122), which both maps draw level; a deathtrap, not drawn, so only the death mark is at stake. Fix: Same change as item 91: Pool of Lava (3494122) to z -118 under the platforms; nothing drawn moves, since Pool of Lava is a deathtrap. [from (124.75, -201) at -41.4 to (124.75, -201) at -46.0, units over the main floor; Pandora's line: pandora:mume2015:20586]", "origin": "reading", "space": "space:moria", "was": [124.75, -201.0, -9.0]}
+		},
+		"mume:3498": {
+			"position": {"at": [602.0, -76.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Slab-covered Slope 111411 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [602.0, -78.0, 0.0]}
 		},
 		"mume:3498774": {
 			"culture": "dunlending",
@@ -5586,6 +5704,9 @@
 			"position": {"at": [455.0, -46.25, 0.0], "evidence": "MAPEDIT.1307 (the user, 2026-11-28, at On a Cliff 8546: \"move this room south, also take both northern rooms, squeeze them and move south to their parent room\"): On a Cliff 8546 one cell south, from (455,-45) into the south half of (455,-46) (freed by MAPEDIT.1304 \"for the water and the ridge\"), its north ridge 8549 and 8548 squeezed into the north half of the same cell; west still meets On a Cliff 8550 (MAPEDIT.1308, one south too). The cell it left is the stream's (MAPEDIT.1309/1312). Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json) (the user, 2026-11-28 (MAPEDIT.1303-1312, the mountain rooms and river valley north-west of the Crack)) (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand", "was": [455.0, -45.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1307 (the user, 2026-11-28, at On a Cliff 8546; the size its position's evidence gives (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand"}
 		},
+		"mume:355216": {
+			"position": {"at": [601.0, -83.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Old Forest Road 111835 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -85.0, 0.0]}
+		},
 		"mume:3553501": {
 			"elevation": 2.5,
 			"local": {"at": [235.0, -103.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Westhill Way, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [235.0, -101.0, 0.0]}
@@ -5615,6 +5736,9 @@
 		},
 		"mume:3588163": {
 			"materials": {"culture": "dwarven", "evidence": "MAPEDIT.201 (the user, 2026-10-31, at Cramped Cubicle 736: \"i don't this this room description suggests redeye style orc-defiled dressing for the room.\"): the reading's own materials (walls hewn_rock, white, smooth, polished: \"The white wall is smooth\"; \"made by master craftsmen\") without its state defiled, which it took from \"small streaks of red\"; direct hand row, batch mapedit-20261221-lhun-a. Undo: drop this field", "family": "worked", "floor_look": "common", "how": {"culture": "implied", "roof": "building", "walls": "stated"}, "roof": "stone", "tone": "pale", "walls": "hewn_rock"}
+		},
+		"mume:3595490": {
+			"position": {"at": [513.0, -154.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Pernicious Slope 115151 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [511.0, -159.0, 0.0]}
 		},
 		"mume:3605071": {
 			"local": {"at": [219.0, -12.25, 0.0], "evidence": "MAPEDIT.609 (the user, 2026-11-13, at Arvedui's Memoir Chamber 119654: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): the Entrance Hall the south half of 219,-12, Arvedui's Memoir Chamber (119654) its way north in the north half; east of the Exercise Yard, north of the Soldiers Quarters (3864); the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [219.0, -13.0, 0.0]},
@@ -5881,6 +6005,9 @@
 			"local": {"at": [102.0, -207.875, 0.0], "evidence": "from ways reading S32 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S32 (too little today): \"to the east, and down to the south.\" (stated: down gentle, mume:4053650 south mume:928112) [from (102, -207.875) at +0.0 to (102, -207.875) at +6.7, units over the main floor; Pandora's line: pandora:mume2015:~4121:west; no Pandora room; a cell west of mume:10237352]", "origin": "reading", "space": "space:moria", "was": [102.0, -207.875, 0.0]},
 			"note": "from ways reading S32 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:4055486": {
+			"position": {"at": [600.0, -78.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Narrow Forest Passage 111817 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [600.0, -80.0, 0.0]}
+		},
 		"mume:4056035": {
 			"elevation": 2.001,
 			"local": {"at": [115.0, -208.0, -6.0], "evidence": "from ways reading S07 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S07 (flat today): \"smooth and gradually descending into the darkness.\" (stated: down gentle, mume:11696290 east mume:11679076) [from (115, -208) at -27.6 to (115, -208) at -25.6, units over the main floor; Pandora's line: pandora:mume2015:3892]", "origin": "reading", "space": "space:moria", "was": [115.0, -208.0, -6.0]},
@@ -5899,6 +6026,9 @@
 		"mume:4061045": {
 			"note": "Cascade of the River Glanduin (12354), by hand, 2026-10-15 (MAPEDIT.25, code-mapedits): its way down to At the Bottom of the Falls (12353) at the north end of its west side, where that room's way up stands, beside the fall and not in it. Undo: drop this entry.",
 			"place": {"exit:down": {"at": [-7.3, 6.6]}}
+		},
+		"mume:4067241": {
+			"local": {"at": [501.0, -175.0, -1.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Old Mine Tunnel 115336. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [512.0, -143.0, -1.0]}
 		},
 		"mume:4070069": {
 			"local": {"at": [363.0, -132.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [364.0, -132.0, -1.0]}
@@ -5997,6 +6127,9 @@
 		},
 		"mume:4205624": {
 			"local": {"at": [368.0, -137.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [369.0, -137.0, -1.0]}
+		},
+		"mume:4214530": {
+			"position": {"at": [602.0, -78.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Black Forest before an Incline 111812 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [602.0, -80.0, 0.0]}
 		},
 		"mume:4215549": {
 			"local": {"at": [205.0, -51.0, 1.0], "evidence": "FIX.133 the farm house by hand (the user, 2026-10-11: \"If direction says up, it is up\"): the Large Bedroom (117472) one storey directly over the Foyer of the Farm House (117467), its way down; MMapper drew it flat two cells north (205,-49,0), and the S-7 house drew it beside the foyer at half scale. Undo: drop this line and the farm-house spec's rejection of house:map:117470 (the user, 2026-10-11) (tools/place_by_hand.py, farm-house)", "origin": "hand", "space": "space:barnyard", "was": [205.0, -51.0, 1.0]}
@@ -6158,6 +6291,9 @@
 			"local": {"at": [229.0, -5.0, 0.0], "evidence": "MAPEDIT.601 (the user, 2026-11-13, at the Courtyard 3769 in Minas Brethil: \"make this, eastern and western rooms a miniature or squeezed in. and then place this whole rooms where they belong, 1N of southern room\"): the Courtyard the middle half of 229,-5, 1N of its southern room Inside the Gates; the Courtyard row squeezed into the one free cell 229,-5 between the War Room (3767, 228,-5) and The Ancient Hallway (3771, 230,-5), straight north of Inside the Gates (3764, 229,-6), its way south; MMapper drew the row four cells east, so the way jumped five cells. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:minas-brethil", "was": [233.0, -5.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.601 (the user, 2026-11-13, at the Courtyard 3769 in Minas Brethil; the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
 		},
+		"mume:4505740": {
+			"position": {"at": [599.0, -78.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": At a Ruined Shelter 111818 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [599.0, -80.0, 0.0]}
+		},
 		"mume:4512075": {
 			"position": {"at": [405.0, -49.0, 0.0], "evidence": "Windswept Heights (17775) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [406.0, -49.0, 0.0]}
 		},
@@ -6195,7 +6331,7 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
 		},
 		"mume:4562865": {
-			"local": {"at": [570.0, -77.0, 0.0], "evidence": "MAPEDIT.63 item 4 (the user, 2026-10-18: \"108657 should be south of 107274 and this whole zone can properly fit into its place\"): Amidst Twisted Trees west of 108657 (its east [door]), as MMapper had them side by side (the user, 2026-10-18 (MAPEDIT.63, the Mirkwood batch)) (tools/place_by_hand.py, mapedit63-mirkwood)", "origin": "hand", "space": "space:secret-clearing", "was": [571.0, -74.0, 0.0]}
+			"position": {"at": [570.0, -77.0, 0.0], "evidence": "MAPEDIT.1070 (the user, 2026-11-19): \"this area shoud fit well into the world, i mean from here to there E E S S S, all rooms\"; 2026-11-20: \"Still outside. it does fit\": Amidst Twisted Trees 108658 west of 108657 in the free cell (570,-77). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [571.0, -74.0, 0.0]}
 		},
 		"mume:4564497": {
 			"local": {"at": [364.0, -134.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [365.0, -134.0, -2.0]}
@@ -6217,6 +6353,9 @@
 			"elevation": -1.201,
 			"local": {"at": [100.0, -209.0, 4.0], "evidence": "from ways reading S20 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S20 (flat today): \"following an ascending path to the west.\" (stated: up gentle, mume:1118949 west mume:6883933) [from (100, -209) at +18.4 to (100, -209) at +17.2, units over the main floor; Pandora's line: pandora:mume2015:16175]", "origin": "reading", "space": "space:moria", "was": [100.0, -209.0, 4.0]},
 			"note": "from ways reading S20 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:4628006": {
+			"local": {"at": [500.0, -174.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Collapsed Tunnel 115329. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [511.0, -142.0, 0.0]}
 		},
 		"mume:4631774": {
 			"elevation": 2.2
@@ -6342,6 +6481,9 @@
 		"mume:4878120": {
 			"elevation": 0.9
 		},
+		"mume:4886941": {
+			"position": {"at": [598.0, -79.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Corrupted Forest 111822 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [598.0, -81.0, 0.0]}
+		},
 		"mume:4898982": {
 			"local": {"at": [386.5, -122.5, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": Expansive Cavern grown to 2 x 2 cells: its words make it a great cavern (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [385.0, -124.0, -1.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-11-24; the size its position's evidence gives (tools/place_by_hand.py, abr-troll-caverns)", "in": "local", "origin": "hand"}
@@ -6414,6 +6556,9 @@
 		"mume:505520": {
 			"local": {"at": [509.0, -173.0, 0.0], "evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): the guard tower's ground floor at its MMapper cell, south of Path to the Guard Tower (115516) (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [509.0, -173.0, 0.0]}
 		},
+		"mume:5065170": {
+			"local": {"at": [584.0, -58.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Rough-hewn Tunnel 112333 moves with it so that every way of the tunnel still meets. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [586.0, -58.0, -1.0]}
+		},
 		"mume:5070791": {
 			"local": {"at": [165.5, -65, 0.0], "space": "space:the-green-dragon", "was": [164.0, -65.0, 0.0]},
 			"size": {"cells": [2.0, 1.0], "in": "local"}
@@ -6463,6 +6608,9 @@
 		"mume:5126870": {
 			"position": {"at": [233.0, -169.0, 0.0], "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): Deep in the Forest 99267 moves (+4,+4) from its MMapper cell (229,-173) to (233,-169), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line (the user, 2026-11-30 (MAPEDIT.1298 follow-up: \"Why is the forest patch and the castle NOT moved east, close to the entrance\")) (tools/place_by_hand.py, hand-mapedit.1298-castle-island-east)", "origin": "hand", "was": [229.0, -173.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1298-castle-island-east)", "origin": "hand"}
+		},
+		"mume:513863": {
+			"position": {"at": [601.0, -78.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Ancient Grove 111811 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -80.0, 0.0]}
 		},
 		"mume:5147125": {
 			"local": {"at": [209.0, -192.0, -1.0], "evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [214.0, -200.0, 0.0]}
@@ -6686,6 +6834,12 @@
 		"mume:5455048": {
 			"local": {"at": [216.0, -197.0, 0.0], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -198.0, 0.0]}
 		},
+		"mume:5457181": {
+			"position": {"at": [591.0, -63.0, 0.0], "evidence": "MAPEDIT.1086 (the user, 2026-12-01): \"My bad! This actually should be a room in the world one east and terrain wise lower then 111885\": Dark Valley in the Hills 111965 in the free cell one east of 111885 (590,-63). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [589.0, -63.0, 0.0]}
+		},
+		"mume:5467372": {
+			"local": {"at": [502.0, -176.0, -1.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Massive Pile of Rubble 116618. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [513.0, -144.0, -1.0]}
+		},
 		"mume:5467596": {
 			"position": {"at": [516.0, -151.0, 0.0], "evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): the canyon; replaces arrow census A044's line (the part shifted [0, -7, -1], a storey down: taken out of tools/place_by_hand/arrows.json) (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "was": [516.0, -143.0, 0.0]}
 		},
@@ -6816,7 +6970,7 @@
 			"local": {"at": [389.0, -27.0, -1.0], "evidence": "MAPEDIT.72 W: the west trails' block (the paths down from the High Moors, Trail through a Pine Forest 8044 with the Entrance Hall 97059 east of it as the user placed it, the Meeting of the Trails 8036, the Gracefully Arched Bridge 8035 between its trail ends) two cells east into columns 389-390, which only the legend homes Nain's Chamber and the Dwarven Council held; the block's own ways and storeys unchanged; two is the most before 97059 would stand on the Pet Stand 8043 (the user, 2026-10-18: \"Ok, get rid of all of them, hide them and then try to shrink the geometry of the city in all 3 dimensions.\") (tools/place_by_hand.py, rivendell-compact)", "origin": "hand", "space": "space:rivendell-2", "was": [387.0, -27.0, -1.0]}
 		},
 		"mume:5716185": {
-			"local": {"at": [517.0, -137.0, 0.0], "evidence": "MAPEDIT.997 (as above): Far Corner in a Dragon's Hoard 116214 with the block, two cells south (517,-137). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)", "origin": "hand", "space": "space:dol-guldur", "was": [517.0, -135.0, 0.0]}
+			"local": {"at": [506.0, -169.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Far Corner in a Dragon's Hoard 116214. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [517.0, -135.0, 0.0]}
 		},
 		"mume:5718398": {
 			"local": {"at": [393.0, -30.0, -1.0], "evidence": "18143 Balcony over the River 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [397.0, -30.0, -1.0]}
@@ -7553,6 +7707,9 @@
 		"mume:6958928": {
 			"position": {"at": [403.0, -58.0, 0.0], "evidence": "Before a Cliff (7622) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [404.0, -58.0, 0.0]}
 		},
+		"mume:696171": {
+			"local": {"at": [585.0, -59.0, -1.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Scorched Chamber 111732 moves with it so that every way of the tunnel still meets. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [587.0, -59.0, -1.0]}
+		},
 		"mume:696801": {
 			"position": {"at": [54.0, -92.0, 1.0], "evidence": "FIX.111: the Treetop Enclave (110653), up from the Dense Grove of Trees (110643, 54,-92) through its door, straight over the grove a storey up; MMapper drew it flat one cell south (54,-93), a plank platform beside the grove with a flat patch of ground under it (the user's rule, 2026-10-11: \"If direction says up, it is up\"). Undo: drop this line (tools/place_by_hand/treetop_enclave.json) from data/overlays/spaces.json (TODO FIX.111 (seen off screen 2026-10-08), the night run's places worker, 2026-10-15) (tools/place_by_hand.py, treetop-enclave)", "origin": "hand", "was": [54.0, -93.0, 0.0]}
 		},
@@ -7565,8 +7722,8 @@
 			"note": "from ways reading C011 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:6999185": {
-			"position": {"at": [599.0, -75.5, 0.0], "evidence": "MAPEDIT.1095 (the user, 2026-11-18, at Densely Forested Slope 111405: \"the rooms 1s fit well, when just moved in place, 1s of this room and fuerther following the layout\"): Twisted Mountain Forest 111407 east of it and four cells deep (599,-74 to -77, the cells the chasm left included), so it meets 111406 west and still Black Brook 111408 south. Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-emyn-nu-fuin)", "origin": "hand", "was": [599.0, -77.0, 0.0]},
-			"size": {"cells": [1.0, 4.0], "evidence": "MAPEDIT.1095 (the user, 2026-11-18, at Densely Forested Slope 111405; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-emyn-nu-fuin)", "origin": "hand"}
+			"position": {"at": [599.0, -74.5, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\"; MAPEDIT.1139: \"this room may be place normally and scaled ok. as it is\": Twisted Mountain Forest 111407 two cells deep instead of four, between Forest on a Mountain Slope 111406 west and Black Brook 111408 south. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [599.0, -77.0, 0.0]},
+			"size": {"cells": [1.0, 2.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand"}
 		},
 		"mume:7019991": {
 			"local": {"at": [499.0, -89.0, 0.0], "evidence": "MAPEDIT.1038 (the user, 2026-11-19, at Farmyard 104579: \"instance, togehter with N, S, S D, E, E S, E S S\"): room 104625 in the farmyard's instance at its MMapper cell. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:farmyard", "was": [499.0, -89.0, 0.0]}
@@ -7649,6 +7806,9 @@
 		"mume:7217574": {
 			"position": {"at": [461.0, -56.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Rocky Path (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [461.0, -57.0, 0.0]}
 		},
+		"mume:7233118": {
+			"local": {"at": [584.0, -58.0, 0.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Gruesome Cavern 112332 moves with it so that every way of the tunnel still meets. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [586.0, -58.0, 0.0]}
+		},
 		"mume:7234746": {
 			"local": {"at": [163.0, -59.0, 0.0], "space": "space:a-mill-yard", "was": [163.0, -61.0, 0.0]}
 		},
@@ -7705,6 +7865,9 @@
 		},
 		"mume:730180": {
 			"sky": "underground"
+		},
+		"mume:730462": {
+			"local": {"at": [501.0, -173.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Dirty Tunnel 115333. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [512.0, -141.0, 0.0]}
 		},
 		"mume:7308041": {
 			"local": {"at": [214.0, -190.0, 0.0], "evidence": "MAPEDIT.495 \"put this room 1s of grocery, its northern room\" (the user, MAPEDIT.495, 2026-11-07) and 462 (\"this room should be 1s of the grocery, place it properly\"): Chapman's Lane in the cell south of the Grocery (11537, 214,-189), on the street's storey, with the inn east of it (11532 W 11578) and the workshop over it; 430-433's ledge below stays one cell south (11577) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [219.0, -198.0, 0.0]}
@@ -7869,6 +8032,9 @@
 		"mume:7601826": {
 			"local": {"at": [386.0, -113.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [385.0, -116.0, -1.0]}
 		},
+		"mume:7601950": {
+			"position": {"at": [599.0, -79.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Gully in the Forest 111821 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [599.0, -81.0, 0.0]}
+		},
 		"mume:7602400": {
 			"local": {"at": [320.0, -70.0, 0.0], "evidence": "laptop map-edit batch, 2026-11-29: MAPEDIT.1171 (the user, 2026-11-25, at the Ruined Tower 5588: \"i think there is no need to make this room this huge. Make it normal sized\"): the Ruined Tower from two cells by two (MAPEDIT.16, 2026-10-15) to one cell, the south-east quarter it held (320,-70), so its way east still meets the Tower Stairwell (5587, \"To the east a stone staircase begins to spiral\") and its hidden bronze door north meets the Old Courtyard (5581), which reaches down to it (the next line). Undo: drop this line (laptop map-edit batch, 2026-11-29 (the user, 2026-11-25: MAPEDIT.1171 and 1183 at the Last Bridge Fortress)) (tools/place_by_hand.py, hand-20261129-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -69.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-last-bridge)", "in": "local", "origin": "hand"}
@@ -7995,7 +8161,7 @@
 			"elevation": 4.2
 		},
 		"mume:781784": {
-			"local": {"at": [511.0, -140.0, 0.0], "evidence": "MAPEDIT.997 (as above): Disused Storage Chamber 116191 with the block, two cells south (511,-140). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)", "origin": "hand", "space": "space:dol-guldur", "was": [511.0, -138.0, 0.0]}
+			"local": {"at": [500.0, -172.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Disused Storage Chamber 116191. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [511.0, -138.0, 0.0]}
 		},
 		"mume:782081": {
 			"elevation": -0.699,
@@ -8020,6 +8186,9 @@
 		"mume:7851910": {
 			"position": {"at": [440.5, -53, 0.0], "evidence": "On a River 8195 grown east to x 441.5, meeting River 8196 with no gap (the user, 2026-10-18, standing at 8195: \"this room (to the east, missing room actually) needs some fixing. Make current room 1.5 as long or so and eastern actual room also 1.5 long to the west. Make them meet and connect to cover this space\"): the cells (441,-53) and (442,-53) were empty and its east way a jump; its west side still on 8194 (the user, 2026-10-18 (the mapedit8 batch's added edits)) (tools/place_by_hand.py, mapedit8-extras)", "origin": "hand", "was": [441.0, -53.0, 0.0]},
 			"size": {"cells": [2.0, 1.0], "evidence": "On a River 8195 grown east to x 441.5, meeting River 8196 with no gap (the user, 2026-10-18, standing at 8195; the size its position's evidence gives (tools/place_by_hand.py, mapedit8-extras)", "origin": "hand"}
+		},
+		"mume:7855205": {
+			"position": {"at": [513.0, -153.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": On a Narrowing Ledge 115154 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [511.0, -158.0, 0.0]}
 		},
 		"mume:7883942": {
 			"local": {"at": [392.0, -32.0, -2.0], "evidence": "7988 Under the Graceful Bridge 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [396.0, -32.0, -2.0]}
@@ -8132,8 +8301,8 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-1)", "in": "local", "origin": "hand"}
 		},
 		"mume:8037931": {
-			"position": {"at": [600.25, -75.0, 0.0], "evidence": "MAPEDIT.1094 (the user, 2026-11-18, at Bottom of a Chasm 112026: \"actually, combine this room and the room 1e, squeeze into one and place in the room of 112027\"): Bottom of a Chasm 112027 the east half of its own cell. Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-emyn-nu-fuin)", "origin": "hand", "was": [600.0, -75.0, 0.0]},
-			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1094 (the user, 2026-11-18, at Bottom of a Chasm 112026; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-emyn-nu-fuin)", "origin": "hand"}
+			"position": {"at": [600.5, -75.0, 0.0], "evidence": "MAPEDIT.1340 (the user, 2026-12-01, at Bottom of a Chasm 112027, carried by MAPEDIT.1140): \"this room could be moved east and take a whole room space\": a whole cell, a quarter cell further east, its west side still on Bottom of a Chasm 112026. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [600.0, -75.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1340 (the user, 2026-12-01, at Bottom of a Chasm 112027, carried by MAPEDIT.1140); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand"}
 		},
 		"mume:8047140": {
 			"position": {"at": [516.0, -149.0, 0.0], "evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): the Natural Bridge stands over the canyon room of its cell (over) (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "over": true, "was": [516.0, -149.0, 0.0]}
@@ -8150,8 +8319,11 @@
 		"mume:8061467": {
 			"position": {"at": [578.0, -86.0, 0.0], "evidence": "MAPEDIT.1084 (as above): 111786 two cells north (578,-86). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [578.0, -88.0, 0.0]}
 		},
+		"mume:8072871": {
+			"position": {"at": [511.0, -154.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Craggy Hillside 115149 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [509.0, -159.0, 0.0]}
+		},
 		"mume:8086606": {
-			"local": {"at": [515.0, -140.0, 0.0], "evidence": "MAPEDIT.997 (as above): Watchful Hall 116193 with the block, two cells south (515,-140). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)", "origin": "hand", "space": "space:dol-guldur", "was": [515.0, -138.0, 0.0]}
+			"local": {"at": [504.0, -172.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Watchful Hall 116193. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [515.0, -138.0, 0.0]}
 		},
 		"mume:8089891": {
 			"local": {"at": [44.25, -90, 0.0], "evidence": "FIX.55: the Guard's Mess Hall, south of Main Road (1632), in the free cell directly south of the road, its east half; MMapper drew it two cells south, at 44,-91 (the user, 2026-10-03) (tools/place_by_hand.py, grey-havens)", "origin": "hand", "space": "space:the-grey-havens", "was": [44.0, -91.0, 0.0]},
@@ -8292,6 +8464,9 @@
 		"mume:8354193": {
 			"elevation": 9.2,
 			"local": {"at": [110.0, -205.875, -6.0], "evidence": "from the ways reading (readings_ways.json, retired 2026-10-24): readings:moria-ways: DERIVED D-STAIRS (worker \"ledger\", 2026-10-09, from U021, U026 and C028; not the reader's own move, undo with --skip-derived=D-STAIRS): the fix says \"Raise the middle Stairway (8354193) from z -110 to -109 (or -108 for a whole storey) at (313,-78), west of the bottom Stairway ... Raise Sloping Passage (8307045) from Pandora (314,-78.5,-110) to -108 and the Sloping Passage north of it (9913058) to about -107; its west way, which slopes down gently, follows; Miners' Resting Place and the stair cluster over it (items 10, 12, 13) then rise by as much.\"; laid as: in its cell, 4 half-storeys higher, kept on the mine's storey so the north passage to the Exhausted Mines stays a walked way that dips [from (110, -205.875) at -27.6 to (110, -205.875) at -18.4, units over the main floor; Pandora's line: pandora:mume2015:4361]", "origin": "reading", "space": "space:moria", "was": [110.0, -205.875, -6.0]}
+		},
+		"mume:8358600": {
+			"position": {"at": [602.0, -82.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Dark Forest 111832 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [602.0, -84.0, 0.0]}
 		},
 		"mume:8358962": {
 			"local": {"space": "space:elven-village"},
@@ -8700,6 +8875,9 @@
 		"mume:9050292": {
 			"position": {"at": [400.0, -56.0, 0.0], "evidence": "Path to Angmar (7548) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [401.0, -56.0, 0.0]}
 		},
+		"mume:9051341": {
+			"position": {"at": [601.0, -80.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Mountains of Mirkwood 111827 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -82.0, 0.0]}
+		},
 		"mume:9051789": {
 			"elevation": 5.5
 		},
@@ -8738,7 +8916,7 @@
 			"note": "masonry natural (the user, 2026-10-08, on rock instead of a hewn vault over the trail: \"Sounds good, if descriptions back it up\"): Chasm Trail room 60199: \"a passage deep inside the Misty Mountains\"; \"the granite wall\""
 		},
 		"mume:9137249": {
-			"local": {"at": [516.0, -137.0, 0.0], "evidence": "MAPEDIT.997 (as above): Dark Corner in a Dragon's Hoard 116213 with the block, two cells south (516,-137). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)", "origin": "hand", "space": "space:dol-guldur", "was": [516.0, -135.0, 0.0]}
+			"local": {"at": [505.0, -169.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Dark Corner in a Dragon's Hoard 116213. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [516.0, -135.0, 0.0]}
 		},
 		"mume:9138563": {
 			"elevation": 9.2,
@@ -8893,7 +9071,7 @@
 			"local": {"at": [385.0, -127.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [384.0, -127.0, -1.0]}
 		},
 		"mume:9383659": {
-			"local": {"at": [516.0, -140.0, 0.0], "evidence": "MAPEDIT.997 (as above): Dusty Chamber 116210 with the block, two cells south (516,-140). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)", "origin": "hand", "space": "space:dol-guldur", "was": [516.0, -138.0, 0.0]}
+			"local": {"at": [505.0, -172.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Dusty Chamber 116210. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [516.0, -138.0, 0.0]}
 		},
 		"mume:9384560": {
 			"local": {"at": [393.0, -27.0, -1.0], "evidence": "8052 Grand Hallway 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [397.0, -27.0, -1.0]}
@@ -8933,6 +9111,9 @@
 		},
 		"mume:9449823": {
 			"elevation": 1.4
+		},
+		"mume:9450519": {
+			"position": {"at": [513.0, -155.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Terrace of Treacherous Rock 115152 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [511.0, -160.0, 0.0]}
 		},
 		"mume:946555": {
 			"local": {"at": [222.0, -2.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arnor Lane (108502), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894) (+0, -8 from MMapper's cell) (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [222.0, 6.0, 0.0]}
@@ -9008,6 +9189,9 @@
 			"side_kinds": {"east": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}, "north": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}, "south": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"},
 			"vegetation": 0.0
+		},
+		"mume:9571470": {
+			"position": {"at": [602.0, -75.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Burned, Blackened Glade 111412 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [602.0, -77.0, 0.0]}
 		},
 		"mume:957287": {
 			"local": {"at": [293.0, -194.0, 2.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Forsaken Council Chamber, the shaft over the Rotunda (FIX.125: stacked the right way round) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -192.0, 2.0]}
@@ -10610,6 +10794,12 @@
 			"note": "MAPEDIT.16 item 2 (the user, 2026-10-15: \"Can you sink the terrain to the north of 7642 a bit? and then reduce the size of the tower, like twice again?\"): stood on the floor of A Road through the Grey Mountains (7642, 69.3) instead of its cells' land, which the bake laid level at 79; the land of the keep's square on the footprint's front is laid down to that floor and eases back up inside the footprint along a wandering line (LayoutLand.portal_hollows()). Undo: drop `stands` and this note",
 			"portals": {"mume:12541023 north": {"stands": "room"}}
 		},
+		"space:barren-hillocks": {
+			"evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": the rule's instance of the twelve rooms is turned down, so they stand in the world. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)",
+			"origin": "hand",
+			"rooms": ["mume:160301", "mume:14378587", "mume:15816807", "mume:7855205", "mume:12717767", "mume:14775058", "mume:8072871", "mume:2345053", "mume:3595490", "mume:14608658", "mume:12683104", "mume:9450519"],
+			"state": "rejected"
+		},
 		"space:base-of-a-decaying-tower": {
 			"display": "miniature",
 			"evidence": "MAPEDIT.28 (\"117950 is a tower, some small, decayed tower and it should be squeezed into 117943\"): the rule's tower of the Base of a Decaying Tower (117950) with the Top (117951) a storey over it, stood by hand in the south half of North of a Decaying Tower's (117943) own cell, its door 117943's south side; undo: remove this entry from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again. 2026-10-15 (the user: drawn as a ruined tower model, a bit bigger than usual): drawn by the overgrown watchtower (the `ruined_tower` look's model, Meshy community) standing over its two rooms and coming off while the body is in them, on a footprint 12 deep instead of 8, reaching 4 south of 117943's cell, and the model drawn twice as large as that footprint (model_scale 2.0), its door still on the footprint's front, so that it reads as a tower clearly larger than the usual ruined tower (the coordinator's look: a slim column) (undo: back to display unsaid, footprint at [0, -8] size [16, 8], no model, no model_scale) (the user, 2026-10-11, MAPEDIT.28: \"117950 is a tower, some small, decayed tower and it should be squeezed into 117943. rooms from 117803 to 117935 should be a miniature. 117815 and its adjacent rooms, up to 117818 should be just moved where they belong on the map, without the arrow. Then everything should fit.\"; reading C, the camp, chosen by the user) (tools/place_by_hand.py, mapedit28-decaying-tower)",
@@ -11325,12 +11515,13 @@
 		},
 		"space:dark-valley-in-the-hills": {
 			"display": "instance",
-			"evidence": "MAPEDIT.1086 (the user, 2026-11-18, at Dark Valley in the Hills 111965: \"instance\"): Dark Valley in the Hills 111965 a one-room instance entered down from Hilly Forests of the Emyn-nu-Fuin 111885. Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-emyn-nu-fuin)",
+			"evidence": "MAPEDIT.1086 (the user, 2026-11-18, at Dark Valley in the Hills 111965: \"instance\"): Dark Valley in the Hills 111965 a one-room instance entered down from Hilly Forests of the Emyn-nu-Fuin 111885. Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-emyn-nu-fuin); MAPEDIT.1086 (the user, 2026-12-01): \"My bad! This actually should be a room in the world one east and terrain wise lower then 111885\": the one-room instance is turned down. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)",
 			"front": "mume:9037758 down",
 			"name": "Dark Valley in the Hills",
 			"number": 1548,
 			"origin": "hand",
-			"rooms": ["mume:5457181"]
+			"rooms": ["mume:5457181"],
+			"state": "rejected"
 		},
 		"space:dark-water": {
 			"evidence": "MAPEDIT.841 (the user, 2026-11-16, at Very Foul, Stinking Water 105440: \"105440 may be just added to the same instance west\"): the cave of the foul pond (A Foul, Shallow Pond of Mud 105439 and 9 more) was entered at 105440's west side alone and stood as a place of its own inside the Deep Murky Mud place (space:deep-murky-mud, which already holds its 10 rooms and 105440). Adding 105440 to the cave would leave its way in at the deathtrap Deadly Mud 105441; turning the cave down makes 105440 and the pond rooms of one place, with no cave mouth between them. Undo: drop this line (spec hand-20261116-deep-murky-mud) (the user, 2026-11-16 (MAPEDIT.841)) (tools/place_by_hand.py, hand-20261116-deep-murky-mud)",
@@ -16147,9 +16338,15 @@
 			"state": "rejected"
 		},
 		"space:narrow-tunnel-4": {
-			"evidence": "MAPEDIT.63 item 4 (the user, 2026-10-18: \"108657 should be south of 107274 and this whole zone can properly fit into its place\"): the Narrow and Rocky Tunnels (111069, 111070), the rule's miniature at 108657, laid a storey under 108657 and 108658 by hand lines of this spec (the user, 2026-10-18 (MAPEDIT.63, the Mirkwood batch)) (tools/place_by_hand.py, mapedit63-mirkwood)",
+			"display": "instance",
+			"evidence": "MAPEDIT.1070 (the user, 2026-11-19): \"this area shoud fit well into the world, i mean from here to there E E S S S, all rooms\"; 2026-11-20: \"Still outside. it does fit\": the Narrow and Rocky Tunnels 111069 and 111070, entered from 108657 south, a small cave instance of their own once the clearing stands in the world. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)",
+			"family": "cave",
+			"front": "mume:11351350 south",
+			"icon": "cave",
+			"name": "Narrow Tunnel",
+			"number": 66,
 			"origin": "hand",
-			"state": "rejected"
+			"rooms": ["mume:15046790", "mume:2664708"]
 		},
 		"space:narrow-tunnel-99972": {
 			"display": "instance",
@@ -16932,8 +17129,10 @@
 				"mume:15046790",
 				"mume:2664708"
 			],
-			"evidence": "MAPEDIT.63 item 4 (the user, 2026-10-18: \"108657 should be south of 107274 and this whole zone can properly fit into its place\"): the Narrow and Rocky Tunnels (111069, 111070) rooms of this place (they were its nested rule miniature cave:mume:11351350's), a storey under 108657 and 108658 (the user, 2026-10-18 (MAPEDIT.63, the Mirkwood batch)) (tools/place_by_hand.py, mapedit63-mirkwood)",
-			"origin": "hand"
+			"evidence": "MAPEDIT.63 item 4 (the user, 2026-10-18: \"108657 should be south of 107274 and this whole zone can properly fit into its place\"): the Narrow and Rocky Tunnels (111069, 111070) rooms of this place (they were its nested rule miniature cave:mume:11351350's), a storey under 108657 and 108658 (the user, 2026-10-18 (MAPEDIT.63, the Mirkwood batch)) (tools/place_by_hand.py, mapedit63-mirkwood); MAPEDIT.1070 (the user, 2026-11-19): \"this area shoud fit well into the world, i mean from here to there E E S S S, all rooms\"; 2026-11-20: \"Still outside. it does fit\": the instance is turned down; its ten rooms stand in the world, the two tunnel rooms 111069 and 111070 under them keep an instance of their own. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)",
+			"origin": "hand",
+			"rooms": ["mume:6617990", "mume:8124535", "mume:4974719", "mume:3008417", "mume:2702056", "mume:12943459", "mume:11056611", "mume:14360760", "mume:11351350", "mume:4562865", "mume:15046790", "mume:2664708"],
+			"state": "rejected"
 		},
 		"space:secret-way": {
 			"display": "instance",

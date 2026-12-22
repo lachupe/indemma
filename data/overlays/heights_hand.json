@@ -5998,6 +5998,287 @@
 			"author": "map-edit wave 1221, hills batch",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.720"
+		},
+		{
+			"id": "HS.1067",
+			"kind": "above",
+			"rooms": [
+				"115152",
+				"115254"
+			],
+			"by_at_least": 6.0,
+			"storey": false,
+			"reason": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\"; The Road to Dol Guldur 115185, beside these hills, says: \"The hills to east and south climb steeply\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.995"
+		},
+		{
+			"id": "HS.1068",
+			"kind": "above",
+			"rooms": [
+				"115152",
+				"123120"
+			],
+			"by_at_least": 4.0,
+			"storey": false,
+			"reason": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\"; The Road to Dol Guldur 115185, beside these hills, says: \"The hills to east and south climb steeply\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.995"
+		},
+		{
+			"id": "HS.1069",
+			"kind": "above",
+			"rooms": [
+				"115151",
+				"115152"
+			],
+			"by_at_least": 1.5,
+			"storey": false,
+			"reason": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\"; The Road to Dol Guldur 115185, beside these hills, says: \"The hills to east and south climb steeply\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.995"
+		},
+		{
+			"id": "HS.1070",
+			"kind": "above",
+			"rooms": [
+				"115143",
+				"115245"
+			],
+			"by_at_least": 3.0,
+			"storey": false,
+			"reason": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\"; The Road to Dol Guldur 115185, beside these hills, says: \"The hills to east and south climb steeply\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.995"
+		},
+		{
+			"id": "HS.1071",
+			"kind": "above",
+			"rooms": [
+				"115153",
+				"115246"
+			],
+			"by_at_least": 3.0,
+			"storey": false,
+			"reason": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\"; The Road to Dol Guldur 115185, beside these hills, says: \"The hills to east and south climb steeply\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.995"
+		},
+		{
+			"id": "HS.1072",
+			"kind": "above",
+			"rooms": [
+				"115145",
+				"115153"
+			],
+			"by_at_least": 1.0,
+			"storey": false,
+			"reason": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\"; The Road to Dol Guldur 115185, beside these hills, says: \"The hills to east and south climb steeply\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.995"
+		},
+		{
+			"id": "HS.1073",
+			"kind": "above",
+			"rooms": [
+				"115146",
+				"115185"
+			],
+			"by_at_least": 2.5,
+			"storey": false,
+			"reason": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\"; The Road to Dol Guldur 115185, beside these hills, says: \"The hills to east and south climb steeply\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.995"
+		},
+		{
+			"id": "HS.1075",
+			"kind": "above",
+			"rooms": [
+				"111885",
+				"111965"
+			],
+			"by_at_least": 2.5,
+			"storey": false,
+			"reason": "MAPEDIT.1086 (the user, 2026-12-01): \"My bad! This actually should be a room in the world one east and terrain wise lower then 111885\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1086"
+		},
+		{
+			"id": "HS.1076",
+			"kind": "above",
+			"rooms": [
+				"111886",
+				"111965"
+			],
+			"by_at_least": 2.5,
+			"storey": false,
+			"reason": "MAPEDIT.1086 (the user, 2026-12-01): \"My bad! This actually should be a room in the world one east and terrain wise lower then 111885\"; its words: \"On all sides, the forest slopes down to a bowl-shaped valley\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1086"
+		},
+		{
+			"id": "HS.1077",
+			"kind": "above",
+			"rooms": [
+				"111883",
+				"111965"
+			],
+			"by_at_least": 2.5,
+			"storey": false,
+			"reason": "MAPEDIT.1086 (the user, 2026-12-01): \"My bad! This actually should be a room in the world one east and terrain wise lower then 111885\"; its words: \"On all sides, the forest slopes down to a bowl-shaped valley\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1086"
+		},
+		{
+			"id": "HS.1078",
+			"kind": "above",
+			"rooms": [
+				"111948",
+				"111965"
+			],
+			"by_at_least": 2.5,
+			"storey": false,
+			"reason": "MAPEDIT.1086 (the user, 2026-12-01): \"My bad! This actually should be a room in the world one east and terrain wise lower then 111885\"; its words: \"On all sides, the forest slopes down to a bowl-shaped valley\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1086"
+		},
+		{
+			"id": "HS.1079",
+			"kind": "above",
+			"rooms": [
+				"112028",
+				"112027"
+			],
+			"by_at_least": 8.0,
+			"storey": false,
+			"reason": "MAPEDIT.1140 (the user, 2026-12-01: \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"), MAPEDIT.1139 (the user, 2026-12-08: \"Well, move it 2 rooms north then. right now the gap is too big\") and MAPEDIT.1340 (the user, 2026-12-01: \"this room could be moved east and take a whole room space\"): the block now stands beside the chasm; the chasm's words: \"framed by smooth, tall cliffs\"; 112028's: \"Solid ground ends abruptly here\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1140"
+		},
+		{
+			"id": "HS.1080",
+			"kind": "above",
+			"rooms": [
+				"112028",
+				"112026"
+			],
+			"by_at_least": 8.0,
+			"storey": false,
+			"reason": "MAPEDIT.1140 (the user, 2026-12-01: \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"), MAPEDIT.1139 (the user, 2026-12-08: \"Well, move it 2 rooms north then. right now the gap is too big\") and MAPEDIT.1340 (the user, 2026-12-01: \"this room could be moved east and take a whole room space\"): the block now stands beside the chasm; the chasm's words: \"framed by smooth, tall cliffs\"; 112028's: \"Solid ground ends abruptly here\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1140"
+		},
+		{
+			"id": "HS.1081",
+			"kind": "above",
+			"rooms": [
+				"111409",
+				"112026"
+			],
+			"by_at_least": 6.0,
+			"storey": false,
+			"reason": "MAPEDIT.1140 (the user, 2026-12-01: \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"), MAPEDIT.1139 (the user, 2026-12-08: \"Well, move it 2 rooms north then. right now the gap is too big\") and MAPEDIT.1340 (the user, 2026-12-01: \"this room could be moved east and take a whole room space\"): the block now stands beside the chasm; the chasm's words: \"framed by smooth, tall cliffs\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1140"
+		},
+		{
+			"id": "HS.1082",
+			"kind": "above",
+			"rooms": [
+				"111409",
+				"112027"
+			],
+			"by_at_least": 6.0,
+			"storey": false,
+			"reason": "MAPEDIT.1140 (the user, 2026-12-01: \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"), MAPEDIT.1139 (the user, 2026-12-08: \"Well, move it 2 rooms north then. right now the gap is too big\") and MAPEDIT.1340 (the user, 2026-12-01: \"this room could be moved east and take a whole room space\"): the block now stands beside the chasm; the chasm's words: \"framed by smooth, tall cliffs\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1140"
+		},
+		{
+			"id": "HS.1083",
+			"kind": "above",
+			"rooms": [
+				"111410",
+				"112027"
+			],
+			"by_at_least": 6.0,
+			"storey": false,
+			"reason": "MAPEDIT.1140 (the user, 2026-12-01: \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"), MAPEDIT.1139 (the user, 2026-12-08: \"Well, move it 2 rooms north then. right now the gap is too big\") and MAPEDIT.1340 (the user, 2026-12-01: \"this room could be moved east and take a whole room space\"): the block now stands beside the chasm; the chasm's words: \"framed by smooth, tall cliffs\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1140"
+		},
+		{
+			"id": "HS.1084",
+			"kind": "above",
+			"rooms": [
+				"111407",
+				"112026"
+			],
+			"by_at_least": 6.0,
+			"storey": false,
+			"reason": "MAPEDIT.1140 (the user, 2026-12-01: \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"), MAPEDIT.1139 (the user, 2026-12-08: \"Well, move it 2 rooms north then. right now the gap is too big\") and MAPEDIT.1340 (the user, 2026-12-01: \"this room could be moved east and take a whole room space\"): the block now stands beside the chasm; the chasm's words: \"framed by smooth, tall cliffs\". The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1140"
+		},
+		{
+			"id": "HS.1085",
+			"kind": "above",
+			"rooms": [
+				"111518",
+				"111659"
+			],
+			"by_at_least": 7.0,
+			"storey": false,
+			"reason": "MAPEDIT.1342 (the user, 2026-12-01, at Precarious Overhang 111518): \"a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?\"; the slab's words: \"hangs above a charred valley far below\". The Burned Valley 111659 and 111657 stood at 14.5 and 18.7, the slab at 18.7 (HS.748 took it 6 units down), so the valley goes down and the slab stays. The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1342"
+		},
+		{
+			"id": "HS.1086",
+			"kind": "above",
+			"rooms": [
+				"111518",
+				"111657"
+			],
+			"by_at_least": 2.5,
+			"storey": false,
+			"reason": "MAPEDIT.1342 (the user, 2026-12-01, at Precarious Overhang 111518): \"a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?\"; the slab's words: \"hangs above a charred valley far below\". The Burned Valley 111659 and 111657 stood at 14.5 and 18.7, the slab at 18.7 (HS.748 took it 6 units down), so the valley goes down and the slab stays, less here than at 111659, so the valley climbs east in walked steps. The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1342"
+		},
+		{
+			"id": "HS.1061",
+			"kind": "above",
+			"rooms": [
+				"111658",
+				"111657"
+			],
+			"by_at_least": 0.5,
+			"by_at_most": 4.6,
+			"storey": false,
+			"reason": "MAPEDIT.1342 (the user, 2026-12-01, at Precarious Overhang 111518): \"a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?\"; Forested Hill 111658 comes down with the lowered valley 111657, at most 4.6 over it, so the way between them stays a walk. The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"author": "map-edit wave 1221, Mirkwood batch",
+			"made": "2026-12-21",
+			"request": "MAPEDIT.1342"
 		}
 	]
 }
