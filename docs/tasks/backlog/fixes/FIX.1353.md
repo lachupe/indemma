@@ -1,7 +1,7 @@
 ---
 id: "FIX.1353"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,6 @@ fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "76766a4e4085 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1353 names MAPEDIT.1460; say whose request it is with task_index.py set FIX.1353 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 A dry room over a water room joined by its own way down gives no shared-cell warning, and one without that way still does"
 ---
 
 # FIX.1353 — A dry room over a water room in the same cell counts as two rooms in one cell
@@ -83,3 +81,7 @@ Blockers / unverified: see the proof levels under Cause
 ## Handoff 2026-12-22
 
 Implemented on fix/1353-pier-over-water-1222 (af03311e9c, tip 5be167571e). One rule, fact layout.shared_place: land_read.shares_by_design() and its mirror SpaceNesting.shares_by_design(), asked by the layout's warning and the editor's clash list. Laid out in Python: no warning on the shipped layout nor with the held pier edit; one without the rule. Tests: tests/test_layout_spaces.py green; layout_order_smoke, clashes_smoke and big_places_smoke written or kept, not run (gate freeze). The pier edit also needs FIX.1426 (same branch) and HS.1065 (deck at 0.5) with its author corrected: a worker wrote it, not the user.
+
+## Verification 2026-12-22: failed
+
+The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (110713) printed the same before and after the package (tools/room_changes.py show FIX.1353): an unchanged room cannot pass, so it is open again.

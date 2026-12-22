@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.954"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,6 +12,11 @@ verification: {"visual": "At 11540 the paving meets the defensive walls without 
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check the wall feet from 11541 and 11544 and measure both flanks of the gate between 11543 and 11215."
 deep_check: "Approach from 11540, inspect both side alleys and cross the northern gate in both directions. Check the closed leaf separately."
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+landed: "89cca6448a11 2026-12-22"
+landed_work: "e545d9f8942c"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # MAPEDIT.954 — the city walls here also have a gap between the room and the wall. THis is nopt bad per se, but it l

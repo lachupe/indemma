@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.206"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,9 +10,6 @@ request_id: "421eb835581ad6dfc350887f56856b57"
 requested_at: "2026-10-31T12:54:40Z"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
-landed_work: "65489570f3c4"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # MAPEDIT.206 — this is a tree-top outpost, i guess similar to that one we created for east of lorien location
@@ -89,3 +86,7 @@ Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.170.
 ## Map-edit package 2026-12-21
 
 One part belongs to FEAT.170; see its note of 2026-12-21.
+
+## Verification 2026-12-22: failed
+
+The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (111024) printed the same before and after the package (tools/room_changes.py show MAPEDIT.206): an unchanged room cannot pass, so it is open again.

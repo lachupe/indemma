@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1023"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "6e103c7dd860ab9c12663dea743fb99c"
 requested_at: "2026-11-18T23:49:42Z"
 landed: "65489570f3c4 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # MAPEDIT.1023 — this is a mill, working one, place the model, entrance west
@@ -112,3 +110,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01)
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Verification 2026-12-22: failed
+
+The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (9714) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1023): an unchanged room cannot pass, so it is open again.

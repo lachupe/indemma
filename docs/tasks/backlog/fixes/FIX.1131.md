@@ -1,16 +1,13 @@
 ---
 id: "FIX.1131"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 worker_size: "small"
 landed: "516e10dfbc3d 2026-12-22"
-landed_work: "4fbc762fd7e1"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1131 names request 5cc8a92d469a6fcc388b220857616197; say whose request it is with task_index.py set FIX.1131 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it)"
 ---
 
 # FIX.1131 — Outdoor rooms with trickling water render ceiling drips from above
@@ -57,3 +54,7 @@ Look from the south at the stream.
 ## Note 2026-12-21
 
 2026-12-21 branch fix/1131-ground-trickle-1221 @ b9329ae2b2 pushed. Ran: test_trickling_not_ceiling_drips, test_readings_ground, test_room_record (OK). Waits for Godot: capture of room 108 (no falling drops, trickle sound kept). Bake owed: readings_ground.json input only.
+
+## Verification 2026-12-22: failed
+
+The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (108) printed the same before and after the package (tools/room_changes.py show FIX.1131): an unchanged room cannot pass, so it is open again.

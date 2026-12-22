@@ -1,7 +1,7 @@
 ---
 id: "FIX.1355"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,6 @@ fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "76766a4e4085 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1355 names MAPEDIT.1335; say whose request it is with task_index.py set FIX.1355 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 Cave rooms on one storey with a floor step between them have an open passage"
 ---
 
 # FIX.1355 — Cave rooms on one storey with a floor step between them get a rock rib instead of an open passage
@@ -77,3 +75,7 @@ Blockers / unverified: see the proof levels under Cause
 ## Implemented 2026-12-22
 
 Rule (way.vertical, the ways step): two shell rooms on one storey take a side passage when their floors differ by more than 0.3, the planned piece is steps or a path, both ways lead to each other, and neither is a DOOR or a CLIMB. One room draws the piece; the shell reads the passage and lays no rib. Read on the shipped world (older than the base), all had 0 open before unless said: open: 8143>8144 "deeper and deeper the passage makes its way"; 8154>8163 "descends to the west"; 13909>13910 "winds down to the fissure's base"; 14179>14178 "extremely steep angle", a rope for support (gets steps, milder than its words); 60839>60838 "four steps have been dug into the solid granite floor"; 108248>108249 "slopes gently upwards and northwards" (5.1 open before); 109558>109555 "a steep, inclining tunnel". closed, one-way: 8132>8133 "sharply-slanted shaft", "scramble down"; 112314>112310 "a giant crack in the floor". closed, climb: 60204>60205 "a tight pit"; 119382>119381 "a ledge high up". closed, ladder: 8608>8607 "leading down into a narrow hole". closed, door: 9361>9362 "hidden granite goblin door"; 109557>109560 "caved in"; 115088>115081 "a dark hatch made of timber". 111388>111384 is a door too and stays open by its level exit. Open point: 109290>109292 is one-way on the map (109292 up leads to 109291 only), so after MAPEDIT.1335 only the side to 109291 opens.
+
+## Verification 2026-12-22: failed
+
+The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (109292) printed the same before and after the package (tools/room_changes.py show FIX.1355): an unchanged room cannot pass, so it is open again.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1495"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,6 @@ fast_check: "Trace the gate and south connection to 3373."
 deep_check: "Revisit 3855 at the reported camera and from adjacent rooms after exit and return. The south way reads clearly and works in both directions. Preserve the exterior entrance."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
 landed: "cc159cf77cc9 2026-12-22"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1495 — Exit south is missing
@@ -140,3 +138,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype gate travel passed 76 checks in kit-foot-1220. Preserve the existing exterior at 3373 and confirm the inside grille lifts at 3855. Keep individual visual acceptance pending.
+
+## Verification 2026-12-22: failed
+
+The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (3855) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1495): an unchanged room cannot pass, so it is open again.

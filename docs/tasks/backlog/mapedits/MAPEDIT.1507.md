@@ -1,23 +1,22 @@
 ---
 id: "MAPEDIT.1507"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 request_id: "93f903a778d37124cacba7c62f90d17d"
 requested_at: "2026-12-19T23:51:14Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare spans and alignment from both approaches before proposing a gate design."
 deep_check: "Revisit 11602 at the reported camera and from adjacent rooms after exit and return. The south gate reads as a coherent entrance joined to the city walls and road."
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
-stage: "in-progress"
-branch: "fix/house-release-1221"
-worktree: "mume3d-fornost-tharbad"
-stage_note: "Release verification for a6577f6e0f on main. Check each reported view against the baked package after coordinator clearance. Shared walls need both sides and gates need both states."
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "fix/house-release-1221", "started": "2026-12-21T01:25:17Z"}
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+landed: "89cca6448a11 2026-12-22"
+landed_work: "e545d9f8942c"
+stage: "shots"
+stage_note: "landed 2026-12-22: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1507 — The worst city gate ever, i guess

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1500"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,6 @@ fast_check: "Compare half-width bounds to the west wall and fade state."
 deep_check: "Revisit 103261 at the reported camera and from adjacent rooms after exit and return. The west wall encloses the back room."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
 landed: "cc159cf77cc9 2026-12-22"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1500 — The wall to the west disappeared
@@ -155,3 +153,7 @@ Fornost 103261/3905 on ed272faa163e. DeepSeek review and independent Godot offli
 ## Note 2026-12-22
 
 Cause found 2026-12-22, storage topics/feat-633/review-43/claude-1221/partial-reports.md. The empty frame is the neighbour house outside window showing through the shared wall. Being fixed on fix/partial-reports-1222.
+
+## Verification 2026-12-22: failed
+
+The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (103261) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1500): an unchanged room cannot pass, so it is open again.

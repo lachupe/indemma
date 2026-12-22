@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1497"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,6 @@ fast_check: "Compare half-depth bounds to the structural side and its visibility
 deep_check: "Revisit 119654 at the reported camera and from adjacent rooms after exit and return. The chamber has a continuous north wall."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
 landed: "cc159cf77cc9 2026-12-22"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1497 — northern wall is gone
@@ -152,3 +150,7 @@ Release 3695962465 contains wall and lining on both sides of 3858 south and 1196
 ## Note 2026-12-21
 
 Fornost 119654/3858 on ed272faa163e. DeepSeek review and independent Godot offline check with retained instance transforms. 11 of 11 mesh samples hit from each side along the actual common span at eye level. storage/topics/feat-633/review-43/face-final.txt. Check cutaway and original camera in face-review.views after clearance.
+
+## Verification 2026-12-22: failed
+
+The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (119654) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1497): an unchanged room cannot pass, so it is open again.

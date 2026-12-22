@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1480"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,6 +12,11 @@ verification: {"visual": "Walk in and out of 117690, orbit, change zoom and retu
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Log wall, terrain and floor transforms through entry and cutaway, checking coincident surfaces and gaps."
 deep_check: "Walk in and out of 117690, orbit, change zoom and return from cache. Compare successive frames."
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+landed: "89cca6448a11 2026-12-22"
+landed_work: "e545d9f8942c"
+stage: "shots"
+stage_note: "landed 2026-12-22: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1480 — Why are the walls jumping together with terrain? I guess we shall replace inner stuff with what nbew
