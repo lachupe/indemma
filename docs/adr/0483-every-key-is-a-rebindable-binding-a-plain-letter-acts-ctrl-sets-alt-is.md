@@ -42,7 +42,8 @@ Replaces: 0117, 0236, 0238, 0430, 0452, and the key rules of 0148, 0164, 0338 an
 The letters and the keypad are the player's hands on the game. (0117) A special command per use duplicates what a variable and `#prompt` do. (0430)
 
 ## Consequences
-- A quick number taken over from another button rests one second. Flee keeps Space, F and keypad 0 and has no number. (0452)
+- A quick number taken over from another button rests one second; one taken over by a button of the same command does not
+  (FEAT.370, 2026-12-22). Flee keeps Space, F and keypad 0 and has no number. (0452)
 - 0381 (left drag pans) stands beside this record.
 
 ## Replaces
