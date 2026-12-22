@@ -12,36 +12,53 @@ verification: {}
 # BAKE.154 — Every kept height hangs on 1,087 files it does not use: the story cache sums all inputs of the bake to keep the sums of its arguments
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "So, can the step take a change detection protected (cheaply) input, only recalculate what is required." and "Change detection - does it work?"
+Found by the Bake session on 2026-12-22 while it prepared BAKE.153 (the land step becomes four steps).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Before its two trial passes the land step asks the story cache for the sums of the files it was handed. `bake/shared/story_cache.py`, `input_sums()`,
+called `bake_inputs.input_sums()` without naming files: that one opens and sums ALL inputs of the bake (76 entries, among them the whole folder
+`data/world/readings/`), and the caller then threw away every sum but those of its arguments. `bake_inputs.input_sums()` reads for its caller
+(`code_ran.for_caller`), so every file it opens counts as read by the land step. The height windows take over everything their process read before
+them (`bake/land/reads_before_windows.py`), and the kept trial shifts and the stamp name the reads of the whole process.
+
+Measured on the store of the last landing (2026-12-21, read only): each of the 11 height windows names 1,311 reads, 1,087 of them files of that list. So one
+byte in any mural, reading, prop or word list threw away every height of all three passes. The kept trial shifts name 1,223 paths, 875 of them from the list.
+
+Effect in the bakes: in 25 of the last 37 runs of step 5 all 11 windows were solved again in every pass, 105 to 190 s with what hangs on them, and never
+only some of them. The four runs whose logs still exist show two causes: at 15:07 and 16:53 on 2026-12-21 files that were read had moved (this ticket), at 13:12 and
+18:43 a file of the socket code had moved (`socket_bed.py`, `socket_fit.py`; BAKE.153).
+
+Outcome: the story cache sums the files the bake was handed and opens no other. A window names what it and the stages before it really read.
+Limits, said beforehand: an edit of `gems_hand.json` still wakes all windows, because the land step really reads that file whole; that and the socket code go with BAKE.153.
+No value the bake makes changes.
+
+Depends on: none. Constraints: ADR 0458 (a step takes what it reads), ADR 0291 (a window's key holds exactly the values its solve takes), rule 3.2 of `docs/contracts/bake-rules.md`.
+
+Fact and owner: none new (`bake.height_window_key`, owner `bake/land/solve_regions.py`, stays as it is).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The key of the story cache opens only the files the bake was handed.
+- A height window and the kept trial shifts name no file of the list that no code of the land step opened itself.
+- Nothing is lost that the sum of everything hid until now: every file the land step opens is named by its record or stands in the machinery (compared once with what the process really opened).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Named checks: `test_story_cache.py` (`test_the_key_opens_only_the_files_the_bake_was_handed`, red with the old line).
+Measured on the rehearsal bake's map: how many files a window names before and after, and the list of files opened but not named.
+Rides in a normal bake (ADR 0524); its step 5 log says how many windows were read back.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22, Bake session: the smallest change that removes the cause. `bake_inputs.input_sums()` already takes `names`; an empty list leaves the arguments. The sum of
+  everything stays where it is meant: in the manifest and in the developer's snapshots.
+- Older tickets on the same symptom: FIX.982 (a fork made the cache keep nothing), FIX.995 (hand readings read whole), BAKE.109 (a bake with unchanged inputs).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 07:05
+Commit: branch perf/bake-154-handed-sums-1222 (on the candidate of the 13:00 bake)
+Implemented: one line in `bake/shared/story_cache.py` and its test
+Validation: open (quiet hour until 07:15)
+Next action: run the test, measure on the rehearsal map, one fresh review; the 22:00 bake
+Blockers / unverified: how many bakes it spares by itself is not measured yet
