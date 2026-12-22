@@ -478,15 +478,23 @@ class GemRing(unittest.TestCase):
         self.assertEqual(east_gap, [], "the east gate's way stands clear")
         self.assertFalse([p for p in hedge if p.y - cy > 5.0 and 2.5 < p.x - cx < 5.0], "the open span north-east stands no hedge on the north side")
 
-    def test_a_dug_side_stands_no_ditch_of_its_own(self):
+    def test_a_gem_with_a_ditch_in_its_land_stands_no_mounds(self):
         kinds = {}
-        for dug in ([], ["west", "south"]):
-            keys, pieces, _ = self.lay(dict(self.ROW, half=[8.0, 8.0], ditch={"side": dug, "width": 1.2, "depth": 2.0}) if dug else self.ROW)
-            kinds[len(dug)] = [sorted(p.kind for p in pieces[k]) for k in keys]
-        self.assertTrue(all("ditch" in side for side in kinds[0]))
-        whole = [side for side in kinds[2] if "ditch" in side]
-        self.assertEqual((len(kinds[0]), len(kinds[2]) - len(whole)), (len(kinds[2]), 2))
-        self.assertTrue(all("hedgerow" in side for side in kinds[2]))
+        for dug in (False, True):
+            keys, pieces, _ = self.lay(dict(self.ROW, half=[8.0, 8.0], ditch={"side": ["west", "south"], "width": 1.2, "depth": 2.0}) if dug else self.ROW)
+            kinds[dug] = [{p.kind for p in pieces[k]} for k in keys]
+        self.assertTrue(all(side == {"hedgerow", "bank", "ditch"} for side in kinds[False]))
+        self.assertTrue(all(side == {"hedgerow"} for side in kinds[True]))
+        self.assertEqual(len(kinds[False]), len(kinds[True]))
+
+    def test_a_towns_ring_stands_no_mounds_where_its_dike_is_stated(self):
+        import numpy as np
+        from bake.side_pieces import side_pieces as sp
+        ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
+        line = sp.Geo("a:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course("a:north|", 1, 3.2))
+        edge, side = {"key": "a:north|", "a": "a", "dir_a": "north"}, {"kind": "hedge", "out": 1, "gate": False}
+        kinds = [{p.kind for p in ring.lay_side(sp, {"diked": diked, "rooms": {}}, edge, dict(side), line, (0, 0), ground, [])} for diked in (False, True)]
+        self.assertEqual(kinds, [{"hedgerow", "bank", "ditch"}, {"hedgerow"}])
 
     def test_a_hedge_stands_on_the_inner_lip_of_its_ditch(self):
         import numpy as np

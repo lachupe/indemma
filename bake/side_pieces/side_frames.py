@@ -453,6 +453,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         world["plates"] = {rid: r for rid, r in dict(base.get("plates") or {}, **base["rooms"]).items() if rid not in world["rooms"]}
     world["town_edge"] = base.get("town_edge")
     world["ring"] = base.get("ring")
+    world["diked"] = land is not None and land.dug is not None
     ring_sides = city_ring.outline(world["ring"])
     here = world["rooms"]
     if not here:

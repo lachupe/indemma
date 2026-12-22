@@ -50,7 +50,6 @@ import zlib
 from collections import Counter
 
 from bake.coarse_plan import plan_world as pw
-from bake.inputs import ditch_spec
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_kits as sk
 
@@ -549,11 +548,12 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
     off = (OUT * k + (CELL if row.get("house") else 0.0)) * row["out"]
     kind = row["kind"]
     if kind in COURSE:
+        mounds = not world.get("diked")
         if row.get("front"):
             far = row["out"] * (OUT * k + row["front"][2])
             legs = ((g.xy(0.0, off), g.xy(0.0, far), (-g.dx, -g.dy)), (g.xy(0.0, far), g.xy(g.L, far), out), (g.xy(g.L, far), g.xy(g.L, off), (g.dx, g.dy)))
-            return clear([p for a, b, o in legs for p in lay_course(P, e, g, kind, o, 0.0, ground, (a, b))], ways, ground)
-        laid = lay_course(P, e, g, kind, out, off, ground)
+            return clear([p for a, b, o in legs for p in lay_course(P, e, g, kind, o, 0.0, ground, (a, b), mounds)], ways, ground)
+        laid = lay_course(P, e, g, kind, out, off, ground, mounds=mounds)
         ps = clear(laid, ways, ground)
         if laid and not ps and clear(laid, [w for w in ways if not w.get("bridge")], ground):
             row["bridge_held"] = True
@@ -640,10 +640,10 @@ def gate_rooms(world, row, across):
     return n if GATE_NAMED.search(str((every.get(row["room"]) or {}).get("name") or "")) else 1
 
 
-def lay_course(P, e, g, kind, out, off, ground, line=None):
+def lay_course(P, e, g, kind, out, off, ground, line=None, mounds=True):
     """A hedge, fence or low-wall ring's pieces of one side: the side pass's own course of that kind (side_pieces.lay_course(), a town's
     hedge as side_bodies.lay_hedge()) on the ring's line, standing on the ground, none in the water. `kind`: a ring's (COURSE) or a course kind of
-    the side pass (side_pieces.SPEC)."""
+    the side pass (side_pieces.SPEC). `mounds`: lay_hedge()'s."""
     import random
     p, q = line or (g.xy(0.0, off), g.xy(g.L, off))
     if math.hypot(q[0] - p[0], q[1] - p[1]) < 0.05:
@@ -652,7 +652,7 @@ def lay_course(P, e, g, kind, out, off, ground, line=None):
     tag = "" if line is None else "%.0f,%.0f" % p
     line = P.Geo(g.key, p, q, out, -half, half, P.sc.run_course(g.key + "#ring" + tag, 1, P.ENCLOSURE_BAND))
     rng = random.Random(zlib.crc32((g.key + "|ring" + tag).encode()))
-    ps = P.sb.lay_hedge(P, line, rng, e) if kind in ("hedge", "hedgerow") else P.lay_course(line, rng, COURSE.get(kind, kind), 0.0, line.L)
+    ps = P.sb.lay_hedge(P, line, rng, e, mounds) if kind in ("hedge", "hedgerow") else P.lay_course(line, rng, COURSE.get(kind, kind), 0.0, line.L)
     ps, _ = P.stand(ground, ps)
     ps = P.stack_walls(line, ps)
     ps, _ = P.sw.out_of_water(ps, ground)
@@ -1015,7 +1015,6 @@ def place_rings(P, R, stones_of, world, city, held, why, counts, extra=None):
 
 GEM_INSET = 0.3
 GEM_GATE = 5.0
-DIG_KINDS = ("ditch",)
 GEM_SIDES = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 
 
@@ -1061,8 +1060,8 @@ def lay_gems(P, world, pieces, geos, ground, index, counts):
     """FIX.773: the ring of a drawn gem whose enclosure is a course (Bree's hedge): the side pass's course of that kind (lay_course(), a hedge
     as side_bodies.lay_hedge(), the same body a town's stated hedge is) along each side of the gem's rectangle (gem_lines()), its
     gaps at the gates the bake decided (socket_bed.gates_of()) and at the row's `open` spans, under the pseudo keys ring_key(carrier, n, gem)
-    shown with the room that carries the gem (GemStand.carrier()). A side whose land is dug (the row's `ditch`) stands no
-    ditch of its own. The game stands no ring of its own for such a gem: one drawer, the
+    shown with the room that carries the gem (GemStand.carrier()). A gem whose land is dug (the row's `ditch`) stands no
+    mounds of its own. The game stands no ring of its own for such a gem: one drawer, the
     town's. Returns {gem id: [keys]}."""
     out = {}
     for row in world.get("gem_rings") or ():
@@ -1079,9 +1078,7 @@ def lay_gems(P, world, pieces, geos, ground, index, counts):
                 n = turned(*o)
                 key = ring_key(carrier, len(keys), gem)
                 g = P.Geo(key, p, q, n, -P.ENCLOSURE_BAND / 2.0, P.ENCLOSURE_BAND / 2.0, P.sc.run_course(key, 1, P.ENCLOSURE_BAND))
-                ps = clear(lay_course(P, None, g, kind, n, 0.0, ground, line=(p, q)), P.corridors_near(index, *P.box_of(g)), ground)
-                if side in ditch_spec.ditch_sides(row.get("ditch") or {}):
-                    ps = [p for p in ps if p.kind not in DIG_KINDS]
+                ps = clear(lay_course(P, None, g, kind, n, 0.0, ground, line=(p, q), mounds=not row.get("ditch")), P.corridors_near(index, *P.box_of(g)), ground)
                 if ps:
                     pieces[key], geos[key] = ps, g
                     keys.append(key)

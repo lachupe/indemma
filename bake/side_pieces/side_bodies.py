@@ -329,12 +329,15 @@ def lay_palisade(sp, g, rng, e, u0=0.0, u1=None, role="core"):
     return out
 
 
-def lay_hedge(sp, g, rng, e):
-    """A dense straight hedge band with a bank and a ditch on the outside (the positive side, away from the city rooms)."""
+def lay_hedge(sp, g, rng, e, mounds=True):
+    """A dense straight hedge band; with `mounds` a small bank and ditch on the outside (the positive side, away from the city rooms), the stand-in
+    for a dike no hand has stated. A town that states its dike has it in its land (bake/inputs/earthworks_spec.py), and its hedges stand alone."""
     out = []
     n = max(1, int(math.ceil(g.L / 1.2)))
     for i in range(n):
         out.append(sp.make(g, rng, "hedgerow", "core", (i + 0.5) * g.L / n, 1.8, 0.0, HEDGE_H / 1.5))
+    if not mounds:
+        return out
     m = max(1, int(math.ceil(g.L / 1.4)))
     for i in range(m):
         u = (i + 0.5) * g.L / m
