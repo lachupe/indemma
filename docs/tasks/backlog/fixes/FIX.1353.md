@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "in-progress"
-branch: "fix/1353-pier-over-water-1222"
+stage: "handed-over"
+branch: "fix/1353-pier-over-water-1222@5be167571e"
 worktree: "mume3d-f1353"
-assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1353", "branch": "fix/1353-pier-over-water-1222", "started": "2026-12-22T01:32:26Z"}
+stage_note: "with FIX.1426; Godot smokes and the bake to run"
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1353", "branch": "fix/1353-pier-over-water-1222@5be167571e", "started": "2026-12-22T02:40:39Z"}
 ---
 
 # FIX.1353 — A dry room over a water room in the same cell counts as two rooms in one cell
