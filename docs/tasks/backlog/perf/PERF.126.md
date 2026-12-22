@@ -5,16 +5,18 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 verification: {"scenario": "tools/warm_kinds.sh --check prints 0 spatial shader files on no format; a walk kind unseen in 3 walks is gone after the next walk; a start reads and writes no user://warm_kinds.json and logs a drawn-but-not-held kind once with its count", "measurement": "the warm-cache Bree tour compiles no pipeline in play and counts 0 drawn but not held (the track's proof step, coordinator)"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "warm_kinds_smoke, warm_pick_smoke, shader_warmup_smoke, main_thread_writes_smoke"
 deep_check: "the coordinator's warm-cache Bree tour against PERF.112's run"
-implementers: ["2eb98d2d-f630-56c4-9051-db246642b678"]
 landed: "1a7423ac75cc 2026-12-18"
-stage: "live"
-branch: "perf/126-unheld-1217"
-stage_note: "Coordinator \u00b7 scenario \u00b7 tools/warm_kinds.sh --check prints 0 spatial shader files on no format; a walk kind unseen in 3 walks is gone after the next walk; a start reads and writes no user://warm_kinds.json and logs a drawn-but-not-held kind once with its count"
+implementers: ["2eb98d2d-f630-56c4-9051-db246642b678", "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+stage: "in-progress"
+branch: "perf/126-held-tree-1221"
+worktree: "mume3d-shaders-1221"
+stage_note: "Reopened 2026-12-21 (Shaders track step 1): the 5 house shaders are held on no format and the check could not see them (W1: WarmMaterials.FOLDERS is a hand list; warm_kinds_smoke only warns). Scope: every drawn shader held from the tree, a gate that fails, a run-time guard, OpenGL warms only what it draws (W4). Design: <storage>/topics/shaders-1221/step1-design.md"
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-shaders-1221", "branch": "perf/126-held-tree-1221", "started": "2026-12-22T00:25:21Z"}
 ---
 
 # PERF.126 — Warm-up held set: hold the 17 unheld shader files, expire walk kinds, stop the per-machine record feeding
