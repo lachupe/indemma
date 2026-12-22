@@ -33,13 +33,12 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import os
 import pickle
 import time
 
 import numpy as np
 
-from bake.shared import common, piece_runner, pool_size
+from bake.shared import piece_runner, pool_size
 from bake.shared.dirty import ALL, Dirty
 
 VIEW, FIRST, PLAN, LAID = "side_view", "side_first", "side_plan", "side_laid"
@@ -303,19 +302,10 @@ class Memo:
         self.land_sign = {}
         self._models = None
         self._retired = []
-        scratch = common.env("BAKE_STEP_SCRATCH")
-        self.portal = None
-        if scratch and os.path.isfile(os.path.join(scratch, "portal_change.json")):
-            with open(os.path.join(scratch, "portal_change.json")) as handle:
-                self.portal = json.load(handle)["frame"]
 
     def view(self, c):
         """Puts every view piece (side_view), then reads the side_first step's dirty set from them."""
         from bake.side_pieces import side_bodies as sb, side_canopy as cn, side_pieces as sp
-        if self.portal:
-            self.land_sign = {key: value for key, value in self.store_rows(K_LAND).items() if value is not None}
-            self.report["global_tables"] = ["retained for " + self.portal]
-            return
         world, ground = c.world, c.ground
         from bake.side_pieces import side_kits as sk
         from bake.room_rules import aloft_tree
@@ -368,12 +358,7 @@ class Memo:
             self.report["dirty_by"][d.step] = "all (global piece changed)"
             return set(keys)
         land, wt, own = set(moved[K_LAND]), set(moved[K_WORLD]), set(moved[K_KEY])
-        if not land and not wt:
-            out = own.intersection(keys)
-        elif self.portal:
-            out = set(keys)
-        else:
-            out = {k for k in keys if k in own or self.deps[k][0] & land or self.deps[k][1] & wt}
+        out = {k for k in keys if k in own or self.deps[k][0] & land or self.deps[k][1] & wt}
         self.report["dirty_by"][d.step] = {"keys": len(own), "land_tiles": len(land), "world_tiles": len(wt), "dirty": len(out)}
         return out
 
@@ -470,13 +455,12 @@ class Memo:
             d.close()
         return out
 
-    def by_view(self, step, views, compute, common=None, part=1, *, view=None, queued=None, models_in_view=False):
+    def by_view(self, step, views, compute, common=None, part=1, *, view=None, models_in_view=False):
         """{key: value} for every key of `views` ({key: the canon() of what the call for `key` reads}): computed again where its view changed
         (step `step`_view's kind `step`_view:in, read by step `step`, whose kind `step`:out holds the pickled values), every key where
         `common` (the bytes of what every call reads) changed. `compute(keys)` -> {key: value} for `part` keys at a time, in the pool,
         each part put as it is done. The frames' land (frame_land.make_all()), the frames' storeys (side_frames.lay_storeys()) and the
-        sides' census (parts of CENSUS_PART: a call has a cost of its own) run through this. With a verified portal move,
-        build view(key) only for queued or missing inputs while the shared inputs, models and producer code hold."""
+        sides' census (parts of CENSUS_PART: a call has a cost of its own) run through this. With `view`, a key's bytes are view(key)."""
         vstep, vkind, okind = step + "_view", step + "_view:in", step + ":out"
         ckind = step + "_view:common"
         v = Dirty(vstep, [], store=self.store)
@@ -484,10 +468,7 @@ class Memo:
             old = set(v.held(vkind))
             keys = set(views)
             shared = sign(common or b"")
-            check = keys
-            if self.portal and queued is not None and not v.all and v.get_bytes(ckind, "") == shared and not self.models_changed():
-                check = (keys - old) | (keys & queued)
-            for k in sorted(check):
+            for k in sorted(keys):
                 v.put(vkind, k, sign(view(k) if view else views[k]))
             for k in sorted(old - keys):
                 v.remove(vkind, k)

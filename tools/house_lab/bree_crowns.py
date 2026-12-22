@@ -4,8 +4,12 @@ import gzip
 import hashlib
 import json
 import math
+import sys
 from dataclasses import replace
 from pathlib import Path
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from bake.ways import way_records
 from tools.house_lab import bree, framing

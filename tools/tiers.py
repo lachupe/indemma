@@ -66,7 +66,7 @@ def world_problems(tests: Path = TESTS) -> list[str]:
     return problems
 
 
-MAP_READ = re.compile(r"\bload_real_map\b|\breal_map_path\b|\bopen_baked_map\b|\bopen_baked_parts\b|\bMapSource\b|\bReadonlyWorld\b|\bBakeFolder\b|\bHeadlessWorld\b|"
+MAP_READ = re.compile(r"\bload_real_map\b|\breal_map_path\b|\bopen_baked_map\b|\bopen_baked_parts\b|\bMapSource\b|\bReadonlyWorld\b|\bBakeFolder\b|\bMapBake\b|\bHeadlessWorld\b|"
                       r"world\.tscn|--map=|--release|data/world/")
 HELPER = re.compile(r"res://tests/(\w+\.gd)")
 
