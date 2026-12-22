@@ -170,8 +170,8 @@ Inn, shop and smithy have a front (`tools/house_lab/trade_front.py`): a gable to
 | shop | a counter under each front window and its shutter propped up over it | sack |
 | smithy | stone walls, never thatch, the front shutters propped up | anvil |
 
-A secret way is no doorway of the design, unless the way row says it is not `covered`: its door is described openly (`door_look.described_openly`, ADR 0504), so
-the game draws it from the start.
+A way that is `covered` on either face of its way row is no doorway of the design: a player on that side must not see from the wall that a door is there. A secret
+way that is not covered has its door described openly (`door_look.described_openly`, ADR 0504), and the game draws it from the start.
 
 The front faces the first open way that has a doorway. The sign hangs beside its door. None hangs on an abandoned or ruined house, or where the words of the
 street already name a sign, since that one stands in the street.

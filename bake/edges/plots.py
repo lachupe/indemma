@@ -157,14 +157,18 @@ def looks(rows, houses):
     return {key: look for key, (look, _seen) in chosen.items()}
 
 
+def concealed(faces):
+    return any(face.get("secret") and face.get("covered", True) for face in faces)
+
+
 def ways_of(sides, members):
     found = {}
     for row in sides:
         faces = list(row["faces"].values())
-        if all(face["room"] in members for face in faces):
+        if all(face["room"] in members for face in faces) or concealed(faces):
             continue
         for face in faces:
-            if face["room"] in members and face.get("exit") and not (face.get("secret") and face.get("covered", True)) and face["dir"] in SIDES:
+            if face["room"] in members and face.get("exit") and face["dir"] in SIDES:
                 window = face["window"]
                 found.setdefault(face["room"], {})[face["dir"]] = Way(window["width"], window["height"], window["at"][0 if face["dir"] in ("north", "south") else 1])
     return found

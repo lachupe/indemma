@@ -157,6 +157,13 @@ class Table(unittest.TestCase):
             del face["covered"]
         self.assertEqual(self.design([house("1")], [bare])["1"].cells, {(0, 0): {}})
 
+    def test_a_door_hidden_from_one_side_only_is_no_doorway_until_that_side_describes_it(self):
+        for hides in ("a", "b"):
+            for covered, doorways in ((True, []), (False, ["south"])):
+                one = way("1", "south", "3")
+                one["faces"][hides].update(secret=True, covered=covered)
+                self.assertEqual(list(self.design([house("1")], [one])["1"].cells[(0, 0)]), doorways, (hides, covered))
+
     def test_a_trade_front_faces_its_street_and_never_a_secret_way(self):
         fronts = [{"room": "1", "side": side, "board": True} for side in ("south", "west")]
         inn, rows = [house("1", kind="inn", fronts=fronts)], {**self.ROWS, "4": row(-1, 0, sky="open")}
