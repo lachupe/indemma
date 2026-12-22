@@ -822,7 +822,8 @@ def done(work, tag, argv=None):
 
 def forget(work, start, cold=False, stop=None):
     """Remove step `start`'s folder and every later step's; `cold`: forget in the store the transformers they ran too (their next run
-    starts from nothing). The tags removed."""
+    starts from nothing), but not the verdicts of a verify step before `start`: step 10 reads them back, and that step stays done. The
+    tags removed."""
     from bake.shared import store
     steps = order()
     if start not in steps:
@@ -844,6 +845,7 @@ def forget(work, start, cold=False, stop=None):
         try:
             with held.tx() as tx:
                 names.update(owner for tag in later for kind in kind_writes(tag) for owner in [tx._owner(kind)] if owner)
+                names.difference_update([tx._owner(kind) for tag in steps[:steps.index(start)] if _code(tag).entry == VERIFY for kind in kind_writes(tag)])
                 if names:
                     tx.forget(sorted(names))
         finally:

@@ -339,6 +339,18 @@ class Stages(Folder):
         self.assertEqual([row["ok"] for row in land], [False, True])
         self.assertFalse(self.release()[0][0]["ok"])
 
+    def test_the_last_step_made_anew_still_reads_the_verdicts_of_the_steps_that_stay_done(self):
+        """Step 10's record names every stage's transformer, for it opens their verdicts; a cold start at 10 forgets its own only."""
+        from bake import step_folders
+        self.staged("land", self.LAND_CHECKS)
+        done = {"10": {"transformers": [row.step for row in checks_module.STAGES.values()]}}
+        with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": os.path.join(self.tmp, "store.sqlite")}), \
+                mock.patch.object(step_folders, "_done_record", lambda _work, tag: done.get(tag)):
+            step_folders.forget(self.tmp, "10", cold=True)
+            self.assertEqual([row["ok"] for row in self.release()[0]], [True, True, True])
+            step_folders.forget(self.tmp, "7y", cold=True)
+            self.assertEqual([row["ok"] for row in self.release()[0]], [False, False, True])
+
     def test_a_stage_that_reads_nothing_outside_the_folder_is_reused(self):
         self.staged("caves", self.REST)
         _rows, again = self.staged("caves", self.REST)
