@@ -471,8 +471,8 @@ const RUN_SPEED: float = 8.0
 ## the library's _RM files bake in: Walk 1.30 m in 1.33 s, Jog_Fwd 5.0 m in 0.93 s, Sprint 5.50 m
 ## in 0.67 s. A body goes as fast as its legs are long, so these scale with its height.
 const GAIT_SPEEDS: Dictionary[String, float] = {"walk": 0.97, "jog": 5.36, "run": 8.25}
-## The mannequin's height, in its metres, which GAIT_SPEEDS belong to.
-const MANNEQUIN_HEIGHT: float = 1.8
+const FigureSize = preload("res://src/runtime/core/figure_size.gd")
+const MANNEQUIN_HEIGHT: float = FigureSize.MANNEQUIN_HEIGHT
 ## How much faster than their legs figures cross the map. A room is sixteen across and a step
 ## crosses it in a third of a second, so the world is drawn compressed: at this pace a single step
 ## is a jog at the jog's own cadence, quicker steps sprint, and a mob stepping into its place walks.

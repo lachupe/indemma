@@ -48,7 +48,7 @@ func run() -> void:
 	# Without --legs the tour is the road legs; the "extra" legs (the old wanders in towns) run only when named.
 	legs = legs.filter(func(leg: Dictionary) -> bool:
 		return str(leg["name"]) in only if not only.is_empty() else not bool(leg.get("extra", false)))
-	if not apply_preset(HeadlessWorld.argument("preset", "")):
+	if not HeadlessWorld.apply_preset(get_root(), HeadlessWorld.argument("preset", ""), TOUR_CASCADES):
 		quit(1)
 		return
 	RenderingServer.viewport_set_measure_render_time(get_root().get_viewport_rid(), true)
@@ -71,7 +71,7 @@ func run() -> void:
 	var warmup: ShaderWarmup = app.startup_watch.warmup
 	print("TOUR_WARM %s %s unheld=%d" % [label, warmup.play.words(), warmup.unheld])
 	var late: int = int(KitLoad.counts()["after_ready"])
-	print("MODELS_LATE %s read_after_play=%d ready=%s" % [label, late, KitLoad.is_ready()])
+	print("MODELS_LATE %s read_after_play=%d ready=%s" % [label, late, not KitLoad.models_awaited()])
 	stamp("end")
 	if late > 0:
 		push_error("perf_tour: %d model files were read after Play opened; the Loading step's list misses them (ADR 0404)" % late)
@@ -82,24 +82,6 @@ func run() -> void:
 ## Writes the preset into the tour's own user:// (never the user's) and sets what the start already read (the scale).
 ## The sun's shadow cascades every tour runs with (GraphicsSettings.CASCADES_KEY), whatever the preset says.
 const TOUR_CASCADES: int = 2
-
-func apply_preset(name: String) -> bool:
-	if name.is_empty():
-		return true
-	var own: String = OS.get_environment("INDEMMA_TOUR_DATA")
-	if own.is_empty() or not OS.get_user_data_dir().begins_with(own):
-		push_error("perf_tour: --preset only in the tour's own user:// (run tools/perf_tour.sh)")
-		return false
-	if not GraphicsSettings.store_preset(name):
-		push_error("perf_tour: no preset " + name)
-		return false
-	# Every tour runs the sun's shadow in TOUR_CASCADES, whatever the preset (PERF.40; the user, 2026-12-05, "For tests - sure").
-	if not GraphicsSettings.write_cascades(TOUR_CASCADES):
-		push_error("perf_tour: shadow cascades not written")
-		return false
-	RenderScale.choose(get_root(), float(HeadlessWorld.argument("scale", str(GraphicsSettings.PRESETS[name]["scale"]))))
-	print("PRESET %s %s cascades=%d" % [name, JSON.stringify(GraphicsSettings.PRESETS[name]), GraphicsSettings.live_cascades()])
-	return true
 
 func new_stats() -> Dictionary:
 	return {"walk": [], "stay": [], "held": [], "send": [], "show": [], "send_late": 0, "heartbeat_gap_worst": 0.0, "gpu": [], "scale": [], "changes0": scale_changes(), "stay_changes": 0, "stay_scale": -1.0, "draws": [], "prims": [], "lat": [], "late": 0, "steps": 0, "over50": 0, "over250": 0, "owners": {},

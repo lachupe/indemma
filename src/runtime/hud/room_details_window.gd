@@ -52,8 +52,6 @@ const SHORT_SECTIONS: PackedStringArray = ["Room", "Nature", "Features & service
 ## and services below, Pin easy to find, Copy formats grouped, Drawn/Missing and the developer data kept within reach"):
 ## the sections that stand in columns right under the exits, before the rest of the short fields.
 const PEOPLE_SECTIONS: PackedStringArray = ["Who is here", "Features & services"]
-## The sections kept within reach but folded until opened (fold()): what the room draws and misses.
-const FOLDED_SECTIONS: PackedStringArray = ["Drawn here"]
 ## The Copy menu's items, by id.
 const COPY_TEXT: int = 0
 const COPY_JSON: int = 1
@@ -166,8 +164,6 @@ var footer := VBoxContainer.new()
 var developer: bool = false
 ## Whether the window keeps its room while the card moves on.
 var pinned: bool = false
-## Which folded parts are open, by their title ("Drawn here", and DEVELOPER_FOLD, open to begin with), kept while the
-## window lives.
 var open_folds: Dictionary[String, bool] = {DEVELOPER_FOLD: true}
 var dossier: Dictionary = {}
 var art_lightbox: PanelContainer = null
@@ -466,10 +462,7 @@ func write() -> void:
 		var named: String = str(section.get("title", ""))
 		if named == "Description" or named == "Exits":
 			continue
-		if named in FOLDED_SECTIONS:
-			groups.add_child(fold(named, _prose_group(section), fold_words(section)))
-		else:
-			groups.add_child(_prose_group(section, named == "Note"))
+		groups.add_child(_prose_group(section, named == "Note"))
 
 func _hero_banner(art: Dictionary) -> Control:
 	var card := PanelContainer.new()
@@ -602,16 +595,6 @@ func fold(named: String, content: Control, words: String = "", rule: bool = fals
 
 static func fold_head(label: String, words: String, open: bool) -> String:
 	return ("▾ " if open else "▸ ") + label + ("" if words.is_empty() else "   " + words)
-
-## What a folded section's head says: its rows' counts ("Drawn 3 · Missing 1").
-static func fold_words(section: Dictionary) -> String:
-	var said: PackedStringArray = []
-	for row: Variant in section.get("rows", []):
-		if row is Dictionary:
-			var value: String = str((row as Dictionary).get("value", ""))
-			if not value.is_empty():
-				said.append("%s %d" % [str((row as Dictionary).get("label", "")), value.split(" · ").size()])
-	return " · ".join(said)
 
 ## The short-field sections in columns, each section whole in one column (FEAT.27): the sections are read down each
 ## column in their order, and each goes into the emptiest column, so the columns come out even. `extras` gives words

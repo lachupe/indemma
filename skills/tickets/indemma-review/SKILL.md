@@ -26,7 +26,7 @@ The review happens once, before the landing (ADR 0521). `tools/ticket_review.py 
    boundary and the remaining work, never a claim the entire topic passed. The closing topic ticket must prove
    all shared outcomes in full. An unverified required result stays pending or fails. Inspect the pictures yourself
    using [visual verification](../indemma-verify-tickets/SKILL.md) when applicable.
-4. Name the check that proves the fix: a `test_*.py` or `*_smoke` that would fail without it. For a PERF ticket name the
+4. Name the check that proves the fix: a `test_*.py` or `*_smoke` that would fail without it, or `indemma-libs:TestName` for the shared C++ libraries. For a PERF ticket name the
    measured number, for a BAKE ticket the number when it is about speed and the check otherwise. If no check proves it, say so; the ticket then stays open. Say what of the ticket the work leaves undone.
 5. Record the verdict. It is published on the records branch at once.
    - Before the landing: `tools/ticket_review.py record ID --reviewer=WHO --model=MODEL --sha=JUDGED --verdict=land|hold
