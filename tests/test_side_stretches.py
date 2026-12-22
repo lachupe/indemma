@@ -7,6 +7,7 @@ laid pieces are only checked (owners(): T10), never taken away. Rules over synth
 import unittest
 
 from bake.shared.grid import CELL_UNITS as CELL
+from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_stretches as st
 
 
@@ -139,6 +140,22 @@ class Owners(unittest.TestCase):
         self.assertAlmostEqual(place[1], 3.0 + 5.0 / CELL)
         got = st.plan(rs, by, {k: KIT for k in by}, built, first=lambda k, a, b: (k == long["key"] and st.holds_way(place, a, b),))
         self.assertEqual(got, {long["key"]: [(0.0, 1.0, far["key"])], near["key"]: [(2.0, 4.0, long["key"])]})
+
+    def test_equals_are_told_apart_by_whose_wall_it_is_and_only_then_by_key(self):
+        rs = rooms(**{"80": (0, 0, 6, 1), "99": (5, 1, 6, 2)})
+        path, hall = lone("80", "north"), lone("99", "south")
+        by, recs = {e["key"]: e for e in (path, hall)}, {path["key"]: KIT, hall["key"]: KIT}
+        self.assertEqual(st.plan(rs, by, recs, built), {hall["key"]: [(5.0, 6.0, path["key"])]})
+        mine = lambda k, a, b: k == hall["key"]
+        self.assertEqual(st.plan(rs, by, recs, built, own=mine), {path["key"]: [(5.0, 6.0, hall["key"])]})
+        self.assertEqual(st.plan(rs, by, dict(recs, **{hall["key"]: WALL}), built, own=mine), {hall["key"]: [(5.0, 6.0, path["key"])]})
+
+    def test_a_kit_wall_is_its_own_under_a_roof_or_where_its_way_stands(self):
+        roofed, open_ = {"kit_a": {"roofed": True}}, {"kit_a": {"roofed": False}}
+        self.assertTrue(sp.own_wall(roofed, KIT, None, 5.0, 6.0))
+        self.assertFalse(sp.own_wall(roofed, COURSE, None, 5.0, 6.0))
+        self.assertFalse(sp.own_wall(open_, KIT, (2.7, 3.3), 5.0, 6.0))
+        self.assertTrue(sp.own_wall(open_, KIT, (2.7, 3.3), 3.0, 4.0))
 
     def test_a_door_keeps_the_wall_its_frame_stands_between(self):
         rs = rooms(**{"81": (0, 0, 1, 1), "12": (0.66, 1, 1, 2)})

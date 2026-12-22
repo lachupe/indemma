@@ -1356,7 +1356,7 @@
   },
   {
    "id": "side.stretch_owner",
-   "sees": "which one key lays a stretch of a side's line where two or more keys stand on it (twins on one rectangle, two lone faces back to back, a room drawn inside another's rectangle, a frame's rest beside an edge, a town's ring on a side): one course a stretch, decided before laying on the keys' candidate stones (option (A), ADR 0234); a miniature or an instance (a space or place, with its logo or entrance front) behind a stretch always owns it, the room's wall kit, city_ring, a cave mouth or any other key yields to it; a door (a way with a leaf, a portal into a space that is no model) owns the stretch it hangs in, its opening and the wall its frame stands between, and no other stretch of its line (FIX.1443); a drawer outside the pass (a way-in or building model, an instance's icon, a gem: its held key, plan()'s `outside`) owns its stretch the same way; nothing laid is taken away",
+   "sees": "which one key lays a stretch of a side's line where two or more keys stand on it (twins on one rectangle, two lone faces back to back, a room drawn inside another's rectangle, a frame's rest beside an edge, a town's ring on a side): one course a stretch, decided before laying on the keys' candidate stones (option (A), ADR 0234); a miniature or an instance (a space or place, with its logo or entrance front) behind a stretch always owns it, the room's wall kit, city_ring, a cave mouth or any other key yields to it; a door (a way with a leaf, a portal into a space that is no model) owns the stretch it hangs in, its opening and the wall its frame stands between, and no other stretch of its line; of two keys otherwise equal the kit wall of a roofed room, or of a way where it stands, goes before an open place's, then the lower key (FIX.1443, ADR 0531 proposed); a drawer outside the pass (a way-in or building model, an instance's icon, a gem: its held key, plan()'s `outside`) owns its stretch the same way; nothing laid is taken away",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_stretches.py:plan",
    "record": "data/world/side_pieces.bin#held",
@@ -1409,7 +1409,7 @@
     "tests/test_side_stretches.py",
     "tests/test_side_small.py"
    ],
-   "drawn_check": "bake/side_pieces/side_pieces.py verify(): T10 (side_stretches.owners() on the laid pieces) fails any stretch two keys' courses stand on; run()'s T0 (side_stretches.unclosed()) fails a ceded stretch its owner laid nothing on; unproven_holds() fails a held stretch the others' pieces do not close; bake/tools/taken_walls_census.py counts the stretches a door elsewhere on the line took",
+   "drawn_check": "bake/side_pieces/side_pieces.py verify(): T10 (side_stretches.owners() on the laid pieces) fails any stretch two keys' courses stand on; run()'s T0 (side_stretches.unclosed()) fails a ceded stretch its owner laid nothing on; unproven_holds() fails a held stretch the others' pieces do not close; the release check own_walls (bake/verification/checks.py, by bake/tools/taken_walls_census.py) fails a stretch a door elsewhere on the line took and a closed kit side with neither a piece nor a stated reason",
    "ticket": "FIX.793 S4b (owners before laying; S4a one course a stretch, the user on 116335: \"Double walls. or actually quadrupple of walls\")",
    "state": "open"
   },

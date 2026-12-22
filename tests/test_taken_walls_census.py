@@ -1,17 +1,22 @@
+import os
+import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
+from bake.side_pieces import side_pieces_file
 from bake.side_pieces.side_pieces_file import RECORD
 from bake.tools import taken_walls_census as census
+from bake.verification import checks
 
 TILE = 64.0
 ROOM = {"built": True}
 
 
-def table(hall_west):
-    return {"frames": {"space:t": {"rooms": {"20": [-0.5, -0.5, 6.0, 1.0, 0, 0.0, 1.0, "kkkk"], "10": [hall_west - 0.5, 0.5, 1.0, 1.0, 0, 0.0, 1.0, "kkkk"]}}},
-            "edges": [{"key": "10:south|", "a": "10", "dir_a": "south", "kind": "closed", "kit_a": ROOM}]}
+def table(hall_west, hall="10", roofed=False):
+    return {"frames": {"space:t": {"rooms": {"20": [-0.5, -0.5, 6.0, 1.0, 0, 0.0, 1.0, "kkkk"], hall: [hall_west - 0.5, 0.5, 1.0, 1.0, 0, 0.0, 1.0, "kkkk"]}}},
+            "edges": [{"key": hall + ":south|", "a": hall, "dir_a": "south", "kind": "closed", "kit_a": dict(ROOM, roofed=roofed)}]}
 
 
 def laid(roles, held=None):
@@ -36,6 +41,26 @@ class TakenWalls(unittest.TestCase):
 
     def test_a_hall_the_door_hangs_in_is_the_doors(self):
         self.assertEqual(census.taken(table(2.0), *laid(["kit_wall"])), {})
+
+    def test_a_roofed_hall_of_a_higher_key_has_its_own_wall_and_an_open_yard_shares(self):
+        self.assertEqual(list(census.taken(table(0.0, "99", True), *laid(["kit_wall"]))), [("99:south|", "20:north|")])
+        self.assertEqual(census.taken(table(0.0, "99"), *laid(["kit_wall"])), {})
+
+    def test_a_model_at_the_way_owns_its_whole_line(self):
+        head, rec = laid(["kit_wall"])
+        head["entrances"]["20:north|"][2] = "model"
+        self.assertEqual(census.taken(table(0.0), head, rec), {})
+
+    def test_the_release_check_names_a_taken_wall_and_a_silent_side(self):
+        for held, count in (({}, 2), ({"10:south|": "stretch"}, 1)):
+            asked = []
+            with tempfile.TemporaryDirectory() as folder:
+                with open(os.path.join(folder, "side_pieces.bin"), "wb") as handle:
+                    handle.write(b"-")
+                shipped = mock.Mock(folder=folder, edges=lambda: table(0.0))
+                with mock.patch.object(side_pieces_file, "of_bytes", return_value=laid(["kit_wall"], held)):
+                    checks.verify_own_walls(shipped, lambda ok, _told, name, found, asked=asked: asked.append((bool(ok), name, found)))
+            self.assertEqual(asked, [(False, "own_walls", count)])
 
     def test_the_finish_and_posts_of_a_wall_take_no_stretch(self):
         self.assertEqual(census.taken(table(0.0), *laid(["kit_lining"])), {})

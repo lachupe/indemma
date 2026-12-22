@@ -1243,12 +1243,17 @@ def into_space(e):
     return bool((e.get("portal") or {}).get("space"))
 
 
+def own_wall(e, rec, place, a, b):
+    return rec.get("blocker") == sk.KIT and (any((e.get("kit_" + face) or {}).get("roofed") for face in "ab") or stretches.holds_way(place, a, b))
+
+
 def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras=None):
     """FIX.793 S4b, option (A) (Fable's review; the coordinator's call 2026-12-03; ADR 0234): the owner of every stretch two keys would lay,
     decided before anything is laid, on the keys' candidate stones (candidates(), `stones` {key: stones}: their standing cover, after footing,
     water, the ways and the mouth's and plots' spans) and records (`recs`, the records they laid by): side_stretches.plan(), a miniature or
     instance behind first (behind_instance()), or its door where it hangs, then the ring where it is a line's closure (`ringed`,
-    city_ring.place_rings()), then a way with a leaf where it hangs (side_stretches.holds_way()), then plan_rank(). A key owns nothing where its candidates stand nothing (side_stretches.bare()). Returns (ceded {key: plan()'s rows (lo, hi, owner)}, given
+    city_ring.place_rings()), then a way with a leaf where it hangs (side_stretches.holds_way()), then plan_rank(), equals by own_wall(): a roofed room's kit
+    wall, or a way's where it stands, before an open place's (ADR 0531). A key owns nothing where its candidates stand nothing (side_stretches.bare()). Returns (ceded {key: plan()'s rows (lo, hi, owner)}, given
     {key: side spans (u0, u1) it lays round: candidates(c, key, given)}, whole {keys ceded their whole stretch: not laid, held `stretch`}).
     `quiet`: the keys whose candidates stand nothing and name no drawer (every stone fell: emptied, no foot rock, no leaf): where the other
     keys' candidates close the line (covered() at COVER_MOST) such a key is held `stretch` too, never left on a reason no drawer proves.
@@ -1265,12 +1270,12 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
     lines = stretches.Lines(rooms, eo, joined)
     counts = c.counts; counts["thin_lines_joined"] += len(joined)
     places = {k: stretches.way_place(rooms, eo[k], c.ways.get(k), sc.ENTRANCE_RUN_LEAST * sm.scale_of(c.world, eo[k]))
-              for k in planned if into_space(eo[k]) or leaf_way(c.world, eo[k])}
+              for k in planned}
 
     def first(k, a, b):
-        here = stretches.holds_way(places.get(k), a, b)
+        here = stretches.holds_way(places[k], a, b)
         return behind_instance(c, k) or here and into_space(eo[k]), k in ringed, here and leaf_way(c.world, eo[k]), k in c.rims
-    rows = stretches.plan(rooms, eo, planned, built, spared, together, first, outside, joined)
+    rows = stretches.plan(rooms, eo, planned, built, spared, together, first, outside, joined, lambda k, a, b: own_wall(eo[k], planned[k], places[k], a, b))
     given, whole, extras = {}, set(), extras or {}
 
     def own(key):

@@ -65,16 +65,17 @@ def way_stones_by_line(head, rec):
     return out
 
 
-def ranked(rooms, key, kit):
+def ranked(rooms, key, kit, roofed=False):
     faces = side_key.sides_of(key)
     edge = {"key": key, "a": faces[0][0], "b": faces[1][0] if len(faces) > 1 else ""}
     scales = {room: {"scale": min(float(rooms[room][1][6]), 1.0)} for room, _ in faces if room in rooms}
-    return side_stretches.plan_rank(edge, scales, {"blocker": side_kits.KIT if kit else ""}, lambda rec: kit)
+    return side_stretches.plan_rank(edge, scales, {"blocker": side_kits.KIT if kit else ""}, lambda rec: kit, kit and roofed)
 
 
 def taken(table, head, rec):
     rooms, stones = frame_rooms(table), way_stones_by_line(head, rec)
     entrances, found = head.get("entrances") or {}, collections.defaultdict(list)
+    roofed = {(e.get(face), e.get("dir_" + face)) for e in table["edges"] for face in "ab" if (e.get("kit_" + face) or {}).get("roofed")}
     for e in table["edges"]:
         if e.get("kind") != "closed" or e["a"] not in rooms:
             continue
@@ -88,7 +89,10 @@ def taken(table, head, rec):
                 door_room, door_side = side_key.sides_of(key)[0]
                 if door_room not in rooms or side_stretches.holds_way(door_place(rooms[door_room][1], door_side, float(entrances[key][1])), low, high):
                     continue
-                if ranked(rooms, e["key"], bool(e.get("kit_a") or e.get("kit_b"))) > ranked(rooms, key, wall):
+                if entrances[key][2] == "model":
+                    continue
+                kits = [e.get("kit_" + face) or {} for face in "ab"]
+                if ranked(rooms, e["key"], any(kits), any(kit.get("roofed") for kit in kits)) > ranked(rooms, key, wall, (door_room, door_side) in roofed):
                     found[(e["key"], key)].append(shared)
     return {pair: sum(b - a for a, b in side_stretches.merged(spans)) * CELL for pair, spans in found.items()}
 
