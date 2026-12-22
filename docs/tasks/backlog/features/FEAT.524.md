@@ -6,12 +6,12 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-implementers: ["02a725fe-e164-4782-b5b4-03d9faa32d39", "Skills and animations"]
 landed: "534f7033d7cb 2026-12-22"
 landed_work: "1c5f756f9393"
-review: {"reviewer": "indemma-reviewer-medium (fresh subagent)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "534f7033d7cb", "verdict": "land", "check": ["skill_acts_smoke"], "remaining": "others' sneaking faded and the hidden player's own translucency are not built; the user's look is outstanding", "source": "feat524-review-2.md in the side-session notes; libraries judged at b5dabeb1fb, checks TestCombatLines", "topic": {}, "recorded_by": "02a725fe-e164-4782-b5b4-03d9faa32d39", "landed": "534f7033d7cb 2026-12-22"}
+implementers: ["02a725fe-e164-4782-b5b4-03d9faa32d39", "Skills and animations"]
+review: {"reviewer": "indemma-reviewer (fresh subagents)", "model": "claude-opus-5-6 to 40e23593a3, claude-sonnet for f1db403c06", "day": "2026-12-22", "sha": "f1db403c0624", "verdict": "land", "check": ["skill_acts_smoke"], "remaining": "the user's look at the skill animations in play is outstanding", "source": "feat524-review-fading.md in the side-session notes; the fix f1db403c06 read by a second reviewer", "landed": "534f7033d7cb 2026-12-22", "topic": {}, "recorded_by": "02a725fe-e164-4782-b5b4-03d9faa32d39"}
 stage: "live"
-stage_note: "Missing to close: the rest of the work: others' sneaking faded and the hidden player's own translucency are not built; the user's look is outstanding"
+stage_note: "Missing to close: the rest of the work: the user's look at the skill animations in play is outstanding; a review of what landed (it judged f1db403c0624, the work is 1c5f756f9393)"
 ---
 
 # FEAT.524 — Skills through animation-library clips, and stealth
@@ -133,3 +133,15 @@ Libraries 780a841e14: 16 of 16 and 37 of 37 suites green on arch, handed over; M
 ## Fading: smokes and pictures, 2026-12-22 23:55
 
 feat/skill-fade-524-1222 @ 294d063d39 (on main efd2add370): the four smokes pass. skill_acts_smoke had found a real fault (an untyped array in SkillActs._stealthy: one sneaking off or leaving a hiding place stayed see-through), fixed in f1db403c06, read by a fresh reviewer: LAND. The two pictures the user allowed are taken, Forward+ only, on the test machine: storage/topics/skill-fade-524/pictures/fx-stealth-hidden.png and fx-stealth-sneaking.png. Open: the user's yes to the look, then the landing gate and PLEASE LAND.
+
+## Independent review 2026-12-22 · f1db403c0624 · indemma-reviewer (fresh subagents)
+
+- reviewer: indemma-reviewer (fresh subagents)
+- model: claude-opus-5-6 to 40e23593a3, claude-sonnet for f1db403c06
+- day: 2026-12-22
+- sha: f1db403c0624
+- verdict: land
+- check: skill_acts_smoke
+- remaining: the user's look at the skill animations in play is outstanding
+- source: feat524-review-fading.md in the side-session notes; the fix f1db403c06 read by a second reviewer
+- recorded_by: 02a725fe-e164-4782-b5b4-03d9faa32d39
