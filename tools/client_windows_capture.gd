@@ -49,12 +49,10 @@ func run() -> void:
 		quit(1)
 		return
 	enter_the_game()
-	await place_buttons()
-	await event_rules()
-	await timers()
-	await setup_page()
-	await overridden_aliases()
-	await starter_choice()
+	var only: String = HeadlessWorld.argument("only", "")
+	for each: Callable in [place_buttons, event_rules, timers, setup_page, overridden_aliases, starter_choice]:
+		if only.is_empty() or only == String(each.get_method()):
+			await each.call()
 	for line: String in missing:
 		print("client windows capture: MISSING ", line)
 	print("client windows capture: done, %d missing, in %s" % [missing.size(), out])
@@ -160,6 +158,9 @@ func overridden_aliases() -> void:
 	app.commands.run("#window keys off")
 
 func starter_choice() -> void:
+	while not app.loading_panel.gone():
+		await process_frame
+	app.hud.gate.set_in_game(false)
 	var screen := ProfileScreen.new()
 	app.hud.add_popup(screen, true)
 	WindowPlace.lift(screen, MapGate.CHARACTER_LIFT)
@@ -170,9 +171,13 @@ func starter_choice() -> void:
 	screen.pick("class", "warrior")
 	screen.name_field.text = "Newcomer"
 	screen.validate()
+	while screen.preview_viewport.waiting():
+		await process_frame
+	need(screen.preview_viewport.shown != null, "the form shows the character's figure")
 	await take("new-profile-starter")
 	need(screen.creation.is_visible_in_tree() and screen.template_class.is_visible_in_tree(), "the new profile's form offers a starter")
 	screen.queue_free()
+	app.hud.gate.set_in_game(true)
 
 func take(name: String, frames: int = 30) -> void:
 	for _frame: int in range(frames):

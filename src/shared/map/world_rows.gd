@@ -66,7 +66,7 @@ func take_file(writer: String = "") -> String:
 func fill(doc: Dictionary) -> bool:
 	_head = doc.get("head", {})
 	_defaults = doc.get("defaults", {})
-	make_read_only(_defaults)
+	_sealed(_defaults)
 	var tables: Dictionary = doc.get("tables", {})
 	for name: String in tables:
 		var from: Dictionary = tables[name]
@@ -142,16 +142,16 @@ func seal(table: String) -> void:
 		_lock.unlock()
 
 
-static func make_read_only(value: Variant) -> void:
+static func _sealed(value: Variant) -> void:
 	if value is Dictionary:
 		var dictionary: Dictionary = value
 		for key: Variant in dictionary:
-			make_read_only(dictionary[key])
+			_sealed(dictionary[key])
 		dictionary.make_read_only()
 	elif value is Array:
 		var items: Array = value
 		for item: Variant in items:
-			make_read_only(item)
+			_sealed(item)
 		items.make_read_only()
 
 
@@ -235,7 +235,7 @@ func _row(held: Table, at: int) -> Dictionary:
 		decoded = held.bytes.decode_var(start)
 	var found: Dictionary = decoded if decoded is Dictionary else {}
 	if held.sealed:
-		make_read_only(found)
+		_sealed(found)
 	else:
 		found.make_read_only()
 	_lock.lock()

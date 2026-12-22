@@ -3,14 +3,10 @@ pack keeps the recorded files it cannot see, and imported_pieces.json keeps its 
 
     python3 -m unittest tests.test_meshy_install
 """
-import contextlib
 import importlib.util
-import io
-import json
 import os
 import tempfile
 import unittest
-from unittest import mock
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 spec = importlib.util.spec_from_file_location("meshy_install", os.path.join(ROOT, "tools", "meshy_kit", "install.py"))
@@ -43,27 +39,6 @@ class Traps(unittest.TestCase):
         ordered = install.keep_order(pieces, original, "kit_")
         self.assertEqual(list(ordered), ["zeta_1", "kit_b", "kit_a", "kit_c", "kit_d", "alpha_1"])
         self.assertEqual(install.keep_order({"a": 1}, [], "x_").get("a"), 1)
-
-
-class Rows(unittest.TestCase):
-    def test_a_piece_registered_again_keeps_its_detail_levels(self):
-        levels = ["res://pack/Oak_LOD1.glb", "res://pack/Oak_LOD2.glb"]
-        item = {"name": "Oak", "piece": "oak", "what": "an oak", "target": [{"none": "a test"}], "lod": levels, "tree": True}
-        with tempfile.TemporaryDirectory() as tmp:
-            pieces, rules, kit = (os.path.join(tmp, name) for name in ("pieces.json", "rules.json", "kit.json"))
-            for path, value in ((pieces, {"pieces": {"t_oak": {"lod": levels}}}), (rules, {"kinds": {}}),
-                                (kit, {"kit": "t", "piece_prefix": "t_", "dest": "pack", "items": {"1": item}, "assign": {}})):
-                with open(path, "w", encoding="utf-8") as file:
-                    json.dump(value, file)
-            with mock.patch.multiple(install, ROOT=tmp, PIECES_FILE=pieces, RULES_FILE=rules, assign_kinds=mock.DEFAULT,
-                                     bounds=lambda _path: (3.0, 5.0, 2.0), triangles=lambda _path: 100), \
-                    mock.patch.object(install.bridge_walk, "bridge_pieces", return_value=()), \
-                    mock.patch("sys.argv", ["install.py", kit, "--no-blender", "--no-import"]), \
-                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                install.main()
-            with open(pieces, encoding="utf-8") as file:
-                row = json.load(file)["pieces"]["t_oak"]
-        self.assertEqual((row["lod"], row["height"]), (levels, 5.0))
 
 
 KINDS = {"ruins": {}, "table": {}}

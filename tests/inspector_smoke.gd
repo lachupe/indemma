@@ -145,6 +145,8 @@ func run() -> void:
 	check(await refused("set", "commands.scripts.allowed true") and await refused("call", "commands.scripts.switch [true]"), "Player scripts are the player's")
 	await ask("typed", "#script on")
 	check(not app.commands.scripts.allowed, "typed by a visitor neither")
+	check(bool((await ask("key", "Keypad 8")).get("ok", false)) and bool((await ask("key", "Ctrl+Page Up")).get("ok", false)), "a key is read by the names the bindings use")
+	check(await refused("key", "Nokey") and await refused("key", "Hyper+K") and await refused("key", ""), "a key nobody knows is refused")
 	check(await refused("call", "no_such.thing") and bool((await ask("about")).get("ok", false)), "after a refusal it still answers")
 
 	app.console.set_secret(true)

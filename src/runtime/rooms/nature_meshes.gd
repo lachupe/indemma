@@ -15,6 +15,12 @@ static func mesh(piece: String) -> Mesh:
 		return null
 	return ModelMeshes.of(MESH_KEY + piece, _make_mesh.bind(piece, path))
 
+static func installed(piece: String) -> Mesh:
+	var found: Mesh = mesh(piece)
+	if found == null:
+		KitLoad.missing(piece)
+	return found
+
 static func _make_mesh(piece: String, path: String) -> Mesh:
 	var barrier: bool = barrier_piece(piece)
 	var load_label: StringName = &"kit.load.barrier" if barrier else &"kit.load"
@@ -448,17 +454,6 @@ static func as_rock(whole: Mesh, pack: String, tone: float = 1.0) -> Mesh:
 const TRUNK_BAND: float = 0.25
 const TRUNKS: StringName = &"trunk_bands"
 
-static func full_points(arrays: Array) -> PackedVector3Array:
-	if arrays.size() <= Mesh.ARRAY_VERTEX or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
-		return PackedVector3Array()
-	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	if arrays.size() <= Mesh.ARRAY_INDEX or not arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
-		return points
-	var last: int = -1
-	for index: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
-		last = maxi(last, index)
-	return points.slice(0, last + 1) if last >= 0 else points
-
 static func trunk_at(piece: String, height: float) -> Vector2:
 	var model: Mesh = mesh(piece)
 	if model == null:
@@ -472,7 +467,8 @@ static func trunk_at(piece: String, height: float) -> Vector2:
 		var points := PackedVector3Array()
 		for surface: int in range(model.get_surface_count()):
 			var arrays: Array = GpuReadback.arrays(model, surface)
-			points.append_array(full_points(arrays))
+			if arrays.size() > Mesh.ARRAY_VERTEX and arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+				points.append_array(arrays[Mesh.ARRAY_VERTEX])
 		var box: AABB = model.get_aabb()
 		var reach: float = maxf(box.size.x, box.size.z) * 0.12
 		var middle := Vector2.INF

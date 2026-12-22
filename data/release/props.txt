@@ -2317,8 +2317,6 @@ meshy-trees-1119/Tree_Beech_Image_0.jpg
 meshy-trees-1119/Tree_Birch.glb
 meshy-trees-1119/Tree_Birch_Image_0.jpg
 meshy-trees-1119/Tree_Broad_Oak.glb
-meshy-trees-1119/Tree_Broad_Oak_LOD1.glb
-meshy-trees-1119/Tree_Broad_Oak_LOD2.glb
 meshy-trees-1119/Tree_Broad_Oak_Image_0.jpg
 meshy-trees-1119/Tree_Elm.glb
 meshy-trees-1119/Tree_Elm_Image_0.jpg

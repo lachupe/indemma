@@ -1,6 +1,24 @@
 class_name CaptureEvents
 extends RefCounted
 
+# The capture console's readiness (FEAT.355): each event the moment the work it names is through, read from the systems
+# that do the work, never from a clock. The console reads poll() once a frame; an event fires when its part turns true
+# after the last mark(), and fires again after the next mark() (a command that unsettles the view marks).
+#
+#   goto_done       the body is in the room asked for and the window has chosen its frame (MapWindow.current)
+#   rooms_ready     the local room cache fill for the view has ended its work: MapWindow.settled() (nothing pending,
+#                   waking, retiring or roofing), the surround built, no room waiting for its plan (RoomPlans), the
+#                   room's view standing, and no mob body waiting (RoomMobs)
+#   tiles_idle      no kit file read under way or queued (KitWarmer), the barrier meshes made (BarrierPreload), and the
+#                   land bake with nothing pending or queued (LandBake.idle())
+#   shaders_ready   the start's shader warm-up through (ShaderWarmup back at OFF) and the land's variants compiled
+#   camera_settled  the camera at rest (OrbitRig.at_rest()), or the character's eyes, and the words over the world laid
+#                   where the crowding puts them (LabelKinds.at_rest(), FIX.347: a shot caught names still easing apart)
+#   ui_settled      one laid-out frame after the last change of the interface
+#   settled         all of the above at once
+#
+# The watchdog is the console's: it reads moved_msec, the last time an event fired (or the last mark()).
+
 signal fired(event: String, data: Dictionary)
 
 const PARTS: Array[String] = ["goto_done", "rooms_ready", "tiles_idle", "shaders_ready", "camera_settled", "ui_settled"]
@@ -67,16 +85,13 @@ func _turn(part: String, value: bool) -> void:
 func parts() -> Dictionary[String, bool]:
 	var window: MapWindow = app.window
 	var goto: bool = not room.is_empty() and window.current == room
-	var rooms: bool = goto and not window.building() and window.plans.pending() == 0 \
+	var rooms: bool = goto and window.settled() and not window.surround.building and window.plans.pending() == 0 \
 		and window.view_of(room) != null and (window.mobs == null or window.mobs.waiting() == 0)
 	var tiles: bool = window.warmer.busy() == 0 and window.barrier_preload.done and land_idle()
 	var shaders: bool = app.startup_watch.warmup.stage == ShaderWarmup.Stage.OFF and land_warmed()
-	return {"goto_done": goto, "rooms_ready": rooms, "tiles_idle": tiles, "shaders_ready": shaders, "camera_settled": camera_settled(),
+	var camera: bool = (app.first_person or app.rig.at_rest()) and LabelKinds.at_rest()
+	return {"goto_done": goto, "rooms_ready": rooms, "tiles_idle": tiles, "shaders_ready": shaders, "camera_settled": camera,
 		"ui_settled": ui_frames >= 1}
-
-func camera_settled() -> bool:
-	return (app.first_person or app.rig.at_rest()) and LabelKinds.at_rest() and app.window.exit_lines.at_rest() \
-		and app.camera_controller.land_cut_at_rest()
 
 ## Whether the land bake (land_bake.gd, no class name) has nothing pending or queued, and whether its variants are compiled.
 func land_idle() -> bool:
@@ -92,13 +107,11 @@ func work() -> Dictionary:
 	var window: MapWindow = app.window
 	return {"room": window.current, "pending": window.pending.size(), "waking": window.resting_pool.waking.size(),
 		"spaces": window.local_spaces.spaces_waiting.size(), "retiring": window.retiring.size(),
-		"surround": window.surround.building, "horizon": window.horizon.building, "hooks": window.hooks_building(),
-		"plans": window.plans.pending(),
+		"surround": window.surround.building, "plans": window.plans.pending(),
 		"mobs": window.mobs.waiting() if window.mobs != null else 0, "kits": window.warmer.busy(),
 		"barriers": not window.barrier_preload.done, "land": not land_idle(),
 		"warmup": ShaderWarmup.STAGE_NAMES.get(app.startup_watch.warmup.stage, ""),
-		"camera": not (app.first_person or app.rig.at_rest()), "exit_lines": not window.exit_lines.at_rest(),
-		"land_cut": not app.camera_controller.land_cut_at_rest()}
+		"camera": not (app.first_person or app.rig.at_rest())}
 
 ## Whether `event` fired since the last mark() and, for settled, still holds now.
 func holds(event: String) -> bool:
