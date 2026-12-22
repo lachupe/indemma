@@ -143,9 +143,10 @@ def ring_faults(row, spec, records):
 
 def past_faces(span, ends, rows):
     """`span` (first, past the last fine line) of a strip along two rooms' shared side, one line shorter at each of its `ends` (their side letters) where a
-    room of `rows` has a cliff or a steep side."""
+    room of `rows` has a cliff or a steep side; `span` itself where nothing would be left to judge."""
     first, last = (any(side_record.letter(row, end) in FACE_LETTERS for row in rows) for end in ends)
-    return span[0] + first, span[1] - last
+    cut = span[0] + first, span[1] - last
+    return cut if cut[0] < cut[1] else span
 
 
 def slope_faults(lines, rooms, plates, fine):

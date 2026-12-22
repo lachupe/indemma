@@ -199,6 +199,12 @@ class Slope(unittest.TestCase):
             fine[row, 8] = 0.3
             self.assertEqual(len(pc.slope_faults({"1": {"e": "line"}}, self.rooms, self.plates, fine)), faults)
 
+    def test_a_strip_with_faces_at_both_ends_is_never_cut_to_nothing(self):
+        rows = [{"sides": "FFFF"}]
+        for end in "we":
+            side_record.set_letter(rows[0], end, "C")
+        self.assertEqual([pc.past_faces(span, "we", rows) for span in ((2, 6), (2, 5), (2, 4), (2, 3))], [(3, 5), (3, 4), (2, 4), (2, 3)])
+
     def test_a_slope_to_water_is_not_judged(self):
         self.plates["2"]["water"] = 0.0
         self.assertEqual(pc.slope_faults({"1": {"s": "line"}}, self.rooms, self.plates, self.fine - 5.0), [])
