@@ -15,7 +15,7 @@ measuring tools: captures, probes, the map report and the audits. Code structure
 | Check an edit | `tools/quick_gate.sh` | File checks, direct Python tests and focused Godot checks while working. Before handover run it once with `--landing`. Use `--add-test=NAME` to extend it. |
 | Exercise one behaviour | `tests/run_all.sh NAME_smoke test_example.py` | Just the named scripts or modules. A named Python run cannot supply a cached pass or a duration for the aggregate suite. |
 | Catch bad inputs before a package bake | `tools/preflight.sh` after sync, applied specs and found refresh | Committed inputs, map binding, input guards, applied specs and the side probe where available. Inspect the probe log for a skip. |
-| Check a merged package | Coordinator's `tools/land.sh --gate --bake` | With a required bake, selected fast Godot tests and Python without `# reads: world` run before it. Step 10 (`bake/tools/verify.py`) checks the actual release, including file hashes, grid sizes, door and floor alignment, water and props. The after phase runs selected non-fast Godot tests and declared Python world readers. Without a bake the gate runs once. |
+| Check a merged package | Coordinator's `tools/land.sh --gate --bake` | With a required bake, selected fast Godot tests and Python without `# reads: world` run before it. Step 7y checks the finished land and stops the bake there, step 10 the rest (both `bake/tools/verify.py`) on the actual release, including file hashes, grid sizes, door and floor alignment, water and props. The after phase runs selected non-fast Godot tests and declared Python world readers. Without a bake the gate runs once. |
 | Exercise the broad suites | `tests/run_all.sh --tier=fast` or `--tier=map` | Fast includes the regular Python suite, which can read the world. Map exercises real loading, traversal, geometry and drawing. The full verifier is a separate overnight or requested run. |
 | Measure performance | `tools/perf_quick.sh`, `tools/perf_tour.sh` | Compare the same route, build and machine. A smoke should fail for wrong work, lost state or leaked resources. Use idle timing warnings for noisy wall time. |
 | Check expensive or special cases | Explicit nightly, capture or live tier | Extended sampling and stress, a real renderer, or a connected session. Check machine and user permissions first. |
@@ -84,6 +84,9 @@ For Python, maintain the explicit fixed lists `tests/quick_tests.txt` and `tests
 Use `# reads: world` for baked outputs, `# runs: godot` for slot-taking modules and `# preflight: change-only`
 for tool tests that mention data in a fixture or perform an expensive audit. That last directive only removes
 the unconditional preflight run. The full Python suite (`python_unittests`) runs in the verifier.
+When a bake follows, the preflight runs every module that needs no baked world (`tools/preflight.py modules --bake`).
+The scopes `slot`, `landing`, `gates` and `hand` name the scripts whose change picks a tool's own test
+(`SCOPE_FILES` in `tools/gate_lists.py`).
 
 ## File map
 
@@ -96,7 +99,7 @@ the unconditional preflight run. The full Python suite (`python_unittests`) runs
 | `tests/map_source.gd` | The map and the overlay a map test uses: shipped layers or a `tests/fixtures/` overlay |
 | `tests/run_all.sh` | Runs tests through the slots and the result cache; writes logs and `results.txt` |
 | `tests/shared_runner.gd`, `tests/shared_split.py` | Many fast tests in one Godot, and their logs split back |
-| `tests/test_*.py` | Python unittests (`python_unittests`); `tests/python_on_demand.txt` excludes modules from the aggregate, still available by name or change selection |
+| `tests/test_*.py` | Python unittests (`python_unittests`): every module, none left out |
 | `run.sh` | Starts Godot for the game, a test or a tool; `--quiet` |
 | `map.conf` | The default map is the tracked seed in `data/map/`. `MUME_MAP` can select another seed folder |
 | `tools/godot_slot.sh` | The machine's Godot slots: one limit for every session |
@@ -363,11 +366,30 @@ requested, and is named as off-screen in the report.
   `xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 --fixed-fps 30 --script
   tools/capture_console.gd -- --map=MAP --out=DIR --capture-script=FILE` (or `--capture-inbox=DIR`, a live queue).
   A line `#view name:room:eyes|orbit|overview|side|outside|way|prop|look:...` is one picture; set-ups are `#hour`,
-  `#season`, `#weather`, `#hud`, `#open`, `#mobs`, `#doors`, `#profile`; diagnostics `#hide`, `#dial`, `#fine`,
-  `#accent`, `#stats` (draw calls, frame time, memory) and `#dump sides|near` (tools/lib/capture_looks.gd). Every
-  command is listed at the top of tools/lib/capture_console.gd. `tools/verify_capture.sh VIEWS OUT` runs a view list on
-  the GPU. Add `--rendering-method gl_compatibility --rendering-driver opengl3` before `--script` for the Compatibility
-  look. The HUD and the prop tooltip are hidden.
+  `#season`, `#weather`, `#hud`, `#open`, `#mobs`, `#doors`, `#profile`. Every command is listed at the top of
+  tools/lib/capture_console.gd. Add `--rendering-method gl_compatibility --rendering-driver opengl3` before `--script`
+  for the Compatibility look. The HUD and the prop tooltip are hidden. The diagnostics (tools/lib/capture_looks.gd):
+  - `#hide LAYER,...` leaves those layers out of every later `#shot` and puts them back after each picture;
+    `#hide none` brings every layer back. Layers: `land`, `distant`, `horizon`, `spaces`, `rooms`, `bake`, `edges`,
+    `surround`, `water`; `figure` (every drawn part of the player's figure, its mount and the peek's ghost, so their
+    shadows go too; the carried lantern stays, it lights the room), `particles` (every GPUParticles3D and
+    CPUParticles3D, and the weather's rain, snow and bolts) and `boats` (every boat afloat). These three move on the
+    wall clock or from an unseeded start, so no two runs draw them alike (FIX.1478).
+  - `#hide pieces ACCENT,...|none`: a side's barrier pieces of those accents (rocks, lip, cairns...), `face` (every
+    face_* dressing), `terrain-rock` (the rooms' own rock dressing): which draws a rock along a rim.
+  - `#dial on|off|all|levels-off`: the distance dial as data/render/distance_dial.json has it, off (the pictures of before), or
+    every rank drawn (no saving); the rooms are drawn again.
+  - `#fine on|off`: Graphics > Fine ground (off as the laptop preset has it). `#water plain|low|high`: Graphics >
+    Water. `#grid off|full|soft`: the room grid's mode (FEAT.385).
+  - `#accent NAME`: the look every accent takes (PropLooks.ACCENT_LOOKS), to picture each.
+  - `#stats [FRAMES]`: draw calls, primitives and ms a frame over FRAMES (10), resident memory, the dressing.
+  - `#dump sides ID,...|near X0 Z0 X1 Z1`: what stands on a room's sides (SideNodes), or every drawn node in a box.
+- `tools/verify_capture.sh VIEWS OUT` runs a view list on the GPU: a view a line (`name:room:...`, as `#view` takes
+  it), `#` lines for comments, and set-up lines `@hour`, `@season`, `@weather`, `@hud`, `@open`, `@close`, `@mobs`,
+  `@ground`, `@discovery`, `@doors`, `@grid` and `@hide`, each with its words. A set-up line becomes its `#` command
+  where it stands and is replayed at the top of each later run where the list is split; any other `@` line stops the
+  script. A list shot twice to compare pictures carries `@hide figure,particles,boats`. A layer `#hide` does not know is
+  an error reply in the run's log, not a stop.
 - `tools/batch_captures.sh OUT [fp|gl] [--views=...]`: the fixed batching poses (`p1-*`) through the slots.
   `tools/capture_diff.py` compares two sets, and `tools/render_capture_set.sh` takes a renderer set.
 - Repeatable pictures (FEAT.381): every capture run passes `--fixed-fps 30` (the three scripts above do; CAPTURE_FPS

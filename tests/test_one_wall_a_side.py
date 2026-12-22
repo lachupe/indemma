@@ -93,6 +93,15 @@ class AKitAndALookOnOneSide(unittest.TestCase):
         other = next(kit for kit in wall_kits.kits() if one_wall.line_of(kit) != one_wall.line_of(self.kit))
         self.assertEqual(one_wall.failing(self.pieces, [dict(face(look="timber"), inner=True), face(other)]), "")
 
+    def test_the_rocks_arch_stands_in_a_lone_wall_towards_rock_and_its_walls_do_not(self):
+        packs, files = wall_kits.packs(), wall_kits.way_files()
+        hall = kit_piece(two_bases()["worked"])
+        arch = mesh("%s/%s" % (packs["natural"], files["gate"]))
+        beside_rock = dict(face(two_bases()["worked"]), across="natural")
+        self.assertEqual(one_wall.failing([hall, arch], [beside_rock]), "")
+        self.assertEqual(one_wall.failing([hall, arch], [face(two_bases()["worked"])]), one_wall.OTHER_PACK)
+        self.assertEqual(one_wall.failing([hall, arch, pack_piece("natural")], [beside_rock]), one_wall.OTHER_PACK)
+
     def test_is_one_wall_where_one_wear_states_both(self):
         self.assertEqual(one_wall.failing(self.pieces, [face(self.kit, "timber"), face(self.kit, "timber")]), "")
 

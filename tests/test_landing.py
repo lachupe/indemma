@@ -4,7 +4,9 @@ store.sh/run.sh/native_libs.py recording their calls, tools/merge_allowlist.py, 
     python3 -m unittest tests/test_landing.py
 """
 # preflight: change-only
+import copy
 import datetime
+import functools
 import json
 import os
 import shutil
@@ -197,6 +199,14 @@ class SyncCheckoutTest(unittest.TestCase):
         self.assertEqual(git(self.repo, "rev-parse", "HEAD").stdout, git(self.repo, "rev-parse", "feat").stdout)
 
 
+@functools.cache
+def laid():
+    """(folder, Scratch) of the landing tests' repository, laid once."""
+    folder = tempfile.TemporaryDirectory()
+    unittest.addModuleCleanup(folder.cleanup)
+    return folder.name, LandBase.lay(Path(folder.name))
+
+
 class LandBase(unittest.TestCase):
     """tools/land.sh in a worktree of a scratch repository against a bare origin; the gate is a stub."""
 
@@ -204,13 +214,29 @@ class LandBase(unittest.TestCase):
              "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py",
              "tools/facts.py", "tools/tiers.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/paths.py", "bake/shared/code_ran.py")
 
+    REPOINTED = ("main/.git/config", "seed/.git/config", "seed/.records/.git", "seed/.git/worktrees/-records/gitdir")
+
     def setUp(self):
+        """A copy of the one repository laid(), the four files that name its folder by path pointed at the copy."""
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         tmp = Path(self.tmp.name)
-        self.scratch = Scratch(tmp)
-        seed = self.scratch.seed
-        for name in self.FILES:
+        first, scratch = laid()
+        shutil.copytree(first, tmp, symlinks=True, dirs_exist_ok=True)
+        for name in self.REPOINTED:
+            (tmp / name).write_text((tmp / name).read_text().replace(first, str(tmp)))
+        self.scratch = copy.copy(scratch)
+        for name in ("tmp", "origin", "seed"):
+            setattr(self.scratch, name, tmp / getattr(scratch, name).relative_to(first))
+        self.main = tmp / "main"
+        self.env = status_store.scratch_env({**ENV, "SCRATCH": str(tmp / "scratch"), "PYTHON_JOBS": "1",
+                                             "MUME_GATE_STORAGE": str(tmp / "gate-store")}, tmp)
+
+    @classmethod
+    def lay(cls, tmp):
+        scratch = Scratch(tmp)
+        seed = scratch.seed
+        for name in cls.FILES:
             (seed / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / name, seed / name)
         (seed / "tools/quick_gate.sh").write_text(
@@ -236,12 +262,10 @@ class LandBase(unittest.TestCase):
         (seed / "tests/architecture_smoke.gd").write_text("# head\n# tail\n")
         git(seed, "add", "-A"); git(seed, "commit", "-qm", "landing tools")
         git(seed, "push", "-q", "origin", "main")
-        self.main = tmp / "main"
-        git(tmp, "clone", "-q", str(self.scratch.origin), str(self.main))
-        (self.main / ".git/info").mkdir(exist_ok=True)
+        git(tmp, "clone", "-q", str(scratch.origin), str(tmp / "main"))
+        (tmp / "main/.git/info").mkdir(exist_ok=True)
         (tmp / "scratch").mkdir()
-        self.env = status_store.scratch_env({**ENV, "SCRATCH": str(tmp / "scratch"), "PYTHON_JOBS": "1",
-                                             "MUME_GATE_STORAGE": str(tmp / "gate-store")}, tmp)
+        return scratch
 
     def worktree(self, name):
         path = Path(self.tmp.name, name)
@@ -316,7 +340,7 @@ class LandShTest(LandBase):
         self.assertIn(f"LANDED {landed} on origin", red[-2])
         self.assertIn("tools/sync_checkout.sh --to=origin/main", red[-1])
 
-    def test_landed_tickets_move_to_shots_on_the_records_branch_and_others_stay(self):
+    def test_landed_tickets_are_staged_on_the_records_branch_and_others_stay(self):
         seed = self.scratch.seed
         write_new_record(seed, "FIX.2", "Fixed by a trailer", status="open")
         write_new_record(seed, "FIX.3", "Fixed but not landed here", status="needs-verification")
@@ -328,7 +352,7 @@ class LandShTest(LandBase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         def front(ident):
             return self.ledger(f"docs/tasks/backlog/fixes/{ident}.md").split("---")[1]
-        self.assertIn('stage: "shots"', front("FIX.2"))
+        self.assertIn('stage: "live"', front("FIX.2"))
         self.assertIn('status: "needs-verification"', front("FIX.2"))
         self.assertRegex(front("FIX.2"), r'landed: "[0-9a-f]{12} \d{4}-\d\d-\d\d"')
         self.assertNotIn("landed:", front("FIX.4"))
@@ -353,7 +377,7 @@ class LandShTest(LandBase):
         self.assertEqual(done.returncode, 0, said)
         self.assertIn("record paths carried", said)
         self.assertIn("a note from the old branch", self.ledger("docs/tasks/backlog/fixes/FIX.1.md"))
-        self.assertIn('stage: "shots"', self.ledger("docs/tasks/backlog/fixes/FIX.9.md"))
+        self.assertIn('stage: "live"', self.ledger("docs/tasks/backlog/fixes/FIX.9.md"))
         self.assertNotIn("docs/tasks", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
         self.assertEqual(git(self.scratch.origin, "show", "main:old.txt").stdout, "x")
 
@@ -398,7 +422,7 @@ class LandShTest(LandBase):
         git(wt, "commit", "-q", "--amend", "-m", "FIX.5: the bridge\n\nChangelog: Bridge (FIX.5)\nFixes: FIX.5")
         done = self.land(wt, "--gate")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertIn('stage: "shots"', self.ledger("docs/tasks/backlog/fixes/FIX.5.md"))
+        self.assertIn('stage: "live"', self.ledger("docs/tasks/backlog/fixes/FIX.5.md"))
 
     def test_a_root_trailer_names_the_ticket_and_a_landed_one_is_not_asked_again(self):
         self.claim("FIX.6", "rooted")
@@ -1017,7 +1041,7 @@ class AParentBoard(unittest.TestCase):
     def test_a_direct_run_leaves_the_callers_board_alone(self):
         with tempfile.TemporaryDirectory() as tmp:
             env, board = parent_board(Path(tmp))
-            test = "tests.test_landing.LandShTest.test_landed_tickets_move_to_shots_on_the_records_branch_and_others_stay"
+            test = "tests.test_landing.LandShTest.test_landed_tickets_are_staged_on_the_records_branch_and_others_stay"
             done = subprocess.run([sys.executable, "-m", "unittest", test], cwd=ROOT, env=env, capture_output=True,
                                   text=True, timeout=300)
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)

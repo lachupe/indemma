@@ -74,7 +74,7 @@ Asking for, making, fixing, rigging and cataloguing models.
 
 The live game, the picture machine and what players' clients learn.
 
-- indemma-live-play — online tests with the user's character (only on request).
+- indemma-live-play — whole-session tests: the stand-in MUME, or online with the user there.
 - indemma-take-pictures — the laptop's picture job from the coordinator's views lists.
 - indemma-apply-finds — apply players' play updates (items, exits, mobs) to the data.
 

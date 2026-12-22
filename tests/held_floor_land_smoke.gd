@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 func run() -> void:
 	floor_follows_the_surface()
 	held_room_left_to_land_until_its_floor_draws()
+	one_storey_land_lies_under_a_hidden_floor()
 	land_inputs_of_another_version_refused()
 	land_inputs_name_the_held_rooms()
 	end_test(1 if failed else 0)
@@ -36,6 +37,54 @@ func held_room_left_to_land_until_its_floor_draws() -> void:
 	check(not GroundTextures.left_to_land(false, held, "7", all), "A held room whose floor draws is cut from the land")
 	check(not GroundTextures.left_to_land(false, held, "8", none), "A room not held is cut whether or not its floor draws")
 	check(GroundTextures.left_to_land(true, held, "8", all), "A room the land draws is the land's")
+
+func one_storey_land() -> FrameLandFile:
+	var land := FrameLandFile.new()
+	var count: int = 32
+	land.header = {"per": 4, "frames": {"space:yard": {"west": 0, "north": 0, "wide": 2, "deep": 1, "offset": 0, "count": count,
+		"base": 0.0, "storeys": [0, 0], "bodies": []}}}
+	land.body.resize(6 * count)
+	for k: int in range(count):
+		land.body[2 * count + k] = FrameLandFile.ROOM
+	land.loaded = true
+	return land
+
+func land_levels(land: FrameLandFile, rect: Rect2, holes: Array[Dictionary]) -> Array[float]:
+	var ground: Array = FrameLand.make(land, &"space:yard", Vector3i.ZERO, [Color.WHITE], 0, FrameLand.floors_of(holes))["ground"]
+	var points: PackedVector3Array = ground[0]
+	var normals: PackedVector3Array = ground[1]
+	var levels: Array[float] = []
+	for j: int in range(5):
+		for i: int in range(5):
+			var at: Vector2 = rect.position + rect.size * Vector2(i + 0.37, j + 0.37) / 5.0
+			var level: float = NAN
+			for k: int in range(0, points.size(), 3):
+				if normals[k].y > 0.5 and Geometry2D.point_is_inside_triangle(at, Vector2(points[k].x, points[k].z),
+						Vector2(points[k + 1].x, points[k + 1].z), Vector2(points[k + 2].x, points[k + 2].z)):
+					level = points[k].y
+					break
+			levels.append(level)
+	return levels
+
+func one_storey_land_lies_under_a_hidden_floor() -> void:
+	var land: FrameLandFile = one_storey_land()
+	var held: Dictionary[String, bool] = {"8": true}
+	var hut := Rect2(-0.5 * Grid.SIZE, -0.5 * Grid.SIZE, Grid.SIZE, Grid.SIZE)
+	var own: float = SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	var sunk: float = -1.0
+	for drawn: bool in [false, true]:
+		var floor_drawn: Callable = func(_id: String) -> bool: return drawn
+		var holes: Array[Dictionary] = [{"rect": hut, "floor": sunk, "socket": true, "storey": 0,
+			"left_to_land": GroundTextures.left_to_land(false, held, "8", floor_drawn)}]
+		var wanted: float = own + (sunk if drawn else 0.0)
+		var levels: Array[float] = land_levels(land, hut, holes)
+		check(levels.all(func(level: float) -> bool: return is_equal_approx(level, wanted)),
+			"A one-storey frame's land fills the cell under a house model, at its own height while the floor is hidden, under the floor once it draws (drawn %s): %s"
+				% [drawn, levels])
+	for k: int in range(32):
+		land.body[64 + k] = FrameLandFile.ROCK
+	var none: Array[Dictionary] = []
+	check(land_levels(land, hut, none).all(func(level: float) -> bool: return is_nan(level)), "Rock leaves the cell with no land")
 
 func write_inputs(folder: String, value: Dictionary) -> void:
 	DirAccess.make_dir_recursive_absolute(folder)

@@ -3,9 +3,9 @@
 dropped or never used. tools/model_usage.gd counts what room building draws (NatureKit pieces); the models picked elsewhere
 (mouth frames, tower and gate picks, bridges, ways, cover plants, hand lines, portals, entrances, desolation...) it never sees.
 
-    tools/model_census.py --usage=usage.json [--out=census.json] [--md=census.md] [--no-history]
+    tools/model_census.py --usage=PART.json [--usage=PART.json ...] [--out=census.json] [--md=census.md] [--no-history]
 
---usage is the output of tools/model_usage.gd (not re-run here: it takes a long time). Per piece the census writes:
+--usage is the output of tools/model_usage.gd (not re-run here: it takes a long time); its --from/--limit parts, one --usage each, are added up. Per piece the census writes:
   rooms       rooms drawing it (usage 'pieces', 'files' by .glb name, 'ways', 'space_models', 'towns');
   picked_by   labels of the game or bake files that name it (piece name, .glb basename, or basename without extension, inside a
               quoted string): code (src/ bake/ .gd .py), data/props pick lists, data/world baked rows, data/overlays hand lines;
@@ -108,23 +108,30 @@ def json_label(path, trail):
     return stem + (":" + keys[0] if keys else "")
 
 
-def walk_json(node, path, lookup, out, trail=()):
-    """Every string (key or value) of a parsed JSON that is a name: out[label] counts."""
+def walk_json(node, path, lookup, out, trail=(), named=None):
+    """Every string (key or value) of a parsed JSON that is a name: out[label] counts. `named` holds the names each text of this walk gave."""
+    named = {} if named is None else named
     if isinstance(node, dict):
         for k, v in node.items():
-            names = {lookup[t.lower()] for t in TOKEN.findall(k) if t.lower() in lookup} if isinstance(k, str) else set()
-            for n in names:
-                out[(n, json_label(path, trail + (k,)))] += 1
-            walk_json(v, path, lookup, out, trail + (k,) if len(trail) < 2 else trail)
+            if isinstance(k, str):
+                names = named.get((k,))
+                if names is None:
+                    names = named[(k,)] = {lookup[t.lower()] for t in TOKEN.findall(k) if t.lower() in lookup}
+                for n in names:
+                    out[(n, json_label(path, trail + (k,)))] += 1
+            if isinstance(v, (dict, list, str)):
+                walk_json(v, path, lookup, out, trail + (k,) if len(trail) < 2 else trail, named)
     elif isinstance(node, list):
         for v in node:
-            walk_json(v, path, lookup, out, trail)
+            if isinstance(v, (dict, list, str)):
+                walk_json(v, path, lookup, out, trail, named)
     elif isinstance(node, str):
-        for t in TOKEN.findall(node):
-            low = t.lower()
-            n = lookup.get(low) or lookup.get(EXT.sub("", low))
-            if n:
-                out[(n, json_label(path, trail))] += 1
+        names = named.get(node)
+        if names is None:
+            found = (lookup.get(t) or lookup.get(EXT.sub("", t)) for t in map(str.lower, TOKEN.findall(node)))
+            names = named[node] = [n for n in found if n]
+        for n in names:
+            out[(n, json_label(path, trail))] += 1
 
 
 def kind_of(path):
@@ -219,6 +226,21 @@ def scan_history(lookup, since=None, root=ROOT):
     return hist
 
 
+def added_up(parts):
+    """The parts of one map's usage as one: rooms and counts add; the entrances and the spaces' models are the same in every part."""
+    total = parts[0]
+    for part in parts[1:]:
+        total["rooms"] += part["rooms"]
+        for table in ("pieces", "cave", "ways", "files", "kinds"):
+            for name, row in part[table].items():
+                have = total[table].setdefault(name, {"rooms": 0, "count": 0})
+                have["rooms"] += row["rooms"]
+                have["count"] += row["count"]
+        for kit, rooms in part["wall_kits"].items():
+            total["wall_kits"][kit] = total["wall_kits"].get(kit, 0) + rooms
+    return total
+
+
 def rooms_of(name, row, usage):
     base = os.path.basename(str(row.get("path", "")))
     n = int(usage.get("pieces", {}).get(name, {}).get("rooms", 0))
@@ -291,13 +313,13 @@ def markdown(census, date=""):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--usage", required=True)
+    ap.add_argument("--usage", required=True, action="append")
     ap.add_argument("--out", default="model-census.json")
     ap.add_argument("--md", default="")
     ap.add_argument("--no-history", action="store_true")
     a = ap.parse_args()
     pieces = json.load(open(os.path.join(ROOT, PIECES)))["pieces"]
-    usage = json.load(open(a.usage))
+    usage = added_up([json.load(open(path, encoding="utf-8")) for path in a.usage])
     lookup = lookup_of(pieces)
     t = time.time()
     picks = scan_current(lookup, tracked_sources())

@@ -66,6 +66,26 @@ func run() -> void:
 		and RoomCeiling.roof_of({"roof": "timber", "how": {"roof": "building"}}) == [RoomCeiling.TIMBER, false]
 		and RoomCeiling.roof_of(null) == ["", false], "roof_of() reads `materials.roof` and whether it is said of the roof")
 
+	var stone_reading := {"masonry": "worked", "materials": {"roof": "stone", "how": {"roof": "implied"}}}
+	var houses := MapCatalogue.new()
+	var looks := MapOverlay.new()
+	for each: Array in [["11", "A stone cottage"], ["12", "The great hall"], ["13", "An old temple"], ["14", "A small shallow pantry"],
+			["15", "A dank basement"], ["16", "Guard Commander's Room"]]:
+		var made := room(str(each[0]), "INDOORS", "Stone walls and a worn stone floor.", "NO_SUNDEATH", [int(str(each[0])) * 3, 0, 0])
+		made["name"] = each[1]
+		houses.index_room(made)
+		looks.set_room_entry(str(each[0]), stone_reading)
+	bake_made_up(houses, looks)
+	for id: String in ["11", "14"]:
+		check(RoomCeiling.ceiling_kind(houses, looks, id) == RoomCeiling.TIMBER, "Stone walls alone put no vault over a house's room (%s)" % id)
+	for id: String in ["12", "13", "15", "16"]:
+		check(RoomCeiling.ceiling_kind(houses, looks, id) == RoomCeiling.VAULT, "A stone hall, a temple, a basement and a guard's room keep their stone (%s)" % id)
+	for said: Array in [["the walls, floor and ceiling here are made of huge slabs of smooth grey stone", RoomCeiling.VAULT],
+			["wood panels line the floor, walls, and ceiling of this large hall", RoomCeiling.TIMBER],
+			["a stone column widening toward the ceiling is standing in the middle", ""], ["wooden stairs lead to the opening in the ceiling", ""]]:
+		check(RoomCeiling.said_over(said[0]) == said[1], "A room's own words about its ceiling are read, and only those (%s)" % said[0])
+	for place: Array in [["space:the-dungeons-of-tharbad", true], ["space:the-old-castle", true], ["space:the-castleford-inn", false]]:
+		check(RoomCeiling.bears(place[0], ["castle", "dungeons"]) == place[1], "A place is read by the whole words of its name (%s)" % place[0])
 	var catalogue := MapCatalogue.new()
 	catalogue.index_room(room("1", "FIELD", "A meadow under the sky.", "SUNDEATH", [0, 0, 0]))
 	catalogue.index_room(room("2", "TUNNEL", "A narrow way through the earth.", "NO_SUNDEATH", [1, 0, 0]))
@@ -252,7 +272,8 @@ func run() -> void:
 					if masonry == "natural":
 						wanted = [RoomCeiling.ROCK, RoomCeiling.CUT]
 					elif masonry == "worked" or str(roof[0]) == RoomCeiling.VAULT:
-						wanted = [RoomCeiling.TIMBER] if RoomCeiling.timber_frame(world, visuals, id) else [RoomCeiling.VAULT]
+						var place := str(world.layout.space_of(id))
+						wanted = [RoomCeiling.VAULT] if place.contains("dungeons") or place.contains("catacombs") else [RoomCeiling.TIMBER, RoomCeiling.VAULT]
 					if not kind in wanted:
 						strays.append("%s %s masonry '%s' roof '%s'" % [id, kind, masonry, roof[0]])
 			if CaveRule.applies_to(terrain) and sky == SkyRule.UNDERGROUND:
@@ -524,10 +545,10 @@ func buildings_and_neighbours() -> void:
 	overlay.set_room_entry("39", {"materials": {"walls": "timber", "roof": "timber", "how": {"walls": "stated", "roof": "implied"}}})
 	bake_made_up(map, overlay)
 
-	var built_of: Dictionary = {"40": RoomCeiling.VAULT, "41": RoomCeiling.VAULT, "43": RoomCeiling.TIMBER,
-		"44": RoomCeiling.VAULT, "49": RoomCeiling.TIMBER, "39": RoomCeiling.TIMBER}
-	var reasons: Dictionary = {"40": "its words say its walls are stone", "41": "a room of its building says its roof is stone",
-		"43": "it is a hut", "44": "its area's roofed rooms say stone", "49": "nothing says otherwise",
+	var built_of: Dictionary = {"40": RoomCeiling.TIMBER, "41": RoomCeiling.TIMBER, "42": RoomCeiling.VAULT, "43": RoomCeiling.TIMBER,
+		"44": RoomCeiling.TIMBER, "49": RoomCeiling.TIMBER, "39": RoomCeiling.TIMBER}
+	var reasons: Dictionary = {"40": "stone walls alone make no vault", "41": "the vault next door is that room's own", "42": "its own words say vaulted",
+		"43": "it is a hut", "44": "an area of stone walls makes no vault", "49": "nothing says otherwise",
 		"39": "its walls are timber, whatever is beside it"}
 	for id: String in built_of:
 		check(RoomCeiling.ceiling_kind(map, overlay, id) == built_of[id], "Room %s is roofed with %s, as %s: %s"

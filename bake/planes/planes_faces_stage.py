@@ -37,10 +37,11 @@ from bake.surface import surface_plates
 from bake.surface import surface_bake as sb
 from bake.water import marsh as marsh_rule
 from bake.land import landform_field
+from bake.sockets import waterway
 from bake.land import house_solve
-from bake.side_plan import closed_sides, side_record  # noqa: E402
+from bake.side_plan import closed_sides, side_hand, side_record  # noqa: E402
 from bake import shape_checks  # noqa: E402
-from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import code_ran, paths as store_paths  # noqa: E402
 from bake.shared.land_samples import load_fine  # noqa: E402
 from bake.shared.world_io import WorldFolder, as_folder  # noqa: E402
 from bake.shared.common import durations_line, env, is_deck  # noqa: E402
@@ -130,6 +131,7 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
         if outcome[0] == "solved":
             outcome = outcome[:3] + (None,) + outcome[4:]
         from bake.shared import pool_size
+        code_ran.settle()
         outcome += (time.time() - began, pool_size.worker_peak_mb())
         try:
             conn.send(outcome)
@@ -191,6 +193,12 @@ def build_window(inputs, cells, whole):
     return sb.build_constraints(pf.sub_inputs(inputs, cells, pf.MARGIN + pf.SUB_EXTRA), 1, lambda m: None, whole=whole)
 
 
+def parse_ahead():
+    """The code record closed once here, before the forks: every tile's and window's process inherits the parsed modules, so its own
+    code_ran.settle() parses only the files it ran beyond them (0.2 s a tile instead of 1.1 s, FIX.1180)."""
+    code_ran.code()
+
+
 class WindowsAhead:
     """Each tile's window constraints (build_window(): sub_inputs() and surface_bake.build_constraints() over the tile's
     window) made ahead, side by side, while the tiles run (FEAT.107): they read only the bake's surface inputs and the tile's cells,
@@ -248,6 +256,7 @@ def _windows_ahead(jobs):
                 path = os.path.join(folder, "window-%03d.pkl" % k)
                 with open(path + ".part", "wb") as handle:
                     pickle.dump(sb.window_state(C), handle, protocol=pickle.HIGHEST_PROTOCOL)
+                code_ran.settle()
                 os.replace(path + ".part", path)
                 code = 0
             finally:
@@ -444,7 +453,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     hill_faces = landform_field.face_pairs(land)     # FEAT.226: held at the side by the planes, drawn as rock cliffs
     canyon_walls = landform_field.canyon_pairs(land)     # FEAT.227 R2: the canyons' walls, the same (rim, member, depth)
     pc.hill_exclusions.update({frozenset((i, j)): why for i, j, why in landform_field.hill_boundaries(land) if why})
-    pc.abrupt_faces.update(abrupt_face.faces_of(hill_faces, "hill"))
+    pc.hand_slopes.update(side_hand.slopes(side_hand.hand_sides(hand_layer_files.OVERLAYS)))
+    pc.abrupt_faces.update(abrupt_face.hill_faces(land, pc.hand_slopes))
     pc.abrupt_faces.update(abrupt_face.canyon_faces(land.canyons, canyon_walls))      # (inside a member's cell too: its walls stand there)
     pc.canyons[:] = land.canyons
     pc.crests[:], pc.saddles[:] = land.crests, land.saddles       # FEAT.227 Ridges B: the crests before the canyons (crest_planes.py)
@@ -461,11 +471,13 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     surface_now = json.load(open(os.path.join(world, "surface.json")))      # a `level: "way"` pad takes its way's solved floor (socket_fit.pads_follow_ways())
     followed = socket_fit.pads_follow_ways(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [],
                                            surface_now["plates"], pc.global_planes)
-    if followed:
+    pc.waterways[:] = waterway.settle(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [], water_today)
+    if followed or pc.waterways:
         with open(os.path.join(world, "surface.json"), "w", encoding="utf-8") as handle:
             handle.write(json.dumps(surface_now, separators=(",", ":")) + "\n")
         kept_inputs = pickle.load(open(inputs_path, "rb"))          # (the later stages lay the beds again from this file)
         socket_fit.pads_follow_ways(kept_inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [], {}, pc.global_planes)
+        waterway.settle(kept_inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [], water_today)
         with open(inputs_path, "wb") as handle:
             pickle.dump(kept_inputs, handle, protocol=4)
         say("planes and faces: pads at their ways' floors: %s" % ", ".join("%s %.2f" % kv for kv in sorted(followed.items())))
@@ -627,6 +639,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     if jobs > 1 and len(tiles) > 1:
         say("planes and faces: the tiles in up to %d processes (BAKE_JOBS and memory), their windows made ahead in %d" % (jobs, max(jobs - 1, 1)))
         import gc
+        parse_ahead()
         gc.freeze()
         ahead = WindowsAhead(tile_inputs, tiles, max(jobs - 1, 1), scratch, whole, skip=kept.reuse)
         from bake.shared.tile_order import CommitOrder
@@ -786,7 +799,10 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     say("planes and faces:" + durations_line("planes_faces_stage (parts, seconds each; the tiles' lap holds the replay and the solve)", parts, cpu=cpu.cpu))
     # BAKE.5's verdicts on the final land, the last change to heights.json before the folder is written: each bridge's arch
     from bake.land.settle import arch_verdicts
+    from bake.land.story import reseat_storeys
     hdoc = folder.load("heights.json")
+    report["storeys_reseated"] = reseat_storeys(hdoc)
+    say("planes and faces: %d rooms off storey 0 seated again on the final floors" % len(report["storeys_reseated"]))
     was_closed = {rid: r.get("sides") for rid, r in hdoc["rooms"].items()}
 
     def settle_sides(rooms):
@@ -856,7 +872,7 @@ def contract(pf, world, keep=None, say=print, map_path=None):
     for key, plate in plates.items():
         if plate.get("kind") in ("bridge", "built"):
             continue
-        if "water" in plate or is_deck(plate):
+        if "water" in plate or is_deck(plate) or waterway.bed_at_centre(plate):
             continue
         value = read(plate["c"])
         if value is None:

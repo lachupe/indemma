@@ -24,8 +24,6 @@ const DEPTH := Vector2(1.6, 3.6)
 const FACE_STEP: float = 0.4
 const FACE_IN_MOST: float = 3.2
 const ALONG_END: float = 7.0
-## The rule: per family and place (top / foot), the layers: [layer, pool, how many (least, most), tall (least, most), tone].
-## Pools are NatureKit's lists or names of them; "pines" the conifer wood's trees (and the trees trial's).
 const PLAN: Dictionary = {
 	"clay": {
 		"top": [["bush", "shrubs", Vector2i(3, 5), Vector2(0.9, 1.6), "green"], ["tuft", "tufts", Vector2i(4, 6), Vector2(0.4, 0.8), "green"]],
@@ -33,7 +31,7 @@ const PLAN: Dictionary = {
 			["tuft", "tufts", Vector2i(3, 5), Vector2(0.4, 0.8), "green"]],
 	},
 	"sandstone": {
-		"top": [["pine", "pines", Vector2i(1, 2), Vector2(6.0, 9.0), "green"], ["bush", "shrubs", Vector2i(2, 4), Vector2(0.9, 1.6), "green"],
+		"top": [["pine", "pines", Vector2i(1, 2), "face_pine", "green"], ["bush", "shrubs", Vector2i(2, 4), Vector2(0.9, 1.6), "green"],
 			["tuft", "tufts", Vector2i(3, 4), Vector2(0.4, 0.8), "green"]],
 		"foot": [["stone", "scree", Vector2i(5, 8), Vector2(0.3, 0.9), "sandstone"], ["bush", "shrubs", Vector2i(1, 2), Vector2(0.8, 1.3), "green"],
 			["tuft", "tufts", Vector2i(3, 4), Vector2(0.4, 0.8), "green"]],
@@ -96,7 +94,7 @@ static func plan(family: String, variant: int, place: String, key: String, light
 		var n: int = count.x + int(round(float(count.y - count.x) * float(variant) / 3.0))
 		if light:
 			n = maxi(1, ceili(n * 0.5))
-		var tall: Vector2 = layer[3]
+		var tall: Vector2 = TreeHeights.span(str(layer[3])) if layer[3] is String else layer[3]
 		for k: int in range(n):
 			var along: float = rng.randf_range(-ALONG_END, ALONG_END)
 			var depth: float = rng.randf_range(DEPTH.x, DEPTH.y) + (0.6 if name in ["pine", "bush"] and place == "top" else 0.0)

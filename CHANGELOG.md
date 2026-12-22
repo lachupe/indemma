@@ -6,6 +6,44 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-22 — A ticket cannot lose the stored camera of its player request without somebody naming it.
+
+## 2026-12-22 — A ticket whose player request stored a camera no longer closes without a passed picture from it, also when the request is kept outside the ticket.
+
+## 2026-12-22 — Waiting and planned branches on the status board say when their hand-over has a condition or a later message names them.
+
+## 2026-12-22 — The status board lists requests that only name a branch and commit apart from the hand-overs, says when a handed-over commit was rewritten or withdrawn, and counts the older branches.
+
+## 2026-12-22 — A test that switches the way rules on can no longer make a later test fail.
+
+## 2026-12-22 — The status board shows the coordinator's planned packages, whether landings are open and what to send, and the branches nobody handed over; a hand-over counts by branch and SHA, whatever its words.
+
+## 2026-12-22 — The Mobile renderer no longer fails a glow draw every frame of the shader warm-up.
+
+## 2026-12-22 — A review's HOLD on a ticket stands until it is answered, and old pictures or later unreviewed code no longer close a ticket.
+
+## 2026-12-22 — Volumetric sky clouds and the Graphics Sky clouds row are retired; the sky always draws its flat cloud layer, and an old Volumetric choice is simply ignored.
+
+## 2026-12-22 — Bridges with an exit across their span now have an arm and an open rail there, tests start only when their memory fits, and memory is kept free for the player only while the game runs.
+
+## 2026-12-22 — Bake work has its own ticket kind, BAKE, and a renamed ticket is still found by its old number.
+
+## 2026-12-22 — A ticket closes only on a review that judged the work that landed, by someone other than its recorded builder; tickets the user was asked to judge wait for him.
+
+## 2026-12-22 — A ticket closes at landing when one independent review and the check it names are recorded, a speed ticket on its measured number, and any ticket on the user's own quoted word; otherwise it stays open and says what is missing.
+
+## 2026-12-22 — Log off says why renting did not work, and whether your character may still be in the game.
+
+## 2026-12-22 — In shops, guilds and inns only the button you pressed waits for MUME's answer, about five seconds at most.
+
+## 2026-12-22 — A purchase without a clear answer says that it may have gone through and what to check, and Buy stays locked while one is still running.
+
+## 2026-12-22 — Mithnaur, the kraken, the fell drake, the fell beast, the scaly beast, Frychra, the great brood mother, the great dark spider, the tall orc of the White Hand and the huorn have new bodies; the huorn walks.
+
+## 2026-12-22 — Speech MUME sends twice shows once in the Comms tab, and links in the terminal show their words.
+
+## 2026-12-22 — Fifteen creatures have bodies of their own: Arwen, Galadriel, Broghha, Wuda, Wyrdda, Eblees, the linden spirit, hobwills, wood sprites, brushmen, the ashen aberration, the tentacled beast, seagulls, whimbrels and great bustards.
+
 ## 2026-12-22 — A landing no longer pushes an unbaked world when main moves by a bake input together with a file the branch touches, and a landing or package merge regenerates the shared test and facts lists and merges main first on a resume.
 
 ## 2026-12-22 — `#script` and `#gd` run your own GDScript (off until you switch it on); what others say can no longer slip commands into a `#quick` button; `#gag +label`, `#unbind`, `#help COMMAND` and others do what they say.
@@ -259,41 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-20 — Hobbiton's Small Street hobbit holes and pet store now open as three clean interior instances, and Moria's Chamber of Mazarbul is restored to normal room size.
 
 ## 2026-12-20 — Props and room dressing no longer stand in unfound secret doorways or shift when a secret exit is found.
-
-## 2026-12-20 — Cave rock, collapse and crystal detection now matches surrounding, native and floor rock wording, skips crumbly and sturdy-section false collapses, and handles glass-like crystals and crystal ice.
-
-## 2026-12-20 — Fixed land_package.sh aborting merges when git rerere.autoupdate is enabled.
-
-## 2026-12-20 — Fixed a crash in tools/status.py board when a landed event uses sha instead of landed.
-
-## 2026-12-20 — The picture you can add to a map request now shows your whole screen as you saw it, windows, chat and log text included, so reports about the HUD show the problem.
-
-## 2026-12-20 — Added tools/ext_review.py to pack review bundles with pinned GitHub links for third-party reviewers and ingest marked review downloads into advisory reports or user-confirmed ticket reviews.
-
-## 2026-12-20 — Added tests covering untrailed errors, non-conflict merge failures, and full remote ref normalization in tools/land_package.sh.
-
-## 2026-12-20 — tools/land_package.sh now strips leading origin/ prefixes from branch names and fails fast before baking if a requested branch does not exist, errors during merge/trailer checks, or conflicts on --resume.
-
-## 2026-12-20 — Distant ground past a harbour or coastal instance now keeps land where the border is land instead of turning the whole side into open sea.
-
-## 2026-12-20 — Model far levels and nature, town, and cave kit meshes now build on a worker during Loading instead of on the main thread during play.
-
-## 2026-12-20 — The bake recipe and import contract tests run in about half the time and no longer hit the test time limit.
-
-## 2026-12-20 — A ninth player body is remade: the hardened elf defensive warrior.
-
-## 2026-12-20 — Settings > Log and Transcript has "Stat in the transcript": untick it to leave a typed stat reply out of the transcript (the character sheet has it); kept per character.
-
-## 2026-12-20 — Room Info can now be dragged as wide as the free space beside the minimap instead of stopping at 45% of the screen; its default width is unchanged.
-
-## 2026-12-20 — Game windows can now be moved by their title and resized from their right edge, bottom edge or corner, and they open where you left them the next time you start; double-click a window's free background to put it back.
-
-## 2026-12-20 — Eight more player bodies are remade with proper proportions and full hands: a thief, two warrior-mages, two Black Numenorean mages, two dwarf women and a zaugurz woman.
-
-## 2026-12-20 — A finished board worker run frees its ticket for queueing again, and a board store that fails at the end of a run no longer leaves the run stuck as running.
-
-## 2026-12-20 — Keep stone roof decks aligned with their parapets on stepped multi-storey stone buildings.
-
-## 2026-12-20 — Faster startup by building rarely opened HUD windows only when first opened
-
-## 2026-12-20 — A board worker run that ended without changes, or was marked reviewed, no longer keeps its ticket assigned, so the ticket can be queued again.

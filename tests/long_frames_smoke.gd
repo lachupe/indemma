@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 
 const MapSource = preload("res://tests/map_source.gd")
+const ProbeRoute = preload("res://tools/lib/probe_route.gd")
 const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 const BREE_ROOM: String = "mume:5449420"
 const FORNOST_ROOM: String = "mume:2205711"
@@ -116,27 +117,6 @@ func way_targets(id: String) -> Array[String]:
 		result.append_array(ExitRule.of_room(app.catalogue.rooms, id, direction))
 	return result
 
-func way_to(from: String, to: String) -> Array[String]:
-	var catalogue: MapCatalogue = app.catalogue
-	var came: Dictionary[String, String] = {from: ""}
-	var queue: Array[String] = [from]
-	var head: int = 0
-	while head < queue.size() and not came.has(to):
-		var here: String = queue[head]
-		head += 1
-		for target: String in way_targets(here):
-			if not came.has(target) and not MapPresentation.is_deathtrap(catalogue, target):
-				came[target] = here
-				queue.append(target)
-	var path: Array[String] = []
-	if not came.has(to):
-		return path
-	var at: String = to
-	while at != from:
-		path.push_front(at)
-		at = came[at]
-	return path
-
 func far_room(anchor: String, steps: int, space: StringName) -> String:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
@@ -184,7 +164,7 @@ func visit(space: StringName, approach_steps: int, inside_steps: int) -> void:
 	var anchor: String = str(front.get("room", ""))
 	var entrance: String = str(front.get("to", ""))
 	var start: String = far_room(anchor, approach_steps, space)
-	var approach: Array[String] = way_to(start, anchor)
+	var approach: Array[String] = ProbeRoute.way_to(app.catalogue, start, anchor)
 	app.navigator.request_room(start, true)
 	await settle_scene()
 	_held.clear()
@@ -204,7 +184,7 @@ func visit(space: StringName, approach_steps: int, inside_steps: int) -> void:
 			break
 		visits[next] = int(visits.get(next, 0)) + 1
 		await step(next)
-	for id: String in way_to(app.body_view.body_room, entrance):
+	for id: String in ProbeRoute.way_to(app.catalogue, app.body_view.body_room, entrance):
 		await step(id)
 	await step(anchor)
 	approach.reverse()

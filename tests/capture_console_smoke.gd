@@ -1,17 +1,9 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
-# The capture console (FEAT.355) driven through its inbox, on the real map: one command file of twelve commands
-# (tools/lib/capture_inbox.gd), its replies read back from NNN.reply and the command file renamed NNN.done.
-# Checked: one JSON reply a command, in order, each with its id, ok and duration; the goto's events in a sane order
-# (goto_done before rooms_ready, with the counts of the rooms built), every readiness event fired from the engine's state
-# (no wait counts frames or seconds); an unknown command answered with an error, not a stop; and the shot: a picture
-# written under the output folder where the run draws, or a plain error where it is headless.
-#
-#   ./run.sh --headless --script tests/capture_console_smoke.gd -- --map=/path/to/adra.xml
-
-const MapSource = preload("res://tests/map_source.gd")
-const COMMANDS: Array[String] = ["#echo hello", "#goto 4951", "#wait rooms_ready", "#cam orbit 0 0.8 40", "#hour 21",
+const SmallWorld = preload("res://tests/small_world.gd")
+const AfloatBob = preload("res://src/runtime/bodies/afloat_bob.gd")
+const COMMANDS: Array[String] = ["#echo hello", "#goto 7", "#wait rooms_ready", "#cam orbit 0 0.8 40", "#hour 21",
 	"#bogus", "#shot smoke-shot", "#open settings graphics", "#feed FEED", "#open program", "#close all", "#mobs off",
 	"#doors open", "#cam prop no_such_kind", "#hide land,water", "#hide nowhere", "#dump near -5 -5 5 5", "#hide none", "#cam pose 3481.07 14.26 1200.4 90 45.8", "#cam pose 1 2"]
 
@@ -19,9 +11,6 @@ var failed: bool = false
 var app: MapExplorer
 
 func run() -> void:
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
-		return
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -31,9 +20,8 @@ func run() -> void:
 	root.add_child(app)
 	app.readers.use_clock(offline.clock)
 	current_scene = app
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	while app.loading:
-		await process_frame
+	if not await SmallWorld.load_into(self, app):
+		return
 	var folder: String = ProjectSettings.globalize_path("user://capture_console_smoke_%d" % OS.get_process_id())
 	var inbox: String = folder.path_join("inbox")
 	for old: String in DirAccess.get_files_at(inbox):
@@ -102,11 +90,17 @@ func run() -> void:
 			"#cam pose takes the recorded position and angles and refuses a short line: %s" % [replies[19].get("error", "")])
 		check(is_equal_approx(rad_to_deg(app.rig.pitch), 45.8) and is_equal_approx(rad_to_deg(-app.rig.yaw), 90.0),
 			"#cam pose sets the orbit's heading and pitch as recorded")
+	for frame: int in range(120):
+		await process_frame
+	check_eq(app.world_clock.hour, 21.0, "#hour holds the world's hour while frames pass")
+	check(app.world_clock.moon_zenith == 540.0 and not app.world_clock.moon_up,
+		"and the moon #hour 21 set, down with its zenith at 09:00: %s, up %s" % [app.world_clock.moon_zenith, app.world_clock.moon_up])
+	await check_hidden(console)
 	await check_discovery(console)
 	var goto_at: int = events.find("goto_done")
 	var rooms_at: int = events.find("rooms_ready")
 	check(goto_at >= 0 and rooms_at > goto_at, "The goto's events in order, goto_done before rooms_ready: %s" % [events])
-	check(int(rooms_ready.get("built", 0)) > 0 and str(rooms_ready.get("room", "")) == "4951",
+	check(int(rooms_ready.get("built", 0)) > 0 and str(rooms_ready.get("room", "")) == "7",
 		"rooms_ready names the room and the rooms built: %s" % [rooms_ready])
 	for dir: String in [inbox, folder]:
 		for left: String in DirAccess.get_files_at(dir):
@@ -115,11 +109,42 @@ func run() -> void:
 	print("Capture console smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
+func check_hidden(console: CaptureConsole) -> void:
+	var sparks := CPUParticles3D.new()
+	var boat: Node3D = AfloatBob.new()
+	root.add_child(sparks)
+	root.add_child(boat)
+	var drawn: Array[Node] = drawn_parts()
+	check(not drawn.is_empty(), "The figure stands drawn before #hide")
+	check(bool((await console.run("#hide figure,particles,boats"))["ok"]), "#hide figure,particles,boats ends ok")
+	for shot: int in range(2):
+		console.looks.apply()
+		check(drawn_parts().is_empty() and app.actor.visible, "Shot %d leaves out every drawn part of the figure, not the figure: %s" % [shot + 1, drawn_parts()])
+		check(not sparks.visible and not app.weather_view.visible and not boat.visible, "and the particles, the weather and the boats afloat")
+		console.looks.show_all()
+		check(drawn_parts() == drawn and sparks.visible and app.weather_view.visible and boat.visible, "and puts each back after it")
+	console.looks.apply()
+	check(bool((await console.run("#hide none"))["ok"]) and console.looks.hidden.is_empty(), "#hide none ends ok and names no layer")
+	check(drawn_parts() == drawn and sparks.visible and app.weather_view.visible and boat.visible, "#hide none brings every layer back")
+	console.looks.apply()
+	check(drawn_parts() == drawn and sparks.visible and app.weather_view.visible and boat.visible, "and a shot after it leaves nothing out")
+	console.looks.show_all()
+	sparks.queue_free()
+	boat.queue_free()
+
+func drawn_parts() -> Array[Node]:
+	var parts: Array[Node] = []
+	for node: Node in app.actor.find_children("*", "VisualInstance3D", true, false):
+		if (node as VisualInstance3D).is_visible_in_tree():
+			parts.append(node)
+	return parts
+
 func check_discovery(console: CaptureConsole) -> void:
 	var secrets: int = 0
 	for id: String in app.catalogue.rooms:
 		for direction: String in TypedRead.dict(app.catalogue.rooms[id], "exits"):
 			secrets += 1 if DiscoveryPolicy.secret_of(app.catalogue, id, direction) else 0
+	check(secrets > 0, "the map has secret exits")
 	check(bool((await console.run("#cam third"))["ok"]), "#cam third ends ok")
 	var kept: Dictionary = app.settings.saved(Settings.CHARACTER, {})
 	check(bool((await console.run("#discovery unfound"))["ok"]), "#discovery unfound ends ok")

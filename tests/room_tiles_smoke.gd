@@ -8,6 +8,8 @@ const SHADE_NEAR: float = 1.0 / TileStore.UV2_STEPS
 const POINT_NEAR: float = 0.5 / TileStore.QUANTUM + 1e-4
 const ROOMS: Dictionary = {"1": "FIELD", "2": "ROAD", "3": "WATER", "4": "INDOORS", "5": "SHALLOW", "6": "CAVERN", "7": "FOREST", "8": "HILLS"}
 
+const STOOD: Dictionary = {"5": {"lift": -0.75, "hidden": false}, "8": {"lift": 0.0, "hidden": true}}
+
 var failed: bool = false
 var catalogue: MapCatalogue
 var overlay: MapOverlay
@@ -35,6 +37,8 @@ func run() -> void:
 	looks["2"]["props"] = ["lamp", {"prop": "lamp", "at": [2.0, 3.0, 0.5]}]
 	overlay.look_rule = func(_overlay: MapOverlay, _map: MapCatalogue, id: String) -> Dictionary:
 		return (looks.get(id, {}) as Dictionary).duplicate(true)
+	columns_hold_changed_rooms()
+	finds_change_the_facts()
 	round_trip(chosen, "room_tiles")
 	own_data_moves_its_room_only(chosen.keys())
 	local_dressing_keeps_its_stamp_between_storeys("7")
@@ -133,6 +137,8 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 		made[id] = ground_of(id)
 		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {})
 		check(not room.is_empty() and (room["families"] as Dictionary).has(RoomEmit.GROUND), "%s (%s): the bake's producer emits the room" % [id, chosen[id]])
+		if STOOD.has(id):
+			stand_otherwise(made[id], room["families"][RoomEmit.GROUND], STOOD[id])
 		rooms.append(room)
 	var emit: FileAccess = FileAccess.open(folder.path_join("shard_0_000000.emit"), FileAccess.WRITE)
 	emit.store_buffer(var_to_bytes(rooms))
@@ -160,6 +166,23 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 			check_slots(sink.prop_plan, id)
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
 
+func stand_otherwise(made: Dictionary, family: Dictionary, stood: Dictionary) -> void:
+	var emitted: Dictionary = bytes_to_var(family["emit"])
+	var held: Dictionary = bytes_to_var(emitted["record"])
+	for row: Dictionary in held["batches"]:
+		stand_record(row["record"], stood)
+	emitted["record"] = var_to_bytes(held)
+	family["emit"] = var_to_bytes(emitted)
+	for batch: Dictionary in (made["sink"] as RoomSink).of_part(RoomSink.GROUND):
+		stand_record(batch["record"], stood)
+	for node: Dictionary in made["nodes"]:
+		node["transform"] = (node["transform"] as Transform3D).translated(Vector3.UP * float(stood["lift"]))
+		node["visible"] = not bool(stood["hidden"])
+
+static func stand_record(record: Dictionary, stood: Dictionary) -> void:
+	record["transform"] = (record["transform"] as Transform3D).translated(Vector3.UP * float(stood["lift"]))
+	record["hidden"] = bool(stood["hidden"])
+
 func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
 	var fill: RoomFill = RoomFill.of(catalogue)
 	check(fill.store == store, "the fill reads the store the catalogue holds")
@@ -175,6 +198,7 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 	check(lazy.ready() and lazy.floors_made == 0 and lazy.dressings_made == 0 and lazy.closures_made == 0 and lazy.pieces_made == 0,
 		"switched off, the fill reads the tiles and prepares nothing ahead")
 	fill_makes_the_pieces(store, str(chosen.keys()[0]))
+	fill_waits_only_for_models_that_come(store, str(chosen.keys()[0]))
 	var walls_only := RoomFill.new()
 	walls_only.store = store
 	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
@@ -249,11 +273,37 @@ func fill_makes_the_pieces(store: TileStore, near: String) -> void:
 	for kind: String in CaveFormations.SHAPES:
 		check(is_same(pieces.formation(kind), pieces.formation(kind)), "the cave formation %s is made once and kept" % kind)
 
+func fill_waits_only_for_models_that_come(store: TileStore, near: String) -> void:
+	var was: KitLoad.Mode = KitLoad.mode
+	switch_env(PerformanceSwitches.PREPARE_PIECES, "1")
+	for mode: KitLoad.Mode in [KitLoad.Mode.OFFLINE, KitLoad.Mode.PLAY]:
+		KitLoad.mode = mode
+		var fill := RoomFill.new()
+		fill.store = store
+		fill.start(catalogue, overlay, near)
+		var deadline: int = Time.get_ticks_msec() + 30000
+		while not fill.ready() and fill.kit_waits == 0 and Time.get_ticks_msec() < deadline:
+			fill.step(-1)
+			OS.delay_msec(1)
+		if mode == KitLoad.Mode.OFFLINE:
+			check(fill.ready() and fill.kit_waits == 0, "where models are read on demand the fill ends frame by frame, with no models step to wait for")
+		else:
+			check(not fill.ready() and fill.kit_waits == 1, "where the models step runs the fill waits for it")
+			fill.fill_now()
+	KitLoad.mode = was
+	switch_env(PerformanceSwitches.PREPARE_PIECES, "0")
+
 func switch_env(key: String, word: String) -> void:
 	OS.set_environment(str(PerformanceSwitches.row(key)["env"]), word)
 
-func flat_facts(facts: ShellFacts) -> String:
-	return var_to_str([facts.sides, facts.floor, facts.own, facts.known, facts.whole, facts.indoor, facts.sky, facts.wall_kit, facts.walls_roofed])
+func flat_facts(walls: RoomWalls) -> String:
+	return var_to_str([walls.sides, walls.floor, walls.own, walls.toward, walls.deck_ways])
+
+func walls_answer(fill: RoomFill, ids: Array, when: String, map: MapCatalogue = catalogue) -> void:
+	for id: String in ids:
+		if map.drawn(id):
+			check_eq(flat_facts(fill.shell_facts(map, overlay, id, null)), flat_facts(ShellFacts.of(map, overlay, id, null)),
+				"%s: the walls' facts %s equal the ones made on demand" % [id, when])
 
 func fill_prepares_shell_facts(fill: RoomFill, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
 	check(fill.closures_made > 0, "switched on, the fill prepares the rooms' shell facts ahead")
@@ -261,18 +311,100 @@ func fill_prepares_shell_facts(fill: RoomFill, chosen: Dictionary, policy: Disco
 		if not catalogue.drawn(id):
 			continue
 		var used: int = fill.closures_used
-		var held: ShellFacts = fill.shell_facts(catalogue, overlay, id, null)
+		var held: RoomWalls = fill.shell_facts(catalogue, overlay, id, null)
 		check_eq(fill.closures_used, used + 1, "%s: the room build takes the prepared shell facts" % id)
-		check_eq(flat_facts(held), flat_facts(ShellFacts.of(catalogue, overlay, id, null)), "%s: prepared shell facts equal the ones made on demand" % id)
+		var again: RoomWalls = fill.shell_facts(catalogue, overlay, id, null)
+		for side: int in 4:
+			check(is_same(held.sides[side], again.sides[side]) and held.sides[side].is_read_only(), "%s: side %d points at one shared read-only record" % [id, side])
+		check(is_same(held.floor, again.floor) and held.floor.is_read_only() and is_same(held.own, again.own) and held.own.is_read_only(),
+			"%s: its floor and own looks are shared and read-only" % id)
+	walls_answer(fill, chosen.keys(), "prepared ahead")
 	var learnt: String = str(chosen.keys()[0])
 	policy.learn(learnt, "north")
 	var produced: int = fill.closures_produced
 	fill.shell_facts(catalogue, overlay, learnt, null)
 	check_eq(fill.closures_produced, produced + 1, "a secret found in a room makes its shell facts anew")
+	fill.shell_facts(catalogue, overlay, learnt, null)
+	check_eq(fill.closures_produced, produced + 1, "and they are kept again")
+	walls_answer(fill, chosen.keys(), "after a secret is found")
 	policy.configure(catalogue, {}, policy.enabled)
 	produced = fill.closures_produced
 	fill.shell_facts(catalogue, overlay, str(chosen.keys()[-1]), null)
 	check_eq(fill.closures_produced, produced + 1, "new knowledge makes every room's shell facts anew")
+	walls_answer(fill, chosen.keys(), "after the knowledge is configured again")
+
+func secret_corridor() -> MapCatalogue:
+	var map := MapCatalogue.new()
+	var ways: Dictionary = {"1": {"east": "2"}, "2": {"west": "1", "east": "3"}, "3": {"west": "2", "east": "4"}, "4": {"west": "3"}}
+	for id: String in ways:
+		LayoutOrder.add_room(map, id, Vector3i(id.to_int(), 0, 0), "CAVERN", ways[id])
+	for hidden: Array in [["2", "east"], ["3", "west"]]:
+		var entry: Dictionary = map.rooms[hidden[0]]["exits"][hidden[1]]
+		entry["flags"] = ["EXIT", "DOOR"]
+		entry["door_flags"] = ["HIDDEN"]
+		entry["door_name"] = "slab"
+	check_eq(BakedFixture.layout(map, overlay), "", "the corridor's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the corridor's edges and ways are baked")
+	return map
+
+func finds_change_the_facts() -> void:
+	var map: MapCatalogue = secret_corridor()
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	for id: String in ["1", "2", "4"]:
+		policy.visit(id)
+	var fill := RoomFill.new()
+	fill.prepare_walls = true
+	var ids: Array = map.rooms.keys()
+	walls_answer(fill, ids, "with a room not entered", map)
+	policy.visit("3")
+	var produced: int = fill.closures_produced
+	fill.shell_facts(map, overlay, "2", null)
+	check_eq(fill.closures_produced, produced + 1, "a room entered has its neighbour's facts made anew")
+	walls_answer(fill, ids, "once the room is entered", map)
+	produced = fill.closures_produced
+	walls_answer(fill, ids, "asked again", map)
+	check_eq(fill.closures_produced, produced, "nothing new is known, so no facts are made")
+	var before: Dictionary = {}
+	for id: String in ids:
+		before[id] = flat_facts(fill.shell_facts(map, overlay, id, null))
+	policy.learn("2", "east")
+	for id: String in ["2", "3"]:
+		check(flat_facts(fill.shell_facts(map, overlay, id, null)) != before[id], "%s: the secret door found changes the facts of the rooms on both its sides" % id)
+	walls_answer(fill, ids, "once the secret door is found", map)
+	policy.configure(map, {}, false)
+	walls_answer(fill, ids, "with Discovery off", map)
+
+func some_walls(kind: String, across: String) -> RoomWalls:
+	var made := RoomWalls.new()
+	for side: int in 4:
+		made.sides.append({ShellFacts.SEGMENTED: true, ShellFacts.PIECES: [{ShellFacts.KIND: kind, "rooms": [across]}]})
+		made.toward.append(Vector3(side, 0.0, across.to_int()))
+		made.deck_ways[side] = Vector3(side, across.to_int(), 1.0)
+	made.floor = {"floor": kind}
+	return made
+
+func columns_hold_changed_rooms() -> void:
+	var columns := WallColumns.new()
+	columns.lay_out({"30": {}, "4": {}, "200": {}})
+	for id: String in ["200", "4", "30"]:
+		check(not columns.has(id) and columns.walls(id) == null, "%s: no answer before it is made" % id)
+		columns.keep(id, some_walls("stone", id))
+	for id: String in ["4", "30", "200"]:
+		check_eq(flat_facts(columns.walls(id)), flat_facts(some_walls("stone", id)), "%s: rooms made in any order answer their own facts" % id)
+	check(is_same(columns.walls("4").floor, columns.walls("200").floor), "two rooms of one look share its record")
+	var piece: Dictionary = columns.walls("4").sides[0][ShellFacts.PIECES][0]
+	check(piece.is_read_only() and (piece["rooms"] as Array).is_read_only(), "a shared record is read-only all the way down")
+	columns.forget("30")
+	check(not columns.has("30") and columns.has("4") and columns.has("200"), "a changed room alone loses its facts")
+	columns.keep("30", some_walls("hedge", "4"))
+	check_eq(flat_facts(columns.walls("30")), flat_facts(some_walls("hedge", "4")), "a changed room answers its new facts")
+	for id: String in ["4", "200"]:
+		check_eq(flat_facts(columns.walls(id)), flat_facts(some_walls("stone", id)), "%s: the others keep theirs" % id)
+	columns.keep("5", some_walls("stone", "4"))
+	check(not columns.has("5") and columns.walls("5") == null, "a room the map lacks is not kept as another's")
+	columns.forget_all()
+	check(not columns.has("4"), "new knowledge leaves no room's facts")
 
 func fill_makes_every_dressing(fill: RoomFill, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
 	var key: Array = RoomFill.dressing_key(catalogue)
