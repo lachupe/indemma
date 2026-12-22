@@ -3,12 +3,15 @@ import math
 import os
 import sys
 import unittest
+from typing import ClassVar
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.planes import building_size  # noqa: E402
 from bake.room_rules import model_doors  # noqa: E402
-from bake.room_rules.side_records import kit_house  # noqa: E402
+from bake.room_rules.side_records import door_models, kit_house  # noqa: E402
+from tests.test_edges_houses import town  # noqa: E402
 from tools.house_lab import plain_houses  # noqa: E402
 
 COMPASS = {"west": (-1, 0), "north": (0, -1), "east": (1, 0), "south": (0, 1)}
@@ -126,6 +129,23 @@ def swung(leaf, turn):
                     at = turn_of({"yaw": turn * hand}, (rest[0] + ahead * nx, 0.0, rest[2] + ahead * nz))
                     out.append((hinge[0] + at[0], up * high, hinge[2] + at[2]))
     return out
+
+
+class Words(unittest.TestCase):
+    FRONT: ClassVar[dict] = {"room": "2", "dir": "west", "to": "1", "door": True}
+
+    def design(self, name, said, state="worn", looks=("cabin",)):
+        step = town(3, hand={"2": {"materials": {"state": state}}}, said={"2": said}, names={"2": name})
+        with mock.patch.object(step, "resolve", return_value={"materials": {"state": state}}):
+            return kit_house.design_of(step, ["2"], list(looks), "", self.FRONT, door_models.exit_ways(step, ["2"]))
+
+    def test_a_poor_house_is_ramshackle_by_its_words_and_only_where_its_reading_is_worn(self):
+        said = "The hut leans drunkenly against a tree. Its roof is haphazard."
+        self.assertEqual(self.design("A Hunting Cabin", said).state, "ramshackle")
+        self.assertEqual(self.design("A Hunting Cabin", said, state="").state, "kept")
+        self.assertEqual(self.design("A Hunting Cabin", "A clean room. A staff leans in the corner.").state, "old")
+        self.assertEqual(self.design("A Small Shack", "A clean room.").state, "ramshackle")
+        self.assertEqual(self.design("A Watchtower", "The tower leans.", looks=("tower_mannish",)).state, "old")
 
 
 if __name__ == "__main__":

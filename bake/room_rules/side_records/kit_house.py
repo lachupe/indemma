@@ -18,6 +18,7 @@ KINDS = os.path.join(PROJECT, "data", "house_kit", "plain_houses.json")
 FACES = ("front", "back", "right", "left")
 STEPS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 RUIN_NAMES = ("ruin", "ruins", "ruined", "roofless")
+STATES = ("kept", "old", "ramshackle")
 
 
 @code_ran.memo()
@@ -30,13 +31,18 @@ def kinds():
 class Design:
     kind: str
     wall: str
-    old: bool
+    state: str
     cells: dict
 
     @property
+    def old(self):
+        return self.state != "kept"
+
+    @property
     def name(self):
-        held = ["%d.%d%s" % (x, z, "".join("." + f for f in FACES if f in faces)) for (x, z), faces in sorted(self.cells.items())]
-        return "-".join([self.kind, self.wall, "old" if self.old else "kept", *held])
+        held = [".".join(["%d.%d" % cell, *(f for f in FACES if f in faces)])
+                for cell, faces in sorted(self.cells.items())]
+        return "-".join([self.kind, self.wall, self.state, *held])
 
     @classmethod
     def read(cls, name):
@@ -45,7 +51,7 @@ class Design:
         for word in held:
             x, z, *faces = word.split(".")
             cells[(int(x), int(z))] = tuple(faces)
-        return cls(kind, wall, state == "old", cells)
+        return cls(kind, wall, state, cells)
 
     def spread(self):
         return max(x for x, _ in self.cells) + 1, max(z for _, z in self.cells) + 1
@@ -74,6 +80,14 @@ def turned(cell, front_side):
     return x, y
 
 
+def said_by(w, room):
+    return words.room_words(w.catalogue, room)["description"].lower()
+
+
+def says(text, phrases):
+    return any(re.search(r"\b%s\b" % phrase, text) for phrase in phrases)
+
+
 def kind_of(w, rooms, looks, named):
     table = kinds()
     if named_ruin(w, rooms):
@@ -83,13 +97,31 @@ def kind_of(w, rooms, looks, named):
 
 def wall_of(w, rooms, kind):
     table = kinds()
-    said = " ".join(words.room_words(w.catalogue, room)["description"].lower() for room in rooms)
+    said = " ".join(said_by(w, room) for room in rooms)
     own = table["types"][kind].get("wall", table["own_walls"][kind])
     for word, wall in table["said_walls"].items():
-        if re.search(r"\b%s\b" % word, said):
+        if says(said, [word]):
             return wall
     read = [(w.resolve(room).get("materials") or {}).get("walls") for room in rooms]
     return next((table["read_walls"][wall] for wall in read if wall in table["read_walls"]), own)
+
+
+def falling_down(w, room):
+    table = kinds()["ramshackle"]
+    name = words.room_words(w.catalogue, room)["name"].lower()
+    parts = r"\b(?:%s)\b" % "|".join(table["house"])
+    return says(name, table["names"] + table["words"]) or any(
+        re.search(parts, said) and says(said, table["words"]) for said in re.split(r"[.;:!?]", said_by(w, room)))
+
+
+def state_of(w, rooms, kind):
+    table = kinds()
+    if kind == "ruin":
+        return "old"
+    old = {(w.resolve(room).get("materials") or {}).get("state") for room in rooms} & set(table["old_states"])
+    if not old:
+        return "kept"
+    return "ramshackle" if table["types"][kind].get("ramshackle") and any(falling_down(w, room) for room in rooms) else "old"
 
 
 def design_of(w, rooms, looks, named, front, ways):
@@ -99,12 +131,12 @@ def design_of(w, rooms, looks, named, front, ways):
         return None
     at = {room: turned(cell, front["dir"]) for room, cell in placed.items()}
     west, south = min(x for x, _ in at.values()), min(y for _, y in at.values())
-    out = {at[room]: [] for room in rooms}
+    cell_of = {room: (x - west, y - south) for room, (x, y) in at.items()}
+    out = {cell_of[room]: [] for room in rooms}
     for room, side, _to in ways:
-        out[at[room]].append(model_doors.model_face(front["dir"], side))
-    states = {(w.resolve(room).get("materials") or {}).get("state") for room in rooms}
-    cells = {(x - west, y - south): tuple(f for f in FACES if f in faces) for (x, y), faces in out.items()}
-    return Design(kind, wall_of(w, rooms, kind), bool(states & set(kinds()["old_states"])), cells)
+        out[cell_of[room]].append(model_doors.model_face(front["dir"], side))
+    cells = {cell: tuple(f for f in FACES if f in faces) for cell, faces in out.items()}
+    return Design(kind, wall_of(w, rooms, kind), state_of(w, rooms, kind), cells)
 
 
 class NotBuilt(ValueError):

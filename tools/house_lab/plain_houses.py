@@ -15,7 +15,7 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 from bake.room_rules.side_records import kit_house
-from tools.house_lab import bree_crowns, plan, rough_houses
+from tools.house_lab import bree_crowns, plan, rough, rough_houses
 from tools.house_lab import parts as P
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
 
@@ -242,8 +242,18 @@ def framed(design: kit_house.Design, doc: dict, fixture: plan.Fixture, middle: t
     return rows + build.site.rows
 
 
+def ramshackle(design: kit_house.Design, kind: dict, fixture: plan.Fixture, middle: tuple[float, float], leaves: list[dict]) -> list[dict]:
+    dress = kit_house.kinds()["walls"][design.wall]
+    body = rough_houses.body_of(fixture, middle, leaves, set())
+    infill, colour = dress["infill"], P.PAINTS.get(dress["paint"], "")
+    wall = design.wall if design.wall in ("sod", "plank") else "daub"
+    return rough_houses.ramshackle(design.name, body, wall, rough.SOD if wall == "sod" else colour, infill,
+                                   {"sod": "sod", "plank": "boards"}.get(wall, "thatch"), kind["chimney"])
+
+
 def built(name: str) -> dict:
     design = kit_house.Design.read(name)
+    kind = kit_house.kinds()["types"][design.kind]
     fixture = fixture_of(design)
     middle = tuple(float(v) / 2 for v in fixture.size)
     doc = plan.build(fixture, 0)
@@ -251,7 +261,7 @@ def built(name: str) -> dict:
         raise ValueError(f"{name}: {doc['diagnostics']}")
     doc["placements"] = [dict(p, part=p["part"].replace("_country", "")) for p in doc["placements"]]
     leaves = leaf_rows(doc, middle)
-    rows = framed(design, doc, fixture, middle, leaves)
+    rows = ramshackle(design, kind, fixture, middle, leaves) if design.state == "ramshackle" else framed(design, doc, fixture, middle, leaves)
     solid = [row for row in rows + leaves if row["shape"] != "anchor"]
     held = [at for row in solid if row["part"] not in OVERHANG for at in corners_of(row)]
     crest = max(at[1] for row in solid for at in corners_of(row))
