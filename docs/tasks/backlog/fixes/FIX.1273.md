@@ -15,6 +15,7 @@ landed: "4433d3a87fb9 2026-12-19"
 stage: "shots"
 branch: "fix/1273-instance-missing-walls-1219@4433d3a87fb92f143eb6e6d56157d2ca95f19bf1"
 stage_note: "Verifier \u00b7 visual \u00b7 Instance between Old East Road (117072) and Sharp Bend in the Cobble Street (117086) has proper walls/enclosure instead of flat open void \u00b7 capture --queue"
+requests: ["92bba6dff4f87b36ac776c6d45a89dbc", "9edba26202eb39a583edaff3c42e1447"]
 ---
 
 # FIX.1273 — Open empty space and missing walls for instance between 117072 and 117086
@@ -66,3 +67,7 @@ Blockers / unverified: <explicit, or none>
 
 - `<keep>/finds/request-pictures/92bba6dff4f87b36ac776c6d45a89dbc.webp` (Old East Road (117072))
 - `<keep>/finds/request-pictures/9edba26202eb39a583edaff3c42e1447.webp` (Sharp Bend in the Cobble Street (117086))
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 92bba6dff4f87b36ac776c6d45a89dbc, 9edba26202eb39a583edaff3c42e1447)
