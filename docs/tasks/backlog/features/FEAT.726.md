@@ -12,39 +12,70 @@ verification: {}
 # FEAT.726 — High view: a setting for the camera on the move, with a resting height and a moving height
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22: "high view. Actually third person is way better in exactly handling of the moving or running camera.
+Somehow I am never satisfied with the height. ... It zooms out too much. Do we have a setting for that? In the global menu?"
+Answer, 2026-12-22, to which choice is the default of the new setting: "Two heights".
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: Settings > Camera & View has "Moving camera in the high view", under "Walking camera in third person", with four choices:
+
+| Choice | What it does |
+| --- | --- |
+| Two heights (default) | One height for resting, one for moving. The wheel sets the one you are in. |
+| One height | The camera never changes height by itself. |
+| Out a little | Out to 1.25 times your height while moving. |
+| Frame the route | As today. |
+
+Not included: third person and first person (their proposals in the study are separate), a view shifted ahead (design D of the study).
+Depends on: FIX.1422 and FIX.1423 (fix/camera-move-1222) on main.
+Constraints: ADR 0381 (left drag pans; the reset restores following). FEAT.309 left the high view open ("ask"); this answers it.
+
+Fact and owner: new row, proposed id camera.travel_size: how far out the camera stands while the character moves, and which height a wheel
+turn sets. Owner src/runtime/world/travel_zoom.gd. It has no row today.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+Decided by the user:
+- As shipped the choice is "Two heights". Until the wheel is turned while moving, a run or a walk does not change the height at all.
+- A wheel turn while moving sets the moving height, one at rest sets the resting height, and neither changes the other. After that the
+  camera goes to the moving height on the move and back to the resting height when it stops.
+- The other three choices are in the setting and do what the table says.
+
+Follows from it, proposed by the study (section 1.6), the builder may adjust with a reason:
+- The moving height may be nearer than the resting one; neither goes under the wheel's own nearest size.
+- One step every 2 s does not move the camera in and out, under any choice but "Frame the route".
+- Both heights and the choice are saved per character and survive a restart. Escape and Reset view go to the resting height.
+- A turn begun on the move belongs to the moving height until the wheel has rested about half a second.
+- At a near height the figure stays well inside the picture on a run (the follow is tightened).
+- A fight eases back to the resting height.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/travel_zoom_smoke.gd` with a case for each choice and for both heights; `tests/menu_smoke.gd` for the setting;
+  `tests/third_person_camera_smoke.gd` and `tests/map_smoke.gd` unchanged in what they protect.
+- Rules in travel_zoom_smoke that state today's framing hold for "Frame the route" only.
+- The user tries it in the game: the same road north and east with each choice, and one walk with a step every two seconds.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Decided by the user, 2026-12-22, relayed by the session "Wrapping up", which put the question: the default is "Two heights"; the camera
+  remembers one height for resting and one for moving, the wheel sets the one you are in, and it stays put until the wheel is turned while
+  moving. The user was told that the other choices stay in Settings and that it is built later.
+- Study: `<storage>/topics/ux-review-1221/camera-study.md`, section 1. By its formula any run of 2 to 4 rooms ended at size 68.6 whatever the
+  own zoom, 3.3 times out from 21.
+- The study is older than FIX.1422. That fix already gives the wheel its own size on the move (TravelZoom.turned(), choose(),
+  forget_choice()), keeps the resting zoom through a run and holds longer between uneven steps. Read it first. Left to do: the camera still
+  goes out by itself until the wheel is turned, the moving size is not saved as a height of its own, and there is no setting.
+- Other places named by the study: CameraController (keep_view, saved_view, restore_view, chosen_base), OrbitRig (FOLLOW_RESPONSE),
+  main_menu.gd. ADR to write with the build: the high view does not go out by itself.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (CET)
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: build it once fix/camera-move-1222 is on main. Not started on purpose: the user was told that it comes later.
+Blockers / unverified: the numbers are computed, nobody has felt them in the game; trial proposed by the study: resting 26, moving 21.
 
 ## Request and proposal 2026-12-22
 
