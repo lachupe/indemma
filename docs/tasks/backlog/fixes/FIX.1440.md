@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Game UX/UI"
 verification: {"scenario": "After a private tell and then a group tell the reply key answers the private teller, and only the group sound plays"}
 topic_plan: "self"
 fast_check: "tests/last_teller_smoke.gd"
 deep_check: "tests/fight_sounds_smoke.gd"
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI"]
+stage: "in-progress"
+branch: "fix/log-group-1222"
+worktree: "mume3d-loggroup1222"
+assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-loggroup1222", "branch": "fix/log-group-1222", "started": "2026-12-22T02:59:29Z"}
 ---
 
 # FIX.1440 — A group tell counts as a private tell: the reply key then answers that player alone, and the private tell's sound plays
