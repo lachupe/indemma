@@ -114,6 +114,13 @@ off a room is as it was.
 
 `PropArrangement.read()` counts what the words say of columns and pillars (`plural`, `count`, `kind`: flank, corners,
 rows, walls, ring, centre) and `spots()` lays them out; a singular with no place keeps the kind's own slot.
+A place word counts only in the thing's own clause (FIX.1389: "pillars hold up a vault, with a sun in the middle" puts the sun
+there, not the pillars). `clauses()` cuts the sentence at punctuation, at "while", "where" and "but", at "and" before a new subject
+and at "with", unless a participle governs it ("lined with pillars") or the thing's verb follows ("pillars with carved heads line
+the walls"). Only where the own clause places nothing do its neighbours count: a bare place phrase ("in the middle, a ring of
+pillars"), a phrase that goes on about the thing ("standing along the walls") and, for a clause starting with "where", all before
+it. A reading's `where` is about the thing alone and is read whole (`place_of()`). Still misread: a comma between adjectives ("the
+high, arched walls"), a second noun joined by "and" without an article, and a place of what stands between the pillars.
 
 **A place the words state is evidence** (the user, 2026-10-03: the Orkish Camp's lumber "against the northern wall" stood
 elsewhere). A prop read from the words keeps their place: a compass side becomes its side (`kind@north`); a corner, the back,
