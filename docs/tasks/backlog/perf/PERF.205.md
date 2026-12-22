@@ -12,17 +12,20 @@ verification: {}
 # PERF.205 — A step never holds one frame over 33 ms: creature bodies, model files read in play, wall tiles under the body, prop dressing
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-22: "I am more interested in runtime speed, ram usually is ok". Filed from the drawn walk of
+that day (Evidence below).
+Outcome: no frame over 33 ms in that walk from a cause of ours. First what a player meets at every step: creature bodies,
+model files decoded in play, prop dressing; then the wall tiles under the body. Not here: shader compiles, the change of
+place, any raise of a limit for blocking calls.
+Constraints: work that can be done ahead or on a worker leaves the frame; slices are the second choice. Every model is
+loaded before play (ADR 0404, PERF.154); commands and text come first in every frame (ADR 0463).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In the drawn walk of 2026-12-22 run again (cold and warm), no frame over 33 ms comes from crowd, readback.source,
+  prop dressing or side_draw.under_body.
+- First part: a smoke counts the decodes of model files and pictures after loading, and is red on the old behaviour.
+- No limit for blocking calls is raised, and the same bodies, props and walls are drawn as before.
 
 ## Validation
 
