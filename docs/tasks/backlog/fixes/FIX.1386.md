@@ -71,3 +71,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Handoff 2026-12-22
+
+Built on fix/1386-wild-berries-1222 @ dcd8ca20cb, not baked. Corrections: 113 rooms, not 108 (110 forage rows, two vegetation.crops, one crops prop); all read, none is a store. The registry sent every forage.fruit to a tree, so strawberries, grapes and inkberries needed a kind by their words. The reread's count is of piles of fruit, so count and amount go and only the place stays. Simulated on 999 rooms: 113 lose the crates, 5 more vineyard or garden rooms change to or gain vines. 6075 needs no hand row. 240 Python tests pass. Unproved: the bake and pictures of 6075, 10174, 108300, 10238.
