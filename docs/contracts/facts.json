@@ -8278,7 +8278,7 @@
   },
   {
    "id": "house.kit_design",
-   "sees": "which house of kit parts stands where no made model has a doorway on every side the rooms have a way out: its type (cabin, hut, cottage, farmhouse, barn, tower, ruin), walls, state, rooms and doorways, all in the design's name (FIX.1396, FEAT.271); a house a room calls a ruin is a ruin",
+   "sees": "which house of kit parts stands where no made model has a doorway on every side the rooms have a way out: its type (cabin, hut, cottage, farmhouse, barn, tower, shed, ruin, and a Dunlending's roundhouse, hall, byre), walls, state (kept, old, ramshackle by its words, a ruin with part of its roof), rooms, doorways, the part open to the air and a ruin's gaps, all in the design's name (FIX.1396, FEAT.271); a house a room calls a ruin is a ruin, and the people of the place (door_models.py builders()) decide the type before the asked model's look",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/side_records/kit_house.py:design_of",
    "record": "data/world/edges.json.gz#houses `model` res://data/house_kit/plain/<design>.json, built from the name by tools/house_lab/plain_houses.py over data/house_kit/plain_houses.json (types, sizes, walls, words); size, doorways and leaves in data/model_doors.json",
@@ -8293,7 +8293,7 @@
     "tests/test_kit_house.py",
     "tests/test_edges_houses.py"
    ],
-   "drawn_check": "tests/test_kit_house.py (a leaf in the outer wall on every way out)",
+   "drawn_check": "tests/test_kit_house.py (a leaf in the outer wall on every way that shuts, turning clear of its jambs)",
    "ticket": "FIX.1396",
    "state": "settled"
   },

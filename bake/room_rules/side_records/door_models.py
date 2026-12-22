@@ -344,6 +344,11 @@ def asked_for(w, rooms):
     return "", ""
 
 
+def builders(w, rooms):
+    ours = p.region_around(w, rooms) in DUNLAND_REGIONS or any(w.people.kit_culture(room) == DUNLAND_CULTURE for room in rooms)
+    return DUNLAND_CULTURE if ours else ""
+
+
 def standing_for(w, rooms, front):
     room, model = asked_for(w, rooms)
     if not model:
@@ -356,7 +361,7 @@ def standing_for(w, rooms, front):
     choice = fit(model, front, ways, room, family(model), storey_span(w, rooms))
     if not choice["model"]:
         names = " ".join(words.room_words(w.catalogue, r)["name"] for r in ground).lower()
-        design = kit_house.design_of(w, ground, sorted(looks_of(model)), named_house("", names), front, ways)
+        design = kit_house.design_of(w, ground, sorted(looks_of(model)), named_house("", names), front, ways, builders(w, ground))
         if design:
             return {"model": kit_house.file_of(design), "front": front, "by": "kit"}
     if choice["front"] is not front:

@@ -26,7 +26,7 @@ WINDOW_GAP = P.q("0.6")
 WINDOW_EVERY = P.q("4.2")
 LEAF_BACK = 0.3
 OVERHANG = ("plinth", "bank", "tuft", "log", "rubble", "chimney")
-RUIN_TONE = "c9c1b0"
+DAUB, RUIN_TONE = "d2c3a2", "c9c1b0"
 FRAME_CLEAR = 0.02
 PLINTH_DROP = 1.6
 PLINTH_TOP = 0.3
@@ -203,7 +203,18 @@ def hand_built(design: kit_house.Design, kind: dict, fixture: plan.Fixture, midd
         wall = design.wall if design.wall in ("sod", "plank") else "daub"
         return rough_houses.ramshackle(design.name, body, wall, rough.SOD if wall == "sod" else colour, infill,
                                        {"sod": "sod", "plank": "boards"}.get(wall, "thatch"), kind["chimney"])
-    return rough_houses.ruin(design.name, body, infill, RUIN_TONE, design.state == "roofed")
+    if form == "ruin":
+        return rough_houses.ruin(design.name, body, infill, RUIN_TONE, design.state == "roofed")
+    if form == "hall":
+        return rough_houses.hall(design.name, body, design.wall, colour or DAUB, infill, design.kind == "hall")
+    if form == "roundhouse":
+        return rough_houses.roundhouse(design.name, body, colour or DAUB, infill)
+    spans = []
+    for held in fixture.rooms:
+        if (int(held.key[1]), int(held.key[2])) in design.airy:
+            ends = (held.z0, held.z1) if body.turned else (held.x0, held.x1)
+            spans.append(tuple(float(v) - middle[1 if body.turned else 0] for v in ends))
+    return rough_houses.shed(design.name, body, spans, float(fixture.look.pitch))
 
 
 def built(name: str) -> dict:

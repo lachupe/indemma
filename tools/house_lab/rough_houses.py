@@ -418,6 +418,155 @@ def ramshackle(name: str, body: Body, wall: str, colour: str, material: str, cov
     return site.rows
 
 
+def hall(name: str, body: Body, wall: str, colour: str, material: str, horns: bool) -> list[dict]:
+    build = Build(name, body, high=max([3.2] + [hole.high + 0.35 for held in body.holes.values() for hole in held if hole.door]))
+    site = build.site
+    for side in SIDES:
+        head = lambda t, s=side: build.top(s, t)
+        build.strip(side, "rubble", "", lambda t: -DEEP, lambda t: 0.45, 0.06, batter=0.06, part="plinth")
+        if wall == "plank":
+            build.strip(side, "plank", rough.HOLE, lambda t: 0.45, lambda t, h=head: h(t) - 0.05, 0.0, deep=0.12, proud=-0.02, step=1.6)
+            build.boards(side, 0.4, head, lean=0.02)
+        else:
+            build.strip(side, material, colour, lambda t: 0.45, head, 0.05, deep=0.35, proud=-0.03)
+        build.footstones(side, 0.5, (0.5, 0.95), 0.6)
+        length = body.wall(side)[0]
+        for t in stretch(-length + 0.1, length - 0.1, 2.1):
+            if all(abs(h.at - t) > h.wide / 2 + 0.35 for h in body.holes[side]):
+                site.pole(f"post/{side}", body.on(side, t, -0.2, 0.0), body.on(side, t + site.rng.uniform(-0.05, 0.05), build.high + 0.05, 0.0), 0.17, 0.14, rough.LOG_PALE)
+        site.pole(f"plate/{side}", body.on(side, -length - 0.2, build.high, 0.02), body.on(side, length + 0.2, build.high + 0.04, 0.02), 0.13, 0.12, rough.LOG_PALE)
+        for hole in body.holes[side]:
+            build.doorway(side, hole, 0.2) if hole.door else build.shuttered(side, hole)
+    roof = Roof(build, 46.0, 0.22, eave=0.8, over=0.7, belly=0.06, swell=0.06)
+    roof.rafters(1.3, 0.1, 0.1, 0.08)
+    roof.straw(thick=0.36, step=1.5, ragged=0.035)
+    roof.comb("earth", rough.MOSS, 0.4, 0.75)
+    for side in SIDES:
+        if not body.wall(side)[2]:
+            roof.gable(side)
+            hand = body.wall(side)[1]
+            far = hand * (body.along + 0.78)
+            top = roof.ridge(hand * body.along) + 0.35
+            for s in (-1, 1):
+                foot = body.put(far, build.high - 0.75, -s * (body.across + 1.05))
+                crest = body.put(far, top, 0.0)
+                tip = body.put(far, top + (1.0 if horns else 0.45), s * (0.9 if horns else 0.4))
+                site.pole("barge", foot, crest, 0.17, 0.14, rough.LOG_PALE, layer="roof")
+                site.pole("horn", crest, tip, 0.14, 0.05 if horns else 0.1, rough.LOG_PALE, layer="roof")
+    build.ground()
+    return site.rows
+
+
+def roundhouse(name: str, body: Body, colour: str, material: str) -> list[dict]:
+    build = Build(name, body, high=max([2.85] + [hole.high + 0.25 for held in body.holes.values() for hole in held if hole.door]))
+    site, noise, radius, count = build.site, build.noise, body.along, 28
+    turns = [math.tau * (i + 0.5) / count for i in range(count)]
+    doors = [(side, body.holes[side][0]) for side in SIDES if any(h.door for h in body.holes[side])]
+
+    def spot(w: float, r: float, y: float) -> tuple[float, float, float]:
+        return r * math.sin(w), y, r * math.cos(w)
+
+    def free(w: float, slack: float) -> bool:
+        return all(math.cos(w - math.atan2(body.outward(side)[0], body.outward(side)[2])) < 0 or
+                   abs(math.sin(w - math.atan2(body.outward(side)[0], body.outward(side)[2]))) * radius > hole.wide / 2 + slack for side, hole in doors)
+
+    def ringed(low: float, high, deep: float, proud: float, kind: str, tint: str, part: str, always: bool = False) -> None:
+        steps = math.tau / 112
+        for i in range(112):
+            a, b = steps * i, steps * (i + 1)
+            if not always and not free((a + b) / 2, 0.02):
+                continue
+            ends = [[spot(w, radius + proud + 0.05 * noise.at(w * 5, 1), low), spot(w, radius + proud + 0.05 * noise.at(w * 5, 2) - 0.04, high), spot(w, radius - deep, high), spot(w, radius - deep, low)]
+                    for w in (a, b)]
+            site.prism(part, part, *ends, kind, tint)
+
+    ringed(-DEEP, 0.5, 0.45, 0.06, "rubble", "", "plinth")
+    ringed(0.5, build.high, 0.3, 0.0, material, colour, "wall")
+    for side, hole in doors:
+        build.doorway(side, hole, 0.18)
+    for w in turns:
+        if free(w, 0.4):
+            size = site.rng.uniform(0.55, 0.95)
+            site.stone("footstone", spot(w, radius + 0.08, 0.16), (size, site.rng.uniform(0.4, 0.62), size * 0.8))
+    for i in range(0, count, 2):
+        if free(turns[i], 0.5):
+            site.pole("post", spot(turns[i], radius + 0.02, 0.1), spot(turns[i], radius + 0.02, build.high), 0.11, 0.09, rough.LOG_PALE)
+    rim, top, foot = radius + 0.95, build.high + (radius + 0.95) * 0.82, build.high - 0.45
+    sides = 20
+    ends = [[rim * site.rng.uniform(0.96, 1.05), foot + site.rng.uniform(-0.08, 0.06)] for _ in range(sides)]
+    for i in range(sides):
+        rings = []
+        for k in (i, (i + 1) % sides):
+            w, (far, low) = math.tau * k / sides, ends[k]
+            rings.append([spot(w, 0.42, top), spot(w, far, low + 0.3), spot(w, far - 0.06, low), spot(w, 0.36, top - 0.4)])
+        site.prism("cone", "roof_plane", *rings, "thatch", "", layer="roof")
+    for i in range(30):
+        w = math.tau * i / 30
+        site.pole("rafter", spot(w, 0.4, top - 0.42), spot(w, rim + site.rng.uniform(0.02, 0.2), foot - 0.08), 0.055, 0.05, rough.LOG_PALE, layer="roof")
+    for i in range(9):
+        w = math.tau * i / 9
+        site.stone("roofstone", spot(w + site.rng.uniform(-0.2, 0.2), rim - 0.55, foot + 0.78), (0.4, 0.26, 0.36), layer="roof")
+    for r in (rim * 0.36, rim * 0.68):
+        for i in range(sides):
+            a, b = math.tau * i / sides, math.tau * (i + 1) / sides
+            high = mixed(top, foot + 0.3, (r - 0.42) / (rim - 0.42)) + 0.05
+            site.pole("rope", spot(a, r, high), spot(b, r, high), 0.03, 0.03, rough.LOG, sides=4, layer="roof")
+    for i in range(8):
+        a, b = math.tau * i / 8, math.tau * (i + 1) / 8
+        site.pole("smokehole", spot(a, 0.42, top + 0.04), spot(b, 0.42, top + 0.04), 0.07, 0.07, rough.LOG, layer="roof")
+    line = [(*spot(math.tau * i / 30, radius + 0.1, 0)[::2], math.sin(math.tau * i / 30), math.cos(math.tau * i / 30)) for i in range(31)]
+    site.bank(line, [(*p, 1.0) for p in body.doorsteps()], 0.8)
+    return site.rows
+
+
+def shed(name: str, body: Body, airy: list[tuple[float, float]], pitch: float) -> list[dict]:
+    build = Build(name, body, high=max([3.4] + [hole.high + 0.45 for held in body.holes.values() for hole in held if hole.door]))
+    site = build.site
+    covered = lambda a: not any(low - 0.01 <= a <= high + 0.01 for low, high in airy)
+    roof = Roof(build, pitch, 0.0, eave=0.9, over=0.6, belly=0.0, swell=0.0)
+    for side in SIDES:
+        length, hand, lengthwise = body.wall(side)
+        shut = (lambda t: covered(t)) if lengthwise else (lambda t, h=hand: covered(h * body.along))
+        head = lambda t: build.high - 0.12
+        build.boards(side, 0.08, head, lean=0.008, skip=lambda t, s=shut: not s(t))
+        if any(shut(t) for t in stretch(-length, length, 0.5)):
+            spans = [span for span in stretch(-length, length, 1.0) if shut(span)]
+            for y in (0.7, 2.2):
+                for t in spans[:-1]:
+                    if all(abs(h.at - t - 0.5) > h.wide / 2 + 0.5 for h in body.holes[side]) and shut(t + 1.0):
+                        site.board(f"rail/{side}", body.on(side, t, y, -0.09), body.on(side, t + 1.0, y, -0.09), 0.16, 0.08, body.outward(side), "timber", rough.LOG)
+        site.pole(f"plate/{side}", body.on(side, -length - 0.15, build.high, -0.12), body.on(side, length + 0.15, build.high, -0.12), 0.15, 0.14, sides=4)
+        for hole in body.holes[side]:
+            if hole.door:
+                build.doorway(side, hole, 0.17)
+        for t in stretch(-length + 0.12, length - 0.12, 2.9):
+            if any(abs(h.at - t) < h.wide / 2 + 0.4 for h in body.holes[side]):
+                continue
+            site.pole(f"post/{side}", body.on(side, t, 0.1, -0.12), body.on(side, t, build.high, -0.12), 0.16, 0.15, sides=5)
+            site.stone(f"padstone/{side}", body.on(side, t, 0.02, -0.12), (0.62, 0.42, 0.6))
+            for s in (-1, 1):
+                if abs(t + s * 0.8) < length and not shut(t + s * 0.3):
+                    site.pole(f"knee/{side}", body.on(side, t, build.high - 0.95, -0.12), body.on(side, t + s * 0.8, build.high - 0.08, -0.12), 0.07, 0.07, sides=4)
+    for a in stretch(-body.along + 0.12, body.along - 0.12, 2.9):
+        site.pole("tie", body.put(a, build.high + 0.08, -body.across), body.put(a, build.high + 0.08, body.across), 0.13, 0.13, sides=5, layer="roof")
+        site.pole("king", body.put(a, build.high + 0.1, 0.0), body.put(a, roof.ridge(a) - 0.1, 0.0), 0.1, 0.1, sides=5, layer="roof")
+    roof.rafters(0.97, 0.07, 0.02, 0.08)
+    roof.straw("shingle", 0.09, 40.0, ragged=0.0)
+    roof.ridgepole(0.1, 0.12, 0.0)
+    for side in SIDES:
+        if not body.wall(side)[2] and covered(body.wall(side)[1] * body.along):
+            roof.gable(side)
+    for a in {edge for low, high in airy for edge in (low, high) if abs(edge) < body.along - 0.5}:
+        t = -body.across + 0.12
+        while t < body.across - 0.1:
+            wide = min(site.rng.uniform(0.2, 0.34), body.across - 0.1 - t)
+            if abs(t + wide / 2) > 1.6:
+                site.board("inner", body.put(a, 0.08, t + wide / 2), body.put(a, build.high - site.rng.uniform(0.05, 0.12), t + wide / 2), wide - 0.015, 0.05, body.put(1.0, 0.0, 0.0))
+            t += wide
+    build.ground()
+    return site.rows
+
+
 def ruin(name: str, body: Body, material: str, colour: str, roofed: bool) -> list[dict]:
     build = Build(name, body, high=3.5)
     site, noise, rng = build.site, build.noise, build.site.rng

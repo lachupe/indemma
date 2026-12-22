@@ -40,6 +40,7 @@ class Designs(unittest.TestCase):
         table = kit_house.kinds()
         self.assertLessEqual(set(table["names"].values()) | set(table["looks"].values()), set(table["types"]))
         self.assertLessEqual(set(table["read_walls"].values()) | set(table["said_walls"].values()) | set(table["own_walls"].values()), set(table["walls"]))
+        self.assertLessEqual(set(table["said_kinds"]) | {kind for kinds in table["peoples"].values() for kind in kinds.values()}, set(table["types"]))
         self.assertEqual(set(table["own_walls"]), set(table["types"]))
 
     def test_a_stored_design_is_what_its_name_builds_and_the_door_table_says_the_same(self):
@@ -135,13 +136,13 @@ def swung(leaf, turn):
 class Words(unittest.TestCase):
     FRONT: ClassVar[dict] = {"room": "2", "dir": "west", "to": "1", "door": True}
 
-    def design(self, name, said, state="worn", looks=("cabin",), door=False):
+    def design(self, name, said, state="worn", looks=("cabin",), people="", door=False):
         step = town(3, hand={"2": {"materials": {"state": state}}}, said={"2": said}, names={"2": name})
         if door:
             for rid, side, to in (("2", "east", "3"), ("3", "west", "2")):
                 step.catalogue.rooms[rid]["exits"][side] = way([to], ("EXIT", "DOOR"))
         with mock.patch.object(step, "resolve", return_value={"materials": {"state": state}}):
-            return kit_house.design_of(step, ["2"], list(looks), "", self.FRONT, door_models.exit_ways(step, ["2"]))
+            return kit_house.design_of(step, ["2"], list(looks), "", self.FRONT, door_models.exit_ways(step, ["2"]), people)
 
     def test_a_poor_house_is_ramshackle_by_its_words_and_only_where_its_reading_is_worn(self):
         said = "The hut leans drunkenly against a tree. Its roof is haphazard."
@@ -156,6 +157,16 @@ class Words(unittest.TestCase):
         self.assertEqual(self.design("Old Ruins", "Rubble.", door=True).name, "ruin-stone-old-0.0.front_open.back")
         self.assertEqual(self.design("Old Ruins", "Half of the roof lies on the floor.").state, "roofed")
         self.assertEqual(self.design("A Cabin", "Neat.", state="").gaps, frozenset())
+
+    def test_a_building_open_to_the_air_is_a_shed_with_that_part_open(self):
+        design = self.design("Log Area", "Within this large open-air building logs lie in piles.", state="")
+        self.assertEqual((design.kind, design.airy), ("shed", {(0, 0)}))
+        self.assertEqual(self.design("Log Area", "The sliding wall of this building is closed.", state="").airy, frozenset())
+
+    def test_the_people_of_the_place_decide_what_is_built(self):
+        for looks, kind in ((("cottage",), "roundhouse"), (("cabin",), "hall"), (("barn",), "byre")):
+            self.assertEqual(self.design("Lodge", "Dark.", looks=looks, people=door_models.DUNLAND_CULTURE).kind, kind)
+            self.assertEqual(self.design("Lodge", "Dark.", looks=looks).kind, looks[0])
 
 
 if __name__ == "__main__":

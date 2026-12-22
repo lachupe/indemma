@@ -19,7 +19,7 @@ FACES = ("front", "back", "right", "left")
 STEPS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 RUIN_NAMES = ("ruin", "ruins", "ruined", "roofless")
 STATES = ("kept", "old", "ramshackle", "roofed")
-GAP = "_open"
+GAP, AIRY = "_open", "airy"
 
 
 @code_ran.memo()
@@ -35,6 +35,7 @@ class Design:
     state: str
     cells: dict
     gaps: frozenset = field(default_factory=frozenset)
+    airy: frozenset = field(default_factory=frozenset)
 
     @property
     def old(self):
@@ -42,20 +43,21 @@ class Design:
 
     @property
     def name(self):
-        held = [".".join(["%d.%d" % cell, *(f + (GAP if (cell, f) in self.gaps else "") for f in FACES if f in faces)])
+        held = [".".join(["%d.%d" % cell, *([AIRY] if cell in self.airy else []), *(f + (GAP if (cell, f) in self.gaps else "") for f in FACES if f in faces)])
                 for cell, faces in sorted(self.cells.items())]
         return "-".join([self.kind, self.wall, self.state, *held])
 
     @classmethod
     def read(cls, name):
         kind, wall, state, *held = name.split("-")
-        cells, gaps = {}, set()
+        cells, gaps, airy = {}, set(), set()
         for word in held:
             x, z, *faces = word.split(".")
             cell = (int(x), int(z))
+            airy |= {cell} if AIRY in faces else set()
             gaps |= {(cell, face.removesuffix(GAP)) for face in faces if face.endswith(GAP)}
-            cells[cell] = tuple(face.removesuffix(GAP) for face in faces)
-        return cls(kind, wall, state, cells, frozenset(gaps))
+            cells[cell] = tuple(face.removesuffix(GAP) for face in faces if face != AIRY)
+        return cls(kind, wall, state, cells, frozenset(gaps), frozenset(airy))
 
     def spread(self):
         return max(x for x, _ in self.cells) + 1, max(z for _, z in self.cells) + 1
@@ -92,17 +94,21 @@ def says(text, phrases):
     return any(re.search(r"\b%s\b" % phrase, text) for phrase in phrases)
 
 
-def kind_of(w, rooms, looks, named):
+def kind_of(w, rooms, looks, named, people=""):
     table = kinds()
     if named_ruin(w, rooms):
         return "ruin"
-    return table["names"].get(named) or next((table["looks"][look] for look in looks if look in table["looks"]), "")
+    said = next((kind for kind, phrases in table["said_kinds"].items() if any(says(said_by(w, room), phrases) for room in rooms)), "")
+    kind = said or table["names"].get(named) or next((table["looks"][look] for look in looks if look in table["looks"]), "")
+    return table["peoples"].get(people, {}).get(kind, kind)
 
 
 def wall_of(w, rooms, kind):
     table = kinds()
     said = " ".join(said_by(w, room) for room in rooms)
     own = table["types"][kind].get("wall", table["own_walls"][kind])
+    if table["types"][kind].get("one_wall"):
+        return own
     for word, wall in table["said_walls"].items():
         if says(said, [word]):
             return wall
@@ -133,8 +139,8 @@ def shuts(w, room, side, to):
     return any("DOOR" in w.catalogue.exits_of(at).get(way, {}).get("flags", ()) for at, way in ((room, side), (to, back)))
 
 
-def design_of(w, rooms, looks, named, front, ways):
-    kind = kind_of(w, rooms, looks, named)
+def design_of(w, rooms, looks, named, front, ways, people=""):
+    kind = kind_of(w, rooms, looks, named, people)
     placed = cells_of(w, rooms)
     if not kind or (front.get("room"), front.get("dir")) not in {way[:2] for way in ways} or len(placed) != len(rooms) or len(set(placed.values())) != len(rooms):
         return None
@@ -147,8 +153,9 @@ def design_of(w, rooms, looks, named, front, ways):
         out[cell_of[room]].append(face)
         if kinds()["types"][kind].get("broken_ways") and not shuts(w, room, side, to):
             gaps.add((cell_of[room], face))
+    airy = {cell_of[room] for room in rooms if kind == "shed" and says(said_by(w, room), kinds()["said_airy"])}
     cells = {cell: tuple(f for f in FACES if f in faces) for cell, faces in out.items()}
-    return Design(kind, wall_of(w, rooms, kind), state_of(w, rooms, kind), cells, frozenset(gaps))
+    return Design(kind, wall_of(w, rooms, kind), state_of(w, rooms, kind), cells, frozenset(gaps), frozenset(airy))
 
 
 class NotBuilt(ValueError):
