@@ -22,6 +22,8 @@ and all of them only when one differs; or a key that holds only the code that re
    (PERF.174), then the sides, the caves, the room tiles and the paint.
 3. When that code does change, all units are made again. So a complete remake has to be cheap.
 4. The question is opened again only if a measurement after PERF.174 shows the need, and then with Fable first.
+5. The margin of ADR 0466, decision 4 (the user's word of 2026-12-05: "same holding given threshold and deviations margin") stays as it is. It says when
+   two solved heights count as the same in a comparison of two runs. It never keeps a result: what is kept follows 1 and 2.
 
 ## Why
 - A forgotten number leaves old pictures in the game, and nothing reports it.
@@ -38,4 +40,4 @@ and all of them only when one differs; or a key that holds only the code that re
 The sample could follow on top of a narrow key, if a complete remake stays expensive. It is not built now.
 
 ## Sources
-`<storage>/bake-review-1221/steps/8f.md`, `<storage>/bake-review-1221/STUDY.md` parts 3 and 10, ADR 0350, ADR 0459, ADR 0472.
+`<storage>/bake-review-1221/steps/8f.md`, `<storage>/bake-review-1221/STUDY.md` parts 3 and 10, ADR 0350, ADR 0459, ADR 0466, ADR 0472.
