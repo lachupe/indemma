@@ -7,6 +7,7 @@ import json
 import math
 import os
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 import numpy as np
@@ -355,7 +356,7 @@ def pads(*rows):
 
 
 class HouseDoors(unittest.TestCase):
-    PLATES = {"1": {"c": [0, 0], "class": "field"}, "2": {"c": [1, 0], "class": "field"}}
+    PLATES: ClassVar[dict] = {"1": {"c": [0, 0], "class": "field"}, "2": {"c": [1, 0], "class": "field"}}
 
     def edge(self, pair):
         return {"a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "key": "1:east|2:west", "kind": "opening", "class_pair": pair}
@@ -377,7 +378,7 @@ class HouseDoors(unittest.TestCase):
     def test_the_ground_before_a_door_is_walked_and_the_pad_stays_level(self):
         for out, slope in ((-3.0, 0.85), (-1.5, 0.4), (2.3, 0.55), (2.6, 0.55)):
             with self.subTest(out=out):
-                f = grid(lambda X, Y: np.where((np.abs(X) <= 5.0) & (np.abs(Y) <= 5.0), 4.0, 4.0 + out))[0]
+                f = grid(lambda X, Y, rim=4.0 + out: np.where((np.abs(X) <= 5.0) & (np.abs(Y) <= 5.0), 4.0, rim))[0]
                 mask = sl.pads_mask(f.shape, {"west": -2, "north": 2}, pads((["1"], True, [0, 0])))
                 self.assertEqual(int(mask.sum()), int((f == 4.0).sum()))
                 (w,), _ = self.ways("indoors>land/level", pads((["1"], True, [0, 0])))
