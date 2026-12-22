@@ -5,16 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Scripts sweep"
+owner: "mume-9e"
 verification: {"test": "no retired name in use, joined tools unchanged, quick gate green"}
 topic_plan: "self"
 fast_check: "tests/test_vocab_parity.py"
 deep_check: "tools/quick_gate.sh"
-implementers: ["9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "Scripts sweep"]
-stage: "in-progress"
-branch: "tools/retire-unused-1222"
+implementers: ["9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "Scripts sweep", "mume-9e"]
+stage: "handed-over"
+branch: "tools/retire-unused-1222@5201395f17"
 worktree: "mume3d-toolsweep"
-assignment: {"session": "9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "name": "Scripts sweep", "machine": "archalpha", "worktree": "mume3d-toolsweep", "branch": "tools/retire-unused-1222", "started": "2026-12-21T23:59:44Z"}
+stage_note: "Handed over without the full gate under the coordinator's freeze; Godot tests not run; no bake needed"
+assignment: {"session": "9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "name": "mume-9e", "machine": "archalpha", "worktree": "mume3d-toolsweep", "branch": "tools/retire-unused-1222@5201395f17", "started": "2026-12-22T01:48:12Z"}
 ---
 
 # FEAT.718 — Retire unused tools, join duplicate ones and remove finished proofs of concept
