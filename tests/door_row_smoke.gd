@@ -66,6 +66,7 @@ func tell() -> void:
 func look() -> void:
 	row.refresh()
 	hud.smart.refresh()
+	hud.strip.refresh()
 
 func enter(id: String, map_exits: Dictionary, info_exits: Dictionary) -> void:
 	room = id
@@ -119,7 +120,6 @@ func build() -> void:
 	model.report_path = test_path("door_row_reports.log")
 	model.load_rules()
 	hud.bind_actions(model, SessionGate.playing_when(func() -> bool: return playing))
-	hud.set_band_panel_shown(true)
 	notice = hud.notice()
 	notice.clock = now
 
@@ -138,7 +138,7 @@ func run() -> void:
 	the_states()
 	a_refusal_learnt()
 	the_skills()
-	await beside_the_panel()
+	await from_the_stats()
 	out_of_the_game()
 	hud.queue_free()
 	await settle(3)
@@ -304,7 +304,7 @@ func the_skills() -> void:
 	say(Protocol.MMAPPER_CHAR_SKILLS, {"rows": [{"name": "bash", "knowledge": "Fair"}], "paged": true, "complete": false})
 	check(shown().has("Bash") and shown().has("Pick ?"), "a table the pager cut: what it lacks is not known, not absent: %s" % [shown()])
 
-func beside_the_panel() -> void:
+func from_the_stats() -> void:
 	for width: int in [1366, 1600]:
 		root.size = Vector2i(width, 900 if width == 1600 else 768)
 		await settle(4)

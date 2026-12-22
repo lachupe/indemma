@@ -195,9 +195,9 @@ func run() -> void:
 # -- On as shipped ----------------------------------------------------------------------------------
 
 func on_as_shipped() -> void:
-	check(strip.get_parent() == hud.top and strip.panel == panel and hud.quick_actions_shown() and strip.wanted and panel.wanted
-		and not hud.band_panel_shown() and not panel.band, "the strip is on the minimap's layer, bound to the smart panel, and on as shipped; the panel on the band is not")
-	check(strip.visible and not panel.visible and words() == ["", "Rest", ""] and playing, "in the game with the pools not full: the strip, with Rest: %s" % [words()])
+	check(strip.get_parent() == hud.top and strip.panel == panel and hud.quick_actions_shown() and strip.wanted and panel.wanted,
+		"the strip is on the minimap's layer, bound to the smart panel, and on")
+	check(strip.visible and words() == ["", "Rest", ""] and playing, "in the game with the pools not full: the strip, with Rest: %s" % [words()])
 	# Since b8b3b0b05 (docs/current/hud-and-input.md, "HUD regions") the game time stands above the minimap, so nothing is kept under it.
 	check(is_equal_approx(hud.under_map(), hud.map_corner.end.y) and hud.game_clock.get_rect().end.y <= hud.map_corner.position.y,
 		"and no room is kept for it under the minimap, nor for the game time, which stands above the map")
@@ -227,9 +227,9 @@ func under_the_minimap() -> void:
 		await laid_out(size)
 		var corner: Rect2 = hud.map_corner
 		var bars_top: float = hud.bars.position.y if hud.bars.visible else size.y - Hud.BOTTOM_INSET
-		check(strip.visible and not panel.visible and is_equal_approx(strip.position.x + strip.size.x * 0.5, size.x * 0.5) and is_equal_approx(strip.size.x, corner.size.x)
+		check(strip.visible and is_equal_approx(strip.position.x + strip.size.x * 0.5, size.x * 0.5) and is_equal_approx(strip.size.x, corner.size.x)
 			and is_equal_approx(strip.get_rect().end.y, bars_top - Hud.STRIP_GAP) and is_equal_approx(strip.size.y, QuickStrip.HEIGHT),
-			"%s: centred over the action block, the minimap's width, one row %d high: %s over the bars at %.0f, the minimap %s; the panel on the band stays off" % [size, int(QuickStrip.HEIGHT), strip.get_rect(), bars_top, corner])
+			"%s: centred over the action block, the minimap's width, one row %d high: %s over the bars at %.0f, the minimap %s" % [size, int(QuickStrip.HEIGHT), strip.get_rect(), bars_top, corner])
 		var wide: float = strip.cell_width()
 		var equal: bool = true
 		for index: int in range(QuickStrip.CELLS):
@@ -522,8 +522,8 @@ func the_menu() -> void:
 	check(entry != null and entry.label == "Quick actions" and entry.path == SettingsWindow.PATH + "/" + SettingsWindow.INTERFACE and entry.kind == MenuRegistry.Kind.CHECK
 		and entry.key.is_empty(), "Settings › Interface › Quick actions is a tick, with no key")
 	if entry != null:
-		check(bool(entry.state.call()) and app.hud.quick_actions_shown() and app.hud.strip.wanted and app.hud.smart.wanted and not app.hud.smart.band
-			and bool(app.settings.saved()["quick_strip"]), "ticked before any settings are read: the strip wanted, the panel on the band not, and so kept")
+		check(bool(entry.state.call()) and app.hud.quick_actions_shown() and app.hud.strip.wanted and app.hud.smart.wanted
+			and bool(app.settings.saved()["quick_strip"]), "ticked before any settings are read: the strip wanted, and so kept")
 		entry.action.call()
 		check(not bool(entry.state.call()) and not app.hud.strip.wanted and not app.hud.smart.wanted and app.settings.saved()["quick_strip"] == false,
 			"chosen: unticked, nothing wanted, and kept as false")

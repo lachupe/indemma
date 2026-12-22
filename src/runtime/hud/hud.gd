@@ -39,8 +39,7 @@ const STATUS_HEIGHT: float = StatusCorner.ROW
 const STATUS_GUTTER: float = StatusCorner.ROW_GAP
 const ORDER_GAP: float = 4.0
 const STRIP_GAP: float = 6.0
-const SMART_GAP: float = 10.0
-const SMART_REACH: float = 0.36
+const SELECTED_GAP: float = 10.0
 const CORNER_SHARE: float = 0.22
 const SELECTED_LINE: float = 30.0
 const GAME_TIME_HEIGHT: float = 20.0
@@ -186,10 +185,6 @@ func _init() -> void:
 		queue_layout())
 	orders.minimum_size_changed.connect(queue_layout)
 	bars.add_child(smart)
-	smart.visibility_changed.connect(func() -> void:
-		refresh_skills()
-		queue_layout())
-	smart.minimum_size_changed.connect(queue_layout)
 	selected_row.add_child(quick)
 	quick.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	quick.visibility_changed.connect(func() -> void:
@@ -205,7 +200,7 @@ func _init() -> void:
 	cell_row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	selected_row.name = "SelectedRow"
 	selected_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	selected_row.add_theme_constant_override("separation", int(SMART_GAP))
+	selected_row.add_theme_constant_override("separation", int(SELECTED_GAP))
 	fight_row.add_child(selected_row)
 	selected_row.add_child(target)
 	selected_row.move_child(target, 0)
@@ -589,20 +584,11 @@ func set_group_shown(on: bool) -> void:
 
 func set_quick_actions_shown(on: bool) -> void:
 	strip.set_wanted(on)
-	smart.set_wanted(on or smart.band)
+	smart.set_wanted(on)
 	layout()
 
 func quick_actions_shown() -> bool:
 	return strip.wanted
-
-func set_band_panel_shown(on: bool) -> void:
-	smart.set_band(on)
-	smart.set_wanted(on or strip.wanted)
-	refresh_skills()
-	layout()
-
-func band_panel_shown() -> bool:
-	return smart.band
 
 func under_map() -> float:
 	return art_corner.get_rect().end.y if art_corner.visible and info.art_thumb.visible else map_corner.end.y
@@ -701,7 +687,7 @@ func refresh_skills() -> void:
 	cell_row.visible = skill_buttons.visible or spell_buttons.visible
 	selected_row.visible = target.visible or quick.visible
 	fight_row.visible = any_visible(fight_row)
-	bars.visible = left_row.visible or fight_row.visible or orders.visible or smart.visible
+	bars.visible = left_row.visible or fight_row.visible or orders.visible
 
 static func any_visible(box: Node) -> bool:
 	for child: Node in box.get_children():
@@ -1112,35 +1098,15 @@ func place_bars(width: float, middle: float) -> float:
 	for box: Control in [left_row, fight_row]:
 		if box.visible:
 			height = maxf(height, box.get_combined_minimum_size().y)
-	if orders.visible or smart.visible:
-		var gap: float = ORDER_GAP
+	if orders.visible:
 		var line_room: float = 0.0 if selected_row.visible else target.get_combined_minimum_size().y + float(fight_row.get_theme_constant("separation"))
-		var order_lift: float = (fight_size.y + line_room if fight_row.visible else 0.0) + gap
+		var order_lift: float = (fight_size.y + line_room if fight_row.visible else 0.0) + ORDER_GAP
 		var row_least: float = left_size.x + 12.0 if left_row.visible and left_size.y > order_lift else 0.0
-		var row_most: float = width
-		var smart_size: Vector2 = smart.get_combined_minimum_size() if smart.visible else Vector2.ZERO
-		var smart_left: float = clampf(middle - width * SMART_REACH, row_least, maxf(row_least, row_most - smart_size.x))
-		var taken: float = smart_size.x + SMART_GAP if smart.visible else 0.0
-		var order_over: float = order_lift
-		if orders.visible:
-			orders.set_folded(smart.visible and orders.full_width() > row_most - row_least - taken)
-			var order_size: Vector2 = orders.get_combined_minimum_size()
-			var beside: bool = not smart.visible or order_size.x <= row_most - row_least - taken
-			if beside:
-				smart_left = minf(smart_left, maxf(row_least, row_most - order_size.x - taken))
-			else:
-				order_over += smart_size.y + ORDER_GAP
-			height = maxf(height, order_over + order_size.y)
-			orders.size = order_size
-			var order_least: float = smart_left + taken if smart.visible and beside else row_least
-			orders.position = Vector2(clampf(middle - order_size.x * 0.5, order_least, maxf(order_least, row_most - order_size.x)),
-				height - order_over - order_size.y)
-		if smart.visible:
-			height = maxf(height, order_lift + smart_size.y)
-			smart.size = smart_size
-			smart.position = Vector2(smart_left, height - order_lift - smart_size.y)
-			if orders.visible:
-				orders.position.y = height - order_over - orders.size.y
+		var order_size: Vector2 = orders.get_combined_minimum_size()
+		height = maxf(height, order_lift + order_size.y)
+		orders.size = order_size
+		orders.position = Vector2(clampf(middle - order_size.x * 0.5, row_least, maxf(row_least, width - order_size.x)),
+			height - order_lift - order_size.y)
 	left_row.size = left_size
 	left_row.position = Vector2(0.0, height - left_size.y)
 	fight_row.size = fight_size

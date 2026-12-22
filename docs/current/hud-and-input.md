@@ -95,7 +95,11 @@ their own signals (`HudInputs`) and hands the bar what is present (`QuickButtons
 session buttons by the same rules, counted from when they came into presence; one pushed out returns when a place frees. A
 room is stored by its lasting key (`mume:`, else `mm:`). `data/config/system/places.txt` ships the few rooms whose own text
 shows what the map's note says to work; a player's line of the same room and label wins, and an empty command is off, which
-is what `#unquick` writes for a shipped one. The quick actions under the minimap (`SmartPanel`, `QuickStrip`) stay apart:
+is what `#unquick` writes for a shipped one. A change is written where it takes effect: over a button of the character's
+file or of an include it names in that file, else in core.txt. A rule, a timer or a script (`CommandEngine.rule`) changes no saved
+button, only the session's, and a saved command that names `$0` to `$9` is refused (`QuickLine.numbered_value()`).
+The options of `#quick` and `#unquick` are the words written in the command; a value filled in is a label or one option's
+single word, never an option (`CommandEngine._quick_head()`). The quick actions under the minimap (`SmartPanel`, `QuickStrip`) stay apart:
 their offers are ranked from the fight's state and can be armed, which no place line says (`tests/quick_places_smoke.gd`).
 
 The fight bar (`TargetBar`, `target_bar.gd`; FEAT.480, FEAT.592) is the MUME fight prompt and nothing else: in a fight it
@@ -572,7 +576,8 @@ figure's equipment, view only.
 `SmartPanel` ranks the actions offered from `data/ui/smart_panel.json` (`ActionModel.ranked()`), sends at most one
 command per press through the very function the matching button calls, and fades while MUME answers. `QuickStrip`
 shows its main action and two alternatives as three cells under the minimap while Settings › Interface › Quick
-actions is ticked (off as shipped, `quick_strip` false). The panel form on the band is kept only for tests. A
+actions is ticked (off as shipped, `quick_strip` false): its one face. A right click on a cell, the fight line's Flee
+and Rescue or the order row's Assist arms an action not possible yet; a second one on the cell takes it back. A
 blocked press is said by `ActionNotice` above the action block.
 
 ## Lower right: effects, modes and figures
