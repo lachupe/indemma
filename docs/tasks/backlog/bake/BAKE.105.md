@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.173"]
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "steps woken by a changed footprint, comment and look in data/props/imported_pieces.json in a normal bake, against all readers of the file before"}
 topic_plan: "self"
 fast_check: "tests/test_keyed_table.py"
 deep_check: "Godot batch of the changed readers, next normal bake with an edited table"
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+stage: "in-progress"
+branch: "perf/bake-105-table-parts-1222"
+worktree: "mume3d-bakeslow"
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/bake-105-table-parts-1222", "started": "2026-12-22T08:35:39Z"}
 ---
 
 # BAKE.105 — One number in the prop rules wakes eleven bake steps: every reader is keyed by the whole file
