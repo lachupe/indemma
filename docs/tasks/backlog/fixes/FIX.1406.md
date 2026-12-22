@@ -68,3 +68,7 @@ Read the whole change at 61876f6f. One fault: a casting spinner inside a hidden 
 ## Tested 2026-12-22
 
 72c4300d adds the spinner fix. Library tests 32 of 32; the new row fails without the fix. Sent to MUME Testing for spam-in-replies (eight cases). Lands after FIX.1331's core half (516bdb82), on which it is built.
+
+## Spam test with the real client, 2026-12-22
+
+Plan spam-in-replies on the stand-in, both runs read in the raw record. Present core (`<storage>/play-server/20261222-092708-check-2948418`): lamp-lighter, stable-boy, old woman and watchman reach no tab, the hunger case and the first line of the table land in main. New core 3b9f3ba4 with client ffd87fb596 (`<storage>/play-server/20261222-093604-check-3085422`): all of those lines are in main, no row of the practice table or of `stat` is shown in any case, each reply holds only its own answer. The plan still said FAIL in four cases: it asked for main alone, and the Log takes these lines too, by its own rules (`d.s.hunger`; the lamp-lighter line has priority 0 in rule d.t.g3211 and is left out). That is the plan`s fault and is corrected there. The last case (a second read while one is out) fails on both cores: FIX.1477. Not covered by the plan: a coloured tell, a fight line, a room led into and a cut listing inside a hidden read; the library suites cover those.
