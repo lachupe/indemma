@@ -1,6 +1,7 @@
 import argparse
 import math
 import os
+import shutil
 import sys
 import tempfile
 from itertools import pairwise
@@ -463,12 +464,18 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--part", action="append", choices=sorted(PARTS))
     args = parser.parse_args(argv)
-    os.makedirs(args.out, exist_ok=True)
+    source = os.path.join(E.KIT, E.FROM + ".glb")
+    if not os.path.isfile(source):
+        raise SystemExit("rivendell_parts: %s is missing, nothing written (tools/store.sh pull)" % source)
+    names = args.part or list(PARTS)
     with tempfile.TemporaryDirectory() as folder:
         gate = G.picture(E.FROM, folder, E.KIT)
-        for name in args.part or PARTS:
-            made = G.write(name, PARTS[name][1](gate), folder, args.out, lambda sheet, name=name: modelled(name, sheet))
-            print("rivendell_parts: %s %d triangles" % (name, len(made.faces)))
+        made = {name: G.write(name, PARTS[name][1](gate), folder, folder, lambda sheet, name=name: modelled(name, sheet)) for name in names}
+        os.makedirs(args.out, exist_ok=True)
+        for name in names:
+            shutil.copyfile(os.path.join(folder, name + ".glb"), os.path.join(args.out, name + ".glb"))
+    for name, part in made.items():
+        print("rivendell_parts: %s %d triangles" % (name, len(part.faces)))
 
 
 if __name__ == "__main__":
