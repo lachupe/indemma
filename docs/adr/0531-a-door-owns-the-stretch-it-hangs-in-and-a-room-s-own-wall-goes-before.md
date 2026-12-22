@@ -1,6 +1,6 @@
 # 0531 — A door owns the stretch it hangs in, and a room's own wall goes before an open place's
-Status: proposed
-Date: 2026-12-22   Decided by: open; proposed by the House kit workers' session with the fix of FIX.1443
+Status: accepted
+Date: 2026-12-22   Decided by: the user, on the proposal of the House kit workers' session with the fix of FIX.1443
 Tags: sides, walls, bake, kits, houses   Tickets: FIX.1443
 
 ## Evidence
@@ -8,6 +8,8 @@ The hall Deeds, Writs and Maps (114396, Rivendell) has a closed south side with 
 it. Its door to 99000 hangs in the middle, 32 units from the hall, and owned the whole line. The study 99001 lost its south side the same way.
 The user's words in 0505, whose second sentence this narrows: "there might be a miniature or instance logo behind. In this case the miniatore or
 instance should always take ownership though".
+
+The user, 2026-12-22, asked whether a door may own only the stretch of wall it hangs in: "I'd say yes."
 
 ## Context
 0505 lets a miniature or instance behind a stretch own it "always", before any wall kit. The plan applied that to every portal into a space, and put
@@ -28,7 +30,7 @@ A door needs the wall it hangs in and no more. A house has its own walls (0505, 
 that happens to have the lower number.
 
 ## Consequences
-- Refines the precedence clause of 0505; if accepted, mark that clause there.
+- Refines the precedence clause of 0505, which is marked there.
 - On the bake of 21 December two stretches change their owner: 114396 south and 99001 south, both from 8045 north.
 - The release check `own_walls` fails on a closed kit side whose stretch a way elsewhere on the line took, or that has neither a piece nor a stated
   reason. It keeps no second list of who may own a whole line: the bake writes those ways into the header (`line_owners`).

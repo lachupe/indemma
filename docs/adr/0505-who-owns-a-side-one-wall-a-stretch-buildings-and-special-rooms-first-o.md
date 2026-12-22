@@ -19,7 +19,7 @@ Note: Accepted (merges accepted decisions; no new decision).
   gates take part in the same plan. A ring's gate side keeps its kit door; a stone ring's gate side lays no enclosure course.
 - The plan and its check read one cover (`islands()`): a hole shorter than half a cell counts as its own course's.
 - Precedence: a miniature or instance (its logo or entrance front) behind a stretch always owns it, over a wall kit, city ring, cave mouth
-  or any other key. Then a kit wall, a room drawn smaller than its cell, a built line before a heap course, a two-face edge before a lone
+  or any other key (a plain door or way in owns only the stretch it hangs in: 0531). Then a kit wall, a room drawn smaller than its cell, a built line before a heap course, a two-face edge before a lone
   face, the lower key.
 - A key owns nothing where it has no reason to lay: a plot model's or mouth's span, a free arch's enclosure, a kit way whose modules cannot
   stand clear of the ways, or where its candidates stand nothing. A key left with nothing is held `stretch`, proven by `covered()`.
