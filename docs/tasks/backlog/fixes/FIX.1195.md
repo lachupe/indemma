@@ -48,3 +48,7 @@ Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you 
 ## Refresh 2026-12-22
 
 Ready. The one-wall slice it waits for is on main (70a2129752, 2026-12-17); both "must land first" lines are over.
+
+## Check 2026-12-22 (House kit)
+
+Checked at f2ebdd82b3: still real, the gate piece is centred on the line and the wall is not, 0.35 m proud. Taken with FIX.1221 on fix/kit-wall-depth-1222.
