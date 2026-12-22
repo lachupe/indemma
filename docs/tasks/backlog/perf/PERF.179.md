@@ -12,10 +12,11 @@ fast_check: "land bake smoke; offline compile counts"
 deep_check: "the laptop batch of FIX.1415 on this branch"
 worker_size: "medium"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "in-progress"
-branch: "perf/179-ground-dead-code-1222"
+stage: "handed-over"
+branch: "perf/179-ground-dead-code-1222@984a432a76"
 worktree: "mume3d-ground-179"
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-ground-179", "branch": "perf/179-ground-dead-code-1222", "started": "2026-12-22T01:21:25Z"}
+stage_note: "Reviews r1 PASS, r2 PASS WITH FIXES (fixed), r3 LAND (fresh Opus high, 179-review-r3.md). Bake branch (step 8f wakes; landing_kind says runtime, FIX.1419). Not run (freeze): the batch of review r3 (headless + Python list, GPU check of cut 4, pixel-difference views). The CPU copy of ring 0 snapping filed as FIX.1439."
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-ground-179", "branch": "perf/179-ground-dead-code-1222@984a432a76", "started": "2026-12-22T02:53:34Z"}
 ---
 
 # PERF.179 — Ground shaders compile code they can never run: ring 0's snapping in the land bake, river, gravel and sea-bottom code in terrain_land, 67 stone copies in terrain
