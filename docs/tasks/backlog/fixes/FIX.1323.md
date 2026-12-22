@@ -65,3 +65,7 @@ By reading only, not reproduced. Found by the stabilization batch of 2026-12-21;
 ## Handoff 2026-12-22
 
 Built on fix/1323-fighters-off-stairs-1222 @ c93b8c5937 (from prep/stabilize-b-1222), no bake. NOT RUN: every Godot test and picture (gate freeze). Red on the old code: check out src/runtime/world/room_occupants.gd, _crowd.gd, _fight.gd and _floor.gd at 43dd80cfeb and run tests/fight_wells_smoke.gd; every case but the one without wells must fail. Order built: a clear wanted place comes before the kept one, so a moved fighter goes back when its wanted place clears; by the Python copy (every sixth room) that moves those who stay by 2.06 at 95 % against 0.92 when a moved fighter always keeps its place, and 1.80 on the old code. Left: the smokes, three pictures (7424, 7840, 9188).
+
+## Handoff 2026-12-22, second
+
+Now @ 115bcbad1b. This replaces the order in the first handoff, on the lead's word: a moved fighter keeps its place before its wanted place is asked again (Python copy, every sixth room: those who stay move 0.92 at 95 %, mean 0.17, against 2.06 and 0.37 the other way round). The smoke has three new cases: the wanted place clears, the foe moves away, the pair is formed anew. Still NOT RUN in Godot.
