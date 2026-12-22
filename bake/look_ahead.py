@@ -490,7 +490,7 @@ def inside(run):
                 continue
             words = _lines(log)
             lines = [line for line in words if line.startswith("FAIL: ")] if judge else fault.told(notes_of(run))
-            judged = judge and bool(lines) and (bool(missing) or tag == known[-1] and not any(line.startswith("Traceback ") for line in words))
+            judged = judge and bool(lines) and (bool(missing) or (tag == known[-1] and not any(line.startswith("Traceback ") for line in words)))
             new = [line for line in lines if line not in told]
             told.update(lines)
             note = "%.0f s, %s" % (time.monotonic() - began, log)
