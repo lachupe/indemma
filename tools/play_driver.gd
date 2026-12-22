@@ -58,18 +58,15 @@ var words: Dictionary[String, Callable] = {
 func _initialize() -> void:
 	call_deferred("run")
 
-func argument(name: String) -> String:
-	return HeadlessWorld.argument(name)
-
 func run() -> void:
-	login_file = argument("login-file")
+	login_file = HeadlessWorld.argument("login-file")
 	hide_login()
-	server.connect_to_host("127.0.0.1", int(argument("play-port")))
+	server.connect_to_host("127.0.0.1", int(HeadlessWorld.argument("play-port")))
 	while server.get_status() == StreamPeerTCP.STATUS_CONNECTING:
 		server.poll()
 		await process_frame
 	if server.get_status() != StreamPeerTCP.STATUS_CONNECTED:
-		printerr("play_driver: no play server on port %s" % argument("play-port"))
+		printerr("play_driver: no play server on port %s" % HeadlessWorld.argument("play-port"))
 		quit(2)
 		return
 	tell({"token": OS.get_environment(TOKEN_ENV)})

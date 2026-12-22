@@ -10,12 +10,13 @@ import secrets
 import signal
 import time
 
+from bake.shared import paths
 from tools import play_story
 from tools.play_server import attendance, stand_in, wire
 from tools.play_server.reactions import Reactions
 from tools.play_server.relay import Relay
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = paths.ROOT
 WORLDS = ("stand-in", "mume")
 IDLE_S = 1800
 CLIENT_LIMIT_S = 900
