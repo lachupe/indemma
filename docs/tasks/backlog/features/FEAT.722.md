@@ -49,3 +49,7 @@ Blockers / unverified: both branches
 ## Note 2026-12-22
 
 2026-12-22: the tests land with feat/client-language-1222 @ 407759b05b; the command #inspect is feat/722-inspect-1222 and lands after feat/720-inspector.
+
+## Note 2026-12-22
+
+Independent delta review 2026-12-22 at 4c7db895513cc303482c6336e4514fa67bcea5c0: LAND once green (scripts_compile, client_inspect, inspector, client_verbs, client_effects, client_scripts, client_manual smokes, then the gate). Whichever of FEAT.722 and FEAT.725 lands second also changes the words 'Developer menu' in inspect_command.gd to 'Developer options', the name FEAT.725 gives the switch.
