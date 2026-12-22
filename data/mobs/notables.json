@@ -46,9 +46,6 @@
 			"role": "notable",
 			"title": "Saruman",
 			"archetype": "man",
-			"models": [
-				"res://assets/creatures/meshy/Man_Wizard_Male_Meshy.glb"
-			],
 			"height": 1.95,
 			"accessories": [
 				{
@@ -57,8 +54,7 @@
 				}
 			],
 			"verified": false,
-			"evidence": "The MUME wiki lists him as 'old man (saruman)', level 33, in Isengard; that short name is too common to match, so only his own names count. Its body Man_Wizard_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
-			"body_tint": "#e4e2da"
+			"evidence": "The MUME wiki lists him as 'old man (saruman)', level 33, in Isengard; that short name is too common to match, so only his own names count. Very likely he: 'An old man, swathed in a great light-coloured cloak, is standing here.' in 20357 Mountains, at the edge of Fangorn; there the short name 'an old man' is bound to a townsman and wins. Its body Man_Wizard_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"radagast": {
 			"names": [
@@ -91,22 +87,12 @@
 			"role": "notable",
 			"title": "Elrond",
 			"archetype": "elf",
-			"models": [
-				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
-			],
 			"height": 1.95,
-			"accessories": [
-				{
-					"kind": "crown",
-					"style": "circlet",
-					"tint": "#cfd2d6"
-				}
-			],
 			"clips": {
 				"walk": "Walk_Formal"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Elrond the Master of Rivendell is standing here (glowing).' in 8039 Herbalist, 8051 Grand Hallway and 8056 Hall of Fire, Rivendell; mobs.yml: elrond. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Elrond the Master of Rivendell is standing here (glowing).' in 8039 Herbalist, 8051 Grand Hallway and 8056 Hall of Fire, Rivendell; mobs.yml: elrond. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"elladan": {
 			"names": [
@@ -115,12 +101,9 @@
 			"role": "notable",
 			"title": "Elladan",
 			"archetype": "elf",
-			"models": [
-				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
-			],
 			"height": 1.9,
 			"verified": true,
-			"evidence": "Map contents: 'Elladan, son of Elrond is here (glowing).' in 8040 Ranger's Quarters, Rivendell. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Elladan, son of Elrond is here (glowing).' in 8040 Ranger's Quarters, Rivendell. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"elrohir": {
 			"like": "elladan",
@@ -129,7 +112,7 @@
 			],
 			"title": "Elrohir",
 			"verified": true,
-			"evidence": "Map contents: 'Elrohir, son of Elrond is here (glowing).' in 8040 Ranger's Quarters, Rivendell."
+			"evidence": "Map contents: 'Elrohir, son of Elrond is here (glowing).' in 8040 Ranger's Quarters, Rivendell. He wears his twin's Tripo body, 2026-12-22 (FEAT.662)."
 		},
 		"arwen": {
 			"names": [
@@ -151,22 +134,12 @@
 			"role": "notable",
 			"title": "Glorfindel",
 			"archetype": "elf",
-			"models": [
-				"res://assets/creatures/meshy/Elf_Soldier_Guard_Male_Meshy.glb"
-			],
 			"height": 2.0,
-			"accessories": [
-				{
-					"kind": "crown",
-					"style": "circlet",
-					"tint": "#d4b24c"
-				}
-			],
 			"clips": {
 				"walk": "Walk_Formal"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Glorfindel the chief of the Guardians of Rivendell is standing here' in 114395 Guards' Office, Rivendell. Its body Elf_Soldier_Guard_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Glorfindel the chief of the Guardians of Rivendell is standing here' in 114395 Guards' Office, Rivendell. Its body Elf_Soldier_Guard_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"galadriel": {
 			"names": [
@@ -192,17 +165,7 @@
 			"role": "notable",
 			"title": "Celeborn",
 			"archetype": "elf",
-			"models": [
-				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
-			],
 			"height": 2.0,
-			"accessories": [
-				{
-					"kind": "crown",
-					"style": "circlet",
-					"tint": "#cfd2d6"
-				}
-			],
 			"clips": {
 				"walk": "Walk_Formal"
 			},
@@ -210,7 +173,7 @@
 				"Celeborn"
 			],
 			"verified": true,
-			"evidence": "Map contents: 'Celeborn the Lord of Lorien is standing here (glowing).' in 22021 Hall of Celeborn, Lorien; MOB infomark 'Celeborn'. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Celeborn the Lord of Lorien is standing here (glowing).' in 22021 Hall of Celeborn, Lorien; MOB infomark 'Celeborn'. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"cirdan": {
 			"names": [
@@ -495,21 +458,7 @@
 			"role": "notable",
 			"title": "Witch-king",
 			"archetype": "wraith",
-			"models": [
-				"res://assets/creatures/meshy/Ringwraith_Wraith_Male_Meshy.glb"
-			],
 			"height": 2.1,
-			"accessories": [
-				{
-					"kind": "crown",
-					"style": "crown",
-					"tint": "#45474c"
-				},
-				{
-					"kind": "cloak",
-					"tint": "#0e0e10"
-				}
-			],
 			"clips": {
 				"walk": "Walk_Formal"
 			},
@@ -517,7 +466,7 @@
 				"Witch-King"
 			],
 			"verified": true,
-			"evidence": "Map contents: 'The Witch-King of Angmar stands here, shrouded in a veil of shadows (glowing).' in 103022 The Black Throne, Angmar; MOB infomark 'Witch-King'. Its body Ringwraith_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+			"evidence": "Map contents: 'The Witch-King of Angmar stands here, shrouded in a veil of shadows (glowing).' in 103022 The Black Throne, Angmar; MOB infomark 'Witch-King'. Its body Ringwraith_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18). Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"nazgul": {
 			"names": [
@@ -609,16 +558,13 @@
 			],
 			"role": "notable",
 			"title": "Muranog",
-			"archetype": "uruk",
-			"models": [
-				"res://assets/creatures/meshy/Uruk_Captain_Meshy.glb"
-			],
-			"height": 2.1,
+			"archetype": "troll",
+			"height": 3.0,
 			"marks": [
 				"Muranog"
 			],
 			"verified": true,
-			"evidence": "Map contents: 'Muranog, the High Lieutenant of Durin's Bane, stands here.' in 37989 The Great Throne (SUPER_MOB); MOB infomark 'Muranog'. Its body Uruk_Captain_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Muranog, the High Lieutenant of Durin's Bane, stands here.' in 37989 The Great Throne (SUPER_MOB); MOB infomark 'Muranog'. Its body Uruk_Captain_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. A troll, not an uruk: the wiki's attacks and defences are 'NORM TRO GIA', and three of 'A huge troll, with skin as black as pitch' stand with him in the room, their captain (3.0 m beside their 2.9). Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"great-goblin": {
 			"names": [
@@ -646,9 +592,6 @@
 			"role": "notable",
 			"title": "Treebeard",
 			"archetype": "plant",
-			"models": [
-				"res://assets/creatures/meshy/Ent_Bark_Meshy.glb"
-			],
 			"height": 4.3,
 			"clips": {
 				"walk": "Walk_Formal"
@@ -657,7 +600,7 @@
 				"Treebeard"
 			],
 			"verified": false,
-			"evidence": "MOB infomark 'Treebeard' near 20479 Grove in the Fangorn Forest; not in the saved contents. Look: the ent body (Ent_Bark_Meshy: a Meshy community model, remeshed and rigged by Meshy, 2026-10-07) in its own bark, 4.3 tall; the Standout 7 monk, untinted now, only where it is not installed."
+			"evidence": "MOB infomark 'Treebeard' near 20479 Grove in the Fangorn Forest; not in the saved contents. Look: the ent body (Ent_Bark_Meshy: a Meshy community model, remeshed and rigged by Meshy, 2026-10-07) in its own bark, 4.3 tall; the Standout 7 monk, untinted now, only where it is not installed. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"ent": {
 			"names": [
@@ -1353,14 +1296,12 @@
 			"role": "guildmaster",
 			"title": "Huor",
 			"archetype": "man",
-			"models": [
-				"res://assets/creatures/meshy/Man_Noble_Male_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Huor of Dor-lomin is standing here, ready to teach his arts.' in 3898 The Guild of Warriors, Fornost (WARRIOR_GUILD); mobs.yml: guild. Its body Man_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Huor of Dor-lomin is standing here, ready to teach his arts.' in 3898 The Guild of Warriors, Fornost (WARRIOR_GUILD); mobs.yml: guild. Its body Man_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body of its own, 2026-12-22 (FEAT.662).",
+			"height": 1.9
 		},
 		"crusher": {
 			"names": [
@@ -1487,17 +1428,15 @@
 			"role": "guildmaster",
 			"title": "Adragor",
 			"archetype": "numenorean",
-			"models": [
-				"res://assets/creatures/meshy/Black_Numenorean_Soldier_Male_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Adragor the Numenorean, commander of the camp, is standing here.' in 115533 Elaborate Study (GUILD); MOB infomark 'Adragor'. Its body Black_Numenorean_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Its body Black_Numenorean_Soldier_Male_Meshy.glb since 2026-10-09 (TODO A.18).",
+			"evidence": "Map contents: 'Adragor the Numenorean, commander of the camp, is standing here.' in 115533 Elaborate Study (GUILD); MOB infomark 'Adragor'. Its body Black_Numenorean_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Its body Black_Numenorean_Soldier_Male_Meshy.glb since 2026-10-09 (TODO A.18). Tripo body of its own, 2026-12-22 (FEAT.662).",
 			"marks": [
 				"Adragor"
-			]
+			],
+			"height": 1.9
 		},
 		"gumak": {
 			"names": [

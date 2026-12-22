@@ -17,6 +17,14 @@
    "pack": "meshy-ranger-2026-10-05"
   },
   {
+   "model": "res://assets/creatures/tripo/Adragor_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-notables-2026-12-22",
+   "notables": [
+    "adragor"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Aldereon_Noldo_Tripo.glb",
    "mobs": [
     "aldereon"
@@ -336,6 +344,14 @@
    "pack": "tripo-studio-beasts-2-2026-10-29"
   },
   {
+   "model": "res://assets/creatures/tripo/Celeborn_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-notables-2026-12-22",
+   "notables": [
+    "celeborn"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Centipede_Bug_Tripo.glb",
    "mobs": [
     "small centipede",
@@ -384,7 +400,11 @@
    ],
    "on": "2026-11-19",
    "pack": "tripo-studio-supermobs-2026-11-19",
-   "request": "mob:cirdan"
+   "request": "mob:cirdan",
+   "mobs": [
+    "cirdan the shipwright",
+    "círdan the shipwright"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Cockroach_Bug_Tripo.glb",
@@ -556,6 +576,30 @@
    "pack": "tripo-studio-people-1-2026-10-28"
   },
   {
+   "model": "res://assets/creatures/tripo/Elladan_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-notables-2026-12-22",
+   "mobs": [
+    "elladan",
+    "elrohir"
+   ],
+   "notables": [
+    "elladan",
+    "elrohir"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Elrond_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-notables-2026-12-22",
+   "mobs": [
+    "elrond"
+   ],
+   "notables": [
+    "elrond"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Falcon_Tripo.glb",
    "mobs": [
     "black merlin",
@@ -690,6 +734,14 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Glorfindel_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-notables-2026-12-22",
+   "notables": [
+    "glorfindel"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Gnarled_Frowner_Tripo.glb",
    "on": "2026-12-22",
    "pack": "tripo-creatures-2026-12-22",
@@ -706,7 +758,10 @@
    ],
    "on": "2026-11-19",
    "pack": "tripo-studio-supermobs-2026-11-19",
-   "request": "mob:goldberry"
+   "request": "mob:goldberry",
+   "mobs": [
+    "goldberry"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Golden_Wood_Warden_Tripo.glb",
@@ -1030,6 +1085,18 @@
    "request": "mob:humble-man"
   },
   {
+   "model": "res://assets/creatures/tripo/Huor_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-notables-2026-12-22",
+   "mobs": [
+    "huor",
+    "huor of dor-lómin"
+   ],
+   "notables": [
+    "huor"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Hystrix_Quill_Tripo.glb",
    "mobs": [
     "porcupine",
@@ -1255,6 +1322,17 @@
    "on": "2026-11-19",
    "pack": "tripo-studio-mobs-e-2026-11-19",
    "request": "mob:mountain-troll"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Muranog_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-notables-2026-12-22",
+   "mobs": [
+    "muranog"
+   ],
+   "notables": [
+    "muranog"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Mustela_Ermine_Tripo.glb",
@@ -1608,6 +1686,17 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Saruman_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-notables-2026-12-22",
+   "mobs": [
+    "old man (saruman)"
+   ],
+   "notables": [
+    "saruman"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Scaly_Tripo.glb",
    "mobs": [
     "scaly beast"
@@ -1949,7 +2038,10 @@
    ],
    "on": "2026-11-19",
    "pack": "tripo-studio-mobs-e-2026-11-19",
-   "request": "mob:thorin"
+   "request": "mob:thorin",
+   "mobs": [
+    "king thorin ii"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Tiny_Spiderling_Tripo.glb",
@@ -2000,6 +2092,14 @@
    "pack": "tripo-studio-people-1-2026-10-28",
    "record": [
     "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Treebeard_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-notables-2026-12-22",
+   "notables": [
+    "treebeard"
    ]
   },
   {
@@ -2075,6 +2175,14 @@
    "pack": "tripo-studio-beasts-1-2026-10-27",
    "record": [
     "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Witch_King_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-notables-2026-12-22",
+   "notables": [
+    "witch-king"
    ]
   },
   {

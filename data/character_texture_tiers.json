@@ -302,6 +302,12 @@
 			"source": "tripo/dwarf-warrior-female-schu/schu_fbx_4k.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Adragor_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Adragor_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/adragor.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Aldereon_Noldo_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Aldereon_Noldo_Tripo.glb",
@@ -404,6 +410,12 @@
 			"source": "tripo-studio/tc1221/finished/029-brushman.glb",
 			"finish": "--smooth --turn -90.0"
 		},
+		"res://assets/creatures/tripo/Celeborn_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Celeborn_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/celeborn.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Cirdan_Shipwright_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Cirdan_Shipwright_Tripo.glb",
@@ -470,6 +482,18 @@
 			"source": "tripo-studio/people-1/noble-elf/noble-elf-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Elladan_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Elladan_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/elladan.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Elrond_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Elrond_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/elrond.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Flame_Of_Udun_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Flame_Of_Udun_Tripo.glb",
@@ -493,6 +517,12 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Gate_Gobbler_Tripo.glb",
 			"source": "tripo-studio/people-2/warrior-of-goblin-gate/warrior-of-goblin-gate-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Glorfindel_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Glorfindel_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/glorfindel.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Gnarled_Frowner_Tripo.glb": {
 			"class": "big",
@@ -602,6 +632,12 @@
 			"source": "tripo-studio/mobs-b-1119/humble-man/humble-man-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Huor_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Huor_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/huor.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Iarwain_Bombadil_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Iarwain_Bombadil_Tripo.glb",
@@ -673,6 +709,12 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Mountain_Troll_Hulk_Tripo.glb",
 			"source": "tripo-studio/mobs-e-1119/016-mountain-troll/016-mountain-troll-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Muranog_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Muranog_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/muranog.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Nagrorh_Abomination_Tripo.glb": {
 			"class": "big",
@@ -801,6 +843,12 @@
 			"source": "tripo-studio/tc1222/finished/C09-man.glb",
 			"finish": "--smooth --turn -90.0"
 		},
+		"res://assets/creatures/tripo/Saruman_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Saruman_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/saruman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Shackled_Silvan_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Shackled_Silvan_Tripo.glb",
@@ -927,6 +975,12 @@
 			"source": "tripo-studio/people-1/guard/guard-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Treebeard_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Treebeard_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/treebeard.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Wandering_Recluse_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Wandering_Recluse_Tripo.glb",
@@ -937,6 +991,12 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/White_Hand_Captain_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/044-tall-orc.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Witch_King_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Witch_King_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/witch-king.glb",
 			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Wuda_Tripo.glb": {

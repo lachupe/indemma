@@ -5660,6 +5660,12 @@
       "url": "https://mumedb.org/mob/cirdan+the+shipwright/"
      }
     ]
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.05
    }
   },
   "citizen mercenary": {
@@ -6785,6 +6791,12 @@
       "pb": "SP"
      }
     ]
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.05
    }
   },
   "dales-pony": {
@@ -10754,6 +10766,12 @@
      "race": "hand",
      "side": "hand"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.9
    }
   },
   "elrohir": {
@@ -10775,6 +10793,12 @@
      "race": "hand",
      "side": "hand"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.9
    }
   },
   "elrond": {
@@ -10796,6 +10820,15 @@
      "race": "hand",
      "side": "hand"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "walk": "Walk_Formal"
+    },
+    "height": 1.95
    }
   },
   "elven archer": {
@@ -16812,6 +16845,12 @@
       "pb": "SP"
      }
     ]
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "golden spider": {
@@ -21028,6 +21067,15 @@
       ]
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_FoldArms"
+    },
+    "height": 1.9
    }
   },
   "huor of dor-lómin": {
@@ -21050,6 +21098,15 @@
     "sides": {
      "do_not_anger": "flags"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_FoldArms"
+    },
+    "height": 1.9
    }
   },
   "ibex": {
@@ -21694,6 +21751,12 @@
      "race": "hand",
      "side": "hand"
     }
+   },
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.35
    }
   },
   "kormock the orkish armourer": {
@@ -27915,6 +27978,12 @@
       "pb": "SP"
      }
     ]
+   },
+   "model": {
+    "archetype": "troll",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 3.0
    }
   },
   "murog": {
@@ -28926,6 +28995,18 @@
       "level": "33",
       "ob": "SP",
       "pb": "GO"
+     }
+    ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.95,
+    "accessories": [
+     {
+      "kind": "staff",
+      "tint": "#2e2c2a"
      }
     ]
    }
