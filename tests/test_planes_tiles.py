@@ -204,7 +204,7 @@ class TileCode(unittest.TestCase):
     def windows(self):
         folder = self.root / "windows"
         folder.mkdir()
-        with (mock.patch.object(planes_faces_stage, "build_window", side_effect=lambda *_: self.tile.solve(1)),
+        with (mock.patch.object(planes_faces_stage, "build_window", side_effect=lambda inputs, cells, whole: self.tile.solve(1)),
               mock.patch.object(surface_bake, "window_state", lambda window: window[1]),
               code_ran.step("windows", str(self.root)) as run):
             ahead = planes_faces_stage.WindowsAhead(None, [((0, 7, 0, 7), 1)], 1, str(folder), None)

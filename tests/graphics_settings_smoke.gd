@@ -140,7 +140,7 @@ func check_presets() -> void:
 	check(GraphicsSettings.PRESETS.values().all(func(each: Dictionary) -> bool: return float(each["scale"]) in RendererChoice.SCALE_CHOICES),
 		"every preset's render scale is a row of the picker (FIX.591)")
 	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
-		"tree_shadows": "off", "land": "low", "land_mesh": "2", "fine": false, "water": "plain", 
+		"tree_shadows": "off", "land": "low", "land_mesh": "2", "fine": false, "water": "plain",
 		"atmosphere": "classic", "cascades": 2, "anti_aliasing": "auto", "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
 		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, land mesh 2x2, no fine ground, plain water, classic atmosphere, 2 cascades, low model textures, dynamic scale on, a 4 GB room cache (ADR 0404's floor)")
 	check(GraphicsSettings.store_preset("laptop", PATH), "laptop preset stored for dynamic scale check")
