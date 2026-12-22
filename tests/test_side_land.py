@@ -3,10 +3,13 @@
     python3 -m unittest tests.test_side_land
 """
 # reads: world
+import itertools
 import json
 import math
 import os
 import unittest
+import zlib
+from collections import Counter
 from unittest import mock
 
 import numpy as np
@@ -226,38 +229,110 @@ class Ways(unittest.TestCase):
         self.assertGreaterEqual(float(land.fine[strip].min()), 2.4 - 1e-6)    # the whole strip keeps its bank, the way's own width too
 
 
-def rough_ways(cells=14):
-    """A rough land of cells*cells rooms 16 units apart, with ledges, and a way east and a way north out of every room."""
-    xs = (-2 - 0.5) * 16 + (np.arange(cells * 8) + 0.5) * 2.0
-    ys = (2 + 0.5) * 16 - (np.arange(cells * 8) + 0.5) * 2.0
-    X, Y = np.meshgrid(xs, ys)
-    f = (8.0 + 4.0 * np.sin(X / 23.0) * np.cos(Y / 19.0) + 3.0 * (np.sin(X / 7.0 + Y / 11.0) > 0.6)).astype(np.float32)
+def crowded_ways(cells=7, seed=116):
+    """(land, ways, Fine's masks) of cells*cells rooms on rough land with a river, a dyke between two columns and a pillar's plate over other rooms'
+    stands. A way east and a way south leave every room so near its corner that one's strip crosses the other's line; some ways have a twin on their
+    line, a few are a hand's walk."""
+    rng, per = np.random.default_rng(seed), sl.PER
+    j, i = np.mgrid[0:cells * per, 0:cells * per]
+    wet = (i >= 3 * per) & (i < 4 * per)
+    dyke = np.maximum(0.0, 10.0 - 5.0 * np.abs(i - 6 * per + 0.5))
+    f = 4.0 + 2.0 * np.sin(i / 9.0) * np.cos(j / 8.0) + 3.0 * (np.sin(i / 7.0 + j / 11.0) > 0.6) + rng.normal(0.0, 0.05, i.shape) + dyke
+    held = ~wet & (np.minimum(i % per, j % per) >= 1) & (np.maximum(i % per, j % per) <= 6)
+    middle = (np.minimum(i % per, j % per) >= 3) & (np.maximum(i % per, j % per) <= 4)
+    owners = {"%d.%d" % at: (at[0] * per, (at[0] + 1) * per, at[1] * per, (at[1] + 1) * per) for at in itertools.product(range(cells), range(cells))}
+    owners["pillar"] = (2 * per, 5 * per, 4 * per, 7 * per)
     ways = []
-    for a in range(-1, cells - 3):
-        for b in range(-cells + 3, 2):
-            room, east, north = "%d.%d" % (a, b), "%d.%d" % (a + 1, b), "%d.%d" % (a, b + 1)
-            ways.append({"key": "%s:east|%s:west" % (room, east), "a": room, "b": east, "cx": a * 16.0 + 8.0, "cy": b * 16.0, "ax": 1.0, "ay": 0.0,
-                         "water": False, "water_end": 0, "made": (a + b) % 3 == 0, "climb": "steps", "built": (a + b) % 3 == 0})
-            ways.append({"key": "%s:north|%s:south" % (room, north), "a": room, "b": north, "cx": a * 16.0, "cy": b * 16.0 + 8.0, "ax": 0.0,
-                         "ay": 1.0, "water": False, "water_end": 0, "made": False, "climb": "slope", "built": False})
-    return f, ways
+    for row, column, down in itertools.product(range(cells), range(cells), (0, 1)):
+        right = 1 - down
+        if row + down == cells or column + right == cells or (down and column == 3):
+            continue
+        aside = 8.0 if down and column == 5 else float(rng.uniform(4.0, 7.0))
+        water_end = right * ((column == 2) - (column == 3))
+        w = {"a": "%d.%d" % (row, column), "b": "%d.%d" % (row + down, column + right), "ax": float(right), "ay": -float(down),
+             "cx": column * sl.CELL + (aside if down else sl.CELL / 2.0), "cy": -row * sl.CELL - (sl.CELL / 2.0 if down else aside),
+             "water": bool(water_end), "water_end": water_end, "made": bool(rng.random() < 0.4), "climb": "steps" if rng.random() < 0.6 else "",
+             "built": bool(rng.random() < 0.5), **({"grade": 0.6} if rng.random() < 0.2 else {})}
+        ways.append(dict(w, key="%(a)s|%(b)s" % w))
+        if rng.random() < 0.2:
+            ways.append(dict(w, key="%(a)s|%(b)s|twin" % w))
+    return np.where(wet, -1.0, f).astype(np.float32), ways, {
+        "sheet": np.where(wet, 0.0, np.nan).astype(np.float32), "wet": wet, "held": held, "loose": held & ~middle, "owners": owners,
+        "bank": np.where((i == 3 * per - 1) & (j % 16 < 8), 1.0, np.nan).astype(np.float32)}
 
 
-class InOrderPass(unittest.TestCase):
-    """The ways graded on the pool (piece_runner.in_order()): the bytes of the one-by-one pass, and no way reads land past its window."""
+class OnlyTheSteep(unittest.TestCase):
+    """grade_all() tests all ways at once and grades the steep ones: the land, the outcomes and what a way gets are those of a pass that takes every
+    way at its turn."""
 
-    def grade(self, workers, check="0"):
-        f, ways = rough_ways()
-        land = sl.Fine(f, -2, 2)
-        with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": str(workers), "BAKE_PIECE_CHECK": check}):
+    def every_way(self, land, ways):
+        out = {"by": Counter(), "points": 0, "steep": [], "steps": []}
+        graded = set()
+        for w in sorted(ways, key=lambda w: w["key"]):
+            outcome, moved = sl.grade_way(land, w, zlib.crc32(w["key"].encode("utf-8")))
+            out["by"]["%s:%s" % ("water" if w["water"] else "made" if w["made"] else "wild", outcome)] += 1
+            out["points"] += moved
+            out["steep"] += [w["key"]] * outcome.startswith("steep")
+            out["steps"] += [w.pop(name) for name in ("steps", "notch") if name in w]
+            graded |= {w["key"]} if outcome != "ok" else set()
+        return out, graded
+
+    def test_the_bytes_and_the_outcomes_of_every_way_at_its_turn(self):
+        outcomes, woken, spared = Counter(), set(), set()
+        for seed in (11, 116):
+            fine, ways, masks = crowded_ways(seed=seed)
+            plain, land, alone = (sl.Fine(fine.copy(), 0, 0, **{name: mask.copy() for name, mask in masks.items()}) for _ in range(3))
+            one_by_one, at_once = [dict(w) for w in ways], [dict(w) for w in ways]
+            first = {w["key"] for w in ways if sl.steep(sl.profile(land, w, sl.HALF_LEN)[1], sl.way_limits(w)[0])}
+            want, turn = self.every_way(plain, one_by_one)
+            self.assertEqual(sl.grade_all(land, at_once), want)
+            self.assertEqual(at_once, one_by_one)
+            self.assertTrue(land.fine.tobytes() == plain.fine.tobytes())
+            for name in ("held", "wet", "loose"):
+                self.assertTrue(np.array_equal(getattr(land, name), masks[name]), name)
+            self.assertEqual(sl.faults(land, ways), [w["key"] for w in ways if sl.steep(sl.profile(land, w, sl.HALF_LEN)[1])])
+            alone.owners = None
+            sl.grade_all(alone, [dict(w) for w in ways])
+            self.assertFalse(np.array_equal(alone.fine, land.fine), "the pillar's plate keeps its points")
+            outcomes, woken, spared = outcomes + want["by"], woken | turn - first, spared | first - turn
+        self.assertTrue(woken, "ways made steep by an earlier one")
+        self.assertTrue(spared, "ways an earlier one laid")
+        for outcome in ("water:steps", "made:steps", "water:notched", "wild:graded", "wild:lengthened", "wild:steep:held", "wild:steep:face", "wild:ok"):
+            self.assertIn(outcome, outcomes)
+
+    def test_a_way_in_the_table_is_read_as_alone_and_only_in_its_box(self):
+        fine, ways, masks = crowded_ways()
+        ways += [dict(w, water=not w["water"]) for w in ways]
+        land, table = sl.Fine(fine, 0, 0, **masks), sl.table_of(ways)
+        for w, row, top, bottom, left, right in zip(ways, sl.profile(land, table, sl.HALF_LEN)[1], *sl.read_boxes(land, table), strict=True):
+            box = np.s_[int(top):int(bottom) + 1, int(left):int(right) + 1]
+            only = sl.Fine(np.full_like(fine, 99.0), 0, 0, **masks)
+            only.fine[box] = fine[box]
+            self.assertEqual(row.tobytes(), sl.profile(only, w, sl.HALF_LEN)[1].tobytes(), w["key"])
+
+    def test_a_notch_lets_go_the_loose_points_of_its_strip_but_a_third_rooms(self):
+        fine, ways, masks = crowded_ways()
+        land, kept = sl.Fine(fine, 0, 0, **masks), 0
+        for w in ways:
+            top, bottom, left, right = window = sl.way_window(land, w)
+            rows, columns = sl.patch(land, w, sl.LONG_LEN)[:2]
+            third = np.zeros(fine.shape, bool)
+            for room, (j0, j1, i0, i1) in masks["owners"].items():
+                third[j0:j1, i0:i1] |= room not in (w["a"], w["b"])
+            want = (masks["loose"] & ~third)[rows, columns]
+            kept += int((masks["loose"][rows, columns] & ~want).sum())
+            self.assertTrue(np.array_equal(sl.own_loose(land, w, window)[rows - top, columns - left], want), w["key"])
+        self.assertGreater(kept, 0)
+
+    def test_a_way_made_steep_by_an_earlier_one_is_graded_and_an_earlier_one_stays(self):
+        land, X, Y = fine(lambda X, Y: 5.0 + np.maximum(0.0, 10.0 - 2.0 * np.abs(X - 8.0)))
+        along = dict(way(), ax=0.0, ay=1.0)
+        ways = [dict(along, key="1 along"), dict(way(), key="2 across"), dict(along, key="3 along")]
+        self.assertEqual(sl.faults(land, ways), ["2 across"])
+        with mock.patch.object(sl, "grade_way", wraps=sl.grade_way) as grade:
             rep = sl.grade_all(land, ways)
-        return land.fine.tobytes(), json.dumps(rep, sort_keys=True, default=str), repr(sorted(ways, key=lambda w: w["key"]))
-
-    def test_split_equals_whole(self):
-        whole = self.grade(1)
-        self.assertGreater(json.loads(whole[1])["points"], 0)
-        self.assertEqual(self.grade(4), whole)
-        self.assertEqual(self.grade(4, check="1"), whole)
+        self.assertEqual([call.args[1]["key"] for call in grade.call_args_list], ["2 across", "3 along"])
+        self.assertEqual(rep["by"]["wild:ok"], 1)
 
 
 class Flights(unittest.TestCase):
