@@ -7350,7 +7350,7 @@
   },
   {
    "id": "window.building",
-   "sees": "whether the map's window is still building what a view of it draws: not settled(), the surround, the distant map's level or a window hook (SideDraw tiles, CoverClutter chunks, MapFiller trees); one predicate for the capture console's rooms_ready, HeadlessWorld.busy() and the instance cache smoke's settle (FIX.1484)",
+   "sees": "whether the map's window is still building what a view of it draws: not settled(), the surround, the distant map's level or a window hook (SideDraw tiles, CoverClutter chunks, MapFiller trees, ExitLines' prepare of its lines); one predicate for the capture console's rooms_ready, HeadlessWorld.busy() and the instance cache smoke's settle (FIX.1484)",
    "stage": "game runtime",
    "owner": "src/runtime/world/map_window.gd:building",
    "record": "",

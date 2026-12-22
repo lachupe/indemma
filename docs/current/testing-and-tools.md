@@ -367,13 +367,14 @@ requested, and is named as off-screen in the report.
   `#accent`, `#stats` (draw calls, frame time, memory) and `#dump sides|near` (tools/lib/capture_looks.gd). Every
   command is listed at the top of tools/lib/capture_console.gd. `tools/verify_capture.sh VIEWS OUT` runs a view list on
   the GPU. Add `--rendering-method gl_compatibility --rendering-driver opengl3` before `--script` for the Compatibility
-  look. The HUD and the prop tooltip are hidden. `#wait` and `#shot` read tools/lib/capture_events.gd, never a clock:
-  `settled` is every part at once: the body in the room asked for; the window building nothing (`MapWindow.building()`:
-  settled, the surround, the distant map, the window's hooks), no plan, view or mob body waiting; no kit read, barrier
-  or land bake pending; the shader warm-up through; the camera, the words over the world, the exit lines' strength and
-  the land's cut at rest; one laid-out frame of the interface.
+  look. The HUD and the prop tooltip are hidden.
 - `tools/batch_captures.sh OUT [fp|gl] [--views=...]`: the fixed batching poses (`p1-*`) through the slots.
   `tools/capture_diff.py` compares two sets, and `tools/render_capture_set.sh` takes a renderer set.
+- `#wait` and `#shot` read tools/lib/capture_events.gd, never a clock: `settled` is every part at once: the body in
+  the room asked for; the window building nothing (`MapWindow.building()`: settled, the surround, the distant map, the
+  window's hooks), no plan, view or mob body waiting; no kit read, barrier or land bake pending; the shader warm-up
+  through; the camera, the words over the world, the exit lines' strength and the land's cut at rest; one laid-out
+  frame of the interface.
 - Repeatable pictures (FEAT.381): every capture run passes `--fixed-fps 30` (the three scripts above do; CAPTURE_FPS
   changes it). Under it the console pins the clock at each `#shot`:
   - no step smoothing;
