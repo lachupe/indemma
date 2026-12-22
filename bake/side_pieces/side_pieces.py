@@ -1243,6 +1243,10 @@ def into_space(e):
     return bool((e.get("portal") or {}).get("space"))
 
 
+def line_claims(c, key, ringed=frozenset()):
+    return behind_instance(c, key), key in ringed, key in c.rims
+
+
 def own_wall(e, rec, place, a, b):
     return rec.get("blocker") == sk.KIT and (any((e.get("kit_" + face) or {}).get("roofed") for face in "ab") or stretches.holds_way(place, a, b))
 
@@ -1271,10 +1275,12 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
     counts = c.counts; counts["thin_lines_joined"] += len(joined)
     places = {k: stretches.way_place(rooms, eo[k], c.ways.get(k), sc.ENTRANCE_RUN_LEAST * sm.scale_of(c.world, eo[k]))
               for k in planned}
+    claims = {k: line_claims(c, k, ringed) for k in planned}
+    c.line_owners, c.offered = {k for k, claim in claims.items() if any(claim)}, {k for k in spared if not spared[k]}
 
     def first(k, a, b):
-        here = stretches.holds_way(places[k], a, b)
-        return behind_instance(c, k) or here and into_space(eo[k]), k in ringed, here and leaf_way(c.world, eo[k]), k in c.rims
+        here, (instance, ring, on_rim) = stretches.holds_way(places[k], a, b), claims[k]
+        return instance or here and into_space(eo[k]), ring, here and leaf_way(c.world, eo[k]), on_rim
     rows = stretches.plan(rooms, eo, planned, built, spared, together, first, outside, joined, lambda k, a, b: own_wall(eo[k], planned[k], places[k], a, b))
     given, whole, extras = {}, set(), extras or {}
 
@@ -1392,7 +1398,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     gate_cuts = {k: r["cut"] for k, r in (R.get("rows") or {}).items() if r.get("gate") and r.get("cut") and (k in ringed or k in (R["result"].get("apart") or {}))}
     arches = sorted(k for k, e in by_key.items() if pieces.get(k) and k in geos and fr.arch_stands(e, pieces[k], geos[k].L / 2.0))
     scales = {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}
-    return {"arches": arches, "rims": c.rims, "gate_cuts": gate_cuts, "past_stretch": past_stretch(pieces, geos, scales), "line_spans": {k: line_span(geos[k], scales[k]) for k in pieces if k in geos}, "open_gaps": open_gaps(c, ground, memo), "pieces": pieces, "ring": ring, "over_ways": c.over_ways["over"], "twin_ways": c.over_ways["twin"], "sides": sides, "geos": geos, "ways": c.ways, "index": c.index, "counts": counts, "failures": c.failures, "by_kind": c.by_kind, "by_role": c.by_role,
+    return {"line_owners": sorted(c.line_owners & set(c.ways)), "offered": sorted(k for k in c.offered if not pieces.get(k)), "arches": arches, "rims": c.rims, "gate_cuts": gate_cuts, "past_stretch": past_stretch(pieces, geos, scales), "line_spans": {k: line_span(geos[k], scales[k]) for k in pieces if k in geos}, "open_gaps": open_gaps(c, ground, memo), "pieces": pieces, "ring": ring, "over_ways": c.over_ways["over"], "twin_ways": c.over_ways["twin"], "sides": sides, "geos": geos, "ways": c.ways, "index": c.index, "counts": counts, "failures": c.failures, "by_kind": c.by_kind, "by_role": c.by_role,
             "bodies": c.bodies, "materials": c.materials, "land": sorted({k for k, e in by_key.items() if k not in city and e.get("kind") in ("closed", "void") and str(e.get("coarse") or "").split(":")[0] in sb.LAND and k not in made_fine and why.get(k) != "foot_unlaid"} | landed), "held": {**held, **stretches.twin_holds(world, sides, by_key, city, pieces, c.lone, held, ceded)}, "ceded": ceded, "over_wall": c.over_wall, "ceded_to": c.ceded_to, "why": why, "interface": sorted(k for k in interface if by_key.get(k, {}).get("kind") in ("closed", "void", "opening", "drawn")), "bridges": list(bridges), "wall_extra": c.wall_extra, "bridge_sides": c.bridge_sides, "entrances": sm.room_units(world, sb.entrances_of(dict(sides, **c.entered), pieces, world.get("models") or frozenset(), {k for k, e in by_key.items() if side_miniature.course_gate(e)})), "lone": c.lone, "inside": sm.seen_inside(world, sm.whole_buildings(c.inside, c.buildings), c.laid_inside), "model_unreached": sorted(c.unreached), "plot_spans": c.plot_spans, "unproven": c.unproven, "handed": c.handed, "joined": c.joined}
 
 

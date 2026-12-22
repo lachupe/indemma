@@ -4,6 +4,7 @@ laid pieces are only checked (owners(): T10), never taken away. Rules over synth
 
     python3 -m unittest tests.test_side_stretches
 """
+import types
 import unittest
 
 from bake.shared.grid import CELL_UNITS as CELL
@@ -149,6 +150,14 @@ class Owners(unittest.TestCase):
         mine = lambda k, a, b: k == hall["key"]
         self.assertEqual(st.plan(rs, by, recs, built, own=mine), {path["key"]: [(5.0, 6.0, hall["key"])]})
         self.assertEqual(st.plan(rs, by, dict(recs, **{hall["key"]: WALL}), built, own=mine), {hall["key"]: [(5.0, 6.0, path["key"])]})
+
+    def test_the_bakes_one_rule_says_who_owns_a_whole_line(self):
+        portal = lambda look, **more: {"portal": dict({"space": "space:x", "look": look, "icon": "legend_home"}, **more), "door": {"leaf": "stone"}}
+        edges = {"door": portal("door"), "window": portal("window"), "model": portal("model"), "front": {"portal": {"look": "window"}}, "plain": {},
+                 "plot": {}, "gem": {}, "seated": {}, "ring": {}, "rim": {}}
+        c = types.SimpleNamespace(by_key=edges, seated={"seated": "space:y"}, plots={"plot": "icon"}, gems={"gem"}, rims={"rim": 1}, world={"models": frozenset()})
+        owns = {key for key in edges if any(sp.line_claims(c, key, frozenset({"ring"})))}
+        self.assertEqual(owns, {"model", "front", "plot", "gem", "seated", "ring", "rim"})
 
     def test_a_kit_wall_is_its_own_under_a_roof_or_where_its_way_stands(self):
         roofed, open_ = {"kit_a": {"roofed": True}}, {"kit_a": {"roofed": False}}

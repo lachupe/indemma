@@ -29,7 +29,7 @@ def laid(roles, held=None):
     cuts = [int(np.floor((-8.0 + 4.0 * i + 2.0) / TILE)) for i in range(len(rec))]
     tiles = [[t, 0, cuts.index(t), cuts.count(t), 0, 0] for t in sorted(set(cuts))]
     head = {"tile": TILE, "tiles": tiles, "frames": ["space:t"], "meshes": ["kit:x"], "roles": roles, "edges": ["20:north|"],
-            "entrances": {"20:north|": [0.0, 4.0, "door"]}, "held": held or {}}
+            "entrances": {"20:north|": [0.0, 4.0, "door"]}, "held": {"10:south|": "stretch", "99:south|": "stretch"} if held is None else held}
     return head, rec
 
 
@@ -46,13 +46,29 @@ class TakenWalls(unittest.TestCase):
         self.assertEqual(list(census.taken(table(0.0, "99", True), *laid(["kit_wall"]))), [("99:south|", "20:north|")])
         self.assertEqual(census.taken(table(0.0, "99"), *laid(["kit_wall"])), {})
 
-    def test_a_model_at_the_way_owns_its_whole_line(self):
+    def test_a_way_the_bake_gave_its_whole_line_takes_none(self):
         head, rec = laid(["kit_wall"])
-        head["entrances"]["20:north|"][2] = "model"
-        self.assertEqual(census.taken(table(0.0), head, rec), {})
+        self.assertEqual(census.taken(table(0.0), dict(head, line_owners=["20:north|"]), rec), {})
+        self.assertEqual(list(census.taken(table(0.0), dict(head, line_owners=["30:north|"]), rec)), [("10:south|", "20:north|")])
+
+    def test_a_side_that_offered_no_whole_wall_lost_none(self):
+        head, rec = laid(["kit_wall"])
+        self.assertEqual(census.taken(table(0.0), dict(head, unoffered=["10:south|"]), rec), {})
+
+    def test_a_side_held_for_another_drawer_lost_none(self):
+        for why in ("model", "gem", "mouth", "bridge", "twin"):
+            self.assertEqual(census.taken(table(0.0), *laid(["kit_wall"], {"10:south|": why})), {})
+
+    def test_a_side_with_a_piece_of_its_own_or_no_kit_facts_lost_none(self):
+        head, rec = laid(["kit_wall"])
+        rec["edge"][-1] = 1
+        self.assertEqual(census.taken(table(0.0), dict(head, edges=["20:north|", "10:south|"]), rec), {})
+        plain = table(0.0)
+        del plain["edges"][0]["kit_a"]
+        self.assertEqual(census.taken(plain, *laid(["kit_wall"])), {})
 
     def test_the_release_check_names_a_taken_wall_and_a_silent_side(self):
-        for held, count in (({}, 2), ({"10:south|": "stretch"}, 1)):
+        for held, count in (({}, 1), ({"10:south|": "stretch"}, 1), ({"10:south|": "gem"}, 0)):
             asked = []
             with tempfile.TemporaryDirectory() as folder:
                 with open(os.path.join(folder, "side_pieces.bin"), "wb") as handle:
@@ -60,14 +76,14 @@ class TakenWalls(unittest.TestCase):
                 shipped = mock.Mock(folder=folder, edges=lambda: table(0.0))
                 with mock.patch.object(side_pieces_file, "of_bytes", return_value=laid(["kit_wall"], held)):
                     checks.verify_own_walls(shipped, lambda ok, _told, name, found, asked=asked: asked.append((bool(ok), name, found)))
-            self.assertEqual(asked, [(False, "own_walls", count)])
+            self.assertEqual(asked, [(not count, "own_walls", count)])
 
     def test_the_finish_and_posts_of_a_wall_take_no_stretch(self):
         self.assertEqual(census.taken(table(0.0), *laid(["kit_lining"])), {})
         self.assertEqual(census.taken(table(0.0), *laid(["kit_post"])), {})
 
     def test_a_closed_kit_side_with_no_piece_needs_a_stated_reason(self):
-        self.assertEqual(census.unanswered(table(0.0), *laid(["kit_wall"])), ["10:south|"])
+        self.assertEqual(census.unanswered(table(0.0), *laid(["kit_wall"], {})), ["10:south|"])
         self.assertEqual(census.unanswered(table(0.0), *laid(["kit_wall"], {"10:south|": "stretch"})), [])
 
 

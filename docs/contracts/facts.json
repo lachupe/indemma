@@ -1409,7 +1409,7 @@
     "tests/test_side_stretches.py",
     "tests/test_side_small.py"
    ],
-   "drawn_check": "bake/side_pieces/side_pieces.py verify(): T10 (side_stretches.owners() on the laid pieces) fails any stretch two keys' courses stand on; run()'s T0 (side_stretches.unclosed()) fails a ceded stretch its owner laid nothing on; unproven_holds() fails a held stretch the others' pieces do not close; the release check own_walls (bake/verification/checks.py, by bake/tools/taken_walls_census.py) fails a stretch a door elsewhere on the line took and a closed kit side with neither a piece nor a stated reason",
+   "drawn_check": "bake/side_pieces/side_pieces.py verify(): T10 (side_stretches.owners() on the laid pieces) fails any stretch two keys' courses stand on; run()'s T0 (side_stretches.unclosed()) fails a ceded stretch its owner laid nothing on; unproven_holds() fails a held stretch the others' pieces do not close; the release check own_walls (bake/verification/checks.py, by bake/tools/taken_walls_census.py) reads the header's `line_owners` (the ways line_claims() gives their whole line) and `unoffered` (the held sides that offered no whole wall) and fails a kit side whose stretch a door elsewhere on the line took and a closed kit side with neither a piece nor a stated reason",
    "ticket": "FIX.793 S4b (owners before laying; S4a one course a stretch, the user on 116335: \"Double walls. or actually quadrupple of walls\")",
    "state": "open"
   },

@@ -1267,6 +1267,8 @@ def encode(result, framed=(), memo=None):
                        "rests": {k: line_spans[k][:2] for k in sorted(line_spans) if side_key.is_rest(k)},
                        "past_stretch": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("past_stretch") or {}).items())),
                        "model_unreached": sorted({k for _, _, r in parts for k in r.get("model_unreached") or () if k in drawn}),
+                       "line_owners": sorted({k for _, _, r in parts for k in r.get("line_owners") or () if k in drawn}),
+                       "unoffered": sorted({k for k, v in held.items() if v == sp.stretches.HELD}.difference(*(r.get("offered") or () for _, _, r in parts))),
                        "over_wall": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("over_wall") or {}).items())),
                        "open_world_kits": "model_inside",
                        "count": n,

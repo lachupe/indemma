@@ -14,7 +14,7 @@ from bake.coarse_plan import plan_world as pw
 from bake.shared import side_key
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.paths import ROOT
-from bake.side_pieces import side_compose, side_kits, side_pieces_file, side_stretches
+from bake.side_pieces import side_compose, side_frames, side_kits, side_pieces_file, side_stretches
 from bake.side_pieces.frame_rect import lattice_rect
 
 WALL = "kit_wall"
@@ -75,37 +75,39 @@ def ranked(rooms, key, kit, roofed=False):
 def taken(table, head, rec):
     rooms, stones = frame_rooms(table), way_stones_by_line(head, rec)
     entrances, found = head.get("entrances") or {}, collections.defaultdict(list)
+    line_owners, laid, unoffered = set(head.get("line_owners") or ()), laid_keys(head, rec), set(head.get("unoffered") or ())
+    ceded = {key for key, why in (head.get("held") or {}).items() if why == side_stretches.HELD} - laid - unoffered
     roofed = {(e.get(face), e.get("dir_" + face)) for e in table["edges"] for face in "ab" if (e.get("kit_" + face) or {}).get("roofed")}
-    for e in table["edges"]:
-        if e.get("kind") != "closed" or e["a"] not in rooms:
+    for e in kit_closed(table):
+        if e["a"] not in rooms or ceded.isdisjoint((e["key"], side_frames.face_key(e["a"], e["dir_a"]))):
             continue
         frame, row = rooms[e["a"]]
         across, place, low, high = side_line(row, e["dir_a"])
+        rank = ranked(rooms, e["key"], True, any((e.get("kit_" + face) or {}).get("roofed") for face in "ab"))
         for near in (-1, 0, 1):
             for key, a, b, base, wall in stones.get((frame, int(row[4]), across, line_at(place) + near), ()):
-                shared = (max(a, low), min(b, high))
-                if key == e["key"] or not low < (a + b) / 2.0 < high or abs(base - float(row[5])) > ONE_FLOOR:
+                if key in line_owners or not low < (a + b) / 2.0 < high or abs(base - float(row[5])) > ONE_FLOOR:
                     continue
                 door_room, door_side = side_key.sides_of(key)[0]
                 if door_room not in rooms or side_stretches.holds_way(door_place(rooms[door_room][1], door_side, float(entrances[key][1])), low, high):
                     continue
-                if entrances[key][2] == "model":
-                    continue
-                kits = [e.get("kit_" + face) or {} for face in "ab"]
-                if ranked(rooms, e["key"], any(kits), any(kit.get("roofed") for kit in kits)) > ranked(rooms, key, wall, (door_room, door_side) in roofed):
-                    found[(e["key"], key)].append(shared)
+                if rank > ranked(rooms, key, wall, (door_room, door_side) in roofed):
+                    found[(e["key"], key)].append((max(a, low), min(b, high)))
     return {pair: sum(b - a for a, b in side_stretches.merged(spans)) * CELL for pair, spans in found.items()}
 
 
+def laid_keys(head, rec):
+    return {head["edges"][i] for i in np.unique(rec["edge"])}
+
+
 def unanswered(table, head, rec):
-    laid = {head["edges"][i] for i in np.unique(rec["edge"])}
     stated = set(head.get("held") or ()) | set(head.get("land") or ()) | set(head.get("interface") or ())
-    answered = laid | stated
+    answered = laid_keys(head, rec) | stated
     return sorted(e["key"] for e in kit_closed(table) if e["key"] not in answered)
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Closed sides whose stretch a door standing elsewhere on the line laid, though the side ranks before it, and closed kit sides with "
+    parser = argparse.ArgumentParser(description="Closed kit sides with no piece of their own whose stretch a door standing elsewhere on the line laid, though the side ranks before it, and those with "
                                                  "neither a piece nor a stated reason. Reads two files, bakes nothing; exit 1 where either is found.")
     parser.add_argument("--world", default=os.path.join(ROOT, "data", "world"), help="the folder of edges.json.gz")
     parser.add_argument("--pieces", default="", help="a side_pieces.bin of a trial (default: the world's)")
@@ -115,7 +117,7 @@ def main(argv=None):
     head, rec = side_pieces_file.read(args.pieces or os.path.join(args.world, "side_pieces.bin"))
     walls, silent = taken(table, head, rec), unanswered(table, head, rec)
     print("closed kit sides: %d" % len(kit_closed(table)))
-    print("closed sides whose stretch a door elsewhere on the line took: %d" % len(walls))
+    print("with no wall of their own because a door elsewhere on the line took the stretch: %d" % len(walls))
     for (key, owner), units in sorted(walls.items()):
         print("  %s  %.1f units by %s" % (key, units, owner))
     print("no piece and no stated reason: %d" % len(silent))
