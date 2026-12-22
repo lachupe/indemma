@@ -10,12 +10,12 @@ verification: {"visual": "The named rooms, before and after from the play camera
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "room_materials_smoke"
 deep_check: "Laptop pictures of the named rooms on Forward+ and Mobile"
-implementers: ["3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics"]
-stage: "handed-over"
-branch: "feat/named-trees-717@cc7c27dc60"
+implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics"]
+stage: "in-progress"
+branch: "feat/named-trees-717"
 worktree: "mume3d-trees717"
-stage_note: "ready for pictures, not for landing"
-assignment: {"session": "3b786bc1-5468-50ca-bf93-782cf7ba770d", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-trees717", "branch": "feat/named-trees-717@cc7c27dc60", "started": "2026-12-22T03:13:22Z"}
+stage_note: "Round three, feat/named-trees-717 @ 32c571ec4f, prep/afterbake-1222 merged in. The second review said HOLD (rows of trees thinned out with distance in 112 rooms outside Bree; a second owner for up in a tree); fixed, the same reviewer looks again. 12 rooms change: ten trees from ordinary to large (16803, 114511, 10353, 112869, 16308, 21870, 21877, 21462, 120935, 111375), 9850 to massive, 98050 lies. The reading error in bake/props/decide.py (6972, 99113: a row none becomes a tree) stays open; the rule draws no tree there. Next: the smokes in trees-round-3.md, then a bake."
+assignment: {"session": "20fc4e28-ddee-4260-b159-8c08b483f308", "name": "Graphics", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trees717", "branch": "feat/named-trees-717", "started": "2026-12-22T09:23:19Z"}
 ---
 
 # FEAT.717 — Trees named in a room's text get the size, place and kind the words give
