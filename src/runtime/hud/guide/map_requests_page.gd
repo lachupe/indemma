@@ -1,14 +1,6 @@
 class_name MapRequestsPage
 extends AcceptDialog
 
-# The guide's page on map requests (FEAT.463; the user, 2026-12-02: "Add wizard page explaining how it works"). The
-# newcomer guide itself (FEAT.442: a wizard on the logo screen, pages with an illustration) is not built yet; this is its
-# first page, a plain window with the page's words, opened from Game › How map requests work…. When FEAT.442 builds the
-# wizard it takes this page's words in as one of its pages.
-#
-# The words say what the request path does (the report flag and `#createticket`: SessionController.create_ticket(),
-# MapeditRequest, FindsShare); they own none of it.
-
 const TITLE: String = "Map requests"
 const MENU_WORDS: String = "How map requests work…"
 const WHAT: String = ("What a map request is\n" +
@@ -22,7 +14,7 @@ const WHERE: String = ("Where it goes\n" +
 	"A request goes only to the Indemma project, and only while you are in the data collection program " +
 	"(Game › Data collection program…). Out of it, you are asked to join first.")
 const PICTURE: String = ("The picture\n" +
-	"You may add a picture of the 3D view as it was when you filed it. It shows no windows, chat or log text. " +
+	"You may add a picture of your whole screen as it was when you filed it, your windows, chat and log text included. " +
 	"You are asked each time, or choose Always or Never in Settings › Profiles & Data.")
 const OUTBOX: String = ("When it is sent\n" +
 	"The request waits in an outbox on this computer and is sent soon after. " +
