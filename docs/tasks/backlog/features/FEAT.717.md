@@ -10,13 +10,13 @@ verification: {"visual": "The named rooms, before and after from the play camera
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "room_materials_smoke"
 deep_check: "Laptop pictures of the named rooms on Forward+ and Mobile"
-review: {"reviewer": "Named trees review 2 2026-12-22", "model": "opus", "day": "2026-12-22", "sha": "1dc369037b", "verdict": "land", "check": ["named_trees_smoke"], "remaining": "The look: no picture taken. 21988, 21462. bake/props/decide.py turns a row none into a tree (6972, 99113).", "source": "<storage>/topics/bree-finish/trees-review-2.md", "topic": {}, "recorded_by": "20fc4e28-ddee-4260-b159-8c08b483f308"}
-implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics"]
 stage: "handed-over"
 branch: "feat/named-trees-717@1dc369037b"
 worktree: "mume3d-trees717"
 stage_note: "15 smokes pass on b3c5df5e69, whose files equal 1dc369037b. No landing gate: single gates are frozen on the test machine. Needs a bake (step 8t). Pictures by trees-order.txt are owed."
 assignment: {"session": "20fc4e28-ddee-4260-b159-8c08b483f308", "name": "Graphics", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-trees717", "branch": "feat/named-trees-717@1dc369037b", "started": "2026-12-22T10:15:05Z"}
+implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics"]
+review: {"reviewer": "Named trees with the bake cuts, merge review 2026-12-22", "model": "sonnet", "day": "2026-12-22", "sha": "676f2931cb84", "verdict": "land", "check": ["named_trees_smoke"], "remaining": "Judges the merge with perf/bake-cuts-2200-1222 only, by reading. scripts_compile_smoke and named_trees_smoke NOT yet run on this commit (Godot freeze on arch). The look: no picture taken. 21988, 21462. bake/props/decide.py turns a row none into a tree (6972, 99113).", "source": "<storage>/topics/bree-finish/trees-merge-cuts-review.md", "topic": {}, "recorded_by": "20fc4e28-ddee-4260-b159-8c08b483f308"}
 ---
 
 # FEAT.717 — Trees named in a room's text get the size, place and kind the words give
@@ -94,4 +94,16 @@ Reworked after the HOLD: feat/named-trees-717 @ e9cbe6f699. Four smokes pass on 
 - check: named_trees_smoke
 - remaining: The look: no picture taken. 21988, 21462. bake/props/decide.py turns a row none into a tree (6972, 99113).
 - source: <storage>/topics/bree-finish/trees-review-2.md
+- recorded_by: 20fc4e28-ddee-4260-b159-8c08b483f308
+
+## Independent review 2026-12-22 · 676f2931cb84 · Named trees with the bake cuts, merge review 2026-12-22
+
+- reviewer: Named trees with the bake cuts, merge review 2026-12-22
+- model: sonnet
+- day: 2026-12-22
+- sha: 676f2931cb84
+- verdict: land
+- check: named_trees_smoke
+- remaining: Judges the merge with perf/bake-cuts-2200-1222 only, by reading. scripts_compile_smoke and named_trees_smoke NOT yet run on this commit (Godot freeze on arch). The look: no picture taken. 21988, 21462. bake/props/decide.py turns a row none into a tree (6972, 99113).
+- source: <storage>/topics/bree-finish/trees-merge-cuts-review.md
 - recorded_by: 20fc4e28-ddee-4260-b159-8c08b483f308
