@@ -23,15 +23,15 @@ assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", 
 
 Request: the user, 2026-12-21, on the study of every bake step: "Where are the bottlenecks and how to speed them up, resolve radically?"
 Outcome: whole-grid work in the bake's Python steps spends its time calculating, not getting memory. One environment setting where the steps are started
-(`NUMPY_MADVISE_HUGEPAGE=0` beside `PYTHONHASHSEED=0` in `bake/release.sh`), and each step's user and system seconds in its record, so the next such
-loss is seen.
+(`NUMPY_MADVISE_HUGEPAGE=0` beside the hash seed's pin in `bake/shared/step_record.py`), and each step's user and system seconds as the last line of
+its log, so the next such loss is seen.
 
 Cause: numpy asks the kernel for huge pages for every array of 4 MB or more. The kernel's `defrag` is `madvise`, so each such request tries to join
 free memory into large pieces at once, inside the page fault. After days of running the memory is in small pieces and the attempt fails: 36.4 of
 38.5 million attempts since the start (94 %), 94 million faults that fell back to small pages. Every new large array pays again, and the land's passes
 make a new array for every expression. Without the wish the kernel still gives a huge page where one is free (`enabled` is `always`).
 
-Scope: the environment of the bake's steps, `bake/shared/step_record.py` for the seconds. Not in scope: the machine's own settings (they need root and
+Scope: `bake/shared/step_record.py`, for the setting and for the seconds. Not in scope: the machine's own settings (they need root and
 change every program), and the C library's allocator, see the evidence.
 Depends on: none. Related: PERF.166 (the pass that was measured), PERF.76, PERF.77 (the land's whole-map passes), PERF.151.
 Constraints: ADR 0140 (workers do not bake); the same bytes for every file. The setting stays out of `manifest.KNOBS`: it decides no output, so it wakes no step.
@@ -61,6 +61,14 @@ same bytes in every row.
 | six whole-grid expressions, repeated | 15.4 (10.6); 8.2 and 6.0 in calmer minutes | 2.7 (1.7) |
 | bands of 512 rows copied and compared | 9.8 (7.3); 4.1 and 4.7 | 1.9 (1.5) |
 
+- Where the setting stands (corrected 2026-12-22; the record first named `bake/release.sh`): `bake/release.sh` does not start every step, since
+  `python3 -m bake.step_folders try` (the edges preview, the baseline, a step tried by hand) starts them without it. The launcher
+  `bake/shared/step_record.py` runs every step with a Python entry (all but 11 place and 12 store push), however the bake was started, and it sets the
+  variable before anything imports numpy; workers and child processes inherit it. The short checks `bake/release.sh` makes between the steps do not get it.
+  The world bake run directly (`bake/baseline.sh`, `tools/height_quick_world.sh`) does not pass through the launcher and is no release.
+- Where the seconds stand: a step's wall seconds are `ran_s` in its `done.json`, written by `bake/step_folders.py`. That file is in the code
+  record of step 9 (the manifest), so a change to it runs step 9 again. The launcher is in no step's record, so the seconds go to the step's log,
+  which is kept with the last five bakes. A child counts once its parent has waited for it; the bake's pools are waited for before a step ends.
 - Memory stays the same (1,133 MB). Scripts: `<storage>/bake-review-1221/checks/borders_write.py`, `allocator.py`.
 - Not known: how much of a whole step 5 or 7 this is. Only a bake with the seconds logged can say; no estimate is offered.
 - A second stage, not proposed yet: `MALLOC_MMAP_MAX_=0` with a high `MALLOC_TRIM_THRESHOLD_` keeps freed arrays in the process and took the grid work to
@@ -68,9 +76,9 @@ same bytes in every row.
 
 ## Handoff / resume
 
-Updated: 2026-12-21 (Europe/Berlin)
+Updated: 2026-12-22 (Europe/Berlin)
 Commit: none
-Implemented: nothing yet
-Validation: the measurements above
-Next action: refine, then set it; a fresh reviewer checks the record first (ADR 0371)
+Implemented: the setting and the seconds line in `bake/shared/step_record.py`, on the ticket's branch; not landed
+Validation: `tests/test_step_folders.py` (the step, its forked worker and its child answer that the wish is off; the log's seconds hold the workers'); no bake run
+Next action: review and land; after the next bake that runs steps 5 and 7, read the last line of their logs
 Blockers / unverified: the gain in a whole step
