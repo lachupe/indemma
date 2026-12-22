@@ -179,8 +179,8 @@
     {"name": "the crack into the Flooded Basement", "type": "cellar", "recipe": "rock_mouth", "land": "rock",
      "why": "the river's way into the castle's Flooded Basement 116952",
      "entrances": [
-      {"room": 116953, "side": "w", "kind": "cave_mouth", "set_into": "cliff", "door": "hidden", "leaf": "", "frame": "rock", "size": "narrow", "closed_side": true,
-       "mouth": "fissure", "why": "the hidden crack west of the river (\"The rocky walls of the ravine are crumbled and cracked\"; the basement: \"the sounds of a river are audible through the cracks in the eastern wall\"), in the river room's north-west corner. Undo: drop this row"}
+      {"room": 116953, "side": "w", "kind": "cave_mouth", "set_into": "cliff", "door": "none", "leaf": "", "frame": "rock", "size": "narrow", "closed_side": true,
+       "mouth": "fissure", "why": "the hidden crack west of the river (\"The rocky walls of the ravine are crumbled and cracked\"; the basement: \"the sounds of a river are audible through the cracks in the eastern wall\"), in the river room's north-west corner. It stands open (the user, 2026-11-20: \"Open cave.\"); the exit stays hidden on the map. Undo: drop this row"}
      ]}
    ]
   },
