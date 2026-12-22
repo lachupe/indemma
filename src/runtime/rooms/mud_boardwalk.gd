@@ -56,12 +56,12 @@ static func build(deck: Node3D, drop: float, exits: Array) -> void:
 			for z: float in [EDGE + 0.3, EDGE + reach - 0.45]:
 				pile(piles, x, side * z, drop)
 	deck.set_meta(ObjectBridges.WIDTH_META, 2.0 * (EDGE - 0.14))
-	HighBridge.add(deck, "BridgeModel", planks, HouseKitCrown.material_for("plank", "95846f"))
-	HighBridge.add(deck, "Weathered", worn, HouseKitCrown.material_for("plank", "7b6c5a"))
-	HighBridge.add(deck, "Piles", piles, HouseKitCrown.material_for("timber", "6b5a48"))
+	HighBridge.add(deck, "BridgeModel", planks, HouseKitCrown.material_for("plank", "95846f", Palette.HOUSE_WALL))
+	HighBridge.add(deck, "Weathered", worn, HouseKitCrown.material_for("plank", "7b6c5a", Palette.HOUSE_WALL))
+	HighBridge.add(deck, "Piles", piles, HouseKitCrown.material_for("timber", "6b5a48", Palette.HOUSE_WALL))
 	if not exits.is_empty():
-		HighBridge.add(deck, "Treads", treads, HouseKitCrown.material_for("oak", "ab9a84"))
-		HighBridge.add(deck, "WornTreads", worn_treads, HouseKitCrown.material_for("oak", "8f7e68"))
+		HighBridge.add(deck, "Treads", treads, HouseKitCrown.material_for("oak", "ab9a84", Palette.HOUSE_WALL))
+		HighBridge.add(deck, "WornTreads", worn_treads, HouseKitCrown.material_for("oak", "8f7e68", Palette.HOUSE_WALL))
 
 static func pile(tool: SurfaceTool, x: float, z: float, drop: float) -> void:
 	box(tool, Vector3(x, -(drop + 0.47) * 0.5, z), Vector3(0.21, drop - 0.47, 0.33))
