@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: ["PERF.177"]
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "seconds of steps 5 and 7 and of the whole bake before and after; the land differs from the last world with the pass only at the points the pass had moved"}
+topic_plan: "self"
+fast_check: "tests/test_bake_recipe.py"
+deep_check: "the small step against the kept bake's pieces, rehearsal bake, next normal bake"
 ---
 
 # BAKE.102 — Step 7 lays the whole land a second time: the pass goes, a small step keeps what it really gives
