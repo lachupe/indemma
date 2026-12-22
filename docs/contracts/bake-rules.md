@@ -37,8 +37,9 @@ last release in `data/world/`. Of the bake before it may read only its own piece
 
 **1.3 One writer.** Exactly one step writes a file or a kind of piece. A wrong result is corrected in the step that writes it, never
 by a later one.
-*Held in part by* `test_step_folders.Declared.test_every_store_kind_has_one_writing_step`,
-`test_piece_store.Store.test_one_owner_a_kind` and the store, all for pieces; for files review. *From* 0472, 0523.
+*Held by* `test_step_folders.Declared.test_every_file_has_one_writing_step` for files,
+`test_step_folders.Declared.test_every_store_kind_has_one_writing_step`, `test_piece_store.Store.test_one_owner_a_kind` and the store for
+pieces. *From* 0472, 0523.
 
 **1.4 Each job once.** No second pass over the same work, no second layout of the same state, no copy of a result under another name.
 If two steps need the same answer, the earlier one writes it and the later one reads it.
@@ -332,18 +333,16 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | Rule | What is wrong today | Ends with |
 |---|---|---|
 | 1.1 | `5` also decides houses and sides, `7p` the last heights of the walks and `7c` the ground field; `7s` also writes the rooms' own land | FEAT.586 |
-| 1.3 1.4 1.5 | Step 7 lays the whole land a second time and writes 44 files of step 5 again, so nobody reads the first ones | BAKE.102 |
-| 1.3 1.5 | `7p`, `7c`, `7k` and `9` write six files of step 5 again, so nobody reads the first ones | FEAT.586 |
 | 1.4 | The layout is laid seven times in one bake: once each in `3l`, `6e`, `6w` and `8s`, three times in `8` | BAKE.119 |
 | 1.4 | Steps from `5` on take the rooms' places from a copy that a Godot tool lays out before the bake (`bake` in `found.json`) | BAKE.133 |
 | 1.4 | Six steps write the whole edge table as text and parse it again; five places parse the whole map only to pair room ids with keys | BAKE.103 |
 | 1.4 | `8f` makes the three small land pictures of `8i` once more | BAKE.104 |
-| 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, and `masses.json` and `unstacked_ups.json` of `7`; `paint_classes.bin` of `7` is opened only to compare its own sum | FEAT.586 |
+| 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, and `masses.json` and `unstacked_ups.json` of `5`; `paint_classes.bin` of `5` is opened only to compare its own sum | FEAT.586 |
 | 1.6 | `8t` builds the rooms in Godot, although no shader draws there | FEAT.586 |
 | 1.7 | `8f` saves its tiles only after all of them are drawn. Whether a cold run still takes longer than five minutes, the next bake tells | PERF.174 |
 | 2.1 4.1 | After a bake that kept its rooms, `8t` watches one of the 91 model parts it uses, so a changed part does not wake it | BAKE.149 |
 | 2.4 | Seven switches are read past the door: `MUME_CUTS`, `MUME_PLANES_IN_PROCESS`, `RING_DEBUG`, `SHAPE_LAND_ONLY`, `SIDE_CLOSURE_LIST`, `BAKE_PIECE_CHECK` and `BAKE_PIECE_WORKERS` | FEAT.586 |
-| 2.5 | Pieces that `7` takes over from `5` (`land_snapshot`, `land_keep.stamp`, `land_keep.surface`) hold a command line with the work folder, lists of what was read, and clocks | BAKE.102 |
+| 2.5 | `land_keep.stamp` and `land_keep.surface` of `5` hold the list of the files that were read when they were made | FEAT.586 |
 | 2.5 | `world.json` and its piece `world_meta` hold the hash of the map and the sum of `found.json` | FEAT.586 |
 | 2.5 | `mountain_block` of `5` holds two clocks, and three pieces of `5` (`solve_regions.land.*.window`) list files that change with the number of workers; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdicts of `7y` and `10` hold such positions and full paths | FEAT.586 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sums of the scripts that made it | BAKE.104 |
@@ -370,7 +369,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 5.4 | Five modules still edit the search path; the test names them | FEAT.586 |
 | 6.1 | Three readers of floors and ground kinds pass over the hand layer | BAKE.147 |
 | 6.2 | 59 of the 77 fields that a room's hand line may carry end the bake without an answer (`open` in `ROOM_FIELD_ANSWERS`) | FIX.832 |
-| 7.2 | `7y` judges the land; the checks of rooms, sides, caves, ways and pictures still run at the end, in step `10`, and so does `water_spikes`, which reads only files of `7` and `7c` | FEAT.709 |
+| 7.2 | `7y` judges the land; the checks of rooms, sides, caves, ways and pictures still run at the end, in step `10`, and so does `water_spikes`, which reads only files of `5` and `7c` | FEAT.709 |
 | 7.5 | 18 counts still stop `7y` when they pass a number, `water_spikes` stops `10`, and one stops `props` | FIX.737 |
 
 ## Decisions behind the rules

@@ -42,9 +42,8 @@ down over the ground, and exits drawn as trodden paths. This is the runtime half
 | `src/shared/world/shaders/road_surface.gdshaderinc` | `road_paint()`: a way drawn as its surface, meeting its land; the paint's routes and the rooms' road_line roads call it |
 | `src/shared/world/shaders/world_surface.gdshaderinc` | The surface's heights for the distant map's tiles and the horizon |
 | `src/runtime/rooms/soil_skirt.gd` | `SoilSkirt`: the curtain of soil under a plate's edge |
-| `data/world/` | Inputs: `world.json`, `height_fine.bin`, `height.bin`, `classes.bin`, `heights.json`, `surface.json`, `water.json`, `ledges.json`, `paint*.bin`, `sea_mask.bin` ([bake-pipeline.md](bake-pipeline.md#outputs-and-their-readers)) |
+| `data/world/` | Inputs: `world.json`, `height_fine.bin`, `height.bin`, `classes.bin`, `heights.json`, `surface.json`, `water.json`, `paint*.bin`, `sea_mask.bin` ([bake-pipeline.md](bake-pipeline.md#outputs-and-their-readers)) |
 | `data/props/ways.json` | The rules that read a way's kind from the rooms' words |
-| `bake/ways/ledge_courses.py` | The ledges' courses planned on stage 1's land (release step 6w), put as `ledge_course` pieces for the bake's notch |
 | `tools/capture_console.gd`, `tools/terrain_faults_probe.gd`, `tools/path_rules_report.gd` | Pictures of the land; the ground audit; what the path rules make of a map |
 
 ## One ground
@@ -124,7 +123,7 @@ shell (`ground_side()`, `show_side()`).
 `WorldSurface` loads `world.json` and its files on the loader thread and makes the textures on the main thread
 (`textures()`). It is laid only under the map it was baked for: most of `world.json`'s anchors must stand at the same
 cells under the same names (`MapBake.fits()`), so a made-up map keeps a flat level. It also reads the ownership mask (`owns()`),
-the water (`load_water()`), the ledges (`load_ledges()`), the massifs and the sea mask. Stage by stage, the files are
+the water (`load_water()`), the massifs and the sea mask. Stage by stage, the files are
 described in [bake-pipeline.md](bake-pipeline.md#outputs-and-their-readers).
 
 `SettledLand` is the layout's land sampler object (`LayoutLand.set_land()`, `use_land()`). It no longer changes heights:
@@ -248,8 +247,7 @@ the land or hanging off it, at a tread or on the shelf between two treads (FIX.1
 no steeper than ground that is no face, never through rock, air or the shelf's own rock (`leg_walks()`). Where the first start of the lanes has no
 such leg they start elsewhere on the face (`starts()`: the other side, along the band, more and shorter lanes), else the way is a ladder ("no course"). At a turn the lower lane stands 1.15 farther out and
 the upper lane's rock ends beside it; away from the turn the lower lane goes back under the upper one, whose underside thins, so that a figure's height (2.0) is free over
-the treads but for the turn itself and the middle of lanes too short for both (`ledge_shelf.py`, its twin `LedgeShelf`, which the drawn section reads). Release step 6w still puts the courses of stage 1's land as `ledge_course` pieces (`bake/ways/ledge_courses.py`), which the
-world bake notches and ships as `ledges.json`; no way reads them. A ladder on the land stands in stages against each face (`land_stages()`). `GroundWayBuilder` builds the
+the treads but for the turn itself and the middle of lanes too short for both (`ledge_shelf.py`, its twin `LedgeShelf`, which the drawn section reads). No land is cut for a ledge (BAKE.102). A ladder on the land stands in stages against each face (`land_stages()`). `GroundWayBuilder` builds the
 piece in the drawing room's `Ground`, the room at the pair's lower end (`drawer()`). A figure walks
 the profile, or a ledge's foot leg, lanes and top leg (`WayShape.walked()`); only a ledge carries a course and legs (`as_piece()`).
 
