@@ -336,6 +336,38 @@ class Stages(Folder):
         self.write("c.json", {"n": 0})
         self.assertEqual([row["ok"] for row in self.release()[0]], [True, False, True])
 
+    def test_a_found_layer_stamped_anew_keeps_the_lands_verdicts_and_a_moved_view_fails_them(self):
+        """The runner wakes a verify by the found layer's view, so its verdicts may hold no more of the file than that."""
+        from bake.shared import found_layer
+        path = os.path.join(self.tmp, "data", "overlays", "found.json")
+        os.makedirs(os.path.dirname(path))
+        doc = {"found": {"time": "one"}, "bake": {"n": 1}}
+
+        def write():
+            with open(path, "w") as handle:
+                json.dump(doc, handle)
+
+        def judge(judged):
+            with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
+                pieces = (checks_module.Judged if judged else checks_module.Verdicts)(store=store, stage="land")
+                pieces.folder = os.path.abspath(self.folder)
+                records = []
+                with redirect_stdout(io.StringIO()):
+                    pieces.run("letters", lambda: records.append({"check": "letters", "ok": bool(os.path.getsize(path) and found_layer.load(path)), "count": 0, "line": ""}), records)
+                pieces.done()
+            return [row["ok"] for row in records]
+        write()
+        self.assertEqual(judge(False), [True])
+        view = found_layer.sum_of(path)
+        doc["found"]["time"] = "another, longer"
+        write()
+        self.assertEqual(found_layer.sum_of(path), view)
+        self.assertEqual(judge(True), [True])
+        doc["bake"]["n"] = 2
+        write()
+        self.assertNotEqual(found_layer.sum_of(path), view)
+        self.assertEqual(judge(True), [False])
+
     def test_a_failed_land_verdict_fails_the_release_too(self):
         self.write("a.json", {"n": 60})
         land, _pieces = self.staged("land", self.LAND_CHECKS)

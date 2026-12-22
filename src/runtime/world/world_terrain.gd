@@ -49,6 +49,7 @@ var _grid: bool = false
 var _grid_soft: bool = false
 var _water_handed: int = -1
 var land_bake: Node = null
+var materials_unseen: Callable
 var far_levels: FarLevelsWindow = null
 var _far_bound: String = ""
 var land_detail: String = ""
