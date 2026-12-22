@@ -156,8 +156,11 @@ modules declaring `# reads: world`. With no bake the gate runs once.
 
 **The rehearsal bake.** When a bake follows, the preflight also runs `python3 tools/rehearsal.py`: the release's own steps, by
 their own runner, on a made-up map of a few rooms in a scratch folder that alone can be written. It runs four times: from nothing,
-once more with nothing changed, with an edited map on the kept store, and the edited map from nothing. A step that stops, that makes something with nothing
-changed, or that gives another result than the run from nothing fails it, by the step's name. `LEFT_OUT` in that file names the steps it cannot
+once more with nothing changed, with an edited map on the kept store, and the edited map from nothing (with two workers, the others with one).
+A step that stops, breaks its folder rule, hangs or makes nothing fails it (exit 1), by the step's name. A step that makes something with nothing
+changed, or that gives another result than the run from nothing, is a difference (exit 4): the preflight warns of it and passes. The folder of a
+rehearsal that did not pass is kept in `<storage>/rehearsal` (the newest only) and its path printed; `verdict` and `one` look at it again. A pass is remembered
+by the sums of all it copies or runs, so an unchanged tree says "passed before" (`--fresh` runs it all the same). `LEFT_OUT` in that file names the steps it cannot
 run and why (a new step is rehearsed unless it stands there); `KNOWN` names the differences the steps still have, each a fault to mend in its step.
 
 ## run_all.sh tiers
