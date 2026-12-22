@@ -889,6 +889,7 @@
     "bake.planes.side_angle",
     "bake.planes.side_kinds",
     "bake.planes.sites",
+    "bake.planes.stage_folder",
     "bake.planes.walked_surface",
     "bake.planes.word_cliffs"
    ],

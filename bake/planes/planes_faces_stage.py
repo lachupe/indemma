@@ -33,6 +33,7 @@ import zlib
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 from bake.planes import abrupt_face, footprint_levels
+from bake.planes.stage_folder import StageFolder
 from bake.surface import surface_plates
 from bake.surface import surface_bake as sb
 from bake.water import marsh as marsh_rule
@@ -43,7 +44,7 @@ from bake.side_plan import closed_sides, side_hand, side_record  # noqa: E402
 from bake import shape_checks  # noqa: E402
 from bake.shared import code_ran, paths as store_paths  # noqa: E402
 from bake.shared.land_samples import load_fine  # noqa: E402
-from bake.shared.world_io import WorldFolder, as_folder  # noqa: E402
+from bake.shared.world_io import as_folder  # noqa: E402
 from bake.shared.common import durations_line, env, is_deck  # noqa: E402
 
 MISTY_BLOCK = (400, 505, -180, -20)   # the block the user looked at (2026-10-19/20): R1, R2, the High and Lower Pass
@@ -695,9 +696,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     say("planes and faces:" + durations_line(
         "planes tiles, steps summed over %d tiles (seconds in the tiles' processes)" % len(tile_clocks), steps, solve_total))
     pf.flush_world(pc.keep)
-    # the passes after the tiles read and write the world through one held folder (bake/shared/world_io.py, BAKE.3): each pass reads what the
-    # pass before it wrote, and every file is written to the disk once, at the end (folder.flush())
-    folder = WorldFolder(world, held=True)
+    folder = StageFolder(world)
     lap("tiles")
     from bake.shared import snapshots
     snapshots.probe_world("planes.tiles", folder, "the tiles solved, before the massifs")
