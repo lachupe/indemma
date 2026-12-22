@@ -2,7 +2,7 @@
 id: "BAKE.160"
 kind: "bake"
 status: "open"
-priority: "P2"
+priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
