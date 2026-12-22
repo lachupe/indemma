@@ -20,7 +20,8 @@ from bake.layout import baked_layout, room_rows, transform_layout  # noqa: E402
 from bake.layout_py import layout_load, map_layout, overlay_load, space_rules_load  # noqa: E402
 from bake.layout_rooms import solve  # noqa: E402
 from bake.room_rules.room_facts.overlay import Overlay  # noqa: E402
-from bake.shared import overlay_defaults, paths, store as piece_store  # noqa: E402
+from bake.shared import overlay_defaults, paths  # noqa: E402
+from bake.shared import store as piece_store  # noqa: E402
 from bake.tools import layout_pieces  # noqa: E402
 from bake.verification import checks  # noqa: E402
 from bake.ways import land_ways, placed_ways  # noqa: E402
@@ -133,7 +134,7 @@ class AMoveInTheHandLayer(unittest.TestCase):
         moved = {"rooms": {"mume:105": {"local": {"space": CAVE, "at": [22, 0, -1]}}}}
         with tempfile.TemporaryDirectory() as folder:
             still, hand = (Small(os.path.join(folder, name), hand=said).by_both_paths() for name, said in (("still", None), ("hand", moved)))
-        for before, after in zip(still, hand):
+        for before, after in zip(still, hand, strict=True):
             self.assertEqual(place_of(after.state.layout, "5"), (22, 0, -1))
             self.assertNotEqual(place_of(before.state.layout, "5"), place_of(after.state.layout, "5"))
             self.assertEqual(place_of(before.state.layout, "4"), place_of(after.state.layout, "4"))
