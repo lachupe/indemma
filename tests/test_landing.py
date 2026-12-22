@@ -547,7 +547,6 @@ class LandShTest(LandBase):
         self.assertIn("`wall`", text)
 
     def lists_seed(self):
-        import facts
         base = self.worktree("lists-base")
         for name in ("a", "b", "c", "d"):
             (base / f"src/{name}.gd").parent.mkdir(parents=True, exist_ok=True)
