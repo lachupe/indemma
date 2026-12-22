@@ -1,0 +1,8 @@
+{
+ "model": "deepseek-v4.1-flash",
+ "effort": "low",
+ "max_tokens": 16000,
+ "date": "2026-12-22",
+ "checked_by": "House kit",
+ "note": "land reading lc-3 corrections for FEAT.733 (sides and form only), read by a DeepSeek runner and checked by House kit on 2026-12-22; merged last over the 2026-11-15 outdoor and indoor runs; tools/readings_land.py merge"
+}
