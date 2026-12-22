@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Big Stabilization"
 verification: {"visual": "110713 shows a short ladder at the pier's water end reaching into the water"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/test_ground_ways.py PierWays"
 deep_check: "a picture of 110713 after the bake with the pier edit"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+stage: "handed-over"
+branch: "fix/1353-pier-over-water-1222@5be167571e"
+worktree: "mume3d-f1353"
+stage_note: "second commit of FIX.1353's branch; Godot smokes and the bake to run"
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1353", "branch": "fix/1353-pier-over-water-1222@5be167571e", "started": "2026-12-22T02:40:46Z"}
 ---
 
 # FIX.1426 — A deck less than 1.0 over its water gets a short ladder reaching into the water, not only an arrow
