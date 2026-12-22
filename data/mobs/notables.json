@@ -2189,7 +2189,6 @@
 				"troll infant"
 			],
 			"role": "notable",
-			"title": "Troll infant",
 			"archetype": "troll",
 			"height": 1.2,
 			"evidence": "Room line: 'A troll infant is here, baring its teeth and snarling.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2199,7 +2198,6 @@
 				"small troll"
 			],
 			"role": "notable",
-			"title": "Small troll",
 			"archetype": "troll",
 			"height": 1.9,
 			"evidence": "Room line: 'A small troll is here, scavenging for something edible.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2209,7 +2207,6 @@
 				"young cave troll"
 			],
 			"role": "notable",
-			"title": "Young cave troll",
 			"archetype": "troll",
 			"height": 1.9,
 			"evidence": "Room line: 'A young cave troll is here, staying close to his mother.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2219,7 +2216,6 @@
 				"small, mean earth troll"
 			],
 			"role": "notable",
-			"title": "Earth troll",
 			"archetype": "troll",
 			"height": 1.95,
 			"evidence": "Room line: 'A small, mean earth troll is standing here, thinking of something hideous.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2229,7 +2225,6 @@
 				"troll bitch"
 			],
 			"role": "notable",
-			"title": "Troll bitch",
 			"archetype": "troll",
 			"height": 2.25,
 			"evidence": "Room line: 'A troll bitch sits on the cave floor, engrossed with a square rock.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2239,7 +2234,6 @@
 				"troll mother"
 			],
 			"role": "notable",
-			"title": "Troll mother",
 			"archetype": "troll",
 			"height": 2.25,
 			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2249,7 +2243,6 @@
 				"squat and filthy troll"
 			],
 			"role": "notable",
-			"title": "Filthy troll",
 			"archetype": "troll",
 			"height": 2.3,
 			"evidence": "Room line: 'A squat and filthy troll lurks in the darkness.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2259,7 +2252,6 @@
 				"reeking, boil infested troll"
 			],
 			"role": "notable",
-			"title": "Reeking troll",
 			"archetype": "troll",
 			"height": 2.3,
 			"evidence": "Room line: 'A reeking, boil infested troll stares madly at you.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2269,7 +2261,6 @@
 				"misshapen troll"
 			],
 			"role": "notable",
-			"title": "Misshapen troll",
 			"archetype": "troll",
 			"height": 2.3,
 			"evidence": "Room line: 'A misshapen troll stands here, stooped over on his twisted legs.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2279,7 +2270,6 @@
 				"green-skinned hill troll"
 			],
 			"role": "notable",
-			"title": "Hill troll",
 			"archetype": "troll",
 			"height": 2.5,
 			"evidence": "Room line: 'A green-skinned hill troll is pacing around with a nervous zeal.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2289,7 +2279,6 @@
 				"grimy hill troll"
 			],
 			"role": "notable",
-			"title": "Hill troll",
 			"archetype": "troll",
 			"height": 2.55,
 			"evidence": "Room line: 'A grimy hill troll stands in a corner snickering to himself.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2299,7 +2288,6 @@
 				"strong hill troll"
 			],
 			"role": "notable",
-			"title": "Hill troll",
 			"archetype": "troll",
 			"height": 2.6,
 			"evidence": "Room line: 'A strong hill troll is standing here, his hide covered in large scales.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2309,7 +2297,6 @@
 				"dreadful hill troll"
 			],
 			"role": "notable",
-			"title": "Hill troll",
 			"archetype": "troll",
 			"height": 2.6,
 			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2319,7 +2306,6 @@
 				"dreadful warty hill troll"
 			],
 			"role": "notable",
-			"title": "Warty hill troll",
 			"archetype": "troll",
 			"height": 2.6,
 			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2329,7 +2315,6 @@
 				"massive hill troll"
 			],
 			"role": "notable",
-			"title": "Massive troll",
 			"archetype": "troll",
 			"height": 2.8,
 			"evidence": "Room line: 'A massive hill troll is here, sniffing the air for the scent of enemies.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2339,7 +2324,6 @@
 				"large troll"
 			],
 			"role": "notable",
-			"title": "Large troll",
 			"archetype": "troll",
 			"height": 2.8,
 			"evidence": "Room line: 'A large troll stands half-hidden in the shadows.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2349,7 +2333,6 @@
 				"olog-hai troll"
 			],
 			"role": "notable",
-			"title": "olog-hai troll",
 			"archetype": "troll",
 			"height": 2.6,
 			"evidence": "Room line: 'An olog-hai troll is here, watching the tunnel entrance.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2359,7 +2342,6 @@
 				"strong, heavy-set goblin"
 			],
 			"role": "notable",
-			"title": "Heavy goblin",
 			"archetype": "goblin",
 			"height": 1.4,
 			"evidence": "Room line: 'A strong, heavy-set goblin glares blankly ahead.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2369,7 +2351,6 @@
 				"goblin warrior"
 			],
 			"role": "notable",
-			"title": "Goblin warrior",
 			"archetype": "goblin",
 			"height": 1.45,
 			"evidence": "Room line: 'A goblin warrior is threatening to start a fight here.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2379,7 +2360,6 @@
 				"goblin raider"
 			],
 			"role": "notable",
-			"title": "Goblin raider",
 			"archetype": "goblin",
 			"height": 1.45,
 			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2389,7 +2369,6 @@
 				"bulky goblin warrior"
 			],
 			"role": "notable",
-			"title": "Goblin warrior",
 			"archetype": "goblin",
 			"height": 1.5,
 			"evidence": "Room line: 'A bulky goblin warrior, elite and imposing, is standing guard.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2399,7 +2378,6 @@
 				"rigorous goblin patrol-leader"
 			],
 			"role": "notable",
-			"title": "Goblin leader",
 			"archetype": "goblin",
 			"height": 1.5,
 			"evidence": "Room line: 'A rigorous goblin patrol-leader is here, looking for enemies.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2409,7 +2387,6 @@
 				"vehement goblin chieftain"
 			],
 			"role": "notable",
-			"title": "Goblin chieftain",
 			"archetype": "goblin",
 			"height": 1.6,
 			"evidence": "Room line: 'The vehement goblin chieftain is here, with a sneering look upon his face.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2419,7 +2396,6 @@
 				"huge fierce goblin"
 			],
 			"role": "notable",
-			"title": "Fierce goblin",
 			"archetype": "goblin",
 			"height": 1.7,
 			"evidence": "Room line: 'A huge fierce goblin is here, dark as evil itself.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2429,7 +2405,6 @@
 				"gaunt, filthy orc"
 			],
 			"role": "notable",
-			"title": "Gaunt orc",
 			"archetype": "orc",
 			"height": 1.45,
 			"evidence": "Room line: 'A gaunt, filthy orc is here, looking around him with insane eyes.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2439,7 +2414,6 @@
 				"wiry and furtive-looking orc"
 			],
 			"role": "notable",
-			"title": "Wiry orc",
 			"archetype": "orc",
 			"height": 1.4,
 			"evidence": "Room line: 'A wiry and furtive-looking orc crouches here, eyeing your belongings.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2449,7 +2423,6 @@
 				"bald orc"
 			],
 			"role": "notable",
-			"title": "Bald orc",
 			"archetype": "orc",
 			"height": 1.45,
 			"evidence": "Room line: 'A bald orc is standing here, silent and focused.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2459,7 +2432,6 @@
 				"soot-covered orc"
 			],
 			"role": "notable",
-			"title": "Sooty orc",
 			"archetype": "orc",
 			"height": 1.45,
 			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2469,7 +2441,6 @@
 				"foul malformed orc"
 			],
 			"role": "notable",
-			"title": "Malformed orc",
 			"archetype": "orc",
 			"height": 1.45,
 			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2479,7 +2450,6 @@
 				"orkish cook"
 			],
 			"role": "notable",
-			"title": "Orkish cook",
 			"archetype": "orc",
 			"height": 1.45,
 			"evidence": "Room line: 'An orkish cook is trying to sell old food here.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2489,7 +2459,6 @@
 				"orkish undertaker"
 			],
 			"role": "notable",
-			"title": "Undertaker",
 			"archetype": "orc",
 			"height": 1.45,
 			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2499,7 +2468,6 @@
 				"uruk-tarkhnarb slave"
 			],
 			"role": "notable",
-			"title": "Slave",
 			"archetype": "uruk",
 			"height": 1.5,
 			"evidence": "Room line: 'An Uruk-tarkhnarb slave is standing here.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2509,7 +2477,6 @@
 				"small suspicious orc"
 			],
 			"role": "notable",
-			"title": "Suspicious orc",
 			"archetype": "orc",
 			"height": 1.35,
 			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2519,7 +2486,6 @@
 				"squat orkish female"
 			],
 			"role": "notable",
-			"title": "Orkish female",
 			"archetype": "orc",
 			"height": 1.45,
 			"evidence": "Room line: 'A squat orkish female glares and spits curses at you.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2529,7 +2495,6 @@
 				"orkish nurse"
 			],
 			"role": "notable",
-			"title": "Orkish nurse",
 			"archetype": "orc",
 			"height": 1.5,
 			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2539,7 +2504,6 @@
 				"deft durbuk-hai slinger"
 			],
 			"role": "notable",
-			"title": "Slinger",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Room line: 'A deft Durbuk-hai slinger lurks in the shadows.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2549,7 +2513,6 @@
 				"morgundul orc"
 			],
 			"role": "notable",
-			"title": "Morgundul orc",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Room line: 'A Morgundul orc snarls about here, looking for a fight.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2559,7 +2522,6 @@
 				"morgundul orc guard"
 			],
 			"role": "notable",
-			"title": "Morgundul guard",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Room line: 'A Morgundul orc guard is sleeping here.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2569,7 +2531,6 @@
 				"orc soldier of the ohurk-uai"
 			],
 			"role": "notable",
-			"title": "Ohurk-uai orc",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Room line: 'An orc soldier of the Ohurk-uai is here, patrolling the area.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2579,7 +2540,6 @@
 				"morgundul wolf-rider"
 			],
 			"role": "notable",
-			"title": "Wolf-rider",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Room line: 'A Morgundul wolf-rider, wielding a lance, is here, riding a brown wolf.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2589,7 +2549,6 @@
 				"orkish wolf-rider"
 			],
 			"role": "notable",
-			"title": "Wolf-rider",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Room line: 'An orkish wolf-rider is here, riding a brown wolf.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2599,7 +2558,6 @@
 				"ohurk-uai warg-rider"
 			],
 			"role": "notable",
-			"title": "Warg-rider",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2610,7 +2568,6 @@
 				"orkish warg-rider on a hungry warg"
 			],
 			"role": "notable",
-			"title": "Warg-rider",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2620,7 +2577,6 @@
 				"warrior of the urughash"
 			],
 			"role": "notable",
-			"title": "Urughash warrior",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Room line: 'A warrior of the Urughash is here, guarding the gates.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2630,7 +2586,6 @@
 				"orkish warrior of the tarkhnarb tribe"
 			],
 			"role": "notable",
-			"title": "Tarkhnarb orc",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Room line: 'An orkish warrior of the Tarkhnarb tribe stands guard here.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2640,7 +2595,6 @@
 				"bedraggled orkish warrior of the morruhk"
 			],
 			"role": "notable",
-			"title": "Morruhk warrior",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Room line: 'A bedraggled orkish warrior of the Morruhk is here, looking miserable.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2650,7 +2604,6 @@
 				"strong, tall orc-guard"
 			],
 			"role": "notable",
-			"title": "Orc-guard",
 			"archetype": "orc",
 			"height": 1.7,
 			"evidence": "Room line: 'A strong, tall orc-guard is looking for enemies here.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2660,7 +2613,6 @@
 				"harsh orkish veteran"
 			],
 			"role": "notable",
-			"title": "Orkish veteran",
 			"archetype": "orc",
 			"height": 1.65,
 			"evidence": "Room line: 'A harsh orkish veteran is here, heavily scarred but ready to fight.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2670,7 +2622,6 @@
 				"veteran of the durbuk-hai"
 			],
 			"role": "notable",
-			"title": "Veteran",
 			"archetype": "orc",
 			"height": 1.65,
 			"evidence": "Room line: 'A veteran of the Durbuk-hai watches the area, alert and poised for combat.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2680,7 +2631,6 @@
 				"heavily scarred orc"
 			],
 			"role": "notable",
-			"title": "Scarred orc",
 			"archetype": "orc",
 			"height": 1.65,
 			"evidence": "Room line: 'A heavily scarred orc is standing here.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2690,7 +2640,6 @@
 				"strong orc"
 			],
 			"role": "notable",
-			"title": "Strong orc",
 			"archetype": "orc",
 			"height": 1.65,
 			"evidence": "Room line: 'A strong orc is sneaking around here, trying to hide.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2700,7 +2649,6 @@
 				"brutish, grim-faced orc warrior"
 			],
 			"role": "notable",
-			"title": "Orc warrior",
 			"archetype": "orc",
 			"height": 1.65,
 			"evidence": "Room line: 'A brutish, grim-faced orc warrior stands here with a sneer on his face.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2710,7 +2658,6 @@
 				"lithe, devious-looking durbuk-hai shaman"
 			],
 			"role": "notable",
-			"title": "Shaman",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Room line: 'A lithe, devious-looking Durbuk-hai shaman is standing here.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2720,7 +2667,6 @@
 				"cunning durbuk-hai shaman"
 			],
 			"role": "notable",
-			"title": "Shaman",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Room line: 'A cunning Durbuk-hai shaman is here performing a gruesome ritual with bloody entrails.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2730,7 +2676,6 @@
 				"skull-clad shaman of the ohurk-uai"
 			],
 			"role": "notable",
-			"title": "Shaman",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Room line: 'A skull-clad shaman of the Ohurk-uai is here, chanting some evil incantations.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2740,7 +2685,6 @@
 				"brolg, shaman of the ohurk-uai"
 			],
 			"role": "notable",
-			"title": "Brolg",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2750,7 +2694,6 @@
 				"orc shaman"
 			],
 			"role": "notable",
-			"title": "Orc shaman",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2760,7 +2703,6 @@
 				"orkish shaman of obvious power"
 			],
 			"role": "notable",
-			"title": "Orkish shaman",
 			"archetype": "orc",
 			"height": 1.65,
 			"evidence": "Room line: 'An orkish shaman of obvious power stands here, confident and grim.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2770,7 +2712,6 @@
 				"cruel orkish captain"
 			],
 			"role": "notable",
-			"title": "Orkish captain",
 			"archetype": "orc",
 			"height": 1.7,
 			"evidence": "Room line: 'A cruel orkish captain is sleeping here.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2780,7 +2721,6 @@
 				"orkish captain"
 			],
 			"role": "notable",
-			"title": "Orkish captain",
 			"archetype": "orc",
 			"height": 1.7,
 			"evidence": "Room line: 'An orkish captain is here, gleefully whipping his troops into obedience.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2790,7 +2730,6 @@
 				"blistered commander of the durbuk-hai"
 			],
 			"role": "notable",
-			"title": "Commander",
 			"archetype": "orc",
 			"height": 1.7,
 			"evidence": "Room line: 'A blistered commander of the Durbuk-hai glares about him with intense hatred.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2800,7 +2739,6 @@
 				"bulky orc commander"
 			],
 			"role": "notable",
-			"title": "Orc commander",
 			"archetype": "orc",
 			"height": 1.7,
 			"evidence": "Room line: 'A bulky orc commander stands here with a sinister look on his face.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2819,7 +2757,6 @@
 				"orc patrol-leader of the ohurk-uai"
 			],
 			"role": "notable",
-			"title": "Patrol-leader",
 			"archetype": "orc",
 			"height": 1.7,
 			"evidence": "Room line: 'A orc patrol-leader of the Ohurk-uai is looking for enemies here.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2829,7 +2766,6 @@
 				"ohurk-uai orc chief"
 			],
 			"role": "notable",
-			"title": "Ohurk-uai chief",
 			"archetype": "orc",
 			"height": 1.7,
 			"evidence": "Room line: 'The Ohurk-uai orc chief is here, leading his tribe.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2839,7 +2775,6 @@
 				"orc blacksmith"
 			],
 			"role": "notable",
-			"title": "Orc blacksmith",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2849,7 +2784,6 @@
 				"grachalg the uruk-hai smith"
 			],
 			"role": "notable",
-			"title": "Grachalg",
 			"archetype": "uruk",
 			"height": 1.75,
 			"evidence": "Room line: 'Grachalg the Uruk-hai smith stands here, working his forge.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2859,7 +2793,6 @@
 				"malicious orc torturer"
 			],
 			"role": "notable",
-			"title": "Torturer",
 			"archetype": "orc",
 			"height": 1.55,
 			"evidence": "Room line: 'A malicious orc torturer is limping around the room.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2869,7 +2802,6 @@
 				"great black orc"
 			],
 			"role": "notable",
-			"title": "Great black orc",
 			"archetype": "orc",
 			"height": 1.85,
 			"evidence": "Room line: 'A great black orc stands here, eager for combat.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2879,7 +2811,6 @@
 				"hardened orkish bodyguard"
 			],
 			"role": "notable",
-			"title": "Bodyguard",
 			"archetype": "orc",
 			"height": 1.85,
 			"evidence": "Room line: 'A hardened orkish bodyguard is here, watching the entrance.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2889,7 +2820,6 @@
 				"uruk-hai"
 			],
 			"role": "notable",
-			"title": "Uruk-hai",
 			"archetype": "uruk",
 			"height": 1.8,
 			"evidence": "Room line: 'An uruk-hai is here, growling to himself.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2917,7 +2847,6 @@
 				"orc of the uruk-moragog"
 			],
 			"role": "notable",
-			"title": "Moragog orc",
 			"archetype": "uruk",
 			"height": 1.85,
 			"evidence": "Room line: 'An orc of the Uruk-moragog stands in the gloom.' Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
@@ -2936,7 +2865,6 @@
 				"blood-drenched commander of the uruk-moragog"
 			],
 			"role": "notable",
-			"title": "Commander",
 			"archetype": "uruk",
 			"height": 1.95,
 			"evidence": "Seen by name (data/mobs/room_mobs.json); no room line on record. Drawn by its rank among the orcs, goblins and trolls (FEAT.662)."
