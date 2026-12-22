@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Laptop trees"
 verification: {"scenario": "On every Small props setting a drawn bush changes level at its stated height in pixels, and on Balanced and Full where it did before"}
 topic_plan: "self"
 fast_check: "far_levels_smoke"
 deep_check: "cover_plan_smoke"
+implementers: ["Laptop trees"]
+stage: "in-progress"
+branch: "fix/1500-bush-switch-1222"
+worktree: "mume3d-laptoptrees"
+assignment: {"session": "Laptop trees", "name": "Laptop trees", "machine": "archalpha", "worktree": "mume3d-laptoptrees", "branch": "fix/1500-bush-switch-1222", "started": "2026-12-22T10:55:16Z"}
 ---
 
 # FIX.1500 — Laptop setting: drawn bushes fall to their coarsest shape about 8 m away, with huge flat leaves
