@@ -67,3 +67,7 @@ Not fixed, no product code changed; plan: plans/FIX.1289-hut-patch.md in the sta
 ## Pictures 2026-12-22
 
 Nine settled pictures of main f8f05de054 (<storage>/topics/stabilize-1221/shots/FIX.1289/sheet-retakes.jpg): no dark square round any hut from 13228 and 13230, east side included; 13964 clean too. The patch under the Dwaling house is another cause: FIX.1410. Left: the smoke's Godot run and the user's acceptance.
+
+## The user's answer 2026-12-22
+
+Asked with shots/FIX.1289/sheet-retakes.jpg (main f8f05de054): is the ground in the hut villages right now? The user: "3 looks good". Accepted. Left: the smoke's Godot run and its landing.
