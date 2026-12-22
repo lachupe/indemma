@@ -68,3 +68,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Handoff 2026-12-22
+
+Built on fix/1389-pillar-place-words-1222 @ 5d55a34750, no bake input touched. The cause is proved, no longer only read: a Python port of read() over all rooms gives 2088 'centre' from the sun's clause; now it gives no place and the pillars stand at the quarter points. read() has no Python twin. Correction: 2088 has no hand row on main or found under its keys on the map-edit package branch, so none has to be removed. More than one room is touched: 21 rooms' things can draw differently (5 rooms of columns), listed and judged in <storage>/topics/stabilize-1221/plans3/FIX.1389.md. A fact row prop.arrangement is added. Not run: tests/props_smoke.gd (the made-up cases are in check_columns), the script itself in Godot, pictures of 2088, 17950 and 1637.
