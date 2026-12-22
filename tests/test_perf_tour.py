@@ -64,6 +64,43 @@ class PerfTourTable(unittest.TestCase):
             self.assertEqual(perf_tour.add(args), 1)
         self.assertFalse(os.path.exists(self.table))
 
+    def add_warm(self, label: str, warm: str, caches: str) -> tuple[int, str]:
+        path = os.path.join(self.dir.name, label + ".txt")
+        with open(path, "w") as file:
+            file.write(run_text(label, [20.0]) + "TOUR_WARM %s %s\n" % (label, warm))
+        args = SimpleNamespace(run=path, commit="c", machine="m", mode="gpu", preset="laptop", caches=caches,
+                               method="mobile", display="cage", table=self.table)
+        err = io.StringIO()
+        with redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            code = perf_tour.add(args)
+        return code, err.getvalue()
+
+    def test_a_draw_compile_in_play_is_red_in_every_tour(self) -> None:
+        for caches in ("cold", "warm"):
+            code, err = self.add_warm("draw-" + caches, "draw=2 draw_long=1 draw_ms=180 surface=0 surface_long=0 surface_ms=0 canvas=0 unheld=0", caches)
+            self.assertEqual(code, 1)
+            self.assertIn("DRAW", err)
+            self.assertIn(": 2,", err)
+            self.assertIn("180 ms", err)
+        self.assertFalse(os.path.exists(self.table))
+
+    def test_the_warm_tour_is_red_on_long_surface_or_unheld_kinds(self) -> None:
+        code, err = self.add_warm("surface", "draw=0 draw_long=0 draw_ms=0 surface=5 surface_long=3 surface_ms=64 canvas=4 unheld=0", "warm")
+        self.assertEqual(code, 1)
+        self.assertIn("SURFACE", err)
+        self.assertIn(": 3,", err)
+        self.assertIn("64 ms", err)
+        code, err = self.add_warm("unheld", "draw=0 draw_long=0 draw_ms=0 surface=0 surface_long=0 surface_ms=0 canvas=0 unheld=2", "warm")
+        self.assertEqual(code, 1)
+        self.assertIn("not held: 2", err)
+        self.assertFalse(os.path.exists(self.table))
+
+    def test_short_surface_frames_canvas_and_a_cold_tour_stay_green(self) -> None:
+        code, _ = self.add_warm("short", "draw=0 draw_long=0 draw_ms=0 surface=5 surface_long=0 surface_ms=12 canvas=4 unheld=0", "warm")
+        self.assertEqual(code, 0)
+        code, _ = self.add_warm("cold", "draw=0 draw_long=0 draw_ms=0 surface=5 surface_long=3 surface_ms=64 canvas=0 unheld=2", "cold")
+        self.assertEqual(code, 0)
+
     def test_one_row_a_leg_and_the_total(self) -> None:
         self.add("PERF.9-before", [20, 20, 20, 20, 20], "aaa")
         rows = perf_tour.rows(perf_tour.Path(self.table))

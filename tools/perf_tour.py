@@ -56,6 +56,20 @@ def stamp_words(lines: list[str]) -> str:
     return "%s ac=%s" % (">".join(temps), ac)
 
 
+def warm_red(found: list[dict[str, str]], release: bool) -> list[str]:
+    red = []
+    for fields in found:
+        draw, surface_long, unheld = (int(fields.get(word, "0")) for word in ("draw", "surface_long", "unheld"))
+        if draw:
+            red.append("DRAW pipelines compiled in play: %d, the longest frame %s ms" % (draw, fields.get("draw_ms", "?")))
+        if release and surface_long:
+            red.append("SURFACE pipelines no waiting piece explains in long frames: %d, the longest frame %s ms"
+                       % (surface_long, fields.get("surface_ms", "?")))
+        if release and unheld:
+            red.append("kinds drawn but not held: %d" % unheld)
+    return red
+
+
 def add(args: argparse.Namespace) -> int:
     lines = Path(args.run).read_text().splitlines()
     tours = [parse_line(line) for line in lines if line.startswith("TOUR ") and "leg=" in line and "rooms=" in line]
@@ -67,6 +81,11 @@ def add(args: argparse.Namespace) -> int:
     if late:
         print("perf_tour.py: %s read %d model files after Play opened; the Loading step's list misses them (ADR 0404)"
               % (args.run, late), file=sys.stderr)
+        return 1
+    red = warm_red([parse_line(line) for line in lines if line.startswith("TOUR_WARM ")], args.caches == "warm")
+    for line in red:
+        print("perf_tour.py: %s %s" % (args.run, line), file=sys.stderr)
+    if red:
         return 1
     table = Path(args.table)
     table.parent.mkdir(parents=True, exist_ok=True)

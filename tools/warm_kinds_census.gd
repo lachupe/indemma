@@ -390,6 +390,6 @@ func shader_files_unheld(under: String = ShaderCatalogue.UNDER) -> PackedStringA
 func shader_files_unwarmed(under: String = ShaderCatalogue.UNDER) -> PackedStringArray:
 	var files: PackedStringArray = []
 	for path: String in ShaderCatalogue.not_spatial(under):
-		if not warmed.has(path):
+		if not warmed.has(path) and not WarmFirst.covers(path):
 			files.append(path)
 	return files

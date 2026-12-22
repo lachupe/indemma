@@ -1,0 +1,157 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const Census = preload("res://tools/warm_kinds_census.gd")
+const FIXTURE: String = "user://warm_counter_fixture"
+const LONG_MS: float = 40.0
+const SHORT_MS: float = 10.0
+
+var failed: bool = false
+
+
+func _initialize() -> void:
+	run.call_deferred()
+
+
+func run() -> void:
+	var budget := FrameBudget.new()
+	var shared_before: FrameBudget = FrameBudget.shared()
+	if shared_before != null:
+		shared_before.unshare()
+	budget.share()
+	draw_after_the_start(budget)
+	surface_with_and_without_a_piece(budget)
+	canvas_counted_not_red()
+	budget.unshare()
+	if shared_before != null:
+		shared_before.share()
+	canvas_list_covers_the_catalogue()
+	canvas_list_on_a_tree()
+	sticky_views()
+	print("warm_counter_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
+	end_test(1 if failed else 0)
+
+
+func started() -> ShaderWarmup:
+	var warm := ShaderWarmup.new()
+	warm.play.start()
+	warm._frame = 100
+	return warm
+
+
+func rise(draw: int, surface: int, canvas: int) -> Dictionary[String, int]:
+	return {"draw": draw, "surface": surface, "canvas": canvas}
+
+
+func draw_after_the_start(budget: FrameBudget) -> void:
+	var warm := started()
+	var piece := MeshInstance3D.new()
+	warm._node_added(piece)
+	var lines: PackedStringArray = warm.count_play(rise(1, 0, 0), LONG_MS)
+	check(lines.size() == 1 and lines[0].contains("DRAW") and lines[0].contains("freeze"),
+		"a DRAW compile after the start is logged as a freeze in a long frame, even with a piece waiting: %s" % [lines])
+	lines = warm.count_play(rise(2, 0, 0), SHORT_MS)
+	check(lines.size() == 1 and lines[0].contains("warn"), "a DRAW compile in a short frame is logged as a warn: %s" % [lines])
+	check_eq(warm.play.counts["draw"], 3, "every DRAW compile after the start is counted")
+	check_eq(warm.play.counts["draw_long"], 1, "only those of a long frame count as long")
+	check_eq(budget.tallies.get(&"play_draw", -1), 3, "the DRAW count is tallied for the frame budget")
+	check(warm.play.words().contains("draw=3 draw_long=1"), "the tour's words carry the DRAW counts: %s" % warm.play.words())
+	piece.free()
+	warm.free()
+
+
+func surface_with_and_without_a_piece(budget: FrameBudget) -> void:
+	var warm := started()
+	var piece := MeshInstance3D.new()
+	warm._node_added(piece)
+	check(warm.count_play(rise(0, 4, 0), LONG_MS).is_empty() and warm.play.counts["surface"] == 0,
+		"a SURFACE rise a waiting piece explains is not counted")
+	warm._frame += WarmPlayCount.PIECE_FRAMES + 1
+	var lines: PackedStringArray = warm.count_play(rise(0, 4, 0), LONG_MS)
+	check(lines.size() == 1 and lines[0].contains("SURFACE") and lines[0].contains("freeze"),
+		"a SURFACE rise no waiting piece explains is logged as a freeze in a long frame: %s" % [lines])
+	lines = warm.count_play(rise(0, 1, 0), SHORT_MS)
+	check(lines.size() == 1 and lines[0].contains("warn"), "an unexplained SURFACE rise in a short frame is a warn: %s" % [lines])
+	check_eq(warm.play.counts["surface_long"], 4, "only the long frame's SURFACE compiles count as long")
+	check_eq(budget.tallies.get(&"play_surface", -1), 5, "the SURFACE count is tallied for the frame budget")
+	warm.stage = ShaderWarmup.Stage.PUMP
+	check(warm.count_play(rise(0, 2, 0), LONG_MS).is_empty(), "a SURFACE rise while the warm-up runs is its own")
+	piece.free()
+	warm.free()
+
+
+func canvas_counted_not_red() -> void:
+	var warm := started()
+	warm._frame += 50
+	check(warm.count_play(rise(0, 0, 2), LONG_MS).is_empty(), "a CANVAS compile is not red")
+	check_eq(warm.play.counts["canvas"], 2, "a CANVAS compile is counted")
+	check(warm.count_play(rise(0, 0, 0), LONG_MS).is_empty(), "no rise, no line")
+	warm.free()
+
+
+func canvas_files(under: String) -> Array[String]:
+	var found: Array[String] = []
+	for path: String in ShaderCatalogue.files(under):
+		var shader := load(path) as Shader
+		if shader != null and shader.get_mode() == Shader.MODE_CANVAS_ITEM:
+			found.append(path)
+	return found
+
+
+func uncovered(first: WarmFirst, under: String) -> Array[String]:
+	var drawn: Array[String] = first.shaders()
+	var left: Array[String] = []
+	for path: String in canvas_files(under):
+		if not drawn.has(path):
+			left.append(path)
+	return left
+
+
+func canvas_list_covers_the_catalogue() -> void:
+	var first := WarmFirst.build(false)
+	check(uncovered(first, ShaderCatalogue.UNDER).is_empty(),
+		"every canvas_item shader under %s is drawn by the canvas warm: %s" % [ShaderCatalogue.UNDER, uncovered(first, ShaderCatalogue.UNDER)])
+	for item: CanvasItem in first.items:
+		var parent: Node = item.get_parent()
+		check(parent == first and not parent is CanvasItem, "a canvas warm item draws in the root canvas, under the loading panel")
+	first.free()
+
+
+func canvas_list_on_a_tree() -> void:
+	var deep: String = FIXTURE.path_join("new_folder")
+	DirAccess.make_dir_recursive_absolute(deep)
+	var plant: String = deep.path_join("plant_canvas.gdshader")
+	var file := FileAccess.open(plant, FileAccess.WRITE)
+	file.store_string("shader_type canvas_item;\nvoid fragment() { COLOR = vec4(1.0); }\n")
+	file.close()
+	var first := WarmFirst.build(false, FIXTURE)
+	var planted: Array[String] = [plant]
+	check(first.shaders() == planted, "a canvas_item shader in a new folder is drawn by the canvas warm: %s" % [first.shaders()])
+	check(Census.new().shader_files_unwarmed(FIXTURE).is_empty(), "the census asks no owner to say how a canvas shader is warmed")
+	var item: CanvasItem = first.items[0]
+	first.items.clear()
+	check(uncovered(first, FIXTURE) == planted, "a canvas list that leaves a shader out is caught: %s" % [uncovered(first, FIXTURE)])
+	item.free()
+	first.free()
+	DirAccess.remove_absolute(plant)
+	for folder: String in [deep, FIXTURE]:
+		DirAccess.remove_absolute(folder)
+
+
+func sticky_views() -> void:
+	var plain := WarmFirst.build(false, FIXTURE)
+	check(plain.views.is_empty(), "no sticky views off Mobile")
+	plain.free()
+	var mobile := WarmFirst.build(true, FIXTURE)
+	var scales: Array[float] = []
+	for view: SubViewport in mobile.views:
+		scales.append(view.scaling_3d_scale)
+		check(view.render_target_update_mode == SubViewport.UPDATE_ONCE, "a sticky view draws once")
+		check(view.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED, "a sticky view sets no screen-space AA")
+		var camera := view.get_child(0) as Camera3D
+		check(camera != null and camera.cull_mask == 0 and camera.environment != null and not camera.environment.glow_enabled,
+			"a sticky view's camera sees nothing, under its own plain environment")
+	scales.sort()
+	var want: Array[float] = [WarmFirst.SEPARATE_SCALE, 1.0]
+	check(scales == want, "on Mobile one view scales (the separate post pass) and one does not (the subpass): %s" % [scales])
+	mobile.free()
