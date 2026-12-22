@@ -76,3 +76,7 @@ Blockers / unverified: whether the user wants the ladder's head seen through the
 ## Reconciled 2026-12-18 (Stabilize)
 
 Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned.
+
+## Left open by the review 2026-12-22
+
+118101 and 60219 have an opening in today's records. Missing: whether the cave shell really cuts 104838's opening (a shell-cut end, not arrow-only); the rule test over the bake's own records; pictures from the cameras stored in requests 11a326af and 15d0d61b. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
