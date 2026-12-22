@@ -72,3 +72,7 @@ Blockers / unverified: no capture taken; the under-body upload's frame cost on t
 
 Capture rooms: 102596
 Look from the south at the garden's walls on arrival.
+
+## Left open by the review 2026-12-22
+
+The code and the smoke are right by reading. Missing: the picture of 102596 on arrival from the camera stored in request 6fcf8097. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
