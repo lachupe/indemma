@@ -10,6 +10,7 @@ verification: {"measurement": "The study tour accounts for the ladder's own 3.4 
 fast_check: "Smoke: a frame that builds a room reports each ladder scope name"
 deep_check: "The study probe warm and cold; owners table before and after; update the study table"
 topic_plan: "docs/plan/loading-track.md"
+closed: "2026-12-18"
 ---
 
 # PERF.140 — Measure the room build ladder's unmeasured time with timing scopes

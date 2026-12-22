@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "97e3f33c669c 2026-12-10"
+closed: "2026-12-10"
 ---
 
 # PERF.88 — Rooms build on a readiness ladder: shell, cover, props, full; one queue, an adaptive frame slice, built detached, no forced room a frame

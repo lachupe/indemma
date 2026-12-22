@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7ab2783d303d57d5a7203d38b66c8c2a"
 requested_at: "2026-11-17T22:12:15Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.967 — this room shall be below room 1u

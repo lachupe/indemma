@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "9ce779ddb831 2026-12-10"
+closed: "2026-12-16"
 ---
 
 # PERF.64 — Input to send and game output to screen: measured, and never more than one frame of 30 fps added

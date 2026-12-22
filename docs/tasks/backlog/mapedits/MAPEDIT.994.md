@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6e98f16ceac98084a48487b33186f216"
 requested_at: "2026-11-18T22:10:59Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.994 — I do not quite like the idea, but lets add this room, rooms NW, NE, NN to the instance of the camp, 

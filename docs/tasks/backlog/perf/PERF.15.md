@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.343"]
 owner: "unassigned"
+closed: "2026-12-10"
 ---
 
 # PERF.15 — the floor's shader on the GPU

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "76c42b8ace26 2026-12-06"
 proven: "2bf649aadea6 2026-12-07 test_texture_imports.py"
+closed: "2026-12-07"
 ---
 
 # PERF.47 — Texture compression: GPU-compress the 144 lossless Meshy rustic prop textures; BC7 for detailed colour-and-alpha textures; the install skills know the rule

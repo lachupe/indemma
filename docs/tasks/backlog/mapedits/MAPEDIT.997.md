@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "abec55af69c3f4f2647195f2886589de"
 requested_at: "2026-11-18T22:17:33Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.997 — add to the souther instance and place next to souther room (all rooms i mean, move the block)

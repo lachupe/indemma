@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # PERF.46 — perf_tour runs the Mobile renderer by default: Forward+ features (Lighting rows) measure nothing

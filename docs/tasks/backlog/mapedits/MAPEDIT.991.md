@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9db85218bbb5ff1227d756cc52c6d80d"
 requested_at: "2026-11-18T21:44:53Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.991 — the exit south needs to be quite a bit gentler, needs a ledge or something

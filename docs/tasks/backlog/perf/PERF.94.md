@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-10"
 ---
 
 # PERF.94 — Side dressing's tree pull reads the baked field: delete SideFalloff's port of the shader's edge pull

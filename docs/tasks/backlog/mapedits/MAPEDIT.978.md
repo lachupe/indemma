@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c86c4fab97261e8944aeaaadd18ca65b"
 requested_at: "2026-11-17T22:23:46Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.978 — the ladder is flickering

@@ -6,6 +6,7 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-16"
 ---
 
 # PERF.110 — Bake step 3 (edges) cold run in parallel: 813 s in one process

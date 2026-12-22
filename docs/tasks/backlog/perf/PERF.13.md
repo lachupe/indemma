@@ -6,6 +6,7 @@ priority: "P3"
 area: "perf"
 renamed_from: ["FEAT.341"]
 owner: "unassigned"
+closed: "2026-12-11"
 ---
 
 # PERF.13 — per-zone model lists, loaded when the player nears the zone

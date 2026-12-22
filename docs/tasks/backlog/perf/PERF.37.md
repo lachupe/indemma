@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-16"
 ---
 
 # PERF.37 — Land rings as hollow squares: no coarser ring rasterised and discarded under the finer one (Terrain3D's ring meshes)

@@ -5,6 +5,7 @@ status: "superseded"
 priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.336"]
+closed: "2026-12-17"
 ---
 
 # PERF.8 — flat pictures (impostors) for far models

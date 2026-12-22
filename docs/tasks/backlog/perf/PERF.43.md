@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "c584eca99f7f 2026-12-10"
+closed: "2026-12-10"
 ---
 
 # PERF.43 — the far ring past the window: lids, spaces' models, coarser far meshes, the town window (run time)

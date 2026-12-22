@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "4723-4740"
+closed: "2026-10-29"
 ---
 
 # P.1 Batch the built world per 4×4 block (B1)

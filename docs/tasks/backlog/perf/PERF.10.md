@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: ["FEAT.338"]
 owner: "unassigned"
 superseded_by: "PERF.127"
+closed: "2026-12-21"
 ---
 
 # PERF.10 — streaming: every model read through the cache and read ahead

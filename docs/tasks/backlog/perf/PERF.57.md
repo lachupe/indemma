@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-08"
 ---
 
 # PERF.57 — Map tier runs in pooled shared Godots (the fast tier's rule, with an own list for re-laying tests)

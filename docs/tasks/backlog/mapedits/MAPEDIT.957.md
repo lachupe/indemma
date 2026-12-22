@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "300beece9a2e5deb752037b206b230bb"
 requested_at: "2026-11-17T21:31:11Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.957 — hobbit home to the north is flickering like crazy too. double terrain

@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "ef6a52ec7bab 2026-12-16"
+closed: "2026-12-16"
 ---
 
 # PERF.98 — House, entrance and landmark models load and draw first: they are seen from afar

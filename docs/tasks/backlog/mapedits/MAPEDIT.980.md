@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d4f0e497e089a004ed8c55a8bb47d7cf"
 requested_at: "2026-11-17T22:25:47Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.980 — north is also quite ugly, entrance is just black square. the opening north is too big

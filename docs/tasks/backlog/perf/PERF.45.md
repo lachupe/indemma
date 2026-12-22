@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "fd44b902fb67 2026-12-05"
 proven: "cfadf43da9c4 2026-12-05 test_measured_land.py"
+closed: "2026-12-05"
 ---
 
 # PERF.45 — Frame time +55 % since s1127p (dev tools + FEAT.364): 48 to 75 ms median on Full, always on

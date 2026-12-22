@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e573a7abe9979c554544ff1e73031c36"
 requested_at: "2026-11-17T21:29:37Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.956 — override - there is no exit down. this most likely was also a troll hole, temporary

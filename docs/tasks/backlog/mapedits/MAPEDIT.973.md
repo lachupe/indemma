@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "10b8c6e2730de40f64216e12718f2b43"
 requested_at: "2026-11-17T22:20:36Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.973 — the apparently default HUGE stone gate is used there instead of the palisade gate

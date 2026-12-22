@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: ["FEAT.339"]
 owner: "unassigned"
 superseded_by: "PERF.127"
+closed: "2026-12-21"
 ---
 
 # PERF.11 — loading off the main thread: use the engine's threaded loader everywhere

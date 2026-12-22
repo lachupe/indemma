@@ -5,6 +5,7 @@ status: "superseded"
 priority: "P3"
 area: "perf"
 renamed_from: []
+closed: "2026-12-17"
 ---
 
 # PERF.44 — impostors for the forest band and far trees, only if still needed (HLOD study, package 5)

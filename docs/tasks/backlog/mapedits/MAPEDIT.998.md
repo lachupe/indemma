@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ea5bf83f9f43179e3f4105c7a653b909"
 requested_at: "2026-11-18T22:20:09Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.998 — i'd say this has to be BELOW the upper room, storey down, may be an instance

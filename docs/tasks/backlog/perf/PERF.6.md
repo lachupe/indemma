@@ -5,6 +5,7 @@ status: "superseded"
 priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.334"]
+closed: "2026-12-06"
 ---
 
 # PERF.6 — the tree set made whole: missing trees alive and dead, one look, light versions

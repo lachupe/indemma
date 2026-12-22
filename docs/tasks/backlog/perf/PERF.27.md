@@ -5,6 +5,7 @@ status: "superseded"
 priority: "P2"
 area: "perf"
 renamed_from: []
+closed: "2026-12-06"
 ---
 
 # PERF.27 — rocks as models: rock_mass, stand_ins and shape_library replaced

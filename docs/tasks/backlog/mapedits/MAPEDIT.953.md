@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f1a2c3538a1126a524a48c4968c48e60"
 requested_at: "2026-11-17T21:23:34Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.953 — Erm, walls are totally missing. RED FLAG. Research this! there is only one exit, but walls are missi

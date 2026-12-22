@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c89dcc1567219d4ef6230511741bba4b"
 requested_at: "2026-11-18T21:21:17Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.982 — the entrance to the east is bigger the the door leaf. I mean the black opening behind the doorleaf

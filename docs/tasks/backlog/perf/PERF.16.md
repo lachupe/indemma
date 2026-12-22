@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: ["FEAT.344"]
 owner: "unassigned"
 superseded_by: "PERF.20"
+closed: "2026-12-21"
 ---
 
 # PERF.16 — batching: repeated pieces drawn together

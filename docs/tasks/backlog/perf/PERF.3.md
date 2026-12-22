@@ -6,6 +6,7 @@ priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.331"]
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # PERF.3 — asynchronous model loading with cheap stand-ins: never wait for a file in a frame

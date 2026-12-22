@@ -6,6 +6,7 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # PERF.81 — The game's baked-layout read takes 5.9 GB and 39 s (layout.var decoded as a tagged tree): every app map test ends at 9-10 GB

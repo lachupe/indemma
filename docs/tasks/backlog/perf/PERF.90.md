@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "cd3972caa7de 2026-12-10"
+closed: "2026-12-10"
 ---
 
 # PERF.90 — Heartbeat: MUME's socket and the core run on the link's own thread, the transcript is fed first in every frame; drawing never stops input or output

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "84edf4d3dfb2 2026-12-05"
 asked_user: "2026-12-08 84edf4d3dfb2 6f63551fce1eb4d3 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+closed: "2026-12-12"
 ---
 
 # PERF.53 — The GPU works nonstop even when idle (50-60 % of an RTX 5060 Ti at a 60 fps cap): measure the frame's GPU passes and stop drawing what does not change

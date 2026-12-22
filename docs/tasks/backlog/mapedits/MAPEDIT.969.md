@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "574f37cfd831ed56623d6a12e982d511"
 requested_at: "2026-11-17T22:15:48Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.969 — why is there fence east, on the mountain

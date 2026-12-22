@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+closed: "2026-12-19"
 ---
 
 # PERF.153 — Main thread on performance cores: on hybrid CPUs pin the main thread to the P cores at start

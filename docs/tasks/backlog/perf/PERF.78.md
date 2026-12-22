@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "e794013a0ab9 2026-12-11"
+closed: "2026-12-16"
 ---
 
 # PERF.78 — Cave shell: tasks read back from the piece store, and the largest tasks split

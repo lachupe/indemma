@@ -6,6 +6,7 @@ priority: "P3"
 area: "perf"
 renamed_from: ["FEAT.345"]
 owner: "unassigned"
+closed: "2026-11-21"
 ---
 
 # PERF.17 — lower-detail versions for code-made meshes

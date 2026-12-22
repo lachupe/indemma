@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "c584eca99f7f 2026-12-10"
+closed: "2026-12-10"
 ---
 
 # PERF.85 — the forest band's reach by preset and camera, through DrawReach (laptop draws it less far)

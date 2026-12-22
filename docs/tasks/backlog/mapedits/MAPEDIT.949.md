@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0ede06d3dc90ee85be8919f48ab873a5"
 requested_at: "2026-11-17T20:34:58Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.949 — actually a followup ticket to the previous. Add this compound to the same instance. Even though they

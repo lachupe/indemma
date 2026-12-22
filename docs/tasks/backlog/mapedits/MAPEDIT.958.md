@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ad774da4d6918f509c1d7434c78f4add"
 requested_at: "2026-11-17T21:32:18Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.958 — this really is high room. It's even caleed highland boulders! exit exits D N which leads north, whic

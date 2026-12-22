@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c26d9b3ea66f5db320316b2ee2d441c5"
 requested_at: "2026-11-18T21:41:38Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.988 — this bridge has to have north exit too

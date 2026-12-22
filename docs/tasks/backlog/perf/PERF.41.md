@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "84bb82a0738e 2026-12-05"
 asked_user: "2026-12-08 84bb82a0738e e6d90e85a2896e8d the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+closed: "2026-12-12"
 ---
 
 # PERF.41 — one rule for visibility ranges: by size, by preset, following the zoom (HLOD study, package 2)

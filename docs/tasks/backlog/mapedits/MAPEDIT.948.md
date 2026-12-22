@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9a1a190ed26b04fc1f1d325b71831693"
 requested_at: "2026-11-17T20:34:10Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.948 — add this two to the instance south and place the icon properly in the work. it should get a farm ico

@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-06"
 ---
 
 # PERF.21 — textures: every 3D texture compressed for the GPU, and their memory known

@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-16"
 ---
 
 # PERF.113 — Decode each room tile section once and measure native unpacking on the existing workers

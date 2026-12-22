@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6e0b53f07e77d11920e10820aa0de18a"
 requested_at: "2026-11-17T20:31:56Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.947 — place a proper vilalge icon to the north, if needed move the "mansion" stone dwelling in the next ro

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "efb8dbc73e184143a73b72f4ca72ab86"
 requested_at: "2026-11-18T21:37:46Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.985 — the wall to the north is missing, i think it dropped down somehow

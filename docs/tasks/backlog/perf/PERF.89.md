@@ -6,6 +6,7 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-11"
 ---
 
 # PERF.89 — Props ahead of the room: placement on the workers, plain pieces as rendering-server instances, meshes made off the main thread, no whole-room rebuild when a model arrives

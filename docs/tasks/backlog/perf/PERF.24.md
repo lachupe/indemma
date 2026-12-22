@@ -6,6 +6,7 @@ priority: "P3"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-16"
 ---
 
 # PERF.24 — dynamic resolution: the render scale follows the frame time (a switch)

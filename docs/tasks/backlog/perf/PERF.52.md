@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "08f3d3ace770 2026-12-05"
 asked_user: "2026-12-08 08f3d3ace770 42f95cf857fef47f the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+closed: "2026-12-12"
 ---
 
 # PERF.52 — Profile editor: shader compilation blocks the rendering on Windows (the figure preview compiles on demand)

@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.340"]
 owner: "unassigned"
+closed: "2026-11-21"
 ---
 
 # PERF.12 — a cheap stand-in kit, always loaded at warm-up, dummy figures for the main races and mobs

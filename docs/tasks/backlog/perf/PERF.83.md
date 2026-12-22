@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "d19949ec7761 2026-12-10"
+closed: "2026-12-16"
 ---
 
 # PERF.83 — The baked room and edge tables cost 3.7 GB in the game: rows read on demand

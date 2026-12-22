@@ -11,6 +11,7 @@ topic_plan: "docs/plan/loading-track.md"
 fast_check: "A smoke evicts a room, asks for it again and counts builds and reads, and one with a changed stamp"
 deep_check: "A Bree walk out and back under a small RAM level, build counts before and after"
 superseded_by: "FEAT.664"
+closed: "2026-12-21"
 ---
 
 # PERF.129 — A disk cache of constructed rooms in the user folder: an evicted or swapped-out room reloads, not rebuilds

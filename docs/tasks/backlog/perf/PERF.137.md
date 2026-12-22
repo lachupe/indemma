@@ -11,6 +11,7 @@ topic_plan: "docs/plan/loading-track.md"
 fast_check: "Smoke: when Play opens and when a relocation's arrival view shows, SideDraw.waiting() is empty and the arrival tile is built"
 deep_check: "Side probe and full-detail probe: spawn, Bree 117089, forest 6321, Full and Laptop, cold and warm; no side_tile_missing on arrival, mesh_waits 0"
 superseded_by: "FEAT.655"
+closed: "2026-12-21"
 ---
 
 # PERF.137 — The side tiles around the start room and a relocation's arrival room are built before the view shows

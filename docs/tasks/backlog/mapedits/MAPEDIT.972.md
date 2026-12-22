@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f5a219763a7113c61f230754d98a8473"
 requested_at: "2026-11-17T22:17:14Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.972 — also no walls in this room

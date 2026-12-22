@@ -5,6 +5,7 @@ status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.335"]
+closed: "2026-12-06"
 ---
 
 # PERF.7 — all the green stuff: thicket, bushes, ferns, flowers, side greenery reviewed and remade

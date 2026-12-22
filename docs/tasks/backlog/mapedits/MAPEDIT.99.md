@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.99"
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.99 — The Grey Havens: its ways in as Portals; a special entrance model later

@@ -11,6 +11,7 @@ fast_check: "Contract check: one prefab and one mesh instance per prop kind; no 
 deep_check: "The study probe cold and warm; census by node name before and after; pictures of Bree and forest props"
 topic_plan: "docs/plan/loading-track.md"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
+closed: "2026-12-18"
 ---
 
 # PERF.139 — Procedural props as prefabs: one merged mesh per kind, look, variety and material

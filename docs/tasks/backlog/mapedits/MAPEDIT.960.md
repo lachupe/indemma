@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fa35090b621dbe6c5139685be0cc33f4"
 requested_at: "2026-11-17T21:35:31Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.960 — make this 3 rooms an instance, this, n, d

@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # PERF.72 — The write to MUME never blocks a frame (put_partial_data with a hold-back)

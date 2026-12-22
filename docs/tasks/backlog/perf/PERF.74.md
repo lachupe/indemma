@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # PERF.74 — IoQueue.settle by path: a reader waits only for its own file's job

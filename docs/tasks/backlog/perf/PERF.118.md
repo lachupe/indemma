@@ -6,6 +6,7 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-16"
 ---
 
 # PERF.118 — Reuse locally popular models and predict reads along the next exits

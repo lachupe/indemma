@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d0b23e9ddd7dc403ba85450f1a527a90"
 requested_at: "2026-11-17T21:58:39Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.963 — instance, tent from outside

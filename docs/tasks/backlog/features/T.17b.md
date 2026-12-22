@@ -9,6 +9,7 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "5855-5857"
+closed: "2026-10-29"
 ---
 
 # T.17b A budget for a landing's map-tier picks, and the whole map tier at night

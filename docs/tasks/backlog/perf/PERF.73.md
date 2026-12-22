@@ -6,6 +6,7 @@ priority: "P3"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # PERF.73 — Relayout is queued, never waited for (OverlayDocument.settle and the editor's trial layout)

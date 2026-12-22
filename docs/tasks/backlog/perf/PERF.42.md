@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "6b36b691cf23 2026-12-10"
+closed: "2026-12-16"
 ---
 
 # PERF.42 — every drawn mesh has levels of detail (HLOD study, package 3)

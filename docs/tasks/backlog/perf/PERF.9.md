@@ -5,6 +5,7 @@ status: "superseded"
 priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.337"]
+closed: "2026-12-06"
 ---
 
 # PERF.9 — replace code-drawn items by models where they are numerous

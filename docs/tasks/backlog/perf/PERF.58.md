@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "a8945f50a701 2026-12-10"
+closed: "2026-12-16"
 ---
 
 # PERF.58 — Tests that re-lay the layout free the old one and give memory back (found_equivalence, ground_model, adopt_overlay, layout_pipeline)

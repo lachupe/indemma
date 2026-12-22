@@ -6,6 +6,7 @@ priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.329"]
 owner: "unassigned"
+closed: "2026-11-27"
 ---
 
 # PERF.1 — a load test tour (Blue Mountains, Shire, east of Bree, Mirkwood), the yardstick for every PERF ticket

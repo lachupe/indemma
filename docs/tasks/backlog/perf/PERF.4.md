@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.332"]
 owner: "unassigned"
+closed: "2026-12-05"
 ---
 
 # PERF.4 — draw distances for trees, thicket and the other common pieces

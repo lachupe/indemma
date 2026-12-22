@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "f7c7e674b028 2026-12-08"
+closed: "2026-12-16"
 ---
 
 # PERF.61 — A local change of the land requeues its own chunks

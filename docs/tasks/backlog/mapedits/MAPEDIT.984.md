@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "dc7da779b152db2d0528a26d7e1d7341"
 requested_at: "2026-11-18T21:35:56Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.984 — remove this houses. the description states there are some structures outside of the room, entrance b

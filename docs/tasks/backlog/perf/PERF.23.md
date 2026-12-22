@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-11"
 ---
 
 # PERF.23 — merged static geometry per area (HLOD): a release step of the bake

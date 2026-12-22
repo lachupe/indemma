@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "879ab39480f5 2026-12-15"
+closed: "2026-12-16"
 ---
 
 # PERF.116 — Show recent command and output delays alongside frame and streaming activity in play

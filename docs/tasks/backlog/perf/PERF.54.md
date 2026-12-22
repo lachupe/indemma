@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-17"
 ---
 
 # PERF.54 — The first room build at start freezes 5-7 s: the bake's edge table is read on the main thread

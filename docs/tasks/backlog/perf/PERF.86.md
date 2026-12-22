@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "c584eca99f7f 2026-12-10"
+closed: "2026-12-10"
 ---
 
 # PERF.86 — the window's reach in cells by preset, filled nearest first (laptop builds fewer rooms)

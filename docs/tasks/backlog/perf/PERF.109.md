@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 superseded_by: "FEAT.664"
+closed: "2026-12-21"
 ---
 
 # PERF.109 — The first place built at full speed while the start view still shows: the fill takes whole frames until the body's place is drawn

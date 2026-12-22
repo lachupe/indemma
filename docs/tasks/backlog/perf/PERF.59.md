@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "5f8b7e664fb4 2026-12-10"
+closed: "2026-12-16"
 ---
 
 # PERF.59 — Read-only map tests share one loaded world (a world product held for the process)

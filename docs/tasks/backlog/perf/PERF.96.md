@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-12-18"
 ---
 
 # PERF.96 — code_ran import rule misses class values, re-exports and import-time call chains

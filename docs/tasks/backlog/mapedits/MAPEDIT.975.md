@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ee61571eaa1b3132bc16dbc3222ec8aa"
 requested_at: "2026-11-17T22:20:43Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.975 — also missing walls

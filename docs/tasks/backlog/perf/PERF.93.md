@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "ab896ab86059 2026-12-10"
+closed: "2026-12-16"
 ---
 
 # PERF.93 — A failed release bake resumes at its failed step

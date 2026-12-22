@@ -6,6 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.333"]
 owner: "unassigned"
+closed: "2026-12-05"
 ---
 
 # PERF.5 — shadow distance: which things cast shadows, how far

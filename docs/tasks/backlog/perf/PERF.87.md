@@ -7,6 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "d3ef1a207386 2026-12-10"
+closed: "2026-12-10"
 ---
 
 # PERF.87 — Detail curve per preset: fewer trees and extras on zoom-out, simple trees earlier on the laptop presets

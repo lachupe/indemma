@@ -10,6 +10,7 @@ verification: {"measurement": "After a relocation to Bree 117089 and to forest 6
 fast_check: "Smoke: after a headless relocation the arrival ring has no pending stage when the view shows (with PERF.137's SideDraw.waiting check)"
 deep_check: "The study probe, Bree and forest legs, cold and warm, Full and Laptop; the hold length reported"
 topic_plan: "docs/plan/loading-track.md"
+closed: "2026-12-18"
 ---
 
 # PERF.141 — A relocation holds the view until the arrival ring is built, as the Loading step holds the spawn
