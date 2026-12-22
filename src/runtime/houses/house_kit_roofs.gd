@@ -2,22 +2,26 @@ class_name HouseKitRoofs
 extends RefCounted
 
 const PATH: String = "res://data/house_kit/elven_roofs.json"
+const NEAR: float = 0.002
 
 
 static func plan_of(room: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PATH)), "roofs"), room)
 
 
+static func same(one: Vector2, other: Vector2) -> bool:
+	return one.distance_to(other) < NEAR
+
+
 static func fits(layout: MapLayout, room: String, plan: Dictionary) -> bool:
-	if plan.is_empty() or not layout.realised(room):
-		return false
-	if not layout.rect_of(room).size.is_equal_approx(span_of(plan)):
+	var frame := StringName(TypedRead.text(plan, "frame"))
+	if plan.is_empty() or layout.frame_of(room) != frame or not same(layout.dims_of(room), span_of(plan)):
 		return false
 	var beside := TypedRead.dict(plan, "beside")
 	for side: String in beside:
 		var step := Grid.OFFSETS[Grid.SIDES.find(side)]
 		var other := TypedRead.text(beside, side)
-		if not layout.realised(other) or not (layout.centre_of(other) - layout.centre_of(room)).is_equal_approx(Vector2(step.x, step.y)):
+		if layout.frame_of(other) != frame or not same(layout.centre_of(other) - layout.centre_of(room), Vector2(step.x, step.y)):
 			return false
 	return true
 
@@ -36,7 +40,7 @@ static func over(roof: MapRoof) -> Array[Dictionary]:
 		if not fits(layout, room, plan) or (span_of(plan) != Vector2.ONE and roof.cells.size() > 1):
 			return []
 		var step := cell - anchor
-		if not (layout.centre_of(room) - layout.centre_of(roof.anchor_id)).is_equal_approx(Vector2(step.x, step.y)):
+		if not same(layout.centre_of(room) - layout.centre_of(roof.anchor_id), Vector2(step.x, step.y)):
 			return []
 		targets.append({"crown": plan, "shift": MapRoof.offset(step)})
 	return targets

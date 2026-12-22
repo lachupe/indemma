@@ -98,8 +98,11 @@ One roof lies over all elven houses that touch, not one lid over each 16 m cell.
 width, sag, lift at the eave, overhangs) and the covering and paint of each look: grey slate, and white tile where the place reads `white_tile`. Colour and size are data there.
 `tools/house_lab/block_roof.py` plans a block of any outline: the longest runs of cells carry the ridges, a run that ends on another joins it, runs side by side share a
 gutter. Every quarter of a cell is a slope, a hip or a valley, so a corner never gets a pyramid. The curve is laid as strips, 5 cm from it at most.
+Where the next room belongs to another house, each house closes its own half with a wall under the tiles: whoever enters one house never sees the attic of the next.
+Only rooms with nothing above them get a roof; a room under another storey has none. A lower roof whose gable would stand in an upper storey's wall ends there.
+An eave is a `profile` row: the model near by, and from about 30 m its own outline (`points`, `faces`), which stays under the tiles.
 `python3 -m tools.house_lab.elven_roofs` writes `elven_roofs.json`, one row list a room with the rooms its ridge runs on to; run it after a bake that moves those houses.
-`HouseKitRoofs.over()` draws a lid from it when every room of the building still stands where the plan has it, and leaves the older lid otherwise. Each building draws its own
+`HouseKitRoofs.over()` draws a lid from it when every open room of the building stands in the plan's `frame`, with the plan's size and neighbours, and leaves the older lid otherwise. Each building draws its own
 share of the block, so entering one house opens only its part.
 
 The parts are `assets/house_parts/elven/` (`tools/blender/elven_parts.py`): eave run with a ribbed cove that starts on the wall's top and reaches the lip, so no gap is left between

@@ -23,6 +23,8 @@ func run() -> void:
 	root.add_child(holder)
 	var seen: Dictionary = {}
 	var elven_buildings: int = 0
+	var planned: int = 0
+	var older: Array[String] = []
 	var wrong: Array[String] = []
 	for id: String in laid.catalogue.rooms:
 		var key: String = index.key_of(id)
@@ -47,11 +49,19 @@ func run() -> void:
 		if roof.covering != "elven" and roof.covering != "turf":
 			wrong.append("%s (anchor %s %s, area %s): %s" % [key, building["anchor"],
 				laid.catalogue.rooms[str(building["anchor"])].get("name", ""), laid.catalogue.field(str(building["anchor"]), "area", ""), roof.covering])
+		for cell: Vector3i in roof.covered_cells:
+			var room: String = roof.rooms[roof.cells.find(cell)]
+			if HouseKitRoofs.plan_of(room).is_empty():
+				continue
+			planned += 1
+			if HouseKitRoofs.over(roof).is_empty():
+				older.append(room)
 		roof.queue_free()
 	print("elven buildings: %d; not elven: %d" % [elven_buildings, wrong.size()])
 	for line: String in wrong:
 		print("  " + line)
 	check(elven_buildings > 0, "the map has buildings in elven places")
 	check(wrong.is_empty(), "every lid over a building in an elven place is elven: %d are not" % wrong.size())
+	check(planned > 0 and older.is_empty(), "every room with a planned roof draws it, not the older lid: %d of %d do not: %s" % [older.size(), planned, older])
 	holder.queue_free()
 	end_test(1 if failed else 0)
