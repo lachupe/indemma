@@ -25,11 +25,11 @@ func run() -> void:
 	row.visible = true
 	await process_frame
 	await process_frame
-	var bash: Button = row.buttons["bash"]
+	var bash: Button = row.buttons[row.place_named("bash")]
 	check(bash.icon != null and bash.text.is_empty(), "a cell shows its picture and no word")
 	check(is_equal_approx(bash.size.x, ActionButtons.CELL_SIZE) and is_equal_approx(bash.size.y, ActionButtons.CELL_SIZE),
 		"square cells: %s" % bash.size)
-	check(row.buttons["made up skill"].icon == null and row.buttons["made up skill"].text == "Made", "no picture: its short word")
+	check(row.buttons[row.place_named("made up skill")].icon == null and row.buttons[row.place_named("made up skill")].text == "Made", "no picture: its short word")
 	check(row.empties.size() == 3 and row.get_child_count() >= 6, "empty cells up to six: %d" % row.empties.size())
 	check(row.add == null or not row.add.visible, "no '+' in cells mode")
 	row.empties[0].pressed.emit()

@@ -103,13 +103,13 @@ func right_click(row: ActionButtons, entry_name: String) -> void:
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_RIGHT
 	press.pressed = true
-	(row.buttons[entry_name] as Button).gui_input.emit(press)
+	(row.buttons[row.place_named(entry_name)] as Button).gui_input.emit(press)
 
 func words(row: ActionButtons) -> Array:
-	return row.entries.map(func(entry: Dictionary) -> String: return str((row.buttons[str(entry["name"])] as Button).text))
+	return row.entries.map(func(entry: Dictionary) -> String: return str((row.buttons[row.place_named(str(entry["name"]))] as Button).text))
 
 func hint(row: ActionButtons, entry_name: String) -> String:
-	return KeyHints.hint_of(row.buttons[entry_name])
+	return KeyHints.hint_of(row.buttons[row.place_named(entry_name)])
 
 ## Whether "Refresh skills" is the last line of a row's menu as it is open now, and whether it is dim.
 func refresh_line(row: ActionButtons) -> Array:
@@ -187,11 +187,11 @@ func before_a_table() -> void:
 func a_warrior() -> void:
 	table(WARRIOR)
 	await settle(3)
-	check(skills.buttons.keys() == ["bash", "kick", "rescue"] and words(skills) == ["Bash", "Kick", "Rescue"],
-		"a warrior's table: the fight's verbs he knows, by the preference order, not the table's: %s" % [skills.buttons.keys()])
-	check(not skills.buttons.has("parry") and not skills.buttons.has("dodge") and not skills.buttons.has("endurance") and not skills.buttons.has("slashing weapons"),
+	check(skills.cell_names() == ["bash", "kick", "rescue"] and words(skills) == ["Bash", "Kick", "Rescue"],
+		"a warrior's table: the fight's verbs he knows, by the preference order, not the table's: %s" % [skills.cell_names()])
+	check(not skills.cell_names().has("parry") and not skills.cell_names().has("dodge") and not skills.cell_names().has("endurance") and not skills.cell_names().has("slashing weapons"),
 		"passive skills are never a button")
-	check(not skills.buttons.has("frobnicate") and not skills.buttons.has("track"),
+	check(not skills.cell_names().has("frobnicate") and not skills.cell_names().has("track"),
 		"a row the data does not know is no default, nor is a skill that is not the fight's")
 	check(Array(skills.offered()) == ["track", "frobnicate"],
 		"both can be chosen, in the table's order; the passive ones cannot: %s" % [skills.offered()])
@@ -199,26 +199,31 @@ func a_warrior() -> void:
 		"a place is free and there is something for it: a \"+\" at the group's outer end")
 	check(spells.entries.is_empty() and Array(spells.offered()) == ["zap of doom"] and spells.add.visible and spells.visible,
 		"a row with mana that the data does not know is a spell: no default, but offered behind the spells' \"+\": %s" % [spells.offered()])
-	check(skills.slots == {"bash": 1, "kick": 2, "rescue": 3}, "the keys' slots follow: %s" % [skills.slots])
+	check(skills.slots == {0: 1, 1: 2, 2: 3}, "the keys' slots follow: %s" % [skills.slots])
 	# What a click sends.
-	check(click(skills.buttons["bash"]) == ["bash"] and click(skills.buttons["rescue"]) == ["rescue"], "nobody picked: the bare word: %s" % [sent])
+	check(click(skills.buttons[skills.place_named("bash")]) == ["bash"] and click(skills.buttons[skills.place_named("rescue")]) == ["rescue"], "nobody picked: the bare word: %s" % [sent])
 	chars.apply_set([{"id": 7, "name": "a big orc", "type": "npc"}, {"id": 9, "name": "Gandalf", "type": "ally"}])
 	group.apply_set([{"id": 1, "name": "Tester", "type": "you"}, {"id": 2, "name": "Gandalf", "type": "pc"}])
 	director.targets.select(7)
-	check(click(skills.buttons["bash"]) == ["bash orc"] and click(skills.buttons["kick"]) == ["kick orc"], "an orc picked: at it: %s" % [sent])
-	check(click(skills.buttons["rescue"]) == ["rescue"], "a rescue does not name an orc: bare: %s" % [sent])
+	check(click(skills.buttons[skills.place_named("bash")]) == ["bash orc"] and click(skills.buttons[skills.place_named("kick")]) == ["kick orc"], "an orc picked: at it: %s" % [sent])
+	check(click(skills.buttons[skills.place_named("rescue")]) == ["rescue"], "a rescue does not name an orc: bare: %s" % [sent])
 	skills.refresh()
-	check(hint(skills, "bash") == "1 · bash orc · Fair" and hint(skills, "rescue") == "3 · rescue · Average",
-		"the hint: the key, what a click sends now, MUME's word; nothing else: %s | %s" % [hint(skills, "bash"), hint(skills, "rescue")])
+	check(hint(skills, "bash") == "bash orc · Fair" and hint(skills, "rescue") == "rescue · Average",
+		"the hint with no key bound: what a click sends now, MUME's word; nothing else: %s | %s" % [hint(skills, "bash"), hint(skills, "rescue")])
 	director.targets.select(9)
-	check(click(skills.buttons["rescue"]) == ["rescue gandalf"], "a member of the group picked: rescue names him: %s" % [sent])
+	check(click(skills.buttons[skills.place_named("rescue")]) == ["rescue gandalf"], "a member of the group picked: rescue names him: %s" % [sent])
 	director.targets.select(-1)
 	skills.refresh()
-	check(hint(skills, "kick") == "2 · kick · Good", "and with nobody picked the hint says the bare word: %s" % hint(skills, "kick"))
+	check(hint(skills, "kick") == "kick · Good", "and with nobody picked the hint says the bare word: %s" % hint(skills, "kick"))
+	var bound := InputProfile.new()
+	bound.bindings["play|F2"] = FightKeys.slot_command(2)
+	check(hud.bindings.lay([bound]).is_empty(), "the player binds a key to slot 2")
+	skills.refresh()
+	check(hint(skills, "kick") == "F2 · kick · Good", "and the hint begins with it: %s" % hint(skills, "kick"))
 	# A use that improved the skill since the table (MMapper.Char.Improved): its word says it may have moved.
 	say(Protocol.MMAPPER_CHAR_IMPROVED, {"skill": "kick", "text": "Yes! You're beginning to get the idea."})
 	await settle(2)
-	check(hint(skills, "kick") == "2 · kick · Good, improved since", "an improved skill's word says so: %s" % hint(skills, "kick"))
+	check(hint(skills, "kick") == "F2 · kick · Good, improved since", "an improved skill's word says so: %s" % hint(skills, "kick"))
 	known.improved = {}
 	known.changed.emit()
 	await settle(2)
@@ -231,13 +236,13 @@ func the_menu() -> void:
 	check(skills.menu.visible and skills.menu_place == 1, "a right click on a slot opens its menu")
 	check(Array(skills.menu_words()) == ["Track · Superb", "Frobnicate · Average", "Empty this slot", "Refresh skills"],
 		"the known usable skills in no place, with MUME's word, then Empty this slot, and Refresh skills at the end: %s" % [skills.menu_words()])
-	check(click(skills.buttons["kick"]) == ["kick"], "the left click is what it was")
+	check(click(skills.buttons[skills.place_named("kick")]) == ["kick"], "the left click is what it was")
 	skills.menu.id_pressed.emit(1)
 	skills.menu.hide()
 	await settle(2)
-	check(skills.buttons.keys() == ["bash", "frobnicate", "rescue"] and words(skills) == ["Bash", "Frobnic", "Rescue"],
-		"the place holds the one taken, its word made from its name: %s %s" % [skills.buttons.keys(), words(skills)])
-	check(click(skills.buttons["frobnicate"]) == ["frobnicate"], "and it sends its name")
+	check(skills.cell_names() == ["bash", "frobnicate", "rescue"] and words(skills) == ["Bash", "Frobnic", "Rescue"],
+		"the place holds the one taken, its word made from its name: %s %s" % [skills.cell_names(), words(skills)])
+	check(click(skills.buttons[skills.place_named("frobnicate")]) == ["frobnicate"], "and it sends its name")
 	var kept: Variant = profile.get(ActionButtons.SLOTS_FIELD)
 	check(kept is Dictionary and (kept as Dictionary).get("Tester") is Dictionary and (kept["Tester"] as Dictionary).get("skills") == ["bash", "frobnicate", "rescue"]
 		and (kept["Tester"] as Dictionary).get("spells") == [], "the choice is in the profile, by character (the spells' row filled once, with none): %s" % [kept])
@@ -249,20 +254,20 @@ func the_menu() -> void:
 	skills.menu.id_pressed.emit(ActionButtons.EMPTY_ID)
 	skills.menu.hide()
 	await settle(2)
-	check(skills.buttons.keys() == ["frobnicate", "rescue"] and skills.add.visible, "Empty this slot takes it out: %s" % [skills.buttons.keys()])
+	check(skills.cell_names() == ["frobnicate", "rescue"] and skills.add.visible, "Empty this slot takes it out: %s" % [skills.cell_names()])
 	skills.add.pressed.emit()
 	check(skills.menu.visible and Array(skills.menu_words()) == ["Track · Superb", "Bash · Fair", "Kick · Good", "Refresh skills"],
 		"the \"+\" opens the same menu, with nothing to empty: %s" % [skills.menu_words()])
 	skills.menu.id_pressed.emit(1)
 	skills.menu.hide()
 	await settle(2)
-	check(skills.buttons.keys() == ["frobnicate", "rescue", "bash"], "and adds at the end: %s" % [skills.buttons.keys()])
+	check(skills.cell_names() == ["frobnicate", "rescue", "bash"], "and adds at the end: %s" % [skills.cell_names()])
 	spells.add.pressed.emit()
 	check(Array(spells.menu_words()) == ["Zap of doom · Poor", "Refresh skills"], "the spells' menu: %s" % [spells.menu_words()])
 	spells.menu.id_pressed.emit(0)
 	spells.menu.hide()
 	await settle(2)
-	check(spells.buttons.keys() == ["zap of doom"] and words(spells) == ["Zap"] and click(spells.buttons["zap of doom"]) == ["cast 'zap of doom'"]
+	check(spells.cell_names() == ["zap of doom"] and words(spells) == ["Zap"] and click(spells.buttons[spells.place_named("zap of doom")]) == ["cast 'zap of doom'"]
 		and not spells.add.visible, "a spell the data does not know, chosen: cast by its name; nothing is left to add: %s" % [sent])
 	spells.refresh()
 	check(hint(spells, "zap of doom").contains("cast 'zap of doom' · Poor · 9 mana"), "its hint has the table's word and mana: %s" % hint(spells, "zap of doom"))
@@ -271,56 +276,56 @@ func the_choice_kept() -> void:
 	# A new table, whole, that has neither frobnicate nor rescue.
 	table(MAGE)
 	await settle(3)
-	check(skills.buttons.keys() == ["frobnicate", "rescue", "bash"], "the saved choice wins over a new table: %s" % [skills.buttons.keys()])
-	check(is_equal_approx((skills.buttons["frobnicate"] as Button).modulate.a, ActionButtons.MISSING_ALPHA)
-		and is_equal_approx((skills.buttons["bash"] as Button).modulate.a, ActionButtons.MISSING_ALPHA) and not (skills.buttons["bash"] as Button).disabled,
-		"what a whole table does not have stands dim: %s" % (skills.buttons["frobnicate"] as Button).modulate.a)
-	check(click(skills.buttons["bash"]) == ["bash"], "and still takes the press: MUME answers")
+	check(skills.cell_names() == ["frobnicate", "rescue", "bash"], "the saved choice wins over a new table: %s" % [skills.cell_names()])
+	check(is_equal_approx((skills.buttons[skills.place_named("frobnicate")] as Button).modulate.a, ActionButtons.MISSING_ALPHA)
+		and is_equal_approx((skills.buttons[skills.place_named("bash")] as Button).modulate.a, ActionButtons.MISSING_ALPHA) and not (skills.buttons[skills.place_named("bash")] as Button).disabled,
+		"what a whole table does not have stands dim: %s" % (skills.buttons[skills.place_named("frobnicate")] as Button).modulate.a)
+	check(click(skills.buttons[skills.place_named("bash")]) == ["bash"], "and still takes the press: MUME answers")
 	check(hint(skills, "bash").ends_with("bash"), "its hint invents no knowledge: %s" % hint(skills, "bash"))
 	check(not skills.add.visible, "the mage knows no skill to add: no \"+\"")
 	table(MAGE, false)
 	await settle(3)
-	check((skills.buttons["bash"] as Button).modulate.a == 1.0, "a table the pager cut says nothing of what it lacks: not dim")
+	check((skills.buttons[skills.place_named("bash")] as Button).modulate.a == 1.0, "a table the pager cut says nothing of what it lacks: not dim")
 	table(WARRIOR)
 	await settle(3)
-	check((skills.buttons["bash"] as Button).modulate.a == 1.0 and hint(skills, "bash").ends_with("bash · Fair"), "known again: lit, with its word")
+	check((skills.buttons[skills.place_named("bash")] as Button).modulate.a == 1.0 and hint(skills, "bash").ends_with("bash · Fair"), "known again: lit, with its word")
 	# A reload of the profile.
 	var again: Dictionary = store.load_profile(str(profile["slug"]))
 	store.open_profile(again)
 	await settle(2)
-	check(skills.buttons.keys() == ["frobnicate", "rescue", "bash"] and spells.buttons.keys() == ["zap of doom"],
-		"the choice survives a reload of the profile: %s %s" % [skills.buttons.keys(), spells.buttons.keys()])
+	check(skills.cell_names() == ["frobnicate", "rescue", "bash"] and spells.cell_names() == ["zap of doom"],
+		"the choice survives a reload of the profile: %s %s" % [skills.cell_names(), spells.cell_names()])
 	profile = again
 	# Another character of the same profile has its own.
 	say("Char.StatusVars", {"name": "Other", "level": 10})
 	await settle(3)
-	check(skills.buttons.keys() == ["bash", "kick", "rescue"] and spells.entries.is_empty(), "another character has no choice yet: the defaults: %s" % [skills.buttons.keys()])
+	check(skills.cell_names() == ["bash", "kick", "rescue"] and spells.entries.is_empty(), "another character has no choice yet: the defaults: %s" % [skills.cell_names()])
 	say("Char.StatusVars", {"name": "Tester", "level": 10})
 	await settle(3)
-	check(skills.buttons.keys() == ["frobnicate", "rescue", "bash"], "and the first one's is still his")
+	check(skills.cell_names() == ["frobnicate", "rescue", "bash"], "and the first one's is still his")
 
 func a_mage() -> void:
 	say("Char.StatusVars", {"name": "Mage", "level": 10})
 	table(MAGE)
 	await settle(3)
-	check(spells.buttons.keys() == ["lightning bolt", "burning hands", "cure light", "shield"] and words(spells) == ["Bolt", "Burn", "CLight", "Shield"],
-		"a mage's table: the two strongest attack spells, a heal, a protection: %s %s" % [spells.buttons.keys(), words(spells)])
+	check(spells.cell_names() == ["lightning bolt", "burning hands", "cure light", "shield"] and words(spells) == ["Bolt", "Burn", "CLight", "Shield"],
+		"a mage's table: the two strongest attack spells, a heal, a protection: %s %s" % [spells.cell_names(), words(spells)])
 	check(not spells.add.visible and Array(spells.offered()) == ["magic missile", "armour", "breath of briskness", "zap of doom"],
 		"the group is full: no \"+\"; the rest is in the menu: %s" % [spells.offered()])
 	check(skills.entries.is_empty() and not skills.add.visible and not skills.visible, "he knows no skill to use: the skills' row is gone")
-	check(spells.slots == {"lightning bolt": 1, "burning hands": 2, "cure light": 3, "shield": 4}, "with no skills the spells take all four keys: %s" % [spells.slots])
-	check(click(spells.buttons["lightning bolt"]) == ["cast 'lightning bolt'"] and click(spells.buttons["shield"]) == ["cast 'shield'"], "bare with nobody picked: %s" % [sent])
+	check(spells.slots == {0: 1, 1: 2, 2: 3, 3: 4}, "with no skills the spells take all four keys: %s" % [spells.slots])
+	check(click(spells.buttons[spells.place_named("lightning bolt")]) == ["cast 'lightning bolt'"] and click(spells.buttons[spells.place_named("shield")]) == ["cast 'shield'"], "bare with nobody picked: %s" % [sent])
 	director.targets.select(7)
-	check(click(spells.buttons["lightning bolt"]) == ["cast 'lightning bolt' orc"], "an attack spell at the orc picked: %s" % [sent])
-	check(click(spells.buttons["cure light"]) == ["cast 'cure light'"] and click(spells.buttons["shield"]) == ["cast 'shield'"],
+	check(click(spells.buttons[spells.place_named("lightning bolt")]) == ["cast 'lightning bolt' orc"], "an attack spell at the orc picked: %s" % [sent])
+	check(click(spells.buttons[spells.place_named("cure light")]) == ["cast 'cure light'"] and click(spells.buttons[spells.place_named("shield")]) == ["cast 'shield'"],
 		"a cure with an orc picked is cast on oneself, and a shield names nobody: %s" % [sent])
 	spells.refresh()
-	check(hint(spells, "lightning bolt") == "1 · cast 'lightning bolt' orc · Good · 11 mana",
-		"the hint: key, what a click sends, MUME's word, the table's mana: %s" % hint(spells, "lightning bolt"))
-	check(hint(spells, "shield") == "4 · cast 'shield' · Good · 31 mana · right click: change",
+	check(hint(spells, "lightning bolt") == "cast 'lightning bolt' orc · Good · 11 mana",
+		"the hint: what a click sends, MUME's word, the table's mana: %s" % hint(spells, "lightning bolt"))
+	check(hint(spells, "shield") == "cast 'shield' · Good · 31 mana · right click: change",
 		"the group is full and has no \"+\": its outermost button says what a right click does: %s" % hint(spells, "shield"))
 	director.targets.select(9)
-	check(click(spells.buttons["cure light"]) == ["cast 'cure light' gandalf"], "with a member of the group picked the cure is his: %s" % [sent])
+	check(click(spells.buttons[spells.place_named("cure light")]) == ["cast 'cure light' gandalf"], "with a member of the group picked the cure is his: %s" % [sent])
 	director.targets.select(-1)
 	right_click(spells, "shield")
 	check(Array(spells.menu_words()) == ["Magic missile · Superb", "Armour · Good", "Breath of briskness · Good", "Zap of doom · Poor", "Empty this slot", "Refresh skills"],
@@ -406,7 +411,7 @@ func the_table_kept_fresh() -> void:
 	spells.menu.id_pressed.emit(ActionButtons.REFRESH_ID)
 	spells.menu.hide()
 	check(quiet == ["prac"] and known.outstanding(), "it sends one quiet prac: %s" % [quiet])
-	check(spells.buttons.keys() == ["lightning bolt", "burning hands", "cure light", "shield"], "and changes no slot")
+	check(spells.cell_names() == ["lightning bolt", "burning hands", "cure light", "shield"], "and changes no slot")
 	right_click(spells, "shield")
 	check(refresh_line(spells) == [true, true], "while that one is unanswered the line is dim")
 	spells.menu.id_pressed.emit(ActionButtons.REFRESH_ID)

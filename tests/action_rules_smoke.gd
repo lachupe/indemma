@@ -207,7 +207,7 @@ func coverage_checks() -> void:
 		ids.append(String(id))
 	for order: Dictionary in OrderBar.ORDERS:
 		ids.append(String(OrderBar.action_of(str(order["key"]))))
-	for number: int in range(1, FightKeys.SLOTS + 1):
+	for number: int in range(1, 25):
 		ids.append("slot.%d" % number)
 	check(ids.size() > 20 and "attack" in ids and "order.assist" in ids and "slot.1" in ids,
 		"the actions the buttons ask about were read (%d)" % ids.size())

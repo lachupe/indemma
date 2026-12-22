@@ -147,7 +147,7 @@ func save(args: String) -> QuickButtons.Reply:
 		if layer.quicks.has(id):
 			before.append(layer.quicks[id].line())
 			layer.quicks.erase(id)
-	layer.quicks[line.key()] = line
+	engine.hold(layer, "quick|" + line.key(), line)
 	if before != PackedStringArray([line.line()]):
 		engine.changed.emit("quicks", layer)
 	return QuickButtons.Reply.new("%s (%s)." % [line.line(), layer.name])
@@ -166,17 +166,17 @@ func take(args: String) -> QuickButtons.Reply:
 		return QuickButtons.Reply.new("#unquick -room: %s." % unknown_room(line), true)
 	if not stands_in_file(line, words):
 		return QuickButtons.Reply.new("No saved quick button %s for %s %s." % [line.label, line.place, words[0]])
-	var layer: InputProfile = engine.layer_of(line.layer) if not line.layer.is_empty() else owner_of(line, words)
+	var layer: InputProfile = engine.layer_of(line.layer) if not line.layer.is_empty() else engine.owner_of(engine.holder(saved_keys(line, words)))
 	if layer == null:
 		return QuickButtons.Reply.new()
-	for word: String in words:
-		layer.quicks.erase("%s %s %s" % [line.place, word, line.label])
+	for key: String in saved_keys(line, words):
+		engine.drop(layer, key)
 	read()
 	var switched_off: bool = stands_in_file(line, words)
 	if switched_off:
 		line.word = words[0]
 		line.layer = ""
-		layer.quicks[line.key()] = line
+		engine.hold(layer, "quick|" + line.key(), line)
 	engine.changed.emit("quicks", layer)
 	return QuickButtons.Reply.new("Quick button %s of %s %s %s (%s)." % [line.label, line.place, words[0],
 		"switched off" if switched_off else "removed", layer.name])
@@ -184,11 +184,11 @@ func take(args: String) -> QuickButtons.Reply:
 func stands_in_file(line: QuickLine, words: PackedStringArray) -> bool:
 	return lines_at(line.place, words).any(func(one: QuickLine) -> bool: return one.label == line.label)
 
-func owner_of(line: QuickLine, words: PackedStringArray) -> InputProfile:
+static func saved_keys(line: QuickLine, words: PackedStringArray) -> PackedStringArray:
+	var out: PackedStringArray = []
 	for word: String in words:
-		if engine.character.quicks.has("%s %s %s" % [line.place, word, line.label]):
-			return engine.character
-	return engine.core
+		out.append("quick|%s %s %s" % [line.place, word, line.label])
+	return out
 
 func listing() -> String:
 	var said: Dictionary[String, String] = {}

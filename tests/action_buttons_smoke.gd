@@ -33,7 +33,7 @@ func record(text: String) -> bool:
 ## What pressing the button of `entry_name` sends: the button's own `pressed`, as a click gives it.
 func press(row: ActionButtons, entry_name: String) -> Array[String]:
 	sent.clear()
-	(row.buttons[entry_name] as Button).pressed.emit()
+	(row.buttons[row.place_named(entry_name)] as Button).pressed.emit()
 	return sent.duplicate()
 
 func texts(row: ActionButtons) -> Array:
@@ -58,13 +58,13 @@ func run() -> void:
 	check(not skills.visible and not spells.visible, "hidden until the game says a character is in it")
 	check(skills.alignment == BoxContainer.ALIGNMENT_END and spells.alignment == BoxContainer.ALIGNMENT_BEGIN,
 		"skills lean on the fight line from the left, spells from the right")
-	check(skills.buttons.keys() == ["bash", "kick", "rescue", "disengage"] and texts(skills) == ["Bash", "Kick", "Rescue", "Diseng"],
-		"the skills, in the file's order, each a short word: %s %s" % [skills.buttons.keys(), texts(skills)])
-	check(spells.buttons.keys() == ["magic missile", "chill touch", "cure light", "armour"]
-		and texts(spells) == ["Missile", "Chill", "Cure", "Armour"], "the spells likewise: %s %s" % [spells.buttons.keys(), texts(spells)])
+	check(skills.cell_names() == ["bash", "kick", "rescue", "disengage"] and texts(skills) == ["Bash", "Kick", "Rescue", "Diseng"],
+		"the skills, in the file's order, each a short word: %s %s" % [skills.cell_names(), texts(skills)])
+	check(spells.cell_names() == ["magic missile", "chill touch", "cure light", "armour"]
+		and texts(spells) == ["Missile", "Chill", "Cure", "Armour"], "the spells likewise: %s %s" % [spells.cell_names(), texts(spells)])
 	check(skills.get_child_count() == skills.entries.size() and spells.get_child_count() == spells.entries.size(),
 		"one button per entry")
-	check((spells.buttons["magic missile"] as Button).name == "MagicMissile" and (skills.buttons["bash"] as Button).name == "Bash",
+	check((spells.buttons[spells.place_named("magic missile")] as Button).name == "MagicMissile" and (skills.buttons[skills.place_named("bash")] as Button).name == "Bash",
 		"a button's node is named for its entry")
 	var all_buttons: Array = skills.get_children() + spells.get_children()
 	check(all_buttons.all(func(b: Button) -> bool: return b.custom_minimum_size == Vector2(0.0, ActionButtons.PILL_HEIGHT) and b.size_flags_vertical == Control.SIZE_SHRINK_END),
@@ -72,9 +72,9 @@ func run() -> void:
 	check(skills.custom_minimum_size.y == ActionButtons.HEIGHT and spells.custom_minimum_size.y == ActionButtons.HEIGHT, "and the row is as high as it was")
 	var family := Button.new()
 	HudStyle.soft_button(family, "Flee")
-	var bash_pill: Button = skills.buttons["bash"]
-	var kick_pill: Button = skills.buttons["kick"]
-	var wide_pill: Button = skills.buttons["disengage"]
+	var bash_pill: Button = skills.buttons[skills.place_named("bash")]
+	var kick_pill: Button = skills.buttons[skills.place_named("kick")]
+	var wide_pill: Button = skills.buttons[skills.place_named("disengage")]
 	check(bash_pill.get_theme_font_size("font_size") == family.get_theme_font_size("font_size")
 		and (bash_pill.get_theme_stylebox("normal") as StyleBoxFlat).corner_radius_top_left == (family.get_theme_stylebox("normal") as StyleBoxFlat).corner_radius_top_left
 		and (bash_pill.get_theme_stylebox("normal") as StyleBoxFlat).bg_color == (family.get_theme_stylebox("normal") as StyleBoxFlat).bg_color,
@@ -99,12 +99,12 @@ func run() -> void:
 	skills.refresh()
 	spells.refresh()
 	check(all_buttons.all(func(b: Button) -> bool: return b.tooltip_text.is_empty()), "no button has a tooltip: play mode has none")
-	check(KeyHints.hint_of(skills.buttons["bash"]) == "bash · 85% · 12 moves",
-		"a skill's hint: what a click sends, and what the list states of it: %s" % KeyHints.hint_of(skills.buttons["bash"]))
-	check(KeyHints.hint_of(skills.buttons["disengage"]) == "disengage · 55% · 4 moves", "another")
-	check(KeyHints.hint_of(spells.buttons["magic missile"]) == "cast 'magic missile' · 90% · 10 mana",
-		"a spell's: cast with the name in quotes, and its mana: %s" % KeyHints.hint_of(spells.buttons["magic missile"]))
-	check(KeyHints.hint_of(spells.buttons["armour"]) == "cast 'armour' · 95% · 8 mana", "a spell without a target")
+	check(KeyHints.hint_of(skills.buttons[skills.place_named("bash")]) == "bash · 85% · 12 moves",
+		"a skill's hint: what a click sends, and what the list states of it: %s" % KeyHints.hint_of(skills.buttons[skills.place_named("bash")]))
+	check(KeyHints.hint_of(skills.buttons[skills.place_named("disengage")]) == "disengage · 55% · 4 moves", "another")
+	check(KeyHints.hint_of(spells.buttons[spells.place_named("magic missile")]) == "cast 'magic missile' · 90% · 10 mana",
+		"a spell's: cast with the name in quotes, and its mana: %s" % KeyHints.hint_of(spells.buttons[spells.place_named("magic missile")]))
+	check(KeyHints.hint_of(spells.buttons[spells.place_named("armour")]) == "cast 'armour' · 95% · 8 mana", "a spell without a target")
 
 	# -- When the row shows --
 	root.add_child(skills)
@@ -169,7 +169,7 @@ func run() -> void:
 	director.targets.select(-1)
 	sent.clear()
 	for i: int in range(3):
-		(skills.buttons["kick"] as Button).pressed.emit()
+		(skills.buttons[skills.place_named("kick")] as Button).pressed.emit()
 	check(sent == ["kick", "kick", "kick"], "one command per press")
 	skills.bind(null, record, SessionGate.playing_when(func() -> bool: return playing))
 	check(press(skills, "bash") == ["bash"], "no director at all: bare")
@@ -180,12 +180,12 @@ func run() -> void:
 		and spells.command_for({"name": "sleep"}, "troll") == "cast 'sleep' troll", "command_for, the one place a command is put together")
 
 	# -- Slots, and while the player cannot act --
-	check(skills.slots.is_empty() and skills.hint_of("bash").is_empty() and skills.entry_in_slot(1).is_empty() and skills.bindings == null,
+	check(skills.slots.is_empty() and skills.hint_of(skills.place_named("bash")).is_empty() and skills.entry_in_slot(1).is_empty() and skills.bindings == null,
 		"a row alone has no slots and no key table")
-	skills.set_slots({"kick": 2, "no such": 3})
-	check(skills.slots == {"kick": 2} and skills.entry_in_slot(2).get("name") == "kick" and skills.hint_of("kick").is_empty()
-		and (skills.faces["kick"] as ActionButtons.Face).hint.is_empty(), "slots are given from outside; with no key table no key is shown")
-	check(not KeyHints.hint_of(skills.buttons["bash"]).contains("F10"), "and the hint names no key: the list's own `key` is not one")
+	skills.set_slots({1: 2, 9: 3})
+	check(skills.slots == {1: 2} and skills.entry_in_slot(2).get("name") == "kick" and skills.hint_of(skills.place_named("kick")).is_empty()
+		and (skills.faces[skills.place_named("kick")] as ActionButtons.Face).hint.is_empty(), "slots are given from outside; with no key table no key is shown")
+	check(not KeyHints.hint_of(skills.buttons[skills.place_named("bash")]).contains("F10"), "and the hint names no key: the list's own `key` is not one")
 	check(skills.busy().is_empty() and not skills.dimmed, "the player can act: the row is lit")
 	skills.casting_slot = true
 	await settle(2)
@@ -196,13 +196,13 @@ func run() -> void:
 	await settle(2)
 	check(not skills.dimmed and skills.get_children().all(func(b: Button) -> bool: return not b.disabled and b.modulate.a == 1.0)
 		and press(skills, "bash") == ["bash"], "free again: lit, and a press sends")
-	check((skills.faces["bash"] as ActionButtons.Face).lit > 0.0, "the button that was used lights up")
-	skills.start_ring("bash")
+	check((skills.faces[skills.place_named("bash")] as ActionButtons.Face).lit > 0.0, "the button that was used lights up")
+	skills.start_ring(skills.place_named("bash"))
 	skills.step_ring()
-	check(skills.ring_state("bash") == "holding" and skills.ring_state("kick").is_empty() and skills.ring_progress() > 0.0
-		and (skills.faces["bash"] as ActionButtons.Face).state == "holding", "a ring started on a button is that button's")
+	check(skills.ring_state(skills.place_named("bash")) == "holding" and skills.ring_state(skills.place_named("kick")).is_empty() and skills.ring_progress() > 0.0
+		and (skills.faces[skills.place_named("bash")] as ActionButtons.Face).state == "holding", "a ring started on a button is that button's")
 	skills.end_ring("broken")
-	check(skills.ring_state("bash") == "broken", "and breaks")
+	check(skills.ring_state(skills.place_named("bash")) == "broken", "and breaks")
 	skills.ring = {}
 	skills.set_slots({})
 	playing = false
@@ -214,26 +214,26 @@ func run() -> void:
 	var given: Array = [{"name": "track", "knowledge": 40.0, "moves": 3.0}, 7, "bash", null, {}, {"name": ""},
 		{"short": "Zz"}, {"name": "backstab", "short": "Stab", "target": true, "mana": 0}]
 	skills.load_entries(given)
-	check(skills.buttons.keys() == ["track", "backstab"] and skills.get_child_count() == 2 and skills.entries.size() == 2,
+	check(skills.cell_names() == ["track", "backstab"] and skills.get_child_count() == 2 and skills.entries.size() == 2,
 		"a new list replaces the old at once, and what is not an entry with a name is left out: %s, %d buttons"
-		% [skills.buttons.keys(), skills.get_child_count()])
+		% [skills.cell_names(), skills.get_child_count()])
 	check(texts(skills) == ["Track", "Stab"], "an entry without a short word gets one made from its name: %s" % [texts(skills)])
 	skills.refresh()
-	check(KeyHints.hint_of(skills.buttons["track"]) == "track · 40% · 3 moves",
-		"figures read from JSON as floats are shown whole: %s" % KeyHints.hint_of(skills.buttons["track"]))
-	check(KeyHints.hint_of(skills.buttons["backstab"]) == "backstab · 0 mana",
-		"what the entry does not state is left out of the hint: %s" % KeyHints.hint_of(skills.buttons["backstab"]))
+	check(KeyHints.hint_of(skills.buttons[skills.place_named("track")]) == "track · 40% · 3 moves",
+		"figures read from JSON as floats are shown whole: %s" % KeyHints.hint_of(skills.buttons[skills.place_named("track")]))
+	check(KeyHints.hint_of(skills.buttons[skills.place_named("backstab")]) == "backstab · 0 mana",
+		"what the entry does not state is left out of the hint: %s" % KeyHints.hint_of(skills.buttons[skills.place_named("backstab")]))
 	director.targets.select(10)
 	check(press(skills, "backstab") == ["backstab spider"] and press(skills, "track") == ["track"], "and the new buttons send: %s" % [sent])
-	check(KeyHints.hint_of(skills.buttons["backstab"]) == "backstab spider · 0 mana",
-		"and the hint says what a click sends now, at the one picked: %s" % KeyHints.hint_of(skills.buttons["backstab"]))
+	check(KeyHints.hint_of(skills.buttons[skills.place_named("backstab")]) == "backstab spider · 0 mana",
+		"and the hint says what a click sends now, at the one picked: %s" % KeyHints.hint_of(skills.buttons[skills.place_named("backstab")]))
 	for i: int in range(3):
 		skills.load_entries(given)
 	check(skills.get_child_count() == 2 and skills.buttons.size() == 2,
 		"the same list given three times in one frame leaves two buttons, not eight: %d" % skills.get_child_count())
-	check((skills.buttons["track"] as Button).name == "Track" and (skills.buttons["backstab"] as Button).name == "Backstab",
-		"and their names are not taken by the ones before: %s" % (skills.buttons["track"] as Button).name)
-	check(skills.buttons["track"] == skills.get_child(0) and skills.buttons["backstab"] == skills.get_child(1),
+	check((skills.buttons[skills.place_named("track")] as Button).name == "Track" and (skills.buttons[skills.place_named("backstab")] as Button).name == "Backstab",
+		"and their names are not taken by the ones before: %s" % (skills.buttons[skills.place_named("track")] as Button).name)
+	check(skills.buttons[skills.place_named("track")] == skills.get_child(0) and skills.buttons[skills.place_named("backstab")] == skills.get_child(1),
 		"the buttons kept by name are the ones in the row")
 	await settle(2)
 	check(old.all(func(b: Variant) -> bool: return not is_instance_valid(b)), "the old buttons are freed")
@@ -244,7 +244,7 @@ func run() -> void:
 		"an empty list: no buttons, and the row is hidden even in the game")
 	skills.load_entries(ActionButtons.read_dummy("skills"))
 	await settle(2)
-	check(skills.visible and skills.buttons.keys() == ["bash", "kick", "rescue", "disengage"], "and the list given back brings it up again")
+	check(skills.visible and skills.cell_names() == ["bash", "kick", "rescue", "disengage"], "and the list given back brings it up again")
 
 	# -- Nothing left behind --
 	skills.queue_free()

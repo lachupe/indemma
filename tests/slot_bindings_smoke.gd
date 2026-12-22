@@ -58,7 +58,7 @@ func run() -> void:
 	fight.bind(keys, null, null, skills, app.hud.spell_buttons, app.combat.targets, SessionGate.playing_when(playing))
 	await settle()
 
-	for number: int in range(1, FightKeys.SLOTS + 1):
+	for number: int in range(1, FightKeys.last_slot(fight.rows) + 1):
 		check(keys.chords_of(FightKeys.slot_command(number)).is_empty(), "slot %d ships with no key" % number)
 	skills.refresh()
 	check(skills.empties.all(func(empty: Button) -> bool: return (empty.get_node("Face") as ActionButtons.Face).hint.is_empty()),
@@ -82,7 +82,7 @@ func run() -> void:
 
 	# The key on the cell.
 	skills.refresh()
-	var face: ActionButtons.Face = skills.faces["bandage"]
+	var face: ActionButtons.Face = skills.faces[skills.place_named("bandage")]
 	check(face.corner and face.hint == "1", "the cell shows its slot's key in the corner: '%s'" % face.hint)
 	var empty_face: ActionButtons.Face = skills.empties[0].get_node("Face")
 	check(empty_face.hint == "F2", "an empty cell shows its slot's key too: '%s'" % empty_face.hint)
@@ -114,8 +114,8 @@ func run() -> void:
 	typed("#unbind 1")
 	await settle()
 	skills.refresh()
-	check(skills.faces["bandage"].hint == keys.hint("#slot 1") and not skills.faces["bandage"].hint.is_empty(),
-		"and the cell shows the key it has now: '%s'" % skills.faces["bandage"].hint)
+	check(skills.faces[skills.place_named("bandage")].hint == keys.hint("#slot 1") and not skills.faces[skills.place_named("bandage")].hint.is_empty(),
+		"and the cell shows the key it has now: '%s'" % skills.faces[skills.place_named("bandage")].hint)
 
 	app.queue_free()
 	await settle(2)

@@ -40,7 +40,7 @@ func run() -> void:
 	fight.bind(hud.bindings, null, null, hud.skill_buttons, hud.spell_buttons, director.targets, SessionGate.playing_when(playing))
 	await process_frame
 
-	for number: int in range(1, FightKeys.SLOTS + 1):
+	for number: int in range(1, FightKeys.last_slot(fight.rows) + 1):
 		check(hud.bindings.chords_of(FightKeys.slot_command(number)).is_empty(), "slot %d ships with no key" % number)
 	var slots := InputProfile.new()
 	for pair: Array in [["1", 1], ["F2", 2], ["F3", 3], ["7", 7], ["F12", 12]]:
@@ -52,7 +52,7 @@ func run() -> void:
 	hud.spell_buttons.put(0, "lightning bolt")
 	await process_frame
 	check(hud.skill_buttons.entries[0]["name"] == "bandage" and hud.skill_buttons.entries[1]["name"] == "kick"
-		and hud.skill_buttons.slots.get("bandage") == 1 and hud.skill_buttons.slots.get("kick") == 2,
+		and hud.skill_buttons.slots.get(hud.skill_buttons.place_named("bandage")) == 1 and hud.skill_buttons.slots.get(hud.skill_buttons.place_named("kick")) == 2,
 		"the picked skills stand in cells 1 and 2, slots 1 and 2: %s" % [hud.skill_buttons.slots])
 	sent.clear()
 	check(press(fight, hud.bindings, "1") and sent == ["bandage"], "1 sends bandage: %s" % [sent])

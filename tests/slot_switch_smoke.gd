@@ -31,11 +31,11 @@ func mark_at(place: int) -> String:
 	var entry: Dictionary = skills.entry_at(place)
 	if entry.is_empty():
 		return "empty"
-	var face: ActionButtons.Face = skills.faces[str(entry["name"])]
+	var face: ActionButtons.Face = skills.faces[skills.place_named(str(entry["name"]))]
 	return face.mark
 
 func hint_at(place: int) -> String:
-	var face: ActionButtons.Face = skills.faces[str(skills.entry_at(place)["name"])]
+	var face: ActionButtons.Face = skills.faces[skills.place_named(str(skills.entry_at(place)["name"]))]
 	return face.hint
 
 func run() -> void:
