@@ -24,16 +24,19 @@ func run() -> void:
 	await settle(5)
 	app.hud.menu.registry.set_developer(false)
 	app.commands.engine.said.connect(func(text: String, bad: bool) -> void: said.append(("! " if bad else "") + text))
-	await the_command()
-	app.commands.scripts.allowed = true
-	await asked_by_a_script()
-	await the_flow()
-	await who_records()
+	for part: Callable in [the_command, asked_by_a_script, the_flow, who_records]:
+		await part.call()
+		if broken():
+			return
+		app.commands.scripts.allowed = true
 	app.queue_free()
 	await process_frame
 	if not failed:
 		print("PASS: #inspect and a script read the client, and the record runs while someone listens")
 	end_test(1 if failed else 0)
+
+func broken() -> bool:
+	return _script_errors.count > 0 or not is_instance_valid(app)
 
 func typed(line: String) -> void:
 	said.clear()
@@ -128,9 +131,11 @@ func who_records() -> void:
 	check(app.inspector.recording, "and the attach's end leaves the script its own")
 	write("falls", "func run():\n\ton_flow(heard)\nfunc heard(_entry):\n\tvar nothing = null\n\tnothing.fall()\n")
 	await typed("#script stop more")
-	await typed("#script falls")
 	var errors: int = _script_errors.count
-	await hurt(29)
+	said.clear()
+	app.commands.run_typed("#script falls")
+	link.feed([[Protocol.CHAR_VITALS, {"hp": 29, "maxhp": 100}]])
+	app.inspector.settle()
 	check(_script_errors.count > errors and heard("falls.gd:5:"), "a listener that fails says where: %s" % [said])
 	_script_errors.count = errors
 	check(not app.inspector.recording and app.commands.scripts.runs.is_empty(), "and is over, with its record")

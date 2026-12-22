@@ -446,6 +446,7 @@ func remind():
 - `#inspect WHAT` reads the client itself and changes nothing (scripts may be off, the link down): `#inspect state`,
   `#inspect look readers.vitals`, `#inspect errors`; `#help #inspect` lists the words. What an `on_flow` function shows
   or causes is not told back to it.
+- What a script sends from inside `on_flow` is not shown in the flow (`#inspect story`); the sent package itself is.
 - `#gd` keeps its text as written: use `value("target")`, not `$target`. Several statements go in braces:
   `#gd {var n = 3; send("say %d" % n)}`.
 - MUME's own rules on automation hold for scripts as for actions: keeping to them is up to you.
