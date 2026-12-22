@@ -164,7 +164,7 @@ def ways_of(sides, members):
         if all(face["room"] in members for face in faces):
             continue
         for face in faces:
-            if face["room"] in members and face.get("exit") and not face.get("secret") and face["dir"] in SIDES:
+            if face["room"] in members and face.get("exit") and not (face.get("secret") and face.get("covered", True)) and face["dir"] in SIDES:
                 window = face["window"]
                 found.setdefault(face["room"], {})[face["dir"]] = Way(window["width"], window["height"], window["at"][0 if face["dir"] in ("north", "south") else 1])
     return found

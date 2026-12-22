@@ -30,11 +30,11 @@ def row(x, y, sky="roofed", wide=1.0, deep=1.0, floor=0.0, scale=1.0):
     return [float(x), float(y), wide, deep, 0, floor, scale, "kkkk", sky, "INDOORS" if sky == "roofed" else "ROAD", "", ""]
 
 
-def way(room, side, to, width=2.75, height=3.4, at=0.0, secret=False):
+def way(room, side, to, width=2.75, height=3.4, at=0.0, secret=False, covered=None):
     def face(one, facing, hand):
         level = facing in ("north", "south")
         line = 8.0 if facing in ("north", "east") else -8.0
-        return {"room": one, "dir": facing, "exit": True, "secret": secret, "window": {"width": width, "height": height, "at": [hand * at, line] if level else [line, hand * at]}}
+        return {"room": one, "dir": facing, "exit": True, "secret": secret, "covered": secret if covered is None else covered, "window": {"width": width, "height": height, "at": [hand * at, line] if level else [line, hand * at]}}
     return {"key": "%s:%s|%s:%s" % (room, side, to, BACK[side]), "faces": {"a": face(room, side, 1), "b": face(to, BACK[side], 1)}}
 
 
@@ -146,6 +146,16 @@ class Table(unittest.TestCase):
 
     def test_a_secret_way_is_no_doorway(self):
         self.assertEqual(self.design([house("1")], [way("1", "south", "3", secret=True)])["1"].cells, {(0, 0): {}})
+
+    def test_a_secret_way_the_words_describe_openly_is_a_doorway_and_a_truly_secret_one_beside_it_is_not(self):
+        rows = {**self.ROWS, "4": row(-1, 0, sky="open")}
+        fronts = [{"room": "1", "side": side, "board": False} for side in ("west", "south")]
+        made = self.design([house("1", kind="inn", fronts=fronts)], [way("1", "south", "3", secret=True, covered=False), way("1", "west", "4", secret=True)], rows)["1"]
+        self.assertEqual((list(made.cells[(0, 0)]), made.front), (["south"], ((0, 0), "south", False)))
+        bare = way("1", "south", "3", secret=True)
+        for face in bare["faces"].values():
+            del face["covered"]
+        self.assertEqual(self.design([house("1")], [bare])["1"].cells, {(0, 0): {}})
 
     def test_a_trade_front_faces_its_street_and_never_a_secret_way(self):
         fronts = [{"room": "1", "side": side, "board": True} for side in ("south", "west")]
