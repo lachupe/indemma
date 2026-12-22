@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Big Stabilization"
 verification: {"scenario": "A tunnel room the game says gets no sun has a lid, a room up a tree stays open"}
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+stage: "in-progress"
+branch: "fix/1366-web-tunnel-sky-1222"
+worktree: "mume3d-f1366"
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1366", "branch": "fix/1366-web-tunnel-sky-1222", "started": "2026-12-22T02:45:23Z"}
 ---
 
 # FIX.1366 — Mirkwood's web tunnels lie under open sky though the game says no sun reaches them
