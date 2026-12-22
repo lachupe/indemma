@@ -26,13 +26,13 @@ Other trees the rooms name: 117631 Mason Road and 117728 Western Square (a state
 
 | # | Step | Result on screen | Ticket | State |
 |---|---|---|---|---|
-| 1 | Daylight | Sun, fill, land and water use the full range | FEAT.712 | the user chose **"Half"** on 2026-12-22 (sun 1.6, fill 0.90, exposure and haze as before). Written on `feat/daylight-half-712`, not tested yet. Farm, Mirkwood and Hobbiton without haze were not taken |
-| 2 | Tree crowns | No dot grid where crowns open | FIX.1346 | written, reviewed, tests green. Stills and turned views taken, one question open |
+| 1 | Daylight | Sun, fill, land and water use the full range | FEAT.712 | **handed over** 2026-12-22, `feat/daylight-half-712` @ 65604dfe61, for the package after the 13:00 bake. The user chose "Half": sun 1.6, fill 0.90 on clear days; night, dusk, rain and snow as before |
+| 2 | Tree crowns | No dot grid where crowns open | FIX.1346 | **handed over** 2026-12-22, `fix/crown-dots-1346` @ 8029ebd071, same package. Merged with House Kit's shared sight cone (FIX.1360) |
 | 3 | Street study | Ground, verges, trees and hedges of the example places listed: what draws each, what is wrong, the smallest cure | FEAT.624 | done 2026-12-22, `<storage>/topics/bree-finish/STREET-STUDY.md` |
 | 4 | Walls | Uneven plaster, stains, grain on beams, a stone foot, a frame that joins | House Kit, FEAT.633 | in House Kit's hands |
 | 5 | Roofs | Old and new patches, softer rows, ridges and eaves that read | House Kit, FEAT.633 | in House Kit's hands |
 | 6 | Ground | Dirt along walls, worn paths, wheel marks, no straight edge between rooms. Shader only, no bake | FEAT.716 | written, reviewed, reworked, no pictures yet. Lands after PERF.179 and PERF.191. Before landing: cheaper wall search per room |
-| 7 | Trees of Bree | The oak crossing, the named trees, foliage without big flat plates. Runtime, no bake to see it | FEAT.717 | written, first review HOLD, reworked, needs its second review. Bushes and their greens: Vegetation session, FEAT.113 |
+| 7 | Trees of Bree | The oak crossing, the named trees, foliage without big flat plates. Runtime, no bake to see it | FEAT.717 | **handed over** 2026-12-22, `feat/named-trees-717` @ 1dc369037b, for the next baked package. Reviewed twice, 15 smokes pass, no landing gate yet, no picture taken. Bushes and their greens: Vegetation session, FEAT.113 |
 | 8 | Evening | Warm windows and lamps with shadows, cool street | after 4 to 6 | |
 | 9 | The whole town | The street's standard on every Bree street, checked by a walk | after the user approves the street | |
 
@@ -52,6 +52,17 @@ The user looks three times: at the light (step 1), at the finished street (after
 - Hedges as tall, thick and green as the words. Rows of bushes along a street (117729, 117710).
 - One brightness and colour range for every material outside Bree.
 - Baked sky light, water and river edges.
+
+## State, 2026-12-22 11:20
+
+Leads from the edit machine. Worktrees there: `mume3d-daylight712`, `mume3d-crown1346`, `mume3d-trees717`; remove each after its landing, and its twin on the test machine (`mume3d-aaexport`, `mume3d-crown1346`, `mume3d-trees717`).
+
+- Waits on landings: steps 1 and 2 (package after the 13:00 bake), step 7 (next bake). FEAT.706, smooth edges, is in the 13:00 bake branch.
+- After the landings: the night sky with and without debanding, GPU time and Mobile's first-effect pause for FEAT.706; the pictures of `trees-order.txt`, with 21988 (a tree kept low under a flet) and 21462 (told across a river, now large), once the user wants pictures.
+- Next to build: step 6, the ground, after PERF.179 and PERF.191. Ask the user for one picture before it lands.
+- New tickets from the reviews: FIX.1485 the world seen from a house is half as bright (the user looks before it lands), FIX.1488 a house keeps the first room's sky and fog, FIX.1489 dots on trunks, walls and props.
+- No single test runs or gates on the test machine until the coordinator lifts the freeze (board 4543d678592b).
+- A picture of the old crowns in the same view exists: `<storage>/topics/aa706/arch-forward/mirkwood-day-*.png`. The handover below says there is none.
 
 ## Handover, 2026-12-22 09:50
 
