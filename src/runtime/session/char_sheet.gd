@@ -117,10 +117,16 @@ func receive(package: String, payload: Variant) -> void:
 		return
 	var part: String = PACKAGES[package]
 	var fields: Dictionary = (payload as Dictionary).duplicate(true)
+	var adds: bool = sections.has(part) and (part in MERGED or Protocol.cut_short(fields))
+	if adds and Protocol.cut_short(fields):
+		for key: Variant in fields.keys():
+			if fields[key] is Array:
+				fields.erase(key)
+	fields.erase("complete")
 	var at: float = now()
 	var times: Dictionary = {}
 	var doubts: Dictionary = {}
-	if part in MERGED and sections.has(part):
+	if adds:
 		var merged: Dictionary = sections[part]
 		merged.merge(fields, true)
 		times = stated_at.get(part, {})
@@ -128,7 +134,7 @@ func receive(package: String, payload: Variant) -> void:
 	for key: Variant in fields:
 		times[key] = at
 		doubts.erase(key)
-	if part in MERGED and sections.has(part):
+	if adds:
 		fields = sections[part]
 	sections[part] = fields
 	stated_at[part] = times

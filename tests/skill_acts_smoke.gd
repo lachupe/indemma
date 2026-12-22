@@ -1,0 +1,420 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const EVENT: String = "MMapper.Combat.Event"
+var now: float = 100.0
+
+func run() -> void:
+	table_checks()
+	arc_checks()
+	timing_checks()
+	await stab_checks()
+	await missed_checks()
+	await kill_checks()
+	await work_checks()
+	await rite_checks()
+	await sneak_checks()
+	await fought_checks()
+	await home_checks()
+	await cut_checks()
+	await avoided_checks()
+	await absorbed_checks()
+	await lookalike_checks()
+	await gone_first_checks()
+	await nobody_checks()
+	await cast_checks()
+	await shared_checks()
+	end_test(0)
+
+func table_checks() -> void:
+	var stances: Array = EntityView.POSE_CLIPS.map(func(row: Array) -> String: return str(row[0]))
+	var actions: Array = EntityView.ACTION_CLIPS.map(func(row: Array) -> String: return str(row[0]))
+	check(SkillActs.names().size() > 10, "the table names the acts")
+	for skill: String in SkillActs.names():
+		var row: Dictionary = SkillActs.row_of(skill)
+		check(TypedRead.num(row, "seconds") > 0.0 and str(row.get("pose", "")) in stances, "%s has a length and a pose figures know" % skill)
+		var beats: Dictionary = TypedRead.dict(row, "beats")
+		for stage: String in beats:
+			var beat: Dictionary = beats[stage]
+			check(not beat.has("pose") or str(beat["pose"]) in stances, "%s/%s: its pose is known" % [skill, stage])
+			check(not beat.has("action") or str(beat["action"]) in actions, "%s/%s: its action is known" % [skill, stage])
+			check(not beat.has("fx") or FxPlayer.drawn(str(beat["fx"])), "%s/%s: its effect is drawn" % [skill, stage])
+
+func arc_checks() -> void:
+	var ahead := Vector3(0.0, 0.0, 1.0)
+	for from: Vector3 in [Vector3(0.0, 0.0, 3.0), Vector3(2.0, 0.0, 0.5), Vector3(-0.4, 0.0, 0.1), Vector3(0.0, 0.0, -4.0)]:
+		var path: PackedVector3Array = SkillActs.arc_behind(from, Vector3.ZERO, ahead, 1.0)
+		check(path[-1].distance_to(Vector3(0.0, 0.0, -1.0)) < 0.01, "the way from %s ends at the back: %s" % [from, path[-1]])
+		var nearest: float = INF
+		for point: Vector3 in path:
+			nearest = minf(nearest, point.length())
+		check(nearest > 0.99, "and never through the victim: %.2f" % nearest)
+
+func timing_checks() -> void:
+	var walking := MovementTiming.new()
+	var sneaking := MovementTiming.new()
+	walking.observe(1000)
+	sneaking.observe(1000, true)
+	check(sneaking.duration > walking.duration, "a sneaking step takes longer")
+	check(sneaking.observe(1750, true) <= 0.75 and sneaking.observe(1800, true) <= 0.05, "and never falls behind the game")
+
+func fight_room(names: Array) -> Dictionary:
+	var chars := RoomChars.new()
+	var entries: Array = []
+	for index: int in range(names.size()):
+		entries.append({"id": index + 10, "name": names[index], "position": "standing"})
+	chars.apply_set(entries)
+	var occupants := RoomOccupants.new()
+	root.add_child(occupants)
+	occupants.bind(chars)
+	occupants.set_viewer(Vector3.ZERO, Vector3(0.0, 0.0, -1.0), true, Rect2())
+	occupants.rebuild()
+	var actor := EntityView.new()
+	root.add_child(actor)
+	actor.configure(Color.WHITE, "You")
+	var vitals := CharVitals.new()
+	var feed := CombatFeed.new()
+	var director := CombatDirector.new()
+	root.add_child(director)
+	director.bind(feed, vitals, chars, occupants, actor)
+	await process_frame
+	return {"chars": chars, "occupants": occupants, "actor": actor, "vitals": vitals, "feed": feed, "director": director}
+
+func end_room(room: Dictionary) -> void:
+	for key: String in ["director", "actor", "occupants"]:
+		(room[key] as Node).queue_free()
+	for key: String in ["feed", "vitals", "chars"]:
+		(room[key] as Node).free()
+	await process_frame
+
+func behindness(attacker: EntityView, victim: EntityView) -> float:
+	var away: Vector3 = attacker.global_position - victim.global_position
+	away.y = 0.0
+	return away.normalized().dot(-FxShow.forward_of(victim))
+
+func seconds(length: float) -> void:
+	await create_timer(length).timeout
+
+func until(done: Callable, most: float = 5.0) -> bool:
+	var limit: int = Time.get_ticks_msec() + int(most * 1000.0)
+	while Time.get_ticks_msec() < limit:
+		if done.call():
+			return true
+		await process_frame
+	return false
+
+func stab_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc", "a tall man"])
+	var actor: EntityView = room["actor"]
+	var occupants: RoomOccupants = room["occupants"]
+	var director: CombatDirector = room["director"]
+	var feed: CombatFeed = room["feed"]
+	var orc: EntityView = occupants.views[10]
+	var home: Vector3 = actor.global_position
+	check(behindness(actor, orc) < 0.0, "the orc faces the player before the backstab")
+	feed.receive(EVENT, {"kind": "backstab", "phase": "attempt", "actor": "you", "target": "orc"})
+	await process_frame
+	check(actor.moving() and actor.gait() == "sneak", "the player sneaks round the victim: %s" % actor.gait())
+	check(await until(func() -> bool: return not actor.moving()), "and gets there within the delay")
+	check(behindness(actor, orc) > 0.95, "behind the back: %.2f" % behindness(actor, orc))
+	var shown: String = actor.animator.current_animation if actor.animator != null else ""
+	check(shown == str(actor.clips.get("crouch", "")), "crouched, waiting: %s" % shown)
+	feed.receive(EVENT, {"kind": "backstab", "actor": "you", "target": "a burly orc"})
+	check(actor.actions.acting == "stab", "the blow is a stab: %s" % actor.actions.acting)
+	var bled: float = orc.marks.bleed_at
+	check(await until(func() -> bool: return orc.actions.acting == "stabbed"), "the victim takes it in the back")
+	check(orc.marks.bleed_at > bled, "and bleeds")
+	check(behindness(actor, orc) > 0.9, "before it turns")
+	check(await until(func() -> bool: return behindness(actor, orc) < -0.8), "and then turns on the player")
+	check(await until(func() -> bool: return director.acts.act_of(actor) == null and not actor.moving()), "the act ends")
+	check(RoomOccupants.flat_distance(actor.global_position, home) < 0.05, "with the player back in place")
+	await end_room(room)
+
+func missed_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var actor: EntityView = room["actor"]
+	var director: CombatDirector = room["director"]
+	var feed: CombatFeed = room["feed"]
+	var orc: EntityView = (room["occupants"] as RoomOccupants).views[10]
+	var home: Vector3 = actor.global_position
+	feed.receive(EVENT, {"kind": "backstab", "phase": "attempt", "actor": "you", "target": "orc"})
+	await seconds(1.5)
+	feed.receive(EVENT, {"kind": "backstab", "phase": "failed", "actor": "you", "detail": "sensed"})
+	check(await until(func() -> bool: return behindness(actor, orc) < -0.8), "a victim that noticed whirls round")
+	check(actor.actions.acting != "stab", "and nobody stabs")
+	check(await until(func() -> bool: return director.acts.act_of(actor) == null and not actor.moving()), "the act ends")
+	check(RoomOccupants.flat_distance(actor.global_position, home) < 0.05, "back in place")
+	feed.receive(EVENT, {"kind": "backstab", "phase": "attempt", "actor": "you", "target": "orc"})
+	await seconds(0.5)
+	feed.receive(EVENT, {"kind": "skill", "phase": "done", "actor": "you", "detail": "backstab"})
+	check(director.acts.act_of(actor) == null and not actor.stalking, "a prompt with no result calls it off")
+	feed.receive(EVENT, {"kind": "backstab", "phase": "attempt", "actor": "you", "target": "orc"})
+	await seconds(0.3)
+	actor.move_to(Vector3(5.0, 0.0, 5.0), 0.3)
+	director.body_moved(true)
+	check(await until(func() -> bool: return not actor.moving()) and actor.position.distance_to(Vector3(5.0, 0.0, 5.0)) < 0.01,
+		"a step out of the room is not walked back")
+	await end_room(room)
+
+func kill_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc", "a tall man"])
+	var actor: EntityView = room["actor"]
+	var occupants: RoomOccupants = room["occupants"]
+	var feed: CombatFeed = room["feed"]
+	var orc: EntityView = occupants.views[10]
+	var slain: Array[bool] = []
+	var told: Array[String] = []
+	(room["director"] as CombatDirector).notice.connect(func(text: String) -> void: told.append(text))
+	(room["director"] as CombatDirector).slain.connect(func(_event: Dictionary, _view: EntityView) -> void: slain.append(true))
+	feed.receive(EVENT, {"kind": "backstab", "actor": "you", "target": "a burly orc"})
+	feed.receive(EVENT, {"kind": "death", "actor": "a burly orc"})
+	(room["chars"] as RoomChars).apply_remove(10)
+	check(orc.target() != "die" and slain.is_empty() and told.is_empty(), "the one killed stands until the blade is in")
+	check(await until(func() -> bool: return orc.actions.acting == "stabbed"), "takes the stab")
+	check(await until(func() -> bool: return orc.target() == "die"), "and then falls")
+	check(told.size() == 1, "told once: %s" % [told])
+	check(slain.size() == 1, "dying once: %d" % slain.size())
+	check(actor.actions.acting != "", "the stab still plays")
+	await end_room(room)
+
+func work_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc", "a tall man"])
+	var actor: EntityView = room["actor"]
+	var director: CombatDirector = room["director"]
+	var feed: CombatFeed = room["feed"]
+	var man: EntityView = (room["occupants"] as RoomOccupants).views[11]
+	feed.receive(EVENT, {"kind": "skill", "phase": "started", "actor": "you", "detail": "track"})
+	await seconds(0.5)
+	check(actor.animator.current_animation == str(actor.clips["work"]), "tracking kneels: %s" % actor.animator.current_animation)
+	feed.receive(EVENT, {"kind": "skill", "phase": "done", "actor": "you", "detail": "track"})
+	await seconds(0.1)
+	check(actor.held.is_empty() and actor.animator.current_animation != str(actor.clips["work"]), "the prompt gets the player up")
+	feed.receive(EVENT, {"kind": "skill", "phase": "started", "actor": "a tall man", "detail": "drain", "effect": "corpse"})
+	check(director.acts.skill_of(man) == "drain", "another's work shows on them")
+	director.acts.step(CombatBlows.now_seconds(director) + 60.0)
+	check(director.acts.act_of(man) == null and man.held.is_empty(), "and ends by its own length")
+	feed.receive(EVENT, {"kind": "skill", "phase": "started", "actor": "you", "detail": "never-heard-of"})
+	check(director.acts.act_of(actor) == null and feed.unrouted == 0, "a skill with no row shows nothing")
+	await end_room(room)
+
+func rite_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var actor: EntityView = room["actor"]
+	var director: CombatDirector = room["director"]
+	var feed: CombatFeed = room["feed"]
+	director.clock = func() -> float: return now
+	director.fx.clock = director.clock
+	feed.receive(EVENT, {"kind": "skill", "phase": "started", "actor": "you", "detail": "corrupt"})
+	feed.receive(EVENT, {"kind": "skill", "phase": "step", "actor": "you", "detail": "corrupt", "quality": "aura", "effect": "circlet"})
+	for second: int in range(29):
+		now += 1.0
+		director.acts.step(now)
+	check(director.acts.skill_of(actor) == "corrupt", "the rite holds until its next line")
+	check(int(director.fx.played.get("act/gloom/dark", 0)) > 10, "the shadow keeps gathering")
+	feed.receive(EVENT, {"kind": "skill", "phase": "step", "actor": "you", "detail": "corrupt", "quality": "lightning"})
+	for turn: int in range(80):
+		now += 0.25
+		director.acts.step(now)
+	check(int(director.fx.played.get("act/arcs/lightning", 0)) == 12, "the lightning strikes and stops: %d"
+		% int(director.fx.played.get("act/arcs/lightning", 0)))
+	feed.receive(EVENT, {"kind": "skill", "phase": "done", "actor": "you", "detail": "corrupt", "effect": "mithril circlet"})
+	check(director.acts.act_of(actor) == null and int(director.fx.played.get("act/arcs/dark", 0)) == 1, "and the twist ends it")
+	check(not actor.casting and director.find_children("*", "CastRing", true, false).is_empty(), "with no cast ring")
+	await end_room(room)
+
+func fought_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc", "a tall man"])
+	var actor: EntityView = room["actor"]
+	var occupants: RoomOccupants = room["occupants"]
+	var director: CombatDirector = room["director"]
+	var feed: CombatFeed = room["feed"]
+	var orc: EntityView = occupants.views[10]
+	var place: Vector3 = orc.global_position
+	feed.receive(EVENT, {"kind": "backstab", "phase": "attempt", "actor": "you", "target": "orc"})
+	check(await until(func() -> bool: return not actor.moving()), "the player gets behind the orc")
+	feed.receive(EVENT, {"kind": "backstab", "actor": "you", "target": "a burly orc"})
+	(room["chars"] as RoomChars).apply_update({"id": 10, "fighting": "you"})
+	check(not orc.moving(), "an orc MUME says fights back keeps its place")
+	check(await until(func() -> bool: return orc.actions.acting == "stabbed"), "until the blade is in")
+	check(behindness(actor, orc) > 0.9 and RoomOccupants.flat_distance(orc.global_position, place) < 0.05, "its back still turned")
+	check(await until(func() -> bool: return director.acts.act_of(actor) == null and not actor.moving() and not orc.moving()), "the act ends")
+	await seconds(0.6)
+	check(behindness(actor, orc) < -0.8, "and the orc faces the player at home: %.2f" % behindness(actor, orc))
+	await end_room(room)
+
+func home_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var actor: EntityView = room["actor"]
+	var director: CombatDirector = room["director"]
+	var feed: CombatFeed = room["feed"]
+	var home: Vector3 = actor.global_position
+	for turn: int in range(2):
+		feed.receive(EVENT, {"kind": "backstab", "phase": "attempt", "actor": "you", "target": "orc"})
+		await seconds(1.5)
+		feed.receive(EVENT, {"kind": "skill", "phase": "done", "actor": "you", "detail": "backstab"})
+		await seconds(0.15)
+		check(actor.moving(), "the player walks home")
+	check(await until(func() -> bool: return not actor.moving()), "and gets there")
+	check(RoomOccupants.flat_distance(actor.global_position, home) < 0.05, "to the first place, not one on the way")
+	feed.receive(EVENT, {"kind": "backstab", "phase": "attempt", "actor": "you", "target": "orc"})
+	await seconds(1.0)
+	actor.set_pose("bashed")
+	feed.receive(EVENT, {"kind": "skill", "phase": "done", "actor": "you", "detail": "backstab"})
+	await seconds(0.2)
+	check(not actor.moving(), "one knocked down lies there")
+	actor.set_pose("standing")
+	check(await until(func() -> bool: return director.acts.act_of(actor) == null and not actor.moving()), "and up again")
+	check(RoomOccupants.flat_distance(actor.global_position, home) < 0.05, "goes home")
+	await end_room(room)
+
+func cut_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc", "a tall man"])
+	var actor: EntityView = room["actor"]
+	var director: CombatDirector = room["director"]
+	var feed: CombatFeed = room["feed"]
+	var man: EntityView = (room["occupants"] as RoomOccupants).views[11]
+	feed.receive(EVENT, {"kind": "skill", "phase": "started", "actor": "a tall man", "detail": "corrupt"})
+	man.fidget_at = 0.0
+	await seconds(0.3)
+	check(man.actions.acting != "fidget", "nobody fidgets at a rite")
+	feed.receive(EVENT, {"kind": "death", "actor": "a tall man"})
+	check(director.acts.act_of(man) == null, "the dead one's rite ends")
+	feed.receive(EVENT, {"kind": "backstab", "actor": "you", "target": "a burly orc"})
+	actor.move_to(Vector3(5.0, 0.0, 5.0), 0.5)
+	director.body_moved(true)
+	check(await until(func() -> bool: return not actor.moving()), "the player leaves before the thrust")
+	await seconds(0.3)
+	check(actor.actions.acting != "stab" and actor.position.distance_to(Vector3(5.0, 0.0, 5.0)) < 0.01, "which stays behind")
+	await end_room(room)
+
+func avoided_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var actor: EntityView = room["actor"]
+	var feed: CombatFeed = room["feed"]
+	var orc: EntityView = (room["occupants"] as RoomOccupants).views[10]
+	var bled: float = orc.marks.bleed_at
+	feed.receive(EVENT, {"kind": "backstab", "phase": "failed", "detail": "avoided", "actor": "you", "target": "a burly orc"})
+	check(await until(func() -> bool: return actor.actions.acting == "stab"), "a stab that is avoided is still a stab")
+	check(await until(func() -> bool: return orc.actions.acting == "dodge"), "which the victim dodges")
+	check(await until(func() -> bool: return behindness(actor, orc) < -0.8), "and turns on the player")
+	check(await until(func() -> bool: return orc.actions.acting.is_empty()) and is_equal_approx(orc.marks.bleed_at, bled), "unhurt")
+	await end_room(room)
+	room = await fight_room(["an experienced trapper"])
+	actor = room["actor"]
+	feed = room["feed"]
+	feed.receive(EVENT, {"kind": "backstab", "phase": "failed", "detail": "avoided", "actor": "an experienced trapper", "target": "you"})
+	check(await until(func() -> bool: return actor.actions.acting == "dodge"), "the player dodges one from behind too")
+	await end_room(room)
+
+func absorbed_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var actor: EntityView = room["actor"]
+	var feed: CombatFeed = room["feed"]
+	var orc: EntityView = (room["occupants"] as RoomOccupants).views[10]
+	var bled: float = orc.marks.bleed_at
+	var reactions: Array[String] = []
+	feed.receive(EVENT, {"kind": "backstab", "phase": "failed", "detail": "absorbed", "actor": "you", "target": "a burly orc"})
+	check(await until(func() -> bool: return actor.actions.acting == "stab"), "a stab absorbed is still a stab")
+	var turned := func() -> bool:
+		if not orc.actions.acting.is_empty() and orc.actions.acting not in reactions:
+			reactions.append(orc.actions.acting)
+		return behindness(actor, orc) < -0.8
+	check(await until(turned), "and the victim turns on the player")
+	check("stabbed" not in reactions and "hit_body" not in reactions and "dodge" not in reactions, "neither hurt nor dodging: %s" % [reactions])
+	check(is_equal_approx(orc.marks.bleed_at, bled), "with no wound")
+	await end_room(room)
+
+func lookalike_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc", "a burly orc"])
+	var actor: EntityView = room["actor"]
+	var occupants: RoomOccupants = room["occupants"]
+	var feed: CombatFeed = room["feed"]
+	var first: EntityView = occupants.views[10]
+	var second: EntityView = occupants.views[11]
+	var stabbed: Array[EntityView] = []
+	feed.receive(EVENT, {"kind": "backstab", "phase": "attempt", "actor": "you", "target": "2.orc"})
+	check(await until(func() -> bool: return not actor.moving()), "the player gets behind the second orc")
+	check(behindness(actor, second) > 0.95, "the one named: %.2f" % behindness(actor, second))
+	feed.receive(EVENT, {"kind": "backstab", "actor": "you", "target": "A burly orc"})
+	var struck := func() -> bool:
+		for orc: EntityView in [first, second]:
+			if orc.actions.acting == "stabbed":
+				stabbed.append(orc)
+		return not stabbed.is_empty()
+	check(await until(struck) and stabbed == [second], "and stabs that one, not its look-alike")
+	await end_room(room)
+
+func gone_first_checks() -> void:
+	for names: Array in [["a burly orc", "a tall man"], ["a burly orc", "a burly orc"]]:
+		var room: Dictionary = await fight_room(names)
+		var actor: EntityView = room["actor"]
+		var director: CombatDirector = room["director"]
+		var feed: CombatFeed = room["feed"]
+		var orc: EntityView = (room["occupants"] as RoomOccupants).views[10]
+		var other: EntityView = (room["occupants"] as RoomOccupants).views[11]
+		feed.receive(EVENT, {"kind": "backstab", "phase": "attempt", "actor": "you", "target": "orc"})
+		check(await until(func() -> bool: return not actor.moving()), "the player gets behind the orc")
+		(room["chars"] as RoomChars).apply_remove(10)
+		feed.receive(EVENT, {"kind": "backstab", "actor": "you", "target": "a burly orc"})
+		feed.receive(EVENT, {"kind": "death", "actor": "a burly orc"})
+		check(orc.target() != "die", "one taken out of the room before its death is told still stands")
+		check(await until(func() -> bool: return orc.actions.acting == "stabbed"), "takes the stab")
+		check(await until(func() -> bool: return orc.target() == "die"), "and then falls")
+		check(other.actions.acting != "stabbed" and other.target() != "die", "nobody else does")
+		check(await until(func() -> bool: return director.acts.act_of(actor) == null and not actor.moving()), "the act ends")
+		await end_room(room)
+
+func nobody_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var actor: EntityView = room["actor"]
+	var director: CombatDirector = room["director"]
+	var feed: CombatFeed = room["feed"]
+	feed.receive(EVENT, {"kind": "skill", "phase": "step", "detail": "focus", "quality": "light"})
+	check(director.acts.act_of(actor) == null and actor.held.is_empty(), "a rite nobody is named for is not the player's")
+	await end_room(room)
+
+func cast_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var actor: EntityView = room["actor"]
+	var director: CombatDirector = room["director"]
+	var feed: CombatFeed = room["feed"]
+	feed.receive(EVENT, {"kind": "skill", "phase": "started", "actor": "you", "detail": "bash"})
+	check(director.acts.skill_of(actor) == "bash", "a bash braces")
+	feed.receive(EVENT, {"kind": "cast", "phase": "started", "actor": "you"})
+	check(director.acts.act_of(actor) == null and actor.held.is_empty() and actor.casting, "and gives way to a cast")
+	await end_room(room)
+	room = await fight_room(["a burly orc"])
+	actor = room["actor"]
+	feed = room["feed"]
+	var orc: EntityView = (room["occupants"] as RoomOccupants).views[10]
+	feed.receive(EVENT, {"kind": "backstab", "actor": "you", "target": "a burly orc"})
+	feed.receive(EVENT, {"kind": "cast", "phase": "started", "actor": "you"})
+	check(await until(func() -> bool: return orc.actions.acting == "stabbed"), "a thrust under way still lands when a cast follows it")
+	await end_room(room)
+
+func shared_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var occupants: RoomOccupants = room["occupants"]
+	var orc: EntityView = occupants.views[10]
+	occupants.keep_still(10)
+	occupants.keep_still(10)
+	orc.position += Vector3(0.5, 0.0, 0.0)
+	occupants.let_go(10)
+	check(not orc.moving(), "one held by two stays while either holds it")
+	occupants.let_go(10)
+	check(orc.moving(), "and goes to its place when both let go")
+	await end_room(room)
+
+func sneak_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var actor: EntityView = room["actor"]
+	actor.set_sneaking(true)
+	actor.move_to(Vector3(3.0, 0.0, 0.0), 0.6)
+	check(actor.gait() == "sneak", "sneaking on moves crouched: %s" % actor.gait())
+	actor.set_sneaking(false)
+	check(actor.gait() != "sneak", "and off, as before")
+	actor.stop_moving()
+	actor.set_hiding(true)
+	await seconds(0.6)
+	check(actor.animator.current_animation == str(actor.clips["crouch"]), "one hidden stays crouched")
+	await end_room(room)

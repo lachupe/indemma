@@ -388,10 +388,10 @@ func the_slots() -> void:
 		"a button that is no slot carries none")
 	check(face(skills, "bash").mouse_filter == Control.MOUSE_FILTER_IGNORE and face(skills, "bash").get_parent() == skills.buttons["bash"]
 		and face(skills, "bash").size == (skills.buttons["bash"] as Button).size, "drawn over the button, taking no click: %s" % face(skills, "bash").size)
-	check(KeyHints.hint_of(skills.buttons["bash"]).begins_with("1 · bash") and not KeyHints.hint_of(skills.buttons["bash"]).contains("F10")
-		and KeyHints.hint_of(spells.buttons["chill touch"]).begins_with("4 · cast 'chill touch'") and KeyHints.hint_of(skills.buttons["rescue"]).begins_with("rescue")
+	check(KeyHints.hint_of(skills.buttons["bash"]).begins_with("bash") and not KeyHints.hint_of(skills.buttons["bash"]).contains("F10")
+		and KeyHints.hint_of(spells.buttons["chill touch"]).begins_with("cast 'chill touch'") and KeyHints.hint_of(skills.buttons["rescue"]).begins_with("rescue")
 		and (skills.buttons["bash"] as Button).tooltip_text.is_empty(),
-		"the hint says the slot's first key from the table before what a click sends, and no button has a tooltip: %s" % KeyHints.hint_of(skills.buttons["bash"]))
+		"the hint says what a click sends and not the key again, which stands in the corner, and no button has a tooltip: %s" % KeyHints.hint_of(skills.buttons["bash"]))
 	# No target.
 	var wanted: Array = ["bash", "kick", "cast 'magic missile'", "cast 'chill touch'"]
 	var names: Array = [[skills, "bash"], [skills, "kick"], [spells, "magic missile"], [spells, "chill touch"]]
@@ -641,8 +641,8 @@ func rebinding() -> void:
 	check(bar.flee.text == "Flee" and not KeyHints.hint_of(bar.flee).begins_with("Space"),
 		"Space unbound: no word of Space held on Flee: %s" % KeyHints.hint_of(bar.flee))
 	check(face(skills, "bash").hint == keys.hint("#slot 1") and face(spells, "magic missile").hint.is_empty() and face(skills, "kick").hint == "2"
-		and KeyHints.hint_of(skills.buttons["bash"]).begins_with(keys.hint("#slot 1") + " · bash") and KeyHints.hint_of(spells.buttons["magic missile"]).begins_with("cast 'magic missile'"),
-		"the slots' corners and hints follow: %s" % KeyHints.hint_of(skills.buttons["bash"]))
+		and KeyHints.hint_of(skills.buttons["bash"]).begins_with("bash") and KeyHints.hint_of(spells.buttons["magic missile"]).begins_with("cast 'magic missile'"),
+		"the slots' corners follow, and no hint says the key again: %s" % KeyHints.hint_of(skills.buttons["bash"]))
 	check((await key("F4")).is_empty() and (await key("F9")).is_empty() and (await digit(1)).is_empty() and (await digit(3)).is_empty()
 		and (await key("F12")).is_empty(), "the old keys do nothing")
 	var assisted: Array[String] = await key("F6")

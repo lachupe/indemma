@@ -122,7 +122,16 @@ def with_reread(p, said, exit=False):
 
 
 REREAD_TALLIES = ('items it decided, by category', 're-kinded (reading key -> reread kind)', 'mismap, by its kind',
-                  'not a prop, by outcome', 'seen far off (its place far), by kind')
+                  'not a prop, by outcome', 'seen far off (its place far), by kind',
+                  'goods read off a growing plant: the plant kept, by reading key')
+
+
+def plant_of(p):
+    """The reading prop or row `p` whose reread answered the fruit gathered from it, as the plant that bears it: the registry decides its
+    kind; the count, the amount, the size and the state are the fruit's and go, the place and what it is made of stay."""
+    out = {k: v for k, v in p.items() if k not in ('_reread', 'n', 'amount')}
+    out['_fields'] = dict(p.get('_fields', {}), size='normal', state='whole')
+    return out
 
 
 def reread_decision(said, row_of, tally, category, regkey, end):

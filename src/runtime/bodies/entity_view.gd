@@ -77,6 +77,12 @@ const POSE_CLIPS: Array[Array] = [
 	# Bare-handed, the fists up where the body has KayKit's guard; otherwise it stands (guard()).
 	["combat_unarmed", "unarmed_idle"],
 	["cast", "spell_double_idle"],
+	["sneak", "crouch_fwd"],
+	["crouch", "crouch_idle"],
+	["work", "fixing_kneeling"],
+	["look", "idle_lookaround"],
+	["bind", "bandage", "fixing_kneeling"],
+	["push", "push", "interact"],
 	# Lying down: asleep, knocked down, or hurt.
 	["sleep", "pose_lie"],
 	["bashed", "pose_lie"],
@@ -209,6 +215,8 @@ const ACTION_CLIPS: Array[Array] = [
 	# A backstab: the sword's lunge and thrust, with the same step forward.
 	["stab", "sword_dash", "sword_attack", "punch_jab", "attack-melee-right", "weapon", "attack",
 		"bite_front"],
+	["stabbed", "hit_stomach", "hit_chest", "hitreact", "hitrecieve", "idle_hitreact1"],
+	["shake", "idle_no", "emote-no", "no"],
 	["die", "death01", "death", "die", "dead"],
 	["cast_start", "spell_double_enter"],
 	["cast_release", "spell_double_shoot"],
@@ -238,7 +246,7 @@ const SWINGS: PackedStringArray = ["attack", "attack_unarmed", "attack_slash", "
 	"attack_thrust_heavy", "attack_heavy", "attack_chop", "attack_bash", "lunge", "stab", "shoot",
 	"shoot_sling", "cast_release"]
 const REACTIONS: PackedStringArray = ["hit_head", "hit_body", "parry", "block", "dodge", "flinch",
-	"stagger", "reel", "totter"]
+	"stagger", "reel", "totter", "stabbed"]
 ## Where in a swing the blow lands, as a share of its clip's playing time (impact_seconds()); a body
 ## with no clip for its swing is taken to land this long after it starts.
 const IMPACT_SHARE: float = 0.4
@@ -326,12 +334,13 @@ const RECOVER_SHARE: float = 0.78
 ## blows behind it do not go stale while it plays; the reactions below likewise stay near
 ## STALE_SECONDS.
 const ACTION_SPEED: Dictionary[String, float] = {"dodge": 1.6, "flinch": 1.2, "stagger": 1.4,
-	"stumble": 1.3, "panic": 1.3, "lunge": 1.3, "stab": 1.5, "totter": 1.5}
+	"stumble": 1.3, "panic": 1.3, "lunge": 1.3, "stab": 1.5, "totter": 1.5,
+	"shake": 1.3, "stabbed": 0.8}
 ## One-shots that play only the start of their clip, as a share of its length, and blend back from
 ## there: the first moment of the chest hit is a flinch, the first shake of the head a balk, and
 ## Idle_Shield_Break has found its feet again seven tenths of the way through.
 const ACTION_SHARE: Dictionary[String, float] = {"flinch": 0.6, "stagger": 0.7, "stumble": 0.32,
-	"panic": 0.32, "totter": 0.4}
+	"panic": 0.32, "totter": 0.4, "shake": 0.32}
 ## One-shots shown by moving the body alone where it has no clip for them, and for how long, in
 ## seconds: a refused move and a flight attempt always show something.
 const PROCEDURAL: Dictionary[String, float] = {"stumble": 0.45, "panic": 0.55, "totter": 0.4}
@@ -467,12 +476,15 @@ const SPIRIT_SHADER: Shader = preload("res://src/runtime/world/shaders/spirit.gd
 ## across, and a step on its own crosses it in a third of a second (MovementTiming.STEP_SECONDS).
 ## Kept for callers; the gait now follows gait_for(), which this no longer decides.
 const RUN_SPEED: float = 8.0
+const SNEAK_PACE: float = 0.9
+const GAITS: PackedStringArray = ["sneak", "walk", "jog", "run"]
+const LOOPED_SPANS: Dictionary[String, Vector2] = {"fixing_kneeling": Vector2(0.8, 4.0)}
 ## Each gait's own ground speed, in metres a second on the library's mannequin, from the root motion
 ## the library's _RM files bake in: Walk 1.30 m in 1.33 s, Jog_Fwd 5.0 m in 0.93 s, Sprint 5.50 m
 ## in 0.67 s. A body goes as fast as its legs are long, so these scale with its height.
-const GAIT_SPEEDS: Dictionary[String, float] = {"walk": 0.97, "jog": 5.36, "run": 8.25}
-## The mannequin's height, in its metres, which GAIT_SPEEDS belong to.
-const MANNEQUIN_HEIGHT: float = 1.8
+const GAIT_SPEEDS: Dictionary[String, float] = {"sneak": SNEAK_PACE, "walk": 0.97, "jog": 5.36, "run": 8.25}
+const FigureSize = preload("res://src/runtime/core/figure_size.gd")
+const MANNEQUIN_HEIGHT: float = FigureSize.MANNEQUIN_HEIGHT
 ## How much faster than their legs figures cross the map. A room is sixteen across and a step
 ## crosses it in a third of a second, so the world is drawn compressed: at this pace a single step
 ## is a jog at the jog's own cadence, quicker steps sprint, and a mob stepping into its place walks.
@@ -528,6 +540,10 @@ var own_clips: Dictionary[String, String] = {}
 var engaged: bool = false
 ## True while this figure holds a delayed action -- a spell being concentrated on.
 var casting: bool = false
+var sneaking: bool = false
+var stalking: bool = false
+var hiding: bool = false
+var held: String = ""
 var fidget_at: float = 0.0
 ## Pose and base the figure was in before this set_pose, to pick a transition.
 var _previous_pose: String = "idle"
@@ -794,6 +810,11 @@ func set_engaged(on: bool) -> void:
 func moving() -> bool:
 	return motion != null and motion.is_running()
 
+func bound_for() -> Vector3:
+	var walker: EntityView = saddle.mount if saddle.mount != null and is_instance_valid(saddle.mount) else self
+	var above: Node3D = walker.get_parent_node_3d()
+	return above.to_global(walker.target_position) if walker.moving() and above != null else global_position
+
 ## True while the figure is down on the floor full length -- dead, lying hurt, knocked down or
 ## asleep -- which is when it is not walked anywhere: see move_path().
 func is_down() -> bool:
@@ -873,7 +894,7 @@ func place_model() -> void:
 
 ## The pose a gait, the guard or a held spell stands in, for choosing a transition.
 static func base(pose: String) -> String:
-	if pose in ["walk", "jog", "run", "combat", "cast"]:
+	if pose in GAITS or pose in ["combat", "cast"]:
 		return "idle"
 	return pose
 
@@ -905,7 +926,8 @@ func process_frame_work(_delta: float) -> void:
 		saddle.turn_in_saddle(_delta)
 	if affects.has("bleeding"):
 		marks.bleed()
-	if animator == null or dead or engaged or not actions.acting.is_empty() or moving() or target() != "idle" or swims():
+	if animator == null or dead or engaged or not actions.acting.is_empty() or moving() or target() != "idle" or swims() \
+			or not held.is_empty() or hiding:
 		return
 	var now: float = Time.get_ticks_msec() / 1000.0
 	if now < fidget_at:
@@ -1022,6 +1044,8 @@ func stop_moving(resume_pose: bool = true) -> void:
 func gait_for(speed: float) -> String:
 	if hurry:
 		return "run"
+	if (sneaking or stalking) and clips.has("sneak"):
+		return "sneak"
 	var walk: float = natural_speed("walk")
 	var jog: float = natural_speed("jog")
 	if speed < sqrt(walk * jog):
@@ -1040,10 +1064,37 @@ func set_hurry(on: bool) -> void:
 	if hurry == on:
 		return
 	hurry = on
+	_change_gait()
+
+func _change_gait() -> void:
 	if moving() and not _gait.is_empty():
 		_gait = gait_for(_ground_speed)
 		gait_scale = clampf(_ground_speed / natural_speed(_gait), GAIT_SCALE.x, GAIT_SCALE.y)
 		actions.play(_gait)
+
+func set_sneaking(on: bool) -> void:
+	if sneaking != on:
+		sneaking = on
+		_change_gait()
+
+func set_stalking(on: bool) -> void:
+	if stalking != on:
+		stalking = on
+		_change_gait()
+
+func set_hiding(on: bool) -> void:
+	if hiding != on:
+		hiding = on
+		_show_stance()
+
+func set_held_pose(pose: String) -> void:
+	if held != pose:
+		held = pose
+		_show_stance()
+
+func _show_stance() -> void:
+	if actions.acting.is_empty() and not moving():
+		actions.resume(0.35)
 
 ## Says how the figure is in the water of the room it stands in: "" on dry ground or in the
 ## shallows, where it walks as ever; "swim" in water too deep to stand in, a river, a lake, rapids,

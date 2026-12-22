@@ -6,7 +6,10 @@ part the bake reads (its layout, key order, a whole number written as 1.0, the h
 facts no step reads) leaves every key as it was; a change of a part the bake reads changes it, and every reader sees exactly that view.
 No bake code names the file but through the accessor."""
 import ast
+import atexit
 import copy
+import functools
+import gc
 import json
 import os
 import shutil
@@ -417,12 +420,20 @@ NAMED_APART = {"bake/layout_py/found_review.py": "the review verb authors found.
                                                           "the coordinator reads, and the package's preflight refuses a found.json that does not read"}
 
 
+@functools.cache
+def sources():
+    """Every source of bake/ and tools/, parsed once and kept (so no collection walks the trees again)."""
+    gc.disable()
+    atexit.register(gc.freeze)
+    return found_reads_support.load_modules(ROOT, folders=("bake", "tools"))
+
+
 class NoFallback(unittest.TestCase):
     def test_no_reader_turns_a_missing_found_layer_into_empty(self):
         """A ratchet at 0 (tests/found_reads_support.py fallbacks()): no bake function that reads the found layer, at any depth and under
         any import name, catches a missing or unreadable file into a value or asks whether it is there but to refuse. NAMED_APART
         report on the file, they do not feed the bake."""
-        modules = found_reads_support.load_modules(ROOT, extra=["bake/world_bake.py"])
+        modules = {rel: module for rel, module in sources().items() if rel.startswith("bake/")}
         self.assertEqual(found_reads_support.fallbacks(modules, NAMED_APART), [])
 
 
@@ -430,15 +441,11 @@ class OneAccessor(unittest.TestCase):
     def test_no_bake_code_names_the_found_layer_but_the_accessor(self):
         """A ratchet at 0: no string in bake/ or tools/world_bake.py names found.json as a path (a word in a message or a docstring may
         speak of it) but in the accessor; every other reader takes found_layer.PATH, REL or load()."""
-        files = [os.path.join(base, name) for base, _dirs, names in os.walk(os.path.join(ROOT, "bake")) for name in names if name.endswith(".py")]
-        files.append(os.path.join(ROOT, "bake/world_bake.py"))
         offenders = []
-        for path in sorted(files):
-            rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
-            if rel == ACCESSOR:
+        for rel, module in sources().items():
+            if rel == ACCESSOR or not rel.startswith("bake/"):
                 continue
-            with open(path, encoding="utf-8") as handle:
-                tree = ast.parse(handle.read(), path)
+            tree = module.tree
             docstrings = {id(node.body[0].value) for node in ast.walk(tree)
                           if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.body
                           and isinstance(node.body[0], ast.Expr) and isinstance(node.body[0].value, ast.Constant)}
@@ -451,15 +458,13 @@ class OneAccessor(unittest.TestCase):
     def test_no_code_opens_the_found_layer_but_the_accessor(self):
         """A ratchet at 0 (tests/found_reads_support.py opens()): no open() in bake/ or tools/ is handed the found layer's path, by name or
         through a name bound to it, but in the accessor: every reader goes through load()."""
-        modules = found_reads_support.load_modules(ROOT, folders=("bake", "tools"))
-        self.assertEqual(found_reads_support.opens(modules, {"bake/layout_py/found_review.py"}), [])
+        self.assertEqual(found_reads_support.opens(sources(), {"bake/layout_py/found_review.py"}), [])
 
     def test_no_tool_names_the_found_layer_by_its_path(self):
         """A ratchet at 0 (tests/found_reads_support.py spelled()): no source in bake/ or tools/ but the accessor spells found.json's path,
         however it is built (a literal, constants added, an f-string, a join or a Path `/`); each takes found_layer.PATH or REL and reads
         through found_layer.load() (its view, or document() for an authoring tool)."""
-        modules = found_reads_support.load_modules(ROOT, folders=("bake", "tools"))
-        self.assertEqual(found_reads_support.spelled(modules), [])
+        self.assertEqual(found_reads_support.spelled(sources()), [])
 
 if __name__ == "__main__":
     unittest.main()

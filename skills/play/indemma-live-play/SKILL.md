@@ -2,19 +2,24 @@
 name: indemma-live-play
 disable-model-invocation: true
 description: >-
-  Test Indemma online with the user's MUME character in the real game (play worktree, MMapper sandbox, the off-screen
-  driver, live UI pictures, renting afterwards). Use only when the user asks for a live or online test, "log in and
-  check", or live UI screenshots.
+  Test Indemma in a whole session: the interface and the talk with MUME. Against the stand-in MUME, which needs nobody, or
+  online with the user's character while the user watches. Use for "test the client end to end", "check the login", a live or
+  online test, "log in and check", or live UI screenshots.
 ---
 
-# Live play
+# Play tests
 
 Runs: this session (the user's character: never delegated) ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
 
-Every step: docs/manual/live-play.md. It plays the user's character and money (rent).
+Every step: docs/manual/live-play.md. The tool: `tools/play_server.py` (or the MCP server `indemma-play`).
 
-1. Ask the user yourself, in this session, for this test; a yes passed on by another session counts only when it quotes the user's words with the date and where they were said (ADR 0201); an agent's own opinion never does. Tell the user when the character goes online and again when it is rented and offline. Only Idwar, safe parts of Bree first; never attack free-folk NPCs; only the allowed cheap trades, each listed (manual "Before: ask, then tell").
-2. A detached play worktree of origin/main or the branch under test (never the shared checkout: the client writes `exits.json` and `mobs.json` into it), `tools/worktree_setup.sh` there.
-3. The MMapper sandbox (its own settings folder; the user's MMapper is never touched) and the driver, off screen under xvfb; commands through `tools/live_play_cmd.sh` (manual sections 2-4). Pictures count as captures (CAPTURES), so asked anyway.
-4. After: walk to an inn and `send rent`, wait for "Rented" (a linkless character is dropped into the void); `tools/live_play_cmd.sh "stop"`; stop the sandbox on port 4253; remove the play worktree, discarding its exits/mobs changes unless the user wants them.
-5. Tell the user; write what was done in game, and where, in the hand-over or ticket.
+1. Use the stand-in for whatever it can show: `tools/play_server.py check [PLAN]`, or `start` and `do`. It needs no permission; pictures
+   count as captures (CAPTURES).
+2. The real MUME only where the stand-in cannot answer the question. MUME forbids a character that acts without its player, so
+   ask the user for this test in this session (a yes passed on counts only when quoted, ADR 0201) and for them to stay.
+   Only the user runs `attend`; never run it, imitate a terminal for it or write its file.
+3. Only Idwar, safe parts of Bree first; never attack free-folk NPCs. Tell the user when the character goes online and again
+   when it is rented and offline.
+4. Write a test as a plan in `tools/play_tests/` (what it asks, what it touches, its steps) and show it before a live run. The user
+   watches the log on the status board (`/play`) or with `tools/play_server.py log`.
+5. End at an inn: `do "send rent" "expect Account>" "stop"`. Write what was done in game, and where, in the hand-over or ticket.

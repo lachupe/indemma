@@ -230,7 +230,8 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 	ports.ui.ground_cover.body_room = id
 	ports.ui.lighting.stepped()
 	ports.body.set_came_from(walker.arrival_side(from, id) if crossed else walker.came_in_by(from, id, way))
-	var duration: float = ports.body.timing.observe(Time.get_ticks_msec() if received_ms < 0 else received_ms)
+	var duration: float = ports.body.timing.observe(Time.get_ticks_msec() if received_ms < 0 else received_ms,
+		ports.body.actor.sneaking)
 	if not ports.body_view.peeking:
 		view_room(id, relocate)
 	ports.body.actor.visible = true
@@ -311,11 +312,7 @@ func glides(from: String, to: String, relocate: bool) -> bool:
 ## camera does not cut to. Reset at once, a jump taken on the move snapped the camera from 30 to 20 in one
 ## frame (headless, adra.xml, 983 to 929).
 func calm_pace() -> void:
-	var out: float = ports.body.travel_zoom.scale
-	var weight: float = ports.body.travel_zoom.weight
-	ports.body.travel_zoom.reset()
-	ports.body.travel_zoom.scale = out
-	ports.body.travel_zoom.weight = weight
+	ports.body.travel_zoom.calm(Time.get_ticks_msec())
 
 ## Moves what is being looked at: the rooms built in detail, the light, the room panel and the
 ## minimap. It is the body's business to follow; this only moves the eye.

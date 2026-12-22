@@ -18,25 +18,90 @@ var side: Vector3
 var shoulders: float = 0.0
 var depth: float = 0.0
 var width: float = 0.0
+var head_bind: int = -1
+var head_binds: PackedInt32Array = []
 
-static func tie(skeleton: Skeleton3D) -> int:
+class Part extends RefCounted:
+	var mesh: ArrayMesh
+	var path: String = ""
+	var lengths: PackedInt32Array = []
+	var arrays: Array[Array] = []
+	var surfaces: Array = []
 	var tied: int = 0
+
+	func _init(of_mesh: ArrayMesh) -> void:
+		mesh = of_mesh
+		path = GpuReadback.source_path(of_mesh)
+		lengths = ImportedSource.lengths_of(of_mesh)
+
+	func read() -> bool:
+		surfaces = GpuReadback.read_source(path, lengths, arrays)
+		return not surfaces.is_empty()
+
+	func read_kept() -> void:
+		arrays.clear()
+		surfaces = []
+		for surface: int in range(mesh.get_surface_count()):
+			arrays.append(GpuReadback.arrays(mesh, surface))
+
+class Job extends RefCounted:
+	var ties: HeadTies
+	var part: Part
+	var done: bool = false
+
+	func run() -> void:
+		if not part.read():
+			return
+		ties.work(part)
+		done = true
+
+	func finish() -> int:
+		var mesh: ArrayMesh = part.mesh
+		if mesh.has_meta(DONE):
+			return 0
+		if not done:
+			part.read_kept()
+			ties.work(part)
+			done = true
+		if part.tied > 0:
+			GpuReadback.put_surfaces(mesh, part.surfaces)
+		for surface: int in range(part.arrays.size()):
+			GpuReadback.keep(mesh, surface, part.arrays[surface])
+		mesh.set_meta(DONE, ties)
+		return part.tied
+
+static func jobs_of(skeleton: Skeleton3D) -> Array[Job]:
+	var jobs: Array[Job] = []
 	for node: Node in skeleton.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		if mesh.skin == null or not mesh.mesh is ArrayMesh or mesh.get_node_or_null(mesh.skeleton) != skeleton:
 			continue
 		if mesh.mesh.has_meta(DONE):
 			continue
-		var ties := HeadTies.new()
-		if ties.measure(skeleton, mesh.skin, mesh.mesh as ArrayMesh):
-			tied += ties.apply(mesh.mesh as ArrayMesh, skeleton, mesh.skin)
-			var shadow: ArrayMesh = (mesh.mesh as ArrayMesh).shadow_mesh
-			if shadow != null and shadow != mesh.mesh:
-				ties.apply(shadow, skeleton, mesh.skin)
-		else:
-			ties.head = -1
-		mesh.mesh.set_meta(DONE, ties)
+		var job := Job.new()
+		job.ties = HeadTies.new()
+		job.ties.stand(skeleton, mesh.skin)
+		job.part = Part.new(mesh.mesh as ArrayMesh)
+		jobs.append(job)
+	return jobs
+
+static func run_all(jobs: Array[Job]) -> void:
+	for job: Job in jobs:
+		job.run()
+
+static func tie(skeleton: Skeleton3D) -> int:
+	var tied: int = 0
+	for job: Job in jobs_of(skeleton):
+		job.run()
+		tied += job.finish()
 	return tied
+
+func work(part: Part) -> void:
+	GpuReadback.note_ties()
+	if head < 0 or not measure(part.arrays):
+		head = -1
+		return
+	apply(part)
 
 static func of(mesh: MeshInstance3D) -> HeadTies:
 	if mesh.mesh == null or not mesh.mesh.has_meta(DONE):
@@ -72,10 +137,12 @@ static func head_bones(skeleton: Skeleton3D, head_bone: int) -> PackedInt32Array
 			found.append(bone)
 	return found
 
-func measure(skeleton: Skeleton3D, skin: Skin, mesh: ArrayMesh) -> bool:
+func stand(skeleton: Skeleton3D, skin: Skin) -> void:
 	head = skeleton.find_bone("Head")
-	if head < 0:
-		return false
+	if head >= 0 and not _measure_joints(skeleton, skin):
+		head = -1
+
+func _measure_joints(skeleton: Skeleton3D, skin: Skin) -> bool:
 	stands_on = skeleton.get_bone_parent(head)
 	if stands_on < 0:
 		return false
@@ -100,12 +167,14 @@ func measure(skeleton: Skeleton3D, skin: Skin, mesh: ArrayMesh) -> bool:
 	if shoulders >= 0.0:
 		return false
 	heads = head_bones(skeleton, head)
-	var head_binds := PackedInt32Array()
+	head_bind = bones.find(head)
 	for bind: int in range(bones.size()):
 		if bones[bind] in heads:
 			head_binds.append(bind)
-	for surface: int in range(mesh.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(mesh, surface)
+	return true
+
+func measure(surfaces: Array[Array]) -> bool:
+	for arrays: Array in surfaces:
 		if arrays[Mesh.ARRAY_BONES] == null or arrays[Mesh.ARRAY_WEIGHTS] == null:
 			continue
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -138,22 +207,18 @@ func reach(at: Vector3) -> float:
 	var beside: float = 1.0 - smoothstep(SIDE_FROM * width, SIDE_TO * width, absf(from.dot(side)))
 	return height * ahead * beside
 
-func apply(mesh: ArrayMesh, skeleton: Skeleton3D, skin: Skin) -> int:
-	var bones: PackedInt32Array = bind_bones(skeleton, skin)
-	var head_bind: int = bones.find(head)
-	var head_binds := PackedInt32Array()
-	for bind: int in range(bones.size()):
-		if bones[bind] in heads:
-			head_binds.append(bind)
-	var skins: Dictionary = {}
+func apply(part: Part) -> void:
+	var skins: Dictionary[int, Array] = {}
 	var tied: int = 0
-	for surface: int in range(mesh.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(mesh, surface)
+	for surface: int in range(part.arrays.size()):
+		var arrays: Array = part.arrays[surface]
 		if arrays[Mesh.ARRAY_BONES] == null or arrays[Mesh.ARRAY_WEIGHTS] == null:
 			continue
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var binds: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
-		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		var given_binds: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var given_weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		var binds: PackedInt32Array = given_binds.duplicate()
+		var weights: PackedFloat32Array = given_weights.duplicate()
 		var per: int = binds.size() / maxi(vertices.size(), 1)
 		var changed: int = 0
 		for index: int in range(vertices.size()):
@@ -166,9 +231,29 @@ func apply(mesh: ArrayMesh, skeleton: Skeleton3D, skin: Skin) -> int:
 			continue
 		skins[surface] = [binds, weights]
 		tied += changed
-	if tied > 0 and not GpuReadback.reskin(mesh, skins):
-		return 0
-	return tied
+	if tied > 0 and _reskin(part, skins):
+		part.tied = tied
+
+func _reskin(part: Part, skins: Dictionary[int, Array]) -> bool:
+	var given: Array = part.surfaces if not part.surfaces.is_empty() else GpuReadback.surfaces_of(part.mesh)
+	var surfaces: Array = []
+	for entry: Dictionary in given:
+		surfaces.append(entry.duplicate())
+	for surface: int in skins:
+		if surface >= surfaces.size():
+			return false
+		var data: Dictionary = surfaces[surface]
+		var binds: PackedInt32Array = skins[surface][0]
+		var weights: PackedFloat32Array = skins[surface][1]
+		var made: Dictionary = ImportedSource.reskinned(data, binds, weights)
+		if made.is_empty():
+			return false
+		surfaces[surface] = made
+	part.surfaces = surfaces
+	for surface: int in skins:
+		var made: Dictionary = surfaces[surface]
+		part.arrays[surface] = ImportedSource.decode(made)
+	return true
 
 static func retie(binds: PackedInt32Array, weights: PackedFloat32Array, start: int, per: int,
 		head_binds: PackedInt32Array, head_bind: int, pull: float) -> bool:

@@ -213,8 +213,8 @@ func model_checks(roof: MapRoof, label: String) -> void:
 		var off: Vector3 = drawn.get_center() - rooms_box.get_center()
 		check(Vector2(off.x, off.z).length() < 0.1 and drawn.size.y >= Smial.EDGE_HEIGHT,
 			"%s: the hand's model stands in the middle of its rooms, over their walls: %s over %s" % [label, drawn, rooms_box])
-	if roof.on_house_floor():
-		check(apron.size == Vector3.ZERO, "%s: a model on its house floor has no turf apron: %s" % [label, apron])
+	if roof.on_land():
+		check(apron.size == Vector3.ZERO, "%s: a model with the land under it has no turf apron: %s" % [label, apron])
 	else:
 		check(apron.position.x < rooms_box.position.x and apron.end.x > rooms_box.end.x and apron.position.z < rooms_box.position.z
 			and apron.end.z > rooms_box.end.z, "%s: its turf apron reaches past the rooms' lines: %s over %s" % [label, apron, rooms_box])

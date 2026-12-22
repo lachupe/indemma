@@ -3,7 +3,7 @@ its cell facts and side banks), the bridges, the border ways and the ledges the 
 ways give (with RoomFacts.climb_side, tools/found_gd/rooms/room_facts.gd)."""
 from __future__ import annotations
 
-from bake.layout_py import ground_choice, map_layout
+from bake.layout_py import ground_choice, map_layout, rect_index
 from bake.layout_py import world_surface as ws
 from bake.layout_py.godot_values import Color
 
@@ -79,6 +79,17 @@ def deck_banks(layout, rid):
 def under_bridge(layout, rid):
     under = layout.land.under
     return str(under[rid][0]) if rid in under else ""
+
+
+def pier_over(layout, dry, water, dry_rect, water_rect):
+    return not map_layout.water(layout, dry) and map_layout.water(layout, water) \
+        and water in map_layout.of_room(layout, dry, "down") and rect_index.smaller_inside(dry_rect, water_rect)
+
+
+def shares_by_design(layout, a, b, a_rect, b_rect):
+    return any(map_layout.is_bridge(layout, rid) or map_layout.is_deck(layout, rid) for rid in (a, b)) \
+        or under_bridge(layout, a) == b or under_bridge(layout, b) == a \
+        or pier_over(layout, a, b, a_rect, b_rect) or pier_over(layout, b, a, b_rect, a_rect)
 
 
 def facing_in(layout, asker, there):

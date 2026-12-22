@@ -51,7 +51,10 @@ not a MUD client. Each package is
 MMapper's own table `data/protocol/protocol_vocab.json`, so a package MMapper adds goes through once the table has
 it), its body at most `LinkLimits.MAX_MESSAGE_BYTES`, valid JSON, at most `MAX_DEPTH` deep, and of the package's shape
 (`ProtocolDecoder.SHAPES`: the top value's type, the types of the fields readers read, a list's entries; a null in such
-a field is taken out, so `.get(field, default)` gives the default). Anything else is dropped and counted by kind
+a field is taken out, so `.get(field, default)` gives the default; a field marked `COLOURLESS` loses its colour codes
+here, so no reader strips them: the speaker and words of `MMapper.Comm.Group`, the talker and destination of
+`Comm.Channel.Text`, whose text keeps them because Communications shows it in MUME's colours). Anything else is dropped
+and counted by kind
 (`link.decoder.drops`; unknown names by name too, bounded), with one warning per kind and then at most one every 30 s.
 The router and `GmcpValues` keep entries for known names only. Both transports hand the readers at most
 `LinkLimits.PACKAGES_PER_FRAME` packages and `BYTES_PER_FRAME` bytes a frame (at least one), the rest in order next
@@ -219,6 +222,10 @@ without `log` >= 1 the Log shows the full stream. Client Line rules apply on top
   A live ranked line uses the native sound decision before Log filtering. A structured tell that arrives
   first uses the same engine's kind decision without counting an extra rule hit. LastTeller pairs matching
   copies from different sources by channel, sender and message for two seconds, up to 64 recent messages.
+  `LastTeller.is_group_tell` alone says which line is a group tell (FIX.1440): it plays the group's sound only,
+  whichever way it arrives, and leaves `$tell`, `$tellers` and the reply key as they were.
+  A tell, private or to the group, floats over the world from its markup (`FloatingMessages.speech`); its Log line,
+  routed to the screen or not, does not float again.
   Distinct messages may sound together within the voice limits. Redrawing the Log and evaluating an
   existing entry in the rule editor never trigger playback.
 - **Line start**: a prompt glued to the front of a line (`![ CW HP:Hurt>No way! ...`) is removed before the rules read
@@ -245,6 +252,12 @@ before a message is stripped for the Line rules (`LineFates`); a player's blow w
 plays at the opponent. **Spell lines**: a blow whose `detail` is in `CombatDirector.SPELLS` is released from the
 hands, not swung; `call lightning` flashes the sky (`CombatBlows.call_lightning()`); garbled spell words float as
 MUME gave them.
+
+**Delayed skills** (ADR 0528). `skill` goes to `SkillActs` (`CombatDirector.acts`), which holds the pose, walks the figure to its corpse or
+door and plays a rite's stages from `data/skills/acts.json`; a new skill is a parser line and a row there. `backstab` and
+`backstab_setup` go there too: the way round the victim, the thrust from behind, the turn after it. `Char.Modes`' sneak and
+hidden set `EntityView.sneaking` and `hiding`; `RoomEventFeed.stealth` does it for others. Sounds: `skill.use.<name>` and, where
+the catalogue has a row, `skill.use.<name>.<stage>` (`SkillSounds.told_event()`).
 
 ## The fight on the figures
 
@@ -509,7 +522,13 @@ answers with `MMapper.Trade.Operation` (running, done, refused, stopped, failed,
 packages: `Shop.List`, `Shop.Deal`, `Guild.Teacher`, `Guild.Practised`, `Inn.Offer`, `Char.Skills`,
 `Char.Trophies`. MUME's viewer (`View.Text`, spec 34.5) is not TradeState's: ViewedTexts
 (`src/runtime/session/viewed_texts.gd`, FIX.847) writes each viewed text whole into the Transcript under its title. Nothing is asked until `MMapper.Session.State` says `trade`; an
-action refused `unsupported` disables its button. No first answer in 10 s, or 60 s quiet, gives a request up.
+action refused `unsupported` disables its button. A costly action (`TradeState.COSTLY`) is given up 6 s after its last
+status: MMapper ends a step 5 s after its command left (ADR 0520). Any other request is given up after 10 s without a
+first answer, or 60 s quiet (360 s for a paged list). A final status that comes later replaces the client's own words.
+**No clear answer**: `TradeState.may_have_gone_through()` alone says whether a buy, sale, mend, resize, practice, rent
+or retirement that ended may still have gone through (spec 34.4, `unanswered`); the windows show
+`TradeState.unclear_words()`. Only the button pressed stays locked while the request runs; another says what is waited for. After an unclear purchase the shop's Buy
+reads "Buy again" for that piece until a clear answer comes or the room is left (`TradeState.unclear_buy`), also after the window was closed and opened again; nothing is sent by itself.
 **The window** (`TradeWindow`): the sheet's panel, the keeper's last words, a status line with Cancel; a window never
 sends a MUME command or answers a pager itself.
 

@@ -4,18 +4,17 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 
-const NAMES: Array[String] = ["world_overlay.json", "GAME_OVERLAY", "DEFAULT_OVERLAY", "user_overlay("]
+const NAMES: Array[String] = ["world_overlay.json", "GAME_OVERLAY"]
 
 const ALLOWED: Dictionary[String, int] = {
 	"res://tests/map_source.gd": 1,
 	"res://tests/test_support.gd": 1,
 	"res://tests/overlay_source_smoke.gd": 4,
 	"res://tests/demo_studio_smoke.gd": 3,
-	"res://tools/geo_tool.gd": 5,
 	"res://tools/terrain_faults_probe.gd": 1,
 }
 
-const WRITES: Array[String] = ["write_text(", "save_file(", "save_overlay("]
+const WRITES: String = "\\b(?:write_text|save_file|save_overlay)\\([^\"]*\"res://"
 
 var failed: bool = false
 
@@ -82,6 +81,9 @@ func scan() -> void:
 			if not tools.has(found.get_string()) and FileAccess.file_exists(found.get_string()):
 				tools.append(found.get_string())
 	check(tools.has("res://tools/map_report.gd") and tools.has("res://tools/geo_tool.gd"), "and the tools they load: %s" % [tools])
+	var writes := RegEx.create_from_string(WRITES)
+	check(writes.search("save_overlay(overlay, \"" + "res://data/a.json\")") != null, "The scan knows a write under res://")
+	check(writes.search("file.write_text(\"preload(\\\"" + "res://tests/a.gd\\\")\")") == null, "and a text that only names a file there is none")
 	var seen: Dictionary[String, int] = {}
 	for path: String in files + tools:
 		var lines: PackedStringArray = code_lines(path)
@@ -89,7 +91,7 @@ func scan() -> void:
 		for line: String in lines:
 			if NAMES.any(func(name: String) -> bool: return name in line):
 				naming.append(line.strip_edges())
-			if path.begins_with("res://tests/") and "\"res://" in line and WRITES.any(func(call: String) -> bool: return call in line):
+			if path.begins_with("res://tests/") and writes.search(line) != null:
 				check(false, "%s writes under res://; a test writes its overlay to user://: %s" % [path, line.strip_edges()])
 		seen[path] = naming.size()
 		var allowed: int = ALLOWED.get(path, 0)

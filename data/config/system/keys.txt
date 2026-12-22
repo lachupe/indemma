@@ -80,7 +80,8 @@
 #bind Shift+Keypad 7=#var door=$map.door.up up
 #bind Shift+Keypad 1=#var door=$map.door.down down
 #bind Shift+Keypad 5=#var door=exit
-# The fight: Tab the next target (in the command line it completes the word), F1 hits target, F5-F8 doors, 1-8 and F2-F4/F9/F10/F12 action bar cells; F11 reports a bug.
+# The fight: Tab the next target (in the command line it completes the word), F1 hits target, F5-F8 doors.
+# The action bar's slots ship with no key. Bind the ones you want in core.txt or a character's file: #bind 1=#slot 1.
 # Tab is read ahead of the windows (global), or it would move the focus from control to control.
 #bind global:Tab=#target next
 #bind global:Shift+Tab=#target prev
@@ -97,25 +98,18 @@
 #bind Ctrl+V=#edit paste
 #bind global:Shift+PageUp=#edit page-up
 #bind global:Shift+PageDown=#edit page-down
-#bind 1=#slot 1
-#bind 2=#slot 2
-#bind 3=#slot 3
-#bind 4=#slot 4
-#bind 5=#slot 5
-#bind 6=#slot 6
-#bind 7=#slot 7
-#bind 8=#slot 8
+# The quick action bar over the slots: each button shows its key and keeps its number while it stands.
+#bind Alt+1=#quick 1
+#bind Alt+2=#quick 2
+#bind Alt+3=#quick 3
+#bind Alt+4=#quick 4
+#bind Alt+5=#quick 5
+#bind Alt+6=#quick 6
 #bind F1=hit $target
-#bind F2=#slot 2
-#bind F3=#slot 3
-#bind F4=#slot 4
 #bind F5=open $door
 #bind F6=close $door
 #bind F7=unlock $door
 #bind F8=lock $door
-#bind F9=#slot 9
-#bind F10=#slot 10
-#bind F12=#slot 12
 #bind Shift+F9=#rescue worst
 # The followers' orders go to whom the order bar addresses ($follower).
 #bind Ctrl+F1=order $follower assist
@@ -198,4 +192,3 @@
 #bind Ctrl+T=#prompt -value=$target target: #var target=$0
 #bind Ctrl+D=#prompt -value=$door door: #var door=$0
 #bind Ctrl+W=#prompt wimpy: wimpy $0
-#bind F11=#prompt bug report: #createticket $0

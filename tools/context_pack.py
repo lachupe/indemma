@@ -31,7 +31,10 @@ def types() -> list[str]:
 
 def ticket_file(ident: str) -> Path | None:
     found = sorted((ROOT / "docs/tasks").glob(f"**/{ident}.md"))
-    return found[0] if found else None
+    if found:
+        return found[0]
+    row = task_index.by_id(task_index.load(ROOT)).get(ident)
+    return ROOT / row["path"] if row else None
 
 
 def named_files(ident: str) -> list[str]:

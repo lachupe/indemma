@@ -18,10 +18,14 @@ import os
 import re
 import sys
 import unittest
+from typing import ClassVar
+
+import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.ways import way_records  # noqa: E402
+from bake.verification import way_rules  # noqa: E402
+from bake.ways import way_encode, way_records  # noqa: E402
 
 RULES = "tools/found_gd/ways/way_rules.gd"
 DISPATCH = "tools/found_gd/layout/room_layout.gd"
@@ -175,6 +179,7 @@ class Records(unittest.TestCase):
     def seat(self, ends, seated, heights=None):
         import gzip
         import tempfile
+
         from bake.shared.store import Store
         from bake.ways import seat_pieces, way_export, way_pieces
         folder = tempfile.TemporaryDirectory()
@@ -229,6 +234,7 @@ class Records(unittest.TestCase):
         import contextlib
         import io
         import tempfile
+
         from bake.shared.store import Store
         from bake.ways import way_export
         folder = tempfile.TemporaryDirectory()
@@ -250,9 +256,11 @@ class Records(unittest.TestCase):
         import contextlib
         import io
         import tempfile
+
+        from bake.inputs import hand_receipts
         from bake.shared import godot_variant
         from bake.shared.store import Store
-        from bake.ways import way_export, way_pieces
+        from bake.ways import way_export, way_pieces, way_receipts
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         store_path = os.path.join(folder.name, "pieces.sqlite")
@@ -261,36 +269,66 @@ class Records(unittest.TestCase):
         with store.tx() as tx:
             way_pieces.put(tx, {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}}, {}, {})
             tx.set_step(way_pieces.BY, "ran")
+            tx.put(way_receipts.SEAT_FIELD, way_receipts.PATHS, {}, "test")
+        hand_receipts.put_book(store, hand_receipts.new_book(), hand_receipts.SIDES)
         out_dir = os.path.join(folder.name, "out")
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(way_export.main(["export", "--out=" + out_dir, "--store=" + store_path]), 0)
         written = way_records.path_in(out_dir)
         self.assertTrue(os.path.isfile(written))
         self.assertTrue(godot_variant.twin_holds(written))
+        self.assertTrue(os.path.isfile(os.path.join(out_dir, hand_receipts.FILE)))
 
 
-class StoredEnds(unittest.TestCase):
-    def stored(self):
-        world = os.environ.get("MUME_WORLD_FINE") or os.path.join(ROOT, "data", "world")
-        path = way_records.path_in(world)
-        if not os.path.exists(path):
-            self.skipTest("no baked world")
-        return way_records.ends(way_records.read(path))
+class ShippedRecords(unittest.TestCase):
+    """The rules the verify's check `way_records` (step 10, bake/verification/way_rules.py) holds the shipped records to, on made-up records;
+    the ways' spots, columns and supports are tests/test_way_arrive.py's, test_way_columns.py's and test_way_supports.py's."""
+    RECTS: ClassVar = {"1": [-0.5, -0.5, 1.0, 1.0, 1.0], "2": [0.5, -0.5, 1.0, 1.0, 1.0]}
 
-    def test_every_drawn_end_carries_what_its_readers_need(self):
-        from bake.shared.grid import LEVEL_HEIGHT
-        missing = []
-        for k, direction, end in self.stored():
-            if end.get("ground") or end.get("arrow") or not end.get("way"):
-                continue
-            reach = end.get("reach")
-            if not isinstance(reach, (int, float)) or not 0.0 < reach <= 2.0 * LEVEL_HEIGHT or not end.get("foot_by"):
-                missing.append("%s %s (%s, placed by %s)" % (k, direction, end.get("way"), end.get("placed_by")))
-        self.assertEqual(missing, [], "a drawn end (WayHeights.drawn()) carries its reach and foot_by; arrows and ways over the ground carry none")
+    @staticmethod
+    def said(**words):
+        return {"args": [word for key, value in words.items() for word in ("s:" + key, "s:" + value)]}
 
-    def test_a_linked_end_names_its_column(self):
-        lost = ["%s %s" % (k, d) for k, d, end in self.stored() if end.get("placed_by") == "linked" and not end.get("column")]
-        self.assertEqual(lost, [])
+    def test_every_exit_up_or_down_has_its_record(self):
+        exits = {"1": [("up", ["2"], []), ("east", ["2"], []), ("down", [], ["NO_EXIT"])], "2": [("down", ["1"], [])]}
+        ends = {"1": {"up": {"far": "2"}}, "2": {"down": {"far": "1"}}}
+        self.assertEqual(way_rules.record_faults(ends, exits), [])
+        self.assertEqual(way_rules.no_exit(ends, exits), [])
+        self.assertEqual(way_rules.record_faults({"1": ends["1"]}, exits), ["2 down: no record"])
+        self.assertEqual(way_rules.record_faults(dict(ends, **{"2": {"down": {"far": "3"}}}), exits), ["2 down: leads to 3, the map to 1"])
+        ends["1"]["down"] = {"far": "", "way": "hole"}
+        self.assertEqual(way_rules.no_exit(ends, exits), ["1 down (hole)"])
+
+    def test_a_ways_kind_is_its_edges(self):
+        edge = {"a": "1", "b": "2", "dir_a": "up", "dir_b": "down", "exit_a": True, "exit_b": True, "way": {"kind": "stairs"}}
+        ends = {"1": {"up": {"way": "stairs"}}, "2": {"down": {"way": "trapdoor", "place": self.said(way_said="stairs")}}}
+        self.assertEqual(way_rules.kind_faults([edge], ends), ([], []))
+        ends["2"]["down"]["place"] = self.said(way_said="trapdoor", way_kind="stairs")
+        self.assertEqual(way_rules.kind_faults([edge], ends), ([], []), "a pair whose kind the ground way took from the other end")
+        ends["2"]["down"]["place"] = self.said(way_said="trapdoor")
+        self.assertEqual(way_rules.kind_faults([edge], ends), ([], ["2 down: the edge a stairs, the record a trapdoor"]))
+        ends["1"]["up"]["way"] = "slope"
+        self.assertEqual(way_rules.kind_faults([edge], ends)[0], ["1 up: the edge a stairs, the record a slope"])
+
+    def ground(self, **change):
+        way = dict({"a": (0.0, 1.0, -7.0), "b": (16.0, 4.0, -7.0), "lo": "1", "hi": "2", "rise": 3.0, "land": True}, **change)
+        ends = {"1": {"up": {"at": [0.0, 7.0, 0.0], "far": "2", "ground": True, "place": way_encode.gd_native({"ground_way": way})}}}
+        return way_rules.ground_faults(ends, self.RECTS, lambda points: np.where(points[:, 0] < 8.0, 1.0, 4.0))
+
+    def test_a_way_over_the_ground_runs_between_its_two_rooms_on_the_land(self):
+        self.assertEqual(self.ground(), [])
+        self.assertEqual(self.ground(hi="3"), ["1 up: a way between 1 and 3, not to 2"])
+        self.assertEqual(self.ground(rise=5.0), ["1 up: rises 5.00, its ends 3.00"])
+        self.assertEqual(self.ground(a=(0.0, 1.5, -7.0), rise=2.5), ["1 up: ends at 1.50, the land at 1.00"])
+        self.assertEqual(self.ground(a=(0.0, 1.5, -7.0), rise=2.5, land=False), [], "a way off the land stands on its rooms' floors")
+        self.assertEqual(self.ground(a=(0.0, 1.0, -8.5)), ["1 up: stands at [0.0, 7.0], its way ends at [0.0, 8.5]", "1 up: ends 0.50 past its room's line"])
+
+    def test_a_lid_lies_at_the_lowest_land_of_its_opening(self):
+        end = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "hole", "foot_by": "land", "floor_rise": 0.5,
+               "place": way_encode.gd_native({"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "hole"})}
+        lids = lambda land, floor: way_rules.lid_faults({"1": {"down": end}}, {"1": floor}, self.RECTS, lambda points: np.full(len(points), land))  # noqa: E731
+        self.assertEqual(lids(10.5, 10.0), [])
+        self.assertEqual(lids(12.0, 10.0), ["1 down: its hole's lid at 10.50, the land at 12.00"])
 
 
 if __name__ == "__main__":

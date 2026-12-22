@@ -60,6 +60,7 @@ var classifier: ItemClassifier = null
 var room_key: String = ""
 ## Who asked an item's question (offer(), repair()), by the request's id: told the keeper's words.
 var _answers: Dictionary = {}
+var _inventory_cuts: int = 0
 var _session: int = 0
 ## MMapper's room flags of a shop (as the minimap and the map's labels read them).
 const SHOP_FLAGS: PackedStringArray = ["SHOP", "FOOD_SHOP", "WEAPON_SHOP", "ARMOUR_SHOP", "PET_SHOP"]
@@ -109,6 +110,7 @@ func _ready() -> void:
 			state.values.clear()
 			if shop != null and shop.visible:
 				shop.refresh())
+		char_items.inventory_cut.connect(on_inventory_cut)
 	var chars: RoomChars = ctx.session.room_chars
 	if chars != null:
 		chars.occupant_removed.connect(on_someone_left)
@@ -186,6 +188,7 @@ func open_shop(keeper: String) -> void:
 	if here != room_key or keeper != target.keeper:
 		state.reset_shop()
 	room_key = here
+	_inventory_cuts = 0
 	var flags: Array = room_flags()
 	target.open_for(keeper, trade_of(flags), "WEAPON_SHOP" in flags or "ARMOUR_SHOP" in flags)
 	on_top(target)
@@ -436,16 +439,17 @@ func show_item(number: int, on_text: Callable) -> bool:
 		AutoCommands.SOURCE_SHOP, text, true, shop)
 	return way != QuietRead.Way.NONE
 
-## An item's question that ended without the keeper's words (refused, stopped, failed, cancelled): its asker hears why.
 func on_answer_ended(op: Dictionary) -> void:
 	var id: String = str(op.get("id", ""))
 	var how: String = str(op.get("status", ""))
 	if not _answers.has(id) or how in ["sent", "running", "done"]:
 		return
-	var reason: String = str(op.get("reason", "")) if op.get("reason") != null else ""
+	var reason: String = TradeState.reason_words(op).trim_suffix(".")
 	var what: String = TradeState.label_of(str(op.get("action", "")))
-	(_answers[id] as Callable).call("%s: %s." % [what.left(1).to_upper() + what.substr(1), reason if not reason.is_empty() else how])
-	_answers.erase(id)
+	var words: String = "%s: %s." % [what.left(1).to_upper() + what.substr(1), reason if not reason.is_empty() else how]
+	(_answers[id] as Callable).call(TradeState.unclear_words(op) if TradeState.may_have_gone_through(op) else words)
+	if not bool(op.get("given_up", false)):
+		_answers.erase(id)
 
 ## Sell (FEAT.32) asked from the inventory: one shop.sell with `selectors`, the last carried first, as the shop window's
 ## Sell asks it. The request's id, or "" where it was refused here (state.last_refusal says why).
@@ -499,6 +503,18 @@ func read_unknowns() -> bool:
 
 func inventory_known() -> bool:
 	return char_items != null and char_items.inventory_known
+
+func on_inventory_cut() -> void:
+	if inventory_known() or shop == null or not shop.visible:
+		return
+	_inventory_cuts += 1
+	if _inventory_cuts == 1 and gate().is_empty() and ctx.sink().send_auto("inventory", AutoCommands.SOURCE_INVENTORY, "inventory"):
+		return
+	_inventory_cuts = 2
+	shop.refresh()
+
+func unknown_note() -> String:
+	return "Only part of what you carry was listed. Type inventory to list it all." if _inventory_cuts > 1 else "Asking what you carry…"
 
 ## The purse by a quiet `info`, `after` seconds from now: MMapper's quiet reads wait while a trade operation runs (QuietRead.allowed()),
 ## so after a deal the read comes when it has finished.

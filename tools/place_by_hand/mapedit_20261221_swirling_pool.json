@@ -1,0 +1,17 @@
+{
+ "name": "mapedit-20261221-swirling-pool",
+ "who": "the user, 2026-12-01 (MAPEDIT.1348; the Troll Caves; map-edit batch 1221, 2026-12-21)",
+ "rooms": [
+  {
+   "room": "map:119150",
+   "frame": "space:the-troll-caves",
+   "at": [
+    379.0,
+    -131.0,
+    -4.0
+   ],
+   "evidence": "MAPEDIT.1348 (the user, 2026-12-01, at Swirling Pool 119150: \"move this room 1west\"): one cell west, from (380,-131) to (379,-131) on the same storey, against Dark Stream 118959 (378,-131), its way west, which closes the one-cell gap between them. Only this room moves: Noisy Grotto 119151 stays at (380,-131) one storey up, so the way up is no longer stacked and leads up and east; Submerged Chamber 119152 stays at (380,-133) one storey down. Undo: drop this line and re-apply cavern-abr-troll.json, which held it at (380,-131) (spec mapedit-20261221-swirling-pool)"
+  }
+ ],
+ "spaces": {}
+}

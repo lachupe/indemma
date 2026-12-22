@@ -37,7 +37,10 @@ beard partly (about 0.6 on the dwarves) to the neck, chest and collarbones, so a
 and beard behind under a turned face. As a body is built for the retarget, its skin in front of the neck above the neck
 joint becomes the head's, fading back to the rig's own weights at the shoulders' line; measured per body from its own
 joints (Head, the joint it stands on, the upper arms) and the skin the head already holds. Once per mesh, in the game
-(about 10 ms for a dwarf); the model files are not changed. `tests/head_ties_smoke.gd` holds it over every installed body.
+(about 10 ms for a dwarf); the model files are not changed. For a body `RigPool` makes ready, a worker reads the model's
+file and ties the skin (`HeadTies.Job`), and the main thread only sets the finished surfaces (PERF.205); a body built
+directly does both at once. `tests/head_ties_smoke.gd` holds it over two bodies of each kind of rig, and at night
+(`@full`) over every installed body.
 
 ## What we have (2026-10-24)
 

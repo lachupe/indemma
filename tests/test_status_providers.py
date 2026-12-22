@@ -1,9 +1,13 @@
+import contextlib
 import datetime
+import io
 import os
+import shlex
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -117,6 +121,23 @@ class Providers(unittest.TestCase):
         argv, stdin = status_dispatch.command(dict(adapter="antigravity", model="model"), self.root, self.root, "P")
         self.assertEqual((argv[0], argv[-1], stdin), ("agy", "--print=P", None))
         self.assertEqual(argv[argv.index("--effort") + 1], "medium")
+
+    def test_one_start_may_name_its_model_and_effort(self):
+        def said(*options):
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), \
+                    patch("context_pack.worker", return_value=SimpleNamespace(tier="standard", name="indemma-fixer")), \
+                    patch("context_pack.pack", return_value="P"), patch("context_pack.named_files", return_value=[]):
+                code = providers.main(["start", options[0], "fixer", "FIX.1", "--dry-run", *options[1:]])
+            return code, shlex.split(out.getvalue().splitlines()[0]) if out.getvalue() else [], err.getvalue()
+        code, plain, _ = said("claude")
+        self.assertEqual((code, plain[plain.index("--model") + 1]), (0, "sonnet"))
+        self.assertNotIn("--effort", plain)
+        code, chosen, _ = said("claude", "--model=opus", "--effort=medium")
+        self.assertEqual((code, chosen[chosen.index("--model") + 1], chosen[chosen.index("--effort") + 1]), (0, "opus", "medium"))
+        code, argv, err = said("codex", "--effort=medium")
+        self.assertEqual((code, argv), (2, []))
+        self.assertIn("--effort", err)
 
     def test_coordinator_uses_low_effort_and_cheaper_routine_checks(self):
         self.assertEqual(providers.model("codex", {}, "coordinator"), "gpt-6.2-sol")

@@ -285,7 +285,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		elif place_kind != "span" and not bool(slot.get("portal", false)):
 			size = under_eaves(room, holder, size)
 		holder.scale = Vector3.ONE * size
-		if not ceiling_roots and spec.get("arranged") is bool and bool(spec["arranged"]):
+		if not ceiling_roots and ((spec.get("arranged") is bool and bool(spec["arranged"])) or bool(spec.get("to_ceiling", false))):
 			reach_ceiling(holder, room, catalogue, overlay)
 		if not place_kind in ["span", "water"] and not bool(slot.get("portal", false)) and not holder.has_meta("hung") and on_host.is_empty():
 			seat(holder, room)
@@ -434,7 +434,7 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 	var plan: Dictionary = PropArrangement.read(text) if set_of.is_empty() \
 		else PropArrangement.read(text, str(set_of["words"]), str(set_of["plural"]))
 	if not told.strip_edges().is_empty():
-		var placed_by: Dictionary = PropArrangement.read("things " + told, "\\b(things)\\b", "^things$")
+		var placed_by: Dictionary = PropArrangement.place_of(told)
 		if not str(placed_by["kind"]).is_empty():
 			plan["kind"] = placed_by["kind"]
 			plan["toward"] = placed_by["toward"]
@@ -466,6 +466,10 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 	var radius: float = float(spec.get("footprint", 0.5))
 	var stood: int = 0
 	for slot: Dictionary in spots:
+		var clear: Vector3 = CaveRoomField.clear_of_rock(room, slot["position"], radius)
+		if clear == Vector3.INF or (clear != slot["position"] and not PropSlots.unoccupied(clear, radius, taken)):
+			continue
+		slot["position"] = clear
 		if PropSlots.in_stairwell(room, slot["position"], radius):
 			continue
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
@@ -827,6 +831,15 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 	FrameBudget.end(&"props.nodes")
 	return holder
 
+static func swapped_piece(entry: Dictionary, swaps: Dictionary) -> Dictionary:
+	var piece: Dictionary = entry.duplicate()
+	piece.merge(swaps, true)
+	piece.erase("add")
+	if swaps.get("of") is Dictionary:
+		piece.erase("of")
+		piece.merge(TypedRead.dict_of(TypedRead.dict_of(swaps["of"]).get(str(entry.get("piece", "")), {})), true)
+	return piece
+
 static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, room: MapRoomView, watch: bool) -> void:
 	var item_state: String = str(slot.get("item_state", ""))
 	var paths := PackedStringArray()
@@ -855,12 +868,7 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 	var tint: String = "none"
 	for entry: Variant in pieces:
 		index += 1
-		var piece: Dictionary = (entry as Dictionary).duplicate()
-		piece.merge(swaps, true)
-		piece.erase("add")
-		if swaps.get("of") is Dictionary:
-			piece.erase("of")
-			piece.merge((swaps["of"] as Dictionary).get(str((entry as Dictionary).get("piece", "")), {}), true)
+		var piece: Dictionary = swapped_piece(entry as Dictionary, swaps)
 		if piece.get("any") is Array and not (piece["any"] as Array).is_empty() and (not swaps.has("piece") or swaps.has("any")):
 			piece["piece"] = PropLooks.any_piece(piece["any"], "%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index],
 				room.banned_styles if room != null else [], str(slot.get("item_culture", "")), item_state)
@@ -872,6 +880,7 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			continue
 		var offset := Vector3(float(piece.get("dx", 0.0)), float(piece.get("dy", 0.0)), float(piece.get("dz", 0.0)))
 		var node: Node3D = null
+		var board: MeshInstance3D = null
 		var turn: float = 0.0
 		var smial: Node3D = SmialModel.prop_piece(piece) if piece.has("smial") else null
 		if smial != null:
@@ -885,10 +894,11 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			var view := RoomObjectView.new()
 			view.openings.assign(slot.get("openings", []))
 			view.turn = int(slot.get("turn", 0))
-			if piece.has("model"):
-				view.model = NatureMeshes.mesh(str(piece["model"]))
+			hand_model(view, str(piece["procedural"]), str(piece.get("model", "")))
 			view.variety = PropPrefabs.variety_of(("%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index]).hash())
 			PropPrefabs.build(view, str(piece["procedural"]), appearance)
+			if str(piece["procedural"]) == "trade_sign" and appearance in SignKit.PAINTED:
+				board = HouseKitParts.hang_sign(view, appearance)
 			view.scale = Vector3.ONE * float(piece.get("scale", 1.0))
 			node = view
 		else:
@@ -919,10 +929,11 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 		plant = plant and not piece.has("procedural") and not piece.has("town") \
 			and (NatureKit.is_plant(str(piece.get("piece", ""))) or NatureKit.is_plant(str((entry as Dictionary).get("piece", ""))))
 		parent.add_child(node)
-		if watch and room != null and room.queue_prop.is_valid() and node is MeshInstance3D:
-			var missing: PackedStringArray = KitLoad.paths_of((node as MeshInstance3D).mesh)
+		var drawn: MeshInstance3D = board if board != null else node as MeshInstance3D
+		if watch and room != null and room.queue_prop.is_valid() and drawn != null:
+			var missing: PackedStringArray = KitLoad.paths_of(drawn.mesh)
 			if not missing.is_empty():
-				node.set_meta(ModelMeshes.LOCAL_RENEWAL, true)
+				drawn.set_meta(ModelMeshes.LOCAL_RENEWAL, true)
 				paths.append_array(missing)
 	var extent: AABB = extent_of(holder, true)
 	holder.set_meta("extent", extent)
@@ -936,6 +947,11 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			children.append(child.get_instance_id())
 		var redraw: Callable = redress.bind(holder.get_instance_id(), children, spec, appearance, slot, extent.size.y)
 		KitLoad.when_in(paths, room.queue_prop.bind(redraw))
+
+static func hand_model(view: RoomObjectView, kind: String, named: String = "") -> void:
+	var piece: String = named if not named.is_empty() else RoomObjectView.KIND_MODELS.get(kind, "")
+	if not piece.is_empty():
+		view.model = NatureMeshes.installed(piece)
 
 static func redress(room: MapRoomView, id: int, children: Array[int], spec: Dictionary, appearance: String,
 		slot: Dictionary, height: float) -> bool:

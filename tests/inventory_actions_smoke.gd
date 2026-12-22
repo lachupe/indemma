@@ -428,6 +428,10 @@ func check_containers_and_feedback() -> void:
 	for at: int in range(window.tab_bar.tab_count):
 		titles.append(window.tab_bar.get_tab_title(at))
 	check(titles[1] == "Sable pouch (5)", "a tab counts items, not rows: %s" % [titles])
+	feed("MMapper.Char.Item", {"action": "get", "item": "a loaf of bread", "container": "a sable pouch", "text": "Ok."})
+	feed("MMapper.Char.Container", {"keyword": "pouch", "where": "used", "closed": false, "complete": false, "items": [thing("a loaf of bread", 3)]})
+	check(window.tab_bar.get_tab_title(1) == "Sable pouch (3)", "after a change a cut look shows what it listed: %s" % window.tab_bar.get_tab_title(1))
+	feed("MMapper.Char.Container", {"keyword": "pouch", "where": "used", "closed": false, "items": [thing("a loaf of bread", 5)]})
 	state(7)
 	mark = link.sent.size()
 	window.feedback.open_requested.emit(tab_id)
@@ -548,8 +552,8 @@ func check_shop() -> void:
 	var sold: Array = trade_requests().slice(before)
 	check(sold.size() == 1 and (sold[0][1] as Dictionary).get("action") == "shop.sell" and (sold[0][1] as Dictionary).get("items") == ["bread"],
 		"Sell from the menu sells one: %s" % [sold])
-	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "done", "text": "You sell a loaf of bread."})
-	check(window.status.text == "You sell a loaf of bread.", "the sale's line is said: %s" % window.status.text)
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "done", "text": []})
+	check(window.status.text == "Sold.", "the sale is said: %s" % window.status.text)
 	window.sell_cell.visible = true
 	check(window.can_transfer(drag_of("inventory", 1), window.sell_cell.target()), "the Sell target takes what is carried")
 	check(not window.can_transfer(drag_of("equipment", 0), window.sell_cell.target()), "not what is worn")
@@ -558,7 +562,19 @@ func check_shop() -> void:
 	sold = trade_requests().slice(before)
 	check(sold.size() == 1 and (sold[0][1] as Dictionary).get("items") == ["bread", "bread", "bread"], "a stack on Sell is sold whole: %s" % [sold])
 	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "refused", "reason": "busy"})
-	check(window.status.text.contains("busy"), "a refused sale says why: %s" % window.status.text)
+	check(window.status.text == "Sell: busy", "a refused sale says why: %s" % window.status.text)
+	window.transfer(drag_of("inventory", 1), window.sell_cell.target())
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "refused", "step": 1, "steps": 3, "reason": "refused",
+		"text": ["Angdil tells you 'I don't buy such things.'"], "unanswered": false})
+	check(window.status.text == "Sell: Angdil tells you 'I don't buy such things.'", "MUME's words for a refused sale: %s" % window.status.text)
+	window.transfer(drag_of("inventory", 1), window.sell_cell.target())
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.sell", "status": "stopped", "step": 2, "steps": 3, "reason": "no clear answer",
+		"text": ["A troll has arrived."], "unanswered": true})
+	check(window.status.text == "1 of 3 sold. No clear answer for the next one. It may have been sold. Check your purse and inventory.",
+		"an unclear sale says so: %s" % window.status.text)
+	inventory.ask_keeper("mend", drag_of("inventory", 0))
+	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.mend", "status": "cancelled", "step": 1, "steps": 1, "reason": "cancelled", "unanswered": true})
+	check(window.status.text == "No clear answer. It may have been mended. Check your purse and inventory.", "an unclear mend too: %s" % window.status.text)
 	# The shop window's Offer is the same request, its words in the status line, never in the row (a general shop buys a helm).
 	body_room = "market"
 	trade.open_shop("Angdil")
@@ -887,6 +903,9 @@ func check_corpse() -> void:
 	feed("MMapper.Char.Item", {"action": "get", "item": "a silver ring", "container": "the corpse of an orc"})
 	check(not inventory.model.tab_of(CORPSE_TAB).is_empty(), "the corpse's tab stays after a get from it")
 
+func window_status() -> String:
+	return inventory.window.status.text
+
 func await_deferred() -> void:
 	# The tab follows RoomContents a frame later (it may hear the listing after CharItems).
 	inventory.refresh_room_tabs()
@@ -907,6 +926,18 @@ func check_figure() -> void:
 	check(fresh() == ["wear ring finger"], "then it is worn where it was dropped")
 	confirm("wear", [{"action": "wear", "item": "a gold ring", "slot": "finger"}])
 	check(not inventory.operations.active, "the move is done")
+	carry([thing("a gold ring")])
+	corpse_listing()
+	await_deferred()
+	drag(corpse_row(0), {"role": "equipment", "slot": "finger"})
+	confirm("get-cut", [{"action": "get", "item": "a gold ring", "container": "the corpse of an orc"}])
+	confirm("eq-cut")
+	fresh()
+	feed("MMapper.Char.Inventory", {"owner": "you", "peek": false, "complete": false, "items": [thing("a loaf of bread")]})
+	confirm("inv-cut")
+	check(fresh().is_empty() and not inventory.operations.active,
+		"with the carried list cut, the ring carried before is not worn in its place: %s" % window_status())
+	carry([thing("a gold ring")])
 	# The doll's own drop path, as a drag onto the figure arrives (EquipmentDoll.figure_cell()).
 	var doll: Variant = inventory.window.doll
 	var data: Dictionary = ground_row(1)

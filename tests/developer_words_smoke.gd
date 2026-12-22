@@ -12,7 +12,8 @@ extends "res://tests/test_support.gd"
 
 ## Words that must not show with the Developer menu off.
 const DEVELOPER_WORDS: PackedStringArray = ["Stable key", "mume:1234", "MUME id", "MMapper cell", "Room.Chars", "(97017)",
-	"exit flags", "OverlayKeys", "for developers", "Placement", "DrawnPlace", "Drawn as", "overlay regions"]
+	"exit flags", "OverlayKeys", "for developers", "Placement", "DrawnPlace", "Drawn as", "overlay regions",
+	"Drawn here", "a painted well", "a broken cart"]
 
 var failed: bool = false
 
@@ -34,6 +35,7 @@ func dossier() -> Dictionary:
 			{"label": "Drawn as", "value": "world", "source": "DrawnPlace.place_of", "routine": true}]},
 		{"title": "Who is here", "developer": false, "rows": [
 			{"label": "Present now", "value": "a hobbit", "source": "live Room.Chars", "routine": false}]},
+		RoomNotesLines.section({"d": ["a painted well"], "m": ["a broken cart"]}),
 		{"title": "Placement", "developer": true, "rows": [{"label": "Our cell", "value": "9, 34, 5", "source": "MapLayout.cell_of"}]}]}
 
 ## Every word the window shows now: labels, rich text and buttons in the tree and visible.
@@ -75,14 +77,14 @@ func run() -> void:
 	check(first_words(window).contains("A trail winds through the dust."), "it opens on the description: %s" % first_words(window).c_escape())
 	check(window.groups.get_child_count() > 1 and shown_words(window.groups.get_child(1) as Control).to_upper().contains("EXITS"),
 		"the exits come right after the description (FEAT.437)")
-	var inner := Label.new()
-	inner.text = "Drawn: a well"
-	var folded: Control = window.fold("Drawn here", inner, "Drawn 1")
+	check(not RoomDossier.to_text(dossier(), false).contains("Drawn here"), "Developer off: the text copy leaves Drawn here out")
+	var card: Label = Label.new()
+	var folded: Control = window.fold("a part", card, "3 rows")
 	window.groups.add_child(folded)
 	var head: Button = folded.get_node("FoldHead")
-	check(not inner.visible and head.text.contains("DRAWN HERE") and head.text.contains("Drawn 1"), "Drawn here stands folded, its count on the head")
+	check(not card.visible and head.text.contains("A PART") and head.text.contains("3 rows"), "a fold starts shut, its words on the head")
 	head.button_pressed = true
-	check(inner.visible and window.open_folds.get("Drawn here", false), "a click opens it, and the window keeps it open")
+	check(card.visible and window.open_folds.get("a part", false), "a click opens it, and the window keeps it open")
 
 	window.set_developer(true)
 	await process_frame
@@ -91,8 +93,12 @@ func run() -> void:
 	window.select_tab(RoomDetailsWindow.TAB_INSPECTOR)
 	await process_frame
 	var on: String = shown_words(window).to_lower()
-	for word: String in ["Stable key", "MMapper cell", "Room.Chars", "(97017)", "exit flags", "for developers", "Placement"]:
+	for word: String in ["Stable key", "MMapper cell", "Room.Chars", "(97017)", "exit flags", "for developers", "Placement", "Drawn here",
+			"a painted well", "a broken cart"]:
 		check(on.contains(word.to_lower()), "Developer on (Inspector tab): room details shows '%s'" % word)
+	var copied: String = RoomDossier.to_text(dossier(), true)
+	check(copied.contains("Drawn: a painted well") and copied.contains("Missing: a broken cart"), "Developer on: the text copy has Drawn here")
+	check(copied.find("for developers") < copied.find("Drawn here"), "Drawn here stands behind the developers' divider")
 	window.free()
 
 	# The link status in the player's words.
