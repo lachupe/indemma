@@ -748,6 +748,7 @@ client_import_smoke fast
 first_setup_smoke fast
 rules_choice_smoke fast
 rule_editor_smoke fast
+rule_save_smoke fast
 item_condition_smoke fast
 character_sheet_layout_smoke fast
 known_route_smoke fast

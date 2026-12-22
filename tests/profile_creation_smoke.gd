@@ -40,7 +40,7 @@ func run() -> void:
 	var races := Races.new()
 	var core_text: String = "#alias core=say core\n#var pack=backpack\n"
 	write(ConfigTree.core_path(rules), core_text)
-	write(ConfigTree.character_path(rules, "Idwar"), "#include core\n#alias tt=tell $target $0\n#bind F5=kill $target\n#button Flee=f\n#var own=mine\n")
+	write(ConfigTree.character_path(rules, "Idwar"), "#include core\n#alias tt=tell $target $0\n#bind F5=kill $target\n#button Flee=f\n#var own=mine\n#action >hail ^You hail=say hail\n#gag ^Rain falls\n#level tells=7\n#event >enter room=look\n#quick -room 12 Rest=rest\n")
 	write(rules.path_join("highlights.txt"), "You are thirsty. => red\n")
 	var idwar: Dictionary = store.create({"name": "Idwar", "race": "elf", "side": "free", "class": "ranger", "mode": "explorer",
 		"discovery": {"minimap": "everything", "signs_early": true}})
@@ -126,6 +126,8 @@ func run() -> void:
 	check(gorbag_file.begins_with("#include core\n") and gorbag_file.contains("tt=") and gorbag_file.contains("Flee") and gorbag_file.contains("F5"),
 		"Idwar's aliases, keys and buttons are Gorbag's to begin with: %s" % gorbag_file)
 	check(not gorbag_file.contains("#var "), "an unticked group is not copied")
+	for line: String in ["#action >hail", "#gag ^Rain falls", "#level tells=7", "#event >enter room=look", "#quick -room 12 Rest=rest"]:
+		check(gorbag_file.contains(line), "a kind with no box to tick comes too, '%s': %s" % [line, gorbag_file])
 	check(read(rules.path_join("highlights.txt")) == "You are thirsty. => red\n" and not gorbag_file.contains("thirsty"),
 		"the Highlight list stays the user's, one for all")
 	check(read(ConfigTree.core_path(rules)) == core_text, "the Core itself is left as it was")
@@ -149,7 +151,7 @@ func run() -> void:
 		"copying from another profile: its own lines, without the unticked group and without the class template: %s" % gandalf_file)
 
 	screen.show_picker()
-	screen.list.select(screen._slugs.find("plain"))
+	screen.list.select(screen.slugs.find("plain"))
 	screen.edit_selected()
 	check(not screen.start_from.visible and not section.enabled(), "editing shows Plain's Discovery and no start")
 	section.mode.button_pressed = true

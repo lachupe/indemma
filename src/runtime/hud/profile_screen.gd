@@ -59,7 +59,7 @@ var confirm_label := HudStyle.label("", HudStyle.SMALL_SIZE, &"warning")
 var confirm_yes := Button.new()
 var confirm_no := Button.new()
 var asked_slug: String = ""
-var _slugs: Array[String] = []
+var slugs: Array[String] = []
 
 var creation := VBoxContainer.new()
 var creation_body := HBoxContainer.new()
@@ -88,6 +88,8 @@ const CAMERA_NAMES: Array[String] = ["High view", "Third person", "First person"
 const OFFLINE_NAME_PROMPT: String = "Optional: an offline character may be nameless."
 const NO_CLASS_FILE: String = "None"
 const LEFT_OUT_SHOWN: int = 5
+const GROUP_KINDS: Dictionary[String, String] = {"aliases": ProfileStoreScript.GROUP_ALIASES,
+	"bindings": ProfileStoreScript.GROUP_BINDINGS, "vars": ProfileStoreScript.GROUP_VARIABLES, "buttons": ProfileStoreScript.GROUP_ACTION_BAR}
 const SETUP_TITLE: String = "Keys, aliases and actions"
 var setup_page := SetupPage.new()
 var picker_rules := RulesChoice.new()
@@ -291,6 +293,7 @@ func build_creation() -> void:
 	add_field(grid, "Start from", start_from)
 	_start_controls.append_array([grid.get_child(grid.get_child_count() - 2), start_from])
 	other_profile.item_selected.connect(func(_index: int) -> void: update_start(true))
+	other_profile.tooltip_text = "Its actions, gags, levels, marks, events and quick buttons of places come too, whatever is ticked"
 	add_field(grid, "Profile", other_profile)
 	_other_controls.append_array([grid.get_child(grid.get_child_count() - 2), other_profile])
 	template_class.name = "TemplateClass"
@@ -535,12 +538,12 @@ func show_picker() -> void:
 	name_field.release_focus()
 	clear_preview()
 	list.clear()
-	_slugs.clear()
+	slugs.clear()
 	var wanted: String = active_slug if not active_slug.is_empty() else store.last_slug()
 	for entry: Dictionary in store.list():
 		list.add_item(describe(entry))
-		_slugs.append(str(entry.get("slug", "")))
-	var index: int = maxi(_slugs.find(wanted), 0)
+		slugs.append(str(entry.get("slug", "")))
+	var index: int = maxi(slugs.find(wanted), 0)
 	list.select(index)
 	cancel_button.visible = not active_slug.is_empty()
 	update_picker_buttons()
@@ -733,9 +736,20 @@ func leave_setup() -> void:
 	fit_width()
 
 func finish_setup(class_id: String, empty: bool) -> void:
-	if empty and CharConfigCopy.set_up(rules_root, "", "", true).is_empty():
-		setup_page.say("The files cannot be written here.")
+	if not empty:
+		make_set_up(class_id)
 		return
+	setup_page.wait(true)
+	IoQueue.ask(CharConfigCopy.set_up.bind(rules_root, "", "", true), ConfigTree.folder(rules_root), emptied)
+
+func emptied(made: CharConfigCopy.Outcome) -> void:
+	setup_page.wait(false)
+	if not made.why.is_empty():
+		setup_page.say("Nothing changed: %s." % made.why)
+	elif setup_page.visible:
+		make_set_up("")
+
+func make_set_up(class_id: String) -> void:
 	template_class.select(maxi(0, _template_class_ids.find(class_id)))
 	leave_setup()
 	make_profile()
@@ -803,9 +817,9 @@ func describe(entry: Dictionary) -> String:
 
 func selected_slug() -> String:
 	var chosen_rows: PackedInt32Array = list.get_selected_items()
-	if chosen_rows.is_empty() or chosen_rows[0] >= _slugs.size():
+	if chosen_rows.is_empty() or chosen_rows[0] >= slugs.size():
 		return ""
-	return _slugs[chosen_rows[0]]
+	return slugs[chosen_rows[0]]
 
 func update_picker_buttons() -> void:
 	var slug: String = selected_slug()
@@ -1070,13 +1084,15 @@ func look_prefs() -> Dictionary:
 		prefs["ornament"] = String(ornament)
 	return prefs
 
+static func kinds_of(groups: PackedStringArray) -> Array[String]:
+	var out: Array[String] = []
+	for kind: String in InputProfile.KINDS:
+		if GROUP_KINDS.get(kind, "") in groups or not GROUP_KINDS.has(kind):
+			out.append(kind)
+	return out
+
 func start_config(profile: Dictionary, groups: PackedStringArray, source: String) -> PackedStringArray:
-	var kinds: Array[String] = []
-	var by_group: Dictionary[String, String] = {ProfileStoreScript.GROUP_ALIASES: "aliases", ProfileStoreScript.GROUP_BINDINGS: "bindings",
-		ProfileStoreScript.GROUP_VARIABLES: "vars", ProfileStoreScript.GROUP_ACTION_BAR: "buttons"}
-	for group: String in by_group:
-		if group in groups:
-			kinds.append(by_group[group])
+	var kinds: Array[String] = kinds_of(groups)
 	if start_choice() == ProfileStoreScript.START_IMPORT:
 		return ConfigTree.start_character_text(rules_root, ProfileStoreScript.plays_of(profile), FileAccess.get_file_as_string(import_file()))
 	if start_choice() == ProfileStoreScript.START_TEMPLATES:

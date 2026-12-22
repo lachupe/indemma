@@ -6,6 +6,16 @@ var ROOT: String = "user://config_include_smoke-%d" % OS.get_process_id()
 func _initialize() -> void:
 	call_deferred("run")
 
+func said_by(tree: ConfigTree, layer: InputProfile) -> PackedStringArray:
+	var said: Array[String] = []
+	var hear: Callable = func(answer: RuleSave.Answer) -> void:
+		for line: String in answer.said:
+			said.append(line)
+	tree.saved.connect(hear)
+	tree.save(layer)
+	tree.saved.disconnect(hear)
+	return PackedStringArray(said)
+
 func put(root: String, inside: String, text: String) -> void:
 	var path: String = root.path_join(inside)
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
@@ -162,7 +172,7 @@ func writing_back() -> void:
 	engine.tree.save(bob)
 	check(read(root, "config/characters/bob.txt").begins_with("#include core\n"), "a character's first file starts with #include core")
 	var piece: InputProfile = engine.own_layers().filter(func(l: InputProfile) -> bool: return l.name == "include:piece")[0]
-	check(not engine.tree.save(piece).is_empty() and read(root, "config/include/piece.txt") == "#alias pp=piece\n",
+	check(not said_by(engine.tree, piece).is_empty() and read(root, "config/include/piece.txt") == "#alias pp=piece\n",
 		"an include file is never written by an edit")
 
 func mirror() -> void:

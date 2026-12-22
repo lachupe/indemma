@@ -6127,6 +6127,7 @@
     "src/runtime/hud/setup_page.gd",
     "src/runtime/hud/setup_dialog.gd",
     "src/runtime/hud/char_config_copy.gd",
+    "src/runtime/hud/rule_save.gd",
     "src/runtime/hud/client_docs_dialog.gd"
    ],
    "mirrors": [],
@@ -6148,6 +6149,7 @@
     }
    ],
    "guards": [
+    "tests/rule_save_smoke.gd",
     "tests/config_include_smoke.gd",
     "tests/profile_creation_smoke.gd",
     "tests/command_engine_smoke.gd",

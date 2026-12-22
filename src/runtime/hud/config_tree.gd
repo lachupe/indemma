@@ -1,6 +1,9 @@
 class_name ConfigTree
 extends RefCounted
 
+signal saved(answer: RuleSave.Answer)
+signal settled
+
 const SYSTEM: String = "res://data/config/system"
 const TEMPLATES: String = "res://data/config/templates"
 const FOLDER: String = "config"
@@ -17,9 +20,16 @@ static var _system: Array[InputProfile] = []
 
 var root: String = ""
 var notices: PackedStringArray = []
+var _saves: Dictionary[String, RuleSave] = {}
 
 func _init(user_root: String = "") -> void:
 	root = user_root
+	ready_parsers()
+
+static func ready_parsers() -> void:
+	LineFates.load_native()
+	EventNames.packages()
+	LineFates.is_kind_id("")
 
 static func valid(name: String) -> bool:
 	return not name.is_empty() and InputProfile.slug(name) == name and not (name[0] >= "0" and name[0] <= "9")
@@ -44,6 +54,18 @@ static func has(path: String) -> bool:
 
 static func text_at(path: String) -> String:
 	return IoQueue.read_text(path)
+
+static func wrote(path: String, text: String) -> bool:
+	return IoQueue.write_replace(path, text) and holds(path, text)
+
+static func holds(path: String, text: String) -> bool:
+	return FileAccess.file_exists(path) and FileAccess.get_file_as_string(path) == text
+
+static func stamp_of(path: String) -> String:
+	if not FileAccess.file_exists(path):
+		return ""
+	var file := FileAccess.open(path, FileAccess.READ)
+	return "%d:%d" % [FileAccess.get_modified_time(path), file.get_length() if file != null else -1]
 
 func include_path(name: String) -> String:
 	if not valid(name):
@@ -108,6 +130,7 @@ func _read(layer: InputProfile, path: String) -> void:
 		return
 	var text: String = text_at(path)
 	layer.clear()
+	layer.seen = text
 	notices.append_array(layer.read_text(text, path.get_file()))
 
 func laid(core: InputProfile, character: InputProfile) -> Array[InputProfile]:
@@ -165,28 +188,56 @@ func _included(file: InputProfile, name: String, core: InputProfile, chain: Arra
 	made.name = "include:" + name
 	made.under = file.under if not file.under.is_empty() else file.name
 	made.path = path
-	notices.append_array(made.read_text(text_at(path), path.get_file()))
+	made.seen = text_at(path)
+	notices.append_array(made.read_text(made.seen, path.get_file()))
 	notices.append_array(made.refuse_scripts(path.get_file()))
 	return made
 
-func save(layer: InputProfile) -> PackedStringArray:
-	if ScriptRun.refuses(root, "ConfigTree"):
-		return PackedStringArray(["%s: a script run may not write the player's rules (FIX.697)" % root])
-	if layer.name.begins_with("include:") or layer.name == "system":
-		return PackedStringArray(["%s is read only: its lines are changed in core.txt or a character's file" % layer.name])
+func save(layer: InputProfile) -> void:
 	var path: String = own_path(layer)
+	var refused := RuleSave.Answer.new()
+	refused.path = path
+	if ScriptRun.refuses(root, "ConfigTree"):
+		refused.said.append("%s: a script run may not write the player's rules (FIX.697)" % root)
+	elif layer.name.begins_with("include:") or layer.name == "system":
+		refused.said.append("%s is read only: its lines are changed in core.txt or a character's file" % layer.name)
+	if not refused.said.is_empty():
+		saved.emit(refused)
+		return
 	layer.path = path
-	var text: String = layer.written_over(text_at(path))
-	IoQueue.replace(path, text)
-	layer.note_lines(text)
-	return PackedStringArray()
+	if _saves.has(path) and _saves[path].layer != layer:
+		finish_one(path)
+	if not _saves.has(path):
+		_saves[path] = RuleSave.new(path, layer)
+		_saves[path].answered.connect(_answered)
+	_saves[path].ask()
+
+func _answered(answer: RuleSave.Answer) -> void:
+	saved.emit(answer)
+	if not saving():
+		settled.emit.call_deferred()
+
+func saving(path: String = "") -> bool:
+	for held: String in _saves:
+		if (path.is_empty() or held == path) and _saves[held].saving():
+			return true
+	return false
+
+func finish_one(path: String) -> void:
+	if not _saves.has(path):
+		return
+	var held: RuleSave = _saves[path]
+	if held.saving():
+		IoQueue.settle(path)
+		held.deliver()
+	_saves.erase(path)
+
+func finish() -> void:
+	for path: String in _saves.keys():
+		finish_one(path)
 
 func own_path(layer: InputProfile) -> String:
 	return core_path(root) if layer.character.is_empty() else character_path(root, layer.character)
-
-func put_text(layer: InputProfile, text: String) -> void:
-	if not ScriptRun.refuses(root, "ConfigTree"):
-		IoQueue.replace(own_path(layer), text)
 
 func origin_path(layer: InputProfile, key: String = "") -> String:
 	if layer.name != "system":
@@ -201,8 +252,8 @@ static func places_of(layer: InputProfile) -> Dictionary[String, Dictionary]:
 	if layer.path == SYSTEM:
 		for name: String in files_under(SYSTEM):
 			out.merge(ConfigText.places(FileAccess.get_file_as_string(SYSTEM.path_join(name)), out.size()), true)
-	elif not layer.path.is_empty():
-		out = ConfigText.places(text_at(layer.path))
+	else:
+		out = ConfigText.places(layer.text_now())
 	return out
 
 static func mirror(user_root: String) -> PackedStringArray:
@@ -255,10 +306,12 @@ static func setup_of(user_root: String, character: String) -> Dictionary:
 	for id: String in template_classes():
 		if text == head + text_at(template_path(id)):
 			return {"state": "template", "id": id, "rules": 0}
+	return {"state": "own", "id": "", "rules": rules_in(text)}
+
+static func rules_in(text: String) -> int:
 	var held := InputProfile.new()
-	held.clear()
 	held.read_text(text)
-	return {"state": "own", "id": "", "rules": held.keys().size() - held.includes.size()}
+	return held.keys().size() - held.includes.size()
 
 static func core_is_own(user_root: String) -> bool:
 	var path: String = core_path(user_root)
@@ -292,10 +345,13 @@ static func start_character(user_root: String, character: String, class_id: Stri
 	var into: String = character_path(user_root, character)
 	if has(into):
 		return written
-	var from: String = character_path(user_root, from_character) if not from_character.is_empty() else ""
-	if from.is_empty() or from == into or not has(from):
-		from = template_path(class_id) if valid(class_id) else ""
-	var body: String = InputProfile.only_kinds(text_at(from), kinds) if not from.is_empty() and has(from) else ""
-	IoQueue.replace(into, "#include %s\n" % CORE + body)
+	IoQueue.replace(into, start_text(user_root, character, class_id, kinds, from_character))
 	written.append(into)
 	return written
+
+static func start_text(user_root: String, character: String, class_id: String, kinds: Array[String], from_character: String) -> String:
+	var from: String = character_path(user_root, from_character) if not from_character.is_empty() else ""
+	if from.is_empty() or from == character_path(user_root, character) or not has(from):
+		from = template_path(class_id) if valid(class_id) else ""
+	var body: String = InputProfile.only_kinds(text_at(from), kinds) if not from.is_empty() and has(from) else ""
+	return "#include %s\n" % CORE + body

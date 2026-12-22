@@ -13,6 +13,16 @@ var failed: bool = false
 func _initialize() -> void:
 	call_deferred("run")
 
+func said_by(tree: ConfigTree, layer: InputProfile) -> PackedStringArray:
+	var said: Array[String] = []
+	var hear: Callable = func(answer: RuleSave.Answer) -> void:
+		for line: String in answer.said:
+			said.append(line)
+	tree.saved.connect(hear)
+	tree.save(layer)
+	tree.saved.disconnect(hear)
+	return PackedStringArray(said)
+
 func run() -> void:
 	var probe: String = "user://script-run-guard-%d" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(probe)
@@ -30,7 +40,7 @@ func run() -> void:
 
 	var core := InputProfile.new()
 	core.read_text("#alias kk=kill $1\n#action >hunger You are hungry.={eat bread}")
-	var said: PackedStringArray = ConfigTree.new(probe).save(core)
+	var said: PackedStringArray = said_by(ConfigTree.new(probe), core)
 	check(said.size() == 1, "ConfigTree.save refuses the player's folder (%s)" % ", ".join(said))
 	check(ConfigTree.start_character(probe, "Probe", "mage").is_empty(), "a new character's files are not written into the player's folder")
 	check(ConfigTree.mirror(probe).is_empty(), "nor the mirror of the shipped files")

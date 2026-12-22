@@ -112,12 +112,18 @@ static func extract_import_files(text: String, fallback_name: String = "core.txt
 	return out
 
 static func _append_import_entry(out: Array[Dictionary], seen: Dictionary[String, int], target: String, body: String) -> void:
-	var item: Dictionary = import_entry(target, body)
-	if seen.has(target):
-		out[seen[target]] = item
-	else:
+	if not seen.has(target):
 		seen[target] = out.size()
-		out.append(item)
+		out.append(import_entry(target, body))
+		return
+	var first: Dictionary = out[seen[target]]
+	var before: String = str(first["body"])
+	var joined: Dictionary = import_entry(target, before + ("" if before.ends_with("\n") else "\n") + body)
+	var errors: PackedStringArray = first["errors"]
+	errors = errors.duplicate()
+	errors.append_array(joined["errors"])
+	joined["errors"] = errors
+	out[seen[target]] = joined
 
 static func import_entry(target: String, body: String) -> Dictionary:
 	var cleaned: Dictionary = ConfigText.cleaned(body, target)
@@ -132,12 +138,13 @@ static func import_entry(target: String, body: String) -> Dictionary:
 static func folder_files(folder: String) -> Dictionary:
 	var files: Array[Dictionary] = []
 	var skipped: PackedStringArray = []
+	var seen: Dictionary[String, int] = {}
 	for name: String in ConfigTree.files_under(folder):
 		var target: String = import_path_of(name)
 		if target.is_empty():
 			skipped.append(name)
 		else:
-			files.append(import_entry(target, ConfigTree.text_at(folder.path_join(name))))
+			_append_import_entry(files, seen, target, ConfigTree.text_at(folder.path_join(name)))
 	return {"files": files, "skipped": skipped}
 
 static func fences(text: String) -> Array[Dictionary]:

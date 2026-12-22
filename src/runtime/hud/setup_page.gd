@@ -77,6 +77,10 @@ func use() -> void:
 	else:
 		use_asked.emit(class_chosen())
 
+func wait(busy: bool) -> void:
+	for button: Button in [use_button, own_button, empty_button, back_button]:
+		button.disabled = busy
+
 func imported(files: PackedStringArray) -> void:
 	own_files = true
 	use_button.text = GO_ON

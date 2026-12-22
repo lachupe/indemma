@@ -215,6 +215,13 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
   headings; Use Azazello's, Bring my own, Start empty), and Client Settings › Setup… shows it again (`SetupDialog`). Which
   starter, other character's file or nothing a character has is `RulesChoice`, in the Profiles list, the profile's form
   and Copy / Reset rules; `CharConfigCopy.keep()` keeps each file replaced as `.bak`, an older one as `.bak-N`.
+- **No replace without a backup**: a starter, a copy, Start empty, an import and Reset bindings go through
+  `CharConfigCopy.keep()` and `replace_all()`, which read each file written back and change nothing where a `.bak` fails.
+  They run on the writer (`IoQueue.ask()`), and their buttons are off until the answer comes.
+- **A change of a rule is written off the main thread** (`RuleSave`, one a file): `ConfigTree.save()` hands a copy of the
+  layer to the writer, saves in a row become one write, and the job reads the file again, joins what changed outside the
+  game (`InputProfile.take_outside()`), keeps a `.bak` on a clash and writes. `ConfigTree.saved` brings the answer back.
+  `ConfigTree.finish()` settles what waits before a profile's rules are read; the queue's close does at exit.
 - **The import** (`ClientDocsDialog`) takes pasted text, a file or `config/import/`; `ConfigText.cleaned()` turns script
   lines and lines that cannot be read into comments and lists them.
 - **The mirror**: `config/system/` and `config/templates/` under the user folder are copies of the shipped files, each

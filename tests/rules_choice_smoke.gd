@@ -16,7 +16,7 @@ static func write(path: String, text: String) -> void:
 	file.close()
 
 func click(screen: ProfileScreen, slug: String) -> void:
-	var index: int = screen._slugs.find(slug)
+	var index: int = screen.slugs.find(slug)
 	screen.list.select(index)
 	screen.list.item_selected.emit(index)
 
@@ -55,6 +55,16 @@ func run() -> void:
 	check(told == ["Idwar"] and ConfigTree.text_at(idwar) == ConfigTree.text_at(ConfigTree.character_path(rules, "Woland")), "Replace it copies Woland's file")
 	check(ConfigTree.text_at(CharConfigCopy.backup_path(idwar)) == OWN and choice.note.text.contains("idwar.txt.bak"),
 		"and Idwar's lines are kept in the .bak, comments too: %s" % choice.note.text)
+
+	check(choice.choose("", "", CharConfigCopy.backup_path(idwar)) and choice.pick.get_item_text(choice.pick.selected).contains("idwar.txt.bak (1 rule)"),
+		"the file kept is offered under its name: %s" % choice.pick.get_item_text(choice.pick.selected))
+	choice.replace_it()
+	await settle()
+	check(ConfigTree.text_at(idwar) == OWN, "and gives the player's lines back: %s" % ConfigTree.text_at(idwar))
+	check(choice.pick.get_item_text(choice.pick.selected).contains("own file (1 rule)") and choice.change.disabled, "what is said to be there is there")
+	choice.choose("", "woland")
+	choice.replace_it()
+	await settle()
 
 	click(screen, "woland")
 	check(choice.pick.get_item_text(choice.pick.selected) == "Mage starter", "an untouched starter is named: %s" % choice.pick.get_item_text(choice.pick.selected))

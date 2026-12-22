@@ -246,7 +246,7 @@ func manage_character(character: String) -> void:
 	open_profiles()
 	var screen: ProfileScreenScript = ports.ui.profile_screen()
 	screen.show_picker()
-	var at: int = screen._slugs.find(str(found.get("slug", "")))
+	var at: int = screen.slugs.find(str(found.get("slug", "")))
 	if at >= 0:
 		screen.list.select(at)
 		screen.update_picker_buttons()

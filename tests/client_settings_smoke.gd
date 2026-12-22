@@ -18,7 +18,7 @@ func row_named(dialog: KeysDialog, named: String) -> int:
 	return dialog.shown.find_custom(func(row: Array) -> bool: return str(row[0]) == named)
 
 func file_words(dialog: KeysDialog, id: String) -> String:
-	var at: int = dialog._file_ids.find(id)
+	var at: int = dialog.file_ids.find(id)
 	return dialog.file_picker.get_item_text(at) if at >= 0 else ""
 
 func run() -> void:
@@ -177,6 +177,21 @@ func run() -> void:
 	check(file_words(dialog, "char") == "Bereg" and dialog.layer_picker.get_item_text(1) == "Bereg"
 		and not dialog.syntax_label.text.contains("offline-1"),
 		"offline character shows display name Bereg instead of offline-1: %s / %s" % [file_words(dialog, "char"), dialog.syntax_label.text])
+	var core_path: String = ConfigTree.core_path(ROOT)
+	typed("#bind -core F9=look")
+	await settle()
+	var bound: String = ConfigTree.text_at(core_path)
+	app.commands.reset_bindings()
+	check(app.commands.engine.core.bindings.is_empty() and not ConfigTree.text_at(core_path).contains("#bind ")
+		and ConfigTree.text_at(CharConfigCopy.backup_path(core_path)) == bound, "Reset bindings keeps the file before as .bak")
+	typed("#bind -core F9=look")
+	await settle()
+	DirAccess.remove_absolute(CharConfigCopy.backup_path(core_path))
+	DirAccess.make_dir_recursive_absolute(CharConfigCopy.backup_path(core_path).path_join("in the way"))
+	var told: Array[String] = []
+	app.commands.reset_bindings(func(words: String) -> void: told.append(words))
+	check(told.size() == 1 and told[0].contains("Nothing was reset") and app.commands.engine.core.bindings.has("play|F9")
+		and ConfigTree.text_at(core_path).contains("#bind F9=look"), "and resets nothing where it cannot")
 	settings.close()
 	app.queue_free()
 	await settle(2)

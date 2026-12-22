@@ -25,6 +25,16 @@ var ROOT: String = "user://command_engine_smoke-%d" % OS.get_process_id()
 func _initialize() -> void:
 	call_deferred("run")
 
+func said_by(tree: ConfigTree, layer: InputProfile) -> PackedStringArray:
+	var said: Array[String] = []
+	var hear: Callable = func(answer: RuleSave.Answer) -> void:
+		for line: String in answer.said:
+			said.append(line)
+	tree.saved.connect(hear)
+	tree.save(layer)
+	tree.saved.disconnect(hear)
+	return PackedStringArray(said)
+
 func engine() -> CommandEngine:
 	var made := CommandEngine.new()
 	made.send = func(text: String) -> void: sent.append(text)
@@ -287,8 +297,8 @@ func run() -> void:
 	typed(made, "#bind Ctrl+Double Left on mob=#var target=$mob")
 	check(made.core.bindings.has("play|Ctrl+Double Left on mob"), "a double click with Ctrl on a mob: %s" % [made.core.bindings.keys()])
 	var tree := ConfigTree.new(ROOT)
-	var errors: PackedStringArray = tree.save(made.core)
-	errors.append_array(tree.save(made.character))
+	var errors: PackedStringArray = said_by(tree, made.core)
+	errors.append_array(said_by(tree, made.character))
 	check(errors.is_empty() and FileAccess.file_exists(ConfigTree.character_path(ROOT, "Bn")), "the profiles are written as text: %s" % [errors])
 	var again: InputProfile = tree.read_core()
 	errors = tree.notices

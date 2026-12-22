@@ -27,6 +27,9 @@ var spans: Dictionary[String, Vector2i] = {}
 var under: String = ""
 var path: String = ""
 var taken_key: String = ""
+var seen: String = ""
+var behind: bool = false
+var moves: Array[Dictionary] = []
 
 func _init(of_character: String = "") -> void:
 	character = of_character
@@ -69,6 +72,32 @@ func take(other: InputProfile) -> void:
 	includes = other.includes
 	lines = other.lines
 	spans = other.spans
+	seen = other.seen
+	behind = other.behind
+	moves = other.moves
+
+static func parsed(text: String) -> InputProfile:
+	var made := InputProfile.new()
+	made.read_text(text)
+	return made
+
+func copied() -> InputProfile:
+	var made := InputProfile.new(character)
+	made.name = name
+	made.path = path
+	made.aliases = aliases.duplicate()
+	made.bindings = bindings.duplicate()
+	made.vars = vars.duplicate()
+	made.lists = lists.duplicate()
+	made.buttons = buttons.duplicate()
+	made.button_icons = button_icons.duplicate()
+	made.quicks = quicks.duplicate()
+	made.actions = actions.duplicate(true)
+	made.includes = includes.duplicate()
+	return made
+
+func text_now() -> String:
+	return written_over(ConfigText.moved(seen, moves)) if behind else seen
 
 static func is_comment(line: String) -> bool:
 	return line.is_empty() or line == "#" or line.begins_with("# ")
@@ -309,8 +338,11 @@ static func without_scripts(text: String) -> String:
 		var last: int = mini(int(statement["end"]), rows.size()) - 1
 		rows[from] = "# Left out, a script runs only from what you write yourself: %s" % rows[from].strip_edges()
 		for at: int in range(from + 1, last + 1):
-			rows[at] = "#"
+			rows[at] = commented(rows[at])
 	return "\n".join(rows)
+
+static func commented(row: String) -> String:
+	return ("# " + row).strip_edges(false, true)
 
 func refuse_scripts(source: String) -> PackedStringArray:
 	var refused: PackedStringArray = []
@@ -342,18 +374,73 @@ func keys_before(line: int) -> PackedStringArray:
 			out.append(key)
 	return out
 
+func copy_line(from: InputProfile, key: String) -> void:
+	var id: String = key.substr(key.find("|") + 1)
+	held(key)[id] = from.held(key)[id]
+	if key.begins_with("button|"):
+		button_icons.erase(id)
+		if from.button_icons.has(id):
+			button_icons[id] = from.button_icons[id]
+
+func drop_line(key: String) -> void:
+	var id: String = key.substr(key.find("|") + 1)
+	held(key).erase(id)
+	if key.begins_with("button|"):
+		button_icons.erase(id)
+
+func take_outside(before: InputProfile, now: InputProfile) -> PackedStringArray:
+	var asked: PackedStringArray = now.keys()
+	for key: String in before.keys():
+		if key not in asked:
+			asked.append(key)
+	var clashes: PackedStringArray = []
+	for key: String in asked:
+		var was: String = before.line_of(key) if before.has_line(key) else ""
+		var stands: String = now.line_of(key) if now.has_line(key) else ""
+		var mine: String = line_of(key) if has_line(key) else ""
+		if was == stands or mine == stands:
+			continue
+		if mine != was:
+			clashes.append(stands if not stands.is_empty() else was)
+		elif stands.is_empty():
+			drop_line(key)
+		else:
+			copy_line(now, key)
+	return clashes
+
+func other_keys(than: InputProfile) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for key: String in keys():
+		if not than.has_line(key) or than.line_of(key) != line_of(key):
+			out.append(key)
+	for key: String in than.keys():
+		if not has_line(key):
+			out.append(key)
+	return out
+
+func take_saved(text: String, state: InputProfile, read: InputProfile, taken: PackedStringArray) -> bool:
+	for key: String in taken:
+		if state.has_line(key):
+			copy_line(state, key)
+		else:
+			drop_line(key)
+	var laid: Dictionary[String, int] = includes.duplicate()
+	note_lines(read)
+	seen = text
+	behind = false
+	moves.clear()
+	return laid != includes
+
 func only(wanted: PackedStringArray) -> InputProfile:
 	var made := InputProfile.new()
 	made.name = name
 	made.under = under
 	made.path = path
+	made.seen = seen
 	for key: String in wanted:
 		if not has_line(key):
 			continue
-		var id: String = key.substr(key.find("|") + 1)
-		made.held(key)[id] = held(key)[id]
-		if key.begins_with("button|") and button_icons.has(id):
-			made.button_icons[id] = button_icons[id]
+		made.copy_line(self, key)
 	return made if not made.keys().is_empty() else null
 
 func written_over(text: String) -> String:
@@ -432,10 +519,7 @@ static func _include_place(out: PackedStringArray, out_keys: Array[String]) -> i
 		at += 1
 	return at
 
-func note_lines(text: String) -> void:
-	var read := InputProfile.new()
-	read.clear()
-	read.read_text(text)
+func note_lines(read: InputProfile) -> void:
 	lines = read.lines
 	spans = read.spans
 	for named: String in includes:
