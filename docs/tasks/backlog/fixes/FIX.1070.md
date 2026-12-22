@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "1d1876007290 2026-12-18"
 requests: []
-dropped_requests: ["FIX.998"]
+dropped_requests: ["FIX.998", "c4a630448ffc72babc4c5b0b47c6e246", "63fa2b3d0611567a8ebb38ea1e6986c7"]
 ---
 
 # FIX.1070 — Frame land under a house model: InstanceSurround cuts a modelled room's rect by layout membership while the window hides its Ground (the body outside), so the frame's land shows a hole
@@ -77,3 +77,7 @@ Checked at f2ebdd82b3: fixed in code and baked data, nothing seen in the game ye
 ## Request link 2026-12-22
 
 found by a code review of FIX.998; no player reported it (requests none. dropped FIX.998, which held camera unclear: the text of FIX.998 names request c4a630448ffc72babc4c5b0b47c6e246, request 63fa2b3d0611567a8ebb38ea1e6986c7; say whose request it is with task_index.py set FIX.998 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
+
+## Request link 2026-12-22
+
+these requests belong to FIX.998; only the note of the first drop brought their ids into this record (requests none. dropped c4a630448ffc72babc4c5b0b47c6e246, which held camera in room 5942 at 5074.58:34.96:692.6:159.2:32.7. dropped 63fa2b3d0611567a8ebb38ea1e6986c7, which held camera in room 3906 at 3044.73:38.05:-403.11:1.5:52.4)
