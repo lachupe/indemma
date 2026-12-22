@@ -26,6 +26,7 @@ var shadow_reach: float = 0.0
 var layers: int = 1
 var shown_count: int = -1
 var _own_rows: bool = false
+var _ranged_as: int = 0
 var _turn := Basis.IDENTITY
 var _multimesh := RID()
 var _instance := RID()
@@ -141,7 +142,8 @@ func _hand_over() -> void:
 	if shadow_reach > 0.0:
 		_shadow = _made(RenderingServer.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
 	if reach > 0.0 or shadow_reach > 0.0:
-		_ranged[get_instance_id()] = weakref(self)
+		_ranged_as = get_instance_id()
+		_ranged[_ranged_as] = weakref(self)
 		follow_range()
 	handed += 1
 	living += 1
@@ -176,7 +178,7 @@ static func follow_camera() -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_PREDELETE or not _multimesh.is_valid():
 		return
-	_ranged.erase(get_instance_id())
+	_ranged.erase(_ranged_as)
 	for part: RID in [_instance, _shadow, _multimesh]:
 		if part.is_valid():
 			RenderingServer.free_rid(part)
