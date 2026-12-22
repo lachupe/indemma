@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The player arriving in 17109, 4770 and 98277 stands clear of every well"}
+topic_plan: "self"
+fast_check: "A made-up room with a well at the arrival spot"
+deep_check: "tools/arrival_spots_probe.gd over the rooms with a way up or down"
 ---
 
 # FIX.1431 — The player's own arrival spot lies in a stairwell in 17109, 4770 and 98277
