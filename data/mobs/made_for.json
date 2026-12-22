@@ -128,7 +128,10 @@
    ],
    "on": "2026-11-19",
    "pack": "tripo-studio-supermobs-2026-11-19",
-   "request": "mob:beechbone"
+   "request": "mob:beechbone",
+   "mobs": [
+    "beechbone the ent"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Beorn_Skinchanger_Tripo.glb",
@@ -195,6 +198,29 @@
    ],
    "settled": [
     "notable fangorn-trees (black alder): its Ent_Bark_Meshy never showed for the black alder whose room line is bound here; bound with the line (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Black_Iron_Captain_Dark_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "mobs": [
+    "black uruk",
+    "grouchy uruk",
+    "uruk-moragog warrior glares around him"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Black_Iron_Captain_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "mobs": [
+    "line:an old, but powerful uruk of the zaugurz tribe stands here",
+    "lurg leader of the uruk-moragog",
+    "officer of the uruk-tarkhnarb"
+   ],
+   "notables": [
+    "gumak"
    ]
   },
   {
@@ -334,6 +360,31 @@
    ],
    "on": "2026-10-29",
    "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Cave_Drillmaster_Dark_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "mobs": [
+    "line:you catch sight of the lithe form of kraksh, the scoutmaster",
+    "thrakghash of the mordor flame"
+   ],
+   "notables": [
+    "grobb",
+    "kraksh",
+    "thrakghash"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Cave_Drillmaster_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "notables": [
+    "aghuk",
+    "gorkolung",
+    "gruksh",
+    "narag"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Centipede_Bug_Tripo.glb",
@@ -494,6 +545,16 @@
    "request": "mob:shepherd-s-dog"
   },
   {
+   "model": "res://assets/creatures/tripo/Dunland_Chieftain_Tripo.glb",
+   "on": "2026-12-22",
+   "mobs": [
+    "orkish chieftain"
+   ],
+   "notables": [
+    "orkish-chieftain"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Dunland_Stalker_Tripo.glb",
    "on": "2026-12-22",
    "pack": "tripo-creatures-2026-12-22",
@@ -503,6 +564,45 @@
     "dunlending trapper"
    ],
    "request": "mob:dunlending-hunter"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Dwarven_Craftsman_Moss_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "mobs": [
+    "althof the shopkeeper",
+    "frar the baker",
+    "rekk the pipeweed trader"
+   ],
+   "notables": [
+    "althof",
+    "frar",
+    "nordri",
+    "rekk"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Dwarven_Craftsman_Russet_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "notables": [
+    "frag",
+    "overseer"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Dwarven_Craftsman_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "mobs": [
+    "dori the armourer",
+    "ginnar the weaponsmith"
+   ],
+   "notables": [
+    "dori",
+    "ginnar",
+    "vig"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Eagle_Great_Tripo.glb",
@@ -543,6 +643,37 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Eldar_Captain_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "mobs": [
+    "maheel the elven captain",
+    "rehan the elven ranger",
+    "sinor the elven ranger"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Eldar_Craftsman_Blue_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "mobs": [
+    "cerbus",
+    "elven caretaker",
+    "elven merchant",
+    "elven tailor"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Eldar_Craftsman_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "mobs": [
+    "elven baker",
+    "elven bartender",
+    "elven innkeeper"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Eldar_Lord_Tripo.glb",
    "mobs": [
     "elven priest",
@@ -554,6 +685,51 @@
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Eldar_Loremaster_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "mobs": [
+    "erestor the high mage of rivendell",
+    "filatior the elven acolyte",
+    "malindon the elven mage"
+   ],
+   "notables": [
+    "erestor",
+    "filatior",
+    "malindon"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Eldar_Smith_Blue_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "mobs": [
+    "angdil the elven smith",
+    "gildor the blacksmith"
+   ],
+   "notables": [
+    "angdil",
+    "curundil",
+    "gildor-smith"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Eldar_Smith_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "mobs": [
+    "ecthelion the elven-smith",
+    "faldor the weaponsmith",
+    "kevlar the armourer",
+    "kevlar the elven armourer"
+   ],
+   "notables": [
+    "ecthelion-smith",
+    "faldor",
+    "kevlar"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Falcon_Tripo.glb",
@@ -718,7 +894,11 @@
     "rumil the master bard of lothlórien"
    ],
    "on": "2026-10-28",
-   "pack": "tripo-studio-people-2-2026-10-28"
+   "pack": "tripo-studio-people-2-2026-10-28",
+   "notables": [
+    "haldir",
+    "rumil"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Goose_Tripo.glb",
@@ -989,6 +1169,28 @@
    ],
    "record": [
     "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Hornbeam_Shepherd_Copper_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "mobs": [
+    "line:a tall, beech-like ent sniffs sadly and weeps with a deep, resonant hrroom"
+   ],
+   "notables": [
+    "leaflock"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Hornbeam_Shepherd_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "mobs": [
+    "line:a tall, slender hornbeam ent walks around here, keeping watch over his trees"
+   ],
+   "notables": [
+    "ent"
    ]
   },
   {
@@ -1469,7 +1671,10 @@
    ],
    "on": "2026-11-19",
    "pack": "tripo-studio-supermobs-2026-11-19",
-   "request": "mob:quickbeam"
+   "request": "mob:quickbeam",
+   "mobs": [
+    "quickbeam the ent"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Ranger_Tripo.glb",
@@ -1653,6 +1858,25 @@
    "request": "mob:shaghosh"
   },
   {
+   "model": "res://assets/creatures/tripo/Shire_Elder_Blue_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "mobs": [
+    "old hobbit",
+    "wise old hobbit",
+    "wise old hobbit sage"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Shire_Elder_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "notables": [
+    "farmer-maggot",
+    "ham"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Shire_Goodwife_Tripo.glb",
    "mobs": [
     "busy hobbit female",
@@ -1685,12 +1909,9 @@
     "line:a well-fed hobbit has set up an inn here, renting out rooms",
     "mr. mugwort",
     "neglectful hobbit farmer",
-    "old hobbit",
     "otho sackville",
     "small hobbit bartender",
-    "wealthy hobbit merchant",
-    "wise old hobbit",
-    "wise old hobbit sage"
+    "wealthy hobbit merchant"
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-2-2026-10-28",
@@ -1780,22 +2001,14 @@
   {
    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb",
    "mobs": [
-    "angdil the elven smith",
-    "cerbus",
     "elf",
-    "elven baker",
-    "elven bartender",
     "elven beekeeper",
     "elven boat-fisher",
-    "elven caretaker",
     "elven citizen",
     "elven farmer",
     "elven grocer",
-    "elven innkeeper",
     "elven lamplighter",
-    "elven merchant",
     "elven navigator",
-    "elven tailor",
     "helpful elven citizen",
     "line:a lonely, sad-looking elf is sitting here in deep thoughts",
     "lonely elf",
@@ -1805,9 +2018,6 @@
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-2-2026-10-28",
-   "notables": [
-    "angdil"
-   ],
    "settled": [
     "notable angdil: its old body Elf_Noble_Male_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
    ],
@@ -1971,6 +2181,22 @@
    "on": "2026-11-19",
    "pack": "tripo-studio-mobs-e-2026-11-19",
    "request": "mob:tom-troll"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Town_Blacksmith_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-folk-2026-12-22",
+   "mobs": [
+    "armourer",
+    "tall, muscular blacksmith",
+    "weaponsmith"
+   ],
+   "notables": [
+    "armourer",
+    "burly-blacksmith",
+    "tall-muscular-blacksmith",
+    "weaponsmith"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Town_Clerk_Tripo.glb",

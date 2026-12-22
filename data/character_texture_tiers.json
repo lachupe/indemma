@@ -380,6 +380,18 @@
 			"source": "tripo-studio/beasts-2/line-a-black-alder-looms-threateningly-over-its-surroundings/line-a-black-alder-looms-threateningly-over-its-surroundings-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Black_Iron_Captain_Dark_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Black_Iron_Captain_Dark_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F07-uruk-captain.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Black_Iron_Captain_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Black_Iron_Captain_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F07-uruk-captain.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Border_Walker_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Border_Walker_Tripo.glb",
@@ -402,6 +414,18 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Brushman_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/029-brushman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Cave_Drillmaster_Dark_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Cave_Drillmaster_Dark_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F06-orc-drillmaster.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Cave_Drillmaster_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Cave_Drillmaster_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F06-orc-drillmaster.glb",
 			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Cirdan_Shipwright_Tripo.glb": {
@@ -452,6 +476,24 @@
 			"source": "tripo-studio/tc1222/finished/C05-dunlending-hunter.glb",
 			"finish": "--smooth --turn -90.0"
 		},
+		"res://assets/creatures/tripo/Dwarven_Craftsman_Moss_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dwarven_Craftsman_Moss_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F01-dwarven-craftsman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Dwarven_Craftsman_Russet_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dwarven_Craftsman_Russet_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F01-dwarven-craftsman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Dwarven_Craftsman_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dwarven_Craftsman_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F01-dwarven-craftsman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Earth_Delver_Hulk_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Earth_Delver_Hulk_Tripo.glb",
@@ -464,11 +506,47 @@
 			"source": "tripo-studio/tc1221/finished/017-eblees.glb",
 			"finish": "--smooth --turn -90.0"
 		},
+		"res://assets/creatures/tripo/Eldar_Captain_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eldar_Captain_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F04-elven-captain.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Eldar_Craftsman_Blue_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eldar_Craftsman_Blue_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F10-elven-craftsman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Eldar_Craftsman_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eldar_Craftsman_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F10-elven-craftsman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Eldar_Lord_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eldar_Lord_Tripo.glb",
 			"source": "tripo-studio/people-1/noble-elf/noble-elf-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Eldar_Loremaster_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eldar_Loremaster_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F03-elven-loremaster.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Eldar_Smith_Blue_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eldar_Smith_Blue_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F02-elven-smith.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Eldar_Smith_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eldar_Smith_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F02-elven-smith.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Flame_Of_Udun_Tripo.glb": {
 			"class": "big",
@@ -595,6 +673,18 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Hooded_Delver_Tripo.glb",
 			"source": "tripo-studio/people-2/dwarf/dwarf-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Hornbeam_Shepherd_Copper_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Hornbeam_Shepherd_Copper_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F09-hornbeam-ent.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Hornbeam_Shepherd_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Hornbeam_Shepherd_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F09-hornbeam-ent.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Humble_Keeper_Tripo.glb": {
 			"class": "big",
@@ -813,6 +903,18 @@
 			"source": "tripo-studio/supermobs-1119/shaghosh/shaghosh-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Shire_Elder_Blue_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Shire_Elder_Blue_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F08-old-hobbit.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Shire_Elder_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Shire_Elder_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F08-old-hobbit.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Shire_Goodwife_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Shire_Goodwife_Tripo.glb",
@@ -914,6 +1016,12 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Tom_Stoneskin_Tripo.glb",
 			"source": "tripo-studio/mobs-e-1119/002-tom-troll/002-tom-troll-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Town_Blacksmith_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Town_Blacksmith_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F05-human-blacksmith.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Town_Clerk_Tripo.glb": {
 			"class": "big",

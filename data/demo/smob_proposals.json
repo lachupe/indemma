@@ -69,17 +69,7 @@
 			"role": "notable",
 			"title": "Orkish chieftain",
 			"archetype": "orc",
-			"models": [
-				"res://assets/creatures/meshy/Uruk_Captain_Meshy.glb"
-			],
 			"height": 1.8,
-			"body_tint": "#48533a",
-			"accessories": [
-				{
-					"kind": "crown",
-					"tint": "#4a4a4a"
-				}
-			],
 			"evidence": "zone page dunland orc caves; the name already resolves to an orc; the hand entry only fixes the heaviest orc body. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
 		},
 		"dunland-vellum-spirit": {
@@ -390,16 +380,7 @@
 			"role": "notable",
 			"title": "Dwarven overseer",
 			"archetype": "dwarf",
-			"models": [
-				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
-			],
-			"height": 1.3,
-			"accessories": [
-				{
-					"kind": "circlet",
-					"tint": "#4a4a4a"
-				}
-			],
+			"height": 1.35,
 			"evidence": "resolves to dwarf by name. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
 		},
 		"scaly-beast": {
