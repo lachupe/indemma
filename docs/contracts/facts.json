@@ -2767,6 +2767,27 @@
    "state": "settled"
   },
   {
+   "id": "way.hand_open",
+   "sees": "whether a way's face stands open by a hand's word: the hand's entrance row for that room and side says `door` none (both faces where the two rooms are in one frame, one hole). That face has no cover, no leaf and no unfound closure; the far face keeps the way's leaf, and the way stays the secret with a door that MUME says for discovery, exits, paths and the map (way.secret) (FIX.1363)",
+   "stage": "4 edges",
+   "owner": "bake/edges/doors.py:hand_open",
+   "record": "data/overlays/instances_hand.json spaces.*.sites[].entrances[].door, read by bake/edges/hand_entrances.py; written as data/world/edges.json.gz#sides rows[].faces.a|b.leafless and the face's door look (doors.<room:dir>: leaf none, no cover, described)",
+   "readers": [
+    "bake/edges/door_look.py:of",
+    "bake/edges/way_sides.py:face_of",
+    "bake/edges/runs.py:segments",
+    "src/runtime/rooms/way_object.gd:seats"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_hand_open_entrance.py"
+   ],
+   "drawn_check": "tests/way_object_smoke.gd check_hand_open_face() (the open face draws neither leaf nor cover, found or not; the inner face keeps its leaf)",
+   "ticket": "FIX.1363",
+   "state": "settled"
+  },
+  {
    "id": "way.side_drawn",
    "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095)",
    "stage": "6 game",

@@ -47,6 +47,8 @@ func run() -> void:
 			var seated: Array[String] = WayObject.seats(row)
 			for f: String in (row.get("faces", {}) as Dictionary):
 				var frame: String = str(row["faces"][f].get("frame", ""))
+				if WayObject.leafless(row, f):
+					continue
 				if not seated.any(func(s: String) -> bool: return str(row["faces"][s].get("frame", "")) == frame):
 					unseen.append("%s %s" % [key, f])
 		else:
@@ -57,7 +59,7 @@ func run() -> void:
 					var frame: String = str(faces[f].get("frame", ""))
 					var cross: bool = faces.keys().any(func(o: String) -> bool: return o != f and str(faces[o].get("frame", "")) != frame)
 					if cross and frame == space:
-						if not WayObject.hangs_leaf(row, f) or WayObject.make(row, f) == null:
+						if not WayObject.leafless(row, f) and (not WayObject.hangs_leaf(row, f) or WayObject.make(row, f) == null):
 							portal_unseen.append("%s %s" % [key, f])
 	check(unseen.is_empty(), "every frame a door is drawn in shows its leaf: %d faces see none, e.g. %s" % [unseen.size(), unseen.slice(0, 5)])
 	check(portal_unseen.is_empty(), "every cross-frame portal door shows its leaf inside: %d faces see none, e.g. %s" % [portal_unseen.size(), portal_unseen.slice(0, 5)])

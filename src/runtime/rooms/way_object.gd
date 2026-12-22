@@ -353,7 +353,7 @@ static func seats(row_in: Dictionary) -> Array[String]:
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
 	if str(row_in.get("drawer", "")) != DRAWER:
 		for f: String in faces:
-			if draws_face(row_in, f):
+			if draws_face(row_in, f) and not leafless(row_in, f):
 				out.append(f)
 		return out
 	var hinge: String = hinge_of(row_in)
@@ -361,9 +361,12 @@ static func seats(row_in: Dictionary) -> Array[String]:
 		return out
 	var drawn_in: String = str((faces[hinge] as Dictionary).get("frame", ""))
 	for f: String in faces:
-		if f == hinge or str((faces[f] as Dictionary).get("frame", "")) != drawn_in:
+		if not leafless(row_in, f) and (f == hinge or str((faces[f] as Dictionary).get("frame", "")) != drawn_in):
 			out.append(f)
 	return out
+
+static func leafless(row_in: Dictionary, f: String) -> bool:
+	return TypedRead.flag(TypedRead.dict(TypedRead.dict(row_in, "faces"), f), "leafless")
 
 ## The face that draws the way's leaf: leaf.hinge, the seat the side stage chose (fact face.wall); "" where the row names none (refusal()).
 static func hinge_of(row_in: Dictionary) -> String:

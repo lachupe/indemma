@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 from bake.room_rules import model_pool
-from bake.inputs import hand_layers
 from bake.shared import vocab
 from bake.shared.common import PROJECT
-from bake.edges import door_look, doors
-from bake.room_rules.room_facts import reads, sky, words
+from bake.edges import door_look, doors, hand_entrances
+from bake.room_rules.room_facts import sky, words
 from bake.room_rules.side_records import boundary
 from bake.room_rules.side_records.door_models import OWN_SHAPE_KINDS, entrance_model
 
@@ -39,7 +38,6 @@ MOUTH_READING_VALUES = {"rock_face": "rock_face", "outcrop": "outcrop", "arch": 
 MOUTH_HAND_VALUES = ("outcrop", "rock_face", "hump", "fissure", "hole", "bank")
 MOUTH_SEATED = ("outcrop", "rock_face", "hump", "fissure", "bank")
 MOUTH_ROCK_SIDES = ("rock", "cliff")
-SHORT_SIDES = {"north": "n", "east": "e", "south": "s", "west": "w", "up": "u", "down": "d"}
 
 
 def said(text, pattern):
@@ -258,18 +256,5 @@ def mouth_words(catalogue, outside, inside):
     return " ".join(mouth)
 
 
-def hand_sites():
-    return hand_layers.read("instances").get("spaces") or {}
-
-
 def hand_mouth(space, rid, direction):
-    reads.touch(reads.room_token("space", space))
-    row = hand_sites().get(space, {})
-    if not isinstance(row, dict):
-        return ""
-    side = SHORT_SIDES.get(direction, direction)
-    for site in row.get("sites", [row]):
-        for entrance in site.get("entrances", ()) if isinstance(site, dict) else ():
-            if isinstance(entrance, dict) and str(int(entrance.get("room", -1))) == rid and str(entrance.get("side", "")) == side:
-                return str(entrance.get("mouth", ""))
-    return ""
+    return str(hand_entrances.of(space, rid, direction).get("mouth", ""))

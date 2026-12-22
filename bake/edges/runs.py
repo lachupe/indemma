@@ -176,7 +176,7 @@ def segments(w, held, rid, direction):
         if still != way:
             entry["still"] = still
         out[",".join(rooms)] = entry
-    if secret_on(w, rid, side, beside):
+    if secret_on(w, rid, side, beside) and not doors.hand_open(w, rid, side):
         SecretsHidden.asking(w.catalogue, lambda: unfound(w, out, rid, side, sets, beside))
     return out
 
