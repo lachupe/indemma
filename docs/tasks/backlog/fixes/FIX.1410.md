@@ -12,17 +12,14 @@ verification: {}
 # FIX.1410 — Hill houses in an instance lie on a square turf patch of their own (Rael's Alcove in Dwaling, 22 houses in 13 instances): MapRoof lays its apron although the frame has land
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: split from FIX.1289 by Big Stabilization, 2026-12-22 (evidence below).
+Outcome: a hill house in an instance stands on the land of its frame, without a turf patch of its own. World houses and planned houses stay as they are.
+Depends on: none
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No turf apron is laid under a hill house whose frame has baked land (22 houses in 13 instances, Rael's Alcove in Dwaling first).
+- A hill house whose frame has no land there, and every house in the open world, keeps its apron.
 
 ## Validation
 
