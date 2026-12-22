@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A failed save in Line fate leaves the earlier rule standing and working; a good edit leaves one rule"}
+topic_plan: "self"
+fast_check: "the ticket's new headless test"
+deep_check: "tests/client_settings_smoke.gd"
 ---
 
 # FIX.1421 — Line fate: an edit writes the new rule before the old one goes
