@@ -36,7 +36,7 @@ Fact and owner: the capture's world state at a shot (tools/lib/capture_console.g
 ## Acceptance
 
 - Under a fixed step, every shot is lit at the last `#hour` set (its reply names the hour it was taken at).
-- Two captures of the same list on one commit agree: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0).
+- Two captures of the same list on one commit agree on every view without far land or sea in view: max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0). Views with far land or sea also need FIX.1475 (the far land's own clock runs on the wall clock).
 - A list longer than an hour of game time stays in daylight when `#hour` is a daylight hour.
 
 ## Validation
@@ -45,7 +45,7 @@ Fast: a capture of two views with a 240-frame wait between them logs the same ho
 
 ## Decisions and evidence
 
-- 2026-12-22: filed by the Shaders track lead from the review's R1. PERF.179's, PERF.185's, PERF.191's and PERF.192's same-picture captures wait for it (cherry-picked onto their capture checkouts); capture B was held back unrun. Big Stabilization's ledge pictures are judged by eye (their reply), so they are not blocked.
+- 2026-12-22: filed by the Shaders track lead from the review's R1. The worker's class search found the far land's clock on the wall clock (game code): FIX.1475, so this ticket's comparison excludes far land and sea. PERF.179's, PERF.185's, PERF.191's and PERF.192's same-picture captures wait for it (cherry-picked onto their capture checkouts); capture B was held back unrun. Big Stabilization's ledge pictures are judged by eye (their reply), so they are not blocked.
 
 ## Handoff / resume
 
