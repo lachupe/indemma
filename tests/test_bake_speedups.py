@@ -140,16 +140,18 @@ class WindowCommit(unittest.TestCase):
                 meta = pf._live_json(keep, "world.json")
                 spec = meta["height_fine"]
                 fine = pf._live_array(keep, spec["file"], spec["codec"], "<f2", (spec["height"], spec["width"]))
-                self.assertIs(pf.load_today(keep, live=True)[0], fine)
-                self.assertIsNot(pf.load_today(keep)[0], fine)                  # not live: a copy a tile may change
-                pf._live_json(keep, "water.json")                                  # read, never written
+                today = pf.load_today(keep)
+                self.assertTrue(np.shares_memory(today[0], fine))
+                self.assertIs(today[1], pf._live_json(keep, "water.json"))
+                for array in (today[0], today[3]):
+                    self.assertFalse(array.flags.writeable)
                 fine[1, 1:3] = np.float16(7.5)
                 keep.codec[spec["file"]] = "zstd"
                 keep.written.update((spec["file"], "world.json"))
                 pf.flush_world(keep)
             else:
                 meta = pf.world_json(keep, "world.json")
-                fine = pf.load_today(keep)[0]
+                fine = pf.load_today(keep)[0].copy()
                 fine[1, 1:3] = np.float16(7.5)
                 raw = fine.tobytes()
                 pf._put_raw(keep, folder, "height_fine.bin", raw, "zstd")

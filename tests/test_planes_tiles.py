@@ -29,7 +29,7 @@ from bake.planes import planes_faces as pf
 from bake.shared import code_ran, map_seed, paths
 from bake.shared.world_io import WorldFolder
 from bake.surface import surface_bake, surface_io
-from bake.planes import planes_faces_stage, side_kinds
+from bake.planes import planes_faces_stage, planes_region, side_kinds
 
 
 class CourseLevels(unittest.TestCase):
@@ -154,6 +154,29 @@ class TileReport(unittest.TestCase):
         self.assertIn("step faces", first_tile)
         self.assertIn("step faces", second_tile)
         self.assertNotEqual(first_tile, second_tile)
+
+    def test_a_tile_solved_in_the_stages_process_changes_nothing_of_the_kept_world(self):
+        def kept(pc):
+            return {name: value.tobytes() if isinstance(value, np.ndarray) else value if isinstance(value, bytes) else json.dumps(value)
+                    for name, value in pc.keep.data.items()}
+
+        def watched(pc, C, key, inputs, descs, today):
+            before = kept(pc)
+            outcome = solve(pc, C, key, inputs, descs, today)
+            seen[key] = before, kept(pc), today
+            return outcome
+        seen, solve = {}, planes_region.run
+        with tempfile.TemporaryDirectory() as root, mock.patch.object(planes_region, "run", watched):
+            report = json.loads(self.run_stage(Path(root) / "one", 1.0, 1)[0])
+        self.assertEqual(sorted(seen), [tile["key"] for tile in report["tiles"]])
+        self.assertEqual(report["failed"], [])
+        for key, (before, after, (fine, water, _levels, runs)) in seen.items():
+            self.assertEqual(before, after, key)
+            self.assertIn("height_fine.bin", before)
+            self.assertEqual(json.loads(json.dumps(water)), water, "plain, as the file gives it back")
+            for land in (fine, runs):
+                with self.assertRaises(ValueError):
+                    land[0] = 0
 
     def code_of(self, root, jobs):
         with code_ran.step("planes_tiles_%d" % jobs) as run:

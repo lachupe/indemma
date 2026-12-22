@@ -459,7 +459,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     pc.canyons[:] = land.canyons
     pc.crests[:], pc.saddles[:] = land.crests, land.saddles       # FEAT.227 Ridges B: the crests before the canyons (crest_planes.py)
     # (the rooms of water held at today's water level, as the tiles hold them: RegionContext.wl_today)
-    wdoc_today = pf.load_today(pc.keep)[1]
+    wdoc_today = pf.world_json(pc.keep, "water.json")
     water_today = {str(rid): float(wdoc_today["reaches"][k - 1]["level"]) for rid, k in wdoc_today["rooms"].items()}
     from bake.planes import join_pieces
     solved = {}
@@ -510,7 +510,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     report = {"block": list(block), "tile": size, "tiles": [], "planes": planes_rep, "faced": faced(pc.side_facts)}
     rooms_seen = {}
     abrupt_sides = {}                               # the abrupt faces' side records (bake/planes/abrupt_face.py census())
-    reaches_before = len(pf.load_today(pc.keep)[1]["reaches"])
+    reaches_before = len(wdoc_today["reaches"])
     # the tiles hand the world's files each other in memory, written once after the last (pc.keep, B7)
     pc.start_keep()
     for k, (cells, _n) in enumerate(tiles):
@@ -603,7 +603,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         if failed is None:
             try:
                 _kind, rep, res, today, timing = outcome
-                today = today or pf.load_today(pc.keep, live=True)     # (kept: the live world write_world() patches, nothing copied)
+                today = today or pf.load_today(pc.keep)
                 g = res["game"]
                 rooms_seen.update(g["rooms"])
                 abrupt_face.census(g["side_kinds"], g["reg_ids"], pc.abrupt_faces, abrupt_sides)
@@ -640,6 +640,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         say("planes and faces: the tiles in up to %d processes (BAKE_JOBS and memory), their windows made ahead in %d" % (jobs, max(jobs - 1, 1)))
         import gc
         parse_ahead()
+        pf.load_today(pc.keep)
         gc.freeze()
         ahead = WindowsAhead(tile_inputs, tiles, max(jobs - 1, 1), scratch, whole, skip=kept.reuse)
         from bake.shared.tile_order import CommitOrder
