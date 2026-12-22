@@ -68,3 +68,7 @@ In this session, verbatim, asked whether the "Attached session may act" tick goe
 ## Settings page, 2026-12-22
 
 The user, 2026-12-22, relayed by the Game UX/UI session (FEAT.725): "Add developer menu in settings. Place developer menu as first. Consider, what else belongs. Tell MUME Testing session that his option belongs here. Remove developer menu from the usial settings drop down, place everything in this tab, everything that survives and is still needed." The inspector adds no row of its own today: it follows MenuRegistry.developer, the first row of that page. A later "Allowed address" row goes to Settings > Developer, group "Inspector" (SettingsWindow.PATH + "/" + SettingsWindow.DEVELOPER), registered in src/runtime/app/inspector_attach.gd.
+
+## Before hand-over: tooltip, 2026-12-22
+
+Agreed with the Game UX/UI session (FEAT.725): once the Developer page is ready they send its SHA; rebase on it and add to the tooltip of the row "Developer options" that it also lets a session on this computer attach and act. Not before, both branches would change the same row.
