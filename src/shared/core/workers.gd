@@ -25,6 +25,12 @@ static func pool_threads() -> int:
 	var set_to: Variant = ProjectSettings.get_setting("threading/worker_pool/max_threads", -1)
 	return set_to if set_to is int and set_to > 0 else OS.get_processor_count()
 
+static func low_priority_threads() -> int:
+	var set_to: Variant = ProjectSettings.get_setting("threading/worker_pool/low_priority_thread_ratio", 0.3)
+	var ratio: float = set_to if set_to is float else 0.3
+	var threads: int = pool_threads()
+	return clampi(int(threads * ratio), 1, maxi(1, threads - 1))
+
 static func queued_most() -> int:
 	var threads: int = pool_threads()
 	return clampi(int(threads * QUEUED_SHARE), 1, maxi(threads - ENGINE_RESERVE, 1))

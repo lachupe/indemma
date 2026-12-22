@@ -8,6 +8,13 @@ const STALE := Vector2i(3, 3)
 
 var failed: bool = false
 
+class ThroughClock extends WorkerClock:
+	func readable() -> bool:
+		return true
+
+	func through() -> bool:
+		return true
+
 func run() -> void:
 	var bake: Node = LandBakeScript.new()
 	var level: LandBakeScript.Level = LandBakeScript.Level.new()
@@ -62,7 +69,6 @@ func warm_bake() -> Node:
 	var bake: Node = LandBakeScript.new()
 	bake._bake_shader = LandBakeScript.variant("LAND_BAKE")
 	bake._sampled_shader = LandBakeScript.variant("LAND_SAMPLED")
-	bake._clock = WorkerClock.new()
 	return bake
 
 func check_warm_ways() -> void:
@@ -71,7 +77,7 @@ func check_warm_ways() -> void:
 	var bake_path: String = LandBakeScript.variant("LAND_BAKE").resource_path
 	var sampled_path: String = LandBakeScript.variant("LAND_SAMPLED").resource_path
 	for each: Array in [[[], false, 1, "nothing compiled ahead"], [[bake_path], false, 1, "only the bake's variant compiled ahead"],
-			[[bake_path, sampled_path], false, 2, "both variants shown by this start's warm-up"], [[], true, 2, "a start proven warm by its stamp"]]:
+			[[bake_path, sampled_path], false, 2, "both variants shown by this start's warm-up"], [[], true, 1, "a start proven warm by its stamp"]]:
 		ShaderWarmup.shown_through.clear()
 		for path: String in each[0]:
 			ShaderWarmup.shown_through[path] = true
@@ -95,5 +101,50 @@ func check_warm_ways() -> void:
 	warmup._note_shown(kind)
 	check(ShaderWarmup.compiled_ahead(bake_path), "one it showed after its wait went through is")
 	warmup.free()
+	check_rounds(bake_path, sampled_path)
 	ShaderWarmup.shown_through = shown_before
 	ShaderWarmup.started_warm = warm_before
+
+func marker_ran(wait: CompileWait) -> bool:
+	var until: int = Time.get_ticks_msec() + 2000
+	while wait._marker >= 0 and not WorkerThreadPool.is_task_completed(wait._marker) and Time.get_ticks_msec() < until:
+		pass
+	return wait._marker >= 0 and WorkerThreadPool.is_task_completed(wait._marker)
+
+func check_rounds(bake_path: String, sampled_path: String) -> void:
+	for each: Array in [[false, 2, "pieces", "a cold start"], [true, 1, "stamp", "a start proven warm by its stamp"]]:
+		ShaderWarmup.shown_through.clear()
+		ShaderWarmup.started_warm = each[0]
+		var bake: Node = warm_bake()
+		bake._wait._clock = ThroughClock.new()
+		bake.warm_step()
+		bake._pieces_frame = Engine.get_frames_drawn() - LandBakeScript.PIECES_FRAMES
+		bake.warm_step()
+		check(bake._wait.begun(), "%s: the wait begins once the pieces have been drawn" % each[3])
+		for done: int in range(int(each[1])):
+			check(marker_ran(bake._wait), "%s: round %d's marker runs" % [each[3], done + 1])
+			bake.warm_step()
+			check_eq(int(bake.warm_stage), 1, "%s: the round's marker ran, its threads are not yet read" % each[3])
+			bake.warm_step()
+			var last: bool = done == int(each[1]) - 1
+			check_eq(int(bake.warm_stage), 2 if last else 1, "%s: after round %d of %d the land %s" % [each[3], done + 1, each[1],
+				"bakes" if last else "still waits"])
+		check_eq(str(bake.stats.get("warm_way", "")), str(each[2]), "%s: the way is %s" % [each[3], each[2]])
+		check((bake._warm_pieces as Array).is_empty(), "%s: the pieces are freed" % each[3])
+		check_eq(int(bake._wait.markers_out()), 0, "%s: no marker is left out" % each[3])
+		bake.free()
+	ShaderWarmup.shown_through.clear()
+	ShaderWarmup.started_warm = false
+	var ahead: Node = warm_bake()
+	ahead._wait._clock = ThroughClock.new()
+	ahead.warm_step()
+	ahead._pieces_frame = Engine.get_frames_drawn() - LandBakeScript.PIECES_FRAMES
+	ahead.warm_step()
+	ShaderWarmup.shown_through[bake_path] = true
+	ShaderWarmup.shown_through[sampled_path] = true
+	ahead.warm_step()
+	check_eq(int(ahead.warm_stage), 2, "variants the warm-up shows while the land waits end its wait")
+	check_eq(str(ahead.stats.get("warm_way", "")), "ahead", "by the warm-up's way")
+	check((ahead._warm_pieces as Array).is_empty(), "and free its pieces")
+	ahead.free()
+	ShaderWarmup.shown_through.clear()

@@ -1033,7 +1033,7 @@ static func need_of(kind: Dictionary, table: Dictionary) -> Dictionary:
 	return found if found is Dictionary else {}
 
 static func compiled_ahead(material: String) -> bool:
-	return started_warm or shown_through.has(material)
+	return shown_through.has(material)
 
 func _note_shown(kind: Dictionary) -> void:
 	if pass_mode == Pass.PLAIN or _wait == null or not _wait.timed_out:

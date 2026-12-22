@@ -230,10 +230,11 @@ from the shipped far levels alone.
 - `changed()` queues every chunk of the near levels again, the old texels shown until then. No mipmaps: the shader picks
   the level by the pixel's size.
 - The variants are compiled before anything is baked (`warm_step()`, no time cap, FIX.573). They are the warm-up's
-  heavy kinds: where this start's warm-up showed them after a wait that went through, or its stamp proves it warm
-  (`ShaderWarmup.compiled_ahead()`), the bake starts at once; otherwise (the warm-up off, cut by its cap) `warm_step()`
-  shows hidden pieces of them and waits two marker rounds of `WorkerClock.through()`, never the pool's quiet (FIX.1415:
-  the quiet rule waited minutes for the game's own jobs). The log's `SHADER phase=land_warm|land_wait|land_first_pass|
+  heavy kinds: where this start's warm-up showed both after a wait that went through (`ShaderWarmup.compiled_ahead()`,
+  read again each frame it waits), the bake starts at once; otherwise `warm_step()` shows hidden pieces of them and
+  waits `CompileWait.begin_rounds()`: a high marker, then every worker thread broken off since, once where the stamp
+  proves the start warm and twice cold (a pipeline's task waits inside its worker for its shader's compile), never the
+  pool's quiet (FIX.1415: the quiet rule waited minutes for the game's own jobs), capped at 300 s. The log's `SHADER phase=land_warm|land_wait|land_first_pass|
   land_all_baked` lines say which way it took and what compiled at draw.
 - The shader writes `to_output()` of sRGB colours and the viewport stores sRGB: the textures are read through a UNORM
   view where the viewport's format is sRGB.
