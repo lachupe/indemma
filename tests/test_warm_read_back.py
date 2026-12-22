@@ -177,6 +177,7 @@ class Fixture:
         found = os.path.join(work, "found.json")
         from bake.edges import edge_pieces
         from bake.people import transform_people
+        from bake.shared import room_ids
         from bake.shared.store import Store, store_path
         store = Store(store_path())
         try:
@@ -184,6 +185,7 @@ class Fixture:
                 for key, val in (("order", []), ("kit_table", {}), ("models_inside", {}), ("houses", []), ("unplaced", []),
                                  ("meta", {"schema": 1, "rooms": 0, "sides_schema": 1})):
                     tx.put(edge_pieces.TABLE, key, val, "edges")
+                tx.put(room_ids.KIND, "mm:1", {"map_id": 1}, "ingest")
                 tx.set_step(transform_people.NAME, "ran")
         finally:
             store.close()

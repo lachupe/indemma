@@ -21,7 +21,7 @@ from bake.inputs import room_reading
 from bake.shared import game_file, keys as keys_mod, tile_keep  # noqa: E402
 from bake.shared.dirty import Dirty  # noqa: E402
 from bake.shared.world_io import as_folder  # noqa: E402
-from test_transform_rules import write_inputs  # noqa: E402
+from test_transform_rules import put_map, write_inputs  # noqa: E402
 from bake.edge_land.land_cells import LandCells, NoLand  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 
@@ -165,6 +165,8 @@ class BankStep(unittest.TestCase):
         self.ids = {str(mm): key for mm, key in keys_mod.overlay_keys(room_reading.load(self.map)).items()}
         self.store = Store(os.path.join(self.tmp.name, "store.sqlite"))
         self.addCleanup(self.store.close)
+        with self.store.tx() as tx:
+            put_map(tx, self.map)
         self.land = write_land(os.path.join(self.tmp.name, "land"), BOX, banks={"2": {"w": "bar"}, "3": {"w": "cut"}})
 
     def layout(self, beside, extra=()):

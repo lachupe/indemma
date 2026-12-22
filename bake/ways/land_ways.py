@@ -160,16 +160,14 @@ def laid_out(store, map_folder, land, say=print, stage=baked_layout.LAND, mode=S
     """The layout of land step `mode` on its in/ folder `land` (solve.land_step, filled and encoded by baked_ways()), put as
     the `stage` layout pieces. Returns the layout (solve.Laid), whose context the step's way decisions keep."""
     from bake.cave_shell import shell_members
-    from bake.inputs import room_reading
     from bake.layout_py import land_input
     from bake.layout_rooms import stair_pieces, solve
     from bake.people import people_pieces
     from bake.props import pieces
-    from bake.shared import keys as keys_mod
     with store.tx() as tx:
         props = pieces.rooms_of(tx)
         people = people_pieces.doc_of(tx)
-        front = stair_pieces.ids_of(tx, {k: str(i) for i, k in keys_mod.overlay_keys(room_reading.load(map_folder)).items()})
+        front = stair_pieces.ids_of(tx)
         shell = shell_members.rooms_of(tx) if land_input.MODES[mode].shell else None
         require_land_answers(tx)
     made = solve.land_step(mode, map_folder, land, props, people, front, shell=shell)

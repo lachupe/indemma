@@ -171,7 +171,7 @@ cmd_land_cells=(python3 -m bake.edge_land.land_cells_step "--land=$root/data/wor
 cmd_side_bank=(python3 -m bake.edge_land.side_banks "--map=$map" "--land=$root/data/world" --stage=land "--store=$piece_store")
 cmd_land_surface=(python3 -m bake.shared.land_surface_pieces "--land=$root/data/world" --stage=land "--store=$piece_store")
 cmd_edge_land=(python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=land "--store=$piece_store")
-cmd_edge_export=(python3 -m bake.edge_land.answered_edges "--map=$map" "--out=$out/edges.json.gz" "--store=$piece_store")
+cmd_edge_export=(python3 -m bake.edge_land.answered_edges "--out=$out/edges.json.gz" "--store=$piece_store")
 cmd_edge_marks=(python3 -m bake.coarse_plan.coarse_bodies carry "$root/data/world/edges.json.gz" "$out/edges.json.gz" "$out/edges.json.gz")
 cmd_compose=(python3 -m bake.side_pieces.side_compose --map "$map" --edges "$out/edges.json.gz" --heights "$out/heights.json" --out "$out/sides.json")
 cmd_shell=(python3 -m bake.cave_shell.shell_members "--map=$map" "--store=$piece_store")

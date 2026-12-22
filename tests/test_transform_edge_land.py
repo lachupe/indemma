@@ -19,7 +19,7 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 import test_edge_pieces as made  # noqa: E402
 from bake.props import kinds, pieces  # noqa: E402
-from test_transform_rules import write_inputs  # noqa: E402
+from test_transform_rules import put_map, write_inputs  # noqa: E402
 from bake.land_fixture import write_land  # noqa: E402
 from bake.edge_land import answered_edges as ae
 from bake.edge_land import answered_sides
@@ -62,11 +62,12 @@ def full_table():
 
 
 def put_table(path, map_path, table):
-    """The edge step's pieces of `table`, put as that step puts them."""
+    """The map's pieces and the edge step's of `table`, put as those steps put them."""
     keys = {str(i): k for i, k in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
     store = Store(path)
     try:
         with store.tx() as tx:
+            put_map(tx, map_path)
             for (kind, key), value in edge_pieces.split(table, keys).items():
                 tx.put(kind, key, value, "edges")
     finally:
@@ -199,25 +200,48 @@ class Step(unittest.TestCase):
         os.remove(os.path.join(self.land, "side_banks.json"))
         self.assertEqual(self.run_step()["answered"], 1)
 
-    def test_a_wrong_map_land_is_refused_without_face_questions(self):
-        from bake.layout_py import world_surface
+    def anchor(self, **anchor):
         from bake.shared import godot_variant, land_surface_pieces
-        self.put(asked_table())
         path = os.path.join(self.land, "world.json")
-        meta = json.load(open(path))
-        meta["anchors"] = [{"room": "999", "name": "Other Map", "x": 99, "y": 99}]
-        json.dump(meta, open(path, "w"))
+        with open(path, encoding="utf-8") as handle:
+            meta = json.load(handle)
+        meta["anchors"] = [anchor]
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(meta, handle)
         godot_variant.twin_all(self.land, skip=("side_banks.json",))
         files = [name for name in sorted(os.listdir(self.land)) if name.endswith((".bin", ".var"))]
         land_surface_pieces.put_folder(self.path, STAGE, self.land, files=files)
-        with self.assertRaises(world_surface.NoLand):
-            self.run_step()
+
+    def test_a_wrong_map_land_is_refused_without_face_questions(self):
+        from bake.layout_py import world_surface
+        self.put(asked_table())
+        for anchor in ({"room": "999", "name": "Other Map", "x": 99, "y": 99}, {"room": "2", "name": "Room 2", "x": 3, "y": 0},
+                       {"room": "2", "name": "Other Map", "x": 2, "y": 0}):
+            with self.subTest(anchor=anchor):
+                self.anchor(**anchor)
+                with self.assertRaises(world_surface.NoLand):
+                    self.run_step()
+
+    def test_a_land_whose_named_room_stands_in_its_cell_fits_whatever_its_id(self):
+        self.put(asked_table())
+        for room in ("2", "999"):
+            with self.subTest(room=room):
+                self.anchor(room=room, name="Room 2", x=2, y=0)
+                self.assertEqual(self.run_step()["questions"], 2)
+
+    def test_a_whole_run_parses_no_map(self):
+        from unittest import mock
+        from bake.shared import map_seed
+        self.put(faced_table())
+        with mock.patch.object(map_seed, "read_cached", side_effect=AssertionError("the map")):
+            self.assertFalse(self.run_step(given({FACE: True}))["read_back"])
+            self.assertEqual(len(ae.load_answered(store_file=self.path)["edges"]), len(faced_table()["edges"]))
 
     def test_answers_are_read_from_the_land_and_only_moved_ones_change(self):
         self.put(asked_table())
         first = self.run_step()
         self.assertEqual((first["questions"], first["moved"], first["answered"]), (2, 2, 1))
-        loaded = ae.load_answered(self.inputs[0], store_file=self.path)
+        loaded = ae.load_answered(store_file=self.path)
         expected, _ = ae.answered(asked_table(), {SEA: True, BANK: ""})
         self.assertEqual(json.loads(edge_pieces.text(loaded)), json.loads(edge_pieces.text(expected)))
         self.write_land(banks={"3": {"e": "cut"}})
@@ -237,11 +261,11 @@ class Step(unittest.TestCase):
         self.put(faced_table())
         asked = []
         first = self.run_step(given({FACE: True}, asked))
-        before = edge_pieces.text(ae.load_answered(self.inputs[0], store_file=self.path))
+        before = edge_pieces.text(ae.load_answered(store_file=self.path))
         again = self.run_step(given({FACE: False}, asked))
         self.assertEqual(asked, [[FACE]])
         self.assertEqual((first["read_back"], again["read_back"], again["moved"], again["answered"]), (False, True, 0, 2))
-        self.assertEqual(edge_pieces.text(ae.load_answered(self.inputs[0], store_file=self.path)), before)
+        self.assertEqual(edge_pieces.text(ae.load_answered(store_file=self.path)), before)
 
     def test_land_uses_the_questions_without_joining_or_reloading_all_the_edges(self):
         from unittest import mock
@@ -343,11 +367,11 @@ class Step(unittest.TestCase):
         import gzip
         self.put(faced_table())
         with self.assertRaises(LookupError):
-            ae.load_answered(self.inputs[0], store_file=self.path)
+            ae.load_answered(store_file=self.path)
         self.run_step(given({FACE: True}))
-        loaded = ae.load_answered(self.inputs[0], store_file=self.path)
+        loaded = ae.load_answered(store_file=self.path)
         out = os.path.join(self.tmp.name, "exported.json.gz")
-        ae.export(self.inputs[0], out, store_file=self.path)
+        ae.export(out, store_file=self.path)
         with gzip.open(out, "rb") as handle:
             written = handle.read()
         self.assertEqual(edge_pieces.text(loaded), written)
@@ -416,7 +440,7 @@ class WaySides(unittest.TestCase):
         return self.store.reader().all_bytes(side_way_pieces.KIND)
 
     def of_the_table(self):
-        rows = ae.load_answered(self.inputs[0], store_file=self.path)["sides"]["rows"]
+        rows = ae.load_answered(store_file=self.path)["sides"]["rows"]
         return {key: canon({name: value for name, value in row.items() if name not in ("by", "disagree")}) for key, row in rows.items()}
 
     def edit(self, *puts, gone=()):
