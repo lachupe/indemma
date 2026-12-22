@@ -1,15 +1,14 @@
 ---
 id: "FIX.745"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "650a251ec35f 2026-12-17"
-stage: "shots"
-branch: "fix/FIX.745-finish-defaults-1217"
-stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
+review: {"reviewer": "independent reviewer (not named)", "day": "2026-12-17", "sha": "650a251ec3", "verdict": "land", "check": ["test_meshy_finish_defaults.py"], "source": "<storage>/ticket-analysis-1216/oldbugs-13-14-review.md; the SHA from the hand-over, board message 5ab58c683aaa", "landed": "650a251ec35f 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.745 — tools/blender/meshy_finish.py defaults to flat shading and 256 px textures; the house rule is smooth at 1024 px (tools/meshy/family.json)
@@ -59,3 +58,13 @@ Missing view: none in the game: needs a non-picture check (a bare meshy_finish.p
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-17. The source names no SHA. Verdict: LAND. Original: <storage>/ticket-analysis-1216/oldbugs-13-14-review.md.
+
+## Independent review 2026-12-17 · 650a251ec3 · independent reviewer (not named)
+
+- reviewer: independent reviewer (not named)
+- day: 2026-12-17
+- sha: 650a251ec3
+- verdict: land
+- check: test_meshy_finish_defaults.py
+- source: <storage>/ticket-analysis-1216/oldbugs-13-14-review.md; the SHA from the hand-over, board message 5ab58c683aaa
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
