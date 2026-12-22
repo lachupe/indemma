@@ -478,6 +478,8 @@ func house_wall_rule() -> void:
 	check_eq(flat[Mesh.ARRAY_VERTEX], PackedVector3Array([Vector3(1, 3.4, -7.5), Vector3(3, -0.25, -7.5)]), "Keep ground and crest heights at the measured inside face")
 	check_eq(flat[Mesh.ARRAY_NORMAL][0], Vector3.BACK, "The retaining face looks downhill")
 	check(arrays[Mesh.ARRAY_NORMAL][0] == Vector3.UP, "Cached terrain stays unchanged")
+	check_eq(RoomFaces.retaining_line({"stretches":[{"face":7.5}]}, true), Grid.SIZE * 0.5, "The bank under a fence stands on the fence's line")
+	check_eq(RoomFaces.retaining_line({"stretches":[{"face":7.5}]}, false), 7.5, "A walled bank stands at its wall's face")
 	spans[1]["from"] = 1.0
 	check_eq(RoomFaces.retaining_lining(baked, finish), "", "A partial wall cannot paint the whole bank")
 	check(not RoomFaces.full_wall(baked, true), "A beam cannot cross an unplanned opening")

@@ -185,6 +185,12 @@ static func fence_side(catalogue: MapCatalogue, edge: String, room: String) -> i
 			found = side
 	return found
 
+static func fenced(catalogue: MapCatalogue, room: String, side: int) -> bool:
+	for edge: String in JsonFile.fixed(FENCES):
+		if fence_side(catalogue, edge, room) == side:
+			return true
+	return false
+
 static func replaces_fence(catalogue: MapCatalogue, room: String, at: Vector3) -> bool:
 	for edge: String in JsonFile.fixed(FENCES):
 		var side := fence_side(catalogue, edge, room)
