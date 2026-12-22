@@ -115,7 +115,7 @@ class HandedOn(unittest.TestCase):
             with self.subTest(kind=kind, key=key):
                 pieces.put(self.store, self.made())
                 with self.store.tx() as tx:
-                    tx.remove(kind, key, "test")
+                    tx.remove(kind, key, pieces.BY)
                 with self.assertRaisesRegex(LookupError, "%s %s" % (kind, key)):
                     pieces.take(self.store.reader(), rooms(), BOX, TEXELS)
 

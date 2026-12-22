@@ -18,7 +18,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
-from bake.shared import code_ran, paths, reads, story_cache  # noqa: E402
+from bake.shared import code_ran, reads, story_cache  # noqa: E402
 
 
 def write(path, text):
@@ -278,7 +278,7 @@ class Passes(Fixture):
             in_pass()
             return {"2": 0.1 * len(calls), "1": 0.5}
 
-        with unittest.mock.patch.dict(os.environ, environ or {}), unittest.mock.patch.object(paths, "cache", lambda name: folder), \
+        with unittest.mock.patch.dict(os.environ, {"MUME_CACHE": folder, **(environ or {})}), \
                 unittest.mock.patch.object(story_cache, "base_parts", partial(story_cache.base_parts, environ={}, project=self.project)):
             return story_cache.kept_shifts({}, {}, ("a", "b"), run, said.append), calls, said
 
@@ -294,9 +294,10 @@ class Passes(Fixture):
     def test_the_call_cache_switched_off_keeps_and_reads_nothing(self):
         with tempfile.TemporaryDirectory() as folder:
             self.run_with(folder)
-            before = sorted(os.listdir(folder))
+            kept = os.path.join(folder, "bake-story")
+            before = sorted(os.listdir(kept))
             self.assertEqual(len(self.run_with(folder, environ={"MUME_BAKE_CALL_CACHE": "off"})[1]), 2)
-            self.assertEqual(sorted(os.listdir(folder)), before)
+            self.assertEqual(sorted(os.listdir(kept)), before)
 
     def test_a_pass_that_forks_a_worker_is_kept_and_its_replay_runs_no_pass(self):
         surface = importlib.import_module(self.pkg + ".surface")
