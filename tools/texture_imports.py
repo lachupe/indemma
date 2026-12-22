@@ -49,6 +49,7 @@ CODE_SOURCES = (".gd", ".tres", ".tscn", ".gdshader")
 KEPT_LOSSLESS = {
     "*/Textures/colormap.png": "a kit's palette atlas of flat colour cells: mipmaps and 4x4 blocks bleed neighbouring cells; 1 MB each",
     "props/quaternius-pirate-kit/Ship_*_Atlas_Pirate.png": "a 32x32 palette atlas: nothing to save, blocks would mix its cells",
+    "noise/fbm_tile.png": "the floors' noise tile with its gradient (PERF.181, tools/fbm_tile.py): blocks would break the slope; 1.4 MB",
 }
 DATA_MAP = re.compile(r"(?i)albedo_height|normal")
 CODE_PICTURE = re.compile(r'res://(assets/[^"%<>*]+\.(?:png|jpg|webp))"')
