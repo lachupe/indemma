@@ -99,3 +99,7 @@ Every closed side: closed at 1.7 over the higher of floor and footing, no gap ov
 ## State 2026-12-22: built on the branch, waits for FIX.1350
 
 Branch fix/375-closed-sides-1222 @ fdd8ead07a, not in the 13:00 bake of 2026-12-22. Offline stage: 0 failures; failing closed sides 12501 on main, 4688 now, 3251 of them drops (FIX.1350). 0 of 5424 doorways narrower than on main. Not baked, not reviewed, no pictures. Decided by the map-edit session, reversible until the user has seen pictures: bramble behind a low unnamed wall only on sides without an exit; no stretching where the foot is more than 0.8 under the floor (about 349 dip sides stay low). Fences stand at 2.0 (data/course_heights.json) whether named or not, after the user's words on MAPEDIT.901: "make the fucking fence higher. like 1m high at least. and thicker". The 1.5 limit is for drystone walls only. The branch still has unnamed fences at 1.5; to change. Next: after FIX.1350 is on main, merge it, join the two height rules, change the fences, one offline run, a fresh review, the next bake.
+
+## Note 2026-12-22
+
+2026-12-22: joined with FIX.1350, reviewed (FIX FIRST), points done @ ac1c69a586 on fix/375-closed-sides-1222. Fences 2.0 high everywhere and 1.6 times as deep across the line; seen straight on the posts are no wider, that needs a stouter model. Before hand-over: merge the landed main after the bake of today, one stage run on its land, side_draw_smoke. For the next bake.
