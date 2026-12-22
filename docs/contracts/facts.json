@@ -2929,6 +2929,37 @@
    "state": "settled"
   },
   {
+   "id": "face.covered",
+   "sees": "whether a face of a way with a secret door hides it from its room until it is found: the face is secret and its OWN room's words or a hand do not describe the door openly (ADR 0504: \"a HIDDEN door whose own room's words describe the gate or door openly\"). Each face asks for itself, so of a door hidden from both rooms the one that names it shows it and the other keeps its cover (FIX.1508). A face that is not covered stays a secret for exits, labels, paths and the map until found (way.secret)",
+   "stage": "4 edges",
+   "owner": "bake/edges/doors.py:covers",
+   "record": "data/world/edges.json.gz#edges[].discovery.covered_a|covered_b (written by bake/edges/step.py:emitted), carried as #sides rows[].faces.a|b.covered",
+   "readers": [
+    "bake/edges/doors.py:looked",
+    "bake/edges/way_sides.py:face_of",
+    "bake/edges/plots_beside.py:concealed",
+    "bake/side_pieces/side_portals.py:shared",
+    "bake/side_pieces/side_portals.py:described",
+    "bake/side_pieces/side_pieces.py:open_face",
+    "bake/side_pieces/side_pieces.py:cover_of",
+    "bake/ways/way_records.py:set_walls",
+    "bake/verification/world_rules.py:one_hidden",
+    "tools/house_lab/bree_crowns.py:ways_in"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_doors.py",
+    "tests/test_edges_sides.py",
+    "tests/test_gate_not_towers.py",
+    "tests/test_leaf_seat.py",
+    "tests/test_secret_faces_rows.py"
+   ],
+   "drawn_check": "tests/way_object_smoke.gd check_half_covered_door() (the room that names the door sees its leaf, the other its cover; found, the one leaf stands for both)",
+   "ticket": "FIX.1508",
+   "state": "settled"
+  },
+  {
    "id": "way.side_drawn",
    "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; while the other room's face in the same frame is covered and the way is shut and unfound, the leaf keeps to its own room (WayObject.keeps_to_own_room(), FIX.1513): set back until it stands behind the line between the rooms, what is deeper than its half pressed flat there, its collider with it and its name shown in its own room only, the cover filling its own half (WayObject.leaf_end() is where the one stops and the other begins); a leaf built higher than that cover over a tolerance of 0.05 (WayObject.cover_height()) or behind a cover one can see through (a fence: WayObject.seen_through()) is not drawn while the player stands in the room it is secret from nor in a third room, tagged to its own room (InsideOnly.tag(), read against the player's room MapWindow.current, FIX.1517), its collider staying, and is drawn whole at its own height from its own room; a leaf not higher than its cover is drawn for every room; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095); where a model draws the way (WayObject.model_face()), the model owns the face it stands on and WayObject every other face of a way with a door, shown while the model is taken off (InsideOnly, FIX.1327)",
    "stage": "6 game",

@@ -278,7 +278,7 @@ class TheCoverOfASecretFace(MadeUpSides):
     def test_a_door_its_words_describe_openly_stays_a_secret_drawn_with_no_cover(self):
         """ADR 0145: described openly changes the drawing only (no cover); the client treats it as unfound in every other respect, so the
         face stays `secret`, the one bake answer the exit's (exit_doors) also gives (MapPresentation.secret_door())."""
-        faces = self.row(way_kind="hidden", door=door(described=True), discovery=self.SECRET, kit_a=WEAR)["faces"]
+        faces = self.row(way_kind="hidden", door=door(described=True), discovery=dict(self.SECRET, covered_a=False, covered_b=False), kit_a=WEAR)["faces"]
         self.assertEqual((faces["a"]["secret"], faces["a"]["covered"]), (True, False))
 
     def test_a_way_with_no_discovery_has_no_secret_face(self):
