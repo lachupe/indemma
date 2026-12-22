@@ -167,10 +167,8 @@ func check_clutter(console: CaptureConsole) -> void:
 	for frame: int in range(3):
 		await process_frame
 	var open: bool = app.window.details_shown and app.window.active_frame == MapLayout.WORLD
-	if open:
-		check(layers.all(func(hook: CoverClutter) -> bool: return hook.visible), "and their frame step draws both layers again")
-	else:
-		print("Capture console smoke: the window shows no details or not the world frame here, so the clutter's drawing again is not checked")
+	check(open and layers.all(func(hook: CoverClutter) -> bool: return hook.visible),
+		"and their frame step draws both layers again, in the world frame with the window's details shown: open %s" % [open])
 	if DisplayServer.get_name() != "headless":
 		var shot: Dictionary = await console.run("#shot smoke-clutter")
 		check(bool(shot["ok"]) and shot.get("clutter") is Dictionary, "A shot reply carries the clutter layers: %s" % [shot.get("error", "")])
