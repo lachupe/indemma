@@ -9,6 +9,7 @@ import numpy as np
 
 from bake.edges import doorway_openings
 from bake.room_rules import wall_kits
+from bake.shared.grid import CELL_UNITS
 from tools.house_lab import block_roof as B
 from tools.house_lab import flight as L
 from tools.house_lab import hull as H
@@ -79,7 +80,7 @@ def planned(spots: list[tuple[int, int]]) -> dict[str, list[dict]]:
 def sheets(block: dict[str, list[dict]]) -> list[tuple[list, list]]:
     out = []
     for key, rows in block.items():
-        x, y = (int(v) * B.CELL for v in key.split(":"))
+        x, y = (int(v) * CELL_UNITS for v in key.split(":"))
         for row in rows:
             if row["part"] != "roof_plane":
                 continue
@@ -113,14 +114,14 @@ class BlockRoofs(unittest.TestCase):
             held = set(spots)
             for x, y in spots:
                 for at in ((-7.3, -7.1), (-7.1, 7.4), (7.33, -7.13), (7.13, 7.07), (0.4, 0.3), (-0.3, 5.3), (5.2, -0.4), (-5.1, 0.3), (3.3, 3.1), (-3.3, 3.6), (0.2, -7.9)):
-                    px, pz = x * B.CELL + at[0], -y * B.CELL + at[1]
+                    px, pz = x * CELL_UNITS + at[0], -y * CELL_UNITS + at[1]
                     found = tops(solids, px, pz)
                     self.assertEqual(len(found), 1, (name, x, y, at, found))
                 for side, (dx, dz) in B.SIDES.items():
                     if (x + dx, y - dz) not in held:
                         continue
                     for v in (-7.5, -4.2, 0.6, 3.7, 7.6):
-                        near = [tops(solids, x * B.CELL + dx * r + abs(dz) * v, -y * B.CELL + dz * r + abs(dx) * v) for r in (7.999, 8.001)]
+                        near = [tops(solids, x * CELL_UNITS + dx * r + abs(dz) * v, -y * CELL_UNITS + dz * r + abs(dx) * v) for r in (7.999, 8.001)]
                         self.assertEqual([len(n) for n in near], [1, 1], (name, x, y, side, v))
                         self.assertAlmostEqual(near[0][0], near[1][0], delta=0.03, msg=(name, x, y, side, v))
 
@@ -147,7 +148,7 @@ class BlockRoofs(unittest.TestCase):
                     self.assertTrue(all(a - 1e-3 <= v <= b + 1e-3 for a, v, b in zip(low, row["size"], high)), row)
 
     def test_a_curve_never_strays_from_its_chords(self):
-        half = B.CELL / 2
+        half = CELL_UNITS / 2
         stops = [s * half for s in B.STEPS] + [half + PROFILE.eave]
         for a, b in zip(stops, stops[1:]):
             for k in range(1, 8):

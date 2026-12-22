@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from bake.shared.grid import CELL_UNITS
 from tools.house_lab import hull as H
 
 SIDES = {"north": (0, -1), "east": (1, 0), "south": (0, 1), "west": (-1, 0)}
@@ -10,7 +11,6 @@ FACING = {"north": "south", "east": "west", "south": "north", "west": "east"}
 ACROSS = {"x": ("north", "south"), "z": ("east", "west")}
 CORNER_YAW = {("east", "south"): 0.0, ("east", "north"): 90.0, ("north", "west"): 180.0, ("south", "west"): 270.0}
 STEPS = (0.0, 0.18, 0.36, 0.53, 0.68, 0.8, 0.9, 1.0)
-CELL = 16.0
 RUN = 2.0
 ROUND = 4
 
@@ -42,7 +42,7 @@ class Cell:
     deep: float = 1.0
 
     def reach(self, side: str) -> float:
-        return (self.wide if side in ("east", "west") else self.deep) * CELL / 2.0
+        return (self.wide if side in ("east", "west") else self.deep) * CELL_UNITS / 2.0
 
     @property
     def whole(self) -> bool:
