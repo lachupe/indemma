@@ -84,8 +84,7 @@
 			"res://src/runtime/rooms/prop_arrangement.gd": 1,
 			"res://src/runtime/hud/ui_theme.gd": 1,
 			"res://src/runtime/render/model_meshes.gd": 1,
-			"res://src/runtime/hud/config_tree.gd": 1,
-			"res://src/runtime/session/reactions.gd": 1
+			"res://src/runtime/hud/config_tree.gd": 1
 		},
 		"thread_id": {},
 		"explorer_write": {},
@@ -709,8 +708,7 @@
 			"res://src/runtime/rooms/prop_arrangement.gd": "The number words' patterns, compiled once at class load (ARCH.25): one `\\\\b<number word>\\\\b ... $` pattern for each key of NUMBERS, which is data of this file, not a word list.",
 			"res://src/runtime/hud/ui_theme.gd": "The theme files as read (FEAT.493: tokens.json, metrics.json, the palettes of data/ui/themes and user://themes): read once a process on the first ask, from the main thread, then only read; reload() reads them again. HudPalette, HudStyle's static builders, the minimap and the menu ask for palettes with no context to carry them.",
 			"res://src/runtime/render/model_meshes.gd": "PERF.3 S1: the one memo of meshes made of model files, main thread only: a mesh made of a stand-in kept until its file comes, the pairs old to new for the rooms' swap, and the tree kit each made prefix was made under (follow()).",
-			"res://src/runtime/hud/config_tree.gd": "The shipped system rules (data/config/system), read on first use by the main thread and never changed after: every layer list asks for them, and the files are the release's own.",
-			"res://src/runtime/session/reactions.gd": "The shipped reactions alone, laid once from the system rules for owners asked before a character's rules are laid; read only after, main thread."
+			"res://src/runtime/hud/config_tree.gd": "The shipped system rules (data/config/system), read on first use by the main thread and never changed after: every layer list asks for them, and the files are the release's own."
 		},
 		"app_untyped": {
 			"res://tools/frame_cost_probe.gd": "Its app is a Node, as perf_probe.gd's (the probe loads the scene itself). "

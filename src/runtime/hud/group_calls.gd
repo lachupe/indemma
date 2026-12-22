@@ -356,7 +356,7 @@ func call_heard(who: String, said: String) -> Dictionary:
 	return call
 
 func reactions() -> Reactions:
-	return hud.reactions if hud != null else Reactions.shipped()
+	return hud.reactions
 
 static func reaction_id(call: Dictionary) -> String:
 	return "call.%s.%s" % [call["call"], "leader" if bool(call["leader"]) else "member"]

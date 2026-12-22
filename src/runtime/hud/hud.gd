@@ -161,6 +161,8 @@ func _init() -> void:
 	HeldNodes.own(self)
 	name = "Hud"
 	reaction_places.hud = self
+	notices.reactions = reactions
+	messages.reactions = reactions
 	add_child(windows)
 	base.name = "HudLayer"
 	base.layer = 1

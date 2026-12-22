@@ -14,6 +14,7 @@ var map: ZoneMap = null
 var texture: ImageTexture = null
 var card := ZoneCard.new()
 var notice := ZoneNotice.new()
+var unbound: Reactions = Reactions.shipped()
 ## The Zone's name by the pointer: small, shadowed, never in the pointer's way.
 var tip := HudStyle.label("", HudStyle.SMALL_SIZE, &"text")
 ## The Zone under the pointer, "" for none.
@@ -48,7 +49,7 @@ func setup(hud: Hud) -> void:
 
 func tell_found(key: String) -> void:
 	var hud: Hud = ports.ui.hud if ports != null else null
-	var reactions: Reactions = hud.reactions if hud != null else Reactions.shipped()
+	var reactions: Reactions = hud.reactions if hud != null else unbound
 	var answer: Reactions.Answer = reactions.answer(Reactions.ZONE_FOUND)
 	reactions.ring(answer)
 	if answer.zone == Reactions.CARD:

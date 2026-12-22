@@ -54,18 +54,16 @@ class Answer:
 	var level: int = -1
 	var off: bool = false
 
-static var _shipped: Reactions = null
-
+var waits: bool = false
 var refresh: Callable = Callable()
 var _rows: Array[Dictionary] = []
 var _by_id: Dictionary[String, Array] = {}
 var _answers: Dictionary[String, Answer] = {}
 
 static func shipped() -> Reactions:
-	if _shipped == null:
-		_shipped = Reactions.new()
-		_shipped.lay(rows_of(ConfigTree.system()))
-	return _shipped
+	var made := Reactions.new()
+	made.waits = true
+	return made
 
 static func of_text(text: String) -> Reactions:
 	var layer := InputProfile.new()
@@ -130,6 +128,7 @@ static func hex(colour: String) -> String:
 	return LineFates.PALETTE.get(colour, colour)
 
 func lay(rows: Array[Dictionary]) -> void:
+	waits = false
 	_rows = rows
 	_by_id.clear()
 	_answers.clear()
@@ -142,7 +141,9 @@ func lay(rows: Array[Dictionary]) -> void:
 		_by_id[id].append(row)
 
 func _renew() -> void:
-	if refresh.is_valid():
+	if waits:
+		lay(rows_of(ConfigTree.system()))
+	elif refresh.is_valid():
 		refresh.call()
 
 func answer(id: String) -> Answer:
@@ -200,8 +201,12 @@ func ships(id: String) -> bool:
 	_renew()
 	return _by_id.has(id) and _by_id[id].any(is_system)
 
-static func home_of(kind: String) -> String:
-	return shipped().answer(kind).zone if shipped().ships(kind) else LOG
+func home_of(kind: String) -> String:
+	_renew()
+	for row: Dictionary in _by_id.get(kind, []):
+		if is_system(row):
+			return TypedRead.text(row, "zone", LOG)
+	return LOG
 
 func ring(on: Answer) -> void:
 	if not on.sound.is_empty():

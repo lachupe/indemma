@@ -120,7 +120,7 @@ var _minimum_said: bool = false
 var _login_ended: bool = false
 
 func setup_link() -> void:
-	hud.bind_reactions(commands.engine.reactions if commands != null else Reactions.shipped(), console, readers.comms_feed)
+	hud.bind_reactions(commands.engine.reactions if commands != null else hud.reactions, console, readers.comms_feed)
 	install_sink()
 	setup_verbs()
 	ports.ui.add_node(ports.session.link_now())
@@ -384,7 +384,7 @@ func setup_gags() -> void:
 	important_log.noticed = func(line: String, style: Dictionary) -> void:
 		hud.highlight_notice.add(line, str(style.get("colour", "")))
 	important_log.moved = func(verdict: Dictionary) -> bool:
-		return is_moved(verdict) and Reactions.home_of(TypedRead.text(verdict, "kind_id")) == Reactions.LOG
+		return is_moved(verdict) and hud.reactions.home_of(TypedRead.text(verdict, "kind_id")) == Reactions.LOG
 	fate_dialog.fates_source = func() -> LineFates: return commands.engine.rule_fates() if commands != null else null
 	fate_dialog.save_rule = func(verb: String, args: String) -> String:
 		if commands == null:
@@ -780,9 +780,9 @@ func notify_tell(kind: String, speaker: String, words: String, source: LastTelle
 	var choice: Dictionary = commands.engine.rule_fates().for_kind(kind) if verdict.is_empty() else verdict
 	ports.ui.sound.notes.message(kind, choice)
 
-static func is_moved(verdict: Dictionary) -> bool:
+func is_moved(verdict: Dictionary) -> bool:
 	var zone: String = TypedRead.text(verdict, "zone")
-	return not zone.is_empty() and zone != Reactions.home_of(TypedRead.text(verdict, "kind_id"))
+	return not zone.is_empty() and zone != hud.reactions.home_of(TypedRead.text(verdict, "kind_id"))
 
 func place_line(kind: String, verdict: Dictionary) -> void:
 	var zone: String = TypedRead.text(verdict, "zone")
