@@ -22,7 +22,7 @@ from bake.shared.paths import ROOT
 from bake.side_pieces.ruined_kits import RUINED_KITS
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
-from bake.shared import call_cache, code_ran, world_io
+from bake.shared import call_cache, code_ran, keyed_table, world_io
 
 
 @dataclass(frozen=True)
@@ -84,24 +84,22 @@ def growth_of_text(text):
                                if not GROWTH_COMPARISON.search(text, 0, m.start())))
 
 
-def wall_art(path="data/props/murals.json"):
-    """{room id: the sides its wall art is on}, from the reading of the rooms' words (data/props/murals.json `walls`, keyed by the game's stable key, each
+def wall_art():
+    """{room id: the sides its wall art is on}, from the reading of the rooms' words (keyed_table.WALL_ART, keyed by the game's stable key, each
     naming its room "<id> <name>"). "all" and "any" are every side: which one the game picks is its own."""
-    try:
-        with open(path) as handle:
-            walls = json.load(handle).get("walls", {})
-    except (OSError, ValueError):
-        return {}
+    walls = keyed_table.load(os.path.join(ROOT, keyed_table.WALL_ART))
+    named = keyed_table.column(walls, "room")
     out = {}
-    for row in walls.values():
-        if not isinstance(row, dict) or not str(row.get("room", "")).split(" ")[0].isdigit():
+    for key, pieces in keyed_table.column(walls, "pieces").items():
+        room = str(named.get(key, "")).split(" ")[0]
+        if not room.isdigit():
             continue
         sides = set()
-        for piece in row.get("pieces", []):
+        for piece in pieces:
             for side in piece.get("sides", []):
                 sides |= {"north", "east", "south", "west"} if side in ("all", "any") else {side}
         if sides:
-            out[str(row["room"]).split(" ")[0]] = tuple(sorted(sides & {"north", "east", "south", "west"}))
+            out[room] = tuple(sorted(sides & {"north", "east", "south", "west"}))
     return out
 
 

@@ -158,7 +158,7 @@ class ExportedFraming(unittest.TestCase):
             self.assertAlmostEqual(reach["north"], -8 - face, places=2)
 
     def test_the_plan_knows_the_live_wall(self) -> None:
-        text = (bree_crowns.ROOT / "src" / "runtime" / "world" / "side_kit_draw.gd").read_text(encoding="utf-8")
+        text = (bree_crowns.ROOT / "src" / "runtime" / "houses" / "house_kit_crown.gd").read_text(encoding="utf-8")
         self.assertIn(f"const PROUD: float = {float(bree_crowns.WALL_FACE)}", text)
 
 

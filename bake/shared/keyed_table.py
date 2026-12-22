@@ -34,7 +34,8 @@ from bake.shared import code_ran
 from bake.shared.data_sums import PART, parted
 
 PIECES = "data/props/imported_pieces.json"
-TABLES = {PIECES: "pieces"}
+WALL_ART = "data/props/murals.json"
+TABLES = {PIECES: "pieces", WALL_ART: "walls"}
 RECORDERS = {PIECES: "src/shared/map/imported_pieces.gd"}
 PARTS_ENV = "MUME_TABLE_PARTS"
 PARTS_FILE = "parts_"

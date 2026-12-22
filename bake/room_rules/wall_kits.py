@@ -79,6 +79,16 @@ def base(kit):
     return str(row(kit).get("base", ""))
 
 
+def windows():
+    return part("windows")
+
+
+def windowed(kit):
+    own = row(kit)
+    details = [own.get("files", {}).get("wall_detail"), *own.get("variants", {}).get("wall_detail", [])]
+    return any(file in windows() for file in details if file)
+
+
 def has_piece(kit, piece):
     return piece in row(kit).get("files", {})
 

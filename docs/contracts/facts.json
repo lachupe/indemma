@@ -11581,7 +11581,7 @@
   },
   {
    "id": "wall.kit_table",
-   "sees": "which pieces, variants, door leaves and colour each wall kit has, the stone pictures a kit is drawn in instead of its own (RockMass.STONE_MAPS), which kit stands under a roof, how often a wall is varied, the pieces a side that looks at the open lays bay by bay (`front`), the gate leaves no kit owns (iron, timber), which wall look hangs one, the pack each family of walls (natural, worked) is laid of, the wider gate a kit has for a way cut in rock (`gate_hewn`, taken where the wall's owner is a room cut in rock, and by every open way only where `wide_open_ways` is true), the opening a look's built gate has and which looks' gate is a model, the file each way piece (gate, open gate, rock gate) has in a pack, and the gate model a palisade ring has (a town's, the Dunlendings' and orcs', the bronze gate a place names) with its size",
+   "sees": "which pieces, variants, door leaves and colour each wall kit has, the stone pictures a kit is drawn in instead of its own (RockMass.STONE_MAPS), which kit stands under a roof, how often a wall is varied, the pieces a side that looks at the open lays bay by bay (`front`), how far the window in a windowed panel reaches to either side of the panel's middle (`windows`), which covers of wall art need a wall with no window (`solid_for_art`), the gate leaves no kit owns (iron, timber), which wall look hangs one, the pack each family of walls (natural, worked) is laid of, the wider gate a kit has for a way cut in rock (`gate_hewn`, taken where the wall's owner is a room cut in rock, and by every open way only where `wide_open_ways` is true), the opening a look's built gate has and which looks' gate is a model, the file each way piece (gate, open gate, rock gate) has in a pack, and the gate model a palisade ring has (a town's, the Dunlendings' and orcs', the bronze gate a place names) with its size",
    "stage": "shared data",
    "owner": "data/props/wall_kits.json",
    "record": "",
@@ -11656,9 +11656,21 @@
      "allow": [],
      "known": [],
      "removed_by": "the edges port, the frames slice: a palisade ring's gate models were three GDScript constants of SettleRead (RING_GATE, RING_GATE_DUNLAND, RING_GATE_BRONZE), out of a Python port's reach; they are data/props/wall_kits.json `ring_gates`, read through functions (SettleRead.ring_gates() / ring_gate_model(), bake/room_rules/wall_kits.py ring_gates(), bake/room_rules/side_records/door_models.py ring_gate_model())"
+    },
+    {
+     "pattern": "^WINDOW_PANELS\\b|^\\s*const\\s+WINDOWED_KITS\\b",
+     "sample": ["const WINDOWED_KITS: Array[String] = [\"elven_house\"]"],
+     "paths": [
+      "src/*.gd",
+      "bake/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1231: which kit files have a window was a Python constant (side_kits.WINDOW_PANELS) with a copy in a census and a list of kits in the game (PropWallArt.WINDOWED_KITS); all read data/props/wall_kits.json `windows` (WallKits.windows(), wall_kits.windows())"
     }
    ],
    "guards": [
+    "tests/test_art_walls.py",
     "tests/test_wall_kits.py",
     "tests/wall_kits_smoke.gd",
     "tests/wall_kits_parity_smoke.gd"
@@ -14440,20 +14452,23 @@
   },
   {
    "id": "wall_art.layout",
-   "sees": "where murals hang on an inside wall and how large: one picture a bay (a wall face split by its openings, posts, pilasters and piers), the picture of the set whose proportion best fits the bay, filling the bay's band or width, among equal fits the one hung least elsewhere so no picture hangs two or more times oftener than a free one that fits as well, never repeated side by side (a bay left plain when every picture it could hold hangs beside it), a large centrepiece on the wall facing the main entrance, nothing over a door, window, way, column or pilaster; the pictures are logical ids from a culture's set in data/props/rules.json kinds.mural.appearances, their proportions read from the picture files, and a bay too small for least_picture stays plain",
+   "sees": "where murals hang on an inside wall and how large: one picture a bay (a wall face split by its openings, posts, pilasters and piers), the picture of the set whose proportion best fits the bay, filling the bay's band or width, among equal fits the one hung least elsewhere so no picture hangs two or more times oftener than a free one that fits as well, never repeated side by side (a bay left plain when every picture it could hold hangs beside it), a large centrepiece on the wall facing the main entrance, nothing over a door, window, way, column or pilaster; the pictures are logical ids from a culture's set in data/props/rules.json kinds.mural.appearances, their proportions read from the picture files, and a bay too small for least_picture stays plain; a picture the words name hangs once a wall, in the middle of it or in the bay facing the entrance, art no picture is named for draws the culture's fillers (chosen through PropLooks.faceted) by the same rule, and the free wall is what the pieces that stand there leave between windows, ways, beams and piers, on their own inner face (SidePieces.wall_parts(), a planned house's PropWallArt.house_parts()); a wall the words fill whole has no window on the room's side (the edge step's face fact `art`, kit_face.filled_with_art(), laid by side_kits.solid_panel(), read by the game in PropWallArt.filled_with_art()) and keeps its windows outside",
    "stage": "shared numbers",
    "owner": "data/props/mural_layout.json",
    "record": "",
    "readers": [
-    "tools/house_lab/murals.py"
+    "tools/house_lab/murals.py",
+    "src/runtime/rooms/prop_wall_art.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_lab_town.py"
+    "tests/test_lab_town.py",
+    "tests/murals_smoke.gd",
+    "tests/test_art_walls.py"
    ],
-   "drawn_check": "tests/house_lab_town_smoke.gd _murals() checks every mural panel the house lab dumps is drawn in its picture's colour on the house, colonnaded hall and rock room fixtures; tools/house_lab/checks.py mural_faults() checks the laid murals against the bays recomputed from what is placed",
-   "ticket": "FEAT.633 slice 15; FIX.1231 (the game's wall art reads the same numbers)",
+   "drawn_check": "tests/murals_smoke.gd check_every_room() builds every room whose words give it wall art and checks each picture hangs on its wall, at its own shape, over no window or way and apart from its like",
+   "ticket": "FIX.1231",
    "state": "open"
   },
   {

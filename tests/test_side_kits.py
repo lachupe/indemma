@@ -284,11 +284,11 @@ class UnderRock(unittest.TestCase):
         # Block B2 rule c (MAPEDIT.1289, 13399 Hall of Celebration): a house kit under the rock lays its solid panel, never a window
         row = {"base": "worked", "files": {"wall": "elven_house/wall-plain", "wall_detail": "elven_house/wall"}, "variants": {}}
         ruin = {"base": "worked", "files": {"wall": "elven_house_ruined/wall-ruined"}, "variants": {"wall_detail": ["elven_house_ruined/wall-window-empty"]}}
-        self.assertEqual(sk.solid_under_rock(row, "elven_house/wall", True), "elven_house/wall-plain")
-        self.assertEqual(sk.solid_under_rock(row, "elven_house/wall", False), "elven_house/wall")        # under the sky its windows stay
-        self.assertEqual(sk.solid_under_rock(ruin, "elven_house_ruined/wall-window-empty", True), "elven_house_ruined/wall-ruined")
+        self.assertEqual(sk.solid_panel(row, "elven_house/wall", True), "elven_house/wall-plain")
+        self.assertEqual(sk.solid_panel(row, "elven_house/wall", False), "elven_house/wall")        # under the sky its windows stay
+        self.assertEqual(sk.solid_panel(ruin, "elven_house_ruined/wall-window-empty", True), "elven_house_ruined/wall-ruined")
         for kit in (row, ruin):
-            self.assertNotIn(kit["files"]["wall"], sk.WINDOW_PANELS)            # every kit with a window panel has a solid one
+            self.assertNotIn(kit["files"]["wall"], wall_kits.windows())            # every kit with a window panel has a solid one
         sk.use({"edges": [], "kit_table": {"elven_house": row}})
         try:
             face = {"look": ["", -1.0, "", [1.0, 1.0, 1.0]], "kit": "elven_house", "under_rock": True, "family": "worked"}

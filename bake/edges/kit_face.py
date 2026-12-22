@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import math
+import os
 
 import numpy as np
 
-from bake.shared import walk_opening
+from bake.shared import keyed_table, walk_opening
 from bake.room_rules import wall_kits
 from bake.edges import doors, doorway_openings, houses
 from bake.room_rules.room_facts import look, wear as room_wear
@@ -486,6 +487,13 @@ def climb_doorway(record):
     return doorway({**record, "kind": "opening", "narrows": True, "door": {}, "doorway_prop": {}})
 
 
+def filled_with_art(step, rid, side):
+    walls = keyed_table.load(os.path.join(step.project, keyed_table.WALL_ART))
+    solid = wall_kits.part("solid_for_art")
+    return any(art.get("picture") and art.get("medium") != "framed_painting" and art.get("cover") in solid and not {"all", side}.isdisjoint(art.get("sides", ()))
+               for art in keyed_table.value(walls, step.catalogue.keys[rid], "pieces", default=()))
+
+
 def wear(step, record, narrowing):
     c = step.catalogue
     a_id, b_id = str(record.get("a", "")), str(record.get("b", ""))
@@ -507,6 +515,9 @@ def wear(step, record, narrowing):
         if face:
             face["face_kit"] = wall_kits.face_kit(str(face["kit"]), bool(other.get("roofed", False)))
             face["pack"] = face_pack(face)
+    for face, rid, side in ((a, a_id, str(record.get("dir_a", ""))), (b, b_id, str(record.get("dir_b", "")))):
+        if face and wall_kits.windowed(face["face_kit"]) and filled_with_art(step, rid, side):
+            face["art"] = True
     if not b_id and a and (a["kit"] or a["roofed"]):
         record["outside_kit"] = wall_kits.outside_kit(str(a["kit"]))
         record["outside_bare"] = wall_kits.bare_outside(str(a["kit"]))
