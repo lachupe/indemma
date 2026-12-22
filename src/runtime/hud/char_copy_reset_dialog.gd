@@ -95,9 +95,11 @@ func ask_reset() -> void:
 
 func reset() -> void:
 	question.visible = false
+	reset_keys_button.disabled = true
 	bindings_reset_asked.emit()
 
 func done(words: String) -> void:
+	reset_keys_button.disabled = false
 	note.text = words
 
 func close() -> void:

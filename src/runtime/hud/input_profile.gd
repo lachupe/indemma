@@ -28,6 +28,8 @@ var under: String = ""
 var path: String = ""
 var taken_key: String = ""
 var seen: String = ""
+var behind: bool = false
+var moves: Array[Dictionary] = []
 
 func _init(of_character: String = "") -> void:
 	character = of_character
@@ -71,6 +73,31 @@ func take(other: InputProfile) -> void:
 	lines = other.lines
 	spans = other.spans
 	seen = other.seen
+	behind = other.behind
+	moves = other.moves
+
+static func parsed(text: String) -> InputProfile:
+	var made := InputProfile.new()
+	made.read_text(text)
+	return made
+
+func copied() -> InputProfile:
+	var made := InputProfile.new(character)
+	made.name = name
+	made.path = path
+	made.aliases = aliases.duplicate()
+	made.bindings = bindings.duplicate()
+	made.vars = vars.duplicate()
+	made.lists = lists.duplicate()
+	made.buttons = buttons.duplicate()
+	made.button_icons = button_icons.duplicate()
+	made.quicks = quicks.duplicate()
+	made.actions = actions.duplicate(true)
+	made.includes = includes.duplicate()
+	return made
+
+func text_now() -> String:
+	return written_over(ConfigText.moved(seen, moves)) if behind else seen
 
 static func is_comment(line: String) -> bool:
 	return line.is_empty() or line == "#" or line.begins_with("# ")
@@ -361,11 +388,7 @@ func drop_line(key: String) -> void:
 	if key.begins_with("button|"):
 		button_icons.erase(id)
 
-func take_outside(text: String) -> PackedStringArray:
-	var before := InputProfile.new()
-	before.read_text(seen)
-	var now := InputProfile.new()
-	now.read_text(text)
+func take_outside(before: InputProfile, now: InputProfile) -> PackedStringArray:
 	var asked: PackedStringArray = now.keys()
 	for key: String in before.keys():
 		if key not in asked:
@@ -385,11 +408,35 @@ func take_outside(text: String) -> PackedStringArray:
 			copy_line(now, key)
 	return clashes
 
+func other_keys(than: InputProfile) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for key: String in keys():
+		if not than.has_line(key) or than.line_of(key) != line_of(key):
+			out.append(key)
+	for key: String in than.keys():
+		if not has_line(key):
+			out.append(key)
+	return out
+
+func take_saved(text: String, state: InputProfile, read: InputProfile, taken: PackedStringArray) -> bool:
+	for key: String in taken:
+		if state.has_line(key):
+			copy_line(state, key)
+		else:
+			drop_line(key)
+	var laid: Dictionary[String, int] = includes.duplicate()
+	note_lines(read)
+	seen = text
+	behind = false
+	moves.clear()
+	return laid != includes
+
 func only(wanted: PackedStringArray) -> InputProfile:
 	var made := InputProfile.new()
 	made.name = name
 	made.under = under
 	made.path = path
+	made.seen = seen
 	for key: String in wanted:
 		if not has_line(key):
 			continue
@@ -472,10 +519,7 @@ static func _include_place(out: PackedStringArray, out_keys: Array[String]) -> i
 		at += 1
 	return at
 
-func note_lines(text: String) -> void:
-	var read := InputProfile.new()
-	read.clear()
-	read.read_text(text)
+func note_lines(read: InputProfile) -> void:
 	lines = read.lines
 	spans = read.spans
 	for named: String in includes:

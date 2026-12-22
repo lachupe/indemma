@@ -59,6 +59,7 @@ var _target_synced: bool = false
 ## The label of the alias button being edited in the Prompted field, "" when one is added.
 var _editing_button: String = ""
 var _stamps: Dictionary[String, String] = {}
+var _reload_waits: bool = false
 var _mirrored: bool = false
 var _poll := Timer.new()
 const POLL_S: float = 1.0
@@ -84,6 +85,7 @@ func _init(explorer_ports: Contexts) -> void:
 	engine.said.connect(func(text: String, bad: bool) -> void:
 		ports.ui.console.write_reply(text, HudStyle.markup_colour(&"danger") if bad else ""))
 	engine.changed.connect(on_changed)
+	engine.tree.saved.connect(rules_saved)
 	prompt.answered.connect(answer)
 	add("dismiss", "#dismiss: Close dialog, the top-most one open", func(_a: String, _c: Dictionary) -> void: close_dialog(), "Windows", "Close dialog")
 	add("leave", "#leave: Leave field, the text field typed into (the command line keeps its text)", func(_a: String, _c: Dictionary) -> void: leave_field(), "Windows", "Leave field")
@@ -491,6 +493,8 @@ func release() -> void:
 	for connection: Dictionary in engine.changed.get_connections():
 		var changed_callable: Callable = connection["callable"]
 		engine.changed.disconnect(changed_callable)
+	if engine.tree.saved.is_connected(rules_saved):
+		engine.tree.saved.disconnect(rules_saved)
 	holding = null
 	# A key still held keeps its end handlers (lambdas of the input controller's): let go of them.
 	if input_controller != null:
@@ -1242,6 +1246,7 @@ static func over_gui(viewport: Viewport) -> bool:
 # -- Profiles ------------------------------------------------------------------------------------------------------
 
 func load_rules(character: String, display_name: String = "") -> void:
+	engine.tree.finish()
 	var switched: bool = character != character_name
 	character_name = character
 	character_display_name = display_name.strip_edges()
@@ -1254,7 +1259,6 @@ func load_rules(character: String, display_name: String = "") -> void:
 		_mirrored = true
 	engine.tree.root = root
 	engine.tree.notices = []
-	engine.tree.took_outside = false
 	var core: InputProfile = engine.tree.read_core()
 	var mine: InputProfile = engine.tree.read_character(character)
 	problems = engine.tree.notices.duplicate()
@@ -1288,20 +1292,31 @@ func lay_bindings() -> PackedStringArray:
 func on_changed(kind: String, layer: InputProfile) -> void:
 	if kind == "tripped":
 		return
-	save(layer)
+	engine.tree.save(layer)
 	if kind == "quicks":
 		places.read()
 	if kind == "includes":
+		IoQueue.hurry_shared()
 		for line: String in engine.restack():
 			ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
 	if kind in ["bindings", "includes"]:
 		main_menu.lay_keys(main_menu.key_profile())
 
-func save(layer: InputProfile) -> void:
-	for line: String in engine.tree.save(layer):
+func rules_saved(answer: RuleSave.Answer) -> void:
+	for line: String in answer.said:
 		engine.said.emit("Rules: " + line, true)
-	if not engine.tree.took_outside:
-		_stamps = rules_stamps()
+	if answer.written:
+		_stamps[answer.path] = answer.stamp
+	if not answer.applied or (answer.taken.is_empty() and not answer.relaid):
+		return
+	engine.restack()
+	if not answer.taken.is_empty():
+		engine.start_vars()
+		mark_cells()
+		ports.ui.console.write_to("info", "Rules: %s was changed outside too and is read again." % answer.path.get_file())
+	main_menu.lay_keys(main_menu.key_profile())
+	if not answer.taken.is_empty() and dialog != null and dialog.visible:
+		dialog.refresh.call_deferred()
 
 func rules_stamps() -> Dictionary[String, String]:
 	var stamps: Dictionary[String, String] = {}
@@ -1312,21 +1327,19 @@ func rules_stamps() -> Dictionary[String, String]:
 		if layer.path.begins_with(root) and layer.path not in paths:
 			paths.append(layer.path)
 	for path: String in paths:
-		var stamp: String = ""
-		if FileAccess.file_exists(path):
-			var file := FileAccess.open(path, FileAccess.READ)
-			stamp = "%d:%d" % [FileAccess.get_modified_time(path), file.get_length() if file != null else -1]
-		stamps[path] = stamp
+		stamps[path] = ConfigTree.stamp_of(path)
 	return stamps
 
 func poll_rules() -> bool:
+	if engine.tree.saving():
+		return false
 	FrameBudget.begin(&"session.rules")
 	var now: Dictionary[String, String] = rules_stamps()
 	if _stamps.is_empty():
 		_stamps = now
 		FrameBudget.end(&"session.rules")
 		return false
-	if now == _stamps and not engine.tree.took_outside:
+	if now == _stamps:
 		FrameBudget.end(&"session.rules")
 		return false
 	var changed: PackedStringArray = []
@@ -1341,9 +1354,21 @@ func poll_rules() -> bool:
 	return true
 
 func reload(say: bool = false) -> void:
+	if engine.tree.saving():
+		if not _reload_waits:
+			_reload_waits = true
+			engine.tree.settled.connect(reload_settled.bind(say), CONNECT_ONE_SHOT)
+			IoQueue.hurry_shared()
+		return
 	main_menu.load_key_layers()
 	if say:
 		engine.said.emit("Rules read again%s." % (": " + "; ".join(problems) if not problems.is_empty() else ""), not problems.is_empty())
+
+func reload_settled(say: bool) -> void:
+	_reload_waits = false
+	reload(say)
+	if dialog != null:
+		dialog.refresh()
 
 func file_in_folder(args: String, fallback: String) -> String:
 	var name: String = args.strip_edges()
@@ -1380,7 +1405,7 @@ func import_file(args: String) -> void:
 	for named: String in trial.includes:
 		if named != ConfigTree.CORE and not into.includes.has(named):
 			into.includes[named] = -1
-	save(into)
+	engine.tree.save(into)
 	for variable: String in trial.vars:
 		engine.vars.erase(variable)
 	errors.append_array(engine.restack())
@@ -1422,10 +1447,15 @@ func open_folder() -> void:
 
 func open_rules_file(path: String) -> void:
 	for layer: InputProfile in [engine.core, engine.character]:
-		if engine.tree.own_path(layer) == path and not ConfigTree.has(path):
-			save(layer)
-	IoQueue.settle(path)
-	if not FileAccess.file_exists(path) and not DirAccess.dir_exists_absolute(path):
+		if engine.tree.own_path(layer) == path and not engine.tree.saving(path) and not ConfigTree.has(path):
+			engine.tree.save(layer)
+	IoQueue.ask(stands.bind(path), path, open_standing.bind(path))
+
+static func stands(path: String) -> bool:
+	return FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path)
+
+func open_standing(there: bool, path: String) -> void:
+	if not there:
 		engine.said.emit("Rules: there is no file %s." % ProjectSettings.globalize_path(path), true)
 		return
 	open_path.call(path)
@@ -1532,10 +1562,10 @@ func open_copy_reset() -> void:
 		DialogStack.join(copy_reset, copy_reset.close)
 		copy_reset.changed.connect(rules_file_changed)
 		copy_reset.bindings_reset_asked.connect(func() -> void:
-			var words: String = reset_bindings()
-			if dialog != null:
-				dialog.refresh()
-			copy_reset.done(words))
+			reset_bindings(func(words: String) -> void:
+				if dialog != null:
+					dialog.refresh()
+				copy_reset.done(words)))
 		copy_reset.ai_docs_asked.connect(func() -> void:
 			copy_reset.close()
 			open_client_docs())
@@ -1550,21 +1580,29 @@ func rules_file_changed(character: String, _words: String) -> void:
 	if dialog != null:
 		dialog.refresh()
 
-func reset_bindings() -> String:
+func reset_bindings(then: Callable = Callable()) -> void:
+	var paths: PackedStringArray = []
+	for layer: InputProfile in owned_layers():
+		paths.append(engine.tree.own_path(layer))
+	IoQueue.ask(CharConfigCopy.keep_all.bind(paths), ConfigTree.folder(root), clear_bindings.bind(paths, then))
+
+func owned_layers() -> Array[InputProfile]:
 	var owned: Array[InputProfile] = [engine.core]
 	if not engine.character.character.is_empty():
 		owned.append(engine.character)
-	for layer: InputProfile in owned:
-		if not CharConfigCopy.keep(engine.tree.own_path(layer)):
-			var why: String = "Nothing was reset: %s." % CharConfigCopy.problem
-			engine.said.emit(why, true)
-			return why
-	for layer: InputProfile in owned:
-		engine.tree.catch_up(layer)
-		layer.bindings.clear()
-		save(layer)
-	engine.rules_edited()
-	main_menu.lay_keys(main_menu.key_profile())
+	return owned
+
+func clear_bindings(why: String, kept: PackedStringArray, then: Callable) -> void:
 	var words: String = "Keys and clicks back to their defaults; the files before are kept as .bak."
-	engine.said.emit(words, false)
-	return words
+	if not why.is_empty():
+		words = "Nothing was reset: %s." % why
+	else:
+		for layer: InputProfile in owned_layers():
+			if engine.tree.own_path(layer) in kept:
+				layer.bindings.clear()
+				engine.tree.save(layer)
+		engine.rules_edited()
+		main_menu.lay_keys(main_menu.key_profile())
+	engine.said.emit(words, not why.is_empty())
+	if then.is_valid():
+		then.call(words)

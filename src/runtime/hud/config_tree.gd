@@ -1,6 +1,9 @@
 class_name ConfigTree
 extends RefCounted
 
+signal saved(answer: RuleSave.Answer)
+signal settled
+
 const SYSTEM: String = "res://data/config/system"
 const TEMPLATES: String = "res://data/config/templates"
 const FOLDER: String = "config"
@@ -17,10 +20,16 @@ static var _system: Array[InputProfile] = []
 
 var root: String = ""
 var notices: PackedStringArray = []
-var took_outside: bool = false
+var _saves: Dictionary[String, RuleSave] = {}
 
 func _init(user_root: String = "") -> void:
 	root = user_root
+	ready_parsers()
+
+static func ready_parsers() -> void:
+	LineFates.load_native()
+	EventNames.packages()
+	LineFates.is_kind_id("")
 
 static func valid(name: String) -> bool:
 	return not name.is_empty() and InputProfile.slug(name) == name and not (name[0] >= "0" and name[0] <= "9")
@@ -47,9 +56,16 @@ static func text_at(path: String) -> String:
 	return IoQueue.read_text(path)
 
 static func wrote(path: String, text: String) -> bool:
-	IoQueue.replace(path, text)
-	IoQueue.settle(path)
+	return IoQueue.write_replace(path, text) and holds(path, text)
+
+static func holds(path: String, text: String) -> bool:
 	return FileAccess.file_exists(path) and FileAccess.get_file_as_string(path) == text
+
+static func stamp_of(path: String) -> String:
+	if not FileAccess.file_exists(path):
+		return ""
+	var file := FileAccess.open(path, FileAccess.READ)
+	return "%d:%d" % [FileAccess.get_modified_time(path), file.get_length() if file != null else -1]
 
 func include_path(name: String) -> String:
 	if not valid(name):
@@ -172,54 +188,56 @@ func _included(file: InputProfile, name: String, core: InputProfile, chain: Arra
 	made.name = "include:" + name
 	made.under = file.under if not file.under.is_empty() else file.name
 	made.path = path
-	notices.append_array(made.read_text(text_at(path), path.get_file()))
+	made.seen = text_at(path)
+	notices.append_array(made.read_text(made.seen, path.get_file()))
 	notices.append_array(made.refuse_scripts(path.get_file()))
 	return made
 
-func save(layer: InputProfile) -> PackedStringArray:
+func save(layer: InputProfile) -> void:
+	var path: String = own_path(layer)
+	var refused := RuleSave.Answer.new()
+	refused.path = path
 	if ScriptRun.refuses(root, "ConfigTree"):
-		return PackedStringArray(["%s: a script run may not write the player's rules (FIX.697)" % root])
-	if layer.name.begins_with("include:") or layer.name == "system":
-		return PackedStringArray(["%s is read only: its lines are changed in core.txt or a character's file" % layer.name])
-	var path: String = own_path(layer)
+		refused.said.append("%s: a script run may not write the player's rules (FIX.697)" % root)
+	elif layer.name.begins_with("include:") or layer.name == "system":
+		refused.said.append("%s is read only: its lines are changed in core.txt or a character's file" % layer.name)
+	if not refused.said.is_empty():
+		saved.emit(refused)
+		return
 	layer.path = path
-	var said: PackedStringArray = []
-	var clashes: PackedStringArray = catch_up(layer)
-	if not clashes.is_empty():
-		if not CharConfigCopy.keep(path):
-			return PackedStringArray(["%s was changed outside too and is not saved: %s" % [path.get_file(), CharConfigCopy.problem]])
-		layer.seen = text_at(path)
-		said.append("%s was changed outside too: your change here stands, the file as it was is kept as %s (%s)" % [path.get_file(),
-			CharConfigCopy.backup_path(path.get_file()), " · ".join(clashes)])
-	var text: String = layer.written_over(layer.seen)
-	if not wrote(path, text):
-		said.append("%s cannot be written: this change lasts for this session only" % path.get_file())
-		return said
-	layer.seen = text
-	layer.note_lines(text)
-	return said
+	if _saves.has(path) and _saves[path].layer != layer:
+		finish_one(path)
+	if not _saves.has(path):
+		_saves[path] = RuleSave.new(path, layer)
+		_saves[path].answered.connect(_answered)
+	_saves[path].ask()
 
-func catch_up(layer: InputProfile) -> PackedStringArray:
-	var path: String = own_path(layer)
-	if not has(path):
-		return PackedStringArray()
-	var text: String = text_at(path)
-	if text == layer.seen:
-		return PackedStringArray()
-	var clashes: PackedStringArray = layer.take_outside(text)
-	took_outside = true
-	if clashes.is_empty():
-		layer.seen = text
-	return clashes
+func _answered(answer: RuleSave.Answer) -> void:
+	saved.emit(answer)
+	if not saving():
+		settled.emit.call_deferred()
+
+func saving(path: String = "") -> bool:
+	for held: String in _saves:
+		if (path.is_empty() or held == path) and _saves[held].saving():
+			return true
+	return false
+
+func finish_one(path: String) -> void:
+	if not _saves.has(path):
+		return
+	var held: RuleSave = _saves[path]
+	if held.saving():
+		IoQueue.settle(path)
+		held.deliver()
+	_saves.erase(path)
+
+func finish() -> void:
+	for path: String in _saves.keys():
+		finish_one(path)
 
 func own_path(layer: InputProfile) -> String:
 	return core_path(root) if layer.character.is_empty() else character_path(root, layer.character)
-
-func put_text(layer: InputProfile, text: String) -> bool:
-	if ScriptRun.refuses(root, "ConfigTree") or not wrote(own_path(layer), text):
-		return false
-	layer.seen = text
-	return true
 
 func origin_path(layer: InputProfile, key: String = "") -> String:
 	if layer.name != "system":
@@ -234,8 +252,8 @@ static func places_of(layer: InputProfile) -> Dictionary[String, Dictionary]:
 	if layer.path == SYSTEM:
 		for name: String in files_under(SYSTEM):
 			out.merge(ConfigText.places(FileAccess.get_file_as_string(SYSTEM.path_join(name)), out.size()), true)
-	elif not layer.path.is_empty():
-		out = ConfigText.places(text_at(layer.path))
+	else:
+		out = ConfigText.places(layer.text_now())
 	return out
 
 static func mirror(user_root: String) -> PackedStringArray:

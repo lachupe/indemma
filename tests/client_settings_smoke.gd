@@ -18,7 +18,7 @@ func row_named(dialog: KeysDialog, named: String) -> int:
 	return dialog.shown.find_custom(func(row: Array) -> bool: return str(row[0]) == named)
 
 func file_words(dialog: KeysDialog, id: String) -> String:
-	var at: int = dialog._file_ids.find(id)
+	var at: int = dialog.file_ids.find(id)
 	return dialog.file_picker.get_item_text(at) if at >= 0 else ""
 
 func run() -> void:
@@ -188,7 +188,9 @@ func run() -> void:
 	await settle()
 	DirAccess.remove_absolute(CharConfigCopy.backup_path(core_path))
 	DirAccess.make_dir_recursive_absolute(CharConfigCopy.backup_path(core_path).path_join("in the way"))
-	check(app.commands.reset_bindings().contains("Nothing was reset") and app.commands.engine.core.bindings.has("play|F9")
+	var told: Array[String] = []
+	app.commands.reset_bindings(func(words: String) -> void: told.append(words))
+	check(told.size() == 1 and told[0].contains("Nothing was reset") and app.commands.engine.core.bindings.has("play|F9")
 		and ConfigTree.text_at(core_path).contains("#bind F9=look"), "and resets nothing where it cannot")
 	settings.close()
 	app.queue_free()

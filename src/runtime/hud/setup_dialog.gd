@@ -56,22 +56,30 @@ func open(user_root: String, played: String, class_id: String, race_id: String) 
 func ask(class_id: String, empty: bool) -> void:
 	_class = class_id
 	_empty = empty
-	var files: PackedStringArray = CharConfigCopy.players_files(root, character)
+	page.wait(true)
+	IoQueue.ask(CharConfigCopy.players_files.bind(root, character), ConfigTree.folder(root), take_files)
+
+func take_files(files: PackedStringArray) -> void:
+	page.wait(false)
 	if files.is_empty():
 		write()
 		return
 	question_label.text = "%s %s lines of your own. Replace them with %s? Each file is kept beside itself as .bak." % [
-		" and ".join(files), "holds" if files.size() == 1 else "hold", "empty files" if empty else "the proposed setup"]
+		" and ".join(files), "holds" if files.size() == 1 else "hold", "empty files" if _empty else "the proposed setup"]
 	question.visible = true
 
 func write() -> void:
 	question.visible = false
-	var written: PackedStringArray = CharConfigCopy.set_up(root, character, _class, _empty)
-	if written.is_empty():
-		page.say("Nothing changed: %s." % (CharConfigCopy.problem if not CharConfigCopy.problem.is_empty() else "the files cannot be written here"))
+	page.wait(true)
+	IoQueue.ask(CharConfigCopy.set_up.bind(root, character, _class, _empty), ConfigTree.folder(root), written)
+
+func written(made: CharConfigCopy.Outcome) -> void:
+	page.wait(false)
+	if not made.why.is_empty():
+		page.say("Nothing changed: %s." % made.why)
 		return
 	var names: PackedStringArray = []
-	for path: String in written:
+	for path: String in made.files:
 		names.append(path.get_file())
 	page.say("Written: %s." % ", ".join(names))
 	done.emit(page.status.text)

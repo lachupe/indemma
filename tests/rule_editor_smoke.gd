@@ -17,6 +17,16 @@ static func write(path: String, text: String) -> void:
 	file.store_string(text)
 	file.close()
 
+func said_by(tree: ConfigTree, layer: InputProfile) -> PackedStringArray:
+	var said: Array[String] = []
+	var hear: Callable = func(answer: RuleSave.Answer) -> void:
+		for line: String in answer.said:
+			said.append(line)
+	tree.saved.connect(hear)
+	tree.save(layer)
+	tree.saved.disconnect(hear)
+	return PackedStringArray(said)
+
 func core_text() -> String:
 	return ConfigTree.text_at(ConfigTree.core_path(rules))
 
@@ -133,7 +143,7 @@ func edited() -> void:
 
 func neighbours() -> void:
 	var held: String = "# --- Kinds\n#alias first=say first\n#event >enter room=#show status $event.name\n#quick -room 12 Rest=rest\n#bind F9=#slot 2 Idle=#action !hail\n#alias last=say last\n"
-	engine.tree.put_text(engine.core, core_text() + held)
+	write(ConfigTree.core_path(rules), core_text() + held)
 	engine.core = engine.tree.read_core()
 	engine.restack()
 	dialog.show_tab("aliases")
@@ -227,7 +237,7 @@ func system_lines() -> void:
 	dialog.save_entry()
 	check(engine.character.bindings.get("play|" + input, "") == "say my own" and own_text().contains("say my own") and core_text() == core_before,
 		"Save writes the player's own line over it: %s" % own_text())
-	check(engine.tree.save(engine.shipped[0]).size() == 1, "a shipped file is never written")
+	check(said_by(engine.tree, engine.shipped[0]).size() == 1, "a shipped file is never written")
 
 func opened() -> void:
 	var asked: Array[String] = []

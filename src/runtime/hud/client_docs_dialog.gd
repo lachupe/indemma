@@ -37,6 +37,8 @@ var import_summary := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var import_status := HudStyle.label("", HudStyle.SMALL_SIZE, &"good")
 var loader: FileDialog = null
 var parsed_files: Array[Dictionary] = []
+var _importing: bool = false
+var _rules_found: int = 0
 var _from_folder: bool = false
 
 func _init() -> void:
@@ -209,7 +211,10 @@ func update_import_preview() -> void:
 	if _from_folder and import_input.text.is_empty():
 		return
 	_from_folder = false
-	show_files(ClientDocs.extract_import_files(import_input.text) if not import_input.text.strip_edges().is_empty() else [] as Array[Dictionary])
+	var files: Array[Dictionary] = []
+	if not import_input.text.strip_edges().is_empty():
+		files = ClientDocs.extract_import_files(import_input.text)
+	show_files(files)
 
 func root_folder() -> String:
 	return str(config_root.call()) if config_root.is_valid() else ScriptRun.players(InputProfile.ROOT)
@@ -252,7 +257,8 @@ func show_files(files: Array[Dictionary]) -> void:
 			"Syntax OK" if errors.is_empty() else "%d left out" % errors.size()])
 	left_out.text = "\n".join(problems)
 	left_out.visible = not problems.is_empty()
-	import_apply.disabled = rules == 0
+	_rules_found = rules
+	import_apply.disabled = rules == 0 or _importing
 	import_apply.tooltip_text = "Nothing to import yet" if rules == 0 else ""
 	import_summary.text = "\n".join(lines) if not files.is_empty() \
 		else "No rule files detected yet. Paste fenced core.txt or characters/NAME.txt blocks (or raw #alias/#bind lines)."
@@ -273,10 +279,15 @@ func apply_import() -> void:
 		texts[ConfigTree.folder(base).path_join(rel)] = str(item["body"])
 		dropped += errors.size()
 		written.append(rel)
-	if not texts.has(ConfigTree.core_path(base)) and not ConfigTree.has(ConfigTree.core_path(base)):
-		texts[ConfigTree.core_path(base)] = ConfigTree.EMPTY_CORE
-	if CharConfigCopy.replace_all(texts).is_empty():
-		import_status.text = "Nothing was imported: %s." % CharConfigCopy.problem
+	_importing = true
+	import_apply.disabled = true
+	IoQueue.ask(CharConfigCopy.import_all.bind(base, texts), ConfigTree.folder(base), import_answered.bind(written, dropped))
+
+func import_answered(made: CharConfigCopy.Outcome, written: PackedStringArray, dropped: int) -> void:
+	_importing = false
+	import_apply.disabled = _rules_found == 0
+	if not made.why.is_empty():
+		import_status.text = "Nothing was imported: %s." % made.why
 		HudStyle.tint(import_status, &"warning")
 		return
 	import_status.text = "Imported %s and reloaded rules.%s" % [", ".join(written) if written.size() <= FILES_NAMED else "%d files" % written.size(),

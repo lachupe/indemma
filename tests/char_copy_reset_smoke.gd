@@ -12,6 +12,16 @@ static func write(path: String, text: String) -> void:
 	file.store_string(text)
 	file.close()
 
+func said_by(tree: ConfigTree, layer: InputProfile) -> PackedStringArray:
+	var said: Array[String] = []
+	var hear: Callable = func(answer: RuleSave.Answer) -> void:
+		for line: String in answer.said:
+			said.append(line)
+	tree.saved.connect(hear)
+	tree.save(layer)
+	tree.saved.disconnect(hear)
+	return PackedStringArray(said)
+
 func laid_clean(rules: String, character: String) -> InputProfile:
 	var tree := ConfigTree.new(rules)
 	var played: InputProfile = tree.read_character(character)
@@ -31,20 +41,21 @@ func backup_fails() -> void:
 	write(ConfigTree.character_path(rules, "Woland"), "#include core\n#alias other=say other\n")
 	blocked(CharConfigCopy.backup_path(idwar))
 	for source: Array in [["warrior", ""], ["", "Woland"], ["", ""]]:
-		check(CharConfigCopy.restart(rules, "Idwar", source[0], source[1]).is_empty() and CharConfigCopy.problem.contains("idwar.txt.bak"),
-			"with no .bak written nothing is replaced, and why is said: %s" % CharConfigCopy.problem)
+		var refused: CharConfigCopy.Outcome = CharConfigCopy.restart(rules, "Idwar", source[0], source[1])
+		check(refused.files.is_empty() and refused.why.contains("idwar.txt.bak"),
+			"with no .bak written nothing is replaced, and why is said: %s" % refused.why)
 		check(ConfigTree.text_at(idwar).contains("#alias his"), "the player's lines still stand: %s" % ConfigTree.text_at(idwar))
-	check(CharConfigCopy.set_up(rules, "Idwar", "", true).is_empty() and ConfigTree.text_at(core).contains("mine"),
+	check(CharConfigCopy.set_up(rules, "Idwar", "", true).files.is_empty() and ConfigTree.text_at(core).contains("mine"),
 		"Start empty leaves the core too when the character's file has no backup")
 	var older: String = ConfigTree.character_path(rules, "Fresh")
 	write(older, "#include core\n#alias now=say now\n")
 	write(CharConfigCopy.backup_path(older), "#alias before=say before\n")
 	blocked(CharConfigCopy.backup_path(older) + "-1")
-	check(CharConfigCopy.restart(rules, "Fresh", "").is_empty() and ConfigTree.text_at(CharConfigCopy.backup_path(older)).contains("before")
+	check(CharConfigCopy.restart(rules, "Fresh", "").files.is_empty() and ConfigTree.text_at(CharConfigCopy.backup_path(older)).contains("before")
 		and ConfigTree.text_at(older).contains("now"), "a .bak that cannot be moved on is not written over")
 	var texts: Dictionary[String, String] = {core: "#alias new=say new\n", rules.path_join("in the way"): "x"}
 	blocked(rules.path_join("in the way"))
-	check(CharConfigCopy.replace_all(texts).is_empty() and ConfigTree.text_at(core) == "#alias mine=say mine\n", "a set of files is replaced whole or not at all")
+	check(CharConfigCopy.replace_all(texts).files.is_empty() and ConfigTree.text_at(core) == "#alias mine=say mine\n", "a set of files is replaced whole or not at all")
 
 func joined_with_outside() -> void:
 	var rules: String = test_path("char_copy_reset_outside")
@@ -54,13 +65,13 @@ func joined_with_outside() -> void:
 	var layer: InputProfile = tree.read_core()
 	write(core, "# Mine\n# by hand\n#alias aa=say outside\n#alias cc=say cc\n#alias dd=say dd\n")
 	layer.aliases["cc"] = "say client"
-	check(tree.save(layer).is_empty() and tree.took_outside, "a file changed outside is read before it is saved")
+	check(said_by(tree, layer).is_empty() and layer.seen == ConfigTree.text_at(core), "a file changed outside is read before it is saved")
 	check_eq(ConfigTree.text_at(core), "# Mine\n# by hand\n#alias aa=say outside\n#alias cc=say client\n#alias dd=say dd\n",
 		"both the outside changes and the client's stand")
 	check(layer.aliases["aa"] == "say outside" and layer.aliases.has("dd") and not layer.aliases.has("bb"), "and the client holds them: %s" % [layer.aliases])
 	write(core, "#alias aa=say outside again\n")
 	layer.aliases["aa"] = "say client again"
-	var said: PackedStringArray = tree.save(layer)
+	var said: PackedStringArray = said_by(tree, layer)
 	check(said.size() == 1 and said[0].contains("core.txt.bak"), "the same line changed on both sides is said: %s" % [said])
 	check(ConfigTree.text_at(core).contains("#alias aa=say client again")
 		and ConfigTree.text_at(CharConfigCopy.backup_path(core)) == "#alias aa=say outside again\n", "and the outside file is kept")
@@ -68,7 +79,7 @@ func joined_with_outside() -> void:
 	blocked(CharConfigCopy.backup_path(core))
 	write(core, "#alias aa=say third\n")
 	layer.aliases["aa"] = "say fourth"
-	check(tree.save(layer).size() == 1 and ConfigTree.text_at(core) == "#alias aa=say third\n", "with no backup possible the outside file stays")
+	check(said_by(tree, layer).size() == 1 and ConfigTree.text_at(core) == "#alias aa=say third\n", "with no backup possible the outside file stays")
 	DirAccess.remove_absolute(core)
 	tree.save(layer)
 	check(ConfigTree.text_at(core).contains("#alias aa=say fourth"), "a file taken away is written again whole")
@@ -82,7 +93,7 @@ func run() -> void:
 	write(ConfigTree.character_path(rules, "Woland"), "#include core\n#alias prep=cast 'armour'\n#var pack=sack\n")
 	check_eq(CharConfigCopy.characters(rules), PackedStringArray(["idwar", "woland"]), "the characters with a config file")
 
-	var written: PackedStringArray = CharConfigCopy.restart(rules, "Idwar", "", "Woland")
+	var written: PackedStringArray = CharConfigCopy.restart(rules, "Idwar", "", "Woland").files
 	check_eq(written, PackedStringArray([CharConfigCopy.backup_path(idwar_path), idwar_path]), "the .bak is written before the file")
 	check_eq(ConfigTree.text_at(CharConfigCopy.backup_path(idwar_path)), before, "the .bak holds the file as it was")
 	var copied: InputProfile = laid_clean(rules, "Idwar")
@@ -109,8 +120,8 @@ func run() -> void:
 	var wiped: InputProfile = laid_clean(rules, "Idwar")
 	check(wiped.aliases.is_empty() and wiped.bindings.is_empty(), "nothing of the character's own is left")
 
-	check(CharConfigCopy.restart(rules, "Idwar", "", "Nobody").is_empty(), "a missing source changes nothing")
-	check(CharConfigCopy.restart(rules, "", class_id).is_empty(), "no character, nothing written")
+	check(CharConfigCopy.restart(rules, "Idwar", "", "Nobody").files.is_empty(), "a missing source changes nothing")
+	check(CharConfigCopy.restart(rules, "", class_id).files.is_empty(), "no character, nothing written")
 
 	backup_fails()
 	joined_with_outside()

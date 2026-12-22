@@ -59,7 +59,7 @@ var confirm_label := HudStyle.label("", HudStyle.SMALL_SIZE, &"warning")
 var confirm_yes := Button.new()
 var confirm_no := Button.new()
 var asked_slug: String = ""
-var _slugs: Array[String] = []
+var slugs: Array[String] = []
 
 var creation := VBoxContainer.new()
 var creation_body := HBoxContainer.new()
@@ -538,12 +538,12 @@ func show_picker() -> void:
 	name_field.release_focus()
 	clear_preview()
 	list.clear()
-	_slugs.clear()
+	slugs.clear()
 	var wanted: String = active_slug if not active_slug.is_empty() else store.last_slug()
 	for entry: Dictionary in store.list():
 		list.add_item(describe(entry))
-		_slugs.append(str(entry.get("slug", "")))
-	var index: int = maxi(_slugs.find(wanted), 0)
+		slugs.append(str(entry.get("slug", "")))
+	var index: int = maxi(slugs.find(wanted), 0)
 	list.select(index)
 	cancel_button.visible = not active_slug.is_empty()
 	update_picker_buttons()
@@ -736,9 +736,20 @@ func leave_setup() -> void:
 	fit_width()
 
 func finish_setup(class_id: String, empty: bool) -> void:
-	if empty and CharConfigCopy.set_up(rules_root, "", "", true).is_empty():
-		setup_page.say("Nothing changed: %s." % (CharConfigCopy.problem if not CharConfigCopy.problem.is_empty() else "the files cannot be written here"))
+	if not empty:
+		make_set_up(class_id)
 		return
+	setup_page.wait(true)
+	IoQueue.ask(CharConfigCopy.set_up.bind(rules_root, "", "", true), ConfigTree.folder(rules_root), emptied)
+
+func emptied(made: CharConfigCopy.Outcome) -> void:
+	setup_page.wait(false)
+	if not made.why.is_empty():
+		setup_page.say("Nothing changed: %s." % made.why)
+	elif setup_page.visible:
+		make_set_up("")
+
+func make_set_up(class_id: String) -> void:
 	template_class.select(maxi(0, _template_class_ids.find(class_id)))
 	leave_setup()
 	make_profile()
@@ -806,9 +817,9 @@ func describe(entry: Dictionary) -> String:
 
 func selected_slug() -> String:
 	var chosen_rows: PackedInt32Array = list.get_selected_items()
-	if chosen_rows.is_empty() or chosen_rows[0] >= _slugs.size():
+	if chosen_rows.is_empty() or chosen_rows[0] >= slugs.size():
 		return ""
-	return _slugs[chosen_rows[0]]
+	return slugs[chosen_rows[0]]
 
 func update_picker_buttons() -> void:
 	var slug: String = selected_slug()

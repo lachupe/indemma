@@ -16,7 +16,7 @@ static func write(path: String, text: String) -> void:
 	file.close()
 
 func click(screen: ProfileScreen, slug: String) -> void:
-	var index: int = screen._slugs.find(slug)
+	var index: int = screen.slugs.find(slug)
 	screen.list.select(index)
 	screen.list.item_selected.emit(index)
 

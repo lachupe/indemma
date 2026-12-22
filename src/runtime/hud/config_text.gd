@@ -89,6 +89,14 @@ static func placed(text: String, heading: String, line: String) -> String:
 	var made: String = "\n".join(out)
 	return made if made.ends_with("\n") else made + "\n"
 
+static func moved(text: String, moves: Array[Dictionary]) -> String:
+	for move: Dictionary in moves:
+		if places(text).has(str(move["key"])):
+			continue
+		text = renamed(text, str(move["from"]), str(move["line"])) if move.has("from") \
+			else placed(text, str(move["heading"]), str(move["line"]))
+	return text
+
 static func cleaned(text: String, source: String) -> Dictionary:
 	var rows: PackedStringArray = text.replace("\r", "").split("\n")
 	var left_out: PackedStringArray = []

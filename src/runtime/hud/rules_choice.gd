@@ -25,6 +25,8 @@ var _choices: Array[PackedStringArray] = []
 var _current: int = 0
 var _suggested: String = ""
 var _others: Dictionary = {}
+var _busy: bool = false
+var _reading: int = 0
 
 func _init() -> void:
 	name = "RulesChoice"
@@ -68,32 +70,44 @@ func show_for(user_root: String, of_character: String, name_shown: String, class
 	can_change = usable and not character.is_empty()
 	question.visible = false
 	say("" if not character.is_empty() else NO_CHARACTER)
-	fill(ConfigTree.template_for(class_id, race_id), others)
-
-func fill(suggested: String, others: Dictionary) -> void:
-	_suggested = suggested
+	_suggested = ConfigTree.template_for(class_id, race_id)
 	_others = others
+	read_standing()
+
+func read_standing() -> void:
+	_reading += 1
 	pick.clear()
 	_choices.clear()
+	wait(true)
+	IoQueue.ask(CharConfigCopy.standing.bind(root, character, can_change), ConfigTree.folder(root), take_standing.bind(_reading))
+
+func take_standing(standing: Dictionary, reading: int) -> void:
+	if reading == _reading:
+		_busy = false
+		fill(standing)
+
+func wait(busy: bool) -> void:
+	_busy = busy
+	show_choice()
+
+func fill(standing: Dictionary) -> void:
 	_current = 0
-	var setup: Dictionary = ConfigTree.setup_of(root, character)
+	var setup: Dictionary = standing["setup"]
 	var state: String = str(setup["state"])
 	var rules: int = int(setup["rules"])
 	if state == "own":
 		add_choice("%s's own file (%d %s)" % [shown_name, rules, "rule" if rules == 1 else "rules"], KEEP, "")
 	elif state == "none":
 		add_choice(NO_FILE, KEEP, "")
-	if can_change:
-		var path: String = ConfigTree.character_path(root, character)
-		for kept: String in CharConfigCopy.kept_files(path):
-			var held: int = ConfigTree.rules_in(ConfigTree.text_at(kept))
-			if held > 0 and ConfigTree.text_at(kept) != ConfigTree.text_at(path):
-				add_choice("Kept before: %s (%d %s)" % [kept.get_file(), held, "rule" if held == 1 else "rules"], "", "", kept)
+	var before: Dictionary = standing["kept"]
+	for kept: String in before:
+		var held: int = int(before[kept])
+		add_choice("Kept before: %s (%d %s)" % [kept.get_file(), held, "rule" if held == 1 else "rules"], "", "", kept)
 	for id: String in ConfigTree.template_classes():
 		if state == "template" and str(setup["id"]) == id:
 			_current = _choices.size()
 		add_choice("%s starter" % id.capitalize(), id, "")
-	for id: String in CharConfigCopy.characters(root):
+	for id: String in standing["characters"]:
 		if id != InputProfile.slug(character):
 			var named: String = str(others.get(id, "")).strip_edges()
 			add_choice("Copy of %s" % (named if not named.is_empty() else id.capitalize()), "", id)
@@ -101,8 +115,8 @@ func fill(suggested: String, others: Dictionary) -> void:
 		_current = _choices.size()
 	add_choice(NOTHING, "", "")
 	var wanted: int = _current
-	if state == "none" and not suggested.is_empty():
-		wanted = _choices.find(PackedStringArray([suggested, "", ""]))
+	if state == "none" and not _suggested.is_empty():
+		wanted = _choices.find(PackedStringArray([_suggested, "", ""]))
 	pick.select(maxi(wanted, 0))
 	show_choice()
 
@@ -120,8 +134,8 @@ func choose(class_id: String, from_character: String = "", kept: String = "") ->
 
 func show_choice() -> void:
 	question.visible = false
-	pick.disabled = not can_change
-	change.disabled = not can_change or pick.selected == _current or pick.selected < 0
+	pick.disabled = not can_change or _busy
+	change.disabled = pick.disabled or pick.selected == _current or pick.selected < 0
 
 func asking() -> bool:
 	return question.visible and is_visible_in_tree()
@@ -129,7 +143,13 @@ func asking() -> bool:
 func ask() -> void:
 	if change.disabled:
 		return
-	var files: PackedStringArray = CharConfigCopy.players_files(root, character)
+	wait(true)
+	IoQueue.ask(CharConfigCopy.players_files.bind(root, character), ConfigTree.folder(root), take_files.bind(_reading))
+
+func take_files(files: PackedStringArray, reading: int) -> void:
+	if reading != _reading:
+		return
+	wait(false)
 	var file: String = ConfigTree.character_path(root, character).get_file()
 	if file not in files:
 		replace_it()
@@ -151,16 +171,25 @@ func replace_it() -> void:
 	if change.disabled:
 		return
 	var chosen: PackedStringArray = _choices[pick.selected]
-	var words: String = pick.get_item_text(pick.selected)
-	var written: PackedStringArray = CharConfigCopy.restart(root, character, chosen[0], chosen[1]) if chosen[2].is_empty() \
-		else CharConfigCopy.restore(root, character, chosen[2])
-	if written.is_empty():
-		say("Nothing changed: %s." % (CharConfigCopy.problem if not CharConfigCopy.problem.is_empty() else "%s's file cannot be written here" % shown_name))
+	wait(true)
+	IoQueue.ask(CharConfigCopy.restart.bind(root, character, chosen[0], chosen[1]) if chosen[2].is_empty()
+		else CharConfigCopy.restore.bind(root, character, chosen[2]), ConfigTree.folder(root),
+		replaced.bind(character, shown_name, pick.get_item_text(pick.selected), _reading))
+
+func replaced(made: CharConfigCopy.Outcome, of_character: String, named: String, words: String, reading: int) -> void:
+	var here: bool = reading == _reading
+	if here:
+		wait(false)
+	if not made.why.is_empty():
+		if here:
+			say("Nothing changed: %s." % made.why)
 		return
-	fill(_suggested, _others)
-	say("%s now has: %s.%s" % [shown_name, words,
-		" The file before is kept as %s." % written[0].get_file() if written[0].ends_with(CharConfigCopy.BACKUP) else ""])
-	changed.emit(character, note.text)
+	var told: String = "%s now has: %s.%s" % [named, words,
+		" The file before is kept as %s." % made.files[0].get_file() if made.files[0].ends_with(CharConfigCopy.BACKUP) else ""]
+	if here:
+		read_standing()
+		say(told)
+	changed.emit(of_character, told)
 
 func say(words: String) -> void:
 	note.text = words

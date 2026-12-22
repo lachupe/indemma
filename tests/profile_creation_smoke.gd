@@ -151,7 +151,7 @@ func run() -> void:
 		"copying from another profile: its own lines, without the unticked group and without the class template: %s" % gandalf_file)
 
 	screen.show_picker()
-	screen.list.select(screen._slugs.find("plain"))
+	screen.list.select(screen.slugs.find("plain"))
 	screen.edit_selected()
 	check(not screen.start_from.visible and not section.enabled(), "editing shows Plain's Discovery and no start")
 	section.mode.button_pressed = true

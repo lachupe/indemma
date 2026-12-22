@@ -60,7 +60,7 @@ var picked_from: String = ""
 var picked_key: String = ""
 var raw_line: bool = false
 var move_onto: String = ""
-var _file_ids: Array[String] = []
+var file_ids: Array[String] = []
 var filter := LineEdit.new()
 var list: Tree = _TradeWindow.table(4)
 var count_label := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
@@ -159,7 +159,7 @@ func master_column() -> VBoxContainer:
 	search.add_child(filter)
 	file_picker.name = "File"
 	file_picker.tooltip_text = "Every file, or one file in its own order"
-	file_picker.item_selected.connect(func(index: int) -> void: set_layer_filter(_file_ids[index]))
+	file_picker.item_selected.connect(func(index: int) -> void: set_layer_filter(file_ids[index]))
 	search.add_child(file_picker)
 	HudStyle.window_button(new_button, "+ New", &"", new_entry)
 	new_button.name = "New"
@@ -421,7 +421,7 @@ func fill_files() -> void:
 				words.append(shown_source(layer.name))
 	if layer_filter not in ids:
 		layer_filter = RuleRows.ALL
-	_file_ids = ids
+	file_ids = ids
 	file_picker.clear()
 	for at: int in range(ids.size()):
 		file_picker.add_item(words[at])
@@ -557,7 +557,7 @@ func fill_sections() -> void:
 	section_picker.clear()
 	section_picker.add_item(LAST_SECTION)
 	if engine != null:
-		for heading: String in ConfigText.headings(ConfigTree.text_at(engine.tree.own_path(target_layer()))):
+		for heading: String in ConfigText.headings(target_layer().text_now()):
 			if heading != ConfigText.heading_of(InputProfile.ADDED_HEADING):
 				section_picker.add_item(heading)
 	section_picker.select(0)
@@ -935,7 +935,9 @@ func save_raw() -> void:
 	if stands_already(into, key, trial.line_of(key)):
 		refuse_name(into, key)
 		return
-	rename_in_file(into, key, line)
+	if renames(into, key):
+		into.moves.append({"from": picked_key, "key": key, "line": line})
+		into.held(picked_key).erase(RuleRows.id_of(picked_key))
 	into.held(key)[RuleRows.id_of(key)] = trial.held(key)[RuleRows.id_of(key)]
 	engine.changed.emit(InputProfile.kind_of_key(key), into)
 	refresh()
@@ -950,29 +952,28 @@ func refuse_name(into: InputProfile, key: String) -> void:
 	note.text = "Not saved: %s already has %s. Pick that line to change it, or choose another name." % [shown_source(into.name),
 		into.line_of(key).get_slice("\n", 0)]
 
-func rename_in_file(into: InputProfile, key: String, line: String) -> bool:
-	if picked_key.is_empty() or picked_from != into.name or key == picked_key or key.is_empty() \
-			or into.has_line(key) or not into.has_line(picked_key):
-		return false
-	if not engine.tree.put_text(into, ConfigText.renamed(ConfigTree.text_at(engine.tree.own_path(into)), picked_key, line)):
-		return false
-	into.held(picked_key).erase(RuleRows.id_of(picked_key))
-	return true
+func renames(into: InputProfile, key: String) -> bool:
+	return not picked_key.is_empty() and picked_from == into.name and key != picked_key and not key.is_empty() \
+		and not into.has_line(key) and into.has_line(picked_key)
 
 func run_in_place(moving: String, key: String, line: String) -> void:
 	var into: InputProfile = target_layer()
-	var before: String = ConfigTree.text_at(engine.tree.own_path(into))
 	var was: String = picked_key
 	var old: Variant = into.held(was).get(RuleRows.id_of(was)) if not was.is_empty() else null
-	var renamed: bool = (tab != "bindings" or not moving.is_empty()) and rename_in_file(into, key, line)
-	var placed: bool = picked_key.is_empty() and section_picker.selected > 0 and not key.is_empty() and not into.has_line(key)
-	if placed:
-		engine.tree.put_text(into, ConfigText.placed(before, section_picker.get_item_text(section_picker.selected), line))
+	var move: Dictionary = {}
+	var renamed: bool = (tab != "bindings" or not moving.is_empty()) and renames(into, key)
+	if renamed:
+		move = {"from": was, "key": key, "line": line}
+		into.held(was).erase(RuleRows.id_of(was))
+	elif was.is_empty() and section_picker.selected > 0 and not key.is_empty() and not into.has_line(key):
+		move = {"heading": section_picker.get_item_text(section_picker.selected), "key": key, "line": line}
+	if not move.is_empty():
+		into.moves.append(move)
 	engine.run(entry_line())
-	if engine.stopped() and (renamed or placed):
+	if engine.stopped() and not move.is_empty():
+		into.moves.erase(move)
 		if renamed:
 			into.held(was)[RuleRows.id_of(was)] = old
-		engine.tree.put_text(into, before)
 
 func save_entry() -> void:
 	if engine == null or (input_field.text.strip_edges().is_empty() and not raw_line):
@@ -982,8 +983,6 @@ func save_entry() -> void:
 		note.text = "Not saved: " + " · ".join(problems)
 		return
 	var into: InputProfile = target_layer()
-	engine.tree.catch_up(into)
-	engine.rules_edited()
 	if raw_line:
 		save_raw()
 		return
