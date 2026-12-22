@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-22 (Big Stabilization)
+
+terrain_body.gdshaderinc floor_is_street leaves out two kinds of laid floor (planks, rushes). From the advice on FIX.1408 (ADVICE2.md).
