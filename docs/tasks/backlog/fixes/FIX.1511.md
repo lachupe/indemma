@@ -63,3 +63,7 @@ Next action: independent review
 ## Reviewed 2026-12-22
 
 HOLD at 80672033e4 by a fresh reviewer: after a sale the sold row stayed selected and named, and a second press sold its namesake unasked; the reread of the inventory was refused while the trade ran and never tried again. Older than this ticket. Repaired in the next commit: from a deal, or a sale that may have gone through, until the next listing nothing is offered ("Asking what you carry…"), and the listing is asked for until it goes. The Mend tab follows the same rule, as a mended thing stays with the keeper. Second look asked for. The longer Sell button wants one picture at the smallest window size.
+
+## Second look 2026-12-22
+
+HOLD at 04ba0fc4c9 for one line only (a closed shop still asked for the inventory); fixed as the reviewer wrote it in the next commit, which lifts the HOLD once shop_window_smoke, shop_mend_smoke, trade_windows_smoke, inventory_actions_smoke and scripts_compile_smoke are green. All four acceptance lines pass by reading. Open: one picture of the long Sell button at the smallest size; a live look whether a carried list longer than a MUME page leaves the pager open and gets the next Buy refused.
