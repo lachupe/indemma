@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- way_records_smoke gives the same answer in any order of tests in one shared runner process.
+- The way rules' mode, shell_given and shell_rooms are put back between two tests by the runner's STATICS table.
 
 ## Validation
 
