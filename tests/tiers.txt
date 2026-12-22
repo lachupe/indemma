@@ -802,3 +802,4 @@ house_furniture_smoke fast
 house_roof_detail_smoke fast
 client_scripts_smoke fast
 crowd_wells_smoke fast
+fight_wells_smoke fast
