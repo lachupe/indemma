@@ -8,7 +8,7 @@ sys.path[:0] = [ROOT]
 from bake.edges import hand_entrances, portal_look, runs, way_sides  # noqa: E402
 from bake.room_rules.room_facts.layout import WORLD  # noqa: E402
 from bake.side_pieces import side_portals  # noqa: E402
-from tests.test_edges_doors import door, emitted, piece, table, world  # noqa: E402
+from tests.test_edges_doors import door, emitted, piece, table, way, world  # noqa: E402
 
 DEN = "space:den"
 HIDDEN = ["HIDDEN"]
@@ -76,6 +76,20 @@ class HandOpenEntrance(unittest.TestCase):
         edge, _doors, _row, _faces = self.decided()
         self.assertNotIn("hidden", edge["runs_b"][runs.WHOLE_SIDE])
         self.assertIn("hidden", edge["runs_a"][runs.WHOLE_SIDE])
+
+    def test_the_secret_of_another_room_beside_the_open_side_keeps_its_closure(self):
+        rooms = {"1": {"south": way(["2"])}, "2": {"north": way(["1"])}, "3": {"north": door(["4"], "stone", HIDDEN)},
+                 "4": {"south": door(["3"], "stone", HIDDEN)}}
+        seen = {}
+        for stated in ("none", "leaf"):
+            step = world(rooms, [("1", "south", "3")])
+            piece(step, "2").update(frame=DEN, space=DEN)
+            piece(step, "1")["portals"] = [{"space": DEN, "dir": "south", "to": "2", "look": "model", "icon": "cave", "by": "rule"}]
+            spaces = {DEN: {"sites": [{"entrances": [{"room": 1, "side": "s", "door": stated, "mouth": "rock_face"}]}]}}
+            with mock.patch.object(hand_entrances, "spaces", return_value=spaces):
+                seen[stated] = {key: edge["runs_a"][runs.WHOLE_SIDE].get("hidden") for key, edge in emitted(step).items() if key.startswith("1:south")}
+        self.assertTrue(any(seen["none"].values()))
+        self.assertEqual(seen["none"], seen["leaf"])
 
     def test_the_side_stage_gets_the_open_look_for_the_outer_face_alone(self):
         edge, doors, _row, _faces = self.decided()

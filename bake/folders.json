@@ -455,6 +455,7 @@
     "bake.edges.edge_records",
     "bake.edges.exits",
     "bake.edges.frames",
+    "bake.edges.hand_entrances",
     "bake.edges.houses",
     "bake.edges.kinds",
     "bake.edges.kit_face",

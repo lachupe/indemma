@@ -147,6 +147,12 @@ def secret_on(w, rid, side, beside):
     return any(other in c.rooms and p.secret_door(c.rooms[other]["exits"].get(back, {})) for other in beside)
 
 
+def secret_of_another(w, rid, side, beside):
+    """Whether a room beside this side that the side's own way does not lead to has a secret door here: the hand's open mouth is not its."""
+    c, back, far = w.catalogue, SIDES[(side + 2) % 4], p.far_end(w, rid, SIDES[side])
+    return any(other != far and other in c.rooms and p.secret_door(c.rooms[other]["exits"].get(back, {})) for other in beside)
+
+
 def door_class_of(held, rid, side):
     door = held.door_of(rid, SIDES[side])
     return "" if not door else "hidden" if str(door.get("cover", "")) else "door"
@@ -176,7 +182,7 @@ def segments(w, held, rid, direction):
         if still != way:
             entry["still"] = still
         out[",".join(rooms)] = entry
-    if secret_on(w, rid, side, beside) and not doors.hand_open(w, rid, side):
+    if secret_on(w, rid, side, beside) and not (doors.hand_open(w, rid, side) and not secret_of_another(w, rid, side, beside)):
         SecretsHidden.asking(w.catalogue, lambda: unfound(w, out, rid, side, sets, beside))
     return out
 
