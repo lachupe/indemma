@@ -888,7 +888,6 @@
  "tools/walk_depth.py": "bake/tools/walk_depth.py",
  "tools/marsh_census.py": "bake/tools/marsh_census.py",
  "tools/road_looks_census.py": "bake/tools/road_looks_census.py",
- "tools/door_shapes_check.py": "bake/tools/door_shapes_check.py",
  "tools/water_spikes.py": "bake/tools/water_spikes.py",
  "tools/doors_census.py": "bake/tools/doors_census.py",
  "tools/separator_audit.py": "bake/tools/separator_audit.py",

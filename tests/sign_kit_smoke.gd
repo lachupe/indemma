@@ -310,4 +310,14 @@ func check_trade_signs() -> void:
 		check(reason.is_empty(), "%s: muted, shaded (%s)" % [emblem, reason])
 		group.free()
 	check(str(plain.get_meta("emblem", "x")) == "", "A trade SignKit does not know paints no emblem")
+	for inn: String in SignKit.PAINTED:
+		var street := Node3D.new()
+		root.add_child(street)
+		var stood_inn: Node3D = MapProps.place(street, trade, inn, {"position": Vector3.ZERO, "yaw": 0.0}, null)
+		var sign := stood_inn.find_children("*", "RoomObjectView", true, false)[0] as RoomObjectView
+		var tall := sign.find_child("Post", true, false) as MeshInstance3D
+		check(tall != null and tall.mesh.get_aabb().size.y > SignKit.INN_POST_HEIGHT, "%s: its sign hangs from the tall post" % inn)
+		check(sign.find_child("Board", true, false) == null and sign.find_child("Emblem*", true, false) == null,
+			"%s: its own painted board, not a trade's" % inn)
+		street.free()
 	plain.free()

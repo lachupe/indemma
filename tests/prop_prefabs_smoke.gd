@@ -119,6 +119,17 @@ func check_signs_shared() -> void:
 	check(drawn(bare).is_empty() and not drawn(given).is_empty(), "a prop made without its model does not stand for one with it")
 	bare.free()
 	given.free()
+	for kind: String in ["crystals", "cocoon", "cobweb"]:
+		var named: String = PropsAhead.named_model(TypedRead.dict_of(PropNames.kinds()[kind]), kind)
+		check(not named.is_empty(), "%s names its model" % kind)
+		ahead._to_make.append([kind, "", 0, named])
+		ahead.prepare_some(-1)
+		late = held.made_late
+		var stood := RoomObjectView.new()
+		MapProps.hand_model(stood, kind, named)
+		PropPrefabs.build(stood, kind, "")
+		check(held.made_late == late, "%s with its model is made ahead, not in play" % kind)
+		stood.free()
 
 func check_glows() -> void:
 	var fires: Array[FireView] = [FireView.new(), FireView.new()]

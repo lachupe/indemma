@@ -5,8 +5,8 @@
     python3 -m bake.needs --beyond-pending [--map M]   exit 0 when every difference is a deferred one (PENDING), 1 when not
     python3 -m bake.needs --defer [--map M]            record every difference as deferred: the next bake makes them (tools/land.sh --defer-bake)
 
-The folder's manifest.json (bake/bake_inputs.py write()) records the inputs' sums, the knobs and, for the release's, every release step's
-record of the code it ran and the data it read (ADR 0355); each step is checked as its done.json is (bake/step_folders.py ran_moved()),
+The folder's manifest.json (bake/bake_inputs.py write()) records the inputs' sums, the knobs and, for the release's, the record of the
+code it ran and the data it read of every step that makes a part of it, no verify step's (ADR 0355); each step is checked as its done.json is (bake/step_folders.py ran_moved()),
 the interpreter unit left out (the machine that asks need not be the one that baked), and a step without a record is new. Every
 difference names the steps it wakes. Every step runs in every release and replays what did not move from the piece store, so the answer is a
 list of (step, why), never a stage to start from.

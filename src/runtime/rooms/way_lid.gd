@@ -19,7 +19,6 @@ const DOOR_SWING: float = PI * 80.0 / 180.0
 const PAIR_LEAF: String = "DoorLeafPair"
 ## How much larger than its hole a boulder plugging it is drawn, across and up (hang_clump_leaf()).
 const CLUMP_FILL := Vector2(1.35, 1.15)
-const ASIDE: float = PI / 2.0
 
 ## What the leaves of a door on a side are called: one, or two for a door of growth that parts.
 const LEAF_NAMES: Array[String] = ["DoorLeaf", "DoorLeafB"]
@@ -63,9 +62,6 @@ static func hang_leaf(view: MapRoomView, leaf: MeshInstance3D, frame: Transform3
 	door.seconds = Door.SWING_SECONDS
 	leaf.set_meta(Door.META, door)
 	turn_leaf(view, 0.0, leaf)
-
-static func aside_hinge(gap_half: float, near: float, far: float) -> Vector3:
-	return Vector3(gap_half + (far - near) * 0.5, 0.0, (near + far) * 0.5)
 
 ## Turns a hung leaf to `angle` from shut. What a swing's tween calls on every step.
 static func turn_leaf(_view: MapRoomView, angle: float, leaf: MeshInstance3D) -> void:
@@ -266,8 +262,8 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 	# would be drawn far wider for its height than it was made -- the orcish leaf in its square doorway, three times
 	# wide -- hangs as a pair, each half as wide, nearer the shape it was made in.
 	var tall: float = clear.y / bounds.size.y
-	var pair: bool = own.pair or absf(log(clear.x / bounds.size.x / tall)) < absf(log(2.0 * clear.x / bounds.size.x / tall))
-	var leaves: int = 2 if pair else 1
+	var leaves: int = own.count_in(Vector2(2.0 * clear.x, clear.y))
+	var pair: bool = leaves == 2
 	var across: float = 2.0 * clear.x / (bounds.size.x * leaves)
 	var scale := Vector3(across, tall, minf(across, tall))
 	var off: Vector3 = (bounds.size - own.size).abs()
@@ -314,7 +310,7 @@ static func hang_clump_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D
 	var bounds: AABB = mesh.get_aabb()
 	# A rock's rough outline covers far less than its bounds: drawn larger than the hole (CLUMP_FILL), its edges in the rock
 	# of the mouth round it, so that no open gap shows round it (FIX.261: half the hole stood open round some).
-	var hinge: Vector3 = aside_hinge(width * 0.5, -face, depth - face)
+	var hinge: Vector3 = DoorwayOpenings.aside_hinge(width * 0.5, -face, depth - face)
 	width *= CLUMP_FILL.x
 	height *= CLUMP_FILL.y
 	var stretch := Vector3(width / maxf(bounds.size.x, 0.01), height / maxf(bounds.size.y, 0.01), depth / maxf(bounds.size.z, 0.01))
@@ -327,7 +323,7 @@ static func hang_clump_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D
 	leaf.set_meta("made", made)
 	holder.add_child(leaf)
 	var foot: Vector3 = Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
-	hang_leaf(view, leaf, turn, Vector3.DOWN, hinge, stretch, Transform3D(Basis(), Vector3(-hinge.x / stretch.x, 0.0, 0.0) - foot), ASIDE)
+	hang_leaf(view, leaf, turn, Vector3.DOWN, hinge, stretch, Transform3D(Basis(), Vector3(-hinge.x / stretch.x, 0.0, 0.0) - foot), DoorwayOpenings.ASIDE)
 
 ## The transform that turns `bounds` by `turn` and fits it to `size`, the middle of its foot at the origin.
 static func fitted(bounds: AABB, turn: Basis, size: Vector3) -> Transform3D:

@@ -1,84 +1,59 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
+const BodySweep = preload("res://tests/body_sweep.gd")
 const CastStance = preload("res://tests/cast_stance_smoke.gd")
 const SHARE_SLACK: float = 0.01
 const DRIFT_SLACK: float = 0.002
 const STEPS: int = 8
 
 var failed: bool = false
-var poses: Array[Transform3D] = []
-var posed: bool = false
+var sweep: BodySweep
+var tied_bodies: int = 0
+var most_drift: float = 0.0
+var most_where: String = ""
 
 func run() -> void:
-	var only: String = ""
-	for arg: String in OS.get_cmdline_user_args():
-		if arg.begins_with("--model="):
-			only = arg.substr(8)
-	var paths: PackedStringArray = [only] if not only.is_empty() else CreatureCatalogue.find_models("res://assets/creatures")
-	var holder := Node3D.new()
-	root.add_child(holder)
-	var tied_bodies: int = 0
-	var most_drift: float = 0.0
-	var most_where: String = ""
-	for path: String in paths:
-		var scene := load(path) as PackedScene
-		if scene == null:
-			continue
-		var probe: Node = scene.instantiate()
-		var wanted: bool = RetargetedBody.wants_library(probe)
-		probe.free()
-		if not wanted:
-			continue
-		var rig := RetargetedBody.new()
-		holder.add_child(rig)
-		if not rig.build(path):
-			rig.queue_free()
-			continue
-		var skeleton: Skeleton3D = rig.target_skeleton
-		var name: String = path.get_file().get_basename()
-		var head: int = skeleton.find_bone("Head")
-		var faces: Array[Dictionary] = []
-		for node: Node in skeleton.find_children("*", "MeshInstance3D", true, false):
-			var mesh := node as MeshInstance3D
-			if mesh.skin == null or not mesh.mesh is ArrayMesh:
-				continue
-			var ties: HeadTies = HeadTies.of(mesh)
-			check(ties != null, "%s: its skinned mesh %s went through the head's ties" % [name, mesh.name])
-			if ties == null or ties.head < 0:
-				continue
-			var face: Dictionary = shares(mesh, skeleton, ties)
-			check(int(face["under"]) == 0, "%s: no vertex of the face or the beard is held less by the head than its reach (%d of %d, worst %s)"
-				% [name, int(face["under"]), int(face["tried"]), str(face["worst"])])
-			faces.append(face)
-		if head < 0 or faces.is_empty():
-			rig.queue_free()
-			await process_frame
-			continue
-		tied_bodies += 1
-		skeleton.skeleton_updated.connect(on_updated.bind(skeleton))
-		var size: float = body_height(skeleton)
-		for clip: String in CastStance.cast_clips(rig.player):
-			var length: float = rig.player.get_animation(clip).length
-			for step: int in range(STEPS + 1):
-				await posed_at(rig, clip, length * float(step) / float(STEPS))
-				for face: Dictionary in faces:
-					var drift: float = face_drift(face, head) / size
-					if drift > most_drift:
-						most_drift = drift
-						most_where = "%s in %s" % [name, clip]
-					if drift > DRIFT_SLACK:
-						check(false, "%s: in %s the face moves with the head (it strays %.4f of the body's height)" % [name, clip, drift])
-						break
-		skeleton.skeleton_updated.disconnect(on_updated)
-		rig.queue_free()
-		await process_frame
-	check(tied_bodies > 5 or not only.is_empty(), "bodies with a head were tied (%d)" % tied_bodies)
-	holder.queue_free()
+	sweep = BodySweep.new(self)
+	await sweep.over_bodies(measure)
+	check(tied_bodies > 5 or not sweep.only.is_empty(), "bodies with a head were tied (%d)" % tied_bodies)
 	print("head_ties: %d bodies; the face strays from the head at most %.5f of the body's height (%s)" % [tied_bodies, most_drift, most_where])
 	if not failed:
 		print("head ties smoke OK: the face and the beard move with the head")
 	end_test(1 if failed else 0)
+
+func measure(rig: RetargetedBody, name: String) -> void:
+	var skeleton: Skeleton3D = rig.target_skeleton
+	var head: int = skeleton.find_bone("Head")
+	var faces: Array[Dictionary] = []
+	for node: Node in skeleton.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if mesh.skin == null or not mesh.mesh is ArrayMesh:
+			continue
+		var ties: HeadTies = HeadTies.of(mesh)
+		check(ties != null, "%s: its skinned mesh %s went through the head's ties" % [name, mesh.name])
+		if ties == null or ties.head < 0:
+			continue
+		var face: Dictionary = shares(mesh, skeleton, ties)
+		check(int(face["under"]) == 0, "%s: no vertex of the face or the beard is held less by the head than its reach (%d of %d, worst %s)"
+			% [name, int(face["under"]), int(face["tried"]), str(face["worst"])])
+		faces.append(face)
+	if head < 0 or faces.is_empty():
+		return
+	tied_bodies += 1
+	var size: float = body_height(skeleton)
+	for clip: String in CastStance.cast_clips(rig.player):
+		var length: float = rig.player.get_animation(clip).length
+		for step: int in range(STEPS + 1):
+			await sweep.posed_at(rig, clip, length * float(step) / float(STEPS))
+			for face: Dictionary in faces:
+				var drift: float = face_drift(face, head) / size
+				if drift > most_drift:
+					most_drift = drift
+					most_where = "%s in %s" % [name, clip]
+				if drift > DRIFT_SLACK:
+					check(false, "%s: in %s the face moves with the head (it strays %.4f of the body's height)" % [name, clip, drift])
+					break
 
 static func shares(mesh: MeshInstance3D, skeleton: Skeleton3D, ties: HeadTies) -> Dictionary:
 	var bones: PackedInt32Array = HeadTies.bind_bones(skeleton, mesh.skin)
@@ -124,7 +99,7 @@ func face_drift(face: Dictionary, head: int) -> float:
 	var held_binds: Array[PackedInt32Array] = face["binds"]
 	var held_weights: Array[PackedFloat32Array] = face["weights"]
 	var head_bind: int = bones.find(head)
-	var rigid: Transform3D = poses[head] * mesh.skin.get_bind_pose(head_bind)
+	var rigid: Transform3D = sweep.poses[head] * mesh.skin.get_bind_pose(head_bind)
 	var most: float = 0.0
 	for index: int in range(held.size()):
 		var at := Vector3.ZERO
@@ -133,7 +108,7 @@ func face_drift(face: Dictionary, head: int) -> float:
 			if weight <= 0.0:
 				continue
 			var bind: int = held_binds[index][slot]
-			at += (poses[bones[bind]] * mesh.skin.get_bind_pose(bind) * held[index]) * weight
+			at += (sweep.poses[bones[bind]] * mesh.skin.get_bind_pose(bind) * held[index]) * weight
 		most = maxf(most, at.distance_to(rigid * held[index]))
 	return most
 
@@ -142,16 +117,3 @@ static func body_height(skeleton: Skeleton3D) -> float:
 	var hips: int = skeleton.find_bone("Hips")
 	var low: Vector3 = skeleton.get_bone_global_rest(hips).origin if hips >= 0 else Vector3.ZERO
 	return maxf(absf(head.y - low.y) * 2.0, 0.001)
-
-func posed_at(rig: RetargetedBody, clip: String, at: float) -> void:
-	rig.pose(clip, at)
-	for frame: int in range(2):
-		posed = false
-		while not posed:
-			await process_frame
-
-func on_updated(skeleton: Skeleton3D) -> void:
-	poses.clear()
-	for bone: int in range(skeleton.get_bone_count()):
-		poses.append(skeleton.get_bone_global_pose(bone))
-	posed = true

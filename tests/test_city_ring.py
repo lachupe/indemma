@@ -478,6 +478,49 @@ class GemRing(unittest.TestCase):
         self.assertEqual(east_gap, [], "the east gate's way stands clear")
         self.assertFalse([p for p in hedge if p.y - cy > 5.0 and 2.5 < p.x - cx < 5.0], "the open span north-east stands no hedge on the north side")
 
+    def test_a_gem_with_a_ditch_in_its_land_stands_no_mounds(self):
+        kinds = {}
+        for dug in (False, True):
+            keys, pieces, _ = self.lay(dict(self.ROW, half=[8.0, 8.0], ditch={"side": ["west", "south"], "width": 1.2, "depth": 2.0}) if dug else self.ROW)
+            kinds[dug] = [{p.kind for p in pieces[k]} for k in keys]
+        self.assertTrue(all(side == {"hedgerow", "bank", "ditch"} for side in kinds[False]))
+        self.assertTrue(all(side == {"hedgerow"} for side in kinds[True]))
+        self.assertEqual(len(kinds[False]), len(kinds[True]))
+
+    def test_a_towns_ring_stands_no_mounds_where_its_dike_is_stated(self):
+        import numpy as np
+
+        from bake.side_pieces import side_pieces as sp
+        ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
+        line = sp.Geo("a:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course("a:north|", 1, 3.2))
+        edge, side = {"key": "a:north|", "a": "a", "dir_a": "north"}, {"kind": "hedge", "out": 1, "gate": False}
+        kinds = [{p.kind for p in ring.lay_side(sp, {"diked": diked, "rooms": {}}, edge, dict(side), line, (0, 0), ground, [])} for diked in (False, True)]
+        self.assertEqual(kinds, [{"hedgerow", "bank", "ditch"}, {"hedgerow"}])
+
+    def test_a_hedge_stands_on_the_inner_lip_of_its_ditch(self):
+        import numpy as np
+
+        from bake.side_pieces import side_pieces as sp
+        from bake.sockets import socket_fit
+        for turn, scale, width in ((0.0, 1.0, 1.2), (0.0, 1.0, 3.5), (90.0, 1.0, 1.2), (30.0, 1.0, 1.2), (0.0, 0.8, 1.2)):
+            row = dict(self.ROW, half=[8.0 * scale, 8.0 * scale], rooms={"7": "away"}, level=10.0, turn=turn, scale=scale, ditch={"side": ["west", "south"], "width": width, "depth": 2.0})
+            fine = np.full((64, 64), 10.0)
+            socket_fit.hold_beds([row], fine, -2, 4, 8)
+            ground = sp.Ground(fine.astype(np.float32), -2, 4, 8, 8, 8)
+            lines, plain = ring.gem_lines(row), ring.gem_lines(self.ROW)
+            self.assertEqual([lines[s] for s in ("north", "east")], [plain[s] for s in ("north", "east")])
+            to_world, _ = ring.gem_frame(row)
+            for side in ("west", "south"):
+                self.assertLess(lines[side], plain[side])
+                out = ring.GEM_SIDES[side]
+
+                def level(distance, along, out=out, to_world=to_world, ground=ground):
+                    x, y = to_world(out[0] * distance - out[1] * along, out[1] * distance + out[0] * along)
+                    return float(ground.at(np.array([x]), np.array([y]))[0])
+                for along in (-2.0, 0.0, 3.0):
+                    self.assertAlmostEqual(level(lines[side], along), 10.0, places=3, msg="the hedge stands on the bed")
+                self.assertLess(min(level(lines[side] + 2.0 / scale, along) for along in np.arange(-3.0, 3.5, 0.5)), 9.5, "and the ditch begins at its foot")
+
     def test_a_turned_gem_turns_its_ring(self):
         keys, pieces, _ = self.lay(dict(self.ROW, turn=90.0))
         hedge = [p for k in keys for p in pieces[k] if p.kind == "hedgerow"]

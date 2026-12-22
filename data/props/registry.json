@@ -1,5 +1,5 @@
 {
- "_comment": "The prop-kind registry (FEAT.126 stage 0-1): one row for every kind the stored readings can name -- a prop's kind, `row:<category>.<sub>` for the prop-naming feature rows, `exit:<kind>` for exit kinds -- and for every client kind of rules.json. decision: draw (a builder draws it: props = MapProps, opening, frontage, rug; `kind` or `kinds` names client kinds), alias (`to` a draw row), system (another system owns it: `owner`), crowd (a creature or person: the live mobs), loose (a portable item), skip (not drawn, `why`), reread (a catch-all: stage 4 re-kinds each), none (clearly worth drawing, NO builder yet: to build, with sort and queue; the models list), undecided (the ratchet: tests/test_props_registry.py). Nothing reads this file at run time yet. Generated once from readings_props.classify() and decided by hand; edit by hand now. top (a draw row): a thing the words put on it stands on its top (`on`, tools/props_bake.py stand_on(), FIX.786). words_fill (client kinds only): in a read room the word rules may still place this kind when the reading does not name it. FEAT.126 Q1 was answered: reading only plus features, so false for every kind. flag_sets: the furniture set tools/props_bake.py adds (origin flag) for a game flag of MMapper's (mob:FLAG, load:FLAG).",
+ "_comment": "The prop-kind registry (FEAT.126 stage 0-1): one row for every kind the stored readings can name -- a prop's kind, `row:<category>.<sub>` for the prop-naming feature rows, `exit:<kind>` for exit kinds -- and for every client kind of rules.json. decision: draw (a builder draws it: props = MapProps, opening, frontage, rug; `kind` or `kinds` names client kinds), alias (`to` a draw row), system (another system owns it: `owner`), crowd (a creature or person: the live mobs), loose (a portable item), skip (not drawn, `why`), reread (a catch-all: stage 4 re-kinds each), none (clearly worth drawing, NO builder yet: to build, with sort and queue; the models list), undecided (the ratchet: tests/test_props_registry.py). Nothing reads this file at run time yet. Generated once from readings_props.classify() and decided by hand; edit by hand now. top (a draw row): a thing the words put on it stands on its top (`on`, tools/props_bake.py stand_on(), FIX.786). words_fill (client kinds only): in a read room the word rules may still place this kind when the reading does not name it. FEAT.126 Q1 was answered: reading only plus features, so false for every kind. grows (a draw row): what it names grows; where the reread answers it with a kind marked goods (produce) in a room that neither stores (a roof) nor sells it (a flag set that brings it), the plant is drawn and the count, amount, size and state, which are the fruit's, go (FIX.1386). by_word: {client kind: pattern}, the kind instead of `kind` where the words name it. flag_sets: the furniture set tools/props_bake.py adds (origin flag) for a game flag of MMapper's (mob:FLAG, load:FLAG).",
  "kinds": {
   "acorns": {
    "decision": "loose",
@@ -1073,7 +1073,11 @@
    "decision": "draw",
    "kind": "crops",
    "builder": "props",
-   "words_fill": false
+   "words_fill": false,
+   "grows": true,
+   "by_word": {
+    "vine": "grapes?"
+   }
   },
   "cross": {
    "decision": "none",
@@ -3324,7 +3328,8 @@
    "decision": "draw",
    "kind": "produce",
    "builder": "props",
-   "words_fill": false
+   "words_fill": false,
+   "goods": true
   },
   "puddle": {
    "decision": "alias",
@@ -3731,12 +3736,21 @@
   "row:forage.berries": {
    "decision": "draw",
    "kind": "bush",
-   "builder": "props"
+   "builder": "props",
+   "grows": true,
+   "by_word": {
+    "herbs": "(?:straw|cloud)berr(?:y|ies)",
+    "tree": "rowan"
+   }
   },
   "row:forage.crop": {
    "decision": "draw",
    "kind": "crops",
-   "builder": "props"
+   "builder": "props",
+   "grows": true,
+   "by_word": {
+    "herbs": "onions?|garlic|vegetables?"
+   }
   },
   "row:forage.flowers": {
    "decision": "draw",
@@ -3750,7 +3764,13 @@
   "row:forage.fruit": {
    "decision": "draw",
    "kind": "tree",
-   "builder": "props"
+   "builder": "props",
+   "grows": true,
+   "by_word": {
+    "herbs": "strawberr(?:y|ies)",
+    "vine": "grapes?",
+    "bush": "bush(?:es)?|shrubs?|inkberr(?:y|ies)|hollyberr(?:y|ies)"
+   }
   },
   "row:forage.herb": {
    "decision": "draw",
@@ -3826,7 +3846,12 @@
   "row:vegetation.crops": {
    "decision": "draw",
    "kind": "crops",
-   "builder": "props"
+   "builder": "props",
+   "grows": true,
+   "by_word": {
+    "tree": "apples?|fruit trees?|orchards?",
+    "vine": "grapes?"
+   }
   },
   "row:vegetation.dead_or_burnt": {
    "decision": "skip",
@@ -4678,14 +4703,12 @@
    "words_fill": false
   },
   "timber_shoring": {
-   "decision": "system",
-   "owner": "sides",
-   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+   "decision": "alias",
+   "to": "timber_supports"
   },
   "timber_support": {
-   "decision": "system",
-   "owner": "sides",
-   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+   "decision": "alias",
+   "to": "timber_supports"
   },
   "toad": {
    "decision": "crowd",
@@ -5085,9 +5108,8 @@
    "why": "a portable item or food; what lies in a room is the game's live contents, not a fixed prop"
   },
   "wooden_pillars": {
-   "decision": "system",
-   "owner": "sides",
-   "why": "the fabric of a side or the roof (barrier, rail, beam): the sides system draws it"
+   "decision": "alias",
+   "to": "timber_supports"
   },
   "woodpecker": {
    "decision": "crowd",

@@ -29,7 +29,7 @@ func prepare_some(until: int) -> bool:
 		_rooms.resize(_rooms.size() - 1)
 		if _rooms.is_empty():
 			for look: String in SignKit.warning_looks():
-				_wanted["warning|" + look] = ["warning", look, 0]
+				_wanted["warning|" + look] = ["warning", look, 0, ""]
 			for key: String in _wanted:
 				_to_make.append(_wanted[key])
 			_to_make.reverse()
@@ -44,13 +44,13 @@ func prepare_some(until: int) -> bool:
 		var view := RoomObjectView.new()
 		var variety: int = wanted[2]
 		view.variety = variety
-		MapProps.hand_model(view, str(wanted[0]))
+		MapProps.hand_model(view, str(wanted[0]), str(wanted[3]))
 		var base: String = "%s|%s" % [wanted[0], wanted[1]]
 		prefabs.shape(view, base, view.build.bind(str(wanted[0]), str(wanted[1])))
 		view.free()
 		if variety == 0 and prefabs.reads_variety(base):
 			for other: int in range(PropPrefabs.VARIETIES - 1, 0, -1):
-				_to_make.append([wanted[0], wanted[1], other])
+				_to_make.append([wanted[0], wanted[1], other, wanted[3]])
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			prefabs.preparing = false
 			return false
@@ -88,7 +88,7 @@ func _want_room(catalogue: MapCatalogue, id: String) -> void:
 				instances += int(look == looks[0])
 				var key: String = "%s|%s" % [kind, look]
 				if not _wanted.has(key):
-					_wanted[key] = [kind, look, 0]
+					_wanted[key] = [kind, look, 0, named_model(spec, kind)]
 
 func _bridge_look(catalogue: MapCatalogue, id: String, kind: String, said: String) -> String:
 	var look: String = PropLooks.bridge_look(catalogue, id, OverlayKeys.stable_key(catalogue, id), kind, said, {})
@@ -115,6 +115,13 @@ func _name_models(value: Variant) -> void:
 	elif value is Array:
 		for each: Variant in TypedRead.arr_of(value):
 			_name_models(each)
+
+static func named_model(spec: Dictionary, kind: String) -> String:
+	for entry: Variant in TypedRead.arr_of(spec.get("pieces", [])):
+		var piece: Dictionary = TypedRead.dict_of(entry)
+		if str(piece.get("procedural", "")) == kind:
+			return str(piece.get("model", ""))
+	return ""
 
 static func procedural_of(spec: Dictionary, appearance: String) -> Array[String]:
 	var swaps: Dictionary = TypedRead.dict_of(TypedRead.dict_of(spec.get("appearances", {})).get(appearance, {}))

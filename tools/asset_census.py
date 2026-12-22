@@ -245,37 +245,39 @@ def cut_comment(line):
 
 
 def json_strings(node, out):
-    """Every key and string value of parsed JSON, the values under RECORD_KEYS left out."""
+    """Every key and string value of parsed JSON as a key of the dict `out`, the values under RECORD_KEYS left out."""
     if isinstance(node, dict):
         for k, v in node.items():
-            out.append(str(k))
-            if str(k) not in RECORD_KEYS and not str(k).startswith("_comment"):
+            name = str(k)
+            out[name] = None
+            if isinstance(v, (dict, list, str)) and name not in RECORD_KEYS and not name.startswith("_comment"):
                 json_strings(v, out)
     elif isinstance(node, list):
         for v in node:
-            json_strings(v, out)
+            if isinstance(v, (dict, list, str)):
+                json_strings(v, out)
     elif isinstance(node, str):
-        out.append(node)
+        out[node] = None
     return out
 
 
 def strings_of(path, text):
-    """The strings of a text file. JSON: every key and string value, those under RECORD_KEYS (records, prompts,
-    provenance) left out. Else the quoted strings: full-line comments skipped; a script's trailing comments cut and its
+    """The strings of a text file. JSON: every distinct key and string value in the order they first stand, those under
+    RECORD_KEYS (records, prompts, provenance) left out. Else the quoted strings: full-line comments skipped; a script's trailing comments cut and its
     single-quoted strings taken too."""
     if path.endswith((".json", ".json.gz", ".gltf")):
         try:
-            return json_strings(json.loads(text), [])
+            return list(json_strings(json.loads(text), {}))
         except ValueError:
             pass
     if path.endswith(".jsonl"):
-        out = []
+        out = {}
         for line in text.splitlines():
             try:
                 json_strings(json.loads(line), out)
             except ValueError:
-                out += STRING_DQ.findall(line)
-        return out
+                out.update(dict.fromkeys(STRING_DQ.findall(line)))
+        return list(out)
     gd = path.endswith((".gd", ".gdshader", ".gdshaderinc"))
     out = []
     for line in text.splitlines():
@@ -548,7 +550,7 @@ class Census:
                         if name.lower().startswith(stem + "_") and name.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))]
             own = own_pictures(full, stem, pictures) if pictures and low.endswith(".glb") else None
             for other in self.folders.get(folder, ()):
-                if other == rel or other.endswith(".import") or other.lower().endswith(MODEL_EXTS):
+                if other in self.parent or other == rel or other.endswith(".import") or other.lower().endswith(MODEL_EXTS):
                     continue
                 name = os.path.basename(other)
                 if name.lower().startswith(stem + "_") and (own is None or name not in pictures or name in own):

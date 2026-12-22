@@ -172,12 +172,7 @@ static func leaf_of_row(model: Dictionary) -> WallKits.Leaf:
 
 ## The rocks a door of rock is (hang_boulder_leaf()): the bank's broad boulders, those of them present.
 const DOOR_BOULDERS: Array[String] = ["boulder", "boulder_round_a", "boulder_round_b", "grey_boulder"]
-## How much of a boulder stands in the ground, of its height.
 const BOULDER_SINK: float = 0.14
-## How much wider than its leaf (the row's leaf.size) a door's boulder is, its ends in the bank either side (it was 3.0 over a gap
-## of 2.6), and how deep.
-const BOULDER_LAP: float = 1.15
-const BOULDER_DEPTH: float = 2.2
 
 static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, size: Vector2, heap: bool = false) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -192,11 +187,11 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 	if mesh == null:
 		return
 	var bounds: AABB = mesh.get_aabb()
-	var across: float = size.x * BOULDER_LAP
+	var across: float = size.x * DoorwayOpenings.BOULDER_LAP
 	var need_tall: float = size.y / (1.0 - BOULDER_SINK)
 	var wide: float = across / maxf(bounds.size.x, 0.01)
 	var tall_scale: float = need_tall / maxf(bounds.size.y, 0.01)
-	var deep: float = clampf(BOULDER_DEPTH / maxf(bounds.size.z, 0.01), minf(wide, tall_scale) * 0.65, maxf(wide, tall_scale) * 1.1)
+	var deep: float = clampf(DoorwayOpenings.BOULDER_DEPTH / maxf(bounds.size.z, 0.01), minf(wide, tall_scale) * 0.65, maxf(wide, tall_scale) * 1.1)
 	var stretch := Vector3(wide, tall_scale, deep)
 	var tall: float = bounds.size.y * stretch.y
 	var leaf := MeshInstance3D.new()
@@ -212,9 +207,9 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 		heap_stones(view, leaf, bounds, stretch, rng)
 	var foot: Vector3 = Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
 	var whole: AABB = WayLid.leaf_bounds(leaf, Transform3D(Basis.from_scale(stretch), -foot * stretch))
-	var pivot: Vector3 = WayLid.aside_hinge(size.x * 0.5, whole.position.z, whole.end.z)
+	var pivot: Vector3 = DoorwayOpenings.aside_hinge(size.x * 0.5, whole.position.z, whole.end.z)
 	var offset: Transform3D = Transform3D(Basis(), Vector3(-pivot.x / stretch.x, ground / stretch.y, -pivot.z / stretch.z) - foot)
-	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, stretch, offset, WayLid.ASIDE)
+	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, stretch, offset, DoorwayOpenings.ASIDE)
 	var stones: Array[String] = NatureKit.present(NatureKit.BANK_ROCKS)
 	if stones.is_empty():
 		return

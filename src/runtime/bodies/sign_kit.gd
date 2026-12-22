@@ -473,8 +473,14 @@ const EMBLEMS: Array[String] = ["tankard", "anvil", "loaf", "bottle", "sword", "
 const TRADE_POST_HEIGHT: float = 2.35
 const BRACKET_HEIGHT: float = 2.25
 const BRACKET_WIDTH: float = 1.5
+const PAINTED: Array[String] = ["prancing_pony"]
+const INN_POST_HEIGHT: float = 3.6
 
 static func trade_sign(view: RoomObjectView, emblem_name: String) -> void:
+	if emblem_name in PAINTED:
+		post(view, INN_POST_HEIGHT)
+		view.set_meta("emblem", emblem_name)
+		return
 	post(view, TRADE_POST_HEIGHT)
 	var size: float = BRACKET_WIDTH / TRADE_SIZE.x
 	var foot := Vector3((POST_WIDTH + BRACKET_WIDTH) * 0.5, BRACKET_HEIGHT - TRADE_SIZE.y * size, 0)

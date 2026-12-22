@@ -36,6 +36,7 @@ func run() -> void:
 	check_key_of()
 	check_thread()
 	check_queued_jobs_leave_lanes()
+	check_long_jobs_named()
 	print("Workers smoke: %s" % ("FAIL" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -126,3 +127,23 @@ func check_queued_jobs_leave_lanes() -> void:
 		Workers.wait(task, "")
 		Workers.forget(task)
 	check_eq(Workers.queued_running(), 0, "a finished queued job frees its lane")
+
+func named(lines: PackedStringArray, start: String) -> bool:
+	for line: String in lines:
+		if line.begins_with(start):
+			return true
+	return false
+
+func check_long_jobs_named() -> void:
+	var held := Held.new()
+	Workers.take_long_jobs(0)
+	var task: int = Workers.start(held.work.bind(300), null, true, "workers_smoke long")
+	check(started(held, 300), "a job runs")
+	var running: PackedStringArray = Workers.take_long_jobs(0)
+	check(named(running, "workers_smoke long running"), "a job running past the least is named while it runs: %s" % [running])
+	check(not named(Workers.take_long_jobs(600000), "workers_smoke long"), "and not under a least it has not reached")
+	held.semaphore.post()
+	WorkerThreadPool.wait_for_task_completion(task)
+	var ended: PackedStringArray = Workers.take_long_jobs(0)
+	check(named(ended, "workers_smoke long ran"), "once it ends it is named with its time: %s" % [ended])
+	check(not named(Workers.take_long_jobs(0), "workers_smoke long"), "and taking forgets it")

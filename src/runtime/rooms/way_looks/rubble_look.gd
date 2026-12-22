@@ -36,11 +36,11 @@ static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, _side: in
 	leaf.set_meta("opaque_material", rock)
 	leaf.set_meta("made", "rock")
 	holder.add_child(leaf)
-	var pivot: Vector3 = WayLid.aside_hinge(clear.x, -DEPTH, DEPTH)
+	var pivot: Vector3 = DoorwayOpenings.aside_hinge(clear.x, -DEPTH, DEPTH)
 	var foot := Vector3(box.get_center().x, box.position.y, box.position.z)   # its flat back, on the side's line
 	var toward: float = -1.0 if face < 0 else 1.0
 	var offset := Transform3D(Basis(Vector3.UP, 0.0 if toward > 0.0 else PI), Vector3(-pivot.x / stretch.x, ground / stretch.y, 0.0)) * Transform3D(Basis(), -foot)
-	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, stretch, offset, WayLid.ASIDE)
+	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, stretch, offset, DoorwayOpenings.ASIDE)
 	if face == 0:   # the other face's, back to back with it
 		var twin := MeshInstance3D.new()
 		twin.name = "DoorHeap"

@@ -1,0 +1,22 @@
+{
+ "schema": "house-looks-1",
+ "paints": {
+  "whitewash": "eae6dc",
+  "lime": "ddd6c8", "lime_warm": "d8ccb4", "lime_grey": "cdc9be", "lime_clay": "cbbb9f", "weathered": "7c7264", "weathered_dark": "665c50",
+  "leaf_green": "4a6348", "slate_blue": "465e74", "ox_red": "743a2e", "walnut": "54402f", "sod": "7d8a5a"
+ },
+ "patterns": ["wilder_mann", "andreaskreuz_sill", "kopfband", "raute", "k_brace", "strebe", "double_rail", "fussband", "herringbone", "square_grid", "posts", "fachwerk"],
+ "walls": [["plaster", "lime"], ["plaster", "lime_warm"], ["plaster", "lime_grey"], ["plaster", "lime_clay"], ["plank", "weathered"], ["plank", "weathered_dark"]],
+ "accents": ["leaf_green", "slate_blue", "ox_red", "walnut"],
+ "windows": ["shuttered", "shuttered", "multipane", "bay"],
+ "roofs": [["shingle", 56.0, "gable"], ["thatch", 54.0, "gable"], ["shingle", 50.0, "half"], ["thatch", 52.0, "hip"]],
+ "storeys": [2, 2, 1],
+ "ridges": ["x", "z"],
+ "own": {
+  "117079": {"walls": ["plaster", "whitewash"], "sign": ["117079", "south", "prancing_pony"]},
+  "117654": {"walls": ["plank", "weathered"]},
+  "117657": {"walls": ["plaster", "lime_warm"]},
+  "117720": {"roofs": ["thatch", 54.0, "gable"]},
+  "119462": {"walls": ["plaster", "sage"], "roofs": ["shingle", 48.0, "half"], "patterns": "kopfband", "windows": "multipane", "storeys": 1, "ridges": "x"}
+ }
+}

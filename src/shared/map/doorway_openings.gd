@@ -63,3 +63,51 @@ const PAIRED: Array[String] = ["plank"]
 
 static func leaves(kind: String, width: float) -> int:
 	return 2 if kind in PAIRED and width > PAIR_WIDTH else 1
+
+const ROLLED: Array[String] = ["boulder", "heap"]
+const PARTED: Array[String] = ["thicket", "branches", "burrow", "inlay", "rockdoor"]
+const FAR_HUNG: Array[String] = ["field_gate", "palisade_gate", "slab", "furniture"]
+const ASIDE: float = PI / 2.0
+const BOULDER_LAP: float = 1.15
+const BOULDER_DEPTH: float = 2.2
+
+static func aside_hinge(gap_half: float, near: float, far: float) -> Vector3:
+	return Vector3(gap_half + (far - near) * 0.5, 0.0, (near + far) * 0.5)
+
+static func reach_beside(leaf: Dictionary) -> float:
+	return BOULDER_DEPTH if TypedRead.text(leaf, "kind") in ROLLED else 0.0
+
+static func reach_in(leaf: Dictionary) -> float:
+	var kind := TypedRead.text(leaf, "kind")
+	var size := TypedRead.arr(leaf, "size")
+	if size.size() != 2:
+		return 0.0
+	var opening := Vector2(TypedRead.num_of(size[0]), TypedRead.num_of(size[1]))
+	if opening.x <= 0.0 or opening.y <= 0.0:
+		return 0.0
+	var face: float = TypedRead.num(TypedRead.dict(leaf, "opening"), "depth", 0.0) * 0.5
+	if kind in ROLLED:
+		var hinge: Vector3 = aside_hinge(opening.x * 0.5, -BOULDER_DEPTH * 0.5, BOULDER_DEPTH * 0.5)
+		return hinge.x + opening.x * BOULDER_LAP * 0.5
+	if kind in PARTED:
+		return opening.x * 0.5
+	if kind in FAR_HUNG:
+		return opening.x - face
+	if kind in PAIRED:
+		return face + opening.x / leaves(kind, opening.x)
+	var model := TypedRead.dict(leaf, "model")
+	var own: WallKits.Leaf = null
+	match kind:
+		"kit":
+			own = WallKits.leaf_from(model)
+		"timber_gate":
+			own = WallKits.timber_gate_leaf()
+		"iron_gate":
+			own = WallKits.iron_gate_leaf()
+		"portcullis":
+			if model.has("lift_frame"):
+				return 0.0
+			own = WallKits.iron_gate_leaf()
+		_:
+			return 0.0
+	return face + opening.x / (own.count_in(opening) if own != null else 1)
