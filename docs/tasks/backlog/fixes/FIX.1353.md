@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A dry room over a water room joined by its own way down gives no shared-cell warning, and one without that way still does"}
+topic_plan: "self"
+fast_check: "The made-up case of the acceptance as a rule test"
+deep_check: "The ticket's rooms after the bake or in play"
 ---
 
 # FIX.1353 — A dry room over a water room in the same cell counts as two rooms in one cell
