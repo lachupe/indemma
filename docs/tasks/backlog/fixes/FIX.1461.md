@@ -12,36 +12,42 @@ verification: {}
 # FIX.1461 — The landing tool calls a table that wakes bake steps runtime code, and may answer from a list that other code made
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the review of the bake branch on 2026-12-22 (Bake session). It belongs to the user's word of 2026-12-21: "Change detection - does it work?"
+Outcome: the tools that sort a branch before the gate and the landing know every committed file that can wake a bake step, and they know it from the tree they judge.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+What is wrong today, both older than FIX.1419 (which repaired the same fault for shaders):
+
+- `bake_inputs.trigger_paths()` starts from `INPUTS`, a second list kept by hand. Of the tables that stand in the steps' rows (`data=` and `files=` in `bake/recipe.py`) it takes only those of the row `props`.
+  So `kind_of_path()` answers "not" and `tools/landing_kind.py` "runtime code only" for `data/props/ways.json` (it wakes 7 steps), `data/world/rule_settings.json` (8 steps), `data/door_models.json`,
+  `data/door_reads.json`, `tests/way_plate_ratchet.json`, `tests/leaf_seat_ratchet.json`, `data/verify_bands.json`, `data/world/mouths_hand.json`, about 33 house models, `run.sh`, `tools/store.sh`, `tools/store_check.py`
+  and the two ground pictures of `8f`. NEEDS BAKE still sees such a change after the gate, because it compares each step's own record.
+- `tools/landing_kind.py` `bake_kinds()` keeps that list under the SHA of HEAD for all checkouts, but makes it from the files that lie there: an edited tree, or the old code in the memory of the status service.
+  It has happened: the list kept for d845080fd1 holds 215 paths, that commit's own code gives 186.
+- The rule "a perf branch of the bake" looks at the branch's name (`perf/`). Tickets of the bake are now called BAKE.
+
+Constraints: ADR 0019 (one list), rule 4.4 of `docs/contracts/bake-rules.md`.
+
+Fact and owner: "whether a change of a file can change what a bake makes" in `docs/contracts/facts.json`, owner `bake/bake_inputs.py`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `trigger_paths()` holds the `data` and `files` of every row of `RELEASE_STEPS`; a test asks for them row by row and goes red when a row's table is missing.
+- `bake_kinds()` keeps and reads a list only for a clean tree, and the test of the landing kind does not read a kept list.
+- The rule for speed branches of the bake asks what the branch changes, not what it is called.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests.test_landing_kind, tests.test_godot_reach, tests.test_bake_inputs_contract. Deeper: the gate of the next landing.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- `<storage>/bake-review-1221/checks/review/REVIEW-FOUR.md`, findings F1 and F3 (run on 2026-12-22).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (Europe/Berlin)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: a worker; small job
+Blockers / unverified: none
