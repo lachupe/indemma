@@ -6208,7 +6208,7 @@
   },
   {
    "id": "way.kit_stair",
-   "sees": "whether a room's straight stair of stone is laid from the parts of its people's kit (step, cheek, newel) and how they fill the way: only in a finished room whose wall kit is in the table's `kits`, never where a hand names a model, wood or iron is said, or the climb is too steep for its footprint; spot, footprint, climb and walk stay the way's record. A stair laid so asks for no installed model (way.pick)",
+   "sees": "whether a room's straight stair of stone is laid from the parts of its people's kit (step, cheek, newel) and how they fill the way: only in a finished room whose wall kit is in the table's `kits`, never where a hand names a model, the room's own words ask for the look of the model that would stand there (RoomWaysBuilder.asked_for(): a tag of the piece at the start of a word), wood or iron is said, or the climb is too steep for its footprint; spot, footprint, climb and walk stay the way's record. A stair laid so asks for no installed model (way.pick)",
    "stage": "runtime: rooms",
    "owner": "src/runtime/rooms/kit_stair.gd:draws",
    "record": "data/house_kit/dwarven_stairs.json",

@@ -97,7 +97,8 @@ and the words that ask for one. `tools/house_lab/flight.py` lays a flight from r
 is longer than the room, never a steeper stair. That plan is for halls whose way records a flight of its own; no room has one yet.
 In the rooms of today the parts fill the way as it stands (`KitStair`, `src/runtime/rooms/kit_stair.gd`): spot, footprint, climb and the line the figures walk are the way's record, only the
 drawing changes. A finished room whose wall kit is in the table's `kits` lays every straight stair of stone from step, cheek and newel, over the same solid core; rough and natural rooms,
-winding stairs, slopes, wood and iron, and a model a hand names keep theirs. Treads are shorter than the part's 0.30 where the footprint is (`least_tread`), cheeks and newels stand inside
+winding stairs, slopes, wood and iron, and a model a hand names keep theirs. So does a look the room's own words ask for: where the installed model that would stand there
+has a tag at the start of one of the room's words ("carved", "ancient", "cracks"), it stays; a model picked with no word for it gives way. Treads are shorter than the part's 0.30 where the footprint is (`least_tread`), cheeks and newels stand inside
 the footprint, and only on a stair that goes up.
 
 ## Elven roofs

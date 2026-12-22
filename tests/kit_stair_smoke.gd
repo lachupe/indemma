@@ -11,6 +11,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	chosen_checks()
+	worded_checks()
 	for size: Vector2 in [Vector2(1.8, 3.4), Vector2(1.8, 4.15), Vector2(1.8, 5.0)]:
 		for reach: float in [2.3, 4.5, 4.6, 6.9, 9.2]:
 			for up: bool in [true, false]:
@@ -28,6 +29,20 @@ func chosen_checks() -> void:
 		check(not KitStair.draws(DWARVEN, kind, "stone", WayShape.FINISHED, 4.6, size, true), "a %s is no straight stair" % kind)
 	check(not KitStair.draws(DWARVEN, "stairs", "wood", WayShape.FINISHED, 4.6, size, true), "a stair said to be of wood stays of wood")
 	check(not KitStair.draws(DWARVEN, "stairs", "stone", WayShape.FINISHED, 4.0, Vector2.ONE, true), "a stair too short for its climb is not laid from parts")
+
+func worded_checks() -> void:
+	const CARVED: String = "way_rock_cut_steps"
+	const MOSSY: String = "stair_flight_mossy_walled"
+	const PLAIN: String = "stair_flight_sandstone"
+	for piece: String in [CARVED, MOSSY, PLAIN]:
+		check(not NatureKit.entry_of(piece).is_empty(), "the catalogue has %s" % piece)
+	for words: String in ["a stair . an ancient stairway, carved in the stone.", "a hall . rough-hewn steps climb."]:
+		check(RoomWaysBuilder.asked_for(CARVED, words), "a look from the room's words keeps its stair: '%s'" % words)
+	check(RoomWaysBuilder.asked_for(MOSSY, "a stair . these ancient stairs lie undisturbed."), "a mossy look from the room's words keeps its stair")
+	check(not RoomWaysBuilder.asked_for(CARVED, "a shaft . the staircase spirals through the rock."), "'through' asks for no rough stair")
+	check(not RoomWaysBuilder.asked_for(MOSSY, "a hall . carved steps climb."), "words for one look do not keep another")
+	check(not RoomWaysBuilder.asked_for(PLAIN, "a hall . ancient carved steps climb."), "a look no word can ask for goes")
+	check(not RoomWaysBuilder.asked_for("", "a hall . ancient carved steps climb."), "where no model stands no look is kept")
 
 func laid_checks(size: Vector2, reach: float, up: bool) -> void:
 	var what := "%.2f by %.2f, %.1f %s" % [size.x, size.y, reach, "up" if up else "down"]

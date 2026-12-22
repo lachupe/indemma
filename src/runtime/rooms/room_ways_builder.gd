@@ -62,12 +62,13 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var arrow_only: bool = WayShape.arrow_only(anchor)
 	var reach: float = WayShape.reach(direction) if arrow_only else WayShape.reach_of(anchor, direction)
 	var door: bool = bool(anchor.get("way_door", false))
-	var of_kit: bool = not arrow_only and hand_model(view, direction).is_empty() \
+	var model: String = "" if arrow_only else chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
+	var of_kit: bool = not arrow_only and hand_model(view, direction).is_empty() and not asked_for(model, room_words(view)) \
 		and KitStair.draws(view.wall_kit, kind, material, WayMouth.finish_of(anchor), reach, size, direction == "up")
 	if of_kit:
 		anchor = anchor.duplicate()
 		anchor[KitStair.KIT] = view.wall_kit
-	var model: String = "" if arrow_only or of_kit else chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
+		model = ""
 	if not model.is_empty():
 		anchor = anchor.duplicate()
 		anchor["way_model"] = model
@@ -140,7 +141,8 @@ const STONE_LIFT: float = 1.3
 
 static func chosen_model(view: MapRoomView, kind: String, direction: String, material: String, anchor: Dictionary) -> String:
 	var pieces: Array[String] = model_pieces(view, kind, material, hand_model(view, direction))
-	if pieces.is_empty() or view._catalogue == null or not view._catalogue.rooms.has(view.id):
+	var words: String = room_words(view)
+	if pieces.is_empty() or words.is_empty():
 		return ""
 	if view._overlay != null:
 		var hand: String = str((view._overlay.resolve(view._catalogue, view.id).get("way_models", {}) as Dictionary).get(direction, ""))
@@ -148,8 +150,18 @@ static func chosen_model(view: MapRoomView, kind: String, direction: String, mat
 			return ""
 		if hand in pieces:
 			return hand
-	var words: String = RoomWords.joined(view._catalogue, view.id)
 	return pick_model(pieces, kind, WayShape.reach_of(anchor, direction), WayShape.size_of(anchor), words, "%s|%s" % [view.id, direction])
+
+static func room_words(view: MapRoomView) -> String:
+	if view._catalogue == null or not view._catalogue.rooms.has(view.id):
+		return ""
+	return RoomWords.joined(view._catalogue, view.id)
+
+static func asked_for(piece: String, words: String) -> bool:
+	if piece.is_empty():
+		return false
+	var tags: Array = TypedRead.arr(TypedRead.dict(NatureKit.entry_of(piece), "way"), "tags")
+	return tags.any(func(tag: Variant) -> bool: return WordLists.compiled("\\b" + str(tag)).search(words) != null)
 
 static func model_pieces(view: MapRoomView, kind: String, material: String, said: String) -> Array[String]:
 	var pieces: Array[String] = []
