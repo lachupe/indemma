@@ -52,3 +52,7 @@ Blockers / unverified: FEAT.456 (the line engine), the language's conditionals
 ### 2026-12-09 (ADR 0302: powwow form stays)
 
 Form by ADR 0302: `#event >label NAME=COMMANDS`, fields as `$event.FIELD`. Names: the package names as written, the client's own list, and every catalogue kind id once FEAT.456 gives them. Blockers now: FEAT.545's `#if` only.
+
+## New lead 2026-12-22
+
+Taken over from the session "Client" by the session "UX & UI track: finish and land" (edit machine), at the word of the user. The work is on merge/client-1222 @ cd504c9ae9, not final; 407759b05b is not to be landed. Fresh reviews per ticket run now; the full Godot run follows about 16:00.
