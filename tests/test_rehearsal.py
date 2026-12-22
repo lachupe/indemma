@@ -91,7 +91,7 @@ class OneStep(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp()
         self.addCleanup(rehearsal_world.remove, self.root)
-        patched = mock.patch.object(rehearsal, "steps", lambda: ["2"])
+        patched = mock.patch.object(rehearsal, "steps", return_value=["2"])
         patched.start()
         self.addCleanup(patched.stop)
 
@@ -236,7 +236,7 @@ class Folder(OneStep):
         self.assertIn("passed before", said)
         self.assertEqual(os.listdir(self.out), [])
         self.assertEqual((self.run_it("--fresh")[0], len(self.met)), (rehearsal.PASSED, 2))
-        with mock.patch.object(rehearsal, "sums", lambda folder: "another sum"):
+        with mock.patch.object(rehearsal, "sums", return_value="another sum"):
             self.assertEqual((self.run_it()[0], len(self.met)), (rehearsal.PASSED, 3))
 
     def test_only_a_kept_folder_is_looked_at_again(self):

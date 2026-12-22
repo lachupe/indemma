@@ -240,6 +240,7 @@ def files(out):
 def stand_in(map_path):
     """What step 8t would have put: one made-up triangle of ground for every room, by its cell and words, through the step's own writer."""
     import numpy as np
+
     from bake.room_tiles import kinds, produce
     from bake.shared import game_file, map_seed, paths
     from bake.shared.store import Store
