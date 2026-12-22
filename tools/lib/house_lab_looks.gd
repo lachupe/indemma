@@ -269,11 +269,42 @@ static func _seed(f: Dictionary) -> int:
 	return roundi(float(f["plane"]) * 7.0 + float(f["lo"]) * 3.0)
 
 
+# A roof field is a hull: it eaves a front it slopes down to and runs along.
+static func _hull_eaves(p: Dictionary, face: Vector3, lo: float, hi: float) -> bool:
+	var points: Array[Vector3] = []
+	for entry: Variant in p.get("points", []) as Array:
+		points.append(_v(p["origin"]) + _v(entry))
+	var sloped: bool = false
+	for entry: Variant in p.get("faces", []) as Array:
+		var corner: Array = entry as Array
+		var a: Vector3 = points[int(corner[0])]
+		var n: Vector3 = (points[int(corner[1])] - a).cross(points[int(corner[2])] - a).normalized()
+		n *= signf(n.y)
+		var level := Vector3(n.x, 0.0, n.z)
+		if n.y > 0.1 and level.length() / n.y >= 0.087 and level.normalized().dot(face) >= 0.9:
+			sloped = true
+	if not sloped:
+		return false
+	var along: Vector3 = _along(face)
+	var from: float = INF
+	var to: float = -INF
+	for point: Vector3 in points:
+		from = minf(from, point.dot(along))
+		to = maxf(to, point.dot(along))
+	return to > lo and from < hi
+
+
 static func _eaved(house: Dictionary, f: Dictionary) -> bool:
 	var face: Vector3 = f["face"]
 	for entry: Variant in house["placements"] as Array:
 		var p: Dictionary = entry as Dictionary
-		if str(p.get("group", "")) != "lid" or absf(float(p["pitch"])) < 5.0 or str(p["shape"]) != "box":
+		if str(p.get("group", "")) != "lid":
+			continue
+		if str(p["shape"]) == "hull":
+			if str(p["part"]) == "roof_plane" and _hull_eaves(p, face, float(f["lo"]), float(f["hi"])):
+				return true
+			continue
+		if absf(float(p["pitch"])) < 5.0 or str(p["shape"]) != "box":
 			continue
 		if _normal(p).dot(face) < 0.9:
 			continue

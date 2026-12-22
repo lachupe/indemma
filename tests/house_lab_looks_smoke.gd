@@ -57,10 +57,24 @@ func _marks(dump: Dictionary) -> void:
 		check(seen.has(rule), "the town shows the rule %s somewhere" % rule)
 
 
+# A pitched roof field two metres off the origin, falling towards +Z.
+func _hull_roof() -> void:
+	var house: Dictionary = {"placements": [{"group": "lid", "part": "roof_plane", "shape": "hull", "origin": [10.0, 3.0, 0.0],
+		"points": [[-2.0, -0.5, 1.0], [2.0, -0.5, 1.0], [2.0, 0.5, -1.0], [-2.0, 0.5, -1.0]], "faces": [[0, 1, 2, 3]]}]}
+	var front: Dictionary = {"face": Vector3(0, 0, 1), "lo": 0.0, "hi": 0.0}
+	var span: Vector3 = Looks._along(front["face"]) * 10.0
+	front["lo"] = span.x - 1.0
+	front["hi"] = span.x + 1.0
+	check(Looks._eaved(house, front), "a roof field eaves the front it slopes down to")
+	front["face"] = Vector3(1, 0, 0)
+	check(not Looks._eaved(house, front), "a roof field does not eave its gable end")
+
+
 func run() -> void:
 	var dump: Dictionary = Draw.load_dump(Draw.ensure_dump())
 	check(not dump.is_empty(), "the planner dumps the town")
 	check(Looks.LOOKS[0] == "debug" and Looks.next_look(Looks.LOOKS[Looks.LOOKS.size() - 1]) == "debug", "the looks cycle back to debug")
 	_materials(dump)
 	_marks(dump)
+	_hull_roof()
 	end_test()
