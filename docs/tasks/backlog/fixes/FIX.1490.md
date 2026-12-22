@@ -12,17 +12,14 @@ verification: {}
 # FIX.1490 — A miniature built ahead for another frame leaves the lids of its realised rooms at their authored cell
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the review of FEAT.692, 2026-12-22 (House kit); older than that work.
+Outcome: a miniature prepared for frame B while A is shown gets its lids with A active, so fit_lid (src/runtime/world/local_space_root.gd:924) returns early and the lids of rooms already realised are not fitted to them. Judged by reading; not seen in the game. A smoke for a miniature half built ahead, with a frame switch and return, is missing too.
+Depends on: FEAT.692 on feat/house-everywhere-1222
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After walking into B every lid of a miniature built ahead sits on its room.
+- A smoke covers building ahead, switching the frame and coming back.
 
 ## Validation
 
