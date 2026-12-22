@@ -1,0 +1,79 @@
+import json
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
+
+import house_drawers  # noqa: E402
+
+RECORD = os.path.join(ROOT, "tests", "house_drawers_ratchet.json")
+
+
+class HouseDrawersRatchet(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.world = house_drawers.Baked()
+        cls.rows = house_drawers.census(cls.world)
+        with open(RECORD, encoding="utf-8") as handle:
+            cls.record = json.load(handle)
+
+    def test_no_known_room_comes_to_an_old_drawer(self):
+        self.assertEqual(house_drawers.risen(house_drawers.rooms_on(self.rows), self.record), {},
+                         "these rooms were not on an old drawer when the record was written; the kit takes new houses")
+
+    def test_what_stays_says_why(self):
+        for each in self.rows:
+            stays = house_drawers.DRAWERS[each["drawer"]][0] == house_drawers.STAYS
+            self.assertEqual(bool(each["reason"]), stays, each["place"])
+
+    def test_every_drawn_room_has_one_roof(self):
+        covered = [room for row in house_drawers.roofs(self.world) for room in row["rooms"]]
+        self.assertEqual(len(covered), len(set(covered)))
+        self.assertEqual(set(covered), {str(room) for cluster in self.world.clusters.values() if house_drawers.drawn(cluster) for room in cluster["rooms"]})
+
+
+class HouseDrawersRules(unittest.TestCase):
+    def test_a_partly_planned_building_splits_by_room(self):
+        plain = {"smial": False, "house": {}}
+        world = type("World", (), {"rooms": {"1": {"text": "a kitchen . "}, "2": {"text": "a hall . "}}, "words": house_drawers.Baked.words})()
+        self.assertEqual(list(house_drawers.split(world, ["1", "2"], plain, "mannish", {"1"}, set())), [("kit_crown", ["1"]), ("roof_older", ["2"])])
+        self.assertEqual(list(house_drawers.split(world, ["1"], plain, "orcish", set(), set())), [("roof_stays", ["1"])])
+        self.assertEqual(list(house_drawers.split(world, ["1"], plain, "orcish", set(), {"1"})), [("roof_older", ["1"])])
+        self.assertEqual(list(house_drawers.split(world, ["1"], dict(plain, house={"model": "m"}), "mannish", set(), set())), [("roof_model", ["1"])])
+
+    def test_a_covered_cluster_draws_only_by_its_model(self):
+        plain = {"cells": [1, 2], "capped": [True, True], "roof": {"house": {}}}
+        self.assertFalse(house_drawers.drawn(plain))
+        self.assertTrue(house_drawers.drawn(dict(plain, capped=[True, False])))
+        self.assertTrue(house_drawers.drawn(dict(plain, roof={"house": {"model": "m"}})))
+
+    def test_a_known_room_never_comes_back_and_a_new_one_may(self):
+        record = {"map": "1-9 12", "rooms": {"roofs, old": "1-3", "roofs, stays": "5"}}
+        self.assertEqual(house_drawers.risen({"roofs, old": {"1", "3", "10"}}, record), {})
+        self.assertEqual(house_drawers.risen({"roofs, old": {"1", "4"}}, record), {"roofs, old": ["4"]})
+        self.assertEqual(house_drawers.risen({"roofs, old": {"5"}}, record), {"roofs, old": ["5"]})
+        self.assertEqual(house_drawers.risen({"roofs, stays": {"2", "5"}}, record), {})
+        self.assertEqual(house_drawers.risen({"ways in, old": {"12"}}, record), {"ways in, old": ["12"]})
+        self.assertEqual(house_drawers.spans({"3", "1", "2", "12"}), "1-3 12")
+
+
+def lower():
+    with open(RECORD, encoding="utf-8") as handle:
+        record = json.load(handle)
+    world = house_drawers.Baked()
+    now = house_drawers.rooms_on(house_drawers.census(world))
+    if house_drawers.risen(now, record):
+        raise SystemExit("risen, not written: %s" % house_drawers.risen(now, record))
+    record["map"] = house_drawers.spans(world.rooms)
+    record["rooms"] = {name: house_drawers.spans(rooms) for name, rooms in now.items()}
+    with open(RECORD, "w", encoding="utf-8") as handle:
+        handle.write(json.dumps(record, indent=1) + "\n")
+
+
+if __name__ == "__main__":
+    if "--lower-ratchet" in sys.argv:
+        lower()
+    else:
+        unittest.main()
