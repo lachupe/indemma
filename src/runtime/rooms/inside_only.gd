@@ -18,11 +18,15 @@ static func viewers(row: Dictionary, face: String, walled: PackedStringArray, ow
 		return own_house
 	return PackedStringArray() if WayObject.on_model(row, face) else walled
 
-static func tag(way: WayObject, rooms: PackedStringArray) -> void:
+static func tag(node: Node3D, rooms: PackedStringArray) -> void:
 	if rooms.is_empty():
 		return
-	way.set_meta(META, rooms)
-	way.add_to_group(LEAVES)
+	node.set_meta(META, rooms)
+	node.add_to_group(LEAVES)
+
+static func untag(node: Node3D) -> void:
+	node.remove_meta(META)
+	node.remove_from_group(LEAVES)
 
 static func roofed(catalogue: MapCatalogue, room: String) -> PackedStringArray:
 	var own: Array[String] = [room]
