@@ -207,9 +207,9 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 		heap_stones(view, leaf, bounds, stretch, rng)
 	var foot: Vector3 = Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
 	var whole: AABB = WayLid.leaf_bounds(leaf, Transform3D(Basis.from_scale(stretch), -foot * stretch))
-	var pivot: Vector3 = DoorwayOpenings.aside_hinge(size.x * 0.5, whole.position.z, whole.end.z)
+	var pivot: Vector3 = WayLid.aside_hinge(size.x * 0.5, whole.position.z, whole.end.z)
 	var offset: Transform3D = Transform3D(Basis(), Vector3(-pivot.x / stretch.x, ground / stretch.y, -pivot.z / stretch.z) - foot)
-	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, stretch, offset, DoorwayOpenings.ASIDE)
+	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, stretch, offset, WayLid.ASIDE)
 	var stones: Array[String] = NatureKit.present(NatureKit.BANK_ROCKS)
 	if stones.is_empty():
 		return

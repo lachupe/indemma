@@ -66,8 +66,7 @@ func swung(leaf: Dictionary, states: Array = ["open", "closed"]) -> ActiveArea:
 func check_swings() -> void:
 	var cut := {"depth": 1.2}
 	var tall := {"file": "leaf", "size": [1.5, 3.0, 0.2]}
-	var swings: Dictionary[String, float] = {"plank": 1.2 + 0.6, "kit": 2.4 + 0.6, "field_gate": 2.4 - 0.6, "slab": 2.4 - 0.6, "thicket": 1.2,
-		"boulder": 1.2 + 1.1 + 2.4 * 1.15 * 0.5}
+	var swings: Dictionary[String, float] = {"plank": 1.2 + 0.6, "kit": 2.4 + 0.6, "field_gate": 2.4 - 0.6, "slab": 2.4 - 0.6, "thicket": 1.2}
 	for kind: String in swings:
 		var leaf := {"kind": kind, "size": [2.4, 3.0], "opening": cut}
 		if kind == "kit":

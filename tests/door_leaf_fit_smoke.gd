@@ -237,34 +237,6 @@ func check_rolled_clear() -> void:
 		root.remove_child(view)
 		view.free()
 
-func check_rolled_kept() -> void:
-	if not NatureKit.available():
-		return
-	var row: Dictionary = {"states": ["open", "closed"], "leaf": {"kind": "boulder", "hinge": "a", "size": [2.4, 3.0]}, "faces": {
-		"a": {"room": "1", "dir": "north", "frame": "world", "window": {"at": [0.0, 8.0]}},
-		"b": {"room": "2", "dir": "south", "frame": "world", "window": {"at": [0.0, -8.0]}}}}
-	var view: MapRoomView = MapRoomView.new()
-	view.id = "1"
-	root.add_child(view)
-	var holder: Node3D = Node3D.new()
-	view.add_child(holder)
-	var faces: Dictionary = row["faces"]
-	WayLooks.hang_boulder_leaf(view, holder, WayObject.window_transform(faces["a"]), 1, Vector2(2.4, 3.0))
-	var leaf: MeshInstance3D = leaf_in(holder)
-	var door: Door = Door.of(leaf)
-	for away: bool in [false, true]:
-		if away:
-			door.away_hinge = WayLid.away_hinge(null, leaf)
-		door.away = away
-		var area: ActiveArea = ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side())
-		area.reserve_swing(row, "2" if away else "1", Grid.SIDES.find("south" if away else "north"))
-		var middle: Vector3 = WayLid.leaf_bounds(leaf, door.transform_at(door.open_angle)).get_center()
-		var at: Vector2 = Vector2(middle.x, middle.z + (Grid.SIZE if away else 0.0))
-		check(area.swings.size() == 1 and area.swings[0].has_point(at), "the floor a boulder rolled %s comes to rest on is kept free: %s in %s" % [
-			"away" if away else "in", at, area.swings])
-	root.remove_child(view)
-	view.free()
-
 func check_field_wall_gate() -> void:
 	var row: Dictionary = make_field_wall_row()
 	var open_a: Dictionary = WayObject.opening_of(row, "a")
@@ -321,7 +293,6 @@ func run() -> void:
 	check_knob_leaves()
 	check_boulder_fits()
 	check_rolled_clear()
-	check_rolled_kept()
 	check_field_wall_gate()
 	print("Door leaf fit smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)

@@ -88,7 +88,7 @@ func _want_room(catalogue: MapCatalogue, id: String) -> void:
 				instances += int(look == looks[0])
 				var key: String = "%s|%s" % [kind, look]
 				if not _wanted.has(key):
-					_wanted[key] = [kind, look, 0, named_model(spec, kind)]
+					_wanted[key] = [kind, look, 0, named_model(spec, kind, look)]
 
 func _bridge_look(catalogue: MapCatalogue, id: String, kind: String, said: String) -> String:
 	var look: String = PropLooks.bridge_look(catalogue, id, OverlayKeys.stable_key(catalogue, id), kind, said, {})
@@ -116,14 +116,13 @@ func _name_models(value: Variant) -> void:
 		for each: Variant in TypedRead.arr_of(value):
 			_name_models(each)
 
-static func named_model(spec: Dictionary, kind: String) -> String:
-	for entry: Variant in TypedRead.arr_of(spec.get("pieces", [])):
-		var piece: Dictionary = TypedRead.dict_of(entry)
-		if str(piece.get("procedural", "")) == kind:
-			return str(piece.get("model", ""))
-	return ""
+static func named_model(spec: Dictionary, kind: String, look: String) -> String:
+	return procedural_models(spec, look).get(kind, "")
 
 static func procedural_of(spec: Dictionary, appearance: String) -> Array[String]:
+	return procedural_models(spec, appearance).keys()
+
+static func procedural_models(spec: Dictionary, appearance: String) -> Dictionary[String, String]:
 	var swaps: Dictionary = TypedRead.dict_of(TypedRead.dict_of(spec.get("appearances", {})).get(appearance, {}))
 	var pieces: Array = TypedRead.arr_of(spec.get("pieces", []))
 	if swaps.get("pieces") is Array:
@@ -131,19 +130,15 @@ static func procedural_of(spec: Dictionary, appearance: String) -> Array[String]
 		swaps = {}
 	if swaps.get("add") is Array:
 		pieces = pieces + TypedRead.arr_of(swaps["add"])
-	var found: Array[String] = []
+	var found: Dictionary[String, String] = {}
+	if swaps.has("piece"):
+		return found
 	for entry: Variant in pieces:
 		if not entry is Dictionary:
 			continue
-		var given: Dictionary = entry
-		var piece: Dictionary = given.duplicate()
-		piece.merge(swaps, true)
-		if swaps.get("of") is Dictionary:
-			piece.merge(TypedRead.dict_of(TypedRead.dict_of(swaps["of"]).get(str(given.get("piece", "")), {})), true)
-		if swaps.has("piece"):
-			continue
-		if piece.has("procedural") and not str(piece["procedural"]) in found:
-			found.append(str(piece["procedural"]))
+		var piece: Dictionary = MapProps.swapped_piece(TypedRead.dict_of(entry), swaps)
+		if piece.has("procedural") and not found.has(str(piece["procedural"])):
+			found[str(piece["procedural"])] = str(piece.get("model", ""))
 	return found
 
 func said() -> String:

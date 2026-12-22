@@ -67,15 +67,10 @@ static func leaves(kind: String, width: float) -> int:
 const ROLLED: Array[String] = ["boulder", "heap"]
 const PARTED: Array[String] = ["thicket", "branches", "burrow", "inlay", "rockdoor"]
 const FAR_HUNG: Array[String] = ["field_gate", "palisade_gate", "slab", "furniture"]
-const ASIDE: float = PI / 2.0
+const BOULDER_ROLL: float = PI / 6.0
+const BOULDER_PIVOT: float = 1.0
 const BOULDER_LAP: float = 1.15
 const BOULDER_DEPTH: float = 2.2
-
-static func aside_hinge(gap_half: float, near: float, far: float) -> Vector3:
-	return Vector3(gap_half + (far - near) * 0.5, 0.0, (near + far) * 0.5)
-
-static func reach_beside(leaf: Dictionary) -> float:
-	return BOULDER_DEPTH if TypedRead.text(leaf, "kind") in ROLLED else 0.0
 
 static func reach_in(leaf: Dictionary) -> float:
 	var kind := TypedRead.text(leaf, "kind")
@@ -87,8 +82,8 @@ static func reach_in(leaf: Dictionary) -> float:
 		return 0.0
 	var face: float = TypedRead.num(TypedRead.dict(leaf, "opening"), "depth", 0.0) * 0.5
 	if kind in ROLLED:
-		var hinge: Vector3 = aside_hinge(opening.x * 0.5, -BOULDER_DEPTH * 0.5, BOULDER_DEPTH * 0.5)
-		return hinge.x + opening.x * BOULDER_LAP * 0.5
+		var far: float = opening.x * (0.5 + BOULDER_LAP * (BOULDER_PIVOT + 0.5))
+		return far * sin(BOULDER_ROLL) + BOULDER_DEPTH * 0.5 * cos(BOULDER_ROLL)
 	if kind in PARTED:
 		return opening.x * 0.5
 	if kind in FAR_HUNG:

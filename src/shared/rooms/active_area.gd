@@ -88,10 +88,8 @@ func reserve_swing(row: Dictionary, room: String, side: int) -> void:
 		var centre := Vector2(east, -north)
 		var normal := Vector2(SIDE_NORMALS[side].x, SIDE_NORMALS[side].z)
 		var tangent := normal.orthogonal()
-		var hung := TypedRead.dict(faces, TypedRead.text(leaf, "hinge"))
-		var hinge_side := tangent if hung.is_empty() or hung == face or hung.get("frame") != face.get("frame") else -tangent
-		var first := centre - hinge_side * width * 0.5
-		var last := centre + hinge_side * (width * 0.5 + DoorwayOpenings.reach_beside(leaf)) - normal * reach
+		var first := centre - tangent * width * 0.5
+		var last := centre + tangent * width * 0.5 - normal * reach
 		swings.append(Rect2(first, last - first).abs())
 
 func clears_swing(point: Vector3, radius: float) -> bool:
