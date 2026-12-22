@@ -56,3 +56,7 @@ Next action: tests, gate, hand-over
 ## Review 2026-12-22
 
 Fresh review: hold, five points; fixed in f5fc2b3806 on fix/slot-keys-1221: the guide's slot picture redrawn without fixed keys, the wrong settings page name, the key window lighting 1 to 6 that only answer with Alt, a test that had to fail. Findings: <storage>/topics/ux-review-1221/review-keys.md. Game tests queued, not run yet.
+
+## Merged with main 2026-12-22
+
+fix/slot-keys-1221 @ feff8d1d32: main merged (client language, new player guide). put() of the quick buttons takes values, then instead_of; the rescue offer's call and the test follow. Before the merge status_line, fight_keys and input_layer passed; input_routing only lacked its map argument. The merged tree is being tested, logs in <storage>/topics/ux-review-1221/tests-4/.
