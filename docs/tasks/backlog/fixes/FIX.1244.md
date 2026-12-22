@@ -13,6 +13,7 @@ deep_check: "quick_gate --landing + visual check"
 landed: "96a7a92e5fc3 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 51c4855c (Antigravity subagent)", "day": "2026-12-19", "sha": "96a7a92e5f", "verdict": "land", "check": ["curtain_wall_seat_smoke"], "source": "reviewer's own transcript, Antigravity session 51c4855c (verdict PASS); it judged the diff of 96a7a92e5f, compared line by line on 2026-12-22", "landed": "96a7a92e5fc3 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+requests: ["a9f18ae6f6a125cce9866e965a6e3684"]
 ---
 
 # FIX.1244 — Curtains hang in thin air inside the room, not on its wall (5616 The Hidden Passage)
@@ -72,3 +73,7 @@ A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabili
 ## Note 2026-12-22
 
 Reopened 2026-12-22: request camera in request a9f18ae6f6a125cce9866e965a6e3684 (<keep>/finds/remote/records), room 5616, camera pose 4852.68:30.61:497.74:336.6:57.1, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing 96a7a92e5fc3 2026-12-19. The review of 2026-12-22 and its named check stand.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests a9f18ae6f6a125cce9866e965a6e3684)
