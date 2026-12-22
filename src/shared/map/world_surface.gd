@@ -639,8 +639,8 @@ func owns(cell: Vector2i) -> bool:
 ## The fine grid and heights.json, where world.json names a "height_fine" and the files are there and fit the box; else
 ## `fine` stays null (and `fine_error` says why a named grid was left), so the game reads height.bin as before.
 ## The ledges the bake planned on its own land and notched into the grid (data/world/ledges.json, tools/world_bake.py): "a|b" (the two
-## rooms in order) -> the course, world units. The client draws these and plans no ledge of its own (GroundWays.between(),
-## fix10 round 4: a ledge planned again at load stood on land notched for another course). `ledges_shipped` says the file was read.
+## rooms in order) -> the course, world units. No way is drawn from these: a ledge's course is its way record's, planned on
+## the final land (bake/ways/ground_between.py, FIX.1305). `ledges_shipped` says the file was read.
 var ledges: Dictionary = {}
 var ledges_shipped: bool = false
 

@@ -113,7 +113,7 @@ class Climbs(unittest.TestCase):
         calls = []
 
         def made(laid, a, b, land, *rest):
-            calls.append((a, b, land, rest[-1]))
+            calls.append((a, b, land))
             return {"piece": "ledge", "course": list(WHOLE)}
         return calls, mock.patch.object(ground_between, "between", made)
 
@@ -123,11 +123,10 @@ class Climbs(unittest.TestCase):
         with patch:
             found = ledge_courses.climbs(laid, "1")
         self.assertEqual(len(found), 1)
-        a, b, land, pair = calls[0]
+        a, b, land = calls[0]
         self.assertEqual(a, (16.0, 2.0, -8.0))
         self.assertEqual(b, (16.0 + ledge_courses.ACROSS, 5.0, -8.0))
         self.assertFalse(land)
-        self.assertEqual(pair, "1|2")
 
     def test_a_climb_of_another_room_a_gentle_path_or_undrawn_paths_give_none(self):
         calls, patch = self.between()

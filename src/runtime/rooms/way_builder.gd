@@ -35,7 +35,7 @@ static func build_ground(view: MapRoomView, well: Node3D, direction: String, anc
 			GroundWayBuilder.build(land, points, piece, WayShape.local_faces(view.id, planned),
 				WayShape.width(), WayShape.local_points(catalogue.layout, view.id, planned.get("course", PackedVector3Array())),
 				GroundWayBuilder.rock_for(view, piece), stages, str(planned.get("look", "")), str(planned.get("look_by", "")),
-				view.kit_tint, rope_across)
+				view.kit_tint, rope_across, GroundWayBuilder.local_legs(catalogue.layout, view.id, planned))
 	return WayShape.point(anchor) + Vector3.UP * 0.35 + WayShape.exit_pivot(direction)
 
 static func build_room(view: MapRoomView, stairs: Node3D, direction: String, anchor: Dictionary) -> Vector3:

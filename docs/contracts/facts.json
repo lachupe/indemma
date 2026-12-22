@@ -1917,7 +1917,7 @@
   },
   {
    "id": "way.ground",
-   "sees": "a way over the ground between two rooms of the land: whether it is a ledge up the face or a ladder (its notch lost), its lanes and its stages, standing on the land the game loads",
+   "sees": "a way over the ground between two rooms of the land: whether it is a ledge up the face or a ladder (no whole course on the face), its lanes, a rock shelf against the face, the two legs walked to them over the land, and its stages, standing on the land the game loads",
    "stage": "8s ways seated on the final land",
    "owner": "bake/ways/seat_queue.py:seated",
    "record": "data/world/ways.json.gz (the ends over the ground, seated on the final land after the world bake: pieces way_ground_seat and way_height put by bake/ways/seat_pieces.py, release step 8s; exported by bake/ways/way_export.py)",
@@ -1928,7 +1928,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\bGroundLedges\\.(seated_whole|ledge_whole)\\(",
+     "pattern": "\\bGroundLedges\\.(against_face|ledge_whole|leg_walks|planned)\\(",
      "paths": [
       "src/**/*.gd",
       "tools/**/*.gd"
@@ -1945,7 +1945,7 @@
     "tests/test_way_records_contract.py"
    ],
    "drawn_check": "tests/float_smoke.gd",
-   "ticket": "FIX.987, FIX.533",
+   "ticket": "FIX.987, FIX.533, FIX.1305",
    "state": "settled"
   },
   {
@@ -3001,7 +3001,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\b(def|func) (ledge_whole|seated_whole)\\(",
+     "pattern": "\\b(def|func) ledge_whole\\(",
      "paths": [
       "bake/**/*.py",
       "bake/**/*.gd",

@@ -447,8 +447,8 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 
 ### 8s: the ways seated
 
-- **Does**: the same Python land layout as 6w, now on the final land with the cave shells (`cave_shell.bin`) and the shipped
-  ledges (`bake/ways/seat_pieces.py`); Python seats the ground ways and decides every way's heights.
+- **Does**: the same Python land layout as 6w, now on the final land with the cave shells (`cave_shell.bin`)
+  (`bake/ways/seat_pieces.py`); Python plans the ledges' courses there, seats the ground ways and decides every way's heights.
 - **Writes**: `seat.baked_*`, `way_ground_seat`, `way_height`, read by 8w.
 - **Trap**: `put()` refuses when the ways over the ground differ between the two lands (`bake/ways/seat_pieces.py:23`).
 
