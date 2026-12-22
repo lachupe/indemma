@@ -11,13 +11,13 @@ topic_plan: "self"
 fast_check: "tests/test_vocab_parity.py"
 deep_check: "tools/quick_gate.sh"
 landed: "cb297ac247ed 2026-12-22"
-review: {"reviewer": "fresh indemma-reviewer agent a7e034ce28f1ebe59", "model": "opus", "day": "2026-12-22", "sha": "4d94045b67", "verdict": "hold", "check": ["test_model_census.py", "test_room_key_stable.py", "scripts_compile_smoke"], "remaining": "delete tools/model_usage_merge.py and its ruff_baseline row; run the release tests, test_door_fit, test_project_audit and long_frames_smoke once", "source": "side-session note FEAT.718-review-2026-12-22.md", "landed": "cb297ac247ed 2026-12-22", "holders": ["fresh indemma-reviewer agent a7e034ce28f1ebe59"], "topic": {}, "recorded_by": "72ac41ca-b99c-4a1e-ab1d-e227e0e85303"}
-implementers: ["72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "Scripts", "Scripts sweep", "Tools sweep laptop", "mume-9e"]
 stage: "handed-over"
 branch: "fix/718-usage-merge-1222@9c78b588cac525b0a1798aa0427f41dc9111789f"
 worktree: "tools-sweep-718-587a29"
 stage_note: "Handed over without a green single gate, by the coordinator's freeze d0a9c3f67b93. The one gate run on this SHA had long_frames_smoke added and FAILED on that smoke alone (older red, FIX.1498); its 14 Python modules passed. The plain landing gate was not run: the package gate must be green."
 assignment: {"session": "72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "name": "Scripts", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "tools-sweep-718-587a29", "branch": "fix/718-usage-merge-1222@9c78b588cac525b0a1798aa0427f41dc9111789f", "started": "2026-12-22T16:13:09Z"}
+implementers: ["72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "Scripts", "Scripts sweep", "Tools sweep laptop", "mume-9e"]
+review: {"reviewer": "fresh indemma-reviewer agent a7e034ce28f1ebe59", "model": "opus", "day": "2026-12-22", "sha": "9c78b588cac5", "verdict": "land", "check": ["test_model_census.py", "test_room_key_stable.py", "scripts_compile_smoke"], "source": "FEAT.718-review-2026-12-22.md, rounds 1 to 3, in the shared notes folder", "held_by": ["fresh indemma-reviewer agent a7e034ce28f1ebe59"], "answers": "Same reviewer, round 3: the second copy is deleted, the release, door fit, census and audit tests are green; long_frames_smoke is red before FEAT.718 too and no longer blocks (FIX.1498). Condition: the package holding this SHA has a green landing gate.", "topic": {}, "recorded_by": "72ac41ca-b99c-4a1e-ab1d-e227e0e85303"}
 ---
 
 # FEAT.718 — Retire unused tools, join duplicate ones and remove finished proofs of concept
@@ -108,3 +108,16 @@ Searched this laptop's 4,066 Claude session logs (2026-09-04 to 2026-12-22) for 
 ## Repair and gate 2026-12-22
 
 Second review round (same reviewer): LAND for fix/718-usage-merge-1222 @ 9c78b588ca, which deletes the leftover tools/model_usage_merge.py. The four release tests, test_door_fit, test_model_census and test_project_audit are green on it on the test machine. long_frames_smoke is red on it and equally red on 9bb3d5e71c, the commit before this ticket's work, so this ticket did not cause it: FIX.1498. The landing gate counts as failed because that smoke was added to it by hand; the 14 Python modules passed. Next: after bake1300 has landed, the plain landing gate on 9c78b588ca, record the review, PLEASE LAND.
+
+## Independent review 2026-12-22 · 9c78b588cac5 · fresh indemma-reviewer agent a7e034ce28f1ebe59
+
+- reviewer: fresh indemma-reviewer agent a7e034ce28f1ebe59
+- model: opus
+- day: 2026-12-22
+- sha: 9c78b588cac5
+- verdict: land
+- check: test_model_census.py, test_room_key_stable.py, scripts_compile_smoke
+- source: FEAT.718-review-2026-12-22.md, rounds 1 to 3, in the shared notes folder
+- held_by: fresh indemma-reviewer agent a7e034ce28f1ebe59
+- answers: Same reviewer, round 3: the second copy is deleted, the release, door fit, census and audit tests are green; long_frames_smoke is red before FEAT.718 too and no longer blocks (FIX.1498). Condition: the package holding this SHA has a green landing gate.
+- recorded_by: 72ac41ca-b99c-4a1e-ab1d-e227e0e85303
