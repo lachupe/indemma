@@ -64,7 +64,6 @@ func run() -> void:
 	check(measured >= KINDS.size() * 2, "markers were measured in every kind of room: %d" % measured)
 	end_test(1 if failed else 0)
 
-## Up to PER_KIND rooms with one of `terrains`, drawn, mapped and no deathtrap, spread over the map's rooms by id.
 func rooms_of(terrains: Array) -> Array[String]:
 	var catalogue: MapCatalogue = app.catalogue
 	var all: Array = []
@@ -81,7 +80,6 @@ func rooms_of(terrains: Array) -> Array[String]:
 		picked.append(all[k])
 	return picked
 
-## Both markers' bases against the drawn ground under them; the count measured.
 func measure(kind: String, id: String) -> int:
 	var view: GroundItemsView = app.objects_view
 	var cache: Dictionary = {}
@@ -90,7 +88,6 @@ func measure(kind: String, id: String) -> int:
 	var count: int = 0
 	for marker: Node3D in [view.pile, view.herbs]:
 		var base: Vector3 = marker.global_position
-		# A cave's room: its shell is the floor drawn (FEAT.212), its TerrainSurface hidden.
 		var drawn: Dictionary = shell_floor(base, cache) if room != null and CaveRoomField.of(room) != null \
 			else Probe.drawn_ground(app, base, cache, solids)
 		var ground: float = float(drawn["height"])

@@ -88,8 +88,6 @@ var app: Node3D
 
 func _initialize() -> void: call_deferred("run")
 
-## The rooms of the world's ground storey settle_surface() stood off the baked land under them (their cell's mean), in
-## the map's order: those the land follows (LayoutLand.settled_heights()), but for the caves and tunnels it does not.
 static func settled_rooms(catalogue: MapCatalogue, surface: Object) -> Array[String]:
 	var found: Array[String] = []
 	var layout: MapLayout = catalogue.layout
@@ -121,7 +119,6 @@ func run() -> void:
 	var radius: int = int(argument("radius", "3"))
 	var strict: bool = argument("strict") == "1" # only with --strict
 	var whole: bool = argument("all") == "1" # only with --all
-	# The report's run (--all, --strict) measures every class; the default one those it asserts something of.
 	var report: bool = strict or whole
 	var checks: String = argument("checks", EVERY_CHECK if report else ASSERTED)
 	app = load("res://scenes/world.tscn").instantiate()
@@ -142,14 +139,11 @@ func run() -> void:
 		audit.watched[id] = PackedStringArray()
 	print("ground audit: the map loaded in %d s; checks %s, radius %d" % [(Time.get_ticks_msec() - started) / 1000, checks, radius])
 
-	# The rounds: the FIX rooms', then rooms spread over the map or every room.
 	var order: Array[String] = Audit.round_order(catalogue, maxi(1, 2 * radius - 1))
 	var centres: Array[String] = FIX_ROUNDS.duplicate()
 	if whole:
 		centres.append_array(order)
 	elif argument("settled") != "": # only with --settled
-		# Rounds round the rooms settle_surface() stood off the baked land, which the land follows (R.3 P1b): a river
-		# under its bridge and its course, a bank lifted, a town's plate.
 		var settled: Array[String] = settled_rooms(catalogue, app.world_surface)
 		var count: int = int(argument("settled")) if argument("settled") != "1" else 12
 		var step: int = maxi(1, settled.size() / maxi(count, 1))
@@ -165,7 +159,6 @@ func run() -> void:
 			if centres.size() >= FIX_ROUNDS.size() + count:
 				break
 			centres.append(order[k])
-	# Rounds round rooms named by hand, after the others: only with --rooms=7730,8349.
 	for id: String in argument("rooms").split(",", false):
 		if catalogue.room_table.has(id) and not centres.has(id):
 			centres.append(id)
@@ -189,8 +182,6 @@ func run() -> void:
 		print("ground audit: %d rounds, %d rooms measured in %.0f s (building and settling %.0f s, measuring %.0f s); %d rooms of the world to stand in" % [
 			audit.rounds, audit.rooms, (Time.get_ticks_msec() - rounds_started) / 1000.0, audit.build_msec / 1000.0,
 			audit.measure_msec / 1000.0, order.size()])
-	# T3 as it was, map-wide: a note of the report's, held to nothing here (tests/terrain_smoke.gd's
-	# check_review_terrain() holds T3). Only with --all, --strict or --checks.
 	if "b" in checks and (report or not argument("checks").is_empty()):
 		var t3: Dictionary = Audit.t3(app, true)
 		if not t3.is_empty():
@@ -198,8 +189,6 @@ func run() -> void:
 				"as relief_height() against land_between()): %d sides of %d rooms, %d open > 1; median %.2f, p90 %.2f, max %.2f; worst %s") % [
 				t3["sides"], t3["rooms"], t3["open"], t3["median"], t3["p90"], t3["max"], str((t3["worst"] as Array).slice(0, 5))])
 	if "k" in checks: # only with --all, --strict or --checks: k is reported, not asserted
-		# Rounds at the anchors of footprints drawn in the world (portals' and hidden spaces' outside the parent), FIX.36's
-		# two first: --footprints=N of them spread over the map (0: all), the footprint ground of each space measured once.
 		var k_started: int = Time.get_ticks_msec()
 		var anchors: Array[String] = []
 		var named: Array[StringName] = [space_holding(catalogue.layout, "mume:6226422"), space_holding(catalogue.layout, "mume:7647268")]
@@ -249,7 +238,6 @@ func run() -> void:
 		FiguresProbe.audit_figure_rows(audit, rows, kinds)
 		print("ground audit: figures in %.0f s" % ((Time.get_ticks_msec() - f_started) / 1000.0))
 
-	# The report.
 	var text: String = audit.markdown(TITLES)
 	print("\n" + text)
 	for id: String in audit.watched:
@@ -267,16 +255,8 @@ func run() -> void:
 			float(audit.skirt_triangles) / maxf(audit.rounds, 1), 100.0 * audit.skirt_triangles / maxf(audit.floor_triangles, 1),
 			float(audit.views_skirted) / maxf(audit.rounds, 1)])
 
-	# What holds today: the FIX rooms in their classes.
 	var values: Dictionary = audit.watched_values
-	# FIX.44 (the Orkish Camp's and Mountain Clearing's cave pieces reach their floors) is gone: the bake draws the cave's walls
-	# (FEAT.67), so the client builds no cave piece to measure; class a stays measured below through CLEAN_CHECKS.
 	if "e" in checks:
-		# Cut (step 2b): FIX.46 "A Road up a Mountain's faces stand at the land's scale up" (class e, Face, up and FaceLip,
-		# up). It held the cliff faces of a relief-scaled room of the world; the world's storey 0 is the grid's since
-		# step 2b: no face is drawn for those rooms, so the class has nothing to measure (the road's values are all 0.0,
-		# no "Face, up" entry). The faces return with the bake's bands and cliffs (step 3/4); class e is still measured
-		# and its faults are held below through CLEAN_CHECKS where listed.
 		print("FIX.46 in class e: %s" % (values.get(ROAD_UP, {}) as Dictionary).get("e", {}))
 	if "f" in checks:
 		var creek: Dictionary = (values.get(CREEK, {}) as Dictionary).get("f", {})

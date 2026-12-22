@@ -31,7 +31,6 @@ func panel_is(id: String, how: String) -> void:
 		% [how, name, id, info.title.text, info.room_id_copied()])
 	check(info._description_words == words, "%s: the panel keeps %s's own words, not another room's: '%s'"
 		% [how, id, info._description_words.left(60)])
-	# The flow's text: all the words, MUME's lines joined into paragraphs (FIX.625).
 	var shown: String = info.description.text
 	check(info.description.visible and shown == InfoBar.reflow(words), "%s: the shown description is %s's own: '%s'" % [how, id, shown.left(60)])
 	var exits: Array = []

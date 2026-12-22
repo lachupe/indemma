@@ -69,15 +69,12 @@ func run() -> void:
 	both(map, "3", "east", "4")
 	both(map, "1", "north", "5", ["DOOR"], ["HIDDEN"])
 	link(map, "3", "south", "6")
-	# A way up from 2 and a way down from 0; a guild in 5 and a shop in 2.
 	add_room(map, "8", Vector3i(2, 0, 1))
 	add_room(map, "9", Vector3i(0, 0, -1))
 	link(map, "2", "up", "8")
 	link(map, "0", "down", "9")
 	map.room_table.set_field("5", "mobflag", ["GUILD"])
 	map.room_table.set_field("2", "mobflag", ["SHOP"])
-	# Three named spaces: a hall of two rooms, a place with a long name north of it, and a hut whose
-	# name would lie across both.
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"hall": {"name": "The Hall", "rooms": ["3", "4"], "front": "1 south", "origin": "hand"},
 		"a_long": {"name": "The Long Gallery of the Very Far North", "rooms": ["5"], "front": "1 north", "origin": "hand"},
@@ -87,7 +84,6 @@ func run() -> void:
 	var minimap := Minimap.new()
 	minimap.size = Vector2(170.0, 170.0)
 	root.add_child(minimap)
-	# FEAT.137 P5: one registry place, a tier-1 name at room 1, where the hut's name (a tier-4 one) would lie across it.
 	var registry := LandmarkRegistry.new([{"id": "LM.gate", "name": "Gate Place", "tier": 1, "kind": "settlement", "rooms": ["1"],
 		"facts": [{"kind": "label", "at": {"room": "1"}}]}])
 	minimap.show_map(map, null, StartupWatch.place_candidates(map, registry))
@@ -113,7 +109,6 @@ func run() -> void:
 	var box1: Rect2 = minimap.square("1")
 	var box2: Rect2 = minimap.square("2")
 	var box3: Rect2 = minimap.square("3")
-	# Screen y grows downwards, so a room's north side is the top of its square.
 	check(count(lines["walls"], box0.position, box0.position + Vector2(0, step)) == 1, "a wall on 0's west side")
 	check(count(lines["walls"], box0.position, box0.position + Vector2(step, 0)) == 1, "and on its north side")
 	check(count(lines["walls"], box0.end - Vector2(step, 0), box0.end) == 1,
@@ -662,10 +657,6 @@ func behind_checks(minimap: Minimap) -> void:
 	check(minimap.pan.is_equal_approx(Vector2(10.0, 1.0)), "on z 0 a drag reaches the level's rooms, as before: %s" % minimap.pan)
 	minimap.recentre()
 
-## The case reported: at Above a Mine Entrance (744), MMapper's z 1 over the Blue Mountains' mine,
-## the minimap drew the two rooms of z 1 there and nothing else. The main floor round it is drawn
-## behind it now; a right click on one of its rooms picks that room, on 744 744; and a drag goes
-## past where z 1's rooms stop.
 func mine_checks(path: String) -> void:
 	var laid: BakedMapLoad.Loaded = open_baked_map(path)
 	if not laid.error.is_empty():
@@ -710,7 +701,6 @@ func mine_checks(path: String) -> void:
 	var below: String = minimap.drawn(Vector3i(near.x, near.y, 0))
 	check(minimap.room_at(cell_point(minimap, near)) == below and world.coordinate(below).z == 0,
 		"and one on a room of z 0 behind it, for that room: %s at %s" % [below, near])
-	# z 1's rooms stand as far north as y -50 and as far west as x 33 (744 is at 36, -51); z 0's go on.
 	var extent: Dictionary[int, Rect2i] = minimap.source.extents(minimap.source.shown)
 	var level: Rect2i = extent[1]
 	minimap.set_pan(Vector2(-100.0, 100.0))

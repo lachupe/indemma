@@ -27,8 +27,6 @@ static func one_frame(ops: GeometryOps, group: Array[String], sel: EditSelection
 			return GeometryOps.refused(&"not_in_frame", "%s is in an open space, which the rule for a perch and its foot lays out." % ops.label_of([room]), [room], sel)
 	return null
 
-## The side of `a` whose way across leads to `b`, or else the side `b`'s way across into `a` leaves by, opposite; -1
-## where no way across joins them.
 static func side_between(ops: GeometryOps, a: String, b: String) -> int:
 	for direction: String in MapLayout.HORIZONTAL:
 		if b in ops.catalogue.room_table.leads(a, direction):

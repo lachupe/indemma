@@ -74,16 +74,11 @@ func note_visit(id: String, from: String, walk: bool = false) -> void:
 	elif walk:
 		ports.session.knowledge().record_visit(ports.map.catalogue(), id, "offline")
 
-## A room MMapper has the body in: a live visit when the Room.Info before it named that room, which
-## is used up either way, since a Room.Info tells of the one arrival it came with. A room the map
-## knows no MUME id for is taken on the step into it by a way the map knows, and keeps the id.
 func note_live_visit(id: String, from: String) -> void:
 	var said: String = _room_info_pending
 	_room_info_pending = ""
 	if said.is_empty() or not ports.session.link.is_open() or ports.session.mume_upstream() != "connected":
 		return
-	# Only the profile's own character discovers anything: another one's Room.Info, or one heard before
-	# MUME said who is playing, is no evidence for this profile.
 	if not discovery_character_matches():
 		return
 	var server: String = ports.map.catalogue().room_table.server_of(id)
@@ -91,13 +86,9 @@ func note_live_visit(id: String, from: String) -> void:
 	if server != said and not stepped:
 		return
 	ports.session.knowledge().record_visit(ports.map.catalogue(), id, "live", -1, _room_info_arrival, said if stepped else "")
-	# Discovered before the room is drawn (confirm_room() calls this first), so the window builds it.
 	if DiscoveryPolicy.of(ports.map.catalogue()).visit(id):
 		queue_discovery_refresh([id])
-	# Its Zone found: said by the Zone found notice the first time, in Discovery mode (FEAT.6, decision 9).
 	zones.room_entered(ports.map.catalogue(), ports.session.knowledge(), id, discovery_enabled())
-	# A step through a secret door finds it: a crossing only one way of the room left leads by, which a
-	# room merely beside it, or reached another way, does not make.
 	if ports.map.catalogue().room_table.has(from) and from != id:
 		var ways: Array[String] = []
 		for direction: String in ports.map.catalogue().room_table.exits(from):
@@ -116,8 +107,6 @@ func note_exit_used(id: String, direction: String) -> void:
 			and ports.map.window().view_of(id) != null:
 		ports.map.window().rebuild_rooms([id])
 
-## MUME's own word on where the character stands: GMCP Room.Info, as MMapper relays it. One naming
-## another room than the last is an arrival, waiting for the position MMapper publishes after it.
 func note_room_info(payload: Variant) -> void:
 	var fields: Dictionary = payload if payload is Dictionary else {}
 	var raw: Variant = fields.get("id")
@@ -125,22 +114,15 @@ func note_room_info(payload: Variant) -> void:
 	_discovery_info = fields.duplicate(true)
 	_discovery_room = said
 	if said.is_empty():
-		# A room entered in the dark or in fog comes without an id, and nothing is counted from it
-		# yet; the room after it is an arrival all the same.
 		_room_info_id = "dark"
 		_room_info_pending = ""
 		return
 	if said == _room_info_id:
-		# The same room again -- a look, or a door opened or shut in it: what it shows open is evidence.
 		learn_discovery_exits(fields.get("exits", {}))
-		# A room the body stands in and the profile has not recorded -- its first Room.Info went unpaired --
-		# is paired now, below, as a first word of where the character stands.
 		if ports.map.catalogue() == null or DiscoveryPolicy.of(ports.map.catalogue()).visited.has(ports.body_view.body_room): return
 	_room_info_arrival = not _room_info_id.is_empty() and said != _room_info_id
 	_room_info_id = said
 	_room_info_pending = said
-	# Should the position ever come first, the body already stands in the room this names, and the
-	# pair is made now.
 	if ports.body_view.body_confirmed and ports.map.catalogue() != null and ports.map.catalogue().room_table.has(ports.body_view.body_room) \
 			and ports.map.catalogue().room_table.server_of(ports.body_view.body_room) == said:
 		note_visit(ports.body_view.body_room, ports.body_view.body_room)
@@ -278,7 +260,6 @@ func toggle_discovery() -> void:
 	refresh_discovery(true)
 	ports.ui.tell("Discovery mode on." if discovery_enabled() else "Discovery mode off. Discoveries are still recorded.")
 
-## Whether MUME last said the door this way out of a room is open: known only for the body's room.
 func discovery_door_open(id: String, direction: String) -> bool:
 	var doors: Object = ports.session.readers.doors
 	return doors != null and TypedRead.flag_of(doors.call("is_open", ports.map.catalogue().room_table.server_of(id), direction))
@@ -411,10 +392,6 @@ func refresh_sight() -> void:
 	ports.map.window().refresh(ports.body_view.current)
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ports.body_view.current)
 
-## With Discovery mode just turned on, the view leaves a room not discovered: for the body, where
-## MMapper has placed it, else, with no session, for the room discovered last, where the body goes as
-## a relocation, which records nothing. With neither, the land is shown until MUME says where the
-## character stands.
 func settle_discovery_view() -> void:
 	if not DiscoveryPolicy.of(ports.map.catalogue()).enabled or ports.map.catalogue().mapped(ports.body_view.current):
 		return
@@ -425,7 +402,6 @@ func settle_discovery_view() -> void:
 	var latest: String = latest_discovered()
 	if not latest.is_empty() and not ports.session.link.is_open():
 		navigator.confirm_room(latest, true)
-		# The orbit mode shown, at the tilt and zoom the profile left it at (FEAT.291).
 		camera_controller.set_view_mode(camera_controller.orbit_mode())
 
 ## The room the profile's character entered last, by MUME's word, that this map has; "" for none.
@@ -445,9 +421,6 @@ func latest_discovered() -> String:
 			when = TypedRead.int_of(record, "last")
 	return best
 
-## A secret door found, by `evidence`: seen open ("observed-open") or walked through ("traversed"). The
-## same door from the room beyond is found with it where the two ways are one another's, one room each
-## way. Whether anything was new.
 func learn_discovery_secret(id: String, direction: String, evidence: String, crossed_to: String = "") -> bool:
 	if ports.session.knowledge() == null:
 		return false
@@ -475,12 +448,6 @@ func learn_discovery_secret(id: String, direction: String, evidence: String, cro
 		queue_discovery_refresh([], changed)
 	return learned
 
-## A search found the hidden exit `direction` of the room the body stands in: found, though it is still
-## shut ("searched"). Called by whoever hears MUME say so; nothing does yet. MUME's line for a search
-## that finds an exit is a server line, to be read in MMapper and sent as a package (docs/current/hud-and-input.md,
-## "Discovery mode"), and the user's logs hold no successful one to read it from. Under the same conditions
-## as a door seen open: MUME attached, the body confirmed in the room, the profile's own character.
-## Whether anything was new.
 func learn_discovery_search(direction: String) -> bool:
 	if ports.map.catalogue() == null or ports.session.knowledge() == null or ports.session.mume_upstream() != "connected" \
 			or not ports.session.link.is_open() or not discovery_character_matches():
@@ -493,13 +460,6 @@ func learn_discovery_search(direction: String) -> bool:
 		ports.ui.update_room_details()
 	return learned
 
-## The exits MUME lists for the body's room, from a Room.Info or a Room.UpdateExits: a secret door among
-## them has been found when MUME shows it open ("observed-open"), or lists it shut without its "hidden" flag
-## ("listed"): MUME left the Crown of Arnor Inn's hidden south door out of its Room.Info in the live test of
-## 2026-10-03, while the Guild of Warriors' massiveoakdoor, hidden on the map, came listed and shut with no flag
-## but "closed", and the room panel left it out although the door row offered it (FIX.39). One MUME lists as hidden
-## is found only when seen open or searched. Only for the room MUME last named, with the
-## body confirmed in it, and only for the profile's own character while MUME is there.
 func learn_discovery_exits(raw: Variant, confirmed: String = "") -> void:
 	if not raw is Dictionary or ports.map.catalogue() == null or ports.session.knowledge() == null \
 			or ports.session.mume_upstream() != "connected" or not ports.session.link.is_open() or not discovery_character_matches():
@@ -513,8 +473,6 @@ func learn_discovery_exits(raw: Variant, confirmed: String = "") -> void:
 	for way: String in raw:
 		var direction: String = DoorStateScript.direction_of(way)
 		var entry: Variant = raw[way]
-		# Listed open: found. Listed shut without MUME's "hidden" flag: a door the game shows openly, found too. One MUME
-		# still flags hidden waits for being seen open or searched. `false` is an exit gone.
 		if direction.is_empty() or not entry is Dictionary:
 			continue
 		var entry_dict: Dictionary = entry

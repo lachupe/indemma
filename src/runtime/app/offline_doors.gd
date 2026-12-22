@@ -78,7 +78,6 @@ func server_of(id: String) -> String:
 static func package_id(key: String) -> Variant:
 	return int(key) if key.is_valid_int() else key
 
-## The door on a way out of a room as the map has it and the character can know it: {name, locked}, or {} for none.
 func door_at(id: String, direction: String) -> Dictionary:
 	var map: MapCatalogue = ports.map.catalogue()
 	if map == null or not map.room_table.has(id):
@@ -95,8 +94,6 @@ static func word_of(door: Dictionary) -> String:
 
 # -- Arriving: what MUME says of the room --
 
-## The body stands in room `id`: DoorState is told the room as MUME's Room.Info does (every way out, a door shut unless
-## it was opened), and the doors that are locked as MMapper.Room.Door does.
 func arrive(id: String) -> void:
 	var state: DoorStateScript = doors()
 	var map: MapCatalogue = ports.map.catalogue()
@@ -188,7 +185,6 @@ func find_by_name(id: String, word: String) -> String:
 static func names_door(door: Dictionary, word: String) -> bool:
 	return word == "exit" or word == word_of(door)
 
-## The door is opened or shut: remembered for both sides of the wall, and DoorState told as MUME's Room.UpdateExits tells it.
 func set_open(id: String, direction: String, value: bool) -> void:
 	var map: MapCatalogue = ports.map.catalogue()
 	remember(server_of(id), direction, value)

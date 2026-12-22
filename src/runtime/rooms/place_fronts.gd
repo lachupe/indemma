@@ -27,7 +27,6 @@ static func look_at(catalogue: MapCatalogue, edge: EdgeWay, id: String, side: in
 		return ""
 	return str(edge.portal.get("front", ""))
 
-## The record of the space whose main way is side `side` of room `id`, {} for none or one that wants no front (wants()).
 static func space_across(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	if catalogue == null or catalogue.layout == null:
 		return {}

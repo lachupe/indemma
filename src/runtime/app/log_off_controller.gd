@@ -57,7 +57,6 @@ func trade_state() -> TradeState:
 func can_log_off() -> bool:
 	return ports.sink().driving() and ports.session.mume_upstream() == "connected" and ports.session.game_away().is_empty()
 
-## Whether the body stands at an inn: the room's RENT flag, or an innkeeper here.
 func at_inn() -> bool:
 	if inn_override is bool:
 		return inn_override

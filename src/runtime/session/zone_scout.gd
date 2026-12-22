@@ -373,7 +373,6 @@ func say_room() -> void:
 	else:
 		notice.emit("scouting: %s, still to look: %s. %s" % [rooms[here]["name"], ", ".join(left), short_progress()])
 
-## The zone's rooms in the map, read at each start: MUME's server id to the room's name.
 func index_zone() -> void:
 	_zone_rooms.clear()
 	var catalogue: MapCatalogue = _catalogue.call() if _catalogue.is_valid() else null

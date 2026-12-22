@@ -136,8 +136,6 @@ func hut_in(id: String) -> Node3D:
 			return child as Node3D
 	return null
 
-## Over the shipped layers: no hut in an elven region, none on a side whose way out leads into a hut, each with the
-## readings' evidence.
 func check_real_map(map_path: String) -> void:
 	var opened: BakedMapLoad.Loaded = open_baked_map(map_path)
 	if not opened.error.is_empty():

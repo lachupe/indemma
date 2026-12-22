@@ -96,11 +96,6 @@ const BRIDGE_KINDS: Array[String] = ["bridge", "bridge_cross"]
 # "a slender stone bridge" from the trail beside it.
 # (the list: data/vocab/room_words.json, "prop_looks.OWN_WOOD")
 
-## The look of the bridge in room `id` as the rooms it leads to name it, "" where none does (a wooden deck): "The
-## gorge narrows to the east where a sturdy stone bridge passes over it", the Redhorn Pass (15264) of the Bridge in
-## the Pass (15265), whose own words name no material and which was drawn of planks (TODO FIX.84). The rooms across
-## its exits along the ground, in the order of the sides; the first that names a material decides. Not where its own
-## words speak of wood (OWN_WOOD).
 static func banks_look(catalogue: MapCatalogue, id: String) -> String:
 	if WordLists.rx("prop_looks.OWN_WOOD").search(BakedRooms.word(catalogue, id, "text")) != null:
 		return ""
@@ -200,10 +195,6 @@ static func bridge_room(key: String) -> Dictionary:
 # natural bridge". A fallen trunk is no such thing (it is a log, whose build is its own).
 # (the list: data/vocab/room_words.json, "prop_looks.NATURAL_BRIDGE")
 
-## Whether the bridge of room `id` is a natural span of rock by its words, its own or those of the rooms it leads to along the
-## ground or up and down: 8088 A Sloping Bridge, whose own words are silent, and 8207 under it ("a large block of granite that
-## has been sloughed off by the mountain -- it forms a natural bridge crossing the shallow gorge"). The model follows the
-## reading: this reading is natural, so no deck with rails.
 static func natural_bridge(catalogue: MapCatalogue, id: String) -> bool:
 	var pattern: RegEx = WordLists.rx("prop_looks.NATURAL_BRIDGE")
 	var not_rock: RegEx = WordLists.rx("prop_looks.NOT_ROCK_BRIDGE")
@@ -229,9 +220,6 @@ static func culture_appearance(spec: Dictionary, said: String, culture: String) 
 		return culture
 	return said
 
-## The look of a kind with `facets` in the room: faceted() of the room's own words (its description and what the map
-## lists in it), its culture (MapRoomView.culture: the readings' builder, else its area's or its region's people) and
-## the state of the place (the readings' `materials.state`), by the room's stable key.
 static func facet_appearance(spec: Dictionary, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, key: String) -> String:
 	var text: String = ""
 	var state: String = ""

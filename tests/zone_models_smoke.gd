@@ -252,7 +252,6 @@ func check_seed_tool() -> void:
 		and int(made["marks_used"]) == 1 and int(made["seen_rooms_used"]) == 1 and int(made["mobs_placed"]) == 3,
 		"the seed says what it was made from (%s)" % str(made))
 	check("the Balrog" in asked and not "The Balrog" in asked, "a name is resolved with its article in lower case")
-	# What the tool writes is what the store reads.
 	var seed_path: String = folder.path_join("seed.json")
 	AtomicFile.write_text(seed_path, JsonFile.text(data))
 	var store := ZoneModels.new()

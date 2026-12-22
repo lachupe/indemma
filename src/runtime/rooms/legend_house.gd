@@ -17,15 +17,11 @@ extends RefCounted
 ## The node's name, which the tests look for.
 const NODE: String = "LegendHouse"
 
-## Builds the house under `root` (its LocalSpaceRoot, whose transform stands at the footprint's middle): the walls in a
-## child laid along the parent frame's axes, the lid beside it, a child of the root so that it reads the window's map and
-## overlay (MapRoof.build()). Returns the walls' node.
 static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary) -> Node3D:
 	var house := Node3D.new()
 	house.name = NODE
 	house.set_meta("origin", "legend_house")
 	house.set_meta("evidence", "the house of the legend's home %s, the town's roofed house" % str(record.get("id", "")))
-	# Along the parent frame's axes, whatever way the footprint faces: the root's turn taken back out.
 	var unturn := Transform3D(root.transform.basis.orthonormalized().inverse(), Vector3.ZERO)
 	house.transform = unturn
 	root.add_child(house)
@@ -39,7 +35,6 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 	var colours: Array = Palette.for_room(street)
 	var tint: Color = colours[0]
 	var saturation: float = float(colours[1])
-	# The house's side towards the street, where the street's doorway stands.
 	var door_side: int = (SpaceSchema.front_side(record) + 2) % 4
 	var roof := MapRoof.new()
 	roof.transform = unturn
@@ -47,16 +42,10 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 	roof.map_overlay = overlay
 	root.add_child(roof)
 	var light: Color = tint.lerp(Color.WHITE, 0.35)
-	# Its covering chosen by the street it stands on (MapRoof.choose_covering(): the culture and the area of its anchor), as
-	# the town's own houses' are: the home's rooms are a frame of their own, whose rooms no region's culture reaches. The
-	# builders found above ride along as the cluster's `culture`: Rivendell's streets have no area for the anchor's culture
-	# to be read from, and its houses wear the elven lid.
 	roof.build({"rooms": [entrance], "cells": [Vector3i.ZERO], "anchor": front if not front.is_empty() else entrance, "ridge_x": door_side % 2 == 1,
 		"culture": culture, "roof": baked.get("roof", {}),
 		"capped": [false], "eaves": [[true, true, true, true]]}, {"tint": tint, "saturation": saturation,
 		"roof": Color(0.63, 0.47, 0.33) * light, "gable": Color(0.58, 0.53, 0.45) * light})
-	# A whole house model over the home (MapRoof.build_turf_model(): a hand's `house_model`, a Shire hobbit-house) is the house:
-	# no ring of kit walls round it. The user, 2026-11-16 (MAPEDIT.875, 878): "house 1n sealed with walls, though its a model".
 	var modelled: bool = roof.has_meta("turf_model")
 	for side: int in range(0 if modelled else 4):
 		var offset: Vector3i = Grid.OFFSETS[side]
@@ -80,7 +69,6 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 				WallKits.tint_of(CaveKit.kit_of(mesh)) if own else tint, 1.0 if own else saturation)
 			node.set_meta("opaque_material", node.material_override)
 			house.add_child(node)
-	# Without the pack: the closed building's plain walls, as a vacated cell's (MapWindow.build_mass()).
 	if house.get_child_count() == 0 and not modelled:
 		var walls := MeshInstance3D.new()
 		walls.name = "Walls"

@@ -122,9 +122,6 @@ func route_arrived(id: String) -> void:
 		RouteWalk.AWAY:
 			ports.ui.flash("Walk stopped: %s." % RouteWalk.AWAY)
 
-## The explorer's own move: a step with no session attached, or a room chosen from the search,
-## the room menu or the Exits menu. With a session attached it is not where MUME has the player,
-## so the body becomes a spirit there until MMapper next reports a position.
 func request_room(id: String, relocate: bool = false) -> bool:
 	if ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(id): return false
 	if not ports.map.catalogue().mapped(id):
@@ -138,8 +135,6 @@ func request_room(id: String, relocate: bool = false) -> bool:
 		session_controller.update_body_look()
 	return confirm_room(id, relocate)
 
-## The room a word given to #goto names in this map: MMapper's room id, `mume:<server id>`, `mm:<MMapper id>`, or the
-## profile's `local:<map id>`; "" where it names none.
 func room_of_reference(word: String) -> String:
 	var map: MapCatalogue = ports.map.catalogue()
 	if map == null or word.is_empty():
@@ -154,15 +149,6 @@ func room_of_reference(word: String) -> String:
 		return found if not found.is_empty() else resolve_reference(word)
 	return ""
 
-## `#goto ID` (was mgoto, 2026-10-04, to walk a list of rooms by id, FIX.48; FEAT.364): the explorer goes to
-## that room as the search and the room menu send it (request_room(), a relocation that cuts). ID is MMapper's
-## room id as the export has it (`<room id="117621">`), or a key the overlay stores rooms by: `mume:<server id>`,
-## `mm:<MMapper id>`. With a character in the game the body goes as a spirit, as from the
-## search, and nothing is sent to MUME: the view only, which the line says.
-##
-## Runs `#goto ID` and says, in one line for the command line, what it did: "#goto 117621: Wide Brick Alleyway
-## (Bree)", or why not ("#goto: no room 999999"). A room not discovered (Discovery mode) is not named, and a
-## deathtrap is not entered, as request_room() has it. A ghost out comes back first, so that the view goes too.
 func goto_command(args: String) -> String:
 	var words: PackedStringArray = args.strip_edges().split(" ", false)
 	if words.is_empty():
@@ -291,11 +277,6 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 ## How long the map camera takes to glide to a room jumped to (glides()), whatever the distance.
 const JUMP_GLIDE_SECONDS: float = 0.5
 
-## Whether the map camera glides to the room the body has gone to without walking, rather than cutting
-## there: where it went by a way of the map -- one drawn as an arrow (ExitLines.jump()), or a fall, a special
-## or random way -- to a room of the frame drawn. A relocation still cuts: `relocate` (the search, the room
-## menu), the first placement, a room of another frame, and a move no way of the map explains, such as a
-## teleport, a portal or MMapper's `_map goto`, which may land anywhere on the map.
 func glides(from: String, to: String, relocate: bool) -> bool:
 	if relocate or ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(from) or not ports.map.catalogue().room_table.has(to):
 		return false
@@ -360,7 +341,6 @@ func view_room(id: String, relocate: bool) -> void:
 	ports.ui.update_room_details()
 	FrameBudget.end()
 
-## The overlay's name for a room, which is what the mob database records where it met something.
 func room_key(id: String) -> String:
 	var server: String = ports.map.catalogue().room_table.server_of(id)
 	return RoomKey.memory(server, id)
@@ -479,8 +459,6 @@ func move_key(direction: String, ghostly: bool) -> void:
 	else:
 		ports.ui.flash("Another client drives this session. Hold Alt to look around as a ghost.")
 
-## One step of a ghost sent ahead from the body. The first step lets it out of the body; the
-## view goes with it, and the body, the crowd and whatever MMapper reports stay where they are.
 func ghost_step(direction: String) -> void:
 	var target: String = step_target(ports.body_view.current, direction)
 	if target.is_empty():
@@ -505,18 +483,14 @@ func ghost_step(direction: String) -> void:
 	walker.walk_into(ports.body.ghost, from, target, GHOST_STEP_SECONDS)
 	walker.body_water(ports.body.ghost, target, GHOST_STEP_SECONDS if walk else 0.0)
 	if way == "enter" or way == "leave":
-		# Into or out of a local space the ghost's view is cut, as the body's is.
 		ports.body.travel_zoom.reset()
 		ports.body.rig.follow(ports.body.ghost, true)
 	elif walk:
 		ports.body.travel_zoom.stepped(Time.get_ticks_msec())
 	elif glides(from, target, false):
-		# A jump by a way drawn as an arrow glides the camera there, as the body's does (confirm_room()): the follow's
-		# own ease took it there fast and far off at first, and slowly at the end.
 		calm_pace()
 		ports.body.rig.glide(ports.body.ghost, JUMP_GLIDE_SECONDS)
 	else:
-		# Into another frame: cut, as the body's.
 		ports.body.travel_zoom.reset()
 		ports.body.rig.follow(ports.body.ghost, true)
 	ports.ui.tell("Ghost at %s. Let go of Alt to return." % ports.map.catalogue().room_table.name_of(target))

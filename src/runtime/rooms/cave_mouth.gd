@@ -32,10 +32,6 @@ const BANK_ARROW: float = 2.4
 ## The sides of a way, in Grid.OFFSETS' order.
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 
-## The baked `mouth` of the way into the cave `record` (the edge's portal, FEAT.224): "" where the bake set none or the edge is unbaked;
-## a raising mouth the land stage laid as a small hill is a hump (laid_value()); a way up out of a river at its bank side (BankMouth.way_of():
-## the bake's `banks` row, no edge on that side) a bank where the land stage seated its pocket in the bank (bake/planes/mouth_land.py
-## up_bank_mouths(), FIX.645), else none (the rock at the water, BankMouth.build()).
 static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> String:
 	if catalogue == null:
 		return ""
@@ -159,8 +155,6 @@ static func look_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 		found["clear"] = town_across(catalogue, way)
 	return found
 
-## Whether a town's or a village's footprint lies across the side `way` leaves its room by (104383 S into the Grey Havens: the rock stood
-## on the town's roofs): its mouth keeps its back on the side line (CLEAR), clear of the roofs. Where it stands, never what it is.
 static func town_across(catalogue: MapCatalogue, way: Dictionary) -> bool:
 	var room: String = str(way.get("room", ""))
 	var side: int = SIDES.find(str(way.get("dir", "")))

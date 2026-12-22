@@ -46,7 +46,6 @@ func run() -> void:
 		if is_nan(level):
 			continue
 		rooms += 1
-		# A pier that is a room of water (water.json `decks`, FIX.481): the game stands it on its planks, over its water, not in it.
 		if app.world_surface.water_decks.has(id):
 			var deck: float = float(app.world_surface.water_decks[id])
 			if absf(layout.ground.room_floor(id) - deck) > TOLERANCE or deck <= level:

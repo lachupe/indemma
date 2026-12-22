@@ -810,7 +810,6 @@ func settle_scene() -> void:
 			or app.world_terrain.progress().y > 0
 		quiet = 0 if busy else quiet + 1
 
-## Up to a place from `approach` steps out, in, and `inside` steps round it.
 func visit(space: StringName, approach: int, inside: int) -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
@@ -851,7 +850,6 @@ func step(id: String) -> void:
 	for index: int in range(PACE):
 		await process_frame
 
-## The rooms from `anchor` outwards through the world, `steps` of them, each a step from the one before.
 func way_out(anchor: String, steps: int, space: StringName) -> Array[String]:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout

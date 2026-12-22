@@ -52,7 +52,6 @@ func preparation_source() -> MinimapSource:
 func copy_for_grid(map: MapCatalogue, visual: MapOverlay) -> MinimapSource:
 	return MinimapSource.new(map, visual)
 
-## Whether the minimap has room `id`.
 func has(id: String) -> bool:
 	return _seed != null and not id.is_empty() and _seed.room_table.has(id)
 
@@ -60,12 +59,9 @@ func has(id: String) -> bool:
 func cell(id: String) -> Vector3i:
 	return _seed.coordinate(id)
 
-## The rooms standing in `at`, in the map's order; none for an empty cell.
 func rooms_at(at: Vector3i) -> Array:
 	return _seed.room_table.rooms_at(at)
 
-## Per level, the rectangle of cells its rooms stand in: only the rooms `room_shown` lets through, every room when it
-## is not valid.
 func extents(room_shown: Callable = Callable()) -> Dictionary[int, Rect2i]:
 	var result: Dictionary[int, Rect2i] = {}
 	if _seed == null:
@@ -124,11 +120,9 @@ func field(id: String, key: String, fallback: String = "") -> String:
 		return fallback
 	return _seed.field(id, key, fallback)
 
-## The room's flags of one kind ("mobflag", "loadflag"), as written in the map.
 func flags(id: String, kind: String) -> Array:
 	return _seed.room_table.values(id, kind) if has(id) else []
 
-## The room's name.
 func name_of(id: String) -> String:
 	return _seed.room_table.name_of(id) if has(id) else ""
 
@@ -141,7 +135,6 @@ func ground_colour(id: String, fallback: String) -> Color:
 func road(id: String, side: String) -> bool:
 	return overlay != null and not KnownExits.road(_seed, id, side).is_empty()
 
-## The minimap's room for MUME's room id `mapid` (the group's members, the body), "" for one the map does not have.
 func room_of_server(mapid: int) -> String:
 	if _seed == null:
 		return ""
@@ -162,12 +155,6 @@ func entrances() -> Array[Dictionary]:
 const STEPS: Dictionary[String, Vector3i] = {"west": Vector3i(-1, 0, 0), "north": Vector3i(0, 1, 0), "east": Vector3i(1, 0, 0),
 	"south": Vector3i(0, -1, 0), "up": Vector3i(0, 0, 1), "down": Vector3i(0, 0, -1)}
 
-## The exits of room `id` the minimap draws as a line rather than as an open side (FEAT.495 slice 3, as MMapper's
-## Connections.cpp): every visible exit whose room is not the plain step's cell -- a long jump, a loop, a way to a side
-## that is not the opposite one, a way to another level that is not straight up or down. Each {"side": the way out,
-## "to": the room, "back": the way in on the far room's side (the opposite of "side"), "two_way": the far room has
-## that way back here, "one_way": no way back at all (one_way()), "level": true when the far room is on another level}.
-## An adjacent one-way is no line: the minimap marks it inside the room, as before. A secret not found is no exit.
 func links(id: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if not has(id):

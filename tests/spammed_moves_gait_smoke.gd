@@ -164,7 +164,6 @@ func fidget_walk_checks() -> void:
 		view.queue_free()
 	await process_frame
 
-## Four rooms in a line east, each with one way on: the first line whose rooms a street or road names, else any.
 static func east_line(catalogue: MapCatalogue) -> Array[String]:
 	var any: Array[String] = []
 	for id: String in catalogue.room_table.ids():

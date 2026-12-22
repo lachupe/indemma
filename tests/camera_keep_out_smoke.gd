@@ -389,12 +389,10 @@ func land_cut() -> float:
 		most = maxf(most, float(material.get_shader_parameter("cutaway")))
 	return most
 
-## Turns the camera all the way round at `id` at three angles and two zooms and holds every pose.
 func sweep(id: String, rig: OrbitRig) -> void:
 	app.navigator.confirm_room(id, true)
 	for i: int in range(120):
 		await process_frame
-	# The land outside the rooms answers too (the walker's, made as a walk makes it).
 	app.walker.land_height()
 	meshes.clear()
 	gather(app)
@@ -425,15 +423,11 @@ func sweep(id: String, rig: OrbitRig) -> void:
 			for step: int in range(YAWS):
 				rig.yaw = TAU * float(step) / float(YAWS)
 				rig.pitch = pitch
-				# The lowest tilt is swept as third person (its own rules), the others as the high view.
 				rig.third = pitch == PITCHES[0]
 				rig.camera.size = zoom * wide
-				# One frame, for the explorer's pace to take the zoom set (pace_zoom()). Then the pose as its own land
-				# asks, with no easing and nothing left of the pose before (settle_keep()).
 				await process_frame
 				rig.settle_keep()
 				poses += 1
-				# What the same reading costs with the line alone (OrbitRig.kept(beside = false)): the measure of FIX.357.
 				var asked: Array = rig.keep_asked()
 				if rig.land.is_valid() and not asked.is_empty():
 					var counted: int = grounds
@@ -443,20 +437,16 @@ func sweep(id: String, rig: OrbitRig) -> void:
 						OrbitRig.keep_nearest_for(rig.third, float(asked[1]), rig.room_scale), rig.third)
 					centre_grounds += grounds - counted
 					grounds = counted
-				# The eye as drawn: the camera's h_offset moves it sideways off the node.
 				var eye: Vector3 = rig.camera.get_camera_transform().origin
 				var body: Vector3 = app.contexts.body.actor.global_position + rig.follow_offset()
 				feet_y = app.contexts.body.actor.global_position.y
 				var under: float = ground_at(eye)
-				# No drawn ground under the eye says nothing of the pose: counted, and none is allowed.
 				if is_nan(under):
 					unread += 1
 				var over: float = INF if is_nan(under) else eye.y - under
 				var line: float = line_clearance(eye, body)
 				var low: bool = rig.third
 				var solid: Dictionary = line_meshes(eye, body, tally, low)
-				# Where the land still stands in third person's line, the land's cut clears it (the rig does not keep the
-				# line: the cut is on).
 				var cut_on: bool = low and not rig.keeps(app.contexts.body.actor.global_position)
 				if cut_on and (over < OVER or line < 0.0 or int(solid["rock"]) > 0):
 					cleared += 1
@@ -509,9 +499,6 @@ func sweep(id: String, rig: OrbitRig) -> void:
 	check(unknown == 0, "At %s (%s) every mesh in the line is rock the rig knows or a built thing that fades (%d of %d poses cross another)" % [id, name, unknown, poses])
 	check(turned == 0, "At %s the angle the user set is left as set (%d changed)" % [id, turned])
 	print("At %s %d of %d third-person poses leave the land in the line to its cut" % [id, cleared, poses])
-	# The land's own cut along the line of sight (world_terrain.gdshader) is the last resort: in every pose the camera
-	# keeps the line itself, so the cut is asked for nothing and takes none of the land (its wedges onto the
-	# background, 2026-10-08), and with the camera at rest its strength is 0 on every material of the land.
 	var closed: bool = await await_until(func() -> bool: return land_cut() == 0.0, 10.0, "the land's cut to close at %s" % id)
 	check(unkept == 0 and closed, "At %s the camera keeps the line to the body itself in every pose (%d of %d not), and the land's cut along it is off (strength %.2f)" % [
 		id, unkept, poses, land_cut()])
@@ -552,7 +539,6 @@ func run() -> void:
 			return float(read_land.call(x, z, feet))
 	for id: String in ROOMS:
 		await sweep(id, rig)
-	# The poses of the pictures of 2026-10-08 at 15261.
 	app.navigator.confirm_room("15261", true)
 	for i: int in range(120):
 		await process_frame
@@ -580,8 +566,6 @@ func run() -> void:
 			more += 1
 			await sweep(id, rig)
 	reads_held()
-	# The last resort: panned off the body the camera keeps another line, and the land's cut to the body comes on;
-	# following again it goes.
 	var before_pan: Vector3 = rig.focus
 	rig.fold_look()
 	rig.follow_enabled = false
@@ -595,8 +579,6 @@ func run() -> void:
 	var shut: bool = await await_until(func() -> bool: return land_cut() == 0.0, 10.0, "the land's cut to close, following again")
 	check(shut, "Following the body again it is off (strength %.2f)" % land_cut())
 	check(more >= 8, "The sweep took in %d more mountain rooms of the pass, the Grey Mountains and the Misty block" % more)
-	# The camera only looks at the land: the walker's own (Walker.land, what a walk stands on and the click reads) is
-	# the one its last walk worked out, not each frame's (red on bd9f6e76 as local_spaces_smoke's picks at 117063).
 	var held: LandHeight = app.walker.land
 	var reads: int = rig.keep_reads
 	rig.yaw += 0.3
@@ -604,9 +586,6 @@ func run() -> void:
 		await process_frame
 	rig.update_camera()
 	check(rig.keep_reads > reads and is_same(app.walker.land, held), "The camera's reading of the land leaves the walker's land as it was (%d readings)" % (rig.keep_reads - reads))
-	# The click reads the land as it is drawn now, not the walker's (FIX.92): with the walker's land taken away, as
-	# before the first walk, a ray onto the land between the rooms meets it where it meets the land as drawn. It read
-	# Walker.ground_field() and so no land at all there (and a stale one after the land was drawn anew).
 	var screen: Vector2 = app.get_viewport().get_visible_rect().size
 	var on_land: int = 0
 	var same: int = 0

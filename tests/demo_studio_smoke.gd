@@ -61,7 +61,6 @@ func run() -> void:
 		var roofed: bool = str(kind["terrain"]) in ["INDOORS", "TUNNEL", "CAVERN"]
 		check(view.indoor == roofed or str(kind["terrain"]) == "CITY", "the %s stage is indoor as its terrain says: %s" % [id, view.indoor])
 		check(not app.overlay.region_of(app.catalogue, room).is_empty(), "the %s stage takes a region's look" % id)
-	# A prop added with the game's F6 editor, saved to the studio's file and read back.
 	studio.go_to("indoor")
 	app.editor.set_enabled(true)
 	app.editor.add_prop("bed")
@@ -71,7 +70,6 @@ func run() -> void:
 	var saved := MapOverlay.new()
 	check(OverlayMerge.load_files(saved, [TEST_OVERLAY], app.catalogue), "the studio's overlay reads back")
 	check(MapOverlay.names_in(saved.room_entry(DemoStage.room_of("indoor")).get("hand", [])).has("bed"), "with the bed in it")
-	# The Overlay menu's "Default overlay" is turned back to the studio's file.
 	app.overlay_path = OverlaySchema.GAME_OVERLAY
 	await process_frame
 	await process_frame
@@ -384,7 +382,6 @@ func mob_checks(app: Node3D, studio: DemoStudio) -> void:
 	# The dead orc's figure lies its moment out before the explorer goes, or its timer outlives the room.
 	await create_timer(RoomOccupants.DEAD_LINGER_SECONDS).timeout
 
-## The made-up map on its own: six stages, each with a neighbour on every side, the doors where the kinds say.
 func stage_checks() -> void:
 	var map: MapCatalogue = DemoStage.catalogue()
 	for kind: Dictionary in DemoStage.KINDS:

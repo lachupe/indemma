@@ -118,7 +118,6 @@ var _owner: PackedInt32Array = []
 
 # --- The map as arrays ---------------------------------------------------------------------------
 
-## Numbers every room in the map's numeric order and flattens its ways out and in.
 func index_map() -> void:
 	var numbers := PackedInt64Array()
 	numbers.resize(_rooms.size())
@@ -186,7 +185,6 @@ func index_map() -> void:
 		var b: int = _out_to[e]
 		if absi(_x[b] - _x[a]) + absi(_y[b] - _y[a]) + absi(_z[b] - _z[a]) >= settings.space_cut:
 			_out_long[e] = 1
-	# Ways in, by the room they lead to.
 	var incoming: PackedInt32Array = []
 	incoming.resize(count + 1)
 	for e: int in range(_out_to.size()):
@@ -201,7 +199,6 @@ func index_map() -> void:
 		_in_exit[fill[j]] = e
 		fill[j] += 1
 	_sky.resize(count)
-	# A sky rule of an earlier index remembered rooms by the old numbers.
 	_sky_rule = null
 	census["rooms"] = count
 	census["exits"] = _out_to.size()
@@ -217,7 +214,6 @@ static func counted(n: int, noun: String, plural: String = "") -> String:
 	var many: String = plural if not plural.is_empty() else noun + "s"
 	return ("no " if n == 0 else str(n) + " ") + many
 
-## A room's words, as MapPresentation.room_text reads them.
 func text_of(i: int) -> String:
 	if _text.has(i):
 		return _text[i]

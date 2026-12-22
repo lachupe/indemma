@@ -215,7 +215,6 @@ func warm_up_shipped() -> void:
 	check(warmup.shipped_count > 0 and wrong.is_empty(), "The shipped warm-up set (%d kinds and twins) draws nothing that asks for tangents without them: %s" % [all.size(), wrong])
 	warmup.free()
 
-## The world at the start and at each visit.
 func real_map() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false

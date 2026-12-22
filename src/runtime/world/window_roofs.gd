@@ -156,9 +156,6 @@ func walked_over(key: String, cluster: Dictionary, level: int) -> bool:
 				return true
 	return false
 
-## The highest storey the window draws (window_rooms()): the body's, or the top of its frame through the eyes in a
-## space that shows what lies below. A room over a building covers it in place of a lid only on a storey up to this
-## (BuildingIndex.on_level(), MAPEDIT.33).
 func top_storey() -> int:
 	if window.view_regime() == ViewRegime.EYES and window.catalogue != null and window.catalogue.room_table.has(window.current) \
 			and StoreyRead.below_shown(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)):
@@ -268,7 +265,6 @@ func set_ceilings(on: bool, lazily: bool = false) -> void:
 ## The rooms whose ceilings are still to be built (set_ceilings()), nearest the body first.
 var ceilings_pending: Array[String] = []
 
-## The room the body stands in and the rooms its exits lead to, which the eyes see into first.
 func ceilings_near() -> Dictionary[String, bool]:
 	var near: Dictionary[String, bool] = {window.current: true}
 	if window.catalogue == null or not window.catalogue.room_table.has(window.current):

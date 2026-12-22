@@ -62,7 +62,6 @@ func run() -> void:
 	for layer: Node in app.hud.find_children("*", "CanvasLayer", true, false):
 		(layer as CanvasLayer).visible = false
 	app.window.tooltip.visible = false
-	# The layer's rooms by map id.
 	var scales: Dictionary = {}
 	var given: Dictionary = (parsed as Dictionary).get("rooms", {})
 	for key: String in given:

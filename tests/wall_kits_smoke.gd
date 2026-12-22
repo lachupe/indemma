@@ -224,31 +224,24 @@ func check_schema() -> void:
 	check(towns.get("the Grey Havens", "") == "elven" and towns.get("the Lhun Valley", "") != "elven" and towns.get("the Tower Hills", "") != "elven",
 		"and of the Grey Havens' region only the Havens' own area is elven, not the Lhun Valley or the Tower Hills: %s" % [towns])
 
-## A map of made-up rooms: a dwarven delving (region), an elven town (region) and a town of Men.
 func build_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
-	# The delving: a hall, a defiled hall beside it, a cave (natural by its walls), a hall of rough stone.
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	LayoutOrder.add_room(map, "3", Vector3i(3, 0, 0), "CAVERN", {}, {"area": "Delving"})
 	LayoutOrder.add_room(map, "4", Vector3i(5, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	LayoutOrder.add_room(map, "5", Vector3i(7, 0, 0), "INDOORS", {}, {"area": "Delving"})
-	# The elven town: a street, a house beside it, a second street beside the first with a door between, a Man's house,
-	# a timber hut, and a street with a lamp.
 	LayoutOrder.add_room(map, "10", Vector3i(0, 4, 0), "CITY", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "11", Vector3i(1, 4, 0), "INDOORS", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "12", Vector3i(-1, 4, 0), "CITY", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "13", Vector3i(3, 4, 0), "INDOORS", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "14", Vector3i(5, 4, 0), "INDOORS", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "15", Vector3i(7, 4, 0), "CITY", {}, {"area": "Havens"})
-	# A town of Men: a street and a house with a door between, and a street with a lamp.
 	LayoutOrder.add_room(map, "20", Vector3i(0, 8, 0), "CITY", {}, {"area": "Bree"})
 	LayoutOrder.add_room(map, "21", Vector3i(1, 8, 0), "INDOORS", {}, {"area": "Bree"})
 	LayoutOrder.add_room(map, "22", Vector3i(3, 8, 0), "CITY", {}, {"area": "Bree"})
-	# A region of mixed country: one area is an elven town, the next is not.
 	LayoutOrder.add_room(map, "40", Vector3i(0, 12, 0), "CITY", {}, {"area": "Town by the Sea"})
 	LayoutOrder.add_room(map, "41", Vector3i(3, 12, 0), "CITY", {}, {"area": "Valley"})
-	# MAPEDIT.15: a street and a house with an open way between them (no door), in the elven town and in Bree.
 	LayoutOrder.add_room(map, "16", Vector3i(0, 6, 0), "CITY", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "17", Vector3i(1, 6, 0), "INDOORS", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "23", Vector3i(0, 10, 0), "CITY", {}, {"area": "Bree"})

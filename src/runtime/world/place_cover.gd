@@ -96,8 +96,6 @@ func process_frame_work() -> void:
 		rebuild()
 	visible = shown and window.details_shown
 
-## Every room's drawable cover, from the overlay's own room entries: rooms not on the map, of water, or with no drawn
-## `family` (tools/readings_ground.py) left out.
 static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[String, Dictionary]:
 	var found: Dictionary[String, Dictionary] = {}
 	if map == null or overlay == null:
@@ -146,7 +144,6 @@ func built_count(window: MapWindow) -> int:
 			count += 1
 	return count
 
-## Lays the cover of the window's nearest covered rooms as the window stands now.
 func rebuild() -> void:
 	var window: MapWindow = attached
 	if window == null or window.catalogue == null:

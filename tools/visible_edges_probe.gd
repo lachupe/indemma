@@ -123,8 +123,6 @@ func write_entry(report: Dictionary, key: String, drawn_ms: float) -> void:
 	print("%s: %d rooms, %d sides with a room across, %d visible meshes, %d nodes (%d in hidden sides), drawn in %.0f ms" % [key,
 		app.window.views.size(), edges, lines.size(), nodes, hidden, drawn_ms])
 
-## The rooms walked from `start` to the first room `steps` steps away by the map's ways (the sides', then up and down, in that order;
-## no deathtrap), `start` first; the farthest reached where none is that far.
 func path_away(start: String, steps: int) -> Array[String]:
 	var catalogue: MapCatalogue = app.catalogue
 	var came_from: Dictionary[String, String] = {start: ""}

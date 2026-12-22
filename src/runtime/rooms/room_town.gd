@@ -167,7 +167,6 @@ static func town_material(view: MapRoomView) -> ShaderMaterial:
 	return Palette.shade(TownKit.source_material(), view.kit_tint.lerp(Color.WHITE, 0.55),
 		maxf(view.kit_saturation, 0.55), 0.03)
 
-# Only sealed scenery, never a playable building or a substitute for one.
 static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var plots: Dictionary = JsonFile.fixed("res://data/house_kit/street_plots.json")
 	var plot := TypedRead.dict(plots, OverlayKeys.stable_key(catalogue, view.id))

@@ -35,8 +35,6 @@ const LEDGE_SHARE: float = 0.6
 const LEDGE_WIDE := Vector2(2.4, 4.2)
 const LEDGE: String = "Ledge"
 
-## Whether the space `record`, entered by its main way `entry` (MapLayout.front_way()), is a cave entered up out of a river: the way is up,
-## the rules gave it the cave icon (no hand's), and the room it is entered from is water (WATER, SHALLOW, RAPIDS).
 static func applies(map: MapCatalogue, record: Dictionary, entry: Dictionary) -> bool:
 	if map == null or str(entry.get("dir", "")) != "up" or str(record.get("icon", "")) != "cave" or str(record.get("icon_by", "")) == "hand":
 		return false
@@ -79,8 +77,6 @@ static func way_of(map: MapCatalogue, id: StringName, record: Dictionary, entry:
 		"look": "model", "at": past, "size": Vector2.ONE, "storey": layout.storey_of(room), "facing": MapLayout.BEARINGS[(side + 2) % 4],
 		"cell": cell, "inside": false, "icon": "", "model": "", "by": "bank", "evidence": "", SILL: float(bank["sill"])}
 
-## Whether the way up out of `room` is a cave's mouth on its bank (way_of() of the space it leads into, entered by that way): the room's
-## own way up (WayBuilder) then draws nothing in the stream, no climb, stair or shaft foot (Fable's point 5).
 static func from_room(map: MapCatalogue, room: String) -> bool:
 	if map == null or not map.room_table.has(room) or not map.layout.terrain_of(room) in Vocab.terrain("water"):
 		return false

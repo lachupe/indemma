@@ -48,7 +48,6 @@ func run() -> void:
 	var window := MapWindow.new()
 	window.catalogue = catalogue
 	window.overlay = overlay
-	# By town: [rooms, drawn with the town], and the room lines.
 	var towns: Dictionary = {}
 	var lines: Dictionary = {}
 	var ids: Array = catalogue.room_table.ids()

@@ -194,7 +194,6 @@ func run() -> void:
 	print("View modes smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 
-## An outdoor room of the world with a way into an indoor room of the world, and a room of an instance, by rule.
 func find_places() -> Dictionary:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout

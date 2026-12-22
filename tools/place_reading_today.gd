@@ -28,7 +28,6 @@ const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
 const TOLERANCE: float = 0.01
 
-## Where every room of the map stands: {id: [frame, space, cell, place in the world, rectangle]} (the outside test's).
 func stands(catalogue: MapCatalogue) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var result: Dictionary = {}
@@ -51,7 +50,6 @@ func said(at: Array) -> String:
 		return "(not in the map)"
 	return "%s cell %s at %s" % ["the world" if str(at[0]).is_empty() else str(at[0]), at[2], (at[3] as Vector3).snappedf(0.01)]
 
-## The rooms of one space as the layout stands them.
 func rooms_of(catalogue: MapCatalogue, overlay: MapOverlay, members: Array) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var rooms: Dictionary = {}
@@ -109,7 +107,6 @@ func _initialize() -> void:
 			missing.append(name)
 			continue
 		var rooms: Dictionary = rooms_of(catalogue, overlay, record["members"])
-		# A space with no anchor or no entrance (three of the 541 read) says "" for it.
 		var ends: Dictionary = {}
 		for end: String in ["anchor", "entrance"]:
 			var id: String = str(record.get(end, ""))

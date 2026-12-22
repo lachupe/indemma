@@ -344,8 +344,6 @@ func service_checks() -> void:
 	check(not faldor.is_empty(), "the map has a room named %s" % "Faldor's Fine Weapons")
 	if not faldor.is_empty() and app.navigator.request_room(faldor, true):
 		app.update_room_details()
-		# Since 7613ea0ac (HUD v1 second round, merged in 60bb172cb) the line beside the name holds only the symbols of
-		# InfoBar.SYMBOLS (⌂ ☼ ...); every word is on its hover and in the Details window's Kind (flag_words()).
 		check("weapon shop" in app.hud.info.flag_words() and app.hud.info.flags.tooltip_text.contains("weapon shop"),
 			"the words reach the room panel, on the name's hover and in Details: " + app.hud.info.flags.tooltip_text)
 

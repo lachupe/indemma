@@ -31,8 +31,6 @@ func run() -> void:
 		check(not LavaPool.named(names, id), "%s is not lava by its name" % names.rooms[id]["name"])
 	var shader: Shader = LavaPool.LavaShader
 	check(shader != null, "The lava has a shader")
-	# Drawn while the map loads with every other shader of the folder (WarmMaterials.all()), so its first
-	# sight in the game compiles nothing.
 	var warmed: bool = false
 	for material: Material in WarmMaterials.all():
 		warmed = warmed or (material is ShaderMaterial and (material as ShaderMaterial).shader == shader)
@@ -86,7 +84,6 @@ func run() -> void:
 		var sheet := RoomGroundFrame.ground_node(view).get_node_or_null(LavaPool.SHEET) as MeshInstance3D
 		var light := view.get_node_or_null(LavaPool.GLOW) as OmniLight3D
 		if not LavaPool.named(world, id):
-			# A bridge over lava (the Great Hall's platforms, the Hall of Flame) has it under its deck: looked at below.
 			if view.bridge and MapPresentation.over_lava(world, id):
 				spanning += 1
 				check(sheet != null and sheet.mesh.get_aabb().position.y < -1.0 and light != null,
@@ -107,7 +104,6 @@ func run() -> void:
 		check(sheet.layers == (RenderLayers.ROCK_LAYER if view.sky == SkyRule.UNDERGROUND else 1), "%s's lava is on its room's layer: %d" % [id, sheet.layers])
 		var box: AABB = sheet.mesh.get_aabb()
 		check(box.size.x > Grid.SIZE - 0.1 and box.size.z > Grid.SIZE - 0.1, "%s's lava covers its floor: %s" % [id, box])
-		# Just over the floor as it is drawn, wherever that stands (a pool between rooms on other heights).
 		var under: int = 0
 		for probe: Vector3 in [Vector3.ZERO, Vector3(-6, 0, -6), Vector3(6, 0, 6), Vector3(-6, 0, 6), Vector3(6, 0, -6), Vector3(0, 0, 7), Vector3(7, 0, 0)]:
 			var lowest: float = INF
@@ -118,11 +114,9 @@ func run() -> void:
 					lowest = minf(lowest, (hit as Vector3).y)
 			var floor_there: float = DrawnGround.in_room(view, probe)
 			under += int(lowest == INF or lowest < floor_there + 0.02 or lowest > floor_there + 0.6)
-		# Facing up: a sheet wound the other way is not drawn from above (it was not, at first).
 		var up_faces: PackedVector3Array = sheet.mesh.get_faces()
 		check((up_faces[2] - up_faces[0]).cross(up_faces[1] - up_faces[0]).y > 0.0, "%s's lava faces up" % id)
 		check(under == 0, "%s's lava lies just over its floor everywhere: %d of 7 places do not" % [id, under])
-		# Molten in the middle; crust at a side nobody of lava lies across, molten up to one where a pool does.
 		var colours: PackedColorArray = sheet.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
 		var points: PackedVector3Array = sheet.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		var middle: float = 0.0

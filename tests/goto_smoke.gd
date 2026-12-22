@@ -55,7 +55,6 @@ func run() -> void:
 	check(app.session_controller.verbs.find("mgoto 1") == null and app.session_controller.verbs.find("goto 1") == null,
 		"and no bare word takes a line for it: mgoto and goto go to MUME like any line")
 
-	# -- No character in the game: free travel --
 	state("rented")
 	await settle()
 	check(app.navigator.free_travel(), "after a rent the explorer travels freely")
@@ -69,7 +68,6 @@ func run() -> void:
 	said = await typed("#goto")
 	check("give a room's id" in said, "#goto alone asks for an id: %s" % said)
 
-	# The overlay's keys: mume:<server id>, and fp:<fingerprint> for a room without one.
 	var other: String = ""
 	for server: String in app.catalogue.room_table.servers():
 		var id: String = app.catalogue.room_table.by_server(server)
@@ -95,7 +93,6 @@ func run() -> void:
 		said = await typed("#goto " + key)
 		check(app.body_view.current == keyed and ("#goto %s: " % key) in said, "#goto %s goes to room %s: %s" % [key, keyed, said])
 
-	# A room Discovery mode hides is not named, and not gone to.
 	DiscoveryPolicy.of(app.catalogue).enabled = true
 	var hidden: String = ""
 	for id: String in ["117621", other]:
@@ -111,7 +108,6 @@ func run() -> void:
 			"a room not discovered is not named nor gone to: %s" % said)
 	DiscoveryPolicy.of(app.catalogue).enabled = false
 
-	# -- In the game: the view only --
 	state("playing")
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
 	await settle()
@@ -124,7 +120,6 @@ func run() -> void:
 	before = link.sent.size()
 	said = await typed("#goto 117621")
 	check(app.body_view.current == "117621" and not app.body_view.body_confirmed, "in a game #goto takes the view there, the body as a spirit: %s" % app.body_view.current)
-	# FIX.464: what MUME told is of the room MMapper confirms; a room the view alone went to observes nothing.
 	check(not app.occupants.visible and people.rows.is_empty() and people.message == InfoBar.NOT_OBSERVED and app.room_chars.occupants.has(7),
 		"the viewed room draws and lists nobody, and the people told are kept: %s %s" % [people.rows, people.message])
 	check("#goto 117621: Wide Brick Alleyway (Bree), the view only: the character stays where MUME has it" in said,

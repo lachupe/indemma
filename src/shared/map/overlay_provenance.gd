@@ -124,10 +124,6 @@ static func _patches(overlay: MapOverlay, group: String, key: String, files: Dic
 			result.append({"layer": path.get_file(), "order": order, "patch": patch})
 	return result
 
-## One layer's entry for `group`/`key` cut out of its file's text, so that one room's sources do not parse every
-## layer whole (a few ms against a few hundred): the object after each key the file may name the entry by, bound as a
-## load binds it. Null where this cannot be sure -- a schema a load converts, a key found twice, the spaces, whose ids
-## are bound with their rooms -- and layer_patches() checks what it gives against the merged entry besides.
 static func quick_patch(overlay: MapOverlay, path: String, group: String, key: String) -> Variant:
 	if group == "spaces" or path.ends_with(".gz"):
 		return null
@@ -167,8 +163,6 @@ static func quick_patch(overlay: MapOverlay, path: String, group: String, key: S
 	if group != "rooms":
 		return found.get(key)
 	var candidate: Dictionary = {"rooms": found}
-	# Its frames through the rekey's table and its lines in schema 4, as a load reads a layer of schema 3
-	# (OverlayIO.read_file(), FEAT.83).
 	SpaceSchema.translate_ids(candidate, overlay.space_ids if overlay.space_ids is Dictionary else SpaceSchema.table())
 	SpaceSchema.rooms_from_v3(candidate)
 	OverlayKeys.bind_rooms(candidate, catalogue, null, OverlayIO.key_source(path))

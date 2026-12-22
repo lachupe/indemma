@@ -5,10 +5,6 @@ extends RefCounted
 ## No state: the catalogue and the layout answer. (DiscoveryPolicy is of the profile layer and cannot name the rooms' types
 ## these read, so they are here.)
 
-## The rooms that speak of the rooms `visited` now they are discovered, besides those rooms themselves: a neighbour
-## whose copy of the wall they share is the one shown (the lower id's, update_owners()), or on whose side a way in
-## from them opens, and a room whose way into one of them turns out to be one way. Of any frame: the caller keeps
-## those it draws (DiscoveryController.discovery_neighbours(): the rooms built again at once in the frame drawn).
 static func touched(map: MapCatalogue, visited: Array[String]) -> Array[String]:
 	var found: Dictionary[String, bool] = {}
 	var layout: MapLayout = map.layout
@@ -26,7 +22,6 @@ static func touched(map: MapCatalogue, visited: Array[String]) -> Array[String]:
 				var back: String = BakedRooms.opposite(direction)
 				if id in map.known_targets(other, back) and ExitSigns.shown_one_way(map, other, back, id):
 					found[other] = true
-		# A trodden path's far end and its pivot show once both rooms are known (MapPresentation.path_arms()).
 		for other: String in BakedRooms.ids(map, id, "path_rooms"):
 			if other != id:
 				found[other] = true
@@ -36,11 +31,6 @@ static func touched(map: MapCatalogue, visited: Array[String]) -> Array[String]:
 	result.assign(found.keys())
 	return result
 
-## The rooms whose sides or floor follow whether a space the rooms `found` belong to or lead into is drawn, with
-## Discovery mode on (FIX.38, FIX.39): the rooms beside the space's footprint, which wall that side while the space
-## stands undrawn (MapRoomView.neighbouring_building()), the rooms beside a hole of the frame one of `found` flanks,
-## whose closed mass stands only between rooms drawn (DiscoveryPolicy.hole_drawn()), and the room a miniature stands
-## inside, whose floor is cut only under its rooms drawn (RoomFloor.inner_floors()).
 static func spaces_beside(map: MapCatalogue, found: Array[String]) -> Array[String]:
 	var near: Dictionary[String, bool] = {}
 	var layout: MapLayout = map.layout
@@ -81,13 +71,6 @@ static func spaces_beside(map: MapCatalogue, found: Array[String]) -> Array[Stri
 	result.assign(near.keys())
 	return result
 
-## Every room beside the rooms `found` or that a way out of them leads to: the rooms a frame shown again from the
-## cache builds again for what Discovery mode found while it was hidden (show_frame()), over its frames. More than
-## touched() names: a room's sides, fronts and props follow whether the room across is known whichever of
-## the two shows the wall between them -- the street at the Prancing Pony's door gains the inn's barrel once the inn
-## is entered, a room of a village's house the doorway to the room beside it; and the ground a room's soil skirt hangs
-## to at a corner is the floor of the room on its diagonal once that is drawn (SoilSkirt.read_by()) -- and a window
-## made afresh draws them so (tests/instance_cache_smoke.gd).
 static func beside(map: MapCatalogue, found: Array[String]) -> Array[String]:
 	var near: Dictionary[String, bool] = {}
 	var layout: MapLayout = map.layout
@@ -102,7 +85,6 @@ static func beside(map: MapCatalogue, found: Array[String]) -> Array[String]:
 				near[other] = true
 		for other: String in BakedRooms.ids(map, id, "path_rooms"):
 			near[other] = true
-		# The rooms whose soil skirt and whose pieces' feet read its floor: on its diagonals too, and in its cell (R.3 P3).
 		for other: String in SoilSkirt.read_by(layout, id):
 			near[other] = true
 	for other: String in spaces_beside(map, found):

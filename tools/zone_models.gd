@@ -111,11 +111,7 @@ static func chars_name(names: Array) -> String:
 			return name.substr(0, article.length()).to_lower() + name.substr(article.length())
 	return name
 
-## The seed from a map and the mobs of mobs.json: {about, schema, generated, zones}. `resolve` is
-## func(name, line, room_key) -> the model's path; `notable` func(name, room_key) -> whether the notables' table
-## knows the name (for MOB infomarks the database does not), or left out.
 static func build(catalogue: MapCatalogue, mobs: Dictionary, resolve: Callable, notable: Callable = Callable()) -> Dictionary:
-	# Each room line to the mob it is of, each name to its mob, and each mob's name for Room.Chars.
 	var by_line: Dictionary[String, String] = {}
 	var by_name: Dictionary[String, String] = {}
 	var names: Dictionary[String, String] = {}
@@ -142,7 +138,6 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, resolve: Callable, 
 			var reduced: String = MobDatabase.line_key(str(line))
 			if not reduced.is_empty() and not by_line.has(reduced):
 				by_line[reduced] = filed
-	# zone -> model -> {"rooms": {room: true}, "mobs": {name: rooms}}
 	var zones: Dictionary = {}
 	var counts: Dictionary = {"rooms": catalogue.room_table.size(), "rooms_with_area": 0, "lines_read": 0, "lines_matched": 0,
 		"lines_without_area": 0, "marks_used": 0, "seen_rooms_used": 0, "mobs": mobs.size(), "mobs_placed": 0}
@@ -154,7 +149,6 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, resolve: Callable, 
 			return false
 		var server: String = catalogue.room_table.server_of(id)
 		var room_key: String = "mume:" + server if not server.is_empty() else id
-		# A notable may be one only in its rooms, so the room is part of what a name resolves to.
 		var cache: String = "%s|%s|%s" % [name, line, room_key if notable.is_valid() and notable.call(name, room_key) else ""]
 		if not models.has(cache):
 			models[cache] = str(resolve.call(name, line, room_key))

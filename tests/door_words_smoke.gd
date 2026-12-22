@@ -15,8 +15,6 @@ var failed: bool = false
 
 func _initialize() -> void: call_deferred("run")
 
-## One pair of rooms at row `row`: `here` east-door to `there`, the door named `name`, hidden or not; `words` is the first
-## room's description, `across` the other's.
 func pair(map: MapCatalogue, overlay: MapOverlay, row: int, here: String, there: String, name: String, hidden: bool,
 		words: String = "", across: String = "") -> String:
 	var id: String = str(100 + row * 2)

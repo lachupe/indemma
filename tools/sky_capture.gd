@@ -89,11 +89,9 @@ func run() -> void:
 	var clouds: String = HeadlessWorld.argument("clouds")
 	if clouds in GraphicsSettings.SKY_CLOUDS_CHOICES:
 		ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.SKY_CLOUDS_KEY], clouds)
-	# --land-light: Graphics > Land light for this run only (FEAT.382 C), never the player's file.
 	var land_light: String = HeadlessWorld.argument("land-light")
 	if land_light in GraphicsSettings.LAND_LIGHT_CHOICES:
 		GraphicsSettings.set_live_land_light(land_light)
-	# --lighting-off: the Lighting rows' switches (FEAT.373: SSAO, SSIL, SDFGI) off for this run, whatever the player's file says.
 	if not HeadlessWorld.argument("lighting-off", "", "on").is_empty():
 		for row: String in GraphicsSettings.LIGHTING_ROWS:
 			if GraphicsSettings.LIGHTING_DEFAULTS[row] is bool:
@@ -140,7 +138,6 @@ func run() -> void:
 	print("Sky capture: done, pictures in %s" % ProjectSettings.globalize_path(out))
 	quit(0)
 
-## An outdoor room with open country around it: a field in the Shire, or else any field.
 func pick_room() -> String:
 	var fallback: String = ""
 	for id: String in app.catalogue.room_table.ids():
@@ -149,7 +146,6 @@ func pick_room() -> String:
 		if app.catalogue.field(id, "area", "") == "the Shire": return id
 	return fallback if not fallback.is_empty() else app.body_view.current
 
-## A field or road beside open water, in the Shire if there is one, for the ice.
 func pick_water_room() -> String:
 	var fallback: String = ""
 	for id: String in app.catalogue.room_table.ids():

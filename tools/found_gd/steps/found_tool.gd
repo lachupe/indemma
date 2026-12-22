@@ -444,9 +444,6 @@ func stored_space(entry: Dictionary, today: Dictionary) -> Dictionary:
 		space["into"] = key(str(entry["into"]))
 	return space
 
-## Step 3: the sky over every room (K-1 to K-4), on MMapper's grid with the shipped layers' statements, as the rules'
-## own reader (SpaceRules.GridSky) answers it with the step for water under rock taken (the light takes it; the rules
-## do not yet, docs/current/map-knowledge.md, "The found layer", duplicate 7). Kept by room key where it is not the terrain's own sky.
 func skies() -> Dictionary:
 	var reader := SpaceRules.new(catalogue, overlay)
 	reader.index_map()
@@ -495,9 +492,6 @@ func masonries() -> Dictionary:
 			result[key(id)] = answer
 	return result
 
-## Step 2: the rooms the cave shell hollows as chambers, not passages (MasonryRule.chamber(): a cavern or a chamber by its name, never a
-## passage by its name), of the terrains it may hollow (under the rock, or water), by room key: the shell reads it (bake/cave_shell/masonry.py
-## chambers(); FIX.816 step 3, its own WORD_CHAMBER and WORD_PASSAGE deleted).
 func chambers() -> Array:
 	var result: Array = []
 	for id: String in catalogue.room_table.ids():
@@ -508,7 +502,6 @@ func chambers() -> Array:
 	result.sort()
 	return result
 
-## Step 2: the maze rooms, every room with a RANDOM exit (the user, 2026-10-01: the mist's definition).
 func maze_rooms() -> Array:
 	var result: Array = []
 	var rule: MazeRule = MazeRule.of(catalogue)
@@ -518,9 +511,6 @@ func maze_rooms() -> Array:
 	result.sort()
 	return result
 
-## Step 2: the rooms up a tree (RoomFacts.up_a_tree(): what the shipped layers say, the readings' `up_a_tree` under a
-## hand's, else the climb from the forest floor for a room nobody has said anything of; ARCH.26), before the indoors and
-## the span props have their say.
 func aloft_rooms() -> Array:
 	var result: Array = []
 	for id: String in catalogue.room_table.ids():
@@ -629,12 +619,6 @@ static func layout_text(result: LayoutPipeline.LayoutResult, rename: Callable) -
 	lines.sort()
 	return "\n".join(lines)
 
-## Step 5: the rule's moves of a laid-out layout, as found.json's `rooms` holds them, by room key: L-4's moves
-## (RoomPositions.detached_moves_of()) and the rivers under their bridges as `position`s with `origin: "rule"`, the rule
-## and the evidence; beside them in `found` what the load needs to make them again (`move`: the rule's words, the
-## anchor, its exit, the room the group grew from and the room's place in it, which give the rule's order; `under`: the
-## bridge and the river's course either side of it); and the rooms of water a deck may stand in with their banks
-## (`found.banks`, LayoutLand.bank_pairs()).
 func rule_moves(layout: MapLayout) -> Dictionary:
 	var result: Dictionary = {}
 	for move: Dictionary in RoomPositions.detached_moves_of(layout):
@@ -741,7 +725,6 @@ static func moves_text(layout: MapLayout, part: String) -> String:
 			return var_to_str(layout.under_bridges())
 	return var_to_str(layout.deck_pairs())
 
-## What a run found, in counts: spaces by rule, the skies kept by sky, and how the ids were given.
 func census_of(next: Dictionary, matched: Dictionary) -> Dictionary:
 	var by_rule: Dictionary = {}
 	for id: Variant in next["spaces"]:
@@ -1270,7 +1253,6 @@ func layer_change(layer: String, section: String, entry_key: String, was: Varian
 	return {"layer": layer, "section": section, "key": entry_key, "how": "added" if was == null else ("taken out" if now == null else "changed"),
 		"fields": fields, "said": said.left(SAID_LENGTH) + ("..." if said.length() > SAID_LENGTH else ""), "rooms": rooms.keys(), "spaces": spaces.keys()}
 
-## A room's key as found.json writes it, from any form a layer has it in; "" for a room the map does not have.
 func room_key(written: String) -> String:
 	var bound: String = OverlayKeys.found_room(written, catalogue, OverlayIO.key_source(found_path))
 	return key(bound) if catalogue.room_table.has(bound) else ""
@@ -1473,7 +1455,6 @@ const NO_CELL: Vector2i = Vector2i(-999999, -999999)
 static func is_room_type(type: String) -> bool:
 	return type in ROOM_MOVE_TYPES or FoundLayer.facts_spec().has(type)
 
-## Where a room (by key) stands on MMapper's grid, east and north; NO_CELL for one the map does not have.
 func grid_cell(room: String) -> Vector2i:
 	var id: String = OverlayKeys.found_room(room, catalogue, OverlayIO.key_source(found_path))
 	if not catalogue.room_table.has(id):

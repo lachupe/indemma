@@ -108,8 +108,6 @@ func run() -> void:
 					if not window.views.has(other) or seen.has(other + "/" + id + "/" + str((side + 2) % 4)):
 						continue
 					seen[id + "/" + other + "/" + str(side)] = true
-					# Two rooms drawn smaller than their cells each lay their own run at their own scale along their part of the line
-					# (RoomBorders.shared_edges()); a full room against a small one keeps its copy, and the window shows one of the two.
 					if map.layout.scale_of(id) < 1.0 - MapLayout.RECT_EPSILON and map.layout.scale_of(other) < 1.0 - MapLayout.RECT_EPSILON:
 						continue
 					if SidePieces.drawn_in(map, id, side) or SidePieces.drawn_in(map, other, (side + 2) % 4):

@@ -41,7 +41,6 @@ func families() -> void:
 		check(PlaceCover.FAMILIES.has(family), "The cover family %s of the table is drawn" % family)
 	for family: String in table["particles"]["words"]:
 		check(PlaceParticles.FAMILIES.has(family), "The particles family %s of the table is drawn" % family)
-	# The scripts read the baked family and no words: an entry's kind alone draws nothing.
 	var map := MapCatalogue.new()
 	for id: String in ["1", "2"]:
 		map.room_table.add(room_record(id, {"name": "A Snowy Glade", "fields": {"terrain": ["FIELD"]}}))

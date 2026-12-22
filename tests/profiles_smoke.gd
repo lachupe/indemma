@@ -159,7 +159,6 @@ func again_probe(store: Store, slug: String) -> Dictionary:
 
 # -- The knowledge --------------------------------------------------------------------------
 
-## A catalogue of three rooms, two with MUME ids and one without.
 static func small_catalogue() -> MapCatalogue:
 	var catalogue := MapCatalogue.new()
 	for row: Array in [["10", "123", "A Room"], ["11", "", "A Room Nobody Numbered"], ["12", "124", "Another Room"]]:
@@ -397,7 +396,6 @@ func app_checks(map_path: String) -> void:
 	await settle(5)
 	check(app.knowledge.room_count() == 0, "with no profile nothing is recorded")
 
-	# The screen, over a store of its own that does keep what it makes.
 	var root_path: String = throwaway("app")
 	app.profiles = Store.new(root_path, true)
 	app.profiles_controller.open_profiles()
@@ -410,7 +408,6 @@ func app_checks(map_path: String) -> void:
 	check(screen.create_button.disabled, "Create waits for a name")
 	check(not screen.discovery.mode.disabled and not screen.discovery.enabled(), "the full map is chosen and discovery is offered")
 
-	# Keys stay off the world while it is open.
 	var room_before: String = app.body_view.body_room
 	screen.name_field.release_focus()
 	await send(KEY_W, 119)
@@ -430,7 +427,6 @@ func app_checks(map_path: String) -> void:
 	check(app.input_controller.editing_field(), "the name field counts as a field being typed into")
 	check(link.sent.is_empty(), "typing a name moves nobody")
 	check(screen.name_field.text == "wasd", "the letters go into the name, and the keypad does not: '%s'" % screen.name_field.text)
-	# Enter on a name that cannot be used leaves the field taking keys, to put the name right.
 	screen.name_field.text = "bo2"
 	screen.name_field.caret_column = 3
 	screen.validate()
@@ -473,17 +469,14 @@ func app_checks(map_path: String) -> void:
 	check(app.ghost.spirit, "the ghost is still drawn as a spirit")
 	check(app.get_window().title.ends_with("Testa"), "the window's title names the profile")
 
-	# The guard lifts once the screen is closed.
 	await send(KEY_W, 119)
 	check(link.sent == ["north"], "movement keys go to the game again once the screen is closed")
 	link.sent.clear()
 
-	# Reopened, it lists the profiles, and Enter continues with the one being played.
 	app.profiles_controller.open_profiles()
 	await settle(2)
 	check(screen.visible and screen.picker.visible, "reopened, the screen lists the profiles")
 	check(screen.cancel_button.visible and screen.delete_button.disabled, "the profile being played can be closed back to, not deleted")
-	# FEAT.436: Continue alone in the foot; Edit and Move aside… by the selected profile; New profile… at the list's head.
 	check(screen.continue_button.get_parent().get_children().filter(func(c: Node) -> bool: return c is Button).size() == 1
 		and screen.selection_row.is_ancestor_of(screen.delete_button) and screen.selection_row.is_ancestor_of(screen.edit_button)
 		and screen.delete_button.text == "Move aside…" and screen.selection_label.text.ends_with("(playing now)"),
@@ -493,8 +486,6 @@ func app_checks(map_path: String) -> void:
 	await send(KEY_ENTER)
 	check(not screen.visible and str(app.profile.get("slug", "")) == "testa", "Enter continues with the chosen profile")
 
-	# The overlay editor, which hears its keys before the screen does, is put away when it opens:
-	# Delete removes nothing behind it, and Escape closes the screen, not the editor's selection.
 	app.document.toggle_editor()
 	await settle(3)
 	var edit_room: String = ""
@@ -523,14 +514,11 @@ func app_checks(map_path: String) -> void:
 	await send(KEY_ESCAPE)
 	check(not screen.visible, "Escape closes the screen")
 
-	# What a run starts with, by its command line.
 	app.profiles_controller.choose_profile_at_start(PackedStringArray(["--no-profile"]))
 	check(not screen.visible, "--no-profile asks for nothing")
 	app.profile = {}
 	app.profiles_controller.choose_profile_at_start(PackedStringArray(["--profile=TESTA"]))
 	check(not screen.visible and str(app.profile.get("slug", "")) == "testa", "--profile= plays the profile it names")
-	# Since TODO 11.10 (the user's decision of 2026-10-04) a start that names no profile, or one that is not there,
-	# asks on the start window (Log in or Play offline), not on the profile screen.
 	var start: StartController = app.start_controller
 	app.profiles_controller.choose_profile_at_start(PackedStringArray(["--profile=Nobody"]))
 	check(start.screen.visible and not screen.visible, "a profile that is not there: the start window asks")
@@ -545,7 +533,6 @@ func app_checks(map_path: String) -> void:
 	start.probe.stop()
 	app.profiles_controller.apply_profile(app.profiles.load_profile("testa"))
 	check(app.profiles_controller.loader_view_mode == null, "once a profile is played the file follows its view again")
-	# Without a race table no profile can be made, and the start does not ask for one.
 	var table: Races = app.race_table
 	app.race_table = Races.new("")
 	var playing: Dictionary = app.profile
@@ -565,7 +552,6 @@ func app_checks(map_path: String) -> void:
 		"a screen with no race table says so rather than blaming a body: '%s'" % bare.problem.text)
 	bare.queue_free()
 
-	# Visits: offline while no session is attached to MUME, live once MMapper says where the body is.
 	var offline_target: String = ""
 	for direction: String in ["north", "east", "south", "west", "up", "down"]:
 		var targets: Array[String] = app.catalogue.room_table.leads(app.body_view.body_room, direction)
@@ -577,12 +563,10 @@ func app_checks(map_path: String) -> void:
 	await settle(2)
 	var offline_key: String = Knowledge.key_of(app.catalogue, offline_target)
 	check(app.knowledge.room(offline_key).get("src") == "offline", "an explorer's step is an offline visit")
-	# A relocation -- search, Go to this room, the room menu -- is no visit at all.
 	var far: String = app.catalogue.room_table.by_server("377071")
 	check(not far.is_empty() and app.navigator.request_room(far, true), "the explorer can be relocated to Rivendell")
 	await settle(2)
 	check(app.knowledge.room("mume:377071").is_empty(), "a relocation records no visit")
-	# Attached to MUME, a position on its own -- what _map goto sends -- is not a visit either.
 	app.vitals.character = "Testa" # Visit evidence must belong to the profile's character.
 	link.session_state_changed.emit({"upstream": "connected", "role": "driving", "echo": true})
 	link.position_changed.emit({"serverId": 4489332, "name": "Halls of Awaiting"})
@@ -590,7 +574,6 @@ func app_checks(map_path: String) -> void:
 	var halls: String = app.catalogue.room_table.by_server("4489332")
 	check(app.body_view.body_room == halls, "MMapper's position moves the body")
 	check(app.knowledge.room("mume:4489332").is_empty(), "a position without MUME's Room.Info records nothing")
-	# MUME's Room.Info for the room the body already stands in pairs with the position before it.
 	link.package_received.emit("Room.Info", {"id": 4489332, "name": "Halls of Awaiting"})
 	await settle(2)
 	check(app.knowledge.room("mume:4489332").get("src") == "live", "MUME's Room.Info for the confirmed room makes it a live visit")
@@ -615,7 +598,6 @@ func app_checks(map_path: String) -> void:
 	check("north" in card.exits_text() and "east" in card.exits_text(), "the room card lists MUME's exits: '%s'" % card.exits_text())
 	check("grey spirit" in card.present_text() and "pale dew" in card.present_text(),
 		"the room card lists MUME's people and things: '%s'" % card.present_text())
-	# Room.Info, then the position after it: a live arrival, counted once however often it is repeated.
 	var next_room: String = ""
 	for direction: String in ["north", "east", "south", "west", "up", "down"]:
 		for target: String in app.catalogue.room_table.leads(halls, direction):
@@ -634,8 +616,6 @@ func app_checks(map_path: String) -> void:
 			await settle(2)
 		check(app.body_view.body_room == next_room and app.knowledge.room(next_key).get("src") == "live", "Room.Info then the position is a live visit")
 		check(int(app.knowledge.room(next_key).get("visits", 0)) == 1, "a repeated Room.Info for the same room is not another visit: %d" % int(app.knowledge.room(next_key).get("visits", 0)))
-	# Confirmed in the room the explorer had already put the body in: no step, but MUME's arrival
-	# there makes it a live visit.
 	var bree: String = app.catalogue.room_table.by_server("15496063")
 	check(not bree.is_empty() and app.navigator.request_room(bree, true), "the explorer can be relocated to Bree")
 	await settle(2)
@@ -679,8 +659,6 @@ func app_checks(map_path: String) -> void:
 	check(str(app.profile.get("race", "")) == "troll" and str(app.profiles.load_profile("testa").get("race", "")) == "troll",
 		"what MUME says of the race replaces what the profile was given offline")
 	check(str(app.profile.get("model", "")) in Avatars.new().bodies(app.profile), "and its body follows the race")
-	# Once the game has gone, what CharVitals still remembers is written into no other profile, nor
-	# is it when MMapper replays it to a client attaching again.
 	link.link_state_changed.emit("disconnected")
 	await settle(2)
 	check(app.mume_upstream.is_empty(), "a closed link forgets MUME's side of the session")
@@ -698,7 +676,6 @@ func app_checks(map_path: String) -> void:
 	link.session_state_changed.emit({"upstream": "disconnected", "role": "driving", "echo": true})
 	await character_checks(link)
 
-	# A profile set directly, as other tests may, with a body no longer installed.
 	app.profiles_controller.apply_profile({"slug": "direct", "name": "Direct", "race": "dwarf", "class": "warrior", "model": "res://nowhere.fbx",
 		"prefs": {"first_person": false}})
 	await settle(2)

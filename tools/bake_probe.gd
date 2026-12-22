@@ -97,7 +97,6 @@ func view(name: String, dir: String) -> void:
 	var inst: Array[float] = []
 	var sizes: Array[float] = []
 	var nodes: Array[float] = []
-	# --clock: the sides' laps and the data accessors' time (BuildClock); --build-only: no pack, save or load.
 	var clocked: bool = HeadlessWorld.flag("clock")
 	var build_only: bool = HeadlessWorld.flag("build-only")
 	BuildClock.clear()

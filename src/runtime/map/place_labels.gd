@@ -91,7 +91,6 @@ static func candidates(registry: LandmarkRegistry, catalogue: MapCatalogue) -> A
 	var notable: Array[Dictionary] = notable_candidates(catalogue, room_named)
 	out.append_array(notable)
 	if layout != null:
-		# A space called what a notable room in it is called (a shop drawn as its own building) is written once, as the room.
 		var notable_texts: Dictionary[String, bool] = {}
 		for cand: Dictionary in notable:
 			notable_texts[str(cand["text"])] = true
@@ -177,11 +176,6 @@ static func style_of(cand: Dictionary) -> StringName:
 			return &"space"
 	return &"region" if str(cand.get("kind", "")) in REGION_KINDS else &"town"
 
-## Whether a place is one the game does not reveal: every room of it that the map has stands in a part of the map no exit
-## joins to the main world (SpaceRules' "special" rule: Carn Dum, Valinor's halls), which the world does not draw and the game's
-## own map does not show. Its rooms are drawn, each once entered, where MMapper put them; its name is never written: it would stand
-## on whatever land MMapper's free cells happen to be in (Carn Dum's east of the Misty Mountains). A place with no room on the map
-## (a hand cell alone) is not hidden by this.
 static func hidden_place(catalogue: MapCatalogue, rooms: PackedStringArray) -> bool:
 	var layout: MapLayout = catalogue.layout
 	if layout == null:
@@ -211,8 +205,6 @@ static func special_frame(layout: MapLayout, frame: StringName) -> bool:
 		at = StringName(str(record.get("parent", "")))
 	return false
 
-## Tier 4: the rooms where a mob gives a service, or a post office, each written by its own name (never a plain room's: a
-## room is notable only by its flags). One a registry entry names is left to the entry.
 static func notable_candidates(catalogue: MapCatalogue, room_named: Dictionary[String, bool]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var ids: Array = catalogue.room_table.ids()
@@ -232,7 +224,6 @@ static func notable_candidates(catalogue: MapCatalogue, room_named: Dictionary[S
 			"cell": Vector2(cell.x, cell.y), "stand": Vector2.INF, "level": cell.z, "rooms": PackedStringArray([room]), "space": &""})
 	return out
 
-## What service a room gives: "shop", "inn", "guild", "post", or "" for none (notable_candidates()).
 static func notable_kind(rooms: RoomTable, id: String) -> String:
 	var flags: Array = rooms.values(id, "mobflag")
 	for flag: Variant in flags:
@@ -249,8 +240,6 @@ static func notable_kind(rooms: RoomTable, id: String) -> String:
 				return "post"
 	return ""
 
-## Tier 5: a local space with a proper name and no registry entry. Its name is proper when the rules took it from its area
-## (the found record's name_by "its area" or "its areas") or a hand wrote it (the hand entry's `name`) and no room of the space has that name. One name gives one space (more rooms).
 static func space_candidates(catalogue: MapCatalogue, named: Dictionary[StringName, bool], room_named: Dictionary[String, bool]) -> Array[Dictionary]:
 	var layout: MapLayout = catalogue.layout
 	var best: Dictionary[String, StringName] = {}
@@ -301,7 +290,6 @@ static func space_candidates(catalogue: MapCatalogue, named: Dictionary[StringNa
 				"cell": sum[0] / TypedRead.num_of(sum[1]), "stand": stand_of(layout, id), "level": level, "rooms": rooms, "space": id})
 	return out
 
-## Per level, [the sum of the cells of a space's members there, how many] (the middle of their cells is the first over the second).
 static func members_by_level(catalogue: MapCatalogue, record: Dictionary) -> Dictionary:
 	var by_level: Dictionary = {}
 	for room: Variant in record.get("members", []):
@@ -336,9 +324,6 @@ const ENTRANCE_LEAST_CELL: float = 16.0
 const ENTRANCE_ICONS: PackedStringArray = ["door", "cave", "gate", "town", "village"]
 const ENTRANCE_WAYS: PackedStringArray = ["north", "east", "south", "west"]
 
-## The minimap's entrance arrows: for each local space whose front icon is one of ENTRANCE_ICONS, its main way in
-## (MapLayout.front_way()) across a side: {"room" (outside), "dir", "to" (inside), "space", "icon", "cell" Vector2 (the outside
-## room's MMapper cell), "level"}, one per room and way, sorted by room. None into a place the game does not reveal.
 static func entrances(catalogue: MapCatalogue) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var layout: MapLayout = catalogue.layout

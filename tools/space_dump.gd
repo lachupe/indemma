@@ -135,15 +135,12 @@ func _initialize() -> void:
 	print("space_dump: %s, %d rooms, %d stale, %d warnings -> %s" % [space, rooms.size(), stale.size(), warnings.size(), out])
 	quit(0)
 
-## The layout fingerprint of every space and room (--all) into `out`; with `against`, the differences from that file
-## printed, and 1 where there are any.
 func dump_all(catalogue: MapCatalogue, out: String, against: String) -> int:
 	var layout: MapLayout = catalogue.layout
 	var spaces: Dictionary = {}
 	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		var said: Dictionary = {}
-		# The main way (`front`, FEAT.83 step 5): the room outside, its side or its stair, the room inside.
 		var front: Dictionary = {"front_room": SpaceSchema.front_room(record), "front_side": SpaceSchema.front_side(record),
 			"front_stair": SpaceSchema.front_stair(record), "front_into": SpaceSchema.front_into(record)}
 		for field: String in ["parent", "display", "display_by", "icon", "icon_by", "kind", "front_room", "front_side", "front_stair",
@@ -158,7 +155,6 @@ func dump_all(catalogue: MapCatalogue, out: String, against: String) -> int:
 	for id: String in catalogue.room_table.ids():
 		rooms[id] = told([str(layout.frame_of(id)), str(layout.space_of(id)), layout.centre_of(id), layout.storey_of(id),
 			layout.dims_of(id), layout.realised(id)])
-	# Each space's Portals (MapLayout.portals_of()), the front first: key, look, at, size, facing and storey.
 	var portals: Dictionary = {}
 	for id: StringName in SpaceRead.space_ids(layout):
 		portals[str(id)] = told(layout.portals_of(id).map(func(portal: Dictionary) -> Array:
@@ -310,8 +306,6 @@ static func node_lines(made: LocalSpaceRoot) -> Array[String]:
 	RoomFingerprint.walk(null, made, "", lines)
 	return lines
 
-## The discovery fixture's walk with Discovery mode on: from every WALK_EVERY-th room (by id), WALK_STEPS seeded steps, a
-## secret door found where one is walked through. How many steps were taken.
 func fixture_walk(catalogue: MapCatalogue) -> int:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	policy.configure(catalogue, {}, true)
@@ -341,7 +335,6 @@ func fixture_walk(catalogue: MapCatalogue) -> int:
 			walked += 1
 	return walked
 
-## The walker crossing fixture (DESIGN 3.1): every crossing of every space, in and out. See the header.
 func walker_fixture(catalogue: MapCatalogue) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var crossings: Dictionary = {}

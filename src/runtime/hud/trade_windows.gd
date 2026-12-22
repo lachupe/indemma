@@ -295,7 +295,6 @@ func on_someone_left(_id: int, mob: Dictionary) -> void:
 		if window.visible and not keeper.is_empty() and (keeper.contains(gone) or gone.contains(keeper)):
 			close(window)
 
-## The MMapper room flags of the body's room, or none.
 func room_flags() -> Array:
 	if ctx == null:
 		return []

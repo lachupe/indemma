@@ -622,7 +622,6 @@ func sky_dome() -> void:
 	for node: Node in made: node.queue_free()
 	await process_frame
 
-## A strip of open rooms, x 0 to 5, with floors that take `cover`, and one under a roof.
 func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "The Shire", roof_at: Array = [1, 1, 0]) -> Array:
 	var catalogue := MapCatalogue.new()
 	var window := MapWindow.new()

@@ -28,8 +28,6 @@ static func path_for(map: MapCatalogue) -> String:
 	var name: String = map.source_hash.left(16) if not map.source_hash.is_empty() else "unhashed"
 	return "%s/map-v%d-%s.json" % [FOLDER, FORMAT, name]
 
-## The file's rooms, in the order their indexes count. `maze` answers whether a room is a maze's (a MazeRule's
-## is_maze(); none: no room is).
 static func rooms_of(map: MapCatalogue, maze: Callable = Callable()) -> Array[Dictionary]:
 	var rooms: RoomTable = map.room_table
 	var terrains: PackedStringArray = rooms.column("terrain")

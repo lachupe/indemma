@@ -172,7 +172,6 @@ func _on_event(event: String, data: Dictionary) -> void:
 		if str(hook["event"]) == event:
 			_hooked.append(str(hook["command"]))
 
-## The room a command names: a map id, or a key (mume:<id>, fp:<fingerprint>), "" where there is none.
 func room_of(name: String) -> String:
 	if app.catalogue.room_table.has(name):
 		return name

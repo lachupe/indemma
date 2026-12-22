@@ -7,9 +7,6 @@ extends RefCounted
 # commands"). GeometryOps holds the state; everything here is a static function given the ops, keeping nothing between
 # calls. Callers call them here directly: GeometryOps' forwarders went in FEAT.83 step 6 (R8).
 
-## The rooms stacked over and under a room in its frame and joined to it by ways up and down: what goes with
-## it when it moves, with carry on. Where they stand now, or, `drawn`, where the layout draws them, which is
-## what a drag moves.
 static func with_carried(ops: GeometryOps, group: Array[String], drawn: bool = false) -> Array[String]:
 	var result: Array[String] = group.duplicate()
 	if not ops.carry:

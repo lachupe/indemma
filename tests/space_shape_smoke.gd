@@ -108,7 +108,6 @@ func record_checks() -> void:
 	add_room(map, "10", Vector3i(-1, 0, 0), "INDOORS", "A Hut")
 	add_room(map, "20", Vector3i(6, 0, 0), "INDOORS", "A Lean-to")
 	both(map, "1", "west", "10")
-	# A way out only: the lean-to leads west to the meadow, and nothing leads in.
 	map.room_table.set_exit("20", "west", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]})
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"space:hut": {"rooms": ["10"], "front": "1 west", "origin": "hand"},
@@ -125,8 +124,6 @@ func record_checks() -> void:
 	var hut_front: Dictionary = layout.front_portal(&"space:hut")
 	check(not fit.is_empty() and (hut_front["at"] as Vector2) == fit["at"] and (hut_front["size"] as Vector2) == fit["size"],
 		"the hut's record keeps its front Portal's fit in the Portal's terms: %s, Portal %s" % [fit, hut_front])
-	# Room lines held as written: a file's `local` and a size in it read as they are; a layer of schema 3's framed
-	# position and size read into them once.
 	var lines: Dictionary = {"rooms": {"10": {"position": {"at": [3, 0, 0], "frame": "space:hut"}, "size": {"cells": [2, 1], "frame": "space:hut"}},
 		"1": {"position": {"at": [0, 1, 0], "frame": ""}}}}
 	SpaceSchema.rooms_from_v3(lines)

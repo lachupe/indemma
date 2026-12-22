@@ -98,7 +98,6 @@ func load_layer(path: String = LAYER_PATH) -> bool:
 		rooms = (parsed as Dictionary)["rooms"]
 	return not rooms.is_empty()
 
-## A room's entries in the layer.
 func entries_of(catalogue: MapCatalogue, id: String) -> Array:
 	if rooms.is_empty() or not catalogue.room_table.has(id):
 		return []

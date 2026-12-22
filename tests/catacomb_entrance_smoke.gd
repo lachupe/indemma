@@ -62,7 +62,6 @@ func run() -> void:
 			print("The catacomb at %s: %s" % [anchor, box])
 			check(box.size.x > 2.0 and box.size.x <= 12.0 and box.size.z <= 12.0 and box.size.y > 1.0 and box.size.y <= Grid.LEVEL_HEIGHT * 1.5,
 				"standing at the stairwell's size: %s" % box)
-	# Every catacomb a hand stood at a space's way down sits in the land by its ground line, from its anchor room.
 	var spaces: int = 0
 	for key: StringName in SpaceRead.space_ids(layout):
 		if str(layout.space(key).get("stairwell_model", "")) != CATACOMB:
@@ -88,7 +87,6 @@ func run() -> void:
 			"%s: no foot of rock under the catacomb" % key)
 		way_marks(app.window.view_of(anchor_room), anchor_room)
 	check(spaces >= 2, "the catacombs at spaces' ways down were seen: %d" % spaces)
-	# Any other way down keeps its built head.
 	var plain: int = 0
 	for key: Variant in app.window.local_spaces.space_roots:
 		var other: LocalSpaceRoot = app.window.local_spaces.space_roots[key]

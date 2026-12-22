@@ -173,7 +173,6 @@ func run() -> void:
 	print("rim_rule_smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 
-## The one-way rule on a made-up map: a river room with a cliff west of it (a way into the river only) and a field east (ways both ways).
 func check_water_one_way() -> void:
 	var map := MapCatalogue.new()
 	var overlay := MapOverlay.new()

@@ -64,14 +64,12 @@ static func measure(layout: MapLayout) -> Array[Dictionary]:
 				spread = maxf(spread, hi - lo)
 			elif GroundHeight.built_floor(layout, room):
 				built += 1
-				# The land over a dug room is the hill it is dug in (LayoutLand.UNDER_LAND).
 				var over: float = hi - ground.room_floor(room) if not terrain in LayoutLand.UNDER_LAND else 0.0
 				if over > LAND_OVER:
 					land_over += 1
 				worst_over = maxf(worst_over, over)
 			else:
 				other += 1
-		# The land over the footprint (a lattice a quarter of a cell apart) where the miniature stands in the world.
 		var relief: float = -1.0
 		if frame == MapLayout.WORLD and ground != null and ground.has_land() and size != Vector2.ZERO:
 			var lo: float = INF

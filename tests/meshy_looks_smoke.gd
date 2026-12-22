@@ -467,10 +467,6 @@ func hand_scale(resolved: Dictionary, prop: String) -> float:
 			most = maxf(most, float(line.get("scale", 1.0)))
 	return most if most > 0.0 else 1.0
 
-## On the map: every memorial that is done draws its own model (or its people's common statue, for a name the text
-## gives no look), on the ground or in its fountain, at its stated height, inside its room; none is the built capsule
-## and none is left in the hand's "built" list; the rooms that only see one hold none; a huge one's ceiling is raised
-## over it and no building's lid shrinks it; and the way through the tomb's colossus (119186 to 119187) is clear.
 func check_memorials(map_path: String) -> void:
 	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, preload("res://tests/map_source.gd").layers())
 	check(result.error.is_empty(), "The map loads: %s" % result.error)
@@ -497,8 +493,6 @@ func check_memorials(map_path: String) -> void:
 		check(found.size() == int(want.get("count", 1)) and built == 0, "%s draws %s, %d of it, and no built or nameless statue: %d, %d" % [label, want["prop"], int(want.get("count", 1)), found.size(), built])
 		check(not view.lidded, "%s is under no building's lid, so nothing shrinks its statue" % label)
 		var tallest: float = 0.0
-		# A look with several models (rules.json's `any`: the dwarven statue's are FEAT.17's king statues too) stands
-		# one of them, picked by its room and place (PropLooks.any_piece()).
 		var models: Array[String] = [str(want["model"])]
 		var prop: PackedStringArray = str(want["prop"]).split(":")
 		var look: Dictionary = (PropNames.kinds()[prop[0]].get("appearances", {}) as Dictionary).get(prop[1], {})
@@ -508,12 +502,10 @@ func check_memorials(map_path: String) -> void:
 			check(pieces_of(holder, models).size() == 1, "%s stands the model %s, one of %s" % [label, want["model"], str(models)])
 			var box: AABB = holder.transform * box_of(holder)
 			tallest = maxf(tallest, box.size.y)
-			# On the floor under it: a room of the cave shell stands its props on the shell's own floor (CaveRoomField), which rolls.
 			var ground: float = DrawnGround.in_room(view, holder.position) if CaveRoomField.of(view) != null else 0.0
 			check(absf(box.position.y - ground) < 0.12, "%s stands on the ground: %.2f over its floor at %.2f" % [label, box.position.y - ground, ground])
 			check(box.position.x > -8.0 and box.end.x < 8.0 and box.position.z > -8.0 and box.end.z < 8.0, "%s stands inside its room: %s to %s" % [label, str(box.position), str(box.end)])
 			if want.has("on"):
-				# In the fountain: the statue's foot inside the basin's rim, its middle over the basin's.
 				var basin: AABB = AABB()
 				var statue: AABB = AABB()
 				for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
@@ -532,8 +524,6 @@ func check_memorials(map_path: String) -> void:
 		if want.has("rise"):
 			var ceiling: MeshInstance3D = RoomCeiling.build(view, map, overlay)
 			var plan: Dictionary = ceiling.get_meta("ceiling_plan")
-			# Since FEAT.18's step 2 a said rise lifts the walls and the ceiling's edge and only a share of it is the vault's
-			# own form (RoomCeiling.VAULT_SHARE): the crown, edge and form together, stands over the statue's head.
 			var said: float = float(overlay.resolve(map, id).get("ceiling_rise", 0.0))
 			check(is_equal_approx(said, float(want["rise"])) and float(plan["edge"]) + float(plan["rise"]) >= float(want["height"]) - 0.05,
 				"%s: a rise of %.1f is said and the ceiling's crown stands over a statue of %.1f: its edge at %.2f, its form %.2f more" % [label, said, float(want["height"]), float(plan["edge"]), float(plan["rise"])])
@@ -547,8 +537,6 @@ func check_memorials(map_path: String) -> void:
 		for name: String in overlay.room_props(map, id):
 			seen += int(PropNames.kind_of(name) == "statue")
 		check(seen == 0 and not waiting.has(OverlayKeys.stable_key(map, id)), "%s (%s) only sees the statue beside it and holds none: %d" % [id, map.room_table.name_of(id), seen])
-	# One raised vault over the hall: its nine rooms stand at one height, edge and form (since FEAT.18's step 2 a hall's
-	# rooms stand at the hall's height whatever stands over one of them), and that crown is over the bearer's slab.
 	var crowns: Dictionary = {}
 	for id: String in BLACKENED_HALL:
 		var outline: Dictionary = RoomCeiling.outline_of(map, overlay, id)
@@ -559,9 +547,6 @@ func check_memorials(map_path: String) -> void:
 ## The rooms of Durin's Chimney that stood its central tower by hand, one a level of the chasm, until MAPEDIT.22.
 const CHIMNEY_TOWER_ROOMS: Array[String] = ["37216", "37771", "37521", "37452", "34315", "37894", "37960"]
 
-## The Chimney's central tower is drawn once, in the shaft (MAPEDIT.22; the user, 2026-10-15: "the tower drawn ONCE in
-## the shaft's middle, seen from every level"; src/runtime/world/chimney_shaft.gd, checked drawn by tests/chimney_shaft_smoke.gd):
-## none of the seven rooms that stood a section of it by hand stands one now, and none is lidded.
 func check_chimney_tower(map: MapCatalogue, overlay: MapOverlay) -> void:
 	for id: String in CHIMNEY_TOWER_ROOMS:
 		var view := MapRoomView.new()

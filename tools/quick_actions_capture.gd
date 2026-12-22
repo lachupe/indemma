@@ -169,8 +169,6 @@ func calm() -> void:
 		"sneak": null, "hidden": false, "position": "standing", "opponent": "", "opponent-hits": ""}]])
 	link.feed([[Protocol.MMAPPER_CHAR_STAT, {"ob": 60, "db": 42, "pb": 55, "armour": 66, "wimpy": 30, "mood": "normal", "affects": [], "wounds": []}]])
 
-## One of the situations, as MUME's packages would say it. In the fights Gandalf is first in the group: the leader,
-## whom the fight line names, so that his Rescue is listed as not yet possible.
 func stage(situation: String) -> void:
 	var link: MumeLink = app.link
 	var here: int = int(app.catalogue.room_table.server_of(app.body_view.body_room))

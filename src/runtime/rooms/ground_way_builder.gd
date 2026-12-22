@@ -53,9 +53,6 @@ static func natural_room(catalogue: MapCatalogue, id: String) -> bool:
 		return false
 	return not catalogue.layout.family_of(catalogue.layout.space_of(id)) in WayShape.built_spaces()
 
-## The looks of the ways over the ground the map draws (FEAT.103; tools/ways_census.gd --looks, tests/way_looks_smoke.gd): one row
-## per pair drawn, {"pair", "area", "mountain" (either end MOUNTAINS or HILLS), "piece", "look" (as drawn: drawn_look()), "look_by",
-## "planned" (GroundWays.look_of()'s)}. `cache` as RoomLayout.placed_ways() takes it.
 static func looks(catalogue: MapCatalogue) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	var ids: Array = catalogue.room_table.ids()
@@ -792,10 +789,6 @@ static func quads(st: SurfaceTool, c: Vector3, x: Vector3, y: Vector3, z: Vector
 ## room's 16, with ground either side: the marble stair's 9 before part E, RoomWaysBuilder.ledge_stair() then).
 const MODEL_BED: float = 0.25
 
-## The stair model that draws the way over the ground of `anchor` (the room's way `direction`, GroundWays.anchor_for()), "" for the
-## plain pieces: a hand's model (GroundWays' "model" piece, the marble stair of Moria's east gate), else for steps whose way the
-## room's words or a hand call stairs, a kit flight as the room's own way would have had (RoomWaysBuilder.pick_model(): the
-## flights of its material and terrain that fit the way's grade, those its words name first; none where a hand said "built").
 static func stair_model(view: MapRoomView, direction: String, anchor: Dictionary) -> String:
 	var way: Dictionary = anchor.get("ground_way", {})
 	if str(way.get("piece", "")) == "model":

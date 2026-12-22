@@ -96,7 +96,6 @@ const NODE: String = "WayOpening"
 static func through(view: MapRoomView, step: Dictionary) -> Dictionary:
 	return way_between(view._catalogue, view.id, step)
 
-## through() for the room `id` of `catalogue`, whose view keeps its catalogue only while it is built.
 static func way_between(catalogue: MapCatalogue, id: String, step: Dictionary) -> Dictionary:
 	var other: String = str(step.get("room", ""))
 	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(id) or not catalogue.room_table.has(other):

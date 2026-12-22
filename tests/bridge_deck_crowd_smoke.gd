@@ -107,13 +107,6 @@ func survey(id: String) -> int:
 	app.link.feed([[Protocol.ROOM_CHARS_SET, []]])
 	return count
 
-## The deck of room `id`, measured by its triangles. A stand-in keeps its feet at its ends: under the middle of the deck
-## nothing hangs lower than ObjectBridges.MIDDLE_DEPTH, and over the middle of the room below (its way down) nothing comes
-## down lower than that, nor into its floor. A bridge MODEL owns its underside (the 5.5/1.6 zone is the stand-ins' build
-## spec), but not the room below it: over each drawn room below, within FIGURE_HALF of that room's middle, no triangle comes
-## lower than CLEARANCE over its floor. No room drawn below: no underside rule for a model. A model that fails is refit in
-## data/props/bridges.json (model_scale, model_yaw) or swapped (decided by Fable, 2026-11-22; FIX.600), or the room below is
-## set down by a hand statement where the user keeps the model (the Last Bridge, MAPEDIT.1147, HS.697).
 func check_under(id: String) -> void:
 	if not app.catalogue.room_table.has(id):
 		check(false, "room %s is on the map" % id)
@@ -125,8 +118,6 @@ func check_under(id: String) -> void:
 	if deck == null:
 		check(false, "%s %s has a deck" % [id, name])
 		return
-	# Its stand-in, or since FIX.491 its own bridge model (BridgeModel, data/props/bridges.json `model`) as the deck's look: either
-	# way it is one deck, and the same rules below hold for it.
 	var look: String = str(deck.get_meta(ObjectBridges.LOOK_META, ""))
 	var modelled: bool = BridgeModel.owns(deck)
 	check(look in ObjectBridges.PLACEHOLDERS or modelled, "%s %s is drawn by its stand-in or its own model: '%s'" % [id, name, look])
@@ -139,7 +130,6 @@ func check_under(id: String) -> void:
 	var in_room: Array[String] = []
 	for child: Node in deck.find_children("*", "MeshInstance3D", true, false):
 		var piece := child as MeshInstance3D
-		# Measured by its triangles: one model's box spans its arches and its piers alike (the Last Bridge's, the causeway's).
 		for part: AABB in parts_of(piece):
 			var local: AABB = (to_deck * piece.global_transform) * part
 			var near_middle: float = 0.0 if local.position.x < 0.0 and local.end.x > 0.0 else minf(absf(local.position.x), absf(local.end.x))
@@ -149,7 +139,6 @@ func check_under(id: String) -> void:
 			for target: String in below:
 				var middle: Vector3 = app.window.center(target)
 				if modelled:
-					# The zone around the room's middle, a standing figure's clearance over its floor.
 					var near_x: float = maxf(0.0, maxf(world.position.x - middle.x, middle.x - world.end.x))
 					var near_z: float = maxf(0.0, maxf(world.position.z - middle.z, middle.z - world.end.z))
 					if near_x < FIGURE_HALF and near_z < FIGURE_HALF \
@@ -162,7 +151,6 @@ func check_under(id: String) -> void:
 	hanging = unique(hanging)
 	in_room = unique(in_room)
 	check(hanging.is_empty(), "%s %s: nothing hangs under the middle of its deck: %s" % [id, name, hanging])
-	# The room's other props stand on the deck, not beside it in the air (PropSlots.on_deck()).
 	var props: Node = app.window.view_of(id).get_node_or_null("Props")
 	var turn: int = (deck as RoomObjectView).turn if deck is RoomObjectView else 0
 	var off_deck: Array[String] = []
@@ -177,7 +165,6 @@ func check_under(id: String) -> void:
 	check(in_room.is_empty(), "%s %s: the middle of the room below is clear: %s" % [id, name, in_room])
 	print("bridge deck crowd smoke: %s %s (%s): middle clear, %d room(s) below clear" % [id, name, look, below.size()])
 
-## Everyone in room `id` and the pile against the deck: the count of figures measured.
 func measure(id: String, mode: String) -> int:
 	var deck: Node3D = deck_of(id)
 	if deck == null:

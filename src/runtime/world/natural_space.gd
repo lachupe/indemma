@@ -20,10 +20,7 @@ const MOST_ROOMS: int = 4
 const ROCK_LANDS: Array[String] = ["CAVERN", "TUNNEL", "HILLS", "MOUNTAINS"]
 const UNDER_ROCK_LANDS: Array[String] = ["CAVERN", "TUNNEL"]
 
-## Whether the space `record` (MapLayout.space()) of `members` (room ids) is a natural place, drawn as rock.
 static func of(catalogue: MapCatalogue, record: Dictionary, members: Array) -> bool:
-	# Only a space that would otherwise be drawn as a dwelling: a house, a hut or a cave of the rules or of a hand. A path, a barrow
-	# or a tower has its own looks (EntranceModels, RockMass), and a house of more than a few rooms is a house.
 	if members.is_empty() or members.size() > MOST_ROOMS or not str(record.get("kind", "")) in DWELLING_KINDS:
 		return false
 	var natural_words: RegEx = WordLists.rx("natural_space.NATURAL_WORDS")

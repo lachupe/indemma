@@ -98,8 +98,6 @@ func deck_faded(id: String) -> bool:
 	var view: Node3D = app.window.views.get(id) as Node3D
 	return view != null and bool(view.get_meta("deck_faded", false))
 
-## The test's own reading of a room's banks: the rooms of the next storey up of its frame under the open sky whose
-## rectangle lies within half a cell of its own in plan.
 func banks(map: MapCatalogue, overlay: MapOverlay, id: String) -> Array[String]:
 	var layout: MapLayout = map.layout
 	var found: Array[String] = []
@@ -110,7 +108,6 @@ func banks(map: MapCatalogue, overlay: MapOverlay, id: String) -> Array[String]:
 			found.append(other)
 	return found
 
-## Every room of open water of the frame: water (Vocab "water") under the open sky.
 func open_water(map: MapCatalogue, overlay: MapOverlay, frame: StringName) -> Array[String]:
 	var found: Array[String] = []
 	for id: String in map.room_table.ids():

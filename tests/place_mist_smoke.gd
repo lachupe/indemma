@@ -212,7 +212,6 @@ func real_map(map_path: String) -> void:
 	var overlay: MapOverlay = app.overlay
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(OverlaySchema.READINGS_MIST_LAYER))
 	var listed: int = (layer["rooms"] as Dictionary).size() if layer is Dictionary else 0
-	# Every misty room, and one of a place of rooms misty all round to stand in: the one with most misty rooms beside it.
 	var misty: Dictionary[String, bool] = {}
 	for id: String in catalogue.room_table.ids():
 		if not MazeMist.mist_of(catalogue, overlay, id).is_empty():

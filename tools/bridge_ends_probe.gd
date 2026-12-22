@@ -60,7 +60,6 @@ func census() -> void:
 		if ns == ew:
 			counts["unknown_crossing"] += 1
 		var along: float = dims.y if ns and not ew else dims.x if ew and not ns else maxf(dims.x, dims.y)
-		# Kept to its shape the deck is drawn `scale` cells long whatever the room's length along its crossing.
 		if absf(scale - along) > 0.02:
 			counts["off_length"] += 1
 			if examples.size() < 25:

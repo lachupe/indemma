@@ -44,7 +44,6 @@ func option_checks() -> void:
 	var odd: Dictionary = DiscoveryOptions.merged(DiscoveryOptions.DEFAULTS, {"minimap": "sideways", "deathtraps": "yes", "signs_early": true})
 	check(odd["minimap"] == "discovered" and bool(odd["deathtraps"]) and bool(odd["signs_early"]), "values an option cannot take are refused: %s" % [odd])
 
-## Rooms 1 and 2 side by side, 1 entered.
 func two_rooms() -> MapCatalogue:
 	var map := MapCatalogue.new()
 	for id: String in ["1", "2"]:

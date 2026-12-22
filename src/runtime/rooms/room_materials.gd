@@ -57,7 +57,6 @@ static func floor_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String)
 		CULTURE: BakedRooms.word(catalogue, id, "culture"),
 		VARIANT: str((said as Dictionary).get("floor_look", "")) if said is Dictionary else "", CLOSED: closed_sides(catalogue, id)}
 
-## The room's `materials`, from its own entry, or {}.
 static func materials_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
 	if id.is_empty() or not catalogue.room_table.has(id):
 		return {}
@@ -80,9 +79,6 @@ const KEEPS_ITS_WATER: Array[int] = [GroundKinds.TYPES["UNDERWATER"], GroundKind
 const TINT: String = "_tint"
 const BY_CULTURE: String = "_by_culture"
 
-## What the rooms across a side are made of and wear: the `materials` of the first of `rooms` that has any, with the
-## wall kit of the first that wears one (WEARS) and whether any is roofed (ROOFED), where one does or is; {} where
-## none says anything.
 static func wearing_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array) -> Dictionary:
 	var found: Dictionary = {}
 	var kit: String = ""

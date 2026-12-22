@@ -107,8 +107,6 @@ func check_shell_surrounds(catalogue: MapCatalogue, overlay: MapOverlay, layout:
 	check(frames.size() > 0 and storeys_made > 0, "The shell census made some shell frame's surround: %d frames, %d storeys" % [frames.size(), storeys_made])
 	check(on_shell.is_empty(), "No surround vertex stands on the cave shell's rock (FIX.652): %s" % [on_shell.slice(0, 20)])
 
-## Review 23 (the user, 2026-10-17, of the Tower Hills chimney, MAPEDIT.65; an instance since MAPEDIT.226): a natural place drawn as a miniature is rock from outside, never a
-## house under a roof (NaturalSpace): no lid, no vacated house, the rock cap over it. The dwellings and the Steep Slope stay as they were.
 func check_natural_miniatures(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> void:
 	var window: MapWindow = app.window
 	var holder := Node3D.new()
@@ -136,9 +134,6 @@ func check_natural_miniatures(catalogue: MapCatalogue, overlay: MapOverlay, layo
 				roofed_natural.append(str(id))
 		elif made.shell == null and made.cap == null and (not made.roofs.is_empty() or not made.masses.is_empty()) and not settled:
 			roofed += 1
-		# The Steep Slope (a hand's miniature, FEAT.119 keeps it) and every house the rules still draw as a miniature: the farmhouse
-		# this checked (mume:2961778, A Small Farmhouse) is a hand's instance since FEAT.119 (the user's look), and a rules'
-		# house on its own cells is rooms of the world.
 		if str(id) == str(space_holding(layout, "mume:2425971")):
 			slope = true
 			check(not made.natural, "%s is not a natural place" % id)
@@ -147,7 +142,6 @@ func check_natural_miniatures(catalogue: MapCatalogue, overlay: MapOverlay, layo
 			if made.natural:
 				natural_houses.append(str(id))
 	print("rules_build: %d natural miniatures (rock, no roof), %d miniatures outside settlements keep a roof look" % [natural, roofed])
-	# The Natural Chimney the rule came from is an instance since MAPEDIT.226 (the user, 2026-10-31); the rule holds for every natural miniature.
 	check(natural > 0, "Some natural miniature was looked at: %d" % natural)
 	check(roofed_natural.is_empty(), "No natural miniature has a roof or a house look: %s" % [roofed_natural])
 	check(slope and houses > 0, "The Steep Slope and the rules' house miniatures were looked at: %s, %d houses" % [slope, houses])
@@ -282,7 +276,6 @@ func check_portals(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayo
 		print("WARNING: rules_build: no path:* space drawn as a portal model: the trail marker rule was not exercised")
 	check(buried.size() <= 3, "No portal model is wholly inside the land: %s" % [buried])
 
-## 15: no rural place of the country wears a carved kit.
 func check_rural(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var rural: int = 0
 	var carved: Array[String] = []
@@ -297,12 +290,9 @@ func check_rural(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(rural > 5 and carved.is_empty(), "No rural room wears the elves' or the dwarves' carved walls: %s" % [carved.slice(0, 10)])
 	check(str(overlay.resolve(catalogue, "110445").get("wall_kit", "")) == "mannish", "The Orchard's walls are the stone walls of Men")
 
-## 9, 19, D2.
 func check_rooms(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> void:
 	check(PropLooks.natural_bridge(catalogue, "8088"), "8088 is a natural span of rock by the words round it")
 	check(LayoutLand.deck_over(layout, "8207") == "8088", "The deck over the ledge 8207 is 8088's: '%s'" % LayoutLand.deck_over(layout, "8207"))
-	# 8107's north door was a boulder in rock (door_looks); since MAPEDIT.61 it is the way in of the Inner Caves' portal, whose cave-door
-	# model stands in the room against a side of rock (check_back_door()).
 	var north: Dictionary = MapPresentation.local_boundary(catalogue, overlay, "8107", MapLayout.HORIZONTAL.find("north"), false, layout)
 	check(str(north.get("kind", "")) == "rock" and not bool(north.get("door", true)), "8107's north side is the cliff, the portal's own door in front of it: %s" % [north])
 	check_back_door(catalogue, overlay, layout)
@@ -326,7 +316,6 @@ func check_back_door(catalogue: MapCatalogue, _overlay: MapOverlay, layout: MapL
 	check(layout.frame_of("8130") != space_holding(layout, "mume:2425971") and layout.space(space_holding(layout, "mume:2425971")).get("display", "") == "miniature",
 		"The Steep Slope stays a miniature of its own rooms")
 
-## 6 and 8: the ways between rooms on neighbouring cells stand once, towards each other.
 func check_ways(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> void:
 	var pairs: int = 0
 	var astray: Array[String] = []
@@ -350,10 +339,6 @@ func check_ways(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout)
 				var way: Dictionary = RoomLayout.placed_ways(catalogue, overlay, id, [direction], cache, layout).get(direction, {})
 				var at: Array = way.get("at", [0.0, 0.0])
 				var vector := Vector2(float(at[0]), float(at[1]))
-				# A way over the ground (GroundWays) ends where the ground meets the room's floor, inside the room, else in its middle
-				# (GroundWays.end_of()/meet_floor(), a96b9a171 and 6566cfe5e, review 2026-10-18 points 21 and 24): its end need not
-				# stand on the side towards the other room, so what is asked is that it runs towards it -- its facing, the bearing
-				# from this end to the other.
 				if str(way.get("placed_by", "")) == "ground" and way.has("facing"):
 					var bearing: float = deg_to_rad(float(way["facing"]))
 					vector = Vector2(sin(bearing), cos(bearing))
@@ -362,5 +347,4 @@ func check_ways(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout)
 					astray.append("%s %s -> %s (%s)" % [id, direction, to, way.get("placed_by", "")])
 	print("rules_build: %d up/down pairs between neighbouring cells, %d not towards the other room: %s" % [pairs, astray.size(), astray])
 	check(pairs > 500, "The ways between neighbouring cells are found: %d" % pairs)
-	# A way the room's own words put on a side ("described") may stand elsewhere: three of them.
 	check(astray.size() <= 5, "A way between neighbouring rooms stands towards the other room: %s" % [astray])

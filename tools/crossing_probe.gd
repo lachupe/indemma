@@ -423,7 +423,6 @@ func kept_text() -> String:
 	return "%d/%d hits=%d misses=%d evicted=%d resting=%d woken=%d passes=%d" % [cache.entries.size(), cache.rooms_held, cache.hits,
 		cache.misses, cache.evicted, window.resting_pool.resting.size(), window.resting_pool.woken_count, window.owner_passes]
 
-## One leg: the step to `target` and the frames after it.
 func leg(round: int, index: int, target: String, gap: int) -> void:
 	var window: MapWindow = app.window
 	var from: String = app.body_view.body_room
@@ -574,7 +573,6 @@ func space_line(tag: String) -> void:
 			str(window.cache.is_pinned(entry)), census_text(census(frame_nodes(entry.state)))])
 	print("SPACE %s %s cache=%s resting=%d" % [label, tag, str(window.cache.counters()).replace(" ", ""), window.resting_pool.resting.size()])
 
-## The shortest way from one room to another through the map's exits, as the rooms stepped to in turn; [] for none.
 func way_to(from: String, to: String) -> Array[String]:
 	var catalogue: MapCatalogue = app.catalogue
 	var came: Dictionary[String, String] = {from: ""}
@@ -598,8 +596,6 @@ func way_to(from: String, to: String) -> Array[String]:
 		at = came[at]
 	return path
 
-## The next exit of a walk: to a room walked least, then along a road, then straight on; with `stay`, not out of
-## the frame the walk began in.
 func choose(here: String, heading: String, visits: Dictionary[String, int], stay: bool, frame: StringName) -> Array:
 	var catalogue: MapCatalogue = app.catalogue
 	var best: Array = []

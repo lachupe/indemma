@@ -128,12 +128,9 @@ func run_leg(leg: Dictionary, first: bool) -> void:
 		return
 	_leg = new_stats()
 	app.window.budget.delays.clear()
-	# Arrive: the first leg is the spawn (the game opened there); the others are relocations, as a recall.
 	if not first:
 		go(start, true)
 	_leg["arrive_s"] = await until_quiet(float(tour.get("arrive_s", 30.0)), "")
-	# Walk: one step every step_s by the clock. A leg with "to" walks the shortest way there (a road from A to B, the
-	# user 2026-11-21: the wander stayed inside miniatures); without it, the next room is the one walked least.
 	var visits: Dictionary[String, int] = {start: 1}
 	var step_s: float = float(tour.get("step_s", 1.0))
 	var way: PackedStringArray = []
@@ -161,7 +158,6 @@ func run_leg(leg: Dictionary, first: bool) -> void:
 			await sample("walk")
 	_leg["walk_s"] = (Time.get_ticks_usec() - began) / 1000000.0
 	_leg["rooms"] = visits.size()
-	# Settle, then stay: the steady picture starts when the window is quiet (Fable, 2026-11-21).
 	_leg["settle_s"] = await until_quiet(float(tour.get("settle_s", 15.0)), "walk")
 	close_step(false)
 	began = Time.get_ticks_usec()
@@ -195,7 +191,6 @@ func close_step(by_next: bool) -> void:
 	(_leg["lat"] as Array).append((Time.get_ticks_usec() - _step_at) / 1000.0)
 	_step_at = -1
 
-## The rooms after `from` on the shortest walkable way to `to` (the same ways next_room takes); empty if none.
 func shortest_way(from: String, to: String) -> PackedStringArray:
 	if not app.catalogue.room_table.has(to):
 		to = app.navigator.resolve_reference(to)

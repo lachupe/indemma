@@ -84,7 +84,6 @@ func _initialize() -> void:
 				var baked: EdgeWay = BakedEdges.of(catalogue).record(id, direction)
 				e["one_way_kind"] = baked.one_way_kind if baked != null else ""
 				e["says_one_way"] = MapPresentation.says_one_way(catalogue, id, direction, taken)
-				# FIX.321: the way back exists but nobody mapped it; said one way before the fix where neither at random nor in a maze.
 				e["back_unmapped"] = MapPresentation.back_unmapped(catalogue, direction, taken)
 				e["was_said_one_way"] = not MapPresentation.shifting_exit(entry) and not MapPresentation.maze_room(catalogue, id)
 			if side < 0:

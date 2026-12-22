@@ -59,15 +59,12 @@ func run() -> void:
 		for id: String in RectIndex.near_point(layout, layout.centre_of(around), reach, layout.frame_of(around), layout.storey_of(around)):
 			if not ids.has(id):
 				ids.append(id)
-	# Built last to first: what a room builds must not follow which rooms were built before it in the process.
 	if HeadlessWorld.flag("reverse"):
 		ids.reverse()
 	var buildings := BuildingIndex.new()
 	buildings.configure(catalogue)
 	var prints: Dictionary = {}
 	var began: int = Time.get_ticks_msec()
-	# --steps: each room built in steps as the window builds a room out of sight (RoomPlans: its bands' bodies and its
-	# floor's arrays on a worker thread, laid when made); --kit: at once, with a window's shared table of the kit.
 	var steps: bool = HeadlessWorld.flag("steps")
 	var flat: bool = HeadlessWorld.flag("flat")
 	var plans: RoomPlans = RoomPlans.new() if steps or HeadlessWorld.flag("kit") else null

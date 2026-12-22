@@ -353,10 +353,6 @@ static func with_article(who: String) -> String:
 		return who
 	return ("an " if lower.left(1) in ["a", "e", "i", "o", "u"] else "a ") + who
 
-## The layer from a map and the mobs of mobs.json: {about, schema, generated, rooms}. `looks` is the creature
-## catalogue; `resolve` func(name, line, room_key) -> the appearance the game would draw; `notable`
-## func(name, room_key) -> whether the notables' table knows the name, or left out.
-## `readings` is read_readings()'s, or left out: the layer without the readings' part.
 static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCatalogue, resolve: Callable,
 		notable: Callable = Callable(), readings: Dictionary = {}) -> Dictionary:
 	var by_line: Dictionary[String, String] = {}

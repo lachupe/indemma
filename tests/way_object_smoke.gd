@@ -87,7 +87,6 @@ func run() -> void:
 							var want: Array = row["leaf"]["size"]
 							check(absf(leaf_box.size.x - float(want[0])) < 0.05 and absf(leaf_box.size.y - float(want[1])) < 0.01,
 									"%s: the leaf is as large as the row's leaf.size %s (%s)" % [said, want, leaf_box.size])
-	# Finding from the other room clears the cover at once, on the same node; opening clears the window.
 	var catalogue := MapCatalogue.new()
 	catalogue.room_table.add(room_record("3", {"server_id": "S3"}))
 	catalogue.room_table.add(room_record("4", {"server_id": "S4"}))
@@ -103,7 +102,6 @@ func run() -> void:
 	check(secret.shown == WayObject.COVER, "unknown: the cover stands")
 	var made: int = secret.made
 	DiscoveryPolicy.of(catalogue).learn("4", "south")
-	# The leaf hangs on the hinge face (b); the secret face's window empties behind it.
 	check(secret.shown == WayObject.NOTHING and secret.made == made + 1 and is_instance_valid(secret), "found from the other room: the cover goes at once, same node")
 	check(hinge.shown == WayObject.LEAF, "found and shut: the hinge face draws the leaf")
 	check(secret.find_child(WayObject.COVER_NODE, true, false) == null, "no cover left once found")
@@ -119,8 +117,6 @@ func run() -> void:
 	check(secret.shown == WayObject.NOTHING and hinge.shown == WayObject.LEAF,
 			"Discovery off, nothing found: the cartographer knows the secret, its leaf and no cover (%s, %s)" % [secret.shown, hinge.shown])
 	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
-	# FIX.833 (Fable's calls A, D): a bent exit's own one-face row is drawn by its one face; under another room's wall it is its marker
-	# alone, the arrow naming the room it leads to: nothing with a mesh or a collider in the window, whatever the door's state.
 	var bent: Dictionary = (rows["3:north|4:south"] as Dictionary).duplicate(true)
 	bent["key"] = "3:north|"
 	(bent["faces"] as Dictionary).erase("b")

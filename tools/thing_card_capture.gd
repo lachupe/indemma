@@ -305,7 +305,6 @@ func run() -> void:
 	print("thing card capture: done, in %s" % out)
 	quit(0)
 
-## The fixtures' pictures (--mode=fixtures): the room's saved contents listed as MUME would, and the props they drew clicked.
 func fixture_pictures() -> void:
 	var room: String = app.body_view.body_room
 	var objects: Array = []
@@ -321,7 +320,6 @@ func fixture_pictures() -> void:
 	app.link.feed([[Protocol.MMAPPER_ROOM_CONTENTS, payload]])
 	await HeadlessWorld.frames(self, 150)
 	await rest()
-	# The shipped Right on item examines what has a word (FEAT.125); unbound here, the right click shows the room menu.
 	app.commands.engine.core.bindings[InputBindings.PLAY + "|Right on item"] = ""
 	for line: Variant in objects:
 		print("CARD listed %s fixed=%s" % [(line as Dictionary)["line"], app.readers.room_objects.fixed.is_fixed(line)])

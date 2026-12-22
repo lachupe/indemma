@@ -72,10 +72,6 @@ static func mouth_model(path: String) -> bool:
 ## The kind of the frame models of dressed stone (bake/planes/mouth_frames.py DWARVEN_KIND): drawn in the rock's colour whatever face they are set in.
 const DRESSED_KIND: String = "dwarven"
 
-## The colour a mouth's frame and its dark are drawn in: the rock of the place (the region's, MapOverlay.land_of() "rock",
-## FEAT.91 package 14, else ROCK_TONE), or the pale stone of a chalk or ice face (`frame`'s "family", CaveMouth.frame_of(): heights.json
-## `faces` of the room outside at the way's side); a dressed frame (DRESSED_KIND) always the rock. Never past MUTED_MOST. An earth body's
-## mouth (`_rocky` false) has the same rock round its opening: the frame model is rock.
 static func tone_of(frame: Dictionary, _rocky: bool, catalogue: MapCatalogue, overlay: MapOverlay) -> Color:
 	var family: String = str(frame.get("family", ""))
 	if DRESSED_KIND in (row_of(str(frame.get("model", ""))).get("kinds", []) as Array):

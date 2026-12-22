@@ -751,10 +751,6 @@ func inflate(path: String, size: int) -> PackedByteArray:
 		error = "Cannot read %s, or it does not inflate to the %d bytes world.json says" % [path, size]
 	return bytes
 
-## Whether this surface was baked for the map `catalogue` holds: most of the rooms the bake stood on
-## (world.json's anchors, one for each named place) stand at the same cells under the same names, found
-## by id or by name at the cell. A made-up map, or another world, gets no land. A surface baked before
-## the anchors existed fits any map.
 func fits(catalogue: MapCatalogue) -> bool:
 	if not loaded or catalogue == null:
 		return false

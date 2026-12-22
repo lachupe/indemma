@@ -93,7 +93,6 @@ static func side_line(layout: MapLayout, room: String, dir: String, along: float
 ## words name a boathouse, a mill or a pier house; FIX.785): it rests on the water's surface, which is its doorstep room's floor.
 const ON_WATER: String = "on_water"
 
-## room's floor (the window's frame `origin`). Returns false, moving nothing, where the root has no room outside on the land.
 static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> bool:
 	var layout: MapLayout = root.catalogue.layout
 	var room: String = root.outside_room()
@@ -137,8 +136,6 @@ static func placed_of(box: AABB, point: Vector3, normal: Vector3, front: Diction
 	var anchor := Vector3(box.get_center().x, box.position.y, box.end.z if inside else box.position.z)
 	return Transform3D(turn, at - turn * anchor)
 
-## The gate of a town drawn as its model (the front's `gate`, a piece the bake picked by the site's culture), set in the city's face on the
-## room's side line, facing the room, at the room's floor: a PortalIcon of its own beside the town's, named "CityGate".
 static func add_gate(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> PortalIcon:
 	var layout: MapLayout = root.catalogue.layout
 	var room: String = root.outside_room()

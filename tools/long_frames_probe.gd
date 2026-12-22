@@ -326,7 +326,6 @@ func cache_words() -> String:
 	var counters: Dictionary = app.window.cache.counters()
 	return "%d/%d+%d of %d" % [int(counters["entries"]), int(counters["rooms_held"]), int(counters["reserved"]), int(counters["rooms_most"])]
 
-## The way from one room to another through the map's exits, the rooms stepped to in turn.
 func way_to(from: String, to: String) -> Array[String]:
 	var catalogue: MapCatalogue = app.catalogue
 	var came: Dictionary[String, String] = {from: ""}
@@ -349,8 +348,6 @@ func way_to(from: String, to: String) -> Array[String]:
 		at = came[at]
 	return path
 
-## A room of the world `steps` steps from `anchor` by the map's exits (the furthest found where none is that far), and
-## not through the place itself.
 func far_room(anchor: String, steps: int, space: StringName) -> String:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
@@ -374,7 +371,6 @@ func far_room(anchor: String, steps: int, space: StringName) -> String:
 				queue.append(target)
 	return best
 
-## The rooms a room's exits lead to.
 func way_targets(id: String) -> Array[String]:
 	var result: Array[String] = []
 	for direction: String in DIRECTIONS:
@@ -517,12 +513,9 @@ func end_stats(place: String, round: int, rooms: int) -> void:
 		str(stats["worst_top"])])
 	all_times.append_array(times)
 
-## A route of rooms: "a>b>c" walks from --approach steps before a to a, then to b and c by the map's exits, and back
-## the same way.
 func walk_route(route: String, round: int) -> void:
 	var stops: PackedStringArray = []
 	for token: String in route.split(">", false):
-		# A map id, or an overlay key as the profile's knowledge has them ("mume:4394113", "local:101424").
 		var stop: String = token if app.catalogue.room_table.has(token) else app.navigator.resolve_reference(token)
 		if not app.catalogue.room_table.has(stop):
 			print("PLACE %s: no room %s" % [label, token])
@@ -531,7 +524,6 @@ func walk_route(route: String, round: int) -> void:
 	var name: String = "%s..%s(%d)" % [stops[0], stops[stops.size() - 1], stops.size()]
 	route = name
 	var approach: int = int(HeadlessWorld.argument("approach", "25"))
-	# Not &"": a room of the world is of the space &"", so none would be stepped to.
 	var start: String = far_room(stops[0], approach, &"-") if approach > 0 else stops[0]
 	await go(start, true)
 	await HeadlessWorld.settle_quiet(self, app, 3000)
@@ -549,7 +541,6 @@ func walk_route(route: String, round: int) -> void:
 		await frame(route, "after", "")
 	end_stats(route, round, path.size())
 
-## The next room of a walk inside the place: by an exit, in the place, the room walked least.
 func choose_inside(here: String, visits: Dictionary[String, int], space: StringName) -> String:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
@@ -559,7 +550,6 @@ func choose_inside(here: String, visits: Dictionary[String, int], space: StringN
 		for target: String in catalogue.room_table.leads(here, direction):
 			if MapPresentation.is_deathtrap(catalogue, target) or not here in way_targets(target):
 				continue
-			# In the place, or in a space of it (a house of the town).
 			var at: StringName = layout.space_of(target)
 			if at != space and not SpaceRead.within(layout, at, space):
 				continue
@@ -569,13 +559,10 @@ func choose_inside(here: String, visits: Dictionary[String, int], space: StringN
 				best = target
 	return best
 
-## Takes the body to a room: a session's position (after its Room.Info, with the room's crowd), or the explorer's own
-## step.
 func go(id: String, relocate: bool = false) -> void:
 	if not live:
 		app.navigator.request_room(id, relocate)
 		return
-	# As MumeLink's own frame would name it (its _process is the "session" scope).
 	FrameBudget.begin(&"session")
 	var server: String = app.catalogue.room_table.server_of(id)
 	if not server.is_empty():
@@ -586,7 +573,6 @@ func go(id: String, relocate: bool = false) -> void:
 			_char_id += 1
 			list.append({"id": _char_id, "name": mob_names[(_char_id * 7919) % mob_names.size()], "type": "npc", "position": "standing"})
 		link.package_received.emit(Protocol.ROOM_CHARS_SET, list)
-	# The room by MUME's id alone (ADR 0169): a room the map gives none is a position that places no body.
 	link.position_changed.emit({"serverId": int(server)} if not server.is_empty() else {"name": str(id)})
 	FrameBudget.end()
 

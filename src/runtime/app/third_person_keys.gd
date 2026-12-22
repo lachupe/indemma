@@ -69,8 +69,6 @@ func direction(letter: String) -> String:
 	var ahead_now: int = ahead()
 	return RelativeKeys.word(letter, ahead_now, stair_for(letter, ahead_now))
 
-## The way up or down W or S goes instead of its compass way: where that compass way is no exit of the body's room and
-## the room's way up or down (an exit MUME lists) has its stairwell on that side of the figure; else "".
 func stair_for(letter: String, ahead_now: int) -> String:
 	if letter != "north" and letter != "south":
 		return ""
@@ -90,7 +88,6 @@ func stair_for(letter: String, ahead_now: int) -> String:
 		var off := Vector2(box.get_center().x - feet.x, box.get_center().z - feet.z)
 		if not box.has_volume() or off.length() < 0.5:
 			continue
-		# Clockwise from north (-z), as the bearing.
 		if RelativeKeys.quadrant(atan2(off.x, -off.y)) == RelativeKeys.COMPASS.find(compass):
 			return way
 	return ""
@@ -135,8 +132,6 @@ func frame(delta: float) -> void:
 			rig.update_camera()
 	show()
 
-## The letters each exit of the body's room is reached by now, {direction: "W"}, or {} where they do not follow the
-## camera. Up and down carry their own letters too, and W or S where a stair takes it.
 func letters() -> Dictionary:
 	var found: Dictionary = {}
 	var here: String = ports.body_view.current

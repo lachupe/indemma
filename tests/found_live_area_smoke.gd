@@ -66,7 +66,6 @@ func run() -> void:
 	var now: Dictionary = computed.rules.entries.get(cave_id, {})
 	check(now.is_empty() or not SpaceRulesLoad.same_space(stored.entries[cave_id], now), "the open sky reaches the cave %s" % cave_id)
 
-	# A terrain's sky: too many rooms.
 	var wide: Dictionary = OverlaySchema.empty()
 	wide["terrain"]["FOREST"] = {"sky": "roofed"}
 	var wide_path: String = test_path("found_live_area_wide.json")

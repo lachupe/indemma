@@ -84,7 +84,6 @@ func run() -> void:
 		heights.append("%s %.2f %s %s" % [id, layout.ground.room_floor(id), layout.cell_of(id), layout.rect_of(id)])
 	print("floors: ", ", ".join(heights))
 
-	# The miniature.
 	var space: StringName = layout.space_of(GATES)
 	check(space != MapLayout.WORLD and layout.space_of(THRESHOLD) == space,
 		"17903 and 16350 are one miniature %s: %s, %s" % [space, layout.space_of(GATES), layout.space_of(THRESHOLD)])
@@ -104,21 +103,16 @@ func run() -> void:
 		and absf(threshold_rect.size.x * Grid.SIZE - 10.0) < 0.3,
 		"the terrace the west 6 m, the Threshold the east 10: %s, %s" % [gates_rect, threshold_rect])
 
-	# Heights.
 	var rise: float = layout.ground.room_floor(GATES) - layout.ground.room_floor(THRESHOLD)
-	# Rules, not today's floors (FIX.765, AGENTS.md principle 2): "about a storey" over the Threshold, which the road walks onto in a step.
 	check(rise >= Grid.LEVEL_HEIGHT * 0.75 and rise <= Grid.LEVEL_HEIGHT * 1.5, "the terrace stands about a storey over the Threshold: %.2f" % rise)
 	check(absf(layout.ground.room_floor(THRESHOLD) - layout.ground.room_floor(ROAD)) <= CliffSide.LAND_STEP,
 		"the Threshold a walkable step from the road: %.2f, %.2f" % [layout.ground.room_floor(THRESHOLD), layout.ground.room_floor(ROAD)])
 
-	# The terrace a built floor on its own plate over the miniature's flat land (the user, 2026-10-21: "built floor, own plate"; the
-	# overlay's `built_floor`), the Threshold's ground the land.
 	check(layout.hand_built_floor(GATES) and GroundHeight.built_floor(layout, GATES) and not layout.ground.land_holds(GATES)
 		and not GroundHeight.built_floor(layout, THRESHOLD),
 		"the terrace is a built floor on its own plate, the Threshold not: %s %s, land holds the terrace %s" % [
 			layout.hand_built_floor(GATES), GroundHeight.built_floor(layout, GATES), layout.ground.land_holds(GATES)])
 
-	# The stair.
 	var stair_room := MapRoomView.new()
 	root.add_child(stair_room)
 	stair_room.build_map_room(map, app.overlay, THRESHOLD)
@@ -139,11 +133,9 @@ func run() -> void:
 		check(absf(box.end.y - rise) < 0.3, "from the Threshold's ground up to the terrace: top %.2f, rise %.2f" % [box.end.y, rise])
 	stair_room.free()
 
-	# 16435 whole, in the world.
 	check(layout.frame_of(BEHIND) == MapLayout.WORLD and layout.rect_of(BEHIND).is_equal_approx(Rect2(cell.x - 1.5, cell.y - 0.5, 1.0, 1.0)),
 		"On the Slopes of a Rising Ridge (16435) owns its whole cell west of the miniature: %s" % layout.rect_of(BEHIND))
 
-	# The gate and the ways.
 	var west: int = Grid.SIDES.find("west")
 	var gate: Dictionary = layout.side_door(GATES, west)
 	check(str(gate.get("model", "")).ends_with("Moria_Great_Gates.glb") and is_equal_approx(float(gate.get("size", 0.0)), GATE_SIZE)
@@ -152,7 +144,6 @@ func run() -> void:
 	check(RectIndex.adjacent(layout, ROAD, THRESHOLD, west), "the road's way west into the miniature is walked")
 	check(not RectIndex.adjacent(layout, GATES, "34061", west), "the gate's way west into Moria stays a cut")
 
-	# The bake's inputs, and the land once they are baked.
 	var facts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/terrain_facts_hand.json"))
 	var raise: float = 0.0
 	var gone: bool = true

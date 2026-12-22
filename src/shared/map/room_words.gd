@@ -29,9 +29,6 @@ static func normalize(text: String) -> String:
 ## rules, any thread, and does not change while the map is held.
 const MEMO: StringName = &"room_words"
 
-## {name, description, contents, joined} of a room, each normalized (contents: one line per entry, the lines
-## joined by SEAM); joined is name + SEAM + description, the text the rules of a room's words read. Made once for each
-## room of a catalogue; the dictionary is shared, so a caller does not change it.
 static func of(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var kept: Variant = catalogue.derived_get(MEMO, id)
 	if kept != null:

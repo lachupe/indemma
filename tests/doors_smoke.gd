@@ -430,9 +430,6 @@ func leaves_swung_open(view: MapRoomView, direction: String) -> bool:
 # Doors by name (TODO 3.1): a door called wall, a tapestry, a bookcase, and ways down under a
 # sarcophagus, roots and a carpet.
 
-## The rooms of the doors by name, north of the others: halls joined by a secret door called wall, by a
-## tapestry the first hall's words speak of, and by a bookcase; ways down under a sarcophagus, under roots
-## out of a field and under a carpet.
 func add_named_doors(map: MapCatalogue) -> void:
 	add_room(map, "80", Vector3i(0, 7, 0), "INDOORS")
 	add_room(map, "81", Vector3i(1, 7, 0), "INDOORS")

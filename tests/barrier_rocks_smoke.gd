@@ -98,7 +98,6 @@ func run() -> void:
 		judge(key + " light", BarrierRocks.plan(key.hash(), opening, false, false, true), opening, true)
 		full_count += BarrierRocks.plan(key.hash(), opening).size()
 		light_count += BarrierRocks.plan(key.hash(), opening, false, false, true).size()
-		# a boulder slope: rows rising toward the side, no gap
 		var slope: Array[Dictionary] = BarrierRocks.plan(key.hash(), false, false, true)
 		var near: Array[float] = []
 		var far: Array[float] = []
@@ -106,7 +105,6 @@ func run() -> void:
 			(near if float(rock["in"]) > 3.8 else far if float(rock["in"]) < 2.4 else []).append(float(rock["tall"]))
 		check(not near.is_empty() and not far.is_empty() and mean(near) < mean(far), "%s slope: rows rising toward the side" % key)
 		check(widest_gap(slope, 0.0) <= BarrierRocks.GAP_MOST, "%s slope: a gap of %.2f" % [key, widest_gap(slope, 0.0)])
-	# a hidden door is part of the rock barrier: the rocks run up to it on both sides (the user at 15257: "none left and right of it")
 	for n: int in range(60):
 		var hidden: Array[Dictionary] = BarrierRocks.plan(("h%d" % n).hash(), true, false, false, false, BarrierRocks.HIDDEN_HALF)
 		var nearest := Vector2(INF, INF)
@@ -126,7 +124,6 @@ func run() -> void:
 	check(BarrierRocks.in_bank(true, "plank"), "a hidden door is part of the barrier whatever its leaf")
 	check(BarrierRocks.BANK_LEAVES == DoorLook.BANK_LEAVES, "the barrier and the bake agree on the leaves of the bank's rock: %s, %s" % [BarrierRocks.BANK_LEAVES, DoorLook.BANK_LEAVES])
 	check(light_count * 4 < full_count * 3, "the light detail: %d rocks against %d" % [light_count, full_count])
-	# package 19: the groups of a room spread apart; the first by a boulder slope's side
 	var positions: Array[Vector3] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 91

@@ -212,9 +212,6 @@ func answer_quiet(status: String = "done", reason: String = "") -> void:
 			"lines": lines, "paged": false, "complete": status == "done"}]])
 		await process_frame
 
-## The three rooms walked: the command echoed, Room.Info, the room's text as MUME prints it a line a chunk (without
-## the description where this MMapper's filter is on, its notice after the room instead), a prompt, and MMapper's
-## position.
 func walk_rooms() -> void:
 	var console: ConsolePanel = app.console
 	for index: int in walk.size():
@@ -243,7 +240,6 @@ func walk_rooms() -> void:
 		say("\n", false, "mmapper")
 		link.feed([[Protocol.MMAPPER_MAP_POSITION, {"serverId": int(server), "name": name_of} if not server.is_empty()
 			else {"name": name_of}]])
-		# The session's one quiet prac goes with the first room.
 		await answer_quiet()
 		for i: int in range(20):
 			await process_frame

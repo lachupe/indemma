@@ -11,10 +11,6 @@ extends RefCounted
 # function given the ops, keeping nothing between calls, reading the steps not laid out yet as the other families do.
 # A bridge's deck over the room under it is no clash (by_design()).
 
-## Every clash once the steps not laid out yet are, in the order of their rooms' map ids: {"rooms": [the room whose
-## rectangle msqueeze keeps, the other], "frame", "storey", "at": the middle of the area they share, in cells of the
-## frame}. Only rooms a hand placed, sized or moved since the layout are looked from (hand_placed()), so the map's
-## own rooms MMapper drew in one cell are none.
 static func find(ops: GeometryOps) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if ops.catalogue == null or ops.layout == null:
@@ -50,9 +46,6 @@ static func by_design(ops: GeometryOps, a: String, b: String) -> bool:
 		or LandRead.under_bridge(ops.layout, a) == b or LandRead.under_bridge(ops.layout, b) == a \
 		or deck_over(ops.layout, a, b) or deck_over(ops.layout, b, a)
 
-## Whether `deck`, a dry room, stands over `water`, a room of water whose place it shares, by its own way down to it: a pier
-## over the shallows it steps down into (MAPEDIT.568, the user, 2026-11-12: "The pier is above 110704", Narrow Pier 110713 over
-## Shallow Shoreline 110704; the found run accepts it, LayoutLand.across()). The exit says it is above (FIX.501).
 static func deck_over(layout: MapLayout, deck: String, water: String) -> bool:
 	return not layout.water(deck) and layout.water(water) and water in layout.room_table.leads(deck, "down")
 

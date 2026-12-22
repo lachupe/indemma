@@ -43,8 +43,6 @@ func run() -> void:
 		return
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
-	# The survey's crowds are fake packages, fed as the wire's frames (ARCH.28): the link is an OfflineLink, as in
-	# tools/figures_ground_probe.gd and figures_ground_capture.gd.
 	app.link.free()
 	app.link = OfflineLink.new()
 	app.link.attached = false
@@ -60,7 +58,6 @@ func run() -> void:
 	var rows: Array[Dictionary] = await Probe.survey(self, app, ROOMS, Probe.CROWD.size())
 	var rooms: Dictionary = {}
 	var walking: int = 0
-	# By room: [rows, rows walking, the furthest off at rest, the furthest off walking].
 	var by_room: Dictionary = {}
 	for row: Dictionary in rows:
 		rooms[row["room"]] = true
@@ -76,8 +73,6 @@ func run() -> void:
 		for fault: String in row.get("place", PackedStringArray()):
 			check(not fault.begins_with("size") and fault != "stairwell", "%s in %s (%s) stands %s%s, at %s" % [row["who"], row["room"],
 				row["view"], fault, " walking" if bool(row.get("walking", false)) else " at rest", row.get("feet", row.get("at", "?"))])
-		# A figure walking a straight line between two grounded places over the land (R2: a room the surface owns has no flat plate)
-		# stands off its curves by up to WALK_ON_LAND; the walk is drawn by the figure's own line, not the land's.
 		var limit: float = WALK_ON_LAND if bool(row.get("walking", false)) else Probe.THRESHOLD
 		check(not is_nan(off) and absf(off) <= limit, "%s in %s (%s) stands %+.3f off the drawn ground (%s)" % [
 			row["who"], row["room"], row["view"], off, Probe.classify(row)])

@@ -93,7 +93,6 @@ func window_round(room: String) -> void:
 		if layout.frame_of(other.id) == layout.frame_of(room) and absi(there.x - cell.x) <= 1 and absi(there.y - cell.y) <= 1:
 			judge(other)
 
-## The map-wide census: every room of the world's frame on the ground storey, built alone.
 func map_wide() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout

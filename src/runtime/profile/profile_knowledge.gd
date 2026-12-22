@@ -97,10 +97,6 @@ func open(folder: String, keep: bool) -> void:
 	if map != null:
 		rekey(map)
 
-## A secret door found: the room's exit `direction`, where the map marks it hidden, seen open
-## ("observed-open"), listed by MUME shut ("listed"), walked through ("traversed") or found from the other side ("same-door"). Kept with
-## the door's name and a fingerprint of the room; never taken back, whatever the door does after.
-## Whether it was new.
 func record_secret(catalogue: MapCatalogue, id: String, direction: String, evidence: String) -> bool:
 	if not catalogue.room_table.has(id):
 		return false
@@ -120,9 +116,6 @@ func record_secret(catalogue: MapCatalogue, id: String, direction: String, evide
 	touch()
 	return true
 
-## A way walked live by the profile's character: the room's exit `direction`, the step MUME confirmed (FEAT.11: an
-## exit's road signs stand once it is used, in Discovery mode). Kept as "used", the first time, in the exit's record
-## beside a secret's "found", with a fingerprint of the room. Whether it was new.
 func record_exit_used(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	if not catalogue.room_table.has(id) or not catalogue.room_table.exits(id).has(direction):
 		return false
@@ -142,28 +135,16 @@ func record_exit_used(catalogue: MapCatalogue, id: String, direction: String) ->
 static func key_of(catalogue: MapCatalogue, id: String) -> String:
 	return RoomKey.of(catalogue, id, RoomKey.Purpose.PROFILE)
 
-## The fingerprint records were made with before the map's own: the room's name and description alone.
-## Read only to bring those records up to date (rekey()).
 static func legacy_fingerprint(catalogue: MapCatalogue, id: String) -> String:
 	if not catalogue.room_table.has(id):
 		return ""
 	var words: String = "%s\n%s" % [catalogue.room_table.name_of(id), catalogue.room_table.field(id, "description")]
 	return words.sha256_text().left(12)
 
-## Brings the records of rooms without a MUME id up to `catalogue`, the map just loaded. A record whose
-## "local:<map id>" names the room it was made in keeps its key, and one made before the map's own
-## fingerprint has its "fp" brought up to it. A record whose id names another room here, or none, moves to
-## the room with its fingerprint, found by the map's fingerprint or by the old one where exactly one room
-## without a MUME id has it. A record whose room has a MUME id here -- the one a live visit gave it
-## ("mume"), or its own in this map -- moves under "mume:<id>". A record moved onto one already there is
-## merged with it: the visits added up, the first and last kept, a live visit winning. A record with no
-## fingerprint, or one found in no way, is kept as it is, for a map that has its room. Returns
-## {"moved", "updated", "unresolved"}; anything changed is saved as a change is.
 func rekey(catalogue: MapCatalogue) -> Dictionary:
 	var counts: Dictionary = {"moved": 0, "updated": 0, "unresolved": 0}
 	if catalogue == null:
 		return counts
-	# The records are changed in place below, so the save being written from them waits (save_copy()).
 	finish_writing()
 	_rekeyed_for = weakref(catalogue)
 	var legacy: Dictionary[String, Array] = {}
@@ -196,7 +177,6 @@ func rekey(catalogue: MapCatalogue) -> Dictionary:
 		elif catalogue.room_table.has(id) and (recorded == DiscoveryPolicy.fingerprint(catalogue, id) or recorded == legacy_fingerprint(catalogue, id)):
 			found = id
 		else:
-			# The profile matches a room by what it shows (its own records' `fp`, not a room key; a follow-up of FIX.915).
 			var shown: Array[String] = catalogue.rooms_with_fingerprint(recorded)
 			found = shown[0] if shown.size() == 1 else ""
 			if found.is_empty():
@@ -229,8 +209,6 @@ func rekey(catalogue: MapCatalogue) -> Dictionary:
 				brought = true
 		if brought:
 			counts["updated"] += 1
-	# Every record that moves is taken out before any is put back, so that two rooms whose ids an export
-	# swapped do not land on each other.
 	var taken: Array[Array] = []
 	for move: Array in moves:
 		var key: String = move[0]
@@ -277,10 +255,6 @@ static func merged_visits(there: Dictionary, moved: Dictionary) -> Dictionary:
 		result["src"] = "live"
 	return result
 
-## The body has come into room `id`. Returns the room's record. Where it is not an `arrival` --
-## the first word heard of where the character already stood, perhaps MMapper's replay of it -- a
-## room already recorded is only brought up to date, and not counted as visited again. `mume` is
-## the MUME id a Room.Info gave a room the map knows none for.
 func record_visit(catalogue: MapCatalogue, id: String, source: String, when: int = -1, arrival: bool = true, mume: String = "") -> Dictionary:
 	if catalogue == null or not catalogue.room_table.has(id):
 		return {}

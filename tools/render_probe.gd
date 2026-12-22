@@ -519,7 +519,6 @@ func toggles() -> void:
 		await wait(1.0)
 	lighting.set_process(true)
 
-## TODO P.10's views, each held still: SETTLE s to settle (phase <name>_settle), then MEASURE s measured (<name>).
 func igpu_views() -> void:
 	var settle_s: float = float(HeadlessWorld.argument("settle", "5"))
 	var measure_s: float = float(HeadlessWorld.argument("measure", "22"))

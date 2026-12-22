@@ -145,7 +145,6 @@ func run() -> void:
 	check(sunk_proud.is_empty(), "No opening in the floor in open country stands more than %.1f over the ground under it: %s"
 		% [PROUD, sunk_proud.map(func(row: Dictionary) -> String: return "%s %s %.2f" % [row["id"], row["name"], row["by"]])])
 
-	# Built, at Shady Place.
 	app.navigator.confirm_room("8475", true)
 	await await_frames_until(func() -> bool: return app.window.drawn_whole())
 	for i: int in range(6):

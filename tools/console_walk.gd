@@ -107,13 +107,10 @@ func run() -> void:
 					app.navigator.confirm_room(next)
 					await settle(next == id)
 			at = id
-			# The eyes' view and back: the ceilings and what is lit under them are built and hidden again.
 			app.camera_controller.set_first_person(true)
 			await frames(int(HeadlessWorld.argument("frames", "6")) * 3)
 			app.camera_controller.set_first_person(false)
 			await frames(int(HeadlessWorld.argument("frames", "6")))
-	# --orphans: the nodes outside the tree as the walk ends, each with what it is; whatever of them nothing frees is
-	# counted by the engine's "ObjectDB instances were leaked at exit".
 	if HeadlessWorld.flag("orphans"):
 		for found: Variant in Node.get_orphan_node_ids():
 			var node := instance_from_id(int(found)) as Node
@@ -128,8 +125,6 @@ func run() -> void:
 	print("Console walk: done, %d steps walked, %d rooms the body was put in" % [steps, jumps])
 	quit(0)
 
-## The shortest way from one room to another by the map's exits, without the room it starts in; [] when there is none
-## within LONGEST_WAY steps.
 func way_between(from: String, to: String) -> Array[String]:
 	var came: Dictionary = {from: ""}
 	var queue: Array[String] = [from]
@@ -155,8 +150,6 @@ func way_between(from: String, to: String) -> Array[String]:
 		walk = str(came[walk])
 	return way
 
-## The nearest room to `from` by the map's exits that stands in the world's own frame on its ground storey; `from`
-## itself when none is within LONGEST_WAY steps.
 func nearest_outside(from: String) -> String:
 	var seen: Dictionary = {from: 0}
 	var queue: Array[String] = [from]
@@ -174,8 +167,6 @@ func nearest_outside(from: String) -> String:
 					queue.append(target)
 	return from
 
-## [ground, upper, ground]: the lowest-numbered room of the world's own frame on its ground storey whose way up leads
-## to a room of that frame one storey up which leads back down to it; [] when the map has none.
 static func world_stair(catalogue: MapCatalogue) -> Array:
 	var layout: MapLayout = catalogue.layout
 	var ids: Array = catalogue.room_table.ids()

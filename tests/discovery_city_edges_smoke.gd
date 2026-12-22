@@ -35,9 +35,6 @@ var failed: bool = false
 
 func _initialize() -> void: call_deferred("run")
 
-## The first town room by id (CITY) with no way to a side whose cell there, in its own frame, no room takes and the
-## footprint of a miniature claims, a miniature that is not the room's own and is not entered from it:
-## [room, side, cell, space], or [] for none.
 func find_case(map: MapCatalogue) -> Array:
 	var layout: MapLayout = map.layout
 	var ids: Array = map.room_table.ids()
@@ -81,7 +78,6 @@ func run() -> void:
 	var layout: MapLayout = map.layout
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
 
-	# Fornost as FIX.135 (1d2112b29) draws it: no footprint south of Guild Street, the guild a room of the town.
 	var fornost: StringName = layout.frame_of(GUILD_STREET)
 	var library_cell: Vector3i = layout.cell_of(GUILD_STREET) + Grid.OFFSETS[SOUTH]
 	check(SpaceRead.footprints(layout, fornost).get(library_cell) == null and not layout.rooms_at(fornost, library_cell).is_empty(),
@@ -102,21 +98,15 @@ func run() -> void:
 	var frame: StringName = layout.frame_of(street)
 	print("The street: %s (%s), its %s side onto %s at %s" % [street, map.room_table.name_of(street), Grid.SIDES[side], house, south])
 
-	# The mode off: the building is drawn, the side is a wall.
 	check(policy.building_drawn(map, frame, south), "With the mode off the house's footprint counts as drawn")
 	await show(street)
-	# A town's side with no way out is never open, footprint or not (FIX.57): a wall in both modes.
 	check(style(street, side) == "stone", "With the mode off %s's %s side is a wall too, not open onto the house's footprint (%s)" % [
 		street, Grid.SIDES[side], style(street, side)])
 
-	# The mode on, the street and Guild Street and the guild entered, nothing of the house.
-	# Knowledge keys by MUME's id, as a profile keeps them (DiscoveryPolicy.resolve_key()).
 	var mume_key: Dictionary = {}
 	for server: String in map.room_table.servers():
 		mume_key[map.room_table.by_server(server)] = "mume:" + server
 	var rooms: Dictionary = {}
-	# A room with no MUME id is kept by its map id and fingerprint, as a live step into it keeps it: the street find_case()
-	# picks may have none (Rivendell's Balcony Overlooking Rivendell, 96873, on adra.xml of 2026-10-21).
 	for id: String in [street, GUILD_STREET, GUILD, "3897", "3895"]:
 		if mume_key.has(id):
 			rooms[mume_key[id]] = {"src": "live"}
@@ -135,7 +125,6 @@ func run() -> void:
 	var guild_view: MapRoomView = app.window.view_of(GUILD)
 	print("the guild's sides with the mode on: ", guild_view.boundary_styles if guild_view != null else "(not built)")
 
-	# Finding the rooms names what follows them.
 	var house_rooms: Array[String] = []
 	house_rooms.assign(layout.space(house).get("members", []))
 	var anchor: String = SpaceSchema.front_room(layout.space(house))
@@ -144,12 +133,10 @@ func run() -> void:
 		asked = [anchor]
 	var named: Array[String] = DiscoveryNeighbours.spaces_beside(map, asked)
 	check(street in named, "Entering the house's anchor names the street %s to be built again (%s)" % [street, named])
-	# Entering the house, all of it: still nothing cuts the guild's floor.
 	for id: Variant in house_rooms:
 		if mume_key.has(str(id)):
 			rooms[mume_key[str(id)]] = {"src": "live"}
 		else:
-			# A room with no MUME id is kept by its map id and fingerprint, as a live step into it keeps it.
 			rooms["local:" + str(id)] = {"src": "live", "fp": DiscoveryPolicy.fingerprint(map, str(id))}
 	policy.configure(map, {"rooms": rooms}, true)
 	check(RoomFloor.inner_floors(map, GUILD, DiscoveryPolicy.of(map)).is_empty(), "With the house entered the guild's floor stays whole")

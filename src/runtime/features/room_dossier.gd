@@ -144,7 +144,6 @@ static func help_for(title: String, label: String) -> String:
 	var row: String = str(HELP.get(title + "/" + label, ""))
 	return row if not row.is_empty() else str(HELP.get(title, ""))
 
-## The dossier of room `id` (a map id). {"key", "name", "sections": []} where the room is unknown.
 static func build(sources: Sources, id: String) -> Dictionary:
 	var result: Dictionary = {"key": "", "name": "", "sections": []}
 	if sources == null or sources.catalogue == null or id.is_empty() or not sources.catalogue.room_table.has(id):
@@ -154,7 +153,6 @@ static func build(sources: Sources, id: String) -> Dictionary:
 	result["name"] = catalogue.room_table.name_of(id)
 	var sections: Array[Dictionary] = []
 	if catalogue.mapped(id):
-		# MMapper's own data first (FEAT.27): what the room is, how it reads, the ways out and what is drawn; the note by its words.
 		sections.append(identity(sources, id))
 		sections.append(nature(sources, id))
 		sections.append(features(sources, id))
@@ -168,8 +166,6 @@ static func build(sources: Sources, id: String) -> Dictionary:
 	else:
 		result["name"] = "Undiscovered"
 	sections.append(discovery(sources, id))
-	# The overlay's own data, then what only a developer reads: how the room is drawn, where each value came from,
-	# and what was seen live.
 	sections.append(look(sources, id))
 	sections.append(overlay_section(sources, id))
 	sections.append(placement(sources, id))
@@ -701,7 +697,6 @@ static func ways(sources: Sources, id: String) -> Dictionary:
 				var by: Variant = door.get("by", {})
 				add(found, "Door " + BakedRooms.SIDES[side], look.strip_edges(), "BakedEdges.door_on",
 					"the bake's record of the name \"%s\": %s" % [str(door.get("named", "")), str(by)] if not door.is_empty() else "")
-				# A door of growth: how it is drawn (GrowthDoorway, FIX.247), as the bake wrote it.
 				if door.has("growth") and not (door["growth"] as Dictionary).is_empty():
 					var growth: Dictionary = door["growth"]
 					add(found, "Door %s growth" % BakedRooms.SIDES[side], "%s%s%s" % [growth.get("style", ""),

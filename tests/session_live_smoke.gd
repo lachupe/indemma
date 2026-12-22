@@ -54,9 +54,6 @@ func run() -> void:
 	await until(func() -> bool: return app.link.state == "connected", 10.0, "the MMapper link")
 	print("link connected to " + app.link.url)
 
-	# MMapper replays its position the moment a frontend subscribes, which normally happens
-	# while the map is still loading. Assert on the stored payload rather than on the signal,
-	# so the check does not depend on which finished first.
 	await until(func() -> bool: return not app.last_remote_position.is_empty(), 10.0, "a confirmed position")
 	var payload: Dictionary = app.last_remote_position
 	var resolved: String = app.readers.map_match.resolve_room(app.catalogue, payload)
@@ -64,20 +61,13 @@ func run() -> void:
 	check(not resolved.is_empty(), "the reported room's MUME id resolves in the loaded map (a room MUME gives no id cannot)")
 	check(app.body_view.current == resolved, "the scene followed MMapper to " + str(payload.get("name", "")))
 
-	# MMapper offers its single downstream session to the first frontend that connects, so
-	# this client should be driving rather than watching someone else.
 	check(app.link.is_driving(), "the link owns the session (is another client connected?)")
 	print("role: " + app.link.role)
 
-	# The transcript already holds MUME's banner: it streamed in while the map was loading,
-	# so wait for content rather than for growth.
 	await until(func() -> bool: return app.console.all_lines().size() > ConsolePanel.VISIBLE_LINES,
 		20.0, "terminal output")
 	print("transcript holds %d lines" % app.console.all_lines().size())
 
-	# Scrollback must hold more than the window shows, and Shift+PageUp must move within it.
-	# RichTextLabel lays text out deferred, so the scrollbar range is only correct after a
-	# frame has been drawn with the new content.
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var bar: VScrollBar = app.console.transcript.get_v_scroll_bar()
@@ -89,8 +79,6 @@ func run() -> void:
 	app.console.scroll_by(app.console.page_lines() * 4)
 	check(app.console.transcript.scroll_following, "returning to the bottom resumes following")
 
-	# Input goes through MMapper's normal downstream path, so a mapper command is answered
-	# by MMapper itself: MUME has never heard of "_help".
 	var before_command: int = app.console.all_lines().size()
 	app.session_controller.sink.send("_help")
 	await until(func() -> bool: return app.console.all_lines().size() > before_command + 3, 10.0,
@@ -98,9 +86,6 @@ func run() -> void:
 	check("Mapping commands" in app.console.transcript.get_parsed_text(), "the mapper answered the command")
 	print("input accepted; mapper replied")
 
-	# Position changes must move the scene, not merely arrive. MMapper's own "_map goto"
-	# relocates the player without needing a MUME login, and reports it the same way a real
-	# movement would.
 	var start_room: String = app.body_view.current
 	var moves: Array[Dictionary] = []
 	app.link.position_changed.connect(func(payload: Dictionary) -> void: moves.append(payload))

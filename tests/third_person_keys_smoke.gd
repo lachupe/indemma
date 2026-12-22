@@ -150,7 +150,6 @@ func check_ok(condition: bool, message: String) -> bool:
 static func flat(v: Vector3) -> float:
 	return Vector2(v.x, v.z).length()
 
-## Outdoor rooms of the world with at least three ways out along the ground, and rooms with a way up or down, by rule.
 func find_rooms() -> Array[String]:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout

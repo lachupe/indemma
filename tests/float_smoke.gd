@@ -62,7 +62,6 @@ static func argument(name: String, fallback: String = "") -> String:
 			return entry.trim_prefix("--%s=" % name)
 	return fallback
 
-## A: every way over the ground, drawn where planned and on the land.
 func drawn_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var layout: MapLayout = catalogue.layout
 	var ground: GroundHeight = layout.ground
@@ -169,7 +168,6 @@ func figures(catalogue: MapCatalogue, overlay: MapOverlay, ground: GroundHeight)
 		var placed: Transform3D = RectIndex.room_transform(catalogue.layout, id)
 		view.transform = placed
 		if view.surfaced and view.get("_catalogue") == null:
-			# Spread over the room's cell (local units are world units, a cell Grid.SIZE wide), where the land slopes.
 			for spot: Vector2 in [Vector2.ZERO, Vector2(0.3, 0.2), Vector2(-0.35, 0.25), Vector2(0.25, -0.4), Vector2(-0.2, -0.3)]:
 				var local := Vector3(spot.x * Grid.SIZE, 0.0, spot.y * Grid.SIZE)
 				var stood: Vector3 = placed * Vector3(local.x, DrawnGround.in_room(view, local), local.z)

@@ -90,8 +90,6 @@ static func write_rows(path: String, rows: Array) -> bool:
 	listing.close()
 	return true
 
-## {drawer: {count, by_place, examples}} over every closed side of `catalogue`'s rooms: a side is closed where the room has no exit that way.
-## `listed`: also `client_sides`, a row [room, side, drawer, place, frame, edge key] for each closed side no OWNED drawer draws.
 static func census(catalogue: MapCatalogue, listed: bool = false) -> Dictionary:
 	var report: Dictionary = {}
 	var rows: Array[PackedStringArray] = []

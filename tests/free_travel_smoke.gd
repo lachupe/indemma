@@ -240,11 +240,9 @@ func run() -> void:
 		end_test(1)
 		return
 
-	# -- In the game: the key is MUME's --
 	state("playing")
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
 	await settle()
-	# G.9: an orc stepping into a room the sun reaches, by day, is told how long until night.
 	app.session_controller.step_cautions._ahead.clear()
 	app.catalogue.room_table.set_field("5", "sundeath", ["SUNDEATH"])
 	app.vitals.status["race"] = "Orc"
@@ -259,7 +257,6 @@ func run() -> void:
 	check(not app.contexts.ui.notice().contains("sun"), "a man is not: %s" % app.contexts.ui.notice())
 	app.session_controller.step_cautions._ahead.clear()
 	app.vitals.status.erase("race")
-	# G.14: after a death the room panel names the corpse's room and the way back, until the body stands there.
 	app.session_controller.on_you_died()
 	app.session_controller.on_remote_position(position_at(app.catalogue, "5"))
 	check(app.contexts.ui.notice().begins_with("Your corpse: ") and app.contexts.ui.notice().ends_with("1 step: w"), "the corpse's room and the way back: %s" % app.contexts.ui.notice())
@@ -267,7 +264,6 @@ func run() -> void:
 	check(app.contexts.ui.notice() == "Your corpse is here." and app.session_controller._corpse_room.is_empty(), "and at the corpse: %s" % app.contexts.ui.notice())
 	check(KnownRoute.short(PackedStringArray(["east", "east", "east", "north", "west", "west"])) == "3e n 2w", "a walk written short")
 	app.session_controller.step_cautions._ahead.clear()
-		# G.12: riding into a room no mount enters is warned of.
 	var ridable_before: Array = app.catalogue.room_table.values("5", "ridable")
 	app.catalogue.room_table.set_field("5", "ridable", ["NOT_RIDABLE"])
 	app.vitals.vitals["ride"] = true
@@ -281,7 +277,6 @@ func run() -> void:
 	check(not app.contexts.ui.notice().contains("ridden"), "on foot it is not: %s" % app.contexts.ui.notice())
 	app.session_controller.step_cautions._ahead.clear()
 	app.catalogue.room_table.set_field("5", "ridable", ridable_before)
-	# G.10: a climb, deep water, and the moves where they run low, said with the step.
 	var flags_before: Array = app.catalogue.room_table.exit_of("1", "east")["flags"]
 	app.catalogue.room_table.change_exit("1", "east", {"flags": flags_before + ["CLIMB"]})
 	var terrain_before: Array = app.catalogue.room_table.values("5", "terrain")
@@ -304,7 +299,6 @@ func run() -> void:
 	app.navigator.move_key("east", false)
 	await settle()
 	check(moves_sent(before) == ["east"] and app.body_view.current == "1", "a movement key is sent to MUME: %s" % [link.sent.slice(before)])
-	# G.6: steps typed ahead are walked on the map; one that leads nowhere is warned of, and sent all the same.
 	app.contexts.ui.tell("")
 	app.session_controller.submit_typed("e")
 	check(not app.contexts.ui.notice().contains("no way"), "a step the map has is not warned of: %s" % app.contexts.ui.notice())
@@ -317,7 +311,6 @@ func run() -> void:
 	await settle()
 	await travel_checks()
 
-	# -- Rented: free travel --
 	state("rented")
 	await settle()
 	check(app.game_away == "rented" and app.navigator.free_travel(), "after a rent the explorer travels freely")
@@ -344,7 +337,6 @@ func run() -> void:
 	await offline_checks(three_away(app.catalogue, "1"))
 	await shut_door_checks(three_away(app.catalogue, "1"))
 
-	# -- A typed step: MUME's account menu hears it; with MUME gone it walks --
 	before = link.sent.size()
 	app.session_controller.submit_typed("e")
 	await settle(5)
@@ -363,7 +355,6 @@ func run() -> void:
 	await settle(5)
 	check(app.body_view.current == "1" and moves_sent(before).is_empty(), "as a key does: %s" % app.body_view.current)
 
-	# -- A character in the game again --
 	state("menu")
 	await settle()
 	check(app.navigator.free_travel(), "MUME back at its menu: still free travel")

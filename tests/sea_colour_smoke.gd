@@ -93,10 +93,6 @@ func mask_checks() -> void:
 		check(water and sea == bool(each[2]), "%s is %s: water %s, mask %s" % [each[0], "the sea" if each[2] else "a lake, not the sea",
 				water, sea])
 
-## Lake Evendim is a lake, not the sea, found through a room beside it and not a cell of the grid, which moves with the land
-## (FIX.303's warp moved it; the test's hard-coded cell stopped being water). No room stands on the lake: Annuminas's
-## castle (3986, "On the Castle's Drawbridge") is the nearest, the lake lying to its west. The rule: water in the shipped
-## classes within LAKE_REACH cells of the room, enough of it to be a lake, and none of it in the sea's mask.
 func lake_checks(catalogue: MapCatalogue) -> void:
 	var surface := WorldSurface.new()
 	if not surface.load_file() or surface.sea_mask == null:
@@ -121,12 +117,6 @@ func lake_checks(catalogue: MapCatalogue) -> void:
 			catalogue.room_table.name_of(LAKE_ROOM), water, LAKE_CELLS])
 	check(sea == 0, "Lake Evendim is a lake, not the sea: %d of its %d water cells in the sea's mask" % [sea, water])
 
-## The sea beside the Lhun's last rooms, read through the rooms and not a pinned cell of the grid, which moves with the land and the
-## map (FIX.676: the pinned (59, -64) sat on Arda's shore line, 15.5, and tipped to land when the map of 2026-11-25 nudged it). The
-## user's FEAT.54 wish, "deep blue water to the west of this room", is held where Arda's coast allows (the user, 2026-11-27: "lets
-## accept the arda coast"): the cell west of River Lhun 104394 and of the mouth's 104364 is water in the sea's mask, so the rooms'
-## west sides meet the sea and no seam of land runs between them (the user: a seam back at the Lhun points here first); and The
-## Gulf of Lhun 104383's own cell is the sea. Arda's land a cell or two further west stays.
 func sea_beside_checks(catalogue: MapCatalogue) -> void:
 	var surface := WorldSurface.new()
 	if not surface.load_file() or surface.sea_mask == null:
@@ -181,9 +171,6 @@ func gulf_checks(map_path: String) -> void:
 		if sea:
 			var colour: Variant = params.get("sea_color")
 			check(colour is Color and (colour as Color) == GroundKinds.SEA_COLOUR, "%s's ground takes the sea's colour: %s" % [id, colour])
-	# MAPEDIT.2, the river mouth (the user, 2026-10-16: "room 104364, 104363, 104361 - the need the same gulf treatement,
-	# to get rid of the rocky edge to the west"; 104362 between them): their west sides open on the sea, 104364's south
-	# as before, and so they are rooms of the sea.
 	for id: String in MOUTH_ROOMS:
 		var sides: Array[String] = GroundKinds.sea_sides(overlay.resolve(catalogue, id))
 		check("west" in sides and (id != "104364" or "south" in sides) and RoomFloor.sea_look(catalogue, id, overlay),

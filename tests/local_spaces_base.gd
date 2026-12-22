@@ -36,15 +36,12 @@ static func old_center(map: MapCatalogue, id: String, origin: Vector3i) -> Vecto
 	var cell: Vector3i = map.coordinate(id) - origin
 	return Vector3(cell.x * Grid.SIZE, cell.z * Grid.LEVEL_HEIGHT, -cell.y * Grid.SIZE)
 
-## What the explorer's room_at_screen() made of a point on the floor before the layout: the cell
-## under it on the level given, and the current room first among rooms sharing that cell.
 static func old_pick(map: MapCatalogue, hit: Vector3, origin: Vector3i, level: int, current: String) -> String:
 	var cell := Vector3i(floori(hit.x / Grid.SIZE + 0.5) + origin.x, floori(-hit.z / Grid.SIZE + 0.5) + origin.y, level)
 	var candidates: Array = map.room_table.rooms_at(cell)
 	if current in candidates: return current
 	return str(candidates[0]) if not candidates.is_empty() else ""
 
-## The explorer's can_animate() before the layout.
 static func old_can_animate(map: MapCatalogue, from: String, to: String) -> bool:
 	for side: int in range(4):
 		var direction: String = Grid.SIDES[side]
@@ -55,9 +52,6 @@ static func old_can_animate(map: MapCatalogue, from: String, to: String) -> bool
 			return true
 	return false
 
-## Every identity the layout promises, for these rooms of `map`. A mismatch is reported once per
-## kind, with how many rooms it hit and the first of them, so a whole map does not report one line
-## per room.
 func identity(map: MapCatalogue, ids: Array, label: String) -> void:
 	var layout: MapLayout = map.layout
 	var wrong: Dictionary[String, int] = {}
@@ -84,7 +78,6 @@ func identity(map: MapCatalogue, ids: Array, label: String) -> void:
 				note.call("room_transform", id)
 		if RectIndex.room_transform(layout, id) != Transform3D(Basis.IDENTITY, old_center(map, id, Vector3i.ZERO)):
 			note.call("room_transform from the grid's zero", id)
-		# Every exit, walked or not, and every side against every room it leads to.
 		for direction: String in map.room_table.exits(id):
 			for to: String in map.room_table.leads(id, direction):
 				if not RectIndex.crossing(layout, id, to).is_empty(): note.call("crossing", id)

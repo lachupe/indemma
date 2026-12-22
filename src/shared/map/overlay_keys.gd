@@ -48,9 +48,6 @@ static func bind_rooms(candidate: Dictionary, catalogue: MapCatalogue, table: Va
 			bound[target] = entry
 	candidate["rooms"] = bound
 
-## What bind_rooms() makes of one room key: [the map id (or the key, where this map cannot place it), the server id the
-## entry then records ("" for none), its rank]. `mume:<server id>` by the game's id (rank 2, recording it); `fp:` and
-## `local:` keys by SpaceIds.bound_key() (rank 0), recording the MUME id the room has gained here; a map id as it is (1).
 static func room_binding(key: String, catalogue: MapCatalogue, source: RoomKey.Source = RoomKey.Source.SHIPPED) -> Array:
 	if key.begins_with(SERVER_PREFIX):
 		var server: String = key.trim_prefix(SERVER_PREFIX)
@@ -58,8 +55,6 @@ static func room_binding(key: String, catalogue: MapCatalogue, source: RoomKey.S
 		return [id, server, 2] if not id.is_empty() else [key, "", 2]
 	if SpaceIds.stored_key(key):
 		var target: String = SpaceIds.bound_key(key, catalogue, source)
-		# A line keyed by the room's fingerprint before it had a MUME id, read against a map where it has
-		# one: the line now records that id, so the next save writes it under `mume:` (portable()).
 		var gained: String = ""
 		if target != key and catalogue != null and catalogue.room_table.has(target):
 			gained = catalogue.room_table.server_of(target)
@@ -132,9 +127,6 @@ static func bind_spaces(candidate: Dictionary, catalogue: MapCatalogue, table: V
 			bound[target] = entry
 	candidate["spaces"] = bound
 
-## The key a room held in memory as `key` is written under: a room of `catalogue` without a MUME id by its map id
-## (MapCatalogue.stable_key(), unserved_key()); anything else as it is -- a `mume:` key, the map id of a room with a MUME id
-## (which the layout names so in memory), a key this map lacks.
 static func portable_key(key: String, catalogue: MapCatalogue) -> String:
 	if catalogue == null or not catalogue.room_table.has(key) or not catalogue.room_table.server_of(key).is_empty():
 		return key
@@ -218,8 +210,6 @@ static func bind_found(candidate: Dictionary, catalogue: MapCatalogue, table: Va
 		elif value is Array:
 			facts[fact] = (value as Array).map(func(key: Variant) -> Variant: return room.call(key) if key is String else key)
 
-## The map id a room key of found.json names in `catalogue`: a `mume:` key's by the game's id, an `mm:` key's as
-## SpaceIds.bound_key() finds it (as `source` binds it); a key the map lacks comes back as it is.
 static func found_room(key: String, catalogue: MapCatalogue, source: RoomKey.Source = RoomKey.Source.SHIPPED) -> String:
 	if catalogue == null:
 		return key
@@ -240,8 +230,6 @@ static func revalidate(overlay: MapOverlay, catalogue: MapCatalogue) -> void:
 		if not catalogue.room_table.has(id):
 			warnings.append("Unresolved overlay room: " + id)
 			continue
-		# A recorded server id that no longer matches means the map was reimported and the
-		# room ids moved; the override is probably now on the wrong room.
 		var recorded: String = str(data["rooms"][id].get("server_id", ""))
 		var actual: String = catalogue.room_table.server_of(id)
 		if not recorded.is_empty() and not actual.is_empty() and recorded != actual:

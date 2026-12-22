@@ -54,7 +54,6 @@ func run() -> void:
 			var other: String = str(across[0])
 			var back: int = (side + 2) % 4
 			var their_across: Array = layout.beside(other, back)
-			# Each edge once: of a mutual pair from the lesser id, of a room whose side holds several from the smaller room.
 			if their_across.size() == 1 and id > other:
 				continue
 			if not their_across.has(id):

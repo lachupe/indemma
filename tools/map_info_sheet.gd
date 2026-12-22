@@ -70,12 +70,10 @@ func run() -> void:
 	minimap.show_map(catalogue, loaded["overlay"], StartupWatch.place_candidates(catalogue, LandmarkRegistry.read()))
 	backdrop.color = minimap.ink(&"map_ground")
 	font = minimap.get_theme_default_font()
-	# The legend's grounds: a field's, a forest's and a town street's squares as the minimap colours them.
 	for id: String in ["118020", "118127", "110720"]:
 		grounds.append(minimap.look(id)["colour"] if catalogue.room_table.has(id) else minimap.ink(&"map_ground"))
 	var overlay := Node2D.new()
 	root.add_child(overlay)
-	# The legends.
 	minimap.visible = false
 	overlay.draw.connect(func() -> void: draw_legend_glyphs(overlay))
 	await shot(overlay, Rect2(Vector2.ZERO, Vector2(1640, 1210)), "legend-glyphs.png")
@@ -83,7 +81,6 @@ func run() -> void:
 	overlay.draw.connect(func() -> void: draw_legend_walls(overlay))
 	await shot(overlay, Rect2(Vector2.ZERO, Vector2(1640, 600)), "legend-walls-rooms.png")
 	overlay.draw.disconnect(overlay.draw.get_connections()[0]["callable"])
-	# The map pictures.
 	minimap.visible = true
 	overlay.draw.connect(func() -> void: draw_info(overlay))
 	for place: Array in [["bree", "118000"], ["havens", "110720"]]:
@@ -189,8 +186,6 @@ func draw_legend_walls(canvas: CanvasItem) -> void:
 				x += 10.0
 		y += 56.0
 
-## Map info over the minimap in sight, in the candidate `current`: room marks, exit walls, then glyphs; on the large
-## map the herbs' names and the notes' first lines too, a word not written where it would cover another.
 func draw_info(canvas: CanvasItem) -> void:
 	var step: float = minimap.cell_size()
 	var view := Rect2(Vector2.ZERO, minimap.size)

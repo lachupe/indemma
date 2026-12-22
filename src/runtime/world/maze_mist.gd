@@ -183,7 +183,6 @@ func process_frame_work(_delta: float) -> void:
 		_place_material.set_shader_parameter("opacity", fade)
 	place_instance.visible = shown and window.details_shown and not place_sides.is_empty() and _fade > 0.0
 
-## Which of a room's four sides (Grid.SIDES order: west, north, east, south) have a RANDOM exit.
 static func random_sides(map: MapCatalogue, id: String) -> Array[bool]:
 	var found: Array[bool] = [false, false, false, false]
 	if not map.room_table.has(id):
@@ -219,8 +218,6 @@ func place_fade_now() -> float:
 func place_allowed() -> bool:
 	return lighting == null or lighting.ground_mist_scale() > 0.0
 
-## A room's place mist: its overlay's `mist` {density, sides} where it stands under the open sky (none under a roof
-## or rock, as for gloom: MapLighting.gloom_of()), else nothing.
 static func mist_of(map: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
 	if overlay == null or not map.room_table.has(id):
 		return {}

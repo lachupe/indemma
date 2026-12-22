@@ -63,8 +63,6 @@ static func user_argument(name: String, otherwise: String = "") -> String:
 			return argument.trim_prefix("--%s=" % name)
 	return otherwise
 
-## Walks `rooms` 0.45 s a step from rest at the first and checks each step taken within one place, where the pace has
-## bounds.
 func walk(app: Node3D, rooms: Array) -> void:
 	var layout: MapLayout = app.catalogue.layout
 	for index: int in range(1, rooms.size()):
@@ -94,7 +92,6 @@ func walk(app: Node3D, rooms: Array) -> void:
 		var room: float = TravelZoom.ROOM * zoom.room_scale
 		var way: Vector3 = app.window.placement(id).origin - app.window.placement(from).origin
 		way.y = 0.0
-		# Straight on from the step before: on a turn the world's look, between the ground covered, stands across the new way.
 		var straight: bool = before.length() > 0.01 and way.length() > 0.01 and way.normalized().dot(before.normalized()) > 0.9
 		before = way
 		var off: Vector3 = app.rig.look_point() - (app.actor.global_position + app.rig.follow_offset())
@@ -103,7 +100,6 @@ func walk(app: Node3D, rooms: Array) -> void:
 		var across: float = (off - way.normalized() * along).length() if way.length() > 0.01 else off.length()
 		var shots: String = user_argument("shots")
 		if not shots.is_empty():
-			# Off screen only (xvfb-run, --display-driver x11): a picture of the step as it ended.
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("%s/%s-%s-%02d-%s.png" % [shots, user_argument("tag", "shot"), rooms[0], index, id])
 		var now: int = Time.get_ticks_msec()

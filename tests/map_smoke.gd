@@ -54,7 +54,6 @@ func run() -> void:
 	var overlay_file: String = "user://map-test-overlay-%d.json" % OS.get_process_id()
 	var local_file: String = "user://map-test-local-%d.json" % OS.get_process_id()
 
-	# Four levels compose: terrain, then the region the room's area names, then the room.
 	write_file(overlay_file, JSON.stringify({
 		"schema": 2, "world": "mume",
 		"terrain": {"FOREST": {"tree_scale": 0.5, "vegetation": 1.0, "ground_color": "223344"}},
@@ -71,7 +70,6 @@ func run() -> void:
 	check(visuals.region_of(small, "1") == "shire", "Region is reached through the room's area")
 	check(visuals.resolve(small, "2").is_empty(), "A room in no region and no terrain entry resolves empty")
 
-	# A later file changes one field without restating the entry it belongs to.
 	write_file(local_file, JSON.stringify({
 		"schema": 2, "world": "mume",
 		"terrain": {}, "regions": {"shire": {"vegetation": 0.2}}, "areas": {}, "rooms": {},
@@ -81,8 +79,6 @@ func run() -> void:
 	check(visuals.data["regions"]["shire"]["ground_color"] == "558844", "and leaves the rest alone")
 	check(visuals.sources.size() == 2, "Both sources are recorded")
 
-	# Reimporting renumbers map-file ids. Overrides are keyed by those ids, so the recorded
-	# server id is what reveals that an override has landed on a different room.
 	var reimport := MapCatalogue.new()
 	SeedMaps.write(fixture, text.replace("room mume:999", "room mume:777"))
 	check(reimport.load_map(fixture), "Reimport with a changed server id")
@@ -90,14 +86,12 @@ func run() -> void:
 	check(visuals.warnings.size() == 1 and "777" in visuals.warnings[0], "Moved room is reported, not silently applied")
 	SeedMaps.write(fixture, text)
 
-	# Authored files are validated rather than partially applied.
 	write_file(local_file, '{"schema":2,"world":"mume","rooms":{"1":{"tree_scale":999}}}')
 	check(not OverlayMerge.load_file(visuals, local_file, small), "Out-of-range value rejected")
 	write_file(local_file, '{"schema":2,"world":"mume","rooms":{"1":{"colour":"ff0000"}}}')
 	check(not OverlayMerge.load_file(visuals, local_file, small), "Unknown field rejected")
 	check(visuals.resolve(small, "1")["ground_color"] == "ffaa00", "A rejected file does not replace loaded data")
 
-	# Schema 1 keyed rooms by server id, which cannot be rewritten into map-file ids here.
 	write_file(local_file, '{"schema_version":1,"world":"mume","profiles":{"FOREST":{"tree_scale":1.5}},"rooms":{"mume:999":{"note":"old"}}}')
 	check(OverlayMerge.load_file(visuals, local_file, small), visuals.error)
 	check(visuals.resolve(small, "1")["tree_scale"] == 1.5, "Schema 1 terrain profiles still load")
@@ -192,7 +186,6 @@ func run() -> void:
 	check(app.lighting.settings_changed.is_connected(app.remember_settings), "A flashes setting chosen from the Sky menu is remembered")
 	await pile_checks()
 	await fight_zoom_checks()
-	# By hand only (docs/current/world-streaming.md, "Loading a map": with a window, for three pictures): no run of the suite passes --capture.
 	if "--capture" in OS.get_cmdline_user_args():
 		root.size = Vector2i(1400, 900)
 		app.camera_controller.nearby_view()

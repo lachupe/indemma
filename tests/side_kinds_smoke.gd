@@ -111,8 +111,6 @@ func run() -> void:
 				continue
 			var batches: Array[GeometryInstance3D] = []
 			gather(view, side, batches)
-			# A cliff or a crag the land has a face for is bordered by that face (RoomBorders.cliff_side(); the user, 2026-10-20:
-			# "cliff means no exit in this direction"): drawn as its kind with no border piece on it. One without a face keeps its lip.
 			if kind in ["cliff", "crag"] and RoomBorders.cliff_side(view, side, app.catalogue, app.overlay):
 				var pieces: int = batches.filter(func(b: GeometryInstance3D) -> bool: return BarrierFacts.of(b) != null).size()
 				check(pieces == 0, "%s %s %s: the land's face is its border, no piece on it (%d)" % [kind, id, pair[1], pieces])
@@ -128,8 +126,6 @@ func run() -> void:
 				accents[accent] = int(accents.get(accent, 0)) + 1
 				if accent in (ACCENT_OF_KIND[kind] as Array) or accent == "band:" + kind:
 					styled.append(b)
-			# A side the bake placed a closed course on is drawn by SideDraw (FEAT.67 P1.6): the old builders stand down, so it holds
-			# no border piece here and is judged by the bake's own contract (tests/side_draw_smoke.gd, tools of the bake).
 			if styled.is_empty() and SidePieces.drawn_in(app.catalogue, id, side):
 				print("  %s %s %s: drawn by the bake (SideDraw), not by the old builders" % [kind, id, pair[1]])
 				drawn += 1
@@ -149,7 +145,6 @@ func run() -> void:
 	var total: int = 0
 	for kind: String in ROOMS:
 		total += (ROOMS[kind] as Array).size()
-	# Printed, not held (the user, 2026-10-21: the geometry is edited a lot; a list of today's map is not a rule).
 	print("side kinds: of the %d sides listed, %d are not drawn as their kind and so not checked: %s" % [total, left.size(), left])
 	await gate_checks()
 	await sea_cliff_checks()
@@ -179,9 +174,6 @@ func bank_checks(view: MapRoomView, side: int, accents: Dictionary) -> void:
 	var rock: bool = accents.has("rocks") or accents.has("lip") or accents.has("cairns")
 	check(not rock, "bank %s %s: no rock in it (%s)" % [view.id, Grid.SIDES[side], str(accents)])
 
-## The sea cliffs: the side open, the face there from the floor's edge down to the sea.
-## REAL BUG, not retired (noted in docs/tasks/archive/height-field/tests.md, still open at tests2 2026-10-18): 256's sea cliff is not built,
-## SeaCliffs.applies() wanting a whole side while the side is built in pieces since the surface bake; 110681's passes.
 func sea_cliff_checks() -> void:
 	var layout: MapLayout = app.catalogue.layout
 	for pair: Array in SEA_CLIFFS:
@@ -201,8 +193,6 @@ func sea_cliff_checks() -> void:
 		gather(view, side, batches)
 		check(batches.is_empty(), "sea cliff %s %s: no border stands up from the top (%d)" % [id, pair[1], batches.size()])
 		var holder: Node3D = view.wall_groups[side].find_child("SeaCliff", true, false) as Node3D
-		# The rocky edge along the top (the user, 2026-10-04: "there are rocks"): rocks on the floor near the edge, in
-		# clumps, none out over the face.
 		var edge: Array[Node] = []
 		if holder != null:
 			edge.assign(holder.find_children("EdgeRock*", "MeshInstance3D", false, false))
@@ -219,7 +209,6 @@ func sea_cliff_checks() -> void:
 			continue
 		var placed: Transform3D = view.global_transform.affine_inverse() * rock.global_transform
 		var box: AABB = placed * rock.mesh.get_aabb()
-		# The floor along the edge, its lowest and highest.
 		var tangent := Vector3(-view.normals[side].z, 0.0, view.normals[side].x)
 		var floor_y: float = INF
 		var floor_top: float = -INF
@@ -227,7 +216,6 @@ func sea_cliff_checks() -> void:
 			var at: float = DrawnGround.in_room(view, view.normals[side] * (Grid.SIZE * 0.5 - 0.3) + tangent * along)
 			floor_y = minf(floor_y, at)
 			floor_top = maxf(floor_top, at)
-		# The sea beside it, read on its own: the rooms of water across in the world, the frame's sea in an instance.
 		var sea: float = NAN
 		var frame: StringName = layout.frame_of(id)
 		if frame != MapLayout.WORLD:

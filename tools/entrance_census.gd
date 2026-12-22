@@ -82,7 +82,6 @@ static func make(catalogue: MapCatalogue, _overlay: MapOverlay, map_path: String
 			portals.append(entry)
 	return {"map": map_path.get_file(), "spaces": ids.size(), "portals": portals}
 
-## A room as the census tells it: id, overlay key, name, terrain, area, MMapper's cell and its description.
 static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String) -> Dictionary:
 	if not catalogue.room_table.has(id):
 		return {"id": id}
@@ -90,7 +89,6 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String) -> D
 		"terrain": catalogue.field(id, "terrain", ""), "area": catalogue.field(id, "area", ""),
 		"mm": catalogue.room_table.position(id), "description": catalogue.field(id, "description", "")}
 
-## The exit of `id` in `direction`: its door name, exit flags and door flags; {} where the room has none.
 static func exit_of(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
 	if not catalogue.room_table.has(id):
 		return {}

@@ -160,7 +160,6 @@ static func edge_material(surface: String, curb: bool) -> Material:
 
 const FENCES := "res://data/house_kit/street_fences.json"
 
-# Both the side renderer and the prop pass must accept the same boundary.
 static func fence_side(catalogue: MapCatalogue, edge: String, room: String) -> int:
 	var layout := catalogue.layout
 	var centre := Vector3.INF

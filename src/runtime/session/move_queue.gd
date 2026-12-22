@@ -32,8 +32,6 @@ func sent(line: String, now_msec: int) -> bool:
 	_touched_msec = now_msec
 	return true
 
-## The body has come from room `from` to room `to`: the move that took it there is answered, where it is the next
-## one; any other arrival empties the queue.
 func arrived(catalogue: MapCatalogue, from: String, to: String, now_msec: int) -> void:
 	if directions.is_empty():
 		return

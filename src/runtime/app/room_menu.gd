@@ -163,10 +163,6 @@ func show_room_context(point: Vector2) -> void:
 				popup.set_item_disabled(popup.item_count - 1, true)
 	pop_room_menu(point)
 
-## The minimap's right-click menu: on a room, the room menu as the map's (its name, and Go to this room), then the
-## minimap's own sections (FEAT.59), the registry's "Minimap/<section>": View (the camera presets) and Map (Find a
-## room…, Go through, Discovery mode ...). The overlay editor's items and the features' are about the point of the
-## world under the pointer, which the minimap has not got, so they are left out.
 func show_minimap_context(id: String, point: Vector2) -> void:
 	var catalogue: MapCatalogue = ports.map.catalogue()
 	var room: bool = not ports.map.loading() and catalogue != null and catalogue.room_table.has(id) \
@@ -248,7 +244,6 @@ func _on_view_submenu_item(id: int) -> void:
 	if id >= 0 and id < _submenu_actions.size():
 		ports.ui.hud.menu.registry.run(StringName(TypedRead.text_of(_submenu_actions[id])))
 
-## Begins the room menu: the room's name, and Go to this room -- refused, and said so, for a deathtrap.
 func start_room_menu(id: String) -> void:
 	search.release_focus()
 	popup.clear()

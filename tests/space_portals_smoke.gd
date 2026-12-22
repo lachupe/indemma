@@ -84,8 +84,6 @@ func relayout(map: MapCatalogue, overlay: MapOverlay, ops: GeometryOps) -> void:
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	ops.laid_out_again(map.layout)
 
-## Each room's cell in the frame its space lays it out in (RectIndex.authored_cell(): a miniature's rooms before they are
-## drawn in the frame round it).
 static func cells_of(layout: MapLayout, rooms: Array) -> Dictionary:
 	var cells: Dictionary = {}
 	for room: Variant in rooms:

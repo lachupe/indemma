@@ -492,13 +492,10 @@ func world_miniature(discover := false) -> Array:
 		return [outside, inside, "%s (%s)" % [space, inside]]
 	return []
 
-## A way up or down within a frame: the storey left is kept as a frame is, and shown again coming back.
 func storeys(gate: String) -> void:
 	print("Storeys")
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
-	# The first way up or down of the map between two storeys of one frame, in Bree and then anywhere: two storeys kept
-	# apart (MapWindow.key_storey()), not a storey of the world over the ground, kept under the ground's (FIX.211).
 	var pair: Array[String] = []
 	for space: StringName in [bree, MapLayout.WORLD]:
 		for id: String in (SpaceRead.members_of(layout, space) if space != MapLayout.WORLD else catalogue.room_table.ids()):

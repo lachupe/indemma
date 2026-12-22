@@ -412,15 +412,9 @@ func map_checks() -> void:
 	app.queue_free()
 	await process_frame
 
-## Walks up to `count` steps from `start`, straight on where it can within the frame and space `start` is in, 0.45 s
-## apart, and returns the widest the camera went, the bounds the pace had, and the size that frames them whole.
 func walk(app: Node3D, start: String, count: int) -> Dictionary:
 	var layout: MapLayout = app.catalogue.layout
 	app.navigator.request_room(start, true)
-	# The window whole, then the view put back: focus_room() resets the pace (TravelZoom.reset()), sets the base and
-	# the camera's size at once and cuts the follow to the figure, so nothing is left to ease, and the frames after it
-	# are for pace_zoom() to take the place's bounds. Until 2026-10-08 a second's wait stood before it and half a one
-	# after, and the window's wait was not looked at.
 	check(await await_frames_until(func() -> bool: return app.window.drawn_whole()), "The window round %s is drawn whole" % start)
 	for i: int in range(WALK_FRAMES):
 		await process_frame
@@ -463,7 +457,5 @@ func walk(app: Node3D, start: String, count: int) -> Dictionary:
 	var scale: float = app.window.drawn_scale(start)
 	var bounds: Rect2 = zoom.bounds
 	var whole: float = whole_size(zoom, TravelZoom.ROOM * scale) if bounds.has_area() else INF
-	# The next walk starts from rest by its own focus_room() (above), which it checks: the two seconds waited here for
-	# the pace to come back in (until 2026-10-08) changed nothing it read.
 	print("  walk from %s: widest %.3f bounds %s whole %.3f steps %d scale %.3f rock %s" % [start, widest, bounds, whole, visited.size() - 1, scale, zoom.under_rock])
 	return {"widest": widest, "bounds": bounds, "bounds_size": whole, "steps": visited.size() - 1, "scale": scale, "rock": zoom.under_rock}
