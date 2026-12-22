@@ -642,11 +642,11 @@ def seat(walls, word=None, owner=None):
     faces = [f for f in ("a", "b") if f in walls]
     if not faces:
         return "a"
-    for f in faces:
-        if str(walls[f]).startswith("model:"):
-            return f
-    if owner in faces:
+    models = [f for f in faces if str(walls[f]).startswith("model:")]
+    if owner in faces and owner not in models and (not models or walls[owner] != "none"):
         return owner
+    if models:
+        return models[0]
     closed = [f for f in faces if walls[f] != "none"]
     if len(closed) == 1:
         return closed[0]

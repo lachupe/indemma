@@ -173,15 +173,15 @@ static func leaf_of_row(model: Dictionary) -> WallKits.Leaf:
 ## The rocks a door of rock is (hang_boulder_leaf()): the bank's broad boulders, those of them present.
 const DOOR_BOULDERS: Array[String] = ["boulder", "boulder_round_a", "boulder_round_b", "grey_boulder"]
 ## How far a boulder rolls aside (hang_boulder_leaf()): a third of a quarter turn about a pivot in the bank.
-const BOULDER_ROLL: float = PI / 6.0
+const BOULDER_ROLL: float = DoorwayOpenings.BOULDER_ROLL
 ## How far beyond the jamb the pivot a boulder rolls about stands, in the boulder's widths.
-const BOULDER_PIVOT: float = 1.0
+const BOULDER_PIVOT: float = DoorwayOpenings.BOULDER_PIVOT
 ## How much of a boulder stands in the ground, of its height.
 const BOULDER_SINK: float = 0.14
 ## How much wider than its leaf (the row's leaf.size) a door's boulder is, its ends in the bank either side (it was 3.0 over a gap
 ## of 2.6), and how deep.
-const BOULDER_LAP: float = 1.15
-const BOULDER_DEPTH: float = 2.2
+const BOULDER_LAP: float = DoorwayOpenings.BOULDER_LAP
+const BOULDER_DEPTH: float = DoorwayOpenings.BOULDER_DEPTH
 
 ## A door of rock (the record's leaf for "rock"): one of the bank's boulders at the bank's own
 ## scale, kept near its own shape and filling the gap, set into the ground where it stands. Opened it rolls aside: it

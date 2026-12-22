@@ -197,6 +197,50 @@ class WhichModelStands(Made):
             self.assertEqual(self.house(step)[0]["model"], "res://made-up/chapel_a.glb")
 
 
+class AModelThatDoesNotStand(Made):
+    PLACES = {"the land": map_buildings.ml.WORLD, "a frame": "space:made-up"}
+
+    def roof(self, model, name="", place="the land", said=None):
+        line = {"house_model": model, **(said or {})} if model else dict(said or {})
+        step = town(3, hand={"2": line}, names={"2": name} if name else None)
+        way_out = [(0, 0, 0), 2, "3", True, "2"]
+        plan = {"rooms": ["2"], "front": way_out}
+        layout = mock.Mock(rooms=step.catalogue.rooms)
+        with mock.patch.object(map_buildings, "ways_out", lambda *given: [way_out]), \
+                mock.patch.object(map_buildings, "house_plan", lambda *given: plan), \
+                mock.patch.object(map_buildings.ml, "space_of", lambda *given: self.PLACES[place]), \
+                mock.patch.object(map_buildings, "domes", lambda *given: []), \
+                mock.patch.object(map_buildings.presentation, "is_smial", lambda *given: False), \
+                mock.patch.object(map_buildings.presentation, "nearest_named", lambda *given: ""):
+            roof = map_buildings.roof_facts(step, layout.rooms, ["2"], [(0, 0, 0)], ["2"])
+            return {**roof, "unwalled": map_buildings.unwalled(step, layout, ["2"], roof)}
+
+    def test_only_a_ruin_whose_model_stands_keeps_its_inside(self):
+        refused = "res://made-up/mill_a.glb"
+        with mock.patch.dict(DOORWAYS, {refused: ["front"]}):
+            for place in self.PLACES:
+                with self.subTest(place=place):
+                    self.assertTrue(self.roof(THROUGH, "A Ruin", place)["keeps_inside"])
+                    self.assertFalse(self.roof(refused, "A Ruin", place)["keeps_inside"])
+
+    def test_a_hands_open_inside_needs_a_standing_model_too(self):
+        said = {"house_inside": True}
+        self.assertTrue(self.roof(THROUGH, said=said)["keeps_inside"])
+        self.assertFalse(self.roof("", said=said)["keeps_inside"])
+
+    def test_a_refused_house_has_its_lid_where_kit_walls_carry_it_and_nowhere_else(self):
+        refused = "res://made-up/mill_a.glb"
+        with mock.patch.dict(DOORWAYS, {refused: ["front"]}):
+            for name in ("", "A Ruin"):
+                with self.subTest(name=name):
+                    self.assertTrue(self.roof(refused, name, "the land")["unwalled"])
+                    self.assertFalse(self.roof(refused, name, "a frame")["unwalled"])
+
+    def test_a_standing_model_and_a_building_that_asks_for_none_are_not_unwalled(self):
+        self.assertFalse(self.roof(THROUGH)["unwalled"])
+        self.assertFalse(self.roof("")["unwalled"])
+
+
 class TheRoomsUnderAModel(Made):
     def test_every_room_of_every_house_is_under_its_houses_model(self):
         step = town(5, hand={"1": {"house_model": HALL}, "4": {"house_model": BARN}})

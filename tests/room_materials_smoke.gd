@@ -20,6 +20,7 @@ func run() -> void:
 		check_pieces()
 		check_models()
 		check_earth_shades()
+		check_sheet_light()
 		await check_rooms()
 		PlacePeople.reset()
 	for argument: String in OS.get_cmdline_user_args():
@@ -186,6 +187,42 @@ func check_earth_shades() -> void:
 	print("The earth wall: %d corners of its face, the quads meeting at one differ by %.3f at the most; the wall's shades span %.3f" % [low.size(), widest, (all_high - all_low) / all_high])
 	check(low.size() > 100 and widest < 0.04 and (all_high - all_low) / all_high > 0.06,
 		"The earth wall's shades run in patches: quads at one corner within 0.04 (%.3f), the wall over 0.06 (%.3f)" % [widest, (all_high - all_low) / all_high])
+
+func check_sheet_light() -> void:
+	for facing: float in [-1.0, 1.0]:
+		var points: Array[PackedVector3Array] = []
+		var colours: Array[PackedColorArray] = []
+		for j: int in range(5):
+			var line := PackedVector3Array()
+			var tones := PackedColorArray()
+			for i: int in range(5):
+				line.append(Vector3(i, j, facing * (1.0 + 0.3 * sin(i * 1.3 + j * 0.8))))
+				tones.append(Color(0.1 * i, 0.1 * j, 0.5))
+			points.append(line)
+			colours.append(tones)
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		WallPieces.sheet(tool, points, colours, WallPieces.sheet_normals(points, facing))
+		var arrays: Array = tool.commit_to_arrays()
+		var corners: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var shades: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		var first: Dictionary[Vector3, int] = {}
+		var steps: int = 0
+		var turned: int = 0
+		for i: int in range(corners.size()):
+			var other: int = first.get_or_add(corners[i], i)
+			if not normals[i].is_equal_approx(normals[other]) or not shades[i].is_equal_approx(shades[other]):
+				steps += 1
+			if normals[i].z * facing <= 0.0:
+				turned += 1
+		check(corners.size() == 96 and first.size() == 25 and steps == 0 and turned == 0,
+			"A bulging sheet is lit without a step where its quads meet: %d steps, %d turned away" % [steps, turned])
+		for i: int in range(0, corners.size(), 3):
+			var turn: Vector3 = (corners[i + 1] - corners[i]).cross(corners[i + 2] - corners[i])
+			check(turn.dot(normals[i]) < 0.0, "Its front is drawn")
+		for line: PackedVector3Array in WallPieces.sheet_normals(points, facing):
+			check(is_zero_approx(line[0].x) and is_zero_approx(line[-1].x), "Pieces side by side meet in one light")
 
 func check_streets() -> void:
 	var town: Dictionary = {"region": "bree", "streets": "earth"}
