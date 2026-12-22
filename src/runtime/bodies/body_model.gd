@@ -108,7 +108,6 @@ static func texture_variant(path: String, preview: bool = false) -> String:
 ## (RetargetedBody.release_rests()) -- and the figure is left without a body, as before its first. What the
 ## figure's own tweens were doing to the body stops. A body the pool does not keep is freed.
 static func surrender(view: EntityView) -> void:
-	view.fader.lift_veil()
 	if view.rigs == null or view.model == null or not is_instance_valid(view.model) or view.model.get_parent() != view:
 		return
 	# The two that write to the body itself (a glance's turn, the saddle's hold letting go); the others move the
@@ -117,6 +116,7 @@ static func surrender(view: EntityView) -> void:
 	view.saddle.forget_body()
 	# What lies on the body's meshes is the figure's: the spirit's material and the overlay come off.
 	view.marks.set_spirit(false)
+	view.fader.lift_veil()
 	view.marks.lift_overlay()
 	var body: Node3D = view.model
 	view.remove_child(body)
