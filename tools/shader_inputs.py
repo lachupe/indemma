@@ -24,6 +24,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared import paths as store_paths  # noqa: E402
+sys.path.insert(1, os.path.dirname(os.path.abspath(__file__)))
+import shader_materials  # noqa: E402
 
 ROOT = store_paths.ROOT
 DATA = os.path.join(ROOT, 'tests', 'shader_inputs_ratchet.json')
@@ -246,19 +248,10 @@ def load_data(path=DATA):
         return json.load(handle)
 
 
-def shaders():
-    found = []
-    for folder, _dirs, files in os.walk(os.path.join(ROOT, 'src')):
-        for name in files:
-            if name.endswith('.gdshader'):
-                found.append(os.path.relpath(os.path.join(folder, name), ROOT).replace(os.sep, '/'))
-    return sorted(found)
-
-
 def count_all(data=None):
     data = data or load_data()
     rows = []
-    for shader in shaders():
+    for shader in shader_materials.tree_shader_files(ROOT):
         variants = [{'name': BASE, 'defines': []}] + data.get('variants', {}).get(shader, [])
         for variant in variants:
             for family in FAMILIES:

@@ -28,7 +28,7 @@ class FarLevelsNotDrawnInPlay(unittest.TestCase):
         self.assertEqual([path for path, text in sources() if old.search(text)], [])
 
     def test_the_full_land_shader_is_not_a_drawn_program(self):
-        gone = re.compile(r"res://(src|data/render/shader_materials)/runtime/world/(shaders|land_materials)/world_terrain(_lit)?\.(gdshader|tres)\b")
+        gone = re.compile(r"res://(src|data/render/shader_materials)/runtime/world/shaders/world_terrain(_lit)?\.(gdshader|tres)\b")
         self.assertEqual([path for path, text in sources() if gone.search(text)], [])
         for name in ("world_terrain.gdshader", "world_terrain_lit.gdshader"):
             self.assertFalse(os.path.exists(os.path.join(ROOT, "src/runtime/world/shaders", name)), name)

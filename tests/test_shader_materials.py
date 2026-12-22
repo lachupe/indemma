@@ -1,6 +1,7 @@
 # tier: fast
 """FIX.1418: every shader file under src/ has its saved ShaderMaterial in data/render/shader_materials, written by
-tools/shader_materials.py, so the release export's shader baker bakes it; none is missing, stale or left over.
+tools/shader_materials.py, so the release export's shader baker bakes it; none is missing, stale or left over. Its shader
+file rule is ShaderCatalogue.files' (every .gdshader under src/, .remap stripped), the one Python copy (render.shader_files).
 
     python3 -m unittest tests.test_shader_materials
 """
@@ -38,6 +39,13 @@ class TheTree(unittest.TestCase):
                     with open(os.path.join(folder, name), encoding="utf-8") as handle:
                         found += [path for path in named.findall(handle.read()) if path not in wanted]
         self.assertEqual(found, [])
+
+
+class TheShaderFileRule(unittest.TestCase):
+    def test_it_is_shader_catalogues_every_gdshader_under_src_with_remap_stripped(self):
+        names = ["src/b/ring.gdshader.remap", "src/b/ring.gdshader", "src/a/floor.gdshader", "src/a/floor.gdshaderinc",
+                 "src/a/floor.gdshader.uid", "tools/lib/house.gdshader", "data/src/x.gdshader", "src.gdshader"]
+        self.assertEqual(shader_materials.shader_files(names), ["src/a/floor.gdshader", "src/b/ring.gdshader"])
 
 
 class AFixtureTree(unittest.TestCase):

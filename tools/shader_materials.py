@@ -49,8 +49,12 @@ def tree_files(root, top):
     return out
 
 
+def tree_shader_files(root=ROOT):
+    return shader_files(tree_files(root, UNDER))
+
+
 def wanted(root=ROOT):
-    return {material_of(shader): text_of(shader) for shader in shader_files(tree_files(root, UNDER))}
+    return {material_of(shader): text_of(shader) for shader in tree_shader_files(root)}
 
 
 def differences(root=ROOT):

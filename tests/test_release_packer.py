@@ -1,7 +1,7 @@
 """FEAT.418: tools/release/packer.py splits one export into packs. A written pack reads back byte for byte, an imported
 file's .godot targets go with its source, the .godot caches stay in code, never-shipped files are left out, and a pack
 whose bytes did not change keeps its version. A second export under another renderer adds only its baked shaders; every shader file the export carries has its saved
-material in it and both renderers are baked (FIX.1418). Only the release set's store files ship (FEAT.440); closed files are
+material in it, both renderers are baked and neither export's log holds a shader the baker failed (FIX.1418). Only the release set's store files ship (FEAT.440); closed files are
 counted and never loose.
 
     python3 -m unittest tests.test_release_packer        (or tests/run_all.sh python_unittests)
@@ -132,6 +132,20 @@ class Packer(unittest.TestCase):
         self.assertEqual(len(no_mobile), 1)
         self.assertIn("Mobile", no_mobile[0])
         self.assertEqual(packer.unbaked(export() + shaders + materials, ()), [])
+
+    def test_a_shader_the_baker_failed_in_an_export_log_is_named(self):
+        with tempfile.TemporaryDirectory() as folder:
+            good, bad = os.path.join(folder, "export.log"), os.path.join(folder, "export-mobile.log")
+            with open(good, "w") as handle:
+                handle.write("savepack: begin\nERROR: Unable to retrieve SPIR-V data.\nSPIR-V ok\n")
+            with open(bad, "w") as handle:
+                handle.write("savepack: begin\nERROR: Unable to retrieve SPIR-V data for shader.\n"
+                             "   at: _process_work_item\nERROR: Failed to compile code to native for SPIR-V.\n")
+            self.assertEqual(packer.baker_failures([good]), [])
+            found = packer.baker_failures([good, bad])
+            self.assertEqual(len(found), 2)
+            self.assertTrue(found[0].startswith("export-mobile.log:2: "))
+            self.assertIn("Failed to compile code to native for SPIR-V.", found[1])
 
     def test_a_written_pack_reads_back(self):
         with tempfile.TemporaryDirectory() as tmp:

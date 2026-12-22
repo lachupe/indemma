@@ -73,7 +73,7 @@ else
   rm -rf .godot/exported
   (( export_status == 0 )) && [[ -s "$full/mobile.pck" ]] \
     || { echo "build.sh: the Mobile export failed; see $out/export-mobile.log" >&2; exit 1; }
-  baked_args=(--baked "$full/mobile.pck")
+  baked_args=(--baked "$full/mobile.pck" --export-log "$out/export.log" --export-log "$out/export-mobile.log")
   echo "build.sh: exporting the launcher" >&2
   nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-2400}" tools/godot_slot.sh ./run.sh --headless \
     --export-pack "Launcher" "$out/launcher.pck" > "$out/export-launcher.log" 2>&1 \

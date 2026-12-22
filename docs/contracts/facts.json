@@ -7177,9 +7177,17 @@
     "src/runtime/render/shader_warmup.gd",
     "src/runtime/render/warm_materials.gd",
     "tools/warm_kinds_census.gd",
-    "tests/shader_compile_smoke.gd"
+    "tests/shader_compile_smoke.gd",
+    "tools/release/packer.py:unbaked",
+    "tools/shader_inputs.py"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "tools/shader_materials.py:shader_files",
+     "of": "src/runtime/render/shader_catalogue.gd:files",
+     "parity": "tests/test_shader_materials.py"
+    }
+   ],
    "forbid": [
     {
      "pattern": "\\bShader\\.new\\(\\)",
@@ -7196,6 +7204,25 @@
    ],
    "drawn_check": "tests/shader_compile_smoke.gd (every .gdshader under src/ and every include they reach compiles, drawn under xvfb on each renderer in the capture tier)",
    "ticket": "PERF.18 (a shader made in code has a hash for an id, which no held set can name or make again)",
+   "state": "settled"
+  },
+  {
+   "id": "render.shader_materials",
+   "sees": "which saved material carries each shader file of the game into the release export, so the shader baker bakes it for Forward+ and Mobile (the baker visits exported Materials only, never a bare shader): one ShaderMaterial a shader file, at the shader's path under data/render/shader_materials/",
+   "stage": "release build",
+   "owner": "tools/shader_materials.py:wanted",
+   "record": "data/render/shader_materials/ (one .tres a shader file of src/, written by tools/shader_materials.py)",
+   "readers": [
+    "src/runtime/world/land_bake.gd",
+    "tools/release/packer.py:unbaked"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_shader_materials.py"
+   ],
+   "drawn_check": "tools/release/packer.py unbaked (a release build fails when an exported shader file has no exported saved material); tests/test_shader_materials.py (none missing, stale or left over)",
+   "ticket": "FIX.1418",
    "state": "settled"
   },
   {
@@ -13656,20 +13683,23 @@
   },
   {
    "id": "release.baked_shaders",
-   "sees": "which renderers' shaders a release ships baked (Forward+ and Mobile, Vulkan): one export per renderer, the second export's baked shader caches joined into the code pack, a path baked by both holding the same bytes",
+   "sees": "which shaders a release ships baked (Forward+ and Mobile, Vulkan): one export per renderer, the second export's baked shader caches joined into the code pack, a path baked by both holding the same bytes; every exported shader file baked through its exported saved material, none failed by the baker",
    "stage": "release build",
-   "owner": "tools/release/packer.py:with_baked",
+   "owner": "tools/release/packer.py:unbaked",
    "record": "the code pack's .godot/shader_cache/",
    "readers": [
-    "tools/release/build.sh"
+    "tools/release/build.sh",
+    "tools/release/packer.py:with_baked",
+    "tools/release/packer.py:baker_failures"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_release_packer.py"
+    "tests/test_release_packer.py",
+    "tests/test_shader_materials.py"
    ],
-   "drawn_check": "tools/release/build.sh (a release build fails unless the code pack holds SceneForwardClusteredShaderRD and SceneForwardMobileShaderRD caches)",
-   "ticket": "PERF.135 (the weak machines run Mobile, which no release baked)",
+   "drawn_check": "tools/release/packer.py unbaked (a release build fails when an exported shader file has no exported saved material, or Forward+ or Mobile holds no caches, or an export log holds one of the shader baker's two failures); tests/test_release_packer.py",
+   "ticket": "PERF.135 (the weak machines run Mobile, which no release baked); FIX.1418 (the baker bakes exported materials only, so our shaders compiled on the first start)",
    "state": "settled"
   },
   {
