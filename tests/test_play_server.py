@@ -66,7 +66,7 @@ class Client:
                         self.last[name] = json.loads(payload or "null")
         try:
             await asyncio.wait_for(read(), seconds)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             raise AssertionError("never got %r; got %r" % (words, self.text)) from None
         return self.text
 

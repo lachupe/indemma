@@ -240,7 +240,7 @@ func feed(rest: String) -> Dictionary:
 	if rest.is_empty():
 		return failed("feed PACKAGE [JSON]")
 	flow.by_hand = true
-	app.link.receive(rest)
+	app.link.receive_package(rest.get_slice(" ", 0), after_space(rest))
 	flow.settle()
 	flow.by_hand = false
 	return {}
@@ -372,6 +372,7 @@ func press_keys(rest: String) -> Dictionary:
 	if names.is_empty():
 		return failed("key [Ctrl+][Shift+][Alt+]KEY")
 	var event := InputEventKey.new()
+	var code: Key = KEY_NONE
 	for name: String in names:
 		match name.capitalize():
 			"Ctrl": event.ctrl_pressed = true
@@ -379,11 +380,12 @@ func press_keys(rest: String) -> Dictionary:
 			"Alt": event.alt_pressed = true
 			"Meta": event.meta_pressed = true
 			_:
-				event.keycode = OS.find_keycode_from_string(name)
-				event.physical_keycode = event.keycode
-				if event.keycode == KEY_NONE:
+				code = OS.find_keycode_from_string(name)
+				if code == KEY_NONE:
 					return failed("unknown key %s" % name)
-	if event.keycode == KEY_NONE:
+	event.keycode = code
+	event.physical_keycode = code
+	if code == KEY_NONE:
 		return failed("a chord needs a key besides %s" % ", ".join(MODIFIERS))
 	for pressed: bool in [true, false]:
 		var turn: InputEventKey = event.duplicate()
