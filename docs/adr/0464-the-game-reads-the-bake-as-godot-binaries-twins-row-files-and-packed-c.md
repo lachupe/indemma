@@ -56,6 +56,7 @@ Note: Accepted (merges three accepted decisions; no new rule); the packed column
 14. A record that repeats is held once, read-only, and pointed to by its number.
 15. Texts and rare facts stay in rows decoded on demand. Geometry stays in tiles (ADR 0415, ADR 0428).
 16. What changes in play (discoveries, live edits) is a small layer over data that is never written.
+    The walls' facts (`WallColumns`, PERF.167) are rewritten in their own row instead: they are made at Loading, belong to the session and are fixed-width, so a layer would only add a second place to look.
 17. Readers ask typed functions. No layer rebuilds the old dictionaries. Each table that moves deletes its old form in the same change.
 18. GDScript first. C++ only for a loop a trace names. No Rust.
 19. Order: the walls' facts (runtime only), the room table (one bake), then the rest by measured size.
