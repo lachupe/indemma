@@ -104,6 +104,8 @@ class Fixture:
         cls.layout = {"rooms": {}, "spaces": {}}
         write_json(os.path.join(cls.overlays, "layout_hand.json"), cls.layout)
         cls.statements, cls.gems = [], []
+        areas = os.path.join(home, "areas.json")
+        write_json(areas, {"areas": []})
         write_json(os.path.join(cls.overlays, "heights_hand.json"), {"statements": cls.statements})
         shutil.copy(hand_layer_files.path_of("land"), os.path.join(cls.overlays, "land_hand.json"))
         reading_land = os.path.join(cls.overlays, "readings_land.json.gz")
@@ -116,7 +118,7 @@ class Fixture:
                       mock.patch.object(land_world, "PLACES", os.path.join(cls.overlays, "readings_places.json")),
                       mock.patch.object(arda_cache, "make", make), mock.patch.object(arda_cache, "make_pictures", make_pictures),
                       mock.patch.object(solve_regions, "begun", cls.begun), mock.patch.object(heights_step, "trial", cls.trial),
-                      mock.patch.object(heights_step, "log", lambda *a: None), mock.patch.object(solve_prepare, "_readings", lambda *a: None),
+                      mock.patch.object(heights_step, "log", lambda *a: None), mock.patch.object(solve_prepare, "_readings", lambda *a: None), mock.patch.object(solve_prepare, "PANDORA_AREAS", areas),
                       mock.patch.object(arda_cache, "log", lambda *a: None),
                       *(mock.patch.object(stage, "log", lambda *a: None) for stage in (read_stage, fit_stage, solve_stage, solve_prepare, land_stage, common)),
                       mock.patch.object(hand_layer_files, "OVERLAYS", cls.overlays),

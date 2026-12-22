@@ -228,18 +228,18 @@ class TheLandStage(unittest.TestCase):
 
     def test_a_store_keeps_the_relief_areas_land_and_nothing_else_of_the_stage(self):
         self.stage()
-        self.assertEqual(self.kinds(), ["land.land.real." + AREA_PIECE])
+        self.assertEqual(self.kinds(), ["land.heights.real." + AREA_PIECE])
         rows = rows_of(self.store)
-        self.assertTrue(self.said[-1].startswith("  pieces of land.land.real: 0 parts read back, 1 made"), self.said[-1])
+        self.assertTrue(self.said[-1].startswith("  pieces of land.heights.real: 0 parts read back, 1 made"), self.said[-1])
         self.stage()
-        self.assertTrue(self.said[-1].startswith("  pieces of land.land.real: 1 parts read back, 0 made"), self.said[-1])
+        self.assertTrue(self.said[-1].startswith("  pieces of land.heights.real: 1 parts read back, 0 made"), self.said[-1])
         self.assertEqual(rows_of(self.store), rows)
 
     def test_a_pass_keeps_and_reads_only_its_own_pieces(self):
         real = state(self.stage())
         self.stage(trial=True)
-        self.assertTrue(self.said[-1].startswith("  pieces of land.land.trial-a: 0 parts read back, 1 made"), self.said[-1])
-        self.assertEqual(self.kinds(), ["land.land.real." + AREA_PIECE, "land.land.trial-a." + AREA_PIECE])
+        self.assertTrue(self.said[-1].startswith("  pieces of land.heights.trial-a: 0 parts read back, 1 made"), self.said[-1])
+        self.assertEqual(self.kinds(), ["land.heights.real." + AREA_PIECE, "land.heights.trial-a." + AREA_PIECE])
         self.assertEqual(state(self.stage()), real)
 
     def test_no_store_no_pieces(self):

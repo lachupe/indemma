@@ -176,8 +176,8 @@ TRANSFORMERS = {
 }
 MAP = ("map",)
 PLACEMENT = MAP + (os.path.relpath(hand_layer_files.path_of("layout"), PROJECT),)
+HEIGHTS_SOURCES = PLACEMENT + (found_layer.REL,) + tuple("data/overlays/%s.json" % layer for layer in ("readings", "readings_ceilings", "readings_places"))
 MASONRY = MAP + (found_layer.REL,)
-HEIGHTS_SOURCES = MASONRY
 
 
 RELEASE_STEPS = {
