@@ -7,14 +7,14 @@ area: "fix"
 renamed_from: []
 owner: "Shaders track"
 topic_plan: "docs/plan/shader-track.md"
-verification: {"visual": "room 34296 where marble meets basalt (34297): the stone seam shows no thin line and the rest of the wall is unchanged, PERF.192 tip against FIX.1436 tip; the user looks"}
-fast_check: "shader_compile_smoke on the three renderers; the GPU kit's FIX-against-PERF report"
-deep_check: "the look pair at 34296 and the bench (textureGrad cost on the weak chip)"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 stage: "in-progress"
 branch: "fix/1436-cave-second-stone-1222"
 worktree: "mume3d-cave-192"
 assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-cave-192", "branch": "fix/1436-cave-second-stone-1222", "started": "2026-12-22T03:54:03Z"}
+verification: {"visual": "rooms 109506 (marble against 109507's granite), 109641 (against 109642's limestone) and the one-stone wall 773, PERF.192 tip against FIX.1436 tip: no thin line where the stones meet, and any change on the one-stone wall is shown and judged by the user"}
+fast_check: "shader_compile_smoke on the three renderers; the GPU kit's FIX-against-PERF report with minified textures"
+deep_check: "the look pairs and the bench (textureGrad cost on the weak chip)"
 ---
 
 # FIX.1436 — The cave shell reads its second stone with texture() inside a per-pixel branch: an undefined mip level, thin seams possible
