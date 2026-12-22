@@ -115,3 +115,7 @@ Step 6 of concept.md (buttons and windows show the state of their own command) i
 ## Step 2 built, 2026-12-22
 
 indemma-libs feat/715-command-list-1222 @ 1279413ae8b95c3ae15cee7e5972443d13a47fdd on 0a87f154: one list of all lines to MUME (CommandList), MMapper.Command.State and Drop, the runner uses it; m_sent, m_owed, ahead and the 3 s rule are gone. Worker's run: 35 of 35 suites. Contract: <storage>/topics/feat-715/command-state.md. A fresh review is running. Decided here: when a keeper answers mend or resize in unknown words, the list says unclear (ADR 0520: a costly command is done only by its own words); Trade.Operation keeps its done with the keeper's words until the windows read the list (step 6). Not covered: no recording replayed, nothing live. The fork needs the same calls in its parser.
+
+## Review of step 2, 2026-12-22
+
+Fresh review: FIX FIRST (<storage>/topics/feat-715/review-step2.md). Found sound: nothing is sent twice, lost, held or reordered by the core, no password leak, FIX.1406, 1331 and 1330 hold. Decided by this session within ADR 0520, reversible: a dialog's step waits for its own words until the 5 s end, though the list says unclear at once; words that fit an older unclear purchase and a newer one settle neither. Written into concept.md 1.5. Repair under way on the same branch.
