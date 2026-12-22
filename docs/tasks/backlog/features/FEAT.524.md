@@ -145,3 +145,7 @@ feat/skill-fade-524-1222 @ 294d063d39 (on main efd2add370): the four smokes pass
 - remaining: the user's look at the skill animations in play is outstanding
 - source: feat524-review-fading.md in the side-session notes; the fix f1db403c06 read by a second reviewer
 - recorded_by: 02a725fe-e164-4782-b5b4-03d9faa32d39
+
+## The user's yes to the fading, 2026-12-23
+
+Shown the two pictures (player hidden, another sneaking in, about 30 % see-through) and asked "Should the fading for hidden and sneaking figures land as the two pictures show it?", the user answered on 2026-12-23: "Yes, land it". This is about the look of the fading only, not the skill animations in play.
