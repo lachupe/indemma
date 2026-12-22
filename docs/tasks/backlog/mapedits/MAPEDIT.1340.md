@@ -133,3 +133,7 @@ Not a clean single-room edit; left open for its own ticket work:
 ## Decision 2026-12-11 (mapedit-decide-1211)
 
 The user, 2026-12-11: folded into MAPEDIT.1140 (one relayout ticket, FIX.791); the full-cell request for 112027 is carried there.
+
+## After bake1300, 2026-12-22
+
+drawn_ground_smoke, which was in doubt for 112028, passed in the gate of bake1300 (main 89cca6448a). Position and size stay.
