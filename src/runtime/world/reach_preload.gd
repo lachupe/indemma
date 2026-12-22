@@ -98,8 +98,18 @@ func reach_allowance() -> int:
 			fixed += entry.rooms
 	return maxi(0, int((window.cache.low_rooms() - fixed) * REACH_SHARE))
 
-func on_cache_released(_frame: StringName, _storey: int) -> void:
-	_plan_stale = true
+func on_cache_released(frame: StringName, storey: int) -> void:
+	if _plan_stale:
+		return
+	_plan_stale = _ahead_passed or window.catalogue == null or _shown_for != shown_stamp() or near_in(frame, storey)
+	_ahead_passed = false
+
+func near_in(frame: StringName, storey: int) -> bool:
+	var layout: MapLayout = window.catalogue.layout
+	for id: String in near:
+		if layout.frame_of(id) == frame and window.key_storey(id) == storey:
+			return true
+	return false
 
 func replan_ahead() -> void:
 	_plan_stale = true
@@ -252,7 +262,9 @@ func next_into() -> String:
 	if resting_pool.full() and not near_known():
 		return ""
 	while not _into.is_empty():
-		if _into[0] in window.pending:
+		if _into[0] in window.pending and not window.views.has(_into[0]):
+			window.pending.erase(_into[0])
+			window.pending.push_front(_into[0])
 			return ""
 		var id: String = _into.pop_front()
 		if wants_ahead(id):
