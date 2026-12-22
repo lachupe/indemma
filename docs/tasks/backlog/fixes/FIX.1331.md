@@ -92,3 +92,7 @@ place_trade_smoke green too (18 checks); nothing of the client half is left to r
 - check: indemma-libs:TestCommandRunner, indemma-libs:TestCommandFlow, shop_window_smoke, trade_windows_smoke
 - source: report to session 930ca363 of 2026-12-22; library half <storage>/topics/feat-715/review-1331-1406-1330.md; earlier client looks <storage>/topics/ux-review-1221/review-lock.md
 - recorded_by: 930ca363-2328-486c-9f19-35345df82498
+
+## Note 2026-12-22
+
+Review of 2026-12-22 on main efd2add370 with libraries 3b9f3ba4 (Sonnet, reading only): LAND. Acceptance 3 (casts, practise, lists, labels) is on FEAT.715. K4 can still happen with the new core: its 5 s clock stretches during a pager or a spinner (CommandList.cpp:579-612), the client's 6 s (trade_state.gd:386-388) does not; after a change of keeper in the same room the old purchase's late 'done' shows beside the new keeper's Buy (trade_window.gd:239-245). A misplaced message, no double purchase. MMapper fork: 32 of 32 tests green on f1516c542e.
