@@ -326,8 +326,9 @@ def fit(model, front, ways, seed, kin, storeys=0):
     return {"model": "", "front": front, "by": "no model offers a doorway on %s" % ", ".join(sides)}
 
 
-def ground_rooms(w, rooms):
-    level = min((w.layout.storey_of(room) for room in rooms), default=0)
+def ground_rooms(w, rooms, ways):
+    out = [(w.sky.look_sky(to) != "open", w.layout.storey_of(room)) for room, _direction, to in ways if to in w.catalogue.rooms]
+    level = min(out)[1] if out else min((w.layout.storey_of(room) for room in rooms), default=0)
     return [room for room in rooms if w.layout.storey_of(room) == level]
 
 
@@ -349,8 +350,9 @@ def standing_for(w, rooms, front):
         return {"model": "", "front": {}, "by": ""}
     if bool(w.resolve(room).get(overlay.HOUSE_MODEL_BY_HAND, False)) and str(w.resolve(room).get("house_model", "")) == model:
         return {"model": model, "front": front, "by": "hand"}
-    ground = ground_rooms(w, rooms)
-    ways = [way for way in exit_ways(w, rooms) if way[0] in ground]
+    ways = exit_ways(w, rooms)
+    ground = ground_rooms(w, rooms, ways)
+    ways = [way for way in ways if way[0] in ground]
     choice = fit(model, front, ways, room, family(model), storey_span(w, rooms))
     if not choice["model"]:
         names = " ".join(words.room_words(w.catalogue, r)["name"] for r in ground).lower()

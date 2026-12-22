@@ -374,6 +374,23 @@ class AModelOffersADoorwayOnEveryExit(Made):
                 mock.patch.object(step.layout, "storey_of", lambda rid: int(rid == "3")):
             self.assertEqual(door_models.standing(step, "2")["model"], ONE_DOOR)
 
+    def test_the_ground_storey_is_the_one_with_the_ways_out_and_not_a_cellar(self):
+        front = {"room": "2", "dir": "west", "to": "1", "door": True}
+        for cellar_way, sky in (({}, "FIELD"), ({"south": way(["4"])}, "INDOORS"), ({"south": way(["4"])}, "CAVERN")):
+            with self.subTest(cellar_way=bool(cellar_way), sky=sky):
+                step = town(4, hand={"2": {"house_model": ONE_DOOR}})
+                step.catalogue.rooms["3"]["exits"] = {"up": way(["2"]), **cellar_way}
+                step.catalogue.rooms["2"]["exits"]["north"] = way(["1"])
+                step.catalogue.rooms["4"]["fields"]["terrain"] = [sky]
+                stood(step, ["2", "3"], "2", front)
+                with mock.patch.object(door_models.model_doors, "doorways", lambda file: ["front"]), \
+                        mock.patch.object(step.layout, "storey_of", lambda rid: -int(rid == "3")):
+                    ways = door_models.exit_ways(step, ["2", "3"])
+                    self.assertEqual(door_models.ground_rooms(step, ["2", "3"], ways), ["2"])
+                    found = door_models.standing(step, "2")
+                    self.assertEqual(found["by"], "kit")
+                    self.assertEqual(sorted(kit_house.Design.read(os.path.basename(found["model"]).removesuffix(".json")).cells), [(0, 0)])
+
     def test_a_model_is_turned_to_the_exit_before_another_is_taken(self):
         step = town(2, hand={"2": {"house_model": ONE_DOOR}})
         stood(step, ["2"], "2", {"room": "2", "dir": "north", "to": "", "door": False})
