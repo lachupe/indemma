@@ -40,10 +40,15 @@ Fact and owner: way.ground (bake/ways/seat_queue.py:seated); the notch: bake/sur
 Part a (ledges as rock shelves; the outcome is "against the face", no longer "on the notched land"):
 
 - After a bake, ways.json.gz holds no ground way chosen by "notch lost" or "no shipped ledge".
-- Every ledge drawn is a walk from door to door: from each room's end of the way a leg follows the land to the first and the last tread
+- Every ledge drawn on a way between two rooms (107 of 108 today) is a walk from door to door: from each room's end of the way a leg follows the land to the first and the last tread
   (no steeper than ground that is no face, never through rock, air or the shelf's own rock), and the shelf between stands against its face at
   every tread and between treads: buried at most 0.45, hanging at most 0.35 (`ledge_course.holds`). The GDScript twin gives the same points
   (tests/fixtures/ledge_points.json).
+- The one other ledge, the steep-path climb 8695|8749 (drawn in room 8748), is not walked in play: the figure goes straight up the path's line, not over
+  legs and lanes, so the sweep's numbers leave it out (FIX.1411). Its course and legs pass the same check of verify, which reads the `pc` rows of layout.var too.
+- The land itself stands over the route, between its points 0.5 apart, by up to 0.51 on top legs: 16429|16442 0.51, 111907|111925 0.43, 15574|15585 0.42; no
+  other top leg over 0.32.
+- Every facet between a ledge's sections faces away from its rock (`ledge_walk.wrong_way`, and `check_winding` of ledge_points_smoke on the drawn mesh).
 - The whole walk is free of the rock a ledge draws, door to door: the rock ends beside the walker, over the head (2.0), or at most a step over the feet
   (`ledge_shelf.room`, twin `LedgeShelf`). A figure's body (1.7 tall, 0.37 to each side) swept along the route (`tests/ledge_walk.py`, on the shared fixture in
   both languages) has its middle line in no rock on the legs and the two steps, and there no rock over 0.45 above the feet. No rock comes out behind a crest by
