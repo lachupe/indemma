@@ -254,6 +254,10 @@ func _body_first() -> void:
 	if view != null:
 		window.plans.raise(view, true)
 
+func forget_into() -> void:
+	for job: Piecework in _ahead:
+		job.into = false
+
 func lead(id: String) -> void:
 	if window.pending.has(id) and window.pending[0] != id:
 		window.pending.erase(id)
@@ -363,7 +367,7 @@ func _ring(view: MapRoomView) -> float:
 	var layout: MapLayout = window.catalogue.layout
 	var apart: Vector2 = (layout.centre_of(view.id) - layout.centre_of(window.current)).abs()
 	var ring: float = 0.0 if view.id == window.current else maxf(apart.x, apart.y)
-	return ring + (0.0 if window.views.get(view.id) == view else AHEAD_ORDER)
+	return ring + (0.0 if view.id == window.current or window.views.get(view.id) == view else AHEAD_ORDER)
 
 func _build_piece(ahead: bool) -> bool:
 	var job: Piecework = _next_job(ahead)

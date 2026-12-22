@@ -46,18 +46,21 @@ static func build(plans: RoomPlans, view: MapRoomView, urgent: bool, body: Calla
 	return false
 
 var _open: Dictionary[int, Dictionary] = {}
+var _first: int = 0
 
 func begin(view: MapRoomView, urgent: bool = false, first: bool = false) -> void:
 	var jobs: Array[PlanJob] = []
-	_open[view.get_instance_id()] = {"view": view, "jobs": jobs, "urgent": urgent, "first": first}
+	_open[view.get_instance_id()] = {"view": view, "jobs": jobs, "urgent": urgent}
+	if first:
+		_first = view.get_instance_id()
 
 func raise(view: MapRoomView, first: bool) -> void:
 	var id: int = view.get_instance_id()
+	if first:
+		_first = id
 	if _open.has(id):
 		_open[id]["urgent"] = true
-		_open[id]["first"] = first
 	elif first and waiting.has(id):
-		waiting[id]["first"] = true
 		if ready.has(id):
 			ready.erase(id)
 			ready.push_front(id)
@@ -148,7 +151,7 @@ func end(view: MapRoomView, tail: Callable) -> bool:
 	view.plan_pending = true
 	started += 1
 	waiting_most = maxi(waiting_most, waiting.size())
-	if bool(entry["first"]):
+	if id == _first:
 		_urgent.push_front(id)
 	elif bool(entry["urgent"]):
 		_urgent.append(id)
@@ -217,7 +220,7 @@ func _taken_up(_result: Variant, ids: PackedInt64Array, serials: PackedInt64Arra
 		var none: Array[PlanJob] = []
 		entry["sent"] = none
 		entry["done"] = true
-		if bool(entry["first"]):
+		if ids[index] == _first:
 			ready.push_front(ids[index])
 		else:
 			ready.append(ids[index])

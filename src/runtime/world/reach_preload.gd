@@ -344,6 +344,7 @@ func plan_ahead() -> void:
 	want_near(_line)
 	want_near(near_steps())
 	_into = steps_into()
+	window.ladder.forget_into()
 	if not _line.is_empty():
 		want_near(reach.beside(window.catalogue, _line, LINE_WIDTH))
 	_to_look.append_array(_gates.filter(func(id: String) -> bool: return id in _line))
