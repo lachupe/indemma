@@ -57,3 +57,7 @@ The user, 2026-12-21: "Implement builtin command to run godot script". Built on 
 ## The user on the attach, 2026-12-22
 
 Verbatim: "Attached session is allowed to drive whatever is needed. Player scripts needs to be on too, agreed. Allow connections only from localhost per default. From one IP only. Default localhost." So: running code through an attach needs the developer options and Player scripts both on; one allowed address, localhost as shipped. The attach is MUME Testing's (storage/topics/inspector/design.md); #inspect and an evaluator returning {value, faults} are a follow-up here.
+
+## The user on the attach sending to MUME, 2026-12-22
+
+Asked whether driving includes sending commands to MUME as the character, verbatim: "Yes! Attached can do anything". So no separate send switch; the developer options open it. Player scripts stays required for running code.
