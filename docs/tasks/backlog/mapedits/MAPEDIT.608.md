@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "887928e21901413a6af5979778089f8f"
 requested_at: "2026-11-13T19:14:01Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.608 — this room may be normal size, eastern room also, normal and 1e.

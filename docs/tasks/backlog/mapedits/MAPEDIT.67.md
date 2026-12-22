@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.67"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.67 — Rivendell's icon two cells north of 7492 High Moors (2n and 2n+1e)

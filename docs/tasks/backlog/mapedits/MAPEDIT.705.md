@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "694d84accc1ae7469e56d065a96785a0"
 requested_at: "2026-11-13T21:47:24Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.705 — where is my steep cliff to the west??

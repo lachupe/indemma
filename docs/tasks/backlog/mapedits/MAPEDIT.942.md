@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1298b0807941f75979287321142a2182"
 requested_at: "2026-11-17T20:24:35Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.942 — this fissure became a way too deep canyon and the bridge over it disappeared. Also the trail from no

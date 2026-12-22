@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2f134159a2541a3a2b7b02a0bfe76154"
 requested_at: "2026-11-13T19:16:54Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.610 — squeeze this room into southern

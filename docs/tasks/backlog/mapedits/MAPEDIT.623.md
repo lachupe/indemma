@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3bbfddae0258f08e267b32f646783a39"
 requested_at: "2026-11-13T19:36:29Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.623 — the tower should be a bit smaller and sit a bit more to the north, but still in this room

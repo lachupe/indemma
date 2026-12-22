@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.835 — 113427 and 113437: exits south and east should be normal world rooms, not a miniature

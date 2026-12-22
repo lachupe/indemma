@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "83cdc58524c3f1e4debcdc8f7a1eed7a"
 requested_at: "2026-11-14T23:48:53Z"
+closed: "2026-11-17"
 ---
 
 # MAPEDIT.782 — nevermind previous ticket, squeeze this room into the room 1e

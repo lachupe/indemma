@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "b856c198734430a51fcd176b5122a715"
 requested_at: "2026-11-17T14:38:21Z"
 superseded_by: "FIX.795"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.930 — add to the exit down problems. Huge stairway down, covered by a tiny grass piece, which is also flyi

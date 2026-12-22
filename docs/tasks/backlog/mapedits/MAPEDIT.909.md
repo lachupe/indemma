@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b3db7a46d53befd55ca142b74d02da48"
 requested_at: "2026-11-17T13:44:39Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.909 — there are two bridges flickering one over the other

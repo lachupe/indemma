@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "44cbdc4231f3d48cecb60bce5f8a97d2"
 requested_at: "2026-11-15T00:35:29Z"
 superseded_by: "FIX.796"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.805 — flickering as hell here

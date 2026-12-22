@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "59edcf3a16e8915f92d22fd9c2b30b90"
 requested_at: "2026-11-15T00:58:49Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.817 — Where is northern wall???

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6d02bd7463dc00c672a3f690cd3bc490"
 requested_at: "2026-11-14T16:20:30Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.750 — exits N W S are not blocked

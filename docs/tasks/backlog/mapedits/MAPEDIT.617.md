@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5e942894e92138d038cb6bbf32031442"
 requested_at: "2026-11-13T19:26:50Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.617 — add this and eastrn room to the instance, this will remove the unnecessary yellow arrow. However ent

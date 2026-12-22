@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "78cc5585b2f794d35b8e95859d0404ca"
 requested_at: "2026-11-13T20:57:41Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.667 — the empty space to the current 1W and 2W should be hills

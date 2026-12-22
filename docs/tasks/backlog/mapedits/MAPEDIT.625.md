@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "739bac790442e69171d34ff2c0c87862"
 requested_at: "2026-11-13T19:38:14Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.625 — west is full open

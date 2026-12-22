@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c3048bb248827a9a6c94f98433644bc1"
 requested_at: "2026-11-14T23:56:41Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.790 — what happened here? Where is the east side block? It's fully open

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d3c63cf938993589d8de63147b975dda"
 requested_at: "2026-11-16T21:22:07Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.894 — actually the castle may also start here, including this room, room south, N E N etc

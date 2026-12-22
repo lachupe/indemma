@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.80"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.80 — Overgrown Rockslide (111364): the hidden "lichen" door north drawn as a loose block and a door frame; the rocks closing the south almost invisible

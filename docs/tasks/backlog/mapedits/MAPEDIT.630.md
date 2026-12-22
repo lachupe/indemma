@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f18ef0c3540c99ac9d3a278597262491"
 requested_at: "2026-11-13T19:55:29Z"
+closed: "2026-11-30"
 ---
 
 # MAPEDIT.630 — south is a solid wall, no exit

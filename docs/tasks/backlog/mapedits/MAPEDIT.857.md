@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fb712fea7a14c525a8e979fee544df78"
 requested_at: "2026-11-16T21:01:09Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.857 — northern wall is missing

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "20cb29660f2b01d0b2ef4c7e1c6a35b4"
 requested_at: "2026-11-13T20:07:18Z"
+closed: "2026-11-30"
 ---
 
 # MAPEDIT.636 — why is south sort of open and with a fence semi-blockingthe way?

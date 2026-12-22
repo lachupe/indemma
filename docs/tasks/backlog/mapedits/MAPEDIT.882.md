@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2dbe11d311a4b100a2f9e633c456d424"
 requested_at: "2026-11-16T21:13:42Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.882 — in this room the trees also do not fade away

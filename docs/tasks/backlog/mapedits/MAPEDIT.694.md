@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "61bf1615d60313e5281a44c6c812a52d"
 requested_at: "2026-11-13T21:32:57Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.694 — add poll to the instance as well

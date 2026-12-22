@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3f77d698838706ccd1702e5a2a6dde1a"
 requested_at: "2026-11-17T14:42:13Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.931 — this is a watchtower, actual watchtower, though no way up is possible. Make it an instance and place

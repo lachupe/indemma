@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2e5055db1c0b7be8f0684b80668e2a78"
 requested_at: "2026-11-13T20:03:09Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.634 — east is a farm with a building or so, not a tower. replae the icon

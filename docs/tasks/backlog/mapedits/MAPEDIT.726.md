@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "624c51106a46bee175795886a5dc0ddf"
 requested_at: "2026-11-14T15:57:26Z"
 superseded_by: "MAPEDIT.672"
+closed: "2026-12-21"
 ---
 
 # MAPEDIT.726 — we need better entrances for instances leading down. Actually I asked for ruins of a citadel - gener

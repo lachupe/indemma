@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d9ae9ce5d6af670517be442f8a592628"
 requested_at: "2026-11-13T19:38:53Z"
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.627 — north looks like an opening, should be solid side, with no opening

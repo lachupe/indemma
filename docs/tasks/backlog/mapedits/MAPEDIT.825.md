@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d3f349577de336363b819e98890b2083"
 requested_at: "2026-11-15T01:02:01Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.825 — ok, make this one room long - expand it to the west and remove this fake house west

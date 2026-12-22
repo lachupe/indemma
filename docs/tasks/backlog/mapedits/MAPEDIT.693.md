@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "46b8a26987229a4aef7e9589876d7134"
 requested_at: "2026-11-13T21:31:56Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.693 — this should be an instance already, including all rooms: E, E N, E E N, E E, E E S

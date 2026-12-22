@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "cfe365ada3d06f415ecf7bb98bc571b9"
 requested_at: "2026-11-17T13:31:42Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.904 — it seems the enampment is 1s, but only sometimes? need to check. But place an icon 1s, of a village

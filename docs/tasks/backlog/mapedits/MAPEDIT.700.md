@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "2b10a83d918b4ba84494240305d017e5"
 requested_at: "2026-11-13T21:40:22Z"
 superseded_by: "MAPEDIT.745"
+closed: "2026-12-21"
 ---
 
 # MAPEDIT.700 — there is no exit north!

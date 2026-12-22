@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "66c9aa860cf3a6d320f0bed2ba35e0dd"
 requested_at: "2026-11-17T14:26:07Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.928 — let this room take 0.5 room to the north as well

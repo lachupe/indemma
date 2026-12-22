@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "96d5735e8be6edeedaf2fd90de683bcc"
 requested_at: "2026-11-13T20:12:13Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.639 — should be an instance, probably. does not look like a shelter at the moment, more like a platform

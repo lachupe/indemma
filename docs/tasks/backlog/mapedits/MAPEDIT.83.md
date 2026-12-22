@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.83"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.83 — 8210 Bottom of a Waterfall: no mine entrance on the one-way way out; the fall a little higher

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3e399aa2b61be9750e40e69f021015f7"
 requested_at: "2026-11-17T20:31:21Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.946 — the gate south needs to get proper palisade gate

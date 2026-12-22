@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0ea5fb1e74c01d1ca5501c8da58e65bd"
 requested_at: "2026-11-16T21:30:09Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.899 — it probably makes sense to include the western and 1 more west rooms into the world. They fit and th

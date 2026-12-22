@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "232edb4076eba10f07debd0dc56381ee"
 requested_at: "2026-11-13T20:42:02Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.650 — lowland, plateu is E and N, highlands

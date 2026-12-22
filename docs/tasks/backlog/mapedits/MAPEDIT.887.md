@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "80bb6c2b85a4afbf19a3047d6af2cc64"
 requested_at: "2026-11-16T21:15:43Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.887 — this massive dwarven entrance into the cave does not really fit in shire

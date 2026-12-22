@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6e057b352c1f87e44e4f5b13dd990fcf"
 requested_at: "2026-11-16T21:23:45Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.895 — it turns out this is also a tree and this two rooms are tree insides

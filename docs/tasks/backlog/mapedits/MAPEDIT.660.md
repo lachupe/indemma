@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "947dd617c66f42b95833aa0a2eda2eae"
 requested_at: "2026-11-13T20:50:10Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.660 — this room 1s 2s must be lowered a bit. WEST of all 3 is the higher up plateu. No need to place bould

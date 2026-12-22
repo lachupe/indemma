@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ce98cd947586eeabc5de46aca9d716e7"
 requested_at: "2026-11-15T00:51:33Z"
+closed: "2026-11-17"
 ---
 
 # MAPEDIT.813 — this does NOT have to be an instance and fits well into the world

@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "c8195e58ed3eb769ba19370d6316e345"
 requested_at: "2026-11-17T14:04:02Z"
 superseded_by: "FIX.796"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.916 — room west and east is flickering, two grounds mix - something green and city ground

@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "9e4ceb17e8443bd567ad6ee3cfac05d8"
 requested_at: "2026-11-14T23:59:02Z"
 superseded_by: "MAPEDIT.1119"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.794 — this room last too little area, it should have a better coverage and placement for the char

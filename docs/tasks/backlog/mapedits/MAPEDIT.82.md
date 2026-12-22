@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.82"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.82 — Small Village north of A Ridge in the Fields (8896): both states instances, one entrance

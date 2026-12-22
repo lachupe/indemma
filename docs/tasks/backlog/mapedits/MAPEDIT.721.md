@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "735b548aa20abd8c81a2b5a6271631b5"
 requested_at: "2026-11-14T15:33:56Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.721 — this whole western raising mountain (this room, SW of northern room, NW in southern room) is a mista

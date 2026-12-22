@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8ebcdf459cd92285e3a15518537109a5"
 requested_at: "2026-11-16T21:35:20Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.902 — no exits north and east actually. Not sure how to solve east better, dock is supposed to have contac

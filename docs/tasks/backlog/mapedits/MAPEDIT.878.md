@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ca603afa68dda36b21eb5da034d4d71e"
 requested_at: "2026-11-16T21:11:23Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.878 — again, house 1n sealed with walls, though its a model, house E S also sealed with walls, thought it 

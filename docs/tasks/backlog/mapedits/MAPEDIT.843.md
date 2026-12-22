@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.843 — 11091 north: Underwater joins the Watery Cave's instance; the way in is the exit down from the water above

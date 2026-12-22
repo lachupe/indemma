@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ea1843a84c11a2f0b25246667b1c89fa"
 requested_at: "2026-11-13T21:40:46Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.701 — this two room may then be totally normal

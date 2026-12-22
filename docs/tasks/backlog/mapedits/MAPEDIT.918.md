@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3bc8be4799738b0dd26853e7cde96d2e"
 requested_at: "2026-11-17T14:14:47Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.918 — ok, the sea is for some reason also to the east. This got to be fixed

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9e8909ff48bbfa4db6160195e2999d81"
 requested_at: "2026-11-13T21:36:45Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.697 — why is there open walls to the west and south? Add all this rooms to the instance up. THis and all r

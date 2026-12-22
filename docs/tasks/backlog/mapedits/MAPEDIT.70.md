@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.70"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.70 — 8104 Beneath the Hill an instance

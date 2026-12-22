@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f8c6feaec0b232b67eb713ee396bbd7a"
 requested_at: "2026-11-13T21:25:55Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.687 — same here actually, this and eastern rooms are covered

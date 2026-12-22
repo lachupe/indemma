@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1d244b5ac2e49e78c648634ba66d838f"
 requested_at: "2026-11-13T19:53:34Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.629 — this and north should be one instance

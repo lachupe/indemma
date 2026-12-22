@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1c9da9d0e32fae02cb8d683d4c8cd7b2"
 requested_at: "2026-11-13T20:41:23Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.648 — this room is lowland, next to marsh

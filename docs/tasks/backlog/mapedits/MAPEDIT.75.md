@@ -6,6 +6,7 @@ priority: "P0"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.75"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.75 — The High Pass over the Lower Pass (8290-8352, 8415, the Cascades): the links between the two jump north, the climbs drawn as plain walks, the stream's source in the wrong place

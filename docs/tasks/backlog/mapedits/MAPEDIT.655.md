@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c11aa55916fc2f5442893fd308b7f687"
 requested_at: "2026-11-13T20:44:37Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.655 — north is very likely still high scarp

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4a1ae95b39ceb5028adc68432930e2fd"
 requested_at: "2026-11-13T20:05:13Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.635 — again, same story. The mill is not an object in this room It's the room to the west. West is THE mil

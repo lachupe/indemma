@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.92"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.92 — Room 7658 A Washed-out Trail: arrival position ends in the river

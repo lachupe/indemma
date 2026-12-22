@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f7a40ff1c9791e2fbebd01088e5ccd77"
 requested_at: "2026-11-16T21:26:06Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.896 — why are there white rocks everywhere in the marshes. Even if the exits are open, it is still almost 

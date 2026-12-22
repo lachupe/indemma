@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "682476468231595a7f73b0e9c8bfe886"
 requested_at: "2026-11-13T20:10:48Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.638 — this whole area does not seem like dense woods. there are just a few trees. and it seems to be a for

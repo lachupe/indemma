@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a99a3c71c842b27683a3f3d100a9d2a8"
 requested_at: "2026-11-14T16:09:34Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.733 — north is FOR SURE not secret exit. Research, why we have walls covering exits

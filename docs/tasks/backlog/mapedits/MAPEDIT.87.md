@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.87"
 owner: "unassigned"
+closed: "2026-11-08"
 ---
 
 # MAPEDIT.87 — Hand-built features: one drawn-check per kind (falls, gate leaves, wrecks)

@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.836 — 117432: place between its west and east rooms, one piece with two entrances

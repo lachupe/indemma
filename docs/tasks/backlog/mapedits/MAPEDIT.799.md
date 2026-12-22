@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c8968efcadf069023c0a4c9f30080266"
 requested_at: "2026-11-15T00:04:08Z"
+closed: "2026-11-17"
 ---
 
 # MAPEDIT.799 — the pond is not a pond here, terrain broken, floor broken

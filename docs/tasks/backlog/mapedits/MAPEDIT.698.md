@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7716c93a30fdfb27f1b0db2fa87986da"
 requested_at: "2026-11-13T21:37:41Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.698 — also, no exits N E W S. An idea for the instance, place all rooms as a stair, next to each other, i.

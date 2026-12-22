@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e01d9ccb6ef5f85dbc1a2234ed727e8b"
 requested_at: "2026-11-13T20:40:35Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.646 — this whole area appears to be fully misread. this room, N, NW, NE - is all plains, thought elevated.

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2d8c2289615db59dc851778b8a97949b"
 requested_at: "2026-11-13T19:18:13Z"
+closed: "2026-12-16"
 ---
 
 # MAPEDIT.611 — or actually dont squeeze it into southern room. There is enough space. Question is though, why the w

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8e8515ba2338c21eedb50ac366c391f4"
 requested_at: "2026-11-16T00:07:24Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.850 — I've found something! 2783 and its rooms 1s 1e and also up up to the tree, they got to be located on

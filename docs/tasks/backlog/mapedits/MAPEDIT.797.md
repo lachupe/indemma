@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "33099e584bb32b235001a2eaa0c232dc"
 requested_at: "2026-11-15T00:01:47Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.797 — fix this dwarven archway sinking issue. Walls are placed OK but the archways drop a storey or so

@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.69"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.69 — 109551 Mine Entrance an instance

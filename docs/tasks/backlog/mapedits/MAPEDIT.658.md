@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "754db204abb8d1060a10f8b51723e9d1"
 requested_at: "2026-11-13T20:48:25Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.658 — HUNDREDS of decayed bones and scarred armor

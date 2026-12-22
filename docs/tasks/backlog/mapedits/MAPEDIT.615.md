@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2a8a80e34f8963b4816baa5dde3a30ab"
 requested_at: "2026-11-13T19:21:02Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.615 — something is totally off in the way this miniature is drawn - north is covered by a wall, but there 

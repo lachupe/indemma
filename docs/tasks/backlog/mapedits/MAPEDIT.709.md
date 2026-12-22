@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "af26396748f5d3e87e68cb54fdc8954e"
 requested_at: "2026-11-13T21:59:35Z"
+closed: "2026-12-16"
 ---
 
 # MAPEDIT.709 — why is the archway west inserted without walls?

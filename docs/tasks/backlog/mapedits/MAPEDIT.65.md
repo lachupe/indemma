@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.48 (height/step4 before renumbering to MAPEDIT.65)"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.65 — Tower Hills chimney: 113725 Natural Chimney and 113726 Small Shelf a miniature behind 113001's west exit, 113727 High Flat Ledge squeezed into 112996

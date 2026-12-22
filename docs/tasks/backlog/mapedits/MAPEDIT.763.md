@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b3dad319f5ba9cb7224db474a07ae12a"
 requested_at: "2026-11-14T18:29:53Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.763 — this room has WALL to the east. Why? Why wall?

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ac54c2f6c9646b31394e7f9943de5ed9"
 requested_at: "2026-11-17T14:03:00Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.914 — this and i think all western rooms shall have no walls.

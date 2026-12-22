@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "edcaea36825d0b824d0d49056f539487"
 requested_at: "2026-11-13T19:14:43Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.609 — to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5e8d4686c203d17499aeff4e92199d58"
 requested_at: "2026-11-13T20:41:45Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.649 — lowland, trail, next to marsh, start of the gully, its lowest point, gully goes north

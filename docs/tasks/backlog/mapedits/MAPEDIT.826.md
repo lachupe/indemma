@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e730483a3d968e18d7d5e86d30174c15"
 requested_at: "2026-11-15T01:02:07Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.826 — wall south missing

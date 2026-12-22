@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "40f4801da462a0fb5c1448590fb7e86b"
 requested_at: "2026-11-13T20:44:24Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.654 — WARGS are content of the room, dynamic content. They are not missing

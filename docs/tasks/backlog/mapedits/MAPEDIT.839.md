@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.839 — 9570 east: the room east could be a normal world room

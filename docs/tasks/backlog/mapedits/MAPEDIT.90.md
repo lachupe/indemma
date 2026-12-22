@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.90"
 owner: "unassigned"
+closed: "2026-10-29"
 ---
 
 # MAPEDIT.90 — Switch-on walk (FEAT.92, superseded): Bear's Cave 98629 into the ridge, the Hobbit Holes at 2545, the Old Cemetery's tomb model, the Musty Old Room's one building

@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.73"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.73 — The fix10 walk of main baa487dbc: 101929 squeezed into 101918, the orc camp's towers over their rooms, the kennels in their cells, the camp a town, the canyon floor 115322-115327, the dark keep east of 115363

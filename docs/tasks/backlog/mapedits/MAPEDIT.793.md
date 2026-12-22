@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2bb67d4753be7b747bb1ee264a9363df"
 requested_at: "2026-11-14T23:58:31Z"
+closed: "2026-11-17"
 ---
 
 # MAPEDIT.793 — hut to the west is too far west, it got to be right there with the door

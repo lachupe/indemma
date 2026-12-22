@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.74"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.74 — The Waterfall Path (8278 north): its portal across the valley, 111100 dislocated, 8470/8471 not one west of 8469

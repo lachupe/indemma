@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e1d8f7feb435257f20e420d49b3707ed"
 requested_at: "2026-11-13T19:19:29Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.614 — western wall missing

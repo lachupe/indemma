@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b0941da770ab49b9e67f00b471cc3306"
 requested_at: "2026-11-14T10:17:51Z"
+closed: "2026-12-16"
 ---
 
 # MAPEDIT.713 — no door to the north

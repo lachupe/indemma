@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b571d97314166be7bb9107c5412d7c1c"
 requested_at: "2026-11-15T00:40:26Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.809 — place this room closer to its room below. I mean, real close.

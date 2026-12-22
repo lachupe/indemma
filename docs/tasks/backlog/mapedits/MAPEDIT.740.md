@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bbf81066d023a1a46cfe8190f25b548a"
 requested_at: "2026-11-14T16:16:52Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.740 — in the rooms there are no openings towards the stairs direction. We had this solved once! If there i

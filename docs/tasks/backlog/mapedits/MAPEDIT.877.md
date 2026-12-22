@@ -11,6 +11,7 @@ requested_at: "2026-11-16T21:09:51Z"
 landed: "141aade6be2e 2026-12-10"
 asked_user: "2026-12-16 141aade6be2e 142f70e730f375f6 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
 superseded_by: "MAPEDIT.792"
+closed: "2026-12-21"
 ---
 
 # MAPEDIT.877 — probably double. The room is completelly covered by trees, which do not fade away.

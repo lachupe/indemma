@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ea0f5a7afe3b659a5001af84ff9b668d"
 requested_at: "2026-11-16T21:26:39Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.897 — in this marches as well, suddenly they are fully covered with rocks

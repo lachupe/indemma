@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bb993f2f631b89e565b94da56c519ae2"
 requested_at: "2026-11-13T21:26:35Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.688 — can we please, please, place at least an entrance on the norther edge? small one, but entrance

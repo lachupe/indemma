@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "865b6aef34b09bec4d1523d4b90ff396"
 requested_at: "2026-11-15T00:30:57Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.803 — east looks like an approachable exit. add more rocks

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b5f615abbf269aa85b2114fc4862e640"
 requested_at: "2026-11-13T21:33:50Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.695 — i think it should be possible to move this room and all rooms to the west (plus on to the north) whe

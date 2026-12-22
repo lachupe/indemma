@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b9629eecc65f6e39e9fd7020437b45c7"
 requested_at: "2026-11-13T21:49:02Z"
+closed: "2026-11-30"
 ---
 
 # MAPEDIT.707 — there got to be a GATE to the west

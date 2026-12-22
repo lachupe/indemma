@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "24b62d8704ad184303d02ad1efcbe15e"
 requested_at: "2026-11-15T00:44:16Z"
 superseded_by: "MAPEDIT.770"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.810 — exit south must be blocked

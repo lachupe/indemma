@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "df2bad1b1ed00cbbb836051147ebd9f9"
 requested_at: "2026-11-13T20:43:33Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.652 — room desck literally state - CLIFF NORTH. Drawn fact claims - DRAWN CLIFF NORTH. Where the FUCK IS I

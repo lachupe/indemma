@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.844 — 111547 east: Fir-Clad Plateau and the miniature east of it, maybe one instance; the place needs a new layout

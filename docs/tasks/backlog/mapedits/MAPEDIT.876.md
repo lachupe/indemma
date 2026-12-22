@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ff228eaaf6bdfccf3c8191c5d8d22138"
 requested_at: "2026-11-16T21:09:00Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.876 — this room completelly lacks floor. Is totally transparent

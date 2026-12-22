@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "95fa851232aa7e1f0dee6c58c7ab50f6"
 requested_at: "2026-11-14T16:10:11Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.734 — also north is a DOOR, not a stonedoor. Why do we have this strange default stone slab standing every

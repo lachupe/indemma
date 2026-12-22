@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6ddbd4f706fb18c98d3164dc1c056803"
 requested_at: "2026-11-17T14:14:25Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.917 — also the walls are hanging in the air, because there is see below, no ground

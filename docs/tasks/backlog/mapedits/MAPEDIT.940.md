@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "056a1a8a16457d644c261d83ec09a8a9"
 requested_at: "2026-11-17T15:25:11Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.940 — the lid is open when i look west from here. We got to increasse the distance where it is drawn

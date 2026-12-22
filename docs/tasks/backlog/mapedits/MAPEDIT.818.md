@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e33e3a9517c5e7fb56bc1d8f199b4e83"
 requested_at: "2026-11-15T00:59:09Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.818 — there are holes in the western walls here and in room 1n

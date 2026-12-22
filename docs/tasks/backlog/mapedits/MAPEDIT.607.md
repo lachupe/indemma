@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "92dc6b2a65428a5b57e1bdb4295697fd"
 requested_at: "2026-11-13T19:13:27Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.607 — this room and all upper rooms need to be moved 1n, and NOT to be a miniature

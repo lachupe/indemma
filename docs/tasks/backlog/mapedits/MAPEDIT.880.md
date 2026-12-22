@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c520e176dd17bca6bf05ff8097d3753b"
 requested_at: "2026-11-16T21:12:13Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.880 — north could be a better icon.

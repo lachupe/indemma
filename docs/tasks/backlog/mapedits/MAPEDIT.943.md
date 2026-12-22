@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c5783d6f606fd4b407a16d40fb2400fb"
 requested_at: "2026-11-17T20:29:41Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.943 — i guess at least scale down the size of the room. or more likely make it an instance with tower icon

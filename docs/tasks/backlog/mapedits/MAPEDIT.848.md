@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ea8bfed0f79a329388d7666616695202"
 requested_at: "2026-11-15T20:32:42Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.848 — this room should actually be one storey up, its "on the tree" type

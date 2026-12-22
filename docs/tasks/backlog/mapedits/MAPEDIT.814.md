@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6e18d4c30c98de4620dd9dd4a50ca467"
 requested_at: "2026-11-15T00:55:16Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.814 — right now this instance has two entrance, both separate, even thouigh standing back to back. Make it

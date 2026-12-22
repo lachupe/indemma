@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fa7bf163e44c4b51b1d4afa175962738"
 requested_at: "2026-11-14T10:20:57Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.716 — the arch is likely the entrance to the building

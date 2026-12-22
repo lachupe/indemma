@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f7678b527dbd77ea4b4f5c90fe670d11"
 requested_at: "2026-11-15T01:01:21Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.823 — door north is missing

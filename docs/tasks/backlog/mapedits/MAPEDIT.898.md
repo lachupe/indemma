@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "dd9646867ae5e76cdb5c29b355f2499d"
 requested_at: "2026-11-16T21:27:28Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.898 — south of this room there is a sudden spike - like a huge mountain. This most likely is NOT in the ro

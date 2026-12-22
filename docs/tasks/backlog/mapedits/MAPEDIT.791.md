@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2a9ccccf76c2cf86bade0ae7cc402be7"
 requested_at: "2026-11-14T23:56:53Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.791 — north is fully open

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9897e89cd7d9875ef1d159f93253dfa0"
 requested_at: "2026-11-16T21:34:44Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.901 — well. TO the north there is a 30cm high fence, then 2m high iron gate and then again 30cm high fence

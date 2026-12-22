@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e4d9f426faa2a8d94c06bd080bc62de1"
 requested_at: "2026-11-13T21:35:06Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.696 — why is there an opening to the west

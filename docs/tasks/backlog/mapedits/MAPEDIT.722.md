@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9d903b6d67706ade3df79d3374753988"
 requested_at: "2026-11-14T15:34:47Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.722 — this and northern rooms are gully going southward. i believe it must be more noticable

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "23c40d3ade147409b10c9c2fea7fcff5"
 requested_at: "2026-11-17T14:21:53Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.923 — this is the tower. Not an icon of the tower 1N but this room IS the tower. it's "neighbour" to the w

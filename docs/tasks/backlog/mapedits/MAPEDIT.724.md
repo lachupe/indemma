@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0f71d90711b42fb8a20585288513d51c"
 requested_at: "2026-11-14T15:54:03Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.724 — tie western part of the bridge to the northern bit of the room at least a bit.

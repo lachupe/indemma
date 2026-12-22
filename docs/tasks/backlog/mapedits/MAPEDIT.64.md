@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.64"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.64 — Place reading: the Windswept Hills (107788), its ravine and caverns, laid out by their words into the forest south

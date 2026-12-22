@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fcdce82ad24f7128dfe4ddb353e780ac"
 requested_at: "2026-11-14T18:51:18Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.773 — this and western rooms are an instance, instance should be placed exactly in the middle between nort

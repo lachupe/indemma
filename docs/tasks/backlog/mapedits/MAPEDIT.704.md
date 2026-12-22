@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e506c1c774d317ae0245a20362847e41"
 requested_at: "2026-11-13T21:47:01Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.704 — where is my "sheer cliff" forming the norther bank?

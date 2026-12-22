@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c3d49244beab683707b98ab2d0cb5557"
 requested_at: "2026-11-16T21:36:21Z"
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.903 — the icon to the east breaks terrain

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3596b7ee1f5d3b83f99a950680a23479"
 requested_at: "2026-11-14T16:04:59Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.732 — I am quite sure again, east is a normal door, not a secret. Double check!

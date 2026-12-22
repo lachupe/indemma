@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f324c60e91a11df74cdf515381114290"
 requested_at: "2026-11-14T23:51:43Z"
+closed: "2026-11-17"
 ---
 
 # MAPEDIT.788 — place this room in proper position 1s of its northern room

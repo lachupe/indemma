@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3e793c6a80d0e004d86cd3a3b548b10b"
 requested_at: "2026-11-15T01:00:40Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.821 — move this room back to its neighbours W W S

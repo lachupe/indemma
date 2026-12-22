@@ -10,6 +10,7 @@ request_id: "29eec1c50c4287fd3a3c7c83fea74ce7"
 requested_at: "2026-11-17T15:01:29Z"
 landed: "9785608c9fbf 2026-12-10"
 asked_user: "2026-12-16 9785608c9fbf 7624323cce09c5c8 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.935 — the rocks at the border of the river all along look like sides that block movement. But the river is

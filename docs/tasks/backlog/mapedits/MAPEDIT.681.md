@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "22688f5513b6d7ebd0966b71483fc447"
 requested_at: "2026-11-13T21:15:15Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.681 — there got to be briar and hedge. I guess north and west and may be even east

@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.72"
 owner: "unassigned"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.72 — Rivendell compacted in three dimensions after the legend homes

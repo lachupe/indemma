@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "11856b6275cc71442dc30ac4c9ccc993"
 requested_at: "2026-11-14T23:51:25Z"
+closed: "2026-11-17"
 ---
 
 # MAPEDIT.787 — make this room normal size

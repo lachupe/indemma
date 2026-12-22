@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f8192a94b123a79c103a78bd5b62ab08"
 requested_at: "2026-11-13T19:37:05Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.624 — north is fully open, though there is no exit at all

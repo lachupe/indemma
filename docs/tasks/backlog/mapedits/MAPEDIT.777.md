@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "59f6047d4de34ba3bcebb9755ef9cb7e"
 requested_at: "2026-11-14T23:44:14Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.777 — north should be a wall

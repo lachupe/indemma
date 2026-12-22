@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7c6ec70900bca7c5487b9d51f8cc86f8"
 requested_at: "2026-11-16T20:59:36Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.855 — i think this block of room can and should be moved west by 2 rooms. Eastern side may face the conseq

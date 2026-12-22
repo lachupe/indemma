@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8313e2f3d0aa3acd3460ee8e872ff576"
 requested_at: "2026-11-13T20:27:09Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.644 — this ledge looks totally unapproachable from the east and there is a cliff, but completelly OK to th

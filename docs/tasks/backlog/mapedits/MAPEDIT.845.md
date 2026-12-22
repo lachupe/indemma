@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.845 — 116207 south: add Damp Ledge and the Murky Cave to one instance

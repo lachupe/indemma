@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5c72c8af6074e9fd11b8eedc20505073"
 requested_at: "2026-11-17T13:42:30Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.907 — south still has city wall blocking model entrance

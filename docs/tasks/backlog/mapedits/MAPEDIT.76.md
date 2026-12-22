@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.76"
 owner: "unassigned"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.76 — The Trollshaws' Canyon Trail (6572-6577) over its canyon: the canyon floor drawn above the trail, a hill where the deadly fall is

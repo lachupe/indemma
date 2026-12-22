@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d8c2d08f6773650a6384ac2627151ec9"
 requested_at: "2026-11-14T18:36:47Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.767 — exit down is not drawn

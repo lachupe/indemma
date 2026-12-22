@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2a0ab009e8d833708bb09d167910885e"
 requested_at: "2026-11-13T20:57:14Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.666 — move this room 0.5 rooms south and draw this "fake trail" to its western connection

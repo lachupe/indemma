@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7c58efd8a76fa4945bc78f72842bd64c"
 requested_at: "2026-11-13T20:52:28Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.663 — place the brige visually diagonally, north to east.

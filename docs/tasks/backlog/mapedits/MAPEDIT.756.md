@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ffc5fc088ee0206bd73c6126df51d3b8"
 requested_at: "2026-11-14T16:59:54Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.756 — the terrain going west should be on the same height and same smoothness as the rooms W and 2W

@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.851 — 98062: the one-room Small Cave joins the Protrusion's drawn place (the user, 2026-11-16: single rooms, just join them)

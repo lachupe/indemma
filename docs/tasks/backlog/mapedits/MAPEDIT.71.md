@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.71"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.71 — Rivendell yard: the River House, the legend home, the House of Healing and the Small Wooden Building instances; 8037's stretch

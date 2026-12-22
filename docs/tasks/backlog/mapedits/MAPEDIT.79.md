@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.79"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.79 — The Angmar Burial Mound north of 7589: a smaller, better hill model squeezed into 7589's cell, an ordinary instance entry

@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.61"
 owner: "unassigned"
+closed: "2026-10-18"
 ---
 
 # MAPEDIT.61 — 8107 Deep Valley's hidden north door a cave portal with Goblin-town's icon (the Inner Caves)

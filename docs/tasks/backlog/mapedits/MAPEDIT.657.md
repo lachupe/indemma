@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e0e0b1d6d610069ee4a4117aff7b9a7d"
 requested_at: "2026-11-13T20:47:22Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.657 — mark this whole plae as landmark - this is a battlefield with LOTS OF BONES

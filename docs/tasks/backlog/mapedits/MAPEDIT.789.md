@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9c42609c61738f954fe97e8c2d29d16f"
 requested_at: "2026-11-14T23:52:19Z"
+closed: "2026-11-17"
 ---
 
 # MAPEDIT.789 — this houses roof is flying in the air

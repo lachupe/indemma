@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1c5edc9be7b48e1f5d59e33faa1f3406"
 requested_at: "2026-11-16T20:56:05Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.854 — this room draws roof at the room floor level, about 1m higher

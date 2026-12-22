@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "12414253fe7ac832b71d2047c99437be"
 requested_at: "2026-11-13T20:44:52Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.656 — there is no exit north, but there is an opening

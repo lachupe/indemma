@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "533da4a2aa92edb22e50cadce87e23eb"
 requested_at: "2026-11-15T00:57:53Z"
+closed: "2026-11-17"
 ---
 
 # MAPEDIT.816 — east is a castle, not a cottage

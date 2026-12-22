@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "80bf7694c359bd2f0962941b1233100b"
 requested_at: "2026-11-14T23:48:08Z"
+closed: "2026-11-17"
 ---
 
 # MAPEDIT.781 — squeeze this room with 8039

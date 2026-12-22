@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ddfd77e4551c91e9a951fbb065109325"
 requested_at: "2026-11-14T16:03:58Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.729 — the stair is specified - cracked stair with missing steps. We have some similar model,

@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.853 — 96200: Precarious Ledge (3 rooms) and Gory Cave (2 rooms) become one drawn place (the user, 2026-11-16: single rooms or places of 1-3 rooms, just join them)

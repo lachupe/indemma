@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6b96e9f2ec81c9e19f884b083cc607bf"
 requested_at: "2026-11-13T20:50:44Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.661 — where is the HILL the room name literally states?

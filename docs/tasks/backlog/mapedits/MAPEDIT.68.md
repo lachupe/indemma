@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.68"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.68 — 8195 On a River and 8196 River grown to meet

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ea7d8f6c9c3d815cbae217d5f5cee495"
 requested_at: "2026-11-14T18:31:15Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.764 — double palisade to the noth. No gate or exit in the first palisade

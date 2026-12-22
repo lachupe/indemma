@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "dd0796efe506a048acf4370451d025e4"
 requested_at: "2026-11-15T01:02:39Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.827 — remove this stupid black gate like thing. The gate is the whole room to the south

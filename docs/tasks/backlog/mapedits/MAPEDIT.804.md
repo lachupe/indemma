@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "78253b80cec3ce89ad4fafdf23fbbb84"
 requested_at: "2026-11-15T00:33:21Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.804 — fucking rock slab door 1n, make sure it goes away

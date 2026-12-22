@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d40cf98d4a5cbae54648c902b1caa9c6"
 requested_at: "2026-11-17T14:19:03Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.922 — this room gets an almost full city walls sides. THis is not required and is incorrect. Just place so

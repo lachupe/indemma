@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.62"
 owner: "unassigned"
+closed: "2026-10-18"
 ---
 
 # MAPEDIT.62 — Southern Mirkwood (114042, 69 rooms): not an instance

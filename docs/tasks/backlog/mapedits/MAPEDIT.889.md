@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7fe70ec90824a062da8a74d8e9030737"
 requested_at: "2026-11-16T21:17:04Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.889 — this room is a model and a room at the same time. Has all the walls, probably should be an instance

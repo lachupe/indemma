@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ea0444bcfcda1daa09ae1aaf55696c44"
 requested_at: "2026-11-17T14:25:26Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.927 — make this tower take only southern half of this room, the whole room, when doing the tower]

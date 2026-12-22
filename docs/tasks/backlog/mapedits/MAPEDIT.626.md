@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "479dc928fdc12e3d59a71c106687876a"
 requested_at: "2026-11-13T19:38:26Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.626 — south is full open

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "98065021e2e2a1a4ee97971a9874f180"
 requested_at: "2026-11-13T21:43:13Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.702 — there is no need to make this an instance, it might be placed in the world, all rooms to the west

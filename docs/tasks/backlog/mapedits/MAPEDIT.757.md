@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "64ceaff15a5b86e9c432b65d81bb7f74"
 requested_at: "2026-11-14T17:01:33Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.757 — the last bridge icon is a bit too wide. i mean in X axis. it takes like 2 rooms. Its western part is

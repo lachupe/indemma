@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.86"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.86 — Chasm patch (patch:mume:7103648): 26 loose horizontal ways

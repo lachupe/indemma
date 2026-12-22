@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a4e46f13e267ae7a74d26331642f9df3"
 requested_at: "2026-11-13T21:07:17Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.674 — where are the hills, that SURROUND THIS PLACE

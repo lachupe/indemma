@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "153d763055ea408739e61e3c96a3e05a"
 requested_at: "2026-11-14T16:13:00Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.736 — floor is missing

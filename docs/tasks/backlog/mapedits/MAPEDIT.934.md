@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "d6298b10da5f799aa43ba0c2cf29964e"
 requested_at: "2026-11-17T15:00:28Z"
 superseded_by: "FIX.795"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.934 — when coming down from above, the char lands exactly IN the tree

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0beec186343113b7ac2cc6d7019b8f29"
 requested_at: "2026-11-14T23:42:15Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.774 — this room has to be one south, and my not be part of any miniature, Exit one up is a legendhome part

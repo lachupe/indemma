@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c73308b57ad16b1aa035c3327abf298d"
 requested_at: "2026-11-14T18:32:17Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.765 — like ALL rooms are missing the actual outer walls, expect for the freaking gate. Palisade is the out

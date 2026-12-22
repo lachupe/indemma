@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b4629c3b97c9ef7d986886e7c065ee18"
 requested_at: "2026-11-13T20:02:19Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.633 — move this room one east and link it with the D room via sort of diagonal up/down

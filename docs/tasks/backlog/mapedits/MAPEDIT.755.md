@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "51b7fbf2097893b7fa5af42d77faa10f"
 requested_at: "2026-11-14T16:59:01Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.755 — this and eastern rooms may be squeezed into the southern rooms, to make place for the northern rooms

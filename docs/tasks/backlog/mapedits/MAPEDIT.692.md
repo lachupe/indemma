@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "336afdabfd9a7c19836ccc8e83b078fb"
 requested_at: "2026-11-13T21:28:53Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.692 — cellar misses the ground again

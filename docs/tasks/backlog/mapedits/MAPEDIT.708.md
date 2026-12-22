@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "348df101bdb52d1899950c00ef0b1ef2"
 requested_at: "2026-11-13T21:51:54Z"
+closed: "2026-12-11"
 ---
 
 # MAPEDIT.708 — this whole place is a ruined castle or fort, not some buildings

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d674f3114563bab29cb8f5182311b3f5"
 requested_at: "2026-11-14T16:18:39Z"
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.744 — exit south is not blocked. RESEARCH WHY

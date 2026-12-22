@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9b5d1d0f024c9f10fb00273cb7684cc3"
 requested_at: "2026-11-13T21:39:41Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.699 — place the lower level - the stoor village in its own instance and likely place it on the map as an i

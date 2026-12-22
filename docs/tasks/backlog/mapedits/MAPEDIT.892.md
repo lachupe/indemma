@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "36c042805a809f428f45852d69dcdd25"
 requested_at: "2026-11-16T21:19:31Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.892 — south entrance is broken. A door, then just and only dark circle and then some more space and then t

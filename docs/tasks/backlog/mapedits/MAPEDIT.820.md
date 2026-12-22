@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "55b0823759c115dbb52051163207e999"
 requested_at: "2026-11-15T01:00:08Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.820 — where is the exit east? I mean why is there no wall???

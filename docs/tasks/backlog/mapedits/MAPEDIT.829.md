@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "63e4936104e228bfafb20aee523547f3"
 requested_at: "2026-11-15T01:04:25Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.829 — there is NO exit leading east. Walls are completelly broken

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "912b57adcb686afa7164caf0a20eb227"
 requested_at: "2026-11-13T21:28:28Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.691 — the tower to the north is better then that. It should have a few storeys, should be visible that its

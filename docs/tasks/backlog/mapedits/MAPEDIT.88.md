@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.88"
 owner: "unassigned"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.88 — At a Roasting Pit (98326): two rooms in place and a timber outlook, not a tower instance

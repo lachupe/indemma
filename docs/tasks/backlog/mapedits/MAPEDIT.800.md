@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3a6ed20d0638f330b3b82fd77c77dfe1"
 requested_at: "2026-11-15T00:05:14Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.800 — why is there an archway without walls to the west

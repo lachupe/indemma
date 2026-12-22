@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "d1249c2f659f1b13f9fcc9e7339e73f7"
 requested_at: "2026-11-13T22:04:15Z"
 superseded_by: "FIX.795"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.711 — scale down the stair and the gate by 30%

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "eae26571a60b6998bfaa4de2976a449a"
 requested_at: "2026-11-13T20:26:14Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.643 — place everything in this room in an intance instead. I mean from here to the exit E S S E E E S E

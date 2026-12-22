@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ff27be8db84aa9ac655b385a444d246f"
 requested_at: "2026-11-15T01:07:03Z"
+closed: "2026-11-17"
 ---
 
 # MAPEDIT.832 — the room south is broken. probably take it out of the instance and place in the world. There is plac

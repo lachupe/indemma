@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "76d4ec3ed190c289d6d1762918f8eee1"
 requested_at: "2026-11-14T23:42:30Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.775 — also part of the legenhome

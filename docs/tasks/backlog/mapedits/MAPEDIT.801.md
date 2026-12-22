@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "eba645383a24bd206f68f909e647fa81"
 requested_at: "2026-11-15T00:05:30Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.801 — why is there an archway without walls to the east. Even non dwarven one

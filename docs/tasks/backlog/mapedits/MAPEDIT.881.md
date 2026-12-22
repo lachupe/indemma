@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "54df6cfade8cbaea61e4a6af790274e1"
 requested_at: "2026-11-16T21:12:56Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.881 — mgoto into this room drops you almost off the east cliff. It has strange off-the center alignment

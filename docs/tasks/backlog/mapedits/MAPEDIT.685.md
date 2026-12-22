@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6844181b5cf2decf190d0bfb75551803"
 requested_at: "2026-11-13T21:25:05Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.685 — i guess the whole place south should be an instance, otherwise it takes too much space on the map

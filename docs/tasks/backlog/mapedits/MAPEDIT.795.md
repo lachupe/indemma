@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "be59404c5e2926111dc4de0a89382e10"
 requested_at: "2026-11-14T23:59:12Z"
 superseded_by: "MAPEDIT.1119"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.795 — this room HAS TO BE ON THE SOUTH SIDE OF THE WATER

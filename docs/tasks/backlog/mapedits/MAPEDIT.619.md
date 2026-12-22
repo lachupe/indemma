@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bf80e1e77848b42209b013f91dc4890d"
 requested_at: "2026-11-13T19:31:43Z"
+closed: "2026-12-02"
 ---
 
 # MAPEDIT.619 — we need battlement models or room handlers. There should be smallish walls and embrasures or this te

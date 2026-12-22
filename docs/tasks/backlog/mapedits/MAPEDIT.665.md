@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "051c957066915c846769a49da1a12019"
 requested_at: "2026-11-13T20:54:58Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.665 — move this room 1s and squeeze with the southern room. Then it will also be easier to tie the rope br

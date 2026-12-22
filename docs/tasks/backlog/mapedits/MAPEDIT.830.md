@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6511018bed37eb4cf001bc2b382ceab4"
 requested_at: "2026-11-15T01:04:57Z"
+closed: "2026-11-17"
 ---
 
 # MAPEDIT.830 — place this room in the same instance as 93648 and next to it (north of it)

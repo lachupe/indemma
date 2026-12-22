@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1249627c57d0a32b62b92c98b42796b4"
 requested_at: "2026-11-17T15:02:55Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.936 — hmmm, east is not quite a room and it is flickering wild. Terrain conflict

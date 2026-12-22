@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.77"
 owner: "unassigned"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.77 — The Festering Lake and Durin's Gate: 14974 sealed north, every down to one underwater instance, the West-gate a sign on the cliff, the Moria walls and the Goats Trail moved west onto their neighbours

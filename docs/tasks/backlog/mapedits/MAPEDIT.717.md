@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "da330644207252212b934beff98bc768"
 requested_at: "2026-11-14T10:29:55Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.717 — the exit down here for some reason uses cave arch entrance

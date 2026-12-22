@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "71812200e4f9c3ae161bd82cc0d3fc53"
 requested_at: "2026-11-13T21:03:47Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.670 — all this rooms, named south downs, seems to be sandy dunes

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "719d4491ae97f39d514a2e2f5bc049a9"
 requested_at: "2026-11-16T21:01:43Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.858 — this got to be a legendhome as well, part of north or south one

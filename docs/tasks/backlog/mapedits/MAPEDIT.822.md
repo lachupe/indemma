@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6183bf7193a41fe8fbb703d09aac115a"
 requested_at: "2026-11-15T01:01:09Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.822 — where is exit S wall?

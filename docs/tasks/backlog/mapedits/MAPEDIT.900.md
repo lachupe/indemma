@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d6eb3998157d04cfd001e058f3180efe"
 requested_at: "2026-11-16T21:32:23Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.900 — no walls south, west, north and east. Fucked up

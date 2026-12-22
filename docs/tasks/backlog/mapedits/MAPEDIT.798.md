@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b09668ba3cd5510878f986a9f73e730b"
 requested_at: "2026-11-15T00:03:27Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.798 — rooms 50 97313 97325 97326 97328 97327 may be moved 1 north. Should be! Also rooms directly connecte

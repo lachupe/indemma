@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "824859857b01f7b73972f6a73772a689"
 requested_at: "2026-11-13T21:25:36Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.686 — this two room this and west are covered by canopy. Orcs can rest here away from the sun.

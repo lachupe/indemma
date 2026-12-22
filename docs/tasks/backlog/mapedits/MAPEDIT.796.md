@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9887b3c2c66843df4b947ed027caec46"
 requested_at: "2026-11-15T00:00:22Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.796 — the ladder placed in this room is broken, totally. Needs fixing

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e41b9c5777e9efd5455a241204471187"
 requested_at: "2026-11-13T20:42:22Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.651 — plateu is N and E, this is lowland, plateu is high

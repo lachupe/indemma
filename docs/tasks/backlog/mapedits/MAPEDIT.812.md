@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8c782e7b19cc3371f9f2b8b675bf9c84"
 requested_at: "2026-11-15T00:49:00Z"
+closed: "2026-11-17"
 ---
 
 # MAPEDIT.812 — undo the miniature make this and souther room part of the instance to the east

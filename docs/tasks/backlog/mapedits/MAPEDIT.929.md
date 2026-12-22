@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a15e7c883608ecfb5d635dea9516fccd"
 requested_at: "2026-11-17T14:27:09Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.929 — this room should take only 0.5 room to the north and let southern 3505 take half of the room

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "635b8f62babfc2100a1b734708deac24"
 requested_at: "2026-11-14T17:02:18Z"
+closed: "2026-12-11"
 ---
 
 # MAPEDIT.758 — use the same dark chapel model here to the east as for the western evil priest

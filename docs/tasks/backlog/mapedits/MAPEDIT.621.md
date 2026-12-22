@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "592950caf238ea4c027f575a97368d14"
 requested_at: "2026-11-13T19:35:10Z"
+closed: "2026-11-28"
 ---
 
 # MAPEDIT.621 — move this room like 0.5 rooms west and the western entrance together with it.

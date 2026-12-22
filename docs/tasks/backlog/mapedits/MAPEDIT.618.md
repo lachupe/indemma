@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bfec830172a2ccc6a468ad66b7e52eaf"
 requested_at: "2026-11-13T19:29:51Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.618 — the entrance north stands outside of the room at the moment. Place it actually in THIS room, plus ad

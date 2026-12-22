@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7983f90fa3587dfc23fd1bdca6200d9f"
 requested_at: "2026-11-14T18:13:08Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.759 — ladder up in this room, room 1w, room 2w are all too tall, they like stand in the air

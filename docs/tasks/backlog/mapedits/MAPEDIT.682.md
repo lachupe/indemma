@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "63461a04d607ef243125a7668bb8b25e"
 requested_at: "2026-11-13T21:22:18Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.682 — in this room the char is standing underwater

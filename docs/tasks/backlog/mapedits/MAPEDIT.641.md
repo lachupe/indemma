@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "815f6c51b3a5701e601f07721f782ed1"
 requested_at: "2026-11-13T20:20:52Z"
+closed: "2026-12-18"
 ---
 
 # MAPEDIT.641 — east here looks way too traversible, no exit

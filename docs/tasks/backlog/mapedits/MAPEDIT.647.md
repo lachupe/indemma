@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ef8c1b627fc38ee889befc9c0721f57f"
 requested_at: "2026-11-13T20:41:08Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.647 — so, north of me is HIGH, this is already LOW, south of this room has NOT CLIFFS, NO HILLS

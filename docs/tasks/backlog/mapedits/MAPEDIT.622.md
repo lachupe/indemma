@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2c5f8ee0723d36a0fccedd063fd94ab9"
 requested_at: "2026-11-13T19:35:42Z"
+closed: "2026-11-15"
 ---
 
 # MAPEDIT.622 — exit south appears to be approachable. there is an opening

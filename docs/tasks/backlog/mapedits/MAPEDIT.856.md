@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "eab97ebf2b9ce5350233cbb14b4c3645"
 requested_at: "2026-11-16T21:00:20Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.856 — Same as previous ticket here: i think this block of room can and should be moved west by 2 rooms. Ea

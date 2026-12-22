@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ae12f2874db4f941c97d240637a60b33"
 requested_at: "2026-11-16T00:01:47Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.849 — This house should not have walls, its a model

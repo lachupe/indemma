@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "80641c490044c33ac4c7894322663795"
 requested_at: "2026-11-13T21:10:32Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.678 — how is the long hedge along north both drawn and missing in this room??

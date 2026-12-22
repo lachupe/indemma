@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.89"
 owner: "unassigned"
+closed: "2026-10-24"
 ---
 
 # MAPEDIT.89 — Beneath a Small Bridge 17694: drawn as a raised square box beside the bridge, not under it; its way south jumps to 1198

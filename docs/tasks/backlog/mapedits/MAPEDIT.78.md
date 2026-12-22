@@ -6,6 +6,7 @@ priority: "P1"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.78"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.78 — The Hillmen Village (7573): drawn in place, its six rooms fit their own cells; no portal block

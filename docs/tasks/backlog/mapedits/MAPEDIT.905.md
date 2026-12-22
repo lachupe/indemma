@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0096fa587a13c77479663e9c75e95a12"
 requested_at: "2026-11-17T13:35:14Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.905 — south mixes cave and house. One should be picked. Cave entrance is nice and correct, i think. but it

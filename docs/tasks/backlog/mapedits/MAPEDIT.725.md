@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ba5df548b2a5adec6cde3d99dc29fc9c"
 requested_at: "2026-11-14T15:55:17Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.725 — move this room E N, together with rooms E and E N of it

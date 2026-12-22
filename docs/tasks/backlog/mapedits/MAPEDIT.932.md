@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "eb51c46b4e79ee75e8eac49dd3487446"
 requested_at: "2026-11-17T14:42:47Z"
 superseded_by: "MAPEDIT.672"
+closed: "2026-12-21"
 ---
 
 # MAPEDIT.932 — still, no ruins? Citadel?

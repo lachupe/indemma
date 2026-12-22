@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fbaf1c103c22da4f70625f87c12351c9"
 requested_at: "2026-11-16T21:15:03Z"
+closed: "2026-11-18"
 ---
 
 # MAPEDIT.886 — this and 3 western rooms may be placed into the world outside, they fit.

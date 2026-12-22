@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bed570d080877c46d8ea435bbede22f0"
 requested_at: "2026-11-14T18:33:44Z"
+closed: "2026-11-27"
 ---
 
 # MAPEDIT.766 — this instance is flickering as hell to the north west of here. I can see a paved road, huge one

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d600453fec8cf4689295a6c807fb2ff9"
 requested_at: "2026-11-13T21:08:28Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.676 — Mmm, hills runs to the west and south form here

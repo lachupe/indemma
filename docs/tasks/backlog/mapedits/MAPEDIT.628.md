@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c3b3af51b01c2ceb3decf6b4ff024895"
 requested_at: "2026-11-13T19:39:45Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.628 — this room could take full space of the room. it is exactly below the bridge

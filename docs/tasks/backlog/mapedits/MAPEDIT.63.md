@@ -6,6 +6,7 @@ priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.63"
 owner: "unassigned"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.63 — Spidery Grove 106290 and its chunk fit their exits; the Eerie Forest ridge (109014, 106065) a storey up

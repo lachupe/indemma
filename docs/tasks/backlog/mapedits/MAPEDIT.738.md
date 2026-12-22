@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "443379095ac818423876e57d2e031935"
 requested_at: "2026-11-14T16:14:13Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.738 — when coming from the north char lands almost in the air, at the very edge on the north side. the roo

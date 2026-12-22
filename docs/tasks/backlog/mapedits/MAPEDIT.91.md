@@ -8,6 +8,7 @@ legacy_id: "MAPEDIT.91"
 owner: "unassigned"
 request_id: "b94ded7810afc7f1be99c36e498ebdcf"
 requested_at: "2026-10-23T23:25:33Z"
+closed: "2026-11-02"
 ---
 
 # MAPEDIT.91 — this room breaks the terrain somehow. I will paste a screenshot, but we need can try making it an in

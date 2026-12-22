@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8288963b4f7011f06ea8301d3ca75f6e"
 requested_at: "2026-11-14T16:57:09Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.754 — this room and 17759 should be placed one above the other. And together they should be a ruined watch

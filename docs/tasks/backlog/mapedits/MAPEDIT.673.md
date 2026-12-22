@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c8dda47d0d9d65b9ef4a74595e40e15f"
 requested_at: "2026-11-13T21:06:35Z"
+closed: "2026-11-14"
 ---
 
 # MAPEDIT.673 — this does not seem like TOP of the hill, the hill somehow continues south and south east. Fix

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6dbeb89a23761e6c27fa0bcdb0a76da6"
 requested_at: "2026-11-17T15:17:23Z"
+closed: "2026-11-20"
 ---
 
 # MAPEDIT.938 — east also lacks an entrance

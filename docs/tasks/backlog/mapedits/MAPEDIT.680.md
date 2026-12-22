@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3f16a60c52153069170a2e2778f2c1f6"
 requested_at: "2026-11-13T21:13:03Z"
+closed: "2026-12-12"
 ---
 
 # MAPEDIT.680 — do not leave this whole patch to the north fully empty north, west, north east - place a forest, or 
