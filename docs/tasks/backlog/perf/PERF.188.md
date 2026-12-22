@@ -46,6 +46,48 @@ Fact and owner: `room_chunks.ready` (`RoomFill`) and the ring's row: `tools/fact
 
 - The track plan of 2026-12-19 waited for a laptop tour before choosing between this and baked ring-0 terrain. The laptop is stopped since 2026-12-22 02:44. Performance chose this one: the logged walks name room building, and ADR 0428 is the user's decision.
 
+### Design, 2026-12-22 (Claude fixer PERF.188; not reviewed yet)
+
+Costs used, main thread, from FEAT.664's runs of 2026-12-18 (`<storage>/room-chunks-1217/notes.md`, Full, Forward+; Bree leg 12 steps, forest leg 8 steps) unless named. They are older than the landed prefab work (PERF.139), so the order after the first family needs a new drawn walk.
+
+**What moves, in this order**
+
+| # | Family | Cost a leg, Bree / forest | Why there |
+|---|---|---|---|
+| 1 | Scattered dressing: the stored rows of trees, bushes, plants, rocks and features (`DressingJob.lay_rows`) | 100-143 / 569-602 ms with everything prepared; `dress.lay`, the batches themselves, 297-319 in the forest | The rows, meshes and materials are ready in `RoomFill`; no fade, no light, no item state |
+| 2 | Placed props from prefabs | 1,551 / 1,056 ms (before PERF.139) | The largest, but hover, item state, lamps and the dial's landmark hang on its nodes |
+| 3 | Doorway parts and rock faces | 45 + 36 / 147 + 5 ms | Wall fades reach them, so the fade twin has to exist first |
+| 4 | Floors, see-through floors, water sheets | `room.attach` 9-22 ms | Little to gain: the rest of `room.ground` is facts worked out, not nodes. That is preparation work, not this ticket |
+| 5 | Tail (soil, terrace, town fronts), ceilings and lids | not measured apart | Lids follow the view regime and the sight cutaway |
+
+ADR 0428 lists floors first. The measured gain says otherwise, and its order is of slices already prepared, so this changes the order of drawing only.
+
+**Stays live**: door leaves and way covers, way fills, lamps and mouth lights, labels and arrows, figures, particles, item state, fade twins. Of the dressing, for now: tree crowns hung over deep woods, webs, eyes and a cave's pillars and rubble, which are worked out in the build and have no stored rows (`dress.close` 49-61 ms a forest leg).
+
+**How a part reaches the renderer**: RenderingServer instances owned by a plain object (`RoomDressing`), one MultiMesh for each kind in a room, no node. Not merged by tile in this step. Same batches as today means the same culling, model levels, distance ranges and dial counts, so the picture and the standing frame should not move; merging by tile would need a mask for each undiscovered room and would change all four. The December prototype drew more, smaller things in the halls (82 draws against 51) and stood slower there. Merging by tile stays open as a later step, if a drawn walk shows the upload matters. This is a narrower step than ADR 0428's tile ring: the ring here is the window plus the rooms the reach preload builds ahead.
+
+**How each rule reaches a part without a node**: the room view stays as the live anchor, and the instances follow it as a node's own would.
+
+- Hiding, resting, a room under a shell, details off: the view's visibility notification sets the instances' visibility.
+- Zone change and cached frames: leaving the world takes the scenario off the instances; entering sets it again. Nothing is built again. Freeing the view frees the instances.
+- Sight cutaway, storey cut, deck fade, wall fades: these act on `MeshInstance3D` or on a side's wall group, so they never touched these batches. No change.
+- Roofs and lids: another family, untouched.
+- Discovery: a room whose knowledge changed is still rebuilt as a room; its rows come from `RoomFill`.
+- Picking: the batches have no pick shapes. What asks where plants stand (`PropSlots.occupied`, `clear_scatter`, `StandClear`, `WoodCrowns`) asks `RoomDressing`.
+- Seasons, weather, snow: global shader values and shared materials, so no change. `IceCoat` sets the overlay, and the rock layer the layers, through `RoomDressing`.
+- Distance dial: `DialFollow.count` sets the visible count on the renderer's MultiMesh from the same base, starts and feet.
+- Distance ranges and tree shadows: `DrawReach` keeps its sum; a part registers for the camera's changes as the group does for nodes.
+- Models not loaded yet: `ModelMeshes.under` asks the parts too, so a stand-in is still renewed.
+- Play zones and unstretched miniature rooms change the rows before they are handed over.
+
+**One API**: every reader above asks the room's dressing, never a child named `Terrain_*`. `lay_rows` and its nodes are deleted in the same change, for prepared and unprepared rooms alike.
+
+**Counters that prove it**: `RoomDressing` counts parts handed over and uploads. The smoke walks prepared rooms and requires that no `Terrain_*` or `Feature_*` batch node of a stored kind exists, that no mesh is made, that the parts equal the stored rows, and that hiding, leaving the world and freeing leave no instance behind.
+
+**Not shown yet**: the real cost of the upload, the standing frame and the pictures. A headless run has no renderer, so it only shows what nodes cost.
+
+For the user, reversible: the first family is the dressing, not the floor as ADR 0428 orders.
+
 ## Handoff / resume
 
 Updated: 2026-12-22
