@@ -12,36 +12,56 @@ verification: {}
 # PERF.175 — The world upload sends all 383 MB, even when 32 bytes changed
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21, on the study of every bake step: "can the step [...] only recalculate what is required. Then check ITSELF what really changed from the
+LAST bake. And produce an output for only changed pieces".
+Outcome: step 12 (the world's upload) sends what GitHub lacks. A bake that changes one file sends that file, a bake that changes none sends nothing.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Cause, in `tools/store_check.py`:
+1. The world commit has no parent, on purpose: "the land a release replaces leaves the store's history" (the user, 2026-10-29). Git leaves out of a push only what
+   stands in the parents of the new commit, so it packs everything.
+2. The pack's folder is named after its content, so the name changes each time, and git's quick walk (`pack.useSparse`) compares only folders of the same name.
+3. The pack's list holds the sum of `data/world/manifest.json`, and that holds every step's code sums. So any code change makes "another world" of equal files.
+   Nothing reads that field back.
+
+Depends on: none. Related: FIX.671, FIX.686, FIX.788, FIX.791 and FIX.853 (the order of this push, `world` and `world-prev`), PERF.79 (the step's seconds in a table).
+Constraints: the user's rule of 2026-10-29 stays: the branch holds one commit without a parent. GitHub holds the world before `main` names it.
+Not in scope: sending in the background beside the verify, and files named by their own sum in place of git (both in the notes).
+
+Fact and owner: the store's record `data/store.json`; no owner changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After a bake that changes one file, the push sends about that file: 29 MB in the case of rt030, not 383.
+- A bake that changes no file sends nothing.
+- The branch `world` holds one commit without a parent, and `world-prev` the world main names, as today.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `tests/test_store_check.py`, a push between two local repositories: count the objects that arrive for one changed file and for none.
+Deeper: the seconds and bytes of step 12 in the next bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Measured since 2026-12-14: 49 uploads, 69.5 minutes, median 78 s. The seconds do not follow the change: 86 and 94 s for none, 82 s for 10.7 MB, 76 s for 401 MB.
+  Of 73 s in rt030 (32 bytes changed) 64.6 went into packing and sending.
+- What git packs for rt030's push (counted with `git pack-objects`, not sent):
+
+| How | Bytes |
+|---|---|
+| as today, and also with the old commit named as a parent | 383,529,155 |
+| the old commit named as a parent, `pack.useSparse=false` | 29,027,286 |
+| git's rule for shallow clones (`--shallow`) | 29,027,286 |
+
+- Proposal: name the parent for the packing only (a graft file), so that the commit that is sent still has none. Git calls graft files deprecated; a small shallow
+  clone for the world is the second way. The push itself was not tried.
+- Gain, calculated: about 40 s a bake on average, 58 s for a small edit.
+- Notes: `<storage>/bake-review-1221/steps/12.md`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (Europe/Berlin)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: a fresh reader checks the record (ADR 0371), then build
+Blockers / unverified: whether GitHub accepts such a pack was not tried

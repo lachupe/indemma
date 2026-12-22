@@ -12,36 +12,56 @@ verification: {}
 # PERF.174 — The far view works out its plant cover on one core: 352 of 405 seconds, logged as drawing
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21, on the study of every bake step: "Is it workin in parallel?" and "Where are the bottlenecks and how to speed them up, resolve radically?"
+Outcome: step 8f (far tiles) works out the plant cover of its tiles in small blocks on all the cores the pool allows, its log tells that work and the graphics
+card apart, and only the scripts the drawing runs can wake it.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Cause, three parts:
+1. *One core.* `draw()` in `bake/far/far_levels.py` calls the cover field tile after tile before Godot starts. Tiles do not depend on each other, and step 7c sends
+   the same formula through the pool (`cover_field.py`, `piece_runner.as_done`). A tile goes in whole, so much of the time is fresh memory.
+2. *A log line that hides it.* The clock starts before the cover fields, and the line calls everything "drawing on" the graphics card. FEAT.602 (far tiles without
+   Godot) was built on that number.
+3. *A code key that is too wide.* Seven words in `src/shared/map/world_surface.gd` and `bake_folder.gd` pull the whole map model into the key: 61 scripts, 17 needed.
+   So a door or prop rule redraws the far mountains. The guard in `tests/test_step_folders.py` looks in other folders and stays green.
+
+Depends on: none. Related: FEAT.602, PERF.173 (the prop rules), PERF.165 (what a pool worker costs in memory).
+Constraints: the same bytes in every tile; ADR 0312 (the far view is shipped, not drawn in play), ADR 0140 (workers do not bake). `bake/surface/cover_field.py` is in
+step 7c's key too: a change there runs 7c once. The three parts land together, since each makes all tiles cold once.
+
+Fact and owner: none decided.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A cold run of 8f uses the cores the pool allows for the cover fields, and packs its tiles in the same pool.
+- The log names the seconds of the cover fields, of Godot and of the packing one by one.
+- A change of a prop rule or a door script the drawing never runs does not wake 8f. A test pins the scripts that may stand in its key.
+- All 678 tiles are byte for byte those of the run before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `tests/test_far_levels.py`, `tests/test_cover_field.py` (blocks give the bytes of a whole tile), the reach test in `tests/test_step_folders.py`.
+Deeper: the next bake that draws all tiles; its seconds against the table below and a compare of the tiles.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Measured from the logs of the week since 2026-12-14, 46 runs, 244 minutes in all: 202 minutes in the cover fields, 11.5 in Godot and on the card.
+
+| Run | Tiles | Cover fields, one core | Godot and the card | All |
+|---|---|---|---|---|
+| rt030, 2026-12-21 | 678 | 352 s | 16.3 s | 405 s |
+| win1221r, 2026-12-21 | 678 | 445 s | 16.3 s | 498 s |
+| house1221, 2026-12-21 | 14 | 12.2 s | 12.1 s | 43 s |
+
+- Tried on three real tiles: a quarter tile in blocks of 1,024 to 2,048 points takes 0.12 s, not 0.20, with the same bytes.
+- Estimates: a cold run 80 to 110 s, a small edit about 33 s, and 16 cold runs of that week would have been small ones.
+- Not proposed: the drawing in the game itself (ADR 0312), and a C++ kernel before blocks and the pool are tried.
+- Notes: `<storage>/bake-review-1221/steps/8f.md`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (Europe/Berlin)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: a fresh reader checks the record (ADR 0371), then build
+Blockers / unverified: the gain is an estimate until a bake draws all tiles
