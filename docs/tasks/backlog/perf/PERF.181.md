@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "see the ticket's acceptance"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "see the ticket"
+deep_check: "the Shaders track's laptop batch"
 ---
 
 # PERF.181 — Rock floor: 55 noises a pixel replaced by a precomputed tiling layer in the ground arrays
