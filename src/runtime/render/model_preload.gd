@@ -102,6 +102,7 @@ func begin(monitor: StartupMonitor, given: PackedStringArray = PackedStringArray
 	files = model_files()
 	models = given if not given.is_empty() else listed(files, played)
 	if models.is_empty():
+		KitLoad.models_ready()
 		monitor.skip(STEP, "no models listed")
 		return
 	if not KitLoad.playing():

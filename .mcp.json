@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "indemma-play": {
+      "command": "python3",
+      "args": ["-B", "tools/play_server.py", "mcp"]
+    }
+  }
+}

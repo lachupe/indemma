@@ -1,0 +1,30 @@
+asks: with the player attending, do login, look, score, a walk to the inn and rent work on the real MUME?
+world: mume
+touches: the attended character, which must stand in Bree: look, score, the walk to the Prancing Pony (117079), rent
+
+the player attends and MUME greets the client
+  attended
+  ready
+  connect
+the login is answered once
+  login
+  expect 30s Account>
+the character enters
+  enter
+  is 60s session.playing true
+the client stands where MUME says
+  isnt 20s room.id
+  isnt 20s room.name
+a look travels whole
+  send look
+  expect 20s from=core MMapper.Terminal.Output
+the vitals are MUME's
+  send score
+  above 20s vitals.hp 0
+the character walks to the inn
+  walk 117079
+  is 5s room.id 117079
+rent leaves the game
+  send rent
+  expect 30s Account>
+  is 20s session.playing false

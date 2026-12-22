@@ -1,0 +1,49 @@
+from __future__ import annotations
+
+import json
+import os
+
+REFUSED = "this session joined a running game: it has no MUME of its own to make say or do anything"
+
+
+def folders():
+    data = os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share")
+    games = (os.path.join(data, "indemma"), os.path.join(data, "godot", "app_userdata", "Indemma"))
+    return [os.path.join(game, "inspector") for game in games if os.path.isdir(game)]
+
+
+def call(port, token):
+    for folder in folders():
+        os.makedirs(folder, mode=0o700, exist_ok=True)
+        path = os.path.join(folder, "join.json")
+        beside = path + ".new"
+        if os.path.exists(beside):
+            os.remove(beside)
+        with os.fdopen(os.open(beside, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as handle:
+            json.dump({"port": port, "token": token}, handle)
+        os.replace(beside, path)
+
+
+def take_back():
+    for folder in folders():
+        try:
+            os.remove(os.path.join(folder, "join.json"))
+        except FileNotFoundError:
+            pass
+
+
+class Joined:
+    async def serve(self, reader, writer, record):
+        writer.close()
+
+    def play(self, action, value):
+        return REFUSED
+
+    def line(self, words, who="server"):
+        return REFUSED
+
+    async def close(self):
+        take_back()
+
+    def status(self):
+        return {"joined": "the player's running game"}
