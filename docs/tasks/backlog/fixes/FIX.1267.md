@@ -1,7 +1,7 @@
 ---
 id: "FIX.1267"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"test": "Effects cast on the player trigger lower-right effect no
 topic_plan: "self"
 fast_check: "Focused GDScript lower-right HUD effect notice smoke test"
 deep_check: "quick_gate.sh"
-implementers: ["agy-ca702afd"]
 landed: "fe4a66cf8337 2026-12-19"
-stage: "live"
-branch: "fix/1267-effect-notices-1219@fe4a66cf833751fc82a3fe072ac844dc3a2b3fac"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer afd5ee2e (Antigravity subagent)", "day": "2026-12-18", "sha": "fe4a66cf83", "verdict": "land", "check": ["hud_lower_right_smoke"], "source": "reviewer's own transcript, Antigravity session afd5ee2e (verdict PASS at fe4a66cf83)", "landed": "fe4a66cf8337 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1267 — Lower-right effect notifications do not recognize effects cast on player
@@ -59,3 +57,13 @@ Blockers / unverified: <explicit, or none>
 ## Request picture
 
 - `<keep>/finds/request-pictures/b4f37c372eb13f813dcfa2ed43b9ef63.webp` (Lodging Foyer (117080))
+
+## Independent review 2026-12-18 · fe4a66cf83 · fresh reviewer afd5ee2e (Antigravity subagent)
+
+- reviewer: fresh reviewer afd5ee2e (Antigravity subagent)
+- day: 2026-12-18
+- sha: fe4a66cf83
+- verdict: land
+- check: hud_lower_right_smoke
+- source: reviewer's own transcript, Antigravity session afd5ee2e (verdict PASS at fe4a66cf83)
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
