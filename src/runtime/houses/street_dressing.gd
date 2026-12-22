@@ -36,7 +36,7 @@ static func section(view: MapRoomView, at: Vector3, inward: Vector3, raised: boo
 	var lip := at + inward * (SIDEWALK_WIDTH - CURB_WIDTH * 0.5)
 	var toe := at + inward * (SIDEWALK_WIDTH + CURB_WIDTH * 0.5)
 	var lane := HouseKitCrown.street_widths(view.id)
-	if lane.y > 0.0:
+	if lane.y > 0.0 and not flank_is_open(view, lane, at):
 		var across := 2 if lane.w > 0.5 else 0
 		if is_equal_approx(absf(at[across]), HALF) and absf(inward[across]) > 0.99:
 			var edge := lane_edge(lane, at[2 - across])
@@ -185,6 +185,12 @@ static func fence_side(catalogue: MapCatalogue, edge: String, room: String) -> i
 			found = side
 	return found
 
+static func fenced(catalogue: MapCatalogue, room: String, side: int) -> bool:
+	for edge: String in JsonFile.fixed(FENCES):
+		if fence_side(catalogue, edge, room) == side:
+			return true
+	return false
+
 static func replaces_fence(catalogue: MapCatalogue, room: String, at: Vector3) -> bool:
 	for edge: String in JsonFile.fixed(FENCES):
 		var side := fence_side(catalogue, edge, room)
@@ -192,14 +198,39 @@ static func replaces_fence(catalogue: MapCatalogue, room: String, at: Vector3) -
 			return true
 	return false
 
+static func flank_is_open(view: MapRoomView, lane: Vector4, at: Vector3) -> bool:
+	var across := 2 if lane.w > 0.5 else 0
+	var catalogue := view.catalogue_of()
+	if catalogue == null or not is_equal_approx(absf(at[2 - across]), HALF):
+		return false
+	var first := 1 if lane.w > 0.5 else 0
+	return pavement_runs(view.id, catalogue)[first if at[across] < 0.0 else first + 2].is_empty()
+
+static func open_edge(profile: Vector4, side: int) -> float:
+	if profile.y <= 0.0:
+		return HALF - SIDEWALK_WIDTH - CURB_WIDTH * 0.5
+	return lane_edge(profile, HALF if side >= 2 else -HALF)
+
+static func way_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
+	var face := HouseDoor.entry_face(catalogue, id, Grid.SIDES[side])
+	var far := TypedRead.text(face, "far")
+	if far.is_empty() or catalogue.layout.frame_of(far) != catalogue.layout.frame_of(id) or not is_street(catalogue, far):
+		return face
+	var beyond := HouseKitCrown.street_widths(far)
+	if beyond.y > 0.0 and side % 2 == int(beyond.w):
+		return face
+	var window := TypedRead.dict(face, "window").duplicate()
+	window["width"] = maxf(TypedRead.num(window, "width"), open_edge(beyond, (side + 2) % 4) * 2.0)
+	var whole := face.duplicate()
+	whole["window"] = window
+	return whole
+
 static func pavement_runs(id: String, catalogue: MapCatalogue) -> Array[Array]:
 	var runs: Array[Array] = []
 	var lane := HouseKitCrown.street_widths(id)
 	for side: int in range(4):
 		if lane.y > 0.0 and side % 2 == int(lane.w):
-			# The forecourt must stop on both sides of a junction, even if
-			# the opening leads outside rather than into a shop.
-			var face := HouseDoor.entry_face(catalogue, id, Grid.SIDES[side])
+			var face := way_on(catalogue, id, side)
 			if not face.is_empty() and not TypedRead.flag(face, "secret"):
 				runs.append(front_runs(face, Vector3.RIGHT if side % 2 else Vector3.BACK))
 				continue

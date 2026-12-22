@@ -25,7 +25,31 @@ func run() -> void:
 	check(target["shift"] == shift + Vector3.UP * Grid.LEVEL_HEIGHT, "Eave-relative trim starts one storey above the floor")
 	check(target["crown"]["placements"] == [upper], "Leave the upper storey above an open passage")
 	check(HouseKitCrown.storey_plan(plan, shift, [])["crown"]["placements"] == [trim, upper], "A second use retains the closed facade")
+	boards_meet()
 	end_test()
+
+
+func boards_meet() -> void:
+	for along: Vector3 in [Vector3.RIGHT, Vector3.BACK]:
+		var boards: Array[AABB] = []
+		for i: int in 7:
+			var size := along * 0.242 + Vector3.UP * 2.0 + (Vector3.ONE - Vector3.UP - along) * 0.13
+			boards.append(AABB(along * 0.25 * i + Vector3.UP * 0.1 * i - size * 0.5, size))
+		var laid := HouseKitCrown.lapped(boards, Vector3.UP.cross(along))
+		for i: int in laid.size() - 1:
+			check(laid[i].intersects(laid[i + 1]), "No light falls between two boards")
+			check(not is_equal_approx(laid[i].position.dot(Vector3.UP.cross(along)), laid[i + 1].position.dot(Vector3.UP.cross(along))),
+				"The joint shows as a step")
+		var turned := boards.duplicate()
+		turned.reverse()
+		for row: Array[AABB] in [boards, turned]:
+			var whole := AABB(row[0])
+			for board: AABB in row:
+				whole = whole.merge(board)
+			var covered := AABB(HouseKitCrown.lapped(row, Vector3.ZERO)[0])
+			for board: AABB in HouseKitCrown.lapped(row, Vector3.ZERO):
+				covered = covered.merge(board)
+			check(covered.is_equal_approx(whole), "A run of boards ends where it ended")
 
 
 func cap(straw: bool, yaw: float) -> void:
