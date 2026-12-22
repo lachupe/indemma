@@ -21,10 +21,10 @@ WORLD_KEPT = ("rule_settings.json",)
 WORLD_EMPTIED = ("features.json.gz", "features_hand.json", "massifs.json", "mouths_hand.json", "terrain_facts_hand.json", "map_lineage.json")
 VALE, HOLLOW = "the Made-up Vale", "the Made-up Hollow"
 HEIGHTS = "made-up-heights"
-CAVE, HOUSE = "space:made-up-hollow", "space:a-cosy-kitchen"
+CAVE, HOUSE, TREE = "space:made-up-hollow", "space:a-cosy-kitchen", "space:a-stand-of-oaks"
 LANE, FORD, END, RIVER_W, RIVER_M, RIVER_E, FIELD, OAKS, SLOPE, CRAG = ("900001", "900002", "900003", "900004", "900005", "900006", "900007", "900008",
                                                                        "900009", "900010")
-KITCHEN, LOFT, HALL, PASSAGE, PIT, TOR = "900011", "900012", "900013", "900014", "900015", "900016"
+KITCHEN, LOFT, HALL, PASSAGE, PIT, TOR, BRANCHES = "900011", "900012", "900013", "900014", "900015", "900016", "900017"
 BACK = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}
 
 ROOMS = {
@@ -36,8 +36,9 @@ ROOMS = {
     RIVER_E: ("A Slow River", VALE, "WATER", (2, -1, 0), "The river flows slowly east."),
     FIELD: ("A Grassy Field", VALE, "FIELD", (0, 1, 0), "Tall grass covers the field."),
     OAKS: ("A Stand of Oaks", VALE, "FOREST", (1, 1, 0), "Old oaks stand close together here."),
-    SLOPE: ("A Rocky Slope", VALE, "HILLS", (2, 1, 0), "The slope rises steeply to the north. A dark opening gapes in the rock."),
+    SLOPE: ("A Rocky Slope", VALE, "HILLS", (2, 1, 0), "A narrow trail winds up the slope to a crag in the east. A dark opening gapes in the rock to the north."),
     CRAG: ("A Bare Crag", VALE, "MOUNTAINS", (3, 1, 0), "Wind blows over the bare rock high above the slope."),
+    BRANCHES: ("In the Branches", VALE, "FOREST", (1, 1, 1), "High in the branches of the oldest oak a few planks make a floor."),
     TOR: ("A Flat Rock", VALE, "MOUNTAINS", (0, 2, 0), "The top of the rock is flat, and its sides fall away sheer."),
     KITCHEN: ("A Cosy Kitchen", VALE, "INDOORS", (3, 0, 0), "A wooden table and two chairs stand before the hearth. A ladder leads up."),
     LOFT: ("A Small Loft", VALE, "INDOORS", (3, 0, 1), "A narrow bed stands under the roof."),
@@ -49,13 +50,19 @@ WAYS = (
     (LANE, "east", FORD, {}), (FORD, "east", END, {}), (LANE, "north", FIELD, {}), (FIELD, "east", OAKS, {}), (OAKS, "east", SLOPE, {}),
     (END, "north", SLOPE, {}), (FORD, "south", RIVER_M, {}), (RIVER_W, "east", RIVER_M, {}), (RIVER_M, "east", RIVER_E, {}),
     (SLOPE, "up", CRAG, {}), (END, "east", KITCHEN, {"door": "door"}), (KITCHEN, "up", LOFT, {}), (SLOPE, "north", HALL, {}),
-    (HALL, "north", PASSAGE, {}), (PASSAGE, "down", PIT, {}), (FIELD, "north", TOR, {}),
+    (HALL, "north", PASSAGE, {}), (PASSAGE, "down", PIT, {}), (FIELD, "north", TOR, {}), (OAKS, "up", BRANCHES, {}),
 )
-INSIDE = {KITCHEN: HOUSE, LOFT: HOUSE, HALL: CAVE, PASSAGE: CAVE, PIT: CAVE}
+INSIDE = {KITCHEN: HOUSE, LOFT: HOUSE, HALL: CAVE, PASSAGE: CAVE, PIT: CAVE, OAKS: TREE, BRANCHES: TREE}
 SPACES = {
-    HOUSE: {"family": "house", "kind": "house", "icon": "house", "front": (END, "east"), "display": "miniature", "name": "A Cosy Kitchen", "number": 1},
-    CAVE: {"family": "cave", "kind": "cave", "icon": "cave", "front": (SLOPE, "north"), "display": "instance", "name": "A Dark Cave", "number": 2},
+    HOUSE: {"family": "house", "kind": "house", "icon": "house", "front": (END, "east"), "display": "miniature", "name": "A Cosy Kitchen", "number": 1,
+            "rule_id": "S-7", "sky": "roofed", "footprint": False},
+    CAVE: {"family": "cave", "kind": "cave", "icon": "cave", "front": (SLOPE, "north"), "display": "instance", "name": "A Dark Cave", "number": 2,
+           "rule_id": "S-8", "sky": "underground", "footprint": False},
+    TREE: {"family": "perch", "kind": "path", "icon": "path", "front": (FIELD, "east"), "display": "miniature", "name": "A Stand of Oaks", "number": 3,
+           "rule_id": "S-9", "sky": "open", "footprint": True},
 }
+OUT = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
+FACING = {"north": 180, "south": 0, "east": 270, "west": 90}
 CHAMBERS = (HALL, PIT)
 BOX = {"west": -14, "east": 17, "south": -13, "north": 14, "ground_texels_per_room": 2}
 ARDA_SIDE = 400
@@ -74,8 +81,9 @@ class World:
     def edited(self):
         """The map after one edit: a room moved, an exit given a door, a room gone."""
         rooms = dict(self.rooms)
-        name, area, terrain, (x, y, z), words = rooms[OAKS]
-        rooms[OAKS] = (name, area, terrain, (x, y + 1, z), words)
+        for room in (OAKS, BRANCHES):
+            name, area, terrain, (x, y, z), words = rooms[room]
+            rooms[room] = (name, area, terrain, (x, y + 1, z), words)
         del rooms[PIT]
         ways = [(a, d, b, {"door": "gate"} if (a, b) == (LANE, FIELD) else more) for a, d, b, more in self.ways if PIT not in (a, b)]
         return World(rooms, ways)
@@ -113,30 +121,48 @@ def bases(world):
     return out
 
 
+def portals(world, row, rooms):
+    """The ways into a space of `rooms`: its front, and every other way from the world, each a door."""
+    out = []
+    for a, d, b, _more in world.ways:
+        for room, side, far in ((a, d, b), (b, BACK[d], a)):
+            if far not in rooms or room in rooms or side not in OUT:
+                continue
+            (x, y, _z), (dx, dy) = world.rooms[room][3], OUT[side]
+            front = (room, side) == row["front"]
+            off = 0.5 if not front else 1.0 if row["footprint"] else 0.281
+            out.append({"at": [x + dx * off, y + dy * off], "by": "front" if front else "plain", "cells": [], "dir": side, "facing": FACING[side],
+                        "display": row["display"] if front else "plain", "front": front, "icon": row["icon"] if front else "", "key": "%s %s" % (room, side),
+                        "look": ("model" if row["family"] == "cave" else "window") if front else "door", "room": room,
+                        "size": ([1, 1] if row["footprint"] else [0.438, 0.438]) if front else [0, 0], "storey": 0, "to": far})
+    return sorted(out, key=lambda portal: not portal["front"])
+
+
 def found(world):
-    """The found layer of the made-up map: its two local spaces, the bake's section and the rooms' sky and masonry; the stamps are set by stamp()."""
-    spaces, baked, base = {}, {}, bases(world)
+    """The found layer of the made-up map: its local spaces, the bake's section and the rooms' sky and masonry; the stamps are set by stamp()."""
+    spaces, baked, base, realised, levels = {}, {}, bases(world), {}, {}
     for space, row in SPACES.items():
         rooms = [room for room, held in INSIDE.items() if held == space and room in world.rooms]
         a, side = row["front"]
-        x, y, _z = world.rooms[a][3]
-        dx, dy = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}[side]
-        dug = row["family"] == "cave"
+        x, y, _z = base[space]
+        dug, open_air = row["family"] == "cave", row["family"] == "perch"
         spaces[space] = {"dark": False, "depth": 1, "evidence": "made up", "family": row["family"], "flags": [], "frame": {"base": base[space]},
                          "front": "%s %s" % (key(a), side), "icon": row["icon"], "kind": row["kind"], "name": row["name"], "name_by": "its entrance",
-                         "notes": [], "number": row["number"], "open": False, "origin": "rule", "parent": "", "rooms": [key(room) for room in rooms],
-                         "rule": row["family"], "rule_id": "S-8" if dug else "S-7", "rules": [row["family"]],
-                         "skies": {"open": 0, "roofed": 0 if dug else len(rooms), "underground": len(rooms) if dug else 0}}
-        far = next(b for r, d, b, _more in world.ways if (r, d) == (a, side))
-        baked[space] = {"display": row["display"], "family": row["family"], "floor_by": "room", "footprint": [], "front": "%s %s" % (a, side), "front_room": a,
-                        "origin": "rule", "rooms": rooms, "rule": row["family"], "portals": [
-                            {"at": [x + dx * 0.281, y + dy * 0.281], "by": "front", "cells": [], "dir": side, "display": row["display"], "facing": 270 if dx else 180,
-                             "front": True, "icon": row["icon"], "key": "%s %s" % (a, side), "look": "model" if dug else "window", "room": a,
-                             "size": [0.438, 0.438], "storey": 0, "to": far}]}
+                         "notes": [], "number": row["number"], "open": open_air, "origin": "rule", "parent": "", "rooms": [key(room) for room in rooms],
+                         "rule": row["family"], "rule_id": row["rule_id"], "rules": [row["family"]],
+                         "skies": {name: len(rooms) if name == row["sky"] else 0 for name in ("open", "roofed", "underground")}}
+        baked[space] = {"display": row["display"], "family": row["family"], "floor_by": "cells" if row["footprint"] else "room",
+                        "footprint": [[x, y, 0]] if row["footprint"] else [], "front": "%s %s" % (a, side), "front_room": a, "origin": "rule", "rooms": rooms,
+                        "rule": row["family"], "portals": portals(world, row, rooms)}
+        if row["footprint"]:
+            baked[space].update(own_ground=False, room_cells=[[x, y, 0]])
+            for at, room in enumerate(rooms):
+                realised[room] = [x - 0.5 + at / len(rooms), y - 0.5, 1 / len(rooms), 1, 0]
+                levels[room] = {"lift": 2.3 * at, "space": space, "storey": 0}
     dug = [room for room, space in INSIDE.items() if space == CAVE and room in world.rooms]
     return {"schema": 4, "world": "mume", "found": {"format": 1, "steps": "1-5", "tool": 1}, "held": {}, "retired": [], "rooms": {}, "spaces": spaces,
-            "bake": {"schema": 1, "aloft": [], "held": len(INSIDE), "land_rooms": {}, "levels": {}, "map": "map", "paths": {}, "positions": {},
-                     "realised": {}, "rects": {}, "rooms": len(world.rooms), "spaces": baked, "streets": {}},
+            "bake": {"schema": 1, "aloft": [], "held": len(INSIDE), "land_rooms": {}, "levels": levels, "map": "map", "paths": {}, "positions": {},
+                     "realised": realised, "rects": {}, "rooms": len(world.rooms), "spaces": baked, "streets": {}},
             "facts": {"aloft": [], "chamber": [key(room) for room in CHAMBERS if room in world.rooms], "maze": [],
                       "masonry": {key(room): {"cut_kit": "", "drawer": "shell", "finish": "natural", "hewn": False, "masonry": "natural"} for room in dug},
                       "sky": {key(room): "underground" for room in dug}}}
@@ -185,13 +211,28 @@ def areas():
 def relief(world):
     """The relief reading of the made-up heights: how high each of its rooms stands, and the field below as its ring."""
     rows = {}
-    for room, height in ((SLOPE, 24.0), (CRAG, 34.0)):
+    for room, height in ((SLOPE, 24.0), (CRAG, 42.0)):
         name, _area, terrain, (x, y, _z), _words = world.rooms[room]
-        rows[key(room)] = {"name": name, "at": [x, y], "terrain": terrain, "height": height, "zone": {"floor": 18.0, "summit": 40.0}}
+        rows[key(room)] = {"name": name, "at": [x, y], "terrain": terrain, "height": height, "zone": {"floor": 18.0, "summit": 48.0}}
     name, _area, _terrain, (x, y, _z), _words = world.rooms[FIELD]
     return {"schema": 2, "draft": False, "generated_by": "made up", "area": HEIGHTS, "with": [], "inputs": {}, "rooms": rows,
-            "ring": [{"room": key(FIELD), "name": name, "at": [x, y], "height": 20.0}], "climbs": [],
-            "cues": [{"room": key(CRAG), "dir": "n", "kind": "high", "at": [3, 2], "height": 40.0}]}
+            "ring": [{"room": key(FIELD), "name": name, "at": [x, y], "height": 20.0}],
+            "climbs": [{"upper": key(CRAG), "lower": key(SLOPE)}],
+            "cues": [{"room": key(CRAG), "dir": "n", "kind": "high", "at": [3, 2], "height": 48.0}]}
+
+
+def bands():
+    """The checks' table with no count of today's world: a total held against the last landed one has nothing to be held against here."""
+    doc = read_json(os.path.join(PROJECT, "data/count_bands.json"))
+    for row in doc["counting"].values():
+        if row["basis"] == "landed":
+            row.update(base=0, warn=0, fail=None)
+    return doc
+
+
+def heights():
+    return {"schema": 1, "statements": [{"id": "HS.1", "kind": "above", "rooms": [CRAG, SLOPE], "by_at_least": 10.0, "storey": False, "reason": "made up",
+                                         "author": "made up", "made": "2026-12-22", "request": "made up"}]}
 
 
 def massifs():
@@ -286,6 +327,8 @@ def make(root):
     write_json(os.path.join(root, "data/world/bake.json"), recipe())
     write_json(os.path.join(root, "data/world/pandora_areas.json"), areas())
     write_json(os.path.join(root, "data/overlays/massifs.json"), massifs())
+    write_json(os.path.join(root, "data/overlays/heights_hand.json"), heights())
+    write_json(os.path.join(root, "data/count_bands.json"), bands())
     write_json(os.path.join(root, "data/world_overlay.json"), emptied(read_json(os.path.join(PROJECT, "data/world_overlay.json"))))
     store = os.path.join(os.path.dirname(root), "store")
     write_arda(os.path.join(store, "arda"))
