@@ -1,21 +1,22 @@
 ---
 id: "FEAT.734"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "a804f28d-134f-5392-b6d0-40084d737db1"
+owner: "unassigned"
 verification: {"test": "A peak hour exits 3 and proposes something else; off-peak exits 0"}
 topic_plan: "self"
 fast_check: "test_deepseek_price.py"
 deep_check: "tools/deepseek_price.py against the official page"
-stage: "handed-over"
-branch: "feat/deepseek-price"
-worktree: "mume3d-deepseek-price"
-assignment: {"session": "a804f28d-134f-5392-b6d0-40084d737db1", "name": "a804f28d-134f-5392-b6d0-40084d737db1", "machine": "archalpha", "worktree": "mume3d-deepseek-price", "branch": "feat/deepseek-price", "started": "2026-12-22T17:18:30Z"}
 implementers: ["a804f28d-134f-5392-b6d0-40084d737db1"]
-review: {"reviewer": "indemma-reviewer (opus)", "day": "2026-12-22", "sha": "ad034d83a35d", "verdict": "land", "check": ["test_deepseek_price.py"], "source": "review report: peak refusal, page parsing and daily stamp confirmed", "topic": {}, "recorded_by": "a804f28d-134f-5392-b6d0-40084d737db1"}
+landed: "bdf446e38117 2026-12-22"
+landed_work: "ad034d83a35d"
+review: {"reviewer": "indemma-reviewer (opus)", "day": "2026-12-22", "sha": "ad034d83a35d", "verdict": "land", "check": ["test_deepseek_price.py"], "source": "review report: peak refusal, page parsing and daily stamp confirmed", "topic": {}, "recorded_by": "a804f28d-134f-5392-b6d0-40084d737db1", "landed": "bdf446e38117 2026-12-22"}
+proven: "c04a427d26ac 2026-12-22 test_deepseek_price.py"
+proof_landing: "bdf446e38117 2026-12-22"
+closed: "2026-12-22"
 ---
 
 # FEAT.734 — DeepSeek runs check the peak price first and propose something else

@@ -1,21 +1,20 @@
 ---
 id: "FIX.1429"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Scripts"
+owner: "unassigned"
 verification: {"test": "no script that names a User-Agent holds an email address"}
 topic_plan: "self"
 fast_check: "tests/test_tools_conventions.py"
 deep_check: "none: one string changed, no other code reads it"
-stage: "handed-over"
-branch: "fix/1429-client-name-1222@ff8580cf45774c29ae2ae82d4bc576d3379f7602"
-worktree: "fix-1429-client-name"
-assignment: {"session": "72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "name": "Scripts", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1429-client-name", "branch": "fix/1429-client-name-1222@ff8580cf45774c29ae2ae82d4bc576d3379f7602", "started": "2026-12-22T08:36:26Z"}
 implementers: ["72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "Scripts", "Tools sweep laptop"]
-review: {"reviewer": "fresh indemma-reviewer agent a7e034ce28f1ebe59", "model": "opus", "day": "2026-12-22", "sha": "ff8580cf4577", "verdict": "land", "check": ["test_tools_conventions.py"], "source": "side-session note FIX.1429-review-2026-12-22.md; its condition: gate green, and test_import_item_stats.py green in a separate run on the same commit", "topic": {}, "recorded_by": "72ac41ca-b99c-4a1e-ab1d-e227e0e85303"}
+landed: "ff8580cf4577 2026-12-22"
+landed_work: "ff8580cf4577"
+review: {"reviewer": "fresh indemma-reviewer agent a7e034ce28f1ebe59", "model": "opus", "day": "2026-12-22", "sha": "ff8580cf4577", "verdict": "land", "check": ["test_tools_conventions.py"], "source": "side-session note FIX.1429-review-2026-12-22.md; its condition: gate green, and test_import_item_stats.py green in a separate run on the same commit", "topic": {}, "recorded_by": "72ac41ca-b99c-4a1e-ab1d-e227e0e85303", "landed": "ff8580cf4577 2026-12-22"}
+closed: "2026-12-22"
 ---
 
 # FIX.1429 — Check whether a wiki or MumeDB importer sends a personal email address as its client name

@@ -1,22 +1,21 @@
 ---
 id: "FEAT.712"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Graphics"
+owner: "unassigned"
 verification: {"visual": "The user picks the light from before and after pictures of five places"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "lighting_smoke"
 deep_check: "Five places by day, dusk and night on Forward+ and Mobile"
-review: {"reviewer": "Daylight review 2026-12-22", "model": "opus", "day": "2026-12-22", "sha": "65604dfe61", "verdict": "land", "check": ["lighting_smoke"], "remaining": "Not looked at after the fix: dusk ramp, cloud at noon, prop shadows on rock while crossing a mouth.", "source": "<storage>/topics/light712/review-half.md; last look: test-only change, equivalent", "topic": {}, "recorded_by": "20fc4e28-ddee-4260-b159-8c08b483f308"}
 implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics", "Graphics review"]
-stage: "handed-over"
-branch: "feat/daylight-half-712@65604dfe61"
-worktree: "mume3d-daylight712"
-stage_note: "Gate 10 of 10 on 65604dfe61, reviewed on the same SHA. The world seen from a house: FIX.1485. A house's stale sky: FIX.1488."
-assignment: {"session": "20fc4e28-ddee-4260-b159-8c08b483f308", "name": "Graphics", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-daylight712", "branch": "feat/daylight-half-712@65604dfe61", "started": "2026-12-22T09:35:41Z"}
+landed: "e7f8ece94e0f 2026-12-22"
+landed_work: "65604dfe613f"
+review: {"reviewer": "Daylight review 2026-12-22", "model": "opus", "day": "2026-12-22", "sha": "65604dfe61", "verdict": "land", "check": ["lighting_smoke"], "remaining": "Not looked at after the fix: dusk ramp, cloud at noon, prop shadows on rock while crossing a mouth.", "source": "<storage>/topics/light712/review-half.md; last look: test-only change, equivalent", "topic": {}, "recorded_by": "20fc4e28-ddee-4260-b159-8c08b483f308", "landed": "e7f8ece94e0f 2026-12-22"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Not looked at after the fix: dusk ramp, cloud at noon, prop shadows on rock while crossing a mouth."
 ---
 
 # FEAT.712 — Daylight uses its full brightness range: sun, fill, land and water recalibrated together, judged from five places

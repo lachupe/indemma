@@ -1,22 +1,20 @@
 ---
 id: "FIX.1422"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Game UX/UI"
+owner: "unassigned"
 verification: {"scenario": "On a steady run a wheel notch stays on screen and the resting zoom is unchanged after stopping; one step every 2 s does not move the camera in and out"}
 topic_plan: "self"
 fast_check: "tests/travel_zoom_smoke.gd"
 deep_check: "tests/third_person_camera_smoke.gd"
-stage: "handed-over"
-branch: "fix/camera-move-1222@0df31b5993ec2fc4f0daba67a6bcfe81c5679b1b"
-worktree: "mume3d-camera1222"
-stage_note: "Two reviews, the second LAND after tests (<storage>/topics/ux-review-1221/review-1422b.md); after it only tests/map_smoke.gd changed (waits for the room a teleport ends in). 12 smokes green: 6 on 9bd798b4a6, map, hud, view_modes, first_person, architecture on this commit. camera_edge_smoke (tier parked) is red with the same two checks and numbers on a branch without these changes. No landing gate (night order). No bake."
-assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-camera1222", "branch": "fix/camera-move-1222@0df31b5993ec2fc4f0daba67a6bcfe81c5679b1b", "started": "2026-12-22T07:12:05Z"}
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI"]
-review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "0df31b5993ec", "verdict": "land", "check": ["travel_zoom_smoke"], "source": "side-session notes, review-six-tips-1222.md, 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
+landed: "9bd798b4a69c 2026-12-22"
+landed_work: "0df31b5993ec"
+review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "0df31b5993ec", "verdict": "land", "check": ["travel_zoom_smoke"], "source": "side-session notes, review-six-tips-1222.md, 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "landed": "9bd798b4a69c 2026-12-22"}
+closed: "2026-12-22"
 ---
 
 # FIX.1422 — Camera on the move: the wheel is undone while you run and spoils your resting zoom; a slow walk pumps in and out

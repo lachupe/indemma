@@ -1,22 +1,21 @@
 ---
 id: "PERF.176"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Shaders track"
+owner: "unassigned"
 verification: {"scenario": "A plant of each forbidden pattern turns the contract check red naming file, line and row"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "tools/facts.py check; tests/test_fact_owners.py"
 deep_check: "none: static rows; the release tour of PERF.18 catches what slips"
-review: {"reviewer": "fresh reviewer aee8a0e7 (Claude Opus, xhigh, clean context, not the builder)", "model": "opus", "day": "2026-12-22", "sha": "6d45eed82bf9", "verdict": "land", "check": ["test_fact_owners.py"], "measured": "new makers caught before landing: 0 of 22 plants before (no rows on main), 22 of 22 after; main and set-up checkouts with store packs: 0 red (466 rows); facts check 48 s, as main's", "source": "<storage>/topics/shaders-1221/176-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2"}
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
-stage: "handed-over"
-branch: "perf/176-forbid-rows-1222@6f7f8e80c6"
-worktree: "mume3d-contracts-176"
-stage_note: "merged with prep/bake1300-1222 @ 5515a6d33a (coordinator's request): one Tree with the git-would-commit file list, read-once speed kept; anti_aliasing.gd a known copy of render.global_features (PERF.207). facts check 484 rows clean; test_fact_owners 35 passed/262 subtests; fresh reader's look LAND (<storage>/topics/shaders-1221/176-merge-look.md). For the no-bake package after the bake."
-assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-contracts-176", "branch": "perf/176-forbid-rows-1222@6f7f8e80c6", "started": "2026-12-22T06:57:11Z"}
+landed: "9c9ab8682a92 2026-12-22"
+landed_work: "6f7f8e80c692"
+review: {"reviewer": "fresh reviewer aee8a0e7 (Claude Opus, xhigh, clean context, not the builder)", "model": "opus", "day": "2026-12-22", "sha": "6d45eed82bf9", "verdict": "land", "check": ["test_fact_owners.py"], "measured": "new makers caught before landing: 0 of 22 plants before (no rows on main), 22 of 22 after; main and set-up checkouts with store packs: 0 red (466 rows); facts check 48 s, as main's", "source": "<storage>/topics/shaders-1221/176-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "landed": "9c9ab8682a92 2026-12-22"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 6d45eed82bf9) \u00b7 planned: scenario \u00b7 A plant of each forbidden pattern turns the contract check red naming file, line and row"
 ---
 
 # PERF.176 — Contracts keep shader compiles out of play: base materials only from MaterialLibrary, global pipeline features only from their owners

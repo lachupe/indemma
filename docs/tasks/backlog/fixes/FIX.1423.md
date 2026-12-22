@@ -1,21 +1,20 @@
 ---
 id: "FIX.1423"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Game UX/UI"
+owner: "unassigned"
 verification: {"scenario": "Settings \u203a Mouse & Controls: the text under Invert vertical look (Y) matches what the ticked setting does"}
 topic_plan: "self"
 fast_check: "tests/travel_zoom_smoke.gd"
 deep_check: "tests/third_person_camera_smoke.gd"
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI"]
-stage: "handed-over"
-branch: "fix/camera-move-1222@0df31b5993ec2fc4f0daba67a6bcfe81c5679b1b"
-worktree: "mume3d-camera1222"
-stage_note: "Two reviews, the second LAND after tests (<storage>/topics/ux-review-1221/review-1422b.md); after it only tests/map_smoke.gd changed (waits for the room a teleport ends in). 12 smokes green: 6 on 9bd798b4a6, map, hud, view_modes, first_person, architecture on this commit. camera_edge_smoke (tier parked) is red with the same two checks and numbers on a branch without these changes. No landing gate (night order). No bake."
-assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-camera1222", "branch": "fix/camera-move-1222@0df31b5993ec2fc4f0daba67a6bcfe81c5679b1b", "started": "2026-12-22T07:12:19Z"}
+landed: "af773c908ee1 2026-12-22"
+landed_work: "0df31b5993ec"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Settings \u203a Mouse & Controls: the text under Invert vertical look (Y) matches what the ticked setting does"
 ---
 
 # FIX.1423 — Settings: the help text of Invert vertical look (Y) describes the setting switched off

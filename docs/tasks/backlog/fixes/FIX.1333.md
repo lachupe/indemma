@@ -1,22 +1,20 @@
 ---
 id: "FIX.1333"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "C++ libraries review and sync"
+owner: "unassigned"
 verification: {"scenario": "indemma-libs readers and rules, fed the ticket's lines, give the result the acceptance names"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "the ticket's own test in indemma-libs"
 deep_check: "indemma-libs ctest, all suites"
 implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
-stage: "in-progress"
-branch: "fix/review-batch-1222"
-worktree: "mume3d-libs-batch"
-stage_note: "Batch of review findings, on FIX.1330"
-assignment: {"session": "650beea8-1922-568e-b4e9-39c31cd8a06e", "name": "C++ libraries review and sync", "machine": "archalpha", "worktree": "mume3d-libs-batch", "branch": "fix/review-batch-1222", "started": "2026-12-22T02:25:45Z"}
+landed: "d63f5da32b70 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 indemma-libs readers and rules, fed the ticket's lines, give the result the acceptance names"
 ---
 
 # FIX.1333 — A listing cut by MUME's pager is published as complete and its rest is dropped (equipment, stat)

@@ -1,21 +1,20 @@
 ---
 id: "FIX.1414"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Vegetation"
+owner: "unassigned"
 verification: {"visual": "Bushes and hedges in room 117063 are a muted green close to the trees, twigs brown, shapes unchanged"}
 topic_plan: "self"
 fast_check: "cover_plan_smoke checks that drawn leaves carry only neutral tones and the material the colour"
 deep_check: "graphics_settings_smoke, barrier_preload_smoke, gpu_readback_smoke and meshy_looks_smoke build the plants on each preset"
 implementers: ["Vegetation", "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24"]
-stage: "handed-over"
-branch: "fix/lime-bushes-1222@0fd216aff3"
-worktree: "mume3d-lime"
-stage_note: "Pictures seen and good; lands in the coordinator's no-bake package after the 13:00 bake"
-assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-lime", "branch": "fix/lime-bushes-1222@0fd216aff3", "started": "2026-12-22T08:14:55Z"}
+landed: "0fd216aff321 2026-12-22"
+landed_work: "0fd216aff321"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1414 — Bushes and hedges draw bright lime beside near-black trees: the drawn leaves carry a saturated green the room's muting never reaches

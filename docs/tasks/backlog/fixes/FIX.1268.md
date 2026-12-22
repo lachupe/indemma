@@ -1,24 +1,22 @@
 ---
 id: "FIX.1268"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "Game UX/UI"
+owner: "unassigned"
 verification: {"test": "Incoming and outgoing group tells appear in both the main log and communications group tab"}
 topic_plan: "self"
 fast_check: "Focused GDScript comms/group-tell routing smoke test"
 deep_check: "quick_gate.sh"
-landed: "4ffa6597089f 2026-12-19"
 requests: ["369f64885e955f6e9b420192bdb87190", "851f8fdb845ef97698936dbf56345700"]
-stage: "handed-over"
-branch: "fix/log-group-1222@7c984eceeaa71cf2b331872861912635c1ae1305"
-worktree: "mume3d-loggroup1222"
-stage_note: "Merged with main 4d94045b67, one owner LastTeller.first_copy(); merge reviewed LAND by a fresh reviewer (<storage>/topics/ux-review-1221/review-1440c.md); 15 smokes green on this commit, architecture_smoke among them; facts.py, layers.py, test_frame_scopes, test_fact_owners green. No landing gate (night order). No bake."
-assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-loggroup1222", "branch": "fix/log-group-1222@7c984eceeaa71cf2b331872861912635c1ae1305", "started": "2026-12-22T06:39:26Z"}
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "agy-ca702afd"]
-review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "7c984eceeaa7", "verdict": "land", "check": ["log_hookup_smoke", "wave4_text_core_smoke"], "source": "side-session notes, review-six-tips-1222.md, 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5"}
+landed: "329682fa9c20 2026-12-22"
+landed_work: "7c984eceeaa7"
+review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "7c984eceeaa7", "verdict": "land", "check": ["log_hookup_smoke", "wave4_text_core_smoke"], "source": "side-session notes, review-six-tips-1222.md, 2026-12-22", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "landed": "329682fa9c20 2026-12-22"}
+stage: "shots"
+stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera)"
 ---
 
 # FIX.1268 — Group tells do not appear in log or communications group tab

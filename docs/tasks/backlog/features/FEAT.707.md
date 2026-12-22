@@ -1,21 +1,21 @@
 ---
 id: "FEAT.707"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "MUME Testing"
+owner: "unassigned"
 worker_size: "medium"
 verification: {"scenario": "tools/play_server.py check passes with the real client against the stand-in and nobody present, and a look-only session on mume.org refuses name, login and commands", "live": "one login with the player attending in their own terminal is recorded; when they leave the record says so and only the way out passes"}
 topic_plan: "self"
 fast_check: "tests/test_play_server.py"
 deep_check: "tools/play_server.py check"
 implementers: ["MUME Testing", "Play server", "f7d77709-2335-5778-a06a-3cdd0d7d5def"]
-stage: "handed-over"
-branch: "feat/707-play-server"
-worktree: "mume3d-play707"
-assignment: {"session": "f7d77709-2335-5778-a06a-3cdd0d7d5def", "name": "MUME Testing", "machine": "archalpha", "worktree": "mume3d-play707", "branch": "feat/707-play-server", "started": "2026-12-21T21:25:08Z"}
+landed: "7ac2d86d2d69 2026-12-22"
+landed_work: "5f11c2decacd"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 tools/play_server.py check passes with the real client against the stand-in and nobody present, and a look-only session on mume.org refuses name, login and commands; live \u00b7 one login with the player attending in their own terminal is recorded; when they leave the record says so and only the way out passes"
 ---
 
 # FEAT.707 — Play test server: test the game, the interface and the talk with MUME without the user

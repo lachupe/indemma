@@ -1,22 +1,21 @@
 ---
 id: "PERF.167"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Claude fixer PERF.167"
+owner: "unassigned"
 verification: {"measurement": "The heap with every switch on falls by about 560 MB, every room answers the same and room building is not slower"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "room_tiles_smoke over prepared, changed and reconfigured facts"
 deep_check: "Heap before and after, one matched picture pair"
 worker_size: "medium"
 implementers: ["4b264ec4-43a0-4acb-ab21-a0cbe0678741", "Claude fixer PERF.167", "ed07d78a-8b54-41cf-815d-2f5246df9365", "worker-fixer-PERF.167-6924c485", "worker-fixer-PERF.167-afc257e3"]
-stage: "handed-over"
-branch: "perf/167-wall-facts-packed@312859c26b"
-worktree: "mume3d-wallfacts"
-stage_note: "Performance handed 312859c26b to the coordinator, no bake"
-assignment: {"session": "worker-fixer-PERF.167-afc257e3", "name": "Claude fixer PERF.167", "machine": "archalpha", "worktree": "mume3d-wallfacts", "branch": "perf/167-wall-facts-packed@312859c26b", "started": "2026-12-22T08:05:02Z"}
+landed: "ada369779c0f 2026-12-22"
+landed_work: "312859c26b63"
+stage: "live"
+stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 The heap with every switch on falls by about 560 MB, every room answers the same and room building is not slower"
 ---
 
 # PERF.167 — The wall facts of every room as shared records and packed columns (ADR world store, step 1)

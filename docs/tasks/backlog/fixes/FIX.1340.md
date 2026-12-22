@@ -1,21 +1,21 @@
 ---
 id: "FIX.1340"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "MUME Testing"
+owner: "unassigned"
 verification: {"scenario": "a headless client that reads models on demand finishes its start and logs in (tools/play_server.py check)"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "room_tiles_smoke"
 deep_check: "tools/play_server.py check"
 implementers: ["MUME Testing", "Play server", "f7d77709-2335-5778-a06a-3cdd0d7d5def"]
-stage: "handed-over"
-branch: "feat/707-play-server"
-worktree: "mume3d-play707"
-assignment: {"session": "f7d77709-2335-5778-a06a-3cdd0d7d5def", "name": "MUME Testing", "machine": "archalpha", "worktree": "mume3d-play707", "branch": "feat/707-play-server", "started": "2026-12-21T21:25:09Z"}
+landed: "e2b7f269a862 2026-12-22"
+landed_work: "5f11c2decacd"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 a headless client that reads models on demand finishes its start and logs in (tools/play_server.py check)"
 ---
 
 # FIX.1340 — A start whose models are read on demand never ends: the room fill waits for a models step that was skipped, and Log in stays refused

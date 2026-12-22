@@ -1,21 +1,20 @@
 ---
 id: "PERF.178"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Vegetation"
+owner: "unassigned"
 verification: {"measurement": "pending"}
 topic_plan: "self"
 fast_check: "tests/distance_dial_smoke.gd"
 deep_check: "tests/filler_dial_smoke.gd and tests/graphics_settings_smoke.gd"
 implementers: ["Vegetation", "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24"]
-stage: "handed-over"
-branch: "perf/dial-lod-1222@2613c95e80"
-worktree: "mume3d-diallod"
-stage_note: "Measured, 22 % less GPU time at zoom 300 in the Old Forest; lands in the coordinator's no-bake package after the 13:00 bake"
-assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-diallod", "branch": "perf/dial-lod-1222@2613c95e80", "started": "2026-12-22T08:14:58Z"}
+landed: "9f4fe07c0b21 2026-12-22"
+landed_work: "2613c95e8008"
+stage: "live"
+stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 pending"
 ---
 
 # PERF.178 — The detail level of dialled plants follows the size the distance dial draws them at: Godot takes a tree shrunk to 0.35 for a full-sized one and keeps up to three times too much detail
