@@ -217,3 +217,7 @@ are step-level inside (see above).
 ## Independent review
 
 Reviewer: Claude (indemma-reviewer), 2026-12-17. Judged SHA: ff1f9bcbab. That is older than what landed: the landed commit 9305a8a0dd was made on top of it. Verdict: LAND, after two rounds with HOLD. A fresh Opus review of the later branch at 9305a8a0dd says "PASS WITH NITS (nit fixed)" (status board, message d99912a1913f, 2026-12-19). Original: <storage>/reviews/claude/perf-146-piece-views.md.
+
+## Found 2026-12-21: three steps still follow the whole file
+
+The rows layout_rooms (3l), edge_land (6e) and layout (8) of bake/folders.json still name data/props/imported_pieces.json whole. A whole-file name counts beside the parts a run recorded, so any change of the file still wakes these three. PERF.173 takes the names out, together with the same adapter for the prop rules.
