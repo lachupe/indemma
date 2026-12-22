@@ -10,12 +10,13 @@ verification: {"measurement": "The blades: line of a cold step 5 is under 60 s w
 topic_plan: "self"
 fast_check: "test_land_mask: no needle or pit made, held points and bounds kept, only the changed points and those beside them looked at"
 deep_check: "Step 5 of the next bake that computes its blade bands: the same land files, the blades: line in seconds"
-implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake", "mume-18"]
 stage: "handed-over"
 branch: "perf/bake-slow-spots-1221@8a419f706a85dd708e3d1129546982312882c46a"
 worktree: "mume3d-bakeslow"
 stage_note: "Gate passed, reviewed (LAND). Contains perf/bake-pool-memory-1221. Needs a bake: steps 5 and 7 run once, the same bytes are expected."
 assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/bake-slow-spots-1221@8a419f706a85dd708e3d1129546982312882c46a", "started": "2026-12-21T23:54:50Z"}
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake", "mume-18"]
+review: {"reviewer": "a fresh review agent (REVIEW-165-166, REVIEW-1401)", "day": "2026-12-22", "sha": "8a419f706a", "verdict": "land", "check": ["test_land_mask.py"], "measured": "one blade band of the land: 64.5 s before, 2.4 s after, the same land byte for byte", "remaining": "the seconds of the blade pass in the next cold land bake (299 to 341 s before)", "source": "<storage>/bake-review-1221/checks/review/REVIEW-165-166.md, and REVIEW-1401.md for the last commit", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1"}
 ---
 
 # PERF.166 — Land written through a mask scans the whole band for a handful of points: 5 minutes of every land bake
@@ -61,3 +62,15 @@ It found that no test noticed a wrong offset of a bound or a missing ceiling; th
 
 The module is in the code key of the land steps, so steps 5 and 7 run once more: it belongs in a package that bakes the land anyway. In a package without
 another change of the land the land files must come out equal byte for byte.
+
+## Independent review 2026-12-22 · 8a419f706a · a fresh review agent (REVIEW-165-166, REVIEW-1401)
+
+- reviewer: a fresh review agent (REVIEW-165-166, REVIEW-1401)
+- day: 2026-12-22
+- sha: 8a419f706a
+- verdict: land
+- check: test_land_mask.py
+- measured: one blade band of the land: 64.5 s before, 2.4 s after, the same land byte for byte
+- remaining: the seconds of the blade pass in the next cold land bake (299 to 341 s before)
+- source: <storage>/bake-review-1221/checks/review/REVIEW-165-166.md, and REVIEW-1401.md for the last commit
+- recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
