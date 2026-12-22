@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request
+
+The user in play, 2026-12-22, version 0.3.0, at Tranquil Grassy Park (117087), verbatim: "This door north, size of the house both still broken" | Request | Room | Words | Picture | | --- | --- | --- | --- | | 68390e639d1fb94caf5f4d9c131aed4c | 117087 | This door north, size of the house both still broken | <keep>/finds/request-pictures/68390e639d1fb94caf5f4d9c131aed4c.webp | Capture rooms: 117087 Done when: the house north of 117087 has a believable size and its door sits in its front wall.
