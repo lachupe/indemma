@@ -11,11 +11,8 @@ var login_file: String = ""
 func _initialize() -> void:
 	call_deferred("run")
 
-func argument(name: String) -> String:
-	return HeadlessWorld.argument(name)
-
 func run() -> void:
-	login_file = argument("login-file")
+	login_file = HeadlessWorld.argument("login-file")
 	app = HeadlessWorld.open_world(self, "play_driver")
 	if app == null:
 		quit(2)
@@ -26,8 +23,8 @@ func run() -> void:
 	attach.own_client = true
 	attach.words["login"] = log_in
 	attach.developer_set(app.hud.menu.registry.developer)
-	if not await attach.dial(int(argument("play-port")), OS.get_environment(TOKEN_ENV)):
-		printerr("play_driver: no play server on port %s" % argument("play-port"))
+	if not await attach.dial(int(HeadlessWorld.argument("play-port")), OS.get_environment(TOKEN_ENV)):
+		printerr("play_driver: no play server on port %s" % HeadlessWorld.argument("play-port"))
 		quit(2)
 		return
 	var problem: String = ""

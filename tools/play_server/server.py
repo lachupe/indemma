@@ -10,12 +10,13 @@ import secrets
 import signal
 import time
 
+from bake.shared import paths
 from tools import play_story
 from tools.play_server import attendance, joined, stand_in, wire
 from tools.play_server.reactions import Reactions
 from tools.play_server.relay import Relay
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = paths.ROOT
 WORLDS = ("stand-in", "mume")
 JOINED = "joined"
 IDLE_S = 1800
