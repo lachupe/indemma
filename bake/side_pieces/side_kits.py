@@ -342,7 +342,7 @@ def record(world, e):
                     "family": str(f.get("family") or ""), "pack": str(f.get("pack") or "")}
         if f.get("inner") or not e.get("b") and (e.get("owned_by") or {}).get("room") not in (None, e.get("a")):
             faces[k]["inner"] = True
-        for name in ("across", "battlement"):
+        for name in ("across", "battlement", "art"):
             if f.get(name):
                 faces[k][name] = f[name]
         if f.get("crest") in CRESTS:
@@ -658,14 +658,12 @@ def ways_hit(P, g, ps, ground, index, apart=None):
     return out
 
 
-WINDOW_PANELS = frozenset(("elven_house/wall", "elven_house_ruined/wall-window-empty"))
-
-
-def solid_under_rock(row, file, under_rock):
+def solid_panel(row, file, blind):
     """`file` (a kit's file under wallkits/, without the folder), or the solid wall panel of kit `row` (its `wall`) in place of a panel with a
-    window (WINDOW_PANELS) where the face looks into a room under the rock. A kit whose own wall has a window keeps it (none does)."""
+    window (wall_kits.windows()) where the face takes no window (`blind`): it looks into a room under the rock, or its room's words fill it
+    with art (KitFace's `art`). A kit whose own wall has a window keeps it (none does)."""
     solid = (row.get("files") or {}).get("wall", "")
-    if under_rock and file in WINDOW_PANELS and solid and solid not in WINDOW_PANELS:
+    if blind and file in wall_kits.windows() and solid and solid not in wall_kits.windows():
         return solid
     return file
 
@@ -680,7 +678,7 @@ def whole_file(file):
 def file_of(module, face, key, side, i):
     """The file a face's module is built of (RoomMaterials.dress_walls()): its walls' look's piece where it has one (dress_piece(): WallPieces), else
     its wall kit's piece where the kit stands in for the face's family (dress_in_kit(): a broken wall one of the kit's variants by the kit's share, else its
-    plain wall; a bare outer face the plain wall; under the rock never a window, solid_under_rock()), else the family's own module."""
+    plain wall; a bare outer face the plain wall; under the rock or behind art never a window, solid_panel()), else the family's own module."""
     piece = {DETAIL: "wall_detail", HALF: "wall_half"}.get(module, "wall")
     if face["look"][2]:
         return LOOK + face["look"][2] + "/" + piece
@@ -689,12 +687,12 @@ def file_of(module, face, key, side, i):
         files, variants = row.get("files") or {}, (row.get("variants") or {}).get("wall_detail") or []
         if face.get("bare") and "wall" in files:
             return wall_kits.kit_file(files["wall"])
-        under = bool(face.get("under_rock"))
+        blind = bool(face.get("under_rock") or face.get("art"))
         if piece == "wall_detail" and variants:
             keep = random.Random(sc.seed_of(key, side, "variant", i)).random() < float(row.get("share", 1.0))
-            return wall_kits.kit_file(solid_under_rock(row, variants[(sc.seed_of(key, side, "variants") + i) % len(variants)] if keep else files.get("wall", variants[0]), under))
+            return wall_kits.kit_file(solid_panel(row, variants[(sc.seed_of(key, side, "variants") + i) % len(variants)] if keep else files.get("wall", variants[0]), blind))
         if piece in files:
-            return wall_kits.kit_file(solid_under_rock(row, files[piece], under))
+            return wall_kits.kit_file(solid_panel(row, files[piece], blind))
     return own_module(module, face, key, side)
 
 

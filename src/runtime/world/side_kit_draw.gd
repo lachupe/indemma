@@ -5,7 +5,6 @@ const FADE_REACH: float = 48.0
 const EDGE_PREFIX: String = "Kit_"
 const EDGE_META: StringName = &"side_kit_edge"
 const FIELD: float = 0.92
-const PROUD: float = 0.46
 const INNER_FRONT: float = 0.44
 const GLASS_BACK: float = 0.15
 const MASKED_META: StringName = &"side_kit_masked"
@@ -518,7 +517,7 @@ static func frame_centre(layout: MapLayout, id: String, side: int, tile: Vector4
 	var rect := layout.rect_of(id)
 	var deep := (rect.size.x if side % 2 == 0 else rect.size.y) * Grid.SIZE * 0.5
 	var middle := RectIndex.stretch_middle(rect, side, RectIndex.side_span(rect, side))
-	return middle - Vector3(tile.z * SidePieces.TILE, 0, -tile.w * SidePieces.TILE) - RectIndex.side_normal(side) * (deep - PROUD)
+	return middle - Vector3(tile.z * SidePieces.TILE, 0, -tile.w * SidePieces.TILE) - RectIndex.side_normal(side) * (deep - HouseKitCrown.PROUD)
 
 static func panel_runs(spans: Array, seats: Array[Vector3], line: Vector3, bed: float, bases: Array[AABB], tiled := true) -> Array[Transform3D]:
 	var poses: Array[Transform3D] = []

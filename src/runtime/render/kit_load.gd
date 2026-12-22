@@ -640,6 +640,10 @@ static func stand_in_mesh(path: String) -> Mesh:
 	mesh.set_meta(STAND_IN, path)
 	return mesh
 
+static func stand_in_box(path: String) -> AABB:
+	var row: Array = _row_of(path)
+	return AABB(_vector(row[1]), _vector(row[2])) if not row.is_empty() else AABB()
+
 static func _row_mesh(path: String) -> Mesh:
 	var row: Array = _row_of(path)
 	if row.is_empty():

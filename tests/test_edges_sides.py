@@ -12,7 +12,7 @@ from bake.edges import doorway_openings, way_opening, way_sides  # noqa: E402
 from tests.test_door_local_parity import world_of  # noqa: E402
 
 KITS = {
-    "schema": 1, "roofed": {}, "varied_share": 0.5, "whole_files": "../whole/", "look_leaves": {},
+    "schema": 1, "roofed": {}, "varied_share": 0.5, "windows": {}, "solid_for_art": [], "whole_files": "../whole/", "look_leaves": {},
     "leaves": {"timber_gate": {"file": "shared/timber-leaf", "size": [1.5, 3.0, 0.25], "pair": True}},
     "kits": {
         "hall": {"base": "worked", "files": {"wall": "hall/wall", "gate": "hall/gate"},
