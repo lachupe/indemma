@@ -17,6 +17,7 @@ stage_note: "review of the merge 2026-12-22: three faults, fixed in d893412e0c; 
 assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-fixmeclient", "branch": "fix/client-bundle-mapedits-1222@d893412e0ceddbd725e1c543cb19a6c49703aa41", "started": "2026-12-22T09:45:57Z"}
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 review: {"reviewer": "client-bundle-review-4", "model": "opus", "day": "2026-12-22", "sha": "d893412e0ced", "verdict": "land", "check": ["lighting_smoke"], "remaining": "The user's yes to a picture at 101448", "source": "arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f"}
+requests: ["MAPEDIT.1257"]
 ---
 
 # FIX.1379 — The light the player carries is too weak under rock
