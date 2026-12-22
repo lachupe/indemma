@@ -46,7 +46,7 @@ from __future__ import annotations
 import math
 
 from bake.shared import exit_rule
-from bake.land import course_heights
+from bake.shared import course_heights
 from bake.sockets import bed_outline
 from bake.inputs.ditch_spec import BEARING, ditch_fault, ditch_sides
 from bake.shared.surface_math import rim_radius
