@@ -10,10 +10,7 @@ const PALETTE: Dictionary[String, String] = {
 	"green": "#93b77a", "red": "#d36b52", "yellow": "#dcb862", "blue": "#86a4c8",
 	"magenta": "#bd8fb3", "cyan": "#7fb4ad", "white": "#ece4d0", "orange": "#d88f4f",
 }
-const KIND_FORM: String = "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"
 const ATTENTION: Dictionary[String, int] = {"pulse": 2, "notice": 3}
-
-static var _kind_form: RegEx = null
 
 var engine: RefCounted
 var missing: String = ""
@@ -34,9 +31,13 @@ static func make_engine() -> RefCounted:
 	return ClassDB.instantiate(NATIVE_CLASS) as RefCounted
 
 static func is_kind_id(text: String) -> bool:
-	if _kind_form == null:
-		_kind_form = RegEx.create_from_string(KIND_FORM)
-	return _kind_form.search(text) != null
+	var parts: PackedStringArray = text.split(".")
+	if parts.size() < 2 or not (text[0] >= "a" and text[0] <= "z") or text != text.to_lower():
+		return false
+	for part: String in parts:
+		if part.is_empty() or not ("_" + part).is_valid_ascii_identifier():
+			return false
+	return true
 
 static func slots_of(pattern: String) -> Array[int]:
 	var found: Array[int] = []

@@ -28,8 +28,6 @@ func _init(user_root: String = "") -> void:
 
 static func ready_parsers() -> void:
 	LineFates.load_native()
-	ProtocolDecoder.known_names()
-	LineFates.is_kind_id("")
 
 static func valid(name: String) -> bool:
 	return not name.is_empty() and InputProfile.slug(name) == name and not (name[0] >= "0" and name[0] <= "9")

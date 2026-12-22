@@ -351,7 +351,7 @@ func place_rows() -> Dictionary[String, Array]:
 			{"line": "#audio nope", "bad": true}],
 		"slot": [{"line": "#slot 14 Wave=wave", "holds": func() -> bool: return press_cell("Wave") == ["wave"]},
 			{"line": "#slot 99 Look=look", "bad": true}],
-		"unslot": [{"line": "#unslot 14", "holds": func() -> bool: return app.hud.extra_buttons.entry_named("Wave").is_empty()}],
+		"unslot": [{"line": "#unslot 14", "holds": func() -> bool: return "Wave" not in app.hud.extra_buttons.cell_names()}],
 		"quick": [{"line": "#quick -pri 9 Smile=smile", "holds": func() -> bool: return press_quick("Smile") == ["smile"]},
 			{"line": "#quick Odd", "bad": true}],
 		"unquick": [{"line": "#unquick Smile", "holds": func() -> bool: return "Smile" not in app.hud.quick.labels()}],
@@ -399,7 +399,10 @@ func menu_asked() -> bool:
 
 func press_cell(label: String) -> Array[String]:
 	link.sent.clear()
-	(app.hud.extra_buttons.buttons[label] as Button).pressed.emit()
+	var place: int = app.hud.extra_buttons.place_named(label)
+	check(place >= 0, "%s stands in a cell: %s" % [label, app.hud.extra_buttons.cell_names()])
+	if place >= 0:
+		app.hud.extra_buttons.buttons[place].pressed.emit()
 	return link.sent.duplicate()
 
 func press_quick(label: String) -> Array[String]:

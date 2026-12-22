@@ -19,7 +19,6 @@
 		},
 		"runtime_edge_deciders": {},
 		"static_var": {
-			"res://src/runtime/session/protocol_decoder.gd": 1,
 			"res://tools/lib/house_lab_looks.gd": 6,
 			"res://tools/found_gd/edges/land_ask.gd": 3,
 			"res://tools/found_gd/rooms/place_people.gd": 4,
@@ -86,8 +85,7 @@
 			"res://src/runtime/hud/ui_theme.gd": 1,
 			"res://src/runtime/render/model_meshes.gd": 1,
 			"res://src/runtime/hud/config_tree.gd": 1,
-			"res://src/runtime/session/reactions.gd": 1,
-			"res://src/runtime/session/line_fates.gd": 1
+			"res://src/runtime/session/reactions.gd": 1
 		},
 		"thread_id": {},
 		"explorer_write": {},
@@ -644,7 +642,6 @@
 			"res://tools/band_body_probe.gd": "A measuring probe (native-bands, 2026-10-09): it times the band bodies on 1 to 3 workers with the main thread waiting for them on purpose; it ships nothing."
 		},
 		"static_var": {
-			"res://src/runtime/session/protocol_decoder.gd": "The known package names, made once a process from Protocol and data/protocol/protocol_vocab.json and read only after that (known_names()): each #event line of a rules file asks for them, on the main thread and in the file queue's job; ConfigTree.ready_parsers() makes them on the main thread before any job is queued.",
 			"res://tools/lib/house_lab_looks.gd": "Main-thread house lab material/atlas/kit mesh cache (FEAT.633 lab tool only).",
 			"res://src/runtime/rooms/land_holes.gd": "The marks' version (ADR 0247, FIX.879): a counter bumped on the main thread whenever a room view's way-down mark is set or dropped (mark(), forget()), so the land (WorldTerrain, the one owner of its cuts) gathers the window's marks again only then; the marks themselves live on the views (meta), the counter only says they changed. Main thread only, never reset.",
 			"res://tools/found_gd/edges/land_ask.gd": "The edge bake's land questions (FEAT edges without land): set by bake/steps/bake_edges.gd alone (asking(), stop()) before it builds the edge table, so the side rules deep in MapPresentation and SideWater record which land facts they read instead of reading the land; the game never sets it and its calls fall through to the land. One process, one thread (the edge step), reset by stop(). Goes with the edge step's Python rewrite.",
@@ -713,8 +710,7 @@
 			"res://src/runtime/hud/ui_theme.gd": "The theme files as read (FEAT.493: tokens.json, metrics.json, the palettes of data/ui/themes and user://themes): read once a process on the first ask, from the main thread, then only read; reload() reads them again. HudPalette, HudStyle's static builders, the minimap and the menu ask for palettes with no context to carry them.",
 			"res://src/runtime/render/model_meshes.gd": "PERF.3 S1: the one memo of meshes made of model files, main thread only: a mesh made of a stand-in kept until its file comes, the pairs old to new for the rooms' swap, and the tree kit each made prefix was made under (follow()).",
 			"res://src/runtime/hud/config_tree.gd": "The shipped system rules (data/config/system), read on first use by the main thread and never changed after: every layer list asks for them, and the files are the release's own.",
-			"res://src/runtime/session/reactions.gd": "The shipped reactions alone, laid once from the system rules for owners asked before a character's rules are laid; read only after, main thread.",
-			"res://src/runtime/session/line_fates.gd": "RegEx made once, on first use, read only after: the form of a kind id."
+			"res://src/runtime/session/reactions.gd": "The shipped reactions alone, laid once from the system rules for owners asked before a character's rules are laid; read only after, main thread."
 		},
 		"app_untyped": {
 			"res://tools/frame_cost_probe.gd": "Its app is a Node, as perf_probe.gd's (the probe loads the scene itself). "

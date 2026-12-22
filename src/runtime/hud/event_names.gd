@@ -21,7 +21,7 @@ const KIND_FIELDS: String = "$event.line, $event.kind, $event.level, $event.who 
 const NO_SENDS: String = "An #event rule for connected, disconnected or left runs client commands only: nothing is sent to MUME."
 
 static func is_known(name: String) -> bool:
-	return OWN.has(name) or LineFates.is_kind_id(name) or ProtocolDecoder.known_names().has(name)
+	return OWN.has(name) or LineFates.is_kind_id(name) or ProtocolDecoder.is_name(name)
 
 static func outside_play(name: String) -> bool:
 	return name in [CONNECTED, DISCONNECTED, LEFT]

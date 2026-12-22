@@ -175,7 +175,6 @@ var payload: Variant = null
 var drops: Dictionary[String, int] = {}
 ## Unknown name -> how many came; at most LinkLimits.UNKNOWN_NAMES_KEPT names, the rest under "(other)".
 var unknown_names: Dictionary[String, int] = {}
-static var _names: Dictionary[String, bool] = {}
 ## Kind -> when its last line was written (msec), and how many came since.
 var _said_at: Dictionary[String, int] = {}
 var _since: Dictionary[String, int] = {}
@@ -188,8 +187,6 @@ func knows(package: String) -> bool:
 
 ## Every known package name: Protocol's constants (not the subscriptions and wire words) and MMapper's table.
 static func known_names() -> Dictionary[String, bool]:
-	if not _names.is_empty():
-		return _names
 	var names: Dictionary[String, bool] = {}
 	var constants: Dictionary = (Protocol as Script).get_script_constant_map()
 	for constant: String in constants:
@@ -201,9 +198,14 @@ static func known_names() -> Dictionary[String, bool]:
 		for entry: Variant in (vocab as Dictionary)["packages"]:
 			if entry is Dictionary and (entry as Dictionary).get("name") is String:
 				names[(entry as Dictionary)["name"]] = true
-	names.make_read_only()
-	_names = names
 	return names
+
+static func is_name(package: String) -> bool:
+	var constants: Dictionary = (Protocol as Script).get_script_constant_map()
+	for constant: String in constants:
+		if constants[constant] is String and constants[constant] == package and not _is_wire_word(constant):
+			return true
+	return known_names().has(package)
 
 static func _is_wire_word(constant: String) -> bool:
 	for prefix: String in NOT_NAMES:
