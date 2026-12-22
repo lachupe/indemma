@@ -102,3 +102,7 @@ The user, 2026-12-22, asked "Can the Alt key hints land (FIX.1399)?" with the fo
 - check: key_hints_smoke
 - source: side-session notes, review-alt-hints-1222.md, 2026-12-22
 - recorded_by: f708b176-5c50-4943-8d0a-8f53ec85d8a5
+
+## Reviewed 2026-12-22
+
+LAND at 70be6af995 (fresh reviewer; key_hints_smoke proves it). Also merged into merge/client-1222, with two conflicts resolved there. To tell the user: hints may cover log lines older than the newest three and the large map; the log was empty in the pictures. The lower right has 11 icons, not 12. Low, left: the bubble of a control that leaves stays about 0.4 s; the frame cost was never measured.
