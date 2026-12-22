@@ -10,7 +10,7 @@ Writes <to>.glb, <to>_LOD1.glb, <to>_LOD2.glb ... The game draws every level of 
 - a level whose sheet shows another picture (a far card's) gets a place beside the full model's sheet, and its UVs move there,
 - a level file holds no pictures,
 - two-sided cards made for a one-sided material move apart by SIDE_GAP of the model's size, so the side the viewer sees covers the other,
-- a level's solid parts (alphaMode OPAQUE) are closed or have a back: the game draws those with back faces left out, whatever
+- a level's solid parts (every alphaMode but MASK) are closed or have a back: the game draws those with back faces left out, whatever
   the file's doubleSided says (Palette.shade()).
 
 It refuses what one material cannot draw. The full model is written again too: pack a model that is installed already into a
@@ -284,7 +284,7 @@ def part_sides(level, material):
 def solid_triangles(model):
     found = [np.empty((0, 3, 3))]
     for primitive in model.primitives():
-        if model.doc["materials"][primitive["material"]].get("alphaMode", "OPAQUE") == "OPAQUE":
+        if model.doc["materials"][primitive["material"]].get("alphaMode", "OPAQUE") != "MASK":
             points = model.read(primitive["attributes"]["POSITION"]).astype(np.float64)
             found.append(points[model.read(primitive["indices"]).reshape(-1, 3).astype(np.int64)])
     return np.concatenate(found)
