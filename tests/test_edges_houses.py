@@ -372,7 +372,7 @@ class AModelOffersADoorwayOnEveryExit(Made):
         stood(step, ["2", "3"], "2", {"room": "2", "dir": "west", "to": "1", "door": True})
         step.catalogue.rooms["3"]["exits"]["north"] = way(["1"])
         with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]), \
-                mock.patch.object(step.layout, "storey_of", lambda rid: int(rid == "3")):
+                mock.patch.object(step.layout, "authored_storey", lambda rid: int(rid == "3")):
             self.assertEqual(door_models.standing(step, "2")["model"], ONE_DOOR)
 
     def test_the_ground_storey_is_the_one_with_the_ways_out_and_not_a_cellar(self):
@@ -385,7 +385,7 @@ class AModelOffersADoorwayOnEveryExit(Made):
                 step.catalogue.rooms["4"]["fields"]["terrain"] = [sky]
                 stood(step, ["2", "3"], "2", front)
                 with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]), \
-                        mock.patch.object(step.layout, "storey_of", lambda rid: -int(rid == "3")):
+                        mock.patch.object(step.layout, "authored_storey", lambda rid: -int(rid == "3")):
                     ways = kit_house.exit_ways(step, ["2", "3"])
                     self.assertEqual(kit_house.ground_rooms(step, ["2", "3"], ways), ["2"])
                     found = door_models.standing(step, "2")

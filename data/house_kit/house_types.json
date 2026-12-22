@@ -2,21 +2,22 @@
  "schema": "house-types-1",
  "types": {
   "inn": ["inns?", "taverns?", "pubs?", "alehouses?", "taprooms?", "common room", "bar"],
-  "shop": ["shops?", "store", "bakery", "grocery", "clothery", "market hall", "mail office", "warehouse", "armou?ry"],
+  "shop": ["shops?", "store", "bakery", "grocery", "clothery", "market hall", "mail office"],
+  "store": ["warehouse", "armou?ry"],
   "smithy": ["smithy", "forge", "blacksmiths?", "metalworks", "workshop"],
   "mill": ["mills?", "windmills?", "watermills?"],
   "temple": ["temples?", "chapel", "shrine", "sanctuary"],
   "tower": ["towers?", "watchtower", "gatehouse", "guard ?post", "lighthouse"],
-  "barn": ["barns?", "stables?", "stalls?", "granary", "byre", "cattle shed", "hay storage", "pigsty", "chicken coop", "corral"],
+  "barn": ["barns?", "stables?", "stalls?", "granary", "byre", "cattle shed", "hay storage", "pigsty", "chicken coop"],
   "farmhouse": ["farm ?houses?", "farm", "homestead"],
-  "shed": ["sheds?", "lean-to", "wagon house", "boat ?house", "log preparation site"],
+  "shed": ["sheds?", "lean-to", "wagon house", "boat ?house", "log preparation site", "corral"],
   "hut": ["huts?", "shacks?", "shanty", "hovels?", "shelters?", "hideaway"],
   "cabin": ["cabins?", "lodge"],
   "cottage": ["cottages?"],
   "house": ["(?<!to )houses?", "homes?", "residence", "dwellings?", "abode", "mansion", "villa", "manor", "lodging", "building"],
   "barracks": ["barracks"]
  },
- "builds": {"inn": "farmhouse", "shop": "farmhouse", "smithy": "farmhouse", "mill": "farmhouse", "temple": "farmhouse", "house": "farmhouse", "barracks": "farmhouse"},
+ "builds": {"inn": "farmhouse", "shop": "farmhouse", "store": "barn", "smithy": "farmhouse", "mill": "farmhouse", "temple": "farmhouse", "house": "farmhouse", "barracks": "farmhouse"},
  "no_house_on": ["UNDERWATER", "TUNNEL", "CAVERN"],
  "apart": {
   "below": ["cellars?", "basements?", "crypts?", "graves?", "tombs?", "barrows?", "mortuary", "catacombs?", "caverns?", "caves?", "den", "dungeons?", "cistern", "pit", "^(?:under|beneath|below) the \\w+", "bottom of the \\w+"],
@@ -28,5 +29,11 @@
  "leads": ["inside", "within", "in", "on", "under", "beneath", "below", "among"],
  "stands_in": ["this", "you (?:have )?enter(?:ed)?(?: into)?", "you are (?:in|inside|standing in)", "you stand (?:in|inside)", "you find yourself (?:in|inside)", "inside", "within"],
  "tent": "tent(?:s|ed)?",
- "between": 4
+ "in_tent": "(?:inside|within|in|of) (?:the|this) tent",
+ "between": 4,
+ "decided": {
+  "mume:4483342": {"type": "barn", "room": "108509", "why": "Its name says only 'a simple building'. The text: 'only three walls to allow horses to easily enter from the west', bridles, saddles, a water trough."},
+  "mume:13975539": {"type": "farmhouse", "room": "120601", "why": "One building of two rooms, 'large barn' and 'expansive farmhouse'. The lived-in half decides: a fire, a kitchen and living quarters need a chimney and windows."},
+  "mume:5498344": {"type": "barracks", "room": "5094", "why": "Its name says only 'old stone building'. The text: rotten cots with rusted spears beside them, in a castle's yard."}
+ }
 }

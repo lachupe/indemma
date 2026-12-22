@@ -84,9 +84,10 @@ def exit_ways(w, rooms):
 
 
 def ground_rooms(w, rooms, ways):
-    out = [(w.sky.look_sky(to) != "open", w.layout.storey_of(room)) for room, _direction, to in ways if to in w.catalogue.rooms]
-    level = min(out)[1] if out else min((w.layout.storey_of(room) for room in rooms), default=0)
-    return [room for room in rooms if w.layout.storey_of(room) == level]
+    storey = w.layout.authored_storey
+    out = [(w.sky.look_sky(to) != "open", storey(room) != storey(to), storey(room)) for room, _direction, to in ways if to in w.catalogue.rooms]
+    level = min(out)[2] if out else min((storey(room) for room in rooms), default=0)
+    return [room for room in rooms if storey(room) == level]
 
 
 def cells_of(w, rooms):
@@ -118,7 +119,7 @@ def says(text, phrases):
 
 def told_by(w, rooms):
     texts = [words.room_words(w.catalogue, room) for room in rooms]
-    return house_type.type_of([(text["name"], text["description"]) for text in texts], named_ruin(w, rooms))
+    return house_type.type_of([(text["name"], text["description"]) for text in texts], named_ruin(w, rooms), [w.catalogue.keys.get(room, "") for room in rooms])
 
 
 def kind_of(w, rooms, looks, people=""):

@@ -98,11 +98,19 @@ def is_house(said, terrains):
 
 
 def in_a_tent(rooms):
-    tent = re.compile(r"\b%s\b" % table()["tent"])
-    return next((found[0] for name, description in rooms for text in (name.lower(), first_sentence(description)) if (found := tent.search(text))), "")
+    tent, within = (re.compile(r"\b%s\b" % table()[word]) for word in ("tent", "in_tent"))
+    return next((found[0] for name, description in rooms
+                 for pattern, text in ((tent, name.lower()), (tent, first_sentence(description)), (within, " ".join(description.lower().split())))
+                 if (found := pattern.search(text))), "")
 
 
-def type_of(rooms, ruined=False):
+def decided(keys):
+    return next((Said(table()["decided"][key]["type"], "decided", key) for key in keys if key in table()["decided"]), None)
+
+
+def type_of(rooms, ruined=False, keys=()):
+    if said := decided(keys):
+        return said
     if tent := in_a_tent(rooms):
         return Said(OPEN, "name" if any(tent in name.lower() for name, _ in rooms) else "description", tent)
     if ruined:
