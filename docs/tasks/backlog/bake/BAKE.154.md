@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "files a height window names in its kept piece, before and after, on the rehearsal map; and windows read back in step 5 of the next normal bake"}
+topic_plan: "self"
+fast_check: "tests/test_story_cache.py"
+deep_check: "rehearsal bake, comparison of the files opened with the files named, next normal bake"
 ---
 
 # BAKE.154 — Every kept height hangs on 1,087 files it does not use: the story cache sums all inputs of the bake to keep the sums of its arguments
@@ -56,7 +59,7 @@ Rides in a normal bake (ADR 0524); its step 5 log says how many windows were rea
 
 ## Handoff / resume
 
-Updated: 2026-12-22 07:05
+Updated: 2026-12-22 06:55
 Commit: branch perf/bake-154-handed-sums-1222 (on the candidate of the 13:00 bake)
 Implemented: one line in `bake/shared/story_cache.py` and its test
 Validation: open (quiet hour until 07:15)
