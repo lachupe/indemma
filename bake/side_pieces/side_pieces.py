@@ -1858,7 +1858,7 @@ def lower_beside(g, tallest, direction):
     return tallest[i], 0 if len(stood) == 2 else along * (1 if i else -1)
 
 
-def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0.0, 0.0), beside=None):
+def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0.0, 0.0), beside=None, span=None):
     if not face.get("covered"):
         return None
     if str(face.get("room", "")) in shell_rooms:
@@ -1870,9 +1870,11 @@ def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0
     kind = wall.split(":", 1)[1] if wall.startswith("course:") else ""
     spec = SPEC.get(kind)
     if spec:
-        width = float((face.get("window") or {}).get("width", 0.0))
+        half = float((face.get("window") or {}).get("width", 0.0)) / 2.0
+        lo, hi = span or (-half, half)
+        width = float(hi) - float(lo)
         return {"of": "course", "kind": kind, "mesh": spec[0], "piece": float(spec[1]), "colour": "%06x" % spec[6],
-                "stones": course_stones(kind, width, top, key or str(face.get("room", "")), f, beside)}
+                "stones": course_stones(kind, width, top, key or str(face.get("room", "")), f, beside, span)}
     return {"of": "leaf"}
 
 
@@ -1890,30 +1892,32 @@ def kit_across(rec, key, g, direction):
 COVER_ROLES = ("core", "hero", "cover")
 
 
-def tall_piece(g, width, beside):
+def tall_piece(g, width, beside, center=0.0):
     p, toward = beside
     half = width / 2.0
     rng = random.Random(seed_of(g.key, "tall"))
     tall = make(g, rng, p.kind, "core", half, 2.0 * p.wr, 0.0)
     tall.h = grown_height(p)
     tall.z = -p.blo * tall.h
-    tall.u = half + toward * max(0.0, tall.ar - half)
+    tall.u = center + toward * max(0.0, tall.ar - half)
     tall.x, tall.y = g.xy(tall.u, tall.v)
     return tall
 
 
-def course_stones(kind, width, top, key, f, beside=None):
+def course_stones(kind, width, top, key, f, beside=None, span=None):
     """FIX.1199: the pieces that continue course `kind` across a window `width` wide, laid by the course's own laying (lay_course(), a
     dry-stone wall's lay_stone_wall() and stack_walls() to `top`, the course's height beside the window) on a straight side through the window,
     so the cover is the same stones, sizes and tints as the course it closes. A course of growth or rock whose tallest piece `beside` the window
     (lower_beside(): the lower of the two sides') stands over that laying gets one more piece as wide, as high and as deep in the ground as
-    that one (tall_piece(), FIX.1517). Rows [mesh, variant, x, z, y, w, h, yaw, rgb] in the window's
-    frame: x along the side from its middle, z up from its floor, y across; w the footprint diameter, as the side tiles carry them."""
+    that one (tall_piece(), FIX.1517). Only with `span` (a concealed way's frame gap, covered_span(), FIX.1519) does the cover run across that
+    span and fill the slits its laying leaves. Rows [mesh, variant, x, z, y, w, h, yaw, rgb] in the window's frame: x along the side from its
+    middle, z up from its floor, y across; w the footprint diameter, as the side tiles carry them."""
     from bake.side_pieces import side_variants
     if width <= 0.3:
         return []
     half = width / 2.0
-    g = Geo("%s#cover:%s" % (key, f), (-half, 0.0), (half, 0.0), (0.0, 1.0), -ENCLOSURE_BAND / 2.0, ENCLOSURE_BAND / 2.0,
+    left, right = (-half, half) if span is None else (float(span[0]), float(span[1]))
+    g = Geo("%s#cover:%s" % (key, f), (left, 0.0), (right, 0.0), (0.0, 1.0), -ENCLOSURE_BAND / 2.0, ENCLOSURE_BAND / 2.0,
             sc.run_course(key, 1, ENCLOSURE_BAND))
     rng = random.Random(seed_of(g.key))
     tall = top if top and top > 0.0 else None
@@ -1922,12 +1926,59 @@ def course_stones(kind, width, top, key, f, beside=None):
     else:
         ps = lay_course(g, rng, kind, 0.0, width)
     ps = [p for p in ps if p.role in COVER_ROLES and p.h > 0.0]
+    if span is not None:
+        spans = [(p.u - p.ar, p.u + p.ar) for p in ps]
+        for a, b in gap_rule.gaps(spans, 0.0, width):
+            if b - a < 0.005:
+                continue
+            wm = SPEC.get(kind, SPEC[DEFAULT_KIND])[1]
+            n = max(1, int(math.ceil((b - a) / max(wm, 0.5))))
+            step = (b - a) / n
+            for i in range(n):
+                uc = a + step * (i + 0.5)
+                q = make(g, rng, kind, "cover", uc, step + 0.06, line(g, kind, uc))
+                if ps:
+                    q.h = min(q.h, max(p.h for p in ps))
+                ps.append(rubble_of(rng, q) if kind == "ruined_wall" else q)
     if beside and natural(kind):
-        tall = tall_piece(g, width, beside)
+        tall = tall_piece(g, width, beside, -left)
         if tall.z + tall.h > max((p.z + p.h for p in ps), default=0.0):
             ps.append(tall)
     return [[p.mesh, int(side_variants.choose(p.mesh, p.kind, key, p.x, p.y, False)[0]), round(p.x, 3), round(p.z, 3),
              round(p.y, 3), round(2.0 * p.wr, 3), round(p.h, 3), round(p.yaw - g.dir, 4), "%06x" % int(p.tint)] for p in ps]
+
+
+def covered_span(row, face, own_key, pieces, recs, home):
+    if not (face.get("secret") and face.get("covered")):
+        return None
+    rec = recs.get(own_key) or {}
+    g = ((home.get(own_key) or {}).get("geos") or {}).get(own_key)
+    if g is None or not rec.get("entrance"):
+        return None
+    laid = pieces.get(own_key, ())
+    frames = [p for p in laid if p.role in fr.FRAME_ROLES]
+    if not frames:
+        return None
+    uc, _ = entrance_gap(g, rec)
+    scale = frames[0].k or 1.0
+    spans = []
+    for p in laid:
+        if p.role in fr.FRAME_ROLES or not closes(p):
+            continue
+        u = g.uv(p.x, p.y)[0]
+        spans.append((u - p.ar, u + p.ar))
+    if any(a - 0.01 * scale <= uc <= b + 0.01 * scale for a, b in spans):
+        return None
+    left = max([b for a, b in spans if b <= uc + 0.01 * scale], default=None)
+    right = min([a for a, b in spans if a >= uc - 0.01 * scale], default=None)
+    half = float((face.get("window") or {}).get("width", 0.0)) / 2.0
+    lo = -half if left is None else min(-half, (left - uc) / scale)
+    hi = half if right is None else max(half, (right - uc) / scale)
+    out = pw.SIDES.get(str(face.get("dir")))
+    if out is None:
+        return None
+    sign = g.dx * (-out[1]) + g.dy * out[0]
+    return (lo, hi) if sign >= 0 else (-hi, -lo)
 
 
 def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None, shell_rooms=frozenset()):
@@ -1984,11 +2035,15 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         mine = next((k for k in keys if k in recs), None)
         return "none", "", mine
 
-    answers, unseated, unlaid = {}, [], []
+    answers, unseated, unlaid, concealed_frames = {}, [], [], {}
     for key, row in sorted(rows.items()):
         faces = row.get("faces") or {}
         if not faces:
             continue
+        concealed = [face for face in faces.values() if face.get("secret") and face.get("covered")]
+        if concealed and any(p.role in fr.FRAME_ROLES for p in pieces.get(key, ())):
+            concealed_frames[key] = sorted({str(face.get("room", "")) for face in faces.values()
+                                            if face.get("room") and face.get("exit") and not (face.get("secret") and face.get("covered"))})
         walls, fams, own = {}, {}, {}
         for f in faces:
             walls[f], fams[f], own[f] = wall_of(row, f, "b" if f == "a" else "a")
@@ -2019,9 +2074,10 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             else:
                 depth = way_records.depth_of(walls[f], fams[f])
                 stands[f] = {"depth": depth, "reach": [depth / 2.0] * 2, "through": depth}
+        spans = {f: covered_span(row, faces[f], own[f] or key, pieces, recs, home) for f in faces}
         answers[key] = {"faces": {f: {"wall": walls[f], "depth": stands[f]["depth"], **({"near": stands[f]["near"]} if "near" in stands[f] else {}),
                                       "cover": cover_of(faces[f], f, walls[f], fams[f], recs.get(own[f] or "") or {}, shell_rooms, own[f] or "",
-                                                        max(flanked[f]) if flanked.get(f) else None, stands[f]["reach"], lower.get(f))} for f in faces},
+                                                        max(flanked[f]) if flanked.get(f) else None, stands[f]["reach"], lower.get(f), spans.get(f))} for f in faces},
                         "hinge": hinge}
         for f, flanks in flanked.items():
             answers[key]["faces"][f]["flanks"] = flanks
@@ -2034,6 +2090,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             cut = cut_of(row, entrances, pieces, max(a["through"] for a in stands.values()), gate_cuts)
             if cut:
                 answers[key]["opening"] = cut
+    result["concealed_frames"] = concealed_frames
     return answers, unseated, unlaid
 
 

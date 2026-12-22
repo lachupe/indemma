@@ -201,6 +201,17 @@ higher than that cover (measured as drawn, with a tolerance of 0.05: `WayObject.
 changed in height. A leaf not higher than its cover is drawn for every room. The leaf's collider stays where it is. Found, open or with Discovery
 off the leaf is as before (FIX.1517).
 
+An entrance's frame in the side tiles (`side_frame.frame_pieces()`, roles `frame`, `lintel` and `mouth`) carries the way's tag in
+`side_pieces.bin`'s `concealed_frames`: the bake writes each edge with a covered secret face and a frame, with the rooms that may see
+the way. While Discovery is on and the way is not found (`DiscoveryPolicy.frame_concealed()`), `SideDraw` draws those pieces in a
+holder tagged to those rooms (`InsideOnly.tag()`, read against the player's room `MapWindow.current`), so the room the gate is secret
+from and a third room see the fence run through without posts; the room that may see the gate keeps them. Found or with Discovery off
+the frame stands from every room as before. The cover stones span the gap between the course's standing pieces either side of the frame,
+past the window where the posts stood and filled to the edge (`covered_span()`, `course_stones()`), so the cover closes the gap while
+the way is shut and unfound and the leaf closes it when shown. A gate opened from the room that may see it before it is found has the
+cover gone and the leaf standing open while its posts stay hidden from the room it is secret from and from a third room, so a third
+room sees the leaf without posts (FIX.1519).
+
 **By name.** `MapPresentation.door_family(name)` reads the door's keyword into a family: a
 piece of the wall (wall, panel, slab, plaque, sconce, seal ...) that turns flush with no frame; furniture (bookcase,
 statue, pillar, hearth ...) on a slab that turns; cloth (tapestry, curtain) or a web; growth; rock. A door nobody can
