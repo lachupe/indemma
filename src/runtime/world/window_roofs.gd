@@ -229,8 +229,7 @@ func lidded(views: Dictionary[String, MapRoomView]) -> Dictionary[String, MapRoo
 
 func sync_roofs(keep_old: bool = false) -> void:
 	roof_changes += 1
-	var wanted: Dictionary[String, bool] = keys_of(window.far_rooms)
-	wanted.merge(keys_of(window.views))
+	var wanted: Dictionary[String, bool] = keys_wanted()
 	for key: String in roofs.keys():
 		if not wanted.has(key):
 			roofs_dirty[key] = true
@@ -248,9 +247,18 @@ func keys_of(rooms: Dictionary) -> Dictionary[String, bool]:
 	var layout: MapLayout = window.catalogue.layout
 	return window.buildings.keys_among(rooms.keys().filter(func(id: String) -> bool: return not layout.realised(id)))
 
-func follow_far() -> void:
+func keys_wanted() -> Dictionary[String, bool]:
 	var wanted: Dictionary[String, bool] = keys_of(window.far_rooms)
 	wanted.merge(keys_of(window.views))
+	var layout: MapLayout = window.catalogue.layout
+	for id: String in window.far_houses:
+		var key: String = "" if layout.realised(id) else window.buildings.key_held(id)
+		if not key.is_empty():
+			wanted[key] = true
+	return wanted
+
+func follow_far() -> void:
+	var wanted: Dictionary[String, bool] = keys_wanted()
 	for key: String in wanted:
 		if not roofs.has(key):
 			roofs_dirty[key] = true
@@ -260,7 +268,7 @@ func follow_far() -> void:
 
 func stands_in_detail(roof: MapRoof) -> bool:
 	for id: String in roof.rooms:
-		if window.views.has(id):
+		if window.views.has(id) or window.near_houses.has(id):
 			return true
 	return false
 
@@ -316,7 +324,7 @@ func walked_over(key: String, cluster: Dictionary, level: int) -> bool:
 	return false
 
 func lids_seen() -> BuildingIndex.Seen:
-	return BuildingIndex.Seen.new(top_storey(), window.current)
+	return BuildingIndex.Seen.new(top_storey(), window.current, window.catalogue)
 
 func covers_of(key: String) -> Array[bool]:
 	return BuildingIndex.covers(window.buildings.building(key), window.catalogue.layout, lids_seen())
@@ -365,7 +373,7 @@ func roof_stale(key: String) -> bool:
 
 func resident(key: String) -> bool:
 	for room: Variant in window.buildings.building(key).get("rooms", []):
-		if window.views.has(str(room)) or window.far_rooms.has(str(room)):
+		if window.views.has(str(room)) or window.far_rooms.has(str(room)) or window.far_houses.has(str(room)):
 			return true
 	return false
 

@@ -11,6 +11,7 @@ var overlay: MapOverlay
 var buildings: BuildingIndex
 var display: String = ""
 var wanted: Array[String] = []
+var outsides: Array[String] = []
 var levels := Vector2i.ZERO
 var body_room: String = ""
 var roofs: Dictionary[String, MapRoof] = {}
@@ -136,7 +137,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 		transform = to_parent * map.layout.frame_transform(id)
 		levels = Vector2i.ONE * int(record.get("front_level", 0))
 		wanted = SpaceRead.members_at(map.layout, id, levels.x)
-		wanted = wanted.filter(func(room: String) -> bool: return map.drawn(room))
+		want_drawn()
 		natural = NaturalSpace.of(map, record, record.get("members", wanted))
 		var delving: bool = RectIndex.delving(record)
 		if not natural and not delving:
@@ -693,9 +694,9 @@ func follow(current: String) -> void:
 	wanted.clear()
 	for level: int in range(shown.x, shown.y + 1):
 		wanted.append_array(SpaceRead.members_at(layout, space, level))
-	wanted = wanted.filter(func(id: String) -> bool: return catalogue.drawn(id))
+	want_drawn()
 	lids_waiting.clear()
-	for id: String in wanted:
+	for id: String in wanted + outsides:
 		var key: String = lid_key(id)
 		if not key.is_empty() and not lids_waiting.has(key):
 			lids_waiting[key] = id
@@ -795,11 +796,16 @@ static func shelled(space_record: Dictionary, shown_as: String) -> bool:
 	var path: String = str(space_record.get("model", ""))
 	return shown_as == "miniature" and not path.is_empty() and path != EntranceModels.BUILT
 
+func want_drawn() -> void:
+	var houses := BuildingIndex.standing(catalogue)
+	outsides = wanted.filter(func(id: String) -> bool: return houses.has(id) and not catalogue.drawn(id))
+	wanted = wanted.filter(func(id: String) -> bool: return catalogue.drawn(id))
+
 func covered_by_plan(outer: StringName) -> bool:
-	if wanted.is_empty() or natural:
+	if (wanted.is_empty() and outsides.is_empty()) or natural:
 		return false
 	var fronts := BuildingIndex.resolved(catalogue, "fronts")
-	for room: String in wanted:
+	for room: String in wanted + outsides:
 		if fronts.get(room) != outer:
 			return false
 	return true
@@ -955,6 +961,26 @@ func fit_lid(roof: MapRoof, cluster: Dictionary) -> void:
 static func lays_footprint_ground(record: Dictionary, shown_as: String = "portal") -> bool:
 	return shown_as == "miniature" or str(record.get("icon", "")) != "cave"
 
+func ground_holes(placed: Transform3D) -> Array[Rect2]:
+	var layout: MapLayout = catalogue.layout
+	var holes: Array[Rect2] = []
+	if display != "miniature":
+		return holes
+	for id: String in wanted + outsides:
+		if layout.ground.entrance_lift(id) > ElevationRead.SAME:
+			continue
+		var size: Vector2 = RectIndex.authored_rect(layout, id).size
+		var middle: Vector3 = room_placement(id).origin - Vector3.UP * layout.ground.entrance_lift(id)
+		var reach := Vector3(size.x * Grid.SIZE * 0.5 - RoomFloor.GROUND_TUCK, 0.0, size.y * Grid.SIZE * 0.5 - RoomFloor.GROUND_TUCK)
+		var low := Vector2(INF, INF)
+		var high := Vector2(-INF, -INF)
+		for corner: Vector3 in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]:
+			var at: Vector3 = placed * (middle + corner * reach)
+			low = low.min(Vector2(at.x, at.z))
+			high = high.max(Vector2(at.x, at.z))
+		holes.append(Rect2(low, high - low))
+	return holes
+
 func build_ground() -> void:
 	if not lays_footprint_ground(record, display) or bool(record.get("inside", true)) or outside_room().is_empty() or not DiscoveryPolicy.of(catalogue).space_drawn(catalogue, space) \
 			or (StringName(record["parent"]) != MapLayout.WORLD and FrameLandFile.has(catalogue, StringName(record["parent"]))):
@@ -978,21 +1004,7 @@ func build_ground() -> void:
 	var terrain: String = FootRead.ground_terrain(catalogue, record, outside)
 	var tint := Color(Vocab.ground_colour(terrain)) if FootRead.stated_ground(record) \
 		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", Vocab.ground_colour(terrain))))
-	var holes: Array[Rect2] = []
-	if display == "miniature":
-		for id: String in wanted:
-			if layout.ground.entrance_lift(id) > ElevationRead.SAME:
-				continue
-			var size: Vector2 = RectIndex.authored_rect(layout, id).size
-			var middle: Vector3 = room_placement(id).origin - Vector3.UP * layout.ground.entrance_lift(id)
-			var reach := Vector3(size.x * Grid.SIZE * 0.5 - RoomFloor.GROUND_TUCK, 0.0, size.y * Grid.SIZE * 0.5 - RoomFloor.GROUND_TUCK)
-			var low := Vector2(INF, INF)
-			var high := Vector2(-INF, -INF)
-			for corner: Vector3 in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]:
-				var at: Vector3 = placed * (middle + corner * reach)
-				low = low.min(Vector2(at.x, at.z))
-				high = high.max(Vector2(at.x, at.z))
-			holes.append(Rect2(low, high - low))
+	var holes := ground_holes(placed)
 	var blend: bool = display != "miniature" and FootRead.blends_with_land(layout, space)
 	var cells: Array[Vector3i] = []
 	if record.has("cells"):

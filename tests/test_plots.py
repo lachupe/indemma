@@ -22,7 +22,7 @@ from bake.shared import paths  # noqa: E402
 from bake.verification import place_checks  # noqa: E402
 from tests.test_edges_doors import way as real_way  # noqa: E402
 from tests.test_edges_doors import world as real_world  # noqa: E402
-from tools.house_lab import bree_crowns, laid_town, plot_houses, trade_front  # noqa: E402
+from tools.house_lab import bree_crowns, checks, laid_town, plot_houses, trade_front  # noqa: E402
 
 STORED = sorted(name.removesuffix(".json") for name in os.listdir(os.path.join(ROOT, plots.FOLDER)))
 FRAME = "space:made-up"
@@ -67,6 +67,13 @@ class Names(unittest.TestCase):
             fronted = replace(plot, front=((0, 0), "north", board))
             self.assertEqual(plots.Plot.read(fronted.name), fronted)
             self.assertNotEqual(fronted.name, plot.name)
+            behind = replace(plot, hidden={(0, 0): {"south": plots.Way(1.1, 2.6, -0.5), "west": plots.Way(2.75, 3.4)}}, hidden_front=((0, 0), "south", board))
+            self.assertEqual(plots.Plot.read(behind.name), behind)
+            self.assertNotEqual(behind.name, plot.name)
+            self.assertEqual(behind.base, plot)
+            painted = replace(behind, painted=((0, 0), "west"))
+            self.assertEqual(plots.Plot.read(painted.name), painted)
+            self.assertNotEqual(painted.name, behind.name)
 
 
 class Designs(unittest.TestCase):
@@ -160,6 +167,129 @@ class TradeFronts(unittest.TestCase):
                     self.assertGreater(abs(p["origin"][2] - door["origin"][2]), door["size"][0] / 2, p["key"])
 
 
+class DoorParts(unittest.TestCase):
+    WAY = "275x340"
+    ONE_ROOM = ("house-limewash-kept-mannish-1.0.0.0.0-s2-100x100-0.0%s", "smithy-stone-kept-mannish-0.0.0.0.0-s1-100x100-0.0%s", "shop-limewash-kept-mannish-0.0.0.0.0-s1-100x100-0.0%s",
+                "house-limewash-kept-mannish-1.0.0.0.0-s1-50x100-0.0%s")
+    TWO_ROOMS = "house-limewash-kept-mannish-1.0.0.0.0-s1-100x100-0.0%s-1.0%s"
+
+    def base_of(self, name):
+        made = plot_houses.built(name)
+        doors = made.pop("doors")
+        return json.dumps(made), doors
+
+    def test_the_base_is_the_same_bytes_wherever_the_hidden_way_is(self):
+        for shape in self.ONE_ROOM:
+            alone = json.dumps(plot_houses.built(shape % ""))
+            for side, letter in plots.LETTER.items():
+                for trade in ("", *([".g%sanvil" % letter] if "100x100" in shape else [])):
+                    with self.subTest(shape=shape, side=side, trade=trade):
+                        base, doors = self.base_of(shape % f".h{letter}{self.WAY}{trade}")
+                        self.assertEqual(base, alone)
+                        self.assertEqual([(part["side"], part["ways"]) for part in doors], [(side, ["0.0"])])
+        alone = json.dumps(plot_houses.built(self.TWO_ROOMS % ("", "")))
+        for words in (f".hn{self.WAY}", ""), ("", f".hn{self.WAY}"), (f".hw{self.WAY}", ""), ("", f".he{self.WAY}"), (f".hs{self.WAY}", f".hs{self.WAY}"):
+            self.assertEqual(self.base_of(self.TWO_ROOMS % words)[0], alone, words)
+
+    def test_a_door_part_is_that_wall_of_the_house_whose_way_is_open(self):
+        for shape in self.ONE_ROOM:
+            for side, letter in plots.LETTER.items():
+                _, (part,) = self.base_of(shape % f".h{letter}{self.WAY}")
+                opened = plot_houses.built(shape % f".{letter}{self.WAY}")
+                with self.subTest(shape=shape, side=side):
+                    self.assertEqual({p["key"] for p in part["ground"]} - {p["key"] for p in opened["miniature_ground"]}, set())
+                    frame = opened.get("frames", {}).get("0.0", {}).get(side)
+                    self.assertEqual("0.0" in part["frames"], frame is not None)
+                    if frame:
+                        own = part["frames"]["0.0"]
+                        self.assertEqual((own["way"], own["out"]), (frame["way"], frame["out"]))
+                        self.assertEqual([part["ground"][at] for at in own["rows"]], [opened["miniature_ground"][at] for at in frame["rows"]])
+                    glass = [p for p in part["ground"] if p["part"] == "blind_glass"]
+                    self.assertEqual(glass, [p for p in opened["miniature_ground"] if p["part"] == "blind_glass" and round(p["yaw"]) % 360 == trade_front.YAW[side]])
+                    self.assertTrue(all(p.get("ground") for p in part["ground"]))
+
+    def test_a_trade_with_a_hidden_door_has_its_counter_and_sign_in_the_part_alone(self):
+        for kind, wall, sign, own in (("shop", "limewash", "loaf", "trade_counter"), ("smithy", "stone", "anvil", "trade_flap")):
+            base, (part,) = self.base_of(f"{kind}-{wall}-kept-mannish-0.0.0.0.0-s1-100x100-0.0.hw{self.WAY}.gw{sign}")
+            parts = [p["part"] for p in part["hung"]]
+            self.assertEqual((part["front"], own in parts, parts.count("inn_sign"), "sign_emblem" in parts), ("0.0", True, 1, True), kind)
+            for word in ("trade_", "inn_sign", "sign_emblem"):
+                self.assertNotIn(word, base, kind)
+            self.assertEqual(self.base_of(f"{kind}-{wall}-kept-mannish-0.0.0.0.0-s1-100x100-0.0.hw{self.WAY}")[1][0]["hung"], [], kind)
+
+    def test_two_hidden_ways_of_one_wall_have_a_part_for_each_and_for_both(self):
+        _, doors = self.base_of(self.TWO_ROOMS % (f".hn{self.WAY}", f".hn{self.WAY}"))
+        self.assertEqual([part["ways"] for part in doors], [["0.0"], ["1.0"], ["0.0", "1.0"]])
+        for part in doors:
+            self.assertEqual({room: bool(frame["way"]) for room, frame in part["frames"].items()}, {room: room in part["ways"] for room in ("0.0", "1.0")})
+
+    def test_a_hidden_way_beside_the_open_counter_of_its_wall_stops_the_builder(self):
+        with self.assertRaisesRegex(ValueError, "beside the open front"):
+            plot_houses.built(f"shop-limewash-kept-mannish-0.0.0.0.0-s1-100x100-0.0.n{self.WAY}.fn-1.0.hn{self.WAY}")
+
+
+class PaintedDoors(unittest.TestCase):
+    SHAPES = (*DoorParts.ONE_ROOM[:2], "shop-stone-kept-mannish-0.0.0.0.0-s1-50x100-0.0%s", "inn-limewash-kept-mannish-0.0.0.0.0-s2-100x50-0.0%s")
+
+    def test_base_and_painted_part_are_the_same_bytes_wherever_the_hidden_way_is(self):
+        for shape, (painted, letter) in itertools.product(self.SHAPES, plots.LETTER.items()):
+            alone = plot_houses.built(shape % f".p{letter}")
+            self.assertEqual(alone["painted"]["side"], painted)
+            for hidden in plots.LETTER.values():
+                with self.subTest(shape=shape, painted=painted, hidden=hidden):
+                    made = plot_houses.built(shape % f".h{hidden}110x260.p{letter}")
+                    self.assertEqual(len(made.pop("doors")), 1)
+                    self.assertEqual(json.dumps(made), json.dumps(alone))
+
+    def test_a_painted_door_of_two_rooms_stands_before_its_own_room_wherever_the_hidden_way_is(self):
+        alone = plot_houses.built(DoorParts.TWO_ROOMS % ("", ".ps"))
+        self.assertEqual((alone["painted"]["front"], set(alone["painted"]["frames"])), ("1.0", {"0.0", "1.0"}))
+        for words in (".hs110x260", ".ps"), (".hw110x260", ".ps"), ("", ".hs110x260.ps"):
+            made = plot_houses.built(DoorParts.TWO_ROOMS % words)
+            made.pop("doors")
+            self.assertEqual(json.dumps(made), json.dumps(alone), words)
+
+    def test_the_painted_part_changes_its_own_wall_alone(self):
+        for shape in DoorParts.ONE_ROOM:
+            if shape.startswith(("smithy", "shop")):
+                continue
+            plain = plot_houses.built(shape % "")
+            for letter in plots.LETTER.values():
+                made = plot_houses.built(shape % f".p{letter}")
+                made.pop("painted")
+                self.assertEqual({**made, "key": ""}, {**plain, "key": ""}, (shape, letter))
+
+    def test_a_painted_door_is_a_leaf_in_a_frame_in_the_middle_of_its_wall_before_the_wall_and_within_the_frame(self):
+        for shape, (side, letter) in itertools.product(self.SHAPES, plots.LETTER.items()):
+            part = plot_houses.built(shape % f".p{letter}")["painted"]
+            level, out = side in ("north", "south"), 1 if side in ("south", "east") else -1
+            along, across = (0, 2) if level else (2, 0)
+            with self.subTest(shape=shape, side=side):
+                self.assertEqual((part["ways"], part["front"]), ([], "0.0"))
+                self.assertTrue(all(frame["way"] == [] for frame in part["frames"].values()))
+                (leaf,) = [p for p in part["hung"] if p["part"] == "painted_leaf"]
+                (lintel,) = [p for p in part["ground"] + part["hung"] * (not part["frames"]) if p["part"] == "door" and p["key"].endswith("/lintel")][:1]
+                self.assertEqual("door" in [p["part"] for p in part["hung"]], not part["frames"], "a wall whose timbers are not drawn brings the frame along")
+                self.assertAlmostEqual(leaf["origin"][along], 0.0)
+                self.assertAlmostEqual(leaf["origin"][1] - leaf["size"][1] / 2, 0.0)
+                self.assertAlmostEqual(leaf["origin"][1] + leaf["size"][1] / 2, lintel["origin"][1] - lintel["size"][1] / 2)
+                face = (8.0 * (0.5 if ("50x100" in shape and not level) or ("100x50" in shape and level) else 1.0) + 0.46) * out
+                front = max(out * (p["origin"][across] + out * p["size"][2] / 2 - face) for p in part["hung"] if p["part"] != "door")
+                self.assertGreater(out * (leaf["origin"][across] + out * leaf["size"][2] / 2 - face), 0.04, "no beam of the wall stands before it")
+                self.assertLess(front, out * (lintel["origin"][across] + out * lintel["size"][2] / 2 - face))
+                for pane in (p for p in part["ground"] if p["part"] == "blind_glass"):
+                    self.assertGreater(abs(pane["origin"][along]) - pane["size"][0] / 2, leaf["size"][0] / 2)
+
+    def test_the_gable_of_a_trade_turns_to_its_painted_door_and_never_to_a_hidden_one(self):
+        shape = "shop-limewash-kept-mannish-0.0.0.0.0-s1-100x100-0.0%s"
+        for (painted, letter), (hidden, other) in itertools.product(plots.LETTER.items(), repeat=2):
+            plot = plots.Plot.read(shape % f".h{other}110x260.g{other}loaf.p{letter}")
+            self.assertEqual((plot.gable_side, plot.base.gable_side), (painted, painted), hidden)
+        self.assertEqual(plots.Plot.read(shape % ".hn110x260.gnloaf").gable_side, "")
+        self.assertEqual(plots.Plot.read(shape % ".fs.hn110x260.pn").gable_side, "south")
+        self.assertEqual(plots.Plot.read("house-limewash-kept-mannish-0.0.0.0.0-s1-100x100-0.0.pn").gable_side, "")
+
+
 class Masonry(unittest.TestCase):
     def test_a_stone_house_of_two_storeys_carries_no_jetty_and_a_timber_one_does(self):
         for wall, jettied in (("stone", False), ("limewash", True)):
@@ -248,6 +378,66 @@ class Table(unittest.TestCase):
     def test_a_secret_way_is_no_doorway(self):
         self.assertEqual(self.design([house("1")], [way("1", "south", "3", secret=True)])["1"].cells, {(0, 0): {}})
 
+    def test_a_secret_way_has_its_own_mark_and_leaves_the_rest_of_the_name_alone(self):
+        rows = {**self.ROWS, "4": row(-1, 0, sky="open"), "5": row(0, 1, sky="open")}
+        plain = self.design([house("1")], [], rows)["1"]
+        for side, to in (("south", "3"), ("west", "4"), ("north", "5")):
+            made = self.design([house("1")], [way("1", side, to, secret=True)], rows)["1"]
+            self.assertEqual((made.hidden, replace(made.base, painted=()).name), ({(0, 0): {side: plots.Way(2.75, 3.4)}}, plain.name))
+        inner = self.design([house("1", "2")], [way("1", "east", "2", secret=True)])["1"]
+        self.assertEqual(inner.hidden, {})
+
+    AROUND: ClassVar[dict] = {"1": row(0, 0), "n": row(0, 1, sky="open"), "e": row(1, 0, sky="open"), "s": row(0, -1, sky="open"), "w": row(-1, 0, sky="open")}
+    TO: ClassVar[dict] = {"north": "n", "east": "e", "south": "s", "west": "w"}
+
+    def painted(self, rows=AROUND, ways=None, *rooms, **facts):
+        made = self.design([house(*(rooms or ("1",)), **facts)], [way("1", "south", "s", secret=True)] if ways is None else ways, rows)["1"]
+        return made.painted[1] if made.painted else ""
+
+    def test_the_painted_side_is_the_houses_own_wherever_the_hidden_way_is(self):
+        keys, seen = ["mume:%d" % at for at in range(40)], set()
+        for key in keys:
+            found = {self.painted(self.AROUND, [way("1", side, to, secret=True)], key=key) for side, to in self.TO.items()}
+            self.assertEqual(len(found), 1, key)
+            seen |= found
+        self.assertEqual(seen, set(plots.SIDES), "every side is some house's, so the hidden side is too")
+
+    def test_a_painted_door_faces_a_street_else_an_open_room_and_never_a_neighbours_wall(self):
+        keys = ["mume:%d" % at for at in range(20)]
+        field = {**self.AROUND, **{room: [*self.AROUND[room][:9], "FIELD", "", ""] for room in "new"}}
+        self.assertEqual({self.painted(field, key=key) for key in keys}, {"south"}, "one street, whatever the house")
+        self.assertEqual({self.painted({**field, "s": row(0, -1)}, [way("1", "north", "n", secret=True)], key=key) for key in keys}, {"north", "east", "west"})
+        half = {**self.AROUND, "n": row(0, 1, sky="open", wide=0.5), "x": row(0.5, 1, wide=0.5)}
+        self.assertNotIn("north", {self.painted(half, key=key) for key in keys})
+        self.assertEqual(self.painted({"1": row(0, 0), "s": row(0, -1), "far": row(3, 0, sky="open")}), "", "no side for it, no painted door")
+
+    def test_only_a_house_whose_every_way_out_is_hidden_has_a_painted_door(self):
+        self.assertTrue(self.painted())
+        self.assertEqual(self.painted(ways=[]), "")
+        self.assertEqual(self.painted(ways=[way("1", "south", "s", secret=True), way("1", "west", "w")]), "")
+        self.assertEqual(self.painted(ways=[way("1", "south", "s", secret=True, covered=False)]), "", "a door the words describe openly is seen")
+        inward = way("1", "west", "w")
+        inward["faces"]["a"]["exit"] = False
+        self.assertEqual(self.painted(ways=[way("1", "south", "s", secret=True), inward]), "", "a door that only leads in is seen from the street")
+
+    def test_a_joined_house_has_one_painted_door_on_an_outer_wall_of_one_of_its_rooms(self):
+        rows = {"1": row(0, 0), "2": row(1, 0), **{f"n{x}": row(x, 1, sky="open") for x in (0, 1)}, **{f"s{x}": row(x, -1, sky="open") for x in (0, 1)}}
+        found = set()
+        for at in range(30):
+            made = [self.design([house("1", "2", key="mume:%d" % at)], [way("1", side, to, secret=True), way("1", "east", "2")], rows)["1"].painted for side, to in (("north", "n0"), ("south", "s0"))]
+            self.assertEqual(made[0], made[1])
+            found.add(made[0])
+        self.assertEqual(found, {(cell, side) for cell in ((0, 0), (1, 0)) for side in ("north", "south")})
+
+    def test_a_painted_door_keeps_off_the_wall_of_an_open_counter(self):
+        fronts = [{"room": "1", "side": "south", "board": "", "wall": True}]
+        self.assertNotIn("south", {self.painted(kind="shop", fronts=fronts, key="mume:%d" % at) for at in range(20)})
+
+    def test_a_trade_fronts_a_hidden_way_only_where_no_open_way_has_its_front(self):
+        fronts, rows = [{"room": "1", "side": side, "board": "tankard"} for side in ("south", "west")], {**self.ROWS, "4": row(-1, 0, sky="open")}
+        hidden, both = [way("1", "south", "3", secret=True)], [way("1", "south", "3", secret=True), way("1", "west", "4")]
+        self.assertEqual([self.design([house("1", kind="inn", fronts=fronts)], ways, rows)["1"].hidden_front for ways in (hidden, both)], [((0, 0), "south", "tankard"), ()])
+
     def test_a_secret_way_the_words_describe_openly_is_a_doorway_and_a_truly_secret_one_beside_it_is_not(self):
         rows = {**self.ROWS, "4": row(-1, 0, sky="open")}
         fronts = [{"room": "1", "side": side, "board": ""} for side in ("west", "south")]
@@ -265,6 +455,14 @@ class Table(unittest.TestCase):
                 one["faces"][hides].update(secret=True, covered=covered)
                 self.assertEqual(list(self.design([house("1")], [one])["1"].cells[(0, 0)]), doorways, (hides, covered))
                 self.assertEqual(list(bree_crowns.ways_in({one["key"]: {**one, "drawer": "way_object"}}, ["1"]).get("1", {})), doorways, (hides, covered))
+
+    def test_a_door_hidden_from_both_and_named_by_one_room_alone_is_a_hidden_way_of_the_house(self):
+        for hides in ("a", "b"):
+            one = way("1", "south", "3", secret=True, covered=False)
+            one["faces"][hides]["covered"] = True
+            made = self.design([house("1")], [one])["1"]
+            self.assertEqual((made.cells, list(made.hidden[(0, 0)]), bool(made.painted)), ({(0, 0): {}}, ["south"], True), hides)
+            self.assertEqual(bree_crowns.ways_in({one["key"]: {**one, "drawer": "way_object"}}, ["1"]).get("1", {}), {}, hides)
 
     def test_a_trade_front_faces_its_street_and_never_a_secret_way(self):
         fronts = [{"room": "1", "side": side, "board": "tankard"} for side in ("south", "west")]
@@ -297,6 +495,90 @@ class Table(unittest.TestCase):
     def test_a_design_nobody_built_stops_the_step(self):
         with self.assertRaises(plots.NoPlot):
             plots.built([{"rooms": ["1"], "design": "nobody-built-this"}])
+
+
+class HigherNeighbours(unittest.TestCase):
+    def rows(self, floor):
+        return {"1": row(0, 0), "2": row(1, 0, floor=floor), "3": row(-1, 0, floor=floor),
+                "4": row(0, 1, floor=floor), "5": row(0, -1, floor=floor)}
+
+    def design(self, rows):
+        made = plots.table([house("1")], {FRAME: {"rooms": rows}}, [])
+        return plots.Plot.read(made[0]["design"])
+
+    def roof_vertices(self, placed):
+        x, y, z = placed["origin"]
+        if placed["shape"] == "hull" and "points" in placed:
+            return [(x + point[0], y + point[1], z + point[2]) for point in placed["points"]]
+        low = checks.extents(placed)
+        return [(a, b, c) for a in (low[0], low[3]) for b in (low[1], low[4]) for c in (low[2], low[5])]
+
+    def clears(self, made, cells):
+        rooms = [(x * 16.0 - 8.0, -y * 16.0 - 8.0, x * 16.0 + 8.0, -y * 16.0 + 8.0) for x, y in cells]
+        for placed in made["placements"]:
+            if placed["layer"] != "roof":
+                continue
+            for x, y, z in self.roof_vertices(placed):
+                for west, north, east, south in rooms:
+                    inside = west + 1e-3 < x < east - 1e-3 and north + 1e-3 < z < south - 1e-3 and 4.6 + 1e-3 < y < 4.6 + 4.15 - 1e-3
+                    self.assertFalse(inside, (placed["key"], placed["part"], x, y, z))
+
+    def cleared(self, plot, cells):
+        self.clears(plot_houses.built(plot.name), cells)
+
+    def gable_parts(self, made, end):
+        return {p["part"] for p in made["placements"] if p["key"].startswith(f"roof/r0/gable-{end}")}
+
+    def test_a_higher_room_beside_the_house_is_in_its_name_and_a_flat_one_is_not(self):
+        flat, high = self.design(self.rows(0.0)), self.design(self.rows(4.6))
+        self.assertEqual(flat.higher, {})
+        self.assertEqual(set(high.higher), set(plots.SIDES))
+        self.assertEqual(plots.Plot.read(high.name), high)
+        self.assertNotEqual(flat.name, high.name)
+        alone, far = self.design({"1": row(0, 0)}), self.design({"1": row(0, 0), "2": row(2, 0, floor=4.6)})
+        self.assertEqual((far.higher, far.name), ({}, alone.name))
+
+    def test_no_roof_part_stands_in_a_higher_room_beside_the_house(self):
+        self.cleared(self.design(self.rows(4.6)), [(1, 0), (-1, 0), (0, 1), (0, -1)])
+
+    def test_a_higher_room_at_a_corner_is_carried_and_the_roof_clears_it_too(self):
+        high = self.design({"1": row(0, 0), "2": row(1, 1, floor=4.6)})
+        self.assertEqual(plots.Plot.read(high.name), high)
+        self.assertTrue(high.higher)
+        self.cleared(high, [(1, 1)])
+
+    def test_the_higher_floor_word_belongs_to_the_base_and_painted_part_wherever_the_hidden_way_is(self):
+        rows = {"1": row(0, 0), "n": row(0, 1, floor=4.6), "e": row(1, 0, sky="open"), "s": row(0, -1, sky="open"), "w": row(-1, 0, sky="open")}
+        to = {"north": "n", "east": "e", "south": "s", "west": "w"}
+        found = []
+        for hidden, other in to.items():
+            made = plots.table([house("1", key="mume:7")], {FRAME: {"rooms": rows}}, [way("1", hidden, other, secret=True)])[0]
+            found.append(plots.Plot.read(made["design"]))
+        self.assertEqual({plot.base.name for plot in found}, {found[0].base.name})
+        self.assertIn("up460", found[0].base.name)
+        self.assertEqual(len({plot.painted for plot in found}), 1)
+        for plot in found:
+            self.assertEqual(plot.higher, {"north": (4.6,)})
+            self.assertEqual(plots.Plot.read(plot.base.name), plot.base)
+            made = plot_houses.built(plot.name)
+            self.assertTrue(made.pop("doors"))
+            self.assertEqual(json.dumps(made), json.dumps(plot_houses.built(plot.base.name)))
+
+    def test_the_painted_side_turns_a_trade_gable_and_its_higher_room_stands_plain(self):
+        plain = "shop-limewash-kept-mannish-0.0.0.0.0-s1-100x100-0.0.pn"
+        high = "shop-limewash-kept-mannish-0.0.0.0.0-s1-100x100-0.0.hw110x260.pn-n_up460"
+        plot = plots.Plot.read(high)
+        self.assertEqual((plot.gable_side, plot.base.gable_side, plot.front, plot.higher), ("north", "north", (), {"north": (4.6,)}))
+        self.assertIn("window", self.gable_parts(plot_houses.built(plain), "hi"))
+        self.assertEqual(self.gable_parts(plot_houses.built(high), "hi"), {"gable"})
+        self.assertIn("window", self.gable_parts(plot_houses.built(high), "lo"))
+
+    def test_a_side_word_splits_at_its_dots_and_crown_of_builds_with_the_higher_room(self):
+        high = self.design(self.rows(4.6))
+        self.assertEqual(high.around["north"]["held"], [(0.0, 16.0)])
+        self.assertIn("n_in.held0to1600.up460", high.name)
+        self.assertEqual(plots.Plot.read(high.name), high)
+        self.clears(plot_houses.crown_of(high), [(1, 0), (-1, 0), (0, 1), (0, -1)])
 
 
 class ReadAgain(unittest.TestCase):
@@ -575,6 +857,28 @@ class Shipped(unittest.TestCase):
         self.assertEqual(len(self.faults(ways=(*self.WAYS, way("2", "south", "3")))), 1)
         self.assertEqual(len(self.faults(ways=(way("1", "south", "3", width=2.1),))), 1)
         self.assertEqual(len(self.faults(ways=(way("1", "south", "3", at=1.0),))), 1)
+
+    def test_a_hidden_way_and_its_door_part_hold_each_other(self):
+        secret = (way("1", "south", "3", secret=True),)
+        made = plots.table([house("1", "2")], {FRAME: {"rooms": self.ROWS}}, secret)
+        self.assertEqual(self.faults(ways=secret, design=made), [])
+        self.assertEqual(len(self.faults(ways=(), design=made)), 2, "no way for its part, and none for its painted door")
+        self.assertEqual(len(self.faults(ways=(way("1", "south", "3", width=2.1, secret=True),), design=made)), 1)
+        self.assertEqual(len(self.faults(design=made)), 3, "a way no longer hidden has a part and no doorway, and its house a painted door")
+        self.assertEqual(len(self.faults(ways=secret)), 3, "a way hidden since has a doorway and no part, and its house no painted door")
+        built_up = {**self.ROWS, "3": row(0, -1)}
+        self.assertEqual(len(self.faults(rows=built_up, ways=secret, design=made)), 1, "a neighbour's wall stands before the painted door")
+
+    def test_a_painted_door_stands_on_the_wall_its_houses_key_chooses(self):
+        rows, secret = {**self.ROWS, "4": row(1, -1, sky="open"), "5": row(-1, 0, sky="open")}, (way("1", "south", "3", secret=True),)
+        (made,) = plots.table([house("1", "2")], {FRAME: {"rooms": rows}}, secret)
+        plot = plots.Plot.read(made["design"])
+        walls = [((0, 0), "south"), ((1, 0), "south"), ((0, 0), "west")]
+        self.assertIn(plot.painted, walls)
+        for wall in walls:
+            moved = [{**made, "design": replace(plot, painted=wall).name}]
+            self.assertEqual(len(self.faults(rows=rows, ways=secret, design=moved)), int(wall != plot.painted), wall)
+        self.assertNotIn("key", plots.table([house("1", "2")], {FRAME: {"rooms": rows}}, [way("1", "south", "3")])[0], "only a painted door asks the key")
 
     def test_the_rooms_of_a_joined_house_are_held_each_to_its_own_rectangle(self):
         rows = {"1": row(0, 0.5, wide=0.5, deep=0.5), "2": row(0, 0, wide=0.5, deep=0.5), "3": row(0.5, 0, wide=0.5), "4": row(0.5, -1, sky="open")}

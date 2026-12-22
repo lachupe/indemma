@@ -989,7 +989,7 @@ def plank_frame(secret=False):
     bake's door `leaf`, FIX.133) in the house's dressed wall."""
     table, facts = house_frame(n=1)
     table["edges"].append({"a": "w", "b": "h0r0", "dir_a": "west", "dir_b": "east", "kind": "drawn", "key": "w:west|h0r0:east", "way_kind": "portal",
-                           "exit_a": True, "exit_b": True, "kit_b": tk.stone("building", roofed=True),
+                           "exit_a": True, "exit_b": True, "kit_b": tk.stone("building", roofed=True), "discovery": {"secret": secret},
                            "door": {"family": "wall", "flags": [], "secret": secret, "size": 1.0, "leaf_said": "plank"},
                            "doorway": {"family": "worked", "file": "", "kit": "", "piece": ""}})
     table["edges"] = [e for e in table["edges"] if e["key"] != "h0r0:east|"]

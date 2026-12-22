@@ -169,6 +169,16 @@ func segments_of(catalogue: MapCatalogue, overlay: MapOverlay, index: BuildingIn
 			summary = record
 	return {SEGMENTED: true, PIECES: out, SUMMARY: summary, OPENED: opened, WITH_DOOR: with_door}
 
+static func whole_side(told: Dictionary) -> Dictionary:
+	if not bool(told[SEGMENTED]):
+		return told
+	var said := TypedRead.dict(told, SUMMARY)
+	var pieces := TypedRead.arr(told, PIECES)
+	var last := TypedRead.dict_of(pieces.back()) if not pieces.is_empty() else {}
+	return {KIND: TypedRead.text(said, KIND, "none"), CAVE: TypedRead.text(said, CAVE), KIT: TypedRead.text(last, KIT),
+		OPENING: told[OPENED], MOUTH: TypedRead.flag(said, MOUTH), BUILDING: TypedRead.flag(said, BUILDING), WIDE: TypedRead.flag(said, WIDE),
+		DOOR: told[WITH_DOOR], ENTRY: TypedRead.dict(said, ENTRY), FACES: TypedRead.int_val(last.get(FACES, 3)), AWAY: TypedRead.flag(said, AWAY)}
+
 func close_to_frame(catalogue: MapCatalogue, side: int, neighbours: Array, boundary: Dictionary) -> void:
 	var layout: MapLayout = catalogue.layout
 	if str(boundary[KIND]) != "none" or neighbours.is_empty() or not layout.realised(id) or not indoor:

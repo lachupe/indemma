@@ -126,9 +126,10 @@ Where the next room belongs to another house, each house closes its own half wit
 Only rooms with nothing above them get a roof; a room under another storey has none, whatever place that storey belongs to: the baked buildings say so (`capped`, `over`).
 A lower roof whose gable would stand in an upper storey's wall ends there. An eave or a gable ends on the wall where its tiles would come up through the floor of a higher room beside it.
 Where that room only meets the house at a corner, the eaves run on and end at the house's corner (`clear_of_floors` in `tools/house_lab/elven_roofs.py`).
-The rule is one for every people, `tools/house_lab/past_walls.py`: tiles may pass their wall unless they come between the floor and the walls' top of a higher room beside the house. An eave
-that hangs high over a hill path stays. The houses of men (`bree_crowns.py`, `city_crowns.py`) keep their gables and eaves and lose only the stretch of tiles that would lie in the room.
-A room over the house itself is no matter of this rule but of `capped`.
+The rule is one for every people, `tools/house_lab/past_walls.py`: tiles, gable boards and timbers may pass their wall unless they come between the floor and the walls' top of a higher room beside the house. An eave
+that hangs high over a hill path stays. The houses of men (`bree_crowns.py`, `city_crowns.py`) keep their gables and eaves and lose only the stretch of tiles that would lie in the room; a gable whose whole outside
+face meets such a room stands plain, without its window or timber frame. A plot house carries the higher floor of each side in its design name (`bake/edges/plots.py`, `bake/edges/plots_beside.py:higher_sides`),
+so `tools/house_lab/plot_houses.py` builds the roof that respects it. The name knows the side, not the stretch: a room that meets a part of that side, or its corner alone, counts for all of it. A room over the house itself is no matter of this rule but of `capped`.
 `tools/roofs_through_floors.py` names every house of the baked map, of any people, whose roof still stands over such a floor.
 The roof sits on the highest wall under it. Where a side stands lower (the next room is smaller, the ground falls), the gap is closed in the plan's `wall_head`, the plaster of the gables;
 a plan without one is timber framed and gets a beam. A building's wall keeps its full height beside a terrace: the parapet belongs to the terrace's open sides (`LOWERED` in `bake/edges/kit_face.py`).
@@ -190,7 +191,7 @@ house's `leaves` row names its own `rooms`; the others keep their lid. A room wh
 Rooms of a town that are one house by their words stand under one roof only by a row of `joined`: its rooms, its source and its reason. They cover at most two cells and
 fill one rectangle, else the step stops. The house is built as one room of that rectangle. Its design holds each room's own tiles (`1.0.1x2` covers one by two), and
 each doorway, window and ground frame belongs to the room behind it. Such a house takes its look after all others, so it changes none of them. The rooms stay
-separate buildings in the layout: while the player does not know one of them, no common house stands and each known room keeps its lid.
+separate buildings in the layout; the common house takes its plan whichever of them the player knows.
 
 Inn, shop and smithy have a front (`tools/house_lab/trade_front.py`): a gable to the street, and
 
@@ -201,14 +202,46 @@ Inn, shop and smithy have a front (`tools/house_lab/trade_front.py`): a gable to
 | smithy | stone walls, never thatch, the front shutters propped up | anvil |
 
 A way that is `covered` on either face of its way row is no doorway of the design: a player on that side must not see from the wall that a door is there. A secret
-way that is not covered has its door described openly (`door_look.described_openly`, ADR 0504), and the game draws it from the start.
+way that is not covered has its door described openly (`door_look.described_openly`, ADR 0504), and the game draws it from the start. Each face is covered or not by its own
+room's words (`Doors.covers`, FIX.1508). A house front is one piece, so a way that one room names and the other does not is a hidden way of the design.
+
+**Door parts.** The name carries a hidden way with a mark of its own: `hw275x340` a hidden way in the west wall, `gwloaf` the front a trade has behind it (counter and,
+with a word, a sign), only where no open way has the front. The file is then two things. Its base is the house without its hidden ways, the same bytes wherever they are;
+roof, upper storey and every wall belong to it. `doors` holds beside it one part for each hidden way, and one for each set of them in one wall: that wall's ground frame
+with the doorway, its windows, its counter and sign. `HouseWays.part_on` picks the part of the ways that are known by `DiscoveryPolicy.side_concealed`, so with
+Discovery off always; the wall is built again when that changes. A window over the door stays, since the upper storey is the base's. A hidden way in the wall of an
+open trade front stops the builder. `standing_houses` holds each hidden way to its mark.
+
+**The painted door.** A house whose every way out is hidden has a painted shut door (ADR 0504): the mark `p` and the side's letter in the name (`pn`, `pe`, `ps`, `pw`), `painted` in the file.
+`plots.painted_side` chooses its wall from the outer walls that meet a street in their middle, else any open room, by a hash of the house's key. It never asks where the hidden way is, so both may
+share a wall; where one wall alone meets an open room they always do. A wall a neighbour or another room of the house touches is out, and so is one with an open counter; without a wall
+left there is no painted door. The door stands in the middle, 2.75 by 3.4, or 1.1 by 2.6 on a wall shorter than a cell. The part is that wall's ground frame round a doorway, its windows,
+and a leaf with straps and a ring (`tools/house_lab/shut_door.py`); a wall whose timbers the game does not draw brings the door's frame along. The gable of an inn, shop or smithy with hidden ways
+alone turns to the painted door, never to a hidden one. It stays turned that way with Discovery off and after a find, though the working door may then be on another side.
+Base and painted part are the same bytes wherever the hidden way is.
+
+The game draws it while `DiscoveryPolicy.house_shut` holds: Discovery on, and every way out not known. It is part of the wall, also of a house nobody entered: no leaf that moves, no way,
+label or exit, nothing to click. The pavement before it stays whole, as before every door the player does not know. That shows it is no door to walk through, and nothing about
+where the hidden one is, since that side has a whole pavement too. Lamps keep clear of the painted door, and wall art of every window the wall has in any state,
+whatever the player knows, so that nothing shifts when a door is found. With the first way known it goes, and the found side takes its door part. `standing_houses` holds the mark to
+the way rows, and its side to the house's key, which the row of such a house in `plots` carries.
 
 **A hidden way with Discovery on.** While it is not found, the game draws that side as one without a way: the whole wall with the house's own frame,
 no opening, leaf, cover or label, an unbroken pavement, and no rise of the street to the threshold. `DiscoveryPolicy.side_concealed` is the one question; it asks
-both faces of the way. A way hidden on one side only counts as known once the player was in the room that shows it. Then, and once found, the side
-is drawn as with Discovery off. The street before it (pavement, trodden entry) asks that question alone, so it is whole also before a house nobody
-entered, which has no plan yet. The wall asks `HouseDoor.walled_up`, which also wants a planned house that lays a wall there: without a plan, without a course or under
+both faces of the way. A way that one side alone hides, or that the words of one room alone name, counts as known once the player was in the room that shows it. Then, and once found, the side
+is drawn as with Discovery off. The street before it (pavement, trodden entry) asks that question alone. The wall asks `HouseDoor.walled_up`, which also wants a planned house that lays a wall there: without a plan, without a course or under
 a made model, or on the far face of a way into another frame, the hole stays and keeps its cover. Props and lamps keep clear of the door in every state, so that nothing shifts when it is found (FIX.1284).
+
+**A house nobody entered, with Discovery on.** A house on its own plot (and of Bree and Fornost) shows its finished outside before the player was in it (ADR 0011). It takes
+its plan whatever rooms are known, and stands as soon as one of its rooms or a room beside it is drawn: `BuildingIndex.outside_stands`. Then its outer walls, roof, upper
+storey, foundations and front doors are those of Discovery off, and nothing outside moves when its rooms become known. The rooms themselves are not built: no floor, name, light,
+furniture, exit or wall between two unknown rooms. The inner face of an outer wall shows the outer wall's own stuff until its room is known, never its lining. Panes are
+opaque from both sides. The ground is cut under it as under a known one, in a nested space too, so the first visit cuts nothing new. `DiscoveryPolicy.houses_standing`
+keeps the rooms of every house that stands; it asks again only about the houses beside a room just learnt or lost from sight, and a loop over rooms takes that table once.
+A front door that hangs on the house's side of the way is hung by `HouseFronts`, one node of the window: it places the leaf where the room's own view would stand, without the
+door's name, takes it down in the moment that view stands (`MapWindow.show_view`), and looks over the houses again only when the look round, a lid or what the player knows changes. A wall that fades before the camera is
+no such change (`WallFade.kit_fades`, apart from `WindowRoofs.roof_changes`): a front that stands hides and shows with its wall and roof, and without one a camera step costs nothing.
+A room of an upper storey takes the roof off the house under it only when it is known.
 
 The front faces the first open way that has a doorway. The sign hangs beside its door. None hangs on an abandoned or ruined house, or where the words of the
 street already name a sign, since that one stands in the street, or call the house inconspicuous. A house of stone or brick carries no jetty.

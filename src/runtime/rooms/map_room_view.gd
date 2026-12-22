@@ -109,6 +109,12 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	while build_next_piece():
 		pass
 
+func build_front(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, index: BuildingIndex, ways: PackedStringArray) -> void:
+	begin_build(catalogue, overlay, room_id, index)
+	take_sides()
+	WayObject.hang_listed(self, id, catalogue, ways)
+	end_build()
+
 const PIECE_GROUND: int = 0
 const PIECE_SIDES: int = 1
 const PIECE_TAIL: int = 5
@@ -238,6 +244,22 @@ func build_side_piece(catalogue: MapCatalogue, side: int) -> void:
 		RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], along_marker + Vector3.UP * DrawnGround.in_room(self, along_marker))
 		if phases != null: phases.lap(RoomPhases.MARKERS)
 		return
+	take_side(side, closed)
+	if phases != null: phases.lap(RoomPhases.SIDE_FACTS)
+	FrameBudget.begin(&"room.sides", id)
+	build_boundary(side, bool(closed[ShellFacts.OPENING]), bool(closed[ShellFacts.DOOR]), closed[ShellFacts.ACROSS] as Dictionary,
+		bool(closed[ShellFacts.NOBODY]))
+	FrameBudget.end(&"room.sides")
+	if phases != null: phases.lap(RoomPhases.SIDES)
+	var marker: Vector3 = normals[side] * 6.5 + (facts["toward"] as Vector3)
+	RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], marker + Vector3.UP * DrawnGround.in_room(self, marker))
+	if phases != null: phases.lap(RoomPhases.MARKERS)
+
+func take_sides() -> void:
+	for side: int in shell_facts.sides.size():
+		take_side(side, ShellFacts.whole_side(shell_facts.sides[side]))
+
+func take_side(side: int, closed: Dictionary) -> void:
 	boundary_styles.append(str(closed[ShellFacts.KIND]))
 	cave_sides.append(str(closed[ShellFacts.CAVE]))
 	side_kits.append(str(closed[ShellFacts.KIT]))
@@ -249,15 +271,6 @@ func build_side_piece(catalogue: MapCatalogue, side: int) -> void:
 	door_entries.append(closed[ShellFacts.ENTRY] as Dictionary)
 	door_faces.append(int(closed[ShellFacts.FACES]))
 	doors_away.append(bool(closed[ShellFacts.AWAY]))
-	if phases != null: phases.lap(RoomPhases.SIDE_FACTS)
-	FrameBudget.begin(&"room.sides", id)
-	build_boundary(side, bool(closed[ShellFacts.OPENING]), bool(closed[ShellFacts.DOOR]), closed[ShellFacts.ACROSS] as Dictionary,
-		bool(closed[ShellFacts.NOBODY]))
-	FrameBudget.end(&"room.sides")
-	if phases != null: phases.lap(RoomPhases.SIDES)
-	var marker: Vector3 = normals[side] * 6.5 + (facts["toward"] as Vector3)
-	RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], marker + Vector3.UP * DrawnGround.in_room(self, marker))
-	if phases != null: phases.lap(RoomPhases.MARKERS)
 
 func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	FrameBudget.begin(&"room.tail")
@@ -295,6 +308,9 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	WayObject.hang_all(self, id, catalogue, overlay)
 	if RoomArea.built_interior(self):
 		RoomArea.of(self)
+	end_build()
+
+func end_build() -> void:
 	sides_known = []
 	soil = {}
 	room_sink = null

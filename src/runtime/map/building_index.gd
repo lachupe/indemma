@@ -153,7 +153,7 @@ func fits(anchor: String, rooms: Array, offsets: Array, plot: Vector2, spans: Ar
 	for i: int in rooms.size():
 		var id: String = rooms[i]
 		var offset := TypedRead.arr_of(offsets[i])
-		if not catalogue.drawn(id) or BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED or offset.size() != 2:
+		if not catalogue.placed(id) or BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED or offset.size() != 2:
 			return false
 		if layout.frame_of(id) != layout.frame_of(anchor) or layout.cell_of(id).z != layout.cell_of(anchor).z:
 			return false
@@ -205,14 +205,14 @@ func resolve(candidates: Dictionary) -> Dictionary:
 		var plan := TypedRead.dict(candidates, anchor)
 		var members := TypedRead.arr(plan, "rooms")
 		var level := RectIndex.authored_cell(catalogue.layout, anchor).z
-		var cluster := building(key_of(anchor))
+		var cluster := building(key_held(anchor))
 		if cluster.is_empty():
 			continue
 		var part := on_level(cluster, level, level, catalogue.layout)
 		var rooms := TypedRead.arr(part, "rooms")
 		if TypedRead.text(part, "anchor") != anchor or rooms.size() != members.size():
 			continue
-		if not members.all(func(id: String) -> bool: return rooms.has(id) and key_of(id) == key_of(anchor)):
+		if not members.all(func(id: String) -> bool: return rooms.has(id) and key_held(id) == key_held(anchor)):
 			continue
 		accepted[anchor] = plan
 		var floor := SpaceRead.floor_in_frame(catalogue.layout, anchor, catalogue.layout.frame_of(anchor))
@@ -247,7 +247,70 @@ func resolve(candidates: Dictionary) -> Dictionary:
 			continue
 		for member: String in rooms:
 			fronts[member] = frame
-	return {"crowns": accepted, "owners": owners, "finishes": finishes, "fronts": fronts, "sockets": sockets}
+	var seen_from := sights(accepted)
+	return {"crowns": accepted, "owners": owners, "finishes": finishes, "fronts": fronts, "sockets": sockets, "sights": seen_from, "heard": heard(accepted, seen_from)}
+
+func sights(houses: Dictionary) -> Dictionary:
+	var found := {}
+	for anchor: String in houses:
+		var near: Dictionary[String, bool] = {}
+		for room: String in TypedRead.arr(TypedRead.dict(houses, anchor), "rooms"):
+			near[room] = true
+			for side: int in Grid.SIDES.size():
+				for other: String in catalogue.layout.beside(room, side):
+					near[other] = true
+		found[anchor] = near.keys()
+	return found
+
+func heard(houses: Dictionary, seen_from: Dictionary) -> Dictionary:
+	var told := {}
+	for house: String in houses:
+		var rooms := TypedRead.arr(TypedRead.dict(houses, house), "rooms")
+		var near := TypedRead.arr(seen_from, house).duplicate()
+		for room: String in rooms:
+			for pair: Array in WayRecords.sides_of(catalogue, room):
+				var row := TypedRead.dict(WayRecords.sides(catalogue), str(pair[0]))
+				for face: Dictionary in TypedRead.dict(row, "faces").values():
+					var end := TypedRead.text(face, "room")
+					if not near.has(end):
+						near.append(end)
+		told[house] = near
+	return houses_by_room(told)
+
+static func houses_by_room(near: Dictionary) -> Dictionary:
+	var found := {}
+	for house: String in near:
+		for room: String in TypedRead.arr(near, house):
+			if not found.has(room):
+				found[room] = []
+			(found[room] as Array).append(house)
+	return found
+
+static func standing(map_data: MapCatalogue) -> Dictionary:
+	return map_data.houses_standing() if map_data != null else {}
+
+static func outside_stands(map_data: MapCatalogue, id: String) -> bool:
+	return standing(map_data).has(id)
+
+static func outside_only(map_data: MapCatalogue, id: String) -> bool:
+	return map_data != null and not map_data.drawn(id) and outside_stands(map_data, id)
+
+static func outer_edge_stands(houses: Dictionary, one: String, other: String) -> bool:
+	return TypedRead.text(houses, one) != TypedRead.text(houses, other)
+
+static func houses_seen_from(map_data: MapCatalogue, rooms: Array) -> Array[String]:
+	var found: Array[String] = []
+	var told := resolved(map_data, "heard")
+	var houses := resolved(map_data, "crowns")
+	var taken: Dictionary[String, bool] = {}
+	for id: String in rooms:
+		for house: String in TypedRead.arr(told, id):
+			if taken.has(house):
+				continue
+			taken[house] = true
+			for room: String in TypedRead.arr(TypedRead.dict(houses, house), "rooms"):
+				found.append(room)
+	return found
 
 static func refused(map_data: MapCatalogue, plans: Dictionary, in_use: Dictionary) -> Array[String]:
 	var accepted := TypedRead.dict(in_use, "crowns")
@@ -260,7 +323,10 @@ static func refused(map_data: MapCatalogue, plans: Dictionary, in_use: Dictionar
 static func resolved(map_data: MapCatalogue, section: String) -> Dictionary:
 	if map_data == null:
 		return {}
-	return TypedRead.dict(TypedRead.dict_of(map_data.derived_get(PLANS, &"current")), section)
+	return TypedRead.dict(in_use(map_data), section)
+
+static func in_use(map_data: MapCatalogue) -> Dictionary:
+	return TypedRead.dict_of(map_data.derived_get(PLANS, &"current"))
 
 static func hillside_ways(map_data: MapCatalogue, room: String) -> Array[Array]:
 	var ways: Array[Array] = []
@@ -411,8 +477,12 @@ func _held() -> Dictionary:
 	return catalogue.layout.buildings if catalogue != null and catalogue.layout != null else {}
 
 func key_of(id: String) -> String:
-	if catalogue == null or not catalogue.drawn(id):
-		return ""
+	return _key(id) if catalogue != null and (catalogue.drawn(id) or outside_stands(catalogue, id)) else ""
+
+func key_held(id: String) -> String:
+	return _key(id) if catalogue != null and catalogue.placed(id) else ""
+
+func _key(id: String) -> String:
 	if planned_keys.has(id):
 		return planned_keys[id]
 	return TypedRead.text(TypedRead.dict(_held(), "keys"), id)
@@ -488,12 +558,16 @@ static func front_of(roof: Dictionary, from: Array) -> Array:
 class Seen extends RefCounted:
 	var top: int
 	var body: String
+	var map: MapCatalogue
 
-	func _init(highest: int, room: String) -> void:
+	func _init(highest: int, room: String, known_by: MapCatalogue = null) -> void:
 		top = highest
 		body = room
+		map = known_by
 
 	func shows(layout: MapLayout, room: String) -> bool:
+		if map != null and map.discovering() and not map.drawn(room):
+			return false
 		if layout.frame_of(room) != layout.frame_of(body) or layout.storey_of(room) > top:
 			return false
 		if not layout.realised(room):

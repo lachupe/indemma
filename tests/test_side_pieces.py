@@ -671,7 +671,7 @@ class EntranceRules(unittest.TestCase):
         rooms = {"a": room(0, 0, terrain, text), "b": room(1, 0, terrain)}
         e = opening("a", "east", "b", "west", way)
         if door is not None:
-            e["door"] = door
+            e["door"], e["discovery"] = door, {"secret": door.get("secret", False)}
         edges = [e] + ([closed("a", "north"), closed("b", "north"), closed("a", "south"), closed("b", "south")] if neighbours else [])
         world, doc, result = pieces_of(rooms, edges, flat_ground())
         for rule in ("T3", "T7", "T8"):

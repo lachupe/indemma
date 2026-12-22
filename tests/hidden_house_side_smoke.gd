@@ -12,6 +12,9 @@ class PlotSides extends SidePieces:
 		edge_index = {DOOR: 0, PLAIN: 1}
 		closed = PackedByteArray([1, 1])
 		_walls = PackedInt32Array([-1, -1])
+		room_a = PackedStringArray(["home", "home"])
+		room_b = PackedStringArray(["lane", "yard"])
+		_lit.resize(2)
 		for room: String in ["home", "lane", "yard"]:
 			add_room_tile(room, TILE)
 
@@ -140,7 +143,8 @@ func run() -> void:
 	check(plain.any(func(piece: Array) -> bool: return piece[0] == "GroundFrame"), "a side without a way has the house's own frame")
 	check_eq(pavement(bare_town).size(), 1, "and a pavement in one run")
 	var hidden: Dictionary[String, Array] = {"from both sides": ["covered", "covered"], "from the street": ["", "covered"],
-		"from inside": ["covered", ""], "named openly": ["open", "open"]}
+		"from inside": ["covered", ""], "named openly": ["open", "open"],
+		"from both sides, named inside": ["open", "covered"], "from both sides, named in the street": ["covered", "open"]}
 	for kind: String in hidden:
 		var map := town(way_row(str(hidden[kind][0]), str(hidden[kind][1])))
 		var policy := DiscoveryPolicy.of(map)
@@ -152,7 +156,7 @@ func run() -> void:
 		policy.configure(map, {}, true)
 		looks(map, secret, plain, cut, "hidden %s, not found" % kind)
 		policy.visit("lane")
-		looks(map, secret and kind != "from inside", plain, cut, "hidden %s, the street visited" % kind)
+		looks(map, secret and not kind in ["from inside", "from both sides, named in the street"], plain, cut, "hidden %s, the street visited" % kind)
 		policy.visit("home")
 		looks(map, kind == "from both sides", plain, cut, "hidden %s, the house visited" % kind)
 		policy.learn("home", "north")
@@ -219,7 +223,7 @@ func not_known_yet() -> void:
 			var index := BuildingIndex.new()
 			index.configure(map, plans)
 			var said := "a house nobody entered, its street face %s, Discovery %s" % ["hidden" if street == "covered" else "open", "on" if on else "off"]
-			check_eq(index.fits("home", ["home"], [[0.0, 0.0]], Vector2.ONE), not on, said + ": whether its plan may stand")
+			check_eq(index.fits("home", ["home"], [[0.0, 0.0]], Vector2.ONE), true, said + ": its plan may stand")
 			check(not map.layout.ground.building_sockets.has("home"), said + ": it stands without a plan here")
 			check_eq(pavement(map).size(), 1 if on else 2, said + ": the pavement before it")
 			check_eq(entry_width(map) > 0.0, not on and street.is_empty(), said + ": the trodden entry")

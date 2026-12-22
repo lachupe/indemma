@@ -299,9 +299,9 @@ func joined_rooms_fit() -> void:
 	policy.configure(town, {}, true)
 	policy.visit("home")
 	policy.visit("hall")
-	check(not index.fits("home", rooms, offsets, tile, spans), "With one of its rooms unknown the common house does not stand")
+	check(index.fits("home", rooms, offsets, tile, spans), "With one of its rooms unknown the common house takes its plan")
 	policy.visit("shed")
-	check(index.fits("home", rooms, offsets, tile, spans), "With all of them known it does")
+	check(index.fits("home", rooms, offsets, tile, spans), "With all of them known it does too")
 
 func wall_tile_rule() -> void:
 	var floor_y := 2.25

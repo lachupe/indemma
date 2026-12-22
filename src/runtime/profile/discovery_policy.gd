@@ -31,6 +31,13 @@ var configured_at: int = 0
 var _exits: Dictionary = {}
 var _exits_lock := Mutex.new()
 var _map: WeakRef = null
+var _standing: Dictionary[String, String] = {}
+var _standing_lock := Mutex.new()
+var _standing_plans: Dictionary = {}
+var _standing_map: int = -1
+var _standing_sight: int = -1
+var _standing_seen: Dictionary[String, bool] = {}
+var _beside: Dictionary = {}
 
 func _init(catalogue: MapCatalogue = null) -> void:
 	_map = weakref(catalogue) if catalogue != null else null
@@ -212,6 +219,79 @@ func row_sighted(row: Dictionary) -> bool:
 			return true
 	return false
 
+func houses_standing(map: MapCatalogue) -> Dictionary[String, String]:
+	if not enabled or map == null:
+		return {}
+	var plans := BuildingIndex.in_use(map)
+	_standing_lock.lock()
+	if not is_same(plans, _standing_plans) or map_revision != _standing_map or sight_revision != _standing_sight:
+		_follow_houses(map, plans)
+	var found := _standing
+	_standing_lock.unlock()
+	return found
+
+func _follow_houses(map: MapCatalogue, plans: Dictionary) -> void:
+	var sights := TypedRead.dict(plans, "sights")
+	var whole := not is_same(plans, _standing_plans) or _standing_map < configured_at
+	var asked: Dictionary[String, bool] = {}
+	if whole:
+		_beside = BuildingIndex.houses_by_room(sights)
+		for house: String in sights:
+			asked[house] = true
+	else:
+		for room: String in _changed_rooms():
+			for house: String in TypedRead.arr(_beside, room):
+				asked[house] = true
+	_standing_plans = plans
+	_standing_map = map_revision
+	_standing_sight = sight_revision
+	_standing_seen = seen.duplicate()
+	if not whole and asked.is_empty():
+		return
+	var next: Dictionary[String, String] = {}
+	if not whole:
+		next = _standing.duplicate()
+	var houses := TypedRead.dict(plans, "crowns")
+	for house: String in asked:
+		var stands := TypedRead.arr(sights, house).any(func(room: String) -> bool: return map.drawn(room))
+		for room: String in TypedRead.arr(TypedRead.dict(houses, house), "rooms"):
+			if stands:
+				next[room] = house
+			else:
+				next.erase(room)
+	_standing = next
+
+func _changed_rooms() -> Array[String]:
+	var rooms: Array[String] = []
+	for change: Array in changes_since(_standing_map):
+		rooms.append(str(change[2]))
+	if sight_revision != _standing_sight:
+		for room: String in _standing_seen:
+			if not seen.has(room):
+				rooms.append(room)
+		for room: String in seen:
+			if not _standing_seen.has(room):
+				rooms.append(room)
+	return rooms
+
+func house_shut(map: MapCatalogue, rooms: Array) -> bool:
+	if not enabled or map == null:
+		return false
+	var outer := 0
+	for room: String in rooms:
+		for pair: Array in WayRecords.sides_of(map, room):
+			var row := TypedRead.dict(WayRecords.sides(map), str(pair[0]))
+			var faces := TypedRead.dict(row, "faces")
+			var ends := faces.values()
+			if not Grid.SIDES.has(TypedRead.text(TypedRead.dict(faces, str(pair[1])), "dir")) \
+					or ends.all(func(face: Dictionary) -> bool: return rooms.has(TypedRead.text(face, "room"))) \
+					or not ends.any(func(face: Dictionary) -> bool: return TypedRead.flag(face, "exit")):
+				continue
+			if not side_concealed(row):
+				return false
+			outer += 1
+	return outer > 0
+
 func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 	if not enabled or map == null or not map.rooms.has(id):
 		return false
@@ -318,10 +398,12 @@ func space_streamed(map: MapCatalogue, space: StringName) -> bool:
 	var record: Dictionary = map.layout.space(space)
 	if str(record.get("display", "")) != "miniature" or not SpaceSchema.front_stair(record).is_empty():
 		return false
-	for id: String in record.get("members", []):
+	var members := TypedRead.arr(record, "members")
+	for id: String in members:
 		if drawn(id):
 			return true
-	return false
+	var standing := houses_standing(map)
+	return not standing.is_empty() and members.any(func(id: String) -> bool: return standing.has(id))
 
 func building_drawn(map: MapCatalogue, frame: StringName, cell: Vector3i) -> bool:
 	if not enabled:
