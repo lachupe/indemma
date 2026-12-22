@@ -395,6 +395,12 @@ class CrossingDip(unittest.TestCase):
         self.assertLessEqual(abs(height['100'] - height['101']), STEP_MAX + 1e-6)
         self.assertAlmostEqual(height['100'], 10.0)
 
+    def test_two_paths_over_one_canyon_leave_the_room_between_them_the_deepest(self):
+        height = self.sunk(*self.made(3, {'100': {'8': 10.5, '9': 10.5}, '102': {'6': 7.6, '7': 7.6}}))
+        self.assertAlmostEqual(height['100'], 10.5 - lf.CROSSING_DIP)
+        self.assertAlmostEqual(height['101'], height['100'] - STEP_MAX)
+        self.assertGreaterEqual(height['102'], height['101'] - 1e-6)
+
     def test_a_quarry_with_one_way_in_keeps_its_depth(self):
         the_land, height, limits = self.made(1, {'100': {}})
         height['8'] = 10.0

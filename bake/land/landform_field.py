@@ -45,8 +45,8 @@ The canyons (FEAT.227 round R1; storage-notes canyons/canyon-design-2026-11-12.m
   - a crossing (the member row's `crossing`, land_trench.crossings(): a walked path comes in and leaves again) of a body with a wall goes
     down some, not by the canyon's depth (the user, ADR 0451: "drop the height by some, but not awfully much"; "It shouldn't be the
     deepest room of the canyon for sure"): CROSSING_DIP under its lowest way, never so far that a walk of it within its limit passes it,
-    never under the lowest other member nor the water beside it; no wall, join or slope word sinks it further, a deck over it does.
-    The canyon's other members ramp down from it. The body's other rooms stay as deep as their words;
+    never under the lowest other member, as that one ramps down from the crossings, nor the water beside it;
+    no wall, join or slope word sinks it further, a deck over it does. The canyon's other members ramp down from it. The body's other rooms stay as deep as their words;
   - no walk within its limit before the sink stands over it after, but a walk out of a walled member that is no crossing
     (walks_broken(), the bake's check canyon_walks).
     lf.canyon_rooms(land)                # {room id: (body index, member row)} of every canyon member (fall cells included)
@@ -451,6 +451,24 @@ def _kept_walks(land, limits, ways, solved):
     return out
 
 
+def _ramp_steps(land, limits, ways, skip):
+    inside, falls = canyon_rooms(land), fall_cells(land)
+    bodies = {inside[i][0] for i in ways}
+    return [(i, j, limit) for a, b, limit in limits if a in inside and b in inside and inside[a][0] in bodies and not {a, b} & falls
+            for i, j in ((a, b), (b, a)) if j not in ways and j not in skip]
+
+
+def _ramped(h, ways, steps):
+    low = {i: h[i] for i in ways}
+    moved = True
+    while moved:
+        moved = False
+        for i, j, limit in steps:
+            if i in low and low[i] - limit > low.get(j, -1e9) + 1e-9:
+                low[j], moved = low[i] - limit, True
+    return low
+
+
 def canyon_sinks(height, land, members=None, skip=(), step_max=STEP_MAX, sink_most=CANYON_SINK_MOST, solved=None, least=None, rises=(),
                  limits=()):
     """{room id: sink >= 0} that makes every canyon follow the rules of the module text over `height` ({room id: height}). `members`:
@@ -474,16 +492,18 @@ def canyon_sinks(height, land, members=None, skip=(), step_max=STEP_MAX, sink_mo
     ways = {i: [j for j in js if j in height] for i, js in crossings(land).items() if i in known and i not in skip}
     rises = [(lo, hi) for lo, hi in rises if lo not in ways or hi in ways]
     walks = _kept_walks(land, limits, ways, solved) if ways else {}
+    ramp_steps = _ramp_steps(land, limits, ways, skip) if ways else []
+    ramps = {}
     others = {i: [m for m in t["members"] if m in known and m not in ways] for t in land.canyons for i in t["members"] if i in ways}
 
     def lowest(i):
         low = least.get(i, -1e9)
         if i not in ways:
             return low
-        return max([low, min((h[m] for m in others[i]), default=-1e9)] + [h.get(j, height[j]) - limit for j, limit in walks.get(i, ())])
+        return max([low, min((max(h[m], ramps.get(m, -1e9)) for m in others[i]), default=-1e9)] + [h.get(j, height[j]) - limit for j, limit in walks.get(i, ())])
 
     for _ in range(ROUNDS):
-        moved = False
+        moved, ramps = False, _ramped(h, ways, ramp_steps)
         for walls, joins, decks in rules:
             for at, i in decks:
                 need = max(min(height[d] for d in at) - BRIDGE_CLEARANCE, least.get(i, -1e9))
