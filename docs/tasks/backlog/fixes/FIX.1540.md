@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-22
 
 CameraController.saved_view() writes the high view's zoom as it stands (seen: 1661.53), restore_view() clamps it to 400.0, while the rig lets the map go out to 12000 (startup_watch.gd). So a profile changed or loaded again brings the camera nearer than it was left. Seen in tests/capture_console_smoke.gd: '#discovery keeps the view and every character setting' and '#discovery off leaves the view and the character settings as they were' (red on fix/crown-dots-1346 at 8029ebd071, 2026-12-22 11:11, and on merge/client-1222; both hold prep/afterbake-1222). The clamp is from before 2026-12-01. Not known: whether the test is red on main alone, and what sets 1661 in that run. Done when saving and restoring use one limit with one owner and capture_console_smoke is green.
+
+## Note 2026-12-22
+
+Correction, 2026-12-22 22:25: the red of capture_console_smoke is not older than package h, as the note above suggests. The coordinator's bisect: green on main 89cca6448a, first bad e95d44c037, the merge of FIX.1474, reverted since on prep/afterbake3-1222. FIX.1474 makes the test wait 120 frames after a far #cam pose; CameraController.keep_view() saves a pose left for 1.5 s, so the 1661 is saved, and restore_view() clamps it to 400. Both rules stand in main's camera_controller.gd. Open: a probe on main (zoom 300 and 1200 left for 3 s, saved, restored) says whether a player loses a zoom past 400; only then this ticket is a fault of its own. Related: FIX.1474.
