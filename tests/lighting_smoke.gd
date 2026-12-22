@@ -876,7 +876,7 @@ func fresh_lighting(atmosphere: String, land: Variant, unseen: PackedStringArray
 		lighting.feature_warm.seen.erase(feature)
 	return lighting
 
-func settle(lighting: MapLighting) -> void:
+func settle_lighting(lighting: MapLighting) -> void:
 	var waited: int = 0
 	while (lighting.feature_warm.running() or FeatureGroups.CHOICES.keys().any(GraphicsSettings.is_held)) and waited < 1200:
 		await process_frame
@@ -891,7 +891,7 @@ func land_hold_checks() -> void:
 	first.refresh_lighting()
 	check(GraphicsSettings.is_held(GraphicsSettings.LAND_LIGHT_KEY) and not first.land_natural and first.feature_warm.running(),
 		"PERF.190: the first terrain lighting change after a start keeps the old land until FeatureWarm compiled the new one")
-	await settle(first)
+	await settle_lighting(first)
 	check(first.land_natural, "PERF.190: once compiled the first change of the terrain lighting draws")
 	first.queue_free()
 	for case: Array in [["enhanced", "map", "classic", FeatureGroups.LAND_NATURAL, false],
@@ -904,7 +904,7 @@ func land_hold_checks() -> void:
 		check(GraphicsSettings.is_held(GraphicsSettings.ATMOSPHERE_KEY) and held.land_natural == bool(case[4])
 			and not held.feature_warm.unseen(PackedStringArray([str(case[3])])).is_empty(),
 			"PERF.190: the terrain lighting cleared while the %s atmosphere is held keeps the land drawn, the other land not compiled" % case[0])
-		await settle(held)
+		await settle_lighting(held)
 		held.queue_free()
 	set_lit("classic", null)
 	await process_frame

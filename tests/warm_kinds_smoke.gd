@@ -72,7 +72,7 @@ func walk_alone_named() -> void:
 
 func bare_carries_nothing() -> void:
 	var files: Array[String] = ShaderCatalogue.spatial()
-	var plain: int = Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_NORMAL
+	var plain: int = Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT  # the engine adds tangents to normals
 	var coloured: int = plain | Mesh.ARRAY_FORMAT_COLOR
 	var shared: int = plain | Mesh.ARRAY_FORMAT_TEX_UV
 	for bare_first: bool in [true, false]:
