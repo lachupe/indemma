@@ -10,13 +10,13 @@ verification: {"visual": "The user picks the light from before and after picture
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "lighting_smoke"
 deep_check: "Five places by day, dusk and night on Forward+ and Mobile"
-stage: "in-progress"
-branch: "feat/daylight-half-712"
-worktree: "mume3d-daylight712"
-stage_note: "Built on feat/daylight-half-712 @ d3cf1ab49b. The first review said HOLD: moon, dusk and rain grew brighter, and rock at a cave's mouth jumped. Both are fixed: the gains start above what moon, dusk and rain reach and are whole at a clear noon. Review again, then lighting_smoke and graphics_settings_smoke. The world seen from a house stays darker than standing in it, an older fault with its own ticket."
-assignment: {"session": "20fc4e28-ddee-4260-b159-8c08b483f308", "name": "Graphics", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-daylight712", "branch": "feat/daylight-half-712", "started": "2026-12-22T09:00:54Z"}
-implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics", "Graphics review"]
 review: {"reviewer": "Daylight review 2026-12-22", "model": "opus", "day": "2026-12-22", "sha": "65604dfe61", "verdict": "land", "check": ["lighting_smoke"], "remaining": "Not looked at after the fix: dusk ramp, cloud at noon, prop shadows on rock while crossing a mouth.", "source": "<storage>/topics/light712/review-half.md; last look: test-only change, equivalent", "topic": {}, "recorded_by": "20fc4e28-ddee-4260-b159-8c08b483f308"}
+implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics", "Graphics review"]
+stage: "handed-over"
+branch: "feat/daylight-half-712@65604dfe61"
+worktree: "mume3d-daylight712"
+stage_note: "Gate 10 of 10 on 65604dfe61, reviewed on the same SHA. The world seen from a house: FIX.1485. A house's stale sky: FIX.1488."
+assignment: {"session": "20fc4e28-ddee-4260-b159-8c08b483f308", "name": "Graphics", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-daylight712", "branch": "feat/daylight-half-712@65604dfe61", "started": "2026-12-22T09:35:41Z"}
 ---
 
 # FEAT.712 — Daylight uses its full brightness range: sun, fill, land and water recalibrated together, judged from five places
