@@ -722,3 +722,7 @@ The user, 2026-12-22, on the Pony's colour: "I mean, wasnt PPI white too?" Outsi
 ## Note 2026-12-23
 
 Broken roofs, decided by the user. 22 December, on the sketch of holed and torn roofs: "YES, looked great". 23 December, asked whether broken roofs should also leave fallen timber on the floor inside, told that it is an exception to placing objects from the room readings only: "Yes, add timber". The exception holds for the timber heap under a broken roof (`roof_timbers`) alone. Branch `feat/broken-roofs-1222`, in review; not baked.
+
+## Old lab branch feat/lab-materials-1217 (280094c2c9), checked 2026-12-23
+
+Obsolete except one item: main already holds the material table (data/house_kit/materials.json), shaders (src/runtime/houses/shaders), the house_materials pack entry in packs.json and newer lab code; its static-var removal is superseded by main's caches. The one missing piece, eave marks under hull roof fields (f73a4d32b1), is ported as fix/lab-hull-eaves-1223 @ becb2a66c2. The old branch needs no landing.
