@@ -10,38 +10,26 @@ verification: {}
 ---
 
 # FIX.1462 — tests/ground_audit_smoke.gd reads layout._surface, which MapLayout does not have
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Source: found by the declared-type search of PERF.168, 2026-12-22. Read, not run.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+`tests/ground_audit_smoke.gd`, `settled_rooms()` (line 100 on main 4d94045b67, line 98 on perf/168-room-table-packed) asks `layout._surface.has(id)`. `MapLayout` declares no `_surface`, on main neither, so the line should fail as soon as a world with land reaches a room of the open ground (called at line 147).
+Outcome: the audit asks a member that exists and gives a true answer. Find out first what `_surface` told, and whether the smoke ran green without reaching this line.
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `ground_audit_smoke` runs through `settled_rooms()` on a world with land without a script error.
+- A room whose land is moved off its level by more than 0.02 is reported.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Fast: ground_audit_smoke on the placed world. Deep: none needed, one test file.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Next action: pick up
+Blockers / unverified: the failure was not seen in a run
