@@ -11376,6 +11376,26 @@
    "state": "settled"
   },
   {
+   "id": "machine.landing_hold",
+   "sees": "whether the landing queue is held and why: a package got no slot or no memory, or its wait for the bake lock ran out; its line is first, nothing starts from the queue until the job landing-hold has found room twice running, a person starts it (`start --now`), or that package is started by hand; the held line itself lies in the record, not in landing-queue.txt (FIX.1345)",
+   "stage": "machine tools",
+   "owner": "tools/landing_queue.py",
+   "record": "<storage>/landing-queue.hold",
+   "readers": [
+    "tools/package_status.py",
+    "tools/status.py:snapshot_now"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_landing_queue.py",
+    "tests/test_land_queue.py"
+   ],
+   "drawn_check": "tests/test_land_queue.py test_a_package_without_a_slot_holds_the_queue_and_all_land_once_there_is_room",
+   "ticket": "FIX.1345",
+   "state": "settled"
+  },
+  {
    "id": "machine.package_live",
    "sees": "whether a landing package runs now, and its name: the lock on godot-slots/package.live that the package's own godot_slot.sh --package holds for its whole run, whoever asks and from whatever pid namespace; never judged by a pid, never removed by a reader (ADR 0323)",
    "stage": "machine tools",
