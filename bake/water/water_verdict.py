@@ -708,7 +708,7 @@ class WindowSheets:
     def sheet(self, lab, model):
         from bake.shared.surface_pieces import Hasher
         self.counts["asked"] += 1
-        d = Hasher("water-window-1", lab.shape)
+        d = Hasher(lab.shape)
         hash_reaches(d, lab, model)
         key = d.hexdigest()
         got = self.memo.get(key)
@@ -890,7 +890,7 @@ class SheetPieces:
 
     def _digest(self, y0, x0, land, lab):
         from bake.shared.surface_pieces import Hasher
-        d = Hasher("water-sheet-1", self.origin, (y0, x0))
+        d = Hasher(self.origin, (y0, x0))
         d.array(np.ascontiguousarray(land, np.float32))
         hash_reaches(d, lab, self.model)
         return d.hexdigest()

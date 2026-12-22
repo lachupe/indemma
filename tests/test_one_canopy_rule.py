@@ -10,7 +10,7 @@ for the client and not for the bake, and their sides stayed client-drawn. These 
 - the bake's Godot steps never ask stands_aloft() themselves: what the bake lays is canopy_of()'s CANOPY_BAKE;
 - no Python file of the bake reads the overlay's `up_a_tree` but the one tree rule, bake/room_rules/room_facts/trees.py (RoomFacts.up_a_tree's
   port, which the layout and the room rules ask through World.up_a_tree), and the overlay's schema. The surface reads only the raw reading verdict before inference; bake/side_pieces/side_canopy.py reads
-  found.json `bake.aloft`.
+  found.json `bake.aloft`; bake/ways/way_receipts.py names the field to compare the line with the tree rule's answer (`aloft`), and decides none.
 
     python3 -m unittest tests.test_one_canopy_rule
 """
@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FIELD = "bake/inputs/tree_flag.py"
 TREE_READERS = {"bake/room_rules/room_facts/trees.py", "bake/layout_py/overlay_check.py"}
 RAW_VERDICT_READERS = {"bake/surface/land_heights.py", "bake/surface/land_hills.py"}
+RECEIPT_LINES = {("bake/ways/way_receipts.py", "from bake.inputs.tree_flag import UP_A_TREE"), ("bake/ways/way_receipts.py", "UP_A_TREE: up_a_tree,")}
 OWNER = ROOT / "tools" / "found_gd" / "rooms" / "room_facts.gd"
 TREE = re.compile(r"\b(?:stands_aloft|up_a_tree)\(")
 PLACE = re.compile(r"\b(?:space_of|frame_of|place_of)\(|\bMapLayout\.WORLD\b")
@@ -73,6 +74,8 @@ class OneCanopyRule(unittest.TestCase):
                         and not (rel == "bake/inputs/hand_receipts.py" and code.strip() == '"up_a_tree")},'):
                     found.append("%s:%d" % (rel, number))
                 if re.search(r"\bUP_A_TREE\b", code) and rel not in TREE_READERS and rel != FIELD:
+                    if (rel, code.strip()) in RECEIPT_LINES:
+                        continue
                     if rel in RAW_VERDICT_READERS and (code.strip() == "from bake.inputs.tree_flag import UP_A_TREE"
                                                       or "verdict(room, UP_A_TREE)" in code):
                         continue
