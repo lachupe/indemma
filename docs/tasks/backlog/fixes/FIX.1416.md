@@ -48,3 +48,7 @@ sizes). Deep: one Mobile start's log on the laptop, with the next laptop batch o
 ## Decisions and evidence
 
 - 2026-12-22, Shaders track: filed from the reader's F3; cause not read yet.
+
+## Cause (Shaders track fixer, 2026-12-22)
+
+The viewport is ShaderWarmup's WarmView (src/runtime/render/shader_warmup.gd _make_view), 128x128, UPDATE_ALWAYS, drawing the main World3D whose environment has Enhanced glow (levels 1..5, GraphicsSettings.apply_atmosphere). 128 px gives the blur chain 7 mips (BLUR_0) and 6 (BLUR_1); Godot 4.7.2's Mobile raster glow (servers/rendering/renderer_rd/renderer_scene_render_rd.cpp:598 clamps max_glow_index to BLUR_1 mips - 1, but the downsample at :641-644 writes BLUR_1 mip i+1 and the upsample at :661-663 reads BLUR_0 mip i+3) asks mip 6 of 6 and 7 of 7 every frame the view lives (frame 11 to the pass end at frame 11125, capped). An engine off-by-one on the raster path only; no setting avoids it, and glow off in the warm view would compile the subpass post pipelines the main view never uses. Needs internal long side >= 2^(highest glow level + 3) = 256. FeatureWarm's 64x64 view has the same fault. Fix: GraphicsSettings.glow_least_side/glow_fit size both views; guard in tests/subviewport_jobs_smoke.gd. Notes: <storage>/topics/shaders-1221/1416-notes.md.
