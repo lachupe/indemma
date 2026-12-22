@@ -4576,9 +4576,6 @@
    "I001": 2,
    "SIM115": 4
   },
-  "tools/serve_web.py": {
-   "RUF012": 1
-  },
   "tools/shape_checks.py": {
    "SIM115": 1
   },
