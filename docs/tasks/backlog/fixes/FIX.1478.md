@@ -6,42 +6,46 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "two captures of one list on one commit with @hide figure,particles (FIX.1474 and FIX.1475 applied): every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "capture_console_smoke (#hide figure)"
+deep_check: "pinA and pinA2: one list twice on one commit, every view max 0 or a scattered 1"
 ---
 
 # FIX.1478 — Captures with the player's figure or particles in view differ between runs: the figure fidgets on the wall clock and its loops start at a load-dependent frame; particles have no fixed seed
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21 (workspace instructions, "Machine time"): "Be tripple careful with teh screenshots." Found by FIX.1474's second review (<storage>/topics/shaders-1221/1474-review-r2.md, R1), checked by the Shaders track lead by reading.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+What happens: the player's figure stands at the centre of every close orbit view. It fidgets at wall-clock times with an unseeded random gap (src/runtime/bodies/entity_view.gd process_frame_work: `Time.get_ticks_msec()` and `randf_range(FIDGET_EVERY)`; the first gap set in src/runtime/bodies/body_model.gd where the body is made), its idle and swim loops start on the frame the body is made (load decides it), and `actions.drive_speed()` reads the wall clock. CPU particles have no fixed seed (src/runtime/world/place_particles.gd, src/runtime/bodies/fire_view.gd). Under a fixed step (FEAT.381) with the world hour held (FIX.1474) and the far land's clock on TIME (FIX.1475), these still differ between two runs of one list.
+
+Why it matters: the PERF.179 list (23 close orbit views of 34) and the PERF.185, PERF.191 and PERF.192 lists are judged by the Shader session's threshold (2026-12-22: at most 1 step of 255, scattered, no shape in the mask). A figure-shaped box in every close view fails it, so the same-picture proofs cannot be made and their GPU runs are lost.
+
+Outcome: a verification capture leaves out what cannot repeat. The capture console's `#hide` takes two more layers: `figure` (the player's figure with its mount, what it carries, its lights and so its shadow) and `particles` (every particle node in the tree); `tools/verify_capture.sh` accepts `@hide LAYER,...` set-up lines; same-picture lists carry `@hide figure,particles`. A census by reading names every other per-frame visual source on the wall clock or unseeded random that a capture can show (light flicker, sky, effects, weather), with file:line and whether the PERF.179/185/191/192 lists show it; each one shown there is left out or held in the same branch.
+
+Constraints: tools only (tools/lib/capture_looks.gd, tools/verify_capture.sh and their docs); no change in play. Lists already shot stay as they are; the re-takes use new list files. Pictures for the user's look keep the figure.
+
+Fact and owner: the layers a capture leaves out: tools/lib/capture_looks.gd (CaptureLooks).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Two captures of one list on one commit with `@hide figure,particles` and FIX.1474 and FIX.1475 applied, close orbit views included: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0).
+- `#hide figure` leaves the player's figure, its shadow and its lights out of each later shot and puts them back after it; `#hide none` brings every layer back.
+- The census names each per-frame visual source on the wall clock or unseeded random that a capture can show, with file:line and whether the same-picture lists show it.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/capture_console_smoke.gd drives `#hide figure` and checks the figure is left out of the shot and back after it. Deep: two captures of one list on one commit (pinA, pinA2) with `@hide figure,particles`: every view max 0 or a scattered 1 step.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-22: filed by the Shaders track lead after FIX.1474's review r2 (R1). Leave out, not hold: the same-picture lists test world shaders, not bodies; holding a pose would reach into EntityView's actions and blends. A body-shader proof would need a hold; not now (Fable's call, recorded here).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none
+Implemented: none
+Validation: none
+Next action: one worker (Opus, medium), two reviews, then the pinA/pinA2 proof with FIX.1474 and FIX.1475.
+Blockers / unverified: whether any of the 34 views shows particles or a flickering light (the census answers it).
