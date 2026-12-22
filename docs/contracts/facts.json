@@ -14236,7 +14236,7 @@
   },
   {
    "id": "house.plan_size",
-   "sees": "how large a planned house of Bree stands: the size in cells its plan was drawn for (`size` in its crown, from its room's baked rectangle); a room of another size gets no plan, and lid, ground frames, bearing walls and the town seen from outside stand at that size on the middle of the anchor room, never stretched",
+   "sees": "how large a planned house of Bree stands: the size in cells its plan was drawn for (`size` in its crown, from its room's rectangle in the layout); a room of another size gets no plan, and lid, ground frames, bearing walls and the town seen from outside stand at that size on the middle of the anchor room, never stretched",
    "stage": "shared rule",
    "owner": "tools/house_lab/bree_crowns.py:_extract_crown",
    "record": "data/house_kit/bree_crowns.json crowns.size",
@@ -14255,7 +14255,7 @@
     "tests/test_bree_crowns.py",
     "tests/test_house_plan_audit.py"
    ],
-   "drawn_check": "tools/house_lab/plan_audit.py reads the crowns against the baked rectangles and names a house whose plan has another size",
+   "drawn_check": "tools/house_lab/plan_audit.py and tests/test_bree_crowns.py read the crowns against the rectangles of the layout solved now (tools/house_lab/laid_town.py) and name a house whose plan has another size",
    "ticket": "MAPEDIT.1490",
    "state": "open"
   },

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import colorsys
-import gzip
 import itertools
 import json
 import math
@@ -10,7 +9,7 @@ import random
 import unittest
 from unittest import mock
 
-from tools.house_lab import bree, bree_crowns, checks, part_mesh, plan
+from tools.house_lab import bree, bree_crowns, checks, laid_town, part_mesh, plan, plan_audit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CROWNS_PATH = os.path.join(ROOT, "data", "house_kit", "bree_crowns.json")
@@ -60,11 +59,17 @@ class BreeCrownsTest(unittest.TestCase):
             self.assertFalse(bree_crowns._met(bree_crowns._spread(rows, ["a"], "a", alone), dict(zip(("west", "east", "south", "north"), (
                 near[0], near[0] + 1, near[1], near[1] + 1)))))
 
+    def test_every_house_is_planned_for_the_room_the_layout_gives_it(self):
+        with open(CROWNS_PATH, encoding="utf-8") as handle:
+            doc = json.load(handle)
+        towns, sides = laid_town.laid_out(bree_crowns.TOWN_FRAMES)
+        _, issues, _ = plan_audit.inspect_plans(doc, bree_crowns.plan_plots(towns), sides, laid_town.baked("rooms.json.gz")["rooms"])
+        self.assertEqual(issues, [])
+
     def test_no_wall_enters_another_houses_space(self):
         with open(CROWNS_PATH, encoding="utf-8") as handle:
             crowns = json.load(handle)["crowns"]
-        with gzip.open(bree_crowns.EDGES_PATH, "rt", encoding="utf-8") as handle:
-            rows = bree_crowns.plan_plots(json.load(handle)["frames"])
+        rows = bree_crowns.plan_plots(laid_town.laid_out(bree_crowns.TOWN_FRAMES)[0])
         relief = 0.05
 
         def plot(room):
@@ -102,8 +107,7 @@ class BreeCrownsTest(unittest.TestCase):
     def test_strong_wall_colour_needs_the_rooms_words(self):
         with open(CROWNS_PATH, encoding="utf-8") as handle:
             crowns = json.load(handle)["crowns"]
-        with gzip.open(os.path.join(ROOT, "data", "world", "rooms.json.gz"), "rt", encoding="utf-8") as handle:
-            rooms = json.load(handle)["rooms"]
+        rooms = laid_town.baked("rooms.json.gz")["rooms"]
         hues = ((25, "red"), (70, "yellow"), (170, "green"), (265, "blue"), (361, "red"))
         for anchor, crown in crowns.items():
             colour = crown["finish"]["colour"]

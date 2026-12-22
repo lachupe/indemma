@@ -143,7 +143,7 @@ bays: `bay_axes` lays the windows 4.5 to 9 m apart, on the same axes in every st
 ranges. Where a neighbour touches only a part of a side (`held`, `Fixture.party`) that part is bare wall. The live
 ground wall of the free rest still stands 0.46 m outside, so `grounded` plans the ground floor once more on that outline and only the storeys above keep the room's own line; the frame
 stops where the neighbour's wall and jetty begin (`BESIDE_NEIGHBOUR`), and a free strip shorter than a bay stays bare.
-Export again after every bake that moves or resizes a room of Bree: `python3 -m tools.house_lab.bree_crowns`, or `--world DIR` for another bake's folder.
+Export again with every change that moves or resizes a room of Bree, in the same commit: `python3 -m tools.house_lab.bree_crowns`. It solves the layout itself (`tools/house_lab/laid_town.py`), so the plans are right before the bake; `python3 -m tools.house_lab.plan_audit` checks them.
 
 ## Named, not modelled yet
 

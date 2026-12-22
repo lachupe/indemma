@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import argparse
-import gzip
 import hashlib
 import json
 import math
@@ -10,15 +8,13 @@ from fractions import Fraction
 from pathlib import Path
 from typing import NamedTuple
 
-from bake.ways import way_records
-from tools.house_lab import bree, framing
+from tools.house_lab import bree, framing, laid_town
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.small_form import small_form
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_PATH = ROOT / "data" / "house_kit" / "bree_crowns.json"
-EDGES_PATH = ROOT / "data" / "world" / "edges.json.gz"
 
 CROWN_PARTS = frozenset((
     "chimney", "chimney_pot", "gable_beam", "gable_post", "bargeboard",
@@ -790,13 +786,11 @@ def plan_plots(frames: dict) -> dict:
     return plots
 
 
-def build_crowns(world: Path = EDGES_PATH.parent) -> dict:
-    with gzip.open(world / EDGES_PATH.name, "rt", encoding="utf-8") as handle:
-        ed = json.load(handle)
-    bree_rows = plan_plots(ed["frames"])
+def build_crowns() -> dict:
+    towns, sides = laid_town.laid_out(TOWN_FRAMES)
+    bree_rows = plan_plots(towns)
     components = building_plots(bree_rows, SHARED_PLANS)
     around = standing(bree_rows, [comp for comp in components if comp[0] not in SKIP_ANCHORS])
-    sides = way_records.read_sides(way_records.path_in(world))
     crowns = {}
     for comp in components:
         anchor = comp[0]
@@ -856,7 +850,7 @@ def build_crowns(world: Path = EDGES_PATH.parent) -> dict:
             for p in ground if p["part"] in ("wall", "wall_half")
         )
     east_gate = "120214:west|120219:east"
-    if ed["sides"]["rows"][east_gate]["leaf"]["kind"] != "iron_gate":
+    if sides[east_gate]["leaf"]["kind"] != "iron_gate":
         raise ValueError(f"{east_gate}: expected the paired iron gate")
     return {"schema": "house-kit-crowns-1", "space": TOWN_FRAMES[0], "crowns": crowns,
             "gate_models": {east_gate: {"bars": 5}, "11507:south|11602:north": {"arch_radius": 1.35},
@@ -865,9 +859,7 @@ def build_crowns(world: Path = EDGES_PATH.parent) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--world", type=Path, default=EDGES_PATH.parent)
-    doc = build_crowns(parser.parse_args().world)
+    doc = build_crowns()
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
     total_pieces = sum(len(v["placements"]) for v in doc["crowns"].values())
