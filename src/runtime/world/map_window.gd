@@ -15,6 +15,7 @@ var desired: Array[String] = []
 var pending: Array[String] = []
 var far_rooms: Dictionary[String, bool] = {}
 var far_houses: Dictionary[String, bool] = {}
+var near_houses: Dictionary[String, bool] = {}
 var _far_stale: bool = true
 var _far_cells: int = 0
 var radius: int:
@@ -100,6 +101,9 @@ func space_roots_drawn() -> Dictionary:
 func lids_drawn() -> Dictionary:
 	return roofing.roofs
 
+func lids_version() -> int:
+	return roofing.roof_changes
+
 func lids_seen() -> BuildingIndex.Seen:
 	return roofing.lids_seen()
 
@@ -145,6 +149,7 @@ var place_envelope := PlaceEnvelope.new()
 var chimney_shaft: WindowHook = preload("res://src/runtime/world/chimney_shaft.gd").new()
 
 var sides := SideDraw.new()
+var house_fronts := HouseFronts.new()
 var map_filler: WindowHook = preload("res://src/runtime/world/map_filler.gd").new()
 
 var ladder_tail := RoomLadder.Tail.new()
@@ -171,6 +176,9 @@ func _init() -> void:
 	add_child(map_filler)
 	sides.attach(self)
 	add_child(sides)
+	house_fronts.name = "HouseFronts"
+	house_fronts.attach(self)
+	add_child(house_fronts)
 	edges.name = "Edges"; add_child(edges)
 	for layer: String in ["cover", "grass"]: var cover: WindowHook = preload("res://src/runtime/world/cover_clutter.gd").new(); cover.set("layer", layer); cover.attach(self); add_child(cover)
 	add_child(chimney_shaft)
@@ -210,6 +218,7 @@ func _notification(what: int) -> void:
 func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -> void:
 	catalogue = map_data
 	overlay = visual_data
+	house_fronts.clear()
 	exit_lines.use_map(map_data, visual_data)
 	buildings.configure(map_data, HouseKitCrown.wall_plans(map_data), SideKitDraw.site_facts)
 	origin = catalogue.coordinate(first)
@@ -545,23 +554,31 @@ func follow_far() -> void:
 	local_spaces.follow_far()
 
 func look_far(cells: int) -> void:
-	far_rooms = rooms_within(cells, catalogue.drawn)
-	far_houses.clear()
-	if catalogue.discovering():
-		far_houses = rooms_within(cells, func(id: String) -> bool: return BuildingIndex.outside_only(catalogue, id))
-
-func rooms_within(cells: int, shown: Callable) -> Dictionary[String, bool]:
-	var found: Dictionary[String, bool] = {}
+	far_rooms = {}
+	far_houses = {}
+	near_houses = {}
+	house_fronts.look_again()
 	if catalogue == null or not catalogue.rooms.has(current):
-		return found
+		return
 	var layout: MapLayout = catalogue.layout
 	var frame: StringName = layout.frame_of(current)
 	var middle: Vector2 = layout.centre_of(current)
+	var houses := BuildingIndex.standing(catalogue)
+	var reach := Vector2.ONE * float(reach_for(current))
+	var near := Rect2(middle - reach, reach * 2.0)
 	for level: int in levels_drawn(current):
 		for candidate: String in RectIndex.near_point(layout, middle, float(cells), frame, level):
-			if not layout.deathtrap(candidate) and shown.call(candidate) == true and StoreyRead.drawn_with(layout, candidate, current):
-				found[candidate] = true
-	return found
+			if layout.deathtrap(candidate):
+				continue
+			var known := catalogue.drawn(candidate)
+			if not (known or houses.has(candidate)) or not StoreyRead.drawn_with(layout, candidate, current):
+				continue
+			if known:
+				far_rooms[candidate] = true
+				continue
+			far_houses[candidate] = true
+			if layout.rect_of(candidate).intersects(near):
+				near_houses[candidate] = true
 
 func ladder_waiting() -> bool:
 	return not pending.is_empty() or not ladder.idle() or not resting_pool.waking.is_empty() or not local_spaces.spaces_waiting.is_empty()
@@ -828,6 +845,10 @@ func stale_count() -> int:
 func stepped_now() -> bool:
 	return _refreshed_frame == Engine.get_process_frames()
 
+func show_view(id: String, view: MapRoomView) -> void:
+	views[id] = view
+	house_fronts.let_go(id)
+
 func erase_view(id: String) -> void:
 	views.erase(id)
 	guides.forget(id)
@@ -902,6 +923,7 @@ func settle_now() -> void:
 			continue
 		local_spaces.apply_shells()
 		stand_in_renew.step(-1)
+		house_fronts.step()
 		if settled():
 			return
 
@@ -923,6 +945,7 @@ func hooks_building() -> bool:
 
 func switch_frame(frame: StringName, storey: int, wanted: Dictionary[String, bool]) -> bool:
 	revision += 1
+	house_fronts.clear()
 	cache.hold(frame, storey)
 	put_away(frame == active_frame)
 	active_frame = frame
@@ -1508,7 +1531,7 @@ func create_room(id: String) -> void:
 	view.visible = details_shown
 	if roofing.ceilings:
 		view.set_ceiling(true)
-	views[id] = view
+	show_view(id, view)
 	wall_fade.look_again(id)
 	created_count += 1
 	room_dressed.emit(id)
@@ -1652,6 +1675,7 @@ func rebuild_rooms(ids: Array[String]) -> void:
 
 func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_frames: Array[StringName] = ALL_FRAMES) -> void:
 	revision += 1
+	house_fronts.clear()
 	_side_stale.clear()
 	if not keep_distant:
 		horizon.built = false

@@ -325,7 +325,7 @@ def table(houses, frames, sides):
                         {cells[room]: hidden[room] for room in members if room in hidden}, (cells[behind["room"]], behind["side"], behind["board"]) if behind else ())
             if shut(beside, members):
                 plot = replace(plot, painted=painted_side(house["key"], plot, [(cells[room], side) for room, side in plots_beside.open_walls(rows, members)]))
-            out.append({"rooms": members, "design": plot.name})
+            out.append({"rooms": members, "design": plot.name, **({"key": house["key"]} if plot.painted else {})})
     return out
 
 

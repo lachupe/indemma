@@ -111,9 +111,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 
 func build_front(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, index: BuildingIndex, ways: PackedStringArray) -> void:
 	begin_build(catalogue, overlay, room_id, index)
-	for side: int in shell_facts.sides.size():
-		if not bool(shell_facts.sides[side][ShellFacts.SEGMENTED]):
-			take_side(side, shell_facts.sides[side])
+	take_sides()
 	WayObject.hang_listed(self, id, catalogue, ways)
 	end_build()
 
@@ -256,6 +254,10 @@ func build_side_piece(catalogue: MapCatalogue, side: int) -> void:
 	var marker: Vector3 = normals[side] * 6.5 + (facts["toward"] as Vector3)
 	RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], marker + Vector3.UP * DrawnGround.in_room(self, marker))
 	if phases != null: phases.lap(RoomPhases.MARKERS)
+
+func take_sides() -> void:
+	for side: int in shell_facts.sides.size():
+		take_side(side, ShellFacts.whole_side(shell_facts.sides[side]))
 
 func take_side(side: int, closed: Dictionary) -> void:
 	boundary_styles.append(str(closed[ShellFacts.KIND]))

@@ -200,17 +200,19 @@ with the doorway, its windows, its counter and sign. `HouseWays.part_on` picks t
 Discovery off always; the wall is built again when that changes. A window over the door stays, since the upper storey is the base's. A hidden way in the wall of an
 open trade front stops the builder. `standing_houses` holds each hidden way to its mark.
 
-**The painted door.** A house whose every way out is hidden has a painted shut door (ADR 0504): the mark `pw` in the name, `painted` in the file. `plots.painted_side`
-chooses its wall from the outer walls that meet a street in their middle, else any open room, by a hash of the house's key. It never asks where the hidden way is, so both may
+**The painted door.** A house whose every way out is hidden has a painted shut door (ADR 0504): the mark `p` and the side's letter in the name (`pn`, `pe`, `ps`, `pw`), `painted` in the file.
+`plots.painted_side` chooses its wall from the outer walls that meet a street in their middle, else any open room, by a hash of the house's key. It never asks where the hidden way is, so both may
 share a wall; where one wall alone meets an open room they always do. A wall a neighbour or another room of the house touches is out, and so is one with an open counter; without a wall
 left there is no painted door. The door stands in the middle, 2.75 by 3.4, or 1.1 by 2.6 on a wall shorter than a cell. The part is that wall's ground frame round a doorway, its windows,
 and a leaf with straps and a ring (`tools/house_lab/shut_door.py`); a wall whose timbers the game does not draw brings the door's frame along. The gable of an inn, shop or smithy with hidden ways
-alone turns to the painted door, never to a hidden one. Base and painted part are the same bytes wherever the hidden way is.
+alone turns to the painted door, never to a hidden one. It stays turned that way with Discovery off and after a find, though the working door may then be on another side.
+Base and painted part are the same bytes wherever the hidden way is.
 
 The game draws it while `DiscoveryPolicy.house_shut` holds: Discovery on, and every way out not known. It is part of the wall, also of a house nobody entered: no leaf that moves, no way,
 label or exit, nothing to click. The pavement before it stays whole, as before every door the player does not know. That shows it is no door to walk through, and nothing about
-where the hidden one is, since that side has a whole pavement too. With the first way known it goes, and the found side takes its door part. `standing_houses` holds the mark to
-the way rows.
+where the hidden one is, since that side has a whole pavement too. Lamps keep clear of the painted door, and wall art of every window the wall has in any state,
+whatever the player knows, so that nothing shifts when a door is found. With the first way known it goes, and the found side takes its door part. `standing_houses` holds the mark to
+the way rows, and its side to the house's key, which the row of such a house in `plots` carries.
 
 **A hidden way with Discovery on.** While it is not found, the game draws that side as one without a way: the whole wall with the house's own frame,
 no opening, leaf, cover or label, an unbroken pavement, and no rise of the street to the threshold. `DiscoveryPolicy.side_concealed` is the one question; it asks
@@ -222,7 +224,10 @@ a made model, or on the far face of a way into another frame, the hole stays and
 its plan whatever rooms are known, and stands as soon as one of its rooms or a room beside it is drawn: `BuildingIndex.outside_stands`. Then its outer walls, roof, upper
 storey, foundations and front doors are those of Discovery off, and nothing outside moves when its rooms become known. The rooms themselves are not built: no floor, name, light,
 furniture, exit or wall between two unknown rooms. The inner face of an outer wall shows the outer wall's own stuff until its room is known, never its lining. Panes are
-opaque from both sides. A front door that hangs on the house's side of the way is hung by `HouseFronts` under the roof, and goes when the room's own view stands.
+opaque from both sides. The ground is cut under it as under a known one, in a nested space too, so the first visit cuts nothing new. `DiscoveryPolicy.houses_standing`
+keeps the rooms of every house that stands; it asks again only about the houses beside a room just learnt or lost from sight, and a loop over rooms takes that table once.
+A front door that hangs on the house's side of the way is hung by `HouseFronts`, one node of the window: it places the leaf where the room's own view would stand, without the
+door's name, takes it down in the moment that view stands (`MapWindow.show_view`), and asks nothing while neither the lids nor what the player knows changes.
 A room of an upper storey takes the roof off the house under it only when it is known.
 
 The front faces the first open way that has a doorway. The sign hangs beside its door. None hangs on an abandoned or ruined house, or where the words of the

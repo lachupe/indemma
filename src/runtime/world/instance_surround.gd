@@ -409,6 +409,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 	var origin: Vector3i = state["origin"]
 	var rooms: Array = state["rooms"]
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
+	var houses := BuildingIndex.standing(catalogue)
 	var holes: Array[Dictionary] = state["holes"]
 	var under: Array[String] = state["under"]
 	var wedges: Array[Dictionary] = state["wedges"]
@@ -421,7 +422,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 		var id: String = rooms[at]
 		at += 1
 		var known := catalogue.drawn(id)
-		if known or BuildingIndex.outside_stands(catalogue, id):
+		if known or houses.has(id):
 			var sky: String = BakedRooms.look_sky(catalogue, id)
 			if known:
 				kinds[id] = sky

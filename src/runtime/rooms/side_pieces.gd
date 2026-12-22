@@ -38,6 +38,8 @@ var kit_looks: Array = []
 var room_a: PackedStringArray = []
 var room_b: PackedStringArray = []
 var _lit: PackedByteArray = PackedByteArray()
+var _houses: Dictionary = {}
+var _houses_read: bool = false
 var entrances: Dictionary = {}
 var ring_houses: Dictionary = {}
 var ring_faces: Dictionary = {}
@@ -585,7 +587,7 @@ func lit(edge: int, map: MapCatalogue) -> bool:
 		return true
 	var known: int = _lit[edge]
 	if known == 0:
-		known = 1 if map.drawn(room_a[edge]) or map.drawn(room_b[edge]) or BuildingIndex.outer_edge_stands(map, room_a[edge], room_b[edge]) else 2
+		known = 1 if map.drawn(room_a[edge]) or map.drawn(room_b[edge]) or BuildingIndex.outer_edge_stands(houses_lit(map), room_a[edge], room_b[edge]) else 2
 		_lit[edge] = known
 	return known == 1
 
@@ -595,8 +597,15 @@ func drawn_with(edge: int, map: MapCatalogue, body: String) -> bool:
 	return StoreyRead.drawn_with(map.layout, room_a[edge], body) \
 		or (not room_b[edge].is_empty() and StoreyRead.drawn_with(map.layout, room_b[edge], body))
 
+func houses_lit(map: MapCatalogue) -> Dictionary:
+	if not _houses_read:
+		_houses = BuildingIndex.standing(map)
+		_houses_read = true
+	return _houses
+
 func forget_lit() -> void:
 	_lit.fill(0)
+	_houses_read = false
 
 func exclude(key: String) -> void:
 	var at: int = edge_index.get(key, -1)

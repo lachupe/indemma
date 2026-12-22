@@ -8819,20 +8819,22 @@
   },
   {
    "id": "house.painted_side",
-   "sees": "on which wall of a plot house a painted shut door stands, when every way out of the house is hidden: one of its outer walls that meet a street in their middle (none: any open room), by a hash of the house's stable key. The hidden way is never asked, so the two may share a wall by chance, and do where one wall alone meets an open room. Never a wall a neighbour's house or a room of its own touches, nor one with a trade's open counter; no such wall, no painted door. The door has one size for a wall of a cell or more and one for a shorter wall, in the middle of its room's wall. The gable of an inn, shop or smithy whose doors are all hidden turns to it",
+   "sees": "on which wall of a plot house a painted shut door stands, when every way out of the house is hidden: one of its outer walls that meet a street in their middle (none: any open room), by a hash of the house's stable key. The hidden way is never asked, so the two may share a wall by chance, and do where one wall alone meets an open room. Never a wall a neighbour's house or a room of its own touches, nor one with a trade's open counter; no such wall, no painted door. The door has one size for a wall of a cell or more and one for a shorter wall, in the middle of its room's wall. The gable of an inn, shop or smithy whose doors are all hidden turns to it, for good. Street lamps keep clear of it whatever the player knows",
    "stage": "3 bake Python",
    "owner": "bake/edges/plots.py:painted_side",
-   "record": "data/world/edges.json.gz#plots design: the mark p and the side's letter in the room's word; data/house_kit/plots/<design>.json `painted` {side, ways, out, ground, frames, front, hung}, built by tools/house_lab/plot_houses.py:painted_part",
+   "record": "data/world/edges.json.gz#plots design: the mark p and the side's letter in the room's word, and `key`, the house's stable key; data/house_kit/plots/<design>.json `painted` {side, ways, out, ground, frames, front, hung}, built by tools/house_lab/plot_houses.py:painted_part",
    "readers": [
     "tools/house_lab/plot_houses.py",
     "bake/verification/place_checks.py",
     "src/runtime/houses/house_kit_crown.gd",
-    "src/runtime/houses/house_ways.gd"
+    "src/runtime/houses/house_ways.gd",
+    "src/runtime/houses/street_dressing.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_plots.py"
+    "tests/test_plots.py",
+    "tests/house_ways_smoke.gd"
    ],
    "drawn_check": "tests/house_ways_smoke.gd (the painted wall's pieces, the other wall those of a house without a way); tests/test_plots.py PaintedDoors (the same bytes wherever the hidden way is)",
    "ticket": "FIX.1503 (ADR 0504)",
@@ -11895,7 +11897,7 @@
    "sees": "whether a planned house shows its finished outside although the player does not know all its rooms: with Discovery on, a house with a plan stands as soon as one of its rooms, or a room beside one of them, is drawn. Outer walls, roof, upper storey, foundations and front doors are then those of Discovery off; its unknown rooms, their linings, the walls between them and its hidden doors stay unshown. Whether a house has its plan never depends on what the player knows",
    "stage": "6 game",
    "owner": "src/runtime/map/building_index.gd:outside_stands",
-   "record": "none stored; asked of the plans in use (sights: the house's rooms and those beside them) and MapCatalogue.drawn()",
+   "record": "none stored; DiscoveryPolicy.houses_standing() keeps the rooms of the houses that stand for one state of knowledge, asked of the plans in use (sights: the house's rooms and those beside them) and MapCatalogue.drawn()",
    "readers": [
     "src/runtime/profile/discovery_policy.gd",
     "src/runtime/rooms/side_pieces.gd",
@@ -11904,7 +11906,7 @@
     "src/runtime/world/local_spaces.gd",
     "src/runtime/world/instance_surround.gd",
     "src/runtime/world/side_draw.gd",
-    "src/runtime/houses/house_ways.gd",
+    "src/runtime/world/window_roofs.gd",
     "src/runtime/world/house_fronts.gd"
    ],
    "mirrors": [],

@@ -125,7 +125,28 @@ static func _runs(catalogue: MapCatalogue, id: String, side: int, placing := fal
 			return []
 		if catalogue.layout.frame_of(far) != catalogue.layout.frame_of(id):
 			return []
-	return front_runs(face, Vector3.RIGHT if side % 2 else Vector3.BACK, breadth(catalogue, id)[1 - side % 2])
+	var tangent := Vector3.RIGHT if side % 2 else Vector3.BACK
+	var long := breadth(catalogue, id)[1 - side % 2]
+	var runs := front_runs(face, tangent, long)
+	return shared_runs(runs, front_runs(painted_before(catalogue, id, side), tangent, long)) if placing else runs
+
+static func painted_before(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
+	var finishes := BuildingIndex.resolved(catalogue, "finishes")
+	for other: String in catalogue.layout.beside(id, side):
+		var wide := HouseWays.painted_leaf(TypedRead.dict(TypedRead.dict(finishes, other), "plan"), other, (side + 2) % 4)
+		if wide > 0.0:
+			var apart := (catalogue.layout.centre_of(other) - catalogue.layout.centre_of(id)) * Grid.SIZE / breadth(catalogue, id)
+			return {"window": {"at": [apart.x, apart.y], "width": wide}}
+	return {}
+
+static func shared_runs(runs: Array[Vector2], others: Array[Vector2]) -> Array[Vector2]:
+	var shared: Array[Vector2] = []
+	for run: Vector2 in runs:
+		for other: Vector2 in others:
+			var both := Vector2(maxf(run.x, other.x), minf(run.y, other.y))
+			if both.x < both.y:
+				shared.append(both)
+	return shared
 
 static func is_street(catalogue: MapCatalogue, id: String) -> bool:
 	return catalogue.layout.terrain_of(id) == "CITY" and BakedRooms.sky(catalogue, id) == BakedRooms.OPEN \
