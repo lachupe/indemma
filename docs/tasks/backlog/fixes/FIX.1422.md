@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "tests/travel_zoom_smoke.gd"
 deep_check: "tests/third_person_camera_smoke.gd"
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI"]
-stage: "in-progress"
-branch: "fix/camera-move-1222"
+stage: "handed-over"
+branch: "fix/camera-move-1222@0df31b5993ec2fc4f0daba67a6bcfe81c5679b1b"
 worktree: "mume3d-camera1222"
-assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-camera1222", "branch": "fix/camera-move-1222", "started": "2026-12-22T01:56:22Z"}
+stage_note: "Two reviews, the second LAND after tests (<storage>/topics/ux-review-1221/review-1422b.md); after it only tests/map_smoke.gd changed (waits for the room a teleport ends in). 12 smokes green: 6 on 9bd798b4a6, map, hud, view_modes, first_person, architecture on this commit. camera_edge_smoke (tier parked) is red with the same two checks and numbers on a branch without these changes. No landing gate (night order). No bake."
+assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-camera1222", "branch": "fix/camera-move-1222@0df31b5993ec2fc4f0daba67a6bcfe81c5679b1b", "started": "2026-12-22T07:12:05Z"}
 ---
 
 # FIX.1422 — Camera on the move: the wheel is undone while you run and spoils your resting zoom; a slow walk pumps in and out
