@@ -546,7 +546,7 @@ class LandPackage(unittest.TestCase):
         self.assertEqual(self.specs_checked(), ["tools/place_by_hand/own.json"], "a resume checks all specs of the package, not only the new ones")
 
     def specs_checked(self):
-        return sorted(a for a in (self.tmp / "preflight-args").read_text().splitlines() if a.startswith("tools/place_by_hand/"))
+        return [a for a in (self.tmp / "preflight-args").read_text().splitlines() if a.startswith("tools/place_by_hand/")]
 
     def spec_package(self, *names):
         self.put(self.home, "tools/place_by_hand.py", SPECS)
@@ -562,7 +562,8 @@ class LandPackage(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         expected = [f"tools/place_by_hand/{name}.json" for name in ("two", "garden", "one")]
         self.assertEqual([call for call in calls if call.startswith("apply:")], ["apply:" + ",".join(expected)])
-        self.assertEqual(self.specs_checked(), sorted(expected))
+        self.assertEqual((self.storage / "packages/pkg/specs-applied").read_text().splitlines(), expected)
+        self.assertEqual(self.specs_checked(), expected)
 
     def test_the_lists_are_regenerated_after_a_gate_red_branch_is_dropped_and_the_rest_merged_again(self):
         self.seed_lists()

@@ -519,18 +519,10 @@ def space_rooms(spec):
     return ids
 
 
-def take_out_dead(spec, layer, keys, tag):
-    """FIX.593: a spec's space takes its rooms out of the frame their older lines were made in (MAPEDIT.854's Rivendell
-    legend homes left nine places made in Rivendell and the Northern Entrance, FIX.52, listed lost on every load). Once
-    the spaces are written, each line of the hand layer that the layout calls dead (tools/place_by_hand_probe.gd `dead`)
-    for a room of the spec's spaces, made in a frame the room is no longer in and not the spec's own, is taken out, and
-    listed. A line of another layer (the Pandora seed) is not this tool's to write. [(room key, field, line in words)]."""
-    ids = space_rooms(spec)
-    if not ids:
-        return []
-    answer = probe(ids)
-    taken = []
-    for id in sorted(ids, key=int):
+def dead_lines(spec, layer, keys, answer):
+    """The lines take_out_dead() takes out, by what the probe `answer` says of the layer: [(room key, field, line in words)]."""
+    tag, found = tag_of(spec), {}
+    for id in sorted(space_rooms(spec), key=int):
         entry = layer.get("rooms", {}).get(keys.get(id, ""))
         if not isinstance(entry, dict):
             continue
@@ -541,12 +533,25 @@ def take_out_dead(spec, layer, keys, tag):
             if not isinstance(held, dict) or str(held.get("evidence", "")).endswith(tag):
                 continue
             made_in = local if field == "local" or (field == "size" and held.get("in") == "local") else ""
-            if made_in != line["frame"]:
-                continue
-            del entry[field]
-            taken.append((keys[id], field, "rooms %s %s (made in %s: %s)" % (keys[id], field, line["frame"] or "the world", line["reason"])))
-        if not entry:
-            del layer["rooms"][keys[id]]
+            if made_in == line["frame"]:
+                found.setdefault((keys[id], field), "rooms %s %s (made in %s: %s)" % (keys[id], field, line["frame"] or "the world", line["reason"]))
+    return [(key, field, words) for (key, field), words in found.items()]
+
+
+def take_out_dead(spec, layer, keys):
+    """FIX.593: a spec's space takes its rooms out of the frame their older lines were made in (MAPEDIT.854's Rivendell
+    legend homes left nine places made in Rivendell and the Northern Entrance, FIX.52, listed lost on every load). Once
+    the spaces are written, each line of the hand layer that the layout calls dead (tools/place_by_hand_probe.gd `dead`)
+    for a room of the spec's spaces, made in a frame the room is no longer in and not the spec's own, is taken out, and
+    listed. A line of another layer (the Pandora seed) is not this tool's to write. [(room key, field, line in words)]."""
+    ids = space_rooms(spec)
+    if not ids:
+        return []
+    taken = dead_lines(spec, layer, keys, probe(ids))
+    for key, field, _words in taken:
+        del layer["rooms"][key][field]
+        if not layer["rooms"][key]:
+            del layer["rooms"][key]
     if taken:
         write_layer(layer)
         print("took out %d older lines the spec's spaces leave dead:\n  %s" % (len(taken), "\n  ".join(line for _, _, line in taken)))
@@ -611,7 +616,7 @@ def held_ok(spec, layer, keys, answer):
             return False
         if room.get("clashes"):
             return False
-    return True
+    return not dead_lines(spec, layer, keys, answer)
 
 
 def empty_overlay():
@@ -851,7 +856,7 @@ def apply_into(spec, overlay, dry_run, force=False, drift=False, answer=None):
     if spec.get("spaces") and not dry_run:
         write_layer(layer)
         if not drift:
-            taken_out = take_out_dead(spec, layer, keys, tag)
+            taken_out = take_out_dead(spec, layer, keys)
     # Each room's `was` is its base as the layout gives it (bases()), never one a spec states: a spec's `was` was the
     # room's drawn place or its line's old `at` (FIX.501: Rope Bridge 104816, the Blue Mountains stair 48 and 18059 lost
     # as soon as written). A drift (`check --drift`) leaves `was` out of its comparison, and reads no base.
@@ -1236,7 +1241,7 @@ def why_not_held(spec, overlay, layout):
             if found:
                 return "%d entries of the layer differ, first %s %s %s" % (len(found), *found[0][1:])
             if not held_ok(spec, load_layer(), stable_keys(spec_references(spec)), layout()):
-                return "a room it names has another base or frame now, or a lost or clashing line"
+                return "a room it names has another base or frame now, or a lost, dead or clashing line"
     except (SystemExit, Exception) as stop:
         if isinstance(stop, SystemExit) and isinstance(stop.code, int) and stop.code >= 128:
             raise
@@ -1247,6 +1252,8 @@ def why_not_held(spec, overlay, layout):
 def apply_files(paths, overlay="", dry_run=False, force=False):
     """Applies the specs in their order. Each is judged in its turn, on the layer the ones before it left: one the layer holds already is not written.
     The layout is asked once for all specs still to come, and again only after a spec was applied."""
+    if not dry_run:
+        restore_backup()
     loaded = []
     for path in paths:
         with open(path) as handle:
@@ -1255,7 +1262,6 @@ def apply_files(paths, overlay="", dry_run=False, force=False):
         for _path, spec in loaded:
             apply(spec, overlay, True, force)
         return
-    restore_backup()
     said = {}
     for index, (path, spec) in enumerate(loaded):
         def layout(rest=loaded[index:]):

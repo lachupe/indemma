@@ -176,6 +176,33 @@ class MadeUpLayer(unittest.TestCase):
         os.unlink(os.path.join(pbh.APPLIED, "one.json"))
         self.assertIn("not all of it was applied", pbh.why_not_held(spec, "", lambda: {"rooms": {"1": room}}))
 
+    def test_a_spec_whose_space_leaves_an_older_line_dead_is_not_held(self):
+        spec = {"name": "house", "who": "the user", "spaces": {"space:house": {"rooms": ["map:8"], "display": "miniature", "evidence": "H: a house"}}}
+        self.apply_spec(spec, force=True)
+        room = {"key": "mume:8", "base": [9, 3, 0], "base_frame": "space:house", "at": [0.0, 0.0, 0.0], "lost": [], "clashes": [], "dead": []}
+        self.assertEqual(pbh.why_not_held(spec, "", lambda: {"rooms": {"8": room}}), "")
+        layer = layer_of(self.path)
+        layer["rooms"]["mume:8"] = {"position": {"at": [1, 1, 0], "was": [1, 1, 0], "evidence": "an older line"}}
+        with open(self.path, "w") as handle:
+            json.dump(layer, handle)
+        dead = [{"field": "position", "frame": "", "reason": "it stands in a miniature now"}]
+        self.assertIn("dead", pbh.why_not_held(spec, "", lambda: {"rooms": {"8": dict(room, dead=dead)}}))
+
+    def test_a_malformed_spec_still_puts_back_the_layer_a_kill_left_half_written(self):
+        with open(self.path) as handle:
+            whole = handle.read()
+        with open(pbh.backup_path(), "w") as handle:
+            handle.write(whole)
+        with open(self.path, "w") as handle:
+            handle.write("{}")
+        broken = os.path.join(self.dir.name, "broken.json")
+        with open(broken, "w") as handle:
+            handle.write("{")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(ValueError):
+            pbh.apply_files([broken], "", False, True)
+        with open(self.path) as handle:
+            self.assertEqual(handle.read(), whole)
+
     def test_the_keys_come_from_the_map_and_a_missing_room_stops(self):
         real, seed = self.saved[1], types.SimpleNamespace(rooms=[types.SimpleNamespace(id=1, key="mume:77"), types.SimpleNamespace(id=2, key="mm:2")])
         with mock.patch.object(pbh.map_seed, "read_cached", return_value=seed):

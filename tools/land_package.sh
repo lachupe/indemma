@@ -417,8 +417,9 @@ phase_specs() {
   for order in "${orders[@]+"${orders[@]}"}"; do while read -r s; do
     [[ -n "$s" && " ${really[*]} " == *" tools/place_by_hand/$s "* ]] && specs+=("tools/place_by_hand/$s"); done < "$order"; done
   for s in "${really[@]+"${really[@]}"}"; do [[ " ${specs[*]} " == *" $s "* ]] || specs+=("$s"); done
-  python3 tools/place_by_hand.py changed "$base" HEAD > "$log_dir/specs-applied" 2>> "$log_dir/apply.log" \
-    || fail "which specs the package holds (place_by_hand.py changed, apply.log)"
+  local held=()
+  [[ "$specs_base" == "$base" ]] || mapfile -t held < <(while read -r s; do [[ ! -f "$s" ]] || echo "$s"; done < "$log_dir/specs-applied")
+  printf '%s\n' "${held[@]+"${held[@]}"}" "${specs[@]+"${specs[@]}"}" | awk 'NF && !seen[$0]++' > "$log_dir/specs-applied"
   (( ${#specs[@]} )) || return 0
   step "apply ${#specs[@]} specs --force"
   apply_from=$(( $(wc -l < "$log_dir/apply.log" 2>/dev/null || echo 0) + 1 ))
