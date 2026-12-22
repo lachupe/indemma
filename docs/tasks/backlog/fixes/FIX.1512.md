@@ -36,8 +36,12 @@ and says why; everything else goes on, also in a fight.
    cut one. FIX.1511's flag in TradeWindows moves there; both windows read it.
 2. One place asks for the list, whether the shop is open or not, by a quiet read (MMapper turns the pages; a refusal is asked again).
 3. In doubt, a word that another carried thing also answers to is not sent: Sell, Offer, Mend, Resize, drop, give, put, wear, wield, use. The
-   window says that it reads the inventory again. A word with no namesake goes.
-4. `InventoryModel` puts a gained thing first, as MUME does.
+   window says that it reads the inventory again. A word with no namesake goes, by this rule (the Tests role):
+   - something was lost: a word no other carried thing answers to goes;
+   - something was gained and its name is known: only if the new thing does not answer to the word either ("helm" names the helm just received);
+   - something changed and nobody knows what (an unclear operation, a theft seen otherwise): nothing is named until the listing.
+4. `InventoryModel` puts a gained thing first, as MUME mostly does (11 of 120 were not first: look at them before building; if a rule explains
+   them, use it). It never switches the guard off: after a gain namesakes stay in doubt until a listing.
 5. Core, FEAT.715: it publishes the listing and the deal and does not judge the client's rows. Step 5 reads purse and pack only after an UNCLEAR
    costly command; when it is built the client stops asking in that case. A clear deal stays the client's to read again. Step 4 will queue a read
    asked too early, and the client's asking again goes then. Nothing is built twice.
@@ -51,7 +55,7 @@ Needs indemma-libs 3b9f3ba4: an older core can end a quiet read on somebody else
 ## Acceptance
 
 - In every row of the test table the thing the second command takes is the one the player clicked, or nothing is sent and the window says why.
-- After get, remove and receive the next word is right without a new listing.
+- After get, remove and receive the next word is right, or held back until the listing; never wrong.
 - With the shop closed the list is read again too (FIX.1511 asks only while the shop is open), and nothing stays held back once it has come.
 - In a fight a thing with no namesake can still be used, dropped and wielded.
 
@@ -61,7 +65,13 @@ Needs indemma-libs 3b9f3ba4: an older core can end a quiet read on somebody else
 "helm" and "2.helm" and takes the thing out; one table, no listing fed between the two commands: sell from the menu, by drag and from the shop
 window; drop, give, put, wear; get, remove, receive; the same typed by the player; a stack sold whole; refused; partly sold or unclear; a second
 Sell before the first is answered. The first row must be shown red on the old code once. Fed synchronously, fast tier.
-`tests/char_items_smoke.gd` (doubt set and cleared, a cut listing keeps it), `tests/inventory_model_smoke.gd` (a gained thing first).
+Two rows added by the Tests role, both red before the fix: one helm carried, another received, Sell on the old one; two sold in one go and the
+second refused. `tests/char_items_smoke.gd`: every cause sets the doubt, only a whole listing clears it (not a cut one, a peek, a container's).
+`tests/inventory_model_smoke.gd`: where a gain goes and what a loss does, by `tests/fixtures/carried_order.json`: about six cases cut from the
+logs (before, MUME's line, after, source file), with at least two of the 11 exceptions, which must come out in doubt and never wrong; no names
+of other players, prompts or chat. `tests/shop_window_smoke.gd`: only the shop's own door, 3 or 4 checks. All fast tier.
+The play server's plan is run by name before a hand-over and with all plans before a release; the line in the release checklist is for the owner
+of FEAT.707. It is no condition for landing.
 The Tests role reads the test when it stands.
 
 ## Decisions and evidence
