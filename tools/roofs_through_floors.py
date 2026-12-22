@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+
+import house_drawers  # noqa: E402
+
+from bake.shared import game_file  # noqa: E402
+from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT  # noqa: E402
+
+ROOF_CODE = ROOT / "src" / "runtime" / "rooms" / "map_roof.gd"
+CROWNS = ("bree_crowns.json", "fornost_crowns.json", "elven_roofs.json")
+ELVEN = ("elven", "silvan")
+NEAR = 0.01
+SHARE = 0.002
+
+
+def lid_heights() -> dict[str, tuple[float, float]]:
+    code = ROOF_CODE.read_text(encoding="utf-8")
+    base = float(re.search(r"^const BASE: float = ([\d.]+)", code, re.M)[1])
+
+    def span(name: str) -> tuple[float, float]:
+        block = re.search(rf"^const {name}: Dictionary = \{{(.*?)^\}}", code, re.M | re.S) or re.search(rf"^const {name}: Dictionary = (.*)$", code, re.M)
+        rises = [float(value) for pair in re.findall(r"\"rise\": Vector2\(([\d.]+), ([\d.]+)\)", block[1]) for value in pair]
+        return base + min(rises), base + max(rises)
+
+    return {"wall": (base, base), "elven": span("ELVEN"), "other": span("COVERINGS")}
+
+
+class Drawn:
+    def __init__(self, root: Path):
+        self.world = house_drawers.Baked(str(root))
+        world = root / "data" / "world"
+        tables = game_file.read_file(world / "layout.var")["tables"]
+        names = {name: f"layout/{name}" for name in ("rects", "places")}
+        fields = house_drawers.dict_rows(tables["fields"], set(names.values()))
+        ids = {name: str(next(iter(fields[path].values()))["@"]) for name, path in names.items()}
+        objects = house_drawers.dict_rows(tables["objects"], set(ids.values()))
+        self.rects, self.local = objects[ids["rects"]], objects[ids["places"]]["local"]
+        self.frames: dict[str, dict[str, list]] = {}
+        self.frame_of: dict[str, str] = {}
+        for frame, held in house_drawers.Baked.read(str(world / "edges.json.gz"))["frames"].items():
+            for room, row in held["rooms"].items():
+                if row:
+                    self.put(frame, room, [*row[:4], row[4] * LEVEL_HEIGHT + row[5], row[6]])
+        cells = {str(room): cell for cluster in self.world.clusters.values() for room, cell in zip(cluster["rooms"], cluster["cells"], strict=True)}
+        left = [room for room in {*cells, *self.rects["realised"], *self.local} if room not in self.frame_of]
+        grounds = house_drawers.dict_rows(tables["grounds"], set(left))
+        for room in left:
+            cell = self.local.get(room) or cells.get(room)
+            if cell:
+                x, y = self.rects["centres"].get(room) or cell[:2]
+                wide, deep = self.rects["sizes"].get(room, (1.0, 1.0))
+                floor = cell[2] * LEVEL_HEIGHT + grounds.get(room, {}).get("f", 0.0)
+                self.put(self.rects["realised"].get(room, ""), room, [x - wide / 2, y - deep / 2, wide, deep, floor, self.rects["scales"].get(room, 1.0)])
+
+    def put(self, frame: str, room: str, row: list) -> None:
+        self.frames.setdefault(frame, {})[room] = row
+        self.frame_of[room] = frame
+
+    def row(self, room: str) -> list:
+        return self.frames[self.frame_of[room]][room]
+
+    def around(self, room: str) -> dict[str, list]:
+        return {other: row for other, row in self.frames[self.frame_of[room]].items() if other != room}
+
+
+def shared(one: list, other: list) -> float:
+    wide, deep = (min(one[i] + one[i + 2], other[i] + other[i + 2]) - max(one[i], other[i]) for i in (0, 1))
+    return max(0.0, wide) * max(0.0, deep) / (one[2] * one[3])
+
+
+def clipped(face: list[list[float]], axis: int, bound: float, sign: float) -> list[list[float]]:
+    out = []
+    for a, b in zip(face, face[1:] + face[:1], strict=True):
+        near, far = (sign * (bound - point[axis]) for point in (a, b))
+        if near >= 0:
+            out.append(a)
+        if near * far < 0:
+            out.append([a[i] + (b[i] - a[i]) * near / (near - far) for i in range(3)])
+    return out
+
+
+def reach_of(pieces: list[dict], own: list, other: list) -> float | None:
+    across = (other[0] + other[2] / 2 - own[0] - own[2] / 2) * CELL_UNITS
+    down = (own[1] + own[3] / 2 - other[1] - other[3] / 2) * CELL_UNITS
+    wide, deep = other[2] * CELL_UNITS / 2 - NEAR, other[3] * CELL_UNITS / 2 - NEAR
+    tops = []
+    for piece in pieces:
+        if piece["part"] != "roof_plane":
+            continue
+        points = [[value + from_ for value, from_ in zip(point, piece["origin"], strict=True)] for point in piece["points"]]
+        for face in piece["faces"]:
+            held = [points[i] for i in face]
+            for axis, bound, sign in ((0, across + wide, 1.0), (0, across - wide, -1.0), (2, down + deep, 1.0), (2, down - deep, -1.0)):
+                held = clipped(held, axis, bound, sign) if held else held
+            tops += [point[1] for point in held]
+    return max(tops, default=None)
+
+
+def census(drawn: Drawn, planned: bool = True) -> list[dict]:
+    world, heights = drawn.world, lid_heights()
+    plans = {}
+    for name in CROWNS if planned else CROWNS[:-1]:
+        held = house_drawers.Baked.read(str(ROOT / "data" / "house_kit" / name))
+        plans.update(held.get("roofs") or held["crowns"])
+    out = []
+    for key, cluster in world.clusters.items():
+        roof = cluster["roof"]
+        if roof["smial"] or (roof.get("house") or {}).get("model"):
+            continue
+        members = {str(room) for room in cluster["rooms"]}
+        capped = {str(room): bool(cap) for room, cap in zip(cluster["rooms"], cluster["capped"], strict=True)}
+        people = str(roof["culture_around"]) or "none"
+        low, high = heights["elven" if people in ELVEN else "other"]
+        for room, covered in capped.items():
+            own = drawn.row(room)
+            for other, row in drawn.around(room).items():
+                rise = row[4] - own[4]
+                share = shared(own, row)
+                plan = plans.get(room)
+                if covered or rise <= heights["wall"][0] * own[5]:
+                    continue
+                if plan:
+                    top = reach_of(plan["placements"], own, row)
+                    least = most = -1.0 if top is None or other in members else top - rise
+                else:
+                    least, most = (low * own[5] - rise, high * own[5] - rise) if share > SHARE else (-1.0, -1.0)
+                if most > NEAR:
+                    out.append({"house": str(key), "room": room, "people": people, "over": other, "place": drawn.frame_of[room] or "the land", "share": round(share, 2),
+                                "drawn": "plan" if plan else "lid", "metres": [round(least, 2), round(most, 2)], "names": [world.words(room)[0], world.words(other)[0]]})
+    return sorted(out, key=lambda row: (-row["metres"][1], int(row["room"]), int(row["over"])))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Every house whose roof stands higher than the floor of a room over or beside it, on the baked map (docs/current/house-parts.md)")
+    parser.add_argument("--root", type=Path, default=ROOT, help="the checkout whose baked data is read")
+    parser.add_argument("--lids", action="store_true", help="as if no elven roof were planned: the older lid everywhere")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    rows = census(Drawn(args.root), not args.lids)
+    if args.json:
+        print(json.dumps(rows, indent=1))
+        return
+    for row in rows:
+        least, most = row["metres"]
+        span = f"{most:.2f}" if least == most else f"{least:.2f} to {most:.2f}"
+        print(f"{row['room']} {row['names'][0]} ({row['people']}, {row['drawn']}, {row['place']}) in {row['over']} {row['names'][1]}: {span} m, {row['share']:.0%} of the house under it")
+    print(f"{len({row['house'] for row in rows})} houses, {len(rows)} rooms over them")
+
+
+if __name__ == "__main__":
+    main()
