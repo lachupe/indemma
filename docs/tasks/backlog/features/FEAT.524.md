@@ -122,3 +122,7 @@ Both client branches reviewed LAND, by reading only, NOTHING RUN: animations fea
 ## Paused, 2026-12-22 17:30
 
 Paused on the user's word (relayed by the session Wrapping up) until that session wakes this one. Everything is pushed: libraries feat/skill-lines-100-1222 @ b5dabeb1fb, animations feat/skill-acts-524-1222 @ 534f7033d7, fading feat/skill-fade-524-1222 @ 40e23593a3, all reviewed LAND by reading. No build, test, gate or picture has run at these tips. Next, in order: C++ line tests, the four smokes, test_sound_catalogue and test_fact_owners on arch; the two stealth pictures; the libraries onto the FEAT.715 sync once it is on their main; hand over libraries, then animations; the fading only after the user's yes to the pictures.
+
+## State, 2026-12-22 20:12
+
+The pause is over. Libraries: feat/skill-lines-100-1222 @ 780a841e14 = b5dabeb1fb plus the sync 3b9f3ba4, merged without a conflict; suites not run yet. Agreed with C++ libraries and sync: their batch lands first, this one second, and they make the one MMapper pin commit once our suites are green. The client does not pin the libraries. Client tips are unchanged and merge clean with prep/afterbake-1222; animations 534f7033d7 go in round 2 with the libraries. No bake needed. Waiting for LANDED of bake1300 and the coordinator's word for the C++ build, four smokes and two pictures. The fading waits for the user's yes to the pictures.
