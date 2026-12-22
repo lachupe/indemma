@@ -33,7 +33,7 @@ Sources of the models side: things records (data/things/{building,module,prop}, 
   plus module-level regexes in bake/ (frame_land WALL_TOP_WORDS, battlements NAME and YARD, side_bodies WALL_WORDS, side_compose WORD_KINDS,
   story STORY_WORDS, water_verdict DOCK_WORDS ...). The same idea ("wall top", "tower") is therefore recognised with 4 to 5 different regexes
   (see part E, "Drift"). FEAT.274 (words-first look resolver, open) is the ticket that would make it one order.
-- Layers, strongest first: user's overlay > hand layers (data/overlays/*_hand.json, layout_hand.json) > readings (data/overlays/readings*.json,
+- Layers, strongest first: hand layers (data/overlays/*_hand.json, layout_hand.json) > readings (data/overlays/readings*.json,
   paid reads, ADR 0008/0047) > rules (words, flags; ADR 0120: MMapper flags are game facts) > land/terrain default.
 - Hand keys that name a kind (layout_hand.json `rooms` entry unless noted; counts from the file today):
   `side_kinds` (10 rooms: parapet x10 lines, ruin_wall x3, open_water x3, cliff, low_wall), `boundaries` (63 rooms: none/stone/rock), `door_looks` (6),

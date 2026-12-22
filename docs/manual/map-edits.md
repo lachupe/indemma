@@ -46,7 +46,8 @@ that would drop a space's display or front or shorten its evidence without it ex
   puts the layer back and exits 1, as `hand_edits_hold_smoke` would fail: a room standing over another (a pier over its
   water) needs a storey or an `elevation` a band apart, a bridge's `over`, or half cells side by side.
 - Put "Undo: drop this line" in every `evidence`; it is how a line is taken back (below).
-- `PLACE_BY_HAND_LAYER=PATH` points the tool at a copy to try on. Never write `data/world_overlay.json` from a worktree.
+- `PLACE_BY_HAND_LAYER=PATH` points the tool at a copy to try on. Never write `data/world_overlay.json`: the bake
+  does not read it, so a move put there never reaches the world.
 
 ## mapedit_batch.py
 
@@ -133,7 +134,7 @@ files a ticket for the room viewed and `#goto ID` moves the view.
   the rest at `msave`.
 - From the shell, `geo.gd undo` takes the newest journal entry back where the file still is as it left it (journal in
   `user://geo-journal/`):
-  `./run.sh --headless --no-header --script tools/geo.gd -- --map=$(tools/store_paths.py map) --shipped undo`.
+  `./run.sh --headless --no-header --script tools/geo.gd -- --map=$(tools/store_paths.py map) undo`.
   Also `query room KEY`, `query box X0 Y0 X1 Y1`, `plan FILE`, `apply FILE`, `verify`, `clashes`, `lost`.
   Exit 0 done, 1 refused, 2 usage or load error.
 

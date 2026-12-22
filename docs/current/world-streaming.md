@@ -44,8 +44,8 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 
 `run.sh` passes the seed directory from `map.conf` (or `MUME_MAP`). `MapExplorer` uses the shipped
 `res://data/map` if the saved path is not a seed. An explicit `--map=` overrides the selection.
-The overlay defaults to `data/world_overlay.json`
-(`OverlaySchema.GAME_OVERLAY`), read from `res://`.
+The file the prop editor opens defaults to `data/world_overlay.json`
+(`OverlaySchema.GAME_OVERLAY`), read from `res://`; it is no layer of the baked world.
 
 `StartupWatch.begin_load()` builds `BakedMapLoad.Options` on the main thread and runs `BakedMapLoad.open_map()` on a
 `Thread`. The stages, in order, each reported to `StartupMonitor` with its id:

@@ -1626,8 +1626,7 @@
       "data/vocab/terrain_kinds.json",
       "data/world/bake.json",
       "data/world/map_lineage.json",
-      "data/world/rule_settings.json",
-      "data/world_overlay.json"
+      "data/world/rule_settings.json"
      ]
     }
    }

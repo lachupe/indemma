@@ -8419,6 +8419,41 @@
    "state": "settled"
   },
   {
+   "id": "layout.layers",
+   "sees": "which layer files a layout run of the bake reads and in what order: the shipped layers, and the props layer after the sides' readings. A move a person gives stands in one of them, the hand layer (data/overlays/layout_hand.json). data/world_overlay.json, which the game's prop editor opens, is no layer and no step of the bake names it",
+   "stage": "3 bake Python",
+   "owner": "bake/layout_py/overlay_load.py:shipped",
+   "record": "",
+   "readers": [
+    "bake/layout_py/layout_load.py",
+    "bake/layout_rooms/solve.py",
+    "bake/layout_rooms/portal_move.py",
+    "bake/layout_py/found_tool.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bworld_overlay\\b|\\b(?:game_layers|tool_layers)\\(",
+     "paths": [
+      "bake/**/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1401",
+     "sample": [
+      "GAME_OVERLAY = \"data/world_overlay.json\"",
+      "layers=game_layers(props_path if props is not None else \"\")"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_layout_layers.py"
+   ],
+   "drawn_check": "bake/tools/layout_pieces.py (the release check layout_pieces: every room, in the world or in a nested space, stands where the layout of step 8s had it)",
+   "ticket": "FIX.1401",
+   "state": "settled"
+  },
+  {
    "id": "way.side_opening",
    "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it (the leaf's form the opening's both ways, a model leaf within WayOpening.ASPECT_TOLERANCE of its own shape: WayOpening.fitted_leaf(), the one chooser; the leaf models measured into data/doorway_openings.json leaves): the door fits the opening (a way with no doorway piece: the cut the side stage made, its gap's width and its frame's or its wall's height; FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
    "stage": "4 edges",
