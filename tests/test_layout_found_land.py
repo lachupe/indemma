@@ -81,10 +81,10 @@ class TheStep(unittest.TestCase):
 
 class TheGameOverlay(unittest.TestCase):
     def test_overlay_var_is_godots_file_typed_room_ids_four_kib_blocks_and_the_magic_at_the_end(self):
-        overlay = GodotObject("MapOverlay", {"data": {"rooms": {}}, "sources": ["/x/props.json.gz", "res://a.json"], "found": {},
+        overlay = GodotObject("MapOverlay", {"data": {"rooms": {}}, "sources": ["/x/layer.json", "res://a.json"], "found": {},
                                              "unplaced": {}, "warnings": [],
-                                             "provenance_index": {"rooms": {"1": gv.PackedInt32Array([0, 2])}}, "provenance_paths": ["", "/x/props.json.gz"]})
-        data = overlay_bake.file_bytes(overlay, catalogue(room("2", 0, 0), room("10", 1, 0)), "/x/props.json.gz")
+                                             "provenance_index": {"rooms": {"1": gv.PackedInt32Array([0, 2])}}, "provenance_paths": ["", "/x/layer.json"]})
+        data = overlay_bake.file_bytes(overlay, catalogue(room("2", 0, 0), room("10", 1, 0)), "/x/layer.json")
         self.assertEqual(data[:4], b"GCPF")
         self.assertEqual(data[-4:], b"GCPF")
         self.assertEqual(struct.unpack_from("<II", data, 4), (1, godot_bytes.GODOT_BLOCK))

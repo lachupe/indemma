@@ -61,7 +61,7 @@ class Fold(unittest.TestCase):
 
     def test_a_gentler_side_gives_way_to_a_cliff_unless_an_exit_walks_over_it(self):
         def side(letter, walks):
-            return record(rooms=[["1", {"sides": {"n": [letter, walks]}}]])
+            return record(rooms=[["1", {"letters": {"n": [letter, walks]}}]])
         for said, want, changed in (([("C", False), ("S", False)], "C", [1, 0]), ([("C", False), ("S", True)], "S", [1, 1]), ([("S", False), ("F", False)], "F", [1, 1])):
             heights, _s, _w, counts = folded([side(*one) for one in said])
             self.assertIn(want, heights["rooms"]["1"]["sides"])
@@ -93,7 +93,7 @@ class Fold(unittest.TestCase):
         tile_documents.try_record(good, *docs)
         self.assertEqual(json.dumps(docs), stood)
         with self.assertRaises(KeyError):
-            tile_documents.try_record(record(rooms=[["1", {"sides": {"n": ["X", False]}}]]), docs[0] | {"rooms": {"1": {"sides": "CCCC"}}}, *docs[1:])
+            tile_documents.try_record(record(rooms=[["1", {"letters": {"n": ["X", False]}}]]), docs[0] | {"rooms": {"1": {"sides": "CCCC"}}}, *docs[1:])
 
 
 class Record(unittest.TestCase):
@@ -126,9 +126,9 @@ class Record(unittest.TestCase):
         self.assertEqual(json.dumps(got), json.dumps(json.loads(json.dumps(got))))
         said = dict(got["rooms"])
         self.assertEqual(list(said), ["1", "2", "3", "4", "5"])
-        self.assertEqual({rid: sorted(one) for rid, one in said.items()}, {"1": ["core", "floor", "plate", "sides", "tilt"], "2": ["core", "plate", "sides"], "3": ["deck"],
+        self.assertEqual({rid: sorted(one) for rid, one in said.items()}, {"1": ["core", "floor", "letters", "plate", "tilt"], "2": ["core", "letters", "plate"], "3": ["deck"],
                                                                             "4": ["floor", "tilt"], "5": ["core", "floor", "tilt"]})
-        self.assertEqual((said["1"]["sides"], said["2"]["sides"]), ({"e": ["S", True]}, {"w": ["S", True], "e": ["C", False]}))
+        self.assertEqual((said["1"]["letters"], said["2"]["letters"]), ({"e": ["S", True]}, {"w": ["S", True], "e": ["C", False]}))
         self.assertAlmostEqual(said["1"]["plate"]["f"], 4.0 + 0.1 * (said["1"]["plate"]["c"][0] - 5.0) * 16.0, places=3)
         one, = got["reaches"]
         self.assertEqual((one["points"], one["bbox"], [row[0] for row in one["rooms"]]),
