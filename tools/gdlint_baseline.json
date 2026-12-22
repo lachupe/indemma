@@ -742,10 +742,6 @@
   "tools/lib/capture_looks.gd": {
    "unused-argument": 1
   },
-  "tools/live_play_driver.gd": {
-   "expression-not-assigned": 1,
-   "max-line-length": 1
-  },
   "tools/long_frames_probe.gd": {
    "max-line-length": 5
   },

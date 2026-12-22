@@ -311,11 +311,7 @@ func glides(from: String, to: String, relocate: bool) -> bool:
 ## camera does not cut to. Reset at once, a jump taken on the move snapped the camera from 30 to 20 in one
 ## frame (headless, adra.xml, 983 to 929).
 func calm_pace() -> void:
-	var out: float = ports.body.travel_zoom.scale
-	var weight: float = ports.body.travel_zoom.weight
-	ports.body.travel_zoom.reset()
-	ports.body.travel_zoom.scale = out
-	ports.body.travel_zoom.weight = weight
+	ports.body.travel_zoom.calm(Time.get_ticks_msec())
 
 ## Moves what is being looked at: the rooms built in detail, the light, the room panel and the
 ## minimap. It is the body's business to follow; this only moves the eye.

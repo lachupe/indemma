@@ -32,7 +32,9 @@ func run() -> void:
 	slope_rule()
 	clear_rule()
 	wheel_rule()
+	wheel_floor_rule()
 	close_rule()
+	look_sign_rule()
 	print("Third person camera smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 
@@ -309,6 +311,46 @@ func wheel_rule() -> void:
 	check(is_equal_approx(rig.camera.size, before / 0.9), "Over open land a notch out goes out (%.2f to %.2f)" % [before, rig.camera.size])
 	root.remove_child(rig)
 	rig.free()
+
+func wheel_floor_rule() -> void:
+	for low: bool in [false, true]:
+		var rig: OrbitRig = low_rig(cliff_of({"on": true}))
+		rig.third = low
+		rig.camera.size = rig.closest() * 1.25
+		rig.keep_share = 0.5
+		var seen: float = rig.seen_size()
+		rig.drop_held()
+		check(rig.camera.size >= rig.closest() - 0.001 and is_equal_approx(rig.seen_size(), seen),
+			"Held near by the land, the zoom taken from the eye is no nearer than the wheel's limit, and the eye stays (third %s: %.2f of %.2f, seen %.2f, was %.2f)" % [
+				low, rig.camera.size, rig.closest(), rig.seen_size(), seen])
+		rig.wheel(false)
+		check(rig.camera.size >= rig.closest() - 0.001, "and a notch in from there keeps the limit (third %s: %.2f)" % [low, rig.camera.size])
+		root.remove_child(rig)
+		rig.free()
+
+func look_sign_rule() -> void:
+	var level: Callable = func(_x: float, _z: float, _feet: float) -> float: return 0.0
+	var rig: OrbitRig = low_rig(level)
+	var eyes := FirstPersonView.new()
+	root.add_child(eyes)
+	for inverted: bool in [false, true]:
+		rig.invert_y = inverted
+		eyes.invert_y = inverted
+		rig.invert_x = inverted
+		eyes.invert_x = inverted
+		rig.pitch = 0.5
+		eyes.pitch = 0.0
+		rig.yaw = 0.0
+		eyes.yaw = 0.0
+		rig.turn_by(Vector2(10.0, -10.0))
+		eyes.turn(Vector2(10.0, -10.0))
+		check((eyes.pitch < 0.0) == inverted and (rig.pitch > 0.5) == inverted,
+			"Mouse forward looks up, and down with Y inverted, by the eyes and by the orbit camera (inverted %s: %.3f, %.3f)" % [inverted, eyes.pitch, rig.pitch])
+		check((eyes.yaw > 0.0) == inverted and (rig.yaw > 0.0) == inverted,
+			"Mouse right turns right, and left with X inverted, in both (inverted %s: %.3f, %.3f)" % [inverted, eyes.yaw, rig.yaw])
+	for made: Node3D in [rig, eyes]:
+		root.remove_child(made)
+		made.free()
 
 ## The wheel comes in to about a body length off the figure (SightCone.MIDDLE's figure is 1.8 high), and there the player
 ## turns it round and tilts it from under the figure's level to the steepest over level ground, the eye always out of it.

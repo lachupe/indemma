@@ -565,6 +565,8 @@ func index_checks() -> void:
 	package("MMapper.Char.Inventory", {"items": [{"name": "a steel dagger"}, {"name": "two bronze daggers", "count": 2}]})
 	check(collector.carried_keys("dagger").size() == 2 and collector.carried_keys("daggers").size() == 1,
 		"A new inventory is read afresh: %s" % str(collector.carried_keys("dagger")))
+	package("MMapper.Char.Inventory", {"complete": false, "items": [{"name": "a steel dagger"}]})
+	check(collector.carried_keys("dagger").size() == 2, "a list cut at the pager takes nothing away")
 	collector.carried = []
 	check(collector.carried_keys("dagger").is_empty(), "and so is a list set by hand")
 	package("Room.Info", {"id": 801, "exits": {}})

@@ -31,13 +31,13 @@ func bind(reader: Callable, writer: Callable, on_save: Callable) -> void:
 	remember = on_save
 	section("Mouse")
 	add_slider(&"sensitivity", "Mouse sensitivity", 0.25, 2.5, 0.05,
-		"Applies to first-person look and third-person orbit",
+		"How far the view turns for the same mouse movement, in every view",
 		func(value: float) -> void: apply_value(&"sensitivity", value))
-	add_tick(&"invert_y", "Invert vertical look (Y)", "Push mouse forward to look up",
+	add_tick(&"invert_y", "Invert vertical look (Y)", "Ticked: pushing the mouse forward looks down, pulling it back looks up",
 		func(pressed: bool) -> void:
 			apply_value(&"invert_y", pressed)
 			save())
-	add_tick(&"invert_x", "Invert horizontal look (X)", "",
+	add_tick(&"invert_x", "Invert horizontal look (X)", "Ticked: moving the mouse right turns the view left",
 		func(pressed: bool) -> void:
 			apply_value(&"invert_x", pressed)
 			save())
@@ -45,7 +45,7 @@ func bind(reader: Callable, writer: Callable, on_save: Callable) -> void:
 		"How quickly each scroll notch zooms the map camera",
 		func(value: float) -> void: apply_value(&"wheel_zoom", value))
 	add_tick(&"third_mouse_look", "Mouse turns the camera in third person",
-		"Hide the cursor while moving in third person (Esc frees it)",
+		"Ticked: no button needed, and the cursor is hidden (Esc frees it)",
 		func(pressed: bool) -> void:
 			apply_value(&"third_mouse_look", pressed)
 			save())

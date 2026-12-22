@@ -6,6 +6,64 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-22 — The board's ticket summary shows Performance tickets again beside Bake.
+
+## 2026-12-22 — On clear days the daylight is brighter: a stronger sun and a slightly stronger fill in the Enhanced atmosphere. Night, dusk, rain and snow stay as they were, and the light eases when you step under a roof or into a cave.
+
+## 2026-12-22 — The leftover second copy of the model usage adder is deleted.
+
+## 2026-12-22 — The item stats importer no longer sends an email address to the wiki.
+
+## 2026-12-22 — A creature of a kind not seen before no longer stops the game for a moment while its body is made ready.
+
+## 2026-12-22 — Checks before landing now stop new code that would compile a shader during play: base materials, global render features and shader files outside src/ must go through their owners.
+
+## 2026-12-22 — A ticket with work in both the game and the shared C++ libraries closes only once the game's part has landed and been reviewed.
+
+## 2026-12-22 — Moving a thing from a bag straight to where you wear it no longer takes another thing of the same name when your inventory was cut short at the pager.
+
+## 2026-12-22 — A shop no longer waits for ever for what you carry when that list was cut short at the pager.
+
+## 2026-12-22 — Tickets for the shared C++ libraries can close on those libraries' own tests, and the ticket tools find a player request's stored camera however they are started.
+
+## 2026-12-22 — Leaving MUME's pager in the middle of a listing no longer empties your equipment, inventory or effects.
+
+## 2026-12-22 — A new material made outside the material library, a screen-wide graphics feature switched outside its owners, or a shader outside the game's shader folders now fails the contract check, naming the file and line, so none can compile in play unnoticed.
+
+## 2026-12-22 — A group tell floats over the world once instead of twice.
+
+## 2026-12-22 — The light you carry is stronger in caves.
+
+## 2026-12-22 — Warning and shop signs are medieval wooden boards; the modern diamond signs are gone.
+
+## 2026-12-22 — An opened boulder door rolls clear of the way instead of staying in front of it.
+
+## 2026-12-22 — The ground takes a third of the inventory window, and a divider you move stays where you put it.
+
+## 2026-12-22 — The room details show "Drawn here" only when the Developer menu is on.
+
+## 2026-12-22 — A group tell from another player shows once in Communications and sounds once, and a call said in it is shown.
+
+## 2026-12-22 — A group tell no longer changes whom the reply key answers, and it plays only the group tell's sound.
+
+## 2026-12-22 — A short or repeated group tell right after another one no longer goes missing from Communications.
+
+## 2026-12-22 — The Group tab calls your own entry "you" instead of "someone (you)".
+
+## 2026-12-22 — In high view the mouse wheel now always sets the running height while you run, closer than the standing zoom too, Reset view clears it, and one late step no longer throws the camera in.
+
+## 2026-12-22 — The notes under the mouse settings now say what each one does when ticked, inverted look included.
+
+## 2026-12-22 — Turning the mouse wheel while running in the high view now sets how far out the camera goes on the move and leaves the zoom at rest alone, and the camera no longer swings in and out on a slow walk.
+
+## 2026-12-22 — Trees, bushes and ground cover that shrink as you zoom out are now drawn with less detail to match their size, so wide views cost the graphics card less.
+
+## 2026-12-22 — Thickets along the edges of rooms now have the same muted greens as the bushes inside them.
+
+## 2026-12-22 — Bushes, hedges and grass tufts now have the same muted greens as the trees around them, instead of bright lime.
+
+## 2026-12-22 — Log in no longer stays locked when the game reads its models on demand
+
 ## 2026-12-22 — A landing no longer applies map edits a second time when their branch already carries the result.
 
 ## 2026-12-22 — Map edits from about 90 requests: Barrow-downs, troll and goblin caves, Mirkwood, Rivendell's heights, Tharbad's surroundings, the Greenway hills and many single rooms.
@@ -239,61 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-22 — Bridges with an exit across their span now have an arm and an open rail there, tests start only when their memory fits, and memory is kept free for the player only while the game runs.
 
 ## 2026-12-22 — Bake work has its own ticket kind, BAKE, and a renamed ticket is still found by its old number.
-
-## 2026-12-22 — A ticket closes only on a review that judged the work that landed, by someone other than its recorded builder; tickets the user was asked to judge wait for him.
-
-## 2026-12-22 — A ticket closes at landing when one independent review and the check it names are recorded, a speed ticket on its measured number, and any ticket on the user's own quoted word; otherwise it stays open and says what is missing.
-
-## 2026-12-22 — Log off says why renting did not work, and whether your character may still be in the game.
-
-## 2026-12-22 — In shops, guilds and inns only the button you pressed waits for MUME's answer, about five seconds at most.
-
-## 2026-12-22 — A purchase without a clear answer says that it may have gone through and what to check, and Buy stays locked while one is still running.
-
-## 2026-12-22 — Mithnaur, the kraken, the fell drake, the fell beast, the scaly beast, Frychra, the great brood mother, the great dark spider, the tall orc of the White Hand and the huorn have new bodies; the huorn walks.
-
-## 2026-12-22 — Speech MUME sends twice shows once in the Comms tab, and links in the terminal show their words.
-
-## 2026-12-22 — Fifteen creatures have bodies of their own: Arwen, Galadriel, Broghha, Wuda, Wyrdda, Eblees, the linden spirit, hobwills, wood sprites, brushmen, the ashen aberration, the tentacled beast, seagulls, whimbrels and great bustards.
-
-## 2026-12-22 — A landing no longer pushes an unbaked world when main moves by a bake input together with a file the branch touches, and a landing or package merge regenerates the shared test and facts lists and merges main first on a resume.
-
-## 2026-12-22 — `#script` and `#gd` run your own GDScript (off until you switch it on); what others say can no longer slip commands into a `#quick` button; `#gag +label`, `#unbind`, `#help COMMAND` and others do what they say.
-
-## 2026-12-22 — A plain `rg` in the ticket records skips tickets closed more than 30 days ago; `rg -uu`, `tools/task_index.py find` and `show` still reach them.
-
-## 2026-12-22 — The skills and working rules name the current gate, bake windows and records branch; work runs in Opus subsessions and Codex only makes images.
-
-## 2026-12-22 — The status page opens at a fraction of its size: old messages load on demand with a search, cards are short, and what waits on you comes first.
-
-## 2026-12-22 — Bilberry and heather bushes in the distance look like small bushes again, not like a few giant leaves.
-
-## 2026-12-22 — New Installing.md; the README and the player guide are rewritten to match the released game.
-
-## 2026-12-22 — The guides describe the baked layout as the game reads it; finished plans, old handovers and raw dumps are removed.
-
-## 2026-12-22 — Agents now have one GDScript style page: the official guide, Indemma's exceptions and the checks behind each rule.
-
-## 2026-12-21 — The data collection program and the map request guide now say that a request's picture shows the whole screen, chat and log included, and that members also send the items, exits and mobs they learn.
-
-## 2026-12-21 — Field foliage no longer touches the material cache from the barrier loader's thread.
-
-## 2026-12-21 — The variance smoke measures foliage tone as drawn, vertex colours included.
-
-## 2026-12-21 — The space rules' code ledger matches the shared terrain vocabulary.
-
-## 2026-12-21 — The bake now notices changes to house model doors and the Tharbad sentry box.
-
-## 2026-12-21 — The Greyflood flows beneath the sentry house at Tharbad and through the walled town beside the raised causeway.
-
-## 2026-12-21 — The Greyflood flows beneath the sentry house at Tharbad and through the walled town beside the raised causeway.
-
-## 2026-12-21 — Rooms inside a fallen tree now lie inside a fallen log on the land, and rooms inside a standing tree inside a great trunk.
-
-## 2026-12-21 — Return to character selection after Escape and keep the chosen profile when backing out of offline play.
-
-## 2026-12-21 — The graphics log identifies shaders, texture use and memory pressure during start-up and graphics changes.
-
-## 2026-12-21 — Python scripts are now linted with ruff in the quick gate; only findings beyond the recorded baseline fail.
-
-## 2026-12-21 — The looksmaxing skill now opens with its hard rules and loads each step's detail only when that step starts.

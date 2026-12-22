@@ -40,6 +40,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	sheet_checks()
+	cut_checks()
 	consumer_checks()
 	frame_checks()
 	if failed:
@@ -48,6 +49,26 @@ func run() -> void:
 		return
 	print("char sheet smoke OK")
 	end_test(0)
+
+func cut_checks() -> void:
+	var link := detached_link()
+	var sheet := CharSheet.new()
+	sheet.listen(link)
+	link.receive('MMapper.Char.Stat {"affects":["armour","strength"],"gold":5,"ob":131,"wimpy":111,"wounds":["a scratch"]}')
+	link.receive('MMapper.Char.Stat {"affects":["armour"],"complete":false,"ob":90,"wounds":[]}')
+	var stat: Dictionary = sheet.section("stat")
+	check(int(stat["ob"]) == 90 and int(stat["gold"]) == 5, "a stat cut at the pager brings its new figures and keeps the others")
+	check((stat["affects"] as Array).size() == 2 and (stat["wounds"] as Array).size() == 1 and not stat.has("complete"),
+		"and ends no effect and heals no wound")
+	link.receive('MMapper.Char.Stat {"affects":["armour"],"ob":91,"wounds":[]}')
+	stat = sheet.section("stat")
+	check((stat["affects"] as Array).size() == 1 and not stat.has("gold"), "the next whole stat replaces it")
+	link.receive('MMapper.Char.Languages {"languages":[{"name":"Westron","knowledge":60,"speaking":true},'
+		+ '{"name":"Orkish","knowledge":100,"speaking":false}],"speaking":"Westron"}')
+	link.receive('MMapper.Char.Languages {"complete":false,"languages":[{"name":"Westron","knowledge":60,"speaking":true}],"speaking":"Westron"}')
+	check(sheet.languages().size() == 2, "a cut table of languages forgets none")
+	link.free()
+	sheet.free()
 
 func sheet_checks() -> void:
 	check(MumeLink.MODULES.has("MMapper.Char 1"), "the client subscribes to MMapper.Char")
