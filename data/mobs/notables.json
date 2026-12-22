@@ -194,21 +194,12 @@
 			"role": "guildmaster",
 			"title": "Haldir",
 			"archetype": "elf",
-			"models": [
-				"res://assets/creatures/meshy/Elf_Ranger_Male_Meshy.glb"
-			],
 			"height": 1.9,
-			"accessories": [
-				{
-					"kind": "cloak",
-					"tint": "#5f6b55"
-				}
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Haldir the Elf is here (glowing).' in 21957 Peleryn of the Guards (WARRIOR_GUILD), Lorien; mobs.yml: haldir. Its body Elf_Ranger_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Haldir the Elf is here (glowing).' in 21957 Peleryn of the Guards (WARRIOR_GUILD), Lorien; mobs.yml: haldir. Its body Elf_Ranger_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Drawn with the Tripo body his mob is bound to, 2026-12-22 (FEAT.662)."
 		},
 		"rumil": {
 			"names": [
@@ -217,15 +208,12 @@
 			"role": "notable",
 			"title": "Rúmil",
 			"archetype": "elf",
-			"models": [
-				"res://assets/creatures/meshy/Elf_Ranger_Male_Meshy.glb"
-			],
 			"height": 1.9,
 			"clips": {
 				"idle": "Idle_Talking"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Rumil the Master Bard of Lothlorien is here smiling gently (glowing).' in 21975 A Vibrant Clearing. Its body Elf_Ranger_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Rumil the Master Bard of Lothlorien is here smiling gently (glowing).' in 21975 A Vibrant Clearing. Its body Elf_Ranger_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Drawn with the Tripo body his mob is bound to, 2026-12-22 (FEAT.662)."
 		},
 		"tom-bombadil": {
 			"names": [
@@ -583,9 +571,6 @@
 				"onodrim"
 			],
 			"archetype": "plant",
-			"models": [
-				"res://assets/creatures/meshy/Ent_Bark_Meshy.glb"
-			],
 			"height": 3.8,
 			"clips": {
 				"walk": "Walk_Formal"
@@ -594,7 +579,7 @@
 				"Ent"
 			],
 			"verified": true,
-			"evidence": "Map contents: 'A tall, slender hornbeam Ent walks around here, keeping watch over his trees.' in 20310 A Circle of Oaks and six more Fangorn rooms; MOB infomark 'Ent'. Look: the ent body (Ent_Bark_Meshy: a Meshy community model, remeshed and rigged by Meshy, 2026-10-07) in its own bark, 3.8 tall; the Standout 7 monk, untinted now, only where it is not installed."
+			"evidence": "Map contents: 'A tall, slender hornbeam Ent walks around here, keeping watch over his trees.' in 20310 A Circle of Oaks and six more Fangorn rooms; MOB infomark 'Ent'. Look: the ent body (Ent_Bark_Meshy: a Meshy community model, remeshed and rigged by Meshy, 2026-10-07) in its own bark, 3.8 tall; the Standout 7 monk, untinted now, only where it is not installed. Tripo body for his kind, 2026-12-22 (FEAT.662)."
 		},
 		"quickbeam": {
 			"like": "ent",
@@ -634,7 +619,8 @@
 				"Leaflock"
 			],
 			"verified": false,
-			"evidence": "MOB infomark 'Leaflock'."
+			"evidence": "MOB infomark 'Leaflock'. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 3.9
 		},
 		"huorn": {
 			"names": [
@@ -778,19 +764,9 @@
 			"role": "notable",
 			"title": "Farmer Maggot",
 			"archetype": "hobbit",
-			"models": [
-				"res://assets/creatures/meshy/Hobbit_Old_Male_Meshy.glb"
-			],
 			"height": 1.12,
-			"accessories": [
-				{
-					"kind": "hat",
-					"style": "brimmed",
-					"tint": "#5a4630"
-				}
-			],
 			"verified": true,
-			"evidence": "Map contents: 'Farmer Maggot is sitting here on a bale of hay.' in 3142 Stable, the Shire. Its body Hobbit_Old_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Farmer Maggot is sitting here on a bale of hay.' in 3142 Stable, the Shire. Its body Hobbit_Old_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662)."
 		},
 		"bill-ferny": {
 			"names": [
@@ -851,14 +827,12 @@
 			"role": "shopkeeper",
 			"title": "Vig",
 			"archetype": "dwarf",
-			"models": [
-				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Vig the Dwarven smelter stands here, overseeing his store.' in 0 Vig's Shop (SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Vig the Dwarven smelter stands here, overseeing his store.' in 0 Vig's Shop (SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.3
 		},
 		"nordri": {
 			"names": [
@@ -867,14 +841,12 @@
 			"role": "shopkeeper",
 			"title": "Nordri",
 			"archetype": "dwarf",
-			"models": [
-				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Nordri the shopkeeper stands here overseeing his store.' in 43 Nordri's Treasure Chest (SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Nordri the shopkeeper stands here overseeing his store.' in 43 Nordri's Treasure Chest (SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.3
 		},
 		"rekk": {
 			"names": [
@@ -884,14 +856,12 @@
 			"role": "shopkeeper",
 			"title": "Rekk",
 			"archetype": "dwarf",
-			"models": [
-				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_Talking"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Rekk the pipeweed trader is here, blowing smoke rings.' in 76 Felak-Narbulum (SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Rekk the pipeweed trader is here, blowing smoke rings.' in 76 Felak-Narbulum (SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.25
 		},
 		"althof": {
 			"names": [
@@ -899,15 +869,13 @@
 			],
 			"role": "shopkeeper",
 			"title": "Althof",
-			"archetype": "man",
-			"models": [
-				"res://assets/creatures/meshy/Townsfolk_Blacksmith_Male_Meshy.glb"
-			],
+			"archetype": "dwarf",
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Althof the shopkeeper is here, examining his inventory.' in 808 Althof's Trade Supply Shop (SHOP). His race is not stated. Its body Townsfolk_Blacksmith_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Althof the shopkeeper is here, examining his inventory.' in 808 Althof's Trade Supply Shop (SHOP). A dwarf: MumeDB says 'This dwarf putters happily around his shop'. Its body Townsfolk_Blacksmith_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.25
 		},
 		"ginnar": {
 			"names": [
@@ -917,14 +885,12 @@
 			"role": "shopkeeper",
 			"title": "Ginnar",
 			"archetype": "dwarf",
-			"models": [
-				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Ginnar the weaponsmith stands here pounding out a sword.' in 19 Felak Khazad-Baruk (WEAPON_SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Ginnar the weaponsmith stands here pounding out a sword.' in 19 Felak Khazad-Baruk (WEAPON_SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.3
 		},
 		"dori": {
 			"names": [
@@ -933,14 +899,12 @@
 			"role": "shopkeeper",
 			"title": "Dori",
 			"archetype": "dwarf",
-			"models": [
-				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Dori the armourer is here pounding on iron.' in 17 Felak Ang-Gabil (ARMOUR_SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Dori the armourer is here pounding on iron.' in 17 Felak Ang-Gabil (ARMOUR_SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.3
 		},
 		"faldor": {
 			"names": [
@@ -950,14 +914,12 @@
 			"role": "shopkeeper",
 			"title": "Faldor",
 			"archetype": "elf",
-			"models": [
-				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Faldor the weaponsmith is here demonstrating his latest work.' in 1676 Faldor's Fine Weapons (WEAPON_SHOP); mobs.yml: shop. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Faldor the weaponsmith is here demonstrating his latest work.' in 1676 Faldor's Fine Weapons (WEAPON_SHOP); mobs.yml: shop. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.75
 		},
 		"gildor-smith": {
 			"names": [
@@ -966,14 +928,12 @@
 			"role": "shopkeeper",
 			"title": "Gildor",
 			"archetype": "elf",
-			"models": [
-				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Gildor the blacksmith is here, busy forging a sword.' in 1741 Gildor's Weapons and Armour (WEAPON_SHOP, ARMOUR_SHOP); mobs.yml: shop. Only his full name counts, so that Gildor Inglorion is not taken for him. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Gildor the blacksmith is here, busy forging a sword.' in 1741 Gildor's Weapons and Armour (WEAPON_SHOP, ARMOUR_SHOP); mobs.yml: shop. Only his full name counts, so that Gildor Inglorion is not taken for him. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.88
 		},
 		"kevlar": {
 			"names": [
@@ -983,14 +943,12 @@
 			"role": "shopkeeper",
 			"title": "Kevlar",
 			"archetype": "elf",
-			"models": [
-				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Kevlar the elven armourer is here polishing items he has on display.' in 1634 Kevlar's Fine Armour (ARMOUR_SHOP); mobs.yml: shop. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Kevlar the elven armourer is here polishing items he has on display.' in 1634 Kevlar's Fine Armour (ARMOUR_SHOP); mobs.yml: shop. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.85
 		},
 		"angdil": {
 			"names": [
@@ -1004,7 +962,8 @@
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Angdil the elven smith is here, fashioning exquisite armour and weaponry.' in 8012 The Rivendell Smithy (WEAPON_SHOP, ARMOUR_SHOP); mobs.yml: shop. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Angdil the elven smith is here, fashioning exquisite armour and weaponry.' in 8012 The Rivendell Smithy (WEAPON_SHOP, ARMOUR_SHOP); mobs.yml: shop. Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.95
 		},
 		"ecthelion-smith": {
 			"names": [
@@ -1013,14 +972,12 @@
 			"role": "shopkeeper",
 			"title": "Ecthelion",
 			"archetype": "elf",
-			"models": [
-				"res://assets/creatures/meshy/Elf_Soldier_Guard_Male_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Ecthelion the Elven-smith is here.' in 21985 A Small Forge, Lorien (WEAPON_SHOP); mobs.yml: shop. Its body Elf_Soldier_Guard_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Ecthelion the Elven-smith is here.' in 21985 A Small Forge, Lorien (WEAPON_SHOP); mobs.yml: shop. Its body Elf_Soldier_Guard_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.85
 		},
 		"curundil": {
 			"names": [
@@ -1030,14 +987,12 @@
 			"role": "shopkeeper",
 			"title": "Curundil",
 			"archetype": "elf",
-			"models": [
-				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Curundil the master fletcher is standing here.' in 21932 Thatched Workshop, Lorien (SHOP). Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Curundil the master fletcher is standing here.' in 21932 Thatched Workshop, Lorien (SHOP). Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for elven craftsmen at the bench, 2026-12-22 (FEAT.662).",
+			"height": 1.85
 		},
 		"frar": {
 			"names": [
@@ -1047,14 +1002,12 @@
 			"role": "shopkeeper",
 			"title": "Frar",
 			"archetype": "dwarf",
-			"models": [
-				"res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Frar the baker is here, tending to his ovens.' in 82 Frar's Bread Forge (FOOD_SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Frar the baker is here, tending to his ovens.' in 82 Frar's Bread Forge (FOOD_SHOP). Its body Dwarf_Warrior_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.25
 		},
 		"aghuk": {
 			"names": [
@@ -1064,14 +1017,12 @@
 			"role": "shopkeeper",
 			"title": "Aghuk",
 			"archetype": "orc",
-			"models": [
-				"res://assets/creatures/meshy/Orc_Pale_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Aghuk the smith, wielding a hammer, is standing here by his forge.' in 115530 Scorching Forge (ARMOUR_SHOP). Its body Orc_Pale_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Aghuk the smith, wielding a hammer, is standing here by his forge.' in 115530 Scorching Forge (ARMOUR_SHOP). Its body Orc_Pale_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.6
 		},
 		"gruksh": {
 			"names": [
@@ -1080,14 +1031,11 @@
 			"role": "shopkeeper",
 			"title": "Gruksh",
 			"archetype": "orc",
-			"models": [
-				"res://assets/creatures/meshy/Orc_Pale_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Gruksh, an orkish butcher is standing here.' in 9239 The Commissary, Goblin-town (SHOP). Its body Orc_Pale_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
+			"evidence": "Map contents: 'Gruksh, an orkish butcher is standing here.' in 9239 The Commissary, Goblin-town (SHOP). Its body Orc_Pale_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
 			"height": 1.6
 		},
 		"kormock": {
@@ -1128,14 +1076,11 @@
 			"role": "shopkeeper",
 			"title": "Ham",
 			"archetype": "hobbit",
-			"models": [
-				"res://assets/creatures/meshy/Hobbit_Old_Male_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Ham the hobbit is standing here, serving drinks and watching for trouble.' in 118157 Blue Trout Inn (FOOD_SHOP). Its body Hobbit_Old_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
+			"evidence": "Map contents: 'Ham the hobbit is standing here, serving drinks and watching for trouble.' in 118157 Blue Trout Inn (FOOD_SHOP). Its body Hobbit_Old_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
 			"height": 1.1
 		},
 		"erienal": {
@@ -1221,11 +1166,9 @@
 			"role": "guildmaster",
 			"title": "Erestor",
 			"archetype": "elf",
-			"models": [
-				"res://assets/creatures/meshy/Elf_Sage_Male_Meshy.glb"
-			],
 			"verified": true,
-			"evidence": "Map contents: 'Erestor the High Mage of Rivendell is studying here (glowing).' in 8053 The Great Library, Rivendell (MAGE_GUILD); mobs.yml: guild. Its body Elf_Sage_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Erestor the High Mage of Rivendell is studying here (glowing).' in 8053 The Great Library, Rivendell (MAGE_GUILD); mobs.yml: guild. Its body Elf_Sage_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.9
 		},
 		"thrakghash": {
 			"names": [
@@ -1235,14 +1178,12 @@
 			"role": "guildmaster",
 			"title": "Thrakghash",
 			"archetype": "orc",
-			"models": [
-				"res://assets/creatures/meshy/Orc_Pale_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Thrakghash of the Mordor Flame waits here, ready to teach his malevolent magic.' in 9443 Hall of the Arcane, Goblin-town (MAGE_GUILD); mobs.yml: guild. Its body Orc_Pale_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Thrakghash of the Mordor Flame waits here, ready to teach his malevolent magic.' in 9443 Hall of the Arcane, Goblin-town (MAGE_GUILD); mobs.yml: guild. Its body Orc_Pale_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.6
 		},
 		"frag": {
 			"names": [
@@ -1303,14 +1244,12 @@
 			"role": "guildmaster",
 			"title": "Gorkolung",
 			"archetype": "orc",
-			"models": [
-				"res://assets/creatures/meshy/Orc_Warrior_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Gorkolung the Zaugurz master warrior is standing here.' in 8614 Battle Training Cave, Misty Mountains (WARRIOR_GUILD). Its body Orc_Warrior_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Gorkolung the Zaugurz master warrior is standing here.' in 8614 Battle Training Cave, Misty Mountains (WARRIOR_GUILD). Its body Orc_Warrior_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.65
 		},
 		"gathrain": {
 			"names": [
@@ -1353,14 +1292,11 @@
 			"role": "guildmaster",
 			"title": "Narag",
 			"archetype": "orc",
-			"models": [
-				"res://assets/creatures/meshy/Orc_Warrior_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Narag the Zaugurz master scout is standing here.' in 8613 Dark Moist Cave (SCOUT_GUILD). Its body Orc_Warrior_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
+			"evidence": "Map contents: 'Narag the Zaugurz master scout is standing here.' in 8613 Dark Moist Cave (SCOUT_GUILD). Its body Orc_Warrior_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
 			"height": 1.6
 		},
 		"grobb": {
@@ -1370,14 +1306,11 @@
 			"role": "guildmaster",
 			"title": "Grobb",
 			"archetype": "orc",
-			"models": [
-				"res://assets/creatures/meshy/Orc_Warrior_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Grobb the Zaugurz ranger is here on the lookout for enemies.' in 116218 Cave Overlooking a Trail (RANGER_GUILD). Its body Orc_Warrior_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
+			"evidence": "Map contents: 'Grobb the Zaugurz ranger is here on the lookout for enemies.' in 116218 Cave Overlooking a Trail (RANGER_GUILD). Its body Orc_Warrior_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
 			"height": 1.6
 		},
 		"filatior": {
@@ -1387,11 +1320,9 @@
 			"role": "guildmaster",
 			"title": "Filatior",
 			"archetype": "elf",
-			"models": [
-				"res://assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
-			],
 			"verified": true,
-			"evidence": "Map contents: 'Filatior the elven acolyte is here performing sacred ceremonies.' in 110117 Small Temple, Grey Havens (CLERIC_GUILD). Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Filatior the elven acolyte is here performing sacred ceremonies.' in 110117 Small Temple, Grey Havens (CLERIC_GUILD). Its body Elf_Noble_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
+			"height": 1.8
 		},
 		"adragor": {
 			"names": [
@@ -1419,14 +1350,11 @@
 			"role": "guildmaster",
 			"title": "Gumak",
 			"archetype": "uruk",
-			"models": [
-				"res://assets/creatures/meshy/Uruk_Captain_Meshy.glb"
-			],
 			"clips": {
 				"idle": "Idle_FoldArms"
 			},
 			"verified": true,
-			"evidence": "Map contents: 'Gumak the Uruk-hai stands here, glaring at the gate.' in 15280 A Cave Entrance (GUILD). Its body Uruk_Captain_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it.",
+			"evidence": "Map contents: 'Gumak the Uruk-hai stands here, glaring at the gate.' in 15280 A Cave Entrance (GUILD). Its body Uruk_Captain_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Tripo body for his kind, 2026-12-22 (FEAT.662).",
 			"height": 1.95
 		},
 		"broghha": {
@@ -1467,17 +1395,8 @@
 			"role": "notable",
 			"title": "Orkish chieftain",
 			"archetype": "orc",
-			"models": [
-				"res://assets/creatures/meshy/Uruk_Captain_Meshy.glb"
-			],
 			"height": 1.8,
-			"accessories": [
-				{
-					"kind": "crown",
-					"tint": "#4a4a4a"
-				}
-			],
-			"evidence": "zone page dunland orc caves; the name already resolves to an orc; the hand entry only fixes the heaviest orc body. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Uruk_Captain_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "zone page dunland orc caves; the name already resolves to an orc; the hand entry only fixes the heaviest orc body. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Uruk_Captain_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it. Drawn with the Tripo body his mob is bound to, 2026-12-22 (FEAT.662)."
 		},
 		"dunland-vellum-spirit": {
 			"names": [
@@ -2226,11 +2145,8 @@
 			"role": "shopkeeper",
 			"title": "Burly blacksmith",
 			"archetype": "man",
-			"models": [
-				"res://assets/creatures/meshy/Blacksmith_At_Rest_Male_Meshy.glb"
-			],
-			"height": 1.8,
-			"evidence": "Map contents: 'A burly blacksmith is here, working at his anvil.' in Rohan. Its body one of the three Meshy community blacksmiths (CC0, the user's download), rigged with Meshy's biped rig (the user, 2026-10-10: \"Rig them, use as smiths\")."
+			"height": 1.85,
+			"evidence": "Map contents: 'A burly blacksmith is here, working at his anvil.' in Rohan. Its body one of the three Meshy community blacksmiths (CC0, the user's download), rigged with Meshy's biped rig (the user, 2026-10-10: \"Rig them, use as smiths\"). Tripo body for his kind, 2026-12-22 (FEAT.662). It replaces the blacksmith the user chose on 2026-10-10 (\"Rig them, use as smiths\"), who served both the burly and the tall one, under his order of 2026-12-22 (\"way overused models\"); to be shown to the user."
 		},
 		"tall-muscular-blacksmith": {
 			"names": [
@@ -2239,11 +2155,8 @@
 			"role": "shopkeeper",
 			"title": "Blacksmith",
 			"archetype": "man",
-			"models": [
-				"res://assets/creatures/meshy/Blacksmith_At_Rest_Male_Meshy.glb"
-			],
-			"height": 1.8,
-			"evidence": "MumeDB: 'This man's powerful frame, half hidden under his dirty apron' (a tall, muscular blacksmith). Its body one of the three Meshy community blacksmiths (CC0, the user's download), rigged with Meshy's biped rig (the user, 2026-10-10: \"Rig them, use as smiths\")."
+			"height": 1.9,
+			"evidence": "MumeDB: 'This man's powerful frame, half hidden under his dirty apron' (a tall, muscular blacksmith). Its body one of the three Meshy community blacksmiths (CC0, the user's download), rigged with Meshy's biped rig (the user, 2026-10-10: \"Rig them, use as smiths\"). Tripo body for his kind, 2026-12-22 (FEAT.662). It replaces the blacksmith the user chose on 2026-10-10 (\"Rig them, use as smiths\"), who served both the burly and the tall one, under his order of 2026-12-22 (\"way overused models\"); to be shown to the user."
 		},
 		"grinder": {
 			"lines": [
