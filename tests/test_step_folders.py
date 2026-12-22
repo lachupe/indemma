@@ -236,7 +236,7 @@ class Declared(unittest.TestCase):
                         self.assertEqual(rc, 0, log_handle.read())
                     self.assertTrue(os.path.isfile(os.path.join(work, tag, step_folders.DONE)), tag)
                 self.assertEqual(os.listdir(os.path.join(work, "6w", "in")), [])
-                self.assertIn("cave_shell.bin", os.listdir(os.path.join(work, "8s", "in")))
+                self.assertNotIn("cave_shell.bin", os.listdir(os.path.join(work, "8s", "in")))
                 self.assertNotIn("front_stairs.var", os.listdir(os.path.join(work, "8s", "in")))
                 self.assertEqual(os.listdir(os.path.join(work, "8w", "in")), [])
                 removed = step_folders.forget(work, "6w")

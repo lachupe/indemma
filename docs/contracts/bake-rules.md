@@ -369,7 +369,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 4.2 | `8t` makes rooms again whose data did not change | BAKE.149 |
 | 4.2 | Shaders and `run.sh` count by their bytes: a comment in a shader wakes `8f`, one in `run.sh` wakes `8g`, `8f` and `8t` | FEAT.586 |
 | 4.2 | One sum over 14 tables, the box and the land's shape stands in every side of `7s`: a change of one makes all sides again | FEAT.586 |
-| 4.2 | `8` is woken by 63 files and opens 26 of them; for the other steps the next bake tells | PERF.196 |
+| 4.2 | `8` is woken by 62 files and opens 25 of them; for the other steps the next bake tells | PERF.196 |
 | 4.2 | `6w` and `8s` are woken by ten kinds of edge pieces; `6w` only copies side rows from them, `8s` uses none | BAKE.103 |
 | 4.2 | `8g` is woken by 67 scripts and 23 tables, though it draws with a few of them | BAKE.104 |
 | 4.2 | `8g` and `8t` are woken by `data/world_overlay.json`, the retired editor's file, which no step reads | PERF.196 |

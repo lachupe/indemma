@@ -24,7 +24,7 @@ from bake.shared import godot_variant  # noqa: E402
 BOX = (0, 69, -1, 1)
 
 
-def made_land(folder, owned=(), water=None, steps=(), heights=None, land=None, front=None, shell=False, massifs=True, sea_mask=True):
+def made_land(folder, owned=(), water=None, steps=(), heights=None, land=None, front=None, massifs=True, sea_mask=True):
     import hashlib
     west, east, south, north = BOX
     wide, deep = east - west + 1, north - south + 1
@@ -76,8 +76,6 @@ def made_land(folder, owned=(), water=None, steps=(), heights=None, land=None, f
         json.dump({"rooms": {}, "fixed": {}, "spaces": {}} if heights is None else heights, open(os.path.join(folder, "heights.json"), "w"))
     if massifs:
         json.dump({"rooms": {}}, open(os.path.join(folder, "massifs.json"), "w"))
-    if shell:
-        open(os.path.join(folder, land_input.CAVE_SHELL), "wb").close()
     json.dump(meta, open(os.path.join(folder, "world.json"), "w"))
     godot_variant.twin_all(folder, skip=("side_banks.json",))
     return folder
@@ -127,15 +125,15 @@ class Reader(unittest.TestCase):
 
     def test_the_story_is_the_surfaces_heights_document_shared(self):
         heights = {"rooms": {"5": {"floor": 3, "land": True}}, "fixed": {}, "spaces": {"space:a": {"level": 1.5}}}
-        folder = made_land(os.path.join(self.tmp.name, "land"), owned=[(0, 0)], heights=heights, shell=True)
-        inputs = land_input.of_step("8", folder, people={}, front={})
+        folder = made_land(os.path.join(self.tmp.name, "land"), owned=[(0, 0)], heights=heights)
+        inputs = land_input.of_step("8", folder, people={}, front={}, shell=["5", "12"])
         self.assertIs(inputs.story.data["rooms"], inputs.surface.room_heights)
         self.assertEqual(inputs.surface.room_heights["5"]["floor"], 3.0)
         self.assertEqual(inputs.surface.space_heights, {"space:a": {"level": 1.5}})
-        self.assertTrue(inputs.shell)
+        self.assertEqual(inputs.shell, {"5": True, "12": True})
         self.assertIsNone(land_input.of_step("6e", folder, people={}, front={}).story)
-        self.assertFalse(land_input.of_step("6e", folder, people={}, front={}).shell)
-        self.assertFalse(land_input.of_step("8", folder, heights_on=False, people={}, front={}).story.loaded)
+        self.assertEqual(land_input.of_step("6e", folder, people={}, front={}, shell=["5"]).shell, {})
+        self.assertFalse(land_input.of_step("8", folder, heights_on=False, people={}, front={}, shell=()).story.loaded)
         self.assertIsNone(inputs.ends)
         self.assertEqual(inputs.front, {})
 
@@ -143,21 +141,20 @@ class Reader(unittest.TestCase):
         from types import SimpleNamespace
         from bake.layout_py import layout_load
         heights = {"rooms": {"5": {"floor": 3, "land": True}}, "fixed": {}, "spaces": {}}
-        no_heights = made_land(os.path.join(self.tmp.name, "no_heights"), owned=[(0, 0)], heights=False, shell=True)
+        no_heights = made_land(os.path.join(self.tmp.name, "no_heights"), owned=[(0, 0)], heights=False)
         with self.assertRaises(ws.NoLand):
-            land_input.of_step("8", no_heights, people={}, front={})
-        ok_land = made_land(os.path.join(self.tmp.name, "ok_land"), owned=[(0, 0)], heights=heights, shell=True)
+            land_input.of_step("8", no_heights, people={}, front={}, shell=())
+        ok_land = made_land(os.path.join(self.tmp.name, "ok_land"), owned=[(0, 0)], heights=heights)
         with self.assertRaises(ws.NoLand):
             land_input.of_step("6e", ok_land, people={})
         with self.assertRaises(ws.NoLand):
             land_input.of_step("6e", ok_land, front={})
-        no_shell = made_land(os.path.join(self.tmp.name, "no_shell"), owned=[(0, 0)], heights=heights, shell=False)
-        with self.assertRaises(ws.NoLand):
-            land_input.of_step("8s", no_shell, people={}, front={})
-        self.assertFalse(land_input.of_step("6e", no_shell, people={}, front={}).shell)
+        for mode in ("8s", "8"):
+            with self.assertRaisesRegex(ws.NoLand, "cave shell"):
+                land_input.of_step(mode, ok_land, edges={"sides": {}, "doors": {}}, people={}, front={})
         bad_surface = SimpleNamespace(loaded=True, fits=lambda _c, _l: False)
         with self.assertRaises(ws.NoLand):
-            layout_load.take_land(None, None, SimpleNamespace(surface=bad_surface, folder=no_shell, story=None))
+            layout_load.take_land(None, None, SimpleNamespace(surface=bad_surface, folder=ok_land, story=None))
 
     def test_a_folder_without_a_world_is_no_land(self):
         with self.assertRaises(ws.NoLand):
