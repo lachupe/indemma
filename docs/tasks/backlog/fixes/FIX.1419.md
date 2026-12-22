@@ -48,3 +48,7 @@ Fast: the new test with the bake's Python tests. No bake needed.
 Updated: 2026-12-22
 Next action: the Bake session picks it up.
 Blockers / unverified: none
+
+## Cause (Bake session, 2026-12-22)
+
+manifest.GODOT_CODE names the three Godot entry scripts by hand, beside STEP_CODE, which holds each step's scripts and the shader with its includes. godot_reach(), kind_of_path(), tools/gate_auto.py and tools/landing_kind.py read the hand-kept list. bake.needs compares the recorded code and does see the shader. Fix: godot_reach() reads STEP_CODE's rows and GODOT_CODE goes, with its readers (tools/reach_census.py and seven tests). Rule 4.4 of docs/contracts/bake-rules.md; the branch takes its line out of part 10.
