@@ -53,16 +53,36 @@ Fact and owner: run `tools/facts.py who shell_facts.gd` and `who room_fill.gd`; 
 ## Decisions and evidence
 
 - 2026-12-21, the first count by the laptop: 4,921 of 115,370 unsegmented sides distinct; 0 of 2,000 rooms unequal after sharing.
+- 2026-12-22, heap and speed, one headless script on the full map, base 9bb3d5e71c against 42ea775f0f on the test machine (logs `<storage>/perf/world-store-1221/perf167`):
+
+| Measure | before | after |
+|---|---|---|
+| Heap in use, every switch on | 6,873 MB | 6,303 MB (570 less) |
+| Godot's own count | 5,652 MB | 5,238 MB |
+| One room's kept facts read, median | 5.4 us | 4.6 us |
+| A room built, warm, two passes over 400 rooms | 3.94 and 4.04 ms | 3.45 and 3.56 ms |
+| of that the sides | 0.47 and 0.48 ms | 0.40 and 0.41 ms |
+
+- The machine was loaded and one run each was made: this shows no slowdown, not a gain. The first, cold pass was slower after (19.0 against 9.1 ms a room), mostly in the ground and the ways up and down, which this change does not touch; the reason was not looked for.
+- The facts' own cost is now about 80 MB of heap: the study's 652 MB less the 570 measured here, not measured alone.
+- Equal answers: 0 of 29,987 drawn rooms unequal (4,578 long sides among them) prepared, with Discovery on and every room entered, after 500 secrets found (2,595 rooms made anew, the facts of 587 changed), and configured again.
+- Review by a fresh Claude agent of 18430d4ec3: no fault in the code by reading; HOLD for weak tests and missing measurements. `finds_change_the_facts` (a corridor whose secret door is found) and the figures above answer it. The commits after 18430d4ec3 were not reviewed again.
 
 ## Handoff / resume
 
-Updated: 2026-12-21
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: design the changed-rooms layer, then build
-Blockers / unverified: none
+Updated: 2026-12-22
+Commit: branch perf/167-wall-facts-packed
+Implemented: `WallColumns` and `RoomWalls`; the record a room is deleted and forbidden in the facts registry
+Validation: room_tiles, structure_dial, unclaimed_strips, place_envelope and architecture smokes pass on 42ea775f0f
+Next action: the laptop's picture pairs and East of Bree walk (asked of pictures-and-tests, about 08:00), then PLEASE LAND
+Blockers / unverified: the same look, and `fill.ladder` on a drawn walk
 
 ## Design of the changed-rooms layer, 2026-12-21
 
-No layer is needed: every kept fact is fixed-width, so a changed room is rewritten in its own row. - What the readers of a kept room ask, checked over src, bake, tools and tests: its four side records, its floor look, its own wear, `toward` of each side (the exit markers) and whether nobody is beside a side (`RoomHedges.hedge_lean`). `targets`, `partner`, `along` and the four `lists` are read only while `ShellFacts.of` works the sides out, so they are not kept: no range, nothing that would have to grow in place. `ActiveArea` and `RoomFloor` work their own out, as before. - `WallColumns` holds the facts: sorted room ids, four side numbers a room, a floor and an own number, four `toward` vectors, and three lists of distinct records, deeply read-only. A row whose side number is -1 is not made. Rooms may arrive in any order. Only the main thread writes, after the workers have made their chunk. - A found secret or a visit marks the room and its neighbours unmade, and the next read or fill slice writes the row again. New knowledge or a new layout drops rows and records together. Records that only replaced rooms used stay until then; they are few, because a changed room mostly takes a record that exists. - `RoomWalls` is the one form a reader gets, with the switch on, off, or with listed openings. A kept room is not an object: `RoomWalls` is made on the read and points at the shared records. - Whether nobody is beside a side was already in a whole side's record (`nobody`); a side of several pieces says it too now. - ADR 0453 asks for a layer over data that is never written. That holds for exported data; these rows are made at Loading and belong to the session, so rewriting one is the smaller form (the ticket allows it with a reason).
+No layer is needed: every kept fact is fixed-width, so a changed room is rewritten in its own row.
+- What the readers of a kept room ask, checked over src, bake, tools and tests: its four side records, its floor look, its own wear, `toward` of each side (the exit markers) and whether nobody is beside a side (`RoomHedges.hedge_lean`). `targets`, `partner`, `along` and the four `lists` are read only while `ShellFacts.of` works the sides out, so they are not kept: no range, nothing that would have to grow in place. `ActiveArea` and `RoomFloor` work their own out, as before.
+- `WallColumns` holds the facts: sorted room ids, four side numbers a room, a floor and an own number, four `toward` vectors, and three lists of distinct records, deeply read-only. A row whose side number is -1 is not made. Rooms may arrive in any order. Only the main thread writes, after the workers have made their chunk.
+- A found secret or a visit marks the room and its neighbours unmade, and the next read or fill slice writes the row again. New knowledge or a new layout drops rows and records together. Records that only replaced rooms used stay until then; they are few, because a changed room mostly takes a record that exists.
+- `RoomWalls` is the one form a reader gets, with the switch on, off, or with listed openings. A kept room is not an object: `RoomWalls` is made on the read and points at the shared records.
+- Whether nobody is beside a side was already in a whole side's record (`nobody`); a side of several pieces says it too now.
+- ADR 0453 asks for a layer over data that is never written. That holds for exported data; these rows are made at Loading and belong to the session, so rewriting one is the smaller form (the ticket allows it with a reason).
