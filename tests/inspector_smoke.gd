@@ -29,6 +29,8 @@ func read_visitor() -> void:
 			return
 		visitor = listener.take_connection()
 	visitor.poll()
+	if visitor.get_status() != StreamPeerTCP.STATUS_CONNECTED:
+		return
 	var waiting: int = visitor.get_available_bytes()
 	if waiting > 0:
 		var got: Array = visitor.get_data(waiting)
@@ -128,8 +130,10 @@ func run() -> void:
 	check(bool((await ask("send", "look")).get("ok", false)) and link.sent.has("look"), "a line is sent for the visitor: %s" % [link.sent])
 	check(JSON.stringify(Array(app.console.all_lines())).contains("attached session: send look"), "the player sees what the visitor sends")
 	link.feed([["MMapper.Session.State", {"role": "observing", "upstream": "connected", "game": "playing", "echo": true, "trade": 1}]])
+	link.driving = false
 	await settle()
 	check(await refused("send", "score") and not link.sent.has("score"), "while the client only observes, nothing is sent")
+	link.driving = true
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true, "trade": 1}]])
 	await settle()
 	check(bool((await ask("feed", "Char.Vitals {\"hp\":17}")).get("ok", false)) and int(app.readers.vitals.vitals.get("hp", 0)) == 17, "a package is fed")

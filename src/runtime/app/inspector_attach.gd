@@ -19,7 +19,10 @@ const TYPING: PackedStringArray = ["send", "typed", "type", "key"]
 const ACTING: PackedStringArray = ["shot", "go", "connect", "send", "typed", "walk", "set", "call", "feed", "hold", "step", "press", "click", "rclick", "key", "type"]
 
 var join_file: String = JOIN_FILE
-var app: MapExplorer
+var ports: Contexts
+var root: Node
+var session_controller: SessionController
+var commands: CommandRunner
 var inspector: Inspector
 var own_client: bool = false
 var server: StreamPeerTCP = null
@@ -34,8 +37,8 @@ var _held_s: float = 0.0
 var _holding: bool = false
 var _busy: bool = false
 
-func _init(game: MapExplorer, reader: Inspector) -> void:
-	app = game
+func _init(contexts: Contexts, reader: Inspector) -> void:
+	ports = contexts
 	inspector = reader
 	name = "InspectorAttach"
 	words = {
@@ -73,20 +76,20 @@ func _init(game: MapExplorer, reader: Inspector) -> void:
 	}
 
 func _ready() -> void:
-	var registry: MenuRegistry = app.hud.menu.registry
+	var registry: MenuRegistry = ports.ui.hud.menu.registry
 	registry.developer_changed.connect(developer_set)
-	app.commands.scripts.visited = func() -> bool: return server != null and not own_client
+	commands.scripts.visited = func() -> bool: return server != null and not own_client
 	notice = Label.new()
 	notice.name = "AttachedNotice"
 	notice.text = "A session is attached and may act"
 	notice.visible = false
 	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	notice.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	app.hud.add_overlay(notice)
+	ports.ui.hud.add_overlay(notice)
 	developer_set(registry.developer)
 
 func allowed() -> bool:
-	return own_client or app.hud.menu.registry.developer
+	return own_client or ports.ui.hud.menu.registry.developer
 
 func developer_set(on: bool) -> void:
 	set_process(on or own_client)
@@ -189,7 +192,8 @@ func flush() -> bool:
 	if not outgoing.is_empty():
 		var told: Array = server.put_partial_data(outgoing)
 		var went: int = told[1]
-		outgoing = outgoing.slice(went)
+		if went > 0:
+			outgoing = outgoing.slice(went)
 	return outgoing.size() <= SENT_MOST
 
 func listen() -> bool:
@@ -219,7 +223,7 @@ func answer(ask: Dictionary, here: int) -> void:
 		leave()
 		return
 	if word in ACTING and not own_client:
-		app.console.write_notice("· attached session: %s" % shown_as(word, rest))
+		ports.ui.console.write_notice("· attached session: %s" % shown_as(word, rest))
 	if words.has(word) or inspector.words.has(word):
 		var work: Callable = words[word] if words.has(word) else inspector.words[word]
 		reply = inspector.masked(await within(work, rest, TypedRead.num(SHORT_S, word, COMMAND_S)))
@@ -233,7 +237,7 @@ func answer(ask: Dictionary, here: int) -> void:
 	say(reply)
 
 func shown_as(word: String, rest: String) -> String:
-	if word in TYPING and (app.console.input.secret or app.login_dialog.kind == LoginDialog.KIND_PASSWORD):
+	if word in TYPING and (ports.ui.console.input.secret or ports.ui.login_dialog().kind == LoginDialog.KIND_PASSWORD):
 		return word
 	var line: String = str(inspector.masked({"did": " ".join([word, rest])}).get("did", word))
 	return line if line.length() <= SHOWN_MOST else "%s… (%d letters)" % [line.left(SHOWN_MOST), line.length()]
@@ -264,19 +268,19 @@ func wait_for(rest: String) -> Dictionary:
 	return {}
 
 func connect_again(_rest: String) -> Dictionary:
-	if app.link.state != "connected":
-		app.session_controller.open_link()
-	if not await until(func() -> bool: return app.link.state == "connected" and app.login_dialog.kind == LoginDialog.KIND_NAME, PROMPT_S):
-		return failed("no name prompt: the link is %s %s" % [app.link.state, app.link.last_error])
-	return {"link": app.link.state}
+	if ports.session.link_now().state != "connected":
+		session_controller.open_link()
+	if not await until(func() -> bool: return ports.session.link_now().state == "connected" and ports.ui.login_dialog().kind == LoginDialog.KIND_NAME, PROMPT_S):
+		return failed("no name prompt: the link is %s %s" % [ports.session.link_now().state, ports.session.link_now().last_error])
+	return {"link": ports.session.link_now().state}
 
 func send_line(rest: String) -> Dictionary:
-	if not app.session_controller.sink.send(rest):
-		return failed(app.session_controller.sink.refusal())
+	if not ports.commands.sink.send(rest):
+		return failed(ports.commands.sink.refusal())
 	return {}
 
 func type_command(rest: String) -> Dictionary:
-	app.session_controller.submit_typed(rest)
+	session_controller.submit_typed(rest)
 	return {}
 
 func take_picture(rest: String) -> Dictionary:
@@ -284,7 +288,10 @@ func take_picture(rest: String) -> Dictionary:
 		return failed("shot PATH: a new .png file")
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	var saved: Error = get_tree().root.get_texture().get_image().save_png(rest)
+	var picture: Image = GpuReadback.screen(get_tree().root.get_texture())
+	if picture == null:
+		return failed("this client draws no picture")
+	var saved: Error = picture.save_png(rest)
 	return {"picture": rest} if saved == OK else failed("the picture was not saved (error %d)" % saved)
 
 static func after_space(rest: String) -> String:
@@ -308,27 +315,27 @@ func feed(rest: String) -> Dictionary:
 	if rest.is_empty():
 		return failed("feed PACKAGE [JSON]")
 	inspector.by_hand = true
-	app.link.receive_package(rest.get_slice(" ", 0), after_space(rest))
+	ports.session.link_now().receive_package(rest.get_slice(" ", 0), after_space(rest))
 	inspector.settle()
 	inspector.by_hand = false
 	return {}
 
 func hold(_rest: String) -> Dictionary:
-	app.link.set_process(false)
+	ports.session.link_now().set_process(false)
 	_holding = true
 	_held_s = 0.0
 	return {"held": true}
 
 func step_link(rest: String) -> Dictionary:
-	if app.link.is_processing():
+	if ports.session.link_now().is_processing():
 		return failed("the link runs freely: `hold` it first")
 	for turn: int in clampi(int(rest), 1, 1000):
-		app.link.process_frame_work(0.0)
+		ports.session.link_now().process_frame_work(0.0)
 		inspector.settle()
 	return {"packages_waiting": inspector.engine()["packages_waiting"]}
 
 func go_on(_rest: String) -> Dictionary:
-	app.link.set_process(true)
+	ports.session.link_now().set_process(true)
 	_holding = false
 	return {"held": false}
 
@@ -385,7 +392,7 @@ func holds(rest: String, relation: String, met: Callable) -> Dictionary:
 	return failed("%s %s '%s' does not hold: it is %s" % [path, relation, wanted, words_of(Inspector.plain(last[0]["value"], 2)).left(300)])
 
 func transcript(rest: String) -> Dictionary:
-	var lines: PackedStringArray = app.console.all_lines()
+	var lines: PackedStringArray = ports.ui.console.all_lines()
 	return {"lines": Array(lines.slice(maxi(0, lines.size() - (int(rest) if rest.is_valid_int() else 40))))}
 
 func visible_of(node: Node, found: Array[Control], wanted: Callable) -> void:
@@ -487,10 +494,10 @@ func type_into(rest: String) -> Dictionary:
 
 func windows() -> Dictionary:
 	var open: Array[String] = []
-	for window: Node in app.find_children("*", "Window", true, false):
+	for window: Node in root.find_children("*", "Window", true, false):
 		if (window as Window).visible:
 			open.append("%s '%s'" % [window.name, (window as Window).title])
-	for panel: Node in app.hud.get_children():
+	for panel: Node in ports.ui.hud.get_children():
 		if panel is PanelContainer and (panel as Control).visible:
 			open.append(str(panel.name))
 	return {"open": open}
@@ -502,12 +509,12 @@ func ways_from(start: String, wanted: Callable, most: int) -> Array[Dictionary]:
 	for depth: int in PATH_DEPTH:
 		var next: Array[String] = []
 		for id: String in edge:
-			var exits: Dictionary = app.catalogue.exits_of(id)
+			var exits: Dictionary = ports.map.catalogue().exits_of(id)
 			for direction: String in exits:
 				var exit: Dictionary = exits[direction]
 				var outgoing: Array = exit.get("outgoing", [])
 				var to: String = str(outgoing[0]) if not outgoing.is_empty() else ""
-				if to.is_empty() or ways.has(to) or not app.catalogue.rooms.has(to):
+				if to.is_empty() or ways.has(to) or not ports.map.catalogue().rooms.has(to):
 					continue
 				var way: PackedStringArray = ways[id].duplicate()
 				way.append(direction)
@@ -521,30 +528,30 @@ func ways_from(start: String, wanted: Callable, most: int) -> Array[Dictionary]:
 	return found
 
 func find_rooms(rest: String) -> Dictionary:
-	return {"rooms": ways_from(str(app.body_view.current), func(id: String) -> bool:
+	return {"rooms": ways_from(str(ports.body_view.current), func(id: String) -> bool:
 		return room_name(id).containsn(rest), 12)}
 
 func room_name(id: String) -> String:
-	var room: Dictionary = app.catalogue.rooms.get(id, {})
+	var room: Dictionary = ports.map.catalogue().rooms.get(id, {})
 	return str(room.get("name", ""))
 
 func walk_to(rest: String) -> Dictionary:
-	if str(app.body_view.current) == rest:
+	if str(ports.body_view.current) == rest:
 		return {"room": rest, "steps": 0}
-	var found: Array[Dictionary] = ways_from(str(app.body_view.current), func(id: String) -> bool: return id == rest, 1)
+	var found: Array[Dictionary] = ways_from(str(ports.body_view.current), func(id: String) -> bool: return id == rest, 1)
 	if found.is_empty():
 		return failed("no way to %s within %d steps" % [rest, PATH_DEPTH])
 	var steps: int = 0
 	for direction: String in found[0]["way"]:
-		var before: String = str(app.body_view.current)
+		var before: String = str(ports.body_view.current)
 		if server == null:
 			return failed("the session was detached on the way")
-		if not app.session_controller.sink.send(direction):
-			return failed(app.session_controller.sink.refusal())
-		if not await until(func() -> bool: return str(app.body_view.current) != before, WALK_STEP_S):
+		if not ports.commands.sink.send(direction):
+			return failed(ports.commands.sink.refusal())
+		if not await until(func() -> bool: return str(ports.body_view.current) != before, WALK_STEP_S):
 			return failed("the step %s from %s did not arrive" % [direction, before])
 		steps += 1
-	return {"room": str(app.body_view.current), "steps": steps}
+	return {"room": str(ports.body_view.current), "steps": steps}
 
 func failed(why: String) -> Dictionary:
 	return {"ok": false, "error": why}

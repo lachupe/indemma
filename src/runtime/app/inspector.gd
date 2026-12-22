@@ -19,7 +19,9 @@ const ACCOUNT: String = "<account>"
 const REFLECTING: PackedStringArray = ["set", "set_deferred", "set_indexed", "set_script", "call", "callv", "call_deferred", "call_deferred_thread_group",
 	"call_thread_safe", "set_thread_safe", "set_deferred_thread_group", "propagate_call", "rpc", "rpc_id"]
 
-var app: MapExplorer
+var ports: Contexts
+var root: Node
+var error_ring: ErrorRing
 var record := InspectorRecord.new()
 var followed: PackedStringArray = []
 var by_hand: bool = false
@@ -37,16 +39,15 @@ var _all_usec: int = 0
 var _all_frames: int = 0
 var _slow_frame: int = -1
 
-func _init(game: MapExplorer) -> void:
-	app = game
+func _init(contexts: Contexts) -> void:
+	ports = contexts
 	name = "Inspector"
-	set_process(false)
 	words = {
 		"about": func(_args: String) -> Dictionary: return about(),
 		"state": func(_args: String) -> Dictionary: return {"state": plain(state(), DEPTH_MOST)},
 		"look": look,
 		"find": find_named,
-		"errors": func(_args: String) -> Dictionary: return {"errors": Array(app.error_ring.entries()), "older_dropped": app.error_ring.dropped()},
+		"errors": func(_args: String) -> Dictionary: return {"errors": Array(error_ring.entries()), "older_dropped": error_ring.dropped()},
 		"frames": func(_args: String) -> Dictionary: return frames(),
 		"dialogs": func(args: String) -> Dictionary: return {"dialogs": open_windows(args)},
 		"story": func(args: String) -> Dictionary: return {"story": record.since(args.to_float() if args.is_valid_float() else 60.0), "recording": recording},
@@ -55,7 +56,8 @@ func _init(game: MapExplorer) -> void:
 	}
 
 func _ready() -> void:
-	app.session_controller.sink.on_private = keep_private
+	set_process(recording)
+	ports.commands.sink.on_private = keep_private
 
 func keep_private(text: String, secret: bool) -> void:
 	if not secret:
@@ -74,7 +76,7 @@ func start_recording(on: bool) -> void:
 		return
 	recording = on
 	set_process(on)
-	for pair: Array in [[app.link.package_judged, judged], [app.link.package_read, read_through], [app.link.package_sent, sent]]:
+	for pair: Array in [[ports.session.link_now().package_judged, judged], [ports.session.link_now().package_read, read_through], [ports.session.link_now().package_sent, sent]]:
 		var told: Signal = pair[0]
 		var heard: Callable = pair[1]
 		if on:
@@ -87,8 +89,8 @@ func start_recording(on: bool) -> void:
 	_all_frames = 0
 	_open = {}
 	if on:
-		if app.account_screen != null:
-			keep_private(TypedRead.text(app.account_screen.chars, "account"), false)
+		if ports.ui.account_screen() != null:
+			keep_private(TypedRead.text(ports.ui.account_screen().chars, "account"), false)
 		_before = state().duplicate(true)
 		shown()
 	else:
@@ -130,7 +132,7 @@ func read_through(_package: String) -> void:
 
 func sent(package: String, payload: Variant) -> void:
 	var from: int = Time.get_ticks_usec()
-	if package == Protocol.MMAPPER_INPUT_COMMAND and app.login_dialog != null and app.login_dialog.kind == LoginDialog.KIND_NAME:
+	if package == Protocol.MMAPPER_INPUT_COMMAND and ports.ui.login_dialog() != null and ports.ui.login_dialog().kind == LoginDialog.KIND_NAME:
 		var command: Dictionary = payload
 		keep_private(str(command.get("text", "")), false)
 	settle()
@@ -174,12 +176,12 @@ func phrases_kept() -> int:
 func hidden() -> Array[PackedStringArray]:
 	var phrases: Dictionary[String, bool] = _phrases.duplicate()
 	var names: Dictionary[String, bool] = _names.duplicate()
-	if app.login_dialog != null:
-		phrases[app.login_dialog.password_field.text] = true
-		if app.login_dialog.kind == LoginDialog.KIND_NAME:
-			names[app.login_dialog.name_field.text.strip_edges()] = true
-	if app.console.input.secret:
-		phrases[app.console.input.text] = true
+	if ports.ui.login_dialog() != null:
+		phrases[ports.ui.login_dialog().password_field.text] = true
+		if ports.ui.login_dialog().kind == LoginDialog.KIND_NAME:
+			names[ports.ui.login_dialog().name_field.text.strip_edges()] = true
+	if ports.ui.console.input.secret:
+		phrases[ports.ui.console.input.text] = true
 	var pairs: Array[PackedStringArray] = []
 	for text: String in longest_first(phrases):
 		if text.length() >= PHRASE_LEAST:
@@ -246,11 +248,11 @@ func about() -> Dictionary:
 		"system": OS.get_name(),
 		"renderer": str(RenderingServer.get_current_rendering_method()),
 		"gpu": RenderingServer.get_video_adapter_name(),
-		"window": str(app.get_window().size),
+		"window": str(root.get_window().size),
 		"up_s": Time.get_ticks_msec() / 1000,
-		"developer": app.hud.menu.registry.developer,
+		"developer": ports.ui.hud.menu.registry.developer,
 		"recording": recording,
-		"link": {"state": app.link.state, "to": app.link.target(), "last_error": app.link.last_error},
+		"link": {"state": ports.session.link_now().state, "to": ports.session.link_now().target(), "last_error": ports.session.link_now().last_error},
 	}
 
 func frames() -> Dictionary:
@@ -269,7 +271,7 @@ func find_named(wanted: String) -> Dictionary:
 	if wanted.is_empty():
 		return failed("find WORD: part of a node's name or kind")
 	var found: Array[String] = []
-	var waiting: Array[Node] = [app]
+	var waiting: Array[Node] = [root]
 	var seen: int = 0
 	while not waiting.is_empty() and found.size() < FOUND_MOST:
 		var next: Variant = waiting.pop_back()
@@ -278,10 +280,10 @@ func find_named(wanted: String) -> Dictionary:
 		var node: Node = next
 		seen += 1
 		if str(node.name).containsn(wanted) or kind_of(node).containsn(wanted):
-			found.append("%s (%s)" % [app.get_path_to(node), kind_of(node)])
+			found.append("%s (%s)" % [root.get_path_to(node), kind_of(node)])
 		waiting.append_array(node.get_children())
 		if seen % NODES_A_FRAME == 0:
-			await app.get_tree().process_frame
+			await root.get_tree().process_frame
 	return {"found": found, "nodes_seen": seen, "all_seen": waiting.is_empty()}
 
 func keep_moment(label: String) -> Dictionary:
@@ -309,13 +311,13 @@ func save(label: String) -> Dictionary:
 	return {"saved": ProjectSettings.globalize_path(folder), "entries": kept.size()}
 
 func state() -> Dictionary:
-	var readers: SessionReaders = app.readers
-	var room: String = str(app.body_view.current)
-	var known: Dictionary = app.catalogue.rooms.get(room, {}) if app.catalogue != null else {}
+	var readers: SessionReaders = ports.session.readers
+	var room: String = str(ports.body_view.current)
+	var known: Dictionary = ports.map.catalogue().rooms.get(room, {}) if ports.map.catalogue() != null else {}
 	var told: Dictionary = {
-		"link": {"state": app.link.state, "role": app.link.role, "dropped": app.link.decoder.dropped()},
-		"session": {"login_prompt": app.login_dialog.kind if app.login_dialog != null else "",
-			"playing": app.session_controller.lifecycle.phase == SessionLifecycle.Phase.IN_GAME},
+		"link": {"state": ports.session.link_now().state, "role": ports.session.link_now().role, "dropped": ports.session.link_now().decoder.dropped()},
+		"session": {"login_prompt": ports.ui.login_dialog().kind if ports.ui.login_dialog() != null else "",
+			"playing": ports.session.lifecycle.phase == SessionLifecycle.Phase.IN_GAME},
 		"character": readers.vitals.character,
 		"vitals": readers.vitals.vitals,
 		"status": readers.vitals.status,
@@ -340,7 +342,7 @@ func state() -> Dictionary:
 	return told
 
 func reach(path: String) -> Dictionary:
-	var at: Variant = app
+	var at: Variant = root
 	var holder: Variant = null
 	var last: String = ""
 	var barred: String = ""
@@ -371,8 +373,8 @@ static func barred_by(at: Variant) -> String:
 
 func shown() -> Dictionary:
 	var fresh: Dictionary = {}
-	for tab: String in app.console.tab_names():
-		var lines: ConsoleLines = app.console.store_of(tab)
+	for tab: String in ports.ui.console.tab_names():
+		var lines: ConsoleLines = ports.ui.console.store_of(tab)
 		var end: int = lines.dropped + lines.size()
 		var from: int = maxi(TypedRead.int_of(_told_to, tab), lines.dropped)
 		_told_to[tab] = end
@@ -380,7 +382,7 @@ func shown() -> Dictionary:
 			continue
 		var words: Array[String] = []
 		for at: int in range(from - lines.dropped, lines.size()):
-			var line: String = app.console.strip_bbcode(lines.line_at(at)).strip_edges()
+			var line: String = ports.ui.console.strip_bbcode(lines.line_at(at)).strip_edges()
 			if not line.is_empty():
 				words.append(line)
 		if not words.is_empty():
@@ -389,7 +391,7 @@ func shown() -> Dictionary:
 
 func open_windows(wanted: String) -> Dictionary:
 	var found: Dictionary = {}
-	for node: Node in app.find_children("*", "Window", true, false) + app.hud.find_children("*", "PanelContainer", true, false):
+	for node: Node in root.find_children("*", "Window", true, false) + ports.ui.hud.find_children("*", "PanelContainer", true, false):
 		var visible_now: bool = (node as Window).visible if node is Window else (node as Control).is_visible_in_tree()
 		var title: String = (node as Window).title if node is Window else ""
 		if not visible_now or not (wanted.is_empty() or ("%s %s %s" % [node.name, title, kind_of(node)]).containsn(wanted)):
@@ -536,8 +538,8 @@ func engine() -> Dictionary:
 		"memory_mb": int(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0),
 		"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		"video_mb": int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0),
-		"packages_waiting": (app.link.transport as CoreTransport).waiting() if app.link.transport is CoreTransport else 0,
-		"readers_of_the_link": PackageRouter.of(app.link).handler_count(),
+		"packages_waiting": (ports.session.link_now().transport as CoreTransport).waiting() if ports.session.link_now().transport is CoreTransport else 0,
+		"readers_of_the_link": PackageRouter.of(ports.session.link_now()).handler_count(),
 	}
 
 static func failed(why: String) -> Dictionary:
