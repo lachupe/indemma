@@ -862,6 +862,27 @@ func after_a_deal() -> void:
 	finish("stopped", {"step": 1, "steps": 1, "reason": "no clear answer", "unanswered": true})
 	check(shop.yours_controls.is_empty(), "a sale that may have gone through leaves no old row to press")
 	carry(["a pot helm"])
+	a_quiet_listing()
+
+func a_quiet_listing() -> void:
+	var reader := QuietRead.new()
+	reader.playing = true
+	reader.quiet = 1
+	var asked: Array[Dictionary] = []
+	reader.send_package = func(_package: String, payload: Dictionary) -> bool:
+		asked.append(payload)
+		return true
+	feature.ctx.session.quiet = reader
+	var sent: int = link.sent.size()
+	feed("MMapper.Shop.Deal", {"kind": "sell", "keeper": "Angdil", "amount_copper": 5})
+	check(asked.size() == 1 and asked[0]["text"] == "inventory" and link.sent.size() == sent,
+		"the listing is asked for as a quiet read, whose pages MMapper turns: %s, %s" % [asked, link.sent.slice(sent)])
+	reader.receive("MMapper.Input.Reply", {"id": asked[0]["id"], "text": "inventory", "status": "refused", "reason": QuietRead.NOT_IDLE})
+	feature.process_frame_work(TradeWindowsScript.REDRAW_S)
+	check(asked.size() == 2, "refused while MUME is not idle, it is asked for again: %d" % asked.size())
+	feature.ctx.session.quiet = null
+	reader.free()
+	carry(["a pot helm"])
 
 # -- The keeper's replies ---------------------------------------------------------------------------
 

@@ -489,9 +489,21 @@ func doubt_carried() -> void:
 		shop.refresh_carried()
 		ask_carried()
 
-func ask_carried() -> void:
-	if ctx != null and gate().is_empty() and ctx.sink().send_auto("inventory", AutoCommands.SOURCE_INVENTORY, "inventory"):
+func ask_carried() -> bool:
+	if ctx == null or not gate().is_empty():
+		return false
+	var went: bool = false
+	if can_show_quietly():
+		went = ctx.session.quiet.ask("inventory", carried_answered, AutoCommands.SOURCE_INVENTORY) != QuietRead.Way.NONE
+	else:
+		went = ctx.sink().send_auto("inventory", AutoCommands.SOURCE_INVENTORY, "inventory")
+	if went:
 		_listing_wait = LISTING_WAIT_S
+	return went
+
+func carried_answered(reply: Dictionary) -> void:
+	if str(reply.get("status", "")) != "done":
+		_listing_wait = 0.0
 
 ## What a shop needs and a fresh login lacks (FIX.356): the carried list and the purse, read before the shop speaks. Only what is
 ## not known; the purse by a quiet `info` (the character sheet's own read).
@@ -523,7 +535,7 @@ func on_inventory_cut() -> void:
 	if inventory_known() or shop == null or not shop.visible:
 		return
 	_inventory_cuts += 1
-	if _inventory_cuts == 1 and gate().is_empty() and ctx.sink().send_auto("inventory", AutoCommands.SOURCE_INVENTORY, "inventory"):
+	if _inventory_cuts == 1 and ask_carried():
 		return
 	_inventory_cuts = 2
 	shop.refresh()
