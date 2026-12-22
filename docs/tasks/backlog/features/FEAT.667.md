@@ -13,6 +13,7 @@ deep_check: "quick_gate.sh + visual check"
 landed: "09cdf2d2c954 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer f41356e4 (Antigravity subagent)", "day": "2026-12-18", "sha": "09cdf2d2c9", "verdict": "land", "check": ["wave4_dialogs_smoke"], "source": "reviewer's own transcript, Antigravity session f41356e4 (verdict PASS at 09cdf2d2c9)", "landed": "09cdf2d2c954 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
+requests: ["5ed7e355e9b587c0220cab2af31089e7"]
 ---
 
 # FEAT.667 — Global reader full vertical height with margins and auto-load default option
@@ -74,3 +75,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-22
 
 Reopened 2026-12-22: request camera in request 5ed7e355e9b587c0220cab2af31089e7 (<keep>/finds/remote/records), room 117088, camera pose 3474.62:17.9:1231.33:0.7:28.4, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing 09cdf2d2c954 2026-12-19. The review of 2026-12-22 and its named check stand.
+
+## Request link 2026-12-22
+
+the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 5ed7e355e9b587c0220cab2af31089e7)
