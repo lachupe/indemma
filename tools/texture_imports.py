@@ -241,15 +241,14 @@ def lossy(text):
 
 def painted(root, base):
     """The wall paintings (PAINTED) not imported LOSSY: each a painted picture drawn on a flat panel, kept lossless at four times
-    its .jpg by Godot's default. At 0.9 no pixel in a hundred is off by more than 7 of 255 (FIX.1231)."""
-    found = []
-    for pattern in PAINTED:
-        for picture in sorted(root.glob(pattern)):
-            settings = picture.with_name(picture.name + ".import")
-            if picture.is_relative_to(base) and settings.exists():
-                broken = [key for key, value in LOSSY if setting(settings.read_text(), key) != value]
-                if broken:
-                    found.append((picture, broken, False))
+    its .jpg by Godot's default. One the 3D code names (a floor) follows the rule of code_pictures() instead. At 0.9 no pixel in a hundred is off by more than 7 of 255 (FIX.1231)."""
+    found, coded = [], code_pictures(root)
+    for picture in sorted(picture for pattern in PAINTED for picture in root.glob(pattern)):
+        settings = picture.with_name(picture.name + ".import")
+        if picture not in coded and picture.is_relative_to(base) and settings.exists():
+            broken = [key for key, value in LOSSY if setting(settings.read_text(), key) != value]
+            if broken:
+                found.append((picture, broken, False))
     return found
 
 
@@ -361,12 +360,13 @@ def main():
     for picture in missing:
         print("warning: no .import yet (import once first): %s" % picture, file=sys.stderr)
     if args.command == "fix":
-        data_maps = {picture for picture, is_data in code_pictures(root).items() if is_data}
+        coded = code_pictures(root)
+        data_maps = {picture for picture, is_data in coded.items() if is_data}
         for picture, _, is_normal in findings:
             settings = picture.with_name(picture.name + ".import")
             hq = wants_hq(picture) or picture in data_maps
             text = settings.read_text()
-            flat = any(picture.match(pattern) for pattern in PAINTED)
+            flat = picture not in coded and any(picture.match(pattern) for pattern in PAINTED)
             settings.write_text(lossy(text) if flat else rewrite(text, is_normal, res_path(picture), hq))
         print("fixed %d .import files (%d normal maps); %d strays, %d without .import" % (
             len(findings), sum(1 for f in findings if f[2]), len(strays), len(missing)))

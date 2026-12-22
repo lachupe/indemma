@@ -160,6 +160,16 @@ class Rule(unittest.TestCase):
         self.assertEqual(set(before.splitlines()) - set(after.splitlines()), {"compress/mode=0"})
         self.assertFalse([p for p, _, _ in rule.scan(self.root)[0] if p.parent.name == "murals"])
 
+    def test_a_floor_the_code_names_in_the_paintings_folder_keeps_the_rule_of_the_3d_code(self):
+        self.make("murals/floor.jpg", 11, 1)
+        code = self.root.parent / "src/runtime/rooms/floors.gd"
+        code.parent.mkdir(parents=True)
+        code.write_text('const F := "res://assets/murals/floor.jpg"\n')
+        with unittest.mock.patch.object(sys, "argv", ["texture_imports.py", "fix", "--root=%s" % self.root]):
+            rule.main()
+        self.assertEqual(rule.setting(self.text("murals/floor.jpg"), "compress/mode"), "2")
+        self.assertEqual(rule.scan(self.root)[0], [])
+
     def test_compress_pictures_writes_a_missing_import(self):
         (self.root / "props/Crate_Image_2.jpg.import").unlink()
         rule.compress_pictures(self.root / "props/Crate.glb")
