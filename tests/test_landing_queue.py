@@ -2,6 +2,8 @@
 
     python3 -m unittest tests.test_landing_queue
 """
+import contextlib
+import io
 import os
 import signal
 import subprocess
@@ -216,7 +218,7 @@ class LandingQueue(unittest.TestCase):
         last = time.time() - asked_s_ago
         os.utime(landing_queue.hold_path(self.queue), (last, last))
         stack = [mock.patch.object(package_status, "job_state", return_value=state), mock.patch.object(landing_queue, "start_watcher"),
-                 mock.patch.object(landing_queue, "notify", lambda _queue, line: self.notices.append(line))]
+                 mock.patch.object(landing_queue, "notify", lambda _queue, line, to=None: self.notices.append(line))]
         self.addCleanup(mock.patch.stopall)
         return [patch.start() for patch in stack][1]
 
@@ -251,9 +253,20 @@ class LandingQueue(unittest.TestCase):
                 started.assert_called()
                 mock.patch.stopall()
 
+    def test_the_notice_of_a_lost_hold_never_stands_where_a_package_line_is_read(self):
+        self.notices = []
+        self.refuse()
+        self.job_in("DIED 5", 200)
+        mock.patch.stopall()
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(landing_queue, "watcher", return_value="gone"), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            landing_queue.tell_if_lost(self.queue)
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("its job landing-hold", err.getvalue())
+
     def refuse(self, name="p"):
         with mock.patch.object(landing_queue, "start_watcher"), mock.patch.object(landing_queue, "watcher", return_value="live"), \
-                mock.patch.object(landing_queue, "notify", lambda _queue, line: self.notices.append(line)):
+                mock.patch.object(landing_queue, "notify", lambda _queue, line, to=None: self.notices.append(line)):
             landing_queue.hold_queue(self.queue, ["--reason=no room", "--", "--resume", name])
         return landing_queue.load_hold(self.queue)
 
@@ -263,7 +276,7 @@ class LandingQueue(unittest.TestCase):
         landing_queue.save_hold(self.queue, {**hold, "until": time.time() + seconds})
         with mock.patch.object(landing_queue, "ask", side_effect=pending), mock.patch.object(landing_queue, "begin") as begin, \
                 mock.patch.object(landing_queue, "package_running", return_value=False), mock.patch.object(landing_queue, "watcher", return_value="live"), \
-                mock.patch.object(landing_queue, "notify", lambda _queue, line: self.notices.append(line)), \
+                mock.patch.object(landing_queue, "notify", lambda _queue, line, to=None: self.notices.append(line)), \
                 mock.patch.dict(os.environ, LANDING_HOLD_POLL="0.01"):
             code = landing_queue.watch(self.queue, hold["id"])
         return code, list(pending), begin.call_count

@@ -249,8 +249,8 @@ def hold_text(queue: Path, package: str = "") -> str:
     return head + f"starts again by itself once there is room, asking until {clock(hold['until'])}; `tools/landing_queue.py start --now` goes on at once"
 
 
-def notify(queue: Path, line: str) -> None:
-    print(f"landing_queue: {line}", file=sys.stderr)
+def notify(queue: Path, line: str, to=None) -> None:
+    print(f"landing_queue: {line}", file=to or sys.stdout)
     if queue == default_queue():
         subprocess.run([sys.executable, "-B", str(ROOT / "tools/status.py"), "notify", "package", line], cwd=ROOT, capture_output=True)
 
@@ -383,7 +383,7 @@ def tell_if_lost(queue: Path) -> None:
         last = asked_at(queue)
         save_hold(queue, {**load_hold(queue), "told": True})
         os.utime(hold_path(queue), (last, last))
-    notify(queue, f"coordinator: the landing queue is {hold_text(queue)}.")
+    notify(queue, f"coordinator: the landing queue is {hold_text(queue)}.", sys.stderr)
 
 
 def waiting(queue: Path) -> list[str]:
