@@ -427,13 +427,12 @@
    "evidence": "the user, 2026-12-08 (MAPEDIT.1399, Outside the West Gate of Bree): \"comooon, make this wall one wooden palisade and gate. as in the movie! override the bushes here\""
   },
   "tharbad-south-verge": {
-   "kind": "thorns",
+   "kind": "slope",
    "sides": [
-    "11603 west",
     "11603 south"
    ],
    "origin": "hand",
-   "evidence": "MAPEDIT.1505 (the user, 2026-12-20, remove the unnecessary walls on the southern approach). The city wall is in the distance. Brambles mark the closed verges beside the water and towards Small Hill, leaving the gate north and the road east open. Undo: drop this line."
+   "evidence": "MAPEDIT.1505 (the user, 2026-12-20, remove the unnecessary walls on the southern approach). The road's south side is the grass slope up to Small Hill 11781, no wall, no brambles and no cliff; the hill's cliff over the pool stays (mapedit457-small-hill-west). Undo: drop this line."
   }
  }
 }

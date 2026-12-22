@@ -10,7 +10,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-from bake.inputs import curtain_spec, ditch_spec
+from bake.inputs import curtain_spec, ditch_spec, waterway_spec
 from bake.inputs import hand_layers  # noqa: E402
 import place_envelopes  # noqa: E402
 
@@ -22,6 +22,7 @@ COPIES = {
     "part_ok": (hand_layers.part_ok, False),
     "curtain_fault": (curtain_spec.fault, True),
     "ditch_fault": (ditch_spec.ditch_fault, True),
+    "waterway_fault": (waterway_spec.fault, True),
     "envelope": (lambda value: place_envelopes.valid_envelope(value) == "", False),
     "envelope_side": (lambda value: place_envelopes.valid_side("east", value) == "", False),
 }

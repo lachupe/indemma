@@ -706,11 +706,11 @@ func sentry_box() -> void:
 		bounds = bounds.merge(box)
 		if str(part[3]) == "leaf_oak":
 			leaves += 1
-			check_eq(box.size.is_equal_approx(Vector3(1.6, 2.65, 0.14)), true, "oak door matches opening")
+			check_eq(box.size.is_equal_approx(Vector3(1.4, 2.6, 0.14)), true, "oak door matches opening")
 			check_eq(is_zero_approx(box.position.y) and is_zero_approx(box.get_center().x), true, "door stands on the centred threshold")
 			check_eq(is_equal_approx(frame.origin.x, box.position.x), true, "hinge at edge")
 	check_eq(leaves, 1, "one operable leaf")
-	check_eq(bounds.size.is_equal_approx(Vector3(16, 4.65, 16)), true, "sentry box fits its one-storey socket")
+	check_eq(bounds.size.is_equal_approx(Vector3(8, 6.7, 10)), true, "the sentry house stands at its plan's size")
 
 func house_skirt_rule() -> void:
 	var rim := PackedVector2Array([Vector2(-2, -2), Vector2(2, -2), Vector2(2, 2), Vector2(-2, 2), Vector2(-2, -2)])

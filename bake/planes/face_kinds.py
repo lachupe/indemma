@@ -582,7 +582,9 @@ def run(world, map_path, say=print, write=True, rooms_out=None, abrupt=None):
     summits = summit_cells(read_hand_summits(), (box["west"], box["north"]))
     if abrupt is None:
         from bake.land import landform_field
-        abrupt = abrupt_face.faces_of(landform_field.face_pairs(landform_field.load(world.folder)), "hill")
+        from bake.shared import hand_layer_files
+        from bake.side_plan import side_hand
+        abrupt = abrupt_face.hill_faces(landform_field.load(world.folder), side_hand.slopes(side_hand.hand_sides(hand_layer_files.OVERLAYS)))
     sockets = ((world.load("surface.json").get("sockets") or {}).get("list") or []) if world.exists("surface.json") else []
     faces, room_faces, census = point_kinds(fine, bits, rooms, cells, say, box=(box["west"], box["north"]), water=water, sea=sea,
                                             summits=summits, abrupt=abrupt, mouths=mouth_sides(world),
