@@ -1852,7 +1852,7 @@
   },
   {
    "id": "door.finish",
-   "sees": "the colour of a door leaf made of a metal the words name: the first metal either side's exit reading names (data/door_reads.json) that the leaf's own row lists (`finishes` in data/props/wall_kits.json, only on a leaf made for one of a kit's gates); a metal it does not list, or none, changes nothing. A secret door wears it as any door does, one without a finish stays greyed. Before a covered side is found nothing of it shows there: the cover is the wall, and a leaf that is itself the cover is drawn without it (FEAT.730)",
+   "sees": "the colour of a door leaf made of a metal the words name: the metal of the first side (a, then b) whose exit reading (data/door_reads.json) names one that the leaf's own row lists (`finishes` in data/props/wall_kits.json, only on a leaf made for one of a kit's gates); a metal it does not list, or none, changes nothing. A secret door wears it as any door does, one without a finish stays greyed. Before a covered side is found nothing of it shows there: the cover is the wall, and a leaf that is itself the cover is drawn without it (FEAT.730)",
    "stage": "4 edges",
    "owner": "bake/edges/way_sides.py:finish_of",
    "record": "data/world/ways.json.gz#sides rows[].leaf.per_face.a|b.model.finish",

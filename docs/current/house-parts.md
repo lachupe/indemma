@@ -96,7 +96,7 @@ the frieze and the vine round the arch are laid out of the picture of the kit's 
 `gate-wide-leaf.glb` is its leaf, half of the pointed opening, 1.4 x 3.6 x 0.12, both faces carved: the right one of a pair, hinged on its +X edge and mirrored for the left.
 `tools/blender/elven_leaves.py` models it from the same curve, so the pair closes the arch without a gap and is never stretched. The kit's own pair, made for 1.7 m, stays in the kit's other gates.
 `gate_leaves` in `data/props/wall_kits.json` names the leaf made for one of a kit's gates. It goes before the leaf a door's name asks for, since no other leaf has that opening's form.
-Such a leaf may list `finishes`, a colour for each metal it can be made of. The door wears the first of them that either side's exit reading names (`data/door_reads.json`, `finish_of()` in `bake/edges/way_sides.py`):
+Such a leaf may list `finishes`, a colour for each metal it can be made of. The door wears the metal of the first side (a, then b) whose exit reading names a listed one (`data/door_reads.json`, `finish_of()` in `bake/edges/way_sides.py`):
 the House of the Mirdain has a bronze and a silver pair of one model. A metal it does not list changes nothing, and no other leaf lists any. A secret door wears its finish like any other door; one without a finish keeps the grey of a secret leaf.
 Until it is found, the covered side shows the wall. Where the leaf itself is the cover, it is drawn without its finish.
 

@@ -368,7 +368,9 @@ class TheFinishTheWordsName(MadeUpSides):
             self.assertNotIn("finish", model)
 
     def test_a_secret_door_records_the_same_model_as_an_open_one(self):
-        self.assertEqual(self.models(a="tin", secret=True), self.models(a="tin"))
+        shown = self.models(a="tin")
+        self.assertEqual([model["finish"] for model in shown], [[0.5, 0.6, 0.7]] * 2)
+        self.assertEqual(self.models(a="tin", secret=True), shown)
 
 
 class TheLeafFittedToTheOpening(MadeUpSides):
