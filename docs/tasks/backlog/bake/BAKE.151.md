@@ -6,7 +6,10 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "seconds of a cold run of 7k and its longest task, before and after"}
+topic_plan: "self"
+fast_check: "tests/test_cave_shell.py"
+deep_check: "old against new on a store copy, rehearsal bake, next normal bake"
 ---
 
 # BAKE.151 — The cave shell (7k) reads the land point by point: 345 seconds of a cold run for two minutes of work
