@@ -26,11 +26,12 @@ class Profile:
     thick: float
     lap: float
     gable: float
+    foot: float = 0.0
 
     def height(self, t: float, half: float) -> float:
         reach = half + self.eave
         s = 1.0 - t / reach
-        return self.wall_top + self.rise * reach * ((1.0 - self.sag) * s + self.sag * s * s) + self.lift * (1.0 - s) ** 4
+        return self.wall_top + self.foot + self.rise * reach * ((1.0 - self.sag) * s + self.sag * s * s) + self.lift * (1.0 - s) ** 4
 
 
 @dataclass(frozen=True)
@@ -56,6 +57,8 @@ class Cover:
     gables: tuple[str, ...]
     over: tuple[str, ...]
     gutters: tuple[str, ...]
+    party: tuple[str, ...] = ()
+    met: tuple[str, ...] = ()
 
 
 def runs_of(cells: list[Cell]) -> list[tuple[str, list[Cell]]]:
@@ -116,7 +119,13 @@ def joined(cells: list[Cell], axes: dict[str, str]) -> tuple[dict[str, set], dic
     return ridge, along
 
 
-def covers(cells: list[Cell], stopped: set[tuple[str, str]], axes: dict[str, str] | None = None) -> list[Cover]:
+def lines_of(cells: list[Cell], axes: dict[str, str]) -> dict[str, str]:
+    return joined([c for c in cells if c.whole], axes)[1]
+
+
+def covers(cells: list[Cell], stopped: set[tuple[str, str]], axes: dict[str, str] | None = None, houses: dict[str, str] | None = None,
+           met: set[tuple[str, str]] = frozenset()) -> list[Cover]:
+    house = houses or {}
     whole = [c for c in cells if c.whole]
     ridge, along = joined(whole, axes or {})
     at = {(c.x, c.y): c for c in whole}
@@ -127,7 +136,9 @@ def covers(cells: list[Cell], stopped: set[tuple[str, str]], axes: dict[str, str
         gables = [side for side in SIDES if side not in held and side not in ACROSS[axis] and (not held or FACING[side] in held and len(held) == 1)]
         gutters = [side for side in SIDES if side not in held and side not in gables and c.whole and beside(c, side) in at]
         over = [side for side in SIDES if side not in held and not (c.whole and beside(c, side) in at) and (c.key, side) not in stopped]
-        out.append(Cover(c, tuple(s for s in SIDES if s in held), tuple(gables), tuple(over), tuple(gutters)))
+        party = [side for side in SIDES if (side in held or side in gutters) and house.get(c.key, "") != house.get(at[beside(c, side)].key, "")]
+        out.append(Cover(c, tuple(s for s in SIDES if s in held), tuple(gables), tuple(over), tuple(gutters), tuple(party),
+                         tuple(side for side in SIDES if (c.key, side) in met)))
     return out
 
 
@@ -173,6 +184,8 @@ class Rows:
                 self.shut(fall)
             if fall in self.cover.gutters and fall in ("east", "south"):
                 self.gutter(fall)
+            if fall in self.cover.gutters and fall in self.cover.party:
+                self.shut(fall)
         for side in (s for s in SIDES if s in self.run):
             self.ridge(side)
         for one in ("east", "west"):
@@ -183,6 +196,9 @@ class Rows:
                     self.diagonal(one, other, "hip_run")
         for side in self.cover.gables:
             self.gable(side)
+        for side in self.cover.ridge:
+            if side in self.cover.party:
+                self.closed(side)
         return self.rows
 
     def point(self, fall: str, half: str, along: float, t: float) -> tuple[float, float]:
@@ -240,7 +256,7 @@ class Rows:
 
     def piece(self, key: str, part: str, origin: tuple, size: tuple, yaw: float, roll: float = 0.0, shape: str = "box") -> None:
         row = {**self.base(key, part, shape, self.look["trim"]), "origin": [round(v, ROUND) for v in origin],
-               "size": [round(v, ROUND) for v in (size if shape == "box" else (0.0, 0.0, 0.0))], "yaw": round(yaw % 360.0, ROUND), "pitch": 0.0}
+               "size": [round(v, ROUND) for v in (size if shape != "anchor" else (0.0, 0.0, 0.0))], "yaw": round(yaw % 360.0, ROUND), "pitch": 0.0}
         if roll:
             row["roll"] = round(roll, ROUND)
         self.rows.append(row)
@@ -280,7 +296,17 @@ class Rows:
         for i, (a, b) in enumerate(self.cuts(-ends[first], ends[last])):
             mid = (a + b) / 2
             self.piece(f"eave/{fall}-{i}", "eave_run", (f[0] * out + l[0] * mid, self.profile.wall_top + size[1] / 2, f[1] * out + l[1] * mid),
-                       (b - a, size[1], size[2]), math.degrees(math.atan2(f[0], f[1])))
+                       (b - a, size[1], size[2]), math.degrees(math.atan2(f[0], f[1])), shape="profile")
+            self.rows[-1].update(self.eave_seen_far(b - a, size))
+
+    def eave_seen_far(self, long: float, size: list[float]) -> dict:
+        p = self.profile
+        out = [t for t in (*self.breaks, self.half + p.eave) if t >= self.half - 1e-6]
+        top = min([size[1], *(self.height(t) - p.wall_top - p.thick for t in out)])
+        section = [(0.0, 0.0), (0.36, 0.0), (1.0, 0.6), (1.0, 1.0), (0.0, 1.0)]
+        ends = [[[x, round(y * top - size[1] / 2, ROUND), round((z - 0.5) * size[2], ROUND)] for z, y in section] for x in (-round(long / 2, ROUND), round(long / 2, ROUND))]
+        n = len(section)
+        return {"points": ends[0] + ends[1], "faces": [list(range(n)), list(range(n, 2 * n))] + [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]}
 
     def diagonal(self, one: str, other: str, part: str) -> None:
         a, b = SIDES[one], SIDES[other]
@@ -301,7 +327,7 @@ class Rows:
         d = SIDES[side]
         size, top = self.look["sizes"]["ridge_run"], self.height(0.0)
         for i, (a, b) in enumerate(self.cuts(0.0, self.end(side))):
-            self.chord(f"ridge/{side}-{i}", "ridge_run", (d[0] * a, top, d[1] * a), (d[0] * b, top, d[1] * b), self.look["seat"]["ridge_run"], size[1], size[2])
+            self.chord(f"ridge/{side}-{i}", self.look.get("ridge", "ridge_run"), (d[0] * a, top, d[1] * a), (d[0] * b, top, d[1] * b), self.look["seat"]["ridge_run"], size[1], size[2])
 
     def gutter(self, side: str) -> None:
         d, t = SIDES[side], self.cell.reach(side)
@@ -315,35 +341,46 @@ class Rows:
         half = self.cell.reach("east" if side in ("north", "south") else "north")
         self.wall(f"head/{side}", side, (-half, half), lambda along: self.height(self.cell.reach(side)) - self.profile.thick / 2)
 
-    def wall(self, key: str, side: str, ends: tuple[float, float], top) -> None:
+    def wall(self, key: str, side: str, ends: tuple[float, float], top, low: float | None = None) -> None:
         d, g = SIDES[side], self.profile.gable
-        t, low = self.cell.reach(side), self.profile.wall_top
+        t, low = self.cell.reach(side), self.profile.wall_top - 0.05 if low is None else low
+        out = t + (g / 2 if side in self.cover.over else 0.0)
         (a, b), e = ends, (abs(d[1]), abs(d[0]))
-        corners = [(d[0] * r + e[0] * v, d[1] * r + e[1] * v) for v, r in ((a, t - g / 2), (b, t - g / 2), (b, t + g / 2), (a, t + g / 2))]
+        corners = [(d[0] * r + e[0] * v, d[1] * r + e[1] * v) for v, r in ((a, t - g / 2), (b, t - g / 2), (b, out), (a, out))]
         rise = (top(b) - top(a)) / (b - a)
-        self.hull(key, "gable", H.column(corners, (low - 0.05, 0.0, 0.0), [(top(a) - rise * a, rise * e[0], rise * e[1])]), self.look["gable"])
+        self.hull(key, "gable", H.column(corners, (low, 0.0, 0.0), [(top(a) - rise * a, rise * e[0], rise * e[1])]), self.look["gable"])
+
+    def closed(self, side: str) -> None:
+        under = self.profile.wall_top + self.look["sizes"]["eave_run"][1] - 0.1
+        for fall in ACROSS["x" if side in ("east", "west") else "z"]:
+            sign = 1.0 if sum(SIDES[fall]) > 0 else -1.0
+            eaves = side in self.cover.gables and fall in self.cover.over
+            stops = self.breaks + ([self.far(fall)] if eaves else [])
+            tops = {round(sign * t, 6): self.height(t) - self.profile.thick / 2 for t in stops}
+            for i, (t0, t1) in enumerate(zip(stops, stops[1:])):
+                a, b = sorted((round(sign * t0, 6), round(sign * t1, 6)))
+                past = t1 > self.half + 1e-6
+                if not past or tops[round(sign * t0, 6)] - under > 0.1:
+                    self.wall(f"gable/{side}-{fall}-{i}", side, (a, b), lambda v: max(tops[round(v, 6)], under + 0.001) if past else tops[round(v, 6)], under if past else None)
 
     def gable(self, side: str) -> None:
         falls = ACROSS["x" if side in ("east", "west") else "z"]
         d = SIDES[side]
         size = self.look["sizes"]["verge_run"]
         at = self.end(side)
-        for fall in falls:
+        self.closed(side)
+        for fall in falls if side in self.cover.over else ():
             f = SIDES[fall]
-            sign = 1.0 if f[0] + f[1] > 0 else -1.0
-            tops = {round(sign * t, 6): self.height(t) - self.profile.thick / 2 for t in self.breaks}
-            for i, (t0, t1) in enumerate(zip(self.breaks, self.breaks[1:])):
-                a, b = sorted((round(sign * t0, 6), round(sign * t1, 6)))
-                self.wall(f"gable/{side}-{fall}-{i}", side, (a, b), lambda v: tops[round(v, 6)])
             stops = [t for t in self.breaks if t <= self.far(fall)]
             if self.far(fall) > stops[-1] + 1e-6:
                 stops.append(self.far(fall))
             for i, (t0, t1) in enumerate(zip(stops, stops[1:])):
                 ends = [(d[0] * at + f[0] * t, self.height(t), d[1] * at + f[1] * t) for t in (t0, t1)]
                 foot = "verge_foot_" + ("right" if (d[1] * f[0] - d[0] * f[1]) > 0 else "left")
-                self.chord(f"verge/{side}-{fall}-{i}", foot if t1 > self.half + 1e-6 else "verge_run", *ends, self.look["seat"]["verge_run"], size[1], size[2],
+                part = self.look.get("verge") or (foot if t1 > self.half + 1e-6 else "verge_run")
+                self.chord(f"verge/{side}-{fall}-{i}", part, *ends, self.look["seat"]["verge_run"], size[1], size[2],
                            out=d, extra=0.06)
-        if side in self.cover.over and self.cell.whole:
+        if side in self.cover.over and self.cell.whole and side not in self.cover.met:
             size = self.look["sizes"]["gable_light"]
             t = self.cell.reach(side) + self.profile.gable / 2 + size[2] / 2 - 0.15
             self.piece(f"light/{side}", "gable_light", (d[0] * t, self.profile.wall_top + self.look["seat"]["gable_light"], d[1] * t),

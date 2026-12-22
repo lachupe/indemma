@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import json
 import math
 import unittest
@@ -11,6 +12,7 @@ from bake.edges import doorway_openings
 from bake.room_rules import wall_kits
 from bake.shared.grid import CELL_UNITS
 from tools.house_lab import block_roof as B
+from tools.house_lab import elven_roofs
 from tools.house_lab import flight as L
 from tools.house_lab import hull as H
 from tools.house_lab import part_mesh
@@ -65,8 +67,7 @@ class DwarvenDoorways(unittest.TestCase):
 
 LOOKS = json.loads((ROOT / "data" / "house_kit" / "elven_looks.json").read_text(encoding="utf-8"))
 PARTS = json.loads((ROOT / "data" / "house_kit" / "parts.json").read_text(encoding="utf-8"))
-PROFILE = B.Profile(**LOOKS["profile"])
-LOOK = {**LOOKS["looks"][""], **{key: LOOKS[key] for key in ("root", "sizes", "seat")}}
+SHAPES = {name: (B.Profile(**shape["profile"]), elven_roofs.finish_of(LOOKS, shape, "")) for name, shape in LOOKS["shapes"].items()}
 BLOCKS = {
     "one": [(0, 0)], "row": [(0, 0), (1, 0), (2, 0)], "corner": [(0, 0), (0, 1), (0, 2), (1, 0)], "tee": [(0, 0), (1, 0), (2, 0), (1, 1)],
     "square": [(0, 0), (1, 0), (0, 1), (1, 1)], "ring": [(0, 0), (1, 0), (2, 0), (0, 1), (2, 1), (0, 2), (1, 2), (2, 2)],
@@ -74,11 +75,15 @@ BLOCKS = {
 }
 
 
-def planned(spots: list[tuple[int, int]]) -> dict[str, list[dict]]:
+def planned(spots: list[tuple[int, int]], shape: str, houses: dict[str, str] | None = None) -> dict[str, list[dict]]:
     cells = [B.Cell(f"{x}:{y}", x, y) for x, y in spots]
-    held = B.covers(cells, set())
+    held = B.covers(cells, set(), None, houses)
     inner = B.inner_corners(held)
-    return {c.cell.key: B.rows_of(c, PROFILE, LOOK, inner[c.cell.key]) for c in held}
+    return {c.cell.key: B.rows_of(c, *SHAPES[shape], inner[c.cell.key]) for c in held}
+
+
+def standing(rows: list[dict], side: str) -> list[dict]:
+    return [r for r in rows if r["part"] == "gable" and r["key"].split("/")[1].startswith(side)]
 
 
 def sheets(block: dict[str, list[dict]]) -> list[tuple[list, list]]:
@@ -113,52 +118,89 @@ def tops(solids: list, x: float, z: float) -> list[float]:
 
 class BlockRoofs(unittest.TestCase):
     def test_every_spot_of_a_joined_block_lies_under_one_sheet_at_the_height_of_its_neighbours(self):
-        for name, spots in BLOCKS.items():
-            solids = sheets(planned(spots))
+        for shape, (name, spots) in itertools.product(SHAPES, BLOCKS.items()):
+            solids = sheets(planned(spots, shape))
             held = set(spots)
             for x, y in spots:
                 for at in ((-7.3, -7.1), (-7.1, 7.4), (7.33, -7.13), (7.13, 7.07), (0.4, 0.3), (-0.3, 5.3), (5.2, -0.4), (-5.1, 0.3), (3.3, 3.1), (-3.3, 3.6), (0.2, -7.9)):
                     px, pz = x * CELL_UNITS + at[0], -y * CELL_UNITS + at[1]
                     found = tops(solids, px, pz)
-                    self.assertEqual(len(found), 1, (name, x, y, at, found))
+                    self.assertEqual(len(found), 1, (shape, name, x, y, at, found))
                 for side, (dx, dz) in B.SIDES.items():
                     if (x + dx, y - dz) not in held:
                         continue
                     for v in (-7.5, -4.2, 0.6, 3.7, 7.6):
                         near = [tops(solids, x * CELL_UNITS + dx * r + abs(dz) * v, -y * CELL_UNITS + dz * r + abs(dx) * v) for r in (7.999, 8.001)]
-                        self.assertEqual([len(n) for n in near], [1, 1], (name, x, y, side, v))
-                        self.assertAlmostEqual(near[0][0], near[1][0], delta=0.03, msg=(name, x, y, side, v))
+                        self.assertEqual([len(n) for n in near], [1, 1], (shape, name, x, y, side, v))
+                        self.assertAlmostEqual(near[0][0], near[1][0], delta=0.03, msg=(shape, name, x, y, side, v))
 
     def test_a_roof_meets_its_wall_all_round(self):
-        for name, spots in BLOCKS.items():
+        for shape, (name, spots) in itertools.product(SHAPES, BLOCKS.items()):
             held = set(spots)
-            for key, rows in planned(spots).items():
+            for key, rows in planned(spots, shape).items():
                 x, y = (int(v) for v in key.split(":"))
                 for side, (dx, dz) in B.SIDES.items():
                     if (x + dx, y - dz) in held:
                         continue
                     closed = [r for r in rows if r["part"] in ("eave_run", "gable") and r["key"].split("/")[1].startswith(side)]
-                    self.assertTrue(closed, (name, key, side))
+                    self.assertTrue(closed, (shape, name, key, side))
                     low = min(r["origin"][1] - r["size"][1] / 2 for r in closed)
-                    self.assertLessEqual(low, PROFILE.wall_top + 1e-6, (name, key, side))
+                    self.assertLessEqual(low, SHAPES[shape][0].wall_top + 1e-6, (shape, name, key, side))
+
+    def test_a_house_ends_in_a_wall_of_its_own_where_the_next_is_another_house(self):
+        for shape, (name, spots) in itertools.product(SHAPES, BLOCKS.items()):
+            apart = planned(spots, shape, {f"{x}:{y}": f"{x}:{y}" for x, y in spots})
+            as_one = planned(spots, shape, {f"{x}:{y}": "one" for x, y in spots})
+            solids = sheets(apart)
+            for x, y in spots:
+                key = f"{x}:{y}"
+                for side, (dx, dz) in B.SIDES.items():
+                    if (x + dx, y - dz) not in spots:
+                        continue
+                    self.assertFalse(standing(as_one[key], side), (shape, name, key, side))
+                    wall = [r for r in standing(apart[key], side) if max(r["size"]) > 0]
+                    along = 0 if dz else 2
+                    self.assertAlmostEqual(sum(r["size"][along] for r in wall), CELL_UNITS, places=2, msg=(shape, name, key, side))
+                    self.assertTrue(all(abs(r["origin"][2 - along]) + r["size"][2 - along] / 2 <= CELL_UNITS / 2 + 1e-6 for r in wall), (shape, name, key, side))
+                    for r in wall:
+                        for px, py, pz in (p for p in r["points"] if p[1] > r["size"][1] / -2 + 0.01):
+                            at = r["origin"][0] + px * 0.98 + x * CELL_UNITS, r["origin"][2] + pz * 0.98 - y * CELL_UNITS
+                            gap = max(tops(solids, *at)) - r["origin"][1] - py
+                            self.assertTrue(-0.02 < gap < 0.35, (shape, name, key, side, gap))
+
+    def test_an_eave_seen_far_off_stays_under_its_tiles(self):
+        for shape, (name, spots) in itertools.product(SHAPES, BLOCKS.items()):
+            block = planned(spots, shape)
+            solids = sheets(block)
+            for key, rows in block.items():
+                x, y = (int(v) * CELL_UNITS for v in key.split(":"))
+                for row in (r for r in rows if r["part"] == "eave_run"):
+                    turn = math.radians(row["yaw"])
+                    for px, py, pz in row["points"]:
+                        px *= 0.98
+                        at = row["origin"][0] + px * math.cos(turn) + pz * math.sin(turn) + x, row["origin"][2] - px * math.sin(turn) + pz * math.cos(turn) - y
+                        for top in tops(solids, *at):
+                            self.assertLess(row["origin"][1] + py, top, (shape, name, key, row["key"]))
 
     def test_runs_fit_the_parts_that_are_laid_for_them(self):
         takes = {part: spec for spec in PARTS["pieces"].values() for part in spec.get("takes", [])}
         written = json.loads((ROOT / "data" / "house_kit" / "elven_roofs.json").read_text(encoding="utf-8"))["roofs"].values()
-        for rows in [rows for spots in BLOCKS.values() for rows in planned(spots).values()] + [roof["placements"] for roof in written]:
+        plain = {shape["verge"] for shape in LOOKS["shapes"].values() if "verge" in shape}
+        for rows in [rows for shape in SHAPES for spots in BLOCKS.values() for rows in planned(spots, shape).values()] + [roof["placements"] for roof in written]:
             for row in rows:
-                if row["shape"] == "box":
+                if row["shape"] in ("box", "profile") and row["part"] not in plain:
                     low, high = takes[row["part"]]["size"]
                     self.assertTrue(all(a - 1e-3 <= v <= b + 1e-3 for a, v, b in zip(low, row["size"], high)), row)
 
     def test_a_curve_never_strays_from_its_chords(self):
         half = CELL_UNITS / 2
-        stops = [s * half for s in B.STEPS] + [half + PROFILE.eave]
-        for a, b in zip(stops, stops[1:]):
-            for k in range(1, 8):
-                t = a + (b - a) * k / 8
-                chord = PROFILE.height(a, half) + (PROFILE.height(b, half) - PROFILE.height(a, half)) * k / 8
-                self.assertLess(math.fabs(chord - PROFILE.height(t, half)), 0.05)
+        stops = [s * half for s in B.STEPS] + [half + 1.3]
+        for profile, _ in SHAPES.values():
+            for a, b in zip(stops, stops[1:]):
+                for k in range(1, 8):
+                    t = a + (b - a) * k / 8
+                    chord = profile.height(a, half) + (profile.height(b, half) - profile.height(a, half)) * k / 8
+                    self.assertLess(math.fabs(chord - profile.height(t, half)), 0.05)
 
 
 class DwarvenStairs(unittest.TestCase):

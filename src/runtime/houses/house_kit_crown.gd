@@ -505,7 +505,7 @@ static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: St
 			_append_shaded(tool, sz, xform, TypedRead.arr(shades, part))
 		else:
 			_append_box(tool, sz, xform)
-	elif kind == "hull":
+	elif kind in ["hull", "profile"]:
 		_append_hull(tool, p.get("points"), p.get("faces"), xform)
 	else:
 		_append_primitive(tool, _primitive_mesh(p, sz), xform)
