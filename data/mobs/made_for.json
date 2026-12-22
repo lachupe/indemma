@@ -44,6 +44,16 @@
    "request": "mob:amanrandil"
   },
   {
+   "model": "res://assets/creatures/tripo/Angmar_Faceless_Warden_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-supermobs-2026-12-22",
+   "notables": [
+    "angmar-wraith",
+    "lieutenant-of-angmar",
+    "nazgul"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Anguilla_River_Tripo.glb",
    "mobs": [
     "line:a fierce-looking eel lurks in the darkness",
@@ -352,6 +362,19 @@
    ]
   },
   {
+   "model": "res://assets/creatures/tripo/Celepharn_Champion_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-supermobs-2026-12-22",
+   "mobs": [
+    "dead knight",
+    "death knight"
+   ],
+   "notables": [
+    "dead-knight"
+   ],
+   "request": "mob:dead-knight"
+  },
+  {
    "model": "res://assets/creatures/tripo/Centipede_Bug_Tripo.glb",
    "mobs": [
     "small centipede",
@@ -480,6 +503,19 @@
    ],
    "on": "2026-10-27",
    "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Dark_Cult_Priest_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-supermobs-2026-12-22",
+   "mobs": [
+    "east evil priest",
+    "evil priest"
+   ],
+   "notables": [
+    "east-evil-priest"
+   ],
+   "request": "mob:east-evil-priest"
   },
   {
    "model": "res://assets/creatures/tripo/Dark_Ork_Archer_Tripo.glb",
@@ -1290,6 +1326,18 @@
    "said_on": "2026-11-19"
   },
   {
+   "model": "res://assets/creatures/tripo/Morthan_Blacksoul_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-supermobs-2026-12-22",
+   "mobs": [
+    "morthan blacksoul"
+   ],
+   "notables": [
+    "morthan-blacksoul"
+   ],
+   "request": "mob:morthan-blacksoul"
+  },
+  {
    "model": "res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb",
    "mobs": [
     "brutish forest troll",
@@ -1304,6 +1352,22 @@
    "settled": [
     "mob brutish forest troll: an old hand pin (Troll_Warrior_Slender_Male_Meshy.glb) drew over the made-for notable; the made-for model wins (FEAT.507 seed)"
    ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Mound_Captain_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-supermobs-2026-12-22",
+   "mobs": [
+    "old wight",
+    "wight bodyguard",
+    "wight captain",
+    "wight noble",
+    "wight-warrior"
+   ],
+   "notables": [
+    "wight-captain"
+   ],
+   "request": "mob:wight-captain"
   },
   {
    "model": "res://assets/creatures/tripo/Mountain_Mule_Tripo.glb",
@@ -1345,6 +1409,18 @@
    ],
    "on": "2026-10-29",
    "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Nagash_The_Dark_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-supermobs-2026-12-22",
+   "mobs": [
+    "nagash the dark"
+   ],
+   "notables": [
+    "nagash-the-dark"
+   ],
+   "request": "mob:nagash-the-dark"
   },
   {
    "model": "res://assets/creatures/tripo/Nagrorh_Abomination_Tripo.glb",
@@ -2032,6 +2108,18 @@
    "said_on": "2026-12-05"
   },
   {
+   "model": "res://assets/creatures/tripo/Tharbad_Chief_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-supermobs-2026-12-22",
+   "mobs": [
+    "chief of tharbad"
+   ],
+   "notables": [
+    "chief-of-tharbad"
+   ],
+   "request": "mob:chief-of-tharbad"
+  },
+  {
    "model": "res://assets/creatures/tripo/Thorin_Oakenshield_Tripo.glb",
    "notables": [
     "thorin"
@@ -2063,6 +2151,18 @@
    "on": "2026-11-19",
    "pack": "tripo-studio-mobs-e-2026-11-19",
    "request": "mob:tom-troll"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Tomb_Guardian_Of_Stone_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-supermobs-2026-12-22",
+   "mobs": [
+    "dwarven statue"
+   ],
+   "notables": [
+    "dwarven-statue"
+   ],
+   "request": "mob:dwarven-statue"
   },
   {
    "model": "res://assets/creatures/tripo/Town_Clerk_Tripo.glb",
@@ -2101,6 +2201,19 @@
    "notables": [
     "treebeard"
    ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Unqalome_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-supermobs-2026-12-22",
+   "mobs": [
+    "unqalome",
+    "unqalome the great dark"
+   ],
+   "notables": [
+    "unqalome"
+   ],
+   "request": "mob:unqalome-the-great-dark"
   },
   {
    "model": "res://assets/creatures/tripo/Vulpes_Brown_Tripo.glb",
@@ -2176,6 +2289,18 @@
    "record": [
     "model coverage census 2026-12-21 (tools/model_coverage.gd): drawn with the townsfolk fallback; words in data/things/mob briefs"
    ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Willow_Soul_Tripo.glb",
+   "on": "2026-12-22",
+   "pack": "tripo-supermobs-2026-12-22",
+   "mobs": [
+    "willow soul"
+   ],
+   "notables": [
+    "willow-soul"
+   ],
+   "request": "mob:willow-soul"
   },
   {
    "model": "res://assets/creatures/tripo/Witch_King_Tripo.glb",

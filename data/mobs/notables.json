@@ -478,18 +478,9 @@
 			],
 			"role": "notable",
 			"archetype": "wraith",
-			"models": [
-				"res://assets/creatures/meshy/Ringwraith_Wraith_Male_Meshy.glb"
-			],
 			"height": 2.0,
-			"accessories": [
-				{
-					"kind": "cloak",
-					"tint": "#0e0e10"
-				}
-			],
 			"verified": false,
-			"evidence": "Not in the saved contents: only the Witch-king and the Angmarian wraiths are. Names from the user's list. Its body Ringwraith_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+			"evidence": "Not in the saved contents: only the Witch-king and the Angmarian wraiths are. Names from the user's list. Its body Ringwraith_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18). Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"angmar-wraith": {
 			"names": [
@@ -498,18 +489,9 @@
 				"wraith form"
 			],
 			"archetype": "wraith",
-			"models": [
-				"res://assets/creatures/meshy/Ringwraith_Wraith_Male_Meshy.glb"
-			],
 			"height": 1.9,
-			"accessories": [
-				{
-					"kind": "cloak",
-					"tint": "#1c1e24"
-				}
-			],
 			"verified": true,
-			"evidence": "Map contents: 'An Angmarian wraith-guard is on patrol here, ever vigilant.' and 'The wraith form of an Angmarian patrol-leader...' in 102786 A Twisted Forest, Angmar. Its body Ringwraith_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+			"evidence": "Map contents: 'An Angmarian wraith-guard is on patrol here, ever vigilant.' and 'The wraith form of an Angmarian patrol-leader...' in 102786 A Twisted Forest, Angmar. Its body Ringwraith_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18). Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"lieutenant-of-angmar": {
 			"names": [
@@ -518,18 +500,9 @@
 			"role": "notable",
 			"title": "Lieutenant",
 			"archetype": "wraith",
-			"models": [
-				"res://assets/creatures/meshy/Ringwraith_Wraith_Male_Meshy.glb"
-			],
 			"height": 2.05,
-			"accessories": [
-				{
-					"kind": "cloak",
-					"tint": "#16171b"
-				}
-			],
 			"verified": true,
-			"evidence": "The Lieutenant of Angmar in 102844 Master's Hall, Angmar (survey). Its body Ringwraith_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+			"evidence": "The Lieutenant of Angmar in 102844 Master's Hall, Angmar (survey). Its body Ringwraith_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18). Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"mouth-of-sauron": {
 			"names": [
@@ -1474,17 +1447,8 @@
 			"role": "notable",
 			"title": "Chief of Tharbad",
 			"archetype": "brigand",
-			"models": [
-				"res://assets/creatures/meshy/Brigand_Chief_Male_Meshy.glb"
-			],
 			"height": 1.8,
-			"accessories": [
-				{
-					"kind": "cloak",
-					"tint": "#2e2a26"
-				}
-			],
-			"evidence": "chief of the thieves of Tharbad. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Brigand_Chief_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+			"evidence": "chief of the thieves of Tharbad. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Brigand_Chief_Male_Meshy.glb since 2026-10-09 (TODO A.18). Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"dead-knight": {
 			"names": [
@@ -1493,22 +1457,8 @@
 			"role": "notable",
 			"title": "The Dead Knight",
 			"archetype": "wraith",
-			"models": [
-				"res://assets/creatures/meshy/Barrow_Wight_Wraith_Male_Meshy.glb"
-			],
 			"height": 2.0,
-			"accessories": [
-				{
-					"kind": "circlet",
-					"tint": "#c0c4c8"
-				},
-				{
-					"kind": "cloak",
-					"tint": "#2a2c30"
-				}
-			],
-			"note": "Unsure.",
-			"evidence": "'The Dead Knight stands before you wielding a great sword.', in Celepharn's hall with skeletal warriors; 'dead knight' is a wraith word today. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Barrow_Wight_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+			"evidence": "'The Dead Knight stands before you wielding a great sword.', in Celepharn's hall with skeletal warriors; 'dead knight' is a wraith word today. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Barrow_Wight_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18). Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"orkish-chieftain": {
 			"names": [
@@ -1549,13 +1499,8 @@
 			"role": "notable",
 			"title": "Dwarven statue",
 			"archetype": "construct",
-			"models": [
-				"res://assets/creatures/meshy/Dwarven_Statue_Visored_Helm_Meshy.glb"
-			],
 			"height": 2.0,
-			"body_tint": "#8c8a84",
-			"note": "Unsure.",
-			"evidence": "a statue of a dwarf that comes to life; the stone tint needs notables.json, not mobs.json. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "a statue of a dwarf that comes to life; the stone tint needs notables.json, not mobs.json. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-22 (FEAT.662). The wiki page of the visored helmet zone means this statue too; its own row, never found by that name, went on 2026-12-22."
 		},
 		"east-evil-priest": {
 			"names": [
@@ -1564,17 +1509,8 @@
 			"role": "notable",
 			"title": "Evil priest",
 			"archetype": "wizard",
-			"models": [
-				"res://assets/creatures/meshy/Necromancer_Sorcerer_Male_Meshy.glb"
-			],
 			"height": 1.85,
-			"accessories": [
-				{
-					"kind": "staff",
-					"tint": "#1e1c1a"
-				}
-			],
-			"evidence": "a perma-sanced, blinding priest behind orc guards. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Necromancer_Sorcerer_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+			"evidence": "a perma-sanced, blinding priest behind orc guards. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Necromancer_Sorcerer_Male_Meshy.glb since 2026-10-09 (TODO A.18). Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"eblees": {
 			"names": [
@@ -1721,17 +1657,8 @@
 			"role": "notable",
 			"title": "Morthan",
 			"archetype": "brigand",
-			"models": [
-				"res://assets/creatures/meshy/Brigand_Cutthroat_Male_Meshy.glb"
-			],
 			"height": 1.8,
-			"accessories": [
-				{
-					"kind": "cloak",
-					"tint": "#161414"
-				}
-			],
-			"evidence": "the highwaymen's leader on the Greenway. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Brigand_Cutthroat_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+			"evidence": "the highwaymen's leader on the Greenway. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Brigand_Cutthroat_Male_Meshy.glb since 2026-10-09 (TODO A.18). Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"nagash-the-dark": {
 			"names": [
@@ -1741,17 +1668,14 @@
 			"role": "notable",
 			"title": "Nagash",
 			"archetype": "wizard",
-			"models": [
-				"res://assets/creatures/meshy/Necromancer_Sorcerer_Male_Meshy.glb"
-			],
 			"height": 1.9,
+			"evidence": "a sorcerer with a black metal staff and a sacrificial knife. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Necromancer_Sorcerer_Male_Meshy.glb since 2026-10-09 (TODO A.18). Tripo body of its own, 2026-12-22 (FEAT.662).",
 			"accessories": [
 				{
 					"kind": "staff",
 					"tint": "#1a1a1c"
 				}
-			],
-			"evidence": "a sorcerer with a black metal staff and a sacrificial knife. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Necromancer_Sorcerer_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+			]
 		},
 		"nagrorh": {
 			"names": [
@@ -1874,28 +1798,8 @@
 			"role": "notable",
 			"title": "Unqalome",
 			"archetype": "wraith",
-			"models": [
-				"res://assets/creatures/meshy/Shadow_Spirit_Shapeless_Meshy.glb"
-			],
 			"height": 2.8,
-			"body_tint": "#101014",
-			"note": "Unsure.",
-			"evidence": "the wiki calls it a spirit; fire hurts it. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
-		},
-		"visored-helmet-statue": {
-			"names": [
-				"dwarven statue"
-			],
-			"role": "notable",
-			"title": "Dwarven statue",
-			"archetype": "construct",
-			"models": [
-				"res://assets/creatures/meshy/Dwarven_Statue_Visored_Helm_Meshy.glb"
-			],
-			"height": 2.0,
-			"body_tint": "#8c8a84",
-			"note": "Unsure.",
-			"evidence": "a zone page (visored helmet zone) for the dwarven statue; its name is the dwarven-statue row's, which matches first. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "the wiki calls it a spirit; fire hurts it. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"wight-captain": {
 			"names": [
@@ -1904,21 +1808,8 @@
 			"role": "notable",
 			"title": "Wight captain",
 			"archetype": "undead",
-			"models": [
-				"res://assets/creatures/meshy/Barrow_Wight_Wraith_Male_Meshy.glb"
-			],
 			"height": 1.85,
-			"accessories": [
-				{
-					"kind": "circlet",
-					"tint": "#d4af37"
-				},
-				{
-					"kind": "cloak",
-					"tint": "#2a2a2e"
-				}
-			],
-			"evidence": "a barrow-wight; A.1 gives the Skeleton Army to the barrow undead. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Barrow_Wight_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18)."
+			"evidence": "a barrow-wight; A.1 gives the Skeleton Army to the barrow undead. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Barrow_Wight_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18). Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"wight-lord": {
 			"names": [
@@ -1949,14 +1840,8 @@
 			"role": "notable",
 			"title": "Willow's Soul",
 			"archetype": "wraith",
-			"models": [
-				"res://assets/creatures/meshy/Wraith_Ghost_Hooded_Meshy.glb"
-			],
 			"height": 1.9,
-			"body_tint": "#7a8468",
-			"emission": "#2a3a22",
-			"note": "Unsure.",
-			"evidence": "the spirit fought inside Old Man Willow. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "the spirit fought inside Old Man Willow. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-22 (FEAT.662)."
 		},
 		"wuda": {
 			"names": [

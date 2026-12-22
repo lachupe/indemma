@@ -1520,6 +1520,66 @@
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb",
 			"source": "tripo-studio/player-bodies/pb31/pb31-fbx.glb",
 			"finish": "--smooth; body_proportions.py --legs 0.871 --arms 1.243 first"
+		},
+		"res://assets/creatures/tripo/Angmar_Faceless_Warden_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Angmar_Faceless_Warden_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E04-angmar-wraith.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Celepharn_Champion_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Celepharn_Champion_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E02-dead-knight.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Dark_Cult_Priest_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dark_Cult_Priest_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E09-evil-priest.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Morthan_Blacksoul_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Morthan_Blacksoul_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E07b-morthan.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Mound_Captain_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Mound_Captain_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E05-wight-captain.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Nagash_The_Dark_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Nagash_The_Dark_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E03-nagash.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Tharbad_Chief_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Tharbad_Chief_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E08-chief-of-tharbad.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Tomb_Guardian_Of_Stone_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Tomb_Guardian_Of_Stone_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E06-dwarven-statue.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Unqalome_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Unqalome_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E01-unqalome.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Willow_Soul_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Willow_Soul_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E10-willow-soul.glb",
+			"finish": "--smooth --turn -90.0"
 		}
 	}
 }
