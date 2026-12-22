@@ -58,6 +58,7 @@ DONE_LINKS = "done"
 FORMAT = 3
 RAN = ("code", "static", "data", "reads")
 OUTSIDE = ("11", "12")
+VERIFY = "bake.tools.verify"
 DONE = "done.json"
 BEFORE = ".before.json"
 LOG = "step.log"
@@ -109,8 +110,9 @@ def kind_writes(tag):
 
 
 def _done_producers(tag):
+    """The steps before `tag` that make a part of the release: a verify step only judges it, and `release.sh --no-verify` leaves it out."""
     steps = order()
-    return [step for step in steps[:steps.index(tag)] if step not in OUTSIDE]
+    return [step for step in steps[:steps.index(tag)] if step not in OUTSIDE and _code(step).entry != VERIFY]
 
 
 def recorded_steps():
@@ -123,7 +125,7 @@ def recorded_steps():
 
 def links(tag):
     """{name: producer tag} of step `tag`'s in/: its file reads, a name a glob over the producer's declared file writes; a later entry wins
-    a name. A (DONE_SOURCE, ...) read links every earlier step's done.json as DONE_LINKS/<tag>.json."""
+    a name. A (DONE_SOURCE, ...) read links the done.json of every step of _done_producers() as DONE_LINKS/<tag>.json."""
     steps = order()
     out = {}
     for source, pattern in _code(tag).reads:
