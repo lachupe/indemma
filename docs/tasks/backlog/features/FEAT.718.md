@@ -44,14 +44,13 @@ Fact and owner: none (tooling, decides no game fact)
 
 - Evidence: references from code, docs, skills and tests, plus the commands of 3,379 agent sessions on the test machine.
   The laptop's sessions were not readable there.
-- Retired: 60 scripts with 3 tests, 2 prompt files and a proof report; `git diff --diff-filter=D --name-only origin/main...tools/retire-unused-1222` lists them. Groups: retired doors, finished one-off migrations and
+- Retired: 63 scripts with 3 tests, 2 prompt files and a proof report; `git diff --diff-filter=D --name-only origin/main...tools/retire-unused-1222` lists them. Groups: retired doors, finished one-off migrations and
   map-edit planners, the readings dry runs and statistics, the log survey, the MPFB body trial, closed-ticket censuses and probes.
 - Joined: glb reader (`tools/doorway_openings.py reader()`), model usage parts (`tools/model_usage_merge.py` into `tools/model_census.py`, `--usage` repeated),
   release checksum (`tools/release/packer.py sha256_of()`), probes' route and pipeline count (`tools/lib/probe_route.gd`),
   `chars_name()` (`tools/room_mobs.gd`). `tools/deck_surfaces_probe.gd` gave way to `tools/flicker_census.gd`.
 - Proof: `doorway_openings.table()` and `model_doors.table()` are byte-identical before and after on the same assets.
-- Kept, not certain: `tools/igpu_rerun.sh`, `tools/hud_probe.gd`, `tools/pipeline_cache_check.py` (laptop use not visible), the web export
-  (`run-web.sh`, `tools/export_web.sh`, `tools/serve_web.py`), `tools/rename_repos.py`, `tools/fix915_rekey.py`, `tools/readings_contradictions.py`.
+- Kept, not certain: `tools/igpu_rerun.sh`, `tools/hud_probe.gd`, `tools/pipeline_cache_check.py` (laptop use not visible), `tools/rename_repos.py`, `tools/fix915_rekey.py`, `tools/readings_contradictions.py`.
 - Left for others: `tools/side_drawer_census.gd` (branch `tools/test-review-1221`), `_nudge_ground_outward()` in the house lab crowns (House kit),
   `key_of()` in the MumeDB and wiki importers, the bake's own copies (`rock_texels`, `shared_side`, `dist_points`).
 - Found: `tools/model_doors.py --check` fails before and after this change: `data/model_doors.json` lacks rows for installed models.
@@ -61,6 +60,10 @@ Fact and owner: none (tooling, decides no game fact)
 - Left because the bake reads them: the `_comment` lines of `data/overlays/layout_hand.json` and `readings.json` that name retired doors,
   the mention of `log_windows` in `bake/shared/paths.py`, and `data/world/readings/cloud/place-readings/places.tsv`, whose writer is retired.
 - `docs/setup.md` conflicts with `docs/compaction-1222`, `docs/installing-1221` and `docs/cleanup-1221`: whoever lands second resolves it.
+
+- Web version, 2026-12-22: asked "should the web version of the game go?", the user answered "Yes, for now". `run-web.sh`,
+  `tools/export_web.sh` and `tools/serve_web.py` are deleted. The `Web` preset in `export_presets.cfg` and the client's
+  `has_feature("web")` checks stay, so restoring the three files brings it back.
 
 ## Handoff / resume
 
