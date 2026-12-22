@@ -797,5 +797,6 @@ small_town_smoke parked
 overlay_disk_guard_smoke fast
 client_scripts_smoke fast
 crowd_wells_smoke fast
+inspector_smoke fast
 fight_wells_smoke fast
 body_ties_worker_smoke fast

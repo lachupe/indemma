@@ -5419,6 +5419,27 @@
    "state": "settled"
   },
   {
+   "id": "client.inspector",
+   "sees": "whether another session may look into and drive the running game: only with the developer options on (off as shipped), only from this machine; the sign on screen while it is attached and a line in the terminal for everything it does; what passed between MUME, the core and the screen in the last ten minutes, pass phrase and account name masked (FEAT.720)",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/inspector_attach.gd:InspectorAttach",
+   "record": "",
+   "readers": [
+    "src/runtime/app/inspector.gd",
+    "src/runtime/app/map_explorer.gd",
+    "tools/play_driver.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/inspector_smoke.gd",
+    "tests/test_play_server.py"
+   ],
+   "drawn_check": "tests/inspector_smoke.gd (the sign, the terminal's lines, nothing while the options are off)",
+   "ticket": "FEAT.720",
+   "state": "settled"
+  },
+  {
    "id": "link.quality",
    "sees": "the link to MUME's quality on the link mark beside capture: ping's average, jitter, min, max and loss over the last minute, or that ping is blocked (FEAT.465)",
    "stage": "game runtime",
@@ -5624,7 +5645,8 @@
       "src/**/*.gd"
      ],
      "allow": [
-      "src/runtime/session/link_thread.gd"
+      "src/runtime/session/link_thread.gd",
+      "src/runtime/app/inspector_attach.gd"
      ],
      "known": [],
      "removed_by": "PERF.90"
