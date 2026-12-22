@@ -5,11 +5,11 @@ BakeLoad.load takes them for each mode. One reader: the steps 6e, 6w, 8s and 8 h
 the way rules place the ways: WayRules.use_rules, records_apply), the layout step's front stairs (FrontStairsRead.held) and the people
 record.
 
-    mode   story  rules                 edges                      overlay layers         found_land
-    6e     off    no way records there  none                       shipped                none
-    6w     on     on                    store (answered_edges)     shipped                none
-    8s     on     on                    store (answered_edges)     shipped                none
-    8      on     no way records there  none                       the game's overlay     the land verb's answers (found_land.json)"""
+    mode   story  rules                 edges                      found_land
+    6e     off    no way records there  none                       none
+    6w     on     on                    store (answered_edges)     none
+    8s     on     on                    store (answered_edges)     none
+    8      on     no way records there  none                       the land verb's answers (found_land.json)"""
 from __future__ import annotations
 
 import os
@@ -19,9 +19,9 @@ from bake.layout_py import godot_values as gv
 from bake.layout_py import world_surface as ws
 from bake.shared import land_surface_pieces
 
-Mode = namedtuple("Mode", "story rules edges game_overlay shell ledges")
-MODES = {"6e": Mode(False, False, False, False, False, False), "6w": Mode(True, True, True, False, False, False),
-         "8s": Mode(True, True, True, False, True, True), "8": Mode(True, False, False, True, True, True)}
+Mode = namedtuple("Mode", "story rules edges shell ledges")
+MODES = {"6e": Mode(False, False, False, False, False), "6w": Mode(True, True, True, False, False),
+         "8s": Mode(True, True, True, True, True), "8": Mode(True, False, False, True, True)}
 CAVE_SHELL = "cave_shell.bin"
 SCHEMA = 1
 Inputs = namedtuple("Inputs", "mode folder source surface story edge_table ends front people shell")

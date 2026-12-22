@@ -103,8 +103,12 @@ class LiveAndBaked(unittest.TestCase):
 
 
 class Ways:
-    def __init__(self, laid, placed, back):
+    def __init__(self, laid, placed, back, exits=None):
         self.laid, self.placed, self.back, self.asked = laid, placed, back, []
+        self.exits = {"1": {"down": {}}} if exits is None else exits
+
+    def exits_of(self, rid):
+        return self.exits.get(rid, {})
 
     def rooms(self):
         return POSITIONS
@@ -129,6 +133,12 @@ class SeatWays(unittest.TestCase):
     def test_no_way_back_asks_nothing_inside(self):
         ways = Ways(self.laid, {"1": {"down": {"at": [-6.1, 6.1]}}}, set())
         self.assertEqual(seat_vertical.vertical_ways(ways, "space:cellar"), {"outside": {"at": [-6.1, 6.1]}})
+
+    def test_a_front_room_without_that_exit_has_no_way_there_whatever_the_rules_would_place(self):
+        placed = {"1": {"down": {"at": [-6.1, 6.1]}}, "3": {"up": {"at": [6.1, 6.1]}}}
+        ways = Ways(self.laid, placed, {("3", "up", "1")}, exits={"1": {"east": {}}})
+        self.assertEqual(seat_vertical.vertical_ways(ways, "space:cellar"), {"inside": {"at": [6.1, 6.1]}})
+        self.assertEqual(ways.asked, [("3", ("up",))])
 
     def test_a_front_way_across_is_not_seated(self):
         self.assertEqual(seat_vertical.vertical_ways(Ways(self.laid, {}, set()), "space:hall"), {})

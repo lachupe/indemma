@@ -94,6 +94,9 @@ class Ways:
     def rooms(self):
         return self.w.catalogue.rooms
 
+    def exits_of(self, rid):
+        return self.w.catalogue.exits_of(rid)
+
     def far(self, rid, direction):
         return kinds.far_end(self.w, rid, direction)
 
@@ -331,7 +334,7 @@ class Ways:
         laid = self.laid
         front = self.front_of(rid)
         own = {direction: dict(record) for direction, record in front.items()}
-        exits = self.w.catalogue.exits_of(rid)
+        exits = self.exits_of(rid)
         shown = self.placed_ways(rid)
         anchors = {}
         for direction in ("up", "down"):

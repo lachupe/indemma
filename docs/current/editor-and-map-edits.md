@@ -33,7 +33,7 @@ What the overlay's sections mean is in `docs/current/map-layout.md`.
 | `tools/place_by_hand.py`, `tools/place_by_hand/*.json` | Writes a spec of hand placements into `data/overlays/layout_hand.json` |
 | `tools/rooms_where.gd`, `tools/rooms_where_diff.py` | Where rooms stand, before and after a placement |
 | `tools/geometry_check.py` | Compares two `tools/arrow_census.gd` census files |
-| `data/world_overlay.json` | The user's overlay, the default file the editor opens and saves (never written from a worktree) |
+| `data/world_overlay.json` | The user's overlay, the default file the editor opens and saves (never written from a worktree). Every layout run of the bake reads it last (`overlay_load.layout_layers()`), so a saved move counts in the next bake |
 | `data/overlays/layout_hand.json` | The shipped hand layer (`geo --shipped`, `place_by_hand.py`) |
 | `user://share/outbox/` | Requests and play updates waiting to upload to the Worker |
 | `user://share/sent.txt` | The ids the Worker took from this machine, `<kind>:<id>` a line: an update with the same content id is not queued again (`FindsShare.was_sent()`) |

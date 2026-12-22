@@ -1,6 +1,7 @@
 """Whether the layout the room steps decided on is the layout the game lays: the edge table's `world` rows (bake/edges/frames.py
 world_moved(), made of the `layout_room` pieces: every room of the world's frame drawn off its MMapper cell, with its rectangle and storey)
-against the baked layout's pieces in the store.
+against the baked layout's pieces in the store; and for a room in a nested space the layout step 8s placed the ways on (its `seat` pieces):
+the space it is in, its rectangle and storey there, and where and how large that space stands in the world.
 
     python3 -m bake.tools.layout_pieces FOLDER [--map=SEED] [--store=P]
 """
@@ -19,7 +20,8 @@ class Laid:
     def __init__(self, document):
         from bake.layout.baked_layout import plain
         layout = document["layout"]
-        self.frames = plain(layout["frames"])["frame_of"]
+        frames = plain(layout["frames"])
+        self.frames, self.chain = frames["frame_of"], frames["chain"]
         self.local = plain(layout["places"])["local"]
         rects = plain(layout["rects"])
         self.centres, self.sizes, self.realised = rects["centres"], rects["sizes"], rects["realised"]
@@ -35,14 +37,39 @@ class Laid:
         size = self.sizes.get(room, (1.0, 1.0))
         return [centre[0] - size[0] / 2.0, centre[1] - size[1] / 2.0, size[0], size[1]], int(cell[2])
 
+    def stands(self, frame):
+        return list(self.chain.get(frame, ()))
 
-def differences(rows, laid, coords):
+
+def apart(ours, theirs):
+    return len(ours) != len(theirs) or any(abs(float(a) - float(b)) > NEAR for a, b in zip(ours, theirs))
+
+
+def nested_difference(room, coord, seated, laid):
+    ours, theirs = seated.frame_of(room), laid.frame_of(room)
+    if ours != theirs:
+        return room, "frame", ours, theirs
+    (rect, storey), (drawn, drawn_storey) = seated.drawn(room, coord), laid.drawn(room, coord)
+    if storey != drawn_storey:
+        return room, "storey", storey, drawn_storey
+    if apart(rect, drawn):
+        return room, "rect", rect, drawn
+    if apart(seated.stands(ours), laid.stands(ours)):
+        return room, "space", seated.stands(ours), laid.stands(ours)
+    return None
+
+
+def differences(rows, seated, laid, coords):
     found = []
     for room in sorted(coords, key=lambda key: (len(key), key)):
         row = rows.get(room)
-        if laid.frame_of(room) != WORLD:
-            if row is not None:
-                found.append((room, "frame", WORLD, laid.frame_of(room)))
+        if laid.frame_of(room) != WORLD and row is not None:
+            found.append((room, "frame", WORLD, laid.frame_of(room)))
+            continue
+        if laid.frame_of(room) != WORLD or seated.frame_of(room) != WORLD:
+            nested = nested_difference(room, coords[room], seated, laid)
+            if nested is not None:
+                found.append(nested)
             continue
         rect, storey = laid.drawn(room, coords[room])
         if row is None:
@@ -50,7 +77,7 @@ def differences(rows, laid, coords):
             row = [coord[0] - 0.5, coord[1] - 0.5, 1.0, 1.0, coord[2]]
         if int(row[4]) != storey:
             found.append((room, "storey", int(row[4]), storey))
-        elif any(abs(float(a) - float(b)) > NEAR for a, b in zip(row[:4], rect)):
+        elif apart(row[:4], rect):
             found.append((room, "rect", [float(part) for part in row[:4]], rect))
     return found
 
@@ -72,12 +99,13 @@ def of_folder(folder, map_path=None, store_file=None):
         if not transform_layout.exported(tx, folder):
             return None
         laid = Laid(baked_layout.read(tx, LAYOUT_FIELDS))
+        seated = Laid(baked_layout.read(baked_layout.Staged(tx, baked_layout.SEAT), LAYOUT_FIELDS))
     finally:
         store.close()
     catalogue = Catalogue.read(map_path or paths.map_path())
     with gzip.open(os.path.join(folder, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         rows = json.load(handle)["world"]
-    return differences(rows, laid, {room: record["coord"] for room, record in catalogue.rooms.items()})
+    return differences(rows, seated, laid, {room: record["coord"] for room, record in catalogue.rooms.items()})
 
 
 def main(argv=None):
