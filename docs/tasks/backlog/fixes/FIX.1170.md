@@ -1,7 +1,7 @@
 ---
 id: "FIX.1170"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,8 +11,8 @@ topic_plan: "docs/plan/fast-loop-tests.md"
 fast_check: "Trigger a direct scratch gate failure with a disposable parent board and check for zero parent writes"
 deep_check: "Compare direct and runner entry points, nested landing processes and real notification deduplication on disposable stores"
 landed: "f9ad1e03142c 2026-12-19"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1170 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 name the shared docs plan with --topic-plan or use self for standalone work"
+implementers: ["FIX.1189 + FIX.1170 session (c75224d1-dc25-47c7-b0c4-9944f29bac88)"]
+review: {"reviewer": "Orga reviewer subsession 2026-12-22 (Claude)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "f9ad1e0314", "verdict": "land", "check": ["test_quick_gate_gate.py", "test_landing.py"], "source": "<storage>/orga-audit-1221/review-30.md", "landed": "f9ad1e03142c 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1170 — Keep direct scratch gate and landing tests off the live status board
@@ -69,3 +69,14 @@ Next action: land (merged origin/main 32c4f26a24 (facts.py merge), facts check a
 Blockers / unverified: other test modules that copy os.environ and run board-writing tools were not audited (only the
 named fixtures and test_handover_check); `task_index.py route/stage FIX.1170` refuses its topic_plan because
 verification_routes.requirements resolves docs/plan through the records link (outside docs/), so the stage is still fixing.
+
+## Independent review 2026-12-22 · f9ad1e0314 · Orga reviewer subsession 2026-12-22 (Claude)
+
+- reviewer: Orga reviewer subsession 2026-12-22 (Claude)
+- model: claude-opus-5-6
+- day: 2026-12-22
+- sha: f9ad1e0314
+- verdict: land
+- check: test_quick_gate_gate.py, test_landing.py
+- source: <storage>/orga-audit-1221/review-30.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
