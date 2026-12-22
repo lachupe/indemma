@@ -267,6 +267,9 @@ wait, tree, stop). Off as shipped; the switch is the setting `player_scripts` (S
 imported AI reply that holds `#script` or `#gd` is left out (`InputProfile.refuse_scripts()`). Scripts stop when the link drops,
 hear lines and packages only while playing, send lines and commands at most `SENDS_A_SECOND` together, and their errors are shown with file and line
 (`ClientScripts.Faults`, a Logger). The file is compiled afresh at each start; the project's strict warnings do not bind it.
+`ClientScripts.evaluate(expression)` is the one evaluator: awaited, it returns `{value, faults}` and tells the Log nothing;
+`#gd` calls it and shows both. While scripts are off it refuses every caller. Whatever stops a script (the link's end, the
+switch, the cap on sends) answers who waits for a value with a fault.
 
 **Output zones** (`OutputZones`): `#show ZONE [TEXT]` shows TEXT (in an action with none, the matched line) in `log`
 (the Log, a line of the client's own), `comms`, `combat`, `group`, `info` (the console's sorted tabs; their strip is
