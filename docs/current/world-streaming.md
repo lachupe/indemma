@@ -127,7 +127,8 @@ loaded but unused. Either way the rooms stay flat.
   them back unchanged. They hold while the map, overlay, layout version, origin, frame and Discovery revision hold
   (`check_resting()`).
 - **The spaces' roots**: those the window stands for (`space_roots`), and those at rest or built ahead
-  (`resting_spaces`, `spaces_ahead`).
+  (`resting_spaces`, `spaces_ahead`). A miniature's lid is placed in the frame its rooms are drawn in
+  (`LocalSpaceRoot.fit_lid()`), whichever frame the window shows when it is built (FIX.1490).
 - **The rooms retiring**, freed while the frame's stream slice lasts.
 
 A step (`refresh(id)`) builds the room stepped into at once and nothing else in that frame. `stream()` in

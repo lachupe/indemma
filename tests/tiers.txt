@@ -796,3 +796,4 @@ crowd_wells_smoke fast
 fight_wells_smoke fast
 plot_house_smoke fast
 village_lids_smoke fast
+lids_ahead_smoke fast
