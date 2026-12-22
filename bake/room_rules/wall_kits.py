@@ -163,6 +163,54 @@ def is_inside(kit):
     return any(str(entry.get("inside", "")) == kit for entry in held.values())
 
 
+def outer_kit(kit):
+    if not kit:
+        return ""
+    held = kits()
+    for name in held:
+        reads.touch(kit_token(name))
+    return next((name for name, entry in held.items() if str(entry.get("inside", "")) == kit), "")
+
+
+def listed_window(files, variants, piece, windows):
+    names = [files.get(piece)] + list(variants.get(piece) or [])
+    return [bool(name and name in windows) for name in names]
+
+
+def pair_mismatch(kit):
+    partner = inside_kit(kit)
+    outer = kit
+    if not partner:
+        outer = outer_kit(kit)
+        if not outer:
+            return ""
+        partner = kit
+    held = kits()
+    if partner not in held:
+        return "wall kit %s names an inside %s that is not a kit" % (outer, partner)
+    first, second = row(outer), row(partner)
+    files_a, files_b = first.get("files") or {}, second.get("files") or {}
+    variants_a, variants_b = first.get("variants") or {}, second.get("variants") or {}
+    problems = []
+    if set(files_a) != set(files_b):
+        problems.append("pieces")
+    if bool(files_a.get("wall_half")) != bool(files_b.get("wall_half")):
+        problems.append("halves")
+    if set(variants_a) != set(variants_b) or any(len(variants_a.get(piece) or []) != len(variants_b.get(piece) or [])
+                                                for piece in set(variants_a) | set(variants_b)):
+        problems.append("variants")
+    windows = part("windows")
+    if any(listed_window(files_a, variants_a, piece, windows) != listed_window(files_b, variants_b, piece, windows)
+           for piece in set(files_a) | set(files_b) | set(variants_a) | set(variants_b)):
+        problems.append("windows")
+    varied = float(table().get("varied_share", 1.0))
+    if abs(float(first.get("detail_share", varied)) - float(second.get("detail_share", varied))) > 1e-9:
+        problems.append("shares")
+    if not problems:
+        return ""
+    return "wall kit %s and its inside %s do not list the same %s" % (outer, partner, ", ".join(dict.fromkeys(problems)))
+
+
 def paired_face(faces):
     for key in ("a", "b"):
         face = faces.get(key) or {}

@@ -9,12 +9,6 @@ const INNER_FRONT: float = 0.44
 const GLASS_BACK: float = 0.15
 const CLOSED_META: StringName = &"side_kit_closed"
 const MASKED_META: StringName = &"side_kit_masked"
-const SURFACE_MATERIALS_META: StringName = &"side_kit_surface_materials"
-const SURFACE_KINDS: Dictionary[String, String] = {
-	"stone": "stone", "body": "stone",
-	"oak": "oak", "trim": "oak",
-	"pane": "pane", "accent": "pane",
-}
 
 const BUILT_META: StringName = &"side_kit_built_meshes"
 var _built: Dictionary = {}
@@ -70,65 +64,6 @@ static func make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 		base = flattened(base, float(facts["flat"]))
 	return mirrored(base) if base != null and bool(facts.get("mirror", false)) else base
 
-static func surface_name(shape: Mesh, surface: int) -> String:
-	var named: String = str(shape.surface_get_name(surface))
-	if not named.is_empty():
-		return named
-	var source: Material = shape.surface_get_material(surface)
-	return source.resource_name if source != null else ""
-
-static func named_surfaces(shape: Mesh) -> bool:
-	if shape == null or shape.get_surface_count() == 0:
-		return false
-	for surface: int in range(shape.get_surface_count()):
-		if not SURFACE_KINDS.has(surface_name(shape, surface)):
-			return false
-	return true
-
-static func named_material(shape: Mesh, surface: int) -> Material:
-	return HouseKitCrown.material_for(str(SURFACE_KINDS.get(surface_name(shape, surface), "stone")))
-
-static func named_shape(shape: Mesh) -> Mesh:
-	var made: Mesh = GpuReadback.copy(shape)
-	for surface: int in range(made.get_surface_count()):
-		made.surface_set_material(surface, named_material(made, surface))
-	return made
-
-static func named_materials(shape: Mesh) -> Array[Material]:
-	var materials: Array[Material] = []
-	if shape == null:
-		return materials
-	for surface: int in range(shape.get_surface_count()):
-		var material: Material = shape.surface_get_material(surface)
-		if material != null:
-			materials.append(material)
-	return materials
-
-static func surface_materials_of(layer: GeometryInstance3D) -> Array[Material]:
-	var materials: Array[Material] = []
-	if layer == null or not layer.has_meta(SURFACE_MATERIALS_META):
-		return materials
-	var held: Variant = layer.get_meta(SURFACE_MATERIALS_META)
-	if not held is Array:
-		return materials
-	for material: Variant in held as Array:
-		if material is Material:
-			materials.append(material as Material)
-	return materials
-
-static func apply_surface_materials(layer: GeometryInstance3D, materials: Array[Material]) -> void:
-	var shape: Mesh = null
-	if layer is MultiMeshInstance3D:
-		var multi: MultiMesh = (layer as MultiMeshInstance3D).multimesh
-		if multi != null:
-			shape = multi.mesh
-	elif layer is MeshInstance3D:
-		shape = (layer as MeshInstance3D).mesh
-	if shape == null:
-		return
-	for surface: int in range(mini(materials.size(), shape.get_surface_count())):
-		shape.surface_set_material(surface, materials[surface])
-
 static func flattened(source: Mesh, share: float) -> Mesh:
 	var made := ArrayMesh.new()
 	var across: float = maxf(share, 0.001)
@@ -154,9 +89,7 @@ static func flattened(source: Mesh, share: float) -> Mesh:
 				tangents[i + 2] = turned.z
 			arrays[Mesh.ARRAY_TANGENT] = tangents
 		GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
-		var added: int = made.get_surface_count() - 1
-		made.surface_set_material(added, source.surface_get_material(surface))
-		made.surface_set_name(added, source.surface_get_name(surface))
+		made.surface_set_material(made.get_surface_count() - 1, source.surface_get_material(surface))
 	made.resource_name = source.resource_name
 	for key: StringName in source.get_meta_list():
 		if not GpuReadback.own_meta(key) and key != FarLevels.MADE:
@@ -248,9 +181,7 @@ static func mirrored(source: Mesh) -> Mesh:
 			index[i + 2] = keep
 		arrays[Mesh.ARRAY_INDEX] = index
 		GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
-		var added: int = made.get_surface_count() - 1
-		made.surface_set_material(added, source.surface_get_material(surface))
-		made.surface_set_name(added, source.surface_get_name(surface))
+		made.surface_set_material(made.get_surface_count() - 1, source.surface_get_material(surface))
 	made.resource_name = source.resource_name
 	for key: StringName in source.get_meta_list():
 		if not GpuReadback.own_meta(key) and key != FarLevels.MADE:
@@ -1084,10 +1015,6 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			var shape: Mesh = wall_panel(facts) if paired and panel_facts(facts) else mesh_of(str(row[0]), facts)
 			if shape == null:
 				continue
-			var surface_materials: Array[Material] = []
-			if named_surfaces(shape):
-				shape = named_shape(shape)
-				surface_materials = named_materials(shape)
 			var rows: PackedFloat32Array = row[4]
 			if row.size() > 7 and bool(row[7]) and not holder.has_meta(InsideOnly.META):
 				var apron := pave_wall(catalogue, edge, tile, shape, rows, holder,
@@ -1105,13 +1032,10 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			layer.multimesh = multi
 			DrawReach.far(layer, float(row[5]), row[6])
 			var material := piece_finish(finish, str(row[0]))
-			if material == null and surface_materials.is_empty():
+			if material == null:
 				material = material_of(shape, str(row[0]), row[1], int(row[2]), facts)
-			if surface_materials.is_empty():
-				layer.material_override = material
-				layer.set_meta("opaque_material", material)
-			else:
-				layer.set_meta(SURFACE_MATERIALS_META, surface_materials)
+			layer.material_override = material
+			layer.set_meta("opaque_material", material)
 			DrawReach.cast(layer)
 			layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 			for name_part: String in FADE_OVER:
@@ -1205,13 +1129,6 @@ static func fade_over(built: Dictionary, subject: Vector3) -> void:
 				if inside == bool(layer.get_meta("over_faded", false)):
 					continue
 				layer.set_meta("over_faded", inside)
-				var surface_opaque: Array[Material] = surface_materials_of(layer)
-				if not surface_opaque.is_empty():
-					var wanted: Array[Material] = []
-					for material: Material in surface_opaque:
-						wanted.append(Chamber.translucent_copy(material) if inside else material)
-					apply_surface_materials(layer, wanted)
-					continue
 				var opaque: Material = layer.get_meta("opaque_material") as Material
 				if opaque != null:
 					layer.material_override = Chamber.translucent_copy(opaque) if inside else opaque
@@ -1275,47 +1192,26 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 				var mesh := layer as GeometryInstance3D
 				if mesh != null and mesh.has_meta("fades_over"):
 					continue
-				var surface_opaque: Array[Material] = surface_materials_of(mesh) if mesh != null else []
 				var opaque: Material = Chamber.opaque_of(mesh) if mesh != null else null
-				if opaque == null and surface_opaque.is_empty():
+				if opaque == null:
 					continue
 				if over:
 					if not mesh.has_meta("over_shadow"):
 						mesh.set_meta("over_shadow", int(mesh.cast_shadow))
 						DrawReach.none(mesh)
-					if surface_opaque.is_empty():
-						mesh.material_override = WallFade.see_through(opaque, WallFade.DECK_OPACITY)
-					else:
-						var over_materials: Array[Material] = []
-						for material: Material in surface_opaque:
-							over_materials.append(WallFade.see_through(material, WallFade.DECK_OPACITY))
-						apply_surface_materials(mesh, over_materials)
+					mesh.material_override = WallFade.see_through(opaque, WallFade.DECK_OPACITY)
 					mesh.set_instance_shader_parameter(&"cut_y", cut_y if cut_active else WallFade.STOREY_UNCUT)
 				else:
 					if mesh.has_meta("over_shadow"):
 						DrawReach.put_back(mesh, int(mesh.get_meta("over_shadow")))
 						mesh.remove_meta("over_shadow")
-					if surface_opaque.is_empty():
-						if faded:
-							mesh.material_override = Chamber.translucent_copy(opaque)
-							mesh.set_instance_shader_parameter(&"cut_y", cut_y if cut_active else WallFade.STOREY_UNCUT)
-						elif cut_active and opaque is ShaderMaterial and Palette.cuts(opaque as ShaderMaterial):
-							mesh.material_override = Palette.cut(opaque as ShaderMaterial, cut_y)
-						else:
-							mesh.material_override = opaque
+					if faded:
+						mesh.material_override = Chamber.translucent_copy(opaque)
+						mesh.set_instance_shader_parameter(&"cut_y", cut_y if cut_active else WallFade.STOREY_UNCUT)
+					elif cut_active and opaque is ShaderMaterial and Palette.cuts(opaque as ShaderMaterial):
+						mesh.material_override = Palette.cut(opaque as ShaderMaterial, cut_y)
 					else:
-						var wanted: Array[Material] = surface_opaque
-						if faded:
-							wanted = []
-							for material: Material in surface_opaque:
-								wanted.append(Chamber.translucent_copy(material))
-							mesh.set_instance_shader_parameter(&"cut_y", cut_y if cut_active else WallFade.STOREY_UNCUT)
-						elif cut_active:
-							wanted = []
-							for material: Material in surface_opaque:
-								var shaded := material as ShaderMaterial
-								wanted.append(Palette.cut(shaded, cut_y) if shaded != null and Palette.cuts(shaded) else material)
-						apply_surface_materials(mesh, wanted)
+						mesh.material_override = opaque
 	return changed
 
 static func drawn_scale(holder: Node3D, layout: MapLayout) -> float:

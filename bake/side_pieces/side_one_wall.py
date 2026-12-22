@@ -129,17 +129,28 @@ def arches_across(faces):
     return {"%s/%s" % (packs[face["across"]], file) for face in faces if isinstance(face, dict) and face.get("across") for file in files}
 
 
-def paired(faces):
+def paired(faces, meshes):
     kits = {str(face.get("kit", "")) for face in faces if isinstance(face, dict) and face.get("kit")}
-    return len(kits) == 2 and any(wall_kits.inside_kit(kit) in kits for kit in kits)
+    if len(kits) != 2 or not any(wall_kits.inside_kit(kit) in kits for kit in kits):
+        return False
+    lines = {line_of(kit) for kit in kits}
+    for mesh in meshes:
+        file = file_of(mesh)
+        wear = wear_of(file) if file else None
+        if wear is None:
+            continue
+        if wear[0] != "kit" or not wear[1] <= lines:
+            return False
+    return True
 
 
 def failing(meshes, faces):
     across = arches_across(faces)
-    found = mixed([mesh for mesh in meshes if file_of(mesh) not in across])
+    usable = [mesh for mesh in meshes if file_of(mesh) not in across]
+    found = mixed(usable)
     if found == KIT_AND_LOOK and inside_out(faces):
         return ""
-    if found and paired(faces):
+    if found and paired(faces, usable):
         return ""
     if found and two_insides(faces):
         return ""

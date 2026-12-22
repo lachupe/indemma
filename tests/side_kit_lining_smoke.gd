@@ -39,32 +39,5 @@ func run() -> void:
 		for edge: Vector3 in [vertices[at + 1] - vertices[at], vertices[at + 2] - vertices[at]]:
 			check(absf(turned[at].dot(edge.normalized())) < 1e-3, "face %d's normal is square to its flattened face" % (at / 3))
 	check(flat.surface_get_material(0) == source.surface_get_material(0), "the surface keeps its material")
-	var named := ArrayMesh.new()
-	var names: Array[String] = ["stone", "oak", "pane"]
-	for name: String in names:
-		var one: Array = []
-		one.resize(Mesh.ARRAY_MAX)
-		one[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(0, 0, 0), Vector3(0, 1, 0), Vector3(1, 0, 0)])
-		one[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK])
-		GpuReadback.add_surface(named, Mesh.PRIMITIVE_TRIANGLES, one)
-		named.surface_set_name(named.get_surface_count() - 1, name)
-		named.surface_set_material(named.get_surface_count() - 1, StandardMaterial3D.new())
-	check(SideKitDraw.named_surfaces(named), "a mesh whose surfaces are stone, oak and pane is named")
-	check(not SideKitDraw.named_surfaces(source), "a mesh without those surface names is not named")
-	var finished: Mesh = SideKitDraw.named_shape(named)
-	var seen: Array[Material] = []
-	for i: int in range(names.size()):
-		check(finished.surface_get_name(i) == names[i], "surface %d keeps its name" % i)
-		var material: Material = finished.surface_get_material(i)
-		check(material != null, "surface %s takes a material" % names[i])
-		check(not seen.has(material), "surface %s has its own material" % names[i])
-		seen.append(material)
-	var flat_named: Mesh = SideKitDraw.flattened(named, share)
-	var turned_named: Mesh = SideKitDraw.mirrored(named)
-	for i: int in range(names.size()):
-		check(flat_named.surface_get_name(i) == names[i] and flat_named.surface_get_material(i) == named.surface_get_material(i),
-			"flattening keeps surface %s" % names[i])
-		check(turned_named.surface_get_name(i) == names[i] and turned_named.surface_get_material(i) == named.surface_get_material(i),
-			"mirroring keeps surface %s" % names[i])
 	print("Side kit lining smoke: %s" % ["FAILED" if failed else "OK"])
 	end_test(1 if failed else 0)

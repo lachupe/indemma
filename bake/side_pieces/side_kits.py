@@ -350,7 +350,8 @@ def record(world, e):
     lows = [float(f["low"]) for f in given.values() if f.get("low")]
     for k, o in (("b", "a"), ("a", "b")):
         if k not in faces and o in faces:
-            faces[k] = outer_face(faces[o], e.get("outside_kit") if o == "a" and "outside_kit" in e else faces[o]["kit"], bool(e.get("outside_bare")) if o == "a" else False)
+            outside = e.get("outside_kit") if o == "a" and "outside_kit" in e else (wall_kits.outer_kit(faces[o]["kit"]) or faces[o]["kit"])
+            faces[k] = outer_face(faces[o], outside, bool(e.get("outside_bare")) if o == "a" else False)
     deep = round(FACE_DEPTH * 2.2, 2)
     room = world["rooms"].get(e["a"], {})
     front = any((TABLE.get(f["kit"]) or {}).get("front") for f in faces.values()) and not (len(given) == 2 and all(f.get("roofed") for f in given.values()))
@@ -675,7 +676,7 @@ def whole_file(file):
     return any(file == wall_kits.kit_file((row.get("files") or {}).get(piece, "")) for row in TABLE.values() for piece in row.get("whole") or ())
 
 
-def file_of(module, face, key, side, i, blind=None):
+def file_of(module, face, key, side, i, blind=None, drawn_by=None, paired=False):
     """The file a face's module is built of (RoomMaterials.dress_walls()): its walls' look's piece where it has one (dress_piece(): WallPieces), else
     its wall kit's piece where the kit stands in for the face's family (dress_in_kit(): a broken wall one of the kit's variants by the kit's share, else its
     plain wall; a bare outer face the plain wall; under the rock or behind art never a window, solid_panel()), else the family's own module."""
@@ -685,15 +686,18 @@ def file_of(module, face, key, side, i, blind=None):
     row = TABLE.get(face["kit"]) or {}
     if row.get("base") == face.get("family"):
         files, variants = row.get("files") or {}, (row.get("variants") or {}).get("wall_detail") or []
-        if face.get("bare") and "wall" in files:
+        source = drawn_by or face
+        if source.get("bare") and "wall" in files:
             return wall_kits.kit_file(files["wall"])
         if blind is None:
-            blind = bool(face.get("under_rock") or face.get("art"))
+            blind = bool(source.get("under_rock") or source.get("art"))
         if piece == "wall_detail" and variants:
             keep = random.Random(sc.seed_of(key, side, "variant", i)).random() < float(row.get("share", 1.0))
             return wall_kits.kit_file(solid_panel(row, variants[(sc.seed_of(key, side, "variants") + i) % len(variants)] if keep else files.get("wall", variants[0]), blind))
         if piece in files:
             return wall_kits.kit_file(solid_panel(row, files[piece], blind))
+    if paired:
+        raise ValueError("wall kit %s has no %s for its inside pair" % (str(face.get("kit", "")), piece))
     return own_module(module, face, key, side)
 
 
@@ -778,6 +782,12 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     wall tiled round all (lay()). Every face is built in its own family: the standing module's, the lining's; a whole wall stands without a lining
     unless the other face keeps its own inside (one_wall.two_insides())."""
     faces, hewn = rec["faces"], bool(rec.get("hewn"))
+    paired = wall_kits.paired_face(faces)
+    if paired:
+        for kit in {str(f.get("kit", "")) for f in faces.values() if f.get("kit")}:
+            problem = wall_kits.pair_mismatch(kit)
+            if problem:
+                raise ValueError(problem)
     rock = {k: f.get("family") == "natural" for k, f in faces.items()}
     built = [faces["a"]["built"], faces.get("b", {}).get("built", False)]
     two_rooms = bool(g.key.split("|")[-1]) and not rec.get("doorway")
@@ -807,10 +817,12 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
         if not chosen:
             continue
         own = owner_of(chosen, rec)
-        if wall_kits.paired_face(faces):
+        if paired:
             closed = any(f.get("under_rock") or f.get("art") for f in faces.values())
             own_at = next(j for j, item in enumerate(chosen) if item is own)
-            chosen = [(k, f, rng, own[3], file_of(own[3], faces[f], g.key, f, i, closed)) for k, f, rng, module, file in chosen]
+            owner_face = faces[own[1]]
+            chosen = [(k, f, rng, own[3], file_of(own[3], faces[f], g.key, own[1], i, closed, owner_face, True))
+                      for k, f, rng, module, file in chosen]
             own = chosen[own_at]
         k, face, rng, module, file = own
         natural, plain = rock[face] and not hewn, pack_height(faces[face]["family"])

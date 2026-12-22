@@ -14,6 +14,7 @@ from bake.room_rules import wall_kits  # noqa: E402
 from bake.room_rules.room_facts import reads  # noqa: E402
 from bake.side_pieces import side_kits as sk  # noqa: E402
 from bake.side_pieces import side_one_wall as one_wall  # noqa: E402
+from bake.side_pieces import side_portals as sp  # noqa: E402
 from tests.test_edges_doors import PAIR, world  # noqa: E402
 from tests.test_edges_kits import KITS, OPEN_PAIR, face, side, stands  # noqa: E402
 from tests.test_side_kits import closed, ground_of, laid, room, stone  # noqa: E402
@@ -27,6 +28,7 @@ PAIR_KITS = {
         "brick_house": {"base": "worked", "inside": "velvet", "files": {"wall": "brick_house/wall"}},
         "velvet": {"base": "worked", "files": {"wall": "velvet/wall"}},
         "log_house": {"base": "worked", "inside": "wood_panel", "files": {"wall": "log_house/wall"}},
+        "mannish": {"base": "worked", "files": {"wall": "mannish/wall"}},
         "wrapper": {"base": "worked", "inside": "hall_roofed", "files": {"wall": "wrapper/wall"}},
         "elven_house": {"base": "worked", "inside": "elven_panel", "files": {"wall": "elven_house/wall-plain"}},
         "elven_panel": {"base": "worked", "files": {"wall": "elven_house/wall"}},
@@ -90,6 +92,35 @@ class PairTable(unittest.TestCase):
             finally:
                 found = reads.end()
         self.assertIn(wall_kits.kit_token("stone_house"), found)
+
+    def test_a_pair_that_does_not_list_the_same_pieces_names_the_kit(self):
+        kits = {
+            "outer": {"base": "worked", "inside": "inner", "files": {"wall": "outer/wall", "wall_half": "outer/half", "wall_detail": "outer/detail"},
+                      "variants": {"wall_detail": ["outer/a", "outer/b"]}, "detail_share": 0.2},
+            "inner": {"base": "worked", "files": {"wall": "inner/wall", "wall_half": "inner/half", "wall_detail": "inner/detail"},
+                      "variants": {"wall_detail": ["inner/c", "inner/d"]}, "detail_share": 0.2},
+        }
+        table = {"varied_share": 0.5, "windows": {"outer/a": 0.4, "inner/c": 0.4}, "kits": kits}
+        with mock.patch.object(wall_kits, "table", return_value=table):
+            self.assertEqual(wall_kits.pair_mismatch("outer"), "")
+            for field, change in (
+                    ("pieces", lambda row: row["files"].pop("wall_half")),
+                    ("halves", lambda row: row["files"].__setitem__("wall_half", "")),
+                    ("windows", lambda row: row["variants"].__setitem__("wall_detail", ["inner/c"])),
+                    ("shares", lambda row: row.__setitem__("detail_share", 0.3)),
+                    ("variants", lambda row: row["variants"].__setitem__("wall_detail", ["inner/c"]))):
+                with self.subTest(field=field):
+                    broken = {**kits, "inner": {**kits["inner"], "files": dict(kits["inner"]["files"]),
+                                                "variants": {key: list(value) for key, value in kits["inner"]["variants"].items()}}}
+                    change(broken["inner"])
+                    with mock.patch.object(wall_kits, "table", return_value={**table, "kits": broken}):
+                        problem = wall_kits.pair_mismatch("outer")
+                    self.assertIn("outer", problem)
+                    self.assertIn("inner", problem)
+
+    def test_a_pair_does_not_excuse_a_third_kits_piece(self):
+        meshes = ["kit:" + wall_kits.kit_file("stone_house/wall"), "kit:" + wall_kits.kit_file("log_house/wall")]
+        self.assertEqual(one_wall.failing(meshes, [face(kit="stone_house"), face(kit="wood_panel")]), one_wall.TWO_KITS)
 
 
 class PairFaces(unittest.TestCase):
@@ -270,6 +301,20 @@ class PairFaces(unittest.TestCase):
             kit_face.note_own(held, step, "1", patch, "worked", {"kit": "stone_house"})
         self.assertIsNone(kit_face.own_wall(held, "stone_house", "wood_panel"))
 
+    def test_a_culture_kit_does_not_come_through_own_words(self):
+        step = world(OPEN_PAIR, PAIR, terrain="INDOORS")
+        for walls, expected in (("wattle", None), ("timber", ("", "timber"))):
+            with self.subTest(walls=walls):
+                held = self.pair_face()
+                patch = {"masonry": "worked", "materials": {"walls": walls, "how": {"walls": "desc"}}, "wall_kit": ""}
+                with mock.patch.object(kit_face.room_wear, "own",
+                                       return_value={"kit": "elven_house", "look": "timber", "hand": False, "default": True}):
+                    kit_face.note_own(held, step, "1", patch, "worked", {"kit": "stone_house"})
+                self.assertTrue(held[kit_face.STANDS]["own_stated"])
+                self.assertEqual(held[kit_face.STANDS]["own_walls"], walls)
+                self.assertIsNone(held[kit_face.STANDS]["own_kit"] or None)
+                self.assertEqual(kit_face.own_wall(held, "stone_house", "wood_panel"), expected)
+
     def test_a_cave_beside_a_pair_house_keeps_its_rock(self):
         for roofed in (True, False):
             with self.subTest(roofed=roofed):
@@ -277,7 +322,67 @@ class PairFaces(unittest.TestCase):
                 got = self.worn(side(), {"1": self.pair_face(), "2": cave})
                 self.assertEqual(got["owned_by"], {"room": "2", "by": "cave"})
                 self.assertEqual((got["kit_b"]["kit"], got["kit_b"]["family"], got["kit_b"]["cause"]), ("", "natural", "cave"))
+                self.assertTrue(got["kit_b"].get("inner"))
                 self.assertEqual(got["kit_a"]["kit"], "wood_panel")
+                self.assertEqual(one_wall.failing(self.meshes_of(got), [got["kit_a"], got["kit_b"]]), "")
+
+    def meshes_of(self, got):
+        meshes = []
+        for key in ("a", "b"):
+            found = got.get("kit_" + key) or {}
+            kit = str(found.get("kit", ""))
+            if kit and wall_kits.has(kit):
+                meshes.append("kit:" + wall_kits.kit_file(wall_kits.row(kit)["files"]["wall"]))
+            elif found.get("family") == "natural":
+                meshes.append("kit:%s/template-wall" % wall_kits.packs()["natural"])
+        return meshes
+
+    def test_every_pair_side_through_the_one_wall_check(self):
+        cave = lambda roofed, first: face(family="natural", kit="", roofed=roofed, cause="cave", **stands(rock=True, walled=True, first=first))
+        mannish = lambda first: face(kit="mannish", roofed=True, **stands(walled=True, first=first))
+        brick_house = lambda first: face(kit="brick_house", roofed=True, **stands(walled=True, says=True, first=first))
+        brick_court = lambda first: face(kit="brick_house", roofed=False, **stands(walled=True, first=first))
+        stone_court = lambda first: face(kit="stone_house", roofed=False, **stands(walled=True, first=first))
+        cases = [("cave roofed", self.pair_face(), cave(True, (2, "2"))), ("cave open", self.pair_face(), cave(False, (2, "2"))),
+                 ("mannish house", self.pair_face(), mannish((2, "2"))),
+                 ("second pair house", self.pair_face("stone_house", first=(1, "1")), brick_house((2, "2"))),
+                 ("hall beside brick court", self.pair_face(), brick_court((2, "2"))),
+                 ("court beside brick court", stone_court((1, "1")), brick_court((2, "2")))]
+        for name, first, second in cases:
+            for order in (("1", "2"), ("2", "1")):
+                with self.subTest(case=name, order=order):
+                    faces = {"1": first, "2": second} if order == ("1", "2") else {"1": second, "2": first}
+                    got = self.worn(side(), faces)
+                    self.assertEqual(one_wall.failing(self.meshes_of(got), [got["kit_a"], got["kit_b"]]), "")
+                    self.assertEqual(sum(bool(f.get("inner")) for f in (got["kit_a"], got["kit_b"])), 1)
+
+    def test_a_roofed_house_beside_a_pairs_open_court_keeps_its_own_wall(self):
+        for court_side in ("a", "b"):
+            with self.subTest(court_side=court_side):
+                court = face(kit="stone_house", roofed=False, **stands(walled=True, first=(1, "1")))
+                house = face(kit="mannish", roofed=True, **stands(walled=True, first=(2, "2")))
+                faces = {"1": court, "2": house} if court_side == "a" else {"1": house, "2": court}
+                got = self.worn(side(), faces)
+                court_kit = got["kit_" + court_side]
+                house_kit = got["kit_" + ("b" if court_side == "a" else "a")]
+                self.assertEqual((court_kit["kit"], court_kit["look"], court_kit.get("inner")), ("stone_house", "", None))
+                self.assertEqual((house_kit["kit"], house_kit["look"], house_kit.get("inner")), ("mannish", "", True))
+                self.assertEqual((got["outside_kit"], got["side_kit"]), ("stone_house", "stone_house"))
+                self.assertEqual(one_wall.failing(self.meshes_of(got), [got["kit_a"], got["kit_b"]]), "")
+
+    def test_a_hands_kit_on_a_street_stays(self):
+        for pair_side in ("a", "b"):
+            with self.subTest(pair_side=pair_side):
+                hall = self.pair_face()
+                street = face(kit="mannish", roofed=False, **stands(hand=True, walled=False, first=(2, "2")))
+                faces = {"1": hall, "2": street} if pair_side == "a" else {"1": street, "2": hall}
+                got = self.worn(side(), faces)
+                hall_kit = got["kit_" + pair_side]
+                street_kit = got["kit_" + ("b" if pair_side == "a" else "a")]
+                self.assertEqual((hall_kit["kit"], hall_kit["look"]), ("wood_panel", ""))
+                self.assertEqual((street_kit["kit"], street_kit["look"], street_kit.get("inner")), ("mannish", "", True))
+                self.assertEqual(got["owned_by"]["by"], "hand")
+                self.assertEqual(one_wall.failing(self.meshes_of(got), [got["kit_a"], got["kit_b"]]), "")
 
     def test_a_way_or_wall_toward_a_room_without_facts_uses_the_outside_kit_for_the_side(self):
         for pair_side in ("a", "b"):
@@ -354,6 +459,16 @@ class PairLining(unittest.TestCase):
                 for key in ("h:north|", "h:south|", "h:west|"):
                     self.assertEqual(self.files(result, key, sk.KIT), {wall_kits.kit_file("elven_house/wall-plain")})
                     self.assertEqual(self.files(result, key, sk.LINING), {wall_kits.kit_file("elven_house/wall")})
+
+    def test_a_split_way_between_two_roofed_rooms_keeps_the_outer_kit_on_its_far_side(self):
+        wood = self.pair_face("wood_panel")
+        world = {"rooms": {"h": room(0, 0, "INDOORS"), "i": room(1, 0, "INDOORS")}}
+        edge = closed("h", "east", "i", "west", kit_a=wood, kit_b=wood, side_kit="wood_panel", owned_by={"room": "h", "by": "group"})
+        edge["kind"] = "opening"
+        one = sp.one_face(edge, "a")
+        self.assertNotIn("outside_kit", one)
+        rec = sk.record(world, one)
+        self.assertEqual((rec["faces"]["a"]["kit"], rec["faces"]["b"]["kit"]), ("wood_panel", "stone_house"))
 
     def test_between_two_roofed_rooms_of_one_building_both_faces_show_the_partner(self):
         rooms = {"h": room(0, 0, "INDOORS"), "i": room(1, 0, "INDOORS")}
@@ -436,6 +551,101 @@ class SamePieceBay(unittest.TestCase):
                     kit_files, lining_files = self.files_in(result, key)
                     self.assertEqual(kit_files, {wall_kits.kit_file("elven_house/wall-plain")})
                     self.assertEqual(lining_files, {wall_kits.kit_file("elven_house/wall-plain")})
+
+
+VARIANT_TABLE = {
+    **LOAD_TABLE,
+    "kits": {
+        "stone_house": {"base": "worked", "inside": "wood_panel", "front": ["wall_detail"], "detail_share": 0.25,
+                        "files": {"wall": "mannish/wall", "wall_detail": "elven_house/wall"},
+                        "variants": {"wall_detail": ["dwarven/wall-niche", "dwarven/wall-band"]}},
+        "wood_panel": {"base": "worked", "front": ["wall_detail"], "detail_share": 0.25,
+                       "files": {"wall": "elven_house/wall-plain", "wall_detail": "elven_house/wall"},
+                       "variants": {"wall_detail": ["mannish/wall-buttress", "mannish/wall-course"]}},
+    },
+}
+VARIANT_EDGE_TABLE = {
+    "stone_house": {"base": "worked", "front": ["wall_detail"], "share": 0.5,
+                    "files": {"wall": "mannish/wall", "wall_detail": "elven_house/wall"},
+                    "variants": {"wall_detail": ["dwarven/wall-niche", "dwarven/wall-band"]}, "whole": [], "own": [1.0, 1.0, 1.0]},
+    "wood_panel": {"base": "worked", "front": ["wall_detail"], "share": 0.5,
+                   "files": {"wall": "elven_house/wall-plain", "wall_detail": "elven_house/wall"},
+                   "variants": {"wall_detail": ["mannish/wall-buttress", "mannish/wall-course"]}, "whole": [], "own": [1.0, 1.0, 1.0]},
+}
+
+
+class PairPieceRows(unittest.TestCase):
+    def setUp(self):
+        held = mock.patch.object(wall_kits, "table", return_value=VARIANT_TABLE)
+        held.start()
+        self.addCleanup(held.stop)
+        sk.use({"edges": [], "kit_table": VARIANT_EDGE_TABLE})
+        self.addCleanup(sk.use, {"edges": []})
+
+    def pair_face(self, kit, roofed):
+        return dict(stone("building", kit, roofed=roofed), face_kit=kit)
+
+    def map_of(self, index):
+        h, x = "h%d" % index, "x%d" % index
+        rooms = {h: room(0, 0, "INDOORS"), x: room(1, 0, "CITY")}
+        inner, outer = self.pair_face("wood_panel", True), self.pair_face("stone_house", False)
+        key = "%s:east|%s:west" % (h, x)
+        edges = [closed(h, "east", x, "west", kit_a=inner, kit_b=outer, side_kit="stone_house", owned_by={"room": h, "by": "building"})]
+        edges += [closed(h, s, kit_a=inner, outside_kit="stone_house", side_kit="stone_house", owned_by={"room": h, "by": "alone"})
+                  for s in ("north", "south", "west")]
+        edges += [closed(x, s) for s in ("north", "south", "west")]
+        edges += [closed(x, "east", kit_a=outer, side_kit="stone_house", owned_by={"room": x, "by": "alone"})]
+        return rooms, edges, key
+
+    def bay_files(self, result, key, role):
+        return {round(p.u, 3): p.mesh[4:].partition(":")[0] for p in result["pieces"].get(key, []) if p.role == role}
+
+    def matching_file(self, outer):
+        variants = VARIANT_EDGE_TABLE["stone_house"]["variants"]["wall_detail"]
+        outer_variants = [wall_kits.kit_file(name) for name in variants]
+        inner_variants = [wall_kits.kit_file(name) for name in VARIANT_EDGE_TABLE["wood_panel"]["variants"]["wall_detail"]]
+        if outer == wall_kits.kit_file("mannish/wall"):
+            return wall_kits.kit_file("elven_house/wall-plain")
+        if outer in outer_variants:
+            return inner_variants[outer_variants.index(outer)]
+        return ""
+
+    def test_a_pair_picks_the_same_variant_and_wall_bay_by_bay(self):
+        for index in range(8):
+            with self.subTest(index=index):
+                rooms, edges, key = self.map_of(index)
+                _, result = laid(rooms, edges, ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+                kit_files, lining_files = self.bay_files(result, key, sk.KIT), self.bay_files(result, key, sk.LINING)
+                self.assertEqual(set(kit_files), set(lining_files))
+                for u, outer in kit_files.items():
+                    self.assertEqual(lining_files[u], self.matching_file(outer), u)
+
+    def test_a_pair_whose_inside_row_has_no_detail_stops_naming_the_kit(self):
+        broken_table = {**VARIANT_TABLE, "kits": {**VARIANT_TABLE["kits"],
+                                                  "wood_panel": {"base": "worked", "files": {"wall": "elven_house/wall-plain"}}}}
+        broken_edge = {**VARIANT_EDGE_TABLE, "wood_panel": {"base": "worked", "files": {"wall": "elven_house/wall-plain"},
+                                                            "variants": {}, "share": 0.5, "whole": [], "own": [1.0, 1.0, 1.0]}}
+        rooms, edges, key = self.map_of(0)
+        with mock.patch.object(wall_kits, "table", return_value=broken_table):
+            sk.use({"edges": [], "kit_table": broken_edge})
+            self.addCleanup(sk.use, {"edges": []})
+            with self.assertRaises(ValueError) as caught:
+                laid(rooms, edges, ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+        self.assertIn("wood_panel", str(caught.exception))
+
+    def test_a_bare_outer_face_makes_both_sides_plain(self):
+        sk.use({"edges": [], "kit_table": {key: {**value, "share": 1.0} for key, value in VARIANT_EDGE_TABLE.items()}})
+        self.addCleanup(sk.use, {"edges": []})
+        rooms = {"h": room(0, 0, "INDOORS")}
+        inner = self.pair_face("wood_panel", True)
+        edges = [closed("h", "east", kit_a=inner, outside_kit="stone_house", outside_bare=True, side_kit="stone_house",
+                        owned_by={"room": "h", "by": "alone"})]
+        edges += [closed("h", s, kit_a=inner, outside_kit="stone_house", side_kit="stone_house", owned_by={"room": "h", "by": "alone"})
+                  for s in ("north", "south", "west")]
+        _, result = laid(rooms, edges, ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+        key = "h:east|"
+        self.assertEqual(set(self.bay_files(result, key, sk.KIT).values()), {wall_kits.kit_file("mannish/wall")})
+        self.assertEqual(set(self.bay_files(result, key, sk.LINING).values()), {wall_kits.kit_file("elven_house/wall-plain")})
 
 
 if __name__ == "__main__":
