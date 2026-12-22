@@ -329,6 +329,7 @@ selection_target_smoke fast
 group_asks_smoke fast
 height_story_smoke fast
 storey_rule_smoke fast
+storey_slot_smoke fast
 vocab_parity_smoke fast
 bake_folder_smoke fast own
 fall_rule_smoke fast

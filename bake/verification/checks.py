@@ -41,7 +41,7 @@ OWN_BANDS = os.path.join(PROJECT, "data", "verify_bands.json")
 LAND, RELEASE = "land", "release"
 STAGES = (LAND, RELEASE)
 RELEASE_CHECKS = ("fine_file", "far_levels", "ground_ways", "layout_pieces", "support", "way_records", "way_sides",
-                  "frame_water", "hand_receipts", "secret_faces", "art_walls", "masonry", "water_spikes", "standing_houses")
+                  "frame_water", "hand_receipts", "secret_faces", "art_walls", "own_walls", "masonry", "water_spikes", "standing_houses")
 
 
 def verify_bands():
@@ -705,6 +705,16 @@ def verify_art_walls(w, expect):
     expect(not faults, told("a wall its words fill with art has no window", faults), "art_walls", len(faults))
 
 
+def verify_own_walls(w, expect):
+    from bake.side_pieces import side_pieces_file
+    from bake.tools import taken_walls_census
+    with open(os.path.join(w.folder, "side_pieces.bin"), "rb") as handle:
+        header, pieces = side_pieces_file.of_bytes(handle.read())
+    faults = ["%s: its wall laid by the way %s" % pair for pair in sorted(taken_walls_census.taken(w.edges(), header, pieces))]
+    faults += ["%s: no piece and no stated reason" % key for key in taken_walls_census.unanswered(w.edges(), header, pieces)]
+    expect(not faults, told("a closed kit side has its own wall or a stated reason", faults), "own_walls", len(faults))
+
+
 def verify_masonry(w, expect):
     """Every room the cave shell draws wears its owner's form (bake/cave_shell/masonry.py) or the hand's (data/cave_shell_pilot.json)."""
     from bake.cave_shell import masonry
@@ -741,7 +751,7 @@ SHIPPED = (
     ("edge_table", (EDGE_FILE,), verify_edge_table), ("side_letters", ("heights.json",), verify_side_letters),
     ("footprint_levels", ("heights.json", "planes_faces.json"), verify_footprint_levels), ("frame_water", ("frame_land.bin", EDGE_FILE), verify_frame_water),
     ("hand_receipts", (hand_receipts.FILE,), verify_hand_receipts), ("secret_faces", ("side_pieces.bin", EDGE_FILE), verify_secret_faces),
-    ("art_walls", ("side_pieces.bin", EDGE_FILE), verify_art_walls),
+    ("art_walls", ("side_pieces.bin", EDGE_FILE), verify_art_walls), ("own_walls", ("side_pieces.bin", EDGE_FILE), verify_own_walls),
     ("masonry", ("cave_shell.bin",), verify_masonry), ("way_in_words", ("mouth_seats.json", EDGE_FILE), verify_way_in_words),
     ("water_spikes", ("water_sheet.bin", "water.json"), verify_water_spikes))
 
