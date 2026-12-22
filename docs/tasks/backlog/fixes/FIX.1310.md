@@ -74,3 +74,7 @@ Tip 41785ea947: test_beside_a_busy_slot_another_starts_only_into_free_memory fai
 ## Note 2026-12-21
 
 REVIEW-4 hold fixed on fix/1310-slot-memory-1221b @ d231ce4975: a start refused for memory no slot run holds leaves the line; a package's own job ends with 75 after GODOT_SLOT_PACKAGE_MEM_WAIT (600 s). Unit tests pass; the gate, a repeat review and the laptop map run are not done.
+
+## The user's answer 2026-12-22
+
+Asked: on the laptop, keep 8 GB free for the game only while it runs, or always? The user: "2 only when play". So PLAYER_RESERVE_GB counts only while the player's game is running. The known cost was named to the user: a game started in the middle of a test can lag until that test ends. This replaces the adviser's 'always' (ADVICE.md).
