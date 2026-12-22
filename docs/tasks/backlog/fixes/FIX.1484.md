@@ -51,3 +51,7 @@ Implemented: MapWindow.building() (not settled, surround, horizon, hooks) read b
 Validation: reviews r1 (Opus high) FIX FIRST then LAND @ 7498fc826f, r2 (Opus xhigh, fresh) FIX FIRST then LAND @ 7498fc826f; quick.sh clean; merges clean onto origin/main, the proof copies and prep/afterbake-1222 @ 301cfbd98c. capture_console_smoke not yet run.
 Next action: the package gate runs capture_console_smoke and instance_cache_smoke by name; then the pinA/pinA2 pair.
 Blockers / unverified: the smoke's new steps have never run (no Godot during the memory shortage of 10:26).
+
+## Note 2026-12-22
+
+2026-12-22 23:45 coordinator: NOT on main. Merged into package h, then reverted out before it landed as efd2add370: capture_console_smoke '#discovery keeps the view and every character setting' red alone; first-parent bisect: first bad = merge of FIX.1474 (e95d44c037); 1478/1484/1493 build on it. The 'landed' line comes from old trailers and is wrong. Needs a new PLEASE LAND with new commits (Shader told).
