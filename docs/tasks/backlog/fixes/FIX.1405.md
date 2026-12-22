@@ -44,9 +44,9 @@ Read and run 2026-12-21: `stem_set("cliff south") & stem_set("ridge south") == {
 
 ## Handoff / resume
 
-Updated: 2026-12-21
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: refine and review, then fix
-Blockers / unverified: how many rooms lose a line today is not counted
+Updated: 2026-12-22
+Commit: branch fix/1405-card-same-side-1222
+Implemented: tools/room_notes.py says_same(): two items are one thing only when half the words match and at least one shared word is not a side; a side of an unnamed kind ("other north", "built east") is still covered by any drawn thing on that side. Test in tests/test_room_record.py (Notes).
+Validation: over all 29991 room records old and new room_entry differ in 126 rooms, 132 lines come back (all on Missing, none lost); thirty read, 29 are a different thing, one ("inn ruins south" beside "remains of a two-storey inn south") is the same inn, missed because stem_set() drops words of three letters.
+Next action: regenerate data/world/room_notes.json.gz with tools/room_record.py notes (needs data/world/room_records of the main checkout); no bake, no client twin.
+Blockers / unverified: the three-letter word gap is not part of this ticket.
