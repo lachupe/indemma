@@ -69,3 +69,7 @@ Blockers / unverified: <explicit, or none>
 - check: test_props_bake.py, test_props_sky_layer.py
 - source: reviewer's own transcript, Antigravity session 3e661500 (verdict PASS); it judged the diff of 9e300a2672, compared line by line on 2026-12-22
 - recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
+
+## Note 2026-12-22
+
+Reopened 2026-12-22: request camera in request c53e824b44415fe14dcfbf107497ad16 (<keep>/finds/remote/records), room 33, camera pose 150.75:-4.72:5.1:16.5:20.9, field of view 40. Picture missing: no passed picture of the whole room from this camera on or after the landing 9e300a2672d2 2026-12-19. The review of 2026-12-22 and its named check stand.
