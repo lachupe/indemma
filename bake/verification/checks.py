@@ -346,12 +346,12 @@ class Present(Judged):
 
 
 def asked_present(folder, absent, unwritten=(), exported=False, stage=RELEASE):
-    """The checks of `stage` on `folder` that need none of `absent` and `unwritten` (Present); True when all of them hold."""
+    """The checks of `stage` on `folder` that need none of `absent` and `unwritten` (Present); True when all of them hold, None when every one needs some."""
     pieces = Present(absent, unwritten, stage=stage)
     rows = verify_fine(folder, pieces=pieces, exported=exported)
     pieces.done()
     say("      verify of what is there: %d checks judged, %d not: %s" % (len(pieces.ran), len(pieces.reused), " ".join(pieces.reused)))
-    return all(row["ok"] for row in rows)
+    return all(row["ok"] for row in rows) if pieces.ran else None
 
 
 def verify_fine(folder, quiet=False, pieces=None, exported=False):

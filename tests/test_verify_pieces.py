@@ -61,7 +61,7 @@ class Folder(unittest.TestCase):
 
 
 class PresentOnly(Folder):
-    """A look-ahead's last verify, after a step crashed (BAKE.173): only a check that needs nothing of that step is judged."""
+    """A look-ahead's verify, after a step crashed (BAKE.173): only a check that needs nothing of that step is judged."""
 
     def judge(self, checks, unwritten=()):
         with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:

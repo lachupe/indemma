@@ -11,8 +11,8 @@ edges and the rooms, 7y (land), 7sy (sides), 7ky (caves), 8y (pieces: the ways, 
 --absent is a look-ahead's after a crash (bake/look_ahead.py): the files of DIR, and the piece kinds (--unwritten), that a crashed step never
 made. A check of STAGE that asks for one of them is named and not judged; no verdict is kept or read back and nothing is stamped.
 
-Exit 0 when every check holds, 1 when one fails. With --out, a pass stamps DIR as verified into OUT/verified.json (tools/store_check.py
-verified, its own process: the stamp's writer is no code of the verify)."""
+Exit 0 when every check holds, 1 when one fails, 3 (--absent) when none could be judged. With --out, a pass stamps DIR as
+verified into OUT/verified.json (tools/store_check.py verified, its own process: the stamp's writer is no code of the verify)."""
 from __future__ import annotations
 
 import os
@@ -55,7 +55,8 @@ def main(argv=None):
     if args.unwritten and args.absent is None:
         parser.error("--unwritten goes with --absent")
     if args.absent is not None:
-        return 0 if asked_present(args.folder, args.absent, args.unwritten, args.layout_exported, args.stage) else 1
+        held = asked_present(args.folder, args.absent, args.unwritten, args.layout_exported, args.stage)
+        return fault.NONE_JUDGED if held is None else 0 if held else 1
     if not verify(args.folder, args.layout_exported, args.stage):
         return 0 if args.stage not in (None, RELEASE) and fault.tell("the %s verify: its FAIL lines" % args.stage) else 1
     if args.out:

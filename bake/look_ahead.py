@@ -484,6 +484,10 @@ def inside(run):
                 found.add(tag, LEFT, note="it judges the world %s never made" % " ".join(missing))
                 continue
             log = log_of(tag)
+            if missing and status == fault.NONE_JUDGED:
+                lost.add(tag)
+                found.add(tag, LEFT, note="each of its checks needs what %s never made" % " ".join(missing))
+                continue
             words = _lines(log)
             lines = [line for line in words if line.startswith("FAIL: ")] if judge else fault.told(notes_of(run))
             judged = judge and bool(lines) and (bool(missing) or tag == known[-1] and not any(line.startswith("Traceback ") for line in words))

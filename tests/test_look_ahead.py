@@ -286,6 +286,13 @@ class InTheCopy(Red, unittest.TestCase):
         with open(os.path.join(self.run_folder(), look_ahead.LOGS, "stepe.log")) as handle:
             self.assertIn("asked --absent four.txt", handle.read())
 
+    def test_a_verify_that_can_judge_nothing_is_left_out_and_never_held(self):
+        judge = recipe.Code(entry=step_folders.VERIFY, reads=(("d", "four.txt"),))
+        with mock.patch.dict(self.scripts, {"e": "exit %d" % fault.NONE_JUDGED}):
+            found = self.inside(e=judge)
+        self.assertIn("[e] left out: each of its checks needs what d never made", found)
+        self.assertNotIn("[e] held", found)
+
     def test_a_step_done_before_is_named_as_not_run(self):
         real = step_folders.why_not
         with mock.patch.object(step_folders, "why_not", side_effect=lambda work, tag, *more, **named: "" if tag == "f" else real(work, tag, *more, **named)):
@@ -392,6 +399,8 @@ class Places(unittest.TestCase):
             for stage in verify.STAGES:
                 self.assertEqual(verify.main(["world", "--stage=" + stage, "--absent", "gone.json", "--unwritten", "drawn"]), 1)
                 self.assertEqual(asked.call_args.args, ("world", ["gone.json"], ["drawn"], False, stage))
+            asked.return_value = None
+            self.assertEqual(verify.main(["world", "--stage=caves", "--absent", "gone.json"]), fault.NONE_JUDGED)
 
     def extras(self, **result):
         from bake.side_pieces import side_pieces

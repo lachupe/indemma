@@ -2,7 +2,8 @@
 raises, at its place and in its words. In a look-ahead (bake/look_ahead.py, a throwaway copy of the store and the run folder) tell() writes
 the lines down and answers True: the caller goes on and writes its result, so that the steps after it can be looked at too.
 
-Only a judgement of a result that is whole belongs here. A missing input, a crash and a result nobody could go on from stay exceptions."""
+Only a judgement of a result that is whole belongs here. A missing input, a crash and a result nobody could go on from stay exceptions.
+NONE_JUDGED: the exit code of a verify whose every check needs what a crashed step never made."""
 from __future__ import annotations
 
 import json
@@ -10,6 +11,7 @@ import json
 from bake.shared import common
 
 ENV = "BAKE_LOOK_AHEAD"
+NONE_JUDGED = 3
 
 
 def notes():
