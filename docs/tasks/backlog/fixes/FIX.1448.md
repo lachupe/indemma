@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-22 (Big Stabilization)
+
+Its kept classes.json carries retired room keys, so a full run writes data/overlays/readings_skies.json without about 200 rooms' skies (found while planning FIX.1366, plans3/FIX.1366.md). Done when a run on today's readings changes nothing, or refuses and names the rooms it would drop.
