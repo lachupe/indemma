@@ -3571,6 +3571,7 @@
     "bake/shared/course_heights.py",
     "src/runtime/rooms/course_heights.gd",
     "bake/side_pieces/side_pieces.py",
+    "bake/side_pieces/side_rise.py",
     "bake/side_pieces/side_bodies.py",
     "bake/sockets/socket_fit.py:hedge_line",
     "src/runtime/rooms/room_borders.gd"
@@ -12391,6 +12392,67 @@
    ],
    "drawn_check": "tests/ceilings_smoke.gd (rounds on the real map as the game opens it: no ceiling hangs over a mouth, looking up from the floor always shows a ceiling, a read rise drawn under its cap)",
    "ticket": "FIX.1019",
+   "state": "settled"
+  },
+  {
+   "id": "side.closed_height",
+   "sees": "how high what closes a side without an exit stands: its top at eye height or more over the higher of its own foot and the room's floor, with no gap a body passes; where the land itself closes the side, an unbroken steep face of that height; a side mostly fallen away is measured from its foot (FIX.1350's drop)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/gap_rule.py:CLOSE_H",
+   "record": "data/world/side_pieces.bin (the pieces' height, cap and CLOSES_BIT)",
+   "readers": [
+    "bake/side_pieces/side_rise.py",
+    "bake/side_pieces/side_pieces.py",
+    "bake/side_pieces/side_sparse.py",
+    "bake/side_pieces/side_rim.py",
+    "bake/side_pieces/side_census.py",
+    "bake/side_pieces/side_takers.py",
+    "bake/tools/doors_census.py",
+    "bake/tools/place_walls_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_closed_sides_look.py"
+   ],
+   "drawn_check": "tests/side_draw_smoke.gd (check_closing_unhidden: every piece the bake marks as closing is drawn; the height itself is checked in the bake, not in the picture)",
+   "ticket": "FIX.375",
+   "state": "settled"
+  },
+  {
+   "id": "side.open_land_height",
+   "sees": "how high a side's course may stand on open land (every room of it field, road or brush, no drop): no piece over a set height above its own foot but trees, a forest's edge and rock faces; a drystone wall nobody named stays low with bramble closing the side behind it, a named one or one beside an exit stands a little higher; a fence keeps its own height (course.height) on every land; a foot far under the floor is raised by a set depth at most",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_rise.py:OPEN_MOST",
+   "record": "data/world/side_pieces.bin (the pieces' height and cap)",
+   "readers": [
+    "bake/side_pieces/side_pieces.py",
+    "bake/side_pieces/side_small.py",
+    "bake/side_pieces/side_stones.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_closed_sides_look.py"
+   ],
+   "drawn_check": "tests/side_draw_smoke.gd (check_closing_unhidden: every piece the bake marks as closing is drawn; the height itself is checked in the bake, not in the picture)",
+   "ticket": "FIX.375",
+   "state": "settled"
+  },
+  {
+   "id": "side.piece_depth",
+   "sees": "how thick a side piece is drawn across its side's line, as a share of its length: a fence's posts and rails, a ruined wall and ice by the table, a lintel and a limb a thickness of their own, every other piece as its model is",
+   "stage": "6 game",
+   "owner": "src/runtime/world/side_draw.gd:DEEPER",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/side_draw_smoke.gd"
+   ],
+   "drawn_check": "tests/side_draw_smoke.gd (check_fence_depth: a panel's drawn pose keeps the bake's length and height and is thicker across the line)",
+   "ticket": "FIX.375",
    "state": "settled"
   },
   {

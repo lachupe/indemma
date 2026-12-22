@@ -163,6 +163,8 @@ FALLBACKS = ("bramble", "boulder_field", "field_fence")
 GIVE_WAY = ("boulder_field", "bramble", "deadfall", "hedgerow", "field_fence", "fence", "scree", "crag", "drystone_wall", "broken_wall", "ruined_wall")
 HILL_FALLBACKS = ("steep_hillside",) + FALLBACKS
 LAND_BODIES = ("ridge", "escarpment")
+NAMED_LEAST = 5.0
+NAMED_GROWTH = ("bramble", "forest_edge", "deadfall", "ditch", "gully")
 FOOT_KINDS = {"ridge": {"scree": 2.0, "rockfall": 1.0, "crag": 1.0}, "escarpment": {"rockfall": 2.0, "boulder_field": 1.0, "scree": 1.0}}
 ROCK_WORDS = words.pattern(words.SHEER_ALT, r"rocks?|rocky|stones?|stony|crags?|boulders?|granite")
 CLOSURE_HINT = {"hedge": "hedgerow", "fence": "fence", "rock": "crag", "stone": "drystone_wall"}
@@ -893,7 +895,7 @@ def compose(world, edges):
             weights, why, avail, drop, plate = compose_closed(world, e, ctx)
             body = str(sides[e["key"]]["coarse"]).split(":")[0]
             if body in LAND_BODIES:
-                own = {k: v for k, v in weights.items() if k in FOOT_KINDS[body]} or dict(FOOT_KINDS[body])
+                own = {k: v for k, v in weights.items() if k in NAMED_GROWTH and why.get(k) == "words" and v >= NAMED_LEAST} or {k: v for k, v in weights.items() if k in FOOT_KINDS[body]} or dict(FOOT_KINDS[body])
             else:
                 own = {k: v for k, v in weights.items() if k not in SECONDARY_ONLY and (k not in BUILT + ("field_fence",) or why.get(k) == "words")} or {sm.fallbacks(world, faces_of(world, e), hill_edge(world, e), HILL_FALLBACKS, FALLBACKS)[0]: 1.0}
             sides[e["key"]]["fine"] = choose_fit(own, avail, drop, plate, e["key"], "own")[0]
