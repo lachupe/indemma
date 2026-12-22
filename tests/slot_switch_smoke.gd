@@ -28,15 +28,10 @@ func typed(line: String) -> void:
 	app.console.submit(line)
 
 func mark_at(place: int) -> String:
-	var entry: Dictionary = skills.entry_at(place)
-	if entry.is_empty():
-		return "empty"
-	var face: ActionButtons.Face = skills.faces[skills.place_named(str(entry["name"]))]
-	return face.mark
+	return skills.faces[place].mark if skills.faces.has(place) else "empty"
 
 func hint_at(place: int) -> String:
-	var face: ActionButtons.Face = skills.faces[skills.place_named(str(skills.entry_at(place)["name"]))]
-	return face.hint
+	return skills.faces[place].hint if skills.faces.has(place) else "empty"
 
 func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
@@ -61,14 +56,16 @@ func run() -> void:
 	var known := KnownSkills.new()
 	app.hud.add_child(known)
 	skills = app.hud.skill_buttons
-	for row: ActionButtons in [skills, app.hud.spell_buttons]:
+	for row: ActionButtons in [skills, app.hud.spell_buttons, app.hud.extra_buttons]:
 		row.bind(app.combat.targets, send, SessionGate.playing_when(playing))
 		row.bind_skills(known)
 	fight = app.hud.fight_keys()
-	fight.bind(app.hud.bindings, null, null, skills, app.hud.spell_buttons, app.combat.targets, SessionGate.playing_when(playing))
+	fight.bind(app.hud.bindings, null, null, skills, app.hud.spell_buttons, app.combat.targets, SessionGate.playing_when(playing), app.hud.extra_buttons)
 	await settle()
 	for place: int in range(skills.places):
 		skills.put(place, "")
+	for place: int in range(app.hud.extra_buttons.places):
+		app.hud.extra_buttons.put(place, "")
 	await settle()
 
 	forms()
@@ -76,6 +73,10 @@ func run() -> void:
 	await keys()
 	await exchanges()
 	await injection()
+	await the_commands_row()
+	await one_name_twice()
+	another_character()
+	await a_new_target()
 	await page()
 
 	app.queue_free()
@@ -199,6 +200,87 @@ func injection() -> void:
 	notes.clear()
 	engine.hear("an elf waves.")
 	check(str(skills.entry_at(0).get("name", "")) == "a;b=c" and not notes.is_empty(), "a skill named by a variable is refused: %s" % [notes])
+	typed("#unslot 1")
+	await settle()
+
+func the_commands_row() -> void:
+	var extras: ActionButtons = app.hud.extra_buttons
+	typed("#slot 13 Wave=wave")
+	typed("#slot 24 Bow=bow")
+	typed("#bind F11=#slot 13")
+	await settle()
+	for number: int in [13, 24]:
+		sent.clear()
+		typed("#slot %d" % number)
+		check(sent == ["wave" if number == 13 else "bow"] and notes.is_empty(), "#slot %d presses its cell: %s %s" % [number, sent, notes])
+	sent.clear()
+	await press("F11")
+	check(sent == ["wave"], "and so does a key bound to it: %s" % [sent])
+	check(extras.faces[0].hint == "F11", "which its cell shows: '%s'" % extras.faces[0].hint)
+	sent.clear()
+	typed("#slot 25")
+	check(sent.is_empty() and notes.size() == 1 and "1 to 24" in notes[0], "past the last cell the notice names the bound: %s" % [notes])
+	typed("#unslot 13")
+	typed("#unslot 24")
+	await settle()
+
+func one_name_twice() -> void:
+	typed("#slot 1 bandage=rest")
+	typed("#slot 2 bandage")
+	typed("#bind F12=rest")
+	typed("#bind 2=#slot 2")
+	await settle()
+	check(str(skills.entry_at(0).get("name", "")) == "bandage" and str(skills.entry_at(1).get("name", "")) == "bandage",
+		"a command and a skill of one name stand side by side: %s" % [skills.entries])
+	check(ActionButtons.is_command(skills.entry_at(0)) and not ActionButtons.is_command(skills.entry_at(1)), "each as what it is")
+	check(skills.buttons[0] != skills.buttons[1], "each with a button of its own: %s" % [skills.buttons])
+	check(skills.slots.get(0, 0) == 1 and skills.slots.get(1, 0) == 2, "and its own number: %s" % [skills.slots])
+	check(hint_at(0) == "F12" and hint_at(1) == "2", "and its own key: '%s' '%s'" % [hint_at(0), hint_at(1)])
+	sent.clear()
+	skills.buttons[0].pressed.emit()
+	check(sent == ["rest"], "a click on the command runs the command: %s" % [sent])
+	typed("#action >swap ^You swap.=#slot 1 bandage=#action !swap")
+	engine.hear("You swap.")
+	await settle()
+	check(mark_at(0) == "on" and mark_at(1).is_empty(), "an exchanged switch marks its own cell alone: '%s' '%s'" % [mark_at(0), mark_at(1)])
+	typed("#unaction swap")
+	typed("#slot 1 Rest=rest")
+	typed("#unslot 1")
+	typed("#unslot 2")
+	await settle()
+
+func another_character() -> void:
+	var vitals: CharVitals = app.combat.targets.vitals
+	var first: String = vitals.character
+	typed("#slot 1 Rest=rest")
+	typed("#action >draw ^You draw a bow.=#slot 1 Shoot=shoot orc")
+	engine.hear("You draw a bow.")
+	check(str(skills.entry_at(0).get("name", "")) == "Shoot", "the first character's cell is exchanged")
+	vitals.character = "Otherone"
+	skills.update()
+	check(not "Shoot" in JSON.stringify(skills.entries) and not skills.is_exchanged(0), "another character does not get the exchange: %s" % [skills.entries])
+	typed("#slot 1 Sit=sit")
+	check(str(skills.entry_at(0).get("name", "")) == "Sit" and not "Shoot" in JSON.stringify(skills.record(false)), "and saves its own cells without it")
+	vitals.character = first
+	skills.update()
+	check(str(skills.entry_at(0).get("name", "")) == "Shoot", "the first has it again: %s" % [skills.entry_at(0)])
+	var saved: String = JSON.stringify(skills.record(false))
+	check("Rest" in saved and not "Shoot" in saved and not "Sit" in saved, "over its own saved cell: %s" % saved)
+	typed("#slot 1 Rest=rest")
+	typed("#unslot 1")
+
+func a_new_target() -> void:
+	link.feed([["Room.Chars.Set", [{"id": 100, "name": "a guard", "type": "npc"}, {"id": 101, "name": "an orc", "type": "npc"}]]])
+	await settle()
+	var targets: TargetState = app.combat.targets
+	typed("#slot 1 Hit=kill $target")
+	for id: int in [100, 101, 100]:
+		targets.select(id, false)
+		var word: String = targets.target_word()
+		sent.clear()
+		skills.buttons[0].pressed.emit()
+		check(not word.is_empty() and sent == ["kill " + word], "a cell clicked right after the target changed names the new one, %s: %s" % [word, sent])
+	targets.select(-1)
 	typed("#unslot 1")
 	await settle()
 

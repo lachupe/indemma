@@ -90,7 +90,7 @@ func run() -> void:
 	engine = app.commands.engine
 	engine.said.connect(func(text: String, _bad: bool) -> void: said.append(text))
 	app.commands.places.names_of = names_of
-	for stage: Callable in [the_room, the_mob, the_item, from_a_rule, a_shipped_one, one_of_an_include, the_limits, the_numbers, the_import, the_end]:
+	for stage: Callable in [the_room, the_mob, the_item, from_a_rule, a_shipped_one, one_of_an_include, one_before_its_include, the_limits, the_numbers, the_import, the_end]:
 		await stage.call()
 		if failed:
 			break
@@ -261,6 +261,31 @@ func one_of_an_include() -> void:
 	check("stands over it" in "\n".join(said) and clicked("Chest") == ["close chest"], "one asked for under it is said to be hidden: %s" % [said])
 	typed("#unquick -core -room Chest")
 	check(not "Chest" in file_text(), "-core takes away the core file's alone, and leaves no line that does nothing")
+	app.commands.load_rules("")
+	app.commands.places.read()
+	await settle(2)
+
+func one_before_its_include() -> void:
+	var included: String = ConfigTree.own_include_path(ROOT, "late")
+	var own: String = ConfigTree.character_path(ROOT, "latecomer")
+	AtomicFile.write_text(included, "#quick -room mume:3 Chest=open chest\n")
+	AtomicFile.write_text(own, "#include core\n#quick -room mume:3 Chest=look chest\n#include late\n")
+	app.commands.load_rules("latecomer")
+	app.commands.places.read()
+	await enter("3")
+	check(clicked("Chest") == ["open chest"], "an include named after the file's own line wins over it: %s" % [quick.labels()])
+	typed("#quick -room Chest=close chest")
+	await settle(2)
+	check(clicked("Chest") == ["close chest"] and not "stands over it" in "\n".join(said), "a new one ends where it takes effect: %s" % [said])
+	var text: String = IoQueue.read_text(own)
+	check(text.count("#quick") == 1 and text.find("Chest=close chest") > text.find("#include late"), "after the include in the file: %s" % text)
+	app.commands.load_rules("latecomer")
+	app.commands.places.read()
+	await settle(2)
+	check(clicked("Chest") == ["close chest"], "and the file read again says the same: %s" % [quick.labels()])
+	typed("#unquick -room Chest")
+	await settle(2)
+	check(quick.labels().is_empty(), "#unquick switches it off over the include: %s" % IoQueue.read_text(own))
 	app.commands.load_rules("")
 	app.commands.places.read()
 	await settle(2)
