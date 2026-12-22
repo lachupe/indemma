@@ -655,8 +655,6 @@ static func cell_list(cell: Vector3i) -> Array:
 ## same moves of the hand and the rule in the same order, the same rivers under the same bridges and the same decks.
 ## The moves must come from the file (state "stored", none refused).
 ##
-## (The placement answers' own check is land_check().)
-##
 ## Both layouts stand under the file's ids (matched_rules()), so the two are compared as they are. One line a part that
 ## differs, and under it the spaces and the rooms that do (differing_lines()): the stored form's line and the rules'.
 func moves_check(next: Dictionary, laid: LayoutPipeline.LayoutResult) -> Array[String]:

@@ -209,9 +209,9 @@ a load reads it instead of finding again (`SpaceRules.for_load()`, `FoundLayer`)
   asks for a new run.
   It refuses during a merge: never hand-merge found.json, take
   either side and refresh.
-- **Order with the bake.** found refresh → world bake → step 8 (found land). found.json holds nothing that depends on the baked land
-  (no `placed`, no `layers.land`), so a bake never makes it stale. The land-dependent answers, each space's fit beside its
-  anchor, are kept in no file: every layout of the bake and of the found tool searches them for itself. A way's spots are the way records' (`ways.json.gz`, fact `way.vertical`), read alike by a
+- **Order with the bake.** found refresh → world bake → step 8 (the layout). found.json holds nothing that depends on the baked land
+  (no `placed`, no `layers.land`), so a bake never makes it stale. Each space's fit beside its
+  anchor reads no land and is handed to no layout: every layout of the bake and of the found tool searches it for itself (`fit_answers` in layout.var is a record). A way's spots are the way records' (`ways.json.gz`, fact `way.vertical`), read alike by a
   load, a relayout and the seat (`Storeys.resolve_vertical()`).
 - `tools/place_readings_land.sh --map=MAP [--refresh]` is the place-reading batch check; `--refresh` is the owner's step.
 

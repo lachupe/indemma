@@ -465,7 +465,7 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   list of layers that every layout of the bake reads (`bake/shared/overlay_defaults.py`) and puts `baked_layout`,
   `baked_ground`, `baked_room` and `baked_space` pieces, plus `overlay.var` with props merged in. (`tools/found.gd land`
   is retired.)
-- **Why**: a placement that depends on the land is a bake output, never an input of the next bake (BAKE.16).
+- **Why**: where a space stands beside its front room is searched in the layout, never an input of the next bake (BAKE.16); the search reads cells and claims, no land.
 - **Hard part**: the whole map is laid out after any change; `8s` has laid out the same map before (BAKE.119).
 - **Tickets**: FEAT.599 (the port), FEAT.586.
 
