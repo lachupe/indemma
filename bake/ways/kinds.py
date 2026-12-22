@@ -155,9 +155,8 @@ def derive(w, rid, direction):
     if entry and deck in ("", rid):
         gather(w, rid, direction, candidates)
     other = far_end(w, rid, direction)
-    if other:
-        if deck in ("", other):
-            gather(w, other, opposite, candidates)
+    if other and deck in ("", other):
+        gather(w, other, opposite, candidates)
     door = "DOOR" in flags
     result = {"door": door}
     if candidates:
