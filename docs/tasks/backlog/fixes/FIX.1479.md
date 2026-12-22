@@ -12,36 +12,26 @@ verification: {}
 # FIX.1479 — A landing package applies again the hand specs its branch already carries applied
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Orga (coordinator), 2026-12-22, for the 13:00 bake: 26 of the 27 changed hand specs are applied and committed on their branch already. Applying them again takes about two hours and can take fields out of the hand layer.
+Outcome: `land_package.sh --specs-applied=FILE` leaves the specs their owner states as applied out of the apply step; the preflight still checks each.
+Constraints: ADR 0323 (the merged tree's own script goes on).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: no registry fact (landing tool); the owner is phase_specs() in tools/land_package.sh.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The stated specs are not applied and are still checked; every other changed spec is applied as before.
+- steps.log names the file and the count.
+- An empty or missing file, or a name the package does not change, is refused before anything is applied, and before the merge where no branch touches the file.
+- A resume holds the list, also without the option.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+test_land_package.py, test_landing_queue.py
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 CET
+Commit: branch fix/specs-applied-1222
+Next action: review, then the 13:00 package, started from a checkout that holds this branch.
+Blockers / unverified: no real package run
