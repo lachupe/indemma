@@ -12,10 +12,10 @@ topic_plan: "self"
 fast_check: "tests/test_land_package.py: a clean merge with stale lists is regenerated, a resume merges main first"
 deep_check: "The next multi-branch package lands without a merge-artifact red"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1212-package-merge-1221@3b1afde87d"
 worktree: "mume3d-f1212"
-stage_note: "Handed over 2026-12-22 by Big Stabilization; reviews REVIEW-1..7.md in <storage>/topics/stabilize-1221"
+stage_note: "package fix1212a"
 assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1212", "branch": "fix/1212-package-merge-1221@3b1afde87d", "started": "2026-12-22T01:48:46Z"}
 ---
 
