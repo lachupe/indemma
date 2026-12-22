@@ -1,14 +1,14 @@
 ---
 id: "FIX.846"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "11974f0f3990 2026-12-18"
-stage: "shots"
-stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
+review: {"reviewer": "independent reviewer (not named)", "day": "2026-12-17", "sha": "11974f0f39", "verdict": "land", "check": ["attachment_teardown_smoke", "carried_light_smoke"], "source": "<storage>/ticket-analysis-1216/oldbugs-17-review.md", "landed": "11974f0f3990 2026-12-18", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.846 — A hand prop's settle handler outlives a freed figure (lambda capture freed)
@@ -54,3 +54,13 @@ Blockers / unverified: none.
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: 11974f0f39. That is the landed commit. Verdict: LAND. Original: <storage>/ticket-analysis-1216/oldbugs-17-review.md.
+
+## Independent review 2026-12-17 · 11974f0f39 · independent reviewer (not named)
+
+- reviewer: independent reviewer (not named)
+- day: 2026-12-17
+- sha: 11974f0f39
+- verdict: land
+- check: attachment_teardown_smoke, carried_light_smoke
+- source: <storage>/ticket-analysis-1216/oldbugs-17-review.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
