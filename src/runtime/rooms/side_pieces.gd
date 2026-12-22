@@ -572,7 +572,6 @@ func wall_face_depths(ways: BakedEdges, id: String, side: int, normal: Vector3) 
 	if key.is_empty() or not draws(key):
 		return Vector2(-1.0, -1.0)
 	var at: int = edge_index[key]
-	var doorway := Vector2(-1.0, -1.0)
 	var jamb := Vector2(-1.0, -1.0)
 	var wall := Vector2(-1.0, -1.0)
 	for tile_key: Vector4i in tiles_of_room(id):
@@ -582,7 +581,7 @@ func wall_face_depths(ways: BakedEdges, id: String, side: int, normal: Vector3) 
 			if data.decode_u32(offset + 17) != at:
 				continue
 			var role: String = roles[data[offset + 1] & ROLE_MASK]
-			if not role in ["kit_wall", "kit_lining", "kit_plain", "kit_door", "kit_mouth"]:
+			if not role in ["kit_wall", "kit_lining", "kit_plain"]:
 				continue
 			var mesh_name: String = meshes[data[offset]]
 			var facts: Variant = kit_meshes.get(mesh_name)
@@ -595,21 +594,12 @@ func wall_face_depths(ways: BakedEdges, id: String, side: int, normal: Vector3) 
 			var scale_z: float = float((facts as Dictionary)["flat"]) if (facts as Dictionary).has("flat") else float((facts as Dictionary).get("depth", 1.0))
 			if scale_z <= 0.0:
 				scale_z = 1.0
-			var front: float
-			var back: float
-			if role in ["kit_door", "kit_mouth"]:
-				front = box.size.z * 0.5 * scale_z
-				back = front
-			else:
-				front = maxf(0.0, -box.position.z * scale_z)
-				back = maxf(0.0, box.end.z * scale_z)
+			var front: float = maxf(0.0, -box.position.z * scale_z)
+			var back: float = maxf(0.0, box.end.z * scale_z)
 			var yaw: float = data.decode_u16(offset + 8) / 65535.0 * TAU
 			var align: float = Vector3(sin(yaw), 0.0, cos(yaw)).dot(normal)
 			var pair := Vector2(front, back) if align >= 0.0 else Vector2(back, front)
-			if role in ["kit_door", "kit_mouth"]:
-				doorway.x = maxf(doorway.x, pair.x)
-				doorway.y = maxf(doorway.y, pair.y)
-			elif "wall-half" in mesh_name or "wall_half" in mesh_name:
+			if "wall-half" in mesh_name or "wall_half" in mesh_name:
 				if align >= 0.0 or pair.x > 0.0:
 					jamb.x = maxf(jamb.x, pair.x)
 				if align < 0.0 or pair.y > 0.0:
@@ -619,8 +609,6 @@ func wall_face_depths(ways: BakedEdges, id: String, side: int, normal: Vector3) 
 					wall.x = maxf(wall.x, pair.x)
 				if align < 0.0 or pair.y > 0.0:
 					wall.y = maxf(wall.y, pair.y)
-	if doorway.x >= 0.0 or doorway.y >= 0.0:
-		return Vector2(maxf(doorway.x, 0.0), maxf(doorway.y, 0.0))
 	if jamb.x >= 0.0 or jamb.y >= 0.0 or wall.x >= 0.0 or wall.y >= 0.0:
 		return Vector2(jamb.x if jamb.x >= 0.0 else maxf(wall.x, 0.0), jamb.y if jamb.y >= 0.0 else maxf(wall.y, 0.0))
 	return Vector2(-1.0, -1.0)

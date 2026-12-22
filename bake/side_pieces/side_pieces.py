@@ -1765,7 +1765,7 @@ def flanks_of(keys, owners, recs, home):
     return None, False
 
 
-def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None):
+def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0.0, 0.0)):
     if not face.get("covered"):
         return None
     if str(face.get("room", "")) in shell_rooms:
@@ -1773,9 +1773,7 @@ def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None):
     if wall == "kit":
         faces = rec.get("faces") or {}
         kit = str((faces.get(f) or {}).get("kit") or next((str(x.get("kit")) for x in faces.values() if isinstance(x, dict) and x.get("kit")), ""))
-        reach = sk.reach_of(rec, key, f) if rec.get("doorway") else None
-        return {"of": "kit", "family": family or "worked", "kit": kit,
-                "reach": reach if reach is not None else [round(way_records.depth_of(wall, family) / 2.0, 3)] * 2}
+        return {"of": "kit", "family": family or "worked", "kit": kit, "reach": list(reach)}
     kind = wall.split(":", 1)[1] if wall.startswith("course:") else ""
     spec = SPEC.get(kind)
     if spec:
@@ -1783,6 +1781,17 @@ def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None):
         return {"of": "course", "kind": kind, "mesh": spec[0], "piece": float(spec[1]), "colour": "%06x" % spec[6],
                 "stones": course_stones(kind, width, top, key or str(face.get("room", "")), f)}
     return {"of": "leaf"}
+
+
+def kit_across(rec, key, g, direction):
+    """Where the kit wall of side record `rec` stands across the way for the face that looks `direction` over side `g`, all from side_kits.wall_span():
+    how deep the wall goes on past the side's line (`depth`), how far the doorway's piece, or the bare wall, stands into this face's room and into the
+    other (`reach`), how far into this room a leaf shut in it has its face (`near`, under 0 past the line) and the wall's whole depth (`through`)."""
+    span = sk.wall_span(rec, key)
+    out = pw.SIDES[direction]
+    f, o = ("a", "b") if out[0] * g.nx + out[1] * g.ny > 0 else ("b", "a")
+    reach, jambs = sk.reach_of(rec, key) or span, sk.jambs_of(rec, key) or span
+    return {"depth": span[o], "reach": [reach[f], reach[o]], "near": jambs[f], "through": span["a"] + span["b"]}
 
 
 COVER_ROLES = ("core", "hero", "cover")
@@ -1890,9 +1899,17 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
                 if flanks is not None and walls[f] not in ("land",) and not walls[f].startswith("model:"):
                     flanked[f] = flanks
                     framed = framed or own_frame
-        answers[key] = {"faces": {f: {"wall": walls[f], "depth": way_records.depth_of(walls[f], fams[f]),
+        stands = {}
+        for f in faces:
+            rec, g = recs.get(own[f] or "") or {}, ((home.get(own[f] or "") or {}).get("geos") or {}).get(own[f])
+            if walls[f] == "kit" and rec.get("blocker") == sk.KIT and g is not None:
+                stands[f] = kit_across(rec, own[f], g, faces[f]["dir"])
+            else:
+                depth = way_records.depth_of(walls[f], fams[f])
+                stands[f] = {"depth": depth, "reach": [depth / 2.0] * 2, "through": depth}
+        answers[key] = {"faces": {f: {"wall": walls[f], "depth": stands[f]["depth"], **({"near": stands[f]["near"]} if "near" in stands[f] else {}),
                                       "cover": cover_of(faces[f], f, walls[f], fams[f], recs.get(own[f] or "") or {}, shell_rooms, own[f] or "",
-                                                        max(flanked[f]) if flanked.get(f) else None)} for f in faces},
+                                                        max(flanked[f]) if flanked.get(f) else None, stands[f]["reach"])} for f in faces},
                         "hinge": hinge}
         for f, flanks in flanked.items():
             answers[key]["faces"][f]["flanks"] = flanks
@@ -1902,7 +1919,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             if got:
                 answers[key]["faces"][f]["model"] = got
         if not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")):
-            cut = cut_of(row, entrances, pieces, max(a["depth"] for a in answers[key]["faces"].values()), gate_cuts)
+            cut = cut_of(row, entrances, pieces, max(a["through"] for a in stands.values()), gate_cuts)
             if cut:
                 answers[key]["opening"] = cut
     return answers, unseated, unlaid

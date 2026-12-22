@@ -709,7 +709,7 @@
   },
   {
    "id": "side_pieces.kit_batches",
-   "sees": "every kit piece's drawn transform (Basis(UP, yaw) times its scale, at its tile-local place), grouped within a tile by edge, mesh and tint, before discovery and shell exclusions; the game draws kit pieces with these poses only and computes none",
+   "sees": "every kit piece's drawn transform (Basis(UP, yaw) times its scale, at its tile-local place; its scale across is the laid piece's own, Piece.deep, shrunk with a small room's side, FIX.1194), grouped within a tile by edge, mesh and tint, before discovery and shell exclusions; the game draws kit pieces with these poses only and computes none",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/kit_batches.py:assemble",
    "record": "data/world/side_pieces.bin#KTB1",
@@ -724,7 +724,7 @@
     "tests/test_side_keys.py",
     "tests/side_draw_smoke.gd"
    ],
-   "drawn_check": "tests/test_kit_batches.py checks baked poses against Godot's Basis(UP, yaw) for turned pieces with and without model depth; tests/side_draw_smoke.gd draws turned pieces with exactly their baked poses, also for a partly hidden batch",
+   "drawn_check": "tests/test_kit_batches.py checks baked poses against Godot's Basis(UP, yaw) for turned pieces, each at its own depth; tests/test_side_small.py shrinks a module alike along, up and across; tests/side_draw_smoke.gd draws turned pieces with exactly their baked poses, also for a partly hidden batch",
    "ticket": "PERF.105",
    "state": "settled"
   },
@@ -2597,7 +2597,7 @@
    "sees": "what stands on each face of a way beside its window (a kit wall, a course of a kind, a model's doorway, the land, or nothing), the window's depth in it, and the one face a leaf hangs on (its seat: a model's face, the face of an in-place miniature's room, the one face that closes, the door's word, face a)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_pieces.py:face_walls",
-   "record": "data/world/ways.json.gz#sides (faces.*.wall, faces.*.window.depth, faces.*.flanks (the course's top either side of a leaf's window), leaf.hinge, and frame kind posts where no course flanks a built leaf, ADR 0297; written by bake/ways/way_records.py:set_walls, after the side stage)",
+   "record": "data/world/ways.json.gz#sides (faces.*.wall, faces.*.window.depth, in a kit wall faces.*.window.near (fact side.wall_span), faces.*.flanks (the course's top either side of a leaf's window), leaf.hinge, and frame kind posts where no course flanks a built leaf, ADR 0297; written by bake/ways/way_records.py:set_walls, after the side stage)",
    "readers": [
     "src/shared/map/way_records.gd:sides",
     "src/runtime/rooms/way_object.gd",
@@ -2744,10 +2744,10 @@
   },
   {
    "id": "doorway.reach",
-   "sees": "how far the doorway piece the side stage laid in a kit way stands into each face's room (its near and far depth from the side line, after side_kits.doorway_fit()'s shift onto the line and squeeze of a piece deeper than its kit's wall (fact side.doorway_depth)): how deep an unfound secret's kit cover may stand, so that it never stands out of the doorway into a room",
+   "sees": "how far the doorway piece the side stage laid in a kit way stands into each face's room (its near and far depth from the side line, as side_kits.fit_of() stands it in the wall beside it (facts side.wall_span, side.doorway_depth)): how deep an unfound secret's kit cover may stand, so that it never stands out of the doorway into a room",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_kits.py:reach_of",
-   "record": "data/world/ways.json.gz#sides (faces.*.cover.reach [near, far] of a kit cover, written by bake/side_pieces/side_pieces.py:cover_of from the laid piece's model box, its header depth scale (side_kits.table()) and its shift (side_kits.doorway_fit()); the window's half depth where no doorway piece is laid)",
+   "record": "data/world/ways.json.gz#sides (faces.*.cover.reach [near, far] of a kit cover, written by bake/side_pieces/side_pieces.py:cover_of from kit_across(): the laid piece's box, or the wall's span where no doorway piece is laid)",
    "readers": [
     "bake/ways/way_records.py:set_walls",
     "src/runtime/rooms/way_object.gd"
@@ -2767,7 +2767,7 @@
    "guards": [
     "tests/test_face_cover.py"
    ],
-   "drawn_check": "tests/test_face_cover.py test_a_kit_cover_reaches_as_far_as_the_laid_doorway_piece_on_its_own_side (near and far equal the laid piece's extent on each side times its header depth scale, chosen face either way, on centred and off-centre doorway files); bake/ways/way_records.py set_walls() refuses a reach that is not two depths >= 0; tests/way_object_smoke.gd: a kit cover lies within [-reach, 0]",
+   "drawn_check": "tests/test_face_cover.py TheWallAcrossTheWay (each face reads the wall and the piece from its own side); bake/ways/way_records.py set_walls() refuses a reach that is not two depths >= 0; tests/way_object_smoke.gd: a kit cover lies within [-reach, 0]",
    "ticket": "FIX.1199",
    "state": "settled"
   },
@@ -10228,14 +10228,16 @@
    "state": "open"
   },
   {
-   "id": "side.doorway_depth",
-   "sees": "how deep a kit doorway's piece (a gate, an open archway, a rock mouth) stands across its side and where: as modelled where its model's box lies within the span of the wall it stands in (FACE_DEPTH of the wall's depth each side of the line; the wall of the kit, pack or look that lays the piece, side_kits.doorway_walls(), never one guessed from its folder or name), else its box's middle moved onto the side's line and squeezed to the wall's whole depth only where it is still deeper (an off-centre model fitted by its whole span, never crushed by its larger reach); a look's built gate keeps depth 1.0. FIX.94: the elven gate (1.4 deep) stood 0.2 proud of the 1.0 wall at Inside the Grey Havens 1607, its jambs crossing the half walls; the troll gate (wholly on one side) and the dwarven ruined gate stand centred on the line",
-   "stage": "bake: side pieces",
-   "owner": "bake/side_pieces/side_kits.py:doorway_fit",
-   "record": "data/world/side_pieces.bin (header kits meshes, depth: the scale; the kit_door/kit_mouth piece's x, y: the shift, laid by side_kits.way_piece())",
+   "id": "side.wall_span",
+   "sees": "how far the one wall beside a way through a kit side stands into each of the two rooms from the side's line: the owner face's module at the depth it is laid at, the other face's lining, nothing where rock stands behind it. The doorway's piece, the leaf in it, an unfound secret's cover and the way's window all stand in this span (FIX.1195)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_kits.py:wall_span",
+   "record": "data/world/ways.json.gz#sides (faces.*.window.depth: the wall past the line; faces.*.window.near: how far into the room a leaf in it stands, side_kits.jambs_of(); faces.*.cover.reach)",
    "readers": [
-    "bake/side_pieces/kit_batches.py",
-    "bake/side_pieces/side_kits.py"
+    "bake/side_pieces/side_kits.py:fit_of",
+    "bake/side_pieces/side_pieces.py:kit_across",
+    "src/runtime/rooms/way_object.gd",
+    "src/runtime/rooms/way_looks/way_looks.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -10243,8 +10245,40 @@
     "tests/test_side_kits.py",
     "tests/test_face_cover.py"
    ],
-   "drawn_check": "tests/test_side_kits.py DoorwayDepth.test_every_kit_doorway_piece_stands_within_its_wall (every laid doorway model, measured from its .glb, as table() and doorway_fit() lay it in its layer's wall), test_the_laid_piece_stands_on_the_line_on_either_face (the laid piece's pose) and DoorwayWallIsItsLayers (a ruined kit's doorway in a folder with no wall)",
-   "ticket": "FIX.94",
+   "drawn_check": "tests/test_side_kits.py LaidDoorway measures the laid walls and linings; tests/way_object_smoke.gd check_leaf_by_the_jamb()",
+   "ticket": "FIX.1195",
+   "state": "settled"
+  },
+  {
+   "id": "side.doorway_depth",
+   "sees": "how deep a kit doorway's piece (a gate, an open archway, a rock mouth) stands across its side and where: its middle on the middle of the one wall laid beside it, as deep as that wall where the model is deeper, so it stands past neither face (FIX.1195, FIX.1221). The wall is the owner face's module and the other face's lining (side_kits.wall_span()), read for each piece laid, so one file two kits lay fits each kit's wall. A blind arch, an ornament on a whole wall, stands out of the far face as deep as the owner's module",
+   "stage": "bake: side pieces",
+   "owner": "bake/side_pieces/side_kits.py:doorway_fit",
+   "record": "data/world/side_pieces.bin (the KTB1 pose of the kit_door/kit_mouth piece: its scale and place across, laid by side_kits.way_piece())",
+   "readers": [
+    "bake/side_pieces/side_kits.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bdoorway_(walls|piece)\\b|\"kit_(door|mouth)\"[^\\n]*size\\.z",
+     "paths": [
+      "bake/side_pieces/*.py",
+      "src/runtime/rooms/side_pieces.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1221: the doorway file's one wall by the first kit's name, and the game's own half depth of a doorway about the side line, deleted",
+     "sample": [
+      "def doorway_walls():"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_side_kits.py"
+   ],
+   "drawn_check": "tests/test_side_kits.py LaidDoorway (every laid doorway's middle is the middle of the walls beside it, within 0.05, and past neither face) and DoorwayInItsWall (one file in two kits' walls, a wall with rock behind it, a blind arch)",
+   "ticket": "FIX.94, FIX.1195, FIX.1221",
    "state": "settled"
   },
   {
