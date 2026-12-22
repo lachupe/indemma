@@ -498,7 +498,8 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
 
 `Inventory` (I, Character › Inventory, the Inventory system button) owns the window; `InventoryWindow` draws the
 Equipment doll left, the carried items and each container right, and the Room drawer (ground and people) beside
-them. A drag becomes the MUME command it means: onto a slot `wear`/`wield`/`hold`, off one `remove`, into a
+them. Under the carried items the ground takes a third of the height until the player moves the divider; that place is
+kept in `user://inventory_ui.cfg`. A drag becomes the MUME command it means: onto a slot `wear`/`wield`/`hold`, off one `remove`, into a
 container `put`, out of one `get`, onto the drop area `drop`; a drag of a two-mode weapon onto both Hands is
 `wield X 2`. `InventoryModel` keeps the state: `MMapper.Char` listings (`src/runtime/session/char_items.gd`) replace it
 whole. `inventory_operations.gd` serializes moves and advances them only on bridge outcomes. Nothing is forbidden in
