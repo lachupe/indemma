@@ -294,8 +294,6 @@ func plan_ahead() -> void:
 	_to_look.append_array(_gates.filter(func(id: String) -> bool: return id in _line))
 	_to_look.append_array(viewpoints())
 	_to_look.append_array(_gates)
-	resting_pool.trim_resting()
-	window.reserve_rooms()
 
 func look_ahead(until: int) -> void:
 	if _to_look.is_empty():
@@ -326,6 +324,12 @@ func plan_reads() -> void:
 			break
 		if not near.has(id) and not stands(id):
 			_reads.append(id)
+	resting_pool.trim_resting()
+	resting_pool.sort_spare()
+	window.reserve_rooms()
+
+func near_known() -> bool:
+	return _to_look.is_empty()
 
 func want_near(rooms: Array) -> void:
 	for id: String in rooms:
@@ -342,6 +346,8 @@ func wants_ahead(id: String) -> bool:
 	return near.has(id) and window.catalogue.drawn(id) and not wanted.has(id) and not stands(id)
 
 func build_next_ahead() -> bool:
+	if resting_pool.full() and not near_known():
+		return false
 	while _ahead_at < ahead.size():
 		var id: String = ahead[_ahead_at]
 		_ahead_at += 1
@@ -356,7 +362,7 @@ func build_ahead(id: String) -> bool:
 	var frame: StringName = layout.frame_of(id)
 	var storey: int = window.key_storey(id)
 	if frame == window.active_frame and storey == window.drawn_storey:
-		if resting_pool.resting.size() >= resting_pool.resting_most() and not resting_pool.retire_lingering():
+		if resting_pool.full() and not resting_pool.retire_lingering():
 			_ahead_passed = true
 			return false
 		window.ladder.build_ahead(id, frame, rest_ahead)

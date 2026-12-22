@@ -364,6 +364,7 @@ func walk() -> void:
 		"each leg typed ahead was the window's line (%d of 2), and is walked off" % lined)
 	check(in_step_frames == 0, "no room is built in a step's frame (%d in %d steps; %d built between them)" % [in_step_frames, steps, built() - built0])
 	check(stood == steps, "the room stepped into stood before every step (%d of %d, not %s)" % [stood, steps, not_built])
+	failed = failed or stood != steps
 	check(switched >= 1, "the walk went into another frame (%d switches)" % switched)
 	check_clock(times[times.size() / 2] < STEP_MS and times[0] < STEP_FASTEST_MS,
 		"the step's own time: median %.1f ms (under %.0f), fastest %.1f (under %.0f), slowest %.1f" % [times[times.size() / 2], STEP_MS, times[0],
@@ -612,10 +613,12 @@ func budget() -> void:
 		window.reach_preload.reach.steps, window.reach_preload.reach.rooms.size(), steps, rooms])
 	check(drawn, "and takes nothing that is drawn: %d of %d rooms" % [window.views.size(), window.desired.size()])
 	check(window.resting_pool.resting.size() <= window.resting_pool.resting_most(), "the rooms at rest are within what it gives: %d of %d" % [window.resting_pool.resting.size(), window.resting_pool.resting_most()])
-	var missing: int = 0
-	for id: String in window.reach_preload.near_steps():
-		missing += int(not stands(id))
-	check(missing == 0, "the rooms of the near steps are still built (%d missing)" % missing)
+	var missing: Array[String] = near_missing()
+	var others: int = 0
+	for id: String in window.resting_pool.resting:
+		others += int(not window.reach_preload.near.has(id))
+	check(missing.is_empty() or others == 0, "no room rests that no near step shows while one a near step shows is missing (%d missing, %d others)" % [
+		missing.size(), others])
 	window.reach_preload._reach_low = true
 	window.reach_preload.replan_reach()
 	for index: int in range(8):

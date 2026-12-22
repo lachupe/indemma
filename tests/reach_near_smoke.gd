@@ -9,6 +9,7 @@ const FRAMES_A_SECOND: int = 60
 const WALK_FRAMES: int = 15
 const RUN_FRAMES: int = 7
 const SETTLE_SECONDS: float = 300.0
+const LOAD_QUIET: float = 4.0
 
 var failed: bool = false
 var app: MapExplorer
@@ -172,4 +173,7 @@ func walk(what: String, start: String, route: Array[String], frames: int, typed:
 			await process_frame
 	window.hint_line([])
 	print("COUNT %s: %d rooms not ready in %d steps, by step %s" % [what, total, route.size(), missing])
+	var load: float = machine_load()
+	if whole and frames == WALK_FRAMES and load >= 0.0 and load <= LOAD_QUIET:
+		check(total == 0, "%s: every room a step shows stood before it (%d not)" % [what, total])
 	check(stood == route.size(), "%s: the room stepped into stood before every step (%d of %d)" % [what, stood, route.size()])

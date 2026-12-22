@@ -19,6 +19,7 @@ func unlink() -> void:
 
 var resting: Dictionary[String, MapRoomView] = {}
 const RESTING_MOST: int = 64
+var _spare: Array[String] = []
 var _resting_for: Array = []
 var _resting_revision: int = 0
 
@@ -27,13 +28,32 @@ var _soil_for: Array = []
 const SOIL_NEAR_MOST: int = 4096
 
 func retire_lingering() -> bool:
-	var reached: Dictionary[String, int] = reach_preload.reach.depth
-	for id: String in resting:
-		if not reached.has(id) and not reach_preload.wanted.has(id) and not reach_preload.entry_room(id):
-			window.retire(resting[id])
-			resting.erase(id)
+	while not _spare.is_empty():
+		var id: String = _spare.pop_back()
+		if may_go(id):
+			let_go(id)
 			return true
 	return false
+
+func full() -> bool:
+	return resting.size() >= resting_most()
+
+func may_go(id: String) -> bool:
+	return resting.has(id) and not reach_preload.near.has(id) and not reach_preload.wanted.has(id) and not reach_preload.entry_room(id)
+
+func let_go(id: String) -> void:
+	window.retire(resting[id])
+	resting.erase(id)
+
+func sort_spare() -> void:
+	_spare.clear()
+	for id: String in reach_preload.reach.rooms:
+		if may_go(id):
+			_spare.append(id)
+	var reached: Dictionary[String, int] = reach_preload.reach.depth
+	for id: String in resting:
+		if not reached.has(id) and may_go(id):
+			_spare.append(id)
 
 func kept_view(id: String) -> MapRoomView:
 	if resting.has(id):
@@ -171,23 +191,19 @@ func resting_most() -> int:
 
 func trim_resting() -> void:
 	var most: int = resting_most()
-	if resting.size() <= most:
+	if resting.size() <= most or not reach_preload.near_known():
 		return
+	sort_spare()
 	var low: int = int(most * FrameCache.LOW_SHARE)
 	var reached: Dictionary[String, int] = reach_preload.reach.depth
-	for id: String in resting.keys():
-		if resting.size() <= low:
-			return
-		if not reached.has(id) and not reach_preload.wanted.has(id):
-			window.retire(resting[id])
-			resting.erase(id)
-	for index: int in range(reach_preload.reach.rooms.size() - 1, -1, -1):
-		if resting.size() <= most:
-			return
-		var id: String = reach_preload.reach.rooms[index]
+	while not _spare.is_empty() and resting.size() > (most if reached.has(_spare[-1]) else low):
+		let_go(_spare.pop_back())
+	var last: Array[String] = []
+	last.assign(reach_preload.near.keys())
+	while resting.size() > most and not last.is_empty():
+		var id: String = last.pop_back()
 		if resting.has(id) and not reach_preload.wanted.has(id):
-			window.retire(resting[id])
-			resting.erase(id)
+			let_go(id)
 
 func stash(state: FrameState) -> void:
 	state.resting = resting
