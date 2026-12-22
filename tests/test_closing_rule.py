@@ -313,7 +313,7 @@ class Closing(unittest.TestCase):
         git(self.root, "checkout", "-q", "fix")
         git(self.root, "merge", "-q", "--no-edit", "main")
         self.review(sha=judged)
-        (self.root / "docs/guide.md").write_text("The door opens.\n")
+        (self.root / "GUIDE.md").write_text("The door opens.\n")
         self.commit("Say how it opens\n\nFixes: FIX.1")
         git(self.root, "checkout", "-q", "main")
         git(self.root, "merge", "-q", "--no-edit", "fix")
@@ -373,7 +373,7 @@ class Closing(unittest.TestCase):
                     base = git(self.root, "rev-parse", "HEAD")
                     fixed = self.work(ident)
                     self.review(ident, sha=fixed)
-                    (self.root / ("src/late.gd" if late == "code" else "docs/late.md")).write_text(ident)
+                    (self.root / ("late.gd" if late == "code" else "LATE.md")).write_text(ident)
                     tip = self.commit("one more")
                     if where == "remote":
                         git(self.root, "update-ref", f"refs/remotes/origin/fix/{ident}", tip)

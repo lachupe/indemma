@@ -617,7 +617,7 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
         if record.get("stage") != "user" and (planned or kind == "pass"):
             brief = next((t for t in index["tickets"] if t.get("id") == ident), {})
             head = index.get("head")
-            if (planned and (record.get("stage") != "shots" or not routes.pictured(record, path.read_text()))
+            if ((planned and (record.get("stage") != "shots" or not routes.pictured(record, path.read_text())))
                     or not record.get("landed")
                     or (only is None and (not head or brief.get("landed") != record.get("landed")
                         or task_index.is_ancestor(root, record["landed"].split()[0], head) is False))
