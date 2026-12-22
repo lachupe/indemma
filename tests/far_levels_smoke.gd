@@ -34,6 +34,7 @@ func run() -> void:
 	check_authored_levels()
 	check_light_kit()
 	check_level_pixels()
+	check_change_in_play()
 	if checked == 0:
 		skip("no kit or prop model installed")
 		return
@@ -73,6 +74,8 @@ func check_authored_levels() -> void:
 			"%s: carries its LODs (at least two levels a surface) and its coarsest level is at most 300 triangles (%d)" % [piece, triangles])
 
 func check_light_kit() -> void:
+	if not NatureKit.available():
+		return
 	var before: Variant = ProjectSettings.get_setting(GraphicsWords.KIT_SETTING, null)
 	ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, "light")
 	for given: Variant in ImportedPieces.names():
@@ -84,7 +87,9 @@ func check_light_kit() -> void:
 		if levels.is_empty():
 			check_stand_in(piece, "without own levels")
 			continue
-		if levels.all(func(path: String) -> bool: return ResourceLoader.exists(path)):
+		var installed: bool = levels.all(func(path: String) -> bool: return ResourceLoader.exists(path))
+		check(installed, "%s: its level files are installed (tools/store.sh pull)" % piece)
+		if installed:
 			check(NatureMeshes.model_path(piece) == NatureKit.path_of(piece, false), "%s: with own levels the light kit draws its own model" % piece)
 			check_light_tree(piece, own, levels)
 			check(NatureMeshes.from_scene(KitLoad.scene(str(own["path"])), NatureMeshes.making_entry(piece), {levels[0]: null}) == null,
@@ -135,6 +140,30 @@ func check_bush(word: String, piece: String) -> void:
 		check(absf(pixels - sizes[index]) < sizes[index] * 0.02, "small props %s: the drawn %s changes at %.1f px on the screen, not %.1f"
 			% [word, piece, sizes[index], pixels])
 
+func check_change_in_play() -> void:
+	var before: Variant = ProjectSettings.get_setting(props, null)
+	ProjectSettings.set_setting(props, "normal")
+	var window := MapWindow.new()
+	window.follow_build()
+	var covers: Array[Node] = []
+	for child: Node in window.get_children():
+		if child is WindowHook and str(child.get("layer")) in ["cover", "grass"]:
+			covers.append(child)
+	check(covers.size() == 2, "the window has its two layers of ground cover (%d)" % covers.size())
+	var old := ArrayMesh.new()
+	window.plans.kit["mesh|bush"] = old
+	for cover: Node in covers:
+		(cover.get("_meshes") as Dictionary)["model|bush"] = old
+	window.follow_build()
+	check(window.plans.kit.size() == 1, "with nothing changed the kept meshes stay")
+	ProjectSettings.set_setting(props, "near")
+	window.follow_build()
+	check(window.plans.kit.is_empty(), "a change of Small props drops the bands' kept meshes, made for the old level sizes")
+	for cover: Node in covers:
+		check((cover.get("_meshes") as Dictionary).is_empty(), "and the ground cover's (%s)" % cover.get("layer"))
+	window.free()
+	ProjectSettings.set_setting(props, before)
+
 func check_sizes(word: String, sizes: Array[float]) -> void:
 	var keys: Array[float] = NatureMeshes.lod_keys(12.0, sizes.size(), sizes)
 	for index: int in range(sizes.size()):
@@ -163,6 +192,11 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 		var kept: Dictionary = (made.get_meta(GpuReadback.WHOLE) as Array)[surface]
 		var keys: Array = kept.keys()
 		keys.sort()
+		check(keys.size() == levels.size() - 1, "%s: every further level is there and no other (%d of %d)" % [piece, keys.size(), levels.size() - 1])
+		for index: int in range(mini(keys.size(), NatureMeshes.PIXELS_FROM_MIDDLE.size())):
+			var pixels: float = DrawReach.lod_pixels() * NatureKit.height_of(piece, true) / float(keys[index])
+			check(absf(pixels - NatureMeshes.PIXELS_FROM_MIDDLE[index]) < pixels * 0.02, "%s: the made tree changes at %.0f px of its placed height, not %.1f"
+				% [piece, NatureMeshes.PIXELS_FROM_MIDDLE[index], pixels])
 		coarse += (kept[keys[-1]] as PackedInt32Array).size() / 3
 		check(materials.has(made.surface_get_material(surface)), "%s: the light kit's levels wear the full model's material" % piece)
 	var placed: float = NatureKit.height_of(piece, true)
