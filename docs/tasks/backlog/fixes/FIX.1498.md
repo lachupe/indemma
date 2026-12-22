@@ -34,7 +34,7 @@ Fact and owner: none new; `wants_build()` in `src/runtime/world/map_window.gd` d
 
 ## Decisions and evidence
 
-Both runs on the test machine, one failed check of 22 in each, the rooms differ from run to run:
+Both runs on the test machine, one failed check of 22 in each, the rooms differ between the two commits (one run each):
 - 9c78b588ca (main 4d94045b67 and one deleted Python script): 104170, 117896, 117897, 117908, 117226, 117141.
 - 9bb3d5e71c (2026-12-21, before FEAT.718): 117562, 117573, 117575, 118012, 117159, 117160. So the fault is older than the shared route finder.
 Logs: `<storage>/tmp/manual/mume3d-fix718/FIX.718/indemma-gate-3065321` and `<storage>/tmp/manual/mume3d-fix718-base/general/indemma-gate-421479`.
