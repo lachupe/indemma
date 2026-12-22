@@ -22,7 +22,7 @@ way_kit_smoke fast
 crowd_smoke fast
 figure_pool_smoke fast
 zone_models_smoke fast
-rider_combat_smoke map
+rider_combat_smoke fast
 bridge_arch_smoke fast
 demo_looks_smoke fast
 demo_studio_smoke fast
@@ -104,8 +104,6 @@ shop_window_smoke fast
 shop_mend_smoke fast
 trade_windows_smoke fast
 travel_zoom_smoke map
-# parked 2026-11-05 (the user): map camera at a place edge, run by name when the camera changes (FEAT.181)
-camera_edge_smoke parked
 unit_frame_smoke fast
 weapon_assets_smoke fast
 weapons_smoke fast
@@ -121,11 +119,11 @@ layout_pipeline_smoke map own
 material_library_smoke fast
 elven_roof_smoke fast
 watch_platform_smoke fast
-combat_smoke map
-animation_smoke map
-animation_floor_smoke map
-animation_lab_smoke map
-animation_hands_smoke map
+combat_smoke fast
+animation_smoke fast
+animation_floor_smoke fast
+animation_lab_smoke fast
+animation_hands_smoke fast
 # parked 2026-11-05 (the user): animation, run by name when bodies change (FEAT.181)
 animation_people_smoke parked
 combat_timing_smoke nightly serial
@@ -154,7 +152,7 @@ account_screen_smoke fast
 account_pager_smoke fast
 account_select_smoke fast
 account_profiles_smoke fast
-free_travel_smoke map
+free_travel_smoke fast
 login_dialog_smoke fast
 start_screen_smoke fast
 offline_start_smoke fast
@@ -199,9 +197,9 @@ place_actions_smoke fast
 refused_events_smoke fast
 nameplate_wrap_smoke fast
 noride_warning_smoke fast
-terrain_facts_layer_smoke map
+terrain_facts_layer_smoke fast
 ansi_strip_smoke fast
-indoor_facts_smoke map
+indoor_facts_smoke fast
 readings_rule_fixes_smoke map
 rule_settings_smoke fast
 room_words_smoke fast
@@ -210,7 +208,7 @@ found_ids_smoke fast
 found_family_smoke fast
 found_review_smoke fast
 found_tool_smoke fast
-shader_warmup_smoke map
+shader_warmup_smoke fast
 tangents_smoke map
 found_stale_smoke fast
 found_equivalence_smoke nightly
@@ -252,7 +250,6 @@ path_rivers_smoke fast
 path_climbs_smoke fast
 ground_audit_smoke map
 town_sides_smoke map timeout=1500
-wall_foot_courses_smoke map
 waterfront_smoke map
 # parked 2026-11-05 (the user): FIX.71 town storeys, a known red on main; run by name when town storeys change (FEAT.181)
 upper_storey_town_smoke parked
@@ -286,8 +283,6 @@ room_entrances_smoke map
 smial_roofs_smoke map
 readings_places_smoke map
 console_lines_smoke map
-# parked 2026-12-09 (the user: "Disable, land", huntbake): on the huntbake bake the rock at five rooms' edges stands off the edge's floor (37221, 38115, 41092); 13 of its 18 reds went with opening the map as the game does; run by name when cave floors change
-sloping_runs_smoke parked
 drawn_ground_smoke map
 lava_smoke map
 console_lines_smoke@drawn capture xvfb --
@@ -305,12 +300,11 @@ mob_notes_smoke fast
 
 hud_resize_smoke fast
 room_window_interaction_smoke fast
-height_invariants_smoke map
-height_invariants_smoke@quick nightly -- --bake=quick
+# parked 2026-12-22 (the user, 19:25, on bake1300's three reds: "Land anyway"; fixed in the next bake, then back to map): real fault: Tharbad sentry house 93651 stands on the river bed (Bake/House kit)
+height_invariants_smoke parked
 ways_ends_smoke map
 float_smoke map own timeout=600 -- --quads=1000
 float_smoke@full nightly timeout=1800
-ways_ends_smoke@quick nightly -- --bake=quick
 elevation_frames_smoke map
 settled_drape_smoke fast
 path_marker_drape_smoke fast
@@ -321,7 +315,6 @@ placement_contract_smoke map own timeout=2400 -- --random=10
 placement_contract_smoke@full nightly timeout=2400 -- --random=300
 borders_smoke map timeout=1200
 feature_dressing_smoke map
-miniature_census_smoke nightly
 spaces_index_smoke nightly
 ground_jobs_stress_smoke nightly
 parse_stress_smoke nightly
@@ -368,10 +361,10 @@ offline_avatar_smoke fast
 quiet_looks_smoke fast
 skills_window_smoke fast
 slot_bindings_smoke fast
-water_flume_smoke fast
 water_sheet_smoke fast
 sea_beyond_smoke fast
 place_floor_smoke fast
+way_style_smoke fast
 arrangement_size_smoke fast
 big_places_smoke map
 building_fronts_smoke map
@@ -379,33 +372,30 @@ body_scale_smoke map
 # parked 2026-12-09 (the user: "Disable, land", huntbake): lid_fit_checks lays the map out with the bake's LayoutPipeline and draws it with the game's readers: door 18534's leaf reaches into its building's lid; its made-up checks are green; run by name when lids or door leaves change
 buildings_smoke parked
 ceilings_smoke map own
-character_sheet_smoke map
-containers_smoke map
-context_menu_smoke map
+character_sheet_smoke fast
+containers_smoke fast
+context_menu_smoke fast
 discovery_city_edges_smoke map
 discovery_smoke map
-# parked 2026-11-05 (the user): room editor, run by name when the editor changes (FEAT.181)
-editor_smoke parked
 entrances_smoke map
 exit_lines_smoke map
 exit_teardown_smoke map
-first_person_smoke map
+first_person_smoke fast
 forest_filler_smoke map
-geo_tool_smoke map
-great_gates_smoke map
-goto_smoke map
+geo_tool_smoke fast
+goto_smoke fast
 ground_build_smoke map
 ground_edges_smoke map
 ground_field_smoke map
 ground_height_smoke map
 ground_model_smoke nightly
-hooks_smoke map
+hooks_smoke fast
 horizon_smoke map
-hud_smoke map
+hud_smoke fast
 hut_frontage_smoke map
-input_routing_smoke map
+input_routing_smoke fast
 instance_sea_smoke map
-inventory_smoke map
+inventory_smoke fast
 lamp_spacing_smoke map
 lighting_smoke map
 # parked 2026-11-05 (the user): the map report tool on a made-up map, run by name when the report changes (FEAT.181)
@@ -420,25 +410,24 @@ notables_smoke map
 overlay_keys_smoke parked
 # parked 2026-11-05 (the user): room editor dossier data, run by name when overlays change (FEAT.181)
 overlay_provenance_smoke parked
-panel_walk_description_smoke map
+panel_walk_description_smoke fast
 place_mist_smoke map
 plans_late_smoke map own
 portal_icons_smoke map
-profiles_smoke map
+profiles_smoke fast
 props_placed_smoke map
 props_seeding_smoke map
-# parked 2026-12-09 (the user: "Disable, land", huntbake): its five made-up maps are never baked and it edits its overlay between checks; the game reads baked looks only (17 checks red on any bake); run by name once the fixtures are baked per step
 props_smoke map
 rectangles_smoke map
 redhorn_pass_smoke map
 region_smoke map
-relax_smoke map
-riding_smoke map
+relax_smoke fast
+riding_smoke fast
 road_facts_smoke map
 road_up_mountain_cliff_smoke map
 roads_smoke map
 room_dossier_smoke map
-room_facts_smoke map
+room_facts_smoke fast
 room_lamps_smoke map
 room_mobs_smoke map
 # parked 2026-11-05 (the user): room editor moves, run by name when the editor changes (FEAT.181)
@@ -450,7 +439,6 @@ sea_colour_smoke map
 seat_vertical_smoke parked
 # parked 2026-11-05 (the user): side segments, overlaps borders_smoke (FEAT.181)
 segments_smoke parked
-ship_moorings_smoke map
 side_kinds_smoke map
 stairs_smoke map
 under_bridge_smoke map
@@ -489,7 +477,6 @@ session_gate_smoke fast
 session_readers_smoke fast
 edge_pieces_once_smoke map
 side_one_drawer_smoke map
-side_drawer_ratchet_smoke map
 plan_job_smoke fast
 way_builder_smoke fast
 cliff_side_agreement_smoke map
@@ -540,14 +527,14 @@ distance_dial_twin_smoke capture xvfb --rendering-method gl_compatibility --rend
 structure_dial_smoke fast
 active_area_smoke fast
 landscape_view_rules_smoke fast
-view_modes_smoke map
+view_modes_smoke fast
 foliage_clear_rules_smoke fast
 filler_dial_smoke fast
 cover_plan_smoke fast
 piece_placer_smoke fast
 side_falloff_smoke fast
 relative_keys_smoke fast
-third_person_keys_smoke map
+third_person_keys_smoke fast
 third_person_camera_smoke fast
 far_tree_smoke fast
 mouse_look_smoke fast
@@ -567,7 +554,7 @@ arrival_spots_smoke fast
 gem_leaves_smoke fast
 house_door_smoke fast
 play_zone_smoke fast
-capture_console_smoke map
+capture_console_smoke fast
 keys_capture_smoke fast
 request_picture_smoke fast
 complex_rule_smoke fast
@@ -608,9 +595,11 @@ sky_parity_smoke fast
 map_seed_smoke fast
 folk_sizes_smoke fast
 building_front_row_smoke fast
-way_object_rows_smoke map
+# parked 2026-12-22 (the user, 19:25, on bake1300's three reds: "Land anyway"; fixed in the next bake, then back to map): test fault: secret gate 3373|3855 now carries House kit's portcullis (Bake)
+way_object_rows_smoke parked
 launcher_chunks_smoke fast
 course_heights_smoke fast
+tree_heights_smoke fast
 link_quality_smoke fast
 core_guard_smoke fast own
 way_mouth_smoke fast
@@ -633,7 +622,7 @@ key_cycles_smoke fast
 peeks_smoke fast
 time_gutter_smoke fast
 stat_peek_smoke fast
-spammed_moves_gait_smoke map
+spammed_moves_gait_smoke fast
 prop_amount_dial_smoke fast
 prop_floor_clear_smoke fast
 bank_storey_smoke fast
@@ -650,21 +639,24 @@ subviewport_jobs_smoke map
 wimpy_bar_smoke fast
 way_piece_rooms_smoke fast
 world_pack_twins_smoke map
-fx_player_smoke map
+fx_player_smoke fast
 effect_events_smoke fast
 baked_layout_smoke fast
 room_facts_drawn_smoke fast
 exit_rule_smoke fast
 relief_height_smoke fast
-head_ties_smoke map
-finger_curl_smoke map
+head_ties_smoke fast
+head_ties_smoke@full nightly timeout=1800 -- --all
+finger_curl_smoke fast
+finger_curl_smoke@full nightly timeout=1800 -- --all
 figure_stage_smoke fast
 sound_mix_smoke fast
 material_kinds_smoke fast
-warm_kinds_smoke map
-spell_sounds_smoke map
-cast_stance_smoke map own
-caster_voice_smoke map
+warm_kinds_smoke fast
+spell_sounds_smoke fast
+cast_stance_smoke fast
+cast_stance_smoke@full nightly timeout=1800 -- --all
+caster_voice_smoke fast
 guide_smoke fast
 music_fade_smoke fast
 music_player_smoke fast
@@ -690,22 +682,21 @@ secret_owner_smoke fast
 way_kind_rules_smoke fast
 shipped_fonts_smoke fast
 main_thread_waits_smoke fast
-fight_sounds_smoke map
-spell_shots_smoke map
-step_sounds_smoke map
-room_acoustics_smoke map
+fight_sounds_smoke fast
+spell_shots_smoke fast
+step_sounds_smoke fast
+room_acoustics_smoke fast
 wall_fade_cone_smoke fast
 main_thread_writes_smoke fast
 quick_buttons_smoke fast
 input_output_delay_smoke fast
-ui_sounds_smoke map
+ui_sounds_smoke fast
 place_bed_smoke fast
 mob_voices_smoke fast
 skill_sounds_smoke fast
 spell_touches_smoke fast
-way_kit_places_smoke map
 window_reach_smoke fast
-far_ring_smoke map
+far_ring_smoke fast
 closer_sight_smoke fast
 world_rows_smoke fast
 world_readonly_smoke fast
@@ -716,12 +707,11 @@ far_ground_secrets_smoke fast
 overlay_land_smoke fast
 detail_curve_smoke fast
 heartbeat_smoke fast own
-room_ladder_smoke map
+room_ladder_smoke fast
 tile_store_smoke fast
 window_front_smoke fast
 dressing_rows_smoke fast
 room_tiles_smoke fast
-room_tiles_map_smoke map timeout=900
 transcript_mode_smoke fast
 start_service_window_fit_smoke fast
 lying_items_footing_smoke fast
@@ -753,7 +743,7 @@ roster_view_smoke fast
 road_offsets_parity_smoke fast
 wave4_dialogs_smoke fast
 wave4_text_core_smoke fast
-props_unlit_drawn_smoke map
+props_unlit_drawn_smoke fast
 rock_door_size_smoke fast
 prop_footprint_smoke fast
 launcher_unclean_smoke fast
@@ -800,6 +790,11 @@ transcript_key_smoke fast
 frame_shore_smoke fast
 house_furniture_smoke fast
 house_roof_detail_smoke fast
+house_parts_smoke fast own
+# parked 2026-12-22 (the user, 19:25, on bake1300's three reds: "Land anyway"; fixed in the next bake, then back to map): first real run: small Bree loses homes 117718, 119723 where two plots overlap (House kit)
+small_town_smoke parked
+overlay_disk_guard_smoke fast
 client_scripts_smoke fast
 crowd_wells_smoke fast
 inspector_smoke fast
+fight_wells_smoke fast

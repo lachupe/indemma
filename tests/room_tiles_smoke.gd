@@ -8,6 +8,8 @@ const SHADE_NEAR: float = 1.0 / TileStore.UV2_STEPS
 const POINT_NEAR: float = 0.5 / TileStore.QUANTUM + 1e-4
 const ROOMS: Dictionary = {"1": "FIELD", "2": "ROAD", "3": "WATER", "4": "INDOORS", "5": "SHALLOW", "6": "CAVERN", "7": "FOREST", "8": "HILLS"}
 
+const STOOD: Dictionary = {"5": {"lift": -0.75, "hidden": false}, "8": {"lift": 0.0, "hidden": true}}
+
 var failed: bool = false
 var catalogue: MapCatalogue
 var overlay: MapOverlay
@@ -133,6 +135,8 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 		made[id] = ground_of(id)
 		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {})
 		check(not room.is_empty() and (room["families"] as Dictionary).has(RoomEmit.GROUND), "%s (%s): the bake's producer emits the room" % [id, chosen[id]])
+		if STOOD.has(id):
+			stand_otherwise(made[id], room["families"][RoomEmit.GROUND], STOOD[id])
 		rooms.append(room)
 	var emit: FileAccess = FileAccess.open(folder.path_join("shard_0_000000.emit"), FileAccess.WRITE)
 	emit.store_buffer(var_to_bytes(rooms))
@@ -159,6 +163,23 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 		if name == "room_tiles" and id == "2":
 			check_slots(sink.prop_plan, id)
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
+
+func stand_otherwise(made: Dictionary, family: Dictionary, stood: Dictionary) -> void:
+	var emitted: Dictionary = bytes_to_var(family["emit"])
+	var held: Dictionary = bytes_to_var(emitted["record"])
+	for row: Dictionary in held["batches"]:
+		stand_record(row["record"], stood)
+	emitted["record"] = var_to_bytes(held)
+	family["emit"] = var_to_bytes(emitted)
+	for batch: Dictionary in (made["sink"] as RoomSink).of_part(RoomSink.GROUND):
+		stand_record(batch["record"], stood)
+	for node: Dictionary in made["nodes"]:
+		node["transform"] = (node["transform"] as Transform3D).translated(Vector3.UP * float(stood["lift"]))
+		node["visible"] = not bool(stood["hidden"])
+
+static func stand_record(record: Dictionary, stood: Dictionary) -> void:
+	record["transform"] = (record["transform"] as Transform3D).translated(Vector3.UP * float(stood["lift"]))
+	record["hidden"] = bool(stood["hidden"])
 
 func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
 	var fill: RoomFill = RoomFill.of(catalogue)

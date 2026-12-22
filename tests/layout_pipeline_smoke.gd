@@ -109,7 +109,7 @@ func check_pipeline(map_path: String) -> void:
 	var print_first: String = LayoutPipeline.fingerprint(first)
 	check(first.catalogue.layout == first.layout, "commit() leaves the layout the catalogue's")
 	check(first.catalogue.has_meta(WayRecords.LAID_MAP), "load() marks the catalogue for baked way records")
-	check(first.layout.has_land() == first.surface.fits(first.catalogue), "the layout uses the land when it fits the map")
+	check(first.layout.has_land() == MapBake.fits(first.surface, first.catalogue), "the layout uses the land when it fits the map")
 	check_fingerprint(first, print_first)
 	check_second(map_path, first, print_first)
 	check_serial(map_path, first)

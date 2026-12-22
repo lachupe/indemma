@@ -73,7 +73,7 @@ static func held(catalogue: Object, meta: StringName, file: String) -> TileStore
 	if catalogue == null:
 		return TileStore.new()
 	if not catalogue.has_meta(meta):
-		catalogue.set_meta(meta, read(BakeFolder.in_map(catalogue, file)))
+		catalogue.set_meta(meta, read(MapBake.in_map(catalogue, file)))
 	return catalogue.get_meta(meta) as TileStore
 
 static func read(named: String) -> TileStore:

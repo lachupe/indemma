@@ -86,6 +86,17 @@ class MainResult(GateRepository, unittest.TestCase):
                            "g_smoke 1 3\n")
         self.assertEqual(gate_results.compare(x, same.read_text(), same)[2:], (["g_smoke"], {}))
 
+    def test_a_red_python_suite_names_its_modules_and_a_new_one_is_not_mains(self):
+        suite = "=== test_%s.py.log\nFAIL: a rule the test printed: 3\nFAIL: test_it (test_%s.Case.test_it)\n=== FAILED modules:\ntest_%s.py\npy_tests.sh: 1 modules, 1 failed\n"
+        x = self.commit("src/a.gd", "1")
+        main = self.logged(Path(self.tmp.name) / "main", {"python_unittests": suite % ("a", "a", "a")}, "python_unittests 1 3\n")
+        gate_results.put_main(x, main.read_text(), results=main)
+        self.assertEqual(json.loads(gate_results.main_file(x).read_text())["failed_checks"],
+                         {"python_unittests": ["test_a.py", "test_it (test_a.Case.test_it)"]})
+        here = self.logged(Path(self.tmp.name) / "here", {"python_unittests": suite % ("b", "b", "b")}, "python_unittests 1 3\n")
+        _known, _new, shared, changed = gate_results.compare(x, here.read_text(), here)
+        self.assertEqual((shared, list(changed)), ([], ["python_unittests"]))
+
     def test_a_main_record_without_check_lines_is_compared_by_name(self):
         x = self.commit("src/a.gd", "1")
         gate_results.put_main(x, "g_smoke 1 3\n")
@@ -200,7 +211,7 @@ class MainRedAlarm(GateRepository, unittest.TestCase):
 
 def made_record(**fields):
     record = {"head": "a" * 40, "status": 0, "full_gate": True, "dirty": False, "main": "b" * 40, "main_known": True, "recorded": 100,
-              "reds": ["sloping_runs_smoke"], "new_reds": [], "shared_reds": ["sloping_runs_smoke"], "checks_failed": False}
+              "reds": ["waterfalls_smoke"], "new_reds": [], "shared_reds": ["waterfalls_smoke"], "checks_failed": False}
     record.update(fields)
     return record
 
@@ -234,7 +245,7 @@ class AGateOfMainsOwnRedsLands(unittest.TestCase):
         self.assertNotIn("ACCEPTED", done.stdout)
 
     def test_main_unknown_stops(self):
-        done = self.accept(made_record(main_known=False, shared_reds=[], new_reds=["sloping_runs_smoke"]))
+        done = self.accept(made_record(main_known=False, shared_reds=[], new_reds=["waterfalls_smoke"]))
         self.assertEqual(done.returncode, 1)
         self.assertIn("no stored result of main", done.stdout)
 

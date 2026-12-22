@@ -23,14 +23,13 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 	if kind == "none" and not narrowed and not walled_arch:
 		return {}
 	var patch: Dictionary = overlay.resolve(catalogue, id)
-	var terrain: String = str(catalogue.field(id, "terrain", "FIELD"))
 	var town_wall: bool = kind == "stone" and bool(said.get("town_side", false))
 	var roofed_here: bool = roofed_side(catalogue, overlay, id, beside)
 	var built: bool = roofed_here or town_wall
 	var cause: String = "cave"
 	var family: String = MapPresentation.cave_masonry(catalogue, overlay, id, side, beside)
 	if family.is_empty() or not WallKits.available(family):
-		family = str(patch.get("masonry", CaveRule.default_family(terrain, SkyRule.on(catalogue, overlay).look_sky(id))))
+		family = CaveRule.masonry_of(catalogue, overlay, id, patch)
 		if not (kind == "stone" or kind == "rock" and MapPresentation.is_indoor(catalogue, overlay, id) or walled_arch and (built or MapPresentation.is_indoor(catalogue, overlay, id))) or not WallKits.available(family):
 			return {}
 		cause = "building" if built else "stone"

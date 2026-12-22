@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake.planes.mouth_held import stored
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells
 
 
@@ -39,7 +40,8 @@ def off_line(land, before, out, along, seat, free, half):
     points is the straight cliff the user's rule forbids (the release verify of m1118f: 12 lips of framed band mouths at seat 0, a frame
     a cell wide, their pocket no longer a notch in the face; one joined to the land's own creases at its ends). While a run on the line
     holds RUN_FAIL points, its point farthest from the seat's middle that the mouth moved (`free`, `half` or more from it: never the
-    opening and its rims) is set halfway between the points before and behind it: a slope over two steps, the run broken. Pure."""
+    opening and its rims) is set halfway between the points before and behind it: a slope over two steps, the run broken. The creases are
+    judged on the land as stored(), which the release verify reads. Pure."""
     from bake.planes.face_crease import KINK, RUN_FAIL, SHEER
     land = np.asarray(land, np.float64).copy()
     was = np.asarray(before, np.float64)
@@ -53,11 +55,16 @@ def off_line(land, before, out, along, seat, free, half):
     line = inside(-1) & (out > 0.0) & (out <= UNIT * 1.0001)
     at = float(seat[1]) if isinstance(seat, (list, tuple)) and len(seat) > 1 else 0.0
     points = sorted(zip(*np.nonzero(line)), key=lambda q: float(along[q]))
+
+    def beside(values):
+        front, back, front2 = (np.roll(values, n * sign, axis) for n in (1, -1, 2))
+        return front, np.where(inside(1), back, values), np.where(inside(-2), front2, front)
     for _ in range(len(points)):
-        front, back, front2 = (np.roll(land, n * sign, axis) for n in (1, -1, 2))
-        back, front2 = np.where(inside(1), back, land), np.where(inside(-2), front2, front)
-        step = np.abs(land - front)
-        crease = line & (step >= SHEER) & (step - np.maximum(np.abs(front - front2), np.abs(back - land)) >= KINK)
+        kept = stored(land).astype(np.float64)
+        before_it, behind_it, further = beside(kept)
+        step = np.abs(kept - before_it)
+        crease = line & (step >= SHEER) & (step - np.maximum(np.abs(before_it - further), np.abs(behind_it - kept)) >= KINK)
+        front, back, _front2 = beside(land)
         moved = free & ((np.abs(land - was) > 0.05) | (np.abs(front - np.roll(was, sign, axis)) > 0.05)) & (np.abs(along - at) >= half)
         run, worst = [], None
         for q in points + [None]:

@@ -6,7 +6,7 @@ the map-wide pass of FIX.52. Nothing of it runs at load time: what it writes are
 `size`, spaces with `origin: hand` and an `evidence`), which the layout reads as any other.
 
     tools/place_by_hand.py apply tools/place_by_hand/grey_havens.json [--overlay=EMPTY.json] [--dry-run] [--force]
-    tools/place_by_hand.py check tools/place_by_hand/grey_havens.json [--overlay=EMPTY.json]
+    tools/place_by_hand.py check SPEC... [--logs=FOLDER]     # all on one layout; FOLDER gets check-<spec>.log for each
     tools/place_by_hand.py check --drift [SPEC]      # every spec of tools/place_by_hand/ (or SPEC): where it and the layer disagree
     tools/place_by_hand.py check --kinds             # hand spaces whose family and icon disagree (the icon wins), placement words no field carries (FIX.797 step 4)
     tools/place_by_hand.py move ROOM --to=X,Y[,Z] --evidence=WORDS --carry=ID,..|all --keep=ID,.. --drop=ID,.. [--dry-run]
@@ -935,19 +935,37 @@ def room_id(value):
         sys.exit("watch names no room id: %r" % (value,))
 
 
-def check(spec, overlay):
-    """Where every room the spec names stands, with the shipped layers alone: its rectangle, storey, frame, stale
-    lines, its lost lines and clashes, and every exit whose rooms do not meet (across the side, or over and under). The
-    number of problems."""
-    named = set()
-    for move in spec.get("rooms", []):
-        named.add(move["room"][4:])
+def rooms_checked(spec):
+    named = {move["room"][4:] for move in spec.get("rooms", [])}
     for entry in spec.get("spaces", {}).values():
-        for key in entry.get("rooms", []):
-            if key.startswith("map:"):  # a room named by its overlay key (mume:..., fp:...) is not probed
-                named.add(key[4:])
+        named.update(key[4:] for key in entry.get("rooms", []) if key.startswith("map:"))
     named.update(room_id(id) for id in spec.get("watch", []))
-    answer = probe(named)
+    return named
+
+
+def check_files(paths, logs=""):
+    specs = {}
+    for path in paths:
+        name = os.path.splitext(os.path.basename(path))[0]
+        if name in specs:
+            sys.exit("place_by_hand.py check: two specs are named %s, their reports would be one file" % name)
+        with open(path) as handle:
+            specs[name] = json.load(handle)
+    answer = probe(set().union(*(rooms_checked(spec) for spec in specs.values())))
+    if logs:
+        os.makedirs(logs, exist_ok=True)
+    bad = 0
+    for name, spec in specs.items():
+        if not logs:
+            bad += check(spec, answer)
+            continue
+        with open(os.path.join(logs, "check-%s.log" % name), "w") as handle, contextlib.redirect_stdout(handle):
+            bad += check(spec, answer)
+    return bad
+
+
+def check(spec, answer):
+    named = rooms_checked(spec)
     bad = 0
     for id in sorted(named, key=int):
         room = answer["rooms"][id]
@@ -957,8 +975,6 @@ def check(spec, overlay):
         print("%-7s %-30s at %-22s size %-12s %s%s%s" % (id, room["name"][:30], [round(v, 3) for v in room["at"]],
               [round(v, 3) for v in room["size"]], room["frame"], "" if room["space"] in ("", room["frame"]) else " in " + room["space"],
               " (storey %s of it)" % room["sub_storey"] if room["sub_storey"] is not None else ""))
-        # A known lost place (known_lost()) is said and not counted: the spec did not lose it, and preflight fails only on
-        # STALE and LOST OR CLASH lines. A clash always counts.
         known = known_lost(id, room)
         for line in room["stale"] + (room.get("lost", []) if known else []):
             if known:
@@ -974,12 +990,11 @@ def check(spec, overlay):
                 print("        %s to %s %s at %s in %s: do not meet" % (exit["dir"], exit["to"], exit["name"][:24],
                       [round(v, 3) for v in exit["at"]], exit["frame"]))
                 bad += 1
-    for id, space in sorted(answer["spaces"].items()):
+    own = {answer["rooms"][id].get("space", "") for id in named}
+    for id, space in sorted((id, space) for id, space in answer["spaces"].items() if id in own):
         print("space %s: %s" % (id, space))
     for line in answer["warnings"]:
         print("warning: %s" % line)
-    # A hand space entry of the shipped layers that binds no room (FIX.660): the layout ignores it, so the space a hand
-    # asked for is not drawn. An error, whichever spec is checked.
     for line in answer.get("unbound", []):
         print("UNBOUND hand space %s" % line)
         bad += 1
@@ -1195,6 +1210,9 @@ def main(arguments):
     # A terminate or hang-up unwinds as an exit, so that apply() puts the layer back (FIX.567).
     for named_signal in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(named_signal, lambda number, frame: sys.exit(128 + number))
+    if arguments[0] == "check":
+        logs = next((flag[len("--logs="):] for flag in flags if flag.startswith("--logs=")), "")
+        sys.exit(1 if check_files(names, logs) else 0)
     with open(names[0]) as handle:
         spec = json.load(handle)
     overlay = ""
@@ -1205,10 +1223,7 @@ def main(arguments):
     if made:
         overlay = empty_overlay()
     try:
-        if arguments[0] == "apply":
-            apply(spec, overlay, "--dry-run" in arguments, "--force" in arguments)
-        else:
-            sys.exit(1 if check(spec, overlay) else 0)
+        apply(spec, overlay, "--dry-run" in arguments, "--force" in arguments)
     finally:
         if made:
             os.unlink(overlay)

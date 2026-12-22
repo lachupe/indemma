@@ -12,6 +12,9 @@ const CASCADES_KEY: String = "shadow_cascades"
 const CACHE_MAX_KEY: String = "memory/cache_max_mb"
 const CASCADE_CHOICES: Array[int] = [2, 4]
 const CASCADES_DEFAULT: int = 4
+const ANTI_ALIASING_KEY: String = "anti_aliasing"
+const ANTI_ALIASING_CHOICES: Array[String] = ["auto", "off", "fxaa", "smaa"]
+const ANTI_ALIASING_DEFAULT: String = "auto"
 const DIM_KEY: String = "dim_unused"
 const DIM_CHOICES: Array[int] = [0, 30, 10]
 const DIM_DEFAULT: int = 10
@@ -109,15 +112,17 @@ const PROJECT_SIZE := Vector2i(1280, 800)
 const PRESETS: Dictionary[String, Dictionary] = {
 	"minimum": {"scale": 0.5, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
 		"land": "off", "fine": false, "water": "plain", "atmosphere": "classic", "cascades": 2,
-		"model_textures": "low", "character_textures": "low", "full_textures": false, "land_light": "map",
+		"anti_aliasing": "off", "model_textures": "low", "character_textures": "low", "full_textures": false, "land_light": "map",
 		"barrier": "light", "cache_max": 4096},
 	"laptop": {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
 		"land": "low", "land_mesh": "2", "fine": false, "water": "plain", "atmosphere": "classic",
-		"cascades": 2, "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
+		"cascades": 2, "anti_aliasing": "auto", "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
 	"balanced": {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full", "tree_shadows": "near",
-		"land": "medium", "fine": true, "water": "low", "atmosphere": "enhanced", "cascades": 2, "cache_max": 0},
+		"land": "medium", "fine": true, "water": "low", "atmosphere": "enhanced", "cascades": 2,
+		"anti_aliasing": "auto", "cache_max": 0},
 	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "high",
-		"fine": true, "water": "high", "atmosphere": "enhanced", "cascades": 4, "cache_max": 0},
+		"fine": true, "water": "high", "atmosphere": "enhanced", "cascades": 4,
+		"anti_aliasing": "auto", "cache_max": 0},
 }
 const PRESET_START_ROWS: Array[String] = ["warm_up", "model_textures", "character_textures", "full_textures", "land_light",
 	"barrier"]
@@ -137,7 +142,7 @@ static func store(key: String, value: Variant, path: String = CFG) -> bool:
 	return stored(key, null, path) == value
 
 const START_KEYS: Array[String] = [WARM_KEY, SHADOWS_KEY, PROPS_KEY, TREES_KEY, TREE_SHADOWS_KEY, CASCADES_KEY, LAND_DETAIL_KEY,
-	LAND_MESH_KEY, WATER_KEY, GROUND_FINE_KEY, ATMOSPHERE_KEY, LAND_LIGHT_KEY, TEXTURES_KEY, CHARACTER_TEXTURES_KEY,
+	ANTI_ALIASING_KEY, LAND_MESH_KEY, WATER_KEY, GROUND_FINE_KEY, ATMOSPHERE_KEY, LAND_LIGHT_KEY, TEXTURES_KEY, CHARACTER_TEXTURES_KEY,
 	BARRIER_DETAIL_KEY, FULL_TEXTURES_KEY, DYNAMIC_SCALE_KEY, CACHE_MAX_KEY]
 
 static func forget(key: String, path: String = CFG) -> void:
@@ -224,6 +229,15 @@ static func write_cascades(count: int, path: String = CFG) -> bool:
 
 static func cascades_count(value: Variant) -> int:
 	return int(value) if (value is int or value is float) and int(value) in CASCADE_CHOICES else CASCADES_DEFAULT
+
+static func anti_aliasing_in(path: String = CFG) -> String:
+	return _word(stored(ANTI_ALIASING_KEY, ANTI_ALIASING_DEFAULT, path), ANTI_ALIASING_CHOICES, ANTI_ALIASING_DEFAULT)
+
+static func live_anti_aliasing() -> String:
+	return _word(live(ANTI_ALIASING_KEY, ANTI_ALIASING_DEFAULT), ANTI_ALIASING_CHOICES, ANTI_ALIASING_DEFAULT)
+
+static func write_anti_aliasing(word: String, path: String = CFG) -> bool:
+	return word in ANTI_ALIASING_CHOICES and store(ANTI_ALIASING_KEY, word, path)
 
 static func dim_fps_in(path: String = CFG) -> int:
 	return dim_fps(stored(DIM_KEY, DIM_DEFAULT, path))
@@ -689,6 +703,7 @@ static func preset_rows(path: String = CFG) -> Dictionary:
 		"fine": stored(GROUND_FINE_KEY, "", path), "water": str(stored(WATER_KEY, "", path)),
 		"atmosphere": str(stored(ATMOSPHERE_KEY, "", path)),
 		"cascades": cascades_in(path) if not str(stored(CASCADES_KEY, "", path)).is_empty() else "",
+		"anti_aliasing": str(stored(ANTI_ALIASING_KEY, "", path)),
 		"warm_up": warm_up_in(path),
 		"model_textures": model_textures_in(path) if not str(stored(TEXTURES_KEY, "", path)).is_empty() else "",
 		"character_textures": character_textures_in(path), "full_textures": full_textures_in(path),
@@ -731,6 +746,7 @@ static func preset_of(rows: Dictionary) -> String:
 				and str(rows.get("water", "")) in ["", preset["water"]] \
 				and str(rows.get("atmosphere", "")) in ["", preset["atmosphere"]] \
 				and (rows.get("cascades", "") is String or rows.get("cascades") == preset["cascades"]) \
+				and str(rows.get("anti_aliasing", "")) in ["", preset["anti_aliasing"]] \
 				and (rows.get("cache_max", "") is String or TypedRead.int_val(rows.get("cache_max")) == int(preset["cache_max"])) \
 				and PRESET_START_ROWS.all(func(row: String) -> bool:
 					return not preset.has(row) or rows.get(row) == preset[row] or (row == "model_textures" and str(rows.get(row, "")).is_empty())):
@@ -765,6 +781,7 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 	held = _reset_lighting(path) and held
 	held = write_water(str(preset["water"]), path) and held
 	held = write_cascades(int(preset["cascades"]), path) and held
+	held = write_anti_aliasing(str(preset["anti_aliasing"]), path) and held
 	held = write_cache_max(int(preset["cache_max"]), path) and held
 	if preset.has("warm_up"):
 		held = write_warm_up(str(preset["warm_up"]), path) and held

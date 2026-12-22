@@ -219,9 +219,6 @@ static func build_courses(st: SurfaceTool, rng: RandomNumberGenerator, from: flo
 		y += tall
 		row += 1
 
-## Packed earth from `from` to `to` up to about `high`, on the face towards `facing` z: a face bulging unevenly in and
-## out, the same depth at both ends whatever the piece (so pieces side by side meet, mirrored or not), capped over the
-## top and at the ends, with a few stones in it and, in the variant, roots hanging from the top.
 static func build_earth(st: SurfaceTool, rng: RandomNumberGenerator, from: float, to: float, high: float, facing: float,
 		roots: bool) -> void:
 	var columns: int = maxi(4, roundi((to - from) * 3.0))
@@ -234,27 +231,21 @@ static func build_earth(st: SurfaceTool, rng: RandomNumberGenerator, from: float
 		for i: int in range(columns + 1):
 			var u: float = float(i) / columns
 			var x: float = lerpf(from, to, u)
-			# The ends' depth follows the height alone; the bulges grow towards the middle.
 			var inside: float = sin(u * PI)
 			var depth: float = 0.66 + 0.06 * sin(v * 7.0 + 1.3) \
 				+ inside * (0.12 * sin(x * 2.1 + v * 5.0 + phase) + 0.08 * sin(x * 4.7 - v * 9.0 + phase * 2.0))
 			var y: float = v * high - (inside * (0.05 + 0.05 * sin(x * 3.3 + phase)) if j == rows else 0.0)
 			line.append(Vector3(x, y, facing * depth))
 		points.append(line)
-	for j: int in range(rows):
-		for i: int in range(columns):
-			# Lighter and darker in patches some quads across, by where the quad is on the wall. By its index, 1.7 and
-			# 2.3 radians a quad, every quad was the other shade of its neighbours: a checkerboard of two browns (the
-			# Dusty Cellar, 11145, in the off-screen pictures of 2026-10-08).
-			var middle: Vector3 = (points[j][i] + points[j + 1][i + 1]) * 0.5
-			var shade: float = 0.94 + 0.035 * sin(middle.x * 0.8 + middle.y * 0.6 + phase) + 0.025 * sin(middle.x * 0.35 - middle.y * 1.1 + phase * 2.0)
-			var colour: Color = toned(EARTH, shade)
-			# Lit as the bulge lies: the quad's own normal, towards the face's side.
-			var normal: Vector3 = (points[j][i + 1] - points[j][i]).cross(points[j + 1][i] - points[j][i]).normalized()
-			if normal.z * facing < 0.0:
-				normal = -normal
-			quad(st, points[j][i], points[j][i + 1], points[j + 1][i + 1], points[j + 1][i], colour, normal)
-	# The top, from the face back to the boundary, and the two ends.
+	var colours: Array[PackedColorArray] = []
+	for line: PackedVector3Array in points:
+		var tones := PackedColorArray()
+		for i: int in range(columns + 1):
+			var at: Vector3 = line[i]
+			tones.append(toned(EARTH, 0.94 + sin(float(i) / columns * PI)
+				* (0.045 * sin(at.x * 0.8 + at.y * 0.6 + phase) + 0.032 * sin(at.x * 0.35 - at.y * 1.1 + phase * 2.0))))
+		colours.append(tones)
+	sheet(st, points, colours, sheet_normals(points, facing))
 	for i: int in range(columns):
 		var a: Vector3 = points[rows][i]
 		var b: Vector3 = points[rows][i + 1]
@@ -278,11 +269,6 @@ static func build_earth(st: SurfaceTool, rng: RandomNumberGenerator, from: float
 			box(st, Vector3(x, high - 0.1 - length * 0.5, facing * 0.72), Vector3(0.05, length, 0.05), toned(ROOT, 1.0),
 				0.0, rng.randf_range(-0.25, 0.25))
 
-## A tent's wall from `from` to `to`, `low` to about `high`, on the face towards `facing` z: cloth hung from a ridge
-## line between two poles, falling in soft vertical folds, the top sagging a little between the poles and the hem
-## flaring out at the foot; leather a little stiffer, its folds shallower and its panels stitched in seams. The
-## variant has a flap tied back and a patch. Both sides of the sheet are drawn (the cloth is thin; its back is the
-## boundary's side). Nothing natural here: the cloth is a made thing on straight poles.
 static func build_cloth(st: SurfaceTool, rng: RandomNumberGenerator, look: String, from: float, to: float, low: float,
 		high: float, facing: float, flap: bool) -> void:
 	var deep: float = absf(facing)
@@ -300,32 +286,29 @@ static func build_cloth(st: SurfaceTool, rng: RandomNumberGenerator, look: Strin
 		for i: int in range(columns + 1):
 			var u: float = float(i) / columns
 			var x: float = lerpf(from, to, u)
-			# Folds deeper towards the foot, none at the poles so pieces side by side meet; the hem flares out.
 			var inside: float = sin(u * PI)
 			var depth: float = 0.16 * deep + inside * fold * (1.2 - 0.5 * v) * (0.5 + 0.5 * sin(x * TAU / pitch + phase)) \
 				+ (0.08 * deep * (1.0 - v * 4.0) if v < 0.25 else 0.0)
 			var y: float = lerpf(low, high, v) - (inside * 0.12 if j == rows else 0.0)
 			line.append(Vector3(x, y, facing * depth))
 		points.append(line)
-	for j: int in range(rows):
-		for i: int in range(columns):
-			var middle: Vector3 = (points[j][i] + points[j + 1][i + 1]) * 0.5
-			# The folds lit as they lie: a little lighter on the crest, darker in the trough.
-			var crest: float = sin(middle.x * TAU / pitch + phase)
-			var colour: Color = toned(base, 0.94 + 0.05 * crest)
-			if leather and i % maxi(1, columns / 4) == 0:
-				colour = toned(base, 0.86)
-			var normal: Vector3 = (points[j][i + 1] - points[j][i]).cross(points[j + 1][i] - points[j][i]).normalized()
-			if normal.z * facing < 0.0:
-				normal = -normal
-			quad(st, points[j][i], points[j][i + 1], points[j + 1][i + 1], points[j + 1][i], colour, normal)
-			quad(st, points[j][i], points[j][i + 1], points[j + 1][i + 1], points[j + 1][i], toned(base, 0.8), -normal)
-	# The poles at the ends and the ridge line along the top.
+	var colours: Array[PackedColorArray] = []
+	var behind: Array[PackedColorArray] = []
+	for line: PackedVector3Array in points:
+		var tones := PackedColorArray()
+		var backs := PackedColorArray()
+		for i: int in range(columns + 1):
+			var seam: bool = leather and i % maxi(1, columns / 4) == 0
+			tones.append(toned(base, 0.86 if seam else 0.94 + 0.05 * sin(line[i].x * TAU / pitch + phase)))
+			backs.append(toned(base, 0.8))
+		colours.append(tones)
+		behind.append(backs)
+	sheet(st, points, colours, sheet_normals(points, facing))
+	sheet(st, points, behind, sheet_normals(points, -facing))
 	for end: float in [from + 0.06, to - 0.06]:
 		box(st, Vector3(end, (low + high) * 0.5, facing * 0.16), Vector3(0.11, high - low, 0.11 * deep), toned(WOOD_DARK, 0.95))
 	box(st, Vector3((from + to) * 0.5, high - 0.04, facing * 0.16), Vector3(to - from, 0.05, 0.05 * deep), toned(WOOD_DARK, 0.9))
 	if flap and to - from > 2.5:
-		# A flap tied back at a pole, and a patch sewn on.
 		var at: float = to - 0.55
 		box(st, Vector3(at, low + (high - low) * 0.45, facing * 0.32), Vector3(0.5, (high - low) * 0.75, 0.06 * deep),
 			toned(base, 0.88), 0.08)
@@ -381,19 +364,39 @@ static func box(st: SurfaceTool, centre: Vector3, size: Vector3, colour: Color, 
 			quad(st, centre + basis * (middle - du - dv), centre + basis * (middle + du - dv), centre + basis * (middle + du + dv),
 				centre + basis * (middle - du + dv), colour, basis * normal)
 
-## A flat four-sided face a, b, c, d (in order round it) whose front looks along `normal`, in one colour; wound as Godot
-## draws a front face whichever way round the corners were given.
+static func sheet_normals(points: Array[PackedVector3Array], facing: float) -> Array[PackedVector3Array]:
+	var normals: Array[PackedVector3Array] = []
+	var last: int = points.size() - 1
+	for j: int in range(points.size()):
+		var line := PackedVector3Array()
+		var end: int = points[j].size() - 1
+		for i: int in range(end + 1):
+			var along: Vector3 = Vector3.RIGHT if i == 0 or i == end else points[j][i + 1] - points[j][i - 1]
+			var up: Vector3 = points[mini(j + 1, last)][i] - points[maxi(j - 1, 0)][i]
+			var normal: Vector3 = along.cross(up).normalized()
+			line.append(normal if normal.z * facing >= 0.0 else -normal)
+		normals.append(line)
+	return normals
+
+static func sheet(st: SurfaceTool, points: Array[PackedVector3Array], colours: Array[PackedColorArray],
+		normals: Array[PackedVector3Array]) -> void:
+	for j: int in range(points.size() - 1):
+		for i: int in range(points[j].size() - 1):
+			facet(st, [points[j][i], points[j][i + 1], points[j + 1][i + 1], points[j + 1][i]],
+				[colours[j][i], colours[j][i + 1], colours[j + 1][i + 1], colours[j + 1][i]],
+				[normals[j][i], normals[j][i + 1], normals[j + 1][i + 1], normals[j + 1][i]])
+
 static func quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, colour: Color, normal: Vector3) -> void:
-	var facing: Vector3 = (b - a).cross(c - a)
-	if facing.length_squared() < 1e-12:
-		facing = (c - a).cross(d - a)
-	# Godot's front faces are wound clockwise as seen from in front: their cross product points away from the viewer.
-	var corners: Array[Vector3] = [a, b, c, d]
-	if facing.dot(normal) > 0.0:
-		corners = [a, d, c, b]
 	var n: Vector3 = normal.normalized()
-	for index: int in [0, 1, 2, 0, 2, 3]:
-		st.set_color(colour)
-		st.set_normal(n)
+	facet(st, [a, b, c, d], [colour, colour, colour, colour], [n, n, n, n])
+
+static func facet(st: SurfaceTool, corners: Array[Vector3], colours: Array[Color], normals: Array[Vector3]) -> void:
+	var turn: Vector3 = (corners[1] - corners[0]).cross(corners[2] - corners[0])
+	if turn.length_squared() < 1e-12:
+		turn = (corners[2] - corners[0]).cross(corners[3] - corners[0])
+	var away: bool = turn.dot(normals[0] + normals[1] + normals[2] + normals[3]) > 0.0
+	for index: int in ([0, 3, 2, 0, 2, 1] if away else [0, 1, 2, 0, 2, 3]):
+		st.set_color(colours[index])
+		st.set_normal(normals[index])
 		st.set_uv(Vector2(corners[index].x + corners[index].z, corners[index].y))
 		st.add_vertex(corners[index])
