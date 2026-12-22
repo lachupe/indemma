@@ -12,36 +12,38 @@ verification: {}
 # FEAT.731 — Play-through test: log in, trade, rent and log in again, with every window in the right state
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "Review all tests in the project ... Optimize, retire, find uncovered places (check bugreports from before)". Proposed by the Tests session from that review.
+Order, the user, 2026-12-22: "Window test first", to the question "Build the play-through test before the window test (FEAT.711)?" (recommended was the play-through; answered in the session "Wrapping up"). So FEAT.711 is built first, this after it.
+Outcome: one test plays a short session from end to end, without the real MUME: log in, look at what is carried and worn, sell and buy one thing, rent, log in again. After each step every open window shows the state of now, nothing of the session before.
+Out of scope: windows that do not fit the screen (FEAT.711); an unattended login to the real MUME (its rules forbid it, FEAT.707).
+Depends on: FEAT.711 (built first, by the user's order); FEAT.707 on main (the play server and its stand-in of MUME).
+Constraints: ADR 0021 (a rule, no recorded pictures).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The session runs with nobody present against the stand-in and ends with a pass or the name of the step that failed.
+- After a sale the carried list, its item words and the purse are right before the next command goes out.
+- After rent no window holds a thing, a person or a price of the session that ended; after the second login each shows what the new session says.
+- A planted fault, a window that keeps its old list over the second login, fails it.
+- It stands outside the worker gate if it needs more than a few seconds; its time is written here.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A plan of the play server (`tools/play_tests/`), run by `tools/play_server.py check`. Single rules it finds go into the fast smokes of their window.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Why it is wanted: of the 111 reports of the class "interface" only about 15 are about fit or cut text (FEAT.711 names them). The larger share is a window or button with an old or wrong state, which the window test does not find.
+- What is there (read 2026-12-22, `feat/707-play-server` @ 5f11c2deca): the plan `whole-session` logs in, walks, survives a broken package, rents and notices a lost link. The stand-in answers `inventory` and `drop`; it has no shop, no `sell` or `buy`, and no plan logs in a second time. Those are the parts to add.
+- Related: FIX.1512 (after a sale the inventory keeps the old item words).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: none until FEAT.711 is built; then refine and pick up
+Blockers / unverified: FEAT.707 is not on main yet

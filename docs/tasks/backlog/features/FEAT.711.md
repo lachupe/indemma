@@ -42,3 +42,7 @@ Implemented: nothing yet
 Validation: none
 Next action: the user or the coordinator orders it; no worker is started from the review
 Blockers / unverified: none
+
+## Order, 2026-12-22
+
+The user: "Window test first", to the question "Build the play-through test before the window test (FEAT.711)?" (recommended was the play-through; answered in the session "Wrapping up"). This ticket is therefore built before the play-through test, FEAT.731. It sets the order only: nothing is built in the wrap-up round of 2026-12-22.
