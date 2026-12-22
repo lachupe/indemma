@@ -358,7 +358,7 @@ func place_checks() -> void:
 	var map_path: String = SeedMaps.write(folder.path_join("map"), SeedMaps.join(adit))
 	var spaces: Dictionary = LocalSpaces.made_up_spaces()
 	(spaces["spaces"] as Dictionary).erase("cave:test")
-	(spaces["spaces"] as Dictionary)["adit:test"] = {"rooms": ["72", "73"], "front": "9 north", "origin": "hand", "display": "portal"}
+	(spaces["spaces"] as Dictionary)["adit:test"] = {"rooms": ["72", "73"], "front": "9 north", "origin": "hand", "display": "instance"}
 	var overlay_path: String = folder.path_join("spaces.json")
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(spaces)) == OK, "the made-up spaces are written")
 	var app: Node3D = (load("res://scenes/world.tscn") as PackedScene).instantiate()
