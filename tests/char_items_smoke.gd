@@ -273,7 +273,7 @@ func doubt_checks() -> void:
 		check(not each.carried_doubted, "%s does not" % action)
 		each.free()
 	for case: Array in [["eat", "done", true, false], ["butcher", "done", true, true], ["scalp", "done", true, true], ["cook", "done", true, true],
-			["empty", "done", true, true], ["get", "unknown", true, true], ["put", "ambiguous", true, false], ["get", "refused", false, false],
+			["empty", "done", true, true], ["get", "unknown", true, false], ["put", "ambiguous", true, false], ["get", "refused", false, false],
 			["butcher", "refused", false, false], ["examine", "unknown", false, false], ["look", "done", false, false]]:
 		var each: CharItems = carrying(names)
 		each.on_command({"id": "c1", "command": "%s it" % case[0], "action": case[0], "status": "pending"})

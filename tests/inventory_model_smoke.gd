@@ -523,8 +523,8 @@ func check_event_edges() -> void:
 	check(snapshot(model) == before, "and leaves everything as it was")
 	# Removing a worn container makes it a carried one: its tab moves, and the pouches are renumbered.
 	check(model.apply_event({"action": "remove", "item": "a sable pouch"}), "a pouch taken off the belt")
-	check(tab_ids(model) == ["used|keyring|1", "used|backpack|1", "used|bag|1", "used|pouch|1", "carried|sack|1", "carried|pouch|1"],
-		"is a carried tab, the small pouch now the first worn: %s" % str(tab_ids(model)))
+	check(tab_ids(model) == ["used|keyring|1", "used|backpack|1", "used|bag|1", "used|pouch|1", "carried|pouch|1", "carried|sack|1"],
+		"is a carried tab, the first as the newest thing, the small pouch now the first worn: %s" % str(tab_ids(model)))
 	check(model.container_target("used|pouch|1") == "equipment.pouch" and model.tab_of("used|pouch|1").name == "a small pouch"
 		and model.container_target("carried|pouch|1") == "inventory.pouch", "and they are named so")
 	# Grouped lines in the inventory count down one reply at a time.
