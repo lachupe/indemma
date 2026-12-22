@@ -74,3 +74,7 @@ FIX.1479 leaves specs out of the apply because their owner states them as applie
 ## Second review
 
 2026-12-22 17:19, Bake workers, by reading: LAND for 7e458ad274. Seen, not new: the preflight counts STALE and LOST OR CLASH lines and ignores the exit code, so an UNBOUND hand space does not fail it although the tool calls it an error. To be closed with the apply half.
+
+## First real run
+
+2026-12-22 18:24, preflight of bake1300: the 26 map edit files asked in one map load, all reports written at 18:27:02; before, 26 loads took about 31 minutes. The 26 summary lines (stale, lost, clashing, exits that do not meet) are the same as in the two preflights before. The apply half has not run on the real map yet.
