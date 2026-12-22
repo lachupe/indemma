@@ -797,7 +797,7 @@ func one_selection() -> void:
 	check(requests(before) == [{"action": "shop.sell", "items": ["ring"]}] and not shop.confirm.visible, "and Sell sells it, not the one ticked before: %s" % str(requests(before)))
 	finish()
 	tick_of("wafer").button_pressed = true
-	check(shop.selected() == ["ring", "wafer"] and shop.sell_ticked.text == "Sell 3" and shop.offer_button.disabled,
+	check(row_of("wafer").is_picked and shop.selected() == ["ring", "wafer"] and shop.sell_ticked.text == "Sell 3" and shop.offer_button.disabled,
 		"a tick adds one; Offer asks about one item and waits: %s" % shop.sell_ticked.text)
 	before = mark()
 	shop.sell_ticked.pressed.emit()

@@ -487,7 +487,7 @@ func doubt_carried() -> void:
 	_listing_wait = 0.0
 	if shop != null and shop.visible:
 		shop.refresh_carried()
-	ask_carried()
+		ask_carried()
 
 func ask_carried() -> void:
 	if ctx != null and gate().is_empty() and ctx.sink().send_auto("inventory", AutoCommands.SOURCE_INVENTORY, "inventory"):
