@@ -737,6 +737,45 @@ class Reread(unittest.TestCase):
         self.assertEqual(pr.final(REG, 'platform').get('kind'), 'timber_outlook')
 
 
+GOODS = {'kind': 'produce', 'n': 10, 'amount': 'many', 'size': 'small', 'state': 'worn', 'place': 'west', 'verdict': 'right'}
+
+
+class Harvest(unittest.TestCase):
+    """FIX.1386: the fruit, berries and roots the reread reads off a growing plant are the plant's; goods stand where they are sold or stored."""
+
+    def drawn(self, sub, what, quote, more=(), **room):
+        row = ['forage', sub, what, 'stated', quote]
+        return bake(features=[*more, row], desc=quote, rr7_items={'f%d' % len(more): dict(GOODS)}, **room)[0]['baked_props']
+
+    def test_gathered_berries_draw_one_bush_not_ten(self):
+        items = self.drawn('berries', 'blackberries', 'ten piles of blackberries')
+        self.assertEqual([i['prop'].split('@')[0] for i in items], ['bush'])
+        self.assertFalse({'n', 'amount', 'size', 'state'} & set(items[0]))
+        self.assertEqual(items[0]['where'], 'west')
+
+    def test_a_bush_the_reading_names_carries_its_own_berries(self):
+        items = self.drawn('berries', 'blackberries', 'ten piles of blackberries', [['vegetation', 'bushes', 'thorny shrub', 'stated', 'thorny shrub']])
+        self.assertEqual(len(items), 1)
+        self.assertNotIn('n', items[0])
+
+    def test_the_words_choose_the_plant(self):
+        for sub, what, kind in (('fruit', 'plums', 'tree'), ('fruit', 'wild strawberries', 'herbs'), ('berries', 'wild strawberries', 'herbs'),
+                                ('fruit', 'juicy grapes', 'vine'), ('berries', 'rowan berries', 'tree'), ('crop', 'turnips', 'crops'),
+                                ('fruit', 'cherry shrubs', 'bush')):
+            self.assertEqual([i['prop'].split('@')[0] for i in self.drawn(sub, what, what)], [kind], what)
+
+    def test_grapes_named_as_a_crop_are_vines(self):
+        quote = 'three piles of juicy grapes'
+        for said in (GOODS, dict(GOODS, kind='crops')):
+            items = bake(features=[['vegetation', 'crops', 'grapes', 'stated', quote]], desc=quote, rr7_items={'f0': said})[0]['baked_props']
+            self.assertEqual([i['prop'].split('@')[0] for i in items], ['vine'])
+
+    def test_goods_sold_or_stored_stay_goods(self):
+        self.assertIn('produce', [i['prop'].split('@')[0] for i in self.drawn('fruit', 'apples', 'apples', room={'mob': ['FOOD_SHOP']})])
+        self.assertIn('produce', [i['prop'].split('@')[0] for i in self.drawn('fruit', 'apples', 'apples', terrain='INDOORS',
+                                                                             room={'sky': 'roofed'})])
+
+
 LAMP_LINE = 'A street-lamp of black iron stands at the corner.'
 CONTENTS = {'lines': {LAMP_LINE: ['fixture', 'street-lamp', 'other'], 'A grassy mound rises here.': ['fixture', 'mound', 'other'],
                       'A pale ghost glides by.': ['mob', 'ghost', '']},

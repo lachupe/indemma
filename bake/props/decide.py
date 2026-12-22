@@ -40,7 +40,7 @@ from bake.inputs import room_reading as rr
 from bake.inputs import sky as room_sky
 from bake.props import flag_sets as pfs
 from bake.props.amounts import AMOUNT_RANK, amount_word, load_rr7, merge_count, with_amount  # noqa: F401
-from bake.props.amounts import REREAD_TALLIES, reread_decision, with_reread
+from bake.props.amounts import REREAD_TALLIES, plant_of, reread_decision, with_reread
 from bake.props.fields import MAKES, MATERIALS, SIZES, STATES, closed_fields, item_fields  # noqa: F401
 from bake.props import registry as pr
 from bake.props.drawn import drawn_building
@@ -615,11 +615,21 @@ class Baker:
             raise BakeError('registry row %r is an alias that ends in no row' % key)
         return end
 
-    def pick_kind(self, key, end, text):
-        """The client kind a drawable row stands for: its `kind`, or of its `kinds` the one the words name (a rack by
-        what it holds, undergrowth by its value); '' when none is named."""
+    def grown(self, ctx, end, said):
+        """Whether the reread's answer `said` is the fruit, berries or roots of the plant the registry row `end` stands for, in a room that
+        neither stores them under a roof nor sells them."""
+        goods = pr.norm(said['kind'])
+        return (pr.harvested(end, self.reg.get(goods)) and said.get('verdict') != 'mismap' and said.get('place') != 'far'
+                and not ctx['roofed'] and not pfs.deals_in(self.sets, ctx['room'], goods))
+
+    def pick_kind(self, key, end, text, quote=''):
+        """The client kind a drawable row stands for: the one its `by_word` gives the words (strawberries are no tree), its `kind`, or of
+        its `kinds` the one the words name (a rack by what it holds, undergrowth by its value); '' when none is named."""
         kinds = pr.drawn_kinds(end)
-        if len(kinds) == 1:
+        worded = pr.worded_kind(end, norm('%s %s' % (text, quote)))
+        if worded:
+            kind = worded
+        elif len(kinds) == 1:
             kind = kinds[0]
         else:
             text = norm(text)
@@ -686,6 +696,9 @@ class Baker:
         said = p.get('_reread')
         pick = regkey.split(':', 1)[-1] if category == 'prop' else regkey
         moved = False
+        if said and self.grown(ctx, end, said):
+            self.reread[REREAD_TALLIES[5]][regkey] += 1
+            p, said = plant_of(p), None
         if said:
             why, said_end, rekind = reread_decision(said, self.row_of, self.reread, category, regkey, end)
             if why:
@@ -710,7 +723,7 @@ class Baker:
             return
         if d != 'draw':
             return
-        kind = self.pick_kind(pick, end, p.get('what', ''))
+        kind = self.pick_kind(pick, end, p.get('what', ''), p.get('e', ''))
         r.kinds[at] = kind
         if not kind:
             decide('skip')
