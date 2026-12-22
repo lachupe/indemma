@@ -149,7 +149,7 @@ between reaches are `foam`, `cascade` or `fall`. Output: `water.bin` and `water.
 3. solves every room's plane at once (`room_planes.solve`, with `story_orders()` from the bake's `--readings`); the orders between two rooms
    that no planes meet are named in `planes_faces.json` (`planes.worst_unmet`), the worst first;
 4. prepares massifs, up/down steps (`massifs.prepare_steps`) and word cliffs;
-5. solves 35-cell tiles north to south, west to east, each held at the land round it (`planes_region.run`: the steps of
+5. solves tiles of 16 cells in nine colours, each held at the land round it (`planes_region.run`: the steps of
    `bake/planes/planes_region.py`; each tile laid by its own process into grids in shared memory, `bake/planes/tile_laying.py`; the documents folded and the files written once after the last, `bake/planes/tile_documents.py`); a failing tile keeps its land and is listed in the report.
    With `BAKE_JOBS` over 1 (machine.conf, default all cores) the tiles run in forked processes, each as soon as the tiles before it
    within reach are laid (`tiles_side_by_side`), and each tile's window constraints are built ahead

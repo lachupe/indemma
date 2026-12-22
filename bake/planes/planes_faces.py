@@ -268,6 +268,13 @@ def window_points(cells, box, margin):
     return j0, j1, i0, i1
 
 
+def room_in(east, north, cells, margin=0):
+    """Whether a room with its middle at (`east`, `north`) is a room of the cells `cells` with `margin` cells round them: the one answer a tile's
+    solve takes its rooms by and its key names them by."""
+    x0, x1, y0, y1 = cells
+    return x0 - margin - 0.5 <= east < x1 + margin + 0.5 and y0 - margin - 0.5 <= north < y1 + margin + 0.5
+
+
 def sub_inputs(inputs, cells, extra):
     x0, x1, y0, y1 = cells
     keep = [s for s in inputs["specs"] if x0 - extra - 0.5 <= s["rect"][0] + s["rect"][2] / 2 < x1 + extra + 0.5

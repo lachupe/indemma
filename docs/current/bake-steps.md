@@ -390,8 +390,8 @@ order of their colours. Nothing else goes in. Two tiles whose results meet are a
 and for each room of water in its window whether the reach that names it is a river. All else it reads is an input with a row in `TILE_READS`.
 
 **Laid where it is solved** (`bake/planes/tile_laying.py`). Heights, cuts, classes, rock and paint lie in memory that all tile processes share (about 180 MB,
-once). A tile's process solves it, works out its window on copies, tries its record on the documents, hands its pieces over, and only then writes its window
-into the shared grids. So a failed tile leaves no trace; a process that dies may leave half a window, and then the stage stops. The memory has no name: it goes
+once). A tile's process solves it, works out its window on copies, tries its record on the documents, writes its window into the shared grids last
+and hands its pieces back. So a failed tile leaves no trace; a process that dies before the stage has its pieces stops the stage. The memory has no name: it goes
 with the last process, and the tile processes die with the stage. All that a laying reads or writes lies in the tile's window, 24 points round it. A solve reads
 37. Tiles that are not `near()` stand 160 points apart, so no two of them ever meet. A tile starts when its earlier neighbours are laid. The stage's own process hands out work,
 pastes kept blocks and takes records (`TilesRun` in `planes_faces_stage.py`).

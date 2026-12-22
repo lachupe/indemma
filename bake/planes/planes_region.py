@@ -5,7 +5,7 @@ style, the report (the side facts met) and the outputs.
 
 Each step reads the fields the steps before it set and sets its own (a field read before it is set raises AttributeError). The
 tunables stay in bake/planes/planes_faces.py and are read here as
-`pf.NAME` when a step runs, the stage's facts (HOLD, SIDE_FACTS, GLOBAL_PLANES, ...) are ctx.pc's (the world's paths, keep, sea and aprons: ctx.pc). The stage (tools/planes_faces_stage.py) calls run(); planes_faces does not import this module: only the planes step's code key holds it."""
+`pf.NAME` when a step runs, the stage's facts (HOLD, SIDE_FACTS, GLOBAL_PLANES, ...) are ctx.pc's (the world's paths, sea and aprons: ctx.pc). The stage (tools/planes_faces_stage.py) calls run(); planes_faces does not import this module: only the planes step's code key holds it."""
 from __future__ import annotations
 
 import collections
@@ -175,12 +175,10 @@ def window_step(ctx):
     celly = box["north"] - JJ // pf.FINE
     region = (cellx >= x0c) & (cellx <= x1c) & (celly >= y0c) & (celly <= y1c)
 
-    def in_cells(r, a, b, c, d):
-        return a - 0.5 <= r["cx"] < b + 0.5 and c - 0.5 <= r["cy"] < d + 0.5
     rooms = dict(C.rooms)
     rooms.update({b: r for b, r in list(C.bridges.items()) + list(getattr(C, "beds", {}).items()) if b in C.plate_by_id})
-    reg_ids = sorted((i for i, r in rooms.items() if in_cells(r, x0c, x1c, y0c, y1c)), key=int)
-    win_ids = sorted((i for i, r in rooms.items() if in_cells(r, x0c - pf.MARGIN, x1c + pf.MARGIN, y0c - pf.MARGIN, y1c + pf.MARGIN)), key=int)
+    reg_ids = sorted((i for i, r in rooms.items() if pf.room_in(r["cx"], r["cy"], cells)), key=int)
+    win_ids = sorted((i for i, r in rooms.items() if pf.room_in(r["cx"], r["cy"], cells, pf.MARGIN)), key=int)
     reg_set, win_set = set(reg_ids), set(win_ids)
     plates = C.plate_by_id
     fine_today = SeenLand(fine_today, cells, box)

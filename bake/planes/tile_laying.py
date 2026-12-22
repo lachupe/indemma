@@ -20,13 +20,13 @@ import numpy as np
 
 from bake.land import arda_rivers
 from bake.planes import tile_documents
-from bake.planes.planes_faces import EDGE_HELD, MARGIN, apron_points, runs_in, sea_points, tile_blend, water_window, window_points, world_json
+from bake.planes.planes_faces import EDGE_HELD, MARGIN, apron_points, room_in, runs_in, sea_points, tile_blend, water_window, window_points, world_json
 from bake.planes.planes_keep import TileReadError, runs_digest, seen_window
 from bake.shared import land_codecs, sea_cells
 from bake.shared.fineio import compress_fine, decode_fine
 from bake.shared.grid import FINE, UNIT
 from bake.shared.tile_pieces import digest_of
-from bake.water import water_model, water_verdict
+from bake.water import water_verdict
 
 BAR_STONY = 220
 TEXEL = 4
@@ -248,7 +248,7 @@ class Land:
             number = document["rooms"].get(rid)
             return number is not None and document["reaches"][number - 1].get("kind") == "river"
         rooms = {rid for j in self._earlier(k) for row in self.laid[j]["record"]["reaches"] for rid, east, north, _sea in row["rooms"]
-                 if water_model.paints_room({"cx": east, "cy": north}, self.box, self.wins[k], FINE)}
+                 if room_in(east, north, self.cells[k], MARGIN)}
         return digest_of([self.fine[part(win)], runs_digest(self.runs_at(k, win), levels, win), sorted(rid for rid in rooms if river(water, rid) != river(self.water, rid))])
 
     def _wet(self, k):

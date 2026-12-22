@@ -312,8 +312,8 @@ class Seen(unittest.TestCase):
 class LandSeen(unittest.TestCase):
     """What a later tile's key says of the land its earlier neighbours left (tile_laying.Land.seen())."""
 
-    def seen(self, res, tile=EAST):
-        cells = [FIRST, tile]
+    def seen(self, res, tile=EAST, first=FIRST):
+        cells = [first, tile]
         with tempfile.TemporaryDirectory() as made:
             folder = os.path.join(made, "world")
             sample.write(folder, sample.rooms())
@@ -328,16 +328,24 @@ class LandSeen(unittest.TestCase):
                 land.take(0, block)
             return land.seen(1)
 
-    def pond(self, kind, x=14, column=40):
-        res = sample.blank(FIRST)
+    def pond(self, kind, x=14, column=40, y=24, first=FIRST):
+        res = sample.blank(first)
         res["game"]["water"]["_label"][60:70, column:column + 8] = 1
-        res["game"]["rooms"]["500"] = sample.record("500", {"x": x, "y": 24})
+        res["game"]["rooms"]["500"] = sample.record("500", {"x": x, "y": y})
         res["game"]["water"]["_reaches"].append({"level": 6.0, "kind": kind, "points": 0, "rooms": ["500"], "bbox": []})
         return res
 
     def test_a_river_counts_by_its_room_though_its_water_lies_out_of_sight(self):
         self.assertNotEqual(self.seen(self.pond("river")), self.seen(self.pond("lake")))
         self.assertEqual(self.seen(self.pond("river", x=4)), self.seen(self.pond("lake", x=4)))
+
+    def test_a_room_counts_wherever_the_solve_takes_it_in_also_on_the_edge_of_its_window(self):
+        south = (0, 15, 0, 15)
+        for first, tile, x, y, taken in ((FIRST, EAST, 12.5, 24, True), (FIRST, EAST, 12.4, 24, False), (south, FIRST, 8, 12.5, True),
+                                         (south, FIRST, 8, 12.4, False), (FIRST, south, 8, 18.4, True), (FIRST, south, 8, 18.5, False)):
+            self.assertEqual(pf.room_in(x, y, tile, pf.MARGIN), taken, (tile, x, y))
+            river, lake = (self.seen(self.pond(kind, x=x, y=y, first=first), tile, first) for kind in ("river", "lake"))
+            self.assertEqual(river != lake, taken, (tile, x, y))
 
     def test_a_neighbour_that_failed_leaves_the_surfaces_land(self):
         self.assertNotEqual(self.seen(None), self.seen(sample.blank(FIRST)))
