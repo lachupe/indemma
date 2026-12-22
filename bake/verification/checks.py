@@ -41,7 +41,7 @@ OWN_BANDS = os.path.join(PROJECT, "data", "verify_bands.json")
 LAND, RELEASE = "land", "release"
 STAGES = (LAND, RELEASE)
 RELEASE_CHECKS = ("fine_file", "far_levels", "ground_ways", "layout_pieces", "support", "way_records", "way_sides",
-                  "frame_water", "hand_receipts", "secret_faces", "masonry", "water_spikes")
+                  "frame_water", "hand_receipts", "secret_faces", "masonry", "water_spikes", "places")
 
 
 def verify_bands():
