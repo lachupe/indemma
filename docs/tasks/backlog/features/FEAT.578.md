@@ -62,3 +62,7 @@ moving into the templates (FEAT.577).
 ## Refresh 2026-12-22
 
 Both blockers are done (FEAT.575 and FEAT.577) and the slot editor landed with e323b49c8f (2026-12-12). Left: an action's switch in a cell, and a rule that exchanges a cell's content. ADR 0452 (slots ship without keys) now decides the keys.
+
+## New lead 2026-12-22
+
+Taken over from the session "Client" by the session "UX & UI track: finish and land" (edit machine), at the word of the user. The work is on merge/client-1222 @ cd504c9ae9, not final; 407759b05b is not to be landed. Fresh reviews per ticket run now; the full Godot run follows about 16:00.
