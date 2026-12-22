@@ -76,3 +76,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Part done 2026-12-22
+
+On fix/client-bundle-mapedits-1222: an opened boulder stands clear of its gap (box test over all boulder leaves). Still open: the mossy, vine-covered look, which needs a rule in leaf_details() of bake/edges/way_sides.py and a bake. New by map arithmetic, no picture yet: at 8605/8606 and 2147/2148 the opened stone reaches 8.9 and 8.8 from the middle, past the room edge at 8, and may stand before a sign there.
