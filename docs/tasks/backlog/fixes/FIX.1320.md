@@ -1,7 +1,7 @@
 ---
 id: "FIX.1320"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,9 @@ verification: {"scenario": "Identify shaders in the last interrupted group witho
 topic_plan: "self"
 fast_check: "Shader request identity and ordered progress in shader_warmup_smoke"
 deep_check: "Exercise Graphics Apply and inspect real off-screen start log"
-implementers: ["01a29441-bbf4-7c72-bbb1-c6cbe8893473", "Coordinator"]
 landed: "4abc9a6458bd 2026-12-21"
-stage: "live"
-stage_note: "Coordinator \u00b7 scenario \u00b7 Identify shaders in the last interrupted group without guessing the failing pipeline"
+implementers: ["01a29441-bbf4-7c72-bbb1-c6cbe8893473", "Coordinator"]
+review: {"reviewer": "Orga reviewer subsession 2026-12-22 (Claude)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "4abc9a6458", "verdict": "land", "check": ["shader_warmup_smoke", "watchdog_smoke"], "source": "<storage>/orga-audit-1221/review-30.md", "landed": "4abc9a6458bd 2026-12-21", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1320 — Record shader warm-up progress for GPU failures
@@ -50,3 +49,14 @@ User 2026-12-21: Anyways, put enough debug information in the log, so that we co
 ## Note 2026-12-21
 
 Forward+ RTX 3060 Ti Apply 375 checks passed. Sky 2/2, water_reach 3/2, water_surface 1/1 reported along with device limits, texture settings, video/texture/buffer and process memory. Watchdog abrupt kill and crash 23 checks passed. Headless warmup 94 passed. Cold GPU test hit 2000-frame limit at 30 fps then completed uncapped; retesting with shared shader cache and 12 fps. Verify default logs in staged export.
+
+## Independent review 2026-12-22 · 4abc9a6458 · Orga reviewer subsession 2026-12-22 (Claude)
+
+- reviewer: Orga reviewer subsession 2026-12-22 (Claude)
+- model: claude-opus-5-6
+- day: 2026-12-22
+- sha: 4abc9a6458
+- verdict: land
+- check: shader_warmup_smoke, watchdog_smoke
+- source: <storage>/orga-audit-1221/review-30.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
