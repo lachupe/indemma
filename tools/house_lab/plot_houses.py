@@ -5,6 +5,7 @@ import json
 import sys
 from dataclasses import replace
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
 if not __package__:
@@ -69,6 +70,47 @@ def built(name: str) -> dict:
     return {"schema": "plot-house-1", **crown}
 
 
+class Needed(NamedTuple):
+    plots: set[str]
+    fitted: set[str]
+
+
+def needed() -> Needed:
+    """The designs the next bake asks for: every house of the layout solved now over the hand's rows, plot houses by name and fitted houses by file."""
+    from bake.edges import houses
+    from bake.layout_py import map_buildings
+    from bake.layout_rooms import solve
+    from bake.room_rules.side_records import door_models, kit_house
+    from bake.shared import paths
+    from tools import street_fronts
+    from tools.house_lab import laid_town
+    people = json.loads((ROOT / "data/world/people.json").read_text(encoding="utf-8"))
+    laid = solve.seated(street_fronts.dry_layout(), paths.map_path(), people, {})
+    world = laid.stage_world()
+    laid.readers.attach(world)
+    parts, fitted = {}, set()
+    for room in world.catalogue.rooms:
+        house = laid.readers.plan_of(room)
+        rooms = [str(member) for member in house.get("rooms", [])]
+        if not rooms or rooms[0] != room:
+            continue
+        try:
+            found = door_models.standing_for(world, rooms, map_buildings.house_front_of(house))["model"]
+        except kit_house.NotBuilt as missing:
+            found = kit_house.FOLDER + missing.design + ".json"
+        if found.startswith(kit_house.FOLDER):
+            fitted.add(found.removeprefix(kit_house.FOLDER).removesuffix(".json"))
+        plot = {} if found else plot_house.part(world, rooms)
+        if plot:
+            parts[room] = {"plot": plot}
+    frames, sides = laid_town.laid_out(tuple(plot_house.table()["frames"]))
+    return Needed({plot["design"] for plot in plots.table(houses.plots(parts), frames, list(sides.values()))}, fitted)
+
+
+def stored(folder: Path) -> set[str]:
+    return {path.stem for path in folder.glob("*.json")}
+
+
 def text_of(name: str) -> str:
     return json.dumps(built(name), separators=(",", ":")) + "\n"
 
@@ -76,7 +118,7 @@ def text_of(name: str) -> str:
 def main() -> None:
     ask = argparse.ArgumentParser()
     ask.add_argument("names", nargs="*", help="designs to build; none: every design that stands in the folder")
-    ask.add_argument("--check", action="store_true", help="exit 1 where a stored design is not what its name builds")
+    ask.add_argument("--check", action="store_true", help="exit 1 where a stored design is not what its name builds, or a house of today's layout has none")
     given = ask.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     stale = []
@@ -87,8 +129,18 @@ def main() -> None:
             continue
         path.write_text(text, encoding="utf-8")
         print(f"{name}: {len(text) // 1024} KB")
-    if stale:
-        sys.exit("not what their names build: " + ", ".join(stale))
+    if given.check:
+        today = needed()
+        missing, unused = today.plots - stored(OUT), stored(OUT) - today.plots
+        unfit = today.fitted - stored(OUT.parent / "plain")
+        for told, names in (("not what its name builds", stale), ("missing", missing), ("no longer used", unused), ("missing fitted house", unfit),
+                            ("fitted house no longer used", stored(OUT.parent / "plain") - today.fitted)):
+            for name in sorted(names):
+                print(f"{told}: {name}")
+        if missing:
+            print("python3 -m tools.house_lab.plot_houses " + " ".join(sorted(missing)))
+        if stale or missing or unused or unfit:
+            sys.exit(1)
 
 
 if __name__ == "__main__":

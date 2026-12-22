@@ -152,6 +152,18 @@ class Footing(unittest.TestCase):
         self.assertEqual(plot_house.footing(self.world({**whole, "2": {"exits": {"west": ["1"]}, "floor": 1.0}}), ["1", "2"]), "fitted")
         self.assertEqual(plot_house.footing(self.world({"1": {}, "2": {}}), ["1", "2"]), "fitted")
 
+    def test_the_kind_comes_from_every_room_that_says_it_is_a_house(self):
+        views = {"1": {"exits": {"east": ["2"], "up": ["3"]}}, "2": {}, "3": {"storey": 1}}
+        w = self.world(views, skies={"2": "open"})
+        w.catalogue.keys = {room: "mume:" + room for room in views}
+        names = {"1": "main room", "2": "a road", "3": "farmhouse"}
+        said = {room: {"name": name, "description": ""} for room, name in names.items()}
+        w.resolve = lambda room: {}
+        with mock.patch.object(plot_house, "table", return_value=dict(plot_house.table(), frames=[FRAME])), \
+                mock.patch("bake.room_rules.room_facts.words.room_words", side_effect=lambda catalogue, room: said[room]):
+            found = plot_house.part(w, ["1", "3"])
+        self.assertEqual((found["rooms"], found["kind"], found["wall"]), (["1"], "farmhouse", "limewash"))
+
     def test_the_rule_acts_only_in_the_places_the_data_opens(self):
         self.assertEqual(self.asked("A Barn", frames=()), "")
 

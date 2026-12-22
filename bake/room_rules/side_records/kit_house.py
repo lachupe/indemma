@@ -196,11 +196,13 @@ def design_of(w, rooms, looks, front, ways, people=""):
 
 
 class NotBuilt(ValueError):
-    pass
+    def __init__(self, design):
+        super().__init__("no kit house of the design %s: python3 tools/house_lab/plain_houses.py %s; python3 tools/model_doors.py" % (design, design))
+        self.design = design
 
 
 def file_of(design):
     path = FOLDER + design.name + ".json"
     if not model_doors.standing_house(path):
-        raise NotBuilt("no kit house of the design %s: python3 tools/house_lab/plain_houses.py %s; python3 tools/model_doors.py" % (design.name, design.name))
+        raise NotBuilt(design.name)
     return path

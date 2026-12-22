@@ -78,7 +78,7 @@ def part(w, rooms):
     if found.get("footing") != PLOT:
         return {}
     ground = sorted(found["rooms"], key=lambda room: (len(room), room))
-    kind = kit_house.kind_of(w, ground, [])
+    kind = kit_house.kind_of(w, rooms, [])
     said = kit_house.told_by(w, rooms)
     own = table()["types"][said.type].get("wall")
     return {"rooms": ground, "kind": said.type, "wall": own or kit_house.wall_of(w, ground, kind), "state": kit_house.state_of(w, ground, kind),

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import os
 from dataclasses import dataclass, field
 
@@ -195,8 +194,3 @@ def built(plots, project=PROJECT):
     if missing:
         raise NoPlot("no plot house of %d designs: python3 -m tools.house_lab.plot_houses %s" % (len(missing), " ".join(missing)))
     return plots
-
-
-def plan_of(design, project=PROJECT):
-    with open(os.path.join(project, FOLDER, design + ".json"), encoding="utf-8") as handle:
-        return json.load(handle)

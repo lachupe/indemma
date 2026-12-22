@@ -10,7 +10,7 @@ from bake.shared.common import PROJECT
 
 WORDS = os.path.join(PROJECT, "data", "house_kit", "house_types.json")
 RUIN, UNDECIDED = "ruin", "undecided"
-ROOM = "room"
+ROOM, OPEN = "room", "open"
 NOTHING = ("", "", "")
 SENTENCE = re.compile(r"(?<=[.!?])\s+")
 ARTICLES = r"(?:an?|the|this|that|his|her|its|your) "
@@ -75,9 +75,12 @@ def of_name(name):
     return Said(kind, "name", word) if group else None
 
 
+def first_sentence(description):
+    return SENTENCE.split(" ".join(description.lower().split()), maxsplit=1)[0]
+
+
 def of_description(description):
-    first = SENTENCE.split(" ".join(description.lower().split()), maxsplit=1)[0]
-    for at in subject().finditer(first):
+    for at in subject().finditer(first_sentence(description)):
         words = at[1].split()
         for end in range(1, len(words) + 1):
             group, kind, word = last_noun(" ".join(words[:end]))
@@ -94,7 +97,14 @@ def is_house(said, terrains):
     return said.type in {*buildings(), ROOM, UNDECIDED} and not set(terrains) <= set(table()["no_house_on"])
 
 
+def in_a_tent(rooms):
+    tent = re.compile(r"\b%s\b" % table()["tent"])
+    return next((found[0] for name, description in rooms for text in (name.lower(), first_sentence(description)) if (found := tent.search(text))), "")
+
+
 def type_of(rooms, ruined=False):
+    if tent := in_a_tent(rooms):
+        return Said(OPEN, "name" if any(tent in name.lower() for name, _ in rooms) else "description", tent)
     if ruined:
         return Said(RUIN, "name", RUIN)
     types = table()["types"]

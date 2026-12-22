@@ -68,6 +68,8 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 		map_data.derived_drop(PLANS)
 		connect_hillsides()
 		var plans_in_use := resolve(candidates)
+		for anchor: String in refused(map_data, plans, plans_in_use):
+			push_warning("the planned house of %s does not fit its rooms and is not drawn" % anchor)
 		if site_facts.is_valid():
 			plans_in_use.merge(TypedRead.dict_of(site_facts.call(map_data, TypedRead.dict(plans_in_use, "sockets"))))
 		map_data.derived_set(PLANS, &"current", plans_in_use)
@@ -218,6 +220,14 @@ func resolve(candidates: Dictionary) -> Dictionary:
 		for member: String in rooms:
 			fronts[member] = frame
 	return {"crowns": accepted, "owners": owners, "finishes": finishes, "fronts": fronts, "sockets": sockets}
+
+static func refused(map_data: MapCatalogue, plans: Dictionary, in_use: Dictionary) -> Array[String]:
+	var accepted := TypedRead.dict(in_use, "crowns")
+	var left: Array[String] = []
+	for anchor: String in plans:
+		if not accepted.has(anchor) and map_data.rooms.has(anchor) and map_data.drawn(anchor):
+			left.append(anchor)
+	return left
 
 static func resolved(map_data: MapCatalogue, section: String) -> Dictionary:
 	if map_data == null:

@@ -21,13 +21,21 @@ class Words(unittest.TestCase):
 
     def test_the_last_noun_of_the_name_is_what_stands_there(self):
         for name, kind in (("The Inn's Stables", "barn"), ("A Hunter's Cabin", "cabin"), ("Storage Shed Beside the Barn", "shed"), ("Inside a Large Barn", "barn"),
-                           ("A Lean-to Behind a Farmhouse", "shed"), ("The Tavern's Kitchen", "room"), ("Tent Stable", "barn")):
+                           ("A Lean-to Behind a Farmhouse", "shed"), ("The Tavern's Kitchen", "room"), ("A Wooden Cottage Under the Three Trees", "cottage"), ("Under the Wagon", "below")):
             self.assertEqual(said(name).type, kind, name)
 
     def test_a_room_of_a_named_building_says_the_building(self):
         answer = said("Living Room of a Large Home")
         self.assertEqual((answer.type, answer.room_of), ("house", True))
         self.assertFalse(said("A Large Home").room_of)
+
+    def test_a_smithy_or_a_stable_in_a_tent_is_no_house(self):
+        self.assertEqual(said("Tent Stable").type, "open")
+        self.assertEqual(said("Simple Smithy", description="A furnace looms in the back of the tent. It smokes.").type, "open")
+        self.assertEqual(said("Simple Smithy", description="A furnace smokes. The smith sleeps in a tent outside.").type, "smithy")
+
+    def test_a_building_that_houses_something_is_not_called_a_house(self):
+        self.assertEqual(said("Hythe", description="This structure is designed to house slender boats.").type, house_type.UNDECIDED)
 
     def test_a_room_behind_a_building_is_not_that_building(self):
         self.assertEqual(said("Windowless Room Behind a Workshop").type, house_type.ROOM)
