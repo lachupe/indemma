@@ -5,19 +5,19 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits batch processing"
+owner: "Mapedits"
 request_id: "f3cd617b3b3130d6b782429bac98fb50"
 requested_at: "2026-12-16T16:50:00Z"
 verification: {"visual": "Room 1940 and room up re-laid out cleanly"}
 topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
-implementers: ["Mapedits batch processing", "agy-ca702afd", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
-stage: "in-progress"
-branch: "mapedit/1221-pkg-1221"
+implementers: ["Mapedits", "Mapedits batch processing", "agy-ca702afd", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+stage: "handed-over"
+branch: "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061"
 worktree: "mume3d-me1221pkg"
-stage_note: "offline layout first; lands after the 2026-12-21 package"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221", "started": "2026-12-21T22:31:41Z"}
+stage_note: "map-edit package 2026-12-21, reviewed LAND"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221@65489570f3c4a5f215bd28389bff5fc1fb3b8061", "started": "2026-12-22T08:01:38Z"}
 ---
 
 # MAPEDIT.1451 — the room up is literally 1S of this room. Try to re-layout
