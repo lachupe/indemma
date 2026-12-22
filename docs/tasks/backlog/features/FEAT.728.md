@@ -58,16 +58,16 @@ Approach (e3c9d3d216, runtime code only): `NatureMeshes.light_from_own_levels()`
 3. **Tests.** `tree_kit_switch_smoke` and `graphics_settings_smoke` held the swap. The first now expects the middle level where a tree has levels; the second checks the swap on pieces without levels. New in `far_levels_smoke`: for every piece the light kit swaps, start level, far level, material, height and foot.
 4. **Switch sizes** (after the review, B1). `lod_keys()` multiplies by the preset's threshold, so a level takes over at a stated height on the screen on every preset: 200 and 66 px, and 130 px for the far level of a tree that starts at its middle level (`PIXELS_FROM_MIDDLE`). Before that it was 6 times as much on Laptop: 396 px. The size counts the tree at its model's size: `FarLevels.bias_of()` never goes under 1, so a tree at a third of its model's size changes at 43 px, not 130.
 
-Which level the rooms' own trees draw on Laptop, calculated from the shipped places (1920x1080, tilt 0.8, 5 rooms round, forest between the rooms and PERF.178 not counted). Cells: middle / far trees, triangles, against today's stand-ins:
+Which level the rooms' own trees draw on Laptop, calculated from the shipped places (1920x1080, tilt 0.8, 5 rooms round, by the distance to each batch's box as Godot measures it; forest between the rooms and PERF.178 not counted). Cells: middle / far trees, triangles, against today's stand-ins:
 
 | room, zoom | trees | today | 396 px (first version) | 66 px | 130 px | 200 px | 130 px at the tree's real size |
 |---|---|---|---|---|---|---|---|
-| 8778, 21 | 18 | 13,426 | 18/0, 35,142, 2.6x | 18/0, 35,142, 2.6x | 18/0, 35,142, 2.6x | 18/0, 35,142, 2.6x | 18/0, 35,142, 2.6x |
-| 8778, 40 | 68 | 46,924 | 29/39, 69,184, 1.5x | 68/0, 132,827, 2.8x | 68/0, 132,827, 2.8x | 68/0, 132,827, 2.8x | 8/60, 33,179, 0.7x |
-| 8778, 110 | 254 | 172,417 | 0/254, 74,911, 0.4x | 254/0, 496,003, 2.9x | 68/186, 188,433, 1.1x | 14/240, 98,459, 0.6x | 0/254, 74,911, 0.4x |
-| 116267, 21 | 149 | 107,932 | 149/0, 253,589, 2.3x | 149/0, 253,589, 2.3x | 149/0, 253,589, 2.3x | 149/0, 253,589, 2.3x | 149/0, 253,589, 2.3x |
-| 116267, 40 | 342 | 253,476 | 189/153, 360,775, 1.4x | 342/0, 593,120, 2.3x | 342/0, 593,120, 2.3x | 335/7, 581,528, 2.3x | 329/13, 585,281, 2.3x |
-| 116267, 110 | 873 | 566,568 | 0/873, 256,004, 0.5x | 873/0, 1,431,444, 2.5x | 443/430, 845,908, 1.5x | 78/795, 358,556, 0.6x | 284/589, 652,376, 1.2x |
+| 8778, 21 | 18 | 13,426 | 18/0, 35,142, 2.6x | 18/0, 35,142, 2.6x | 18/0, 35,142, 2.6x | 18/0, 35,142, 2.6x | 15/3, 30,051, 2.2x |
+| 8778, 40 | 68 | 46,924 | 25/43, 62,456, 1.3x | 68/0, 132,827, 2.8x | 68/0, 132,827, 2.8x | 67/1, 131,469, 2.8x | 8/60, 33,179, 0.7x |
+| 8778, 110 | 254 | 172,417 | 0/254, 74,911, 0.4x | 254/0, 496,003, 2.9x | 61/193, 176,703, 1.0x | 2/252, 78,275, 0.5x | 0/254, 74,911, 0.4x |
+| 116267, 21 | 149 | 107,932 | 146/3, 249,373, 2.3x | 149/0, 253,589, 2.3x | 149/0, 253,589, 2.3x | 149/0, 253,589, 2.3x | 149/0, 253,589, 2.3x |
+| 116267, 40 | 342 | 253,476 | 135/207, 286,440, 1.1x | 342/0, 593,120, 2.3x | 342/0, 593,120, 2.3x | 332/10, 578,804, 2.3x | 315/27, 567,219, 2.2x |
+| 116267, 110 | 873 | 566,568 | 0/873, 256,004, 0.5x | 873/0, 1,431,444, 2.5x | 394/479, 786,574, 1.4x | 58/815, 332,970, 0.6x | 255/618, 610,236, 1.1x |
 
    **Open finding, on every preset:** `FarLevels.bias_of()` never goes under 1, so a tree at a third of its model's size changes at 43 px, not at the stated 130 (on the full kit 67 and 22, not 200 and 66). Trees keep fine levels longer than meant. The last column shows what the real size would save on Laptop. Decided 2026-12-22 by the Vegetation session: measure at 130 px first, leave `bias_of()` alone, since changing it changes Balanced and Full.
    Balanced and Full: threshold 1, so every key is what it was. The four Tevy shrubs start at their middle level too (next point). The drawn bushes had the same mistake: FIX.1500.
@@ -88,14 +88,16 @@ Weighted by the 128,964 trees placed in the light kit: stand-in 668 triangles, m
 
 Stand-ins no longer drawn, for removal if the trial stays (their rows still give the light kit's heights, so rows and files go only together with a bake): Light_Tree_Broadleaf, _Slender, _Fir, _Round_Dark, _Mallorn, _Pine, _Willow, _Dead_Spreading, _Dead_Tall, _Young. Light_Tree_Ancient_Giant stays: Tree_Ancient_Giant has no levels.
 
-From the character's eyes, mean of four directions, rooms' own trees at 130 px: 8778 63,614 to 175,691 triangles, 116267 228,290 to 554,431, 21662 240,861 to 624,337. This is where the trial costs most.
+From the character's eyes, mean of four directions, rooms' own trees at 130 px: 8778 63,614 to 150,165 triangles, 116267 228,290 to 502,844, 21662 240,861 to 584,464. This is where the trial costs most.
 
 Before any run or trial: 36 of the 38 level files are not in the store (the props pack at FEAT.321's tip holds the oak's two). Until they are, those trees stay stand-ins on the light kit.
+
+Second review (2026-12-22, by reading), all fixed in b777e55de0: the threshold's table is in GraphicsSettings, so the launcher's export is whole (`test_launcher_export` passes); `MapWindow.follow_build()` drops the bands' kit and the ground cover's meshes with the rest; the probe clears its biases per room and measures the distance to the box; a missing level file fails `far_levels_smoke`, which now also reads the made trees' switch sizes; a placeholder stands at the placed height. The stated sizes hold inside the room window: in the ring outside it `DrawReach.far_bias()` makes them 4 times as large on Laptop, twice on Balanced.
 
 ## Handoff / resume
 
 Updated: 2026-12-22, before any Godot run
-Commit: cac2739cf5 on feat/728-laptop-trees-1222
+Commit: b777e55de0 on feat/728-laptop-trees-1222
 Implemented: the light kit's start at the middle level, the two loaders, tests, docs and the facts row
 Validation: test_fact_owners, test_plant_levels, test_data_not_code pass; facts check clean; merges clean with main and perf/dial-lod-1222. No Godot test, parse check, gate, picture or measurement yet
 Next action: after the bake, push or copy the level files, import, run the smokes under Validation, the quick gate, a new review. test_plant_levels skips here without the files; with them Tree_Dead_Spreading_LOD2 stays red until it is made again

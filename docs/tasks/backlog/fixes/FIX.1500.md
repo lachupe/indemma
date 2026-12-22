@@ -21,7 +21,7 @@ assignment: {"session": "Laptop trees", "name": "Laptop trees", "machine": "arch
 ## Goal and scope
 
 Request: the user, 2026-12-22, on a laptop picture: "huge leafs. Plausible or a bug?"
-Outcome: a drawn bush, hedge, tussock or thicket changes level at a stated height in real pixels on every preset, by `NatureMeshes.lod_keys()`. Shapes and colours are not changed.
+Outcome: a drawn bush, hedge, tussock or thicket changes level at a stated height in real pixels on every preset, by `NatureMeshes.lod_keys()`, where its batch tells Godot the plants' scale: a room's own plants, barriers, sides, the forest between rooms and single props. Not covered: the plants drawn through `cover_clutter`, `band_kit`, `room_marks` and `surround_cover`, which never set `lod_bias` and change about 20 times too early on every preset: FIX.1502. A picture of one of those shows no change here. Shapes and colours are not changed.
 Depends on: FEAT.728, FIX.1414
 Constraints: Balanced and Full unchanged; one rule for authored and drawn levels.
 
@@ -29,7 +29,7 @@ Fact and owner: `model.replacement`, `data/props/rules.json:model_set`
 
 ## Acceptance
 
-- On every Small props setting a drawn bush changes at 83 and 28 px of its height, one that starts at its middle level at 42 px.
+- On every Small props setting a drawn bush of the covered kinds changes at 83 and 28 px of its height, one that starts at its middle level at 42 px, inside the room window.
 - On Balanced and Full every key is what it was.
 - A before and after picture on the Laptop preset, and the FPS in the same run as FEAT.728.
 
@@ -46,12 +46,12 @@ Calculated for Laptop (Forward+, so Barrier detail is full and an ordinary bush 
 | room | view | bushes near / middle / far, triangles before | after |
 |---|---|---|---|
 | 21662, the richest surroundings | zoom 21 | 0/0/309, 38,934 | 0/136/173, 87,078 |
-| | zoom 40 | 0/0/565, 71,190 | 0/6/559, 73,314 |
+| | zoom 40 | 0/0/565, 71,190 | 0/2/563, 71,898 |
 | | zoom 110 | 0/0/1,931, 243,306 | the same |
-| 116267 | zoom 21 | 0/0/130, 16,380 | 0/59/71, 37,266 |
+| 116267 | zoom 21 | 0/0/130, 16,380 | 0/43/87, 31,602 |
 | | zoom 40, 110 | 35,154 and 102,312 | 36,216 and the same |
 
-From the eyes, bushes and tufts, mean of four directions: 21662 215,075 to 269,213, 116267 73,157 to 96,843, 8778 45,571 to 53,039. The count does not speak against 42 px. If the light presets started every bush at its middle shape, the same views would take 165,949, 51,297 and 34,365, less than before the fix: a choice.
+From the eyes, bushes and tufts, mean of four directions: 21662 146,548 to 204,905, 116267 39,881 to 75,470, 8778 31,909 to 45,601. The count does not speak against 42 px. If the light presets started every bush at its middle shape, the same views would take 140,905, 47,757 and 31,037: a choice. On `--method=mobile` Barrier detail is light and they start there already.
 
 FIX.1414 (0fd216aff3) merges without a conflict and in meaning: it changes the bushes' colours, material and the sides' tint, no key and no shape; the test's changed parts do not overlap.
 Not touched: the ground cover's clumps (`CoverSettle.LOD_KEY_RADIUS`) have keys of their own that do not count in the threshold either. Not measured.
@@ -59,7 +59,7 @@ Not touched: the ground cover's clumps (`CoverSettle.LOD_KEY_RADIUS`) have keys 
 ## Handoff / resume
 
 Updated: 2026-12-22, before any Godot run
-Commit: d26f1fbfd3 on fix/1500-bush-switch-1222, on top of FEAT.728's cac2739cf5
+Commit: c4118624e5 on fix/1500-bush-switch-1222, on top of FEAT.728's b777e55de0
 Implemented: the sizes through one rule, tests, docs
 Validation: Python tests of the facts registry, plant levels and data pass; no Godot run yet
 Next action: after the bake far_levels_smoke, cover_plan_smoke, barrier_preload_smoke, the quick gate, a review
