@@ -130,7 +130,17 @@ def _hung(laid, under, water, head, out, across):
     low = min(heights)
     bank = math.isnan(water) or high >= water - 0.05
     foot = v.v3(head[0], high if bank else water, head[2])
-    return foot, bank, high - low
+    return foot, bank, high, high - low
+
+
+def _ladder(deck, head, out, foot, bank, bed):
+    drop = head[1] - foot[1]
+    if drop <= 0.0 or (bank and drop < LADDER_LEAST):
+        return {}
+    found = {"head": head, "foot": foot, "pier": not bank, "out": out, "deck": deck}
+    if drop < LADDER_LEAST:
+        found["base"] = v.with_y(foot, max(bed, head[1] - LADDER_LEAST))
+    return found
 
 
 def deck_ladder(laid, w, deck, under, side, aside=0.0):
@@ -149,9 +159,9 @@ def deck_ladder(laid, w, deck, under, side, aside=0.0):
         while t <= span:
             head = v.add(v.add(centre, v.mul(along, CELL * 0.5 - BESIDE_IN - t)), v.mul(out, ws.number("deck_width") * 0.5 + LADDER_OUT))
             head = v.with_y(head, top)
-            foot, bank, spread = _hung(laid, under, water, head, out, along)
-            if top - foot[1] >= LADDER_LEAST:
-                found = {"head": head, "foot": foot, "pier": not bank, "out": out, "deck": deck}
+            foot, bank, bed, spread = _hung(laid, under, water, head, out, along)
+            found = _ladder(deck, head, out, foot, bank, bed)
+            if found:
                 if bank and foot[1] <= under_floor + BANK_ABOVE and spread <= BANK_SLOPE_MOST:
                     return found
                 if not bank and not on_pier:
@@ -170,7 +180,5 @@ def end_ladder(laid, w, deck, under, side):
     reach = (size[2] if OFFSETS[side][0] else size[3]) * CELL * 0.5
     top = laid.stand_height(deck)
     head = v.with_y(v.add(centre, v.mul(out, reach + LADDER_OUT)), top)
-    foot, bank, _ = _hung(laid, under, _water(laid, w, under), head, out, (-out[2], 0.0, out[0]))
-    if top - foot[1] < LADDER_LEAST:
-        return {}
-    return {"head": head, "foot": foot, "pier": not bank, "out": out, "deck": deck}
+    foot, bank, bed, _ = _hung(laid, under, _water(laid, w, under), head, out, (-out[2], 0.0, out[0]))
+    return _ladder(deck, head, out, foot, bank, bed)
