@@ -1,7 +1,7 @@
 ---
 id: "FIX.1316"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,9 @@ verification: {"measurement": "No terrain instance above ground by more than 0.0
 topic_plan: "self"
 fast_check: "Run terrain_smoke.check_relief and measure grass against DrawnGround.in_room"
 deep_check: "Compare fresh and cached dressing on the Eregion hill and check neighbouring joins"
-implementers: ["01a29441-bbf4-7c72-bbb1-c6cbe8893473", "Grass footing"]
 landed: "5073164f7041 2026-12-20"
-stage: "live"
-stage_note: "Coordinator \u00b7 scenario \u00b7 The terrain_smoke hill passes after a fresh load and a cache reload"
+implementers: ["01a29441-bbf4-7c72-bbb1-c6cbe8893473", "Grass footing"]
+review: {"reviewer": "Orga reviewer subsession 2026-12-22 (Claude)", "model": "claude-opus-5-6", "day": "2026-12-22", "sha": "5073164f70", "verdict": "land", "check": ["terrain_smoke"], "source": "<storage>/orga-audit-1221/review-30.md", "landed": "5073164f7041 2026-12-20", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1316 — Hill grass floats above the drawn ground in terrain_smoke after win1300-1220
@@ -42,3 +41,14 @@ The post-bake gate on 61ce8b4fde passed seven of eight Godot tests. Only terrain
 ## Handoff / resume
 
 2026-12-20 CET. Reproduced on 61ce8b4fde. Separate repair pending. Trace the first divergence from the drawn surface.
+
+## Independent review 2026-12-22 · 5073164f70 · Orga reviewer subsession 2026-12-22 (Claude)
+
+- reviewer: Orga reviewer subsession 2026-12-22 (Claude)
+- model: claude-opus-5-6
+- day: 2026-12-22
+- sha: 5073164f70
+- verdict: land
+- check: terrain_smoke
+- source: <storage>/orga-audit-1221/review-30.md
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
