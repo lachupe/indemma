@@ -120,7 +120,8 @@ class PlanesSolve(unittest.TestCase):
 
 
 def on_whole_arrays(rp, parts, n, x0, tol=1e-10, most=20000):
-    """What pcg() stands for, the plain way: one part after another, every array as long as the whole map's solution, the other parts masked out."""
+    """What pcg() stands for, the plain way: one part after another on arrays as long as the whole map's solution, the other parts masked out. Only the
+    sums of products run over the part's own values, so they are the same bits however a BLAS adds."""
     R, C, V, b, w = rp._entries(parts)
     x, most_it, worst = x0.copy(), 0, 0.0
     label = rp.room_parts(*rp._room_edges(R, C, n))
@@ -137,18 +138,18 @@ def on_whole_arrays(rp, parts, n, x0, tol=1e-10, most=20000):
             return np.bincount(c_, v_ * (w_ * np.bincount(r_, v_ * v[c_], minlength=len(w_)))[r_], minlength=n) + 1e-9 * v
         rhs = np.bincount(c_, v_ * (w_ * b_)[r_], minlength=n) * own
         diag = np.bincount(c_, w_[r_] * v_ * v_, minlength=n) + 1e-9
-        r, norm, it = (rhs - normal(x)) * own, max(np.linalg.norm(rhs), 1e-30), 0
+        r, norm, it = (rhs - normal(x)) * own, max(np.linalg.norm(rhs[own]), 1e-30), 0
         z = r / diag
-        p, rz = z.copy(), r @ z
-        while np.linalg.norm(r) > tol * norm and it < most:
+        p, rz = z.copy(), r[own] @ z[own]
+        while np.linalg.norm(r[own]) > tol * norm and it < most:
             q, it = normal(p) * own, it + 1
-            a = rz / (p @ q)
+            a = rz / (p[own] @ q[own])
             x += a * p
             r -= a * q
             z = r / diag
-            rz, before = r @ z, rz
+            rz, before = r[own] @ z[own], rz
             p = z + (rz / before) * p
-        most_it, worst = max(most_it, it), max(worst, float(np.linalg.norm(r) / norm))
+        most_it, worst = max(most_it, it), max(worst, float(np.linalg.norm(r[own]) / norm))
     return x, most_it, worst
 
 

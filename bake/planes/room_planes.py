@@ -187,44 +187,37 @@ def _entries(parts):
         np.concatenate([p[4] for p in parts])
 
 
-def _cg(R, C, V, b, w, x, at, wide, tol, most):
+def _cg(R, C, V, b, w, x, tol, most):
     """CG on the normal equations of one part of the rooms, from `x`, its columns' values (in place; with no row they stay): `R`, `C`, `V` the
     entries by the part's own row and column numbers, `b` and `w` of its rows. Stops at a residual under `tol` of the part's own right side (its
-    own stop). A dot product adds in lanes, so the same values at other places end in other last bits: each is taken over the whole
-    solution's length, the part's values at their columns `at` in `wide` (two lines, zero at every other column). Returns (iterations,
-    relative residual)."""
+    own stop). Every sum runs over the part alone, so its answer hangs on no other part. Returns (iterations, relative residual)."""
     if len(b) == 0:
         return 0, 0.0
-    left, right = wide
-
-    def spread(line, values):
-        line[at] = values
-        return line
 
     def normal(v):
-        return np.bincount(C, V * (w * np.bincount(R, V * v[C], minlength=len(b)))[R], minlength=len(at)) + 1e-9 * v
-    rhs = np.bincount(C, V * (w * b)[R], minlength=len(at))
-    diag = np.bincount(C, w[R] * V * V, minlength=len(at)) + 1e-9
-    norm = max(np.linalg.norm(spread(left, rhs)), 1e-30)
+        return np.bincount(C, V * (w * np.bincount(R, V * v[C], minlength=len(b)))[R], minlength=len(x)) + 1e-9 * v
+    rhs = np.bincount(C, V * (w * b)[R], minlength=len(x))
+    diag = np.bincount(C, w[R] * V * V, minlength=len(x)) + 1e-9
     r = rhs - normal(x)
-    if np.linalg.norm(spread(left, r)) <= tol * norm:
-        return 0, float(np.linalg.norm(left) / norm)
+    norm = max(np.linalg.norm(rhs), 1e-30)
+    if np.linalg.norm(r) <= tol * norm:
+        return 0, float(np.linalg.norm(r) / norm)
     z = r / diag
     p = z.copy()
-    rz = left @ spread(right, z)
+    rz = r @ z
     it = 0
     for it in range(1, most + 1):
         q = normal(p)
-        a = rz / (spread(left, p) @ spread(right, q))
+        a = rz / (p @ q)
         x += a * p
         r -= a * q
-        if np.linalg.norm(spread(left, r)) <= tol * norm:
+        if np.linalg.norm(r) <= tol * norm:
             break
         z = r / diag
-        rz2 = left @ spread(right, z)
+        rz2 = r @ z
         p = z + (rz2 / rz) * p
         rz = rz2
-    return it, float(np.linalg.norm(left) / norm)
+    return it, float(np.linalg.norm(r) / norm)
 
 
 def _room_edges(R, Cc, n):
@@ -272,7 +265,7 @@ def pcg(parts, n, x0, tol=1e-10, most=20000, settled=None, changed=()):
     for part in label[list(changed)].tolist():
         settled.pop(part, None)
     part_of = label[Cc // 3]
-    place, wide = np.zeros(n, np.int64), np.zeros((2, n))
+    place = np.zeros(n, np.int64)
     most_it, worst = 0, 0.0
     for part in np.unique(label).tolist():
         it, res = 0, settled.get(part)
@@ -282,8 +275,8 @@ def pcg(parts, n, x0, tol=1e-10, most=20000, settled=None, changed=()):
             first = np.diff(row, prepend=-1) > 0
             place[at] = np.arange(len(at))
             own = x[at]
-            it, res = _cg(np.cumsum(first) - 1, place[Cc[mine]], V[mine], b[row[first]], w[row[first]], own, at, wide, tol, most)
-            x[at], wide[:, at] = own, 0.0
+            it, res = _cg(np.cumsum(first) - 1, place[Cc[mine]], V[mine], b[row[first]], w[row[first]], own, tol, most)
+            x[at] = own
             if it == 0:
                 settled[part] = res
         most_it, worst = max(most_it, it), max(worst, res)
