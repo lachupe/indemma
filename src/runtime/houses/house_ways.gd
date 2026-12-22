@@ -64,6 +64,9 @@ static func finish_on(catalogue: MapCatalogue, finish: Dictionary, room: String,
 	windows[side] = TypedRead.arr(glass, side)
 	return finish.merged({"plan": opened, "windows": windows, "part": part}, true)
 
+static func inside_unknown(catalogue: MapCatalogue, room: String) -> bool:
+	return catalogue.discovering() and not catalogue.drawn(room)
+
 static func hidden_inside(finish: Dictionary) -> Dictionary:
 	return finish.merged({"lining": TypedRead.text(finish, "material"), "inside_colour": TypedRead.text(finish, "colour"), "wainscot": 0.0, "faces": {}}, true)
 
@@ -75,7 +78,7 @@ static func finishes_on(catalogue: MapCatalogue, edge: String, finishes: Diction
 			continue
 		var kept := TypedRead.dict(finishes, room)
 		var finish := finish_on(catalogue, kept, room, TypedRead.int_val(face[1]))
-		if BuildingIndex.outside_only(catalogue, room):
+		if inside_unknown(catalogue, room):
 			finish = hidden_inside(finish)
 		if not is_same(finish, kept):
 			told = told.merged({room: finish}, true)
@@ -90,7 +93,7 @@ static func side_state(catalogue: MapCatalogue, edge: String) -> Array:
 		if side >= 0 and finishes.has(room):
 			var plan := TypedRead.dict(TypedRead.dict(finishes, room), "plan")
 			var facing := Grid.SIDES[side]
-			state.append([room, BuildingIndex.outside_only(catalogue, room), known_on(catalogue, plan, facing), not painted_on(catalogue, plan, facing).is_empty()])
+			state.append([room, inside_unknown(catalogue, room), known_on(catalogue, plan, facing), not painted_on(catalogue, plan, facing).is_empty()])
 	return state
 
 static func hang_front(holder: Node3D, finish: Dictionary, room: String, centre: Vector3) -> void:

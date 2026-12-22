@@ -221,7 +221,10 @@ a made model, or on the far face of a way into another frame, the hole stays and
 its plan whatever rooms are known, and stands as soon as one of its rooms or a room beside it is drawn: `BuildingIndex.outside_stands`. Then its outer walls, roof, upper
 storey, foundations and front doors are those of Discovery off, and nothing outside moves when its rooms become known. The rooms themselves are not built: no floor, name, light,
 furniture, exit or wall between two unknown rooms. The inner face of an outer wall shows the outer wall's own stuff until its room is known, never its lining. Panes are
-opaque from both sides. A front door that hangs on the house's side of the way is hung by `HouseFronts` under the roof, and goes when the room's own view stands.
+opaque from both sides. The ground is cut under it as under a known one, in a nested space too, so the first visit cuts nothing new. `DiscoveryPolicy.houses_standing`
+keeps the rooms of every house that stands; it asks again only about the houses beside a room just learnt or lost from sight, and a loop over rooms takes that table once.
+A front door that hangs on the house's side of the way is hung by `HouseFronts`, one node of the window: it places the leaf where the room's own view would stand, without the
+door's name, takes it down in the moment that view stands (`MapWindow.show_view`), and asks nothing while neither the lids nor what the player knows changes.
 A room of an upper storey takes the roof off the house under it only when it is known.
 
 The front faces the first open way that has a doorway. The sign hangs beside its door. None hangs on an abandoned or ruined house, or where the words of the

@@ -1,48 +1,16 @@
 class_name HouseFronts
-extends RefCounted
+extends WindowHook
 
-const HOLDER := "HouseFronts"
 const WAYS: StringName = &"house_front_ways"
 
-static func follow(window: MapWindow, roof: MapRoof) -> void:
-	var catalogue := window.catalogue
-	var holder := roof.get_node_or_null(HOLDER) as Node3D
-	if holder == null and not catalogue.discovering():
-		return
-	for room: String in roof.rooms:
-		var front := front_of(holder, room)
-		if window.views.has(room) or not BuildingIndex.outside_stands(catalogue, room):
-			let_go(front)
-			continue
-		if catalogue.drawn(room):
-			continue
-		var ways := ways_shown(catalogue, room)
-		if front != null and front.get_meta(WAYS) == ways:
-			continue
-		let_go(front)
-		if ways.is_empty():
-			continue
-		if holder == null:
-			holder = Node3D.new()
-			holder.name = HOLDER
-			roof.add_child(holder)
-		stand(window, holder, room, ways)
+var fronts: Dictionary[String, MapRoomView] = {}
+var doors: Dictionary[String, PackedStringArray] = {}
+var _houses: Dictionary = {}
+var _stale: bool = true
+var _known: int = -1
+var _lids: int = -1
 
-static func front_of(holder: Node3D, room: String) -> MapRoomView:
-	if holder == null:
-		return null
-	for child: Node in holder.get_children():
-		var front := child as MapRoomView
-		if front != null and front.id == room and not front.is_queued_for_deletion():
-			return front
-	return null
-
-static func let_go(front: MapRoomView) -> void:
-	if front != null:
-		front.get_parent().remove_child(front)
-		front.queue_free()
-
-static func ways_shown(catalogue: MapCatalogue, room: String) -> PackedStringArray:
+static func doors_of(catalogue: MapCatalogue, room: String) -> PackedStringArray:
 	var ways := PackedStringArray()
 	var house := TypedRead.text(BuildingIndex.resolved(catalogue, "owners"), room)
 	var plan := TypedRead.dict(BuildingIndex.resolved(catalogue, "crowns"), house)
@@ -51,35 +19,109 @@ static func ways_shown(catalogue: MapCatalogue, room: String) -> PackedStringArr
 		var face := str(pair[1])
 		var row := TypedRead.dict(WayRecords.sides(catalogue), key)
 		var side := Grid.SIDES.find(TypedRead.text(TypedRead.dict(TypedRead.dict(row, "faces"), face), "dir"))
-		if side < 0 or BuildingIndex.room_beyond(plan, room, side) or catalogue.side_concealed(row) or not WayObject.seats(row).has(face):
-			continue
-		ways.append(key + " " + face)
+		if side >= 0 and not BuildingIndex.room_beyond(plan, room, side) and WayObject.seats(row).has(face):
+			ways.append(key + " " + face)
 	return ways
 
-static func stand(window: MapWindow, holder: Node3D, room: String, ways: PackedStringArray) -> void:
+static func open_ways(catalogue: MapCatalogue, ways: PackedStringArray) -> PackedStringArray:
+	var open := PackedStringArray()
+	for way: String in ways:
+		if not catalogue.side_concealed(TypedRead.dict(WayRecords.sides(catalogue), way.get_slice(" ", 0))):
+			open.append(way)
+	return open
+
+static func ways_shown(catalogue: MapCatalogue, room: String) -> PackedStringArray:
+	return open_ways(catalogue, doors_of(catalogue, room))
+
+func _process(_delta: float) -> void:
+	step()
+
+func look_again() -> void:
+	_stale = true
+
+func step() -> void:
+	if attached == null or attached.catalogue == null or (fronts.is_empty() and attached.far_houses.is_empty()):
+		return
+	var known := DiscoveryPolicy.of(attached.catalogue).revision
+	var lids := attached.lids_version()
+	if _stale or known != _known or lids != _lids:
+		_stale = false
+		_known = known
+		_lids = lids
+		follow()
+	for room: String in fronts:
+		fronts[room].visible = attached.details_shown and not faded(room)
+
+func follow() -> void:
+	var catalogue := attached.catalogue
+	var houses := BuildingIndex.resolved(catalogue, "crowns")
+	if not is_same(houses, _houses):
+		_houses = houses
+		doors.clear()
+	for room: String in fronts.keys():
+		if not wants(room):
+			let_go(room)
+	for room: String in attached.far_houses:
+		if not doors.has(room):
+			doors[room] = doors_of(catalogue, room)
+		if not doors[room].is_empty() and wants(room):
+			hang(room, open_ways(catalogue, doors[room]))
+
+func wants(room: String) -> bool:
+	if attached.views.has(room) or attached.lid_of(room) == null:
+		return false
+	if attached.catalogue.drawn(room):
+		return fronts.has(room) and attached.desired.has(room)
+	return attached.far_houses.has(room) and BuildingIndex.outside_stands(attached.catalogue, room)
+
+func faded(room: String) -> bool:
+	var lid := attached.lid_of(room)
+	return (lid != null and lid.faded) or attached.wall_fade.kit_faded_rooms.has(room)
+
+func hang(room: String, ways: PackedStringArray) -> void:
+	var front: MapRoomView = fronts.get(room)
+	if front != null and front.get_meta(WAYS) == ways:
+		front.transform = attached.placement(room)
+		return
+	let_go(room)
+	if not ways.is_empty():
+		stand(room, ways, {})
+
+func stand(room: String, ways: PackedStringArray, waited: Dictionary[String, bool]) -> void:
 	var front := MapRoomView.new()
 	front.set_meta(WAYS, ways)
-	holder.add_child(front)
-	var layout := window.catalogue.layout
-	front.miniature = layout.realised(room)
-	front.global_transform = window.global_transform * RectIndex.room_transform(layout, room, layout.frame_of(room), window.origin)
-	front.build_front(window.catalogue, window.overlay, room, window.buildings, ways)
-	KitLoad.when_in(ModelMeshes.under(front, false), HouseFronts.stand_again.bind(window.get_instance_id(), front.get_instance_id()))
+	front.miniature = attached.catalogue.layout.realised(room)
+	add_child(front)
+	front.transform = attached.placement(room)
+	fill(front, room, ways)
+	fronts[room] = front
+	var waits := PackedStringArray()
+	for path: String in ModelMeshes.under(front, false):
+		if not waited.has(path):
+			waited[path] = true
+			waits.append(path)
+	KitLoad.when_in(waits, _arrived.bind(room, front.get_instance_id(), waited))
 
-static func stand_again(window_id: int, front_id: int) -> void:
-	var window := instance_from_id(window_id) as MapWindow
-	var front := instance_from_id(front_id) as MapRoomView
-	if window == null or front == null or not front.is_inside_tree() or front.is_queued_for_deletion():
+func fill(front: MapRoomView, room: String, ways: PackedStringArray) -> void:
+	front.build_front(attached.catalogue, attached.overlay, room, attached.buildings, ways)
+
+func _arrived(room: String, id: int, waited: Dictionary[String, bool]) -> void:
+	var front: MapRoomView = fronts.get(room)
+	if front == null or front.get_instance_id() != id:
 		return
-	var holder := front.get_parent() as Node3D
 	var ways: PackedStringArray = front.get_meta(WAYS)
-	let_go(front)
-	stand(window, holder, front.id, ways)
+	let_go(room)
+	stand(room, ways, waited)
 
-static func follow_fade(window: MapWindow, roofs: Array) -> void:
-	if not window.catalogue.discovering():
+func let_go(room: String) -> void:
+	if not fronts.has(room):
 		return
-	for roof: MapRoof in roofs:
-		var holder := roof.get_node_or_null(HOLDER) as Node3D
-		if holder != null:
-			holder.visible = not roof.faded
+	var front := fronts[room]
+	fronts.erase(room)
+	remove_child(front)
+	front.queue_free()
+
+func clear() -> void:
+	for room: String in fronts.keys():
+		let_go(room)
+	_stale = true

@@ -895,6 +895,8 @@ func wall_family(view: MapRoomView) -> String:
 	return family
 
 func labelled(view: MapRoomView) -> void:
+	if _catalogue != null and _catalogue.discovering() and not _catalogue.drawn(own_room()):
+		return
 	var side: int = Grid.SIDES.find(direction())
 	if side < 0 or side >= view.door_entries.size():
 		return

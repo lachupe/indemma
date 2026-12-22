@@ -241,7 +241,7 @@ func sync_roofs(keep_old: bool = false) -> void:
 			roofs_dirty[key] = true
 	stand_over_body()
 	for roof: MapRoof in roofs.values():
-		fit_lid(roof)
+		roof.fit(window.views, window.catalogue)
 
 func keys_of(rooms: Dictionary) -> Dictionary[String, bool]:
 	var layout: MapLayout = window.catalogue.layout
@@ -249,13 +249,13 @@ func keys_of(rooms: Dictionary) -> Dictionary[String, bool]:
 
 func keys_wanted() -> Dictionary[String, bool]:
 	var wanted: Dictionary[String, bool] = keys_of(window.far_rooms)
-	wanted.merge(keys_of(window.far_houses))
 	wanted.merge(keys_of(window.views))
+	var layout: MapLayout = window.catalogue.layout
+	for id: String in window.far_houses:
+		var key: String = "" if layout.realised(id) else window.buildings.key_held(id)
+		if not key.is_empty():
+			wanted[key] = true
 	return wanted
-
-func fit_lid(roof: MapRoof) -> void:
-	roof.fit(window.views, window.catalogue)
-	HouseFronts.follow(window, roof)
 
 func follow_far() -> void:
 	var wanted: Dictionary[String, bool] = keys_wanted()
@@ -268,7 +268,7 @@ func follow_far() -> void:
 
 func stands_in_detail(roof: MapRoof) -> bool:
 	for id: String in roof.rooms:
-		if window.views.has(id) or window.far_houses.has(id):
+		if window.views.has(id) or window.near_houses.has(id):
 			return true
 	return false
 
@@ -395,7 +395,7 @@ func sync_roofs_near(keys: Dictionary[String, bool], made: HouseDraft = null) ->
 			old.queue_free()
 			roofs.erase(key)
 		if roofs.has(key):
-			fit_lid(roofs[key])
+			roofs[key].fit(window.views, window.catalogue)
 		if held and not roofs.has(key):
 			lidless[key] = true
 		else:
@@ -412,7 +412,7 @@ func fit_space_lids(ids: Array[String]) -> void:
 			continue
 		for lid: MapRoof in root.roofs.values():
 			if is_instance_valid(lid) and ids.any(func(id: String) -> bool: return id in lid.rooms):
-				fit_lid(lid)
+				lid.fit(window.views, window.catalogue)
 
 ## What colour a building's lid comes out, in its region's own palette.
 ##
@@ -528,7 +528,6 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 		var model: bool = roof.has_meta("turf_model")
 		roof.set_faded(window.transparent_walls and (roof.blocks(eye, focus) and ModelSight.covers(roof.pieces, eye, focus) if model
 			else roof.blocks(eye, focus) or walls_faded(roof)))
-	HouseFronts.follow_fade(window, roofs.values())
 	update_shells(eye)
 	for cell: Vector3i in window.masses:
 		var mass: Node3D = window.masses[cell]

@@ -91,6 +91,7 @@ func windows_of_the_part() -> void:
 	var map := planned_town()
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
+	policy.visit("home")
 	var finishes := BuildingIndex.resolved(map, "finishes")
 	var north := Grid.SIDES.find("north")
 	check(is_same(HouseWays.finishes_on(map, DOOR, finishes), finishes), "not found, the finishes are the base's own")

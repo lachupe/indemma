@@ -431,10 +431,11 @@ func drawn_signature(space: StringName) -> int:
 	var parts: PackedStringArray = ["1" if policy.space_drawn(window.catalogue, space) else "0"]
 	for nested: StringName in RectIndex.spaces_in(layout, space):
 		parts.append("%s=%d" % [nested, int(policy.space_drawn(window.catalogue, nested))])
+	var houses := BuildingIndex.standing(window.catalogue)
 	for room: String in SpaceRead.members_of(layout, space):
 		if window.catalogue.drawn(room):
 			parts.append(room)
-		elif BuildingIndex.outside_stands(window.catalogue, room):
+		elif houses.has(room):
 			parts.append("outside " + room)
 	return hash("|".join(parts))
 

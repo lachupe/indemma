@@ -797,7 +797,8 @@ static func shelled(space_record: Dictionary, shown_as: String) -> bool:
 	return shown_as == "miniature" and not path.is_empty() and path != EntranceModels.BUILT
 
 func want_drawn() -> void:
-	outsides = wanted.filter(func(id: String) -> bool: return BuildingIndex.outside_only(catalogue, id))
+	var houses := BuildingIndex.standing(catalogue)
+	outsides = wanted.filter(func(id: String) -> bool: return houses.has(id) and not catalogue.drawn(id))
 	wanted = wanted.filter(func(id: String) -> bool: return catalogue.drawn(id))
 
 func covered_by_plan(outer: StringName) -> bool:
@@ -947,7 +948,6 @@ func add_lid_for(id: String, made: HouseDraft = null) -> void:
 			WindowRoofs.follow_turf_walls(window, roof, roof.holds(window.current))
 	if window != null:
 		roofs[key].fit(window.views, catalogue)
-		HouseFronts.follow(window, roofs[key])
 
 func fit_lid(roof: MapRoof, cluster: Dictionary) -> void:
 	var anchor: String = str(cluster["anchor"])
@@ -960,6 +960,26 @@ func fit_lid(roof: MapRoof, cluster: Dictionary) -> void:
 
 static func lays_footprint_ground(record: Dictionary, shown_as: String = "portal") -> bool:
 	return shown_as == "miniature" or str(record.get("icon", "")) != "cave"
+
+func ground_holes(placed: Transform3D) -> Array[Rect2]:
+	var layout: MapLayout = catalogue.layout
+	var holes: Array[Rect2] = []
+	if display != "miniature":
+		return holes
+	for id: String in wanted + outsides:
+		if layout.ground.entrance_lift(id) > ElevationRead.SAME:
+			continue
+		var size: Vector2 = RectIndex.authored_rect(layout, id).size
+		var middle: Vector3 = room_placement(id).origin - Vector3.UP * layout.ground.entrance_lift(id)
+		var reach := Vector3(size.x * Grid.SIZE * 0.5 - RoomFloor.GROUND_TUCK, 0.0, size.y * Grid.SIZE * 0.5 - RoomFloor.GROUND_TUCK)
+		var low := Vector2(INF, INF)
+		var high := Vector2(-INF, -INF)
+		for corner: Vector3 in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]:
+			var at: Vector3 = placed * (middle + corner * reach)
+			low = low.min(Vector2(at.x, at.z))
+			high = high.max(Vector2(at.x, at.z))
+		holes.append(Rect2(low, high - low))
+	return holes
 
 func build_ground() -> void:
 	if not lays_footprint_ground(record, display) or bool(record.get("inside", true)) or outside_room().is_empty() or not DiscoveryPolicy.of(catalogue).space_drawn(catalogue, space) \
@@ -984,21 +1004,7 @@ func build_ground() -> void:
 	var terrain: String = FootRead.ground_terrain(catalogue, record, outside)
 	var tint := Color(Vocab.ground_colour(terrain)) if FootRead.stated_ground(record) \
 		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", Vocab.ground_colour(terrain))))
-	var holes: Array[Rect2] = []
-	if display == "miniature":
-		for id: String in wanted:
-			if layout.ground.entrance_lift(id) > ElevationRead.SAME:
-				continue
-			var size: Vector2 = RectIndex.authored_rect(layout, id).size
-			var middle: Vector3 = room_placement(id).origin - Vector3.UP * layout.ground.entrance_lift(id)
-			var reach := Vector3(size.x * Grid.SIZE * 0.5 - RoomFloor.GROUND_TUCK, 0.0, size.y * Grid.SIZE * 0.5 - RoomFloor.GROUND_TUCK)
-			var low := Vector2(INF, INF)
-			var high := Vector2(-INF, -INF)
-			for corner: Vector3 in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]:
-				var at: Vector3 = placed * (middle + corner * reach)
-				low = low.min(Vector2(at.x, at.z))
-				high = high.max(Vector2(at.x, at.z))
-			holes.append(Rect2(low, high - low))
+	var holes := ground_holes(placed)
 	var blend: bool = display != "miniature" and FootRead.blends_with_land(layout, space)
 	var cells: Array[Vector3i] = []
 	if record.has("cells"):
@@ -1304,8 +1310,6 @@ func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: S
 		shell.visible = not inside
 		shell.set_faded(not inside and see_through and shell.blocks(eye, focus))
 		apply_shell(current)
-	if window != null:
-		HouseFronts.follow_fade(window, roofs.values())
 	if cap != null:
 		cap.visible = body_room.is_empty()
 		var box: AABB = cap.global_transform * (cap.get_meta("rooms_box", cap.mesh.get_aabb()) as AABB)

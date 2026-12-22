@@ -247,7 +247,8 @@ func resolve(candidates: Dictionary) -> Dictionary:
 			continue
 		for member: String in rooms:
 			fronts[member] = frame
-	return {"crowns": accepted, "owners": owners, "finishes": finishes, "fronts": fronts, "sockets": sockets, "sights": sights(accepted)}
+	var seen_from := sights(accepted)
+	return {"crowns": accepted, "owners": owners, "finishes": finishes, "fronts": fronts, "sockets": sockets, "sights": seen_from, "heard": heard(accepted, seen_from)}
 
 func sights(houses: Dictionary) -> Dictionary:
 	var found := {}
@@ -261,28 +262,53 @@ func sights(houses: Dictionary) -> Dictionary:
 		found[anchor] = near.keys()
 	return found
 
+func heard(houses: Dictionary, seen_from: Dictionary) -> Dictionary:
+	var told := {}
+	for house: String in houses:
+		var rooms := TypedRead.arr(TypedRead.dict(houses, house), "rooms")
+		var near := TypedRead.arr(seen_from, house).duplicate()
+		for room: String in rooms:
+			for pair: Array in WayRecords.sides_of(catalogue, room):
+				var row := TypedRead.dict(WayRecords.sides(catalogue), str(pair[0]))
+				for face: Dictionary in TypedRead.dict(row, "faces").values():
+					var end := TypedRead.text(face, "room")
+					if not near.has(end):
+						near.append(end)
+		told[house] = near
+	return houses_by_room(told)
+
+static func houses_by_room(near: Dictionary) -> Dictionary:
+	var found := {}
+	for house: String in near:
+		for room: String in TypedRead.arr(near, house):
+			if not found.has(room):
+				found[room] = []
+			(found[room] as Array).append(house)
+	return found
+
+static func standing(map_data: MapCatalogue) -> Dictionary:
+	return map_data.houses_standing() if map_data != null else {}
+
 static func outside_stands(map_data: MapCatalogue, id: String) -> bool:
-	if map_data == null or not map_data.discovering():
-		return false
-	var house := TypedRead.text(resolved(map_data, "owners"), id)
-	return not house.is_empty() and TypedRead.arr(resolved(map_data, "sights"), house).any(func(near: String) -> bool: return map_data.drawn(near))
+	return standing(map_data).has(id)
 
 static func outside_only(map_data: MapCatalogue, id: String) -> bool:
-	return outside_stands(map_data, id) and not map_data.drawn(id)
+	return map_data != null and not map_data.drawn(id) and outside_stands(map_data, id)
 
-static func outer_edge_stands(map_data: MapCatalogue, one: String, other: String) -> bool:
-	if not map_data.discovering():
-		return false
-	var owners := resolved(map_data, "owners")
-	return TypedRead.text(owners, one) != TypedRead.text(owners, other) and (outside_stands(map_data, one) or outside_stands(map_data, other))
+static func outer_edge_stands(houses: Dictionary, one: String, other: String) -> bool:
+	return TypedRead.text(houses, one) != TypedRead.text(houses, other)
 
 static func houses_seen_from(map_data: MapCatalogue, rooms: Array) -> Array[String]:
 	var found: Array[String] = []
-	var seen_from := resolved(map_data, "sights")
+	var told := resolved(map_data, "heard")
 	var houses := resolved(map_data, "crowns")
-	for anchor: String in seen_from:
-		if rooms.any(func(id: String) -> bool: return TypedRead.arr(seen_from, anchor).has(id)):
-			for room: String in TypedRead.arr(TypedRead.dict(houses, anchor), "rooms"):
+	var taken: Dictionary[String, bool] = {}
+	for id: String in rooms:
+		for house: String in TypedRead.arr(told, id):
+			if taken.has(house):
+				continue
+			taken[house] = true
+			for room: String in TypedRead.arr(TypedRead.dict(houses, house), "rooms"):
 				found.append(room)
 	return found
 
@@ -297,7 +323,10 @@ static func refused(map_data: MapCatalogue, plans: Dictionary, in_use: Dictionar
 static func resolved(map_data: MapCatalogue, section: String) -> Dictionary:
 	if map_data == null:
 		return {}
-	return TypedRead.dict(TypedRead.dict_of(map_data.derived_get(PLANS, &"current")), section)
+	return TypedRead.dict(in_use(map_data), section)
+
+static func in_use(map_data: MapCatalogue) -> Dictionary:
+	return TypedRead.dict_of(map_data.derived_get(PLANS, &"current"))
 
 static func hillside_ways(map_data: MapCatalogue, room: String) -> Array[Array]:
 	var ways: Array[Array] = []
@@ -448,11 +477,12 @@ func _held() -> Dictionary:
 	return catalogue.layout.buildings if catalogue != null and catalogue.layout != null else {}
 
 func key_of(id: String) -> String:
-	return key_held(id) if catalogue != null and (catalogue.drawn(id) or outside_stands(catalogue, id)) else ""
+	return _key(id) if catalogue != null and (catalogue.drawn(id) or outside_stands(catalogue, id)) else ""
 
 func key_held(id: String) -> String:
-	if catalogue == null or not catalogue.placed(id):
-		return ""
+	return _key(id) if catalogue != null and catalogue.placed(id) else ""
+
+func _key(id: String) -> String:
 	if planned_keys.has(id):
 		return planned_keys[id]
 	return TypedRead.text(TypedRead.dict(_held(), "keys"), id)
