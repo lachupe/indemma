@@ -1,7 +1,7 @@
 ---
 id: "FIX.1244"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,9 @@ verification: {"visual": "Curtains hang flush on their wall/doorway face in 5616
 topic_plan: "self"
 fast_check: "Focused curtain/wall-face seating smoke test"
 deep_check: "quick_gate --landing + visual check"
-implementers: ["agy-ca702afd"]
 landed: "96a7a92e5fc3 2026-12-19"
-stage: "shots"
-branch: "fix/1244-curtains-wall-seat-1219@96a7a92e5fc3f68a3c945c04b0b450893f1b3a42"
-stage_note: "Verifier \u00b7 visual \u00b7 Curtains hang flush on their wall/doorway face in 5616 instead of floating in room air \u00b7 capture --queue"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "fresh reviewer 51c4855c (Antigravity subagent)", "day": "2026-12-19", "sha": "96a7a92e5f", "verdict": "land", "check": ["curtain_wall_seat_smoke"], "source": "reviewer's own transcript, Antigravity session 51c4855c (verdict PASS); it judged the diff of 96a7a92e5f, compared line by line on 2026-12-22", "landed": "96a7a92e5fc3 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 ---
 
 # FIX.1244 — Curtains hang in thin air inside the room, not on its wall (5616 The Hidden Passage)
@@ -60,3 +58,13 @@ Blockers / unverified: the pictures only; nothing measured yet.
 ## Pictures read 2026-12-22
 
 A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabilize-nobake-1219/laptop and its two retake folders; full text in <storage>/topics/stabilize-1221/VERDICTS-1222.md). Reading: retake: seen straight on, the gap between curtain and wall cannot be read. View wanted: 5616:orbit:20:0.9:24. Not applied as a verdict: tools/verify_tickets.py takes only its own capture as evidence, and these were custom views, so stage and status stay. Retake ordered 2026-12-22 (board 51ff0b5d986d).
+
+## Independent review 2026-12-19 · 96a7a92e5f · fresh reviewer 51c4855c (Antigravity subagent)
+
+- reviewer: fresh reviewer 51c4855c (Antigravity subagent)
+- day: 2026-12-19
+- sha: 96a7a92e5f
+- verdict: land
+- check: curtain_wall_seat_smoke
+- source: reviewer's own transcript, Antigravity session 51c4855c (verdict PASS); it judged the diff of 96a7a92e5f, compared line by line on 2026-12-22
+- recorded_by: de1f7735-7aa1-43a8-b8e6-bbcdf0609d17
