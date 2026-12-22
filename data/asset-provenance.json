@@ -32482,24 +32482,30 @@
 			"added": "2026-12-21",
 			"notes": [
 				"Tevy models.json entry 'hazel-shrub' version 1 (2026-10-26), CC0-1.0: /models/hazel-shrub/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures.",
-				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21."
+				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21.",
+				"The last level (LOD3) is made for Indemma (FIX.1413): crossed cards with pictures drawn from this model's own full level."
 			],
 			"imported": "assets/props/tevy-shrubs",
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
-					"bytes": 1663024,
-					"sha256": "394502c195302615edc65ee4cacb309b900c1d5b028318a616553cda0fb2313c"
+					"bytes": 2001976,
+					"sha256": "6a9e6a652c57b63c84afbefc23759af409e5424543216aa97268afbb7b2019f8"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD1.glb",
 					"bytes": 226756,
-					"sha256": "6cd61e112c43958c11d7bec0d817420c6392070aa4fa08111dd2e9e00eed5c9c"
+					"sha256": "bc6366d09d1157d38c44734fc9dfb94fee75b7e0d152ee57327acd286f1b8f58"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD2.glb",
 					"bytes": 103664,
-					"sha256": "1157dee27dcf55b57d092fdeea9abd1d37cc804e227c764d2b906a6bbe0157b1"
+					"sha256": "6c12de8b9e6392fabf0aec7adfa162e9ecdf640e5a5f3389a63108f3b12ff9d4"
+				},
+				{
+					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD3.glb",
+					"bytes": 5872,
+					"sha256": "c85f2ee2ec805b828230eeda9edf116ff05b230190b9c079c2a7bf426a6e89a7"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_hazel_bark_color_64.png",
@@ -32512,14 +32518,14 @@
 					"sha256": "2b3c310902af55fcb5a72159b672345b39abdf1911a3da34e411e09b0915a15d"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_hazel_leaves_color_1024.png",
-					"bytes": 540591,
-					"sha256": "d80b78341a1c7b366a562da58fd2caf81883d214f70cc327bb842a6e17afc282"
+					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_hazel_leaves_levels_color.png",
+					"bytes": 789517,
+					"sha256": "6d553b6af1c5c5606d8161917cdbc1e3d8cc86f1743310c2e8dca43c0beb7e4c"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_hazel_leaves_normal_512.png",
-					"bytes": 189264,
-					"sha256": "f569f48812f80622ecc82597ffb4f33d827cfc37b9035423db1962e2a83ce51a"
+					"path": "assets/props/tevy-shrubs/Tevy_Hazel_Shrub_hazel_leaves_levels_normal.png",
+					"bytes": 279284,
+					"sha256": "2c8f31ea2a201b6d1fb71f0d602794d34725924963878a5c28471338ae58e199"
 				}
 			]
 		},
@@ -32537,24 +32543,30 @@
 			"added": "2026-12-21",
 			"notes": [
 				"Tevy models.json entry 'juniper-shrub' version 1 (2026-10-26), CC0-1.0: /models/juniper-shrub/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures.",
-				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21."
+				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21.",
+				"The last level (LOD3) is made for Indemma (FIX.1413): crossed cards with pictures drawn from this model's own full level."
 			],
 			"imported": "assets/props/tevy-shrubs",
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub.glb",
-					"bytes": 2386128,
-					"sha256": "51ecd2d8e306226030de502725812c4fdb0a0f81083a5c3ef1380c87cb8d2332"
+					"bytes": 2752196,
+					"sha256": "59bf6187c233fb55709899c5c03fc3428467a3518589fec5dd1a96115801a509"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD1.glb",
 					"bytes": 327296,
-					"sha256": "e271ff5b813208d91e50a3226c9ae239aca8b28f3ab169611d218e4f238adfee"
+					"sha256": "62a868a4226e162275a594e539f60f2766336c7612c1f34fee00dc12afb630bd"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD2.glb",
 					"bytes": 144452,
-					"sha256": "cf197811737f39afbeedf94e53b370ae8eb760c16b4b0786460199082232c0cc"
+					"sha256": "e6604c123ed0226cb4e4f21fbcbf6ee4f82d4706d317e0890933eefd99916272"
+				},
+				{
+					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD3.glb",
+					"bytes": 5880,
+					"sha256": "2eec996cb2d7aeb9daf18a3da955d70f29f09d1845f0ad00175a833e46f472c9"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_juniper_bark_color_64.png",
@@ -32567,14 +32579,14 @@
 					"sha256": "9629c14d7a88075605846b3ef879baecb93efb2cc83972877de245ec859a2cab"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_juniper_needles_color_1024.png",
-					"bytes": 798045,
-					"sha256": "249a470864715de2aa4301e202e47d11dd7d83e873814edc0f11411d75605676"
+					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_juniper_needles_levels_color.png",
+					"bytes": 1075066,
+					"sha256": "14a291bfeafe129b8a7d122128cbad7591be8e0dcbb9357c75ba1387a92dc98c"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_juniper_needles_normal_512.png",
-					"bytes": 264840,
-					"sha256": "f5682dd9433609ad8f8ca9f215b35056e8e5debc67c3de43a478997ddf12dcd9"
+					"path": "assets/props/tevy-shrubs/Tevy_Juniper_Shrub_juniper_needles_levels_normal.png",
+					"bytes": 353880,
+					"sha256": "bed3b7368e45774694a2fd15e89713bb8777f05bf9e6b3db4998afdde603dd1d"
 				}
 			]
 		},

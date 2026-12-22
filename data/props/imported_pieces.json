@@ -12689,7 +12689,8 @@
 			"path": "res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
 			"lod": [
 				"res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD1.glb",
-				"res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD2.glb"
+				"res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD2.glb",
+				"res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub_LOD3.glb"
 			],
 			"width": 6.8986,
 			"depth": 5.9781,
@@ -12703,7 +12704,8 @@
 			"path": "res://assets/props/tevy-shrubs/Tevy_Juniper_Shrub.glb",
 			"lod": [
 				"res://assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD1.glb",
-				"res://assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD2.glb"
+				"res://assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD2.glb",
+				"res://assets/props/tevy-shrubs/Tevy_Juniper_Shrub_LOD3.glb"
 			],
 			"width": 2.1629,
 			"depth": 1.8232,
