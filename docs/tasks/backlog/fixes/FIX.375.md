@@ -10,6 +10,10 @@ stage: "in-progress"
 branch: "fix/375-closed-sides-1222"
 worktree: "mume3d-fix375"
 assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits", "machine": "archalpha", "worktree": "mume3d-fix375", "branch": "fix/375-closed-sides-1222", "started": "2026-12-22T02:27:24Z"}
+verification: {"visual": "The sides in the measured table look closed at eye height, and no side with an exit is closed or narrowed"}
+topic_plan: "self"
+fast_check: "tests/test_closed_sides_look.py"
+deep_check: "bake, whole-map count of closed sides, pictures"
 ---
 
 # FIX.375 — Sides without an exit look open and walkable (Greenway hills, the Greyflood fields; MAPEDIT.345, 349, 369, 382, 403, 406, 407, 410, 411)
