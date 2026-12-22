@@ -41,18 +41,25 @@ Fact and owner: `tools/facts.py who baked` (the packer and the export preset).
 
 ## Acceptance
 
-- `scripts/unpack_spirv.py` (audit) on the next pack: every drawn shader file of ours baked for both renderers; the pack about 196 MB
-  smaller.
+- `scripts/unpack_spirv.py` (audit) on the next pack: every drawn shader file of ours baked for both renderers; the pack grows by our
+  shaders (about 40-80 MB); the trim is PERF.189's.
 - The release check fails when a drawn shader of ours is missing from the bake (plant one and show it red).
 - A first start's verbose log shows no "Shader cache miss" for ours.
 
 ## Validation
 
 Fast: the completeness test of the generated materials; a packer test on a fixture. Deep: the coordinator's next package.
+After that package's export the coordinator proves ticket-1 and ticket-3: the audit's unpack_spirv.py and match.py on the pck
+(ours in SceneForwardClustered and SceneForwardMobile, the sky and the avatar ring in Sky and Canvas), and a first start with
+--verbose on Forward+ and on Mobile whose "Shader cache miss" lines (each names only a sha1) match none of match.py's list of
+ours. Until then the Changelog line is a claim.
 
 ## Decisions and evidence
 
 - 2026-12-22: cause proven by the shader audit (A3). Filed by the Shaders track.
+- 2026-12-22: the trim of the standard material's unused bakes (about 196 MB) moved to PERF.189: Python cannot tell which baked
+  cache is which material (1418-notes.md section 1); this ticket makes the pack grow by our shaders. Acceptance ticket-1
+  rewritten so (the lead, from review r2's A2).
 
 ## Note 2026-12-22
 
