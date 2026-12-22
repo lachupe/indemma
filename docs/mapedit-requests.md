@@ -1,5 +1,8 @@
 # File mapedit requests from the client
 
+How requests are filed, sent and taken in. For players, see
+[Reporting a problem](current/player-guide.md#reporting-a-problem).
+
 In the client's normal command input, type:
 
 ```text
@@ -26,7 +29,7 @@ A request goes only to the Indemma project's Worker (`services/requests-worker/`
 the machine but the client's upload queue (`user://share/outbox/`), which keeps it until the upload succeeds, also
 offline and over a restart. The console says what became of it: queued, then sent, refused with the server's reason,
 or not sent yet. Only players in the data collection program send (FEAT.281): the client offers the program once to
-everyone not in it, and Game › Data collection program… opens it again with Join or Leave. A `#createticket` from a
+everyone not in it, and Settings › Profiles & Data › Data collection program… opens it again with Join or Opt out. A `#createticket` from a
 player not in it offers the program; Join sends the request, Not now drops it, said so. Requests do not launch agents
 or modify tracked tickets.
 
@@ -34,7 +37,7 @@ or modify tracked tickets.
 
 A request may carry a picture of what the player saw. On `#createticket`, the client asks once per request "Add a picture
 of your screen to the request?" with Yes, No, Always and Never; Always and Never are kept (in `user://share/install.cfg`)
-and changed in Settings › Data and logs › Picture with map requests (Ask each time, Always, Never). The picture is taken
+and changed in Settings › Profiles & Data › Picture with map requests (Ask each time, Always, Never). The picture is taken
 as the command is typed, before the question is drawn, and is the whole screen exactly as the player saw it: the root
 viewport's last drawn frame, HUD windows, chat and log text included, since many reports are about the HUD (the user,
 2026-12-20, FEAT.686; this replaces FEAT.363's 3D-view-only picture). The question says the picture shows the player's

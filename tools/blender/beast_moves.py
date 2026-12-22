@@ -205,7 +205,7 @@ BEATS = {"Idle": (4, 0), "Idle_2": (4, 0), "Walk": (5, 0), "Gallop": (14, 8), "A
 
 
 def beat(beast, pose, raised, swept):
-    for side, wing in zip((1, -1), beast.wings):
+    for side, wing in zip((1, -1), beast.wings, strict=False):
         for n, name in enumerate(wing):
             beast.turn(pose, name, Y, -side * raised * (1 if n == 0 else 0.35))
             beast.turn(pose, name, Z, side * swept * (1 if n == 0 else 0.3))
@@ -231,7 +231,7 @@ def mend(beast, name, pose, t):
              0.3 * most * (math.cos(2 * math.pi * t) - 1))
     if name == "Death":
         fallen = ease(t * 1.4)
-        for side, wing in zip((1, -1), beast.wings):
+        for side, wing in zip((1, -1), beast.wings, strict=False):
             along = pose[beast.at["Chest"], :3, :3] @ np.linalg.inv(beast.rest[beast.at["Chest"], :3, :3])
             beast.turn(pose, wing[0], along @ Z, side * 20 * fallen)
         low = beast.lowest(pose, beast.trunk)

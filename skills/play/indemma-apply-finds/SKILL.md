@@ -9,7 +9,7 @@ description: >-
 
 # Apply play updates
 
-Runs: this session for the review; a fresh Sonnet worker for a large apply ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
+Runs: this session for the review; an Opus subsession for a large apply ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
 
 The client never writes tracked data (FEAT.417): what a player learns (an item's words, what an exit showed, a mob's examine or
 model) goes out as one `update` record `{store: items|exits|mobs, key, entry}` over the requests Worker (kinds: `request`,
@@ -26,5 +26,6 @@ model) goes out as one `update` record `{store: items|exits|mobs, key, entry}` o
    (preview), then `--write`: deep-merges the taken entries (dictionaries merged, leaves and lists replaced, new keys added),
    marks the records taken/dropped in keep/ and deletes them on the Worker. It refuses a branch not on origin/main. Repeating it
    changes nothing.
-4. Commit with a `Changelog:` trailer, `tools/quick_gate.sh`, push, then PLEASE LAND to the Coordinator (skill indemma-gate-and-hand-over).
+4. Commit with a `Changelog:` trailer, then gate (`tools/quick_gate.sh --landing` once on the tip), push and hand over by
+   [indemma-gate-and-hand-over](../../landing/indemma-gate-and-hand-over/SKILL.md).
 5. Report what was taken, dropped (with the reasons) and what waits.

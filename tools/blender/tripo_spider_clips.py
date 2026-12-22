@@ -49,10 +49,10 @@ from collections import defaultdict
 
 import bpy
 from mathutils import Matrix, Quaternion, Vector
+from mathutils.kdtree import KDTree
 import os
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.getcwd(), "tools", "blender"))
-from mathutils.kdtree import KDTree  # noqa: E402
 from clip_kit import ease, ease_seams, env  # noqa: E402
 
 UP = Vector((0, 0, 1))

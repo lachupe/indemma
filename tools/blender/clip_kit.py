@@ -136,6 +136,11 @@ def own_skin(arm, meshes, found_legs):
     return mended
 
 
+def apart(one, other):
+    """How differently two vertices follow the bones, 0 (alike) to 2 (no bone shared); each a {bone: share}."""
+    return sum(abs(one.get(n, 0.0) - other.get(n, 0.0)) for n in one.keys() | other.keys())
+
+
 def ease_seams(meshes, rounds=12, rings=4, most=4):
     """Where two joined vertices follow quite different bones, the skin between them stretches into flat blades: spread
     their weights over the connected skin around, so the change runs over a few rings of it. Skin that only touches is
@@ -157,10 +162,7 @@ def ease_seams(meshes, rounds=12, rings=4, most=4):
                 beside[a].add(b)
                 beside[b].add(a)
 
-        def gap(a, b):
-            return sum(abs(held[a].get(n, 0.0) - held[b].get(n, 0.0)) for n in held[a].keys() | held[b].keys())
-
-        soft = {a for a in range(len(held)) if any(gap(a, b) > 1.0 for b in beside[a])}
+        soft = {a for a in range(len(held)) if any(apart(held[a], held[b]) > 1.0 for b in beside[a])}
         for _ in range(rings):
             soft |= {b for a in soft for b in beside[a]}
         for _ in range(rounds):
