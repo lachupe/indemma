@@ -4302,8 +4302,8 @@ not judged; the step waits for the next.
   (MUME shows the same percentage again after other output; that is not answered), or when a
   whole page of new lines came with the same percentage. After 20 pages it answers `q` and
   stops (`too many pages`). A pager in a reply the player asked for is the player's.
-- Each step has 15 seconds from its command (and from each pager answer); then it ends as the
-  table above says, answering a pager it holds with `q`. Nothing is retried.
+- Each step has 5 seconds from its command (and from each pager answer), a hidden read 4; then it
+  ends as the table above says, answering a pager it holds with `q`. Nothing is retried.
 - A lost link, the session released, the character leaving the game (except the rent that
   `inn.rent` and `inn.retire` want) and a change of echo stop the operation; what has not gone
   out is not sent.
