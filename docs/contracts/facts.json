@@ -8779,7 +8779,7 @@
   },
   {
    "id": "house.plot_design",
-   "sees": "which house stands on the walls of its own rooms: its type, walls, state, people, look (roof, paint, accent, pattern, ridge by the room's stable key, no two neighbours alike), storeys, size, rooms, doorways and the sides a neighbour touches, all in the design's name; whether a house stands on its plot or is fitted into it is the footing (whole or half cells at full scale on one floor are a plot), and every place takes the rule but the towns with a plan of their own, data/house_kit/plot_houses.json `own_plans` (a house such a plan leaves out is named in its `leaves`), and the houses that wait, `waits`; in a town a row of `joined` makes rooms of one house, at most two cells that fill one rectangle, each room with its own rectangle in the design, and is the only thing that does; in a town the wall, state and storeys nobody read come from `towns`; an inn, shop or smithy also has the side its front faces and whether a sign hangs there (FEAT.692)",
+   "sees": "which house stands on the walls of its own rooms: its type, walls, state, people, look (roof, paint, accent, pattern, ridge by the room's stable key, no two neighbours alike), storeys, size, rooms, doorways and the sides a neighbour touches, all in the design's name; whether a house stands on its plot or is fitted into it is the footing (whole or half cells at full scale on one floor are a plot), and every place takes the rule but the towns with a plan of their own, data/house_kit/plot_houses.json `own_plans` (a house such a plan leaves out is named in its `leaves`), and the houses that wait, `waits`; in a town a row of `joined` makes rooms of one house, at most two cells that fill one rectangle, each room with its own rectangle in the design, and is the only thing that does; in a town the wall, state and storeys nobody read come from `towns`; an inn, shop or smithy also has the side its front faces and whether a sign hangs there (FEAT.692); a hidden way has a mark of its own in the name and never changes another word of it (FIX.1503)",
    "stage": "3 bake Python",
    "owner": "bake/edges/plots.py:table",
    "record": "data/world/edges.json.gz#plots {rooms, design} and the head of edges.var; data/house_kit/plots/<design>.json, built from the name by tools/house_lab/plot_houses.py over data/house_kit/plot_houses.json",
@@ -11843,7 +11843,7 @@
     "src/runtime/world/local_spaces.gd",
     "src/runtime/world/instance_surround.gd",
     "src/runtime/world/side_draw.gd",
-    "src/runtime/world/side_kit_draw.gd",
+    "src/runtime/houses/house_ways.gd",
     "src/runtime/world/house_fronts.gd"
    ],
    "mirrors": [],
@@ -11853,6 +11853,26 @@
    ],
    "drawn_check": "tests/unknown_house_smoke.gd (the plan, the wall's pieces and its outer material are those of Discovery off; the inner face has no lining before the first visit)",
    "ticket": "FIX.1503 (ADR 0011)",
+   "state": "settled"
+  },
+  {
+   "id": "house.door_part",
+   "sees": "what a wall of a plot house with a hidden way shows once that way is known: the wall's ground frame with the doorway, its windows, and its trade's counter and sign, in place of the base's; with Discovery off always. The base (roof, upper storey, every wall) is the house without its hidden ways, the same bytes wherever they are",
+   "stage": "6 game",
+   "owner": "src/runtime/houses/house_ways.gd:part_on",
+   "record": "data/house_kit/plots/<design>.json `doors` [{side, ways, out, ground, frames, front, hung}], built by tools/house_lab/plot_houses.py:door_part from the marks h and g of the design's name",
+   "readers": [
+    "src/runtime/houses/house_kit_crown.gd",
+    "src/runtime/world/side_kit_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_plots.py",
+    "tests/house_ways_smoke.gd"
+   ],
+   "drawn_check": "tests/house_ways_smoke.gd (not found, the wall's pieces are those of a house without the way; found, those of Discovery off); tests/test_plots.py DoorParts (the base's bytes)",
+   "ticket": "FIX.1503 (ADR 0504)",
    "state": "settled"
   },
   {
@@ -11869,6 +11889,8 @@
     "src/runtime/rooms/discovery_neighbours.gd",
     "src/runtime/rooms/room_attach.gd",
     "src/runtime/houses/street_dressing.gd",
+    "src/runtime/houses/house_ways.gd",
+    "src/runtime/world/house_fronts.gd",
     "src/runtime/map/building_index.gd",
     "src/runtime/world/side_kit_draw.gd",
     "src/runtime/world/side_draw.gd"

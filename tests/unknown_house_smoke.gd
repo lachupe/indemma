@@ -126,12 +126,12 @@ func half_known() -> void:
 	check(not BuildingIndex.outer_edge_stands(map, "home", "annex"), "the wall between two unknown rooms is not shown")
 	policy.visit("home")
 	check(BuildingIndex.outside_only(map, "annex"), "with one room known the other stands for its outside alone")
-	var told := SideKitDraw.told_finishes(map, PackedStringArray(HOUSE), BuildingIndex.resolved(map, "finishes"))
+	var told := HouseWays.finishes_on(map, "home:east|annex:west", BuildingIndex.resolved(map, "finishes"))
 	check_eq(told["home"], finish, "the known room keeps its lining")
 	check_eq(told["annex"]["lining"], "stone", "the unknown one shows no lining")
 	check_eq(told["annex"]["wainscot"], 0.0, "and no boards")
 	policy.configure(map, {}, false)
-	check(is_same(SideKitDraw.told_finishes(map, PackedStringArray(HOUSE), BuildingIndex.resolved(map, "finishes")), BuildingIndex.resolved(map, "finishes")),
+	check(is_same(HouseWays.finishes_on(map, "home:east|annex:west", BuildingIndex.resolved(map, "finishes")), BuildingIndex.resolved(map, "finishes")),
 		"with Discovery off the finishes are untouched")
 
 func upper_rooms_unknown() -> void:

@@ -67,6 +67,10 @@ class Names(unittest.TestCase):
             fronted = replace(plot, front=((0, 0), "north", board))
             self.assertEqual(plots.Plot.read(fronted.name), fronted)
             self.assertNotEqual(fronted.name, plot.name)
+            behind = replace(plot, hidden={(0, 0): {"south": plots.Way(1.1, 2.6, -0.5), "west": plots.Way(2.75, 3.4)}}, hidden_front=((0, 0), "south", board))
+            self.assertEqual(plots.Plot.read(behind.name), behind)
+            self.assertNotEqual(behind.name, plot.name)
+            self.assertEqual(behind.base, plot)
 
 
 class Designs(unittest.TestCase):
@@ -160,6 +164,67 @@ class TradeFronts(unittest.TestCase):
                     self.assertGreater(abs(p["origin"][2] - door["origin"][2]), door["size"][0] / 2, p["key"])
 
 
+class DoorParts(unittest.TestCase):
+    WAY = "275x340"
+    ONE_ROOM = ("house-limewash-kept-mannish-1.0.0.0.0-s2-100x100-0.0%s", "smithy-stone-kept-mannish-0.0.0.0.0-s1-100x100-0.0%s", "shop-limewash-kept-mannish-0.0.0.0.0-s1-100x100-0.0%s",
+                "house-limewash-kept-mannish-1.0.0.0.0-s1-50x100-0.0%s")
+    TWO_ROOMS = "house-limewash-kept-mannish-1.0.0.0.0-s1-100x100-0.0%s-1.0%s"
+
+    def base_of(self, name):
+        made = plot_houses.built(name)
+        doors = made.pop("doors")
+        return json.dumps(made), doors
+
+    def test_the_base_is_the_same_bytes_wherever_the_hidden_way_is(self):
+        for shape in self.ONE_ROOM:
+            alone = json.dumps(plot_houses.built(shape % ""))
+            for side, letter in plots.LETTER.items():
+                for trade in ("", *([".g%sanvil" % letter] if "100x100" in shape else [])):
+                    with self.subTest(shape=shape, side=side, trade=trade):
+                        base, doors = self.base_of(shape % f".h{letter}{self.WAY}{trade}")
+                        self.assertEqual(base, alone)
+                        self.assertEqual([(part["side"], part["ways"]) for part in doors], [(side, ["0.0"])])
+        alone = json.dumps(plot_houses.built(self.TWO_ROOMS % ("", "")))
+        for words in (f".hn{self.WAY}", ""), ("", f".hn{self.WAY}"), (f".hw{self.WAY}", ""), ("", f".he{self.WAY}"), (f".hs{self.WAY}", f".hs{self.WAY}"):
+            self.assertEqual(self.base_of(self.TWO_ROOMS % words)[0], alone, words)
+
+    def test_a_door_part_is_that_wall_of_the_house_whose_way_is_open(self):
+        for shape in self.ONE_ROOM:
+            for side, letter in plots.LETTER.items():
+                _, (part,) = self.base_of(shape % f".h{letter}{self.WAY}")
+                opened = plot_houses.built(shape % f".{letter}{self.WAY}")
+                with self.subTest(shape=shape, side=side):
+                    self.assertEqual({p["key"] for p in part["ground"]} - {p["key"] for p in opened["miniature_ground"]}, set())
+                    frame = opened.get("frames", {}).get("0.0", {}).get(side)
+                    self.assertEqual("0.0" in part["frames"], frame is not None)
+                    if frame:
+                        own = part["frames"]["0.0"]
+                        self.assertEqual((own["way"], own["out"]), (frame["way"], frame["out"]))
+                        self.assertEqual([part["ground"][at] for at in own["rows"]], [opened["miniature_ground"][at] for at in frame["rows"]])
+                    glass = [p for p in part["ground"] if p["part"] == "blind_glass"]
+                    self.assertEqual(glass, [p for p in opened["miniature_ground"] if p["part"] == "blind_glass" and round(p["yaw"]) % 360 == trade_front.YAW[side]])
+                    self.assertTrue(all(p.get("ground") for p in part["ground"]))
+
+    def test_a_trade_with_a_hidden_door_has_its_counter_and_sign_in_the_part_alone(self):
+        for kind, wall, sign, own in (("shop", "limewash", "loaf", "trade_counter"), ("smithy", "stone", "anvil", "trade_flap")):
+            base, (part,) = self.base_of(f"{kind}-{wall}-kept-mannish-0.0.0.0.0-s1-100x100-0.0.hw{self.WAY}.gw{sign}")
+            parts = [p["part"] for p in part["hung"]]
+            self.assertEqual((part["front"], own in parts, parts.count("inn_sign"), "sign_emblem" in parts), ("0.0", True, 1, True), kind)
+            for word in ("trade_", "inn_sign", "sign_emblem"):
+                self.assertNotIn(word, base, kind)
+            self.assertEqual(self.base_of(f"{kind}-{wall}-kept-mannish-0.0.0.0.0-s1-100x100-0.0.hw{self.WAY}")[1][0]["hung"], [], kind)
+
+    def test_two_hidden_ways_of_one_wall_have_a_part_for_each_and_for_both(self):
+        _, doors = self.base_of(self.TWO_ROOMS % (f".hn{self.WAY}", f".hn{self.WAY}"))
+        self.assertEqual([part["ways"] for part in doors], [["0.0"], ["1.0"], ["0.0", "1.0"]])
+        for part in doors:
+            self.assertEqual({room: bool(frame["way"]) for room, frame in part["frames"].items()}, {room: room in part["ways"] for room in ("0.0", "1.0")})
+
+    def test_a_hidden_way_beside_the_open_counter_of_its_wall_stops_the_builder(self):
+        with self.assertRaisesRegex(ValueError, "beside the open front"):
+            plot_houses.built(f"shop-limewash-kept-mannish-0.0.0.0.0-s1-100x100-0.0.n{self.WAY}.fn-1.0.hn{self.WAY}")
+
+
 class Masonry(unittest.TestCase):
     def test_a_stone_house_of_two_storeys_carries_no_jetty_and_a_timber_one_does(self):
         for wall, jettied in (("stone", False), ("limewash", True)):
@@ -247,6 +312,20 @@ class Table(unittest.TestCase):
 
     def test_a_secret_way_is_no_doorway(self):
         self.assertEqual(self.design([house("1")], [way("1", "south", "3", secret=True)])["1"].cells, {(0, 0): {}})
+
+    def test_a_secret_way_has_its_own_mark_and_leaves_the_rest_of_the_name_alone(self):
+        rows = {**self.ROWS, "4": row(-1, 0, sky="open"), "5": row(0, 1, sky="open")}
+        plain = self.design([house("1")], [], rows)["1"]
+        for side, to in (("south", "3"), ("west", "4"), ("north", "5")):
+            made = self.design([house("1")], [way("1", side, to, secret=True)], rows)["1"]
+            self.assertEqual((made.hidden, made.base.name), ({(0, 0): {side: plots.Way(2.75, 3.4)}}, plain.name))
+        inner = self.design([house("1", "2")], [way("1", "east", "2", secret=True)])["1"]
+        self.assertEqual(inner.hidden, {})
+
+    def test_a_trade_fronts_a_hidden_way_only_where_no_open_way_has_its_front(self):
+        fronts, rows = [{"room": "1", "side": side, "board": "tankard"} for side in ("south", "west")], {**self.ROWS, "4": row(-1, 0, sky="open")}
+        hidden, both = [way("1", "south", "3", secret=True)], [way("1", "south", "3", secret=True), way("1", "west", "4")]
+        self.assertEqual([self.design([house("1", kind="inn", fronts=fronts)], ways, rows)["1"].hidden_front for ways in (hidden, both)], [((0, 0), "south", "tankard"), ()])
 
     def test_a_secret_way_the_words_describe_openly_is_a_doorway_and_a_truly_secret_one_beside_it_is_not(self):
         rows = {**self.ROWS, "4": row(-1, 0, sky="open")}
@@ -575,6 +654,15 @@ class Shipped(unittest.TestCase):
         self.assertEqual(len(self.faults(ways=(*self.WAYS, way("2", "south", "3")))), 1)
         self.assertEqual(len(self.faults(ways=(way("1", "south", "3", width=2.1),))), 1)
         self.assertEqual(len(self.faults(ways=(way("1", "south", "3", at=1.0),))), 1)
+
+    def test_a_hidden_way_and_its_door_part_hold_each_other(self):
+        secret = (way("1", "south", "3", secret=True),)
+        made = plots.table([house("1", "2")], {FRAME: {"rooms": self.ROWS}}, secret)
+        self.assertEqual(self.faults(ways=secret, design=made), [])
+        self.assertEqual(len(self.faults(ways=(), design=made)), 1)
+        self.assertEqual(len(self.faults(ways=(way("1", "south", "3", width=2.1, secret=True),), design=made)), 1)
+        self.assertEqual(len(self.faults(design=made)), 2, "a way no longer hidden has a part and no doorway")
+        self.assertEqual(len(self.faults(ways=secret)), 2, "a way hidden since has a doorway and no part")
 
     def test_the_rooms_of_a_joined_house_are_held_each_to_its_own_rectangle(self):
         rows = {"1": row(0, 0.5, wide=0.5, deep=0.5), "2": row(0, 0, wide=0.5, deep=0.5), "3": row(0.5, 0, wide=0.5), "4": row(0.5, -1, sky="open")}

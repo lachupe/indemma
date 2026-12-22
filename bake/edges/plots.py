@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from bake.edges import plots_beside
 from bake.edges.plots_beside import SIDES
@@ -17,6 +17,7 @@ TRIES = 96
 CHOICES = ("roofs", "paints", "accents", "patterns", "ridges")
 RIDGES = ("x", "z")
 CLOSED, FRONT, BOARD = "x", "f", "b"
+HIDDEN, HIDDEN_FRONT = "h", "g"
 ONE_TILE = (1, 1)
 
 
@@ -57,6 +58,12 @@ class Plot:
     closed: dict = field(default_factory=dict)
     front: tuple = ()
     spans: dict = field(default_factory=dict)
+    hidden: dict = field(default_factory=dict)
+    hidden_front: tuple = ()
+
+    @property
+    def base(self):
+        return replace(self, hidden={}, hidden_front=())
 
     def span(self, cell):
         return self.spans.get(cell, ONE_TILE)
@@ -92,14 +99,16 @@ class Plot:
     def name(self):
         cells = [".".join(["%d.%d" % cell, *(["%dx%d" % self.span(cell)] if cell in self.spans else []), *(LETTER[side] + ways[side].word for side in SIDES if side in ways),
                            *([CLOSED + "".join(LETTER[side] for side in SIDES if side in self.closed[cell])] if self.closed.get(cell) else []),
-                           *([(BOARD if self.front[2] else FRONT) + LETTER[self.front[1]] + self.front[2]] if self.front and self.front[0] == cell else [])]) for cell, ways in self.cells.items()]
+                           *([(BOARD if self.front[2] else FRONT) + LETTER[self.front[1]] + self.front[2]] if self.front and self.front[0] == cell else []),
+                           *(HIDDEN + LETTER[side] + self.hidden[cell][side].word for side in SIDES if side in self.hidden.get(cell, ())),
+                           *([HIDDEN_FRONT + LETTER[self.hidden_front[1]] + self.hidden_front[2]] if self.hidden_front and self.hidden_front[0] == cell else [])]) for cell, ways in self.cells.items()]
         return "-".join([self.kind, self.wall, self.state, self.people, ".".join(map(str, self.look)), "s%d" % self.storeys, "%dx%d" % tuple(round(v * 100) for v in self.size),
                          *cells, *("%s_%s" % (LETTER[side], beside_word(self.around[side], self.storeys)) for side in SIDES if beside_word(self.around[side], self.storeys))])
 
     @classmethod
     def read(cls, name):
         kind, wall, state, people, look, storeys, size, *rest = name.split("-")
-        cells, around, closed, front, spans = {}, {side: read_beside("") for side in SIDES}, {}, (), {}
+        cells, around, closed, front, spans, hidden, hidden_front = {}, {side: read_beside("") for side in SIDES}, {}, (), {}, {}, ()
         for word in rest:
             if word[0] in SIDE:
                 around[SIDE[word[0]]] = read_beside(word[2:])
@@ -110,7 +119,10 @@ class Plot:
             closed[cell] = {SIDE[letter] for way in ways if way[0] == CLOSED for letter in way[1:]}
             cells[cell] = {SIDE[way[0]]: Way.read(way[1:]) for way in ways if way[0] in SIDE}
             front = next(((cell, SIDE[way[1]], way[2:]) for way in ways if way[0] in (FRONT, BOARD)), front)
-        return cls(kind, wall, state, people, tuple(map(int, look.split("."))), int(storeys[1:]), tuple(int(v) / 100 for v in size.split("x")), cells, around, closed, front, spans)
+            hidden.update({cell: found} if (found := {SIDE[way[1]]: Way.read(way[2:]) for way in ways if way[0] == HIDDEN}) else {})
+            hidden_front = next(((cell, SIDE[way[1]], way[2:]) for way in ways if way[0] == HIDDEN_FRONT), hidden_front)
+        return cls(kind, wall, state, people, tuple(map(int, look.split("."))), int(storeys[1:]), tuple(int(v) / 100 for v in size.split("x")),
+                   cells, around, closed, front, spans, hidden, hidden_front)
 
 
 def beside_word(found, storeys):
@@ -191,11 +203,11 @@ def looks(rows, houses):
     return {key: look for key, (look, _seen) in chosen.items()}
 
 
-def ways_of(sides, members):
+def ways_of(sides, members, hidden=False):
     found = {}
     for row in sides:
         faces = list(row["faces"].values())
-        if all(face["room"] in members for face in faces) or plots_beside.concealed(faces):
+        if all(face["room"] in members for face in faces) or plots_beside.concealed(faces) != hidden:
             continue
         for face in faces:
             if face["room"] in members and face.get("exit") and face["dir"] in SIDES:
@@ -260,15 +272,19 @@ def table(houses, frames, sides):
         around, look = surrounded(rows, [house["rooms"] for house in own]), looks(rows, own)
         for house in own:
             members = house["rooms"]
-            ways = ways_of([row for key, row in sorted({key: row for room in members for key, row in by_room.get(room, {}).items()}.items())], members)
+            beside = [row for key, row in sorted({key: row for room in members for key, row in by_room.get(room, {}).items()}.items())]
+            ways, hidden = ways_of(beside, members), ways_of(beside, members, hidden=True)
             size = tile_of(rows, members)
             cells, spans = cells_in(rows, members, size), spans_in(rows, members, size)
             dark = house.get("windowless") or ()
-            front = next((one for one in house.get("fronts") or () if one.get("wall") or one["side"] in ways.get(one["room"], {})), {})
+            fronts = house.get("fronts") or ()
+            front = next((one for one in fronts if one.get("wall") or one["side"] in ways.get(one["room"], {})), {})
+            behind = next((one for one in fronts if one["side"] in hidden.get(one["room"], {})), {}) if not front else {}
             plot = Plot(house["kind"], house["wall"], house["state"], house["people"], look[house["key"]], house["storeys"], size,
                         {cells[room]: ways.get(room, {}) for room in members}, around[members[0]],
                         {cells[room]: set(SIDES) if room in dark else plots_beside.closed_sides(rows, room, members) for room in members},
-                        (cells[front["room"]], front["side"], front["board"]) if front else (), {cells[room]: span for room, span in spans.items()})
+                        (cells[front["room"]], front["side"], front["board"]) if front else (), {cells[room]: span for room, span in spans.items()},
+                        {cells[room]: hidden[room] for room in members if room in hidden}, (cells[behind["room"]], behind["side"], behind["board"]) if behind else ())
             out.append({"rooms": members, "design": plot.name})
     return out
 

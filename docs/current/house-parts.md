@@ -192,6 +192,13 @@ Inn, shop and smithy have a front (`tools/house_lab/trade_front.py`): a gable to
 A way that is `covered` on either face of its way row is no doorway of the design: a player on that side must not see from the wall that a door is there. A secret
 way that is not covered has its door described openly (`door_look.described_openly`, ADR 0504), and the game draws it from the start.
 
+**Door parts.** The name carries a hidden way with a mark of its own: `hw275x340` a hidden way in the west wall, `gwloaf` the front a trade has behind it (counter and,
+with a word, a sign), only where no open way has the front. The file is then two things. Its base is the house without its hidden ways, the same bytes wherever they are;
+roof, upper storey and every wall belong to it. `doors` holds beside it one part for each hidden way, and one for each set of them in one wall: that wall's ground frame
+with the doorway, its windows, its counter and sign. `HouseWays.part_on` picks the part of the ways that are known by `DiscoveryPolicy.side_concealed`, so with
+Discovery off always; the wall is built again when that changes. A window over the door stays, since the upper storey is the base's. A hidden way in the wall of an
+open trade front stops the builder. `standing_houses` holds each hidden way to its mark.
+
 **A hidden way with Discovery on.** While it is not found, the game draws that side as one without a way: the whole wall with the house's own frame,
 no opening, leaf, cover or label, an unbroken pavement, and no rise of the street to the threshold. `DiscoveryPolicy.side_concealed` is the one question; it asks
 both faces of the way. A way hidden on one side only counts as known once the player was in the room that shows it. Then, and once found, the side

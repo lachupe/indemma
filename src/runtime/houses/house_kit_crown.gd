@@ -79,6 +79,8 @@ static func stood_on(rooms: Array, design: Dictionary) -> Dictionary:
 			frames[rooms[i]] = made[cells[i]]
 	plan["rooms"] = rooms
 	plan["frames"] = frames
+	if design.has(HouseWays.DOORS):
+		plan[HouseWays.DOORS] = HouseWays.on_rooms(design, rooms)
 	return plan
 
 
@@ -1058,12 +1060,16 @@ static func ground_frame(finish: Dictionary, room: String, side: String, window:
 
 
 static func stand_frame(holder: Node3D, finish: Dictionary, rows: Array, centre: Vector3) -> void:
+	stand_rows(holder, finish, rows, centre, "GroundFrame")
+
+
+static func stand_rows(holder: Node3D, finish: Dictionary, rows: Array, centre: Vector3, label: String) -> void:
 	var offset := TypedRead.arr(finish, "offset")
 	var pour := Pour.new(true)
 	var shift := centre - Vector3(_as_float(offset[0]), 0.0, -_as_float(offset[1])) * Grid.SIZE
 	_append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false))
 	for node: MeshInstance3D in pour.nodes():
-		node.name = "GroundFrame"
+		node.name = label
 		holder.add_child(node)
 
 

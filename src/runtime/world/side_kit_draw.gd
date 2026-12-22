@@ -907,7 +907,7 @@ static func rail_brow(holder: Node3D, catalogue: MapCatalogue, edge: String, soc
 	yard_fence(holder, centre, normal, BROW_RAIL, 0.0, line.w, func(point: Vector3) -> float: return layout.ground.drawn_floor(above, into * point))
 
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
-	var finishes: Dictionary = BuildingIndex.resolved(catalogue, "finishes")
+	var house_finishes := BuildingIndex.resolved(catalogue, "finishes")
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
 	var fences: Dictionary = JsonFile.fixed(StreetDressing.FENCES)
 	var by_edge: Dictionary = prepared["groups"]
@@ -940,7 +940,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			node.add_child(holder)
 			made += Vector2i(2, 2)
 			continue
-		var finish: ShaderMaterial = wall_finish(edge, told_finishes(catalogue, edge_rooms, finishes)) if not holder.has_meta(InsideOnly.META) else null
+		var finishes := HouseWays.finishes_on(catalogue, edge, house_finishes)
+		var finish: ShaderMaterial = wall_finish(edge, finishes) if not holder.has_meta(InsideOnly.META) else null
 		var paired := false
 		var seats: Array[Vector3] = []
 		if finish != null:
@@ -991,6 +992,9 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 					if along_tile(boundary, normal) and frame_edge(pieces, catalogue, owner, side) == edge:
 						var centre := frame_centre(catalogue.layout, owner, side, tile) - normal * HouseKitCrown.frame_out(plan_finish, owner, Grid.SIDES[side])
 						HouseKitCrown.stand_frame(holder, plan_finish, timbers, Vector3(centre.x, seats[0].x, centre.z))
+				if plan_finish.has("part") and along_tile(boundary, normal) and frame_edge(pieces, catalogue, owner, side) == edge:
+					var spot := frame_centre(catalogue.layout, owner, side, tile) - normal * TypedRead.num(TypedRead.dict(plan_finish, "part"), "out")
+					HouseWays.hang_trade(holder, plan_finish, owner, Vector3(spot.x, seats[0].x, spot.z))
 			made += planned_panels(holder, spans, seats, boundary, bed, finish, bases, framing, windows if owners == 1 else [])
 			if owners == 1:
 				var plan := TypedRead.dict(TypedRead.dict(finishes, owner), "plan")
@@ -1092,17 +1096,7 @@ static func outdated(node: Node3D, catalogue: MapCatalogue) -> bool:
 	return false
 
 static func side_state(catalogue: MapCatalogue, edge: String) -> Array:
-	var rooms := SidePieces.sides_of(edge).map(func(face: Array) -> String: return str(face[0]))
-	return [closes_edge(catalogue, edge)] + rooms.filter(func(id: String) -> bool: return BuildingIndex.outside_only(catalogue, id))
-
-static func told_finishes(catalogue: MapCatalogue, rooms: PackedStringArray, finishes: Dictionary) -> Dictionary:
-	var told := finishes
-	for id: String in rooms:
-		if finishes.has(id) and BuildingIndex.outside_only(catalogue, id):
-			var finish := TypedRead.dict(finishes, id)
-			told = told.merged({id: finish.merged({"lining": TypedRead.text(finish, "material"), "inside_colour": TypedRead.text(finish, "colour"),
-				"wainscot": 0.0, "faces": {}}, true)}, true)
-	return told
+	return [closes_edge(catalogue, edge)] + HouseWays.side_state(catalogue, edge)
 
 static func poses_of(rows: PackedFloat32Array) -> Array:
 	var out: Array = []

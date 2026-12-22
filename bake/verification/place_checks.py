@@ -254,14 +254,16 @@ def plot_faults(plots, frames, sides, houses):
         if [cells[room] for room in rooms] != list(plot.cells):
             out.append((rooms[0], "its rooms lie at %s, its house's at %s" % ([cells[room] for room in rooms], list(plot.cells))))
             continue
-        ways = plot_table.ways_of([row for row in sides if any(face["room"] in rooms for face in row["faces"].values())], rooms)
-        for room in rooms:
-            seen, planned = ways.get(room, {}), plot.cells[cells[room]]
-            for side in sorted(seen.keys() | planned.keys()):
-                if side not in seen or side not in planned:
-                    out.append((room, "its %s side has %s" % (side, "a way its house walls up" if side in seen else "a doorway and no way")))
-                elif seen[side].word != planned[side].word:
-                    out.append((room, "its way %s is %s, its house's doorway %s" % (side, seen[side].word, planned[side].word)))
+        beside = [row for row in sides if any(face["room"] in rooms for face in row["faces"].values())]
+        for hidden, doorways in ((False, plot.cells), (True, plot.hidden)):
+            ways, word = plot_table.ways_of(beside, rooms, hidden), "hidden " if hidden else ""
+            for room in rooms:
+                seen, planned = ways.get(room, {}), doorways.get(cells[room], {})
+                for side in sorted(seen.keys() | planned.keys()):
+                    if side not in seen or side not in planned:
+                        out.append((room, "its %s side has a %s" % (side, word + ("way its house walls up" if side in seen else "doorway and no way"))))
+                    elif seen[side].word != planned[side].word:
+                        out.append((room, "its %sway %s is %s, its house's doorway %s" % (word, side, seen[side].word, planned[side].word)))
     return out
 
 

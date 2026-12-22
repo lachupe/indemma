@@ -30,6 +30,7 @@ doors_smoke fast
 doorway_openings_smoke fast
 hidden_house_side_smoke fast
 unknown_house_smoke fast
+house_ways_smoke fast
 outdoor_doors_smoke fast
 exit_marks_smoke fast
 death_post_smoke fast

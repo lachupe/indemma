@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import sys
 from dataclasses import replace
@@ -85,8 +86,7 @@ def beside_as_built(plot: plots.Plot) -> dict[str, dict]:
             for side, beside in plot.around.items()}
 
 
-def built(name: str) -> dict:
-    plot = plots.Plot.read(name)
+def crown_of(plot: plots.Plot) -> dict:
     fixture, anchor = fixture_of(plot)
     members, offsets = ["%d.%d" % cell for cell in plot.cells], plot.offsets
     rows = {member: [x * plot.size[0], y * plot.size[1], *plot.size] for member, (x, y) in zip(members, offsets, strict=True)}
@@ -104,9 +104,49 @@ def built(name: str) -> dict:
     bree_crowns.dressed(crown, offsets)
     crown["finish"]["lining"] = plot_house.table()["walls"][plot.wall]["lining"]
     if plot.front:
-        accent = P.PAINTS[plot_house.table()["dresses"][plot.people]["accents"][plot.look[2]]]
-        trade_front.dress(crown, "%d.%d" % plot.front[0], plot.front[1], plot_house.table()["types"][plot.kind], plot.front[2], accent)
-    return {"schema": "plot-house-1", **crown}
+        trade_front.dress(crown, "%d.%d" % plot.front[0], plot.front[1], plot_house.table()["types"][plot.kind], plot.front[2], accent_of(plot))
+    return crown
+
+
+def wall_rows(crown: dict, side: str) -> list[dict]:
+    framed = {at for sides in crown.get("frames", {}).values() for at in sides.get(side, {}).get("rows", ())}
+    return [p for at, p in enumerate(crown["miniature_ground"]) if at in framed or (p["part"] == "blind_glass" and round(p["yaw"]) % 360 == trade_front.YAW[side])]
+
+
+def door_part(plot: plots.Plot, side: str, known: tuple) -> dict:
+    """One wall of the house as it stands once the hidden ways of the rooms `known` are found: its ground frame, its windows, and its trade's counter and sign."""
+    if plot.front and plot.front[1] == side and (plot.front[2] or plot_house.table()["types"][plot.kind].get("front")):
+        raise ValueError(f"{plot.name}: a hidden way beside the open front of its own wall moves the windows its counter hangs under")
+    opened = replace(plot.base, cells={cell: {**ways, **({side: plot.hidden[cell][side]} if cell in known else {})} for cell, ways in plot.cells.items()})
+    crown, named = crown_of(opened), {cell: "%d.%d" % cell for cell in plot.cells}
+    ground, whole = wall_rows(crown, side), crown["miniature_ground"]
+    at = {p["key"]: i for i, p in enumerate(ground)}
+    frames = {room: {**sides[side], "rows": [at[whole[row]["key"]] for row in sides[side]["rows"]]} for room, sides in crown.get("frames", {}).items() if side in sides}
+    front, hung = "", []
+    if plot.hidden_front and plot.hidden_front[1] == side and plot.hidden_front[0] in known:
+        front, before = named[plot.hidden_front[0]], len(crown["placements"])
+        trade_front.dress(crown, front, side, plot_house.table()["types"][plot.kind], plot.hidden_front[2], accent_of(plot))
+        hung = crown["placements"][before:]
+    return {"side": side, "ways": [named[cell] for cell in known], "out": float(bree_crowns.WALL_FACE) if plot.around[side]["out"] else 0.0,
+            "ground": ground, "frames": frames, "front": front, "hung": hung}
+
+
+def door_parts(plot: plots.Plot) -> list[dict]:
+    found = []
+    for side in plots.SIDES:
+        cells = [cell for cell in plot.cells if side in plot.hidden.get(cell, {})]
+        found += [door_part(plot, side, known) for count in range(1, len(cells) + 1) for known in itertools.combinations(cells, count)]
+    return found
+
+
+def built(name: str) -> dict:
+    plot = plots.Plot.read(name)
+    made = {"schema": "plot-house-1", **crown_of(plot.base)}
+    return {**made, "doors": door_parts(plot)} if plot.hidden else made
+
+
+def accent_of(plot: plots.Plot) -> str:
+    return P.PAINTS[plot_house.table()["dresses"][plot.people]["accents"][plot.look[2]]]
 
 
 class Needed(NamedTuple):
