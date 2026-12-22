@@ -6,42 +6,38 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "pending"}
+topic_plan: "self"
+fast_check: "test_map_table and room_table_parts_smoke: an edited seed is read from its text"
+deep_check: "room_table_smoke with the placed file after its bake"
 ---
 
 # BAKE.155 — map.var of 8m holds the hash of the map: compare with the map's sum in manifest.json instead
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Source: the review of PERF.168 (`<storage>/perf/world-store-1221/perf168/review-bake1300.md`, M5), decided 2026-12-22 by the session that leads the bake (board a2d3057ac6d9): the hash stays for the bake of 2026-12-22 22:00, this ticket ends it.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+`map.var` (step 8m, `bake/rooms/map_table.py`) holds the sha256 of the map in its head. Rule 2.5 of `docs/contracts/bake-rules.md` forbids a hash of the map in a result. The hash has a real job: a checkout whose seed was edited must read the text, not the table of the old seed.
+
+Outcome: `map.var` holds no hash. The game compares the seed it reads with the map's sum in `data/world/manifest.json` (`inputs`, `arg:map`), by one formula on both sides. Today they differ: `arg:map` is `key(tree_sums(folder))` in `bake/bake_inputs.py`, the game's is `MapCatalogue.seed_hash`.
+Depends on: PERF.168 on main.
+Constraints: bake-rules 2.5 and 4.3 (no number raised by hand); an edited seed is seen at the next start, before any bake.
+Fact and owner: map.room_table, `src/shared/map/room_table.gd`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The head of `map.var` holds no hash of the map or of another input.
+- With an unchanged seed the game takes `map.var`; with one edited room it reads the seed's text; with a missing or damaged manifest it reads the text and says so.
+- One formula, or a parity fixture that holds the Python and GDScript sides equal.
+- The line `2.5` for `8m` in part 10 of `docs/contracts/bake-rules.md` is gone.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Fast: test_map_table.py, room_table_parts_smoke. Deep: room_table_smoke with the placed file, after the bake that carries it.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Next action: none before PERF.168 is on main
+Blockers / unverified: to check: every way a world reaches a player's machine (store push, release) brings `manifest.json` together with `map.var`
