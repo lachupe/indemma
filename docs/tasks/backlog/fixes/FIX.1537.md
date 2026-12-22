@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request
+
+The user in play, 2026-12-22, version 0.3.0, at Windblown Jetty (1732), verbatim: "what is this ball?#" | Request | Room | Words | Picture | | --- | --- | --- | --- | | 229bb89084b6efee1cd65b11607e4f56 | 1732 | what is this ball?# | <keep>/finds/request-pictures/229bb89084b6efee1cd65b11607e4f56.webp | Capture rooms: 1732 Done when: no unexplained white ball stands or floats on the jetty.
