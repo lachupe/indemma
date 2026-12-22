@@ -401,6 +401,8 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
 
 - **Does**: Python (`bake/layout_py` via `bake/layout_rooms/transform_layout_rooms.py`) lays the map out on step 5's land,
   puts it as `land.baked_*` pieces and decides every room's way ends (`bake/ways/land_ways.py`).
+  A room whose drawn floor is the land itself has no land heights (`ed`) in its ground piece here and in 8s: the way rules ask the land
+  (`Grounds.way_record()`), and `LandLayout.edge()` stops the step if one asks for them. The game's copy, step 8's, keeps them.
 - **Writes**: `way_end`, `way_reads`, read by 7k, 8s and 8w.
 - **Redo**: per room from `way_reads`; the layout runs whole in Python each time. A changed edge, door or side row does not wake it: of
   the edges it reads the land's answers alone (`BASE_INPUTS`).

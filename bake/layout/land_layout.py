@@ -198,6 +198,10 @@ class _LazyKeyed(reads.Keyed):
         return reads.Keyed(self.prefix, {key: self._decode(key) for key in dict.keys(self)})
 
 
+class NoLandEdge(LookupError):
+    """A surfaced room was asked for the land heights round it, which its record leaves out (ground_records.Grounds.way_record())."""
+
+
 class LandLayout:
     def __init__(self, rooms, grounds, fields, land, positions):
         self.rooms, self.grounds, self.fields, self.land, self.positions = rooms, grounds, fields, land, positions
@@ -464,6 +468,8 @@ class LandLayout:
         return [float(v) for v in self.record(rid).get("rl") or ()]
 
     def edge(self, rid):
+        if self.surfaced(rid):
+            raise NoLandEdge("room %s is drawn on the land itself: its ground record holds no land heights round it" % rid)
         return [float(v) for v in self.record(rid).get("ed") or ()]
 
     def surfaced(self, rid):

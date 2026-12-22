@@ -146,13 +146,14 @@ def decided(tx, ways, project=None, say=print, stage=baked_layout.LAND, outer_ru
 
 
 def baked_ways(made):
-    """The layout slice the ways steps (6w, 8s) read through LandLayout: only the 13 ground record keys and 11 layout fields LandLayout reads."""
+    """The layout slice the ways steps (6w, 8s) read through LandLayout: only the ground record keys
+    (ground_records.way_records()) and layout fields (baked_layout.WAY_LAYOUT_FIELDS) LandLayout reads."""
     from bake.layout_py import ground_records
     from bake.layout_py import map_layout as ml
     state = made.state
     made.readers.attach(made.world)
-    reads, records = made.views()
-    ml.put(state.layout, "grounds", ground_records.records(reads, state.layout, made.world, None, records.grounds, ground_records.WAY_KEYS))
+    grounds = made.views()[1].grounds
+    ml.put(state.layout, "grounds", ground_records.way_records(state.layout, made.world, grounds))
     return baked_layout.way_state_of(state.catalogue, state.layout)
 
 
