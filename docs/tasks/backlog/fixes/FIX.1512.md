@@ -12,36 +12,33 @@ verification: {}
 # FIX.1512 — Inventory window: Sell and Offer use the places of before a deal until the list is read again
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: none from the user yet. Found by the independent review of FIX.1511, 2026-12-22, by reading; not seen in play.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The fault: after a sale MUME counts the carried things anew ("2.helm" becomes "helm"). The inventory window keeps its rows, with the old
+words, until it has read the list again. A second Sell on the same row in that time names the next thing of that name and sells it without
+a question. Older than FIX.1511, which mends the same fault in the shop window.
+
+Outcome: between a deal and the next listing the inventory window sells, offers and mends nothing by an old word, and says why.
+Depends on: FIX.1511 (TradeWindows knows from a deal until the next listing that the carried list is out of date).
+Smallest fix, the reviewer's: TradeWindows.sell_carried() refuses while `_carried_moved`, with a reason; the same for Offer, Mend and Resize.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Two helms carried: sell the first from the inventory window, press Sell on its row again before a new listing: nothing is sent and the
+  window says why. After the listing it works again.
+- Drop, give and wear are looked at too: do they use the same old words after a sale?
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/inventory_actions_smoke.gd`, a case with the Deal and no new listing.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Side-session notes, review-shop-1222.md, finding 7. Code: src/runtime/hud/inventory.gd carried_target(), copies(); trade_windows.gd sell_carried().
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (CET)
+Commit: none
+Implemented: nothing
+Next action: build after FIX.1511 is on main
