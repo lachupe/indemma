@@ -498,15 +498,16 @@ def write(message: str, root: Path = ROOT, whole: bool = False):
             except BaseException:
                 restore(copy, before, dirty(copy))
                 raise
-            after = dirty(copy)
-            changed = sorted(p for p in set(before) | set(after) if before.get(p, "-") != after.get(p, "-"))
-            if changed:
-                try:
+            try:
+                after = dirty(copy)
+                changed = sorted(p for p in set(before) | set(after) if before.get(p, "-") != after.get(p, "-"))
+                if changed:
                     publish(root, changed, message, whole=whole)
-                except BaseException:
-                    if whole:
-                        restore(copy, before, dirty(copy))
-                    raise
+            except BaseException:
+                if whole:
+                    restore(copy, before, dirty(copy))
+                raise
+            if changed:
                 views(root)
         finally:
             os.environ.pop(NESTED, None)
